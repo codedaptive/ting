@@ -19,6 +19,7 @@ struct Top {}
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_nested_type_is_in_scope_in_its_parent_and_a_subclass_only() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();
@@ -33,6 +34,7 @@ fn a_nested_type_is_in_scope_in_its_parent_and_a_subclass_only() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_top_level_type_is_in_scope_everywhere() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();

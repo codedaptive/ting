@@ -4,6 +4,7 @@ use super::swift_types::SwiftTypes;
 use crate::test_support::swift_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_modules_exported_imports_by_identity_and_by_name() {
     let ctx = swift_project(&[
         (

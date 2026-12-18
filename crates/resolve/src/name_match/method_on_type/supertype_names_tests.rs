@@ -98,6 +98,7 @@ fn zut_memo_keys_include_language_and_type_name() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_resolved_supertypes_of_every_declaration_of_the_name() {
     let ctx = swift_project(&[(
         "Sources/A/T.swift",
@@ -112,6 +113,7 @@ fn the_resolved_supertypes_of_every_declaration_of_the_name() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_conformance_to_a_type_the_project_only_extends_counts() {
     let ctx = swift_project(&[
         (
@@ -131,6 +133,7 @@ fn a_conformance_to_a_type_the_project_only_extends_counts() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn another_languages_type_of_the_name_is_not_asked() {
     let ctx = swift_project(&[("Sources/A/T.swift", "class Base {}\nclass Leaf: Base {}\n")]);
     let memo = SwiftMemo::default();

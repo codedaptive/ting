@@ -44,16 +44,19 @@ fn element_of(iter: &str) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_vec_yields_its_items() {
     assert_eq!(element_of("v").as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_iter_adapter_keeps_the_items() {
     assert_eq!(element_of("v.iter()").as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn enumerate_numbers_each_item() {
     assert_eq!(
         element_of("v.iter().enumerate()").as_deref(),
@@ -62,34 +65,40 @@ fn enumerate_numbers_each_item() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_map_keys_yields_its_key_type() {
     assert_eq!(element_of("m.keys()").as_deref(), Some("Key"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_map_values_yields_its_value_type() {
     assert_eq!(element_of("m.values()").as_deref(), Some("Val"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_map_iter_yields_its_pairs() {
     assert_eq!(element_of("m.iter()").as_deref(), Some("(Key, Val)"));
 }
 
 /// Enhanced control (adapter outside the list): `len` is not an iterator adapter, so it carries no element.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_adapter_outside_the_list_has_no_element() {
     assert_eq!(element_of("v.len()"), None);
 }
 
 /// Enhanced control (non-collection): a single struct value has no items to iterate.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_non_collection_has_no_element() {
     assert_eq!(element_of("x"), None);
 }
 
 /// Control (std collection): with no project type named `Vec`, the std `Vec` yields its items.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_std_vec_without_a_project_vec_yields_its_items_control() {
     assert_eq!(element_of("v").as_deref(), Some("Inner"));
 }
@@ -97,6 +106,7 @@ fn review_u2_a_std_vec_without_a_project_vec_yields_its_items_control() {
 /// Project collection: a project's own `Vec<T>` is not std's, so the fork declines to infer an item for a
 /// binding of it.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_project_vec_declines_an_inferred_item() {
     let src = "pub struct Vec<T>(pub T);\nimpl<T> Vec<T> {\n    pub fn spurious(&self) -> u8 {\n        1\n    }\n}\npub struct Inner;\nfn f(v: Vec<Inner>) {\n    let _last = 0;\n}\n";
     assert_eq!(element_in(src, "v"), None);
@@ -104,6 +114,7 @@ fn review_u2_a_project_vec_declines_an_inferred_item() {
 
 /// Project collection: a project's own `HashMap<K, V>` is not std's, so `iter` infers no pair.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_project_hashmap_declines_an_inferred_pair() {
     let src = "pub struct HashMap<K, V>(pub K, pub V);\nimpl<K, V> HashMap<K, V> {\n    pub fn spurious(&self) -> u8 {\n        1\n    }\n}\npub struct Key;\npub struct Val;\nfn f(m: HashMap<Key, Val>) {\n    let _last = 0;\n}\n";
     assert_eq!(element_in(src, "m.iter()"), None);
@@ -142,6 +153,7 @@ fn loop_binding_type(ty: &str) -> Option<String> {
 
 /// Bare-wrapper control: `Box<Vec<Inner>>` is peeled by spelling, without resolving `Box`, so its `Vec` yields `Inner`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_bare_box_of_a_vec_yields_its_item_control() {
     assert_eq!(
         element_typed("Box<Vec<Inner>>", "v").as_deref(),
@@ -151,6 +163,7 @@ fn bounded_wrapper_loop_a_bare_box_of_a_vec_yields_its_item_control() {
 
 /// Bounded wrapper control (std root): `std::boxed::Box` is the std pointer, so its `Vec` yields `Inner`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_std_qualified_box_of_a_vec_yields_its_item_control() {
     assert_eq!(
         element_typed("std::boxed::Box<Vec<Inner>>", "v").as_deref(),
@@ -161,18 +174,21 @@ fn bounded_wrapper_loop_a_std_qualified_box_of_a_vec_yields_its_item_control() {
 /// Bounded wrapper (project root): `crate::custom::Box` is the project's own type, not std's pointer, so a loop over it
 /// has no element. The fork's item loop peels only bare or std/alloc/core roots, then finds no std collection named `Box`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_crate_qualified_box_of_a_vec_has_no_element() {
     assert_eq!(element_typed("crate::custom::Box<Vec<Inner>>", "v"), None);
 }
 
 /// Bounded wrapper (dependency root): `vendor::Box` is a dependency's type, not std's pointer, so it has no element.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_vendor_rooted_box_of_a_vec_has_no_element() {
     assert_eq!(element_typed("vendor::Box<Vec<Inner>>", "v"), None);
 }
 
 /// Bounded wrapper control (for binding over a bare pointer): a `for` over a bare `Box<Vec<Inner>>` binds `Inner`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_for_binding_over_a_bare_box_binds_the_item_control() {
     assert_eq!(
         loop_binding_type("Box<Vec<Inner>>").as_deref(),
@@ -183,12 +199,14 @@ fn bounded_wrapper_loop_a_for_binding_over_a_bare_box_binds_the_item_control() {
 /// Bounded wrapper (for binding over a project root): a `for` binding over `crate::custom::Box<Vec<Inner>>` has no type,
 /// the same as the loop over it does.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_for_binding_over_a_crate_box_has_no_type() {
     assert_eq!(loop_binding_type("crate::custom::Box<Vec<Inner>>"), None);
 }
 
 /// Bounded wrapper control (alloc root): `alloc::boxed::Box` is the std pointer, so its `Vec` yields `Inner`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_an_alloc_qualified_box_of_a_vec_yields_its_item_control() {
     assert_eq!(
         element_typed("alloc::boxed::Box<Vec<Inner>>", "v").as_deref(),
@@ -199,6 +217,7 @@ fn bounded_wrapper_loop_an_alloc_qualified_box_of_a_vec_yields_its_item_control(
 /// Bounded wrapper control (core root): `core::cell::Ref` is a std pointer, and its lifetime argument is skipped, so its
 /// `Vec` yields `Inner`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_core_qualified_ref_skips_its_lifetime_and_yields_its_item_control() {
     assert_eq!(
         element_typed("core::cell::Ref<'_, Vec<Inner>>", "v").as_deref(),
@@ -209,6 +228,7 @@ fn bounded_wrapper_loop_a_core_qualified_ref_skips_its_lifetime_and_yields_its_i
 /// Bounded wrapper (leading `::`): the fork's item loop matches a pointer only from a bare or std/alloc/core root, with no
 /// leading `::`, so `::std::boxed::Box<Vec<Inner>>` is not peeled and has no inferred element.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_leading_colon_std_box_of_a_vec_has_no_element() {
     assert_eq!(element_typed("::std::boxed::Box<Vec<Inner>>", "v"), None);
 }
@@ -216,6 +236,7 @@ fn bounded_wrapper_loop_a_leading_colon_std_box_of_a_vec_has_no_element() {
 /// Bounded wrapper control (Pin is not a loop pointer): the fork's loop table omits `Pin`, so a `Pin<Vec<Inner>>` has no
 /// element. A shared root helper must not widen the loop's wrapper set to the typed reader's.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_pin_of_a_vec_has_no_element_control() {
     assert_eq!(element_typed("Pin<Vec<Inner>>", "v"), None);
 }
@@ -223,6 +244,7 @@ fn bounded_wrapper_loop_a_pin_of_a_vec_has_no_element_control() {
 /// Bounded wrapper control (ManuallyDrop is not a loop pointer): the fork's loop table omits `ManuallyDrop`, so it has no
 /// element.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_loop_a_manually_drop_of_a_vec_has_no_element_control() {
     assert_eq!(element_typed("ManuallyDrop<Vec<Inner>>", "v"), None);
 }

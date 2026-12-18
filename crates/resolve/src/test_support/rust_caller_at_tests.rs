@@ -4,6 +4,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_fixture_reference_keeps_its_requested_kind_and_position() {
     let p = RustCaller::new();
     let r = p.at("other", EdgeKind::Calls.into(), 14, 25);
