@@ -51,3 +51,42 @@ fn peek_returns_none_before_the_fence_lifts() {
         assert_eq!(answer, Ok(true));
     });
 }
+
+#[test]
+fn a_peek_open_in_flight_holds_no_table_lock() {
+    use std::sync::{mpsc, Mutex};
+    use std::time::Duration;
+
+    const LIMIT: Duration = Duration::from_secs(30);
+    let counts = Arc::new(Counts::default());
+    let open = counting_opener(counts.clone());
+    let (entered, held) = mpsc::channel();
+    let (release, wait) = mpsc::channel::<()>();
+    let wait = Mutex::new(wait);
+    let projects = OpenProjects::new(
+        Arc::new(move |root: &Path| {
+            if root.ends_with("a") {
+                entered.send(()).unwrap();
+                let _ = wait.lock().unwrap().recv_timeout(LIMIT);
+            }
+            open(root)
+        }),
+        None,
+    );
+    let (a, b) = (Path::new("/peek/a"), Path::new("/peek/b"));
+    std::thread::scope(|scope| {
+        let table = &projects;
+        let peek = scope.spawn(move || table.peek_in(a, None).unwrap().unwrap());
+        held.recv_timeout(LIMIT).unwrap();
+        let (send, answers) = mpsc::channel();
+        scope.spawn(move || {
+            let other = table.open_in(b, None).unwrap();
+            send.send((other.root().to_path_buf(), table.roots())).unwrap();
+        });
+        let answer = answers.recv_timeout(LIMIT);
+        release.send(()).unwrap();
+        assert_eq!(answer, Ok((b.to_path_buf(), vec![b.to_path_buf()])));
+        assert!(peek.join().unwrap().root().ends_with("a"));
+    });
+    assert_eq!(counts.get(), (2, 1));
+}
