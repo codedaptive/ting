@@ -61,6 +61,7 @@ mod build_progress_from;
 mod build_outcome;
 mod catch_up_layer;
 mod catch_up_outcome;
+mod catch_up_start;
 mod caught_up;
 mod check_catch_up;
 mod clean_up_queue;
@@ -106,6 +107,15 @@ mod job_outcome;
 mod job_start;
 mod kind_name;
 mod layer_catch_up;
+mod layer_finished;
+#[cfg(test)]
+mod layer_finished_tests;
+mod layer_state;
+mod layer_state_of;
+#[cfg(test)]
+mod layer_state_of_tests;
+#[cfg(test)]
+mod layer_state_tests;
 mod lock_unavailable;
 mod maintenance;
 mod nearest_source;
@@ -120,6 +130,7 @@ mod progress_thinning_keep;
 mod push_build_progress;
 mod push_queue_places;
 mod queue_place;
+mod queue_catch_up;
 mod queue_empty;
 mod queue_place_of;
 mod queue_places_due;
@@ -128,6 +139,10 @@ mod send_places_after_unlock;
 mod init_from_sibling;
 mod sibling_init;
 mod seeded_build_answer;
+mod queue_open;
+mod queue_layer_builds_at_start;
+#[cfg(test)]
+mod queue_layer_builds_at_start_tests;
 mod queue_owed_catch_up;
 mod queue_seed;
 mod queue_watch_sync;
@@ -140,6 +155,9 @@ mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;
 mod register_root;
+mod request_layer_build;
+#[cfg(test)]
+mod request_layer_build_tests;
 mod rehold_root;
 mod release_every_hold;
 mod release_hold;
@@ -184,6 +202,7 @@ pub use builder_timings::BuilderTimings;
 pub use builder_to_server::BuilderToServer;
 pub use catch_up_outcome::CatchUpOutcome;
 pub use ensure_outcome::EnsureOutcome;
+pub use layer_state::LayerState;
 pub use init_answer::InitAnswer;
 pub use format_job_line::format_job_line;
 pub use open_layer_base::open_layer_base;
@@ -263,6 +282,8 @@ mod builder_to_server_to_line_tests;
 mod catch_up_layer_tests;
 #[cfg(test)]
 mod catch_up_outcome_tests;
+#[cfg(test)]
+mod catch_up_start_tests;
 #[cfg(test)]
 mod caught_up_tests;
 #[cfg(test)]
@@ -354,11 +375,15 @@ mod send_places_after_unlock_tests;
 #[cfg(test)]
 mod init_from_sibling_tests;
 #[cfg(test)]
+mod queue_catch_up_tests;
+#[cfg(test)]
 mod queue_empty_tests;
 #[cfg(test)]
 mod queue_place_of_tests;
 #[cfg(test)]
 mod seeded_build_answer_tests;
+#[cfg(test)]
+mod queue_open_tests;
 #[cfg(test)]
 mod queue_owed_catch_up_tests;
 #[cfg(test)]

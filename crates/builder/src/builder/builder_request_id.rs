@@ -9,6 +9,8 @@ impl BuilderRequest {
             | BuilderRequest::Sync { id, .. }
             | BuilderRequest::SyncPaths { id, .. }
             | BuilderRequest::CatchUpLayer { id, .. }
+            | BuilderRequest::CatchUpStart { id, .. }
+            | BuilderRequest::LayerState { id, .. }
             | BuilderRequest::Release { id, .. }
             | BuilderRequest::CleanUpQueue { id }
             | BuilderRequest::RunMaintenance { id }

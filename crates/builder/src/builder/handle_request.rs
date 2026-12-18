@@ -2,11 +2,13 @@ use std::path::Path;
 use std::time::Duration;
 
 use super::catch_up_layer::catch_up_layer;
+use super::catch_up_start::catch_up_start;
 use super::caught_up::caught_up;
 use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
 use super::index_root::index_root;
 use super::init_root::init_root;
+use super::layer_state_of::layer_state_of;
 use super::queue_empty::queue_empty;
 use super::queue_place_of::queue_place_of;
 use super::register_root::register_root;
@@ -43,6 +45,12 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
         BuilderRequest::CatchUpLayer { root, timeout_ms, folder, .. } => {
             catch_up_layer(shared, &root, Duration::from_millis(timeout_ms), folder.as_deref())
                 .map(|answer| serde_json::to_value(answer).ok())
+        }
+        BuilderRequest::CatchUpStart { root, folder, .. } => {
+            catch_up_start(shared, &root, folder.as_deref()).map(|()| None)
+        }
+        BuilderRequest::LayerState { root, folder, .. } => {
+            layer_state_of(shared, &root, folder.as_deref()).map(|state| serde_json::to_value(state).ok())
         }
         BuilderRequest::Release { root, folder, .. } => {
             release_root(shared, &root, folder.as_deref());

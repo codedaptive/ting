@@ -1,10 +1,5 @@
-//! `JobKind`: what a builder job does (the fork's `JobKind` in `src/extensions/host/builder/queue.ts`).
-
 use serde::{Deserialize, Serialize};
 
-/// Job kinds by their queue-file names (`sync`, `catch-up`, ...): the fork's kinds and Tessera's teardown,
-/// housekeeping and maintenance steps. Ready SYNC-class jobs are leased before cold builds (`JobKind::is_cold`),
-/// which are leased before maintenance (`JobKind::is_maintenance`); a running job is not preempted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum JobKind {
@@ -17,7 +12,6 @@ pub enum JobKind {
     WatchSync,
     /// A copy of a sibling worktree's index for a root that has none.
     Seed,
-    /// The index build of a whole repository: minutes, so it waits behind every SYNC-class job.
     ColdBuild,
     /// The recovery of an index's secondary structures after a writable open found them stale.
     Recover,

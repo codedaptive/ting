@@ -91,6 +91,14 @@ fn held(client: &BuilderClient, f: &Fixture) -> Sender<()> {
     guard
 }
 
+fn register_overlay_built(client: &BuilderClient, f: &Fixture) -> ::builder::registry::RegisteredProject {
+    let before = builder_log(&f.state).len();
+    let record = client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
+        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
+    record
+}
+
 fn ready(client: &BuilderClient, root: &str) {
     let deadline = Instant::now() + LIMIT;
     loop {
@@ -110,7 +118,7 @@ fn zit_register_over_a_held_seeded_root_drops_its_index_and_builds_the_overlay()
     let guard = f.client(None);
     let client = guard.client.as_ref().unwrap();
     let _hang = held(client, &f);
-    let record = client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+    let record = register_overlay_built(client, &f);
     assert_eq!(record.root, f.root());
     assert_eq!(record, registered_project_of(&f.state, &f.root).unwrap());
     let layer = project_layer_of(&f.state, &f.root).unwrap();
@@ -139,7 +147,7 @@ macro_rules! refusal_case {
                 let (base, kind, expected) = if $scenario == "missing" {
                     (missing.to_str().unwrap(), ProjectKind::Overlay, "does not exist".to_owned())
                 } else {
-                    client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+                    register_overlay_built(client, &f);
                     if $scenario == "base" {
                         git(&f.base, &["worktree", "add", "-q", "--detach", other.to_str().unwrap(), "HEAD"]);
                     }
