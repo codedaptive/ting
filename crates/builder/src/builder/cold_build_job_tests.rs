@@ -42,7 +42,7 @@ fn zit_explicit_job_skips_only_a_finished_non_rebuild_target() {
             state.explicit_builds.insert(default_key(&root));
             state.waiters.insert(JOB.into(), 1);
             if rebuild {
-                state.rebuild_keys.insert(default_key(&root));
+                state.rebuild_jobs.insert(JOB.into());
             }
         }
         let mut composed = 0;

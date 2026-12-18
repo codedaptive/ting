@@ -65,7 +65,7 @@ where
         (
             state.plain_cold_builds.remove(&key),
             state.explicit_builds.remove(&key),
-            state.rebuild_keys.contains(&key),
+            state.rebuild_jobs.contains(id),
         )
     };
     let admitted = if explicit { Ok(()) } else { admit_cold_build(path, plain, shared.options.home.as_deref()) };

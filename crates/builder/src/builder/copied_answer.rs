@@ -11,7 +11,7 @@ use crate::folder::index_folder;
 use ::store::location::database_path_in;
 use ::store::Store;
 use ::watch_sync::WatchSyncError;
-use super::init_from_sibling::check_catch_up;
+use super::check_catch_up::check_catch_up;
 
 pub(super) fn copied_answer(shared: &ServiceShared, root: &Path, key: &HoldKey, started: Instant) -> Result<InitAnswer, WatchSyncError> {
     let folder = key.folder.as_deref();
