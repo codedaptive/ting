@@ -30,7 +30,11 @@ pub(super) fn client_rpc_with_progress(
     timeout: Option<Duration>,
     progress: Option<&mut dyn FnMut(&BuildEvent)>,
 ) -> Answered {
-    let (mut state, _) = when_up(shared, shared.lock(), shared.options.timings.up_wait);
+    let deadline = timeout.map(|limit| (Instant::now() + limit, limit));
+    let state = shared.lock();
+    let up_wait = shared.options.timings.up_wait;
+    let (mut state, _) = when_up(shared, state, remaining(deadline)?.map_or(up_wait, |left| left.min(up_wait)));
+    remaining(deadline)?;
     let (generation, stdin) = target(&state).ok_or_else(not_running)?;
     let id = state.next_id;
     state.next_id += 1;
@@ -43,7 +47,6 @@ pub(super) fn client_rpc_with_progress(
     let mut line = serde_json::to_string(&make(id)).unwrap_or_default();
     line.push('\n');
     send(shared, stdin, &line);
-    let deadline = timeout.map(|limit| (Instant::now() + limit, limit));
     let request = Request { id, line, generation, deadline };
     let (mut state, answer) = wait_for_answer(shared, request, progress);
     state.pending.remove(&id);
