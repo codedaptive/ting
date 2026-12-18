@@ -1,5 +1,3 @@
-//! Read only the paths in the partial index of files that declare a test level.
-
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::layered::FileReads;
