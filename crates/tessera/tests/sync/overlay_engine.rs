@@ -117,6 +117,48 @@ fn zit_layer_build_writes_only_the_differing_files_in_one_batch() {
 }
 
 #[test]
+fn zit_layer_sync_batches_removals_and_changes_once_each() {
+    let tree = temp_tree("layer-sync-batches");
+    let root = tree.root.join("base");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let base = build(&root, &tree.root.join("base.db"), &vcs);
+    let before = snapshot(&base);
+    let worktree = tree.root.join("worktree");
+    git(&root, &["worktree", "add", "-q", "-b", "overlay", worktree.to_str().unwrap()]);
+    write(&worktree, "delete.rs", "pub fn temporary() {}\n");
+    write(&worktree, "dirty.rs", "pub fn temporary_dirty() {}\n");
+    let opts = IndexOptions {
+        resolve: false,
+        files_per_batch: ::index::COLD_BUILD_FILES_PER_BATCH,
+        git: None,
+        ..options(&vcs)
+    };
+    let (layer, result) = catch_up_overlay(
+        &tree.root.join("overlay.db"), Box::new(Store::open_reader(base.path()).unwrap()), &vcs, &worktree,
+        false, &opts, &mut |_| {}, None,
+    ).unwrap();
+    assert!(result.unwrap().success);
+    let revision = layer.content_revision().unwrap();
+    assert_ne!(revision, 0);
+    std::fs::remove_file(worktree.join("delete.rs")).unwrap();
+    std::fs::remove_file(worktree.join("dirty.rs")).unwrap();
+    write(&worktree, "edit.rs", "pub fn edited() {}\n");
+    write(&worktree, "keep.rs", "pub fn kept_changed() {}\n");
+    let changes = ChangeSet {
+        changed: vec!["edit.rs".into(), "keep.rs".into()],
+        removed: vec!["delete.rs".into(), "dirty.rs".into()],
+        ..ChangeSet::default()
+    };
+    let result = sync_paths(&worktree, &layer, &changes, &opts, None, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert_eq!(result.removed, ["delete.rs", "dirty.rs"]);
+    assert_eq!(result.modified, ["edit.rs", "keep.rs"]);
+    assert_eq!(layer.content_revision().unwrap() - revision, 2);
+    assert_eq!(snapshot(&base), before);
+}
+
+#[test]
 fn zit_layer_does_not_owe_synthesis_the_base_left_pending() {
     let tree = temp_tree("layer-base-pending");
     let root = tree.root.join("base");
