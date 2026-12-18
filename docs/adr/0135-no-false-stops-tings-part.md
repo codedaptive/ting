@@ -20,9 +20,14 @@
   - It leaves out what it has not read in time, and names it: `Not read in time: <parts>`, and in JSON
     `notReadInTime`.
 - **Rule 11, indexing starts when a folder opens** (item 17).
-  - Some folders get an index on their first call: a registered folder, or a worktree a sibling's index can be copied
-    into. An MCP session that opens in such a folder queues its build at once.
-  - Other folders are not indexed by opening.
+  - An MCP session that opens in a folder whose first call would build a layer or copy in from a sibling queues that
+    build at once.
+  - A cold build still waits for the first call.
+- **Rule 11, a folder with no index gets one on its first call** (Orc-Ting #28010). This writes down the behaviour
+  since 1.0:
+  - a registered folder gets its layer;
+  - a worktree with an indexed sibling gets a copy;
+  - a worktree of an unindexed repo, or a folder outside git, gets a cold build in the background.
 - **Rule 11, an overlay's paths are taken against the base's index, not its commit** (item 1, R6).
   - The paths the base's index holds with content other than its revision's are among those the layer compares.
   - The line for a layer that was cut short (ADR 0134) now refers to that set rather than listing its own.
@@ -54,7 +59,15 @@
   leaves out. Jin 2.1.1 bounds `status` from its side, so Ting's bound has to sit below Jin's.
 - **`status` still queues nothing.** Indexing on open comes from the session opening, not from `status`. That keeps
   rule 10's "reading it changes nothing" and ADR 0133.
-- **Indexing on open adds no folder Ting would not index anyway.** Rule 0 and the fork leave a repo's first index to
-  the user, so only folders that would get one on their first call start at once.
+- **Indexing on open covers layer builds and copies, not cold builds.**
+  - The first version of this line said a folder with no index anywhere in its repo is never indexed by a call, so
+    its first index is the user's `init`. That was wrong (Orc-Ting #28010, server #28008). Since 1.0, a first call
+    cold-builds such a folder in the background (`ensure_root`, `ensure_root_tests.rs:88`), and the tools'
+    `projectPath` text says so. Rule 11 now states it.
+  - At session start, only a layer's build or a copy from an indexed sibling is queued. A session opens wherever its
+    client starts, a home or download folder included. A cold build there would take one of the 3 cold slots and
+    about 4 GB for a folder nobody asked about, so a cold build still waits for the first call.
+  - codeteam registers each request folder over its zone (rule 11), and its repo is indexed, so the house rule's case,
+    a fresh request folder, is covered.
 - **Item 18, logging each Ting tool fault to Dan's shared log, has no spec line yet.** The log's path and line form
   are Dan's, and they do not exist yet. The line follows once Dan defines them.
