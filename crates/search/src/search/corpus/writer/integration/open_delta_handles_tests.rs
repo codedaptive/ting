@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::super::open_delta_handles::open_delta_handles;
 use ::shared::test_support::TempDir;
 use crate::search::corpus::corpus_test_support::kit_hits;
