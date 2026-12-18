@@ -59,7 +59,10 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         let error = if cancel.load(Ordering::Acquire) {
             Some("cancelled by overlay registration".to_string())
         } else {
-            outcome.as_ref().err().map(|e| e.message().to_string())
+            outcome.as_ref().err().and_then(|error| {
+                let key = super::hold_key::HoldKey { root: job.root.clone(), folder: job.folder.clone() };
+                (!shared.lock().base_moving.contains(&key)).then(|| error.message().to_string())
+            })
         };
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
         state = shared.lock();
