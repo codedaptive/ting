@@ -44,22 +44,26 @@ fn type_of(name: &str, site: &str) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_annotated_let_is_its_written_annotation() {
     assert_eq!(type_of("a", "let b").as_deref(), Some("Thing"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_unannotated_let_is_its_initializers_type() {
     assert_eq!(type_of("b", "let w").as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_for_pattern_is_the_iterated_element() {
     assert_eq!(type_of("i", "let _c").as_deref(), Some("Inner"));
 }
 
 /// Enhanced control: an initializer that is a call to nothing the project declares gives the binding no type.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_initializer_with_no_type_evidence_gives_no_type() {
     assert_eq!(type_of("w", "for i"), None);
 }

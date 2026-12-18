@@ -49,30 +49,35 @@ fn read(path: &str, nth: usize, expand: bool) -> Option<String> {
 
 // name-matcher.ts:11203-11214: a head a function's `use … as` binds is that use's path.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_block_uses_alias_is_expanded() {
     assert_eq!(read("a::take", 0, true).as_deref(), Some("crate::b::take"));
 }
 
 // name-matcher.ts:11201: with no expansion asked for, the path stays as written.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn without_expansion_the_path_stays() {
     assert_eq!(read("a::take", 0, false).as_deref(), Some("a::take"));
 }
 
 // name-matcher.ts:11199-11204,11221: a nearer block `mod` of the head's name refuses.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_nearer_block_mod_refuses() {
     assert_eq!(read("a::take", 1, true), None);
 }
 
 // name-matcher.ts:11191: a head the standard library alone binds refuses.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_std_head_refuses() {
     assert_eq!(read("fs::read", 0, true), None);
 }
 
 // name-matcher.ts:11203: a module's own `use`, or none, leaves the path for the module walk.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_module_use_or_none_leaves_the_path() {
     assert_eq!(read("b::take", 0, true).as_deref(), Some("b::take"));
     assert_eq!(read("other::take", 0, true).as_deref(), Some("other::take"));

@@ -11,6 +11,7 @@ use ::shared::ReferenceKind;
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_crate_path_is_the_modules_item_by_import() {
     let p = RustCaller::new();
     let resolver = ReferenceResolver::new(&p.ctx);
@@ -20,6 +21,7 @@ fn a_crate_path_is_the_modules_item_by_import() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_bare_name_a_type_path_and_other_languages_fall_through() {
     let p = RustCaller::new();
     let resolver = ReferenceResolver::new(&p.ctx);

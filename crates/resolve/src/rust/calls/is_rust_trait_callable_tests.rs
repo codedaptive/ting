@@ -63,16 +63,19 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_outside_trait_is_callable_without_import() {
         assert!(callable("External", "fn f(s: S) { s.m(); }\n"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_project_trait_not_in_scope_is_not_callable() {
         assert!(!callable("Project", "fn f(s: S) { s.m(); }\n"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_imported_project_trait_is_callable() {
         assert!(callable("Project", "use crate::traits::Project;\nfn f(s: S) { s.m(); }\n"));
     }

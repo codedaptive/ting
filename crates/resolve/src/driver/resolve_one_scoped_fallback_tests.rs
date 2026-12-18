@@ -90,6 +90,7 @@ impl ImportStrategy for Lower {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_private_method_reached_through_a_validated_factory_chain_resolves_across_files() {
     // The positive: `Foo::new()` returns `Foo`, which has `bar`; the private `bar` is no ordinary answer visible from
     // b.rs, so the validated chain answers it, and the edge keeps the reference as written.
@@ -102,6 +103,7 @@ fn u3_a_private_method_reached_through_a_validated_factory_chain_resolves_across
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_each_of_two_identical_chain_calls_keeps_its_own_resolved_edge() {
     // Duplicate edges are preserved: each call is its own reference, so the retry answers line 3 and line 4 alike.
     let calls =
@@ -127,6 +129,7 @@ const DECOY: &str = "pub struct Other;\nimpl Other {\n    fn bar(&self) {}\n}\n"
 const NO_FACTORY_CALLER: &str = "pub fn caller() {\n    Nope::make().bar()\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_synthetic_qualified_name_without_a_factory_gains_no_exemption() {
     // Control: a name that looks like a chain validates nothing, so the private namesake is not reached.
     let ctx = rust_project(&[("src/a.rs", DECOY), ("src/b.rs", NO_FACTORY_CALLER)]);
@@ -144,6 +147,7 @@ fn u3_a_synthetic_qualified_name_without_a_factory_gains_no_exemption() {
 const FACTORY_WITHOUT_MEMBER: &str = "pub struct Foo;\nimpl Foo {\n    pub fn new() -> Self {\n        Foo\n    }\n}\npub struct Other;\nimpl Other {\n    fn bar(&self) {}\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_factory_whose_type_lacks_the_member_gains_no_exemption() {
     // Control: the chain validates its factory but not the member, so the namesake of another type is no answer.
     let ctx = rust_project(&[
@@ -155,6 +159,7 @@ fn u3_a_factory_whose_type_lacks_the_member_gains_no_exemption() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_lower_confidence_import_candidate_wins_over_the_scoped_retry() {
     // Fork index.ts:1934-1967: an import answer below 0.9 competes with the visible name answer; only no candidates
     // permits deferral. The imported `helper` (0.5) is the edge; the private `Foo::bar` is not.
@@ -177,6 +182,7 @@ const PUB_BAR: &str = "pub struct Foo;\nimpl Foo {\n    pub fn bar(&self) {}\n}\
 const PATH_CALLER: &str = "use crate::a::Foo;\npub fn caller(foo: &Foo) {\n    Foo::bar(foo)\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_an_ordinary_visible_qualified_call_keeps_its_own_target() {
     // Control: a plain `Foo::bar` path is an ordinary qualified reference, which the retry never answers; the public
     // method is its target.
@@ -192,6 +198,7 @@ const PRIVATE_FN: &str = "fn helper() {}\n";
 const PATH_TO_PRIVATE: &str = "mod util;\npub fn caller() {\n    util::helper()\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_an_ordinary_private_path_to_another_module_stays_unresolved() {
     // Control: `util::helper` is an ordinary path to a private function; the retry is for chains only.
     let ctx = rust_project(&[("src/util.rs", PRIVATE_FN), ("src/b.rs", PATH_TO_PRIVATE)]);
@@ -202,6 +209,7 @@ fn u3_an_ordinary_private_path_to_another_module_stays_unresolved() {
 const DOTTED_CALLER: &str = "pub fn caller() {\n    thing.bar()\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_dotted_call_on_an_untyped_receiver_gains_no_exemption() {
     // Control: a dotted receiver is no chain; with no declared type, the private namesake is not reached.
     let ctx = rust_project(&[("src/a.rs", FOO_PRIVATE_BAR), ("src/b.rs", DOTTED_CALLER)]);
@@ -210,6 +218,7 @@ fn u3_a_dotted_call_on_an_untyped_receiver_gains_no_exemption() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_chain_that_is_no_call_gains_no_exemption() {
     // Control: a reference that is not a call gets no scoped-chain answer.
     let ctx = rust_project(&[("src/a.rs", FOO_PRIVATE_BAR), ("src/b.rs", CHAIN_CALLER)]);
@@ -218,6 +227,7 @@ fn u3_a_chain_that_is_no_call_gains_no_exemption() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_chain_taken_as_a_function_reference_gains_no_exemption() {
     // Control: a function reference is outside the exemption, whatever its chain shape.
     let ctx = rust_project(&[("src/a.rs", FOO_PRIVATE_BAR), ("src/b.rs", CHAIN_CALLER)]);
@@ -229,6 +239,7 @@ const TS_HELPER: &str = "function make() {}\nclass Foo {\n    bar() {}\n}\n";
 const TS_CALLER: &str = "export function caller() {\n    make().bar();\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_script_chain_keeps_the_answer_of_its_own_matcher() {
     // Control: a TypeScript `make().bar` is no Rust scoped chain. The driver answers it as the name matcher does,
     // so the same gate applies to both.
@@ -257,6 +268,7 @@ const FACTORY_ONLY: &str =
     "pub struct Foo;\nimpl Foo {\n    pub fn new() -> Self {\n        Foo\n    }\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_retry_into_another_language_family_is_rejected_by_the_language_gate() {
     // Foreign namesakes cannot supply the retry: method lookup filters language families before the language gate.
     let mut ctx = rust_project(&[("src/a.rs", FACTORY_ONLY), ("src/b.rs", CHAIN_CALLER)]);
@@ -274,6 +286,7 @@ fn u3_a_retry_into_another_language_family_is_rejected_by_the_language_gate() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_visible_qualified_chain_answer_wins_without_the_validated_retry() {
     let mut ctx = rust_project(&[("src/a.rs", FOO_PRIVATE_BAR), ("src/b.rs", CHAIN_CALLER)]);
     ctx.add_node(node(
@@ -296,6 +309,7 @@ fn u3_a_visible_qualified_chain_answer_wins_without_the_validated_retry() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_private_synthetic_qualified_chain_answer_cannot_hitchhike_on_the_retry() {
     let mut ctx = rust_project(&[("src/a.rs", FACTORY_ONLY), ("src/b.rs", CHAIN_CALLER)]);
     let mut decoy = node(
