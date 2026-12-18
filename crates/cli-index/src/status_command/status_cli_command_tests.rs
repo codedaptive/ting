@@ -66,7 +66,7 @@ mod integration {
             .with_opener_in(Arc::new(|root, name| open_indexed_project_in(root, Some(name))))
             .with_open_hook(Arc::new(move |_| { recorded.fetch_add(1, Ordering::SeqCst); }));
         let projects = Arc::new(projects);
-        let answer = || StatusCliCommand.answer(&CliCommandCall {
+        let answer = || StatusCliCommand::default().answer(&CliCommandCall {
             request: &request,
             index_root: root.to_path_buf(),
             projects: projects.clone(),
@@ -75,6 +75,8 @@ mod integration {
             rebuild_in_progress: false,
             fresh_sync: None,
             savings: None,
+            deadline: server_core::deadline::Deadline::unbounded(),
+            not_read_in_time: vec![],
         });
         let answer = if fenced { projects.release_fenced_in(root, folder, answer) } else { answer() };
         assert_eq!(hooks.load(Ordering::SeqCst), 0);
@@ -85,7 +87,7 @@ mod integration {
     fn status_reports_layer_build_without_catching_up() {
         use serde_json::{Value, json};
         use LayerState::*;
-        assert!(StatusCliCommand.answers_without_builder());
+        assert!(StatusCliCommand::default().answers_without_builder());
         let index = indexed();
         let empty = TempDir::new("failed-first-build");
         let failed = Failed { message: "boom".into() };

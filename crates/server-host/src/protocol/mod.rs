@@ -25,6 +25,10 @@ mod seed_worktree_index_in;
 pub mod serve_lines;
 mod session;
 mod session_cli_command;
+mod status_builder_reads;
+mod system_clock;
+#[cfg(test)]
+mod status_builder_reads_tests;
 mod session_cli_tool_call;
 mod session_dispatch;
 mod session_handle_line;

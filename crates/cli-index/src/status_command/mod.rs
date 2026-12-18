@@ -1,3 +1,7 @@
+mod read_deferred_parts;
+mod status_cli_command_holding;
+mod status_part;
+mod with_build_facts;
 mod status_args;
 mod status_facts;
 mod parse_status_args;
@@ -43,3 +47,7 @@ mod status_command_tests;
 mod read_status_facts_tests;
 #[cfg(test)]
 mod status_cli_command_tests;
+#[cfg(test)]
+mod status_part_tests;
+#[cfg(test)]
+mod with_build_facts_tests;
