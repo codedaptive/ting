@@ -52,17 +52,17 @@ fn zut_sync_answer_replies_for_each_builder_outcome() {
         },
         "warnings": ["w"]
     });
-    let not_held = json!({"routed": false, "reason": "the index builder does not hold the root"});
-    let rows: [(&str, Option<Result<Option<SyncAnswer>, WatchSyncError>>, Result<Value, (ErrorCode, String, Option<&str>)>); 7] = [
-        ("no builder", None, Ok(json!({"routed": false, "reason": "the index builder is not running"}))),
-        ("a sync", Some(Ok(Some(synced()))), Ok(json!({"routed": true, "result": {"filesChanged": 4, "sync": synced_json}}))),
-        ("a root another process owns", Some(Ok(None)), Err((ErrorCode::InternalError, "held by PID 7".into(), Some("LockUnavailableError")))),
-        ("not held, absent", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), Ok(not_held.clone())),
-        ("not held, other writer", Some(Err(WatchSyncError::NotHeld("held by another writer".into()))), Ok(not_held)),
-        ("a held lock", Some(Err(WatchSyncError::LockUnavailable("held".into()))), Err((ErrorCode::InternalError, "held".into(), Some("LockUnavailableError")))),
-        ("a failure", Some(Err(WatchSyncError::Failed("boom".into()))), Err((ErrorCode::InternalError, "boom".into(), Some("Error")))),
+    let rows: [(&str, Option<Result<Option<SyncAnswer>, WatchSyncError>>, Option<u32>, Result<Value, (ErrorCode, String, Option<&str>)>); 8] = [
+        ("no builder", None, None, Ok(json!({"routed": false, "reason": "the index builder is not running"}))),
+        ("a sync", Some(Ok(Some(synced()))), None, Ok(json!({"routed": true, "result": {"filesChanged": 4, "sync": synced_json}}))),
+        ("a root another process owns", Some(Ok(None)), None, Err((ErrorCode::InternalError, "held by PID 7".into(), Some("LockUnavailableError")))),
+        ("not held, absent", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), None, Ok(json!({"routed":false,"reason":"root is absent"}))),
+        ("not held, other writer", Some(Err(WatchSyncError::NotHeld("held by another writer".into()))), None, Ok(json!({"routed":false,"reason":"held by another writer"}))),
+        ("not held, queued", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), Some(1), Ok(json!({"routed":true,"result":{"building":true,"queuePlace":1}}))),
+        ("a held lock", Some(Err(WatchSyncError::LockUnavailable("held".into()))), None, Err((ErrorCode::InternalError, "held".into(), Some("LockUnavailableError")))),
+        ("a failure", Some(Err(WatchSyncError::Failed("boom".into()))), None, Err((ErrorCode::InternalError, "boom".into(), Some("Error")))),
     ];
-    for (case, outcome, expected) in rows {
-        assert_eq!(sync_answer(outcome, &|| "held by PID 7".to_string()), expected, "{case}");
+    for (case, outcome, place, expected) in rows {
+        assert_eq!(sync_answer(outcome, &|| "held by PID 7".to_string(), &|| place), expected, "{case}");
     }
 }

@@ -8,26 +8,36 @@ type Reply = Result<Value, (ErrorCode, String, Option<&'static str>)>;
 
 #[test]
 fn each_builder_outcome_becomes_its_reply() {
-    let rows: [(&str, Option<Result<Value, WatchSyncError>>, Reply); 5] = [
-        ("not running", None, Ok(json!({"routed":false,"reason":"the index builder is not running"}))),
-        ("answered", Some(Ok(json!({"removed":true}))), Ok(json!({"routed":true,"result":{"removed":true}}))),
+    let unexpected: fn() -> Option<u32> = || panic!("unexpected queue lookup");
+    let rows: [(&str, Option<Result<Value, WatchSyncError>>, fn() -> Option<u32>, Reply); 6] = [
+        ("not running", None, unexpected, Ok(json!({"routed":false,"reason":"the index builder is not running"}))),
+        ("answered", Some(Ok(json!({"removed":true}))), unexpected, Ok(json!({"routed":true,"result":{"removed":true}}))),
         (
             "lock unavailable",
             Some(Err(WatchSyncError::LockUnavailable("held".into()))),
+            unexpected,
             Err((ErrorCode::InternalError, "held".to_string(), Some("LockUnavailableError"))),
         ),
         (
             "failed",
             Some(Err(WatchSyncError::Failed("boom".into()))),
+            unexpected,
             Err((ErrorCode::InternalError, "boom".to_string(), Some("Error"))),
         ),
         (
             "not held",
             Some(Err(WatchSyncError::NotHeld("x".into()))),
-            Ok(json!({"routed":false,"reason":"the index builder does not hold the root"})),
+            || None,
+            Ok(json!({"routed":false,"reason":"x"})),
+        ),
+        (
+            "not held, queued",
+            Some(Err(WatchSyncError::NotHeld("x".into()))),
+            || Some(3),
+            Ok(json!({"routed":true,"result":{"building":true,"queuePlace":3}})),
         ),
     ];
-    for (case, outcome, expected) in rows {
-        assert_eq!(builder_write_answer(outcome), expected, "{case}");
+    for (case, outcome, queue_place, expected) in rows {
+        assert_eq!(builder_write_answer(outcome, &queue_place), expected, "{case}");
     }
 }
