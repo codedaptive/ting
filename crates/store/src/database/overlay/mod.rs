@@ -71,6 +71,7 @@ mod layered_replace_synthesized;
 mod layered_resolution_edges_by_source_language;
 mod layered_resolution_edges_by_target_name;
 mod layered_resolution_edges_through;
+mod layered_return_paths;
 mod layered_segment_vocab_reads;
 mod layered_shadowed_reads;
 mod layered_stats_reads;
