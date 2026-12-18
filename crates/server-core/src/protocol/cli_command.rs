@@ -12,6 +12,10 @@ pub trait CliCommand: Send + Sync {
         false
     }
 
+    fn asks_for_json(&self, _args: &[String]) -> bool {
+        false
+    }
+
     fn own_index_root(&self, _request: &CliCommandRequest) -> Option<PathBuf> {
         None
     }
