@@ -4,6 +4,7 @@ use std::path::Path;
 
 use super::apply_sparse_rule::apply_sparse_rule;
 use super::folder_is_sparse::folder_is_sparse;
+use super::held_or_recorded::held_or_recorded;
 use super::links_into::links_into;
 use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
@@ -48,7 +49,7 @@ pub fn sync_current_overlay(
             let (mut changes, head, checkpoint) =
                 overlay_snapshot(vcs, root, &from, &on_disk).map_err(OverlayError::Vcs)?;
             let gone: BTreeSet<String> = changes.removed.iter().cloned().collect();
-            changes.changed.extend(previous);
+            changes.changed.extend(held_or_recorded(handle, root, previous));
             (changes, gone, head, checkpoint)
         }
     };

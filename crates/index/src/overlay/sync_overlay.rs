@@ -2,6 +2,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use super::folder_is_sparse::folder_is_sparse;
+use super::held_or_recorded::held_or_recorded;
 use super::layer_count_changes::layer_count_changes;
 use super::layer_candidates::layer_candidates;
 use super::overlay_snapshot::overlay_snapshot;
@@ -28,7 +29,8 @@ pub(super) fn sync_overlay(
     let holds = |path: &str| folder.join(path).symlink_metadata().is_ok();
     let scan = ::watcher::project_index::project_scan_config(folder, options.scan.as_ref());
     let (changes, head, checkpoint) = overlay_snapshot(vcs, folder, base, &holds).map_err(OverlayError::Vcs)?;
-    let held = indexed_dirty_paths(handle, &base.0).map_err(OverlayError::Store)?.unwrap_or_default();
+    let recorded = indexed_dirty_paths(handle, &base.0).map_err(OverlayError::Store)?.unwrap_or_default();
+    let held = held_or_recorded(handle, folder, recorded);
     let sparseness = folder_is_sparse(vcs, folder);
     let mut stats = ScanSkipStats::default();
     let scoped = scope_changes(handle, folder, &scan, &holds, &mut stats).map_err(OverlayError::Store)?;

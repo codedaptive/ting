@@ -16,6 +16,7 @@ mod fold_is_idle;
 mod fold_plan;
 mod fold_stamp;
 mod fold_start;
+mod held_or_recorded;
 mod layer_count_changes;
 #[cfg(test)]
 mod layer_count_changes_tests;
@@ -43,6 +44,9 @@ mod scope_changes;
 mod sync_base;
 mod sync_current_overlay;
 mod sync_overlay;
+mod union_paths;
+#[cfg(test)]
+mod union_paths_tests;
 mod write_fold_mark;
 pub use base_claim::base_claim;
 pub use build_overlay::build_overlay;
