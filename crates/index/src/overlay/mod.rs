@@ -1,14 +1,6 @@
-//! Overlays and their base: the changes an overlay must re-read or drop relative to its base revision
-//! (`overlay_changes`) and the paths whose scope differs from the merged view (`scope_changes`), the overlay build
-//! over those changes (`build_overlay`), which marks itself under way (`OVERLAY_BUILD_KEY`) until its sync
-//! succeeds and then records the scope digest it saw (`LAYER_SCOPE_DIGEST_KEY`) with its commit and, only when
-//! `folder_is_sparse` says its folder holds the whole tree, its not-indexed counts, the finish of a
-//! build that stopped partway (`finish_overlay`), whether a layer is current, marked or stale (`OverlayCurrency`,
-//! `overlay_currency_of`), the settled revision a layer's base claims (`base_claim`, `ClaimedBase`), the writer's
-//! catch-up of a layer that builds, finishes or rebuilds it (`catch_up_overlay`), the fold-in that brings the base up
-//! to a landed revision (`fold_in`), and the base's sync that folds when it can and syncs the whole tree when it
-//! cannot (`sync_base`).
-
+mod apply_sparse_rule;
+#[cfg(test)]
+mod apply_sparse_rule_tests;
 mod base_claim;
 mod build_overlay;
 mod catch_up_overlay;
@@ -24,6 +16,7 @@ mod fold_is_idle;
 mod fold_plan;
 mod fold_stamp;
 mod fold_start;
+mod held_or_recorded;
 mod layer_count_changes;
 #[cfg(test)]
 mod layer_count_changes_tests;
@@ -38,10 +31,22 @@ mod links_into_tests;
 mod overlay_currency;
 mod overlay_currency_of;
 mod overlay_error;
+mod overlay_snapshot;
+#[cfg(test)]
+mod overlay_snapshot_tests;
+mod layer_candidates;
+#[cfg(test)]
+mod layer_candidates_tests;
+mod named_path_changes;
+#[cfg(test)]
+mod named_path_changes_tests;
 mod scope_changes;
 mod sync_base;
 mod sync_current_overlay;
 mod sync_overlay;
+mod union_paths;
+#[cfg(test)]
+mod union_paths_tests;
 mod write_fold_mark;
 pub use base_claim::base_claim;
 pub use build_overlay::build_overlay;
