@@ -8,6 +8,8 @@ fn end(error: Option<&str>) -> JobEvent {
 
 #[test]
 fn start_and_end_lines_are_the_forks() {
+    let fault = JobEvent::Fault { kind: JobKind::Sync, root: "/p".into(), message: "pid 12\n stuck".into() };
+    assert_eq!(format_job_line(&fault, 0), "1970-01-01T00:00:00.000Z tool fault sync /p: pid 12 stuck");
     let start = JobEvent::Start { kind: JobKind::ColdBuild, root: "/repo".into() };
     assert_eq!(format_job_line(&start, 1_793_491_200_123), "2026-11-01T00:00:00.123Z job start cold-build /repo");
     assert_eq!(format_job_line(&end(None), 0), "1970-01-01T00:00:00.000Z job end watch-sync /p ok");
