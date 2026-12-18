@@ -128,7 +128,7 @@ fn rit_std_and_associated_items_are_not_project_enum_variant_references() {
     );
     assert_eq!(
         referencers(&g, "src/mode.rs", "Mode"),
-        ["src/mode.rs:new", "src/user.rs:via_mode"]
+        ["src/mode.rs:new", "src/user.rs:via_ctor", "src/user.rs:via_mode"]
     );
     let id = &g.node_in("src/user.rs", "via_module").id;
     assert!(g

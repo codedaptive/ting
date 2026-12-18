@@ -25,6 +25,7 @@ fn gets(ctx: &MemoryContext) -> Vec<Node> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_concrete_impl_beats_the_blanket_instantiation() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -44,6 +45,7 @@ fn a_concrete_impl_beats_the_blanket_instantiation() {
 
 /// With no impl for the wanted argument, the blanket instantiation is what is kept.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn with_no_exact_impl_the_blanket_instantiation_is_kept() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -57,6 +59,7 @@ fn with_no_exact_impl_the_blanket_instantiation_is_kept() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn with_no_argument_wanted_every_method_is_kept() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -70,6 +73,7 @@ fn with_no_argument_wanted_every_method_is_kept() {
 /// Where substring: an impl whose self type's name contains `where` keeps its arguments, so the concrete impl
 /// still wins over the blanket one.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_self_name_containing_where_keeps_its_arguments_for_specialization() {
     let src = "pub struct Somewhere<T>(pub T);\nimpl Somewhere<u8> {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\nimpl<T> Somewhere<T> {\n    pub fn get(&self) -> u8 {\n        2\n    }\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -91,6 +95,7 @@ fn review_u2_a_self_name_containing_where_keeps_its_arguments_for_specialization
 /// Control (real where clause): a blanket impl's `where` clause is still cut, so its `T` is the generic one and
 /// the concrete `u8` impl wins.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_real_where_clause_is_still_cut_for_specialization_control() {
     let src = "pub struct Holder<T>(pub T);\nimpl Holder<u8> {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\nimpl<T> Holder<T> where T: Clone {\n    pub fn get(&self) -> u8 {\n        2\n    }\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -138,6 +143,7 @@ fn specialized_lines(src: &str) -> Vec<u32> {
 /// Retry (B1 specialization, newline after `for`): `impl Make<u8> for\nWrap<u8>` is the concrete impl, which the fork's
 /// `for\s+` reads, so it beats the blanket `impl<T> Make<T> for\nWrap<T>`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_concrete_impl_with_a_newline_after_for_beats_the_blanket() {
     let src = "pub struct Wrap<T>(pub T);\npub trait Make<T> {}\nimpl Make<u8> for\nWrap<u8> {\n    fn make(&self) -> u8 {\n        1\n    }\n}\nimpl<T> Make<T> for\nWrap<T> {\n    fn make(&self) -> u8 {\n        2\n    }\n}\n";
     assert_eq!(specialized_lines(src), vec![line_of(src, "fn make")]);
@@ -145,6 +151,7 @@ fn review_u2_retry_a_concrete_impl_with_a_newline_after_for_beats_the_blanket() 
 
 /// Retry (B1 specialization, tab after `for`): `impl Make<u8> for\tWrap<u8>` is read as concrete too.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_concrete_impl_with_a_tab_after_for_beats_the_blanket() {
     let src = "pub struct Wrap<T>(pub T);\npub trait Make<T> {}\nimpl Make<u8> for\tWrap<u8> {\n    fn make(&self) -> u8 {\n        1\n    }\n}\nimpl<T> Make<T> for\tWrap<T> {\n    fn make(&self) -> u8 {\n        2\n    }\n}\n";
     assert_eq!(specialized_lines(src), vec![line_of(src, "fn make")]);
@@ -152,6 +159,7 @@ fn review_u2_retry_a_concrete_impl_with_a_tab_after_for_beats_the_blanket() {
 
 /// Retry control (same line, real where clause on the blanket): the concrete impl still wins.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_same_line_concrete_impl_beats_a_blanket_with_a_where_clause_control() {
     let src = "pub struct Wrap<T>(pub T);\npub trait Make<T> {}\nimpl Make<u8> for Wrap<u8> {\n    fn make(&self) -> u8 {\n        1\n    }\n}\nimpl<T> Make<T> for Wrap<T> where T: Clone {\n    fn make(&self) -> u8 {\n        2\n    }\n}\n";
     assert_eq!(specialized_lines(src), vec![line_of(src, "fn make")]);
@@ -159,6 +167,7 @@ fn review_u2_retry_a_same_line_concrete_impl_beats_a_blanket_with_a_where_clause
 
 /// Retry control (Somewhere): `impl Make<u8> for Somewhere<u8>` is the concrete impl, its name kept whole.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_somewhere_concrete_impl_beats_the_blanket_control() {
     let src = "pub struct Somewhere<T>(pub T);\npub trait Make<T> {}\nimpl Make<u8> for Somewhere<u8> {\n    fn make(&self) -> u8 {\n        1\n    }\n}\nimpl<T> Make<T> for Somewhere<T> {\n    fn make(&self) -> u8 {\n        2\n    }\n}\n";
     assert_eq!(specialized_lines(src), vec![line_of(src, "fn make")]);

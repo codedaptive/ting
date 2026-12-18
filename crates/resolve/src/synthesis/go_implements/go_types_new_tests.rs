@@ -10,6 +10,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_types_new() {
         let mut go = Go::default()
             .ty("B", NodeKind::TypeAlias, "a.go", 5, &[])

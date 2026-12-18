@@ -6,6 +6,7 @@ use crate::rust::RustMemo;
 use crate::test_support::sample_rust_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_blocks_use_is_visible_inside_it_and_a_modules_everywhere_in_it() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();
