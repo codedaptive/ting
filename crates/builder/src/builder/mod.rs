@@ -24,6 +24,7 @@ mod await_registered_job;
 mod await_job;
 mod await_job_until;
 mod await_explicit_build;
+mod await_layer_open;
 mod await_work_under_way;
 mod catch_job_panic;
 mod panic_message;
@@ -158,7 +159,17 @@ mod register_root;
 mod cancel_index_jobs;
 #[cfg(test)]
 mod cancel_index_jobs_tests;
+mod request_base;
+#[cfg(test)]
+mod request_base_tests;
 mod request_layer_build;
+mod unfinished_base;
+mod wait_for_bases;
+#[cfg(test)]
+mod wait_for_bases_tests;
+mod discard_cancelled;
+mod discard_marked;
+mod retire;
 #[cfg(test)]
 mod request_layer_build_tests;
 mod rehold_root;
@@ -198,6 +209,10 @@ mod sync_hold_of;
 mod sync_job;
 mod sync_paths_root;
 mod sync_root;
+mod wait_for_opening;
+mod opens_hold;
+#[cfg(test)]
+mod opens_hold_tests;
 mod sync_answer;
 mod sync_answer_from;
 mod take_writer_in;

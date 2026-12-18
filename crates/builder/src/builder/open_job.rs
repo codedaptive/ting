@@ -3,7 +3,8 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use super::close_held_root::take_locks;
-use super::close_released_store::close_released_store;
+use super::discard_marked::discard_marked;
+use super::retire::retire;
 use super::queue_open::queue_open;
 use super::rehold_root::rehold_root;
 use super::request_layer_build::request_layer_build;
@@ -20,7 +21,6 @@ use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path_in;
 use ::watch_sync::classify_store_error;
-use crate::seed::discard_index_files;
 use crate::registry::{drop_marker, project_layer_of, ProjectKind};
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
@@ -40,7 +40,23 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
     let overlay = layer.is_some();
     let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
-    let fail = |message| failed(shared, &key, generation, overlay, message);
+    let waiting = || layer.as_ref().is_some_and(|layer| {
+        super::unfinished_base::unfinished_base(dir, &(layer.base.clone(), key.folder.clone())).is_some()
+    });
+    let defer = || {
+        let mut state = shared.lock();
+        if state.hold_mut(&key, generation).is_some_and(|hold| !hold.closed) {
+            request_layer_build(&mut state, &key).map_err(WatchSyncError::Failed)?;
+            shared.notify();
+        }
+        Ok(())
+    };
+    if waiting() {
+        return defer();
+    }
+    let fail = |message| {
+        if waiting() { defer() } else { failed(shared, &key, generation, overlay, message) }
+    };
     if !overlay && !db_path.is_file() {
         return fail(format!("{root} has no index"));
     }
@@ -112,8 +128,14 @@ fn replace_index(shared: &ServiceShared, key: &HoldKey) -> Result<(), WatchSyncE
     } else {
         Err(std::io::Error::other(format!("the index of {} is still open", key.root)))
     };
+    if let Err(error) = result {
+        release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
+        release_writer_lock_in(path, folder, ::host_lock::writer::REBUILD_LOCK_FILE);
+        shared.lock().building.remove(key);
+        shared.notify();
+        return Err(WatchSyncError::Failed(error.to_string()));
+    }
     rehold_root(shared, path, folder);
-    result.map_err(|e| WatchSyncError::Failed(e.to_string()))?;
     let mut state = shared.lock();
     if state.building.contains(key) {
         queue_open(&mut state, key).map_err(WatchSyncError::Failed)?;
@@ -196,23 +218,6 @@ fn begin_open(shared: &ServiceShared, key: &HoldKey, overlay: bool) -> Option<u6
         }
     }
     Some(generation)
-}
-
-fn retire(shared: &ServiceShared, key: &HoldKey, old: Hold) -> bool {
-    if let Some(watch) = old.watch {
-        stop_watch(shared, watch);
-    }
-    drop(old.search);
-    close_released_store(shared, &key.root, old.store)
-}
-
-fn discard_marked(state_dir: &Path, root: &Path, folder: Option<&str>) -> std::io::Result<()> {
-    let marker = drop_marker(state_dir, root);
-    if marker.try_exists()? && std::fs::read_to_string(&marker)? == folder.unwrap_or_default() {
-        discard_index_files(root, folder)?;
-        std::fs::remove_file(marker)?;
-    }
-    Ok(())
 }
 
 fn failed(
