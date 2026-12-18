@@ -26,6 +26,9 @@ fn zit_cancelled_full_build_leaves_no_full_index_in_the_overlay_folder() {
     let opts = ::index::IndexOptions { git: Some(&vcs), ..Default::default() };
     assert!(::index::index_repo(&base, &store, &opts, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
     store.close().unwrap();
+    let store = Store::open_writer(&database_path(&layer)).unwrap();
+    store.finish_index_job(&Default::default(), &[], 1).unwrap();
+    store.close().unwrap();
     let (send, messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
     let mut opts = options(&state, send, jobs.clone());
