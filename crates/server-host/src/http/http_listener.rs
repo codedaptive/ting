@@ -12,9 +12,3 @@ pub struct HttpListener {
     pub(super) thread: Option<JoinHandle<()>>,
     pub(super) stopping: Arc<AtomicBool>,
 }
-
-impl HttpListener {
-    pub(crate) fn has_connections(&self) -> bool {
-        !crate::daemon::lock_ignoring_poison(&self.connections).is_empty()
-    }
-}
