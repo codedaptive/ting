@@ -1,5 +1,3 @@
-// codechi:test zit
-
 pub(super) mod integration {
     use std::path::Path;
 
