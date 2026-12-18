@@ -1,13 +1,13 @@
-//! `BuilderOnDemand` as the server's `ProjectBuilder`.
-
 use super::builder_slot::BuilderSlot;
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
 use ::builder::registry::{ProjectKind, RegisteredProject};
 use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
+use ::server_core::protocol::{LayerState, QueuePlace};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
+use std::time::Instant;
 
 impl ProjectBuilder for BuilderOnDemand {
     /// `ensure_in` in the server's own folder.
@@ -141,21 +141,26 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.catch_up_start_in(&root.to_string_lossy(), folder))
     }
 
-    fn layer_state_in(&self, root: &Path, folder: Option<&str>) -> Option<::server_core::protocol::LayerState> {
-        Some(match running(self)?.layer_state_in(&root.to_string_lossy(), folder).ok()? {
-            ::builder::LayerState::Queued => ::server_core::protocol::LayerState::Queued,
-            ::builder::LayerState::Running => ::server_core::protocol::LayerState::Running,
-            ::builder::LayerState::Failed { message } => ::server_core::protocol::LayerState::Failed { message },
-            ::builder::LayerState::Built => ::server_core::protocol::LayerState::Built,
-        })
+    fn session_start_in(&self, project_path: &Path, folder: Option<&str>) {
+        if let Some(client) = client(self) {
+            let _ = client.session_start_in(&project_path.to_string_lossy(), folder);
+        }
     }
 
-    fn queue_place_in(&self, root: &Path, folder: Option<&str>) -> Option<::server_core::protocol::QueuePlace> {
-        Some(match running(self)?.queue_place_in(&root.to_string_lossy(), folder).ok()? {
-            ::builder::QueuePlace::Queued { jobs_ahead } => ::server_core::protocol::QueuePlace::Queued { jobs_ahead },
-            ::builder::QueuePlace::Running => ::server_core::protocol::QueuePlace::Running,
-            ::builder::QueuePlace::NotQueued => ::server_core::protocol::QueuePlace::NotQueued,
-        })
+    fn layer_state_in(&self, root: &Path, folder: Option<&str>) -> Option<LayerState> {
+        running(self)?.layer_state_in(&root.to_string_lossy(), folder).ok().map(layer_state)
+    }
+
+    fn layer_state_by(&self, root: &Path, folder: Option<&str>, by: Instant) -> Option<LayerState> {
+        running(self)?.layer_state_by(&root.to_string_lossy(), folder, by).ok().map(layer_state)
+    }
+
+    fn queue_place_in(&self, root: &Path, folder: Option<&str>) -> Option<QueuePlace> {
+        running(self)?.queue_place_in(&root.to_string_lossy(), folder).ok().map(queue_place)
+    }
+
+    fn queue_place_by(&self, root: &Path, folder: Option<&str>, by: Instant) -> Option<QueuePlace> {
+        running(self)?.queue_place_by(&root.to_string_lossy(), folder, by).ok().map(queue_place)
     }
 
     /// `freshness_in` in the server's own folder.
@@ -216,4 +221,21 @@ fn running(builder: &BuilderOnDemand) -> Option<Arc<BuilderClient>> {
 /// The builder's slot, through a poisoned lock too: the slot is replaced whole, so it is never left half-written.
 fn slot(builder: &BuilderOnDemand) -> MutexGuard<'_, BuilderSlot> {
     builder.slot.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn layer_state(value: ::builder::LayerState) -> LayerState {
+    match value {
+        ::builder::LayerState::Queued => LayerState::Queued,
+        ::builder::LayerState::Running => LayerState::Running,
+        ::builder::LayerState::Failed { message } => LayerState::Failed { message },
+        ::builder::LayerState::Built => LayerState::Built,
+    }
+}
+
+fn queue_place(value: ::builder::QueuePlace) -> QueuePlace {
+    match value {
+        ::builder::QueuePlace::Queued { jobs_ahead } => QueuePlace::Queued { jobs_ahead },
+        ::builder::QueuePlace::Running => QueuePlace::Running,
+        ::builder::QueuePlace::NotQueued => QueuePlace::NotQueued,
+    }
 }

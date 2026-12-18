@@ -13,6 +13,9 @@ mod render_status_text;
 mod render_status_json;
 mod render_not_initialized;
 mod render_pending_index;
+mod render_unread_index;
+#[cfg(test)]
+mod render_unread_index_tests;
 #[cfg(test)]
 mod render_pending_index_tests;
 mod render_index_sync;

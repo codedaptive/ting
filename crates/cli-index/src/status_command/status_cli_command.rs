@@ -14,8 +14,8 @@ use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::extract_base::EXTRACTION_VERSION;
 use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at_database, REBUILD_LOCK_FILE};
 use ::index::read_index_build_facts;
-use ::repo_state::{detect_worktree_index_mismatch, WorktreeIndexMismatch};
-use ::shared::git::default_vcs;
+use super::render_unread_index::render_unread_index;
+use ::server_core::deadline::spawn_read;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::location::{database_path_in, index_dir_in};
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
@@ -62,6 +62,12 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut Vec<u8>, err: &mut dyn Wri
     }
 }
 
+enum OpenFailure {
+    Building,
+    Fenced,
+    Error(String),
+}
+
 fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) -> Result<(), String> {
     let root = &call.index_root;
     let folder = call.request.folder.as_deref();
@@ -69,21 +75,41 @@ fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) 
     let mut pending = |layer| {
         render_pending_index(root, &index_dir_in(root, folder), layer, json, g, out).map_err(|e| e.to_string())
     };
+    if call.projects.is_fenced_in(root, folder) {
+        return pending(None);
+    }
     let layer = call.layer_state.as_ref().filter(|state| {
         matches!(state, LayerState::Queued | LayerState::Running | LayerState::Failed { .. })
     });
-    if layer.is_some() && !call.projects.is_fenced_in(root, folder) && !is_initialized_in(root, folder) {
-        return pending(layer.map(|state| (state, place)));
-    }
-    let handle = match (call.projects.peek_in(root, folder), layer) {
-        (Ok(Some(handle)), _) => handle,
-        (Ok(None), _) => return pending(None),
-        (Err(_), Some(state)) => return pending(Some((state, place))),
-        (Err(error), None) => return Err(error),
+    let projects = call.projects.clone();
+    let path = root.clone();
+    let name = call.request.folder.clone();
+    let building = layer.is_some();
+    let metadata = spawn_read(move || {
+        let folder = name.as_deref();
+        if building && !is_initialized_in(&path, folder) {
+            return Err(OpenFailure::Building);
+        }
+        let handle = match projects.peek_in(&path, folder) {
+            Ok(Some(handle)) => handle,
+            Ok(None) => return Err(OpenFailure::Fenced),
+            Err(_) if building => return Err(OpenFailure::Building),
+            Err(error) => return Err(OpenFailure::Error(error)),
+        };
+        let read = with_indexed_project(handle.as_ref(), |project| read_facts(project, &path, folder))
+            .ok_or_else(|| format!("the project at {} is not an indexed project", path.display()))
+            .and_then(|read| read)
+            .map_err(OpenFailure::Error)?;
+        Ok((handle, read))
+    });
+    let (handle, mut read) = match call.deadline.wait_for(&metadata) {
+        Some(Ok(opened)) => opened,
+        Some(Err(OpenFailure::Fenced)) => return pending(None),
+        Some(Err(OpenFailure::Error(error))) => return Err(error),
+        Some(Err(OpenFailure::Building)) => return pending(layer.map(|state| (state, place))),
+        None => return render_unread_index(root, &index_dir_in(root, folder), &call.not_read_in_time, json, g, out)
+            .map_err(|e| e.to_string()),
     };
-    let mismatch = detect_worktree_index_mismatch(&default_vcs(), &call.request.start, root);
-    let mut read = with_indexed_project(handle.as_ref(), |project| read_facts(project, root, folder, mismatch))
-        .ok_or_else(|| format!("the project at {} is not an indexed project", root.display()))??;
     if let StateRead::Read { value, .. } = &mut read {
         read_deferred_parts(call, handle, value)?;
     }
@@ -100,7 +126,6 @@ fn read_facts(
     project: &IndexedProject,
     project_path: &Path,
     folder: Option<&str>,
-    mismatch: Option<WorktreeIndexMismatch>,
 ) -> Result<StateRead<StatusFacts>, String> {
     let index_path = index_dir_in(project_path, folder);
     let read = |project: &IndexedProject| -> Result<StatusFacts, StoreError> {
@@ -117,7 +142,6 @@ fn read_facts(
                 folder,
                 || read_index_identity_at_database(&database_path_in(project_path, folder)),
             ),
-            mismatch: mismatch.clone(),
             current_extraction_version: EXTRACTION_VERSION,
             version: env!("CARGO_PKG_VERSION").to_string(),
             project_path: project_path.to_path_buf(),
@@ -125,7 +149,7 @@ fn read_facts(
         };
         Ok(with_build_facts(facts, read_index_build_facts(store)?, store.last_indexed_at()?))
     };
-    project.read_state(read).map_err(|e| e.to_string())
+    project.graph().store().read_one_state(|_| read(project)).map_err(|e| e.to_string())
 }
 
 fn write_answer(read: StateRead<StatusFacts>, syncing: bool, json: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {

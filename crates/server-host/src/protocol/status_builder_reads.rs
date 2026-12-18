@@ -16,12 +16,19 @@ pub(super) fn status_builder_reads(
     };
     let root = root.to_path_buf();
     let key = key.map(str::to_owned);
+    let by = deadline.at();
     let layer = {
         let builder = builder.clone();
         let root = root.clone();
         let key = key.clone();
-        spawn_read(move || builder.layer_state_in(&root, key.as_deref()))
+        spawn_read(move || match by {
+            Some(by) => builder.layer_state_by(&root, key.as_deref(), by),
+            None => builder.layer_state_in(&root, key.as_deref()),
+        })
     };
-    let queue = spawn_read(move || builder.queue_place_in(&root, key.as_deref()));
+    let queue = spawn_read(move || match by {
+        Some(by) => builder.queue_place_by(&root, key.as_deref(), by),
+        None => builder.queue_place_in(&root, key.as_deref()),
+    });
     collect_builder_reads(deadline, layer, queue)
 }

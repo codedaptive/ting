@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 #[derive(Clone)]
-pub struct Deadline(Option<(Arc<dyn Clock>, Instant, Duration)>);
+pub struct Deadline(pub(super) Option<(Arc<dyn Clock>, Instant, Duration)>);
 
 impl Deadline {
     pub fn unbounded() -> Self {

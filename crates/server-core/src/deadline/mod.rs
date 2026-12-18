@@ -1,5 +1,6 @@
 mod clock;
 mod deadline;
+mod deadline_at;
 mod deadline_wait_for;
 mod resolve_status_deadline;
 mod spawn_read;
@@ -13,6 +14,8 @@ pub use status_deadline_env::STATUS_DEADLINE_ENV;
 
 #[cfg(test)]
 mod deadline_tests;
+#[cfg(test)]
+mod deadline_at_tests;
 #[cfg(test)]
 mod deadline_wait_for_tests;
 #[cfg(test)]

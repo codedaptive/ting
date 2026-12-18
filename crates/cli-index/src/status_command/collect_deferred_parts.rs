@@ -2,7 +2,7 @@ use super::status_facts::StatusFacts;
 use super::status_part::StatusPart;
 use super::with_index_facts::with_index_facts;
 use ::index::IndexStatusFacts;
-use ::repo_state::PendingChangeCounts;
+use ::repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
 use ::server_core::deadline::Deadline;
 use ::store::StateRead;
 use std::sync::mpsc::Receiver;
@@ -13,6 +13,7 @@ pub(super) fn collect_deferred_parts(
     counts: Receiver<Result<StateRead<StatusFacts>, String>>,
     files: Receiver<Result<StateRead<IndexStatusFacts>, String>>,
     changes: Receiver<Result<StateRead<PendingChangeCounts>, String>>,
+    worktree: Receiver<Option<WorktreeIndexMismatch>>,
     builder_late: &[&str],
 ) -> Result<(), String> {
     if let Some(value) = collect(deadline, facts, StatusPart::Counts, counts)? {
@@ -24,11 +25,14 @@ pub(super) fn collect_deferred_parts(
     if let Some(value) = collect(deadline, facts, StatusPart::Changes, changes)? {
         facts.changes = value;
     }
-    for part in [StatusPart::LayerBuild, StatusPart::IndexSync] {
-        if builder_late.contains(&part.json_keys()[0]) {
-            facts.not_read_in_time.push(part);
+    facts.mismatch = match deadline.wait_for(&worktree) {
+        Some(mismatch) => mismatch,
+        None => {
+            facts.not_read_in_time.push(StatusPart::Worktree);
+            None
         }
-    }
+    };
+    facts.not_read_in_time.extend(StatusPart::late_builder(builder_late));
     Ok(())
 }
 

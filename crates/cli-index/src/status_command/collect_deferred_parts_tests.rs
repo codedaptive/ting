@@ -3,7 +3,7 @@ use super::render_status_json::render_status_json;
 use super::render_status_text::render_status_text;
 use super::render_status_text_tests::{facts, layer};
 use super::status_facts::StatusFacts;
-use super::status_part::StatusPart::{Changes, Counts, Files, IndexSync, LayerBuild};
+use super::status_part::StatusPart::{Changes, Counts, Files, IndexSync, LayerBuild, Worktree};
 use ::cli_support::{Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
 use ::index::{IndexState, IndexStatusFacts};
 use ::repo_state::PendingChangeCounts;
@@ -46,6 +46,8 @@ fn collect_deferred_parts() {
         (vec![Counts, Files, Changes], false, vec![], vec![Counts, Files, Changes], (2, 3, 4), 0, 1,
             Some("counts, file health, changes on disk"),
             Some(json!([COUNT_KEYS, FILE_KEYS, &["pendingChanges"]].concat())), false),
+        (vec![Worktree], false, vec![], vec![Worktree], (9, 10, 11), 1, 0,
+            Some("worktree check"), Some(json!(["worktreeMismatch"])), true),
         (vec![], true, vec![], vec![Changes], (9, 10, 11), 1, 0,
             Some("changes on disk"), Some(json!(["pendingChanges"])), false),
         (vec![], false, vec!["layerBuild", "indexSync"], vec![LayerBuild, IndexSync], (9, 10, 11), 1, 0,
@@ -58,6 +60,10 @@ fn collect_deferred_parts() {
         status.built_with_extraction_version = Some(28);
         if !unsettled {
             status.changes.added = 1;
+        }
+        let (worktree_tx, worktree_rx) = channel();
+        if !held.contains(&Worktree) {
+            worktree_tx.send(None).unwrap();
         }
         let (count_tx, count_rx) = channel();
         let (file_tx, file_rx) = channel();
@@ -91,7 +97,7 @@ fn collect_deferred_parts() {
             })).unwrap();
         }
         super::collect_deferred_parts::collect_deferred_parts(
-            &deadline, &mut status, count_rx, file_rx, change_rx, &builder,
+            &deadline, &mut status, count_rx, file_rx, change_rx, worktree_rx, &builder,
         ).unwrap();
         assert_eq!(status.not_read_in_time, late, "{case}");
         assert_eq!((status.files, status.nodes, status.edges), counts, "{case}");
@@ -110,6 +116,7 @@ fn collect_deferred_parts() {
         assert_eq!(warnings, names.as_slice(), "{case}");
         assert_eq!(text.contains("Index is up to date"), current, "{case}");
         let json: Value = serde_json::from_str(&render_status_json(&status)).unwrap();
+        assert_eq!(json.get("worktreeMismatch").is_none(), held.contains(&Worktree), "{case}");
         assert_eq!(json["projectPath"], "/repo", "{case}");
         assert_eq!(json["index"]["state"], "complete", "{case}");
         assert_eq!(json["index"]["builtWithVersion"], "1.6.2", "{case}");
