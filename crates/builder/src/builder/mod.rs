@@ -192,6 +192,8 @@ mod run_cold_build;
 #[cfg(test)]
 mod run_cold_build_tests;
 mod service_state_take_build;
+#[cfg(test)]
+mod service_state_take_build_tests;
 mod run_job;
 mod run_jobs;
 mod builder_service_runners;
