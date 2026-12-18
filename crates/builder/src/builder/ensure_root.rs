@@ -33,12 +33,12 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Op
         .to_path_buf();
     let indexed = has_index(&root).then(|| root.clone());
     let key = HoldKey::of(&root, folder);
-    if retry_failed_layer(shared, &root, &key) {
-        return EnsureOutcome::Building { root: key.root };
+    if project_layer_of(state_dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay) {
+        return ensure_layer(shared, &root, key);
     }
     let folder = key.folder.clone();
     let folder = folder.as_deref();
-    if indexed.is_some() && ::store::Store::needs_rebuild(&database_path_in(&root, data_folder.as_deref())) {
+    if indexed.is_some() && crate::folder::is_old_format(&database_path_in(&root, data_folder.as_deref())) {
         return cold_build_root(shared, &root, key, false, false);
     }
     let abandoned = |root: &Path| is_abandoned_index(root, &|p| is_rebuild_in_progress_in(p, folder), folder);
@@ -60,27 +60,30 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Op
     hold_indexed(shared, &root, key)
 }
 
-fn retry_failed_layer(shared: &ServiceShared, root: &Path, key: &HoldKey) -> bool {
-    if !shared.lock().layer_failures.contains_key(key)
-        || !project_layer_of(&shared.options.state_dir, root).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
-    {
-        return false;
-    }
+fn ensure_layer(shared: &ServiceShared, root: &Path, key: HoldKey) -> EnsureOutcome {
+    let dir = &shared.options.state_dir;
+    let finished = super::layer_finished::layer_finished(dir, root, key.folder.as_deref());
     let mut state = shared.lock();
-    if !state.layer_failures.contains_key(key) {
-        return false;
+    let mut current = key.clone();
+    while let Some(base) = state.base_requests.remove(&current) {
+        current = base;
     }
-    if state.queue.find_queued(|job| {
-        job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
-    }).is_none() {
-        let requested = request_layer_build(&mut state, key);
+    if finished && !state.layer_failures.contains_key(&key) {
         drop(state);
-        shared.notify();
+        return hold_indexed(shared, root, key);
+    }
+    let queued = state.queue.find_queued(|job| {
+        job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
+    }).is_some();
+    if !queued {
+        let requested = request_layer_build(&mut state, &key);
+        drop(state);
         if let Err(error) = requested {
             shared.log(&format!("could not queue the open of {}: {error}", key.root));
         }
     }
-    true
+    shared.notify();
+    EnsureOutcome::Building { root: key.root }
 }
 
 fn ensure_unindexed(shared: &ServiceShared, root: &Path, key: HoldKey) -> EnsureOutcome {
