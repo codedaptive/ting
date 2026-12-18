@@ -43,22 +43,21 @@ fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
     );
 }
 
-// The pin check reads the real registry (`builder::registry`) and the table opens real indexes, so these run on
-// indexed roots in temp folders (the rit_ tests).
 mod integration {
     use super::DATABASE_OPEN_ERROR;
     use super::super::serve_engine::serve_engine;
     use ::builder::registry::{layer_path, pin_project, register_project, ProjectKind, ProjectLayer, RegisterOptions};
     use ::index::{build_project_index, IndexOptions};
     use ::server_core::protocol::ToolRegistry;
+    use ::server_host::builder::{ProjectBuilder, ProjectEnsureOutcome, WatchSyncError};
     use ::shared::test_repo::TempDir;
     use ::store::location::{database_path, database_path_in};
     use ::store::{LayeredStore, Store, StoreBatch};
     use ::tool_support::project::with_indexed_project;
     use std::path::{Path, PathBuf};
+    use std::sync::{mpsc, Arc, Mutex};
     use std::time::{Duration, Instant};
 
-    /// `root` with one source file, indexed; returned by its canonical path, the spelling the table keys roots by.
     fn indexed(root: &Path) -> PathBuf {
         std::fs::write(root.join("main.ts"), "export function main() { return 1; }\n").unwrap();
         let options = IndexOptions { threads: 1, ..IndexOptions::default() };
@@ -85,17 +84,63 @@ mod integration {
         assert_eq!(engine.projects.roots(), [pinned_root]);
     }
 
-    /// The data folder a request names in the layered rows.
     const NAME: &str = ".ccting-x";
 
-    /// `top` registered over `base` in `state` by a hand-written layer record (the record `project_layer_of` reads),
-    /// with `base` indexed in `base_folder` and `top`'s overlay in `NAME` stacked over that index.
-    fn layered(state: &Path, top: &Path, base: &Path, base_folder: Option<&str>) {
+    fn register_overlay(state: &Path, top: &Path, base: &Path) {
         let canonical = |root: &Path| std::fs::canonicalize(root).unwrap().to_string_lossy().into_owned();
         let record = ProjectLayer { root: canonical(top), kind: ProjectKind::Overlay, base: canonical(base) };
         let path = layer_path(state, &record.root);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, serde_json::to_string(&record).unwrap()).unwrap();
+    }
+
+    struct BlockingBuilder {
+        wait: Mutex<mpsc::Receiver<()>>,
+        starts: Mutex<Vec<(PathBuf, Option<String>)>>,
+    }
+
+    impl ProjectBuilder for BlockingBuilder {
+        fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
+            let _ = self.wait.lock().unwrap().recv();
+            ProjectEnsureOutcome::default()
+        }
+
+        fn catch_up_start(&self, root: &Path, folder: Option<&str>) -> Option<Result<(), WatchSyncError>> {
+            self.starts.lock().unwrap().push((root.to_path_buf(), folder.map(str::to_owned)));
+            Some(Ok(()))
+        }
+
+        fn release(&self, _: &Path) {}
+
+        fn stop(&self) {}
+    }
+
+    #[test]
+    fn rit_open_starts_stale_overlay_catch_up_without_waiting_for_the_builder() {
+        let state = TempDir::new("serve-engine-state");
+        let top = TempDir::new("serve-engine-top");
+        let base = TempDir::new("serve-engine-base");
+        let root = std::fs::canonicalize(&top.path).unwrap();
+        register_overlay(&state.path, &root, &indexed(&base.path));
+        let (_release, wait) = mpsc::channel();
+        let builder = Arc::new(BlockingBuilder {
+            wait: Mutex::new(wait),
+            starts: Mutex::default(),
+        });
+        let engine = serve_engine(ToolRegistry::new(), None, Some(builder.clone()), &state.path);
+        let (done, opened) = mpsc::channel();
+        let path = root.clone();
+        let opener = std::thread::spawn(move || {
+            let _ = engine.projects.open(&path);
+            let _ = done.send(());
+        });
+        opened.recv_timeout(Duration::from_secs(10)).expect("open blocked on the builder");
+        opener.join().unwrap();
+        assert_eq!(*builder.starts.lock().unwrap(), [(root, None)]);
+    }
+
+    fn layered(state: &Path, top: &Path, base: &Path, base_folder: Option<&str>) {
+        register_overlay(state, top, base);
         let store = Store::open_writer(&database_path_in(base, base_folder)).unwrap();
         store.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
         store.close().unwrap();
@@ -104,7 +149,6 @@ mod integration {
         overlay.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
     }
 
-    // Spec rule 39: in a named data folder the name applies to every layer's root, bases included.
     #[test]
     fn rit_open_in_a_named_folder_opens_over_the_base_stack_in_that_folder() {
         for (base_folder, opens) in [(Some(NAME), true), (None, false)] {

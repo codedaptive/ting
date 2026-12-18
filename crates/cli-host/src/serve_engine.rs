@@ -1,14 +1,14 @@
-use super::{catch_up_layers, layer_bases};
-use ::builder::{read_layer_currency, CatchUpOutcome};
+use super::start_layer_catch_ups::start_layer_catch_ups;
+use ::builder::read_layer_currency;
 use ::builder::registry::project_layer_of;
 use ::index::overlay::OverlayCurrency;
 use ::server_host::builder::ProjectBuilder;
 use ::server_host::engine::Engine;
+use ::server_host::overlay::layer_bases;
 use ::server_host::pinned_open::root_is_pinned;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::server_core::protocol::ToolRegistry;
-use ::tool_support::checkpoint::resolve_fresh_timeout_ms;
 use ::tool_support::project::{open_indexed_project_over, open_indexed_project_over_in};
 use std::path::Path;
 use std::sync::Arc;
@@ -43,11 +43,9 @@ pub(super) fn serve_engine(
             let is_stale = |layer: &Path| {
                 matches!(read_layer_currency(&state, layer), Ok(Some(c)) if c != OverlayCurrency::Current)
             };
-            let bound = resolve_fresh_timeout_ms(std::env::var("CCTING_FRESH_TIMEOUT_MS").ok().as_deref());
-            let catch_up = |layer: &Path, left: Duration| {
-                matches!(catcher.catch_up_layer(layer, left), Some(Ok(CatchUpOutcome::CaughtUp)))
-            };
-            catch_up_layers(root, &bases, is_stale, catch_up, Duration::from_millis(bound));
+            start_layer_catch_ups(root, &bases, is_stale, |layer| {
+                let _ = catcher.catch_up_start(layer, None);
+            });
         }));
     Engine::new(registry, projects).with_savings_dir(state_dir.to_path_buf()).with_builder(builder)
 }
