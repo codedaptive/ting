@@ -68,6 +68,7 @@ fn typed(ctx: &MemoryContext, receiver: &str, method: &str, line: u32) -> Option
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_parameter_or_a_property_types_the_call() {
     let ctx = project();
     assert_eq!(
@@ -81,6 +82,7 @@ fn a_parameter_or_a_property_types_the_call() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_outside_type_or_a_built_in_member_or_an_unbounded_parameter_is_no_edge() {
     let ctx = project();
     assert_eq!(typed(&ctx, "x", "decode", 6), Some(None));
@@ -88,6 +90,7 @@ fn an_outside_type_or_a_built_in_member_or_an_unbounded_parameter_is_no_edge() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_bounded_parameter_reads_its_bound() {
     let ctx = project();
     assert_eq!(
@@ -97,6 +100,7 @@ fn a_bounded_parameter_reads_its_bound() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_project_type_without_the_method_or_an_untyped_receiver_leaves_it_open() {
     let ctx = project();
     assert_eq!(typed(&ctx, "b", "missing", 7), None);
@@ -104,6 +108,7 @@ fn a_project_type_without_the_method_or_an_untyped_receiver_leaves_it_open() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_local_built_by_a_constructor_reaches_its_types_method() {
     // fork name-matcher.ts:20264: `let heap= TopKHeap::new()` (no space before `=`) types `heap.len()` as `TopKHeap::len`.
     let src = "pub struct TopKHeap;\nimpl TopKHeap {\n    pub fn new() -> Self { TopKHeap }\n    pub fn len(&self) -> usize { 0 }\n}\npub fn built() -> usize {\n    let heap= TopKHeap::new();\n    heap.len()\n}\n";

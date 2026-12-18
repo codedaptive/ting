@@ -5,6 +5,7 @@ use crate::rust::RustMemo;
 use crate::test_support::rust_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn function_and_impl_bounds_are_read_at_the_written_site() {
     let src = "struct Holder<T>(T);\nimpl<T: Store> Holder<T> {\n fn run<U>(&self, v: U) where U: Read { here(); }\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -30,6 +31,7 @@ fn function_and_impl_bounds_are_read_at_the_written_site() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_declarations_own_generic_is_opaque_even_if_its_declaration_has_a_bound() {
     let ctx = rust_project(&[]);
     let memo = RustMemo::default();

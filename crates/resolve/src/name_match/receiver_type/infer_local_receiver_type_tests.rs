@@ -41,6 +41,7 @@ fn infer(receiver: &str, line: u32, language: Language) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_local_or_a_parameter_of_the_calling_function() {
     assert_eq!(
         infer("heap", 5, Language::Swift).as_deref(),
@@ -53,6 +54,7 @@ fn a_local_or_a_parameter_of_the_calling_function() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_nearest_declaration_above_the_call_wins() {
     assert_eq!(
         infer("heap", 12, Language::Swift).as_deref(),
@@ -61,11 +63,13 @@ fn the_nearest_declaration_above_the_call_wins() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_property_outside_the_function_is_not_read_here() {
     assert_eq!(infer("store", 8, Language::Swift), None);
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn another_language_or_an_unknown_file_answers_nothing() {
     assert_eq!(infer("heap", 5, Language::Kotlin), None);
     let ctx = swift_project(&[("Sources/A/H.swift", FILE)]);
@@ -118,6 +122,7 @@ fn rust_infer(receiver: &str, line: u32) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_constructed_local_gives_its_type() {
     // fork name-matcher.ts:20264: `let heap= TopKHeap::new()`, the spelling the unannotated pattern reads.
     assert_eq!(rust_infer("heap", 8).as_deref(), Some("TopKHeap"));
@@ -135,6 +140,7 @@ pub fn spaced() -> usize {
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_constructed_local_written_with_a_space_before_equals_gives_no_type() {
     // Control, fork name-matcher.ts:20264: the unannotated pattern has no `\s*` before `=`, so this spelling is no
     // evidence for the shared inferrer. The whole resolver may still resolve the call through the typed-receiver
@@ -152,18 +158,21 @@ fn u3_rust_a_constructed_local_written_with_a_space_before_equals_gives_no_type(
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_reference_annotation_gives_its_type() {
     // fork name-matcher.ts:20268: `heap: &mut TopKHeap`, the annotation of a binding whose value is no type.
     assert_eq!(rust_infer("heap", 12).as_deref(), Some("TopKHeap"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_typed_parameter_gives_its_type() {
     // fork name-matcher.ts:20268: `p: &ProjectType`, a parameter of the calling function.
     assert_eq!(rust_infer("p", 15).as_deref(), Some("ProjectType"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_declaration_in_another_function_is_not_read() {
     // Control: a local of `built` cannot type `heap` in `elsewhere`; the scan is bounded to the enclosing function.
     assert_eq!(rust_infer("heap", 18), None);

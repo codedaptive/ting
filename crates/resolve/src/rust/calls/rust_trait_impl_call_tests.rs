@@ -9,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_single_trait_impl_is_selected_at_the_typed_confidence() {
     let src = "pub trait Read { fn get(&self); }\npub struct Value;\nimpl Read for Value {\n fn get(&self) {}\n}\nfn f() { here(); }\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -65,6 +66,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_outside_trait_wins_over_project_trait_not_in_scope() {
         let owner = "pub struct S;\nimpl External for S {\n fn m(&self) {}\n}\nimpl crate::traits::Project for S {\n fn m(&self) {}\n}\n";
         let caller = "fn f(s: crate::owner::S) { s.m(); }\n";

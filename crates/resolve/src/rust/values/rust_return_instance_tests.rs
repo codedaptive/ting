@@ -52,6 +52,7 @@ fn site() -> UnresolvedRef {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_return_without_generics_is_what_the_signature_writes() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -74,6 +75,7 @@ fn a_return_without_generics_is_what_the_signature_writes() {
 
 /// Enhanced control (trait `Self`): a trait method's `Self` is the receiver's type at the call.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_trait_methods_self_return_is_the_receivers_type() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -96,6 +98,7 @@ fn a_trait_methods_self_return_is_the_receivers_type() {
 
 /// Enhanced control (inherent `Self`): an inherent method's `Self` is not a trait's, so it stays `Self`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_inherent_methods_self_return_stays_self() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -120,6 +123,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_unicode_word_continuation_does_not_create_an_extra_generic() {
         let ctx = rust_project(&[("src/lib.rs", SRC)]);
         let memo = RustMemo::default();

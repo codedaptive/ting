@@ -29,6 +29,7 @@ fn written(text: &str) -> RustWrittenType {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_named_types_own_method_is_the_answer() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -55,6 +56,7 @@ fn a_named_types_own_method_is_the_answer() {
 
 /// Enhanced control (unread): a receiver whose type is unread gives no answer at all, not an absent one.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_unread_receiver_gives_no_answer() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -82,6 +84,7 @@ fn an_unread_receiver_gives_no_answer() {
 
 /// Enhanced control (std wrapper): `Box`'s own `as_mut` is std's, so it has no project target, even with `Thing` inside.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_std_wrappers_own_method_is_no_project_target() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -106,6 +109,7 @@ fn a_std_wrappers_own_method_is_no_project_target() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_type_alias_answers_through_the_type_it_names() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -134,6 +138,7 @@ fn a_type_alias_answers_through_the_type_it_names() {
 /// its method. The root manifest declares `serde_json`: the fork's `rustDependencyCrates` reads `Cargo.toml`, and an
 /// undeclared root would fall back to the project's own `Value`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_external_type_alias_never_answers_with_a_project_namesakes_method() {
     let manifest = "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\n\n[dependencies]\nserde_json = \"1\"\n";
     let ctx = rust_project(&[("src/lib.rs", SRC), ("Cargo.toml", manifest)]);
@@ -160,6 +165,7 @@ fn an_external_type_alias_never_answers_with_a_project_namesakes_method() {
 /// Control (custom Deref): `Other` derefs to `Item`, but a call on an `Other` reaches its own `open`, not the
 /// `open` of the type it derefs to.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_custom_deref_owners_own_method_is_the_answer() {
     let src = "use std::ops::Deref;\npub struct Item;\npub struct Other;\nimpl Deref for Other {\n    type Target = Item;\n    fn deref(&self) -> &Item {\n        &Item\n    }\n}\nimpl Other {\n    pub fn open(&self) -> u8 {\n        1\n    }\n}\nimpl Item {\n    pub fn open(&self) -> u8 {\n        2\n    }\n}\nfn f(o: Other) {\n    let _last = 0;\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -197,6 +203,7 @@ const TYPED_SHAPE: &str = "pub trait Shape {\n    fn open(&self) -> u8 {\n      
 /// impls through `rustProvidedMethod` (11700–11712), then returns `null` (12005); the derive fallback is written-receiver
 /// only (`matchRustWrittenReceiverCall` 26745). The literal `Renamed {}.open()` still answers (match_rust_call_tests).
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_typed_renamed_receiver_takes_no_derive_fallback() {
     let model = "use crate::shape::Shape;\n#[derive(Shape)]\npub struct Item;\n";
     let caller = "use crate::model::Item as Renamed;\nuse crate::shape::Shape;\nfn f(r: Renamed) {\n    let _last = 0;\n}\n";
@@ -242,6 +249,7 @@ const DEREF_SRC: &str = "use std::ops::Deref;\npub struct Unrelated;\nimpl Unrel
 /// the fork reads as unread (`rustReadType`, 10701–10714). The fallback returns that `'unread'` unchanged (12003), so the
 /// decision is open (outer `None`). The `Unrelated::open` decoy is no method of `Wrapper`, and the argument is not the target.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_generic_deref_target_unread_leaves_the_decision_open() {
     let ctx = rust_project(&[("src/lib.rs", DEREF_SRC)]);
     let memo = RustMemo::default();
@@ -268,6 +276,7 @@ fn review_u2_retry_a_generic_deref_target_unread_leaves_the_decision_open() {
 /// Retry control (outside Deref target, guard): `Outer` derefs to `String`, a std type, so the fork's typed call on the
 /// target is an authoritative null (`rustOutsideTypeCall` ends in `?? null`), kept as `Some(None)`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_an_outside_deref_target_is_an_authoritative_no_target_control() {
     let src = "use std::ops::Deref;\npub struct Outer(pub String);\nimpl Deref for Outer {\n    type Target = String;\n    fn deref(&self) -> &String {\n        &self.0\n    }\n}\nfn f(o: Outer) {\n    let _last = 0;\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);

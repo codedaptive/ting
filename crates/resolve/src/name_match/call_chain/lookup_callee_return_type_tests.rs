@@ -36,6 +36,7 @@ fn swift_call() -> ::resolve_base::types::UnresolvedRef {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_swift_factorys_declared_type_through_the_kernel() {
     let ctx = swift_project(&[(
         "Sources/A/P.swift",

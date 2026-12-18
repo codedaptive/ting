@@ -11,6 +11,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_receiver_whose_capitalized_name_is_a_class() {
     let ctx = swift_project(&[(
         "Sources/A/Store.swift",

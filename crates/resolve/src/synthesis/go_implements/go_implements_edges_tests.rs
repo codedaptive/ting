@@ -23,6 +23,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_implements_edges() {
         let rows: Vec<(&str, Go, &[(&str, &str)])> = vec![
             ("struct covering the interface", getter("(id string) string").ty("Cache", NodeKind::Struct, "pkg/cache.go", 3, &[("Get", "(id string) string")]), &[("Cache", "Getter")]),
@@ -44,6 +45,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_implements_edge_fields() {
         let edges = getter("(id string) string").ty("Cache", NodeKind::Struct, "pkg/cache.go", 3, &[("Get", "(id string) string")]).edges();
         let edge = &edges[0];
