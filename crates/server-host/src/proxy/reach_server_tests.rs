@@ -98,9 +98,7 @@ fn held_port_refuses_without_spawning() {
     };
     for reason in [None, Some("socket denied".into())] {
         let error = super::reach_server::start_if_free(&paths, reason, &held, &never_start).unwrap_err();
-        assert!(error.to_string().contains(
-            "a Ting server holds port 63091 but this process cannot reach its socket; nothing started"
-        ));
+        assert!(matches!(error, ReachFailure::PortHeld { port: 63091 }), "{error:?}");
     }
 }
 
