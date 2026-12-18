@@ -17,7 +17,6 @@ pub(super) mod failed_references_named;
 pub(super) mod failed_references_with_full_name;
 pub(super) mod file_by_path;
 pub(super) mod file_hashes;
-pub(super) mod held_paths;
 pub(super) mod id_and_edge;
 pub(super) mod import_into;
 pub(super) mod imports_into;
@@ -81,8 +80,6 @@ mod failed_references_named_tests;
 mod file_by_path_tests;
 #[cfg(test)]
 mod file_hashes_tests;
-#[cfg(test)]
-mod held_paths_tests;
 #[cfg(test)]
 mod id_and_edge_tests;
 #[cfg(test)]
