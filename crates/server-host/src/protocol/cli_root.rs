@@ -15,6 +15,30 @@ pub(super) enum CliRoot {
 
 impl CliRoot {
     pub(super) fn pick(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Self {
+        Self::pick_with(engine, start, exact, folder, true)
+    }
+
+    pub(super) fn pick_without_builder(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Self {
+        Self::pick_with(engine, start, exact, folder, false)
+    }
+
+    fn disk_root(engine: &Engine, root: PathBuf, folder: Option<&str>, ensure: bool) -> Self {
+        if ensure && engine.builder.is_none() {
+            return Self::Ready(root);
+        }
+        if !::store::Store::needs_rebuild(&::store::location::database_path_in(&root, folder)) {
+            return Self::Ready(root);
+        }
+        let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
+            return Self::Building(root);
+        };
+        match builder.ensure_in(&root, &root, folder_key(&root, folder).as_deref()) {
+            ProjectEnsureOutcome::Building { root } => Self::Building(root),
+            _ => Self::Ready(root),
+        }
+    }
+
+    fn pick_with(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>, ensure: bool) -> Self {
         if let Some(root) = first_build_root(start, exact, folder) {
             return Self::Building(root);
         }
@@ -24,22 +48,20 @@ impl CliRoot {
             nearest_index_root_in(start, folder)
         };
         if let Some(root) = disk {
-            if let Some(builder) = &engine.builder {
-                if ::store::Store::needs_rebuild(&::store::location::database_path_in(&root, folder)) {
-                    let key = folder_key(&root, folder);
-                    if let ProjectEnsureOutcome::Building { root } = builder.ensure_in(&root, &root, key.as_deref()) {
-                        return Self::Building(root);
-                    }
-                }
-            }
-            return Self::Ready(root);
+            return Self::disk_root(engine, root, folder, ensure);
         }
-        let (Some(state), Some(builder)) = (&engine.state_dir, &engine.builder) else {
+        let Some(state) = &engine.state_dir else {
+            return Self::Missing;
+        };
+        if ensure && engine.builder.is_none() {
             return Self::Missing;
         };
         let mut candidates = start.ancestors().take(if exact { 1 } else { usize::MAX });
         let Some(root) = candidates.find(|dir| project_layer_of(state, dir).is_some()) else {
             return Self::Missing;
+        };
+        let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
+            return Self::Building(root.to_path_buf());
         };
         match builder.ensure_in(root, root, folder_key(root, folder).as_deref()) {
             ProjectEnsureOutcome::Building { root } | ProjectEnsureOutcome::Ready { root } => Self::Building(root),
