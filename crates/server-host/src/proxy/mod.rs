@@ -7,6 +7,7 @@ pub mod connect_with_hello;
 pub mod connect_with_hello_line;
 pub mod current_parent_pid;
 mod daemon_retry;
+mod held_port_clock;
 mod keep_link;
 mod link_send;
 mod link_state;
@@ -28,6 +29,7 @@ pub mod reach_failure;
 mod reach_failure_display;
 pub mod reach_server;
 mod read_server_hello;
+mod retry_held_port;
 pub mod run_proxy;
 mod server_candidates;
 mod server_connect;
@@ -107,6 +109,8 @@ mod reach_failure_display_tests;
 mod reach_server_tests;
 #[cfg(test)]
 mod read_server_hello_tests;
+#[cfg(test)]
+mod retry_held_port_tests;
 #[cfg(test)]
 mod run_proxy_tests;
 #[cfg(test)]
