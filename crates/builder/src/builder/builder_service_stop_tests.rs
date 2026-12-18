@@ -29,7 +29,7 @@ mod integration {
         hold_root(&service.shared, &root, None);
         caught_up(&service.shared, &key, None);
         service.stop(Duration::from_secs(5));
-        assert_eq!(service.await_teardown(LONG), Some(3), "the runners and the poller were joined");
+        assert_eq!(service.await_teardown(LONG), Some(2), "the dispatcher and the poller were joined");
         assert!(service.shared.lock().holds.is_empty(), "teardown released every hold");
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "teardown freed writer.pid");
 
@@ -86,7 +86,7 @@ mod integration {
         let recorded = recorded("service-stopped-new-root", LONG);
         let service = BuilderService::start(recorded.options.clone()).unwrap();
         service.stop(LONG);
-        assert_eq!(service.await_teardown(LONG), Some(3), "the idle runners and poller were joined");
+        assert_eq!(service.await_teardown(LONG), Some(2), "the dispatcher and poller were joined");
         let before = service.queue_state();
         let outcome = ensure_root(&service.shared, &root.to_string_lossy(), None);
         let after = service.queue_state();

@@ -46,7 +46,7 @@ mod integration {
             let mut state = shared.lock();
             state.holds.insert(default_key(&source), hold);
             state.queue.enqueue_with_also_roots(JobKind::Seed, "/seed-target", None, &[], &[source.clone()]).unwrap();
-            state.queue.lease(crate::Runner::Second).unwrap()
+            state.queue.lease_next().unwrap()
         };
         let releasing = {
             let (shared, source) = (shared.clone(), source.clone());
@@ -96,7 +96,7 @@ mod integration {
             let mut state = shared.lock();
             state.holds.insert(default_key(&key), hold);
             state.queue.enqueue(JobKind::Sync, &key, None, &[]).unwrap();
-            state.queue.lease(crate::Runner::Second).unwrap()
+            state.queue.lease_next().unwrap()
         };
         let releasing = {
             let (shared, key) = (shared.clone(), key.clone());

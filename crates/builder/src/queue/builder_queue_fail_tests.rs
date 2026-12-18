@@ -13,7 +13,7 @@ fn locked() -> WatchSyncError {
 fn a_contended_catch_up_is_retried_at_the_back_of_its_class_one_attempt_up() {
     let (_dir, clock, mut queue) = open_queue("fail-retry");
     let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
-    queue.lease(crate::Runner::Second).unwrap();
+    queue.lease_next().unwrap();
     let open = queue.enqueue(JobKind::Open, "/q", None, &[]).unwrap();
     clock.set(3_000);
     let retry = queue.fail(&catch_up, &locked()).unwrap().expect("a retry");
@@ -25,10 +25,10 @@ fn a_contended_catch_up_is_retried_at_the_back_of_its_class_one_attempt_up() {
     let finished: Vec<String> = queue.kit.backend().completed(None).unwrap().into_iter().map(|j| j.id.0).collect();
     assert_eq!(finished, [catch_up], "the failed job's row is finished");
 
-    queue.lease(crate::Runner::Second).unwrap();
+    queue.lease_next().unwrap();
     queue.complete(&open).unwrap();
     clock.set(4_000);
-    assert_eq!(queue.lease(crate::Runner::Second).unwrap().id, retry);
+    assert_eq!(queue.lease_next().unwrap().id, retry);
     let second = queue.fail(&retry, &locked()).unwrap().unwrap();
     let again = queue.state().waiting;
     assert_eq!((again[0].id.as_str(), again[0].attempt, again[0].not_before_ms), (second.as_str(), 2, 6_000));
@@ -38,7 +38,7 @@ fn a_contended_catch_up_is_retried_at_the_back_of_its_class_one_attempt_up() {
 fn a_written_retry_survives_a_failed_claim_and_retires_the_failed_job() {
     let (_dir, _clock, mut queue) = open_queue("fail-retry-claim");
     let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
-    assert_eq!(queue.lease(crate::Runner::Second).unwrap().id, catch_up);
+    assert_eq!(queue.lease_next().unwrap().id, catch_up);
     queue.fail_submit_at = Some(queue.submits + 1);
     let result = queue.fail(&catch_up, &locked());
     assert!(matches!(result, Ok(Some(_))), "a written retry must be returned: {result:?}");
@@ -52,10 +52,10 @@ fn a_written_retry_survives_a_failed_claim_and_retires_the_failed_job() {
 fn any_other_failure_is_final() {
     let (_dir, _clock, mut queue) = open_queue("fail-final");
     let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
-    queue.lease(crate::Runner::Second).unwrap();
+    queue.lease_next().unwrap();
     assert_eq!(queue.fail(&catch_up, &WatchSyncError::Failed("corrupt".into())), Ok(None));
     let sync = queue.enqueue(JobKind::Sync, "/p", None, &[]).unwrap();
-    queue.lease(crate::Runner::Second).unwrap();
+    queue.lease_next().unwrap();
     assert_eq!(queue.fail(&sync, &locked()), Ok(None), "only a catch-up is retried");
     assert!(queue.state().waiting.is_empty());
     assert!(queue.kit.backend().in_flight().unwrap().is_empty());
@@ -66,7 +66,7 @@ fn any_other_failure_is_final() {
 fn a_closed_queue_does_not_write_a_retry() {
     let (_dir, _clock, mut queue) = open_queue("fail-after-close");
     let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
-    assert_eq!(queue.lease(crate::Runner::Second).unwrap().id, catch_up);
+    assert_eq!(queue.lease_next().unwrap().id, catch_up);
     queue.close();
     assert_eq!(queue.fail(&catch_up, &locked()), Ok(None));
     assert!(queue.state().waiting.is_empty());

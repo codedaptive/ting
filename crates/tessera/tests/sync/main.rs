@@ -35,6 +35,7 @@ mod builder_init_git_root;
 mod builder_is_abandoned_index;
 mod builder_keeps_cut_short_index;
 mod builder_process;
+mod builder_per_repo_runners;
 mod builder_process_support;
 mod builder_progress;
 mod builder_queue;

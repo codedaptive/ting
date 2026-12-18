@@ -36,7 +36,7 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
     let done = {
         let mut state = shared.lock();
         let id = state.queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
-        state.queue.lease(crate::Runner::Second).unwrap();
+        state.queue.lease_next().unwrap();
         state.queue.complete(&id).unwrap();
         id
     };

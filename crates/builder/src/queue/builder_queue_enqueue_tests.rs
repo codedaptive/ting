@@ -19,7 +19,6 @@ fn queues_a_job_with_its_folder_and_paths_in_the_file() {
             also_roots: vec![],
             attempt: 0,
             not_before_ms: 0,
-            size: crate::BuildSize::Large,
         };
         assert_eq!(queue.state().waiting, [expected], "{folder:?}");
         assert_eq!(queue.kit.backend().in_flight().unwrap()[0].id.0, id, "{folder:?}");
@@ -30,7 +29,7 @@ fn queues_a_job_with_its_folder_and_paths_in_the_file() {
 fn a_sync_of_a_root_with_one_waiting_shares_it_but_not_a_running_one() {
     let (_dir, _clock, mut queue) = open_queue("enqueue-coalesce");
     queue.enqueue(JobKind::ColdBuild, "/cold", None, &[]).unwrap();
-    queue.lease(crate::Runner::Main).unwrap();
+    queue.lease_next().unwrap();
     let first = queue.enqueue(JobKind::Sync, "/z", None, &[]).unwrap();
     assert_eq!(queue.enqueue(JobKind::Sync, "/z", None, &[]).unwrap(), first, "shared while it waits");
     assert_eq!(queue.kit.backend().in_flight().unwrap().len(), 2, "no second row written");
@@ -41,7 +40,7 @@ fn a_sync_of_a_root_with_one_waiting_shares_it_but_not_a_running_one() {
 
     let cold = queue.state().running[0].id.clone();
     queue.complete(&cold).unwrap();
-    assert_eq!(queue.lease(crate::Runner::Second).unwrap().id, first);
+    assert_eq!(queue.lease_next().unwrap().id, first);
     let after = queue.enqueue(JobKind::Sync, "/z", None, &[]).unwrap();
     assert_ne!(after, first, "a sync asked for while one runs is its own job");
 }

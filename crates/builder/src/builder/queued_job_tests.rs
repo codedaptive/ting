@@ -26,7 +26,7 @@ mod integration {
             let mut state = shared.lock();
             let id = state.queue.enqueue(kind, &job_key.root, job_key.folder.as_deref(), &[]).unwrap();
             if running {
-                assert_eq!(state.queue.lease(if kind == JobKind::ColdBuild { crate::Runner::Main } else { crate::Runner::Second }).map(|job| job.id), Some(id.clone()), "{name}: leased");
+                assert_eq!(state.queue.lease_next().map(|job| job.id), Some(id.clone()), "{name}: leased");
             }
             assert_eq!(queued_job(&state, &key), found.then_some(id), "{name}");
         }

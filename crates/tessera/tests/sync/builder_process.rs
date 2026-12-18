@@ -41,6 +41,7 @@ use crate::test_client::TestClient;
 // Only the pipe-close test's child gets this path; each cold build it runs is held at its start until the parent
 // creates the file.
 const COLD_BUILD_GATE: &str = "CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE";
+pub(crate) const IDLE_EXIT_MS: &str = "CCTING_BUILDER_TEST_IDLE_EXIT_MS";
 
 #[test]
 fn rit_the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
@@ -299,6 +300,9 @@ fn rit_a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_que
 fn rit_builder_child() {
     let Ok(state_dir) = std::env::var(BUILDER_STATE_DIR) else { return };
     let mut options = process_options(Path::new(&state_dir));
+    if let Ok(ms) = std::env::var(IDLE_EXIT_MS) {
+        options.idle_exit = Duration::from_millis(ms.parse().unwrap());
+    }
     if std::env::var_os(crate::builder_process_support::BUILDER_NO_WATCH).is_some() {
         let watch_options = options.service.watch_options.clone();
         options.service.watch_options = Arc::new(move || {

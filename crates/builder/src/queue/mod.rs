@@ -1,8 +1,11 @@
-mod build_size;
-mod builder_queue_enqueue_cold_build;
-mod lease_priority;
+mod builder_queue_repo_of;
+mod builder_queue_pending_runners;
+mod builder_queue_has_runner;
+mod base_unfinished;
+#[cfg(test)]
+mod base_unfinished_tests;
+mod slot_build;
 mod runner;
-mod runner_of;
 mod builder_lease;
 mod builder_lease_drop;
 mod builder_lease_take;
@@ -50,7 +53,22 @@ mod queued_job;
 mod queued_job_from_kit;
 mod retry_after;
 mod system_clock;
-pub use build_size::BuildSize;
+mod cold_build_slots;
+mod lane;
+mod lane_of;
+mod runner_for;
+pub use lane::Lane;
+mod builder_queue_unclassified;
+mod builder_queue_record_runners;
+mod builder_queue_bases_to_check;
+mod builder_queue_lease_checked;
+mod classify_jobs;
+pub(crate) use classify_jobs::classify_jobs;
+pub(crate) use base_unfinished::base_unfinished;
+#[cfg(test)]
+mod runner_for_tests;
+#[cfg(test)]
+mod queued_job_tests;
 pub use runner::Runner;
 pub use builder_lease_ttl::BUILDER_LEASE_TTL;
 pub use builder_queue::BuilderQueue;
@@ -64,12 +82,6 @@ pub use queued_job::QueuedJob;
 pub use system_clock::SystemClock;
 #[cfg(test)]
 mod queue_test_support;
-#[cfg(test)]
-mod build_size_tests;
-#[cfg(test)]
-mod builder_queue_enqueue_cold_build_tests;
-#[cfg(test)]
-mod runner_of_tests;
 #[cfg(test)]
 mod builder_lease_tests;
 #[cfg(test)]

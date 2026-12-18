@@ -25,9 +25,6 @@ mod await_job;
 mod await_job_until;
 mod await_explicit_build;
 mod await_work_under_way;
-mod build_size_of;
-#[cfg(test)]
-mod build_size_of_tests;
 mod catch_job_panic;
 mod panic_message;
 mod queued_job;
@@ -73,6 +70,7 @@ mod cold_build_job;
 mod cold_build_refusal;
 mod detach_progress_request;
 mod cold_build_root;
+mod queue_cold_build;
 mod cold_build_knob_delay;
 mod cold_build_knob_wait;
 mod discard_abandoned_root;
@@ -144,6 +142,16 @@ mod root_key;
 mod run_cold_build;
 mod run_job;
 mod run_jobs;
+mod builder_service_runners;
+mod dispatch_runners;
+mod job_gate_wait;
+mod wait_for_jobs;
+#[cfg(test)]
+mod job_gate_wait_tests;
+#[cfg(test)]
+mod builder_service_runners_tests;
+#[cfg(test)]
+mod dispatch_runners_tests;
 mod seed_job;
 mod seed_job_with;
 mod seed_or_build;
@@ -405,3 +413,6 @@ mod sync_root_tests;
 mod sync_answer_from_tests;
 #[cfg(test)]
 mod unbuilt_directory_tests;
+mod builder_service_is_idle;
+#[cfg(test)]
+mod builder_service_is_idle_tests;

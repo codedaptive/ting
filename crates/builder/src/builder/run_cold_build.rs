@@ -68,14 +68,15 @@ where
     };
     let mut acquired = false;
     let composed = AssertUnwindSafe(|| {
-        if ::store::Store::needs_rebuild(&db_path) {
-            if explicit.is_none() {
-                super::take_writer_in::take_writer_in(root, folder, "index")?;
-                acquired = true;
-            }
-            if let Some(result) = super::rebuild_old_index::rebuild_old_index(shared, root, folder, &db_path)? {
-                return Ok(Ok(result));
-            }
+        let rebuild = ::store::Store::needs_rebuild(&db_path);
+        if rebuild && explicit.is_none() {
+            super::take_writer_in::take_writer_in(root, folder, "index")?;
+            acquired = true;
+        }
+        if let Some(result) = super::rebuild_old_index::rebuild_old_index(
+            shared, root, folder, rebuild.then_some(db_path.as_path()),
+        )? {
+            return Ok(Ok(result));
         }
         Ok::<_, WatchSyncError>(compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, None))
     });

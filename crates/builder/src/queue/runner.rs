@@ -1,5 +1,7 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Runner {
-    Main,
-    Second,
+use super::Lane;
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Runner {
+    pub repo: String,
+    pub lane: Lane,
 }

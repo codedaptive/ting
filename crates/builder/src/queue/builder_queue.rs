@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -5,12 +6,15 @@ use queuekit::{PersistenceKitBackend, QueueKit};
 
 use super::builder_lease::BuilderLease;
 
-use super::{QueueClock, QueuedJob};
+use super::{QueueClock, QueuedJob, Runner};
 
 pub struct BuilderQueue {
     pub(super) kit: QueueKit<PersistenceKitBackend>,
     pub(super) path: PathBuf,
     pub(super) clock: Arc<dyn QueueClock>,
+    pub(super) bases: HashMap<String, String>,
+    pub(super) repos: HashMap<String, String>,
+    pub(super) runners: HashMap<String, Runner>,
     pub(super) waiting: Vec<QueuedJob>,
     pub(super) running: Vec<QueuedJob>,
     pub(super) closed: bool,

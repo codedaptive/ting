@@ -4,7 +4,7 @@ use super::hold::Hold;
 use super::hold_key::HoldKey;
 use super::job_outcome::JobOutcome;
 use super::maintenance::StepOutcome;
-use crate::{BuilderQueue, JobKind};
+use crate::{BuilderQueue, JobKind, Runner};
 use ::index::IndexResult;
 
 pub(super) struct ServiceState {
@@ -25,6 +25,7 @@ pub(super) struct ServiceState {
     pub(super) next_generation: u64,
     pub(super) stopping: bool,
     pub(super) stopped: bool,
+    pub(super) live_runners: HashSet<Runner>,
     pub(super) runners_left: usize,
     pub(super) runner_done: bool,
     #[cfg(any(test, feature = "test-support"))]
@@ -59,7 +60,8 @@ impl ServiceState {
             next_generation: 1,
             stopping: false,
             stopped: false,
-            runners_left: 2,
+            live_runners: HashSet::new(),
+            runners_left: 1,
             runner_done: false,
             #[cfg(any(test, feature = "test-support"))]
             teardown_done: false,

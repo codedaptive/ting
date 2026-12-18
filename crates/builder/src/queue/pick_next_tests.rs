@@ -1,35 +1,45 @@
-// codechi:test zit
 use super::pick_next::pick_next;
 use super::queue_test_support::job;
-use super::{BuildSize, JobKind, QueuedJob, Runner::{Main, Second}};
+use super::{JobKind::*, Lane, QueuedJob, Runner, MAINTENANCE_ROOT};
 
 #[test]
-fn picks_the_first_ready_unblocked_job_in_runner_order() {
-    let large = job("large", JobKind::ColdBuild, "/a");
-    let small = QueuedJob { size: BuildSize::Small, ..job("small", JobKind::ColdBuild, "/b") };
-    let sync = job("sync", JobKind::Sync, "/c");
-    let seed = QueuedJob { also_roots: vec!["/a".into()], ..job("seed", JobKind::Seed, "/d") };
-    let other_folder = QueuedJob { folder: Some("alt".into()), ..seed.clone() };
-    let retry = QueuedJob { not_before_ms: 50, ..job("retry", JobKind::CatchUp, "/e") };
-    let maintenance = job("pins", JobKind::MaintainPins, "/m");
-    let rows = [
-        ("source busy", vec![&seed], Some(&large), Second, 0, None),
-        ("seed reading source", vec![&large], Some(&seed), Main, 0, None),
-        ("skip blocked seed", vec![&seed, &other_folder], Some(&large), Second, 0, Some(1)),
-        ("sync FIFO", vec![&small, &sync, &seed], None, Second, 0, Some(1)),
-        ("small ready", vec![&retry, &small], Some(&large), Second, 49, Some(1)),
-        ("retry due", vec![&retry, &small], None, Second, 50, Some(0)),
-        ("waiting sync", vec![&maintenance, &retry], None, Main, 50, None),
-        ("waiting small", vec![&maintenance, &small], None, Main, 0, None),
-        ("busy sync", vec![&maintenance], Some(&sync), Main, 0, None),
-        ("catch-up in backoff", vec![&maintenance, &retry], None, Main, 49, Some(0)),
-        ("retry due beside maintenance", vec![&maintenance, &retry], None, Second, 50, Some(1)),
-        ("maintenance FIFO", vec![&maintenance, &maintenance, &retry], None, Main, 49, Some(0)),
-        ("cold FIFO", vec![&maintenance, &large, &large], None, Main, 0, Some(1)),
-        ("maintenance already running", vec![&sync], Some(&maintenance), Second, 0, Some(0)),
-    ];
-    for (name, waiting, running, runner, now, expected) in rows {
-        let jobs: Vec<_> = waiting.into_iter().cloned().collect();
-        assert_eq!(pick_next(&jobs, running.cloned().as_slice(), runner, now), expected, "{name}");
+fn leases_in_queue_order_skipping_blocked_jobs() {
+    let cold = job("cold", ColdBuild, "/a");
+    let sync = job("sync", Sync, "/a");
+    let active = job("active", Sync, "/sibling");
+    let seed = QueuedJob { also_roots: vec!["/a".into()], ..job("seed", Seed, "/d") };
+    let alt = QueuedJob { folder: Some("alt".into()), ..seed.clone() };
+    let retry = QueuedJob { not_before_ms: 50, ..job("retry", CatchUp, "/a") };
+    let pins = job("pins", MaintainPins, MAINTENANCE_ROOT);
+    let wal = job("wal", MaintainTruncateWal, "/a");
+    let b = job("b", ColdBuild, "/b");
+    let c = job("c", ColdBuild, "/c");
+    let e = job("e", ColdBuild, "/e");
+    let layer = job("layer", ColdBuild, "/layer");
+    for (case, waiting, running, root, now, expected) in [
+        ("source busy", vec![&seed, &alt], vec![&cold], "/d", 0, Some(1)),
+        ("seed reading source", vec![&cold], vec![&seed], "/a", 0, None),
+        ("fifo", vec![&cold, &sync], vec![], "/a", 0, Some(0)),
+        ("backoff", vec![&retry, &cold], vec![], "/a", 49, Some(1)),
+        ("retry due", vec![&retry, &cold], vec![], "/a", 50, Some(0)),
+        ("global waiting", vec![&pins, &retry], vec![], MAINTENANCE_ROOT, 50, None),
+        ("global busy", vec![&pins], vec![&sync], MAINTENANCE_ROOT, 0, None),
+        ("not ready", vec![&pins, &retry], vec![], MAINTENANCE_ROOT, 49, Some(0)),
+        ("local last", vec![&wal, &sync], vec![], "/a", 0, Some(1)),
+        ("local independent", vec![&wal], vec![&b], "/a", 0, Some(0)),
+        ("busy runner reserves nothing", vec![&cold, &b], vec![&active, &c, &e], "/b", 0, Some(1)),
+        ("slots reserved", vec![&c, &e, &cold, &sync], vec![&b], "/a", 0, Some(3)),
+        ("slot free", vec![&cold, &e], vec![&b, &c, &layer], "/a", 0, Some(0)),
+        ("at cap", vec![&cold], vec![&b, &c, &e], "/a", 0, None),
+        ("overlay uncapped", vec![&layer], vec![&b, &c, &e], "/layer", 0, Some(0)),
+    ] {
+        let runner = |root: &str| Runner {
+            repo: if root == "/sibling" { "/a".into() } else { root.into() },
+            lane: if root == "/layer" { Lane::Overlay } else { Lane::Base },
+        };
+        let runners = waiting.iter().chain(&running).map(|j| (j.id.clone(), runner(&j.root))).collect();
+        let waiting: Vec<_> = waiting.into_iter().cloned().collect();
+        let running: Vec<_> = running.into_iter().cloned().collect();
+        assert_eq!(pick_next(&waiting, &running, &runners, &runner(root), now, |_| false), expected, "{case}");
     }
 }

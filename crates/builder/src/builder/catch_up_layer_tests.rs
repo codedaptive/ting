@@ -57,14 +57,14 @@ mod integration {
         if matches!(case, RetryCase::ClaimFailed) {
             state.queue.fail_submit_at = Some(state.queue.submits + 1);
         }
-        let job = state.queue.lease(crate::Runner::Second).unwrap();
+        let job = state.queue.lease_next().unwrap();
         if matches!(case, RetryCase::Closed) {
             state.queue.close();
         }
         finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())));
         if matches!(case, RetryCase::Finished) {
             clock.0.store(2_000, Ordering::SeqCst);
-            let retry = state.queue.lease(crate::Runner::Second).unwrap();
+            let retry = state.queue.lease_next().unwrap();
             finish_job(&mut state, &retry, Ok(None));
         }
         drop(state);

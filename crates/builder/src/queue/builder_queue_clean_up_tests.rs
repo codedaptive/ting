@@ -20,9 +20,9 @@ fn clean_up_removes_nothing_and_leaves_new_cur_and_done_rows_as_they_were() {
     let a = queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
     queue.enqueue(JobKind::Sync, "/b", None, &[]).unwrap();
     queue.enqueue(JobKind::ColdBuild, "/c", None, &[]).unwrap();
-    assert_eq!(queue.lease(crate::Runner::Second).unwrap().id, a);
+    assert_eq!(queue.lease_next().unwrap().id, a);
     queue.complete(&a).unwrap();
-    queue.lease(crate::Runner::Second).unwrap();
+    queue.lease_next().unwrap();
     let stamp = HLC { physical_time: 9_000, logical_count: 0, node_id: 1 };
     queue.kit.backend().write(&kit_job(&job("unclaimed", JobKind::Sync, "/n"), stamp).unwrap()).unwrap();
     let before = snapshot(&queue);

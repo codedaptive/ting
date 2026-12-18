@@ -33,6 +33,6 @@ mod integration {
         drop(stuck);
 
         let id = queue.enqueue(JobKind::Sync, "/r", None, &[]).unwrap();
-        assert_eq!(queue.lease(crate::Runner::Second).map(|job| job.id), Some(id));
+        assert_eq!(queue.lease_next().map(|job| job.id), Some(id));
     }
 }

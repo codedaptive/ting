@@ -20,7 +20,7 @@ fn a_catch_up_that_ran_marks_its_hold_caught_up_and_its_waiters_get_the_outcome(
     state.holds.insert(default_key("/r"), hold);
     let id = state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
     state.waiters.insert(id.clone(), 1);
-    let job = state.queue.lease(crate::Runner::Second).unwrap();
+    let job = state.queue.lease_next().unwrap();
     assert!(finish_job(&mut state, &job, Ok(None)).is_empty());
     assert!(state.holds[&default_key("/r")].caught_up);
     assert!(!state.holds[&default_key("/r")].catch_up_owed);
@@ -34,7 +34,7 @@ fn a_contended_catch_up_is_retried_and_not_yet_caught_up_and_an_unwaited_outcome
     let mut state = shared.lock();
     state.holds.insert(default_key("/r"), Hold::opening(1));
     state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
-    let job = state.queue.lease(crate::Runner::Second).unwrap();
+    let job = state.queue.lease_next().unwrap();
     let notes = finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())));
     assert!(notes.is_empty(), "{notes:?}");
     assert!(!state.holds[&default_key("/r")].caught_up, "the retry still owes the catch-up");
@@ -48,7 +48,7 @@ fn a_catch_up_that_failed_for_good_is_owed_to_the_next_request_and_says_why() {
     let mut state = shared.lock();
     state.holds.insert(default_key("/r"), Hold::opening(1));
     state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
-    let job = state.queue.lease(crate::Runner::Second).unwrap();
+    let job = state.queue.lease_next().unwrap();
     let notes = finish_job(&mut state, &job, Err(WatchSyncError::Failed("disk full".into())));
     assert_eq!(notes, ["Catch-up sync failed for /r: disk full"]);
     assert!(!state.holds[&default_key("/r")].caught_up);
@@ -61,7 +61,7 @@ fn a_maintenance_job_with_no_waiter_leaves_no_step_outcome() {
     let (shared, _) = idle_shared("finish-maintenance-unwaited");
     let mut state = shared.lock();
     state.queue.enqueue(JobKind::MaintainPins, MAINTENANCE_ROOT, None, &[]).unwrap();
-    let job = state.queue.lease(crate::Runner::Main).unwrap();
+    let job = state.queue.lease_next().unwrap();
     state.maintenance.insert(job.id.clone(), StepOutcome::NotAvailable("not ported".into()));
     finish_job(&mut state, &job, Err(WatchSyncError::Failed("not available: not ported".into())));
     assert!(state.maintenance.is_empty(), "nobody waits for it: {:?}", state.maintenance);
@@ -74,7 +74,7 @@ fn a_maintenance_job_with_a_waiter_keeps_its_step_outcome_for_it() {
     let mut state = shared.lock();
     let id = state.queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, None, &[]).unwrap();
     state.waiters.insert(id.clone(), 1);
-    let job = state.queue.lease(crate::Runner::Main).unwrap();
+    let job = state.queue.lease_next().unwrap();
     state.maintenance.insert(id.clone(), StepOutcome::Done("removed 0 finished rows".into()));
     finish_job(&mut state, &job, Ok(None));
     assert_eq!(state.maintenance.get(&id), Some(&StepOutcome::Done("removed 0 finished rows".into())));
@@ -86,7 +86,7 @@ fn a_cold_build_whose_waiter_has_gone_leaves_no_build_result() {
     let (shared, _) = idle_shared("finish-cold-build-unwaited");
     let mut state = shared.lock();
     state.queue.enqueue(JobKind::ColdBuild, "/r", None, &[]).unwrap();
-    let job = state.queue.lease(crate::Runner::Main).unwrap();
+    let job = state.queue.lease_next().unwrap();
     state.builds.insert(job.id.clone(), new_index_result(1, 0.0));
     finish_job(&mut state, &job, Ok(None));
     assert!(state.builds.is_empty(), "nobody waits for it: {:?}", state.builds);
@@ -99,7 +99,7 @@ fn a_retried_catch_up_moves_its_waiters_to_the_retry_and_keeps_no_outcome_for_it
     state.holds.insert(default_key("/r"), Hold::opening(1));
     let id = state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
     state.waiters.insert(id.clone(), 2);
-    let job = state.queue.lease(crate::Runner::Second).unwrap();
+    let job = state.queue.lease_next().unwrap();
     finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())));
     let retry = state.queue.state().waiting[0].id.clone();
     assert_ne!(retry, id);
