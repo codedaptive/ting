@@ -42,6 +42,7 @@ mod masked_status_text;
 #[cfg(target_os = "macos")]
 mod no_cli_index_open;
 mod nav_through_server;
+mod overlay_sync_note;
 mod partial_answer_sign;
 mod process_slot;
 mod process_slot_tests;
@@ -55,6 +56,7 @@ mod routed_tool_commands;
 mod server_answered_commands;
 mod server_index_walk;
 mod settle_index;
+mod status_unbuilt_base;
 mod symbol_folder_line;
 mod tool_form_commands;
 mod wait_for_catch_up;
