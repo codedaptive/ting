@@ -7,6 +7,8 @@ mod engine_new;
 mod engine_open_pinned;
 mod engine_stop;
 mod engine_with_builder;
+mod engine_overlay_built_on_disk;
+mod has_finished_build;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
 #[cfg(all(unix, any(test, feature = "test-support")))]
@@ -21,6 +23,8 @@ pub(crate) mod engine_ensure_start_tests;
 pub(crate) mod engine_registered_overlay_open_tests;
 #[cfg(test)]
 mod engine_open_pinned_tests;
+#[cfg(test)]
+mod engine_overlay_built_on_disk_tests;
 #[cfg(test)]
 mod engine_tests;
 #[cfg(test)]
