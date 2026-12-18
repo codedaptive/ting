@@ -5,7 +5,7 @@ use crate::{git_worktree_root, Vcs};
 use ::shared::git::canonical_path;
 use ::vcs::WorkTreeState;
 
-pub(super) fn left_out_paths(vcs: &dyn Vcs, root: &Path) -> HashSet<String> {
+pub fn left_out_paths(vcs: &dyn Vcs, root: &Path) -> HashSet<String> {
     let Some(top) = git_worktree_root(vcs, root) else {
         return HashSet::new();
     };
