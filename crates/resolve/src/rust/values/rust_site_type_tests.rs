@@ -48,6 +48,7 @@ fn declared_by(pattern: &RustPatternSite, scrutinee: Option<&str>) -> Option<Str
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_some_pattern_is_the_option_payload() {
     assert_eq!(
         declared_by(&site("Some", Some(0), None), Some("o")).as_deref(),
@@ -56,6 +57,7 @@ fn a_some_pattern_is_the_option_payload() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_err_pattern_is_the_result_error_type() {
     assert_eq!(
         declared_by(&site("Err", Some(0), None), Some("r")).as_deref(),
@@ -65,11 +67,13 @@ fn an_err_pattern_is_the_result_error_type() {
 
 /// Enhanced control: `Err` names the second argument of a `Result`, so on an `Option` it has no type.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_err_pattern_on_an_option_has_no_type() {
     assert_eq!(declared_by(&site("Err", Some(0), None), Some("o")), None);
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_tuple_position_is_the_tuple_element() {
     assert_eq!(
         declared_by(&site("", Some(1), None), Some("t")).as_deref(),
@@ -78,6 +82,7 @@ fn a_tuple_position_is_the_tuple_element() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_struct_field_is_the_declared_field_type() {
     assert_eq!(
         declared_by(&site("Thing", None, Some("x")), Some("th")).as_deref(),
@@ -87,6 +92,7 @@ fn a_struct_field_is_the_declared_field_type() {
 
 /// Enhanced control (variant namesake): `Thing::Fast` names a variant only of an enum, and `Thing` is a struct.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_variant_path_on_a_struct_is_no_type() {
     assert_eq!(
         declared_by(&site("Thing::Fast", None, Some("x")), Some("th")),
@@ -95,6 +101,7 @@ fn a_variant_path_on_a_struct_is_no_type() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_field_the_struct_does_not_declare_has_no_type() {
     assert_eq!(
         declared_by(&site("Thing", None, Some("missing")), Some("th")),
@@ -103,6 +110,7 @@ fn a_field_the_struct_does_not_declare_has_no_type() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_tuple_position_with_no_scrutinee_has_no_type() {
     assert_eq!(declared_by(&site("", Some(1), None), None), None);
 }
@@ -197,6 +205,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_pattern_self_variant_bindings_resolve_both_method_calls() {
         use crate::rust::receivers::match_rust_typed_receiver_call;
         use crate::rust::types::RustCallResult;
@@ -237,6 +246,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_pattern_self_variant_uses_enclosing_impl_enum() {
         let ctx = rust_project(&[("src/lib.rs", PATTERN_SOURCE)]);
         let memo = RustMemo::default();

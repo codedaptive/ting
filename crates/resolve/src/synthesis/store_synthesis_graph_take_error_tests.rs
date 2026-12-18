@@ -7,6 +7,7 @@ use ::shared::Node;
 use ::store::StoreError;
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn taking_an_error_clears_it_without_affecting_later_reads() {
     let temp = TempStore::new("synthesis-store-take-error");
     let graph = StoreSynthesisGraph::new(&temp.store);

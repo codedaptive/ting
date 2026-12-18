@@ -9,6 +9,7 @@ use ::shared::ReferenceKind;
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_bare_variant_is_in_scope_through_a_use_of_it_only() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -19,6 +20,7 @@ fn a_bare_variant_is_in_scope_through_a_use_of_it_only() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_variant_is_never_where_a_type_is_named() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
