@@ -58,7 +58,6 @@ pub use http_probe::HttpProbe;
 pub use http_read_error::HttpReadError;
 pub use http_request::HttpRequest;
 pub use http_response::HttpResponse;
-pub(crate) use http_session_idle::HTTP_SESSION_IDLE;
 pub use http_sessions::HttpSessions;
 pub use http_shared::HttpShared;
 pub use is_local_host::is_local_host;
