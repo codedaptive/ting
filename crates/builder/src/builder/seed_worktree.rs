@@ -137,7 +137,8 @@ fn await_under_way(
     let folder = key.folder.clone();
     let folder = folder.as_deref();
     match await_work_under_way(shared, state, &key) {
-        UnderWayEnd::JobEnded { state, outcome, .. } => {
+        UnderWayEnd::JobEnded { mut state, id, outcome } => {
+            state.take_build(&id);
             drop(state);
             match outcome {
                 _ if initialized(root, folder) => SeedOutcome::AlreadyIndexed { root: key.root },
