@@ -95,7 +95,6 @@ mod integration {
         schema.version = 4;
         schema.tables.iter_mut().find(|table| table.name == "nodes").unwrap().columns.retain(|column| column.name != "row_id");
         schema.tables.retain(|table| table.name != "name_segment_vocab");
-        schema.migrations.retain(|step| step.to_version <= 4);
         kit.open(&schema).unwrap();
         let raw = rusqlite::Connection::open(&old).unwrap();
         raw.execute("INSERT INTO project_metadata (key,value,updated_at) VALUES (?1,?2,1)", [LAYER_KIND_KEY, LAYER_KIND_OVERLAY]).unwrap();
