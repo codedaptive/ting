@@ -1,3 +1,4 @@
+// codechi:test zit
 #![cfg(unix)]
 
 use crate::fixture::{init_repo, TempDir};

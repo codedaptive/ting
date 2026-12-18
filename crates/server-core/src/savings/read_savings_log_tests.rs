@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::read_savings_log;
 use shared::test_support::TempDir;
 use std::fs;

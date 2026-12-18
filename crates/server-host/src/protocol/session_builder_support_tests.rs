@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fixtures for the session's builder gate, using schema-bearing empty indexes and stand-in handles, never a real build.
 
 use super::Session;

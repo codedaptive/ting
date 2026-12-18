@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::rebuild_over_finished_index::rebuild_over_finished_index;
     use ::shared::test_repo::TempDir;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::stats_command;
 use cli_support::UNICODE_GLYPHS;
 use std::path::Path;
