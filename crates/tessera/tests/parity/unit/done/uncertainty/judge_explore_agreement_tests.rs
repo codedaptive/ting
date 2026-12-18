@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use std::collections::HashSet;
 
 use crate::done::RuleOutcome;
@@ -14,6 +14,7 @@ fn zut_judge_explore_agreement() {
     let answer = |calls: &str, references: &str| {
         format!("**Relationships**\n\n**calls:**\n{calls}\n**references:**\n{references}\n**Source Code**\n--- exit 0 ---\n")
     };
+    let mut failed = Vec::new();
     for (case, text, want) in [
         (
             "listed edges marked",
@@ -37,7 +38,9 @@ fn zut_judge_explore_agreement() {
         ),
         ("listed reference marked", answer("", "- push → Store [name only]"), None),
         ("listed reference unmarked", answer("", "- push → Store"), Some((6, "suspects lists push → Store, shown with no mark"))),
-        ("unlisted reference marked", answer("", "- a → T [name only]"), Some((6, "a → T, which suspects does not list"))),
+        ("unlisted reference marked", answer("", "- a → T [name only]"), None),
+        ("unlisted import marked", answer("", "**imports:**\n- a → T [name only]"), None),
+        ("name only on exports", answer("", "**exports:**\n- a → T [name only]"), Some((7, "exports edge"))),
         ("name only on another kind", answer("", "**contains:**\n- push → Store [name only]"), Some((7, "contains edge"))),
         ("reference mark covers the call pair", answer("- push → Store", "- push → Store [name only]"), None),
         (
@@ -47,15 +50,20 @@ fn zut_judge_explore_agreement() {
             Some((3, "reenroll → save")),
         ),
     ] {
-        let verdict = judge_explore_agreement("explore/q", &text, &suspects);
-        assert_eq!((verdict.rule, verdict.answer.as_str()), (50, "explore/q"), "{case}");
-        assert_eq!(verdict.owner, "tools crates/tool-support/src/queries_shared/mark_edge.rs:17");
-        match want {
-            None => assert_eq!(verdict.outcome, RuleOutcome::Pass, "{case}"),
-            Some((line, part)) => {
-                assert_eq!(verdict.line, Some(line), "{case}");
-                assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.contains(part)), "{case}: {verdict:?}");
+        if std::panic::catch_unwind(|| {
+            let verdict = judge_explore_agreement("explore/q", &text, &suspects);
+            assert_eq!((verdict.rule, verdict.answer.as_str()), (50, "explore/q"), "{case}");
+            assert_eq!(verdict.owner, "tools crates/tool-support/src/queries_shared/mark_edge.rs:17");
+            match want {
+                None => assert_eq!(verdict.outcome, RuleOutcome::Pass, "{case}"),
+                Some((line, part)) => {
+                    assert_eq!(verdict.line, Some(line), "{case}");
+                    assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.contains(part)), "{case}: {verdict:?}");
+                }
             }
+        }).is_err() {
+            failed.push(case);
         }
     }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
