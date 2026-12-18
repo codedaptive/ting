@@ -9,7 +9,7 @@ use crate::done::uncertainty::{judge_impact_agreement, SuspectEdges};
 #[test]
 fn zut_judge_impact_agreement() {
     let suspects = SuspectEdges {
-        ids: HashSet::from([("b".to_string(), "r".to_string())]),
+        ids: HashSet::from([("b".to_string(), "r".to_string()), ("e".to_string(), "r".to_string())]),
         names: HashSet::new(),
     };
     let edge = |kind: &str, source: &str, by: &str, confidence: Option<f64>, marks: Option<(f64, bool)>| {
@@ -23,13 +23,17 @@ fn zut_judge_impact_agreement() {
         }
         edge
     };
-    let fuzzy_type_ref = |source: &str, marks| {
-        let mut e = edge("references", source, "fuzzy", None, marks);
-        e["metadata"]["typeQualified"] = json!(true);
-        e
+    let answer = |edges: Vec<Value>| {
+        let affected: Vec<Value> = edges.iter().map(|edge| {
+            let source = edge["source"].as_str().unwrap();
+            json!({"id": source, "filePath": if source.starts_with('x') { "x.rs" } else { "r.rs" }})
+        }).collect();
+        format!("{:#}\n--- exit 0 ---\n", json!({"definitions": [{
+            "definition": {"id": "r", "filePath": "r.rs"},
+            "affected": affected,
+            "edges": edges
+        }]}))
     };
-    let answer = |edges: Vec<Value>| format!("{:#}\n--- exit 0 ---\n", json!({"definitions": [{"edges": edges}]}));
-    let mut failed = Vec::new();
     for (case, edges, with_suspects, want) in [
         (
             "agreeing marks",
@@ -37,7 +41,7 @@ fn zut_judge_impact_agreement() {
                 edge("calls", "b", "exact-match", Some(0.7), Some((0.7, true))),
                 edge("calls", "c", "import", Some(0.9), None),
                 edge("calls", "d", "import", None, None),
-                edge("calls", "e", "instance-method", Some(0.65), Some((0.65, false))),
+                edge("calls", "e", "instance-method", Some(0.65), Some((0.65, true))),
             ],
             true,
             None,
@@ -62,20 +66,22 @@ fn zut_judge_impact_agreement() {
         ("unlisted fuzzy import marked", vec![edge("imports", "c", "fuzzy", None, Some((1.0, true)))], true, None),
         ("contains marked name-only", vec![edge("contains", "c", "fuzzy", None, Some((1.0, true)))], true, Some("`nameOnly` on a")),
         ("fuzzy exports unmarked", vec![edge("exports", "c", "fuzzy", None, None)], true, None),
-        ("fuzzy type-qualified reference, unmarked", vec![fuzzy_type_ref("c", None)], true, Some("bound `fuzzy`")),
-        ("listed fuzzy type-qualified reference marked name-only", vec![fuzzy_type_ref("b", Some((1.0, true)))], true, None),
+        ("same-file exact-match import unmarked", vec![edge("imports", "c", "exact-match", None, None)], true, Some("bound `exact-match`")),
+        ("same-file exact-match import marked", vec![edge("imports", "c", "exact-match", None, Some((1.0, true)))], true, None),
+        ("cross-file exact-match reference unmarked", vec![edge("references", "x1", "exact-match", None, None)], true, Some("bound `exact-match`")),
+        ("cross-file function-ref reference unmarked", vec![edge("references", "x2", "function-ref", None, None)], true, Some("bound `function-ref`")),
+        ("same-file function-ref reference unmarked", vec![edge("references", "c", "function-ref", None, None)], true, None),
+        ("instance-method at 0.5 unmarked", vec![edge("calls", "c", "instance-method", Some(0.5), None)], true, Some("bound `instance-method`")),
+        ("instance-method at 0.85 unmarked", vec![edge("calls", "c", "instance-method", Some(0.85), None)], true, Some("bound `instance-method`")),
+        ("instance-method at 0.95 unmarked", vec![edge("calls", "c", "instance-method", Some(0.95), None)], true, None),
+        ("listed contains unmarked", vec![edge("contains", "b", "import", None, None)], true, None),
     ] {
-        if std::panic::catch_unwind(|| {
-            let verdict = judge_impact_agreement("impact/q-json", &answer(edges), with_suspects.then_some(&suspects));
-            assert_eq!((verdict.rule, verdict.answer.as_str(), verdict.line), (50, "impact/q-json", None), "{case}");
-            assert_eq!(verdict.owner, "tools crates/tool-support/src/queries_shared/mark_edge.rs:17");
-            match want {
-                None => assert_eq!(verdict.outcome, RuleOutcome::Pass, "{case}"),
-                Some(part) => assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.contains(part)), "{case}: {verdict:?}"),
-            }
-        }).is_err() {
-            failed.push(case);
+        let verdict = judge_impact_agreement("impact/q-json", &answer(edges), with_suspects.then_some(&suspects));
+        assert_eq!((verdict.rule, verdict.answer.as_str(), verdict.line), (50, "impact/q-json", None), "{case}");
+        assert_eq!(verdict.owner, "tools crates/tool-support/src/queries_shared/mark_edge.rs:17", "{case}");
+        match want {
+            None => assert_eq!(verdict.outcome, RuleOutcome::Pass, "{case}"),
+            Some(part) => assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.contains(part)), "{case}: {verdict:?}"),
         }
     }
-    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
