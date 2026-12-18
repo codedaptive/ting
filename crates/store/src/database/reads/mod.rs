@@ -2,7 +2,7 @@
 
 pub(super) mod all_files;
 pub(super) mod cobol_files_by_stem;
-pub(super) mod declared_tests;
+pub(super) mod declared_test_paths;
 pub(super) mod distinct_node_names;
 pub(super) mod edge_source_nodes;
 pub(super) mod edges_in;
