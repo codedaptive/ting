@@ -78,6 +78,10 @@ mod explicit_build;
 mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
+mod finish_build;
+mod start_without_build;
+#[cfg(test)]
+mod start_without_build_tests;
 mod cold_build_refusal;
 mod detach_progress_request;
 mod cold_build_root;
