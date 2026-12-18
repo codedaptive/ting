@@ -31,6 +31,8 @@ mod overlay_currency;
 mod overlay_currency_of;
 mod overlay_error;
 mod overlay_snapshot;
+#[cfg(test)]
+mod overlay_snapshot_tests;
 mod layer_candidates;
 #[cfg(test)]
 mod layer_candidates_tests;
