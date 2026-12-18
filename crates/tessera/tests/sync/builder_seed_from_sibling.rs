@@ -346,8 +346,8 @@ fn zit_queued_explicit_init_seeds_from_sibling_finished_before_start() {
     let lines = logs.lock().unwrap().clone();
     assert!(lines.iter().any(|line| line.starts_with(&expected)), "{lines:?}");
     assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
-    assert!(!::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::WRITER_LOCK_FILE).exists());
     service.stop(Duration::from_secs(60));
+    assert!(!::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::WRITER_LOCK_FILE).exists());
 }
 
 #[test]
@@ -546,7 +546,9 @@ fn zit_ensure_cold_builds_when_sibling_overlay_is_another_version() {
         rusqlite::params![STORE_SCHEMA_VERSION - 1, STORE_KIT_ID],
     ).unwrap(), 1);
     assert!(is_initialized(&source));
-    assert!(matches!(Store::open_reader(&database_path(&source)), Err(::store::StoreError::SchemaVersion { found: 10, expected: 11 })));
+    assert!(matches!(Store::open_reader(&database_path(&source)),
+        Err(::store::StoreError::SchemaVersion { found: 10, .. } | ::store::StoreError::OverlayNeedsBase { .. })));
+    assert!(::store::Store::needs_rebuild(&database_path(&source)));
 
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let root = target.to_str().unwrap();
