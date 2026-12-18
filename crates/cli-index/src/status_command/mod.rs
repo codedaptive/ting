@@ -6,6 +6,9 @@ mod with_index_facts;
 mod render_status_text;
 mod render_status_json;
 mod render_not_initialized;
+mod render_layer_build;
+#[cfg(test)]
+mod render_layer_build_tests;
 mod status_cli_command;
 mod status_command;
 mod log_message;

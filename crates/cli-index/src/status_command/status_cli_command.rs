@@ -1,6 +1,9 @@
-//! `StatusCliCommand`: the `status` command answered in the machine server (server spec rule 39).
 
 use super::parse_status_args::parse_status_args;
+use super::render_layer_build::render_layer_build;
+use super::render_not_initialized::render_not_initialized;
+use ::server_core::protocol::LayerState;
+use ::store::location::is_initialized_in;
 use super::read_status_facts::read_status_facts;
 use super::render_status_json::render_status_json;
 use super::render_status_text::render_status_text;
@@ -22,18 +25,13 @@ use ::watcher::project_scan_config_in;
 use std::io::{self, Write};
 use std::path::Path;
 
-/// The `status` command's `CliCommand`, registered under `status`.
 pub struct StatusCliCommand;
 
 impl CliCommand for StatusCliCommand {
-    /// What `status_command` prints for the request's words, computed on the index at the call's `index_root` (the
-    /// nearest initialized ancestor of the request's start, which the server picked) in the data folder the request
-    /// names (`folder`, server spec rule 39), opened through the server's table: the statistics as text, or with `-j`
-    /// one JSON line, naming the index state they were read from, exit 0; when the index changed during every try, the
-    /// unsettled answer (`unsettled_text`, `unsettled_json`). The worktree mismatch is judged from the request's
-    /// start; `indexPath` is the request's data folder under the root (`index_dir_in`), the folder it read.
-    /// A parse error is its message on stderr, exit 1; a failure to read the glyphs, open or read the index, or write
-    /// the report is `<err glyph> Failed to get status: <message>` on stderr, exit 1. Glyphs are the request's.
+    fn answers_without_builder(&self) -> bool {
+        true
+    }
+
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let exit_code = answer_status(call, &mut out, &mut err);
@@ -45,9 +43,7 @@ impl CliCommand for StatusCliCommand {
     }
 }
 
-/// Reads the request's glyphs and words, opens the index root in the request's data folder and prints the report;
-/// the exit code.
-fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+fn answer_status(call: &CliCommandCall<'_>, out: &mut Vec<u8>, err: &mut dyn Write) -> i32 {
     let request = call.request;
     let g = match serde_json::from_value::<GlyphChoice>(request.glyphs.clone()) {
         Ok(choice) => choice.glyphs(),
@@ -60,28 +56,30 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn W
             return 1;
         }
     };
-    let project_path = &call.index_root;
-    let mismatch = detect_worktree_index_mismatch(&default_vcs(), &request.start, project_path);
-    let folder = request.folder.as_deref();
-    let facts = call.projects.open_in(project_path, folder).and_then(|handle| {
-        with_indexed_project(handle.as_ref(), |project| read_facts(project, project_path, folder, mismatch))
-            .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", project_path.display())))
-    });
-    let written = facts.and_then(|read| write_answer(read, args.json, &g, out).map_err(|e| e.to_string()));
-    match written {
+    match report(call, args.json, &g, out) {
         Ok(()) => 0,
         Err(message) => failed(&g, err, &message),
     }
 }
 
-/// The status of the index open at `project_path` from the data folder `folder` (None resolved per root, as
-/// `index_dir_in` gives it), read within one state of the index (`read_state`, server spec rule 54): the
-/// folder's path, its sizes, the changes since the index (the fork's unbounded `getChangedFiles`, walking the root
-/// past that folder), the sidecar, whether a rebuild of the root is in progress in that same folder (its
-/// `REBUILD_LOCK_FILE`, judged against its own database's identity: `is_rebuild_in_progress_at_path`) and the
-/// extraction version, then the graph statistics (`read_status_facts`) and the index's status facts
-/// (`read_index_status_facts`: build stamps, state, re-index advice, framework changes, health). A store error is its
-/// Display text.
+fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) -> Result<(), String> {
+    let root = &call.index_root;
+    let folder = call.request.folder.as_deref();
+    if matches!(call.layer_state, Some(LayerState::Failed { .. })) && !is_initialized_in(root, folder) {
+        render_not_initialized(root, &index_dir_in(root, folder), json, g, out).map_err(|e| e.to_string())?;
+    } else {
+        let mismatch = detect_worktree_index_mismatch(&default_vcs(), &call.request.start, root);
+        let handle = call.projects.peek_in(root, folder)?;
+        let read = with_indexed_project(handle.as_ref(), |project| read_facts(project, root, folder, mismatch))
+            .ok_or_else(|| format!("the project at {} is not an indexed project", root.display()))??;
+        write_answer(read, json, g, out).map_err(|e| e.to_string())?;
+    }
+    if let Some(state) = &call.layer_state {
+        render_layer_build(state, json, g, out).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 fn read_facts(
     project: &IndexedProject,
     project_path: &Path,
@@ -117,8 +115,6 @@ fn read_facts(
     project.read_state(read).map_err(|e| e.to_string())
 }
 
-/// The report of a settled read, its states in the facts (rule 53); or, when every try saw the index change, the
-/// unsettled answer naming the last states seen (rule 54). Either ends with a newline.
 fn write_answer(read: StateRead<StatusFacts>, json: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     match read {
         StateRead::Read { value, states } => {
@@ -134,7 +130,6 @@ fn write_answer(read: StateRead<StatusFacts>, json: bool, g: &Glyphs, out: &mut 
     }
 }
 
-/// `<red err glyph> Failed to get status: <message>` on `err`; exit 1.
 fn failed(g: &Glyphs, err: &mut dyn Write, message: &str) -> i32 {
     let _ = writeln!(err, "{} Failed to get status: {message}", g.colors.paint(g.colors.red, g.err));
     1
