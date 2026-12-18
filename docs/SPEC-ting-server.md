@@ -106,6 +106,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **Copy or build is decided when the job starts,** not only when it is queued. A cold build queued while no sibling qualified copies instead when one has finished by the time the job starts. So folders of one repo that arrive together cost one cold build, and the rest copy from it (creator, #26918: "A cold build happens only when no seed exists").
 13. **Standing worktrees are pinned**, so they're always open and current as the source for copies.
    - The pinned pass that keeps them open does not open again one whose open failed (rule 10: a failed open is never queued again in a loop).
+     - **An open answered with the building note counts as failed for the pass** (server, 2026-12-18, #27714), since the same note answers an open that queued a failed build again (rule 10). The pass opens that root once more when a build of it finishes. So a root that was mid-build is open once it is built, and one whose build keeps failing waits for a caller's open or command.
 
 ## Generic
 
