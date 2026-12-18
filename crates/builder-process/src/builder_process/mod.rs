@@ -4,6 +4,7 @@ mod build_event;
 mod builder_client;
 mod builder_client_catch_up_layer;
 mod builder_client_catch_up_layer_in;
+mod builder_client_catch_up_start_in;
 mod builder_client_caught_up;
 mod builder_client_caught_up_in;
 mod builder_client_clean_up_queue;
@@ -90,6 +91,8 @@ mod builder_client_test_support;
 mod apply_message_tests;
 #[cfg(test)]
 mod builder_client_catch_up_layer_in_tests;
+#[cfg(test)]
+mod builder_client_catch_up_start_in_tests;
 #[cfg(test)]
 mod builder_client_caught_up_tests;
 #[cfg(test)]

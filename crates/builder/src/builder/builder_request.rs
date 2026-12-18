@@ -45,6 +45,12 @@ pub enum BuilderRequest {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         folder: Option<String>,
     },
+    CatchUpStart {
+        id: u64,
+        root: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        folder: Option<String>,
+    },
     Release {
         id: u64,
         root: String,

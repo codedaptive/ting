@@ -74,6 +74,21 @@ fn a_requests_folder_names_the_hold_it_reaches() {
 }
 
 #[test]
+fn catch_up_start_replies_without_a_result_for_the_requested_folder() {
+    let (shared, recorded) = idle_shared("handle-request-start");
+    shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
+    for (id, folder, ok) in [(1, None, true), (2, Some("cg-alt"), false)] {
+        handle_request(&shared, BuilderRequest::CatchUpStart {
+            id,
+            root: "/r".into(),
+            folder: folder.map(str::to_owned),
+        });
+        let answer = last_reply(&recorded.sent.all());
+        assert_eq!((answer.id, answer.ok, answer.result), (id, ok, None));
+    }
+}
+
+#[test]
 fn s139_not_held_reply_names_and_preserves_error() {
     let answer = reply(7, Err(WatchSyncError::NotHeld("/nowhere is not held by the index builder".into())));
     assert_eq!((answer.id, answer.ok, answer.result), (7, false, None));

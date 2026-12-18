@@ -92,6 +92,10 @@ fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default
             },
         ),
         (
+            r#"{"id":16,"op":"catchUpStart","root":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::CatchUpStart { id: 16, root: "/p".into(), folder: alt() },
+        ),
+        (
             r#"{"id":7,"op":"release","root":"/p","folder":"cg-alt"}"#,
             BuilderRequest::Release { id: 7, root: "/p".into(), folder: alt() },
         ),
