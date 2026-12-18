@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-const IDLE_LIMIT: Duration = Duration::from_secs(600);
+const IDLE_LIMIT: Duration = Duration::from_secs(24 * 60 * 60);
 
 pub fn idle_exit_reason(
     now: Instant,
