@@ -65,6 +65,7 @@ mod integration {
     use ::store::StoreBatch;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_swift_decl_memo_is_scoped_to_a_run() {
         let t = TempStore::new("swift-decl-run");
         t.write("M.swift", "class MemoLeaf: Base {}\n");

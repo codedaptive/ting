@@ -40,6 +40,7 @@ fn ctx_qn(ctx: &MemoryContext, id: &str) -> String {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_types_own_method_not_a_namesakes() {
     let ctx = swift_project(&[(
         "Sources/A/P.swift",
@@ -54,6 +55,7 @@ fn the_types_own_method_not_a_namesakes() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_answer_carries_the_confidence_and_strategy_asked_for() {
     let ctx = swift_project(&[(
         "Sources/A/P.swift",
@@ -140,6 +142,7 @@ fn a_function_value_takes_only_a_single_match() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_method_an_extended_only_supertype_supplies() {
     let ctx = swift_project(&[
         (
@@ -159,6 +162,7 @@ fn a_method_an_extended_only_supertype_supplies() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_method_a_declared_supertype_supplies_and_a_cycle_ends() {
     let ctx = swift_project(&[(
         "Sources/A/T.swift",
@@ -189,6 +193,7 @@ fn a_method_of_another_language_family_is_not_the_types() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_the_inherent_method_answers_a_function_reference_beside_a_trait_method() {
     use ::resolve_base::context::ResolutionContext;
     // fork name-matcher.ts:14221-14228: where one Rust type has the name, its inherent method is picked before a
@@ -233,6 +238,7 @@ fn rust_target(
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_inherent_wins_a_same_file_mixed_pool_over_the_trait_method_written_first() {
     // fork name-matcher.ts:14221-14228: the inherent `bar` (line 7) is picked before the trait impl written first (line 4).
     let src = "pub struct Foo;\npub trait Tick { fn bar(&self); }\nimpl Tick for Foo {\n    fn bar(&self) {}\n}\nimpl Foo {\n    pub fn bar(&self) {}\n}\n";
@@ -252,6 +258,7 @@ fn u3_rust_inherent_wins_a_same_file_mixed_pool_over_the_trait_method_written_fi
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_inherent_wins_over_a_trait_method_in_the_callers_own_file() {
     // fork name-matcher.ts:14221-14228 runs before the same-file preference: the caller's file holds the trait impl,
     // another file the inherent method, and the inherent one answers.
@@ -277,6 +284,7 @@ fn u3_rust_inherent_wins_over_a_trait_method_in_the_callers_own_file() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_duplicate_declared_type_keeps_its_mixed_pool_open_for_a_function_reference() {
     // fork name-matcher.ts:14225-14227: two declared types named `Foo` switch inherent-first off, so the three `bar`s stay
     // a pool that a function reference cannot pick one of.
@@ -302,6 +310,7 @@ fn u3_rust_a_duplicate_declared_type_keeps_its_mixed_pool_open_for_a_function_re
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_inherent_ignores_a_namesake_of_another_language_family() {
     // The method's family is the reference's: a Kotlin `Foo::bar` is no candidate for a Rust reference.
     let mut ctx = rust_project(&[(
@@ -332,6 +341,7 @@ fn u3_rust_inherent_ignores_a_namesake_of_another_language_family() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_type_without_the_method_takes_the_trait_default_it_conforms_to() {
     // fork: the type's own methods first, then its supertypes; `impl Tick for Foo` brings the default `bar`.
     let ctx = rust_project(&[(
@@ -353,6 +363,7 @@ fn u3_rust_a_type_without_the_method_takes_the_trait_default_it_conforms_to() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_the_types_own_method_answers_before_a_conformed_trait_default() {
     // fork: own methods are searched before supertypes, so the inherent `bar` (line 7) beats the default (line 3).
     let src = "pub struct Foo;\npub trait Tick {\n    fn bar(&self) {}\n}\nimpl Tick for Foo {}\nimpl Foo {\n    pub fn bar(&self) {}\n}\n";

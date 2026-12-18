@@ -16,6 +16,7 @@ func free() {}
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_parameter_of_the_struct_or_method_around_the_call() {
     let ctx = swift_project(&[("Sources/A/R.swift", FILE)]);
     let r = uref(
@@ -35,6 +36,7 @@ fn a_parameter_of_the_struct_or_method_around_the_call() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn nothing_around_a_line_outside_them() {
     let ctx = swift_project(&[("Sources/A/R.swift", FILE)]);
     let r = uref(

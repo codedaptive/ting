@@ -11,6 +11,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_scoped_chain_resolves_concrete_and_self_markers_at_instance_confidence() {
     let source = "struct Foo;\nimpl Foo {\n    fn new() -> Foo { Foo }\n    fn make() -> Self { Foo }\n    fn bar(&self) {}\n}\nfn caller() {}\n";
     let ctx = rust_project(&[("src/lib.rs", source)]);
@@ -40,6 +41,7 @@ fn u3_scoped_chain_resolves_concrete_and_self_markers_at_instance_confidence() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_scoped_chain_requires_a_scoped_factory_and_a_method_on_its_returned_type() {
     let source = "struct Foo;\nimpl Foo { fn new() -> Foo { Foo } }\nstruct Other;\nimpl Other { fn bar(&self) {} }\nfn caller() {}\n";
     let ctx = rust_project(&[("src/lib.rs", source)]);

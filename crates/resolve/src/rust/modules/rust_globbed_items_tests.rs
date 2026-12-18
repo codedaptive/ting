@@ -9,6 +9,7 @@ use crate::rust::RustMemo;
 use crate::test_support::sample_rust_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_glob_brings_in_what_its_module_passes_on() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

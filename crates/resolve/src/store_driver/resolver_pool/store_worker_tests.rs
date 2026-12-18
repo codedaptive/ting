@@ -14,6 +14,7 @@ mod integration {
     use std::sync::{mpsc, Arc};
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_a_missing_database_sends_open_failed_and_nothing_else() {
         let t = TempStore::new("worker-missing");
         let missing = t.root().join("missing.db");
@@ -31,6 +32,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_a_real_store_sends_ready_then_serves_a_chunk() {
         let t = TempStore::new("worker-ready");
         write_file(

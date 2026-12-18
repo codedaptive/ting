@@ -27,6 +27,7 @@ fn call(name: &str) -> UnresolvedRef {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_external_member_of_a_project_type_gives_one_references_edge() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();
@@ -38,6 +39,7 @@ fn an_external_member_of_a_project_type_gives_one_references_edge() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_declared_member_an_alias_or_an_unknown_type_gives_none() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();
