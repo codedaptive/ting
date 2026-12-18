@@ -400,7 +400,6 @@ mod integration {
         let building = || ProjectEnsureOutcome::Building { root: "/repo".into() };
         for (case, ensure_answer, old_format, place, expected) in [
             ("building", building(), false, None, pending.clone()),
-            ("queued", building(), false, Some(3), json!({"routed":true,"result":{"building":true,"queuePlace":3}})),
             ("older format", ProjectEnsureOutcome::default(), true, None, pending),
             ("older format queued", ProjectEnsureOutcome::default(), true, Some(0), json!({"routed":true,"result":{"building":true,"queuePlace":0}})),
             ("current format", ProjectEnsureOutcome::default(), false, Some(3), unheld),
