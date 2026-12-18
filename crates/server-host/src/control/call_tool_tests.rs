@@ -2,7 +2,7 @@
 #![cfg(unix)]
 
 use super::call_tool;
-use super::ControlFailure;
+use super::{CalledTool, ControlFailure};
 use crate::daemon::ServerPaths;
 use ::server_core::protocol::{ToolContent, ToolResult};
 use ::shared::test_repo::TempDir;
@@ -39,21 +39,26 @@ mod integration {
     fn zit_call_tool_sends_the_control_hello_and_one_call_and_returns_its_answer() {
         let closed = ControlFailure::Failed("the Ting server closed the connection before answering".into());
         let not_a_result = ControlFailure::Failed("the Ting server's answer is not a tool result".into());
-        let rows: [(&str, &'static str, Result<(ToolResult, bool), ControlFailure>); 8] = [
+        let rows: [(&str, &'static str, Result<CalledTool, ControlFailure>); 9] = [
             (
                 "result after a notification and another id",
                 "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\"}\n{\"jsonrpc\":\"2.0\",\"id\":\"other\",\"result\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\"}}\n",
-                Ok((text("hi", false), false)),
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, building: None }),
+            ),
+            (
+                "first build marked independently of content",
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\",\"indexBuild\":\"building\"}}\n",
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, building: Some("/root".into()) }),
             ),
             (
                 "rebuilding over a finished index",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\",\"rebuildInProgress\":true}}\n",
-                Ok((text("hi", false), true)),
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: true, building: None }),
             ),
             (
                 "an error answer of the tool",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"bad\"}],\"isError\":true,\"indexRoot\":\"/root\"}}\n",
-                Ok((text("bad", true), false)),
+                Ok(CalledTool { result: text("bad", true), rebuild_in_progress: false, building: None }),
             ),
             (
                 "error reply",
