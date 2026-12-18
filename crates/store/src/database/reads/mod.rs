@@ -116,6 +116,10 @@ mod nodes_by_name_tests;
 #[cfg(test)]
 mod nodes_by_qualified_name_tests;
 #[cfg(test)]
+mod own_metadata_tests;
+#[cfg(test)]
+mod own_pending_references_after_tests;
+#[cfg(test)]
 mod pending_references_after_tests;
 #[cfg(test)]
 mod pending_references_in_files_after_tests;
