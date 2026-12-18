@@ -9,11 +9,9 @@ use super::queue_catch_up::queue_catch_up;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::sync_hold::SyncHold;
+use super::wait_for_opening::wait_for_opening;
 use super::CatchUpOutcome;
 use ::watch_sync::WatchSyncError;
-
-/// How long the wait for an open sleeps between rechecks when nothing is announced (every change is announced).
-const RECHECK: Duration = Duration::from_secs(1);
 
 pub(super) fn catch_up_layer(
     shared: &ServiceShared,
@@ -24,6 +22,7 @@ pub(super) fn catch_up_layer(
     let deadline = Instant::now().checked_add(timeout);
     let key = HoldKey::of(Path::new(root), folder);
     let mut state = shared.lock();
+    let mut checked_generation = None;
     let generation = loop {
         match SyncHold::of(state.holds.get(&key), state.stopping) {
             SyncHold::Sync { generation } => break generation,
@@ -35,10 +34,10 @@ pub(super) fn catch_up_layer(
             }
             SyncHold::Wait => {
                 let left = deadline.map(|deadline| deadline.saturating_duration_since(Instant::now()));
+                state = wait_for_opening(shared, state, &key, &mut checked_generation, left)?;
                 if left == Some(Duration::ZERO) {
                     return Ok(CatchUpOutcome::TimedOut);
                 }
-                state = shared.wait(state, left.map_or(RECHECK, |left| left.min(RECHECK)));
             }
         }
     };

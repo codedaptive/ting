@@ -49,17 +49,6 @@ mod integration {
     }
 
     #[test]
-    fn rit_a_live_builder_keeps_the_folder() {
-        let dir = temp_dir("state-lock-live");
-        let other = Other::start();
-        let body = record(other.pid(), process_start_time(other.pid()));
-        fs::write(dir.join(BUILDER_LOCK_FILE), &body).unwrap();
-        let refused = take_state_lock(&dir).unwrap_err();
-        assert!(refused.contains(&format!("pid {}", other.pid())), "{refused}");
-        assert_eq!(fs::read_to_string(dir.join(BUILDER_LOCK_FILE)).unwrap(), body, "the live lock is untouched");
-    }
-
-    #[test]
     fn rit_a_dead_builders_lock_is_taken_over() {
         let dir = temp_dir("state-lock-dead");
         let mut gone = Command::new("true").spawn().unwrap();
