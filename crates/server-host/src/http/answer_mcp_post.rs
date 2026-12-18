@@ -15,16 +15,16 @@ pub fn answer_mcp_post(request: &HttpRequest, shared: &HttpShared) -> HttpRespon
     if serde_json::from_str::<Value>(&message)
         .is_ok_and(|value| value.get("method").and_then(Value::as_str) == Some("initialize"))
     {
-        let session = session_for_peers(
-            Some(&peers_from_headers(
-                find_header(headers, "Ccting-Launch-Dir"),
-                find_header(headers, "Ccting-Focus"),
-                find_header(headers, "Ccting-Tools"),
-                find_header(headers, "Ccting-Session"),
-            )),
-            shared.engine.clone(),
-            shared.process_tools.as_deref(),
+        let peers = peers_from_headers(
+            find_header(headers, "Ccting-Launch-Dir"),
+            find_header(headers, "Ccting-Focus"),
+            find_header(headers, "Ccting-Tools"),
+            find_header(headers, "Ccting-Session"),
         );
+        if let Some(dir) = peers.launch_dir.as_deref() {
+            crate::protocol::queue_open_build(&shared.engine, dir);
+        }
+        let session = session_for_peers(Some(&peers), shared.engine.clone(), shared.process_tools.as_deref());
         let reply = session.handle_line(&message);
         let Ok(id) = shared.sessions.open(session, Instant::now()) else {
             return HttpResponse::empty(500);
