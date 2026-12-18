@@ -9,11 +9,11 @@ fn requeue_keeps_the_job_its_runner_and_its_base_for_existing_waiters() {
     for kind in [JobKind::CatchUp, JobKind::Sync, JobKind::WatchSync, JobKind::ColdBuild] {
         let id = queue.enqueue(kind, "/layer", None, &[]).unwrap();
         queue.record_runners(vec![(id.clone(), "/layer".into(), runner.clone(), Some("/base".into()))]);
-        let leased = queue.lease_next().unwrap();
+        let leased = queue.lease_checked(&runner, &Default::default()).unwrap();
         queue.requeue(&id).unwrap();
         assert!(queue.state().running.is_empty(), "{kind:?}");
         assert_eq!((queue.runners.get(&id), queue.bases.get(&id).map(String::as_str)), (Some(&runner), Some("/base")), "{kind:?}");
-        assert_eq!(queue.lease_next().unwrap(), leased, "{kind:?}");
+        assert_eq!(queue.lease_checked(&runner, &Default::default()).unwrap(), leased, "{kind:?}");
         queue.complete(&id).unwrap();
     }
 }
