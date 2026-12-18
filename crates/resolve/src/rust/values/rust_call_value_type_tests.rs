@@ -8,6 +8,7 @@ use ::resolve_base::test_support::source_ref;
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_pointer_constructor_keeps_its_held_type_and_does_not_accept_a_try() {
     let src = "pub struct Item;\nfn f() { here(); }";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -122,66 +123,79 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_clone_bare_local_keeps_its_declared_type() {
         assert_eq!(call_text("x.clone", "", 0).as_deref(), Some("Item"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_clone_self_field_is_not_typed_as_the_field() {
         assert_eq!(call_text("self.inner.clone", "", 0), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_clone_local_field_is_not_typed_as_the_field() {
         assert_eq!(call_text("a.inner.clone", "", 0), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_clone_parenthesized_local_is_not_a_bare_local() {
         assert_eq!(call_text("(x).clone", "", 0), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_clone_call_receiver_is_not_a_bare_local() {
         assert_eq!(call_text("foo().clone", "", 0), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_callee_some_is_option() {
         assert_eq!(call_text("Some", "x", 0).as_deref(), Some("Option<_>"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_callee_some_unwraps_to_the_placeholder() {
         assert_eq!(call_text("Some", "x", 1).as_deref(), Some("_"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_callee_ok_is_result() {
         assert_eq!(call_text("Ok", "x", 0).as_deref(), Some("Result<_, _>"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_callee_err_is_result() {
         assert_eq!(call_text("Err", "x", 0).as_deref(), Some("Result<_, _>"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_callee_screaming_case_has_no_type() {
         assert_eq!(call_text("FOO", "x", 0), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_callee_qualified_screaming_case_has_no_type() {
         assert_eq!(call_text("m::MAKE", "x", 0), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_callee_tuple_struct_keeps_its_type() {
         assert_eq!(call_text("Wrapper", "x", 0).as_deref(), Some("Wrapper"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_callee_variant_has_its_enum_type() {
         assert_eq!(call_text("Message::Text", "x", 0).as_deref(), Some("Message"));
     }

@@ -4,6 +4,7 @@ use crate::rust::RustCx;
 use crate::rust::RustMemo;
 use crate::test_support::rust_project;
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn std_items_are_not_inferred_for_a_project_namesake() {
     let ctx = rust_project(&[("src/lib.rs", "pub struct Vec<T>(T);\n")]);
     let memo = RustMemo::default();

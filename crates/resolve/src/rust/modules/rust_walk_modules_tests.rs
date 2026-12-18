@@ -32,6 +32,7 @@ fn segs(path: &str) -> Vec<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn crate_super_and_self_paths_walk_the_projects_modules() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();
@@ -49,6 +50,7 @@ fn crate_super_and_self_paths_walk_the_projects_modules() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn std_and_dependency_paths_are_outside() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

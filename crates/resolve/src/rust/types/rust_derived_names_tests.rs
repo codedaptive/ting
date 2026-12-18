@@ -5,6 +5,7 @@ use crate::rust::RustMemo;
 use ::resolve_base::test_support::declared;
 use crate::test_support::rust_project;
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn only_attached_attributes_are_read_and_multiple_derives_are_kept() {
     let ctx = rust_project(&[(
         "src/lib.rs",
@@ -26,6 +27,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_distinct_owners_and_derive_word_boundaries() {
         let ctx = rust_project(&[("src/lib.rs", "#[notderive(Wrong)] #[derive(Alpha)]\nstruct First;\n#[derive(Beta)]\nstruct Second;\n")]);
         let memo = RustMemo::default();

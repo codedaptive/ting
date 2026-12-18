@@ -9,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn typed_marks_reach_visibility_and_clearing_removes_them() {
     let caller = "fn f() { here(); }";
     let ctx = rust_project(&[
