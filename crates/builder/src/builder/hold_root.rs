@@ -1,12 +1,13 @@
 use std::path::Path;
+use std::sync::MutexGuard;
 use std::time::Instant;
 
 use super::hold_phase::HoldPhase;
 use super::hold_key::HoldKey;
 use super::hold_result::HoldResult;
-use super::layer_finished::layer_finished;
 use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
+use super::service_state::ServiceState;
 use crate::folder::is_rebuild_in_progress_in;
 use crate::registry::{project_layer_of, ProjectKind};
 
@@ -15,7 +16,6 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str
     let path = Path::new(&key.root);
     let dir = &shared.options.state_dir;
     let overlay = project_layer_of(dir, path).is_some_and(|layer| layer.kind == ProjectKind::Overlay);
-    let unbuilt = overlay && !layer_finished(dir, path, key.folder.as_deref());
     let deadline = Instant::now() + shared.options.timing.open_wait;
     let mut state = shared.lock();
     let generation = loop {
@@ -45,19 +45,24 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str
         }
         state = shared.wait(state, deadline - now);
     };
-    if unbuilt {
-        return match &state.holds[&key].phase {
-            HoldPhase::Failed(error) => HoldResult::Failed(error.clone()),
-            _ => HoldResult::Opening,
-        };
-    }
+    await_open(shared, state, &key, generation, (!overlay).then_some(deadline))
+}
+
+fn await_open<'a>(
+    shared: &'a ServiceShared,
+    mut state: MutexGuard<'a, ServiceState>,
+    key: &HoldKey,
+    generation: u64,
+    deadline: Option<Instant>,
+) -> HoldResult {
     loop {
-        match state.holds.get(&key).filter(|hold| hold.generation == generation).map(|hold| &hold.phase) {
+        match state.holds.get(key).filter(|hold| hold.generation == generation).map(|hold| &hold.phase) {
             None => return HoldResult::Held,
             Some(HoldPhase::Opening) => {}
             Some(HoldPhase::Failed(error)) => return HoldResult::Failed(error.clone()),
             Some(HoldPhase::Held | HoldPhase::Foreign { .. }) => return HoldResult::Held,
         }
+        let Some(deadline) = deadline else { return HoldResult::Opening };
         let now = Instant::now();
         if now >= deadline || state.stopping {
             return HoldResult::Opening;

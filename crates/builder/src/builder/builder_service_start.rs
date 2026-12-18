@@ -13,9 +13,7 @@ impl BuilderService {
 
     pub fn start(options: BuilderServiceOptions) -> Result<BuilderService, BuilderQueueError> {
         let queue = BuilderQueue::open(&options.state_dir, options.clock.clone())?;
-        let mut state = ServiceState::new(queue);
-        queue_layer_builds_at_start(&mut state, &options.state_dir)?;
-        let shared = Arc::new(ServiceShared::new(options, state));
+        let shared = Arc::new(ServiceShared::new(options, ServiceState::new(queue)));
         let spawn = |name: &str, body: fn(Arc<ServiceShared>)| {
             let shared = shared.clone();
             std::thread::Builder::new()
@@ -25,10 +23,11 @@ impl BuilderService {
         };
         let mut threads = Vec::new();
         type Worker = fn(Arc<ServiceShared>);
-        let workers: [(&str, Worker); 3] = [
+        let workers: [(&str, Worker); 4] = [
             ("tessera-builder-jobs", |shared| run_jobs(shared, Runner::Main)),
             ("tessera-builder-sync", |shared| run_jobs(shared, Runner::Second)),
             ("tessera-builder-poll", poll_holds),
+            ("tessera-builder-layers", |shared| queue_layer_builds_at_start(&shared)),
         ];
         for (name, body) in workers {
             match spawn(name, body) {
