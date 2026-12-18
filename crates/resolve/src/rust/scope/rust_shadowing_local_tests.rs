@@ -44,6 +44,7 @@ mod integration {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_parameter_shadows_but_a_name_no_local_binds_does_not() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

@@ -9,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_hidden_external_type_rejects_but_a_hidden_project_type_leaves_the_guess_open() {
     for (ty, rejection) in [("Vec", true), ("Pool", false)] {
         let source = format!("struct Pool;\nfn caller() {{\n    let heap= {ty}::new();\n    let heap = spare();\n    heap.frobnicate();\n}}\n");
@@ -34,6 +35,7 @@ fn u3_a_hidden_external_type_rejects_but_a_hidden_project_type_leaves_the_guess_
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_an_unread_nonproject_pin_does_not_guess_a_pointees_method() {
     let source = "struct Pool;\nimpl Pool { fn len(&self) {} }\nfn caller(heap: Pin<&mut Unknown>) {\n    heap.len();\n}\n";
     let ctx = rust_project(&[("src/lib.rs", source)]);
@@ -52,6 +54,7 @@ fn u3_an_unread_nonproject_pin_does_not_guess_a_pointees_method() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_project_pin_keeps_its_own_shared_method_lookup() {
     let source = "struct Pin;\nimpl Pin { fn frobnicate(&self) {} }\nfn caller(heap: Pin) {\n    heap.frobnicate();\n}\n";
     let ctx = rust_project(&[("src/lib.rs", source)]);

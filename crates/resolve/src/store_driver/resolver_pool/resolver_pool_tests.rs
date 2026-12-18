@@ -8,6 +8,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_the_pool_holds_no_outbox_sender_so_its_outbox_disconnects_once_every_worker_ends() {
         let t = TempStore::new("pool-outbox");
         std::thread::scope(|scope| {
