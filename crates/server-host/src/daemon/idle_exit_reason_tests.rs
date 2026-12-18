@@ -6,13 +6,13 @@ use std::time::{Duration, Instant};
 fn idle_exit_reason_obeys_the_deadline_and_state_directory_precedence() {
     let base = Instant::now();
     for (label, seconds, since, empty, exists, standing, expected) in [
-        ("early", 599, Some(base), true, true, false, None),
-        ("deadline", 600, Some(base), true, true, false, Some("idle")),
-        ("late", 601, Some(base), true, true, false, Some("idle")),
-        ("client", 601, None, true, true, false, None),
-        ("building", 601, Some(base), false, true, false, None),
-        ("standing", 601, Some(base), true, true, true, None),
-        ("gone", 601, Some(base), true, false, false, Some("state dir gone")),
+        ("early", 86_399, Some(base), true, true, false, None),
+        ("deadline", 86_400, Some(base), true, true, false, Some("idle")),
+        ("late", 86_401, Some(base), true, true, false, Some("idle")),
+        ("client", 86_401, None, true, true, false, None),
+        ("building", 86_401, Some(base), false, true, false, None),
+        ("standing", 86_401, Some(base), true, true, true, None),
+        ("gone", 86_401, Some(base), true, false, false, Some("state dir gone")),
         ("gone while busy", 0, None, false, false, true, Some("state dir gone")),
     ] {
         assert_eq!(
