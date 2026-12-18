@@ -50,6 +50,9 @@ mod job_kind_is_cold;
 mod job_kind_is_maintenance;
 mod jobs_ahead;
 mod kit_job;
+mod maintenance_blocked;
+#[cfg(test)]
+mod maintenance_blocked_tests;
 mod maintenance_root;
 mod new_job_id;
 mod next_stamp;
@@ -69,6 +72,7 @@ pub use lane::Lane;
 mod builder_queue_unclassified;
 mod builder_queue_record_runners;
 mod builder_queue_bases_to_check;
+mod builder_queue_waiting_layers;
 mod builder_queue_lease_checked;
 mod classify_jobs;
 pub(crate) use classify_jobs::classify_jobs;
