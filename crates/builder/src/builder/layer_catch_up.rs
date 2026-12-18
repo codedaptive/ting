@@ -2,13 +2,13 @@ use std::path::Path;
 
 use super::open_layer_base::open_layer_base;
 use super::service_shared::ServiceShared;
-use crate::folder::index_folder;
+use crate::folder::{index_folder, is_old_format};
 use crate::registry::ProjectLayer;
 use ::index::overlay::{catch_up_overlay, OverlayError};
 use ::index::{IndexOptions, SyncResult};
 use ::shared::git::default_vcs;
 use ::store::location::database_path_in;
-use ::store::{Store, StoreError};
+use ::store::Store;
 use crate::seed::discard_index_files;
 use ::watch_sync::{classify_store_error, WatchSyncError};
 use ::watcher::project_index::project_scan_config_in;
@@ -21,12 +21,7 @@ pub(super) fn layer_catch_up(
     refresh: bool,
 ) -> Result<(Store, Option<SyncResult>), WatchSyncError> {
     let db = database_path_in(root, index_folder(folder).as_deref());
-    let full = match Store::open_reader(&db) {
-        Ok(_) => true,
-        Err(StoreError::SchemaVersion { found, .. }) => found > 0,
-        Err(_) => false,
-    };
-    if full {
+    if is_old_format(&db) || Store::open_reader(&db).is_ok() {
         discard_index_files(root, folder).map_err(|error| WatchSyncError::Failed(error.to_string()))?;
     }
     let base =

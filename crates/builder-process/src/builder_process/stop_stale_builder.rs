@@ -22,6 +22,9 @@ pub(super) fn stop_holder(path: &Path, reclaim: bool) -> Result<Option<u32>, Str
         return Ok(None);
     };
     for force in [false, true] {
+        if !confirmed(pid, start.as_deref()) {
+            return Err(format!("cannot confirm index builder identity for pid {pid}; leaving process and lock alone"));
+        }
         if let Err(error) = signal(pid, force) {
             if alive(pid, start.as_deref()) {
                 return Err(format!("cannot stop index builder {pid}: {error}"));
@@ -46,6 +49,38 @@ pub(super) fn holder_record(raw: &str, own_pid: u32) -> Option<(u32, Option<Stri
 
 fn alive(pid: u32, start: Option<&str>) -> bool {
     is_process_alive(pid) && !matches!((start, process_start_time(pid)), (Some(then), Some(now)) if then != now)
+}
+
+fn confirmed(pid: u32, start: Option<&str>) -> bool {
+    if let (Some(then), Some(now)) = (start, process_start_time(pid)) {
+        return then == now;
+    }
+    let Ok(exe) = std::env::current_exe() else { return false };
+    let Some(name) = exe.file_name().and_then(|name| name.to_str()) else { return false };
+    same_image(pid, name)
+}
+
+#[cfg(unix)]
+fn same_image(pid: u32, name: &str) -> bool {
+    std::process::Command::new("ps")
+        .args(["-o", "comm=", "-p", &pid.to_string()])
+        .output()
+        .is_ok_and(|out| out.status.success()
+            && Path::new(String::from_utf8_lossy(&out.stdout).trim()).file_name() == Some(name.as_ref()))
+}
+
+#[cfg(windows)]
+fn same_image(pid: u32, name: &str) -> bool {
+    std::process::Command::new("tasklist.exe")
+        .args(["/FI", &format!("PID eq {pid}"), "/FO", "CSV", "/NH"])
+        .output()
+        .is_ok_and(|out| out.status.success() && matches_image(&out.stdout, pid, name))
+}
+
+#[cfg(any(windows, test))]
+pub(super) fn matches_image(output: &[u8], pid: u32, name: &str) -> bool {
+    let prefix = format!(r#""{name}","{pid}","#);
+    output.trim_ascii_start().get(..prefix.len()).is_some_and(|row| row.eq_ignore_ascii_case(prefix.as_bytes()))
 }
 
 fn wait_for_exit(pid: u32, start: Option<&str>) -> bool {
@@ -84,7 +119,12 @@ fn signal(pid: u32, force: bool) -> std::io::Result<()> {
 
 #[cfg(windows)]
 fn signal(pid: u32, _: bool) -> std::io::Result<()> {
-    let out = std::process::Command::new("taskkill.exe").args(["/F", "/PID", &pid.to_string()]).output()?;
+    let exe = std::env::current_exe()?;
+    let name = exe.file_name().and_then(|name| name.to_str())
+        .ok_or_else(|| std::io::Error::other("cannot identify the builder executable"))?;
+    let out = std::process::Command::new("taskkill.exe")
+        .args(["/F", "/PID", &pid.to_string(), "/FI", &format!("IMAGENAME eq {name}")])
+        .output()?;
     if out.status.success() {
         Ok(())
     } else {

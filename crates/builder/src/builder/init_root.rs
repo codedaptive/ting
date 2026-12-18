@@ -27,9 +27,16 @@ pub(super) fn init_root(
     let mut try_seed = true;
     loop {
         let db = database_path_in(&root, index_folder(key.folder.as_deref()).as_deref());
-        if project_layer_of(&shared.options.state_dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
-            || is_old_format(&db)
-        {
+        let dir = &shared.options.state_dir;
+        let overlay = project_layer_of(dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay);
+        if overlay {
+            let opening = super::await_layer_open::await_layer_open(shared, &key);
+            if !is_old_format(&db) && super::layer_finished::layer_finished(dir, &root, key.folder.as_deref()) {
+                return Ok(InitAnswer::AlreadyInitialized { root: key.root });
+            }
+            opening?;
+        }
+        if overlay || is_old_format(&db) {
             if shared.lock().building.contains(&key) {
                 return await_init_under_way(shared, &root, key, request);
             }

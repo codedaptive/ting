@@ -29,7 +29,7 @@ pub(super) fn index_root(
     let overlay = project_layer_of(&shared.options.state_dir, &root)
         .is_some_and(|layer| layer.kind == ProjectKind::Overlay);
     if overlay {
-        super::await_layer_open::await_layer_open(shared, &key);
+        super::await_layer_open::await_layer_open(shared, &key)?;
     } else if !is_initialized_in(&root, data_folder.as_deref()) {
         return Err(WatchSyncError::Failed(format!("{} is not initialized", root.display())));
     }

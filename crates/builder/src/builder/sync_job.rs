@@ -10,9 +10,9 @@ use crate::folder::mark_writer_ready_in;
 use crate::registry::{drop_marker, project_layer_of, ProjectKind};
 use crate::JobKind;
 use crate::QueuedJob;
-use ::index::overlay::sync_base;
+use ::index::overlay::{sync_base, sync_current_overlay, OverlayError};
 use ::index::project_index::sync_project_with_store;
-use ::index::{new_index_result, IndexOptions, SyncResult};
+use ::index::{IndexOptions, SyncResult};
 use ::shared::git::default_vcs;
 use ::store::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
 use ::store::{Store, StoreError};
@@ -50,9 +50,13 @@ pub(super) fn sync_job(
         Some(_) if drop_marker(&shared.options.state_dir, path).exists() => {
             return Err(WatchSyncError::NotHeld(format!("{} is being replaced by an overlay", job.root)));
         }
-        Some(layer) => layer_catch_up(shared, path, folder, &layer, true)?
-            .1
-            .unwrap_or_else(nothing_synced),
+        Some(layer) => {
+            let (handle, synced) = layer_catch_up(shared, path, folder, &layer, job.kind != JobKind::CatchUp)?;
+            match synced {
+                Some(result) => result,
+                None => sync_current(path, folder, &handle)?,
+            }
+        }
         None => index_sync(shared, job, &key, &store, generation)?,
     };
     if shared.lock().cancelled(&job.id) {
@@ -121,22 +125,11 @@ fn held_overlay(store: &Store) -> bool {
     }
 }
 
-fn nothing_synced() -> SyncResult {
-    let mut extraction = new_index_result(0, 0.0);
-    extraction.success = true;
-    SyncResult {
-        success: true,
-        cancelled: false,
-        files_checked: 0,
-        added: Vec::new(),
-        modified: Vec::new(),
-        removed: Vec::new(),
-        unchanged: 0,
-        failed: Vec::new(),
-        nodes_removed: 0,
-        edges_reattached: 0,
-        references_resurrected: 0,
-        extraction,
-        warnings: Vec::new(),
-    }
+fn sync_current(path: &Path, folder: Option<&str>, handle: &Store) -> Result<SyncResult, WatchSyncError> {
+    let scan = folder.map(|name| project_scan_config_in(path, name));
+    let options = IndexOptions { scan, ..IndexOptions::default() };
+    sync_current_overlay(handle, &default_vcs(), path, &options).map_err(|error| match error {
+        OverlayError::Store(error) => classify_store_error(&error),
+        other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),
+    })
 }

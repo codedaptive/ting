@@ -6,7 +6,6 @@ use super::{
     RegisterOptions, RegisteredProject,
 };
 use crate::folder_key;
-use crate::seed::discard_replaced_index;
 use host_lock::lockfile::write_exclusive_temp;
 use shared::git::{canonical_path, default_vcs, git_common_dir};
 
@@ -30,10 +29,8 @@ pub fn register_over_deferred(
     if replacing {
         write_marker(&marker, folder)?;
     }
-    register_project_over_with(state_dir, &root, &opts, &default_vcs(), &|path| match kind {
-        ProjectKind::Index => write_marker(&marker, folder),
-        ProjectKind::Overlay if replacing => Ok(()),
-        ProjectKind::Overlay => discard_replaced_index(path, folder),
+    register_project_over_with(state_dir, &root, &opts, &default_vcs(), &|_| {
+        if replacing { Ok(()) } else { write_marker(&marker, folder) }
     })
     .inspect_err(|_| {
         if replacing {

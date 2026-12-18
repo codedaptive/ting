@@ -7,7 +7,6 @@ use super::discard_marked::discard_marked;
 use super::retire::retire;
 use super::service_shared::ServiceShared;
 use crate::folder::release_writer_lock_in;
-use crate::registry::drop_marker;
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 
 pub(super) fn discard_cancelled(shared: &ServiceShared, key: &HoldKey) {
@@ -15,15 +14,23 @@ pub(super) fn discard_cancelled(shared: &ServiceShared, key: &HoldKey) {
     let path = Path::new(root);
     let dir = &shared.options.state_dir;
     let folder = key.folder.as_deref();
-    if std::fs::read_to_string(drop_marker(dir, path)).ok().as_deref() != Some(folder.unwrap_or_default()) {
+    let held_generation = |state: &super::service_state::ServiceState| {
+        state.holds.get(key).filter(|hold| hold.owner && !hold.closed).map(|hold| hold.generation)
+    };
+    let held = held_generation(&shared.lock());
+    if !take_locks(path, folder, held.is_some()) {
         return;
     }
     let mut state = shared.lock();
-    let held = state.holds.get(key).is_some_and(|hold| hold.owner && !hold.closed);
-    if !take_locks(path, folder, held) {
+    if held_generation(&state) != held {
+        drop(state);
+        if held.is_none() {
+            release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
+        }
+        release_writer_lock_in(path, folder, REBUILD_LOCK_FILE);
         return;
     }
-    let old = if held {
+    let old = if held.is_some() {
         let generation = state.next_generation;
         state.next_generation += 1;
         state.holds.insert(key.clone(), Hold::opening(generation))
