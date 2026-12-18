@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ::builder::registry::{project_layer_of, register_project, registered_project_of, ProjectKind, RegisterOptions};
 use ::builder::seed::seed_from_sibling;
-use ::builder::{EnsureOutcome, LayerState};
+use ::builder::{EnsureOutcome, LayerState, QueuePlace};
 use ::builder_process::BuilderClient;
 use ::store::location::database_path;
 use ::store::{LayeredStore, Store};
@@ -105,9 +105,9 @@ fn zit_register_and_catch_up_start_return_while_a_large_cold_build_holds_main() 
     held(client, &f);
     let before = builder_log(&f.state).len();
 
-    client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+    answer_while_gated(&gate, || client.register(f.root(), f.base(), ProjectKind::Overlay)).unwrap();
     assert!(!builder_log(&f.state).iter().any(|line| line.contains(&format!(" job end cold-build {large}"))));
-    client.catch_up_start_in(f.root(), None).unwrap();
+    answer_while_gated(&gate, || client.catch_up_start_in(f.root(), None)).unwrap();
     assert!(!builder_log(&f.state).iter().any(|line| line.contains(&format!(" job end cold-build {large}"))));
     assert!(wait_until(|| {
         let lines = builder_log(&f.state);
@@ -118,6 +118,21 @@ fn zit_register_and_catch_up_start_return_while_a_large_cold_build_holds_main() 
     assert!(!f.overlay().nodes_by_name("worktree_marker").unwrap().is_empty());
     std::fs::write(&gate, "").unwrap();
     assert!(wait_until(|| job_ended_ok(&f.state, "cold-build", &large)), "{:?}", builder_log(&f.state));
+}
+
+#[test]
+fn zit_register_index_over_a_held_seeded_root_succeeds_and_reholds() {
+    let f = Fixture::new("register-held-seeded-index");
+    let guard = f.client(None);
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    held(client, &f);
+
+    let record = client.register(f.root(), f.base(), ProjectKind::Index).unwrap();
+    assert_eq!(record, registered_project_of(&f.state, &f.root).unwrap());
+    let layer = project_layer_of(&f.state, &f.root).unwrap();
+    assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Index, f.base()));
+    assert!(wait_until(|| client.pid().is_some() && writer_pid(&f.root) == client.pid()), "{:?}", builder_log(&f.state));
 }
 
 #[test]
@@ -266,6 +281,7 @@ fn zit_layer_state_tracks_queued_running_and_built() {
     with_root_job(&f, client, &gate, || {
         answer_while_gated(&gate, || client.register(f.root(), f.base(), ProjectKind::Overlay)).unwrap();
         assert!(matches!(answer_while_gated(&gate, || client.layer_state_in(f.root(), None)).unwrap(), LayerState::Queued));
+        assert!(matches!(answer_while_gated(&gate, || client.queue_place_in(f.root(), None)).unwrap(), QueuePlace::Queued { .. }));
         std::fs::write(&gate, "").unwrap();
         assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Running))), "{:?}", builder_log(&f.state));
         assert!(builder_log(&f.state)[before..].iter().any(|line| line.ends_with(&format!(" job start open {}", f.root()))));
@@ -291,7 +307,6 @@ fn zit_layer_state_keeps_failure_until_a_new_build_starts() {
     let LayerState::Failed { message } = client.layer_state_in(f.root(), None).unwrap() else { panic!("expected failed layer") };
     assert!(!message.is_empty());
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
-    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Failed { message: again } if again == message));
     assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Failed { message: again } if again == message));
     let base = Store::open_writer(&database_path(&f.base)).unwrap();
     base.finish_index_job(&Default::default(), &[], 1).unwrap();
