@@ -174,6 +174,39 @@ fn request_line_updates_the_shared_last_call() {
 }
 
 #[test]
+fn an_mcp_hello_queues_its_registered_folder_and_a_control_hello_does_not() {
+    use crate::engine::engine_ensure_start_tests::Probe;
+    use crate::engine::engine_registered_overlay_open_tests::overlay;
+    for (case, control) in [("mcp", false), ("control", true)] {
+        let temp = ::shared::test_repo::TempDir::new(case);
+        let root = temp.path.canonicalize().unwrap().join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        let state = temp.path.join("state");
+        overlay(&state, &root, &temp.path.join("base"), None, None);
+        let probe = Probe::new(Some(state));
+        let engine = probe.engine.clone();
+        let (mut client, server) = UnixStream::pair().unwrap();
+        client.set_read_timeout(Some(HANG_GUARD)).unwrap();
+        let served = std::thread::spawn(move || serve_connection(server, engine, "{\"hello\":1}", None, &|_| {}));
+        let mut reader = BufReader::new(client.try_clone().unwrap());
+        line(&mut reader);
+        let hello = match control {
+            true => json!({"ccting_client": 1, "pid": 1, "control": 1}),
+            false => json!({"ccting_client": 1, "pid": 1, "launchDir": root}),
+        };
+        writeln!(client, "{hello}").unwrap();
+        writeln!(client, "{}", json!({"jsonrpc": "2.0", "id": 1, "method": "ping"})).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&line(&mut reader)).unwrap()["id"], json!(1), "{case}");
+        match control {
+            true => probe.idle(),
+            false => probe.expect(&root, &root, None),
+        }
+        client.shutdown(std::net::Shutdown::Write).unwrap();
+        finish(served);
+    }
+}
+
+#[test]
 fn sends_the_hello_first_then_serves_after_a_client_hello() {
     let (mut client, mut reader, served) = start();
     assert_eq!(line(&mut reader), "{\"hello\":1}\n");
