@@ -42,7 +42,7 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     });
     let defer = || {
         let mut state = shared.lock();
-        if state.hold_mut(&key, generation).is_some_and(|hold| !hold.closed) {
+        if state.holds.get(&key).is_none_or(|hold| hold.generation == generation) {
             request_layer_build(&mut state, &key).map_err(WatchSyncError::Failed)?;
             shared.notify();
         }
