@@ -1,5 +1,4 @@
 use super::builder_write_answer::builder_write_answer;
-use super::building_queue_place::building_queue_place;
 use super::building_write_reply::building_write_reply;
 use super::index_write_event_line::index_write_event_line;
 use super::sync_answer::sync_answer;
@@ -10,7 +9,7 @@ use crate::engine::Engine;
 use ::builder::{BuildProgress, SeedOutcome};
 use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::ErrorCode;
+use ::server_core::protocol::{ErrorCode, QueuePlace};
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -59,7 +58,7 @@ impl Session {
             let existing = ::builder::read_writer_lock_in(root, key.as_deref(), WRITER_LOCK_FILE);
             writer_lock_held_message(existing.as_ref(), &writer_pid_path_in(root, key.as_deref(), WRITER_LOCK_FILE))
         };
-        let queue_place = || building_queue_place(&self.engine, root, folder);
+        let queue_place = || builder.queue_place_in(root, key.as_deref());
         held_sync(builder.as_ref(), root, key.as_deref(), building, &held_by, &queue_place, || {
             ::store::Store::needs_rebuild(&::store::location::database_path_in(root, folder))
         })
@@ -88,7 +87,7 @@ fn builder_write(
     events: &mut dyn FnMut(&str),
 ) -> WriteReply {
     let projects = &engine.projects;
-    let queue_place = || building_queue_place(engine, root, folder);
+    let queue_place = || builder.queue_place_in(root, folder_key(root, folder).as_deref());
     let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
     match op {
         "seed" => Ok(seed_answer(builder.seed_in(root, folder_key(root, folder).as_deref()))),
@@ -98,7 +97,7 @@ fn builder_write(
         }), &queue_place),
         _ => {
             let removed = projects.release_fenced_in(root, folder, || builder.remove_index(root, folder));
-            builder_write_answer(removed.map(|r| r.map(|removed| json!({"removed": removed}))), &|| None)
+            builder_write_answer(removed.map(|r| r.map(|removed| json!({"removed": removed}))), &queue_place)
         }
     }
 }
@@ -109,10 +108,13 @@ pub(super) fn held_sync(
     folder: Option<&str>,
     building: bool,
     held_by: &dyn Fn() -> String,
-    queue_place: &dyn Fn() -> Option<u32>,
+    queue_place: &dyn Fn() -> Option<QueuePlace>,
     needs_rebuild: impl FnOnce() -> bool,
 ) -> WriteReply {
-    let pending = || Ok(building_write_reply(queue_place()));
+    let pending = || Ok(building_write_reply(match queue_place() {
+        Some(QueuePlace::Queued { jobs_ahead }) => Some(jobs_ahead),
+        _ => None,
+    }));
     if building {
         return pending();
     }

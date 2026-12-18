@@ -6,7 +6,7 @@ use super::{
 use crate::nav_commands::support::warn_rebuild_in_progress;
 use ::cli_support::{write_building_answer, GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::repo_state::Vcs;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError, QueuePlace};
 use ::shared::git::default_vcs;
 use ::store::StateRead;
 use ::tool_support::checkpoint::{
@@ -74,10 +74,12 @@ fn print_answer(
     let (read, settled) = match checkpoint_read(call, project, args.fresh) {
         Ok(read) => read,
         Err(why) => {
-            if let Some(place) = call.fresh_sync.as_deref().and_then(|sync| sync.queued_place()) {
-                return write_building_answer(&call.index_root, Some(place), args.json, out).unwrap_or(1);
-            }
-            return failed(glyphs, err, &why);
+            let place = match call.fresh_sync.as_deref().and_then(|sync| sync.queued_place()) {
+                Some(QueuePlace::Queued { jobs_ahead }) => Some(jobs_ahead),
+                Some(QueuePlace::Running) => None,
+                _ => return failed(glyphs, err, &why),
+            };
+            return write_building_answer(&call.index_root, place, args.json, out).unwrap_or(1);
         }
     };
     let code = print_checkpoint(&read, args, out, err).unwrap_or_else(|message| failed(glyphs, err, &message));
