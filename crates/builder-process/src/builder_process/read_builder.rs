@@ -6,8 +6,8 @@ use std::time::Instant;
 use super::apply_message::apply_message;
 use super::builder_exited::builder_exited;
 use super::client_shared::ClientShared;
-use super::exit_idle::EXIT_IDLE;
 use super::ensure_with::ensure_with;
+use super::ordinary_exit::ordinary_exit;
 use super::resend_asks::resend_asks;
 use ::builder::BuilderToServer;
 
@@ -36,7 +36,7 @@ pub(super) fn read_builder(shared: Arc<ClientShared>, mut child: Child, stdout: 
     let pid = child.id();
     let mut state = shared.lock();
     let stopping = state.stopping;
-    let idle = status.as_ref().is_ok_and(|exit| exit.code() == Some(EXIT_IDLE));
+    let idle = status.as_ref().is_ok_and(|exit| ordinary_exit(exit.code()));
     let exited = builder_exited(&mut state, generation, Instant::now(), &shared.options.timings, idle);
     let restarting = state.restart_at.is_some();
     drop(state);
