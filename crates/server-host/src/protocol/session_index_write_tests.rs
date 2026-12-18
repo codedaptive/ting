@@ -16,6 +16,7 @@ use std::time::Duration;
 #[derive(Default)]
 struct FakeBuilder {
     answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
+    ensure_answer: ProjectEnsureOutcome,
     seed_answer: Option<SeedOutcome>,
     roots: Mutex<Vec<PathBuf>>,
     /// Each `sync_in` or `seed_in` asked: (method, root, folder key).
@@ -61,7 +62,7 @@ impl FakeBuilder {
 }
 
 impl ProjectBuilder for FakeBuilder {
-    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { worktree: None, unbuilt: None } }
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { self.ensure_answer.clone() }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
     fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
@@ -370,5 +371,26 @@ mod integration {
             assert_eq!(events.iter().map(|line| parse(line)).collect::<Vec<_>>(), lines.iter().map(|line| parse(line)).collect::<Vec<_>>(), "{case}");
             assert_eq!(parse(&answer.unwrap())["result"], expected, "{case}");
         }
+    }
+}
+
+#[test]
+fn zut_held_sync_distinguishes_rebuilding_from_unheld() {
+    let pending = json!({"routed":true,"result":{"building":true}});
+    let unheld = json!({"routed":false,"reason":"the index builder does not hold the root"});
+    for (case, ensure_answer, old_format, expected) in [
+        ("queued", ProjectEnsureOutcome::Building { root: "/repo".into() }, false, pending.clone()),
+        ("older format", ProjectEnsureOutcome::default(), true, pending),
+        ("current format", ProjectEnsureOutcome::default(), false, unheld),
+    ] {
+        let builder = FakeBuilder {
+            answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),
+            ensure_answer,
+            ..Default::default()
+        };
+        let answer = super::session_index_write::held_sync(
+            &builder, Path::new("/repo"), None, false, &|| unreachable!(), || old_format,
+        );
+        assert_eq!(answer.unwrap(), expected, "{case}");
     }
 }

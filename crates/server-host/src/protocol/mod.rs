@@ -1,4 +1,7 @@
 mod absolute_param;
+mod asks_for_json;
+#[cfg(test)]
+mod asks_for_json_tests;
 mod log_call_step;
 pub use log_call_step::log_call_step;
 #[cfg(test)]

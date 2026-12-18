@@ -1,4 +1,5 @@
 use super::absolute_param::absolute_param;
+use super::asks_for_json::asks_for_json;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
@@ -8,6 +9,8 @@ use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::folder_key;
+use ::server_core::protocol::building_exit_code::BUILDING_EXIT_CODE;
+use ::server_core::protocol::building_json::building_json;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
 use ::server_core::savings::HostSavings;
@@ -38,7 +41,9 @@ impl Session {
         } else {
             match CliRoot::pick(&self.engine, &request.start, request.start_is_root, request.folder.as_deref()) {
                 CliRoot::Ready(root) => Some(root),
-                CliRoot::Building(root) => return first_build_answer(&root),
+                CliRoot::Building(root) => {
+                    return first_build_answer(&root, asks_for_json(&request.command, &request.args));
+                }
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
             }
         };
@@ -66,8 +71,9 @@ impl Session {
     }
 }
 
-fn first_build_answer(root: &Path) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
-    let answer = CliCommandAnswer { stdout: format!("{}\n", building_note(root)), stderr: String::new(), exit_code: 0 };
+pub(super) fn first_build_answer(root: &Path, json: bool) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+    let (line, exit_code) = if json { (building_json(root), BUILDING_EXIT_CODE) } else { (building_note(root), 0) };
+    let answer = CliCommandAnswer { stdout: format!("{line}\n"), stderr: String::new(), exit_code };
     serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
 }
 

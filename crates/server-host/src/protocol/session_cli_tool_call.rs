@@ -62,10 +62,11 @@ impl Session {
     }
 }
 
-fn first_build_result(root: &Path) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+pub(super) fn first_build_result(root: &Path) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
     let mut result = serde_json::to_value(ToolResult::text(building_note(root)))
         .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))?;
     if let Some(object) = result.as_object_mut() {
+        object.insert("indexBuild".into(), json!("building"));
         object.insert("indexRoot".into(), json!(root));
         object.insert("rebuildInProgress".into(), json!(false));
     }
