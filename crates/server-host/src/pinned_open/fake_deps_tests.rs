@@ -6,6 +6,7 @@ use super::PinnedOpenerDeps;
 
 pub struct FakeDeps {
     pub roots: Mutex<Result<Vec<PathBuf>, String>>,
+    pub held: Mutex<HashSet<PathBuf>>,
     pub already_open: Mutex<HashSet<PathBuf>>,
     pub results: Mutex<HashMap<PathBuf, Result<(), String>>>,
     pub opens: Mutex<Vec<PathBuf>>,
@@ -17,6 +18,7 @@ impl FakeDeps {
     pub fn new(roots: Vec<PathBuf>) -> Self {
         Self {
             roots: Mutex::new(Ok(roots)),
+            held: Mutex::new(HashSet::new()),
             already_open: Mutex::new(HashSet::new()),
             results: Mutex::new(HashMap::new()),
             opens: Mutex::new(Vec::new()),
@@ -29,6 +31,10 @@ impl FakeDeps {
 impl PinnedOpenerDeps for FakeDeps {
     fn is_open(&self, root: &Path) -> bool {
         self.already_open.lock().unwrap().contains(root)
+    }
+
+    fn is_held(&self, root: &Path) -> bool {
+        self.held.lock().unwrap().contains(root)
     }
 
     fn open(&self, root: &Path) -> Result<(), String> {
