@@ -25,6 +25,7 @@ mod await_job;
 mod await_job_until;
 mod await_explicit_build;
 mod await_work_under_way;
+mod base_index_ready;
 mod build_size_of;
 #[cfg(test)]
 mod build_size_of_tests;
@@ -106,6 +107,7 @@ mod nearest_source;
 mod open_index_writer;
 mod open_job;
 mod open_layer_base;
+mod overlay_over_clone;
 mod paths_sync;
 mod poll_holds;
 mod poll_tick;
