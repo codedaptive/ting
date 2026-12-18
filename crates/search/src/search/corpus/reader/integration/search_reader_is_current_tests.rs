@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::Path;
 
 use super::super::search_reader::SearchReader;
