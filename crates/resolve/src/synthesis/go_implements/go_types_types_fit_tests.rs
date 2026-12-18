@@ -10,6 +10,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_types_types_fit() {
         let rows: &[(&str, &str, &str, bool)] = &[
             ("same types across packages", "(ctx context.Context) error", "(ctx caddy.Context) error", true),

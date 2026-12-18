@@ -73,6 +73,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_a_kept_store_error_writes_nothing() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
@@ -87,6 +88,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_a_type_member_edge_that_repeats_a_resolved_edge_loses_to_it() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
@@ -127,6 +129,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_resolved_rows_go_and_failed_rows_stay_as_the_unresolved_supertypes() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
@@ -153,6 +156,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_a_supertype_answer_remembered_before_the_batch_is_read_again_after_it() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());

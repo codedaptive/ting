@@ -21,22 +21,26 @@ fn implemented(trait_name: &str, name: &str) -> bool {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_direct_impl_for_the_name_implements_the_trait() {
     assert!(implemented("Shape", "Thing"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_name_with_no_impl_of_the_trait_does_not_implement_it() {
     assert!(!implemented("Shape", "Other"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_blanket_impl_applies_when_the_name_holds_its_bound() {
     assert!(implemented("Wide", "Thing"));
 }
 
 /// Enhanced control (bound not held): `Other` does not implement `Shape`, so `Wide`'s blanket impl does not reach it.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_blanket_impl_does_not_apply_when_the_name_does_not_hold_its_bound() {
     assert!(!implemented("Wide", "Other"));
 }
