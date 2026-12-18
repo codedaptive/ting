@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, UNIX_EPOCH};
 
-use ::index::overlay::{build_overlay, finish_overlay, fold_in, FOLD_IN_KEY, OVERLAY_BUILD_KEY};
+use ::index::overlay::{build_overlay, catch_up_overlay, finish_overlay, fold_in, FOLD_IN_KEY, OVERLAY_BUILD_KEY};
 use ::index::{index_repo, indexed_dirty_paths, sync_paths, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
 use ::resolve::synthesis::SYNTHESIS_PENDING_KEY;
@@ -78,6 +78,67 @@ fn zit_overlay_build_writes_only_the_changed_files() {
     assert_eq!(handle.revision().unwrap(), overlay_revision);
     assert_eq!(snapshot(&base), before);
     assert_eq!(base.content_revision().unwrap(), revision);
+}
+
+#[test]
+fn zit_layer_build_writes_only_the_differing_files_in_one_batch() {
+    let tree = temp_tree("layer-one-batch");
+    let root = tree.root.join("base");
+    repository(&root);
+    for n in 0..8 {
+        write(&root, &format!("unchanged{n}.rs"), &format!("pub fn unchanged{n}() {{}}\n"));
+    }
+    git(&root, &["add", "."]);
+    git(&root, &["commit", "-q", "-m", "more base files"]);
+    let vcs = GitVcs::default();
+    let base = build(&root, &tree.root.join("base.db"), &vcs);
+    let before = snapshot(&base);
+    let keep = base.file_by_path("unchanged0.rs").unwrap();
+    let worktree = tree.root.join("worktree");
+    git(&root, &["worktree", "add", "-q", "-b", "overlay", worktree.to_str().unwrap()]);
+    land(&worktree);
+    write(&worktree, "dirty.rs", "pub fn dirty_changed() {}\n");
+    let opts = IndexOptions { indexed_at: Some(1_000), threads: 1, git: Some(&vcs), ..IndexOptions::default() };
+    let mut stores = 0;
+    let (handle, result) = catch_up_overlay(
+        &tree.root.join("overlay.db"), Box::new(Store::open_reader(base.path()).unwrap()), &vcs, &worktree,
+        false, &opts, &mut |p| { if matches!(p.phase, IndexPhase::Storing) { stores += 1; } }, None,
+    ).unwrap();
+    let result = result.unwrap();
+    assert!(result.success, "{result:?}");
+    assert_eq!(result.added, ["add.rs"]);
+    assert_eq!(result.modified, ["dirty.rs", "edit.rs"]);
+    assert_eq!(result.removed, ["delete.rs"]);
+    assert_eq!(result.files_checked, 4);
+    assert!(keep.is_some());
+    assert_eq!(handle.file_by_path("unchanged0.rs").unwrap(), keep);
+    assert_eq!(snapshot(&base), before);
+    assert_eq!(stores, 1);
+}
+
+#[test]
+fn zit_layer_does_not_owe_synthesis_the_base_left_pending() {
+    let tree = temp_tree("layer-base-pending");
+    let root = tree.root.join("base");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let base = build(&root, &tree.root.join("base.db"), &vcs);
+    base.set_metadata(SYNTHESIS_PENDING_KEY, "1", 1_001).unwrap();
+    let before = snapshot(&base);
+    let worktree = tree.root.join("worktree");
+    git(&root, &["worktree", "add", "-q", "-b", "overlay", worktree.to_str().unwrap()]);
+    write(&worktree, "edit.rs", "pub fn edit() { let x = 1; }\n");
+    let opts = IndexOptions { resolve: false, ..options(&vcs) };
+    let (handle, result) = catch_up_overlay(
+        &tree.root.join("overlay.db"), Box::new(Store::open_reader(base.path()).unwrap()), &vcs, &worktree,
+        false, &opts, &mut |_| {}, None,
+    ).unwrap();
+    let result = result.unwrap();
+    assert!(result.success, "{result:?}");
+    assert_eq!(result.modified, ["edit.rs"]);
+    assert_eq!(base.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref(), Some("1"));
+    assert_eq!(snapshot(&base), before);
+    assert_eq!(handle.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref(), Some("0"));
 }
 
 #[test]
