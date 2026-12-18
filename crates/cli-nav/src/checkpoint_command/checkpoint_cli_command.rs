@@ -1,5 +1,6 @@
 //! `CheckpointCliCommand`: the `checkpoint` command answered in the machine server (server spec rules 39 and 40).
 
+use super::checkpoint_asks_for_json::checkpoint_asks_for_json;
 use super::{
     checkpoint_args::CheckpointArgs, failed::failed, fresh_checkpoint::fresh_checkpoint,
     parse_checkpoint_args::parse_checkpoint_args, print_checkpoint::print_checkpoint,
@@ -8,7 +9,7 @@ use super::{
 use crate::nav_commands::support::warn_rebuild_in_progress;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::repo_state::Vcs;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, FreshSyncError};
 use ::shared::git::default_vcs;
 use ::store::StateRead;
 use ::tool_support::checkpoint::{
@@ -26,6 +27,10 @@ type Settled = Option<Receiver<Result<usize, FreshSyncError>>>;
 pub struct CheckpointCliCommand;
 
 impl CliCommand for CheckpointCliCommand {
+    fn asks_for_json(&self, request: &CliCommandRequest) -> bool {
+        checkpoint_asks_for_json(&request.args)
+    }
+
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let exit_code = answer_checkpoint(call, &mut out, &mut err);

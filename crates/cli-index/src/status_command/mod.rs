@@ -15,6 +15,9 @@ mod render_index_sync_tests;
 mod render_layer_build;
 #[cfg(test)]
 mod render_layer_build_tests;
+mod status_asks_for_json;
+#[cfg(test)]
+mod status_asks_for_json_tests;
 mod status_cli_command;
 mod status_command;
 mod log_message;

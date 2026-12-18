@@ -1,4 +1,5 @@
 
+use super::status_asks_for_json::status_asks_for_json;
 use super::parse_status_args::parse_status_args;
 use super::render_layer_build::render_layer_build;
 use super::render_pending_index::render_pending_index;
@@ -17,7 +18,7 @@ use ::index::read_index_status_facts;
 use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, WorktreeIndexMismatch};
 use ::server_core::projects::ProjectHandle;
 use ::shared::git::default_vcs;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use ::store::location::{database_path_in, index_dir_in};
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
 use ::tool_support::completeness::{unsettled_json, unsettled_text};
@@ -29,6 +30,10 @@ use std::path::Path;
 pub struct StatusCliCommand;
 
 impl CliCommand for StatusCliCommand {
+    fn asks_for_json(&self, request: &CliCommandRequest) -> bool {
+        status_asks_for_json(&request.args)
+    }
+
     fn answers_without_builder(&self) -> bool {
         true
     }
