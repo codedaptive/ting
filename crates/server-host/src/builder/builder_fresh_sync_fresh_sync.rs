@@ -1,6 +1,6 @@
-use super::{queued_place_of, sync_files_changed, BuilderFreshSync, ProjectBuilder};
+use super::{sync_files_changed, BuilderFreshSync, ProjectBuilder};
 use ::builder::PathsSync;
-use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
+use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace, QueuePlace};
 use ::watch_sync::WatchSyncError;
 use std::path::Path;
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -16,8 +16,8 @@ impl FreshSync for BuilderFreshSync {
         translated_sync(self.builder.as_ref(), root, self.folder.as_deref(), &self.queued)
     }
 
-    fn queued_place(&self) -> Option<u32> {
-        *self.queued.lock().unwrap_or_else(PoisonError::into_inner)
+    fn queued_place(&self) -> Option<QueuePlace> {
+        self.queued.lock().unwrap_or_else(PoisonError::into_inner).clone()
     }
 
     fn sync_within(&self, root: &Path, within: Duration) -> Result<usize, FreshSyncError> {
@@ -56,11 +56,13 @@ fn translated_sync(
     builder: &dyn ProjectBuilder,
     root: &Path,
     folder: Option<&str>,
-    queued: &Mutex<Option<u32>>,
+    queued: &Mutex<Option<QueuePlace>>,
 ) -> Result<usize, FreshSyncError> {
     let answer = builder.sync_in(root, folder);
     *queued.lock().unwrap_or_else(PoisonError::into_inner) = match answer {
-        Some(Err(WatchSyncError::NotHeld(_))) => queued_place_of(builder, root, folder),
+        Some(Err(WatchSyncError::NotHeld(_))) => builder
+            .queue_place_in(root, folder)
+            .filter(|place| *place != QueuePlace::NotQueued),
         _ => None,
     };
     let synced = answer.ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)?;
