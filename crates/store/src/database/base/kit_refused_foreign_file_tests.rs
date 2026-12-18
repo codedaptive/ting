@@ -25,6 +25,10 @@ fn ee_key_refusals_on_a_nonempty_readable_file_are_foreign() {
     ] {
         assert!(kit_refused_foreign_file(&backend(text), &path), "{text}");
     }
+    let admission = StorageError::BackendUnavailable {
+        reason: "the install key at /x/db.key cannot be read for the admission open: missing. The admission open never restores or mints a key; the ordinary open or `mootx01 upgrade` restores it from the backup record.".into(),
+    };
+    assert!(kit_refused_foreign_file(&admission, &path));
 }
 
 #[test]
