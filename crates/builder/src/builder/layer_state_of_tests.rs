@@ -24,7 +24,9 @@ mod integration {
         register_project(&shared.options.state_dir, &root, &opts).unwrap();
         assert_eq!(read(), Ok(LayerState::Queued));
         let reader = Store::open_reader(&database_path(&base)).unwrap();
-        LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
+        let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
+        layer.finish_index_job(&Default::default(), &[], 1).unwrap();
+        drop(layer);
         shared.lock().queue.enqueue(JobKind::Open, &key.root, Some("alt"), &[]).unwrap();
         assert_eq!(read(), Ok(LayerState::Built));
         shared.lock().layer_builds_owed.insert(key.clone());
