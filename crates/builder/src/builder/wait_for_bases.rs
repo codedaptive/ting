@@ -19,10 +19,18 @@ pub(super) fn wait_for_bases<'a>(
     state: MutexGuard<'a, ServiceState>,
     runner: &Runner,
 ) -> (MutexGuard<'a, ServiceState>, Option<Blocked>) {
-    let layers = state.queue.waiting_layers(runner);
+    let waiting = |state: &ServiceState| {
+        state.queue.waiting_layers(runner, |job| {
+            !state.base_moving.is_empty() && state.base_moving.contains(&HoldKey {
+                root: job.root.clone(), folder: job.folder.clone(),
+            })
+        })
+    };
+    let layers = waiting(&state);
     if layers.is_empty() {
         return (state, Some(Blocked::new()));
     }
+    let moving = state.base_moving.clone();
     drop(state);
     let dir = &shared.options.state_dir;
     let checks: Vec<_> = layers.iter().filter_map(|(root, base, folder)| {
@@ -31,19 +39,22 @@ pub(super) fn wait_for_bases<'a>(
             return None;
         }
         let key = HoldKey { root: root.clone(), folder: folder.clone() };
-        let kind = unfinished_base(dir, &(base.clone(), folder.clone()));
-        Some((key, base.clone(), kind))
+        let busy = moving.contains(&key)
+            && super::base_moving::base_moving(dir, Path::new(&record.base), folder.as_deref());
+        let kind = if busy { None } else { unfinished_base(dir, &(base.clone(), folder.clone())) };
+        Some((key, base.clone(), kind, busy))
     }).collect();
     let mut state = shared.lock();
-    if state.stopping || state.queue.waiting_layers(runner) != layers {
+    if state.stopping || waiting(&state) != layers {
         return (state, None);
     }
     let mut blocked = Blocked::new();
-    for (key, root, kind) in checks {
-        if state.dropping.contains(&key) {
+    for (key, root, kind, busy) in checks {
+        if busy || state.dropping.contains(&key) {
             blocked.insert((root, key.folder));
             continue;
         }
+        state.base_moving.remove(&key);
         let Some(kind) = kind else {
             state.base_requests.remove(&key);
             continue;
