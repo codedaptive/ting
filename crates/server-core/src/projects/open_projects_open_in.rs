@@ -1,4 +1,5 @@
 use super::open_projects_folder_key::folder_key;
+use super::open_projects_take_or_open::TakeOrOpen;
 use super::{OpenProject, OpenProjects, ProjectHandle, ProjectTable};
 use ::shared::git::canonical_with_missing_tail;
 use std::path::Path;
@@ -15,55 +16,38 @@ impl OpenProjects {
     ) -> Result<Arc<dyn ProjectHandle>, String> {
         let root = canonical_with_missing_tail(root);
         let key = folder_key(&root, folder);
-        let mut table = self.unfenced_table(&root, key.as_deref())?;
-        if let (Some(hook), None) = (&self.open_hook, &key) {
-            if !table.rows.iter().any(|r| r.root == root && r.folder.is_none()) {
-                drop(table);
-                hook(&root);
-                table = self.unfenced_table(&root, key.as_deref())?;
-            }
-        }
         let id = (root, key);
-        let take_handle = |table: &mut ProjectTable| {
-            let i = table.rows.iter().position(|r| r.root == id.0 && r.folder == id.1)?;
-            Some(table.rows.remove(i).handle)
-        };
-        let handle = loop {
-            if let Some(handle) = take_handle(&mut table) {
-                break handle;
+        let mut table = self.unfenced_table(&id.0, id.1.as_deref())?;
+        let mut hook_ran = false;
+        loop {
+            if let (Some(hook), None, false) = (&self.open_hook, &id.1, hook_ran) {
+                let due = table
+                    .rows
+                    .iter_mut()
+                    .find(|row| row.root == id.0 && row.folder == id.1)
+                    .is_none_or(|row| std::mem::take(&mut row.hook_pending));
+                if due {
+                    drop(table);
+                    hook(&id.0);
+                    hook_ran = true;
+                    table = self.unfenced_table(&id.0, id.1.as_deref())?;
+                }
             }
-            if table.opening.contains(&id) {
-                drop(self.changed.wait(table).unwrap_or_else(|e| e.into_inner()));
+            let TakeOrOpen::Got { mut table, handle, .. } = self.take_or_open(table, &id)? else {
                 table = self.unfenced_table(&id.0, id.1.as_deref())?;
                 continue;
-            }
-            table.opening.insert(id.clone());
-            drop(table);
-            let opened = self.open_new(&id.0, id.1.as_deref());
-            table = self.table.lock().unwrap_or_else(|e| e.into_inner());
-            table.opening.remove(&id);
+            };
+            table.rows.push(OpenProject {
+                root: id.0,
+                folder: id.1,
+                handle: handle.clone(),
+                used_at: Instant::now(),
+                pinned: false,
+                hook_pending: false,
+            });
             self.changed.notify_all();
-            let opened = opened?;
-            if table.closed {
-                return Err(SHUTTING_DOWN.to_string());
-            }
-            if table.fences.iter().any(|(r, k)| *r == id.0 && *k == id.1) {
-                drop(opened);
-                drop(table);
-                table = self.unfenced_table(&id.0, id.1.as_deref())?;
-                continue;
-            }
-            break take_handle(&mut table).unwrap_or(opened);
-        };
-        table.rows.push(OpenProject {
-            root: id.0,
-            folder: id.1,
-            handle: handle.clone(),
-            used_at: Instant::now(),
-            pinned: false,
-        });
-        self.changed.notify_all();
-        Ok(handle)
+            return Ok(handle);
+        }
     }
 
     pub(super) fn unfenced_table(
