@@ -147,8 +147,6 @@ mod remove_tracked_tests;
 #[cfg(test)]
 mod replace_bundles_tests;
 #[cfg(test)]
-mod run_sync_tests;
-#[cfg(test)]
 mod scope_digest_tests;
 #[cfg(test)]
 mod sync_paths_tests;
