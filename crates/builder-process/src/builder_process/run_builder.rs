@@ -25,6 +25,7 @@ use request_inbox::RequestInbox;
 
 const EXIT_OK: i32 = 0;
 const EXIT_NO_START: i32 = 2;
+const EXIT_JOB_DEADLINE: i32 = 4;
 
 pub fn run_builder<R, W>(stdin: R, stdout: W, options: BuilderProcessOptions) -> i32
 where
@@ -110,6 +111,9 @@ fn forward_events(
     };
     let poll = Duration::from_millis(50);
     loop {
+        if service.deadline_exit().is_some() {
+            return (Duration::ZERO, EXIT_JOB_DEADLINE);
+        }
         let left = inbox.remaining(service.is_idle(), Instant::now(), idle_exit, poll);
         if left == Some(Duration::ZERO) && service.is_idle() {
             return (Duration::ZERO, EXIT_IDLE);
