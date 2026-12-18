@@ -1,13 +1,7 @@
-//! `reason_details`: the plain words of every reason, in this one place.
-
 use super::{CompletenessReason, ReasonKind};
 
-/// How many names a detail lists before it says how many more there are.
 const NAMES_SHOWN: usize = 5;
 
-/// The reason of `kind` with its plain words (SPEC-codegraph-server rules 45 and 46), or `None` when it does not
-/// apply: a kind that counts gets `None` for a count of 0, a kind that names gets `None` for no names. `count` and
-/// `names` are what the reason applies to; each kind reads the ones its words use and ignores the other.
 pub fn reason_details(kind: ReasonKind, count: usize, names: &[&str]) -> Option<CompletenessReason> {
     let counted = count > 0;
     let named = !names.is_empty();
@@ -26,7 +20,6 @@ pub fn reason_details(kind: ReasonKind, count: usize, names: &[&str]) -> Option<
         ReasonKind::CutShort if named => format!("cut short by {}", names[0]),
         ReasonKind::IncompleteIndex if counted => "the index's last build or sync did not finish".to_string(),
         ReasonKind::NotRun if named => format!("query not run: {}", names[0]),
-        ReasonKind::DataFiles if counted => count.to_string(),
         _ => return None,
     };
     Some(CompletenessReason { kind, detail })
