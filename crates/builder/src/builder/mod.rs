@@ -157,6 +157,7 @@ mod install;
 mod prior_build;
 mod replace_index;
 mod open_job;
+mod open_catch_up_owed;
 mod fail_open;
 mod fail_if_gone;
 mod open_layer_base;
@@ -467,6 +468,8 @@ mod nearest_source_tests;
 mod open_index_writer_tests;
 #[cfg(test)]
 mod open_job_tests;
+#[cfg(test)]
+mod open_catch_up_owed_tests;
 #[cfg(test)]
 mod paths_sync_tests;
 #[cfg(test)]

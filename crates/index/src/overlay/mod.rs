@@ -70,6 +70,9 @@ mod reopen_held_edges;
 mod reopen_held_edges_tests;
 mod return_to_base;
 mod returning_paths;
+mod run_beside;
+#[cfg(test)]
+mod run_beside_tests;
 #[cfg(test)]
 mod returning_paths_tests;
 mod scope_changes;

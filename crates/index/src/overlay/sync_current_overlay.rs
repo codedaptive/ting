@@ -10,6 +10,7 @@ use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
 use super::refresh_layer::refresh_layer;
 use super::return_to_base::return_to_base;
+use super::run_beside::run_beside;
 use super::sync_overlay::sync_overlay;
 use super::take_returning::take_returning;
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
@@ -20,6 +21,7 @@ use crate::{
 };
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{links_into, Revision, Vcs};
+use ::source_files::build_scope_ignore;
 use ::store::{IndexCompletion, StateRead, Store, StoreBatch, StoreError};
 use ::watcher::project_index::project_scan_config;
 
@@ -47,38 +49,45 @@ pub fn sync_current_overlay(
         .map_err(OverlayError::Store)?
         .unwrap_or_default();
     let on_disk = |path: &str| root.join(path).symlink_metadata().is_ok();
-    let (changes, gone, head, checkpoint, candidates) = match paths {
-        Some(named) => {
-            let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
-            let (mut changes, kept) = named_path_changes(named, &previous, &dirty, &on_disk);
-            let targets: BTreeSet<&str> = named.iter().map(String::as_str).collect();
-            changes
-                .changed
-                .extend(links_into(vcs, root, &targets, &on_disk).map_err(OverlayError::Vcs)?);
-            let checkpoint = serde_json::json!({"commit": from.0, "paths": kept}).to_string();
-            let candidates = named
-                .iter()
-                .filter(|p| held.contains(*p))
-                .cloned()
-                .collect();
-            (
-                changes,
-                dirty.into_iter().collect(),
-                Revision(from.0.clone()),
-                checkpoint,
-                candidates,
-            )
-        }
-        None => {
-            let (mut changes, head, checkpoint) =
-                overlay_snapshot(vcs, root, &from, &on_disk).map_err(OverlayError::Vcs)?;
-            let gone: BTreeSet<String> = changes.removed.iter().cloned().collect();
-            changes
-                .changed
-                .extend(held_or_recorded(previous, &held, &on_disk));
-            (changes, gone, head, checkpoint, held)
-        }
-    };
+    let scan = project_scan_config(root, options.scan.as_ref());
+    let (scope, built) = run_beside(
+        || build_scope_ignore(root, &scan, None),
+        || -> Result<_, OverlayError> {
+            Ok(match paths {
+                Some(named) => {
+                    let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
+                    let (mut changes, kept) = named_path_changes(named, &previous, &dirty, &on_disk);
+                    let targets: BTreeSet<&str> = named.iter().map(String::as_str).collect();
+                    changes
+                        .changed
+                        .extend(links_into(vcs, root, &targets, &on_disk).map_err(OverlayError::Vcs)?);
+                    let checkpoint = serde_json::json!({"commit": from.0, "paths": kept}).to_string();
+                    let candidates = named
+                        .iter()
+                        .filter(|p| held.contains(*p))
+                        .cloned()
+                        .collect();
+                    (
+                        changes,
+                        dirty.into_iter().collect(),
+                        Revision(from.0.clone()),
+                        checkpoint,
+                        candidates,
+                    )
+                }
+                None => {
+                    let (mut changes, head, checkpoint) =
+                        overlay_snapshot(vcs, root, &from, &on_disk).map_err(OverlayError::Vcs)?;
+                    let gone: BTreeSet<String> = changes.removed.iter().cloned().collect();
+                    changes
+                        .changed
+                        .extend(held_or_recorded(previous, &held, &on_disk));
+                    (changes, gone, head, checkpoint, held)
+                }
+            })
+        },
+    );
+    let (changes, gone, head, checkpoint, candidates) = built?;
     let mut changes = apply_sparse_rule(changes, &gone, folder_is_sparse(vcs, root), &on_disk);
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
     let begun = Cell::new(false);
@@ -105,7 +114,7 @@ pub fn sync_current_overlay(
         return_to_base(handle, &returning, stamp).map_err(OverlayError::Store)?;
     }
     let sync_options = IndexOptions {
-        scan: Some(project_scan_config(root, options.scan.as_ref())),
+        scan: Some(scan),
         git: None,
         job_step: true,
         step_begin: Some(&begin),
@@ -117,7 +126,7 @@ pub fn sync_current_overlay(
         handle,
         &changes,
         &sync_options,
-        None,
+        Some(&scope),
         &mut NoSearchSink,
         &mut |_| {},
         None,
