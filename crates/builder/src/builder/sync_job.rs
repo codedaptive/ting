@@ -5,9 +5,10 @@ use super::hold_key::HoldKey;
 use super::hold_search::{put_back_search, take_hold_search};
 use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
+use super::open_layer_base::open_layer_base;
 use super::service_shared::ServiceShared;
 use crate::folder::mark_writer_ready_in;
-use crate::registry::{drop_marker, project_layer_of, ProjectKind};
+use crate::registry::{drop_marker, project_layer_of, ProjectKind, ProjectLayer};
 use crate::JobKind;
 use crate::QueuedJob;
 use ::index::overlay::{sync_base, sync_current_overlay, OverlayError};
@@ -54,7 +55,7 @@ pub(super) fn sync_job(
             let (handle, synced) = layer_catch_up(shared, path, folder, &layer, job.kind != JobKind::CatchUp)?;
             match synced {
                 Some(result) => result,
-                None => sync_current(path, folder, &handle, watch_paths(job))?,
+                None => sync_current(path, folder, &handle, watch_paths(job), &layer, &shared.options.state_dir)?,
             }
         }
         None => index_sync(shared, job, &key, &store, generation)?,
@@ -134,10 +135,13 @@ fn sync_current(
     folder: Option<&str>,
     handle: &Store,
     paths: Option<&[String]>,
+    layer: &ProjectLayer,
+    state_dir: &Path,
 ) -> Result<SyncResult, WatchSyncError> {
     let scan = folder.map(|name| project_scan_config_in(path, name));
     let options = IndexOptions { scan, ..IndexOptions::default() };
-    sync_current_overlay(handle, &default_vcs(), path, paths, &options).map_err(|error| match error {
+    let base = open_layer_base(state_dir, Path::new(&layer.base), folder).map_err(|e| classify_store_error(&e))?;
+    sync_current_overlay(handle, base.as_ref(), &default_vcs(), path, paths, &options).map_err(|error| match error {
         OverlayError::Store(error) => classify_store_error(&error),
         other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),
     })

@@ -13,15 +13,7 @@ use ::store::StoreError;
 /// fork accepts the residual drift of those names instead.
 const PER_NAME_CEILING: usize = 500;
 
-/// The fork's `resurrectStaleResolutionEdges` (fork `4fdda779`, `src/extraction/index.ts`:3596-3651): a reference
-/// binds to one of the same-named definitions project-wide, so a sync that adds or removes a definition of a `delta`
-/// name can change what other files' references to it should bind to. Reads the edges into nodes of those names
-/// (`resolution_edges_by_target_name`, counting toward the ceiling only edges up to `counted_up_to` when given),
-/// keeps those `plan_rebind` keeps, and replaces them with their references, pending, in one transaction, for the
-/// next resolution to bind against the graph as it is now. Deleting first matters: a rebind to the same target
-/// writes the same edge again, but one elsewhere would otherwise leave both. Returns the distinct source files of
-/// the references written, in first-seen order: the files whose resolution this reopened.
-pub(super) fn resurrect_stale_resolution_edges(
+pub(crate) fn resurrect_stale_resolution_edges(
     store: &Store,
     delta: &[String],
     changed: &HashSet<String>,
