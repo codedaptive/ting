@@ -205,6 +205,41 @@ fn candidate_edges_follow_fork_vectors() {
             Some("b"),
             false,
         ),
+        (
+            EdgeKind::References,
+            json!({"resolvedBy":"fuzzy","typeQualified":true}),
+            None,
+            None,
+            true,
+        ),
+        (
+            EdgeKind::References,
+            json!({"resolvedBy":"exact-match","typeQualified":true}),
+            Some("a"),
+            Some("b"),
+            true,
+        ),
+        (
+            EdgeKind::References,
+            json!({"resolvedBy":"exact-match","typeQualified":true}),
+            Some("a"),
+            Some("a"),
+            false,
+        ),
+        (
+            EdgeKind::References,
+            json!({"resolvedBy":"instance-method","confidence":0.85,"typeQualified":true}),
+            None,
+            None,
+            true,
+        ),
+        (
+            EdgeKind::References,
+            json!({"resolvedBy":"instance-method","confidence":0.9,"typeQualified":true}),
+            None,
+            None,
+            false,
+        ),
         (EdgeKind::Calls, Value::Null, None, None, false),
     ];
     for (kind, meta, source, target, expected) in cases {
