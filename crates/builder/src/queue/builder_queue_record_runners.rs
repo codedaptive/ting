@@ -13,5 +13,6 @@ impl BuilderQueue {
             }
             self.runners.insert(id, runner);
         }
+        self.order_asked();
     }
 }
