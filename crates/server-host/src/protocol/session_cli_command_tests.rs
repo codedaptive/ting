@@ -212,7 +212,7 @@ mod without_builder {
                 params["env"] = json!({"CCTING_STATUS_DEADLINE_MS": "0"});
             }
             let (tx, rx) = mpsc::channel();
-            std::thread::spawn(move || tx.send(session.cli_command(Some(&params))).unwrap());
+            std::thread::spawn(move || tx.send(session.cli_command(Some(&params), std::time::Instant::now(), &mut crate::protocol::CallReadiness::Ready)).unwrap());
             let result = rx.recv_timeout(Duration::from_secs(1)).expect("status waited on the builder").unwrap();
             assert_eq!(builder.calls.load(Ordering::SeqCst), 0);
             let building = super::super::session_builder_support_tests::building_text(root);
