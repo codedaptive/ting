@@ -101,7 +101,8 @@ pub use {
     write_bundles::write_bundles,
 };
 pub(crate) use {
-    count_bundle::count_bundle, elapsed_ms::elapsed_ms,
+    count_bundle::count_bundle, detect_framework_names_stamped::detect_framework_names_stamped,
+    elapsed_ms::elapsed_ms, stat_markers::stat_markers,
     extract_one_with::extract_one_with, flush_bundles::flush_bundles,
     frameworks_named::frameworks_named, not_indexed_pairs::not_indexed_pairs,
     not_indexed_removed_keys::NOT_INDEXED_REMOVED_KEYS, pool_shape::pool_shape,
