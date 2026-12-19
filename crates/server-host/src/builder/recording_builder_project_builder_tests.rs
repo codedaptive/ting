@@ -35,7 +35,7 @@ fn freshness_reads_only_the_configured_roots_push_without_recording_a_request() 
     let builder = RecordingBuilder::default();
     assert!(builder.freshness(Path::new("/r")).is_none());
     let fresh = BuilderFreshness {
-        root: "/r".into(), watching: false, degraded_reason: Some("limit".into()),
+        root: "/r".into(), watching: false, caught_up: false, degraded_reason: Some("limit".into()),
         recovering: true, pending_files: vec!["src/a.rs".into()],
     };
     *builder.fresh.lock().unwrap() = Some(fresh.clone());

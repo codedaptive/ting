@@ -8,6 +8,7 @@ fn watched_pending_files_requires_a_healthy_watch() {
         Some(BuilderFreshness {
             root: "/repo".into(),
             watching,
+            caught_up: true,
             degraded_reason: degraded.map(str::to_owned),
             recovering,
             pending_files: pending.iter().map(|path| path.to_string()).collect(),
@@ -24,6 +25,11 @@ fn watched_pending_files_requires_a_healthy_watch() {
         ("not watching", fresh(false, None, false, &["src/a.rs"]), None),
         ("degraded", fresh(true, Some("too many files"), false, &["src/a.rs"]), None),
         ("recovering", fresh(true, None, true, &["src/a.rs"]), None),
+        (
+            "first catch-up still owed",
+            fresh(true, None, false, &["src/a.rs"]).map(|f| BuilderFreshness { caught_up: false, ..f }),
+            None,
+        ),
     ];
     for (case, freshness, expected) in rows {
         assert_eq!(watched_pending_files(freshness.as_ref()), expected, "{case}");

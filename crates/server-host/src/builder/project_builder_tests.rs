@@ -81,6 +81,7 @@ impl ProjectBuilder for PlainBuilder {
         Some(::builder::BuilderFreshness {
             root: "/r".into(),
             watching: true,
+            caught_up: true,
             degraded_reason: None,
             recovering: false,
             pending_files: vec![],
