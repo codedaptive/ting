@@ -1,6 +1,8 @@
 // codechi:test rit
 #![cfg(unix)]
 
+use ::host_lock::fault_log::RecordingFaultLog;
+
 use super::ask_cli_command;
 use super::call_tool_tests::scripted_server;
 use super::ControlFailure;
@@ -46,7 +48,7 @@ mod integration {
         for (name, reply, expected) in rows {
             let tmp = TempDir::new("ask-cli-command");
             let server = scripted_server(&tmp.path, reply);
-            assert_eq!(ask_cli_command(&tmp.path, &request), expected, "{name}");
+            assert_eq!(ask_cli_command(&tmp.path, &RecordingFaultLog::default(), &request), expected, "{name}");
             let (hello, sent) = server.join().unwrap();
             assert_eq!(hello["control"], json!(1), "{name}");
             assert_eq!(

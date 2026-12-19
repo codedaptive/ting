@@ -1,6 +1,7 @@
 use super::cli_data_folder;
 use super::command_state_dir;
 use super::open_failure_reason::open_failure_reason;
+use ::server_core::fault_log::FAULT_LOG_ENV;
 use ::server_host::control::{call_tool, CalledTool, ControlFailure};
 use serde_json::{Map, Value};
 use std::io::Write;
@@ -19,7 +20,8 @@ pub fn ask_server_tool(
         _ => Default::default(),
     };
     let folder = cli_data_folder(env);
-    let called = call_tool(&state, tool, arguments, start, folder.as_deref(), &settings)?;
+    let faults = super::process_fault_log(env(FAULT_LOG_ENV).as_deref(), &state);
+    let called = call_tool(&state, faults.as_ref(), tool, arguments, start, folder.as_deref(), &settings)?;
     if let Some(reason) = open_failure_reason(&called.result) {
         return Err(ControlFailure::Failed(reason));
     }

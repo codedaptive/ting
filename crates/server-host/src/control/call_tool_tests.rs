@@ -1,6 +1,8 @@
 // codechi:test rit
 #![cfg(unix)]
 
+use ::host_lock::fault_log::RecordingFaultLog;
+
 use super::call_tool;
 use super::{CalledTool, ControlFailure};
 use crate::daemon::ServerPaths;
@@ -99,7 +101,7 @@ mod integration {
                 Some(_) => std::collections::BTreeMap::from([("CODETEAM_SESSION".into(), "abc".into())]),
                 None => Default::default(),
             };
-            let answer = call_tool(&tmp.path, "node", arguments.clone(), Path::new("/start"), folder, &env);
+            let answer = call_tool(&tmp.path, &RecordingFaultLog::default(), "node", arguments.clone(), Path::new("/start"), folder, &env);
             assert_eq!(answer, expected, "{name}");
             let (hello, request) = server.join().unwrap();
             assert_eq!(
