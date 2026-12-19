@@ -39,7 +39,6 @@ pub fn botlink_command(
     outcome.exit as i32
 }
 
-/// The outcome of the operation `args` ask for.
 fn run(
     args: &[String],
     env: &ServeEnv,
@@ -60,20 +59,54 @@ fn run(
     let Some(launch_dir) = launch_dir else {
         return bot_failure(BotExit::Transport, "cannot read the working directory");
     };
-    let mut transport = match request.http.as_ref().map_or_else(
-        || connect_bot_transport(request.socket.as_deref(), env, launch_dir),
-        |http| connect_http_transport(http, env, launch_dir),
-    ) {
+    let mut transport = match connect(&request, env, launch_dir, frame.as_ref()) {
         Ok(transport) => transport,
-        Err(e) => return bot_failure(BotExit::Transport, &e),
+        Err(outcome) => return outcome,
     };
     match (&request.verb, frame) {
         (BotVerb::Ping, _) => bot_ping(&mut transport),
         (BotVerb::List, _) => bot_list(&mut transport),
         (BotVerb::Call { tool, arguments }, _) => bot_call(&mut transport, tool, arguments),
         (BotVerb::Rpc { .. }, Some(frame)) => bot_rpc(&mut transport, &frame),
-        // Not reached: an rpc request has its frame by now (read above); the arm keeps the match total
-        // without a panic.
         (BotVerb::Rpc { .. }, None) => bot_failure(BotExit::Usage, "the rpc frame is missing"),
     }
+}
+
+fn connect(
+    request: &super::BotRequest,
+    env: &ServeEnv,
+    launch_dir: &Path,
+    frame: Option<&serde_json::Value>,
+) -> Result<super::BotTransport, BotOutcome> {
+    let started = std::time::Instant::now();
+    match request.http.as_ref().map_or_else(
+        || connect_bot_transport(request.socket.as_deref(), env, launch_dir),
+        |http| connect_http_transport(http, env, launch_dir),
+    ) {
+        Ok(transport) => Ok(transport),
+        Err(e) => {
+            failed_connection(env, &request.verb, frame, started.elapsed());
+            Err(bot_failure(BotExit::Transport, &e))
+        }
+    }
+}
+
+fn failed_connection(
+    env: &ServeEnv,
+    verb: &BotVerb,
+    frame: Option<&serde_json::Value>,
+    elapsed: std::time::Duration,
+) {
+    let Ok(state) = ::server_host::daemon::state_dir(
+        env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref(),
+    ) else {
+        return;
+    };
+    let root = match verb {
+        BotVerb::Call { arguments, .. } => arguments.get("projectPath"),
+        BotVerb::Rpc { .. } => frame.and_then(|value| value.pointer("/params/arguments/projectPath")),
+        _ => None,
+    }.and_then(serde_json::Value::as_str).map(Path::new);
+    let log = ::cli_support::process_fault_log(env.fault_log.as_deref(), &state);
+    ::server_host::control::unreachable_fault(log.as_ref(), &state, root, false, elapsed);
 }

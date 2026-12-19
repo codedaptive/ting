@@ -1,24 +1,22 @@
+use super::resolve_holder::resolve_holder;
 use super::{
     builder_queue_empty, install_liveness_watchdog, serve_builder, serve_engine, stop_within,
     SERVER_STOP_BACKSTOP,
 };
 use ::cli_support::ServeEnv;
-use ::host_lock::lockfile::is_process_alive;
 use ::server_core::projects::project_idle_timeout;
 use ::server_core::protocol::ToolRegistry;
-use ::server_host::control::{judge_lock_holder, probe_lock_endpoint, LockHolder};
 use ::server_host::daemon::{
-    arm_stop_signal, clear_stale_server_lock, client_sweep_interval, ensure_state_dir,
+    arm_stop_signal, client_sweep_interval, ensure_state_dir,
     install_changed_line, install_changed_reason, install_check_interval, state_dir,
-    wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerLock, ServerPaths,
+    wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerPaths,
 };
 use ::server_host::http::bind_http_port;
 use std::io::Write;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 const TAKEOVER_ATTEMPTS: usize = 5;
 const TAKEOVER_RETRY: Duration = Duration::from_millis(100);
-const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 const IDLE_CHECK_EVERY: Duration = Duration::from_secs(30);
 
 pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut dyn Write) -> i32 {
@@ -50,6 +48,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     let registry = std::sync::Arc::new(registry);
     let builder = serve_builder(env);
     let version = env!("CARGO_PKG_VERSION");
+    let faults = ::cli_support::process_fault_log(env.fault_log.as_deref(), &paths.state_dir);
     let mut attempts = 0;
     let daemon = loop {
         if attempts == TAKEOVER_ATTEMPTS {
@@ -60,7 +59,8 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             return 0;
         }
         attempts += 1;
-        let engine = serve_engine(registry.clone(), idle, builder.clone(), &paths.state_dir);
+        let mut engine = serve_engine(registry.clone(), idle, builder.clone(), &paths.state_dir);
+        engine.fault_log = Some(faults.clone());
         let (existing, contents) = match Daemon::start_on_port(&paths, engine, version, env.tools.clone(), port.clone()) {
             Ok(daemon) => break daemon,
             Err(DaemonStartError::LockHeld { existing, contents }) => (existing, contents),
@@ -69,13 +69,13 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
                 return 1;
             }
         };
-        if let Some(exit) = resolve_holder(&paths, existing.as_ref(), contents.as_deref(), errors) {
+        if let Some(exit) = resolve_holder(&paths, existing.as_ref(), contents.as_deref(), faults.as_ref(), errors) {
             return exit;
         }
         std::thread::sleep(TAKEOVER_RETRY);
     };
     let projects = daemon.engine.projects.clone();
-    install_liveness_watchdog(env, move || drop(projects.roots()));
+    install_liveness_watchdog(env, &paths.state_dir, faults, move || drop(projects.roots()));
     if let Some(every) = client_sweep_interval(env.client_sweep.as_deref()) {
         daemon.sweep_dead_clients_every(every);
     }
@@ -130,44 +130,4 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
         },
     );
     0
-}
-
-fn resolve_holder(
-    paths: &ServerPaths,
-    existing: Option<&ServerLock>,
-    contents: Option<&str>,
-    errors: &mut dyn Write,
-) -> Option<i32> {
-    match judge_lock_holder(existing, &paths.state_id, now_ms(), &is_process_alive, &|lock| {
-        probe_lock_endpoint(lock, PROBE_TIMEOUT)
-    }) {
-        LockHolder::Serving => {
-            let pid = existing.map_or("unknown".to_string(), |l| l.pid.to_string());
-            let _ = writeln!(
-                errors,
-                "[Ting daemon] Another server (pid {pid}) already holds the lock; exiting."
-            );
-            Some(0)
-        }
-        LockHolder::Silent { pid } => {
-            let _ = writeln!(
-                errors,
-                "[Ting daemon] Another server (pid {pid}) holds this state dir's socket but did not answer within 1 s; not starting a second server."
-            );
-            Some(1)
-        }
-        LockHolder::Stale { disproved_live } => {
-            if let Some(contents) = contents {
-                clear_stale_server_lock(&paths.pid_file, contents, disproved_live);
-            }
-            None
-        }
-    }
-}
-
-fn now_ms() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0)
 }
