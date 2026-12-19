@@ -316,6 +316,6 @@ mod integration {
         let tmp = indexed("hook-bad-glyphs", ORDERS_AMBIGUOUS);
         assert!(hook(&tmp.path, "how does OrderStateMachine work?").contains(HIGH));
         let answer = answer(&tmp.path, payload(&tmp.path, "how does OrderStateMachine work?"), json!("unicode"));
-        assert_eq!(answer, CliCommandAnswer { stdout: String::new(), stderr: String::new(), exit_code: 0 });
+        assert_eq!(answer, CliCommandAnswer { stdout: String::new(), stderr: String::new(), exit_code: 0, ..Default::default() });
     }
 }

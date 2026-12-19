@@ -10,7 +10,12 @@ fn is_error_is_on_the_wire_only_when_set() {
             text: "a".into(),
         }],
         is_error: false,
+        kind: super::AnswerKind::Answer,
     };
+    let stale = ToolResult { kind: super::AnswerKind::StaleLayerGuidance, ..ok.clone() };
+    let wire = serde_json::to_value(stale).unwrap();
+    assert_eq!(wire, serde_json::to_value(&ok).unwrap());
+    assert_eq!(serde_json::from_value::<ToolResult>(wire).unwrap(), ok);
     assert_eq!(
         serde_json::to_value(&ok).unwrap(),
         json!({"content": [{"type": "text", "text": "a"}]})
