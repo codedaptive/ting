@@ -1955,6 +1955,7 @@ name = "server-core"
 version = "1.1.4"
 dependencies = [
  "builder",
+ "host-lock",
  "repo-state",
  "serde",
  "serde_json",

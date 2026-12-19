@@ -1,30 +1,32 @@
+use super::first_build_answer::first_build_answer;
 use super::absolute_param::absolute_param;
 use super::asks_for_json::asks_for_json;
-use super::building_queue_place::building_queue_place;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use super::status_builder_reads::status_builder_reads;
 use super::system_clock::SystemClock;
-use super::Session;
+use super::stale_guidance::stale_guidance;
+use super::{CallReadiness, Session};
 use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::deadline::{resolve_status_deadline, Deadline, STATUS_DEADLINE_ENV};
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::building_answer::building_answer;
 use ::server_core::protocol::is_older_format;
-use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState, QueuePlace, QueuedPlace};
+use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState, QueuePlace};
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 
 impl Session {
     pub(super) fn cli_command(
         &self,
         params: Option<&Value>,
+        received: std::time::Instant,
+        readiness: &mut CallReadiness,
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
         if !self.control_client {
             let message = "ccting/cliCommand is only for the ccting CLI".to_string();
@@ -42,8 +44,9 @@ impl Session {
         let own = command.picks_its_own_index();
         let no_wait = !own && command.answers_without_builder();
         let deadline = if no_wait {
-            Deadline::after(
+            Deadline::since(
                 Arc::new(SystemClock),
+                received,
                 resolve_status_deadline(request.env.get(STATUS_DEADLINE_ENV).map(String::as_str)),
             )
         } else {
@@ -56,6 +59,7 @@ impl Session {
             match picked {
                 CliRoot::Ready(root) => (Some(root), reads),
                 CliRoot::Building(root) => {
+                    *readiness = CallReadiness::Building(root.clone());
                     let json = asks_for_json(&request.command, &request.args) || command.asks_for_json(&request);
                     return first_build_answer(&self.engine, &request, &root, no_wait.then_some(reads), json);
                 }
@@ -87,12 +91,16 @@ impl Session {
                 &mut std::io::sink(),
             )),
         };
-        serde_json::to_value(command.answer(&call))
+        let answer = command.answer_with_fault_log(&call, self.engine.fault_log.as_deref());
+        if stale_guidance(&answer.stdout) {
+            *readiness = CallReadiness::CatchingUp(call.index_root);
+        }
+        serde_json::to_value(answer)
             .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
     }
 }
 
-type BuilderReads = (Option<LayerState>, Option<QueuePlace>, Vec<&'static str>);
+pub(super) type BuilderReads = (Option<LayerState>, Option<QueuePlace>, Vec<&'static str>);
 
 fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Deadline>) -> (CliRoot, BuilderReads) {
     let folder = request.folder.as_deref();
@@ -126,26 +134,7 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
     }
 }
 
-fn first_build_answer(
-    engine: &Engine,
-    request: &CliCommandRequest,
-    root: &Path,
-    reads: Option<BuilderReads>,
-    json: bool,
-) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
-    let queue_place = match reads {
-        None => building_queue_place(engine, root, request.folder.as_deref()),
-        Some((_, Some(QueuePlace::Queued { jobs_ahead, cold_builds_ahead }), _)) => {
-            Some(QueuedPlace { jobs_ahead, cold_builds_ahead })
-        }
-        Some(_) => None,
-    };
-    let (line, exit_code) = building_answer(root, queue_place, json);
-    let answer = CliCommandAnswer { stdout: format!("{line}\n"), stderr: String::new(), exit_code };
-    serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
-}
-
 fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
-    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder);
+    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready);
     index_root
 }

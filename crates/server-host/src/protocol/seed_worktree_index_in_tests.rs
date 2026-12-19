@@ -1,4 +1,5 @@
 // codechi:test rit
+use super::CallReadiness;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use super::session_builder_support_tests::{building_text, marker, Harness};
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
@@ -41,7 +42,7 @@ mod integration {
         let builder = Arc::new(FolderEnsures::default());
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
         let anchor = resolve_repo_anchor(&root);
-        assert_eq!(seed_worktree_index_in(&engine, &root, &anchor, Some(&root), Some(".custom")), None);
+        assert_eq!(seed_worktree_index_in(&engine, &root, &anchor, Some(&root), Some(".custom"), &mut CallReadiness::Ready), None);
         let root = root.display().to_string();
         assert_eq!(*builder.0.lock().unwrap(), [(root.clone(), anchor.root.display().to_string(), Some(".custom".to_string()))]);
     }
@@ -60,7 +61,7 @@ mod integration {
             let h = Harness::new(&tmp.path, None);
             h.outcome(ProjectEnsureOutcome::Building { root: building.clone() });
             let anchor = resolve_repo_anchor(&tmp.path);
-            assert_eq!(seed_worktree_index_in(&h.engine, &building, &anchor, None, None), Some(building_text(&building)), "{case}");
+            assert_eq!(seed_worktree_index_in(&h.engine, &building, &anchor, None, None, &mut CallReadiness::Ready), Some(building_text(&building)), "{case}");
             let notes = h.engine.builder_guidance.lock().unwrap();
             assert!(notes.unbuilt_directories.is_empty(), "{case}");
             assert!(notes.unseeded_worktrees.is_empty(), "{case}");
@@ -86,7 +87,7 @@ fn zut_cli_and_mcp_return_the_overlay_note_while_ensure_blocks() {
         let anchor_root = anchor.root.clone();
         let path = root.clone();
         let answer = probe.prompt(move |engine| {
-            seed_worktree_index_in(engine, &path, &anchor, cli.then_some(path.as_path()), folder)
+            seed_worktree_index_in(engine, &path, &anchor, cli.then_some(path.as_path()), folder, &mut CallReadiness::Ready)
         });
         assert_eq!(answer, Some(building_text(&root)), "cli={cli}");
         probe.expect(&root, &anchor_root, folder);
