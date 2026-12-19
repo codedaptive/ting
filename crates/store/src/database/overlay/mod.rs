@@ -6,6 +6,7 @@ mod content_paths;
 mod copy_base_key_groups;
 mod copy_base_references;
 mod copy_parked_base_references;
+mod count_hidden_pending_pages;
 mod create;
 mod decode;
 mod delete_merged_edges;
@@ -15,7 +16,6 @@ mod encode;
 mod every_reference_kind;
 pub(in crate::database) mod failed_parse_count_at;
 pub(in crate::database) mod failed_references_base;
-mod hidden_rows;
 mod hide_base_edge;
 mod hide_base_reference;
 mod in_place_pairs;
@@ -49,7 +49,9 @@ mod layered_finish_index_job;
 mod layered_finish_index_job_removing;
 mod layered_heal_segment_vocab_if_empty;
 mod layered_held_paths;
-mod layered_hidden_rows;
+mod layered_hidden_edges;
+mod layered_hidden_files;
+mod layered_hidden_pending_count;
 mod layered_index_layer;
 mod layered_layer_stamps;
 mod layered_metadata_writes;
@@ -162,6 +164,8 @@ mod copy_base_references_tests;
 #[cfg(test)]
 mod copy_parked_base_references_tests;
 #[cfg(test)]
+mod count_hidden_pending_pages_tests;
+#[cfg(test)]
 mod create_tests;
 #[cfg(test)]
 mod decode_tests;
@@ -234,7 +238,11 @@ mod layered_finish_index_job_tests;
 #[cfg(test)]
 mod layered_heal_segment_vocab_if_empty_tests;
 #[cfg(test)]
-mod layered_hidden_rows_tests;
+mod layered_hidden_edges_tests;
+#[cfg(test)]
+mod layered_hidden_files_tests;
+#[cfg(test)]
+mod layered_hidden_pending_count_tests;
 #[cfg(test)]
 mod layered_index_layer_tests;
 #[cfg(test)]
