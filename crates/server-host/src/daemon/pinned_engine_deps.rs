@@ -1,5 +1,5 @@
 use super::pinned_engine::PinnedEngine;
-use crate::pinned_open::{pinned_roots_from_registry, PinnedOpenerDeps};
+use crate::pinned_open::{pinned_roots_from_registry, PinnedOpenFailure, PinnedOpenerDeps};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -9,10 +9,10 @@ impl PinnedOpenerDeps for PinnedEngine {
     }
 
     fn is_held(&self, root: &Path) -> bool {
-        self.engine.builder.as_ref().is_some_and(|b| b.freshness(root).is_some())
+        ::builder::build_finished(&self.state_dir, root, None)
     }
 
-    fn open(&self, root: &Path) -> Result<(), String> {
+    fn open(&self, root: &Path) -> Result<(), PinnedOpenFailure> {
         self.engine.open_pinned(root)
     }
 

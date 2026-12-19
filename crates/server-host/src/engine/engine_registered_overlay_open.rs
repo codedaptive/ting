@@ -1,6 +1,6 @@
-use super::has_finished_build::has_finished_build;
 use super::Engine;
 use crate::overlay::layer_bases;
+use ::builder::layer_finished;
 use ::builder::registry::project_layer_of;
 use ::server_core::protocol::building_note::building_note;
 use std::path::{Path, PathBuf};
@@ -21,7 +21,7 @@ impl Engine {
             self.ensure_start(root, anchor_root, folder);
         }
         for layer in bases.iter().rev().map(PathBuf::as_path).chain([root]) {
-            if !has_finished_build(state, layer, folder) {
+            if !layer_finished(state, layer, folder) {
                 return Some(Some(building_note(layer)));
             }
         }
