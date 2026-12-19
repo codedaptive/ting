@@ -50,6 +50,7 @@ pub mod is_rebuild_in_progress_at_path;
 pub mod is_rebuild_in_progress_in;
 pub mod rebuild_in_progress;
 pub mod rebuild_in_progress_in;
+mod rebuild_kind_of_count;
 pub mod with_rebuild_locks_at_database;
 pub mod process_index_folder;
 mod writer_lock_info_stamped_with_identity;
@@ -64,6 +65,7 @@ pub use is_rebuild_in_progress_at_path::is_rebuild_in_progress_at_path;
 pub use is_rebuild_in_progress_in::is_rebuild_in_progress_in;
 pub use rebuild_in_progress::RebuildInProgress;
 pub use rebuild_in_progress_in::rebuild_in_progress_in;
+use rebuild_kind_of_count::rebuild_kind_of_count;
 pub use with_rebuild_locks_at_database::with_rebuild_locks_at_database;
 pub use process_index_folder::process_index_folder;
 pub use decode_writer_lock::decode_writer_lock;
@@ -147,3 +149,5 @@ mod is_rebuild_in_progress_at_path_tests;
 mod is_rebuild_in_progress_in_tests;
 #[cfg(test)]
 mod rebuild_in_progress_in_tests;
+#[cfg(test)]
+mod rebuild_kind_of_count_tests;

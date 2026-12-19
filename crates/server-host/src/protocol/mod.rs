@@ -36,6 +36,7 @@ mod queue_open_build;
 pub(crate) use queue_open_build::queue_open_build;
 #[cfg(test)]
 mod queue_open_build_tests;
+mod rebuild_kind_in_progress;
 mod rebuild_over_finished_index;
 mod seed_worktree_index;
 mod seed_worktree_index_in;
@@ -76,6 +77,8 @@ mod frame_awaits_reply_tests;
 mod index_write_event_line_tests;
 #[cfg(test)]
 mod needs_builder_ensure_tests;
+#[cfg(test)]
+mod rebuild_kind_in_progress_tests;
 #[cfg(test)]
 mod rebuild_over_finished_index_tests;
 #[cfg(test)]

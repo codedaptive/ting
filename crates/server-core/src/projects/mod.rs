@@ -17,6 +17,8 @@ mod open_projects_open_in;
 mod open_projects_open_status_in;
 #[cfg(test)]
 mod open_projects_open_status_in_tests;
+#[cfg(test)]
+mod open_projects_open_status_in_zit_tests;
 mod open_projects_open_index_reader_in;
 #[cfg(test)]
 mod open_projects_open_index_reader_in_tests;
@@ -109,6 +111,8 @@ mod open_projects_release_tests;
 mod open_projects_release_fenced_in_tests;
 #[cfg(test)]
 mod open_projects_release_in_tests;
+#[cfg(test)]
+mod open_projects_release_in_zit_tests;
 #[cfg(test)]
 mod open_projects_set_pin_check_tests;
 #[cfg(test)]
