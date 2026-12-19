@@ -20,6 +20,7 @@ mod ask_for_queued_job;
 mod queued_place_of;
 mod sync_files_changed;
 mod unbuilt_directory;
+mod watched_pending_files;
 mod watched_with_nothing_pending;
 pub use builder_fresh_sync::BuilderFreshSync;
 pub use builder_on_demand::BuilderOnDemand;
@@ -72,5 +73,7 @@ mod sync_files_changed_tests;
 mod synced;
 #[cfg(test)]
 pub(crate) use synced::synced;
+#[cfg(test)]
+mod watched_pending_files_tests;
 #[cfg(test)]
 mod watched_with_nothing_pending_tests;
