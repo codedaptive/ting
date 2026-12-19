@@ -142,6 +142,8 @@ pub use trace_wrappers::trace_wrappers;
 pub use wait_until::wait_until;
 
 #[cfg(test)]
+mod copy_harness_tests;
+#[cfg(test)]
 mod dir_drop_tests;
 #[cfg(test)]
 mod fork_open_dbs_tests;
@@ -151,6 +153,8 @@ mod fork_stop_tests;
 mod git_tests;
 #[cfg(test)]
 mod guard_reaper_tests;
+#[cfg(test)]
+mod guard_output_tests;
 #[cfg(test)]
 mod guard_registry_ready_tests;
 #[cfg(test)]
