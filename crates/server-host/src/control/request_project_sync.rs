@@ -1,6 +1,7 @@
 use super::control_request::control_request;
 use super::sync_reply_answer::sync_reply_answer;
-use super::{ControlFailure, ProjectSyncReply};
+use super::{ControlFailure, WriteAnswer};
+use ::builder::SyncAnswer;
 use serde_json::json;
 use std::path::Path;
 
@@ -9,7 +10,7 @@ pub fn request_project_sync(
     root: &Path,
     folder: Option<&str>,
     print_notices: bool,
-) -> Result<ProjectSyncReply, ControlFailure> {
+) -> Result<WriteAnswer<SyncAnswer>, ControlFailure> {
     let mut params = json!({"op": "sync", "root": root});
     if let Some(folder) = folder {
         params["folder"] = json!(folder);
