@@ -4,6 +4,7 @@
 
 use ::shared::UnresolvedReference;
 
+use super::retryable_candidate::RetryableCandidate;
 use crate::database::base::store_error::StoreError;
 
 /// A layer's failed references, as its merged view holds them (layered row ids), before any pairing with a node: the
@@ -16,4 +17,6 @@ pub trait FailedReferencesBase {
     /// The failed references whose `reference_name` is one of `names` (any kind), not paired with any node and not
     /// filtered by whether their from-node exists. Order is not part of the contract.
     fn failed_references_by_full_name_unpaired(&self, names: &[&str]) -> Result<Vec<UnresolvedReference>, StoreError>;
+
+    fn failed_retryable_candidates(&self, names: &[&str]) -> Result<Vec<RetryableCandidate>, StoreError>;
 }

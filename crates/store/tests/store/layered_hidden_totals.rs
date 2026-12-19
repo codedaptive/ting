@@ -116,6 +116,25 @@ fn layered_hidden_totals_reference_override() {
 }
 
 #[test]
+fn layered_hidden_totals_retryable_requeue() {
+    let dir = TempDir::new("hidden-retryable");
+    let paths = [dir.join("overlay.db")];
+    let base = base(&dir);
+    let failed = [reference("a1", "a.hot", "a.rs"), reference("a2", "a.hot", "a.rs"), reference("b1", "b.rare", "b.rs")];
+    base.write_batch(&StoreBatch { references: &failed, ..Default::default() }).unwrap();
+    let keys: Vec<_> = failed.iter().map(ReferenceKey::from).collect();
+    assert_eq!(base.park_references_by_key(&keys).unwrap(), 3);
+    let layer = primed(LayeredStore::create(&paths[0], Box::new(base)).unwrap());
+    let own = reference("z1", "z.local", "z.rs");
+    layer.write_batch(&StoreBatch { references: std::slice::from_ref(&own), ..Default::default() }).unwrap();
+    assert_eq!(layer.park_references_by_key(&[ReferenceKey::from(&own)]).unwrap(), 1);
+    assert_eq!(layer.counts().unwrap().pending_references, 2);
+    assert_eq!(layer.requeue_retryable_parked_references(&["hot", "rare", "local"], 1, 5).unwrap(), 2);
+    assert_eq!(layer.counts().unwrap().pending_references, 4);
+    check(layer, &dir.index(), &paths, 5);
+}
+
+#[test]
 fn layered_hidden_totals_duplicate_edge() {
     let dir = TempDir::new("hidden-edge-duplicate");
     let paths = [dir.join("overlay.db")];

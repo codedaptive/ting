@@ -41,6 +41,7 @@ pub(super) mod requeue_retryable_parked_references;
 pub(super) mod requeue_retryable_parked_rows;
 pub(super) mod resolve_batch_report;
 pub(super) mod retryable_parked_ids;
+pub(super) mod receiver_name;
 pub(super) mod retryable_receiver_rows;
 pub(super) mod return_paths_to_base;
 pub(super) mod set_metadata;
@@ -109,6 +110,8 @@ mod requeue_parked_references_tests;
 mod requeue_retryable_parked_references_tests;
 #[cfg(test)]
 mod retryable_parked_ids_tests;
+#[cfg(test)]
+mod receiver_name_tests;
 #[cfg(test)]
 mod retryable_receiver_rows_tests;
 #[cfg(test)]

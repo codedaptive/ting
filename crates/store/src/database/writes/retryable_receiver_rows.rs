@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
+use super::receiver_name::receiver_name;
 use crate::database::base::store_error::StoreError;
 use crate::database::query::text_eq::text_eq;
 use crate::row::sql_row;
@@ -48,13 +49,4 @@ pub(in crate::database) fn retryable_receiver_rows(
         }
     }
     Ok(found)
-}
-
-/// The supplied JavaScript `/^[A-Za-z_$][\w$]*$/`: no Unicode word class, path, dot or module-key syntax.
-fn receiver_name(name: &str) -> bool {
-    let mut bytes = name.bytes();
-    bytes
-        .next()
-        .is_some_and(|b| b.is_ascii_alphabetic() || b"_$".contains(&b))
-        && bytes.all(|b| b.is_ascii_alphanumeric() || b"_$".contains(&b))
 }

@@ -5,6 +5,7 @@ mod clear_overlay_removing;
 mod content_paths;
 mod copy_base_key_groups;
 mod copy_base_references;
+mod copy_base_rows;
 mod copy_parked_base_references;
 mod count_hidden_pending_pages;
 mod create;
@@ -98,6 +99,7 @@ mod layered_edge_reads;
 mod layered_edge_writes;
 mod layered_failed_references_by_full_name_unpaired;
 mod layered_failed_references_by_tail_unpaired;
+mod layered_failed_retryable_candidates;
 mod layered_failed_references_from_nodes;
 mod layered_failed_references_named;
 mod layered_failed_references_with_full_name;
@@ -132,6 +134,9 @@ mod layered_reference_by_id;
 mod layered_reference_reads;
 mod layered_references_from_nodes;
 mod layered_reference_writes;
+mod layered_requeue_retryable_parked;
+pub(super) mod retryable_candidate;
+mod retryable_eligible_ids;
 mod layered_replace_edges_with_references;
 mod layered_replace_synthesized;
 mod layered_resolution_edges_by_source_language;
@@ -190,6 +195,7 @@ mod shadowed_reads_hides_node;
 mod shadowed_reads_hides_node_row;
 mod shadowed_reads_hides_path;
 mod shadowed_reads_hides_reference;
+mod shadowed_reads_hides_reference_key;
 mod shadowed_reads_in_place_local;
 mod shadowed_reads_new;
 mod shadowed_reads_replaces_node;
@@ -208,6 +214,7 @@ mod tombstoned;
 pub(in crate::database) mod top_level_signature_nodes;
 mod unpinned_shadow;
 mod visible_base_edge_keys;
+mod visible_base_key_rows;
 mod visible_base_references;
 mod with_in_place_references;
 mod write_batch_pinned;
@@ -227,6 +234,8 @@ mod clear_overlay_removing_tests;
 mod copy_base_key_groups_tests;
 #[cfg(test)]
 mod copy_base_references_tests;
+#[cfg(test)]
+mod copy_base_rows_tests;
 #[cfg(test)]
 mod copy_parked_base_references_tests;
 #[cfg(test)]
@@ -290,6 +299,8 @@ mod layered_failed_references_from_nodes_tests;
 #[cfg(test)]
 mod layered_failed_references_by_tail_unpaired_tests;
 #[cfg(test)]
+mod layered_failed_retryable_candidates_tests;
+#[cfg(test)]
 mod layered_failed_references_by_full_name_unpaired_tests;
 #[cfg(test)]
 mod layered_parsed_file_counts_tests;
@@ -343,6 +354,12 @@ mod layered_reference_reads_tests;
 mod layered_references_from_nodes_tests;
 #[cfg(test)]
 mod layered_reference_writes_tests;
+#[cfg(test)]
+mod layered_requeue_retryable_parked_tests;
+#[cfg(test)]
+mod retryable_candidate_tests;
+#[cfg(test)]
+mod retryable_eligible_ids_tests;
 #[cfg(test)]
 mod layered_replace_edges_with_references_tests;
 #[cfg(test)]
@@ -452,6 +469,8 @@ mod shadowed_reads_hides_path_tests;
 #[cfg(test)]
 mod shadowed_reads_hides_reference_tests;
 #[cfg(test)]
+mod shadowed_reads_hides_reference_key_tests;
+#[cfg(test)]
 mod shadowed_reads_in_place_local_tests;
 #[cfg(test)]
 mod shadowed_reads_new_tests;
@@ -483,6 +502,8 @@ mod tombstone_path_tests;
 mod unpinned_shadow_tests;
 #[cfg(test)]
 mod visible_base_edge_keys_tests;
+#[cfg(test)]
+mod visible_base_key_rows_tests;
 #[cfg(test)]
 mod visible_base_references_tests;
 #[cfg(test)]
