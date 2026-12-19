@@ -146,11 +146,11 @@ impl ProjectBuilder for BuilderOnDemand {
     }
 
     fn layer_state_in(&self, root: &Path, folder: Option<&str>) -> Option<LayerState> {
-        running(self)?.layer_state_in(&root.to_string_lossy(), folder).ok().map(layer_state)
+        running(self)?.layer_state_in(&root.to_string_lossy(), folder).ok()?.map(layer_state)
     }
 
     fn layer_state_by(&self, root: &Path, folder: Option<&str>, by: Instant) -> Option<LayerState> {
-        running(self)?.layer_state_by(&root.to_string_lossy(), folder, by).ok().map(layer_state)
+        running(self)?.layer_state_by(&root.to_string_lossy(), folder, by).ok()?.map(layer_state)
     }
 
     fn queue_place_in(&self, root: &Path, folder: Option<&str>) -> Option<QueuePlace> {
@@ -227,6 +227,7 @@ fn layer_state(value: ::builder::LayerState) -> LayerState {
         ::builder::LayerState::Running => LayerState::Running,
         ::builder::LayerState::Failed { message } => LayerState::Failed { message },
         ::builder::LayerState::Built => LayerState::Built,
+        ::builder::LayerState::OlderFormat => LayerState::OlderFormat,
     }
 }
 
@@ -235,5 +236,6 @@ fn queue_place(value: ::builder::QueuePlace) -> QueuePlace {
         ::builder::QueuePlace::Queued { jobs_ahead } => QueuePlace::Queued { jobs_ahead },
         ::builder::QueuePlace::Running => QueuePlace::Running,
         ::builder::QueuePlace::NotQueued => QueuePlace::NotQueued,
+        ::builder::QueuePlace::OlderFormat => QueuePlace::OlderFormat,
     }
 }
