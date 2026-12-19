@@ -14,6 +14,7 @@ fn answer(texts: &[&str], is_error: bool) -> ToolResult {
     ToolResult {
         content: texts.iter().map(|text| item(text)).collect(),
         is_error,
+        ..Default::default()
     }
 }
 

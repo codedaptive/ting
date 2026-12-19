@@ -103,6 +103,7 @@ mod integration {
             stdout: String::new(),
             stderr: format!("{} Checkpoint failed: this session holds the index read-only\n", ASCII_GLYPHS.err),
             exit_code: 1,
+            ..Default::default()
         });
     }
 

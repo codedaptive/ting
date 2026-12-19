@@ -1,7 +1,4 @@
-//! `one_state_json_with_folder`: a tool's JSON answer from its one-state read, ending with the state it was read from
-//! and, when the folder's revision has moved, the folder's own revision.
-
-use ::server_core::protocol::ToolResult;
+use ::server_core::protocol::{AnswerKind, ToolResult};
 use ::store::StateRead;
 use serde_json::{json, Value};
 
@@ -9,17 +6,6 @@ use super::one_state_answer::OneStateAnswer;
 use super::xiu::RevisionMove;
 use crate::completeness::{completeness_json, index_state_json, state_completeness, unsettled_json};
 
-/// The JSON answer of a one-state read (SPEC-ting-server rules 45, 53, 54, 55 and 56), the sibling of
-/// `one_state_text_with_folder`. A `Failed` answer is returned as it is. An `Answer` with an empty `body` is
-/// guidance: its `tail` becomes the object `{"message": tail}`, which then gets the keys every other body gets, with
-/// nothing after it. Any other `body` is a pretty-printed JSON object, never cut: before its last `}` it gets
-/// `completeness`, `indexState`, then, when `moved` is given, `folderRevision` (`RevisionMove::head`, `null` when the
-/// folder has no revision), then `staleFiles` when `stale` names any file; what followed that `}`, then `tail`, are
-/// kept after it. An answer with a completeness gets it with `add_state`'s `incomplete-index` and `stale` reasons. An
-/// answer with none gets `state_completeness`'s object, the `incomplete-index` reason alone, when a state it was read
-/// from is not complete, and no `completeness` when every state is. An `Unsettled` read has no rows: `unsettled_json`
-/// of the last states seen (`cut-short`, and `incomplete-index` when one of them is not complete), then, when `moved` is given, `folderRevision` after its `indexState` (with no `moved`,
-/// `unsettled_json`'s answer, byte for byte).
 pub fn one_state_json_with_folder(
     outcome: StateRead<OneStateAnswer>,
     stale: &[String],
@@ -27,9 +13,14 @@ pub fn one_state_json_with_folder(
 ) -> ToolResult {
     match outcome {
         StateRead::Read { value: OneStateAnswer::Failed(result), .. } => result,
+        StateRead::Read { value: OneStateAnswer::StaleLayerGuidance { tail, completeness }, states } => {
+            let answer = OneStateAnswer::Answer { body: String::new(), tail, completeness, used: Vec::new() };
+            let mut result = one_state_json_with_folder(StateRead::Read { value: answer, states }, stale, moved);
+            result.kind = AnswerKind::StaleLayerGuidance;
+            result
+        }
         StateRead::Read { value: OneStateAnswer::Answer { body, tail, completeness, .. }, states } => {
             let (body, tail) = if body.is_empty() {
-                // Serializing a `Value` cannot fail: every key is a string.
                 (serde_json::to_string_pretty(&json!({ "message": tail })).unwrap_or_default(), String::new())
             } else {
                 (body, tail)
@@ -59,14 +50,10 @@ pub fn one_state_json_with_folder(
     }
 }
 
-/// The `folderRevision` key naming the folder's own revision (`RevisionMove::head`, `null` when it has none); none
-/// with no `moved`.
 fn folder_revision(moved: Option<&RevisionMove>) -> Option<(&'static str, Value)> {
     moved.map(|moved| ("folderRevision", json!(moved.head)))
 }
 
-/// `body` with `keys` added as members of its outermost object, before its last `}`, at two-space indent. The body
-/// is spliced as text, never parsed, because it may hold lone-surrogate escapes a JSON parser refuses.
 fn spliced(body: &str, keys: &[(&str, Value)]) -> String {
     let close = body.rfind('}').unwrap_or(body.len());
     let members = body[..close].trim_end();

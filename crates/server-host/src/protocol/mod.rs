@@ -1,12 +1,9 @@
 mod absolute_param;
 mod call_readiness;
 mod not_ready_fault;
-mod stale_guidance;
 use call_readiness::CallReadiness;
 #[cfg(test)]
 mod not_ready_fault_tests;
-#[cfg(test)]
-mod stale_guidance_tests;
 mod asks_for_json;
 #[cfg(test)]
 mod asks_for_json_tests;
