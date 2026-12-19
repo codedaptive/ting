@@ -3,6 +3,8 @@
 //! deletions and parkings in one transaction, metadata.
 
 pub(super) mod batch_report;
+pub(super) mod cold;
+pub(super) mod cold_resolved_report;
 pub(super) mod check_removed_metadata;
 pub(super) mod delete_edge_rows;
 pub(super) mod delete_edge_rows_by_key;
@@ -22,6 +24,7 @@ pub(super) mod park_reference_rows;
 pub(super) mod park_references;
 pub(super) mod park_references_by_key;
 pub(super) mod parked_values;
+pub(super) mod parked_tail;
 pub(super) mod persist_resolve_batch;
 pub(super) mod reference_ids_in;
 pub(super) mod reference_key_rows;
@@ -39,11 +42,14 @@ pub(super) mod retryable_receiver_rows;
 pub(super) mod return_paths_to_base;
 pub(super) mod set_metadata;
 pub(super) mod store_batch;
+pub(super) mod supports_cold_resolved_write;
 pub(super) mod upsert_metadata;
 pub(super) mod write_batch;
 pub(super) mod write_batch_with_metadata;
+pub(super) mod write_cold_resolved;
 pub(super) mod write_rows;
 pub use batch_report::BatchReport;
+pub use cold_resolved_report::ColdResolvedReport;
 pub use replace_report::ReplaceReport;
 pub use resolve_batch_report::ResolveBatchReport;
 pub use store_batch::StoreBatch;
@@ -82,6 +88,8 @@ mod park_references_tests;
 #[cfg(test)]
 mod parked_values_tests;
 #[cfg(test)]
+mod parked_tail_tests;
+#[cfg(test)]
 mod reference_values_tests;
 #[cfg(test)]
 mod replace_edges_with_references_tests;
@@ -104,7 +112,11 @@ mod set_metadata_tests;
 #[cfg(test)]
 mod write_batch_with_metadata_tests;
 #[cfg(test)]
+mod write_cold_resolved_tests;
+#[cfg(test)]
 mod write_batch_tests;
+#[cfg(test)]
+mod supports_cold_resolved_write_tests;
 #[cfg(test)]
 mod persist_resolve_batch_tests;
 #[cfg(test)]
