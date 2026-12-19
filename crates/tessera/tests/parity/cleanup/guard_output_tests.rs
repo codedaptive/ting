@@ -19,7 +19,7 @@ use crate::cleanup::{
 };
 use crate::test_dir::TestDir;
 
-use super::{guard_output_with, natural_collection_allowance};
+use super::guard_output::{guard_output_with, natural_collection_allowance};
 
 /// The probe count with the first and last eight answers, so a long kernel loop cannot flood a failure message.
 fn bounded(probes: &[GuardProbeFact]) -> String {
