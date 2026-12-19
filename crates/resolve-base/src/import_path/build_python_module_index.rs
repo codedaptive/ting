@@ -1,8 +1,8 @@
-//! `build_python_module_index`: index the project's Python files and roots (import-resolver.ts:687-743).
-
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
+use super::declared_python_roots::declared_python_roots;
+use super::pytest_python_paths::pytest_python_paths;
 use super::is_within_dir::is_within_dir;
 use super::python_module_index::PythonModuleIndex;
 use crate::context::ResolutionContext;
@@ -24,14 +24,6 @@ const PYTHON_NON_PROJECT_DIRS: &[&str] = &[
     "third_party",
 ];
 
-/// The Python module index of the context's indexed files. Roots, where top-level modules are found from:
-/// - the parent of every top-level regular package is a local root reaching itself;
-/// - a service directory (the project root, or a directory with an indexed `setup.py` or a `pyproject.toml` or
-///   `setup.cfg` on disk) is a root, and so is its `src` when that holds Python files and is not a package. A service
-///   root answers the whole project (a project root) unless `service_reach` limits it (a local root).
-///
-/// Two local claims on one root keep the wider reach; a project root is never also local. Not ported: the package
-/// directories a `pyproject.toml` or `setup.cfg` declares (fork `declaredPythonRoots`, import-resolver.ts:756-805).
 pub fn build_python_module_index(ctx: &dyn ResolutionContext) -> PythonModuleIndex {
     let mut index = PythonModuleIndex::default();
     index.dirs.insert(String::new());
@@ -58,26 +50,52 @@ pub fn build_python_module_index(ctx: &dyn ResolutionContext) -> PythonModuleInd
             add_local(&mut local_roots, dir_of(top), dir_of(top));
         }
     }
-    index.project_roots.insert(String::new());
-    for service in &index.dirs {
-        if !service.is_empty() && !has_python_config(service, &index, ctx) {
-            continue;
-        }
-        let reach = service_reach(service, &index.package_dirs);
-        let src = join_path(service, "src");
-        let has_src = index.dirs.contains(&src) && !index.package_dirs.contains(&src);
-        for root in std::iter::once(service.as_str()).chain(has_src.then_some(src.as_str())) {
-            match reach {
-                None => {
-                    index.project_roots.insert(root.to_string());
-                }
-                Some(reach) => add_local(&mut local_roots, root, reach),
-            }
-        }
-    }
+    add_service_roots(ctx, &mut index, &mut local_roots);
     local_roots.retain(|root, _| !index.project_roots.contains(root));
     index.local_roots = local_roots;
     index
+}
+
+fn add_service_roots(
+    ctx: &dyn ResolutionContext,
+    index: &mut PythonModuleIndex,
+    local_roots: &mut BTreeMap<String, String>,
+) {
+    for service in &index.dirs {
+        if !service.is_empty() && !has_python_config(service, index, ctx) {
+            continue;
+        }
+        let reach = service_reach(service, &index.package_dirs);
+        for root in service_roots(service, index, &|p| ctx.read_file(p)) {
+            match reach {
+                None => {
+                    index.project_roots.insert(root);
+                }
+                Some(reach) => add_local(local_roots, &root, reach),
+            }
+        }
+    }
+}
+
+fn service_roots(
+    service: &str,
+    index: &PythonModuleIndex,
+    read: &dyn Fn(&str) -> Option<String>,
+) -> Vec<String> {
+    let mut roots = vec![service.to_owned()];
+    let src = join_path(service, "src");
+    if index.dirs.contains(&src) && !index.package_dirs.contains(&src) {
+        roots.push(src);
+    }
+    for root in declared_python_roots(service, read)
+        .into_iter()
+        .chain(pytest_python_paths(service, read))
+    {
+        if index.dirs.contains(&root) && !roots.contains(&root) {
+            roots.push(root);
+        }
+    }
+    roots
 }
 
 /// Whether `service` holds a Python build config: an indexed `setup.py`, or a `pyproject.toml` or `setup.cfg` on disk.
