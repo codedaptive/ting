@@ -30,6 +30,12 @@ pub const OPEN_WAIT: Duration = Duration::from_secs(60);
 /// Set in the second process: the state dir its service uses.
 pub const CHILD_STATE_DIR: &str = "CCTING_BUILDER_TEST_CHILD_STATE";
 
+struct NoFaults;
+
+impl ::host_lock::fault_log::FaultLog for NoFaults {
+    fn record(&self, _: &::host_lock::fault_log::Fault) {}
+}
+
 /// The `builder.log` lines a service wrote, which a test waits on.
 #[derive(Default)]
 pub struct JobLines {
@@ -128,6 +134,7 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
         }),
         job_log: Arc::new(move |line: &str| jobs.push(line)),
         log: Arc::new(|_: &str| {}),
+        fault_log: Arc::new(NoFaults),
         watch_options: Arc::new(move || {
             let _keep_home = &home;
             let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
