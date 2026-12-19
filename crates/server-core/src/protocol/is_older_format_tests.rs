@@ -4,7 +4,7 @@ use super::{LayerState, QueuePlace};
 
 #[test]
 fn is_older_format_reads_the_layer_on_an_overlay_and_the_queue_place_on_a_plain_index() {
-    let queued = QueuePlace::Queued { jobs_ahead: 2 };
+    let queued = QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 };
     for (case, layer, place, expected) in [
         ("plain index, older format", None, Some(QueuePlace::OlderFormat), true),
         ("plain index, queued sync", None, Some(queued.clone()), false),
