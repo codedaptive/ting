@@ -2,7 +2,7 @@
 use super::test_builder::RecordingBuilder;
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{BuildAnswer, PathsSync, RefusalReason, RefusedPath, SyncAnswer};
-use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
+use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace, QueuePlace};
 use ::watch_sync::WatchSyncError;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex};
@@ -43,11 +43,17 @@ fn synced(added: usize) -> SyncAnswer {
 }
 
 struct FakeBuilder {
+    queue_place: Option<QueuePlace>,
     answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
     roots: Mutex<Vec<PathBuf>>,
 }
 
 impl ProjectBuilder for FakeBuilder {
+    fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> {
+        assert!(matches!(self.answer, Some(Err(WatchSyncError::NotHeld(_)))));
+        self.queue_place.clone()
+    }
+
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
         ProjectEnsureOutcome::default()
     }
@@ -62,7 +68,7 @@ impl ProjectBuilder for FakeBuilder {
 }
 
 fn builder(answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>) -> Arc<FakeBuilder> {
-    Arc::new(FakeBuilder { answer, roots: Mutex::new(Vec::new()) })
+    Arc::new(FakeBuilder { answer, queue_place: None, roots: Mutex::new(Vec::new()) })
 }
 
 #[test]
@@ -81,6 +87,26 @@ fn zut_sync_now_counts_the_files_the_sync_added_modified_or_removed() {
     for (case, answer, expected) in rows {
         let handle = BuilderFreshSync::new(builder(Some(Ok(answer))));
         assert_eq!(handle.sync_now(Path::new("/fresh/root")), Ok(expected), "{case}");
+    }
+}
+
+#[test]
+fn zut_sync_now_records_a_queue_place_only_for_not_held() {
+    let queued = Some(QueuePlace::Queued { jobs_ahead: 2 });
+    for (case, error, queue_place, expected) in [
+        ("queued", WatchSyncError::NotHeld("x".into()), queued.clone(), Some(QueuePlace::Queued { jobs_ahead: 2 })),
+        ("running", WatchSyncError::NotHeld("x".into()), Some(QueuePlace::Running), Some(QueuePlace::Running)),
+        ("absent", WatchSyncError::NotHeld("x".into()), Some(QueuePlace::NotQueued), None),
+        ("not queued", WatchSyncError::NotHeld("x".into()), None, None),
+        ("failed", WatchSyncError::Failed("x".into()), queued, None),
+    ] {
+        let handle = BuilderFreshSync::new(Arc::new(FakeBuilder {
+            answer: Some(Err(error)),
+            queue_place,
+            roots: Mutex::default(),
+        }));
+        assert_eq!(handle.sync_now(Path::new("/fresh/root")), Err(FreshSyncError::Failed("x".into())), "{case}");
+        assert_eq!(handle.queued_place(), expected, "{case}");
     }
 }
 
