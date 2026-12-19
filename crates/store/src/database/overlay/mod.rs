@@ -1,4 +1,5 @@
 mod base_pin;
+mod base_references_from_nodes;
 mod belongs_to_base;
 mod clear_overlay_removing;
 mod content_paths;
@@ -65,6 +66,7 @@ pub(in crate::database) mod layered_row_ids;
 mod layered_pending_references_in_files_after;
 mod layered_reference_by_id;
 mod layered_reference_reads;
+mod layered_references_from_nodes;
 mod layered_reference_writes;
 mod layered_replace_edges_with_references;
 mod layered_replace_synthesized;
@@ -101,15 +103,18 @@ mod merged_value_counts;
 mod open;
 mod open_reader;
 mod overlay_base;
+mod overlay_overrides;
 mod overlay_reference_ids;
 mod overlay_references;
 mod paged_row;
+mod pair_copies;
 mod parked_base_references;
 mod pending_in_place;
 mod reopened_base_references;
 mod replaced_of;
 mod require_current_pin;
 mod shadow_cache;
+mod shadow_cache_patch_through;
 mod shadow_with_paths;
 mod shadowed_paths;
 mod shadowed_reads;
@@ -144,6 +149,8 @@ pub use layered_store::LayeredStore;
 pub use overlay_base::OverlayBase;
 #[cfg(test)]
 mod base_pin_tests;
+#[cfg(test)]
+mod base_references_from_nodes_tests;
 #[cfg(test)]
 mod belongs_to_base_tests;
 #[cfg(test)]
@@ -251,6 +258,8 @@ mod layered_reference_by_id_tests;
 #[cfg(test)]
 mod layered_reference_reads_tests;
 #[cfg(test)]
+mod layered_references_from_nodes_tests;
+#[cfg(test)]
 mod layered_reference_writes_tests;
 #[cfg(test)]
 mod layered_replace_edges_with_references_tests;
@@ -321,17 +330,23 @@ mod open_tests;
 #[cfg(test)]
 mod overlay_fixture_tests;
 #[cfg(test)]
+mod overlay_overrides_tests;
+#[cfg(test)]
 mod overlay_reference_ids_tests;
 #[cfg(test)]
 mod overlay_references_tests;
 #[cfg(test)]
 mod paged_row_tests;
 #[cfg(test)]
+mod pair_copies_tests;
+#[cfg(test)]
 mod parked_base_references_tests;
 #[cfg(test)]
 mod pending_in_place_tests;
 #[cfg(test)]
 mod require_current_pin_tests;
+#[cfg(test)]
+mod shadow_cache_patch_through_tests;
 #[cfg(test)]
 mod shadow_cache_tests;
 #[cfg(test)]

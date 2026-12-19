@@ -1,3 +1,4 @@
+use super::layered_file_writes::batch_changes;
 use super::layered_store::LayeredStore;
 use super::write_merged_rows::write_merged_rows;
 use crate::database::base::store_error::StoreError;
@@ -12,9 +13,9 @@ impl LayeredStore {
         metadata: &[(&str, &str)],
         updated_at: i64,
     ) -> Result<BatchReport, StoreError> {
-        let mut shadow = self.write_shadow()?;
-        self.overlay.write_transaction(|rows| {
-            let report = write_merged_rows(rows, &*self.base, &mut shadow, batch)?;
+        let (touched, ids) = batch_changes(batch);
+        self.write_patching_shadow(touched, ids, |rows, shadow| {
+            let report = write_merged_rows(rows, &*self.base, shadow, batch)?;
             for (key, value) in metadata {
                 upsert_metadata(rows, key, value, updated_at)?;
             }
