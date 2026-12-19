@@ -33,13 +33,14 @@ fn text(text: &str, is_error: bool) -> ToolResult {
 }
 
 mod integration {
+    use ::server_core::protocol::QueuedPlace;
     use super::*;
 
     #[test]
     fn zit_call_tool_sends_the_control_hello_and_one_call_and_returns_its_answer() {
         let closed = ControlFailure::Failed("the Ting server closed the connection before answering".into());
         let not_a_result = ControlFailure::Failed("the Ting server's answer is not a tool result".into());
-        let rows: [(&str, &'static str, Result<CalledTool, ControlFailure>); 10] = [
+        let rows: [(&str, &'static str, Result<CalledTool, ControlFailure>); 11] = [
             (
                 "result after a notification and another id",
                 "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\"}\n{\"jsonrpc\":\"2.0\",\"id\":\"other\",\"result\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\"}}\n",
@@ -53,7 +54,12 @@ mod integration {
             (
                 "queued first build with its place",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\",\"indexBuild\":\"queued\",\"queuePlace\":4}}\n",
-                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, building: Some("/root".into()), queue_place: Some(4) }),
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, building: Some("/root".into()), queue_place: Some(QueuedPlace { jobs_ahead: 4, cold_builds_ahead: 0 }) }),
+            ),
+            (
+                "queued first build waiting for a slot",
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\",\"indexBuild\":\"queued\",\"queuePlace\":4,\"coldBuildsAhead\":2}}\n",
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, building: Some("/root".into()), queue_place: Some(QueuedPlace { jobs_ahead: 4, cold_builds_ahead: 2 }) }),
             ),
             (
                 "rebuilding over a finished index",

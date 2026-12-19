@@ -62,7 +62,7 @@ impl ProjectBuilder for Place {
 fn base_first_build_requires_a_zero_count_and_an_active_job() {
     use QueuePlace::*;
     for (finished, place, building) in [
-        (false, Some(Queued { jobs_ahead: 0 }), true),
+        (false, Some(Queued { jobs_ahead: 0, cold_builds_ahead: 0 }), true),
         (false, Some(Running), true),
         (false, Some(NotQueued), false),
         (false, None, false),
