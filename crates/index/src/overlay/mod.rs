@@ -12,43 +12,49 @@ mod build_overlay;
 mod catch_up_overlay;
 mod claimed_base;
 mod finish_overlay;
-mod folder_is_sparse;
-#[cfg(test)]
-mod folder_is_sparse_tests;
-mod folder_sparseness;
 mod fold_in;
 mod fold_in_key;
 mod fold_is_idle;
 mod fold_plan;
 mod fold_stamp;
 mod fold_start;
+mod folder_is_sparse;
+#[cfg(test)]
+mod folder_is_sparse_tests;
+mod folder_sparseness;
 mod held_or_recorded;
 #[cfg(test)]
 mod held_or_recorded_tests;
 mod layer_base_commit_key;
+mod layer_base_from;
+#[cfg(test)]
+mod layer_base_from_tests;
+mod layer_candidates;
+#[cfg(test)]
+mod layer_candidates_tests;
 mod layer_count_changes;
 #[cfg(test)]
 mod layer_count_changes_tests;
+mod layer_path_after;
+#[cfg(test)]
+mod layer_path_after_tests;
 mod layer_scope_digest_key;
+mod links_into;
+#[cfg(test)]
+mod links_into_tests;
+mod named_path_changes;
+#[cfg(test)]
+mod named_path_changes_tests;
 mod overlay_build_key;
 mod overlay_changes;
 #[cfg(test)]
 mod overlay_changes_tests;
-mod links_into;
-#[cfg(test)]
-mod links_into_tests;
 mod overlay_currency;
 mod overlay_currency_of;
 mod overlay_error;
 mod overlay_snapshot;
 #[cfg(test)]
 mod overlay_snapshot_tests;
-mod layer_candidates;
-#[cfg(test)]
-mod layer_candidates_tests;
-mod named_path_changes;
-#[cfg(test)]
-mod named_path_changes_tests;
 mod read_held_paths;
 mod refresh_layer;
 mod return_to_base;
