@@ -160,6 +160,8 @@ mod open_job;
 mod open_catch_up_owed;
 mod early_watch;
 mod pre_install_buffer;
+mod pre_install_replay;
+mod buffered_answer;
 mod fail_open;
 mod fail_if_gone;
 mod open_layer_base;
@@ -474,6 +476,8 @@ mod open_job_tests;
 mod open_catch_up_owed_tests;
 #[cfg(test)]
 mod pre_install_buffer_tests;
+#[cfg(test)]
+mod buffered_answer_tests;
 #[cfg(test)]
 mod paths_sync_tests;
 #[cfg(test)]

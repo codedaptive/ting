@@ -143,8 +143,12 @@ pub(super) fn run_sync(
     )?;
     result.cancelled = run.cancelled();
     result.extraction.cancelled = result.cancelled;
-    let configs_still =
-        !result.cancelled && !module_config_step(run, &mut pending, &mut || mark.mark(true))?;
+    let (configs_moved, config_snapshot) = if result.cancelled {
+        (false, None)
+    } else {
+        module_config_step(run, &mut pending, &mut || mark.mark(true))?
+    };
+    let configs_still = !result.cancelled && !configs_moved;
     result.extraction.resolution =
         if configs_still && written.is_empty() && result.removed.is_empty() {
             resolve_unchanged(run, &mut mark, &mut result, progress)?
@@ -194,6 +198,7 @@ pub(super) fn run_sync(
         mark.is_set(),
         owed,
         scope.not_indexed.as_ref(),
+        config_snapshot.as_deref(),
     )?;
     result.extraction.timings.total_ms = elapsed_ms(run.started.elapsed());
     Ok(result)

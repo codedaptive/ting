@@ -6,39 +6,11 @@ use super::sync_run::SyncRun;
 use crate::{finish_git_index_state, GitIndexSnapshot, SyncResult};
 use crate::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, NOT_INDEXED_REMOVED_KEYS};
 use ::repo_state::Vcs;
-use ::resolve_base::module_config::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
+use ::resolve_base::module_config::{resolved_module_config_snapshot_with_base, MODULE_CONFIG_METADATA_KEY};
 use ::resolve_base::store_context::StoreContext;
 use ::store::{Store, StoreBatch, StoreError};
 
-/// The end of a sync (server spec rules 52 and 56). A sync that did not succeed (cancelled, or resolution failed)
-/// finishes nothing: an incomplete mark it set stays. A successful sync collects, in this order: on a whole-tree sync
-/// that owns its job, the index-state and scope-digest pairs of `owned_index_state`; on a sync that owns its job, the
-/// three not-indexed counts of its whole-tree walk when given (`not_indexed`, server spec rule 46; a named sync
-/// passes none and leaves the stored ones); with `git`, the git state (a full write when `full`, with `result.failed`
-/// as retries); and with resolution on, the module-config snapshot, with the files resolution read
-/// (`module_config_stamp_step`). That is the sync's only write of the snapshot, after the sweep, so a sync stopped
-/// before its finish leaves the stored one in place and the next sync sees the same change. A step of its caller's
-/// job never closes the index state: its caller's job is not finished yet, and a job cut short is never shown as
-/// finished, so the caller's finish closes it and records the scope digest and the counts with it (`fold_stamp`, on a
-/// fold that reconciled the whole tree).
-///
-/// A sync that owns its job and set the mark (`marked`, `JobMark`) writes them all in one
-/// `Store::finish_index_job_removing` with no rows, stamped `run.indexed_at`, which raises the write count, clears the
-/// incomplete mark and moves `Store::revision`; its error is returned. When it writes the counts, the same call
-/// removes `NOT_INDEXED_REMOVED_KEYS`, the retired ignored-path count. A sync that is one step of its caller's job
-/// (`IndexOptions::job_step`) writes each pair with `Store::set_metadata`, advisory, its errors dropped: its caller's
-/// job finishes. An owned sync that set no mark wrote no row on a complete index (server spec rules 52 and 56): it
-/// writes only the pairs whose stored value differs, in one write that sets no mark, leaves the count and clears the
-/// copied-in mark (`Store::record_caught_up`, rule 55), its error returned; that write cannot remove a key, so the
-/// retired count stays until a marked finish removes it. With none differing it writes nothing and the revision
-/// stays, unless the copied-in mark is set, when it clears the mark alone and the revision moves. An overlay write
-/// handle whose pin no longer matches (`StoreError::StaleLayer` from `Store::copied_in`) reads as not marked, since a
-/// seed marks only a plain store; any other error from that read is returned. When the git start owes
-/// a clear of the stored commit and dirty set (`git_clear_owed`, `GitIndexSnapshot::clear`), the emptied commit and
-/// dirty set come first and a pair the finish collected for the same key replaces them, so a whole-tree sync records
-/// HEAD and a named one leaves the commit empty: until this write the index keeps the commit and dirty set its last
-/// finished job recorded, under the incomplete mark when the sync set one (server spec rules 55 and 56). It writes
-/// metadata only, so `Store::content_revision`, the search sidecar's stamp, stays where the sync's row writes left it.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn finish_sync(
     run: &SyncRun,
     full: bool,
@@ -47,6 +19,7 @@ pub(super) fn finish_sync(
     marked: bool,
     git_clear_owed: bool,
     not_indexed: Option<&[(&'static str, String); 3]>,
+    config_snapshot: Option<&str>,
 ) -> Result<(), StoreError> {
     if !result.success {
         return Ok(());
@@ -70,9 +43,9 @@ pub(super) fn finish_sync(
     }
     let mut stamped = None;
     module_config_stamp_step(
-        run.options.resolve,
+        config_snapshot,
         || run.store.metadata(MODULE_CONFIG_METADATA_KEY),
-        |prev| resolved_module_config_snapshot(&StoreContext::new(run.store, run.root), prev),
+        |base| resolved_module_config_snapshot_with_base(&StoreContext::new(run.store, run.root), base),
         |now| stamped = Some(now.to_string()),
     );
     if let Some(now) = stamped {
