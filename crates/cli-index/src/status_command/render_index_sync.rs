@@ -16,7 +16,7 @@ pub(super) fn render_index_sync(
             format!("Index sync: queued, {jobs_ahead} {} ahead", if *jobs_ahead == 1 { "job" } else { "jobs" }),
         ),
         QueuePlace::Running => (json!({"state":"running"}), "Index sync: running".into()),
-        QueuePlace::NotQueued => return Ok(()),
+        QueuePlace::NotQueued | QueuePlace::OlderFormat => return Ok(()),
     };
     if json {
         let mut report: Value = serde_json::from_slice(out)?;

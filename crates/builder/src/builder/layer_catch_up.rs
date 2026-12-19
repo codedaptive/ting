@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::open_layer_base::open_layer_base;
 use super::service_shared::ServiceShared;
-use crate::folder::{index_folder, is_old_format};
+use crate::folder::index_folder;
 use crate::registry::ProjectLayer;
 use ::index::overlay::{catch_up_overlay, OverlayError};
 use ::index::{IndexOptions, SyncResult};
@@ -21,7 +21,7 @@ pub(super) fn layer_catch_up(
     refresh: bool,
 ) -> Result<(Store, Option<SyncResult>), WatchSyncError> {
     let db = database_path_in(root, index_folder(folder).as_deref());
-    if is_old_format(&db) || Store::open_reader(&db).is_ok() {
+    if Store::needs_rebuild(&db) || Store::open_reader(&db).is_ok() {
         discard_index_files(root, folder).map_err(|error| WatchSyncError::Failed(error.to_string()))?;
     }
     let base =
