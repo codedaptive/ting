@@ -12,7 +12,7 @@ pub(super) fn retry_held_port<T>(
     attempt: &mut dyn FnMut() -> Result<Option<T>, ReachFailure>,
 ) -> Result<T, ReachFailure> {
     while !matches!(probe(port), HttpProbe::Serves { .. }) {
-        if held == HeldPort::Report || clock.remaining() <= pause {
+        if clock.remaining() <= pause {
             return Err(ReachFailure::PortHeldByOther { port });
         }
         clock.wait(pause);
