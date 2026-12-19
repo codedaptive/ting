@@ -12,7 +12,7 @@ mod integration {
             let client = answering(r#"{"id":1,"ok":true,"result":{"state":"running"}}"#);
             let answer = client.layer_state_by("/x/r", Some("alt"), Instant::now() + Duration::from_secs(seconds));
             match expected {
-                Some(value) => assert_eq!(answer, Ok(value)),
+                Some(value) => assert_eq!(answer, Ok(Some(value))),
                 None => assert!(matches!(answer, Err(WatchSyncError::Failed(m)) if m.contains("did not answer within"))),
             }
         }
