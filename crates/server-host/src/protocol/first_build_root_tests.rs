@@ -6,12 +6,12 @@ use ::store::location::{database_path_in, index_dir_in};
 use ::store::{Store, StoreBatch};
 use std::path::{Path, PathBuf};
 
-/// Writes a cold-build `rebuild.pid` record held by `pid` into `dir`'s default index folder.
 fn lock_at(dir: &Path, pid: u32) {
     let info = WriterLockInfo {
         pid,
         mode: "cold-build".to_string(),
         started_at: 0,
+        state_dir: None,
         ready: None,
         root: None,
         dir_id: None,
