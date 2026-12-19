@@ -14,9 +14,7 @@ pub fn guard_output(root: &Path, pid: u32) -> Result<Output, String> {
     guard_output_with(root, pid, None)
 }
 
-/// `script` selects logical deadline points and probe steps for one collection; the physical deadline still applies.
-/// None uses the real kernel and clock.
-fn guard_output_with(
+pub(super) fn guard_output_with(
     root: &Path,
     pid: u32,
     mut script: Option<&mut GuardObservationController>,
@@ -96,12 +94,6 @@ fn guard_output_with(
     output
 }
 
-/// Fixture-only 60 s hang guard for natural exit and non-signalling group observation, before output reads.
-/// It starts off the registry lock and fails closed past its deadline; it is not the stop code's 20 s budget.
-fn natural_collection_allowance() -> Duration {
+pub(super) fn natural_collection_allowance() -> Duration {
     Duration::from_secs(60)
 }
-
-#[cfg(test)]
-#[path = "guard_output_tests.rs"]
-mod guard_output_tests;
