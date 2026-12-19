@@ -72,6 +72,8 @@ fn zit_partial_index_two_answers_share_one_read() {
             stdin: None,
         };
         let answer = handler.answer(&CliCommandCall {
+            deadline: server_core::deadline::Deadline::unbounded(),
+            not_read_in_time: Vec::new(),
             request: &request,
             index_root: root.to_path_buf(),
             projects: Arc::clone(&projects),

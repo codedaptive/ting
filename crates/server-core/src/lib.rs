@@ -3,6 +3,7 @@
 
 pub mod allowlist;
 pub mod anchor;
+pub mod deadline;
 pub mod focus;
 pub mod instructions;
 pub mod projects;

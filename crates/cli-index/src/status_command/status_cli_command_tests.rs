@@ -1,3 +1,88 @@
+#[test]
+fn status_deadline_fence_and_late_open() {
+    use super::StatusCliCommand;
+    use cli_support::{GlyphChoice, ASCII_GLYPHS};
+    use server_core::deadline::{Clock, Deadline};
+    use server_core::projects::{open_fake_project, OpenProjects};
+    use server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest, LayerState};
+    use std::path::Path;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{mpsc, Arc, Mutex};
+    use std::time::{Duration, Instant};
+
+    struct FakeClock(Mutex<Instant>);
+    impl Clock for FakeClock {
+        fn now(&self) -> Instant {
+            *self.0.lock().unwrap()
+        }
+    }
+
+    let root = Path::new("/repo");
+    for (held, json) in [(true, false), (true, true), (false, false), (false, true)] {
+        let request = CliCommandRequest {
+            command: "status".into(),
+            args: if json { vec!["-j".into()] } else { vec![] },
+            launch_dir: root.into(),
+            start: root.into(),
+            start_is_root: false,
+            folder: Some(".custom".into()),
+            glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
+            env: Default::default(),
+            stdin: None,
+        };
+        let opens = Arc::new(AtomicUsize::new(0));
+        let hooks = opens.clone();
+        let named = opens.clone();
+        let (gate, wait) = mpsc::channel::<()>();
+        let wait = Mutex::new(wait);
+        let projects = Arc::new(OpenProjects::new(open_fake_project(), None)
+            .with_open_hook(Arc::new(move |_| { hooks.fetch_add(1, Ordering::SeqCst); }))
+            .with_opener_in(Arc::new(move |path, _| {
+                named.fetch_add(1, Ordering::SeqCst);
+                let _ = wait.lock().unwrap().recv();
+                open_fake_project()(path)
+            })));
+        let clock = Arc::new(FakeClock(Mutex::new(Instant::now())));
+        let deadline = Deadline::after(clock.clone(), Duration::from_millis(250));
+        *clock.0.lock().unwrap() += Duration::from_millis(300);
+        let answer = || StatusCliCommand::default().answer(&CliCommandCall {
+            request: &request,
+            index_root: root.into(),
+            projects: projects.clone(),
+            layer_state: held.then_some(LayerState::Running),
+            queue_place: None,
+            rebuild_in_progress: false,
+            fresh_sync: None,
+            savings: None,
+            deadline,
+            not_read_in_time: vec![],
+        });
+        let result = if held {
+            projects.release_fenced_in(root, request.folder.as_deref(), answer)
+        } else {
+            answer()
+        };
+        drop(gate);
+        assert_eq!(result.exit_code, 0, "{result:?}");
+        if held {
+            assert_eq!(opens.load(Ordering::SeqCst), 0);
+        }
+        if json {
+            let value: serde_json::Value = serde_json::from_str(&result.stdout).unwrap();
+            assert_eq!(value["projectPath"], "/repo");
+            if held {
+                assert_eq!(value["indexJob"], "rebuildingOrRemoving");
+            } else {
+                assert_eq!(value["notReadInTime"][0], "index");
+            }
+        } else if held {
+            assert!(result.stdout.contains("Index is being rebuilt or removed"));
+        } else {
+            assert!(result.stdout.ends_with("Not read in time: index format and state, counts, file health, changes on disk\n"));
+        }
+    }
+}
+
 // codechi:test rit
 mod integration {
     use super::super::status_cli_command::StatusCliCommand;
@@ -66,7 +151,7 @@ mod integration {
             .with_opener_in(Arc::new(|root, name| open_indexed_project_in(root, Some(name))))
             .with_open_hook(Arc::new(move |_| { recorded.fetch_add(1, Ordering::SeqCst); }));
         let projects = Arc::new(projects);
-        let answer = || StatusCliCommand.answer(&CliCommandCall {
+        let answer = || StatusCliCommand::default().answer(&CliCommandCall {
             request: &request,
             index_root: root.to_path_buf(),
             projects: projects.clone(),
@@ -75,6 +160,8 @@ mod integration {
             rebuild_in_progress: false,
             fresh_sync: None,
             savings: None,
+            deadline: server_core::deadline::Deadline::unbounded(),
+            not_read_in_time: vec![],
         });
         let answer = if fenced { projects.release_fenced_in(root, folder, answer) } else { answer() };
         assert_eq!(hooks.load(Ordering::SeqCst), 0);
@@ -85,7 +172,7 @@ mod integration {
     fn status_reports_layer_build_without_catching_up() {
         use serde_json::{Value, json};
         use LayerState::*;
-        assert!(StatusCliCommand.answers_without_builder());
+        assert!(StatusCliCommand::default().answers_without_builder());
         let index = indexed();
         let empty = TempDir::new("failed-first-build");
         let failed = Failed { message: "boom".into() };
