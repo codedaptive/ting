@@ -109,8 +109,10 @@ impl ResolutionContext for StoreContext<'_> {
         })
     }
 
-    /// The file's text, or `None` when it cannot be read as UTF-8. Not held to the root, as the fork's `readFile`
-    /// (resolution/index.ts:1051) is not: a `tsconfig` `extends` outside the root is read through it.
+    fn file_reads(&self) -> Option<&dyn crate::context::FileReads> {
+        Some(self)
+    }
+
     fn read_file(&self, path: &str) -> Option<String> {
         self.memoized("read_file", path, |m| &mut m.file_text, || {
             Ok(self.read("disk:read_file", || std::fs::read_to_string(self.disk_path(path)).ok()))

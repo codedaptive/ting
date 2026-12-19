@@ -40,6 +40,7 @@ mod synth_passes;
 mod synthesis_due;
 mod synthesis_graph;
 mod synthesis_inputs;
+mod synthesis_inputs_parallel;
 mod synthesis_pending_key;
 mod synthesize_callback_edges;
 mod synthesize_layer;
@@ -91,6 +92,7 @@ pub use synth_passes::synth_passes;
 pub use synthesis_due::synthesis_due;
 pub use synthesis_graph::SynthesisGraph;
 pub use synthesis_inputs::synthesis_inputs;
+pub(crate) use synthesis_inputs_parallel::synthesis_inputs_parallel;
 pub use synthesis_pending_key::SYNTHESIS_PENDING_KEY;
 pub use synthesize_callback_edges::synthesize_callback_edges;
 pub use synthesize_layer::synthesize_layer;
@@ -102,6 +104,8 @@ pub use write_synthesized_edges::write_synthesized_edges;
 mod has_synthesis_pattern_tests;
 #[cfg(test)]
 mod synthesis_inputs_tests;
+#[cfg(test)]
+mod synthesis_inputs_parallel_tests;
 #[cfg(test)]
 mod config_per_run_tests;
 #[cfg(test)]

@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::context::{FileReads, ResolutionContext};
 use ::shared::Node;
 
 pub(crate) struct ScopedResolutionContext<'a> {
@@ -52,6 +52,10 @@ impl ResolutionContext for ScopedResolutionContext<'_> {
 
     fn is_indexed_file(&self, path: &str) -> bool {
         self.inner.is_indexed_file(path)
+    }
+
+    fn file_reads(&self) -> Option<&dyn FileReads> {
+        self.inner.file_reads()
     }
 
     fn read_file(&self, path: &str) -> Option<String> {

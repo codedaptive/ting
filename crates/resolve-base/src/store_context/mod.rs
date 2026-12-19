@@ -19,6 +19,7 @@ mod store_context;
 mod store_context_add_counts;
 mod store_context_cobol_module;
 mod store_context_disk_path;
+mod store_context_file_reads;
 mod store_context_files_by_stem;
 mod store_context_forget_supertypes;
 mod store_context_keep;
@@ -60,6 +61,8 @@ mod sorted_utf8_names_tests;
 mod store_context_add_counts_tests;
 #[cfg(test)]
 mod store_context_disk_path_tests;
+#[cfg(test)]
+mod store_context_file_reads_tests;
 #[cfg(test)]
 mod store_context_keep_tests;
 #[cfg(test)]

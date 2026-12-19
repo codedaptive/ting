@@ -64,7 +64,9 @@ pub trait ResolutionContext {
     }
     /// Whether the path is one of the files the index holds.
     fn is_indexed_file(&self, path: &str) -> bool;
-    /// A file's text, indexed or not (a tsconfig, a package.json).
+    fn file_reads(&self) -> Option<&dyn super::FileReads> {
+        None
+    }
     fn read_file(&self, path: &str) -> Option<String>;
     /// A file's lines, indexed or not: `read_file`'s text split at `\n`, one trailing `\r` dropped from each line;
     /// `None` when the file cannot be read. The default splits on every call. `StoreContext` remembers the lines
