@@ -34,7 +34,7 @@ fn sync_paths_defaults_to_none() {
 #[test]
 fn register_defaults_to_none() {
     let builder = RecordingBuilder::default();
-    assert!(builder.register(Path::new("/r"), "/b", ::builder::registry::ProjectKind::Overlay).is_none());
+    assert!(builder.register(Path::new("/r"), "/b", ::builder::registry::ProjectKind::Overlay, None).is_none());
 }
 
 #[test]

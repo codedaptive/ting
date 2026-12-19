@@ -85,3 +85,27 @@ fn base_first_build_requires_a_zero_count_and_an_active_job() {
         }
     }
 }
+
+struct Running;
+
+impl ProjectBuilder for Running {
+    fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> {
+        Some(QueuePlace::Running)
+    }
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { panic!("unexpected ensure") }
+    fn release(&self, _: &Path) {}
+    fn stop(&self) {}
+}
+
+#[test]
+fn disk_root_reads_the_server_folder_index_when_the_request_names_none() {
+    for (server_folder, building) in [(Some(".srv"), true), (None, false)] {
+        let tmp = TempDir::new("cli-root-server-folder");
+        let path = store::location::database_path_in(&tmp.path, Some(".srv"));
+        store::Store::open_writer(&path).unwrap().close().unwrap();
+        let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
+            .with_builder(Arc::new(Running));
+        let picked = CliRoot::disk_root(&engine, tmp.path.clone(), None, true, server_folder);
+        assert_eq!(matches!(picked, CliRoot::Building(_)), building, "{server_folder:?}");
+    }
+}
