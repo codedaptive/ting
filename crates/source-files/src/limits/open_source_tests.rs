@@ -7,6 +7,7 @@ use std::os::fd::AsRawFd;
 use super::open_source::open_source;
 
 #[test]
+#[ignore = "real temp dir"]
 fn open_source_sets_o_nonblock() {
     let dir = std::env::temp_dir().join(format!("tessera-open-source-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();

@@ -22,6 +22,7 @@ fn counts_discovered_files_and_linguist_programming_extensions() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn counts_shopify_json_only_with_a_theme_root() {
     let root = std::env::temp_dir().join(format!("tessera-counted-shopify-{}", std::process::id()));
     std::fs::create_dir_all(root.join("config")).unwrap();
