@@ -74,8 +74,8 @@ fn settle_outcome(
     if job.kind == JobKind::CatchUp && retry.is_none() {
         if let Some(hold) = state.holds.get_mut(key) {
             hold.caught_up = outcome.is_ok();
-            hold.catch_up_failed_over = if outcome.is_err() { hold.catch_up_over } else { None };
             hold.catch_up_owed = catch_up_owed_after(outcome.is_err(), stopped, files_written);
+            hold.catch_up_failed_over = if hold.catch_up_owed { hold.catch_up_over } else { None };
         }
         if let Err(error) = &outcome {
             notes.push(format!("Catch-up sync failed for {}: {}", job.root, error.message()));

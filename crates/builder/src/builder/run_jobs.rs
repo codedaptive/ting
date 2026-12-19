@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
@@ -16,7 +17,17 @@ use super::job_gate_wait::job_gate_wait;
 use super::service_state::ServiceState;
 use super::wait_for_jobs::wait_for_jobs;
 use super::JobEvent;
-use crate::Runner;
+use super::settled_pin::settled_pin;
+use crate::registry::{project_layer_of, ProjectKind};
+use crate::{JobKind, QueuedJob, Runner};
+
+fn catch_up_pin(state_dir: &Path, job: &QueuedJob) -> Option<u64> {
+    let layer = project_layer_of(state_dir, Path::new(&job.root))?;
+    if layer.kind != ProjectKind::Overlay {
+        return None;
+    }
+    settled_pin(state_dir, Path::new(&layer.base), job.folder.as_deref())
+}
 
 fn still_needed(state: &ServiceState, runner: &Runner) -> bool {
     state.queue.has_runner(runner) || state.holds.iter().any(|(key, hold)| {
@@ -67,6 +78,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         push_queue_places(&shared);
         shared.job_line(&JobEvent::Start { kind: job.kind, root: job.root.clone() });
         job_gate_wait(&shared, &cancel);
+        let catch_up_over = (job.kind == JobKind::CatchUp).then(|| catch_up_pin(&shared.options.state_dir, &job));
         let outcome = catch_job_panic(&job, || {
             if cancel.load(Ordering::Acquire) { Ok(None) } else { run_job(&shared, &job) }
         });
@@ -87,6 +99,9 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             &finish_route(stopped.is_some(), state.cancelled(&job.id), state.base_moving.contains(&key), job.kind),
             outcome.is_ok(),
         );
+        if let (Some(pin), Some(hold)) = (catch_up_over, state.holds.get_mut(&key)) {
+            hold.catch_up_over = pin;
+        }
         let notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
         if owed {
             drop(state);

@@ -103,6 +103,10 @@ mod cold_build_knob_wait;
 mod discard_abandoned_root;
 mod ensure_outcome;
 mod ensure_root;
+mod failed_over;
+#[cfg(test)]
+mod failed_over_tests;
+mod settled_pin;
 mod finish_job;
 mod format_job_line;
 mod freshness_of;

@@ -1,12 +1,13 @@
 use std::path::Path;
 
+use super::failed_over::failed_over;
 use super::hold_key::HoldKey;
 use super::layers_to_catch_up::layers_to_catch_up;
-use super::open_layer_base::open_layer_base;
 use super::queue_catch_up::queue_catch_up;
 use super::read_layer_currency_in::read_layer_currency_in;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
+use super::settled_pin::settled_pin;
 use super::sync_hold::SyncHold;
 use crate::registry::list_project_layers;
 use crate::QueuedJob;
@@ -19,12 +20,9 @@ fn held(state: &ServiceState, key: &HoldKey) -> bool {
 pub(super) fn catch_up_layers_after(shared: &ServiceShared, job: &QueuedJob) {
     let base = HoldKey::of(Path::new(&job.root), job.folder.as_deref());
     let layers = list_project_layers(&shared.options.state_dir);
-    let pin = open_layer_base(&shared.options.state_dir, Path::new(&job.root), job.folder.as_deref())
-        .ok()
-        .and_then(|base| ::index::overlay::base_claim(base.as_ref()).ok())
-        .map(|claim| claim.pin);
+    let pin = settled_pin(&shared.options.state_dir, Path::new(&job.root), job.folder.as_deref());
     let failed = |key: &HoldKey| {
-        pin.is_some() && shared.lock().holds.get(key).is_some_and(|hold| hold.catch_up_failed_over == pin)
+        shared.lock().holds.get(key).is_some_and(|hold| failed_over(hold.catch_up_failed_over, pin))
     };
     let stale = |key: &HoldKey| {
         matches!(
@@ -39,12 +37,7 @@ pub(super) fn catch_up_layers_after(shared: &ServiceShared, job: &QueuedJob) {
             return;
         }
         match queue_catch_up(&mut state, key) {
-            Ok(_) => {
-                if let Some(hold) = state.holds.get_mut(key) {
-                    hold.catch_up_over = pin;
-                }
-                queued = true;
-            }
+            Ok(_) => queued = true,
             Err(error) => {
                 drop(state);
                 shared.log(&format!("could not queue the catch-up of {}: {error:?}", key.root));

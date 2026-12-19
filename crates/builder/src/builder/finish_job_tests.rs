@@ -62,6 +62,21 @@ fn a_catch_up_that_failed_for_good_is_owed_to_the_next_request_and_says_why() {
 }
 
 #[test]
+fn a_stopped_catch_up_without_writes_leaves_no_failed_revision() {
+    let (shared, _) = idle_shared("finish-stopped-catch-up");
+    let mut state = shared.lock();
+    let mut hold = Hold::opening(1);
+    hold.catch_up_over = Some(7);
+    hold.catch_up_failed_over = Some(6);
+    state.holds.insert(default_key("/r"), hold);
+    state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
+    let job = state.queue.lease_next().unwrap();
+    finish_job(&mut state, &job, Ok(None), Some("stopped"));
+    assert!(!state.holds[&default_key("/r")].catch_up_owed);
+    assert_eq!(state.holds[&default_key("/r")].catch_up_failed_over, None);
+}
+
+#[test]
 fn a_maintenance_job_with_no_waiter_leaves_no_step_outcome() {
     let (shared, _) = idle_shared("finish-maintenance-unwaited");
     let mut state = shared.lock();
