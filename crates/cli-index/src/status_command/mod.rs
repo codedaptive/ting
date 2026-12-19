@@ -9,6 +9,11 @@ mod collect_deferred_parts_tests;
 mod read_deferred_parts;
 mod status_part;
 mod with_build_facts;
+mod sidecar_presence;
+mod indexed_project_sidecar_presence;
+mod with_sidecar_presence;
+#[cfg(test)]
+mod with_sidecar_presence_tests;
 mod status_args;
 mod status_facts;
 mod parse_status_args;
