@@ -10,17 +10,21 @@ mod build_python_module_index;
 mod built_source_of;
 mod c_cpp_stdlib_headers;
 mod built_sources_of;
+mod declared_python_roots;
+mod declared_root_dir;
 mod declared_workspace_entry;
 mod extensions_for;
 mod find_source_for_emitted;
 mod indexed_spelling;
 mod indexed_target;
+mod ini_tables;
 mod is_esm_language;
 mod is_external_import;
 mod is_python_external_head;
 mod is_within_dir;
 mod lua_require_file;
 mod own_config_candidates;
+mod pytest_python_paths;
 mod python_module_at;
 mod python_module_index;
 mod python_module_under;
@@ -50,6 +54,14 @@ mod build_python_module_index_tests;
 mod built_sources_of_tests;
 #[cfg(test)]
 mod c_cpp_stdlib_headers_tests;
+#[cfg(test)]
+mod declared_python_roots_tests;
+#[cfg(test)]
+mod declared_root_dir_tests;
+#[cfg(test)]
+mod ini_tables_tests;
+#[cfg(test)]
+mod pytest_python_paths_tests;
 #[cfg(test)]
 mod extensions_for_tests;
 #[cfg(test)]
