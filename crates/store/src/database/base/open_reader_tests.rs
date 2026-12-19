@@ -126,7 +126,6 @@ mod integration {
         );
     }
 
-    // The Kit's connection switches this rollback-mode store to WAL so the reader can open it.
     #[test]
     fn zit_a_rollback_mode_store_at_the_current_version_opens() {
         let dir = TestDir::new("reader-rollback-store");
