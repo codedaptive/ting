@@ -592,8 +592,25 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
     - **No new reach.** Jin runs every test whose file is flagged, and every test that reaches a flagged file through
       its dependencies. It finds the second kind with `affected` on the flagged files (rule 48), so Ting adds no reach
       of its own.
-    - What counts as a read in each language, the flag's JSON key, and whether the text form of `files` shows it are
-      settled when the order is written.
+    - **The key is `readsEnv`,** on each entry of `files -j`, beside `isTest`. It is `true` when the scan found a read
+      in the file, `false` when the file is in a language listed below and the scan found none, and `null` for a file
+      in any other language, which the scan does not read. The text form of `files` does not show it.
+    - **What counts as a read** is a use of one of the names below in the file's code, written as the list writes it
+      or imported by that name. A name in a comment or a string does not count. A read made through an alias, a
+      helper or a library is found only where a file writes one of these names; a test reaches that file through
+      `affected`, as above.
+      - Rust: `env::var`, `env::var_os`, `env::vars` and `env::vars_os` from `std::env`, and the macros `env!` and
+        `option_env!`. A read whose variable is named by a string starting `CARGO_` does not count: cargo sets those
+        variables from the package and its build, so they do not change a test's outcome while its code stays the
+        same.
+      - Python: `os.environ`, `os.environb`, `os.getenv` and `os.getenvb`. Any use of `os.environ` counts, a write
+        included.
+      - Go: `os.Getenv`, `os.LookupEnv`, `os.Environ`, `os.ExpandEnv`, `syscall.Getenv` and `syscall.Environ`.
+      - JavaScript and TypeScript, JSX and TSX included: `process.env`, `import.meta.env`, `Deno.env` and `Bun.env`.
+      - Swift: `environment` on `ProcessInfo.processInfo` or another `ProcessInfo`, and `getenv`.
+
+      These are the languages of the test runners Jin drives (`cargo test`, `pytest`, `swift test` and `xcodebuild
+      test`, `go test`, `vitest`). Another language joins the list by a plain edit when Jin runs tests in it.
 
 ## Tool faults
 
