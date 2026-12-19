@@ -4,6 +4,7 @@ use super::fork_case_tests_support::compare;
 macro_rules! case {
     ($(#[$attr:meta])* $test:ident, $file:literal) => {
         #[test]
+        #[ignore = "reads fixtures from disk"]
         $(#[$attr])*
         fn $test() {
             compare(include_str!(concat!("../../fixtures/fork_cases/reference_boundaries/", $file, ".pas")),

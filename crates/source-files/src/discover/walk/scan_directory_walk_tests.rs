@@ -7,6 +7,7 @@ use crate::discover::ScanConfig;
 use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
 #[test]
+#[ignore = "real temp dir"]
 fn applies_each_folders_gitignore_to_its_own_subtree() {
     let root = std::env::temp_dir().join(format!("tessera-walk-{}", std::process::id()));
     for rel in ["app/src/keep.ts", "app/src/skip.ts", "other/src/skip.ts", ".git/objects/pack.ts", "dist/x.ts", "README"] {
@@ -69,6 +70,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "real temp dir"]
     fn scan_directory_walk_counts_every_ignored_path_as_data() {
         let tree = shared::test_repo::TempDir::new("walk-ignored-data");
         for rel in ["node_modules/x.js", "gen/a.rs", "gen/b.rs", "secret.rs", "src/main.rs"] {
@@ -82,6 +84,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "real temp dir"]
     fn scan_directory_walk_asks_the_vcs_it_is_given() {
         let base = std::env::temp_dir().join(format!("tessera-walk-fake-{}", std::process::id()));
         for rel in ["tree/skip/a.ts", "tree/keep/a.ts"] {

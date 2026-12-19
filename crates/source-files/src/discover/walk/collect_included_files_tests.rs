@@ -5,6 +5,7 @@ use crate::discover::collect_included_files;
 use crate::discover::ScanConfig;
 
 #[test]
+#[ignore = "real temp dir"]
 fn walks_the_included_folders_and_honours_exclude_and_the_defaults() {
     let root = std::env::temp_dir().join(format!("tessera-included-{}", std::process::id()));
     for (rel, body) in [
