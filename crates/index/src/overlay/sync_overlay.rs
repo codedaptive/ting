@@ -1,13 +1,16 @@
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
+use super::base_changed_paths::base_changed_paths;
 use super::folder_is_sparse::folder_is_sparse;
 use super::held_or_recorded::held_or_recorded;
+use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::layer_count_changes::layer_count_changes;
 use super::layer_candidates::layer_candidates;
 use super::overlay_snapshot::overlay_snapshot;
 use super::overlay_error::OverlayError;
 use super::read_held_paths::read_held_paths;
+use super::refresh_layer::refresh_layer;
 use super::scope_changes::scope_changes;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::engine::scope_digest;
@@ -38,24 +41,29 @@ pub(super) fn sync_overlay(
     let changes = layer_candidates(changes, held, scoped, sparseness, &holds);
     let files_per_batch = files_per_batch_or_cold(options.files_per_batch);
     let sync_options = IndexOptions { scan: Some(scan), git: None, job_step: true, files_per_batch, ..options.clone() };
+    let base_changed = base_changed_paths(
+        vcs,
+        folder,
+        handle.own_metadata(LAYER_BASE_COMMIT_KEY).map_err(OverlayError::Store)?.as_deref(),
+        base,
+    )
+    .map_err(OverlayError::Vcs)?;
     let result = sync_paths(folder, handle, &changes, &sync_options, None, &mut NoSearchSink, progress, cancel)
         .map_err(OverlayError::Store)?;
     if result.success && !result.cancelled {
+        let stamp = options.indexed_at.unwrap_or_else(now_ms);
+        refresh_layer(handle, folder, stamp, &base_changed, &|| Ok(())).map_err(OverlayError::Store)?;
         let (counts, removed) = layer_count_changes(sparseness, &stats);
         let mut metadata = vec![
             (OVERLAY_BUILD_KEY, ""),
+            (LAYER_BASE_COMMIT_KEY, base.0.as_str()),
             (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
             (INDEXED_DIRTY_PATHS_KEY, checkpoint.as_str()),
             (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
         ];
         metadata.extend(counts.iter().map(|(key, value)| (*key, value.as_str())));
         handle
-            .finish_index_job_removing(
-                &StoreBatch::default(),
-                &metadata,
-                removed,
-                options.indexed_at.unwrap_or_else(now_ms),
-            )
+            .finish_index_job_removing(&StoreBatch::default(), &metadata, removed, stamp)
             .map_err(OverlayError::Store)?;
     }
     Ok(result)

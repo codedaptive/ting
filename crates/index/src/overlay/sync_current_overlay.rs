@@ -9,6 +9,7 @@ use super::links_into::links_into;
 use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
+use super::refresh_layer::refresh_layer;
 use super::return_to_base::return_to_base;
 use super::returning_paths::returning_paths;
 use super::sync_overlay::sync_overlay;
@@ -20,12 +21,11 @@ use crate::{
 };
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{Revision, Vcs};
-use ::store::{IndexCompletion, OverlayBase, StateRead, Store, StoreBatch, StoreError};
+use ::store::{IndexCompletion, StateRead, Store, StoreBatch, StoreError};
 use ::watcher::project_index::project_scan_config;
 
 pub fn sync_current_overlay(
     handle: &Store,
-    base: &dyn OverlayBase,
     vcs: &dyn Vcs,
     root: &Path,
     paths: Option<&[String]>,
@@ -75,7 +75,7 @@ pub fn sync_current_overlay(
     let returning = returning_paths(
         &candidates,
         &mut |p| handle.file_by_path(p),
-        &mut |p| Ok(base.file_by_path(p)?.map(|r| r.content_hash)),
+        &mut |p| handle.base_file_hash(p),
         &|p, hash, stat| classify_path(root, p, Some(hash), stat, false, true) == PathChange::Unchanged,
     )
     .map_err(OverlayError::Store)?;
@@ -98,6 +98,8 @@ pub fn sync_current_overlay(
     let result = sync_paths(root, handle, &changes, &sync_options, None, &mut NoSearchSink, &mut |_| {}, None)
         .map_err(OverlayError::Store)?;
     if result.success && !result.cancelled {
+        let base_changed = returning.into_iter().collect();
+        refresh_layer(handle, root, stamp, &base_changed, &begin).map_err(OverlayError::Store)?;
         let metadata = [
             (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
             (INDEXED_DIRTY_PATHS_KEY, checkpoint.as_str()),

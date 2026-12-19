@@ -1,22 +1,15 @@
-//! SvelteKit page or layout component to its loader hooks (4fdda779 callback-synthesizer.ts:3705-3745).
-//!
-//! Direction page -> hook, so a loader's impact radius surfaces the page it feeds. Each `+page.svelte` or
-//! `+layout.svelte` links to the hooks of its sibling `+page`/`+layout` loader files, tried `.server.ts`,
-//! `.server.js`, `.ts`, `.js` in that order, each only when it is an indexed file.
-
-use std::collections::BTreeSet;
-
 use crate::synthesis::SynthesisGraph;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::{Edge, EdgeKind, Node, NodeKind, Provenance};
 
-/// Loader file suffixes in the fork's order (callback-synthesizer.ts:3719).
-const LOADER_EXTENSIONS: [&str; 4] = [".server.ts", ".server.js", ".ts", ".js"];
+pub(super) const LOADER_EXTENSIONS: [&str; 4] = [".server.ts", ".server.js", ".ts", ".js"];
 
 pub fn sveltekit_load_edges(_graph: &dyn SynthesisGraph, ctx: &dyn ResolutionContext) -> Vec<Edge> {
-    let all_files: BTreeSet<String> = ctx.get_all_files().into_iter().collect();
+    let mut files = ctx.get_all_files();
+    files.sort_unstable();
+    files.dedup();
     let mut edges = Vec::new();
-    for file in &all_files {
+    for file in &files {
         let Some(stem) = route_file_stem(file) else {
             continue;
         };
@@ -25,7 +18,7 @@ pub fn sveltekit_load_edges(_graph: &dyn SynthesisGraph, ctx: &dyn ResolutionCon
         };
         for ext in LOADER_EXTENSIONS {
             let loader_file = format!("{stem}{ext}");
-            if !all_files.contains(&loader_file) {
+            if !ctx.is_indexed_file(&loader_file) {
                 continue;
             }
             for hook in ctx.get_nodes_in_file(&loader_file).into_iter().filter(is_hook) {
@@ -48,9 +41,7 @@ pub fn sveltekit_load_edges(_graph: &dyn SynthesisGraph, ctx: &dyn ResolutionCon
     edges
 }
 
-/// `<dir>/+page` or `<dir>/+layout` for a file matching `(.*/)(\+(?:page|layout))\.svelte$`, else None
-/// (callback-synthesizer.ts:3713-3716).
-fn route_file_stem(file: &str) -> Option<&str> {
+pub(super) fn route_file_stem(file: &str) -> Option<&str> {
     let stem = file.strip_suffix(".svelte")?;
     ["/+page", "/+layout"].iter().any(|tail| stem.ends_with(tail)).then_some(stem)
 }
