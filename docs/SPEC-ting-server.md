@@ -563,3 +563,40 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
       level or a placed test means, stay with each caller.
     - A change to what the crate answers is a change to this rule. Jin links it at a Ting release and moves to a
       newer one when it chooses.
+
+## Tool faults
+
+74. **Ting logs each of its tool faults** (Bob, house rule 3, creator #27986: "Every tool fault is logged
+    automatically: one line with tool, version, reason, folder and minutes lost, in one shared log"; Orc-Ting,
+    2026-12-18, #28565). Ting's tool faults are the ones listed below, each with its reason word. A new one is a
+    change to this rule.
+    - **The line.** The Ting process that meets the fault (the server, a builder process, the watchdog or a command)
+      appends one JSON line:
+      `{"time":"<UTC RFC 3339, seconds>","tool":"ccting","version":"<Ting's version>","reason":"<word>","folder":"<the root the call or job was for, absolute>","minutes_lost":M}`.
+      M is a number with two decimals. For a fault of the server as a whole, `folder` is the state directory.
+    - **The faults, and the minutes each lost:**
+      - `job-deadline`: a builder job passed its deadline and was stopped (rule 10). M is the minutes it ran.
+      - `status-deadline`: `status` left out what it did not read in time (rule 10). M is the time it took.
+      - `not-ready`: a call got guidance in place of its result because its index or layer could not answer yet:
+        rule 39's building note, its queued form included, or a layer whose catch-up did not finish within the
+        call's bound (rule 11, No mixed revisions). M is the call's time from its receipt to its answer.
+      - `unreachable`: a command or `serve --mcp` could neither reach nor start the server (rule 44). M is the
+        time it spent trying.
+      - `wedged`: the watchdog ended a server that had stopped answering (`CCTING_NO_WATCHDOG` turns it off). M is
+        the time the server went unanswered.
+      - `dead-process`: Ting found state left by a process that no longer runs, and cleared it: a `server.pid` or
+        `builder.pid` naming no live process (rule 44), or the jobs of a builder process that ended while they
+        ran, which are cut short (rules 9 and 56). There is one line for each file or job. M is a job's minutes
+        run, and 0 for a file.
+    - **The file.** `CCTING_FAULT_LOG`, set to an absolute path, names it. Otherwise it is `faults.jsonl` in the
+      state directory, beside `savings.jsonl` (rule 28), so a test run that sets `CCTING_STATE_DIR` never writes
+      the user's log. The folder is made if missing. Ting bounds its own file as rule 28 bounds `savings.jsonl`
+      (16 MiB, one older file, `faults.jsonl.1`). A file the variable names is kept by that log's owner, and Ting
+      never moves or cuts it.
+    - **Logging never stops work.** Each line is appended in one write, so lines from several processes never
+      interleave. A line that cannot be written is dropped, with no retry, message or delay, and the call or job
+      goes on as the rule for its fault says.
+    - **The shared log is Dan's.** Its path and line form are not yet defined. When they are, the variable points
+      Ting at that file. If Dan's line form differs from this one, Ting writes Dan's, and that is a change to this
+      rule. Reading the log, reporting a reason that comes back, and the daily table are the log owner's, not
+      Ting's.
