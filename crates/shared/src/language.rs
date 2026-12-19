@@ -47,3 +47,9 @@ string_enum! {
         Unknown => "unknown",
     }
 }
+
+impl Default for Language {
+    fn default() -> Self {
+        Language::Unknown
+    }
+}
