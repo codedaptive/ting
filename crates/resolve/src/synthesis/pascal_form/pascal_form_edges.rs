@@ -1,27 +1,15 @@
-//! Delphi unit to form edges (4fdda779 callback-synthesizer.ts:3659-3688).
-//!
-//! A form unit `UFRMAbout.pas` owns its form definition `UFRMAbout.dfm` (VCL) or `.fmx` (FireMonkey), paired by
-//! path and wired by the `{$R *.dfm}` directive rather than a `uses` clause. The edge keeps a form used only as a
-//! form definition from looking orphaned, and lets an edit to the form reach its unit.
-
-use std::collections::HashSet;
-
 use crate::synthesis::SynthesisGraph;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::{Edge, EdgeKind, NodeKind, Provenance};
 
-/// One `references` edge from each indexed `.pas` unit's file node to the file node of its same-path `.dfm` or
-/// `.fmx` form (4fdda779:3666-3688).
 pub fn pascal_form_edges(_graph: &dyn SynthesisGraph, ctx: &dyn ResolutionContext) -> Vec<Edge> {
-    let files = ctx.get_all_files();
-    let indexed: HashSet<&str> = files.iter().map(String::as_str).collect();
     let mut edges = Vec::new();
-    for form in &files {
-        let Some(unit) = unit_path(form).filter(|unit| indexed.contains(unit.as_str())) else {
+    for form in ctx.get_all_files() {
+        let Some(unit) = unit_path(&form).filter(|unit| ctx.is_indexed_file(unit)) else {
             continue;
         };
         let file_node = |path: &str| ctx.get_nodes_in_file(path).into_iter().find(|n| n.kind == NodeKind::File);
-        let (Some(form_node), Some(unit_node)) = (file_node(form), file_node(&unit)) else {
+        let (Some(form_node), Some(unit_node)) = (file_node(&form), file_node(&unit)) else {
             continue;
         };
         edges.push(Edge {
