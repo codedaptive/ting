@@ -94,6 +94,10 @@ mod resend_asks;
 mod run_builder;
 mod running_builder;
 mod schedule_restart;
+#[cfg(unix)]
+mod server_gone;
+#[cfg(all(test, unix))]
+mod server_gone_tests;
 mod server_pid_value;
 mod spawn_builder;
 mod start_service;

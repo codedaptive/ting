@@ -3,13 +3,7 @@
 use ::source_files::SourceStat;
 use ::store::{Store, StoreBatch, StoreError};
 
-/// Record the stat used by the pre-filter without replacing any extraction rows or other file metadata
-/// (`4fdda779`, `src/extraction/index.ts`:4029-4032). Missing records are skipped. All remaining records are written
-/// in one transaction; an empty list or one with no remaining records writes nothing. The fork commits each
-/// refresh separately and checks WAL backpressure between commits (:4033-4039); this single transaction has no
-/// between-commit point. On an overlay write handle the record is written to the overlay as its stat record, so the
-/// base's content at the path stays visible and the base is not written. Returns the number of file records written.
-pub(super) fn refresh_stats(store: &Store, stats: &[(String, SourceStat)]) -> Result<usize, StoreError> {
+pub(super) fn refresh_stats(store: &Store, stats: &[(String, SourceStat)], indexed_at: i64) -> Result<usize, StoreError> {
     let mut records = Vec::with_capacity(stats.len());
     for (path, stat) in stats {
         let Some(mut record) = store.file_by_path(path)? else {
@@ -17,6 +11,7 @@ pub(super) fn refresh_stats(store: &Store, stats: &[(String, SourceStat)]) -> Re
         };
         record.size = stat.size;
         record.modified_at = stat.modified_at;
+        record.indexed_at = indexed_at;
         records.push(record);
     }
     if records.is_empty() {
