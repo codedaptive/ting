@@ -32,6 +32,7 @@ pub mod id_file;
 pub mod indexes_path;
 pub mod is_stale;
 pub mod lookup_target;
+pub mod marked_stale;
 pub mod moved_files;
 pub mod not_found;
 pub mod revision_move;
@@ -60,6 +61,7 @@ pub use id_file::id_file;
 pub use indexes_path::{indexes_path, NOT_INDEXED};
 pub use is_stale::is_stale;
 pub use lookup_target::lookup_target;
+pub use marked_stale::marked_stale;
 pub use moved_files::moved_files;
 pub use not_found::not_found;
 pub use revision_move::RevisionMove;
@@ -78,6 +80,8 @@ mod bytes_hash_tests;
 mod candidates_json_tests;
 #[cfg(test)]
 mod catch_up_tests;
+#[cfg(test)]
+mod marked_stale_tests;
 #[cfg(test)]
 mod moved_files_tests;
 #[cfg(test)]
