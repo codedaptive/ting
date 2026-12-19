@@ -46,6 +46,7 @@ pub(super) mod supports_cold_resolved_write;
 pub(super) mod upsert_metadata;
 pub(super) mod write_batch;
 pub(super) mod write_batch_with_metadata;
+pub(super) mod write_cold_batch;
 pub(super) mod write_cold_resolved;
 pub(super) mod write_rows;
 pub use batch_report::BatchReport;
@@ -111,6 +112,8 @@ mod retryable_receiver_rows_tests;
 mod set_metadata_tests;
 #[cfg(test)]
 mod write_batch_with_metadata_tests;
+#[cfg(test)]
+mod write_cold_batch_tests;
 #[cfg(test)]
 mod write_cold_resolved_tests;
 #[cfg(test)]
