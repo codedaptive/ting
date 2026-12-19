@@ -10,5 +10,4 @@ pub(super) struct OpenProject {
     pub(super) handle: Arc<dyn ProjectHandle>,
     pub(super) used_at: Instant,
     pub(super) pinned: bool,
-    pub(super) hook_pending: bool,
 }

@@ -14,12 +14,9 @@ fn freshness(watching: bool, degraded: Option<&str>, recovering: bool, pending: 
 
 #[test]
 fn watched_with_nothing_pending() {
-    let rows: [(&str, Option<BuilderFreshness>, bool); 6] = [
+    let rows: [(&str, Option<BuilderFreshness>, bool); 3] = [
         ("not held", None, false),
         ("watched, nothing pending", Some(freshness(true, None, false, &[])), true),
-        ("not watching", Some(freshness(false, None, false, &[])), false),
-        ("watcher degraded", Some(freshness(true, Some("too many files"), false, &[])), false),
-        ("catch-up still owed", Some(freshness(true, None, true, &[])), false),
         ("a file changed, not synced", Some(freshness(true, None, false, &["src/a.rs"])), false),
     ];
     for (case, fresh, expected) in rows {

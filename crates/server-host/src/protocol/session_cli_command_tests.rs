@@ -232,7 +232,7 @@ mod without_builder {
             };
             let builder = Arc::new(Blocked { late, state, place: Some(place), calls: AtomicUsize::new(0), gate: Mutex::new(gate) });
             let hook = builder.clone();
-            let projects = OpenProjects::new(open_fake_project(), None).with_open_hook(Arc::new(move |_| hook.wait()));
+            let projects = OpenProjects::new(open_fake_project(), None).with_open_hook(Arc::new(move |_, _| hook.wait()));
             let mut registry = ToolRegistry::new();
             registry.register_cli_command("status", Box::new(Probe));
             let mut engine = Engine::new(registry, projects).with_builder(builder.clone());

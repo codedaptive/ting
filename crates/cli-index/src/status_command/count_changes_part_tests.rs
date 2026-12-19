@@ -67,3 +67,60 @@ fn count_changes_part_uses_the_watch_only_at_the_recorded_commit() {
         assert_eq!(counts, expected_counts, "{case}");
     }
 }
+
+mod integration {
+    use super::{count_changes_part, PendingChangeCounts, Watch};
+    use ::index::{index_repo, IndexOptions, NoSearchSink};
+    use ::repo_state::{index_settled, SCOPE_DIGEST_KEY};
+    use ::shared::git::default_vcs;
+    use ::shared::test_repo::{init_repo, TempDir};
+    use ::source_files::ScanConfig;
+    use ::store::location::database_path;
+    use ::store::schema::INDEXED_AT_COMMIT_KEY;
+    use ::store::Store;
+
+    #[test]
+    fn quiet_watch_skips_only_for_a_settled_git_index() {
+        let dir = TempDir::new("status-quiet-watch");
+        let root = init_repo(&dir.path);
+        let store = Store::open_writer(&database_path(&root)).unwrap();
+        let vcs = default_vcs();
+        let scan = ScanConfig::default();
+        let options = IndexOptions {
+            threads: 1,
+            git: Some(&vcs),
+            scan: Some(scan.clone()),
+            ..Default::default()
+        };
+        assert!(index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None)
+            .unwrap()
+            .success);
+        let recorded = store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().unwrap();
+        let quiet = Watch { quiet: true, paths: Some(vec![]) };
+        let counted = PendingChangeCounts { modified: 1, ..Default::default() };
+        let run = || {
+            let mut call = None;
+            let counts = count_changes_part(
+                Some(&quiet),
+                &root,
+                &vcs,
+                &root,
+                Some(&recorded),
+                || index_settled(&store, &vcs, &root, &scan),
+                |watched| {
+                    call = Some(watched.map(<[String]>::to_vec));
+                    Ok(counted)
+                },
+            )
+            .unwrap();
+            (call, counts)
+        };
+
+        assert_eq!(run(), (None, PendingChangeCounts::default()), "settled");
+        store.begin_index_job(1).unwrap();
+        assert_eq!(run(), (Some(None), counted), "incomplete");
+        store.finish_index_job(&Default::default(), &[], 2).unwrap();
+        store.set_metadata(SCOPE_DIGEST_KEY, "changed", 3).unwrap();
+        assert_eq!(run(), (Some(None), counted), "changed scope");
+    }
+}

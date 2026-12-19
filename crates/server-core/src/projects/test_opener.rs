@@ -72,7 +72,12 @@ pub(super) fn stamped_projects(
 ) -> super::OpenProjects {
     super::OpenProjects::new(counting_opener(counts), None)
         .with_project_stamp(Arc::new(move |_, _| stamp.lock().unwrap().clone()))
-        .with_open_hook(Arc::new(move |_| {
+        .with_open_hook(Arc::new(move |_, _| {
             hooks.fetch_add(1, Ordering::SeqCst);
         }))
+}
+
+pub fn counting_status_opener(counts: Arc<Counts>) -> super::StatusOpener {
+    let open = counting_opener(counts);
+    Arc::new(move |root, _| open(root))
 }

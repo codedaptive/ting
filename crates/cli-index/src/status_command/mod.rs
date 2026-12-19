@@ -25,7 +25,7 @@ mod skips_change_count_tests;
 mod status_part;
 mod with_build_facts;
 mod sidecar_presence;
-mod indexed_project_sidecar_presence;
+mod status_project_sidecar_presence;
 mod with_sidecar_presence;
 #[cfg(test)]
 mod with_sidecar_presence_tests;

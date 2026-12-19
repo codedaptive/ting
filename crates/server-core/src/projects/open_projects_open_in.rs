@@ -21,17 +21,15 @@ impl OpenProjects {
         let mut table = self.unfenced_table(&id.0, id.1.as_deref())?;
         let mut hook_ran = false;
         loop {
-            if let (Some(hook), None, false) = (&self.open_hook, &id.1, hook_ran) {
+            if let (Some(hook), false) = (&self.open_hook, hook_ran) {
                 let due = table
                     .rows
-                    .iter_mut()
+                    .iter()
                     .find(|row| row.root == id.0 && row.folder == id.1)
-                    .is_none_or(|row| {
-                        std::mem::take(&mut row.hook_pending) || row.stamp != stamp
-                    });
+                    .is_none_or(|row| row.stamp != stamp);
                 if due {
                     drop(table);
-                    hook(&id.0);
+                    hook(&id.0, id.1.as_deref());
                     hook_ran = true;
                     table = self.unfenced_table(&id.0, id.1.as_deref())?;
                 }
@@ -48,7 +46,6 @@ impl OpenProjects {
                 handle: handle.clone(),
                 used_at: Instant::now(),
                 pinned: false,
-                hook_pending: false,
             });
             self.changed.notify_all();
             return Ok(handle);

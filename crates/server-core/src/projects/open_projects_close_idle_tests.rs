@@ -1,5 +1,5 @@
 // codechi:test rit
-use super::test_opener::{counting_opener, counting_opener_in, Counts};
+use super::test_opener::{counting_opener, counting_status_opener, counting_opener_in, Counts};
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -165,5 +165,40 @@ fn zut_project_pin_no_check_still_closes_an_idle_row() {
     drop(table.open(&tmp.path).unwrap());
     assert_eq!(table.close_idle(Instant::now() + Duration::from_secs(60)), vec![root]);
     assert!(table.roots().is_empty());
+    assert_eq!(counts.get(), (1, 1));
+}
+
+#[test]
+fn idle_status_closes_only_after_its_reader_leaves_without_releasing_a_root() {
+    let counts = Arc::new(Counts::default());
+    let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::ZERO))
+        .with_status_opener(counting_status_opener(counts.clone()))
+        .with_release_hook_in(Arc::new(|_, _| panic!()));
+    let reader = table.open_status_in(std::path::Path::new("/status"), None).unwrap();
+    assert!(table.close_idle(Instant::now()).is_empty());
+    drop(reader);
+    assert_eq!(counts.get(), (1, 0));
+    assert!(table.close_idle(Instant::now()).is_empty());
+    assert_eq!(counts.get(), (1, 1));
+}
+
+#[test]
+fn idle_status_without_a_tool_row_respects_the_root_pin() {
+    let counts = Arc::new(Counts::default());
+    let table = Arc::new(OpenProjects::new(counting_opener(Arc::default()), Some(Duration::ZERO))
+        .with_status_opener(counting_status_opener(counts.clone())));
+    let weak = Arc::downgrade(&table);
+    let pinned = Arc::new(AtomicBool::new(true));
+    let check = pinned.clone();
+    assert!(table.set_pin_check(Arc::new(move |root| {
+        assert!(weak.upgrade().unwrap().table.try_lock().is_ok());
+        assert!(root.ends_with("status"));
+        check.load(Ordering::SeqCst)
+    })));
+    drop(table.open_status_in(std::path::Path::new("/status"), None).unwrap());
+    table.close_idle(Instant::now());
+    assert_eq!(counts.get(), (1, 0));
+    pinned.store(false, Ordering::SeqCst);
+    table.close_idle(Instant::now());
     assert_eq!(counts.get(), (1, 1));
 }

@@ -1,5 +1,5 @@
 // codechi:test rit
-use super::test_opener::{counting_opener, Counts};
+use super::test_opener::{counting_opener, counting_status_opener, Counts};
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -81,4 +81,19 @@ fn zut_project_pin_next_due_without_a_check_still_uses_the_oldest_row() {
     let used = Instant::now();
     table.table.lock().unwrap().rows[0].used_at = used;
     assert_eq!(table.next_due(&table.table.lock().unwrap()), Some(used + Duration::from_secs(60)));
+}
+
+#[test]
+fn the_oldest_status_open_can_be_due_before_a_tool_row() {
+    let idle = Duration::from_secs(60);
+    let projects = OpenProjects::new(counting_opener(Arc::default()), Some(idle))
+        .with_status_opener(counting_status_opener(Arc::default()));
+    let root = std::path::Path::new("/status");
+    drop(projects.open_status_in(root, None).unwrap());
+    drop(projects.open_in(root, None).unwrap());
+    let mut table = projects.table.lock().unwrap();
+    let used = Instant::now();
+    table.status[0].used_at = used;
+    table.rows[0].used_at = used + idle;
+    assert_eq!(projects.next_due(&table), Some(used + idle));
 }

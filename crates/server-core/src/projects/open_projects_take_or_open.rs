@@ -8,7 +8,6 @@ pub(super) enum TakeOrOpen<'a> {
     Got {
         table: MutexGuard<'a, ProjectTable>,
         handle: Arc<dyn ProjectHandle>,
-        hook_pending: bool,
     },
 }
 
@@ -34,7 +33,6 @@ impl OpenProjects {
                     return Ok(TakeOrOpen::Got {
                         table,
                         handle: row.handle,
-                        hook_pending: row.hook_pending,
                     });
                 }
                 replaced = Some(row);
@@ -43,7 +41,6 @@ impl OpenProjects {
                 return Ok(TakeOrOpen::Got {
                     table,
                     handle,
-                    hook_pending: true,
                 });
             }
             if table.opening.contains(id) {

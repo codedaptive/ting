@@ -14,15 +14,15 @@ mod open_projects_new;
 mod open_projects_next_due;
 mod open_projects_open;
 mod open_projects_open_in;
+mod open_projects_open_status_in;
+#[cfg(test)]
+mod open_projects_open_status_in_tests;
 mod open_projects_open_index_reader_in;
 #[cfg(test)]
 mod open_projects_open_index_reader_in_tests;
 mod open_projects_is_fenced_in;
 #[cfg(test)]
 mod open_projects_is_fenced_in_tests;
-mod open_projects_peek_in;
-#[cfg(test)]
-mod open_projects_peek_in_tests;
 mod open_projects_release;
 mod open_projects_release_fenced_in;
 mod open_projects_release_in;
@@ -42,8 +42,21 @@ mod project_idle_env;
 pub mod project_idle_timeout;
 mod project_opener;
 mod project_opener_in;
+mod open_projects_retire_status;
+mod open_projects_with_status_opener;
+mod open_projects_with_status_read_bound;
+mod open_status_project;
 mod project_stamp;
+mod project_id;
 mod project_table;
+mod status_project_handle;
+mod status_open_is_idle_and_unused;
+mod status_opener;
+mod status_project;
+pub use open_status_project::open_status_project;
+pub use status_opener::StatusOpener;
+pub use status_project::StatusProject;
+mod status_open;
 pub mod spawn_idle_closer;
 pub use fake_project::FakeProject;
 pub use index_reader_opener::IndexReaderOpener;

@@ -27,7 +27,7 @@ fn only_an_open_of_the_same_root_waits_for_the_first_handle() {
         }),
         None,
     )
-    .with_open_hook(Arc::new(move |root| hook.send(root.to_owned()).unwrap()));
+    .with_open_hook(Arc::new(move |root, _| hook.send(root.to_owned()).unwrap()));
 
     std::thread::scope(|scope| {
         let first = scope.spawn(|| projects.open_in(&a, None).unwrap());

@@ -36,8 +36,8 @@ fn status_deadline_fence_and_late_open() {
         let (gate, wait) = mpsc::channel::<()>();
         let wait = Mutex::new(wait);
         let projects = Arc::new(OpenProjects::new(open_fake_project(), None)
-            .with_open_hook(Arc::new(move |_| { hooks.fetch_add(1, Ordering::SeqCst); }))
-            .with_opener_in(Arc::new(move |path, _| {
+            .with_open_hook(Arc::new(move |_, _| { hooks.fetch_add(1, Ordering::SeqCst); }))
+            .with_status_opener(Arc::new(move |path, _| {
                 named.fetch_add(1, Ordering::SeqCst);
                 let _ = wait.lock().unwrap().recv();
                 open_fake_project()(path)
@@ -122,7 +122,7 @@ fn status_deadline_reports_available_metadata_when_open_is_late() {
     for (available, json) in [(true, false), (true, true), (false, false), (false, true)] {
         let (gate, wait) = mpsc::channel::<()>();
         let wait = Mutex::new(wait);
-        let projects = OpenProjects::new(open_fake_project(), None).with_opener_in(Arc::new(move |path, _| {
+        let projects = OpenProjects::new(open_fake_project(), None).with_status_opener(Arc::new(move |path, _| {
             let _ = wait.lock().unwrap().recv();
             open_fake_project()(path)
         }));
@@ -179,7 +179,18 @@ mod integration {
     use store::Store;
     use tool_support::project::{open_indexed_project, open_indexed_project_in};
 
-    /// A project of one source file, indexed in its default index folder.
+    #[test]
+    fn status_opens_a_plain_index_and_reports_a_missing_one() {
+        use server_core::projects::open_status_project;
+
+        let dir = indexed();
+        let project = open_status_project(&dir.path, &[], None, None).unwrap();
+        assert!(project.store.write_count().unwrap() > 0);
+        let missing = TempDir::new("missing-status-index");
+        let error = open_status_project(&missing.path, &[], None, None).err().unwrap();
+        assert!(error.starts_with("Could not open the Ting database at"), "{error}");
+    }
+
     fn indexed() -> TempDir {
         let dir = TempDir::new("status-cli-command");
         index_at(&dir, &database_path(&dir.path));
@@ -212,11 +223,8 @@ mod integration {
     use server_core::protocol::{LayerState, QueuePlace};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    fn answer_with_state(
-        root: &Path, args: &[&str], folder: Option<&str>, layer_state: Option<LayerState>,
-        queue_place: Option<QueuePlace>, fenced: bool,
-    ) -> CliCommandAnswer {
-        let request = CliCommandRequest {
+    fn status_request(root: &Path, args: &[&str], folder: Option<&str>) -> CliCommandRequest {
+        CliCommandRequest {
             command: "status".into(),
             args: args.iter().map(|arg| arg.to_string()).collect(),
             launch_dir: root.to_path_buf(),
@@ -226,12 +234,19 @@ mod integration {
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
             env: Default::default(),
             stdin: None,
-        };
+        }
+    }
+
+    fn answer_with_state(
+        root: &Path, args: &[&str], folder: Option<&str>, layer_state: Option<LayerState>,
+        queue_place: Option<QueuePlace>, fenced: bool,
+    ) -> CliCommandAnswer {
+        let request = status_request(root, args, folder);
         let hooks = Arc::new(AtomicUsize::new(0));
         let recorded = hooks.clone();
         let projects = OpenProjects::new(Arc::new(open_indexed_project), None)
             .with_opener_in(Arc::new(|root, name| open_indexed_project_in(root, Some(name))))
-            .with_open_hook(Arc::new(move |_| { recorded.fetch_add(1, Ordering::SeqCst); }));
+            .with_open_hook(Arc::new(move |_, _| { recorded.fetch_add(1, Ordering::SeqCst); }));
         let projects = Arc::new(projects);
         let answer = || StatusCliCommand::default().answer(&CliCommandCall {
             request: &request,
@@ -248,6 +263,54 @@ mod integration {
         let answer = if fenced { projects.release_fenced_in(root, folder, answer) } else { answer() };
         assert_eq!(hooks.load(Ordering::SeqCst), 0);
         answer
+    }
+
+    #[test]
+    fn status_reads_in_full_during_a_shared_open() {
+        use server_core::deadline::{resolve_status_deadline, Clock, Deadline};
+        use std::sync::{mpsc, Mutex};
+        use std::time::Instant;
+
+        struct RealClock;
+        impl Clock for RealClock {
+            fn now(&self) -> Instant {
+                Instant::now()
+            }
+        }
+
+        let dir = indexed();
+        let root = &dir.path;
+        let (entered, ready) = mpsc::channel();
+        let (release, wait) = mpsc::channel::<()>();
+        let wait = Mutex::new(wait);
+        let opens = AtomicUsize::new(0);
+        let projects = Arc::new(OpenProjects::new(Arc::new(move |root| {
+            if opens.fetch_add(1, Ordering::SeqCst) == 0 {
+                entered.send(()).unwrap();
+                let _ = wait.lock().unwrap().recv();
+            }
+            open_indexed_project(root)
+        }), None));
+        std::thread::scope(|scope| {
+            scope.spawn(|| projects.open_in(root, None).unwrap());
+            ready.recv_timeout(std::time::Duration::from_secs(30)).unwrap();
+            let answer = StatusCliCommand.answer(&CliCommandCall {
+                request: &status_request(root, &[], None),
+                index_root: root.to_path_buf(),
+                projects: projects.clone(),
+                layer_state: None,
+                queue_place: None,
+                rebuild_in_progress: false,
+                fresh_sync: None,
+                savings: None,
+                deadline: Deadline::after(Arc::new(RealClock), resolve_status_deadline(None)),
+                not_read_in_time: vec![],
+            });
+            release.send(()).unwrap();
+            assert_eq!(answer.exit_code, 0, "{answer:?}");
+            assert!(!answer.stdout.contains("Not read in time"), "{answer:?}");
+            assert!(answer.stdout.contains("Index Statistics:"), "{answer:?}");
+        });
     }
 
     #[test]

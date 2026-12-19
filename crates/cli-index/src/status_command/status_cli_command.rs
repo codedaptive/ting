@@ -15,7 +15,7 @@ use super::render_unread_index::render_unread_index;
 use ::server_core::deadline::spawn_read;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use ::store::location::index_dir_in;
-use ::tool_support::project::with_indexed_project;
+use ::server_core::projects::{project_as_any, StatusProject};
 use std::io::Write;
 use std::sync::Arc;
 use super::status_metadata_read::StatusMetadataRead;
@@ -106,15 +106,16 @@ pub(super) fn report(
         if building && !is_initialized_in(&path, folder) {
             return Err(OpenFailure::Building);
         }
-        let handle = match projects.peek_in(&path, folder) {
+        let handle = match projects.open_status_in(&path, folder) {
             Ok(Some(handle)) => handle,
             Ok(None) => return Err(OpenFailure::Fenced),
             Err(_) if building => return Err(OpenFailure::Building),
             Err(error) => return Err(OpenFailure::Error(error)),
         };
-        let read = with_indexed_project(handle.as_ref(), |project| read_facts(project, &path, folder))
+        let read = project_as_any(handle.as_ref()).downcast_ref::<StatusProject>()
             .ok_or_else(|| format!("the project at {} is not an indexed project", path.display()))
-            .map_err(OpenFailure::Error)??;
+            .map_err(OpenFailure::Error)
+            .and_then(|project| read_facts(project, &path, folder))?;
         Ok((handle, read))
     });
     let (handle, read) = match call.deadline.wait_for(&project) {
