@@ -25,7 +25,7 @@ pub(super) fn facts() -> StatusFacts {
         last_indexed_ms: None,
         nodes_by_kind: vec![("function".into(), 3)],
         files_by_language: vec![("rust".into(), 2)],
-        changes: PendingChangeCounts::default(), search_sidecar: true,
+        changes: PendingChangeCounts::default(), search_sidecar_present: true,
         rebuild_in_progress: false, mismatch: None, current_extraction_version: 28,
         version: "1.6.2".into(),
         layer_states: vec![layer("/repo/.ccting/ccting.db", Some("abc"), 4)],
@@ -215,7 +215,7 @@ fn rit_mismatch_warns_which_worktree_owns_the_index() {
 
 #[test]
 fn no_sidecar_has_explicit_limited_search_label() {
-    let mut f = facts(); f.search_sidecar = false;
+    let mut f = facts(); f.search_sidecar_present = false;
     assert!(render(&f).contains("  Backend:   PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)\n"));
 }
 

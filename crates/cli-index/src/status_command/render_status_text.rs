@@ -72,7 +72,7 @@ fn write_statistics(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io:
     if facts.wal_bytes > 0 {
         write_wal(facts, g, out)?;
     }
-    writeln!(out, "  Backend:   {}", c.paint(c.green, backend_label(facts.search_sidecar)))?;
+    writeln!(out, "  Backend:   {}", c.paint(c.green, backend_label(facts.search_sidecar_present)))?;
     writeln!(out, "  Journal:   {}", c.paint(c.green, "wal"))?;
     writeln!(out)
 }
