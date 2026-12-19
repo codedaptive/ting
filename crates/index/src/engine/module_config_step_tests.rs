@@ -49,7 +49,9 @@ mod integration {
                 marks += 1;
                 Ok(())
             });
-            assert_eq!(returned.unwrap(), changed, "{name}");
+            let (moved, snapshot) = returned.unwrap();
+            assert_eq!(moved, changed, "{name}");
+            assert_eq!(snapshot.is_some(), resolve, "{name}: the step's snapshot goes to the finish");
             assert_eq!(marks, usize::from(changed), "{name}: the mark is asked for before a reopen write only");
             assert_eq!(store.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref() == Some("1"), synthesis, "{name}");
             assert_eq!(store.metadata(MODULE_CONFIG_METADATA_KEY).unwrap().as_deref(), stored, "{name}: snapshot untouched");

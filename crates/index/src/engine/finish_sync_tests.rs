@@ -107,7 +107,8 @@ mod integration {
                 (NOT_INDEXED_IGNORED_DATA_KEY, "5".to_string()),
             ];
             let not_indexed = counted.then_some(&not_indexed);
-            finish_sync(&run, full, git, &result, marked, owed, not_indexed).unwrap();
+            let step_snapshot = resolve.then_some(r#"{"tsconfig.json":"absent"}"#);
+            finish_sync(&run, full, git, &result, marked, owed, not_indexed, step_snapshot).unwrap();
             assert_eq!(store.revision().unwrap() != revision, moved, "{name}: only a write moves the revision");
             assert_eq!(store.completion().unwrap(), completion, "{name}");
             assert_eq!(store.write_count().unwrap(), count, "{name}");

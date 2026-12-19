@@ -43,3 +43,32 @@ fn pre_install_buffer_delivers_what_the_watcher_saw_before_install_once() {
         assert_eq!(buffer.drain(), None, "{name}: replayed once");
     }
 }
+
+#[test]
+fn pre_install_buffer_holds_a_buffered_burst_until_install_settles_its_replay() {
+    use super::pre_install_replay::PreInstallReplay;
+    use std::sync::Arc;
+
+    let rows: [(&str, Vec<PreInstallReplay>, PreInstallReplay); 3] = [
+        ("the replay job install queued", vec![PreInstallReplay::Job("job-1".into())], PreInstallReplay::Job("job-1".into())),
+        (
+            "the first settle stands: a stop after install does not undo it",
+            vec![PreInstallReplay::Job("job-1".into()), PreInstallReplay::Lost("stopped".into())],
+            PreInstallReplay::Job("job-1".into()),
+        ),
+        ("an open that stopped before install", vec![PreInstallReplay::Lost("stopped".into())], PreInstallReplay::Lost("stopped".into())),
+    ];
+    for (name, settles, expected) in rows {
+        let buffer = Arc::new(PreInstallBuffer::default());
+        assert!(buffer.offer(&changes(&[], &["src/a.rs"], &[], false)), "{name}");
+        let waiter = {
+            let buffer = buffer.clone();
+            std::thread::spawn(move || buffer.wait_settled())
+        };
+        for settle in settles {
+            buffer.settle(settle);
+        }
+        assert_eq!(waiter.join().unwrap(), expected, "{name}");
+        assert!(!buffer.offer(&changes(&[], &["src/late.rs"], &[], false)), "{name}: settled, it syncs itself");
+    }
+}

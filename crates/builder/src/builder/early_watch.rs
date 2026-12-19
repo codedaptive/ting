@@ -3,6 +3,7 @@ use std::sync::{Arc, OnceLock};
 
 use super::hold_key::HoldKey;
 use super::pre_install_buffer::PreInstallBuffer;
+use super::pre_install_replay::PreInstallReplay;
 use super::service_shared::ServiceShared;
 use super::start_hold_watch::start_hold_watch;
 use super::stop_watch::stop_watch;
@@ -23,9 +24,18 @@ impl EarlyWatch {
         EarlyWatch { watch, records, buffer }
     }
 
-    pub(super) fn stop(self, shared: &ServiceShared) {
-        if let Some(watch) = self.watch {
+    pub(super) fn stop(mut self, shared: &ServiceShared) {
+        self.buffer.settle(PreInstallReplay::Lost(OPEN_STOPPED.into()));
+        if let Some(watch) = self.watch.take() {
             stop_watch(shared, watch);
         }
+    }
+}
+
+const OPEN_STOPPED: &str = "the open stopped before the index was installed";
+
+impl Drop for EarlyWatch {
+    fn drop(&mut self) {
+        self.buffer.settle(PreInstallReplay::Lost(OPEN_STOPPED.into()));
     }
 }
