@@ -9,11 +9,8 @@ use super::sync_run::SyncRun;
 use ::store::StoreError;
 use crate::IndexResult;
 
-/// Failed references reopened per name, and per module, past which the name or module is left out: the fork's
-/// defaults for `getRetryableFailedReferences` (fork `4fdda779`, `src/db/queries.ts`:5011). They bound one sync's
-/// extra resolution when a common name gains or loses a definition.
-const RETRY_PER_NAME_CEILING: usize = 500;
-const RETRY_PER_MODULE_CEILING: usize = 5000;
+pub(crate) const RETRY_PER_NAME_CEILING: usize = 500;
+pub(crate) const RETRY_PER_MODULE_CEILING: usize = 5000;
 
 /// The fork's rebind and failed-reference reopen after a sync's first resolution pass (fork `4fdda779`,
 /// `src/index.ts`:1634-1656), run when `result`'s resolution `Ran`, the sync was not cancelled and `delta`
