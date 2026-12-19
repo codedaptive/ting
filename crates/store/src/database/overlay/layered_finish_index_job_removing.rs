@@ -18,7 +18,7 @@ impl LayeredStore {
     ) -> Result<(BatchReport, u64), StoreError> {
         check_removed_metadata(metadata, removed)?;
         let mut shadow = self.write_shadow()?;
-        self.overlay.write_transaction(|rows| {
+        self.layer_transaction(|rows| {
             let report = write_merged_rows(rows, &*self.base, &mut shadow, batch)?;
             for (key, value) in metadata {
                 upsert_metadata(rows, key, value, updated_at)?;

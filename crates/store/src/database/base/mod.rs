@@ -45,6 +45,9 @@ pub(super) mod with_bulk_index_window;
 pub(super) mod with_bulk_index_window_retrying;
 pub(super) mod with_cold_build;
 pub(super) mod write_transaction;
+mod write_transaction_settled;
+#[cfg(test)]
+mod write_transaction_settled_tests;
 pub use store::Store;
 pub use store_error::StoreError;
 #[cfg(test)]

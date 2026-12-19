@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 use ::shared::{Edge, EdgeKind};
 
@@ -9,6 +10,17 @@ use crate::database::keys::EdgeKey;
 
 impl LayeredStore {
     pub(in crate::database) fn hidden_edges_and_duplicates(
+        &self,
+        shadow: &Arc<ShadowedReads>,
+    ) -> Result<(Vec<Edge>, Vec<Edge>), StoreError> {
+        let Some(key) = self.shadow_cache.key_of(shadow) else {
+            return self.collect_hidden_edges(shadow);
+        };
+        let edges = self.hidden_edges_memo.get_or_build(key, || self.collect_hidden_edges(shadow).map(Arc::new))?;
+        Ok((*edges).clone())
+    }
+
+    pub(super) fn collect_hidden_edges(
         &self,
         shadow: &ShadowedReads,
     ) -> Result<(Vec<Edge>, Vec<Edge>), StoreError> {

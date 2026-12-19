@@ -18,7 +18,7 @@ fn overlay_metadata_key_literals() {
 }
 
 #[test]
-fn zut_segment_vocab_schema_declares_eleven_tables() {
+fn zut_schema_declares_twelve_tables() {
     let schema = store_schema();
     assert_eq!(schema.kit_id, STORE_KIT_ID);
     assert_eq!(schema.version, STORE_SCHEMA_VERSION);
@@ -36,7 +36,8 @@ fn zut_segment_vocab_schema_declares_eleven_tables() {
             "path_tombstones",
             "edge_overrides",
             "reference_overrides",
-            "name_segment_vocab"
+            "name_segment_vocab",
+            "hidden_totals",
         ]
     );
 }
@@ -50,13 +51,13 @@ fn zut_migrations_form_a_contiguous_ladder_to_the_current_version() {
         assert_eq!(pair[0].to_version, pair[1].from_version);
     }
     assert_eq!(migrations.last().unwrap().to_version, STORE_SCHEMA_VERSION);
-    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7, 8, 9, 11]);
+    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7, 8, 9, 11, 12]);
 }
 
 #[test]
-fn zut_schema_version_is_eleven() {
-    assert_eq!(STORE_SCHEMA_VERSION, 11);
-    assert_eq!(store_schema().version, 11);
+fn zut_schema_version_is_twelve() {
+    assert_eq!(STORE_SCHEMA_VERSION, 12);
+    assert_eq!(store_schema().version, 12);
 }
 
 #[test]

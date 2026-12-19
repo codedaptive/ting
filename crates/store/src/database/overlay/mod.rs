@@ -14,8 +14,62 @@ mod delete_rows_with_ids;
 mod drop_merged_file;
 mod encode;
 mod every_reference_kind;
+pub(in crate::database) mod counts_at;
 pub(in crate::database) mod failed_parse_count_at;
 pub(in crate::database) mod failed_references_base;
+mod affected_edges;
+mod clear_hidden_totals;
+mod hidden_region_columns;
+mod hidden_region_snapshot;
+mod hidden_totals_add;
+mod hidden_totals_combine;
+mod hidden_totals_sub;
+#[cfg(test)]
+mod layered_parsed_file_counts_zit_tests;
+mod merged_hidden_parsed;
+#[cfg(test)]
+mod merged_hidden_parsed_tests;
+mod merged_hidden_values;
+#[cfg(test)]
+mod merged_hidden_values_tests;
+mod path_state_content_hidden;
+mod path_state_shadowed;
+mod read_path_state;
+mod recording_rows_finish;
+mod recording_rows_new;
+mod recording_rows_record;
+mod remaining;
+mod merged_hidden_graph;
+#[cfg(test)]
+mod merged_hidden_graph_tests;
+mod read_hidden_totals;
+mod write_hidden_totals;
+#[cfg(test)]
+mod hidden_totals_rows_tests;
+mod layered_full_hidden_totals;
+#[cfg(test)]
+mod layered_full_hidden_totals_tests;
+mod layered_stored_hidden_totals;
+mod delta_edges;
+mod delta_paths;
+mod delta_pending;
+mod hidden_totals_delta;
+#[cfg(test)]
+mod hidden_totals_delta_tests;
+mod layer_transaction;
+#[cfg(test)]
+mod layer_transaction_tests;
+mod hidden_region;
+mod path_state;
+#[cfg(test)]
+mod path_state_tests;
+mod recording_rows;
+#[cfg(test)]
+mod recording_rows_tests;
+mod recording_rows_row_store;
+mod hidden_totals;
+#[cfg(test)]
+mod hidden_totals_tests;
 mod hide_base_edge;
 mod hide_base_reference;
 mod in_place_pairs;
@@ -23,6 +77,9 @@ mod in_place_references;
 mod into_store;
 pub(in crate::database) mod insert_or_ignore;
 mod is_stat;
+mod keyed_memo;
+#[cfg(test)]
+mod keyed_memo_tests;
 pub(in crate::database) mod latest_indexed_outside;
 pub(in crate::database) mod layer_depth;
 pub(in crate::database) mod layer_pending_references;
@@ -54,7 +111,7 @@ mod layered_finish_index_job_removing;
 mod layered_heal_segment_vocab_if_empty;
 mod layered_held_paths;
 mod layered_hidden_edges;
-mod layered_hidden_files;
+mod layered_hidden_file_counts;
 mod layered_hidden_pending_count;
 mod layered_index_layer;
 mod layered_latest_indexed_outside;
@@ -85,6 +142,7 @@ mod layered_segment_vocab_reads;
 mod layered_shadowed_reads;
 mod layered_stats_reads;
 mod layered_store;
+mod layered_store_counts_at;
 mod layered_store_failed_parse_count_at;
 mod layered_store_layered_row_ids;
 mod layered_store_new;
@@ -140,6 +198,7 @@ mod shadowed_reads_with_replaced;
 mod shadowed_reads_with_stat_paths;
 mod stack_completion;
 mod stat_paths;
+mod store_counts_at;
 mod store_failed_parse_count_at;
 mod store_latest_indexed_outside;
 mod store_layered_row_ids;
@@ -253,7 +312,7 @@ mod layered_heal_segment_vocab_if_empty_tests;
 #[cfg(test)]
 mod layered_hidden_edges_tests;
 #[cfg(test)]
-mod layered_hidden_files_tests;
+mod layered_hidden_file_counts_tests;
 #[cfg(test)]
 mod layered_hidden_pending_count_tests;
 #[cfg(test)]
@@ -308,6 +367,8 @@ mod layered_stale_reads_tests;
 mod layered_stats_reads_tests;
 #[cfg(test)]
 mod layered_store_equality_tests;
+#[cfg(test)]
+mod layered_store_counts_at_tests;
 #[cfg(test)]
 mod layered_store_failed_parse_count_at_tests;
 #[cfg(test)]
@@ -406,6 +467,8 @@ mod shadowed_reads_with_stat_paths_tests;
 mod stack_completion_tests;
 #[cfg(test)]
 mod stat_paths_tests;
+#[cfg(test)]
+mod store_counts_at_tests;
 #[cfg(test)]
 mod store_failed_parse_count_at_tests;
 #[cfg(test)]

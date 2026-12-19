@@ -16,7 +16,7 @@ impl LayeredStore {
     pub(in crate::database) fn return_paths_to_base(&self, paths: &[&str]) -> Result<(), StoreError> {
         let shadow = self.write_shadow()?;
         let reopened = reopened_base_references(&*self.base, &shadow, paths)?;
-        self.overlay.write_transaction(|rows| {
+        self.layer_transaction(|rows| {
             for &path in paths {
                 let base = self.base.nodes_by_file(path)?;
                 let mut base_ids: Vec<&str> = base.iter().map(|node| node.id.as_str()).collect();

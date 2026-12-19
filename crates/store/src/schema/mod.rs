@@ -5,6 +5,9 @@ mod copied_in_key;
 mod edge_overrides_table;
 mod edges_table;
 mod files_table;
+mod hidden_totals_table;
+#[cfg(test)]
+mod hidden_totals_table_tests;
 mod index_incomplete_key;
 mod index_layout_migration;
 mod indexed_at_commit_key;

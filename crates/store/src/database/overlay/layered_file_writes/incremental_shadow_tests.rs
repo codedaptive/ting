@@ -174,6 +174,7 @@ mod integration {
         write();
         let got = layer.shadowed_reads().unwrap();
         assert_eq!(layer.shadow_builds.load(Ordering::Relaxed), builds, "{operation} rebuilt the shadow");
+        assert_eq!(layer.stored_hidden_totals().unwrap(), Some(layer.full_hidden_totals().unwrap()), "{operation} totals");
         assert_same(&got, &layer.unpinned_shadow().unwrap());
     }
 

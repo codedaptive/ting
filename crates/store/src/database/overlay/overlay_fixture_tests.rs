@@ -63,5 +63,6 @@ pub(super) fn fixture(label: &str) -> Fixture {
         rows.update("unresolved_refs", BTreeMap::from([("copy_ordinal".into(), TypedValue::Int(0))]), &replaced).map_err(StoreError::Kit)?;
         Ok(())
     }).unwrap();
+    layer.layer_transaction(|_| Ok(())).unwrap();
     Fixture { _dir: dir, layer, oracle }
 }

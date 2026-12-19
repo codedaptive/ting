@@ -12,6 +12,9 @@ impl Store {
         &self,
         fill: impl FnOnce(&SqliteShard) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {
+        if self.layer.is_some() {
+            self.write_transaction(|rows| bump_counter(rows, CONTENT_REVISION_KEY).map(|_| ()))?;
+        }
         let storage = self.storage();
         let shard_path = format!("{}.cold.shard", self.path.display());
         SqliteShard::remove_file(&shard_path);
