@@ -1,7 +1,3 @@
-//! `StoreContext`: the `ResolutionContext` over the index database (`::store`) and the project root on disk,
-//! with bounded per-run memos of its answers (`MemoBounds`) and the counts of its own work (`ContextProfile`,
-//! `ReadCounts`).
-
 mod context_memo;
 mod context_memo_new;
 mod context_profile;
@@ -12,13 +8,17 @@ mod read_counts;
 mod store_context;
 mod store_context_add_counts;
 mod store_context_cobol_module;
+mod store_context_disk_is_directory;
+mod store_context_disk_list_directories;
 mod store_context_disk_path;
-mod store_context_file_exists;
+mod store_context_disk_read_file;
+mod store_context_disk_read_lines;
 mod store_context_file_reads;
 mod store_context_files_by_stem;
 mod store_context_forget_supertypes;
+mod store_context_indexed_or_on_disk;
 mod store_context_keep;
-mod store_context_known_file;
+mod store_context_known_file_if_loaded;
 mod store_context_known_name;
 mod store_context_memo_hit;
 mod store_context_memoized;
@@ -28,6 +28,13 @@ mod store_context_profile;
 mod store_context_read;
 mod store_context_remembered_files;
 mod store_context_resolution;
+mod store_context_stored_all_files;
+mod store_context_stored_file_indexed;
+mod store_context_stored_nodes_by_lower_name;
+mod store_context_stored_nodes_by_name;
+mod store_context_stored_nodes_in_file;
+mod store_context_stored_supertype_names;
+mod store_context_stored_supertype_nodes;
 mod store_context_take_error;
 mod store_context_with_memo_bounds;
 pub use context_profile::ContextProfile;
@@ -45,13 +52,11 @@ mod store_context_add_counts_tests;
 #[cfg(test)]
 mod store_context_disk_path_tests;
 #[cfg(test)]
-mod store_context_file_exists_tests;
-#[cfg(test)]
 mod store_context_file_reads_tests;
 #[cfg(test)]
-mod store_context_keep_tests;
+mod store_context_indexed_or_on_disk_tests;
 #[cfg(test)]
-mod store_context_known_file_tests;
+mod store_context_keep_tests;
 #[cfg(test)]
 mod store_context_known_name_tests;
 #[cfg(test)]
@@ -66,8 +71,6 @@ mod store_context_profile_tests;
 mod store_context_read_tests;
 #[cfg(test)]
 mod store_context_remembered_files_tests;
-#[cfg(test)]
-mod store_context_resolution_tests;
 #[cfg(test)]
 mod store_context_take_error_tests;
 #[cfg(test)]
