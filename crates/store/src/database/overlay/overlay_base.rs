@@ -1,3 +1,4 @@
+use super::base_references_from_nodes::BaseReferencesFromNodes;
 use super::failed_parse_count_at::FailedParseCountAt;
 use super::failed_references_base::FailedReferencesBase;
 use super::layer_depth::LayerDepth;
@@ -21,5 +22,6 @@ pub trait OverlayBase:
     + TopLevelSignatureNodes
     + FailedParseCountAt
     + FailedReferencesBase
+    + BaseReferencesFromNodes
 {
 }

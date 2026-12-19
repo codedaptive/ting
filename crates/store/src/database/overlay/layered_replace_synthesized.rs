@@ -50,7 +50,8 @@ impl LayeredStore {
         let fresh: Vec<Edge> = edges.iter().filter(|edge| !kept.contains(&EdgeKey::from(*edge)))
             .cloned().collect();
         let (inputs, recorded) = merged_inputs(self, &shadow, input_files)?;
-        self.overlay.write_transaction(|rows| {
+        drop(shadow);
+        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
             for key in &synthesized {
                 hide_base_edge(rows, key)?;
             }

@@ -1,6 +1,3 @@
-//! `LayeredStore::copy_parked_base_references`: bring the base's parked references a requeue may reopen into the
-//! overlay.
-
 use std::collections::HashSet;
 
 use ::shared::UnresolvedReference;
@@ -13,11 +10,6 @@ use crate::database::base::store_error::StoreError;
 use crate::database::keys::ReferenceKey;
 
 impl LayeredStore {
-    /// Copy into the overlay, in one overlay transaction, every visible base row of each key a visible parked base
-    /// reference `wanted` accepts has (`copy_base_references`): parked rows stay parked and a pending duplicate of
-    /// the key stays pending, so the merged view's rows are unchanged, only now held by the overlay. A requeue then
-    /// runs as the overlay's own write and sees every parked row of the merged view it may reopen. `wanted` may
-    /// accept more than the requeue reopens. Copies are written in base row id order. Nothing to copy writes nothing.
     pub(in crate::database) fn copy_parked_base_references(
         &self,
         wanted: impl Fn(&UnresolvedReference) -> bool,
@@ -35,7 +27,8 @@ impl LayeredStore {
             return Ok(());
         }
         copies.sort_by_key(|reference| reference.row_id);
-        self.overlay.write_transaction(|rows| {
+        drop(shadow);
+        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
             copy_base_references(rows, &copies, |reference| reference.row_id.is_some_and(|id| parked_ids.contains(&id)))
         })?;
         Ok(())
