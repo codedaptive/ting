@@ -11,7 +11,7 @@ pub fn judge_explore_agreement(id: &str, text: &str, suspects: &SuspectEdges) ->
         .iter()
         .flat_map(|edge| mark_failures(edge, suspects).into_iter().map(|why| (edge.line, why)))
         .collect();
-    let candidates = || edges.iter().filter(|edge| matches!(edge.kind.as_str(), "calls" | "references"));
+    let candidates = || edges.iter().filter(|edge| edge.kind == "calls");
     for edge in candidates() {
         let pair = (edge.source.clone(), edge.target.clone());
         let same = || candidates().filter(move |other| other.source == edge.source && other.target == edge.target);

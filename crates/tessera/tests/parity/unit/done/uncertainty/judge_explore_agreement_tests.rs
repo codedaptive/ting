@@ -36,12 +36,12 @@ fn zut_judge_explore_agreement() {
             Some((3, "run → save, which suspects does not list")),
         ),
         ("listed reference marked", answer("", "- push → Store [name only]"), None),
-        ("listed reference unmarked", answer("", "- push → Store"), Some((6, "suspects lists push → Store, shown with no mark"))),
+        ("listed reference unmarked passes: suspects lists calls only", answer("", "- push → Store"), None),
         ("unlisted reference marked", answer("", "- a → T [name only]"), None),
         ("unlisted import marked", answer("", "**imports:**\n- a → T [name only]"), None),
         ("name only on exports", answer("", "**exports:**\n- a → T [name only]"), Some((7, "exports edge"))),
         ("name only on another kind", answer("", "**contains:**\n- push → Store [name only]"), Some((7, "contains edge"))),
-        ("reference mark covers the call pair", answer("- push → Store", "- push → Store [name only]"), None),
+        ("a reference mark does not cover a listed call", answer("- push → Store", "- push → Store [name only]"), Some((4, "suspects lists push → Store, shown with no mark"))),
         (
             "a flow arrow of a listed edge, unmarked",
             "**Flow (call path among the symbols you queried)**\n1. reenroll (a.swift:1)\n   ↓ calls\n2. save (b.swift:2)\n"
