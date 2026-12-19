@@ -151,7 +151,7 @@ mod without_builder {
     impl CliCommand for Probe {
         fn answers_without_builder(&self) -> bool { true }
 
-        fn asks_for_json(&self, args: &[String]) -> bool { args == ["-fjson"] }
+        fn asks_for_json(&self, request: &CliCommandRequest) -> bool { request.args == ["-fjson"] }
 
         fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
             CliCommandAnswer {

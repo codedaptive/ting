@@ -13,6 +13,7 @@ fn sync_follows_the_facts() {
             json!({"fileCount":1, "indexSync":{"state":"queued","queuePlace":1}})),
         (Running, "[i] Index sync: running\n", json!({"fileCount":1, "indexSync":{"state":"running"}})),
         (NotQueued, "", json!({"fileCount":1})),
+        (OlderFormat, "", json!({"fileCount":1})),
     ] {
         let mut text = b"facts\n".to_vec();
         render_index_sync(&place, false, &ASCII_GLYPHS, &mut text).unwrap();
