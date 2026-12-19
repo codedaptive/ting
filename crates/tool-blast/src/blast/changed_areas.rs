@@ -6,7 +6,7 @@ use super::{dir_label, Area, BlastStore, Module};
 use shared::locale_compare;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use store::StoreError;
-use tool_support::queries_shared::{BlastNode, ChangedFile, is_test_path};
+use tool_support::queries_shared::{BlastNode, ChangedFile, is_blast_test_path};
 
 /// The fork's `changedAreas` (blast.ts:431-512): groups the changed files of `seed_nodes` (path, walk seeds; in
 /// the order the files were walked) into directory areas, folded to MAX_AREAS, and works out whether each one's
@@ -28,10 +28,10 @@ pub(crate) fn changed_areas(
     let changed_tests: HashSet<&str> = changed
         .iter()
         .map(|c| c.path.as_str())
-        .filter(|p| is_test_path(p))
+        .filter(|p| is_blast_test_path(p))
         .collect();
     let mut groups: Vec<(String, Vec<String>)> = Vec::new();
-    for (path, _) in seed_nodes.iter().filter(|(p, _)| !is_test_path(p)) {
+    for (path, _) in seed_nodes.iter().filter(|(p, _)| !is_blast_test_path(p)) {
         let dir = dir_label(path);
         match groups.iter_mut().find(|(k, _)| *k == dir) {
             Some((_, paths)) => paths.push(path.clone()),
@@ -61,7 +61,7 @@ pub(crate) fn changed_areas(
                 target,
                 paths
                     .into_iter()
-                    .filter(|p| is_test_path(p))
+                    .filter(|p| is_blast_test_path(p))
                     .collect(),
             )
         })

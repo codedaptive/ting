@@ -1,9 +1,3 @@
-//! `use_places`: the places one edge into the symbol gives (server spec rule 59, `import`, `use`, the span and when
-//! the name cannot be pinned down).
-//!
-//! It reads the run's files and nodes, so it has no unit test: `zit_xiu_references_rust` and
-//! `zit_xiu_references_python` (crates/tessera/tests/tools/xiu_references.rs) prove it.
-
 use super::super::cached_nodes::cached_nodes;
 use super::super::file_lines::file_lines;
 use super::super::file_text::file_text;
@@ -13,16 +7,10 @@ use super::code_name_spans::code_name_spans;
 use super::name_span::name_span;
 use super::utf16_len::utf16_len;
 use super::Place;
+use shared::EdgeKind;
 use store::StoreError;
+use tool_support::queries_shared::is_type_use_edge;
 
-/// The places `u`, an edge into a symbol named `name`, gives: kind `import` for an `imports` edge, else `use`.
-/// - On its recorded line: the name's span from the recorded column (0 when none), `verified` unless the edge is a
-///   guess. An import whose binding the index recorded after the name (Python records `from m import b as c` at the
-///   alias `c`) is read from the line's start.
-/// - On a recorded line that does not hold the name: one place, not verified, at the recorded column and as long as
-///   the name (a pick: the spec gives no span for it). A `use` in a file whose import of the symbol binds an alias
-///   (`aliased`) gives none: the alias's own uses are not places.
-/// - With no recorded line: every place the name is written in code inside the using symbol's lines, not verified.
 pub(super) fn use_places(
     st: &mut RunState<'_>,
     u: &IncomingUse,
@@ -31,6 +19,8 @@ pub(super) fn use_places(
 ) -> Result<Vec<Place>, StoreError> {
     let kind = if u.kind == "imports" { "import" } else { "use" };
     let guess = is_guess(&u.kind, u.metadata.as_ref(), &u.source_path, &u.target_path);
+    let name_only = guess
+        && (u.kind == "calls" || u.kind.parse::<EdgeKind>().is_ok_and(|kind| is_type_use_edge(kind, u.metadata.as_ref())));
     let place = |line, (col, end_col), verified| Place {
         file: u.source_path.clone(),
         line,
@@ -38,7 +28,7 @@ pub(super) fn use_places(
         end_col,
         kind,
         verified,
-        name_only: guess && u.kind == "calls",
+        name_only,
         call: u.kind == "calls",
     };
     let Some(line) = u.recorded_line else {
