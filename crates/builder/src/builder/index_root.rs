@@ -6,7 +6,7 @@ use super::close_held_root::close_held_root;
 use super::explicit_build::ExplicitBuild;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
-use crate::folder::{index_folder, is_old_format, release_writer_lock_in};
+use crate::folder::{index_folder, release_writer_lock_in};
 use crate::registry::{project_layer_of, ProjectKind};
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::discard_project_index;
@@ -60,7 +60,7 @@ fn reserve(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool, W
         return Err(WatchSyncError::Failed(format!("{} is not initialized", root.display())));
     }
     let db = database_path_in(root, data_folder.as_deref());
-    if !overlay && is_old_format(&db) {
+    if !overlay && ::store::Store::needs_rebuild(&db) {
         return match super::claim_init_root::claim_init_root(shared, root, key) {
             super::init_claim::InitClaim::Claimed => Ok(false),
             _ => Err(WatchSyncError::LockUnavailable(super::REBUILD_IN_PROGRESS_MESSAGE.into())),
