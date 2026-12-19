@@ -35,7 +35,8 @@ pub fn build_file_record(
         } else {
             (!result.errors.is_empty()).then(|| result.errors.clone())
         },
-        test_level: super::test_level::test_level(content, language),
+        test_level: ::test_declarations::CommentForms::of(language.as_str())
+            .and_then(|forms| ::test_declarations::declared_level(content, &forms)),
         generated: Some(detect_generated_file(file_path, content)),
     }
 }
