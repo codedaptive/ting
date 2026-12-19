@@ -6,29 +6,24 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
-use super::cold_search_nodes::cold_search_nodes;
 use super::detect_framework_names_stamped::detect_framework_names_stamped;
 use super::elapsed_ms::elapsed_ms;
-use super::extract_batch_size::extract_batch_size;
 use super::flush_bundles::flush_bundles;
 use super::index_pool_events::IndexPoolEvents;
 use super::index_seams::IndexSeams;
-use super::link_after_write::link_after_write;
 use super::link_and_prune::link_and_prune;
 use super::new_index_result::new_index_result;
 use super::not_indexed_pairs::not_indexed_pairs;
 use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
 use super::rebuild_search_beside::rebuild_search_beside;
-use super::rebuild_search_beside_nodes::rebuild_search_beside_nodes;
 use super::scan_beside::scan_beside;
 use super::scan_index_paths::scan_index_paths;
 use super::finish_index_build::finish_index_build;
 use super::summarize_scan_skips::summarize_scan_skips;
 use super::with_cancel_mirror::with_cancel_mirror;
-use super::write_bundles_for::write_bundles_for;
 use super::{
-    frameworks_named, index_state_value, run_watched_pool, stamp_index_state, FileBundle, IndexOptions,
+    frameworks_named, index_state_value, run_watched_pool, stamp_index_state, write_bundles, FileBundle, IndexOptions,
     IndexProgress, IndexResult,
 };
 use crate::{IndexState, INDEX_STATE_KEY};
@@ -105,14 +100,14 @@ pub(crate) fn index_repo_with(
             (bundle, began.elapsed())
         }
     });
-    let mut write = |bundles: &[FileBundle]| write_bundles_for(store, fresh, bundles);
+    let mut write = |bundles: &[FileBundle]| write_bundles(store, bundles);
     let mut events = IndexPoolEvents {
         root,
         paths: &paths,
         overrides: &scan.overrides,
         budget: &*seams.budget,
         indexed_at,
-        per_batch: extract_batch_size(fresh, options.files_per_batch),
+        per_batch: options.files_per_batch.max(1),
         result: &mut result,
         buffer: Vec::new(),
         written: 0,
@@ -127,25 +122,14 @@ pub(crate) fn index_repo_with(
     if let Some(err) = failure {
         return Err(err);
     }
-    let warning = if fresh {
-        result.cancelled = cancelled();
-        let nodes = cold_search_nodes(&buffer);
-        let mut write_first = |result: &mut IndexResult, progress: &mut dyn FnMut(&IndexProgress)| {
-            flush_bundles(&mut buffer, &mut write, result, &mut written, progress)
-        };
-        let (linked, warning) = rebuild_search_beside_nodes(store, search, nodes, progress, &phase, |progress| {
-            link_after_write(store, root, options, fresh, indexed_at, &mut result, progress, &mut write_first)
-        });
-        linked?;
-        warning
-    } else {
-        flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
-        result.cancelled = cancelled();
-        let ((), warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
-            link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress)
-        });
-        warning
-    };
+    flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
+    result.cancelled = cancelled();
+    // The sidecar rebuild runs beside resolution, synthesis and the prune, on a scoped thread from nodes read first;
+    // at the join it pulses progress from the sidecar's progress, and it is stamped before the finish, so no reader
+    // sees a finished index whose search index is not yet built (server spec rule 56).
+    let ((), warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
+        link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress)
+    });
     result.warnings.extend(warning);
     if result.success {
         let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
