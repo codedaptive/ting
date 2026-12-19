@@ -1,6 +1,13 @@
 // codechi:test rit
-use super::git_state_test_support::store;
 use super::{indexed_dirty_paths, INDEXED_DIRTY_PATHS_KEY};
+use crate::git::{temp_dir, TestDir};
+use ::store::Store;
+
+fn store(name: &str) -> (TestDir, Store) {
+    let dir = temp_dir(name);
+    let store = Store::open_writer(&dir.join("index.db")).unwrap();
+    (dir, store)
+}
 
 #[test]
 fn rit_a_set_written_for_the_stamp_is_read_back() {
