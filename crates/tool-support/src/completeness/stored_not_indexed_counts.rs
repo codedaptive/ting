@@ -1,11 +1,10 @@
-//! `stored_not_indexed_counts`: the files and paths not in the index, by class, from what the index holds.
-
 use std::collections::HashMap;
 
 use ::shared::Language;
+use ::source_files::is_counted_source;
 use ::store::{FileReads, StoreError, SyncReads};
 
-use super::{is_counted_source, NotIndexedCounts};
+use super::NotIndexedCounts;
 
 /// The metadata keys holding the last whole-tree walk's counts: source files discovery passed over for their
 /// extension (counted as code), and the data files it passed over and ignored paths (counted as data). Sync writes
@@ -14,15 +13,6 @@ const PASSED_OVER_KEY: &str = "not_indexed_passed_over";
 const PASSED_OVER_DATA_KEY: &str = "not_indexed_passed_over_data";
 const IGNORED_DATA_KEY: &str = "not_indexed_ignored_data";
 
-/// SPEC-ting-server rule 46's files not in the index, from what the index holds. `code`: store's failed-parse
-/// and needs-reindex files (`FileReads::failed_parse_count`, all source, since Ting parses them), the no-extractor
-/// and fallback-read files whose extension is a source file's (`is_counted_source` with the project's custom
-/// extensions `overrides`; the per-extension keys carry no path, so a path-based source such as a Shopify JSON
-/// template cannot be told apart here), and the walk's passed-over source files. `data`: the no-extractor and
-/// fallback-read files of any other extension, and the walk's passed-over data files and ignored paths. Store's
-/// per-extension maps leave out a file with no extension, so it is not counted. `metadata` answers from the topmost
-/// layer that holds a key, else the base (`SyncReads` on an overlay); a key absent everywhere, or whose value is not
-/// a whole number, adds 0.
 pub fn stored_not_indexed_counts(
     files: &dyn FileReads,
     metadata: &dyn SyncReads,
