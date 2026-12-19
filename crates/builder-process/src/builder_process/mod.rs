@@ -88,7 +88,6 @@ mod ordinary_exit_tests;
 mod process_event;
 mod read_builder;
 mod read_lines;
-mod reclaimed_holder_fault;
 mod record_outcome;
 mod resend_asks;
 mod run_builder;
@@ -107,8 +106,6 @@ mod state_lock_drop;
 mod stop_stale_builder;
 #[cfg(test)]
 mod stop_stale_builder_tests;
-#[cfg(test)]
-mod reclaimed_holder_fault_tests;
 mod supervise;
 mod take_state_lock;
 mod when_up;

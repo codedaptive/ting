@@ -1,5 +1,8 @@
 use std::collections::HashSet;
 
+use persistence_kit::TypedValue;
+
+use super::JOB_STARTS;
 use super::pick_next::pick_next;
 use super::{BuilderQueue, QueuedJob, Runner};
 
@@ -17,6 +20,17 @@ impl BuilderQueue {
             |job| self.bases.get(&job.id).is_some_and(|base| blocked.contains(&(base.clone(), job.folder.clone()))),
         )?;
         let job = self.waiting.remove(index);
+        if let Ok(started_ms) = i64::try_from(self.clock.now_ms()) {
+            let _ = self.starts.upsert(
+                JOB_STARTS,
+                [
+                    ("id".into(), TypedValue::Text(job.id.clone())),
+                    ("root".into(), TypedValue::Text(job.root.clone())),
+                    ("started_ms".into(), TypedValue::Int(started_ms)),
+                ].into(),
+                &["id".into()],
+            );
+        }
         self.running.push(job.clone());
         Some(job)
     }

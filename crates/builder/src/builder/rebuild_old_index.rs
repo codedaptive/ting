@@ -46,7 +46,8 @@ pub(super) fn rebuild_old_index(
         }
         return enqueue_cold_build(&mut state, &key, false).map(ControlFlow::Break);
     }
-    let (_store, sync) = layer_catch_up(shared, root, folder, &layer, false)?;
+    let flag = shared.lock().cancellations.get(id).cloned();
+    let (_store, sync) = layer_catch_up(shared, root, folder, &layer, false, flag.as_deref())?;
     let Some(mut sync) = sync else {
         return Err(WatchSyncError::Failed(format!("no layer built for {}", root.display())));
     };

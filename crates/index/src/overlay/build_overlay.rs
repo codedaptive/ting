@@ -1,11 +1,3 @@
-//! `build_overlay`: write an overlay of a working copy's changes over its base.
-//!
-//! Proven by the tests `zit_overlay_build_writes_only_the_changed_files` and
-//! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs), and
-//! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
-//! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_catch_up_overlay_cancel_keeps_marks_until_completed`
-//! (crates/tessera/tests/sync/overlay_wire.rs).
-
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
@@ -18,7 +10,7 @@ use ::resolve::synthesis::SYNTHESIS_PENDING_KEY;
 use ::store::schema::BASE_CONTENT_REVISION_KEY;
 use ::store::{LayeredStore, Store, StoreBatch};
 
-#[allow(clippy::too_many_arguments)] // the layer, its pin, the change source and sync_paths' four: no natural grouping.
+#[allow(clippy::too_many_arguments)]
 pub fn build_overlay(
     layer: LayeredStore,
     pin: u64,
@@ -45,6 +37,6 @@ pub fn build_overlay(
         )
         .map_err(OverlayError::Store)?;
     let handle = layer.into_store();
-    let result = sync_overlay(&handle, vcs, folder, base, options, progress, cancel)?;
+    let result = sync_overlay(&handle, vcs, folder, base, options, progress, cancel, false)?;
     Ok((handle, result))
 }
