@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -21,6 +21,9 @@ pub struct BuilderQueue {
     pub(super) runners: HashMap<String, Runner>,
     pub(super) waiting: Vec<QueuedJob>,
     pub(super) running: Vec<QueuedJob>,
+    pub(super) queued_at: HashMap<String, (i64, i32)>,
+    pub(super) asked: HashSet<String>,
+    pub(super) asking: HashMap<(String, Option<String>), usize>,
     pub(super) closed: bool,
     pub(super) unclaimed: bool,
     pub(super) last_stamp: (i64, i32),
