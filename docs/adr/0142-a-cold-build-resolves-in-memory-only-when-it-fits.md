@@ -13,6 +13,16 @@
     that memory divided by the 3 cold builds that may run at once;
   - otherwise it resolves through the index on disk, as before.
   - Both ways build the same index. The way through the disk is slower and never fails for want of memory.
+- **Later the same day (Orc-Ting, #28783, for sync's order Y2).** The line now bounds what a cold build holds in memory
+  before it resolves, too:
+  - after its scan, the build estimates its peak from the count and size of its files;
+  - it holds what it extracts in memory only when that estimate fits in the same share;
+  - before it resolves, it estimates again as above;
+  - when either estimate does not fit, it goes through the index on disk from there on, and first writes there what
+    it holds.
+
+  Without this, the in-memory path held every extracted file in memory even for a repo that then resolved through the
+  disk, so the share bounded only the second half of the build.
 
 ## Why
 
