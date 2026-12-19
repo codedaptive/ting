@@ -11,19 +11,17 @@ user wants it, verify it, and leave the user knowing what changed. Use this docu
 
 Ting indexes a project's symbols by name, with the calls, imports and inheritance between them, and keeps the
 index current. It answers in one call: callers, callees, impact, a symbol's source, or `explore` by names or a
-question. It matches names and indexed code words, not meaning. It runs one HTTP server per machine, not one per
-agent: every agent, project and git worktree reaches it over MCP, and the stdio relay is only for clients that need
-it (Cursor, clients that cannot take a URL, and Windows in 1.0.0). Ting is **released**, version `1.0.0`,
-for macOS, Linux and Windows. It makes no network call, and version 1.0.0 carries no CodeGraph name on its own things (`ccting`, `.ccting/ccting.db`,
-`~/.local/state/ccting`, `CCTING_*`).
+question. It matches names and indexed code words, not meaning. Ting 1.1.4 runs on macOS, Linux and Windows.
+The binary is `ccting`. Its default index is `.ccting/ccting.db`. One local server serves all sessions.
+The installed MCP entry uses a stdio relay to reach or start it. Direct HTTP is loopback only.
 
 Its own results, the case the README makes in "Why try it":
 
 - **One call answers.** `explore` takes names or a question and returns the matching symbols' source, what depends
   on them, and the call path among the names when three or more of them form a call chain.
 - **Fresh.** A background builder keeps the index in sync; `fresh: true` on a tool call, or
-  `ccting checkpoint --fresh`, waits until it matches the working tree, and every answer ends with an `Index:` line.
-- **New worktrees start indexed.** `ccting project seed` copies a sibling worktree's index instead of rebuilding.
+  `ccting checkpoint --fresh`, requests a bounded wait. Check the result. Text answers from the index end with `Index:`; JSON uses `indexState`.
+- **Worktrees.** `ccting project seed <path>` copies an indexed sibling. Exit 3 means none has an index.
 - **Gaps are marked.** Every callers, impact, orphans, affected, references, reachable and orphaned-by answer says
   `Complete.` or `May be missing edges:` with the reason. Files that hold no code and ignored paths are never
   counted as missing.
@@ -44,24 +42,21 @@ How it compares with CodeGraph is its own section below ([How it compares](#how-
 The path that works, the same one the README and `llms.txt` give:
 
     brew install codedaptive/codechi/ccting        # or the curl or Windows installer (README, Get it)
-    ccting --version                               # 1.0.0 (<commit>)
+    ccting --version                               # 1.1.4 (<commit>)
     cd <project>
     ccting init -y .                               # build the index into .ccting/
-    ccting status                                  # ends with "Index is up to date"
-    ccting callers <function>                      # every caller, with file and line
+    ccting status                                  # read the index state
+    ccting callers <function>                      # up to 20 per definition by default
 
-- Packages (README, Install): Homebrew (`brew install codedaptive/codechi/ccting`), which checks each build against
+- Packages (README, Get it): Homebrew (`brew install codedaptive/codechi/ccting`), which checks each build against
   the SHA-256 the formula pins; the curl and Windows installers, which check `checksums.txt` and its minisign
   signature; or a release zip by hand, which the user checks against `checksums.txt`. Building this repository is
   the second way.
-- Once installed, `ccting install` sets the binary up for the user without root: it writes each AI client's MCP
-  entry (HTTP to the one server on the machine for Claude Code and Codex, the stdio relay for Cursor), and registers
-  a login service that keeps that server running (on Windows in 1.0.0 every entry is the stdio relay and no service
-  is registered). `ccting uninstall` removes exactly what
-  it placed, the login service included ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
-  README). It edits the user's AI client configuration, so run it only with the user's approval.
+- The CLI works without `ccting install`. Ask first: this command can copy the binary and change client
+  configuration. It offers a skill, MCP or both. `ccting uninstall` removes recorded items, not project indexes.
+  See the [install specification](docs/SPEC-install-2026-11-18.md).
 - Every dependency is public; the build fetches Moot's Kits and `ccvcslib` by git tag (see [Install or build](#2-install-or-build)).
-- The license is MIT ([`LICENSE`](LICENSE)); the third-party code it lists keeps its own licenses.
+- The license is MIT ([`LICENSE`](LICENSE)); see [`NOTICE`](NOTICE) for third-party notices.
 
 ## What to read, in this order
 
@@ -98,8 +93,7 @@ never edits code.
 The short version:
 
 - One binary, `ccting`.
-- One HTTP server per machine, not one per agent: every agent, project and git worktree reaches it over MCP; the
-  stdio relay is only for clients that need it.
+- One server per machine, started on demand. No login service.
 - One index per project, in the project's `.ccting/` folder.
 - An MCP server named `ccting`, whose tools a client shows as `mcp__ccting__explore` and the rest.
 - Runs locally. No account, no hosted service.
@@ -109,9 +103,11 @@ The short version:
 | The work | Ting's part |
 |---|---|
 | Understand how an area works before changing it | `mcp__ccting__explore` returns the source of the matching symbols and what depends on them in one call, with the call path when three or more of the names form a chain |
-| Find every caller of a function before changing its signature | `mcp__ccting__callers`, `ccting callers` |
+| Find callers before changing a signature | `mcp__ccting__callers`, `ccting callers` |
 | Judge how far a change reaches | `mcp__ccting__impact`, `ccting impact`; for a diff, `ccting blast --base <ref>` |
-| Pick the tests to run for changed files | `ccting affected <files...>` |
+| List indexed tests | `ccting tests --json` |
+| Pick tests for changed files | `ccting affected <files...>`; add `--level <word>` for a declared test level |
+| Read token savings estimates | `ccting stats --since 24h` |
 | Find code a change added with no callers found | `ccting orphans --base <ref>` |
 | Search text but see which symbol each hit sits in | `ccting grep <pattern>` |
 | Check whether the index matches the working tree | `ccting checkpoint`, or `fresh: true` on a tool call |
@@ -139,7 +135,7 @@ small-repository row (sharkdp/fd v10.5.2, commit `b2a287b3`).
 | Cold index of mootx01-ce (2,852 files), two runs | 35.1 s, 32.5 s | 57.2 s, 70.3 s |
 | Peak memory, the same two runs | 1.89 GB, 1.75 GB | 2.49 GB, 2.28 GB |
 | 80 sessions on mootx01-ce, one run each: Node processes, peak memory in all | 0, 4.1 GB | fork 160, 16.1 GB; upstream 1.6.7 240, 17.3 GB |
-| 80 sessions: last full answer after the index was built | 51.0 s (slower; being fixed) | fork 11 s |
+| 80 sessions: last full answer after the index was built | 51.0 s | fork 11 s |
 | Parity: core answers compared on mootx01-ce | 68: 0 differ, 3 known differences (QueueKit's `files` listing, flat, grouped and JSON: a Swift `case a, b` gives Ting its first enum member only), 25 reported but not judged (output text not compared) | (the reference) |
 | Definitions found, 12 hand-labelled repos | 76 of 78 | 75 |
 | Callers found | 88 of 110 | 81 |
@@ -166,7 +162,7 @@ index faster than Ting (13.7 s against 15.3 s, one run each). The 80-session row
 - That it searches by meaning.
 - A speed, memory or process-count figure other than those in [`docs/SCORECARD.md`](docs/SCORECARD.md), with the
   machine and repository it was measured on.
-- That the HTTP entry works on Windows in 1.0.0. There the client uses the stdio relay, `ccting serve --mcp`.
+- That direct HTTP can start the server. Use the installed stdio relay for on-demand startup.
 
 ## Safety rules
 
@@ -213,7 +209,7 @@ access. If that fetch fails, tell the user; do not rewrite the manifest unless t
     ccting --version
     ccting --help
 
-`--version` prints `1.0.0 (<commit>)`, the build's commit in brackets. If `ccting` is not found, the release folder is not on `PATH`; say so and let the user
+`--version` prints `1.1.4 (<commit>)`, the build's commit in brackets. If `ccting` is not found, the release folder is not on `PATH`; say so and let the user
 choose how to add it.
 
 ### 4. Index a project
@@ -222,7 +218,10 @@ choose how to add it.
     ccting init -y .
     ccting status
 
-`status` ends with `Index is up to date` when the index matches the files.
+`init` builds the first index. `ccting sync` updates it. `ccting index` rebuilds from scratch.
+On a registered overlay, `init` and `index` work on its layer only. `status` can omit slow counts;
+check `notReadInTime` in JSON. To check freshness, use `ccting checkpoint --json`.
+Exit 0 means fresh, 3 means not fresh and 75 means the first build is queued or running. Retry later on 75.
 
 ### 5. Try it
 
@@ -233,63 +232,21 @@ choose how to add it.
 
 ### 6. Wire an MCP client, if the user wants one
 
-One Ting server runs per machine and serves MCP over HTTP on `127.0.0.1`, at the port in
-`~/.local/state/ccting/http-port`. The stdio relay, `ccting serve --mcp`, is one process per session that relays to
-that server or starts it; it is only for clients that need it.
+Ask which client to configure. With approval, choose the matching target. For example:
 
-With the user's approval, `ccting install --target <claude|codex|cursor> --mode mcp` writes the entry for you. On
-macOS and Linux it also registers a login service that keeps the server running: on macOS the launchd LaunchAgent
-`com.codedaptive.ccting` (`~/Library/LaunchAgents/com.codedaptive.ccting.plist`), on Linux the systemd user unit
-`ccting.service`. `ccting uninstall` removes both. The entries it writes, which you can also add by hand:
+    ccting install --target claude --mode mcp --no-place
 
-**Claude Code** (`~/.claude.json`, or the project's `.mcp.json` with `--location local`), HTTP:
+Use `claude` for Claude Code, `codex` for Codex or `grok` for Grok Build. Separate multiple targets with
+commas. Grok Build needs `grok` on `PATH` for MCP. `--no-place` keeps the running binary where it is.
+Use `--mode both` to add the skill too. Without a terminal, specify targets or use `-y` only if the user
+wants every detected client configured.
 
-    {
-      "mcpServers": {
-        "ccting": {
-          "type": "http",
-          "url": "http://127.0.0.1:<port>/mcp",
-          "headers": {
-            "Ccting-Launch-Dir": "${PWD}",
-            "Ccting-Tools": "${CCTING_MCP_TOOLS:-}",
-            "Ccting-Session": "${CODETEAM_SESSION:-}"
-          }
-        }
-      }
-    }
+On all three platforms the entry is named `ccting` and runs `ccting serve --mcp`. It starts or reaches the
+shared server. Install registers no login service. It leaves entries it did not create alone.
+See [MCP](README.md#mcp) for manual configuration.
 
-**Codex** (`~/.codex/config.toml`), HTTP, each header sent with the value of the environment variable it names:
-
-    [mcp_servers.ccting]
-    url = "http://127.0.0.1:<port>/mcp"
-    env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS", "Ccting-Session" = "CODETEAM_SESSION" }
-
-**Cursor** (`~/.cursor/mcp.json`), the stdio relay, since Cursor's config cannot send the session's launch folder.
-Use the same entry for a client that cannot take a URL (Claude Desktop), and for every client on Windows in 1.0.0,
-where install writes it and registers no service:
-
-    {
-      "mcpServers": {
-        "ccting": {
-          "command": "<path to ccting>",
-          "args": ["serve", "--mcp"]
-        }
-      }
-    }
-
-The server reads `Ccting-Launch-Dir`, `Ccting-Tools` and an optional `"Ccting-Focus": "<dir>,<dir>"`; 1.0.0 does
-not read `Ccting-Session`.
-
-Keep the name `ccting`: the tools are then `mcp__ccting__*`, the names agents and hooks expect.
-A `codegraph` entry that points at CodeGraph is a separate server; leave it unless the user asks.
-
-Restart the client, then confirm it lists `mcp__ccting__explore`. To verify without a client:
-
-    ccting botlink ping
-    ccting botlink call explore --projectPath "$PWD" --query "<name>"
-
-`ping` prints one JSON object with `"ok":true`. It starts the background server if none is running;
-`ccting daemon` shows the running server and its HTTP port, and `ccting daemon --stop` stops it.
+Restart the client. Confirm it lists `mcp__ccting__explore` with the default tool list. Ask for a known symbol
+with the project root as `projectPath`. Listing tools alone does not prove that the client can read the index.
 
 ## Using the tools well
 
@@ -305,8 +262,7 @@ Restart the client, then confirm it lists `mcp__ccting__explore`. To verify with
   directly.
 - **Let the server build a missing index.** When an answer says an index is being built, use your own tools for
   that code and retry later.
-- **No MCP connection?** `ccting botlink call <tool> --projectPath <path> --<key> <value>` runs one call and
-  prints one JSON value. Exit 0 is a result, 2 a tool error, 1 a transport failure, 64 bad arguments.
+- **No MCP connection?** Use `ccting explore <name> -p <project>` from the CLI.
 
 ## Explain what changed
 
@@ -317,9 +273,6 @@ After a successful setup, tell the user:
   Ting never reads or writes a `.codegraph/` folder, which belongs to CodeGraph;
 - whether git hooks were installed, and in which repository;
 - which client configuration you changed, if any;
-- whether install registered a login service, and its name and file: on macOS the LaunchAgent
-  `com.codedaptive.ccting` (`~/Library/LaunchAgents/com.codedaptive.ccting.plist`), on Linux the systemd user unit
-  `ccting.service`; `ccting uninstall` removes it;
 - that a background server may be running (`ccting daemon` shows it and its HTTP port), and where its state folder
   is.
 
@@ -336,8 +289,8 @@ After a successful setup, tell the user:
 | `missing argument: root path to the code you wish to query` | Add `projectPath` to the tool call |
 | `ccting checkpoint` exits 3 (`fresh=no`) | The index is behind the working tree. Run `ccting sync`, or `ccting checkpoint --fresh` |
 | Indexing is blocked by a lock left by a dead process | `ccting unlock` |
-| `No Ting server running.` from `ccting daemon` | Where install registered the login service, it keeps the server running: check that service. Otherwise nothing is wrong: the next `serve --mcp` session or `botlink` call starts one |
-| `--help` is an unknown option for `grep`, `blast`, `orphans`, `daemon` or `botlink` | Their options are in the README |
+| `No Ting server running.` from `ccting daemon` | The next MCP relay session or index query can start it on demand |
+| JSON contains `indexBuild` (exit 75) | Retry later. For `queued`, `queuePlace` counts jobs waiting ahead of yours |
 | A document and the code disagree | Trust the code, and tell the user which you used |
 
 ## Completion checklist
@@ -349,7 +302,7 @@ Before you say Ting is set up:
 - One question (`query`, `callers` or an `explore` call) returned an answer from the project's own code.
 - Any client configuration was changed only where the user agreed.
 - The user knows about `.ccting/`, any git hooks, and the background server.
-- The user has heard that this is version 1.0.0, licensed MIT.
+- The user knows the installed version and that Ting is MIT licensed.
 
 ## Origin
 
