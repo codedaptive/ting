@@ -1,5 +1,4 @@
 // codechi:test zit
-//! Memo keys contain the full path, mtime and size, without holding SQLite handles.
 
 mod integration {
     use super::super::{database_path, is_initialized};
@@ -14,6 +13,34 @@ mod integration {
             .unwrap()
             .set_modified(stamp)
             .unwrap();
+    }
+
+    #[test]
+    fn zit_a_schema_written_only_to_the_wal_invalidates_a_memoized_false() {
+        let root = TestDir::new("schema-memo-wal");
+        let path = database_path(root.path());
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let connection = rusqlite::Connection::open(&path).unwrap();
+        connection
+            .execute_batch(
+                "PRAGMA journal_mode=WAL; CREATE TABLE fixture(x); DROP TABLE fixture; PRAGMA wal_checkpoint(TRUNCATE);",
+            )
+            .unwrap();
+        connection.close().unwrap();
+        assert!(std::fs::metadata(&path).unwrap().len() >= 100);
+        assert!(!is_initialized(root.path()));
+        let before = std::fs::metadata(&path).unwrap();
+        let store = Store::open_writer(&path).unwrap();
+        let after = std::fs::metadata(&path).unwrap();
+        assert_eq!(before.modified().unwrap(), after.modified().unwrap());
+        assert_eq!(before.len(), after.len());
+        let wal = super::super::sidecar_path::sidecar_path(&path, "-wal");
+        assert!(std::fs::metadata(&wal).unwrap().len() > 0);
+        assert!(
+            is_initialized(root.path()),
+            "a schema written only to the WAL must invalidate the memoized false"
+        );
+        drop(store);
     }
 
     #[test]
