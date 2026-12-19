@@ -21,6 +21,6 @@ pub(super) fn first_build_answer(
         Some(_) => None,
     };
     let (line, exit_code) = building_answer(root, queue_place, json);
-    let answer = CliCommandAnswer { stdout: format!("{line}\n"), stderr: String::new(), exit_code };
+    let answer = CliCommandAnswer { stdout: format!("{line}\n"), exit_code, ..Default::default() };
     serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
 }
