@@ -27,6 +27,7 @@ pub(super) fn reference(row: i64, name: &str, kind: EdgeKind) -> UnresolvedRefer
         file_path: Some("a.ts".into()),
         language: Some(Language::Typescript),
         candidates: None,
+        ..Default::default()
     }
 }
 pub(super) fn context(refs: &[UnresolvedReference]) -> ColdContext {

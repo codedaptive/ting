@@ -36,6 +36,7 @@ fn resolved_calls_link_the_caller_to_the_qualifying_type() {
             language: None,
             candidates: None,
             row_id: None,
+            ..Default::default()
         }]);
         let edges = resolver.type_qualified_call_edges(&result.resolved);
         assert_eq!(edges.len(), 1, "{call}");

@@ -45,5 +45,6 @@ pub(super) fn reference(id: i64, name: &str) -> UnresolvedReference {
         file_path: None,
         language: None,
         candidates: None,
+        ..Default::default()
     }
 }
