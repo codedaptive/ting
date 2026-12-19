@@ -4,4 +4,5 @@ pub enum LayerState {
     Running,
     Failed { message: String },
     Built,
+    OlderFormat,
 }

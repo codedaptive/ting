@@ -54,7 +54,7 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
             catch_up_start(shared, &root, folder.as_deref()).map(|()| None)
         }
         BuilderRequest::LayerState { root, folder, .. } => {
-            layer_state_of(shared, &root, folder.as_deref()).map(|state| serde_json::to_value(state).ok())
+            layer_state_of(shared, &root, folder.as_deref()).map(|state| state.and_then(|s| serde_json::to_value(s).ok()))
         }
         BuilderRequest::Release { root, folder, .. } => {
             release_root(shared, &root, folder.as_deref());

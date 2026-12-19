@@ -1,3 +1,4 @@
+use super::nav_asks_for_json::nav_asks_for_json;
 use super::cycles::answer_cycles;
 use super::listing::files_command;
 use super::nav_command_form;
@@ -5,13 +6,17 @@ use super::signed_answer;
 use super::support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
 use ::server_core::savings::SavingsSession;
 use ::cli_support::{GlyphChoice, Glyphs};
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use ::tool_support::project::with_indexed_project;
 use std::io::Write;
 
 pub struct NavCliCommand;
 
 impl CliCommand for NavCliCommand {
+    fn asks_for_json(&self, request: &CliCommandRequest) -> bool {
+        nav_asks_for_json(&request.command, &request.args)
+    }
+
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let request = call.request;
         let (mut out, mut err) = (Vec::new(), Vec::new());
