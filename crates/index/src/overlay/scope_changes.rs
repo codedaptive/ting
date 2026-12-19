@@ -7,11 +7,7 @@ pub(super) fn scope_changes(
     walked: &BTreeSet<String>,
     holds: &dyn Fn(&str) -> bool,
 ) -> Result<Vec<String>, StoreError> {
-    let merged: BTreeSet<String> = handle
-        .all_files()?
-        .into_iter()
-        .map(|file| file.path)
-        .collect();
+    let merged: BTreeSet<String> = handle.file_paths()?.into_iter().collect();
     let brought_in = walked.difference(&merged);
     let put_out = merged.difference(walked).filter(|path| holds(path));
     Ok(brought_in

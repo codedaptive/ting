@@ -28,9 +28,7 @@ pub(crate) fn stamp_frameworks(
     markers: &[(String, Option<(SystemTime, u64)>)],
     write: &mut dyn FnMut(&str, &str),
 ) {
-    let Ok(files) = store.all_files() else { return };
-    let mut stored: Vec<String> = files.into_iter().map(|file| file.path).collect();
-    stored.sort();
+    let Ok(stored) = store.file_paths() else { return };
     let probed: Vec<String> = markers.iter().map(|(path, _)| path.clone()).collect();
     let unchanged = stored == scanned && stat_markers(root, &probed) == markers;
     let detected = (!unchanged).then(|| DetectionContext::new(root, &stored).framework_names());

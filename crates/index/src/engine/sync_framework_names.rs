@@ -20,7 +20,7 @@ pub(super) fn sync_framework_names(
     let files = match scanned {
         Some(files) => files,
         None => {
-            let mut files: Vec<String> = run.store.all_files()?.into_iter().map(|file| file.path).collect();
+            let mut files = run.store.file_paths()?;
             files.extend_from_slice(added);
             files.sort();
             files.dedup();
