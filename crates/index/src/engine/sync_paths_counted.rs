@@ -1,5 +1,3 @@
-//! `sync_paths_counted`: `sync_paths`, with the not-indexed counts when it walked the whole tree.
-
 use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -9,7 +7,7 @@ use std::time::Instant;
 use super::job_mark::JobMark;
 use super::never_parsed::never_parsed;
 use super::run_sync::run_sync;
-use super::scope_verdict::ScopeVerdict;
+use super::ScopeVerdict;
 use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_repo_counted::sync_repo_counted;
 use super::sync_run::SyncRun;

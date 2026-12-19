@@ -64,9 +64,10 @@ fn zit_overlay_status_equals_a_full_index() {
         assert!(result.success, "{result:?}");
         drop(handle);
         let cold = build(&worktree, &tree.root.join("cold.db"), &vcs);
-        let reader = LayeredStore::open_reader(&overlay, Box::new(Store::open_reader(base.path()).unwrap())).unwrap();
+        let reader = LayeredStore::open_reader(&overlay, Box::new(Store::open_reader(base.path()).unwrap()))
+            .unwrap()
+            .into_store();
 
-        // Edge and reference counts are not compared: the status facts hold none.
         assert_eq!(read_index_status_facts(&reader, &worktree).unwrap(), read_index_status_facts(&cold, &worktree).unwrap());
         let build_facts = read_index_build_facts(&reader).unwrap();
         assert_eq!(build_facts, read_index_build_facts(&cold).unwrap());

@@ -41,10 +41,6 @@ mod layer_count_changes_tests;
 mod layer_path_after;
 #[cfg(test)]
 mod layer_path_after_tests;
-mod layer_scope_digest_key;
-mod links_into;
-#[cfg(test)]
-mod links_into_tests;
 mod named_path_changes;
 #[cfg(test)]
 mod named_path_changes_tests;
@@ -79,7 +75,7 @@ pub use claimed_base::ClaimedBase;
 pub use finish_overlay::finish_overlay;
 pub use fold_in::fold_in;
 pub use fold_in_key::FOLD_IN_KEY;
-pub use layer_scope_digest_key::LAYER_SCOPE_DIGEST_KEY;
+pub use ::repo_state::LAYER_SCOPE_DIGEST_KEY;
 pub use overlay_build_key::OVERLAY_BUILD_KEY;
 pub use overlay_changes::overlay_changes;
 pub use overlay_currency::OverlayCurrency;
