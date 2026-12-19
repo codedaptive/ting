@@ -60,7 +60,11 @@ fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>, files: &HashMap<&
     let marked = edge.get("nameOnly").is_some();
     let name_only = edge.get("nameOnly") == Some(&Value::Bool(true));
     let listed = suspects
-        .filter(|_| matches!(kind, "calls" | "references"))
+        .filter(|_| match kind {
+            "calls" => true,
+            "references" => edge["metadata"]["typeQualified"].as_bool() != Some(true),
+            _ => false,
+        })
         .map(|s| s.ids.contains(&(field("source").to_string(), field("target").to_string())));
     if listed == Some(true) && !marked {
         return Some(format!("{named}: suspects lists it, but it carries no mark"));
@@ -77,17 +81,17 @@ fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>, files: &HashMap<&
         return Some(format!("{named}: its `confidence` is not its recorded {recorded}"));
     }
     if name_only {
-        return name_only_failure(edge, kind, &named, listed).or_else(|| {
+        return name_only_failure(kind, &named, listed).or_else(|| {
             (!required).then(|| format!("{named}: `nameOnly`, but rule 50 does not name a `{method}` {kind} edge"))
         });
     }
     (recorded >= LOW_CONFIDENCE).then(|| format!("{named}: marked, but neither name-only nor below 0.8"))
 }
 
-fn name_only_failure(edge: &Value, kind: &str, named: &str, listed: Option<bool>) -> Option<String> {
-    match (kind, edge["metadata"]["typeQualified"].as_bool()) {
-        ("contains" | "exports", _) => Some(format!("{named}: `nameOnly` on a {kind} edge")),
-        ("calls", _) | ("references", Some(true)) if listed == Some(false) => {
+fn name_only_failure(kind: &str, named: &str, listed: Option<bool>) -> Option<String> {
+    match kind {
+        "contains" | "exports" => Some(format!("{named}: `nameOnly` on a {kind} edge")),
+        "calls" if listed == Some(false) => {
             Some(format!("{named}: `nameOnly`, but suspects does not list it"))
         }
         _ => None,
