@@ -58,7 +58,7 @@ impl Session {
             let existing = ::builder::read_writer_lock_in(root, key.as_deref(), WRITER_LOCK_FILE);
             writer_lock_held_message(existing.as_ref(), &writer_pid_path_in(root, key.as_deref(), WRITER_LOCK_FILE))
         };
-        let queue_place = || builder.queue_place_in(root, key.as_deref());
+        let queue_place = || builder.queue_place_in(root, key.as_deref(), true);
         held_sync(builder.as_ref(), root, key.as_deref(), building, &held_by, &queue_place, || {
             ::store::Store::needs_rebuild(&::store::location::database_path_in(root, folder))
         })
@@ -87,7 +87,7 @@ fn builder_write(
     events: &mut dyn FnMut(&str),
 ) -> WriteReply {
     let projects = &engine.projects;
-    let queue_place = || builder.queue_place_in(root, folder_key(root, folder).as_deref());
+    let queue_place = || builder.queue_place_in(root, folder_key(root, folder).as_deref(), true);
     let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
     match op {
         "seed" => Ok(seed_answer(builder.seed_in(root, folder_key(root, folder).as_deref()))),

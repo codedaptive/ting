@@ -119,3 +119,29 @@ fn cold_build_slots_go_to_asked_builds_first() {
     ask(&mut waiting, &mut HashSet::new(), &at, "/a");
     assert_eq!((pick(&waiting, "/a"), pick(&waiting, "/c")), (Some(0), None));
 }
+
+#[test]
+fn an_answered_ask_outlasts_its_caller_until_the_job_starts_or_is_cancelled() {
+    let mut waiting = layers(3);
+    waiting.push(job("asked", Open, "/asked"));
+    let mut at = stamps(&waiting);
+    let mut runners: HashMap<_, _> = waiting.iter().map(|job| (job.id.clone(), overlay())).collect();
+    let mut asked = HashSet::new();
+    ask(&mut waiting, &mut asked, &at, "/asked");
+    waiting.push(job("late", Open, "/late"));
+    at.insert("late".into(), (99, 0));
+    runners.insert("late".into(), overlay());
+    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
+    assert_eq!(ids(&waiting), ["asked", "layer-0", "layer-1", "layer-2", "late"]);
+    assert_eq!(pick_next(&waiting, &[], &runners, &overlay(), 0, |_| false).map(|i| waiting[i].id.as_str()), Some("asked"));
+    let started = waiting.remove(0);
+    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
+    assert!(asked.is_empty(), "the mark ends when the job starts");
+    waiting.push(started);
+    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
+    assert_eq!(ids(&waiting), ["layer-0", "layer-1", "layer-2", "late", "asked"]);
+    ask(&mut waiting, &mut asked, &at, "/late");
+    waiting.retain(|job| job.id != "late");
+    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
+    assert!(asked.is_empty(), "the mark ends when the job is cancelled");
+}

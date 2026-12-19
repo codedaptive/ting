@@ -24,7 +24,7 @@ esac
 read -r line"#
             );
             let client = BuilderClient::start(script(&body).0);
-            let answer = client.layer_state_in("/x/r", Some("alt"));
+            let answer = client.layer_state_in("/x/r", Some("alt"), false);
             match expected {
                 Some(state) => assert_eq!(answer, Ok(state)),
                 None => assert!(matches!(answer, Err(WatchSyncError::Failed(m)) if m.contains("/x/r"))),

@@ -13,6 +13,7 @@ mod builder_client_ensure;
 mod builder_client_ensure_in;
 mod builder_client_layer_ready;
 mod builder_client_layer_ready_in;
+mod builder_client_layer_state_asked;
 mod builder_client_layer_state_by;
 #[cfg(test)]
 mod builder_client_layer_state_by_tests;
@@ -32,6 +33,7 @@ mod builder_client_options;
 mod builder_client_options_new;
 mod builder_client_pid;
 mod builder_client_queue_empty;
+mod builder_client_queue_place_asked;
 mod builder_client_queue_place_by;
 #[cfg(test)]
 mod builder_client_queue_place_by_tests;
