@@ -61,8 +61,6 @@ impl PromptHookCliCommand {
         root
     }
 
-    /// `answer` with the plan probing through `probes`: the kept plan when it was made for this request (taken, so
-    /// it serves one answer), else a plan made here.
     pub(super) fn answer_with(&self, call: &CliCommandCall<'_>, probes: &dyn FrontloadProbes) -> CliCommandAnswer {
         let request = call.request;
         let planned = self.memo.take(request, request_home(request));
@@ -83,7 +81,7 @@ impl PromptHookCliCommand {
         CliCommandAnswer {
             stdout: String::from_utf8_lossy(&out).into_owned(),
             stderr: String::from_utf8_lossy(&err).into_owned(),
-            exit_code: 0,
+            ..Default::default()
         }
     }
 }

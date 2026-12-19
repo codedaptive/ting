@@ -1,8 +1,4 @@
 // codechi:test rit
-//! The callees command read in one state of the index: the fork's text, or the not-found line, then
-//! one blank line, the `incomplete-index` completeness line only from an unfinished index, and the
-//! `Index:` lines (SPEC-ting-server rules 53, 54 and 56); `--json` is the fork's object, or for
-//! a symbol not found one object of `message`, with that `completeness` and `indexState` last.
 
 use super::callees_answer;
 use crate::nav_commands::support::{set_index_job, NavArgs};
@@ -13,8 +9,6 @@ use ::tool_nav::handlers::callees::handle_callees;
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Map, Value};
 
-/// `caller` (main.ts) calls `parseToken` (lex.ts), in an index whose last job finished or, when not
-/// `finished`, was begun and never finished.
 fn project(label: &str, finished: bool) -> TestProject {
     let node = |id: &str, name: &str, path: &str| -> Node {
         serde_json::from_value(json!({
@@ -32,7 +26,6 @@ fn project(label: &str, finished: bool) -> TestProject {
     p
 }
 
-/// The project's one layer state, read from its index.
 fn layer_state(project: &TestProject) -> LayerState {
     let opened = project.open();
     let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
@@ -47,12 +40,11 @@ fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String 
         positionals: vec![symbol.to_string()],
     };
     let mut out = Vec::new();
-    assert_eq!(callees_answer(&opened, project.root(), &args, &G, &mut out), Ok(0));
+    assert_eq!(callees_answer(&opened, project.root(), &args, &G, &mut out), Ok(::cli_support::Answered::from(0)));
     opened.close().unwrap();
     String::from_utf8(out).unwrap()
 }
 
-/// The keys of a JSON object answer, in order.
 fn keys(text: &str) -> (Value, Vec<String>) {
     let value: Value = serde_json::from_str(text).unwrap_or_else(|e| panic!("{e}: {text}"));
     let keys = value.as_object().unwrap().keys().cloned().collect();
@@ -76,7 +68,6 @@ mod integration {
             ),
         ];
         for (index_case, p, completion, line, completeness) in indexes {
-            // The fixture's index records no revision; its write count comes from it.
             let state = layer_state(&p);
             assert_eq!((state.recorded_revision.as_deref(), state.completion), (None, completion), "{index_case}");
             let end = format!("{line}Index: no revision write {}\n", state.writes);
@@ -115,7 +106,6 @@ mod integration {
         }
     }
 
-    /// From a finished index, where neither gives a completeness line, the CLI ends as the tool does.
     #[test]
     fn zit_callees_answer_ends_as_the_tool_does() {
         let p = project("nav-callees-answer-tool", true);
@@ -124,7 +114,6 @@ mod integration {
             let args = Map::from_iter([("symbol".to_string(), json!(symbol))]);
             let tool = handle_callees(&opened, &args, None).content[0].text.clone();
             let cli = run(&p, symbol, &[]);
-            // The tool's text has no newline after its last line; the CLI's ends with one.
             let tool_end = format!("{tool}\n").rsplit_once("\n\n").map(|(_, end)| end.to_string());
             let cli_end = cli.rsplit_once("\n\n").map(|(_, end)| end.to_string());
             assert_eq!(cli_end, tool_end, "{symbol}: {cli:?} against {tool:?}");

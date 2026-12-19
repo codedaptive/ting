@@ -1,7 +1,7 @@
 use super::seed_worktree_index::seed_worktree_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use ::server_core::protocol::ErrorCode;
-use super::stale_guidance::stale_guidance;
+use ::server_core::protocol::AnswerKind;
 use super::{CallReadiness, Session};
 use crate::builder::BuilderFreshSync;
 use ::server_core::protocol::SessionCall;
@@ -89,7 +89,7 @@ impl Session {
                     };
                     let answer = tool.call_in_session(&call, &session)
                         .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?;
-                    if answer.content.iter().any(|item| stale_guidance(&item.text)) {
+                    if answer.kind == AnswerKind::StaleLayerGuidance {
                         let root = cli_index_root.map(Path::to_owned).or_else(|| {
                             ::server_core::anchor::select_index_root_for_call(&call.project_path, self.engine.builder.is_some())
                         });

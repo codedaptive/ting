@@ -22,7 +22,7 @@ pub(crate) fn read_one_state_marked(
         StateRead::Read { value: (answer, marked), states } => {
             let stale = match &answer {
                 OneStateAnswer::Answer { used, .. } => merged_stale(project, used, marked),
-                OneStateAnswer::Failed(_) => Vec::new(),
+                OneStateAnswer::Failed(_) | OneStateAnswer::StaleLayerGuidance { .. } => Vec::new(),
             };
             (StateRead::Read { value: answer, states }, stale)
         }

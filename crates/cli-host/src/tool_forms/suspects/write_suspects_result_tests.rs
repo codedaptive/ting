@@ -17,6 +17,7 @@ fn write_parts(parts: &[&str], json: bool, is_error: bool) -> (i32, String, Stri
             })
             .collect(),
         is_error,
+        ..Default::default()
     };
     let mut out = Vec::new();
     let mut err = Vec::new();
