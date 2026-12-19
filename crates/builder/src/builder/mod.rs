@@ -158,6 +158,8 @@ mod prior_build;
 mod replace_index;
 mod open_job;
 mod open_catch_up_owed;
+mod early_watch;
+mod pre_install_buffer;
 mod fail_open;
 mod fail_if_gone;
 mod open_layer_base;
@@ -470,6 +472,8 @@ mod open_index_writer_tests;
 mod open_job_tests;
 #[cfg(test)]
 mod open_catch_up_owed_tests;
+#[cfg(test)]
+mod pre_install_buffer_tests;
 #[cfg(test)]
 mod paths_sync_tests;
 #[cfg(test)]

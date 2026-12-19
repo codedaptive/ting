@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use super::begin_open::begin_open;
+use super::early_watch::EarlyWatch;
 use super::install::install;
 use super::open_catch_up_owed::open_catch_up_owed;
 use super::replace_index::replace_index;
@@ -90,6 +91,7 @@ pub(super) fn open_job(
         }
         Ok(Some(WriterAcquire::Acquired { .. })) => {}
     }
+    let early = EarlyWatch::start(shared, &key, generation);
     let opened = match &layer {
         Some(layer) => discard_marked(&shared.options.state_dir, path, folder)
             .map_err(|error| WatchSyncError::Failed(error.to_string()))
@@ -100,6 +102,7 @@ pub(super) fn open_job(
     };
     if overlay && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
         drop(opened);
+        early.stop(shared);
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
         return fail(format!("open of {root} stopped at its deadline; the next open resumes the layer"));
     }
@@ -109,10 +112,11 @@ pub(super) fn open_job(
             (Arc::new(store), owed)
         }
         Err(error) => {
+            early.stop(shared);
             release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
             return fail(error.message().to_string());
         }
     };
-    install(shared, &key, generation, store, owed);
+    install(shared, &key, generation, store, owed, early);
     Ok(())
 }
