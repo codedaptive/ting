@@ -9,6 +9,7 @@ use super::ensure_root::ensure_root;
 use super::index_root::index_root;
 use super::init_root::init_root;
 use super::layer_state_of::layer_state_of;
+use super::queue_at_session_start::queue_at_session_start;
 use super::queue_empty::queue_empty;
 use super::queue_place_of::queue_place_of;
 use super::register_root::register_root;
@@ -28,6 +29,9 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let result = match request {
         BuilderRequest::Ensure { project_path, folder, .. } => {
             Ok(serde_json::to_value(ensure_root(shared, &project_path, folder.as_deref())).ok())
+        }
+        BuilderRequest::SessionStart { project_path, folder, .. } => {
+            Ok(serde_json::to_value(queue_at_session_start(shared, &project_path, folder.as_deref())).ok())
         }
         BuilderRequest::SeedWorktree { project_path, folder, .. } => {
             Ok(serde_json::to_value(seed_worktree(shared, Path::new(&project_path), folder.as_deref())).ok())
