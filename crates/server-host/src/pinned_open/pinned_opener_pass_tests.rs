@@ -1,8 +1,8 @@
-// codechi:test rit
+// codechi:test zut
 use std::sync::Arc;
 
 use ::shared::test_repo::TempDir;
-use super::{PinnedOpener, PinnedOpenerDeps};
+use super::{PinnedOpenFailure, PinnedOpener, PinnedOpenerDeps};
 
 #[path = "fake_deps_tests.rs"]
 mod fake;
@@ -59,7 +59,7 @@ impl PinnedOpenerDeps for CountingDeps {
         self.inner.is_held(root)
     }
 
-    fn open(&self, root: &std::path::Path) -> Result<(), String> {
+    fn open(&self, root: &std::path::Path) -> Result<(), PinnedOpenFailure> {
         self.inner.open(root)
     }
 
@@ -117,7 +117,7 @@ impl PinnedOpenerDeps for PanicOnceDeps {
         self.inner.is_held(root)
     }
 
-    fn open(&self, root: &std::path::Path) -> Result<(), String> {
+    fn open(&self, root: &std::path::Path) -> Result<(), PinnedOpenFailure> {
         if !self.panicked.swap(true, std::sync::atomic::Ordering::SeqCst) {
             panic!("open failed hard");
         }

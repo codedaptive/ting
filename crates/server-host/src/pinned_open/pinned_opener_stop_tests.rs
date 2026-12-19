@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use std::sync::{mpsc, Arc};
 use std::thread;
 
