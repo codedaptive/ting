@@ -69,6 +69,7 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
         errors: None,
         test_level: None,
         generated: Some(false),
+        reads_env: None,
     }];
     store.write_batch(&StoreBatch { files: &files, ..StoreBatch::default() }).unwrap();
     assert_eq!(store.completion().unwrap(), IndexCompletion::Unrecorded);
