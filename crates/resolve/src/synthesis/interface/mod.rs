@@ -55,3 +55,9 @@ mod mod_tests;
 
 pub use interface_override_edges::interface_override_edges;
 use method_key::method_key;
+
+mod interface_reach;
+pub(crate) use interface_reach::interface_reach;
+
+#[cfg(test)]
+mod interface_reach_tests;
