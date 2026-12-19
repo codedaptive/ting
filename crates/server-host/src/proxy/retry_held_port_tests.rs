@@ -24,9 +24,11 @@ impl HeldPortClock for StandInClock {
 struct Row {
     name: &'static str,
     held: HeldPort,
-    probe: HttpProbe,
+    holder_before_ting: HttpProbe,
+    holder_serves_on_probe: Option<u32>,
     socket_answers_on_attempt: Option<u32>,
     expect_error: Option<&'static str>,
+    expect_probes: u32,
     expect_attempts: u32,
     expect_waited: Duration,
 }
@@ -41,45 +43,99 @@ fn retry_held_port_reaches_the_socket_within_the_bound_and_reports_port_held_aft
         Row {
             name: "socket refused at first, port's Ting server serves, socket answers on the third try",
             held: HeldPort::RetrySocket,
-            probe: HttpProbe::Serves { pid: 35016 },
+            holder_before_ting: HttpProbe::Other,
+            holder_serves_on_probe: Some(1),
             socket_answers_on_attempt: Some(3),
             expect_error: None,
+            expect_probes: 1,
             expect_attempts: 3,
             expect_waited: Duration::from_millis(50),
         },
         Row {
             name: "port's Ting server serves, socket never answers: port held only after the 30 s bound",
             held: HeldPort::RetrySocket,
-            probe: HttpProbe::Serves { pid: 35016 },
+            holder_before_ting: HttpProbe::Other,
+            holder_serves_on_probe: Some(1),
             socket_answers_on_attempt: None,
             expect_error: Some(ting),
+            expect_probes: 1,
             expect_attempts: 1200,
             expect_waited: Duration::from_millis(29_975),
         },
         Row {
-            name: "holder is not a Ting server: port held at once",
+            name: "holder never answers as a Ting server: held by another process only after the 30 s bound",
             held: HeldPort::RetrySocket,
-            probe: HttpProbe::Other,
+            holder_before_ting: HttpProbe::Other,
+            holder_serves_on_probe: None,
             socket_answers_on_attempt: None,
             expect_error: Some(other),
+            expect_probes: 1200,
             expect_attempts: 0,
-            expect_waited: Duration::ZERO,
+            expect_waited: Duration::from_millis(29_975),
+        },
+        Row {
+            name: "starting holder answers as a Ting server on the third probe, socket answers on the second try",
+            held: HeldPort::RetrySocket,
+            holder_before_ting: HttpProbe::Other,
+            holder_serves_on_probe: Some(3),
+            socket_answers_on_attempt: Some(2),
+            expect_error: None,
+            expect_probes: 3,
+            expect_attempts: 2,
+            expect_waited: Duration::from_millis(75),
+        },
+        Row {
+            name: "starting holder accepts no connection until the 30 s bound ends: held by another process",
+            held: HeldPort::RetrySocket,
+            holder_before_ting: HttpProbe::Nothing,
+            holder_serves_on_probe: None,
+            socket_answers_on_attempt: None,
+            expect_error: Some(other),
+            expect_probes: 1200,
+            expect_attempts: 0,
+            expect_waited: Duration::from_millis(29_975),
+        },
+        Row {
+            name: "holder answers as a Ting server on probe 1000, socket never answers: one 30 s bound for both waits",
+            held: HeldPort::RetrySocket,
+            holder_before_ting: HttpProbe::Other,
+            holder_serves_on_probe: Some(1000),
+            socket_answers_on_attempt: None,
+            expect_error: Some(ting),
+            expect_probes: 1000,
+            expect_attempts: 201,
+            expect_waited: Duration::from_millis(29_975),
         },
         Row {
             name: "botlink can use the Ting server over HTTP immediately",
             held: HeldPort::Report,
-            probe: HttpProbe::Serves { pid: 35016 },
+            holder_before_ting: HttpProbe::Other,
+            holder_serves_on_probe: Some(1),
             socket_answers_on_attempt: None,
             expect_error: Some(ting),
+            expect_probes: 1,
             expect_attempts: 0,
             expect_waited: Duration::ZERO,
         },
         Row {
             name: "botlink cannot use a non-Ting holder",
             held: HeldPort::Report,
-            probe: HttpProbe::Other,
+            holder_before_ting: HttpProbe::Other,
+            holder_serves_on_probe: None,
             socket_answers_on_attempt: None,
             expect_error: Some(other),
+            expect_probes: 1,
+            expect_attempts: 0,
+            expect_waited: Duration::ZERO,
+        },
+        Row {
+            name: "botlink probes a starting holder once and does not wait for it",
+            held: HeldPort::Report,
+            holder_before_ting: HttpProbe::Nothing,
+            holder_serves_on_probe: Some(3),
+            socket_answers_on_attempt: None,
+            expect_error: Some(other),
+            expect_probes: 1,
             expect_attempts: 0,
             expect_waited: Duration::ZERO,
         },
@@ -87,10 +143,16 @@ fn retry_held_port_reaches_the_socket_within_the_bound_and_reports_port_held_aft
     for row in rows {
         let clock = StandInClock { remaining: Cell::new(Duration::from_secs(30)), waited: Cell::new(Duration::ZERO) };
         let attempts = Cell::new(0u32);
+        let probes = Cell::new(0u32);
         let probed = Cell::new(0u16);
         let probe = |port: u16| {
             probed.set(port);
-            row.probe
+            probes.set(probes.get() + 1);
+            if row.holder_serves_on_probe.is_some_and(|serves| probes.get() >= serves) {
+                HttpProbe::Serves { pid: 35016 }
+            } else {
+                row.holder_before_ting
+            }
         };
         let mut attempt = || -> Result<Option<&'static str>, ReachFailure> {
             attempts.set(attempts.get() + 1);
@@ -98,6 +160,7 @@ fn retry_held_port_reaches_the_socket_within_the_bound_and_reports_port_held_aft
         };
         let result = retry_held_port(63091, row.held, Duration::from_millis(25), &probe, &clock, &mut attempt);
         assert_eq!(probed.get(), 63091, "{}", row.name);
+        assert_eq!(probes.get(), row.expect_probes, "{}", row.name);
         assert_eq!(attempts.get(), row.expect_attempts, "{}", row.name);
         assert_eq!(clock.waited.get(), row.expect_waited, "{}", row.name);
         assert_eq!(
