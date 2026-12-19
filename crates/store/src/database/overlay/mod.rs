@@ -106,6 +106,7 @@ mod overlay_references;
 mod paged_row;
 mod parked_base_references;
 mod pending_in_place;
+mod reopened_base_references;
 mod replaced_of;
 mod require_current_pin;
 mod shadow_cache;
