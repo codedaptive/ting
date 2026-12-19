@@ -1,5 +1,5 @@
 // codechi:test rit
-use super::{reach_server, ReachFailure};
+use super::{reach_server, HeldPort, ReachFailure};
 use crate::daemon::Daemon;
 use crate::daemon::ServerPaths;
 use crate::engine::Engine;
@@ -29,7 +29,7 @@ fn failure(state: &Path, ours: &str, allow: bool, may_start: bool) -> (ReachFail
     };
     let refuse = |_: &ServerPaths| -> std::io::Result<()> { Err(std::io::Error::other("no binary")) };
     let start: fn(&ServerPaths) -> std::io::Result<()> = if may_start { refuse } else { never_start };
-    let Err(failure) = reach_server(state, ours, LINE, replace, start, Duration::from_secs(30)) else {
+    let Err(failure) = reach_server(state, ours, LINE, replace, start, HeldPort::RetrySocket, Duration::from_secs(30)) else {
         panic!("connected");
     };
     (failure, asked.try_iter().collect())
@@ -41,7 +41,7 @@ mod integration {
     #[test]
     fn no_answer_names_the_budget_and_log() {
         let tmp = TempDir::new("reach-timeout");
-        let result = reach_server(&tmp.path, "7.0.0", LINE, |_| true, |_| Ok(()), Duration::from_millis(40));
+        let result = reach_server(&tmp.path, "7.0.0", LINE, |_| true, |_| Ok(()), HeldPort::RetrySocket, Duration::from_millis(40));
         let Err(ReachFailure::NoAnswer { log_file, waited }) = result else {
             panic!("expected no answer, got {result:?}");
         };
