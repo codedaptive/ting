@@ -2,7 +2,6 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use super::classify_discovered_path::classify_discovered_path;
-use super::path_change::PathChange;
 use super::whole_tree_candidates::whole_tree_candidates;
 use super::PendingChangeCounts;
 use ::source_files::{ScanConfig, SourceStat};
@@ -44,18 +43,13 @@ pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<Store
             continue;
         }
         checkpoint(CountPhase::Candidate(&candidate.path))?;
-        match classify_discovered_path(
+        counts.include(classify_discovered_path(
             root,
             &candidate.path,
             candidate.tracked_hash.as_deref(),
             stamps.get(&candidate.path).copied(),
             candidate.in_scope,
-        ) {
-            PathChange::Added => counts.added += 1,
-            PathChange::Modified => counts.modified += 1,
-            PathChange::Removed => counts.removed += 1,
-            PathChange::Unchanged | PathChange::Restat(_) | PathChange::Absent | PathChange::Unreadable(_) => {}
-        }
+        ));
         #[cfg(test)]
         checkpoint(CountPhase::Classified(&candidate.path, counts))?;
     }
