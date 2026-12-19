@@ -17,6 +17,8 @@ mod fold_plan;
 mod fold_stamp;
 mod fold_start;
 mod held_or_recorded;
+#[cfg(test)]
+mod held_or_recorded_tests;
 mod layer_count_changes;
 #[cfg(test)]
 mod layer_count_changes_tests;
@@ -40,6 +42,11 @@ mod layer_candidates_tests;
 mod named_path_changes;
 #[cfg(test)]
 mod named_path_changes_tests;
+mod read_held_paths;
+mod return_to_base;
+mod returning_paths;
+#[cfg(test)]
+mod returning_paths_tests;
 mod scope_changes;
 mod sync_base;
 mod sync_current_overlay;
