@@ -13,6 +13,7 @@ mod integration {
             (r#"{"place":"queued","jobsAhead":6}"#, Ok(QueuePlace::Queued { jobs_ahead: 6 })),
             (r#"{"place":"running"}"#, Ok(QueuePlace::Running)),
             (r#"{"place":"notQueued"}"#, Ok(QueuePlace::NotQueued)),
+            (r#"{"place":"olderFormat"}"#, Ok(QueuePlace::OlderFormat)),
             (
                 r#"{"place":"queued"}"#,
                 Err(WatchSyncError::Failed("the index builder's queue place reply is not a queue place".into())),
