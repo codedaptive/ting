@@ -46,10 +46,11 @@ pub(crate) fn run_init(
         return Ok(1);
     }
     let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
+    let faults = ::cli_support::process_fault_log(env.fault_log.as_deref(), &state);
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     let start = Instant::now();
     let mut progress = InitProgress { verbose: options.verbose, header: false, last_phase: None, verbose_state: (None, -1), error: None };
-    let answer = request_project_init(&state, root, folder.as_deref(), true, &mut |report| {
+    let answer = request_project_init(&state, faults.as_ref(), root, folder.as_deref(), true, &mut |report| {
         if progress.error.is_none() {
             let elapsed = start.elapsed().as_secs_f64();
             let report = IndexProgress::from(report);
@@ -89,7 +90,7 @@ pub(crate) fn run_init(
                 true => verbose_progress(&mut verbose_state, elapsed, report, g, out),
                 false => phase_line(&mut last_phase, report, out),
             };
-            reindex_build(&state, root, folder.as_deref(), &mut print, g, out, err)
+            reindex_build(&state, faults.as_ref(), root, folder.as_deref(), &mut print, g, out, err)
         };
         offer_index_ignored_repos(root, terminal && !options.yes, LogStyle::Clack, &mut reindex, input, g, out)?;
     }
