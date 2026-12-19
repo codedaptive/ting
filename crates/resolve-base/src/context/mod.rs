@@ -1,6 +1,7 @@
 //! The read interface the resolvers call, and its in-memory implementation.
 
 pub mod file_lines;
+mod file_reads;
 mod memory_context;
 mod memory_context_add_disk_file;
 mod memory_context_add_file;
@@ -12,6 +13,7 @@ mod resolution_context;
 pub(crate) mod split_lines;
 pub(crate) mod stem_index;
 pub use file_lines::file_lines;
+pub use file_reads::FileReads;
 pub use memory_context::MemoryContext;
 pub use resolution_context::ResolutionContext;
 #[cfg(test)]
