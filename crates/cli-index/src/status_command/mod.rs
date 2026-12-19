@@ -1,3 +1,8 @@
+mod write_answer;
+mod read_facts;
+mod status_fault;
+#[cfg(test)]
+mod status_fault_tests;
 mod collect_deferred_parts;
 #[cfg(test)]
 mod collect_deferred_parts_tests;
