@@ -20,6 +20,7 @@ impl BuilderQueue {
             |job| self.bases.get(&job.id).is_some_and(|base| blocked.contains(&(base.clone(), job.folder.clone()))),
         )?;
         let job = self.waiting.remove(index);
+        self.asked.remove(&job.id);
         if let Ok(started_ms) = i64::try_from(self.clock.now_ms()) {
             let _ = self.starts.upsert(
                 JOB_STARTS,

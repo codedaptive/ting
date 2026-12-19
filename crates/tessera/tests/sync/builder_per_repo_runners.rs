@@ -156,7 +156,7 @@ fn zit_layer_cold_build_waits_for_its_unfinished_base() {
             }
         }
         assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start open {layer_root}"))));
-        service.handle(BuilderRequest::QueuePlace { id: 3, root: layer_root.clone(), folder: None });
+        service.handle(BuilderRequest::QueuePlace { id: 3, root: layer_root.clone(), folder: None, ask: false });
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
             if value["id"] == 3 {
@@ -279,7 +279,7 @@ fn zit_fourth_cold_build_waits_for_a_machine_slot() {
             assert!(Instant::now() < deadline, "fifth build did not wait: {state:?}");
             std::thread::yield_now();
         }
-        service.handle(BuilderRequest::QueuePlace { id: 6, root: roots[4].clone(), folder: None });
+        service.handle(BuilderRequest::QueuePlace { id: 6, root: roots[4].clone(), folder: None, ask: false });
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
             if value["id"] == 6 {
