@@ -1,5 +1,3 @@
-//! `sync_repo_counted`: `sync_repo`, with the not-indexed counts of its whole-tree walk.
-
 use std::cell::Cell;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -8,7 +6,7 @@ use std::time::Instant;
 use super::heal_zero_node_rows::heal_zero_node_rows;
 use super::job_mark::JobMark;
 use super::never_parsed::never_parsed;
-use super::scope_digest::scope_digest;
+use super::scope_digest;
 use ::repo_state::engine::merge_candidates::merge_candidates;
 use super::run_sync::run_sync;
 use super::sync_run::SyncRun;
