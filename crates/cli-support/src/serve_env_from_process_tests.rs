@@ -63,6 +63,7 @@ fn zut_reads_each_variable_and_keeps_the_parent_pid() {
         ("CCTING_MCP_TOOLS", "node"),
         ("CCTING_PROJECT_IDLE_TIMEOUT_MS", "100"),
         ("CCTING_STATE_DIR", "/s"),
+        ("CCTING_FAULT_LOG", "/faults"),
         ("XDG_STATE_HOME", "/xdg"),
         ("HOME", "/h"),
         ("CCTING_HOST_PPID", "9"),
@@ -81,6 +82,7 @@ fn zut_reads_each_variable_and_keeps_the_parent_pid() {
     assert_eq!(got.tokens_saved.as_deref(), Some("0"));
     assert_eq!(got.tools.as_deref(), Some("node"));
     assert_eq!(got.project_idle.as_deref(), Some("100"));
+    assert_eq!(got.fault_log.as_deref(), Some("/faults"));
     assert_eq!(got.state_dir.as_deref(), Some("/s"));
     assert_eq!(got.xdg_state_home.as_deref(), Some("/xdg"));
     assert_eq!(got.home, Some("/h".into()));

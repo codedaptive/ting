@@ -4,6 +4,14 @@ use std::path::PathBuf;
 pub trait CliCommand: Send + Sync {
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer;
 
+    fn answer_with_fault_log(
+        &self,
+        call: &CliCommandCall<'_>,
+        _log: Option<&dyn ::host_lock::fault_log::FaultLog>,
+    ) -> CliCommandAnswer {
+        self.answer(call)
+    }
+
     fn answers_without_builder(&self) -> bool {
         false
     }
