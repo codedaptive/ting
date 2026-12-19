@@ -1,15 +1,13 @@
-//! The fork's default-indexing init flow: the machine server's builder makes the data folder and builds the index;
-//! the CLI asks and prints (server spec rule 40).
-
 use ::cli_support::effective_home;
-use super::{foreign_db_remedy, init_data_dir_notice, offer_index_ignored_repos, offer_watch_fallback, request_index_build};
+use super::{foreign_db_remedy, init_data_dir_notice, offer_index_ignored_repos, offer_watch_fallback, reindex_build};
 use crate::index_support::{index_result_from_build_answer, phase_line, print_index_result, verbose_progress};
 use crate::index_support::{IndexOptions, LogStyle};
 use ::builder::{BuildAnswer, InitAnswer};
 use ::index::{IndexPhase, IndexProgress};
 use ::cli_support::{cli_data_folder, clack_intro, clack_log, clack_outro, ClackLevel, Glyphs};
 use ::cli_support::ServeEnv;
-use ::server_host::control::request_project_init;
+use ::server_core::protocol::building_answer::building_answer;
+use ::server_host::control::{request_project_init, WriteAnswer};
 use ::shared::unsafe_index_root_reason;
 use ::shared::git::canonical_with_missing_tail;
 use ::shared::PROGRAM_NAME;
@@ -24,18 +22,6 @@ use std::io::{self, BufRead, Write};
 use std::path::Path;
 use std::time::Instant;
 
-/// Refuses an unsafe root (unless `--force`) and a data folder holding a file that is not a SQLite database, then
-/// asks the machine server's builder to initialize `root` (`request_project_init`), which indexes this exact
-/// project regardless of `--index`. An already initialized project gets the "Already initialized" warning and the
-/// index/sync hint, then the hook offer. Prints in clack's frame as the fork does: the intro first, each message a
-/// clack log line, and an outro: "Done" after a build, empty after each early return. A new build's header
-/// ("Initialized in" and the data-folder notice) prints at its first progress report, followed by a dim rail line and
-/// the fork's line for each new phase, or under `--verbose` by timestamped lines; with no report it prints after the
-/// answer. The builder's warnings go to `err`. Refusals, a failed request (the dispatcher prints it) and a failed
-/// progress write (nothing more prints after it) fail the command; hook-offer errors are ignored. An unsuccessful
-/// build is printed without changing the command's exit code. A new build that created no nodes gets the
-/// gitignored-repositories offer before the hook offer (fork `codegraph.ts:824`), interactive when `terminal` and
-/// not `--yes`; its re-index prints as the build did, without the header, and leaves the exit code as it is.
 pub(crate) fn run_init(
     root: &Path, options: &IndexOptions, terminal: bool, env: &ServeEnv, g: &Glyphs,
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
@@ -47,8 +33,6 @@ pub(crate) fn run_init(
         clack_outro("", g, out)?;
         return Ok(1);
     }
-    // The foreign-db and schemaless messages name the physical target, where the file is; the data-folder notice
-    // names the selected folder, so a symlink target's name never reads as a WSL directory choice.
     let selected_db_path = database_path(root);
     let db_path = canonical_with_missing_tail(&selected_db_path);
     let mut selected_dir = selected_db_path;
@@ -76,8 +60,14 @@ pub(crate) fn run_init(
         return Err(error);
     }
     let (build, schemaless_rebuilt) = match answer {
-        InitAnswer::Built { build, schemaless_rebuilt } => (build, schemaless_rebuilt),
-        InitAnswer::AlreadyInitialized { .. } => {
+        WriteAnswer::Building(place) => {
+            let (note, code) = building_answer(root, place, false);
+            clack_log(ClackLevel::Info, &note, g, out)?;
+            clack_outro("", g, out)?;
+            return Ok(code);
+        }
+        WriteAnswer::Done(InitAnswer::Built { build, schemaless_rebuilt }) => (build, schemaless_rebuilt),
+        WriteAnswer::Done(InitAnswer::AlreadyInitialized { .. }) => {
             clack_log(ClackLevel::Warn, &format!("Already initialized in {}", root.display()), g, out)?;
             clack_log(ClackLevel::Info, &format!("Use \"{PROGRAM_NAME} index\" to re-index or \"{PROGRAM_NAME} sync\" to update"), g, out)?;
             offer_hooks(root, options, input, g, out);
@@ -90,8 +80,6 @@ pub(crate) fn run_init(
     }
     report_build(root, &selected_dir, &build, progress.header, g, out, err)?;
     if build.nodes_created == 0 {
-        // The re-index prints as the build did, without the header: a dim rail line unless verbose, then each
-        // report's timestamped line under verbose, else a line for each new phase.
         let mut reindex = |out: &mut dyn Write| {
             if !options.verbose {
                 writeln!(out, "{}", g.colors.paint(g.colors.dim, g.rail))?;
@@ -101,7 +89,7 @@ pub(crate) fn run_init(
                 true => verbose_progress(&mut verbose_state, elapsed, report, g, out),
                 false => phase_line(&mut last_phase, report, out),
             };
-            request_index_build(&state, root, folder.as_deref(), false, &mut print, g, out, err)
+            reindex_build(&state, root, folder.as_deref(), &mut print, g, out, err)
         };
         offer_index_ignored_repos(root, terminal && !options.yes, LogStyle::Clack, &mut reindex, input, g, out)?;
     }
@@ -110,8 +98,6 @@ pub(crate) fn run_init(
     Ok(0)
 }
 
-/// What the progress callback keeps between reports: whether `--verbose` was given, whether the build's header is
-/// out, the phase-line and verbose-line states, and the first write error, after which nothing more prints.
 struct InitProgress {
     verbose: bool,
     header: bool,
@@ -120,9 +106,6 @@ struct InitProgress {
     error: Option<io::Error>,
 }
 
-/// One progress report of a new build: on the first, the build's header and, without `--verbose`, a dim rail line;
-/// then the report's timestamped line under `--verbose` (`elapsed` seconds since the request was sent), or the
-/// fork's line for a new phase.
 fn print_report(
     progress: &mut InitProgress, report: &IndexProgress, elapsed: f64, root: &Path, selected_dir: &Path, g: &Glyphs,
     out: &mut dyn Write,
@@ -140,7 +123,6 @@ fn print_report(
     phase_line(&mut progress.last_phase, report, out)
 }
 
-/// The "Initialized in" line and the data-folder notice.
 fn print_header(root: &Path, selected_dir: &Path, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     clack_log(ClackLevel::Success, &format!("Initialized in {}", root.display()), g, out)?;
     if let Some(notice) = init_data_dir_notice(selected_dir, &index_dir_name()) {
@@ -149,8 +131,6 @@ fn print_header(root: &Path, selected_dir: &Path, g: &Glyphs, out: &mut dyn Writ
     Ok(())
 }
 
-/// The build's header unless `header_printed` (no progress report came), the builder's warnings on `err`, and the
-/// build's summary.
 fn report_build(
     root: &Path, selected_dir: &Path, build: &BuildAnswer, header_printed: bool, g: &Glyphs, out: &mut dyn Write,
     err: &mut dyn Write,
@@ -164,7 +144,6 @@ fn report_build(
     print_index_result(&index_result_from_build_answer(build), true, LogStyle::Clack, g, out)
 }
 
-/// The git sync-hook offer; its failures are ignored, as the fork ignores them.
 fn offer_hooks(root: &Path, options: &IndexOptions, input: &mut dyn BufRead, g: &Glyphs, out: &mut dyn Write) {
     let git = GitVcs::default();
     let _ = offer_watch_fallback(root, options.yes, &git, &|r: &Path| git.hooks_dir(r).ok(), &WatchProbe::default(), input, g, out);
