@@ -54,5 +54,7 @@ mod offer_for_repos;
 use offer_for_repos::offer_for_repos;
 #[cfg(test)]
 mod offer_for_repos_tests;
+mod reindex_build;
+use reindex_build::reindex_build;
 mod request_index_build;
 use request_index_build::request_index_build;
