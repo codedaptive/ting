@@ -1,11 +1,9 @@
-//! `run_sync`: reconcile a sync's candidates and bring the store and the search sidecar in step, then finish.
-
 use std::collections::HashSet;
 
 use super::{
     definition_delta::definition_delta, definition_pairs::definition_pairs,
     delta_opens_synthesis::delta_opens_synthesis, finish_sync::finish_sync,
-    follow_sync_frameworks::follow_sync_frameworks, job_mark::JobMark, module_config_step::module_config_step,
+    follow_sync_frameworks::follow_sync_frameworks, is_overlay_layer::is_overlay_layer, job_mark::JobMark, module_config_step::module_config_step,
     open_synthesis::open_synthesis, rebind_step::rebind_step, reconcile::reconcile, reextract::reextract,
     refresh_stats::refresh_stats, refresh_step::refresh_step, remove_files::remove_files, sweep_step::sweep_step,
     sync_framework_names::sync_framework_names, sync_run::SyncRun, sync_scope::SyncScope,
@@ -105,6 +103,9 @@ pub(super) fn run_sync(
     rebind_step(run, &delta, &fresh, &result.extraction, &mut pending)?;
     sweep_step(run, &mut result.extraction, progress);
     refresh_step(result.cancelled, &result.extraction.resolution, || {
+        if is_overlay_layer(run.store)? {
+            return Ok(None);
+        }
         refresh_synthesis(run.store, &StoreContext::new(run.store, run.root), run.indexed_at)
     })?;
     result.success = !result.cancelled && !matches!(result.extraction.resolution, ResolutionOutcome::Failed { .. });
