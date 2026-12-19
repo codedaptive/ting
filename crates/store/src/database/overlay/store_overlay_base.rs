@@ -1,4 +1,6 @@
-use ::shared::UnresolvedReference;
+use ::shared::{ReferenceKind, UnresolvedReference};
+
+use super::base_references_from_nodes::BaseReferencesFromNodes;
 
 use super::failed_references_base::FailedReferencesBase;
 use super::layer_depth::LayerDepth;
@@ -35,6 +37,19 @@ impl FailedReferencesBase for Store {
 impl LayerPendingReferences for Store {
     fn layer_pending_references(&self) -> Result<Vec<usize>, StoreError> {
         self.pending_references_by_layer()
+    }
+}
+
+impl BaseReferencesFromNodes for Store {
+    fn references_from_nodes_base(
+        &self,
+        ids: &[&str],
+        kinds: &[ReferenceKind],
+    ) -> Result<Vec<UnresolvedReference>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.references_from_nodes_base(ids, kinds);
+        }
+        self.references_from_nodes(ids, kinds)
     }
 }
 

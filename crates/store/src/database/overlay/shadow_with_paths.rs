@@ -22,8 +22,8 @@ pub(in crate::database) fn shadow_with_paths(
     Ok(())
 }
 
-fn copy_shadow(shadow: &ShadowedReads) -> ShadowedReads {
-    ShadowedReads::new(
+pub(super) fn copy_shadow(shadow: &ShadowedReads) -> ShadowedReads {
+    let mut copy = ShadowedReads::new(
         shadow.paths.clone(),
         shadow.nodes.clone(),
         shadow.edge_overrides.clone(),
@@ -31,7 +31,9 @@ fn copy_shadow(shadow: &ShadowedReads) -> ShadowedReads {
     )
     .with_stat_paths(shadow.stat_paths.clone())
     .with_replaced(shadow.replaced.clone())
-    .with_in_place(shadow.in_place.clone())
+    .with_in_place(shadow.in_place.clone());
+    copy.base_groups = shadow.base_groups.clone();
+    copy
 }
 
 fn widen(base: &dyn OverlayBase, shadow: &mut ShadowedReads, content: &[&str], stat: &[&str]) -> Result<(), StoreError> {

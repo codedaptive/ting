@@ -1,5 +1,3 @@
-//! `ShadowedReads::new`.
-
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use ::shared::Node;
@@ -8,8 +6,6 @@ use super::shadowed_reads::ShadowedReads;
 use crate::database::keys::{EdgeKey, ReferenceKey};
 
 impl ShadowedReads {
-    /// The set hiding `paths`, the base `nodes` at them, and the overridden edge and reference keys; no stat path,
-    /// nothing replaced and nothing in place yet (`with_stat_paths`, `with_replaced`, `with_in_place`).
     pub(in crate::database) fn new(
         paths: BTreeSet<String>,
         nodes: Vec<Node>,
@@ -26,6 +22,7 @@ impl ShadowedReads {
             replaced_ids: HashSet::new(),
             edge_overrides,
             reference_overrides,
+            base_groups: HashMap::new(),
             in_place: HashMap::new(),
         }
     }
