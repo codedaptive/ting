@@ -16,7 +16,7 @@ mod integration {
 
     #[test]
     fn zit_ask_cli_command_sends_one_cli_command_and_returns_its_answer() {
-        let answer = CliCommandAnswer { stdout: "out\n".into(), stderr: "err\n".into(), exit_code: 2 };
+        let answer = CliCommandAnswer { stdout: "out\n".into(), stderr: "err\n".into(), exit_code: 2, ..Default::default() };
         let rows: [(&str, &'static str, Result<CliCommandAnswer, ControlFailure>); 3] = [
             (
                 "an answer",

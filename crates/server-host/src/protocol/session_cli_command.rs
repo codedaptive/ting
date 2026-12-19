@@ -7,7 +7,7 @@ use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use super::status_builder_reads::status_builder_reads;
 use super::system_clock::SystemClock;
-use super::stale_guidance::stale_guidance;
+use ::server_core::protocol::AnswerKind;
 use super::{CallReadiness, Session};
 use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
@@ -92,7 +92,7 @@ impl Session {
             )),
         };
         let answer = command.answer_with_fault_log(&call, self.engine.fault_log.as_deref());
-        if stale_guidance(&answer.stdout) {
+        if answer.kind == AnswerKind::StaleLayerGuidance {
             *readiness = CallReadiness::CatchingUp(call.index_root);
         }
         serde_json::to_value(answer)

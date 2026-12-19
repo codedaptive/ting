@@ -11,9 +11,9 @@ fn args(value: Value) -> Map<String, Value> { value.as_object().unwrap().clone()
 
 #[test]
 fn requested_checkpoint_appends_only_to_first_text_item() {
-    let input = ToolResult { content: vec![ToolContent { kind: "text".into(), text: "old".into() }, ToolContent { kind: "text".into(), text: "second".into() }], is_error: false };
+    let input = ToolResult { content: vec![ToolContent { kind: "text".into(), text: "old".into() }, ToolContent { kind: "text".into(), text: "second".into() }], is_error: false, ..Default::default() };
     let result = append_checkpoint_footer(input, &args(json!({"checkpoint":true})), None, checkpoint);
-    assert_eq!(result, ToolResult { content: vec![ToolContent { kind: "text".into(), text: "old\n\nCheckpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes".into() }, ToolContent { kind: "text".into(), text: "second".into() }], is_error: false });
+    assert_eq!(result, ToolResult { content: vec![ToolContent { kind: "text".into(), text: "old\n\nCheckpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes".into() }, ToolContent { kind: "text".into(), text: "second".into() }], is_error: false, ..Default::default() });
 }
 
 #[test]
@@ -47,10 +47,10 @@ fn numeric_checkpoint_does_not_read() { unchanged(ToolResult::text("old"), json!
 #[test]
 fn fresh_alone_does_not_read() { unchanged(ToolResult::text("old"), json!({"fresh":true})); }
 #[test]
-fn empty_content_does_not_read() { unchanged(ToolResult { content: vec![], is_error: false }, json!({"checkpoint":true})); }
+fn empty_content_does_not_read() { unchanged(ToolResult { content: vec![], is_error: false, ..Default::default() }, json!({"checkpoint":true})); }
 #[test]
 fn non_text_first_content_does_not_read() {
-    unchanged(ToolResult { content: vec![ToolContent { kind: "image".into(), text: "old".into() }], is_error: false }, json!({"checkpoint":true}));
+    unchanged(ToolResult { content: vec![ToolContent { kind: "image".into(), text: "old".into() }], is_error: false, ..Default::default() }, json!({"checkpoint":true}));
 }
 
 #[test]

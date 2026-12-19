@@ -31,7 +31,7 @@ pub(super) fn scripted_server(state: &Path, reply: &'static str) -> std::thread:
 }
 
 fn text(text: &str, is_error: bool) -> ToolResult {
-    ToolResult { content: vec![ToolContent { kind: "text".into(), text: text.into() }], is_error }
+    ToolResult { content: vec![ToolContent { kind: "text".into(), text: text.into() }], is_error, ..Default::default() }
 }
 
 mod integration {
