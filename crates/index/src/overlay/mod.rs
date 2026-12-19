@@ -1,6 +1,9 @@
 mod apply_sparse_rule;
 #[cfg(test)]
 mod apply_sparse_rule_tests;
+mod base_chain;
+#[cfg(test)]
+mod base_chain_tests;
 mod base_changed_paths;
 #[cfg(test)]
 mod base_changed_paths_tests;
@@ -34,16 +37,21 @@ mod held_edges_to_reopen_tests;
 mod held_or_recorded;
 #[cfg(test)]
 mod held_or_recorded_tests;
+mod layer_base_chain_key;
 mod layer_base_commit_key;
 mod layer_base_from;
 #[cfg(test)]
 mod layer_base_from_tests;
+mod layer_base_moved;
+#[cfg(test)]
+mod layer_base_moved_tests;
 mod layer_candidates;
 #[cfg(test)]
 mod layer_candidates_tests;
 mod layer_count_changes;
 #[cfg(test)]
 mod layer_count_changes_tests;
+mod layer_currency_over;
 mod layer_path_after;
 #[cfg(test)]
 mod layer_path_after_tests;
@@ -64,6 +72,7 @@ mod plan_base_move;
 #[cfg(test)]
 mod plan_base_move_tests;
 mod read_held_paths;
+mod record_base_chain;
 mod refresh_layer;
 mod reopen_held_edges;
 #[cfg(test)]
@@ -88,6 +97,7 @@ mod union_paths;
 #[cfg(test)]
 mod union_paths_tests;
 mod write_fold_mark;
+pub(crate) use base_chain::base_chain;
 pub use base_claim::base_claim;
 pub use build_overlay::build_overlay;
 pub use catch_up_overlay::catch_up_overlay;
@@ -96,6 +106,8 @@ pub use finish_overlay::finish_overlay;
 pub use fold_in::fold_in;
 pub use fold_in_key::FOLD_IN_KEY;
 pub use ::repo_state::LAYER_SCOPE_DIGEST_KEY;
+pub(crate) use layer_base_moved::layer_base_moved;
+pub use layer_currency_over::layer_currency_over;
 pub use overlay_build_key::OVERLAY_BUILD_KEY;
 pub use overlay_changes::overlay_changes;
 pub use overlay_currency::OverlayCurrency;

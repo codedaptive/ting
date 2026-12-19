@@ -1,3 +1,3 @@
-pub(super) fn failed_over(failed: Option<u64>, pin: Option<u64>) -> bool {
-    failed.is_some() && failed == pin
+pub(super) fn failed_over(failed: Option<&str>, chain: Option<&str>) -> bool {
+    failed.is_some() && failed == chain
 }

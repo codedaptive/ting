@@ -106,7 +106,7 @@ mod ensure_root;
 mod failed_over;
 #[cfg(test)]
 mod failed_over_tests;
-mod settled_pin;
+mod settled_chain;
 mod finish_job;
 mod format_job_line;
 mod freshness_of;

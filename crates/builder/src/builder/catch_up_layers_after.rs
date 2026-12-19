@@ -7,7 +7,7 @@ use super::queue_catch_up::queue_catch_up;
 use super::read_layer_currency_in::read_layer_currency_in;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
-use super::settled_pin::settled_pin;
+use super::settled_chain::settled_chain;
 use super::sync_hold::SyncHold;
 use crate::registry::list_project_layers;
 use crate::QueuedJob;
@@ -20,9 +20,11 @@ fn held(state: &ServiceState, key: &HoldKey) -> bool {
 pub(super) fn catch_up_layers_after(shared: &ServiceShared, job: &QueuedJob) {
     let base = HoldKey::of(Path::new(&job.root), job.folder.as_deref());
     let layers = list_project_layers(&shared.options.state_dir);
-    let pin = settled_pin(&shared.options.state_dir, Path::new(&job.root), job.folder.as_deref());
+    let chain = settled_chain(&shared.options.state_dir, Path::new(&job.root), job.folder.as_deref());
     let failed = |key: &HoldKey| {
-        shared.lock().holds.get(key).is_some_and(|hold| failed_over(hold.catch_up_failed_over, pin))
+        shared.lock().holds.get(key).is_some_and(|hold| {
+            failed_over(hold.catch_up_failed_over.as_deref(), chain.as_deref())
+        })
     };
     let stale = |key: &HoldKey| {
         matches!(
