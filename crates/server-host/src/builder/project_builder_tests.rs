@@ -6,12 +6,12 @@ use std::sync::Arc;
 
 #[test]
 fn layer_state_defaults_to_unknown() {
-    assert_eq!(RecordingBuilder::default().layer_state_in(Path::new("/r"), None), None);
+    assert_eq!(RecordingBuilder::default().layer_state_in(Path::new("/r"), None, false), None);
 }
 
 #[test]
 fn queue_place_defaults_to_unknown() {
-    assert_eq!(RecordingBuilder::default().queue_place_in(Path::new("/r"), None), None);
+    assert_eq!(PlainBuilder::default().queue_place_in(Path::new("/r"), None, false), None);
 }
 
 #[test]

@@ -72,7 +72,7 @@ fn zit_ensure_retries_a_failed_layer_once_and_keeps_the_failure_until_start() {
     });
     let service = BuilderService::start(opts).unwrap();
     let call = |req| request(&service, &messages, req);
-    let status = || call(BuilderRequest::LayerState { id: 1, root: root.clone(), folder: None });
+    let status = || call(BuilderRequest::LayerState { id: 1, root: root.clone(), folder: None, ask: false });
     release.send(()).unwrap();
     assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(" job end open ") && line.contains(" failed:"))));
     assert!(wait_until(|| service.queue_state().running.is_empty()));
@@ -146,7 +146,7 @@ fn zit_layer_over_a_base_left_marked_waits_and_builds_after_the_base_sync_it_que
     });
     let service = BuilderService::start(opts).unwrap();
     let call = |req| request(&service, &messages, req);
-    let status = || call(BuilderRequest::LayerState { id: 1, root: root.clone(), folder: None });
+    let status = || call(BuilderRequest::LayerState { id: 1, root: root.clone(), folder: None, ask: false });
     assert_eq!(call(ensure(&root))["kind"], "building");
     let base_job = |line: &str| {
         line.ends_with(&format!(" job start catch-up {base}"))

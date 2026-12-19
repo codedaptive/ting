@@ -62,6 +62,8 @@ pub enum BuilderRequest {
         root: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         folder: Option<String>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        ask: bool,
     },
     Release {
         id: u64,
@@ -85,6 +87,8 @@ pub enum BuilderRequest {
         root: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         folder: Option<String>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        ask: bool,
     },
     Init {
         id: u64,

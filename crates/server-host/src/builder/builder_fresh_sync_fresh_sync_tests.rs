@@ -44,13 +44,15 @@ fn synced(added: usize) -> SyncAnswer {
 
 struct FakeBuilder {
     queue_place: Option<QueuePlace>,
+    ask: std::sync::OnceLock<bool>,
     answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
     roots: Mutex<Vec<PathBuf>>,
 }
 
 impl ProjectBuilder for FakeBuilder {
-    fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> {
+    fn queue_place_in(&self, _: &Path, _: Option<&str>, ask: bool) -> Option<QueuePlace> {
         assert!(matches!(self.answer, Some(Err(WatchSyncError::NotHeld(_)))));
+        self.ask.set(ask).unwrap();
         self.queue_place.clone()
     }
 
@@ -68,7 +70,7 @@ impl ProjectBuilder for FakeBuilder {
 }
 
 fn builder(answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>) -> Arc<FakeBuilder> {
-    Arc::new(FakeBuilder { answer, queue_place: None, roots: Mutex::new(Vec::new()) })
+    Arc::new(FakeBuilder { answer, queue_place: None, ask: Default::default(), roots: Mutex::new(Vec::new()) })
 }
 
 #[test]
@@ -100,13 +102,16 @@ fn zut_sync_now_records_a_queue_place_only_for_not_held() {
         ("not queued", WatchSyncError::NotHeld("x".into()), None, None),
         ("failed", WatchSyncError::Failed("x".into()), queued, None),
     ] {
-        let handle = BuilderFreshSync::new(Arc::new(FakeBuilder {
+        let builder = Arc::new(FakeBuilder {
+            ask: Default::default(),
             answer: Some(Err(error)),
             queue_place,
             roots: Mutex::default(),
-        }));
+        });
+        let handle = BuilderFreshSync::new(builder.clone());
         assert_eq!(handle.sync_now(Path::new("/fresh/root")), Err(FreshSyncError::Failed("x".into())), "{case}");
         assert_eq!(handle.queued_place(), expected, "{case}");
+        assert_eq!(builder.ask.get(), if case == "failed" { None } else { Some(&true) }, "{case}");
     }
 }
 

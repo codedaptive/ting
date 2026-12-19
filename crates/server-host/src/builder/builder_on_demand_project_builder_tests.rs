@@ -89,8 +89,8 @@ fn an_ensure_after_stop_starts_no_builder() {
 #[test]
 fn status_reads_before_ensure_answer_none_and_leave_the_slot_idle() {
     let rows: [(&str, fn(&BuilderOnDemand, &Path) -> bool); 2] = [
-        ("layer_state_in", |b, root| b.layer_state_in(root, None).is_none()),
-        ("queue_place_in", |b, root| b.queue_place_in(root, None).is_none()),
+        ("layer_state_in", |b, root| b.layer_state_in(root, None, false).is_none()),
+        ("queue_place_in", |b, root| b.queue_place_in(root, None, false).is_none()),
     ];
     for (case, answers_none) in rows {
         let builder = on_demand();
