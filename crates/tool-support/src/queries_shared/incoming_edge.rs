@@ -9,6 +9,5 @@ pub struct IncomingEdge {
     pub target: String,
     /// The edge's kind.
     pub kind: String,
-    /// True for a `calls` edge the resolver bound by name only (`tool_support::queries_shared::is_candidate_edge`).
     pub questionable: bool,
 }
