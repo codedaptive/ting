@@ -53,6 +53,10 @@ fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default
     let alt = || Some("cg-alt".to_string());
     let rows = [
         (
+            r#"{"id":19,"op":"sessionStart","projectPath":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::SessionStart { id: 19, project_path: "/p".into(), folder: alt() },
+        ),
+        (
             r#"{"id":1,"op":"ensure","projectPath":"/p","folder":"cg-alt"}"#,
             BuilderRequest::Ensure {
                 id: 1,
