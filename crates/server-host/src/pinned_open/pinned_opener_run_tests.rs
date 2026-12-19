@@ -1,10 +1,10 @@
-// codechi:test rit
+// codechi:test zut
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use ::shared::test_repo::TempDir;
-use super::{PinnedOpener, PinnedOpenerDeps};
+use super::{PinnedOpenFailure, PinnedOpener, PinnedOpenerDeps};
 
 #[path = "fake_deps_tests.rs"]
 mod fake;
@@ -19,7 +19,7 @@ fn zut_run_never_retries_a_failed_open_but_keeps_opening_other_roots() {
     indexed(&good);
     let deps = Arc::new(FakeDeps::new(vec![failed.clone(), good.clone()]));
     let opener = PinnedOpener::new(deps.clone());
-    deps.results.lock().unwrap().insert(failed.clone(), Err("building".into()));
+    deps.results.lock().unwrap().insert(failed.clone(), Err(PinnedOpenFailure::Building("building".into())));
     opener.run();
     deps.results.lock().unwrap().insert(failed.clone(), Ok(()));
     opener.run();
@@ -32,26 +32,50 @@ fn zut_run_never_retries_a_failed_open_but_keeps_opening_other_roots() {
 }
 
 #[test]
-fn zut_run_reopens_a_failed_root_once_when_held_and_forgets_it_once_opened_or_found_open() {
-    for (name, held, succeeds, logged, opens) in [
-        ("held and opened", true, true, None, 4),
-        ("held but still failing", true, false, Some("not opened: building"), 2),
-        ("never held", false, false, Some("not opened: building"), 1),
+fn zut_run_forgets_a_failed_root_whose_held_reopen_succeeds_so_it_reopens_it_after_a_close() {
+    let dir = TempDir::new("pinned-reopen-ok");
+    let root = dir.join("root");
+    indexed(&root);
+    let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
+    let opener = PinnedOpener::new(deps.clone());
+    deps.results.lock().unwrap().insert(root.clone(), Err(PinnedOpenFailure::Building("building".into())));
+    opener.run();
+    opener.run();
+    deps.held.lock().unwrap().insert(root.clone());
+    deps.results.lock().unwrap().insert(root.clone(), Ok(()));
+    opener.run();
+    assert_eq!(opener.last_logged.lock().unwrap().get(&root), None);
+    assert_eq!(*deps.opens.lock().unwrap(), vec![root.clone(); 2]);
+    opener.run();
+    assert_eq!(*deps.opens.lock().unwrap(), vec![root.clone(); 3]);
+    deps.already_open.lock().unwrap().insert(root.clone());
+    opener.run();
+    assert_eq!(*deps.opens.lock().unwrap(), vec![root.clone(); 3]);
+}
+
+#[test]
+fn zut_run_reopens_a_failed_root_once_when_its_build_finishes_and_forgets_it_once_found_open() {
+    let building = || PinnedOpenFailure::Building("building".into());
+    for (name, failure, finished_at_failure, held, logged, opens) in [
+        ("finished but still failing", building(), false, true, Some("not opened: building"), 2),
+        ("never finished", building(), false, false, Some("not opened: building"), 1),
+        ("already finished when it failed", building(), true, true, Some("not opened: building"), 1),
+        ("finished after a real open failure", PinnedOpenFailure::Failed("refused".into()), false, true, Some("not opened: refused"), 1),
     ] {
         let dir = TempDir::new("pinned-reopen");
         let root = dir.join("root");
         indexed(&root);
         let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
         let opener = PinnedOpener::new(deps.clone());
-        deps.results.lock().unwrap().insert(root.clone(), Err("building".into()));
+        deps.results.lock().unwrap().insert(root.clone(), Err(failure));
+        if finished_at_failure {
+            deps.held.lock().unwrap().insert(root.clone());
+        }
         opener.run();
         opener.run();
         assert_eq!(*deps.opens.lock().unwrap(), vec![root.clone()], "{name}");
         if held {
             deps.held.lock().unwrap().insert(root.clone());
-        }
-        if succeeds {
-            deps.results.lock().unwrap().insert(root.clone(), Ok(()));
         }
         opener.run();
         assert_eq!(opener.last_logged.lock().unwrap().get(&root).map(String::as_str), logged, "{name}");
