@@ -1,6 +1,6 @@
 use super::ColdContext;
 use crate::context::ResolutionContext;
-use crate::store_context::{disk_entry_exists, is_known_path, list_subdirectories};
+use crate::disk_paths::{disk_entry_exists, is_known_path, list_subdirectories};
 use ::shared::{Language, Node, NodeKind};
 use std::path::PathBuf;
 use std::sync::{atomic::Ordering, Arc, PoisonError};
@@ -98,16 +98,13 @@ impl ResolutionContext for ColdContext {
     }
     fn file_exists(&self, path: &str) -> bool {
         is_known_path(&self.files.indexed_files, path)
-            || self.files.indexed_dirs.contains(path)
             || self
                 .file_exists_cache
                 .cached(path, || disk_entry_exists(&self.root, path))
     }
     fn is_directory(&self, path: &str) -> bool {
-        self.files.indexed_dirs.contains(path)
-            || self
-                .is_directory_cache
-                .cached(path, || self.disk_path(path).is_dir())
+        self.is_directory_cache
+            .cached(path, || self.disk_path(path).is_dir())
     }
     fn list_directories(&self, path: &str) -> Vec<String> {
         self.list_directories_cache

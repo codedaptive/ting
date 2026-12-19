@@ -2,7 +2,7 @@ use super::{
     resolve_cold_pooled::resolve_cold_pooled, resolve_cold_single::resolve_cold_single,
     ColdResolveFailed, ColdResolveOutput, ColdRun, ColdTally, SharedRustProject,
 };
-use crate::{driver::is_prerequisite, store_driver::resolver_pool::resolve_chunk};
+use crate::{driver::is_prerequisite, store_driver::parallel_chunks::resolve_chunk};
 use ::resolve_base::context::ColdContext;
 use ::shared::UnresolvedReference;
 const MAX_WORKERS: usize = 16;
