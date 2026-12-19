@@ -13,6 +13,7 @@ mod incoming_edge;
 mod incoming_edges;
 mod is_overlay_layer;
 mod job_mark;
+mod layer_batch_size;
 mod module_config_stamp_step;
 mod module_config_step;
 mod never_parsed;
@@ -57,6 +58,7 @@ pub(crate) use definition_delta::definition_delta;
 pub(crate) use definition_pairs::definition_pairs;
 pub(crate) use delta_opens_synthesis::delta_opens_synthesis;
 pub(crate) use heal_zero_node_rows::heal_zero_node_rows;
+pub(crate) use layer_batch_size::layer_batch_size;
 pub(crate) use rebind_step::{RETRY_PER_MODULE_CEILING, RETRY_PER_NAME_CEILING};
 pub(crate) use resurrect_stale_resolution_edges::resurrect_stale_resolution_edges;
 pub(crate) use ::repo_state::scope_digest;
@@ -91,6 +93,8 @@ mod follow_sync_frameworks_tests;
 mod heal_zero_node_rows_tests;
 #[cfg(test)]
 mod incoming_edges_tests;
+#[cfg(test)]
+mod layer_batch_size_tests;
 #[cfg(test)]
 mod layered_test_reader;
 #[cfg(test)]

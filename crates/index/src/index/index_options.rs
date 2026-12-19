@@ -1,5 +1,7 @@
 //! `IndexOptions`: how `index_repo` runs a cold build.
 
+use std::time::Duration;
+
 use ::source_files::ScanConfig;
 use ::repo_state::Vcs;
 use ::store::StoreError;
@@ -64,6 +66,7 @@ pub struct IndexOptions<'a> {
     /// reconciles the whole tree. `build_project_index` and `sync_project_with_store` read it before they load the scan
     /// config.
     pub scope_digest: Option<String>,
+    pub time_left: Option<&'a dyn Fn() -> Duration>,
 }
 
 impl Default for IndexOptions<'_> {
@@ -82,6 +85,7 @@ impl Default for IndexOptions<'_> {
             job_step: false,
             step_begin: None,
             scope_digest: None,
+            time_left: None,
         }
     }
 }
