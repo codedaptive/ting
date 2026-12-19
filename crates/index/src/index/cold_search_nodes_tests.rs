@@ -16,7 +16,7 @@ fn bundle(path: &str, nodes: Vec<Node>) -> FileBundle {
     }
 }
 
-fn node(id: &str, name: &str, path: &str, line: u32) -> Node {
+pub(super) fn node(id: &str, name: &str, path: &str, line: u32) -> Node {
     Node {
         id: id.into(),
         kind: NodeKind::Function,

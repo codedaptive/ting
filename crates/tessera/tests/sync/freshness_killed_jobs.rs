@@ -46,7 +46,7 @@ fn zit_done15_killed_cold_build_leaves_incomplete_index() {
     let store = Store::open_reader(&database_path(&root)).unwrap();
     assert_eq!(store.completion().unwrap(), IndexCompletion::Incomplete);
     assert_eq!(store.write_count().unwrap(), 0);
-    assert_eq!(store.all_files().unwrap().len(), 1);
+    assert_eq!(store.all_files().unwrap().len(), 8, "a held cold build writes its files in one write, then is killed");
 }
 
 #[test]
@@ -74,13 +74,15 @@ fn child_index_job() {
     let root = std::path::PathBuf::from(std::env::var_os("CCTING_KILLED_JOB_ROOT").unwrap());
     let db = std::path::PathBuf::from(std::env::var_os("CCTING_KILLED_JOB_DB").unwrap());
     let sentinel = std::path::PathBuf::from(std::env::var_os("CCTING_KILLED_JOB_SENTINEL").unwrap());
+    let kind = std::env::var("CCTING_KILLED_JOB_KIND").unwrap();
+    let held = kind == "build";
     let mut progress = |p: &IndexProgress| {
-        if p.phase == IndexPhase::Storing && p.current == 1 && p.current < p.total {
+        if p.phase == IndexPhase::Storing && p.current >= 1 && (held || p.current < p.total) {
             std::fs::write(&sentinel, b"stored").unwrap();
             loop { std::thread::sleep(Duration::from_secs(1)); }
         }
     };
-    match std::env::var("CCTING_KILLED_JOB_KIND").unwrap().as_str() {
+    match kind.as_str() {
         "build" => { build_project_index(&root, &db, &options(), Duration::ZERO, &mut progress, None).unwrap(); }
         "sync" => { sync_project_index(&root, &db, &options(), Duration::ZERO, &mut progress, None).unwrap(); }
         job => panic!("unknown job {job}"),

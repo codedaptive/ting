@@ -1,44 +1,37 @@
-//! `index_repo_with`: `index_repo` with its extraction, budget and clock given.
-
 use std::cell::Cell;
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-use super::cold_search_nodes::cold_search_nodes;
+use super::cold_hold::cold_hold;
+use super::cold_in_memory_fits::cold_in_memory_fits;
+use super::cold_peak_bytes::cold_peak_bytes;
 use super::detect_framework_names_stamped::detect_framework_names_stamped;
-use super::elapsed_ms::elapsed_ms;
 use super::extract_batch_size::extract_batch_size;
-use super::flush_bundles::flush_bundles;
+use super::finish_index_build::finish_index_build;
 use super::index_pool_events::IndexPoolEvents;
 use super::index_seams::IndexSeams;
-use super::link_after_write::link_after_write;
-use super::link_and_prune::link_and_prune;
+use super::link_extraction::link_extraction;
 use super::new_index_result::new_index_result;
 use super::not_indexed_pairs::not_indexed_pairs;
 use super::now_ms::now_ms;
-use super::pool_shape::pool_shape;
-use super::rebuild_search_beside::rebuild_search_beside;
-use super::rebuild_search_beside_nodes::rebuild_search_beside_nodes;
+use super::pick_cold_route::pick_cold_route;
 use super::scan_beside::scan_beside;
 use super::scan_index_paths::scan_index_paths;
-use super::finish_index_build::finish_index_build;
+use super::scanned_bytes::scanned_bytes;
 use super::summarize_scan_skips::summarize_scan_skips;
 use super::with_cancel_mirror::with_cancel_mirror;
 use super::write_bundles_for::write_bundles_for;
 use super::{
-    frameworks_named, index_state_value, run_watched_pool, stamp_index_state, FileBundle, IndexOptions,
-    IndexProgress, IndexResult,
+    elapsed_ms, flush_bundles, frameworks_named, index_state_value, pool_shape, run_watched_pool,
+    stamp_index_state, FileBundle, IndexOptions, IndexProgress, IndexResult,
 };
-use crate::{IndexState, INDEX_STATE_KEY};
+use crate::{begin_git_index_state, clear_git_index_state, IndexState, INDEX_STATE_KEY};
 use ::extract_base::ExtractCancel;
-use ::source_files::ScanSkipStats;
-use ::store::Store;
-use ::store::StoreError;
-use crate::begin_git_index_state;
-use crate::clear_git_index_state;
 use ::search::SearchSink;
+use ::source_files::ScanSkipStats;
+use ::store::{Store, StoreError};
 
 pub(crate) fn index_repo_with(
     root: &Path,
@@ -50,7 +43,6 @@ pub(crate) fn index_repo_with(
     seams: IndexSeams,
 ) -> Result<IndexResult, StoreError> {
     let started = Instant::now();
-    // Every report goes through here, so the phase last shown is known when the sidecar rebuild pulses at its join.
     let phase = Cell::new(None);
     let mut reported = |report: &IndexProgress| {
         phase.set(Some(report.phase));
@@ -59,7 +51,6 @@ pub(crate) fn index_repo_with(
     let progress: &mut dyn FnMut(&IndexProgress) = &mut reported;
     let cancelled = || cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
-    // Fresh as the fork's `freshDb` (:681); a failed read, where the fork throws, counts as not fresh here.
     let fresh = store.counts().is_ok_and(|counts| counts.nodes == 0);
     let scan = options.scan.clone().unwrap_or_default();
     let mut stats = ScanSkipStats::default();
@@ -86,9 +77,10 @@ pub(crate) fn index_repo_with(
     paths.sort();
     let (frameworks, markers) = detect_framework_names_stamped(root, &paths);
     let total = paths.len();
+    let eligible = fresh && options.resolve && store.supports_cold_resolved_write().unwrap_or(false);
+    let available = if fresh { (seams.memory)() } else { 0 };
+    let hold = cold_hold(fresh, total, || scanned_bytes(root, &paths), available);
     let mut result = new_index_result(total, elapsed_ms(started.elapsed()));
-    // Omit the fork's discovery summary if cancellation is already requested; this snapshot controls metadata
-    // only, not stopping: the pool still hands over its first file, if any, before checking cancellation.
     if !cancelled() {
         (result.files_skipped_unsupported, result.top_unsupported_extensions) =
             summarize_scan_skips(&stats);
@@ -105,14 +97,14 @@ pub(crate) fn index_repo_with(
             (bundle, began.elapsed())
         }
     });
-    let mut write = |bundles: &[FileBundle]| write_bundles_for(store, fresh, bundles);
+    let mut write = |bundles: &[FileBundle]| write_bundles_for(store, hold, bundles);
     let mut events = IndexPoolEvents {
         root,
         paths: &paths,
         overrides: &scan.overrides,
         budget: &*seams.budget,
         indexed_at,
-        per_batch: extract_batch_size(fresh, options.files_per_batch),
+        per_batch: extract_batch_size(hold, options.files_per_batch),
         result: &mut result,
         buffer: Vec::new(),
         written: 0,
@@ -127,25 +119,17 @@ pub(crate) fn index_repo_with(
     if let Some(err) = failure {
         return Err(err);
     }
-    let warning = if fresh {
-        result.cancelled = cancelled();
-        let nodes = cold_search_nodes(&buffer);
-        let mut write_first = |result: &mut IndexResult, progress: &mut dyn FnMut(&IndexProgress)| {
-            flush_bundles(&mut buffer, &mut write, result, &mut written, progress)
-        };
-        let (linked, warning) = rebuild_search_beside_nodes(store, search, nodes, progress, &phase, |progress| {
-            link_after_write(store, root, options, fresh, indexed_at, &mut result, progress, &mut write_first)
-        });
-        linked?;
-        warning
-    } else {
+    if !hold {
         flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
-        result.cancelled = cancelled();
-        let ((), warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
-            link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress)
-        });
-        warning
-    };
+    }
+    result.cancelled = cancelled();
+    let route = pick_cold_route(hold, result.cancelled, || {
+        eligible && cold_in_memory_fits(cold_peak_bytes(&buffer), available)
+    });
+    let warning = link_extraction(
+        store, root, options, fresh, indexed_at, &mut result, progress, search, &phase,
+        route, buffer, &mut write, written,
+    )?;
     result.warnings.extend(warning);
     if result.success {
         let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
@@ -153,7 +137,6 @@ pub(crate) fn index_repo_with(
         let not_indexed = &not_indexed_pairs(&stats);
         finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed, indexed_at)?;
     } else {
-        // Advisory like the fork's end-of-index reconcile (`src/index.ts`:915-944), so a failed write is dropped.
         stamp_index_state(&result, &mut |key, value| {
             let _ = store.set_metadata(key, value, indexed_at);
         });

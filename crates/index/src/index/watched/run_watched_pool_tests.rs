@@ -328,6 +328,7 @@ mod integration {
             }),
             budget: Arc::new(|_, _| None),
             clock: Arc::new(SystemClock::new()),
+            ..IndexSeams::default()
         };
         let mut takes = Vec::new();
         let mut gated = false;
