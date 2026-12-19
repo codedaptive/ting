@@ -40,6 +40,7 @@ pub mod remove_directory;
 pub mod remove_directory_in;
 mod schema_memo;
 mod schema_probe_result;
+mod schema_version_of;
 mod sidecar_path;
 pub mod subproject_scan_options;
 mod subproject_scan_options_default;
@@ -133,6 +134,8 @@ mod remove_directory_tests;
 mod schema_memo_tests;
 #[cfg(test)]
 mod schema_probe_result_tests;
+#[cfg(test)]
+mod schema_version_of_tests;
 #[cfg(test)]
 mod sidecar_path_tests;
 #[cfg(test)]
