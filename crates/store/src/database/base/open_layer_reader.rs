@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use persistence_kit::{SqliteStorage, Storage};
 
 use crate::database::base::connection::Connection;
-use crate::database::base::kit_admission::kit_admission;
+use crate::database::base::kit_storage::kit_storage;
 use crate::database::base::reader_busy_timeout_secs::READER_BUSY_TIMEOUT_SECS;
 use crate::database::base::require_layer_kind::require_layer_kind;
 use crate::database::base::store::Store;
@@ -25,7 +25,7 @@ impl Store {
             found,
             expected: STORE_SCHEMA_VERSION,
         };
-        let admitted = kit_admission(path, READER_BUSY_TIMEOUT_SECS).map_err(|error| match error {
+        let storage = kit_storage(path, READER_BUSY_TIMEOUT_SECS).map_err(|error| match error {
             error if error.is_not_a_database() => refused(0),
             error if error.is_busy() => error,
             StoreError::Kit(error) => StoreError::Unreadable {
@@ -34,11 +34,6 @@ impl Store {
             },
             error => error,
         })?;
-        let Some(storage) = admitted else {
-            return Err(StoreError::NoIndex {
-                path: path.to_path_buf(),
-            });
-        };
         let found = storage
             .current_schema_version_for(STORE_KIT_ID)
             .map_err(StoreError::Kit)?;
