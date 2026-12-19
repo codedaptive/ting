@@ -22,27 +22,40 @@ mod integration {
             ..Default::default()
         };
         register_project(&shared.options.state_dir, &root, &opts).unwrap();
-        assert_eq!(read(), Ok(LayerState::Queued));
+        assert_eq!(read(), Ok(None));
         let reader = Store::open_reader(&database_path(&base)).unwrap();
         let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
         layer.finish_index_job(&Default::default(), &[], 1).unwrap();
         drop(layer);
         shared.lock().queue.enqueue(JobKind::Open, &key.root, Some("alt"), &[]).unwrap();
-        assert_eq!(read(), Ok(LayerState::Built));
+        assert_eq!(read(), Ok(Some(LayerState::Built)));
+        let db = database_path(&root);
+        let marked = rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute(
+                r#"UPDATE "_storagekit_migrations" SET "version" = 9 WHERE "kit_id" = ?1"#,
+                [::store::schema::STORE_KIT_ID],
+            )
+            .unwrap();
+        assert_eq!(marked, 1);
+        let bytes = std::fs::read(&db).unwrap();
+        assert_eq!(read(), Ok(Some(LayerState::OlderFormat)));
+        assert_eq!(std::fs::read(&db).unwrap(), bytes);
+        assert_eq!(shared.lock().queue.state().waiting.len(), 1);
         shared.lock().layer_builds_owed.insert(key.clone());
-        assert_eq!(read(), Ok(LayerState::Queued));
+        assert_eq!(read(), Ok(Some(LayerState::Queued)));
         shared.lock().layer_builds_owed.remove(&key);
         shared.lock().queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
-        assert_eq!(read(), Ok(LayerState::Queued));
+        assert_eq!(read(), Ok(Some(LayerState::Queued)));
         shared.lock().layer_failures.insert(key.clone(), "m".into());
         for _ in 0..2 {
-            assert_eq!(read(), Ok(LayerState::Failed { message: "m".into() }));
+            assert_eq!(read(), Ok(Some(LayerState::Failed { message: "m".into() })));
         }
         let mut state = shared.lock();
         let other = state.queue.lease_next().unwrap();
         state.queue.complete(&other.id).unwrap();
         state.queue.lease_next().unwrap();
         drop(state);
-        assert_eq!(read(), Ok(LayerState::Running));
+        assert_eq!(read(), Ok(Some(LayerState::Running)));
     }
 }

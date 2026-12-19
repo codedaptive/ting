@@ -12,7 +12,7 @@ pub trait CliCommand: Send + Sync {
         false
     }
 
-    fn asks_for_json(&self, _args: &[String]) -> bool {
+    fn asks_for_json(&self, _request: &CliCommandRequest) -> bool {
         false
     }
 
