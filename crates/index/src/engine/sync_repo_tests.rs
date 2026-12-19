@@ -269,7 +269,7 @@ mod integration {
         assert_eq!((result.unchanged, result.extraction.files_discovered), (1, 0));
         assert!(!sink.calls.iter().any(|call| matches!(call, SinkCall::ReplaceFile { .. })), "{:?}", sink.calls);
         let refreshed = store.file_by_path("a.rs").unwrap().unwrap();
-        assert_eq!(refreshed, FileRecord { modified_at: moved, ..old }, "only the stat moves; indexed_at stays 1");
+        assert_eq!(refreshed, FileRecord { modified_at: moved, indexed_at: 9, ..old }, "the stat and the sync's stamp move");
 
         with_hash(&store, "a.rs", "not-the-content-hash");
         let again = sync_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
