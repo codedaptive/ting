@@ -19,6 +19,9 @@
 //! stay private.
 
 mod admit_cold_build;
+mod asked_key;
+#[cfg(test)]
+mod asked_key_tests;
 mod base_moving;
 mod claim_moving;
 #[cfg(test)]
