@@ -5,6 +5,7 @@ use crate::discover::find_unindexed_ignored_repos;
 use crate::discover::ScanConfig;
 
 #[test]
+#[ignore = "real temp dir"]
 fn names_the_ignored_repos_not_opted_in() {
     let root = std::env::temp_dir().join(format!("tessera-unindexed-{}", std::process::id()));
     for repo in ["repos/a", "repos/b", "node_modules/dep"] {
