@@ -6,6 +6,7 @@ use super::build_overlay::build_overlay;
 use super::catch_up_base_moved::catch_up_base_moved;
 use super::finish_overlay::finish_overlay;
 use super::layer_count_changes::LAYER_COUNT_KEYS;
+use super::layer_scope_current::layer_scope_current;
 use super::overlay_currency::OverlayCurrency;
 use super::overlay_currency_of::overlay_currency_of;
 use super::overlay_error::OverlayError;
@@ -103,13 +104,15 @@ fn can_reuse(
     moving: bool,
 ) -> Result<bool, OverlayError> {
     let own = |key| layer.own_metadata(key).map_err(OverlayError::Store);
-    if own(INDEXED_DIRTY_PATHS_KEY)?.is_none() {
-        return Ok(false);
-    }
-    if !own(LAYER_SCOPE_DIGEST_KEY)?
-        .is_some_and(|digest| !digest.is_empty() && digest == scope_digest(vcs, folder))
-    {
-        return Ok(false);
-    }
-    Ok(!(syncing && moving))
+    let dirty_paths_recorded = own(INDEXED_DIRTY_PATHS_KEY)?.is_some();
+    let stored = if dirty_paths_recorded {
+        own(LAYER_SCOPE_DIGEST_KEY)?
+    } else {
+        None
+    };
+    Ok(layer_scope_current(
+        dirty_paths_recorded,
+        stored.as_deref(),
+        &scope_digest(vcs, folder),
+    ) && !(syncing && moving))
 }

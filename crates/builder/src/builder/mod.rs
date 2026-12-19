@@ -177,6 +177,7 @@ mod fail_open;
 mod fail_if_gone;
 mod open_layer_base;
 mod overlay_over_clone;
+mod overlay_sync;
 mod paths_sync;
 mod poll_holds;
 mod poll_tick;

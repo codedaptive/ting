@@ -4,6 +4,7 @@ use std::sync::{Arc, OnceLock};
 
 use super::builder_test_support::{default_key, idle_shared, idle_shared_with, indexed_repo};
 use super::pre_install_buffer::PreInstallBuffer;
+use super::pre_install_replay::PreInstallReplay;
 use super::start_hold_watch::start_hold_watch;
 use ::store::location::database_path;
 use ::store::Store;
@@ -40,6 +41,7 @@ mod integration {
         let buffer = Arc::new(PreInstallBuffer::default());
         let key = root.to_string_lossy().into_owned();
         let watch = start_hold_watch(&shared, &root, &default_key(&key), 1, &store, &buffer).expect("watching");
+        buffer.settle(PreInstallReplay::Nothing);
         assert!(watch.is_active());
         assert!(recorded.logs.all().contains(&format!("File watcher active for {key} — graph will auto-sync on changes")));
     }

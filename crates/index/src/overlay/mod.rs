@@ -47,6 +47,13 @@ mod layer_count_changes_tests;
 mod layer_path_after;
 #[cfg(test)]
 mod layer_path_after_tests;
+mod layer_reusable;
+#[cfg(test)]
+mod layer_reusable_tests;
+mod layer_reuse_facts;
+mod layer_scope_current;
+#[cfg(test)]
+mod layer_scope_current_tests;
 mod named_path_changes;
 #[cfg(test)]
 mod named_path_changes_tests;
@@ -57,6 +64,7 @@ mod overlay_changes_tests;
 mod overlay_currency;
 mod overlay_currency_of;
 mod overlay_error;
+mod overlay_is_reusable;
 mod overlay_snapshot;
 #[cfg(test)]
 mod overlay_snapshot_tests;
@@ -101,5 +109,6 @@ pub use overlay_changes::overlay_changes;
 pub use overlay_currency::OverlayCurrency;
 pub use overlay_currency_of::overlay_currency_of;
 pub use overlay_error::OverlayError;
+pub use overlay_is_reusable::overlay_is_reusable;
 pub use sync_base::sync_base;
 pub use sync_current_overlay::sync_current_overlay;
