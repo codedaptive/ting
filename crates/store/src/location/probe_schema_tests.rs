@@ -34,16 +34,16 @@ mod integration {
 
         let root = TestDir::new("needs-rebuild-versions");
         let mut failures = Vec::new();
-        for (version, expected) in [(9, true), (10, true), (11, false), (0, false)] {
+        for (version, expected) in [(9, true), (10, true), (11, true), (12, false), (0, false)] {
             let path = root.join(&format!("{version}.db"));
             match version {
-                9 | 10 => {
+                9 | 10 | 11 => {
                     let kit = crate::database::kit_storage(&path, 1.0).unwrap();
                     let mut schema = crate::schema::store_schema();
                     schema.version = version;
                     kit.open(&schema).unwrap();
                 }
-                11 => drop(crate::Store::open_writer(&path).unwrap()),
+                12 => drop(crate::Store::open_writer(&path).unwrap()),
                 0 => drop(Connection::open(&path).unwrap()),
                 _ => unreachable!(),
             }
@@ -61,10 +61,10 @@ mod integration {
 
         let root = TestDir::new("needs-rebuild-rollback");
         let mut failures = Vec::new();
-        for (version, expected) in [(9, true), (11, false)] {
+        for (version, expected) in [(9, true), (12, false)] {
             let path = root.join(&format!("{version}.db"));
             let wal = root.join(&format!("{version}.db-wal"));
-            if version == 11 {
+            if version == 12 {
                 drop(crate::Store::open_writer(&path).unwrap());
             } else {
                 let kit = crate::database::kit_storage(&path, 1.0).unwrap();

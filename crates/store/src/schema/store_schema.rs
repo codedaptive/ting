@@ -1,5 +1,3 @@
-//! `store_schema`: the store's tables, indexes and migrations as a PersistenceKit `SchemaDeclaration`.
-
 use persistence_kit::{ColumnDeclaration, Migration, SchemaDeclaration, SchemaOperation};
 
 use super::edge_overrides_table::edge_overrides_table;
@@ -60,6 +58,11 @@ pub fn store_schema() -> SchemaDeclaration {
                 table: "files".into(),
                 column: ColumnDeclaration::text("test_level").nullable(),
             }],
+        },
+        Migration {
+            from_version: 11,
+            to_version: 12,
+            operations: vec![],
         },
     ])
 }

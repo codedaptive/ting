@@ -32,7 +32,7 @@ fn search_terms_schema_fresh_store_has_current_indexes() {
     let columns: Vec<String> = primary.query_map([], |row| row.get(0)).unwrap().collect::<Result<_, _>>().unwrap();
     assert_eq!(columns, ["node_id", "term"]);
     assert!(!names.iter().any(|name| name == "idx_search_terms_file"), "obsolete file index: {names:?}");
-    assert_eq!(store.schema_version().unwrap(), 11);
+    assert_eq!(store.schema_version().unwrap(), 12);
 }
 
 #[test]

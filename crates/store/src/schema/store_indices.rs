@@ -1,23 +1,5 @@
-//! `store_indices`: the indexes on the store's tables.
-
 use persistence_kit::{Column, IndexDeclaration, StoragePredicate, TypedValue};
 
-/// The indexes every query class of the store seeks on (design note, section 3). The fork's expression indexes
-/// become plain indexes over the store-written columns `name_lower` and `member_tail`, and its `GLOB 'module:*'`
-/// over `module_parked`, since a Kit predicate cannot spell an expression. The `edges` indexes are
-/// `idx_edges_target_kind` and `idx_edges_kind`; lookups by `source` seek the index of the unique constraint that
-/// leads with `source` (`edges_table`), and the reads' explicit `ORDER BY` sorts each node's edges. The fork's
-/// partial indexes on `unresolved_refs` stay partial, so each one holds only the rows its reads ask for:
-/// - `idx_unresolved_pending_id` holds pending rows only: the pending keyset (`pending_references_after`) and the
-///   pending counts read it, a failed read's `status = 'failed'` term cannot pick it, and parking a row removes one
-///   entry from it.
-/// - `idx_unresolved_failed_tail` holds failed rows only, keyed by the `name_tail` they are parked under.
-/// - `idx_unresolved_failed_module_name` and `idx_unresolved_failed_module_member` hold failed rows parked on a
-///   module. Both lead with `status`, as the fork's do: the equality term on the leading column keeps the planner
-///   on the small index rather than a full index over `reference_name`.
-///
-/// Each predicate is the value the reads build (`text_eq` for `status`, `Eq` on `module_parked` with `Int(1)`), so
-/// SQLite matches it against the queries' bound terms.
 pub(super) fn store_indices() -> Vec<IndexDeclaration> {
     let index = |name: &str, table: &str, columns: &[&str]| {
         IndexDeclaration::new(name, table, columns.iter().map(|c| c.to_string()).collect())
@@ -41,6 +23,9 @@ pub(super) fn store_indices() -> Vec<IndexDeclaration> {
         index("idx_edges_kind", "edges", &["kind"]),
         index("idx_files_language", "files", &["language"]),
         index("idx_files_indexed_at", "files", &["indexed_at"]),
+        index("idx_files_node_count", "files", &["node_count"]),
+        index("idx_files_errors", "files", &["node_count"])
+            .with_predicate(StoragePredicate::IsNotNull(Column::new("files", "errors"))),
         index("idx_files_declared_tests", "files", &["path"])
             .with_predicate(StoragePredicate::IsNotNull(Column::new("files", "test_level"))),
         index("idx_files_generated", "files", &["generated", "path"]),
