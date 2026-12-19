@@ -13,6 +13,7 @@ mod store_context;
 mod store_context_add_counts;
 mod store_context_cobol_module;
 mod store_context_disk_path;
+mod store_context_file_exists;
 mod store_context_file_reads;
 mod store_context_files_by_stem;
 mod store_context_forget_supertypes;
@@ -43,6 +44,8 @@ mod memo_bounds_none_tests;
 mod store_context_add_counts_tests;
 #[cfg(test)]
 mod store_context_disk_path_tests;
+#[cfg(test)]
+mod store_context_file_exists_tests;
 #[cfg(test)]
 mod store_context_file_reads_tests;
 #[cfg(test)]

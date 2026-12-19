@@ -17,12 +17,14 @@ fn rit_store_context_groups_held_file_list_answers_without_a_memo_hit() {
 }
 
 #[test]
-fn rit_store_context_groups_file_list_is_read_once_when_not_held() {
+fn rit_store_context_groups_file_list_is_not_read_when_not_held() {
     let t = indexed(&["src/a.ts"]);
     let ctx = StoreContext::new(&t.store, t.root());
     assert!(ctx.file_exists("src/a.ts"));
     assert!(!ctx.file_exists("src/b.ts"));
-    assert_eq!(ctx.profile().reads["all_files"].calls, 1);
+    let reads = ctx.profile().reads;
+    assert!(!reads.contains_key("all_files"));
+    assert_eq!(reads["file_by_path"].calls, 2);
     assert_eq!(file_exists_hits(&ctx), 0);
     assert!(ctx.take_error().is_none());
 }

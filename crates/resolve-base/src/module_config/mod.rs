@@ -15,6 +15,7 @@ mod module_config_snapshot;
 mod parse_module_config_snapshot;
 mod recording_context;
 mod resolved_module_config_snapshot;
+mod resolved_module_config_snapshot_with_base;
 mod sha256_prefix;
 mod walk_to_go_module;
 pub use changed_module_configs::changed_module_configs;
@@ -28,6 +29,7 @@ pub use module_config_metadata_key::MODULE_CONFIG_METADATA_KEY;
 pub use module_config_snapshot::module_config_snapshot;
 pub use parse_module_config_snapshot::parse_module_config_snapshot;
 pub use resolved_module_config_snapshot::resolved_module_config_snapshot;
+pub use resolved_module_config_snapshot_with_base::resolved_module_config_snapshot_with_base;
 pub use walk_to_go_module::walk_to_go_module;
 #[cfg(test)]
 mod cargo_manifest_fields_tests;
@@ -53,6 +55,8 @@ mod parse_module_config_snapshot_tests;
 mod recording_context_tests;
 #[cfg(test)]
 mod resolved_module_config_snapshot_tests;
+#[cfg(test)]
+mod resolved_module_config_snapshot_with_base_tests;
 #[cfg(test)]
 mod sha256_prefix_tests;
 #[cfg(test)]

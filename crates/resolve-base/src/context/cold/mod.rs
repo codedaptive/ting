@@ -16,6 +16,8 @@ mod cold_context_declared_test_paths_tests;
 #[cfg(test)]
 mod cold_context_disk_tests;
 #[cfg(test)]
+mod cold_context_disk_zit_tests;
+#[cfg(test)]
 mod cold_context_has_node_tests;
 #[cfg(test)]
 mod cold_context_new_tests;

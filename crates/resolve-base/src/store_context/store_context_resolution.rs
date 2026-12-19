@@ -12,7 +12,7 @@ use std::sync::Arc;
 use super::StoreContext;
 use crate::context::split_lines::split_lines;
 use crate::context::ResolutionContext;
-use crate::disk_paths::{disk_entry_exists, list_subdirectories};
+use crate::disk_paths::list_subdirectories;
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::Node;
@@ -128,23 +128,15 @@ impl ResolutionContext for StoreContext<'_> {
         })
     }
 
-    /// The file's lines, split from its text (`read_file`) and remembered beside it: a second call for the same path
-    /// returns the same `Arc` while the memo holds the entry (an LRU bounded by `MemoBounds::file_text`, off under
-    /// `MemoBounds::none`).
     fn read_lines(&self, path: &str) -> Option<Arc<[String]>> {
         self.memoized("read_lines", path, |m| &mut m.file_lines, || {
             Ok(self.read_file(path).as_deref().map(split_lines))
         })
     }
 
-    /// The fork's resolver `fileExists` (resolution/index.ts:1015-1048): true at once for an indexed file, when the
-    /// context remembers the indexed files (`knownFiles`, :1017-1019); otherwise whether a file or a directory is
-    /// on disk under the root, held there lexically (`disk_entry_exists`, :1037-1041, #1631, symlinks not
-    /// resolved, #935).
     fn file_exists(&self, path: &str) -> bool {
         self.memoized("file_exists", path, |m| &mut m.file_exists, || {
-            Ok(self.known_file(path) == Some(true)
-                || self.read("disk:is_file", || disk_entry_exists(&self.root, path)))
+            Ok(self.indexed_or_on_disk(path))
         })
     }
 

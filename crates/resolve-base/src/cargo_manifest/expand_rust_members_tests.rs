@@ -30,6 +30,25 @@ fn root_glob_walks_depth_first_but_never_hidden_or_skipped_children() {
 }
 
 #[test]
+fn negated_member_glob_walks_to_full_depth() {
+    let mut ctx = MemoryContext::default();
+    for path in ["a/b/c/d/e/Cargo.toml", "crates/x/Cargo.toml"] {
+        ctx.add_disk_file(path, "");
+    }
+    assert_eq!(
+        expand_rust_members(&["!crates/*".into()], &ctx),
+        ["a", "a/b", "a/b/c", "a/b/c/d", "a/b/c/d/e", "crates"]
+    );
+}
+
+#[test]
+fn bracket_range_covering_slash_walks_to_full_depth() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("a/b/c/Cargo.toml", "");
+    assert_eq!(expand_rust_members(&["a[.-0]b/*".into()], &ctx), ["a/b/c"]);
+}
+
+#[test]
 fn cargo_glob_member_expansion_keeps_regex_forms_and_skips_oversized_fork_crashes() {
     let mut ctx = MemoryContext::default();
     for path in ["crates/10/Cargo.toml", "crates/alpha/Cargo.toml"] {
