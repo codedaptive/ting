@@ -1,16 +1,5 @@
-//! Projects on demand (spec item 2): the table of open projects a server holds, each opened when a call needs it
-//! and closed after it has gone unused for the idle timeout (10 minutes) unless its root is pinned
-//! (`set_pin_check`), or when a client asks for its release, pinned or not.
-//! The project handle is a trait: the server serves `::tool_support::project::IndexedProject` (opened by
-//! `::tool_support::project::open_indexed_project`, given by the CLI), and the stand-in `FakeProject` serves the tests.
-//! Rows are keyed by canonical root and data folder (spec rule 39): `open_in` opens a request's folder, `open` the
-//! server's own, and a table opens another folder only with `with_opener_in`. A table may tell a hook the root and
-//! folder of each row it lets go of (`with_release_hook_in`): the server's releases the root from the index
-//! builder, in that folder. `release_fenced_in` lets go of a root and folder and opens none of them until its work is done
-//! (the server's `uninit`, as spec rule 40 asks; its `index`, by its own choice, keeping a rebuild off a held
-//! index).
-
 mod fake_project;
+mod index_reader_opener;
 mod fake_project_handle;
 pub mod open_fake_project;
 mod open_project;
@@ -25,6 +14,9 @@ mod open_projects_new;
 mod open_projects_next_due;
 mod open_projects_open;
 mod open_projects_open_in;
+mod open_projects_open_index_reader_in;
+#[cfg(test)]
+mod open_projects_open_index_reader_in_tests;
 mod open_projects_is_fenced_in;
 #[cfg(test)]
 mod open_projects_is_fenced_in_tests;
@@ -38,6 +30,7 @@ mod open_projects_roots;
 mod open_projects_set_pin_check;
 mod open_projects_take_or_open;
 mod open_projects_tell_released;
+mod open_projects_with_index_reader;
 mod open_projects_with_open_hook;
 mod open_projects_with_opener_in;
 mod open_projects_with_release_hook_in;
@@ -50,6 +43,7 @@ mod project_opener_in;
 mod project_table;
 pub mod spawn_idle_closer;
 pub use fake_project::FakeProject;
+pub use index_reader_opener::IndexReaderOpener;
 pub use open_fake_project::open_fake_project;
 pub use open_projects::OpenProjects;
 pub use open_projects_folder_key::folder_key;
