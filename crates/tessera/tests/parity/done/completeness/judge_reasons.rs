@@ -6,7 +6,7 @@ use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Where the words of each reason are written.
 const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_details.rs:15";
-const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:30";
+const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/completeness_json.rs:10";
 
 const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.)$";
 
