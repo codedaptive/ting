@@ -126,6 +126,17 @@ fn rit_tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config
 }
 
 #[test]
+fn rit_tools_status_facts_report_the_sidecar_without_loading_it() {
+    for (label, present) in [("status-sidecar-on", true), ("status-sidecar-off", false)] {
+        let project = TestProject::new(label, &[("src/a.rs", Language::Rust, 1)], present);
+        let opened = project.open();
+        let facts = read_status_facts_with_measure(&opened, |_, _, _| Ok(None)).unwrap();
+        assert_eq!(facts.search_sidecar, present, "{label}");
+        assert_eq!(opened.pooled_search_readers(), 0, "{label}");
+    }
+}
+
+#[test]
 fn rit_tools_status_facts_skip_the_measure_when_the_latest_time_read_fails() {
     let record = FileRecord {
         indexed_at: 9_000,

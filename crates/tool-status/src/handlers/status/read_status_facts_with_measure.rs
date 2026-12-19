@@ -53,7 +53,7 @@ pub(super) fn read_status_facts_with_measure(
             db_bytes: stat_index(project.db_path()).db_bytes,
             last_indexed_ms,
             changes: read_status_changes(project, measure),
-            search_sidecar: matches!(project.search().as_deref(), Ok(Some(_))),
+            search_sidecar: project.search_sidecar_present(),
             pending_references: counts.pending_references,
             nodes_by_kind,
             files_by_language,
