@@ -1,9 +1,8 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use super::reclaimed_holder_fault::reclaimed_holder_fault;
 use super::state_lock::BUILDER_LOCK_FILE;
-use host_lock::fault_log::FaultLog;
+use host_lock::fault_log::{reclaimed_holder_fault, FaultLog};
 use host_lock::lockfile::{is_process_alive, process_start_time, remove_lock_if_unchanged, snapshot_lock};
 
 const STOP_WAIT: Duration = Duration::from_secs(10);
