@@ -17,12 +17,14 @@ fn a_catch_up_that_ran_marks_its_hold_caught_up_and_its_waiters_get_the_outcome(
     let mut hold = Hold::opening(1);
     hold.phase = HoldPhase::Held;
     hold.catch_up_owed = true;
+    hold.catch_up_failed_over = Some(7);
     state.holds.insert(default_key("/r"), hold);
     let id = state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
     state.waiters.insert(id.clone(), 1);
     let job = state.queue.lease_next().unwrap();
     assert!(finish_job(&mut state, &job, Ok(None), None).is_empty());
     assert!(state.holds[&default_key("/r")].caught_up);
+    assert_eq!(state.holds[&default_key("/r")].catch_up_failed_over, None);
     assert!(!state.holds[&default_key("/r")].catch_up_owed);
     assert_eq!(state.outcomes.get(&id), Some(&Ok(None)));
     assert!(state.queue.state().running.is_empty());
@@ -46,13 +48,16 @@ fn a_contended_catch_up_is_retried_and_not_yet_caught_up_and_an_unwaited_outcome
 fn a_catch_up_that_failed_for_good_is_owed_to_the_next_request_and_says_why() {
     let (shared, _) = idle_shared("finish-failed");
     let mut state = shared.lock();
-    state.holds.insert(default_key("/r"), Hold::opening(1));
+    let mut hold = Hold::opening(1);
+    hold.catch_up_over = Some(7);
+    state.holds.insert(default_key("/r"), hold);
     state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
     let job = state.queue.lease_next().unwrap();
     let notes = finish_job(&mut state, &job, Err(WatchSyncError::Failed("disk full".into())), None);
     assert_eq!(notes, ["Catch-up sync failed for /r: disk full"]);
     assert!(!state.holds[&default_key("/r")].caught_up);
     assert!(state.holds[&default_key("/r")].catch_up_owed);
+    assert_eq!(state.holds[&default_key("/r")].catch_up_failed_over, Some(7));
     assert!(state.queue.state().waiting.is_empty(), "no retry without a further request");
 }
 
