@@ -155,12 +155,12 @@ fn zit_register_over_a_moving_base_answers_the_record_and_the_layer_waits_for_th
     assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Overlay, f.base()));
     assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
         line.ends_with(&format!(" job start open {}", f.root())))), "rule 10: {:?}", builder_log(&f.state));
-    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), Some(LayerState::Queued | LayerState::Running)), "rule 10: {:?}", builder_log(&f.state));
+    assert!(matches!(client.layer_state_in(f.root(), None, false).unwrap(), Some(LayerState::Queued | LayerState::Running)), "rule 10: {:?}", builder_log(&f.state));
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
     let base = Store::open_writer(&database_path(&f.base)).unwrap();
     base.finish_index_job(&Default::default(), &[], 1).unwrap();
     base.close().unwrap();
-    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(Some(LayerState::Built)))), "rule 10: {:?}", builder_log(&f.state));
+    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None, false), Ok(Some(LayerState::Built)))), "rule 10: {:?}", builder_log(&f.state));
     assert!(!builder_log(&f.state).iter().any(|line|
         line.contains(&format!(" job end open {} failed", f.root())) || line.contains("is being written")), "rule 10: {:?}", builder_log(&f.state));
 }
@@ -272,7 +272,7 @@ fn zit_register_on_stopping_client_is_built_by_the_next_process() {
     let _hang = hang_guard(client.pid().unwrap());
     assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
         line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
-    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), Some(LayerState::Built)));
+    assert!(matches!(client.layer_state_in(f.root(), None, false).unwrap(), Some(LayerState::Built)));
 }
 
 #[test]
@@ -289,15 +289,15 @@ fn zit_layer_state_tracks_queued_running_and_built() {
     let before = builder_log(&f.state).len();
     with_root_job(&f, client, &gate, || {
         answer_while_gated(&gate, || client.register(f.root(), f.base(), ProjectKind::Overlay)).unwrap();
-        assert!(matches!(answer_while_gated(&gate, || client.layer_state_in(f.root(), None)).unwrap(), Some(LayerState::Queued)));
-        assert!(matches!(answer_while_gated(&gate, || client.queue_place_in(f.root(), None)).unwrap(), QueuePlace::Queued { .. }));
+        assert!(matches!(answer_while_gated(&gate, || client.layer_state_in(f.root(), None, false)).unwrap(), Some(LayerState::Queued)));
+        assert!(matches!(answer_while_gated(&gate, || client.queue_place_in(f.root(), None, false)).unwrap(), QueuePlace::Queued { .. }));
         std::fs::write(&gate, "").unwrap();
-        assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(Some(LayerState::Running)))), "{:?}", builder_log(&f.state));
+        assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None, false), Ok(Some(LayerState::Running)))), "{:?}", builder_log(&f.state));
         assert!(builder_log(&f.state)[before..].iter().any(|line| line.ends_with(&format!(" job start open {}", f.root()))));
     });
     assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
         line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
-    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), Some(LayerState::Built)));
+    assert!(matches!(client.layer_state_in(f.root(), None, false).unwrap(), Some(LayerState::Built)));
 }
 
 #[test]
@@ -312,10 +312,10 @@ fn zit_layer_state_keeps_failure_until_a_new_build_starts() {
     base.set_metadata(::index::INDEXED_AT_COMMIT_KEY, "0000000000000000000000000000000000000001", 1).unwrap();
     base.close().unwrap();
     client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
-    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(Some(LayerState::Failed { .. })))));
-    let Some(LayerState::Failed { message }) = client.layer_state_in(f.root(), None).unwrap() else { panic!("expected failed layer") };
+    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None, false), Ok(Some(LayerState::Failed { .. })))));
+    let Some(LayerState::Failed { message }) = client.layer_state_in(f.root(), None, false).unwrap() else { panic!("expected failed layer") };
     assert!(message.contains("could not read the changes of"), "{message}");
-    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), Some(LayerState::Failed { message: again }) if again == message), "rule 10: failure must persist until retry starts");
+    assert!(matches!(client.layer_state_in(f.root(), None, false).unwrap(), Some(LayerState::Failed { message: again }) if again == message), "rule 10: failure must persist until retry starts");
     let base = Store::open_writer(&database_path(&f.base)).unwrap();
     base.set_metadata(::index::INDEXED_AT_COMMIT_KEY, &commit, 1).unwrap();
     base.close().unwrap();
@@ -323,7 +323,7 @@ fn zit_layer_state_keeps_failure_until_a_new_build_starts() {
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
     assert!(wait_until(|| builder_log(&f.state)[retry..].iter().any(|line|
         line.ends_with(&format!(" job start open {}", f.root())))), "rule 10: {:?}", builder_log(&f.state));
-    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(Some(LayerState::Built)))));
+    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None, false), Ok(Some(LayerState::Built)))));
     assert_eq!(builder_log(&f.state)[retry..].iter().filter(|line|
         line.ends_with(&format!(" job start open {}", f.root()))).count(), 1);
 }
@@ -455,7 +455,7 @@ fn zit_gate_no_wait_ensure_built_overlay_while_open_is_gated() {
     assert_eq!(reply(&messages, 1)["ok"], true);
     assert!(jobs.wait_ended_ok("open", f.root()));
     assert!(wait_until(|| service.queue_state().running.is_empty()));
-    service.handle(BuilderRequest::LayerState { id: 2, root: f.root().into(), folder: None });
+    service.handle(BuilderRequest::LayerState { id: 2, root: f.root().into(), folder: None, ask: false });
     assert_eq!(reply(&messages, 2)["result"], serde_json::to_value(LayerState::Built).unwrap());
     service.handle(BuilderRequest::Release { id: 3, root: f.root().into(), folder: None });
     assert_eq!(reply(&messages, 3)["ok"], true);
@@ -514,8 +514,8 @@ fn zit_gate_no_wait_status_reads_running_open_independently_of_ensure_timeout() 
         let (send, recv) = mpsc::channel();
         let root = f.root();
         scope.spawn(move || {
-            let state = client.layer_state_in(root, None);
-            let place = client.queue_place_in(root, None);
+            let state = client.layer_state_in(root, None, false);
+            let place = client.queue_place_in(root, None, false);
             let _ = send.send((state, place));
         });
         assert_eq!(
@@ -560,7 +560,7 @@ fn zit_register_cancels_queued_cold_build_before_base_runner_is_free() {
         let (send, cancelled) = mpsc::channel();
         let root = f.root();
         scope.spawn(move || send.send(client.init_in(root, None).unwrap_err()).unwrap());
-        assert!(wait_until(|| matches!(client.queue_place_in(root, None), Ok(QueuePlace::Queued { .. }))));
+        assert!(wait_until(|| matches!(client.queue_place_in(root, None, false), Ok(QueuePlace::Queued { .. }))));
         register_over_build(&f, client, &gate, cancelled);
         assert!(!job_ended_ok(&f.state, "cold-build", f.base()));
     });
@@ -593,7 +593,7 @@ fn zit_register_cancels_running_cold_build_and_hands_its_slot_to_the_fourth() {
             assert!(wait_until(|| cold_started(&f, repo)));
         }
         scope.spawn(|| client.init_in(&others[2], None).unwrap());
-        assert!(wait_until(|| matches!(client.queue_place_in(&others[2], None), Ok(QueuePlace::Queued { .. }))));
+        assert!(wait_until(|| matches!(client.queue_place_in(&others[2], None, false), Ok(QueuePlace::Queued { .. }))));
         register_over_build(&f, client, &gate, cancelled);
         assert!(!job_ended_ok(&f.state, "cold-build", root));
         let log = builder_log(&f.state);
@@ -622,7 +622,7 @@ fn zit_first_register_replaces_a_remembered_build_and_starts_the_layer_without_a
         assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
             line.ends_with(&format!(" job start open {root}")))));
         assert_eq!(client.pid(), Some(pid));
-        assert_eq!(client.layer_state_in(root, None), Ok(Some(LayerState::Running)));
+        assert_eq!(client.layer_state_in(root, None, false), Ok(Some(LayerState::Running)));
         assert!(matches!(build.join().unwrap(), Err(WatchSyncError::NotHeld(_))));
     });
     assert!(wait_until(|| job_ended_ok(&f.state, "open", root)));
@@ -654,9 +654,9 @@ fn zit_register_reports_the_queued_layer_not_the_cancelled_index_open() {
         id: 2, root: root.into(), base: f.base().into(), kind: ProjectKind::Overlay, folder: None,
     });
     assert_eq!(reply(&messages, 2)["ok"], true);
-    service.handle(BuilderRequest::LayerState { id: 3, root: root.into(), folder: None });
+    service.handle(BuilderRequest::LayerState { id: 3, root: root.into(), folder: None, ask: false });
     let layer = reply(&messages, 3);
-    service.handle(BuilderRequest::QueuePlace { id: 4, root: root.into(), folder: None });
+    service.handle(BuilderRequest::QueuePlace { id: 4, root: root.into(), folder: None, ask: false });
     let place = reply(&messages, 4);
     drop(paused);
     assert_eq!(layer["result"]["state"], "queued");

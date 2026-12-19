@@ -6,6 +6,11 @@ use ::builder::BuilderFreshness;
 use std::path::Path;
 
 impl ProjectBuilder for RecordingBuilder {
+    fn queue_place_in(&self, root: &Path, key: Option<&str>, ask: bool) -> Option<::server_core::protocol::QueuePlace> {
+        self.queue_reads.lock().unwrap().push((root.to_owned(), key.map(str::to_owned), ask));
+        None
+    }
+
     fn ensure(&self, project_path: &Path, anchor_root: &Path) -> ProjectEnsureOutcome {
         record(
             self,

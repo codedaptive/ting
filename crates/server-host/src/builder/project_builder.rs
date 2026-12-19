@@ -4,20 +4,20 @@ use std::path::Path;
 use std::time::Instant;
 
 pub trait ProjectBuilder: Send + Sync {
-    fn layer_state_in(&self, _root: &Path, _folder: Option<&str>) -> Option<LayerState> {
+    fn layer_state_in(&self, _root: &Path, _folder: Option<&str>, _ask: bool) -> Option<LayerState> {
         None
     }
 
-    fn queue_place_in(&self, _root: &Path, _folder: Option<&str>) -> Option<QueuePlace> {
+    fn queue_place_in(&self, _root: &Path, _folder: Option<&str>, _ask: bool) -> Option<QueuePlace> {
         None
     }
 
     fn layer_state_by(&self, root: &Path, folder: Option<&str>, _by: Instant) -> Option<LayerState> {
-        self.layer_state_in(root, folder)
+        self.layer_state_in(root, folder, false)
     }
 
     fn queue_place_by(&self, root: &Path, folder: Option<&str>, _by: Instant) -> Option<QueuePlace> {
-        self.queue_place_in(root, folder)
+        self.queue_place_in(root, folder, false)
     }
 
     fn session_start_in(&self, _project_path: &Path, _folder: Option<&str>) {}

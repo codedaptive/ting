@@ -13,17 +13,19 @@ pub(super) fn asked_key(
         | BuilderRequest::CatchUpLayer { root, folder, .. }
         | BuilderRequest::Init { root, folder, .. }
         | BuilderRequest::Index { root, folder, .. } => Some(key_of(root, folder.as_deref())),
+        BuilderRequest::QueuePlace { root, folder, ask: true, .. }
+        | BuilderRequest::LayerState { root, folder, ask: true, .. } => Some(key_of(root, folder.as_deref())),
         BuilderRequest::SessionStart { .. }
         | BuilderRequest::SeedWorktree { .. }
         | BuilderRequest::CaughtUp { .. }
         | BuilderRequest::CatchUpStart { .. }
-        | BuilderRequest::LayerState { .. }
+        | BuilderRequest::LayerState { ask: false, .. }
         | BuilderRequest::Release { .. }
         | BuilderRequest::CleanUpQueue { .. }
         | BuilderRequest::RunMaintenance { .. }
         | BuilderRequest::QueueEmpty { .. }
         | BuilderRequest::Register { .. }
-        | BuilderRequest::QueuePlace { .. }
+        | BuilderRequest::QueuePlace { ask: false, .. }
         | BuilderRequest::RemoveIndex { .. } => None,
     }
 }
