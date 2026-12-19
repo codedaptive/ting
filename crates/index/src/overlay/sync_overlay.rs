@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
@@ -15,9 +16,12 @@ use super::overlay_error::OverlayError;
 use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
 use super::refresh_layer::refresh_layer;
+use super::return_to_base::return_to_base;
 use super::scope_changes::scope_changes;
+use super::take_returning::take_returning;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
-use crate::engine::scope_digest;
+use crate::engine::{classify_path, scope_digest};
+use ::repo_state::engine::path_change::PathChange;
 use crate::{
     files_per_batch_or_cold, now_ms, sync_paths, IndexOptions, IndexProgress, NoSearchSink,
     SyncResult, INDEXED_AT_COMMIT_KEY,
@@ -46,12 +50,27 @@ pub(super) fn sync_overlay(
     let recorded = indexed_dirty_paths(handle, &base.0)
         .map_err(OverlayError::Store)?
         .unwrap_or_default();
-    let held = held_or_recorded(recorded, &read_held_paths(handle, folder), &holds);
+    let held_paths = read_held_paths(handle, folder);
+    let held = held_or_recorded(recorded, &held_paths, &holds);
     let sparseness = folder_is_sparse(vcs, folder);
     let mut stats = ScanSkipStats::default();
     let scoped =
         scope_changes(handle, folder, &scan, &holds, &mut stats).map_err(OverlayError::Store)?;
     let mut changes = layer_candidates(changes, held, scoped, sparseness, &holds);
+    let stamp = options.indexed_at.unwrap_or_else(now_ms);
+    let returning = take_returning(
+        &mut changes,
+        &held_paths,
+        &mut |p| handle.file_by_path(p),
+        &mut |p| handle.base_file_hash(p),
+        &|p, hash, stat| {
+            classify_path(folder, p, Some(hash), stat, false, true) == PathChange::Unchanged
+        },
+    )
+    .map_err(OverlayError::Store)?;
+    if !returning.is_empty() {
+        return_to_base(handle, &returning, stamp).map_err(OverlayError::Store)?;
+    }
     if resume {
         let written = handle.file_hashes().map_err(OverlayError::Store)?.into_iter().collect();
         let disk_hash = |path: &str| disk_content_hash(folder, path);
@@ -92,7 +111,7 @@ pub(super) fn sync_overlay(
     )
     .map_err(OverlayError::Store)?;
     if result.success && !result.cancelled {
-        let stamp = options.indexed_at.unwrap_or_else(now_ms);
+        let base_changed: BTreeSet<String> = base_changed.into_iter().chain(returning).collect();
         refresh_layer(
             handle,
             folder,
