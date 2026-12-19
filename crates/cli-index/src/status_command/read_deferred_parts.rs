@@ -2,7 +2,7 @@ use super::collect_deferred_parts::collect_deferred_parts;
 use super::read_status_facts::read_status_facts;
 use super::status_facts::StatusFacts;
 use ::index::read_index_status_facts;
-use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch};
+use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, PendingChangeCounts};
 use ::shared::git::default_vcs;
 use ::server_core::deadline::spawn_read;
 use ::server_core::projects::ProjectHandle;
@@ -28,10 +28,14 @@ pub(super) fn read_deferred_parts(
         read_index_status_facts(project.graph().store(), project.root())
     });
     let index_path = facts.index_path.clone();
-    let changes = start(&handle, move |project| {
-        let scan = project_scan_config_in(project.root(), &index_path.file_name().unwrap_or_default().to_string_lossy());
-        count_changes_since_index(project.root(), project.graph().store(), &scan)
-    });
+    let changes = if call.fresh_sync.as_ref().is_some_and(|sync| sync.nothing_pending(&call.index_root)) {
+        spawn_read(|| Ok(StateRead::Read { value: PendingChangeCounts::default(), states: Vec::new() }))
+    } else {
+        start(&handle, move |project| {
+            let scan = project_scan_config_in(project.root(), &index_path.file_name().unwrap_or_default().to_string_lossy());
+            count_changes_since_index(project.root(), project.graph().store(), &scan)
+        })
+    };
     collect_deferred_parts(&call.deadline, facts, counts, files, changes, worktree, &call.not_read_in_time)
 }
 
