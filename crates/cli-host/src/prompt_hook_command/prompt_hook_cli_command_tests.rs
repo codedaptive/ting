@@ -57,7 +57,7 @@ mod integration {
 
     fn call(request: &CliCommandRequest) -> CliCommandCall<'_> {
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        CliCommandCall { request, index_root: request.launch_dir.clone(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None }
+        CliCommandCall { deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request, index_root: request.launch_dir.clone(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None }
     }
 
     /// The server's answer to `prompt-hook` launched in `dir` with `stdin` and `glyphs`, from a fresh server table.

@@ -98,6 +98,7 @@ mod without_builder {
     type Reply<T> = Option<Result<T, WatchSyncError>>;
 
     struct Blocked {
+        late: bool,
         state: Option<LayerState>,
         place: Option<QueuePlace>,
         calls: AtomicUsize,
@@ -114,9 +115,15 @@ mod without_builder {
 
     impl ProjectBuilder for Blocked {
         fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> {
+            if self.late {
+                let _ = self.gate.lock().unwrap().recv();
+            }
             self.place.clone()
         }
         fn layer_state_in(&self, _: &Path, _: Option<&str>) -> Option<LayerState> {
+            if self.late {
+                let _ = self.gate.lock().unwrap().recv();
+            }
             self.state.clone()
         }
         fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { self.wait() }
@@ -148,7 +155,10 @@ mod without_builder {
 
         fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
             CliCommandAnswer {
-                stdout: format!("{} {:?} {:?}", call.index_root.display(), call.layer_state, call.queue_place),
+                stdout: format!(
+                    "{} {:?} {:?} {:?}",
+                    call.index_root.display(), call.layer_state, call.queue_place, call.not_read_in_time
+                ),
                 stderr: String::new(),
                 exit_code: 0,
             }
@@ -169,15 +179,18 @@ mod without_builder {
         register_project(&registry_dir.path, &layer.path, &options).unwrap();
         let failed = Some(LayerState::Failed { message: "boom".into() });
         let none: &[&str] = &[];
-        for (root, state, args, expected) in [
-            (&index.path, None, none, Some("None Some(Running)")),
-            (&index.path, failed.clone(), none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
-            (&layer.path, Some(LayerState::Queued), none, Some("Some(Queued) Some(Queued { jobs_ahead: 2 })")),
-            (&layer.path, Some(LayerState::Running), none, Some("Some(Running) Some(Running)")),
-            (&layer.path, Some(LayerState::Built), none, None),
-            (&layer.path, Some(LayerState::Built), &["--json"], None),
-            (&layer.path, Some(LayerState::Built), &["-fjson"], None),
-            (&layer.path, failed, none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
+        for (root, state, late, args, expected) in [
+            (&index.path, None, false, none, Some("None Some(Running) []")),
+            (&index.path, failed.clone(), false, none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued) []")),
+            (&layer.path, Some(LayerState::Queued), false, none, Some("Some(Queued) Some(Queued { jobs_ahead: 2 }) []")),
+            (&layer.path, Some(LayerState::Running), false, none, Some("Some(Running) Some(Running) []")),
+            (&layer.path, Some(LayerState::Built), false, none, None),
+            (&layer.path, Some(LayerState::Built), false, &["--json"], None),
+            (&layer.path, Some(LayerState::Built), false, &["-fjson"], None),
+            (&layer.path, failed, false, none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued) []")),
+            (&index.path, None, true, none, Some(r#"None None ["layerBuild", "indexSync"]"#)),
+            (&layer.path, Some(LayerState::Queued), true, none, None),
+            (&layer.path, Some(LayerState::Queued), true, &["--json"], None),
         ] {
             let json = !args.is_empty();
             let (_keep, gate) = mpsc::channel();
@@ -186,7 +199,7 @@ mod without_builder {
                 Some(LayerState::Failed { .. }) => QueuePlace::NotQueued,
                 _ => QueuePlace::Running,
             };
-            let builder = Arc::new(Blocked { state, place: Some(place), calls: AtomicUsize::new(0), gate: Mutex::new(gate) });
+            let builder = Arc::new(Blocked { late, state, place: Some(place), calls: AtomicUsize::new(0), gate: Mutex::new(gate) });
             let hook = builder.clone();
             let projects = OpenProjects::new(open_fake_project(), None).with_open_hook(Arc::new(move |_| hook.wait()));
             let mut registry = ToolRegistry::new();
@@ -194,15 +207,22 @@ mod without_builder {
             let mut engine = Engine::new(registry, projects).with_builder(builder.clone());
             engine.state_dir = Some(registry_dir.path.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
-            let params = json!({"command":"status", "args":args, "start":root, "launchDir":root, "startIsRoot":true});
+            let mut params = json!({"command":"status", "args":args, "start":root, "launchDir":root, "startIsRoot":true});
+            if late {
+                params["env"] = json!({"CCTING_STATUS_DEADLINE_MS": "0"});
+            }
             let (tx, rx) = mpsc::channel();
             std::thread::spawn(move || tx.send(session.cli_command(Some(&params))).unwrap());
             let result = rx.recv_timeout(Duration::from_secs(1)).expect("status waited on the builder").unwrap();
             assert_eq!(builder.calls.load(Ordering::SeqCst), 0);
-            let queued = format!("{} Its build is queued: 2 jobs wait ahead of it.",
-                super::super::session_builder_support_tests::building_text(root));
+            let building = super::super::session_builder_support_tests::building_text(root);
+            let queued = format!("{building} Its build is queued: 2 jobs wait ahead of it.");
             let stdout = match expected {
                 Some(word) => format!("{} {word}", root.display()),
+                None if late && json => format!("{}\n", json!({
+                    "indexBuild": "building", "root": root.display().to_string(), "message": building,
+                })),
+                None if late => format!("{building}\n"),
                 None if json => format!("{}\n", json!({
                     "indexBuild": "queued", "root": root.display().to_string(), "queuePlace": 2, "message": queued,
                 })),

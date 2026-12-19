@@ -69,6 +69,7 @@ mod server_lock_encode;
 mod server_paths;
 mod server_paths_for_state_dir;
 mod session_for_peers;
+mod session_start;
 pub mod state_dir;
 mod state_dir_identity;
 #[cfg(unix)]
@@ -212,6 +213,8 @@ mod server_paths_for_state_dir_tests;
 mod server_paths_tests;
 #[cfg(test)]
 mod session_for_peers_tests;
+#[cfg(test)]
+mod session_start_tests;
 #[cfg(test)]
 mod state_dir_identity_tests;
 #[cfg(test)]
