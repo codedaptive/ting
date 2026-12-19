@@ -39,7 +39,7 @@ fn only_held_files_matching_base_content_return() {
                     assert!(stat.is_none(), "{name}");
                     assert_ne!(disk[p], "h2", "{name}");
                 } else {
-                    assert_eq!(stat.map(|s| (s.size, s.modified_at)), Some((12, 34)), "{name}");
+                    assert_eq!(stat.map(|(s, indexed_at)| (s.size, s.modified_at, indexed_at)), Some((12, 34, 56)), "{name}");
                 }
                 disk[p] == hash
             },
