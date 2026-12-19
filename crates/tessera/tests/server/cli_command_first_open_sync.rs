@@ -81,6 +81,7 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
         pid: holder.0.id(),
         mode: "test".into(),
         started_at: now_ms(),
+        state_dir: None,
         ready: None,
         root: None,
         dir_id: None,

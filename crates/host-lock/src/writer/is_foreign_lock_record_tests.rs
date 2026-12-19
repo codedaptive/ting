@@ -7,6 +7,7 @@ fn record(root: &str, dir: &str, db: &str) -> WriterLockInfo {
         pid: std::process::id(),
         mode: "builder".into(),
         started_at: 1,
+        state_dir: None,
         ready: None,
         root: Some(root.into()),
         dir_id: Some(dir.into()),
