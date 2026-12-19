@@ -3,16 +3,13 @@
 
 use std::collections::HashSet;
 
-use super::alias_target::alias_target;
-use super::aliased_paths::aliased_paths;
-use super::initializer_of::initializer_of;
-use super::is_fn_kind::is_fn_kind;
+use super::alias_links::alias_links;
 use super::is_value::is_value;
 use crate::synthesis::jsx::is_js_family;
 use crate::synthesis::SynthesisGraph;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::shared::{is_generated_file, Edge, EdgeKind, Node, NodeKind, Provenance};
+use ::shared::{Edge, EdgeKind, Node, NodeKind, Provenance};
 
 /// Every TypeScript, JavaScript, TSX and JSX constant and variable, both kinds together in file path, start line and
 /// id order: the fork's `iterateNodesByKindIn(['constant', 'variable'], …)` (queries.ts:1738-1748, one query `ORDER
@@ -37,18 +34,7 @@ pub fn const_alias_edges(graph: &dyn SynthesisGraph, ctx: &dyn ResolutionContext
     let imports = JsImportResolver::new();
     let mut named: Vec<(Node, Vec<(Node, String)>)> = Vec::new();
     for alias in aliases(graph) {
-        let paths = initializer_of(&alias, ctx).map(|i| aliased_paths(&i)).unwrap_or_default();
-        if paths.is_empty() || is_generated_file(&alias.file_path) {
-            continue;
-        }
-        let links: Vec<(Node, String)> = paths
-            .into_iter()
-            .filter_map(|via| {
-                alias_target(&via, &alias, ctx, &imports)
-                    .filter(|t| t.id != alias.id && (is_fn_kind(t) || is_value(t)))
-                    .map(|t| (t, via))
-            })
-            .collect();
+        let links = alias_links(&alias, ctx, &imports);
         if !links.is_empty() {
             named.push((alias, links));
         }
