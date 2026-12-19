@@ -1,0 +1,5 @@
+[[check]]
+id     = "test-declarations-unit"
+run    = "cargo test --manifest-path Cargo.toml --lib"
+covers = "package"
+level  = "unit"
