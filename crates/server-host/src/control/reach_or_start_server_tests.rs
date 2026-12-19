@@ -3,7 +3,7 @@ use super::reach_or_start_server;
 use crate::daemon::Daemon;
 use crate::daemon::ServerPaths;
 use crate::engine::Engine;
-use crate::proxy::ReachFailure;
+use crate::proxy::{HeldPort, ReachFailure};
 use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
@@ -21,15 +21,14 @@ mod integration {
         let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
         let daemon = Daemon::start(&paths, engine, "7.0.0", None).unwrap();
-        let reached = reach_or_start_server(&tmp.path, "7.0.0", LINE, false);
+        let reached = reach_or_start_server(&tmp.path, "7.0.0", LINE, false, HeldPort::RetrySocket);
         assert!(reached.is_ok(), "running server of this version: {:?}", reached.err());
         daemon.stop();
 
-        // A state dir below a plain file cannot be created, so no server is started there.
         let file = tmp.join("a-file");
         std::fs::write(&file, "").unwrap();
         let state = file.join("state");
-        let failed = reach_or_start_server(&state, "7.0.0", LINE, false);
+        let failed = reach_or_start_server(&state, "7.0.0", LINE, false, HeldPort::RetrySocket);
         assert!(
             matches!(&failed, Err(ReachFailure::StateDirNotCreated { state_dir, .. }) if state_dir == &state),
             "state dir under a file: {:?}",
