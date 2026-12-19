@@ -1,6 +1,6 @@
 use super::reason_of::reason_of;
 use super::unopenable_reason::unopenable_reason;
-use super::PinnedOpener;
+use super::{PinnedOpenFailure, PinnedOpener};
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -22,25 +22,32 @@ impl PinnedOpener {
                 failed.remove(root);
                 continue;
             }
-            let reopen_spent = failed.get_mut(root);
-            if reopen_spent.as_deref().is_some_and(|spent| *spent || !self.deps.is_held(root)) {
+            let before = failed.get(root).copied();
+            if before == Some(None) {
                 continue;
             }
             if let Some(skip) = unopenable_reason(root) {
                 self.note(&mut last_logged, root, format!("skipped: {skip}"));
                 continue;
             }
-            if let Some(spent) = reopen_spent {
-                *spent = true;
+            let finished = self.deps.is_held(root);
+            if before.is_some_and(|was| was != Some(false) || !finished) {
+                failed.insert(root.clone(), Some(finished));
+                continue;
             }
             match self.deps.open(root) {
                 Ok(()) => {
                     last_logged.remove(root);
                     failed.remove(root);
                 }
-                Err(err) => {
-                    failed.entry(root.clone()).or_insert(false);
-                    self.note(&mut last_logged, root, format!("not opened: {}", reason_of(&err)));
+                Err(failure) => {
+                    let (reason, spent) = match &failure {
+                        PinnedOpenFailure::Building(note) => (note, false),
+                        PinnedOpenFailure::Failed(message) => (message, true),
+                    };
+                    let record = if spent { None } else { before.map_or(Some(finished), |_| None) };
+                    failed.insert(root.clone(), record);
+                    self.note(&mut last_logged, root, format!("not opened: {}", reason_of(reason)));
                 }
             }
         }
