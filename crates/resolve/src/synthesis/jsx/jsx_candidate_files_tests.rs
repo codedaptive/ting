@@ -18,7 +18,7 @@ fn keeps_files_with_js_family_nodes_in_context_order() {
             ctx.add_node(node(name, NodeKind::Function, name, name, file, language, 1));
         }
     }
-    let candidates = jsx_candidate_files(&ctx);
+    let candidates: Vec<_> = jsx_candidate_files(&ctx).collect();
     assert_eq!(candidates.len(), 2);
     for ((file, nodes), (path, name)) in candidates.iter().zip([("app.ts", "app"), ("view.vue", "render")]) {
         assert_eq!(file, path);
