@@ -1,8 +1,6 @@
-//! `answer_symbol`: Xiu's A1 answer, one symbol's place, byte span, file hash and source, caught up first when its
-//! file is behind or the folder's revision moved.
-
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
+use ::shared::FileRecord;
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::symbols::SymbolMatches;
 use ::tool_support::handlers::xiu::{
@@ -10,23 +8,12 @@ use ::tool_support::handlers::xiu::{
     not_found, symbol_lookup, SymbolAnswer, SymbolId, NOT_INDEXED,
 };
 use ::tool_support::handlers::{
-    answer_json_in_one_state_with_folder, error_result, read_moved_caught_up, OneStateAnswer,
+    answer_json_in_one_state_with_folder_marked, error_result, read_moved_caught_up, OneStateAnswer,
 };
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 
-/// Answers the `symbol` argument, an id or a name (`id_file`, `symbol_lookup`, server spec rule 34), always as JSON
-/// (rule 32). An id naming a file on disk that has no record and that Tessera does not index (`indexes_path`)
-/// answers `not_indexed` with the file's disk hash, never stale and never caught up (rule 35). Otherwise, when
-/// `fresh_sync` is lent, the root is caught up once if a matched node's file is stale or gone, or the id's file is
-/// stale, has no record yet or is gone (rules 35, 36, 55), or the folder's revision has moved from the one the index
-/// records (`revision_moved_now`, rule 55); a name matching nothing in a folder whose revision has not moved is never
-/// caught up. The answer is then read whole in one state of the index (`symbol_read`, rule 54) and ends with that
-/// state, then, when the folder's revision still differs from the one that state records, `folderRevision`, then the
-/// stale files it answered, those differing since the recorded revision included
-/// (`answer_json_in_one_state_with_folder`, rules 53 and 55): a file still stale answers `stale: true` with no source
-/// (rule 36). Only a missing, non-string or empty `symbol` is an error, and it names no state.
 pub fn answer_symbol(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -49,7 +36,7 @@ pub fn answer_symbol(
             catch_up(project, fresh_sync);
         }
     }
-    answer_json_in_one_state_with_folder(project, |p| symbol_read(p, query))
+    answer_json_in_one_state_with_folder_marked(project, |p| symbol_read(p, query))
 }
 
 /// Whether the folder's checked-out revision has moved from the one the index records now: a read of nothing in one
@@ -66,9 +53,7 @@ fn revision_moved_now(project: &IndexedProject) -> bool {
     matches!(read_moved_caught_up(project, false, None, nothing), Ok((_, _, Some(_))))
 }
 
-/// The answer to `query` from the index as it is now: the `not_indexed` answer if the query earns it, else
-/// `looked_up`'s. The files used are the answered symbols' files and the id's file.
-fn symbol_read(project: &IndexedProject, query: &str) -> OneStateAnswer {
+fn symbol_read(project: &IndexedProject, query: &str) -> (Value, Vec<FileRecord>) {
     let id_file = id_file(project, query);
     let (body, answers) = match not_indexed(project, query, id_file.as_ref()) {
         Some(answer) => (answer, Vec::new()),
@@ -76,13 +61,7 @@ fn symbol_read(project: &IndexedProject, query: &str) -> OneStateAnswer {
     };
     let id_path = id_file.as_ref().map(|(id, _)| id.file.as_str());
     let paths = answers.iter().map(|a| a.file.as_str()).chain(id_path);
-    OneStateAnswer::Answer {
-        // Serializing a `Value` cannot fail: every key is a string.
-        body: serde_json::to_string_pretty(&body).unwrap_or_default(),
-        tail: String::new(),
-        completeness: None,
-        used: used_records(project, paths),
-    }
+    (body, used_records(project, paths))
 }
 
 /// The lookup's answer and the symbols it answered. The nodes whose file is on disk are each answered from one read
