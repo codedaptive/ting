@@ -13,11 +13,11 @@ use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::{FileRecord, Language};
 use ::source_files::detect_language;
-use ::tool_support::completeness::{stale_files, used_records, Completeness};
+use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::xiu::{
     bytes_hash, catch_up, files_json, indexes_path, is_stale, root_relative, NOT_INDEXED,
 };
-use ::tool_support::handlers::{answer_json_in_one_state, required_string, OneStateAnswer};
+use ::tool_support::handlers::{answer_json_in_one_state_marked, required_string};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
@@ -25,17 +25,6 @@ use std::path::{Path, PathBuf};
 /// A file read from disk: its real path, its index key and its raw bytes, from one read.
 type OnDisk = (PathBuf, String, Vec<u8>);
 
-/// Answers the `file` argument, a repo-relative or absolute path, as JSON. A missing, empty or non-string `file` is
-/// an error. A path that leaves the root, or that is on disk inside it but is no readable regular file, is a
-/// `not_found` miss; a path inside the root that is not on disk is answered as `answer_missing` does. A file on disk
-/// that is read as Rust or Python (its record's language, or, for an unrecorded file Tessera indexes, the language
-/// detected for it) and that is stale is caught up once when `fresh_sync` is lent (rule 36) and read from disk again
-/// after it, answering as `answer_missing` when it is gone; an unrecorded, indexable file is always stale (`is_stale`
-/// of no record), so it is caught up too. The answer is then `read_imports` of the file's last read, every store read
-/// it is built from taken in one state of the index (rule 54); the decision to catch up reads the record before that
-/// state, and the answer reads it again inside it. An answer that carries `files` uses the file's record, so a file
-/// still stale after the catch-up gives completeness `stale` and `staleFiles` (rules 53 and 57); `unsupported` uses
-/// none.
 pub fn answer_imports(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -63,18 +52,13 @@ pub fn answer_imports(
             on_file = reread;
         }
     }
-    answer_json_in_one_state(project, |project| {
+    answer_json_in_one_state_marked(project, |project| {
         let value = read_imports(project, &on_file);
         let used = match value.get("files") {
             Some(_) => used_records(project, [on_file.1.as_str()]),
             None => Vec::new(),
         };
-        OneStateAnswer::Answer {
-            body: serde_json::to_string_pretty(&value).unwrap_or_default(),
-            tail: String::new(),
-            completeness: (!stale_files(project.root(), &used).is_empty()).then(Completeness::default),
-            used,
-        }
+        (value, used)
     })
 }
 
