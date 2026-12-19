@@ -144,13 +144,13 @@ mod without_builder {
     }
 
     impl ProjectBuilder for Blocked {
-        fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> {
+        fn queue_place_in(&self, _: &Path, _: Option<&str>, _ask: bool) -> Option<QueuePlace> {
             if self.late {
                 let _ = self.gate.lock().unwrap().recv();
             }
             self.place.clone()
         }
-        fn layer_state_in(&self, _: &Path, _: Option<&str>) -> Option<LayerState> {
+        fn layer_state_in(&self, _: &Path, _: Option<&str>, _ask: bool) -> Option<LayerState> {
             if self.late {
                 let _ = self.gate.lock().unwrap().recv();
             }

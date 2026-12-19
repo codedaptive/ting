@@ -42,14 +42,13 @@ mod integration {
         let builder = Arc::new(FolderEnsures::default());
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
         let anchor = resolve_repo_anchor(&root);
-        assert_eq!(seed_worktree_index_in(&engine, &root, &anchor, Some(&root), Some(".custom"), &mut CallReadiness::Ready), None);
+        assert_eq!(seed_worktree_index_in(&engine, &root, &anchor, Some(&root), Some(".custom"), &mut CallReadiness::Ready, true), None);
         let root = root.display().to_string();
         assert_eq!(*builder.0.lock().unwrap(), [(root.clone(), anchor.root.display().to_string(), Some(".custom".to_string()))]);
     }
 
     #[test]
     fn zit_building_answers_the_building_note_when_no_index_is_at_the_building_root() {
-        // (case, index at the building root's parent); the building root itself has no index in either row
         let rows = [("an index only at an ancestor", true), ("no index", false)];
         for (case, at_parent) in rows {
             let tmp = TempDir::new("seed-gate-building-index");
@@ -61,7 +60,11 @@ mod integration {
             let h = Harness::new(&tmp.path, None);
             h.outcome(ProjectEnsureOutcome::Building { root: building.clone() });
             let anchor = resolve_repo_anchor(&tmp.path);
-            assert_eq!(seed_worktree_index_in(&h.engine, &building, &anchor, None, None, &mut CallReadiness::Ready), Some(building_text(&building)), "{case}");
+            for (ask, expected) in [(false, vec![]), (true, vec![(building.clone(), None, true)])] {
+                let note = seed_worktree_index_in(&h.engine, &building, &anchor, None, None, &mut CallReadiness::Ready, ask);
+                assert_eq!(note, Some(building_text(&building)), "{case}, ask={ask}");
+                assert_eq!(*h.builder.queue_reads.lock().unwrap(), expected, "{case}, ask={ask}");
+            }
             let notes = h.engine.builder_guidance.lock().unwrap();
             assert!(notes.unbuilt_directories.is_empty(), "{case}");
             assert!(notes.unseeded_worktrees.is_empty(), "{case}");
@@ -87,7 +90,7 @@ fn zut_cli_and_mcp_return_the_overlay_note_while_ensure_blocks() {
         let anchor_root = anchor.root.clone();
         let path = root.clone();
         let answer = probe.prompt(move |engine| {
-            seed_worktree_index_in(engine, &path, &anchor, cli.then_some(path.as_path()), folder, &mut CallReadiness::Ready)
+            seed_worktree_index_in(engine, &path, &anchor, cli.then_some(path.as_path()), folder, &mut CallReadiness::Ready, true)
         });
         assert_eq!(answer, Some(building_text(&root)), "cli={cli}");
         probe.expect(&root, &anchor_root, folder);

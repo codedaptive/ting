@@ -45,10 +45,12 @@ fn status_picks_a_fenced_root_after_its_index_disappears() {
 struct Place {
     place: Option<QueuePlace>,
     finished: bool,
+    ask: std::sync::OnceLock<bool>,
 }
 
 impl ProjectBuilder for Place {
-    fn queue_place_in(&self, _: &Path, folder: Option<&str>) -> Option<QueuePlace> {
+    fn queue_place_in(&self, _: &Path, folder: Option<&str>, ask: bool) -> Option<QueuePlace> {
+        self.ask.set(ask).unwrap();
         assert_eq!(folder, Some(".named"));
         assert!(!self.finished, "queried the queue for a finished index");
         self.place.clone()
@@ -76,12 +78,16 @@ fn base_first_build_requires_a_zero_count_and_an_active_job() {
             store.finish_index_job(&store::StoreBatch::default(), &[], 0).unwrap();
         }
         store.close().unwrap();
+        let builder = Arc::new(Place { place, finished, ask: Default::default() });
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
-            .with_builder(Arc::new(Place { place, finished }));
+            .with_builder(builder.clone());
         match CliRoot::pick(&engine, &tmp.path, true, folder) {
             CliRoot::Building(_) => assert!(building),
             CliRoot::Ready(_) => assert!(!building),
             CliRoot::Missing => panic!("missed the index"),
+        }
+        if !finished {
+            assert_eq!(builder.ask.get(), Some(&true));
         }
     }
 }
@@ -89,7 +95,8 @@ fn base_first_build_requires_a_zero_count_and_an_active_job() {
 struct Running;
 
 impl ProjectBuilder for Running {
-    fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> {
+    fn queue_place_in(&self, _: &Path, _: Option<&str>, ask: bool) -> Option<QueuePlace> {
+        assert!(ask);
         Some(QueuePlace::Running)
     }
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { panic!("unexpected ensure") }

@@ -66,7 +66,7 @@ fn translated_sync(
     let answer = builder.sync_in(root, folder);
     *queued.lock().unwrap_or_else(PoisonError::into_inner) = match answer {
         Some(Err(WatchSyncError::NotHeld(_))) => builder
-            .queue_place_in(root, folder)
+            .queue_place_in(root, folder, true)
             .filter(|place| *place != QueuePlace::NotQueued),
         _ => None,
     };

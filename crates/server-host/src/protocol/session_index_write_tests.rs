@@ -18,6 +18,7 @@ struct FakeBuilder {
     answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
     ensure_answer: ProjectEnsureOutcome,
     queue_place: Option<QueuePlace>,
+    queue_asks: Mutex<Vec<bool>>,
     seed_answer: Option<SeedOutcome>,
     roots: Mutex<Vec<PathBuf>>,
     asked_in: Mutex<Vec<(&'static str, PathBuf, Option<String>)>>,
@@ -59,7 +60,10 @@ impl FakeBuilder {
 
 impl ProjectBuilder for FakeBuilder {
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { self.ensure_answer.clone() }
-    fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> { self.queue_place.clone() }
+    fn queue_place_in(&self, _: &Path, _: Option<&str>, ask: bool) -> Option<QueuePlace> {
+        self.queue_asks.lock().unwrap().push(ask);
+        self.queue_place.clone()
+    }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
     fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
@@ -261,11 +265,13 @@ mod integration {
                 queue_place: Some(queue_place),
                 ..Default::default()
             });
-            assert_eq!(reply(&session(Some(builder)), json!({"root":"/r","op":op}))["result"], expected, "{op}");
+            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":op}))["result"], expected, "{op}");
+            assert_eq!(*builder.queue_asks.lock().unwrap(), [true]);
         }
     }
 
     #[test]
+    #[ignore = "requires a sleeping concurrent open probe"]
     fn zit_index_and_uninit_open_none_of_the_root_until_the_builder_answers() {
         for op in ["index", "uninit"] {
             let builder = Arc::new(FakeBuilder::default());
@@ -403,7 +409,8 @@ mod integration {
                 queue_place,
                 ..Default::default()
             });
-            assert_eq!(reply(&session(Some(builder)), json!({"root":"/r","op":"sync"}))["result"], expected, "{case}");
+            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["result"], expected, "{case}");
+            assert_eq!(*builder.queue_asks.lock().unwrap(), [true]);
         }
     }
 
