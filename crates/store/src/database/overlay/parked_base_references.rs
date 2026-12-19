@@ -1,6 +1,4 @@
-//! `parked_base_references`: every parked reference the base shows through an overlay.
-
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use ::shared::UnresolvedReference;
 
@@ -9,14 +7,8 @@ use super::overlay_base::OverlayBase;
 use super::shadowed_reads::ShadowedReads;
 use crate::database::base::store_error::StoreError;
 
-/// Rows read per page of the base's node catalog and pending references.
 const PAGE: usize = 1000;
 
-/// The base's references that `shadow` does not hide and that are parked, each with its row id, in node catalog
-/// order. `IndexRead` has no read of parked references, so they are found as every node's references
-/// (`node_catalog_after`, then `references_from` of each node) less the pending ones (`pending_references_after`):
-/// a whole pass over the base, for the requeues, which act on the merged view. A reference from an id that is not a
-/// node is not found.
 pub(in crate::database) fn parked_base_references(
     base: &dyn OverlayBase,
     shadow: &ShadowedReads,
@@ -36,10 +28,18 @@ pub(in crate::database) fn parked_base_references(
         let page = base.node_catalog_after(after, PAGE)?;
         let Some(last) = page.last() else { break };
         after = last.row_id;
-        for node in &page {
-            parked.extend(base.references_from(&node.id, &kinds)?.into_iter().filter(|reference| {
-                !shadow.hides_reference(reference) && !reference.row_id.is_some_and(|id| pending.contains(&id))
-            }));
+        let ids: Vec<_> = page.iter().map(|node| node.id.as_str()).collect();
+        let mut by_node = HashMap::new();
+        for row in base.references_from_nodes_base(&ids, &kinds)? {
+            if shadow.hides_reference(&row) || row.row_id.is_some_and(|id| pending.contains(&id)) {
+                continue;
+            }
+            by_node.entry(row.from_node_id.clone()).or_insert_with(Vec::new).push(row);
+        }
+        for id in ids {
+            if let Some(rows) = by_node.remove(id) {
+                parked.extend(rows);
+            }
         }
     }
     Ok(parked)
