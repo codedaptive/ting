@@ -53,6 +53,7 @@ impl FreshSync for WritingFreshSync {
             errors: None,
             test_level: None,
             generated: Some(false),
+            reads_env: None,
         };
         let store = Store::open_writer(&database_path(root)).unwrap();
         store
