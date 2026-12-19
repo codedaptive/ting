@@ -1,5 +1,4 @@
-use super::{process_fault_log, reach_or_start_server, unreachable_fault};
-use ::host_lock::fault_log::FAULT_LOG_ENV;
+use super::{reach_or_start_server, unreachable_fault};
 use super::reply_outcome::reply_outcome;
 use super::ControlFailure;
 use crate::proxy::HeldPort;
@@ -7,6 +6,7 @@ use ::builder::BuildProgress;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::net::Shutdown;
+use ::host_lock::fault_log::FaultLog;
 use std::path::Path;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
@@ -17,6 +17,7 @@ const PING_EVERY: Duration = Duration::from_secs(10);
 
 pub(super) fn control_request_with_progress(
     state_dir: &Path,
+    faults: &dyn FaultLog,
     method: &str,
     id: &str,
     params: Value,
@@ -27,10 +28,9 @@ pub(super) fn control_request_with_progress(
     let hello = json!({"ccting_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""});
     let request = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
     let unreachable = |elapsed| {
-        let log = process_fault_log(std::env::var(FAULT_LOG_ENV).ok().as_deref(), state_dir);
         let params = &request["params"];
         let root = params.get("root").or_else(|| params.get("start")).and_then(Value::as_str);
-        unreachable_fault(log.as_ref(), state_dir, root.map(Path::new), false, elapsed);
+        unreachable_fault(faults, state_dir, root.map(Path::new), false, elapsed);
     };
     let started = Instant::now();
     let stream = reach_or_start_server(state_dir, version, &hello.to_string(), print_notices, HeldPort::RetrySocket)

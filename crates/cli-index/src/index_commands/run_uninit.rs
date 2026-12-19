@@ -28,9 +28,10 @@ pub(crate) fn run_uninit(
         }
     }
     let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
+    let faults = ::cli_support::process_fault_log(env.fault_log.as_deref(), &state);
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     if let WriteAnswer::Building(place) =
-        request_project_uninit(&state, root, folder.as_deref(), true).map_err(io::Error::other)?
+        request_project_uninit(&state, faults.as_ref(), root, folder.as_deref(), true).map_err(io::Error::other)?
     {
         return write_building_answer(root, place, false, out);
     }
