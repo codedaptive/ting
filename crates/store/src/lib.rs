@@ -31,6 +31,7 @@ pub use database::checkpoint_wal_only;
 pub use database::node_search_tokens;
 pub use database::resolve_wal_heal_bytes;
 pub use database::BatchReport;
+pub use database::ColdResolvedReport;
 pub use database::CatalogNode;
 pub use database::CatalogReads;
 pub use database::CountReads;

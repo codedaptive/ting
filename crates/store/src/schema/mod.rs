@@ -1,5 +1,6 @@
 mod base_content_revision_key;
 mod bulk_window_indexes;
+mod cold_write_indexes;
 mod copied_in_key;
 mod edge_overrides_table;
 mod edges_table;
@@ -34,6 +35,7 @@ mod unresolved_refs_table;
 mod write_count_key;
 pub use base_content_revision_key::BASE_CONTENT_REVISION_KEY;
 pub(crate) use bulk_window_indexes::BULK_WINDOW_INDEXES;
+pub(crate) use cold_write_indexes::COLD_WRITE_INDEXES;
 pub use copied_in_key::COPIED_IN_KEY;
 pub use index_incomplete_key::INDEX_INCOMPLETE_KEY;
 pub use indexed_at_commit_key::INDEXED_AT_COMMIT_KEY;
@@ -48,6 +50,8 @@ pub use store_schema_version::STORE_SCHEMA_VERSION;
 pub use write_count_key::WRITE_COUNT_KEY;
 #[cfg(test)]
 mod bulk_window_indexes_tests;
+#[cfg(test)]
+mod cold_write_indexes_tests;
 #[cfg(test)]
 mod edge_overrides_table_tests;
 #[cfg(test)]
