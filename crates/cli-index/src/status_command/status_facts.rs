@@ -19,7 +19,7 @@ pub(crate) struct StatusFacts {
     pub files_by_language: Vec<(String, usize)>,
     pub parsed_by_language: Vec<(String, usize)>,
     pub changes: PendingChangeCounts,
-    pub search_sidecar: bool,
+    pub search_sidecar_present: bool,
     pub rebuild_in_progress: bool,
     pub mismatch: Option<WorktreeIndexMismatch>,
     pub current_extraction_version: u32,
