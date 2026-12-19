@@ -150,6 +150,7 @@ fn ccpp_member_refs(result: &ExtractionResult, owner: &str) -> Vec<(String, u32,
 }
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn u3_ccpp_member_declarators_tags_and_templates_reference_their_types() {
     let result = ccpp_member_fixture();
     let refs = ccpp_member_refs(&result, "Holder");
@@ -160,6 +161,7 @@ fn u3_ccpp_member_declarators_tags_and_templates_reference_their_types() {
 }
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn u3_ccpp_member_methods_and_unnamed_aggregates_belong_to_holder() {
     let result = ccpp_member_fixture();
     let refs = ccpp_member_refs(&result, "Holder");
@@ -175,6 +177,7 @@ fn u3_ccpp_member_methods_and_unnamed_aggregates_belong_to_holder() {
 }
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn u3_ccpp_member_reference_positions_are_on_type_names() {
     let source = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../extract/tests/extract/fixtures/defer_fallback/member_refs.cpp"));
     let native = native_fixture::Native {

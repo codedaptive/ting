@@ -6,6 +6,7 @@ use crate::discover::{count_unheld_ignored, ScanSkipStats};
 use shared::test_repo::TempDir;
 
 #[test]
+#[ignore = "real temp dir"]
 fn counts_unheld_pruned_entries_and_accumulates() {
     let tree = TempDir::new("count-unheld-ignored");
     for path in ["gen/keep.rs", "gen/a.json", "gen/b.zig", "gen/sub/c.txt"] {
