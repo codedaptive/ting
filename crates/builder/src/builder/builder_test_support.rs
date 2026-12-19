@@ -156,11 +156,11 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
         home: Some(home.to_path_buf()),
         send: Arc::new(move |message: &BuilderToServer| to_sent.push(message.clone())),
         job_log: Arc::new(move |line: &str| to_jobs.push(line.to_string())),
-        // Every service worker retains its options, so the state and home folders outlive them even during unwinding.
         log: Arc::new(move |line: &str| {
             let _keep = (&state, &home);
             to_logs.push(line.to_string());
         }),
+        fault_log: Arc::new(::host_lock::fault_log::RecordingFaultLog::default()),
         watch_options,
         env: Arc::new(|name: &str| std::env::var(name).ok()),
         timing: BuilderTimings {
