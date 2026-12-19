@@ -24,19 +24,25 @@ const REF_COLS: [&str; 13] = [
 
 pub(in crate::database) fn write_cold_references(
     shard: &SqliteShard,
-    failed_refs: &[UnresolvedReference],
+    references: &[UnresolvedReference],
+    failed: bool,
 ) -> Result<usize, StoreError> {
     let mut chunk_rows: Vec<Vec<TypedValue>> = Vec::with_capacity(COLD_SHARD_CHUNK);
-    for chunk in failed_refs.chunks(COLD_SHARD_CHUNK) {
+    let status = if failed { "failed" } else { "pending" };
+    for chunk in references.chunks(COLD_SHARD_CHUNK) {
         chunk_rows.clear();
         for r in chunk {
             let cols = unresolved_reference_to_columns(r).map_err(StoreError::Row)?;
-            let (tail, parked) = parked_tail(&r.reference_name, r.reference_kind);
+            let (tail, parked) = if failed {
+                parked_tail(&r.reference_name, r.reference_kind)
+            } else {
+                (String::new(), 0)
+            };
             let mut row: Vec<TypedValue> = Vec::with_capacity(REF_COLS.len());
             for (_, v) in cols {
                 row.push(typed_value(v));
             }
-            row.push(TypedValue::Text("failed".to_string()));
+            row.push(TypedValue::Text(status.to_string()));
             row.push(TypedValue::Text(tail));
             row.push(TypedValue::Text(member_tail(&r.reference_name).to_string()));
             row.push(TypedValue::Int(parked));
@@ -47,5 +53,5 @@ pub(in crate::database) fn write_cold_references(
             .insert("unresolved_refs", &REF_COLS, &chunk_rows)
             .map_err(StoreError::Kit)?;
     }
-    Ok(failed_refs.len())
+    Ok(references.len())
 }
