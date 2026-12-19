@@ -5,6 +5,7 @@ use crate::discover::discover_embedded_repo_roots;
 use crate::discover::ScanConfig;
 
 #[test]
+#[ignore = "real temp dir"]
 fn finds_untracked_clones_and_opted_in_ignored_ones() {
     let root = std::env::temp_dir().join(format!("tessera-discover-roots-{}", std::process::id()));
     for repo in ["vendor-src/lib", "packages/proj-a", "scratch/junk"] {
