@@ -25,7 +25,7 @@ impl Store {
                 extracted_edges: counts[0].0,
                 resolved_edges: counts[1].0,
                 resolved_duplicate_edges: counts[1].1,
-                failed_references: write_cold_references(shard, failed_refs)?,
+                failed_references: write_cold_references(shard, failed_refs, true)?,
                 files: write_cold_files(shard, files)?,
             })
         })
