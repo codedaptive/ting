@@ -31,6 +31,7 @@ callers	callers	same	beta	-	gamma	crates/cli/src/run.rs:106	-
 callees	callees	same	alpha	-	beta	crates/cli/src/run.rs:106	-
 impact	impact	same	beta	-	gamma	crates/cli/src/run.rs:106	-
 files	files	same	-	-	a.rs	crates/cli/src/run.rs:106	-
+tests	tests	same	-	-	Index:	crates/cli/src/run.rs:106	-
 blast	blast	same	--base HEAD~1	-	gamma	crates/cli/src/cwd_route.rs:23	-
 checkpoint	checkpoint	same	-	-	head=	crates/cli/src/cwd_route.rs:19	-
 implementations	implementations	same	Shape	-	Square	crates/cli/src/cwd_route.rs:35	-
