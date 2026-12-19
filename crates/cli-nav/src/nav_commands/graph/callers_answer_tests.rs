@@ -41,7 +41,7 @@ fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> (String
     };
     let mut out = Vec::new();
     let mut files = Vec::new();
-    assert_eq!(callers_answer(&opened, project.root(), &args, &G, &mut files, &mut out), Ok(0));
+    assert_eq!(callers_answer(&opened, project.root(), &args, &G, &mut files, &mut out), Ok(::cli_support::Answered::from(0)));
     opened.close().unwrap();
     (String::from_utf8(out).unwrap(), files)
 }

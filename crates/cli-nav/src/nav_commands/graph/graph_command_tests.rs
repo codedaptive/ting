@@ -37,7 +37,7 @@ fn run(command: &str, symbol: &str, options: &[(&str, &str)]) -> (i32, String) {
         _ => assert!(files.is_empty()),
     }
     project.close().unwrap();
-    (status, String::from_utf8(out).unwrap())
+    (status.exit_code, String::from_utf8(out).unwrap())
 }
 
 fn json_answer(command: &str, symbol: &str, options: &[(&str, &str)]) -> Value {

@@ -18,6 +18,46 @@ use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
 
+#[test]
+fn tools_call_readiness_follows_answer_kind() {
+    use super::CallReadiness;
+    use ::server_core::protocol::{AnswerKind, Tool, ToolCall, ToolResult};
+
+    struct Probe(AnswerKind);
+    impl Tool for Probe {
+        fn name(&self) -> &str {
+            "explore"
+        }
+
+        fn definition(&self) -> Value {
+            json!({"name": self.name()})
+        }
+
+        fn call(&self, _: &ToolCall) -> Result<ToolResult, String> {
+            Ok(ToolResult { kind: self.0, ..ToolResult::text("x") })
+        }
+    }
+
+    let tmp = TempDir::new("tools-call-kind");
+    let repo = init_repo(&tmp.join("repo"));
+    let anchor = resolve_repo_anchor(&repo);
+    let params = json!({"name": "explore", "arguments": {"projectPath": repo}});
+    for (kind, expected) in [
+        (AnswerKind::Answer, CallReadiness::Ready),
+        (AnswerKind::StaleLayerGuidance, CallReadiness::CatchingUp(repo)),
+    ] {
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(Probe(kind)));
+        let session = Session::new(Some(anchor.clone()), &[], registry);
+        let savings = session.savings(&|_| None);
+        let mut readiness = CallReadiness::Ready;
+        session
+            .tools_call(Some(&params), Some(&anchor), None, None, None, &mut readiness, &savings)
+            .unwrap();
+        assert_eq!(readiness, expected, "{kind:?}");
+    }
+}
+
 struct Fixture {
     tmp: TempDir,
     repo: PathBuf,
