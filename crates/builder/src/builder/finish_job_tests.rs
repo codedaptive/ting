@@ -17,7 +17,7 @@ fn a_catch_up_that_ran_marks_its_hold_caught_up_and_its_waiters_get_the_outcome(
     let mut hold = Hold::opening(1);
     hold.phase = HoldPhase::Held;
     hold.catch_up_owed = true;
-    hold.catch_up_failed_over = Some(7);
+    hold.catch_up_failed_over = Some("7".to_string());
     state.holds.insert(default_key("/r"), hold);
     let id = state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
     state.waiters.insert(id.clone(), 1);
@@ -49,7 +49,7 @@ fn a_catch_up_that_failed_for_good_is_owed_to_the_next_request_and_says_why() {
     let (shared, _) = idle_shared("finish-failed");
     let mut state = shared.lock();
     let mut hold = Hold::opening(1);
-    hold.catch_up_over = Some(7);
+    hold.catch_up_over = Some("7".to_string());
     state.holds.insert(default_key("/r"), hold);
     state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
     let job = state.queue.lease_next().unwrap();
@@ -57,7 +57,7 @@ fn a_catch_up_that_failed_for_good_is_owed_to_the_next_request_and_says_why() {
     assert_eq!(notes, ["Catch-up sync failed for /r: disk full"]);
     assert!(!state.holds[&default_key("/r")].caught_up);
     assert!(state.holds[&default_key("/r")].catch_up_owed);
-    assert_eq!(state.holds[&default_key("/r")].catch_up_failed_over, Some(7));
+    assert_eq!(state.holds[&default_key("/r")].catch_up_failed_over, Some("7".to_string()));
     assert!(state.queue.state().waiting.is_empty(), "no retry without a further request");
 }
 
@@ -66,8 +66,8 @@ fn a_stopped_catch_up_without_writes_leaves_no_failed_revision() {
     let (shared, _) = idle_shared("finish-stopped-catch-up");
     let mut state = shared.lock();
     let mut hold = Hold::opening(1);
-    hold.catch_up_over = Some(7);
-    hold.catch_up_failed_over = Some(6);
+    hold.catch_up_over = Some("7".to_string());
+    hold.catch_up_failed_over = Some("6".to_string());
     state.holds.insert(default_key("/r"), hold);
     state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
     let job = state.queue.lease_next().unwrap();

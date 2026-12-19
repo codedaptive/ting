@@ -7,7 +7,8 @@ use super::catch_up_base_moved::catch_up_base_moved;
 use super::finish_overlay::finish_overlay;
 use super::layer_count_changes::LAYER_COUNT_KEYS;
 use super::overlay_currency::OverlayCurrency;
-use super::overlay_currency_of::overlay_currency_of;
+use super::layer_currency_over::layer_currency_over;
+use super::record_base_chain::record_base_chain;
 use super::overlay_error::OverlayError;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::engine::scope_digest;
@@ -31,13 +32,14 @@ pub fn catch_up_overlay(
     cancel: Option<&AtomicBool>,
 ) -> Result<(Store, Option<SyncResult>), OverlayError> {
     let claim = base_claim(base.as_ref())?;
-    let commit = Revision(claim.commit);
+    let commit = Revision(claim.commit.clone());
     let layer = if overlay_path.is_file() {
         let layer = LayeredStore::open(overlay_path, base).map_err(OverlayError::Store)?;
-        match overlay_currency_of(&layer).map_err(OverlayError::Store)? {
+        match layer_currency_over(&layer, &claim).map_err(OverlayError::Store)? {
             OverlayCurrency::Marked => {
                 let handle = layer.into_store();
                 let result = finish_overlay(&handle, vcs, folder, &commit, options, progress, cancel)?;
+                record_base_chain(&handle, result.as_ref(), &claim.chain)?;
                 return Ok((handle, result));
             }
             OverlayCurrency::Current
@@ -52,6 +54,7 @@ pub fn catch_up_overlay(
                 layer.begin_index_job(options.indexed_at.unwrap_or_else(now_ms)).map_err(OverlayError::Store)?;
                 let handle = layer.into_store();
                 let result = catch_up_base_moved(&handle, vcs, folder, &commit, options, progress, cancel)?;
+                record_base_chain(&handle, Some(&result), &claim.chain)?;
                 return Ok((handle, Some(result)));
             }
             OverlayCurrency::Current | OverlayCurrency::Stale => {
@@ -68,6 +71,7 @@ pub fn catch_up_overlay(
         LayeredStore::create(overlay_path, base).map_err(OverlayError::Store)?
     };
     let (handle, result) = build_overlay(layer, claim.pin, vcs, folder, &commit, options, progress, cancel)?;
+    record_base_chain(&handle, Some(&result), &claim.chain)?;
     Ok((handle, Some(result)))
 }
 
