@@ -1,10 +1,8 @@
 // codechi:test rit
-//! The affected command's no-files notice and `--filter` compile, both reached before the project is opened, and its
-//! answer read in one state of an index.
 
 use super::affected_report::affected_report;
 use crate::nav_commands::support::NavArgs;
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::{Answered, ASCII_GLYPHS};
 use ::server_core::projects::ProjectHandle;
 use ::shared::{Edge, EdgeKind, Language, NodeKind};
 use ::store::{IndexCompletion, StateRead};
@@ -20,7 +18,7 @@ fn options(pairs: &[(&str, &str)]) -> NavArgs {
     }
 }
 
-fn run(changed: &[&str], pairs: &[(&str, &str)]) -> (Result<(), String>, String, String) {
+fn run(changed: &[&str], pairs: &[(&str, &str)]) -> (Result<Answered, String>, String, String) {
     let changed: Vec<String> = changed.iter().map(|file| (*file).to_string()).collect();
     let mut out = Vec::new();
     let mut err = Vec::new();
@@ -31,17 +29,17 @@ fn run(changed: &[&str], pairs: &[(&str, &str)]) -> (Result<(), String>, String,
 #[test]
 fn zut_no_files_prints_the_info_line() {
     assert_eq!(run(&[], &[]),
-        (Ok(()), format!("{} No files provided. Use file arguments or --stdin.\n", ASCII_GLYPHS.info), String::new()));
+        (Ok(Answered::from(0)), format!("{} No files provided. Use file arguments or --stdin.\n", ASCII_GLYPHS.info), String::new()));
 }
 
 #[test]
 fn zut_no_files_under_quiet_prints_nothing() {
-    assert_eq!(run(&[], &[("--quiet", "")]), (Ok(()), String::new(), String::new()));
+    assert_eq!(run(&[], &[("--quiet", "")]), (Ok(Answered::from(0)), String::new(), String::new()));
 }
 
 #[test]
 fn zut_no_files_stops_before_the_filter_is_compiled() {
-    assert_eq!(run(&[], &[("--quiet", ""), ("--filter", "[")]), (Ok(()), String::new(), String::new()));
+    assert_eq!(run(&[], &[("--quiet", ""), ("--filter", "[")]), (Ok(Answered::from(0)), String::new(), String::new()));
 }
 
 #[test]
@@ -52,9 +50,6 @@ fn zut_malformed_filter_fails_before_the_project_is_opened() {
     assert_eq!((out.as_str(), err.as_str()), ("", ""));
 }
 
-/// An index of `src/core.ts` and its dependents: `tests/fuzzy.test.ts` calls into it only by a fuzzy-bound edge,
-/// `tests/both.test.ts` by one too and also through `src/mid.ts`, whose edges are certain. Each file is on disk,
-/// empty, as its record says, so none is stale.
 fn indexed() -> TestProject {
     let ts = Language::Typescript;
     let nodes = [
@@ -123,12 +118,12 @@ mod integration {
             let result =
                 affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, false, &open);
             let printed = (String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
-            assert_eq!((result, printed), (Ok(()), (expected_out, expected_err)), "{row}");
+            assert_eq!((result, printed), (Ok(Answered::from(0)), (expected_out, expected_err)), "{row}");
         }
         let mut out = Vec::new();
         let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), false, &open);
         let answer: Value = serde_json::from_slice(&out).unwrap();
-        assert_eq!(result, Ok(()));
+        assert_eq!(result, Ok(Answered::from(0)));
         assert_eq!(
             (&answer["affectedTests"], &answer["totalDependentsTraversed"], &answer["basis"], &answer["completeness"]["complete"]),
             (&json!(["tests/both.test.ts", "tests/fuzzy.test.ts"]), &json!(3), &json!("graph-reachability"), &json!(false))
