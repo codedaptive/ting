@@ -7,7 +7,7 @@ fn each_op_reads_by_the_forks_names() {
     let read = |line: &str| BuilderRequest::from_line(line).unwrap();
     assert_eq!(
         read(r#"{"id":9,"op":"queuePlace","root":"/p"}"#),
-        BuilderRequest::QueuePlace { id: 9, root: "/p".into(), folder: None }
+        BuilderRequest::QueuePlace { id: 9, root: "/p".into(), folder: None, ask: false }
     );
     assert_eq!(
         read(r#"{"id":1,"op":"ensure","projectPath":"/p/src","anchorRoot":"/p"}"#),
@@ -101,11 +101,11 @@ fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default
         ),
         (
             r#"{"id":17,"op":"layerState","root":"/p","folder":"cg-alt"}"#,
-            BuilderRequest::LayerState { id: 17, root: "/p".into(), folder: alt() },
+            BuilderRequest::LayerState { id: 17, root: "/p".into(), folder: alt(), ask: false },
         ),
         (
             r#"{"id":18,"op":"layerState","root":"/p"}"#,
-            BuilderRequest::LayerState { id: 18, root: "/p".into(), folder: None },
+            BuilderRequest::LayerState { id: 18, root: "/p".into(), folder: None, ask: false },
         ),
         (
             r#"{"id":7,"op":"release","root":"/p","folder":"cg-alt"}"#,
@@ -192,4 +192,28 @@ fn run_maintenance_reads_and_writes_as_run_maintenance_with_its_id() {
     assert_eq!(BuilderRequest::from_line(r#"{"id":12,"op":"runMaintenance"}"#).unwrap(), request);
     let written: serde_json::Value = serde_json::from_str(&serde_json::to_string(&request).unwrap()).unwrap();
     assert_eq!(written, serde_json::json!({ "id": 12, "op": "runMaintenance" }));
+}
+
+#[test]
+fn queue_place_and_layer_state_read_an_optional_ask_and_write_it_only_when_set() {
+    let place = |ask| BuilderRequest::QueuePlace { id: 9, root: "/p".into(), folder: None, ask };
+    let state = |ask| BuilderRequest::LayerState { id: 9, root: "/p".into(), folder: None, ask };
+    for (line, expected) in [
+        (r#"{"id":9,"op":"queuePlace","root":"/p","ask":true}"#, place(true)),
+        (r#"{"id":9,"op":"queuePlace","root":"/p","ask":false}"#, place(false)),
+        (r#"{"id":9,"op":"queuePlace","root":"/p"}"#, place(false)),
+        (r#"{"id":9,"op":"layerState","root":"/p","ask":true}"#, state(true)),
+        (r#"{"id":9,"op":"layerState","root":"/p"}"#, state(false)),
+    ] {
+        assert_eq!(BuilderRequest::from_line(line).unwrap(), expected, "{line}");
+    }
+    assert!(BuilderRequest::from_line(r#"{"id":9,"op":"queuePlace","root":"/p","ask":"yes"}"#).is_err());
+    for (request, written) in [
+        (place(true), r#"{"op":"queuePlace","id":9,"root":"/p","ask":true}"#),
+        (place(false), r#"{"op":"queuePlace","id":9,"root":"/p"}"#),
+        (state(true), r#"{"op":"layerState","id":9,"root":"/p","ask":true}"#),
+        (state(false), r#"{"op":"layerState","id":9,"root":"/p"}"#),
+    ] {
+        assert_eq!(serde_json::to_string(&request).unwrap(), written);
+    }
 }

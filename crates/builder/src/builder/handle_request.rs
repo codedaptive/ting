@@ -12,6 +12,7 @@ use super::init_root::init_root;
 use super::hold_key::HoldKey;
 use super::layer_state_of::layer_state_of;
 use super::nearest_root::nearest_root;
+use super::push_queue_places::push_queue_places;
 use super::queue_at_session_start::queue_at_session_start;
 use super::queue_empty::queue_empty;
 use super::queue_place_of::queue_place_of;
@@ -36,6 +37,7 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     if let Some(key) = &asked {
         shared.lock().queue.ask(&key.root, key.folder.as_deref());
         shared.notify();
+        push_queue_places(shared);
     }
     let result = answer(shared, request, id);
     if let Some(key) = &asked {

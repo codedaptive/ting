@@ -53,11 +53,50 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
 #[test]
 fn queue_place_reports_an_idle_root() {
     let (shared, recorded) = idle_shared("handle-request-place");
-    handle_request(&shared, BuilderRequest::QueuePlace { id: 9, root: "/idle".into(), folder: None });
+    handle_request(&shared, BuilderRequest::QueuePlace { id: 9, root: "/idle".into(), folder: None, ask: false });
     let answer = last_reply(&recorded.sent.all());
     assert_eq!(answer.id, 9);
     assert!(answer.ok);
     assert_eq!(answer.result, Some(serde_json::json!({ "place": "notQueued" })));
+}
+
+#[test]
+fn an_asking_queue_place_moves_its_job_and_pushes_fresh_places_while_a_plain_one_reads() {
+    use super::push_queue_places::push_queue_places;
+    use super::BuilderPush;
+    let (shared, recorded) = idle_shared("handle-request-ask");
+    let mut state = shared.lock();
+    state.queue.enqueue(JobKind::ColdBuild, "/one", None, &[]).unwrap();
+    state.queue.lease_next().unwrap();
+    let two = state.queue.enqueue(JobKind::ColdBuild, "/two", None, &[]).unwrap();
+    let three = state.queue.enqueue(JobKind::ColdBuild, "/three", None, &[]).unwrap();
+    let jobs = state.queue.unclassified();
+    drop(state);
+    let classified = crate::queue::classify_jobs(&shared.options.state_dir, jobs);
+    let mut state = shared.lock();
+    state.queue.record_runners(classified);
+    state.progress_requests.insert(two.clone(), vec![5]);
+    state.progress_requests.insert(three.clone(), vec![7]);
+    drop(state);
+    push_queue_places(&shared);
+    let places = |shared: &super::service_shared::ServiceShared| {
+        let state = shared.lock();
+        (state.queue.jobs_ahead(&two), state.queue.jobs_ahead(&three))
+    };
+    let queued = |request, jobs_ahead| BuilderToServer::Push(BuilderPush::Queued { request, jobs_ahead });
+    let pushes = |sent: Vec<BuilderToServer>, from: usize| -> Vec<BuilderToServer> {
+        let mut pushed: Vec<_> =
+            sent.into_iter().filter(|message| matches!(message, BuilderToServer::Push(_))).skip(from).collect();
+        pushed.sort_by_key(|message| format!("{message:?}"));
+        pushed
+    };
+    assert_eq!(pushes(recorded.sent.all(), 0), [queued(5, 0), queued(7, 1)]);
+    handle_request(&shared, BuilderRequest::QueuePlace { id: 1, root: "/three".into(), folder: None, ask: false });
+    assert_eq!(pushes(recorded.sent.all(), 2), [], "a plain queue place moves nothing");
+    assert_eq!(places(&shared), (Some(0), Some(1)));
+    handle_request(&shared, BuilderRequest::QueuePlace { id: 2, root: "/three".into(), folder: None, ask: true });
+    assert_eq!(pushes(recorded.sent.all(), 2), [queued(5, 1), queued(7, 0)]);
+    assert_eq!(places(&shared), (Some(1), Some(0)));
 }
 
 #[test]
@@ -130,7 +169,7 @@ mod integration {
         register_project(&shared.options.state_dir, &root, &opts).unwrap();
         let key = super::super::hold_key::HoldKey::of(&root, Some("alt"));
         shared.lock().layer_failures.insert(key.clone(), "m".into());
-        handle_request(&shared, BuilderRequest::LayerState { id: 17, root: key.root, folder: key.folder });
+        handle_request(&shared, BuilderRequest::LayerState { id: 17, root: key.root, folder: key.folder, ask: false });
         let answer = last_reply(&recorded.sent.all());
         assert_eq!((answer.id, answer.ok), (17, true));
         assert_eq!(answer.result, Some(serde_json::json!({"state":"failed","message":"m"})));

@@ -9,6 +9,7 @@ pub(super) fn ask_first(
     bases: &HashMap<String, String>,
     wanted: impl Fn(&QueuedJob) -> bool,
 ) {
+    asked.retain(|id| waiting.iter().any(|job| &job.id == id));
     asked.extend(waiting.iter().filter(|job| wanted(job)).map(|job| job.id.clone()));
     loop {
         let awaited: Vec<String> = waiting
