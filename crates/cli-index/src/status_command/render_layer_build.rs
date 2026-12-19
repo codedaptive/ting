@@ -19,7 +19,7 @@ pub(super) fn render_layer_build(
         LayerState::OlderFormat => return Ok(()),
     };
     let ahead = match (state, place) {
-        (LayerState::Queued, Some(QueuePlace::Queued { jobs_ahead })) => Some(jobs_ahead),
+        (LayerState::Queued, Some(QueuePlace::Queued { jobs_ahead, .. })) => Some(jobs_ahead),
         _ => None,
     };
     if json {
