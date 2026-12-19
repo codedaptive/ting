@@ -56,7 +56,7 @@ where
             return EXIT_NO_START;
         }
     };
-    let lock = match take_state_lock(&state_dir) {
+    let lock = match take_state_lock(&state_dir, &*options.service.fault_log) {
         Ok(lock) => lock,
         Err(why) => {
             log(&why);

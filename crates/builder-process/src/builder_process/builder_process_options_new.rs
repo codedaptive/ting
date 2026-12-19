@@ -13,6 +13,7 @@ use ::builder::BuilderTimings;
 use ::index::SyncResult;
 use ::shared::sensitive_path::real_home;
 use ::builder::SystemClock;
+use ::host_lock::fault_log::{fault_log_target, FileFaultLog, FAULT_LOG_ENV};
 use ::watcher::WatchOptions;
 use ::watch_sync::WatchSyncError;
 use ::watch_sync::WatchSyncOptions;
@@ -31,8 +32,10 @@ impl BuilderProcessOptions {
         let exit_grace = exit_grace(std::env::var("CCTING_BUILDER_EXIT_GRACE_MS").ok().as_deref());
         let defaults = BuilderTimings::default();
         let deadline = |name: &str, default| deadline_setting(std::env::var(name).ok().as_deref(), default);
+        let fault_target = fault_log_target(std::env::var_os(FAULT_LOG_ENV).as_deref(), &state_dir);
         let service = BuilderServiceOptions {
             job_log: job_log_file(state_dir.join("builder.log"), LOG_ROTATE_BYTES),
+            fault_log: Arc::new(FileFaultLog::new(fault_target, env!("CARGO_PKG_VERSION"))),
             state_dir,
             send: Arc::new(|_| {}),
             log,
