@@ -1,0 +1,19 @@
+use super::status_tool::StatusTool;
+use crate::handlers::status::handle_status;
+use crate::handlers::status::status_definition;
+use ::server_core::protocol::Tool;
+use ::tool_support::registry::project_tool::ProjectTool;
+
+#[test]
+fn the_status_tool_never_asks_for_a_queued_job() {
+    let tool = StatusTool {
+        project: ProjectTool {
+            name: "status",
+            definition: status_definition,
+            answer: handle_status,
+            worktree_notice: false,
+        },
+    };
+    assert_eq!(tool.name(), "status");
+    assert!(!tool.asks_for_queued_job());
+}
