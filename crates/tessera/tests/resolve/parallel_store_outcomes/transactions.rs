@@ -88,7 +88,7 @@ fn rit_refused_parking_rolls_back_the_entire_public_driver_batch() {
             min_refs: 0,
         },
         100,
-        &mut |n| reports.push(n),
+        &mut |n| { reports.push(n); ControlFlow::Continue(()) },
     )
     .unwrap_err();
     assert!(error.to_string().contains("park refused"), "{error}");

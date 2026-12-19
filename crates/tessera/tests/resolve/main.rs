@@ -115,6 +115,7 @@ mod python_ref_class_rits;
 mod python_submodule_import;
 mod razor_usings;
 mod re_export_chains;
+mod refresh_layer_synthesis_stop;
 mod resolve_store_references;
 mod resolve_store_references_with_progress;
 mod ruby_receivers;

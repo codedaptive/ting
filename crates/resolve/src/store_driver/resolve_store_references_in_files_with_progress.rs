@@ -1,5 +1,4 @@
-//! `resolve_store_references_in_files_with_progress`: `resolve_store_references_with_progress`, limited to the
-//! pending references of a set of files.
+use std::ops::ControlFlow;
 
 use super::drive_phases::drive_phases;
 use super::persist_batch::persist_batch;
@@ -10,21 +9,13 @@ use ::resolve_base::store_context::StoreContext;
 use ::store::Store;
 use ::store::StoreError;
 
-/// `resolve_store_references_with_progress`, trying only the pending references whose `file_path` is in `files`:
-/// both phases, prerequisites (imports, extends, implements) first, in batches of `batch_size` (at least 1).
-/// `progress` is called with the number of references tried so far in the run: from inside a batch, at every 100th
-/// reference tried and strictly below the batch's end, and after each persisted batch; the counts strictly rise,
-/// and the last report of each batch comes after its writes. The result's `counts` are the whole store's counts,
-/// not only those of `files`. Empty `files` tries nothing.
-///
-/// Errors: the first store error, after the batches before it were persisted and reported.
 pub fn resolve_store_references_in_files_with_progress(
     store: &Store,
     ctx: &StoreContext<'_>,
     imports: Option<&dyn ImportStrategy>,
     files: &[String],
     batch_size: usize,
-    progress: &mut dyn FnMut(usize),
+    progress: &mut dyn FnMut(usize) -> ControlFlow<()>,
 ) -> Result<StoreResolution, StoreError> {
     let _tests = store.test_scope()?;
     let resolver = match imports {
@@ -32,17 +23,19 @@ pub fn resolve_store_references_in_files_with_progress(
         None => ReferenceResolver::new(ctx),
     };
     let mut out = StoreResolution::default();
-    drive_phases(
+    let flow = drive_phases(
         batch_size,
         &mut |after, limit, prerequisites| {
             store.pending_references_in_files_after(files, after, limit, Some(prerequisites))
         },
         &mut |batch| {
-            persist_batch(store, ctx, &resolver, batch, &mut out, &mut *progress)?;
-            progress(out.stats.total);
-            Ok(())
+            persist_batch(store, ctx, &resolver, batch, &mut out, &mut |n| {
+                let _ = progress(n);
+            })?;
+            Ok(progress(out.stats.total))
         },
     )?;
+    out.stopped = flow.is_break() && !store.pending_references_in_files_after(files, 0, 1, None)?.is_empty();
     out.counts = store.counts()?;
     Ok(out)
 }

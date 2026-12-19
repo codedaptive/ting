@@ -20,7 +20,8 @@ fn rit_run_batch_reports_its_final_progress_after_store_rows_are_written() {
                 n,
                 t.store.counts().unwrap().pending_references,
                 t.store.revision().unwrap(),
-            ))
+            ));
+            ControlFlow::Continue(())
         },
     )
     .unwrap();
@@ -100,6 +101,7 @@ fn rit_read_ahead_sized_dependents_and_short_tail_persist_without_skips() {
             if [1_000, 2_000, 2_505].contains(&n) {
                 boundaries.push((n, t.store.counts().unwrap().pending_references));
             }
+            ControlFlow::Continue(())
         },
     )
     .unwrap();
@@ -137,4 +139,27 @@ fn rit_public_pooled_progress_is_strict_bounded_and_finishes_at_total() {
         (2_301, 2_301, 0)
     );
     assert_progress(&reports, 2_301);
+}
+
+#[test]
+fn zit_parallel_driver_stops_after_the_first_batch() {
+    for (label, count, batch, pending) in [
+        ("stop-first-batch", 250, 120, 130),
+        ("stop-read-ahead", 2_505, 1_000, 1_505),
+    ] {
+        let t = calls(label, count);
+        let out = resolve_store_references_parallel(
+            &t.store, &t.root(),
+            ParallelResolve { workers: 2, chunk: 7, min_refs: 0 },
+            batch, &mut |n| {
+                if n >= batch { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
+            },
+        ).unwrap();
+        assert!(out.stopped, "{label}");
+        assert_eq!(out.stats.total, batch, "{label}");
+        assert_eq!(out.deleted, batch, "{label}");
+        assert_eq!(out.counts.pending_references, pending, "{label}");
+        assert_eq!(t.store.counts().unwrap().pending_references, pending, "{label}");
+        assert_eq!(t.store.edges_out("caller", &[EdgeKind::Calls]).unwrap().len(), batch, "{label}");
+    }
 }
