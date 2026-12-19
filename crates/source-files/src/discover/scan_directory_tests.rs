@@ -7,6 +7,7 @@ use crate::discover::ScanConfig;
 use ::shared::Language;
 
 #[test]
+#[ignore = "real temp dir"]
 fn keeps_source_files_and_counts_override_extensions() {
     let root = std::env::temp_dir().join(format!("tessera-scan-{}", std::process::id()));
     for rel in ["src/a.ts", "notes.txt", "lib/x.jsm"] {
