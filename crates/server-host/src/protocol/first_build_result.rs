@@ -1,11 +1,11 @@
 use ::server_core::protocol::building_answer::building_answer;
-use ::server_core::protocol::{ErrorCode, ToolResult};
+use ::server_core::protocol::{ErrorCode, QueuedPlace, ToolResult};
 use serde_json::{json, Value};
 use std::path::Path;
 
 pub(super) fn first_build_result(
     root: &Path,
-    queue_place: Option<u32>,
+    queue_place: Option<QueuedPlace>,
 ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
     let (note, _) = building_answer(root, queue_place, false);
     let mut result = serde_json::to_value(ToolResult::text(note))
@@ -13,7 +13,7 @@ pub(super) fn first_build_result(
     if let Some(object) = result.as_object_mut() {
         object.insert("indexBuild".into(), json!(if queue_place.is_some() { "queued" } else { "building" }));
         if let Some(place) = queue_place {
-            object.insert("queuePlace".into(), json!(place));
+            place.write_json(object);
         }
         object.insert("indexRoot".into(), json!(root));
         object.insert("rebuildInProgress".into(), json!(false));

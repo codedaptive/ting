@@ -1,5 +1,6 @@
 use super::control_request::control_request;
 use super::{CalledTool, ControlFailure};
+use ::server_core::protocol::QueuedPlace;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -28,7 +29,7 @@ pub fn call_tool(
     let root = result.get("indexRoot").and_then(Value::as_str).ok_or_else(not_a_result)?;
     let rebuild_in_progress = result.get("rebuildInProgress").and_then(Value::as_bool).unwrap_or(false);
     let building = (result["indexBuild"] == "building" || result["indexBuild"] == "queued").then(|| root.into());
-    let queue_place = result.get("queuePlace").and_then(Value::as_u64).and_then(|place| u32::try_from(place).ok());
+    let queue_place = QueuedPlace::from_json(&result);
     Ok(CalledTool {
         result: serde_json::from_value(result).map_err(|_| not_a_result())?,
         rebuild_in_progress,
