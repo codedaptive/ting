@@ -43,7 +43,7 @@ pub mod whole_tree_candidates;
 pub use changes_since_index::changes_since_index;
 pub use changes_since_index_options::ChangesSinceIndexOptions;
 pub use count_changes_since_index::count_changes_since_index;
-pub use count_layer_changes::count_layer_changes;
+pub(crate) use count_layer_changes::count_layer_changes;
 pub use end_freshness_measurements::end_freshness_measurements;
 pub use indexed_dirty_paths::indexed_dirty_paths;
 pub use indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;

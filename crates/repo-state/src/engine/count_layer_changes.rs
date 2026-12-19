@@ -1,5 +1,5 @@
 use std::cell::LazyCell;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use super::classify_discovered_path::classify_discovered_path;
@@ -9,11 +9,11 @@ use ::shared::FileRecord;
 use ::source_files::{SourceStat, PROJECT_CONFIG_FILENAME};
 use ::store::StoreError;
 
-pub fn count_layer_changes(
+pub(crate) fn count_layer_changes(
     root: &Path,
     vcs: &dyn Vcs,
     layer: &LayerScope,
-    record_of: &mut dyn FnMut(&str) -> Result<Option<FileRecord>, StoreError>,
+    records_of: &mut dyn FnMut(&[&str]) -> Result<Vec<FileRecord>, StoreError>,
     in_scope: &dyn Fn(&str) -> bool,
     left_out: &dyn Fn() -> HashSet<String>,
 ) -> Result<Option<PendingChangeCounts>, StoreError> {
@@ -30,9 +30,11 @@ pub fn count_layer_changes(
         let name = path.rsplit('/').next().unwrap_or(path);
         name == ".gitignore" || name == PROJECT_CONFIG_FILENAME
     });
+    let records = records_of(&candidates.iter().map(String::as_str).collect::<Vec<_>>())?;
+    let by_path: HashMap<_, _> = records.iter().map(|file| (file.path.as_str(), file)).collect();
     let mut counts = PendingChangeCounts::default();
     for path in candidates {
-        let record = record_of(&path)?;
+        let record = by_path.get(path.as_str());
         if !on_disk(&path) && left_out.contains(&path) {
             continue;
         }
@@ -40,8 +42,8 @@ pub fn count_layer_changes(
         counts.include(classify_discovered_path(
             root,
             &path,
-            record.as_ref().map(|file| file.content_hash.as_str()),
-            record.as_ref().map(|file| {
+            record.map(|file| file.content_hash.as_str()),
+            record.map(|file| {
                 (SourceStat { size: file.size, modified_at: file.modified_at }, file.indexed_at)
             }),
             discovered,

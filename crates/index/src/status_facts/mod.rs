@@ -1,8 +1,3 @@
-//! The facts `status` reports about the index: how the last run ended, which build made it, whether a re-index is
-//! recommended, and which files are missing their symbols. `read_index_build_facts` is the light read of the first
-//! two and of `stale` (the part of the third that is not a framework change) from metadata alone;
-//! `read_index_status_facts` adds framework changes and file health.
-
 mod assemble_index_build_facts;
 mod assemble_index_status_facts;
 mod framework_changes;
@@ -12,7 +7,6 @@ mod frameworks_at_index_key;
 mod frameworks_detected_now;
 mod frameworks_since_index_key;
 mod index_build_facts;
-mod index_health;
 mod index_state;
 mod index_state_key;
 mod index_status_facts;
@@ -48,7 +42,7 @@ pub(crate) use {
     assemble_index_status_facts::assemble_index_status_facts, framework_changes_since::framework_changes_since,
     framework_memo::FrameworkMemo, frameworks_detected_now::frameworks_detected_now,
     memoized_framework_names::memoized_framework_names,
-    index_health::index_health, is_index_stale::is_index_stale, parse_extraction_version::parse_extraction_version,
+    is_index_stale::is_index_stale, parse_extraction_version::parse_extraction_version,
     parse_index_state::parse_index_state, status_facts_inputs::StatusFactsInputs,
     with_root_memo::with_root_memo,
 };
@@ -66,10 +60,10 @@ mod memoized_framework_names_tests;
 #[cfg(test)]
 mod with_root_memo_tests;
 #[cfg(test)]
-mod index_health_tests;
-#[cfg(test)]
 mod assemble_index_build_facts_tests;
 #[cfg(test)]
 mod assemble_index_status_facts_tests;
+#[cfg(test)]
+mod read_index_status_facts_tests;
 #[cfg(test)]
 mod keys_tests;
