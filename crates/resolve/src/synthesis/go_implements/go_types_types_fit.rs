@@ -1,33 +1,22 @@
-//! `GoTypes::types_fit`: whether a Go type declares each of an interface's methods with its types (fork 4fdda779,
-//! callback-synthesizer.ts:1384-1415, `aliases`, `typeParameters` and `typesFit`).
 
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use ::shared::{Node, NodeKind};
+use ::shared::{Language, Node, NodeKind};
 
 use super::go_type_parameter_names;
 use super::go_types::GoTypes;
 use super::is_go_true_alias;
 
 impl GoTypes<'_> {
-    /// Whether, for each of the interface's methods whose types read (`method_types`) and that `s` declares with
-    /// readable types, some wanted declaration fits some declaration of `s`: one at another count (a gRPC server
-    /// `wanted_arities` lets through), or one whose types are each the wanted type. Two types are the same when
-    /// equal or when either is open: unread, or with a word (split on ASCII non-word characters) naming a true alias
-    /// among the implementers or a type parameter of `s`, the interface or a type either embeds.
     pub(super) fn types_fit(&self, s: &Node, iface: &Node) -> bool {
-        let aliases = self.aliases.get_or_init(|| {
-            let true_alias = |n: &&Node| n.kind == NodeKind::TypeAlias && is_go_true_alias(n, self.ctx);
-            self.implementers.iter().filter(true_alias).map(|n| n.name.clone()).collect()
-        });
         let mut closure = self.embed_closure(&s.id);
         closure.extend(self.embed_closure(&iface.id));
         let parameters: HashSet<String> = closure.iter().flat_map(|t| self.type_parameters(t).to_vec()).collect();
         let open = |written: &Option<String>| {
             written.as_ref().is_none_or(|t| {
                 t.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-                    .any(|word| aliases.contains(word) || parameters.contains(word))
+                    .any(|word| parameters.contains(word) || self.true_alias(word))
             })
         };
         let same_type = |a: &Option<String>, b: &Option<String>| a == b || open(a) || open(b);
@@ -44,8 +33,18 @@ impl GoTypes<'_> {
         })
     }
 
-    /// The type parameters `id`'s declaration lists (`go_type_parameter_names`), none for an id with no node.
-    /// Memoized per type.
+    fn true_alias(&self, word: &str) -> bool {
+        if word.is_empty() {
+            return false;
+        }
+        *self.aliases.borrow_mut().entry(word.to_owned()).or_insert_with(|| {
+            self.graph.nodes_by_name(word).iter().any(|node| {
+                node.language == Language::Go && node.kind == NodeKind::TypeAlias
+                    && is_go_true_alias(node, self.ctx)
+            })
+        })
+    }
+
     fn type_parameters(&self, id: &str) -> Rc<Vec<String>> {
         if let Some(hit) = self.parameters.borrow().get(id) {
             return Rc::clone(hit);
