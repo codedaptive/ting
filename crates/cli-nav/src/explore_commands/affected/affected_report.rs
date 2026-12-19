@@ -1,7 +1,3 @@
-//! `affected_report`: the affected command's work once the changed files are known: the no-files notice, the
-//! `--filter` compile, then the walk, its completeness and the report, read in one state of the index
-//! (`codegraph.ts:3053-3145` at `4fdda779`; SPEC-ting-server rules 45 to 49, 53 and 54).
-
 use super::affected_completeness::affected_completeness;
 use super::affected_filter_matcher::affected_filter_matcher;
 use super::affected_walk::AffectedWalk;
@@ -9,12 +5,13 @@ use super::collect_affected_tests::collect_affected_tests;
 use super::inbound_file_edges::inbound_file_edges;
 use super::print_affected::print_affected;
 use crate::nav_commands::support::{answer_stale_layer, js_parse_int, warn_rebuild_in_progress, NavArgs};
-use ::cli_support::Glyphs;
+use ::cli_support::{Answered, Glyphs};
 use ::graph::graph::queries::GraphQueryManager;
 use ::server_core::projects::ProjectHandle;
 use ::shared::{is_test_path, Edge, FileRecord, Node};
 use ::store::StateRead;
 use ::tool_support::completeness::{stale_files, used_records, Completeness};
+use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use ::tool_support::queries_shared::mark_edge;
 use std::io::Write;
@@ -30,15 +27,16 @@ pub(super) fn affected_report(
     err: &mut dyn Write,
     rebuild_in_progress: bool,
     open: &dyn Fn() -> Result<Arc<dyn ProjectHandle>, String>,
-) -> Result<(), String> {
+) -> Result<Answered, String> {
     let failure = |error: String| format!("{FAILURE}: {error}");
     if changed.is_empty() {
         if options.options.contains_key("--quiet") {
-            return Ok(());
+            return Ok(Answered::from(0));
         }
         let c = &glyphs.colors;
         let info = c.paint(c.blue, glyphs.info);
         return writeln!(out, "{info} No files provided. Use file arguments or --stdin.")
+            .map(|()| Answered::from(0))
             .map_err(|error| failure(error.to_string()));
     }
     let filter = match options.options.get("--filter").filter(|p| !p.is_empty()) {
@@ -58,14 +56,6 @@ pub(super) fn affected_report(
     .map_err(failure)
 }
 
-/// Reads the walk of `changed`'s dependents to `--depth` (`parseInt` of it, `"5"` when absent or empty), its
-/// completeness and the records of the files it used, all in one state of the index (`IndexedProject::read_state`;
-/// SPEC-ting-server rule 54); after the read adds the state's reasons and the used files that differ on disk
-/// (`stale_files`, `Completeness::add_state`) and prints the report (`print_affected`: under
-/// `--quiet` its entries on `out` and its other lines on `err`). A read that failed over an overlay layer not caught
-/// up over its base's new revision answers the guidance naming that layer, with the `not-run` completeness affected
-/// carries as a rule 45 answer (`answer_stale_layer`; rule 11): on `out`, or on `err` under `--quiet` without
-/// `--json`, since it has no entries. Fails on any other store error the read met.
 fn report(
     project: &IndexedProject,
     changed: &[String],
@@ -74,19 +64,18 @@ fn report(
     glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
-) -> Result<(), String> {
+) -> Result<Answered, String> {
     let depth = options.options.get("--depth").filter(|d| !d.is_empty()).map_or("5", String::as_str);
     let max_depth = js_parse_int(depth);
     let json = options.options.contains_key("--json");
     let quiet = options.options.contains_key("--quiet");
     let read = match project.read_state(|p| Ok(read_affected(p, changed, max_depth, is_test))) {
         Ok(read) => read,
-        Err(error) if quiet && !json => return answer_stale_layer(project, true, json, &error, err),
-        Err(error) => return answer_stale_layer(project, true, json, &error, out),
+        Err(error) if quiet && !json => return answer_stale_layer(stale_layer_read(project, true), json, &error, err),
+        Err(error) => return answer_stale_layer(stale_layer_read(project, true), json, &error, out),
     };
     let read = match read {
         StateRead::Read { value: (mut walk, mut completeness, used), states } => {
-            // Filter the result, leaving every test a stopping point for the graph walk.
             let level = options.options.get("--level");
             for file in &used {
                 if let Some(word) = &file.test_level {
@@ -105,13 +94,10 @@ fn report(
         StateRead::Unsettled { states } => StateRead::Unsettled { states },
     };
     print_affected(changed, &read, json, quiet, glyphs, out, err)
+        .map(|()| Answered::from(0))
         .map_err(|error| error.to_string())
 }
 
-/// One try of the read: the walk (`collect_affected_tests`), each step certain unless that dependent has inbound
-/// edges and every one is marked (`is_certain`); its completeness over the changed files and every inbound edge the walk read
-/// (`affected_completeness`, `cut short by depth <n>` when the depth stopped it); and the records (`used_records`) of
-/// the changed files, then every file the walk asked the dependents of, then the tests it reached.
 fn read_affected(
     p: &IndexedProject,
     changed: &[String],
@@ -140,8 +126,6 @@ fn read_affected(
     (walk, completeness, used)
 }
 
-/// Whether the step from `dependent` into `file` is certain: no edge of `inbound` comes from `dependent`, or one that
-/// does carries neither mark (`mark_edge`, judged from `dependent` to `file`).
 fn is_certain(inbound: &[(Edge, String, Node)], dependent: &str, file: &str) -> bool {
     let mut from = inbound.iter().filter(|(_, source, _)| source == dependent).peekable();
     from.peek().is_none()
