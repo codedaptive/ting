@@ -132,12 +132,10 @@ pub(super) fn wipe(store: &Store, path: &str) -> FileRecord {
     before
 }
 
-/// Rewrites the record of `path` with `hash` as its content hash, every other field kept: a file whose stat
-/// matches the record then reads as unchanged only when sync skips it without hashing it.
 #[cfg(test)]
 pub(super) fn with_hash(store: &Store, path: &str, hash: &str) {
     let record = store.file_by_path(path).unwrap().unwrap();
-    let rewritten = FileRecord { content_hash: hash.into(), ..record };
+    let rewritten = FileRecord { content_hash: hash.into(), indexed_at: record.modified_at + 5_000, ..record };
     store.write_batch(&StoreBatch { files: &[rewritten], ..StoreBatch::default() }).unwrap();
 }
 
