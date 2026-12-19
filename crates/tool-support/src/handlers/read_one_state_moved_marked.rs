@@ -35,7 +35,7 @@ pub(crate) fn read_one_state_moved_marked(
                     let merged = merged_stale(project, used, marked);
                     (stale_with_moved(root, merged, moved.as_ref(), used), moved)
                 }
-                OneStateAnswer::Failed(_) => (Vec::new(), None),
+                OneStateAnswer::Failed(_) | OneStateAnswer::StaleLayerGuidance { .. } => (Vec::new(), None),
             };
             (StateRead::Read { value: answer, states }, stale, moved)
         }

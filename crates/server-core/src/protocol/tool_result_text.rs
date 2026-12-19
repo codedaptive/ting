@@ -1,9 +1,6 @@
-//! `ToolResult::text`: the usual answer, one text item.
-
-use super::{ToolContent, ToolResult};
+use super::{AnswerKind, ToolContent, ToolResult};
 
 impl ToolResult {
-    /// An answer of one text item, not an error.
     pub fn text(text: impl Into<String>) -> ToolResult {
         ToolResult {
             content: vec![ToolContent {
@@ -11,6 +8,7 @@ impl ToolResult {
                 text: text.into(),
             }],
             is_error: false,
+            kind: AnswerKind::Answer,
         }
     }
 }
