@@ -16,6 +16,7 @@ pub(super) fn deadline_tick(shared: &ServiceShared) {
         &state.cancellations,
         shared.options.clock.now_ms(),
         grace,
+        &*shared.options.fault_log,
     ) else {
         return;
     };
