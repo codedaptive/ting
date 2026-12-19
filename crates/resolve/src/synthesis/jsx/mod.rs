@@ -179,3 +179,10 @@ mod wrapper_edges_tests;
 mod wraps_component_tests;
 #[cfg(test)]
 mod written_bare_tests;
+
+mod js_importers;
+mod jsx_reach;
+pub(crate) use js_importers::js_importers;
+pub(crate) use jsx_reach::jsx_reach;
+#[cfg(test)]
+mod jsx_reach_tests;
