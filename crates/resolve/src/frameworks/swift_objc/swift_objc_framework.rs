@@ -13,8 +13,6 @@ use ::shared::Node;
 
 #[derive(Default)]
 pub(crate) struct SwiftObjcFramework {
-    // One ordered method snapshot and map pair, emptied by clear_caches; the fork keeps one entry per context, with the
-    // same answers.
     pub(super) objc_cache: Mutex<(Vec<Node>, BTreeMap<String, Vec<Node>>)>,
 }
 
@@ -39,7 +37,6 @@ impl FrameworkResolver for SwiftObjcFramework {
     fn claims_reference(&self, name: &str) -> bool {
         name.contains(':')
     }
-    // Reset this port's snapshot and map; the fork caches by context in a WeakMap.
     fn clear_caches(&self) {
         *self
             .objc_cache
