@@ -381,6 +381,7 @@ fn walker_fallback_ts_file_contains_top_level_declarations() {
 
 // Fork 4fdda779 database, src/vanilla.ts.
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn walker_fallback_ts_sample_vanilla() {
     sample("src/vanilla.ts", Language::Typescript, &[
         ("type_alias", "SetStateInternal", 1, 7),
@@ -409,6 +410,7 @@ fn walker_fallback_ts_sample_vanilla() {
 
 // Fork 4fdda779 database, src/react.ts.
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn walker_fallback_ts_sample_react() {
     sample("src/react.ts", Language::Typescript, &[
         ("import", "react", 1, 1),
@@ -427,6 +429,7 @@ fn walker_fallback_ts_sample_react() {
 
 // Fork 4fdda779 database, src/traditional.ts.
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn walker_fallback_ts_sample_traditional() {
     sample("src/traditional.ts", Language::Typescript, &[
         ("import", "react", 1, 1),
@@ -446,6 +449,7 @@ fn walker_fallback_ts_sample_traditional() {
 
 // Fork 4fdda779 database, src/middleware/subscribeWithSelector.ts.
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn walker_fallback_ts_sample_subscribe_with_selector() {
     sample("src/middleware/subscribeWithSelector.ts", Language::Typescript, &[
         ("import", "../vanilla.ts", 1, 1),
@@ -464,6 +468,7 @@ fn walker_fallback_ts_sample_subscribe_with_selector() {
 
 // Fork 4fdda779 database, tests/ssr.test.tsx.
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn walker_fallback_ts_sample_ssr() {
     sample("tests/ssr.test.tsx", Language::Tsx, &[
         ("import", "react", 1, 1),

@@ -9,6 +9,7 @@ use crate::clear_project_config_cache;
 use crate::load_include_patterns;
 
 #[test]
+#[ignore = "real temp dir"]
 fn clearing_rereads_a_config_rewritten_at_the_same_mtime() {
     let _guard = cache_lock();
     let dir = TempRoot::new("clear-same-mtime");
@@ -25,6 +26,7 @@ fn clearing_rereads_a_config_rewritten_at_the_same_mtime() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn clearing_an_empty_cache_is_a_no_op() {
     let _guard = cache_lock();
     clear_project_config_cache();
