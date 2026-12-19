@@ -11,6 +11,7 @@ impl Engine {
             registry: registry.into(),
             projects: Arc::new(projects),
             last_call: Arc::new(LastCall::new(wall_clock_ms())),
+            fault_log: None,
             savings_dir: None,
             builder: None,
             ensures_started: Arc::default(),
