@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::time::Duration;
 
+use super::asked_key::asked_key;
 use super::catch_up_layer::catch_up_layer;
 use super::catch_up_start::catch_up_start;
 use super::caught_up::caught_up;
@@ -8,7 +9,9 @@ use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
 use super::index_root::index_root;
 use super::init_root::init_root;
+use super::hold_key::HoldKey;
 use super::layer_state_of::layer_state_of;
+use super::nearest_root::nearest_root;
 use super::queue_at_session_start::queue_at_session_start;
 use super::queue_empty::queue_empty;
 use super::queue_place_of::queue_place_of;
@@ -22,11 +25,27 @@ use super::sync_paths_root::sync_paths_root;
 use super::sync_root::sync_root;
 use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer, SyncAnswer};
 use ::index::SyncResult;
+use ::shared::git::canonical_path;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
-    let result = match request {
+    let asked = asked_key(&request, |root, folder| HoldKey::of(Path::new(root), folder), |path, folder| {
+        HoldKey::of(&nearest_root(&shared.options.state_dir, &canonical_path(Path::new(path)), folder), folder)
+    });
+    if let Some(key) = &asked {
+        shared.lock().queue.ask(&key.root, key.folder.as_deref());
+        shared.notify();
+    }
+    let result = answer(shared, request, id);
+    if let Some(key) = &asked {
+        shared.lock().queue.stop_asking(&key.root, key.folder.as_deref());
+    }
+    (shared.options.send)(&BuilderToServer::Reply(reply(id, result)));
+}
+
+fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Option<serde_json::Value>, WatchSyncError> {
+    match request {
         BuilderRequest::Ensure { project_path, folder, .. } => {
             Ok(serde_json::to_value(ensure_root(shared, &project_path, folder.as_deref())).ok())
         }
@@ -80,8 +99,7 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
             .map(|result| serde_json::to_value(BuildAnswer::from(&result)).ok()),
         BuilderRequest::RemoveIndex { root, folder, .. } => remove_index_root(shared, &root, folder.as_deref())
             .map(|removed| Some(serde_json::json!({ "removed": removed }))),
-    };
-    (shared.options.send)(&BuilderToServer::Reply(reply(id, result)));
+    }
 }
 
 fn sync_reply(synced: Option<&SyncResult>) -> serde_json::Value {
