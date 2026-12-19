@@ -5,12 +5,15 @@ mod base_changed_paths;
 #[cfg(test)]
 mod base_changed_paths_tests;
 mod base_claim;
+mod base_move_plan;
 mod base_owes_layer_synthesis;
 #[cfg(test)]
 mod base_owes_layer_synthesis_tests;
 mod build_overlay;
+mod catch_up_base_moved;
 mod catch_up_overlay;
 mod claimed_base;
+mod disk_content_hash;
 mod files_still_to_do;
 #[cfg(test)]
 mod files_still_to_do_tests;
@@ -58,6 +61,9 @@ mod overlay_error;
 mod overlay_snapshot;
 #[cfg(test)]
 mod overlay_snapshot_tests;
+mod plan_base_move;
+#[cfg(test)]
+mod plan_base_move_tests;
 mod read_held_paths;
 mod refresh_layer;
 mod return_to_base;
