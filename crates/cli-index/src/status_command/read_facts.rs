@@ -1,4 +1,5 @@
 use super::with_build_facts::with_build_facts;
+use super::with_sidecar_presence::with_sidecar_presence;
 use ::extract_base::EXTRACTION_VERSION;
 use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at_database, REBUILD_LOCK_FILE};
 use ::index::read_index_build_facts;
@@ -21,7 +22,6 @@ pub(super) fn read_facts(
             db_bytes: stat_index(project.db_path()).db_bytes,
             wal_bytes: store.wal_size_bytes(),
             wal_heal_threshold: *WAL_HEAL_THRESHOLD_BYTES,
-            search_sidecar: matches!(project.search().as_deref(), Ok(Some(_))),
             rebuild_in_progress: is_rebuild_in_progress_at_path(
                 project_path,
                 &index_path.join(REBUILD_LOCK_FILE),
@@ -33,6 +33,7 @@ pub(super) fn read_facts(
             project_path: project_path.to_path_buf(),
             ..Default::default()
         };
+        let facts = with_sidecar_presence(facts, project);
         Ok(with_build_facts(facts, read_index_build_facts(store)?, store.last_indexed_at()?))
     };
     project.graph().store().read_one_state(|_| read(project)).map_err(|e| e.to_string())
