@@ -1,8 +1,8 @@
-use super::report_sync_answer;
+use super::answer_sync_reply;
 use crate::index_support::IndexOptions;
 use ::cli_support::{cli_data_folder, Glyphs};
 use ::cli_support::ServeEnv;
-use ::server_host::control::{request_project_sync, ControlFailure, ProjectSyncReply};
+use ::server_host::control::{request_project_sync, ControlFailure};
 use ::store::location::is_initialized;
 use std::io::{self, Write};
 use std::path::Path;
@@ -19,12 +19,7 @@ pub(crate) fn run_sync(
     if !options.quiet { writeln!(out, "Syncing Ting")?; }
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     match request_project_sync(&state, root, folder.as_deref(), !options.quiet) {
-        Ok(ProjectSyncReply::Building { queue_place }) => {
-            let (note, code) = ::server_core::protocol::building_answer::building_answer(root, queue_place, false);
-            if !options.quiet { writeln!(out, "{note}")?; }
-            Ok(code)
-        }
-        Ok(ProjectSyncReply::Synced(answer)) => report_sync_answer(&answer, options, g, out, err),
+        Ok(reply) => answer_sync_reply(root, &reply, options, g, out, err),
         Err(ControlFailure::Failed(message)) => Err(io::Error::other(message)),
         Err(ControlFailure::NotInitialized) => not_initialized(root, options, g, err),
     }
