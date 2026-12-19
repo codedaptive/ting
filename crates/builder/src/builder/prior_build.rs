@@ -11,7 +11,7 @@ pub(super) fn prior_build(shared: &ServiceShared, key: &HoldKey) -> bool {
         if waiting.is_some() || state.stopping || state.holds.get(key).is_some_and(|hold| hold.closed) {
             return true;
         }
-        state = shared.changed.wait(state).unwrap_or_else(|e| e.into_inner());
+        state = shared.wait_for_change(state);
     }
     false
 }

@@ -103,6 +103,10 @@ mod cold_build_knob_wait;
 mod discard_abandoned_root;
 mod ensure_outcome;
 mod ensure_root;
+mod failed_over;
+#[cfg(test)]
+mod failed_over_tests;
+mod settled_pin;
 mod finish_job;
 mod format_job_line;
 mod freshness_of;
@@ -276,6 +280,20 @@ mod sibling_copy_source;
 #[cfg(test)]
 mod sibling_copy_source_tests;
 mod service_state;
+mod state_guard;
+mod service_shared_publish_status;
+mod service_shared_status_view;
+mod service_shared_try_lock_state;
+mod service_shared_wait_for_change;
+mod state_guard_deref;
+mod state_guard_deref_mut;
+mod state_guard_drop;
+mod status_view;
+mod status_view_layer_state;
+mod status_view_new;
+mod status_view_queue_place;
+#[cfg(test)]
+mod status_view_tests;
 mod start_hold_watch;
 mod stop_watch;
 mod sync_hold;

@@ -1,12 +1,34 @@
 // codechi:test zit
+use super::builder_test_support::{idle_shared, indexed_repo, repo};
+use super::hold_key::HoldKey;
+use super::layer_state_of::layer_state_of;
+use crate::registry::{register_project, ProjectKind, RegisterOptions};
+use crate::{JobKind, LayerState};
+use ::store::{location::database_path, LayeredStore, Store};
+use ::watch_sync::WatchSyncError;
+
+#[test]
+fn layer_state_of_reads_failure_while_state_is_locked() {
+    let (shared, _recorded) = idle_shared("busy-layer");
+    let root = repo("busy-layer-root");
+    let base = indexed_repo("busy-layer-base");
+    let opts = RegisterOptions {
+        kind: Some(ProjectKind::Overlay),
+        base: Some(base.to_string_lossy().into_owned()),
+        ..Default::default()
+    };
+    register_project(&shared.options.state_dir, &root, &opts).unwrap();
+    let key = HoldKey::of(&root, None);
+    shared.lock().layer_failures.insert(key.clone(), "failed open".into());
+    super::status_view_tests::assert_while_locked(
+        &shared,
+        || layer_state_of(&shared, &key.root, None),
+        Ok(Some(LayerState::Failed { message: "failed open".into() })),
+    );
+}
+
 mod integration {
-    use super::super::builder_test_support::{idle_shared, indexed_repo, repo};
-    use super::super::hold_key::HoldKey;
-    use super::super::layer_state_of::layer_state_of;
-    use crate::registry::{register_project, ProjectKind, RegisterOptions};
-    use crate::{JobKind, LayerState};
-    use ::store::{location::database_path, LayeredStore, Store};
-    use ::watch_sync::WatchSyncError;
+    use super::*;
 
     #[test]
     fn layer_state_prioritizes_open_work_and_preserves_failures() {

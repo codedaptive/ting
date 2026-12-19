@@ -22,9 +22,10 @@ fn remove_gone_waits_for_a_release_already_in_progress() {
 
     std::thread::scope(|scope| {
         scope.spawn(|| {
-            let (mut state, timeout) = shared.changed
-                .wait_timeout_while(shared.lock(), LIMIT, |state| state.holds.len() == 2)
-                .unwrap();
+            let mut state = shared.lock();
+            let timeout = state.with_unlocked(|guard| {
+                shared.changed.wait_timeout_while(guard, LIMIT, |state| state.holds.len() == 2).unwrap()
+            });
             state.holds.remove(&closing);
             shared.notify();
             assert!(!timeout.timed_out());

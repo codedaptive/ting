@@ -112,6 +112,7 @@ fn fresh(root: &str) -> BuilderFreshness {
     BuilderFreshness {
         root: root.into(),
         watching: true,
+        caught_up: true,
         degraded_reason: None,
         recovering: false,
         pending_files: vec!["a.rs".into()],
@@ -178,4 +179,17 @@ fn progress_is_buffered_for_a_registered_request_only() {
     ];
     assert_eq!(state.progress.get(&7), Some(&expected));
     assert!(!state.progress.contains_key(&8), "an unregistered request's progress is dropped");
+}
+
+#[test]
+fn freshness_push_preserves_caught_up_and_defaults_missing_to_false() {
+    let push = BuilderToServer::Push(BuilderPush::Freshness { state: fresh("/x/r"), folder: None });
+    let mut wire = serde_json::to_value(push).unwrap();
+    assert_eq!(wire["state"]["caughtUp"], true);
+    let mut client = state();
+    apply_message(&mut client, serde_json::from_value(wire.clone()).unwrap());
+    assert!(client.fresh[&key("/x/r", None)].caught_up);
+    wire["state"].as_object_mut().unwrap().remove("caughtUp");
+    apply_message(&mut client, serde_json::from_value(wire).unwrap());
+    assert!(!client.fresh[&key("/x/r", None)].caught_up);
 }

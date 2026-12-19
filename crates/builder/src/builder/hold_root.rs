@@ -1,5 +1,4 @@
 use std::path::Path;
-use std::sync::MutexGuard;
 use std::time::Instant;
 
 use super::hold_phase::HoldPhase;
@@ -7,7 +6,7 @@ use super::hold_key::HoldKey;
 use super::hold_result::HoldResult;
 use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
-use super::service_state::ServiceState;
+use super::state_guard::StateGuard;
 use crate::folder::is_rebuild_in_progress_in;
 use crate::registry::{project_layer_of, ProjectKind};
 
@@ -50,7 +49,7 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str
 
 fn await_open<'a>(
     shared: &'a ServiceShared,
-    mut state: MutexGuard<'a, ServiceState>,
+    mut state: StateGuard<'a>,
     key: &HoldKey,
     generation: u64,
     deadline: Option<Instant>,

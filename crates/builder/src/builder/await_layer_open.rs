@@ -9,7 +9,7 @@ pub(super) fn await_layer_open(shared: &ServiceShared, key: &HoldKey) -> Result<
     };
     let mut state = shared.lock();
     while !state.stopping && state.queue.state().running.iter().any(opens) {
-        state = shared.changed.wait(state).unwrap_or_else(|e| e.into_inner());
+        state = shared.wait_for_change(state);
     }
     if !state.stopping && state.queue.find_waiting(opens).is_none() {
         return Ok(());

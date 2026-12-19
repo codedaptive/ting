@@ -1,15 +1,14 @@
-use std::sync::MutexGuard;
-
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
+use super::state_guard::StateGuard;
 use super::EnsureOutcome;
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn queue_cold_build(
     shared: &ServiceShared,
-    mut state: MutexGuard<'_, ServiceState>,
+    mut state: StateGuard<'_>,
     key: HoldKey,
     plain: bool,
     held: bool,

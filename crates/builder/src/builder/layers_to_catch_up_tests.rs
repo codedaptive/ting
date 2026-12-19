@@ -22,10 +22,11 @@ fn layers_to_catch_up_after_base_reindexed() {
     let named_base = key("/nowhere/LatticeLib", Some("wo"));
     let named_locus = key("/nowhere/LocusKit", Some("wo"));
 
-    for (name, base, layers, held, stale, expected, consulted) in [
+    for (name, base, layers, held, failed, stale, expected, consulted) in [
         (
             "empty list",
             base.clone(),
+            vec![],
             vec![],
             vec![],
             vec![],
@@ -37,15 +38,37 @@ fn layers_to_catch_up_after_base_reindexed() {
             base.clone(),
             vec![locus_layer.clone(), tooling_layer.clone()],
             vec![locus.clone(), tooling.clone()],
+            vec![],
             vec![locus.clone(), tooling.clone()],
             vec![locus.clone(), tooling.clone()],
             vec![locus.clone(), tooling.clone()],
+        ),
+        (
+            "failed over this base revision skips even the staleness read",
+            base.clone(),
+            vec![locus_layer.clone()],
+            vec![locus.clone()],
+            vec![locus.clone()],
+            vec![locus.clone()],
+            vec![],
+            vec![],
+        ),
+        (
+            "one failed overlay does not suppress its stale neighbor",
+            base.clone(),
+            vec![locus_layer.clone(), tooling_layer.clone()],
+            vec![locus.clone(), tooling.clone()],
+            vec![locus.clone()],
+            vec![locus.clone(), tooling.clone()],
+            vec![tooling.clone()],
+            vec![tooling.clone()],
         ),
         (
             "current overlay skipped",
             base.clone(),
             vec![locus_layer.clone(), tooling_layer.clone()],
             vec![locus.clone(), tooling.clone()],
+            vec![],
             vec![tooling.clone()],
             vec![tooling.clone()],
             vec![locus.clone(), tooling.clone()],
@@ -55,6 +78,7 @@ fn layers_to_catch_up_after_base_reindexed() {
             base.clone(),
             vec![locus_layer.clone(), tooling_layer.clone()],
             vec![tooling.clone()],
+            vec![],
             vec![locus.clone(), tooling.clone()],
             vec![tooling.clone()],
             vec![tooling.clone()],
@@ -64,6 +88,7 @@ fn layers_to_catch_up_after_base_reindexed() {
             base.clone(),
             vec![layer("/nowhere/LocusKit", ProjectKind::Index, "/nowhere/LatticeLib")],
             vec![locus.clone()],
+            vec![],
             vec![locus.clone()],
             vec![],
             vec![],
@@ -73,6 +98,7 @@ fn layers_to_catch_up_after_base_reindexed() {
             base,
             vec![layer("/nowhere/LocusKit", ProjectKind::Overlay, "/nowhere/Other")],
             vec![locus.clone()],
+            vec![],
             vec![locus],
             vec![],
             vec![],
@@ -82,6 +108,7 @@ fn layers_to_catch_up_after_base_reindexed() {
             named_base,
             vec![locus_layer],
             vec![named_locus.clone()],
+            vec![],
             vec![named_locus.clone()],
             vec![named_locus.clone()],
             vec![named_locus],
@@ -93,6 +120,7 @@ fn layers_to_catch_up_after_base_reindexed() {
             &base,
             &layers,
             |candidate| held.contains(candidate),
+            |candidate| failed.contains(candidate),
             |candidate| {
                 stale_calls.borrow_mut().push(candidate.clone());
                 stale.contains(candidate)

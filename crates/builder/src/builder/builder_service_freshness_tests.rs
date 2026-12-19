@@ -24,10 +24,10 @@ mod integration {
         assert_eq!(service.freshness(&root), None);
         hold_root(&service.shared, &root, None);
         caught_up_or_hang(&service.shared, &root.to_string_lossy());
-        // Watching is off by policy, so no OS file event can change the state; this checks the lookup by spelling.
         let expected = BuilderFreshness {
             root: root.to_string_lossy().into_owned(),
             watching: false,
+            caught_up: true,
             degraded_reason: None,
             recovering: false,
             pending_files: vec![],

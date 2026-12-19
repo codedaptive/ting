@@ -18,6 +18,7 @@ fn freshness_in_answers_only_the_hold_of_that_folder() {
     let held = BuilderFreshness {
         root: "/r".into(),
         watching: false,
+        caught_up: false,
         degraded_reason: None,
         recovering: false,
         pending_files: vec![],

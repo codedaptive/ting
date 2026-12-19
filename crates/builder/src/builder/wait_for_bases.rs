@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 use std::path::Path;
-use std::sync::MutexGuard;
 
 use super::base_wait::Wait;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
+use super::state_guard::StateGuard;
 use super::unfinished_base::unfinished_base;
 use super::wait_on_base::wait_on_base;
 use crate::registry::{project_layer_of, ProjectKind};
@@ -15,9 +15,9 @@ type Blocked = HashSet<(String, Option<String>)>;
 
 pub(super) fn wait_for_bases<'a>(
     shared: &'a ServiceShared,
-    state: MutexGuard<'a, ServiceState>,
+    state: StateGuard<'a>,
     runner: &Runner,
-) -> (MutexGuard<'a, ServiceState>, Option<Blocked>) {
+) -> (StateGuard<'a>, Option<Blocked>) {
     let waiting = |state: &ServiceState| {
         state.queue.waiting_layers(runner, |job| {
             !state.base_moving.is_empty() && state.base_moving.contains(&HoldKey {

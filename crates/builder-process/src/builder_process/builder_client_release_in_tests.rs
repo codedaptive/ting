@@ -6,7 +6,7 @@ use super::BuilderClient;
 use ::builder::{BuilderFreshness, BuilderPush, BuilderToServer};
 
 fn fresh() -> BuilderFreshness {
-    BuilderFreshness { root: "/x/r".into(), watching: true, degraded_reason: None, recovering: false, pending_files: vec![] }
+    BuilderFreshness { root: "/x/r".into(), watching: true, caught_up: true, degraded_reason: None, recovering: false, pending_files: vec![] }
 }
 
 mod integration {
