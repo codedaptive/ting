@@ -1,34 +1,28 @@
-//! `IndexedProject::open_at`.
-
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use ::graph::graph::store_reader::StoreGraph;
 use ::search::search::corpus::SearchReader;
 use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
 use ::search::search::scoring::derive_project_name_tokens;
+use ::store::Store;
 
 use super::database_open_error::database_open_error;
 use super::indexed_project::IndexedProject;
 use super::stat_index::stat_index;
+use super::store_readers::STORE_READERS;
 
 impl IndexedProject {
-    /// Open, for reading, the plain index at `db_path` of the project at the canonical `root`: the database through
-    /// `StoreGraph::open`, then its search sidecar beside `db_path` (`SearchReader::open`), and the project's name
-    /// tokens for the search (`derive_project_name_tokens`). The stat is taken first, so a write landing during the
-    /// open makes the recorded stat older than what was read, never newer. Search reads its own sidecar and offers no
-    /// layer ids; an overlay file is refused here (`StoreError::OverlayNeedsBase`).
-    ///
-    /// An error, in the form of the fork's `DatabaseOpenError` ("Could not open the Ting database at <path>:
-    /// <reason>.", the store's reason in place of SQLite's message, without its result code and hint), when there is
-    /// no index file, it is not a Ting index of this format, or it cannot be read. A sidecar that cannot be read is
-    /// not an error here: the project opens without one and `search` reports it.
     pub(super) fn open_at(root: PathBuf, db_path: PathBuf) -> Result<IndexedProject, String> {
         let opened_stat = stat_index(&db_path);
-        let graph =
-            StoreGraph::open(&db_path).map_err(|err| database_open_error(&db_path, err))?;
-        let search = SearchReader::open(&db_path).ok().flatten();
+        let open = || Store::open_reader(&db_path).map_err(|err| database_open_error(&db_path, err));
+        let first = open()?;
+        let rest = (1..STORE_READERS).map(|_| open()).collect::<Result<_, _>>()?;
+        let graph = StoreGraph::from_stores(first, rest);
+        let search = SearchReader::open_current(&db_path, graph.store())
+            .ok()
+            .flatten();
         let search_options = SearchOptions {
             project_name_tokens: Some(derive_project_name_tokens(&root)),
             ..SearchOptions::default()
@@ -40,8 +34,10 @@ impl IndexedProject {
             graph,
             base: None,
             layer_ids: Mutex::new(None),
-            search: Mutex::new(search),
-            catalog: Mutex::new(NodeCatalog::default()),
+            search: Mutex::new(search.into_iter().collect()),
+            catalog: Mutex::new(Arc::new(NodeCatalog::default())),
+            #[cfg(any(test, feature = "test-support"))]
+            read_probe: std::sync::OnceLock::new(),
             search_options,
             opened_stat,
         })

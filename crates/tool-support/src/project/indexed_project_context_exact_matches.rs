@@ -1,8 +1,6 @@
-//! Context's exact-name channel reuses the project's revision-aware node catalog.
 use super::IndexedProject;
 use ::shared::NodeKind;
 use ::search::search::rank::SearchResult;
-use std::sync::PoisonError;
 impl IndexedProject {
     pub fn context_exact_matches(
         &self,
@@ -12,8 +10,7 @@ impl IndexedProject {
     ) -> Result<Vec<SearchResult>, String> {
         let store = self.graph.store();
         let candidates = {
-            let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-            catalog.refresh(store)?;
+            let catalog = self.catalog()?;
             catalog.context_candidates(names, kinds, limit)
         };
         let ids = candidates.iter().map(|c| c.id.as_str()).collect::<Vec<_>>();
