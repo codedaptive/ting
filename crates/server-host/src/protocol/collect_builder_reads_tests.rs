@@ -16,8 +16,8 @@ impl Clock for FakeClock {
 #[test]
 fn collects_ready_reads_and_names_held_reads_in_order() {
     for (hold_layer, hold_queue, expected) in [
-        (false, false, (Some(LayerState::Running), Some(QueuePlace::Queued { jobs_ahead: 2 }), vec![])),
-        (true, false, (None, Some(QueuePlace::Queued { jobs_ahead: 2 }), vec!["layerBuild"])),
+        (false, false, (Some(LayerState::Running), Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), vec![])),
+        (true, false, (None, Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), vec!["layerBuild"])),
         (false, true, (Some(LayerState::Running), None, vec!["indexSync"])),
         (true, true, (None, None, vec!["layerBuild", "indexSync"])),
     ] {
@@ -29,7 +29,7 @@ fn collects_ready_reads_and_names_held_reads_in_order() {
             layer_tx.send(Some(LayerState::Running)).unwrap();
         }
         if !hold_queue {
-            queue_tx.send(Some(QueuePlace::Queued { jobs_ahead: 2 })).unwrap();
+            queue_tx.send(Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 })).unwrap();
         }
         *clock.0.lock().unwrap() += Duration::from_millis(300);
         assert_eq!(collect_builder_reads(&deadline, layer, queue), expected, "hold_layer={hold_layer} hold_queue={hold_queue}");
