@@ -1,5 +1,3 @@
-//! The read-only resolver worker pool: workers each resolve chunks of a batch on their own store reader.
-
 mod batch_in_flight;
 mod chunk_queue;
 mod chunk_queue_close;
@@ -13,7 +11,6 @@ mod pool_failed;
 mod pool_message;
 mod pool_worker;
 mod queue_state;
-mod resolve_chunk;
 mod resolver_pool;
 mod resolver_pool_begin_batch;
 mod resolver_pool_drop;
@@ -31,7 +28,6 @@ mod worker_inbox_recv;
 use super::parallel_chunks::ChunkOut;
 pub(crate) use batch_in_flight::BatchInFlight;
 pub(crate) use pool_failed::PoolFailed;
-pub(crate) use resolve_chunk::resolve_chunk;
 pub(crate) use resolver_pool::ResolverPool;
 
 #[cfg(test)]
@@ -50,8 +46,6 @@ mod pool_failed_tests;
 pub(super) mod pool_test_support;
 #[cfg(test)]
 mod pool_worker_tests;
-#[cfg(test)]
-mod resolve_chunk_tests;
 #[cfg(test)]
 mod resolver_pool_begin_batch_tests;
 #[cfg(test)]

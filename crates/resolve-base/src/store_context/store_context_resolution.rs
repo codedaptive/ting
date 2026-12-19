@@ -9,11 +9,10 @@ use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-use super::disk_entry_exists::disk_entry_exists;
-use super::list_subdirectories::list_subdirectories;
 use super::StoreContext;
 use crate::context::split_lines::split_lines;
 use crate::context::ResolutionContext;
+use crate::disk_paths::{disk_entry_exists, list_subdirectories};
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::Node;

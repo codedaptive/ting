@@ -1,8 +1,8 @@
 //! `StoreContext::known_file`: the fork's `knownFiles` answer in the resolver's `fileExists`
 //! (src/resolution/index.ts:1017-1019).
 
-use super::is_known_path::is_known_path;
 use super::StoreContext;
+use crate::disk_paths::is_known_path;
 
 impl StoreContext<'_> {
     /// Whether `path` is an indexed file, from the files the context remembers (`MemoBounds::all_files`); `None`

@@ -1,5 +1,5 @@
 use super::{absorb_batch::absorb_batch, ColdRun, ColdTally};
-use crate::store_driver::resolver_pool::resolve_chunk;
+use crate::store_driver::parallel_chunks::resolve_chunk;
 use ::resolve_base::import_resolver::JsImportResolver;
 pub(super) fn resolve_cold_single(
     run: &ColdRun<'_>,

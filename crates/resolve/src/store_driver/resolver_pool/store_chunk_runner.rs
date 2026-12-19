@@ -1,7 +1,7 @@
 //! `StoreChunkRunner`: a worker's resolver over its own store reader.
 
+use super::super::parallel_chunks::resolve_chunk;
 use super::chunk_runner::ChunkRunner;
-use super::resolve_chunk::resolve_chunk;
 use super::ChunkOut;
 use crate::driver::ReferenceResolver;
 use ::resolve_base::store_context::StoreContext;
