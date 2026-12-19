@@ -76,6 +76,7 @@ pub use wal::resolve_wal_heal_bytes;
 pub use wal::TruncateOutcome;
 pub use wal::WAL_HEAL_THRESHOLD_BYTES;
 pub use writes::BatchReport;
+pub use writes::ColdResolvedReport;
 pub use writes::ReplaceReport;
 pub use writes::ResolveBatchReport;
 pub use writes::StoreBatch;

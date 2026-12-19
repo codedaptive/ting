@@ -19,6 +19,7 @@ mod row_error;
 mod sql_row;
 mod sql_value;
 mod storage_values;
+mod typed_value;
 mod unresolved_reference_from_row;
 mod unresolved_reference_to_columns;
 mod write;
@@ -36,6 +37,7 @@ pub use row_error::RowError;
 pub use sql_row::sql_row;
 pub use sql_value::SqlValue;
 pub use storage_values::storage_values;
+pub use typed_value::typed_value;
 pub use unresolved_reference_from_row::unresolved_reference_from_row;
 pub use unresolved_reference_to_columns::unresolved_reference_to_columns;
 #[cfg(test)]
@@ -64,6 +66,8 @@ mod sql_row_tests;
 mod sql_value_tests;
 #[cfg(test)]
 mod storage_values_tests;
+#[cfg(test)]
+mod typed_value_tests;
 #[cfg(test)]
 mod unresolved_reference_from_row_tests;
 #[cfg(test)]
