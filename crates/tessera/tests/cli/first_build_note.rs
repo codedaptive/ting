@@ -130,7 +130,7 @@ fn is_building_answer(root: &std::path::Path, answer: &serde_json::Value) -> boo
             "indexBuild": "queued",
             "root": root_text,
             "queuePlace": place,
-            "message": ::server_core::protocol::queued_building_note(root, place as u32),
+            "message": ::server_core::protocol::queued_building_note(root, &::server_core::protocol::QueuedPlace { jobs_ahead: place as u32, cold_builds_ahead: 0 }),
         }),
         _ => false,
     }

@@ -13,6 +13,13 @@ mod is_older_format_tests;
 mod layer_state;
 mod queue_place;
 mod queued_building_note;
+mod queued_place;
+mod queued_place_from_json;
+mod queued_place_write_json;
+#[cfg(test)]
+mod queued_place_from_json_tests;
+#[cfg(test)]
+mod queued_place_write_json_tests;
 #[cfg(test)]
 mod queue_place_tests;
 #[cfg(test)]
@@ -63,6 +70,7 @@ pub use cli_command::CliCommand;
 pub use is_older_format::is_older_format;
 pub use layer_state::LayerState;
 pub use queue_place::QueuePlace;
+pub use queued_place::QueuedPlace;
 pub use queued_building_note::queued_building_note;
 pub use cli_command_answer::CliCommandAnswer;
 pub use cli_command_call::CliCommandCall;

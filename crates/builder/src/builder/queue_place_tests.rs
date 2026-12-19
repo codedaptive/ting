@@ -4,7 +4,10 @@ use super::QueuePlace;
 #[test]
 fn queue_place_round_trips_each_wire_value() {
     for (place, wire) in [
-        (QueuePlace::Queued { jobs_ahead: 2 }, r#"{"place":"queued","jobsAhead":2}"#),
+        (
+            QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 1 },
+            r#"{"place":"queued","jobsAhead":2,"coldBuildsAhead":1}"#,
+        ),
         (QueuePlace::Running, r#"{"place":"running"}"#),
         (QueuePlace::NotQueued, r#"{"place":"notQueued"}"#),
         (QueuePlace::OlderFormat, r#"{"place":"olderFormat"}"#),
