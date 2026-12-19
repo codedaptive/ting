@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use super::slot_build::slot_build;
+use super::cold_builds_ahead::cold_builds_ahead;
 use super::{QueuedJob, Runner};
 
 pub(super) fn jobs_ahead(waiting: &[QueuedJob], runners: &HashMap<String, Runner>, id: &str) -> Option<u32> {
@@ -10,13 +10,11 @@ pub(super) fn jobs_ahead(waiting: &[QueuedJob], runners: &HashMap<String, Runner
         return Some(u32::try_from(count).unwrap_or(u32::MAX));
     };
     let position = (target.kind.is_maintenance(), index);
-    let earlier = waiting.iter().enumerate().filter(|(i, job)| {
-        let Some(other) = runners.get(&job.id) else { return false };
-        if other == runner {
-            (job.kind.is_maintenance(), *i) < position
-        } else {
-            *i < index && slot_build(target, runner) && slot_build(job, other)
-        }
-    }).count();
-    Some(u32::try_from(earlier).unwrap_or(u32::MAX))
+    let on_builder = waiting
+        .iter()
+        .enumerate()
+        .filter(|(i, job)| runners.get(&job.id) == Some(runner) && (job.kind.is_maintenance(), *i) < position)
+        .count();
+    let on_builder = u32::try_from(on_builder).unwrap_or(u32::MAX);
+    Some(on_builder.saturating_add(cold_builds_ahead(waiting, runners, id).unwrap_or(0)))
 }

@@ -1,5 +1,5 @@
 use super::{queued_place_of, ProjectBuilder, ProjectEnsureOutcome};
-use ::server_core::protocol::QueuePlace;
+use ::server_core::protocol::{QueuePlace, QueuedPlace};
 use std::path::Path;
 
 struct QueueBuilder(Option<QueuePlace>);
@@ -21,8 +21,8 @@ impl ProjectBuilder for QueueBuilder {
 #[test]
 fn zut_queued_place_of_counts_only_waiting_jobs() {
     for (place, expected) in [
-        (Some(QueuePlace::Queued { jobs_ahead: 2 }), Some(2)),
-        (Some(QueuePlace::Queued { jobs_ahead: 0 }), Some(0)),
+        (Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), Some(QueuedPlace { jobs_ahead: 2, cold_builds_ahead: 0 })),
+        (Some(QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 3 }), Some(QueuedPlace { jobs_ahead: 0, cold_builds_ahead: 3 })),
         (Some(QueuePlace::Running), None),
         (None, None),
     ] {

@@ -1,5 +1,5 @@
 use super::building_write_reply::building_write_reply;
-use ::server_core::protocol::{ErrorCode, QueuePlace};
+use ::server_core::protocol::{ErrorCode, QueuePlace, QueuedPlace};
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 
@@ -15,7 +15,9 @@ pub(super) fn builder_write_answer<T: serde::Serialize>(
         }
         Some(Err(WatchSyncError::Failed(message))) => Err((ErrorCode::InternalError, message, Some("Error"))),
         Some(Err(WatchSyncError::NotHeld(message))) => Ok(match queue_place() {
-            Some(QueuePlace::Queued { jobs_ahead }) => building_write_reply(Some(jobs_ahead)),
+            Some(QueuePlace::Queued { jobs_ahead, cold_builds_ahead }) => {
+                building_write_reply(Some(QueuedPlace { jobs_ahead, cold_builds_ahead }))
+            }
             Some(QueuePlace::Running) => building_write_reply(None),
             Some(QueuePlace::NotQueued | QueuePlace::OlderFormat) | None => json!({"routed": false, "reason": message}),
         }),
