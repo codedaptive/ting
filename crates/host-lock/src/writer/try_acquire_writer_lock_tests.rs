@@ -28,6 +28,7 @@ fn rit_a_live_holder_keeps_it_and_a_dead_or_reused_one_loses_it() {
         pid: 1,
         mode: "builder".into(),
         started_at: 1,
+        state_dir: None,
         ready: None,
         root: None,
         dir_id: None,

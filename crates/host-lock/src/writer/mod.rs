@@ -30,6 +30,7 @@ mod read_index_identity;
 pub mod read_writer_lock;
 mod rebuild_lock_file;
 pub mod release_writer_lock;
+mod set_writer_state_dir;
 pub mod try_acquire_writer_lock;
 mod writer_acquire;
 mod writer_lock_file;
@@ -74,6 +75,7 @@ pub use read_index_identity::read_index_identity;
 pub use read_writer_lock::read_writer_lock;
 pub use rebuild_lock_file::REBUILD_LOCK_FILE;
 pub use release_writer_lock::release_writer_lock;
+pub use set_writer_state_dir::set_writer_state_dir;
 pub use try_acquire_writer_lock::try_acquire_writer_lock;
 pub use writer_acquire::WriterAcquire;
 pub use writer_lock_file::WRITER_LOCK_FILE;
@@ -99,6 +101,8 @@ mod read_writer_lock_tests;
 mod rebuild_lock_file_tests;
 #[cfg(test)]
 mod release_writer_lock_tests;
+#[cfg(test)]
+mod set_writer_state_dir_tests;
 #[cfg(test)]
 mod test_project;
 #[cfg(test)]
