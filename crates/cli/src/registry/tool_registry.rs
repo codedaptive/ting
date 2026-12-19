@@ -1,4 +1,3 @@
-use super::asks_nothing::AsksNothing;
 use ::server_core::protocol::ToolRegistry;
 use ::tool_blast::handlers::blast::blast_definition;
 use ::tool_blast::handlers::blast::handle_blast;
@@ -91,12 +90,14 @@ pub fn tool_registry() -> ToolRegistry {
             worktree_notice: true,
         },
     }));
-    registry.register(Box::new(AsksNothing(ProjectTool {
-        name: "status",
-        definition: status_definition,
-        answer: handle_status,
-        worktree_notice: false,
-    })));
+    registry.register(Box::new(::tool_status::registry::StatusTool {
+        project: ProjectTool {
+            name: "status",
+            definition: status_definition,
+            answer: handle_status,
+            worktree_notice: false,
+        },
+    }));
     registry.register(Box::new(ProjectTool {
         name: "files",
         definition: files_definition,

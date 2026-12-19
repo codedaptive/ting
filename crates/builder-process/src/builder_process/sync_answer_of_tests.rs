@@ -22,7 +22,7 @@ fn a_sync_reply_answers_its_sync_and_anything_else_is_not_a_sync() {
         match failure {
             Some(expected) => assert_eq!(answer, expected, "{name}"),
             None => {
-                let synced = answer.expect(name).expect(name);
+                let synced = answer.expect(name);
                 assert_eq!((synced.files_checked, synced.added), (4, vec!["src/b.rs".to_string()]), "{name}");
             }
         }
