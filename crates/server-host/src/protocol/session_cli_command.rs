@@ -15,7 +15,7 @@ use ::server_core::deadline::{resolve_status_deadline, Deadline, STATUS_DEADLINE
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_answer::building_answer;
 use ::server_core::protocol::is_older_format;
-use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState, QueuePlace};
+use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState, QueuePlace, QueuedPlace};
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -135,7 +135,9 @@ fn first_build_answer(
 ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
     let queue_place = match reads {
         None => building_queue_place(engine, root, request.folder.as_deref()),
-        Some((_, Some(QueuePlace::Queued { jobs_ahead }), _)) => Some(jobs_ahead),
+        Some((_, Some(QueuePlace::Queued { jobs_ahead, cold_builds_ahead }), _)) => {
+            Some(QueuedPlace { jobs_ahead, cold_builds_ahead })
+        }
         Some(_) => None,
     };
     let (line, exit_code) = building_answer(root, queue_place, json);

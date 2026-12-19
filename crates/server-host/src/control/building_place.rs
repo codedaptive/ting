@@ -1,7 +1,7 @@
+use ::server_core::protocol::QueuedPlace;
 use serde_json::Value;
 
-pub(super) fn building_place(reply: &Value) -> Option<Option<u32>> {
+pub(super) fn building_place(reply: &Value) -> Option<Option<QueuedPlace>> {
     let result = &reply["result"];
-    (reply["routed"] == true && result["building"] == true)
-        .then(|| result["queuePlace"].as_u64().and_then(|place| u32::try_from(place).ok()))
+    (reply["routed"] == true && result["building"] == true).then(|| QueuedPlace::from_json(result))
 }
