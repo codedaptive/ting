@@ -1,11 +1,13 @@
 use super::first_build_root::first_build_root;
+use super::folder_database_path::folder_database_path;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
 use ::builder::registry::{project_layer_of, ProjectKind};
 use ::server_core::anchor::nearest_index_root_in;
+use ::server_core::anchor::server_data_folder;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::QueuePlace;
-use ::store::location::{database_path_in, is_initialized_in};
+use ::store::location::is_initialized_in;
 use ::store::Store;
 use std::path::{Path, PathBuf};
 
@@ -32,11 +34,17 @@ impl CliRoot {
         Self::pick_with(engine, start, exact, folder, false)
     }
 
-    fn disk_root(engine: &Engine, root: PathBuf, folder: Option<&str>, ensure: bool) -> Self {
+    pub(super) fn disk_root(
+        engine: &Engine,
+        root: PathBuf,
+        folder: Option<&str>,
+        ensure: bool,
+        server_folder: Option<&str>,
+    ) -> Self {
         if ensure && engine.builder.is_none() {
             return Self::Ready(root);
         }
-        let path = database_path_in(&root, folder);
+        let path = folder_database_path(&root, folder, server_folder);
         let rebuild = Store::needs_rebuild(&path);
         let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
             return if rebuild { Self::Building(root) } else { Self::Ready(root) };
@@ -81,7 +89,7 @@ impl CliRoot {
             nearest_index_root_in(start, folder)
         };
         if let Some(root) = disk {
-            return Self::disk_root(engine, root, folder, ensure);
+            return Self::disk_root(engine, root, folder, ensure, server_data_folder().as_deref());
         }
         let Some(state) = &engine.state_dir else {
             return Self::Missing;
