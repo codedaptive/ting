@@ -1,5 +1,3 @@
-//! `FileReads for Store`: the file reads on a single layer.
-
 use std::collections::BTreeMap;
 
 use ::shared::{FileRecord, Node};
@@ -9,7 +7,6 @@ use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::explore::DominantFileResult;
 
-/// Each method calls the inherent method of the same name.
 impl FileReads for Store {
     fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
         Store::all_files(self)
@@ -17,6 +14,18 @@ impl FileReads for Store {
 
     fn file_by_path(&self, path: &str) -> Result<Option<FileRecord>, StoreError> {
         Store::file_by_path(self, path)
+    }
+
+    fn file_paths(&self) -> Result<Vec<String>, StoreError> {
+        Store::file_paths(self)
+    }
+
+    fn files_by_paths(&self, paths: &[&str]) -> Result<Vec<FileRecord>, StoreError> {
+        Store::files_by_paths(self, paths)
+    }
+
+    fn index_health(&self) -> Result<::shared::IndexHealth, StoreError> {
+        Store::index_health(self)
     }
 
     fn declared_test_paths(&self) -> Result<std::collections::HashSet<String>, StoreError> {

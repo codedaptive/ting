@@ -2,6 +2,7 @@
 
 pub(super) mod ascending;
 pub(super) mod kinds_in;
+pub(super) mod missing_symbols_candidates;
 pub(super) mod prerequisite_kinds_term;
 pub(super) mod projected;
 pub(super) mod query_mapped;

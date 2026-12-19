@@ -23,6 +23,7 @@ mod in_place_references;
 mod into_store;
 pub(in crate::database) mod insert_or_ignore;
 mod is_stat;
+pub(in crate::database) mod latest_indexed_outside;
 pub(in crate::database) mod layer_depth;
 pub(in crate::database) mod layer_pending_references;
 pub(in crate::database) mod layer_stamps;
@@ -44,6 +45,9 @@ mod layered_failed_references_from_nodes;
 mod layered_failed_references_named;
 mod layered_failed_references_with_full_name;
 mod layered_file_reads;
+mod layered_file_paths;
+mod layered_files_by_paths;
+mod layered_index_health;
 mod layered_file_writes;
 mod layered_finish_index_job;
 mod layered_finish_index_job_removing;
@@ -53,6 +57,7 @@ mod layered_hidden_edges;
 mod layered_hidden_files;
 mod layered_hidden_pending_count;
 mod layered_index_layer;
+mod layered_latest_indexed_outside;
 mod layered_layer_stamps;
 mod layered_metadata_writes;
 mod layered_node_reads;
@@ -135,6 +140,7 @@ mod shadowed_reads_with_stat_paths;
 mod stack_completion;
 mod stat_paths;
 mod store_failed_parse_count_at;
+mod store_latest_indexed_outside;
 mod store_layered_row_ids;
 mod store_overlay_base;
 mod tombstone_path;
@@ -230,6 +236,12 @@ mod layered_parsed_file_counts_tests;
 #[cfg(test)]
 mod layered_file_reads_tests;
 #[cfg(test)]
+mod layered_file_paths_tests;
+#[cfg(test)]
+mod layered_files_by_paths_tests;
+#[cfg(test)]
+mod layered_index_health_tests;
+#[cfg(test)]
 mod layered_file_writes_tests;
 #[cfg(test)]
 mod layered_finish_index_job_removing_tests;
@@ -245,6 +257,8 @@ mod layered_hidden_files_tests;
 mod layered_hidden_pending_count_tests;
 #[cfg(test)]
 mod layered_index_layer_tests;
+#[cfg(test)]
+mod layered_latest_indexed_outside_tests;
 #[cfg(test)]
 mod layered_layer_stamps_tests;
 #[cfg(test)]
@@ -393,6 +407,8 @@ mod stack_completion_tests;
 mod stat_paths_tests;
 #[cfg(test)]
 mod store_failed_parse_count_at_tests;
+#[cfg(test)]
+mod store_latest_indexed_outside_tests;
 #[cfg(test)]
 mod store_layered_row_ids_tests;
 #[cfg(test)]
