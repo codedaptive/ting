@@ -108,9 +108,10 @@ fn pids_in_prose_become_pid() {
 
 #[test]
 fn temp_dirs_become_tmp() {
-    let got =
-        norm("in /var/folders/ab/xyz/T/cg-1/repo and /private/var/folders/q/T/x, /tmp/cg-9/a\n");
-    assert_eq!(got, "in <TMP> and <TMP>, <TMP>\n");
+    let got = norm(
+        "in /var/folders/ab/xyz/T/cg-1/repo and /private/var/folders/q/T/x, /tmp/cg-9/a and /private/tmp/cj-3/b\n",
+    );
+    assert_eq!(got, "in <TMP> and <TMP>, <TMP> and <TMP>\n");
 }
 
 #[test]
