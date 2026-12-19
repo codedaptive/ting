@@ -1,9 +1,8 @@
-//! `reextract`: extract a sync's added and modified files again and replace their rows.
-
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use super::check_synthesis::check_synthesis;
+use super::layer_batch_size;
 use super::prepare_replacement::prepare_replacement;
 use super::replace_bundles::replace_bundles;
 use super::sync_run::SyncRun;
@@ -22,19 +21,6 @@ use crate::FileOutcome;
 use crate::IndexPhase;
 use crate::IndexProgress;
 
-/// The fork's "index changed files" loop, on the cold build's pieces: `paths` are extracted with `extract_one_with` on
-/// `run_extraction_pool`'s threads with the detected `frameworks` rebuilt per file, then handed over in order
-/// (fork `4fdda779`, `src/extraction/index.ts`:2618-2622). For each, `prepare_replacement` adds the edges and
-/// references other files' edges into it become (sources in `rewritten`, the files this sync removes or extracts
-/// again, left out), after `check_synthesis` has marked synthesis pending (into `pending`) when the file, by its
-/// stored rows or its new text, makes synthesis due; the bundles are written `files_per_batch` per transaction,
-/// each transaction deleting the batch's old rows and writing its new ones (`replace_bundles` through
-/// `flush_bundles`), counted into `result.extraction` and `result.nodes_removed`. A file whose extraction or read
-/// failed is added to `result.failed`. Cancellation stops after the file being handed over, as in `index_repo`, and
-/// the files being extracted stop at their next check point (`with_cancel_mirror`); one handed over after that is recorded `Failed` with
-/// `kernel_cancelled`. A store error from the check or the writes ends the run with that error.
-///
-/// Returns the paths whose new rows were written, in order: what the search sidecar is told to replace.
 pub(super) fn reextract(
     run: &SyncRun,
     paths: &[String],
@@ -46,8 +32,10 @@ pub(super) fn reextract(
 ) -> Result<Vec<String>, StoreError> {
     let (threads, window) = pool_shape(run.options);
     let per_batch = run.options.files_per_batch.max(1);
-    // The pool's threads get only what extraction reads: `run` holds the options' git, which is not shared across
-    // threads.
+    let mut batch_size = run
+        .options
+        .time_left
+        .map_or(per_batch, |left| layer_batch_size(None, left(), per_batch));
     let scan = run.options.scan.clone().unwrap_or_default();
     let (root, overrides, indexed_at) = (run.root, &scan.overrides, run.indexed_at);
     let total = paths.len();
@@ -107,7 +95,8 @@ pub(super) fn reextract(
         result.extraction.timings.write_ms += elapsed_ms(began.elapsed());
         waiting.push(bundle.path.clone());
         buffer.push(bundle);
-        if buffer.len() >= per_batch {
+        if buffer.len() >= batch_size {
+            let timing = run.options.time_left.map(|left| (left, buffer.len(), Instant::now()));
             if let Err(err) = flush_bundles(
                 &mut buffer,
                 &mut replace,
@@ -117,6 +106,9 @@ pub(super) fn reextract(
             ) {
                 failure = Some(err);
                 return false;
+            }
+            if let Some((left, files, start)) = timing {
+                batch_size = layer_batch_size(Some((files, start.elapsed())), left(), per_batch);
             }
             written.append(&mut waiting);
         }

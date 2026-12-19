@@ -123,6 +123,8 @@ mod finish_action;
 mod finish_route;
 mod job_clock;
 mod job_deadline;
+mod job_deadline_at;
+mod job_time_left;
 mod job_deadline_limit;
 mod stop_message;
 mod job_event;
@@ -427,6 +429,10 @@ mod deadline_verdict_tests;
 mod finish_route_tests;
 #[cfg(test)]
 mod job_deadline_tests;
+#[cfg(test)]
+mod job_deadline_at_tests;
+#[cfg(test)]
+mod job_time_left_tests;
 #[cfg(test)]
 mod stop_message_tests;
 #[cfg(test)]
