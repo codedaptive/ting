@@ -31,6 +31,7 @@ mod glyph_choice_of;
 mod glyphs;
 mod help_width;
 mod open_failure_reason;
+mod pick_open_files_soft;
 pub mod glyphs_for_terminal;
 pub mod index_commands;
 mod serve_env;
@@ -66,6 +67,7 @@ pub use commander_help_item::commander_help_item;
 pub use command_state_dir::command_state_dir;
 pub use effective_home::effective_home;
 pub use plain_colors::PLAIN_COLORS;
+pub use pick_open_files_soft::pick_open_files_soft;
 pub use program_help::program_help;
 pub use savings_request_env::savings_request_env;
 pub use format_duration::format_duration;
@@ -84,6 +86,8 @@ pub use write_tool_answer::write_tool_answer;
 pub use wrap_words::wrap_words;
 #[cfg(test)]
 mod ansi_colors_enabled_tests;
+#[cfg(test)]
+mod pick_open_files_soft_tests;
 #[cfg(test)]
 mod ansi_colors_tests;
 #[cfg(test)]
