@@ -1,20 +1,12 @@
-use std::collections::HashMap;
 use std::fs::Metadata;
 use std::path::Path;
-use std::path::PathBuf;
-use std::sync::Mutex;
-use std::sync::OnceLock;
-use std::time::SystemTime;
 
 use super::probe_schema::probe_schema;
+use super::schema_memo::{self, MemoKey};
 use super::schema_probe_result::SchemaProbeResult;
 use super::sidecar_path::sidecar_path;
 
 const SQLITE_HEADER_SIZE: u64 = 100;
-type FileStamp = (SystemTime, u64);
-type MemoKey = (FileStamp, Option<FileStamp>);
-type Cache = HashMap<PathBuf, (MemoKey, bool)>;
-
 pub(super) fn has_index_schema(path: &Path, metadata: &Metadata) -> bool {
     if !metadata.is_file() || metadata.len() < SQLITE_HEADER_SIZE {
         return false;
@@ -28,19 +20,7 @@ pub(super) fn has_index_schema(path: &Path, metadata: &Metadata) -> bool {
     let Some(key) = memo_key(path, metadata) else {
         return inspect();
     };
-    static CACHE: OnceLock<Mutex<Cache>> = OnceLock::new();
-    let mut cache = CACHE
-        .get_or_init(Mutex::default)
-        .lock()
-        .unwrap_or_else(|poison| poison.into_inner());
-    if let Some(&(cached, initialized)) = cache.get(path) {
-        if cached == key {
-            return initialized;
-        }
-    }
-    let initialized = inspect();
-    cache.insert(path.to_path_buf(), (key, initialized));
-    initialized
+    schema_memo::memoized(path, key, inspect)
 }
 
 fn memo_key(path: &Path, metadata: &Metadata) -> Option<MemoKey> {

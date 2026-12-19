@@ -85,6 +85,7 @@ mod layered_store_layered_row_ids;
 mod layered_store_new;
 mod layered_store_overlay_base;
 mod layered_sync_reads;
+mod layered_open_status_reader;
 mod layered_own_metadata;
 mod layered_synthesis_writes;
 mod layered_top_level_signature_nodes;

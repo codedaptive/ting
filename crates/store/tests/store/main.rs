@@ -17,6 +17,7 @@ mod rows;
 mod search_reads;
 mod search_terms_rows;
 mod search_terms_schema;
+mod status_reader;
 mod sync_writes;
 mod temp_dir;
 mod tools_reads;
