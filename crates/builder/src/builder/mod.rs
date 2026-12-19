@@ -194,6 +194,9 @@ mod refused_discard_outcome;
 mod refused_path;
 mod register_root;
 mod cancel_index_jobs;
+mod cancelled_by_overlay;
+#[cfg(test)]
+mod cancelled_by_overlay_tests;
 #[cfg(test)]
 mod cancel_index_jobs_tests;
 mod request_base;
@@ -216,6 +219,8 @@ mod release_every_hold;
 mod release_hold;
 mod release_root;
 mod remove_index_root;
+#[cfg(test)]
+mod remove_index_root_tests;
 mod ready_root;
 mod root_initialized;
 mod root_key;
