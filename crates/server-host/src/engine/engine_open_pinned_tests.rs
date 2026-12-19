@@ -1,6 +1,7 @@
 // codechi:test rit
 use super::Engine;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
+use crate::pinned_open::PinnedOpenFailure;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
@@ -57,7 +58,7 @@ fn zut_building_is_an_error_and_does_not_open() {
     let tmp = TempDir::new("pinned-building");
     let builder = fake(ProjectEnsureOutcome::Building { root: tmp.path.clone() });
     let engine = engine().with_builder(builder.clone());
-    assert!(engine.open_pinned(&tmp.path).is_err());
+    assert!(matches!(engine.open_pinned(&tmp.path), Err(PinnedOpenFailure::Building(_))));
     assert_eq!(*builder.asked.lock().unwrap(), vec![(tmp.path.clone(), tmp.path.clone())]);
     assert!(engine.projects.roots().is_empty());
 }
@@ -66,7 +67,7 @@ fn zut_building_is_an_error_and_does_not_open() {
 fn zut_without_builder_open_pinned_is_an_error() {
     let tmp = TempDir::new("pinned-no-builder");
     let engine = engine();
-    assert!(engine.open_pinned(&tmp.path).is_err());
+    assert_eq!(engine.open_pinned(&tmp.path), Err(PinnedOpenFailure::Failed("The server has no index builder.".into())));
     assert!(engine.projects.roots().is_empty());
 }
 
@@ -76,7 +77,7 @@ fn zut_closed_table_causes_error_and_releases_builder_hold() {
     let builder = fake(ProjectEnsureOutcome::Ready { root: tmp.path.clone() });
     let engine = engine().with_builder(builder.clone());
     engine.projects.close_all();
-    assert!(engine.open_pinned(&tmp.path).is_err());
+    assert!(matches!(engine.open_pinned(&tmp.path), Err(PinnedOpenFailure::Failed(_))));
     assert_eq!(*builder.asked.lock().unwrap(), vec![(tmp.path.clone(), tmp.path.clone())]);
     assert_eq!(*builder.released.lock().unwrap(), vec![tmp.path.clone()]);
     assert!(engine.projects.roots().is_empty());
@@ -100,7 +101,7 @@ fn zut_open_pinned_only_opens_finished_overlays_without_waiting_for_the_hold() {
             assert_eq!(answer, Ok(()));
             assert_eq!(probe.engine.projects.roots(), [root]);
         } else {
-            assert!(answer.unwrap_err().starts_with(&format!("Ting is building the index for {}.", root.display())));
+            assert!(matches!(answer, Err(PinnedOpenFailure::Building(note)) if note.starts_with(&format!("Ting is building the index for {}.", root.display()))));
             assert!(probe.engine.projects.roots().is_empty());
         }
     }
