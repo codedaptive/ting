@@ -11,6 +11,11 @@ mod acquire_server_lock;
 pub mod arm_stop_signal;
 mod bind_first_usable_socket;
 pub mod clear_stale_server_lock;
+mod clear_dead_pid_files;
+mod dead_process_fault;
+pub use clear_dead_pid_files::clear_dead_pid_files;
+#[cfg(test)]
+mod dead_process_fault_tests;
 mod client_entry;
 mod client_hello;
 mod client_lines;

@@ -21,6 +21,7 @@ impl ServeEnv {
             tokens_saved: env("CCTING_TOKENS_SAVED"),
             tools: env(MCP_TOOLS_ENV),
             project_idle: env(PROJECT_IDLE_ENV),
+            fault_log: env(::server_core::fault_log::FAULT_LOG_ENV),
             state_dir: env("CCTING_STATE_DIR"),
             xdg_state_home: env("XDG_STATE_HOME"),
             home: env("HOME").filter(|h| !h.is_empty()).map(Into::into),

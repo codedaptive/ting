@@ -1,6 +1,10 @@
 mod clock;
 mod deadline;
 mod deadline_at;
+mod deadline_since;
+mod deadline_elapsed;
+#[cfg(test)]
+mod deadline_elapsed_tests;
 mod deadline_wait_for;
 mod resolve_status_deadline;
 mod spawn_read;
