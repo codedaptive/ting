@@ -1,7 +1,13 @@
 mod apply_sparse_rule;
 #[cfg(test)]
 mod apply_sparse_rule_tests;
+mod base_changed_paths;
+#[cfg(test)]
+mod base_changed_paths_tests;
 mod base_claim;
+mod base_owes_layer_synthesis;
+#[cfg(test)]
+mod base_owes_layer_synthesis_tests;
 mod build_overlay;
 mod catch_up_overlay;
 mod claimed_base;
@@ -19,6 +25,7 @@ mod fold_start;
 mod held_or_recorded;
 #[cfg(test)]
 mod held_or_recorded_tests;
+mod layer_base_commit_key;
 mod layer_count_changes;
 #[cfg(test)]
 mod layer_count_changes_tests;
@@ -43,6 +50,7 @@ mod named_path_changes;
 #[cfg(test)]
 mod named_path_changes_tests;
 mod read_held_paths;
+mod refresh_layer;
 mod return_to_base;
 mod returning_paths;
 #[cfg(test)]
