@@ -23,6 +23,7 @@ mod framework_result;
 mod go;
 mod href;
 mod is_name_pick_eligible;
+mod is_name_pick_eligible_with_rust;
 mod is_truthy;
 mod line_at;
 pub(crate) mod now_millis;
@@ -74,6 +75,8 @@ mod framework_resolver_tests;
 mod framework_result_tests;
 #[cfg(test)]
 mod is_name_pick_eligible_tests;
+#[cfg(test)]
+mod is_name_pick_eligible_with_rust_tests;
 #[cfg(test)]
 mod is_truthy_tests;
 #[cfg(test)]

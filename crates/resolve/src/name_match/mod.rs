@@ -106,6 +106,7 @@ use ts_class_head::ts_class_head;
 pub(crate) use visibility::is_lexically_reachable;
 pub(crate) use visibility::is_test_suite_path;
 pub(crate) use visibility::is_visible_across_files;
+pub(crate) use visibility::is_visible_across_files_with_rust;
 #[cfg(test)]
 mod is_collapsed_self_recursion_tests;
 #[cfg(test)]
