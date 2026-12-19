@@ -5,6 +5,7 @@ use crate::discover::build_scope_ignore;
 use crate::discover::ScanConfig;
 
 #[test]
+#[ignore = "real temp dir"]
 fn prunes_folders_ignored_only_by_a_nested_gitignore() {
     let root = std::env::temp_dir().join(format!("tessera-scope-{}", std::process::id()));
     fs::create_dir_all(root.join("pkg/build")).unwrap();

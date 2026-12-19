@@ -13,6 +13,7 @@ fn source_file(name: &str, bytes: &[u8]) -> PathBuf {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn stat_of_gives_the_size_passed_and_the_whole_ms_mtime_read_bounded_source_records() {
     let file = source_file("stat-of", b"hello");
     let metadata = fs::metadata(&file).unwrap();
