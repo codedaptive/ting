@@ -1,20 +1,13 @@
-//! `drive_phases`: the two-phase keyset loop the store drivers share.
+use std::ops::ControlFlow;
 
 use ::shared::UnresolvedReference;
 use ::store::StoreError;
 
-/// Walks the pending references in two phases, prerequisites (imports, extends, implements) first and every other
-/// kind second, so the second phase resolves against the edges the first one wrote. Each phase starts its cursor
-/// at row id 0 and asks `next(after, limit, prerequisites)` for the next batch, with `limit` at least 1; each
-/// non-empty batch goes to `each`, and the cursor moves to its last row id. A phase ends on an empty batch, or on
-/// one whose last row has no row id, which is not delivered (the cursor could not advance past it).
-///
-/// Errors: the first error from `next` or `each`, after the batches before it were delivered.
 pub(super) fn drive_phases(
     batch_size: usize,
     next: &mut dyn FnMut(i64, usize, bool) -> Result<Vec<UnresolvedReference>, StoreError>,
-    each: &mut dyn FnMut(&[UnresolvedReference]) -> Result<(), StoreError>,
-) -> Result<(), StoreError> {
+    each: &mut dyn FnMut(&[UnresolvedReference]) -> Result<ControlFlow<()>, StoreError>,
+) -> Result<ControlFlow<()>, StoreError> {
     for prerequisites in [true, false] {
         let mut after = 0;
         loop {
@@ -23,8 +16,10 @@ pub(super) fn drive_phases(
                 break;
             };
             after = last;
-            each(&batch)?;
+            if each(&batch)?.is_break() {
+                return Ok(ControlFlow::Break(()));
+            }
         }
     }
-    Ok(())
+    Ok(ControlFlow::Continue(()))
 }

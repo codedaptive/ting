@@ -1,4 +1,4 @@
-//! `resolve_store_references_with_progress`: `resolve_store_references`, reporting as it goes.
+use std::ops::ControlFlow;
 
 use super::drive_phases::drive_phases;
 use super::persist_batch::persist_batch;
@@ -9,19 +9,12 @@ use ::resolve_base::store_context::StoreContext;
 use ::store::Store;
 use ::store::StoreError;
 
-/// `resolve_store_references`, with `progress` called with the number of references tried so far in the run (both
-/// phases together), so a build can report its `Resolving` phase as it goes (the fork's `resolveAndPersistBatched`
-/// `onProgress`). It is called from inside a batch, at every 100th reference tried and strictly below the batch's
-/// end, and after each persisted batch; the counts strictly rise, and the last report of each batch comes after its
-/// writes.
-///
-/// Errors: the first store error, after the batches before it were persisted and reported.
 pub fn resolve_store_references_with_progress(
     store: &Store,
     ctx: &StoreContext<'_>,
     imports: Option<&dyn ImportStrategy>,
     batch_size: usize,
-    progress: &mut dyn FnMut(usize),
+    progress: &mut dyn FnMut(usize) -> ControlFlow<()>,
 ) -> Result<StoreResolution, StoreError> {
     let _tests = store.test_scope()?;
     let resolver = match imports {
@@ -29,17 +22,19 @@ pub fn resolve_store_references_with_progress(
         None => ReferenceResolver::new(ctx),
     };
     let mut out = StoreResolution::default();
-    drive_phases(
+    let flow = drive_phases(
         batch_size,
         &mut |after, limit, prerequisites| {
             store.pending_references_after(after, limit, Some(prerequisites))
         },
         &mut |batch| {
-            persist_batch(store, ctx, &resolver, batch, &mut out, &mut *progress)?;
-            progress(out.stats.total);
-            Ok(())
+            persist_batch(store, ctx, &resolver, batch, &mut out, &mut |n| {
+                let _ = progress(n);
+            })?;
+            Ok(progress(out.stats.total))
         },
     )?;
+    out.stopped = flow.is_break() && !store.pending_references_after(0, 1, None)?.is_empty();
     out.counts = store.counts()?;
     Ok(out)
 }

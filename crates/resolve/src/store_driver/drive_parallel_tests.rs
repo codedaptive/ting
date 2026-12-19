@@ -10,6 +10,7 @@ mod integration {
     use ::store::location::DATABASE_FILENAME;
     use ::store::StoreBatch;
     use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
+    use std::ops::ControlFlow;
 
     fn calls_project(name: &str) -> TempStore {
         let t = TempStore::new(name);
@@ -38,7 +39,7 @@ mod integration {
         let seen = Arc::new(AtomicUsize::new(0));
         let mut progress = Vec::new();
         let actual = drive_parallel(&t.store, &root, ParallelResolve { workers: 2, chunk: 10_000, min_refs: 0 }, 1, 1,
-            |scope, workers| start_failing(scope, &db, &root, workers, fail_at, Arc::clone(&seen)), &mut |n| progress.push(n)).unwrap();
+            |scope, workers| start_failing(scope, &db, &root, workers, fail_at, Arc::clone(&seen)), &mut |n| { progress.push(n); ControlFlow::Continue(()) }).unwrap();
         assert!(seen.load(Ordering::SeqCst) >= fail_at, "the injected failure must be reached");
         assert_eq!(actual, expected);
         assert_eq!(snapshot(&t, &original), snapshot(&expected_store, &original));

@@ -18,6 +18,7 @@ use ::resolve_base::test_support::{node, TempStore};
 use ::shared::{EdgeKind, Language, NodeKind, UnresolvedReference};
 use ::store::StoreBatch;
 use rusqlite::{types::Value, Connection};
+use std::ops::ControlFlow;
 
 fn reference(from: &str, name: &str, kind: EdgeKind, line: u32) -> UnresolvedReference {
     UnresolvedReference {
@@ -106,7 +107,7 @@ fn parallel(
             min_refs,
         },
         batch,
-        &mut |n| reports.push(n),
+        &mut |n| { reports.push(n); ControlFlow::Continue(()) },
     )
     .unwrap();
     (out, reports)
@@ -115,7 +116,7 @@ fn parallel(
 fn sequential(t: &TempStore, batch: usize) -> StoreResolution {
     let ctx = StoreContext::new(&t.store, t.root());
     let imports = JsImportResolver::new();
-    resolve_store_references_with_progress(&t.store, &ctx, Some(&imports), batch, &mut |_| {})
+    resolve_store_references_with_progress(&t.store, &ctx, Some(&imports), batch, &mut |_| ControlFlow::Continue(()))
         .unwrap()
 }
 

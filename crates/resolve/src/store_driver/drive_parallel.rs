@@ -1,5 +1,4 @@
-//! `drive_parallel`: the parallel store driver, with its pool starter and fan-out size given.
-
+use std::ops::ControlFlow;
 use std::path::Path;
 use std::thread::Scope;
 use std::time::Duration;
@@ -21,7 +20,7 @@ pub(crate) fn drive_parallel<'env, S>(
     batch_size: usize,
     fan_out_from: usize,
     mut start: S,
-    progress: &mut dyn FnMut(usize),
+    progress: &mut dyn FnMut(usize) -> ControlFlow<()>,
 ) -> Result<StoreResolution, StoreError>
 where
     S: for<'scope> FnMut(&'scope Scope<'scope, 'env>, usize) -> Option<ResolverPool<'scope>>,
@@ -35,10 +34,12 @@ where
     let mut report = |n: usize| {
         if n > reported {
             reported = n;
-            progress(n);
+            progress(n)
+        } else {
+            ControlFlow::Continue(())
         }
     };
-    let mut out = std::thread::scope(|scope| {
+    let (mut out, interrupted) = std::thread::scope(|scope| {
         let mut start = |workers| start(scope, workers);
         let mut run = ParallelRun {
             store,
@@ -60,10 +61,11 @@ where
             run.engage_tried = true;
             run.pool = (run.start)(options.workers);
         }
-        run.run_phase(false, batch_size)?;
-        run.run_phase(true, batch_size)?;
-        Ok::<_, StoreError>(run.out)
+        let interrupted = run.run_phase(false, batch_size)?.is_break()
+            || run.run_phase(true, batch_size)?.is_break();
+        Ok::<_, StoreError>((run.out, interrupted))
     })?;
+    out.stopped = interrupted && !store.pending_references_after(0, 1, None)?.is_empty();
     out.counts = store.counts()?;
     Ok(out)
 }

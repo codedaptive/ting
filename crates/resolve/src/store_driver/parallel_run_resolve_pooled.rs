@@ -1,5 +1,3 @@
-//! `ParallelRun::resolve_pooled`: one batch resolved on the pool, if the pool takes it.
-
 use super::owned_chunks::owned_chunks;
 use super::parallel_chunks::ChunkOut;
 use super::parallel_run::ParallelRun;
@@ -7,14 +5,6 @@ use super::resolver_pool::BatchInFlight;
 use ::shared::UnresolvedReference;
 
 impl ParallelRun<'_, '_> {
-    /// `batch` resolved on the pool: `begun`, its batch already begun there, finished; else, for a batch of at least
-    /// `fan_out_from` references (resolver-pool.ts:322-324 `worthParallel`), its `owned_chunks` resolved. `None`
-    /// when there is no pool, the batch is too small, or the pool fails on it: the pool is then dropped for good and
-    /// the caller resolves the batch itself (index.ts:2883-2909).
-    ///
-    /// While the workers resolve, `progress` gets the run's count before the batch plus the batch's references
-    /// resolved so far, only while that is below the batch's end, so the reports rise strictly and the batch's end
-    /// is reported once, after its writes.
     pub(super) fn resolve_pooled(
         &mut self,
         batch: &[UnresolvedReference],
@@ -25,7 +15,7 @@ impl ParallelRun<'_, '_> {
         let progress = &mut *self.progress;
         let mut tick = |done: usize| {
             if done < end {
-                progress(base + done);
+                let _ = progress(base + done);
             }
         };
         let result = match begun {
