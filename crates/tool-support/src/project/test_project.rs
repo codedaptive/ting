@@ -47,9 +47,6 @@ impl TestProject {
         TestProject::with_rows(label, &nodes, &[], &records, sidecar)
     }
 
-    /// Write `nodes`, `edges` and `files` as they are, in one finished index job at time 1,000
-    /// (`Store::finish_index_job`: the index reads complete, write count 1); with `sidecar`, rebuild a search sidecar
-    /// from `nodes`. For handlers that read edges or files on disk (write those under `root()`).
     pub fn with_rows(
         label: &str,
         nodes: &[Node],
@@ -73,6 +70,8 @@ impl TestProject {
         if sidecar {
             let mut search = SearchWriter::open(&db).expect("open the sidecar");
             search.rebuild(nodes).expect("rebuild the sidecar");
+            let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
+            search.stamp_content_revision(revision).unwrap();
         }
         TestProject { dir }
     }
