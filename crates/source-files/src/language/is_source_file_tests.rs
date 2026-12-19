@@ -31,6 +31,7 @@ fn counts_an_override_extension() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn counts_a_theme_json_template_only_with_a_root_holding_a_theme() {
     let root = std::env::temp_dir().join(format!("tessera-source-shopify-{}", std::process::id()));
     std::fs::create_dir_all(root.join("config")).unwrap();

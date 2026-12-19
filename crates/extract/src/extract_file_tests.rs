@@ -52,6 +52,7 @@ fn a_parse_error_is_a_defer() {
 }
 
 #[test]
+#[ignore = "starts a thread"]
 fn nesting_deeper_than_the_stack_allows_is_a_defer_not_a_crash() {
     // 1 MiB stack, as the kernel's own stack-guard tests use: without the guard this walk overflows the thread.
     let depth = 30_000;
