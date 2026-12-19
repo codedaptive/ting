@@ -4,13 +4,14 @@ use super::{
     read_graph_answer, state_member_lines, state_members, suggested_names, unlinked_callers_text,
     unsettled_answer, write_answer_end, GraphAnswer,
 };
-use ::cli_support::Glyphs;
+use ::cli_support::{Answered, Glyphs};
 use ::server_core::projects::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::store::StateRead;
 use ::tool_support::completeness::{
     callers_completeness, not_found_completeness, stale_files, used_records, Completeness,
 };
+use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 use std::io::Write;
@@ -23,7 +24,7 @@ pub(super) fn callers_answer(
     glyphs: &Glyphs,
     files: &mut Vec<String>,
     out: &mut dyn Write,
-) -> Result<i32, String> {
+) -> Result<Answered, String> {
     let symbol = options.positionals[0].as_str();
     let json = options.options.contains_key("--json");
     let read = project.read_state(|p| {
@@ -36,13 +37,13 @@ pub(super) fn callers_answer(
     });
     let read = match read {
         Ok(read) => read,
-        Err(error) => return answer_stale_layer(project, true, json, &error, out).map(|()| 0),
+        Err(error) => return answer_stale_layer(stale_layer_read(project, true), json, &error, out),
     };
     let (found, mut completeness, used, states) = match read {
         StateRead::Read { value: (found, completeness, used), states } => {
             (found, completeness, used, states)
         }
-        StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
+        StateRead::Unsettled { states } => return unsettled_answer(&states, json, out).map(Answered::from),
     };
     let stale = stale_files(ProjectHandle::root(project), &used);
     completeness.add_state(&states, &stale);
@@ -52,7 +53,7 @@ pub(super) fn callers_answer(
         Err(names) => {
             let names = names?;
             let line = |glyphs: &Glyphs| Ok(not_found_line(symbol, &names, glyphs));
-            return guidance_answer(line, glyphs, members, json, out);
+            return guidance_answer(line, glyphs, members, json, out).map(Answered::from);
         }
     };
     if json {
@@ -62,7 +63,7 @@ pub(super) fn callers_answer(
         }
         print_graph_json(&value, out).map_err(|error| error.to_string())?;
         files.extend(paths);
-        return Ok(0);
+        return Ok(Answered::from(0));
     }
     let end = state_member_lines(&Value::Object(members));
     let unlinked = unlinked_callers_text(project, "callers", &targets, &answer.collected)?;
@@ -73,7 +74,7 @@ pub(super) fn callers_answer(
     }
     write_answer_end(&String::from_utf8_lossy(&body), &end, out).map_err(|error| error.to_string())?;
     files.extend(paths);
-    Ok(0)
+    Ok(Answered::from(0))
 }
 
 fn judge(project: &IndexedProject, answer: &GraphAnswer<'_>, json: bool) -> (Completeness, Vec<FileRecord>, Vec<String>) {

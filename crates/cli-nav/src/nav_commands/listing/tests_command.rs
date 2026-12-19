@@ -1,10 +1,10 @@
-//! The CLI-only list of indexed test files (rule 68).
-
 use super::super::graph::{state_member_lines, state_members, unsettled_answer};
 use super::super::support::{answer_stale_layer, NavArgs};
+use ::cli_support::Answered;
 use ::server_core::projects::ProjectHandle;
 use ::store::StateRead;
 use ::tool_support::completeness::{stale_files, state_completeness};
+use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::io::Write;
@@ -13,7 +13,7 @@ pub(in crate::nav_commands) fn tests_command(
     project: &IndexedProject,
     options: &NavArgs,
     out: &mut dyn Write,
-) -> Result<i32, String> {
+) -> Result<Answered, String> {
     let json = options.options.contains_key("--json");
     let level = options.options.get("--level");
     let read = project.read_state(|p| {
@@ -23,8 +23,8 @@ pub(in crate::nav_commands) fn tests_command(
     });
     let (tests, states) = match read {
         Ok(StateRead::Read { value, states }) => (value, states),
-        Ok(StateRead::Unsettled { states }) => return unsettled_answer(&states, json, out),
-        Err(error) => return answer_stale_layer(project, false, json, &error, out).map(|()| 0),
+        Ok(StateRead::Unsettled { states }) => return unsettled_answer(&states, json, out).map(Answered::from),
+        Err(error) => return answer_stale_layer(stale_layer_read(project, false), json, &error, out),
     };
     let stale = stale_files(project.root(), &tests);
     let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
@@ -46,7 +46,7 @@ pub(in crate::nav_commands) fn tests_command(
     } else {
         write!(out, "{}", state_member_lines(&Value::Object(members))).map_err(|e| e.to_string())?;
     }
-    Ok(0)
+    Ok(Answered::from(0))
 }
 
 #[cfg(test)]
