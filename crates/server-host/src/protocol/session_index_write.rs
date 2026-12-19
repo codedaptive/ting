@@ -7,7 +7,6 @@ use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
 use ::builder::{BuildProgress, SeedOutcome};
-use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::{ErrorCode, QueuePlace, QueuedPlace};
 use ::watch_sync::WatchSyncError;
@@ -54,12 +53,8 @@ impl Session {
         }
         let building = matches!(CliRoot::pick(&self.engine, root, true, folder), CliRoot::Building(_));
         let key = folder_key(root, folder);
-        let held_by = || {
-            let existing = ::builder::read_writer_lock_in(root, key.as_deref(), WRITER_LOCK_FILE);
-            writer_lock_held_message(existing.as_ref(), &writer_pid_path_in(root, key.as_deref(), WRITER_LOCK_FILE))
-        };
         let queue_place = || builder.queue_place_in(root, key.as_deref(), true);
-        held_sync(builder.as_ref(), root, key.as_deref(), building, &held_by, &queue_place, || {
+        held_sync(builder.as_ref(), root, key.as_deref(), building, &queue_place, || {
             ::store::Store::needs_rebuild(&::store::location::database_path_in(root, folder))
         })
     }
@@ -107,7 +102,6 @@ pub(super) fn held_sync(
     root: &Path,
     folder: Option<&str>,
     building: bool,
-    held_by: &dyn Fn() -> String,
     queue_place: &dyn Fn() -> Option<QueuePlace>,
     needs_rebuild: impl FnOnce() -> bool,
 ) -> WriteReply {
@@ -120,7 +114,7 @@ pub(super) fn held_sync(
     }
     let first = builder.sync_in(root, folder);
     if !matches!(first, Some(Err(WatchSyncError::NotHeld(_)))) {
-        return sync_answer(first, held_by, queue_place);
+        return sync_answer(first, queue_place);
     }
     if let ProjectEnsureOutcome::Building { .. } = builder.ensure_in(root, root, folder) {
         return pending();
@@ -129,7 +123,7 @@ pub(super) fn held_sync(
     if matches!(retry, Some(Err(WatchSyncError::NotHeld(_)))) && needs_rebuild() {
         return pending();
     }
-    sync_answer(retry, held_by, queue_place)
+    sync_answer(retry, queue_place)
 }
 
 /// The `result` of a routed seed for `ProjectBuilder::seed_in`'s answer: the builder's outcome, `Failed` included,

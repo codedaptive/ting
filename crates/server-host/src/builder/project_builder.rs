@@ -36,7 +36,7 @@ pub trait ProjectBuilder: Send + Sync {
         None
     }
 
-    fn sync(&self, _root: &Path) -> Option<Result<Option<::builder::SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    fn sync(&self, _root: &Path) -> Option<Result<::builder::SyncAnswer, ::watch_sync::WatchSyncError>> {
         None
     }
 
@@ -127,7 +127,7 @@ pub trait ProjectBuilder: Send + Sync {
         &self,
         root: &Path,
         folder: Option<&str>,
-    ) -> Option<Result<Option<::builder::SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    ) -> Option<Result<::builder::SyncAnswer, ::watch_sync::WatchSyncError>> {
         folder.is_none().then(|| self.sync(root)).flatten()
     }
 
