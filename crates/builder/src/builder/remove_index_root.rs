@@ -1,17 +1,12 @@
-//! `remove_index_root`: the `removeIndex` request, the user's explicit removal of a root's index (`uninit`).
-//! It needs the zone's real builder and index, so it has no sibling test: proved in
-//! crates/tessera/tests/sync/builder_index_requests.rs by
-//! zit_remove_index_under_a_held_root_releases_it_and_removes_the_index, zit_remove_releases_named_folder_locks,
-//! zit_remove_refuses_foreign_writer and zit_remove_refuses_foreign_rebuild.
-
 use std::io;
 use std::path::Path;
 
 use super::hold_key::HoldKey;
+use super::queue_place_of::queue_place_of;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
-use super::REBUILD_IN_PROGRESS_MESSAGE;
+use super::{QueuePlace, REBUILD_IN_PROGRESS_MESSAGE};
 use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in};
 use crate::registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement, SettleOutcome};
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -19,28 +14,14 @@ use ::shared::git::canonical_path;
 use ::store::location::{index_dir_in, remove_directory_in};
 use ::watch_sync::WatchSyncError;
 
-/// Lets go of `root`'s (canonical) index in `folder` (None: the default folder) and deletes that data folder,
-/// answering whether there was one (an entry in its place counts, measured before anything is taken); the root's
-/// indexes in other folders, and their holds, are left as they are, and so is its registry record for a named folder:
-/// that record serves every folder of the root, so the default folder's registration (and its layer) outlives a named
-/// folder's removal. The user asked, so there is no liveness judgement (unlike `registry::tear_down_root`, which keeps
-/// a live root). Under one service lock: a root whose build is under way here (`building`) is `LockUnavailable`
-/// ("a build of <root> is under way"), one another process's rebuild holds (`rebuild.pid`) is `LockUnavailable` with
-/// `REBUILD_IN_PROGRESS_MESSAGE`, and otherwise its key is put in `building` for the removal, so no `ensure` holds
-/// it meanwhile, and taken out (and announced) at the end whatever happens. When the data folder exists, its
-/// `writer.pid` is taken in mode `uninit` (`take_writer_in`; this process's own hold's record counts as taken) before
-/// anything is let go: another live process's is `LockUnavailable` with host_lock's held-writer message and an error
-/// is `Failed`, both with nothing deleted. The hold is then released keeping that `writer.pid` (`release_hold`), the
-/// folder deleted, and `writer.pid` freed after (when the deletion left it). With no data folder nothing is taken and
-/// the release frees the hold's `writer.pid`. An index still open elsewhere is logged and the removal goes on. In the
-/// default folder, a registered root's folder is deleted under its record lock and its record removed with it
-/// (`settle_project_if_unchanged`), as the teardown does; a record changed meanwhile is kept and the folder deleted
-/// anyway. A deletion error is `Failed` ("could not remove the index of <root>: <error>").
 pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Option<&str>) -> Result<bool, WatchSyncError> {
     let root = canonical_path(Path::new(root));
     let key = HoldKey::of(&root, folder);
     let name = &key.root;
     let folder = key.folder.as_deref();
+    if matches!(queue_place_of(shared, name, folder), QueuePlace::Queued { .. }) {
+        return Err(WatchSyncError::NotHeld(format!("{name} is queued; the index builder does not hold it yet")));
+    }
     let data_folder = index_folder(folder);
     let existed = std::fs::symlink_metadata(index_dir_in(&root, data_folder.as_deref())).is_ok();
     {

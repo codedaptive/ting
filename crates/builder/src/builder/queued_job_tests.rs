@@ -41,7 +41,7 @@ mod integration {
     fn zit_only_a_waiting_overlay_open_has_a_layer_build_place() {
         let base = repo("queued-open-base");
         for (name, overlay, running, expected) in [
-            ("overlay", true, false, QueuePlace::Queued { jobs_ahead: 0 }),
+            ("overlay", true, false, QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 0 }),
             ("running", true, true, QueuePlace::NotQueued),
             ("ordinary", false, false, QueuePlace::NotQueued),
         ] {
