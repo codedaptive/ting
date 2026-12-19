@@ -2,18 +2,41 @@ use std::path::Path;
 
 use super::count_change_core::count_change_core;
 use super::left_out_paths::left_out_paths;
-use super::PendingChangeCounts;
+use super::{count_layer_changes, read_layer_scope, PendingChangeCounts, ScopeVerdict};
+use ::shared::git::default_vcs;
 use ::source_files::ScanConfig;
+#[cfg(test)]
 use ::store::IndexRead;
 use ::store::StoreError;
+#[cfg(test)]
 use ::store::SyncReads;
 
-pub fn count_changes_since_index<R: IndexRead + SyncReads + ?Sized>(
+pub fn count_changes_since_index(
     root: &Path,
-    reader: &R,
+    reader: &::store::Store,
     scan: &ScanConfig,
 ) -> Result<PendingChangeCounts, StoreError> {
-    let left_out = left_out_paths(&::shared::git::default_vcs(), root);
+    let vcs = default_vcs();
+    if let Some(layer) = read_layer_scope(reader, &vcs, root)? {
+        let scope = std::cell::LazyCell::new(|| ::source_files::build_scope_ignore(root, scan, None));
+        let in_scope = |path: &str| {
+            ScopeVerdict::of(path, root, Some(&scan.overrides), &scope) == ScopeVerdict::InScope
+        };
+        if let Some(counts) = count_layer_changes(
+            root,
+            &vcs,
+            &layer,
+            &mut |path| reader.file_by_path(path),
+            &in_scope,
+            &|| match crate::Vcs::is_sparse(&vcs, root) {
+                Ok(false) => std::collections::HashSet::new(),
+                _ => left_out_paths(&vcs, root),
+            },
+        )? {
+            return Ok(counts);
+        }
+    }
+    let left_out = left_out_paths(&vcs, root);
     count_change_core(root, reader, scan, &left_out, |_| Ok(()))
 }
 
