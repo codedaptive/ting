@@ -24,6 +24,7 @@ fn write_index(db: &Path) {
         errors: None,
         generated: Some(false),
         test_level: None,
+        reads_env: None,
     }];
     let batch = StoreBatch {
         nodes: &nodes,

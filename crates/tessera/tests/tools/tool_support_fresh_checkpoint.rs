@@ -62,6 +62,7 @@ mod integration {
                 errors: None,
                 test_level: None,
                 generated: Some(false),
+                reads_env: None,
             }];
             let batch = ::store::StoreBatch { files: &files, ..::store::StoreBatch::default() };
             if finish_then_begin {
