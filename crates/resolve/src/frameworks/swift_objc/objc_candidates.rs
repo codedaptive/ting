@@ -56,17 +56,7 @@ pub(super) fn objc_candidates(
     ctx: &dyn ResolutionContext,
     framework: &SwiftObjcFramework,
 ) -> Vec<Node> {
-    // The cache holds one ordered method snapshot and its map. ResolutionContext has no stable identity,
-    // so enumerate methods on every lookup and rebuild the map when the snapshot differs, as when the context changes.
-    // The fork keeps one WeakMap entry per context and builds it once (swift-objc.ts:42-53, 116-141).
-    // Answers are the same.
-    let mut methods: Vec<Node> = ctx
-        .get_all_files()
-        .into_iter()
-        .flat_map(|file| ctx.get_nodes_in_file(&file))
-        .filter(|node| node.language == Language::Objc && node.kind == NodeKind::Method)
-        .collect();
-    // Stable sorting retains index query order when both source coordinates tie.
+    let mut methods = ctx.get_nodes_by_language_and_kind(Language::Objc, NodeKind::Method);
     methods.sort_by(|a, b| {
         a.file_path
             .cmp(&b.file_path)
@@ -77,8 +67,8 @@ pub(super) fn objc_candidates(
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     if cache.0 != methods {
-        // Build before replacing so the cache always holds a complete snapshot/map pair.
-        *cache = (methods.clone(), build_objc_map(&methods));
+        let map = build_objc_map(&methods);
+        *cache = (methods, map);
     }
     cache.1.get(name).cloned().unwrap_or_default()
 }
