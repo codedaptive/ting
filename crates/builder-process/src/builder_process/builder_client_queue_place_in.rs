@@ -1,16 +1,12 @@
-use super::client_rpc::client_rpc;
+use std::time::Instant;
+
+use super::client_rpc::SNAPSHOT_TIMEOUT;
 use super::BuilderClient;
-use ::builder::{BuilderRequest, QueuePlace};
+use ::builder::QueuePlace;
 use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
     pub fn queue_place_in(&self, root: &str, folder: Option<&str>) -> Result<QueuePlace, WatchSyncError> {
-        client_rpc(
-            &self.shared,
-            |id| BuilderRequest::QueuePlace { id, root: root.to_string(), folder: folder.map(str::to_string) },
-            Some(super::client_rpc::SNAPSHOT_TIMEOUT),
-        )?
-        .and_then(|result| serde_json::from_value(result).ok())
-        .ok_or_else(|| WatchSyncError::Failed("the index builder's queue place reply is not a queue place".into()))
+        self.queue_place_by(root, folder, Instant::now() + SNAPSHOT_TIMEOUT)
     }
 }
