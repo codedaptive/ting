@@ -43,15 +43,14 @@ fn zit_a_path_reverted_to_base_content_leaves_the_layer_and_its_referrer_binds_t
         None,
     )
     .unwrap();
-    let base_reader = Store::open_reader(base.path()).unwrap();
     let base_hash = base.file_by_path("p.rs").unwrap().unwrap().content_hash;
     write(&worktree, "p.rs", "pub fn other() {}\npub fn target() {}\n");
-    assert!(sync_current_overlay(&handle, &base_reader, &vcs, &worktree, None, &opts).unwrap().success);
+    assert!(sync_current_overlay(&handle, &vcs, &worktree, None, &opts).unwrap().success);
     assert!(handle.held_paths().unwrap().contains("p.rs"));
     assert_ne!(handle.file_by_path("p.rs").unwrap().unwrap().content_hash, base_hash);
 
     git(&worktree, &["checkout", "--", "p.rs"]);
-    assert!(sync_current_overlay(&handle, &base_reader, &vcs, &worktree, None, &opts).unwrap().success);
+    assert!(sync_current_overlay(&handle, &vcs, &worktree, None, &opts).unwrap().success);
     let held = handle.held_paths().unwrap();
     assert!(!held.contains("p.rs"));
     assert!(held.contains("r.rs"));
