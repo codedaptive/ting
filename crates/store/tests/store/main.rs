@@ -19,6 +19,7 @@ mod search_reads;
 mod search_terms_rows;
 mod search_terms_schema;
 mod status_reader;
+mod stacked_hidden_totals;
 mod sync_writes;
 mod temp_dir;
 mod tools_reads;

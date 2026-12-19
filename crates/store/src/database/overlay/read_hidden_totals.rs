@@ -1,13 +1,15 @@
+use std::collections::BTreeMap;
 use std::str::FromStr;
 
 use persistence_kit::{RowStore, TypedValue};
 
+use super::hidden_stamp::HiddenStamp;
 use super::hidden_totals::HiddenTotals;
 use crate::row::RowError;
 use crate::StoreError;
 
-pub(super) fn read_hidden_totals(rows: &dyn RowStore) -> Result<Option<(u64, u64, HiddenTotals)>, StoreError> {
-    let mut stamp = None;
+pub(super) fn read_hidden_totals(rows: &dyn RowStore) -> Result<Option<(HiddenStamp, HiddenTotals)>, StoreError> {
+    let mut stamp = BTreeMap::new();
     let mut totals = HiddenTotals::default();
     let stored = rows.query_projected("hidden_totals", &["class", "name", "count"], None, &[], None, None)
         .map_err(StoreError::Kit)?;
@@ -18,13 +20,7 @@ pub(super) fn read_hidden_totals(rows: &dyn RowStore) -> Result<Option<(u64, u64
             };
         match class.as_str() {
             "stamp" => {
-                let stamp = stamp.get_or_insert((0, 0));
-                let value = u64::from_ne_bytes(count.to_ne_bytes());
-                match name.as_str() {
-                    "pin" => stamp.0 = value,
-                    "content" => stamp.1 = value,
-                    _ => return Ok(None),
-                }
+                stamp.insert(name.clone(), u64::from_ne_bytes(count.to_ne_bytes()));
             }
             "pending" => totals.pending = *count,
             "node" => *totals.nodes.entry(key(name)?).or_default() = *count,
@@ -35,7 +31,16 @@ pub(super) fn read_hidden_totals(rows: &dyn RowStore) -> Result<Option<(u64, u64
             _ => return Ok(None),
         }
     }
-    Ok(stamp.map(|(pin, content)| (pin, content, totals)))
+    Ok(decode_stamp(stamp).map(|stamp| (stamp, totals)))
+}
+
+fn decode_stamp(mut rows: BTreeMap<String, u64>) -> Option<HiddenStamp> {
+    let content = rows.remove("content")?;
+    let mut chain = vec![rows.remove("pin")?];
+    for i in 1..=rows.len() {
+        chain.push(rows.remove(&format!("below{i}"))?);
+    }
+    Some(HiddenStamp { content, chain })
 }
 
 fn key<K: FromStr>(name: &str) -> Result<K, StoreError> {

@@ -3,13 +3,13 @@ use std::collections::BTreeMap;
 use persistence_kit::{RowStore, TypedValue};
 
 use super::clear_hidden_totals::clear_hidden_totals;
+use super::hidden_stamp::HiddenStamp;
 use super::hidden_totals::HiddenTotals;
 use crate::StoreError;
 
 pub(super) fn write_hidden_totals(
     rows: &dyn RowStore,
-    pin: u64,
-    content: u64,
+    stamp: &HiddenStamp,
     totals: &HiddenTotals,
 ) -> Result<(), StoreError> {
     clear_hidden_totals(rows)?;
@@ -23,8 +23,11 @@ pub(super) fn write_hidden_totals(
         }
         Ok(())
     };
-    insert("stamp", "pin", i64::from_ne_bytes(pin.to_ne_bytes()))?;
-    insert("stamp", "content", i64::from_ne_bytes(content.to_ne_bytes()))?;
+    insert("stamp", "pin", i64::from_ne_bytes(stamp.chain[0].to_ne_bytes()))?;
+    insert("stamp", "content", i64::from_ne_bytes(stamp.content.to_ne_bytes()))?;
+    for (i, revision) in stamp.chain.iter().enumerate().skip(1) {
+        insert("stamp", &format!("below{i}"), i64::from_ne_bytes(revision.to_ne_bytes()))?;
+    }
     insert("pending", "", totals.pending)?;
     for (kind, &count) in &totals.nodes {
         insert("node", kind.as_str(), count)?;

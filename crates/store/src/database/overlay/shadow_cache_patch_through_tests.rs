@@ -21,14 +21,14 @@ fn patch_through_builds_only_for_uncovered_reads() {
             builds.set(builds.get() + 1);
             Ok(ShadowedReads::new(Default::default(), Vec::new(), Default::default(), Default::default()))
         };
-        let mut current = cache.get_or_build((Some(1), 1), build).unwrap();
+        let mut current = cache.get_or_build((vec![1], 1), build).unwrap();
         for revision in 1..=writes {
             let reader = (case == "reader").then(|| Arc::clone(&current));
-            let next = (Some(1), revision + 1);
+            let next = (vec![1], revision + 1);
             let result = cache.patch_through(
                 current,
                 |_| if case == "rollback" { Err(StoreError::ReadOnly) } else { Ok(revision) },
-                || (case != "foreign commit").then_some(next),
+                || (case != "foreign commit").then_some(next.clone()),
                 || Ok(|mut owned: ShadowedReads| {
                     patches += 1;
                     owned.paths.insert(revision.to_string());
@@ -37,11 +37,11 @@ fn patch_through_builds_only_for_uncovered_reads() {
             );
             if case == "rollback" {
                 assert!(matches!(result, Err(StoreError::ReadOnly)));
-                assert!(cache.hit((Some(1), revision)).is_none());
+                assert!(cache.hit(&(vec![1], revision)).is_none());
             } else {
                 assert_eq!(result.unwrap(), revision);
             }
-            let key = if case == "rollback" { (Some(1), revision) } else { next };
+            let key = if case == "rollback" { (vec![1], revision) } else { next };
             current = cache.get_or_build(key, build).unwrap();
             assert_eq!(builds.get(), expected_builds, "{case} at {revision}");
             if let Some(reader) = reader {

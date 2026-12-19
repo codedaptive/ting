@@ -1,6 +1,6 @@
 use std::sync::{Mutex, MutexGuard};
 
-use super::shadow_cache::ShadowKey;
+use super::shadow_cache::{is_older, ShadowKey};
 use crate::database::base::store_error::StoreError;
 
 pub(in crate::database) struct KeyedMemo<T: Clone> {
@@ -28,7 +28,7 @@ impl<T: Clone> KeyedMemo<T> {
         let mut slot = self.slot();
         match &*slot {
             Some((cached, value)) if *cached == key => Ok(value.clone()),
-            Some((cached, _)) if (cached.1, cached.0) > (key.1, key.0) => Ok(built),
+            Some((cached, _)) if is_older(&key, cached) => Ok(built),
             _ => {
                 *slot = Some((key, built.clone()));
                 Ok(built)

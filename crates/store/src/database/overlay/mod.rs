@@ -2,7 +2,14 @@ mod base_pin;
 mod base_references_from_nodes;
 mod belongs_to_base;
 mod clear_overlay_removing;
+pub(in crate::database) mod content_chain;
 mod content_paths;
+mod layered_content_chain;
+#[cfg(test)]
+mod layered_content_chain_tests;
+mod store_content_chain;
+#[cfg(test)]
+mod store_content_chain_tests;
 mod copy_base_key_groups;
 mod copy_base_references;
 mod copy_base_rows;
@@ -43,6 +50,7 @@ mod remaining;
 mod merged_hidden_graph;
 #[cfg(test)]
 mod merged_hidden_graph_tests;
+mod hidden_stamp;
 mod read_hidden_totals;
 mod write_hidden_totals;
 #[cfg(test)]
@@ -51,6 +59,8 @@ mod layered_full_hidden_totals;
 #[cfg(test)]
 mod layered_full_hidden_totals_tests;
 mod layered_stored_hidden_totals;
+#[cfg(test)]
+mod layered_stored_hidden_totals_tests;
 mod delta_edges;
 mod delta_paths;
 mod delta_pending;

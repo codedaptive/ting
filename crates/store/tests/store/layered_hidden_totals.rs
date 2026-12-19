@@ -45,8 +45,9 @@ fn check_stacked(layer: LayeredStore, base_path: &Path, layers: &[PathBuf], expe
     assert_eq!((first.0.nodes, first.0.files), (expected_nodes, expected_files));
     drop(layer);
     let db = Connection::open(layers.last().unwrap()).unwrap();
-    let stamps: i64 = db.query_row("SELECT count(*) FROM hidden_totals WHERE class = 'stamp' AND name IN ('pin', 'content')", [], |row| row.get(0)).unwrap();
-    assert_eq!(stamps, 0);
+    let stamps: i64 = db.query_row("SELECT count(*) FROM hidden_totals WHERE class = 'stamp' AND name IN ('pin', 'content', 'below1')", [], |row| row.get(0)).unwrap();
+    assert_eq!(stamps, 3);
+    db.execute("DELETE FROM hidden_totals", []).unwrap();
     drop(db);
     let reopened = open_stack(base_path, layers);
     let second = (reopened.counts().unwrap(), reopened.node_kind_counts().unwrap(), reopened.edge_kind_counts().unwrap(), reopened.file_language_counts().unwrap(), reopened.parsed_file_counts().unwrap());
@@ -207,6 +208,15 @@ fn layered_hidden_totals_stacked_pin_catch_up() {
     let counts = top.counts().unwrap();
     assert_eq!((counts.nodes, counts.files, counts.edges), (4, 4, 1));
     assert_eq!(top.edge_kind_counts().unwrap(), vec![(::shared::EdgeKind::Calls, 1)]);
+    let stale = (top.counts().unwrap(), top.node_kind_counts().unwrap(), top.edge_kind_counts().unwrap(), top.file_language_counts().unwrap(), top.parsed_file_counts().unwrap());
+    drop(top);
+    let db = Connection::open(&paths[1]).unwrap();
+    db.execute("DELETE FROM hidden_totals", []).unwrap();
+    drop(db);
+    let top = open_stack(&dir.index(), &paths);
+    let fallback = (top.counts().unwrap(), top.node_kind_counts().unwrap(), top.edge_kind_counts().unwrap(), top.file_language_counts().unwrap(), top.parsed_file_counts().unwrap());
+    assert_eq!(stale, fallback);
+    top.write_batch_pinned(&StoreBatch::default(), middle_revision).unwrap();
     check_stacked(top, &dir.index(), &paths, 4, 4);
     let middle = open_stack(&dir.index(), &paths[..1]);
     check(middle, &dir.index(), &paths[..1], 4);

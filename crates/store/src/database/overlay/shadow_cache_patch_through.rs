@@ -24,7 +24,7 @@ impl ShadowCache {
         let Some(key) = settled() else {
             return Ok(result);
         };
-        if self.hit(key).is_none() {
+        if self.hit(&key).is_none() {
             let owned = Arc::try_unwrap(shadow).unwrap_or_else(|shared| copy_shadow(&shared));
             if let Ok(patched) = patch(owned) {
                 self.keep(key, Arc::new(patched));

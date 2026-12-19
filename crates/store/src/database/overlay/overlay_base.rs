@@ -1,4 +1,5 @@
 use super::base_references_from_nodes::BaseReferencesFromNodes;
+use super::content_chain::ContentChain;
 use super::counts_at::CountsAt;
 use super::failed_parse_count_at::FailedParseCountAt;
 use super::failed_references_base::FailedReferencesBase;
@@ -21,6 +22,7 @@ pub trait OverlayBase:
     + LayerDepth
     + LayeredRowIds
     + LayerPendingReferences
+    + ContentChain
     + LayerStamps
     + TopLevelSignatureNodes
     + CountsAt

@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use super::hidden_stamp::HiddenStamp;
 use super::hidden_totals::HiddenTotals;
 use super::layered_store::LayeredStore;
 use super::overlay_base::OverlayBase;
@@ -21,7 +22,8 @@ impl LayeredStore {
                 path: overlay_path.to_path_buf(),
             });
         }
-        let pin = base.content_revision()?;
+        let chain = base.content_chain()?;
+        let pin = chain[0];
         let overlay = Store::open_writer(overlay_path)?;
         clear_search_counts_pending(overlay.rows().as_ref())?;
         let now = now_millis();
@@ -29,10 +31,7 @@ impl LayeredStore {
         overlay.write_transaction_settled(
             |rows| upsert_metadata(rows, BASE_CONTENT_REVISION_KEY, &pin.to_string(), now),
             |rows, _, content| {
-                if base.layer_depth() == 0 {
-                    write_hidden_totals(rows, pin, content, &HiddenTotals::default())?;
-                }
-                Ok(())
+                write_hidden_totals(rows, &HiddenStamp { content, chain }, &HiddenTotals::default())
             },
         )?;
         Ok(LayeredStore::new(overlay, base))
