@@ -1,14 +1,12 @@
-//! `CheckpointCliCommand`: the `checkpoint` command answered in the machine server (server spec rules 39 and 40).
-
 use super::{
     checkpoint_args::CheckpointArgs, failed::failed, fresh_checkpoint::fresh_checkpoint,
     parse_checkpoint_args::parse_checkpoint_args, print_checkpoint::print_checkpoint,
     resolve_fresh_settle_timeout_ms::resolve_fresh_settle_timeout_ms, settle_fresh_sync::settle_fresh_sync,
 };
 use crate::nav_commands::support::warn_rebuild_in_progress;
-use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
+use ::cli_support::{write_building_answer, GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::repo_state::Vcs;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError, QueuePlace};
 use ::shared::git::default_vcs;
 use ::store::StateRead;
 use ::tool_support::checkpoint::{
@@ -75,7 +73,14 @@ fn print_answer(
     }
     let (read, settled) = match checkpoint_read(call, project, args.fresh) {
         Ok(read) => read,
-        Err(why) => return failed(glyphs, err, &why),
+        Err(why) => {
+            let place = match call.fresh_sync.as_deref().and_then(|sync| sync.queued_place()) {
+                Some(QueuePlace::Queued { jobs_ahead }) => Some(jobs_ahead),
+                Some(QueuePlace::Running) => None,
+                _ => return failed(glyphs, err, &why),
+            };
+            return write_building_answer(&call.index_root, place, args.json, out).unwrap_or(1);
+        }
     };
     let code = print_checkpoint(&read, args, out, err).unwrap_or_else(|message| failed(glyphs, err, &message));
     if let Some(settled) = settled {
