@@ -1,6 +1,14 @@
 # Architecture decision records
 
-An ADR records why and when the spec changed: the date of the decision, who made it, which document and section changed, why, and what followed. The spec says what to build. Nothing is built from an ADR, and an ADR is never cited for what to do: cite the spec. A new decision gets one new ADR, numbered next in order, in the same change that updates the spec. ADRs 0001 to 0026 were written on 2026-11-28 and are numbered by the date of the original decision.
+An ADR records why and when the spec changed: the date of the decision, who made it, which document and section changed, why, and what followed. The spec says what to build. Nothing is built from an ADR, and an ADR is never cited for what to do: cite the spec. ADRs 0001 to 0026 were written on 2026-11-28 and are numbered by the date of the original decision.
+
+From 2026-12-19 (Bob, through creator, #29027):
+- **Only a decision that changes what a user sees gets an ADR:** a new behaviour, a new option, or a changed exit or output. It comes in the same change that updates the spec.
+- **A corner case the spec does not cover** is a plain edit of the spec text, with no ADR.
+- **A workaround is a WAR, not an ADR.** A workaround is anything that bypasses or loosens behaviour to get something working, such as turning a failure into keep, skip, drop or exit 0.
+  - A WAR says what it works around and why, what could go wrong while it stays in, the proper fix and its owner, and the files that implement it.
+  - It is retired when its proper fix lands as the ADR with the same number: ADR-0023 resolves WAR-0023.
+- **ADRs and WARs share one number sequence,** each taking the next number in order.
 
 - [0001](0001-kernel-differences-are-not-parity-failures.md) (2026-10-31): Kernel-only differences do not fail parity.
 - [0002](0002-own-database-format.md) (2026-10-31): Tessera uses its own database format, built on PersistenceKit.
