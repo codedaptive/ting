@@ -151,7 +151,7 @@ fn zit_layer_cold_build_waits_for_its_unfinished_base() {
                 assert_eq!(value["ok"], false);
                 assert_eq!(value["errorName"], "NotHeldError");
                 let note = value["error"].as_str().unwrap();
-                assert!(note.contains(&format!("Ting is building the index for {layer_root}")), "{note}");
+                assert_eq!(note, format!("{layer_root} is not held by the index builder"));
                 break;
             }
         }
