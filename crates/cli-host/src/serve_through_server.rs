@@ -13,6 +13,7 @@ use ::server_host::protocol::Session;
 use ::server_host::proxy::parse_daemon_retry;
 use ::server_host::proxy::parse_host_ppid;
 use ::server_host::proxy::run_proxy;
+use ::server_host::proxy::HeldPort;
 use ::server_host::proxy::ProxyLink;
 use std::io::{BufRead, Write};
 use std::path::Path;
@@ -50,7 +51,7 @@ pub fn serve_through_server(
     install_liveness_watchdog(env, move || beat.heartbeat());
     let version = env!("CARGO_PKG_VERSION");
     let connect = move || {
-        reach_or_start_server(&state, version, &hello_line, true).map_err(|f| f.to_string())
+        reach_or_start_server(&state, version, &hello_line, true, HeldPort::RetrySocket).map_err(|f| f.to_string())
     };
     let retry = parse_daemon_retry(env.daemon_retry.as_deref(), env.daemon_retry_max.as_deref());
     run_proxy(link, connect, retry, input)
