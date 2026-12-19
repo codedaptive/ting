@@ -115,7 +115,7 @@ fn ordered_json_has_mismatch_object_timestamp_and_no_sidecar_label() {
     let mut f = facts();
     f.mismatch = Some(WorktreeIndexMismatch { worktree_root: "/work".into(), index_root: "/repo".into() });
     f.last_indexed_ms = Some(0);
-    f.search_sidecar = false;
+    f.search_sidecar_present = false;
     f.rebuild_in_progress = true;
     f.pending_refs = 7;
     f.changes = PendingChangeCounts { added: 1, modified: 2, removed: 3 };
