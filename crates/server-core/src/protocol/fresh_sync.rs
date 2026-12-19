@@ -21,6 +21,10 @@ pub trait FreshSync: Send + Sync {
         None
     }
 
+    fn nothing_pending(&self, _root: &Path) -> bool {
+        false
+    }
+
     /// Sync `root`, returning by `within` when the handle can race its sync against that bound; the answer is
     /// `sync_now`'s. The default, for a handle that cannot race its sync, is `sync_now`, which waits for it.
     fn sync_within(&self, root: &Path, _within: Duration) -> Result<usize, FreshSyncError> {
