@@ -77,6 +77,8 @@ pub use stat_index::stat_index;
 pub use with_indexed_project::with_indexed_project;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_project;
+#[cfg(any(test, feature = "test-support"))]
+mod indexed_project_pooled_search_readers;
 #[cfg(test)]
 mod indexed_project_db_path_tests;
 #[cfg(test)]
