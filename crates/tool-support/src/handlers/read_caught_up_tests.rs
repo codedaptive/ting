@@ -38,7 +38,6 @@ fn project(label: &str, on_disk: &str) -> (TestProject, FileRecord) {
 #[test]
 fn read_caught_up_catch_up_rows_and_stale_fallback() {
     let rows = [
-        // (name, disk text, lent sync that catches up?, syncs asked, answer)
         ("stale with a sync: caught up, second read answered", "fn a() { edited }\n", Some(true), 1,
          "read 2\n\nIndex: no revision write 1"),
         ("stale with no sync: first read answered stale", "fn a() { edited }\n", None, 0,
@@ -57,7 +56,7 @@ fn read_caught_up_catch_up_rows_and_stale_fallback() {
             reads += 1;
             OneStateAnswer::Answer { body: format!("read {reads}"), tail: String::new(), completeness: None, used: vec![record.clone()] }
         }) {
-            Ok((outcome, stale)) => one_state_text(outcome, &stale),
+            Ok((outcome, stale, _)) => one_state_text(outcome, &stale),
             Err(failure) => failure,
         };
         assert_eq!(result.content[0].text, expected, "{name}");

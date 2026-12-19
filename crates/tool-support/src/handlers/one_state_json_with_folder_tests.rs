@@ -64,12 +64,10 @@ fn one_state_json_with_folder_puts_folder_revision_right_after_index_state() {
     ];
     for (name, moved, stale, expected) in rows {
         let stale: Vec<String> = stale.into_iter().map(str::to_string).collect();
-        assert_eq!(one_state_json_with_folder(read(), &stale, moved.as_ref()).content[0].text, expected, "{name}");
+        assert_eq!(one_state_json_with_folder(read(), &stale, moved.as_ref(), 0).content[0].text, expected, "{name}");
     }
 }
 
-/// An unsettled read has no answer object of its own, so it is its own setup: `unsettled_json`'s object, with
-/// `folderRevision` right after `indexState` when the folder moved, and unchanged when it did not.
 #[test]
 fn one_state_json_with_folder_names_the_folder_on_an_unsettled_read() {
     let moved = |head: Option<&str>| Some(RevisionMove { recorded: "pin".to_string(), head: head.map(str::to_string) });
@@ -83,7 +81,7 @@ fn one_state_json_with_folder_names_the_folder_on_an_unsettled_read() {
             StateRead::Read { states, .. } | StateRead::Unsettled { states } => states,
         };
         let plain = unsettled_json(&states);
-        let text = one_state_json_with_folder(StateRead::Unsettled { states }, &[], moved.as_ref()).content[0].text.clone();
+        let text = one_state_json_with_folder(StateRead::Unsettled { states }, &[], moved.as_ref(), 0).content[0].text.clone();
         let Some(folder) = folder else {
             assert_eq!(text, plain, "{name}");
             continue;
