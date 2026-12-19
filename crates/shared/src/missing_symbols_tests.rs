@@ -26,6 +26,7 @@ fn file(language: Language, node_count: u32, errors: Option<Vec<ExtractionError>
         errors,
         test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

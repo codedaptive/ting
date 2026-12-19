@@ -6,7 +6,7 @@ use super::extraction_error::ExtractionError;
 use super::language::Language;
 
 /// Metadata about a tracked file. Times are milliseconds since the epoch.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FileRecord {
     /// File path relative to the project root.
@@ -35,6 +35,8 @@ pub struct FileRecord {
     /// `Some(true)` or `Some(false)` (a written `None` reads back as `Some(false)`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub generated: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reads_env: Option<bool>,
 }
 
 impl FileRecord {
