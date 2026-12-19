@@ -2,7 +2,6 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use ::graph::graph::store_reader::StoreGraph;
-use ::search::search::corpus::SearchReader;
 use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
 use ::search::search::scoring::derive_project_name_tokens;
@@ -10,6 +9,7 @@ use ::store::Store;
 
 use super::database_open_error::database_open_error;
 use super::indexed_project::IndexedProject;
+use super::shared_search_pool::shared_search_pool;
 use super::stat_index::stat_index;
 use super::store_readers::STORE_READERS;
 
@@ -20,21 +20,18 @@ impl IndexedProject {
         let first = open()?;
         let rest = (1..STORE_READERS).map(|_| open()).collect::<Result<_, _>>()?;
         let graph = StoreGraph::from_stores(first, rest);
-        let search = SearchReader::open_current(&db_path, graph.store())
-            .ok()
-            .flatten();
         let search_options = SearchOptions {
             project_name_tokens: Some(derive_project_name_tokens(&root)),
             ..SearchOptions::default()
         };
         Ok(IndexedProject {
             root,
+            search: shared_search_pool(&db_path),
             search_path: db_path.clone(),
             db_path,
             graph,
             base: None,
             layer_ids: Mutex::new(None),
-            search: Mutex::new(search.into_iter().collect()),
             catalog: Mutex::new(Arc::new(NodeCatalog::default())),
             #[cfg(any(test, feature = "test-support"))]
             read_probe: std::sync::OnceLock::new(),
