@@ -33,7 +33,7 @@ pub fn sync_current_overlay(
 ) -> Result<SyncResult, OverlayError> {
     if handle.own_completion().map_err(OverlayError::Store)? != IndexCompletion::Complete {
         let base = base_revision(handle)?;
-        return sync_overlay(handle, vcs, root, &base, options, &mut |_| {}, None);
+        return sync_overlay(handle, vcs, root, &base, options, &mut |_| {}, None, false);
     }
     let held = read_held_paths(handle, root);
     let recorded = |key| {

@@ -62,6 +62,11 @@ mod maintenance_root;
 mod new_job_id;
 mod next_stamp;
 mod open_kit;
+const JOB_STARTS: &str = "builder_job_starts";
+mod orphan_faults;
+#[cfg(test)]
+mod orphan_faults_tests;
+mod builder_queue_take_orphans;
 mod pick_next;
 mod queue_clock;
 mod queue_state;

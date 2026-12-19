@@ -13,7 +13,10 @@ pub(super) const DISPATCHER: &str = "tessera-builder-jobs";
 impl BuilderService {
 
     pub fn start(options: BuilderServiceOptions) -> Result<BuilderService, BuilderQueueError> {
-        let queue = BuilderQueue::open(&options.state_dir, options.clock.clone())?;
+        let mut queue = BuilderQueue::open(&options.state_dir, options.clock.clone())?;
+        for fault in queue.take_orphans() {
+            options.fault_log.record(&fault);
+        }
         let shared = Arc::new(ServiceShared::new(options, ServiceState::new(queue)));
         let spawn = |name: &str, body: fn(Arc<ServiceShared>)| {
             let shared = shared.clone();
