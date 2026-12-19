@@ -33,8 +33,8 @@ fn each_builder_outcome_becomes_its_reply() {
         (
             "not held, queued",
             Some(Err(WatchSyncError::NotHeld("x".into()))),
-            || Some(QueuePlace::Queued { jobs_ahead: 3 }),
-            Ok(json!({"routed":true,"result":{"building":true,"queuePlace":3}})),
+            || Some(QueuePlace::Queued { jobs_ahead: 3, cold_builds_ahead: 1 }),
+            Ok(json!({"routed":true,"result":{"building":true,"queuePlace":3,"coldBuildsAhead":1}})),
         ),
         (
             "not held, running",

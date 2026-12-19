@@ -8,7 +8,7 @@ use server_core::protocol::{LayerState::*, QueuePlace};
 fn layer_build_text_and_json() {
     for (state, place, line, build) in [
         (Queued, None, "Layer build: queued", json!({"state":"queued"})),
-        (Queued, Some(QueuePlace::Queued { jobs_ahead: 1 }), "Layer build: queued, 1 job ahead",
+        (Queued, Some(QueuePlace::Queued { jobs_ahead: 1, cold_builds_ahead: 0 }), "Layer build: queued, 1 job ahead",
             json!({"state":"queued","queuePlace":1})),
         (Running, None, "Layer build: building", json!({"state":"running"})),
         (Built, None, "Layer build: built", json!({"state":"built"})),

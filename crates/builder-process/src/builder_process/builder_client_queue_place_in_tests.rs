@@ -10,7 +10,11 @@ mod integration {
     #[test]
     fn queue_place_in_queries_the_named_folder_and_decodes_the_place() {
         let rows = [
-            (r#"{"place":"queued","jobsAhead":6}"#, Ok(QueuePlace::Queued { jobs_ahead: 6 })),
+            (r#"{"place":"queued","jobsAhead":6}"#, Ok(QueuePlace::Queued { jobs_ahead: 6, cold_builds_ahead: 0 })),
+            (
+                r#"{"place":"queued","jobsAhead":1,"coldBuildsAhead":2}"#,
+                Ok(QueuePlace::Queued { jobs_ahead: 1, cold_builds_ahead: 2 }),
+            ),
             (r#"{"place":"running"}"#, Ok(QueuePlace::Running)),
             (r#"{"place":"notQueued"}"#, Ok(QueuePlace::NotQueued)),
             (r#"{"place":"olderFormat"}"#, Ok(QueuePlace::OlderFormat)),
