@@ -579,6 +579,20 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
     - A change to what the crate answers is a change to this rule. Jin links it at a Ting release and moves to a
       newer one when it chooses.
 
+## Environment use, for Jin (accepted, not built)
+
+75. **Ting marks each file that reads an environment variable** (Bob, 2026-12-19, through Director-Jin and creator
+    #29030: "Ting makes a best-effort source scan for environment-variable use, flags each file that reads one, and
+    exposes that flag to Jin"; #29071: option B, "approved for Ting's cleanup branch after the working release
+    ships"). Accepted, not built: no lane builds it until an order names it, on the cleanup branch.
+    - **The flag.** When it extracts a source file, Ting scans it, as best it can, for a read of an environment
+      variable, and records whether it found one. `files -j` gives the flag on each file's entry.
+    - **No new reach.** Jin runs every test whose file is flagged, and every test that reaches a flagged file through
+      its dependencies. It finds the second kind with `affected` on the flagged files (rule 48), so Ting adds no reach
+      of its own.
+    - What counts as a read in each language, the flag's JSON key, and whether the text form of `files` shows it are
+      settled when the order is written.
+
 ## Tool faults
 
 74. **Ting logs each of its tool faults** (Bob, house rule 3, creator #27986: "Every tool fault is logged
