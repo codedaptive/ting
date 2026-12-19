@@ -24,7 +24,7 @@ impl ProjectBuilder for RecordingBuilder {
         Some(Ok(None))
     }
 
-    fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> {
+    fn queue_place_in(&self, _: &Path, _: Option<&str>, _ask: bool) -> Option<QueuePlace> {
         Some(QueuePlace::Running)
     }
 

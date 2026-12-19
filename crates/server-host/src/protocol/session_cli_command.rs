@@ -9,7 +9,7 @@ use super::status_builder_reads::status_builder_reads;
 use super::system_clock::SystemClock;
 use ::server_core::protocol::AnswerKind;
 use super::{CallReadiness, Session};
-use crate::builder::BuilderFreshSync;
+use crate::builder::{ask_for_queued_job, BuilderFreshSync};
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::deadline::{resolve_status_deadline, Deadline, STATUS_DEADLINE_ENV};
@@ -72,7 +72,7 @@ impl Session {
             Some(root) => root,
             None => request.start.clone(),
         };
-        let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key));
+        let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key.clone()));
         let call = CliCommandCall {
             request: &request,
             deadline,
@@ -93,6 +93,9 @@ impl Session {
         };
         let answer = command.answer_with_fault_log(&call, self.engine.fault_log.as_deref());
         if answer.kind == AnswerKind::StaleLayerGuidance {
+            if let Some(builder) = self.engine.builder.as_deref().filter(|_| !no_wait) {
+                ask_for_queued_job(builder, &call.index_root, key.as_deref());
+            }
             *readiness = CallReadiness::CatchingUp(call.index_root);
         }
         serde_json::to_value(answer)
@@ -135,6 +138,6 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
 }
 
 fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
-    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready);
+    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready, false);
     index_root
 }
