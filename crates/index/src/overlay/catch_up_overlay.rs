@@ -3,16 +3,21 @@ use std::sync::atomic::AtomicBool;
 
 use super::base_claim::base_claim;
 use super::build_overlay::build_overlay;
+use super::catch_up_base_moved::catch_up_base_moved;
 use super::finish_overlay::finish_overlay;
 use super::layer_count_changes::LAYER_COUNT_KEYS;
 use super::overlay_currency::OverlayCurrency;
 use super::overlay_currency_of::overlay_currency_of;
 use super::overlay_error::OverlayError;
-use super::LAYER_SCOPE_DIGEST_KEY;
+use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::engine::scope_digest;
-use crate::{now_ms, IndexOptions, IndexProgress, SyncResult, INDEXED_DIRTY_PATHS_KEY};
+use crate::{
+    now_ms, IndexOptions, IndexProgress, SyncResult, INDEXED_AT_COMMIT_KEY,
+    INDEXED_DIRTY_PATHS_KEY,
+};
 use ::repo_state::{Revision, Vcs};
-use ::store::{LayeredStore, OverlayBase, Store};
+use ::store::schema::BASE_CONTENT_REVISION_KEY;
+use ::store::{IndexCompletion, LayeredStore, OverlayBase, Store, StoreBatch};
 
 #[allow(clippy::too_many_arguments)]
 pub fn catch_up_overlay(
@@ -43,6 +48,12 @@ pub fn catch_up_overlay(
             OverlayCurrency::Current | OverlayCurrency::Stale if claim.job_under_way => {
                 return Err(OverlayError::BaseMoving);
             }
+            OverlayCurrency::Stale if repin_for_catch_up(&layer, claim.pin, vcs, folder, options)? => {
+                layer.begin_index_job(options.indexed_at.unwrap_or_else(now_ms)).map_err(OverlayError::Store)?;
+                let handle = layer.into_store();
+                let result = catch_up_base_moved(&handle, vcs, folder, &commit, options, progress, cancel)?;
+                return Ok((handle, Some(result)));
+            }
             OverlayCurrency::Current | OverlayCurrency::Stale => {
                 layer.begin_index_job(options.indexed_at.unwrap_or_else(now_ms)).map_err(OverlayError::Store)?;
                 let mut removed = LAYER_COUNT_KEYS.to_vec();
@@ -58,6 +69,30 @@ pub fn catch_up_overlay(
     };
     let (handle, result) = build_overlay(layer, claim.pin, vcs, folder, &commit, options, progress, cancel)?;
     Ok((handle, Some(result)))
+}
+
+fn repin_for_catch_up(
+    layer: &LayeredStore,
+    pin: u64,
+    vcs: &dyn Vcs,
+    folder: &Path,
+    options: &IndexOptions,
+) -> Result<bool, OverlayError> {
+    layer
+        .write_batch_with_metadata(
+            &StoreBatch::default(),
+            &[(BASE_CONTENT_REVISION_KEY, pin.to_string().as_str()), (OVERLAY_BUILD_KEY, "1")],
+            options.indexed_at.unwrap_or_else(now_ms),
+        )
+        .map_err(OverlayError::Store)?;
+    if layer.own_completion().map_err(OverlayError::Store)? != IndexCompletion::Complete {
+        return Ok(false);
+    }
+    let commit = layer.own_metadata(INDEXED_AT_COMMIT_KEY).map_err(OverlayError::Store)?;
+    if commit.unwrap_or_default().is_empty() {
+        return Ok(false);
+    }
+    can_reuse(layer, vcs, folder, false, false)
 }
 
 fn can_reuse(
