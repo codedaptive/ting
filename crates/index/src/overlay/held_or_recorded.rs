@@ -1,17 +1,11 @@
-use std::path::Path;
+use std::collections::BTreeSet;
 
 use super::union_paths::union_paths;
-use ::store::Store;
 
-pub(super) fn held_or_recorded(handle: &Store, folder: &Path, recorded: Vec<String>) -> Vec<String> {
-    match handle.held_paths() {
-        Ok(held) => union_paths(recorded, held),
-        Err(error) => {
-            eprintln!(
-                "[Ting] Could not read the paths the layer at {} holds ({error}); its sync looks at its recorded paths only.",
-                folder.display()
-            );
-            recorded
-        }
-    }
+pub(super) fn held_or_recorded(
+    recorded: Vec<String>,
+    held: &BTreeSet<String>,
+    on_disk: &dyn Fn(&str) -> bool,
+) -> Vec<String> {
+    union_paths(recorded, held.iter().filter(|p| on_disk(p)).cloned().collect())
 }
