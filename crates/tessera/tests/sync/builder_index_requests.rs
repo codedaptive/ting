@@ -298,7 +298,7 @@ fn zit_sync_reply_carries_the_full_sync_result() {
     write(&repo, "src/a.rs", "pub fn changed_a() {}\n");
     write(&repo, "src/b.rs", "pub fn b() {}\n");
 
-    let answer = client.sync_result(&root).unwrap().expect("held root returns a sync result");
+    let answer = client.sync_result(&root).expect("held root returns a sync result");
     assert!(answer.success);
     assert!(!answer.cancelled);
     assert_eq!(answer.modified, ["src/a.rs"]);

@@ -41,9 +41,7 @@ impl ProjectBuilder for BuilderOnDemand {
         root: &Path,
         folder: Option<&str>,
     ) -> Option<Result<SyncAnswer, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.sync_result_in(&root.to_string_lossy(), folder).and_then(|sync| {
-            sync.ok_or_else(|| ::watch_sync::WatchSyncError::Failed("the index builder's sync reply is not a sync result".into()))
-        }))
+        Some(client(self)?.sync_result_in(&root.to_string_lossy(), folder))
     }
 
     /// `sync_paths_in` in the server's own folder.
