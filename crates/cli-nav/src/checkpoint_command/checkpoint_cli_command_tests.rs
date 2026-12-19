@@ -108,7 +108,7 @@ mod integration {
 
     #[test]
     fn zit_refused_fresh_sync_reports_queued_and_running_builds() {
-        use ::server_core::protocol::{building_note::building_note, queued_building_note, QueuePlace};
+        use ::server_core::protocol::{building_note::building_note, queued_building_note, QueuePlace, QueuedPlace};
 
         struct Refused(Option<QueuePlace>);
 
@@ -126,11 +126,11 @@ mod integration {
         let root = &dir.path;
         std::fs::write(root.join("src/added.ts"), "export const y = 2;\n").unwrap();
         let env = [("CCTING_FRESH_TIMEOUT_MS", "5000")];
-        let queued = queued_building_note(root, 2);
+        let queued = queued_building_note(root, &QueuedPlace { jobs_ahead: 2, cold_builds_ahead: 0 });
         let running = building_note(root);
         for (place, note, expected) in [
             (
-                QueuePlace::Queued { jobs_ahead: 2 },
+                QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 },
                 &queued,
                 serde_json::json!({"indexBuild":"queued","root":root,"queuePlace":2,"message":queued}),
             ),

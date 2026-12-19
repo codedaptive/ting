@@ -7,7 +7,7 @@ use super::{
 use crate::nav_commands::support::warn_rebuild_in_progress;
 use ::cli_support::{write_building_answer, GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::repo_state::Vcs;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, FreshSyncError, QueuePlace};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, FreshSyncError, QueuePlace, QueuedPlace};
 use ::shared::git::default_vcs;
 use ::store::StateRead;
 use ::tool_support::checkpoint::{
@@ -80,7 +80,9 @@ fn print_answer(
         Ok(read) => read,
         Err(why) => {
             let place = match call.fresh_sync.as_deref().and_then(|sync| sync.queued_place()) {
-                Some(QueuePlace::Queued { jobs_ahead }) => Some(jobs_ahead),
+                Some(QueuePlace::Queued { jobs_ahead, cold_builds_ahead }) => {
+                    Some(QueuedPlace { jobs_ahead, cold_builds_ahead })
+                }
                 Some(QueuePlace::Running) => None,
                 _ => return failed(glyphs, err, &why),
             };
