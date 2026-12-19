@@ -10,10 +10,11 @@ use super::root_initialized::root_initialized;
 use super::service_shared::ServiceShared;
 use super::sibling_init::SiblingInit;
 use super::{InitAnswer, REBUILD_IN_PROGRESS_MESSAGE};
-use crate::folder::{index_folder, is_old_format};
+use crate::folder::index_folder;
 use crate::registry::{project_layer_of, ProjectKind};
 use ::shared::git::canonical_path;
 use ::store::location::database_path_in;
+use ::store::Store;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn init_root(
@@ -31,12 +32,12 @@ pub(super) fn init_root(
         let overlay = project_layer_of(dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay);
         if overlay {
             let opening = super::await_layer_open::await_layer_open(shared, &key);
-            if !is_old_format(&db) && super::layer_finished::layer_finished(dir, &root, key.folder.as_deref()) {
+            if !Store::needs_rebuild(&db) && super::layer_finished::layer_finished(dir, &root, key.folder.as_deref()) {
                 return Ok(InitAnswer::AlreadyInitialized { root: key.root });
             }
             opening?;
         }
-        if overlay || is_old_format(&db) {
+        if overlay || Store::needs_rebuild(&db) {
             if shared.lock().building.contains(&key) {
                 return await_init_under_way(shared, &root, key, request);
             }
