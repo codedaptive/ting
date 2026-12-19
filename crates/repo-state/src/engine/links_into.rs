@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 use std::path::{Component, Path};
 
-use ::repo_state::{RevisionEntryKind, Vcs, VcsError};
+use crate::{RevisionEntryKind, Vcs, VcsError};
 
-pub(super) fn links_into(
+pub fn links_into(
     vcs: &dyn Vcs,
     folder: &Path,
     targets: &BTreeSet<&str>,

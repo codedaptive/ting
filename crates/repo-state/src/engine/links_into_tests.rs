@@ -5,9 +5,9 @@ use std::os::unix::fs::symlink;
 use std::os::windows::fs::symlink_file as symlink;
 
 use super::links_into::links_into;
-use ::repo_state::fake_vcs::FakeVcs;
-use ::repo_state::RevisionEntryKind::{File, Link};
-use ::repo_state::{temp_dir, TrackedEntry, VcsError, WorkTreeState};
+use crate::fake_vcs::FakeVcs;
+use crate::RevisionEntryKind::{File, Link};
+use crate::{temp_dir, TrackedEntry, VcsError, WorkTreeState};
 
 #[test]
 fn links_into_selects_held_tracked_links_to_relative_targets() {

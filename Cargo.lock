@@ -1762,6 +1762,7 @@ name = "repo-state"
 version = "1.1.4"
 dependencies = [
  "index",
+ "serde_json",
  "shared",
  "source-files",
  "store",
