@@ -1,4 +1,8 @@
-use super::{log_call_step, Session};
+use super::not_ready_fault::not_ready_fault;
+use super::system_clock::SystemClock;
+use super::{log_call_step, CallReadiness, Session};
+use ::server_core::deadline::Clock;
+use std::time::Instant;
 use crate::maintenance::wall_clock_ms;
 use ::server_core::instructions::SERVER_INSTRUCTIONS;
 use ::server_core::protocol::{
@@ -27,8 +31,13 @@ impl Session {
                 step,
             );
         };
+        let received = SystemClock.now();
+        let mut readiness = CallReadiness::Ready;
         log("received");
-        let reply = self.request_reply(method, id.clone(), params, events, &log);
+        let reply = self.request_reply(method, id.clone(), params, events, &log, received, &mut readiness);
+        if let Some(faults) = &self.engine.fault_log {
+            not_ready_fault(readiness, SystemClock.now().saturating_duration_since(received), faults.as_ref());
+        }
         log("answer");
         reply
     }
@@ -40,6 +49,8 @@ impl Session {
         params: Option<&Value>,
         events: &mut dyn FnMut(&str),
         log: &dyn Fn(&str),
+        received: Instant,
+        readiness: &mut CallReadiness,
     ) -> Option<Value> {
         let result = match method {
             "initialize" => json!({
@@ -61,12 +72,13 @@ impl Session {
                 None,
                 None,
                 None,
+                readiness,
                 &self.savings(&|name| std::env::var(name).ok()),
             ) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
             },
-            _ => return Some(self.control_reply(method, id, params, events, log)),
+            _ => return Some(self.control_reply(method, id, params, events, log, received, readiness)),
         };
         Some(result_reply(id, result))
     }
@@ -78,14 +90,22 @@ impl Session {
         params: Option<&Value>,
         events: &mut dyn FnMut(&str),
         log: &dyn Fn(&str),
+        received: Instant,
+        readiness: &mut CallReadiness,
     ) -> Value {
         let result = match method {
-            "ccting/cliToolCall" => self.cli_tool_call(params, log),
-            "ccting/cliCommand" => self.cli_command(params),
+            "ccting/cliToolCall" => self.cli_tool_call(params, log, readiness),
+            "ccting/cliCommand" => self.cli_command(params, received, readiness),
             "ccting/releaseProject" => self
                 .release_project(params)
                 .map_err(|(code, message)| (code, message, None)),
-            "ccting/indexWrite" => self.index_write(params, events),
+            "ccting/indexWrite" => self.index_write(params, events).inspect(|reply| {
+                if reply["result"]["building"] == true {
+                    if let Some(root) = params.and_then(|p| p["root"].as_str()) {
+                        *readiness = CallReadiness::Building(root.into());
+                    }
+                }
+            }),
             "ccting/projectRegister" => self.project_register(params),
             other => {
                 let message = format!("Method not found: {other}");
