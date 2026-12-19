@@ -19,7 +19,7 @@ mod integration {
     fn file(path: &str, node_count: u32, errors: Option<Vec<ExtractionError>>) -> FileRecord {
         FileRecord {
             path: path.into(), content_hash: "hash".into(), language: Language::Rust, size: 1,
-            modified_at: 0, indexed_at: 1, node_count, errors, test_level: None, generated: None,
+            modified_at: 0, indexed_at: 1, node_count, errors, test_level: None, generated: None, reads_env: None,
         }
     }
 

@@ -33,6 +33,7 @@ fn file(path: &str, language: Language, node_count: u32) -> FileRecord {
         errors: None,
         test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

@@ -41,6 +41,7 @@ fn oversize(language: Language) -> FileBundle {
         errors: Some(bundle.errors.clone()),
         test_level: None,
         generated: Some(false),
+        reads_env: None,
     });
     bundle
 }

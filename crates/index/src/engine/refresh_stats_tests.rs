@@ -24,6 +24,7 @@ fn record(path: &str) -> FileRecord {
         }]),
         test_level: None,
         generated: Some(true),
+        reads_env: None,
     }
 }
 
