@@ -2,6 +2,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use super::base_changed_paths::base_changed_paths;
+use super::disk_content_hash::disk_content_hash;
 use super::files_still_to_do::files_still_to_do;
 use super::folder_is_sparse::folder_is_sparse;
 use super::held_or_recorded::held_or_recorded;
@@ -23,7 +24,7 @@ use crate::{
 };
 use crate::{indexed_dirty_paths, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{Revision, Vcs};
-use ::source_files::{hash_content, indexed_text, read_bounded_source, ScanSkipStats};
+use ::source_files::ScanSkipStats;
 use ::store::{Store, StoreBatch};
 
 #[allow(clippy::too_many_arguments)]
@@ -53,11 +54,7 @@ pub(super) fn sync_overlay(
     let mut changes = layer_candidates(changes, held, scoped, sparseness, &holds);
     if resume {
         let written = handle.file_hashes().map_err(OverlayError::Store)?.into_iter().collect();
-        let disk_hash = |path: &str| {
-            let source = read_bounded_source(&folder.join(path)).ok()?;
-            let text = indexed_text(path, &source)?;
-            Some(hash_content(&text))
-        };
+        let disk_hash = |path: &str| disk_content_hash(folder, path);
         changes.changed = files_still_to_do(&changes.changed, &written, &disk_hash, false);
     }
     let files_per_batch = files_per_batch_or_cold(options.files_per_batch);
