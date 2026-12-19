@@ -28,6 +28,9 @@ mod folder_is_sparse;
 #[cfg(test)]
 mod folder_is_sparse_tests;
 mod folder_sparseness;
+mod held_edges_to_reopen;
+#[cfg(test)]
+mod held_edges_to_reopen_tests;
 mod held_or_recorded;
 #[cfg(test)]
 mod held_or_recorded_tests;
@@ -66,6 +69,7 @@ mod plan_base_move;
 mod plan_base_move_tests;
 mod read_held_paths;
 mod refresh_layer;
+mod reopen_held_edges;
 mod return_to_base;
 mod returning_paths;
 #[cfg(test)]
@@ -74,6 +78,9 @@ mod scope_changes;
 mod sync_base;
 mod sync_current_overlay;
 mod sync_overlay;
+mod take_returning;
+#[cfg(test)]
+mod take_returning_tests;
 mod union_paths;
 #[cfg(test)]
 mod union_paths_tests;
