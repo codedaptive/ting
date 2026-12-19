@@ -86,9 +86,9 @@ impl ProjectBuilder for PlainBuilder {
             pending_files: vec![],
         })
     }
-    fn sync(&self, _: &Path) -> Option<Result<Option<::builder::SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    fn sync(&self, _: &Path) -> Option<Result<::builder::SyncAnswer, ::watch_sync::WatchSyncError>> {
         self.record("sync");
-        Some(Ok(None))
+        Some(Ok(crate::builder::synced(&[], &[], &[])))
     }
     fn sync_paths(
         &self,

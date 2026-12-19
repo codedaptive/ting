@@ -32,20 +32,18 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.run_maintenance())
     }
 
-    /// `sync_in` in the server's own folder.
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<SyncAnswer, ::watch_sync::WatchSyncError>> {
         self.sync_in(root, None)
     }
 
-    /// Starts the client if needed, then asks the builder to sync `root` in `folder` now and waits for its whole
-    /// result (`BuilderClient::sync_result_in`). A root another writer process owns answers `Ok(None)`: that process
-    /// syncs it. After `stop`, answers `None`.
     fn sync_in(
         &self,
         root: &Path,
         folder: Option<&str>,
-    ) -> Option<Result<Option<SyncAnswer>, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.sync_result_in(&root.to_string_lossy(), folder))
+    ) -> Option<Result<SyncAnswer, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.sync_result_in(&root.to_string_lossy(), folder).and_then(|sync| {
+            sync.ok_or_else(|| ::watch_sync::WatchSyncError::Failed("the index builder's sync reply is not a sync result".into()))
+        }))
     }
 
     /// `sync_paths_in` in the server's own folder.

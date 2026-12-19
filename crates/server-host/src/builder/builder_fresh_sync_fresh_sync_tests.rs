@@ -45,7 +45,7 @@ fn synced(added: usize) -> SyncAnswer {
 struct FakeBuilder {
     queue_place: Option<QueuePlace>,
     ask: std::sync::OnceLock<bool>,
-    answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
+    answer: Option<Result<SyncAnswer, WatchSyncError>>,
     roots: Mutex<Vec<PathBuf>>,
 }
 
@@ -60,7 +60,7 @@ impl ProjectBuilder for FakeBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<SyncAnswer, WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_path_buf());
         self.answer.clone()
     }
@@ -69,7 +69,7 @@ impl ProjectBuilder for FakeBuilder {
     fn stop(&self) {}
 }
 
-fn builder(answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>) -> Arc<FakeBuilder> {
+fn builder(answer: Option<Result<SyncAnswer, WatchSyncError>>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { answer, queue_place: None, ask: Default::default(), roots: Mutex::new(Vec::new()) })
 }
 
@@ -82,9 +82,9 @@ fn zut_hold_asks_the_builder_to_ensure_the_root_anchored_at_itself() {
 
 #[test]
 fn zut_sync_now_counts_the_files_the_sync_added_modified_or_removed() {
-    let rows: [(&str, Option<SyncAnswer>, usize); 2] = [
-        ("2 added, 1 modified, 1 removed", Some(synced(2)), 4),
-        ("a root another process owns", None, 0),
+    let rows: [(&str, SyncAnswer, usize); 2] = [
+        ("2 added, 1 modified, 1 removed", synced(2), 4),
+        ("no changes", super::synced(&[], &[], &[]), 0),
     ];
     for (case, answer, expected) in rows {
         let handle = BuilderFreshSync::new(builder(Some(Ok(answer))));
@@ -135,7 +135,7 @@ fn failure_maps_to_failed_with_the_message() {
 
 #[test]
 fn sync_passes_the_root_unchanged_to_the_builder() {
-    let builder = builder(Some(Ok(None)));
+    let builder = builder(Some(Ok(synced(0))));
     let _ = BuilderFreshSync::new(builder.clone()).sync_now(Path::new("/fresh/root/../other"));
     assert_eq!(*builder.roots.lock().unwrap(), [PathBuf::from("/fresh/root/../other")]);
 }
@@ -147,9 +147,9 @@ impl ProjectBuilder for BlockingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, _: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, _: &Path) -> Option<Result<SyncAnswer, WatchSyncError>> {
         let _ = self.0.lock().unwrap().recv();
-        Some(Ok(Some(synced(0))))
+        Some(Ok(synced(0)))
     }
 
     fn release(&self, _: &Path) {}
@@ -163,7 +163,7 @@ impl ProjectBuilder for PanickingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, _: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, _: &Path) -> Option<Result<SyncAnswer, WatchSyncError>> {
         panic!("builder panic");
     }
 
@@ -185,7 +185,7 @@ fn zut_sync_within_reports_timeout_when_builder_does_not_answer() {
 
 #[test]
 fn zut_sync_within_returns_changed_file_count() {
-    let handle = BuilderFreshSync::new(builder(Some(Ok(Some(synced(2))))));
+    let handle = BuilderFreshSync::new(builder(Some(Ok(synced(2)))));
 
     assert_eq!(handle.sync_within(Path::new("/fresh/root"), Duration::from_secs(30)), Ok(4));
 }
@@ -229,8 +229,8 @@ fn zut_sync_within_maps_builder_panic_to_failed() {
 
 #[test]
 fn zut_sync_racing_answers_done_with_the_translated_answer() {
-    let rows: [(&str, Option<Result<Option<SyncAnswer>, WatchSyncError>>, Result<usize, FreshSyncError>); 3] = [
-        ("an answer", Some(Ok(Some(synced(2)))), Ok(4)),
+    let rows: [(&str, Option<Result<SyncAnswer, WatchSyncError>>, Result<usize, FreshSyncError>); 3] = [
+        ("an answer", Some(Ok(synced(2))), Ok(4)),
         ("no builder", None, Err(FreshSyncError::NoBuilder)),
         ("a held lock", Some(Err(WatchSyncError::LockUnavailable("m".into()))), Err(FreshSyncError::LockContended("m".into()))),
     ];

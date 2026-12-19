@@ -303,9 +303,9 @@ impl crate::builder::ProjectBuilder for FreshSyncBuilder {
         ProjectEnsureOutcome::Ready { root: path.to_path_buf() }
     }
 
-    fn sync(&self, root: &std::path::Path) -> Option<Result<Option<::builder::SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    fn sync(&self, root: &std::path::Path) -> Option<Result<::builder::SyncAnswer, ::watch_sync::WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_path_buf());
-        Some(Ok(None))
+        Some(Ok(crate::builder::synced(&[], &[], &[])))
     }
 
     fn release(&self, _: &std::path::Path) {}

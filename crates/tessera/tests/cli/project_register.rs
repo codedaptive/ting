@@ -97,13 +97,35 @@ fn rit_registered_overlay_builds_on_first_cli_request() {
     }
 }
 
+fn assert_mcp_building(server: &Server, dir: &Path, root: &str) {
+    use std::io::{BufRead, BufReader, Write};
+    use std::process::Stdio;
+
+    let mut child = server.command(dir).args(["serve", "--mcp"])
+        .env("CCTING_DIR", ".ccting")
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut replies = BufReader::new(child.stdout.take().unwrap()).lines();
+    let mut request = |message: serde_json::Value| {
+        writeln!(child.stdin.as_mut().unwrap(), "{message}").unwrap();
+        let line = replies.next().unwrap().unwrap();
+        serde_json::from_str::<serde_json::Value>(&line).unwrap()
+    };
+    let init = request(serde_json::json!({"jsonrpc":"2.0", "id":0, "method":"initialize", "params":{}}));
+    assert_eq!(init["result"]["serverInfo"]["name"], "ccting", "{init}");
+    let mut explore = crate::call(1, dir.join(root).to_str().unwrap());
+    explore["params"]["arguments"]["query"] = "overlayOnly".into();
+    let reply = request(explore);
+    assert!(child.wait().unwrap().success());
+    assert!(crate::text(&reply).contains("Ting is building the index for"), "{reply}");
+}
+
 #[test]
-fn rit_schema_ten_rebuilds_by_registry_on_first_touch() {
+fn rit_older_formats_rebuild_by_registry_on_first_touch() {
     let _slot = process_slot(false);
-    let fixture = crate::repo::Repo::new("schema-ten");
+    let fixture = crate::repo::Repo::new("older-formats");
     let state = fixture.dir.join("state");
     let cli = |server: &Server, args: &[&str]| {
-        let output = server.command(&fixture.dir).args(args).env("CCTING_DIR", ".upgrade").output().unwrap();
+        let output = server.command(&fixture.dir).args(args).env("CCTING_DIR", ".ccting").output().unwrap();
         assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
         String::from_utf8(output.stdout).unwrap()
     };
@@ -117,7 +139,7 @@ fn rit_schema_ten_rebuilds_by_registry_on_first_touch() {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
         loop {
             let output = server.command(&fixture.dir).args(["checkpoint", "--json", root])
-                .env("CCTING_DIR", ".upgrade").output().unwrap();
+                .env("CCTING_DIR", ".ccting").output().unwrap();
             let answer: serde_json::Value = serde_json::from_slice(&output.stdout)
                 .unwrap_or_else(|_| panic!("{output:?}"));
             match output.status.code() {
@@ -132,7 +154,7 @@ fn rit_schema_ten_rebuilds_by_registry_on_first_touch() {
     let built = std::time::Instant::now() + std::time::Duration::from_secs(60);
     loop {
         let output = server.command(&fixture.dir).args(["grep", "--json", "-p", "wt", "overlayOnly"])
-            .env("CCTING_DIR", ".upgrade").output().unwrap();
+            .env("CCTING_DIR", ".ccting").output().unwrap();
         let answer = String::from_utf8_lossy(&output.stdout).into_owned();
         if output.status.success() && answer.contains("src/app/a.ts") {
             break;
@@ -141,19 +163,25 @@ fn rit_schema_ten_rebuilds_by_registry_on_first_touch() {
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
     drop(server);
-    let base = fixture.repo().join(".upgrade/ccting.db");
+    let base = fixture.repo().join(".ccting/ccting.db");
     for root in ["wt", "repo"] {
-        let path = fixture.dir.join(root).join(".upgrade/ccting.db");
-        for op in ["sync", "index"] {
+        let path = fixture.dir.join(root).join(".ccting/ccting.db");
+        for (version, op) in [10, 9].into_iter().flat_map(|version| {
+            ["mcp", "sync", "index"].map(|op| (version, op))
+        }) {
             let db = rusqlite::Connection::open(&path).unwrap();
-            assert_eq!(db.execute("UPDATE _storagekit_migrations SET version=10 WHERE kit_id='tessera.store'", []).unwrap(), 1);
+            assert_eq!(db.execute("UPDATE _storagekit_migrations SET version=?1 WHERE kit_id='tessera.store'", [version]).unwrap(), 1);
             db.execute("CREATE TABLE old_only(id INTEGER)", []).unwrap();
             drop(db);
             let before = std::fs::read(&base).unwrap();
             let server = Server::new(state.clone());
-            let answer = cli(&server, &[op, root]);
-            if op == "sync" {
-                assert!(answer.contains("Ting is building"), "{answer}");
+            match op {
+                "mcp" => assert_mcp_building(&server, &fixture.dir, root),
+                "sync" => {
+                    let answer = cli(&server, &[op, root]);
+                    assert!(answer.contains("Ting is building"), "{answer}");
+                }
+                _ => { cli(&server, &[op, root]); }
             }
             ready(&server, root);
             if root == "wt" {
