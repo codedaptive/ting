@@ -1,13 +1,15 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-use ::vcs::TrackedEntry;
 use super::{ChangedPath, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
+use ::vcs::TrackedEntry;
 
 #[allow(clippy::type_complexity)]
 pub struct FakeVcs {
     pub revision: Box<dyn Fn(&Path) -> Result<Revision, VcsError>>,
-    pub changed_between: Box<dyn Fn(&Path, &Revision, &Revision) -> Result<Vec<ChangedPath>, VcsError>>,
+    pub changed_between:
+        Box<dyn Fn(&Path, &Revision, &Revision) -> Result<Vec<ChangedPath>, VcsError>>,
+    pub file_at_revision: Box<dyn Fn(&Path, &Revision, &str) -> Result<Option<String>, VcsError>>,
     pub dirty_paths: Box<dyn Fn(&Path) -> Result<Vec<String>, VcsError>>,
     pub files: Box<dyn Fn(&Path) -> Result<WorkingCopyFiles, VcsError>>,
     pub tracked_entries: Box<dyn Fn(&Path) -> Result<Vec<TrackedEntry>, VcsError>>,
@@ -21,5 +23,9 @@ pub struct FakeVcs {
 
 /// The one place tests build a `SiblingWorkingCopy`, so a field the vcs library adds is set here once.
 pub fn sibling(root: PathBuf, revision: Option<Revision>) -> SiblingWorkingCopy {
-    SiblingWorkingCopy { root, revision, branch: None }
+    SiblingWorkingCopy {
+        root,
+        revision,
+        branch: None,
+    }
 }
