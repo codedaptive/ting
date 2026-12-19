@@ -1,3 +1,4 @@
+use super::base_files_stamp::base_files_stamp;
 use super::start_layer_catch_ups::start_layer_catch_ups;
 use ::builder::read_layer_currency;
 use ::builder::registry::project_layer_of;
@@ -31,6 +32,10 @@ pub(super) fn serve_engine(
     let state = state_dir.to_path_buf();
     let projects = projects.with_index_reader(Arc::new(move |root: &Path, folder: Option<&str>| {
         ::builder::open_layer_base(&state, root, folder).map_err(|e| e.to_string())
+    }));
+    let state = state_dir.to_path_buf();
+    let projects = projects.with_project_stamp(Arc::new(move |root, key| {
+        base_files_stamp(&layer_bases(root, |at| project_layer_of(&state, at)), key)
     }));
     let state = state_dir.to_path_buf();
     projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&state, root)));

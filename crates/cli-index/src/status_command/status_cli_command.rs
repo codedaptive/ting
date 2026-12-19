@@ -1,22 +1,20 @@
-use super::write_answer::write_answer;
+use super::open_failure::OpenFailure;
+use super::finish_report::finish_report;
+use super::report_stale_layer::report_stale_layer;
 use super::read_facts::read_facts;
 use super::status_fault::status_fault;
 use ::host_lock::fault_log::FaultLog;
 use super::status_asks_for_json::status_asks_for_json;
 use super::parse_status_args::parse_status_args;
-use super::render_layer_build::render_layer_build;
 use super::render_pending_index::render_pending_index;
-use super::render_index_sync::render_index_sync;
-use ::server_core::protocol::{is_older_format, LayerState, QueuePlace};
+use ::server_core::protocol::{is_older_format, LayerState};
 use ::store::location::is_initialized_in;
-use super::read_deferred_parts::read_deferred_parts;
 use super::status_part::StatusPart;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use super::render_unread_index::render_unread_index;
 use ::server_core::deadline::spawn_read;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use ::store::location::index_dir_in;
-use ::store::StateRead;
 use ::tool_support::project::with_indexed_project;
 use std::io::Write;
 use std::sync::Arc;
@@ -74,12 +72,6 @@ fn answer_status(call: &CliCommandCall<'_>, log: Option<&dyn FaultLog>, out: &mu
     }
 }
 
-enum OpenFailure {
-    Building,
-    Fenced,
-    Error(String),
-}
-
 pub(super) fn report(
     call: &CliCommandCall<'_>,
     metadata: Arc<dyn StatusMetadataRead>,
@@ -122,15 +114,18 @@ pub(super) fn report(
         };
         let read = with_indexed_project(handle.as_ref(), |project| read_facts(project, &path, folder))
             .ok_or_else(|| format!("the project at {} is not an indexed project", path.display()))
-            .and_then(|read| read)
-            .map_err(OpenFailure::Error)?;
+            .map_err(OpenFailure::Error)??;
         Ok((handle, read))
     });
-    let (handle, mut read) = match call.deadline.wait_for(&project) {
+    let (handle, read) = match call.deadline.wait_for(&project) {
         Some(Ok(opened)) => opened,
         Some(Err(OpenFailure::Fenced)) => return pending(None),
         Some(Err(OpenFailure::Error(error))) => return Err(error),
         Some(Err(OpenFailure::Building)) => return pending(layer.map(|state| (state, place))),
+        Some(Err(OpenFailure::StaleLayer(guidance))) => {
+            let facts = call.deadline.wait_for(&index_facts).flatten();
+            return report_stale_layer(call, facts.as_ref(), guidance, json, g, out);
+        }
         None => {
             let facts = call.deadline.wait_for(&index_facts).flatten();
             render_unread_index(root, &index_dir_in(root, folder), facts.as_ref(), &call.not_read_in_time, json, g, out)
@@ -138,19 +133,7 @@ pub(super) fn report(
             return Ok(vec![if facts.is_some() { StatusPart::Counts } else { StatusPart::Index }]);
         }
     };
-    let mut parts = Vec::new();
-    if let StateRead::Read { value, .. } = &mut read {
-        read_deferred_parts(call, handle, value)?;
-        parts.clone_from(&value.not_read_in_time);
-    }
-    let syncing = call.layer_state.is_none() && matches!(place, Some(QueuePlace::Queued { .. } | QueuePlace::Running));
-    write_answer(read, syncing, json, g, out).map_err(|e| e.to_string())?;
-    match (&call.layer_state, place) {
-        (Some(state), _) if !call.not_read_in_time.contains(&StatusPart::LayerBuild.json_keys()[0]) => render_layer_build(state, place, json, g, out),
-        (None, Some(place)) if !call.not_read_in_time.contains(&StatusPart::IndexSync.json_keys()[0]) => render_index_sync(place, json, g, out),
-        _ => Ok(()),
-    }.map_err(|e| e.to_string())?;
-    Ok(parts)
+    finish_report(call, handle, read, json, g, out)
 }
 
 fn failed(g: &Glyphs, err: &mut dyn Write, message: &str) -> i32 {

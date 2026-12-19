@@ -15,18 +15,20 @@ impl OpenProjects {
         let root = canonical_with_missing_tail(root);
         let key = folder_key(&root, folder);
         let id = (root, key);
+        let stamp = self.stamp_of(&id);
         let table = self.table.lock().unwrap_or_else(|e| e.into_inner());
         let TakeOrOpen::Got {
             mut table,
             handle,
             hook_pending,
-        } = self.take_or_open(table, &id)?
+        } = self.take_or_open(table, &id, &stamp)?
         else {
             return Ok(None);
         };
         table.rows.push(OpenProject {
             root: id.0,
             folder: id.1,
+            stamp,
             handle: handle.clone(),
             used_at: Instant::now(),
             pinned: false,

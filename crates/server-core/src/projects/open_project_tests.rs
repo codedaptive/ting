@@ -8,6 +8,7 @@ fn a_row_holds_its_root_folder_and_handle() {
     let row = OpenProject {
         root: "/r".into(),
         folder: Some(".ccting-x".into()),
+        stamp: None,
         handle: Arc::new(FakeProject { root: "/r".into() }),
         used_at: Instant::now(),
         pinned: false,

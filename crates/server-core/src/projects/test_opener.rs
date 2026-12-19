@@ -64,3 +64,15 @@ pub fn counting_opener(counts: Arc<Counts>) -> ProjectOpener {
         }) as Arc<dyn ProjectHandle>)
     })
 }
+
+pub(super) fn stamped_projects(
+    counts: Arc<Counts>,
+    hooks: Arc<AtomicUsize>,
+    stamp: Arc<Mutex<String>>,
+) -> super::OpenProjects {
+    super::OpenProjects::new(counting_opener(counts), None)
+        .with_project_stamp(Arc::new(move |_, _| stamp.lock().unwrap().clone()))
+        .with_open_hook(Arc::new(move |_| {
+            hooks.fetch_add(1, Ordering::SeqCst);
+        }))
+}

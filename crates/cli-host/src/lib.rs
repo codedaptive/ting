@@ -1,4 +1,5 @@
 pub mod tool_forms;
+mod base_files_stamp;
 pub mod builder_command;
 mod builder_queue_empty;
 pub mod daemon_command;

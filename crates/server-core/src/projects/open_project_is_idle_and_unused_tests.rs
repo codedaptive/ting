@@ -10,6 +10,7 @@ fn zut_project_pin_a_row_is_idle_once_unused_for_the_timeout_and_held_by_the_tab
     let row = OpenProject {
         root: "/r".into(),
         folder: None,
+        stamp: None,
         handle: Arc::new(FakeProject { root: "/r".into() }),
         used_at: used,
         pinned: false,

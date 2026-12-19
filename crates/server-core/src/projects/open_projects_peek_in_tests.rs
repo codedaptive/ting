@@ -117,3 +117,21 @@ fn a_peek_open_in_flight_holds_no_table_lock() {
     });
     assert_eq!(counts.get(), (2, 0));
 }
+
+#[test]
+fn peek_in_reopens_a_changed_row_and_defers_the_hook_until_open() {
+    let counts = Arc::new(Counts::default());
+    let hooks = Arc::new(AtomicUsize::new(0));
+    let stamp = Arc::new(Mutex::new(String::from("a")));
+    let projects = super::test_opener::stamped_projects(counts.clone(), hooks.clone(), stamp.clone());
+    let root = Path::new("/overlay");
+    projects.open_in(root, None).unwrap();
+    assert_eq!(hooks.load(Ordering::SeqCst), 1);
+    *stamp.lock().unwrap() = "b".into();
+    projects.peek_in(root, None).unwrap().unwrap();
+    assert_eq!(counts.get(), (2, 1));
+    assert_eq!(hooks.load(Ordering::SeqCst), 1);
+    projects.open_in(root, None).unwrap();
+    assert_eq!(counts.get(), (2, 1));
+    assert_eq!(hooks.load(Ordering::SeqCst), 2);
+}
