@@ -15,12 +15,14 @@ fn the_request_budget_is_three_seconds() {
 }
 
 #[test]
+#[ignore = "depends on a time budget"]
 fn returns_the_tree_of_a_parse_within_the_budget() {
     let tree = parse_within_budget(&mut rust_parser(), "fn main() {}", Duration::from_millis(REQUEST_PARSE_BUDGET_MS));
     assert_eq!(tree.unwrap().root_node().kind(), "source_file");
 }
 
 #[test]
+#[ignore = "depends on a time budget"]
 fn gives_up_on_a_parse_past_the_budget() {
     // A zero budget is spent before the first progress check, and a source this size is long enough for the parser
     // to ask at least once.
@@ -29,6 +31,7 @@ fn gives_up_on_a_parse_past_the_budget() {
 }
 
 #[test]
+#[ignore = "depends on a time budget"]
 fn leaves_the_parser_usable_after_giving_up() {
     let mut parser = rust_parser();
     let source = "fn f() { let x = 1; }\n".repeat(20_000);

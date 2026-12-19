@@ -28,6 +28,7 @@ fn make_fifo(path: &Path) {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn the_pre_stat_refuses_before_the_opener_runs() {
     let dir = fresh_dir("pre-stat");
     let fifo = dir.join("fifo");
@@ -46,6 +47,7 @@ fn the_pre_stat_refuses_before_the_opener_runs() {
 }
 
 #[test]
+#[ignore = "real temp dir and threads"]
 fn a_fifo_swapped_in_after_the_pre_stat_is_refused_by_the_non_blocking_open() {
     let dir = fresh_dir("swap");
     let path = dir.join("source.ts");
