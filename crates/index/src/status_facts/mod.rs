@@ -7,7 +7,9 @@ mod assemble_index_build_facts;
 mod assemble_index_status_facts;
 mod framework_changes;
 mod framework_changes_since;
+mod framework_memo;
 mod frameworks_at_index_key;
+mod frameworks_detected_now;
 mod frameworks_since_index_key;
 mod index_build_facts;
 mod index_health;
@@ -15,6 +17,7 @@ mod index_state;
 mod index_state_key;
 mod index_status_facts;
 mod is_index_stale;
+mod memoized_framework_names;
 mod not_indexed_ignored_data_key;
 mod not_indexed_ignored_paths_key;
 mod not_indexed_passed_over_data_key;
@@ -25,6 +28,7 @@ mod read_index_build_facts;
 mod read_index_status_facts;
 mod resolver_frameworks_at_index_key;
 mod status_facts_inputs;
+mod with_root_memo;
 pub use framework_changes::FrameworkChanges;
 pub use frameworks_at_index_key::FRAMEWORKS_AT_INDEX_KEY;
 pub use frameworks_since_index_key::FRAMEWORKS_SINCE_INDEX_KEY;
@@ -42,8 +46,11 @@ pub use resolver_frameworks_at_index_key::RESOLVER_FRAMEWORKS_AT_INDEX_KEY;
 pub(crate) use {
     assemble_index_build_facts::assemble_index_build_facts,
     assemble_index_status_facts::assemble_index_status_facts, framework_changes_since::framework_changes_since,
+    framework_memo::FrameworkMemo, frameworks_detected_now::frameworks_detected_now,
+    memoized_framework_names::memoized_framework_names,
     index_health::index_health, is_index_stale::is_index_stale, parse_extraction_version::parse_extraction_version,
     parse_index_state::parse_index_state, status_facts_inputs::StatusFactsInputs,
+    with_root_memo::with_root_memo,
 };
 
 #[cfg(test)]
@@ -54,6 +61,10 @@ mod parse_extraction_version_tests;
 mod is_index_stale_tests;
 #[cfg(test)]
 mod framework_changes_since_tests;
+#[cfg(test)]
+mod memoized_framework_names_tests;
+#[cfg(test)]
+mod with_root_memo_tests;
 #[cfg(test)]
 mod index_health_tests;
 #[cfg(test)]
