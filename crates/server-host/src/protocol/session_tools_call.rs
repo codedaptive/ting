@@ -1,4 +1,3 @@
-use super::tool_call_asks::tool_call_asks;
 use super::seed_worktree_index::seed_worktree_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use ::server_core::protocol::ErrorCode;
@@ -56,7 +55,7 @@ impl Session {
             (Ok(project_path), Some(anchor)) => {
                 let spelled = project_path.to_string_lossy().into_owned();
                 args.insert("projectPath".to_string(), Value::String(spelled));
-                let asks = tool_call_asks(name);
+                let asks = tool.asks_for_queued_job();
                 let note = match cli_index_root {
                     Some(root) => {
                         let root_anchor = resolve_repo_anchor(root);

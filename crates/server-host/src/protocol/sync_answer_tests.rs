@@ -52,10 +52,9 @@ fn zut_sync_answer_replies_for_each_builder_outcome() {
         },
         "warnings": ["w"]
     });
-    let rows: [(&str, Option<Result<Option<SyncAnswer>, WatchSyncError>>, Option<QueuePlace>, Result<Value, (ErrorCode, String, Option<&str>)>); 9] = [
+    let rows: [(&str, Option<Result<SyncAnswer, WatchSyncError>>, Option<QueuePlace>, Result<Value, (ErrorCode, String, Option<&str>)>); 8] = [
         ("no builder", None, None, Ok(json!({"routed": false, "reason": "the index builder is not running"}))),
-        ("a sync", Some(Ok(Some(synced()))), None, Ok(json!({"routed": true, "result": {"filesChanged": 4, "sync": synced_json}}))),
-        ("a root another process owns", Some(Ok(None)), None, Err((ErrorCode::InternalError, "held by PID 7".into(), Some("LockUnavailableError")))),
+        ("a sync", Some(Ok(synced())), None, Ok(json!({"routed": true, "result": {"filesChanged": 4, "sync": synced_json}}))),
         ("not held, absent", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), None, Ok(json!({"routed":false,"reason":"root is absent"}))),
         ("not held, other writer", Some(Err(WatchSyncError::NotHeld("held by another writer".into()))), None, Ok(json!({"routed":false,"reason":"held by another writer"}))),
         ("not held, queued", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), Some(QueuePlace::Queued { jobs_ahead: 1, cold_builds_ahead: 0 }), Ok(json!({"routed":true,"result":{"building":true,"queuePlace":1}}))),
@@ -64,6 +63,6 @@ fn zut_sync_answer_replies_for_each_builder_outcome() {
         ("a failure", Some(Err(WatchSyncError::Failed("boom".into()))), None, Err((ErrorCode::InternalError, "boom".into(), Some("Error")))),
     ];
     for (case, outcome, place, expected) in rows {
-        assert_eq!(sync_answer(outcome, &|| "held by PID 7".to_string(), &|| place.clone()), expected, "{case}");
+        assert_eq!(sync_answer(outcome, &|| place.clone()), expected, "{case}");
     }
 }

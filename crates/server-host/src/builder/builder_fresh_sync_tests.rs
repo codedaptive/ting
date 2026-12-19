@@ -16,12 +16,12 @@ impl ProjectBuilder for RecordingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<SyncAnswer, WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_path_buf());
         if self.running {
             return Some(Err(WatchSyncError::NotHeld("busy".into())));
         }
-        Some(Ok(None))
+        Some(Ok(crate::builder::synced(&[], &[], &[])))
     }
 
     fn queue_place_in(&self, _: &Path, _: Option<&str>, _ask: bool) -> Option<QueuePlace> {

@@ -71,7 +71,7 @@ fn translated_sync(
         _ => None,
     };
     let synced = answer.ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)?;
-    Ok(synced.as_ref().map_or(0, sync_files_changed))
+    Ok(sync_files_changed(&synced))
 }
 
 fn fresh_sync_error(e: WatchSyncError) -> FreshSyncError {

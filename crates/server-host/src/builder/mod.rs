@@ -69,4 +69,8 @@ mod queued_place_of_tests;
 #[cfg(test)]
 mod sync_files_changed_tests;
 #[cfg(test)]
+mod synced;
+#[cfg(test)]
+pub(crate) use synced::synced;
+#[cfg(test)]
 mod watched_with_nothing_pending_tests;
