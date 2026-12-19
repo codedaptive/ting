@@ -1,6 +1,5 @@
-//! Store lookups: nodes, edges, references, files and metadata.
-
 pub(super) mod all_files;
+pub(super) mod base_file_hash;
 pub(super) mod cobol_files_by_stem;
 pub(super) mod declared_test_paths;
 pub(super) mod distinct_node_names;
@@ -51,6 +50,8 @@ pub use import_into::ImportInto;
 pub use resolution_edge::ResolutionEdge;
 #[cfg(test)]
 mod all_files_tests;
+#[cfg(test)]
+mod base_file_hash_tests;
 #[cfg(test)]
 mod cobol_files_by_stem_tests;
 #[cfg(test)]
