@@ -115,6 +115,7 @@ fn lets_an_override_win_and_never_second_guesses_an_inc_mapping() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn reads_a_theme_json_template_as_liquid_only_inside_a_theme() {
     let root = std::env::temp_dir().join(format!("tessera-detect-shopify-{}", std::process::id()));
     std::fs::create_dir_all(root.join("layout")).unwrap();

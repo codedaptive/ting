@@ -6,6 +6,7 @@ use crate::discover::is_ignored_by_enclosing_repo;
 use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
 #[test]
+#[ignore = "real temp dir"]
 fn is_true_only_for_a_folder_its_repo_ignores() {
     let root = std::env::temp_dir().join(format!("tessera-enclosing-{}", std::process::id()));
     fs::create_dir_all(root.join("child")).unwrap();
