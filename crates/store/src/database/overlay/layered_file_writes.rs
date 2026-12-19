@@ -1,4 +1,5 @@
 mod patched_shadow;
+mod patching_shadow;
 mod write_patching_shadow;
 
 use std::collections::{BTreeSet, HashSet};
@@ -12,7 +13,7 @@ use crate::database::base::store_error::StoreError;
 use crate::database::layered::FileWrites;
 use crate::database::writes::{BatchReport, ReplaceReport, StoreBatch};
 
-fn batch_changes(batch: &StoreBatch) -> (BTreeSet<String>, HashSet<String>) {
+pub(super) fn batch_changes(batch: &StoreBatch) -> (BTreeSet<String>, HashSet<String>) {
     let mut paths: BTreeSet<_> = batch.files.iter().map(|file| file.path.clone()).collect();
     paths.extend(batch.nodes.iter().map(|node| node.file_path.clone()));
     (paths, batch.nodes.iter().map(|node| node.id.clone()).collect())
