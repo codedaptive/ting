@@ -83,3 +83,18 @@ fn another_folder_without_an_opener_for_it_is_refused_and_holds_nothing() {
     );
     assert!(table.roots().is_empty());
 }
+
+#[test]
+fn open_in_reopens_a_row_whose_stamp_changed() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let counts = Arc::new(Counts::default());
+    let hooks = Arc::new(AtomicUsize::new(0));
+    let stamp = Arc::new(Mutex::new(String::new()));
+    let projects = super::test_opener::stamped_projects(counts.clone(), hooks.clone(), stamp.clone());
+    for (value, expected) in [("a", ((1, 0), 1)), ("a", ((1, 0), 1)), ("b", ((2, 1), 2))] {
+        *stamp.lock().unwrap() = value.into();
+        projects.open_in(std::path::Path::new("/overlay"), None).unwrap();
+        assert_eq!((counts.get(), hooks.load(Ordering::SeqCst)), expected, "{value}");
+    }
+}

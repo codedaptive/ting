@@ -7,6 +7,7 @@ impl OpenProjects {
         OpenProjects {
             opener,
             opener_in: None,
+            stamp: None,
             index_reader: None,
             idle,
             table: Mutex::new(ProjectTable::default()),

@@ -17,8 +17,10 @@ impl OpenProjects {
         &'a self,
         mut table: MutexGuard<'a, ProjectTable>,
         id: &(PathBuf, Option<String>),
+        stamp: &Option<String>,
     ) -> Result<TakeOrOpen<'a>, String> {
         let mut opened = None;
+        let mut replaced = None;
         loop {
             if table.closed {
                 return Err(SHUTTING_DOWN.to_string());
@@ -28,11 +30,14 @@ impl OpenProjects {
             }
             if let Some(i) = table.rows.iter().position(|r| r.root == id.0 && r.folder == id.1) {
                 let row = table.rows.remove(i);
-                return Ok(TakeOrOpen::Got {
-                    table,
-                    handle: row.handle,
-                    hook_pending: row.hook_pending,
-                });
+                if row.stamp == *stamp {
+                    return Ok(TakeOrOpen::Got {
+                        table,
+                        handle: row.handle,
+                        hook_pending: row.hook_pending,
+                    });
+                }
+                replaced = Some(row);
             }
             if let Some(handle) = opened {
                 return Ok(TakeOrOpen::Got {
@@ -47,6 +52,7 @@ impl OpenProjects {
             }
             table.opening.insert(id.clone());
             drop(table);
+            drop(replaced.take());
             let result = self.open_new(&id.0, id.1.as_deref());
             table = self.table.lock().unwrap_or_else(|e| e.into_inner());
             table.opening.remove(id);

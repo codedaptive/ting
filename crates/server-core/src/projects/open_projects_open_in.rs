@@ -17,6 +17,7 @@ impl OpenProjects {
         let root = canonical_with_missing_tail(root);
         let key = folder_key(&root, folder);
         let id = (root, key);
+        let stamp = self.stamp_of(&id);
         let mut table = self.unfenced_table(&id.0, id.1.as_deref())?;
         let mut hook_ran = false;
         loop {
@@ -25,7 +26,9 @@ impl OpenProjects {
                     .rows
                     .iter_mut()
                     .find(|row| row.root == id.0 && row.folder == id.1)
-                    .is_none_or(|row| std::mem::take(&mut row.hook_pending));
+                    .is_none_or(|row| {
+                        std::mem::take(&mut row.hook_pending) || row.stamp != stamp
+                    });
                 if due {
                     drop(table);
                     hook(&id.0);
@@ -33,13 +36,15 @@ impl OpenProjects {
                     table = self.unfenced_table(&id.0, id.1.as_deref())?;
                 }
             }
-            let TakeOrOpen::Got { mut table, handle, .. } = self.take_or_open(table, &id)? else {
+            let TakeOrOpen::Got { mut table, handle, .. } = self.take_or_open(table, &id, &stamp)?
+            else {
                 table = self.unfenced_table(&id.0, id.1.as_deref())?;
                 continue;
             };
             table.rows.push(OpenProject {
                 root: id.0,
                 folder: id.1,
+                stamp,
                 handle: handle.clone(),
                 used_at: Instant::now(),
                 pinned: false,

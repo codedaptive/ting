@@ -1,3 +1,12 @@
+mod open_failure;
+mod index_facts_header;
+mod index_facts_json;
+mod render_stale_layer;
+mod report_stale_layer;
+mod finish_report;
+mod write_build_line;
+#[cfg(test)]
+mod render_stale_layer_tests;
 mod write_answer;
 mod read_facts;
 mod status_fault;
