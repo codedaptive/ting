@@ -3,12 +3,12 @@
 use super::{IndexIdentity, WriterLockInfo};
 use std::path::Path;
 
-/// An unstamped record held by `pid`.
 pub(super) fn record(pid: u32) -> WriterLockInfo {
     WriterLockInfo {
         pid,
         mode: "builder".into(),
         started_at: 1,
+        state_dir: None,
         ready: None,
         root: None,
         dir_id: None,
@@ -45,14 +45,13 @@ pub(super) fn named_folder_alias(root: &Path, alias: &Path) -> std::path::PathBu
     db
 }
 
-/// A record held by `pid` at the canonical `alias` root, with stamps (`9:9`, `9:8`) no index has. Unix only, beside
-/// `named_folder_alias`, the symlink its tests read through.
 #[cfg(unix)]
 pub(super) fn alias_holder(alias: &Path, pid: u32) -> WriterLockInfo {
     WriterLockInfo {
         root: Some(std::fs::canonicalize(alias).unwrap().to_str().unwrap().into()),
         dir_id: Some("9:9".into()),
         db_id: Some("9:8".into()),
+        state_dir: None,
         ..record(pid)
     }
 }
