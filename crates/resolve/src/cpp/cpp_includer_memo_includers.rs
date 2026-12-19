@@ -31,13 +31,17 @@ impl CppIncluderMemo {
             next += 1;
             let name = file_name(&target);
             // `#include "foo"` can name `foo.h`: the include resolver tries extensions.
-            let stem = name.rfind('.').filter(|&dot| dot > 0).map(|dot| &name[..dot]);
+            let stem = name
+                .rfind('.')
+                .filter(|&dot| dot > 0)
+                .map(|dot| &name[..dot]);
             for spelled in std::iter::once(name).chain(stem) {
                 for include in by_name.get(spelled).into_iter().flatten() {
                     if include.file_path == file || found.contains(&include.file_path) {
                         continue;
                     }
-                    if self.included_file(include, ctx, imports).as_deref() != Some(target.as_str()) {
+                    if self.included_file(include, ctx, imports).as_deref() != Some(target.as_str())
+                    {
                         continue;
                     }
                     found.insert(include.file_path.clone());
@@ -46,23 +50,38 @@ impl CppIncluderMemo {
             }
         }
         let found = Rc::new(found);
-        self.includers.borrow_mut().insert(file.to_owned(), Rc::clone(&found));
+        self.includers
+            .borrow_mut()
+            .insert(file.to_owned(), Rc::clone(&found));
         found
     }
 
-    /// Every C and C++ import node, by the file name it spells, read on the first ask (fork `includesByName`, :86-99).
-    /// The context has no by-kind query, so each indexed file's nodes are read once.
     fn includes_by_name(&self, ctx: &dyn ResolutionContext) -> Rc<HashMap<String, Vec<Node>>> {
         if let Some(hit) = self.by_name.borrow().as_ref() {
             return Rc::clone(hit);
         }
         let mut by_name: HashMap<String, Vec<Node>> = HashMap::new();
-        for path in ctx.get_all_files() {
-            for n in ctx.get_nodes_in_file(&path) {
-                if n.kind == NodeKind::Import && matches!(n.language, Language::C | Language::Cpp) {
-                    by_name.entry(file_name(&n.name).to_owned()).or_default().push(n);
-                }
+        let mut c = ctx
+            .get_nodes_by_language_and_kind(Language::C, NodeKind::Import)
+            .into_iter()
+            .peekable();
+        let mut cpp = ctx
+            .get_nodes_by_language_and_kind(Language::Cpp, NodeKind::Import)
+            .into_iter()
+            .peekable();
+        let ordered = std::iter::from_fn(|| match (c.peek(), cpp.peek()) {
+            (Some(a), Some(b))
+                if (&a.file_path, a.start_line, &a.id) > (&b.file_path, b.start_line, &b.id) =>
+            {
+                cpp.next()
             }
+            _ => c.next().or_else(|| cpp.next()),
+        });
+        for n in ordered {
+            by_name
+                .entry(file_name(&n.name).to_owned())
+                .or_default()
+                .push(n);
         }
         let by_name = Rc::new(by_name);
         *self.by_name.borrow_mut() = Some(Rc::clone(&by_name));
@@ -97,7 +116,13 @@ impl CppIncluderMemo {
             .resolve_via_import(&reference, ctx)
             .or_else(|| {
                 if matches!(include.language, Language::C | Language::Cpp)
-                    && !is_external_import(&include.name, include.language, ctx, imports.config(), None)
+                    && !is_external_import(
+                        &include.name,
+                        include.language,
+                        ctx,
+                        imports.config(),
+                        None,
+                    )
                 {
                     match_by_file_path(&reference, ctx)
                 } else {
@@ -107,12 +132,15 @@ impl CppIncluderMemo {
             .and_then(|resolved| ctx.get_node_by_id(&resolved.target_node_id))
             .filter(|node| node.kind == NodeKind::File)
             .map(|node| node.file_path);
-        self.targets.borrow_mut().insert(include.id.clone(), target.clone());
+        self.targets
+            .borrow_mut()
+            .insert(include.id.clone(), target.clone());
         target
     }
 }
 
 /// The last segment of a path, either separator (`a/b.h` → `b.h`).
 fn file_name(path: &str) -> &str {
-    path.rfind(['/', '\\']).map_or(path, |slash| &path[slash + 1..])
+    path.rfind(['/', '\\'])
+        .map_or(path, |slash| &path[slash + 1..])
 }

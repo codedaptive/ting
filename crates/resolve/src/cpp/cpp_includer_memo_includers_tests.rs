@@ -102,3 +102,17 @@ fn zut_angle_include_found_by_file_path_applies_its_rename() {
         .map(|edge| (edge.target_node_id, edge.confidence, edge.resolved_by));
     assert_eq!(found, Some(("hisds".to_string(), 0.9, ResolvedBy::QualifiedName)));
 }
+
+#[test]
+fn shared_header_preserves_file_order() {
+    let mut ctx = MemoryContext::default();
+    for (path, language) in [("b.c", Language::C), ("a.cpp", Language::Cpp), ("c.cpp", Language::Cpp)] {
+        ctx.add_file(path, "");
+        ctx.add_node(node(path, NodeKind::Import, "x.h", "x.h", path, language, 1));
+    }
+    let memo = CppIncluderMemo::default();
+    memo.includers("x.h", &ctx, &JsImportResolver::new());
+    let index = memo.by_name.borrow();
+    let paths: Vec<_> = index.as_ref().unwrap()["x.h"].iter().map(|n| n.file_path.as_str()).collect();
+    assert_eq!(paths, ["a.cpp", "b.c", "c.cpp"]);
+}

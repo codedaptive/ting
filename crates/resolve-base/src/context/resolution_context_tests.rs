@@ -30,3 +30,20 @@ fn shared_node_reads_default_to_the_owned_nodes_in_order() {
         assert_eq!(owned, expected, "{case}: owned");
     }
 }
+
+#[test]
+fn language_and_kind_default_preserves_file_then_in_file_order() {
+    let mut ctx = MemoryContext::default();
+    for (id, file, language, kind) in [
+        ("b", "b.rs", Language::Rust, NodeKind::Function),
+        ("z", "a.rs", Language::Rust, NodeKind::Function),
+        ("module", "a.rs", Language::Rust, NodeKind::Module),
+        ("other", "a.rs", Language::Typescript, NodeKind::Function),
+        ("a", "a.rs", Language::Rust, NodeKind::Function),
+    ] {
+        ctx.add_file(file, "");
+        ctx.add_node(node(id, kind, id, id, file, language, 1));
+    }
+    let nodes = ctx.get_nodes_by_language_and_kind(Language::Rust, NodeKind::Function);
+    assert_eq!(nodes.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), ["z", "a", "b"]);
+}

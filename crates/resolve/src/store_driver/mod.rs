@@ -4,6 +4,7 @@
 //! edges written on this thread in batch order, the failures parked, the counts returned.
 
 mod add_stats;
+pub mod cold_resolve;
 mod drive_parallel;
 mod drive_phases;
 mod idle_every_batches;
@@ -30,6 +31,9 @@ pub mod resolve_store_references_with_progress;
 mod should_engage_adaptively;
 mod store_resolution;
 mod workers_worth_starting;
+pub use cold_resolve::{
+    estimate_cold_resolve_peak_bytes, resolve_cold_in_memory, ColdResolveFailed, ColdResolveOutput,
+};
 pub use parallel_resolve::ParallelResolve;
 pub use resolve_store_references::resolve_store_references;
 pub use resolve_store_references_in_files_with_progress::resolve_store_references_in_files_with_progress;

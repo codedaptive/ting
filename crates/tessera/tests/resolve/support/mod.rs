@@ -1,6 +1,7 @@
 //! Fixtures: a project of small files held in a `MemoryContext`, resolved through the public surface
 //! (`ReferenceResolver` with a `JsImportResolver`).
 
+pub mod cold_index;
 pub mod e2e;
 pub mod pending_index;
 pub mod rust_e2e;
