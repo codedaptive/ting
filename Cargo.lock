@@ -743,6 +743,7 @@ dependencies = [
  "serde_json",
  "shared",
  "source-files",
+ "strip-comments",
  "test-declarations",
  "tree-sitter",
  "tree-sitter-erlang",
