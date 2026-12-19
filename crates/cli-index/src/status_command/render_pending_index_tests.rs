@@ -7,7 +7,7 @@ use std::path::Path;
 
 #[test]
 fn pending_index_has_only_identity_and_job() {
-    let queued = QueuePlace::Queued { jobs_ahead: 3 };
+    let queued = QueuePlace::Queued { jobs_ahead: 3, cold_builds_ahead: 0 };
     let failed = LayerState::Failed { message: "boom".into() };
     for (layer, line, fields) in [
         (None, concat!("[!] Index is being rebuilt or removed: incomplete-index until that job finishes\n",
