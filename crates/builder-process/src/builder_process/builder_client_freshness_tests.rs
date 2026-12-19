@@ -15,6 +15,7 @@ mod integration {
         let expected = BuilderFreshness {
             root: "/x/r".into(),
             watching: true,
+            caught_up: false,
             degraded_reason: None,
             recovering: false,
             pending_files: Vec::new(),

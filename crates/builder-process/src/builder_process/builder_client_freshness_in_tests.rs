@@ -8,7 +8,7 @@ mod integration {
     use super::*;
 
     fn fresh(watching: bool) -> BuilderFreshness {
-        BuilderFreshness { root: "/x/r".into(), watching, degraded_reason: None, recovering: false, pending_files: vec![] }
+        BuilderFreshness { root: "/x/r".into(), watching, caught_up: true, degraded_reason: None, recovering: false, pending_files: vec![] }
     }
 
     // Each folder's hold has its own last push (SPEC rule 39); the folder is keyed as the builder keys it, trimmed.

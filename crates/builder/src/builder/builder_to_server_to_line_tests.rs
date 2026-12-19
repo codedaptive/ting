@@ -42,6 +42,7 @@ fn pushes_have_the_forks_ops_and_fields() {
     let state = BuilderFreshness {
         root: "/p".into(),
         watching: true,
+        caught_up: true,
         degraded_reason: None,
         recovering: false,
         pending_files: vec!["src/a.rs".into()],
@@ -63,10 +64,10 @@ fn pushes_have_the_forks_ops_and_fields() {
         lines,
         [
             "{\"op\":\"ready\",\"pid\":42}\n",
-            "{\"op\":\"freshness\",\"state\":{\"root\":\"/p\",\"watching\":true,\"degradedReason\":null,\
+            "{\"op\":\"freshness\",\"state\":{\"root\":\"/p\",\"watching\":true,\"caughtUp\":true,\"degradedReason\":null,\
              \"recovering\":false,\"pendingFiles\":[\"src/a.rs\"]}}\n",
             "{\"op\":\"released\",\"root\":\"/p\"}\n",
-            "{\"op\":\"freshness\",\"state\":{\"root\":\"/p\",\"watching\":true,\"degradedReason\":null,\
+            "{\"op\":\"freshness\",\"state\":{\"root\":\"/p\",\"watching\":true,\"caughtUp\":true,\"degradedReason\":null,\
              \"recovering\":false,\"pendingFiles\":[\"src/a.rs\"]},\"folder\":\"cg-alt\"}\n",
             "{\"op\":\"released\",\"root\":\"/p\",\"folder\":\"cg-alt\"}\n",
             "{\"op\":\"progress\",\"request\":7,\"progress\":{\"phase\":\"parsing\",\"current\":12,\"total\":40,\

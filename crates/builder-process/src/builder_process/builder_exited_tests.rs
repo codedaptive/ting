@@ -24,7 +24,7 @@ fn the_current_child_going_fails_its_requests_and_schedules_the_next() {
     let mut state = running(3, now);
     state.pending.insert(1, None);
     state.pending.insert(2, Some(Ok(Some(json!(1)))));
-    let fresh = BuilderFreshness { root: "/r".into(), watching: true, degraded_reason: None, recovering: false, pending_files: vec![] };
+    let fresh = BuilderFreshness { root: "/r".into(), watching: true, caught_up: true, degraded_reason: None, recovering: false, pending_files: vec![] };
     state.fresh.insert(("/r".into(), None), fresh);
     assert!(builder_exited(&mut state, 3, now + Duration::from_millis(30), &timings, false));
     assert!(state.child.is_none() && !state.up && state.fresh.is_empty());
