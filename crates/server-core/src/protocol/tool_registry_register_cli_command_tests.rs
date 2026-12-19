@@ -26,6 +26,8 @@ pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
         stdin: None,
     };
     let call = CliCommandCall {
+        deadline: crate::deadline::Deadline::unbounded(),
+        not_read_in_time: Vec::new(),
         request: &request,
         index_root: PathBuf::from("/r"),
         projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
