@@ -87,7 +87,7 @@ fn ensure_and_remember(
     folder: Option<&str>,
     selected: Option<&Path>,
 ) -> Option<String> {
-    let server_folder = std::env::var("CCTING_DIR").ok();
+    let server_folder = ::server_core::anchor::server_data_folder();
     let replacing = selected.is_some_and(|root| {
         ::store::Store::needs_rebuild(&folder_database_path(root, folder, server_folder.as_deref()))
     });
