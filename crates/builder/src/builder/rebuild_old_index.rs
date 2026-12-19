@@ -1,5 +1,6 @@
 use super::cancelled_by_overlay::cancelled_by_overlay;
 use super::hold_key::HoldKey;
+use super::job_deadline_at::job_deadline_at;
 use super::queue_cold_build::enqueue_cold_build;
 use super::layer_catch_up::layer_catch_up;
 use super::overlay_over_clone::overlay_over_clone;
@@ -46,8 +47,9 @@ pub(super) fn rebuild_old_index(
         }
         return enqueue_cold_build(&mut state, &key, false).map(ControlFlow::Break);
     }
+    let deadline_ms = job_deadline_at(&shared.lock().job_clocks, id);
     let flag = shared.lock().cancellations.get(id).cloned();
-    let (_store, sync) = layer_catch_up(shared, root, folder, &layer, false, flag.as_deref())?;
+    let (_store, sync) = layer_catch_up(shared, root, folder, &layer, false, flag.as_deref(), deadline_ms)?;
     let Some(mut sync) = sync else {
         return Err(WatchSyncError::Failed(format!("no layer built for {}", root.display())));
     };
