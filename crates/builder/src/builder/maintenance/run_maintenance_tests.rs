@@ -248,7 +248,7 @@ mod integration {
             first.join().unwrap().unwrap();
             (synced, second.join().unwrap().unwrap())
         });
-        let synced = synced.expect("the sync ran").expect("a held root's result");
+        let synced = synced.expect("the sync ran");
         assert_eq!(synced.added.len() + synced.modified.len() + synced.removed.len(), 0);
         assert_eq!(later.steps.len(), 4);
 

@@ -22,9 +22,9 @@ use super::maintenance::run_maintenance;
 use super::seed_worktree::seed_worktree;
 use super::service_shared::ServiceShared;
 use super::sync_paths_root::sync_paths_root;
+use super::sync_reply::sync_reply;
 use super::sync_root::sync_root;
-use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer, SyncAnswer};
-use ::index::SyncResult;
+use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer};
 use ::shared::git::canonical_path;
 use ::watch_sync::WatchSyncError;
 
@@ -60,7 +60,7 @@ fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Op
             Ok(None)
         }
         BuilderRequest::Sync { root, folder, .. } => {
-            sync_root(shared, &root, folder.as_deref()).map(|synced| Some(sync_reply(synced.as_ref())))
+            sync_root(shared, &root, folder.as_deref()).map(|synced| Some(sync_reply(&synced)))
         }
         BuilderRequest::SyncPaths { root, paths, folder, .. } => {
             sync_paths_root(shared, &root, &paths, folder.as_deref()).map(|answer| serde_json::to_value(answer).ok())
@@ -99,16 +99,6 @@ fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Op
             .map(|result| serde_json::to_value(BuildAnswer::from(&result)).ok()),
         BuilderRequest::RemoveIndex { root, folder, .. } => remove_index_root(shared, &root, folder.as_deref())
             .map(|removed| Some(serde_json::json!({ "removed": removed }))),
-    }
-}
-
-fn sync_reply(synced: Option<&SyncResult>) -> serde_json::Value {
-    match synced {
-        Some(result) => serde_json::json!({
-            "filesChanged": result.added.len() + result.modified.len() + result.removed.len(),
-            "sync": SyncAnswer::from(result),
-        }),
-        None => serde_json::json!({ "filesChanged": 0 }),
     }
 }
 
