@@ -37,6 +37,7 @@ impl CliCommand for NavCliCommand {
             stdout: String::from_utf8_lossy(&out).into_owned(),
             stderr: String::from_utf8_lossy(&err).into_owned(),
             exit_code,
+            ..Default::default()
         }
     }
 }

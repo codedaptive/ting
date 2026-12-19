@@ -18,12 +18,6 @@ impl CliCommand for AffectedCliCommand {
         affected_asks_for_json(&request.args)
     }
 
-    /// What `affected_command` prints for the request's words (`parse_affected_command`) and, under `--stdin`, the
-    /// request's `stdin`: the changed files (the positional ones, then each trimmed non-empty line of `stdin`, all
-    /// in the index's form relative to the call's `index_root`, blank ones dropped) go to `affected_report`,
-    /// which opens that root in the request's data folder (`folder`, its raw `CCTING_DIR`) through the server's
-    /// table. Its error is its diagnostic after the error glyph, exit 1;
-    /// otherwise 0, also when no changed file is given. Glyphs are the request's.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let request = call.request;
         let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -35,6 +29,7 @@ impl CliCommand for AffectedCliCommand {
             stdout: String::from_utf8_lossy(&out).into_owned(),
             stderr: String::from_utf8_lossy(&err).into_owned(),
             exit_code,
+            ..Default::default()
         }
     }
 }
