@@ -42,6 +42,43 @@ mod integration {
     }
 
     #[test]
+    fn zit_return_paths_to_base_reopens_base_edge_into_held_path() {
+        let (dir, base) = writer("return-held-target");
+        let stamped = |target: &str, name: &str, line| shared::Edge {
+            metadata: serde_json::json!({"refName": name}).as_object().cloned(),
+            ..edge("bp", target, EdgeKind::Calls, Some(line))
+        };
+        base.write_batch(&StoreBatch {
+            files: &[file("p", "base-p"), file("q", "base-q"), file("r", "base-r")],
+            nodes: &[node("bp", "caller", "p", 1), node("bq", "target", "q", 1), node("br", "other", "r", 1)],
+            edges: &[
+                stamped("bq", "target", 7),
+                edge("bp", "bq", EdgeKind::Calls, Some(8)),
+                stamped("br", "other", 9),
+            ],
+            ..Default::default()
+        }).unwrap();
+        let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap().into_store();
+        handle.write_batch(&StoreBatch {
+            files: &[file("p", "layer-p"), file("q", "layer-q")],
+            nodes: &[node("lp", "caller", "p", 1), node("lq", "target", "q", 1)],
+            ..Default::default()
+        }).unwrap();
+
+        handle.return_paths_to_base(&["p"]).unwrap();
+
+        let calls = ReferenceKind::Edge(EdgeKind::Calls);
+        let pending = handle.references_from("bp", &[calls]).unwrap();
+        assert_eq!(pending.len(), 1);
+        assert_eq!(pending[0].reference_name, "target");
+        assert_eq!(pending[0].reference_kind, calls);
+        assert_eq!(pending[0].line, 7);
+        assert_eq!(pending[0].file_path.as_deref(), Some("p"));
+        assert_eq!(handle.edges_out("bp", &[]).unwrap().iter().map(|e| e.target.as_str()).collect::<Vec<_>>(), ["br"]);
+        assert_eq!(handle.held_paths().unwrap(), BTreeSet::from(["q".into()]));
+    }
+
+    #[test]
     fn zit_return_paths_to_base_restores_tombstoned_path() {
         let (dir, base) = writer("return-tombstone");
         base.write_batch(&StoreBatch { files: &[file("p", "base-p")], nodes: &[node("bp", "base", "p", 1)], ..Default::default() }).unwrap();
