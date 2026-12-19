@@ -1,9 +1,10 @@
+use super::tool_call_asks::tool_call_asks;
 use super::seed_worktree_index::seed_worktree_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use ::server_core::protocol::ErrorCode;
 use ::server_core::protocol::AnswerKind;
 use super::{CallReadiness, Session};
-use crate::builder::BuilderFreshSync;
+use crate::builder::{ask_for_queued_job, BuilderFreshSync};
 use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
@@ -55,12 +56,13 @@ impl Session {
             (Ok(project_path), Some(anchor)) => {
                 let spelled = project_path.to_string_lossy().into_owned();
                 args.insert("projectPath".to_string(), Value::String(spelled));
+                let asks = tool_call_asks(name);
                 let note = match cli_index_root {
                     Some(root) => {
                         let root_anchor = resolve_repo_anchor(root);
-                        seed_worktree_index_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder, readiness)
+                        seed_worktree_index_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder, readiness, asks)
                     }
-                    None => seed_worktree_index(&self.engine, &project_path, anchor, readiness),
+                    None => seed_worktree_index(&self.engine, &project_path, anchor, readiness, asks),
                 };
                 if let Some(note) = note {
                     ToolResult::text(note)
@@ -92,8 +94,11 @@ impl Session {
                     if answer.kind == AnswerKind::StaleLayerGuidance {
                         let root = cli_index_root.map(Path::to_owned).or_else(|| {
                             ::server_core::anchor::select_index_root_for_call(&call.project_path, self.engine.builder.is_some())
-                        });
-                        *readiness = CallReadiness::CatchingUp(root.unwrap_or(call.project_path));
+                        }).unwrap_or(call.project_path);
+                        if let Some(builder) = self.engine.builder.as_deref().filter(|_| asks) {
+                            ask_for_queued_job(builder, &root, hold_folder);
+                        }
+                        *readiness = CallReadiness::CatchingUp(root);
                     }
                     answer
                 }

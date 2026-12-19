@@ -145,7 +145,7 @@ fn zit_queued_init_reports_place_before_answer() {
                 break;
             }
         }
-        service.handle(BuilderRequest::QueuePlace { id: 3, root: waiting.clone(), folder: None });
+        service.handle(BuilderRequest::QueuePlace { id: 3, root: waiting.clone(), folder: None, ask: false });
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
             if value["id"] == 3 {
@@ -228,7 +228,7 @@ fn zit_queued_index_pushes_place_but_queue_place_is_not_queued() {
             assert!(Instant::now() < deadline, "index rebuild never entered the queue: {state:?}");
             std::thread::yield_now();
         }
-        service.handle(BuilderRequest::QueuePlace { id: 3, root: target.clone(), folder: None });
+        service.handle(BuilderRequest::QueuePlace { id: 3, root: target.clone(), folder: None, ask: false });
         release.send(()).unwrap();
     });
     let mut seen = Vec::<serde_json::Value>::new();

@@ -23,12 +23,12 @@ pub(super) fn status_builder_reads(
         let key = key.clone();
         spawn_read(move || match by {
             Some(by) => builder.layer_state_by(&root, key.as_deref(), by),
-            None => builder.layer_state_in(&root, key.as_deref()),
+            None => builder.layer_state_in(&root, key.as_deref(), false),
         })
     };
     let queue = spawn_read(move || match by {
         Some(by) => builder.queue_place_by(&root, key.as_deref(), by),
-        None => builder.queue_place_in(&root, key.as_deref()),
+        None => builder.queue_place_in(&root, key.as_deref(), false),
     });
     collect_builder_reads(deadline, layer, queue)
 }

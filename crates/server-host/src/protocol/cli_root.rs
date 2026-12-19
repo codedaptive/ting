@@ -59,7 +59,7 @@ impl CliRoot {
                 }
                 Some(None) => false,
                 None => matches!(Store::open_reader(&path).and_then(|store| store.write_count()), Ok(0))
-                    && matches!(builder.queue_place_in(&root, key), Some(QueuePlace::Queued { .. } | QueuePlace::Running)),
+                    && matches!(builder.queue_place_in(&root, key, true), Some(QueuePlace::Queued { .. } | QueuePlace::Running)),
             };
             return if building { Self::Building(root) } else { Self::Ready(root) };
         }

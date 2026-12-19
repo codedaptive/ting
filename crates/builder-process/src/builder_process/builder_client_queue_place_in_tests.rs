@@ -27,13 +27,13 @@ mod integration {
             let body = format!(
                 r#"printf '{{"op":"ready","pid":1}}\n'; read -r line
 case "$line" in
-  *'"op":"queuePlace","id":1,"root":"/x/r","folder":"alt"'*) printf '{{"id":1,"ok":true,"result":{result}}}\n';;
+  *'"op":"queuePlace","id":1,"root":"/x/r","folder":"alt","ask":true'*) printf '{{"id":1,"ok":true,"result":{result}}}\n';;
   *) printf '{{"id":1,"ok":false,"error":"wrong request","errorName":"Error"}}\n';;
 esac
 read -r line"#
             );
             let client = BuilderClient::start(script(&body).0);
-            assert_eq!(client.queue_place_in("/x/r", Some("alt")), expected, "{result}");
+            assert_eq!(client.queue_place_in("/x/r", Some("alt"), true), expected, "{result}");
         }
     }
 }
