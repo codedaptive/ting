@@ -13,11 +13,11 @@ mod savings_log_line;
 mod savings_session;
 mod stats_from;
 mod unix_from_rfc3339;
-mod utc_rfc3339;
 
 pub use append_savings_line::append_savings_line;
 pub use config_value::config_value;
 pub use credit_in_keys_file::credit_in_keys_file;
+pub use host_lock::log_file::utc_rfc3339;
 pub use host_savings::HostSavings;
 pub use line_switch::line_switch;
 pub use read_savings_log::read_savings_log;
@@ -28,7 +28,6 @@ pub use savings_log_line::savings_log_line;
 pub use savings_session::SavingsSession;
 pub use stats_from::stats_from;
 pub use unix_from_rfc3339::unix_from_rfc3339;
-pub use utc_rfc3339::utc_rfc3339;
 
 #[cfg(test)]
 mod append_savings_line_tests;
@@ -54,5 +53,3 @@ mod savings_log_line_tests;
 mod stats_from_tests;
 #[cfg(test)]
 mod unix_from_rfc3339_tests;
-#[cfg(test)]
-mod utc_rfc3339_tests;
