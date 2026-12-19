@@ -15,9 +15,6 @@ mod integration {
         format!("Index it now? Adds it to {PROJECT_CONFIG_FILENAME}. (Y/n) \n")
     }
 
-    /// The not-interactive (eight repos), `n` and EOF paths of the fork's offer (codegraph.ts:595-619): the warning,
-    /// the prompt when interactive, and the hint, with no reindex and no project config written. The accepting path and
-    /// the one-repo not-interactive path run for real in crates/tessera/tests/cli/ignored_repo_offer.rs.
     #[test]
     fn zit_the_offer_warns_and_hints_and_a_declined_prompt_writes_nothing() {
         let eight: Vec<String> = (1..=8).map(|n| format!("r{n}/")).collect();
@@ -33,7 +30,7 @@ mod integration {
         ];
         for (name, repos, interactive, input, expected) in rows {
             let tmp = TempDir::new("offer-ignored-repos");
-            let mut reindex = |_: &mut dyn std::io::Write| -> std::io::Result<::builder::BuildAnswer> {
+            let mut reindex = |_: &mut dyn std::io::Write| -> std::io::Result<Option<::builder::BuildAnswer>> {
                 panic!("{name}: a declined offer never re-indexes")
             };
             let mut out = Vec::new();
