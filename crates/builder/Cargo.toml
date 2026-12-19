@@ -21,6 +21,7 @@ watcher = { path = "../watcher" }
 
 [dev-dependencies]
 builder-process = { path = "../builder-process" }
+host-lock = { path = "../host-lock", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }

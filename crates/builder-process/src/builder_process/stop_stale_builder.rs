@@ -1,23 +1,26 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
+use super::reclaimed_holder_fault::reclaimed_holder_fault;
 use super::state_lock::BUILDER_LOCK_FILE;
+use host_lock::fault_log::FaultLog;
 use host_lock::lockfile::{is_process_alive, process_start_time, remove_lock_if_unchanged, snapshot_lock};
 
 const STOP_WAIT: Duration = Duration::from_secs(10);
 const POLL: Duration = Duration::from_millis(50);
 
 pub fn stop_stale_builder(state_dir: &Path) -> Result<Option<u32>, String> {
-    stop_holder(&state_dir.join(BUILDER_LOCK_FILE), false)
+    stop_holder(&state_dir.join(BUILDER_LOCK_FILE), None)
 }
 
-pub(super) fn stop_holder(path: &Path, reclaim: bool) -> Result<Option<u32>, String> {
+pub(super) fn stop_holder(path: &Path, reclaim: Option<&dyn FaultLog>) -> Result<Option<u32>, String> {
     let Some(lock) = snapshot_lock(path).map_err(|e| format!("cannot read {}: {e}", path.display()))? else {
         return Ok(None);
     };
-    let Some((pid, start)) = holder_record(&lock.raw, std::process::id()).filter(|(pid, start)| alive(*pid, start.as_deref())) else {
-        if reclaim {
-            remove_lock_if_unchanged(path, &lock);
+    let holder = holder_record(&lock.raw, std::process::id());
+    let Some((pid, start)) = holder.clone().filter(|(pid, start)| alive(*pid, start.as_deref())) else {
+        if let Some(log) = reclaim {
+            reclaimed_holder_fault(log, path, holder.is_some(), remove_lock_if_unchanged(path, &lock));
         }
         return Ok(None);
     };
