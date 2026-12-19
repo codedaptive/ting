@@ -31,6 +31,7 @@ mod worker_inbox_recv;
 use super::parallel_chunks::ChunkOut;
 pub(crate) use batch_in_flight::BatchInFlight;
 pub(crate) use pool_failed::PoolFailed;
+pub(crate) use resolve_chunk::resolve_chunk;
 pub(crate) use resolver_pool::ResolverPool;
 
 #[cfg(test)]

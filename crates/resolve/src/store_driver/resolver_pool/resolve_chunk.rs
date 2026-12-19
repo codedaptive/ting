@@ -5,7 +5,7 @@ use ::shared::UnresolvedReference;
 
 const TICK_EVERY: usize = 64;
 
-pub(super) fn resolve_chunk(
+pub(crate) fn resolve_chunk(
     resolver: &ReferenceResolver<'_>,
     refs: &[UnresolvedReference],
     tick: &mut dyn FnMut(usize),
