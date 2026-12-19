@@ -1,6 +1,7 @@
 //! The `Store` type and its connection: opening as writer or reader, closing, errors, and the one write transaction
 //! every write runs in, with the rows that note whether its work changed index content.
 
+pub(super) mod admit_restoring_key;
 pub(super) mod bracket_error;
 pub(super) mod change_counting_rows;
 pub(super) mod change_counting_rows_row_store;
@@ -42,6 +43,8 @@ pub(super) mod with_cold_build;
 pub(super) mod write_transaction;
 pub use store::Store;
 pub use store_error::StoreError;
+#[cfg(test)]
+mod admit_restoring_key_tests;
 #[cfg(test)]
 mod bracket_error_tests;
 #[cfg(test)]

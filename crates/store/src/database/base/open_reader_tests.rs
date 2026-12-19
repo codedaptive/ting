@@ -126,7 +126,6 @@ mod integration {
         );
     }
 
-    // The Kit's connection switches this rollback-mode store to WAL so the reader can open it.
     #[test]
     fn zit_a_rollback_mode_store_at_the_current_version_opens() {
         let dir = TestDir::new("reader-rollback-store");
@@ -139,6 +138,9 @@ mod integration {
         assert_eq!(std::fs::read(&path).unwrap()[18..20], [1, 1], "fixture is rollback mode");
         let reader = Store::open_reader(&path).expect("open a rollback-mode store");
         assert_eq!(reader.counts().expect("counts").nodes, 0);
+        drop(reader);
+        assert_eq!(std::fs::read(&path).unwrap()[18..20], [1, 1], "still rollback mode");
+        assert!(!dir.join("store.db-wal").exists());
     }
 
     // Waits out the reader's 5 s busy timeout, which is what it pins.

@@ -8,9 +8,7 @@ use std::path::Path;
 use persistence_kit::StorageError;
 
 pub(crate) fn kit_refused_foreign_file(error: &StorageError, path: &Path) -> bool {
-    let (StorageError::BackendError { underlying }
-    | StorageError::BackendUnavailable { reason: underlying }) = error
-    else {
+    let StorageError::BackendError { underlying } = error else {
         return false;
     };
     if !underlying.contains("install key") && !underlying.contains("estate key") {
