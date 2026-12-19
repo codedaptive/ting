@@ -4,15 +4,18 @@ use super::hold_key::HoldKey;
 use super::layer_finished::layer_finished;
 use super::service_shared::ServiceShared;
 use super::LayerState;
+use crate::folder::index_folder;
 use crate::registry::{project_layer_of, ProjectKind};
 use crate::{JobKind, QueuedJob};
+use ::store::location::database_path_in;
+use ::store::Store;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn layer_state_of(
     shared: &ServiceShared,
     root: &str,
     folder: Option<&str>,
-) -> Result<LayerState, WatchSyncError> {
+) -> Result<Option<LayerState>, WatchSyncError> {
     let key = HoldKey::of(Path::new(root), folder);
     let path = Path::new(&key.root);
     let dir = &shared.options.state_dir;
@@ -26,17 +29,17 @@ pub(super) fn layer_state_of(
             job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
         };
         if queue.running.iter().any(|job| opens_layer(job) && !state.cancelled(&job.id)) {
-            return Ok(LayerState::Running);
+            return Ok(Some(LayerState::Running));
         }
         if let Some(message) = state.layer_failures.get(&key) {
-            return Ok(LayerState::Failed { message: message.clone() });
+            return Ok(Some(LayerState::Failed { message: message.clone() }));
         }
         if queue.waiting.iter().any(opens_layer) || state.layer_builds_owed.contains(&key) {
-            return Ok(LayerState::Queued);
+            return Ok(Some(LayerState::Queued));
         }
     }
-    if layer_finished(dir, path, key.folder.as_deref()) {
-        return Ok(LayerState::Built);
+    if Store::needs_rebuild(&database_path_in(path, index_folder(key.folder.as_deref()).as_deref())) {
+        return Ok(Some(LayerState::OlderFormat));
     }
-    Ok(LayerState::Queued)
+    Ok(layer_finished(dir, path, key.folder.as_deref()).then_some(LayerState::Built))
 }
