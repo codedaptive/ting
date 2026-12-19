@@ -11,8 +11,8 @@ use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
 use super::refresh_layer::refresh_layer;
 use super::return_to_base::return_to_base;
-use super::returning_paths::returning_paths;
 use super::sync_overlay::sync_overlay;
+use super::take_returning::take_returning;
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
 use crate::engine::classify_path;
 use crate::{
@@ -91,7 +91,8 @@ pub fn sync_current_overlay(
         begun.set(true);
         Ok(())
     };
-    let returning = returning_paths(
+    let returning = take_returning(
+        &mut changes,
         &candidates,
         &mut |p| handle.file_by_path(p),
         &mut |p| handle.base_file_hash(p),
@@ -101,10 +102,6 @@ pub fn sync_current_overlay(
     )
     .map_err(OverlayError::Store)?;
     if !returning.is_empty() {
-        let keep = |p: &String| returning.binary_search(p).is_err();
-        changes.added.retain(keep);
-        changes.changed.retain(keep);
-        changes.removed.retain(keep);
         begin().map_err(OverlayError::Store)?;
         return_to_base(handle, &returning, stamp).map_err(OverlayError::Store)?;
     }

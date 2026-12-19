@@ -14,6 +14,7 @@ use super::overlay_snapshot::overlay_snapshot;
 use super::plan_base_move::plan_base_move;
 use super::read_held_paths::read_held_paths;
 use super::refresh_layer::refresh_layer;
+use super::reopen_held_edges::reopen_held_edges;
 use super::return_to_base::return_to_base;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::engine::{classify_path, scope_digest};
@@ -72,6 +73,13 @@ pub(super) fn catch_up_base_moved(
     if !plan.returning.is_empty() {
         return_to_base(handle, &plan.returning, stamp).map_err(OverlayError::Store)?;
     }
+    let still_held: BTreeSet<String> = held
+        .into_iter()
+        .filter(|p| plan.returning.binary_search(p).is_err())
+        .collect();
+    let read_again: BTreeSet<String> = plan.reread.iter().cloned().collect();
+    reopen_held_edges(handle, &still_held, &read_again, &plan.base_changed)
+        .map_err(OverlayError::Store)?;
     let changes = apply_sparse_rule(
         ChangeSet { added: Vec::new(), changed: plan.reread, removed: Vec::new(), full_rescan: false },
         &gone,
