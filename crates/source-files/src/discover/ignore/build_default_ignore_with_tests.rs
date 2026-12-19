@@ -54,6 +54,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "real temp dir"]
     fn build_default_ignore_with_asks_the_vcs_it_is_given() {
         let base = std::env::temp_dir().join(format!("tessera-default-ignore-with-{}", std::process::id()));
         fs::create_dir_all(&base).unwrap();

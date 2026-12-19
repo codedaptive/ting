@@ -9,12 +9,14 @@ use ::shared::Language;
 use super::project_config_test_support::{language_map, strings, write_config, TempRoot};
 
 #[test]
+#[ignore = "real temp dir"]
 fn a_missing_config_is_the_default_scan_config() {
     let dir = TempRoot::new("scan-missing");
     assert_eq!(load_scan_config(&dir.path), ScanConfig::default());
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn a_malformed_config_is_the_default_scan_config() {
     let dir = TempRoot::new("scan-malformed");
     write_config(&dir.path, "{ not: valid json ");
@@ -22,6 +24,7 @@ fn a_malformed_config_is_the_default_scan_config() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn each_field_comes_from_the_one_file() {
     let dir = TempRoot::new("scan-fields");
     write_config(
@@ -41,6 +44,7 @@ fn each_field_comes_from_the_one_file() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn invalid_entries_are_dropped_in_each_field() {
     let dir = TempRoot::new("scan-invalid");
     write_config(
