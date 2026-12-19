@@ -13,6 +13,7 @@ mod memory_budget_from_sources;
 mod pool_machine;
 mod read_pool_machine;
 pub use effective_resolve_workers::effective_resolve_workers;
+pub(crate) use memory_budget_bytes::memory_budget_bytes;
 pub use pool_machine::PoolMachine;
 pub use read_pool_machine::read_pool_machine;
 #[cfg(test)]

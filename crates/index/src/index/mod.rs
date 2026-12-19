@@ -1,14 +1,16 @@
-//! Lead allowance: a bridge allowed past 150 lines because it only declares and re-exports
-//! this folder's files and their tests (small-files rule 3).
-//! Index: the cold build of one repository root into the store, from the fork's `ExtractionOrchestrator.indexAll`
-//! (`src/extraction/index.ts`). Discovery and extraction are `::source_files`' and `::extract`'s, the writes `::store`'s, the
-//! resolution `::resolve`'s; this module runs them in order on a bounded pool of threads. The pieces the sync
-//! engine runs a re-extraction with are shared within this crate or exported at its root; `test-support` also
-//! exports `DetectionContext`.
-
 mod append_frameworks;
 mod bundle_writes;
 mod bundle_writes_for_store;
+mod cold_build_slots;
+mod cold_graph;
+mod cold_graph_from_bundles;
+mod cold_hold;
+mod cold_in_memory_fits;
+mod cold_peak_bytes;
+mod cold_resolve;
+mod cold_resolve_failed_outcome;
+mod cold_resolve_workers;
+mod cold_route;
 mod cold_search_nodes;
 mod count_bundle;
 mod detect_framework_names_stamped;
@@ -18,6 +20,7 @@ mod detection_context_new;
 mod detection_context_probed;
 mod detection_context_resolution_context;
 mod elapsed_ms;
+mod estimate_cold_scan_peak_bytes;
 mod extract_batch_size;
 mod extract_from_source;
 mod extract_one;
@@ -45,6 +48,8 @@ mod kernel_error_entry;
 mod kernel_error_outcome;
 mod link_after_write;
 mod link_and_prune;
+mod link_cold_in_memory;
+mod link_extraction;
 mod new_index_result;
 mod not_indexed_pairs;
 mod not_indexed_removed_keys;
@@ -53,6 +58,7 @@ mod parallel_resolve_for;
 mod parallel_resolve_from_env;
 mod parse_budget;
 mod parse_timeout_entry;
+mod pick_cold_route;
 mod pool_shape;
 mod pool_stack_bytes;
 mod read_error_entry;
@@ -67,6 +73,7 @@ mod result_outcome;
 mod run_extraction_pool;
 mod scan_beside;
 mod scan_index_paths;
+mod scanned_bytes;
 mod stamp_frameworks;
 mod stamp_index_build;
 mod stamp_index_state;
@@ -84,6 +91,7 @@ mod with_cancel_mirror;
 mod with_cancel_mirror_waiting;
 mod write_bundles;
 mod write_bundles_for;
+pub use cold_build_slots::COLD_BUILD_SLOTS;
 pub use {
     extract_one::extract_one, file_bundle::FileBundle, file_outcome::FileOutcome, index_options::IndexOptions,
     index_phase::IndexPhase, index_progress::IndexProgress, index_repo::index_repo, index_result::IndexResult,
@@ -113,11 +121,23 @@ pub use detection_context::DetectionContext;
 #[cfg(test)]
 mod index_test_support;
 #[cfg(test)]
-mod count_bundle_tests;
+mod cold_graph_from_bundles_tests;
+#[cfg(test)]
+mod cold_hold_tests;
+#[cfg(test)]
+mod cold_in_memory_fits_tests;
+#[cfg(test)]
+mod cold_resolve_failed_outcome_tests;
+#[cfg(test)]
+mod cold_resolve_workers_tests;
 #[cfg(test)]
 mod cold_search_nodes_tests;
 #[cfg(test)]
+mod count_bundle_tests;
+#[cfg(test)]
 mod elapsed_ms_tests;
+#[cfg(test)]
+mod estimate_cold_scan_peak_bytes_tests;
 #[cfg(test)]
 mod extract_batch_size_tests;
 #[cfg(test)]
@@ -234,6 +254,8 @@ mod extract_from_source_tests;
 mod parse_budget_tests;
 #[cfg(test)]
 mod parse_timeout_entry_tests;
+#[cfg(test)]
+mod pick_cold_route_tests;
 #[cfg(test)]
 mod index_pool_events_tests;
 #[cfg(test)]
