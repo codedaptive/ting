@@ -10,6 +10,7 @@ regex.workspace = true
 serde_json.workspace = true
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
+test-declarations = { path = "../test-declarations" }
 tree-sitter.workspace = true
 
 [dev-dependencies]
