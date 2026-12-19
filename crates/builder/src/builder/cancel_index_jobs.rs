@@ -1,12 +1,12 @@
 use std::path::Path;
 use std::sync::atomic::Ordering;
 
+use super::cancelled_by_overlay::cancelled_by_overlay;
 use super::hold_key::HoldKey;
 use super::service_state::ServiceState;
 use crate::folder::release_writer_lock_in;
 use crate::{JobKind, QueuedJob};
 use host_lock::writer::REBUILD_LOCK_FILE;
-use watch_sync::WatchSyncError;
 
 pub(super) fn cancel_index_jobs(state: &mut ServiceState, key: &HoldKey) -> Vec<String> {
     let queue = state.queue.state();
@@ -14,11 +14,15 @@ pub(super) fn cancel_index_jobs(state: &mut ServiceState, key: &HoldKey) -> Vec<
     for job in queue.running.into_iter().filter(matches) {
         if let Some(cancel) = state.cancellations.get(&job.id) {
             cancel.store(true, Ordering::Release);
+            if let Some(clock) = state.job_clocks.get_mut(&job.id) {
+                clock.stop = None;
+            }
         }
     }
     if !state.explicit_builds.contains(key) {
         state.building.remove(key);
     }
+    state.base_moving.remove(key);
     state.failed_builds.remove(key);
     if let Some(hold) = state.holds.get_mut(key) {
         hold.catch_up_owed = false;
@@ -60,7 +64,6 @@ pub(super) fn settle(state: &mut ServiceState, job: &QueuedJob) {
     }
     state.maintenance.remove(id);
     if state.waiters.contains_key(id) {
-        let error = WatchSyncError::NotHeld(format!("{} was replaced by an overlay registration", job.root));
-        state.outcomes.insert(id.clone(), Err(error));
+        state.outcomes.insert(id.clone(), Err(cancelled_by_overlay(&job.root)));
     }
 }

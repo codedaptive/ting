@@ -7,12 +7,13 @@ use server_core::protocol::QueuePlace::*;
 #[test]
 fn sync_follows_the_facts() {
     for (place, line, expected) in [
-        (Queued { jobs_ahead: 0 }, "[i] Index sync: queued, 0 jobs ahead\n",
+        (Queued { jobs_ahead: 0, cold_builds_ahead: 0 }, "[i] Index sync: queued, 0 jobs ahead\n",
             json!({"fileCount":1, "indexSync":{"state":"queued","queuePlace":0}})),
-        (Queued { jobs_ahead: 1 }, "[i] Index sync: queued, 1 job ahead\n",
+        (Queued { jobs_ahead: 1, cold_builds_ahead: 0 }, "[i] Index sync: queued, 1 job ahead\n",
             json!({"fileCount":1, "indexSync":{"state":"queued","queuePlace":1}})),
         (Running, "[i] Index sync: running\n", json!({"fileCount":1, "indexSync":{"state":"running"}})),
         (NotQueued, "", json!({"fileCount":1})),
+        (OlderFormat, "", json!({"fileCount":1})),
     ] {
         let mut text = b"facts\n".to_vec();
         render_index_sync(&place, false, &ASCII_GLYPHS, &mut text).unwrap();

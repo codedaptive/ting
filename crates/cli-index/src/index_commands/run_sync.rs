@@ -1,7 +1,4 @@
-//! Incremental CLI sync: the machine server's builder syncs the project, the CLI reaching or starting the server
-//! as every routed command does; the CLI never writes the index itself (server spec rule 40).
-
-use super::report_sync_answer;
+use super::answer_sync_reply;
 use crate::index_support::IndexOptions;
 use ::cli_support::{cli_data_folder, Glyphs};
 use ::cli_support::ServeEnv;
@@ -20,19 +17,15 @@ pub(crate) fn run_sync(
     }
     let state = state.map_err(io::Error::other)?;
     if !options.quiet { writeln!(out, "Syncing Ting")?; }
+    let faults = ::cli_support::process_fault_log(env.fault_log.as_deref(), &state);
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
-    match request_project_sync(&state, root, folder.as_deref(), !options.quiet) {
-        Ok(None) => {
-            if !options.quiet { writeln!(out, "{}", ::server_core::protocol::building_note::building_note(root))?; }
-            Ok(0)
-        }
-        Ok(Some(answer)) => report_sync_answer(&answer, options, g, out, err),
+    match request_project_sync(&state, faults.as_ref(), root, folder.as_deref(), !options.quiet) {
+        Ok(reply) => answer_sync_reply(root, &reply, options, g, out, err),
         Err(ControlFailure::Failed(message)) => Err(io::Error::other(message)),
         Err(ControlFailure::NotInitialized) => not_initialized(root, options, g, err),
     }
 }
 
-/// The not-initialized line (unless quiet) and exit 1.
 fn not_initialized(root: &Path, options: &IndexOptions, g: &Glyphs, err: &mut dyn Write) -> io::Result<i32> {
     if !options.quiet { writeln!(err, "{} Ting not initialized in {}", g.colors.paint(g.colors.red, g.err), root.display())?; }
     Ok(1)

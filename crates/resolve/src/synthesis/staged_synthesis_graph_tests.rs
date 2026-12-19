@@ -97,9 +97,7 @@ fn zut_delegates_node_and_language_reads() {
 fn zut_answers_the_inner_graphs_failed_references() {
     let extends = ReferenceKind::Edge(EdgeKind::Extends);
     let row = |from: &str, name: &str, kind| UnresolvedReference { from_node_id: from.into(), reference_name: name.into(),
-        reference_kind: kind, line: 1, column: 0, file_path: None, language: None, candidates: None, row_id: None,
-        ..Default::default()
-    };
+        reference_kind: kind, line: 1, column: 0, file_path: None, language: None, candidates: None, row_id: None };
     let graph = Graph { references: vec![row("a", "Base", extends), row("a", "Iface", ReferenceKind::Edge(EdgeKind::Implements)),
         row("b", "Other", extends)], ..Graph::default() };
     let view = StagedSynthesisGraph { inner: &graph, staged: vec![go_edge()] };

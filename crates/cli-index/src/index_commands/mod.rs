@@ -14,6 +14,8 @@ mod run_sync;
 use run_sync::run_sync;
 mod report_sync_answer;
 use report_sync_answer::report_sync_answer;
+mod answer_sync_reply;
+use answer_sync_reply::answer_sync_reply;
 mod print_sync_result;
 use print_sync_result::print_sync_result;
 mod run_uninit;
@@ -33,6 +35,8 @@ mod run_sync_tests;
 #[cfg(test)]
 mod report_sync_answer_tests;
 #[cfg(test)]
+mod answer_sync_reply_tests;
+#[cfg(test)]
 mod print_sync_result_tests;
 #[cfg(test)]
 mod run_uninit_tests;
@@ -50,5 +54,7 @@ mod offer_for_repos;
 use offer_for_repos::offer_for_repos;
 #[cfg(test)]
 mod offer_for_repos_tests;
+mod reindex_build;
+use reindex_build::reindex_build;
 mod request_index_build;
 use request_index_build::request_index_build;

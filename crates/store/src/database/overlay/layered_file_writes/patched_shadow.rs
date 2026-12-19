@@ -2,6 +2,7 @@ use std::collections::{BTreeSet, HashSet};
 
 use super::super::is_stat::is_stat;
 use super::super::overlay_base::OverlayBase;
+use super::super::overlay_overrides::overlay_overrides;
 use super::super::replaced_of::replaced_of;
 use super::super::shadowed_reads::ShadowedReads;
 use super::super::tombstoned::tombstoned;
@@ -14,58 +15,49 @@ pub(super) fn patched_shadow(
     base: &dyn OverlayBase,
     mut shadow: ShadowedReads,
     touched: &BTreeSet<String>,
-    mut candidates: HashSet<String>,
+    candidates: HashSet<String>,
 ) -> Result<ShadowedReads, StoreError> {
-    remove_touched_nodes(&mut shadow, touched, &mut candidates);
+    if !touched.is_empty() || !candidates.is_empty() {
+        refresh_nodes(overlay, base, &mut shadow, touched, candidates)?;
+    }
+    (shadow.edge_overrides, shadow.reference_overrides) = overlay_overrides(overlay)?;
+    with_in_place_references(overlay, base, shadow)
+}
+
+fn refresh_nodes(
+    overlay: &Store,
+    base: &dyn OverlayBase,
+    shadow: &mut ShadowedReads,
+    touched: &BTreeSet<String>,
+    mut candidates: HashSet<String>,
+) -> Result<(), StoreError> {
+    shadow.nodes.retain(|node| {
+        if !touched.contains(&node.file_path) {
+            return true;
+        }
+        shadow.node_ids.remove(&node.id);
+        candidates.insert(node.id.clone());
+        false
+    });
     for path in touched {
-        refresh_path(overlay, base, &mut shadow, path, &mut candidates)?;
+        refresh_path(overlay, base, shadow, path, &mut candidates)?;
     }
     shadow.replaced.retain(|node| {
-        if !touched.contains(&node.file_path) {
+        if !touched.contains(&node.file_path) && !candidates.contains(&node.id) {
             return true;
         }
         shadow.replaced_ids.remove(&node.id);
         candidates.insert(node.id.clone());
         false
     });
-    shadow.replaced.retain(|node| {
-        if !candidates.contains(&node.id) {
-            return true;
-        }
-        shadow.replaced_ids.remove(&node.id);
-        false
-    });
     let lookup: Vec<_> = candidates.iter().map(String::as_str).collect();
     let held = overlay.nodes_by_ids(&lookup)?;
     let held_ids: Vec<_> = held.iter().map(|node| node.id.as_str()).collect();
-    for node in replaced_of(base, &shadow, &held_ids)? {
+    for node in replaced_of(base, shadow, &held_ids)? {
         shadow.replaced_ids.insert(node.id.clone());
         shadow.replaced.push(node);
     }
-    if shadow.reference_overrides.iter().any(|key| candidates.contains(&key.from_node_id)) {
-        return with_in_place_references(overlay, base, shadow);
-    }
-    Ok(shadow)
-}
-
-fn remove_touched_nodes(shadow: &mut ShadowedReads, touched: &BTreeSet<String>, candidates: &mut HashSet<String>) {
-    let shared_ids = shadow.nodes.len() > shadow.node_ids.len();
-    let mut removed = Vec::new();
-    shadow.nodes.retain(|node| {
-        if !touched.contains(&node.file_path) {
-            return true;
-        }
-        removed.push(node.id.clone());
-        false
-    });
-    let kept = (shared_ids && !removed.is_empty())
-        .then(|| shadow.nodes.iter().map(|node| node.id.as_str()).collect::<HashSet<_>>());
-    for id in removed {
-        if kept.as_ref().is_none_or(|ids| !ids.contains(id.as_str())) {
-            shadow.node_ids.remove(&id);
-        }
-        candidates.insert(id);
-    }
+    Ok(())
 }
 
 fn refresh_path(

@@ -1,6 +1,5 @@
-//! `OpenProjects::open_in`.
-
 use super::open_projects_folder_key::folder_key;
+use super::open_projects_take_or_open::TakeOrOpen;
 use super::{OpenProject, OpenProjects, ProjectHandle, ProjectTable};
 use ::shared::git::canonical_with_missing_tail;
 use std::path::Path;
@@ -10,16 +9,6 @@ use std::time::Instant;
 pub(super) const SHUTTING_DOWN: &str = "The server is shutting down.";
 
 impl OpenProjects {
-    /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw
-    /// `CCTING_DIR`; None when unset), opened now if the table does not hold it, and marked used now. Rows are
-    /// keyed by canonical root and `folder_key`: the server's own folder opens with the table's opener, another
-    /// folder with its opener for other folders (`with_opener_in`), refused when it has none. Opens run under the
-    /// table's lock, so two sessions racing on a first call never open one project twice. With an open hook
-    /// (`with_open_hook`), a root the table does not hold in the server's own folder is first told to the hook
-    /// with the lock let go, then the lock is taken again and the table read again: a session that opened the
-    /// root meanwhile is used. While `release_fenced_in` fences the root and folder, this waits for the fence to
-    /// lift before it opens or uses anything, each time it takes the lock. `Err` is the opener's message, the
-    /// refusal, or the shutdown text once `close_all` has run (also while waiting on a fence).
     pub fn open_in(
         &self,
         root: &Path,
@@ -27,34 +16,38 @@ impl OpenProjects {
     ) -> Result<Arc<dyn ProjectHandle>, String> {
         let root = canonical_with_missing_tail(root);
         let key = folder_key(&root, folder);
-        let mut table = self.unfenced_table(&root, key.as_deref())?;
-        if let (Some(hook), None) = (&self.open_hook, &key) {
-            if !table.rows.iter().any(|r| r.root == root && r.folder.is_none()) {
-                drop(table);
-                hook(&root);
-                table = self.unfenced_table(&root, key.as_deref())?;
+        let id = (root, key);
+        let mut table = self.unfenced_table(&id.0, id.1.as_deref())?;
+        let mut hook_ran = false;
+        loop {
+            if let (Some(hook), None, false) = (&self.open_hook, &id.1, hook_ran) {
+                let due = table
+                    .rows
+                    .iter_mut()
+                    .find(|row| row.root == id.0 && row.folder == id.1)
+                    .is_none_or(|row| std::mem::take(&mut row.hook_pending));
+                if due {
+                    drop(table);
+                    hook(&id.0);
+                    hook_ran = true;
+                    table = self.unfenced_table(&id.0, id.1.as_deref())?;
+                }
             }
-        }
-        let row = match table.rows.iter().position(|r| r.root == root && r.folder == key) {
-            Some(i) => table.rows.remove(i),
-            None => OpenProject {
-                handle: self.open_new(&root, key.as_deref())?,
-                root,
-                folder: key,
+            let TakeOrOpen::Got { mut table, handle, .. } = self.take_or_open(table, &id)? else {
+                table = self.unfenced_table(&id.0, id.1.as_deref())?;
+                continue;
+            };
+            table.rows.push(OpenProject {
+                root: id.0,
+                folder: id.1,
+                handle: handle.clone(),
                 used_at: Instant::now(),
                 pinned: false,
-            },
-        };
-        let handle = row.handle.clone();
-        // A use clears the recorded pin rather than keeping it: the row's next deadline then wakes the idle
-        // closer, which asks the check again, so a root unpinned since it was last asked still closes on time.
-        table.rows.push(OpenProject {
-            used_at: Instant::now(),
-            pinned: false,
-            ..row
-        });
-        self.changed.notify_all();
-        Ok(handle)
+                hook_pending: false,
+            });
+            self.changed.notify_all();
+            return Ok(handle);
+        }
     }
 
     pub(super) fn unfenced_table(

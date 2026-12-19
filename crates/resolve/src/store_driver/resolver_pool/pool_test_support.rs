@@ -27,7 +27,6 @@ pub(crate) fn reference(name: &str) -> UnresolvedReference {
         language: Some(Language::Rust),
         candidates: None,
         row_id: None,
-        ..Default::default()
     }
 }
 

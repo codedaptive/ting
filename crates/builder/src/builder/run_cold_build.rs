@@ -119,11 +119,9 @@ where
             .warnings
             .iter()
             .for_each(|warning| shared.log(&format!("{}: {warning}", root.display())));
-        if let Some(id) = explicit {
-            let mut state = shared.lock();
-            if state.waiters.contains_key(id) {
-                state.builds.insert(id.to_string(), result.clone());
-            }
+        let mut state = shared.lock();
+        if state.waiters.contains_key(id) {
+            state.builds.insert(id.to_string(), result.clone());
         }
     }
     build_outcome(built.map_err(|error| error.error)).map(|()| None)

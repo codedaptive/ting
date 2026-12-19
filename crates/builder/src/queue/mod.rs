@@ -1,4 +1,13 @@
 mod builder_queue_repo_of;
+mod ask_first;
+#[cfg(test)]
+mod ask_first_tests;
+mod builder_queue_ask;
+mod builder_queue_order_asked;
+mod builder_queue_stop_asking;
+mod builder_queue_requeue;
+#[cfg(test)]
+mod builder_queue_requeue_tests;
 mod builder_queue_on_overlay;
 mod builder_queue_start_seed;
 #[cfg(test)]
@@ -33,6 +42,7 @@ mod builder_queue_hold_also_root;
 mod builder_queue_intake;
 mod builder_queue_is_idle;
 mod builder_queue_jobs_ahead;
+mod builder_queue_cold_builds_ahead;
 mod builder_queue_kit_call;
 mod builder_queue_lease;
 mod builder_queue_open;
@@ -49,11 +59,20 @@ mod job_kind;
 mod job_kind_is_cold;
 mod job_kind_is_maintenance;
 mod jobs_ahead;
+mod cold_builds_ahead;
 mod kit_job;
+mod maintenance_blocked;
+#[cfg(test)]
+mod maintenance_blocked_tests;
 mod maintenance_root;
 mod new_job_id;
 mod next_stamp;
 mod open_kit;
+const JOB_STARTS: &str = "builder_job_starts";
+mod orphan_faults;
+#[cfg(test)]
+mod orphan_faults_tests;
+mod builder_queue_take_orphans;
 mod pick_next;
 mod queue_clock;
 mod queue_state;
@@ -69,6 +88,9 @@ pub use lane::Lane;
 mod builder_queue_unclassified;
 mod builder_queue_record_runners;
 mod builder_queue_bases_to_check;
+mod builder_queue_waiting_layers;
+#[cfg(test)]
+mod builder_queue_waiting_layers_tests;
 mod builder_queue_lease_checked;
 mod classify_jobs;
 pub(crate) use classify_jobs::classify_jobs;
@@ -152,6 +174,8 @@ mod job_kind_is_cold_tests;
 mod job_kind_is_maintenance_tests;
 #[cfg(test)]
 mod jobs_ahead_tests;
+#[cfg(test)]
+mod cold_builds_ahead_tests;
 #[cfg(test)]
 mod job_kind_tests;
 #[cfg(test)]

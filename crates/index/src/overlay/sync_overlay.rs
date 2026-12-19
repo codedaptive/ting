@@ -1,34 +1,37 @@
-//! `sync_overlay`: sync an overlay's changed and rescoped files into it and finish its job, clearing its build mark
-//! and recording its commit and its scope digest, with the not-indexed counts written, removed or left as they were
-//! by what `folder_is_sparse` says of its folder (`layer_count_changes`).
-//!
-//! Proven by the tests `zit_overlay_build_writes_only_the_changed_files` and
-//! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs), and
-//! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
-//! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_full_tree_layer_rebuild_writes_split_counts` and
-//! `zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base`
-//! (crates/tessera/tests/sync/layer_not_indexed_counts.rs), and
-//! `zit_catch_up_overlay_cancel_keeps_marks_until_completed` (crates/tessera/tests/sync/overlay_wire.rs); its
-//! resolution on the handle by `zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes`
-//! (crates/tessera/tests/sync/overlay_wire.rs).
-
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
+use super::base_changed_paths::base_changed_paths;
+use super::disk_content_hash::disk_content_hash;
+use super::files_still_to_do::files_still_to_do;
 use super::folder_is_sparse::folder_is_sparse;
+use super::held_or_recorded::held_or_recorded;
+use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
+use super::layer_base_from::layer_base_from;
+use super::layer_candidates::layer_candidates;
 use super::layer_count_changes::layer_count_changes;
-use super::overlay_changes::overlay_changes;
+use super::layer_path_after::layer_path_after;
 use super::overlay_error::OverlayError;
+use super::overlay_snapshot::overlay_snapshot;
+use super::read_held_paths::read_held_paths;
+use super::refresh_layer::refresh_layer;
+use super::return_to_base::return_to_base;
 use super::scope_changes::scope_changes;
+use super::take_returning::take_returning;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
-use crate::engine::scope_digest;
-use crate::{now_ms, sync_paths, IndexOptions, COLD_BUILD_FILES_PER_BATCH, IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY};
+use crate::engine::{classify_path, scope_digest};
+use ::repo_state::engine::path_change::PathChange;
+use crate::{
+    files_per_batch_or_cold, now_ms, sync_paths, IndexOptions, IndexProgress, NoSearchSink,
+    SyncResult, INDEXED_AT_COMMIT_KEY,
+};
+use crate::{indexed_dirty_paths, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{Revision, Vcs};
 use ::source_files::ScanSkipStats;
 use ::store::{Store, StoreBatch};
-use ::watcher::ChangeSet;
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn sync_overlay(
     handle: &Store,
     vcs: &dyn Vcs,
@@ -37,47 +40,98 @@ pub(super) fn sync_overlay(
     options: &IndexOptions,
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
+    resume: bool,
 ) -> Result<SyncResult, OverlayError> {
     let digest = scope_digest(vcs, folder);
-    let head = vcs.revision(folder).map_err(OverlayError::Vcs)?;
     let holds = |path: &str| folder.join(path).symlink_metadata().is_ok();
     let scan = ::watcher::project_index::project_scan_config(folder, options.scan.as_ref());
-    let changes = overlay_changes(vcs, folder, base, &holds).map_err(OverlayError::Vcs)?;
+    let (changes, head, checkpoint) =
+        overlay_snapshot(vcs, folder, base, &holds).map_err(OverlayError::Vcs)?;
+    let recorded = indexed_dirty_paths(handle, &base.0)
+        .map_err(OverlayError::Store)?
+        .unwrap_or_default();
+    let held_paths = read_held_paths(handle, folder);
+    let held = held_or_recorded(recorded, &held_paths, &holds);
     let sparseness = folder_is_sparse(vcs, folder);
     let mut stats = ScanSkipStats::default();
-    let changes = ChangeSet {
-        changed: changes
-            .changed
-            .iter()
-            .chain(&scope_changes(handle, folder, &scan, &holds, &mut stats).map_err(OverlayError::Store)?)
-            .cloned()
-            .collect::<BTreeSet<String>>()
-            .into_iter()
-            .collect(),
-        ..changes
+    let scoped =
+        scope_changes(handle, folder, &scan, &holds, &mut stats).map_err(OverlayError::Store)?;
+    let mut changes = layer_candidates(changes, held, scoped, sparseness, &holds);
+    let stamp = options.indexed_at.unwrap_or_else(now_ms);
+    let returning = take_returning(
+        &mut changes,
+        &held_paths,
+        &mut |p| handle.file_by_path(p),
+        &mut |p| handle.base_file_hash(p),
+        &|p, hash, stat| {
+            classify_path(folder, p, Some(hash), stat, false, true) == PathChange::Unchanged
+        },
+    )
+    .map_err(OverlayError::Store)?;
+    if !returning.is_empty() {
+        return_to_base(handle, &returning, stamp).map_err(OverlayError::Store)?;
+    }
+    if resume {
+        let written = handle.file_hashes().map_err(OverlayError::Store)?.into_iter().collect();
+        let disk_hash = |path: &str| disk_content_hash(folder, path);
+        changes.changed = files_still_to_do(&changes.changed, &written, &disk_hash, false);
+    }
+    let files_per_batch = files_per_batch_or_cold(options.files_per_batch);
+    let sync_options = IndexOptions {
+        scan: Some(scan),
+        git: None,
+        job_step: true,
+        files_per_batch,
+        ..options.clone()
     };
-    let files_per_batch = match options.files_per_batch {
-        0 => COLD_BUILD_FILES_PER_BATCH,
-        explicit => explicit,
-    };
-    let sync_options = IndexOptions { scan: Some(scan), git: None, job_step: true, files_per_batch, ..options.clone() };
-    let result = sync_paths(folder, handle, &changes, &sync_options, None, &mut NoSearchSink, progress, cancel)
-        .map_err(OverlayError::Store)?;
+    let base_changed = base_changed_paths(
+        vcs,
+        folder,
+        layer_base_from(
+            handle
+                .own_metadata(LAYER_BASE_COMMIT_KEY)
+                .map_err(OverlayError::Store)?,
+            handle
+                .own_metadata(INDEXED_AT_COMMIT_KEY)
+                .map_err(OverlayError::Store)?,
+        )
+        .as_deref(),
+        base,
+    )
+    .map_err(OverlayError::Vcs)?;
+    let result = sync_paths(
+        folder,
+        handle,
+        &changes,
+        &sync_options,
+        None,
+        &mut NoSearchSink,
+        progress,
+        cancel,
+    )
+    .map_err(OverlayError::Store)?;
     if result.success && !result.cancelled {
+        let base_changed: BTreeSet<String> = base_changed.into_iter().chain(returning).collect();
+        refresh_layer(
+            handle,
+            folder,
+            stamp,
+            &base_changed,
+            &|p| layer_path_after(vcs, folder, base, p),
+            &|| Ok(()),
+        )
+        .map_err(OverlayError::Store)?;
         let (counts, removed) = layer_count_changes(sparseness, &stats);
         let mut metadata = vec![
             (OVERLAY_BUILD_KEY, ""),
+            (LAYER_BASE_COMMIT_KEY, base.0.as_str()),
             (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
+            (INDEXED_DIRTY_PATHS_KEY, checkpoint.as_str()),
             (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
         ];
         metadata.extend(counts.iter().map(|(key, value)| (*key, value.as_str())));
         handle
-            .finish_index_job_removing(
-                &StoreBatch::default(),
-                &metadata,
-                removed,
-                options.indexed_at.unwrap_or_else(now_ms),
-            )
+            .finish_index_job_removing(&StoreBatch::default(), &metadata, removed, stamp)
             .map_err(OverlayError::Store)?;
     }
     Ok(result)

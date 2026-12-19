@@ -18,7 +18,6 @@ fn mismatch() -> WorktreeIndexMismatch {
     }
 }
 
-/// The answer's body when it is a whole status answer: no tail, completeness or used files.
 fn status_body(answer: OneStateAnswer) -> String {
     match answer {
         OneStateAnswer::Answer { body, tail, completeness, used } => {
@@ -26,6 +25,7 @@ fn status_body(answer: OneStateAnswer) -> String {
             body
         }
         OneStateAnswer::Failed(result) => panic!("expected an answer, got {result:?}"),
+        OneStateAnswer::StaleLayerGuidance { tail, .. } => panic!("expected an answer, got guidance {tail}"),
     }
 }
 
@@ -54,7 +54,7 @@ fn failed_facts_use_the_store_error_as_the_tool_failure() {
     let error = "index row: column indexed_at holds text, expected integer";
     let failed: Option<ToolResult> = match handle_status_result(Err(error.into()), Some(&mismatch())) {
         OneStateAnswer::Failed(result) => Some(result),
-        OneStateAnswer::Answer { .. } => None,
+        OneStateAnswer::Answer { .. } | OneStateAnswer::StaleLayerGuidance { .. } => None,
     };
     assert_eq!(failed, Some(tool_failure(error)));
 }

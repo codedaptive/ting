@@ -30,7 +30,6 @@ fn reference(from: &str, name: &str, kind: EdgeKind, line: u32) -> UnresolvedRef
         language: Some(Language::Typescript),
         candidates: None,
         row_id: None,
-        ..Default::default()
     }
 }
 

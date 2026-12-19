@@ -1,33 +1,24 @@
 // codechi:test zit
-//! Index choices for hand-written copies of the SQL the store's edge, unresolved-reference and node-name reads send,
-//! on a fresh and a migrated file: a dropped or missing index shows up as a plan change.
-
 use rusqlite::{params_from_iter, Connection, ToSql};
 use store::{Store, StoreBatch};
 
 use crate::rows::{call, node, reference};
 use crate::temp_dir::TempDir;
-use crate::v7_file::v7_file;
 
 #[test]
 fn index_plans() {
     let dir = TempDir::new("index-plans");
     let fresh_path = dir.join("fresh.db");
-    let migrated_path = dir.join("migrated.db");
     let fresh = Store::open_writer(&fresh_path).unwrap();
-    v7_file(&migrated_path);
-    let migrated = Store::open_writer(&migrated_path).unwrap();
     let nodes = [node("c", "C", "c.rs", 1), node("d", "D", "d.rs", 1)];
     let edges = [call("c", "d", Some(1)), call("d", "c", Some(2))];
     let references = [reference("c", "store.get", "c.rs"), reference("d", "run", "d.rs")];
-    for store in [&fresh, &migrated] {
-        store.write_batch(&StoreBatch {
-            nodes: &nodes,
-            edges: &edges,
-            references: &references,
-            ..StoreBatch::default()
-        }).unwrap();
-    }
+    fresh.write_batch(&StoreBatch {
+        nodes: &nodes,
+        edges: &edges,
+        references: &references,
+        ..StoreBatch::default()
+    }).unwrap();
 
     let cases: Vec<(&str, &str, Vec<&dyn ToSql>, &str)> = vec![
         (
@@ -188,28 +179,26 @@ fn index_plans() {
         ),
     ];
     let mut failures = Vec::new();
-    for (file, path) in [("fresh", &fresh_path), ("migrated", &migrated_path)] {
-        let db = Connection::open(path).unwrap();
-        let indexes: Vec<String> = db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'edges' ORDER BY name").unwrap()
-            .query_map([], |row| row.get(0)).unwrap().map(Result::unwrap).collect();
-        let expected = ["idx_edges_kind", "idx_edges_target_kind", "sqlite_autoindex_edges_1"];
-        if indexes != expected {
-            failures.push(format!("{file} edges index set: expected {expected:?}, got {indexes:?}"));
-        }
-        for (label, sql, params, index) in &cases {
-            let details: Vec<String> = db.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap()
-                .query_map(params_from_iter(params.iter()), |row| row.get(3)).unwrap()
-                .map(Result::unwrap).collect();
-            let found = details.iter().any(|detail| {
-                let words: Vec<_> = detail.split_whitespace().collect();
-                words.windows(3).any(|w| w == ["USING", "INDEX", index])
-                    || words.windows(4).any(|w| w == ["USING", "COVERING", "INDEX", index])
-            });
-            if found {
-                eprintln!("PASS {file}: {label} uses {index}");
-            } else {
-                failures.push(format!("{file} {label}: expected {index}, got {details:?}"));
-            }
+    let db = Connection::open(&fresh_path).unwrap();
+    let indexes: Vec<String> = db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'edges' ORDER BY name").unwrap()
+        .query_map([], |row| row.get(0)).unwrap().map(Result::unwrap).collect();
+    let expected = ["idx_edges_kind", "idx_edges_target_kind", "sqlite_autoindex_edges_1"];
+    if indexes != expected {
+        failures.push(format!("fresh edges index set: expected {expected:?}, got {indexes:?}"));
+    }
+    for (label, sql, params, index) in &cases {
+        let details: Vec<String> = db.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap()
+            .query_map(params_from_iter(params.iter()), |row| row.get(3)).unwrap()
+            .map(Result::unwrap).collect();
+        let found = details.iter().any(|detail| {
+            let words: Vec<_> = detail.split_whitespace().collect();
+            words.windows(3).any(|w| w == ["USING", "INDEX", index])
+                || words.windows(4).any(|w| w == ["USING", "COVERING", "INDEX", index])
+        });
+        if found {
+            eprintln!("PASS fresh: {label} uses {index}");
+        } else {
+            failures.push(format!("fresh {label}: expected {index}, got {details:?}"));
         }
     }
     assert!(failures.is_empty(), "index plan failures:\n{}", failures.join("\n"));

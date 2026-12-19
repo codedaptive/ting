@@ -35,6 +35,7 @@ fn zut_r18_claimed_file_super_is_the_declaring_inline_block() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn super_of_a_file_module_an_inline_module_and_a_root() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

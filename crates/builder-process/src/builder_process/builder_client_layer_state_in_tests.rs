@@ -8,10 +8,12 @@ mod integration {
     #[test]
     fn layer_state_in_sends_the_folder_and_requires_a_valid_result() {
         for (result, expected) in [
-            (r#", "result":{"state":"running"}"#, Some(LayerState::Running)),
-            (r#", "result":{"state":"failed","message":"m"}"#, Some(LayerState::Failed { message: "m".into() })),
+            (r#", "result":{"state":"running"}"#, Some(Some(LayerState::Running))),
+            (r#", "result":{"state":"failed","message":"m"}"#, Some(Some(LayerState::Failed { message: "m".into() }))),
+            (r#", "result":{"state":"olderFormat"}"#, Some(Some(LayerState::OlderFormat))),
             (r#", "result":{"state":"failed"}"#, None),
-            ("", None),
+            (r#", "result":null"#, Some(None)),
+            ("", Some(None)),
         ] {
             let body = format!(
                 r#"printf '{{"op":"ready","pid":1}}\n'; read -r line

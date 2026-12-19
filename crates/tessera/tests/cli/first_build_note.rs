@@ -103,7 +103,7 @@ fn json_building_failures(server: &Server, root: &std::path::Path) -> Vec<String
         &["affected", "src/auth.ts", "--json"],
         &["callers", "util", "--json"],
         &["blast", "--format=json"],
-        &["orphans", "--json"],
+        &["orphans", "--base", "HEAD", "--json"],
         &["symbol", "util", "--json"],
     ];
     rows.iter().filter_map(|args| {
@@ -130,7 +130,7 @@ fn is_building_answer(root: &std::path::Path, answer: &serde_json::Value) -> boo
             "indexBuild": "queued",
             "root": root_text,
             "queuePlace": place,
-            "message": ::server_core::protocol::queued_building_note(root, place as u32),
+            "message": ::server_core::protocol::queued_building_note(root, &::server_core::protocol::QueuedPlace { jobs_ahead: place as u32, cold_builds_ahead: 0 }),
         }),
         _ => false,
     }
@@ -150,9 +150,9 @@ fn zit_queued_overlay_with_plain_index_answers_the_building_note() {
     let parked = Repo::new("overlay-plain-parked");
     let parked_root = parked.repo();
     let server = Server::outside_root();
-    let start = server.command(&parked_root).arg("status")
-        .env("CCTING_BUILDER_COLD_BUILD_DELAY_MS", "3600000").output().unwrap();
-    assert_eq!(start.status.code(), Some(0), "{}", String::from_utf8_lossy(&start.stderr));
+    let mut init = server.command(&parked_root).args(["init", "-y"]).arg(&parked_root)
+        .env("CCTING_BUILDER_COLD_BUILD_DELAY_MS", "3600000")
+        .stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
     let deadline = Instant::now() + Duration::from_secs(60);
     loop {
         if ::host_lock::writer::read_writer_lock(&parked_root, ::host_lock::writer::REBUILD_LOCK_FILE)
@@ -207,6 +207,8 @@ fn zit_queued_overlay_with_plain_index_answers_the_building_note() {
             failures.push(format!("status json={json}: expected the layer state, exit 0; got {:?}, stdout {stdout:?}, stderr {stderr:?}", output.status.code()));
         }
     }
+    let _ = init.kill();
+    init.wait().unwrap();
     assert!(failures.is_empty(), "queued overlay building-note assertions:\n{}", failures.join("\n"));
 }
 
@@ -231,7 +233,7 @@ fn zit_first_build_note_for_older_format_and_queued_sync() {
         format_ten(path);
     }
     let server = Server::outside_root();
-    let start = server.command(&first_root).args(["status"]).env("CCTING_BUILDER_COLD_BUILD_DELAY_MS", "3600000").output().unwrap();
+    let start = server.command(&first_root).arg("files").env("CCTING_BUILDER_COLD_BUILD_DELAY_MS", "3600000").output().unwrap();
     assert_eq!(start.status.code(), Some(0), "{}", String::from_utf8_lossy(&start.stderr));
     let deadline = Instant::now() + Duration::from_secs(60);
     loop {

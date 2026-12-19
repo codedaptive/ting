@@ -3,11 +3,12 @@
 use super::build_context_text::build_context_text;
 use super::context_answer::context_answer;
 use super::context_args::ContextArgs;
+use super::context_asks_for_json::context_asks_for_json;
 use super::parse_context_command::{parse_context_command, FAILURE};
 use crate::nav_commands::support::{nav_error, warn_rebuild_in_progress};
 use ::cli_support::{write_partial_index_sign, GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use ::store::StateRead;
 use ::tool_support::completeness::stale_files;
 use ::tool_support::folder::is_partial_index;
@@ -29,7 +30,12 @@ impl CliCommand for ContextCliCommand {
             stdout: String::from_utf8_lossy(&out).into_owned(),
             stderr: String::from_utf8_lossy(&err).into_owned(),
             exit_code,
+            ..Default::default()
         }
+    }
+
+    fn asks_for_json(&self, request: &CliCommandRequest) -> bool {
+        context_asks_for_json(&request.args)
     }
 }
 

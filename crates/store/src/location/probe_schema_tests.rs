@@ -29,6 +29,93 @@ mod integration {
     use rusqlite::Connection;
 
     #[test]
+    fn zit_needs_rebuild_is_true_only_for_an_older_recorded_version() {
+        use persistence_kit::Storage;
+
+        let root = TestDir::new("needs-rebuild-versions");
+        let mut failures = Vec::new();
+        for (version, expected) in [(9, true), (10, true), (11, false), (0, false)] {
+            let path = root.join(&format!("{version}.db"));
+            match version {
+                9 | 10 => {
+                    let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+                    let mut schema = crate::schema::store_schema();
+                    schema.version = version;
+                    kit.open(&schema).unwrap();
+                }
+                11 => drop(crate::Store::open_writer(&path).unwrap()),
+                0 => drop(Connection::open(&path).unwrap()),
+                _ => unreachable!(),
+            }
+            let actual = crate::Store::needs_rebuild(&path);
+            if actual != expected {
+                failures.push((version, expected, actual));
+            }
+        }
+        assert!(failures.is_empty(), "(version, expected, actual): {failures:?}");
+    }
+
+    #[test]
+    fn zit_needs_rebuild_leaves_a_rollback_mode_file_in_rollback_mode() {
+        use persistence_kit::Storage;
+
+        let root = TestDir::new("needs-rebuild-rollback");
+        let mut failures = Vec::new();
+        for (version, expected) in [(9, true), (11, false)] {
+            let path = root.join(&format!("{version}.db"));
+            let wal = root.join(&format!("{version}.db-wal"));
+            if version == 11 {
+                drop(crate::Store::open_writer(&path).unwrap());
+            } else {
+                let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+                let mut schema = crate::schema::store_schema();
+                schema.version = version;
+                kit.open(&schema).unwrap();
+            }
+            Connection::open(&path)
+                .unwrap()
+                .execute_batch("PRAGMA journal_mode=DELETE")
+                .unwrap();
+            assert_eq!(std::fs::read(&path).unwrap()[18..20], [1, 1], "fixture {version}");
+            assert!(!wal.exists(), "fixture {version}");
+            let actual = crate::Store::needs_rebuild(&path);
+            let header = std::fs::read(&path).unwrap()[18..20].to_vec();
+            if actual != expected || header != [1, 1] || wal.exists() {
+                failures.push((version, actual, header, wal.exists()));
+            }
+        }
+        assert!(failures.is_empty(), "(version, needs_rebuild, header 18..20, -wal exists): {failures:?}");
+    }
+
+    #[test]
+    fn zit_probe_schema_leaves_a_rollback_mode_file_in_rollback_mode() {
+        let root = TestDir::new("probe-rollback");
+        let mut failures = Vec::new();
+        for (name, expected) in [
+            ("store", SchemaProbeResult::Schema),
+            ("tableless", SchemaProbeResult::NoSchema),
+        ] {
+            let path = root.join(&format!("{name}.db"));
+            let wal = root.join(&format!("{name}.db-wal"));
+            if name == "store" {
+                drop(crate::Store::open_writer(&path).unwrap());
+            }
+            Connection::open(&path)
+                .unwrap()
+                .execute_batch("PRAGMA journal_mode=DELETE; CREATE TABLE fixture(x); DROP TABLE fixture;")
+                .unwrap();
+            assert_eq!(std::fs::read(&path).unwrap()[18..20], [1, 1], "fixture {name}");
+            assert!(!wal.exists(), "fixture {name}");
+            let actual = probe_schema(&path);
+            let header = std::fs::read(&path).unwrap()[18..20].to_vec();
+            if actual != expected || header != [1, 1] || wal.exists() {
+                failures.push((name, actual, header, wal.exists()));
+            }
+        }
+        assert!(failures.is_empty(), "(fixture, probe, header 18..20, -wal exists): {failures:?}");
+    }
+
+    #[test]
     fn zit_a_tableless_sqlite_file_is_no_schema() {
         let root = TestDir::new("probe-tableless");
         let path = root.join("fixture.db");

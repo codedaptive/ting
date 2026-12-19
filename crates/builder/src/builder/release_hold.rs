@@ -18,7 +18,7 @@ pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: b
         None => return true,
         Some(hold) if hold.closed => {
             let generation = hold.generation;
-            while state.hold_mut(key, generation).is_some() {
+            while !state.stopping && state.hold_mut(key, generation).is_some() {
                 state = shared.wait(state, RECHECK);
             }
             return false;

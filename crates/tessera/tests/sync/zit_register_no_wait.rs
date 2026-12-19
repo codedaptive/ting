@@ -139,7 +139,7 @@ fn zit_register_index_over_a_held_seeded_root_succeeds_and_reholds() {
 }
 
 #[test]
-fn zit_register_over_a_moving_base_answers_the_record_and_ensure_reports_the_failure() {
+fn zit_register_over_a_moving_base_answers_the_record_and_the_layer_waits_for_the_base() {
     let f = Fixture::new("register-open-failure");
     let guard = f.client(None);
     let client = guard.client.as_ref().unwrap();
@@ -153,10 +153,16 @@ fn zit_register_over_a_moving_base_answers_the_record_and_ensure_reports_the_fai
     assert_eq!(record, registered_project_of(&f.state, &f.root).unwrap());
     let layer = project_layer_of(&f.state, &f.root).unwrap();
     assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Overlay, f.base()));
-    assert!(wait_until(|| builder_log(&f.state).iter().any(|line| line.contains(&format!(
-        "Could not hold {}: the base of {} is being written; its overlay is not current yet", f.root(), f.root()
-    )))), "{:?}", builder_log(&f.state));
+    assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
+        line.ends_with(&format!(" job start open {}", f.root())))), "rule 10: {:?}", builder_log(&f.state));
+    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), Some(LayerState::Queued | LayerState::Running)), "rule 10: {:?}", builder_log(&f.state));
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
+    let base = Store::open_writer(&database_path(&f.base)).unwrap();
+    base.finish_index_job(&Default::default(), &[], 1).unwrap();
+    base.close().unwrap();
+    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(Some(LayerState::Built)))), "rule 10: {:?}", builder_log(&f.state));
+    assert!(!builder_log(&f.state).iter().any(|line|
+        line.contains(&format!(" job end open {} failed", f.root())) || line.contains("is being written")), "rule 10: {:?}", builder_log(&f.state));
 }
 
 struct ReleaseGate(PathBuf);
@@ -209,7 +215,7 @@ fn zit_register_during_root_job_returns_then_builds_the_layer() {
     assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
         line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
     let lines = builder_log(&f.state);
-    let cold_end = lines[before..].iter().position(|line| line.ends_with(&format!(" job end cold-build {} ok", f.root()))).unwrap();
+    let cold_end = lines[before..].iter().position(|line| line.ends_with(&format!(" job end cold-build {} failed: cancelled by overlay registration", f.root()))).unwrap();
     let open_end = lines[before..].iter().position(|line| line.ends_with(&format!(" job end open {} ok", f.root()))).unwrap();
     assert!(cold_end < open_end, "{lines:?}");
     assert!(!f.overlay().nodes_by_name("worktree_marker").unwrap().is_empty());
@@ -266,7 +272,7 @@ fn zit_register_on_stopping_client_is_built_by_the_next_process() {
     let _hang = hang_guard(client.pid().unwrap());
     assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
         line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
-    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Built));
+    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), Some(LayerState::Built)));
 }
 
 #[test]
@@ -283,15 +289,15 @@ fn zit_layer_state_tracks_queued_running_and_built() {
     let before = builder_log(&f.state).len();
     with_root_job(&f, client, &gate, || {
         answer_while_gated(&gate, || client.register(f.root(), f.base(), ProjectKind::Overlay)).unwrap();
-        assert!(matches!(answer_while_gated(&gate, || client.layer_state_in(f.root(), None)).unwrap(), LayerState::Queued));
+        assert!(matches!(answer_while_gated(&gate, || client.layer_state_in(f.root(), None)).unwrap(), Some(LayerState::Queued)));
         assert!(matches!(answer_while_gated(&gate, || client.queue_place_in(f.root(), None)).unwrap(), QueuePlace::Queued { .. }));
         std::fs::write(&gate, "").unwrap();
-        assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Running))), "{:?}", builder_log(&f.state));
+        assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(Some(LayerState::Running)))), "{:?}", builder_log(&f.state));
         assert!(builder_log(&f.state)[before..].iter().any(|line| line.ends_with(&format!(" job start open {}", f.root()))));
     });
     assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
         line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
-    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Built));
+    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), Some(LayerState::Built)));
 }
 
 #[test]
@@ -302,24 +308,24 @@ fn zit_layer_state_keeps_failure_until_a_new_build_starts() {
     let _hang = hang_guard(client.pid().unwrap());
     held(client, &f);
     let base = Store::open_writer(&database_path(&f.base)).unwrap();
-    base.begin_index_job(1).unwrap();
+    let commit = base.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap().unwrap();
+    base.set_metadata(::index::INDEXED_AT_COMMIT_KEY, "0000000000000000000000000000000000000001", 1).unwrap();
     base.close().unwrap();
-    let before = builder_log(&f.state).len();
     client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
-    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Failed { .. }))));
-    let LayerState::Failed { message } = client.layer_state_in(f.root(), None).unwrap() else { panic!("expected failed layer") };
-    assert!(!message.is_empty());
-    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
-    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Failed { message: again } if again == message));
+    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(Some(LayerState::Failed { .. })))));
+    let Some(LayerState::Failed { message }) = client.layer_state_in(f.root(), None).unwrap() else { panic!("expected failed layer") };
+    assert!(message.contains("could not read the changes of"), "{message}");
+    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), Some(LayerState::Failed { message: again }) if again == message), "rule 10: failure must persist until retry starts");
     let base = Store::open_writer(&database_path(&f.base)).unwrap();
-    base.finish_index_job(&Default::default(), &[], 1).unwrap();
+    base.set_metadata(::index::INDEXED_AT_COMMIT_KEY, &commit, 1).unwrap();
     base.close().unwrap();
-    let retry = builder_log(&f.state).len().max(before);
-    client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+    let retry = builder_log(&f.state).len();
+    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
     assert!(wait_until(|| builder_log(&f.state)[retry..].iter().any(|line|
-        line.ends_with(&format!(" job start open {}", f.root())))), "{:?}", builder_log(&f.state));
-    assert!(wait_until(|| !matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Failed { .. }))));
-    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Built))));
+        line.ends_with(&format!(" job start open {}", f.root())))), "rule 10: {:?}", builder_log(&f.state));
+    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(Some(LayerState::Built)))));
+    assert_eq!(builder_log(&f.state)[retry..].iter().filter(|line|
+        line.ends_with(&format!(" job start open {}", f.root()))).count(), 1);
 }
 
 fn gated_service(f: &Fixture, gate: &Path) -> (BuilderService, Receiver<String>, Arc<JobLines>) {
@@ -361,8 +367,7 @@ fn zit_gate_no_wait_register_index_during_open_then_reholds() {
         assert!(!jobs.ended_ok("open", f.root()));
     });
     assert!(jobs.wait_ended_ok("cold-build", f.root()));
-    assert!(wait_until(|| service.freshness(&f.root).is_some()));
-    assert_eq!(writer_pid(&f.root), Some(std::process::id()));
+    assert!(wait_until(|| writer_pid(&f.root) == Some(std::process::id()) && service.freshness(&f.root).is_some()), "rule 10: writer not reheld");
     assert!(::builder::seed::read_seed_nonce(&f.root, None).is_none());
     service.stop(LIMIT);
 }
@@ -393,7 +398,7 @@ fn zit_gate_no_wait_catch_up_start_opens_unheld_overlay() {
         assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job start open {}", f.root())))));
         assert!(f.overlay().nodes_by_name("after_release").unwrap().is_empty());
     }
-    assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job end open {} ok", f.root())))));
+    assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job end catch-up {} ok", f.root())))), "rule 10: {:?}", jobs.all());
     assert!(!f.overlay().nodes_by_name("after_release").unwrap().is_empty());
     service.stop(LIMIT);
 }
@@ -418,22 +423,14 @@ fn zit_gate_no_wait_register_during_closing_hold() {
         assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&format!(" job start sync {}", f.root())))));
         scope.spawn(|| service.handle(BuilderRequest::Release { id: 4, root: f.root().into(), folder: None }));
         assert!(wait_until(|| service.freshness(&f.root).is_none()));
+        let sync = reply(&messages, 3);
+        assert_eq!(sync["ok"], false, "{sync}");
+        assert_eq!(sync["errorName"], "Error", "{sync}");
+        assert!(sync["error"].as_str().is_some_and(|message| message.contains("was released by the index builder")), "{sync}");
         answer_while_gated(&gate, || service.handle(BuilderRequest::Register {
             id: 5, root: f.root().into(), base: f.base().into(), kind: ProjectKind::Overlay, folder: None,
         }));
-        let mut replies = [None, None];
-        while replies.contains(&None) {
-            let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
-            match value["id"].as_u64() {
-                Some(3) => replies[0] = Some(value),
-                Some(5) => replies[1] = Some(value),
-                _ => continue,
-            }
-        }
-        let [sync, answer] = replies.map(Option::unwrap);
-        assert_eq!(sync["ok"], false, "{sync}");
-        assert_eq!(sync["errorName"], "NotHeldError");
-        assert_eq!(sync["error"], format!("{} was replaced by an overlay registration", f.root()));
+        let answer = reply(&messages, 5);
         assert_eq!(answer["ok"], true, "{answer}");
         let record = registered_project_of(&f.state, &f.root).unwrap();
         assert_eq!(answer["result"], serde_json::to_value(record).unwrap());
@@ -523,7 +520,7 @@ fn zit_gate_no_wait_status_reads_running_open_independently_of_ensure_timeout() 
         });
         assert_eq!(
             recv.recv_timeout(Duration::from_secs(5)).unwrap(),
-            (Ok(LayerState::Running), Ok(QueuePlace::NotQueued))
+            (Ok(Some(LayerState::Running)), Ok(QueuePlace::NotQueued))
         );
     });
 }
@@ -625,7 +622,7 @@ fn zit_first_register_replaces_a_remembered_build_and_starts_the_layer_without_a
         assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
             line.ends_with(&format!(" job start open {root}")))));
         assert_eq!(client.pid(), Some(pid));
-        assert_eq!(client.layer_state_in(root, None), Ok(LayerState::Running));
+        assert_eq!(client.layer_state_in(root, None), Ok(Some(LayerState::Running)));
         assert!(matches!(build.join().unwrap(), Err(WatchSyncError::NotHeld(_))));
     });
     assert!(wait_until(|| job_ended_ok(&f.state, "open", root)));

@@ -16,13 +16,16 @@ mod project_builder;
 mod project_ensure_outcome;
 mod project_ensure_outcome_default;
 mod project_ensure_outcome_from_sync;
+mod queued_place_of;
 mod sync_files_changed;
 mod unbuilt_directory;
+mod watched_with_nothing_pending;
 pub use builder_fresh_sync::BuilderFreshSync;
 pub use builder_on_demand::BuilderOnDemand;
 pub use project_builder::ProjectBuilder;
 pub use ::watch_sync::WatchSyncError;
 pub use project_ensure_outcome::ProjectEnsureOutcome;
+pub(crate) use queued_place_of::queued_place_of;
 pub(crate) use sync_files_changed::sync_files_changed;
 pub use unbuilt_directory::UnbuiltDirectory;
 #[cfg(any(test, feature = "test-support"))]
@@ -58,4 +61,8 @@ mod recording_builder_asked_tests;
 #[cfg(test)]
 mod recording_builder_project_builder_tests;
 #[cfg(test)]
+mod queued_place_of_tests;
+#[cfg(test)]
 mod sync_files_changed_tests;
+#[cfg(test)]
+mod watched_with_nothing_pending_tests;

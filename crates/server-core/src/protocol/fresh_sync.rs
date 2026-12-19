@@ -1,6 +1,6 @@
 //! `FreshSync`: a handle a tool uses to have a root synced before it answers.
 
-use super::{FreshSyncError, FreshSyncRace};
+use super::{FreshSyncError, FreshSyncRace, QueuePlace};
 use std::path::Path;
 use std::time::Duration;
 
@@ -16,6 +16,14 @@ pub trait FreshSync: Send + Sync {
     /// not proof the root is fresh: it also comes back, with nothing synced here, when another writer process
     /// holds the root (that process syncs it).
     fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError>;
+
+    fn queued_place(&self) -> Option<QueuePlace> {
+        None
+    }
+
+    fn nothing_pending(&self, _root: &Path) -> bool {
+        false
+    }
 
     /// Sync `root`, returning by `within` when the handle can race its sync against that bound; the answer is
     /// `sync_now`'s. The default, for a handle that cannot race its sync, is `sync_now`, which waits for it.

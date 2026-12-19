@@ -1,5 +1,6 @@
 pub mod ask_cli_command;
 pub mod ask_cli_command_quietly;
+mod building_place;
 pub mod call_tool;
 mod called_tool;
 mod cli_command_answer;
@@ -7,6 +8,10 @@ mod control_failure;
 mod control_request;
 mod control_request_with_progress;
 mod endpoint_probe;
+mod unreachable_fault;
+pub use unreachable_fault::unreachable_fault;
+#[cfg(test)]
+mod unreachable_fault_tests;
 mod first_server_connection;
 mod index_write_reply;
 pub mod judge_lock_holder;
@@ -32,6 +37,7 @@ mod stop_outcome;
 mod stop_report;
 pub mod stop_server;
 mod sync_reply_answer;
+mod write_answer;
 pub use ask_cli_command::ask_cli_command;
 pub use ask_cli_command_quietly::ask_cli_command_quietly;
 pub use call_tool::call_tool;
@@ -58,8 +64,11 @@ pub use request_project_uninit::request_project_uninit;
 pub use stop_outcome::StopOutcome;
 pub use stop_report::StopReport;
 pub use stop_server::stop_server;
+pub use write_answer::WriteAnswer;
 #[cfg(test)]
 mod ask_cli_command_tests;
+#[cfg(test)]
+mod building_place_tests;
 #[cfg(test)]
 mod call_tool_tests;
 #[cfg(test)]

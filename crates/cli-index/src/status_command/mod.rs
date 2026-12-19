@@ -1,3 +1,19 @@
+mod write_answer;
+mod read_facts;
+mod status_fault;
+#[cfg(test)]
+mod status_fault_tests;
+mod collect_deferred_parts;
+#[cfg(test)]
+mod collect_deferred_parts_tests;
+mod read_deferred_parts;
+mod status_part;
+mod with_build_facts;
+mod sidecar_presence;
+mod indexed_project_sidecar_presence;
+mod with_sidecar_presence;
+#[cfg(test)]
+mod with_sidecar_presence_tests;
 mod status_args;
 mod status_facts;
 mod parse_status_args;
@@ -7,6 +23,9 @@ mod render_status_text;
 mod render_status_json;
 mod render_not_initialized;
 mod render_pending_index;
+mod render_unread_index;
+#[cfg(test)]
+mod render_unread_index_tests;
 #[cfg(test)]
 mod render_pending_index_tests;
 mod render_index_sync;
@@ -15,6 +34,11 @@ mod render_index_sync_tests;
 mod render_layer_build;
 #[cfg(test)]
 mod render_layer_build_tests;
+mod status_asks_for_json;
+#[cfg(test)]
+mod status_asks_for_json_tests;
+mod status_metadata_read;
+mod open_projects_status_metadata_read;
 mod status_cli_command;
 mod status_command;
 mod log_message;
@@ -43,3 +67,7 @@ mod status_command_tests;
 mod read_status_facts_tests;
 #[cfg(test)]
 mod status_cli_command_tests;
+#[cfg(test)]
+mod status_part_tests;
+#[cfg(test)]
+mod with_build_facts_tests;

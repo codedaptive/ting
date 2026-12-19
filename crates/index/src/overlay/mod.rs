@@ -1,41 +1,87 @@
-//! Overlays and their base: the changes an overlay must re-read or drop relative to its base revision
-//! (`overlay_changes`) and the paths whose scope differs from the merged view (`scope_changes`), the overlay build
-//! over those changes (`build_overlay`), which marks itself under way (`OVERLAY_BUILD_KEY`) until its sync
-//! succeeds and then records the scope digest it saw (`LAYER_SCOPE_DIGEST_KEY`) with its commit and, only when
-//! `folder_is_sparse` says its folder holds the whole tree, its not-indexed counts, the finish of a
-//! build that stopped partway (`finish_overlay`), whether a layer is current, marked or stale (`OverlayCurrency`,
-//! `overlay_currency_of`), the settled revision a layer's base claims (`base_claim`, `ClaimedBase`), the writer's
-//! catch-up of a layer that builds, finishes or rebuilds it (`catch_up_overlay`), the fold-in that brings the base up
-//! to a landed revision (`fold_in`), and the base's sync that folds when it can and syncs the whole tree when it
-//! cannot (`sync_base`).
-
+mod apply_sparse_rule;
+#[cfg(test)]
+mod apply_sparse_rule_tests;
+mod base_changed_paths;
+#[cfg(test)]
+mod base_changed_paths_tests;
 mod base_claim;
+mod base_move_plan;
+mod base_owes_layer_synthesis;
+#[cfg(test)]
+mod base_owes_layer_synthesis_tests;
 mod build_overlay;
+mod catch_up_base_moved;
 mod catch_up_overlay;
 mod claimed_base;
-mod finish_overlay;
-mod folder_is_sparse;
+mod disk_content_hash;
+mod files_still_to_do;
 #[cfg(test)]
-mod folder_is_sparse_tests;
-mod folder_sparseness;
+mod files_still_to_do_tests;
+mod finish_overlay;
 mod fold_in;
 mod fold_in_key;
 mod fold_is_idle;
 mod fold_plan;
 mod fold_stamp;
 mod fold_start;
+mod folder_is_sparse;
+#[cfg(test)]
+mod folder_is_sparse_tests;
+mod folder_sparseness;
+mod held_edges_to_reopen;
+#[cfg(test)]
+mod held_edges_to_reopen_tests;
+mod held_or_recorded;
+#[cfg(test)]
+mod held_or_recorded_tests;
+mod layer_base_commit_key;
+mod layer_base_from;
+#[cfg(test)]
+mod layer_base_from_tests;
+mod layer_candidates;
+#[cfg(test)]
+mod layer_candidates_tests;
 mod layer_count_changes;
 #[cfg(test)]
 mod layer_count_changes_tests;
-mod layer_scope_digest_key;
+mod layer_path_after;
+#[cfg(test)]
+mod layer_path_after_tests;
+mod named_path_changes;
+#[cfg(test)]
+mod named_path_changes_tests;
 mod overlay_build_key;
 mod overlay_changes;
+#[cfg(test)]
+mod overlay_changes_tests;
 mod overlay_currency;
 mod overlay_currency_of;
 mod overlay_error;
+mod overlay_snapshot;
+#[cfg(test)]
+mod overlay_snapshot_tests;
+mod plan_base_move;
+#[cfg(test)]
+mod plan_base_move_tests;
+mod read_held_paths;
+mod refresh_layer;
+mod reopen_held_edges;
+#[cfg(test)]
+mod reopen_held_edges_tests;
+mod return_to_base;
+mod returning_paths;
+#[cfg(test)]
+mod returning_paths_tests;
 mod scope_changes;
 mod sync_base;
+mod sync_current_overlay;
 mod sync_overlay;
+mod take_returning;
+#[cfg(test)]
+mod take_returning_tests;
+mod union_paths;
+#[cfg(test)]
+mod union_paths_tests;
 mod write_fold_mark;
 pub use base_claim::base_claim;
 pub use build_overlay::build_overlay;
@@ -44,10 +90,11 @@ pub use claimed_base::ClaimedBase;
 pub use finish_overlay::finish_overlay;
 pub use fold_in::fold_in;
 pub use fold_in_key::FOLD_IN_KEY;
-pub use layer_scope_digest_key::LAYER_SCOPE_DIGEST_KEY;
+pub use ::repo_state::LAYER_SCOPE_DIGEST_KEY;
 pub use overlay_build_key::OVERLAY_BUILD_KEY;
 pub use overlay_changes::overlay_changes;
 pub use overlay_currency::OverlayCurrency;
 pub use overlay_currency_of::overlay_currency_of;
 pub use overlay_error::OverlayError;
 pub use sync_base::sync_base;
+pub use sync_current_overlay::sync_current_overlay;

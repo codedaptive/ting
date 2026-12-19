@@ -1,8 +1,11 @@
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
 use super::hold_key::HoldKey;
 use super::hold_search::{put_back_search, take_hold_search};
+use super::job_deadline_at::job_deadline_at;
+use super::job_time_left::job_time_left;
 use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::service_shared::ServiceShared;
@@ -10,9 +13,9 @@ use crate::folder::mark_writer_ready_in;
 use crate::registry::{drop_marker, project_layer_of, ProjectKind};
 use crate::JobKind;
 use crate::QueuedJob;
-use ::index::overlay::sync_base;
+use ::index::overlay::{sync_base, sync_current_overlay, OverlayError};
 use ::index::project_index::sync_project_with_store;
-use ::index::{new_index_result, IndexOptions, SyncResult};
+use ::index::{IndexOptions, SyncResult};
 use ::shared::git::default_vcs;
 use ::store::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
 use ::store::{Store, StoreError};
@@ -50,9 +53,23 @@ pub(super) fn sync_job(
         Some(_) if drop_marker(&shared.options.state_dir, path).exists() => {
             return Err(WatchSyncError::NotHeld(format!("{} is being replaced by an overlay", job.root)));
         }
-        Some(layer) => layer_catch_up(shared, path, folder, &layer, job.kind != JobKind::CatchUp)?
-            .1
-            .unwrap_or_else(nothing_synced),
+        Some(layer) => {
+            let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
+            let flag = shared.lock().cancellations.get(&job.id).cloned();
+            let (handle, synced) = layer_catch_up(
+                shared,
+                path,
+                folder,
+                &layer,
+                job.kind != JobKind::CatchUp,
+                flag.as_deref(),
+                deadline_ms,
+            )?;
+            match synced {
+                Some(result) => result,
+                None => sync_current(shared, path, folder, &handle, watch_paths(job), deadline_ms)?,
+            }
+        }
         None => index_sync(shared, job, &key, &store, generation)?,
     };
     if shared.lock().cancelled(&job.id) {
@@ -96,8 +113,8 @@ fn index_sync(
     let scan = key.folder.as_deref().map(|name| project_scan_config_in(path, name));
     let options = IndexOptions { git: Some(&vcs), scan, ..IndexOptions::default() };
     let cancel = shared.lock().cancellations.get(&job.id).cloned();
-    let synced = if job.kind == JobKind::WatchSync && !job.paths.is_empty() {
-        let changes = ChangeSet { changed: job.paths.clone(), ..ChangeSet::default() };
+    let synced = if let Some(paths) = watch_paths(job) {
+        let changes = ChangeSet { changed: paths.to_vec(), ..ChangeSet::default() };
         sync_project_with_store(path, store, &mut search, &changes, &options, &mut |_| {}, cancel.as_deref())
     } else {
         sync_base(path, store, &mut search, &vcs, &options, &mut |_| {}, cancel.as_deref())
@@ -121,22 +138,27 @@ fn held_overlay(store: &Store) -> bool {
     }
 }
 
-fn nothing_synced() -> SyncResult {
-    let mut extraction = new_index_result(0, 0.0);
-    extraction.success = true;
-    SyncResult {
-        success: true,
-        cancelled: false,
-        files_checked: 0,
-        added: Vec::new(),
-        modified: Vec::new(),
-        removed: Vec::new(),
-        unchanged: 0,
-        failed: Vec::new(),
-        nodes_removed: 0,
-        edges_reattached: 0,
-        references_resurrected: 0,
-        extraction,
-        warnings: Vec::new(),
-    }
+fn watch_paths(job: &QueuedJob) -> Option<&[String]> {
+    (job.kind == JobKind::WatchSync && !job.paths.is_empty()).then_some(job.paths.as_slice())
+}
+
+fn sync_current(
+    shared: &ServiceShared,
+    path: &Path,
+    folder: Option<&str>,
+    handle: &Store,
+    paths: Option<&[String]>,
+    deadline_ms: Option<u64>,
+) -> Result<SyncResult, WatchSyncError> {
+    let scan = folder.map(|name| project_scan_config_in(path, name));
+    let left = deadline_ms.map(|at| move || job_time_left(at, shared.options.clock.now_ms()));
+    let options = IndexOptions {
+        scan,
+        time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
+        ..IndexOptions::default()
+    };
+    sync_current_overlay(handle, &default_vcs(), path, paths, &options).map_err(|error| match error {
+        OverlayError::Store(error) => classify_store_error(&error),
+        other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),
+    })
 }

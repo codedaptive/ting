@@ -256,7 +256,6 @@ fn stored_reference(from: &str, name: &str, kind: EdgeKind) -> UnresolvedReferen
         language: Some(Language::Typescript),
         candidates: None,
         row_id: None,
-        ..Default::default()
     }
 }
 

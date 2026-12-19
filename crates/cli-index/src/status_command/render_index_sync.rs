@@ -11,12 +11,12 @@ pub(super) fn render_index_sync(
     out: &mut Vec<u8>,
 ) -> io::Result<()> {
     let (state, text) = match place {
-        QueuePlace::Queued { jobs_ahead } => (
+        QueuePlace::Queued { jobs_ahead, .. } => (
             json!({"state":"queued", "queuePlace":jobs_ahead}),
             format!("Index sync: queued, {jobs_ahead} {} ahead", if *jobs_ahead == 1 { "job" } else { "jobs" }),
         ),
         QueuePlace::Running => (json!({"state":"running"}), "Index sync: running".into()),
-        QueuePlace::NotQueued => return Ok(()),
+        QueuePlace::NotQueued | QueuePlace::OlderFormat => return Ok(()),
     };
     if json {
         let mut report: Value = serde_json::from_slice(out)?;

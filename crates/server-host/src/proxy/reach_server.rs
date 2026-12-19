@@ -1,7 +1,9 @@
 use super::connect_with_hello_line::exchange_hello;
-use super::{server_candidates, ReachFailure, ServerConnect, SERVER_HELLO_TIMEOUT};
+use super::{server_candidates, HeldPort, ReachFailure, ServerConnect, SERVER_HELLO_TIMEOUT};
 use crate::daemon::{ensure_state_dir, ServerPaths};
-use crate::http::{probe_http_server, read_http_port, HttpProbe};
+use super::held_port_clock::HeldPortClock;
+use super::retry_held_port::retry_held_port;
+use crate::http::{probe_http_server, read_http_port};
 use crate::local_ipc::LocalStream;
 use std::cell::Cell;
 use std::io::{self, ErrorKind};
@@ -24,6 +26,7 @@ pub fn reach_server(
     hello_line: &str,
     replace_older: impl FnOnce(bool) -> bool + Send + 'static,
     start: impl FnOnce(&ServerPaths) -> std::io::Result<()> + Send + 'static,
+    held: HeldPort,
     budget: Duration,
 ) -> Result<LocalStream, ReachFailure> {
     let deadline = Instant::now() + budget;
@@ -31,6 +34,7 @@ pub fn reach_server(
         state_dir: state_dir.to_owned(),
         version: version.to_owned(),
         hello_line: hello_line.to_owned(),
+        held,
         deadline,
         budget,
     };
@@ -73,11 +77,24 @@ pub(super) fn start_if_free(
     start(paths).map_err(|error| ReachFailure::StartFailed { error })
 }
 
+struct DeadlineClock(Instant);
+
+impl HeldPortClock for DeadlineClock {
+    fn remaining(&self) -> Duration {
+        self.0.saturating_duration_since(Instant::now())
+    }
+
+    fn wait(&self, pause: Duration) {
+        std::thread::sleep(pause);
+    }
+}
+
 struct Search {
     state_dir: PathBuf,
     version: String,
     hello_line: String,
     deadline: Instant,
+    held: HeldPort,
     budget: Duration,
 }
 
@@ -128,25 +145,24 @@ impl Search {
         let paths = ServerPaths::for_state_dir(&self.state_dir)
             .ok_or_else(|| ReachFailure::NoSocketPath { state_dir: self.state_dir.clone() })?;
         self.remaining()?;
-        let missing = blocked.is_none();
         let check = |port| TcpListener::bind((Ipv4Addr::LOCALHOST, port)).map(drop);
         let start = Cell::new(Some(start));
         let start_once = |paths: &ServerPaths| start.take().map_or(Ok(()), |start| start(paths));
         let Err(error) = start_if_free(&paths, blocked, &check, &start_once) else {
             return Ok(None);
         };
-        if let ReachFailure::PortHeld { port } = error {
-            if missing && matches!(probe_http_server(port), HttpProbe::Serves { .. }) {
-                match self.try_all()? {
-                    Found::Server(stream) => return Ok(Some(stream)),
-                    Found::Older(socket, theirs) => {
-                        return Err(ReachFailure::OtherVersion { socket, theirs, ours: self.version.clone() })
-                    }
-                    Found::Nothing(_) => {}
-                }
+        let ReachFailure::PortHeld { port } = error else {
+            return Err(error);
+        };
+        let clock = DeadlineClock(self.deadline);
+        let mut attempt = || match self.try_all()? {
+            Found::Server(stream) => Ok(Some(stream)),
+            Found::Older(socket, theirs) => {
+                Err(ReachFailure::OtherVersion { socket, theirs, ours: self.version.clone() })
             }
-        }
-        Err(error)
+            Found::Nothing(_) => Ok(None),
+        };
+        retry_held_port(port, self.held, RETRY, &probe_http_server, &clock, &mut attempt).map(Some)
     }
 
     fn try_all(&self) -> Result<Found, ReachFailure> {

@@ -74,7 +74,7 @@ mod integration {
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        CheckpointCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync, savings: None })
+        CheckpointCliCommand.answer(&CliCommandCall { deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync, savings: None })
     }
 
     #[test]
@@ -103,7 +103,57 @@ mod integration {
             stdout: String::new(),
             stderr: format!("{} Checkpoint failed: this session holds the index read-only\n", ASCII_GLYPHS.err),
             exit_code: 1,
+            ..Default::default()
         });
+    }
+
+    #[test]
+    fn zit_refused_fresh_sync_reports_queued_and_running_builds() {
+        use ::server_core::protocol::{building_note::building_note, queued_building_note, QueuePlace, QueuedPlace};
+
+        struct Refused(Option<QueuePlace>);
+
+        impl FreshSync for Refused {
+            fn sync_now(&self, _: &Path) -> Result<usize, FreshSyncError> {
+                Err(FreshSyncError::Failed("not held".into()))
+            }
+
+            fn queued_place(&self) -> Option<QueuePlace> {
+                self.0.clone()
+            }
+        }
+
+        let dir = indexed();
+        let root = &dir.path;
+        std::fs::write(root.join("src/added.ts"), "export const y = 2;\n").unwrap();
+        let env = [("CCTING_FRESH_TIMEOUT_MS", "5000")];
+        let queued = queued_building_note(root, &QueuedPlace { jobs_ahead: 2, cold_builds_ahead: 0 });
+        let running = building_note(root);
+        for (place, note, expected) in [
+            (
+                QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 },
+                &queued,
+                serde_json::json!({"indexBuild":"queued","root":root,"queuePlace":2,"message":queued}),
+            ),
+            (
+                QueuePlace::Running,
+                &running,
+                serde_json::json!({"indexBuild":"building","root":root,"message":running}),
+            ),
+        ] {
+            let sync = Arc::new(Refused(Some(place.clone())));
+            let text = answer(root, &["--fresh"], &env, Some(sync.clone()));
+            assert_eq!((text.exit_code, text.stderr.as_str()), (0, ""), "{place:?}: {text:?}");
+            assert_eq!(text.stdout, format!("{note}\n"), "{place:?}");
+            let json = answer(root, &["--fresh", "-j"], &env, Some(sync));
+            assert_eq!((json.exit_code, json.stderr.as_str()), (75, ""), "{place:?}: {json:?}");
+            assert_eq!(serde_json::from_str::<serde_json::Value>(&json.stdout).unwrap(), expected, "{place:?}");
+        }
+        for place in [None, Some(QueuePlace::NotQueued)] {
+            let reply = answer(root, &["--fresh"], &env, Some(Arc::new(Refused(place))));
+            assert_eq!(reply.exit_code, 1, "{reply:?}");
+            assert!(reply.stderr.contains("not held"), "{reply:?}");
+        }
     }
 
     #[test]

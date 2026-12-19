@@ -5,3 +5,12 @@ mod mybatis_java_xml_edges;
 mod mybatis_java_xml_edges_tests;
 
 pub use mybatis_java_xml_edges::mybatis_java_xml_edges;
+
+mod mybatis_reach;
+pub(crate) use mybatis_reach::mybatis_reach;
+
+#[cfg(test)]
+mod mybatis_reach_tests;
+
+mod jvm_key;
+mod statement_key;

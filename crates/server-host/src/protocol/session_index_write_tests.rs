@@ -5,7 +5,7 @@ use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SeedOutcome, SyncAnswer};
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::{QueuePlace, ToolRegistry};
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -17,16 +17,12 @@ use std::time::Duration;
 struct FakeBuilder {
     answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
     ensure_answer: ProjectEnsureOutcome,
+    queue_place: Option<QueuePlace>,
     seed_answer: Option<SeedOutcome>,
     roots: Mutex<Vec<PathBuf>>,
-    /// Each `sync_in` or `seed_in` asked: (method, root, folder key).
     asked_in: Mutex<Vec<(&'static str, PathBuf, Option<String>)>>,
-    /// What `init`, `index` and `remove_index` fail with; None: each answers what `FakeBuilder`'s methods give.
     write_error: Option<WatchSyncError>,
-    /// Each `init`, `index` or `remove_index` asked: (method, root, folder, quiet; false for the two without it).
     writes: Mutex<Vec<(&'static str, PathBuf, Option<String>, bool)>>,
-    /// The engine's table, when set: each write starts an open of its root in the server's own folder on a thread
-    /// of its own (`probe`), gives it `PROBE_WINDOW`, and logs in `events` when it answers and when the open did.
     projects: OnceLock<Arc<OpenProjects>>,
     probe: Mutex<Option<JoinHandle<()>>>,
     events: Arc<Mutex<Vec<&'static str>>>,
@@ -63,6 +59,7 @@ impl FakeBuilder {
 
 impl ProjectBuilder for FakeBuilder {
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { self.ensure_answer.clone() }
+    fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> { self.queue_place.clone() }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
     fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
@@ -250,6 +247,25 @@ mod integration {
     }
 
     #[test]
+    fn zit_init_index_and_uninit_report_first_builds() {
+        let queued = json!({"routed":true,"result":{"building":true,"queuePlace":1}});
+        let place = QueuePlace::Queued { jobs_ahead: 1, cold_builds_ahead: 0 };
+        for (op, queue_place, expected) in [
+            ("init", place.clone(), queued.clone()),
+            ("index", place.clone(), queued.clone()),
+            ("uninit", place, queued),
+            ("uninit", QueuePlace::Running, json!({"routed":true,"result":{"building":true}})),
+        ] {
+            let builder = Arc::new(FakeBuilder {
+                write_error: Some(WatchSyncError::NotHeld("queued note text".into())),
+                queue_place: Some(queue_place),
+                ..Default::default()
+            });
+            assert_eq!(reply(&session(Some(builder)), json!({"root":"/r","op":op}))["result"], expected, "{op}");
+        }
+    }
+
+    #[test]
     fn zit_index_and_uninit_open_none_of_the_root_until_the_builder_answers() {
         for op in ["index", "uninit"] {
             let builder = Arc::new(FakeBuilder::default());
@@ -291,7 +307,7 @@ mod integration {
         });
         let rows = [
             ("held once asked", true, json!({"routed":true,"result":{"filesChanged":1,"sync":sync.clone()}})),
-            ("never held", false, json!({"routed":false,"reason":"the index builder does not hold the root"})),
+            ("never held", false, json!({"routed":false,"reason":"not held"})),
         ];
         for (case, holds, expected) in rows {
             let builder = Arc::new(HoldingBuilder { holds, sync: serde_json::from_value(sync.clone()).unwrap(), ensured: Mutex::new(Vec::new()) });
@@ -374,13 +390,37 @@ mod integration {
     }
 
     #[test]
+    fn zit_pending_sync_carries_the_builders_queue_place() {
+        let building = json!({"routed":true,"result":{"building":true}});
+        for (case, queue_place, expected) in [
+            ("queued", Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), json!({"routed":true,"result":{"building":true,"queuePlace":2}})),
+            ("running", Some(QueuePlace::Running), building.clone()),
+            ("no answer", None, building),
+        ] {
+            let builder = Arc::new(FakeBuilder {
+                answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),
+                ensure_answer: ProjectEnsureOutcome::Building { root: "/r".into() },
+                queue_place,
+                ..Default::default()
+            });
+            assert_eq!(reply(&session(Some(builder)), json!({"root":"/r","op":"sync"}))["result"], expected, "{case}");
+        }
+    }
+
+    #[test]
     fn zit_held_sync_distinguishes_rebuilding_from_unheld() {
         let pending = json!({"routed":true,"result":{"building":true}});
-        let unheld = json!({"routed":false,"reason":"the index builder does not hold the root"});
-        for (case, ensure_answer, old_format, expected) in [
-            ("queued", ProjectEnsureOutcome::Building { root: "/repo".into() }, false, pending.clone()),
-            ("older format", ProjectEnsureOutcome::default(), true, pending),
-            ("current format", ProjectEnsureOutcome::default(), false, unheld),
+        let unheld = json!({"routed":false,"reason":"unavailable"});
+        let building = || ProjectEnsureOutcome::Building { root: "/repo".into() };
+        for (case, ensure_answer, old_format, place, expected) in [
+            ("building", building(), false, None, pending.clone()),
+            ("older format", ProjectEnsureOutcome::default(), true, None, pending),
+            ("older format queued", ProjectEnsureOutcome::default(), true, Some(QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 0 }), json!({"routed":true,"result":{"building":true,"queuePlace":0}})),
+            ("cold build queued", ProjectEnsureOutcome::default(), true,
+                Some(QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 2 }),
+                json!({"routed":true,"result":{"building":true,"queuePlace":0,"coldBuildsAhead":2}})),
+            ("current format", ProjectEnsureOutcome::default(), false, None, unheld),
+            ("current format queued", ProjectEnsureOutcome::default(), false, Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), json!({"routed":true,"result":{"building":true,"queuePlace":2}})),
         ] {
             let builder = FakeBuilder {
                 answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),
@@ -388,7 +428,7 @@ mod integration {
                 ..Default::default()
             };
             let answer = super::super::session_index_write::held_sync(
-                &builder, Path::new("/repo"), None, false, &|| unreachable!(), || old_format,
+                &builder, Path::new("/repo"), None, false, &|| unreachable!(), &|| place.clone(), || old_format,
             );
             assert_eq!(answer.unwrap(), expected, "{case}");
         }

@@ -1,17 +1,9 @@
-//! `render_status_json`: the fork's `status --json` object of an initialized project.
-
 use super::backend_label::backend_label;
 use super::status_facts::StatusFacts;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
 use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness};
 
-/// The JSON line, every key of the fork's in its order, without a trailing newline. `nodesByKind` holds the node
-/// counts of the kinds with a count above zero; `languages` the names of the languages with a file; `filesByLanguage`
-/// the file count of every language read; `parsedFilesByLanguage` how many files yielded a symbol, per language
-/// expected to yield symbols; `unparsedLanguages` those of them where no file did. `completeness`, after `index`, is
-/// present only when a layer is not complete (SPEC-ting-server rules 45, 46 and 56: its last job did not finish,
-/// or none is recorded finished); `indexState`, last, names the states the facts were read from (rule 53).
 pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     let languages: Vec<&str> =
         facts.files_by_language.iter().filter(|(_, n)| *n > 0).map(|(name, _)| name.as_str()).collect();
@@ -32,7 +24,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
         "edgeCount": facts.edges,
         "dbSizeBytes": facts.db_bytes,
         "walSizeBytes": facts.wal_bytes,
-        "backend": backend_label(facts.search_sidecar),
+        "backend": backend_label(facts.search_sidecar_present),
         "journalMode": "wal",
         "nodesByKind": counts_object(facts.nodes_by_kind.iter().filter(|(_, n)| *n > 0)),
         "languages": languages,
@@ -60,6 +52,19 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     });
     if let Some(completeness) = state_completeness(&facts.layer_states) {
         value["completeness"] = completeness_json(&completeness);
+    }
+    if !facts.not_read_in_time.is_empty() {
+        let keys: Vec<_> = facts.not_read_in_time.iter().flat_map(|part| part.json_keys()).copied().collect();
+        for object in [None, Some("index")] {
+            let target = match object {
+                None => &mut value,
+                Some(key) => &mut value[key],
+            };
+            if let Some(fields) = target.as_object_mut() {
+                fields.retain(|key, _| !keys.contains(&key.as_str()));
+            }
+        }
+        value["notReadInTime"] = json!(keys);
     }
     value["indexState"] = index_state_json(&facts.layer_states);
     value.to_string()

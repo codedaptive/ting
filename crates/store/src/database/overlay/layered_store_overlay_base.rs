@@ -1,4 +1,6 @@
-use ::shared::UnresolvedReference;
+use ::shared::{ReferenceKind, UnresolvedReference};
+
+use super::base_references_from_nodes::BaseReferencesFromNodes;
 
 use super::failed_references_base::FailedReferencesBase;
 use super::layer_depth::LayerDepth;
@@ -33,6 +35,16 @@ impl LayerPendingReferences for LayeredStore {
         let mut counts = self.overlay.pending_references_by_layer()?;
         counts.extend(self.base.layer_pending_references()?);
         Ok(counts)
+    }
+}
+
+impl BaseReferencesFromNodes for LayeredStore {
+    fn references_from_nodes_base(
+        &self,
+        ids: &[&str],
+        kinds: &[ReferenceKind],
+    ) -> Result<Vec<UnresolvedReference>, StoreError> {
+        self.layered_references_from_nodes(ids, kinds)
     }
 }
 

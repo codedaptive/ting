@@ -39,7 +39,7 @@ fn seeded(name: &str) -> (::repo_state::git::test_dir::TestDir, Store) {
 }
 
 #[test]
-fn rit_only_size_and_mtime_change_in_one_write_and_a_missing_record_is_skipped() {
+fn rit_only_size_mtime_and_the_read_stamp_change_in_one_write_and_a_missing_record_is_skipped() {
     let (_dir, store) = seeded("refresh-stats");
     let revision = store.revision().unwrap();
     let stats = [
@@ -47,9 +47,9 @@ fn rit_only_size_and_mtime_change_in_one_write_and_a_missing_record_is_skipped()
         ("missing.rs".to_string(), SourceStat { size: 1, modified_at: 1 }),
         ("b.rs".to_string(), SourceStat { size: 30, modified_at: 300 }),
     ];
-    assert_eq!(refresh_stats(&store, &stats).unwrap(), 2);
-    assert_eq!(stored(&store, "a.rs"), FileRecord { size: 20, modified_at: 200, ..record("a.rs") });
-    assert_eq!(stored(&store, "b.rs"), FileRecord { size: 30, modified_at: 300, ..record("b.rs") });
+    assert_eq!(refresh_stats(&store, &stats, 9).unwrap(), 2);
+    assert_eq!(stored(&store, "a.rs"), FileRecord { size: 20, modified_at: 200, indexed_at: 9, ..record("a.rs") });
+    assert_eq!(stored(&store, "b.rs"), FileRecord { size: 30, modified_at: 300, indexed_at: 9, ..record("b.rs") });
     assert_eq!(stored(&store, "c.rs"), record("c.rs"), "a record not listed is untouched");
     assert!(store.file_by_path("missing.rs").unwrap().is_none(), "a missing record is not created");
     assert_eq!(store.revision().unwrap(), revision + 1, "one write transaction");
@@ -59,7 +59,7 @@ fn rit_only_size_and_mtime_change_in_one_write_and_a_missing_record_is_skipped()
 fn an_empty_list_writes_nothing() {
     let (_dir, store) = seeded("refresh-stats-empty");
     let revision = store.revision().unwrap();
-    assert_eq!(refresh_stats(&store, &[]).unwrap(), 0);
+    assert_eq!(refresh_stats(&store, &[], 9).unwrap(), 0);
     assert_eq!(store.revision().unwrap(), revision);
     assert_eq!(stored(&store, "a.rs"), record("a.rs"));
 }
@@ -68,6 +68,6 @@ fn an_empty_list_writes_nothing() {
 fn rit_only_missing_records_refresh_nothing() {
     let (_dir, store) = seeded("refresh-stats-missing");
     let stats = [("missing.rs".to_string(), SourceStat { size: 1, modified_at: 1 })];
-    assert_eq!(refresh_stats(&store, &stats).unwrap(), 0);
+    assert_eq!(refresh_stats(&store, &stats, 9).unwrap(), 0);
     assert_eq!(store.all_files().unwrap(), vec![record("a.rs"), record("b.rs"), record("c.rs")]);
 }

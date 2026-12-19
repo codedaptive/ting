@@ -1,10 +1,12 @@
-use super::reach_or_start_server;
+use super::{reach_or_start_server, unreachable_fault};
 use super::reply_outcome::reply_outcome;
 use super::ControlFailure;
+use crate::proxy::HeldPort;
 use ::builder::BuildProgress;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::net::Shutdown;
+use ::host_lock::fault_log::FaultLog;
 use std::path::Path;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
@@ -15,6 +17,7 @@ const PING_EVERY: Duration = Duration::from_secs(10);
 
 pub(super) fn control_request_with_progress(
     state_dir: &Path,
+    faults: &dyn FaultLog,
     method: &str,
     id: &str,
     params: Value,
@@ -23,9 +26,18 @@ pub(super) fn control_request_with_progress(
 ) -> Result<Value, ControlFailure> {
     let version = env!("CARGO_PKG_VERSION");
     let hello = json!({"ccting_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""});
-    let stream = reach_or_start_server(state_dir, version, &hello.to_string(), print_notices)
-        .map_err(|failure| ControlFailure::Failed(failure.to_string()))?;
     let request = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+    let unreachable = |elapsed| {
+        let params = &request["params"];
+        let root = params.get("root").or_else(|| params.get("start")).and_then(Value::as_str);
+        unreachable_fault(faults, state_dir, root.map(Path::new), false, elapsed);
+    };
+    let started = Instant::now();
+    let stream = reach_or_start_server(state_dir, version, &hello.to_string(), print_notices, HeldPort::RetrySocket)
+        .map_err(|failure| {
+            unreachable(started.elapsed());
+            ControlFailure::Failed(failure.to_string())
+        })?;
     let reply = std::thread::scope(|scope| {
         let (send, lines) = mpsc::sync_channel(1);
         let reader = BufReader::new(&stream);
@@ -36,7 +48,7 @@ pub(super) fn control_request_with_progress(
                 }
             }
         });
-        let result = reply_with_progress(lines, &stream, &request, id, progress, PING_EVERY);
+        let result = reply_with_progress(lines, &stream, &request, id, progress, PING_EVERY, unreachable);
         let _ = stream.shutdown(Shutdown::Read);
         result
     })
@@ -51,6 +63,7 @@ pub(super) fn reply_with_progress(
     id: &str,
     progress: &mut dyn FnMut(BuildProgress),
     ping_every: Duration,
+    unreachable: impl FnOnce(Duration),
 ) -> Result<Value, String> {
     let mut send = |message: &Value| {
         writeln!(writer, "{message}").and_then(|()| writer.flush()).map_err(|_| CLOSED_EARLY.to_owned())
@@ -77,6 +90,7 @@ pub(super) fn reply_with_progress(
             }
             Err(RecvTimeoutError::Disconnected) => return Err(CLOSED_EARLY.to_owned()),
             Err(RecvTimeoutError::Timeout) if unanswered => {
+                unreachable(ping_every + due.elapsed());
                 return Err(format!("the Ting server stopped answering pings for {ping_every:?}"));
             }
             Err(RecvTimeoutError::Timeout) => {}

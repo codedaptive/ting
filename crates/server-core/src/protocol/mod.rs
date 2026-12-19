@@ -1,15 +1,21 @@
-//! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
-//! `tools/call`, `ccting/releaseProject`, `ccting/indexWrite`, `ccting/cliToolCall`,
-//! `ccting/cliCommand` and the probes), and the tool registry tool implementations plug into through `Tool`
-//! and CLI-only commands through `CliCommand`.
-
+mod answer_kind;
 pub mod building_answer;
 pub mod building_exit_code;
 pub mod building_note;
 mod cli_command;
+mod is_older_format;
+#[cfg(test)]
+mod is_older_format_tests;
 mod layer_state;
 mod queue_place;
 mod queued_building_note;
+mod queued_place;
+mod queued_place_from_json;
+mod queued_place_write_json;
+#[cfg(test)]
+mod queued_place_from_json_tests;
+#[cfg(test)]
+mod queued_place_write_json_tests;
 #[cfg(test)]
 mod queue_place_tests;
 #[cfg(test)]
@@ -56,9 +62,12 @@ mod tool_registry_register_cli_command;
 mod tool_registry_set_cli_index_gate;
 mod tool_result;
 mod tool_result_text;
+pub use answer_kind::AnswerKind;
 pub use cli_command::CliCommand;
+pub use is_older_format::is_older_format;
 pub use layer_state::LayerState;
 pub use queue_place::QueuePlace;
+pub use queued_place::QueuedPlace;
 pub use queued_building_note::queued_building_note;
 pub use cli_command_answer::CliCommandAnswer;
 pub use cli_command_call::CliCommandCall;

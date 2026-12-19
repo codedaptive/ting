@@ -1,7 +1,9 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use ::host_lock::fault_log::Fault;
+use persistence_kit::RowStore;
 use queuekit::{PersistenceKitBackend, QueueKit};
 
 use super::builder_lease::BuilderLease;
@@ -10,6 +12,8 @@ use super::{QueueClock, QueuedJob, Runner};
 
 pub struct BuilderQueue {
     pub(super) kit: QueueKit<PersistenceKitBackend>,
+    pub(super) starts: Arc<dyn RowStore>,
+    pub(super) orphans: Vec<Fault>,
     pub(super) path: PathBuf,
     pub(super) clock: Arc<dyn QueueClock>,
     pub(super) bases: HashMap<String, String>,
@@ -17,6 +21,9 @@ pub struct BuilderQueue {
     pub(super) runners: HashMap<String, Runner>,
     pub(super) waiting: Vec<QueuedJob>,
     pub(super) running: Vec<QueuedJob>,
+    pub(super) queued_at: HashMap<String, (i64, i32)>,
+    pub(super) asked: HashSet<String>,
+    pub(super) asking: HashMap<(String, Option<String>), usize>,
     pub(super) closed: bool,
     pub(super) unclaimed: bool,
     pub(super) last_stamp: (i64, i32),

@@ -11,6 +11,8 @@ mod acquire_server_lock;
 pub mod arm_stop_signal;
 mod bind_first_usable_socket;
 pub mod clear_stale_server_lock;
+mod clear_dead_pid_files;
+pub use clear_dead_pid_files::clear_dead_pid_files;
 mod client_entry;
 mod client_hello;
 mod client_lines;
@@ -69,6 +71,7 @@ mod server_lock_encode;
 mod server_paths;
 mod server_paths_for_state_dir;
 mod session_for_peers;
+mod session_start;
 pub mod state_dir;
 mod state_dir_identity;
 #[cfg(unix)]
@@ -147,6 +150,8 @@ mod daemon_housekeeping_tick_tests;
 #[cfg(test)]
 mod daemon_pinned_pass_tests;
 #[cfg(test)]
+mod daemon_pinned_pass_failed_open_tests;
+#[cfg(test)]
 mod daemon_reap_dead_clients_tests;
 #[cfg(test)]
 mod daemon_start_error_display_tests;
@@ -210,6 +215,8 @@ mod server_paths_for_state_dir_tests;
 mod server_paths_tests;
 #[cfg(test)]
 mod session_for_peers_tests;
+#[cfg(test)]
+mod session_start_tests;
 #[cfg(test)]
 mod state_dir_identity_tests;
 #[cfg(test)]

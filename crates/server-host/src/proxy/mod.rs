@@ -7,6 +7,8 @@ pub mod connect_with_hello;
 pub mod connect_with_hello_line;
 pub mod current_parent_pid;
 mod daemon_retry;
+mod held_port;
+mod held_port_clock;
 mod keep_link;
 mod link_send;
 mod link_state;
@@ -28,6 +30,7 @@ pub mod reach_failure;
 mod reach_failure_display;
 pub mod reach_server;
 mod read_server_hello;
+mod retry_held_port;
 pub mod run_proxy;
 mod server_candidates;
 mod server_connect;
@@ -39,6 +42,7 @@ pub use connect_with_hello::connect_with_hello;
 pub use connect_with_hello_line::connect_with_hello_line;
 pub use current_parent_pid::current_parent_pid;
 pub use daemon_retry::DaemonRetry;
+pub use held_port::HeldPort;
 pub use keep_link::keep_link;
 pub use parse_daemon_retry::parse_daemon_retry;
 pub use parse_host_ppid::parse_host_ppid;
@@ -107,6 +111,8 @@ mod reach_failure_display_tests;
 mod reach_server_tests;
 #[cfg(test)]
 mod read_server_hello_tests;
+#[cfg(test)]
+mod retry_held_port_tests;
 #[cfg(test)]
 mod run_proxy_tests;
 #[cfg(test)]

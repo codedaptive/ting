@@ -11,8 +11,10 @@ use super::service_shared::ServiceShared;
 use super::sibling_init::SiblingInit;
 use super::{InitAnswer, REBUILD_IN_PROGRESS_MESSAGE};
 use crate::folder::index_folder;
+use crate::registry::{project_layer_of, ProjectKind};
 use ::shared::git::canonical_path;
 use ::store::location::database_path_in;
+use ::store::Store;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn init_root(
@@ -25,6 +27,23 @@ pub(super) fn init_root(
     let key = HoldKey::of(&root, folder);
     let mut try_seed = true;
     loop {
+        let db = database_path_in(&root, index_folder(key.folder.as_deref()).as_deref());
+        let dir = &shared.options.state_dir;
+        let overlay = project_layer_of(dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay);
+        if overlay {
+            let opening = super::await_layer_open::await_layer_open(shared, &key);
+            if !Store::needs_rebuild(&db) && super::layer_finished::layer_finished(dir, &root, key.folder.as_deref()) {
+                return Ok(InitAnswer::AlreadyInitialized { root: key.root });
+            }
+            opening?;
+        }
+        if overlay || Store::needs_rebuild(&db) {
+            if shared.lock().building.contains(&key) {
+                return await_init_under_way(shared, &root, key, request);
+            }
+            let result = super::index_root::index_root(shared, &key.root, key.folder.as_deref(), false, request)?;
+            return Ok(InitAnswer::Built { build: (&result).into(), schemaless_rebuilt: false });
+        }
         if root_initialized(&root, &key) {
             return Ok(InitAnswer::AlreadyInitialized { root: key.root });
         }
@@ -33,7 +52,7 @@ pub(super) fn init_root(
             InitClaim::RebuildHeld => return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into())),
             InitClaim::Claimed => {}
         }
-        if !try_seed || database_path_in(&root, index_folder(key.folder.as_deref()).as_deref()).exists() {
+        if !try_seed || db.exists() {
             break;
         }
         match init_from_sibling(shared, &root, &key, request) {

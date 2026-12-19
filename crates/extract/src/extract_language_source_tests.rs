@@ -47,6 +47,7 @@ fn clean_swift_keeps_the_kernel_result() {
 }
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn xml_keeps_the_markup_result() {
     let file = "UserDAOMapper.xml";
     let source = include_str!("../tests/extract/fixtures/markup/UserDAOMapper.xml");

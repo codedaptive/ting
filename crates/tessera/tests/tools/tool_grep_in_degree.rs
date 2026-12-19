@@ -27,8 +27,28 @@ fn synthesized_edge(source: &str, target: &str, kind: EdgeKind, metadata: Value)
     }
 }
 
+macro_rules! type_use_degree_rows {
+    ($($name:ident: $metadata:expr => $questionable:expr),+ $(,)?) => {$ (
+        #[test]
+        fn $name() {
+            let target = node("target", NodeKind::Class, "a.ts", Language::Typescript);
+            let source = node("source", NodeKind::Function, "b.ts", Language::Typescript);
+            let edge = synthesized_edge("source", "target", EdgeKind::References, $metadata);
+            let p = TestProject::with_rows("type-use-degree", &[target.clone(), source], &[edge], &[], false);
+            let project = p.open();
+            let counts = in_degree(project.graph().store(), &target).unwrap();
+            assert_eq!((counts.all, counts.questionable), (1, $questionable));
+        }
+    )+};
+}
+
+type_use_degree_rows!(
+    zit_type_use_degree_fuzzy: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}) => 1,
+    zit_type_use_degree_plain: json!({"resolvedBy":"fuzzy", "confidence":0.5}) => 0,
+);
+
 #[test]
-fn rit_missing_callers_are_not_same_file_and_non_calls_are_not_questionable() {
+fn rit_missing_callers_are_not_same_file_and_name_only_non_calls_are_questionable() {
     let target = node("target", NodeKind::Function, "a.ts", Language::Typescript);
     let same = node("same", NodeKind::Function, "a.ts", Language::Typescript);
     let fuzzy = node("fuzzy", NodeKind::Function, "a.ts", Language::Typescript);
@@ -93,7 +113,7 @@ fn rit_missing_callers_are_not_same_file_and_non_calls_are_not_questionable() {
     let project = p.open();
     let counts = in_degree(project.graph().store(), &target).unwrap();
     assert_eq!(counts.all, 8);
-    assert_eq!(counts.questionable, 3);
+    assert_eq!(counts.questionable, 7);
 }
 
 #[test]

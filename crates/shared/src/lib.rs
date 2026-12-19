@@ -22,8 +22,8 @@ pub mod is_declaration_file;
 pub mod is_generated_file;
 pub mod is_minified_content;
 pub mod is_test_file;
-mod declared_tests;
-pub use declared_tests::{is_declared_test, mark_test_entry, DeclaredTests};
+mod declared_test_scope;
+pub use declared_test_scope::{is_declared_test, mark_test_entry, DeclaredTests};
 pub mod is_test_path;
 pub mod iso_utc;
 pub mod js_number_string;
@@ -39,6 +39,7 @@ mod program_name;
 mod unattended_program_name;
 mod provenance;
 mod reference_kind;
+mod resurrect_ref_from_dropped_edge;
 pub mod sensitive_path;
 mod severity;
 mod unresolved_reference;
@@ -81,6 +82,7 @@ pub use program_name::PROGRAM_NAME;
 pub use unattended_program_name::UNATTENDED_PROGRAM_NAME;
 pub use provenance::Provenance;
 pub use reference_kind::ReferenceKind;
+pub use resurrect_ref_from_dropped_edge::resurrect_ref_from_dropped_edge;
 pub use sensitive_path::{
     sensitive_directory_refusal, sensitive_directory_refusal_with_home, unsafe_index_root_reason, validate_project_path,
     validate_project_path_with_home,
@@ -89,6 +91,8 @@ pub use severity::Severity;
 pub use unresolved_reference::UnresolvedReference;
 pub use utf16_prefix::utf16_prefix;
 pub use visibility::Visibility;
+#[cfg(test)]
+mod declared_test_scope_tests;
 #[cfg(test)]
 mod edge_kind_tests;
 #[cfg(test)]
@@ -154,11 +158,15 @@ mod provenance_tests;
 #[cfg(test)]
 mod reference_kind_tests;
 #[cfg(test)]
+mod resurrect_ref_from_dropped_edge_tests;
+#[cfg(test)]
 mod severity_tests;
 #[cfg(test)]
 mod string_enum_tests;
 #[cfg(test)]
 mod test_repo_tests;
+#[cfg(test)]
+mod unresolved_reference_default_tests;
 #[cfg(test)]
 mod unresolved_reference_tests;
 #[cfg(test)]

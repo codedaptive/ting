@@ -1,4 +1,9 @@
 mod absolute_param;
+mod call_readiness;
+mod not_ready_fault;
+use call_readiness::CallReadiness;
+#[cfg(test)]
+mod not_ready_fault_tests;
 mod asks_for_json;
 #[cfg(test)]
 mod asks_for_json_tests;
@@ -8,23 +13,39 @@ pub use log_call_step::log_call_step;
 mod log_call_step_tests;
 mod builder_write_answer;
 mod building_queue_place;
+mod building_write_reply;
+#[cfg(test)]
+mod building_write_reply_tests;
 mod cli_root;
+mod collect_builder_reads;
+#[cfg(test)]
+mod collect_builder_reads_tests;
 mod first_build_result;
+mod first_build_answer;
 #[cfg(test)]
 mod first_build_result_tests;
 #[cfg(test)]
 mod cli_root_tests;
 mod first_build_root;
+mod folder_database_path;
 mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
+mod queue_open_build;
+pub(crate) use queue_open_build::queue_open_build;
+#[cfg(test)]
+mod queue_open_build_tests;
 mod rebuild_over_finished_index;
 mod seed_worktree_index;
 mod seed_worktree_index_in;
 pub mod serve_lines;
 mod session;
 mod session_cli_command;
+mod status_builder_reads;
+mod system_clock;
+#[cfg(test)]
+mod status_builder_reads_tests;
 mod session_cli_tool_call;
 mod session_dispatch;
 mod session_handle_line;
@@ -47,6 +68,8 @@ mod absolute_param_tests;
 mod builder_write_answer_tests;
 #[cfg(test)]
 mod first_build_root_tests;
+#[cfg(test)]
+mod folder_database_path_tests;
 #[cfg(test)]
 mod frame_awaits_reply_tests;
 #[cfg(test)]

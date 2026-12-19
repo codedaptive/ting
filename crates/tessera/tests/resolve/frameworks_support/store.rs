@@ -104,7 +104,6 @@ pub fn to_store_ref(r: &UnresolvedRef) -> UnresolvedReference {
         language: Some(r.language),
         candidates: r.candidates.clone(),
         row_id: None,
-        ..Default::default()
     }
 }
 

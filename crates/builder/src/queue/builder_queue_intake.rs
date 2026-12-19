@@ -21,10 +21,14 @@ impl BuilderQueue {
                 Some(job) if coalesce_target(&self.waiting, job.kind, &job.root, job.folder.as_deref()).is_some() => {
                     self.retire(&job.id, ObservationStatus::Done)?
                 }
-                Some(job) => self.waiting.push(job),
+                Some(job) => {
+                    self.queued_at.insert(job.id.clone(), stamp);
+                    self.waiting.push(job);
+                }
             }
         }
         self.unclaimed = false;
+        self.order_asked();
         Ok(())
     }
 }

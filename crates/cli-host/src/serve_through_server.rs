@@ -6,13 +6,14 @@ use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolRegistry;
-use ::server_host::control::reach_or_start_server;
+use ::server_host::control::{reach_or_start_server, unreachable_fault};
 use ::server_host::daemon::ClientHello;
 use ::server_host::engine::Engine;
 use ::server_host::protocol::Session;
 use ::server_host::proxy::parse_daemon_retry;
 use ::server_host::proxy::parse_host_ppid;
 use ::server_host::proxy::run_proxy;
+use ::server_host::proxy::HeldPort;
 use ::server_host::proxy::ProxyLink;
 use std::io::{BufRead, Write};
 use std::path::Path;
@@ -47,10 +48,14 @@ pub fn serve_through_server(
     let hello_line = serde_json::to_string(&hello).map_err(std::io::Error::other)?;
     let link = ProxyLink::new(local, Box::new(output));
     let beat = link.clone();
-    install_liveness_watchdog(env, move || beat.heartbeat());
+    let faults = ::cli_support::process_fault_log(env.fault_log.as_deref(), &state);
+    install_liveness_watchdog(env, &state, faults.clone(), move || beat.heartbeat());
     let version = env!("CARGO_PKG_VERSION");
     let connect = move || {
-        reach_or_start_server(&state, version, &hello_line, true).map_err(|f| f.to_string())
+        let started = std::time::Instant::now();
+        let link = reach_or_start_server(&state, version, &hello_line, true, HeldPort::RetrySocket);
+        unreachable_fault(faults.as_ref(), &state, None, link.is_ok(), started.elapsed());
+        link.map_err(|f| f.to_string())
     };
     let retry = parse_daemon_retry(env.daemon_retry.as_deref(), env.daemon_retry_max.as_deref());
     run_proxy(link, connect, retry, input)

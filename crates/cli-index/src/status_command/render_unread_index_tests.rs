@@ -1,0 +1,61 @@
+use super::render_unread_index::render_unread_index;
+use cli_support::{Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
+use serde_json::{json, Value};
+use std::path::Path;
+
+#[test]
+fn status_deadline_unread_index() {
+    let glyphs = Glyphs { colors: PLAIN_COLORS, ..ASCII_GLYPHS };
+    for json in [false, true] {
+        let mut out = Vec::new();
+        render_unread_index(
+            Path::new("/repo"), Path::new("/repo/.data"), None, &["indexSync", "layerBuild"], json, &glyphs, &mut out,
+        ).unwrap();
+        if json {
+            assert_eq!(serde_json::from_slice::<Value>(&out).unwrap(), json!({
+                "initialized": true, "version": env!("CARGO_PKG_VERSION"),
+                "projectPath": "/repo", "indexPath": "/repo/.data",
+                "notReadInTime": ["index", "fileCount", "nodeCount", "edgeCount", "nodesByKind",
+                    "languages", "filesByLanguage", "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs",
+                    "reindexRecommended", "frameworksChangedSinceIndex", "filesNeedingReindex", "filesWithParseErrors",
+                    "pendingChanges", "layerBuild", "indexSync"]
+            }));
+        } else {
+            assert_eq!(String::from_utf8(out).unwrap(), concat!(
+                "\nTing Status\n\nProject: /repo\n",
+                "Not read in time: index format and state, counts, file health, changes on disk, layer build, index sync\n"
+            ));
+        }
+    }
+    for (state, version, extraction, expected_state, expected_text) in [
+        (Some(::index::IndexState::Complete), Some("1.1.3"), Some(12), Some("complete"),
+            "Index:   complete, built with 1.1.3 (extraction 12)"),
+        (None, None, None, None, "Index:   unknown, built with unknown (extraction unknown)"),
+    ] {
+        let facts = ::index::IndexBuildFacts {
+            state, built_with_version: version.map(str::to_owned), built_with_extraction_version: extraction, stale: false,
+        };
+        for json in [false, true] {
+            let mut out = Vec::new();
+            render_unread_index(
+                Path::new("/repo"), Path::new("/repo/.data"), Some(&facts), &["indexSync", "layerBuild"], json, &glyphs, &mut out,
+            ).unwrap();
+            if json {
+                assert_eq!(serde_json::from_slice::<Value>(&out).unwrap(), json!({
+                    "initialized": true, "version": env!("CARGO_PKG_VERSION"),
+                    "projectPath": "/repo", "indexPath": "/repo/.data",
+                    "index": {"builtWithVersion": version, "builtWithExtractionVersion": extraction,
+                        "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION, "state": expected_state},
+                    "notReadInTime": ["fileCount", "nodeCount", "edgeCount", "nodesByKind",
+                        "languages", "filesByLanguage", "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs",
+                        "reindexRecommended", "frameworksChangedSinceIndex", "filesNeedingReindex", "filesWithParseErrors",
+                        "pendingChanges", "layerBuild", "indexSync"]
+                }));
+            } else {
+                assert_eq!(String::from_utf8(out).unwrap(), format!(
+                    "\nTing Status\n\nProject: /repo\n{expected_text}\nNot read in time: counts, file health, changes on disk, layer build, index sync\n"
+                ));
+            }
+        }
+    }
+}

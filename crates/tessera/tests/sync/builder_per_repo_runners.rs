@@ -1,5 +1,6 @@
 // codechi:test zit
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Instant;
 
@@ -43,19 +44,19 @@ fn overlay(name: &str, indexed: bool) -> (TempTree, PathBuf, PathBuf) {
     (tree, base, layer)
 }
 
-fn hold_cold_builds(opts: &mut ::builder::BuilderServiceOptions, roots: &[String]) -> (mpsc::Receiver<usize>, Vec<mpsc::Sender<()>>) {
+pub(crate) fn hold_cold_builds(opts: &mut ::builder::BuilderServiceOptions, roots: &[String]) -> (mpsc::Receiver<usize>, Vec<mpsc::Sender<()>>) {
     let (started, starts) = mpsc::channel();
     let mut releases = Vec::new();
     let gates: Vec<_> = roots.iter().map(|root| {
         let (release, released) = mpsc::channel::<()>();
         releases.push(release);
-        (format!(" job start cold-build {root}"), Mutex::new(released))
+        (format!(" job start cold-build {root}"), AtomicBool::new(false), Mutex::new(released))
     }).collect();
     let forward = opts.job_log.clone();
     opts.job_log = Arc::new(move |line| {
         forward(line);
-        for (i, (start, gate)) in gates.iter().enumerate() {
-            if line.ends_with(start) {
+        for (i, (start, seen, gate)) in gates.iter().enumerate() {
+            if line.ends_with(start) && !seen.swap(true, Ordering::SeqCst) {
                 let _ = started.send(i);
                 let _ = gate.lock().unwrap().recv_timeout(EVENT_HANG_GUARD);
             }
@@ -129,21 +130,32 @@ fn zit_layer_cold_build_waits_for_its_unfinished_base() {
     let (starts, releases) = hold_cold_builds(&mut opts, &[base_root.clone()]);
     let service = BuilderService::start(opts).unwrap();
     std::thread::scope(|scope| {
+        let releases = releases;
         let service_ref = &service;
         let root = &base_root;
         scope.spawn(move || init(service_ref, 1, root));
         assert_eq!(starts.recv_timeout(EVENT_HANG_GUARD).unwrap(), 0);
-        let service_ref = &service;
-        let root = &layer_root;
-        scope.spawn(move || init(service_ref, 2, root));
         let deadline = Instant::now() + EVENT_HANG_GUARD;
         loop {
             let state = service.queue_state();
-            if state.waiting.iter().any(|job| job.kind == JobKind::ColdBuild && job.root == layer_root) { break; }
-            assert!(Instant::now() < deadline, "layer build did not wait: {state:?}");
+            if state.waiting.iter().any(|job| job.kind == JobKind::Open && job.root == layer_root) { break; }
+            assert!(Instant::now() < deadline, "layer open did not wait: {state:?}");
             std::thread::yield_now();
         }
-        assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start cold-build {layer_root}"))));
+        let service_ref = &service;
+        let root = &layer_root;
+        scope.spawn(move || init(service_ref, 2, root));
+        loop {
+            let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
+            if value["id"] == 2 {
+                assert_eq!(value["ok"], false);
+                assert_eq!(value["errorName"], "NotHeldError");
+                let note = value["error"].as_str().unwrap();
+                assert_eq!(note, format!("{layer_root} is not held by the index builder"));
+                break;
+            }
+        }
+        assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start open {layer_root}"))));
         service.handle(BuilderRequest::QueuePlace { id: 3, root: layer_root.clone(), folder: None });
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
@@ -154,10 +166,10 @@ fn zit_layer_cold_build_waits_for_its_unfinished_base() {
         }
         releases[0].send(()).unwrap();
         assert!(jobs.wait_ended_ok("cold-build", &base_root));
-        assert!(jobs.wait_ended_ok("cold-build", &layer_root));
+        assert!(jobs.wait_ended_ok("open", &layer_root));
         let lines = jobs.all();
         let base_end = lines.iter().position(|line| line.ends_with(&format!(" job end cold-build {base_root} ok"))).unwrap();
-        let layer_start = lines.iter().position(|line| line.ends_with(&format!(" job start cold-build {layer_root}"))).unwrap();
+        let layer_start = lines.iter().position(|line| line.ends_with(&format!(" job start open {layer_root}"))).unwrap();
         assert!(base_end < layer_start, "{lines:?}");
     });
     service.stop(LIMIT);
@@ -173,6 +185,7 @@ fn zit_cold_builds_of_two_repos_run_together() {
     let (starts, releases) = hold_cold_builds(&mut opts, &roots);
     let service = BuilderService::start(opts).unwrap();
     std::thread::scope(|scope| {
+        let releases = releases;
         for (i, root) in roots.iter().enumerate() {
             let service = &service;
             scope.spawn(move || init(service, (i + 1) as u64, root));
@@ -237,6 +250,7 @@ fn zit_fourth_cold_build_waits_for_a_machine_slot() {
     let (starts, releases) = hold_cold_builds(&mut opts, &roots);
     let service = BuilderService::start(opts).unwrap();
     std::thread::scope(|scope| {
+        let releases = releases;
         for i in 0..3 {
             let service = &service;
             let root = &roots[i];
@@ -293,6 +307,7 @@ fn zit_idle_repo_runner_ends_after_its_job() {
     let (starts, releases) = hold_cold_builds(&mut opts, &roots);
     let service = BuilderService::start(opts).unwrap();
     std::thread::scope(|scope| {
+        let releases = releases;
         let service = &service;
         let root = &roots[0];
         scope.spawn(move || init(service, 1, root));
@@ -365,6 +380,7 @@ fn zit_base_runner_syncs_while_its_cold_build_waits_for_a_slot() {
     ensure(&service, 1, &sync);
     service.handle(BuilderRequest::CaughtUp { id: 2, root: sync_root.clone(), folder: None });
     std::thread::scope(|scope| {
+        let releases = releases;
         for (i, cold) in cold_roots.iter().enumerate() {
             let service_ref = &service;
             scope.spawn(move || init(service_ref, (i + 3) as u64, cold));
@@ -407,6 +423,7 @@ fn zit_layer_waits_for_its_unfinished_base_but_not_another_repo() {
     let (starts, releases) = hold_cold_builds(&mut opts, &[base_root.clone()]);
     let service = BuilderService::start(opts).unwrap();
     std::thread::scope(|scope| {
+        let releases = releases;
         let service_ref = &service;
         let root = &base_root;
         scope.spawn(move || init(service_ref, 1, root));
@@ -426,7 +443,7 @@ fn zit_layer_waits_for_its_unfinished_base_but_not_another_repo() {
         scope.spawn(move || ensure(service_ref, 3, root));
         wait_for_start(&jobs, "open", other_root);
         assert!(jobs.wait_ended_ok("open", other_root));
-        assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start open {layer_root}"))));
+        assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start open {layer_root}"))), "rule 10: {:?}", jobs.all());
         no_end(&jobs, "cold-build", &base_root);
         releases[0].send(()).unwrap();
         assert!(jobs.wait_ended_ok("open", layer_root));

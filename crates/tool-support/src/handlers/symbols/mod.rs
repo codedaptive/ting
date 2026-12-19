@@ -23,6 +23,7 @@ mod keep_shown;
 pub mod line_suffix;
 pub mod neighbour_answer;
 mod neighbour_answer_noting;
+mod neighbour_cut_line;
 mod neighbour_nodes;
 mod neighbour_parts;
 mod neighbour_sections;
@@ -48,6 +49,7 @@ pub(crate) use keep_shown::keep_shown;
 pub use line_suffix::line_suffix;
 pub use neighbour_answer::neighbour_answer;
 pub use neighbour_answer_noting::neighbour_answer_noting;
+pub(crate) use neighbour_cut_line::neighbour_cut_line;
 pub(crate) use neighbour_nodes::neighbour_nodes;
 pub(crate) use neighbour_rows::NeighbourRows;
 pub use neighbour_side::NeighbourSide;
@@ -80,6 +82,8 @@ mod keep_shown_tests;
 mod line_suffix_tests;
 #[cfg(test)]
 mod neighbour_answer_tests;
+#[cfg(test)]
+mod neighbour_cut_line_tests;
 #[cfg(test)]
 mod neighbour_nodes_tests;
 #[cfg(test)]

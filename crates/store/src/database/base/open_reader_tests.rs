@@ -1,7 +1,6 @@
 // codechi:test zit
 //! `Store::open_reader`: no file is no index; NOTADB or a missing store version yields version 0;
-//! other Kit constructor failures are unreadable, except retryable contention; a rollback-mode store opens; an
-//! overlay at another schema version still needs its base.
+//! other Kit constructor failures are unreadable, except retryable contention; a rollback-mode store opens.
 
 mod integration {
     use crate::database::test_store::reference;
@@ -51,7 +50,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_an_overlay_at_another_schema_version_needs_its_base() {
+    fn zit_an_older_overlay_needs_its_base() {
         use crate::schema::{store_schema, LAYER_KIND_KEY, LAYER_KIND_OVERLAY, STORE_KIT_ID};
         use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
 
@@ -64,15 +63,17 @@ mod integration {
         schema.version = 4;
         schema.tables.iter_mut().find(|table| table.name == "nodes").unwrap().columns.retain(|column| column.name != "row_id");
         schema.tables.retain(|table| table.name != "name_segment_vocab");
-        schema.migrations.retain(|step| step.to_version <= 4);
         kit.open(&schema).unwrap();
         let raw = rusqlite::Connection::open(&path).unwrap();
         raw.execute("INSERT INTO project_metadata (key,value,updated_at) VALUES (?1,?2,1)", [LAYER_KIND_KEY, LAYER_KIND_OVERLAY]).unwrap();
         drop(raw);
 
-        let error = Store::open_reader(&path).err().expect("overlay needs its base");
+        let error = Store::open_reader(&path).err().expect("older overlay is refused");
         assert_eq!(kit.current_schema_version_for(STORE_KIT_ID).unwrap(), 4);
-        assert!(matches!(&error, StoreError::OverlayNeedsBase { path: error_path } if error_path == &path), "{error:?}");
+        assert!(
+            matches!(&error, StoreError::OverlayNeedsBase { path: error_path } if error_path == &path),
+            "{error:?}"
+        );
     }
 
     #[test]
@@ -125,7 +126,6 @@ mod integration {
         );
     }
 
-    // The Kit's connection switches this rollback-mode store to WAL so the reader can open it.
     #[test]
     fn zit_a_rollback_mode_store_at_the_current_version_opens() {
         let dir = TestDir::new("reader-rollback-store");

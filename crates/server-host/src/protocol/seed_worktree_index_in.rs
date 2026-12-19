@@ -1,5 +1,6 @@
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
+use super::folder_database_path::folder_database_path;
 use super::needs_builder_ensure::needs_builder_ensure;
 use ::shared::git::canonical_path;
 use ::shared::git::git_root_by_stat;
@@ -11,6 +12,7 @@ use ::server_core::protocol::unseeded_worktree_note::unseeded_worktree_note;
 use crate::builder::ProjectBuilder;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
+use super::CallReadiness;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use std::path::Path;
 
@@ -20,10 +22,11 @@ pub(super) fn seed_worktree_index_in(
     anchor: &RepoAnchor,
     cli_index_root: Option<&Path>,
     folder: Option<&str>,
+    readiness: &mut CallReadiness,
 ) -> Option<String> {
     let builder = engine.builder.as_deref()?;
     if let Some(root) = cli_index_root {
-        return ensure_cli_root(engine, builder, root, anchor, folder);
+        return ensure_cli_root(engine, builder, root, anchor, folder, readiness);
     }
     let selected = select_index_root_for_call(project_path, true);
     let selected = selected.as_deref();
@@ -32,7 +35,7 @@ pub(super) fn seed_worktree_index_in(
         if index_root_admission(anchor, root).is_none() {
             let needs = needs_builder_ensure(engine, builder, project_path, Some(root), folder);
             if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
-                return gate;
+                return building_gate(gate, root, readiness);
             }
         }
     }
@@ -40,11 +43,13 @@ pub(super) fn seed_worktree_index_in(
         return None;
     }
     let needs = needs_builder_ensure(engine, builder, project_path, selected, folder);
-    if let Some(gate) = selected.and_then(|root| engine.registered_overlay_open(root, &anchor.root, folder, needs)) {
-        return gate;
+    if let Some(root) = selected {
+        if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
+            return building_gate(gate, root, readiness);
+        }
     }
     if needs {
-        if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder, selected) {
+        if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder, selected, readiness) {
             return Some(note);
         }
     }
@@ -58,19 +63,27 @@ pub(super) fn seed_worktree_index_in(
     guidance.unseeded_worktrees.get(project_path).map(|worktree| unseeded_worktree_note(project_path, worktree))
 }
 
+fn building_gate(note: Option<String>, root: &Path, readiness: &mut CallReadiness) -> Option<String> {
+    if note.is_some() {
+        *readiness = CallReadiness::Building(root.to_owned());
+    }
+    note
+}
+
 fn ensure_cli_root(
     engine: &Engine,
     builder: &dyn ProjectBuilder,
     root: &Path,
     anchor: &RepoAnchor,
     folder: Option<&str>,
+    readiness: &mut CallReadiness,
 ) -> Option<String> {
     if index_root_admission(anchor, root).is_some() {
         return None;
     }
     let needs = needs_builder_ensure(engine, builder, root, Some(root), folder);
     if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
-        return gate;
+        return building_gate(gate, root, readiness);
     }
     if needs {
         builder.ensure_in(root, &anchor.root, folder);
@@ -85,20 +98,24 @@ fn ensure_and_remember(
     anchor_root: &Path,
     folder: Option<&str>,
     selected: Option<&Path>,
+    readiness: &mut CallReadiness,
 ) -> Option<String> {
-    let replacing = selected.is_some_and(|root| ::store::Store::needs_rebuild(&::store::location::database_path(root)));
+    let server_folder = ::server_core::anchor::server_data_folder();
+    let replacing = selected.is_some_and(|root| {
+        ::store::Store::needs_rebuild(&folder_database_path(root, folder, server_folder.as_deref()))
+    });
     let outcome = builder.ensure_in(project_path, anchor_root, folder);
     if let ProjectEnsureOutcome::Building { root } = &outcome {
         let lock = ::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
         if replacing || lock.as_ref().is_some_and(|lock| lock.mode == "cold-build") {
-            return Some(building_note(root));
+            return building_gate(Some(building_note(root)), root, readiness);
         }
         if select_index_root_for_call(project_path, true).is_some_and(|selected| canonical_path(&selected) == canonical_path(root))
             || lock.is_some_and(|lock| lock.mode == "rebuild")
         {
             return None;
         }
-        return Some(building_note(root));
+        return building_gate(Some(building_note(root)), root, readiness);
     }
     let (worktree, unbuilt) = match outcome {
         ProjectEnsureOutcome::None { unbuilt: Some(unbuilt), .. } => (None, Some(unbuilt)),

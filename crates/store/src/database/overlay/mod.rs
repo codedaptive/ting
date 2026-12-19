@@ -1,4 +1,5 @@
 mod base_pin;
+mod base_references_from_nodes;
 mod belongs_to_base;
 mod clear_overlay_removing;
 mod content_paths;
@@ -8,6 +9,7 @@ mod copy_parked_base_references;
 mod create;
 mod decode;
 mod delete_merged_edges;
+mod delete_rows_with_ids;
 mod drop_merged_file;
 mod encode;
 mod every_reference_kind;
@@ -46,12 +48,14 @@ mod layered_file_writes;
 mod layered_finish_index_job;
 mod layered_finish_index_job_removing;
 mod layered_heal_segment_vocab_if_empty;
+mod layered_held_paths;
 mod layered_hidden_rows;
 mod layered_index_layer;
 mod layered_layer_stamps;
 mod layered_metadata_writes;
 mod layered_node_reads;
 mod layered_own_completion;
+mod layered_own_pending_references_after;
 mod layered_page;
 mod layered_park_references;
 mod layered_parsed_file_counts;
@@ -62,11 +66,14 @@ pub(in crate::database) mod layered_row_ids;
 mod layered_pending_references_in_files_after;
 mod layered_reference_by_id;
 mod layered_reference_reads;
+mod layered_references_from_nodes;
 mod layered_reference_writes;
 mod layered_replace_edges_with_references;
+mod layered_replace_synthesized;
 mod layered_resolution_edges_by_source_language;
 mod layered_resolution_edges_by_target_name;
 mod layered_resolution_edges_through;
+mod layered_return_paths;
 mod layered_segment_vocab_reads;
 mod layered_shadowed_reads;
 mod layered_stats_reads;
@@ -96,13 +103,18 @@ mod merged_value_counts;
 mod open;
 mod open_reader;
 mod overlay_base;
+mod overlay_overrides;
 mod overlay_reference_ids;
 mod overlay_references;
 mod paged_row;
+mod pair_copies;
 mod parked_base_references;
 mod pending_in_place;
+mod reopened_base_references;
 mod replaced_of;
 mod require_current_pin;
+mod shadow_cache;
+mod shadow_cache_patch_through;
 mod shadow_with_paths;
 mod shadowed_paths;
 mod shadowed_reads;
@@ -138,6 +150,8 @@ pub use overlay_base::OverlayBase;
 #[cfg(test)]
 mod base_pin_tests;
 #[cfg(test)]
+mod base_references_from_nodes_tests;
+#[cfg(test)]
 mod belongs_to_base_tests;
 #[cfg(test)]
 mod clear_overlay_removing_tests;
@@ -153,6 +167,8 @@ mod create_tests;
 mod decode_tests;
 #[cfg(test)]
 mod delete_merged_edges_tests;
+#[cfg(test)]
+mod delete_rows_with_ids_tests;
 #[cfg(test)]
 mod drop_merged_file_tests;
 #[cfg(test)]
@@ -242,6 +258,8 @@ mod layered_reference_by_id_tests;
 #[cfg(test)]
 mod layered_reference_reads_tests;
 #[cfg(test)]
+mod layered_references_from_nodes_tests;
+#[cfg(test)]
 mod layered_reference_writes_tests;
 #[cfg(test)]
 mod layered_replace_edges_with_references_tests;
@@ -312,17 +330,25 @@ mod open_tests;
 #[cfg(test)]
 mod overlay_fixture_tests;
 #[cfg(test)]
+mod overlay_overrides_tests;
+#[cfg(test)]
 mod overlay_reference_ids_tests;
 #[cfg(test)]
 mod overlay_references_tests;
 #[cfg(test)]
 mod paged_row_tests;
 #[cfg(test)]
+mod pair_copies_tests;
+#[cfg(test)]
 mod parked_base_references_tests;
 #[cfg(test)]
 mod pending_in_place_tests;
 #[cfg(test)]
 mod require_current_pin_tests;
+#[cfg(test)]
+mod shadow_cache_patch_through_tests;
+#[cfg(test)]
+mod shadow_cache_tests;
 #[cfg(test)]
 mod shadow_with_paths_tests;
 #[cfg(test)]

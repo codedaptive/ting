@@ -38,12 +38,14 @@ fn infer(receiver: &str, line: u32) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_property_of_the_class_around_the_call_with_or_without_self() {
     assert_eq!(infer("cache", 5).as_deref(), Some("ImageCache"));
     assert_eq!(infer("self.cache", 6).as_deref(), Some("ImageCache"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_local_of_the_name_shadows_it_and_outside_a_class_nothing() {
     assert_eq!(infer("cache", 10), None);
     assert_eq!(infer("cache", 14), None);

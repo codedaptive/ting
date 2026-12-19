@@ -4,7 +4,7 @@
 use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc, Mutex}, time::Duration};
 use repo_state::git::temp_dir;
 use serde_json::json;
-use store::{location::{database_path, index_dir, is_initialized}, schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION}, LayeredStore, Store, StoreError};
+use store::{location::{database_path, index_dir, is_initialized}, schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION}, LayeredStore, Store};
 use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::builder::{BuilderService, SeedOutcome};
 use ::builder::registry::{registered_project_of, PROJECT_FLAG_SEEDED};
@@ -246,8 +246,8 @@ fn zit_cold_build_requeues_when_the_selected_sibling_is_busy_at_copy() {
 #[test]
 fn zit_queued_cold_build_seeds_from_sibling_finished_before_start() {
     let (tree, blocker, target) = worktrees("seed-finished-while-queued");
-    git(&target, &["worktree", "add", "-q", "--detach", "../source"]);
-    let source = tree.root.join("source");
+    git(&target, &["worktree", "add", "-q", "--detach", "../sibling"]);
+    let source = tree.root.join("sibling");
     index(&target);
     let target_root = std::fs::canonicalize(&target).unwrap().to_string_lossy().into_owned();
     let blocker_root = std::fs::canonicalize(&blocker).unwrap().to_string_lossy().into_owned();
@@ -297,8 +297,8 @@ fn zit_queued_cold_build_seeds_from_sibling_finished_before_start() {
 #[test]
 fn zit_queued_explicit_init_seeds_from_sibling_finished_before_start() {
     let (tree, blocker, target) = worktrees("explicit-init-seed-finished-while-queued");
-    git(&target, &["worktree", "add", "-q", "--detach", "../source"]);
-    let source = tree.root.join("source");
+    git(&target, &["worktree", "add", "-q", "--detach", "../sibling"]);
+    let source = tree.root.join("sibling");
     index(&target);
     let target_root = std::fs::canonicalize(&target).unwrap().to_string_lossy().into_owned();
     let blocker_root = std::fs::canonicalize(&blocker).unwrap().to_string_lossy().into_owned();
@@ -346,8 +346,8 @@ fn zit_queued_explicit_init_seeds_from_sibling_finished_before_start() {
     let lines = logs.lock().unwrap().clone();
     assert!(lines.iter().any(|line| line.starts_with(&expected)), "{lines:?}");
     assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
-    assert!(!::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::WRITER_LOCK_FILE).exists());
     service.stop(Duration::from_secs(60));
+    assert!(!::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::WRITER_LOCK_FILE).exists());
 }
 
 #[test]
@@ -546,8 +546,9 @@ fn zit_ensure_cold_builds_when_sibling_overlay_is_another_version() {
         rusqlite::params![STORE_SCHEMA_VERSION - 1, STORE_KIT_ID],
     ).unwrap(), 1);
     assert!(is_initialized(&source));
-    let error = Store::open_reader(&database_path(&source)).err();
-    assert!(matches!(error, Some(StoreError::OverlayNeedsBase { .. })), "{error:?}");
+    assert!(matches!(Store::open_reader(&database_path(&source)),
+        Err(::store::StoreError::SchemaVersion { found: 10, .. } | ::store::StoreError::OverlayNeedsBase { .. })));
+    assert!(::store::Store::needs_rebuild(&database_path(&source)));
 
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let root = target.to_str().unwrap();

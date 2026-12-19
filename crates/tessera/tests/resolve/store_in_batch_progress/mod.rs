@@ -25,7 +25,6 @@ fn project() -> TempStore {
             language: Some(Language::Typescript),
             candidates: None,
             row_id: None,
-            ..Default::default()
         })
         .collect();
     t.store

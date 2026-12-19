@@ -1,14 +1,26 @@
 use super::ProjectEnsureOutcome;
+use ::server_core::protocol::{LayerState, QueuePlace};
 use std::path::Path;
+use std::time::Instant;
 
 pub trait ProjectBuilder: Send + Sync {
-    fn layer_state_in(&self, _root: &Path, _folder: Option<&str>) -> Option<::server_core::protocol::LayerState> {
+    fn layer_state_in(&self, _root: &Path, _folder: Option<&str>) -> Option<LayerState> {
         None
     }
 
-    fn queue_place_in(&self, _root: &Path, _folder: Option<&str>) -> Option<::server_core::protocol::QueuePlace> {
+    fn queue_place_in(&self, _root: &Path, _folder: Option<&str>) -> Option<QueuePlace> {
         None
     }
+
+    fn layer_state_by(&self, root: &Path, folder: Option<&str>, _by: Instant) -> Option<LayerState> {
+        self.layer_state_in(root, folder)
+    }
+
+    fn queue_place_by(&self, root: &Path, folder: Option<&str>, _by: Instant) -> Option<QueuePlace> {
+        self.queue_place_in(root, folder)
+    }
+
+    fn session_start_in(&self, _project_path: &Path, _folder: Option<&str>) {}
 
     fn queue_empty(&self) -> Option<bool> {
         None
@@ -45,6 +57,7 @@ pub trait ProjectBuilder: Send + Sync {
         _root: &Path,
         _base: &str,
         _kind: ::builder::registry::ProjectKind,
+        _folder: Option<&str>,
     ) -> Option<Result<::builder::registry::RegisteredProject, ::watch_sync::WatchSyncError>> {
         None
     }

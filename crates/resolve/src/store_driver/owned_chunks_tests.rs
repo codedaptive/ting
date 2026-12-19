@@ -13,7 +13,6 @@ fn reference(path: &str, name: &str, line: u32) -> UnresolvedReference {
         language: None,
         candidates: None,
         row_id: None,
-        ..Default::default()
     }
 }
 

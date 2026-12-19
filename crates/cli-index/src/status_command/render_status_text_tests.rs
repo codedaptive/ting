@@ -1,6 +1,7 @@
 // codechi:test rit
 use super::render_status_text::render_status_text;
 use super::status_facts::StatusFacts;
+use super::status_part::StatusPart;
 use cli_support::{Glyphs, ANSI_COLORS, PLAIN_COLORS, UNICODE_GLYPHS};
 use repo_state::PendingChangeCounts;
 use shared::PROGRAM_NAME;
@@ -24,7 +25,7 @@ pub(super) fn facts() -> StatusFacts {
         last_indexed_ms: None,
         nodes_by_kind: vec![("function".into(), 3)],
         files_by_language: vec![("rust".into(), 2)],
-        changes: PendingChangeCounts::default(), search_sidecar: true,
+        changes: PendingChangeCounts::default(), search_sidecar_present: true,
         rebuild_in_progress: false, mismatch: None, current_extraction_version: 28,
         version: "1.6.2".into(),
         layer_states: vec![layer("/repo/.ccting/ccting.db", Some("abc"), 4)],
@@ -37,6 +38,28 @@ fn render(f: &StatusFacts) -> String {
     let g = Glyphs { colors: PLAIN_COLORS, ..UNICODE_GLYPHS };
     render_status_text(f, false, &g, &mut out).unwrap();
     String::from_utf8(out).unwrap()
+}
+
+#[test]
+fn render_status_text_unread_parts() {
+    for (parts, line, counts, changes) in [
+        (vec![], None, false, false),
+        (vec![StatusPart::Counts], Some("Not read in time: counts"), true, false),
+        (vec![StatusPart::Changes], Some("Not read in time: changes on disk"), false, true),
+        (vec![StatusPart::Counts, StatusPart::Changes], Some("Not read in time: counts, changes on disk"), true, true),
+        (vec![StatusPart::Files, StatusPart::LayerBuild, StatusPart::IndexSync], Some("Not read in time: file health, layer build, index sync"), false, false),
+    ] {
+        let mut f = facts();
+        f.not_read_in_time = parts;
+        let out = render(&f);
+        assert_eq!(out.lines().filter(|line| line.contains("Not read in time:")).count(), usize::from(line.is_some()), "{out}");
+        if let Some(line) = line { assert!(out.lines().any(|actual| actual.contains(line)), "{out}"); }
+        if counts {
+            for absent in ["  Files:", "  Nodes:", "  Edges:", "Nodes by Kind:", "Files by Language:"] { assert!(!out.contains(absent), "{absent}: {out}"); }
+        }
+        if changes { assert!(!out.contains("Pending Changes:"), "{out}"); }
+        if counts || changes { assert!(!out.contains("Index is up to date"), "{out}"); }
+    }
 }
 
 #[test]
@@ -192,7 +215,7 @@ fn rit_mismatch_warns_which_worktree_owns_the_index() {
 
 #[test]
 fn no_sidecar_has_explicit_limited_search_label() {
-    let mut f = facts(); f.search_sidecar = false;
+    let mut f = facts(); f.search_sidecar_present = false;
     assert!(render(&f).contains("  Backend:   PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)\n"));
 }
 

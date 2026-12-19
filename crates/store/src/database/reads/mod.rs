@@ -1,8 +1,7 @@
-//! Store lookups: nodes, edges, references, files and metadata.
-
 pub(super) mod all_files;
+pub(super) mod base_file_hash;
 pub(super) mod cobol_files_by_stem;
-pub(super) mod declared_tests;
+pub(super) mod declared_test_paths;
 pub(super) mod distinct_node_names;
 pub(super) mod edge_source_nodes;
 pub(super) mod edges_in;
@@ -17,6 +16,7 @@ pub(super) mod failed_references_named;
 pub(super) mod failed_references_with_full_name;
 pub(super) mod file_by_path;
 pub(super) mod file_hashes;
+pub(super) mod held_paths;
 pub(super) mod id_and_edge;
 pub(super) mod import_into;
 pub(super) mod imports_into;
@@ -33,6 +33,8 @@ pub(super) mod nodes_by_lower_name;
 pub(super) mod nodes_by_name;
 pub(super) mod nodes_by_name_prefix;
 pub(super) mod nodes_by_qualified_name;
+pub(super) mod own_metadata;
+pub(super) mod own_pending_references_after;
 pub(super) mod pending_references_after;
 pub(super) mod pending_references_in_files_after;
 pub(super) mod ranked_resolution_edges;
@@ -48,6 +50,8 @@ pub use import_into::ImportInto;
 pub use resolution_edge::ResolutionEdge;
 #[cfg(test)]
 mod all_files_tests;
+#[cfg(test)]
+mod base_file_hash_tests;
 #[cfg(test)]
 mod cobol_files_by_stem_tests;
 #[cfg(test)]
@@ -78,6 +82,8 @@ mod failed_references_named_tests;
 mod file_by_path_tests;
 #[cfg(test)]
 mod file_hashes_tests;
+#[cfg(test)]
+mod held_paths_tests;
 #[cfg(test)]
 mod id_and_edge_tests;
 #[cfg(test)]
@@ -110,6 +116,10 @@ mod nodes_by_name_prefix_tests;
 mod nodes_by_name_tests;
 #[cfg(test)]
 mod nodes_by_qualified_name_tests;
+#[cfg(test)]
+mod own_metadata_tests;
+#[cfg(test)]
+mod own_pending_references_after_tests;
 #[cfg(test)]
 mod pending_references_after_tests;
 #[cfg(test)]

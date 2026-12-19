@@ -3,6 +3,30 @@ use super::render_status_json::render_status_json;
 use super::render_status_text_tests::{facts, layer};
 use repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
 use store::IndexCompletion;
+use super::status_part::StatusPart;
+
+#[test]
+fn render_status_json_unread_parts() {
+    for (parts, keys) in [
+        (vec![], vec![]),
+        (vec![StatusPart::Counts], vec!["fileCount", "nodeCount", "edgeCount", "nodesByKind", "languages", "filesByLanguage", "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs"]),
+        (vec![StatusPart::Files], vec!["reindexRecommended", "frameworksChangedSinceIndex", "filesNeedingReindex", "filesWithParseErrors"]),
+        (vec![StatusPart::Changes], vec!["pendingChanges"]),
+        (vec![StatusPart::LayerBuild, StatusPart::IndexSync], vec!["layerBuild", "indexSync"]),
+        (vec![StatusPart::Counts, StatusPart::Changes], vec!["fileCount", "nodeCount", "edgeCount", "nodesByKind", "languages", "filesByLanguage", "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs", "pendingChanges"]),
+    ] {
+        let mut f = facts();
+        f.not_read_in_time = parts;
+        let value: serde_json::Value = serde_json::from_str(&render_status_json(&f)).unwrap();
+        let root = value.as_object().unwrap();
+        let index = value["index"].as_object().unwrap();
+        assert!(root.contains_key("projectPath"));
+        for key in ["state", "builtWithVersion", "builtWithExtractionVersion"] { assert!(index.contains_key(key), "{key}: {value}"); }
+        if keys.is_empty() { assert!(!root.contains_key("notReadInTime"), "{value}"); }
+        else { assert_eq!(value["notReadInTime"], serde_json::json!(keys), "{value}"); }
+        for key in keys { assert!(!root.contains_key(key) && !index.contains_key(key), "{key}: {value}"); }
+    }
+}
 
 #[test]
 fn zut_populated_index_facts_are_rendered() {
@@ -91,7 +115,7 @@ fn ordered_json_has_mismatch_object_timestamp_and_no_sidecar_label() {
     let mut f = facts();
     f.mismatch = Some(WorktreeIndexMismatch { worktree_root: "/work".into(), index_root: "/repo".into() });
     f.last_indexed_ms = Some(0);
-    f.search_sidecar = false;
+    f.search_sidecar_present = false;
     f.rebuild_in_progress = true;
     f.pending_refs = 7;
     f.changes = PendingChangeCounts { added: 1, modified: 2, removed: 3 };

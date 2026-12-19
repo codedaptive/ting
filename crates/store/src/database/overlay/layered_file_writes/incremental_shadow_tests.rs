@@ -5,7 +5,9 @@ mod integration {
     use super::super::super::overlay_fixture_tests::fixture;
     use super::super::super::shadowed_reads::ShadowedReads;
     use crate::database::layered::FileWrites;
-    use crate::database::test_store::{file, node, writer};
+    use crate::database::test_store::{edge, file, node, reference, writer};
+    use crate::{EdgeKey, EdgeWrites, ReferenceKey, ReferenceWrites, SynthesisWrites};
+    use shared::EdgeKind;
     use crate::{LayeredStore, StoreBatch};
 
     fn assert_same(got: &ShadowedReads, want: &ShadowedReads) {
@@ -151,5 +153,118 @@ mod integration {
         assert!(!got.stat_paths.contains("b.ts"));
         assert!(got.hides_node("b1"));
         assert_same(&got, &f.layer.unpinned_shadow().unwrap());
+    }
+
+    #[test]
+    fn incremental_shadow_drops_a_replaced_row_at_a_touched_path() {
+        let f = fixture("incremental-shadow-replaced-touched");
+        let files = [file("moved.ts", "moved")];
+        let nodes = [node("b1", "moved", "moved.ts", 1)];
+        f.layer.write_batch(&StoreBatch { files: &files, nodes: &nodes, ..Default::default() }).unwrap();
+        assert!(f.layer.shadowed_reads().unwrap().replaced_ids.contains("b1"));
+        f.layer.replace_file_rows(&["b.ts"], &StoreBatch { files: &[file("b.ts", "changed")], ..Default::default() }).unwrap();
+        let got = f.layer.shadowed_reads().unwrap();
+        assert!(!got.replaced_ids.contains("b1"));
+        assert!(got.node_ids.contains("b1"));
+        assert_same(&got, &f.layer.unpinned_shadow().unwrap());
+    }
+
+    fn check_write(layer: &LayeredStore, operation: &str, write: impl FnOnce()) {
+        let builds = layer.shadow_builds.load(Ordering::Relaxed);
+        write();
+        let got = layer.shadowed_reads().unwrap();
+        assert_eq!(layer.shadow_builds.load(Ordering::Relaxed), builds, "{operation} rebuilt the shadow");
+        assert_same(&got, &layer.unpinned_shadow().unwrap());
+    }
+
+    #[test]
+    fn incremental_shadow_patches_while_a_reader_holds_the_prior_view() {
+        let f = fixture("incremental-shadow-reader");
+        let held = f.layer.shadowed_reads().unwrap();
+        let key = ReferenceKey::from(&reference("b2", "keep", "b.ts"));
+        check_write(&f.layer, "park with reader", || {
+            assert_eq!(f.layer.park_references_by_key(std::slice::from_ref(&key)).unwrap(), 1);
+        });
+        assert!(!held.reference_overrides.contains(&key));
+        assert!(f.layer.shadowed_reads().unwrap().reference_overrides.contains(&key));
+        check_write(&f.layer, "file after copies", || {
+            f.layer.replace_file_rows(&["b.ts"], &StoreBatch::default()).unwrap();
+        });
+    }
+
+    #[test]
+    fn incremental_shadow_patches_reference_edge_and_batch_commits() {
+        let (dir, base) = writer("incremental-shadow-commits");
+        let references: Vec<_> = (0..10).map(|i| reference("a", &format!("call{i}"), "a.ts")).collect();
+        let edges: Vec<_> = (0..10).map(|i| edge("a", "b", EdgeKind::Calls, Some(i + 1))).collect();
+        base.write_batch(&StoreBatch {
+            nodes: &[node("a", "alpha", "a.ts", 1), node("b", "beta", "b.ts", 1)],
+            files: &[file("a.ts", "a"), file("b.ts", "b")],
+            references: &references,
+            edges: &edges,
+        }).unwrap();
+        let pending = base.pending_references_after(0, 10, None).unwrap();
+        assert_eq!(pending.len(), 10);
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.shadowed_reads().unwrap();
+        for (row, original) in pending.iter().zip(&edges) {
+            check_write(&layer, "park row", || {
+                assert_eq!(layer.layered_park_references(std::slice::from_ref(row)).unwrap(), 1);
+            });
+            check_write(&layer, "requeue", || {
+                assert_eq!(layer.requeue_parked_references(None).unwrap(), 1);
+            });
+            check_write(&layer, "delete row", || {
+                assert_eq!(layer.layered_delete_references_by_row_id(&[row.row_id.unwrap()]).unwrap(), 1);
+            });
+            let resolved = edge("b", "a", EdgeKind::Calls, original.line);
+            check_write(&layer, "persist", || {
+                layer.layered_persist_resolve_batch(std::slice::from_ref(&resolved), &[], &[]).unwrap();
+            });
+            check_write(&layer, "delete edge", || {
+                assert_eq!(layer.delete_edges_by_key(&[EdgeKey::from(&resolved)]).unwrap(), 1);
+            });
+            let new = reference("b", &row.reference_name, "b.ts");
+            check_write(&layer, "replace edge", || {
+                assert_eq!(layer.replace_edges_by_key_with_references(
+                    &[EdgeKey::from(original)], std::slice::from_ref(&new),
+                ).unwrap(), 1);
+            });
+            check_write(&layer, "park key", || {
+                assert_eq!(layer.park_references_by_key(&[ReferenceKey::from(&new)]).unwrap(), 1);
+            });
+            check_write(&layer, "delete key", || {
+                assert_eq!(layer.delete_references_by_key(&[ReferenceKey::from(&new)]).unwrap(), 1);
+            });
+            check_write(&layer, "metadata batch", || {
+                let path = format!("{}.ts", row.reference_name);
+                let files = [file(&path, "new")];
+                let nodes = [node(&row.reference_name, "new", &path, 1)];
+                let batch = StoreBatch { files: &files, nodes: &nodes, ..Default::default() };
+                layer.write_batch_with_metadata(&batch, &[("last", &path)], 1).unwrap();
+            });
+            check_write(&layer, "synthesis", || {
+                let mut made = edge("a", "b", EdgeKind::References, original.line);
+                made.metadata = serde_json::json!({"synthesizedBy": "test"}).as_object().cloned();
+                layer.replace_synthesized_edges(&[made], &["a.ts"]).unwrap();
+            });
+        }
+    }
+
+    #[test]
+    fn incremental_shadow_requeues_parked_base_copies_without_rebuilding_between_commits() {
+        let (dir, base) = writer("incremental-shadow-requeue-base");
+        let parked = reference("a", "missing", "a.ts");
+        base.write_batch(&StoreBatch {
+            nodes: &[node("a", "alpha", "a.ts", 1)],
+            references: std::slice::from_ref(&parked),
+            ..Default::default()
+        }).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&parked)]).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.shadowed_reads().unwrap();
+        check_write(&layer, "copy and requeue", || {
+            assert_eq!(layer.requeue_parked_references(None).unwrap(), 1);
+        });
     }
 }

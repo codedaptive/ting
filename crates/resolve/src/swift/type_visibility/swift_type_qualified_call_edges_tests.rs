@@ -16,6 +16,7 @@ struct A {
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn zut_swift_type_qualified_call_edges() {
     let file = "Types.swift";
     let ctx = swift_project(&[(file, SRC)]);

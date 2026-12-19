@@ -1,16 +1,12 @@
-use super::client_rpc::client_rpc;
+use std::time::Instant;
+
+use super::client_rpc::SNAPSHOT_TIMEOUT;
 use super::BuilderClient;
-use ::builder::{BuilderRequest, LayerState};
+use ::builder::LayerState;
 use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
-    pub fn layer_state_in(&self, root: &str, folder: Option<&str>) -> Result<LayerState, WatchSyncError> {
-        client_rpc(
-            &self.shared,
-            |id| BuilderRequest::LayerState { id, root: root.to_string(), folder: folder.map(str::to_string) },
-            Some(super::client_rpc::SNAPSHOT_TIMEOUT),
-        )?
-        .and_then(|result| serde_json::from_value(result).ok())
-        .ok_or_else(|| WatchSyncError::Failed(format!("invalid layer state reply for {root}")))
+    pub fn layer_state_in(&self, root: &str, folder: Option<&str>) -> Result<Option<LayerState>, WatchSyncError> {
+        self.layer_state_by(root, folder, Instant::now() + SNAPSHOT_TIMEOUT)
     }
 }

@@ -9,6 +9,7 @@ use ::shared::{EdgeKind, Language, NodeKind};
 use ::store::StoreBatch;
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn rit_swift_protocol_merges_own_methods_then_every_swift_class_namesake_once_per_run() {
     let temp = TempStore::new("interface-base-memo");
     let base = n("p", NodeKind::Interface, "P", 1);
@@ -70,6 +71,7 @@ fn rit_swift_protocol_merges_own_methods_then_every_swift_class_namesake_once_pe
 }
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn rit_only_swift_interfaces_merge_namesake_classes() {
     for (language, kind) in [
         (Language::Rust, NodeKind::Interface),

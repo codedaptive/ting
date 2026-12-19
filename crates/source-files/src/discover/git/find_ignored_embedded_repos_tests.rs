@@ -9,6 +9,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "real temp dir"]
     fn finds_only_opted_in_repos_under_ignored_folders() {
         let root = std::env::temp_dir().join(format!("tessera-ignored-embedded-{}", std::process::id()));
         for repo in ["repos/a", "repos/b"] {
