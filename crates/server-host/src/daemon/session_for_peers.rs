@@ -1,3 +1,4 @@
+use super::session_start::session_start;
 use super::ClientPeers;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::resolve_repo_anchor;
@@ -10,6 +11,7 @@ pub fn session_for_peers(
     engine: Arc<Engine>,
     process_tools: Option<&str>,
 ) -> Session {
+    session_start(peers, engine.builder.as_ref());
     let anchor = peers
         .and_then(|p| p.launch_dir.as_deref())
         .map(resolve_repo_anchor);
