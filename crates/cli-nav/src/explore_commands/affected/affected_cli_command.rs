@@ -1,11 +1,12 @@
 //! `AffectedCliCommand`: the `affected` command answered in the machine server (server spec rule 39).
 
+use super::affected_asks_for_json::affected_asks_for_json;
 use super::affected_report::affected_report;
 use super::normalize_index_path::normalize_index_path;
 use super::parse_affected_command::{parse_affected_command, FAILURE};
 use crate::nav_commands::support::nav_error;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use std::io::Write;
 use std::path::Path;
 
@@ -13,6 +14,10 @@ use std::path::Path;
 pub struct AffectedCliCommand;
 
 impl CliCommand for AffectedCliCommand {
+    fn asks_for_json(&self, request: &CliCommandRequest) -> bool {
+        affected_asks_for_json(&request.args)
+    }
+
     /// What `affected_command` prints for the request's words (`parse_affected_command`) and, under `--stdin`, the
     /// request's `stdin`: the changed files (the positional ones, then each trimmed non-empty line of `stdin`, all
     /// in the index's form relative to the call's `index_root`, blank ones dropped) go to `affected_report`,
