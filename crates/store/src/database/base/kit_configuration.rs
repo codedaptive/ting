@@ -13,6 +13,7 @@ pub(crate) fn kit_configuration(
     path: &Path,
     busy_timeout_secs: f64,
 ) -> Result<EstateConfiguration, StoreError> {
+    crate::sqlite_memstatus_off();
     let text = path.to_str().ok_or_else(|| StoreError::InvalidPath {
         path: path.to_path_buf(),
     })?;
