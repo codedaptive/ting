@@ -1,5 +1,3 @@
-//! `FileReads for LayeredStore`: the file reads over a stack.
-
 use std::collections::BTreeMap;
 
 use ::shared::{FileRecord, Node};
@@ -12,14 +10,6 @@ use crate::database::counts::merge_extension_counts::merge_extension_counts;
 use crate::database::explore::DominantFileResult;
 use crate::database::layered::FileReads;
 
-/// Each read runs the pin check (`shadowed_reads`). A shadowed path answers from the overlay alone: the overlay's
-/// file replaces the base's, a tombstoned one is gone. Lists are ordered as the single `Store` orders them, ties base
-/// rows first; `dominant_file` is computed over the merged rows (`merged_dominant_file`). `failed_parse_count` is the
-/// base's count, less the base's own count at the shadowed paths (tombstones and stat paths included) by the same
-/// per-file rule (`FailedParseCountAt`), plus the overlay's count; `no_extractor_count`, `fallback_only_count` and
-/// their by-extension maps are built the same way, a map key by key (`subtract_extension_counts`). The subtraction is
-/// exact because whether a row counts, and under which key, depends on that row alone. `size_exceeded_paths` is the
-/// base's paths that the shadow does not hide, plus the overlay's, the same path rule `merged_files` uses.
 impl FileReads for LayeredStore {
     fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
         let shadow = self.shadowed_reads()?;
@@ -32,6 +22,18 @@ impl FileReads for LayeredStore {
         } else {
             self.base.file_by_path(path)
         }
+    }
+
+    fn file_paths(&self) -> Result<Vec<String>, StoreError> {
+        self.layered_file_paths()
+    }
+
+    fn files_by_paths(&self, paths: &[&str]) -> Result<Vec<FileRecord>, StoreError> {
+        self.layered_files_by_paths(paths)
+    }
+
+    fn index_health(&self) -> Result<::shared::IndexHealth, StoreError> {
+        self.layered_index_health()
     }
 
     fn declared_test_paths(&self) -> Result<std::collections::HashSet<String>, StoreError> {
@@ -117,8 +119,6 @@ impl FileReads for LayeredStore {
     }
 }
 
-/// Takes each of `shadowed`'s counts from `counts`' count under the same key, saturating at 0, and removes a key that
-/// reaches 0, so no entry is ever 0.
 fn subtract_extension_counts(counts: &mut BTreeMap<String, usize>, shadowed: BTreeMap<String, usize>) {
     for (key, taken) in shadowed {
         if let Some(count) = counts.get_mut(&key) {
@@ -130,7 +130,6 @@ fn subtract_extension_counts(counts: &mut BTreeMap<String, usize>, shadowed: BTr
     }
 }
 
-/// The base's files at paths `shadow` does not hide, then the overlay's, by path.
 fn merged_files(layer: &LayeredStore, shadow: &ShadowedReads) -> Result<Vec<FileRecord>, StoreError> {
     let mut files: Vec<_> =
         layer.base.all_files()?.into_iter().filter(|file| !shadow.hides_path(&file.path)).collect();
