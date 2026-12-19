@@ -14,6 +14,9 @@ use crate::database::layered::ReferenceWrites;
 use crate::database::writes::parked_values::parked_values;
 use crate::database::writes::reference_key_rows::reference_key_rows;
 use crate::database::writes::reference_values::reference_values;
+use crate::database::writes::requeue_parked_rows::requeue_parked_rows;
+use crate::database::writes::requeue_parked_rows_by_language::requeue_parked_rows_by_language;
+use crate::database::writes::requeue_retryable_parked_rows::requeue_retryable_parked_rows;
 use crate::reference_tail::{member_tail, reference_name_tail};
 
 impl ReferenceWrites for LayeredStore {
@@ -53,8 +56,8 @@ impl ReferenceWrites for LayeredStore {
         self.copy_parked_base_references(|reference| {
             names.map_or(true, |names| names.contains(&tail(reference).as_str()))
         })?;
-        self.patching_shadow(Default::default(), Default::default(), |_| {
-            self.overlay.requeue_parked_references(names)
+        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
+            requeue_parked_rows(rows, names)
         })
     }
 
@@ -67,8 +70,8 @@ impl ReferenceWrites for LayeredStore {
             reference.language == Some(language)
                 && segments.map_or(true, |parts| reference.reference_name.split('.').any(|part| parts.contains(&part)))
         })?;
-        self.patching_shadow(Default::default(), Default::default(), |_| {
-            self.overlay.requeue_parked_references_by_language(language, segments)
+        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
+            requeue_parked_rows_by_language(rows, language, segments)
         })
     }
 
@@ -87,8 +90,8 @@ impl ReferenceWrites for LayeredStore {
                         || names.contains(&member_tail(name))
                         || names.iter().any(|receiver| name.starts_with(&format!("{receiver}.")))))
         })?;
-        self.patching_shadow(Default::default(), Default::default(), |_| {
-            self.overlay.requeue_retryable_parked_references(names, per_name_ceiling, per_module_ceiling)
+        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
+            requeue_retryable_parked_rows(rows, names, per_name_ceiling, per_module_ceiling)
         })
     }
 

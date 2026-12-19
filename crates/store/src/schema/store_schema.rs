@@ -1,10 +1,9 @@
-//! `store_schema`: the store's tables, indexes and migrations as a PersistenceKit `SchemaDeclaration`.
-
 use persistence_kit::{ColumnDeclaration, Migration, SchemaDeclaration, SchemaOperation};
 
 use super::edge_overrides_table::edge_overrides_table;
 use super::edges_table::edges_table;
 use super::files_table::files_table;
+use super::hidden_totals_table::hidden_totals_table;
 use super::index_layout_migration::index_layout_migration;
 use super::name_segment_vocab_table::name_segment_vocab_table;
 use super::node_row_id_migration::node_row_id_migration;
@@ -41,6 +40,7 @@ pub fn store_schema() -> SchemaDeclaration {
             edge_overrides_table(),
             reference_overrides_table(),
             name_segment_vocab_table(),
+            hidden_totals_table(),
         ],
     )
     .with_indices(store_indices())
@@ -60,6 +60,11 @@ pub fn store_schema() -> SchemaDeclaration {
                 table: "files".into(),
                 column: ColumnDeclaration::text("test_level").nullable(),
             }],
+        },
+        Migration {
+            from_version: 11,
+            to_version: 12,
+            operations: vec![SchemaOperation::CreateTable(hidden_totals_table())],
         },
     ])
 }

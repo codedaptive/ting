@@ -2,6 +2,25 @@
 mod integration {
     use super::super::overlay_fixture_tests::fixture;
 
+    use shared::EdgeKind;
+
+    use crate::database::test_store::{edge, writer};
+    use crate::{CountReads, LayeredStore, StoreBatch};
+
+    #[test]
+    fn zit_overlay_edge_write_refreshes_duplicates() {
+        let (dir, base) = writer("hidden-edges-refresh");
+        let edges = [edge("a", "b", EdgeKind::Calls, Some(1))];
+        let batch = StoreBatch { edges: &edges, ..Default::default() };
+        base.write_batch(&batch).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        assert_eq!(layer.counts().unwrap().edges, 1);
+        layer.overlay.write_batch(&batch).unwrap();
+        let shadow = layer.shadowed_reads().unwrap();
+        let (hidden, duplicates) = layer.hidden_edges_and_duplicates(&shadow).unwrap();
+        assert_eq!((hidden.len(), duplicates.len()), (0, 1));
+    }
+
     #[test]
     fn zit_hidden_edges() {
         let f = fixture("hidden-edges");

@@ -8,6 +8,7 @@ mod index_folder_git_status;
 mod index_plans;
 mod index_state;
 mod kit_contract;
+mod layered_hidden_totals;
 mod layered_pending_count;
 mod name_substring_index;
 mod reader_lock;

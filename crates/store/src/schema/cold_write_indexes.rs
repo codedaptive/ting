@@ -1,4 +1,4 @@
-pub(crate) const COLD_WRITE_INDEXES: [&str; 19] = [
+pub(crate) const COLD_WRITE_INDEXES: [&str; 21] = [
     "idx_nodes_name",
     "idx_nodes_qualified_name",
     "idx_nodes_name_lower",
@@ -9,6 +9,8 @@ pub(crate) const COLD_WRITE_INDEXES: [&str; 19] = [
     "idx_edges_kind",
     "idx_files_language",
     "idx_files_indexed_at",
+    "idx_files_node_count",
+    "idx_files_errors",
     "idx_files_declared_tests",
     "idx_files_generated",
     "idx_unresolved_from_name",

@@ -1,71 +1,59 @@
-//! `LayeredStore::layered_parsed_file_counts`: `(language, files, parsed)` over a stack.
-
 use std::collections::BTreeSet;
 
 use ::shared::{Language, NodeKind};
 
+use super::hidden_totals::HiddenTotals;
+use super::merged_hidden_parsed::merged_hidden_parsed;
 use super::layered_store::LayeredStore;
 use super::shadowed_reads::ShadowedReads;
 use crate::database::base::store_error::StoreError;
 
 impl LayeredStore {
-    /// The base's counts, less each base file at a path the overlay shadows (one `file_by_path` per shadowed path:
-    /// the hidden edges and references `hidden_rows` would also read do not bear on these counts), plus the
-    /// overlay's; languages left with no file are dropped, the rest ordered by the language's text as
-    /// `Store::parsed_file_counts` is. A hidden base file was parsed when its `node_count > 1` or a base node other
-    /// than its file node lies in it (`ShadowedReads::nodes` at a content-shadowed path; the base's `nodes_by_file`
-    /// at a stat path, whose base nodes stay visible), the rule `Store::parsed_file_counts` counts by. A stat path's
-    /// overlay record has no overlay nodes, so the overlay counts it parsed by its `node_count` alone; when the
-    /// base's visible nodes make it parsed and its `node_count` does not, it is counted parsed once more under the
-    /// record's language, as a single index counts the record over the nodes it kept. A base file at a path the
-    /// overlay does not shadow that holds a node the overlay replaces (`ShadowedReads::replaced`: one id at two
-    /// paths, which only a synthetic id can be) is counted parsed once less when the base counts it parsed and the
-    /// merged view does not: its `node_count > 1` or a base node other than its file node still lies in it once the
-    /// rows the shadow hides (`hides_node_row`) are left out, as a single index counts it after moving the node away.
     pub(super) fn layered_parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
+        if let Some(hidden) = self.stored_hidden_totals()? {
+            return self.merge_parsed_counts(&hidden);
+        }
         let shadow = self.shadowed_reads()?;
-        let mut counts = self.base.parsed_file_counts()?;
-        let mut stat_parsed = Vec::new();
+        let build = || self.merge_parsed_counts(&self.hidden_parsed_counts(&shadow)?);
+        match self.shadow_cache.key_of(&shadow) {
+            Some(key) => self.parsed_counts_memo.get_or_build(key, build),
+            None => build(),
+        }
+    }
+
+    fn merge_parsed_counts(&self, hidden: &HiddenTotals) -> Result<Vec<(Language, usize, usize)>, StoreError> {
+        Ok(merged_hidden_parsed(
+            self.base.parsed_file_counts()?,
+            hidden,
+            self.overlay.parsed_file_counts()?,
+        ))
+    }
+
+    pub(super) fn hidden_parsed_counts(&self, shadow: &ShadowedReads) -> Result<HiddenTotals, StoreError> {
+        let mut hidden = HiddenTotals::default();
         for path in &shadow.paths {
             let Some(file) = self.base.file_by_path(path)? else { continue };
             let symbols = if shadow.hides_content(path) {
                 shadow.nodes.iter().any(|node| node.file_path == file.path && node.kind != NodeKind::File)
             } else {
                 let symbols = self.base.nodes_by_file(path)?.iter().any(|node| node.kind != NodeKind::File);
-                stat_parsed.extend(self.stat_record_parsed(path, symbols)?);
+                if let Some(language) = self.stat_record_parsed(path, symbols)? {
+                    *hidden.parsed.entry(language).or_default() -= 1;
+                }
                 symbols
             };
-            if let Some(entry) = counts.iter_mut().find(|entry| entry.0 == file.language) {
-                entry.1 = entry.1.saturating_sub(1);
-                entry.2 = entry.2.saturating_sub(usize::from(file.node_count > 1 || symbols));
+            *hidden.parsed_files.entry(file.language).or_default() += 1;
+            if file.node_count > 1 || symbols {
+                *hidden.parsed.entry(file.language).or_default() += 1;
             }
         }
-        for (language, files, parsed) in self.overlay.parsed_file_counts()? {
-            match counts.iter_mut().find(|entry| entry.0 == language) {
-                Some(entry) => {
-                    entry.1 += files;
-                    entry.2 += parsed;
-                }
-                None => counts.push((language, files, parsed)),
-            }
+        for language in self.replaced_unparsed(shadow)? {
+            *hidden.parsed.entry(language).or_default() += 1;
         }
-        for language in stat_parsed {
-            if let Some(entry) = counts.iter_mut().find(|entry| entry.0 == language) {
-                entry.2 += 1;
-            }
-        }
-        for language in self.replaced_unparsed(&shadow)? {
-            if let Some(entry) = counts.iter_mut().find(|entry| entry.0 == language) {
-                entry.2 = entry.2.saturating_sub(1);
-            }
-        }
-        counts.retain(|entry| entry.1 > 0);
-        counts.sort_by(|a, b| a.0.as_str().cmp(b.0.as_str()));
-        Ok(counts)
+        hidden.parsed.retain(|_, count| *count != 0);
+        Ok(hidden)
     }
 
-    /// The language of the overlay's stat record at `path` when the base's visible nodes make it parsed (`symbols`)
-    /// and its own `node_count` does not, the one case the overlay's own count misses.
     fn stat_record_parsed(&self, path: &str, symbols: bool) -> Result<Option<Language>, StoreError> {
         if !symbols {
             return Ok(None);
@@ -73,8 +61,6 @@ impl LayeredStore {
         Ok(self.overlay.file_by_path(path)?.filter(|record| record.node_count <= 1).map(|record| record.language))
     }
 
-    /// The language of each base file at a path the overlay does not shadow that the base counts parsed and the merged
-    /// view does not, once the node rows `shadow` hides there are left out: the files a replaced node leaves.
     fn replaced_unparsed(&self, shadow: &ShadowedReads) -> Result<Vec<Language>, StoreError> {
         let paths: BTreeSet<&str> = shadow
             .replaced
