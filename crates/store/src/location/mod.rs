@@ -38,6 +38,7 @@ mod probe_schema;
 pub mod remove_database_files;
 pub mod remove_directory;
 pub mod remove_directory_in;
+mod schema_memo;
 mod schema_probe_result;
 mod sidecar_path;
 pub mod subproject_scan_options;
@@ -128,6 +129,8 @@ mod remove_database_files_tests;
 mod remove_directory_in_tests;
 #[cfg(test)]
 mod remove_directory_tests;
+#[cfg(test)]
+mod schema_memo_tests;
 #[cfg(test)]
 mod schema_probe_result_tests;
 #[cfg(test)]
