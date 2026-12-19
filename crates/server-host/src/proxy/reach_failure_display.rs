@@ -30,6 +30,10 @@ impl fmt::Display for ReachFailure {
                 f,
                 "{prefix}a Ting server holds port {port} but this process cannot reach its socket; nothing started."
             ),
+            ReachFailure::PortHeldByOther { port } => write!(
+                f,
+                "{prefix}port {port} is held by a process that does not answer as a Ting server; nothing started."
+            ),
             ReachFailure::CannotCheck { reason } => write!(f, "{prefix}{reason}; nothing started."),
             ReachFailure::StartFailed { error } => write!(f, "{prefix}starting it failed ({error})."),
             ReachFailure::NoAnswer { log_file, waited } => write!(
