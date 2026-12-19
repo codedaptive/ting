@@ -25,7 +25,6 @@ pub(crate) fn run_sync(
     }
 }
 
-/// The not-initialized line (unless quiet) and exit 1.
 fn not_initialized(root: &Path, options: &IndexOptions, g: &Glyphs, err: &mut dyn Write) -> io::Result<i32> {
     if !options.quiet { writeln!(err, "{} Ting not initialized in {}", g.colors.paint(g.colors.red, g.err), root.display())?; }
     Ok(1)
