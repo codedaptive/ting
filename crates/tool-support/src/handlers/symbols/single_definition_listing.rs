@@ -1,9 +1,6 @@
-//! `single_definition_listing`: the listing of a `callers` or `callees` answer for a symbol with
-//! one definition.
-//! No sibling test: it reads a real store. `neighbour_answer_tests.rs` proves it through `neighbour_answer`.
-
 use super::format_node_list::format_node_list;
 use super::keep_shown;
+use super::neighbour_cut_line;
 use super::neighbour_nodes;
 use super::neighbour_side::NeighbourSide;
 use super::outside_focus_lines;
@@ -13,13 +10,6 @@ use crate::handlers::focus::split_by_focus;
 use crate::project::IndexedProject;
 use ::shared::{Edge, Node};
 
-/// The answer for `symbol`'s one definition `group`, found among `matches`. With no neighbours: an empty body and the
-/// tail `No callers found in the index for "X"` (or `No callees found ...`) with the matches' note, `filter_note`
-/// and the unlinked-callers note (`unlinked_suffix`). Otherwise the body is the neighbours inside the focus
-/// (`prefixes`, callers only), at most `limit` of them (its integer part) with a `> Showing ...` line past it, then
-/// those outside the focus, the matches' note unless the `file` argument `narrowed` the answer to this definition,
-/// and `filter_note`; the tail is empty. The neighbours printed go into `shown` (`keep_shown`). Gives the body, the
-/// tail, and whether the listing was cut at `limit`.
 pub(crate) fn single_definition_listing(
     project: &IndexedProject,
     side: NeighbourSide,
@@ -33,9 +23,9 @@ pub(crate) fn single_definition_listing(
     shown: &mut (Vec<Node>, Vec<Edge>),
 ) -> (String, String, bool) {
     let take = limit.floor() as usize;
-    let (word, title, none) = match side {
-        NeighbourSide::Callers => ("callers", "Callers", "No callers found in the index"),
-        NeighbourSide::Callees => ("callees", "Callees", "No callees found"),
+    let (title, none) = match side {
+        NeighbourSide::Callers => ("Callers", "No callers found in the index"),
+        NeighbourSide::Callees => ("Callees", "No callees found"),
     };
     let found = neighbour_nodes(project, group, side);
     if found.nodes.is_empty() {
@@ -47,7 +37,7 @@ pub(crate) fn single_definition_listing(
     keep_shown(&found, &inside, &outside, take, shown);
     let cut_short = inside.len() as f64 > limit;
     let cut = if cut_short {
-        format!("\n\n> Showing {limit} of {} {word}; pass `limit` (up to 100) to widen.", inside.len())
+        neighbour_cut_line(side, limit, inside.len())
     } else {
         String::new()
     };
