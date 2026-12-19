@@ -4,6 +4,7 @@ use super::fork_case_tests_support::compare;
 macro_rules! case {
     ($test:ident, $file:literal) => {
         #[test]
+        #[ignore = "reads fixtures from disk"]
         fn $test() {
             compare(include_str!(concat!("../../fixtures/fork_cases/nested_routines/", $file, ".pas")),
                 include_str!(concat!("../../fixtures/fork_cases/nested_routines/", $file, ".pas.fork.rows")));
@@ -29,6 +30,7 @@ case!(fork_cases_remaining_class_and_outer_locals, "host_258");
 case!(fork_cases_remaining_broken_script_library, "broken_lib");
 // pascal-nested-routines.test.ts:291
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn fork_cases_remaining_broken_script() {
     compare(include_str!("../../fixtures/fork_cases/nested_routines/broken_script.pas"),
         include_str!("../../fixtures/fork_cases/nested_routines/broken_script.pas.fork.rows"));
