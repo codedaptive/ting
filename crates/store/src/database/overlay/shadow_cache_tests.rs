@@ -79,3 +79,22 @@ fn take_if_and_key_of_match_only_the_stored_set() {
     assert!(cache.take_if(&stored));
     assert!(cache.hit((Some(1), 1)).is_none());
 }
+
+#[test]
+fn patched_keys_need_no_build_until_an_unpatched_revision() {
+    let cache = ShadowCache::new();
+    let mut held = cache.keep((Some(1), 1), Arc::new(shadow("initial")));
+    for revision in 2..=11 {
+        assert!(cache.take_if(&held));
+        held = cache.keep((Some(1), revision), Arc::new(shadow("patched")));
+    }
+    let builds = std::cell::Cell::new(0);
+    let build = || {
+        builds.set(builds.get() + 1);
+        Ok(shadow("built"))
+    };
+    cache.get_or_build((Some(1), 11), build).unwrap();
+    assert_eq!(builds.get(), 0);
+    cache.get_or_build((Some(1), 12), build).unwrap();
+    assert_eq!(builds.get(), 1);
+}
