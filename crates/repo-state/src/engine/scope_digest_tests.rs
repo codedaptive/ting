@@ -2,13 +2,12 @@
 use std::path::Path;
 
 use super::scope_digest::scope_digest;
-use ::repo_state::git::fake_vcs::FakeVcs;
-use ::repo_state::git::temp_dir;
+use crate::git::fake_vcs::FakeVcs;
+use crate::git::temp_dir;
 
 const CONFIG: &str = ::source_files::PROJECT_CONFIG_FILENAME;
 const IGNORE: &str = ".gitignore";
 
-/// Removes both scope files from `root`, then writes `files` there.
 fn lay(root: &Path, files: &[(&str, &[u8])]) {
     std::fs::create_dir_all(root).unwrap();
     for name in [CONFIG, IGNORE] {
@@ -24,10 +23,8 @@ mod integration {
 
     #[test]
     fn scope_digest_changes_exactly_when_a_scope_file_content_changes() {
-        // FakeVcs::default() cannot name its rule files, so only the project config file and .gitignore vary here.
         let vcs = FakeVcs::default();
         let base: &[(&str, &[u8])] = &[(CONFIG, b"{}"), (IGNORE, b"gen.rs\n")];
-        // (row, files before, files after, after under another root folder, digests equal)
         #[rustfmt::skip]
         let rows: [(&str, &[(&str, &[u8])], &[(&str, &[u8])], bool, bool); 7] = [
             ("the same contents", base, base, false, true),

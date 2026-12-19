@@ -17,7 +17,9 @@ fn sparse_overlay_excludes_left_out_files_from_pending_counts() {
     let reader = LayeredStore::open_reader(
         &f.tree.root.join("layer.db"),
         Box::new(Store::open_reader(f.base.path()).unwrap()),
-    ).unwrap();
+    )
+    .unwrap()
+    .into_store();
     let scan = ChangesSinceIndexOptions::default().scan;
     assert_eq!(
         count_changes_since_index(&f.folder, &reader, &scan).unwrap(),

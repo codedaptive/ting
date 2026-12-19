@@ -1,8 +1,6 @@
-use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::links_into::links_into;
-use ::repo_state::{ChangeKind, Revision, Vcs, VcsError};
+use ::repo_state::{vcs_changes_since, Revision, Vcs, VcsChanges, VcsError};
 use ::watcher::ChangeSet;
 
 pub(super) fn overlay_snapshot(
@@ -11,19 +9,9 @@ pub(super) fn overlay_snapshot(
     base: &Revision,
     holds: &dyn Fn(&str) -> bool,
 ) -> Result<(ChangeSet, Revision, String), VcsError> {
-    let head = vcs.revision(folder)?;
-    let diff = vcs.changed_between(folder, base, &head)?;
-    let dirty = vcs.dirty_paths(folder)?;
-    let gone: BTreeSet<&str> = diff
-        .iter()
-        .filter(|c| c.kind == ChangeKind::Deleted)
-        .map(|c| c.path.as_str())
-        .chain(dirty.iter().map(String::as_str))
-        .collect();
-    let targets: BTreeSet<&str> = diff.iter().map(|c| c.path.as_str()).chain(gone.iter().copied()).collect();
-    let (mut changed, rest): (Vec<String>, Vec<String>) =
-        targets.iter().map(|p| String::from(*p)).partition(|p| holds(p));
-    changed.extend(links_into(vcs, folder, &targets, holds)?);
+    let VcsChanges { head, dirty, gone, targets, links } = vcs_changes_since(vcs, folder, base, holds)?;
+    let (mut changed, rest): (Vec<String>, Vec<String>) = targets.into_iter().partition(|p| holds(p));
+    changed.extend(links);
     changed.sort_unstable();
     changed.dedup();
     let changes = ChangeSet {
