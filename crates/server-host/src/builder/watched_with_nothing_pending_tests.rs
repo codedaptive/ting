@@ -6,6 +6,7 @@ fn freshness(watching: bool, degraded: Option<&str>, recovering: bool, pending: 
     BuilderFreshness {
         root: "/repo".into(),
         watching,
+        caught_up: true,
         degraded_reason: degraded.map(str::to_owned),
         recovering,
         pending_files: pending.iter().map(|path| path.to_string()).collect(),
@@ -14,9 +15,10 @@ fn freshness(watching: bool, degraded: Option<&str>, recovering: bool, pending: 
 
 #[test]
 fn watched_with_nothing_pending() {
-    let rows: [(&str, Option<BuilderFreshness>, bool); 3] = [
+    let rows: [(&str, Option<BuilderFreshness>, bool); 4] = [
         ("not held", None, false),
         ("watched, nothing pending", Some(freshness(true, None, false, &[])), true),
+        ("first catch-up still owed", Some(BuilderFreshness { caught_up: false, ..freshness(true, None, false, &[]) }), false),
         ("a file changed, not synced", Some(freshness(true, None, false, &["src/a.rs"])), false),
     ];
     for (case, fresh, expected) in rows {

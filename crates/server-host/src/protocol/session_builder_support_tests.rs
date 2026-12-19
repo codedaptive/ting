@@ -67,6 +67,7 @@ pub(super) fn fresh(root: &Path) -> BuilderFreshness {
     BuilderFreshness {
         root: root.to_string_lossy().into_owned(),
         watching: true,
+        caught_up: true,
         degraded_reason: None,
         recovering: false,
         pending_files: Vec::new(),

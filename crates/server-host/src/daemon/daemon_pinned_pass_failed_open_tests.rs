@@ -39,6 +39,7 @@ mod integration {
             self.held.lock().unwrap().contains(root).then(|| ::builder::BuilderFreshness {
                 root: root.to_string_lossy().into_owned(),
                 watching: true,
+                caught_up: true,
                 degraded_reason: None,
                 recovering: false,
                 pending_files: vec![],

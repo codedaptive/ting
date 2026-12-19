@@ -15,7 +15,7 @@ impl ProjectBuilder for FakeBuilder {
     }
     fn freshness(&self, root: &Path) -> Option<::builder::BuilderFreshness> {
         self.held.then(|| ::builder::BuilderFreshness {
-            root: root.to_string_lossy().into_owned(), watching: true, degraded_reason: None,
+            root: root.to_string_lossy().into_owned(), watching: true, caught_up: true, degraded_reason: None,
             recovering: false, pending_files: vec![],
         })
     }
