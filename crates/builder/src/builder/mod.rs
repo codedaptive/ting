@@ -114,6 +114,7 @@ mod init_answer;
 mod init_claim;
 mod init_root;
 mod check_deadlines;
+mod cut_short_faults;
 mod deadline_action;
 mod deadline_tick;
 mod deadline_verdict;
@@ -415,6 +416,8 @@ mod ensure_root_tests;
 mod finish_job_tests;
 #[cfg(test)]
 mod check_deadlines_tests;
+#[cfg(test)]
+mod cut_short_faults_tests;
 #[cfg(test)]
 mod deadline_verdict_tests;
 #[cfg(test)]

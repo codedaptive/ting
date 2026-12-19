@@ -145,6 +145,7 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>, log:
         }),
         job_log: Arc::new(move |line: &str| jobs.push(line)),
         log: Arc::new(move |line: &str| log.push(line)),
+        fault_log: Arc::new(::host_lock::fault_log::RecordingFaultLog::default()),
         watch_options: Arc::new(move || {
             let _keep_home = &home;
             let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
