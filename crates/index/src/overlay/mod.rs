@@ -66,6 +66,8 @@ mod plan_base_move_tests;
 mod read_held_paths;
 mod refresh_layer;
 mod reopen_held_edges;
+#[cfg(test)]
+mod reopen_held_edges_tests;
 mod return_to_base;
 mod returning_paths;
 #[cfg(test)]
