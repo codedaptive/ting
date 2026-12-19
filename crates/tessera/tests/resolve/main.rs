@@ -171,6 +171,7 @@ mod store_context_forget_supertypes;
 mod store_context_lexical_root;
 mod store_context_new;
 mod spring_astro_rits;
+mod store_context_objc_methods;
 mod store_context_profile;
 mod store_context_resolution;
 mod store_context_root_target_extends;
