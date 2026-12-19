@@ -11,5 +11,5 @@ pub struct PinnedOpener {
     pub(super) flight: Mutex<Flight>,
     pub(super) done: Condvar,
     pub(super) last_logged: Mutex<HashMap<PathBuf, String>>,
-    pub(super) failed: Mutex<HashMap<PathBuf, bool>>,
+    pub(super) failed: Mutex<HashMap<PathBuf, Option<bool>>>,
 }

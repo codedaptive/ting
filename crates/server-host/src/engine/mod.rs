@@ -8,7 +8,6 @@ mod engine_open_pinned;
 mod engine_stop;
 mod engine_with_builder;
 mod engine_overlay_built_on_disk;
-mod has_finished_build;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
 #[cfg(all(unix, any(test, feature = "test-support")))]
