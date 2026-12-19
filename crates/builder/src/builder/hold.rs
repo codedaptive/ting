@@ -16,8 +16,8 @@ pub(super) struct Hold {
     pub(super) closed: bool,
     pub(super) caught_up: bool,
     pub(super) catch_up_owed: bool,
-    pub(super) catch_up_over: Option<u64>,
-    pub(super) catch_up_failed_over: Option<u64>,
+    pub(super) catch_up_over: Option<String>,
+    pub(super) catch_up_failed_over: Option<String>,
     pub(super) last_pushed: Option<BuilderFreshness>,
 }
 
