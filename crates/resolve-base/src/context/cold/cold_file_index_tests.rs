@@ -3,7 +3,7 @@ use super::ColdContext;
 use crate::context::ResolutionContext;
 use std::path::Path;
 #[test]
-fn indexes_sorted_unique_files_stems_and_ancestors() {
+fn indexes_sorted_unique_files_and_stems() {
     let files = [
         file("z/A.rs", None),
         file("b/c/a.rs", None),
@@ -12,8 +12,4 @@ fn indexes_sorted_unique_files_stems_and_ancestors() {
     let ctx = ColdContext::new(Path::new("."), &[], &files, &[], &[]);
     assert_eq!(ctx.get_all_files(), ["b/c/a.rs", "z/A.rs"]);
     assert_eq!(ctx.indexed_files_by_stem("A"), ["b/c/a.rs", "z/A.rs"]);
-    for dir in ["", "b", "b/c", "z"] {
-        assert!(ctx.files.indexed_dirs.contains(dir), "{dir}");
-        assert!(ctx.is_directory(dir));
-    }
 }

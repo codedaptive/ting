@@ -3,7 +3,7 @@ use super::{
     cold_run_tests::{context, reference, run},
     ColdTally,
 };
-use crate::store_driver::resolver_pool::resolve_chunk;
+use crate::store_driver::parallel_chunks::resolve_chunk;
 use ::resolve_base::{context::ResolutionContext, import_resolver::JsImportResolver};
 use ::shared::EdgeKind;
 #[test]

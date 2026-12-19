@@ -5,7 +5,6 @@ use std::collections::{HashMap, HashSet};
 pub(super) struct ColdFileIndex {
     pub(super) all_files: Vec<String>,
     pub(super) indexed_files: HashSet<String>,
-    pub(super) indexed_dirs: HashSet<String>,
     pub(super) declared_test_paths: HashSet<String>,
     pub(super) files_by_stem: HashMap<String, Vec<String>>,
 }
@@ -26,22 +25,9 @@ impl ColdFileIndex {
         let mut all_files: Vec<String> = indexed_files.iter().cloned().collect();
         all_files.sort();
         let files_by_stem = stem_index(&all_files);
-
-        let mut indexed_dirs: HashSet<String> = HashSet::new();
-        indexed_dirs.insert(String::new());
-        for f in &all_files {
-            let mut cur = f.as_str();
-            while let Some(pos) = cur.rfind('/') {
-                cur = &cur[..pos];
-                if !indexed_dirs.insert(cur.to_string()) {
-                    break;
-                }
-            }
-        }
         Self {
             all_files,
             indexed_files,
-            indexed_dirs,
             declared_test_paths,
             files_by_stem,
         }
