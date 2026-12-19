@@ -17,6 +17,7 @@ use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
 use super::refresh_layer::refresh_layer;
 use super::return_to_base::return_to_base;
+use super::run_beside::run_beside;
 use super::scope_changes::scope_changes;
 use super::take_returning::take_returning;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
@@ -28,7 +29,7 @@ use crate::{
 };
 use crate::{indexed_dirty_paths, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{Revision, Vcs};
-use ::source_files::ScanSkipStats;
+use ::source_files::{build_scope_ignore, scan_directory_with_options, ScanSkipStats};
 use ::store::{Store, StoreBatch};
 
 #[allow(clippy::too_many_arguments)]
@@ -45,17 +46,23 @@ pub(super) fn sync_overlay(
     let digest = scope_digest(vcs, folder);
     let holds = |path: &str| folder.join(path).symlink_metadata().is_ok();
     let scan = ::watcher::project_index::project_scan_config(folder, options.scan.as_ref());
-    let (changes, head, checkpoint) =
-        overlay_snapshot(vcs, folder, base, &holds).map_err(OverlayError::Vcs)?;
+    let ((walked, stats), (scope, snapshot)) = run_beside(
+        || {
+            let mut stats = ScanSkipStats::default();
+            let walked: BTreeSet<String> =
+                scan_directory_with_options(folder, &scan, None, Some(&mut stats)).into_iter().collect();
+            (walked, stats)
+        },
+        || run_beside(|| build_scope_ignore(folder, &scan, None), || overlay_snapshot(vcs, folder, base, &holds)),
+    );
+    let (changes, head, checkpoint) = snapshot.map_err(OverlayError::Vcs)?;
     let recorded = indexed_dirty_paths(handle, &base.0)
         .map_err(OverlayError::Store)?
         .unwrap_or_default();
     let held_paths = read_held_paths(handle, folder);
     let held = held_or_recorded(recorded, &held_paths, &holds);
     let sparseness = folder_is_sparse(vcs, folder);
-    let mut stats = ScanSkipStats::default();
-    let scoped =
-        scope_changes(handle, folder, &scan, &holds, &mut stats).map_err(OverlayError::Store)?;
+    let scoped = scope_changes(handle, &walked, &holds).map_err(OverlayError::Store)?;
     let mut changes = layer_candidates(changes, held, scoped, sparseness, &holds);
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
     let returning = take_returning(
@@ -104,7 +111,7 @@ pub(super) fn sync_overlay(
         handle,
         &changes,
         &sync_options,
-        None,
+        Some(&scope),
         &mut NoSearchSink,
         progress,
         cancel,

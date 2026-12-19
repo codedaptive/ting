@@ -16,6 +16,7 @@ use super::read_held_paths::read_held_paths;
 use super::refresh_layer::refresh_layer;
 use super::reopen_held_edges::reopen_held_edges;
 use super::return_to_base::return_to_base;
+use super::run_beside::run_beside;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::engine::{classify_path, scope_digest};
 use crate::{
@@ -24,6 +25,7 @@ use crate::{
 };
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{Revision, Vcs};
+use ::source_files::build_scope_ignore;
 use ::store::{Store, StoreBatch};
 use ::watcher::project_index::project_scan_config;
 use ::watcher::ChangeSet;
@@ -44,8 +46,10 @@ pub(super) fn catch_up_base_moved(
     let recorded_base = own_key(LAYER_BASE_COMMIT_KEY)?;
     let from = Revision(recorded_head.clone().unwrap_or_default());
     let on_disk = |path: &str| folder.join(path).symlink_metadata().is_ok();
-    let (snapshot, head, checkpoint) =
-        overlay_snapshot(vcs, folder, &from, &on_disk).map_err(OverlayError::Vcs)?;
+    let scan = project_scan_config(folder, options.scan.as_ref());
+    let (scope, snapshot) =
+        run_beside(|| build_scope_ignore(folder, &scan, None), || overlay_snapshot(vcs, folder, &from, &on_disk));
+    let (snapshot, head, checkpoint) = snapshot.map_err(OverlayError::Vcs)?;
     let previous = indexed_dirty_paths(handle, &from.0)
         .map_err(OverlayError::Store)?
         .unwrap_or_default();
@@ -95,7 +99,7 @@ pub(super) fn catch_up_base_moved(
         &on_disk,
     );
     let sync_options = IndexOptions {
-        scan: Some(project_scan_config(folder, options.scan.as_ref())),
+        scan: Some(scan),
         git: None,
         job_step: true,
         files_per_batch: files_per_batch_or_cold(options.files_per_batch),
@@ -106,7 +110,7 @@ pub(super) fn catch_up_base_moved(
         handle,
         &changes,
         &sync_options,
-        None,
+        Some(&scope),
         &mut NoSearchSink,
         progress,
         cancel,
