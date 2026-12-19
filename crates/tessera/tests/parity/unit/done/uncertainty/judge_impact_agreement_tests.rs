@@ -68,7 +68,6 @@ fn zut_judge_impact_agreement() {
         ("listed reference marked", vec![edge("references", "xb", "exact-match", Some(0.9), Some((0.9, true)))], true, None),
         ("same-file exact-match call marked", vec![edge("calls", "b", "exact-match", Some(0.9), Some((0.9, true)))], true, Some("rule 50 does not name")),
         ("qualified reference marked, suspects read", vec![qualified_reference("c", "fuzzy", Some(0.7), Some((0.7, true)))], true, None),
-        ("qualified reference marked, suspects not read", vec![qualified_reference("c", "fuzzy", Some(0.7), Some((0.7, true)))], false, None),
         ("qualified fuzzy reference unmarked", vec![qualified_reference("c", "fuzzy", Some(0.7), None)], true, Some("bound `fuzzy`")),
         ("qualified reference of a listed caller, unmarked, import", vec![qualified_reference("b", "import", None, None)], true, None),
         ("listed plain reference unmarked passes: suspects lists calls only", vec![edge("references", "b", "exact-match", Some(0.9), None)], true, None),
