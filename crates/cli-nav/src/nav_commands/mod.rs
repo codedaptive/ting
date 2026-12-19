@@ -3,6 +3,9 @@ mod cycles;
 mod graph;
 mod implementations;
 mod listing;
+mod nav_asks_for_json;
+#[cfg(test)]
+mod nav_asks_for_json_tests;
 mod nav_cli_command;
 mod nav_command_form;
 mod query;

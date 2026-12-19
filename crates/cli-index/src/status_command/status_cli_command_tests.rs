@@ -200,7 +200,7 @@ mod integration {
                     Queued => "Layer build: queued\n",
                     Running => "Layer build: building\n",
                     Failed { .. } => "[ERR] Layer build: failed: boom\n",
-                    Built => unreachable!(),
+                    Built | OlderFormat => unreachable!(),
                 };
                 assert!(text.stdout.ends_with(line));
             }
