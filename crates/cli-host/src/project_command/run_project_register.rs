@@ -1,16 +1,12 @@
-//! `run_project_register`: `project register <folder> --base <base> [--kind overlay|index]` (spec rule 11).
-//! It needs the real machine server and its builder, so it has no sibling test: proved by the integration tests in
-//! crates/tessera/tests/cli/project_register_base_check.rs, crates/tessera/tests/cli/project_register.rs and
-//! crates/tessera/tests/cli/project_register_command.rs.
-
 use ::builder::registry::ProjectKind;
 use ::cli_support::{cli_data_folder, Glyphs};
+use ::server_core::fault_log::FAULT_LOG_ENV;
 use ::server_host::control::{request_project_register, ControlFailure};
 use ::shared::git::{canonical_path, resolve_path};
 use std::io::Write;
 use std::path::Path;
 
-#[allow(clippy::too_many_arguments)] // the leaf's three arguments beside the shared state dir, cwd, glyphs and streams.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn run_project_register(
     state_dir: &Path,
     cwd: &Path,
@@ -31,7 +27,8 @@ pub(crate) fn run_project_register(
     }
     let base = canonical_path(&base).to_string_lossy().into_owned();
     let data_folder = cli_data_folder(&|key| std::env::var(key).ok());
-    let why = match request_project_register(state_dir, &folder, &base, kind, data_folder.as_deref()) {
+    let faults = ::cli_support::process_fault_log(std::env::var(FAULT_LOG_ENV).ok().as_deref(), state_dir);
+    let why = match request_project_register(state_dir, faults.as_ref(), &folder, &base, kind, data_folder.as_deref()) {
         Ok(rec) => {
             let _ = writeln!(out, "{} Registered {} over {base}", colors.paint(colors.green, glyphs.ok), rec.root);
             return 0;

@@ -3,6 +3,7 @@ use super::{CalledTool, ControlFailure};
 use ::server_core::protocol::QueuedPlace;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
+use ::host_lock::fault_log::FaultLog;
 use std::path::Path;
 
 const CALL_ID: &str = "cliToolCall";
@@ -11,6 +12,7 @@ const NOT_A_TOOL_RESULT: &str = "the Ting server's answer is not a tool result";
 
 pub fn call_tool(
     state_dir: &Path,
+    faults: &dyn FaultLog,
     name: &str,
     arguments: Map<String, Value>,
     start: &Path,
@@ -24,7 +26,7 @@ pub fn call_tool(
     if !env.is_empty() {
         params["env"] = json!(env);
     }
-    let result = control_request(state_dir, "ccting/cliToolCall", CALL_ID, params, true)?;
+    let result = control_request(state_dir, faults, "ccting/cliToolCall", CALL_ID, params, true)?;
     let not_a_result = || ControlFailure::Failed(NOT_A_TOOL_RESULT.to_string());
     let root = result.get("indexRoot").and_then(Value::as_str).ok_or_else(not_a_result)?;
     let rebuild_in_progress = result.get("rebuildInProgress").and_then(Value::as_bool).unwrap_or(false);
