@@ -52,7 +52,8 @@ fn rit_a_second_builder_holds_nothing_while_the_first_owns_the_root_and_takes_it
 
     let (mut second, jobs, serving) = in_process(&tree.root.join("second-state"));
     assert_eq!(second.request("ensure", json!({ "projectPath": root }))["result"], json!({ "kind": "ready", "root": root }));
-    assert_eq!(second.request("sync", json!({ "root": root }))["result"], json!({ "filesChanged": 0 }));
+    let refused = second.request("sync", json!({ "root": root }));
+    assert_eq!((&refused["ok"], &refused["errorName"], refused.get("result")), (&json!(false), &json!("LockUnavailableError"), None));
     assert!(second.wait_for(|seen| seen.iter().any(|m| m["op"] == "freshness" && m["state"]["watching"] == false)));
     assert!(!jobs.all().iter().any(|l| l.contains(" job start catch-up ") || l.contains(" job start sync ")));
     assert_eq!(read_writer_lock(&repo, WRITER_LOCK_FILE).map(|w| w.pid), Some(owner.pid), "the owner's record stays");

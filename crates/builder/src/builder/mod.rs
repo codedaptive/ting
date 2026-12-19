@@ -270,6 +270,7 @@ mod sync_hold;
 mod sync_hold_of;
 mod sync_job;
 mod sync_paths_root;
+mod sync_reply;
 mod sync_root;
 mod wait_for_opening;
 mod opens_hold;
@@ -558,6 +559,8 @@ mod stop_watch_tests;
 mod sync_job_tests;
 #[cfg(test)]
 mod sync_hold_of_tests;
+#[cfg(test)]
+mod sync_reply_tests;
 #[cfg(test)]
 mod sync_root_tests;
 #[cfg(test)]
