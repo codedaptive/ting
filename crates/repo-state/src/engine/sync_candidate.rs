@@ -9,8 +9,7 @@ pub struct SyncCandidate {
     pub path: String,
     /// The content hash the store records for it; `None` when it is not indexed.
     pub tracked_hash: Option<String>,
-    /// The stored size and whole-ms mtime; `None` for a full-content status scan or an unindexed path.
-    pub tracked_stat: Option<SourceStat>,
+    pub tracked_stat: Option<(SourceStat, i64)>,
     /// The tracked record has a `parser_error` (grammar-load failure), so matching bytes need extraction.
     /// False for an untracked path or a full-content status scan.
     pub never_parsed: bool,

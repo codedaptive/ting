@@ -4,13 +4,14 @@ use std::fs;
 use std::path::Path;
 
 use ::repo_state::engine::path_change::PathChange;
+use ::repo_state::engine::stat_says_unchanged;
 use ::source_files::{hash_content, indexed_text, read_bounded_source, stat_of, SourceStat};
 
 pub(crate) fn classify_path(
     root: &Path,
     path: &str,
     tracked_hash: Option<&str>,
-    tracked_stat: Option<SourceStat>,
+    tracked_stat: Option<(SourceStat, i64)>,
     never_parsed: bool,
     in_scope: bool,
 ) -> PathChange {
@@ -19,9 +20,13 @@ pub(crate) fn classify_path(
     if !in_scope || !full.exists() {
         return gone();
     }
-    if !never_parsed && tracked_stat.filter(|stat| stat.modified_at != 0).is_some_and(|stat| {
-        fs::metadata(&full).is_ok_and(|metadata| metadata.is_file() && stat_of(&metadata, metadata.len()) == stat)
-    }) {
+    if !never_parsed
+        && tracked_stat.is_some_and(|(stat, indexed_at)| {
+            fs::metadata(&full).is_ok_and(|metadata| {
+                metadata.is_file() && stat_says_unchanged(Some(stat), indexed_at, stat_of(&metadata, metadata.len()))
+            })
+        })
+    {
         return PathChange::Unchanged;
     }
     let source = match read_bounded_source(&full) {
@@ -34,7 +39,7 @@ pub(crate) fn classify_path(
     match tracked_hash {
         None => PathChange::Added,
         Some(hash) if hash != hash_content(&text) || never_parsed => PathChange::Modified,
-        Some(_) if tracked_stat.is_some_and(|stat| stat != source.stat) => PathChange::Restat(source.stat),
+        Some(_) if tracked_stat.is_some_and(|(stat, _)| stat != source.stat) => PathChange::Restat(source.stat),
         Some(_) => PathChange::Unchanged,
     }
 }

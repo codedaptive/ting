@@ -3,11 +3,13 @@ use super::merge_candidates::merge_candidates;
 use super::sync_candidate::SyncCandidate;
 use ::source_files::SourceStat;
 
-fn stat(size: u64, modified_at: i64) -> SourceStat {
-    SourceStat { size, modified_at }
+type Tracked = Option<(SourceStat, i64)>;
+
+fn stat(size: u64, modified_at: i64) -> (SourceStat, i64) {
+    (SourceStat { size, modified_at }, modified_at + 5_000)
 }
 
-fn candidate(path: &str, tracked: Option<(&str, Option<SourceStat>)>, in_scope: bool) -> SyncCandidate {
+fn candidate(path: &str, tracked: Option<(&str, Tracked)>, in_scope: bool) -> SyncCandidate {
     SyncCandidate {
         path: path.into(),
         tracked_hash: tracked.map(|(hash, _)| hash.to_string()),
@@ -17,7 +19,7 @@ fn candidate(path: &str, tracked: Option<(&str, Option<SourceStat>)>, in_scope: 
     }
 }
 
-fn tracked(path: &str, hash: &str, stat: Option<SourceStat>) -> (String, String, Option<SourceStat>, bool) {
+fn tracked(path: &str, hash: &str, stat: Tracked) -> (String, String, Tracked, bool) {
     (path.into(), hash.into(), stat, false)
 }
 
