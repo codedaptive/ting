@@ -1,6 +1,7 @@
 use super::backend_label::backend_label;
 use super::log_message::log_message;
 use super::status_facts::StatusFacts;
+use super::status_part::StatusPart;
 use crate::index_support::format_number;
 use ::cli_support::Glyphs;
 use ::repo_state::worktree_mismatch_warning;
@@ -16,17 +17,23 @@ pub(crate) fn render_status_text(facts: &StatusFacts, syncing: bool, g: &Glyphs,
     write_project_warnings(facts, g, out)?;
     writeln!(out)?;
     write_statistics(facts, g, out)?;
-    write_breakdown("Nodes by Kind:", &facts.nodes_by_kind, g, out)?;
-    write_breakdown("Files by Language:", &facts.files_by_language, g, out)?;
+    if !facts.not_read_in_time.contains(&StatusPart::Counts) {
+        write_breakdown("Nodes by Kind:", &facts.nodes_by_kind, g, out)?;
+        write_breakdown("Files by Language:", &facts.files_by_language, g, out)?;
+    }
     let completeness = state_completeness(&facts.layer_states);
     if let Some(completeness) = &completeness {
         log_message(out, g, c.yellow, g.warn, &completeness_line(completeness))?;
     }
-    if !facts.rebuild_in_progress {
-        write_changes(facts, !syncing && completeness.is_none() && facts.pending_refs == 0, g, out)?;
+    if !facts.rebuild_in_progress && !facts.not_read_in_time.contains(&StatusPart::Changes) {
+        write_changes(facts, !syncing && completeness.is_none(), g, out)?;
     }
     if completeness.is_some() || !facts.rebuild_in_progress {
         writeln!(out)?;
+    }
+    if !facts.not_read_in_time.is_empty() {
+        let names = facts.not_read_in_time.iter().map(|part| part.text_name()).collect::<Vec<_>>().join(", ");
+        log_message(out, g, c.yellow, g.warn, &format!("Not read in time: {names}"))?;
     }
     writeln!(out, "{}", index_state_line(&facts.layer_states))
 }
@@ -42,7 +49,7 @@ fn write_project_warnings(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) 
              snapshot of it."
         );
         log_message(out, g, yellow, g.warn, &message)?;
-    } else if facts.pending_refs > 0 {
+    } else if !facts.not_read_in_time.contains(&StatusPart::Counts) && facts.pending_refs > 0 {
         let message = format!(
             "{} references from an interrupted run wait for resolution; a sync is queued or running to finish \
              them.",
@@ -56,21 +63,20 @@ fn write_project_warnings(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) 
 fn write_statistics(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     writeln!(out, "{}", c.paint(c.bold, "Index Statistics:"))?;
-    writeln!(out, "  Files:     {}", format_number(facts.files))?;
-    writeln!(out, "  Nodes:     {}", format_number(facts.nodes))?;
-    writeln!(out, "  Edges:     {}", format_number(facts.edges))?;
+    if !facts.not_read_in_time.contains(&StatusPart::Counts) {
+        writeln!(out, "  Files:     {}", format_number(facts.files))?;
+        writeln!(out, "  Nodes:     {}", format_number(facts.nodes))?;
+        writeln!(out, "  Edges:     {}", format_number(facts.edges))?;
+    }
     writeln!(out, "  DB Size:   {} MB", megabytes_fixed_two(facts.db_bytes))?;
     if facts.wal_bytes > 0 {
         write_wal(facts, g, out)?;
     }
     writeln!(out, "  Backend:   {}", c.paint(c.green, backend_label(facts.search_sidecar)))?;
-    // Not read: the Kit asks SQLite for WAL at open and keeps no answer, and no owner exposes the mode in effect.
     writeln!(out, "  Journal:   {}", c.paint(c.green, "wal"))?;
     writeln!(out)
 }
 
-/// The WAL line, yellow when the WAL is larger than both the heal threshold and the database: a killed session's
-/// leftover, which a sync reclaims. A running rebuild's WAL is its own, so it gets no warning message.
 fn write_wal(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     let oversized = facts.wal_bytes > facts.wal_heal_threshold.max(facts.db_bytes);
@@ -88,7 +94,6 @@ fn write_wal(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result
     Ok(())
 }
 
-/// A titled list of the rows with a count, largest first and ties in name order, then an empty line.
 fn write_breakdown(title: &str, rows: &[(String, usize)], g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     writeln!(out, "{}", g.colors.paint(g.colors.bold, title))?;
     let mut shown: Vec<&(String, usize)> = rows.iter().filter(|(_, n)| *n > 0).collect();
@@ -99,14 +104,12 @@ fn write_breakdown(title: &str, rows: &[(String, usize)], g: &Glyphs, out: &mut 
     writeln!(out)
 }
 
-/// The pending changes, nonzero counts unformatted as the fork prints them, and the sync advice. "Up to date" is
-/// printed only when every layer is `complete` (SPEC-ting-server rules 46 and 56) and no file changed; the
-/// index's health (`filesNeedingReindex`, `filesWithParseErrors`; sync's `index-status-facts`) is not read here.
 fn write_changes(facts: &StatusFacts, complete: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     let changes = &facts.changes;
     if changes.added + changes.modified + changes.removed == 0 {
-        return if complete { log_message(out, g, c.green, g.ok, "Index is up to date") } else { Ok(()) };
+        let current = complete && facts.pending_refs == 0 && !facts.not_read_in_time.contains(&StatusPart::Counts);
+        return if current { log_message(out, g, c.green, g.ok, "Index is up to date") } else { Ok(()) };
     }
     writeln!(out, "{}", c.paint(c.bold, "Pending Changes:"))?;
     for (label, n) in [("Added:    ", changes.added), ("Modified: ", changes.modified), ("Removed:  ", changes.removed)] {
