@@ -45,7 +45,7 @@ fn zut_reply_with_progress_hands_over_each_progress_report_in_order_and_returns_
             send.send(line.to_owned()).unwrap();
         }
         drop(send);
-        let answer = reply_with_progress(lines, &mut output, &request, "init", &mut |p| reports.push(p), Duration::from_secs(10));
+        let answer = reply_with_progress(lines, &mut output, &request, "init", &mut |p| reports.push(p), Duration::from_secs(10), |_| {});
         let expected = expected.ok_or_else(|| "the Ting server closed the connection before answering".to_owned());
         assert_eq!(answer, expected, "{name}");
         assert_eq!(reports, expected_reports, "{name}");
@@ -91,7 +91,7 @@ fn zut_reply_with_progress_waits_only_while_the_server_answers() {
     for (responds, expected) in rows {
         let (send, lines) = mpsc::channel();
         let mut server = Server { send, pending: Vec::new(), messages: Vec::new(), responds };
-        let result = reply_with_progress(lines, &mut server, &request, "init", &mut |_| {}, Duration::from_millis(5));
+        let result = reply_with_progress(lines, &mut server, &request, "init", &mut |_| {}, Duration::from_millis(5), |_| {});
         assert_eq!(result, expected, "responds={responds}");
         assert_eq!(server.messages[1], json!({"jsonrpc":"2.0","id":"ccting-ping-1","method":"ping"}));
         if responds {

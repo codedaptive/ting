@@ -5,6 +5,7 @@ pub mod allowlist;
 pub mod anchor;
 pub mod deadline;
 pub mod focus;
+pub use ::host_lock::fault_log;
 pub mod instructions;
 pub mod projects;
 pub mod protocol;
