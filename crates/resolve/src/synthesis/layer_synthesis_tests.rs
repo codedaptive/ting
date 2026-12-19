@@ -33,7 +33,7 @@ fn interface_dispatch_matches_full_synthesis_at_held_endpoints() {
         ("i.ts", vec![("I.m", "C.m"), ("I.m", "D.m")], vec!["i.ts"]),
         ("gone.ts", vec![], vec![]),
     ] {
-        let result = layer_synthesis(&graph, &graph.ctx, &BTreeSet::from([path.into()]));
+        let result = layer_synthesis(&graph, &graph.ctx, &BTreeSet::from([path.into()]), &Default::default());
         let pairs: Vec<_> = result.edges.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect();
         assert_eq!(pairs, expected, "{path}");
         assert_eq!(result.inputs, inputs, "{path}");
@@ -47,9 +47,30 @@ fn interface_dispatch_matches_full_synthesis_at_held_endpoints() {
 #[test]
 fn records_unheld_end_of_interface_dispatch() {
     let graph = interface_fixture();
-    let result = layer_synthesis(&graph, &graph.ctx, &BTreeSet::from(["c.ts".into()]));
+    let result = layer_synthesis(&graph, &graph.ctx, &BTreeSet::from(["c.ts".into()]), &Default::default());
     assert_eq!(result.unheld_inputs, BTreeSet::from(["i.ts".into()]));
     assert_layer_matches_full(&graph, &["c.ts"]);
+}
+
+#[test]
+fn records_unheld_jsx_importer_and_held_component_module() {
+    let mut graph = Fixture::default();
+    let app = "src/app.jsx";
+    let page = "src/page.jsx";
+    for (path, text) in [
+        (app, "import Page from './page';\nconst root = <Page />;"),
+        (page, "export default function Page() {}"),
+    ] {
+        graph.ctx.add_file(path, text);
+        graph.ctx.add_node(node(path, NodeKind::File, path, path, path, Language::Jsx, 1));
+    }
+    graph.ctx.add_node(node("Page", NodeKind::Function, "Page", "Page", page, Language::Jsx, 1));
+    graph.connect(app, page, EdgeKind::Imports);
+
+    let result = layer_synthesis(&graph, &graph.ctx, &BTreeSet::from([page.into()]), &Default::default());
+    assert!(result.unheld_inputs.contains("src/app.jsx"));
+    assert_eq!(result.inputs, ["src/page.jsx"]);
+    assert_layer_matches_full(&graph, &[page]);
 }
 
 #[test]
@@ -61,7 +82,7 @@ fn go_prerequisite_keeps_mock_method() {
     graph.ctx.add_file(method, "func (t T) M() {}");
     graph.ctx.add_node(node("T", NodeKind::Struct, "T", "T", owner, Language::Go, 1));
     graph.ctx.add_node(node("M", NodeKind::Method, "M", "T::M", method, Language::Go, 1));
-    let result = layer_synthesis(&graph, &graph.ctx, &BTreeSet::from([method.into()]));
+    let result = layer_synthesis(&graph, &graph.ctx, &BTreeSet::from([method.into()]), &Default::default());
     assert!(result.edges.iter().any(|e| e.kind == EdgeKind::Contains && e.source == "T" && e.target == "M"));
     assert_layer_matches_full(&graph, &[method]);
 }

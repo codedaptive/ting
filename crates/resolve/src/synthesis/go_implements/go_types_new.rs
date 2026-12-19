@@ -35,7 +35,13 @@ impl<'a> GoTypes<'a> {
                 embeds.entry(edge.source).or_default().push(edge.target);
             }
         }
-        let ids: Vec<_> = kinds.keys().map(String::as_str).collect();
+        let mut ids: Vec<_> = implementers.iter().chain(&interfaces)
+            .filter(|node| kinds.remove(&node.id).is_some())
+            .map(|node| node.id.as_str())
+            .collect();
+        let first_embedded = ids.len();
+        ids.extend(kinds.keys().map(String::as_str));
+        ids[first_embedded..].sort_unstable();
         let outside = GoTypes::outside(graph, ctx, &ids);
         GoTypes {
             graph,
