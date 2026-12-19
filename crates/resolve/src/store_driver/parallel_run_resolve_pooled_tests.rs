@@ -30,7 +30,10 @@ fn resolve_pooled<'scope>(
     let resolver = ReferenceResolver::new(&ctx);
     let mut start = |_: usize| -> Option<ResolverPool<'scope>> { None };
     let mut reports = Vec::new();
-    let mut progress = |n| reports.push(n);
+    let mut progress = |n| {
+        reports.push(n);
+        std::ops::ControlFlow::Continue(())
+    };
     let mut out = StoreResolution::default();
     out.stats.total = before;
     let mut run = ParallelRun {

@@ -11,6 +11,7 @@ use ::resolve::store_driver::{resolve_store_references_in_files_with_progress, S
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::store_context::StoreContext;
 use ::store::StoreError;
+use std::ops::ControlFlow;
 
 use crate::support::pending_index::PendingIndex;
 
@@ -45,7 +46,7 @@ fn rit_only_the_named_files_references_are_tried() {
         Some(&imports),
         &files(&["src/a.ts"]),
         10,
-        &mut |_| {},
+        &mut |_| ControlFlow::Continue(()),
     )
     .expect("resolve");
     assert_eq!((out.stats.total, out.stats.resolved, out.deleted, out.parked), (6, 6, 6, 0));
@@ -72,7 +73,7 @@ fn swift(child: &str) -> PendingIndex {
 fn resolve_swift(p: &PendingIndex) -> StoreResolution {
     let ctx = StoreContext::new(&p.store, p.root.clone());
     let named = files(&["Sources/A.swift", "Sources/Child.swift"]);
-    resolve_store_references_in_files_with_progress(&p.store, &ctx, None, &named, 1, &mut |_| {}).expect("resolve")
+    resolve_store_references_in_files_with_progress(&p.store, &ctx, None, &named, 1, &mut |_| ControlFlow::Continue(())).expect("resolve")
 }
 
 #[test]
@@ -111,10 +112,9 @@ fn rit_progress_reports_the_references_tried_so_far_after_each_batch() {
         Some(&imports),
         &files(&["src/a.ts", "src/b.ts"]),
         2,
-        &mut |n| reports.push(n),
+        &mut |n| { reports.push(n); ControlFlow::Continue(()) },
     )
     .expect("resolve");
-    // Six prerequisites in batches of 2, 2 and 2; then three calls in batches of 2 and 1, counted on.
     assert_eq!(reports, [2, 4, 6, 8, 9]);
     assert_eq!(out.stats.total, 9);
 }
@@ -128,7 +128,8 @@ fn rit_empty_files_tries_nothing_and_writes_nothing() {
     let imports = JsImportResolver::new();
     let mut reports = Vec::new();
     let out = resolve_store_references_in_files_with_progress(&p.store, &ctx, Some(&imports), &[], 2, &mut |n| {
-        reports.push(n)
+        reports.push(n);
+        ControlFlow::Continue(())
     })
     .expect("resolve");
     assert!(reports.is_empty(), "no batch, no report");
@@ -144,7 +145,6 @@ fn rit_a_store_error_stops_the_run_after_the_batches_before_it_were_persisted() 
     let ctx = StoreContext::new(&p.store, p.root.clone());
     let imports = JsImportResolver::new();
     let mut reports = Vec::new();
-    // After the first batch is persisted, a store read fails inside the context; the next batch must stop on it.
     let result = resolve_store_references_in_files_with_progress(
         &p.store,
         &ctx,
@@ -154,6 +154,7 @@ fn rit_a_store_error_stops_the_run_after_the_batches_before_it_were_persisted() 
         &mut |n| {
             reports.push(n);
             let _: Vec<String> = ctx.keep(Err(StoreError::ReadOnly));
+            ControlFlow::Continue(())
         },
     );
     assert!(matches!(result, Err(StoreError::ReadOnly)), "{result:?}");

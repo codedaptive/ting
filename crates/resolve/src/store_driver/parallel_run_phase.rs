@@ -1,18 +1,14 @@
-//! `ParallelRun::run_phase`: one phase's keyset walk.
+use std::ops::ControlFlow;
 
 use super::parallel_run::ParallelRun;
 use ::store::StoreError;
 
 impl ParallelRun<'_, '_> {
-    /// Walks one phase's pending references, prerequisites (imports, extends, implements) when `dependents` is false
-    /// and every other kind when true, as `drive_phases` does: the cursor starts at row id 0, each batch holds at
-    /// most `batch_size` (at least 1) rows above it, and the phase ends on an empty batch or on one whose last row has
-    /// no row id, which is not delivered. Each batch goes to `run_batch`; a batch it read ahead, in the dependents
-    /// phase while the one before was still on the pool (and may have begun there behind it), is the next one, read
-    /// no more.
-    ///
-    /// Errors: the first store error, after the batches before it were persisted and reported.
-    pub(super) fn run_phase(&mut self, dependents: bool, batch_size: usize) -> Result<(), StoreError> {
+    pub(super) fn run_phase(
+        &mut self,
+        dependents: bool,
+        batch_size: usize,
+    ) -> Result<ControlFlow<()>, StoreError> {
         let limit = batch_size.max(1);
         let mut after = 0;
         let mut ahead = None;
@@ -25,8 +21,11 @@ impl ParallelRun<'_, '_> {
                 break;
             };
             after = last;
-            ahead = self.run_batch(dependents, &batch, begun, last, limit)?;
+            match self.run_batch(dependents, &batch, begun, last, limit)? {
+                ControlFlow::Continue(next) => ahead = next,
+                ControlFlow::Break(()) => return Ok(ControlFlow::Break(())),
+            }
         }
-        Ok(())
+        Ok(ControlFlow::Continue(()))
     }
 }
