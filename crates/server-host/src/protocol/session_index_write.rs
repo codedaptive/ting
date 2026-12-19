@@ -9,7 +9,7 @@ use crate::engine::Engine;
 use ::builder::{BuildProgress, SeedOutcome};
 use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::{ErrorCode, QueuePlace};
+use ::server_core::protocol::{ErrorCode, QueuePlace, QueuedPlace};
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -112,7 +112,7 @@ pub(super) fn held_sync(
     needs_rebuild: impl FnOnce() -> bool,
 ) -> WriteReply {
     let pending = || Ok(building_write_reply(match queue_place() {
-        Some(QueuePlace::Queued { jobs_ahead }) => Some(jobs_ahead),
+        Some(QueuePlace::Queued { jobs_ahead, cold_builds_ahead }) => Some(QueuedPlace { jobs_ahead, cold_builds_ahead }),
         _ => None,
     }));
     if building {
