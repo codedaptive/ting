@@ -233,7 +233,9 @@ fn layer_state(value: ::builder::LayerState) -> LayerState {
 
 fn queue_place(value: ::builder::QueuePlace) -> QueuePlace {
     match value {
-        ::builder::QueuePlace::Queued { jobs_ahead } => QueuePlace::Queued { jobs_ahead },
+        ::builder::QueuePlace::Queued { jobs_ahead, cold_builds_ahead } => {
+            QueuePlace::Queued { jobs_ahead, cold_builds_ahead }
+        }
         ::builder::QueuePlace::Running => QueuePlace::Running,
         ::builder::QueuePlace::NotQueued => QueuePlace::NotQueued,
         ::builder::QueuePlace::OlderFormat => QueuePlace::OlderFormat,
