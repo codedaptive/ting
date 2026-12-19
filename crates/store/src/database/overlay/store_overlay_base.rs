@@ -3,6 +3,7 @@ use ::shared::{ReferenceKind, UnresolvedReference};
 use super::base_references_from_nodes::BaseReferencesFromNodes;
 
 use super::failed_references_base::FailedReferencesBase;
+use super::retryable_candidate::RetryableCandidate;
 use super::layer_depth::LayerDepth;
 use super::layer_pending_references::LayerPendingReferences;
 use super::overlay_base::OverlayBase;
@@ -31,6 +32,13 @@ impl FailedReferencesBase for Store {
             return layer.layered_failed_references_by_full_name_unpaired(names);
         }
         self.failed_references_by_full_name(names)
+    }
+
+    fn failed_retryable_candidates(&self, names: &[&str]) -> Result<Vec<RetryableCandidate>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_failed_retryable_candidates(names);
+        }
+        Store::failed_retryable_candidates(self, names)
     }
 }
 

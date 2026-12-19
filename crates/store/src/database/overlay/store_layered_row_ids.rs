@@ -41,6 +41,10 @@ impl LayeredRowIds for Store {
         Ok(found.into_iter().next())
     }
 
+    fn references_by_row_ids(&self, ids: &[i64]) -> Result<Vec<UnresolvedReference>, StoreError> {
+        self.own_references_by_row_ids(ids)
+    }
+
     fn node_row_ids(&self, ids: &[&str]) -> Result<Vec<(i64, String)>, StoreError> {
         let rows = self.rows();
         let mut found = Vec::new();

@@ -11,6 +11,8 @@ pub(super) mod edges_out;
 pub(super) mod edges_out_of;
 pub(super) mod failed_references_by_full_name;
 pub(super) mod failed_references_by_tail;
+pub(super) mod failed_retryable_candidates;
+pub(super) mod own_references_by_row_ids;
 pub(super) mod failed_references_from_nodes;
 pub(super) mod failed_references_named;
 pub(super) mod failed_references_with_full_name;
@@ -75,6 +77,10 @@ mod edges_out_of_tests;
 mod edges_out_tests;
 #[cfg(test)]
 mod failed_references_by_tail_tests;
+#[cfg(test)]
+mod failed_retryable_candidates_tests;
+#[cfg(test)]
+mod own_references_by_row_ids_tests;
 #[cfg(test)]
 mod failed_references_by_full_name_tests;
 #[cfg(test)]

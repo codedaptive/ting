@@ -3,6 +3,7 @@ use ::shared::{ReferenceKind, UnresolvedReference};
 use super::base_references_from_nodes::BaseReferencesFromNodes;
 
 use super::failed_references_base::FailedReferencesBase;
+use super::retryable_candidate::RetryableCandidate;
 use super::layer_depth::LayerDepth;
 use super::layer_pending_references::LayerPendingReferences;
 use super::layered_store::LayeredStore;
@@ -27,6 +28,10 @@ impl FailedReferencesBase for LayeredStore {
 
     fn failed_references_by_full_name_unpaired(&self, names: &[&str]) -> Result<Vec<UnresolvedReference>, StoreError> {
         self.layered_failed_references_by_full_name_unpaired(names)
+    }
+
+    fn failed_retryable_candidates(&self, names: &[&str]) -> Result<Vec<RetryableCandidate>, StoreError> {
+        self.layered_failed_retryable_candidates(names)
     }
 }
 

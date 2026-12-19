@@ -26,6 +26,16 @@ pub trait LayeredRowIds {
     /// with that id.
     fn reference_by_row_id(&self, id: i64) -> Result<Option<UnresolvedReference>, StoreError>;
 
+    fn references_by_row_ids(&self, ids: &[i64]) -> Result<Vec<UnresolvedReference>, StoreError> {
+        let mut out = Vec::with_capacity(ids.len());
+        for &id in ids {
+            if let Some(r) = self.reference_by_row_id(id)? {
+                out.push(r);
+            }
+        }
+        Ok(out)
+    }
+
     /// `(layered node row id, node id)` for each node of `ids` the layer shows, in no particular order: the `row_id`
     /// its merged node catalog (`node_catalog_after`) gives that node.
     fn node_row_ids(&self, ids: &[&str]) -> Result<Vec<(i64, String)>, StoreError>;

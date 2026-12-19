@@ -16,8 +16,7 @@ use crate::database::writes::reference_key_rows::reference_key_rows;
 use crate::database::writes::reference_values::reference_values;
 use crate::database::writes::requeue_parked_rows::requeue_parked_rows;
 use crate::database::writes::requeue_parked_rows_by_language::requeue_parked_rows_by_language;
-use crate::database::writes::requeue_retryable_parked_rows::requeue_retryable_parked_rows;
-use crate::reference_tail::{member_tail, reference_name_tail};
+use crate::reference_tail::reference_name_tail;
 
 impl ReferenceWrites for LayeredStore {
     fn park_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, StoreError> {
@@ -81,18 +80,7 @@ impl ReferenceWrites for LayeredStore {
         per_name_ceiling: usize,
         per_module_ceiling: usize,
     ) -> Result<usize, StoreError> {
-        self.copy_parked_base_references(|reference| {
-            let tail = tail(reference);
-            let name = reference.reference_name.as_str();
-            names.contains(&tail.as_str())
-                || (tail.starts_with("module:")
-                    && (names.contains(&name)
-                        || names.contains(&member_tail(name))
-                        || names.iter().any(|receiver| name.starts_with(&format!("{receiver}.")))))
-        })?;
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
-            requeue_retryable_parked_rows(rows, names, per_name_ceiling, per_module_ceiling)
-        })
+        self.requeue_retryable_with_merged_ceilings(names, per_name_ceiling, per_module_ceiling)
     }
 
     fn replace_edges_by_key_with_references(
