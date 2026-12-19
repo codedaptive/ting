@@ -47,6 +47,6 @@ pub(super) fn edge(source: &str, target: &str, kind: EdgeKind) -> Edge {
     Edge { source: source.into(), target: target.into(), kind, line: None, column: None, metadata: None, provenance: None }
 }
 pub(super) fn reference(from: &str, name: &str, kind: EdgeKind, path: Option<&str>) -> UnresolvedReference {
-    UnresolvedReference { from_node_id: from.into(), reference_name: name.into(), reference_kind: ReferenceKind::Edge(kind), line: 14, column: 3, file_path: path.map(str::to_owned), language: Some(shared::Language::Rust), candidates: None, row_id: None }
+    UnresolvedReference { from_node_id: from.into(), reference_name: name.into(), reference_kind: ReferenceKind::Edge(kind), line: 14, column: 3, file_path: path.map(str::to_owned), language: Some(shared::Language::Rust), candidates: None, row_id: None, ..Default::default() }
 }
 pub(super) fn ids(values: &[&str]) -> Vec<String> { values.iter().map(|s| (*s).into()).collect() }
