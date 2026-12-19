@@ -88,6 +88,34 @@ mod integration {
     }
 
     #[test]
+    fn zit_probe_schema_leaves_a_rollback_mode_file_in_rollback_mode() {
+        let root = TestDir::new("probe-rollback");
+        let mut failures = Vec::new();
+        for (name, expected) in [
+            ("store", SchemaProbeResult::Schema),
+            ("tableless", SchemaProbeResult::NoSchema),
+        ] {
+            let path = root.join(&format!("{name}.db"));
+            let wal = root.join(&format!("{name}.db-wal"));
+            if name == "store" {
+                drop(crate::Store::open_writer(&path).unwrap());
+            }
+            Connection::open(&path)
+                .unwrap()
+                .execute_batch("PRAGMA journal_mode=DELETE; CREATE TABLE fixture(x); DROP TABLE fixture;")
+                .unwrap();
+            assert_eq!(std::fs::read(&path).unwrap()[18..20], [1, 1], "fixture {name}");
+            assert!(!wal.exists(), "fixture {name}");
+            let actual = probe_schema(&path);
+            let header = std::fs::read(&path).unwrap()[18..20].to_vec();
+            if actual != expected || header != [1, 1] || wal.exists() {
+                failures.push((name, actual, header, wal.exists()));
+            }
+        }
+        assert!(failures.is_empty(), "(fixture, probe, header 18..20, -wal exists): {failures:?}");
+    }
+
+    #[test]
     fn zit_a_tableless_sqlite_file_is_no_schema() {
         let root = TestDir::new("probe-tableless");
         let path = root.join("fixture.db");
