@@ -81,6 +81,7 @@ fn try_acquire_writer_lock_in_keeps_a_named_folder_alias_holder_but_replaces_a_c
             pid,
             mode: "test".into(),
             started_at: 1,
+            state_dir: None,
             ready: None,
             root: Some(recorded_root.to_str().unwrap().into()),
             dir_id: Some("9:9".into()),
