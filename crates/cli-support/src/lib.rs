@@ -18,6 +18,7 @@ mod command_help_row;
 mod command_state_dir;
 mod commander_help_item;
 mod effective_home;
+pub use ::server_host::control::process_fault_log;
 mod plain_colors;
 mod program_help;
 mod savings_request_env;
