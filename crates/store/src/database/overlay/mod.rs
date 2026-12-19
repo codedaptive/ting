@@ -108,6 +108,7 @@ mod parked_base_references;
 mod pending_in_place;
 mod replaced_of;
 mod require_current_pin;
+mod shadow_cache;
 mod shadow_with_paths;
 mod shadowed_paths;
 mod shadowed_reads;
@@ -330,6 +331,8 @@ mod parked_base_references_tests;
 mod pending_in_place_tests;
 #[cfg(test)]
 mod require_current_pin_tests;
+#[cfg(test)]
+mod shadow_cache_tests;
 #[cfg(test)]
 mod shadow_with_paths_tests;
 #[cfg(test)]
