@@ -2,7 +2,7 @@
 use std::sync::Arc;
 
 use ::shared::test_repo::TempDir;
-use super::{PinnedOpener, PinnedOpenerDeps};
+use super::{PinnedOpenFailure, PinnedOpener, PinnedOpenerDeps};
 
 #[path = "fake_deps_tests.rs"]
 mod fake;
@@ -18,7 +18,7 @@ fn zut_an_opener_drives_its_deps_through_every_method() {
     indexed(&failing);
     let deps = Arc::new(FakeDeps::new(vec![held.clone(), failing.clone(), gone.clone()]));
     deps.already_open.lock().unwrap().insert(held);
-    deps.results.lock().unwrap().insert(failing.clone(), Err("refused".into()));
+    deps.results.lock().unwrap().insert(failing.clone(), Err(PinnedOpenFailure::Failed("refused".into())));
     PinnedOpener::new(deps.clone()).pass();
     assert_eq!(*deps.opens.lock().unwrap(), vec![failing.clone()]);
     assert_eq!(*deps.logs.lock().unwrap(), vec![
