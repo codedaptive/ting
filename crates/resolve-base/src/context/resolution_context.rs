@@ -43,6 +43,13 @@ pub trait ResolutionContext {
     fn get_node_by_id(&self, id: &str) -> Option<Node>;
     /// The indexed files, sorted.
     fn get_all_files(&self) -> Vec<String>;
+    fn get_nodes_by_language_and_kind(&self, language: Language, kind: NodeKind) -> Vec<Node> {
+        self.get_all_files()
+            .into_iter()
+            .flat_map(|file| self.get_nodes_in_file(&file))
+            .filter(|node| node.language == language && node.kind == kind)
+            .collect()
+    }
     /// Whether any indexed file holds a COBOL module node (fork cics.ts:61-65). The default reads `get_all_files`,
     /// then each file's nodes in turn until one holds a COBOL module; `MemoryContext` keeps it.
     /// `StoreContext` answers false from the file records when no indexed file is COBOL, and otherwise reads the

@@ -1,12 +1,4 @@
 // codechi:test rit
-//! Sibling tests of `objc_candidates` (fork `buildObjcMap`, swift-objc.ts 50–53 and 76–142): the indexed Objective-C
-//! methods under each Swift base name their selector bridges to, without the selector's own bare name or a generic
-//! Cocoa name. Candidates are ordered by file path then start line, stably on ties. Each lookup enumerates methods;
-//! the map is reused only when the ordered snapshot matches, and `clear_caches` empties it. The fork instead caches
-//! once per context in a `WeakMap`. These tests inspect the port's cache directly.
-//!
-//! Objective-C is not extracted by the kernel: every Objective-C method here is a hand-made `Language::Objc` node, on a
-//! line its file's text has.
 
 use std::collections::BTreeMap;
 
@@ -37,7 +29,6 @@ fn ids(nodes: Vec<Node>) -> Vec<String> {
     nodes.into_iter().map(|n| n.id).collect()
 }
 
-/// A candidate list no real selector produces, written into the cached map to see whether a lookup rebuilt it.
 fn plant_sentinel(framework: &SwiftObjcFramework) -> Node {
     let sentinel = objc("zzSentinelWithKey:", "Sources/Sentinel.m", 1);
     framework.objc_cache.lock().unwrap().1.insert("zzSentinel".into(), vec![sentinel.clone()]);
@@ -178,7 +169,6 @@ fn a_repeat_lookup_on_the_same_context_reuses_the_built_map() {
 
 #[test]
 fn a_lookup_on_another_context_replaces_the_map_and_answers_by_its_own_nodes() {
-    // Same file name, the method on another line, so the node IDs differ.
     let first = objc("play:", "Sources/A.m", 3);
     let second = objc("play:", "Sources/A.m", 1);
     let one = ctx(&[("Sources/A.m", "@implementation A\n\n- (void)play:(id)s { }\n")], std::slice::from_ref(&first));
