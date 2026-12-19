@@ -5,6 +5,8 @@ use std::sync::Arc;
 
 pub struct CliCommandCall<'a> {
     pub request: &'a CliCommandRequest,
+    pub deadline: crate::deadline::Deadline,
+    pub not_read_in_time: Vec<&'static str>,
     pub index_root: PathBuf,
     pub layer_state: Option<LayerState>,
     pub queue_place: Option<QueuePlace>,
