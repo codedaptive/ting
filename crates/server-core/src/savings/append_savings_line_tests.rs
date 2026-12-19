@@ -1,5 +1,6 @@
 // codechi:test zit
-use super::{append_savings_line, append_savings_line::append_bounded};
+use super::{append_savings_line, append_savings_line::LOG_NAMES};
+use host_lock::log_file::append_bounded;
 use shared::test_support::TempDir;
 use std::fs;
 
@@ -14,7 +15,7 @@ fn rotates_only_past_the_bound_and_replaces_previous_backup() {
     assert_eq!(std::os::unix::fs::PermissionsExt::mode(&log.metadata().unwrap().permissions()) & 0o777, 0o600);
     fs::write(&backup, "old").unwrap();
     for (line, current, older) in [("b\n", "a\nb\n", "old"), ("c\n", "c\n", "a\nb\n")] {
-        append_bounded(&dir, line, 4).unwrap();
+        append_bounded(&dir, LOG_NAMES, line, 4).unwrap();
         assert_eq!(fs::read_to_string(&log).unwrap(), current);
         assert_eq!(fs::read_to_string(&backup).unwrap(), older);
     }

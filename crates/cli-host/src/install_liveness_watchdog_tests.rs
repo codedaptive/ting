@@ -1,16 +1,19 @@
 // codechi:test rit
 use super::install_liveness_watchdog;
 use ::cli_support::ServeEnv;
+use ::host_lock::fault_log::RecordingFaultLog;
+use std::sync::Arc;
 
 #[test]
 fn opted_out_starts_nothing_and_otherwise_starts_one() {
+    let state = std::path::Path::new("/state");
+    let faults = Arc::new(RecordingFaultLog::default());
     let off = ServeEnv {
         no_watchdog: Some("1".into()),
         ..ServeEnv::default()
     };
-    assert!(!install_liveness_watchdog(&off, || panic!(
+    assert!(!install_liveness_watchdog(&off, state, faults.clone(), || panic!(
         "beat while opted out"
     )));
-    // A heartbeat that never stalls: the 60 s watchdog never fires in this test process.
-    assert!(install_liveness_watchdog(&ServeEnv::default(), || {}));
+    assert!(install_liveness_watchdog(&ServeEnv::default(), state, faults, || {}));
 }

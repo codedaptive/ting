@@ -1,7 +1,8 @@
 use super::seed_worktree_index::seed_worktree_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use ::server_core::protocol::ErrorCode;
-use super::Session;
+use super::stale_guidance::stale_guidance;
+use super::{CallReadiness, Session};
 use crate::builder::BuilderFreshSync;
 use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::ToolCall;
@@ -22,6 +23,7 @@ impl Session {
         cli_index_root: Option<&Path>,
         cli_folder: Option<&str>,
         hold_folder: Option<&str>,
+        readiness: &mut CallReadiness,
         savings: &dyn SavingsSession,
     ) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
@@ -56,9 +58,9 @@ impl Session {
                 let note = match cli_index_root {
                     Some(root) => {
                         let root_anchor = resolve_repo_anchor(root);
-                        seed_worktree_index_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder)
+                        seed_worktree_index_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder, readiness)
                     }
-                    None => seed_worktree_index(&self.engine, &project_path, anchor),
+                    None => seed_worktree_index(&self.engine, &project_path, anchor, readiness),
                 };
                 if let Some(note) = note {
                     ToolResult::text(note)
@@ -85,8 +87,15 @@ impl Session {
                         Some(root) => session.with_cli_index_root(root).with_cli_folder(cli_folder),
                         None => session,
                     };
-                    tool.call_in_session(&call, &session)
-                        .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?
+                    let answer = tool.call_in_session(&call, &session)
+                        .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?;
+                    if answer.content.iter().any(|item| stale_guidance(&item.text)) {
+                        let root = cli_index_root.map(Path::to_owned).or_else(|| {
+                            ::server_core::anchor::select_index_root_for_call(&call.project_path, self.engine.builder.is_some())
+                        });
+                        *readiness = CallReadiness::CatchingUp(root.unwrap_or(call.project_path));
+                    }
+                    answer
                 }
             }
         };
