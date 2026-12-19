@@ -8,7 +8,7 @@ use super::parse_context_command::{parse_context_command, FAILURE};
 use crate::nav_commands::support::{nav_error, warn_rebuild_in_progress};
 use ::cli_support::{write_partial_index_sign, GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use ::store::StateRead;
 use ::tool_support::completeness::stale_files;
 use ::tool_support::folder::is_partial_index;
@@ -33,8 +33,8 @@ impl CliCommand for ContextCliCommand {
         }
     }
 
-    fn asks_for_json(&self, args: &[String]) -> bool {
-        context_asks_for_json(args)
+    fn asks_for_json(&self, request: &CliCommandRequest) -> bool {
+        context_asks_for_json(&request.args)
     }
 }
 
