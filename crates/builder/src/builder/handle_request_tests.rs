@@ -114,6 +114,40 @@ fn s139_lock_unavailable_reply_keeps_error_name() {
     assert_eq!((answer.error.as_deref(), answer.error_name.as_deref()), (Some("held"), Some("LockUnavailableError")));
 }
 
+#[cfg(unix)]
+#[test]
+fn a_sync_of_a_root_another_process_holds_fails_naming_the_holder_never_as_synced() {
+    use super::hold_key::HoldKey;
+    use ::host_lock::writer::{writer_pid_path, WRITER_LOCK_FILE};
+    let holder = std::os::unix::process::parent_id();
+    let recorded_root = ::repo_state::git::temp_dir("handle-request-foreign-recorded");
+    let lock = writer_pid_path(&recorded_root, WRITER_LOCK_FILE);
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, format!("{{\"pid\":{holder},\"mode\":\"builder\",\"startedAt\":1}}\n")).unwrap();
+    let unrecorded_root = ::repo_state::git::temp_dir("handle-request-foreign-unrecorded");
+    let rows = [
+        (recorded_root.to_path_buf(), format!("Ting writer lock held by PID {holder} (builder mode).")),
+        (unrecorded_root.to_path_buf(), "Ting writer lock held by another process.".to_string()),
+    ];
+    for (id, (root, names)) in (1..).zip(rows) {
+        let (shared, recorded) = idle_shared(&format!("handle-request-foreign-{id}"));
+        let mut foreign = Hold::opening(1);
+        foreign.phase = HoldPhase::Foreign { next_try: std::time::Instant::now() };
+        shared.lock().holds.insert(HoldKey::of(&root, None), foreign);
+
+        handle_request(&shared, BuilderRequest::Sync { id, root: root.to_string_lossy().into_owned(), folder: None });
+
+        let answer = last_reply(&recorded.sent.all());
+        let line = BuilderToServer::Reply(answer.clone()).to_line();
+        let wire: BuilderReply = serde_json::from_str(&line).expect("the reply reads back from its line");
+        assert_eq!(wire, answer, "{line}");
+        assert_eq!((wire.id, wire.ok, wire.result), (id, false, None), "{line}");
+        assert_eq!(wire.error_name.as_deref(), Some("LockUnavailableError"), "{line}");
+        assert!(wire.error.as_deref().is_some_and(|m| m.starts_with(&names)), "{line}");
+        assert!(recorded.jobs.all().iter().all(|l| !l.contains("job start sync")), "{line}");
+    }
+}
+
 mod integration {
     use super::*;
 
