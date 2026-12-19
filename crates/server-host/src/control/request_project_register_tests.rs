@@ -41,7 +41,7 @@ mod integration {
         for (name, reply, expected) in rows {
             let tmp = TempDir::new("request-project-register");
             let server = scripted_server(&tmp.path, reply);
-            let got = request_project_register(&tmp.path, Path::new("/wt"), "/repo", ProjectKind::Overlay);
+            let got = request_project_register(&tmp.path, Path::new("/wt"), "/repo", ProjectKind::Overlay, None);
             assert_eq!(got, expected, "{name}");
             let (hello, sent) = server.join().unwrap();
             assert_eq!(hello["control"], json!(1), "{name}");
