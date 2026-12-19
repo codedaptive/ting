@@ -1,22 +1,3 @@
-//! Engine: incremental sync of an index with its tree, from the fork's `ExtractionOrchestrator.sync` and its
-//! helpers (`src/extraction/index.ts`). Whole-tree syncs (`sync_repo`) heal wiped zero-node rows before loading
-//! tracked records, and a fold (`fold_start`) heals them before its sync. Reconciles of the whole tree or the paths a change set names (`sync_paths`) pre-filter by size
-//! and nonzero whole-ms mtime, then compare content hashes; a matching hash under a new stat refreshes only the stat.
-//! Tracked grammar-load failures bypass both shortcuts and are re-extracted even when their bytes match.
-//! Removed files' rows are deleted and
-//! other files' edges into them resurrected as references; added and modified files are extracted and written with
-//! the cold build's pieces, other files' edges into them moved onto the new nodes, each file's old rows deleted in
-//! the transaction that writes its new ones; the changed files' pending references are resolved with the cold
-//! build's resolution step, then other files' edges into names whose definitions the sync added or removed, and the
-//! parked references under those names, are reopened, and every reference still pending is resolved; the search
-//! sidecar gets one batch after the store's commits. The status counts share one tracked-first,
-//! full-content scan without index-record writes or healing (SQLite may still create WAL/shared-memory files).
-//! `changes_since_index` shares pending work per lexically resolved root within the first caller's time bound;
-//! `count_changes_since_index` runs inline on the caller's thread and reader without a bound or worker slot.
-//! `end_freshness_measurements` requests stop for all live workers, then joins each with no total time bound.
-//! Discovery absence counts a tracked file as removed; a file lost between discovery and reading is skipped for
-//! that count, unlike per-path reconciliation.
-
 mod check_synthesis;
 mod classify_path;
 mod close_index_state;
@@ -55,9 +36,6 @@ mod replace_bundles;
 mod replacement_report;
 mod resurrect_stale_resolution_edges;
 mod run_sync;
-mod scope_digest;
-mod scope_verdict;
-mod scope_verdict_of;
 mod summed_resolution;
 mod sweep_step;
 mod sync_framework_names;
@@ -81,8 +59,8 @@ pub(crate) use delta_opens_synthesis::delta_opens_synthesis;
 pub(crate) use heal_zero_node_rows::heal_zero_node_rows;
 pub(crate) use rebind_step::{RETRY_PER_MODULE_CEILING, RETRY_PER_NAME_CEILING};
 pub(crate) use resurrect_stale_resolution_edges::resurrect_stale_resolution_edges;
-pub(crate) use scope_digest::scope_digest;
-pub use scope_verdict::ScopeVerdict;
+pub(crate) use ::repo_state::scope_digest;
+pub use ::repo_state::ScopeVerdict;
 pub use sync_paths::sync_paths;
 pub(crate) use sync_paths_counted::sync_paths_counted;
 pub use sync_repo::sync_repo;
@@ -155,8 +133,6 @@ mod remove_tracked_tests;
 mod replace_bundles_tests;
 #[cfg(test)]
 mod run_sync_tests;
-#[cfg(test)]
-mod scope_digest_tests;
 #[cfg(test)]
 mod summed_resolution_tests;
 #[cfg(test)]
