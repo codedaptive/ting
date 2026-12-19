@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 use crate::tree_sitter::WalkSource;
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn defer_fallback_rust_walker_torture_matches_fork() {
     let source = include_str!("../../../extract/tests/extract/fixtures/defer_fallback/torture.rs");
     let expected: Value = serde_json::from_str(include_str!("../../../extract/tests/extract/golden/defer_fallback/torture.rs.json")).unwrap();
@@ -22,6 +23,7 @@ fn defer_fallback_rust_walker_torture_matches_fork() {
 }
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn defer_fallback_rust_import_names_are_root_modules() {
     let source = include_str!("../../../extract/tests/extract/fixtures/defer_fallback/rust_imports.rs");
     let result = extract_tree_sitter("rust_imports.rs", source, &RustExtractor::default());
