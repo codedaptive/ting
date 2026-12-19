@@ -92,9 +92,9 @@ fn zut_sync_now_counts_the_files_the_sync_added_modified_or_removed() {
 
 #[test]
 fn zut_sync_now_records_a_queue_place_only_for_not_held() {
-    let queued = Some(QueuePlace::Queued { jobs_ahead: 2 });
+    let queued = Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 });
     for (case, error, queue_place, expected) in [
-        ("queued", WatchSyncError::NotHeld("x".into()), queued.clone(), Some(QueuePlace::Queued { jobs_ahead: 2 })),
+        ("queued", WatchSyncError::NotHeld("x".into()), queued.clone(), Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 })),
         ("running", WatchSyncError::NotHeld("x".into()), Some(QueuePlace::Running), Some(QueuePlace::Running)),
         ("absent", WatchSyncError::NotHeld("x".into()), Some(QueuePlace::NotQueued), None),
         ("not queued", WatchSyncError::NotHeld("x".into()), None, None),

@@ -58,7 +58,7 @@ fn zut_sync_answer_replies_for_each_builder_outcome() {
         ("a root another process owns", Some(Ok(None)), None, Err((ErrorCode::InternalError, "held by PID 7".into(), Some("LockUnavailableError")))),
         ("not held, absent", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), None, Ok(json!({"routed":false,"reason":"root is absent"}))),
         ("not held, other writer", Some(Err(WatchSyncError::NotHeld("held by another writer".into()))), None, Ok(json!({"routed":false,"reason":"held by another writer"}))),
-        ("not held, queued", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), Some(QueuePlace::Queued { jobs_ahead: 1 }), Ok(json!({"routed":true,"result":{"building":true,"queuePlace":1}}))),
+        ("not held, queued", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), Some(QueuePlace::Queued { jobs_ahead: 1, cold_builds_ahead: 0 }), Ok(json!({"routed":true,"result":{"building":true,"queuePlace":1}}))),
         ("not held, running", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), Some(QueuePlace::Running), Ok(json!({"routed":true,"result":{"building":true}}))),
         ("a held lock", Some(Err(WatchSyncError::LockUnavailable("held".into()))), None, Err((ErrorCode::InternalError, "held".into(), Some("LockUnavailableError")))),
         ("a failure", Some(Err(WatchSyncError::Failed("boom".into()))), None, Err((ErrorCode::InternalError, "boom".into(), Some("Error")))),

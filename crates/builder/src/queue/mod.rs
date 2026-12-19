@@ -36,6 +36,7 @@ mod builder_queue_hold_also_root;
 mod builder_queue_intake;
 mod builder_queue_is_idle;
 mod builder_queue_jobs_ahead;
+mod builder_queue_cold_builds_ahead;
 mod builder_queue_kit_call;
 mod builder_queue_lease;
 mod builder_queue_open;
@@ -52,6 +53,7 @@ mod job_kind;
 mod job_kind_is_cold;
 mod job_kind_is_maintenance;
 mod jobs_ahead;
+mod cold_builds_ahead;
 mod kit_job;
 mod maintenance_blocked;
 #[cfg(test)]
@@ -161,6 +163,8 @@ mod job_kind_is_cold_tests;
 mod job_kind_is_maintenance_tests;
 #[cfg(test)]
 mod jobs_ahead_tests;
+#[cfg(test)]
+mod cold_builds_ahead_tests;
 #[cfg(test)]
 mod job_kind_tests;
 #[cfg(test)]
