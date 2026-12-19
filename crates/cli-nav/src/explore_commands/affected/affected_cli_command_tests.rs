@@ -27,7 +27,7 @@ mod integration {
             stdin: Some(input.to_string()),
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = AffectedCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
+        let answer = AffectedCliCommand.answer(&CliCommandCall { deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 
