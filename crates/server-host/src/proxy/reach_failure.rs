@@ -9,6 +9,7 @@ pub enum ReachFailure {
     OlderAfterStart { socket: PathBuf, theirs: String, ours: String },
     StartRefused { state_dir: PathBuf, older: Option<String>, ours: String },
     PortHeld { port: u16 },
+    PortHeldByOther { port: u16 },
     CannotCheck { reason: String },
     StartFailed { error: std::io::Error },
     NoAnswer { log_file: PathBuf, waited: Duration },

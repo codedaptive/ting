@@ -4,7 +4,7 @@ use std::time::Duration;
 
 #[test]
 fn each_failure_reads_as_one_sentence_naming_what_was_found() {
-    let rows: [(ReachFailure, &str); 9] = [
+    let rows: [(ReachFailure, &str); 10] = [
         (
             ReachFailure::NoSocketPath { state_dir: "/s".into() },
             "cannot reach or start the Ting server: the state directory /s cannot be read, so it names no \
@@ -29,6 +29,11 @@ fn each_failure_reads_as_one_sentence_naming_what_was_found() {
         (
             ReachFailure::StartRefused { state_dir: "/s".into(), older: None, ours: "1.0.0".into() },
             "cannot reach or start the Ting server: no server answered in /s, and starting one was not allowed.",
+        ),
+        (
+            ReachFailure::PortHeldByOther { port: 63091 },
+            "cannot reach or start the Ting server: port 63091 is held by a process that does not answer as a \
+             Ting server; nothing started.",
         ),
         (
             ReachFailure::StartFailed { error: std::io::Error::other("no binary") },
