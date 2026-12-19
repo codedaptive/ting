@@ -1,3 +1,4 @@
+use super::watched_with_nothing_pending::watched_with_nothing_pending;
 use super::{sync_files_changed, BuilderFreshSync, ProjectBuilder};
 use ::builder::PathsSync;
 use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace, QueuePlace};
@@ -18,6 +19,10 @@ impl FreshSync for BuilderFreshSync {
 
     fn queued_place(&self) -> Option<QueuePlace> {
         self.queued.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    fn nothing_pending(&self, root: &Path) -> bool {
+        watched_with_nothing_pending(self.builder.freshness_in(root, self.folder.as_deref()).as_ref())
     }
 
     fn sync_within(&self, root: &Path, within: Duration) -> Result<usize, FreshSyncError> {
