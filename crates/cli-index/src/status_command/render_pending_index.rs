@@ -16,6 +16,7 @@ pub(super) fn render_pending_index(
     out: &mut Vec<u8>,
 ) -> io::Result<()> {
     let c = &g.colors;
+    let older = matches!(layer, Some((LayerState::OlderFormat, _)));
     if json {
         let mut report = json!({
             "initialized": true,
@@ -23,6 +24,9 @@ pub(super) fn render_pending_index(
             "projectPath": root.display().to_string(),
             "indexPath": index_path.display().to_string(),
         });
+        if older {
+            report["indexJob"] = json!("olderFormat");
+        }
         if layer.is_none() {
             report["indexJob"] = json!("rebuildingOrRemoving");
             report["completeness"] = completeness_json(&incomplete_index());
@@ -31,6 +35,9 @@ pub(super) fn render_pending_index(
     } else {
         writeln!(out, "\n{}\n", c.paint(c.bold, "Ting Status"))?;
         writeln!(out, "{} {}", c.paint(c.cyan, "Project:"), root.display())?;
+        if older {
+            return log_message(out, g, c.yellow, g.warn, "older format: rebuilt on the next open");
+        }
         if layer.is_none() {
             log_message(out, g, c.yellow, g.warn,
                 "Index is being rebuilt or removed: incomplete-index until that job finishes")?;
