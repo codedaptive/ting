@@ -1,7 +1,4 @@
 // codechi:test rit
-//! `files --json` (SPEC-ting-server rule 53): one object, two-space indent, whose `files` list holds the fork's
-//! entries (`codegraph.ts:2008-2023`), `{path, isTest, language, nodeCount, size, errors}` per file in the given order,
-//! each error `{severity, code, message, line}` with the undefined ones left out; then the members given, in order.
 
 use super::print_files_json;
 use ::shared::ExtractionError;
@@ -46,8 +43,8 @@ fn each_file_is_its_path_is_test_language_count_size_and_errors_in_order() {
     });
     assert_eq!(
         print(&records, members),
-        "{\n  \"files\": [\n    {\n      \"path\": \"z.ts\",\n      \"isTest\": false,\n      \"language\": \"typescript\",\n      \"nodeCount\": 2,\n      \"size\": 100,\n      \"errors\": []\n    },\n    \
-         {\n      \"path\": \"b.py\",\n      \"isTest\": false,\n      \"language\": \"python\",\n      \"nodeCount\": 0,\n      \"size\": 42,\n      \"errors\": [\n        \
+        "{\n  \"files\": [\n    {\n      \"path\": \"z.ts\",\n      \"isTest\": false,\n      \"readsEnv\": null,\n      \"language\": \"typescript\",\n      \"nodeCount\": 2,\n      \"size\": 100,\n      \"errors\": []\n    },\n    \
+         {\n      \"path\": \"b.py\",\n      \"isTest\": false,\n      \"readsEnv\": null,\n      \"language\": \"python\",\n      \"nodeCount\": 0,\n      \"size\": 42,\n      \"errors\": [\n        \
          {\n          \"severity\": \"error\",\n          \"code\": \"parse\",\n          \"message\": \"unexpected token\",\n          \"line\": 7\n        },\n        \
          {\n          \"severity\": \"warning\",\n          \"message\": \"skipped\"\n        }\n      ]\n    }\n  ],\n  \
          \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \
@@ -62,6 +59,26 @@ fn golden_test_path_is_marked_as_test() {
     let records = [file_record("packages/kits/QueueKit/python/tests/test_conformance.py", Language::Python, 0)];
     assert_eq!(
         print(&records, json!({"indexState": []})),
-        "{\n  \"files\": [\n    {\n      \"path\": \"packages/kits/QueueKit/python/tests/test_conformance.py\",\n      \"isTest\": true,\n      \"language\": \"python\",\n      \"nodeCount\": 0,\n      \"size\": 100,\n      \"errors\": []\n    }\n  ],\n  \"indexState\": []\n}\n"
+        "{\n  \"files\": [\n    {\n      \"path\": \"packages/kits/QueueKit/python/tests/test_conformance.py\",\n      \"isTest\": true,\n      \"readsEnv\": null,\n      \"language\": \"python\",\n      \"nodeCount\": 0,\n      \"size\": 100,\n      \"errors\": []\n    }\n  ],\n  \"indexState\": []\n}\n"
     );
+}
+
+#[test]
+fn reads_env_is_true_false_or_null_beside_is_test() {
+    let rows = [
+        ("src/config.rs", Language::Rust, "rust", Some(true), "true"),
+        ("src/pure.rs", Language::Rust, "rust", Some(false), "false"),
+        ("lib/a.rb", Language::Ruby, "ruby", None, "null"),
+    ];
+    for (path, language, name, reads_env, shown) in rows {
+        let mut record = file_record(path, language, 1);
+        record.reads_env = reads_env;
+        assert_eq!(
+            print(&[record], json!({})),
+            format!(
+                "{{\n  \"files\": [\n    {{\n      \"path\": \"{path}\",\n      \"isTest\": false,\n      \"readsEnv\": {shown},\n      \"language\": \"{name}\",\n      \"nodeCount\": 1,\n      \"size\": 100,\n      \"errors\": []\n    }}\n  ]\n}}\n"
+            ),
+            "{path}"
+        );
+    }
 }
