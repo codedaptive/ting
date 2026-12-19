@@ -11,6 +11,8 @@ mod judge_root;
 mod judged_worktree;
 mod drop_marker;
 mod layer_path;
+mod layers_dir;
+mod list_project_layers;
 mod list_registered_projects;
 mod merge_layer;
 mod merge_record;
@@ -59,6 +61,8 @@ pub use judge_root::judge_root;
 pub(crate) use create_private_dir::create_private_dir;
 pub(crate) use drop_marker::drop_marker;
 pub use layer_path::layer_path;
+pub(crate) use layers_dir::layers_dir;
+pub(crate) use list_project_layers::list_project_layers;
 pub use list_registered_projects::list_registered_projects;
 pub use merge_record::merge_record;
 pub use next_pause::next_pause;
@@ -101,6 +105,8 @@ mod is_stale_record_lock_tests;
 mod drop_marker_tests;
 #[cfg(test)]
 mod layer_path_tests;
+#[cfg(test)]
+mod layers_dir_tests;
 #[cfg(test)]
 mod list_registered_projects_tests;
 #[cfg(test)]

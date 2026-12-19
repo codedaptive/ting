@@ -2,7 +2,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use super::catch_job_panic::catch_job_panic;
+use super::catch_up_layers_after::catch_up_layers_after;
+use super::catch_up_layers_owed::catch_up_layers_owed;
 use super::finish_job::finish_job;
+use super::finish_route::finish_route;
+use super::hold_key::HoldKey;
 use super::job_clock::JobClock;
 use super::job_deadline::job_deadline;
 use super::push_queue_places::push_queue_places;
@@ -67,21 +71,29 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             if cancel.load(Ordering::Acquire) { Ok(None) } else { run_job(&shared, &job) }
         });
         let stopped = shared.lock().job_clocks.remove(&job.id).and_then(|clock| clock.stop);
+        let key = HoldKey { root: job.root.clone(), folder: job.folder.clone() };
         let error = if stopped.is_some() {
             stopped.clone()
         } else if cancel.load(Ordering::Acquire) {
             Some("cancelled by overlay registration".to_string())
         } else {
             outcome.as_ref().err().and_then(|error| {
-                let key = super::hold_key::HoldKey { root: job.root.clone(), folder: job.folder.clone() };
                 (!shared.lock().base_moving.contains(&key)).then(|| error.message().to_string())
             })
         };
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
         state = shared.lock();
+        let owed = catch_up_layers_owed(
+            &finish_route(stopped.is_some(), state.cancelled(&job.id), state.base_moving.contains(&key), job.kind),
+            outcome.is_ok(),
+        );
         let notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
+        if owed {
+            drop(state);
+            catch_up_layers_after(&shared, &job);
+            state = shared.lock();
+        }
         if stopped.is_none() && cancel.load(Ordering::Acquire) {
-            let key = super::hold_key::HoldKey { root: job.root, folder: job.folder };
             state.dropping.insert(key.clone());
             drop(state);
             super::discard_cancelled::discard_cancelled(&shared, &key);

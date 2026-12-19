@@ -69,6 +69,10 @@ mod build_progress;
 mod build_progress_from;
 mod build_outcome;
 mod catch_up_layer;
+mod catch_up_layers_after;
+mod catch_up_layers_owed;
+#[cfg(test)]
+mod catch_up_layers_owed_tests;
 mod catch_up_outcome;
 mod catch_up_owed_after;
 mod catch_up_start;
@@ -145,6 +149,9 @@ mod layer_state_of;
 mod layer_state_of_tests;
 #[cfg(test)]
 mod layer_state_tests;
+mod layers_to_catch_up;
+#[cfg(test)]
+mod layers_to_catch_up_tests;
 mod lock_unavailable;
 mod maintenance;
 mod nearest_root;
