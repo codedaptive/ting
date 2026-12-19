@@ -6,6 +6,7 @@
 //! transactions through `Storage::transaction`.
 
 mod admit_writer_sidecar;
+mod base_doc_rows;
 mod batch_op;
 mod check_begin_meta;
 mod check_sidecar_version;
@@ -43,13 +44,15 @@ mod writer_handles;
 mod writer_handles_open_delta;
 pub use search_writer::SearchWriter;
 #[cfg(test)]
+mod base_doc_rows_tests;
+#[cfg(test)]
 mod check_begin_meta_tests;
 #[cfg(test)]
-mod run_in_transaction_tests;
+mod integration;
 #[cfg(test)]
 mod open_writer_handles_tests;
 #[cfg(test)]
-mod integration;
+mod run_in_transaction_tests;
 #[cfg(test)]
 mod search_writer_abort_tests;
 #[cfg(test)]
@@ -80,5 +83,3 @@ mod search_writer_stamp_tests;
 mod search_writer_stamped_tests;
 #[cfg(test)]
 mod unique_nodes_tests;
-#[cfg(test)]
-mod write_base_tables_tests;

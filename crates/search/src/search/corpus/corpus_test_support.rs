@@ -27,6 +27,10 @@ use ::shared::Node;
 use ::shared::NodeKind;
 
 /// A function node `id` named `name` in `file`, with qualified name `file::name` and no docstring or signature.
+pub(super) fn tokens(text: &str) -> Vec<String> {
+    text.split(' ').map(str::to_string).collect()
+}
+
 pub(super) fn node(id: &str, name: &str, file: &str) -> Node {
     Node {
         id: id.into(),
@@ -79,11 +83,7 @@ fn legacy_schema(version: i32) -> SchemaDeclaration {
         Col::int("tier"),
     ];
     let tables = vec![
-        TableDeclaration::new(
-            "search_terms",
-            vec![Col::text("term")],
-            vec!["term".into()],
-        ),
+        TableDeclaration::new("search_terms", vec![Col::text("term")], vec!["term".into()]),
         TableDeclaration::new("search_docs", docs, vec!["node_id".into()]),
         TableDeclaration::new("search_meta", meta, vec!["id".into()]),
     ];
