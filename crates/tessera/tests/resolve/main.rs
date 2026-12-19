@@ -111,6 +111,7 @@ mod python_import_chase_rits;
 mod python_module_global_rits;
 mod python_module_member_rits;
 mod python_ref_class_rits;
+mod python_submodule_import;
 mod razor_usings;
 mod re_export_chains;
 mod resolve_store_references;
