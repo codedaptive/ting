@@ -16,8 +16,8 @@ use super::sync_overlay::sync_overlay;
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
 use crate::engine::classify_path;
 use crate::{
-    files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions, NoSearchSink, SyncResult,
-    INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
+    files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions, NoSearchSink,
+    SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
 };
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{Revision, Vcs};
@@ -36,7 +36,12 @@ pub fn sync_current_overlay(
         return sync_overlay(handle, vcs, root, &base, options, &mut |_| {}, None);
     }
     let held = read_held_paths(handle, root);
-    let recorded = |key| handle.metadata(key).map_err(OverlayError::Store)?.ok_or(OverlayError::NoRevision);
+    let recorded = |key| {
+        handle
+            .metadata(key)
+            .map_err(OverlayError::Store)?
+            .ok_or(OverlayError::NoRevision)
+    };
     let from = Revision(recorded(INDEXED_AT_COMMIT_KEY)?);
     let digest = recorded(LAYER_SCOPE_DIGEST_KEY)?;
     let previous = indexed_dirty_paths(handle, &from.0)
@@ -48,16 +53,30 @@ pub fn sync_current_overlay(
             let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
             let (mut changes, kept) = named_path_changes(named, &previous, &dirty, &on_disk);
             let targets: BTreeSet<&str> = named.iter().map(String::as_str).collect();
-            changes.changed.extend(links_into(vcs, root, &targets, &on_disk).map_err(OverlayError::Vcs)?);
+            changes
+                .changed
+                .extend(links_into(vcs, root, &targets, &on_disk).map_err(OverlayError::Vcs)?);
             let checkpoint = serde_json::json!({"commit": from.0, "paths": kept}).to_string();
-            let candidates = named.iter().filter(|p| held.contains(*p)).cloned().collect();
-            (changes, dirty.into_iter().collect(), Revision(from.0.clone()), checkpoint, candidates)
+            let candidates = named
+                .iter()
+                .filter(|p| held.contains(*p))
+                .cloned()
+                .collect();
+            (
+                changes,
+                dirty.into_iter().collect(),
+                Revision(from.0.clone()),
+                checkpoint,
+                candidates,
+            )
         }
         None => {
             let (mut changes, head, checkpoint) =
                 overlay_snapshot(vcs, root, &from, &on_disk).map_err(OverlayError::Vcs)?;
             let gone: BTreeSet<String> = changes.removed.iter().cloned().collect();
-            changes.changed.extend(held_or_recorded(previous, &held, &on_disk));
+            changes
+                .changed
+                .extend(held_or_recorded(previous, &held, &on_disk));
             (changes, gone, head, checkpoint, held)
         }
     };
@@ -76,7 +95,9 @@ pub fn sync_current_overlay(
         &candidates,
         &mut |p| handle.file_by_path(p),
         &mut |p| handle.base_file_hash(p),
-        &|p, hash, stat| classify_path(root, p, Some(hash), stat, false, true) == PathChange::Unchanged,
+        &|p, hash, stat| {
+            classify_path(root, p, Some(hash), stat, false, true) == PathChange::Unchanged
+        },
     )
     .map_err(OverlayError::Store)?;
     if !returning.is_empty() {
@@ -85,7 +106,7 @@ pub fn sync_current_overlay(
         changes.changed.retain(keep);
         changes.removed.retain(keep);
         begin().map_err(OverlayError::Store)?;
-        return_to_base(handle, &returning).map_err(OverlayError::Store)?;
+        return_to_base(handle, &returning, stamp).map_err(OverlayError::Store)?;
     }
     let sync_options = IndexOptions {
         scan: Some(project_scan_config(root, options.scan.as_ref())),
@@ -95,28 +116,51 @@ pub fn sync_current_overlay(
         files_per_batch: files_per_batch_or_cold(options.files_per_batch),
         ..options.clone()
     };
-    let result = sync_paths(root, handle, &changes, &sync_options, None, &mut NoSearchSink, &mut |_| {}, None)
-        .map_err(OverlayError::Store)?;
+    let result = sync_paths(
+        root,
+        handle,
+        &changes,
+        &sync_options,
+        None,
+        &mut NoSearchSink,
+        &mut |_| {},
+        None,
+    )
+    .map_err(OverlayError::Store)?;
     if result.success && !result.cancelled {
         let base_changed = returning.into_iter().collect();
-        refresh_layer(handle, root, stamp, &base_changed, &begin).map_err(OverlayError::Store)?;
+        refresh_layer(
+            handle,
+            root,
+            stamp,
+            &base_changed,
+            &|p| std::fs::read_to_string(root.join(p)).ok(),
+            &begin,
+        )
+        .map_err(OverlayError::Store)?;
         let metadata = [
             (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
             (INDEXED_DIRTY_PATHS_KEY, checkpoint.as_str()),
             (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
         ];
         if begun.get() {
-            handle.finish_index_job_removing(&StoreBatch::default(), &metadata, &[], stamp)
+            handle
+                .finish_index_job_removing(&StoreBatch::default(), &metadata, &[], stamp)
                 .map_err(OverlayError::Store)?;
         } else if head != from || recorded(INDEXED_DIRTY_PATHS_KEY)? != checkpoint {
-            handle.write_batch_with_metadata(&StoreBatch::default(), &metadata, stamp).map_err(OverlayError::Store)?;
+            handle
+                .write_batch_with_metadata(&StoreBatch::default(), &metadata, stamp)
+                .map_err(OverlayError::Store)?;
         }
     }
     Ok(result)
 }
 
 fn base_revision(handle: &Store) -> Result<Revision, OverlayError> {
-    let states = match handle.read_one_state(|_| Ok(())).map_err(OverlayError::Store)? {
+    let states = match handle
+        .read_one_state(|_| Ok(()))
+        .map_err(OverlayError::Store)?
+    {
         StateRead::Read { states, .. } => states,
         StateRead::Unsettled { .. } => return Err(OverlayError::BaseMoving),
     };

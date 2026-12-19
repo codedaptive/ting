@@ -18,8 +18,8 @@
 //! that count, unlike per-path reconciliation.
 
 mod check_synthesis;
-mod close_index_state;
 mod classify_path;
+mod close_index_state;
 mod definition_delta;
 mod definition_pairs;
 mod delta_opens_synthesis;
@@ -58,6 +58,8 @@ mod run_sync;
 mod scope_digest;
 mod scope_verdict;
 mod scope_verdict_of;
+mod summed_resolution;
+mod sweep_step;
 mod sync_framework_names;
 mod sync_paths;
 mod sync_paths_counted;
@@ -68,8 +70,6 @@ mod sync_result;
 mod sync_run;
 mod sync_run_cancelled;
 mod sync_run_synthesis_marks;
-mod summed_resolution;
-mod sweep_step;
 mod sync_scope;
 mod sync_synthesis_due;
 mod synthesis_marks;
@@ -77,17 +77,16 @@ pub(crate) use classify_path::classify_path;
 pub(crate) use close_index_state::close_index_state;
 pub(crate) use definition_delta::definition_delta;
 pub(crate) use definition_pairs::definition_pairs;
+pub(crate) use delta_opens_synthesis::delta_opens_synthesis;
 pub(crate) use heal_zero_node_rows::heal_zero_node_rows;
 pub(crate) use rebind_step::{RETRY_PER_MODULE_CEILING, RETRY_PER_NAME_CEILING};
 pub(crate) use resurrect_stale_resolution_edges::resurrect_stale_resolution_edges;
 pub(crate) use scope_digest::scope_digest;
-pub(crate) use sync_paths_counted::sync_paths_counted;
 pub use scope_verdict::ScopeVerdict;
 pub use sync_paths::sync_paths;
+pub(crate) use sync_paths_counted::sync_paths_counted;
 pub use sync_repo::sync_repo;
 pub use sync_result::SyncResult;
-#[cfg(any(test, feature = "test-support"))]
-pub mod engine_test_support;
 #[cfg(test)]
 mod check_synthesis_tests;
 #[cfg(test)]
@@ -102,6 +101,8 @@ mod definition_pairs_tests;
 mod delta_opens_synthesis_tests;
 #[cfg(test)]
 mod distinct_files_tests;
+#[cfg(any(test, feature = "test-support"))]
+pub mod engine_test_support;
 #[cfg(test)]
 mod finish_sync_tests;
 #[cfg(test)]
@@ -131,11 +132,11 @@ mod plan_rebind_tests;
 #[cfg(test)]
 mod prepare_replacement_tests;
 #[cfg(test)]
+mod reattach_edges_tests;
+#[cfg(test)]
 mod rebind_reopen_tests;
 #[cfg(test)]
 mod rebind_wanted_tests;
-#[cfg(test)]
-mod reattach_edges_tests;
 #[cfg(test)]
 mod reconcile_tests;
 #[cfg(test)]
@@ -157,11 +158,11 @@ mod run_sync_tests;
 #[cfg(test)]
 mod scope_digest_tests;
 #[cfg(test)]
+mod summed_resolution_tests;
+#[cfg(test)]
 mod sync_paths_tests;
 #[cfg(test)]
 mod sync_repo_tests;
-#[cfg(test)]
-mod summed_resolution_tests;
 #[cfg(test)]
 mod sync_run_cancelled_tests;
 
