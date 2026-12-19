@@ -84,7 +84,7 @@ pub(super) fn run_sync(
     let plan = reconcile(run.root, &scope.candidates, threads, window);
     if !run.cancelled() {
         mark.mark(!plan.restat.is_empty())?;
-        refresh_stats(run.store, &plan.restat)?;
+        refresh_stats(run.store, &plan.restat, run.indexed_at)?;
     }
     let changed: Vec<String> = plan.added.iter().chain(&plan.modified).cloned().collect();
     let mut result = SyncResult {
