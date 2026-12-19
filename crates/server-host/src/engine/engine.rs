@@ -12,6 +12,7 @@ pub struct Engine {
     pub registry: Arc<ToolRegistry>,
     pub projects: Arc<OpenProjects>,
     pub last_call: Arc<LastCall>,
+    pub fault_log: Option<Arc<dyn ::host_lock::fault_log::FaultLog>>,
     pub savings_dir: Option<PathBuf>,
     pub builder: Option<Arc<dyn ProjectBuilder>>,
     pub(crate) ensures_started: Arc<Mutex<HashSet<(PathBuf, Option<String>)>>>,
