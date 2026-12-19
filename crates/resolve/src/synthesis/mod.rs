@@ -9,7 +9,19 @@ mod max_callbacks_per_channel;
 mod go_implements;
 mod go_method_contains;
 mod layer_synthesis;
-mod layer_synthesis_writer;
+mod keeps_mock_edge;
+mod layer_held;
+mod layer_held_new;
+mod layer_reach;
+mod layer_synthesis_owed;
+mod layer_synthesis_result;
+mod layer_synthesis_unheld_inputs;
+mod layer_synthesis_unheld_inputs_key;
+mod pass_reach;
+mod reach_fn;
+mod scoped_resolution_context_new;
+mod scoped_synthesis_graph_reads;
+mod synthesize_through;
 mod refresh_layer_synthesis;
 mod refresh_synthesis;
 mod scoped_resolution_context;
@@ -51,7 +63,16 @@ pub use is_manual_mock_path::is_manual_mock_path;
 pub use make_line_at::make_line_at;
 pub use max_callbacks_per_channel::MAX_CALLBACKS_PER_CHANNEL;
 pub(crate) use layer_synthesis::layer_synthesis;
-pub use layer_synthesis_writer::LayerSynthesisWriter;
+pub(crate) use keeps_mock_edge::keeps_mock_edge;
+pub(crate) use layer_held::LayerHeld;
+pub(crate) use layer_reach::LayerReach;
+pub use layer_synthesis_owed::layer_synthesis_owed;
+pub(crate) use layer_synthesis_result::LayerSynthesis;
+pub use layer_synthesis_unheld_inputs::layer_synthesis_unheld_inputs;
+pub(crate) use layer_synthesis_unheld_inputs_key::LAYER_SYNTHESIS_UNHELD_INPUTS_KEY;
+pub(crate) use pass_reach::pass_reach;
+pub(crate) use reach_fn::ReachFn;
+pub(crate) use synthesize_through::synthesize_through;
 pub use refresh_layer_synthesis::refresh_layer_synthesis;
 pub use refresh_synthesis::refresh_synthesis;
 pub(crate) use scoped_resolution_context::ScopedResolutionContext;
@@ -109,3 +130,11 @@ mod layer_synthesis_tests;
 mod scoped_resolution_context_tests;
 #[cfg(test)]
 mod scoped_synthesis_graph_tests;
+#[cfg(test)]
+mod layer_synthesis_owed_tests;
+#[cfg(test)]
+mod keeps_mock_edge_tests;
+#[cfg(test)]
+mod layer_fixture_tests;
+#[cfg(test)]
+pub(crate) use layer_fixture_tests::{assert_layer_matches_full, Fixture};
