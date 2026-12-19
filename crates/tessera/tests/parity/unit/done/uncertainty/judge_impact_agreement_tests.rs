@@ -71,7 +71,12 @@ fn zut_judge_impact_agreement() {
         ("qualified reference marked, suspects not read", vec![qualified_reference("c", "fuzzy", Some(0.7), Some((0.7, true)))], false, None),
         ("qualified fuzzy reference unmarked", vec![qualified_reference("c", "fuzzy", Some(0.7), None)], true, Some("bound `fuzzy`")),
         ("qualified reference of a listed caller, unmarked, import", vec![qualified_reference("b", "import", None, None)], true, None),
-        ("listed reference unmarked", vec![edge("references", "b", "exact-match", Some(0.9), None)], true, Some("suspects lists it")),
+        ("listed plain reference unmarked passes: suspects lists calls only", vec![edge("references", "b", "exact-match", Some(0.9), None)], true, None),
+        ("qualified reference whose pair suspects lists, unmarked, passes", vec![{
+            let mut reference = edge("references", "b", "import", None, None);
+            reference["metadata"]["typeQualified"] = json!(true);
+            reference
+        }], true, None),
         ("unlisted reference marked", vec![edge("references", "c", "fuzzy", None, Some((1.0, true)))], true, None),
         ("unlisted reference without confidence", vec![edge("references", "c", "fuzzy", None, None)], true, Some("bound `fuzzy`")),
         ("unlisted fuzzy import marked", vec![edge("imports", "c", "fuzzy", None, Some((1.0, true)))], true, None),

@@ -60,11 +60,7 @@ fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>, files: &HashMap<&
     let marked = edge.get("nameOnly").is_some();
     let name_only = edge.get("nameOnly") == Some(&Value::Bool(true));
     let listed = suspects
-        .filter(|_| match kind {
-            "calls" => true,
-            "references" => edge["metadata"]["typeQualified"].as_bool() != Some(true),
-            _ => false,
-        })
+        .filter(|_| kind == "calls")
         .map(|s| s.ids.contains(&(field("source").to_string(), field("target").to_string())));
     if listed == Some(true) && !marked {
         return Some(format!("{named}: suspects lists it, but it carries no mark"));
