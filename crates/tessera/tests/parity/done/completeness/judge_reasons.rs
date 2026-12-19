@@ -80,6 +80,7 @@ fn cut_owner(answer: &DoneAnswer, text_cut: bool) -> &'static str {
         (_, true, true) => "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs:144",
         ("callers", true, false) => "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98",
         ("callers", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:87",
+        ("callees", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:86",
         _ => "tools crates/tool-support/src/completeness/reason_details.rs:26",
     }
 }
