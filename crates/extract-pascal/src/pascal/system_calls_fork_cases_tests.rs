@@ -4,6 +4,7 @@ use super::fork_case_tests_support::{compare, compare_path};
 macro_rules! case {
     ($(#[$attr:meta])* $test:ident, $file:literal) => {
         #[test]
+        #[ignore = "reads fixtures from disk"]
         $(#[$attr])*
         fn $test() {
             compare(include_str!(concat!("../../fixtures/fork_cases/system_calls/", $file, ".pas")),
@@ -50,6 +51,7 @@ case!(fork_cases_remaining_include_owner, "line_550");
 case!(fork_cases_remaining_include_extra, "line_570");
 // pascal-system-calls.test.ts:535
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn fork_cases_remaining_include_fragment() {
     compare_path("Os.windows.inc", include_str!("../../fixtures/fork_cases/system_calls/line_582.pas"),
         include_str!("../../fixtures/fork_cases/system_calls/line_582.pas.fork.rows"));

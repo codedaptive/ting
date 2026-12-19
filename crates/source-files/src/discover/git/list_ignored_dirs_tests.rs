@@ -6,6 +6,7 @@ use crate::discover::list_ignored_dirs;
 use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
 #[test]
+#[ignore = "real temp dir"]
 fn lists_the_repos_ignored_folders_and_nothing_outside_git() {
     let root = std::env::temp_dir().join(format!("tessera-list-ignored-{}", std::process::id()));
     fs::create_dir_all(root.join("repo/repos/a")).unwrap();

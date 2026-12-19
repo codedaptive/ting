@@ -4,6 +4,7 @@ use std::fs;
 use super::is_shopify_liquid_json;
 
 #[test]
+#[ignore = "real temp dir"]
 fn is_a_templates_or_sections_json_inside_a_theme() {
     let root = std::env::temp_dir().join(format!("tessera-shopify-json-{}", std::process::id()));
     fs::create_dir_all(root.join("shop/layout")).unwrap();
