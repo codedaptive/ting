@@ -2,6 +2,7 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use super::builder_service_start::DISPATCHER;
+use super::cut_short_faults::cut_short_faults;
 use super::hold_key::HoldKey;
 use super::join_runners::join_runners;
 use super::release_hold::release_hold;
@@ -28,10 +29,9 @@ impl BuilderService {
             state = self.shared.wait(state, deadline.saturating_duration_since(Instant::now()));
         }
         let teardown_deadline = Instant::now() + HOLD_TEARDOWN;
-        let busy: Vec<HoldKey> = state
-            .queue
-            .state()
-            .running
+        let running = state.queue.state().running;
+        cut_short_faults(&running, &state.job_clocks, self.shared.options.clock.now_ms(), &*self.shared.options.fault_log);
+        let busy: Vec<HoldKey> = running
             .into_iter()
             .flat_map(|job| {
                 std::iter::once(job.root).chain(job.also_roots)
