@@ -2,16 +2,20 @@ use persistence_kit::{RowStore, TypedValue};
 
 use super::delete_rows_with_ids::delete_rows_with_ids;
 use super::layered_store::LayeredStore;
+use super::reopened_base_references::reopened_base_references;
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::EdgeKey;
 use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_eq::text_eq;
 use crate::database::query::text_in_chunks::text_in_chunks;
 use crate::database::writes::delete_edge_rows_by_key::delete_edge_rows_by_key;
+use crate::database::writes::reference_values::reference_values;
 use crate::row::edge_from_row;
 
 impl LayeredStore {
     pub(in crate::database) fn return_paths_to_base(&self, paths: &[&str]) -> Result<(), StoreError> {
+        let shadow = self.write_shadow()?;
+        let reopened = reopened_base_references(&*self.base, &shadow, paths)?;
         self.overlay.write_transaction(|rows| {
             for &path in paths {
                 let base = self.base.nodes_by_file(path)?;
@@ -43,6 +47,9 @@ impl LayeredStore {
                 ] {
                     rows.delete(table, &text_eq(table, column, path)).map_err(StoreError::Kit)?;
                 }
+            }
+            for reference in &reopened {
+                rows.insert("unresolved_refs", reference_values(reference)?).map_err(StoreError::Kit)?;
             }
             Ok(())
         })
