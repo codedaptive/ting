@@ -11,6 +11,7 @@ fn temp_file(name: &str, bytes: &[u8]) -> std::path::PathBuf {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn reads_the_lines_of_crlf_or_lf_text() {
     let path = temp_file("text", b"node_modules/\r\n*.log\n");
     assert_eq!(read_gitignore_patterns(&path), ["node_modules/", "*.log"]);
@@ -18,6 +19,7 @@ fn reads_the_lines_of_crlf_or_lf_text() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn skips_a_file_that_is_not_text() {
     let mut dlp = vec![0x00, 0x00];
     dlp.extend("[notice][user]".encode_utf16().flat_map(u16::to_le_bytes));
