@@ -24,7 +24,7 @@ macro_rules! detect_rows {
             assert_eq!(cics.detect(&ctx), Ok($expected));
             let profile = ctx.profile();
             assert_eq!(profile.methods["has_cobol_module"].calls, 1);
-            assert_eq!(profile.reads["all_files"].calls, 1);
+            assert_eq!(profile.reads["file_language_counts"].calls, 1);
             assert_eq!(profile.reads.get("nodes_by_kind").map_or(0, |r| r.calls), $kind_reads);
             assert!(!profile.reads.contains_key("nodes_by_file"));
             assert!(!profile.methods.contains_key("get_nodes_in_file"));

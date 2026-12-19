@@ -18,10 +18,10 @@ fn rit_each_call_counts_the_method_and_its_reads() {
     assert_eq!(profile.methods["get_nodes_by_name"].calls, 2);
     assert_eq!(
         profile.reads.get("nodes_by_name").map_or(0, |c| c.calls),
-        0,
-        "no node has either name, so the known-names set answers both"
+        2,
+        "below the threshold each distinct missing name needs a lookup"
     );
-    assert_eq!(profile.reads["distinct_node_names"].calls, 1);
+    assert_eq!(profile.reads.get("distinct_node_names").map_or(0, |c| c.calls), 0);
     assert_eq!(profile.methods["read_file"].calls, 1);
     assert_eq!(profile.reads["disk:read_file"].calls, 1);
     assert_eq!(profile.reads["edges_out"].calls, 1);

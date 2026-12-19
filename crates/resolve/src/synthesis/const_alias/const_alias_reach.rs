@@ -1,17 +1,17 @@
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 use super::alias_links::alias_links;
 use super::is_value::is_value;
-use crate::synthesis::jsx::{is_js_family, js_importers};
-use crate::synthesis::{LayerHeld, LayerReach, SynthesisGraph};
+use crate::synthesis::jsx::is_js_family;
+use crate::synthesis::{LayerHeld, LayerReach};
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::shared::Node;
 
 pub(crate) fn const_alias_reach(
-    graph: &dyn SynthesisGraph,
     ctx: &dyn ResolutionContext,
     held: &LayerHeld,
+    importers: &BTreeSet<String>,
 ) -> LayerReach {
     let imports = JsImportResolver::new();
     let driver = |n: &Node| is_value(n) && is_js_family(n.language);
@@ -27,8 +27,8 @@ pub(crate) fn const_alias_reach(
             reach.nodes.push(alias);
         }
     }
-    for file in js_importers(graph, ctx, held) {
-        reach.nodes.extend(ctx.get_nodes_in_file(&file).into_iter().filter(driver));
+    for file in importers {
+        reach.nodes.extend(ctx.get_nodes_in_file(file).into_iter().filter(driver));
     }
     reach
 }

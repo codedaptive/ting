@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 //! Fork 4fdda779 db/synthesis-stage.ts:6,20-41 and callback-synthesizer.ts:5545-5563,5692-5719.
 use std::collections::BTreeSet;
 use super::{StagedSynthesisGraph, SynthesisGraph};
@@ -82,6 +82,30 @@ fn zut_filters_kinds_and_endpoints_in_both_directions() {
     let expected = vec![edge("s", "t", EdgeKind::Contains, None, None)];
     assert_eq!(view.edges_in("t", &[EdgeKind::Contains]), expected);
     assert_eq!(view.edges_out("s", &[EdgeKind::Contains]), expected);
+}
+#[test]
+fn zut_edges_into_matches_incoming_overlay_across_targets() {
+    let stored = edge("a", "x", EdgeKind::Calls, None, None);
+    let hidden = marked(edge("old", "y", EdgeKind::Calls, None, None), "old".into());
+    let graph = Graph { edges: vec![stored.clone(), hidden], ..Graph::default() };
+    let view = StagedSynthesisGraph {
+        inner: &graph,
+        staged: vec![
+            stored,
+            edge("b", "y", EdgeKind::Calls, None, None),
+            edge("c", "x", EdgeKind::Contains, None, None),
+            edge("d", "z", EdgeKind::Calls, None, None),
+        ],
+    };
+    for (kinds, expected) in [(vec![], vec!["a", "b", "c"]), (vec![EdgeKind::Calls], vec!["a", "b"])] {
+        let ids = ["x", "y"];
+        let mut batch = view.edges_into(&ids, &kinds);
+        let mut singles: Vec<_> = ids.iter().flat_map(|id| view.edges_in(id, &kinds)).collect();
+        batch.sort_by(|a, b| a.source.cmp(&b.source));
+        singles.sort_by(|a, b| a.source.cmp(&b.source));
+        assert_eq!(batch, singles);
+        assert_eq!(batch.iter().map(|e| e.source.as_str()).collect::<Vec<_>>(), expected);
+    }
 }
 #[test]
 fn zut_delegates_node_and_language_reads() {

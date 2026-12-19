@@ -1,5 +1,3 @@
-//! Public Store reads in the synthesis passes' query order (fork 4fdda779, callback-synthesizer.ts).
-
 use std::collections::BTreeSet;
 
 use super::{StoreSynthesisGraph, SynthesisGraph};
@@ -18,8 +16,16 @@ impl SynthesisGraph for StoreSynthesisGraph<'_> {
         self.keep(self.store.edges_in(id, kinds))
     }
 
+    fn edges_into(&self, ids: &[&str], kinds: &[EdgeKind]) -> Vec<Edge> {
+        self.keep(self.store.edges_into(ids, kinds))
+    }
+
     fn node_by_id(&self, id: &str) -> Option<Node> {
         self.keep(self.store.node_by_id(id))
+    }
+
+    fn nodes_by_ids(&self, ids: &[&str]) -> Vec<Node> {
+        self.keep(self.store.nodes_by_ids(ids))
     }
 
     fn nodes_by_name(&self, name: &str) -> Vec<Node> {
@@ -27,9 +33,9 @@ impl SynthesisGraph for StoreSynthesisGraph<'_> {
     }
 
     fn file_languages(&self) -> BTreeSet<Language> {
-        self.keep(self.store.all_files())
+        self.keep(self.store.file_language_counts())
             .into_iter()
-            .map(|file| file.language)
+            .filter_map(|(language, count)| (count > 0).then_some(language))
             .collect()
     }
 

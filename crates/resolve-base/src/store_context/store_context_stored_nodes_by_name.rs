@@ -9,7 +9,11 @@ impl StoreContext<'_> {
             if self.known_name(name) == Some(false) {
                 return Ok(Arc::from([]));
             }
-            self.read("nodes_by_name", || self.store.nodes_by_name(name)).map(Arc::from)
+            let nodes = self.read("nodes_by_name", || self.store.nodes_by_name(name))?;
+            if nodes.is_empty() {
+                self.note_name_miss();
+            }
+            Ok(Arc::from(nodes))
         })
     }
 }

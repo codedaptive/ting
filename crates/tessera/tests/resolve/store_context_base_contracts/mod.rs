@@ -19,9 +19,8 @@ fn rit_store_context_counts_store_reads_and_methods_in_separate_tables() {
     let profile = ctx.profile();
     assert_eq!(profile.methods["get_nodes_by_name"].calls, 2);
     assert_eq!(profile.methods["get_nodes_by_name"].memo_hits, 0);
-    assert_eq!(profile.reads.get("nodes_by_name").map_or(0, |c| c.calls), 0);
-    assert_eq!(profile.reads["distinct_node_names"].calls, 1);
-    assert_eq!(profile.reads["distinct_node_names"].memo_hits, 0);
+    assert_eq!(profile.reads.get("nodes_by_name").map_or(0, |c| c.calls), 2);
+    assert_eq!(profile.reads.get("distinct_node_names").map_or(0, |c| c.calls), 0);
     assert!(!profile.methods.contains_key("distinct_node_names"));
     assert!(!profile.methods.contains_key("nodes_by_name"));
     assert!(!profile.reads.contains_key("get_nodes_by_name"));
@@ -122,5 +121,5 @@ fn rit_store_context_with_memos_off_looks_up_store_files_without_reading_the_cat
     assert!(!ctx.is_indexed_file("c.ts"));
     let profile = ctx.profile();
     assert_eq!(profile.reads["file_by_path"].calls, 2);
-    assert!(!profile.reads.contains_key("all_files"));
+    assert!(!profile.reads.contains_key("file_paths"));
 }

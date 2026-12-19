@@ -24,6 +24,7 @@ mod store_context_memo_hit;
 mod store_context_memoized;
 mod store_context_method;
 mod store_context_new;
+mod store_context_note_name_miss;
 mod store_context_profile;
 mod store_context_read;
 mod store_context_remembered_files;
@@ -65,6 +66,8 @@ mod store_context_memo_hit_tests;
 mod store_context_memoized_tests;
 #[cfg(test)]
 mod store_context_method_tests;
+#[cfg(test)]
+mod store_context_note_name_miss_tests;
 #[cfg(test)]
 mod store_context_profile_tests;
 #[cfg(test)]
