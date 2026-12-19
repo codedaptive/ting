@@ -4,9 +4,12 @@ use super::hold_key::HoldKey;
 use super::queued_job::queued_job;
 use super::service_shared::ServiceShared;
 use super::QueuePlace;
+use crate::folder::index_folder;
 use crate::registry::{project_layer_of, ProjectKind};
 use crate::JobKind;
 use ::shared::git::canonical_path;
+use ::store::location::database_path_in;
+use ::store::Store;
 
 pub(super) fn queue_place_of(shared: &ServiceShared, root: &str, folder: Option<&str>) -> QueuePlace {
     let key = HoldKey::of(&canonical_path(Path::new(root)), folder);
@@ -34,7 +37,11 @@ pub(super) fn queue_place_of(shared: &ServiceShared, root: &str, folder: Option<
             return QueuePlace::Queued { jobs_ahead };
         }
     }
-    let Some(id) = queued_job(&state, &key) else { return QueuePlace::NotQueued };
+    let Some(id) = queued_job(&state, &key) else {
+        drop(state);
+        let db = database_path_in(Path::new(&key.root), index_folder(key.folder.as_deref()).as_deref());
+        return if Store::needs_rebuild(&db) { QueuePlace::OlderFormat } else { QueuePlace::NotQueued };
+    };
     if state.rebuild_jobs.contains(&id) {
         return QueuePlace::NotQueued;
     }
