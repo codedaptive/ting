@@ -1,5 +1,6 @@
 pub mod ask_cli_command;
 pub mod ask_cli_command_quietly;
+mod building_place;
 pub mod call_tool;
 mod called_tool;
 mod cli_command_answer;
@@ -16,7 +17,6 @@ mod older_server;
 pub mod probe_lock_endpoint;
 pub mod probe_server;
 pub mod probe_server_identity;
-mod project_sync_reply;
 pub mod reach_or_start_server;
 mod read_server_lock;
 mod replace_older_server;
@@ -33,6 +33,7 @@ mod stop_outcome;
 mod stop_report;
 pub mod stop_server;
 mod sync_reply_answer;
+mod write_answer;
 pub use ask_cli_command::ask_cli_command;
 pub use ask_cli_command_quietly::ask_cli_command_quietly;
 pub use call_tool::call_tool;
@@ -46,7 +47,6 @@ pub use older_server::OlderServer;
 pub use probe_lock_endpoint::probe_lock_endpoint;
 pub use probe_server::probe_server;
 pub use probe_server_identity::probe_server_identity;
-pub use project_sync_reply::ProjectSyncReply;
 pub use reach_or_start_server::reach_or_start_server;
 pub use read_server_lock::read_server_lock;
 pub use replace_older_server::replace_older_server;
@@ -60,8 +60,11 @@ pub use request_project_uninit::request_project_uninit;
 pub use stop_outcome::StopOutcome;
 pub use stop_report::StopReport;
 pub use stop_server::stop_server;
+pub use write_answer::WriteAnswer;
 #[cfg(test)]
 mod ask_cli_command_tests;
+#[cfg(test)]
+mod building_place_tests;
 #[cfg(test)]
 mod call_tool_tests;
 #[cfg(test)]

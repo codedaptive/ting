@@ -1,6 +1,3 @@
-//! The ignored-repositories offer for a known list of repositories: warning, hint, prompt and re-index (part of the
-//! fork's `offerIndexIgnoredRepos`, `codegraph.ts:559-635`).
-
 use crate::index_support::{format_number, index_result_from_build_answer, log_line, print_index_result, LogStyle};
 use ::builder::BuildAnswer;
 use ::cli_support::{ClackLevel, Glyphs};
@@ -8,17 +5,11 @@ use ::source_files::{add_include_ignored_patterns, include_ignored_pattern_for, 
 use std::io::{self, BufRead, Write};
 use std::path::Path;
 
-/// How many repository names the warning lists before it counts the rest (the fork's `SHOWN`).
 const SHOWN: usize = 6;
 
-/// The offer for `repos` (root-relative, trailing slash), each line in `style`: a warning naming the first six,
-/// then, when not `interactive`, the `includeIgnored` hint and None. Interactive, a yes/no prompt on `out` answered
-/// from one line of `input` (default yes; EOF, a cancel key, `n` or `no` decline with the hint). Yes adds the
-/// patterns to the project configuration (a failure is an error line, the hint and None), then runs `reindex` with
-/// `out`, prints its result and answers it.
 pub(crate) fn offer_for_repos(
     root: &Path, repos: &[String], interactive: bool, style: LogStyle,
-    reindex: &mut dyn FnMut(&mut dyn Write) -> io::Result<BuildAnswer>, input: &mut dyn BufRead, g: &Glyphs,
+    reindex: &mut dyn FnMut(&mut dyn Write) -> io::Result<Option<BuildAnswer>>, input: &mut dyn BufRead, g: &Glyphs,
     out: &mut dyn Write,
 ) -> io::Result<Option<BuildAnswer>> {
     let line = |level: ClackLevel, message: &str, out: &mut dyn Write| log_line(style, level, message, g, out);
@@ -50,7 +41,9 @@ pub(crate) fn offer_for_repos(
     let entries = if added == 1 { "entry" } else { "entries" };
     line(ClackLevel::Success,
         &format!("Added {} {entries} to {PROJECT_CONFIG_FILENAME} {} re-indexing…", format_number(added), g.dash), out)?;
-    let build = reindex(out)?;
+    let Some(build) = reindex(out)? else {
+        return Ok(None);
+    };
     print_index_result(&index_result_from_build_answer(&build), true, style, g, out)?;
     Ok(Some(build))
 }
