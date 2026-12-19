@@ -5,13 +5,16 @@ use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
+use super::status_builder_reads::status_builder_reads;
+use super::system_clock::SystemClock;
 use super::Session;
 use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
+use ::server_core::deadline::{resolve_status_deadline, Deadline, STATUS_DEADLINE_ENV};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_answer::building_answer;
-use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState};
+use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState, QueuePlace};
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -37,16 +40,23 @@ impl Session {
         };
         let own = command.picks_its_own_index();
         let no_wait = !own && command.answers_without_builder();
-        let (picked, layer_state) = if own {
-            (command.own_index_root(&request), None)
+        let deadline = if no_wait {
+            Deadline::after(
+                Arc::new(SystemClock),
+                resolve_status_deadline(request.env.get(STATUS_DEADLINE_ENV).map(String::as_str)),
+            )
         } else {
-            let (picked, state) = pick_root(&self.engine, &request, no_wait);
+            Deadline::unbounded()
+        };
+        let (picked, (layer_state, queue_place, not_read_in_time)) = if own {
+            (command.own_index_root(&request), BuilderReads::default())
+        } else {
+            let (picked, reads) = pick_root(&self.engine, &request, no_wait.then_some(&deadline));
             match picked {
-                CliRoot::Ready(root) => (Some(root), state),
+                CliRoot::Ready(root) => (Some(root), reads),
                 CliRoot::Building(root) => {
-                    let place = building_queue_place(&self.engine, &root, request.folder.as_deref());
                     let json = asks_for_json(&request.command, &request.args) || command.asks_for_json(&request.args);
-                    return first_build_answer(&root, place, json);
+                    return first_build_answer(&self.engine, &request, &root, no_wait.then_some(reads), json);
                 }
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
             }
@@ -57,11 +67,11 @@ impl Session {
             Some(root) => root,
             None => request.start.clone(),
         };
-        let queue_place = self.engine.builder.as_deref().filter(|_| no_wait)
-            .and_then(|builder| builder.queue_place_in(&index_root, key.as_deref()));
         let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key));
         let call = CliCommandCall {
             request: &request,
+            deadline,
+            not_read_in_time,
             layer_state,
             queue_place,
             rebuild_in_progress: !self.engine.projects.is_fenced_in(&index_root, request.folder.as_deref())
@@ -81,36 +91,51 @@ impl Session {
     }
 }
 
-fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (CliRoot, Option<LayerState>) {
+type BuilderReads = (Option<LayerState>, Option<QueuePlace>, Vec<&'static str>);
+
+fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Deadline>) -> (CliRoot, BuilderReads) {
     let folder = request.folder.as_deref();
-    if !no_wait {
-        return (CliRoot::pick(engine, &request.start, request.start_is_root, folder), None);
-    }
+    let Some(deadline) = deadline else {
+        return (CliRoot::pick(engine, &request.start, request.start_is_root, folder), BuilderReads::default());
+    };
     let picked = CliRoot::pick_without_builder(engine, &request.start, request.start_is_root, folder);
     let root = match &picked {
         CliRoot::Ready(root) | CliRoot::Building(root) => root,
-        CliRoot::Missing => return (CliRoot::Missing, None),
+        CliRoot::Missing => return (CliRoot::Missing, BuilderReads::default()),
     };
     let key = folder_key(root, folder);
-    let state = engine.builder.as_deref().and_then(|b| b.layer_state_in(root, key.as_deref()));
+    let (state, place, mut late) = status_builder_reads(engine.builder.clone(), root, key.as_deref(), deadline);
     if state.is_none() {
-        match engine.overlay_built_on_disk(root, key.as_deref()) {
-            Some(true) => return (picked, Some(LayerState::Built)),
-            Some(false) => return (CliRoot::Building(root.clone()), None),
+        let on_disk = engine.overlay_built_on_disk(root, key.as_deref());
+        if on_disk.is_some() {
+            late.retain(|part| *part != "layerBuild");
+        }
+        match on_disk {
+            Some(true) => return (picked, (Some(LayerState::Built), place, late)),
+            Some(false) => return (CliRoot::Building(root.clone()), (None, place, late)),
             None => {}
         }
     }
+    let reads = (state, place, late);
+    let report_layer = matches!(reads.0, Some(LayerState::Queued | LayerState::Running | LayerState::Failed { .. }));
     match picked {
-        CliRoot::Building(root) if matches!(state, Some(LayerState::Queued | LayerState::Running | LayerState::Failed { .. })) => (CliRoot::Ready(root), state),
-        other => (other, state),
+        CliRoot::Building(root) if report_layer || !reads.2.is_empty() => (CliRoot::Ready(root), reads),
+        other => (other, reads),
     }
 }
 
 fn first_build_answer(
+    engine: &Engine,
+    request: &CliCommandRequest,
     root: &Path,
-    queue_place: Option<u32>,
+    reads: Option<BuilderReads>,
     json: bool,
 ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+    let queue_place = match reads {
+        None => building_queue_place(engine, root, request.folder.as_deref()),
+        Some((_, Some(QueuePlace::Queued { jobs_ahead }), _)) => Some(jobs_ahead),
+        Some(_) => None,
+    };
     let (line, exit_code) = building_answer(root, queue_place, json);
     let answer = CliCommandAnswer { stdout: format!("{line}\n"), stderr: String::new(), exit_code };
     serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
