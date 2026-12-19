@@ -226,7 +226,7 @@ mod integration {
         use QueuePlace::*;
         let index = indexed();
         for (place, line, current) in [
-            (Queued { jobs_ahead: 4 }, "Index sync: queued, 4 jobs ahead", false),
+            (Queued { jobs_ahead: 4, cold_builds_ahead: 0 }, "Index sync: queued, 4 jobs ahead", false),
             (Running, "Index sync: running", false),
             (NotQueued, "Index is up to date", true),
         ] {
