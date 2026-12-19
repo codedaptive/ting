@@ -15,6 +15,7 @@ path = "tests/server/partial_index_one_listing.rs"
 
 [dependencies]
 cli = { path = "../cli" }
+store = { path = "../store" }
 
 [dev-dependencies]
 builder = { path = "../builder", features = ["test-support"] }
