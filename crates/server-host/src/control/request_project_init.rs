@@ -4,10 +4,12 @@ use super::routed_write_result::routed_write_result;
 use super::{ControlFailure, WriteAnswer};
 use ::builder::{BuildProgress, InitAnswer};
 use serde_json::json;
+use ::host_lock::fault_log::FaultLog;
 use std::path::Path;
 
 pub fn request_project_init(
     state_dir: &Path,
+    faults: &dyn FaultLog,
     root: &Path,
     folder: Option<&str>,
     print_notices: bool,
@@ -17,7 +19,7 @@ pub fn request_project_init(
     if let Some(folder) = folder {
         params["folder"] = json!(folder);
     }
-    control_request_with_progress(state_dir, "ccting/indexWrite", "init", params, print_notices, progress)
+    control_request_with_progress(state_dir, faults, "ccting/indexWrite", "init", params, print_notices, progress)
         .and_then(|reply| {
             if let Some(place) = building_place(&reply) {
                 return Ok(WriteAnswer::Building(place));

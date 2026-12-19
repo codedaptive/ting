@@ -1,6 +1,5 @@
-use super::dead_process_fault::dead_process_fault;
 use super::ServerLock;
-use ::host_lock::fault_log::FaultLog;
+use ::host_lock::fault_log::{reclaimed_holder_fault, FaultLog};
 use ::host_lock::lockfile::{is_process_alive, remove_lock_if_unchanged, snapshot_lock, LockRemoval};
 use std::path::Path;
 
@@ -24,6 +23,6 @@ pub fn clear_stale_server_lock(
         return false;
     }
     let removal = remove_lock_if_unchanged(pid_file, &snapshot);
-    dead_process_fault(log, pid_file, holder.is_some() && !live, removal);
+    reclaimed_holder_fault(log, pid_file, holder.is_some() && !live, removal);
     matches!(removal, LockRemoval::Removed | LockRemoval::Gone)
 }
