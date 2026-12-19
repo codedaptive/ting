@@ -45,7 +45,7 @@ fn sync_paths_after_stop_answers_none() {
 fn register_after_stop_answers_none() {
     let builder = on_demand();
     builder.stop();
-    assert!(builder.register(Path::new("/r"), "/b", ::builder::registry::ProjectKind::Overlay).is_none());
+    assert!(builder.register(Path::new("/r"), "/b", ::builder::registry::ProjectKind::Overlay, None).is_none());
 }
 
 #[test]
