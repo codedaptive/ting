@@ -15,7 +15,9 @@ use super::StoreContext;
 use crate::context::split_lines::split_lines;
 use crate::context::ResolutionContext;
 use ::shared::EdgeKind;
+use ::shared::Language;
 use ::shared::Node;
+use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 
 /// The edges a supertype walk follows (the fork's `RESOLUTION_READ_EDGE_KINDS`).
@@ -86,6 +88,14 @@ impl ResolutionContext for StoreContext<'_> {
                 let files = self.keep(self.read("all_files", || self.store.all_files()));
                 files.into_iter().map(|f| f.path).collect()
             })
+        })
+    }
+
+    fn get_nodes_by_language_and_kind(&self, language: Language, kind: NodeKind) -> Vec<Node> {
+        self.method("get_nodes_by_language_and_kind", || {
+            self.keep(self.read("nodes_by_language_and_kind", || {
+                self.store.nodes_by_language_and_kind(language, kind)
+            }))
         })
     }
 
