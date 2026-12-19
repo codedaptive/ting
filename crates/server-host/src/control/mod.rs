@@ -8,9 +8,7 @@ mod control_failure;
 mod control_request;
 mod control_request_with_progress;
 mod endpoint_probe;
-mod process_fault_log;
 mod unreachable_fault;
-pub use process_fault_log::process_fault_log;
 pub use unreachable_fault::unreachable_fault;
 #[cfg(test)]
 mod unreachable_fault_tests;
