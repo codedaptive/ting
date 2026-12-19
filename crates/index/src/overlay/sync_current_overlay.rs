@@ -8,18 +8,24 @@ use super::held_or_recorded::held_or_recorded;
 use super::links_into::links_into;
 use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
+use super::read_held_paths::read_held_paths;
+use super::return_to_base::return_to_base;
+use super::returning_paths::returning_paths;
 use super::sync_overlay::sync_overlay;
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
+use crate::engine::classify_path;
 use crate::{
     files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions, NoSearchSink, SyncResult,
     INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
 };
+use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{Revision, Vcs};
-use ::store::{IndexCompletion, StateRead, Store, StoreBatch, StoreError};
+use ::store::{IndexCompletion, OverlayBase, StateRead, Store, StoreBatch, StoreError};
 use ::watcher::project_index::project_scan_config;
 
 pub fn sync_current_overlay(
     handle: &Store,
+    base: &dyn OverlayBase,
     vcs: &dyn Vcs,
     root: &Path,
     paths: Option<&[String]>,
@@ -29,6 +35,7 @@ pub fn sync_current_overlay(
         let base = base_revision(handle)?;
         return sync_overlay(handle, vcs, root, &base, options, &mut |_| {}, None);
     }
+    let held = read_held_paths(handle, root);
     let recorded = |key| handle.metadata(key).map_err(OverlayError::Store)?.ok_or(OverlayError::NoRevision);
     let from = Revision(recorded(INDEXED_AT_COMMIT_KEY)?);
     let digest = recorded(LAYER_SCOPE_DIGEST_KEY)?;
@@ -36,31 +43,50 @@ pub fn sync_current_overlay(
         .map_err(OverlayError::Store)?
         .unwrap_or_default();
     let on_disk = |path: &str| root.join(path).symlink_metadata().is_ok();
-    let (changes, gone, head, checkpoint) = match paths {
+    let (changes, gone, head, checkpoint, candidates) = match paths {
         Some(named) => {
             let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
             let (mut changes, kept) = named_path_changes(named, &previous, &dirty, &on_disk);
             let targets: BTreeSet<&str> = named.iter().map(String::as_str).collect();
             changes.changed.extend(links_into(vcs, root, &targets, &on_disk).map_err(OverlayError::Vcs)?);
             let checkpoint = serde_json::json!({"commit": from.0, "paths": kept}).to_string();
-            (changes, dirty.into_iter().collect(), Revision(from.0.clone()), checkpoint)
+            let candidates = named.iter().filter(|p| held.contains(*p)).cloned().collect();
+            (changes, dirty.into_iter().collect(), Revision(from.0.clone()), checkpoint, candidates)
         }
         None => {
             let (mut changes, head, checkpoint) =
                 overlay_snapshot(vcs, root, &from, &on_disk).map_err(OverlayError::Vcs)?;
             let gone: BTreeSet<String> = changes.removed.iter().cloned().collect();
-            changes.changed.extend(held_or_recorded(handle, root, previous));
-            (changes, gone, head, checkpoint)
+            changes.changed.extend(held_or_recorded(previous, &held, &on_disk));
+            (changes, gone, head, checkpoint, held)
         }
     };
-    let changes = apply_sparse_rule(changes, &gone, folder_is_sparse(vcs, root), &on_disk);
+    let mut changes = apply_sparse_rule(changes, &gone, folder_is_sparse(vcs, root), &on_disk);
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
     let begun = Cell::new(false);
     let begin = || -> Result<(), StoreError> {
+        if begun.get() {
+            return Ok(());
+        }
         handle.begin_index_job(stamp)?;
         begun.set(true);
         Ok(())
     };
+    let returning = returning_paths(
+        &candidates,
+        &mut |p| handle.file_by_path(p),
+        &mut |p| Ok(base.file_by_path(p)?.map(|r| r.content_hash)),
+        &|p, hash, stat| classify_path(root, p, Some(hash), stat, false, true) == PathChange::Unchanged,
+    )
+    .map_err(OverlayError::Store)?;
+    if !returning.is_empty() {
+        let keep = |p: &String| returning.binary_search(p).is_err();
+        changes.added.retain(keep);
+        changes.changed.retain(keep);
+        changes.removed.retain(keep);
+        begin().map_err(OverlayError::Store)?;
+        return_to_base(handle, &returning).map_err(OverlayError::Store)?;
+    }
     let sync_options = IndexOptions {
         scan: Some(project_scan_config(root, options.scan.as_ref())),
         git: None,
