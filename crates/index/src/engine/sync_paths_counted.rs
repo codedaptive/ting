@@ -66,7 +66,7 @@ pub(crate) fn sync_paths_counted(
             Some(record) => {
                 let never_parsed = never_parsed(&record);
                 let stat = SourceStat { size: record.size, modified_at: record.modified_at };
-                (Some(record.content_hash), (!building_layer).then_some(stat), never_parsed)
+                (Some(record.content_hash), (!building_layer).then_some((stat, record.indexed_at)), never_parsed)
             }
             None => (None, None, false),
         };

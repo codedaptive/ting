@@ -5,15 +5,11 @@ use std::collections::BTreeMap;
 use super::sync_candidate::SyncCandidate;
 use ::source_files::SourceStat;
 
-/// Every discovered path is in scope; tracked paths discovery omits are out of scope. Sort by path and keep each
-/// path once. Tracked tuples carry `(path, hash, optional stat, never_parsed)`, including tracked-only paths.
-/// Reconciliation supplies the record's stat and whether its errors include `parser_error` (a grammar-load failure).
-/// A full-content status scan supplies no stats and `false` for `never_parsed`; untracked paths also carry `false`.
 pub fn merge_candidates(
     paths: Vec<String>,
-    tracked: Vec<(String, String, Option<SourceStat>, bool)>,
+    tracked: Vec<(String, String, Option<(SourceStat, i64)>, bool)>,
 ) -> Vec<SyncCandidate> {
-    let mut tracked: BTreeMap<String, (String, Option<SourceStat>, bool)> = tracked
+    let mut tracked: BTreeMap<String, (String, Option<(SourceStat, i64)>, bool)> = tracked
         .into_iter()
         .map(|(path, hash, stat, never_parsed)| (path, (hash, stat, never_parsed)))
         .collect();
