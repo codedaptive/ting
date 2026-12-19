@@ -2,7 +2,9 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::base_owes_layer_synthesis::base_owes_layer_synthesis;
-use ::resolve::synthesis::{layer_synthesis_unheld_inputs, refresh_layer_synthesis, SYNTHESIS_PENDING_KEY};
+use ::resolve::synthesis::{
+    layer_synthesis_unheld_inputs, refresh_layer_synthesis, SYNTHESIS_PENDING_KEY,
+};
 use ::resolve_base::store_context::StoreContext;
 use ::store::{Store, StoreError};
 
@@ -11,19 +13,25 @@ pub(super) fn refresh_layer(
     root: &Path,
     stamp: i64,
     base_changed: &BTreeSet<String>,
+    read: &dyn Fn(&str) -> Option<String>,
     begin: &dyn Fn() -> Result<(), StoreError>,
 ) -> Result<(), StoreError> {
     if !base_changed.is_empty() {
         let held = handle.held_paths()?;
         let unheld = layer_synthesis_unheld_inputs(handle)?;
-        if base_owes_layer_synthesis(&held, &unheld, base_changed, &|p| std::fs::read_to_string(root.join(p)).ok()) {
+        if base_owes_layer_synthesis(&held, &unheld, base_changed, read) {
             begin()?;
             handle.set_metadata(SYNTHESIS_PENDING_KEY, "1", stamp)?;
         }
     }
     if handle.own_metadata(SYNTHESIS_PENDING_KEY)?.as_deref() == Some("1") {
         begin()?;
-        refresh_layer_synthesis(handle, &StoreContext::new(handle, root), stamp, base_changed)?;
+        refresh_layer_synthesis(
+            handle,
+            &StoreContext::new(handle, root),
+            stamp,
+            base_changed,
+        )?;
     }
     Ok(())
 }
