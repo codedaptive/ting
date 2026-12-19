@@ -15,6 +15,7 @@ fn record(pid: u32) -> WriterLockInfo {
         pid,
         mode: "builder".into(),
         started_at: 1,
+        state_dir: None,
         ready: None,
         root: None,
         dir_id: None,

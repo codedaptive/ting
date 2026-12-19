@@ -51,6 +51,7 @@ impl Daemon {
         if let LockAcquire::Taken { existing, contents } = acquired {
             return Err(DaemonStartError::LockHeld { existing, contents });
         }
+        ::host_lock::writer::set_writer_state_dir(&paths.state_dir);
         let initial = lock.encode();
         let (listener, bound) = match bind_first_usable_socket(&paths.sockets) {
             Ok(bound) => bound,
