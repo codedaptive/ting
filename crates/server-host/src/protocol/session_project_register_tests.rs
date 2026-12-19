@@ -14,21 +14,42 @@ type Answer = Option<Result<RegisteredProject, WatchSyncError>>;
 
 struct FakeBuilder {
     answer: Answer,
-    asked: Mutex<Vec<(PathBuf, String, ProjectKind)>>,
+    asked: Mutex<Vec<(PathBuf, String, ProjectKind, Option<String>)>>,
 }
 
 impl ProjectBuilder for FakeBuilder {
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { worktree: None, unbuilt: None } }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
-    fn register(&self, root: &Path, base: &str, kind: ProjectKind) -> Answer {
-        self.asked.lock().unwrap().push((root.to_owned(), base.to_string(), kind));
+    fn register(&self, root: &Path, base: &str, kind: ProjectKind, folder: Option<&str>) -> Answer {
+        self.asked.lock().unwrap().push((root.to_owned(), base.to_string(), kind, folder.map(str::to_string)));
         self.answer.clone()
     }
 }
 
 fn record() -> RegisteredProject {
     RegisteredProject { root: "/r".into(), common_dir: None, flags: 0, registered_at: "2026-12-03T00:00:00Z".into(), seed_nonce: None }
+}
+
+#[test]
+fn project_register_asks_the_builder_in_the_folder_the_cli_names() {
+    let rows: [(&str, Option<Value>, Option<String>); 3] = [
+        ("folder named", Some(json!(".ccting-alt")), Some(".ccting-alt".to_string())),
+        ("folder null", Some(Value::Null), None),
+        ("folder left out", None, None),
+    ];
+    for (case, folder, expected) in rows {
+        let mut params = json!({"root": "/r", "base": "/b", "kind": "overlay"});
+        if let Some(folder) = folder {
+            params["folder"] = folder;
+        }
+        let builder = Arc::new(FakeBuilder { answer: Some(Ok(record())), asked: Mutex::new(Vec::new()) });
+        let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        assert!(session.project_register(Some(&params)).is_ok(), "{case}");
+        let asked = builder.asked.lock().unwrap().clone();
+        assert_eq!(asked, [(PathBuf::from("/r"), "/b".to_string(), ProjectKind::Overlay, expected)], "{case}");
+    }
 }
 
 mod integration {
@@ -64,7 +85,7 @@ mod integration {
             assert_eq!(reply, wanted, "{case}");
             let asked = builder.map(|b| b.asked.lock().unwrap().clone()).unwrap_or_default();
             let asked_ok = match case {
-                "builder not running" | "builder refuses" | "registered" => asked == [(PathBuf::from("/r"), "/b".to_string(), ProjectKind::Overlay)],
+                "builder not running" | "builder refuses" | "registered" => asked == [(PathBuf::from("/r"), "/b".to_string(), ProjectKind::Overlay, None)],
                 _ => asked.is_empty(),
             };
             assert!(asked_ok, "{case}: the builder was asked {asked:?}");
