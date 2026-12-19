@@ -36,6 +36,7 @@ pub use end_freshness_measurements::end_freshness_measurements;
 pub use left_out_paths::left_out_paths;
 pub use pending_change_counts::PendingChangeCounts;
 pub use set_default_measurement_timeout::set_default_measurement_timeout;
+pub use stat_says_unchanged::stat_says_unchanged;
 #[cfg(any(test, feature = "test-support"))]
 mod measurement_test_lock;
 #[cfg(any(test, feature = "test-support"))]
