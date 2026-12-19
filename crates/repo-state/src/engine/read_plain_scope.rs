@@ -2,7 +2,6 @@ use std::path::Path;
 
 use super::{indexed_dirty_paths, scope_digest, PlainScope, SCOPE_DIGEST_KEY};
 use crate::{Revision, Vcs};
-use ::source_files::ScanConfig;
 use ::store::schema::INDEXED_AT_COMMIT_KEY;
 use ::store::{IndexCompletion, StateRead, Store, StoreError};
 
@@ -10,11 +9,7 @@ pub fn read_plain_scope(
     store: &Store,
     vcs: &dyn Vcs,
     root: &Path,
-    scan: &ScanConfig,
 ) -> Result<Option<PlainScope>, StoreError> {
-    if !scan.include.is_empty() || !scan.include_ignored.is_empty() {
-        return Ok(None);
-    }
     let StateRead::Read { states, .. } = store.read_one_state(|_| Ok(()))? else {
         return Ok(None);
     };
