@@ -83,6 +83,88 @@ fn status_deadline_fence_and_late_open() {
     }
 }
 
+#[test]
+fn status_deadline_reports_available_metadata_when_open_is_late() {
+    use super::status_metadata_read::StatusMetadataRead;
+    use cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
+    use index::{IndexBuildFacts, IndexState};
+    use server_core::deadline::{Clock, Deadline};
+    use server_core::projects::{open_fake_project, OpenProjects};
+    use server_core::protocol::{CliCommandCall, CliCommandRequest};
+    use std::path::Path;
+    use std::sync::{mpsc, Arc, Mutex};
+    use std::time::{Duration, Instant};
+
+    struct FakeClock(Instant, Mutex<mpsc::Receiver<()>>);
+    impl Clock for FakeClock {
+        fn now(&self) -> Instant {
+            let _ = self.1.lock().unwrap().recv();
+            self.0
+        }
+    }
+    struct StandIn(Option<IndexBuildFacts>, mpsc::Sender<()>);
+    impl StatusMetadataRead for StandIn {
+        fn read_build_facts(&self, _: &Path, _: Option<&str>) -> Option<IndexBuildFacts> {
+            thread_local! {
+                static UNTIL_RESULT_SENT: std::cell::OnceCell<mpsc::Sender<()>> = const { std::cell::OnceCell::new() };
+            }
+            UNTIL_RESULT_SENT.with(|slot| slot.set(self.1.clone()).unwrap());
+            self.0.clone()
+        }
+    }
+
+    let glyphs = Glyphs { colors: PLAIN_COLORS, ..ASCII_GLYPHS };
+    let request = CliCommandRequest {
+        command: "status".into(), args: vec![], launch_dir: "/repo".into(), start: "/repo".into(),
+        start_is_root: false, folder: Some(".custom".into()), glyphs: serde_json::json!(GlyphChoice::of(&glyphs)),
+        env: Default::default(), stdin: None,
+    };
+    for (available, json) in [(true, false), (true, true), (false, false), (false, true)] {
+        let (gate, wait) = mpsc::channel::<()>();
+        let wait = Mutex::new(wait);
+        let projects = OpenProjects::new(open_fake_project(), None).with_opener_in(Arc::new(move |path, _| {
+            let _ = wait.lock().unwrap().recv();
+            open_fake_project()(path)
+        }));
+        let (reading, finished) = mpsc::channel();
+        let start = Instant::now();
+        let clock = FakeClock(start + Duration::from_millis(300), Mutex::new(finished));
+        let call = CliCommandCall {
+            request: &request, index_root: "/repo".into(), projects: Arc::new(projects), layer_state: None,
+            queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
+            deadline: Deadline::since(Arc::new(clock), start, Duration::from_millis(250)), not_read_in_time: vec![],
+        };
+        let facts = available.then(|| IndexBuildFacts {
+            state: Some(IndexState::Complete), built_with_version: Some("1.1.3".into()),
+            built_with_extraction_version: Some(12), stale: false,
+        });
+        let mut out = Vec::new();
+        super::status_cli_command::report(&call, Arc::new(StandIn(facts, reading)), json, &glyphs, &mut out).unwrap();
+        drop(gate);
+        if json {
+            let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
+            let late = value["notReadInTime"].as_array().unwrap();
+            if available {
+                assert_eq!(value["index"]["state"], "complete");
+                assert_eq!(value["index"]["builtWithVersion"], "1.1.3");
+                assert!(!late.iter().any(|key| key == "index"));
+                assert!(late.iter().any(|key| key == "fileCount"));
+            } else {
+                assert_eq!(late[0], "index");
+            }
+        } else {
+            let text = String::from_utf8(out).unwrap();
+            if available {
+                assert!(text.contains("Index:   complete, built with 1.1.3 (extraction 12)"));
+                assert!(text.contains("Not read in time: counts"));
+                assert!(!text.contains("index format and state"));
+            } else {
+                assert!(text.contains("Not read in time: index format and state"));
+            }
+        }
+    }
+}
+
 // codechi:test rit
 mod integration {
     use super::super::status_cli_command::StatusCliCommand;
