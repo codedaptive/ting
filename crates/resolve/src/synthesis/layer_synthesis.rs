@@ -1,32 +1,36 @@
 use std::collections::BTreeSet;
 
 use super::{
-    is_manual_mock_path, synth_passes, synthesis_inputs, synthesize_callback_edges,
-    ScopedResolutionContext, ScopedSynthesisGraph, SynthesisGraph,
+    pass_reach, synth_passes, synthesis_inputs, synthesize_through, LayerHeld, LayerReach,
+    LayerSynthesis, ScopedResolutionContext, ScopedSynthesisGraph, SynthesisGraph,
 };
 use ::resolve_base::context::ResolutionContext;
-use ::shared::{is_test_path, Edge};
 
 pub(crate) fn layer_synthesis(
     graph: &dyn SynthesisGraph,
     ctx: &dyn ResolutionContext,
     held: &BTreeSet<String>,
-) -> (Vec<Edge>, Vec<String>) {
-    let scoped = ScopedSynthesisGraph::new(graph, ctx, held);
-    let context = ScopedResolutionContext {
-        inner: ctx,
-        files: scoped.files(),
-    };
-    let mut edges = synthesize_callback_edges(&scoped, &context, synth_passes());
-    edges.retain(|edge| {
-        let source = graph.node_by_id(&edge.source);
-        let target = graph.node_by_id(&edge.target);
-        let touches_layer = source.iter().chain(&target).any(|node| held.contains(&node.file_path));
-        touches_layer
-            && (target.is_none_or(|node| !is_manual_mock_path(&node.file_path))
-                || source.is_none_or(|node| is_test_path(&node.file_path)))
+) -> LayerSynthesis {
+    let held = LayerHeld::new(ctx, held);
+    let mut edges = synthesize_through(graph, ctx, synth_passes(), &|pass, g, c| {
+        let reach = pass_reach(pass.name).map(|f| f(g, c, &held)).unwrap_or_default();
+        let context = ScopedResolutionContext::new(c, &held, &reach);
+        (pass.run)(&ScopedSynthesisGraph::new(g, &held, reach), &context)
     });
-    let mut inputs = synthesis_inputs(&context);
-    inputs.retain(|path| held.contains(path));
-    (edges, inputs)
+    let context = ScopedResolutionContext::new(ctx, &held, &LayerReach::default());
+    let (inputs, others): (Vec<_>, Vec<_>) = synthesis_inputs(&context)
+        .into_iter()
+        .partition(|path| held.paths.contains(path));
+    let mut unheld_inputs: BTreeSet<_> = others.into_iter().collect();
+    edges.retain(|edge| {
+        let ends = [graph.node_by_id(&edge.source), graph.node_by_id(&edge.target)];
+        if !ends.iter().flatten().any(|node| held.paths.contains(&node.file_path)) {
+            return false;
+        }
+        unheld_inputs.extend(ends.into_iter().flatten()
+            .map(|node| node.file_path)
+            .filter(|path| !held.paths.contains(path)));
+        true
+    });
+    LayerSynthesis { edges, inputs, unheld_inputs }
 }
