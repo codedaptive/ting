@@ -1,6 +1,9 @@
 //! `affected`: the test files reached through the code graph from changed files, with the answer's completeness and
 //! index state, answered in the machine server.
 
+mod affected_asks_for_json;
+#[cfg(test)]
+mod affected_asks_for_json_tests;
 mod affected_cli_command;
 mod affected_command;
 mod affected_completeness;
