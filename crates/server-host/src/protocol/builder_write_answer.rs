@@ -17,7 +17,7 @@ pub(super) fn builder_write_answer<T: serde::Serialize>(
         Some(Err(WatchSyncError::NotHeld(message))) => Ok(match queue_place() {
             Some(QueuePlace::Queued { jobs_ahead }) => building_write_reply(Some(jobs_ahead)),
             Some(QueuePlace::Running) => building_write_reply(None),
-            Some(QueuePlace::NotQueued) | None => json!({"routed": false, "reason": message}),
+            Some(QueuePlace::NotQueued | QueuePlace::OlderFormat) | None => json!({"routed": false, "reason": message}),
         }),
     }
 }

@@ -5,7 +5,6 @@
 
 mod folder_key;
 mod index_folder;
-mod is_old_format;
 mod is_rebuild_in_progress_in;
 mod lock_path_in;
 mod mark_writer_ready_in;
@@ -15,7 +14,6 @@ mod release_writer_lock_in;
 mod try_acquire_writer_lock_in;
 pub use folder_key::folder_key;
 pub(crate) use index_folder::index_folder;
-pub(crate) use is_old_format::is_old_format;
 pub(crate) use is_rebuild_in_progress_in::is_rebuild_in_progress_in;
 pub(crate) use lock_path_in::lock_path_in;
 pub(crate) use mark_writer_ready_in::mark_writer_ready_in;

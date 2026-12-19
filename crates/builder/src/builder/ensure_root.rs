@@ -34,7 +34,7 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Op
     }
     let folder = key.folder.clone();
     let folder = folder.as_deref();
-    if indexed.is_some() && crate::folder::is_old_format(&database_path_in(&root, data_folder.as_deref())) {
+    if indexed.is_some() && ::store::Store::needs_rebuild(&database_path_in(&root, data_folder.as_deref())) {
         return cold_build_root(shared, &root, key, false, false);
     }
     let abandoned = |root: &Path| is_abandoned_index(root, &|p| is_rebuild_in_progress_in(p, folder), folder);

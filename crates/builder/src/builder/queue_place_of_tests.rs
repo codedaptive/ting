@@ -1,5 +1,6 @@
 // codechi:test zit
-use super::builder_test_support::idle_shared;
+use super::builder_test_support::{idle_shared, indexed_repo};
+use ::store::location::database_path;
 use super::queue_place_of::queue_place_of;
 use super::QueuePlace;
 use crate::JobKind;
@@ -27,5 +28,25 @@ mod integration {
         ] {
             assert_eq!(queue_place_of(&shared, root, folder), expected, "{root} {folder:?}");
         }
+    }
+
+    #[test]
+    fn zit_queue_place_of_an_older_format_index_reads_only_its_format() {
+        let (shared, _recorded) = idle_shared("queue-place-older");
+        let root = indexed_repo("queue-place-older-root");
+        let db = database_path(&root);
+        let marked = rusqlite::Connection::open(&db)
+            .unwrap()
+            .execute(
+                r#"UPDATE "_storagekit_migrations" SET "version" = 9 WHERE "kit_id" = ?1"#,
+                [::store::schema::STORE_KIT_ID],
+            )
+            .unwrap();
+        assert_eq!(marked, 1);
+        let bytes = std::fs::read(&db).unwrap();
+        let root = root.to_string_lossy();
+        assert_eq!(queue_place_of(&shared, &root, None), QueuePlace::OlderFormat);
+        assert_eq!(std::fs::read(&db).unwrap(), bytes);
+        assert!(shared.lock().queue.state().waiting.is_empty());
     }
 }
