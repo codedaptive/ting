@@ -55,7 +55,8 @@ pub(crate) fn sync_repo_counted(
     let files_checked = paths.len();
     let candidates = merge_candidates(paths.clone(), records.into_iter().map(|record| {
         let never_parsed = never_parsed(&record);
-        (record.path, record.content_hash, Some(SourceStat { size: record.size, modified_at: record.modified_at }), never_parsed)
+        let stat = SourceStat { size: record.size, modified_at: record.modified_at };
+        (record.path, record.content_hash, Some((stat, record.indexed_at)), never_parsed)
     }).collect());
     let run = SyncRun {
         root,
