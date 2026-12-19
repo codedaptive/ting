@@ -88,3 +88,21 @@ fn changed_mapper_breaks_unique_match_but_unrelated_change_preserves_it() {
     assert!(layer_synthesis(&graph, &graph.ctx, &held, &changed).edges.is_empty());
     assert_layer_matches_full(&graph, &["m.xml"]);
 }
+
+#[test]
+fn base_changed_unheld_method_is_the_only_route_to_contains() {
+    let mut graph = Fixture::default();
+    graph.ctx.add_file("owner.go", "type T struct {}");
+    graph.ctx.add_file("method.go", "func (t T) M() {}");
+    graph.ctx.add_node(node("T", NodeKind::Struct, "T", "T", "owner.go", Language::Go, 1));
+    graph.ctx.add_node(node("M", NodeKind::Method, "M", "T::M", "method.go", Language::Go, 1));
+    let held = ["owner.go".to_owned()].into();
+    for (changed, expected) in [
+        (BTreeSet::from(["method.go".to_owned()]), vec![("T", "M", EdgeKind::Contains)]),
+        (BTreeSet::new(), vec![]),
+    ] {
+        let result = layer_synthesis(&graph, &graph.ctx, &held, &changed);
+        let edges: Vec<_> = result.edges.iter().map(|e| (e.source.as_str(), e.target.as_str(), e.kind)).collect();
+        assert_eq!(edges, expected, "{changed:?}");
+    }
+}
