@@ -24,7 +24,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
         "edgeCount": facts.edges,
         "dbSizeBytes": facts.db_bytes,
         "walSizeBytes": facts.wal_bytes,
-        "backend": backend_label(facts.search_sidecar),
+        "backend": backend_label(facts.search_sidecar_present),
         "journalMode": "wal",
         "nodesByKind": counts_object(facts.nodes_by_kind.iter().filter(|(_, n)| *n > 0)),
         "languages": languages,
