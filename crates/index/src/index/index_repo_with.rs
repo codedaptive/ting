@@ -17,6 +17,7 @@ use super::not_indexed_pairs::not_indexed_pairs;
 use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
 use super::rebuild_search_beside::rebuild_search_beside;
+use super::scan_beside::scan_beside;
 use super::scan_index_paths::scan_index_paths;
 use super::finish_index_build::finish_index_build;
 use super::summarize_scan_skips::summarize_scan_skips;
@@ -34,21 +35,6 @@ use crate::begin_git_index_state;
 use crate::clear_git_index_state;
 use ::search::SearchSink;
 
-/// `index_repo`, extracting each file with `seams.extract`, giving it `seams.budget`, and running the extraction pool
-/// on `seams.clock`; `index_repo` passes `IndexSeams::default()`. Every file gets the run's one cancel token, set
-/// from `cancel` while the pool runs (`with_cancel_mirror`). Sets `INDEX_STATE_KEY` to "indexing" before discovery
-/// (on a store with no nodes, clearing the segment vocabulary beside it). The search rebuild runs beside resolution,
-/// synthesis and, when the run succeeded, the prune of an existing store's vocabulary, on a scoped thread
-/// (`rebuild_search_beside`); it reads the nodes first, pulsing `progress` per file read, and is joined after them,
-/// pulsing `progress` with the sidecar's progress, and stamped with `Store::content_revision`; a sidecar that fails
-/// to rebuild or stamp is a warning in the result. Then a successful run finishes its job (`finish_index_build`: the
-/// module-config snapshot, the frameworks, the git state, the discovery walk's counts of code and data files passed
-/// over and of ignored paths (`not_indexed_pairs`), the build stamp and `INDEX_STATE_KEY` in one
-/// `Store::finish_index_job_removing` that also removes the retired ignored-path count), so the incomplete mark clears
-/// only after the search index is stamped, and the finish, writing metadata and no content rows, leaves the content
-/// revision the stamp holds; the finish's error is returned.
-/// A run that did not succeed does not finish (an incomplete mark its caller set stays)
-/// and writes only `INDEX_STATE_KEY` (`stamp_index_state`), advisory, with `Store::set_metadata`.
 pub(crate) fn index_repo_with(
     root: &Path,
     store: &Store,
@@ -70,24 +56,28 @@ pub(crate) fn index_repo_with(
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
     // Fresh as the fork's `freshDb` (:681); a failed read, where the fork throws, counts as not fresh here.
     let fresh = store.counts().is_ok_and(|counts| counts.nodes == 0);
-    // The cold build runs under its caller's incomplete mark, so a stored commit is cleared at once.
-    let git_state = match options.git {
-        Some(git) => {
-            let snapshot = begin_git_index_state(store, git, root, true, false, indexed_at)?;
-            if snapshot.clear {
-                clear_git_index_state(store, indexed_at)?;
-            }
-            Some((git, snapshot))
-        }
-        None => None,
-    };
-    // Marked in flight before the extraction writes, so a run killed mid-way leaves "indexing" behind; advisory, so a
-    // failed write is dropped (fork `src/index.ts`:709-713). A fresh store starts its vocabulary empty (:715-722).
-    let _ = store.set_metadata(INDEX_STATE_KEY, index_state_value(IndexState::Indexing), indexed_at);
-    let _ = fresh.then(|| store.clear_name_segment_vocab());
     let scan = options.scan.clone().unwrap_or_default();
     let mut stats = ScanSkipStats::default();
-    let mut paths = scan_index_paths(root, &scan, progress, &mut stats);
+    let (mut paths, git_state) = scan_beside(
+        |report| scan_index_paths(root, &scan, report, &mut stats),
+        || {
+            let git_state = match options.git {
+                Some(git) => {
+                    let snapshot = begin_git_index_state(store, git, root, true, false, indexed_at)?;
+                    if snapshot.clear {
+                        clear_git_index_state(store, indexed_at)?;
+                    }
+                    Some((git, snapshot))
+                }
+                None => None,
+            };
+            let _ = store.set_metadata(INDEX_STATE_KEY, index_state_value(IndexState::Indexing), indexed_at);
+            let _ = fresh.then(|| store.clear_name_segment_vocab());
+            Ok::<_, StoreError>(git_state)
+        },
+        progress,
+    );
+    let git_state = git_state?;
     paths.sort();
     let (frameworks, markers) = detect_framework_names_stamped(root, &paths);
     let total = paths.len();
