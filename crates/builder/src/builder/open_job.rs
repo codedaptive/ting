@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -23,7 +24,12 @@ use ::watch_sync::classify_store_error;
 use crate::registry::{drop_marker, project_layer_of, ProjectKind};
 use ::watch_sync::WatchSyncError;
 
-pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&str>) -> Result<(), WatchSyncError> {
+pub(super) fn open_job(
+    shared: &Arc<ServiceShared>,
+    root: &str,
+    folder: Option<&str>,
+    cancel: Option<&AtomicBool>,
+) -> Result<(), WatchSyncError> {
     let path = Path::new(root);
     let key = HoldKey::of(path, folder);
     let folder = key.folder.as_deref();
@@ -85,10 +91,15 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     let opened = match &layer {
         Some(layer) => discard_marked(&shared.options.state_dir, path, folder)
             .map_err(|error| WatchSyncError::Failed(error.to_string()))
-            .and_then(|()| layer_catch_up(shared, path, folder, layer, false).map(|(store, _)| store)),
+            .and_then(|()| layer_catch_up(shared, path, folder, layer, false, cancel).map(|(store, _)| store)),
         None => open_index_writer(&db_path, shared.options.timing.store_busy_timeout)
             .map_err(|e| classify_store_error(&e)),
     };
+    if overlay && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
+        drop(opened);
+        release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
+        return fail(format!("open of {root} stopped at its deadline; the next open resumes the layer"));
+    }
     let store = match opened {
         Ok(store) => Arc::new(store),
         Err(error) => {
