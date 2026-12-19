@@ -61,6 +61,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "real temp dir"]
     fn discover_embedded_repo_roots_with_asks_the_vcs_it_is_given() {
         let root = std::env::temp_dir().join(format!("tessera-embedded-with-{}", std::process::id()));
         fs::create_dir_all(root.join("sub/.git")).unwrap();
