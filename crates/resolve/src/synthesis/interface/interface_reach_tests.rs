@@ -25,7 +25,7 @@ fn layer_interface_dispatch_reaches_promoted_method_in_another_file() {
         ("method.go", vec![("I::M", "S::M")]),
         ("i.go", vec![("T", "I"), ("I::N", "T::N"), ("I::M", "S::M")]),
     ] {
-        let result = layer_synthesis(&graph, &graph.ctx, &[path.to_owned()].into());
+        let result = layer_synthesis(&graph, &graph.ctx, &[path.to_owned()].into(), &Default::default());
         let pairs: Vec<_> = result.edges.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect();
         assert_eq!(pairs, expected, "{path}");
         assert_layer_matches_full(&graph, &[path]);

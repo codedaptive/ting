@@ -22,7 +22,7 @@ fn layer_mybatis_requires_one_mapper_across_the_merged_view() {
             graph.ctx.add_file(file, "");
             graph.ctx.add_node(node(id, NodeKind::Method, "get", qualified, file, lang, 1));
         }
-        let result = layer_synthesis(&graph, &graph.ctx, &[path.to_owned()].into());
+        let result = layer_synthesis(&graph, &graph.ctx, &[path.to_owned()].into(), &Default::default());
         let pairs: Vec<_> = result.edges.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect();
         assert_eq!(pairs, expected, "{path}");
         assert_layer_matches_full(&graph, &[path]);

@@ -10,10 +10,13 @@ mod go_implements;
 mod go_method_contains;
 mod layer_synthesis;
 mod keeps_mock_edge;
+mod is_synthesized_edge;
+mod layer_extra_reach;
 mod layer_held;
 mod layer_held_new;
 mod layer_reach;
 mod layer_synthesis_owed;
+mod layer_synthesis_owed_by_base;
 mod layer_synthesis_result;
 mod layer_synthesis_unheld_inputs;
 mod layer_synthesis_unheld_inputs_key;
@@ -41,6 +44,7 @@ mod synthesis_pending_key;
 mod synthesize_callback_edges;
 mod synthesize_layer;
 mod synthesize_store;
+mod unheld_inputs_unreadable;
 mod write_synthesized_edges;
 
 pub mod interface;
@@ -64,9 +68,12 @@ pub use make_line_at::make_line_at;
 pub use max_callbacks_per_channel::MAX_CALLBACKS_PER_CHANNEL;
 pub(crate) use layer_synthesis::layer_synthesis;
 pub(crate) use keeps_mock_edge::keeps_mock_edge;
+pub(crate) use is_synthesized_edge::is_synthesized_edge;
+pub(crate) use layer_extra_reach::layer_extra_reach;
 pub(crate) use layer_held::LayerHeld;
 pub(crate) use layer_reach::LayerReach;
 pub use layer_synthesis_owed::layer_synthesis_owed;
+pub use layer_synthesis_owed_by_base::layer_synthesis_owed_by_base;
 pub(crate) use layer_synthesis_result::LayerSynthesis;
 pub use layer_synthesis_unheld_inputs::layer_synthesis_unheld_inputs;
 pub(crate) use layer_synthesis_unheld_inputs_key::LAYER_SYNTHESIS_UNHELD_INPUTS_KEY;
@@ -88,6 +95,7 @@ pub use synthesis_pending_key::SYNTHESIS_PENDING_KEY;
 pub use synthesize_callback_edges::synthesize_callback_edges;
 pub use synthesize_layer::synthesize_layer;
 pub use synthesize_store::synthesize_store;
+pub(crate) use unheld_inputs_unreadable::unheld_inputs_unreadable;
 pub use write_synthesized_edges::write_synthesized_edges;
 
 #[cfg(test)]
@@ -132,6 +140,10 @@ mod scoped_resolution_context_tests;
 mod scoped_synthesis_graph_tests;
 #[cfg(test)]
 mod layer_synthesis_owed_tests;
+#[cfg(test)]
+mod layer_synthesis_owed_by_base_tests;
+#[cfg(test)]
+mod layer_extra_reach_tests;
 #[cfg(test)]
 mod keeps_mock_edge_tests;
 #[cfg(test)]

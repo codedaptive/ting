@@ -27,7 +27,7 @@ fn layer_go_implements_reaches_direct_and_embedded_candidates() {
         ("s.go", vec![("S", "I"), ("S", "J"), ("I::M", "S::M")]),
         ("t.go", vec![("T", "I"), ("T", "J")]),
     ] {
-        let result = layer_synthesis(&graph, &graph.ctx, &[path.to_owned()].into());
+        let result = layer_synthesis(&graph, &graph.ctx, &[path.to_owned()].into(), &Default::default());
         let pairs: Vec<_> = result.edges.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect();
         assert_eq!(pairs, expected, "{path}");
         assert_layer_matches_full(&graph, &[path]);

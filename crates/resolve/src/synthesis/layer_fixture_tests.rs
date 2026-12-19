@@ -82,5 +82,5 @@ pub(crate) fn assert_layer_matches_full(graph: &Fixture, held: &[&str]) {
             })
         })
         .collect();
-    assert_eq!(layer_synthesis(graph, &graph.ctx, &paths).edges, full, "{held:?}");
+    assert_eq!(layer_synthesis(graph, &graph.ctx, &paths, &BTreeSet::new()).edges, full, "{held:?}");
 }
