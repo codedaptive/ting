@@ -27,6 +27,7 @@ mod is_jsx_child_candidate;
 mod is_jsx_child_kind;
 mod is_jsx_child_language;
 mod is_jsx_family;
+mod jsx_candidate_files;
 mod jsx_child;
 mod jsx_child_edges;
 mod jsx_file;
@@ -113,6 +114,8 @@ mod is_jsx_child_kind_tests;
 mod is_jsx_child_language_tests;
 #[cfg(test)]
 mod is_jsx_family_tests;
+#[cfg(test)]
+mod jsx_candidate_files_tests;
 #[cfg(test)]
 mod jsx_child_edges_tests;
 #[cfg(test)]
