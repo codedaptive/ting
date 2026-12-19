@@ -1,5 +1,4 @@
 use std::path::Path;
-use std::sync::MutexGuard;
 use std::time::Duration;
 
 use super::hold_key::HoldKey;
@@ -7,7 +6,7 @@ use super::layer_finished::layer_finished;
 use super::opens_hold::opens_hold;
 use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
-use super::service_state::ServiceState;
+use super::state_guard::StateGuard;
 use crate::registry::{project_layer_of, ProjectKind};
 use ::watch_sync::WatchSyncError;
 
@@ -15,11 +14,11 @@ const RECHECK: Duration = Duration::from_secs(1);
 
 pub(super) fn wait_for_opening<'a>(
     shared: &'a ServiceShared,
-    mut state: MutexGuard<'a, ServiceState>,
+    mut state: StateGuard<'a>,
     key: &HoldKey,
     checked_generation: &mut Option<u64>,
     remaining: Option<Duration>,
-) -> Result<MutexGuard<'a, ServiceState>, WatchSyncError> {
+) -> Result<StateGuard<'a>, WatchSyncError> {
     let not_held = || WatchSyncError::NotHeld(format!("{} is not held by the index builder", key.root));
     if state.queue.find_queued(|job| opens_hold(job, key) && !state.cancelled(&job.id)).is_none() {
         queue_open(&mut state, key).map_err(WatchSyncError::Failed)?;

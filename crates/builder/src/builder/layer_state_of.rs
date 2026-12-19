@@ -22,8 +22,7 @@ pub(super) fn layer_state_of(
     if !project_layer_of(dir, path).is_some_and(|layer| layer.kind == ProjectKind::Overlay) {
         return Err(WatchSyncError::Failed(format!("{root} is not registered as an overlay")));
     }
-    {
-        let state = shared.lock();
+    if let Some(state) = shared.try_lock_state() {
         let queue = state.queue.state();
         let opens_layer = |job: &QueuedJob| {
             job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
@@ -37,6 +36,8 @@ pub(super) fn layer_state_of(
         if queue.waiting.iter().any(opens_layer) || state.layer_builds_owed.contains(&key) {
             return Ok(Some(LayerState::Queued));
         }
+    } else if let Some(answer) = shared.status_view().layer_state(&key) {
+        return Ok(Some(answer));
     }
     if Store::needs_rebuild(&database_path_in(path, index_folder(key.folder.as_deref()).as_deref())) {
         return Ok(Some(LayerState::OlderFormat));

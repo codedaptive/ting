@@ -1,5 +1,4 @@
 use std::path::Path;
-use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
 
 use super::await_job_until::await_job_until;
@@ -8,6 +7,7 @@ use super::hold_key::HoldKey;
 use super::queue_catch_up::queue_catch_up;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
+use super::state_guard::StateGuard;
 use super::sync_hold::SyncHold;
 use super::wait_for_opening::wait_for_opening;
 use super::CatchUpOutcome;
@@ -46,11 +46,9 @@ pub(super) fn catch_up_layer(
     follow_catch_up(shared, state, root, &key, generation, id, deadline)
 }
 
-/// Waits for catch-up `id` of the held `root` until `deadline`, following each retry the queue gives a contended job
-/// under the same deadline (`await_job_until`); the guard is the one `id` was queued under, so no outcome is missed.
 fn follow_catch_up<'a>(
     shared: &'a ServiceShared,
-    state: MutexGuard<'a, ServiceState>,
+    state: StateGuard<'a>,
     root: &str,
     key: &HoldKey,
     generation: u64,
@@ -64,7 +62,6 @@ fn follow_catch_up<'a>(
     match outcome {
         Ok(_) => Ok(CatchUpOutcome::CaughtUp),
         Err(e) if !state.is_live(key, generation) => Err(cut_short(e, &state, root)),
-        // No outcome by the deadline: the job or its retry is still waiting, running or written unclaimed.
         Err(WatchSyncError::Failed(why)) if why == DEADLINE_PASSED => Ok(CatchUpOutcome::TimedOut),
         Err(WatchSyncError::LockUnavailable(_)) => {
             Err(WatchSyncError::Failed(format!("the catch-up of {root} met another writer's lock and was not retried")))
@@ -73,8 +70,6 @@ fn follow_catch_up<'a>(
     }
 }
 
-/// The answer for a wait the hold's release or the service's stop ended: a contention recorded meanwhile is the stop
-/// or the release (`Failed`), since the lock was contended, not unavailable for good; any other failure is kept.
 fn cut_short(error: WatchSyncError, state: &ServiceState, root: &str) -> WatchSyncError {
     match error {
         WatchSyncError::LockUnavailable(_) if state.stopping => WatchSyncError::Failed("the index builder is stopping".into()),

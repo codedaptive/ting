@@ -18,8 +18,10 @@ pub(super) fn close_held_root(shared: &ServiceShared, root: &Path, folder: Optio
     let key = HoldKey::of(root, folder);
     let folder = key.folder.as_deref();
     let in_use = || format!("the index of {} is in use", key.root);
-    let mut state = shared.changed.wait_while(shared.lock(), |state| opening_here(state, &key))
-        .unwrap_or_else(|e| e.into_inner());
+    let mut state = shared.lock();
+    while opening_here(&state, &key) {
+        state = shared.wait_for_change(state);
+    }
     let held = writer_held(&mut state, &key).ok_or_else(in_use)?;
     if !take_locks(root, folder, held) {
         return Err(in_use());

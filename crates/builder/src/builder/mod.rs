@@ -276,6 +276,10 @@ mod sibling_copy_source;
 #[cfg(test)]
 mod sibling_copy_source_tests;
 mod service_state;
+mod state_guard;
+mod status_view;
+#[cfg(test)]
+mod status_view_tests;
 mod start_hold_watch;
 mod stop_watch;
 mod sync_hold;
