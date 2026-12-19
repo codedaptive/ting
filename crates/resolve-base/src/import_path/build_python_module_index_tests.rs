@@ -7,6 +7,49 @@ use super::test_fixture::python_index as index;
 
 mod integration {
     use super::*;
+    use crate::context::MemoryContext;
+    use crate::import_path::build_python_module_index;
+
+    #[test]
+    fn zit_declared_package_roots() {
+        for (label, dirs, config, expected) in [
+            (
+                "pytest",
+                &["lib"][..],
+                Some("[tool.pytest.ini_options]\npythonpath = [\"lib\"]"),
+                Some("lib/dan/m.py"),
+            ),
+            ("undeclared", &["lib"], None, None),
+            (
+                "setuptools",
+                &["src2"],
+                Some("[tool.setuptools.packages.find]\nwhere = [\"src2\"]"),
+                Some("src2/dan/m.py"),
+            ),
+            (
+                "ambiguous",
+                &["lib", "v2"],
+                Some("[tool.pytest.ini_options]\npythonpath = [\"lib\", \"v2\"]"),
+                None,
+            ),
+        ] {
+            let mut ctx = MemoryContext::default();
+            ctx.add_file("tests/unit/t.py", "");
+            for dir in dirs {
+                ctx.add_file(&format!("{dir}/dan/__init__.py"), "");
+                ctx.add_file(&format!("{dir}/dan/m.py"), "");
+            }
+            if let Some(content) = config {
+                ctx.add_disk_file("pyproject.toml", content);
+            }
+            let index = build_python_module_index(&ctx);
+            assert_eq!(
+                resolve_python_module("dan.m", "tests/unit/t.py", &index).as_deref(),
+                expected,
+                "{label}"
+            );
+        }
+    }
 
     #[test]
     fn zit_local_and_non_project_service_reach() {
