@@ -1,0 +1,39 @@
+use super::with_build_facts::with_build_facts;
+use ::extract_base::EXTRACTION_VERSION;
+use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at_database, REBUILD_LOCK_FILE};
+use ::index::read_index_build_facts;
+use std::path::Path;
+use super::status_facts::StatusFacts;
+use ::store::location::{database_path_in, index_dir_in};
+use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
+use ::tool_support::project::{stat_index, IndexedProject};
+
+pub(super) fn read_facts(
+    project: &IndexedProject,
+    project_path: &Path,
+    folder: Option<&str>,
+) -> Result<StateRead<StatusFacts>, String> {
+    let index_path = index_dir_in(project_path, folder);
+    let read = |project: &IndexedProject| -> Result<StatusFacts, StoreError> {
+        let store = project.graph().store();
+        let facts = StatusFacts {
+            index_path: index_path.clone(),
+            db_bytes: stat_index(project.db_path()).db_bytes,
+            wal_bytes: store.wal_size_bytes(),
+            wal_heal_threshold: *WAL_HEAL_THRESHOLD_BYTES,
+            search_sidecar: matches!(project.search().as_deref(), Ok(Some(_))),
+            rebuild_in_progress: is_rebuild_in_progress_at_path(
+                project_path,
+                &index_path.join(REBUILD_LOCK_FILE),
+                folder,
+                || read_index_identity_at_database(&database_path_in(project_path, folder)),
+            ),
+            current_extraction_version: EXTRACTION_VERSION,
+            version: env!("CARGO_PKG_VERSION").to_string(),
+            project_path: project_path.to_path_buf(),
+            ..Default::default()
+        };
+        Ok(with_build_facts(facts, read_index_build_facts(store)?, store.last_indexed_at()?))
+    };
+    project.graph().store().read_one_state(|_| read(project)).map_err(|e| e.to_string())
+}

@@ -4,7 +4,7 @@ use super::first_build_result::first_build_result;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
-use super::Session;
+use super::{CallReadiness, Session};
 use ::server_core::anchor::{is_inside_anchor, resolve_repo_anchor, RepoAnchor};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::ErrorCode;
@@ -18,6 +18,7 @@ impl Session {
         &self,
         params: Option<&Value>,
         log: &dyn Fn(&str),
+        readiness: &mut CallReadiness,
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
         if !self.control_client {
             let message = "ccting/cliToolCall is only for the ccting CLI".to_string();
@@ -29,6 +30,7 @@ impl Session {
         let index_root = match CliRoot::pick(&self.engine, start, false, folder) {
             CliRoot::Ready(root) => root,
             CliRoot::Building(root) => {
+                *readiness = CallReadiness::Building(root.clone());
                 return first_build_result(&root, building_queue_place(&self.engine, &root, folder));
             }
             CliRoot::Missing => return Err(not_initialized_error(start)),
@@ -55,7 +57,7 @@ impl Session {
         );
         log("ensure");
         let mut result = self
-            .tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref(), &savings)
+            .tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref(), readiness, &savings)
             .map_err(unnamed)?;
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));

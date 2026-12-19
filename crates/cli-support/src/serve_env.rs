@@ -10,6 +10,7 @@ pub struct ServeEnv {
     pub tokens_saved: Option<String>,
     pub tools: Option<String>,
     pub project_idle: Option<String>,
+    pub fault_log: Option<String>,
     pub state_dir: Option<String>,
     pub xdg_state_home: Option<String>,
     pub home: Option<PathBuf>,

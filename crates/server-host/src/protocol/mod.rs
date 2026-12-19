@@ -1,4 +1,12 @@
 mod absolute_param;
+mod call_readiness;
+mod not_ready_fault;
+mod stale_guidance;
+use call_readiness::CallReadiness;
+#[cfg(test)]
+mod not_ready_fault_tests;
+#[cfg(test)]
+mod stale_guidance_tests;
 mod asks_for_json;
 #[cfg(test)]
 mod asks_for_json_tests;
@@ -16,6 +24,7 @@ mod collect_builder_reads;
 #[cfg(test)]
 mod collect_builder_reads_tests;
 mod first_build_result;
+mod first_build_answer;
 #[cfg(test)]
 mod first_build_result_tests;
 #[cfg(test)]

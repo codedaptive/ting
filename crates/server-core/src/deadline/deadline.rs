@@ -12,11 +12,11 @@ impl Deadline {
 
     pub fn after(clock: Arc<dyn Clock>, bound: Duration) -> Self {
         let start = clock.now();
-        Self(Some((clock, start, bound)))
+        Self::since(clock, start, bound)
     }
 
     pub fn remaining(&self) -> Option<Duration> {
-        let (clock, start, bound) = self.0.as_ref()?;
-        Some(bound.saturating_sub(clock.now().saturating_duration_since(*start)))
+        let (_, _, bound) = self.0.as_ref()?;
+        Some(bound.saturating_sub(self.elapsed()))
     }
 }
