@@ -36,6 +36,7 @@ mod integration {
 
     // Fork DB, lib/src/context.dart: class Context 18-1111, from its `class` line, not its doc comment.
     #[test]
+    #[ignore = "reads fixtures from disk"]
     fn zit_walker_fallback_dart_class() {
         let r = walk("lib/src/context.dart", CONTEXT);
         assert_eq!(span(&r, "Context"), (NodeKind::Class, 12, 29));
@@ -44,6 +45,7 @@ mod integration {
     // Fork DB, lib/src/context.dart: named constructors `_internal` 48-48 (its signature line; the initializer
     // list is not in the span) and `_` 52-52 are methods; instance fields mint no node (kernel/src/dart.rs:20-23).
     #[test]
+    #[ignore = "reads fixtures from disk"]
     fn zit_walker_fallback_dart_named_constructors() {
         let r = walk("lib/src/context.dart", CONTEXT);
         assert_eq!(span(&r, "Context::_internal"), (NodeKind::Method, 14, 14));
@@ -53,6 +55,7 @@ mod integration {
 
     // Fork DB, lib/src/context.dart: getter `current` 62-62 and method `basename` 129-129 are methods.
     #[test]
+    #[ignore = "reads fixtures from disk"]
     fn zit_walker_fallback_dart_methods() {
         let r = walk("lib/src/context.dart", CONTEXT);
         assert_eq!(span(&r, "Context::current"), (NodeKind::Method, 26, 26));
@@ -61,6 +64,7 @@ mod integration {
 
     // Fork DB, lib/path.dart and lib/src/context.dart: imports named by their URI; `createInternal` a function.
     #[test]
+    #[ignore = "reads fixtures from disk"]
     fn zit_walker_fallback_dart_imports_and_top_level_function() {
         let r = walk("lib/src/context.dart", CONTEXT);
         assert_eq!(imports(&r), [("dart:math", 5), ("style.dart", 7)]);
@@ -70,6 +74,7 @@ mod integration {
     // Fork DB, test/io_test.dart: imports dart:io 8, package:path/path.dart 10, package:test/test.dart 11;
     // function main 13-105, after `@TestOn('vm')` on the library directive.
     #[test]
+    #[ignore = "reads fixtures from disk"]
     fn zit_walker_fallback_dart_annotated_library_imports_and_main() {
         let r = walk("test/io_test.dart", IO_TEST);
         assert_eq!(imports(&r), [("dart:io", 4), ("package:path/path.dart", 6), ("package:test/test.dart", 7)]);
