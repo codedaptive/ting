@@ -15,6 +15,8 @@ pub(super) fn store(name: &str) -> (TestDir, Store) {
 pub(super) fn git(head: &'static str, paths: Option<&'static [&'static str]>) -> FakeVcs {
     FakeVcs {
         revision: Box::new(move |_| paths.map(|_| Revision(head.into())).ok_or(VcsError::Unavailable)),
+        working_copy_root: Box::new(|dir| Ok(dir.to_path_buf())),
+        changed_between: Box::new(move |_, _, _| paths.map(|_| Vec::new()).ok_or(VcsError::Unavailable)),
         dirty_paths: Box::new(move |_| {
             paths.map(|paths| paths.iter().map(|path| (*path).to_string()).collect()).ok_or(VcsError::Unavailable)
         }),

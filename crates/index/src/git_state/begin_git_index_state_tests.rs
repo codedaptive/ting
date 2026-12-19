@@ -35,6 +35,64 @@ fn rit_a_partial_write_keeps_the_stamp_and_stores_the_prior_set_with_git_status_
 }
 
 #[test]
+fn rit_partial_write_at_another_head_remembers_committed_paths_after_status() {
+    use ::repo_state::{ChangeKind, ChangedPath};
+
+    let (_dir, store) = store("begin-partial-diff");
+    store.set_metadata(INDEXED_AT_COMMIT_KEY, "old", 1).unwrap();
+    store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"old","paths":["kept.rs"]}"#, 1).unwrap();
+    let mut git = git("head1", Some(&["new.rs"]));
+    git.changed_between = Box::new(|_, from, to| {
+        assert_eq!((from.0.as_str(), to.0.as_str()), ("old", "head1"));
+        Ok(vec![ChangedPath { path: "moved.rs".into(), kind: ChangeKind::Changed }])
+    });
+    begin_git_index_state(&store, &git, Path::new(ROOT), false, false, 2).unwrap();
+    assert_eq!(
+        store.metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().as_deref(),
+        Some(r#"{"commit":"old","paths":["kept.rs","new.rs","moved.rs"]}"#)
+    );
+}
+
+#[test]
+fn rit_partial_write_at_another_head_whose_diff_fails_trusts_no_set_and_owes_the_clear() {
+    use ::repo_state::VcsError;
+
+    let (_dir, store) = store("begin-partial-diff-fails");
+    store.set_metadata(INDEXED_AT_COMMIT_KEY, "old", 1).unwrap();
+    store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"old","paths":["kept.rs"]}"#, 1).unwrap();
+    let mut git = git("head1", Some(&["new.rs"]));
+    git.changed_between = Box::new(|_, _, _| Err(VcsError::Unavailable));
+    let snapshot = begin_git_index_state(&store, &git, Path::new(ROOT), false, false, 2).unwrap();
+    assert_eq!((snapshot.dirty, snapshot.clear), (None, true));
+    assert_eq!(
+        store.metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().as_deref(),
+        Some(r#"{"commit":"old","paths":["kept.rs"]}"#)
+    );
+}
+
+#[test]
+fn rit_partial_write_in_a_folder_of_the_repository_keeps_committed_paths_relative_to_the_folder() {
+    use ::repo_state::{ChangeKind, ChangedPath};
+
+    let (_dir, store) = store("begin-partial-folder");
+    store.set_metadata(INDEXED_AT_COMMIT_KEY, "old", 1).unwrap();
+    store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"old","paths":["kept.rs"]}"#, 1).unwrap();
+    let mut git = git("head1", Some(&["new.rs"]));
+    git.working_copy_root = Box::new(|_| Ok("/r".into()));
+    git.changed_between = Box::new(|_, _, _| {
+        Ok(["sub/moved.rs", "other/away.rs"]
+            .into_iter()
+            .map(|path| ChangedPath { path: path.into(), kind: ChangeKind::Changed })
+            .collect())
+    });
+    begin_git_index_state(&store, &git, Path::new("/r/sub"), false, false, 2).unwrap();
+    assert_eq!(
+        store.metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().as_deref(),
+        Some(r#"{"commit":"old","paths":["kept.rs","new.rs","moved.rs"]}"#)
+    );
+}
+
+#[test]
 fn rit_outside_git_the_snapshot_has_no_dirty_set() {
     let (_dir, store) = store("begin-no-git");
     let snapshot = begin_git_index_state(&store, &git("h", None), Path::new(ROOT), true, false, 2).unwrap();

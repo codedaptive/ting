@@ -1,12 +1,11 @@
-use std::cell::LazyCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::path::Path;
 
-use super::classify_discovered_path::classify_discovered_path;
+use super::count_candidate_changes::count_candidate_changes;
+use super::is_scope_file::is_scope_file;
 use super::{vcs_changes_since, LayerScope, PendingChangeCounts};
 use crate::Vcs;
 use ::shared::FileRecord;
-use ::source_files::{SourceStat, PROJECT_CONFIG_FILENAME};
 use ::store::StoreError;
 
 pub(crate) fn count_layer_changes(
@@ -25,29 +24,15 @@ pub(crate) fn count_layer_changes(
     candidates.extend(changes.links);
     candidates.extend(layer.previous.iter().cloned());
     candidates.extend(layer.held.iter().cloned());
-    let left_out = LazyCell::new(left_out);
-    let scope_moved = candidates.iter().any(|path| {
-        let name = path.rsplit('/').next().unwrap_or(path);
-        name == ".gitignore" || name == PROJECT_CONFIG_FILENAME
-    });
+    let scope_moved = candidates.iter().any(|path| is_scope_file(path));
+    let candidates: Vec<_> = candidates.into_iter().collect();
     let records = records_of(&candidates.iter().map(String::as_str).collect::<Vec<_>>())?;
-    let by_path: HashMap<_, _> = records.iter().map(|file| (file.path.as_str(), file)).collect();
-    let mut counts = PendingChangeCounts::default();
-    for path in candidates {
-        let record = by_path.get(path.as_str());
-        if !on_disk(&path) && left_out.contains(&path) {
-            continue;
-        }
-        let discovered = (record.is_some() && !scope_moved) || in_scope(&path);
-        counts.include(classify_discovered_path(
-            root,
-            &path,
-            record.map(|file| file.content_hash.as_str()),
-            record.map(|file| {
-                (SourceStat { size: file.size, modified_at: file.modified_at }, file.indexed_at)
-            }),
-            discovered,
-        ));
-    }
-    Ok(Some(counts))
+    count_candidate_changes(
+        root,
+        candidates,
+        &records,
+        &|path, has_record| (has_record && !scope_moved) || in_scope(path),
+        left_out,
+    )
+    .map(Some)
 }
