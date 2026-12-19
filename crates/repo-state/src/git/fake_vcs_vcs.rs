@@ -14,9 +14,24 @@ impl Vcs for FakeVcs {
         (self.revision)(dir)
     }
 
-    fn changed_between(&self, dir: &Path, from: &Revision, to: &Revision) -> Result<Vec<ChangedPath>, VcsError> {
+    fn changed_between(
+        &self,
+        dir: &Path,
+        from: &Revision,
+        to: &Revision,
+    ) -> Result<Vec<ChangedPath>, VcsError> {
         record(self, "changed_between", dir);
         (self.changed_between)(dir, from, to)
+    }
+
+    fn file_at_revision(
+        &self,
+        dir: &Path,
+        revision: &Revision,
+        path: &str,
+    ) -> Result<Option<String>, VcsError> {
+        record(self, "file_at_revision", dir);
+        (self.file_at_revision)(dir, revision, path)
     }
 
     fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError> {

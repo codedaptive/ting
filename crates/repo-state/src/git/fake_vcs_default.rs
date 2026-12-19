@@ -8,6 +8,7 @@ impl Default for FakeVcs {
         FakeVcs {
             revision: Box::new(|_| Err(VcsError::Unavailable)),
             changed_between: Box::new(|_, _, _| Err(VcsError::Unavailable)),
+            file_at_revision: Box::new(|_, _, _| Err(VcsError::Unavailable)),
             dirty_paths: Box::new(|_| Err(VcsError::Unavailable)),
             files: Box::new(|_| Err(VcsError::Unavailable)),
             tracked_entries: Box::new(|_| Err(VcsError::Unavailable)),
