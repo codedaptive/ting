@@ -13,6 +13,9 @@ mod builder_client_ensure;
 mod builder_client_ensure_in;
 mod builder_client_layer_ready;
 mod builder_client_layer_ready_in;
+mod builder_client_layer_state_by;
+#[cfg(test)]
+mod builder_client_layer_state_by_tests;
 mod builder_client_layer_state_in;
 #[cfg(test)]
 mod builder_client_layer_state_in_tests;
@@ -29,6 +32,9 @@ mod builder_client_options;
 mod builder_client_options_new;
 mod builder_client_pid;
 mod builder_client_queue_empty;
+mod builder_client_queue_place_by;
+#[cfg(test)]
+mod builder_client_queue_place_by_tests;
 mod builder_client_queue_place_in;
 mod builder_client_release;
 mod builder_client_release_in;
@@ -36,6 +42,9 @@ mod builder_client_remove_index;
 mod builder_client_remove_index_in;
 mod builder_client_run_maintenance;
 mod builder_client_seed_worktree_in;
+mod builder_client_session_start_in;
+#[cfg(test)]
+mod builder_client_session_start_in_tests;
 mod builder_client_start;
 mod builder_client_stop;
 mod builder_client_register;
