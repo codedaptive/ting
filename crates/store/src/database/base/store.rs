@@ -38,6 +38,7 @@ pub struct Store {
     pub(in crate::database) name_substring_memo:
         Mutex<Option<(u64, Option<Arc<NameSubstringIndex>>)>>,
     pub(in crate::database) synth_touch_memo: Mutex<Option<(u64, Arc<SynthTouchCache>)>>,
+    pub(in crate::database) file_paths_memo: Mutex<Option<(u64, u64, Arc<[String]>)>>,
     /// Bumped by `Store::reconnect`. A memo insert happens only if this counter is unchanged since that read began, so a read
     /// that straddles a reconnect never leaves an entry behind.
     pub(in crate::database) memo_generation: AtomicU64,

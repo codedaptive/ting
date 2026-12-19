@@ -23,6 +23,10 @@ impl Store {
                 .lock()
                 .unwrap_or_else(|e| e.into_inner()) = None;
             *self.synth_touch_memo.lock().unwrap_or_else(|e| e.into_inner()) = None;
+            *self
+                .file_paths_memo
+                .lock()
+                .unwrap_or_else(|e| e.into_inner()) = None;
         };
         drop_memos();
         let storage = kit_storage(&self.path, self.busy_timeout_secs)?;

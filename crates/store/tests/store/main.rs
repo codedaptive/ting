@@ -3,6 +3,7 @@ mod cold_build_crash;
 mod explore_reads;
 mod failed_commit;
 mod failed_reference_layout;
+mod file_paths_memo;
 mod find_indexed_subproject_roots_in;
 mod index_folder_git_status;
 mod index_plans;
