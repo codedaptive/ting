@@ -1,15 +1,10 @@
-//! `assemble_index_status_facts`: the index status facts from the stored values.
-
 use super::{
-    framework_changes_since, index_health, is_index_stale, parse_extraction_version, parse_index_state, IndexStatusFacts,
+    framework_changes_since, is_index_stale, parse_extraction_version, parse_index_state, IndexStatusFacts,
     StatusFactsInputs,
 };
 
-/// The facts the fork's `codegraph status` reads (`4fdda779`, `src/index.ts`:1097-1117, 2184-2215, 2992-3013;
-/// `src/bin/codegraph.ts`:1253,1322), with `current` as this build's extraction version. `detected_now` gives the
-/// frameworks detected now; it is called only when `resolver_frameworks_at_index` holds a list of names.
 pub(crate) fn assemble_index_status_facts(
-    inputs: &StatusFactsInputs<'_>,
+    inputs: StatusFactsInputs<'_>,
     current: u32,
     detected_now: impl FnOnce() -> Vec<String>,
 ) -> IndexStatusFacts {
@@ -24,6 +19,6 @@ pub(crate) fn assemble_index_status_facts(
         stale,
         reindex_recommended: stale || frameworks_changed.is_some(),
         frameworks_changed,
-        health: index_health(inputs.files),
+        health: inputs.health,
     }
 }

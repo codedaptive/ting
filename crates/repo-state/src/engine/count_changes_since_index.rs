@@ -26,7 +26,7 @@ pub fn count_changes_since_index(
             root,
             &vcs,
             &layer,
-            &mut |path| reader.file_by_path(path),
+            &mut |paths| reader.files_by_paths(paths),
             &in_scope,
             &|| match crate::Vcs::is_sparse(&vcs, root) {
                 Ok(false) => std::collections::HashSet::new(),

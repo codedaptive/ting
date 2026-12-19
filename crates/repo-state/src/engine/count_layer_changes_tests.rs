@@ -50,16 +50,17 @@ fn counts_and_classifies_only_layer_candidates_once() {
         previous: vec!["previous.rs".into()],
         held: ["held.rs".into(), "edit.rs".into()].into(),
     };
-    let mut reads = Vec::new();
+    let mut reads = 0;
     let scoped = RefCell::new(Vec::new());
     let sparse_reads = Cell::new(0);
     let counts = count_layer_changes(
         &root,
         &vcs,
         &layer,
-        &mut |path| {
-            reads.push(path.to_owned());
-            Ok(records.get(path).cloned())
+        &mut |paths: &[&str]| {
+            reads += 1;
+            assert_eq!(paths, ["edit.rs", "gone.rs", "held.rs", "new.rs", "previous.rs"]);
+            Ok(paths.iter().filter_map(|path| records.get(*path).cloned()).collect())
         },
         &|path| {
             scoped.borrow_mut().push(path.to_owned());
@@ -71,8 +72,7 @@ fn counts_and_classifies_only_layer_candidates_once() {
         },
     ).unwrap();
     assert_eq!(counts, Some(PendingChangeCounts { added: 1, modified: 1, removed: 1 }));
-    let candidates = ["edit.rs", "gone.rs", "held.rs", "new.rs", "previous.rs"];
-    assert_eq!(reads, candidates);
+    assert_eq!(reads, 1);
     assert_eq!(scoped.into_inner(), ["new.rs"]);
     assert_eq!(sparse_reads.get(), 1);
 }
