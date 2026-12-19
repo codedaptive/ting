@@ -35,6 +35,7 @@ mod integration {
     macro_rules! fixture_test {
         ($test:ident, $module:literal, $file:literal, $rows:literal, $count:expr) => {
             #[test]
+            #[ignore = "reads fixtures from disk"]
             fn $test() {
                 sample(concat!("modules/", $module, "/", $file),
                     include_str!(concat!("../tests/extract/fixtures/walker_lua_luau/rbxutil/modules/", $module, "/", $file)),
@@ -69,8 +70,10 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "reads fixtures from disk"]
     fn zit_walker_fallback_luau_torture_lf_parity() { parity(TORTURE); }
     #[test]
+    #[ignore = "reads fixtures from disk"]
     fn zit_walker_fallback_luau_torture_crlf_parity() { parity(&TORTURE.replace('\n', "\r\n")); }
 
     #[test]

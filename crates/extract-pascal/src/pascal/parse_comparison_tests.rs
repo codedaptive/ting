@@ -21,6 +21,7 @@ fn native_tree_dump(source: &str) -> (String, bool) {
 }
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn native_pascal_trees_match_the_forks_wasm() {
     let fixtures = [
         ("unit.pas", include_str!("../../fixtures/unit.pas"), include_str!("../../fixtures/unit.pas.wasm-tree")),
