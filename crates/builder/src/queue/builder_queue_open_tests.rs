@@ -85,6 +85,28 @@ fn reopening_puts_back_the_jobs_a_builder_left_claimed_and_keeps_finished_ones_w
     assert_eq!(ran, [running, waiting], "the finished job is never returned again");
 }
 
+#[test]
+fn reopening_reports_only_the_leased_job_and_requeues_both() {
+    use ::host_lock::fault_log::{Fault, FaultReason};
+
+    let (dir, clock, mut first) = open_queue("open-orphans");
+    clock.set(500);
+    let leased = first.enqueue(JobKind::Sync, "/leased", None, &[]).unwrap();
+    let waiting = first.enqueue(JobKind::Sync, "/waiting", None, &[]).unwrap();
+    clock.set(1_000);
+    assert_eq!(first.lease_next().unwrap().id, leased);
+    drop(first);
+
+    let mut second = BuilderQueue::open(&dir, TestClock::at(181_000)).unwrap();
+    assert_eq!(second.take_orphans(), [Fault {
+        reason: FaultReason::DeadProcess,
+        folder: "/leased".into(),
+        lost: Duration::from_secs(180),
+    }]);
+    let ids: Vec<_> = second.state().waiting.into_iter().map(|job| job.id).collect();
+    assert_eq!(ids, [leased, waiting]);
+}
+
 mod integration {
     use super::*;
 

@@ -1,3 +1,4 @@
+use super::catch_up_owed_after::catch_up_owed_after;
 use super::finish_action::FinishRoute;
 use super::finish_route::finish_route;
 use super::hold_key::HoldKey;
@@ -39,8 +40,13 @@ pub(super) fn finish_job(
         }
         FinishRoute::Settle => {}
     }
+    let files_written = outcome
+        .as_ref()
+        .ok()
+        .and_then(|result| result.as_ref())
+        .map_or(0, |result| result.extraction.files_indexed);
     let outcome = stopped.map_or(outcome, |reason| Err(WatchSyncError::Failed(reason.to_owned())));
-    settle_outcome(state, job, &key, outcome, &mut notes);
+    settle_outcome(state, job, &key, outcome, stopped.is_some(), files_written, &mut notes);
     notes
 }
 
@@ -49,6 +55,8 @@ fn settle_outcome(
     job: &QueuedJob,
     key: &HoldKey,
     outcome: JobOutcome,
+    stopped: bool,
+    files_written: usize,
     notes: &mut Vec<String>,
 ) {
     let retry = match &outcome {
@@ -66,7 +74,7 @@ fn settle_outcome(
     if job.kind == JobKind::CatchUp && retry.is_none() {
         if let Some(hold) = state.holds.get_mut(key) {
             hold.caught_up = outcome.is_ok();
-            hold.catch_up_owed = outcome.is_err();
+            hold.catch_up_owed = catch_up_owed_after(outcome.is_err(), stopped, files_written);
         }
         if let Err(error) = &outcome {
             notes.push(format!("Catch-up sync failed for {}: {}", job.root, error.message()));

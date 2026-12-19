@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 
 use super::open_layer_base::open_layer_base;
 use super::service_shared::ServiceShared;
@@ -19,6 +20,7 @@ pub(super) fn layer_catch_up(
     folder: Option<&str>,
     layer: &ProjectLayer,
     refresh: bool,
+    cancel: Option<&AtomicBool>,
 ) -> Result<(Store, Option<SyncResult>), WatchSyncError> {
     let db = database_path_in(root, index_folder(folder).as_deref());
     if Store::needs_rebuild(&db) || Store::open_reader(&db).is_ok() {
@@ -27,7 +29,7 @@ pub(super) fn layer_catch_up(
     let base =
         open_layer_base(&shared.options.state_dir, Path::new(&layer.base), folder).map_err(|e| classify_store_error(&e))?;
     let options = IndexOptions { scan: folder.map(|name| project_scan_config_in(root, name)), ..IndexOptions::default() };
-    catch_up_overlay(&db, base, &default_vcs(), root, refresh, &options, &mut |_| {}, None)
+    catch_up_overlay(&db, base, &default_vcs(), root, refresh, &options, &mut |_| {}, cancel)
         .map_err(|error| {
             let display = root.display();
             match error {
