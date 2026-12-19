@@ -51,6 +51,7 @@ mod builder_client_register;
 mod builder_client_register_in;
 mod builder_client_sync_result;
 mod builder_client_sync_result_in;
+mod sync_answer_of;
 mod builder_client_sync_paths;
 mod builder_client_sync_paths_in;
 mod builder_client_timings;
@@ -187,6 +188,8 @@ mod builder_client_register_in_tests;
 mod builder_client_sync_result_tests;
 #[cfg(test)]
 mod builder_client_sync_result_in_tests;
+#[cfg(test)]
+mod sync_answer_of_tests;
 #[cfg(test)]
 mod builder_client_sync_paths_tests;
 #[cfg(test)]

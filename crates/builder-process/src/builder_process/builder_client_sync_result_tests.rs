@@ -25,7 +25,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn sync_result_answers_the_replys_sync_or_none() {
+    fn sync_result_answers_the_replys_sync_and_never_a_reply_without_one() {
         let synced = SyncAnswer {
             success: true,
             cancelled: false,
@@ -62,7 +62,7 @@ mod integration {
                 r#"{"id":1,"ok":true,"result":{"filesChanged":3,"sync":{"success":true,"cancelled":false,"filesChecked":4,"added":["src/b.rs"],"modified":["src/a.rs"],"removed":["src/c.rs"],"unchanged":1,"failed":[],"nodesRemoved":2,"edgesReattached":1,"referencesResurrected":0,"extraction":{"success":true,"cancelled":false,"filesDiscovered":2,"filesIndexed":2,"filesUnsupported":0,"filesSkipped":0,"filesErrored":0,"nodesCreated":5,"edgesCreated":3,"referencesStored":1,"errors":[],"resolutionError":null,"totalMs":8.0,"warnings":[]},"warnings":[]}}}"#,
                 Ok(Some(synced)),
             ),
-            (r#"{"id":1,"ok":true,"result":{"filesChanged":0}}"#, Ok(None)),
+            (r#"{"id":1,"ok":true,"result":{"filesChanged":0}}"#, not_a_sync.clone()),
             (r#"{"id":1,"ok":true}"#, not_a_sync.clone()),
             (r#"{"id":1,"ok":true,"result":4}"#, not_a_sync.clone()),
             (r#"{"id":1,"ok":true,"result":{"filesChanged":1,"sync":{"added":3}}}"#, not_a_sync),
