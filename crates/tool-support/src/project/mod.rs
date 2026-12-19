@@ -103,3 +103,5 @@ mod indexed_project_segment_matches_tests;
 mod indexed_project_search_nodes_js_limit_tests;
 #[cfg(test)]
 mod indexed_project_search_nodes_limited_tests;
+mod indexed_project_waiting_references;
+mod indexed_project_waiting_for_read;

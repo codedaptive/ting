@@ -230,7 +230,7 @@ fn tool_completeness_parse_failure() {
         ("orphans", handle_orphans(&project, json!({"base":"base"}).as_object().unwrap(), None)),
     ] {
         let text = &result.content[0].text;
-        let line = "May be missing edges: 1 file not in the index; the index's last build or sync did not finish";
+        let line = "May be missing edges: 1 file not in the index; the index's last build or sync did not finish, and a sync is finishing it";
         if result.is_error || !text.trim_end().ends_with(&format!("{line}\nIndex: no revision write 1")) {
             failures.push(format!("{label}: expected {line:?} and index state; got {text:?}"));
         }
@@ -413,7 +413,7 @@ fn tool_completeness_zero_node_parse_error_warning_is_not_indexed() {
         let text = &result.content[0].text;
         if result.is_error || !text.trim_end().ends_with(concat!(
             "May be missing edges: 1 file not in the index; ",
-            "the index's last build or sync did not finish\nIndex: no revision write 1"
+            "the index's last build or sync did not finish, and a sync is finishing it\nIndex: no revision write 1"
         )) {
             failures.push(format!("{label}: expected incomplete index and its state; got {text:?}"));
         }

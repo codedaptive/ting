@@ -1,4 +1,4 @@
-use super::{CompletenessReason, ReasonKind};
+use super::{incomplete_index_detail, CompletenessReason, ReasonKind};
 
 const NAMES_SHOWN: usize = 5;
 
@@ -18,7 +18,7 @@ pub fn reason_details(kind: ReasonKind, count: usize, names: &[&str]) -> Option<
             format!("{count} file{s} {verb} on disk from the index: {}", name_list(names))
         }
         ReasonKind::CutShort if named => format!("cut short by {}", names[0]),
-        ReasonKind::IncompleteIndex if counted => "the index's last build or sync did not finish".to_string(),
+        ReasonKind::IncompleteIndex if counted => incomplete_index_detail(0),
         ReasonKind::NotRun if named => format!("query not run: {}", names[0]),
         _ => return None,
     };

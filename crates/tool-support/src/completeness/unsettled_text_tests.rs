@@ -33,7 +33,7 @@ fn unsettled_text_is_the_cut_short_line_then_the_index_lines() {
         (
             "one incomplete layer",
             vec![incomplete_state("rev", 5)],
-            "May be missing edges: cut short by the index changing during all 3 reads; the index's last build or sync did not finish\nIndex: rev write 5",
+            "May be missing edges: cut short by the index changing during all 3 reads; the index's last build or sync did not finish, and a sync is finishing it\nIndex: rev write 5",
         ),
     ];
     for (name, states, expected) in rows {

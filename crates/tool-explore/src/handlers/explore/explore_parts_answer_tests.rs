@@ -6,9 +6,6 @@ use ::tool_support::handlers::xiu::RevisionMove;
 use std::cell::RefCell;
 use std::path::Path;
 
-/// A read that never settled answers the unsettled completeness line (`cut-short` alone here: every state is complete;
-/// SPEC-ting-server rule 46), the `Folder:` line when the revision moved, then the `Index:` lines of the last states
-/// seen, with no emission and no files noted for the tokens-saved estimate.
 #[test]
 fn explore_parts_answer_unsettled_rows() {
     let moved = |head: Option<&str>| Some(RevisionMove { recorded: "<A>".into(), head: head.map(str::to_string) });
@@ -38,7 +35,7 @@ fn explore_parts_answer_unsettled_rows() {
         }];
         let files = RefCell::new(vec!["noted/before.ts".to_string()]);
         let (result, emission) =
-            answer(Path::new("/repo"), Settled::Explore((StateRead::Unsettled { states }, Vec::new(), moved)), &files);
+            answer(Path::new("/repo"), Settled::Explore((StateRead::Unsettled { states }, Vec::new(), moved)), &files, 0);
         assert!(emission.is_none(), "{name}: emission");
         assert!(!result.is_error, "{name}: is_error");
         assert_eq!(result.content[0].text, expected, "{name}");

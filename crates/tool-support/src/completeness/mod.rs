@@ -96,3 +96,22 @@ mod unsettled_json_tests;
 mod unsettled_state_completeness_tests;
 #[cfg(test)]
 mod unsettled_text_tests;
+mod completeness_add_state_waiting;
+#[cfg(test)]
+mod completeness_add_state_waiting_tests;
+mod incomplete_index_detail;
+pub use incomplete_index_detail::incomplete_index_detail;
+#[cfg(test)]
+mod incomplete_index_detail_tests;
+mod state_completeness_waiting;
+pub use state_completeness_waiting::state_completeness_waiting;
+#[cfg(test)]
+mod state_completeness_waiting_tests;
+mod unsettled_text_waiting;
+pub use unsettled_text_waiting::unsettled_text_waiting;
+#[cfg(test)]
+mod unsettled_text_waiting_tests;
+mod unsettled_json_waiting;
+pub use unsettled_json_waiting::unsettled_json_waiting;
+#[cfg(test)]
+mod unsettled_json_waiting_tests;
