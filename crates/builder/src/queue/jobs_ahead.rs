@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use super::cold_builds_ahead::cold_builds_ahead;
 use super::{QueuedJob, Runner};
 
-pub(super) fn jobs_ahead(waiting: &[QueuedJob], runners: &HashMap<String, Runner>, id: &str) -> Option<u32> {
+pub(crate) fn jobs_ahead(waiting: &[QueuedJob], runners: &HashMap<String, Runner>, id: &str) -> Option<u32> {
     let (index, target) = waiting.iter().enumerate().find(|(_, job)| job.id == id)?;
     let Some(runner) = runners.get(id) else {
         let count = waiting[..index].iter().filter(|job| job.root == target.root).count();

@@ -5,9 +5,6 @@ impl BuilderQueue {
         if self.unclaimed && !self.closed {
             let _ = self.intake();
         }
-        self.waiting.iter()
-            .filter(|job| !self.runners.contains_key(&job.id))
-            .map(|job| (job.id.clone(), job.root.clone(), self.repos.get(&job.root).cloned()))
-            .collect()
+        self.pending_classification()
     }
 }

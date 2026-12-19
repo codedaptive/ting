@@ -1,4 +1,4 @@
-use std::sync::{Arc, Condvar, Mutex, TryLockError};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
 use super::service_state::ServiceState;
@@ -9,7 +9,7 @@ use super::{format_job_line, BuilderServiceOptions, JobEvent};
 pub(super) struct ServiceShared {
     pub(super) options: BuilderServiceOptions,
     pub(super) state: Mutex<ServiceState>,
-    status: Mutex<Arc<StatusView>>,
+    pub(super) status: Mutex<Arc<StatusView>>,
     pub(super) place_sends: Mutex<()>,
     pub(super) changed: Condvar,
 }
@@ -29,32 +29,9 @@ impl ServiceShared {
         StateGuard::new(self, self.state.lock().unwrap_or_else(|e| e.into_inner()))
     }
 
-    pub(super) fn try_lock_state(&self) -> Option<StateGuard<'_>> {
-        let guard = match self.state.try_lock() {
-            Ok(guard) => guard,
-            Err(TryLockError::WouldBlock) => return None,
-            Err(TryLockError::Poisoned(e)) => e.into_inner(),
-        };
-        Some(StateGuard::new(self, guard))
-    }
-
     pub(super) fn wait<'a>(&self, mut guard: StateGuard<'a>, timeout: Duration) -> StateGuard<'a> {
         guard.with_unlocked(|inner| self.changed.wait_timeout(inner, timeout).unwrap_or_else(|e| e.into_inner()));
         guard
-    }
-
-    pub(super) fn wait_for_change<'a>(&self, mut guard: StateGuard<'a>) -> StateGuard<'a> {
-        guard.with_unlocked(|inner| (self.changed.wait(inner).unwrap_or_else(|e| e.into_inner()), ()));
-        guard
-    }
-
-    pub(super) fn publish_status(&self, state: &ServiceState) {
-        let mut next = Arc::new(StatusView::new(state));
-        std::mem::swap(&mut *self.status.lock().unwrap_or_else(|e| e.into_inner()), &mut next);
-    }
-
-    pub(super) fn status_view(&self) -> Arc<StatusView> {
-        self.status.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
     pub(super) fn notify(&self) {

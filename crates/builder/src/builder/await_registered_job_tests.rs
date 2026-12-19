@@ -36,7 +36,7 @@ mod integration {
                     send(message);
                     if matches!(message, BuilderToServer::Push(BuilderPush::Queued { request: 9, .. })) {
                         let shared = target.get().unwrap().upgrade().unwrap();
-                        let mut state = shared.state.try_lock().unwrap();
+                        let mut state = shared.lock();
                         assert!(queue_places_due(&mut state).is_empty());
                         let job = state.queue.lease_next().unwrap();
                         finish_job(&mut state, &job, Err(WatchSyncError::Failed("build refused".into())), None);

@@ -83,7 +83,7 @@ fn status_view_matches_locked_readers() {
         }
         assert_eq!(queue_place_of(&shared, &key.root, folder), place, "{name}");
         let view = shared.status_view();
-        assert_eq!(view.queue_place(&key, true).unwrap_or(QueuePlace::NotQueued), place, "{name}");
+        assert_eq!(view.queue_place(&key, true, &shared.options.state_dir).unwrap_or(QueuePlace::NotQueued), place, "{name}");
         assert_eq!(layer_state_of(&shared, &key.root, folder), Ok(Some(layer.clone())), "{name}");
         assert_eq!(view.layer_state(&key), Some(layer), "{name}");
         if name == "opening" {
@@ -93,4 +93,23 @@ fn status_view_matches_locked_readers() {
             assert_eq!(layer_state_of(&shared, &key.root, folder), Ok(Some(failed)));
         }
     }
+}
+
+#[test]
+fn status_view_counts_unclassified_cold_builds_on_other_roots() {
+    use super::builder_test_support::idle_shared;
+    use super::queue_place_of::queue_place_of;
+    use crate::{JobKind, QueuePlace};
+
+    let (shared, _recorded) = idle_shared("busy-cold-builds");
+    {
+        let mut state = shared.lock();
+        for root in ["/one", "/two"] {
+            state.queue.enqueue(JobKind::ColdBuild, root, None, &[]).unwrap();
+        }
+    }
+    let read = || queue_place_of(&shared, "/two", None);
+    let expected = QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 1 };
+    assert_while_locked(&shared, read, expected.clone());
+    assert_eq!(read(), expected);
 }
