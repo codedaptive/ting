@@ -13,6 +13,17 @@ mod integration {
     }
 
     #[test]
+    fn zit_pending_references_count_through_count_reads() {
+        let (_dir, store) = seeded("layer-pending");
+        let (_empty_dir, empty) = writer("layer-pending-empty");
+        for (reader, expected) in [(&store, 1), (&empty, 0)] {
+            let pending = CountReads::pending_references_count(reader).unwrap();
+            assert_eq!(pending, expected);
+            assert_eq!(pending, reader.counts().unwrap().pending_references);
+        }
+    }
+
+    #[test]
     fn zit_node_kind_counts_reports_nonzero_kinds() {
         let (_dir, store) = seeded("layer-node-counts");
         assert_eq!(<Store as CountReads>::node_kind_counts(&store).unwrap(), [(NodeKind::Function, 3)]);

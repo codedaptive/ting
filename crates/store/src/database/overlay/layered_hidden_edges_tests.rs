@@ -22,6 +22,21 @@ mod integration {
     }
 
     #[test]
+    fn zit_only_visible_base_edges_are_duplicates() {
+        let f = fixture("hidden-source");
+        f.layer.overlay.write_batch(&StoreBatch {
+            edges: &[
+                edge("old-a", "b1", EdgeKind::Calls, Some(2)),
+                edge("b1", "old-a", EdgeKind::Calls, Some(1)),
+            ],
+            ..Default::default()
+        }).unwrap();
+        let shadow = f.layer.shadowed_reads().unwrap();
+        let (_, duplicates) = f.layer.hidden_edges_and_duplicates(&shadow).unwrap();
+        assert_eq!(duplicates, [edge("b2", "b1", EdgeKind::References, Some(4))]);
+    }
+
+    #[test]
     fn zit_hidden_edges() {
         let f = fixture("hidden-edges");
         let shadow = f.layer.shadowed_reads().unwrap();

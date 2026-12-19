@@ -47,10 +47,14 @@ impl LayeredStore {
 
     fn duplicate_edges(&self, shadow: &ShadowedReads) -> Result<Vec<Edge>, StoreError> {
         let overlay = self.overlay.edges_of_kind(&[])?;
-        if overlay.is_empty() {
+        let sources: HashSet<&str> = overlay
+            .iter()
+            .filter(|edge| !shadow.hides_node(&edge.source) && !shadow.hides_node(&edge.target))
+            .map(|edge| edge.source.as_str())
+            .collect();
+        if sources.is_empty() {
             return Ok(Vec::new());
         }
-        let sources: HashSet<&str> = overlay.iter().map(|edge| edge.source.as_str()).collect();
         let sources: Vec<&str> = sources.into_iter().collect();
         let visible: HashSet<EdgeKey> = self
             .base

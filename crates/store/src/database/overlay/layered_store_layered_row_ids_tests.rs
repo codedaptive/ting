@@ -69,4 +69,19 @@ mod integration {
         let out = [(DEPTH_ONE + 1, edge("m", "b", EdgeKind::Calls, Some(1))), (depth_two + 1, edge("t", "m", EdgeKind::Calls, Some(3)))];
         assert_eq!(by_id(top.edges_out_of_with_ids(&["m", "t"]).unwrap()), out);
     }
+
+    #[test]
+    fn zit_node_targets_by_names_keeps_visible_row_ids_across_a_rename() {
+        let (_dir, layer) = fixture("layered-node-targets");
+        let nodes = [node("b", "renamed", "b.ts", 2)];
+        crate::FileWrites::write_batch(&layer, &StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
+        let mut targets = layer.node_targets_by_names(&["a", "g", "renamed", "n"]).unwrap();
+        targets.sort();
+        assert_eq!(targets, [
+            (1, "a".into(), "a".into()),
+            (2, "b".into(), "renamed".into()),
+            (1_099_511_627_777, "n".into(), "n".into()),
+        ]);
+        assert!(layer.node_targets_by_names(&["b"]).unwrap().is_empty());
+    }
 }

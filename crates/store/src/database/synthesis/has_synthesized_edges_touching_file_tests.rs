@@ -55,4 +55,14 @@ mod integration {
         assert!(!store.has_synthesized_edges_touching_file("src/target.rs").unwrap());
         assert!(!store.has_synthesized_edges_touching_file("src/wire.rs").unwrap());
     }
+
+    #[test]
+    fn zit_synthesis_touch_sees_a_new_edge_after_a_cached_miss() {
+        let (_dir, store) = synthesis_edge_store("synthesis-revision", json!({}));
+        assert!(!store.has_synthesized_edges_touching_file("src/source.rs").unwrap());
+        let mut added = edge("s", "t", EdgeKind::Calls, Some(2));
+        added.metadata = json!({"synthesizedBy":"callback"}).as_object().cloned();
+        store.write_batch(&StoreBatch { edges: &[added], ..Default::default() }).unwrap();
+        assert!(store.has_synthesized_edges_touching_file("src/source.rs").unwrap());
+    }
 }

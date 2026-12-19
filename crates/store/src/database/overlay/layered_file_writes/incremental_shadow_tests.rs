@@ -18,6 +18,9 @@ mod integration {
         assert_eq!(got.edge_overrides, want.edge_overrides);
         assert_eq!(got.reference_overrides, want.reference_overrides);
         assert_eq!(got.in_place, want.in_place);
+        for (key, group) in &want.base_groups {
+            assert_eq!(got.base_groups.get(key), Some(group), "{key:?}");
+        }
         let ids = |rows: &[shared::Node]| {
             let mut result: Vec<_> = rows.iter().map(|row| (row.id.clone(), row.file_path.clone())).collect();
             result.sort();
@@ -249,6 +252,36 @@ mod integration {
                 made.metadata = serde_json::json!({"synthesizedBy": "test"}).as_object().cloned();
                 layer.replace_synthesized_edges(&[made], &["a.ts"]).unwrap();
             });
+        }
+    }
+
+    #[test]
+    fn incremental_shadow_merges_successive_parked_copies() {
+        use std::collections::HashMap;
+
+        let (dir, base) = writer("incremental-shadow-append");
+        let first = reference("a", "first", "a.ts");
+        let second = reference("a", "second", "a.ts");
+        base.write_batch(&StoreBatch {
+            nodes: &[node("a", "alpha", "a.ts", 1)],
+            references: &[first.clone(), second.clone(), first.clone()],
+            ..Default::default()
+        }).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&first), ReferenceKey::from(&second)]).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.shadowed_reads().unwrap();
+        for (name, pairs) in [
+            ("first", HashMap::from([(1, 1), (2, 3)])),
+            ("second", HashMap::from([(1, 1), (2, 3), (3, 2)])),
+        ] {
+            let builds = layer.shadow_builds.load(Ordering::Relaxed);
+            layer.copy_parked_base_references(|row| row.reference_name == name).unwrap();
+            let got = layer.shadowed_reads().unwrap();
+            assert_eq!(layer.shadow_builds.load(Ordering::Relaxed), builds, "{name} rebuilt the shadow");
+            assert_eq!(got.in_place, pairs, "{name}");
+            let fresh = layer.unpinned_shadow().unwrap();
+            assert_eq!(got.base_groups, fresh.base_groups);
+            assert_same(&got, &fresh);
         }
     }
 

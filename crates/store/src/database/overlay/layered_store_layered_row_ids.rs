@@ -1,5 +1,6 @@
-//! `LayeredRowIds for LayeredStore`: a stack's edges and references by layered row id.
+use std::collections::HashMap;
 
+use super::encode::encode;
 use ::shared::{Edge, UnresolvedReference};
 
 use super::layered_edge_by_id::layered_edge_by_id;
@@ -37,5 +38,23 @@ impl LayeredRowIds for LayeredStore {
 
     fn node_row_ids(&self, ids: &[&str]) -> Result<Vec<(i64, String)>, StoreError> {
         merged_node_row_ids(self, &*self.shadowed_reads()?, ids)
+    }
+
+    fn node_targets_by_names(&self, names: &[&str]) -> Result<Vec<(i64, String, String)>, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        let mut targets = self.base.node_targets_by_names(names)?;
+        targets.retain(|(_, id, _)| !shadow.hides_node_row(id));
+        let overlay = self.overlay.node_targets_by_names(names)?;
+        let replaced: Vec<_> = overlay
+            .iter()
+            .filter(|(_, id, _)| shadow.replaces_node(id) && !shadow.hides_node(id))
+            .map(|(_, id, _)| id.as_str())
+            .collect();
+        let base_ids: HashMap<_, _> = self.base.node_row_ids(&replaced)?.into_iter().map(|(row, id)| (id, row)).collect();
+        targets.extend(overlay.into_iter().map(|(local, id, name)| {
+            let row = base_ids.get(&id).copied().unwrap_or_else(|| encode(self.depth, local));
+            (row, id, name)
+        }));
+        Ok(targets)
     }
 }

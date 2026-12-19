@@ -13,30 +13,13 @@ impl LayeredStore {
         mut ids: HashSet<String>,
         run: impl FnOnce(&mut Arc<ShadowedReads>) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {
-        let mut shadow = self.write_shadow()?;
-        let Some(key) = self.shadow_cache.key_of(&shadow) else {
-            return run(&mut shadow);
-        };
-        let revision = self.overlay.revision()?;
-        if revision == 0 || self.overlay.content_revision()? != key.1 {
-            return run(&mut shadow);
-        }
-        self.shadow_cache.patch_through(
-            shadow,
-            run,
-            || {
-                let content = self.overlay.content_revision().ok()?;
-                let now = self.overlay.revision().ok()?;
-                (now == revision.checked_add(1)?).then_some((key.0, content))
-            },
-            || {
-                let lookup: Vec<_> = ids.iter().map(String::as_str).collect();
-                touched.extend(self.overlay.nodes_by_ids(&lookup)?.into_iter().map(|node| node.file_path));
-                for path in &touched {
-                    ids.extend(self.overlay.nodes_by_file(path)?.into_iter().map(|node| node.id));
-                }
-                Ok(move |owned| patched_shadow(&self.overlay, &*self.base, owned, &touched, ids))
-            },
-        )
+        self.patch_shadow_through(run, || {
+            let lookup: Vec<_> = ids.iter().map(String::as_str).collect();
+            touched.extend(self.overlay.nodes_by_ids(&lookup)?.into_iter().map(|node| node.file_path));
+            for path in &touched {
+                ids.extend(self.overlay.nodes_by_file(path)?.into_iter().map(|node| node.id));
+            }
+            Ok(move |owned| patched_shadow(&self.overlay, &*self.base, owned, &touched, ids))
+        })
     }
 }

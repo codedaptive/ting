@@ -34,6 +34,31 @@ mod integration {
     }
 
     #[test]
+    fn zit_in_place_references_fetches_groups_only_for_included_copies() {
+        use persistence_kit::{Column, StoragePredicate};
+
+        use super::super::in_place_references::in_place_references;
+        use super::super::overlay_fixture_tests::fixture;
+
+        let f = fixture("in-place-included");
+        let shadow = f.layer.shadowed_reads().unwrap();
+        let predicate = StoragePredicate::IsNotNull(Column::new("unresolved_refs", "copy_ordinal"));
+        for (name, expected) in [("replace", vec![(1, 2)]), ("other", vec![])] {
+            let mut groups = HashMap::new();
+            let pairs = in_place_references(
+                f.layer.overlay.rows().as_ref(),
+                &*f.layer.base,
+                &shadow,
+                &predicate,
+                |key| key.reference_name == name,
+                &mut groups,
+            ).unwrap();
+            assert_eq!(pairs, expected, "{name}");
+            assert_eq!(groups.len(), expected.len(), "{name}");
+        }
+    }
+
+    #[test]
     fn zit_a_plain_hidden_key_answers_nothing_in_place() {
         let (dir, base) = writer("in-place-none");
         let value = reference("a", "util.get", "a.ts");

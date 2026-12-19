@@ -16,6 +16,9 @@ pub(super) mod no_extractor_counts_by_extension;
 pub(super) mod node_kind_counts;
 pub(super) mod parsed_file_counts;
 mod pending_references_by_layer;
+mod pending_references_count;
+#[cfg(test)]
+mod pending_references_count_tests;
 pub(super) mod size_exceeded_paths;
 pub(super) mod tally_by_extension;
 pub(super) mod value_counts;

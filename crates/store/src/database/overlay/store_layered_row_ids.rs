@@ -57,6 +57,21 @@ impl LayeredRowIds for Store {
         }
         Ok(found)
     }
+
+    fn node_targets_by_names(&self, names: &[&str]) -> Result<Vec<(i64, String, String)>, StoreError> {
+        let rows = self.rows();
+        let mut found = Vec::new();
+        for predicate in text_in_chunks("nodes", "name", names) {
+            for mut row in projected(rows.as_ref(), "nodes", &["row_id", "id", "name"], &predicate)? {
+                if let (Some(SqlValue::Integer(row_id)), Some(SqlValue::Text(id)), Some(SqlValue::Text(name))) =
+                    (row.remove("row_id"), row.remove("id"), row.remove("name"))
+                {
+                    found.push((row_id, id, name));
+                }
+            }
+        }
+        Ok(found)
+    }
 }
 
 /// The edges whose `endpoint` column is any of `values`, every kind, each with its row id.

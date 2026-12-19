@@ -39,4 +39,6 @@ pub trait LayeredRowIds {
     /// `(layered node row id, node id)` for each node of `ids` the layer shows, in no particular order: the `row_id`
     /// its merged node catalog (`node_catalog_after`) gives that node.
     fn node_row_ids(&self, ids: &[&str]) -> Result<Vec<(i64, String)>, StoreError>;
+
+    fn node_targets_by_names(&self, names: &[&str]) -> Result<Vec<(i64, String, String)>, StoreError>;
 }

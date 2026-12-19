@@ -1,3 +1,6 @@
+mod appended_copies;
+#[cfg(test)]
+mod appended_copies_tests;
 mod base_pin;
 mod base_references_from_nodes;
 mod belongs_to_base;
@@ -85,6 +88,9 @@ mod hide_base_edge;
 mod hide_base_reference;
 mod in_place_pairs;
 mod in_place_references;
+mod projected_copy_rows;
+#[cfg(test)]
+mod projected_copy_rows_tests;
 mod into_store;
 pub(in crate::database) mod insert_or_ignore;
 mod is_stat;

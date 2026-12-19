@@ -28,7 +28,7 @@ impl LayeredStore {
         }
         copies.sort_by_key(|reference| reference.row_id);
         drop(shadow);
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
+        self.write_copying_references(keys, |rows| {
             copy_base_references(rows, &copies, |reference| reference.row_id.is_some_and(|id| parked_ids.contains(&id)))
         })?;
         Ok(())

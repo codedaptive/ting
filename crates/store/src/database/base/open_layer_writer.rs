@@ -70,6 +70,7 @@ impl Store {
             writable: true,
             dominant_file_memo: Mutex::new(None),
             name_substring_memo: Mutex::new(None),
+            synth_touch_memo: Mutex::new(None),
             memo_generation: AtomicU64::new(0),
             busy_timeout_secs,
             wal_heal: WalHealThread::idle(),

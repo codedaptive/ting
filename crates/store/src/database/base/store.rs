@@ -8,6 +8,7 @@ use crate::database::base::connection::Connection;
 use crate::database::explore::name_substring_index::NameSubstringIndex;
 use crate::database::explore::DominantFileResult;
 use crate::database::overlay::LayeredStore;
+use crate::database::synthesis::SynthTouchCache;
 use crate::database::wal::wal_heal_thread::WalHealThread;
 
 /// Tessera's index database at one path, open on one PersistenceKit SQLite connection. A writer
@@ -36,6 +37,7 @@ pub struct Store {
     /// overlap.
     pub(in crate::database) name_substring_memo:
         Mutex<Option<(u64, Option<Arc<NameSubstringIndex>>)>>,
+    pub(in crate::database) synth_touch_memo: Mutex<Option<(u64, Arc<SynthTouchCache>)>>,
     /// Bumped by `Store::reconnect`. A memo insert happens only if this counter is unchanged since that read began, so a read
     /// that straddles a reconnect never leaves an entry behind.
     pub(in crate::database) memo_generation: AtomicU64,

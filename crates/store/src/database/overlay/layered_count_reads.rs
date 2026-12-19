@@ -4,6 +4,7 @@ use super::layered_store::LayeredStore;
 use super::merged_hidden_graph::merged_hidden_graph;
 use super::merged_hidden_values::merged_hidden_values;
 use super::merged_value_counts::merged_value_counts;
+use super::remaining::remaining;
 use crate::database::base::store_error::StoreError;
 use crate::database::counts::GraphCounts;
 use crate::database::layered::CountReads;
@@ -27,6 +28,20 @@ impl CountReads for LayeredStore {
             pending_references: base.pending_references.saturating_sub(hidden_pending)
                 + overlay.pending_references,
         })
+    }
+
+    fn pending_references_count(&self) -> Result<usize, StoreError> {
+        self.require_current_pin()?;
+        let base_pending = self.base.pending_references_count()?;
+        if base_pending == 0 {
+            return self.overlay.pending_references_count();
+        }
+        if let Some(hidden) = self.stored_hidden_totals()? {
+            return Ok(remaining(base_pending, hidden.pending) + self.overlay.pending_references_count()?);
+        }
+        let shadow = self.shadowed_reads()?;
+        Ok(base_pending.saturating_sub(self.hidden_pending_count(&shadow, base_pending)?)
+            + self.overlay.pending_references_count()?)
     }
 
     fn node_kind_counts(&self) -> Result<Vec<(NodeKind, usize)>, StoreError> {

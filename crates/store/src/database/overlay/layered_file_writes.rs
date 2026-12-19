@@ -1,4 +1,6 @@
+mod patch_shadow_through;
 mod patched_shadow;
+mod write_copying_references;
 mod patching_shadow;
 mod write_patching_shadow;
 
