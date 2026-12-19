@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use super::cold_build_job::cold_build_job;
+use super::job_deadline_at::job_deadline_at;
 use super::job_outcome::JobOutcome;
 use super::kind_name::kind_name;
 use super::maintenance::maintenance_job;
@@ -15,8 +16,9 @@ use ::watch_sync::WatchSyncError;
 pub(super) fn run_job(shared: &Arc<ServiceShared>, job: &QueuedJob) -> JobOutcome {
     match job.kind {
         JobKind::Open => {
+            let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
             let flag = shared.lock().cancellations.get(&job.id).cloned();
-            open_job(shared, &job.root, job.folder.as_deref(), flag.as_deref()).map(|()| None)
+            open_job(shared, &job.root, job.folder.as_deref(), flag.as_deref(), deadline_ms).map(|()| None)
         }
         JobKind::ColdBuild => cold_build_job(shared, &job.id, &job.root, job.folder.as_deref()).map(|()| None),
         JobKind::Seed => seed_job(shared, job).map(|()| None),
