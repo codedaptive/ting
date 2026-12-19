@@ -11,6 +11,9 @@ mod base_owes_layer_synthesis_tests;
 mod build_overlay;
 mod catch_up_overlay;
 mod claimed_base;
+mod files_still_to_do;
+#[cfg(test)]
+mod files_still_to_do_tests;
 mod finish_overlay;
 mod fold_in;
 mod fold_in_key;
