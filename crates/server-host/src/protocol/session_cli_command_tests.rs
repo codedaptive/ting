@@ -129,7 +129,7 @@ mod without_builder {
         fn sync_paths_in(&self, _: &Path, _: &[String], _: Option<&str>) -> Reply<PathsSync> { self.wait() }
         fn seed(&self, _: &Path) -> Option<SeedOutcome> { self.wait() }
         fn seed_in(&self, _: &Path, _: Option<&str>) -> Option<SeedOutcome> { self.wait() }
-        fn register(&self, _: &Path, _: &str, _: ProjectKind) -> Reply<RegisteredProject> { self.wait() }
+        fn register(&self, _: &Path, _: &str, _: ProjectKind, _: Option<&str>) -> Reply<RegisteredProject> { self.wait() }
         fn init(&self, _: &Path, _: Option<&str>) -> Reply<InitAnswer> { self.wait() }
         fn index(&self, _: &Path, _: Option<&str>, _: bool) -> Reply<BuildAnswer> { self.wait() }
         fn remove_index(&self, _: &Path, _: Option<&str>) -> Reply<bool> { self.wait() }

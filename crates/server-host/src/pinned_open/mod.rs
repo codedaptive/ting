@@ -22,6 +22,7 @@
 //! pass, because no call arms it).
 
 mod flight;
+mod pinned_open_failure;
 mod pinned_opener;
 mod pinned_opener_deps;
 mod pinned_opener_new;
@@ -35,6 +36,7 @@ mod pinned_roots_from_registry;
 mod reason_of;
 mod root_is_pinned;
 mod unopenable_reason;
+pub use pinned_open_failure::PinnedOpenFailure;
 pub use pinned_opener::PinnedOpener;
 pub use pinned_opener_deps::PinnedOpenerDeps;
 pub use pinned_roots_from_registry::pinned_roots_from_registry;
