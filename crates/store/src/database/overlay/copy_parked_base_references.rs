@@ -5,7 +5,7 @@ use ::shared::UnresolvedReference;
 use super::copy_base_references::copy_base_references;
 use super::layered_store::LayeredStore;
 use super::parked_base_references::parked_base_references;
-use super::visible_base_references::visible_base_references;
+use super::visible_base_key_rows::visible_base_key_rows;
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::ReferenceKey;
 
@@ -19,10 +19,10 @@ impl LayeredStore {
             parked_base_references(&*self.base, &shadow)?.into_iter().filter(|reference| wanted(reference)).collect();
         let parked_ids: HashSet<i64> = parked.iter().filter_map(|reference| reference.row_id).collect();
         let keys: HashSet<ReferenceKey> = parked.iter().map(ReferenceKey::from).collect();
-        let mut copies = Vec::new();
-        for key in &keys {
-            copies.extend(visible_base_references(&*self.base, &shadow, key)?);
+        if keys.is_empty() {
+            return Ok(());
         }
+        let mut copies = visible_base_key_rows(&*self.base, &shadow, &keys)?;
         if copies.is_empty() {
             return Ok(());
         }
