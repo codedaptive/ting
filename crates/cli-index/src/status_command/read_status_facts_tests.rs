@@ -94,7 +94,7 @@ fn non_graph_fields_pass_through_unchanged() {
         wal_bytes: 79,
         wal_heal_threshold: 83,
         changes: PendingChangeCounts { added: 89, modified: 97, removed: 101 },
-        search_sidecar: true,
+        search_sidecar_present: true,
         rebuild_in_progress: true,
         mismatch: Some(WorktreeIndexMismatch { worktree_root: "/worktree-input".into(), index_root: "/other-index-input".into() }),
         current_extraction_version: 103,
@@ -107,7 +107,7 @@ fn non_graph_fields_pass_through_unchanged() {
     assert_eq!(facts.wal_bytes, 79);
     assert_eq!(facts.wal_heal_threshold, 83);
     assert_eq!(facts.changes, PendingChangeCounts { added: 89, modified: 97, removed: 101 });
-    assert!(facts.search_sidecar);
+    assert!(facts.search_sidecar_present);
     assert!(facts.rebuild_in_progress);
     assert_eq!(facts.mismatch, Some(WorktreeIndexMismatch { worktree_root: "/worktree-input".into(), index_root: "/other-index-input".into() }));
     assert_eq!(facts.current_extraction_version, 103);
