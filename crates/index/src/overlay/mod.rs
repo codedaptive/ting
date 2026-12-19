@@ -76,6 +76,8 @@ mod run_beside_tests;
 #[cfg(test)]
 mod returning_paths_tests;
 mod scope_changes;
+#[cfg(test)]
+mod scope_changes_tests;
 mod sync_base;
 mod sync_current_overlay;
 mod sync_overlay;
