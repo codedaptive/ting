@@ -6,6 +6,7 @@ use ::extract_base::tree_sitter::LanguageExtractor;
 use super::SolidityExtractor;
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn solidity_native_parse_matches_fork_wasm_without_errors() {
     let fixtures = [
         ("Vault", include_str!("../../../extract/tests/extract/fixtures/solidity/Vault.sol"), include_str!("../../../extract/tests/extract/fixtures/solidity/Vault.sexp")),

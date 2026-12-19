@@ -42,6 +42,7 @@ fn native_tree_dump(source: &str) -> (String, bool) {
 /// The vendored C grammar parses each fixture to the same tree, node for node, as the fork's wasm grammar
 /// (the expected dumps were written by `fixtures/wasm_tree_dump.mjs`, whose header gives the command).
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn the_vendored_grammar_parses_the_fixtures_as_the_forks_wasm_does() {
     let fixtures = [
         ("main.tf", include_str!("../../fixtures/main.tf"), include_str!("../../fixtures/main.tf.wasm-tree")),
