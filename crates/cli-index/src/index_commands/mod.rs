@@ -14,6 +14,8 @@ mod run_sync;
 use run_sync::run_sync;
 mod report_sync_answer;
 use report_sync_answer::report_sync_answer;
+mod answer_sync_reply;
+use answer_sync_reply::answer_sync_reply;
 mod print_sync_result;
 use print_sync_result::print_sync_result;
 mod run_uninit;
@@ -32,6 +34,8 @@ mod run_index_tests;
 mod run_sync_tests;
 #[cfg(test)]
 mod report_sync_answer_tests;
+#[cfg(test)]
+mod answer_sync_reply_tests;
 #[cfg(test)]
 mod print_sync_result_tests;
 #[cfg(test)]
