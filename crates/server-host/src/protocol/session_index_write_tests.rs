@@ -15,7 +15,7 @@ use std::time::Duration;
 
 #[derive(Default)]
 struct FakeBuilder {
-    answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
+    answer: Option<Result<SyncAnswer, WatchSyncError>>,
     ensure_answer: ProjectEnsureOutcome,
     queue_place: Option<QueuePlace>,
     queue_asks: Mutex<Vec<bool>>,
@@ -66,7 +66,7 @@ impl ProjectBuilder for FakeBuilder {
     }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<SyncAnswer, WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_owned());
         self.answer.clone()
     }
@@ -74,7 +74,7 @@ impl ProjectBuilder for FakeBuilder {
         self.roots.lock().unwrap().push(project_path.to_owned());
         self.seed_answer.clone()
     }
-    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<SyncAnswer, WatchSyncError>> {
         self.asked_in.lock().unwrap().push(("sync_in", root.to_owned(), folder.map(str::to_string)));
         self.sync(root)
     }
@@ -107,9 +107,9 @@ impl ProjectBuilder for HoldingBuilder {
     }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<SyncAnswer, WatchSyncError>> {
         let ensured = self.ensured.lock().unwrap().iter().any(|(held, _)| held == root);
-        Some(if self.holds && ensured { Ok(Some(self.sync.clone())) } else { Err(WatchSyncError::NotHeld("not held".into())) })
+        Some(if self.holds && ensured { Ok(self.sync.clone()) } else { Err(WatchSyncError::NotHeld("not held".into())) })
     }
     fn seed(&self, _: &Path) -> Option<SeedOutcome> { None }
 }
@@ -160,7 +160,7 @@ fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
     Session::shared(None, &[], Arc::new(engine)).with_control_client(true)
 }
 
-fn builder(answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>) -> Arc<FakeBuilder> {
+fn builder(answer: Option<Result<SyncAnswer, WatchSyncError>>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { answer, ..Default::default() })
 }
 
@@ -178,7 +178,7 @@ mod integration {
 
     #[test]
     fn zit_a_connection_without_the_control_hello_is_refused_and_the_builder_is_not_asked() {
-        let builder = builder(Some(Ok(None)));
+        let builder = builder(None);
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(builder.clone());
         let session = Session::shared(None, &[], Arc::new(engine));
@@ -213,7 +213,7 @@ mod integration {
     #[test]
     fn zit_reindex_and_release_do_not_ask_builder() {
         for op in ["reindex", "release"] {
-            let builder = builder(Some(Ok(None)));
+            let builder = builder(None);
             assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":op}))["result"], json!({"routed":false,"reason":"this server routes only sync, seed, init, index and uninit"}), "{op}");
             assert!(builder.roots.lock().unwrap().is_empty(), "{op}");
             assert!(builder.writes.lock().unwrap().is_empty(), "{op}");
@@ -291,7 +291,7 @@ mod integration {
 
     #[test]
     fn zit_sync_uses_requested_root_without_session_anchor() {
-        let builder = builder(Some(Ok(None)));
+        let builder = builder(Some(Err(WatchSyncError::LockUnavailable("Ting writer lock held by another process.".into()))));
         let error = &reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["error"];
         assert_eq!((&error["code"], &error["data"]), (&json!(-32603), &json!({"errorName":"LockUnavailableError"})));
         let message = error["message"].as_str().unwrap();
@@ -367,7 +367,7 @@ mod integration {
             ("seed, no folder", json!({"root":"/r","op":"seed"}), ("seed_in", None)),
         ];
         for (case, params, (method, folder)) in rows {
-            let builder = Arc::new(FakeBuilder { answer: Some(Ok(None)), ..Default::default() });
+            let builder = builder(None);
             reply(&session(Some(builder.clone())), params);
             assert_eq!(*builder.asked_in.lock().unwrap(), [(method, PathBuf::from("/r"), folder)], "{case}");
         }
@@ -435,7 +435,7 @@ mod integration {
                 ..Default::default()
             };
             let answer = super::super::session_index_write::held_sync(
-                &builder, Path::new("/repo"), None, false, &|| unreachable!(), &|| place.clone(), || old_format,
+                &builder, Path::new("/repo"), None, false, &|| place.clone(), || old_format,
             );
             assert_eq!(answer.unwrap(), expected, "{case}");
         }

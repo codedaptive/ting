@@ -160,8 +160,8 @@ mod without_builder {
         fn ensure_in(&self, _: &Path, _: &Path, _: Option<&str>) -> ProjectEnsureOutcome { self.wait() }
         fn freshness(&self, _: &Path) -> Option<BuilderFreshness> { self.wait() }
         fn freshness_in(&self, _: &Path, _: Option<&str>) -> Option<BuilderFreshness> { self.wait() }
-        fn sync(&self, _: &Path) -> Reply<Option<SyncAnswer>> { self.wait() }
-        fn sync_in(&self, _: &Path, _: Option<&str>) -> Reply<Option<SyncAnswer>> { self.wait() }
+        fn sync(&self, _: &Path) -> Reply<SyncAnswer> { self.wait() }
+        fn sync_in(&self, _: &Path, _: Option<&str>) -> Reply<SyncAnswer> { self.wait() }
         fn sync_paths(&self, _: &Path, _: &[String]) -> Reply<PathsSync> { self.wait() }
         fn sync_paths_in(&self, _: &Path, _: &[String], _: Option<&str>) -> Reply<PathsSync> { self.wait() }
         fn seed(&self, _: &Path) -> Option<SeedOutcome> { self.wait() }

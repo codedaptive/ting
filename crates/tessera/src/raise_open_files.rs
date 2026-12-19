@@ -26,7 +26,15 @@ fn report_failure() {
 }
 
 #[cfg(target_os = "macos")]
+const OPEN_MAX: u64 = 10240;
+
+#[cfg(target_os = "macos")]
 fn os_cap() -> Option<u64> {
+    Some(max_files_per_proc().unwrap_or(OPEN_MAX))
+}
+
+#[cfg(target_os = "macos")]
+fn max_files_per_proc() -> Option<u64> {
     let mut value: libc::c_int = 0;
     let mut size = std::mem::size_of_val(&value);
     // SAFETY: the name is NUL-terminated, size matches the writable buffer, and no new value is supplied.

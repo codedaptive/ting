@@ -37,7 +37,6 @@ pub(crate) use queue_open_build::queue_open_build;
 #[cfg(test)]
 mod queue_open_build_tests;
 mod rebuild_over_finished_index;
-mod tool_call_asks;
 mod seed_worktree_index;
 mod seed_worktree_index_in;
 pub mod serve_lines;
@@ -79,8 +78,6 @@ mod index_write_event_line_tests;
 mod needs_builder_ensure_tests;
 #[cfg(test)]
 mod rebuild_over_finished_index_tests;
-#[cfg(test)]
-mod tool_call_asks_tests;
 #[cfg(test)]
 mod seed_worktree_index_tests;
 #[cfg(test)]
