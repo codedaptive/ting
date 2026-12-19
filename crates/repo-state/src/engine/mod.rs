@@ -25,6 +25,7 @@ pub mod merge_candidates;
 pub mod path_change;
 mod pending_change_counts;
 mod set_default_measurement_timeout;
+mod stat_says_unchanged;
 mod store_timeout;
 pub mod sync_candidate;
 pub mod whole_tree_candidates;
@@ -91,5 +92,7 @@ mod merge_candidates_tests;
 mod pending_change_counts_tests;
 #[cfg(test)]
 mod set_default_measurement_timeout_tests;
+#[cfg(test)]
+mod stat_says_unchanged_tests;
 #[cfg(test)]
 mod store_timeout_tests;
