@@ -1,29 +1,54 @@
-//! `in_place_references`: the overlay references that answer at an overridden base reference's position.
+use std::collections::{HashMap, HashSet};
 
-use std::collections::HashMap;
+use persistence_kit::{RowStore, StoragePredicate};
 
-use super::in_place_pairs::in_place_pairs;
 use super::overlay_base::OverlayBase;
+use super::pair_copies::pair_copies;
 use super::shadowed_reads::ShadowedReads;
-use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::keys::ReferenceKey;
+use crate::database::query::ascending::ascending;
+use crate::database::query::query_mapped::query_mapped;
+use crate::row::{unresolved_reference_from_row, ColumnSource, KitRow, RowError, SqlValue};
 
-/// For each key `shadow` overrides, the overlay's copies of the key's base rows paired with the base rows they were
-/// copied from (`in_place_pairs`, by each copy's recorded ordinal): each copy's overlay row id mapped to its base
-/// row's id. A single index parks, requeues or deletes a reference in place, keeping its row's id, and the overlay
-/// makes such a change on a copy of the base row beside the override, so the stack answers the copy at the base
-/// row's position, with the base row's id. Each identical duplicate of a key has its own copy and its own ordinal;
-/// an overlay row that is not a copy keeps its own id, and a base row whose copy is gone is plainly hidden. Keyed by
-/// `ReferenceKey` and ordinal, never by naming a row across layers by its id.
-pub(in crate::database) fn in_place_references(
-    overlay: &Store,
+pub(super) fn in_place_references(
+    rows: &dyn RowStore,
     base: &dyn OverlayBase,
     shadow: &ShadowedReads,
-) -> Result<HashMap<i64, i64>, StoreError> {
-    let rows = overlay.rows();
-    let mut in_place = HashMap::new();
-    for key in &shadow.reference_overrides {
-        in_place.extend(in_place_pairs(rows.as_ref(), base, shadow, key)?);
+    predicate: &StoragePredicate,
+    include: impl Fn(&ReferenceKey) -> bool,
+    groups: &mut HashMap<ReferenceKey, Vec<Option<i64>>>,
+) -> Result<Vec<(i64, i64)>, StoreError> {
+    let order = ascending("unresolved_refs", &["id"]);
+    let copies: Vec<_> = query_mapped(rows, "unresolved_refs", Some(predicate), &order, None, copy_of)?
+        .into_iter()
+        .flatten()
+        .filter(|(_, key, _)| include(key))
+        .collect();
+    let mut missing = HashMap::new();
+    for (_, key, _) in &copies {
+        if !groups.contains_key(key) {
+            missing.entry(key.clone()).or_insert_with(Vec::new);
+        }
     }
-    Ok(in_place)
+    if !missing.is_empty() {
+        let ids: HashSet<_> = missing.keys().map(|key| key.from_node_id.as_str()).collect();
+        let kinds: HashSet<_> = missing.keys().map(|key| key.reference_kind).collect();
+        let ids: Vec<_> = ids.into_iter().collect();
+        let kinds: Vec<_> = kinds.into_iter().collect();
+        for row in base.references_from_nodes_base(&ids, &kinds)? {
+            if let Some(group) = missing.get_mut(&ReferenceKey::from(&row)) {
+                group.push(row.row_id);
+            }
+        }
+        groups.extend(missing);
+    }
+    Ok(pair_copies(&copies, groups, |id| shadow.hides_node(id)))
+}
+
+fn copy_of(row: &KitRow) -> Result<Option<(i64, ReferenceKey, usize)>, RowError> {
+    let Some(SqlValue::Integer(value)) = row.column("copy_ordinal") else { return Ok(None) };
+    let Ok(ordinal) = usize::try_from(*value) else { return Ok(None) };
+    let reference = unresolved_reference_from_row(row)?;
+    Ok(reference.row_id.map(|id| (id, ReferenceKey::from(&reference), ordinal)))
 }
