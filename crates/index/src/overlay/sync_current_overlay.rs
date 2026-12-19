@@ -5,7 +5,6 @@ use std::path::Path;
 use super::apply_sparse_rule::apply_sparse_rule;
 use super::folder_is_sparse::folder_is_sparse;
 use super::held_or_recorded::held_or_recorded;
-use super::links_into::links_into;
 use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
@@ -20,7 +19,7 @@ use crate::{
     SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
 };
 use ::repo_state::engine::path_change::PathChange;
-use ::repo_state::{Revision, Vcs};
+use ::repo_state::{links_into, Revision, Vcs};
 use ::store::{IndexCompletion, StateRead, Store, StoreBatch, StoreError};
 use ::watcher::project_index::project_scan_config;
 
