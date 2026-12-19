@@ -555,10 +555,11 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
       opens and closes on that one line, with nothing after it.
     - `declarations(<text>, <Rust or Swift>, <names>)` lists each function or method the text declares under one of
       the names given, with Rust's `fn` or Swift's `func`, outside comments and string literals, in file order. Each
-      comes with its name, its line (from 1) and its owner: the type whose block holds it, innermost (Rust `impl`
-      and `trait`; Swift `class`, `struct`, `enum`, `actor` and `extension`, the last part of an extension's name),
-      or none for a free function. A module is not an owner. It is how a caller finds where a test that a runner
-      names without its file is declared.
+      comes with its name, the line its name is on (from 1) and its owner: the type whose block holds it, innermost
+      (Rust `impl` and `trait`; Swift `class`, `struct`, `enum`, `actor` and `extension`, the last part of an
+      extension's name), or none for a free function. A module is not an owner. An operator function (Swift
+      `func ==`) has no name a runner gives a test, and is never listed (Coord-extract, 2026-12-18, #28549). It is
+      how a caller finds where a test that a runner names without its file is declared.
     - The crate gives a level no meaning or order and decides nothing about tests. Which files to read, and what a
       level or a placed test means, stay with each caller.
     - A change to what the crate answers is a change to this rule. Jin links it at a Ting release and moves to a
