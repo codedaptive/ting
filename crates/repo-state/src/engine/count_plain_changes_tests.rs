@@ -111,6 +111,7 @@ fn counts_plain_candidates_or_defers_to_the_tree() {
                         errors: None,
                         test_level: None,
                         generated: None,
+                        reads_env: None,
                     })
                     .collect())
             },

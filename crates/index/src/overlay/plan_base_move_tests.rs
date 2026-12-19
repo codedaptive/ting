@@ -72,6 +72,7 @@ fn plan_base_move_rereads_only_changed_paths_and_returns_base_equal_ones() {
                     errors: None,
                     test_level: None,
                     generated: None,
+                    reads_env: None,
                 }))
             },
             &mut |p| Ok(base[p].map(String::from)),

@@ -19,6 +19,7 @@ mod integration {
         FileRecord {
             path: "a.rs".into(), content_hash: "hash".into(), language: Language::Rust, size: 1,
             modified_at: 0, indexed_at: 1, node_count: 1, errors: None, test_level: None, generated: None,
+            reads_env: None,
         }
     }
 
