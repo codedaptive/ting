@@ -249,7 +249,7 @@ mod integration {
     #[test]
     fn zit_init_index_and_uninit_report_first_builds() {
         let queued = json!({"routed":true,"result":{"building":true,"queuePlace":1}});
-        let place = QueuePlace::Queued { jobs_ahead: 1 };
+        let place = QueuePlace::Queued { jobs_ahead: 1, cold_builds_ahead: 0 };
         for (op, queue_place, expected) in [
             ("init", place.clone(), queued.clone()),
             ("index", place.clone(), queued.clone()),
@@ -393,7 +393,7 @@ mod integration {
     fn zit_pending_sync_carries_the_builders_queue_place() {
         let building = json!({"routed":true,"result":{"building":true}});
         for (case, queue_place, expected) in [
-            ("queued", Some(QueuePlace::Queued { jobs_ahead: 2 }), json!({"routed":true,"result":{"building":true,"queuePlace":2}})),
+            ("queued", Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), json!({"routed":true,"result":{"building":true,"queuePlace":2}})),
             ("running", Some(QueuePlace::Running), building.clone()),
             ("no answer", None, building),
         ] {
@@ -415,9 +415,12 @@ mod integration {
         for (case, ensure_answer, old_format, place, expected) in [
             ("building", building(), false, None, pending.clone()),
             ("older format", ProjectEnsureOutcome::default(), true, None, pending),
-            ("older format queued", ProjectEnsureOutcome::default(), true, Some(QueuePlace::Queued { jobs_ahead: 0 }), json!({"routed":true,"result":{"building":true,"queuePlace":0}})),
+            ("older format queued", ProjectEnsureOutcome::default(), true, Some(QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 0 }), json!({"routed":true,"result":{"building":true,"queuePlace":0}})),
+            ("cold build queued", ProjectEnsureOutcome::default(), true,
+                Some(QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 2 }),
+                json!({"routed":true,"result":{"building":true,"queuePlace":0,"coldBuildsAhead":2}})),
             ("current format", ProjectEnsureOutcome::default(), false, None, unheld),
-            ("current format queued", ProjectEnsureOutcome::default(), false, Some(QueuePlace::Queued { jobs_ahead: 2 }), json!({"routed":true,"result":{"building":true,"queuePlace":2}})),
+            ("current format queued", ProjectEnsureOutcome::default(), false, Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), json!({"routed":true,"result":{"building":true,"queuePlace":2}})),
         ] {
             let builder = FakeBuilder {
                 answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),
