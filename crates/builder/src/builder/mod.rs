@@ -67,6 +67,7 @@ mod build_progress_from;
 mod build_outcome;
 mod catch_up_layer;
 mod catch_up_outcome;
+mod catch_up_owed_after;
 mod catch_up_start;
 mod caught_up;
 mod check_catch_up;
@@ -370,6 +371,8 @@ mod builder_to_server_to_line_tests;
 mod catch_up_layer_tests;
 #[cfg(test)]
 mod catch_up_outcome_tests;
+#[cfg(test)]
+mod catch_up_owed_after_tests;
 #[cfg(test)]
 mod catch_up_start_tests;
 #[cfg(test)]

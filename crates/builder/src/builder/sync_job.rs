@@ -51,7 +51,15 @@ pub(super) fn sync_job(
             return Err(WatchSyncError::NotHeld(format!("{} is being replaced by an overlay", job.root)));
         }
         Some(layer) => {
-            let (handle, synced) = layer_catch_up(shared, path, folder, &layer, job.kind != JobKind::CatchUp)?;
+            let flag = shared.lock().cancellations.get(&job.id).cloned();
+            let (handle, synced) = layer_catch_up(
+                shared,
+                path,
+                folder,
+                &layer,
+                job.kind != JobKind::CatchUp,
+                flag.as_deref(),
+            )?;
             match synced {
                 Some(result) => result,
                 None => sync_current(path, folder, &handle, watch_paths(job))?,
