@@ -1,6 +1,7 @@
 use super::reach_or_start_server;
 use super::reply_outcome::reply_outcome;
 use super::ControlFailure;
+use crate::proxy::HeldPort;
 use ::builder::BuildProgress;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
@@ -23,7 +24,7 @@ pub(super) fn control_request_with_progress(
 ) -> Result<Value, ControlFailure> {
     let version = env!("CARGO_PKG_VERSION");
     let hello = json!({"ccting_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""});
-    let stream = reach_or_start_server(state_dir, version, &hello.to_string(), print_notices)
+    let stream = reach_or_start_server(state_dir, version, &hello.to_string(), print_notices, HeldPort::RetrySocket)
         .map_err(|failure| ControlFailure::Failed(failure.to_string()))?;
     let request = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
     let reply = std::thread::scope(|scope| {
