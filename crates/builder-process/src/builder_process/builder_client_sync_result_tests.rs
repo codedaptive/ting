@@ -57,10 +57,10 @@ mod integration {
             warnings: Vec::new(),
         };
         let not_a_sync = Err(WatchSyncError::Failed("the index builder's sync reply is not a sync result".into()));
-        let rows: [(&str, Result<Option<SyncAnswer>, WatchSyncError>); 7] = [
+        let rows: [(&str, Result<SyncAnswer, WatchSyncError>); 7] = [
             (
                 r#"{"id":1,"ok":true,"result":{"filesChanged":3,"sync":{"success":true,"cancelled":false,"filesChecked":4,"added":["src/b.rs"],"modified":["src/a.rs"],"removed":["src/c.rs"],"unchanged":1,"failed":[],"nodesRemoved":2,"edgesReattached":1,"referencesResurrected":0,"extraction":{"success":true,"cancelled":false,"filesDiscovered":2,"filesIndexed":2,"filesUnsupported":0,"filesSkipped":0,"filesErrored":0,"nodesCreated":5,"edgesCreated":3,"referencesStored":1,"errors":[],"resolutionError":null,"totalMs":8.0,"warnings":[]},"warnings":[]}}}"#,
-                Ok(Some(synced)),
+                Ok(synced),
             ),
             (r#"{"id":1,"ok":true,"result":{"filesChanged":0}}"#, not_a_sync.clone()),
             (r#"{"id":1,"ok":true}"#, not_a_sync.clone()),
