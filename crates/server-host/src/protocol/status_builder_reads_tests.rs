@@ -19,7 +19,7 @@ impl ProjectBuilder for Builder {
     }
 
     fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> {
-        Some(QueuePlace::Queued { jobs_ahead: 2 })
+        Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 })
     }
 
     fn layer_state_by(&self, _: &Path, _: Option<&str>, by: Instant) -> Option<LayerState> {
@@ -47,7 +47,7 @@ fn status_builder_reads() {
     assert_eq!(read_builder(None, root, None, &deadline), (None, None, vec![]));
     assert_eq!(
         read_builder(Some(Arc::new(Builder::default())), root, None, &deadline),
-        (Some(LayerState::Running), Some(QueuePlace::Queued { jobs_ahead: 2 }), vec![])
+        (Some(LayerState::Running), Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), vec![])
     );
 }
 
