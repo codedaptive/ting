@@ -33,10 +33,11 @@ pub(crate) fn run_index(
     }
     let state = state.map_err(io::Error::other)?;
     if !options.quiet { writeln!(out, "Indexing project")?; }
+    let faults = ::cli_support::process_fault_log(env.fault_log.as_deref(), &state);
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     let verbose = options.verbose && !options.quiet;
     let build = match request_index_build(
-        &state, &root, folder.as_deref(), options.quiet, &mut printer(verbose, g), g, out, err,
+        &state, faults.as_ref(), &root, folder.as_deref(), options.quiet, &mut printer(verbose, g), g, out, err,
     )? {
         WriteAnswer::Done(build) => build,
         WriteAnswer::Building(_) if options.quiet => return Ok(0),
@@ -46,7 +47,7 @@ pub(crate) fn run_index(
     print_index_result(&index_result_from_build_answer(&build), true, LogStyle::Plain, g, out)?;
     let build = if build.nodes_created == 0 {
         let mut reindex =
-            |out: &mut dyn Write| reindex_build(&state, &root, folder.as_deref(), &mut printer(verbose, g), g, out, err);
+            |out: &mut dyn Write| reindex_build(&state, faults.as_ref(), &root, folder.as_deref(), &mut printer(verbose, g), g, out, err);
         offer_index_ignored_repos(&root, terminal, LogStyle::Plain, &mut reindex, input, g, out)?.unwrap_or(build)
     } else {
         build

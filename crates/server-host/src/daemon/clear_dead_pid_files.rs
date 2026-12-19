@@ -1,6 +1,5 @@
-use super::dead_process_fault::dead_process_fault;
 use super::ServerPaths;
-use ::host_lock::fault_log::FaultLog;
+use ::host_lock::fault_log::{reclaimed_holder_fault, FaultLog};
 use ::host_lock::lockfile::{is_process_alive, remove_lock_if_unchanged, snapshot_lock};
 use serde::Deserialize;
 
@@ -18,7 +17,7 @@ pub fn clear_dead_pid_files(paths: &ServerPaths, log: &dyn FaultLog) {
             continue;
         };
         if holder.pid != 0 && !is_process_alive(holder.pid) {
-            dead_process_fault(log, file, true, remove_lock_if_unchanged(file, &snapshot));
+            reclaimed_holder_fault(log, file, true, remove_lock_if_unchanged(file, &snapshot));
         }
     }
 }
