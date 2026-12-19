@@ -71,6 +71,8 @@ pub fn daemon_command(
         let _ = writeln!(out, "state dir: {}", server.state_dir);
         return 0;
     }
+    let log = ::cli_support::process_fault_log(env.fault_log.as_deref(), &dir);
+    ::server_host::daemon::clear_dead_pid_files(&paths, log.as_ref());
     let report = stop_server(&paths, None, SERVER_STOP_WAIT);
     let pid = report.pid.unwrap_or(0);
     match report.outcome {
