@@ -1,3 +1,4 @@
+use super::watched_pending_files::watched_pending_files;
 use super::watched_with_nothing_pending::watched_with_nothing_pending;
 use super::{sync_files_changed, BuilderFreshSync, ProjectBuilder};
 use ::builder::PathsSync;
@@ -23,6 +24,10 @@ impl FreshSync for BuilderFreshSync {
 
     fn nothing_pending(&self, root: &Path) -> bool {
         watched_with_nothing_pending(self.builder.freshness_in(root, self.folder.as_deref()).as_ref())
+    }
+
+    fn pending_files(&self, root: &Path) -> Option<Vec<String>> {
+        watched_pending_files(self.builder.freshness_in(root, self.folder.as_deref()).as_ref())
     }
 
     fn sync_within(&self, root: &Path, within: Duration) -> Result<usize, FreshSyncError> {
