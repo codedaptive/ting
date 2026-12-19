@@ -1,1 +1,1 @@
-pub(super) const COLD_BUILD_SLOTS: usize = 3;
+pub(super) use ::index::COLD_BUILD_SLOTS;

@@ -71,10 +71,13 @@ fn node(id: &str, path: &str) -> Node {
 #[test]
 fn a_cold_build_writes_its_bundles_in_one_cold_batch_and_a_rebuild_in_one_normal_batch() {
     let bundles = [bundle("a.rs", &["a1", "a2"]), bundle("b.rs", &["b1"])];
-    let rows = [("cold", true, "write_cold_batch"), ("rebuild", false, "write_batch")];
-    for (row, cold, expected) in rows {
+    let rows = [
+        ("streamed (not held): normal write_batch", false, "write_batch"),
+        ("held flush: write_cold_batch", true, "write_cold_batch"),
+    ];
+    for (row, held, expected) in rows {
         let store = StandIn::default();
-        write_bundles_for(&store, cold, &bundles).unwrap();
+        write_bundles_for(&store, held, &bundles).unwrap();
         let ids = vec!["a1".to_string(), "a2".to_string(), "b1".to_string()];
         assert_eq!(store.calls.into_inner(), vec![(expected, ids)], "row: {row}");
     }
