@@ -52,6 +52,16 @@ let _ = ('}', '\'', '\u{7b}', b'}', b"fn y()", c"fn x()", '{');
             "type F = fn(x: u8); notfn x(); r#fn y(); impl r#type { fn r#default() {} }",
             vec![("default", 1, Some("type"))],
         ),
+        (
+            "semicolon and block inside an impl header",
+            "impl<const N: usize> Foo<[u8; N]> { fn x() {} }\nimpl Foo<{ 3 }> { fn y() {} }",
+            vec![("x", 1, Some("Foo")), ("y", 2, Some("Foo"))],
+        ),
+        (
+            "impl Trait in a parameter type is not an owner",
+            "fn helper(w: &mut impl Write) { fn x() {} }\nfn g<'a>(a: &'a impl A) { fn y() {} }",
+            vec![("x", 1, None), ("y", 2, None)],
+        ),
     ] {
         check(case, text, Syntax::Rust, &expected);
     }
@@ -102,6 +112,12 @@ func y() {} } func x() {}"###,
             "protocol, backticks, operators and word boundaries",
             "protocol P { func `default`() } func ==() {} notfunc x() {}",
             vec![("default", 1, None)],
+        ),
+        (
+            "actor as a name or a label is not an owner",
+            "func run(actor: Actor) { func x() {} }\nfunc g(_ a: Int, actor b: B) { func y() {} }\n\
+             class C { func f() { let actor = Worker()\nif true { func x() {} } } }",
+            vec![("x", 1, None), ("y", 2, None), ("x", 4, Some("C"))],
         ),
     ] {
         check(case, text, Syntax::Swift, &expected);

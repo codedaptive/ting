@@ -13,6 +13,7 @@ pub fn declarations(text: &str, syntax: Syntax, names: &[&str]) -> Vec<Declarati
     let mut previous = "";
     while let Some((token, _)) = input.next() {
         match token {
+            _ if pending.nested() => pending.read(syntax, previous, token, None),
             "{" => blocks.push(std::mem::take(&mut pending).name),
             "}" => {
                 pending = Header::default();
@@ -52,10 +53,14 @@ fn identifier(token: &str) -> Option<&str> {
 struct Header<'a> {
     kind: &'a str,
     name: Option<&'a str>,
-    angles: usize,
+    depth: usize,
 }
 
 impl<'a> Header<'a> {
+    fn nested(&self) -> bool {
+        !self.kind.is_empty() && self.depth > 0
+    }
+
     fn read(&mut self, syntax: Syntax, previous: &str, token: &'a str, next: Option<&str>) {
         if self.kind.is_empty() {
             if is_owner(syntax, previous, token, next) {
@@ -64,9 +69,10 @@ impl<'a> Header<'a> {
             return;
         }
         match token {
-            "<" => self.angles += 1,
-            ">" if previous != "-" => self.angles = self.angles.saturating_sub(1),
-            _ if self.angles > 0 => {}
+            "<" | "[" | "(" | "{" => self.depth += 1,
+            ">" if previous == "-" => {}
+            ">" | "]" | ")" | "}" => self.depth = self.depth.saturating_sub(1),
+            _ if self.depth > 0 => {}
             "where" => self.kind = "",
             "for" if self.kind == "impl" => self.name = None,
             "mut" | "dyn" if self.kind == "impl" => {}
@@ -86,37 +92,42 @@ impl<'a> Header<'a> {
 fn is_owner(syntax: Syntax, previous: &str, token: &str, next: Option<&str>) -> bool {
     match (syntax, token) {
         (Syntax::Rust, "trait") => true,
-        (Syntax::Rust, "impl") => !matches!(previous, ">" | ":" | "=" | "(" | "," | "<" | "&"),
-        (Syntax::Swift, "struct" | "enum" | "actor" | "extension") => true,
-        (Syntax::Swift, "class") => next.is_some_and(|word| {
-            identifier(word).is_some()
-                && !matches!(
-                    word,
-                    "func"
-                        | "var"
-                        | "let"
-                        | "subscript"
-                        | "init"
-                        | "deinit"
-                        | "override"
-                        | "final"
-                        | "static"
-                        | "convenience"
-                        | "required"
-                        | "typealias"
-                        | "open"
-                        | "public"
-                        | "private"
-                        | "internal"
-                        | "fileprivate"
-                        | "package"
-                        | "dynamic"
-                        | "nonisolated"
-                        | "isolated"
-                        | "mutating"
-                        | "nonmutating"
-                )
-        }),
+        (Syntax::Rust, "impl") => {
+            matches!(previous, "" | "{" | "}" | ";" | "]" | "unsafe" | "default")
+        }
+        (Syntax::Swift, "struct" | "enum" | "actor" | "extension" | "class") => {
+            !matches!(previous, "(" | ",") && next.is_some_and(declared_name)
+        }
         _ => false,
     }
+}
+
+fn declared_name(word: &str) -> bool {
+    identifier(word).is_some()
+        && !matches!(
+            word,
+            "func"
+                | "var"
+                | "let"
+                | "subscript"
+                | "init"
+                | "deinit"
+                | "override"
+                | "final"
+                | "static"
+                | "convenience"
+                | "required"
+                | "typealias"
+                | "open"
+                | "public"
+                | "private"
+                | "internal"
+                | "fileprivate"
+                | "package"
+                | "dynamic"
+                | "nonisolated"
+                | "isolated"
+                | "mutating"
+                | "nonmutating"
+        )
 }
