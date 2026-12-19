@@ -7,9 +7,6 @@
 //! exports `DetectionContext`.
 
 mod append_frameworks;
-mod bundle_writes;
-mod bundle_writes_for_store;
-mod cold_search_nodes;
 mod count_bundle;
 mod detect_framework_names_stamped;
 mod detection_context;
@@ -18,7 +15,6 @@ mod detection_context_new;
 mod detection_context_probed;
 mod detection_context_resolution_context;
 mod elapsed_ms;
-mod extract_batch_size;
 mod extract_from_source;
 mod extract_one;
 mod extract_one_with;
@@ -43,7 +39,6 @@ mod index_state_value;
 mod index_timings;
 mod kernel_error_entry;
 mod kernel_error_outcome;
-mod link_after_write;
 mod link_and_prune;
 mod new_index_result;
 mod not_indexed_pairs;
@@ -57,7 +52,6 @@ mod pool_shape;
 mod pool_stack_bytes;
 mod read_error_entry;
 mod rebuild_search_beside;
-mod rebuild_search_beside_nodes;
 mod recorded_bundle;
 mod resolution_outcome;
 mod resolve_scoped_step;
@@ -83,7 +77,6 @@ mod with_bundle_batch;
 mod with_cancel_mirror;
 mod with_cancel_mirror_waiting;
 mod write_bundles;
-mod write_bundles_for;
 pub use {
     extract_one::extract_one, file_bundle::FileBundle, file_outcome::FileOutcome, index_options::IndexOptions,
     index_phase::IndexPhase, index_progress::IndexProgress, index_repo::index_repo, index_result::IndexResult,
@@ -115,11 +108,7 @@ mod index_test_support;
 #[cfg(test)]
 mod count_bundle_tests;
 #[cfg(test)]
-mod cold_search_nodes_tests;
-#[cfg(test)]
 mod elapsed_ms_tests;
-#[cfg(test)]
-mod extract_batch_size_tests;
 #[cfg(test)]
 mod extract_one_tests;
 #[cfg(test)]
@@ -198,8 +187,6 @@ mod with_cancel_mirror_waiting_tests;
 mod with_bundle_batch_tests;
 #[cfg(test)]
 mod write_bundles_tests;
-#[cfg(test)]
-mod write_bundles_for_tests;
 #[cfg(test)]
 mod detect_framework_names_stamped_tests;
 #[cfg(test)]
