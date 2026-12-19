@@ -59,6 +59,7 @@ mod resolve_step;
 mod resolve_workers_from_env;
 mod result_outcome;
 mod run_extraction_pool;
+mod scan_beside;
 mod scan_index_paths;
 mod stamp_frameworks;
 mod stamp_index_build;
@@ -172,6 +173,8 @@ mod synthesis_step_tests;
 mod result_outcome_tests;
 #[cfg(test)]
 mod run_extraction_pool_tests;
+#[cfg(test)]
+mod scan_beside_tests;
 #[cfg(test)]
 mod scan_index_paths_tests;
 #[cfg(test)]
