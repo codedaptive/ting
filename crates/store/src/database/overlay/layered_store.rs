@@ -1,9 +1,7 @@
 //! `LayeredStore`: an overlay index file stacked over a base.
 
-use std::sync::{Arc, Mutex};
-
 use super::overlay_base::OverlayBase;
-use super::shadowed_reads::ShadowedReads;
+use super::shadow_cache::ShadowCache;
 use crate::database::base::store::Store;
 
 /// An overlay over a base. The overlay is its own store file, marked `LAYER_KIND_OVERLAY` and opened
@@ -21,9 +19,7 @@ pub struct LayeredStore {
     pub(in crate::database) base: Box<dyn OverlayBase>,
     /// This layer's depth in its stack: one more than the base's.
     pub(in crate::database) depth: u32,
-    /// The last `ShadowedReads` built, with the (pin, overlay content revision) it was built at: an overlay write or a
-    /// re-pin moves the key, so a stale entry is never used. `None` until the first read.
-    pub(in crate::database) shadow_cache: Mutex<Option<((Option<u64>, u64), Arc<ShadowedReads>)>>,
+    pub(in crate::database) shadow_cache: ShadowCache,
     #[cfg(test)]
     pub(in crate::database) shadow_builds: std::sync::atomic::AtomicUsize,
 }
