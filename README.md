@@ -1,4 +1,4 @@
-<img src="docs/assets/ting-hero.png" alt="Code Chi Ting: a code index for coding agents. Callers, callees, impact and a symbol's source in one call, or explore by names or a question." width="100%">
+<img src="docs/assets/ting-hero.png" alt="Code Chi Ting. Find the callers." width="100%">
 
 <div align="center">
 
@@ -7,6 +7,10 @@
 ### Callers, callees, impact and a symbol's source, in one call.
 
 [code-chi.ai/ting](https://code-chi.ai/ting) · [First run](#first-run) · [What it touches](#what-it-needs-and-what-it-touches) · [Get it](#get-it) · [Commands](#commands) · [For agents](#for-agents) · [Contribute](#contribute)
+
+[![release](https://img.shields.io/github/v/release/codedaptive/ting?label=release&color=success)](https://github.com/codedaptive/ting/releases)
+![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-blue)
+![license](https://img.shields.io/badge/license-MIT-success)
 
 </div>
 
