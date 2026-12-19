@@ -13,6 +13,7 @@ fn answer(texts: &[String], is_error: bool) -> ToolResult {
             })
             .collect(),
         is_error,
+        ..Default::default()
     }
 }
 

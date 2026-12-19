@@ -12,7 +12,7 @@ fn render(answer: &Value) -> String {
 fn write(parts: &[&str], json: bool, is_error: bool) -> (i32, String, String) {
     let content = parts.iter().map(|text| ToolContent { kind: "text".into(), text: (*text).into() }).collect();
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let code = write_xiu_answer(&ToolResult { content, is_error }, json, &render, &mut out, &mut err);
+    let code = write_xiu_answer(&ToolResult { content, is_error, ..Default::default() }, json, &render, &mut out, &mut err);
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 

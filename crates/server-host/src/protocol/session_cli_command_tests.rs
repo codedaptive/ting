@@ -43,6 +43,35 @@ fn held(root: &Path, folder: Option<&str>) -> Hold {
     (root.to_path_buf(), root.to_path_buf(), folder.map(str::to_string))
 }
 
+#[test]
+fn cli_command_readiness_follows_answer_kind() {
+    use super::CallReadiness;
+    use ::server_core::protocol::AnswerKind;
+
+    struct Probe(AnswerKind);
+    impl CliCommand for Probe {
+        fn answer(&self, _: &CliCommandCall<'_>) -> CliCommandAnswer {
+            CliCommandAnswer { stdout: "x".into(), kind: self.0, ..Default::default() }
+        }
+    }
+
+    assert_no_data_dir_env();
+    let index = TempDir::new("cli-command-kind");
+    marker(&index.path);
+    let params = json!({"command": "callers", "args": [], "launchDir": index.path, "start": index.path});
+    for (kind, expected) in [
+        (AnswerKind::Answer, CallReadiness::Ready),
+        (AnswerKind::StaleLayerGuidance, CallReadiness::CatchingUp(index.path.clone())),
+    ] {
+        let mut registry = ToolRegistry::new();
+        registry.register_cli_command("callers", Box::new(Probe(kind)));
+        let session = Session::new(None, &[], registry).with_control_client(true);
+        let mut readiness = CallReadiness::Ready;
+        session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness).unwrap();
+        assert_eq!(readiness, expected, "{kind:?}");
+    }
+}
+
 struct RequestProbe {
     calls: Arc<AtomicUsize>,
     own_index: bool,
@@ -61,6 +90,7 @@ impl CliCommand for RequestProbe {
             },
             stderr: format!("fresh sync: {}\n", call.fresh_sync.is_some()),
             exit_code: 3,
+            ..Default::default()
         }
     }
 
@@ -161,6 +191,7 @@ mod without_builder {
                 ),
                 stderr: String::new(),
                 exit_code: 0,
+                ..Default::default()
             }
         }
     }
