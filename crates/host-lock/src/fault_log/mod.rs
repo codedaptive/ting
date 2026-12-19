@@ -6,6 +6,7 @@ mod fault_log_target;
 mod fault_reason;
 mod file_fault_log;
 mod new;
+mod reclaimed_holder_fault;
 mod record;
 mod target;
 mod word;
@@ -17,6 +18,7 @@ pub use fault_log_line::fault_log_line;
 pub use fault_log_target::fault_log_target;
 pub use fault_reason::FaultReason;
 pub use file_fault_log::FileFaultLog;
+pub use reclaimed_holder_fault::reclaimed_holder_fault;
 pub use target::FaultLogTarget;
 
 #[cfg(any(test, feature = "test-support"))]
@@ -34,3 +36,5 @@ mod fault_log_line_tests;
 mod fault_log_target_tests;
 #[cfg(test)]
 mod fault_reason_tests;
+#[cfg(test)]
+mod reclaimed_holder_fault_tests;
