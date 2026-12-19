@@ -54,14 +54,14 @@ fn rit_same_bytes_under_a_new_stat_are_unchanged_and_listed_for_a_stat_refresh()
         SyncCandidate {
             path: "a.rs".into(),
             tracked_hash: Some(hash_content("fn a() {}\n")),
-            tracked_stat: Some(older),
+            tracked_stat: Some((older, older.modified_at + 5_000)),
             never_parsed: false,
             in_scope: true,
         },
         SyncCandidate {
             path: "b.rs".into(),
             tracked_hash: Some(hash_content("fn b() {}\n")),
-            tracked_stat: Some(on_disk("b.rs")),
+            tracked_stat: Some((on_disk("b.rs"), on_disk("b.rs").modified_at + 5_000)),
             never_parsed: false,
             in_scope: true,
         },
