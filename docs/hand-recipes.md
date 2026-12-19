@@ -12,31 +12,31 @@ index in `<folder>/.ccting`. The Mac and omega are both macOS on arm64, so one r
 1. Note the two pids first: `cat ~/.local/state/ccting/server.pid` (JSON, `"pid"`) and
    `cat ~/.local/state/ccting/builder.pid` (JSON, `"pid"`, with the `"serverPid"` that started it).
 2. `ccting daemon --stop`
-3. If `ps -p <builder pid>` still shows `ccting builder`, stop it: `kill <pid>`; if it is still there after 10 s,
+3. If `ps -p <builder pid>` still shows the same Ting builder process, stop it: `kill <pid>`; if it is still there after 10 s,
    `kill -9 <pid>`. Do the same for the server pid.
-4. Check: `pgrep -fl "^$HOME/.local/bin/ccting builder"` lists nothing, and the server pid is gone.
+4. Check: `ps -p <builder pid>,<server pid>` shows neither original process.
 
 Leave the other `ccting serve --mcp` processes alone: each belongs to an agent session and reconnects to the next
 server by itself.
 
-Way back: none needed. The next `ccting` command or MCP session starts a server, and the server starts a builder.
+Way back: none needed. The next index query or MCP relay session starts the server. It starts a builder when needed.
 
 ## 2. Delete and rebuild one folder's index
 
-An index is disposable (ADR 0124); deleting one loses nothing but the time to rebuild it.
+For a routine rebuild, use `ccting index <folder>`. On an overlay it rebuilds only the layer.
+Use the steps below if you need to remove the index and start over.
 
 1. Note what the folder is: `ccting status <folder>` (an overlay's last line reads `Layer build: ...`), and for an
    overlay its base from `ccting project list`.
 2. Delete the index: `ccting uninit --force <folder>`. This also drops the folder's registration.
+   `--force` skips confirmation. It cannot override another live process's writer lock.
 3. Rebuild:
    - an overlay: `ccting project register <folder> --base <base>`; only its layer builds;
    - a main checkout or a folder with no base: `ccting init -y <folder>`.
-4. Wait on `ccting checkpoint --json <folder>`: exit 75 while it builds or waits, exit 0 with `"fresh":true` when done.
+4. Run `ccting checkpoint --json <folder>`. Retry later on exit 75 (queued or building). Exit 3 means the
+   index is not fresh. Use `ccting checkpoint --fresh <folder>` to request a sync. Exit 0 means fresh.
 
 Way back: repeat step 3 with the old registration from step 1.
-
-Do not run `ccting sync` or `ccting changed` by hand on an overlay on 1.1.2: they can wait with no builder job
-(spec rule 40, fixed in 1.1.3). Use step 2 instead.
 
 ## 3. Run Ting's tests without Jin
 

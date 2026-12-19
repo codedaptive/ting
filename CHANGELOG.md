@@ -2,6 +2,52 @@
 
 All notable changes to Ting (`ccting`) are recorded here, newest first.
 
+## Unreleased
+
+- Cold builds run faster by keeping extraction and resolution in memory when each fits its memory budget.
+- Jobs a caller needs run ahead of queued background work. Running jobs finish first.
+- On macOS and Linux, Ting raises its open-file limit at startup to reduce “too many open files” errors.
+- `status` checks for changes after Git HEAD moves. If another process holds the writer lock, `sync`
+  reports its PID and lock mode instead of saying no files changed.
+
+## 1.1.4
+
+- `status` answers within about two seconds, overlays included, and names what it could not read in time
+  instead of waiting on the builder.
+- Opening one project no longer blocks other sessions while it opens.
+- A folder that returns to its base branch reads the base index again.
+- Tool faults are recorded in `faults.jsonl` in the state folder.
+- A server that finds its port held retries before giving up.
+- `ccting changed` accepts absolute paths inside the selected project.
+
+## 1.1.3
+
+- Fixed waits that could leave overlay commands stuck without a build job. A layer waits for its base
+  instead of failing or starting a duplicate build.
+- `status` can read an overlay from disk when its builder is idle.
+
+## 1.1.2
+
+- Each repository builds base indexes and overlays separately. Up to three cold builds can run at once.
+- JSON commands report a queued or running first build and exit 75 so scripts can retry.
+
+## 1.1.1
+
+- Overlay updates now scale with the number of changed files.
+
+## 1.1.0
+
+- CLI commands use registered overlays. Ting rebuilds older indexes on open, rebuilding only the layer
+  for an overlay.
+
+## 1.0.2
+
+- MCP clients start the shared server on demand. Install no longer registers a login service.
+
+## 1.0.1
+
+- `ccting tests` lists indexed tests. Use `--level` with `tests` or `affected` to select a declared level.
+
 ## 1.0.0 (2026-12-12)
 
 ### What changed
@@ -17,8 +63,6 @@ All notable changes to Ting (`ccting`) are recorded here, newest first.
 - **Dependencies:** serde_json 1.0.157 and pin-project-lite 0.2.19 clear RUSTSEC-2026-0649, -0650 and -0659;
   [`SECURITY.md`](SECURITY.md) says why the four remaining advisories stay. The Code Chi VCS library (ccvcslib) is
   at 1.0.0. The unused `semver` dependency is gone.
-
-More entries are added as 1.0.0's remaining fixes land.
 
 ## 0.2.0 (2026-12-10)
 
@@ -39,7 +83,7 @@ Ting now runs under its own name. It no longer presents itself as CodeGraph to a
 - **The files are named `ccting`.** The index file is `ccting.db` (in `.ccting/`), its search files are
   `ccting-search.db`, and the server's state folder is `~/.local/state/ccting`.
 - **`--help`:** of the six commands 0.1.0 left without it, `suspects` now answers `-h, --help`; `grep`, `blast`,
-  `orphans`, `daemon` and `botlink` still do not (their options are in the README).
+  `orphans`, `daemon` and `botlink` did not yet support it in this release.
 
 ### Upgrading from 0.1
 
@@ -50,8 +94,8 @@ longer use CodeGraph.
 
 The first release, as `ccting`: builds for macOS and Linux (`.tar.gz`) and Windows (`.zip`), with `checksums.txt`
 signed with minisign, the curl and Windows installers, and the Homebrew formula `codedaptive/codechi/ccting`.
-Checked against CodeGraph answer for answer ([`docs/SCORECARD.md`](docs/SCORECARD.md)). The product was called
-Tessera while it was built; the index file keeps that name.
+Checked against CodeGraph answer for answer ([`docs/SCORECARD.md`](docs/SCORECARD.md)). The original
+index path below applies only to 0.1.0.
 
 ### What is in the source
 
