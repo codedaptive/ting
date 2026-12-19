@@ -1,6 +1,3 @@
-//! The reader half of the sidecar: `SearchReader`, one file per method, the generation check (`refresh_view`),
-//! in-memory tier snapshots (`ReaderView`, `TierIndex`), vocabulary prefix ranges, and `PhraseMatches`.
-
 mod admit_error_text;
 mod file_identity;
 mod load_tier_sets;
@@ -12,7 +9,9 @@ mod refresh_view;
 mod search_reader;
 mod search_reader_corpus_stats;
 mod search_reader_expand_prefix;
+mod search_reader_is_current;
 mod search_reader_open;
+mod search_reader_open_current;
 mod search_reader_phrase_matches;
 mod search_reader_refresh;
 mod search_reader_store_revision;
@@ -25,6 +24,8 @@ pub use search_reader::SearchReader;
 mod admit_error_text_tests;
 #[cfg(test)]
 mod file_identity_tests;
+#[cfg(test)]
+mod integration;
 #[cfg(test)]
 mod load_tier_sets_tests;
 #[cfg(test)]
