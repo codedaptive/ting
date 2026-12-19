@@ -2,8 +2,8 @@
 
 Ting indexes a project's symbols by name, with the calls, imports and inheritance between them, keeps the index
 current, and answers in one call: callers, callees, impact, a symbol's source, or `explore` by names or a question.
-It matches names and indexed code words, not meaning. One HTTP server per machine serves every agent, project and
-worktree over MCP; the stdio relay is only for clients that need it. It reads and reports; it never edits code.
+It matches names and indexed code words, not meaning. One local server serves every agent, project and
+worktree. The installed MCP entry starts or reaches it through a stdio relay. It reads and reports; it never edits code.
 This file routes humans and AI agents to the maintained sources.
 
 ## Status
@@ -12,9 +12,9 @@ Ting's own results:
 
 - One call answers: `explore` takes names or a question and returns the matching symbols' source, what depends on
   them, and the call path among the names when three or more of them form a call chain.
-- Fresh: a background builder keeps the index in sync; `fresh: true` or `ccting checkpoint --fresh` waits until it
-  matches the working tree; every answer ends with an `Index:` line.
-- A new git worktree gets its index copied from a sibling: `ccting project seed`.
+- Fresh: a background builder keeps the index in sync; `fresh: true` or `ccting checkpoint --fresh` requests a bounded wait.
+  Indexed text answers show `Index:` for each layer; JSON uses `indexState`.
+- `ccting project seed <path>` copies an indexed sibling worktree. Exit 3 means none has an index.
 - Gaps are marked: every callers, impact, orphans, affected, references, reachable and orphaned-by answer says
   `Complete.` or `May be missing edges:` with the reason. Files that hold no code (README, LICENSE, data, config
   and prose files Ting does not parse) and ignored paths are never counted as missing (docs/SPEC-ting-server.md,
@@ -22,14 +22,16 @@ Ting's own results:
 - Speed (docs/SCORECARD.md): a cold index of mootx01-ce (2,852 files, commit 4e076e80) in 35.1 s and 32.5 s, peak
   memory 1.89 GB and 1.75 GB, two runs, Ting at commit 7a685228; sharkdp/fd v10.5.2
   (commit b2a287b3, 30 files) in 0.33 s, the median of 10 runs, Ting 0.2.0.
-- No network call: Ting has no HTTP client and no telemetry; the server listens on this machine only.
+- Local only: HTTP uses loopback. Ting has no telemetry.
 
-Released, version 1.0.0. Platforms: macOS | Linux | Windows. Homebrew (`brew install codedaptive/codechi/ccting`),
+Ting 1.1.4. Platforms: macOS | Linux | Windows. Homebrew (`brew install codedaptive/codechi/ccting`),
 the curl and Windows installers, and release zips and tarballs with minisign-signed checksums. A fresh clone
 builds with `cargo build --release --locked -p ccting --bin ccting`.
 
 The path that works: `brew install codedaptive/codechi/ccting`, then in a project `ccting init -y .`,
-`ccting status`, `ccting callers <function>`. README.md "First run" shows the output of `ccting explore` on sharkdp/fd. Measure it on your own repository: give your agent the test recipe (https://code-chi.ai/try); it works in a scratch clone, never pushes, and reports measured bytes and time against the plain tools.Once installed, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
+`ccting status`, `ccting callers <function>`. README.md "First run" shows the output of `ccting explore` on sharkdp/fd. Measure it on your own repository: give your agent the test recipe (https://code-chi.ai/try); it works in a scratch clone, never pushes, and reports measured bytes and time against the plain tools.
+
+Agent setup is optional. `ccting uninstall` removes what `ccting install` placed. The license is MIT. Every
 dependency is public: Moot's Kits come from Moot's public SDK release (moot-system, moot-memory) by git tag.
 
 ## How it compares
@@ -66,7 +68,7 @@ commit 4e076e80.
 - What Ting reads, writes and runs; reporting a vulnerability: SECURITY.md
 - Building, testing, where a fix belongs, how code is written: CONTRIBUTING.md
 - What is built and what is not: CHANGELOG.md
-- The MIT license and third-party notices: LICENSE
+- The MIT license and third-party notices: LICENSE and NOTICE
 - Documentation index and source map: docs/README.md
 
 ## Specifications and records
@@ -87,26 +89,16 @@ README.md and CHANGELOG.md, or the code.
 - Index a project: `ccting init -y .` then `ccting status`. Exit codes a newcomer meets: README.md "When it fails".
 - Index location: `<project>/.ccting/ccting.db`, git-ignored by a `.gitignore` inside the folder. Ting never
   reads, writes or removes CodeGraph's `.codegraph/`.
-- Ting 1.0.0 carries no CodeGraph name on its own things: program and MCP server `ccting`, index `.ccting/ccting.db`,
+- Ting names: program and MCP server `ccting`, index `.ccting/ccting.db`,
   project settings `ccting.json`, state `~/.local/state/ccting`, skill `skills/ccting/SKILL.md`, variables
   `CCTING_*`. Only the parsing kernel reads two CODEGRAPH_* variables (below).
-- MCP: one HTTP server per machine, registered under the name `ccting`; a client shows the tools as
-  `mcp__ccting__<tool>`. The URL is `http://127.0.0.1:<port>/mcp`, the port read from
-  `~/.local/state/ccting/http-port`. `ccting install --target <client> --mode mcp` writes, per client:
-  - Claude Code (`~/.claude.json`): `"ccting": {"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers":
-    {"Ccting-Launch-Dir": "${PWD}", "Ccting-Tools": "${CCTING_MCP_TOOLS:-}", "Ccting-Session":
-    "${CODETEAM_SESSION:-}"}}`.
-  - Codex (`~/.codex/config.toml`): `[mcp_servers.ccting]` with `url = "http://127.0.0.1:<port>/mcp"` and
-    `env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS", "Ccting-Session" =
-    "CODETEAM_SESSION" }`.
-  - Cursor (`~/.cursor/mcp.json`): the stdio relay, `"command": "<path to ccting>", "args": ["serve", "--mcp"]`,
-    since its config cannot send the launch folder.
-  The stdio relay is also for clients that cannot take a URL (Claude Desktop) and for every client on Windows in
-  1.0.0, where install registers no service. On macOS and Linux install registers a login service that keeps the
-  server running: launchd LaunchAgent `com.codedaptive.ccting` (`~/Library/LaunchAgents/com.codedaptive.ccting.plist`),
-  systemd user unit `ccting.service`. The server reads `Ccting-Launch-Dir`, `Ccting-Tools` and the optional
-  `Ccting-Focus: <dir>,<dir>`; 1.0.0 does not read `Ccting-Session`. `ccting daemon` shows the running server and
-  its HTTP port; `ccting uninstall` removes what install placed, the login service included.
+- MCP on macOS, Linux and Windows: `ccting install --target claude --mode mcp --no-place` keeps the current
+  binary in place and sets up Claude Code. Other targets: `codex` and `grok` (Grok Build needs `grok` on PATH
+  for MCP). Targets are comma-separated. `--mode skill` writes the skill only; `--mode both` does both.
+  Without a terminal, no harness is selected by default. `-y` selects every detected harness.
+- The `ccting` entry runs `ccting serve --mcp` on demand. Install registers no login service.
+  Direct HTTP needs a running server: `http://127.0.0.1:<port>/mcp`, port from `<state>/http-port`.
+  Headers: `Ccting-Launch-Dir`, `Ccting-Tools`, optional `Ccting-Focus` and `Ccting-Session` (token estimates).
 - MCP tools: explore, search, callers, callees, impact, node, status, files, grep, blast, orphans, suspects, and
   for editing tools symbol, symbols_in, parse_check, changed, references, reachable, orphaned_by, module_path,
   imports, inline_check. Only explore is listed by default; CCTING_MCP_TOOLS lists others.
@@ -114,8 +106,13 @@ README.md and CHANGELOG.md, or the code.
   `missing argument: root path to the code you wish to query`
 - A session answers only for the repository it was launched in and that repository's git worktrees.
 - `fresh: true` on a tool call waits, bounded, until the index matches the working tree.
-- No MCP connection: `ccting botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
-  stdout. Exit 0 result, 2 tool error, 1 transport failure, 64 bad arguments.
+- No MCP connection: `ccting explore <name> -p <project>`.
+- Update with `ccting sync`. Rebuild with `ccting index`. An overlay rebuilds only its layer.
+  `ccting project register <folder> --base <base>` replaces the folder's index with an overlay by default.
+  `ccting status --json` reports `layerBuild` and names any fields omitted at the deadline in `notReadInTime`.
+- `ccting checkpoint --json`: 0 fresh, 3 not fresh. A JSON first-build notice exits 75: retry later.
+- `ccting tests` lists indexed tests. Both `tests` and `affected` accept `--level <word>` for declared levels.
+- `ccting stats --since 24h` sums recorded token savings estimates. Display is off by default, not recording.
 - Server state: `~/.local/state/ccting` ($XDG_STATE_HOME/ccting when set), or the absolute path in
   CCTING_STATE_DIR. Every server variable is CCTING_*. Only the parsing kernel (kernel/, CodeGraph's, unchanged)
   reads two CODEGRAPH_* variables, with CodeGraph's meaning: CODEGRAPH_VALUE_REFS (0 turns off value-reference
@@ -166,7 +163,7 @@ The `ccting` program calls none of the other tools and reads version control onl
 - kernel/: CodeGraph's codegraph-kernel/, MIT, Copyright (c) 2026 Colby Mchenry. Used unchanged; a parser fix goes
   upstream.
 - kernel/grammars/ and kernel-grammars/grammars/: vendored tree-sitter grammars, each under the LICENSE file in
-  its folder. LICENSE lists them.
+  its folder. NOTICE lists them.
 - Moot's PersistenceKit, QueueKit and CorpusKit: Apache-2.0, linked at build time, not vendored.
 
 ## What not to infer
