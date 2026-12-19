@@ -1,3 +1,9 @@
+mod collect_deferred_parts;
+#[cfg(test)]
+mod collect_deferred_parts_tests;
+mod read_deferred_parts;
+mod status_part;
+mod with_build_facts;
 mod status_args;
 mod status_facts;
 mod parse_status_args;
@@ -7,6 +13,9 @@ mod render_status_text;
 mod render_status_json;
 mod render_not_initialized;
 mod render_pending_index;
+mod render_unread_index;
+#[cfg(test)]
+mod render_unread_index_tests;
 #[cfg(test)]
 mod render_pending_index_tests;
 mod render_index_sync;
@@ -43,3 +52,7 @@ mod status_command_tests;
 mod read_status_facts_tests;
 #[cfg(test)]
 mod status_cli_command_tests;
+#[cfg(test)]
+mod status_part_tests;
+#[cfg(test)]
+mod with_build_facts_tests;
