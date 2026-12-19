@@ -243,16 +243,36 @@ fn zit_first_build_note_for_older_format_and_queued_sync() {
         std::thread::sleep(Duration::from_millis(20));
     }
     let text = server.command(&root).arg("status").output().unwrap();
-    let sync = server.command(&root).arg("sync").arg(&root).output().unwrap();
-    let mut failures = json_building_failures(&server, &root);
-    let note = ::server_core::protocol::building_note::building_note(&root);
-    for (name, output) in [("status", text), ("sync", sync)] {
-        let stdout = String::from_utf8(output.stdout).unwrap();
-        let stderr = String::from_utf8(output.stderr).unwrap();
-        if output.status.code() != Some(0) || !stdout.contains(&note)
-            || stderr.contains("Failed to sync") || stderr.contains("does not hold the root") {
-            failures.push(format!("{name}: expected exit 0 and building note, no sync error; got {:?}, stdout {stdout:?}, stderr {stderr:?}", output.status.code()));
-        }
+    let json = server.command(&root).args(["status", "--json"]).output().unwrap();
+    let mut failures = older_format_status_failures(&root, text, json);
+    if !::store::Store::needs_rebuild(&::store::location::database_path(&root)) {
+        failures.push("status: the older-format index was deleted or rebuilt".to_string());
     }
-    assert!(failures.is_empty(), "older-format building-note assertions:\n{}", failures.join("\n"));
+    let sync = server.command(&root).arg("sync").arg(&root).output().unwrap();
+    failures.extend(json_building_failures(&server, &root));
+    let note = ::server_core::protocol::building_note::building_note(&root);
+    let stdout = String::from_utf8(sync.stdout).unwrap();
+    let stderr = String::from_utf8(sync.stderr).unwrap();
+    if sync.status.code() != Some(0) || !stdout.contains(&note)
+        || stderr.contains("Failed to sync") || stderr.contains("does not hold the root") {
+        failures.push(format!("sync: expected exit 0 and building note, no sync error; got {:?}, stdout {stdout:?}, stderr {stderr:?}", sync.status.code()));
+    }
+    assert!(failures.is_empty(), "older-format status and building-note assertions:\n{}", failures.join("\n"));
+}
+
+fn older_format_status_failures(root: &std::path::Path, text: std::process::Output, json: std::process::Output) -> Vec<String> {
+    let mut failures = Vec::new();
+    let note = ::server_core::protocol::building_note::building_note(root);
+    let stdout = String::from_utf8(text.stdout).unwrap();
+    if text.status.code() != Some(0) || !stdout.contains("older format: rebuilt on the next open")
+        || stdout.contains(&note) || stdout.contains(" ahead") || stdout.contains("Files:") {
+        failures.push(format!("status: expected exit 0 and the older-format line with no building note, queue place or counts; got {:?}, stdout {stdout:?}, stderr {:?}", text.status.code(), String::from_utf8_lossy(&text.stderr)));
+    }
+    let stdout = String::from_utf8(json.stdout).unwrap();
+    let answer = serde_json::from_str::<serde_json::Value>(stdout.trim()).unwrap_or_default();
+    let quiet = ["indexBuild", "queuePlace", "indexSync", "layerBuild", "fileCount", "nodeCount"].iter().all(|key| answer.get(key).is_none());
+    if json.status.code() != Some(0) || answer["indexJob"] != "olderFormat" || !quiet {
+        failures.push(format!("status --json: expected exit 0 and indexJob olderFormat with no build, queue place or counts; got {:?}, stdout {stdout:?}, stderr {:?}", json.status.code(), String::from_utf8_lossy(&json.stderr)));
+    }
+    failures
 }
