@@ -23,6 +23,7 @@ fn reference(name: &str, kind: EdgeKind) -> UnresolvedReference {
         language: Some(Language::Typescript),
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 

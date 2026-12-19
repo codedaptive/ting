@@ -20,6 +20,7 @@ fn reference(row_id: Option<i64>) -> UnresolvedReference {
         language: Some(Language::Typescript),
         candidates: None,
         row_id,
+        ..Default::default()
     }
 }
 

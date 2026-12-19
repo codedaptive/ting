@@ -127,6 +127,7 @@ impl SynthIndex {
                 language: Some(r.language),
                 candidates: r.candidates,
                 row_id: r.row_id,
+                ..Default::default()
             }));
             let files = [record(path, content, &found)];
             store
