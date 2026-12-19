@@ -1,5 +1,4 @@
-//! The binary: the command line to an exit code. Everything it does is in `::cli`.
-
 fn main() {
+    let _ = store::sqlite_memstatus_off();
     std::process::exit(::cli::run(std::env::args().skip(1).collect()));
 }
