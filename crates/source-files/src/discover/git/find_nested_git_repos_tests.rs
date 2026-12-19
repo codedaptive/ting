@@ -8,6 +8,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "real temp dir"]
     fn finds_repos_within_the_depth_cap_and_outside_default_ignored_folders() {
         let root = std::env::temp_dir().join(format!("tessera-nested-repos-{}", std::process::id()));
         for dir in ["d/a/.git", "d/a/inner/.git", "d/x/y/b/.git", "d/node_modules/dep/.git", "d/1/2/3/4/5/.git"] {

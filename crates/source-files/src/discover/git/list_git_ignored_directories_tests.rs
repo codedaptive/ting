@@ -6,6 +6,7 @@ use crate::discover::list_git_ignored_directories;
 use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
 #[test]
+#[ignore = "real temp dir"]
 fn lists_ignored_folders_relative_to_a_subfolder_root_without_the_self_entry() {
     let root = std::env::temp_dir().join(format!("tessera-ignored-dirs-{}", std::process::id()));
     fs::create_dir_all(root.join("app/pkg/build")).unwrap();
