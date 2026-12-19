@@ -19,6 +19,8 @@ use ::store::location::index_dir_in;
 use ::store::StateRead;
 use ::tool_support::project::with_indexed_project;
 use std::io::Write;
+use std::sync::Arc;
+use super::status_metadata_read::StatusMetadataRead;
 
 #[derive(Default)]
 pub struct StatusCliCommand;
@@ -60,7 +62,7 @@ fn answer_status(call: &CliCommandCall<'_>, log: Option<&dyn FaultLog>, out: &mu
             return 1;
         }
     };
-    match report(call, args.json, &g, out) {
+    match report(call, call.projects.clone(), args.json, &g, out) {
         Ok(parts) => {
             if let Some(log) = log {
                 status_fault(&parts, &call.not_read_in_time, &call.index_root, call.deadline.elapsed(), log);
@@ -77,7 +79,13 @@ enum OpenFailure {
     Error(String),
 }
 
-fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) -> Result<Vec<StatusPart>, String> {
+pub(super) fn report(
+    call: &CliCommandCall<'_>,
+    metadata: Arc<dyn StatusMetadataRead>,
+    json: bool,
+    g: &Glyphs,
+    out: &mut Vec<u8>,
+) -> Result<Vec<StatusPart>, String> {
     let root = &call.index_root;
     let folder = call.request.folder.as_deref();
     let place = call.queue_place.as_ref();
@@ -93,11 +101,14 @@ fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) 
     let layer = call.layer_state.as_ref().filter(|state| {
         matches!(state, LayerState::Queued | LayerState::Running | LayerState::Failed { .. })
     });
+    let meta_path = root.clone();
+    let meta_folder = call.request.folder.clone();
+    let index_facts = spawn_read(move || metadata.read_build_facts(&meta_path, meta_folder.as_deref()));
     let projects = call.projects.clone();
     let path = root.clone();
     let name = call.request.folder.clone();
     let building = layer.is_some();
-    let metadata = spawn_read(move || {
+    let project = spawn_read(move || {
         let folder = name.as_deref();
         if building && !is_initialized_in(&path, folder) {
             return Err(OpenFailure::Building);
@@ -114,13 +125,17 @@ fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) 
             .map_err(OpenFailure::Error)?;
         Ok((handle, read))
     });
-    let (handle, mut read) = match call.deadline.wait_for(&metadata) {
+    let (handle, mut read) = match call.deadline.wait_for(&project) {
         Some(Ok(opened)) => opened,
         Some(Err(OpenFailure::Fenced)) => return pending(None),
         Some(Err(OpenFailure::Error(error))) => return Err(error),
         Some(Err(OpenFailure::Building)) => return pending(layer.map(|state| (state, place))),
-        None => return render_unread_index(root, &index_dir_in(root, folder), &call.not_read_in_time, json, g, out)
-            .map(|_| vec![StatusPart::Index]).map_err(|e| e.to_string()),
+        None => {
+            let facts = call.deadline.wait_for(&index_facts).flatten();
+            render_unread_index(root, &index_dir_in(root, folder), facts.as_ref(), &call.not_read_in_time, json, g, out)
+                .map_err(|e| e.to_string())?;
+            return Ok(vec![if facts.is_some() { StatusPart::Counts } else { StatusPart::Index }]);
+        }
     };
     let mut parts = Vec::new();
     if let StateRead::Read { value, .. } = &mut read {
