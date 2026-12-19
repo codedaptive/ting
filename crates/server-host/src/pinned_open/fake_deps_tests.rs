@@ -3,12 +3,13 @@ use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Mutex};
 
 use super::PinnedOpenerDeps;
+use crate::pinned_open::PinnedOpenFailure;
 
 pub struct FakeDeps {
     pub roots: Mutex<Result<Vec<PathBuf>, String>>,
     pub held: Mutex<HashSet<PathBuf>>,
     pub already_open: Mutex<HashSet<PathBuf>>,
-    pub results: Mutex<HashMap<PathBuf, Result<(), String>>>,
+    pub results: Mutex<HashMap<PathBuf, Result<(), PinnedOpenFailure>>>,
     pub opens: Mutex<Vec<PathBuf>>,
     pub logs: Mutex<Vec<String>>,
     pub gate: Mutex<Option<(mpsc::Sender<()>, mpsc::Receiver<()>)>>,
@@ -37,7 +38,7 @@ impl PinnedOpenerDeps for FakeDeps {
         self.held.lock().unwrap().contains(root)
     }
 
-    fn open(&self, root: &Path) -> Result<(), String> {
+    fn open(&self, root: &Path) -> Result<(), PinnedOpenFailure> {
         self.opens.lock().unwrap().push(root.to_path_buf());
         if let Some((entered, release)) = self.gate.lock().unwrap().take() {
             entered.send(()).unwrap();
