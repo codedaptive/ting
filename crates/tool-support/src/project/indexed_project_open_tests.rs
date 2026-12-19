@@ -8,13 +8,15 @@ use super::indexed_project::IndexedProject;
 use super::test_project::TestProject;
 
 #[test]
-fn rit_opens_the_index_under_the_canonical_root_with_its_sidecar() {
+fn rit_open_loads_no_sidecar_until_the_first_search() {
     let project = TestProject::new("open", &[("src/a.rs", Language::Rust, 3)], true);
     let spelled = project.root().join("src").join("..");
     let opened = IndexedProject::open(&spelled).unwrap();
     assert_eq!(opened.root, project.root());
     assert_eq!(opened.db_path, database_path(project.root()));
     assert_eq!(opened.graph.node_count(), 3);
+    assert!(opened.search.lock().unwrap().is_empty());
+    assert!(opened.search().unwrap().is_some());
     assert_eq!(opened.search.lock().unwrap().len(), 1);
     assert!(opened.opened_stat.db_bytes > 0);
 }
