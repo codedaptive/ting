@@ -2,12 +2,12 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use ::graph::graph::store_reader::StoreGraph;
-use ::search::search::corpus::SearchReader;
 use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
 use ::store::Store;
 
 use super::index_stat::IndexStat;
+use super::shared_search_pool::SearchPool;
 
 pub struct IndexedProject {
     pub(super) root: PathBuf,
@@ -16,7 +16,7 @@ pub struct IndexedProject {
     pub(super) graph: StoreGraph,
     pub(super) base: Option<Store>,
     pub(super) layer_ids: Mutex<Option<(u64, Arc<Vec<String>>)>>,
-    pub(super) search: Mutex<Vec<SearchReader>>,
+    pub(super) search: SearchPool,
     pub(super) catalog: Mutex<Arc<NodeCatalog>>,
     #[cfg(any(test, feature = "test-support"))]
     pub(super) read_probe: std::sync::OnceLock<Arc<dyn Fn(&Store) + Send + Sync>>,
