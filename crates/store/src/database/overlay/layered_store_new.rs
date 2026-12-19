@@ -1,9 +1,8 @@
 //! `LayeredStore::new`: stack an opened overlay store over its base.
 
-use std::sync::Mutex;
-
 use super::layered_store::LayeredStore;
 use super::overlay_base::OverlayBase;
+use super::shadow_cache::ShadowCache;
 use crate::database::base::store::Store;
 
 impl LayeredStore {
@@ -15,7 +14,7 @@ impl LayeredStore {
             overlay,
             depth: base.layer_depth() + 1,
             base,
-            shadow_cache: Mutex::new(None),
+            shadow_cache: ShadowCache::new(),
             #[cfg(test)]
             shadow_builds: std::sync::atomic::AtomicUsize::new(0),
         }

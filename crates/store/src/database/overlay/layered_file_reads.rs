@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use ::shared::{FileRecord, Node};
 
 use super::layered_store::LayeredStore;
+use super::shadowed_paths::shadowed_paths;
 use super::shadowed_reads::ShadowedReads;
 use crate::database::base::store_error::StoreError;
 use crate::database::counts::merge_extension_counts::merge_extension_counts;
@@ -34,9 +35,10 @@ impl FileReads for LayeredStore {
     }
 
     fn declared_test_paths(&self) -> Result<std::collections::HashSet<String>, StoreError> {
-        let shadow = self.shadowed_reads()?;
+        self.require_current_pin()?;
+        let hidden = shadowed_paths(&self.overlay)?;
         let mut paths = self.base.declared_test_paths()?;
-        paths.retain(|path| !shadow.hides_path(path));
+        paths.retain(|path| !hidden.contains(path));
         paths.extend(self.overlay.declared_test_paths()?);
         Ok(paths)
     }
