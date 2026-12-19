@@ -124,7 +124,7 @@ mod integration {
             1,
             "the file handed over is kept, no more"
         );
-        assert_eq!(store.counts().unwrap().files, 1);
+        assert_eq!(store.counts().unwrap().files, 0);
         let ResolutionOutcome::NotRun { reason } = result.resolution else {
             panic!("resolution ran")
         };
@@ -302,7 +302,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_a_flag_set_before_the_build_records_the_handed_over_file_kernel_cancelled() {
+    fn rit_a_preset_flag_reports_kernel_cancelled_without_storing_the_file() {
         let dir = temp_dir("index-repo-preset-cancel");
         let root = dir.join("project");
         write(&root, "src/lib.rs", "pub fn greet() {}\n");
@@ -312,9 +312,9 @@ mod integration {
         let options = IndexOptions { threads: 1, window: 1, ..IndexOptions::default() };
         let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
         assert_eq!((result.files_indexed, result.files_errored), (0, 1), "the set flag reaches the file's extraction");
-        let record = store.file_by_path("src/lib.rs").unwrap().unwrap();
-        let codes: Vec<Option<&str>> = record.errors.iter().flatten().map(|e| e.code.as_deref()).collect();
-        assert_eq!(codes, [Some("kernel_cancelled")]);
-        assert_eq!(record.node_count, 0);
+        assert!(result.errors.iter().any(|error| {
+            error.file_path.as_deref() == Some("src/lib.rs") && error.code.as_deref() == Some("kernel_cancelled")
+        }));
+        assert!(store.file_by_path("src/lib.rs").unwrap().is_none());
     }
 }

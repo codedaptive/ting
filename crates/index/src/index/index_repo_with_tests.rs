@@ -50,6 +50,7 @@ mod integration {
             ),
             budget: Arc::new(|_: &Path, path: &str| (path == "src/slow.rs").then_some(Duration::from_secs(10))),
             clock: Arc::new(VirtualClock::new()),
+            ..IndexSeams::default()
         };
         // Sorted, src/slow.rs is the third file: its handover report is the one whose `current` reaches 3. Its late
         // report names it with `current` 2, and releasing there would race the abandonment.

@@ -234,7 +234,7 @@ fn rit_unsupported_summary_is_omitted_when_cancelled_before_the_first_file_is_fo
     let (result, files) = cancelled_at("unsupported-summary-cancel-initial", trigger);
     assert!(result.cancelled && !result.success, "{result:?}");
     assert_eq!(result.files_indexed + result.files_errored, 1, "the file handed over is kept, no more");
-    assert_eq!(files, 1);
+    assert_eq!(files, 0, "a cut-short fresh cold build writes no rows (rule 56)");
     assert!(matches!(result.resolution, ResolutionOutcome::NotRun { .. }), "{:?}", result.resolution);
     assert_eq!((result.files_skipped_unsupported, result.top_unsupported_extensions), (None, None));
 }
@@ -245,7 +245,7 @@ fn rit_unsupported_summary_is_omitted_when_cancelled_while_scanning() {
     let (result, files) = cancelled_at("unsupported-summary-cancel-scan", trigger);
     assert!(result.cancelled && !result.success, "{result:?}");
     assert_eq!(result.files_indexed + result.files_errored, 1, "the file handed over is kept, no more");
-    assert_eq!(files, 1);
+    assert_eq!(files, 0, "a cut-short fresh cold build writes no rows (rule 56)");
     assert!(matches!(result.resolution, ResolutionOutcome::NotRun { .. }), "{:?}", result.resolution);
     assert_eq!((result.files_skipped_unsupported, result.top_unsupported_extensions), (None, None));
 }
@@ -256,7 +256,7 @@ fn rit_unsupported_summary_is_kept_when_cancelled_while_parsing() {
     let (result, files) = cancelled_at("unsupported-summary-cancel-parse", trigger);
     assert!(result.cancelled && !result.success, "{result:?}");
     assert_eq!(result.files_indexed + result.files_errored, 1, "the file handed over is kept, no more");
-    assert_eq!(files, 1);
+    assert_eq!(files, 0, "a cut-short fresh cold build writes no rows (rule 56)");
     assert!(matches!(result.resolution, ResolutionOutcome::NotRun { .. }), "{:?}", result.resolution);
     assert_eq!(result.files_skipped_unsupported, Some(4));
     assert_eq!(result.top_unsupported_extensions, Some(mixed_top()));
