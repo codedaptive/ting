@@ -15,7 +15,6 @@ mod layer_extra_reach;
 mod layer_held;
 mod layer_held_new;
 mod layer_reach;
-mod layer_synthesis_owed;
 mod layer_synthesis_owed_by_base;
 mod layer_synthesis_result;
 mod layer_synthesis_unheld_inputs;
@@ -73,7 +72,6 @@ pub(crate) use is_synthesized_edge::is_synthesized_edge;
 pub(crate) use layer_extra_reach::layer_extra_reach;
 pub(crate) use layer_held::LayerHeld;
 pub(crate) use layer_reach::LayerReach;
-pub use layer_synthesis_owed::layer_synthesis_owed;
 pub use layer_synthesis_owed_by_base::layer_synthesis_owed_by_base;
 pub(crate) use layer_synthesis_result::LayerSynthesis;
 pub use layer_synthesis_unheld_inputs::layer_synthesis_unheld_inputs;
@@ -142,8 +140,6 @@ mod layer_synthesis_tests;
 mod scoped_resolution_context_tests;
 #[cfg(test)]
 mod scoped_synthesis_graph_tests;
-#[cfg(test)]
-mod layer_synthesis_owed_tests;
 #[cfg(test)]
 mod layer_synthesis_owed_by_base_tests;
 #[cfg(test)]
