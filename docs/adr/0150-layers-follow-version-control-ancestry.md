@@ -4,8 +4,8 @@
 - Decided by: Bob (creator #29885, the overlay design review; brief
   `/Users/bob/dev_docs/code-chi.ai/work/BRIEF-ting-overlay-design-review-2026-12-20.md`), for Ting 1.2.0 (Bob via creator
   #29960: 1.1.x takes bug fixes only, and 1.2.0 starts on this design).
-  The designer wrote the design and its wording where the brief leaves them open, revised after Neon's five
-  independent reads (creator #29928, #29945, #29967, #30004, #30047) and Orc-Ting's findings (#29898). Those choices are listed last.
+  The designer wrote the design and its wording where the brief leaves them open, revised after Neon's six
+  independent reads (creator #29928, #29945, #29967, #30004, #30047, #30057) and Orc-Ting's findings (#29898). Those choices are listed last.
   Committed as spec at Orc-Ting's request (#29972), so the 1.2 orders cite the spec.
 
 ## What changed in the spec
@@ -117,6 +117,10 @@
   Nothing is resolved until every path is written, so no reference binds in a half-moved view. A scope file that
   changed below rebuilds the layer, because which paths left or entered scope cannot be read from the commits alone.
   Scope changes are rare, and a rebuild is the smallest correct answer.
+- **A name whose node lost its pair counts as changed** (sixth read, 1). A function that became a method keeps its
+  name in the (file, name) set, but the edges into it are lost. So the definition delta counts a name whose node has
+  no pair on the other side, for the reach and for a move alike. Edges from a path that leaves are not moved,
+  because the path takes them with it (sixth read, 2). Override edges move like the layer's own (sixth read, 3).
 - **Pairs are made against the layers below as they stand** (third read, 3), never through the layer's earlier
   version, so a symbol removed and restored pairs again.
 - **Search scores with the whole view's totals** (second read, N5). Each layer records its totals and the totals of
