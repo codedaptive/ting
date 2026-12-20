@@ -260,6 +260,102 @@ fn zit_first_build_note_for_older_format_and_queued_sync() {
     assert!(failures.is_empty(), "older-format status and building-note assertions:\n{}", failures.join("\n"));
 }
 
+#[test]
+fn zit_first_build_note_during_rebuild_window() {
+    let _slot = process_slot(false);
+    let mut reports = Vec::new();
+    let mut failed = false;
+    for case in ["plain-deleted-stale", "plain-deleted-running", "plain-old-queued",
+        "base-old-layer-current", "base-old-layer-absent", "base-old-layer-old", "base-current-layer-old"] {
+        let (fixture, overlay) = crate::project_register_command::worktree(case);
+        let base = fixture.repo();
+        let layered = case.starts_with("base-");
+        let root = if layered { &overlay } else { &base };
+        std::fs::write(base.join("src/auth.ts"), "export function util() {}\n").unwrap();
+        let server = Server::new(fixture.dir.join("state"));
+        if layered {
+            let init = server.command(&base).args(["init", "-y"]).arg(&base).output().unwrap();
+            assert!(init.status.success(), "{case}: init: {init:?}");
+            let register = server.command(&fixture.dir).args(["project", "register"]).arg(&overlay)
+                .arg("--base").arg(&base).output().unwrap();
+            assert!(register.status.success(), "{case}: register: {register:?}");
+            let deadline = Instant::now() + Duration::from_secs(60);
+            loop {
+                let output = server.command(&fixture.dir).args(["checkpoint", "--json"]).arg(&overlay).output().unwrap();
+                if output.status.success() { break; }
+                assert_eq!(output.status.code(), Some(75), "{case}: initial layer: {output:?}");
+                assert!(Instant::now() < deadline, "{case}: layer did not finish");
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            drop(server);
+        } else {
+            drop(server);
+        }
+        let server = Server::new(fixture.dir.join("state"));
+        if layered {
+            if case == "base-old-layer-absent" {
+                std::fs::remove_file(::store::location::database_path(&overlay)).unwrap();
+            }
+            if case.ends_with("layer-old") {
+                let db = rusqlite::Connection::open(::store::location::database_path(&overlay)).unwrap();
+                assert_eq!(db.execute("UPDATE _storagekit_migrations SET version = 10 WHERE kit_id = 'tessera.store'", []).unwrap(), 1);
+            }
+        }
+        if case.starts_with("base-old") || case.starts_with("plain-") {
+            format_ten(&base);
+        }
+        if case == "plain-deleted-stale" {
+            std::fs::remove_file(::store::location::database_path(&base)).unwrap();
+            let lock = ::host_lock::writer::writer_pid_path(&base, ::host_lock::writer::REBUILD_LOCK_FILE);
+            std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+            std::fs::write(lock, serde_json::json!({"pid": u32::MAX, "mode": "cold-build", "root": base}).to_string()).unwrap();
+        }
+        let blocker = Repo::new("rebuild-window-blocker");
+        let parked = if case == "base-current-layer-old" || case == "plain-old-queued" { blocker.repo() } else { base.clone() };
+        if case != "plain-deleted-stale" {
+            let start = server.command(&parked).arg("files")
+                .env("CCTING_BUILDER_COLD_BUILD_DELAY_MS", "3600000").output().unwrap();
+            assert_eq!(start.status.code(), Some(0), "{case}: start: {start:?}");
+            let deadline = Instant::now() + Duration::from_secs(60);
+            loop {
+                if ::host_lock::writer::read_writer_lock(&parked, ::host_lock::writer::REBUILD_LOCK_FILE)
+                    .is_some_and(|lock| lock.mode == "cold-build") { break; }
+                assert!(Instant::now() < deadline, "{case}: cold build did not park");
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            if case.starts_with("base-old") || case == "plain-deleted-running" {
+                std::fs::remove_file(::store::location::database_path(&base)).unwrap();
+            }
+        }
+        let layer = ::builder::registry::project_layer_of(&server.state, &overlay);
+        let mut answers = Vec::new();
+        for args in [&["checkpoint", "--json"][..], &["status", "--json"],
+            &["affected", "src/auth.ts", "--json"], &["explore", "util", "--json"]] {
+            let mut command = server.command(root);
+            command.args(args);
+            if args[0] == "checkpoint" { command.arg(root); }
+            let output = command.output().unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            let good = output.status.code() == Some(75)
+                && serde_json::from_str::<serde_json::Value>(&stdout).is_ok_and(|answer| {
+                    let Some(object) = answer.as_object() else { return false; };
+                    let shape = match answer["indexBuild"].as_str() {
+                        Some("building") => object.len() == 3,
+                        Some("queued") => object.len() == 4 && answer["queuePlace"].as_u64().is_some(),
+                        _ => false,
+                    };
+                    shape && answer["root"].as_str() == root.to_str()
+                        && answer["message"].as_str().is_some_and(|message| !message.is_empty())
+                });
+            failed |= !good;
+            answers.push(format!("{args:?}: {} exit {:?}, stdout {stdout:?}, stderr {:?}",
+                if good { "GREEN" } else { "RED" }, output.status.code(), String::from_utf8_lossy(&output.stderr)));
+        }
+        reports.push(format!("{case} layer={layer:?}:\n{}", answers.join("\n")));
+    }
+    assert!(!failed, "rebuild-window answers:\n{}", reports.join("\n"));
+}
+
 fn older_format_status_failures(root: &std::path::Path, text: std::process::Output, json: std::process::Output) -> Vec<String> {
     let mut failures = Vec::new();
     let note = ::server_core::protocol::building_note::building_note(root);
