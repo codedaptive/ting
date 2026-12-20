@@ -9,7 +9,7 @@ use ::tool_grep::grep::grep_index;
 use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{stale_files, used_records};
 use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
-use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read, OneStateAnswer};
+use ::tool_support::handlers::{one_state_json_with_folder, one_state_text_with_folder, stale_layer_read, OneStateAnswer};
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use ::tool_support::text_search::{GrepError, GrepOptions};
 use std::io::Write;
@@ -74,23 +74,31 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
         }
         Ok(StateRead::Unsettled { states }) => (StateRead::Unsettled { states }, Vec::new()),
         Err(error) => {
-            return answer_stale_grep(stale_layer_read(project, false), parsed.json, &error, out, err);
+            let guidance = stale_layer_read(project, false);
+            let waiting = guidance.as_ref().map_or(0, |read| project.waiting_for_read(read));
+            return answer_stale_grep(guidance, waiting, parsed.json, &error, out, err);
         }
     };
     let answered = !matches!(read, StateRead::Read { value: Err(_), .. });
     let partial = answered && is_partial_index(project);
-    write_grep_answer(read, &stale, &parsed.pattern, parsed.json, partial, out, err).into()
+    let waiting = project.waiting_for_read(&read);
+    write_grep_answer(read, &stale, waiting, &parsed.pattern, parsed.json, partial, out, err).into()
 }
 
 pub(super) fn answer_stale_grep(
     guidance: Option<StateRead<OneStateAnswer>>,
+    waiting: usize,
     json: bool,
     error: &StoreError,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Answered {
     let result = guidance.ok_or_else(|| error.to_string()).and_then(|guidance| {
-        let answer = if json { one_state_json(guidance, &[]) } else { one_state_text(guidance, &[]) };
+        let answer = if json {
+            one_state_json_with_folder(guidance, &[], None, waiting)
+        } else {
+            one_state_text_with_folder(guidance, &[], None, waiting)
+        };
         write_tool_answer(answer, out)
     });
     result.unwrap_or_else(|message| {

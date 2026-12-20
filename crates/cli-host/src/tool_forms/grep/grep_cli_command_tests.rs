@@ -47,7 +47,7 @@ fn answer_stale_grep_keeps_guidance_separate_from_errors() {
     ] {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let error = StoreError::NoIndex { path: "missing".into() };
-        assert_eq!(answer_stale_grep(read, json, &error, &mut out, &mut err), expected, "{name}");
+        assert_eq!(answer_stale_grep(read, 0, json, &error, &mut out, &mut err), expected, "{name}");
         assert_eq!(out, stdout.as_bytes(), "{name}");
         assert_eq!(err, stderr.as_bytes(), "{name}");
     }
