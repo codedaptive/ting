@@ -44,6 +44,12 @@ mod layer_candidates_tests;
 mod layer_count_changes;
 #[cfg(test)]
 mod layer_count_changes_tests;
+mod layer_currency;
+mod layer_currency_reads;
+mod layer_currency_reads_layered_store;
+mod layer_currency_reads_store;
+#[cfg(test)]
+mod layer_currency_tests;
 mod layer_path_after;
 #[cfg(test)]
 mod layer_path_after_tests;

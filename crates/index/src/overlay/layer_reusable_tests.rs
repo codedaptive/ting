@@ -1,38 +1,44 @@
 // codechi:test zut
+use std::cell::Cell;
+
 use super::layer_reusable::layer_reusable;
 use super::layer_reuse_facts::LayerReuseFacts;
 
 #[test]
 fn only_a_current_complete_layer_is_reusable() {
     let current = || LayerReuseFacts {
-        build_mark: false,
-        own_complete: true,
+        current: true,
         pin_current: true,
         base_settled: true,
+        base_epoch: Some("a".into()),
+        pinned_epoch: Some("a".into()),
         stack_complete: true,
-        own_commit_recorded: true,
-        folding: false,
         dirty_paths_recorded: true,
         scope_digest: Some("a".into()),
-        current_scope_digest: "a".into(),
     };
-    let cases: &[(&str, fn(&mut LayerReuseFacts), bool)] = &[
-        ("current", |_| {}, true),
-        ("building", |f| f.build_mark = true, false),
-        ("incomplete layer", |f| f.own_complete = false, false),
-        ("stale pin", |f| f.pin_current = false, false),
-        ("unsettled base", |f| f.base_settled = false, false),
-        ("incomplete stack", |f| f.stack_complete = false, false),
-        ("missing commit", |f| f.own_commit_recorded = false, false),
-        ("folding", |f| f.folding = true, false),
-        ("missing paths", |f| f.dirty_paths_recorded = false, false),
-        ("missing digest", |f| f.scope_digest = None, false),
-        ("empty digest", |f| f.scope_digest = Some(String::new()), false),
-        ("changed scope", |f| f.current_scope_digest = "b".into(), false),
+    let cases: &[(&str, fn(&mut LayerReuseFacts), bool, usize)] = &[
+        ("current", |_| {}, true, 1),
+        ("not current", |f| f.current = false, false, 0),
+        ("stale pin", |f| f.pin_current = false, false, 0),
+        ("unsettled base", |f| f.base_settled = false, false, 0),
+        ("replaced base", |f| f.base_epoch = Some("b".into()), false, 0),
+        ("legacy epochs", |f| (f.base_epoch, f.pinned_epoch) = (None, None), true, 1),
+        ("one side missing", |f| f.pinned_epoch = None, false, 0),
+        ("incomplete stack", |f| f.stack_complete = false, false, 0),
+        ("missing paths", |f| f.dirty_paths_recorded = false, false, 0),
+        ("missing digest", |f| f.scope_digest = None, false, 0),
+        ("empty digest", |f| f.scope_digest = Some(String::new()), false, 0),
+        ("changed scope", |f| f.scope_digest = Some("b".into()), false, 1),
     ];
-    for &(label, change, expected) in cases {
+    for &(label, change, expected, calls) in cases {
         let mut facts = current();
         change(&mut facts);
-        assert_eq!(layer_reusable(&facts), expected, "{label}");
+        let count = Cell::new(0);
+        let digest = || {
+            count.set(count.get() + 1);
+            "a".into()
+        };
+        assert_eq!(layer_reusable(&facts, &digest), expected, "{label}");
+        assert_eq!(count.get(), calls, "{label}");
     }
 }

@@ -110,9 +110,6 @@ fn can_reuse(
     } else {
         None
     };
-    Ok(layer_scope_current(
-        dirty_paths_recorded,
-        stored.as_deref(),
-        &scope_digest(vcs, folder),
-    ) && !(syncing && moving))
+    Ok(!(syncing && moving)
+        && layer_scope_current(dirty_paths_recorded, stored.as_deref(), &|| scope_digest(vcs, folder)))
 }
