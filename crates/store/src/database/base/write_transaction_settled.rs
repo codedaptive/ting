@@ -4,6 +4,7 @@ use crate::database::base::change_counting_rows::ChangeCountingRows;
 use crate::database::base::in_transaction::in_transaction;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::FileReads;
 use crate::database::search::bump_counter::bump_counter;
 use crate::database::search::bump_revision::bump_revision;
 use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
@@ -11,6 +12,7 @@ use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
 impl Store {
     pub(in crate::database) fn write_transaction_settled<T>(
         &self,
+        base: Option<&(dyn FileReads + Sync)>,
         work: impl FnOnce(&dyn RowStore) -> Result<T, StoreError>,
         settle: impl FnOnce(&dyn RowStore, &T, u64) -> Result<(), StoreError>,
     ) -> Result<T, StoreError> {
@@ -21,7 +23,7 @@ impl Store {
         let result = in_transaction(
             storage.as_ref(),
             || {
-                let counting = ChangeCountingRows::new(rows.as_ref());
+                let counting = ChangeCountingRows::new(rows.as_ref(), base);
                 let value = work(&counting)?;
                 bump_revision(rows.as_ref())?;
                 let content = if counting.changed() {

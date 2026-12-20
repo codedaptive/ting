@@ -33,7 +33,7 @@ mod integration {
         let (_dir, store) = writer("count-insert");
         let inner = store.rows();
         for (table, values) in [("nodes", node_row()), ("edges", edge_row()), ("unresolved_refs", reference_row())] {
-            let rows = ChangeCountingRows::new(inner.as_ref());
+            let rows = ChangeCountingRows::new(inner.as_ref(), None);
             assert!(!rows.changed());
             rows.insert(table, values).unwrap();
             assert!(rows.changed(), "{table}");
@@ -49,7 +49,7 @@ mod integration {
             ("edges", edge_row(), "id"),
             ("unresolved_refs", reference_row(), "id"),
         ] {
-            let rows = ChangeCountingRows::new(inner.as_ref());
+            let rows = ChangeCountingRows::new(inner.as_ref(), None);
             rows.upsert(table, values, &[key.into()]).unwrap();
             assert!(rows.changed(), "{table}");
         }
@@ -60,11 +60,11 @@ mod integration {
         let (_dir, store) = writer("count-update");
         let inner = store.rows();
         let values = BTreeMap::from([("name".into(), TypedValue::Text("new".into()))]);
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         assert_eq!(rows.update("nodes", values.clone(), &StoragePredicate::IsTrue).unwrap(), 0);
         assert!(!rows.changed());
         inner.insert("nodes", node_row()).unwrap();
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         assert_eq!(rows.update("nodes", values, &StoragePredicate::IsTrue).unwrap(), 1);
         assert!(rows.changed());
     }
@@ -73,11 +73,11 @@ mod integration {
     fn zit_change_counting_rows_delete_counts_only_affected_rows() {
         let (_dir, store) = writer("count-delete");
         let inner = store.rows();
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         assert_eq!(rows.delete("nodes", &StoragePredicate::IsTrue).unwrap(), 0);
         assert!(!rows.changed());
         inner.insert("nodes", node_row()).unwrap();
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         assert_eq!(rows.delete("nodes", &StoragePredicate::IsTrue).unwrap(), 1);
         assert!(rows.changed());
     }
@@ -87,7 +87,7 @@ mod integration {
         let (_dir, store) = writer("count-file-delete");
         let inner = store.rows();
         inner.upsert("files", file_row(&file("a.ts", "hash")), &["path".into()]).unwrap();
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         assert_eq!(rows.delete("files", &StoragePredicate::IsTrue).unwrap(), 1);
         assert!(rows.changed());
     }
@@ -96,7 +96,7 @@ mod integration {
     fn zit_change_counting_rows_new_file_counts() {
         let (_dir, store) = writer("count-file-new");
         let inner = store.rows();
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         rows.upsert("files", file_row(&file("a.ts", "hash")), &["path".into()]).unwrap();
         assert!(rows.changed());
     }
@@ -110,7 +110,7 @@ mod integration {
         inner.upsert("files", file_row(&record), &["path".into()]).unwrap();
         record.size = 99;
         record.modified_at = 42;
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         rows.upsert("files", file_row(&record), &["path".into()]).unwrap();
         assert!(!rows.changed());
     }
@@ -120,7 +120,7 @@ mod integration {
         let (_dir, store) = writer("count-metadata");
         let inner = store.rows();
         clear_search_counts_pending(inner.as_ref()).unwrap();
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         let values = BTreeMap::from([
             ("key".into(), TypedValue::Text("test".into())),
             ("value".into(), TypedValue::Text("value".into())),
@@ -137,23 +137,23 @@ mod integration {
     fn zit_change_counting_rows_sync_writes_count_like_plain_writes() {
         let (_dir, store) = writer("count-sync");
         let inner = store.rows();
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         rows.insert_sync("nodes", node_row()).unwrap();
         assert!(rows.changed());
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         rows.upsert_sync("nodes", node_row(), &["id".into()]).unwrap();
         assert!(rows.changed());
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         assert_eq!(rows.delete_sync("nodes", &StoragePredicate::IsTrue).unwrap(), 1);
         assert!(rows.changed());
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         assert_eq!(rows.delete_sync("nodes", &StoragePredicate::IsTrue).unwrap(), 0);
         assert!(!rows.changed());
         let mut record = file("a.ts", "hash");
         inner.upsert("files", file_row(&record), &["path".into()]).unwrap();
         record.size = 99;
         record.modified_at = 42;
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         rows.upsert_sync("files", file_row(&record), &["path".into()]).unwrap();
         assert!(!rows.changed());
     }
@@ -163,7 +163,7 @@ mod integration {
         let (_dir, store) = writer("count-reads");
         let inner = store.rows();
         inner.insert("nodes", node_row()).unwrap();
-        let rows = ChangeCountingRows::new(inner.as_ref());
+        let rows = ChangeCountingRows::new(inner.as_ref(), None);
         assert_eq!(rows.count("nodes", None).unwrap(), 1);
         let full = rows.query("nodes", None, &[], None, None).unwrap();
         assert_eq!(full.len(), 1);

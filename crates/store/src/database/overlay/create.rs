@@ -29,6 +29,7 @@ impl LayeredStore {
         let now = now_millis();
         overlay.set_metadata(LAYER_KIND_KEY, LAYER_KIND_OVERLAY, now)?;
         overlay.write_transaction_settled(
+            None,
             |rows| upsert_metadata(rows, BASE_CONTENT_REVISION_KEY, &pin.to_string(), now),
             |rows, _, content| {
                 write_hidden_totals(rows, &HiddenStamp { content, chain }, &HiddenTotals::default())

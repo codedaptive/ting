@@ -17,6 +17,7 @@ impl LayeredStore {
         work: impl FnOnce(&dyn RowStore) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {
         let (value, _, _) = self.overlay.write_transaction_settled(
+            Some(&*self.base),
             |rows| {
                 let pin = read_counter(rows, BASE_CONTENT_REVISION_KEY)?;
                 let content = self.overlay.content_revision()?;

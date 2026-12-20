@@ -31,7 +31,7 @@ mod integration {
     fn zit_a_file_with_no_stored_row_is_a_change() {
         let (_dir, store) = writer("upsert-content-new");
         let rows = store.rows();
-        assert!(upsert_changes_content(rows.as_ref(), "files", &stored(&file("a.ts", "hash"))).expect("read"));
+        assert!(upsert_changes_content(rows.as_ref(), None, "files", &stored(&file("a.ts", "hash"))).expect("read"));
     }
 
     #[test]
@@ -40,10 +40,10 @@ mod integration {
         let rows = store.rows();
         let mut record = with_errors_and_generated();
         rows.upsert("files", stored(&record), &["path".into()]).expect("upsert");
-        assert!(!upsert_changes_content(rows.as_ref(), "files", &stored(&record)).expect("read"));
+        assert!(!upsert_changes_content(rows.as_ref(), None, "files", &stored(&record)).expect("read"));
         record.size = 1234;
         record.modified_at = 99;
-        assert!(!upsert_changes_content(rows.as_ref(), "files", &stored(&record)).expect("read"));
+        assert!(!upsert_changes_content(rows.as_ref(), None, "files", &stored(&record)).expect("read"));
     }
 
     #[test]
@@ -54,13 +54,41 @@ mod integration {
         rows.upsert("files", stored(&record), &["path".into()]).expect("upsert");
         let mut hash = record.clone();
         hash.content_hash = "other".into();
-        assert!(upsert_changes_content(rows.as_ref(), "files", &stored(&hash)).expect("read"));
+        assert!(upsert_changes_content(rows.as_ref(), None, "files", &stored(&hash)).expect("read"));
         let mut errors = record.clone();
         errors.errors = None;
-        assert!(upsert_changes_content(rows.as_ref(), "files", &stored(&errors)).expect("read"));
+        assert!(upsert_changes_content(rows.as_ref(), None, "files", &stored(&errors)).expect("read"));
         let mut generated = record;
         generated.generated = Some(false);
-        assert!(upsert_changes_content(rows.as_ref(), "files", &stored(&generated)).expect("read"));
+        assert!(upsert_changes_content(rows.as_ref(), None, "files", &stored(&generated)).expect("read"));
+    }
+
+    #[test]
+    fn zit_a_layers_first_row_compares_with_the_base_row() {
+        let (_base_dir, base) = writer("upsert-content-base");
+        let (_layer_dir, layer) = writer("upsert-content-layer");
+        let rows = layer.rows();
+        let record = with_errors_and_generated();
+        base.rows().upsert("files", stored(&record), &["path".into()]).expect("upsert");
+        let mut touched = record.clone();
+        touched.size = 1234;
+        touched.modified_at = 99;
+        let mut hash = record.clone();
+        hash.content_hash = "other".into();
+        let elsewhere = file("b.ts", "hash");
+        let cases = [
+            ("stat only", stored(&touched), false),
+            ("hash", stored(&hash), true),
+            ("in neither", stored(&elsewhere), true),
+        ];
+        for (name, values, change) in cases {
+            let changed = upsert_changes_content(rows.as_ref(), Some(&base), "files", &values).expect("read");
+            assert_eq!(changed, change, "{name}");
+        }
+        let tomb = [("path".to_string(), persistence_kit::TypedValue::Text("a.ts".into()))].into();
+        rows.insert("path_tombstones", tomb).expect("tombstone");
+        let changed = upsert_changes_content(rows.as_ref(), Some(&base), "files", &stored(&touched)).expect("read");
+        assert!(changed, "tombstoned");
     }
 
     #[test]
@@ -69,7 +97,7 @@ mod integration {
         let rows = store.rows();
         let mut values = stored(&file("a.ts", "hash"));
         values.remove("path");
-        assert!(upsert_changes_content(rows.as_ref(), "files", &values).expect("read"));
+        assert!(upsert_changes_content(rows.as_ref(), None, "files", &values).expect("read"));
     }
 
     #[test]
@@ -78,8 +106,8 @@ mod integration {
         let rows = store.rows();
         let values = stored(&file("a.ts", "hash"));
         for table in ["nodes", "edges", "unresolved_refs"] {
-            assert!(upsert_changes_content(rows.as_ref(), table, &values).expect("no read"), "{table}");
+            assert!(upsert_changes_content(rows.as_ref(), None, table, &values).expect("no read"), "{table}");
         }
-        assert!(!upsert_changes_content(rows.as_ref(), "project_metadata", &values).expect("no read"));
+        assert!(!upsert_changes_content(rows.as_ref(), None,"project_metadata", &values).expect("no read"));
     }
 }

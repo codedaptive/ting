@@ -31,7 +31,7 @@ impl RowStore for ChangeCountingRows<'_> {
         values: BTreeMap<String, TypedValue>,
         conflict_columns: &[String],
     ) -> StorageResult<RowHandle> {
-        let change = upsert_changes_content(self.inner, table, &values)?;
+        let change = upsert_changes_content(self.inner, self.base, table, &values)?;
         let handle = self.inner.upsert(table, values, conflict_columns)?;
         self.note(change);
         Ok(handle)
@@ -67,7 +67,7 @@ impl RowStore for ChangeCountingRows<'_> {
         values: BTreeMap<String, TypedValue>,
         conflict_columns: &[String],
     ) -> StorageResult<RowHandle> {
-        let change = upsert_changes_content(self.inner, table, &values)?;
+        let change = upsert_changes_content(self.inner, self.base, table, &values)?;
         let handle = self.inner.upsert_sync(table, values, conflict_columns)?;
         self.note(change);
         Ok(handle)
