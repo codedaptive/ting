@@ -50,12 +50,11 @@ fn answer(
     let result = if source {
         read_moved_caught_up(project, false, fresh_sync, read)
     } else {
-        read_caught_up(project, false, fresh_sync, read).map(|(outcome, stale)| (outcome, stale, None))
+        read_caught_up(project, false, fresh_sync, read).map(|(outcome, stale, waiting)| (outcome, stale, None, waiting))
     };
     match result {
-        Ok((outcome, stale, moved)) => {
+        Ok((outcome, stale, moved, waiting)) => {
             files.replace(settled_files(project, &outcome, used_paths));
-            let waiting = project.waiting_for_read(&outcome);
             one_state_text_with_folder(outcome, &stale, moved.as_ref(), waiting)
         }
         Err(failure) => failure,

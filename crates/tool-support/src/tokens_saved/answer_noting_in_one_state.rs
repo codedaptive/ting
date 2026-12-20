@@ -20,7 +20,7 @@ pub fn answer_noting_in_one_state(
         noted.clear();
         read(p, &mut noted)
     });
-    let (outcome, stale) = match outcome {
+    let (outcome, stale, waiting) = match outcome {
         Ok(read) => read,
         Err(failure) => {
             files.replace(Vec::new());
@@ -34,7 +34,6 @@ pub fn answer_noting_in_one_state(
             printed_files(&truncate_output(body), &noted)
         }
     }));
-    let waiting = project.waiting_for_read(&outcome);
     if json {
         one_state_json_with_folder(outcome, &stale, None, waiting)
     } else {

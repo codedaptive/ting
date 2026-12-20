@@ -7,8 +7,7 @@ use crate::project::IndexedProject;
 
 pub fn answer_in_one_state(project: &IndexedProject, read: impl FnMut(&IndexedProject) -> OneStateAnswer) -> ToolResult {
     match read_one_state(project, false, read) {
-        Ok((outcome, stale)) => {
-            let waiting = project.waiting_for_read(&outcome);
+        Ok((outcome, stale, waiting)) => {
             one_state_text_with_folder(outcome, &stale, None, waiting)
         }
         Err(failure) => failure,

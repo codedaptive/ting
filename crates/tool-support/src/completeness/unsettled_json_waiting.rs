@@ -3,8 +3,6 @@ use serde_json::json;
 
 use super::{completeness_json, index_state_json, unsettled_state_completeness};
 
-
-
 pub fn unsettled_json_waiting(states: &[LayerState], waiting: usize) -> String {
     let value = json!({
         "completeness": completeness_json(&unsettled_state_completeness(states, waiting)),

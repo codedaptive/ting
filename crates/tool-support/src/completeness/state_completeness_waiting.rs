@@ -2,10 +2,11 @@ use ::store::{IndexCompletion, LayerState};
 
 use super::Completeness;
 
-
-
 pub fn state_completeness_waiting(states: &[LayerState], waiting: usize) -> Option<Completeness> {
-    if states.iter().all(|state| state.completion == IndexCompletion::Complete) {
+    if states
+        .iter()
+        .all(|state| state.completion == IndexCompletion::Complete)
+    {
         return None;
     }
     let mut judged = Completeness::default();

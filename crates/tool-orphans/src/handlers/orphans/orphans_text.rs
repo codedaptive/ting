@@ -15,7 +15,7 @@ use vcs::{Revision, Vcs};
 
 pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String, StoreError> {
     let json = args.format.as_deref() == Some("json");
-    let outcome = project.read_state(|p| {
+    let outcome = project.read_state_counted(|p| {
         let search = |pattern: &str, max_hits: usize| search_project(p, pattern, max_hits);
         let answer = orphans_text_over(&default_vcs(), p.graph().store(), &search, p.root(), args, unheld_paths(p))?;
         let used = match &answer {
@@ -29,13 +29,13 @@ pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<Stri
         let result = if json { one_state_json(guidance, &[]) } else { one_state_text(guidance, &[]) };
         return Ok(result.content[0].text.clone());
     }
-    let (outcome, stale) = match outcome? {
+    let (outcome, waiting) = outcome?;
+    let (outcome, stale) = match outcome {
         StateRead::Read { value: (value, used), states } => {
             (StateRead::Read { value, states }, stale_files(project.root(), &used))
         }
         StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new()),
     };
-    let waiting = project.waiting_for_read(&outcome);
     Ok(render_orphans_answer(outcome, &stale, json, waiting))
 }
 

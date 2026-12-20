@@ -1,5 +1,4 @@
 // codechi:test rit
-//! Unsettled reads name a moved folder except while the index is copied in.
 
 use ::index::{index_repo, IndexOptions};
 use ::repo_state::GitVcs;
@@ -53,7 +52,7 @@ fn zit_unsettled_read_names_a_moved_folder_unless_copied_in() {
         assert_eq!(writer.copied_in().unwrap(), copied_in, "{name}: mark before read");
         let writes = writer.write_count().unwrap();
         let mut calls = 0;
-        let (outcome, stale, moved) = read_moved_caught_up(&project, true, None, |_| {
+        let (outcome, stale, moved, _) = read_moved_caught_up(&project, true, None, |_| {
             calls += 1;
             writer.write_batch_with_metadata(&StoreBatch::default(), &[], 1000).unwrap();
             OneStateAnswer::Answer {

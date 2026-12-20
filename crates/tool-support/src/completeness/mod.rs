@@ -57,8 +57,6 @@ pub use used_records::used_records;
 #[cfg(test)]
 mod completeness_add_tests;
 #[cfg(test)]
-mod completeness_add_state_tests;
-#[cfg(test)]
 mod completeness_is_complete_tests;
 #[cfg(test)]
 mod completeness_json_tests;
@@ -84,8 +82,6 @@ mod size_exceeded_not_indexed_count_tests;
 mod stale_block_tests;
 #[cfg(test)]
 mod stale_file_lines_tests;
-#[cfg(test)]
-mod state_completeness_tests;
 #[cfg(test)]
 mod stored_not_indexed_counts_tests;
 #[cfg(test)]
@@ -115,3 +111,14 @@ mod unsettled_json_waiting;
 pub use unsettled_json_waiting::unsettled_json_waiting;
 #[cfg(test)]
 mod unsettled_json_waiting_tests;
+mod counted_value;
+mod read_one_state_counted;
+mod split_counted;
+mod waiting_count;
+#[cfg(test)]
+mod waiting_count_tests;
+
+pub(crate) use counted_value::counted_value;
+pub use read_one_state_counted::read_one_state_counted;
+pub(crate) use split_counted::split_counted;
+pub(crate) use waiting_count::waiting_count;

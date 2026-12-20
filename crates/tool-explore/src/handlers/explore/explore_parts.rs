@@ -38,11 +38,11 @@ pub(crate) fn explore_parts(
         Ok(first) => first,
         Err(done) => return done,
     };
-    let behind = match &first {
+    let behind = match &first.0 {
         Settled::Explore((_, stale, moved)) => !stale.is_empty() || moved.is_some(),
         Settled::Guidance(_, moved) => moved.is_some(),
     };
-    let settled = if let Some(fresh_sync) = fresh_sync.filter(|_| behind) {
+    let (settled, waiting) = if let Some(fresh_sync) = fresh_sync.filter(|_| behind) {
         catch_up(project, fresh_sync);
         match read() {
             Ok(second) => second,
@@ -50,10 +50,6 @@ pub(crate) fn explore_parts(
         }
     } else {
         first
-    };
-    let waiting = match &settled {
-        Settled::Explore((outcome, ..)) => project.waiting_for_read(outcome),
-        Settled::Guidance(outcome, _) => project.waiting_for_read(outcome),
     };
     answer(project.root(), settled, files, waiting)
 }

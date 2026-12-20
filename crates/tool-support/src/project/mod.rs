@@ -46,6 +46,7 @@ mod indexed_project_open_overlay_at_tests;
 mod indexed_project_open_overlay_in;
 mod indexed_project_project_name_tokens;
 mod indexed_project_read_state;
+mod indexed_project_read_state_counted;
 mod indexed_project_stale_layer_states;
 #[cfg(test)]
 mod indexed_project_project_name_tokens_tests;
@@ -103,5 +104,3 @@ mod indexed_project_segment_matches_tests;
 mod indexed_project_search_nodes_js_limit_tests;
 #[cfg(test)]
 mod indexed_project_search_nodes_limited_tests;
-mod indexed_project_waiting_references;
-mod indexed_project_waiting_for_read;

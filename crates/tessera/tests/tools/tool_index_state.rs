@@ -1,5 +1,4 @@
 // codechi:test rit
-//! Index-state footers and one-state reads over real indexes.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -127,6 +126,49 @@ fn zit_index_state_orphans_json_layers_top_first() {
         {"folder":repo.root.to_string_lossy(),"revision":revision,"writes":writes},
         {"folder":base.root().to_string_lossy(),"revision":REVISION,"writes":base_writes}
     ]));
+}
+
+#[test]
+fn zit_index_state_count_and_completion_settle_together() {
+    use ::store::IndexCompletion::{Complete, Incomplete};
+    use ::tool_support::completeness::read_one_state_counted;
+    use ::tool_support::project::test_project::TestProject;
+
+    for (case, expected) in [
+        ("unfinished", (Incomplete, 2, 1)),
+        ("append", (Incomplete, 5, 2)),
+        ("finish", (Complete, 0, 2)),
+        ("complete", (Complete, 0, 1)),
+        ("store", (Incomplete, 2, 1)),
+    ] {
+        let repo = TestProject::new(case, &[("src/lib.rs", ::shared::Language::Rust, 1)], false);
+        if case != "complete" {
+            repo.leave_unfinished(2);
+        }
+        let mut calls = 0;
+        let (outcome, waiting) = if case == "store" {
+            let store = Store::open_reader(&database_path(repo.root())).unwrap();
+            read_one_state_counted(&store, |_| {
+                calls += 1;
+                Ok(())
+            })
+        } else {
+            repo.open().read_state_counted(|_| {
+                calls += 1;
+                match (case, calls) {
+                    ("append", 1) => repo.leave_unfinished(3),
+                    ("finish", 1) => {
+                        writer(repo.root()).finish_index_job(&StoreBatch::default(), &[], AT)?;
+                    }
+                    _ => {}
+                }
+                Ok(())
+            })
+        }.unwrap();
+        let StateRead::Read { states, .. } = outcome else { panic!("{case} did not settle") };
+        assert_eq!(states.len(), 1, "{case}");
+        assert_eq!((states[0].completion, waiting, calls), expected, "{case}");
+    }
 }
 
 #[test]

@@ -2,7 +2,7 @@
 use super::incomplete_index_detail;
 
 #[test]
-fn includes_only_nonzero_reference_counts() {
+fn incomplete_index_detail_adds_the_waiting_clause_only_for_a_nonzero_count() {
     let rows = [
         (0, "the index's last build or sync did not finish, and a sync is finishing it"),
         (1, "the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution"),

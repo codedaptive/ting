@@ -15,8 +15,7 @@ pub fn answer_json_in_one_state_marked(
         let (value, used) = read(p);
         marked_answer(p, &value, used)
     }) {
-        Ok((outcome, stale)) => {
-            let waiting = project.waiting_for_read(&outcome);
+        Ok((outcome, stale, waiting)) => {
             one_state_json_with_folder(outcome, &stale, None, waiting)
         }
         Err(failure) => failure,

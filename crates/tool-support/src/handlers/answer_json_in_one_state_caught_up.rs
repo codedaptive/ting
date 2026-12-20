@@ -11,8 +11,7 @@ pub fn answer_json_in_one_state_caught_up(
     read: impl FnMut(&IndexedProject) -> OneStateAnswer,
 ) -> ToolResult {
     match read_caught_up(project, true, fresh_sync, read) {
-        Ok((outcome, stale)) => {
-            let waiting = project.waiting_for_read(&outcome);
+        Ok((outcome, stale, waiting)) => {
             one_state_json_with_folder(outcome, &stale, None, waiting)
         }
         Err(failure) => failure,
