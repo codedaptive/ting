@@ -40,7 +40,7 @@ fn each_file_is_its_path_is_test_language_count_size_and_errors_in_order() {
     ]);
     let records = [file_record("z.ts", Language::Typescript, 2), broken];
     let members = json!({
-        "completeness": {"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]},
+        "completeness": {"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish, and a sync is finishing it"}]},
         "indexState": [{"folder": "/repo", "revision": null, "writes": 3}],
         "staleFiles": ["b.py"],
     });
@@ -51,7 +51,7 @@ fn each_file_is_its_path_is_test_language_count_size_and_errors_in_order() {
          {\n          \"severity\": \"error\",\n          \"code\": \"parse\",\n          \"message\": \"unexpected token\",\n          \"line\": 7\n        },\n        \
          {\n          \"severity\": \"warning\",\n          \"message\": \"skipped\"\n        }\n      ]\n    }\n  ],\n  \
          \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \
-         \"detail\": \"the index's last build or sync did not finish\"\n      }\n    ]\n  },\n  \
+         \"detail\": \"the index's last build or sync did not finish, and a sync is finishing it\"\n      }\n    ]\n  },\n  \
          \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": null,\n      \"writes\": 3\n    }\n  ],\n  \
          \"staleFiles\": [\n    \"b.py\"\n  ]\n}\n"
     );

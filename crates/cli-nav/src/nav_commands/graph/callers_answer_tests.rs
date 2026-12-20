@@ -50,7 +50,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn unfinished_index_reports_waiting_references() {
+    fn zit_unfinished_index_reports_waiting_references() {
         let fixture = project("nav-callers-waiting", &[("p", "parseToken", "lex.ts")], &[]);
         fixture.leave_unfinished(2);
         let (text, _) = run(&fixture, "parseToken", &[("--json", "true")]);
@@ -59,6 +59,8 @@ mod integration {
             answer["completeness"]["reasons"][0]["detail"],
             "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"
         );
+        let (text, _) = run(&fixture, "parseToken", &[]);
+        assert!(text.lines().any(|line| line == "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"), "{text}");
     }
 
     #[test]

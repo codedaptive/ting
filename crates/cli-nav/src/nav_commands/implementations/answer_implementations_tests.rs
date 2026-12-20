@@ -62,7 +62,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn unfinished_index_reports_waiting_references() {
+    fn zit_unfinished_index_reports_waiting_references() {
         let fixture = project_with("nav-implementations-waiting", &[], false);
         fixture.leave_unfinished(2);
         let (_, text) = run_on(&fixture, "Shape", &[("--json", "true")]);
@@ -71,6 +71,8 @@ mod integration {
             answer["completeness"]["reasons"][0]["detail"],
             "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"
         );
+        let (_, text) = run_on(&fixture, "Shape", &[("--file", "shapes.ts")]);
+        assert!(text.lines().any(|line| line == "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"), "{text}");
     }
 
     fn writes(p: &TestProject) -> u64 {

@@ -78,7 +78,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_checkpoint_cli_command_reports_waiting_references() {
+    fn zit_checkpoint_cli_command_reports_waiting_references() {
         let fixture = tool_support::project::test_project::TestProject::new("checkpoint-waiting", &[], false);
         fixture.leave_unfinished(2);
         let read = answer(fixture.root(), &["-j"], &[], None);

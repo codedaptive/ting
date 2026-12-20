@@ -100,7 +100,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_grep_cli_command_reports_waiting_references() {
+    fn zit_grep_cli_command_reports_waiting_references() {
         let fixture = fixture();
         fixture.leave_unfinished(2);
         let (status, text, _) = run(&["TOKEN"], fixture.root());
