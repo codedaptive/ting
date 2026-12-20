@@ -16,6 +16,7 @@ mod integration {
             ("changed", r#"[{"name":"ccting","command":"other"}]"#, true, Ok(false), "did not write"),
             ("url", r#"[{"name":"ccting","url":"https://example.org"}]"#, true, Ok(false), "did not write"),
             ("again", listed, true, Ok(true), "user scope"),
+            ("unknown", r#"[{"name":"ccting"}]"#, true, Ok(false), "cannot verify"),
             ("add", "[]", false, Err("grok mcp add failed: failed"), ""),
             ("list", "[]", false, Err("cannot list Grok Build's MCP servers: failed"), ""),
             ("invalid", "{}", false, Err("cannot read"), ""),
@@ -25,7 +26,7 @@ mod integration {
             if case != "absent" {
                 let grok = f.grok(stdout);
                 calls.push(format!("{grok} mcp list --json"));
-                if result == Ok(true) || case == "add" {
+                if matches!(case, "empty" | "add") {
                     calls.push(format!("{grok} mcp add --scope user ccting -- /ours serve --mcp"));
                 }
                 if matches!(case, "add" | "list") {
@@ -47,6 +48,7 @@ mod integration {
             assert!(String::from_utf8(out).unwrap().contains(note), "{case}");
             assert_eq!(f.system.lines(), calls, "{case}");
             assert_eq!(manifest.items, vec![item; usize::from(recorded || result == Ok(true))], "{case}");
+            assert_eq!(manifest.path.is_file(), result == Ok(true), "{case}");
             assert!(!f.home(".grok/config.toml").exists());
         }
     }

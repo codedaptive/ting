@@ -19,19 +19,29 @@ pub(super) fn wire_grok_mcp(
     let grok = grok.to_string_lossy();
     let path = Harness::Grok.mcp_path(&env.home, &env.cwd, InstallLocation::Global);
     let recorded = recorded_item(manifest, ItemKind::Mcp, &path);
-    if GrokEntry::list(env.system.as_ref(), &grok, recorded)? == GrokEntry::Foreign {
-        let _ = writeln!(out, "skipped MCP for grok: Grok Build has a ccting entry install did not write");
-        return Ok(false);
-    }
-    let command = ours.display().to_string();
-    env.system.run(&grok, &["mcp", "add", "--scope", "user", NAME, "--", &command, "serve", "--mcp"])
-        .map_err(|why| format!("grok mcp add failed: {why}"))?;
-    record_item(manifest, ManifestItem {
-        harness: Some(Harness::Grok),
-        command: Some(command),
-        scope: Some("user".into()),
-        ..ManifestItem::new(ItemKind::Mcp, &path)
-    })?;
-    let _ = writeln!(out, "wired ccting into Grok Build (grok mcp add, user scope)");
+    let item = match (GrokEntry::list(env.system.as_ref(), &grok, recorded)?, recorded) {
+        (GrokEntry::Gone, _) => {
+            let command = ours.display().to_string();
+            env.system.run(&grok, &["mcp", "add", "--scope", "user", NAME, "--", &command, "serve", "--mcp"])
+                .map_err(|why| format!("grok mcp add failed: {why}"))?;
+            ManifestItem {
+                harness: Some(Harness::Grok),
+                command: Some(command),
+                scope: Some("user".into()),
+                ..ManifestItem::new(ItemKind::Mcp, &path)
+            }
+        }
+        (GrokEntry::Ours, Some(item)) => item.clone(),
+        (GrokEntry::Foreign, _) => {
+            let _ = writeln!(out, "skipped MCP for grok: Grok Build has a ccting entry install did not write");
+            return Ok(false);
+        }
+        _ => {
+            let _ = writeln!(out, "skipped MCP for grok: cannot verify ownership of the ccting entry");
+            return Ok(false);
+        }
+    };
+    record_item(manifest, item)?;
+    let _ = writeln!(out, "wired ccting into Grok Build (user scope)");
     Ok(true)
 }

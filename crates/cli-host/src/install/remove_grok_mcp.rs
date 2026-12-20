@@ -17,6 +17,10 @@ pub(super) fn remove_grok_mcp(
         GrokEntry::Gone => {
             let _ = writeln!(out, "skipped the Grok Build MCP entry: it is gone");
         }
+        GrokEntry::Unknown => {
+            let _ = writeln!(out, "skipped the Grok Build MCP entry: cannot verify ownership");
+            return Ok(false);
+        }
         GrokEntry::Foreign => {
             let _ = writeln!(out, "skipped the Grok Build MCP entry: changed since install");
             return Ok(false);

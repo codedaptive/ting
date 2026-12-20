@@ -8,14 +8,27 @@ impl GrokEntry {
             .map_err(|why| format!("cannot list Grok Build's MCP servers: {why}"))?;
         let entries: Vec<Value> = serde_json::from_str(&stdout)
             .map_err(|why| format!("cannot read grok mcp list --json output: {why}"))?;
-        let Some(entry) = entries.iter().find(|entry| entry["name"] == NAME) else {
+        let Some(mut entry) = entries.into_iter().find(|entry| entry["name"] == NAME) else {
             return Ok(Self::Gone);
         };
         let Some(item) = recorded else { return Ok(Self::Foreign) };
-        match (entry.get("url"), entry.get("command")) {
-            (None, None) => Ok(Self::Ours),
-            (None, Some(Value::String(command))) if item.command.as_ref() == Some(command) => Ok(Self::Ours),
-            _ => Ok(Self::Foreign),
+        entry["name"].take();
+        let mut comparable = false;
+        if matches_record(&entry, item, &mut comparable) {
+            return Ok(Self::Ours);
         }
+        Ok(if comparable { Self::Foreign } else { Self::Unknown })
+    }
+}
+
+fn matches_record(value: &Value, item: &ManifestItem, comparable: &mut bool) -> bool {
+    match value {
+        Value::String(text) if !text.is_empty() => {
+            *comparable = item.command.is_some() || item.url.is_some();
+            item.command.as_ref() == Some(text) || item.url.as_ref() == Some(text)
+        }
+        Value::Array(values) => values.iter().any(|v| matches_record(v, item, comparable)),
+        Value::Object(fields) => fields.values().any(|v| matches_record(v, item, comparable)),
+        _ => false,
     }
 }
