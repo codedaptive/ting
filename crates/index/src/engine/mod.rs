@@ -46,6 +46,7 @@ mod sync_plan;
 mod sync_repo;
 mod sync_repo_counted;
 mod sync_result;
+mod mark_cancelled;
 mod sync_run;
 mod sync_run_cancelled;
 mod sync_run_synthesis_marks;

@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -67,7 +68,9 @@ pub(super) fn sync_job(
             )?;
             match synced {
                 Some(result) => result,
-                None => sync_current(shared, path, folder, &handle, watch_paths(job), deadline_ms)?,
+                None => sync_current(
+                    shared, path, folder, &handle, watch_paths(job), deadline_ms, flag.as_deref(),
+                )?,
             }
         }
         None => index_sync(shared, job, &key, &store, generation)?,
@@ -149,6 +152,7 @@ fn sync_current(
     handle: &Store,
     paths: Option<&[String]>,
     deadline_ms: Option<u64>,
+    cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, WatchSyncError> {
     let scan = folder.map(|name| project_scan_config_in(path, name));
     let left = deadline_ms.map(|at| move || job_time_left(at, shared.options.clock.now_ms()));
@@ -157,7 +161,7 @@ fn sync_current(
         time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
         ..IndexOptions::default()
     };
-    sync_current_overlay(handle, &default_vcs(), path, paths, &options).map_err(|error| match error {
+    sync_current_overlay(handle, &default_vcs(), path, paths, &options, cancel).map_err(|error| match error {
         OverlayError::Store(error) => classify_store_error(&error),
         other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),
     })

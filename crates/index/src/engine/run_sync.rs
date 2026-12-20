@@ -22,6 +22,12 @@ use ::store::StoreError;
 const NOTHING_CHANGED: &str =
     "nothing changed: no file was written or removed and no module config moved";
 
+fn record_stop(run: &SyncRun, result: &mut SyncResult) {
+    if run.cancelled() {
+        result.mark_cancelled();
+    }
+}
+
 fn resolve_unchanged(
     run: &SyncRun,
     mark: &mut JobMark<'_>,
@@ -37,6 +43,7 @@ fn resolve_unchanged(
             &mut result.extraction,
             progress,
             None,
+            &|| run.cancelled(),
         ));
     }
     Ok(ResolutionOutcome::NotRun {
@@ -141,8 +148,7 @@ pub(super) fn run_sync(
                 .set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at)
         },
     )?;
-    result.cancelled = run.cancelled();
-    result.extraction.cancelled = result.cancelled;
+    record_stop(run, &mut result);
     let (configs_moved, config_snapshot) = if result.cancelled {
         (false, None)
     } else {
@@ -160,11 +166,14 @@ pub(super) fn run_sync(
                 &mut result.extraction,
                 progress,
                 Some(&changed),
+                &|| run.cancelled(),
             )
         };
+    record_stop(run, &mut result);
     let fresh: HashSet<String> = changed.into_iter().collect();
     rebind_step(run, &delta, &fresh, &result.extraction, &mut pending)?;
     sweep_step(run, &mut result.extraction, progress);
+    record_stop(run, &mut result);
     refresh_step(result.cancelled, &result.extraction.resolution, || {
         if is_overlay_layer(run.store)? {
             return Ok(None);

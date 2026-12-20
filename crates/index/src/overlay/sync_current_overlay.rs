@@ -1,10 +1,13 @@
 use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
+use super::stop_requested::stop_requested;
 
 use super::apply_sparse_rule::apply_sparse_rule;
 use super::folder_is_sparse::folder_is_sparse;
 use super::held_or_recorded::held_or_recorded;
+use super::layer_finish_due::layer_finish_due;
 use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
@@ -31,10 +34,11 @@ pub fn sync_current_overlay(
     root: &Path,
     paths: Option<&[String]>,
     options: &IndexOptions,
+    cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, OverlayError> {
     if handle.own_completion().map_err(OverlayError::Store)? != IndexCompletion::Complete {
         let base = base_revision(handle)?;
-        return sync_overlay(handle, vcs, root, &base, options, &mut |_| {}, None, false);
+        return sync_overlay(handle, vcs, root, &base, options, &mut |_| {}, cancel, false);
     }
     let held = read_held_paths(handle, root);
     let recorded = |key| {
@@ -121,7 +125,7 @@ pub fn sync_current_overlay(
         files_per_batch: files_per_batch_or_cold(options.files_per_batch),
         ..options.clone()
     };
-    let result = sync_paths(
+    let mut result = sync_paths(
         root,
         handle,
         &changes,
@@ -129,20 +133,25 @@ pub fn sync_current_overlay(
         Some(&scope),
         &mut NoSearchSink,
         &mut |_| {},
-        None,
+        cancel,
     )
     .map_err(OverlayError::Store)?;
-    if result.success && !result.cancelled {
+    if layer_finish_due(&result, cancel) {
         let base_changed = returning.into_iter().collect();
-        refresh_layer(
+        if refresh_layer(
             handle,
             root,
             stamp,
             &base_changed,
             &|p| std::fs::read_to_string(root.join(p)).ok(),
             &begin,
+            &|| stop_requested(cancel),
         )
-        .map_err(OverlayError::Store)?;
+        .map_err(OverlayError::Store)?
+        {
+            result.mark_cancelled();
+            return Ok(result);
+        }
         let metadata = [
             (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
             (INDEXED_DIRTY_PATHS_KEY, checkpoint.as_str()),
@@ -157,6 +166,8 @@ pub fn sync_current_overlay(
                 .write_batch_with_metadata(&StoreBatch::default(), &metadata, stamp)
                 .map_err(OverlayError::Store)?;
         }
+    } else if result.success {
+        result.mark_cancelled();
     }
     Ok(result)
 }

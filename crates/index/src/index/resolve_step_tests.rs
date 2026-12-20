@@ -28,7 +28,7 @@ fn unresolved(name: &str) -> (TestDir, Store, IndexResult) {
 
 fn step(store: &Store, root: &Path, options: &IndexOptions, result: &mut IndexResult) -> (ResolutionOutcome, Vec<IndexProgress>) {
     let mut reports = Vec::new();
-    let outcome = resolve_step(store, root, options, result, &mut |p| reports.push(p.clone()));
+    let outcome = resolve_step(store, root, options, result, &mut |p| reports.push(p.clone()), &|| false);
     (outcome, reports)
 }
 

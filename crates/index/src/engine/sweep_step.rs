@@ -1,5 +1,3 @@
-//! `sweep_step`: after a sync's first resolution pass and rebind, resolve every reference still pending.
-
 use super::summed_resolution::summed_resolution;
 use super::sync_run::SyncRun;
 use crate::resolve_step;
@@ -7,14 +5,6 @@ use crate::IndexProgress;
 use crate::IndexResult;
 use crate::ResolutionOutcome;
 
-/// The fork's orphan sweep (fork `4fdda779`, `src/index.ts`:1733-1777): when the store still holds pending
-/// references (`Store::counts`), `resolve_step` runs over every one of them: the ones `module_config_step` and
-/// `rebind_step` reopened and any an earlier run left pending. Its counts are added into the first pass's
-/// (`summed_resolution`: `counts` are the sweep's) and its time into `resolve_ms`; a sweep whose outcome is not `Ran` becomes the sync's outcome. A store
-/// error reading the counts, or during the sweep, makes the outcome `Failed`. With nothing pending it does nothing.
-///
-/// Unlike the fork, it runs only after a first pass that `Ran` and a sync that was not cancelled: a sync that wrote,
-/// removed and reopened nothing, was cancelled or has resolution off does not resolve (`run_sync`'s `NOTHING_CHANGED`).
 pub(super) fn sweep_step(run: &SyncRun, result: &mut IndexResult, progress: &mut dyn FnMut(&IndexProgress)) {
     if result.cancelled || !matches!(result.resolution, ResolutionOutcome::Ran(_)) {
         return;
@@ -24,7 +14,7 @@ pub(super) fn sweep_step(run: &SyncRun, result: &mut IndexResult, progress: &mut
         Ok(counts) if counts.pending_references == 0 => {}
         Ok(_) => {
             let first_ms = result.timings.resolve_ms;
-            let second = resolve_step(run.store, run.root, run.options, result, progress);
+            let second = resolve_step(run.store, run.root, run.options, result, progress, &|| run.cancelled());
             result.timings.resolve_ms += first_ms;
             result.resolution = match (&result.resolution, second) {
                 (ResolutionOutcome::Ran(first), ResolutionOutcome::Ran(second)) => {
