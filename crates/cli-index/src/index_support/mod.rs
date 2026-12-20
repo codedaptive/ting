@@ -11,7 +11,6 @@ mod print_index_warnings;
 use print_index_warnings::print_index_warnings;
 mod print_index_errors;
 use print_index_errors::print_index_errors;
-mod format_number;
 mod log_style;
 pub(crate) use log_style::LogStyle;
 mod log_line;
@@ -21,7 +20,6 @@ pub(crate) use phase_line::phase_line;
 pub(crate) use index_options::IndexOptions;
 pub(crate) use parse_index_args::parse_index_args;
 pub(crate) use print_index_result::print_index_result;
-pub(crate) use format_number::format_number;
 #[cfg(test)]
 mod parse_index_args_tests;
 #[cfg(test)]
@@ -32,8 +30,6 @@ mod index_result_from_build_answer_tests;
 mod print_index_warnings_tests;
 #[cfg(test)]
 mod print_index_errors_tests;
-#[cfg(test)]
-mod format_number_tests;
 #[cfg(test)]
 mod verbose_progress_tests;
 #[cfg(test)]

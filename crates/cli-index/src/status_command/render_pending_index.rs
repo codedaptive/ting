@@ -2,7 +2,9 @@ use super::log_message::log_message;
 use super::render_layer_build::render_layer_build;
 use ::cli_support::Glyphs;
 use ::server_core::protocol::{LayerState, QueuePlace};
-use ::tool_support::completeness::{Completeness, ReasonKind, completeness_json, completeness_line, reason_details};
+use ::tool_support::completeness::{
+    Completeness, CompletenessReason, ReasonKind, completeness_json, completeness_line, incomplete_index_detail,
+};
 use serde_json::json;
 use std::io::{self, Write};
 use std::path::Path;
@@ -52,6 +54,9 @@ pub(super) fn render_pending_index(
 
 fn incomplete_index() -> Completeness {
     let mut completeness = Completeness::default();
-    completeness.add(reason_details(ReasonKind::IncompleteIndex, 1, &[]));
+    completeness.add(Some(CompletenessReason {
+        kind: ReasonKind::IncompleteIndex,
+        detail: incomplete_index_detail(0),
+    }));
     completeness
 }

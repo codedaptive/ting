@@ -142,7 +142,7 @@ fn unfinished_layers_add_completeness_before_index_state() {
     let tail = concat!(
         "\"pendingRefs\":0,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0},",
         "\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"incomplete-index\",",
-        "\"detail\":\"the index's last build or sync did not finish\"}]},",
+        "\"detail\":\"the index's last build or sync did not finish, and a sync is finishing it\"}]},",
         "\"indexState\":[{\"folder\":\"/wt\",\"revision\":\"def\",\"writes\":2},",
         "{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":7}]}"
     );

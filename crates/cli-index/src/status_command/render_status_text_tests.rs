@@ -221,7 +221,7 @@ fn no_sidecar_has_explicit_limited_search_label() {
 
 #[test]
 fn unfinished_layers_print_the_completeness_line_in_place_of_up_to_date() {
-    let incomplete_line = "⚠ May be missing edges: the index's last build or sync did not finish\n";
+    let incomplete_line = "⚠ May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n";
     let pending = format!("Pending Changes:\n  Added:     3 files\nℹ Run \"{PROGRAM_NAME} sync\" to update the index\n");
     for (name, completion, added, rebuild, end) in [
         ("incomplete, no changes", IndexCompletion::Incomplete, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
@@ -232,7 +232,7 @@ fn unfinished_layers_print_the_completeness_line_in_place_of_up_to_date() {
             IndexCompletion::Incomplete,
             3,
             true,
-            "⚠ May be missing edges: the index's last build or sync did not finish\n\nIndex: abc write 4\n".to_string(),
+            "⚠ May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n\nIndex: abc write 4\n".to_string(),
         ),
     ] {
         let mut f = facts();

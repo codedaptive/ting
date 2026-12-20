@@ -1,6 +1,4 @@
-//! Ordered error-code counts and the result's conditional detail footers.
-
-use super::format_number as number;
+use ::tool_support::text::comma_count;
 use super::{log_line, LogStyle};
 use ::cli_support::{clack_note, ClackLevel, Glyphs};
 use ::shared::Severity;
@@ -8,8 +6,6 @@ use ::index::IndexResult;
 use ::store::location::DEFAULT_INDEX_DIR;
 use std::io::{self, Write};
 
-/// Prints the breakdown when files failed, or only the project detail hint when salvage warrants it. The breakdown
-/// is a titled list in `Plain` and clack's "Error breakdown" note in `Clack`; the footers are info lines in `style`.
 pub(super) fn print_index_errors(
     r: &IndexResult, project: bool, style: LogStyle, g: &Glyphs, out: &mut dyn Write,
 ) -> io::Result<()> {
@@ -26,7 +22,7 @@ pub(super) fn print_index_errors(
         if let Some((_, n)) = counts.iter_mut().find(|(c, _)| *c == code) { *n += 1; }
         else { counts.push((code, 1)); }
     }
-    let lines: Vec<String> = counts.into_iter().map(|(code, count)| format!("{} {}", number(count), error_label(code))).collect();
+    let lines: Vec<String> = counts.into_iter().map(|(code, count)| format!("{} {}", comma_count(count), error_label(code))).collect();
     match style {
         LogStyle::Plain => {
             writeln!(out, "Error breakdown")?;

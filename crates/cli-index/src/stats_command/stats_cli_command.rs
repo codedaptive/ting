@@ -1,5 +1,5 @@
 use super::{help, parse_stats_args};
-use crate::index_support::format_number;
+use ::tool_support::text::comma_count;
 use serde_json::Value;
 use server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use server_core::savings::{read_savings_log, stats_from};
@@ -47,6 +47,6 @@ fn report(call: &CliCommandCall<'_>) -> Result<String, String> {
 
 fn write_row(text: &mut String, label: &str, row: &Value) {
     let saved = row["tokens_saved"].as_u64().unwrap_or_default();
-    let grouped = usize::try_from(saved).map(format_number).unwrap_or_else(|_| saved.to_string());
+    let grouped = usize::try_from(saved).map(comma_count).unwrap_or_else(|_| saved.to_string());
     let _ = writeln!(text, "  {label}  {} answers  ≈ {grouped} tokens", row["answers"]);
 }
