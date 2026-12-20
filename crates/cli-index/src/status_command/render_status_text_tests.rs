@@ -223,13 +223,15 @@ fn no_sidecar_has_explicit_limited_search_label() {
 fn unfinished_layers_print_the_completeness_line_in_place_of_up_to_date() {
     let incomplete_line = "⚠ May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n";
     let pending = format!("Pending Changes:\n  Added:     3 files\nℹ Run \"{PROGRAM_NAME} sync\" to update the index\n");
-    for (name, completion, added, rebuild, end) in [
-        ("incomplete, no changes", IndexCompletion::Incomplete, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
-        ("unrecorded, no changes", IndexCompletion::Unrecorded, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
-        ("incomplete, pending changes", IndexCompletion::Incomplete, 3, false, format!("{incomplete_line}{pending}\nIndex: abc write 4\n")),
+    for (name, completion, waiting, added, rebuild, end) in [
+        ("incomplete, no changes", IndexCompletion::Incomplete, 0, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
+        ("unrecorded, no changes", IndexCompletion::Unrecorded, 0, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
+        ("incomplete, two waiting", IndexCompletion::Incomplete, 2, 0, false, "⚠ May be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution\n\nIndex: abc write 4\n".to_string()),
+        ("incomplete, pending changes", IndexCompletion::Incomplete, 0, 3, false, format!("{incomplete_line}{pending}\nIndex: abc write 4\n")),
         (
             "incomplete, rebuild in progress",
             IndexCompletion::Incomplete,
+            0,
             3,
             true,
             "⚠ May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n\nIndex: abc write 4\n".to_string(),
@@ -237,6 +239,7 @@ fn unfinished_layers_print_the_completeness_line_in_place_of_up_to_date() {
     ] {
         let mut f = facts();
         f.layer_states[0].completion = completion;
+        f.waiting_references = waiting;
         f.changes.added = added;
         f.rebuild_in_progress = rebuild;
         let out = render(&f);

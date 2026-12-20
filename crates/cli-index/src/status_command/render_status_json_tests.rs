@@ -146,16 +146,25 @@ fn unfinished_layers_add_completeness_before_index_state() {
         "\"indexState\":[{\"folder\":\"/wt\",\"revision\":\"def\",\"writes\":2},",
         "{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":7}]}"
     );
-    for (name, top, bottom) in [
-        ("incomplete top layer", IndexCompletion::Incomplete, IndexCompletion::Complete),
-        ("unrecorded bottom layer", IndexCompletion::Complete, IndexCompletion::Unrecorded),
-        ("both unfinished", IndexCompletion::Incomplete, IndexCompletion::Unrecorded),
+    let waiting_tail = concat!(
+        "\"pendingRefs\":0,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0},",
+        "\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"incomplete-index\",",
+        "\"detail\":\"the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution\"}]},",
+        "\"indexState\":[{\"folder\":\"/wt\",\"revision\":\"def\",\"writes\":2},",
+        "{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":7}]}"
+    );
+    for (name, top, bottom, waiting, expected) in [
+        ("incomplete top layer", IndexCompletion::Incomplete, IndexCompletion::Complete, 0, tail),
+        ("unrecorded bottom layer", IndexCompletion::Complete, IndexCompletion::Unrecorded, 0, tail),
+        ("both unfinished", IndexCompletion::Incomplete, IndexCompletion::Unrecorded, 0, tail),
+        ("two waiting", IndexCompletion::Incomplete, IndexCompletion::Complete, 2, waiting_tail),
     ] {
         let mut f = facts();
         f.layer_states = vec![layer("/wt/.ccting/ccting.db", Some("def"), 2), layer("/repo/.ccting/ccting.db", Some("abc"), 7)];
         f.layer_states[0].completion = top;
         f.layer_states[1].completion = bottom;
+        f.waiting_references = waiting;
         let output = render_status_json(&f);
-        assert!(output.ends_with(tail), "{name}: {output}");
+        assert!(output.ends_with(expected), "{name}: {output}");
     }
 }

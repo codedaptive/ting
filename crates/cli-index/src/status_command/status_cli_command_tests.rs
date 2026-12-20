@@ -191,6 +191,16 @@ mod integration {
         assert!(error.starts_with("Could not open the Ting database at"), "{error}");
     }
 
+    #[test]
+    fn status_reports_waiting_references_in_text_and_json() {
+        let fixture = tool_support::project::test_project::TestProject::new("status-waiting", &[], false);
+        fixture.leave_unfinished(2);
+        let detail = "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution";
+        assert!(answer(fixture.root(), &[]).stdout.contains(detail));
+        let report: serde_json::Value = serde_json::from_str(&answer(fixture.root(), &["--json"]).stdout).unwrap();
+        assert_eq!(report["completeness"]["reasons"][0]["detail"], detail);
+    }
+
     fn indexed() -> TempDir {
         let dir = TempDir::new("status-cli-command");
         index_at(&dir, &database_path(&dir.path));
