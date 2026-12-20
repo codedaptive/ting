@@ -66,6 +66,7 @@ mod dart_chain_link;
 mod dart_import_uri;
 mod dart_prefixed_call;
 mod default_imports;
+mod definition_reach_return_types;
 mod export_bindings;
 mod file_path_extracted_rits;
 mod frameworks_bridge;
