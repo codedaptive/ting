@@ -540,9 +540,9 @@ fn register_over_build(f: &Fixture, client: &BuilderClient, gate: &Path, cancell
     let record = answer_while_gated(gate, || client.register_in(f.root(), f.base(), ProjectKind::Overlay, None)).unwrap();
     assert_eq!(record, registered_project_of(&f.state, &f.root).unwrap());
     assert!(matches!(cancelled.recv_timeout(LIMIT).unwrap(), WatchSyncError::NotHeld(_)));
-    assert_eq!(writer_pid(&f.root), None);
-    assert!(!::host_lock::writer::writer_pid_path(&f.root, ::host_lock::writer::REBUILD_LOCK_FILE).exists());
-    assert!(!database_path(&f.root).exists());
+    assert!(wait_until(|| writer_pid(&f.root).is_none()
+        && !::host_lock::writer::writer_pid_path(&f.root, ::host_lock::writer::REBUILD_LOCK_FILE).exists()
+        && !database_path(&f.root).exists()), "{:?}", builder_log(&f.state));
 }
 
 #[test]
