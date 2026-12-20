@@ -141,6 +141,7 @@ mod zit_status_while_builder_starts;
 mod zit_sparse_pending_count;
 mod zit_sparse_left_out_paths;
 mod zit_layer_retry_and_failed_base;
+mod zit_layer_catch_up_after_base_job;
 mod zit_layer_over_unbuilt_base;
 mod zit_layer_wait_does_not_hold_builder;
 mod zit_layer_waits_while_base_written;
