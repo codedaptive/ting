@@ -33,10 +33,7 @@ pub(crate) fn match_go_dotted_call_chain(
     if inner.rfind('.').is_some_and(|i| i > 0) {
         return match_dotted_call_chain(r, ctx, swift);
     }
-    // Matches fork name-matcher.ts:20970-20973. The fork also passes `importedFqnOf(ret)` as the package to search;
-    // for Go that names an import path, never a package directory, so it finds no type there and falls back to this
-    // same by-name lookup: not ported.
-    if let Some(ret) = lookup_callee_return_type(inner, r, ctx) {
+    if let Some(ret) = lookup_callee_return_type(inner, r.language, ctx) {
         return resolve_method_on_type(&ret, method, r, ctx, swift, 0.85, ResolvedBy::InstanceMethod);
     }
     // Matches fork name-matcher.ts:20974-20994: the bare method's match, tied to the original reference so the

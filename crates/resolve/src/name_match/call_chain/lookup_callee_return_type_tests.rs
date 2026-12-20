@@ -5,8 +5,6 @@ use super::lookup_callee_return_type::lookup_callee_return_type;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
 use crate::test_support::swift_project;
-use ::resolve_base::test_support::uref;
-use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
@@ -24,17 +22,6 @@ fn returning(
     n
 }
 
-fn swift_call() -> ::resolve_base::types::UnresolvedRef {
-    uref(
-        "c",
-        "x",
-        EdgeKind::Calls.into(),
-        "a/Use.swift",
-        Language::Swift,
-        1,
-    )
-}
-
 #[test]
 #[ignore = "wider than a unit test: runs the extract crate"]
 fn a_swift_factorys_declared_type_through_the_kernel() {
@@ -42,16 +29,15 @@ fn a_swift_factorys_declared_type_through_the_kernel() {
         "Sources/A/P.swift",
         "final class Parser {\n    static func make() -> Parser { Parser() }\n}\nfinal class Loader {\n    static func make() -> Loader? { nil }\n}\n",
     )]);
-    let r = swift_call();
     assert_eq!(
-        lookup_callee_return_type("Parser::make", &r, &ctx).as_deref(),
+        lookup_callee_return_type("Parser::make", Language::Swift, &ctx).as_deref(),
         Some("Parser")
     );
     assert_eq!(
-        lookup_callee_return_type("Loader::make", &r, &ctx).as_deref(),
+        lookup_callee_return_type("Loader::make", Language::Swift, &ctx).as_deref(),
         Some("Loader")
     );
-    assert_eq!(lookup_callee_return_type("Tape::make", &r, &ctx), None);
+    assert_eq!(lookup_callee_return_type("Tape::make", Language::Swift, &ctx), None);
 }
 
 #[test]
@@ -76,13 +62,12 @@ fn the_written_class_may_be_more_or_less_qualified_than_the_nodes() {
         ));
         c
     };
-    let r = swift_call();
     assert_eq!(
-        lookup_callee_return_type("details::registry::instance", &r, &ctx).as_deref(),
+        lookup_callee_return_type("details::registry::instance", Language::Swift, &ctx).as_deref(),
         Some("Registry")
     );
     assert_eq!(
-        lookup_callee_return_type("Kit::shared", &r, &ctx).as_deref(),
+        lookup_callee_return_type("Kit::shared", Language::Swift, &ctx).as_deref(),
         Some("Kit")
     );
 }
@@ -122,9 +107,8 @@ fn a_bare_callee_is_a_function_and_only_one_with_a_return_type_of_the_language()
         Language::Swift,
         Some("S"),
     ));
-    let r = swift_call();
     assert_eq!(
-        lookup_callee_return_type("make", &r, &ctx).as_deref(),
+        lookup_callee_return_type("make", Language::Swift, &ctx).as_deref(),
         Some("S")
     );
 }

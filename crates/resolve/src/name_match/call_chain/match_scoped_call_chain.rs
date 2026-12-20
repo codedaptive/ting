@@ -22,7 +22,7 @@ pub(crate) fn match_scoped_call_chain(
     }
     let (inner, method) = split_chain_call(&r.reference_name)?;
     let (factory_class, _) = inner.rsplit_once("::")?;
-    let ret = lookup_callee_return_type(inner, r, ctx)?;
+    let ret = lookup_callee_return_type(inner, r.language, ctx)?;
     resolve_method_on_type(
         if ret == "self" { factory_class } else { &ret },
         method,
