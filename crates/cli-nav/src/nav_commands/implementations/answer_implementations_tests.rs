@@ -61,6 +61,18 @@ fn masked(text: &str, root: &Path) -> String {
 mod integration {
     use super::*;
 
+    #[test]
+    fn unfinished_index_reports_waiting_references() {
+        let fixture = project_with("nav-implementations-waiting", &[], false);
+        fixture.leave_unfinished(2);
+        let (_, text) = run_on(&fixture, "Shape", &[("--json", "true")]);
+        let answer: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            answer["completeness"]["reasons"][0]["detail"],
+            "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"
+        );
+    }
+
     fn writes(p: &TestProject) -> u64 {
         let opened = p.open();
         let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };

@@ -50,6 +50,18 @@ mod integration {
     use super::*;
 
     #[test]
+    fn unfinished_index_reports_waiting_references() {
+        let fixture = project("nav-callers-waiting", &[("p", "parseToken", "lex.ts")], &[]);
+        fixture.leave_unfinished(2);
+        let (text, _) = run(&fixture, "parseToken", &[("--json", "true")]);
+        let answer: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            answer["completeness"]["reasons"][0]["detail"],
+            "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"
+        );
+    }
+
+    #[test]
     fn zit_callers_answer() {
         let p = project("nav-callers-answer", &[("p", "parseToken", "lex.ts"), ("c", "caller", "main.ts")], &[("c", "p")]);
         let unfinished = "the index's last build or sync did not finish, and a sync is finishing it";

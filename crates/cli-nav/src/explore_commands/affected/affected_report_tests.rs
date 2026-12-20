@@ -84,6 +84,27 @@ mod integration {
     use super::*;
 
     #[test]
+    fn unfinished_index_reports_waiting_references() {
+        let fixture = indexed();
+        fixture.leave_unfinished(2);
+        let mut out = Vec::new();
+        affected_report(
+            &["src/core.ts".into()],
+            &options(&[("--json", "")]),
+            &ASCII_GLYPHS,
+            &mut out,
+            &mut Vec::new(),
+            false,
+            &|| Ok(Arc::new(fixture.open())),
+        ).unwrap();
+        let answer: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(
+            answer["completeness"]["reasons"][1]["detail"],
+            "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"
+        );
+    }
+
+    #[test]
     fn zit_affected_report_reads_one_state() {
         let project = indexed();
         let open = || Ok(Arc::new(project.open()) as Arc<dyn ProjectHandle>);
