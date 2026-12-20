@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::builder_test_support::idle_shared;
 use super::finish_job::finish_job;
 use super::hold::Hold;
@@ -62,7 +62,7 @@ fn a_catch_up_that_failed_for_good_is_owed_to_the_next_request_and_says_why() {
 }
 
 #[test]
-fn a_stopped_catch_up_without_writes_leaves_no_failed_revision() {
+fn a_deadline_stopped_catch_up_without_writes_owes_nothing_but_records_the_failed_revision() {
     let (shared, _) = idle_shared("finish-stopped-catch-up");
     let mut state = shared.lock();
     let mut hold = Hold::opening(1);
@@ -73,7 +73,7 @@ fn a_stopped_catch_up_without_writes_leaves_no_failed_revision() {
     let job = state.queue.lease_next().unwrap();
     finish_job(&mut state, &job, Ok(None), Some("stopped"));
     assert!(!state.holds[&default_key("/r")].catch_up_owed);
-    assert_eq!(state.holds[&default_key("/r")].catch_up_failed_over, None);
+    assert_eq!(state.holds[&default_key("/r")].catch_up_failed_over, Some(7));
 }
 
 #[test]
