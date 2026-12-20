@@ -52,6 +52,19 @@ mod integration {
     }
 
     #[test]
+    fn rit_answer_cycles_reports_waiting_references() {
+        let fixture = project("cycles-waiting", false, true);
+        fixture.leave_unfinished(2);
+        let (status, out) = answer(&fixture, true);
+        assert_eq!(status, Ok(0));
+        let value: serde_json::Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(
+            value["completeness"]["reasons"][0]["detail"],
+            "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"
+        );
+    }
+
+    #[test]
     fn rit_answer_cycles() {
         // fork 4fdda779 src/bin/codegraph.ts:3176-3192: the report, exit 1 with cycles and 0 without; rule 53's
         // state of the test store (no revision, its write count), and the named file that differs on disk; rule 56's

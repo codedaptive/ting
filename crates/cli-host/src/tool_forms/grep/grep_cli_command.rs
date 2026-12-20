@@ -55,7 +55,7 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
         strict: parsed.strict,
         ..GrepOptions::default()
     };
-    let read = project.read_state(|p| {
+    let read = project.read_state_counted(|p| {
         let answer = match (grep_index(p, &parsed.pattern, &options), options.in_prefix.as_deref()) {
             (Err(GrepError::Scope(_)), Some(prefix)) if is_outside_folder(p.root(), prefix) => {
                 Err(GrepError::Scope(outside_folder_text(prefix)))
@@ -68,26 +68,23 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
         };
         Ok((answer, used))
     });
-    let (read, stale) = match read {
-        Ok(StateRead::Read { value: (answer, used), states }) => {
-            (StateRead::Read { value: answer, states }, stale_files(project.root(), &used))
+    let (read, stale, waiting) = match read {
+        Ok((StateRead::Read { value: (answer, used), states }, waiting)) => {
+            (StateRead::Read { value: answer, states }, stale_files(project.root(), &used), waiting)
         }
-        Ok(StateRead::Unsettled { states }) => (StateRead::Unsettled { states }, Vec::new()),
+        Ok((StateRead::Unsettled { states }, waiting)) => (StateRead::Unsettled { states }, Vec::new(), waiting),
         Err(error) => {
             let guidance = stale_layer_read(project, false);
-            let waiting = guidance.as_ref().map_or(0, |read| project.waiting_for_read(read));
-            return answer_stale_grep(guidance, waiting, parsed.json, &error, out, err);
+            return answer_stale_grep(guidance, parsed.json, &error, out, err);
         }
     };
     let answered = !matches!(read, StateRead::Read { value: Err(_), .. });
     let partial = answered && is_partial_index(project);
-    let waiting = project.waiting_for_read(&read);
     write_grep_answer(read, &stale, waiting, &parsed.pattern, parsed.json, partial, out, err).into()
 }
 
 pub(super) fn answer_stale_grep(
     guidance: Option<StateRead<OneStateAnswer>>,
-    waiting: usize,
     json: bool,
     error: &StoreError,
     out: &mut dyn Write,
@@ -95,9 +92,9 @@ pub(super) fn answer_stale_grep(
 ) -> Answered {
     let result = guidance.ok_or_else(|| error.to_string()).and_then(|guidance| {
         let answer = if json {
-            one_state_json_with_folder(guidance, &[], None, waiting)
+            one_state_json_with_folder(guidance, &[], None, 0)
         } else {
-            one_state_text_with_folder(guidance, &[], None, waiting)
+            one_state_text_with_folder(guidance, &[], None, 0)
         };
         write_tool_answer(answer, out)
     });

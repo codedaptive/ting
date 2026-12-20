@@ -17,8 +17,8 @@ pub(in crate::nav_commands) fn answer_cycles(
     out: &mut dyn Write,
 ) -> Result<i32, String> {
     let json = options.options.contains_key("--json");
-    let read = project
-        .read_state(|p| {
+    let (read, waiting) = project
+        .read_state_counted(|p| {
             let cycles = GraphQueryManager::new(p.graph()).find_circular_dependencies();
             let used = used_records(p, cycles.iter().flatten().map(String::as_str));
             Ok((cycles, used))
@@ -27,7 +27,6 @@ pub(in crate::nav_commands) fn answer_cycles(
     let (cycles, used, states) = match read {
         StateRead::Read { value: (cycles, used), states } => (cycles, used, states),
         StateRead::Unsettled { states } => {
-            let waiting = project.waiting_references(&states);
             let answer = if json {
                 unsettled_json_waiting(&states, waiting)
             } else {
@@ -38,7 +37,7 @@ pub(in crate::nav_commands) fn answer_cycles(
         }
     };
     let stale = stale_files(project.root(), &used);
-    let completeness = state_completeness_waiting(&states, project.waiting_references(&states));
+    let completeness = state_completeness_waiting(&states, waiting);
     if json {
         print_cycles_json(&cycles, completeness.as_ref(), &states, &stale, out)
     } else {

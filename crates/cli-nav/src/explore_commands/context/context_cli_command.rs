@@ -64,8 +64,8 @@ fn print_context(
     err: &mut dyn Write,
 ) -> Result<(), String> {
     warn_rebuild_in_progress(rebuild_in_progress, glyphs, err)?;
-    let read = project
-        .read_state(|p| Ok(build_context_text(p, &parsed.task, parsed.max_nodes, parsed.include_code, parsed.json)))
+    let (read, waiting) = project
+        .read_state_counted(|p| Ok(build_context_text(p, &parsed.task, parsed.max_nodes, parsed.include_code, parsed.json)))
         .map_err(|error| error.to_string())?;
     let read = match read {
         StateRead::Read { value, states } => {
@@ -74,7 +74,7 @@ fn print_context(
         }
         StateRead::Unsettled { states } => StateRead::Unsettled { states },
     };
-    let answer = context_answer(&read, parsed.json, project.waiting_for_read(&read))?;
+    let answer = context_answer(&read, parsed.json, waiting)?;
     out.write_all(answer.as_bytes()).map_err(|error| error.to_string())?;
     if !is_partial_index(project) {
         return Ok(());

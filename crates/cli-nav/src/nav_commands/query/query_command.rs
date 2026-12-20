@@ -37,13 +37,12 @@ pub(crate) fn query_command(
         _ => Some(Vec::new()),
     };
     let json = args.options.contains_key("--json");
-    let read = project
-        .read_state(|p| Ok(search_hits(p, search, kinds.as_deref(), limit)))
+    let (read, waiting) = project
+        .read_state_counted(|p| Ok(search_hits(p, search, kinds.as_deref(), limit)))
         .map_err(|error| error.to_string())?;
     let ((results, truncated, used), states) = match read {
         StateRead::Read { value, states } => (value?, states),
         StateRead::Unsettled { states } => {
-            let waiting = project.waiting_references(&states);
             let text = if json {
                 unsettled_json_waiting(&states, waiting)
             } else {
@@ -55,7 +54,7 @@ pub(crate) fn query_command(
     };
     let stale = stale_files(project.root(), &used);
     let members = state_members(
-        state_completeness_waiting(&states, project.waiting_references(&states)).as_ref(),
+        state_completeness_waiting(&states, waiting).as_ref(),
         &states, &stale,
     );
     if json {
