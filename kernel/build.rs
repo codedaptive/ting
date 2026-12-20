@@ -96,7 +96,7 @@ fn main() {
     // FAKE_TRY_BANG` fix the previous patch added for MSVC's `try!`.)
     //   parser.c  1d332e60ec28e6b398db36e06bf05414061dfbbd3e981b33ff1edfd5159e3e08
     //   scanner.c b0abca0bb8d9e34da210ef0fac14f67c4fb40cb2625c4e51bd42ea80ac59d1b1
-    //   scanner.c 2b78cad2a49da126388acfa67fdac585226f89cd2feaf4326e98289bc253bf87 (patched)
+    //   scanner.c 7475d2b6ea7d5e88395e39a242d7b730098dbec434be5f2d777e1ef52d37956c (patched)
     // Flags crib the tarball's own bindings/rust/build.rs (c11). parser.c is
     // ~20 MB.
     let mut swift = cc::Build::new();
