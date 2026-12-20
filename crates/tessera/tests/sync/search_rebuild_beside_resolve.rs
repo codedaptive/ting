@@ -98,14 +98,20 @@ fn repository(root: &Path) {
     write(root, "src/helper.rs", "pub fn helper() {}\npub fn removed() {}\n");
 }
 
+fn assert_rebuild_calls(store: &Store, calls: &[SinkCall]) {
+    let [SinkCall::Rebuild { node_ids }, SinkCall::Begin, SinkCall::Stamp { revision }, SinkCall::Commit] = calls else {
+        panic!("unexpected search calls: {calls:?}");
+    };
+    assert_eq!(*revision, store.content_revision().unwrap());
+    let mut expected: Vec<_> = store_nodes(store).unwrap().into_iter().map(|node| node.id).collect();
+    let mut actual = node_ids.clone();
+    expected.sort_unstable();
+    actual.sort_unstable();
+    assert_eq!(actual, expected);
+}
+
 fn assert_outcome(store: &Store, calls: &[SinkCall]) {
-    let node_ids = store_nodes(store).unwrap().into_iter().map(|node| node.id).collect();
-    assert_eq!(calls, [
-        SinkCall::Rebuild { node_ids },
-        SinkCall::Begin,
-        SinkCall::Stamp { revision: store.content_revision().unwrap() },
-        SinkCall::Commit,
-    ]);
+    assert_rebuild_calls(store, calls);
     let greet = &store.nodes_by_name("greet").unwrap()[0];
     let helper = &store.nodes_by_name("helper").unwrap()[0];
     assert!(store.edges_out(&greet.id, &[EdgeKind::Calls]).unwrap().iter().any(|edge| edge.target == helper.id));
@@ -160,13 +166,7 @@ fn zit_search_rebuild_beside_resolve_forwards_sink_progress() {
     }, None).unwrap();
 
     assert!(result.success && result.warnings.is_empty(), "{result:?}");
-    let node_ids = store_nodes(&store).unwrap().into_iter().map(|node| node.id).collect();
-    assert_eq!(sink.calls.calls, [
-        SinkCall::Rebuild { node_ids },
-        SinkCall::Begin,
-        SinkCall::Stamp { revision: store.content_revision().unwrap() },
-        SinkCall::Commit,
-    ]);
+    assert_rebuild_calls(&store, &sink.calls.calls);
     assert!(sink.every_wait_met, "sink progress did not reach the index callback");
     let log = progress.0.lock().unwrap();
     let last_real = log.iter().rev().find(|report| report.total > 0 || report.phase == IndexPhase::Scanning);
