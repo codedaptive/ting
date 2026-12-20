@@ -2,7 +2,7 @@ use super::backend_label::backend_label;
 use super::log_message::log_message;
 use super::status_facts::StatusFacts;
 use super::status_part::StatusPart;
-use crate::index_support::format_number;
+use ::tool_support::text::comma_count;
 use ::cli_support::Glyphs;
 use ::repo_state::worktree_mismatch_warning;
 use ::shared::PROGRAM_NAME;
@@ -53,7 +53,7 @@ fn write_project_warnings(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) 
         let message = format!(
             "{} references from an interrupted run wait for resolution; a sync is queued or running to finish \
              them.",
-            format_number(facts.pending_refs)
+            comma_count(facts.pending_refs)
         );
         log_message(out, g, yellow, g.warn, &message)?;
     }
@@ -64,9 +64,9 @@ fn write_statistics(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io:
     let c = &g.colors;
     writeln!(out, "{}", c.paint(c.bold, "Index Statistics:"))?;
     if !facts.not_read_in_time.contains(&StatusPart::Counts) {
-        writeln!(out, "  Files:     {}", format_number(facts.files))?;
-        writeln!(out, "  Nodes:     {}", format_number(facts.nodes))?;
-        writeln!(out, "  Edges:     {}", format_number(facts.edges))?;
+        writeln!(out, "  Files:     {}", comma_count(facts.files))?;
+        writeln!(out, "  Nodes:     {}", comma_count(facts.nodes))?;
+        writeln!(out, "  Edges:     {}", comma_count(facts.edges))?;
     }
     writeln!(out, "  DB Size:   {} MB", megabytes_fixed_two(facts.db_bytes))?;
     if facts.wal_bytes > 0 {
@@ -99,7 +99,7 @@ fn write_breakdown(title: &str, rows: &[(String, usize)], g: &Glyphs, out: &mut 
     let mut shown: Vec<&(String, usize)> = rows.iter().filter(|(_, n)| *n > 0).collect();
     shown.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
     for (name, n) in shown {
-        writeln!(out, "  {name:<15} {}", format_number(*n))?;
+        writeln!(out, "  {name:<15} {}", comma_count(*n))?;
     }
     writeln!(out)
 }

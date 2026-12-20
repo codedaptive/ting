@@ -1,8 +1,6 @@
-//! Script-visible sync summaries, with unsuccessful sync answers kept off the success path.
-
 use ::builder::SyncAnswer;
 use ::cli_support::format_duration;
-use crate::index_support::format_number;
+use ::tool_support::text::comma_count;
 use ::cli_support::Glyphs;
 use std::io::{self, Write};
 
@@ -20,13 +18,13 @@ pub(super) fn print_sync_result(answer: &SyncAnswer, g: &Glyphs, out: &mut dyn W
     if changes == 0 {
         writeln!(out, "{} Already up to date", g.info)?;
     } else {
-        writeln!(out, "{} Synced {} changed files", g.ok, format_number(changes))?;
+        writeln!(out, "{} Synced {} changed files", g.ok, comma_count(changes))?;
         let mut details = Vec::new();
         if added > 0 { details.push(format!("Added: {added}")); }
         if modified > 0 { details.push(format!("Modified: {modified}")); }
         if removed > 0 { details.push(format!("Removed: {removed}")); }
         writeln!(out, "{} {} {} {} nodes in {}", g.info, details.join(", "), g.dash,
-            format_number(answer.extraction.nodes_created), format_duration(answer.extraction.total_ms.max(0.0) as u64))?;
+            comma_count(answer.extraction.nodes_created), format_duration(answer.extraction.total_ms.max(0.0) as u64))?;
     }
     writeln!(out, "Done")
 }
