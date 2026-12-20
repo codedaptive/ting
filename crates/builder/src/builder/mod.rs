@@ -281,12 +281,21 @@ mod sibling_copy_source;
 mod sibling_copy_source_tests;
 mod service_state;
 mod state_guard;
+mod service_shared_new;
+mod service_shared_lock;
+mod service_shared_wait;
+mod service_shared_notify;
+mod service_shared_log;
+mod service_shared_job_line;
 mod service_shared_publish_status;
 mod service_shared_status_view;
 mod service_shared_try_lock_state;
 mod service_shared_wait_for_change;
 mod state_guard_deref;
 mod state_guard_deref_mut;
+mod state_guard_new;
+mod state_guard_publish;
+mod state_guard_with_unlocked;
 mod state_guard_drop;
 mod status_view;
 mod status_view_layer_state;
@@ -495,6 +504,8 @@ mod lock_unavailable_tests;
 mod nearest_source_tests;
 #[cfg(test)]
 mod open_index_writer_tests;
+#[cfg(test)]
+mod install_tests;
 #[cfg(test)]
 mod open_job_tests;
 #[cfg(test)]
