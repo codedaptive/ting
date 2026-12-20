@@ -158,9 +158,14 @@ mod integration {
             stored.extend(store.nodes_by_file(&file.path).unwrap().into_iter().map(|n| n.id));
         }
         assert_eq!(stored.len(), result.nodes_created);
+        stored.sort();
+        let mut calls = sink.calls;
+        if let Some(SinkCall::Rebuild { node_ids }) = calls.first_mut() {
+            node_ids.sort();
+        }
         let revision = store.content_revision().unwrap();
         assert_eq!(
-            sink.calls,
+            calls,
             vec![SinkCall::Rebuild { node_ids: stored }, SinkCall::Begin, SinkCall::Stamp { revision }, SinkCall::Commit]
         );
         assert!(result.warnings.is_empty());
