@@ -336,7 +336,12 @@ fn zit_first_build_note_during_rebuild_window() {
             if args[0] == "checkpoint" { command.arg(root); }
             let output = command.output().unwrap();
             let stdout = String::from_utf8_lossy(&output.stdout);
-            let good = output.status.code() == Some(75)
+            let older_on_disk = matches!(case, "plain-old-queued" | "base-current-layer-old" | "base-old-layer-old");
+            let good = if args[0] == "status" && older_on_disk {
+                output.status.code() == Some(0)
+                    && serde_json::from_str::<serde_json::Value>(&stdout).is_ok_and(|answer| answer["indexJob"] == "olderFormat")
+            } else {
+                output.status.code() == Some(75)
                 && serde_json::from_str::<serde_json::Value>(&stdout).is_ok_and(|answer| {
                     let Some(object) = answer.as_object() else { return false; };
                     let shape = match answer["indexBuild"].as_str() {
@@ -346,7 +351,8 @@ fn zit_first_build_note_during_rebuild_window() {
                     };
                     shape && answer["root"].as_str() == root.to_str()
                         && answer["message"].as_str().is_some_and(|message| !message.is_empty())
-                });
+                })
+            };
             failed |= !good;
             answers.push(format!("{args:?}: {} exit {:?}, stdout {stdout:?}, stderr {:?}",
                 if good { "GREEN" } else { "RED" }, output.status.code(), String::from_utf8_lossy(&output.stderr)));
