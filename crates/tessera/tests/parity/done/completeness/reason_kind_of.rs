@@ -8,7 +8,7 @@ const SHAPES: [(&str, &str); 8] = [
     ("not-indexed", r"^[1-9][0-9]* files? not in the index$"),
     ("stale", r"^[1-9][0-9]* files? differs? on disk from the index: \S.*$"),
     ("cut-short", r"^cut short by \S.*$"),
-    ("incomplete-index", r"^the index's last build or sync did not finish, and a sync is finishing it(: (1 reference waits|[1-9][0-9]{0,2}(,[0-9]{3})* references wait) for resolution)?$"),
+    ("incomplete-index", r"^the index's last build or sync did not finish, and a sync is finishing it(: (1 reference waits|([2-9]|[1-9][0-9]{1,2}|[1-9][0-9]{0,2}(,[0-9]{3})+) references wait) for resolution)?$"),
     ("not-run", r"^query not run: \S.*$"),
 ];
 
