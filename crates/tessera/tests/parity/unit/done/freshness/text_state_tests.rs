@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::done::freshness::{split_raw, text_state, IndexLayer, NamedState};
 
 fn layer(revision: Option<&str>, writes: u64) -> IndexLayer {
@@ -39,7 +39,7 @@ fn zut_text_state() {
         ),
         (
             "spec rule 46: incomplete-index",
-            "entry\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0\n--- exit 0 ---\n",
+            "entry\n\nMay be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 166,980 references wait for resolution\nIndex: no revision write 0\n--- exit 0 ---\n",
             Ok(state(vec![layer(None, 0)], &[], 4, true, false)),
         ),
         (
