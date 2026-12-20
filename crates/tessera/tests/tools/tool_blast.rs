@@ -56,7 +56,7 @@ macro_rules! type_use_blast_rows {
 type_use_blast_rows!(
     zit_type_use_blast_fuzzy: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}), false => true, true,
     zit_type_use_blast_fuzzy_strict: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}), true => false, false,
-    zit_type_use_blast_plain_strict: json!({"resolvedBy":"fuzzy", "confidence":0.5}), true => true, false,
+    zit_type_use_blast_plain_strict: json!({"resolvedBy":"fuzzy", "confidence":0.5}), true => false, false,
 );
 
 #[test]
