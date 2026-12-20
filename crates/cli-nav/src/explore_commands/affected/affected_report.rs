@@ -69,15 +69,13 @@ fn report(
     let max_depth = js_parse_int(depth);
     let json = options.options.contains_key("--json");
     let quiet = options.options.contains_key("--quiet");
-    let read = match project.read_state(|p| Ok(read_affected(p, changed, max_depth, is_test))) {
+    let (read, waiting) = match project.read_state_counted(|p| Ok(read_affected(p, changed, max_depth, is_test))) {
         Ok(read) => read,
         Err(error) => {
             let guidance = stale_layer_read(project, true);
-            let waiting = guidance.as_ref().map_or(0, |read| project.waiting_for_read(read));
-            return answer_stale_layer(guidance, waiting, json, &error, if quiet && !json { err } else { out });
+            return answer_stale_layer(guidance, json, &error, if quiet && !json { err } else { out });
         }
     };
-    let waiting = project.waiting_for_read(&read);
     let read = match read {
         StateRead::Read { value: (mut walk, mut completeness, used), states } => {
             let level = options.options.get("--level");

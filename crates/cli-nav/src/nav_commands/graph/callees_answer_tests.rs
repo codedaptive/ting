@@ -57,7 +57,17 @@ mod integration {
     #[test]
     fn zit_callees_answer() {
         let unfinished = "the index's last build or sync did not finish, and a sync is finishing it";
+        let fixture = project("nav-callees-answer-waiting", false);
+        fixture.leave_unfinished(2);
+        let waiting = "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution";
         let indexes = [
+            (
+                "two waiting references",
+                fixture,
+                IndexCompletion::Incomplete,
+                format!("May be missing edges: {waiting}\n"),
+                Some(json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": waiting}]})),
+            ),
             ("finished", project("nav-callees-answer-finished", true), IndexCompletion::Complete, String::new(), None),
             (
                 "unfinished",

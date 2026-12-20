@@ -45,3 +45,5 @@ mod print_file_tree_tests;
 mod print_files_json_tests;
 #[cfg(test)]
 mod render_files_tests;
+#[cfg(test)]
+mod tests_command_tests;

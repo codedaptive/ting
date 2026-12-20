@@ -44,19 +44,18 @@ pub(in crate::nav_commands) fn answer_implementations(
     let json = options.options.contains_key("--json");
     let file = options.options.get("--file").map(String::as_str);
     let depth = implementations_depth(options.options.get("--depth").map(String::as_str));
-    let read = project.read_state(|p| read_implementations(p, root, symbol, file, depth));
-    let read = match read {
+    let read = project.read_state_counted(|p| read_implementations(p, root, symbol, file, depth));
+    let (read, waiting) = match read {
         Ok(read) => read,
         Err(error) => {
             let guidance = stale_layer_read(project, false);
-            let waiting = guidance.as_ref().map_or(0, |read| project.waiting_for_read(read));
-            return answer_stale_layer(guidance, waiting, json, &error, out);
+            return answer_stale_layer(guidance, json, &error, out);
         }
     };
     let (found, states) = match read {
         StateRead::Read { value, states } => (value, states),
         StateRead::Unsettled { states } => {
-            return unsettled_answer(&states, project.waiting_references(&states), json, out).map(Answered::from);
+            return unsettled_answer(&states, waiting, json, out).map(Answered::from);
         }
     };
     let used = match &found {
@@ -64,11 +63,7 @@ pub(in crate::nav_commands) fn answer_implementations(
         Found::Nothing(_) | Found::NotAType(_) => &[],
     };
     let stale = stale_files(ProjectHandle::root(project), used);
-    let members = state_members(
-        state_completeness_waiting(&states, project.waiting_references(&states)).as_ref(),
-        &states,
-        &stale,
-    );
+    let members = state_members(state_completeness_waiting(&states, waiting).as_ref(), &states, &stale);
     let (filtered_out, collected) = match found {
         Found::Nothing(names) => {
             let names = names?;
