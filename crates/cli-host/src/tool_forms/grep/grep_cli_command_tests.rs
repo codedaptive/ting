@@ -47,7 +47,7 @@ fn answer_stale_grep_keeps_guidance_separate_from_errors() {
     ] {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let error = StoreError::NoIndex { path: "missing".into() };
-        assert_eq!(answer_stale_grep(read, 0, json, &error, &mut out, &mut err), expected, "{name}");
+        assert_eq!(answer_stale_grep(read, json, &error, &mut out, &mut err), expected, "{name}");
         assert_eq!(out, stdout.as_bytes(), "{name}");
         assert_eq!(err, stderr.as_bytes(), "{name}");
     }
@@ -97,6 +97,22 @@ mod integration {
         opened.close().unwrap();
         assert_eq!(states[0].recorded_revision, None);
         states[0].writes
+    }
+
+    #[test]
+    fn rit_grep_cli_command_reports_waiting_references() {
+        let fixture = fixture();
+        fixture.leave_unfinished(2);
+        let (status, text, _) = run(&["TOKEN"], fixture.root());
+        assert_eq!(status, 0);
+        assert!(text.lines().any(|line| line == "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"), "{text}");
+        let (status, out, _) = run(&["TOKEN", "--json"], fixture.root());
+        assert_eq!(status, 0);
+        let value: serde_json::Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(
+            value["completeness"]["reasons"][0]["detail"],
+            "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"
+        );
     }
 
     #[test]

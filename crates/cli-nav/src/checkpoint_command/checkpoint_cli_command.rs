@@ -13,6 +13,7 @@ use ::store::StateRead;
 use ::tool_support::checkpoint::{
     measure_pending, read_checkpoint, resolve_fresh_timeout_ms, AnswerCheckpoint, READ_ONLY_SYNC_ERROR,
 };
+use ::tool_support::completeness::read_one_state_counted;
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use std::io::Write;
 use std::sync::mpsc::Receiver;
@@ -77,7 +78,7 @@ fn print_answer(
     if let Err(message) = warn_rebuild_in_progress(call.rebuild_in_progress, glyphs, err) {
         return failed(glyphs, err, &message);
     }
-    let (read, settled) = match checkpoint_read(call, project, args.fresh) {
+    let (read, waiting, settled) = match checkpoint_read(call, project, args.fresh) {
         Ok(read) => read,
         Err(why) => {
             let place = match call.fresh_sync.as_deref().and_then(|sync| sync.queued_place()) {
@@ -90,7 +91,7 @@ fn print_answer(
             return write_building_answer(&call.index_root, place, args.json, out).unwrap_or(1);
         }
     };
-    let code = print_checkpoint(&read, project.waiting_for_read(&read), args, out, err)
+    let code = print_checkpoint(&read, waiting, args, out, err)
         .unwrap_or_else(|message| failed(glyphs, err, &message));
     if let Some(settled) = settled {
         let cap = resolve_fresh_settle_timeout_ms(call.request.env.get("CCTING_FRESH_SETTLE_TIMEOUT_MS").map(String::as_str));
@@ -103,25 +104,25 @@ fn checkpoint_read(
     call: &CliCommandCall<'_>,
     project: &IndexedProject,
     fresh: bool,
-) -> Result<(StateRead<AnswerCheckpoint>, Settled), String> {
+) -> Result<(StateRead<AnswerCheckpoint>, usize, Settled), String> {
     let vcs = default_vcs();
     if fresh {
         let (checkpoint, settled) = waited_checkpoint(call, project, &vcs)?;
-        let read = project.graph().store().read_one_state(|_| Ok(())).map_err(|error| error.to_string())?;
+        let (read, waiting) = read_one_state_counted(project.graph().store(), |_| Ok(())).map_err(|error| error.to_string())?;
         let read = match read {
             StateRead::Read { states, .. } => StateRead::Read { value: checkpoint, states },
             StateRead::Unsettled { states } => StateRead::Unsettled { states },
         };
-        return Ok((read, settled));
+        return Ok((read, waiting, settled));
     }
-    let read = project.graph().store().read_one_state(|_| Ok(measure_pending(project))).map_err(|error| error.to_string())?;
+    let (read, waiting) = read_one_state_counted(project.graph().store(), |_| Ok(measure_pending(project))).map_err(|error| error.to_string())?;
     let read = match read {
         StateRead::Read { value: pending, states } => {
             StateRead::Read { value: read_checkpoint(&call.index_root, &vcs, || pending), states }
         }
         StateRead::Unsettled { states } => StateRead::Unsettled { states },
     };
-    Ok((read, None))
+    Ok((read, waiting, None))
 }
 
 /// The `--fresh` hold and wait through `call.fresh_sync`, bounded by the request's CCTING_FRESH_TIMEOUT_MS

@@ -72,6 +72,20 @@ mod integration {
     }
 
     #[test]
+    fn rit_context_cli_command_reports_waiting_references() {
+        let fixture = ::tool_support::project::test_project::TestProject::new(
+            "context-waiting", &[("src/auth.ts", ::shared::Language::Typescript, 2)], true,
+        );
+        fixture.leave_unfinished(2);
+        let value = json(&["--format", "json", TASK[0]], fixture.root());
+        assert_eq!(value["query"], "parseToken");
+        assert_eq!(
+            value["completeness"]["reasons"][0]["detail"],
+            "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"
+        );
+    }
+
+    #[test]
     fn rit_json_format_has_query_nodes_and_code_blocks() {
         let dir = indexed("context-json");
         let value = json(&["--format", "json", TASK[0], TASK[1], TASK[2]], &dir.path);

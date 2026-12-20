@@ -9,11 +9,15 @@ use crate::nav_commands::support::{empty_file_record, set_index_job, write_empty
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 
-fn answer(finished: bool, stale: bool, json: bool) -> (String, u64) {
+fn answer(finished: bool, stale: bool, waiting: usize, json: bool) -> (String, u64) {
     let files = [empty_file_record("src/a.rs", Language::Rust, 1)];
     let p = TestProject::with_rows("nav-query-state", &[symbol("alpha", NodeKind::Function, "alpha", "src/a.rs", 1)], &[], &files, true);
     write_empty_files(p.root(), &files);
-    set_index_job(p.root(), finished);
+    if waiting > 0 {
+        p.leave_unfinished(waiting);
+    } else {
+        set_index_job(p.root(), finished);
+    }
     if stale {
         std::fs::write(p.root().join("src/a.rs"), "pub fn alpha() {}\n").unwrap();
     }
@@ -35,14 +39,15 @@ mod integration {
     #[test]
     fn zit_query_carries_incomplete_index_alone_from_an_unfinished_index_and_nothing_from_a_finished_one() {
         let missing = "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n";
-        let rows: [(&str, bool, bool, &str); 4] = [
-            ("unfinished", false, false, missing),
-            ("finished: no completeness line and never Complete.", true, false, ""),
-            ("unfinished and stale", false, true, "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\nStale: src/a.rs\n"),
-            ("finished and stale", true, true, "Stale: src/a.rs\n"),
+        let rows: [(&str, bool, bool, usize, &str); 5] = [
+            ("unfinished", false, false, 0, missing),
+            ("finished: no completeness line and never Complete.", true, false, 0, ""),
+            ("unfinished and stale", false, true, 0, "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\nStale: src/a.rs\n"),
+            ("finished and stale", true, true, 0, "Stale: src/a.rs\n"),
+            ("waiting", false, false, 2, "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution\n"),
         ];
-        for (name, finished, stale, end) in rows {
-            let (text, count) = answer(finished, stale, false);
+        for (name, finished, stale, waiting, end) in rows {
+            let (text, count) = answer(finished, stale, waiting, false);
             let hits = "\nSearch Results for \"alpha\":\n\nfunction    alpha\n  src/a.rs:1\n\n";
             assert_eq!(text, format!("{hits}{end}Index: no revision write {count}\n"), "{name}");
         }
@@ -54,7 +59,7 @@ mod integration {
             ("finished and stale", true, true, &["results", "indexState", "staleFiles"]),
         ];
         for (name, finished, stale, keys) in json_rows {
-            let (out, count) = answer(finished, stale, true);
+            let (out, count) = answer(finished, stale, 0, true);
             let value: Value = serde_json::from_str(&out).unwrap();
             assert_eq!(value.as_object().unwrap().keys().collect::<Vec<_>>(), keys, "{name}");
             assert_eq!(value["results"][0]["node"]["name"], "alpha", "{name}");

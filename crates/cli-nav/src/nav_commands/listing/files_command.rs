@@ -31,16 +31,15 @@ pub(crate) fn files_command(
         .get("--filter")
         .filter(|filter| !filter.is_empty())
         .map(String::as_str);
-    let read = project
-        .read_state(|p| listed_files(p, filter, options))
+    let (read, waiting) = project
+        .read_state_counted(|p| listed_files(p, filter, options))
         .map_err(|error| error.to_string())?;
     let json = options.options.contains_key("--json");
     match read {
         StateRead::Read { value, states } => {
-            write_answer(project, value.as_deref(), &states, filter, options, glyphs, out)?
+            write_answer(project, value.as_deref(), (&states, waiting), filter, options, glyphs, out)?
         }
         StateRead::Unsettled { states } => {
-            let waiting = project.waiting_references(&states);
             let text = if json {
                 unsettled_json_waiting(&states, waiting)
             } else {
@@ -90,7 +89,7 @@ fn listed_files(
 fn write_answer(
     project: &IndexedProject,
     listed: Option<&[FileRecord]>,
-    states: &[LayerState],
+    (states, waiting): (&[LayerState], usize),
     filter: Option<&str>,
     options: &NavArgs,
     glyphs: &Glyphs,
@@ -99,7 +98,7 @@ fn write_answer(
     let json = options.options.contains_key("--json");
     let stale = stale_files(project.root(), listed.unwrap_or_default());
     let members = state_members(
-        state_completeness_waiting(states, project.waiting_references(states)).as_ref(),
+        state_completeness_waiting(states, waiting).as_ref(),
         states, &stale,
     );
     let guidance = match (listed, filter) {
