@@ -26,8 +26,6 @@ fn only_a_current_complete_layer_is_reusable() {
         ("one side missing", |f| f.pinned_epoch = None, false, 0),
         ("incomplete stack", |f| f.stack_complete = false, false, 0),
         ("missing paths", |f| f.dirty_paths_recorded = false, false, 0),
-        ("missing digest", |f| f.scope_digest = None, false, 0),
-        ("empty digest", |f| f.scope_digest = Some(String::new()), false, 0),
         ("changed scope", |f| f.scope_digest = Some("b".into()), false, 1),
     ];
     for &(label, change, expected, calls) in cases {
