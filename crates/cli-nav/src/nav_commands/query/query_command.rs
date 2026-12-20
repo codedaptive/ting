@@ -9,7 +9,7 @@ use ::server_core::projects::ProjectHandle;
 use ::shared::{FileRecord, NodeKind};
 use ::store::StateRead;
 use ::tool_support::completeness::{
-    stale_files, state_completeness, unsettled_json, unsettled_text, used_records,
+    stale_files, state_completeness_waiting, unsettled_json_waiting, unsettled_text_waiting, used_records,
 };
 use ::tool_support::project::IndexedProject;
 use std::io::Write;
@@ -43,13 +43,21 @@ pub(crate) fn query_command(
     let ((results, truncated, used), states) = match read {
         StateRead::Read { value, states } => (value?, states),
         StateRead::Unsettled { states } => {
-            let text = if json { unsettled_json(&states) } else { unsettled_text(&states) };
+            let waiting = project.waiting_references(&states);
+            let text = if json {
+                unsettled_json_waiting(&states, waiting)
+            } else {
+                unsettled_text_waiting(&states, waiting)
+            };
             writeln!(out, "{text}").map_err(|error| error.to_string())?;
             return Ok(0);
         }
     };
     let stale = stale_files(project.root(), &used);
-    let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
+    let members = state_members(
+        state_completeness_waiting(&states, project.waiting_references(&states)).as_ref(),
+        &states, &stale,
+    );
     if json {
         print_query_json(&results, members, truncated, limit, out, err)
     } else {

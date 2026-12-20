@@ -3,7 +3,7 @@ use super::super::support::{answer_stale_layer, NavArgs};
 use ::cli_support::Answered;
 use ::server_core::projects::ProjectHandle;
 use ::store::StateRead;
-use ::tool_support::completeness::{stale_files, state_completeness};
+use ::tool_support::completeness::{stale_files, state_completeness_waiting};
 use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
@@ -23,11 +23,21 @@ pub(in crate::nav_commands) fn tests_command(
     });
     let (tests, states) = match read {
         Ok(StateRead::Read { value, states }) => (value, states),
-        Ok(StateRead::Unsettled { states }) => return unsettled_answer(&states, json, out).map(Answered::from),
-        Err(error) => return answer_stale_layer(stale_layer_read(project, false), json, &error, out),
+        Ok(StateRead::Unsettled { states }) => {
+            return unsettled_answer(&states, project.waiting_references(&states), json, out).map(Answered::from);
+        }
+        Err(error) => {
+            let guidance = stale_layer_read(project, false);
+            let waiting = guidance.as_ref().map_or(0, |read| project.waiting_for_read(read));
+            return answer_stale_layer(guidance, waiting, json, &error, out);
+        }
     };
     let stale = stale_files(project.root(), &tests);
-    let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
+    let members = state_members(
+        state_completeness_waiting(&states, project.waiting_references(&states)).as_ref(),
+        &states,
+        &stale,
+    );
     let mut rows = Vec::new();
     for file in tests {
         let source = if file.test_level.is_some() { "declared" } else { "by-path" };

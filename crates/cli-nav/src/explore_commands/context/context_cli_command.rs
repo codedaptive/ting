@@ -74,7 +74,7 @@ fn print_context(
         }
         StateRead::Unsettled { states } => StateRead::Unsettled { states },
     };
-    let answer = context_answer(&read, parsed.json)?;
+    let answer = context_answer(&read, parsed.json, project.waiting_for_read(&read))?;
     out.write_all(answer.as_bytes()).map_err(|error| error.to_string())?;
     if !is_partial_index(project) {
         return Ok(());

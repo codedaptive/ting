@@ -52,7 +52,7 @@ mod integration {
     #[test]
     fn zit_callers_answer() {
         let p = project("nav-callers-answer", &[("p", "parseToken", "lex.ts"), ("c", "caller", "main.ts")], &[("c", "p")]);
-        let unfinished = "the index's last build or sync did not finish";
+        let unfinished = "the index's last build or sync did not finish, and a sync is finishing it";
         let state = layer_state(&p);
         assert_eq!(state.recorded_revision, None);
         let finished = state.completion == IndexCompletion::Complete;

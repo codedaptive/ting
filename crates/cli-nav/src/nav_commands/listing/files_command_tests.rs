@@ -203,19 +203,19 @@ mod integration {
 
     #[test]
     fn zit_files_ends_with_incomplete_index_alone_from_an_unfinished_index_then_stale_then_index_lines() {
-        let missing = "May be missing edges: the index's last build or sync did not finish\n";
+        let missing = "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n";
         let listing = "\nFiles (3):\n\n  lib/c.py\n  src/a.ts\n  src/deep/b.ts\n\n";
         let rows: [(&str, bool, bool, &str); 4] = [
             ("unfinished: the completeness line", false, false, missing),
             ("finished: no completeness line and never Complete.", true, false, ""),
-            ("unfinished and stale: completeness, then the Stale line", false, true, "May be missing edges: the index's last build or sync did not finish\nStale: src/a.ts\n"),
+            ("unfinished and stale: completeness, then the Stale line", false, true, "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\nStale: src/a.ts\n"),
             ("finished and stale: the Stale line alone", true, true, "Stale: src/a.ts\n"),
         ];
         for (name, finished, stale, end) in rows {
             let (text, count) = answer(finished, stale, &[("--format", "flat"), ("--no-metadata", "true")]);
             assert_eq!(text, format!("{listing}{end}Index: no revision write {count}\n"), "{name}");
         }
-        let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]});
+        let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish, and a sync is finishing it"}]});
         let json_rows: [(&str, bool, bool, &[&str]); 4] = [
             ("unfinished", false, false, &["files", "completeness", "indexState"]),
             ("finished", true, false, &["files", "indexState"]),

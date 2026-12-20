@@ -37,16 +37,22 @@ pub(super) fn callers_answer(
     });
     let read = match read {
         Ok(read) => read,
-        Err(error) => return answer_stale_layer(stale_layer_read(project, true), json, &error, out),
+        Err(error) => {
+            let guidance = stale_layer_read(project, true);
+            let waiting = guidance.as_ref().map_or(0, |read| project.waiting_for_read(read));
+            return answer_stale_layer(guidance, waiting, json, &error, out);
+        }
     };
     let (found, mut completeness, used, states) = match read {
         StateRead::Read { value: (found, completeness, used), states } => {
             (found, completeness, used, states)
         }
-        StateRead::Unsettled { states } => return unsettled_answer(&states, json, out).map(Answered::from),
+        StateRead::Unsettled { states } => {
+            return unsettled_answer(&states, project.waiting_references(&states), json, out).map(Answered::from);
+        }
     };
     let stale = stale_files(ProjectHandle::root(project), &used);
-    completeness.add_state(&states, &stale);
+    completeness.add_state_waiting(&states, &stale, project.waiting_references(&states));
     let members = state_members(Some(&completeness), &states, &stale);
     let (answer, targets, paths) = match found {
         Ok(found) => found,

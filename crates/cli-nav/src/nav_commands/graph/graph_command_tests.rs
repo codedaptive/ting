@@ -58,7 +58,7 @@ fn ends() -> (String, String) {
     match states[0].completion {
         IndexCompletion::Complete => (format!("\nComplete.\n{index}"), format!("\n{index}")),
         _ => {
-            let line = "May be missing edges: the index's last build or sync did not finish";
+            let line = "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it";
             (format!("\n{line}\n{index}"), format!("\n{line}\n{index}"))
         }
     }

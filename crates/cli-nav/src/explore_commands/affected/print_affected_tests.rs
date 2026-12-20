@@ -125,41 +125,46 @@ fn zut_print_affected() {
     let stale = Some((ReasonKind::Stale, 1, "src/a.ts"));
     let mark = "Reached only through uncertain edges: ";
     let stale_line = "May be missing edges: 1 file differs on disk from the index: src/a.ts";
-    // (row, read, json, quiet, expected stdout, expected stderr)
-    let rows: Vec<(&str, StateRead<_>, bool, bool, String, String)> = vec![
+    let rows: Vec<(&str, StateRead<_>, usize, bool, bool, String, String)> = vec![
         ("text: opening line, listing with the uncertain mark, end lines",
-            read(&both, &["a.test"], None, &[]), false, false,
+            read(&both, &["a.test"], None, &[]), 0, false, false,
             format!("{OPENING}\nAffected test files (2):\n\n  a.test [reached only through \
                 uncertain edges]\n  z.test\n\nComplete.\n{INDEX}"), String::new()),
         ("text: no tests, cut short, a stale file",
-            read(&[], &[], Some((ReasonKind::CutShort, 0, "depth 2")), &["src/a.ts"]), false, false,
+            read(&[], &[], Some((ReasonKind::CutShort, 0, "depth 2")), &["src/a.ts"]), 0, false, false,
             format!("{OPENING}{info} No test files reached through the code graph from the changed files.\n\n\
                 May be missing edges: cut short by depth 2\nStale: src/a.ts\n{INDEX}"),
             String::new()),
         ("quiet: paths on stdout; mark, completeness, Stale and Index lines on stderr",
-            read(&both, &["z.test"], stale, &["src/a.ts"]), false, true, "a.test\nz.test\n".into(),
+            read(&both, &["z.test"], stale, &["src/a.ts"]), 0, false, true, "a.test\nz.test\n".into(),
             format!("{mark}z.test\n{stale_line}\nStale: src/a.ts\n{INDEX}")),
-        ("quiet with nothing marked or stale", read(&["a.test"], &[], None, &[]), false, true,
+        ("quiet with nothing marked or stale", read(&["a.test"], &[], None, &[]), 0, false, true,
             "a.test\n".into(), format!("Complete.\n{INDEX}")),
         ("json with an uncertain test and a stale file wins over quiet",
-            read(&["test/a.ts", "test/b.ts"], &["test/b.ts"], stale, &["src/a.ts"]), true, true,
+            read(&["test/a.ts", "test/b.ts"], &["test/b.ts"], stale, &["src/a.ts"]), 0, true, true,
             JSON_UNCERTAIN_STALE.into(), String::new()),
         ("json leaves uncertainTests and staleFiles out when none",
-            read(&["test/a.ts"], &[], None, &[]), true, false, JSON_PLAIN.into(), String::new()),
-        ("unsettled text", unsettled.clone(), false, false, UNSETTLED.into(), String::new()),
-        ("unsettled json", unsettled.clone(), true, false, JSON_UNSETTLED.into(), String::new()),
-        ("unsettled quiet: nothing on stdout, its lines on stderr", unsettled, false, true,
+            read(&["test/a.ts"], &[], None, &[]), 0, true, false, JSON_PLAIN.into(), String::new()),
+        ("unsettled text", unsettled.clone(), 0, false, false, UNSETTLED.into(), String::new()),
+        ("unsettled json", unsettled.clone(), 0, true, false, JSON_UNSETTLED.into(), String::new()),
+        ("unsettled quiet: nothing on stdout, its lines on stderr", unsettled, 0, false, true,
             String::new(), UNSETTLED.into()),
         ("unsettled text from an unfinished index adds incomplete-index",
-            StateRead::Unsettled { states: unfinished_states }, false, false,
+            StateRead::Unsettled { states: unfinished_states.clone() }, 0, false, false,
             "May be missing edges: cut short by the index changing during all 3 reads; \
-                the index's last build or sync did not finish\nIndex: abc write 4\n".into(),
+                the index's last build or sync did not finish, and a sync is finishing it\nIndex: abc write 4\n".into(),
+            String::new()),
+        ("unsettled text with waiting references",
+            StateRead::Unsettled { states: unfinished_states }, 166_980, false, false,
+            "May be missing edges: cut short by the index changing during all 3 reads; \
+                the index's last build or sync did not finish, and a sync is finishing it: \
+                166,980 references wait for resolution\nIndex: abc write 4\n".into(),
             String::new()),
     ];
-    for (row, read, json, quiet, expected_out, expected_err) in rows {
+    for (row, read, waiting, json, quiet, expected_out, expected_err) in rows {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let changed = strings(&["src/a.ts"]);
-        print_affected(&changed, &read, json, quiet, &ASCII_GLYPHS, &mut out, &mut err).unwrap();
+        print_affected(&changed, &read, waiting, json, quiet, &ASCII_GLYPHS, &mut out, &mut err).unwrap();
         let printed = (String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
         assert_eq!(printed, (expected_out, expected_err), "{row}");
     }

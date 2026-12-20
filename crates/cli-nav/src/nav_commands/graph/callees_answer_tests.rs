@@ -56,7 +56,7 @@ mod integration {
 
     #[test]
     fn zit_callees_answer() {
-        let unfinished = "the index's last build or sync did not finish";
+        let unfinished = "the index's last build or sync did not finish, and a sync is finishing it";
         let indexes = [
             ("finished", project("nav-callees-answer-finished", true), IndexCompletion::Complete, String::new(), None),
             (

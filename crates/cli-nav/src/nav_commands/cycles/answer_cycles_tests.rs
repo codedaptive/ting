@@ -55,8 +55,7 @@ mod integration {
     fn rit_answer_cycles() {
         // fork 4fdda779 src/bin/codegraph.ts:3176-3192: the report, exit 1 with cycles and 0 without; rule 53's
         // state of the test store (no revision, its write count), and the named file that differs on disk; rule 56's
-        // `incomplete-index` alone from an unfinished index, and no completeness from a finished one.
-        let detail = "the index's last build or sync did not finish";
+        let detail = "the index's last build or sync did not finish, and a sync is finishing it";
         let indexes = [
             ("finished", true, String::new(), String::new()),
             (

@@ -96,7 +96,7 @@ mod integration {
         assert_eq!(state.recorded_revision, None);
         let unfinished = match state.completion {
             IndexCompletion::Complete => "",
-            _ => "; the index's last build or sync did not finish",
+            _ => "; the index's last build or sync did not finish, and a sync is finishing it",
         };
         let end = format!("May be missing edges: 2 edges bound by name only{unfinished}\nIndex: no revision write {}\n", state.writes);
         let heading = format!("{opening}\nAffected test files (2):\n\n");
