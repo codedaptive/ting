@@ -4,8 +4,8 @@
 - Decided by: Bob (creator #29885, the overlay design review; brief
   `/Users/bob/dev_docs/code-chi.ai/work/BRIEF-ting-overlay-design-review-2026-12-20.md`), for Ting 1.2.0 (Bob via creator
   #29960: 1.1.x takes bug fixes only, and 1.2.0 starts on this design).
-  The designer wrote the design and its wording where the brief leaves them open, revised after Neon's three
-  independent reads (creator #29928, #29945, #29967) and Orc-Ting's findings (#29898). Those choices are listed last.
+  The designer wrote the design and its wording where the brief leaves them open, revised after Neon's four
+  independent reads (creator #29928, #29945, #29967, #30004) and Orc-Ting's findings (#29898). Those choices are listed last.
   Committed as spec at Orc-Ting's request (#29972), so the 1.2 orders cite the spec.
 
 ## What changed in the spec
@@ -94,13 +94,21 @@
   reach (Coord-store #29982), so a rule 62 override outlives catch-ups that leave the configuration different.
 - **Parked references below are resolved in memory** (second read, N3), and only those that bind are written.
   Pending references below stay that layer's work.
-- **A catch-up pairs through the move** (second read, N4; third read, 1, 2 and 4). It reads the move's paths at the
-  commit it recorded for the moved layer and pairs their nodes as the sync does, rewriting every key the layer holds
-  that names a moved node (its own edges' targets and its overrides' hidden targets), so it holds however many moves
-  the layer skipped. Overrides whose hidden edge starts in a moved path are dropped, held and tombstoned moved paths
-  are paired and counted again, and the moved paths' references in the reach are resolved again. The one-write
+- **A catch-up pairs through the move** (second read, N4; third read, 1, 2 and 4). It reads the moved paths at the
+  commit it recorded for its parent and pairs their nodes as the sync does, rewriting every key the layer holds that
+  names a moved node below (its overrides' hidden targets, and its own edges' targets in inherited paths), so it
+  holds however many moves the layer skipped. Overrides from moved paths are dropped, held and tombstoned moved paths
+  are paired and counted again, and the references in reach in moved paths it does not hold are resolved again. The one-write
   catch-up runs only when the move reaches none of these. When the recorded commit is gone, the layer is built again.
   This replaces `reopen_held_edges`.
+- **A catch-up first sorts the moved paths** (fourth read, 1 to 4). The moved paths are those the view immediately
+  below the layer changed, so a move further down that the parent took in reaches no layer above it. Each is compared
+  with the layer's own content: it enters, stays in or leaves the layer, or is inherited where the layer moved with
+  its parent. So a branch or folder not rebased takes in every path its parent's move changed, and the parent's new
+  code never shows through it. Only inherited paths change the layer's view. So the layer's own edges move, and
+  references in moved paths are resolved again, only there. Every override whose reference starts in a moved path
+  is dropped before any key moves, whether it hides an edge or a parked reference. A moved module configuration also
+  reaches the references below in the layer's reach.
 - **Pairs are made against the layers below as they stand** (third read, 3), never through the layer's earlier
   version, so a symbol removed and restored pairs again.
 - **Search scores with the whole view's totals** (second read, N5). Each layer records its totals and the totals of
