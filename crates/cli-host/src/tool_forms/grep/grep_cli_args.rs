@@ -8,7 +8,6 @@ pub(crate) struct GrepCliArgs {
     pub in_prefix: Option<String>,
     pub fixed: bool,
     pub ignore_case: bool,
-    /// `--strict`: name-matched calls left out of the in-edge counts.
     pub strict: bool,
     pub json: bool,
     /// `-p|--path`: the project root, as given (resolved against the working directory later).
