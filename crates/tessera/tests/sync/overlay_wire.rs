@@ -272,13 +272,13 @@ fn zit_rebuild_cut_after_clear_leaves_layer_incomplete() {
         CREATE TRIGGER test_cut_before_build BEFORE INSERT ON project_metadata
         WHEN NEW.key = 'index_incomplete' AND EXISTS (SELECT 1 FROM test_cleared)
         BEGIN SELECT RAISE(FAIL, 'cut after clear'); END;").unwrap();
+    raw.execute("DELETE FROM project_metadata WHERE key = 'indexed_dirty_paths'", []).unwrap();
     drop(raw);
     let result = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
         true, &options(&vcs), &mut |_| {}, None);
     assert!(result.is_err());
     let raw = rusqlite::Connection::open(&path).unwrap();
     assert_eq!(raw.query_row("SELECT count(*) FROM test_cleared", [], |row| row.get::<_, i64>(0)).unwrap(), 1);
-    // An unpinned layer refuses its completion read; restore only the pin to inspect the surviving mark.
     raw.execute("INSERT INTO project_metadata (key, value, updated_at) VALUES ('base_content_revision', ?1, 1000)",
         [f.base.content_revision().unwrap().to_string()]).unwrap();
     drop(raw);
