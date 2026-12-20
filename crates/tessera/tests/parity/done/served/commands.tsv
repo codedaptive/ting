@@ -26,6 +26,7 @@ opt-version	-version	same	-	-	-	crates/cli/src/cwd_route.rs:39	-
 opt-dash-version	--version	same	-	-	-	crates/cli/src/cwd_route.rs:39	-
 opt-cap-v	-V	same	-	-	-	crates/cli/src/cwd_route.rs:39	-
 status	status	exit	-	-	Edges:	crates/cli/src/cwd_route.rs:18	the status answer carries the database size (DB Size)
+stats	stats	exit	-	-	Tokens saved	crates/cli/src/cwd_route.rs:10	the stats answer names the start of its period to the second (since), read from the clock
 query	query	same	alpha	-	src/a.rs:1	crates/cli/src/run.rs:106	-
 callers	callers	same	beta	-	gamma	crates/cli/src/run.rs:106	-
 callees	callees	same	alpha	-	beta	crates/cli/src/run.rs:106	-
