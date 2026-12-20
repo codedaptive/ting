@@ -22,28 +22,16 @@ pub(super) fn link_after_write(
     write: &mut WriteFirst<'_>,
 ) -> Result<(), StoreError> {
     let mut failed = None;
-    let mut wrote = false;
     result.resolution = if !result.cancelled && options.resolve {
-        let window = store.with_bulk_index_window(|store| match write(result, progress) {
-            Ok(()) => {
-                wrote = true;
-                Ok(resolve_step(store, root, options, result, progress))
-            }
-            Err(err) => {
-                failed = Some(err);
-                Ok(ResolutionOutcome::NotRun { reason: "the write before resolution failed".into() })
-            }
-        });
-        match window {
-            Ok(outcome) => outcome,
-            Err(e) => {
-                let outcome = ResolutionOutcome::Failed { error: e.to_string() };
-                if !wrote {
-                    failed.get_or_insert(e);
+        store
+            .with_bulk_index_window(|store| match write(result, progress) {
+                Ok(()) => Ok(resolve_step(store, root, options, result, progress)),
+                Err(err) => {
+                    failed = Some(err);
+                    Ok(ResolutionOutcome::NotRun { reason: "the write before resolution failed".into() })
                 }
-                outcome
-            }
-        }
+            })
+            .unwrap_or_else(|e| ResolutionOutcome::Failed { error: e.to_string() })
     } else {
         write(result, progress)?;
         resolve_step(store, root, options, result, progress)
