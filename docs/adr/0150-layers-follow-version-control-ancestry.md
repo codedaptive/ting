@@ -49,7 +49,8 @@
   - `init`, `index` and `uninit` on the own layer, with shared layers as one job each;
   - no copied-in state;
   - no pre-switch registration;
-  - format 14 for the layout, while rule 75's column keeps 13 and one release carries both.
+  - format 14 for the layout; format 13 never reached the store, and rule 75's column rides format 14 when it lands,
+    so 1.2.0 asks one rebuild.
 - **New rule 76:** the measured targets.
 - **Replaces** 0095 (`init` copies from a sibling), 0096 and 0123 (runners and builders per repo), 0124 (registering
   drops the folder's index), and 0130 and 0131 (the pinned pass).
@@ -89,8 +90,8 @@
   for each store's own rows; an edge below into a node with no pair is resolved again in the layer's view.
 - **Overrides live by their cause** (Neon B3; second read, N2). The cause is the part of the layer's reach that
   makes the reference bind otherwise: a name in the layer's definition delta, a language's module configuration, or
-  a node with no pair. An override is dropped when its cause leaves the reach, so a rule 62 override outlives
-  catch-ups that leave the configuration different.
+  a node with no pair. An override records every cause that holds it and is dropped when the last one leaves the
+  reach (Coord-store #29982), so a rule 62 override outlives catch-ups that leave the configuration different.
 - **Parked references below are resolved in memory** (second read, N3), and only those that bind are written.
   Pending references below stay that layer's work.
 - **A catch-up pairs through the move** (second read, N4; third read, 1, 2 and 4). It reads the move's paths at the
