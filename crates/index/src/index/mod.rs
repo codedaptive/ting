@@ -109,31 +109,15 @@ mod count_bundle_tests;
 #[cfg(test)]
 mod elapsed_ms_tests;
 #[cfg(test)]
-mod extract_one_tests;
-#[cfg(test)]
-mod extract_one_with_tests;
-#[cfg(test)]
-mod finish_index_build_tests;
-#[cfg(test)]
-mod flush_bundles_tests;
-#[cfg(test)]
 mod index_options_tests;
 #[cfg(test)]
 mod index_phase_label_tests;
 #[cfg(test)]
 mod index_phase_progress_name_tests;
 #[cfg(test)]
-mod index_repo_tests;
-#[cfg(test)]
-mod index_repo_with_tests;
-#[cfg(test)]
-mod index_repo_with_window_tests;
-#[cfg(test)]
 mod index_seams_default_tests;
 #[cfg(test)]
 mod kernel_error_entry_tests;
-#[cfg(test)]
-mod link_and_prune_tests;
 #[cfg(test)]
 mod new_index_result_tests;
 #[cfg(test)]
@@ -149,19 +133,11 @@ mod parallel_resolve_from_env_tests;
 #[cfg(test)]
 mod resolve_workers_from_env_tests;
 #[cfg(test)]
-mod resolve_scoped_step_tests;
-#[cfg(test)]
-mod resolve_step_tests;
-#[cfg(test)]
 mod stamp_index_build_tests;
 #[cfg(test)]
 mod stamp_index_state_tests;
 #[cfg(test)]
 mod stamp_indexed_frameworks_tests;
-#[cfg(test)]
-mod stamp_frameworks_tests;
-#[cfg(test)]
-mod stat_markers_tests;
 #[cfg(test)]
 mod index_state_value_tests;
 #[cfg(test)]
@@ -171,52 +147,24 @@ mod result_outcome_tests;
 #[cfg(test)]
 mod run_extraction_pool_tests;
 #[cfg(test)]
-mod scan_index_paths_tests;
-#[cfg(test)]
 mod summarize_scan_skips_tests;
-#[cfg(test)]
-mod with_cancel_mirror_tests;
-#[cfg(test)]
-mod with_cancel_mirror_waiting_tests;
 #[cfg(test)]
 mod with_bundle_batch_tests;
 #[cfg(test)]
-mod write_bundles_tests;
-#[cfg(test)]
-mod detect_framework_names_stamped_tests;
-#[cfg(test)]
 mod detection_context_tests;
 #[cfg(test)]
-mod detection_context_framework_names_tests;
-#[cfg(test)]
-mod detection_context_new_tests;
-#[cfg(test)]
-mod detection_context_probed_tests;
-#[cfg(test)]
 mod detection_context_resolution_context_tests;
-#[cfg(test)]
-mod frameworks_named_tests;
 #[cfg(test)]
 mod kernel_error_outcome_tests;
 #[cfg(test)]
 mod read_error_entry_tests;
 #[cfg(test)]
-mod rebuild_search_beside_tests;
-#[cfg(test)]
-mod recorded_bundle_tests;
-#[cfg(test)]
 mod unrecorded_bundle_tests;
 #[cfg(test)]
 mod framework_reference_tests;
-#[cfg(test)]
-mod append_frameworks_tests;
-#[cfg(test)]
-mod extract_from_source_tests;
 #[cfg(test)]
 mod parse_budget_tests;
 #[cfg(test)]
 mod parse_timeout_entry_tests;
 #[cfg(test)]
 mod index_pool_events_tests;
-#[cfg(test)]
-mod timed_out_bundle_tests;

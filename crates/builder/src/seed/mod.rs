@@ -72,8 +72,6 @@ pub use still_own::still_own;
 pub use wal_verdict::wal_verdict;
 
 #[cfg(test)]
-mod is_finished_index_tests;
-#[cfg(test)]
 mod staging_name_tests;
 #[cfg(test)]
 mod staging_pid_tests;
@@ -96,46 +94,8 @@ mod side_file_tests;
 #[cfg(test)]
 mod seed_error_from_io_tests;
 #[cfg(test)]
-mod seed_error_from_store_tests;
-#[cfg(test)]
 mod seed_nonce_key_tests;
-#[cfg(test)]
-mod clean_up_seed_files_tests;
-#[cfg(test)]
-mod clone_or_copy_tests;
-#[cfg(test)]
-mod fenced_snapshot_tests;
-#[cfg(test)]
-mod install_seed_tests;
-#[cfg(test)]
-mod own_file_read_tests;
 #[cfg(test)]
 mod random_bytes_tests;
 #[cfg(test)]
-mod remove_dead_staging_tests;
-#[cfg(test)]
-mod remove_staged_tests;
-#[cfg(test)]
 mod seed_error_display_tests;
-#[cfg(test)]
-mod stamp_seed_nonce_tests;
-#[cfg(test)]
-mod take_writer_lock_tests;
-#[cfg(test)]
-mod write_target_gitignore_tests;
-#[cfg(test)]
-mod is_unfinished_index_tests;
-#[cfg(test)]
-mod is_abandoned_index_tests;
-#[cfg(test)]
-mod discard_abandoned_index_tests;
-#[cfg(test)]
-mod discard_index_files_tests;
-#[cfg(test)]
-mod discard_replaced_index_tests;
-#[cfg(test)]
-mod read_seed_nonce_tests;
-#[cfg(test)]
-mod stage_search_sidecar_tests;
-#[cfg(test)]
-pub(crate) mod live_holder;

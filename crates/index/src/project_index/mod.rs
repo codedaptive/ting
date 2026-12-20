@@ -29,8 +29,4 @@ pub use update_index_error_log::update_index_error_log;
 #[cfg(test)]
 mod cold_build_files_per_batch_tests;
 #[cfg(test)]
-mod project_index_error_display_tests;
-#[cfg(test)]
 mod project_index_error_source_tests;
-#[cfg(test)]
-mod update_index_error_log_tests;

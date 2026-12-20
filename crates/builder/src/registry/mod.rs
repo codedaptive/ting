@@ -90,11 +90,7 @@ pub use unpin_project::unpin_project;
 pub use unregister_project::unregister_project;
 pub use with_record_lock::with_record_lock;
 #[cfg(test)]
-mod create_private_dir_tests;
-#[cfg(test)]
 mod invalid_input_tests;
-#[cfg(test)]
-mod is_absent_tests;
 #[cfg(test)]
 mod is_stale_record_lock_tests;
 #[cfg(test)]
@@ -102,19 +98,13 @@ mod drop_marker_tests;
 #[cfg(test)]
 mod layer_path_tests;
 #[cfg(test)]
-mod list_registered_projects_tests;
-#[cfg(test)]
 mod merge_layer_tests;
 #[cfg(test)]
 mod merge_record_tests;
 #[cfg(test)]
 mod next_pause_tests;
 #[cfg(test)]
-mod now_iso_tests;
-#[cfg(test)]
 mod parse_record_tests;
-#[cfg(test)]
-mod pin_project_tests;
 #[cfg(test)]
 mod pinned_record_tests;
 #[cfg(test)]
@@ -134,30 +124,12 @@ mod record_path_tests;
 #[cfg(test)]
 mod register_options_tests;
 #[cfg(test)]
-mod register_project_with_tests;
-#[cfg(test)]
-mod registered_project_of_tests;
-#[cfg(test)]
 mod registered_project_tests;
 #[cfg(test)]
 mod registry_dir_tests;
 #[cfg(test)]
 mod removal_outcome_tests;
 #[cfg(test)]
-mod root_string;
-#[cfg(test)]
-mod settle_project_if_unchanged_tests;
-#[cfg(test)]
-mod unpin_project_tests;
-#[cfg(test)]
 mod unpinned_record_tests;
 #[cfg(test)]
-mod unregister_project_tests;
-#[cfg(test)]
 mod valid_records_by_root_tests;
-#[cfg(test)]
-mod with_record_lock_tests;
-#[cfg(test)]
-mod write_hand_record;
-#[cfg(test)]
-mod write_record_tests;

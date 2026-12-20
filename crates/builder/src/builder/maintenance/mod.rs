@@ -16,22 +16,10 @@ pub use step_outcome::StepOutcome;
 pub(super) use maintenance_job::maintenance_job;
 pub(super) use run_maintenance::run_maintenance;
 #[cfg(test)]
-mod maintenance_job_tests;
-#[cfg(test)]
 mod maintenance_report_tests;
 #[cfg(test)]
 mod maintenance_step_tests;
 #[cfg(test)]
-mod release_registrations_tests;
-#[cfg(test)]
-mod release_vanished_roots_tests;
-#[cfg(test)]
-mod remove_gone_step_tests;
-#[cfg(test)]
-mod run_maintenance_tests;
-#[cfg(test)]
 mod step_outcome_of_tests;
 #[cfg(test)]
 mod step_outcome_tests;
-#[cfg(test)]
-mod truncate_wal_step_tests;

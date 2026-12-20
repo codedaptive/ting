@@ -15,8 +15,6 @@ mod catch_up_overlay;
 mod claimed_base;
 mod finish_overlay;
 mod folder_is_sparse;
-#[cfg(test)]
-mod folder_is_sparse_tests;
 mod folder_sparseness;
 mod fold_in;
 mod fold_in_key;

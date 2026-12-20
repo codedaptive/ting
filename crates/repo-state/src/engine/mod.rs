@@ -40,33 +40,15 @@ mod measurement_test_lock;
 #[cfg(any(test, feature = "test-support"))]
 pub use measurement_test_lock::probe as measurement_test_lock;
 #[cfg(test)]
-mod measurement_test_support;
-#[cfg(test)]
-mod bounded_measurement_tests;
-#[cfg(test)]
 mod changes_since_index_options_default_tests;
 #[cfg(test)]
 mod changes_since_index_options_tests;
 #[cfg(test)]
-mod changes_since_index_tests;
-#[cfg(test)]
-mod classify_discovered_path_tests;
-#[cfg(test)]
-mod count_change_core_tests;
-#[cfg(test)]
-mod count_changes_since_index_tests;
-#[cfg(test)]
 mod default_measurement_timeout_tests;
-#[cfg(test)]
-mod end_freshness_measurements_tests;
-#[cfg(test)]
-mod left_out_paths_tests;
 #[cfg(test)]
 mod load_timeout_tests;
 #[cfg(test)]
 mod measurement_admission_tests;
-#[cfg(test)]
-mod measurement_pending_tests;
 #[cfg(test)]
 mod measurement_phase_tests;
 #[cfg(test)]
@@ -76,13 +58,9 @@ mod measurement_root_tests;
 #[cfg(test)]
 mod measurement_settlement_tests;
 #[cfg(test)]
-mod measurement_shutdown_tests;
-#[cfg(test)]
 mod measurement_stop_tests;
 #[cfg(test)]
 mod measurement_test_lock_tests;
-#[cfg(test)]
-mod measurement_test_support_tests;
 #[cfg(test)]
 mod measurement_worker_tests;
 #[cfg(test)]

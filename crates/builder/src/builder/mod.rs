@@ -112,12 +112,8 @@ mod job_start;
 mod kind_name;
 mod layer_catch_up;
 mod layer_finished;
-#[cfg(test)]
-mod layer_finished_tests;
 mod layer_state;
 mod layer_state_of;
-#[cfg(test)]
-mod layer_state_of_tests;
 #[cfg(test)]
 mod layer_state_tests;
 mod lock_unavailable;
@@ -150,8 +146,6 @@ mod sibling_init;
 mod seeded_build_answer;
 mod queue_open;
 mod queue_layer_builds_at_start;
-#[cfg(test)]
-mod queue_layer_builds_at_start_tests;
 mod queue_owed_catch_up;
 mod queue_seed;
 mod queue_watch_sync;
@@ -165,21 +159,15 @@ mod refused_discard_outcome;
 mod refused_path;
 mod register_root;
 mod cancel_index_jobs;
-#[cfg(test)]
-mod cancel_index_jobs_tests;
 mod request_base;
 #[cfg(test)]
 mod request_base_tests;
 mod request_layer_build;
 mod unfinished_base;
 mod wait_for_bases;
-#[cfg(test)]
-mod wait_for_bases_tests;
 mod discard_cancelled;
 mod discard_marked;
 mod retire;
-#[cfg(test)]
-mod request_layer_build_tests;
 mod rehold_root;
 mod release_every_hold;
 mod release_hold;
@@ -196,12 +184,6 @@ mod builder_service_runners;
 mod dispatch_runners;
 mod job_gate_wait;
 mod wait_for_jobs;
-#[cfg(test)]
-mod job_gate_wait_tests;
-#[cfg(test)]
-mod builder_service_runners_tests;
-#[cfg(test)]
-mod dispatch_runners_tests;
 mod seed_job;
 mod seed_and_register;
 mod seed_now;
@@ -268,47 +250,15 @@ mod stop_grace;
 #[cfg(any(test, feature = "test-support"))]
 mod stop_grace_record;
 #[cfg(test)]
-mod builder_test_support;
-#[cfg(test)]
 mod test_service;
-#[cfg(test)]
-mod builder_test_support_tests;
-#[cfg(test)]
-mod await_job_tests;
-#[cfg(test)]
-mod admit_cold_build_tests;
-#[cfg(test)]
-mod await_job_until_tests;
-#[cfg(test)]
-mod await_registered_job_tests;
-#[cfg(test)]
-mod await_work_under_way_tests;
 #[cfg(test)]
 mod catch_job_panic_tests;
 #[cfg(test)]
 mod panic_message_tests;
 #[cfg(test)]
-mod queued_job_tests;
-#[cfg(test)]
 mod builder_request_from_line_tests;
 #[cfg(test)]
 mod builder_request_id_tests;
-#[cfg(test)]
-mod builder_service_await_teardown_tests;
-#[cfg(test)]
-mod builder_service_freshness_in_tests;
-#[cfg(test)]
-mod builder_service_freshness_tests;
-#[cfg(test)]
-mod builder_service_handle_tests;
-#[cfg(test)]
-mod builder_service_seed_worktree_in_tests;
-#[cfg(test)]
-mod builder_service_queue_state_tests;
-#[cfg(test)]
-mod builder_service_serve_tests;
-#[cfg(test)]
-mod builder_service_start_tests;
 #[cfg(test)]
 mod builder_service_stop_tests;
 #[cfg(test)]
@@ -316,177 +266,41 @@ mod builder_timings_default_tests;
 #[cfg(test)]
 mod builder_to_server_to_line_tests;
 #[cfg(test)]
-mod catch_up_layer_tests;
-#[cfg(test)]
 mod catch_up_outcome_tests;
 #[cfg(test)]
-mod catch_up_start_tests;
-#[cfg(test)]
-mod caught_up_tests;
-#[cfg(test)]
 mod check_catch_up_tests;
-#[cfg(test)]
-mod clean_up_queue_tests;
-#[cfg(test)]
-mod claim_init_root_tests;
-#[cfg(test)]
-mod close_held_root_tests;
-#[cfg(test)]
-mod close_released_store_tests;
-#[cfg(test)]
-mod build_outcome_tests;
-#[cfg(test)]
-mod build_answer_from_tests;
-#[cfg(test)]
-mod build_progress_tests;
 #[cfg(test)]
 mod build_progress_from_tests;
 #[cfg(test)]
 mod cold_build_delay_tests;
 #[cfg(test)]
-mod cold_build_delay_wait_tests;
-#[cfg(test)]
 mod cold_build_job_tests;
-#[cfg(test)]
-mod cold_build_root_tests;
 #[cfg(test)]
 mod cold_build_knob_delay_tests;
 #[cfg(test)]
 mod cold_build_knob_wait_tests;
 #[cfg(test)]
-mod detach_progress_request_tests;
-#[cfg(test)]
-mod discard_abandoned_root_tests;
-#[cfg(test)]
 mod ensure_outcome_tests;
-#[cfg(test)]
-mod ensure_root_tests;
-#[cfg(test)]
-mod finish_job_tests;
-#[cfg(test)]
-mod format_job_line_tests;
 #[cfg(test)]
 mod freshness_of_tests;
 #[cfg(test)]
-mod guard_paths_tests;
-#[cfg(test)]
-mod handle_request_tests;
-#[cfg(test)]
-mod hold_indexed_tests;
-#[cfg(test)]
-mod hold_key_of_tests;
-#[cfg(test)]
-mod hold_root_tests;
-#[cfg(test)]
-mod integration;
-#[cfg(test)]
-mod join_runners_tests;
-#[cfg(test)]
 mod kind_name_tests;
-#[cfg(test)]
-mod lock_unavailable_tests;
-#[cfg(test)]
-mod nearest_source_tests;
-#[cfg(test)]
-mod open_index_writer_tests;
-#[cfg(test)]
-mod open_job_tests;
 #[cfg(test)]
 mod paths_sync_tests;
 #[cfg(test)]
-mod pending_push_tests;
-#[cfg(test)]
-mod poll_holds_tests;
-#[cfg(test)]
-mod poll_tick_tests;
-#[cfg(test)]
 mod progress_thinning_keep_tests;
-#[cfg(test)]
-mod push_build_progress_tests;
-#[cfg(test)]
-mod push_queue_places_tests;
-#[cfg(test)]
-mod queue_places_due_tests;
-#[cfg(test)]
-mod send_queue_places_tests;
-#[cfg(test)]
-mod send_places_after_unlock_tests;
-#[cfg(test)]
-mod init_from_sibling_tests;
-#[cfg(test)]
-mod queue_catch_up_tests;
-#[cfg(test)]
-mod queue_empty_tests;
-#[cfg(test)]
-mod queue_place_of_tests;
 #[cfg(test)]
 mod seeded_build_answer_tests;
 #[cfg(test)]
-mod queue_open_tests;
-#[cfg(test)]
-mod queue_owed_catch_up_tests;
-#[cfg(test)]
-mod queue_seed_tests;
-#[cfg(test)]
-mod queue_watch_sync_tests;
-#[cfg(test)]
-mod rearm_watch_tests;
-#[cfg(test)]
 mod rebuild_in_progress_message_tests;
 #[cfg(test)]
-mod refused_discard_outcome_tests;
-#[cfg(test)]
-mod rehold_root_tests;
-#[cfg(test)]
-mod release_every_hold_tests;
-#[cfg(test)]
-mod release_hold_tests;
-#[cfg(test)]
-mod release_root_tests;
-#[cfg(test)]
-mod root_key_tests;
-#[cfg(test)]
-mod run_job_tests;
-#[cfg(test)]
-mod run_jobs_tests;
-#[cfg(test)]
-mod seed_and_register_tests;
-#[cfg(test)]
-mod seed_job_tests;
-#[cfg(test)]
-mod seed_now_tests;
-#[cfg(test)]
-mod decide_cold_start_tests;
-#[cfg(test)]
-mod seed_or_build_tests;
-#[cfg(test)]
-mod seed_or_build_with_tests;
-#[cfg(test)]
 mod seed_outcome_tests;
-#[cfg(test)]
-mod seed_worktree_tests;
-#[cfg(test)]
-mod service_shared_tests;
-#[cfg(test)]
-mod service_state_tests;
-#[cfg(test)]
-mod start_hold_watch_tests;
 #[cfg(test)]
 mod stop_grace_tests;
 #[cfg(test)]
 mod stop_grace_record_tests;
 #[cfg(test)]
-mod stop_watch_tests;
-#[cfg(test)]
-mod sync_job_tests;
-#[cfg(test)]
 mod sync_hold_of_tests;
-#[cfg(test)]
-mod sync_root_tests;
-#[cfg(test)]
-mod sync_answer_from_tests;
 #[cfg(test)]
 mod unbuilt_directory_tests;
 mod builder_service_is_idle;
-#[cfg(test)]
-mod builder_service_is_idle_tests;

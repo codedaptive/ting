@@ -1,18 +1,12 @@
 //! Fixtures for the engine unit tests and the sync integration tests: hand-made nodes and edges, and a small
 //! project cold-built into a store.
 
-#[cfg(test)]
-use std::fs::{File, FileTimes};
 use std::path::Path;
-#[cfg(test)]
-use std::time::{Duration, UNIX_EPOCH};
 
 #[cfg(test)]
 use ::shared::Edge;
 #[cfg(test)]
 use ::shared::EdgeKind;
-#[cfg(test)]
-use ::shared::FileRecord;
 #[cfg(test)]
 use ::shared::Language;
 #[cfg(test)]
@@ -20,17 +14,11 @@ use ::shared::Node;
 #[cfg(test)]
 use ::shared::NodeKind;
 use ::store::Store;
-#[cfg(test)]
-use ::store::StoreBatch;
 use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 use crate::index_repo;
-#[cfg(test)]
-use crate::new_index_result;
 use crate::IndexOptions;
 use crate::NoSearchSink;
-#[cfg(test)]
-use crate::SyncResult;
 
 /// A Rust function node `name` in `file` at `line`, its id `id`.
 #[cfg(test)]
@@ -81,17 +69,6 @@ pub(super) fn call(source: &str, target: &str, ref_name: Option<&str>) -> Edge {
     }
 }
 
-/// A fresh store in a temp folder holding exactly `nodes` and `edges` (no file records), finished as one job (write
-/// count 1, `IndexCompletion::Complete`), so a named-path sync of it stays partial as on a built index.
-#[cfg(test)]
-pub(super) fn hand_store(name: &str, nodes: &[Node], edges: &[Edge]) -> (TestDir, Store) {
-    let dir = temp_dir(name);
-    let store = Store::open_writer(&dir.join("index.db")).unwrap();
-    store.write_batch(&StoreBatch { nodes, edges, ..StoreBatch::default() }).unwrap();
-    store.finish_index_job(&StoreBatch::default(), &[], 1).unwrap();
-    (dir, store)
-}
-
 /// Writes `body` to `root`/`rel`, creating its folders; an empty `body` deletes the file.
 pub fn put(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);
@@ -101,44 +78,6 @@ pub fn put(root: &Path, rel: &str, body: &str) {
     }
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, body).unwrap();
-}
-
-/// Sets the modification time of `root`/`rel` to `ms` milliseconds since the epoch, its bytes untouched.
-#[cfg(test)]
-pub(super) fn set_mtime(root: &Path, rel: &str, ms: i64) {
-    let file = File::options().write(true).open(root.join(rel)).unwrap();
-    let at = UNIX_EPOCH + Duration::from_millis(u64::try_from(ms).unwrap());
-    file.set_times(FileTimes::new().set_modified(at)).unwrap();
-}
-
-/// Moves the modification time of `root`/`rel` one hour past its current one, so a rewrite that kept the size
-/// never carries the mtime its record holds, however soon after the build it landed.
-#[cfg(test)]
-pub(super) fn later(root: &Path, rel: &str) {
-    let modified = std::fs::metadata(root.join(rel)).unwrap().modified().unwrap();
-    let ms = modified.duration_since(UNIX_EPOCH).unwrap().as_millis() as i64;
-    set_mtime(root, rel, ms + 3_600_000);
-}
-
-/// Wipes `path` as an interrupted extraction's write could: its nodes and every row hanging off them gone, its
-/// record written back with `node_count` 0, no errors, and the same content hash and stat. Returns the record
-/// before the wipe.
-#[cfg(test)]
-pub(super) fn wipe(store: &Store, path: &str) -> FileRecord {
-    let before = store.file_by_path(path).unwrap().unwrap();
-    store.delete_file_rows(path).unwrap();
-    let wiped = FileRecord { node_count: 0, errors: None, ..before.clone() };
-    store.write_batch(&StoreBatch { files: &[wiped], ..StoreBatch::default() }).unwrap();
-    before
-}
-
-/// Rewrites the record of `path` with `hash` as its content hash, every other field kept: a file whose stat
-/// matches the record then reads as unchanged only when sync skips it without hashing it.
-#[cfg(test)]
-pub(super) fn with_hash(store: &Store, path: &str, hash: &str) {
-    let record = store.file_by_path(path).unwrap().unwrap();
-    let rewritten = FileRecord { content_hash: hash.into(), ..record };
-    store.write_batch(&StoreBatch { files: &[rewritten], ..StoreBatch::default() }).unwrap();
 }
 
 /// A temp project (outside git, so discovery walks it) with `files`, cold-built into a store beside it with
@@ -153,26 +92,6 @@ pub fn built(name: &str, files: &[(&str, &str)]) -> (TestDir, Store) {
     let options = IndexOptions { indexed_at: Some(1), threads: 2, ..IndexOptions::default() };
     index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     (dir.subdir("project"), store)
-}
-
-/// A sync result before any work, its re-extraction expecting `files`.
-#[cfg(test)]
-pub(super) fn empty_sync_result(files: usize) -> SyncResult {
-    SyncResult {
-        success: false,
-        cancelled: false,
-        files_checked: 0,
-        added: Vec::new(),
-        modified: Vec::new(),
-        removed: Vec::new(),
-        unchanged: 0,
-        failed: Vec::new(),
-        nodes_removed: 0,
-        edges_reattached: 0,
-        references_resurrected: 0,
-        extraction: new_index_result(files, 0.0),
-        warnings: Vec::new(),
-    }
 }
 
 /// Every file record, node and edge `store` holds, as sorted lines, for comparing two stores.

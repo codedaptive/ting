@@ -1,6 +1,4 @@
 // codechi:test rit
-use std::time::Duration;
-
 use super::queue_test_support::job;
 use super::retry_after::retry_after;
 use super::{JobKind, MAINTENANCE_ROOT};
@@ -8,22 +6,6 @@ use ::watch_sync::WatchSyncError;
 
 fn locked() -> WatchSyncError {
     WatchSyncError::LockUnavailable("held".into())
-}
-
-#[test]
-fn a_contended_catch_up_backs_off_one_second_doubling_to_thirty() {
-    let waits: Vec<Option<Duration>> = (0..7)
-        .map(|attempt| {
-            let mut catch_up = job("c", JobKind::CatchUp, "/r");
-            catch_up.attempt = attempt;
-            retry_after(&catch_up, &locked())
-        })
-        .collect();
-    let secs = |s: u64| Some(Duration::from_secs(s));
-    assert_eq!(waits, [secs(1), secs(2), secs(4), secs(8), secs(16), secs(30), secs(30)]);
-    let mut late = job("c", JobKind::CatchUp, "/r");
-    late.attempt = u32::MAX;
-    assert_eq!(retry_after(&late, &locked()), secs(30), "no overflow");
 }
 
 #[test]

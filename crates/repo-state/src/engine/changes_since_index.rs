@@ -41,13 +41,3 @@ fn measure(
         },
     )
 }
-
-#[cfg(test)]
-pub(super) fn changes_since_index_with_phases(
-    root: &Path,
-    store: &Store,
-    options: &ChangesSinceIndexOptions<'_>,
-    hook: super::measurement_phase::PhaseHook,
-) -> Result<Option<PendingChangeCounts>, StoreError> {
-    measure(root, store, options, Some(hook))
-}

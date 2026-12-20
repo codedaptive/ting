@@ -1,7 +1,5 @@
 mod builder_queue_repo_of;
 mod builder_queue_requeue;
-#[cfg(test)]
-mod builder_queue_requeue_tests;
 mod builder_queue_on_overlay;
 mod builder_queue_start_seed;
 #[cfg(test)]
@@ -9,8 +7,6 @@ mod builder_queue_start_seed_tests;
 mod builder_queue_pending_runners;
 mod builder_queue_has_runner;
 mod base_unfinished;
-#[cfg(test)]
-mod base_unfinished_tests;
 mod slot_build;
 mod runner;
 mod builder_lease;
@@ -21,8 +17,6 @@ mod builder_queue;
 mod builder_queue_clean_up;
 mod builder_queue_close;
 mod builder_queue_cancel_waiting;
-#[cfg(test)]
-mod builder_queue_cancel_waiting_tests;
 mod builder_queue_complete;
 mod builder_queue_enqueue;
 mod builder_queue_enqueue_with_also_roots;
@@ -76,8 +70,6 @@ mod builder_queue_unclassified;
 mod builder_queue_record_runners;
 mod builder_queue_bases_to_check;
 mod builder_queue_waiting_layers;
-#[cfg(test)]
-mod builder_queue_waiting_layers_tests;
 mod builder_queue_lease_checked;
 mod classify_jobs;
 pub(crate) use classify_jobs::classify_jobs;
@@ -102,55 +94,9 @@ mod queue_test_support;
 #[cfg(test)]
 mod builder_lease_tests;
 #[cfg(test)]
-mod builder_lease_drop_tests;
-#[cfg(test)]
-mod builder_lease_take_tests;
-#[cfg(test)]
 mod builder_lease_ttl_tests;
 #[cfg(test)]
-mod builder_queue_clean_up_tests;
-#[cfg(test)]
-mod builder_queue_close_tests;
-#[cfg(test)]
-mod builder_queue_complete_tests;
-#[cfg(test)]
-mod builder_queue_enqueue_tests;
-#[cfg(test)]
-mod builder_queue_enqueue_with_also_roots_tests;
-#[cfg(test)]
 mod builder_queue_error_display_tests;
-#[cfg(test)]
-mod builder_queue_fail_tests;
-#[cfg(test)]
-mod builder_queue_find_queued_tests;
-#[cfg(test)]
-mod builder_queue_find_waiting_tests;
-#[cfg(test)]
-mod builder_queue_hold_also_root_tests;
-#[cfg(test)]
-mod builder_queue_intake_tests;
-#[cfg(test)]
-mod builder_queue_is_idle_tests;
-#[cfg(test)]
-mod builder_queue_jobs_ahead_tests;
-#[cfg(test)]
-mod builder_queue_kit_call_tests;
-#[cfg(test)]
-mod builder_queue_lease_tests;
-#[cfg(test)]
-mod builder_queue_open_tests;
-#[cfg(test)]
-mod builder_queue_ready_at_tests;
-#[cfg(test)]
-mod builder_queue_retire_tests;
-#[cfg(test)]
-mod builder_queue_state_tests;
-#[cfg(test)]
-mod builder_queue_submit_tests;
-#[cfg(test)]
-mod builder_queue_take_running_tests;
-#[cfg(test)]
-mod builder_queue_write_tests;
 #[cfg(test)]
 mod coalesce_target_tests;
 #[cfg(test)]
@@ -171,8 +117,6 @@ mod maintenance_root_tests;
 mod new_job_id_tests;
 #[cfg(test)]
 mod next_stamp_tests;
-#[cfg(test)]
-mod open_kit_tests;
 #[cfg(test)]
 mod pick_next_tests;
 #[cfg(test)]

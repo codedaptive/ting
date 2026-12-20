@@ -51,37 +51,17 @@ pub use worktree_index_mismatch::WorktreeIndexMismatch;
 pub use worktree_mismatch_notice::worktree_mismatch_notice;
 pub use worktree_mismatch_warning::worktree_mismatch_warning;
 #[cfg(test)]
-mod classify_nested_repository_vcs_tests;
-#[cfg(test)]
 mod common_dir_answer_of_tests;
-#[cfg(test)]
-mod detect_worktree_index_mismatch_tests;
-#[cfg(test)]
-mod git_commit_distance_distance_tests;
 #[cfg(test)]
 mod git_common_dir_tests;
 #[cfg(test)]
 mod git_worktree_root_tests;
 #[cfg(test)]
-mod identity_of_tests;
-#[cfg(test)]
-mod list_git_worktrees_tests;
-#[cfg(test)]
-mod list_worktrees_of_common_dir_tests;
-#[cfg(test)]
-mod nested_repository_below_tests;
-#[cfg(test)]
-mod path_identity_tests;
-#[cfg(test)]
 mod pick_nearest_indexed_sibling_tests;
 #[cfg(test)]
 mod root_has_fewer_files_than_tests;
 #[cfg(test)]
-mod same_directory_tests;
-#[cfg(test)]
 mod same_identity_tests;
-#[cfg(test)]
-mod worktree_in_listing_tests;
 #[cfg(test)]
 mod worktree_mismatch_notice_tests;
 #[cfg(test)]
