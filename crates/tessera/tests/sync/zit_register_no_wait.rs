@@ -660,7 +660,7 @@ fn zit_register_reports_the_queued_layer_not_the_cancelled_index_open() {
     let place = reply(&messages, 4);
     drop(paused);
     assert_eq!(layer["result"]["state"], "queued");
-    assert_eq!(place["result"], serde_json::json!({"place": "queued", "jobsAhead": 0}));
+    assert_eq!(place["result"], serde_json::json!({"place": "queued", "jobsAhead": 0, "coldBuildsAhead": 0}));
     assert!(jobs.wait_ended_ok("open", root));
     assert!(!jobs.all().iter().any(|line| line.contains(&format!(" job end catch-up {root}"))));
     service.stop(LIMIT);
