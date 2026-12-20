@@ -13,6 +13,8 @@ mod module_path_type;
 pub mod name_match;
 pub mod objc;
 pub(crate) mod python;
+mod return_type_reach;
+mod return_type_reach_type;
 pub(crate) mod vbnet;
 pub mod rust;
 pub mod store_driver;
@@ -24,6 +26,8 @@ mod type_reference_edge;
 mod workspace_unit;
 pub use module_path::module_path;
 pub use module_path_type::ModulePath;
+pub use return_type_reach::return_type_reach;
+pub use return_type_reach_type::ReturnTypeReach;
 pub use workspace_unit::workspace_unit;
 
 #[cfg(test)]
@@ -32,6 +36,8 @@ mod cached_bytes_regex_tests;
 mod is_js_space_tests;
 #[cfg(test)]
 mod module_path_tests;
+#[cfg(test)]
+mod return_type_reach_tests;
 #[cfg(test)]
 mod test_support;
 #[cfg(test)]

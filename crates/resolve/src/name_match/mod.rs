@@ -58,7 +58,7 @@ mod match_receiver;
 pub mod match_reference;
 mod retarget_self_overload;
 mod method_call;
-mod method_on_type;
+pub(crate) mod method_on_type;
 mod other_supertype_named;
 mod owner_path_of;
 mod path_proximity_from_dirs;
