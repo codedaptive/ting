@@ -160,7 +160,7 @@ fn zit_layer_cold_build_waits_for_its_unfinished_base() {
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
             if value["id"] == 3 {
-                assert_eq!(value["result"], serde_json::json!({"place": "queued", "jobsAhead": 0}));
+                assert_eq!(value["result"], serde_json::json!({"place": "queued", "jobsAhead": 0, "coldBuildsAhead": 0}));
                 break;
             }
         }
@@ -283,7 +283,7 @@ fn zit_fourth_cold_build_waits_for_a_machine_slot() {
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
             if value["id"] == 6 {
-                assert_eq!(value["result"], serde_json::json!({"place": "queued", "jobsAhead": 1}));
+                assert_eq!(value["result"], serde_json::json!({"place": "queued", "jobsAhead": 0, "coldBuildsAhead": 1}));
                 break;
             }
         }
