@@ -37,7 +37,7 @@ const INCOMPLETE_COMPLETENESS: &str = r#"{
       },
       {
         "kind": "incomplete-index",
-        "detail": "the index's last build or sync did not finish"
+        "detail": "the index's last build or sync did not finish, and a sync is finishing it"
       }
     ]
   },"#;
