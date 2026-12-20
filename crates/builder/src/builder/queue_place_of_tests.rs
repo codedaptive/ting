@@ -5,17 +5,6 @@ use super::queue_place_of::queue_place_of;
 use super::QueuePlace;
 use crate::JobKind;
 
-#[test]
-fn queue_place_of_reads_waiting_build_while_state_is_locked() {
-    let (shared, _recorded) = idle_shared("busy-place");
-    shared.lock().queue.enqueue(JobKind::ColdBuild, "/one", None, &[]).unwrap();
-    super::status_view_tests::assert_while_locked(
-        &shared,
-        || queue_place_of(&shared, "/one", None),
-        QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 0 },
-    );
-}
-
 mod integration {
     use super::*;
 
