@@ -20,7 +20,7 @@ pub(super) fn install(
 ) {
     let root = &key.root;
     let folder = key.folder.as_deref();
-    let _ = early.records.set(store.clone());
+    *early.records.write().unwrap_or_else(|e| e.into_inner()) = Arc::downgrade(&store);
     let mut watch = early.watch.take();
     let mut state = shared.lock();
     let stopping = state.stopping;
@@ -33,6 +33,7 @@ pub(super) fn install(
     if let Some(hold) = state.hold_mut(key, generation) {
         hold.owner = true;
         hold.store = Some(store);
+        hold.records = early.records.clone();
         hold.watch = if stopping { None } else { watch.take() };
         hold.phase = HoldPhase::Held;
         hold.caught_up = !catch_up;

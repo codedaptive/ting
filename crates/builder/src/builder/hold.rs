@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::sync::{Arc, RwLock, Weak};
 
 use super::hold_phase::HoldPhase;
 use super::BuilderFreshness;
@@ -10,6 +10,7 @@ pub(super) struct Hold {
     pub(super) generation: u64,
     pub(super) phase: HoldPhase,
     pub(super) store: Option<Arc<Store>>,
+    pub(super) records: Arc<RwLock<Weak<Store>>>,
     pub(super) search: Option<SearchWriter>,
     pub(super) watch: Option<Arc<WatchSync>>,
     pub(super) owner: bool,
@@ -27,6 +28,7 @@ impl Hold {
             generation,
             phase: HoldPhase::Opening,
             store: None,
+            records: Arc::default(),
             search: None,
             watch: None,
             owner: false,

@@ -167,6 +167,9 @@ mod begin_open;
 mod install;
 mod prior_build;
 mod replace_index;
+mod replace_hold_store;
+#[cfg(test)]
+mod replace_hold_store_tests;
 mod open_job;
 mod open_catch_up_owed;
 mod early_watch;

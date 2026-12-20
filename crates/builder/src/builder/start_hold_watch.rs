@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::sync::{Arc, OnceLock, Weak};
+use std::sync::{Arc, RwLock, Weak};
 
 use super::await_job::await_job;
 use super::buffered_answer::buffered_answer;
@@ -20,7 +20,7 @@ pub(super) fn start_hold_watch(
     root: &Path,
     key: &HoldKey,
     generation: u64,
-    records: &Arc<OnceLock<Arc<Store>>>,
+    records: &Arc<RwLock<Weak<Store>>>,
     buffer: &Arc<PreInstallBuffer>,
 ) -> Option<WatchSync> {
     let mut options = (shared.options.watch_options)();
@@ -29,8 +29,10 @@ pub(super) fn start_hold_watch(
         options.watch.scan_config = Some(Arc::new(move || project_scan_config_in(&root, &name)));
     }
     let records = records.clone();
-    options.indexed_record =
-        Some(Arc::new(move |rel: &str| records.get().and_then(|store| store.file_by_path(rel).ok().flatten())));
+    options.indexed_record = Some(Arc::new(move |rel: &str| {
+        let store = records.read().unwrap_or_else(|e| e.into_inner()).upgrade()?;
+        store.file_by_path(rel).ok().flatten()
+    }));
     let weak = Arc::downgrade(shared);
     let owned_key = key.clone();
     let buffer = buffer.clone();

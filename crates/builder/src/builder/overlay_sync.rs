@@ -7,6 +7,7 @@ use super::job_deadline_at::job_deadline_at;
 use super::job_time_left::job_time_left;
 use super::layer_catch_up::layer_catch_up;
 use super::open_layer_base::open_layer_base;
+use super::replace_hold_store::replace_hold_store;
 use super::service_shared::ServiceShared;
 use super::sync_job::watch_paths;
 use crate::folder::index_folder;
@@ -34,7 +35,6 @@ pub(super) fn overlay_sync(
     let db = database_path_in(path, index_folder(folder).as_deref());
     let syncing = job.kind != JobKind::CatchUp;
     if db.is_file()
-        && !Store::needs_rebuild(&db)
         && open_layer_base(&shared.options.state_dir, Path::new(&layer.base), folder)
             .is_ok_and(|base| overlay_is_reusable(store, base.as_ref(), &default_vcs(), path, syncing))
     {
@@ -56,15 +56,7 @@ pub(super) fn overlay_sync(
         None => sync_current(shared, path, folder, &handle, watch_paths(job), deadline_ms)?,
     };
     let fresh = Arc::new(handle);
-    let mut displaced = None;
-    {
-        let mut state = shared.lock();
-        if state.is_live(key, generation) {
-            if let Some(hold) = state.hold_mut(key, generation) {
-                displaced = hold.store.replace(fresh);
-            }
-        }
-    }
+    let displaced = replace_hold_store(&mut shared.lock(), key, generation, &fresh);
     drop(displaced);
     Ok(result)
 }
