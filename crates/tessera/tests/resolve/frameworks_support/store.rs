@@ -81,6 +81,7 @@ fn record(path: &str, content: &str, language: Language, node_count: usize) -> F
         errors: None,
         test_level: None,
         generated: None,
+        reads_env: None,
     }
 }
 

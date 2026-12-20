@@ -21,7 +21,7 @@ mod integration {
             r.file_path = Some(path.into());
             r.language = Some(Language::Rust);
         }
-        let file = FileRecord { path: path.into(), content_hash: "h".into(), language: Language::Rust, size: content.len() as u64, modified_at: 0, indexed_at: 0, node_count: found.nodes.len() as u32, errors: None, test_level: None, generated: None };
+        let file = FileRecord { path: path.into(), content_hash: "h".into(), language: Language::Rust, size: content.len() as u64, modified_at: 0, indexed_at: 0, node_count: found.nodes.len() as u32, errors: None, test_level: None, generated: None, reads_env: None };
         t.store.write_batch(&StoreBatch { nodes: &found.nodes, edges: &found.edges, references: &found.unresolved_references, files: &[file] }).unwrap();
         assert!(t.store.pending_references_after(0, 100, Some(true)).unwrap().is_empty());
         assert!(t.store.pending_references_after(0, 100, Some(false)).unwrap().len() >= 4);

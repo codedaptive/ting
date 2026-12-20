@@ -84,6 +84,7 @@ pub fn cold_index(files: &[(&str, &str)], declared: &[&str], workers: usize, bat
             size: content.len() as u64, modified_at: 0, indexed_at: 0,
             node_count: found.nodes.len() as u32, errors: None,
             test_level: declared.contains(path).then(|| "zit".to_string()), generated: None,
+            reads_env: None,
         };
         sqlite.write_batch(&StoreBatch { nodes: &found.nodes, edges: &found.edges, references: &found.unresolved_references, files: std::slice::from_ref(&record) }).unwrap();
         nodes.extend(found.nodes);

@@ -65,6 +65,7 @@ impl PendingIndex {
                 errors: None,
                 test_level: None,
                 generated: None,
+                reads_env: None,
             };
             store
                 .write_batch(&StoreBatch {

@@ -61,6 +61,7 @@ fn objc_methods_match_default_scan_over_overlay() {
         errors: None,
         test_level: None,
         generated: None,
+        reads_env: None,
     };
     let make_node = |id, kind, path, language, line| {
         node(id, kind, id, id, path, language, line)

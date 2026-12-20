@@ -95,6 +95,7 @@ pub(super) fn write_file(t: &TempStore, path: &str, content: &str, language: Lan
         errors: None,
         test_level: None,
         generated: None,
+        reads_env: None,
     };
     t.store
         .write_batch(&StoreBatch {

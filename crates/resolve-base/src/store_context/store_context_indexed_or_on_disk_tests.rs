@@ -20,6 +20,7 @@ fn indexed_project() -> TempStore {
                 errors: None,
                 test_level: None,
                 generated: None,
+                reads_env: None,
             }],
             ..StoreBatch::default()
         })

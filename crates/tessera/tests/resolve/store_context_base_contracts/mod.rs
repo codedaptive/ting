@@ -109,6 +109,7 @@ fn rit_store_context_with_memos_off_looks_up_store_files_without_reading_the_cat
         errors: None,
         test_level: None,
         generated: None,
+        reads_env: None,
     });
     t.store
         .write_batch(&StoreBatch {
