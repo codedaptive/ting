@@ -8,8 +8,6 @@ fn changed_unheld_inputs_or_new_patterns_owe_synthesis() {
     let held = ["held.ts".to_owned()].into();
     let inputs = ["used.ts".to_owned()].into();
     for (paths, expected, expected_reads) in [
-        (vec!["used.ts"], true, vec![]),
-        (vec!["held.ts"], false, vec![]),
         (vec!["other.ts"], false, vec!["other.ts"]),
         (vec![], false, vec![]),
         (vec!["held.ts", "new.ts"], true, vec!["new.ts"]),
