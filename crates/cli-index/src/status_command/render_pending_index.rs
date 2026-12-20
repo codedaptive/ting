@@ -17,6 +17,10 @@ pub(super) fn render_pending_index(
 ) -> io::Result<()> {
     let c = &g.colors;
     let older = matches!(layer, Some((LayerState::OlderFormat, _)));
+    let queued = match layer {
+        Some((LayerState::OlderFormat, Some(QueuePlace::Queued { jobs_ahead, .. }))) => Some(jobs_ahead),
+        _ => None,
+    };
     if json {
         let mut report = json!({
             "initialized": true,
@@ -26,6 +30,9 @@ pub(super) fn render_pending_index(
         });
         if older {
             report["indexJob"] = json!("olderFormat");
+            if let Some(n) = queued {
+                report["queuePlace"] = json!(n);
+            }
         }
         if layer.is_none() {
             report["indexJob"] = json!("rebuildingOrRemoving");
@@ -35,6 +42,9 @@ pub(super) fn render_pending_index(
     } else {
         writeln!(out, "\n{}\n", c.paint(c.bold, "Ting Status"))?;
         writeln!(out, "{} {}", c.paint(c.cyan, "Project:"), root.display())?;
+        if let Some(n) = queued {
+            return log_message(out, g, c.yellow, g.warn, &format!("older format: rebuild queued, place {n}"));
+        }
         if older {
             return log_message(out, g, c.yellow, g.warn, "older format: rebuilt on the next open");
         }

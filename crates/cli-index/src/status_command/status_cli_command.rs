@@ -89,7 +89,7 @@ pub(super) fn report(
         return pending(None);
     }
     if is_older_format(call.layer_state.as_ref(), place) {
-        return pending(Some((&LayerState::OlderFormat, None)));
+        return pending(Some((&LayerState::OlderFormat, place)));
     }
     let layer = call.layer_state.as_ref().filter(|state| {
         matches!(state, LayerState::Queued | LayerState::Running | LayerState::Failed { .. })

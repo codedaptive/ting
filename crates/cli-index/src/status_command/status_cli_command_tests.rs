@@ -1,4 +1,34 @@
 #[test]
+fn status_reports_queued_older_layer_without_opening_it() {
+    use cli_support::{GlyphChoice, ASCII_GLYPHS};
+    use server_core::projects::{open_fake_project, OpenProjects};
+    use server_core::protocol::{CliCommand, CliCommandCall, LayerState, QueuePlace};
+    use std::sync::Arc;
+
+    let request = serde_json::from_value(serde_json::json!({
+        "command":"status", "args":["-j"], "launchDir":"/repo", "start":"/repo",
+        "glyphs":GlyphChoice::of(&ASCII_GLYPHS)
+    })).unwrap();
+    let projects = OpenProjects::new(open_fake_project(), None)
+        .with_status_opener(Arc::new(|_, _| panic!("opened older layer")));
+    let answer = super::StatusCliCommand.answer(&CliCommandCall {
+        request: &request,
+        index_root: "/repo".into(),
+        projects: Arc::new(projects),
+        layer_state: Some(LayerState::OlderFormat),
+        queue_place: Some(QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 2 }),
+        rebuild_in_progress: false,
+        fresh_sync: None,
+        savings: None,
+        deadline: server_core::deadline::Deadline::unbounded(),
+        not_read_in_time: vec![],
+    });
+    let report: serde_json::Value = serde_json::from_str(&answer.stdout).unwrap();
+    assert_eq!(report["indexJob"], "olderFormat");
+    assert_eq!(report["queuePlace"], 0);
+}
+
+#[test]
 fn status_deadline_fence_and_late_open() {
     use super::StatusCliCommand;
     use cli_support::{GlyphChoice, ASCII_GLYPHS};

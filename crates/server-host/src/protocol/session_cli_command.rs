@@ -125,6 +125,14 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
         match on_disk {
             Some(true) => return (picked, (Some(LayerState::Built), place, late)),
             Some(false) => return (CliRoot::Building(root.clone()), (None, place, late)),
+            None if matches!((&picked, &place), (CliRoot::Building(_), Some(QueuePlace::Queued { .. }))) => {
+                let path = super::folder_database_path::folder_database_path(
+                    root, folder, ::server_core::anchor::server_data_folder().as_deref(),
+                );
+                if ::store::Store::needs_rebuild(&path) {
+                    return (CliRoot::Ready(root.clone()), (Some(LayerState::OlderFormat), place, late));
+                }
+            }
             None => {}
         }
     }
