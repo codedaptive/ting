@@ -32,6 +32,9 @@ mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
+mod owed_rebuild_root;
+#[cfg(test)]
+mod owed_rebuild_root_tests;
 mod queue_open_build;
 pub(crate) use queue_open_build::queue_open_build;
 #[cfg(test)]

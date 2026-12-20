@@ -1,5 +1,6 @@
 use super::first_build_root::first_build_root;
 use super::folder_database_path::folder_database_path;
+use super::owed_rebuild_root::owed_rebuild_root;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
 use ::builder::registry::{project_layer_of, ProjectKind};
@@ -83,6 +84,12 @@ impl CliRoot {
         if let Some(root) = first_build_root(start, exact, folder) {
             return Self::Building(root);
         }
+        if let Some(root) = owed_rebuild_root(start, exact, folder) {
+            let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
+                return Self::Building(root);
+            };
+            return Self::ensure_building(builder, &root, folder_key(&root, folder).as_deref());
+        }
         let disk = if exact {
             is_initialized_in(start, folder).then(|| start.to_path_buf())
         } else {
@@ -91,6 +98,10 @@ impl CliRoot {
         if let Some(root) = disk {
             return Self::disk_root(engine, root, folder, ensure, server_data_folder().as_deref());
         }
+        Self::registered_root(engine, start, exact, folder, ensure)
+    }
+
+    fn registered_root(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>, ensure: bool) -> Self {
         let Some(state) = &engine.state_dir else {
             return Self::Missing;
         };
@@ -109,7 +120,11 @@ impl CliRoot {
             engine.ensure_start(root, root, key.as_deref());
             return Self::Building(root.to_path_buf());
         }
-        match builder.ensure_in(root, root, key.as_deref()) {
+        Self::ensure_building(builder, root, key.as_deref())
+    }
+
+    fn ensure_building(builder: &dyn crate::builder::ProjectBuilder, root: &Path, key: Option<&str>) -> Self {
+        match builder.ensure_in(root, root, key) {
             ProjectEnsureOutcome::Building { root } | ProjectEnsureOutcome::Ready { root } => Self::Building(root),
             ProjectEnsureOutcome::None { .. } => Self::Missing,
         }
