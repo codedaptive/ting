@@ -1,7 +1,7 @@
 use super::render_status_json::render_status_json;
 use super::render_status_text::render_status_text;
 use super::status_facts::StatusFacts;
-use ::tool_support::completeness::{unsettled_json, unsettled_text};
+use ::tool_support::completeness::{unsettled_json_waiting, unsettled_text_waiting};
 use ::cli_support::Glyphs;
 use ::store::StateRead;
 use std::io::{self, Write};
@@ -16,7 +16,7 @@ pub(super) fn write_answer(read: StateRead<StatusFacts>, syncing: bool, json: bo
                 render_status_text(&facts, syncing, g, out)
             }
         }
-        StateRead::Unsettled { states } if json => writeln!(out, "{}", unsettled_json(&states)),
-        StateRead::Unsettled { states } => writeln!(out, "{}", unsettled_text(&states)),
+        StateRead::Unsettled { states } if json => writeln!(out, "{}", unsettled_json_waiting(&states, 0)),
+        StateRead::Unsettled { states } => writeln!(out, "{}", unsettled_text_waiting(&states, 0)),
     }
 }

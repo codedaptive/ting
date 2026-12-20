@@ -25,6 +25,7 @@ host-lock = { path = "../host-lock", features = ["test-support"] }
 cli = { path = "../cli" }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }
 
 [build-dependencies]
 ccvcslib.workspace = true

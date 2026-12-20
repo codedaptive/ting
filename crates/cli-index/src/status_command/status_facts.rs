@@ -30,5 +30,6 @@ pub(crate) struct StatusFacts {
     pub frameworks_changed: Option<::index::FrameworkChanges>,
     pub index_state: Option<::index::IndexState>,
     pub health: ::shared::IndexHealth,
+    pub waiting_references: usize,
     pub layer_states: Vec<::store::LayerState>,
 }

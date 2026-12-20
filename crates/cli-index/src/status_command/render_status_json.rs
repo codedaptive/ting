@@ -2,7 +2,7 @@ use super::backend_label::backend_label;
 use super::status_facts::StatusFacts;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
-use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness};
+use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness_waiting};
 
 pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     let languages: Vec<&str> =
@@ -50,7 +50,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
             "filesWithParseErrors": facts.health.parse_errors.len(),
         },
     });
-    if let Some(completeness) = state_completeness(&facts.layer_states) {
+    if let Some(completeness) = state_completeness_waiting(&facts.layer_states, facts.waiting_references) {
         value["completeness"] = completeness_json(&completeness);
     }
     if !facts.not_read_in_time.is_empty() {

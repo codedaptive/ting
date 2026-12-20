@@ -4,7 +4,7 @@ use super::status_part::StatusPart::Index;
 use ::cli_support::Glyphs;
 use ::server_core::protocol::ToolResult;
 use ::store::StateRead;
-use ::tool_support::handlers::{one_state_json, one_state_text, OneStateAnswer};
+use ::tool_support::handlers::{one_state_json_with_folder, one_state_text_with_folder, OneStateAnswer};
 use serde_json::{json, Value};
 use std::io::{self, Write};
 use std::path::Path;
@@ -19,7 +19,7 @@ pub(super) fn render_stale_layer(
     out: &mut dyn Write,
 ) -> io::Result<()> {
     if json {
-        let mut report: Value = serde_json::from_str(&text_of(one_state_json(guidance, &[])))?;
+        let mut report: Value = serde_json::from_str(&text_of(one_state_json_with_folder(guidance, &[], None, 0)))?;
         index_facts_json(&mut report, root, index_path, facts);
         if facts.is_none() {
             report["notReadInTime"] = json!(Index.json_keys());
@@ -30,7 +30,7 @@ pub(super) fn render_stale_layer(
     if facts.is_none() {
         writeln!(out, "Not read in time: {}", Index.text_name())?;
     }
-    writeln!(out, "{}", text_of(one_state_text(guidance, &[])))
+    writeln!(out, "{}", text_of(one_state_text_with_folder(guidance, &[], None, 0)))
 }
 
 fn text_of(result: ToolResult) -> String {
