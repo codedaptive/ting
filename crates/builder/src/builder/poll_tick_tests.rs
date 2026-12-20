@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use std::time::{Duration, Instant};
 
 use super::builder_test_support::{default_key, idle_shared, repo, OtherProcess};

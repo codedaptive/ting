@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
