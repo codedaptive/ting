@@ -1,5 +1,6 @@
 // codechi:test zit
 
+use ::builder::registry::{register_project, ProjectKind, RegisterOptions};
 use cli_index::StatusCliCommand;
 use cli_support::{GlyphChoice, ASCII_GLYPHS};
 use server_core::deadline::{Clock, Deadline};
@@ -7,12 +8,10 @@ use server_core::projects::OpenProjects;
 use server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 use shared::test_support::TempDir;
 use shared::{Language, NodeKind};
-use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use store::location::database_path;
 use store::{LayeredStore, Store, StoreBatch};
-use tool_support::project::open_indexed_project_over::open_indexed_project_over;
 use tool_support::project::test_project::{file_record, node, TestProject};
 
 struct RealClock;
@@ -28,8 +27,15 @@ fn zit_status_on_a_stale_layer_answers_the_catch_up_line() {
     let nodes = [node("target", NodeKind::Function, "base.rs", Language::Rust)];
     let base = TestProject::with_rows("status-stale-base", &nodes, &[], &[file_record("base.rs", Language::Rust, 1)], false);
     let overlay = TempDir::new("status-stale-layer");
+    let root = overlay.path.canonicalize().unwrap();
+    let state = TempDir::new("status-stale-state");
+    register_project(&state.path, &root, &RegisterOptions {
+        base: Some(base.root().canonicalize().unwrap().display().to_string()),
+        kind: Some(ProjectKind::Overlay),
+        ..Default::default()
+    }).unwrap();
     let layer = LayeredStore::create(
-        &database_path(&overlay.path),
+        &database_path(&root),
         Box::new(Store::open_reader(&database_path(base.root())).unwrap()),
     ).unwrap();
     layer.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
@@ -41,11 +47,10 @@ fn zit_status_on_a_stale_layer_answers_the_catch_up_line() {
     }, &[], 0).unwrap();
     writer.close().unwrap();
 
-    let root = overlay.path.canonicalize().unwrap();
-    let base_root = base.root().to_path_buf();
-    let projects = Arc::new(OpenProjects::new(
-        Arc::new(move |root: &Path| open_indexed_project_over(root, &[base_root.clone()])), None,
-    ));
+    let projects = Arc::new(
+        OpenProjects::new(Arc::new(|_| Err("status must use its own opener".into())), None)
+            .with_status_opener(cli_host::status_opener(&state.path)),
+    );
     let guidance = format!("The index layer for {} is being brought up to date over its base's new revision, so it has no answer yet: call again shortly.", root.display());
     for json in [false, true] {
         let request = CliCommandRequest {
