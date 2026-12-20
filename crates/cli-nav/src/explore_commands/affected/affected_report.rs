@@ -71,9 +71,13 @@ fn report(
     let quiet = options.options.contains_key("--quiet");
     let read = match project.read_state(|p| Ok(read_affected(p, changed, max_depth, is_test))) {
         Ok(read) => read,
-        Err(error) if quiet && !json => return answer_stale_layer(stale_layer_read(project, true), json, &error, err),
-        Err(error) => return answer_stale_layer(stale_layer_read(project, true), json, &error, out),
+        Err(error) => {
+            let guidance = stale_layer_read(project, true);
+            let waiting = guidance.as_ref().map_or(0, |read| project.waiting_for_read(read));
+            return answer_stale_layer(guidance, waiting, json, &error, if quiet && !json { err } else { out });
+        }
     };
+    let waiting = project.waiting_for_read(&read);
     let read = match read {
         StateRead::Read { value: (mut walk, mut completeness, used), states } => {
             let level = options.options.get("--level");
@@ -88,12 +92,12 @@ fn report(
                 walk.tests.retain(|path| walk.levels.contains_key(path));
             }
             let stale = stale_files(project.root(), &used);
-            completeness.add_state(&states, &stale);
+            completeness.add_state_waiting(&states, &stale, waiting);
             StateRead::Read { value: (walk, completeness, stale), states }
         }
         StateRead::Unsettled { states } => StateRead::Unsettled { states },
     };
-    print_affected(changed, &read, json, quiet, glyphs, out, err)
+    print_affected(changed, &read, waiting, json, quiet, glyphs, out, err)
         .map(|()| Answered::from(0))
         .map_err(|error| error.to_string())
 }

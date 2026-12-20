@@ -14,7 +14,7 @@ use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
 use ::server_core::projects::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::store::{StateRead, StoreError};
-use ::tool_support::completeness::{stale_files, state_completeness, used_records};
+use ::tool_support::completeness::{stale_files, state_completeness_waiting, used_records};
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::handlers::stale_layer_read;
@@ -47,18 +47,28 @@ pub(in crate::nav_commands) fn answer_implementations(
     let read = project.read_state(|p| read_implementations(p, root, symbol, file, depth));
     let read = match read {
         Ok(read) => read,
-        Err(error) => return answer_stale_layer(stale_layer_read(project, false), json, &error, out),
+        Err(error) => {
+            let guidance = stale_layer_read(project, false);
+            let waiting = guidance.as_ref().map_or(0, |read| project.waiting_for_read(read));
+            return answer_stale_layer(guidance, waiting, json, &error, out);
+        }
     };
     let (found, states) = match read {
         StateRead::Read { value, states } => (value, states),
-        StateRead::Unsettled { states } => return unsettled_answer(&states, json, out).map(Answered::from),
+        StateRead::Unsettled { states } => {
+            return unsettled_answer(&states, project.waiting_references(&states), json, out).map(Answered::from);
+        }
     };
     let used = match &found {
         Found::Types { used, .. } => used.as_slice(),
         Found::Nothing(_) | Found::NotAType(_) => &[],
     };
     let stale = stale_files(ProjectHandle::root(project), used);
-    let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
+    let members = state_members(
+        state_completeness_waiting(&states, project.waiting_references(&states)).as_ref(),
+        &states,
+        &stale,
+    );
     let (filtered_out, collected) = match found {
         Found::Nothing(names) => {
             let names = names?;

@@ -1,24 +1,17 @@
-//! A navigation command's answer to a one-state read that never settled (SPEC-ting-server
-//! rule 54).
-
 use super::{print_graph_json, state_member_lines, state_members};
 use ::store::LayerState;
 use ::tool_support::completeness::unsettled_completeness;
 use serde_json::Value;
 use std::io::Write;
 
-/// The answer with no rows: the `cut-short` completeness (`unsettled_completeness`), with the
-/// `incomplete-index` reason added from the last `states` seen when a layer is not complete
-/// (`Completeness::add_state`), and those states, as their end lines (`state_member_lines`) or,
-/// under `json`, as an object of `completeness` and `indexState`; status 0. A failed write is the
-/// command's failure.
 pub(in crate::nav_commands) fn unsettled_answer(
     states: &[LayerState],
+    waiting: usize,
     json: bool,
     out: &mut dyn Write,
 ) -> Result<i32, String> {
     let mut completeness = unsettled_completeness();
-    completeness.add_state(states, &[]);
+    completeness.add_state_waiting(states, &[], waiting);
     let members = Value::Object(state_members(Some(&completeness), states, &[]));
     let written = if json {
         print_graph_json(&members, out)

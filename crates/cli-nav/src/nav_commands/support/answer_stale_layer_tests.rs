@@ -45,15 +45,21 @@ fn answer_stale_layer_keeps_the_renderers_kind() {
         value: OneStateAnswer::Answer { body: "x".into(), tail: String::new(), completeness: None, used: vec![] },
         states: states(),
     };
-    for (name, read, json, expected, bytes) in [
-        ("text", stale(), false, Ok(guidance), text.as_str()),
-        ("json", stale(), true, Ok(guidance), json.as_str()),
-        ("ordinary", Some(ordinary), false, Ok(Answered::from(0)), "x\n\nIndex: top write 3\nIndex: base write 7\n"),
-        ("missing", None, false, Err("no index at missing".into()), ""),
+    let mut unfinished: Vec<LayerState> = states();
+    unfinished[0].completion = IndexCompletion::Incomplete;
+    let pending = stale_layer_answer(&LayerId::new("/wt/.ccting/ccting.db"), unfinished, false);
+    let pending_text = format!("{message}\n\nMay be missing edges: the index's last build or sync did not finish, \
+        and a sync is finishing it: 166,980 references wait for resolution\nIndex: top write 3\nIndex: base write 7\n");
+    for (name, read, waiting, json, expected, bytes) in [
+        ("text", stale(), 0, false, Ok(guidance), text.as_str()),
+        ("json", stale(), 0, true, Ok(guidance), json.as_str()),
+        ("waiting", Some(pending), 166_980, false, Ok(guidance), pending_text.as_str()),
+        ("ordinary", Some(ordinary), 0, false, Ok(Answered::from(0)), "x\n\nIndex: top write 3\nIndex: base write 7\n"),
+        ("missing", None, 0, false, Err("no index at missing".into()), ""),
     ] {
         let mut out = Vec::new();
         let error = StoreError::NoIndex { path: "missing".into() };
-        assert_eq!(answer_stale_layer(read, json, &error, &mut out), expected, "{name}");
+        assert_eq!(answer_stale_layer(read, waiting, json, &error, &mut out), expected, "{name}");
         assert_eq!(out, bytes.as_bytes(), "{name}");
     }
 }

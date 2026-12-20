@@ -219,7 +219,7 @@ mod integration {
     #[test]
     fn zit_an_unfinished_index_gives_incomplete_index_alone() {
         let p = project_with("nav-implementations-unfinished", &[], false);
-        let unfinished = "the index's last build or sync did not finish";
+        let unfinished = "the index's last build or sync did not finish, and a sync is finishing it";
         let end = format!("\n\nMay be missing edges: {unfinished}\nIndex: no revision write {}\n", writes(&p));
         let completeness = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": unfinished}]});
         let rows: [(&str, &str, &[(&str, &str)], String); 2] = [
