@@ -5,7 +5,7 @@ use persistence_kit::{StoragePredicate, TypedValue};
 
 use super::orphan_faults::orphan_faults;
 use super::queued_job_from_kit::queued_job_from_kit;
-use super::JOB_STARTS;
+use super::{JOB_ASKED, JOB_STARTS};
 use super::builder_lease::BuilderLease;
 use super::builder_stream::builder_stream;
 use super::open_kit::open_kit;
@@ -24,6 +24,15 @@ impl BuilderQueue {
             .iter()
             .filter(|job| job.stream_id == stream)
             .filter_map(queued_job_from_kit)
+            .collect();
+        let asked = starts
+            .query(JOB_ASKED, None, &[], None, None)
+            .map_err(|err| BuilderQueueError::Kit(err.to_string()))?
+            .into_iter()
+            .filter_map(|mut row| match row.values.remove("id")? {
+                TypedValue::Text(id) => Some(id),
+                _ => None,
+            })
             .collect();
         let started_ms = starts
             .query(JOB_STARTS, None, &[], None, None)
@@ -52,7 +61,7 @@ impl BuilderQueue {
             waiting: Vec::new(),
             running: Vec::new(),
             queued_at: Default::default(),
-            asked: Default::default(),
+            asked,
             asking: Default::default(),
             closed: false,
             unclaimed: false,

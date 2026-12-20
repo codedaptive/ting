@@ -5,7 +5,7 @@ use persistence_kit::{ColumnDeclaration, ColumnType, RowStore, SchemaDeclaration
 use queuekit::{PersistenceKitBackend, QueueKit};
 
 use super::connect_queue_file::connect_queue_file;
-use super::{BuilderQueueError, JOB_STARTS};
+use super::{BuilderQueueError, JOB_ASKED, JOB_STARTS};
 
 pub(super) fn open_kit(
     path: &Path,
@@ -24,6 +24,14 @@ pub(super) fn open_kit(
     );
     storage
         .open(&SchemaDeclaration::new("TesseraBuilderJobStarts", 1, vec![starts]))
+        .map_err(|err| BuilderQueueError::Kit(err.to_string()))?;
+    let asked = TableDeclaration::new(
+        JOB_ASKED,
+        vec![ColumnDeclaration::new("id", ColumnType::Text)],
+        vec!["id".into()],
+    );
+    storage
+        .open(&SchemaDeclaration::new("TesseraBuilderJobAsked", 1, vec![asked]))
         .map_err(|err| BuilderQueueError::Kit(err.to_string()))?;
     let kit = QueueKit::new(PersistenceKitBackend::new(storage.clone()));
     Ok((kit, storage.row_store()))

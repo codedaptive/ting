@@ -4,6 +4,7 @@ mod ask_first;
 mod ask_first_tests;
 mod builder_queue_ask;
 mod builder_queue_order_asked;
+mod builder_queue_persist_asked;
 mod builder_queue_stop_asking;
 mod builder_queue_requeue;
 #[cfg(test)]
@@ -68,6 +69,7 @@ mod maintenance_root;
 mod new_job_id;
 mod next_stamp;
 mod open_kit;
+const JOB_ASKED: &str = "builder_job_asked";
 const JOB_STARTS: &str = "builder_job_starts";
 mod orphan_faults;
 #[cfg(test)]

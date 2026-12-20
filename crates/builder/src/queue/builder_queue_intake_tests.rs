@@ -3,7 +3,24 @@ use queuekit::{QueueBackend, HLC};
 
 use super::kit_job::kit_job;
 use super::queue_test_support::{job, open_queue};
-use super::JobKind;
+use super::{BuilderQueue, JobKind};
+
+#[test]
+fn intake_after_restart_keeps_the_asked_job_ahead_until_it_starts() {
+    let (dir, clock, mut queue) = open_queue("intake-asked");
+    let older = queue.enqueue(JobKind::Sync, "/older", None, &[]).unwrap();
+    let newer = queue.enqueue(JobKind::Sync, "/newer", None, &[]).unwrap();
+    queue.ask("/newer", None);
+    queue.stop_asking("/newer", None);
+    drop(queue);
+
+    let mut reopened = BuilderQueue::open(&dir, clock.clone()).unwrap();
+    assert_eq!(reopened.lease_next().unwrap().id, newer);
+    drop(reopened);
+
+    let mut reclaimed = BuilderQueue::open(&dir, clock).unwrap();
+    assert_eq!(reclaimed.lease_next().unwrap().id, older);
+}
 
 #[test]
 fn claims_rows_in_stamp_order_coalescing_syncs_and_finishing_unreadable_rows() {
