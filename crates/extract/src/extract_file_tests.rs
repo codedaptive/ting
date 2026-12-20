@@ -37,6 +37,63 @@ fn a_small_go_file_gives_nodes_edges_and_references() {
 }
 
 #[test]
+fn swift_raw_strings_keep_the_method_inside_its_struct() {
+    let cases = [
+        (
+            "multiline_json",
+            r##"struct PassageTests {
+    func explicitFirst() {
+        let x = 1
+    }
+    private static let oracle = #"""
+    {"body":"# A\n\ntext"}
+    """#
+}
+"##,
+            "PassageTests",
+            "explicitFirst",
+        ),
+        ("single_line", "struct S {\n    func m() {}\n    let a = #\"a\"#\n}\n", "S", "m"),
+        ("empty", "struct S {\n    func m() {}\n    let e = #\"\"#\n}\n", "S", "m"),
+        (
+            "multiline_interpolation",
+            r##"struct S {
+    func m() {}
+    let x = 1
+    let s = #"""
+    a "# \#(x) b
+    """#
+}
+"##,
+            "S",
+            "m",
+        ),
+    ];
+    let mut failed = Vec::new();
+    for (label, source, owner_name, method_name) in cases {
+        let outcome = std::panic::catch_unwind(|| {
+            let result = extract_file("Example.swift", source, Language::Swift)
+                .unwrap_or_else(|error| panic!("{label}: extraction failed: {error:?}"));
+            let owner = result.nodes.iter().find(|node| node.name == owner_name && node.kind == NodeKind::Struct)
+                .unwrap_or_else(|| panic!("{label}: struct {owner_name} missing"));
+            let method = result.nodes.iter().find(|node| node.name == method_name)
+                .unwrap_or_else(|| panic!("{label}: method {method_name} missing"));
+            assert_eq!(method.kind, NodeKind::Method, "{label}: {method_name} kind");
+            assert!(
+                result.edges.iter().any(|edge| edge.kind == EdgeKind::Contains
+                    && edge.source == owner.id && edge.target == method.id),
+                "{label}: {owner_name} must contain {method_name}"
+            );
+        });
+        eprintln!("{label}: {}", if outcome.is_ok() { "PASS" } else { "FAIL" });
+        if outcome.is_err() {
+            failed.push(label);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
 fn a_language_the_kernel_does_not_handle_is_unsupported() {
     for language in TS_SIDE_LANGUAGES.iter().copied().chain([Language::Unknown]) {
         assert_eq!(extract_file("a.x", "x", language), Err(KernelError::Unsupported(language)));
