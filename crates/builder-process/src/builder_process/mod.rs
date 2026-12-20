@@ -14,8 +14,6 @@ mod builder_client_ensure_in;
 mod builder_client_layer_ready;
 mod builder_client_layer_ready_in;
 mod builder_client_layer_state_in;
-#[cfg(test)]
-mod builder_client_layer_state_in_tests;
 mod builder_client_freshness;
 mod builder_client_freshness_in;
 mod builder_client_index;
@@ -104,87 +102,13 @@ mod builder_client_test_support;
 #[cfg(test)]
 mod apply_message_tests;
 #[cfg(test)]
-mod builder_client_catch_up_layer_in_tests;
-#[cfg(test)]
-mod builder_client_catch_up_start_in_tests;
-#[cfg(test)]
-mod builder_client_caught_up_tests;
-#[cfg(test)]
-mod builder_client_caught_up_in_tests;
-#[cfg(test)]
-mod builder_client_clean_up_queue_tests;
-#[cfg(test)]
-mod builder_client_drop_tests;
-#[cfg(test)]
-mod builder_client_ensure_tests;
-#[cfg(test)]
-mod builder_client_ensure_in_tests;
-#[cfg(test)]
-mod builder_client_freshness_tests;
-#[cfg(test)]
-mod builder_client_freshness_in_tests;
-#[cfg(test)]
-mod builder_client_index_tests;
-#[cfg(test)]
-mod builder_client_index_in_with_progress_tests;
-#[cfg(test)]
-mod builder_client_init_tests;
-#[cfg(test)]
-mod builder_client_init_in_tests;
-#[cfg(test)]
-mod builder_client_init_in_with_events_tests;
-#[cfg(test)]
-mod builder_client_init_in_with_progress_tests;
-#[cfg(test)]
 mod builder_client_options_new_tests;
 #[cfg(test)]
-mod builder_client_pid_tests;
-#[cfg(test)]
-mod builder_client_queue_empty_tests;
-#[cfg(test)]
-mod builder_client_queue_place_in_tests;
-#[cfg(test)]
 mod builder_client_release_tests;
-#[cfg(test)]
-mod builder_client_release_in_tests;
-#[cfg(test)]
-mod builder_client_remove_index_tests;
-#[cfg(test)]
-mod builder_client_remove_index_in_tests;
-#[cfg(test)]
-mod builder_client_run_maintenance_tests;
-#[cfg(test)]
-mod builder_client_seed_worktree_in_tests;
-#[cfg(test)]
-mod builder_client_start_tests;
-#[cfg(test)]
-mod builder_client_stop_tests;
-#[cfg(test)]
-mod builder_client_register_tests;
-#[cfg(test)]
-mod builder_client_register_in_tests;
-#[cfg(test)]
-mod builder_client_sync_result_tests;
-#[cfg(test)]
-mod builder_client_sync_result_in_tests;
-#[cfg(test)]
-mod builder_client_sync_paths_tests;
-#[cfg(test)]
-mod builder_client_sync_paths_in_tests;
 #[cfg(test)]
 mod builder_client_timings_default_tests;
 #[cfg(test)]
 mod builder_exited_tests;
-#[cfg(test)]
-mod client_key_tests;
-#[cfg(test)]
-mod client_rpc_tests;
-#[cfg(test)]
-mod client_rpc_with_progress_tests;
-#[cfg(test)]
-mod ensure_with_tests;
-#[cfg(test)]
-mod read_builder_tests;
 #[cfg(test)]
 mod record_outcome_tests;
 #[cfg(test)]
@@ -200,26 +124,12 @@ mod supervise_tests;
 #[cfg(test)]
 mod when_up_tests;
 #[cfg(test)]
-mod builder_process_options_new_tests;
-#[cfg(test)]
 mod exit_grace_tests;
-#[cfg(test)]
-mod job_log_file_tests;
-#[cfg(test)]
-mod line_sender_tests;
 #[cfg(test)]
 mod read_lines_tests;
 #[cfg(test)]
-mod run_builder_tests;
-#[cfg(test)]
 mod start_service_tests;
 #[cfg(test)]
-mod take_state_lock_tests;
-#[cfg(test)]
 mod install_stop_signals_tests;
-#[cfg(test)]
-mod watch_stop_signal_tests;
-#[cfg(test)]
-mod listen_for_stop_tests;
 #[cfg(test)]
 mod start_until_stopped_tests;

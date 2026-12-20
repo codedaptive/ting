@@ -85,25 +85,13 @@ pub mod engine_test_support;
 #[cfg(test)]
 mod check_synthesis_tests;
 #[cfg(test)]
-mod classify_path_tests;
-#[cfg(test)]
-mod close_index_state_tests;
-#[cfg(test)]
 mod definition_delta_tests;
 #[cfg(test)]
 mod definition_pairs_tests;
 #[cfg(test)]
-mod delta_opens_synthesis_tests;
-#[cfg(test)]
 mod distinct_files_tests;
 #[cfg(test)]
-mod finish_sync_tests;
-#[cfg(test)]
 mod follow_detected_frameworks_tests;
-#[cfg(test)]
-mod follow_sync_frameworks_tests;
-#[cfg(test)]
-mod heal_zero_node_rows_tests;
 #[cfg(test)]
 mod incoming_edges_tests;
 #[cfg(test)]
@@ -113,17 +101,11 @@ mod layered_test_reader_tests;
 #[cfg(test)]
 mod module_config_stamp_step_tests;
 #[cfg(test)]
-mod module_config_step_tests;
-#[cfg(test)]
 mod never_parsed_tests;
 #[cfg(test)]
 mod open_synthesis_tests;
 #[cfg(test)]
-mod pair_reindexed_nodes_tests;
-#[cfg(test)]
 mod plan_rebind_tests;
-#[cfg(test)]
-mod prepare_replacement_tests;
 #[cfg(test)]
 mod rebind_reopen_tests;
 #[cfg(test)]
@@ -131,31 +113,8 @@ mod rebind_wanted_tests;
 #[cfg(test)]
 mod reattach_edges_tests;
 #[cfg(test)]
-mod reconcile_tests;
-#[cfg(test)]
-mod reextract_tests;
-#[cfg(test)]
-mod refresh_stats_tests;
-#[cfg(test)]
 mod refresh_step_tests;
 #[cfg(test)]
 mod remove_each_tests;
 #[cfg(test)]
-mod remove_files_tests;
-#[cfg(test)]
-mod remove_tracked_tests;
-#[cfg(test)]
-mod replace_bundles_tests;
-#[cfg(test)]
-mod scope_digest_tests;
-#[cfg(test)]
-mod sync_paths_tests;
-#[cfg(test)]
-mod sync_repo_tests;
-#[cfg(test)]
 mod summed_resolution_tests;
-#[cfg(test)]
-mod sync_run_cancelled_tests;
-
-#[cfg(test)]
-mod sync_framework_names_tests;

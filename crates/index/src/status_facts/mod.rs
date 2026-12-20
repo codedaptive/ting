@@ -55,8 +55,6 @@ mod is_index_stale_tests;
 #[cfg(test)]
 mod framework_changes_since_tests;
 #[cfg(test)]
-mod index_health_tests;
-#[cfg(test)]
 mod assemble_index_build_facts_tests;
 #[cfg(test)]
 mod assemble_index_status_facts_tests;

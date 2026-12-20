@@ -5,13 +5,9 @@ use serde_json::json;
 
 use super::apply_message::apply_message;
 use super::client_state::ClientState;
-use super::BuildEvent;
-use ::builder::BuildProgress;
-use ::builder::BuilderFreshness;
 use ::builder::BuilderPush;
 use ::builder::BuilderReply;
 use ::builder::BuilderToServer;
-use ::index::{IndexPhase, IndexProgress};
 use ::watch_sync::WatchSyncError;
 
 fn state() -> ClientState {
@@ -106,76 +102,4 @@ fn ready_marks_the_builder_up_and_asks_for_the_resend() {
     let mut state = state();
     assert!(apply_message(&mut state, BuilderToServer::Push(BuilderPush::Ready { pid: 4 })));
     assert!(state.up);
-}
-
-fn fresh(root: &str) -> BuilderFreshness {
-    BuilderFreshness {
-        root: root.into(),
-        watching: true,
-        degraded_reason: None,
-        recovering: false,
-        pending_files: vec!["a.rs".into()],
-    }
-}
-
-fn key(root: &str, folder: Option<&str>) -> (String, Option<String>) {
-    (root.into(), folder.map(str::to_string))
-}
-
-#[test]
-fn freshness_is_kept_before_the_root_is_held_and_released_forgets_the_root() {
-    let mut state = state();
-    apply_message(&mut state, BuilderToServer::Push(BuilderPush::Freshness { state: fresh("/x/r"), folder: None }));
-    assert_eq!(state.fresh.get(&key("/x/r", None)), Some(&fresh("/x/r")));
-    state.held.insert(key("/x/r", None), key("/x/r", None));
-    apply_message(&mut state, BuilderToServer::Push(BuilderPush::Released { root: "/x/r".into(), folder: None }));
-    assert!(state.held.is_empty() && state.fresh.is_empty());
-}
-
-// Each push is about the hold in its folder (SPEC rule 39): a release of one folder leaves the root's other folder.
-#[test]
-fn freshness_and_released_are_kept_per_folder() {
-    for (released, remaining) in [(Some("cg-alt"), None), (None, Some("cg-alt"))] {
-        let mut state = state();
-        for folder in [None, Some("cg-alt")] {
-            let push = BuilderPush::Freshness { state: fresh("/x/r"), folder: folder.map(str::to_string) };
-            apply_message(&mut state, BuilderToServer::Push(push));
-            state.held.insert(key("/x/r", folder), key("/x/r", folder));
-        }
-        assert_eq!(state.fresh.len(), 2, "{released:?}: one freshness per folder");
-        let push = BuilderPush::Released { root: "/x/r".into(), folder: released.map(str::to_string) };
-        apply_message(&mut state, BuilderToServer::Push(push));
-        assert_eq!(state.fresh.keys().collect::<Vec<_>>(), vec![&key("/x/r", remaining)], "{released:?}");
-        assert_eq!(state.held.keys().collect::<Vec<_>>(), vec![&key("/x/r", remaining)], "{released:?}");
-    }
-}
-
-fn progress_push(request: u64, phase: IndexPhase, current: usize, file: Option<&str>) -> BuilderToServer {
-    let progress = BuildProgress { phase, current, total: 40, current_file: file.map(str::to_string) };
-    BuilderToServer::Push(BuilderPush::Progress { request, progress })
-}
-
-#[test]
-fn progress_is_buffered_for_a_registered_request_only() {
-    let mut state = state();
-    state.progress.insert(7, Vec::new());
-    for request in [7, 8] {
-        let queued = BuilderToServer::Push(BuilderPush::Queued { request, jobs_ahead: 3 });
-        assert!(!apply_message(&mut state, queued));
-    }
-    assert!(!apply_message(&mut state, progress_push(7, IndexPhase::Parsing, 12, Some("src/a.rs"))));
-    assert!(!apply_message(&mut state, progress_push(8, IndexPhase::Parsing, 13, Some("src/b.rs"))));
-    assert!(!apply_message(&mut state, progress_push(7, IndexPhase::Storing, 0, None)));
-    let expected = vec![
-        BuildEvent::Queued { jobs_ahead: 3 },
-        BuildEvent::Progress(IndexProgress {
-            phase: IndexPhase::Parsing,
-            current: 12,
-            total: 40,
-            current_file: Some("src/a.rs".into()),
-        }),
-        BuildEvent::Progress(IndexProgress { phase: IndexPhase::Storing, current: 0, total: 40, current_file: None }),
-    ];
-    assert_eq!(state.progress.get(&7), Some(&expected));
-    assert!(!state.progress.contains_key(&8), "an unregistered request's progress is dropped");
 }

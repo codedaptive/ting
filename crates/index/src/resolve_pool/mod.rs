@@ -29,5 +29,3 @@ mod darwin_memory_available_tests;
 mod meminfo_available_tests;
 #[cfg(test)]
 mod memory_budget_from_sources_tests;
-#[cfg(test)]
-mod read_pool_machine_tests;

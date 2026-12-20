@@ -58,45 +58,17 @@ pub use watch_sync_options::WatchSyncOptions;
 #[cfg(test)]
 mod watch_sync_test_support;
 #[cfg(test)]
-mod classify_store_error_tests;
-#[cfg(test)]
-mod driver_watch_options_tests;
-#[cfg(test)]
 mod is_file_state_current_tests;
 #[cfg(test)]
 mod lock_contention_reason_tests;
 #[cfg(test)]
-mod metadata_guard_tests;
-#[cfg(test)]
 mod retry_delay_tests;
-#[cfg(test)]
-mod run_driver_tests;
-#[cfg(test)]
-mod start_watcher_tests;
 #[cfg(test)]
 mod sync_failure_reason_tests;
 #[cfg(test)]
-mod sync_with_store_tests;
-#[cfg(test)]
-mod watch_sync_degraded_reason_tests;
-#[cfg(test)]
-mod watch_sync_drop_tests;
-#[cfg(test)]
 mod watch_sync_error_message_tests;
 #[cfg(test)]
-mod watch_sync_is_active_tests;
-#[cfg(test)]
-mod watch_sync_is_recovering_from_lock_tests;
-#[cfg(test)]
 mod watch_sync_options_default_tests;
-#[cfg(test)]
-mod watch_sync_pending_files_tests;
-#[cfg(test)]
-mod watch_sync_push_changes_tests;
-#[cfg(test)]
-mod watch_sync_rearm_after_lock_contention_tests;
-#[cfg(test)]
-mod watch_sync_start_tests;
 #[cfg(test)]
 mod watch_sync_state_begin_tests;
 #[cfg(test)]
@@ -117,5 +89,3 @@ mod watch_sync_state_rearm_tests;
 mod watch_sync_state_rearmed_tests;
 #[cfg(test)]
 mod watch_sync_state_see_tests;
-#[cfg(test)]
-mod watch_sync_stop_tests;

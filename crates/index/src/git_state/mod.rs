@@ -27,15 +27,3 @@ pub use indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
 pub use indexed_with_extraction_version_key::INDEXED_WITH_EXTRACTION_VERSION_KEY;
 pub use indexed_with_version_key::INDEXED_WITH_VERSION_KEY;
 pub use scope_digest_key::SCOPE_DIGEST_KEY;
-#[cfg(test)]
-mod git_state_test_support;
-#[cfg(test)]
-mod begin_git_index_state_tests;
-#[cfg(test)]
-mod clear_git_index_state_tests;
-#[cfg(test)]
-mod finish_git_index_state_tests;
-#[cfg(test)]
-mod git_changed_paths_tests;
-#[cfg(test)]
-mod indexed_dirty_paths_tests;

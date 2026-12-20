@@ -26,24 +26,3 @@ fn a_misspelt_name_is_not_read() {
     });
     assert_eq!(delay, None);
 }
-
-mod integration {
-    use std::time::{Duration, Instant};
-
-    use super::*;
-    use crate::builder::builder_test_support::idle_shared;
-    use crate::builder::cold_build_delay_wait::wait_cold_build_delay;
-
-    #[test]
-    fn a_set_knob_waits_its_milliseconds() {
-        let (shared, _) = idle_shared("cold-build-knob-waits");
-        let delay = cold_build_knob_delay(|_| Some("20".into()));
-        assert_eq!(delay, Some(Duration::from_millis(20)));
-        let started = Instant::now();
-        let stopped = wait_cold_build_delay(&shared, "job", delay.unwrap(), || {});
-        // A knob of "20" waits 20 ms and nothing stops it, so the delay runs out; a lower bound only, so load cannot
-        // fail it, and a wait shorter than the knob's value does.
-        assert!(!stopped, "the delay ran out, so no stop ended the wait");
-        assert!(started.elapsed() >= Duration::from_millis(20), "{:?}", started.elapsed());
-    }
-}

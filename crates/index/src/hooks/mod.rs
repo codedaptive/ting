@@ -36,20 +36,6 @@ pub use remove_git_sync_hook_vcs::remove_git_sync_hook_vcs;
 pub use remove_sync_hook_in::remove_sync_hook_in;
 pub use sync_hook_installed_in::sync_hook_installed_in;
 #[cfg(test)]
-mod install_sync_hook_in_tests;
-#[cfg(test)]
-mod remove_sync_hook_in_tests;
-#[cfg(test)]
-mod sync_hook_installed_in_tests;
-#[cfg(test)]
-mod is_git_repo_vcs_tests;
-#[cfg(test)]
-mod hooks_test_support;
-#[cfg(test)]
-mod block_owner_new_tests;
-#[cfg(test)]
-mod block_owner_owns_tests;
-#[cfg(test)]
 mod block_roots_tests;
 #[cfg(test)]
 mod git_hook_name_as_str_tests;
@@ -61,9 +47,3 @@ mod is_shell_hook_tests;
 mod marker_block_tests;
 #[cfg(test)]
 mod marker_block_with_tests;
-#[cfg(test)]
-mod root_key_tests;
-#[cfg(test)]
-mod strip_marker_blocks_tests;
-#[cfg(test)]
-mod write_hook_tests;

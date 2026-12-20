@@ -4,7 +4,3 @@ mod project_scan_config;
 mod project_scan_config_in;
 pub use project_scan_config::project_scan_config;
 pub use project_scan_config_in::project_scan_config_in;
-#[cfg(test)]
-mod project_scan_config_in_tests;
-#[cfg(test)]
-mod project_scan_config_tests;

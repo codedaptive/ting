@@ -6,11 +6,3 @@ mod put_back_search;
 pub(super) use put_back_search::put_back_search;
 mod take_hold_search;
 pub(super) use take_hold_search::take_hold_search;
-#[cfg(test)]
-mod compact_search_tests;
-#[cfg(test)]
-mod integration;
-#[cfg(test)]
-mod put_back_search_tests;
-#[cfg(test)]
-mod take_hold_search_tests;

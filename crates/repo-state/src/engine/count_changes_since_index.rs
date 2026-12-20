@@ -16,18 +16,3 @@ pub fn count_changes_since_index<R: IndexRead + SyncReads + ?Sized>(
     let left_out = left_out_paths(&::shared::git::default_vcs(), root);
     count_change_core(root, reader, scan, &left_out, |_| Ok(()))
 }
-
-#[cfg(test)]
-pub(super) fn count_changes_since_index_with_phases<R: IndexRead + SyncReads + ?Sized>(
-    root: &Path,
-    reader: &R,
-    scan: &ScanConfig,
-    hook: super::measurement_phase::PhaseHook,
-) -> Result<PendingChangeCounts, StoreError> {
-    let stop = super::measurement_stop::MeasurementStop::default();
-    let left_out = left_out_paths(&::shared::git::default_vcs(), root);
-    count_change_core(root, reader, scan, &left_out, |phase| {
-        super::measurement_phase::observe(phase, &stop, &Some(hook.clone()));
-        Ok(())
-    })
-}

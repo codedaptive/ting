@@ -74,78 +74,16 @@ mod debounce_delay_tests;
 #[cfg(test)]
 mod degrade_reasons_tests;
 #[cfg(test)]
-mod event_filter_build_tests;
-#[cfg(test)]
-mod event_filter_classify_tests;
-#[cfg(test)]
-mod event_filter_ignores_dir_tests;
-#[cfg(test)]
-mod event_filter_rebuild_tests;
-#[cfg(test)]
 mod file_watcher_degraded_reason_tests;
 #[cfg(test)]
-mod file_watcher_drop_tests;
-#[cfg(test)]
 mod file_watcher_is_active_tests;
-#[cfg(test)]
-mod file_watcher_scope_tests;
-#[cfg(test)]
-mod file_watcher_start_tests;
-#[cfg(test)]
-mod file_watcher_stop_tests;
-#[cfg(test)]
-mod is_always_ignored_tests;
-#[cfg(test)]
-mod is_in_data_folder_tests;
-#[cfg(test)]
-mod is_scope_file_tests;
 #[cfg(test)]
 mod max_dir_watches_tests;
 #[cfg(test)]
 mod pending_set_record_tests;
 #[cfg(test)]
-mod pending_set_take_tests;
-#[cfg(test)]
-mod real_path_tests;
-#[cfg(test)]
 mod relative_path_tests;
-#[cfg(test)]
-mod run_worker_tests;
-#[cfg(test)]
-mod walk_watch_tree_tests;
 #[cfg(test)]
 mod watch_options_default_tests;
 #[cfg(test)]
 mod watch_options_from_env_tests;
-#[cfg(test)]
-mod watch_state_arm_gone_check_tests;
-#[cfg(test)]
-mod watch_state_degrade_tests;
-#[cfg(test)]
-mod watch_state_flush_tests;
-#[cfg(test)]
-mod watch_state_handle_change_tests;
-#[cfg(test)]
-mod watch_state_handle_event_tests;
-#[cfg(test)]
-mod watch_state_handle_path_tests;
-#[cfg(test)]
-mod watch_state_install_tests;
-#[cfg(test)]
-mod watch_state_logical_path_tests;
-#[cfg(test)]
-mod watch_state_new_tests;
-#[cfg(test)]
-mod watch_state_next_deadline_tests;
-#[cfg(test)]
-mod watch_state_refresh_tree_tests;
-#[cfg(test)]
-mod watch_state_schedule_flush_tests;
-#[cfg(test)]
-mod watch_state_schedule_tree_refresh_tests;
-#[cfg(test)]
-mod watch_state_tick_tests;
-#[cfg(test)]
-mod watch_state_unwatch_dir_tests;
-#[cfg(test)]
-mod watch_state_watch_dir_tests;

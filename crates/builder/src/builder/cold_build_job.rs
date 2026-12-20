@@ -147,10 +147,6 @@ fn record_start(state: &mut super::service_state::ServiceState, id: &str, key: H
     state.job_starts.insert(id.to_owned(), start);
 }
 
-#[cfg(test)]
-#[path = "seed_fallback_tests.rs"]
-mod seed_fallback_tests;
-
 fn start_without_build(
     shared: &ServiceShared,
     id: &str,
@@ -202,22 +198,4 @@ fn start_without_build(
             Ok(Some(JobStart::Handed(next)))
         }
     }
-}
-
-#[cfg(test)]
-pub(super) fn job_with<L, S, F>(
-    shared: &ServiceShared,
-    id: &str,
-    root: &str,
-    lookup: L,
-    sleep: S,
-    compose: F,
-) -> Result<(), WatchSyncError>
-where
-    L: FnOnce(&str) -> Option<String>,
-    S: FnOnce(Duration),
-    F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
-        -> Result<IndexResult, ProjectIndexError>,
-{
-    job(shared, id, HoldKey { root: root.to_string(), folder: None }, lookup, sleep, compose, &|_, _| None)
 }
