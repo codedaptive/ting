@@ -1,4 +1,5 @@
-use crate::index_support::{format_number, index_result_from_build_answer, log_line, print_index_result, LogStyle};
+use ::tool_support::text::comma_count;
+use crate::index_support::{index_result_from_build_answer, log_line, print_index_result, LogStyle};
 use ::builder::BuildAnswer;
 use ::cli_support::{ClackLevel, Glyphs};
 use ::source_files::{add_include_ignored_patterns, include_ignored_pattern_for, PROJECT_CONFIG_FILENAME};
@@ -14,9 +15,9 @@ pub(crate) fn offer_for_repos(
 ) -> io::Result<Option<BuildAnswer>> {
     let line = |level: ClackLevel, message: &str, out: &mut dyn Write| log_line(style, level, message, g, out);
     let one = repos.len() == 1;
-    let count = format_number(repos.len());
+    let count = comma_count(repos.len());
     let names = repos.iter().take(SHOWN).map(|r| r.strip_suffix('/').unwrap_or(r)).collect::<Vec<_>>().join(", ");
-    let extra = if repos.len() > SHOWN { format!(" (+{} more)", format_number(repos.len() - SHOWN)) } else { String::new() };
+    let extra = if repos.len() > SHOWN { format!(" (+{} more)", comma_count(repos.len() - SHOWN)) } else { String::new() };
     let (what, were) = if one {
         ("a nested git repository".to_string(), "it was")
     } else {
@@ -40,7 +41,7 @@ pub(crate) fn offer_for_repos(
     };
     let entries = if added == 1 { "entry" } else { "entries" };
     line(ClackLevel::Success,
-        &format!("Added {} {entries} to {PROJECT_CONFIG_FILENAME} {} re-indexing…", format_number(added), g.dash), out)?;
+        &format!("Added {} {entries} to {PROJECT_CONFIG_FILENAME} {} re-indexing…", comma_count(added), g.dash), out)?;
     let Some(build) = reindex(out)? else {
         return Ok(None);
     };

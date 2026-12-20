@@ -361,7 +361,7 @@ mod integration {
         assert_eq!(value["indexJob"], "rebuildingOrRemoving");
         assert_eq!(value["completeness"], serde_json::json!({
             "complete": false,
-            "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]
+            "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish, and a sync is finishing it"}]
         }));
         assert!(value.get("reasons").is_none());
     }

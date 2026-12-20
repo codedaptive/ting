@@ -1,13 +1,9 @@
-//! Plain timestamped progress, using only sync-owned progress fields.
-
-use super::format_number;
+use ::tool_support::text::comma_count;
 use ::cli_support::Glyphs;
 use ::index::IndexPhase;
 use ::index::IndexProgress;
 use std::io::{self, Write};
 
-/// Reports phase transitions, five-percentage-point steps, and bounded scanning counts.
-/// `state` belongs to one index run, and `elapsed` is seconds since that run began.
 pub(crate) fn verbose_progress(
     state: &mut (Option<IndexPhase>, i64), elapsed: f64, p: &IndexProgress,
     g: &Glyphs, out: &mut dyn Write,
@@ -19,7 +15,7 @@ pub(crate) fn verbose_progress(
     if p.total > 0 {
         report_percentage(&mut state.1, elapsed, p, g, out)?;
     } else if p.current > 0 && (p.current % 1000 == 0 || p.current == 1) {
-        writeln!(out, "[{elapsed:.1}s]   {} files found", format_number(p.current))?;
+        writeln!(out, "[{elapsed:.1}s]   {} files found", comma_count(p.current))?;
     }
     Ok(())
 }
