@@ -24,7 +24,6 @@ mod delete_merged_edges;
 mod delete_rows_with_ids;
 mod drop_merged_file;
 mod encode;
-mod every_reference_kind;
 pub(in crate::database) mod counts_at;
 pub(in crate::database) mod failed_parse_count_at;
 pub(in crate::database) mod failed_references_base;
@@ -115,6 +114,7 @@ mod layered_edge_reads;
 mod layered_edge_writes;
 mod layered_failed_references_by_full_name_unpaired;
 mod layered_failed_references_by_tail_unpaired;
+mod layered_failed_references_unpaired;
 mod layered_failed_retryable_candidates;
 mod layered_failed_references_from_nodes;
 mod layered_failed_references_named;
@@ -269,8 +269,6 @@ mod drop_merged_file_tests;
 #[cfg(test)]
 mod encode_tests;
 #[cfg(test)]
-mod every_reference_kind_tests;
-#[cfg(test)]
 mod failed_references_base_tests;
 #[cfg(test)]
 mod hide_base_edge_tests;
@@ -314,6 +312,8 @@ mod layered_failed_references_with_full_name_tests;
 mod layered_failed_references_from_nodes_tests;
 #[cfg(test)]
 mod layered_failed_references_by_tail_unpaired_tests;
+#[cfg(test)]
+mod layered_failed_references_unpaired_tests;
 #[cfg(test)]
 mod layered_failed_retryable_candidates_tests;
 #[cfg(test)]
