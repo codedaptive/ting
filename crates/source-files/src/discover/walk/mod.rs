@@ -1,7 +1,3 @@
-//! Discovery without git: the directory walk, the files `include` forces in, and discovery's path helpers, among
-//! them `root_relative_path`, which reads a caller's path for `would_index_all`. `is_index_folder` is
-//! public (sync's watcher uses the same rule); the rest are discovery-internal.
-
 mod collect_included_files;
 mod count_unheld_ignored;
 mod has_git_or_index_part;
@@ -14,7 +10,7 @@ mod root_relative_path;
 mod scan_directory_walk;
 mod unique_paths;
 mod unique_paths_insert;
-pub(in crate::discover) use collect_included_files::collect_included_files;
+pub use collect_included_files::collect_included_files;
 pub(in crate::discover) use count_unheld_ignored::count_unheld_ignored;
 pub(in crate::discover) use has_git_or_index_part::has_git_or_index_part;
 pub(in crate::discover) use include_static_roots::include_static_roots;
