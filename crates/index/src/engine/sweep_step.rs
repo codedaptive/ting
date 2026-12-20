@@ -1,5 +1,3 @@
-//! `sweep_step`: after a sync's first resolution pass and rebind, resolve every reference still pending.
-
 use super::summed_resolution::summed_resolution;
 use super::sync_run::SyncRun;
 use crate::resolve_step;
@@ -16,7 +14,7 @@ pub(super) fn sweep_step(run: &SyncRun, result: &mut IndexResult, progress: &mut
         Ok(0) => {}
         Ok(_) => {
             let first_ms = result.timings.resolve_ms;
-            let second = resolve_step(run.store, run.root, run.options, result, progress);
+            let second = resolve_step(run.store, run.root, run.options, result, progress, &|| run.cancelled());
             result.timings.resolve_ms += first_ms;
             result.resolution = match (&result.resolution, second) {
                 (ResolutionOutcome::Ran(first), ResolutionOutcome::Ran(second)) => {

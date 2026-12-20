@@ -42,6 +42,12 @@ mod layer_candidates;
 #[cfg(test)]
 mod layer_candidates_tests;
 mod layer_count_changes;
+mod layer_finish_due;
+#[cfg(test)]
+mod layer_finish_due_tests;
+mod stop_requested;
+#[cfg(test)]
+mod stop_requested_tests;
 #[cfg(test)]
 mod layer_count_changes_tests;
 mod layer_path_after;

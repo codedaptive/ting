@@ -57,9 +57,8 @@ mod integration {
         let mut bare = index_repo(&root, &reference, &IndexOptions { resolve: false, ..options.clone() },
             &mut NoSearchSink, &mut |_| {}, None).unwrap();
         assert!(bare.success, "{bare:?}");
-        let outcome = resolve_step(&reference, &root, &options, &mut bare, &mut |_| {});
+        let outcome = resolve_step(&reference, &root, &options, &mut bare, &mut |_| {}, &|| false);
         assert!(matches!(outcome, ResolutionOutcome::Ran(_)), "{outcome:?}");
-        // Resolution off skips synthesis, so this is the reference build's only synthesis pass.
         synthesize_store(&reference, &StoreContext::new(&reference, &root)).unwrap();
 
         let (edges, references) = graph(&actual);

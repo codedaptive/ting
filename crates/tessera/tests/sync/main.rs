@@ -88,6 +88,7 @@ mod not_indexed_counts;
 mod overlay_changes;
 mod overlay_engine;
 mod overlay_layer_synthesis;
+mod overlay_resolution_stop;
 mod overlay_return_to_base;
 mod overlay_stack;
 mod overlay_wire;

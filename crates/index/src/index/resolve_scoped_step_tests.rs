@@ -36,9 +36,22 @@ mod integration {
 
     /// Runs the step with resolution on and returns the references it tried.
     fn tried(store: &Store, root: &TestDir, result: &mut IndexResult, files: Option<&[String]>) -> usize {
-        let outcome = resolve_scoped_step(store, root, &IndexOptions::default(), result, &mut |_| {}, files);
+        let outcome = resolve_scoped_step(store, root, &IndexOptions::default(), result, &mut |_| {}, files, &|| false);
         let ResolutionOutcome::Ran(run) = outcome else { panic!("did not run: {outcome:?}") };
         run.stats.total
+    }
+
+    #[test]
+    fn rit_stop_before_resolution_leaves_pending_references() {
+        for (cancelled, stop) in [(false, true), (true, false)] {
+            let (root, store, mut result) = pending("scoped-step-stop");
+            result.cancelled = cancelled;
+            let outcome = resolve_scoped_step(
+                &store, &root, &IndexOptions::default(), &mut result, &mut |_| {}, None, &|| stop,
+            );
+            assert!(matches!(outcome, ResolutionOutcome::NotRun { .. }), "stop={stop}");
+            assert_eq!((left(&store, "a.ts"), left(&store, "b.ts")), (3, 3), "stop={stop}");
+        }
     }
 
     #[test]
