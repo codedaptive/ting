@@ -35,6 +35,27 @@ mod integration {
 }
 
 #[test]
+fn preserves_non_socket_candidates_and_binds_the_fallback() {
+    let tmp = TempDir::new("bind");
+    let file = tmp.join("file");
+    let link = tmp.join("link");
+    let dir = tmp.join("dir");
+    let stale = tmp.join("stale");
+    let fallback = tmp.join("b.sock");
+    std::fs::write(&file, "keep").unwrap();
+    drop(UnixListener::bind(&stale).unwrap());
+    std::os::unix::fs::symlink(stale, &link).unwrap();
+    std::fs::create_dir(&dir).unwrap();
+    let (_listener, bound) = bind_first_usable_socket(&[
+        file.clone(), link.clone(), dir.clone(), fallback.clone(),
+    ]).unwrap();
+    assert!(file.is_file());
+    assert!(link.is_symlink());
+    assert!(dir.is_dir());
+    assert_eq!(bound, fallback);
+}
+
+#[test]
 fn moves_past_a_path_that_cannot_hold_a_socket() {
     let tmp = TempDir::new("rel");
     let unusable = tmp.join("no/such/dir/a.sock");

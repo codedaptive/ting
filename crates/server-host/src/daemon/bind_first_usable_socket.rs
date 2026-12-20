@@ -11,7 +11,16 @@ pub fn bind_first_usable_socket(
         match crate::local_ipc::LocalStream::connect(path) {
             Ok(_) => return Err(ErrorKind::AddrInUse.into()),
             Err(e) if e.kind() == ErrorKind::ConnectionRefused || e.raw_os_error() == Some(libc::ENOTSOCK) => {
-                let _ = std::fs::remove_file(path);
+                use std::os::unix::fs::FileTypeExt;
+                if std::fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_socket()) {
+                    let _ = std::fs::remove_file(path);
+                } else {
+                    if let Some(next) = candidates.get(i + 1) {
+                        relocating(path, next, &e);
+                    }
+                    last = e;
+                    continue;
+                }
             }
             Err(_) => {}
         }
