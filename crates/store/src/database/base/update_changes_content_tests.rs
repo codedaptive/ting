@@ -16,12 +16,12 @@ fn values(columns: &[&str]) -> BTreeMap<String, TypedValue> {
 fn a_files_update_of_only_stat_columns_is_not_a_change() {
     assert!(!update_changes_content("files", &values(&["size"])));
     assert!(!update_changes_content("files", &values(&["modified_at"])));
-    assert!(!update_changes_content("files", &values(&["size", "modified_at"])));
+    assert!(!update_changes_content("files", &values(&["indexed_at"])));
+    assert!(!update_changes_content("files", &values(&["size", "modified_at", "indexed_at"])));
 }
 
 #[test]
 fn a_files_update_touching_another_column_is_a_change() {
-    assert!(update_changes_content("files", &values(&["indexed_at"])));
     assert!(update_changes_content("files", &values(&["size", "content_hash"])));
 }
 

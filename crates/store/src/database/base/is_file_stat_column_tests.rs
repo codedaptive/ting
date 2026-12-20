@@ -1,17 +1,21 @@
 // codechi:test zut
-//! `is_file_stat_column`: only `size` and `modified_at` are stat columns.
 
 use crate::database::base::is_file_stat_column::is_file_stat_column;
 
 #[test]
-fn size_and_modified_at_are_stat_columns() {
-    assert!(is_file_stat_column("size"));
-    assert!(is_file_stat_column("modified_at"));
-}
-
-#[test]
-fn every_other_files_column_is_not() {
-    for column in ["path", "content_hash", "language", "indexed_at", "node_count", "errors", "generated"] {
-        assert!(!is_file_stat_column(column), "{column}");
+fn is_file_stat_column_by_column() {
+    let cases = [
+        ("size", true),
+        ("modified_at", true),
+        ("indexed_at", true),
+        ("path", false),
+        ("content_hash", false),
+        ("language", false),
+        ("node_count", false),
+        ("errors", false),
+        ("generated", false),
+    ];
+    for (column, expected) in cases {
+        assert_eq!(is_file_stat_column(column), expected, "{column}");
     }
 }
