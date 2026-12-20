@@ -34,11 +34,11 @@ mod integration {
 
     #[test]
     fn zit_query_carries_incomplete_index_alone_from_an_unfinished_index_and_nothing_from_a_finished_one() {
-        let missing = "May be missing edges: the index's last build or sync did not finish\n";
+        let missing = "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n";
         let rows: [(&str, bool, bool, &str); 4] = [
             ("unfinished", false, false, missing),
             ("finished: no completeness line and never Complete.", true, false, ""),
-            ("unfinished and stale", false, true, "May be missing edges: the index's last build or sync did not finish\nStale: src/a.rs\n"),
+            ("unfinished and stale", false, true, "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\nStale: src/a.rs\n"),
             ("finished and stale", true, true, "Stale: src/a.rs\n"),
         ];
         for (name, finished, stale, end) in rows {
@@ -46,7 +46,7 @@ mod integration {
             let hits = "\nSearch Results for \"alpha\":\n\nfunction    alpha\n  src/a.rs:1\n\n";
             assert_eq!(text, format!("{hits}{end}Index: no revision write {count}\n"), "{name}");
         }
-        let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]});
+        let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish, and a sync is finishing it"}]});
         let json_rows: [(&str, bool, bool, &[&str]); 4] = [
             ("unfinished", false, false, &["results", "completeness", "indexState"]),
             ("finished", true, false, &["results", "indexState"]),

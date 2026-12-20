@@ -8,7 +8,7 @@ use ::cli_support::{Answered, Glyphs};
 use ::server_core::projects::ProjectHandle;
 use ::shared::FileRecord;
 use ::store::StateRead;
-use ::tool_support::completeness::{stale_files, state_completeness, used_records};
+use ::tool_support::completeness::{stale_files, state_completeness_waiting, used_records};
 use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
@@ -33,14 +33,24 @@ pub(super) fn callees_answer(
     });
     let read = match read {
         Ok(read) => read,
-        Err(error) => return answer_stale_layer(stale_layer_read(project, false), json, &error, out),
+        Err(error) => {
+            let guidance = stale_layer_read(project, false);
+            let waiting = guidance.as_ref().map_or(0, |read| project.waiting_for_read(read));
+            return answer_stale_layer(guidance, waiting, json, &error, out);
+        }
     };
     let (found, used, states) = match read {
         StateRead::Read { value: (found, used), states } => (found, used, states),
-        StateRead::Unsettled { states } => return unsettled_answer(&states, json, out).map(Answered::from),
+        StateRead::Unsettled { states } => {
+            return unsettled_answer(&states, project.waiting_references(&states), json, out).map(Answered::from);
+        }
     };
     let stale = stale_files(ProjectHandle::root(project), &used);
-    let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
+    let members = state_members(
+        state_completeness_waiting(&states, project.waiting_references(&states)).as_ref(),
+        &states,
+        &stale,
+    );
     let answer = match found {
         Ok(answer) => answer,
         Err(names) => {

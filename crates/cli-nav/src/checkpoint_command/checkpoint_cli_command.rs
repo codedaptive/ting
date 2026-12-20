@@ -90,7 +90,8 @@ fn print_answer(
             return write_building_answer(&call.index_root, place, args.json, out).unwrap_or(1);
         }
     };
-    let code = print_checkpoint(&read, args, out, err).unwrap_or_else(|message| failed(glyphs, err, &message));
+    let code = print_checkpoint(&read, project.waiting_for_read(&read), args, out, err)
+        .unwrap_or_else(|message| failed(glyphs, err, &message));
     if let Some(settled) = settled {
         let cap = resolve_fresh_settle_timeout_ms(call.request.env.get("CCTING_FRESH_SETTLE_TIMEOUT_MS").map(String::as_str));
         settle_fresh_sync(settled, cap, err);
