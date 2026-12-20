@@ -1,34 +1,19 @@
-//! `write_grep_answer`: a grep answer read in one state of the index to the streams and the exit code (fork
-//! grep-command.ts `runGrepCommand`, the result and its catch, plus the lines of SPEC-ting-server rules 53, 54 and 56).
-
 use ::cli_support::write_partial_index_sign;
 use ::store::{LayerState, StateRead};
 use ::tool_grep::grep::format::{format_grep_result, grep_result_json, zero_hit_note};
 use ::tool_grep::grep::result::GrepResult;
 use ::tool_support::completeness::{
-    completeness_line, index_state_line, stale_file_lines, state_completeness,
+    completeness_line, index_state_line, stale_file_lines, state_completeness_waiting,
     unsettled_completeness,
 };
-use ::tool_support::handlers::{one_state_json, OneStateAnswer};
+use ::tool_support::handlers::{one_state_json_with_folder, OneStateAnswer};
 use ::tool_support::text_search::GrepError;
 use std::io::Write;
 
-/// The answer of `read`, the search run in one state of the index, with `stale` the used files that differ on disk.
-/// Hits: the formatted result on `out`, a blank line, the completeness line when the index the state read shows is
-/// incomplete or unrecorded (`incomplete-index` alone; never `Complete.`), a `Stale:` line per stale file, then the
-/// `Index:` lines of the state read. Zero hits: the note on `err`, a blank line, then the same lines; `out` empty.
-/// `--json`: the result as JSON on `out`, zero hits included, with `completeness` (only from such an index),
-/// `indexState` and (when any) `staleFiles` as its last members, in that order (SPEC-ting-server rules 53 and
-/// 56). An unsettled
-/// read (every try saw a write) is cut short: the `cut-short` completeness line, with `incomplete-index` added from
-/// the last states seen when a layer is not complete, and the last `Index:` lines, or in JSON (`unsettled_json`) an
-/// object of the `cut-short` `completeness` alone and `indexState`. Each is exit 0, and when `partial` carries the
-/// partial-index sign after the whole answer through `write_partial_index_sign`: the JSON's on `err`, the hits' and the unsettled
-/// text's on `out`, the note's on `err`. An error is one `✗` line on `err`, exit 1, with no lines and no sign. A failed
-/// write is not reported: the exit code says how the search went.
 pub(crate) fn write_grep_answer(
     read: StateRead<Result<GrepResult, GrepError>>,
     stale: &[String],
+    waiting: usize,
     pattern: &str,
     json: bool,
     partial: bool,
@@ -46,10 +31,8 @@ pub(crate) fn write_grep_answer(
             value: Ok(result),
             states,
         } if json => {
-            // `one_state_json` gives the rule 56 completeness (`incomplete-index` alone) to an answer that has none.
-            let body = grep_result_json(&result);
             let answer = OneStateAnswer::Answer {
-                body,
+                body: grep_result_json(&result),
                 tail: String::new(),
                 completeness: None,
                 used: Vec::new(),
@@ -61,6 +44,7 @@ pub(crate) fn write_grep_answer(
                         states,
                     },
                     stale,
+                    waiting,
                 ),
                 false,
             )
@@ -72,7 +56,7 @@ pub(crate) fn write_grep_answer(
             format!(
                 "{}\n\n{}",
                 zero_hit_note(&result),
-                state_lines(stale, &states)
+                state_lines(stale, &states, waiting)
             ),
             true,
         ),
@@ -83,16 +67,16 @@ pub(crate) fn write_grep_answer(
             format!(
                 "{}\n{}",
                 format_grep_result(&result),
-                state_lines(stale, &states)
+                state_lines(stale, &states, waiting)
             ),
             false,
         ),
         StateRead::Unsettled { states } if json => {
-            (json_text(StateRead::Unsettled { states }, stale), false)
+            (json_text(StateRead::Unsettled { states }, stale, waiting), false)
         }
         StateRead::Unsettled { states } => {
             let mut completeness = unsettled_completeness();
-            completeness.add_state(&states, &[]);
+            completeness.add_state_waiting(&states, &[], waiting);
             (
                 format!("{}\n{}\n", completeness_line(&completeness), index_state_line(&states)),
                 false,
@@ -102,8 +86,6 @@ pub(crate) fn write_grep_answer(
     if on_err {
         let _ = err.write_all(text.as_bytes());
         if partial {
-            // The note's stream is `err`, so it is the writer's answer stream; text mode never writes the
-            // writer's own `err`.
             let _ = write_partial_index_sign(&text, false, err, &mut std::io::sink());
         }
         return 0;
@@ -115,10 +97,8 @@ pub(crate) fn write_grep_answer(
     0
 }
 
-/// The completeness line of `states` (none from a complete index), the `Stale:` lines of `stale` (none when it is
-/// empty) and the `Index:` lines of `states`, each ending in "\n".
-fn state_lines(stale: &[String], states: &[LayerState]) -> String {
-    let line = state_completeness(states)
+fn state_lines(stale: &[String], states: &[LayerState], waiting: usize) -> String {
+    let line = state_completeness_waiting(states, waiting)
         .map(|c| format!("{}\n", completeness_line(&c)))
         .unwrap_or_default();
     let stale_lines = match stale {
@@ -128,9 +108,8 @@ fn state_lines(stale: &[String], states: &[LayerState]) -> String {
     format!("{line}{stale_lines}{}\n", index_state_line(states))
 }
 
-/// The one-state JSON answer of `read` (`one_state_json`) as one document ending in "\n".
-fn json_text(read: StateRead<OneStateAnswer>, stale: &[String]) -> String {
-    let texts: String = one_state_json(read, stale)
+fn json_text(read: StateRead<OneStateAnswer>, stale: &[String], waiting: usize) -> String {
+    let texts: String = one_state_json_with_folder(read, stale, None, waiting)
         .content
         .into_iter()
         .map(|item| item.text)
