@@ -128,3 +128,76 @@ fn write(store: &Store, nodes: &[Node]) {
     };
     store.write_batch(&batch).expect("write a file's rows");
 }
+
+#[test]
+fn zit_a_two_layer_view_scores_as_one_index_over_the_same_tree() {
+    use ::store::location::database_path;
+    use ::store::{FileWrites, LayeredStore};
+    use ::tool_support::project::IndexedProject;
+    use crate::project::file;
+
+    let dir = TempDir::new("merged-search-totals");
+    let base = dir.path.join("base");
+    let overlay = dir.path.join("overlay");
+    let synced = dir.path.join("synced");
+    std::fs::create_dir_all(&overlay).unwrap();
+
+    let mut retained = sym("retained", NodeKind::Function, "alpha", "alpha", "kept.ts");
+    retained.docstring = Some("quartz".into());
+    let mut added = sym("added", NodeKind::Function, "beta", "beta", "changed.ts");
+    added.docstring = Some("quartz one two three four five six seven eight nine ten".into());
+    let mut base_nodes = vec![
+        retained.clone(),
+        sym("old", NodeKind::Function, "old", "old", "changed.ts"),
+    ];
+    for n in 0..40 {
+        let mut node = sym(&format!("removed-{n}"), NodeKind::Function, "filler", "filler", "deleted.ts");
+        node.docstring = Some("many tokens in this discarded document to change the corpus length".into());
+        base_nodes.push(node);
+    }
+    let final_nodes = vec![retained, added.clone()];
+    for (root, nodes, files) in [
+        (&base, &base_nodes, vec![file("kept.ts"), file("changed.ts"), file("deleted.ts")]),
+        (&synced, &final_nodes, vec![file("kept.ts"), file("changed.ts")]),
+    ] {
+        let db = database_path(root);
+        let store = Store::open_writer(&db).unwrap();
+        write(&store, nodes);
+        store.write_batch(&StoreBatch { nodes: &[], edges: &[], references: &[], files: &files }).unwrap();
+        store.close().unwrap();
+        let mut search = SearchWriter::open(&db).unwrap();
+        search.rebuild(nodes).unwrap();
+        let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
+        search.stamp_content_revision(revision).unwrap();
+    }
+
+    let mut changed = file("changed.ts");
+    changed.content_hash = "changed-overlay".into();
+    let layer = LayeredStore::create(
+        &database_path(&overlay),
+        Box::new(Store::open_reader(&database_path(&base)).unwrap()),
+    ).unwrap();
+    layer.replace_file_rows(
+        &["changed.ts"],
+        &StoreBatch { nodes: &[added], edges: &[], references: &[], files: &[changed] },
+    ).unwrap();
+    layer.delete_file_rows("deleted.ts").unwrap();
+    drop(layer);
+
+    let view = IndexedProject::open_overlay(&overlay, &[base]).unwrap();
+    let oracle = IndexedProject::open(&synced).unwrap();
+    let actual = view.context_search_nodes("quartz", &[], 10).unwrap();
+    let expected = oracle.context_search_nodes("quartz", &[], 10).unwrap();
+    assert_eq!(expected.len(), 2);
+    assert_eq!(
+        actual.iter().map(|hit| &hit.node.id).collect::<Vec<_>>(),
+        expected.iter().map(|hit| &hit.node.id).collect::<Vec<_>>()
+    );
+    for (actual, expected) in actual.iter().zip(&expected) {
+        assert!(
+            (actual.score - expected.score).abs() <= 1e-9,
+            "{}: overlay score {} != single-index score {}",
+            actual.node.id, actual.score, expected.score
+        );
+    }
+}
