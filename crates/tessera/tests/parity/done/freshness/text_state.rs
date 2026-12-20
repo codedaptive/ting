@@ -1,8 +1,7 @@
 //! The state a text answer names in its foot (SPEC-ting-server rule 53).
 use super::{IndexLayer, NamedState, RawAnswer};
 
-/// Rule 46's plain words for `incomplete-index`.
-const INCOMPLETE: &str = "the index's last build or sync did not finish";
+const INCOMPLETE: &str = "the index's last build or sync did not finish, and a sync is finishing it";
 /// The words of the `cut-short` reason an unsettled read gives (rule 54), as the product names its limit:
 /// `cut short by the index changing during all 3 reads`.
 const UNSETTLED: &str = "cut short by the index changing";
