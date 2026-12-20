@@ -13,6 +13,7 @@ impl LayeredStore {
         &self,
         shadow: &Arc<ShadowedReads>,
     ) -> Result<(Vec<Edge>, Vec<Edge>), StoreError> {
+        self.clear_caches_on_reconnect();
         let Some(key) = self.shadow_cache.key_of(shadow) else {
             return self.collect_hidden_edges(shadow);
         };

@@ -3,6 +3,13 @@ mod patched_shadow;
 mod write_copying_references;
 mod patching_shadow;
 mod write_patching_shadow;
+mod shadow_delta;
+mod shadow_delta_rebuild_in_place;
+mod shadow_delta_reload_edges;
+mod shadow_delta_reload_references;
+#[cfg(test)]
+mod shadow_delta_tests;
+mod write_patching_shadow_exact;
 
 use std::collections::{BTreeSet, HashSet};
 

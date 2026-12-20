@@ -1,3 +1,4 @@
+use std::sync::atomic::AtomicU64;
 use std::sync::Arc;
 
 use ::shared::{Edge, Language};
@@ -12,6 +13,7 @@ pub struct LayeredStore {
     pub(in crate::database) base: Box<dyn OverlayBase>,
     pub(in crate::database) depth: u32,
     pub(in crate::database) shadow_cache: ShadowCache,
+    pub(super) cache_generation: AtomicU64,
     pub(super) hidden_edges_memo: KeyedMemo<Arc<(Vec<Edge>, Vec<Edge>)>>,
     pub(super) parsed_counts_memo: KeyedMemo<Vec<(Language, usize, usize)>>,
     #[cfg(test)]

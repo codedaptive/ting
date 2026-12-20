@@ -14,6 +14,6 @@ impl LayeredStore {
         ids: HashSet<String>,
         work: impl FnOnce(&dyn RowStore, &mut Arc<ShadowedReads>) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {
-        self.patching_shadow(touched, ids, |shadow| self.layer_transaction(|rows| work(rows, shadow)))
+        self.patching_shadow(touched, ids, |rows, shadow| Ok((work(rows, shadow)?, None)))
     }
 }

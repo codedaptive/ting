@@ -6,6 +6,8 @@ use crate::StoreError;
 fn removing_metadata_checks_keys() {
     let mut failures = Vec::new();
     for (case, metadata, removed, expected) in [
+        ("base epoch", &[][..], &["base_content_epoch"][..], "reserved"),
+        ("epoch", &[][..], &["content_epoch"][..], "reserved"),
         ("base pin", &[][..], &["base_content_revision"][..], "reserved"),
         ("write count", &[][..], &["write_count"][..], "reserved"),
         ("incomplete", &[][..], &["index_incomplete"][..], "reserved"),
@@ -25,6 +27,8 @@ fn removing_metadata_checks_keys() {
         let valid = match (expected, result) {
             ("ok", Ok(())) => true,
             ("reserved", Err(StoreError::ReservedMetadataKey { key })) => key == match case {
+                "base epoch" => "base_content_epoch",
+                "epoch" => "content_epoch",
                 "base pin" => "base_content_revision",
                 "write count" => "write_count",
                 "incomplete" => "index_incomplete",

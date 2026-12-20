@@ -18,6 +18,7 @@ mod integration {
         assert_eq!(got.edge_overrides, want.edge_overrides);
         assert_eq!(got.reference_overrides, want.reference_overrides);
         assert_eq!(got.in_place, want.in_place);
+        assert_eq!(got.in_place_by_base, want.in_place_by_base);
         for (key, group) in &want.base_groups {
             assert_eq!(got.base_groups.get(key), Some(group), "{key:?}");
         }
@@ -253,6 +254,54 @@ mod integration {
                 layer.replace_synthesized_edges(&[made], &["a.ts"]).unwrap();
             });
         }
+    }
+
+    #[test]
+    fn incremental_shadow_preserves_surviving_copies_across_exact_writes() {
+        let (dir, base) = writer("incremental-shadow-exact");
+        let copied = reference("a", "copied", "a.ts");
+        let edges = [edge("a", "b", EdgeKind::Calls, Some(1)), edge("a", "b", EdgeKind::Calls, Some(2))];
+        base.write_batch(&StoreBatch {
+            files: &[file("a.ts", "a"), file("b.ts", "b")],
+            nodes: &[node("a", "alpha", "a.ts", 1), node("b", "beta", "b.ts", 1)],
+            references: &[copied.clone(), copied.clone(), copied],
+            edges: &edges,
+        }).unwrap();
+        let pending = base.pending_references_after(0, 3, None).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.shadowed_reads().unwrap();
+        check_write(&layer, "replace edge", || {
+            assert_eq!(layer.replace_edges_by_key_with_references(
+                &[EdgeKey::from(&edges[0])], &[reference("b", "own", "b.ts")],
+            ).unwrap(), 1);
+        });
+        let own = layer.own_pending_references_after(0, 1, None).unwrap()[0].row_id.unwrap();
+        check_write(&layer, "park", || {
+            assert_eq!(layer.layered_park_references(&pending).unwrap(), 3);
+        });
+        check_write(&layer, "requeue", || {
+            assert_eq!(layer.requeue_parked_references(None).unwrap(), 3);
+        });
+        for (name, id, remaining) in [("own", own, 3), ("copy", pending[1].row_id.unwrap(), 2)] {
+            check_write(&layer, name, || {
+                assert_eq!(layer.layered_persist_resolve_batch(&[], &[id], &[]).unwrap().deleted, 1);
+            });
+            assert_eq!(layer.shadowed_reads().unwrap().in_place.len(), remaining, "{name}");
+        }
+        check_write(&layer, "delete copy", || {
+            assert_eq!(layer.layered_delete_references_by_row_id(&[pending[0].row_id.unwrap()]).unwrap(), 1);
+        });
+        check_write(&layer, "delete base edge", || {
+            assert_eq!(layer.delete_edges_by_key(&[EdgeKey::from(&edges[1])]).unwrap(), 1);
+        });
+        check_write(&layer, "metadata only", || {
+            layer.write_batch_with_metadata(&StoreBatch::default(), &[("last", "done")], 1).unwrap();
+        });
+        assert_eq!(layer.shadowed_reads().unwrap().in_place.len(), 1);
+        check_write(&layer, "hide source", || {
+            layer.write_batch(&StoreBatch { files: &[file("a.ts", "changed")], ..Default::default() }).unwrap();
+        });
+        assert!(layer.shadowed_reads().unwrap().in_place.is_empty());
     }
 
     #[test]

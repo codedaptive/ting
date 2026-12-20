@@ -11,9 +11,8 @@ mod integration {
         let f = fixture("appended-copies");
         let key = ReferenceKey::from(&reference("b1", "replace", "b.ts"));
         for (after, expected) in [(0, HashMap::from([(1, 42)])), (1, HashMap::new())] {
-            let mut shadow = f.layer.unpinned_shadow().unwrap();
+            let mut shadow = f.layer.unpinned_shadow().unwrap().with_in_place(HashMap::new());
             shadow.reference_overrides.clear();
-            shadow.in_place.clear();
             shadow.base_groups.insert(key.clone(), vec![Some(42)]);
             let edges = shadow.edge_overrides.clone();
             let patched = appended_copies(

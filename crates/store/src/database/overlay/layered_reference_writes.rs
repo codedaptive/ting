@@ -55,8 +55,8 @@ impl ReferenceWrites for LayeredStore {
         self.copy_parked_base_references(|reference| {
             names.map_or(true, |names| names.contains(&tail(reference).as_str()))
         })?;
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
-            requeue_parked_rows(rows, names)
+        self.write_patching_shadow_exact(Default::default(), Default::default(), |rows, _| {
+            Ok((requeue_parked_rows(rows, names)?, Vec::new()))
         })
     }
 
@@ -69,8 +69,8 @@ impl ReferenceWrites for LayeredStore {
             reference.language == Some(language)
                 && segments.map_or(true, |parts| reference.reference_name.split('.').any(|part| parts.contains(&part)))
         })?;
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
-            requeue_parked_rows_by_language(rows, language, segments)
+        self.write_patching_shadow_exact(Default::default(), Default::default(), |rows, _| {
+            Ok((requeue_parked_rows_by_language(rows, language, segments)?, Vec::new()))
         })
     }
 
@@ -88,12 +88,12 @@ impl ReferenceWrites for LayeredStore {
         edge_keys: &[EdgeKey],
         references: &[UnresolvedReference],
     ) -> Result<usize, StoreError> {
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, shadow| {
+        self.write_patching_shadow_exact(Default::default(), Default::default(), |rows, shadow| {
             let removed = delete_merged_edges(rows, &*self.base, shadow, edge_keys)?;
             for reference in references {
                 rows.insert("unresolved_refs", reference_values(reference)?).map_err(StoreError::Kit)?;
             }
-            Ok(removed)
+            Ok((removed, Vec::new()))
         })
     }
 }

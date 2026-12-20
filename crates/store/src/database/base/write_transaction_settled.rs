@@ -4,9 +4,8 @@ use crate::database::base::change_counting_rows::ChangeCountingRows;
 use crate::database::base::in_transaction::in_transaction;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
-use crate::database::search::bump_counter::bump_counter;
+use crate::database::search::bump_content_revision::bump_content_revision;
 use crate::database::search::bump_revision::bump_revision;
-use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
 
 impl Store {
     pub(in crate::database) fn write_transaction_settled<T>(
@@ -25,7 +24,7 @@ impl Store {
                 let value = work(&counting)?;
                 bump_revision(rows.as_ref())?;
                 let content = if counting.changed() {
-                    bump_counter(rows.as_ref(), CONTENT_REVISION_KEY)?
+                    bump_content_revision(rows.as_ref())?
                 } else {
                     self.content_revision()?
                 };

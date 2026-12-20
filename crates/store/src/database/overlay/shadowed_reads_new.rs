@@ -24,6 +24,7 @@ impl ShadowedReads {
             reference_overrides,
             base_groups: HashMap::new(),
             in_place: HashMap::new(),
+            in_place_by_base: HashMap::new(),
         }
     }
 }

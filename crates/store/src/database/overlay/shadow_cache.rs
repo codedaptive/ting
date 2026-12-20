@@ -18,6 +18,10 @@ impl ShadowCache {
         ShadowCache { slot: Mutex::new(None) }
     }
 
+    pub(super) fn clear(&self) {
+        self.slot().take();
+    }
+
     fn slot(&self) -> MutexGuard<'_, Option<(ShadowKey, Arc<ShadowedReads>)>> {
         self.slot.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }

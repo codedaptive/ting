@@ -1,9 +1,26 @@
-// codechi:test rit
+// codechi:test zit
 mod integration {
+    use std::collections::HashMap;
+
     use shared::EdgeKind;
 
+    use super::super::overlay_fixture_tests::fixture;
     use crate::database::test_store::{node, reference, writer};
     use crate::{LayeredStore, ReferenceKey, ReferenceReads, ReferenceWrites, StoreBatch};
+
+    #[test]
+    fn zit_only_mapped_pending_copies_answer_at_base_ids() {
+        let f = fixture("pending-copy-filter");
+        for (pairs, expected) in [
+            (HashMap::new(), vec![]),
+            (HashMap::from([(2, 42)]), vec![]),
+            (HashMap::from([(1, 17), (2, 42)]), vec![Some(17)]),
+        ] {
+            let shadow = f.layer.unpinned_shadow().unwrap().with_in_place(pairs);
+            let rows = f.layer.pending_in_place(&shadow, None).unwrap();
+            assert_eq!(rows.iter().map(|r| r.row_id).collect::<Vec<_>>(), expected, "{:?}", shadow.in_place);
+        }
+    }
 
     #[test]
     fn zit_a_requeued_base_row_answers_pending_at_its_base_id_and_a_parked_one_not_at_all() {

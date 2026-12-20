@@ -15,4 +15,5 @@ pub(in crate::database) struct ShadowedReads {
     pub(super) reference_overrides: HashSet<ReferenceKey>,
     pub(super) base_groups: HashMap<ReferenceKey, Vec<Option<i64>>>,
     pub(super) in_place: HashMap<i64, i64>,
+    pub(super) in_place_by_base: HashMap<i64, i64>,
 }

@@ -9,7 +9,7 @@ fn layered_store_implements_index_write() {
 
 mod integration {
     use crate::database::test_store::writer;
-    use crate::schema::BASE_CONTENT_REVISION_KEY;
+    use crate::schema::{BASE_CONTENT_EPOCH_KEY, BASE_CONTENT_REVISION_KEY};
     use crate::{LayeredStore, MetadataWrites, Store, StoreError};
 
     #[test]
@@ -25,11 +25,17 @@ mod integration {
 
     #[test]
     fn zit_metadata_write_refuses_the_pin() {
-        for case in ["layer", "into_store", "into_store ordinary key"] {
+        for (case, key) in [
+            ("layer", BASE_CONTENT_REVISION_KEY),
+            ("layer", BASE_CONTENT_EPOCH_KEY),
+            ("into_store", BASE_CONTENT_REVISION_KEY),
+            ("into_store", BASE_CONTENT_EPOCH_KEY),
+            ("into_store ordinary key", "example"),
+        ] {
             let (dir, base) = writer("refuse-pin-metadata");
             base.set_metadata("example", "base", 1).unwrap();
             let base_path = base.path().to_path_buf();
-            let pin = base.content_revision().unwrap();
+            let pin = (key == BASE_CONTENT_REVISION_KEY).then(|| base.content_revision().unwrap().to_string());
             let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
             if case == "into_store ordinary key" {
                 let store = layer.into_store();
@@ -40,16 +46,16 @@ mod integration {
                 continue;
             }
             let (result, after) = if case == "layer" {
-                let result = MetadataWrites::set_metadata(&layer, BASE_CONTENT_REVISION_KEY, "999", 2);
-                (result, layer.base_pin().unwrap().map(|value| value.to_string()))
+                let result = MetadataWrites::set_metadata(&layer, key, "999", 2);
+                (result, layer.own_metadata(key).unwrap())
             } else {
                 let store = layer.into_store();
-                let result = store.set_metadata(BASE_CONTENT_REVISION_KEY, "999", 2);
-                (result, store.metadata(BASE_CONTENT_REVISION_KEY).unwrap())
+                let result = store.set_metadata(key, "999", 2);
+                (result, store.metadata(key).unwrap())
             };
             let error = result.expect_err(&format!("{case}: pin write must be refused"));
             assert!(matches!(error, StoreError::PinBySetMetadata), "{case}");
-            assert_eq!(after, Some(pin.to_string()), "{case}: pin unchanged");
+            assert_eq!(after, pin, "{case}: {key} unchanged");
         }
     }
 }

@@ -1,7 +1,4 @@
-//! `LayeredStore::pending_in_place`: the pending overlay references that answer at a base row's position.
-
-use persistence_kit::{Column, StoragePredicate, TypedValue};
-
+use persistence_kit::{Column, StoragePredicate};
 use ::shared::UnresolvedReference;
 
 use super::layered_store::LayeredStore;
@@ -10,40 +7,34 @@ use crate::database::base::store_error::StoreError;
 use crate::database::query::prerequisite_kinds_term::prerequisite_kinds_term;
 use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_eq::text_eq;
-use crate::database::query::text_in_chunks::IN_CHUNK;
 use crate::row::unresolved_reference_from_row;
 
 impl LayeredStore {
-    /// The overlay's pending references of the `prerequisites` kinds (as `Store::pending_references_after` filters
-    /// them) that answer in place of a base row (`ShadowedReads::in_place`), each with that base row's id, in no
-    /// particular order. One query per `IN_CHUNK` ids.
     pub(in crate::database) fn pending_in_place(
         &self,
         shadow: &ShadowedReads,
         prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
-        let ids: Vec<TypedValue> = shadow.in_place.keys().map(|id| TypedValue::Int(*id)).collect();
-        let rows = self.overlay.rows();
-        let mut found = Vec::new();
-        for chunk in ids.chunks(IN_CHUNK) {
-            let mut terms = vec![
-                text_eq("unresolved_refs", "status", "pending"),
-                StoragePredicate::In(Column::new("unresolved_refs", "id"), chunk.to_vec()),
-            ];
-            terms.extend(prerequisite_kinds_term(prerequisites));
-            let predicate = StoragePredicate::And(terms);
-            found.extend(query_mapped(
-                rows.as_ref(),
-                "unresolved_refs",
-                Some(&predicate),
-                &[],
-                None,
-                unresolved_reference_from_row,
-            )?);
+        if shadow.in_place.is_empty() {
+            return Ok(Vec::new());
         }
-        for reference in &mut found {
+        let mut terms = vec![
+            text_eq("unresolved_refs", "status", "pending"),
+            StoragePredicate::IsNotNull(Column::new("unresolved_refs", "copy_ordinal")),
+        ];
+        terms.extend(prerequisite_kinds_term(prerequisites));
+        let mut found = query_mapped(
+            self.overlay.rows().as_ref(),
+            "unresolved_refs",
+            Some(&StoragePredicate::And(terms)),
+            &[],
+            None,
+            unresolved_reference_from_row,
+        )?;
+        found.retain_mut(|reference| {
             reference.row_id = reference.row_id.and_then(|id| shadow.in_place.get(&id).copied());
-        }
+            reference.row_id.is_some()
+        });
         Ok(found)
     }
 }

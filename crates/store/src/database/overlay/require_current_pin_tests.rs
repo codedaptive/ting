@@ -1,16 +1,45 @@
 // codechi:test zit
-//! `LayeredStore::require_current_pin`: current only while the pin equals the base's content revision.
-
 mod integration {
-    use crate::database::test_store::{file, writer};
+    use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
+    use crate::database::test_store::{file, seeded, writer};
+    use crate::database::writes::delete_metadata::delete_metadata;
+    use crate::database::writes::upsert_metadata::upsert_metadata;
     use crate::database::{IndexLayer, Store, StoreBatch, StoreError};
+    use crate::schema::{BASE_CONTENT_EPOCH_KEY, CONTENT_EPOCH_KEY};
     use crate::{LayerId, LayeredStore};
 
     #[test]
-    fn zit_a_matching_pin_is_current() {
-        let (dir, base) = writer("pin-current");
-        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
-        assert!(layer.require_current_pin().is_ok());
+    fn zit_a_matching_pin_requires_matching_epochs() {
+        for (case, recorded, actual, current) in [
+            ("current", Some("a"), Some("a"), true),
+            ("replacement", Some("a"), Some("b"), false),
+            ("legacy", None, None, true),
+            ("legacy-layer", None, Some("b"), false),
+            ("legacy-base", Some("a"), None, false),
+        ] {
+            let (dir, base) = seeded(case);
+            let revision = base.content_revision().unwrap();
+            let path = dir.join("overlay.db");
+            let layer = LayeredStore::create(&path, Box::new(base)).unwrap();
+            let set_epoch = |store: &Store, key: &str, value: Option<&str>| match value {
+                Some(epoch) => upsert_metadata(store.rows().as_ref(), key, epoch, 1).unwrap(),
+                None => delete_metadata(store.rows().as_ref(), key).unwrap(),
+            };
+            set_epoch(&layer.overlay, BASE_CONTENT_EPOCH_KEY, recorded);
+            drop(layer);
+            let (_other_dir, other) = seeded("pin-equal-revision");
+            upsert_metadata(other.rows().as_ref(), CONTENT_REVISION_KEY, &revision.to_string(), 1).unwrap();
+            set_epoch(&other, CONTENT_EPOCH_KEY, actual);
+            let reopened = LayeredStore::open(&path, Box::new(other)).unwrap();
+            let result = reopened.require_current_pin();
+            if current {
+                assert!(result.is_ok(), "{case}: {result:?}");
+            } else {
+                assert!(matches!(result,
+                    Err(StoreError::StaleLayer { layer, pinned: Some(p), base })
+                        if layer == LayerId::new(&path) && p == revision && base == revision), "{case}");
+            }
+        }
     }
 
     #[test]

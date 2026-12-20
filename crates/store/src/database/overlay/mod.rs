@@ -49,12 +49,14 @@ mod read_path_state;
 mod recording_rows_finish;
 mod recording_rows_new;
 mod recording_rows_record;
+mod recording_rows_take_tables;
 mod remaining;
 mod merged_hidden_graph;
 #[cfg(test)]
 mod merged_hidden_graph_tests;
 mod hidden_stamp;
 mod read_hidden_totals;
+mod write_base_epoch;
 mod write_hidden_totals;
 #[cfg(test)]
 mod hidden_totals_rows_tests;
@@ -71,6 +73,20 @@ mod hidden_totals_delta;
 #[cfg(test)]
 mod hidden_totals_delta_tests;
 mod layer_transaction;
+mod shadowed_reads_extend_in_place;
+#[cfg(test)]
+mod shadowed_reads_extend_in_place_tests;
+mod shadowed_reads_remove_in_place;
+#[cfg(test)]
+mod shadowed_reads_remove_in_place_tests;
+mod layer_transaction_touching;
+#[cfg(test)]
+mod layer_transaction_touching_tests;
+mod overlay_edge_overrides;
+mod overlay_reference_overrides;
+mod layered_store_clear_caches_on_reconnect;
+#[cfg(test)]
+mod layered_store_clear_caches_on_reconnect_tests;
 #[cfg(test)]
 mod layer_transaction_tests;
 mod hidden_region;
