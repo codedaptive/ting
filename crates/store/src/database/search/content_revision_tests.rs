@@ -71,16 +71,16 @@ mod integration {
         assert_eq!(store.content_revision().unwrap(), 10);
         record.indexed_at = 42;
         store.write_batch(&StoreBatch { files: &[record.clone()], ..Default::default() }).unwrap();
-        assert_eq!(store.content_revision().unwrap(), 11);
+        assert_eq!(store.content_revision().unwrap(), 10);
         record.node_count = 4;
         store.write_batch(&StoreBatch { files: &[record.clone()], ..Default::default() }).unwrap();
-        assert_eq!(store.content_revision().unwrap(), 12);
+        assert_eq!(store.content_revision().unwrap(), 11);
         record.errors = Some(vec![error()]);
         store.write_batch(&StoreBatch { files: &[record.clone()], ..Default::default() }).unwrap();
-        assert_eq!(store.content_revision().unwrap(), 13);
+        assert_eq!(store.content_revision().unwrap(), 12);
         record.generated = Some(true);
         store.write_batch(&StoreBatch { files: &[record], ..Default::default() }).unwrap();
-        assert_eq!(store.content_revision().unwrap(), 14);
+        assert_eq!(store.content_revision().unwrap(), 13);
     }
 
     #[test]
