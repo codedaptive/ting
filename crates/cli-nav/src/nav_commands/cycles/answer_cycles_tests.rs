@@ -52,7 +52,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_answer_cycles_reports_waiting_references() {
+    fn zit_answer_cycles_reports_waiting_references() {
         let fixture = project("cycles-waiting", false, true);
         fixture.leave_unfinished(2);
         let (status, out) = answer(&fixture, true);
@@ -62,6 +62,9 @@ mod integration {
             value["completeness"]["reasons"][0]["detail"],
             "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"
         );
+        let (status, text) = answer(&fixture, false);
+        assert_eq!(status, Ok(0));
+        assert!(text.lines().any(|line| line == "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution"), "{text}");
     }
 
     #[test]

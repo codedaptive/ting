@@ -218,21 +218,25 @@ mod integration {
             let (text, count) = answer(finished, stale, waiting, &[("--format", "flat"), ("--no-metadata", "true")]);
             assert_eq!(text, format!("{listing}{end}Index: no revision write {count}\n"), "{name}");
         }
-        let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish, and a sync is finishing it"}]});
-        let json_rows: [(&str, bool, bool, &[&str]); 4] = [
-            ("unfinished", false, false, &["files", "completeness", "indexState"]),
-            ("finished", true, false, &["files", "indexState"]),
-            ("unfinished and stale", false, true, &["files", "completeness", "indexState", "staleFiles"]),
-            ("finished and stale", true, true, &["files", "indexState", "staleFiles"]),
+        let json_rows: [(&str, bool, bool, usize, &[&str]); 5] = [
+            ("unfinished", false, false, 0, &["files", "completeness", "indexState"]),
+            ("finished", true, false, 0, &["files", "indexState"]),
+            ("unfinished and stale", false, true, 0, &["files", "completeness", "indexState", "staleFiles"]),
+            ("finished and stale", true, true, 0, &["files", "indexState", "staleFiles"]),
+            ("waiting", false, false, 2, &["files", "completeness", "indexState"]),
         ];
-        for (name, finished, stale, keys) in json_rows {
-            let (out, count) = answer(finished, stale, 0, &[("--json", "true")]);
+        for (name, finished, stale, waiting, keys) in json_rows {
+            let (out, count) = answer(finished, stale, waiting, &[("--json", "true")]);
             let value: Value = serde_json::from_str(&out).unwrap();
             assert_eq!(value.as_object().unwrap().keys().collect::<Vec<_>>(), keys, "{name}");
             let paths: Vec<&str> = value["files"].as_array().unwrap().iter().map(|f| f["path"].as_str().unwrap()).collect();
             assert_eq!(paths, ["lib/c.py", "src/a.ts", "src/deep/b.ts"], "{name}");
             if !finished {
-                assert_eq!(value["completeness"], incomplete, "{name}");
+                let detail = match waiting {
+                    2 => "the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution",
+                    _ => "the index's last build or sync did not finish, and a sync is finishing it",
+                };
+                assert_eq!(value["completeness"], json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": detail}]}), "{name}");
             }
             assert_eq!((&value["indexState"][0]["revision"], &value["indexState"][0]["writes"]), (&Value::Null, &json!(count)), "{name}");
             if stale {

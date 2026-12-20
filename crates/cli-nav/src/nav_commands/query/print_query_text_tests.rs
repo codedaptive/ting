@@ -84,9 +84,9 @@ fn print_query_text_is_the_fork_answer_then_one_blank_line_and_the_state() {
 #[test]
 fn the_completeness_line_then_stale_lines_come_before_the_index_lines_one_per_layer_top_first() {
     let layers = json!([{"folder": "/wt", "revision": null, "writes": 2}, {"folder": "/repo", "revision": "abc", "writes": 4}]);
-    let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]});
+    let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish, and a sync is finishing it"}]});
     let stale = json!(["src/lex.ts", "src/b.ts"]);
-    let missing = "May be missing edges: the index's last build or sync did not finish\n";
+    let missing = "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n";
     let stale_lines = "Stale: src/lex.ts\nStale: src/b.ts\n";
     let index = "Index: no revision write 2\nIndex: abc write 4\n";
     let rows = [

@@ -72,7 +72,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_context_cli_command_reports_waiting_references() {
+    fn zit_context_cli_command_reports_waiting_references() {
         let fixture = ::tool_support::project::test_project::TestProject::new(
             "context-waiting", &[("src/auth.ts", ::shared::Language::Typescript, 2)], true,
         );
