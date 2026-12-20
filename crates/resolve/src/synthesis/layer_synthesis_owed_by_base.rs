@@ -1,13 +1,24 @@
 use std::collections::BTreeSet;
 
-use super::layer_synthesis_owed;
+use super::has_synthesis_pattern;
 
 pub fn layer_synthesis_owed_by_base(
     held: &BTreeSet<String>,
     unheld_inputs: &BTreeSet<String>,
-    changed: &[(&str, Option<&str>, Option<&str>)],
+    changed: &BTreeSet<String>,
+    read: &dyn Fn(&str) -> (Option<String>, Option<String>),
 ) -> bool {
-    changed.iter().any(|&(path, before, after)| {
-        layer_synthesis_owed(held, unheld_inputs, &[(path, before), (path, after)])
+    changed.iter().any(|path| {
+        if held.contains(path) {
+            return false;
+        }
+        if unheld_inputs.contains(path) {
+            return true;
+        }
+        let (before, after) = read(path);
+        [before, after]
+            .iter()
+            .flatten()
+            .any(|text| has_synthesis_pattern(path, text))
     })
 }
