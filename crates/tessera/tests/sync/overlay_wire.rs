@@ -447,6 +447,13 @@ macro_rules! cancelled_catch_up_case {
                 };
                 let (handle, result) = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
                     $kind == "refresh", &options(&vcs), &mut progress, Some(&cancel)).unwrap();
+                if $kind == "refresh" {
+                    assert!(result.is_none());
+                    assert!(!cancel.load(Ordering::SeqCst));
+                    assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
+                    assert!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
+                    return;
+                }
                 assert!(result.unwrap().cancelled);
                 assert!(cancel.load(Ordering::SeqCst));
                 assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Incomplete);
