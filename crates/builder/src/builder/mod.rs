@@ -181,6 +181,7 @@ mod pre_install_replay;
 mod buffered_answer;
 mod fail_open;
 mod fail_if_gone;
+mod drop_gone_roots;
 mod open_layer_base;
 mod overlay_over_clone;
 mod paths_sync;

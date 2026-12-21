@@ -29,6 +29,7 @@ mod build_stamp;
 mod builder_catch_up_layer;
 mod builder_client_catch_up_layer;
 mod builder_cold_build_delay;
+mod builder_gone_folder;
 mod builder_hold_folder;
 mod builder_index_requests;
 mod builder_init_from_sibling;

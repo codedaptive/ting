@@ -3,6 +3,7 @@
 
 use std::cell::RefCell;
 use std::fs;
+use std::sync::Arc;
 
 use ::builder::registry::{
     judge_root, layer_path, pin_project, record_path, register_project, register_project_over,
@@ -10,11 +11,14 @@ use ::builder::registry::{
 };
 use ::builder::{MaintenanceReport, StepOutcome};
 use ::host_lock::writer::{read_writer_lock, WRITER_LOCK_FILE};
-use ::repo_state::GitVcs;
+use ::index::overlay::build_overlay;
+use ::index::{index_repo, IndexOptions, NoSearchSink};
+use ::repo_state::{GitVcs, Revision};
 use ::store::location::{database_path, DEFAULT_INDEX_DIR};
+use ::store::{LayeredStore, Store};
 use serde_json::json;
 
-use crate::builder_service_support::in_process;
+use crate::builder_service_support::{in_process, in_process_with};
 use crate::builder_teardown_support::{guarded, Fixture};
 use crate::support::git;
 
@@ -40,6 +44,50 @@ fn zit_absent_folder_maintenance_removes_record_and_layer() {
         assert!(!layer.exists());
         wire.close();
         serving.join().unwrap();
+    });
+}
+
+#[test]
+fn zit_gone_held_overlay_without_record_removes_layer() {
+    guarded(|| {
+        let f = Fixture::new("teardown-gone-without-record");
+        let vcs = GitVcs::default();
+        let options = IndexOptions { indexed_at: Some(1_000), threads: 1, resolve: false, git: Some(&vcs), ..Default::default() };
+        let base = Store::open_writer(&database_path(&f.main)).unwrap();
+        assert!(index_repo(&f.main, &base, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+        let commit = git(&f.main, &["rev-parse", "HEAD"]);
+        let rec = register_project_over(&f.state, &f.root, &RegisterOptions {
+            base: Some(f.main.to_string_lossy().into_owned()),
+            kind: Some(ProjectKind::Overlay),
+            ..Default::default()
+        }, &vcs).unwrap();
+        let layer = layer_path(&f.state, &rec.root);
+        let overlay = LayeredStore::create(&database_path(&f.root), Box::new(Store::open_reader(base.path()).unwrap())).unwrap();
+        let (_, built) = build_overlay(overlay, base.content_revision().unwrap(), &vcs, &f.root,
+            &Revision(commit), &options, &mut |_| {}, None).unwrap();
+        assert!(built.success);
+        drop(base);
+        let (mut wire, jobs, serving) = in_process_with(&f.state, |service| {
+            let watch_options = service.watch_options.clone();
+            service.watch_options = Arc::new(move || {
+                let mut options = watch_options();
+                options.watch.probe.env.get_or_insert_with(Default::default).insert("CCTING_NO_WATCH".into(), "1".into());
+                options
+            });
+        });
+        let ensured = wire.request("ensure", json!({"projectPath": rec.root}));
+        assert_eq!(ensured["result"]["kind"], "ready", "{ensured}");
+        assert!(jobs.wait_ended_ok("catch-up", &rec.root), "{:?}", jobs.all());
+        assert!(layer.is_file());
+        fs::remove_file(record_path(&f.state, &rec.root)).unwrap();
+        assert!(layer.is_file());
+        fs::remove_dir_all(&f.root).unwrap();
+        let reply = wire.request("catchUpLayer", json!({"root": rec.root, "timeoutMs": 600_000}));
+        assert_eq!(reply["ok"], false, "{reply}");
+        wire.close();
+        serving.join().unwrap();
+        assert!(!layer.exists());
+        assert!(!f.root.exists());
     });
 }
 

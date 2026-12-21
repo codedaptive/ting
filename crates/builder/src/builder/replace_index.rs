@@ -11,6 +11,7 @@ use super::request_layer_build::request_layer_build;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use ::host_lock::writer::WRITER_LOCK_FILE;
+use crate::folder::is_absent;
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 
@@ -33,6 +34,9 @@ pub(super) fn replace_index(shared: &ServiceShared, key: &HoldKey) -> Result<(),
         return Ok(());
     }
     if !take_locks(path, folder, false) {
+        if is_absent(path) {
+            return Err(WatchSyncError::Failed(format!("{} is gone", key.root)));
+        }
         return Err(WatchSyncError::LockUnavailable(format!("the index of {} is in use", key.root)));
     }
     state.layer_builds_owed.remove(key);
