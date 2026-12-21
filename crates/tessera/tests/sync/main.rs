@@ -138,6 +138,7 @@ mod zit_builder_process_takeover;
 mod zit_cancelled_full_build;
 mod zit_overlay_status;
 mod zit_register_no_wait;
+mod zit_repin_after_mark;
 mod zit_status_while_builder_starts;
 mod zit_sparse_pending_count;
 mod zit_sparse_left_out_paths;
