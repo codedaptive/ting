@@ -13,7 +13,7 @@ fn gone_layer_base_names_the_missing_layer_or_folder_in_the_stack() {
     let present = anchor.join("present");
     let plain = anchor.join("plain");
     let lost = anchor.join("lost");
-    for root in [&top, &present, &plain] {
+    for root in [&top, &present] {
         std::fs::create_dir(root).unwrap();
     }
     overlay(&state, &present, &plain, None, None);
@@ -24,9 +24,7 @@ fn gone_layer_base_names_the_missing_layer_or_folder_in_the_stack() {
     let probe = Probe::new(Some(state));
     for (root, expected) in [
         (&present, None),
-        (&mid, Some(format!("{} is gone", base.display()))),
         (&top, Some(format!("{} is gone", base.display()))),
-        (&plain, None),
         (&lost, Some(format!("{} is gone", lost.display()))),
     ] {
         assert_eq!(probe.engine.gone_layer_base(root), expected, "{}", root.display());

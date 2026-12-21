@@ -1,27 +1,11 @@
 use super::Engine;
-use crate::overlay::layer_bases;
-use ::builder::registry::project_layer_of;
-use ::shared::git::canonical_path;
-use std::io::ErrorKind;
+use ::builder::{gone_below, is_absent};
 use std::path::Path;
 
 impl Engine {
     pub(crate) fn gone_layer_base(&self, root: &Path) -> Option<String> {
         let state = self.state_dir.as_deref()?;
-        if is_gone(root) {
-            return Some(format!("{} is gone", root.display()));
-        }
-        for base in layer_bases(root, |at| project_layer_of(state, at)) {
-            let base = canonical_path(&base);
-            if is_gone(&base) {
-                return Some(format!("{} is gone", base.display()));
-            }
-        }
-        None
+        let gone = if is_absent(root) { Some(root.display().to_string()) } else { gone_below(state, root) };
+        gone.map(|folder| format!("{folder} is gone"))
     }
-}
-
-fn is_gone(folder: &Path) -> bool {
-    std::fs::symlink_metadata(folder)
-        .is_err_and(|err| matches!(err.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory))
 }
