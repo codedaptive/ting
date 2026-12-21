@@ -12,8 +12,10 @@ impl Engine {
             None => {}
         }
         let builder = self.builder.as_deref().ok_or_else(|| PinnedOpenFailure::Failed("The server has no index builder.".to_string()))?;
-        if let ProjectEnsureOutcome::Building { root: building } = builder.ensure(root, root) {
-            return Err(PinnedOpenFailure::Building(building_note(&building)));
+        match builder.ensure(root, root) {
+            ProjectEnsureOutcome::Building { root } => return Err(PinnedOpenFailure::Building(building_note(&root))),
+            ProjectEnsureOutcome::Failed { message } => return Err(PinnedOpenFailure::Failed(message)),
+            ProjectEnsureOutcome::Ready { .. } | ProjectEnsureOutcome::None { .. } => {}
         }
         if let Err(err) = self.projects.open(root) {
             builder.release(root);

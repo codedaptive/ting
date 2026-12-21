@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 pub(super) enum CliRoot {
     Ready(PathBuf),
     Building(PathBuf),
+    Failed(String),
     Missing,
 }
 
@@ -75,6 +76,7 @@ impl CliRoot {
         }
         match builder.ensure_in(&root, &root, key) {
             ProjectEnsureOutcome::Building { root } => Self::Building(root),
+            ProjectEnsureOutcome::Failed { message } => Self::Failed(message),
             _ => Self::Ready(root),
         }
     }
@@ -111,6 +113,7 @@ impl CliRoot {
         }
         match builder.ensure_in(root, root, key.as_deref()) {
             ProjectEnsureOutcome::Building { root } | ProjectEnsureOutcome::Ready { root } => Self::Building(root),
+            ProjectEnsureOutcome::Failed { message } => Self::Failed(message),
             ProjectEnsureOutcome::None { .. } => Self::Missing,
         }
     }

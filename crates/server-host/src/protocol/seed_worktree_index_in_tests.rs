@@ -42,7 +42,7 @@ mod integration {
         let builder = Arc::new(FolderEnsures::default());
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
         let anchor = resolve_repo_anchor(&root);
-        assert_eq!(seed_worktree_index_in(&engine, &root, &anchor, Some(&root), Some(".custom"), &mut CallReadiness::Ready, true), None);
+        assert_eq!(seed_worktree_index_in(&engine, &root, &anchor, Some(&root), Some(".custom"), &mut CallReadiness::Ready, true), Ok(None));
         let root = root.display().to_string();
         assert_eq!(*builder.0.lock().unwrap(), [(root.clone(), anchor.root.display().to_string(), Some(".custom".to_string()))]);
     }
@@ -62,7 +62,7 @@ mod integration {
             let anchor = resolve_repo_anchor(&tmp.path);
             for (ask, expected) in [(false, vec![]), (true, vec![(building.clone(), None, true)])] {
                 let note = seed_worktree_index_in(&h.engine, &building, &anchor, None, None, &mut CallReadiness::Ready, ask);
-                assert_eq!(note, Some(building_text(&building)), "{case}, ask={ask}");
+                assert_eq!(note, Ok(Some(building_text(&building))), "{case}, ask={ask}");
                 assert_eq!(*h.builder.queue_reads.lock().unwrap(), expected, "{case}, ask={ask}");
             }
             let notes = h.engine.builder_guidance.lock().unwrap();
@@ -92,7 +92,7 @@ fn zut_cli_and_mcp_return_the_overlay_note_while_ensure_blocks() {
         let answer = probe.prompt(move |engine| {
             seed_worktree_index_in(engine, &path, &anchor, cli.then_some(path.as_path()), folder, &mut CallReadiness::Ready, true)
         });
-        assert_eq!(answer, Some(building_text(&root)), "cli={cli}");
+        assert_eq!(answer, Ok(Some(building_text(&root))), "cli={cli}");
         probe.expect(&root, &anchor_root, folder);
     }
 }

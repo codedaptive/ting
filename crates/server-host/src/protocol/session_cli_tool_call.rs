@@ -33,6 +33,7 @@ impl Session {
                 *readiness = CallReadiness::Building(root.clone());
                 return first_build_result(&root, building_queue_place(&self.engine, &root, folder));
             }
+            CliRoot::Failed(message) => return Err((ErrorCode::InvalidParams, message, None)),
             CliRoot::Missing => return Err(not_initialized_error(start)),
         };
         let mut params = params.cloned().unwrap_or_default();

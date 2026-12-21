@@ -10,6 +10,6 @@ pub(super) fn seed_worktree_index(
     anchor: &RepoAnchor,
     readiness: &mut CallReadiness,
     ask: bool,
-) -> Option<String> {
+) -> Result<Option<String>, String> {
     seed_worktree_index_in(engine, project_path, anchor, None, None, readiness, ask)
 }

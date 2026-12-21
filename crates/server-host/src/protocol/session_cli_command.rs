@@ -63,6 +63,7 @@ impl Session {
                     let json = asks_for_json(&request.command, &request.args) || command.asks_for_json(&request);
                     return first_build_answer(&self.engine, &request, &root, no_wait.then_some(reads), json);
                 }
+                CliRoot::Failed(message) => return Err((ErrorCode::InvalidParams, message, None)),
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
             }
         };
@@ -113,7 +114,7 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
     let picked = CliRoot::pick_without_builder(engine, &request.start, request.start_is_root, folder);
     let root = match &picked {
         CliRoot::Ready(root) | CliRoot::Building(root) => root,
-        CliRoot::Missing => return (CliRoot::Missing, BuilderReads::default()),
+        CliRoot::Failed(_) | CliRoot::Missing => return (picked, BuilderReads::default()),
     };
     let key = folder_key(root, folder);
     let (state, place, mut late) = status_builder_reads(engine.builder.clone(), root, key.as_deref(), deadline);
@@ -140,6 +141,6 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
 }
 
 fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
-    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready, false);
+    let _ = seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready, false);
     index_root
 }

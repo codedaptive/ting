@@ -63,43 +63,48 @@ impl Session {
                     }
                     None => seed_worktree_index(&self.engine, &project_path, anchor, readiness, asks),
                 };
-                if let Some(note) = note {
-                    ToolResult::text(note)
-                } else {
-                    let call = ToolCall {
-                        project_path,
-                        focus: self.focus.clone(),
-                        args,
-                        anchor: anchor.clone(),
-                        projects: self.engine.projects.clone(),
-                    };
-                    let builder = self.engine.builder.clone();
-                    let session = SessionCall::new(&self.session_state, builder.is_some(), &self.allowlist)
-                        .with_savings(savings);
-                    let fresh_sync = builder.map(|builder| match cli_index_root {
-                        Some(_) => BuilderFreshSync::new_in(builder, hold_folder.map(str::to_string)),
-                        None => BuilderFreshSync::new(builder),
-                    });
-                    let session = match &fresh_sync {
-                        Some(handle) => session.with_fresh_sync(handle),
-                        None => session,
-                    };
-                    let session = match cli_index_root {
-                        Some(root) => session.with_cli_index_root(root).with_cli_folder(cli_folder),
-                        None => session,
-                    };
-                    let answer = tool.call_in_session(&call, &session)
-                        .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?;
-                    if answer.kind == AnswerKind::StaleLayerGuidance {
-                        let root = cli_index_root.map(Path::to_owned).or_else(|| {
-                            ::server_core::anchor::select_index_root_for_call(&call.project_path, self.engine.builder.is_some())
-                        }).unwrap_or(call.project_path);
-                        if let Some(builder) = self.engine.builder.as_deref().filter(|_| asks) {
-                            ask_for_queued_job(builder, &root, hold_folder);
+                match note {
+                    Err(message) => ToolResult {
+                        is_error: true,
+                        ..ToolResult::text(message)
+                    },
+                    Ok(Some(note)) => ToolResult::text(note),
+                    Ok(None) => {
+                        let call = ToolCall {
+                            project_path,
+                            focus: self.focus.clone(),
+                            args,
+                            anchor: anchor.clone(),
+                            projects: self.engine.projects.clone(),
+                        };
+                        let builder = self.engine.builder.clone();
+                        let session = SessionCall::new(&self.session_state, builder.is_some(), &self.allowlist)
+                            .with_savings(savings);
+                        let fresh_sync = builder.map(|builder| match cli_index_root {
+                            Some(_) => BuilderFreshSync::new_in(builder, hold_folder.map(str::to_string)),
+                            None => BuilderFreshSync::new(builder),
+                        });
+                        let session = match &fresh_sync {
+                            Some(handle) => session.with_fresh_sync(handle),
+                            None => session,
+                        };
+                        let session = match cli_index_root {
+                            Some(root) => session.with_cli_index_root(root).with_cli_folder(cli_folder),
+                            None => session,
+                        };
+                        let answer = tool.call_in_session(&call, &session)
+                            .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?;
+                        if answer.kind == AnswerKind::StaleLayerGuidance {
+                            let root = cli_index_root.map(Path::to_owned).or_else(|| {
+                                ::server_core::anchor::select_index_root_for_call(&call.project_path, self.engine.builder.is_some())
+                            }).unwrap_or(call.project_path);
+                            if let Some(builder) = self.engine.builder.as_deref().filter(|_| asks) {
+                                ask_for_queued_job(builder, &root, hold_folder);
+                            }
+                            *readiness = CallReadiness::CatchingUp(root);
                         }
-                        *readiness = CallReadiness::CatchingUp(root);
+                        answer
                     }
-                    answer
                 }
             }
         };

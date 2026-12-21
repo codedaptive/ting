@@ -25,8 +25,8 @@ pub(super) fn seed_worktree_index_in(
     folder: Option<&str>,
     readiness: &mut CallReadiness,
     ask: bool,
-) -> Option<String> {
-    let builder = engine.builder.as_deref()?;
+) -> Result<Option<String>, String> {
+    let Some(builder) = engine.builder.as_deref() else { return Ok(None) };
     let mut building_gate = |note: Option<String>, root: &Path| {
         if note.is_some() {
             if ask {
@@ -46,32 +46,32 @@ pub(super) fn seed_worktree_index_in(
         if index_root_admission(anchor, root).is_none() {
             let needs = needs_builder_ensure(engine, builder, project_path, Some(root), folder);
             if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
-                return building_gate(gate, root);
+                return Ok(building_gate(gate, root));
             }
         }
     }
     if selected.is_some_and(|root| index_root_admission(anchor, root).is_some()) {
-        return None;
+        return Ok(None);
     }
     let needs = needs_builder_ensure(engine, builder, project_path, selected, folder);
     if let Some(root) = selected {
         if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
-            return building_gate(gate, root);
+            return Ok(building_gate(gate, root));
         }
     }
     if needs {
-        if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder, selected, building_gate) {
-            return Some(note);
+        if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder, selected, building_gate)? {
+            return Ok(Some(note));
         }
     }
     if select_index_root_for_call(project_path, true).is_some() {
-        return None;
+        return Ok(None);
     }
     let guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(unbuilt) = guidance.unbuilt_directories.get(project_path) {
-        return Some(unbuilt_directory_note(project_path, &unbuilt.root, unbuilt.unsafe_reason.as_deref()));
+        return Ok(Some(unbuilt_directory_note(project_path, &unbuilt.root, unbuilt.unsafe_reason.as_deref())));
     }
-    guidance.unseeded_worktrees.get(project_path).map(|worktree| unseeded_worktree_note(project_path, worktree))
+    Ok(guidance.unseeded_worktrees.get(project_path).map(|worktree| unseeded_worktree_note(project_path, worktree)))
 }
 
 fn ensure_cli_root(
@@ -81,18 +81,20 @@ fn ensure_cli_root(
     anchor: &RepoAnchor,
     folder: Option<&str>,
     building_gate: impl FnOnce(Option<String>, &Path) -> Option<String>,
-) -> Option<String> {
+) -> Result<Option<String>, String> {
     if index_root_admission(anchor, root).is_some() {
-        return None;
+        return Ok(None);
     }
     let needs = needs_builder_ensure(engine, builder, root, Some(root), folder);
     if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
-        return building_gate(gate, root);
+        return Ok(building_gate(gate, root));
     }
     if needs {
-        builder.ensure_in(root, &anchor.root, folder);
+        if let ProjectEnsureOutcome::Failed { message } = builder.ensure_in(root, &anchor.root, folder) {
+            return Err(message);
+        }
     }
-    None
+    Ok(None)
 }
 
 fn ensure_and_remember(
@@ -103,7 +105,7 @@ fn ensure_and_remember(
     folder: Option<&str>,
     selected: Option<&Path>,
     building_gate: impl FnOnce(Option<String>, &Path) -> Option<String>,
-) -> Option<String> {
+) -> Result<Option<String>, String> {
     let server_folder = ::server_core::anchor::server_data_folder();
     let replacing = selected.is_some_and(|root| {
         ::store::Store::needs_rebuild(&folder_database_path(root, folder, server_folder.as_deref()))
@@ -112,14 +114,14 @@ fn ensure_and_remember(
     if let ProjectEnsureOutcome::Building { root } = &outcome {
         let lock = ::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
         if replacing || lock.as_ref().is_some_and(|lock| lock.mode == "cold-build") {
-            return building_gate(Some(building_note(root)), root);
+            return Ok(building_gate(Some(building_note(root)), root));
         }
         if select_index_root_for_call(project_path, true).is_some_and(|selected| canonical_path(&selected) == canonical_path(root))
             || lock.is_some_and(|lock| lock.mode == "rebuild")
         {
-            return None;
+            return Ok(None);
         }
-        return building_gate(Some(building_note(root)), root);
+        return Ok(building_gate(Some(building_note(root)), root));
     }
     let (worktree, unbuilt) = match outcome {
         ProjectEnsureOutcome::None { unbuilt: Some(unbuilt), .. } => (None, Some(unbuilt)),
@@ -127,6 +129,7 @@ fn ensure_and_remember(
             (worktree.or_else(|| git_root_by_stat(project_path)), None)
         }
         ProjectEnsureOutcome::Ready { .. } => (None, None),
+        ProjectEnsureOutcome::Failed { message } => return Err(message),
         ProjectEnsureOutcome::Building { .. } => unreachable!(),
     };
     let mut guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
@@ -140,5 +143,5 @@ fn ensure_and_remember(
     } else {
         guidance.unseeded_worktrees.remove(project_path);
     }
-    None
+    Ok(None)
 }
