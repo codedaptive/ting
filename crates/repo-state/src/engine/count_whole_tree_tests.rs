@@ -90,7 +90,7 @@ fn overlay_counts_match_uncached_passes_after_disk_changes() {
         let cold = pass();
         assert_eq!(cold, (0, 0, 0), "{case}");
         folders.replace(&root, ContentMemo::default());
-        let old = if case == "racy" { SystemTime::now() } else { stable };
+        let old = if case == "racy" { SystemTime::now() + Duration::from_secs(3600) } else { stable };
         set_time(old);
         assert_eq!(pass(), cold, "{case}");
         let previous = folders.get(&root);
