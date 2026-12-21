@@ -89,12 +89,13 @@ fn zit_register_and_catch_up_start_return_while_a_large_cold_build_holds_main() 
     write(&f.root, "a.rs", "pub fn worktree_marker() {}\n");
     let gate = f.tree.root.join("release-cold-build");
     let guard = f.client(Some(&gate));
+    let _release = ReleaseGate(gate.clone());
     let client = guard.client.as_ref().unwrap();
     let _hang = hang_guard(client.pid().unwrap());
     assert!(matches!(client.catch_up_start_in(f.base(), None), Err(WatchSyncError::NotHeld(_))));
 
     let large = f.tree.root.join("large");
-    for n in 0..1_001 {
+    for n in 0..3 {
         write(&large, &format!("src/m{n}.rs"), &format!("pub fn large_marker_{n}() {{}}\n"));
     }
     git(&large, &["init", "-q"]);

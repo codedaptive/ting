@@ -16,7 +16,7 @@ use ::watch_sync::WatchSyncError;
 
 use crate::builder_process_support::{client_options, index, writer_pid, BUILDER_NO_WATCH, LIMIT};
 use crate::builder_service_support::{options, JobLines};
-use crate::support::{temp_tree, write};
+use crate::support::{index_folder_content, temp_tree, write};
 use crate::test_client::TestClient;
 
 fn client(state: &Path) -> TestClient {
@@ -459,15 +459,7 @@ macro_rules! foreign_remove_case {
             std::fs::write(folder.join("marker"), b"keep").unwrap();
             let foreign = ForeignProcess::start();
             foreign.lock(&folder, $lock);
-            let snapshot = || {
-                let mut entries: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|entry| {
-                    let entry = entry.unwrap();
-                    (entry.file_name(), std::fs::read(entry.path()).unwrap())
-                }).collect();
-                entries.sort();
-                entries
-            };
-            let before = snapshot();
+            let before = index_folder_content(&folder);
             let lock_before = std::fs::read(folder.join($lock)).unwrap();
             let answer = client.remove_index_in(root, ALT);
             if $lock == "rebuild.pid" {
@@ -477,7 +469,7 @@ macro_rules! foreign_remove_case {
                 let message = ::host_lock::writer::writer_lock_held_message(Some(&holder), &folder.join($lock));
                 assert_eq!(answer, Err(WatchSyncError::LockUnavailable(message)));
             }
-            assert_eq!(snapshot(), before);
+            assert_eq!(index_folder_content(&folder), before);
         }
     };
 }
