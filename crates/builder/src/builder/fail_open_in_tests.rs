@@ -10,6 +10,7 @@ use super::hold_phase::HoldPhase;
 fn fail_open_in_records_only_the_applicable_failure() {
     let cases = [
         ("matching", Some(2), true, HoldPhase::Failed("open failed".into()), Some("open failed")),
+        ("matching_plain", Some(2), false, HoldPhase::Failed("open failed".into()), None),
         ("newer_hold", Some(1), true, HoldPhase::Opening, None),
         ("no_generation_overlay", None, true, HoldPhase::Opening, Some("open failed")),
         ("no_generation_plain", None, false, HoldPhase::Opening, None),
