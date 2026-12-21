@@ -1,4 +1,4 @@
-use super::open_projects_open_in::SHUTTING_DOWN;
+use super::open_projects_open_in::{fenced, SHUTTING_DOWN};
 use super::{OpenProjects, ProjectHandle, ProjectTable};
 use std::path::PathBuf;
 use std::sync::{Arc, MutexGuard};
@@ -17,6 +17,7 @@ impl OpenProjects {
         mut table: MutexGuard<'a, ProjectTable>,
         id: &(PathBuf, Option<String>),
         stamp: &Option<String>,
+        stack: &[PathBuf],
     ) -> Result<TakeOrOpen<'a>, String> {
         let mut opened = None;
         let mut replaced = None;
@@ -24,7 +25,7 @@ impl OpenProjects {
             if table.closed {
                 return Err(SHUTTING_DOWN.to_string());
             }
-            if table.fences.contains(id) {
+            if fenced(&table, id, stack) {
                 return Ok(TakeOrOpen::Fenced);
             }
             if let Some(i) = table.rows.iter().position(|r| r.root == id.0 && r.folder == id.1) {
