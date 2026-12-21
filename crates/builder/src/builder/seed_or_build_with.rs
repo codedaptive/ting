@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use super::await_job_until::await_job_until;
+use super::await_asked_job::await_asked_job;
 use super::discard_abandoned_root::discard_abandoned_root;
 use super::hold_indexed::hold_indexed;
 use super::hold_key::HoldKey;
@@ -64,7 +64,7 @@ fn run_seed<'a>(
     let folder = key.folder.as_deref();
     let root = key.root.clone();
     let deadline = Instant::now() + shared.options.timing.open_wait;
-    let (state, outcome) = await_job_until(shared, state, &id, Some(deadline), &|_| None);
+    let (state, outcome) = await_asked_job(shared, state, &id, Some(deadline), &|_| None);
     if state.queue.find_queued(|job| job.id == id).is_some() {
         return EnsureOutcome::Building { root };
     }

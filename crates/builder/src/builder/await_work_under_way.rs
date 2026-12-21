@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::await_job_until::await_job_until;
+use super::await_asked_job::await_asked_job;
 use super::hold_key::HoldKey;
 use super::queued_job::queued_job;
 use super::service_shared::ServiceShared;
@@ -16,7 +16,7 @@ pub(super) fn await_work_under_way<'a>(
 ) -> UnderWayEnd<'a> {
     loop {
         if let Some(id) = queued_job(&state, key) {
-            let (state, outcome) = await_job_until(shared, state, &id, None, &|_| None);
+            let (state, outcome) = await_asked_job(shared, state, &id, None, &|_| None);
             return UnderWayEnd::JobEnded { state, id, outcome };
         }
         if !state.building.contains(key) {

@@ -103,7 +103,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             hold.catch_up_over = pin;
         }
         let mut notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
-        notes.extend(super::queue_follow_up_sync::queue_follow_up_sync(&mut state, &job));
+        super::queue_follow_ups::queue_follow_ups(&mut state, &job, &key, &mut notes);
         if owed {
             drop(state);
             catch_up_layers_after(&shared, &job);

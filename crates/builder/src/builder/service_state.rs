@@ -1,7 +1,8 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{atomic::AtomicBool, Arc};
 use std::thread::JoinHandle;
 
+use super::follow_up::FollowUp;
 use super::hold::Hold;
 use super::hold_key::HoldKey;
 use super::job_outcome::JobOutcome;
@@ -15,7 +16,8 @@ pub(super) struct ServiceState {
     pub(super) deadline_exit: Option<String>,
     pub(super) cancellations: HashMap<String, Arc<AtomicBool>>,
     pub(super) holds: HashMap<HoldKey, Hold>,
-    pub(super) sync_waiters: HashMap<HoldKey, usize>,
+    pub(super) follow_ups: HashMap<HoldKey, BTreeMap<u64, (FollowUp, Option<String>)>>,
+    pub(super) next_waiter: u64,
     pub(super) layer_failures: HashMap<HoldKey, String>,
     pub(super) dropping: HashSet<HoldKey>,
     pub(super) base_moving: HashSet<HoldKey>,
@@ -64,7 +66,8 @@ impl ServiceState {
             deadline_exit: None,
             cancellations: HashMap::new(),
             holds: HashMap::new(),
-            sync_waiters: HashMap::new(),
+            follow_ups: HashMap::new(),
+            next_waiter: 0,
             layer_failures: HashMap::new(),
             dropping: HashSet::new(),
             base_moving: HashSet::new(),
@@ -96,12 +99,6 @@ impl ServiceState {
             #[cfg(any(test, feature = "test-support"))]
             teardown_done: false,
         }
-    }
-
-    pub(super) fn queued_sync(&self, key: &HoldKey) -> Option<&str> {
-        self.queue
-            .find_queued(|job| job.kind == JobKind::Sync && job.root == key.root && job.folder == key.folder)
-            .map(|job| job.id.as_str())
     }
 
     pub(super) fn cancelled(&self, id: &str) -> bool {

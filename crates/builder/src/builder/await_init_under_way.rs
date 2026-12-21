@@ -22,6 +22,7 @@ pub(super) fn await_init_under_way(
 ) -> Result<InitAnswer, WatchSyncError> {
     let mut state = shared.lock();
     let end = if let Some(id) = queued_job(&state, &key) {
+        state.queue.ask_job(&id);
         *state.waiters.entry(id.clone()).or_default() += 1;
         let due = attach_to_explicit_build(&mut state, &id, request);
         send_places_after_unlock(shared, state, due);

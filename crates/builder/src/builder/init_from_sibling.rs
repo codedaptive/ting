@@ -30,6 +30,7 @@ pub(super) fn init_from_sibling(shared: &ServiceShared, root: &Path, key: &HoldK
             return SiblingInit::NoSource;
         }
     };
+    state.queue.ask_job(&id);
     state.progress_requests.entry(id.clone()).or_default().push(request);
     *state.waiters.entry(id.clone()).or_default() += 1;
     let due = queue_places_due(&mut state);

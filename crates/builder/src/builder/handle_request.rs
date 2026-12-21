@@ -39,7 +39,11 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
         shared.notify();
         push_queue_places(shared);
     }
+    let ensure = matches!(request, BuilderRequest::Ensure { .. });
     let result = answer(shared, request, id);
+    if let Some(key) = asked.filter(|_| ensure) {
+        shared.lock().queue.ask(&key.root, key.folder.as_deref());
+    }
     (shared.options.send)(&BuilderToServer::Reply(reply(id, result)));
 }
 

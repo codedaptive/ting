@@ -40,6 +40,7 @@ pub(super) fn await_explicit_build(
             return unbuilt(shared, root, &key, rebuild_handed, failed);
         }
     };
+    state.queue.ask_job(&id);
     if rebuild_handed {
         state.rebuild_jobs.insert(id.clone());
     }
@@ -79,6 +80,7 @@ fn await_result(
             (None, Some(JobStart::AlreadyInitialized)) => Ok(ExplicitBuild::AlreadyInitialized),
             (None, Some(JobStart::Seeded)) => Ok(ExplicitBuild::Seeded),
             (None, Some(JobStart::Handed(next))) => {
+                state.queue.ask_job(&next);
                 id = next;
                 continue;
             }

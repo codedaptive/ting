@@ -27,7 +27,7 @@ pub(super) fn index_root(
     let rebuild_handed = loop {
         let state = shared.lock();
         if let Some(id) = super::queued_job::queued_job(&state, &key) {
-            let (mut state, outcome) = super::await_job::await_job(shared, state, &id, &|_| None);
+            let (mut state, outcome) = super::await_asked_job::await_asked_job(shared, state, &id, None, &|_| None);
             if let Some(result) = state.take_build(&id) {
                 return Ok(result);
             }

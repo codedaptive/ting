@@ -1,15 +1,14 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use super::await_job_until::await_job_until;
+use super::follow_up::FollowUp;
 use super::await_registered_job::DEADLINE_PASSED;
 use super::hold_key::HoldKey;
-use super::queue_catch_up::queue_catch_up;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::state_guard::StateGuard;
 use super::sync_hold::SyncHold;
-use super::wait_for_opening::wait_for_opening;
+use super::wait_for_follow_up::wait_for_follow_up;
 use super::CatchUpOutcome;
 use ::watch_sync::WatchSyncError;
 
@@ -23,6 +22,7 @@ pub(super) fn catch_up_layer(
     let key = HoldKey::of(Path::new(root), folder);
     let mut state = shared.lock();
     let mut checked_generation = None;
+    let mut queued = None;
     let generation = loop {
         match SyncHold::of(state.holds.get(&key), state.stopping) {
             SyncHold::Sync { generation } => break generation,
@@ -34,16 +34,16 @@ pub(super) fn catch_up_layer(
             }
             SyncHold::Wait => {
                 let left = deadline.map(|deadline| deadline.saturating_duration_since(Instant::now()));
-                state = wait_for_opening(shared, state, &key, &mut checked_generation, left)?;
+                (state, queued) = wait_for_follow_up(
+                    shared, state, &key, &mut checked_generation, left, &FollowUp::CatchUp,
+                )?;
                 if left == Some(Duration::ZERO) {
                     return Ok(CatchUpOutcome::TimedOut);
                 }
             }
         }
     };
-    let id = queue_catch_up(&mut state, &key)?;
-    shared.notify();
-    follow_catch_up(shared, state, root, &key, generation, id, deadline)
+    follow_catch_up(shared, state, root, &key, generation, queued, deadline)
 }
 
 fn follow_catch_up<'a>(
@@ -52,13 +52,13 @@ fn follow_catch_up<'a>(
     root: &str,
     key: &HoldKey,
     generation: u64,
-    id: String,
+    queued: Option<String>,
     deadline: Option<Instant>,
 ) -> Result<CatchUpOutcome, WatchSyncError> {
     let abandon = |state: &ServiceState| {
         (!state.is_live(key, generation)).then(|| format!("{root} was released by the index builder"))
     };
-    let (state, outcome) = await_job_until(shared, state, &id, deadline, &abandon);
+    let (state, outcome) = FollowUp::CatchUp.wait(shared, state, key, queued, deadline, &abandon)?;
     match outcome {
         Ok(_) => Ok(CatchUpOutcome::CaughtUp),
         Err(e) if !state.is_live(key, generation) => Err(cut_short(e, &state, root)),

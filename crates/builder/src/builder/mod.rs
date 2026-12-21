@@ -26,6 +26,7 @@ mod base_moving;
 mod claim_moving;
 #[cfg(test)]
 mod claim_moving_tests;
+mod await_asked_job;
 mod await_init_under_way;
 mod await_registered_job;
 mod await_job;
@@ -190,9 +191,9 @@ mod queue_at_session_start;
 mod queue_at_session_start_tests;
 mod queue_catch_up;
 mod queue_empty;
-mod queue_follow_up_sync;
-#[cfg(test)]
-mod queue_follow_up_sync_tests;
+mod follow_up;
+mod queue_follow_ups;
+mod wait_for_follow_up;
 mod queue_place_of;
 mod queue_places_due;
 mod send_queue_places;

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use super::await_job_until::await_job_until;
+use super::await_asked_job::await_asked_job;
 use super::await_work_under_way::await_work_under_way;
 use super::under_way_end::UnderWayEnd;
 use super::hold_key::HoldKey;
@@ -75,7 +75,7 @@ fn seed_from<'a>(
             return SeedOutcome::Failed { message };
         }
     };
-    let (state, outcome) = await_job_until(shared, state, &id, None, &|_| None);
+    let (state, outcome) = await_asked_job(shared, state, &id, None, &|_| None);
     drop(state);
     let folder = key.folder.as_deref();
     match outcome {
