@@ -61,3 +61,53 @@ fn record(path: String) -> FileRecord {
         generated: None,
     }
 }
+
+#[test]
+fn overlay_counts_match_uncached_passes_after_disk_changes() {
+    use super::content_memo::ContentMemo;
+    use super::folder_memo::FolderMemo;
+    use std::time::{Duration, SystemTime};
+
+    for (case, expected) in [
+        ("forward", (0, 1, 0)),
+        ("racy", (0, 1, 0)),
+        ("deleted", (0, 0, 1)),
+        ("same", (0, 0, 0)),
+    ] {
+        let root = temp_dir(&format!("overlay-memo-{case}"));
+        let file = root.join("a.rs");
+        let pass = || {
+            let counts = count_whole_tree(
+                &root, vec![record("a.rs".into())], &ScanConfig::default(), &Default::default(), 1,
+            );
+            (counts.added, counts.modified, counts.removed)
+        };
+        let folders = FolderMemo::global();
+        let set_time = |time| std::fs::File::options().write(true).open(&file).unwrap().set_modified(time).unwrap();
+        std::fs::write(&file, "fn before() {}\n").unwrap();
+        let stable = SystemTime::UNIX_EPOCH + Duration::from_secs(10);
+        set_time(stable);
+        let cold = pass();
+        assert_eq!(cold, (0, 0, 0), "{case}");
+        folders.replace(&root, ContentMemo::default());
+        let old = if case == "racy" { SystemTime::now() } else { stable };
+        set_time(old);
+        assert_eq!(pass(), cold, "{case}");
+        let previous = folders.get(&root);
+        let entry = &previous.0["a.rs"];
+        assert_eq!(previous.lookup("a.rs", entry.stat).is_some(), case != "racy", "{case}");
+        match case {
+            "deleted" => std::fs::remove_file(&file).unwrap(),
+            "same" => (),
+            _ => {
+                std::fs::write(&file, "fn edited() {}\n").unwrap();
+                set_time(if case == "forward" { old + Duration::from_secs(2) } else { old });
+            }
+        }
+        let warm = pass();
+        assert_eq!(warm, expected, "{case}");
+        assert_eq!(folders.get(&root).0.contains_key("a.rs"), case != "deleted", "{case}");
+        folders.replace(&root, ContentMemo::default());
+        assert_eq!(pass(), warm, "{case}");
+    }
+}

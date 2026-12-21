@@ -2,7 +2,9 @@ mod bounded_measurement;
 mod changes_since_index;
 mod changes_since_index_options;
 mod changes_since_index_options_default;
+mod classify_candidate;
 mod classify_discovered_path;
+mod content_memo;
 mod count_candidate_changes;
 mod count_change_core;
 mod count_changes_since_index;
@@ -12,7 +14,9 @@ mod count_plain_changes;
 mod count_recorded_changes;
 mod count_whole_tree;
 mod default_measurement_timeout;
+mod disk_content_hash;
 mod end_freshness_measurements;
+mod folder_memo;
 mod head_at_recorded;
 mod index_settled;
 mod indexed_dirty_paths;
@@ -101,7 +105,11 @@ mod changes_since_index_options_tests;
 #[cfg(test)]
 mod changes_since_index_tests;
 #[cfg(test)]
+mod classify_candidate_tests;
+#[cfg(test)]
 mod classify_discovered_path_tests;
+#[cfg(test)]
+mod content_memo_tests;
 #[cfg(test)]
 mod count_candidate_changes_tests;
 #[cfg(test)]
@@ -119,7 +127,11 @@ mod count_whole_tree_tests;
 #[cfg(test)]
 mod default_measurement_timeout_tests;
 #[cfg(test)]
+mod disk_content_hash_tests;
+#[cfg(test)]
 mod end_freshness_measurements_tests;
+#[cfg(test)]
+mod folder_memo_tests;
 #[cfg(test)]
 mod head_at_recorded_tests;
 #[cfg(test)]

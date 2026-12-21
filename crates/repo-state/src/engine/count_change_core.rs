@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use super::classify_discovered_path::classify_discovered_path;
+use super::classify_candidate::classify_candidate;
 use super::tracked_rows::tracked_rows;
 use super::whole_tree_candidates::whole_tree_candidates;
 use super::PendingChangeCounts;
@@ -38,13 +38,7 @@ pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<Store
             continue;
         }
         checkpoint(CountPhase::Candidate(&candidate.path))?;
-        counts.include(classify_discovered_path(
-            root,
-            &candidate.path,
-            candidate.tracked_hash.as_deref(),
-            stamps.get(&candidate.path).copied(),
-            candidate.in_scope,
-        ));
+        counts.include(classify_candidate(root, candidate, &stamps, None).0);
         #[cfg(test)]
         checkpoint(CountPhase::Classified(&candidate.path, counts))?;
     }
