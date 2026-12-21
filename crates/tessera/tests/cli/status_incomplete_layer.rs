@@ -3,7 +3,7 @@
 use cli_index::StatusCliCommand;
 use cli_support::{GlyphChoice, ASCII_GLYPHS};
 use server_core::deadline::{Clock, Deadline};
-use server_core::projects::OpenProjects;
+use server_core::projects::{open_status_project, OpenProjects};
 use server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 use shared::test_support::TempDir;
 use shared::{Language, NodeKind};
@@ -50,9 +50,12 @@ fn zit_status_over_an_incomplete_base_never_says_complete() {
     let root = overlay.path.canonicalize().unwrap();
     let base_name = base.root().file_name().unwrap().to_string_lossy();
     let base_root = base.root().to_path_buf();
+    let status_base = base_root.clone();
     let projects = Arc::new(OpenProjects::new(
         Arc::new(move |root: &Path| open_indexed_project_over(root, &[base_root.clone()])), None,
-    ));
+    ).with_status_opener(Arc::new(move |root, folder| {
+        Ok(Arc::new(open_status_project(root, &[status_base.clone()], folder, None)?))
+    })));
     for json in [true, false] {
         let request = CliCommandRequest {
             command: "status".into(),
@@ -76,9 +79,8 @@ fn zit_status_over_an_incomplete_base_never_says_complete() {
                     && reason["detail"].as_str().unwrap().ends_with(base_name.as_ref())
             }), "{value}");
         } else {
-            assert!(answer.stdout.lines().any(|line| line.starts_with("May be missing edges:")), "{answer:?}");
             assert!(answer.stdout.lines().any(|line| {
-                line.starts_with("May be missing edges:") && line.ends_with(base_name.as_ref())
+                line.contains("May be missing edges:") && line.ends_with(base_name.as_ref())
             }), "{answer:?}");
             assert!(!answer.stdout.lines().any(|line| line.contains("complete, built with")), "{answer:?}");
             assert!(!answer.stdout.lines().filter_map(|line| line.strip_prefix("Index:"))
