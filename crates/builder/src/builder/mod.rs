@@ -342,6 +342,7 @@ pub use layer_state::LayerState;
 pub use init_answer::InitAnswer;
 pub use format_job_line::format_job_line;
 pub use build_finished::build_finished;
+pub use gone_below::gone_below;
 pub use layer_finished::layer_finished;
 pub use open_layer_base::open_layer_base;
 pub use read_layer_currency::read_layer_currency;
