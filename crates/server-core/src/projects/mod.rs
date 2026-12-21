@@ -27,15 +27,19 @@ mod open_projects_is_fenced_in;
 mod open_projects_is_fenced_in_tests;
 mod open_projects_release;
 mod open_projects_release_fenced_in;
+mod open_projects_release_holding_fenced;
+mod open_projects_release_id;
 mod open_projects_release_in;
 mod open_projects_roots;
 mod open_projects_set_pin_check;
+mod open_projects_stack_of;
 mod open_projects_stamp_of;
 mod open_projects_take_or_open;
 mod open_projects_tell_released;
 mod open_projects_with_index_reader;
 mod open_projects_with_open_hook;
 mod open_projects_with_opener_in;
+mod open_projects_with_project_stack;
 mod open_projects_with_project_stamp;
 mod open_projects_with_release_hook_in;
 pub mod project_as_any;
@@ -48,6 +52,7 @@ mod open_projects_retire_status;
 mod open_projects_with_status_opener;
 mod open_projects_with_status_read_bound;
 mod open_status_project;
+mod project_stack;
 mod project_stamp;
 mod project_id;
 mod project_table;
@@ -71,6 +76,7 @@ pub use project_idle_env::PROJECT_IDLE_ENV;
 pub use project_idle_timeout::project_idle_timeout;
 pub use project_opener::ProjectOpener;
 pub use project_opener_in::ProjectOpenerIn;
+pub use project_stack::ProjectStack;
 pub use project_stamp::ProjectStamp;
 pub use spawn_idle_closer::spawn_idle_closer;
 use open_project::OpenProject;
@@ -109,6 +115,8 @@ mod open_projects_open_in_tests;
 mod open_projects_release_tests;
 #[cfg(test)]
 mod open_projects_release_fenced_in_tests;
+#[cfg(test)]
+mod open_projects_release_holding_fenced_tests;
 #[cfg(test)]
 mod open_projects_release_in_tests;
 #[cfg(test)]
