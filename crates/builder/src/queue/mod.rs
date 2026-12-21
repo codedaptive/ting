@@ -3,8 +3,8 @@ mod ask_first;
 #[cfg(test)]
 mod ask_first_tests;
 mod builder_queue_ask;
+mod builder_queue_ask_job;
 mod builder_queue_order_asked;
-mod builder_queue_stop_asking;
 mod builder_queue_requeue;
 #[cfg(test)]
 mod builder_queue_requeue_tests;

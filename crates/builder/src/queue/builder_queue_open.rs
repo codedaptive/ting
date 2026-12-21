@@ -53,7 +53,6 @@ impl BuilderQueue {
             running: Vec::new(),
             queued_at: Default::default(),
             asked: Default::default(),
-            asking: Default::default(),
             closed: false,
             unclaimed: false,
             last_stamp: (0, 0),

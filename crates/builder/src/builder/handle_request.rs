@@ -40,9 +40,6 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
         push_queue_places(shared);
     }
     let result = answer(shared, request, id);
-    if let Some(key) = &asked {
-        shared.lock().queue.stop_asking(&key.root, key.folder.as_deref());
-    }
     (shared.options.send)(&BuilderToServer::Reply(reply(id, result)));
 }
 
