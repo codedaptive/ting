@@ -439,5 +439,14 @@ mod integration {
             );
             assert_eq!(answer.unwrap(), expected, "{case}");
         }
+        let builder = FakeBuilder {
+            answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),
+            ensure_answer: ProjectEnsureOutcome::Failed { message: "/repo is gone".into() },
+            ..Default::default()
+        };
+        let answer = super::super::session_index_write::held_sync(&builder, Path::new("/repo"), None, false, &|| None, || false);
+        assert_eq!(answer, Err((::server_core::protocol::ErrorCode::InvalidParams, "/repo is gone".to_string(), None)));
+        let syncs = builder.asked_in.lock().unwrap().iter().filter(|(asked, ..)| *asked == "sync_in").count();
+        assert_eq!(syncs, 1, "no sync after a failed ensure");
     }
 }
