@@ -1,7 +1,6 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
-use super::stop_requested::stop_requested;
 
 use super::apply_sparse_rule::apply_sparse_rule;
 use super::base_changed_paths::base_changed_paths;
@@ -20,7 +19,7 @@ use super::reopen_held_edges::reopen_held_edges;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
-use crate::engine::{classify_path, scope_digest};
+use crate::engine::{classify_path, scope_digest, stop_requested, stopped_sync_result};
 use crate::{
     files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions,
     IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
@@ -42,6 +41,9 @@ pub(super) fn catch_up_base_moved(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, OverlayError> {
+    if stop_requested(cancel) {
+        return Ok(stopped_sync_result());
+    }
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
     let own_key = |key| handle.own_metadata(key).map_err(OverlayError::Store);
     let recorded_head = own_key(INDEXED_AT_COMMIT_KEY)?;

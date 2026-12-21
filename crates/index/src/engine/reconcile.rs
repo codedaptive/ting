@@ -1,5 +1,3 @@
-//! `reconcile`: classify every sync candidate on the extraction pool, pre-filtering by stat.
-
 use std::path::Path;
 
 use super::classify_path::classify_path;
@@ -8,16 +6,12 @@ use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_plan::SyncPlan;
 use crate::run_extraction_pool;
 
-/// Runs `classify_path` for each of `candidates` on `threads` threads (`window` ahead of the gathering, as for
-/// extraction) and gathers the verdicts into a plan, in candidate order. Regular files whose recorded size and
-/// nonzero mtime match skip reading unless their grammar failed to load; other files' reads and hashes are spread
-/// like extraction. Grammar-load failures are retried even with matching content; otherwise matching hashes under
-/// a new stat count as unchanged and are also listed for a stat-only refresh.
 pub(super) fn reconcile(
     root: &Path,
     candidates: &[SyncCandidate],
     threads: usize,
     window: usize,
+    stop: &dyn Fn() -> bool,
 ) -> SyncPlan {
     let mut plan = SyncPlan::default();
     let classify = |i: usize| {
@@ -38,7 +32,7 @@ pub(super) fn reconcile(
             PathChange::Absent => {}
             PathChange::Unreadable(err) => plan.unreadable.push((path, err)),
         }
-        true
+        !stop()
     });
     plan
 }

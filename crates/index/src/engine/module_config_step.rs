@@ -1,5 +1,3 @@
-//! `module_config_step`: reopen the languages whose module-config files changed since the index was stamped.
-
 use std::collections::HashSet;
 
 use super::open_synthesis::open_synthesis;
@@ -24,9 +22,15 @@ pub(super) fn module_config_step(
     let now = module_config_snapshot(&StoreContext::new(run.store, run.root), stored.as_deref());
     let changed = changed_module_configs(stored.as_deref(), &now);
     if !changed.is_empty() {
+        if run.cancelled() {
+            return Ok((true, None));
+        }
         open_synthesis(pending, || Ok(true), || run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at))?;
         before_write()?;
         for language in module_config_languages(&changed) {
+            if run.cancelled() {
+                return Ok((true, None));
+            }
             let (ids, references) =
                 plan_rebind(run.store.resolution_edges_by_source_language(language)?, &HashSet::new());
             if !references.is_empty() {

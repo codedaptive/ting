@@ -47,7 +47,7 @@ fn rit_only_size_mtime_and_the_read_stamp_change_in_one_write_and_a_missing_reco
         ("missing.rs".to_string(), SourceStat { size: 1, modified_at: 1 }),
         ("b.rs".to_string(), SourceStat { size: 30, modified_at: 300 }),
     ];
-    assert_eq!(refresh_stats(&store, &stats, 9).unwrap(), 2);
+    assert_eq!(refresh_stats(&store, &stats, 9, &|| false).unwrap(), 2);
     assert_eq!(stored(&store, "a.rs"), FileRecord { size: 20, modified_at: 200, indexed_at: 9, ..record("a.rs") });
     assert_eq!(stored(&store, "b.rs"), FileRecord { size: 30, modified_at: 300, indexed_at: 9, ..record("b.rs") });
     assert_eq!(stored(&store, "c.rs"), record("c.rs"), "a record not listed is untouched");
@@ -59,7 +59,7 @@ fn rit_only_size_mtime_and_the_read_stamp_change_in_one_write_and_a_missing_reco
 fn an_empty_list_writes_nothing() {
     let (_dir, store) = seeded("refresh-stats-empty");
     let revision = store.revision().unwrap();
-    assert_eq!(refresh_stats(&store, &[], 9).unwrap(), 0);
+    assert_eq!(refresh_stats(&store, &[], 9, &|| false).unwrap(), 0);
     assert_eq!(store.revision().unwrap(), revision);
     assert_eq!(stored(&store, "a.rs"), record("a.rs"));
 }
@@ -68,6 +68,16 @@ fn an_empty_list_writes_nothing() {
 fn rit_only_missing_records_refresh_nothing() {
     let (_dir, store) = seeded("refresh-stats-missing");
     let stats = [("missing.rs".to_string(), SourceStat { size: 1, modified_at: 1 })];
-    assert_eq!(refresh_stats(&store, &stats, 9).unwrap(), 0);
+    assert_eq!(refresh_stats(&store, &stats, 9, &|| false).unwrap(), 0);
     assert_eq!(store.all_files().unwrap(), vec![record("a.rs"), record("b.rs"), record("c.rs")]);
+}
+
+#[test]
+fn rit_stop_during_refresh_discards_the_whole_batch() {
+    let (_dir, store) = seeded("refresh-stats-stop");
+    let revision = store.revision().unwrap();
+    let stats = ["a.rs", "b.rs"].map(|path| (path.to_string(), SourceStat { size: 20, modified_at: 200 }));
+    let seen = std::cell::Cell::new(false);
+    assert_eq!(refresh_stats(&store, &stats, 9, &|| seen.replace(true)).unwrap(), 0);
+    assert_eq!(store.revision().unwrap(), revision);
 }

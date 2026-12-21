@@ -20,9 +20,18 @@ pub(super) fn refresh_layer(
 ) -> Result<bool, StoreError> {
     let mut pending = handle.own_metadata(SYNTHESIS_PENDING_KEY)?.as_deref() == Some("1");
     if !pending && !base_changed.is_empty() {
+        if stop() {
+            return Ok(true);
+        }
         let held = handle.held_paths()?;
         let unheld = layer_synthesis_unheld_inputs(handle)?;
-        if base_owes_layer_synthesis(&held, &unheld, base_changed, read) {
+        let owed = base_owes_layer_synthesis(&held, &unheld, base_changed, &|path| {
+            if stop() { None } else { read(path) }
+        });
+        if stop() {
+            return Ok(true);
+        }
+        if owed {
             begin()?;
             handle.set_metadata(SYNTHESIS_PENDING_KEY, "1", stamp)?;
             pending = true;
