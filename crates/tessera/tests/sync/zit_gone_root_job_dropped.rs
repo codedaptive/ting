@@ -5,7 +5,7 @@ use std::sync::Arc;
 use ::builder::{BuilderQueue, JobKind, SystemClock};
 use ::shared::test_support::TempDir;
 
-use crate::builder_service_support::in_process;
+use crate::builder_service_support::{in_process, EVENT_HANG_GUARD};
 
 #[test]
 fn zit_reclaimed_jobs_with_gone_root_end_without_starting() {
@@ -31,6 +31,16 @@ fn zit_reclaimed_jobs_with_gone_root_end_without_starting() {
         assert!(!lines.iter().any(|line| line.contains(&format!(" job start {kind} {root}"))), "{lines:?}");
         assert_eq!(lines.iter().filter(|line| line.contains(&format!(" job end {kind} {root} "))
             && line.ends_with(&format!("failed: {root} is gone"))).count(), 1, "{lines:?}");
+    }
+    let deadline = std::time::Instant::now() + EVENT_HANG_GUARD;
+    loop {
+        let reply = wire.request("queueEmpty", serde_json::json!({}));
+        assert_eq!(reply["ok"], true, "{reply}");
+        if reply["result"]["empty"] == true {
+            break;
+        }
+        assert!(std::time::Instant::now() < deadline, "jobs or building claims remain: {reply}");
+        std::thread::sleep(std::time::Duration::from_millis(20));
     }
     wire.close();
 }
