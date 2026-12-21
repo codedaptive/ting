@@ -44,3 +44,31 @@ fn zit_reclaimed_jobs_with_gone_root_end_without_starting() {
     }
     wire.close();
 }
+
+#[cfg(unix)]
+#[test]
+fn zit_reclaimed_sync_with_dangling_root_starts() {
+    let tree = TempDir::new("dangling-root-job");
+    let state_dir = tree.path.join("state");
+    let target = tree.path.join("target");
+    let root = tree.path.join("root");
+    std::fs::create_dir_all(&state_dir).unwrap();
+    std::fs::create_dir_all(&target).unwrap();
+    std::os::unix::fs::symlink(&target, &root).unwrap();
+    let root = root.to_str().unwrap();
+    let mut queue = BuilderQueue::open(&state_dir, Arc::new(SystemClock)).unwrap();
+    queue.enqueue(JobKind::Sync, root, None, &[]).unwrap();
+    drop(queue);
+    std::fs::remove_dir(&target).unwrap();
+    assert!(std::fs::symlink_metadata(root).unwrap().file_type().is_symlink());
+    assert!(std::fs::metadata(root).is_err());
+
+    let (mut wire, jobs, _serving) = in_process(&state_dir);
+    assert!(jobs.wait_for(|lines| lines.iter().any(|line|
+        line.contains(&format!(" job end sync {root} ")))), "{:?}", jobs.all());
+    let lines = jobs.all();
+    assert!(lines.iter().any(|line| line.ends_with(&format!(" job start sync {root}"))), "{lines:?}");
+    assert!(!lines.iter().any(|line| line.contains(" job end ")
+        && line.ends_with(&format!("failed: {root} is gone"))), "{lines:?}");
+    wire.close();
+}
