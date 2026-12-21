@@ -94,22 +94,22 @@ fn queued_gone_base(stack: bool) {
     let open_starts = |lines: &[String]| lines.iter().filter(|line| line.ends_with(&format!(" job start open {root}"))).count();
     let database = ::store::location::database_path(&layer);
     let cases = [
-        ("Ensure", ensure(root), false),
-        ("Index", BuilderRequest::Index { id: 1, root: root.into(), folder: None, quiet: false }, false),
-        ("Init", BuilderRequest::Init { id: 1, root: root.into(), folder: None }, false),
-        ("CatchUpLayer", BuilderRequest::CatchUpLayer { id: 1, root: root.into(), timeout_ms: 1000, folder: None }, false),
-        ("CatchUpStart", BuilderRequest::CatchUpStart { id: 1, root: root.into(), folder: None }, false),
-        ("Sync", BuilderRequest::Sync { id: 1, root: root.into(), folder: None }, false),
-        ("SyncPaths", BuilderRequest::SyncPaths { id: 1, root: root.into(), paths: vec!["file.rs".into()], folder: None }, false),
-        ("SessionStart", BuilderRequest::SessionStart { id: 1, project_path: root.into(), folder: None }, true),
+        ("Ensure", ensure(root), Some(serde_json::json!({"kind": "failed", "message": format!("{gone} is gone")}))),
+        ("Index", BuilderRequest::Index { id: 1, root: root.into(), folder: None, quiet: false }, None),
+        ("Init", BuilderRequest::Init { id: 1, root: root.into(), folder: None }, None),
+        ("CatchUpLayer", BuilderRequest::CatchUpLayer { id: 1, root: root.into(), timeout_ms: 1000, folder: None }, None),
+        ("CatchUpStart", BuilderRequest::CatchUpStart { id: 1, root: root.into(), folder: None }, None),
+        ("Sync", BuilderRequest::Sync { id: 1, root: root.into(), folder: None }, None),
+        ("SyncPaths", BuilderRequest::SyncPaths { id: 1, root: root.into(), paths: vec!["file.rs".into()], folder: None }, None),
+        ("SessionStart", BuilderRequest::SessionStart { id: 1, project_path: root.into(), folder: None }, Some(serde_json::json!({"kind": "nothing"}))),
     ];
-    for (name, call, nothing) in cases {
+    for (name, call, expected) in cases {
         let before = jobs.all();
         let database_existed = database.exists();
         let answer = reply(&service, &messages, call);
-        if nothing {
+        if let Some(expected) = expected {
             assert_eq!(answer["ok"], true, "{name}: {answer}");
-            assert_eq!(answer["result"], serde_json::json!({"kind": "nothing"}), "{name}: {answer}");
+            assert_eq!(answer["result"], expected, "{name}: {answer}");
         } else {
             assert_eq!(answer["ok"], false, "{name}: {answer}");
             assert!(answer["error"].as_str().is_some_and(|error| error.contains(&format!("{gone} is gone"))), "{name}: {answer}");

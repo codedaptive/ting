@@ -85,8 +85,8 @@ mod zit_ensure_of_gone_folder_fails_naming_it_and_creates_nothing {
         let path_text = path.to_str().unwrap();
         let (mut wire, _, serving) = in_process(&f.state);
         let reply = wire.request("ensure", json!({"projectPath": path_text}));
-        assert_eq!(reply["ok"], false, "{reply}");
-        assert!(reply["error"].as_str().is_some_and(|error| error.contains(&format!("{path_text} is gone"))), "{reply}");
+        assert_eq!(reply["ok"], true, "{reply}");
+        assert_eq!(reply["result"], json!({"kind": "failed", "message": format!("{path_text} is gone")}), "{reply}");
         assert!(!path.exists(), "{} was created", path.display());
         assert!(!path.join(".ccting").exists(), ".ccting was created at {}", path.display());
         wire.close();
