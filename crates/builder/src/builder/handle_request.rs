@@ -26,6 +26,7 @@ use super::sync_paths_root::sync_paths_root;
 use super::sync_reply::sync_reply;
 use super::sync_root::sync_root;
 use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer};
+use crate::folder::is_absent;
 use ::shared::git::canonical_path;
 use ::watch_sync::WatchSyncError;
 
@@ -48,6 +49,9 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
 
 fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Option<serde_json::Value>, WatchSyncError> {
     match request {
+        BuilderRequest::Ensure { project_path, .. } if is_absent(&canonical_path(Path::new(&project_path))) => {
+            Err(WatchSyncError::Failed(format!("{project_path} is gone")))
+        }
         BuilderRequest::Ensure { project_path, folder, .. } => {
             Ok(serde_json::to_value(ensure_root(shared, &project_path, folder.as_deref())).ok())
         }

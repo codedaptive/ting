@@ -15,7 +15,8 @@ pub(super) fn release_vanished_roots(held: &[HoldKey], release: &dyn Fn(&HoldKey
     held.iter().filter(|key| index_vanished(key)).inspect(|key| release(key)).cloned().collect()
 }
 
+/// The fork's `indexVanished`: the root, or its index database in the key's folder, does not exist.
 fn index_vanished(key: &HoldKey) -> bool {
     let root = Path::new(&key.root);
-    crate::folder::is_absent(root) || !database_path_in(root, index_folder(key.folder.as_deref()).as_deref()).exists()
+    !root.exists() || !database_path_in(root, index_folder(key.folder.as_deref()).as_deref()).exists()
 }
