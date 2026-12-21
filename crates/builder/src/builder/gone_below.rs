@@ -5,7 +5,7 @@ use crate::folder::is_absent;
 use crate::registry::{project_layer_of, ProjectKind};
 use ::shared::git::canonical_path;
 
-pub(super) fn gone_below(state_dir: &Path, root: &Path) -> Option<String> {
+pub fn gone_below(state_dir: &Path, root: &Path) -> Option<String> {
     let mut seen = HashSet::new();
     let mut layer = project_layer_of(state_dir, root)?;
     while layer.kind == ProjectKind::Overlay && seen.insert(layer.root) {

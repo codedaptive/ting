@@ -4,6 +4,6 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::Path;
 
-pub(crate) fn is_absent(path: &Path) -> bool {
+pub fn is_absent(path: &Path) -> bool {
     fs::symlink_metadata(path).is_err_and(|err| matches!(err.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory))
 }
