@@ -1,3 +1,4 @@
+use super::fenced::fenced;
 use super::open_projects_folder_key::folder_key;
 use super::open_projects_take_or_open::TakeOrOpen;
 use super::project_id::ProjectId;
@@ -8,10 +9,6 @@ use std::sync::{Arc, MutexGuard};
 use std::time::Instant;
 
 pub(super) const SHUTTING_DOWN: &str = "The server is shutting down.";
-
-pub(super) fn fenced(table: &ProjectTable, id: &ProjectId, stack: &[PathBuf]) -> bool {
-    table.fences.contains(id) || table.file_fences.iter().any(|file| stack.contains(file))
-}
 
 impl OpenProjects {
     pub fn open_in(

@@ -1,4 +1,5 @@
-use super::open_projects_open_in::{fenced, SHUTTING_DOWN};
+use super::fenced::fenced;
+use super::open_projects_open_in::SHUTTING_DOWN;
 use super::{OpenProjects, ProjectHandle, ProjectTable};
 use std::path::PathBuf;
 use std::sync::{Arc, MutexGuard};

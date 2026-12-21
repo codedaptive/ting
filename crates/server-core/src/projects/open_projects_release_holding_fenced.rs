@@ -16,7 +16,10 @@ impl OpenProjects {
             let status = table.status.iter()
                 .filter(|entry| entry.stack.contains(&file))
                 .map(|entry| entry.id.clone());
-            rows.chain(status).collect()
+            let retired = table.status_retired.iter()
+                .filter(|(_, stack, _)| stack.contains(&file))
+                .map(|(id, _, _)| id.clone());
+            rows.chain(status).chain(retired).collect()
         };
         let _fence = FileFence { projects: self, file };
         for id in ids {

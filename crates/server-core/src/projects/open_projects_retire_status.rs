@@ -8,9 +8,9 @@ impl OpenProjects {
         if let Some(i) = table.status.iter().position(|entry| {
             entry.id == *id && Arc::ptr_eq(&entry.handle, handle)
         }) {
-            table.status.swap_remove(i);
-            table.status_retired.retain(|(_, reader)| reader.strong_count() > 0);
-            table.status_retired.push((id.clone(), Arc::downgrade(handle)));
+            let entry = table.status.swap_remove(i);
+            table.status_retired.retain(|(_, _, reader)| reader.strong_count() > 0);
+            table.status_retired.push((entry.id, entry.stack, Arc::downgrade(handle)));
             self.changed.notify_all();
         }
     }

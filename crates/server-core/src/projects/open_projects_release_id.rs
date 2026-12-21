@@ -18,7 +18,7 @@ impl OpenProjects {
             let row = row.map(|i| table.rows.remove(i));
             let status = table.status.iter().position(|entry| entry.id == id)
                 .map(|i| table.status.swap_remove(i));
-            let retired: Vec<_> = table.status_retired.extract_if(.., |(key, _)| *key == id).collect();
+            let retired: Vec<_> = table.status_retired.extract_if(.., |(key, _, _)| *key == id).collect();
             self.changed.notify_all();
             (row, status, retired)
         };
@@ -36,7 +36,7 @@ impl OpenProjects {
             table.status_opening.contains_key(&id)
         }).unwrap_or_else(|e| e.into_inner()));
         while status.as_ref().is_some_and(|entry| Arc::strong_count(&entry.handle) > 1)
-            || retired.iter().any(|(_, reader)| reader.strong_count() > 0)
+            || retired.iter().any(|(_, _, reader)| reader.strong_count() > 0)
         {
             let wait = remaining().min(IN_USE_POLL);
             if wait.is_zero() {
