@@ -39,7 +39,7 @@ fn zit_reclaimed_jobs_with_gone_root_end_without_starting() {
         if reply["result"]["empty"] == true {
             break;
         }
-        assert!(std::time::Instant::now() < deadline, "jobs or building claims remain: {reply}");
+        assert!(std::time::Instant::now() < deadline, "jobs remain in the queue: {reply}");
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
     wire.close();
