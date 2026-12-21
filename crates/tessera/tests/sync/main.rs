@@ -134,6 +134,7 @@ mod test_service_thread_join;
 mod test_service_thread_join_tests;
 mod watch_sync_after_edits;
 mod worktree_real;
+mod zit_asked_sync_follows_its_open;
 mod zit_fallback_only_not_indexed;
 mod zit_builder_process_takeover;
 mod zit_cancelled_full_build;
