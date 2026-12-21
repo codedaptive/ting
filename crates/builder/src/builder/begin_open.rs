@@ -15,7 +15,20 @@ pub(super) fn begin_open(shared: &ServiceShared, key: &HoldKey, overlay: bool) -
     let mut generation = hold.generation;
     let mut retired = None;
     if hold.phase != HoldPhase::Opening {
-        if !overlay || !state.layer_builds_owed.contains(key) {
+        if !overlay {
+            return None;
+        }
+        if !state.layer_builds_owed.contains(key) {
+            if matches!(hold.phase, HoldPhase::Failed(_)) {
+                let result = super::request_layer_build::request_layer_build(&mut state, key);
+                drop(state);
+                shared.notify();
+                let root = &key.root;
+                shared.log(&match result {
+                    Ok(()) => format!("queued the layer build of {root} again: its last open failed"),
+                    Err(error) => format!("could not queue the open of {root}: {error}"),
+                });
+            }
             return None;
         }
         generation = state.next_generation;
