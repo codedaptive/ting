@@ -1,4 +1,4 @@
-// codechi:test zut
+// codechi:test zit
 use super::builder_test_support::idle_shared;
 use super::catch_up_pin::catch_up_pin;
 use crate::registry::{register_project, ProjectKind, RegisterOptions};
