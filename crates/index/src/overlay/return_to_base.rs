@@ -2,9 +2,10 @@ use std::collections::{BTreeSet, HashSet};
 use std::sync::atomic::AtomicBool;
 
 use crate::engine::{
-    definition_delta, definition_pairs, resurrect_stale_resolution_edges, RETRY_PER_MODULE_CEILING,
-    RETRY_PER_NAME_CEILING,
+    definition_delta, definition_pairs, resurrect_stale_resolution_edges, stopped_result,
+    RETRY_PER_MODULE_CEILING, RETRY_PER_NAME_CEILING,
 };
+use crate::SyncResult;
 use ::store::{Store, StoreError};
 
 pub(super) fn return_to_base(
@@ -12,12 +13,12 @@ pub(super) fn return_to_base(
     paths: &[String],
     stamp: i64,
     cancel: Option<&AtomicBool>,
-) -> Result<bool, StoreError> {
+) -> Result<Option<SyncResult>, StoreError> {
     let before = definition_pairs(handle, paths)?;
     let names: BTreeSet<_> = before.iter().map(|(_, name)| name.clone()).collect();
     let own: HashSet<_> = paths.iter().cloned().collect();
     if resurrect_stale_resolution_edges(handle, &Vec::from_iter(names), &own, None, cancel)?.stopped {
-        return Ok(true);
+        return Ok(stopped_result(cancel));
     }
     handle.return_paths_to_base(&paths.iter().map(String::as_str).collect::<Vec<_>>())?;
     let delta = definition_delta(&before, &definition_pairs(handle, paths)?);
@@ -31,5 +32,5 @@ pub(super) fn return_to_base(
             RETRY_PER_MODULE_CEILING,
         )?;
     }
-    Ok(false)
+    Ok(None)
 }

@@ -86,10 +86,10 @@ pub(super) fn sync_overlay(
         },
     )
     .map_err(OverlayError::Store)?;
-    if !returning.is_empty()
-        && return_to_base(handle, &returning, stamp, cancel).map_err(OverlayError::Store)?
-    {
-        if let Some(stopped) = stopped_result(cancel) {
+    if !returning.is_empty() {
+        if let Some(stopped) =
+            return_to_base(handle, &returning, stamp, cancel).map_err(OverlayError::Store)?
+        {
             return Ok(stopped);
         }
     }

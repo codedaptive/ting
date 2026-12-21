@@ -15,7 +15,7 @@ use super::overlay_snapshot::overlay_snapshot;
 use super::plan_base_move::plan_base_move;
 use super::read_held_paths::read_held_paths;
 use super::refresh_layer::refresh_layer;
-use super::reopen_held_edges::reopen_held_edges;
+use super::reopen_held_edges_with_stop::reopen_held_edges_with_stop;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
@@ -79,10 +79,10 @@ pub(super) fn catch_up_base_moved(
         },
         &|p| disk_content_hash(folder, p),
     )?;
-    if !plan.returning.is_empty()
-        && return_to_base(handle, &plan.returning, stamp, cancel).map_err(OverlayError::Store)?
-    {
-        if let Some(stopped) = stopped_result(cancel) {
+    if !plan.returning.is_empty() {
+        if let Some(stopped) =
+            return_to_base(handle, &plan.returning, stamp, cancel).map_err(OverlayError::Store)?
+        {
             return Ok(stopped);
         }
     }
@@ -91,28 +91,11 @@ pub(super) fn catch_up_base_moved(
         .filter(|p| plan.returning.binary_search(p).is_err())
         .collect();
     let read_again: BTreeSet<String> = plan.reread.iter().cloned().collect();
-    let mut stopped = false;
-    reopen_held_edges(
-        &still_held,
-        &read_again,
-        &plan.base_changed,
-        &mut |path| handle.nodes_by_file(path),
-        &mut |ids| handle.edges_out_of(ids, &[]),
-        &mut |ids| handle.nodes_by_ids(ids),
-        &mut |keys, references| {
-            handle
-                .replace_edges_by_key_with_references_with_stop(keys, references, cancel)
-                .map(|outcome| {
-                    stopped |= outcome.stopped;
-                    outcome.value
-                })
-        },
-    )
-    .map_err(OverlayError::Store)?;
-    if stopped {
-        if let Some(result) = stopped_result(cancel) {
-            return Ok(result);
-        }
+    if let Some(stopped) =
+        reopen_held_edges_with_stop(handle, &still_held, &read_again, &plan.base_changed, cancel)
+            .map_err(OverlayError::Store)?
+    {
+        return Ok(stopped);
     }
     let changes = apply_sparse_rule(
         ChangeSet { added: Vec::new(), changed: plan.reread, removed: Vec::new(), full_rescan: false },
