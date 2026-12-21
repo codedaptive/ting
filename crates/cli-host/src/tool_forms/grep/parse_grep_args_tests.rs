@@ -13,7 +13,21 @@ fn zut_pattern_only_leaves_options_unset() {
 #[test]
 fn zut_reads_all_options_and_long_equals_values() {
     assert_eq!(parse(&["--in=src", "--path=repo", "--fixed", "--ignore-case", "--strict", "--json", "needle"]),
-        Ok(Some(GrepCliArgs { pattern: "needle".into(), in_prefix: Some("src".into()), project_path: Some("repo".into()), fixed: true, ignore_case: true, strict: true, json: true })));
+        Ok(Some(GrepCliArgs { pattern: "needle".into(), in_prefix: Some("src".into()), project_path: Some("repo".into()), fixed: true, ignore_case: true, strict: true, json: true, limit: None })));
+}
+
+#[test]
+fn zut_limit_requires_a_positive_integer() {
+    for (args, expected) in [
+        (&["needle"][..], Ok(None)),
+        (&["needle", "--limit", "5"], Ok(Some(5))),
+        (&["needle", "--limit=5"], Ok(Some(5))),
+        (&["needle", "--limit", "0"], Err("--limit must be a positive integer, got \"0\".".into())),
+        (&["needle", "--limit", "abc"], Err("--limit must be a positive integer, got \"abc\".".into())),
+        (&["needle", "--limit"], Err("--limit needs a number".into())),
+    ] {
+        assert_eq!(parse(args).map(|parsed| parsed.unwrap().limit), expected, "args {args:?}");
+    }
 }
 
 #[test]

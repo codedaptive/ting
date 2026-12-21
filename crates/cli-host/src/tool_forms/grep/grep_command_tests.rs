@@ -27,6 +27,7 @@ Options:
   --strict           Leave name-matched (questionable) incoming calls out of the
                      in-edge counts and ranking
   --json             Print the structured result as JSON instead of text
+  --limit <n>        Most hits to show (default: 300)
   -p, --path <path>  Project root to search (default: the nearest indexed
                      project at or above the current directory)
   -h, --help         display help for command\n",
@@ -55,6 +56,6 @@ mod integration {
     #[test]
     fn zit_missing_pattern_prints_usage() {
         let p = TempDir::new("grep-usage");
-        assert_eq!(run(&[], &p.path), (1, String::new(), format!("✗ missing <pattern>\nusage: {PROGRAM_NAME} grep <pattern> [--in <path>] [--fixed] [-i|--ignore-case] [--strict] [--json] [-p|--path <projectRoot>]\n  (put -- before a pattern that starts with \"-\"; --strict leaves name-matched calls out of the in-edge counts)\n")));
+        assert_eq!(run(&[], &p.path), (1, String::new(), format!("✗ missing <pattern>\nusage: {PROGRAM_NAME} grep <pattern> [--in <path>] [--fixed] [-i|--ignore-case] [--strict] [--json] [--limit <n>] [-p|--path <projectRoot>]\n  (put -- before a pattern that starts with \"-\"; --strict leaves name-matched calls out of the in-edge counts)\n")));
     }
 }

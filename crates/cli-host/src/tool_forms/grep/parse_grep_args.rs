@@ -44,9 +44,17 @@ fn read_search_option(
         "-i" | "--ignore-case" => parsed.ignore_case = true,
         "--strict" => parsed.strict = true,
         "--json" => parsed.json = true,
+        "--limit" => parsed.limit = Some(read_limit(value(inline, tokens))?),
         _ => return Ok(false),
     }
     Ok(true)
+}
+
+fn read_limit(value: Option<String>) -> Result<usize, String> {
+    let raw = value.ok_or("--limit needs a number")?;
+    raw.parse::<std::num::NonZeroUsize>()
+        .map(usize::from)
+        .map_err(|_| format!("--limit must be a positive integer, got \"{raw}\"."))
 }
 
 fn finish(

@@ -11,7 +11,7 @@ use ::tool_support::completeness::{stale_files, used_records};
 use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read, OneStateAnswer};
 use ::tool_support::project::{with_indexed_project, IndexedProject};
-use ::tool_support::text_search::{GrepError, GrepOptions};
+use ::tool_support::text_search::{GrepError, GrepOptions, DEFAULT_MAX_HITS};
 use std::io::Write;
 
 pub struct GrepCliCommand;
@@ -53,6 +53,7 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
         fixed: parsed.fixed,
         ignore_case: parsed.ignore_case,
         strict: parsed.strict,
+        max_hits: parsed.limit.unwrap_or(DEFAULT_MAX_HITS),
         ..GrepOptions::default()
     };
     let read = project.read_state(|p| {
