@@ -110,7 +110,19 @@ fn zit_stopped_repin_keeps_incomplete_mark_until_resume() {
     let head = git(&root, &["rev-parse", "HEAD"]);
     git(&folder, &["checkout", "-q", "--detach", &head]);
     git(&root, &["worktree", "add", "-q", "--detach", fresh_folder.to_str().unwrap(), "HEAD"]);
-    let stop = StopVcs { git: GitVcs::default(), armed: AtomicBool::new(false) };
+    let raw_pin = |raw: &rusqlite::Connection| raw.query_row(
+        "SELECT value FROM project_metadata WHERE key = 'base_content_revision'", [], |row| row.get::<_, String>(0)).unwrap();
+    let raw = rusqlite::Connection::open(&db).unwrap();
+    raw.execute_batch("CREATE TRIGGER test_stop_at_mark BEFORE INSERT ON project_metadata
+        WHEN NEW.key = 'index_incomplete' BEGIN SELECT RAISE(FAIL, 'stop at mark'); END;").unwrap();
+    drop(raw);
+    assert!(catch_up_overlay(&db, Box::new(Store::open_reader(base.path()).unwrap()),
+        &vcs, &folder, false, &options, &mut |_| {}, None).is_err());
+    let raw = rusqlite::Connection::open(&db).unwrap();
+    assert_eq!(raw_pin(&raw), old_pin, "the pin moved before the incomplete mark");
+    raw.execute_batch("DROP TRIGGER test_stop_at_mark;").unwrap();
+    drop(raw);
+    let stop =StopVcs { git: GitVcs::default(), armed: AtomicBool::new(false) };
     stop.armed.store(true, Ordering::SeqCst);
     let interrupted = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         catch_up_overlay(&db, Box::new(Store::open_reader(base.path()).unwrap()),
