@@ -53,7 +53,6 @@ pub fn catch_up_overlay(
                 return Err(OverlayError::BaseMoving);
             }
             OverlayCurrency::Stale if repin_for_catch_up(&layer, claim.pin, vcs, folder, options)? => {
-                layer.begin_index_job(options.indexed_at.unwrap_or_else(now_ms)).map_err(OverlayError::Store)?;
                 let handle = layer.into_store();
                 let result = catch_up_base_moved(&handle, vcs, folder, &commit, options, progress, cancel)?;
                 return Ok((handle, Some(result)));
@@ -83,14 +82,17 @@ fn repin_for_catch_up(
     folder: &Path,
     options: &IndexOptions,
 ) -> Result<bool, OverlayError> {
+    let at = options.indexed_at.unwrap_or_else(now_ms);
+    let finished = own_job_finished(layer)?;
+    layer.begin_index_job(at).map_err(OverlayError::Store)?;
     layer
         .write_batch_with_metadata(
             &StoreBatch::default(),
             &[(BASE_CONTENT_REVISION_KEY, pin.to_string().as_str()), (OVERLAY_BUILD_KEY, "1")],
-            options.indexed_at.unwrap_or_else(now_ms),
+            at,
         )
         .map_err(OverlayError::Store)?;
-    if layer.own_completion().map_err(OverlayError::Store)? != IndexCompletion::Complete {
+    if !finished {
         return Ok(false);
     }
     let commit = layer.own_metadata(INDEXED_AT_COMMIT_KEY).map_err(OverlayError::Store)?;
@@ -98,6 +100,15 @@ fn repin_for_catch_up(
         return Ok(false);
     }
     can_reuse(layer, vcs, folder, false, false)
+}
+
+fn own_job_finished(layer: &LayeredStore) -> Result<bool, OverlayError> {
+    match layer.read_one_state(|_| Ok(())).map_err(OverlayError::Store)? {
+        ::store::StateRead::Read { states, .. } => {
+            Ok(states.first().is_some_and(|own| own.completion == IndexCompletion::Complete))
+        }
+        ::store::StateRead::Unsettled { .. } => Ok(false),
+    }
 }
 
 fn can_reuse(
