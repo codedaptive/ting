@@ -73,7 +73,7 @@ fn a_deadline_stopped_catch_up_without_writes_owes_nothing_but_records_the_faile
     let job = state.queue.lease_next().unwrap();
     finish_job(&mut state, &job, Ok(None), Some("stopped"));
     assert!(!state.holds[&default_key("/r")].catch_up_owed);
-    assert_eq!(state.holds[&default_key("/r")].catch_up_failed_over, Some(7));
+    assert_eq!(state.holds[&default_key("/r")].catch_up_failed_over, Some("7".to_string()));
 }
 
 #[test]
