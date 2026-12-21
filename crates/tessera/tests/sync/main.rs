@@ -140,6 +140,7 @@ mod zit_overlay_status;
 mod zit_register_no_wait;
 mod zit_status_while_builder_starts;
 mod zit_sparse_pending_count;
+mod zit_sparse_pending_own_paths;
 mod zit_sparse_left_out_paths;
 mod zit_layer_retry_and_failed_base;
 mod zit_layer_over_unbuilt_base;
