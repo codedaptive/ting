@@ -11,7 +11,7 @@ use store::{location::database_path, Store};
 use crate::builder_service_support::{options, JobLines, EVENT_HANG_GUARD};
 use crate::support::{git, temp_tree, write};
 
-const PLACE_OP: &str = "queuePlace";
+const PLACE_OP: &str = "syncPlace";
 
 struct Release(Option<mpsc::Sender<()>>);
 

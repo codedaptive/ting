@@ -53,6 +53,14 @@ fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default
     let alt = || Some("cg-alt".to_string());
     let rows = [
         (
+            r#"{"op":"syncPlace","id":3,"root":"/r","folder":"alt"}"#,
+            BuilderRequest::SyncPlace { id: 3, root: "/r".into(), folder: Some("alt".into()) },
+        ),
+        (
+            r#"{"op":"syncPlace","id":3,"root":"/r"}"#,
+            BuilderRequest::SyncPlace { id: 3, root: "/r".into(), folder: None },
+        ),
+        (
             r#"{"id":19,"op":"sessionStart","projectPath":"/p","folder":"cg-alt"}"#,
             BuilderRequest::SessionStart { id: 19, project_path: "/p".into(), folder: alt() },
         ),

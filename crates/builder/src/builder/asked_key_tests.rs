@@ -26,6 +26,7 @@ fn only_calls_that_wait_or_answer_for_a_job_ask_for_it() {
         (BuilderRequest::Register { id: 1, root: root(), base: "/b".into(), kind: ProjectKind::Overlay, folder: None }, None),
         (BuilderRequest::SessionStart { id: 1, project_path: root(), folder: None }, None),
         (BuilderRequest::CatchUpStart { id: 1, root: root(), folder: None }, None),
+        (BuilderRequest::SyncPlace { id: 1, root: root(), folder: alt() }, None),
         (BuilderRequest::QueueEmpty { id: 1 }, None),
     ] {
         let found = asked_key(&request, key, |path, folder| key(&format!("near:{path}"), folder));

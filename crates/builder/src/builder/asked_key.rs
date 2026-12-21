@@ -26,6 +26,7 @@ pub(super) fn asked_key(
         | BuilderRequest::QueueEmpty { .. }
         | BuilderRequest::Register { .. }
         | BuilderRequest::QueuePlace { ask: false, .. }
+        | BuilderRequest::SyncPlace { .. }
         | BuilderRequest::RemoveIndex { .. } => None,
     }
 }

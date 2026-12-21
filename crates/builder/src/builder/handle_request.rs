@@ -23,6 +23,7 @@ use super::maintenance::run_maintenance;
 use super::seed_worktree::seed_worktree;
 use super::service_shared::ServiceShared;
 use super::sync_paths_root::sync_paths_root;
+use super::sync_place_of::sync_place_of;
 use super::sync_reply::sync_reply;
 use super::sync_root::sync_root;
 use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer};
@@ -93,6 +94,9 @@ fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Op
         }
         BuilderRequest::QueuePlace { root, folder, .. } => {
             Ok(serde_json::to_value(queue_place_of(shared, &root, folder.as_deref())).ok())
+        }
+        BuilderRequest::SyncPlace { root, folder, .. } => {
+            Ok(sync_place_of(shared, &root, folder.as_deref()).and_then(|place| serde_json::to_value(place).ok()))
         }
         BuilderRequest::Init { root, folder, .. } => {
             init_root(shared, &root, folder.as_deref(), id).map(|answer| serde_json::to_value(answer).ok())

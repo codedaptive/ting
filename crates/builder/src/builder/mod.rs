@@ -292,6 +292,9 @@ mod status_view;
 mod status_view_layer_state;
 mod status_view_new;
 mod status_view_queue_place;
+mod status_view_sync_place;
+#[cfg(test)]
+mod status_view_sync_place_tests;
 #[cfg(test)]
 mod status_view_tests;
 mod start_hold_watch;
@@ -300,6 +303,7 @@ mod sync_hold;
 mod sync_hold_of;
 mod sync_job;
 mod sync_paths_root;
+mod sync_place_of;
 mod sync_reply;
 mod sync_root;
 mod wait_for_opening;
@@ -595,6 +599,8 @@ mod stop_watch_tests;
 mod sync_job_tests;
 #[cfg(test)]
 mod sync_hold_of_tests;
+#[cfg(test)]
+mod sync_place_of_tests;
 #[cfg(test)]
 mod sync_reply_tests;
 #[cfg(test)]

@@ -18,6 +18,7 @@ impl BuilderRequest {
             | BuilderRequest::QueueEmpty { id }
             | BuilderRequest::Register { id, .. }
             | BuilderRequest::QueuePlace { id, .. }
+            | BuilderRequest::SyncPlace { id, .. }
             | BuilderRequest::Init { id, .. }
             | BuilderRequest::Index { id, .. }
             | BuilderRequest::RemoveIndex { id, .. } => *id,

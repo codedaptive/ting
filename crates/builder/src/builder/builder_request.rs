@@ -90,6 +90,12 @@ pub enum BuilderRequest {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         ask: bool,
     },
+    SyncPlace {
+        id: u64,
+        root: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        folder: Option<String>,
+    },
     Init {
         id: u64,
         root: String,

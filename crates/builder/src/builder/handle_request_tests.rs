@@ -51,6 +51,20 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
 }
 
 #[test]
+fn sync_place_reports_a_running_sync_or_no_result() {
+    let (shared, recorded) = idle_shared("handle-sync-place");
+    shared.lock().queue.enqueue(JobKind::Sync, "/one", Some("alt"), &[]).unwrap();
+    shared.lock().queue.lease_next().unwrap();
+    for (id, folder, expected) in [
+        (8, Some("alt".into()), Some(serde_json::json!({ "place": "running" }))),
+        (9, None, None),
+    ] {
+        handle_request(&shared, BuilderRequest::SyncPlace { id, root: "/one".into(), folder });
+        assert_eq!(last_reply(&recorded.sent.all()), reply(id, Ok(expected)), "request {id}");
+    }
+}
+
+#[test]
 fn queue_place_reports_an_idle_root() {
     let (shared, recorded) = idle_shared("handle-request-place");
     handle_request(&shared, BuilderRequest::QueuePlace { id: 9, root: "/idle".into(), folder: None, ask: false });
