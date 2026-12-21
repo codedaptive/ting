@@ -7,6 +7,8 @@ use std::time::Instant;
 use super::cold_hold::cold_hold;
 use super::cold_in_memory_fits::cold_in_memory_fits;
 use super::cold_peak_bytes::cold_peak_bytes;
+use super::cold_reservation_guard::ColdReservationGuard;
+use super::cold_route::ColdRoute;
 use super::detect_framework_names_stamped::detect_framework_names_stamped;
 use super::extract_batch_size::extract_batch_size;
 use super::finish_index_build::finish_index_build;
@@ -79,7 +81,9 @@ pub(crate) fn index_repo_with(
     let total = paths.len();
     let eligible = fresh && options.resolve && store.supports_cold_resolved_write().unwrap_or(false);
     let available = if fresh { (seams.memory)() } else { 0 };
-    let hold = cold_hold(fresh, total, || scanned_bytes(root, &paths), available);
+    let reservations = options.cold_reservations;
+    let hold = cold_hold(fresh, total, || scanned_bytes(root, &paths), available, reservations);
+    let reservation = reservations.filter(|_| hold).map(ColdReservationGuard);
     let mut result = new_index_result(total, elapsed_ms(started.elapsed()));
     if !cancelled() {
         (result.files_skipped_unsupported, result.top_unsupported_extensions) =
@@ -124,8 +128,11 @@ pub(crate) fn index_repo_with(
     }
     result.cancelled = cancelled();
     let route = pick_cold_route(hold, result.cancelled, || {
-        eligible && cold_in_memory_fits(cold_peak_bytes(&buffer), available)
+        eligible && cold_in_memory_fits(cold_peak_bytes(&buffer), (seams.memory)(), reservations)
     });
+    if route != ColdRoute::InMemory {
+        drop(reservation);
+    }
     let warning = link_extraction(
         store, root, options, fresh, indexed_at, &mut result, progress, search, &phase,
         route, buffer, &mut write, written,

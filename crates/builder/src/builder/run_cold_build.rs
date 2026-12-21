@@ -6,6 +6,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
 use super::build_outcome::build_outcome;
+use super::job_cold_reservation::JobColdReservation;
 use super::job_start::JobStart;
 use super::panic_message::panic_message;
 use super::progress_thinning::ProgressThinning;
@@ -17,6 +18,7 @@ use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::shared::git::{canonical_path, default_vcs};
 use ::store::location::database_path_in;
 use ::index::COLD_BUILD_FILES_PER_BATCH;
+use ::index::ColdReservations;
 use ::index::IndexOptions;
 use ::index::IndexProgress;
 use ::index::IndexResult;
@@ -60,7 +62,9 @@ where
     }
     let db_path = database_path_in(root, index_folder(folder).as_deref());
     let vcs = default_vcs();
+    let reservation = JobColdReservation { book: &shared.cold_reservations, id };
     let options = IndexOptions {
+        cold_reservations: Some(&reservation),
         files_per_batch: COLD_BUILD_FILES_PER_BATCH,
         scan: folder.map(|name| project_scan_config_in(root, name)),
         git: Some(&vcs),
@@ -92,6 +96,7 @@ where
         Ok::<_, WatchSyncError>(ControlFlow::Continue(built))
     });
     let outcome = catch_unwind(composed);
+    reservation.release();
     if acquired {
         release_writer_lock_in(root, folder, ::host_lock::writer::WRITER_LOCK_FILE);
     }

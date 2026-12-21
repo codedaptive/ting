@@ -7,6 +7,8 @@ mod cold_graph_from_bundles;
 mod cold_hold;
 mod cold_in_memory_fits;
 mod cold_peak_bytes;
+mod cold_reservation_guard;
+mod cold_reservations;
 mod cold_resolve;
 mod cold_resolve_failed_outcome;
 mod cold_resolve_workers;
@@ -97,6 +99,7 @@ mod write_bundles_for;
 #[cfg(any(test, feature = "test-support"))]
 pub use index_repo_with_memory::index_repo_with_memory;
 pub use cold_build_slots::COLD_BUILD_SLOTS;
+pub use cold_reservations::ColdReservations;
 pub use {
     extract_one::extract_one, file_bundle::FileBundle, file_outcome::FileOutcome, index_options::IndexOptions,
     index_phase::IndexPhase, index_progress::IndexProgress, index_repo::index_repo, index_result::IndexResult,

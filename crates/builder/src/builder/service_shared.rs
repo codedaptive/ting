@@ -1,10 +1,12 @@
 use std::sync::{Arc, Condvar, Mutex};
 
+use super::cold_reservation_book::ColdReservationBook;
 use super::service_state::ServiceState;
 use super::status_view::StatusView;
 use super::BuilderServiceOptions;
 
 pub(super) struct ServiceShared {
+    pub(super) cold_reservations: ColdReservationBook,
     pub(super) options: BuilderServiceOptions,
     pub(super) state: Mutex<ServiceState>,
     pub(super) status: Mutex<Arc<StatusView>>,

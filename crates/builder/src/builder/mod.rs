@@ -19,6 +19,10 @@
 //! stay private.
 
 mod admit_cold_build;
+#[cfg(test)]
+mod cold_reservation_book_fit_tests;
+#[cfg(test)]
+mod cold_reservation_book_release_tests;
 mod asked_key;
 #[cfg(test)]
 mod asked_key_tests;
@@ -44,6 +48,7 @@ mod builder_request;
 mod builder_request_from_line;
 mod builder_request_id;
 mod builder_service;
+mod builder_service_cold_reserved_bytes;
 mod builder_service_deadline_exit;
 mod builder_service_drop;
 mod builder_service_freshness;
@@ -83,6 +88,10 @@ mod claim_init_root;
 mod close_held_root;
 mod close_released_store;
 mod cold_init;
+mod cold_reservation_book;
+mod cold_reservation_book_fit;
+mod cold_reservation_book_release;
+mod cold_reservation_book_total;
 mod cold_start;
 mod copied_answer;
 mod decide_cold_start;
@@ -141,6 +150,7 @@ mod stop_message;
 mod job_event;
 mod job_outcome;
 mod join_runners;
+mod job_cold_reservation;
 mod job_start;
 mod kind_name;
 mod layer_catch_up;

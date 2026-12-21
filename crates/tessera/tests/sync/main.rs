@@ -137,6 +137,8 @@ mod worktree_real;
 mod zit_fallback_only_not_indexed;
 mod zit_builder_process_takeover;
 mod zit_cancelled_full_build;
+mod zit_cold_reservation_released;
+mod zit_layers_of_one_repo_run_together;
 mod zit_overlay_status;
 mod zit_register_no_wait;
 mod zit_status_while_builder_starts;
