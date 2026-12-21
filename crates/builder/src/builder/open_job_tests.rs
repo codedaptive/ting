@@ -33,11 +33,19 @@ mod integration {
     use crate::registry::{register_project, ProjectKind, RegisterOptions};
 
     #[test]
-    fn an_unfinished_layer_another_writer_holds_queues_its_build_and_the_tick_keeps_the_hold() {
+    fn an_unfinished_layer_another_writer_holds_is_owed_its_build_reopens_once_and_never_loops() {
+        use ::store::{LayeredStore, Store};
+        #[derive(Clone, Copy)]
+        enum Writer { RebuildPid, PriorBuild }
         let mut failed = Vec::new();
-        for (name, rebuild_pid) in [("rebuild.pid", true), ("prior_build", false)] {
+        for (name, writer, finished) in [
+            ("rebuild.pid", Writer::RebuildPid, false),
+            ("prior_build", Writer::PriorBuild, false),
+            ("finished layer, rebuild.pid", Writer::RebuildPid, true),
+        ] {
             let result = std::panic::catch_unwind(|| {
-                let (shared, _) = idle_shared(&format!("open-foreign-layer-{name}"));
+                let (shared, _) = idle_shared_with(&format!("open-foreign-layer-{name}"),
+                    |o| o.timing.own_retry = Duration::from_secs(3600));
                 let base = indexed_repo(&format!("open-foreign-layer-{name}-base"));
                 let root = repo(&format!("open-foreign-layer-{name}-overlay"));
                 let key = default_key(root.to_string_lossy());
@@ -47,28 +55,69 @@ mod integration {
                     ..Default::default()
                 };
                 register_project(&shared.options.state_dir, &root, &opts).unwrap();
+                if finished {
+                    let reader = Store::open_reader(&database_path(&base)).unwrap();
+                    let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
+                    layer.finish_index_job(&Default::default(), &[], 1).unwrap();
+                    drop(layer);
+                }
                 shared.lock().holds.insert(key.clone(), Hold::opening(1));
-                let other = if rebuild_pid {
-                    let other = OtherProcess::start();
-                    other.holds(&root, REBUILD_LOCK_FILE);
-                    Some(other)
-                } else {
-                    let mut state = shared.lock();
-                    state.building.insert(key.clone());
-                    state.queue.enqueue(JobKind::Seed, &key.root, None, &[]).unwrap();
-                    None
+                let other = match writer {
+                    Writer::RebuildPid => {
+                        let other = OtherProcess::start();
+                        other.holds(&root, REBUILD_LOCK_FILE);
+                        Some(other)
+                    }
+                    Writer::PriorBuild => {
+                        let mut state = shared.lock();
+                        state.building.insert(key.clone());
+                        state.queue.enqueue(JobKind::Seed, &key.root, None, &[]).unwrap();
+                        None
+                    }
                 };
 
                 assert_eq!(open_job(&shared, &key.root, None, None, None), Ok(()), "{name}");
                 assert!(matches!(shared.lock().holds[&key].phase, HoldPhase::Foreign { .. }), "{name}");
+                let expected = if finished { super::super::LayerState::Built } else { super::super::LayerState::Queued };
                 assert_eq!(super::super::layer_state_of::layer_state_of(&shared, &key.root, None),
-                    Ok(Some(super::super::LayerState::Queued)), "{name}");
+                    Ok(Some(expected)), "{name}");
+                if finished {
+                    assert!(!shared.lock().layer_builds_owed.contains(&key), "{name}");
+                    return;
+                }
                 super::super::poll_tick::poll_tick(&shared, Instant::now());
-                let state = shared.lock();
-                assert!(matches!(state.holds.get(&key).map(|hold| &hold.phase),
-                    Some(HoldPhase::Foreign { .. })), "{name}");
-                assert!(!state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == key.root), "{name}");
+                {
+                    let state = shared.lock();
+                    assert!(matches!(state.holds.get(&key).map(|hold| &hold.phase),
+                        Some(HoldPhase::Foreign { .. })), "{name}");
+                    assert!(!state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == key.root), "{name}");
+                }
                 drop(other);
+                if matches!(writer, Writer::PriorBuild) {
+                    let mut state = shared.lock();
+                    let seed = state.queue.lease_next().unwrap();
+                    state.queue.complete(&seed.id).unwrap();
+                    state.building.remove(&key);
+                }
+                let next_try = match shared.lock().holds[&key].phase {
+                    HoldPhase::Foreign { next_try } => next_try,
+                    ref phase => panic!("{name}: expected Foreign, got {phase:?}"),
+                };
+                super::super::poll_tick::poll_tick(&shared, next_try);
+                {
+                    let state = shared.lock();
+                    assert!(matches!(state.holds[&key].phase, HoldPhase::Opening), "{name}");
+                    assert_eq!(state.queue.state().waiting.iter().filter(|job| job.kind == JobKind::Open && job.root == key.root).count(), 1, "{name}");
+                }
+                let open = shared.lock().queue.lease_next().unwrap();
+                drop(root);
+                assert!(matches!(open_job(&shared, &key.root, None, None, None), Err(WatchSyncError::Failed(_))), "{name}");
+                shared.lock().queue.complete(&open.id).unwrap();
+                assert!(!shared.lock().layer_builds_owed.contains(&key), "{name}");
+                for _ in 0..2 {
+                    super::super::poll_tick::poll_tick(&shared, Instant::now());
+                    assert!(!shared.lock().queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == key.root), "{name}");
+                }
             });
             if result.is_err() {
                 failed.push(name);
