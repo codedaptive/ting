@@ -55,5 +55,6 @@ macro_rules! old_format_case {
         }
     };
 }
+old_format_case!(zit_old_format_index_version_3_is_rebuilt_with_search_counts, 3);
 old_format_case!(zit_old_format_index_version_9_is_rebuilt_not_failed_in_a_loop, 9);
 old_format_case!(zit_old_format_index_version_10_is_rebuilt_not_failed_in_a_loop, 10);

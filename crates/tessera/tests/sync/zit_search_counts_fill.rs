@@ -1,7 +1,9 @@
 // codechi:test zit
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use ::builder::seed::{is_finished_index, seed_from_sibling};
-use ::index::{index_repo, IndexOptions};
+use ::index::{index_repo, sync_repo, IndexOptions, IndexPhase};
 use ::search::search::corpus::{SearchReader, SearchWriter};
 use ::shared::{Language, Node, NodeKind};
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch, StoreError};
@@ -46,7 +48,7 @@ fn pending_store(db: &std::path::Path) -> (Store, Node) {
 }
 
 #[test]
-fn zit_finished_pending_index_fills_on_next_full_build() {
+fn zit_in_place_index_over_pending_counts_fills_them() {
     let tree = temp_tree("search-counts-pending-build");
     let root = tree.root.join("repo");
     write(&root, "file.rs", "pub fn fixture() {}\n");
@@ -62,6 +64,37 @@ fn zit_finished_pending_index_fills_on_next_full_build() {
     let totals = store.search_totals(&[]);
     assert!(totals.is_ok(), "finished build has unreadable search counts: {totals:?}");
     let totals = totals.unwrap();
+    assert_eq!(totals.documents, u64::try_from(store.counts().unwrap().nodes).unwrap());
+    assert!(totals.tokens > 0);
+    assert!(SearchReader::open(&db).unwrap().unwrap().is_current(&store).unwrap());
+}
+
+#[test]
+fn zit_resumed_sync_fills_counts_of_cut_short_build() {
+    let tree = temp_tree("search-counts-resumed-sync");
+    let root = tree.root.join("repo");
+    write(&root, "src/a.rs", "pub fn alpha() {}\n");
+    write(&root, "src/b.rs", "pub fn bravo() {}\n");
+    let db = database_path(&root);
+    let store = Store::open_writer(&db).unwrap();
+    let mut search = SearchWriter::open(&db).unwrap();
+    let options = IndexOptions { threads: 1, window: 1, files_per_batch: 1, ..Default::default() };
+    let cancel = AtomicBool::new(false);
+    let result = store.with_cold_build(|store| {
+        index_repo(&root, store, &options, &mut search, &mut |progress| {
+            if progress.phase == IndexPhase::Parsing && progress.current == 1 {
+                cancel.store(true, Ordering::SeqCst);
+            }
+        }, Some(&cancel))
+    }).unwrap();
+    assert!(result.cancelled && !result.success, "{result:?}");
+    assert_eq!(store.own_completion().unwrap(), IndexCompletion::Incomplete);
+    assert!(matches!(store.search_totals(&[]), Err(StoreError::Unreadable { .. })));
+
+    let result = sync_repo(&root, &store, &options, &mut search, &mut |_| {}, None).unwrap();
+    assert!(result.success && !result.cancelled && result.warnings.is_empty(), "{result:?}");
+    assert_eq!(store.own_completion().unwrap(), IndexCompletion::Complete);
+    let totals = store.search_totals(&[]).unwrap();
     assert_eq!(totals.documents, u64::try_from(store.counts().unwrap().nodes).unwrap());
     assert!(totals.tokens > 0);
     assert!(SearchReader::open(&db).unwrap().unwrap().is_current(&store).unwrap());
