@@ -36,6 +36,9 @@ pub(super) fn module_config_step(
             if !references.is_empty() {
                 run.store.replace_edges_with_references(&ids, &references)?;
             }
+            if run.cancelled() {
+                return Ok((true, None));
+            }
             run.store.requeue_parked_references_by_language(language, None)?;
         }
     }
