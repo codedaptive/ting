@@ -1,5 +1,6 @@
 // codechi:test zit
 
+use std::path::Path;
 use std::sync::{mpsc, Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -7,7 +8,7 @@ use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
 use ::builder::{BuilderRequest, BuilderService, BuilderTimings, QueueClock};
 use ::host_lock::fault_log::{Fault, FaultLog, FaultReason};
 use ::repo_state::GitVcs;
-use ::store::{location::database_path, Store};
+use ::store::{location::{database_path, database_path_in}, IndexCompletion, LayeredStore, Store};
 
 use crate::builder_service_support::{options, JobLines};
 use crate::support::{git, temp_tree, write};
@@ -55,6 +56,40 @@ fn zit_open_job_past_its_deadline_stops_within_the_grace() {
         write(&layer, &format!("src/added{n}.rs"), &format!("pub fn added{n}() {{}}\n"));
     }
     write(&layer, "src/base.rs", "pub fn changed() {}\n");
+    open_stops_at_deadline(&base, &layer, &state, true);
+}
+
+#[test]
+fn zit_open_job_stops_during_parked_rust_requeue() {
+    let tree = temp_tree("open-job-parked-requeue-deadline");
+    let base = tree.root.join("base");
+    let layer = tree.root.join("layer");
+    let state = tree.root.join("state");
+    let manifest = "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n";
+    write(&base, "Cargo.toml", manifest);
+    for file in 0..4 {
+        let source = format!("pub fn caller_{file}() {{\n{}}}\n", "    missing_fixture_call();\n".repeat(10_000));
+        write(&base, &format!("src/file_{file}.rs"), &source);
+    }
+    git(&base, &["init", "-q"]);
+    git(&base, &["add", "."]);
+    git(&base, &["commit", "-q", "-m", "base"]);
+    let vcs = GitVcs::default();
+    let store = Store::open_writer(&database_path_in(&base, None)).unwrap();
+    let index_options = ::index::IndexOptions { git: Some(&vcs), ..Default::default() };
+    assert!(::index::index_repo(&base, &store, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
+    let parked = store.failed_references_with_full_name(&["missing_fixture_call"]).unwrap();
+    assert!(parked.len() >= 30_000, "expected at least 30,000 parked calls, got {}", parked.len());
+    assert!(parked.iter().all(|(reference, _)| reference.language == Some(::shared::Language::Rust)));
+    drop(parked);
+    store.close().unwrap();
+    git(&base, &["worktree", "add", "-q", "--detach", layer.to_str().unwrap(), "HEAD"]);
+    write(&layer, "Cargo.toml", &format!("{manifest}\n[dependencies]\n"));
+    open_stops_at_deadline(&base, &layer, &state, false);
+}
+
+fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_deadline: bool) {
+    let vcs = GitVcs::default();
     let (send, _messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
     let mut opts = options(&state, send, jobs.clone());
@@ -70,9 +105,12 @@ fn zit_open_job_past_its_deadline_stops_within_the_grace() {
     opts.fault_log = Arc::new(DeadlineSignal { release, observed });
     let gate = Mutex::new(gate);
     let watch_options = opts.watch_options.clone();
+    let watch_clock = clock.clone();
     opts.watch_options = Arc::new(move || {
-        clock.0.get_or_init(Instant::now);
-        let _ = gate.lock().unwrap().recv_timeout(Duration::from_secs(10));
+        if gate_until_deadline {
+            watch_clock.0.get_or_init(Instant::now);
+            let _ = gate.lock().unwrap().recv_timeout(Duration::from_secs(10));
+        }
         let mut options = watch_options();
         options.watch.probe.env.as_mut().unwrap().insert("CCTING_NO_WATCH".into(), "1".into());
         options
@@ -92,11 +130,32 @@ fn zit_open_job_past_its_deadline_stops_within_the_grace() {
         base: Some(base.to_str().unwrap().into()), kind: Some(ProjectKind::Overlay), ..Default::default()
     }, &vcs).unwrap();
     service.handle(BuilderRequest::Ensure { id: 1, project_path: root.into(), anchor_root: None, folder: None });
+    let mut saw_incomplete = gate_until_deadline;
+    if !gate_until_deadline {
+        let until = Instant::now() + Duration::from_secs(10);
+        while Instant::now() < until {
+            let base_reader = Store::open_reader(&database_path_in(base, None)).unwrap();
+            if let Ok(reader) = LayeredStore::open_reader(&database_path_in(layer, None), Box::new(base_reader)) {
+                if reader.own_completion().ok() == Some(IndexCompletion::Incomplete) {
+                    saw_incomplete = true;
+                    break;
+                }
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        clock.0.get_or_init(Instant::now);
+    }
     let stopped = deadline.recv_timeout(Duration::from_secs(10));
     let completed = end.recv_timeout(Duration::from_secs(20));
     let deadline_exit = service.deadline_exit();
     service.stop(Duration::from_secs(30));
 
+    assert!(saw_incomplete, "layer did not begin its index job");
+    if !gate_until_deadline {
+        let base_reader = Store::open_reader(&database_path_in(base, None)).unwrap();
+        let reader = LayeredStore::open_reader(&database_path_in(layer, None), Box::new(base_reader)).unwrap();
+        assert_ne!(reader.own_completion().unwrap(), IndexCompletion::Complete);
+    }
     let stopped = stopped.expect("open job did not reach its deadline");
     let (finished, line) = completed.expect("open job did not end within 20 seconds");
     assert!(line.contains(&format!(" job end open {root} failed: open job stopped at its deadline of 100 ms (CCTING_CATCH_UP_DEADLINE_MS)")), "{line}");
