@@ -9,7 +9,7 @@ impl StatusView {
             job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
         };
         if self.queue.running.iter().any(|job| {
-            opens(job) && !::index::stop_requested(self.cancellations.get(&job.id).map(AsRef::as_ref))
+            opens(job) && !::shared::stop_requested(self.cancellations.get(&job.id).map(AsRef::as_ref))
         }) {
             return Some(LayerState::Running);
         }

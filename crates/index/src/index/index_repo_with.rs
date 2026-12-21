@@ -49,7 +49,7 @@ pub(crate) fn index_repo_with(
         progress(report)
     };
     let progress: &mut dyn FnMut(&IndexProgress) = &mut reported;
-    let cancelled = || crate::stop_requested(cancel);
+    let cancelled = || ::shared::stop_requested(cancel);
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
     let fresh = store.counts().is_ok_and(|counts| counts.nodes == 0);
     let scan = options.scan.clone().unwrap_or_default();

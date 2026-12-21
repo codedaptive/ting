@@ -37,7 +37,6 @@ mod replace_bundles;
 mod replacement_report;
 mod resurrect_stale_resolution_edges;
 mod run_sync;
-mod stop_requested;
 mod stopped_result;
 mod summed_resolution;
 mod sweep_step;
@@ -64,7 +63,6 @@ pub(crate) use heal_zero_node_rows::heal_zero_node_rows;
 pub(crate) use layer_batch_size::layer_batch_size;
 pub(crate) use rebind_step::{RETRY_PER_MODULE_CEILING, RETRY_PER_NAME_CEILING};
 pub(crate) use resurrect_stale_resolution_edges::resurrect_stale_resolution_edges;
-pub use stop_requested::stop_requested;
 pub(crate) use stopped_result::stopped_result;
 pub(crate) use ::repo_state::scope_digest;
 pub use ::repo_state::ScopeVerdict;
@@ -142,8 +140,6 @@ mod remove_tracked_tests;
 mod replace_bundles_tests;
 #[cfg(test)]
 mod run_sync_tests;
-#[cfg(test)]
-mod stop_requested_tests;
 #[cfg(test)]
 mod stopped_result_tests;
 #[cfg(test)]
