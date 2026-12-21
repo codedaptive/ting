@@ -6,7 +6,7 @@ use super::hold::Hold;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::layer_finished::layer_finished;
-use super::queue_unheld_open::queue_unheld_open;
+use super::queue_open_again::queue_open_again;
 use super::service_shared::ServiceShared;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use crate::JobKind;
@@ -43,7 +43,7 @@ fn prepare_open(shared: &ServiceShared, key: &HoldKey, overlay: bool) -> Option<
         }
         if !state.layer_builds_owed.contains(key) {
             if matches!(hold.phase, HoldPhase::Failed(_)) {
-                queue_unheld_open(shared, state, key, " again: its last open failed");
+                queue_open_again(shared, state, key, " again: its last open failed");
             }
             return None;
         }
@@ -69,6 +69,6 @@ fn queue_unfinished_layer(shared: &ServiceShared, key: &HoldKey) {
     }
     let state = shared.lock();
     if !state.holds.contains_key(key) {
-        queue_unheld_open(shared, state, key, ": its open found no hold to open");
+        queue_open_again(shared, state, key, ": its open found no hold to open");
     }
 }

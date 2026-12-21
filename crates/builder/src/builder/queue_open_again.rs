@@ -3,7 +3,7 @@ use super::request_layer_build::request_layer_build;
 use super::service_shared::ServiceShared;
 use super::state_guard::StateGuard;
 
-pub(super) fn queue_unheld_open(
+pub(super) fn queue_open_again(
     shared: &ServiceShared,
     mut state: StateGuard<'_>,
     key: &HoldKey,

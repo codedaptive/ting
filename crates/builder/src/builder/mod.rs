@@ -166,7 +166,7 @@ mod nearest_root;
 mod nearest_root_tests;
 mod nearest_source;
 mod open_index_writer;
-mod queue_unheld_open;
+mod queue_open_again;
 mod begin_open;
 #[cfg(test)]
 mod begin_open_tests;
