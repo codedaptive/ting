@@ -4,7 +4,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use super::add_crate::add_crate;
-use super::cargo_workspace_crate_map::cargo_workspace_crate_map;
 use super::crate_dependency_dir::crate_dependency_dir;
 use ::resolve_base::cargo_manifest::DependencyKind;
 use super::graph_build::GraphBuild;
@@ -12,6 +11,7 @@ use ::resolve_base::cargo_manifest::ManifestDependency;
 use super::rust_crate_graph::RustCrateGraph;
 use ::resolve_base::cargo_manifest::rust_manifest_dependencies;
 use super::workspace_dependencies::workspace_dependencies;
+use super::workspace_member_dirs::workspace_member_dirs;
 use crate::rust::RustCx;
 
 /// Each crate's directory → itself and every crate it reaches through `[dependencies]`, transitively.
@@ -62,9 +62,8 @@ pub(crate) fn rust_crate_graph_of(cx: RustCx) -> Arc<RustCrateGraph> {
     }
     let mut build = GraphBuild::default();
     add_crate(cx, "", &mut build);
-    for (_, dir) in cargo_workspace_crate_map(cx).iter() {
-        let dir = dir.strip_prefix("./").unwrap_or(dir);
-        add_crate(cx, if dir == "." { "" } else { dir }, &mut build);
+    for dir in workspace_member_dirs(cx) {
+        add_crate(cx, &dir, &mut build);
     }
     let root_manifest = cx.ctx.read_file("Cargo.toml").unwrap_or_default();
     let inherited = workspace_dependencies(&root_manifest);
