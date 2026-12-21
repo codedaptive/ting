@@ -8,6 +8,29 @@ mod integration {
     use crate::JobKind;
 
     #[test]
+    fn absent_hold_queues_only_an_unfinished_overlay() {
+        for (name, overlay, count) in [
+            ("no hold, unfinished overlay layer", true, 1),
+            ("no hold, plain index", false, 0),
+        ] {
+            let (shared, _recorded) = idle_shared(name);
+            let key = default_key("/r");
+            assert_eq!(begin_open(&shared, &key, overlay), None, "{name}");
+            let state = shared.lock();
+            let jobs = state.queue.state().waiting;
+            assert_eq!(jobs.len(), count, "{name}");
+            if !overlay {
+                assert!(!state.holds.contains_key(&key), "{name}");
+                continue;
+            }
+            assert_eq!(jobs[0].kind, JobKind::Open, "{name}");
+            assert_eq!(jobs[0].root, key.root, "{name}");
+            assert_eq!(jobs[0].folder, key.folder, "{name}");
+            assert_eq!(state.holds[&key].phase, Opening, "{name}");
+        }
+    }
+
+    #[test]
     fn failed_open_queues_one_retry_only_for_an_overlay() {
         for (name, overlay, count) in [
             ("failed overlay, nothing owed", true, 1),
