@@ -33,6 +33,7 @@ fn a_sync_of_a_root_not_held_is_refused_and_an_open_of_one_does_nothing() {
         Err(WatchSyncError::Failed(format!("{root} was released by the index builder")))
     );
     assert_eq!(run_job(&shared, &job(JobKind::Open)), Ok(None));
+    assert!(shared.lock().holds.is_empty());
 }
 
 #[test]
