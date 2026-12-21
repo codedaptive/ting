@@ -18,6 +18,13 @@ impl LayerDepth for Store {
 }
 
 impl FailedReferencesBase for Store {
+    fn failed_references_in_files_unpaired(&self, files: &[String]) -> Result<Vec<UnresolvedReference>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_failed_references_in_files_unpaired(files);
+        }
+        self.failed_references_in_files(files)
+    }
+
     fn failed_references_unpaired(&self) -> Result<Vec<UnresolvedReference>, StoreError> {
         if let Some(layer) = self.layer.as_deref() {
             return layer.layered_failed_references_unpaired();

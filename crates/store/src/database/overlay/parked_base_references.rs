@@ -8,8 +8,5 @@ pub(in crate::database) fn parked_base_references(
     base: &dyn OverlayBase,
     shadow: &ShadowedReads,
 ) -> Result<Vec<UnresolvedReference>, StoreError> {
-    let mut parked = base.failed_references_unpaired()?;
-    parked.retain(|reference| !shadow.hides_reference(reference));
-    parked.sort_by_key(|reference| reference.row_id);
-    Ok(parked)
+    super::visible_parked_references::visible_parked_references(shadow, || base.failed_references_unpaired())
 }
