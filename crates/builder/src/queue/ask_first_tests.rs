@@ -33,12 +33,12 @@ fn an_asked_join_runs_next_on_its_own_layer_beside_137_other_layers() {
     waiting.push(job("join", Open, "/join"));
     let at = stamps(&waiting);
     let runners: HashMap<_, _> = waiting.iter().map(|job| (job.id.clone(), overlay(&job.root))).collect();
-    assert_eq!(jobs_ahead(&waiting, &runners, "join"), Some(0));
+    assert_eq!(jobs_ahead(&waiting, &[], &runners, waiting.len(),"join"), Some(0));
     ask(&mut waiting, &mut HashSet::new(), &at, "/join");
     assert_eq!(waiting[0].id, "join");
     assert_eq!(pick_next(&waiting, &[], &runners, &overlay("/join"), 0, 2, |_| false), Some(0));
     for (id, ahead) in [("join", 0), ("layer-0", 0), ("layer-136", 0)] {
-        assert_eq!(jobs_ahead(&waiting, &runners, id), Some(ahead), "{id}");
+        assert_eq!(jobs_ahead(&waiting, &[], &runners, waiting.len(),id), Some(ahead), "{id}");
     }
 }
 

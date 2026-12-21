@@ -4,6 +4,7 @@ use super::{QueuedJob, Runner};
 
 #[derive(Clone)]
 pub(crate) struct QueueStatus {
+    pub(crate) layer_jobs: usize,
     pub(crate) running: Vec<QueuedJob>,
     pub(crate) waiting: Vec<QueuedJob>,
     pub(crate) runners: HashMap<String, Runner>,

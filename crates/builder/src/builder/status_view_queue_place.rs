@@ -27,7 +27,7 @@ impl StatusView {
 }
 
 fn queued_place(queue: &QueueStatus, id: &str) -> Option<QueuePlace> {
-    let all = jobs_ahead(&queue.waiting, &queue.runners, id)?;
+    let all = jobs_ahead(&queue.waiting, &queue.running, &queue.runners, queue.layer_jobs, id)?;
     let cold_builds_ahead = cold_builds_ahead(&queue.waiting, &queue.runners, id).unwrap_or(0);
     Some(QueuePlace::Queued { jobs_ahead: all.saturating_sub(cold_builds_ahead), cold_builds_ahead })
 }

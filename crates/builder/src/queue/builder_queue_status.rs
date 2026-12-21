@@ -3,6 +3,7 @@ use super::{BuilderQueue, QueueStatus, QueuedJob};
 impl BuilderQueue {
     pub(crate) fn status(&self) -> QueueStatus {
         QueueStatus {
+            layer_jobs: self.layer_jobs,
             running: self.running.iter().map(light_job).collect(),
             waiting: self.waiting.iter().map(light_job).collect(),
             runners: self.runners.clone(),
