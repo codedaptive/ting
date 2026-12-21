@@ -327,6 +327,42 @@ mod sync_answer;
 mod sync_answer_from;
 mod take_writer_in;
 mod unbuilt_directory;
+mod index_result_from;
+#[cfg(test)]
+mod index_result_from_tests;
+mod unbounded_reservations;
+#[cfg(test)]
+mod unbounded_reservations_tests;
+mod worker_built;
+#[cfg(test)]
+mod worker_built_tests;
+mod worker_built_from;
+#[cfg(test)]
+mod worker_built_from_tests;
+mod worker_job;
+#[cfg(test)]
+mod worker_job_tests;
+mod worker_message;
+#[cfg(test)]
+mod worker_message_tests;
+mod worker_outcome;
+#[cfg(test)]
+mod worker_outcome_tests;
+mod worker_request;
+#[cfg(test)]
+mod worker_request_tests;
+mod worker_reservations;
+#[cfg(test)]
+mod worker_reservations_tests;
+
+pub use unbounded_reservations::UnboundedReservations;
+pub use worker_built::WorkerBuilt;
+pub use worker_job::WorkerJob;
+pub use worker_message::WorkerMessage;
+pub use worker_outcome::WorkerOutcome;
+pub use worker_request::WorkerRequest;
+pub use worker_reservations::WorkerReservations;
+
 pub use builder_freshness::BuilderFreshness;
 pub use build_answer::BuildAnswer;
 pub use build_progress::BuildProgress;
