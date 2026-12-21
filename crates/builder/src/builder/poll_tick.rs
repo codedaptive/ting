@@ -34,6 +34,7 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
                     hold.phase = HoldPhase::Foreign { next_try: now + own_retry };
                 } else {
                     hold.phase = HoldPhase::Opening;
+                    hold.waits_for = None;
                     hold.caught_up = false;
                     opens.push(key.clone());
                     continue;

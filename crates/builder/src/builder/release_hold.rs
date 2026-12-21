@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use super::close_released_store::close_released_store;
 use super::hold_key::HoldKey;
+use super::layer_wait::LayerWait;
 use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
@@ -25,6 +26,7 @@ pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: b
         }
         Some(hold) => {
             hold.closed = true;
+            hold.waits_for = Some(LayerWait::Closing.message(&key.root));
             hold.generation
         }
     };

@@ -66,7 +66,7 @@ mod integration {
         assert_eq!(shared.lock().queue.state().waiting.len(), 1);
         shared.lock().layer_builds_owed.insert(key.clone());
         assert_eq!(read(), Ok(Some(LayerState::Waiting {
-            message: format!("the build of {} is owed and not yet queued", key.root),
+            message: format!("the next open of {}, which queues its build", key.root),
         })));
         shared.lock().layer_builds_owed.remove(&key);
         shared.lock().queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();

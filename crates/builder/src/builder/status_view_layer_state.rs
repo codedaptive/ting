@@ -1,4 +1,5 @@
 use super::hold_key::HoldKey;
+use super::layer_wait::LayerWait;
 use super::status_view::StatusView;
 use super::LayerState;
 use crate::{JobKind, QueuedJob};
@@ -29,9 +30,7 @@ impl StatusView {
             return Some(LayerState::Queued);
         }
         Some(LayerState::Waiting {
-            message: self.waits.get(key).cloned().unwrap_or_else(|| {
-                format!("the build of {} is owed and not yet queued", key.root)
-            }),
+            message: self.waits.get(key).cloned().unwrap_or_else(|| LayerWait::NextOpen.message(&key.root)),
         })
     }
 }

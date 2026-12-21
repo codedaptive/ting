@@ -37,6 +37,8 @@ mod integration {
             assert_eq!(state.layer_builds_owed.contains(&key), owed, "{name}");
             if name == "closing" {
                 assert_eq!(state.holds[&key].waits_for.as_deref(), Some("the index of /r is being closed"));
+                let waiting = crate::LayerState::Waiting { message: "the index of /r is being closed".into() };
+                assert_eq!(super::super::status_view::StatusView::new(&state).layer_state(&key), Some(waiting));
             }
             let jobs = state.queue.state().waiting;
             assert_eq!(jobs.len(), count, "{name}");

@@ -7,6 +7,7 @@ pub(super) enum LayerWait<'a> {
     Rebuild,
     PriorBuild,
     Closing,
+    NextOpen,
 }
 
 impl LayerWait<'_> {
@@ -16,6 +17,7 @@ impl LayerWait<'_> {
             Self::Rebuild => format!("a rebuild of {root} is under way"),
             Self::PriorBuild => format!("an earlier build of {root} is under way"),
             Self::Closing => format!("the index of {root} is being closed"),
+            Self::NextOpen => format!("the next open of {root}, which queues its build"),
         }
     }
 }

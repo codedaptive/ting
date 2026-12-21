@@ -27,6 +27,7 @@ fn layer_wait_message_names_the_blocker() {
         (LayerWait::Rebuild, "a rebuild of /r is under way"),
         (LayerWait::PriorBuild, "an earlier build of /r is under way"),
         (LayerWait::Closing, "the index of /r is being closed"),
+        (LayerWait::NextOpen, "the next open of /r, which queues its build"),
     ] {
         assert_eq!(wait.message("/r"), expected);
     }
