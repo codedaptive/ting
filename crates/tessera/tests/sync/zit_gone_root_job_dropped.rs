@@ -106,6 +106,36 @@ mod zit_ensure_of_gone_folder_fails_naming_it_and_creates_nothing {
     }
 }
 
+mod zit_index_and_init_of_gone_folder_fail_naming_it {
+    use super::*;
+
+    fn run(op: &str) {
+        let f = Fixture::new("index-init-gone-folder");
+        let rec = f.register(false, None);
+        f.index();
+        std::fs::remove_dir_all(&f.root).unwrap();
+
+        let (mut wire, _, serving) = in_process(&f.state);
+        let reply = wire.request(op, json!({"root": rec.root}));
+        assert_eq!(reply["ok"], false, "{reply}");
+        assert!(reply["error"].as_str().is_some_and(|error| error.contains(&format!("{} is gone", rec.root))), "{reply}");
+        assert!(!f.root.exists(), "{} was created", f.root.display());
+        wire.close();
+        serving.join().unwrap();
+    }
+
+    macro_rules! cases {
+        ($($name:ident: $op:expr),+ $(,)?) => {
+            $(#[test] fn $name() { run($op); })+
+        };
+    }
+
+    cases! {
+        index: "index",
+        init: "init",
+    }
+}
+
 #[test]
 fn zit_reclaimed_jobs_with_gone_root_end_without_starting() {
     let tree = TempDir::new("gone-root-job");
