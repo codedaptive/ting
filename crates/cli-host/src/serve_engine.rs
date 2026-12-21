@@ -5,7 +5,7 @@ use ::builder::registry::project_layer_of;
 use ::index::overlay::OverlayCurrency;
 use ::server_host::builder::ProjectBuilder;
 use ::server_host::engine::Engine;
-use ::server_host::overlay::layer_bases;
+use ::server_host::overlay::{layer_bases, layer_stack_files};
 use ::server_host::pinned_open::root_is_pinned;
 use ::server_core::deadline::{resolve_status_deadline, STATUS_DEADLINE_ENV};
 use ::server_core::projects::{open_status_project, OpenProjects};
@@ -48,6 +48,10 @@ pub(super) fn serve_engine(
     let state = state_dir.to_path_buf();
     let projects = projects.with_project_stamp(Arc::new(move |root, key| {
         base_files_stamp(&layer_bases(root, |at| project_layer_of(&state, at)), key)
+    }));
+    let state = state_dir.to_path_buf();
+    let projects = projects.with_project_stack(Arc::new(move |root, key| {
+        layer_stack_files(root, &layer_bases(root, |at| project_layer_of(&state, at)), key)
     }));
     let state = state_dir.to_path_buf();
     projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&state, root)));
