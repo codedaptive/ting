@@ -5,7 +5,6 @@
 mod copy_in_applies;
 mod create_private_dir;
 mod invalid_input;
-mod is_absent;
 mod is_stale_record_lock;
 mod judge_root;
 mod judged_worktree;
@@ -97,8 +96,6 @@ pub use with_record_lock::with_record_lock;
 mod create_private_dir_tests;
 #[cfg(test)]
 mod invalid_input_tests;
-#[cfg(test)]
-mod is_absent_tests;
 #[cfg(test)]
 mod is_stale_record_lock_tests;
 #[cfg(test)]

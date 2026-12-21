@@ -1,14 +1,14 @@
 use super::JobKind;
 
 #[test]
-fn sync_cold_build_and_seed_jobs_need_a_root_at_lease_time() {
+fn open_sync_cold_build_and_seed_jobs_need_a_root_at_lease_time() {
     for (kind, expected) in [
         (JobKind::Sync, true),
         (JobKind::CatchUp, true),
         (JobKind::WatchSync, true),
         (JobKind::ColdBuild, true),
         (JobKind::Seed, true),
-        (JobKind::Open, false),
+        (JobKind::Open, true),
         (JobKind::Teardown, false),
         (JobKind::Recover, false),
         (JobKind::Housekeeping, false),

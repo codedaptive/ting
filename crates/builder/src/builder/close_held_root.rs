@@ -7,6 +7,7 @@ use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use crate::folder::{read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
+use crate::folder::is_absent;
 use crate::JobKind;
 use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
@@ -24,7 +25,7 @@ pub(super) fn close_held_root(shared: &ServiceShared, root: &Path, folder: Optio
     }
     let held = writer_held(&mut state, &key).ok_or_else(in_use)?;
     if !take_locks(root, folder, held) {
-        return Err(in_use());
+        return Err(if is_absent(root) { format!("{} is gone", key.root) } else { in_use() });
     }
     state.building.insert(key.clone());
     drop(state);

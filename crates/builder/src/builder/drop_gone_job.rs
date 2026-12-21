@@ -8,6 +8,7 @@ use super::push_queue_places::push_queue_places;
 use super::service_shared::ServiceShared;
 use super::state_guard::StateGuard;
 use super::JobEvent;
+use crate::folder::is_absent;
 use crate::{JobKind, QueuedJob};
 use ::watch_sync::WatchSyncError;
 
@@ -16,7 +17,7 @@ pub(super) fn drop_gone_job<'a>(
     state: StateGuard<'a>,
     job: &QueuedJob,
 ) -> (StateGuard<'a>, bool) {
-    if !job.kind.needs_root() || Path::new(&job.root).is_dir() {
+    if !job.kind.needs_root() || !is_absent(Path::new(&job.root)) {
         return (state, false);
     }
     drop(state);

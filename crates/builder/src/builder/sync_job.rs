@@ -11,6 +11,7 @@ use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::service_shared::ServiceShared;
 use crate::folder::mark_writer_ready_in;
+use crate::folder::is_absent;
 use crate::registry::{drop_marker, project_layer_of, ProjectKind};
 use crate::JobKind;
 use crate::QueuedJob;
@@ -32,6 +33,9 @@ pub(super) fn sync_job(
     let path = Path::new(&job.root);
     let key = HoldKey::of(path, job.folder.as_deref());
     let folder = key.folder.as_deref();
+    if is_absent(path) {
+        return Err(WatchSyncError::Failed(format!("{} is gone", job.root)));
+    }
     let held = {
         let state = shared.lock();
         let hold = state

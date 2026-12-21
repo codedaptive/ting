@@ -170,6 +170,33 @@ mod integration {
         assert!(state.queue.state().waiting.is_empty());
     }
 
+    #[test]
+    fn a_gone_index_marked_for_dropping_fails_without_recreating_its_folder() {
+        let (shared, _) = idle_shared("open-gone-marked");
+        let root = indexed_repo("open-gone-marked-index");
+        let key = default_key(std::fs::canonicalize(&*root).unwrap().to_string_lossy());
+        let base = repo("open-gone-marked-base");
+        let opts = RegisterOptions {
+            kind: Some(ProjectKind::Index),
+            base: Some(base.to_string_lossy().into_owned()),
+            ..Default::default()
+        };
+        register_project(&shared.options.state_dir, &root, &opts).unwrap();
+        let marker = crate::registry::drop_marker(&shared.options.state_dir, std::path::Path::new(&key.root));
+        std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
+        std::fs::write(&marker, "").unwrap();
+        drop(root);
+
+        assert_eq!(
+            crate::registry::project_layer_of(&shared.options.state_dir, std::path::Path::new(&key.root)).map(|l| l.kind),
+            Some(ProjectKind::Index)
+        );
+        let message = format!("{} is gone", key.root);
+        assert_eq!(open_job(&shared, &key.root, None, None, None), Err(WatchSyncError::Failed(message)));
+        assert!(!std::path::Path::new(&key.root).exists());
+        assert!(!shared.lock().building.contains(&key));
+    }
+
     // Fork holder.ts:364-373.
     #[test]
     fn rit_a_queued_open_of_a_root_another_process_rebuilds_serves_nothing_and_does_not_take_writer_pid() {

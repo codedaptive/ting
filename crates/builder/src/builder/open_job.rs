@@ -25,6 +25,7 @@ use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path_in;
 use ::watch_sync::classify_store_error;
+use crate::folder::is_absent;
 use crate::registry::{drop_marker, project_layer_of, ProjectKind};
 use ::watch_sync::WatchSyncError;
 
@@ -44,6 +45,9 @@ pub(super) fn open_job(
     if layer.as_ref().is_some_and(|layer| layer.kind == ProjectKind::Index)
         && std::fs::read_to_string(drop_marker(dir, path)).ok().as_deref() == Some(folder.unwrap_or_default())
     {
+        if is_absent(path) {
+            return Err(WatchSyncError::Failed(format!("{root} is gone")));
+        }
         return replace_index(shared, &key);
     }
     let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);

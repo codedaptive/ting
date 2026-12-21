@@ -6,6 +6,7 @@ use super::catch_up_layers_after::catch_up_layers_after;
 use super::catch_up_layers_owed::catch_up_layers_owed;
 use super::catch_up_pin::catch_up_pin;
 use super::drop_gone_job::drop_gone_job;
+use super::drop_gone_roots::drop_gone_roots;
 use super::finish_job::finish_job;
 use super::finish_route::finish_route;
 use super::hold_key::HoldKey;
@@ -45,6 +46,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
     let _exit = RunnerExit { shared: &shared, runner: &runner };
     let mut state = shared.lock();
     while !state.stopping {
+        state = drop_gone_roots(&shared, state);
         let (checked, blocked) = super::wait_for_bases::wait_for_bases(&shared, state, &runner);
         state = checked;
         let Some(blocked) = blocked else { continue };
@@ -119,4 +121,5 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             state = shared.lock();
         }
     }
+    drop(drop_gone_roots(&shared, state));
 }

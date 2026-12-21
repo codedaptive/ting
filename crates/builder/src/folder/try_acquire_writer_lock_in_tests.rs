@@ -36,6 +36,17 @@ fn try_acquire_writer_lock_in_takes_the_lock_in_the_named_folder_only() {
 }
 
 #[test]
+fn try_acquire_writer_lock_in_refuses_a_gone_root_and_creates_nothing() {
+    for (folder, mode) in [(None, "builder"), (Some("cg-alt"), "register"), (None, "init")] {
+        let root = temp_dir("acquire-gone").join("removed");
+        let error = try_acquire_writer_lock_in(&root, folder, mode, "writer.pid").unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::NotFound, "{folder:?} {mode}");
+        assert_eq!(error.to_string(), format!("{} does not exist", root.display()), "{folder:?} {mode}");
+        assert!(!root.exists(), "{folder:?} {mode}: the gone root stays gone");
+    }
+}
+
+#[test]
 fn try_acquire_writer_lock_in_creates_only_a_missing_gitignore() {
     for (case, existing, expected) in [
         ("fresh", None, store::location::GITIGNORE_CONTENT),
