@@ -20,9 +20,10 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
     let mut pushes = Vec::new();
     let mut opens = Vec::new();
     let mut releases = Vec::new();
-    let ServiceState { holds, queue, .. } = &mut *state;
+    let ServiceState { holds, queue, layer_builds_owed, .. } = &mut *state;
     for (key, hold) in holds.iter_mut().filter(|(_, hold)| !hold.closed) {
-        if matches!(hold.phase, HoldPhase::Failed(_)) || missing_index(queue, key) {
+        let awaits_writer = matches!(hold.phase, HoldPhase::Foreign { .. }) && layer_builds_owed.contains(key);
+        if matches!(hold.phase, HoldPhase::Failed(_)) || (missing_index(queue, key) && !awaits_writer) {
             releases.push((key.clone(), hold.generation));
             continue;
         }
