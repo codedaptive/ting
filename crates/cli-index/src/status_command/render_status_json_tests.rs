@@ -142,15 +142,15 @@ fn unfinished_layers_add_completeness_before_index_state() {
     let tail = concat!(
         "\"pendingRefs\":0,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0},",
         "\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"incomplete-index\",",
-        "\"detail\":\"the index's last build or sync did not finish\"}]},",
+        "\"detail\":\"the index's last build or sync did not finish in FOLDERS\"}]},",
         "\"indexState\":[{\"folder\":\"/wt\",\"revision\":\"def\",\"writes\":2},",
         "{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":7}]}"
     );
-    for (name, top, bottom) in [
-        ("incomplete bottom layer", IndexCompletion::Complete, IndexCompletion::Incomplete),
-        ("incomplete top layer", IndexCompletion::Incomplete, IndexCompletion::Complete),
-        ("unrecorded bottom layer", IndexCompletion::Complete, IndexCompletion::Unrecorded),
-        ("both unfinished", IndexCompletion::Incomplete, IndexCompletion::Unrecorded),
+    for (name, top, bottom, folders) in [
+        ("incomplete bottom layer", IndexCompletion::Complete, IndexCompletion::Incomplete, "/repo"),
+        ("incomplete top layer", IndexCompletion::Incomplete, IndexCompletion::Complete, "/wt"),
+        ("unrecorded bottom layer", IndexCompletion::Complete, IndexCompletion::Unrecorded, "/repo"),
+        ("both unfinished", IndexCompletion::Incomplete, IndexCompletion::Unrecorded, "/wt, /repo"),
     ] {
         let mut f = facts();
         f.layer_states = vec![layer("/wt/.ccting/ccting.db", Some("def"), 2), layer("/repo/.ccting/ccting.db", Some("abc"), 7)];
@@ -162,6 +162,6 @@ fn unfinished_layers_add_completeness_before_index_state() {
             let value: serde_json::Value = serde_json::from_str(&output).unwrap();
             assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null), "{name}");
         }
-        assert!(output.ends_with(tail), "{name}: {output}");
+        assert!(output.ends_with(&tail.replace("FOLDERS", folders)), "{name}: {output}");
     }
 }

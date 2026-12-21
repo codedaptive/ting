@@ -1,6 +1,9 @@
 mod open_failure;
 mod index_facts_header;
 mod index_facts_json;
+mod named_state_completeness;
+#[cfg(test)]
+mod named_state_completeness_tests;
 mod render_stale_layer;
 mod report_stale_layer;
 mod finish_report;

@@ -14,6 +14,7 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
         stale: false,
     };
     let layer = LayerId::new("/repo/.data/index.db");
+    let detail = "the index's last build or sync did not finish in /base";
     let tail = concat!(
         "The index layer for /repo is being brought up to date over its base's new revision, ",
         "so it has no answer yet: call again shortly."
@@ -43,6 +44,7 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
             if unfinished {
                 assert_eq!(report["index"].get("state"), Some(&serde_json::Value::Null));
                 assert_eq!(report["completeness"]["reasons"][0]["kind"], "incomplete-index");
+                assert_eq!(report["completeness"]["reasons"][0]["detail"], detail);
             } else if read {
                 assert_eq!(report["index"]["state"], "complete");
                 assert_eq!(report.get("notReadInTime"), None);
@@ -55,7 +57,7 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
             let index = "Index:   complete, built with 1.1.3 (extraction 12)";
             let unread = "Not read in time: index format and state";
             let (shown, absent) = if unfinished {
-                assert!(text.lines().any(|line| line.starts_with("May be missing edges:")), "{text}");
+                assert!(text.lines().any(|line| line.strip_prefix("May be missing edges: ") == Some(detail)), "{text}");
                 assert!(!text.lines().any(|line| line.starts_with("Index:   complete")), "{text}");
                 ("Index:   unknown, built with 1.1.3 (extraction 12)", unread)
             } else if read {

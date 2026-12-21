@@ -48,6 +48,7 @@ fn zit_status_over_an_incomplete_base_never_says_complete() {
     drop(layer);
 
     let root = overlay.path.canonicalize().unwrap();
+    let base_name = base.root().file_name().unwrap().to_string_lossy();
     let base_root = base.root().to_path_buf();
     let projects = Arc::new(OpenProjects::new(
         Arc::new(move |root: &Path| open_indexed_project_over(root, &[base_root.clone()])), None,
@@ -70,8 +71,15 @@ fn zit_status_over_an_incomplete_base_never_says_complete() {
             assert_eq!(value["index"]["state"], serde_json::Value::Null, "{value}");
             assert!(value["completeness"]["reasons"].as_array().unwrap().iter()
                 .any(|reason| reason["kind"] == "incomplete-index"), "{value}");
+            assert!(value["completeness"]["reasons"].as_array().unwrap().iter().any(|reason| {
+                reason["kind"] == "incomplete-index"
+                    && reason["detail"].as_str().unwrap().ends_with(base_name.as_ref())
+            }), "{value}");
         } else {
             assert!(answer.stdout.lines().any(|line| line.starts_with("May be missing edges:")), "{answer:?}");
+            assert!(answer.stdout.lines().any(|line| {
+                line.starts_with("May be missing edges:") && line.ends_with(base_name.as_ref())
+            }), "{answer:?}");
             assert!(!answer.stdout.lines().any(|line| line.contains("complete, built with")), "{answer:?}");
             assert!(!answer.stdout.lines().filter_map(|line| line.strip_prefix("Index:"))
                 .any(|state| state.trim_start().split([',', ' ']).next() == Some("complete")), "{answer:?}");
