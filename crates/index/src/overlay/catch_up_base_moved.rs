@@ -19,13 +19,14 @@ use super::reopen_held_edges::reopen_held_edges;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
-use crate::engine::{classify_path, scope_digest, stop_requested, stopped_result};
+use crate::engine::{classify_path, scope_digest, stopped_result};
 use crate::{
     files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions,
     IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
 };
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{Revision, Vcs};
+use ::shared::stop_requested;
 use ::source_files::build_scope_ignore;
 use ::store::{Store, StoreBatch};
 use ::watcher::project_index::project_scan_config;
@@ -78,14 +79,19 @@ pub(super) fn catch_up_base_moved(
         },
         &|p| disk_content_hash(folder, p),
     )?;
-    if !plan.returning.is_empty() {
-        return_to_base(handle, &plan.returning, stamp).map_err(OverlayError::Store)?;
+    if !plan.returning.is_empty()
+        && return_to_base(handle, &plan.returning, stamp, cancel).map_err(OverlayError::Store)?
+    {
+        if let Some(stopped) = stopped_result(cancel) {
+            return Ok(stopped);
+        }
     }
     let still_held: BTreeSet<String> = held
         .into_iter()
         .filter(|p| plan.returning.binary_search(p).is_err())
         .collect();
     let read_again: BTreeSet<String> = plan.reread.iter().cloned().collect();
+    let mut stopped = false;
     reopen_held_edges(
         &still_held,
         &read_again,
@@ -93,9 +99,21 @@ pub(super) fn catch_up_base_moved(
         &mut |path| handle.nodes_by_file(path),
         &mut |ids| handle.edges_out_of(ids, &[]),
         &mut |ids| handle.nodes_by_ids(ids),
-        &mut |keys, references| handle.replace_edges_by_key_with_references(keys, references),
+        &mut |keys, references| {
+            handle
+                .replace_edges_by_key_with_references_with_stop(keys, references, cancel)
+                .map(|outcome| {
+                    stopped |= outcome.stopped;
+                    outcome.value
+                })
+        },
     )
     .map_err(OverlayError::Store)?;
+    if stopped {
+        if let Some(result) = stopped_result(cancel) {
+            return Ok(result);
+        }
+    }
     let changes = apply_sparse_rule(
         ChangeSet { added: Vec::new(), changed: plan.reread, removed: Vec::new(), full_rescan: false },
         &gone,

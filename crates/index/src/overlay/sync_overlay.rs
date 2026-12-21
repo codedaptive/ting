@@ -22,7 +22,7 @@ use super::run_beside::run_beside;
 use super::scope_changes::scope_changes;
 use super::take_returning::take_returning;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
-use crate::engine::{classify_path, scope_digest, stop_requested, stopped_result};
+use crate::engine::{classify_path, scope_digest, stopped_result};
 use ::repo_state::engine::path_change::PathChange;
 use crate::{
     files_per_batch_or_cold, now_ms, sync_paths, IndexOptions, IndexProgress, NoSearchSink,
@@ -30,6 +30,7 @@ use crate::{
 };
 use crate::{indexed_dirty_paths, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{Revision, Vcs};
+use ::shared::stop_requested;
 use ::source_files::{build_scope_ignore, scan_directory_with_options, ScanSkipStats};
 use ::store::{Store, StoreBatch};
 
@@ -85,8 +86,12 @@ pub(super) fn sync_overlay(
         },
     )
     .map_err(OverlayError::Store)?;
-    if !returning.is_empty() {
-        return_to_base(handle, &returning, stamp).map_err(OverlayError::Store)?;
+    if !returning.is_empty()
+        && return_to_base(handle, &returning, stamp, cancel).map_err(OverlayError::Store)?
+    {
+        if let Some(stopped) = stopped_result(cancel) {
+            return Ok(stopped);
+        }
     }
     if resume {
         let written = handle.file_hashes().map_err(OverlayError::Store)?.into_iter().collect();
