@@ -138,7 +138,6 @@ fn zit_overlay_over_a_gone_base_answers_the_failure_naming_it() {
     let server = TestServer::start(&state, &tree.path);
     let output = server.call(&overlay).expect("gone base overlay call exceeded 20 second deadline");
     let text = format!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
-    assert!(text.contains("is gone"), "{text}");
     assert!(text.contains(&format!("{} is gone", gone.display())), "{text}");
     assert!(!text.contains("Ting is building the index for"), "{text}");
 }
