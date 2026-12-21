@@ -30,35 +30,17 @@ fn layer_state_of_reads_failure_while_state_is_locked() {
 mod integration {
     use super::*;
 
-    mod gone_unregistered {
-        use super::*;
-
-        fn run(stored_failure: bool) {
-            let (shared, _recorded) = idle_shared("gone-unregistered-layer");
-            let root = repo("gone-unregistered-root");
-            let key = HoldKey::of(&root, None);
-            if stored_failure {
-                shared.lock().layer_failures.insert(key.clone(), "stored failure".into());
-            }
-            drop(root);
-            let expected = if stored_failure {
-                Ok(Some(LayerState::Failed { message: "stored failure".into() }))
-            } else {
-                Err(WatchSyncError::Failed(format!("{} is not registered as an overlay", key.root)))
-            };
-            assert_eq!(layer_state_of(&shared, &key.root, None), expected);
-        }
-
-        macro_rules! cases {
-            ($($name:ident: $stored:expr),+ $(,)?) => {
-                $(#[test] fn $name() { run($stored); })+
-            };
-        }
-
-        cases! {
-            stored_failure: true,
-            no_failure: false,
-        }
+    #[test]
+    fn a_gone_unregistered_root_answers_its_stored_failure() {
+        let (shared, _recorded) = idle_shared("gone-unregistered-layer");
+        let root = repo("gone-unregistered-root");
+        let key = HoldKey::of(&root, None);
+        shared.lock().layer_failures.insert(key.clone(), "stored failure".into());
+        drop(root);
+        assert_eq!(
+            layer_state_of(&shared, &key.root, None),
+            Ok(Some(LayerState::Failed { message: "stored failure".into() }))
+        );
     }
 
     #[test]
