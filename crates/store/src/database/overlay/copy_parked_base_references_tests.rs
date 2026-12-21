@@ -14,10 +14,9 @@ mod integration {
         base.write_batch(&StoreBatch { nodes: &nodes, references: &[wanted.clone(), other.clone()], ..Default::default() })
             .unwrap();
         base.park_references_by_key(&[ReferenceKey::from(&wanted), ReferenceKey::from(&other)]).unwrap();
-        // An identical duplicate written after the park stays pending.
         base.write_batch(&StoreBatch { references: &[wanted.clone()], ..Default::default() }).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
-        layer.copy_parked_base_references(|reference| reference.reference_name == "util.get").unwrap();
+        assert!(!layer.copy_parked_base_references(|reference| reference.reference_name == "util.get", None).unwrap());
         let copied = layer.overlay.references_from("a", &[ReferenceKind::Edge(EdgeKind::Calls)]).unwrap();
         assert_eq!(copied.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["util.get", "util.get"]);
         assert_eq!(layer.overlay.pending_references_after(0, 10, None).unwrap().len(), 1);
@@ -31,7 +30,7 @@ mod integration {
         base.park_references_by_key(&[ReferenceKey::from(&parked)]).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         let before = layer.overlay.revision().unwrap();
-        layer.copy_parked_base_references(|_| false).unwrap();
+        assert!(!layer.copy_parked_base_references(|_| false, None).unwrap());
         assert_eq!(layer.overlay.revision().unwrap(), before);
     }
 }
