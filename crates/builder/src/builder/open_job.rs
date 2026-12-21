@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -100,7 +100,7 @@ pub(super) fn open_job(
             .map(|store| (store, None))
             .map_err(|e| classify_store_error(&e)),
     };
-    if overlay && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
+    if overlay && ::index::stop_requested(cancel) {
         drop(opened);
         early.stop(shared);
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);

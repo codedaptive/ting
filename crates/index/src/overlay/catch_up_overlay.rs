@@ -10,7 +10,7 @@ use super::overlay_currency::OverlayCurrency;
 use super::overlay_currency_of::overlay_currency_of;
 use super::overlay_error::OverlayError;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
-use crate::engine::{scope_digest, stop_requested, stopped_sync_result};
+use crate::engine::{scope_digest, stopped_result};
 use crate::{
     now_ms, IndexOptions, IndexProgress, SyncResult, INDEXED_AT_COMMIT_KEY,
     INDEXED_DIRTY_PATHS_KEY,
@@ -34,8 +34,8 @@ pub fn catch_up_overlay(
     let commit = Revision(claim.commit);
     let layer = if overlay_path.is_file() {
         let layer = LayeredStore::open(overlay_path, base).map_err(OverlayError::Store)?;
-        if stop_requested(cancel) {
-            return Ok((layer.into_store(), Some(stopped_sync_result())));
+        if let Some(stopped) = stopped_result(cancel) {
+            return Ok((layer.into_store(), Some(stopped)));
         }
         match overlay_currency_of(&layer).map_err(OverlayError::Store)? {
             OverlayCurrency::Marked => {

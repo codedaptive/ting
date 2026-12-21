@@ -54,7 +54,7 @@ where
     }
     wait();
     let cancel = shared.lock().cancellations.get(id).cloned();
-    if cancel.as_ref().is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
+    if ::index::stop_requested(cancel.as_deref()) {
         release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
         return Ok(None);
     }

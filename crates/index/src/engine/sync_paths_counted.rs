@@ -7,7 +7,7 @@ use std::time::Instant;
 use super::job_mark::JobMark;
 use super::never_parsed::never_parsed;
 use super::run_sync::run_sync;
-use super::ScopeVerdict;
+use super::{stopped_result, ScopeVerdict};
 use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_repo_counted::sync_repo_counted;
 use super::sync_run::SyncRun;
@@ -60,6 +60,9 @@ pub(crate) fn sync_paths_counted(
     let building_layer = options.job_step && store.metadata(crate::overlay::OVERLAY_BUILD_KEY)?.as_deref() == Some("1");
     let mut candidates = Vec::with_capacity(named.len());
     for path in &named {
+        if let Some(stopped) = stopped_result(cancel) {
+            return Ok((stopped, None));
+        }
         let (tracked_hash, tracked_stat, never_parsed) = match store.file_by_path(path)? {
             Some(record) => {
                 let never_parsed = never_parsed(&record);
