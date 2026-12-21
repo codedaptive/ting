@@ -2,6 +2,7 @@ use std::path::Path;
 use std::sync::atomic::Ordering;
 
 use super::cancelled_by_overlay::cancelled_by_overlay;
+use super::clear_build_claims::clear_build_claims;
 use super::hold_key::HoldKey;
 use super::service_state::ServiceState;
 use crate::folder::release_writer_lock_in;
@@ -48,18 +49,7 @@ pub(super) fn settle(state: &mut ServiceState, job: &QueuedJob) {
         if job.kind.is_cold() {
             release_writer_lock_in(Path::new(&key.root), key.folder.as_deref(), REBUILD_LOCK_FILE);
         }
-        state.plain_cold_builds.remove(&key);
-        state.explicit_builds.remove(&key);
-        let handed = matches!(state.job_starts.get(id), Some(super::job_start::JobStart::Handed(_)));
-        if !handed && (job.kind == JobKind::Seed || !state.progress_requests.contains_key(id)) {
-            state.building.remove(&key);
-        }
-        state.failed_builds.remove(&key);
-        state.seed_fallbacks.remove(id);
-        state.rebuild_jobs.remove(id);
-        if !handed {
-            state.job_starts.remove(id);
-        }
+        clear_build_claims(state, &key, job);
         state.builds.remove(id);
     }
     state.maintenance.remove(id);

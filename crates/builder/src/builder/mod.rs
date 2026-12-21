@@ -76,10 +76,15 @@ mod catch_up_layers_owed_tests;
 mod catch_up_outcome;
 mod catch_up_owed_after;
 mod catch_up_pin;
+#[cfg(test)]
+mod catch_up_pin_tests;
 mod catch_up_start;
 mod caught_up;
 mod check_catch_up;
 mod clean_up_queue;
+mod clear_build_claims;
+#[cfg(test)]
+mod clear_build_claims_tests;
 mod claim_init_root;
 mod close_held_root;
 mod close_released_store;
@@ -265,6 +270,8 @@ mod service_state_take_build;
 mod service_state_take_build_tests;
 mod run_job;
 mod drop_gone_job;
+#[cfg(test)]
+mod drop_gone_job_tests;
 mod run_jobs;
 mod builder_service_runners;
 mod dispatch_runners;

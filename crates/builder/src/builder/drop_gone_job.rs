@@ -1,12 +1,11 @@
 use std::path::Path;
 
 use super::catch_up_pin::catch_up_pin;
+use super::clear_build_claims::clear_build_claims;
 use super::finish_job::finish_job;
 use super::hold_key::HoldKey;
-use super::job_start::JobStart;
 use super::push_queue_places::push_queue_places;
 use super::service_shared::ServiceShared;
-use super::service_state::ServiceState;
 use super::state_guard::StateGuard;
 use super::JobEvent;
 use crate::{JobKind, QueuedJob};
@@ -43,20 +42,4 @@ pub(super) fn drop_gone_job<'a>(
     drop(state);
     notes.iter().for_each(|line| shared.log(line));
     (shared.lock(), true)
-}
-
-fn clear_build_claims(state: &mut ServiceState, key: &HoldKey, job: &QueuedJob) {
-    let id = &job.id;
-    state.plain_cold_builds.remove(key);
-    state.explicit_builds.remove(key);
-    let handed = matches!(state.job_starts.get(id), Some(JobStart::Handed(_)));
-    if !handed && (job.kind == JobKind::Seed || !state.progress_requests.contains_key(id)) {
-        state.building.remove(key);
-    }
-    state.failed_builds.remove(key);
-    state.seed_fallbacks.remove(id);
-    state.rebuild_jobs.remove(id);
-    if !handed {
-        state.job_starts.remove(id);
-    }
 }
