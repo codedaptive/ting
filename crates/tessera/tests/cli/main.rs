@@ -20,6 +20,7 @@
 //! kind rows for the CLI integration tests. `index_commands_through_server` checks unlock, index and symlinked init;
 //! `ignored_repo_offer` checks the offer to include nested ignored repositories; `affected_held_build` checks an
 //! unfinished index, and `first_build_note` checks commands during a first build.
+//! `grep_limit` runs `grep --limit` and the cut-short line through the built binary and a machine server.
 
 mod affected_held_build;
 mod affected_route;
@@ -30,6 +31,7 @@ mod cli_support_resolve_project_path;
 mod dispatch;
 mod echo;
 mod first_build_note;
+mod grep_limit;
 mod hold_slot;
 mod ignored_repo_offer;
 mod index_commands_through_server;
