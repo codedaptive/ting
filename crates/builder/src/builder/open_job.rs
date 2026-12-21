@@ -16,6 +16,7 @@ use super::request_layer_build::request_layer_build;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::layer_catch_up::layer_catch_up;
+use super::layer_finished::layer_finished;
 use super::open_index_writer::open_index_writer;
 use super::service_shared::ServiceShared;
 use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in, try_acquire_writer_lock_in};
@@ -82,10 +83,16 @@ pub(super) fn open_job(
         Err(e) => return fail(format!("could not take the writer lock of {root}: {e}")),
         Ok(None | Some(WriterAcquire::Taken { .. })) => {
             let next_try = Instant::now() + shared.options.timing.own_retry;
-            if let Some(hold) = shared.lock().hold_mut(&key, generation) {
+            let unfinished = overlay && !layer_finished(dir, path, folder);
+            let mut state = shared.lock();
+            let held = state.hold_mut(&key, generation).map(|hold| {
                 hold.phase = HoldPhase::Foreign { next_try };
                 hold.caught_up = true;
+            });
+            if held.is_some() && unfinished {
+                state.layer_builds_owed.insert(key.clone());
             }
+            drop(state);
             shared.notify();
             return Ok(());
         }
