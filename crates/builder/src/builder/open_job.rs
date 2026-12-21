@@ -82,18 +82,7 @@ pub(super) fn open_job(
     match writer {
         Err(e) => return fail(format!("could not take the writer lock of {root}: {e}")),
         Ok(None | Some(WriterAcquire::Taken { .. })) => {
-            let next_try = Instant::now() + shared.options.timing.own_retry;
-            let unfinished = overlay && !layer_finished(dir, path, folder);
-            let mut state = shared.lock();
-            let held = state.hold_mut(&key, generation).map(|hold| {
-                hold.phase = HoldPhase::Foreign { next_try };
-                hold.caught_up = true;
-            });
-            if held.is_some() && unfinished {
-                state.layer_builds_owed.insert(key.clone());
-            }
-            drop(state);
-            shared.notify();
+            hold_foreign(shared, &key, generation, overlay && !layer_finished(dir, path, folder));
             return Ok(());
         }
         Ok(Some(WriterAcquire::Acquired { .. })) => {}
@@ -126,4 +115,18 @@ pub(super) fn open_job(
     };
     install(shared, &key, generation, store, owed, early);
     Ok(())
+}
+
+fn hold_foreign(shared: &ServiceShared, key: &HoldKey, generation: u64, owes_build: bool) {
+    let next_try = Instant::now() + shared.options.timing.own_retry;
+    let mut state = shared.lock();
+    if let Some(hold) = state.hold_mut(key, generation) {
+        hold.phase = HoldPhase::Foreign { next_try };
+        hold.caught_up = true;
+        if owes_build {
+            state.layer_builds_owed.insert(key.clone());
+        }
+    }
+    drop(state);
+    shared.notify();
 }
