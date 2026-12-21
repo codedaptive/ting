@@ -1,15 +1,14 @@
 use std::sync::atomic::AtomicBool;
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashSet};
 
-use persistence_kit::{RowStore, StoragePredicate, TypedValue};
+use persistence_kit::{RowStore, StoragePredicate};
 
 use ::shared::Language;
 use crate::database::base::store_error::StoreError;
 use crate::database::query::projected::projected;
 use crate::database::query::text_column::text_column;
 use crate::database::query::text_eq::text_eq;
-use crate::database::query::text_in_chunks::IN_CHUNK;
-use crate::database::writes::reference_ids_in::reference_ids_in;
+use crate::database::writes::requeue_matched_rows::requeue_matched_rows;
 use crate::database::writes::StopOutcome;
 use crate::row::RowError;
 use crate::row::SqlValue;
@@ -21,9 +20,8 @@ pub(in crate::database) fn requeue_parked_rows_by_language(
     stop: Option<&AtomicBool>,
 ) -> Result<StopOutcome<(usize, BTreeSet<String>)>, StoreError> {
     let wanted = segments.map(|parts| parts.iter().copied().collect::<HashSet<_>>());
-    let mut files = BTreeSet::new();
     if wanted.as_ref().is_some_and(HashSet::is_empty) {
-        return Ok(StopOutcome { value: (0, files), stopped: false });
+        return Ok(StopOutcome { value: (0, BTreeSet::new()), stopped: false });
     }
     let predicate = StoragePredicate::And(vec![
         text_eq("unresolved_refs", "status", "failed"),
@@ -55,19 +53,5 @@ pub(in crate::database) fn requeue_parked_rows_by_language(
         };
         matches.push((id, text_column(&row, "file_path")?.to_owned()));
     }
-    let values = BTreeMap::from([("status".to_owned(), TypedValue::Text("pending".into()))]);
-    let mut changed = 0;
-    let mut stopped = false;
-    for chunk in matches.chunks_mut(IN_CHUNK) {
-        if shared::stop_requested(stop) {
-            stopped = true;
-            break;
-        }
-        let ids: Vec<_> = chunk.iter().map(|(id, _)| *id).collect();
-        changed += rows
-            .update("unresolved_refs", values.clone(), &reference_ids_in(&ids))
-            .map_err(StoreError::Kit)?;
-        files.extend(chunk.iter_mut().map(|(_, path)| std::mem::take(path)));
-    }
-    Ok(StopOutcome { value: (changed, files), stopped })
+    requeue_matched_rows(rows, matches, stop)
 }
