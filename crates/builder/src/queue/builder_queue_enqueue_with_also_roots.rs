@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use super::coalesce_target::coalesce_target;
+use super::merged_paths::merged_paths;
 use super::new_job_id::new_job_id;
 use super::{BuilderQueue, BuilderQueueError, JobKind, QueuedJob};
 use ::shared::git::canonical_path;
@@ -18,10 +19,7 @@ impl BuilderQueue {
         if self.closed {
             return Err(BuilderQueueError::Stopping);
         }
-        if let Some(shared) = coalesce_target(&self.waiting, kind, root, folder) {
-            return Ok(shared.id.clone());
-        }
-        self.submit(QueuedJob {
+        let job = QueuedJob {
             id: new_job_id(root),
             kind,
             root: root.to_string(),
@@ -33,6 +31,12 @@ impl BuilderQueue {
                 .collect(),
             attempt: 0,
             not_before_ms: 0,
-        })
+        };
+        if let Some(shared) = coalesce_target(&self.waiting, &job) {
+            if kind != JobKind::WatchSync || merged_paths(&shared.paths, paths).is_none() {
+                return Ok(shared.id.clone());
+            }
+        }
+        self.submit(job)
     }
 }

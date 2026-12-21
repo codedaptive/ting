@@ -57,10 +57,34 @@ fn closed_queue_refuses_enqueue_without_writing_a_row() {
 }
 
 #[test]
-fn two_watch_syncs_of_one_root_stay_two_jobs() {
-    let (_dir, _clock, mut queue) = open_queue("enqueue-watch");
-    let a = queue.enqueue(JobKind::WatchSync, "/r", None, &["a.rs".to_string()]).unwrap();
-    let b = queue.enqueue(JobKind::WatchSync, "/r", None, &["b.rs".to_string()]).unwrap();
-    assert_ne!(a, b);
-    assert_eq!(queue.state().waiting.len(), 2);
+fn watch_syncs_join_claimed_rows_and_retire_them_with_the_job() {
+    for (action, reopen) in [("complete", false), ("fail", false), ("cancel", false), ("complete", true)] {
+        let (dir, clock, mut queue) = open_queue(&format!("watch-{action}-{reopen}"));
+        let a = queue.enqueue(JobKind::WatchSync, "/r", None, &["a.rs".into()]).unwrap();
+        assert_eq!(queue.enqueue(JobKind::WatchSync, "/r", None, &["a.rs".into()]).unwrap(), a);
+        assert_eq!(queue.kit.backend().in_flight().unwrap().len(), 1, "duplicate writes nothing");
+        assert_eq!(queue.enqueue(JobKind::WatchSync, "/r", None, &["b.rs".into()]).unwrap(), a);
+        assert_eq!(queue.kit.backend().in_flight().unwrap().len(), 2, "joined row remains claimed");
+        assert!(queue.kit.backend().completed(None).unwrap().is_empty());
+        if reopen {
+            drop(queue);
+            queue = super::BuilderQueue::open(&dir, clock.clone()).unwrap();
+        }
+        let waiting = queue.state().waiting;
+        assert_eq!(waiting.len(), 1, "{action} reopen={reopen}");
+        assert_eq!(waiting[0].id, a);
+        assert_eq!(waiting[0].paths, ["a.rs", "b.rs"]);
+        if action == "cancel" {
+            queue.cancel_waiting(&a).unwrap();
+        } else {
+            assert_eq!(queue.lease_next().unwrap().id, a);
+            if action == "complete" {
+                queue.complete(&a).unwrap();
+            } else {
+                assert_eq!(queue.fail(&a, &::watch_sync::WatchSyncError::Failed("failed".into())), Ok(None));
+            }
+        }
+        assert!(queue.kit.backend().in_flight().unwrap().is_empty(), "{action} reopen={reopen}");
+        assert_eq!(queue.kit.backend().completed(None).unwrap().len(), 2, "{action} reopen={reopen}");
+    }
 }

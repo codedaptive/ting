@@ -35,6 +35,18 @@ fn a_contended_catch_up_is_retried_at_the_back_of_its_class_one_attempt_up() {
 }
 
 #[test]
+fn a_retry_follows_the_waiting_catch_up_on_its_layer() {
+    let (_dir, _, mut queue) = open_queue("fail-retry-shared");
+    let active = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
+    assert_eq!(queue.lease_next().unwrap().id, active);
+    let next = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
+    assert_eq!(queue.fail(&active, &locked()), Ok(Some(next.clone())));
+    let waiting = queue.state().waiting;
+    assert_eq!(waiting.len(), 1);
+    assert_eq!((&waiting[0].id, waiting[0].kind), (&next, JobKind::CatchUp));
+}
+
+#[test]
 fn a_written_retry_survives_a_failed_claim_and_retires_the_failed_job() {
     let (_dir, _clock, mut queue) = open_queue("fail-retry-claim");
     let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
