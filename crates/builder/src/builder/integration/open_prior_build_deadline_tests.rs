@@ -32,6 +32,7 @@ fn zit_an_open_waiting_on_another_writers_build_stops_at_its_deadline_without_a_
     });
     let lines = recorded.jobs.all();
     let deadline_exit = service.deadline_exit();
+    let failure = service.0.shared.lock().layer_failures.get(&key).cloned();
 
     service.0.shared.lock().building.remove(&key);
     service.0.shared.notify();
@@ -40,4 +41,5 @@ fn zit_an_open_waiting_on_another_writers_build_stops_at_its_deadline_without_a_
     assert!(arrived, "expected {expected:?}; job lines: {lines:?}; builder exit: {deadline_exit:?}");
     assert!(lines.iter().any(|line| line.contains(&expected)), "job lines: {lines:?}");
     assert!(deadline_exit.is_none(), "builder exit: {deadline_exit:?}");
+    assert_eq!(failure, Some(format!("open of {root} stopped at its deadline; the next open resumes the layer")));
 }
