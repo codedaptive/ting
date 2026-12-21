@@ -100,7 +100,7 @@ pub(super) fn open_job(
             .map(|store| (store, None))
             .map_err(|e| classify_store_error(&e)),
     };
-    if overlay && ::index::stop_requested(cancel) {
+    if overlay && ::shared::stop_requested(cancel) {
         drop(opened);
         early.stop(shared);
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);

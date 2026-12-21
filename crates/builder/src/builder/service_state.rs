@@ -97,7 +97,7 @@ impl ServiceState {
     }
 
     pub(super) fn cancelled(&self, id: &str) -> bool {
-        ::index::stop_requested(self.cancellations.get(id).map(AsRef::as_ref))
+        ::shared::stop_requested(self.cancellations.get(id).map(AsRef::as_ref))
     }
 
     pub(super) fn hold_mut(&mut self, key: &HoldKey, generation: u64) -> Option<&mut Hold> {

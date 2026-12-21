@@ -1,6 +1,6 @@
 use std::sync::atomic::AtomicBool;
 
-use super::stop_requested;
+use ::shared::stop_requested;
 use crate::{new_index_result, IndexResult, SyncResult};
 
 pub(crate) fn stopped_result(cancel: Option<&AtomicBool>) -> Option<SyncResult> {

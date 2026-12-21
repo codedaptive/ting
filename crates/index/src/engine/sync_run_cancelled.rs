@@ -1,4 +1,4 @@
-use super::stop_requested;
+use ::shared::stop_requested;
 use super::sync_run::SyncRun;
 
 impl SyncRun<'_> {

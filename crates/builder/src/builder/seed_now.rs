@@ -11,7 +11,7 @@ pub(super) fn seed_now(shared: &ServiceShared, job: &QueuedJob) -> Result<(), Wa
     let folder = job.folder.as_deref();
     let cancel = shared.lock().cancellations.get(&job.id).cloned();
     let check = || {
-        if ::index::stop_requested(cancel.as_deref()) {
+        if ::shared::stop_requested(cancel.as_deref()) {
             return Err(SeedError::Io("replaced by an overlay registration".into()));
         }
         Ok(())
