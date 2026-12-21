@@ -147,6 +147,7 @@ mod zit_layer_wait_does_not_hold_builder;
 mod zit_layer_waits_while_base_written;
 mod zit_old_format_index_rebuild;
 mod zit_old_format_overlay_rebuild;
+mod zit_open_job_deadline_stop;
 mod zit_overlay_build_requests;
 mod zit_overlay_holding_full_index;
 mod zit_failed_hold_retry;
