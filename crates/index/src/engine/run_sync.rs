@@ -88,10 +88,11 @@ pub(super) fn run_sync(
         None => None,
     };
     let (threads, window) = pool_shape(run.options);
-    let plan = reconcile(run.root, &scope.candidates, threads, window);
+    let stop = || run.cancelled();
+    let plan = reconcile(run.root, &scope.candidates, threads, window, &stop);
     if !run.cancelled() {
         mark.mark(!plan.restat.is_empty())?;
-        refresh_stats(run.store, &plan.restat, run.indexed_at)?;
+        refresh_stats(run.store, &plan.restat, run.indexed_at, &stop)?;
     }
     let changed: Vec<String> = plan.added.iter().chain(&plan.modified).cloned().collect();
     let mut result = SyncResult {
@@ -119,7 +120,9 @@ pub(super) fn run_sync(
     };
     let rewritten: HashSet<String> = changed.iter().chain(&plan.removed).cloned().collect();
     let sampled: Vec<String> = rewritten.iter().cloned().collect();
-    let before = definition_pairs(run.store, &sampled)?;
+    let before = (!run.cancelled())
+        .then(|| definition_pairs(run.store, &sampled))
+        .transpose()?;
     mark.mark(!plan.removed.is_empty())?;
     remove_files(run, plan.removed, &rewritten, &mut result, &mut pending)?;
     let frameworks = sync_framework_names(run, scope.scanned, &result.added, !changed.is_empty())?;
@@ -139,7 +142,10 @@ pub(super) fn run_sync(
         )?
     };
     follow_sync_frameworks(run.store, frameworks.as_deref(), run.indexed_at);
-    let delta = definition_delta(&before, &definition_pairs(run.store, &sampled)?);
+    let delta = match before {
+        Some(before) => definition_delta(&before, &definition_pairs(run.store, &sampled)?),
+        None => Vec::new(),
+    };
     open_synthesis(
         &mut pending,
         || delta_opens_synthesis(run.store, &changed, &delta),

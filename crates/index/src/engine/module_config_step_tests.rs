@@ -1,6 +1,4 @@
 // codechi:test rit
-//! Tests of `module_config_step`. Its reopening joins a whole sync, so those cases go through `sync_paths` in
-//! crates/tessera/tests/sync/sync_module_config.rs; this one checks what the step leaves stored.
 
 use std::time::Instant;
 
@@ -15,10 +13,26 @@ mod integration {
     use super::*;
 
     #[test]
+    fn stopped_config_change_is_left_for_the_next_sync() {
+        let (dir, store) = hand_store("module-config-stop", &[], &[]);
+        put(&dir, "tsconfig.json", "{}");
+        store.set_metadata(MODULE_CONFIG_METADATA_KEY, r#"{"tsconfig.json":"absent"}"#, 1).unwrap();
+        let options = IndexOptions { resolve: true, ..IndexOptions::default() };
+        let stop = std::sync::atomic::AtomicBool::new(true);
+        let run = SyncRun {
+            root: &dir, store: &store, options: &options, indexed_at: 7,
+            cancel: Some(&stop), started: Instant::now(),
+        };
+        let mut pending = false;
+        let result = module_config_step(&run, &mut pending, &mut || panic!("unexpected write"));
+        assert_eq!(result.unwrap(), (true, None));
+        assert!(!pending);
+    }
+
+    #[test]
     fn module_config_step_reports_a_moved_config_and_leaves_the_stored_snapshot_to_the_finish() {
         const STORED: &str = r#"{"tsconfig.json":"absent"}"#;
         const TSCONFIG: &str = r#"{"compilerOptions":{"baseUrl":"."}}"#;
-        // (row, resolve, stored snapshot, root tsconfig.json, returned changed and mark asked for, synthesis pending)
         #[rustfmt::skip]
         let rows: [(&str, bool, Option<&str>, Option<&str>, bool, bool); 5] = [
             ("a config that appeared since the stamp: changed, snapshot kept",

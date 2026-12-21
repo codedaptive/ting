@@ -26,7 +26,7 @@ fn rit_verdicts_are_gathered_in_candidate_order_on_several_threads() {
         candidate("e.rs", stale.clone(), true),
         candidate("gone.rs", stale, true),
     ];
-    let plan = reconcile(&root, &candidates, 3, 2);
+    let plan = reconcile(&root, &candidates, 3, 2, &|| false);
     let unreadable = plan.unreadable.iter().map(|(p, _)| p.as_str()).collect::<Vec<_>>();
     assert_eq!(unreadable, ["e.rs"]);
     let expected = SyncPlan {
@@ -66,8 +66,15 @@ fn rit_same_bytes_under_a_new_stat_are_unchanged_and_listed_for_a_stat_refresh()
             in_scope: true,
         },
     ];
-    let plan = reconcile(&root, &candidates, 2, 2);
+    let plan = reconcile(&root, &candidates, 2, 2, &|| false);
     assert_eq!(plan.restat, vec![("a.rs".to_string(), on_disk("a.rs"))]);
     assert_eq!(plan.unchanged, 2, "a restat counts as unchanged");
     assert!(plan.added.is_empty() && plan.modified.is_empty() && plan.removed.is_empty());
+}
+
+#[test]
+fn stop_keeps_only_the_first_verdict_with_one_worker_and_one_slot() {
+    let candidates = ["a.rs", "b.rs"].map(|path| candidate(path, Some("old".into()), false));
+    let plan = reconcile(std::path::Path::new("."), &candidates, 1, 1, &|| true);
+    assert_eq!(plan.removed, ["a.rs"]);
 }
