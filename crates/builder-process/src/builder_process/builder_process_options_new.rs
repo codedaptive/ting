@@ -49,7 +49,7 @@ impl BuilderProcessOptions {
             clock: Arc::new(SystemClock),
             housekeeping: None,
             worker: None,
-            reservations: Arc::new(::builder::UnboundedReservations),
+            reservations: Arc::new(::builder::UnboundedReservations::default()),
             env: Arc::new(|name: &str| std::env::var(name).ok()),
             home: real_home(),
         };

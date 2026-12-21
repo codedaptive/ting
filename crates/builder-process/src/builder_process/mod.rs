@@ -72,6 +72,7 @@ mod deadline_setting;
 mod deadline_setting_tests;
 mod exit_grace;
 mod exit_idle;
+mod exit_job_deadline;
 mod idle_exit;
 #[cfg(test)]
 mod idle_exit_tests;
@@ -92,7 +93,10 @@ mod read_builder;
 mod read_lines;
 mod record_outcome;
 mod resend_asks;
+mod build;
+mod cold_build;
 mod pipe_reservations;
+mod pipe_reservations_worker_reservations;
 #[cfg(test)]
 mod pipe_reservations_tests;
 mod run_builder;
@@ -100,6 +104,7 @@ mod run_worker;
 #[cfg(test)]
 mod run_worker_tests;
 mod run_worker_with;
+mod serve;
 mod worker_hooks;
 mod running_builder;
 mod schedule_restart;

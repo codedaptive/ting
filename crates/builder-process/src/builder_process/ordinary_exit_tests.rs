@@ -2,10 +2,10 @@
 use super::ordinary_exit::ordinary_exit;
 
 #[test]
-fn only_the_idle_code_is_ordinary() {
+fn only_the_idle_and_job_deadline_codes_are_ordinary() {
     let rows = [
         (Some(3), true),
-        (Some(4), false),
+        (Some(4), true),
         (Some(0), false),
         (Some(1), false),
         (Some(2), false),

@@ -1,5 +1,5 @@
 // codechi:test zut
-use super::{run_worker, run_worker_with::serve, WorkerHooks};
+use super::{run_worker, serve::serve, WorkerHooks};
 use ::index::{new_index_result, IndexPhase, IndexProgress};
 use serde_json::json;
 use std::sync::{atomic::Ordering, mpsc, Arc};
