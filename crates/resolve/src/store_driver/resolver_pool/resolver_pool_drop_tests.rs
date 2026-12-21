@@ -5,6 +5,7 @@ use super::pool_test_support::{db, reference};
 use super::store_worker::store_worker;
 use super::ResolverPool;
 use ::resolve_base::test_support::TempStore;
+use std::ops::ControlFlow;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -27,7 +28,10 @@ mod integration {
             };
             let pool = ResolverPool::start_with(scope, 3, body).unwrap();
             let chunks = (0..5).map(|n| vec![reference(&format!("r{n}"))]).collect();
-            assert!(pool.resolve_batch(chunks, &mut |_| {}).is_ok());
+            assert!(matches!(
+                pool.resolve_batch(chunks, &mut |_| ControlFlow::Continue(())),
+                Ok(ControlFlow::Continue(_))
+            ));
             assert_eq!(
                 exits.load(Ordering::SeqCst),
                 0,

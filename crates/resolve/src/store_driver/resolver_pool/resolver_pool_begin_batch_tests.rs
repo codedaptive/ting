@@ -4,6 +4,7 @@ use super::pool_message::FromWorker;
 use super::pool_test_support::{db, reference, sequential};
 use super::ResolverPool;
 use ::resolve_base::test_support::TempStore;
+use std::ops::ControlFlow;
 use std::sync::atomic::AtomicUsize;
 use std::sync::Arc;
 
@@ -50,9 +51,17 @@ mod integration {
                 .collect();
             let chunks: Vec<_> = refs.iter().cloned().map(|r| vec![r]).collect();
             let batch = pool.begin_batch(chunks.clone()).unwrap();
-            let result = pool.finish_batch(batch, &mut |_| {}).unwrap();
+            let result = pool
+                .finish_batch(batch, &mut |_| ControlFlow::Continue(()))
+                .unwrap()
+                .continue_value()
+                .unwrap();
             assert_eq!(result, sequential(&t, &refs));
-            let baseline = pool.resolve_batch(chunks, &mut |_| {}).unwrap();
+            let baseline = pool
+                .resolve_batch(chunks, &mut |_| ControlFlow::Continue(()))
+                .unwrap()
+                .continue_value()
+                .unwrap();
             assert_eq!(baseline, sequential(&t, &refs));
             assert_eq!(result, baseline);
         });
@@ -73,13 +82,23 @@ mod integration {
                 .unwrap();
             let mut first_ticks = Vec::new();
             let first_result = pool
-                .finish_batch(first, &mut |n| first_ticks.push(n))
+                .finish_batch(first, &mut |n| {
+                    first_ticks.push(n);
+                    ControlFlow::Continue(())
+                })
+                .unwrap()
+                .continue_value()
                 .unwrap();
             assert_eq!(first_result, sequential(&t, &a));
             assert_eq!(first_ticks, [2]);
             let mut second_ticks = Vec::new();
             let second_result = pool
-                .finish_batch(second, &mut |n| second_ticks.push(n))
+                .finish_batch(second, &mut |n| {
+                    second_ticks.push(n);
+                    ControlFlow::Continue(())
+                })
+                .unwrap()
+                .continue_value()
                 .unwrap();
             assert_eq!(second_result, sequential(&t, &b));
             assert_eq!(second_ticks, [1, 2]);
@@ -94,7 +113,7 @@ mod integration {
             let seen = Arc::new(AtomicUsize::new(0));
             let pool = start_failing(scope, &db(&t), &t.root(), 2, 1, seen).unwrap();
             assert!(pool
-                .resolve_batch(vec![vec![reference("failure")]], &mut |_| {})
+                .resolve_batch(vec![vec![reference("failure")]], &mut |_| ControlFlow::Continue(()))
                 .is_err());
             assert!(pool.begin_batch(vec![vec![reference("later")]]).is_err());
         });

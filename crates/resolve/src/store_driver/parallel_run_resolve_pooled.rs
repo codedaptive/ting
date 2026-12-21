@@ -3,20 +3,22 @@ use super::parallel_chunks::ChunkOut;
 use super::parallel_run::ParallelRun;
 use super::resolver_pool::BatchInFlight;
 use ::shared::UnresolvedReference;
+use std::ops::ControlFlow;
 
 impl ParallelRun<'_, '_> {
     pub(super) fn resolve_pooled(
         &mut self,
         batch: &[UnresolvedReference],
         begun: Option<BatchInFlight>,
-    ) -> Option<ChunkOut> {
+    ) -> Option<ControlFlow<(), ChunkOut>> {
         let pool = self.pool.as_ref()?;
         let (base, end) = (self.out.stats.total, batch.len());
         let progress = &mut *self.progress;
         let mut tick = |done: usize| {
             if done < end {
-                let _ = progress(base + done);
+                return progress(base + done);
             }
+            ControlFlow::Continue(())
         };
         let result = match begun {
             Some(begun) => pool.finish_batch(begun, &mut tick),
@@ -25,12 +27,9 @@ impl ParallelRun<'_, '_> {
             }
             None => return None,
         };
-        match result {
-            Ok(resolved) => Some(resolved),
-            Err(_) => {
-                self.pool = None;
-                None
-            }
+        if !matches!(result, Ok(ControlFlow::Continue(_))) {
+            self.pool = None;
         }
+        result.ok()
     }
 }

@@ -14,10 +14,6 @@ use std::sync::atomic::AtomicUsize;
 use std::sync::Arc;
 use std::time::Duration;
 
-/// `resolve_pooled(batch, begun)` on a run over the test's store `t`, holding `pool`, taking batches from
-/// `fan_out_from` references, that has tried `before` references so far: its answer, whether the run still holds a
-/// pool after, and the progress reports. The store, context and resolver only fill the run's fields;
-/// `resolve_pooled` never reads them.
 fn resolve_pooled<'scope>(
     t: &TempStore,
     pool: Option<ResolverPool<'scope>>,
@@ -52,7 +48,9 @@ fn resolve_pooled<'scope>(
         out,
         progress: &mut progress,
     };
-    let answer = run.resolve_pooled(batch, begun);
+    let answer = run
+        .resolve_pooled(batch, begun)
+        .map(|flow| flow.continue_value().unwrap());
     let kept = run.pool.is_some();
     drop(run);
     (answer, kept, reports)

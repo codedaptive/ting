@@ -23,23 +23,23 @@ impl ParallelRun<'_, '_> {
             Some(_) => Some(self.read_ahead(last, limit)?),
             None => None,
         };
-        let ids = match self.resolve_pooled(batch, begun) {
-            Some(resolved) => {
+        let persisted = match self.resolve_pooled(batch, begun) {
+            Some(ControlFlow::Break(())) => ControlFlow::Break(()),
+            Some(ControlFlow::Continue(resolved)) => {
                 let discarded = ahead
                     .as_mut()
                     .filter(|_| !may_pipeline(dependents, &resolved))
                     .and_then(|(_, next)| next.take());
                 let ids = self.persist_pooled(batch, resolved)?;
                 self.discard_run(discarded);
-                ids
+                ControlFlow::Continue(ids)
             }
-            None => match self.persist_sequential(batch)? {
-                ControlFlow::Continue(ids) => ids,
-                ControlFlow::Break(()) => {
-                    self.store.fold_wal()?;
-                    return Ok(ControlFlow::Break(()));
-                }
-            },
+            None => self.persist_sequential(batch)?,
+        };
+        let ControlFlow::Continue(ids) = persisted else {
+            drop(ahead);
+            self.store.fold_wal()?;
+            return Ok(ControlFlow::Break(()));
         };
         if let Some(pool) = &self.pool {
             pool.forget_supertypes(&ids);
@@ -61,7 +61,7 @@ impl ParallelRun<'_, '_> {
 
     fn discard_run(&mut self, discarded: Option<BatchInFlight>) {
         if let (Some(pool), Some(run)) = (&self.pool, discarded) {
-            if pool.finish_batch(run, &mut |_| {}).is_err() {
+            if pool.finish_batch(run, &mut |_| ControlFlow::Continue(())).is_err() {
                 self.pool = None;
             }
         }
