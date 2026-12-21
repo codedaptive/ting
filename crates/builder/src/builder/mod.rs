@@ -263,6 +263,7 @@ mod service_state_take_build;
 #[cfg(test)]
 mod service_state_take_build_tests;
 mod run_job;
+mod drop_gone_job;
 mod run_jobs;
 mod builder_service_runners;
 mod dispatch_runners;

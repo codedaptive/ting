@@ -5,6 +5,7 @@ use std::sync::Arc;
 use super::catch_job_panic::catch_job_panic;
 use super::catch_up_layers_after::catch_up_layers_after;
 use super::catch_up_layers_owed::catch_up_layers_owed;
+use super::drop_gone_job::drop_gone_job;
 use super::finish_job::finish_job;
 use super::finish_route::finish_route;
 use super::hold_key::HoldKey;
@@ -64,6 +65,11 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             state = wait_for_jobs(&shared, state);
             continue;
         };
+        let (checked, dropped) = drop_gone_job(&shared, state, &job);
+        state = checked;
+        if dropped {
+            continue;
+        }
         let cancel = Arc::new(AtomicBool::new(false));
         state.cancellations.insert(job.id.clone(), cancel.clone());
         state.job_clocks.insert(job.id.clone(), JobClock {
