@@ -33,6 +33,51 @@ mod integration {
     use crate::registry::{register_project, ProjectKind, RegisterOptions};
 
     #[test]
+    fn an_unfinished_layer_another_writer_holds_queues_its_build_and_the_tick_keeps_the_hold() {
+        let mut failed = Vec::new();
+        for (name, rebuild_pid) in [("rebuild.pid", true), ("prior_build", false)] {
+            let result = std::panic::catch_unwind(|| {
+                let (shared, _) = idle_shared(&format!("open-foreign-layer-{name}"));
+                let base = indexed_repo(&format!("open-foreign-layer-{name}-base"));
+                let root = repo(&format!("open-foreign-layer-{name}-overlay"));
+                let key = default_key(root.to_string_lossy());
+                let opts = RegisterOptions {
+                    kind: Some(ProjectKind::Overlay),
+                    base: Some(base.to_string_lossy().into_owned()),
+                    ..Default::default()
+                };
+                register_project(&shared.options.state_dir, &root, &opts).unwrap();
+                shared.lock().holds.insert(key.clone(), Hold::opening(1));
+                let other = if rebuild_pid {
+                    let other = OtherProcess::start();
+                    other.holds(&root, REBUILD_LOCK_FILE);
+                    Some(other)
+                } else {
+                    let mut state = shared.lock();
+                    state.building.insert(key.clone());
+                    state.queue.enqueue(JobKind::Seed, &key.root, None, &[]).unwrap();
+                    None
+                };
+
+                assert_eq!(open_job(&shared, &key.root, None, None, None), Ok(()), "{name}");
+                assert!(matches!(shared.lock().holds[&key].phase, HoldPhase::Foreign { .. }), "{name}");
+                assert_eq!(super::super::layer_state_of::layer_state_of(&shared, &key.root, None),
+                    Ok(Some(super::super::LayerState::Queued)), "{name}");
+                super::super::poll_tick::poll_tick(&shared, Instant::now());
+                let state = shared.lock();
+                assert!(matches!(state.holds.get(&key).map(|hold| &hold.phase),
+                    Some(HoldPhase::Foreign { .. })), "{name}");
+                assert!(!state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == key.root), "{name}");
+                drop(other);
+            });
+            if result.is_err() {
+                failed.push(name);
+            }
+        }
+        assert!(failed.is_empty(), "failed cases: {failed:?}");
+    }
+
+    #[test]
     fn a_gone_overlay_fails_without_recreating_its_folder_or_queueing_its_base() {
         let (shared, _) = idle_shared("open-gone");
         let base = indexed_repo("open-gone-base");
