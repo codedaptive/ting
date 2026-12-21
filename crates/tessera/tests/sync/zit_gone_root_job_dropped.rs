@@ -12,6 +12,20 @@ use crate::builder_service_support::{in_process, EVENT_HANG_GUARD};
 use crate::builder_teardown_support::Fixture;
 
 #[test]
+fn zit_gone_plain_root_is_not_registered_as_overlay() {
+    let f = Fixture::new("gone-plain-layer-state");
+    let rec = f.register(false, None);
+    std::fs::remove_dir_all(&f.root).unwrap();
+
+    let (mut wire, _, serving) = in_process(&f.state);
+    let reply = wire.request("layerState", json!({"root": rec.root}));
+    assert_eq!(reply["ok"], false, "{reply}");
+    assert!(reply["error"].as_str().is_some_and(|error| error.contains("is not registered as an overlay")), "{reply}");
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
 fn zit_gone_overlay_open_reports_layer_failure() {
     let f = Fixture::new("gone-overlay-open");
     let rec = register_project_over(&f.state, &f.root, &RegisterOptions {

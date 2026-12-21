@@ -180,6 +180,8 @@ mod pre_install_buffer;
 mod pre_install_replay;
 mod buffered_answer;
 mod fail_open;
+#[cfg(test)]
+mod fail_open_in_tests;
 mod fail_if_gone;
 mod drop_gone_roots;
 mod open_layer_base;

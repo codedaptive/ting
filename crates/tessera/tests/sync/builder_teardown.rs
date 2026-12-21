@@ -29,6 +29,8 @@ fn zit_tear_down_gone_root() {
         ("removed", true, false, false, false, Some(GoneTeardown::Removed), false, false, true),
         ("layer_removed", true, true, false, false, Some(GoneTeardown::LayerRemoved), false, false, true),
         ("present", true, false, true, false, Some(GoneTeardown::Present), true, true, false),
+        #[cfg(unix)]
+        ("dangling", true, false, false, false, Some(GoneTeardown::Present), true, true, false),
         ("nothing_registered", false, false, false, false, Some(GoneTeardown::NothingRegistered), false, false, true),
         ("release_failed", true, false, false, true, None, true, true, true),
     ];
@@ -52,6 +54,13 @@ fn zit_tear_down_gone_root() {
             }
             if !present {
                 fs::remove_dir_all(&f.root).unwrap();
+            }
+            #[cfg(unix)]
+            if name == "dangling" {
+                let target = f.tree.root.join("removed-target");
+                fs::create_dir(&target).unwrap();
+                std::os::unix::fs::symlink(&target, &f.root).unwrap();
+                fs::remove_dir(&target).unwrap();
             }
             let called = RefCell::new(Vec::new());
             let actual = tear_down_gone_root(&f.state, &f.root, &|path| {
