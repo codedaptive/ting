@@ -171,7 +171,9 @@ pub(super) fn run_sync(
         };
     record_stop(run, &mut result);
     let fresh: HashSet<String> = changed.into_iter().collect();
-    rebind_step(run, &delta, &fresh, &result.extraction, &mut pending)?;
+    rebind_step(run, &delta, &fresh, &result.extraction, &mut pending, &|| {
+        run.cancelled()
+    })?;
     sweep_step(run, &mut result.extraction, progress);
     record_stop(run, &mut result);
     refresh_step(result.cancelled, &result.extraction.resolution, || {
