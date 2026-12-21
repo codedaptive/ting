@@ -1,12 +1,8 @@
-use super::build_failure::BuildFailure;
+use super::{build_failure_of, BuildFailure};
 use ::index::ProjectIndexError;
-use ::watch_sync::classify_store_error;
 
 impl From<ProjectIndexError> for BuildFailure {
     fn from(error: ProjectIndexError) -> Self {
-        Self {
-            message: classify_store_error(&error.error).message().to_owned(),
-            warnings: error.warnings,
-        }
+        build_failure_of(&error)
     }
 }

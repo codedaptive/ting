@@ -17,14 +17,12 @@ use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::shared::git::{canonical_path, default_vcs};
 use ::store::location::database_path_in;
-use ::index::COLD_BUILD_FILES_PER_BATCH;
 use ::index::ColdReservations;
 use ::index::IndexOptions;
 use ::index::IndexProgress;
 use ::index::IndexResult;
 use super::build_failure::BuildFailure;
 use ::watch_sync::WatchSyncError;
-use ::watcher::project_index::project_scan_config_in;
 
 const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -65,10 +63,7 @@ where
     let reservation = JobColdReservation { book: &shared.cold_reservations, id };
     let options = IndexOptions {
         cold_reservations: Some(&reservation),
-        files_per_batch: COLD_BUILD_FILES_PER_BATCH,
-        scan: folder.map(|name| project_scan_config_in(root, name)),
-        git: Some(&vcs),
-        ..IndexOptions::default()
+        ..super::cold_build_options(root, folder, &vcs)
     };
     let explicit = explicit.then_some(id);
     let mut thinning = ProgressThinning::default();

@@ -1,4 +1,4 @@
-pub(super) struct BuildFailure {
-    pub(super) message: String,
-    pub(super) warnings: Vec<String>,
+pub struct BuildFailure {
+    pub message: String,
+    pub warnings: Vec<String>,
 }

@@ -1,43 +1,13 @@
-use std::process::Child;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 use super::build_failure::BuildFailure;
 use super::drive_worker::drive_worker;
 use super::service_shared::ServiceShared;
 use super::spawn_worker::spawn_worker;
+use super::worker::Worker;
 use super::{WorkerCommand, WorkerJob, WorkerOutcome};
 use ::index::{IndexProgress, IndexResult};
-
-struct Worker<'a> {
-    child: Arc<Mutex<Child>>,
-    shared: &'a ServiceShared,
-    id: &'a str,
-    completed: bool,
-}
-
-impl Drop for Worker<'_> {
-    fn drop(&mut self) {
-        loop {
-            let mut child = self.child.lock().unwrap_or_else(|e| e.into_inner());
-            if !self.completed {
-                let _ = child.kill();
-                let _ = child.wait();
-                break;
-            }
-            match child.try_wait() {
-                Ok(Some(_)) => break,
-                Ok(None) => {
-                    drop(child);
-                    std::thread::sleep(Duration::from_millis(5));
-                }
-                Err(_) => self.completed = false,
-            }
-        }
-        self.shared.lock().workers.remove(self.id);
-    }
-}
 
 pub(super) fn run_in_worker(
     shared: &ServiceShared,

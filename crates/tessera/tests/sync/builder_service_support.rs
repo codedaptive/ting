@@ -150,7 +150,7 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
         clock: Arc::new(SystemClock),
         housekeeping: None,
         worker: None,
-        reservations: Arc::new(::builder::UnboundedReservations),
+        reservations: Arc::new(::builder::UnboundedReservations::default()),
         env: Arc::new(|name: &str| std::env::var(name).ok()),
     }
 }

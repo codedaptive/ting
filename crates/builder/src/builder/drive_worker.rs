@@ -3,19 +3,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 
+use super::reservation::Reservation;
 use super::{WorkerJob, WorkerMessage, WorkerOutcome, WorkerRequest, WorkerReservations};
 use ::index::IndexProgress;
-
-struct Reservation<'a> {
-    book: &'a dyn WorkerReservations,
-    id: &'a str,
-}
-
-impl Drop for Reservation<'_> {
-    fn drop(&mut self) {
-        self.book.release(self.id);
-    }
-}
 
 fn send(writer: &mut dyn Write, request: WorkerRequest) -> io::Result<()> {
     serde_json::to_writer(&mut *writer, &request)?;

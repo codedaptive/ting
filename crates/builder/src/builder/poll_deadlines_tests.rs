@@ -8,7 +8,7 @@ use super::poll_deadlines::poll_deadlines;
 use crate::JobKind;
 
 #[test]
-fn a_fault_is_logged_once_and_the_runner_keeps_its_lease() {
+fn an_in_thread_overrun_fails_the_job_logs_once_and_requests_exit() {
     let (shared, recorded) = idle_shared_with("deadline-tick", |options| {
         options.timing.deadline_grace = Duration::ZERO;
     });
@@ -33,5 +33,6 @@ fn a_fault_is_logged_once_and_the_runner_keeps_its_lease() {
     assert!(recorded.jobs.all()[0].contains(" tool fault cold-build /late:"));
     let state = shared.lock();
     assert!(!state.stopping);
-    assert_eq!(state.queue.state().running[0].id, id);
+    assert!(state.queue.state().running.is_empty());
+    assert_eq!(state.deadline_exit.as_ref(), recorded.logs.all().first());
 }
