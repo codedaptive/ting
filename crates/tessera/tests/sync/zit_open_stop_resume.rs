@@ -155,7 +155,7 @@ fn zit_stopped_layer_with_its_own_cargo_toml_does_not_requeue_again() {
 }
 
 #[test]
-fn zit_stopped_layer_rebuilt_after_base_moves_rereads_its_config() {
+fn zit_stopped_layer_catches_up_after_base_moves() {
     run_case("moved");
 }
 
