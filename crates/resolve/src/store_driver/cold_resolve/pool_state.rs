@@ -6,6 +6,7 @@ pub(super) struct PoolState<'a> {
     pub(super) done: bool,
     pub(super) failed: bool,
     pub(super) work: Option<Arc<RoundWork<'a>>>,
-    pub(super) completed: VecDeque<(usize, usize, ChunkOut)>,
+    pub(super) completed: Vec<(usize, ChunkOut)>,
+    pub(super) ticks: VecDeque<usize>,
     pub(super) finished: usize,
 }

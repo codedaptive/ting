@@ -24,8 +24,13 @@ pub(super) fn worker_loop(run: &ColdRun<'_>, pool: &ColdPool<'_>, resolve: &Chun
             let Some(range) = work.ranges.get(index) else {
                 break;
             };
-            let chunk = resolve(&resolver, &work.refs[range.clone()], &mut |_| {});
-            pool.lock().completed.push_back((index, range.len(), chunk));
+            let chunk = resolve(&resolver, &work.refs[range.clone()], &mut |size| {
+                let mut state = pool.lock();
+                state.ticks.push_back(size);
+                pool.complete.notify_one();
+            });
+            let mut state = pool.lock();
+            state.completed.push((index, chunk));
             pool.complete.notify_one();
         }
     }
