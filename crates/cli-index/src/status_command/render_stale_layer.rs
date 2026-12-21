@@ -1,5 +1,6 @@
 use super::index_facts_header::index_facts_header;
 use super::index_facts_json::index_facts_json;
+use super::stack_index_state::stack_index_state;
 use super::status_part::StatusPart::Index;
 use ::cli_support::Glyphs;
 use ::server_core::protocol::ToolResult;
@@ -18,15 +19,22 @@ pub(super) fn render_stale_layer(
     g: &Glyphs,
     out: &mut dyn Write,
 ) -> io::Result<()> {
+    let states = match &guidance {
+        StateRead::Read { states, .. } | StateRead::Unsettled { states } => states,
+    };
+    let facts = facts.map(|f| ::index::IndexBuildFacts {
+        state: stack_index_state(f.state, states),
+        ..f.clone()
+    });
     if json {
         let mut report: Value = serde_json::from_str(&text_of(one_state_json(guidance, &[])))?;
-        index_facts_json(&mut report, root, index_path, facts);
+        index_facts_json(&mut report, root, index_path, facts.as_ref());
         if facts.is_none() {
             report["notReadInTime"] = json!(Index.json_keys());
         }
         return writeln!(out, "{report}");
     }
-    index_facts_header(root, facts, g, out)?;
+    index_facts_header(root, facts.as_ref(), g, out)?;
     if facts.is_none() {
         writeln!(out, "Not read in time: {}", Index.text_name())?;
     }

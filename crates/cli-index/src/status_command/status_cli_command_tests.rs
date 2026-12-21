@@ -119,7 +119,10 @@ fn status_deadline_reports_available_metadata_when_open_is_late() {
         start_is_root: false, folder: Some(".custom".into()), glyphs: serde_json::json!(GlyphChoice::of(&glyphs)),
         env: Default::default(), stdin: None,
     };
-    for (available, json) in [(true, false), (true, true), (false, false), (false, true)] {
+    for (available, json, stacked) in [
+        (true, false, false), (true, true, false), (false, false, false), (false, true, false),
+        (true, false, true), (true, true, true),
+    ] {
         let (gate, wait) = mpsc::channel::<()>();
         let wait = Mutex::new(wait);
         let projects = OpenProjects::new(open_fake_project(), None).with_status_opener(Arc::new(move |path, _| {
@@ -130,7 +133,8 @@ fn status_deadline_reports_available_metadata_when_open_is_late() {
         let start = Instant::now();
         let clock = FakeClock(start + Duration::from_millis(300), Mutex::new(finished));
         let call = CliCommandCall {
-            request: &request, index_root: "/repo".into(), projects: Arc::new(projects), layer_state: None,
+            request: &request, index_root: "/repo".into(), projects: Arc::new(projects),
+            layer_state: stacked.then_some(server_core::protocol::LayerState::Built),
             queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
             deadline: Deadline::since(Arc::new(clock), start, Duration::from_millis(250)), not_read_in_time: vec![],
         };
@@ -145,7 +149,11 @@ fn status_deadline_reports_available_metadata_when_open_is_late() {
             let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
             let late = value["notReadInTime"].as_array().unwrap();
             if available {
-                assert_eq!(value["index"]["state"], "complete");
+                if stacked {
+                    assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null));
+                } else {
+                    assert_eq!(value["index"]["state"], "complete");
+                }
                 assert_eq!(value["index"]["builtWithVersion"], "1.1.3");
                 assert!(!late.iter().any(|key| key == "index"));
                 assert!(late.iter().any(|key| key == "fileCount"));
@@ -155,7 +163,11 @@ fn status_deadline_reports_available_metadata_when_open_is_late() {
         } else {
             let text = String::from_utf8(out).unwrap();
             if available {
-                assert!(text.contains("Index:   complete, built with 1.1.3 (extraction 12)"));
+                if stacked {
+                    assert!(text.contains("Index:   unknown, built with 1.1.3 (extraction 12)"));
+                } else {
+                    assert!(text.contains("Index:   complete, built with 1.1.3 (extraction 12)"));
+                }
                 assert!(text.contains("Not read in time: counts"));
                 assert!(!text.contains("index format and state"));
             } else {

@@ -147,15 +147,21 @@ fn unfinished_layers_add_completeness_before_index_state() {
         "{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":7}]}"
     );
     for (name, top, bottom) in [
+        ("incomplete bottom layer", IndexCompletion::Complete, IndexCompletion::Incomplete),
         ("incomplete top layer", IndexCompletion::Incomplete, IndexCompletion::Complete),
         ("unrecorded bottom layer", IndexCompletion::Complete, IndexCompletion::Unrecorded),
         ("both unfinished", IndexCompletion::Incomplete, IndexCompletion::Unrecorded),
     ] {
         let mut f = facts();
         f.layer_states = vec![layer("/wt/.ccting/ccting.db", Some("def"), 2), layer("/repo/.ccting/ccting.db", Some("abc"), 7)];
+        f.index_state = Some(::index::IndexState::Complete);
         f.layer_states[0].completion = top;
         f.layer_states[1].completion = bottom;
         let output = render_status_json(&f);
+        if bottom == IndexCompletion::Incomplete {
+            let value: serde_json::Value = serde_json::from_str(&output).unwrap();
+            assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null), "{name}");
+        }
         assert!(output.ends_with(tail), "{name}: {output}");
     }
 }

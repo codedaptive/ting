@@ -31,6 +31,9 @@ mod with_sidecar_presence;
 mod with_sidecar_presence_tests;
 mod status_args;
 mod status_facts;
+mod stack_index_state;
+#[cfg(test)]
+mod stack_index_state_tests;
 mod parse_status_args;
 mod read_status_facts;
 mod with_index_facts;

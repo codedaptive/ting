@@ -18,10 +18,19 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
         "The index layer for /repo is being brought up to date over its base's new revision, ",
         "so it has no answer yet: call again shortly."
     );
-    for (read, json) in [(true, false), (true, true), (false, false), (false, true)] {
-        let states = vec![LayerState {
+    for (read, json, unfinished) in [
+        (true, false, false), (true, true, false), (false, false, false), (false, true, false),
+        (true, false, true), (true, true, true),
+    ] {
+        let mut states = vec![LayerState {
             layer: layer.clone(), recorded_revision: None, writes: 1, completion: IndexCompletion::Complete,
         }];
+        if unfinished {
+            states.push(LayerState {
+                layer: LayerId::new("/base/.data/index.db"), recorded_revision: None, writes: 1,
+                completion: IndexCompletion::Incomplete,
+            });
+        }
         let mut out = Vec::new();
         render_stale_layer(
             Path::new("/repo"), Path::new("/repo/.data"), read.then_some(&facts),
@@ -31,7 +40,10 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
             let report: serde_json::Value = serde_json::from_slice(&out).unwrap();
             assert_eq!(report["message"], tail);
             assert_eq!(report["projectPath"], "/repo");
-            if read {
+            if unfinished {
+                assert_eq!(report["index"].get("state"), Some(&serde_json::Value::Null));
+                assert_eq!(report["completeness"]["reasons"][0]["kind"], "incomplete-index");
+            } else if read {
                 assert_eq!(report["index"]["state"], "complete");
                 assert_eq!(report.get("notReadInTime"), None);
             } else {
@@ -42,7 +54,15 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
             let text = String::from_utf8(out).unwrap();
             let index = "Index:   complete, built with 1.1.3 (extraction 12)";
             let unread = "Not read in time: index format and state";
-            let (shown, absent) = if read { (index, unread) } else { (unread, index) };
+            let (shown, absent) = if unfinished {
+                assert!(text.lines().any(|line| line.starts_with("May be missing edges:")), "{text}");
+                assert!(!text.lines().any(|line| line.starts_with("Index:   complete")), "{text}");
+                ("Index:   unknown, built with 1.1.3 (extraction 12)", unread)
+            } else if read {
+                (index, unread)
+            } else {
+                (unread, index)
+            };
             for expected in ["Project: /repo", shown, tail] {
                 assert!(text.lines().any(|line| line == expected), "{text}");
             }

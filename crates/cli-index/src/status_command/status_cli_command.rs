@@ -4,6 +4,7 @@ use super::report_stale_layer::report_stale_layer;
 use super::read_facts::read_facts;
 use super::status_fault::status_fault;
 use ::host_lock::fault_log::FaultLog;
+use ::index::{IndexBuildFacts, IndexState};
 use super::status_asks_for_json::status_asks_for_json;
 use super::parse_status_args::parse_status_args;
 use super::render_pending_index::render_pending_index;
@@ -128,7 +129,12 @@ pub(super) fn report(
             return report_stale_layer(call, facts.as_ref(), guidance, json, g, out);
         }
         None => {
-            let facts = call.deadline.wait_for(&index_facts).flatten();
+            let facts = call.deadline.wait_for(&index_facts).flatten().map(|facts| {
+                match (&call.layer_state, facts.state) {
+                    (Some(_), Some(IndexState::Complete)) => IndexBuildFacts { state: None, ..facts },
+                    _ => facts,
+                }
+            });
             render_unread_index(root, &index_dir_in(root, folder), facts.as_ref(), &call.not_read_in_time, json, g, out)
                 .map_err(|e| e.to_string())?;
             return Ok(vec![if facts.is_some() { StatusPart::Counts } else { StatusPart::Index }]);
