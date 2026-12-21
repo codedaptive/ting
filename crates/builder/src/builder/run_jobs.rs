@@ -31,7 +31,7 @@ fn catch_up_chain(state_dir: &Path, job: &QueuedJob) -> Option<String> {
 
 fn still_needed(state: &ServiceState, runner: &Runner) -> bool {
     state.queue.has_runner(runner) || state.holds.iter().any(|(key, hold)| {
-        !hold.closed && state.queue.repo_of(&key.root) == Some(runner.repo.as_str())
+        !hold.closed && key.root == runner.root && key.folder == runner.folder
     })
 }
 

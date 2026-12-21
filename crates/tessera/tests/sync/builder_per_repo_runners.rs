@@ -312,7 +312,7 @@ fn zit_idle_repo_runner_ends_after_its_job() {
         let root = &roots[0];
         scope.spawn(move || init(service, 1, root));
         assert_eq!(starts.recv_timeout(EVENT_HANG_GUARD).unwrap(), 0);
-        assert_eq!(service.runners(), vec![Runner { repo: roots[0].clone(), lane: Lane::Base }]);
+        assert_eq!(service.runners(), vec![Runner { repo: roots[0].clone(), lane: Lane::Base, root: roots[0].clone(), folder: None }]);
         releases[0].send(()).unwrap();
     });
     assert!(jobs.wait_ended_ok("cold-build", &roots[0]));
@@ -322,7 +322,7 @@ fn zit_idle_repo_runner_ends_after_its_job() {
         std::thread::yield_now();
     }
     ensure(&service, 2, Path::new(&roots[0]));
-    assert_eq!(service.runners(), vec![Runner { repo: roots[0].clone(), lane: Lane::Base }]);
+    assert_eq!(service.runners(), vec![Runner { repo: roots[0].clone(), lane: Lane::Base, root: roots[0].clone(), folder: None }]);
     service.handle(BuilderRequest::Release { id: 3, root: roots[0].clone(), folder: None });
     let deadline = Instant::now() + EVENT_HANG_GUARD;
     while !service.runners().is_empty() {

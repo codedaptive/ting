@@ -15,10 +15,10 @@ fn counts_earlier_slot_builds_on_other_builders_for_a_slot_build_only() {
         job("a2", ColdBuild, "/a"),
         job("bare", ColdBuild, "/e"),
     ];
-    let base = |repo: &str| Runner { repo: repo.into(), lane: Base };
+    let base = |repo: &str| Runner { repo: repo.into(), lane: Base, root: repo.into(), folder: None };
     let runners = [
         ("b1".into(), base("/b")), ("wal".into(), base("/a")), ("a1".into(), base("/a")),
-        ("c1".into(), base("/c")), ("layer".into(), Runner { repo: "/a".into(), lane: Overlay }),
+        ("c1".into(), base("/c")), ("layer".into(), Runner { repo: "/a".into(), lane: Overlay, root: "/d".into(), folder: None }),
         ("sync".into(), base("/a")), ("a2".into(), base("/a")),
     ].into();
     for (id, expected) in [

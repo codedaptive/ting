@@ -54,6 +54,14 @@ mod builder_queue_take_running;
 mod builder_queue_write;
 mod builder_stream;
 mod coalesce_target;
+mod builder_queue_set_layer_jobs;
+mod merged_paths;
+mod layer_jobs_from_env;
+pub(crate) use layer_jobs_from_env::layer_jobs_from_env;
+#[cfg(test)]
+mod layer_jobs_from_env_tests;
+#[cfg(test)]
+mod merged_paths_tests;
 mod connect_queue_file;
 mod job_kind;
 mod job_kind_is_cold;

@@ -6,9 +6,15 @@ use crate::registry::{project_layer_of, registered_project_of};
 use ::repo_state::git_common_dir;
 use ::shared::git::default_vcs;
 
-pub(super) fn runner_for(state_dir: &Path, root: &str, cached: Option<String>) -> (Runner, Option<String>) {
+pub(super) fn runner_for(state_dir: &Path, root: &str, folder: Option<&str>, cached: Option<String>) -> (Runner, Option<String>) {
+    let runner = |repo, layered| Runner {
+        repo,
+        lane: lane_of(layered),
+        root: root.into(),
+        folder: folder.map(str::to_owned),
+    };
     if root == MAINTENANCE_ROOT {
-        return (Runner { repo: root.into(), lane: lane_of(false) }, None);
+        return (runner(root.into(), false), None);
     }
     let path = Path::new(root);
     let repo = cached.unwrap_or_else(|| {
@@ -18,5 +24,5 @@ pub(super) fn runner_for(state_dir: &Path, root: &str, cached: Option<String>) -
             .unwrap_or_else(|| root.to_owned())
     });
     let base = project_layer_of(state_dir, path).map(|layer| layer.base);
-    (Runner { repo, lane: lane_of(base.is_some()) }, base)
+    (runner(repo, base.is_some()), base)
 }

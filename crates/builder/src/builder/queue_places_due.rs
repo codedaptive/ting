@@ -5,7 +5,7 @@ pub(super) fn queue_places_due(state: &mut ServiceState) -> Vec<(u64, u32)> {
     state.queue_places.retain(|job, _| state.progress_requests.contains_key(job));
     let pending = state.queue.unclassified();
     for (job, requests) in &state.progress_requests {
-        if pending.iter().any(|(id, _, _)| id == job) {
+        if pending.iter().any(|(id, _, _, _)| id == job) {
             continue;
         }
         let Some(ahead) = state.queue.jobs_ahead(job) else {

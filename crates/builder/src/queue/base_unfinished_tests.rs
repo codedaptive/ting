@@ -20,7 +20,7 @@ fn a_layer_waits_for_a_finished_base_in_its_own_folder() {
     };
     register_project(&dir, &layer, &opts).unwrap();
     let layer = layer.to_str().unwrap();
-    let runner = Runner { repo: "/repo".into(), lane: Lane::Overlay };
+    let runner = Runner { repo: "/repo".into(), lane: Lane::Overlay, root: layer.into(), folder: None };
     let seed = queue.enqueue(JobKind::Seed, &base, None, &[]).unwrap();
     let blocked = queue.enqueue(JobKind::Open, layer, None, &[]).unwrap();
     queue.enqueue(JobKind::Open, layer, Some("alt"), &[]).unwrap();
@@ -35,5 +35,6 @@ fn a_layer_waits_for_a_finished_base_in_its_own_folder() {
     store.close().unwrap();
     assert_eq!(queue.lease(&runner).unwrap().id, blocked);
     queue.complete(&blocked).unwrap();
-    assert!(queue.lease(&runner).is_none());
+    let alt = Runner { folder: Some("alt".into()), ..runner };
+    assert!(queue.lease(&alt).is_none());
 }

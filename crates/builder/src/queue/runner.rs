@@ -4,4 +4,6 @@ use super::Lane;
 pub struct Runner {
     pub repo: String,
     pub lane: Lane,
+    pub root: String,
+    pub folder: Option<String>,
 }

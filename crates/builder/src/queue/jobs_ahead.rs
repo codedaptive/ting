@@ -6,7 +6,7 @@ use super::{QueuedJob, Runner};
 pub(crate) fn jobs_ahead(waiting: &[QueuedJob], runners: &HashMap<String, Runner>, id: &str) -> Option<u32> {
     let (index, target) = waiting.iter().enumerate().find(|(_, job)| job.id == id)?;
     let Some(runner) = runners.get(id) else {
-        let count = waiting[..index].iter().filter(|job| job.root == target.root).count();
+        let count = waiting[..index].iter().filter(|job| job.root == target.root && job.folder == target.folder).count();
         return Some(u32::try_from(count).unwrap_or(u32::MAX));
     };
     let position = (target.kind.is_maintenance(), index);

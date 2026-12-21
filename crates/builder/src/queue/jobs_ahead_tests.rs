@@ -13,11 +13,11 @@ fn counts_fifo_on_the_lane_and_earlier_slot_builds_elsewhere_once() {
         job("sync", Sync, "/a"),
         job("last", ColdBuild, "/a"),
     ];
-    let a = Runner { repo: "/a".into(), lane: Base };
+    let a = Runner { repo: "/a".into(), lane: Base, root: "/a".into(), folder: None };
     let runners = [
         ("wal".into(), a.clone()), ("first".into(), a.clone()),
-        ("other".into(), Runner { repo: "/b".into(), lane: Base }),
-        ("layer".into(), Runner { repo: "/a".into(), lane: Overlay }),
+        ("other".into(), Runner { repo: "/b".into(), lane: Base, root: "/b".into(), folder: None }),
+        ("layer".into(), Runner { repo: "/a".into(), lane: Overlay, root: "/c".into(), folder: None }),
         ("sync".into(), a.clone()), ("last".into(), a.clone()), ("running".into(), a),
     ].into();
     for (id, expected) in [

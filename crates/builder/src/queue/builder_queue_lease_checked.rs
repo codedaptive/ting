@@ -16,7 +16,7 @@ impl BuilderQueue {
             return None;
         }
         let index = pick_next(
-            &self.waiting, &self.running, &self.runners, runner, self.clock.now_ms(),
+            &self.waiting, &self.running, &self.runners, runner, self.clock.now_ms(), self.layer_jobs,
             |job| self.bases.get(&job.id).is_some_and(|base| blocked.contains(&(base.clone(), job.folder.clone()))),
         )?;
         let job = self.waiting.remove(index);

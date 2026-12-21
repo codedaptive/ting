@@ -23,7 +23,7 @@ fn a_waiting_layer_queues_its_base_once_even_after_the_attempt_ends_without_an_i
     };
     register_project(dir, &layer, &opts).unwrap();
     queue_layer_builds_at_start(&shared);
-    let runner = Runner { repo: "/repo".into(), lane: Lane::Overlay };
+    let runner = Runner { repo: "/repo".into(), lane: Lane::Overlay, root: layer.to_string_lossy().into_owned(), folder: None };
     let mut state = shared.lock();
     let pending = state.queue.unclassified();
     state.queue.record_runners(crate::queue::classify_jobs(dir, pending));
@@ -62,7 +62,7 @@ fn wait_for_bases_blocks_until_build_completion_or_asks_once_for_recovery() {
             kind: Some(ProjectKind::Overlay),
             ..Default::default()
         }).unwrap();
-        let runner = Runner { repo: "/repo".into(), lane: Lane::Overlay };
+        let runner = Runner { repo: "/repo".into(), lane: Lane::Overlay, root: layer.to_string_lossy().into_owned(), folder: None };
         let mut state = shared.lock();
         if running {
             state.queue.enqueue(JobKind::ColdBuild, &key.root, None, &[]).unwrap();
@@ -87,7 +87,7 @@ fn wait_for_bases_blocks_until_build_completion_or_asks_once_for_recovery() {
         let jobs = state.queue.state();
         let requests: Vec<_> = jobs.waiting.iter().filter(|job| job.root == key.root).map(|job| job.kind).collect();
         assert_eq!(requests, expected.as_slice(), "{case}");
-        let base_runner = Runner { repo: key.root.clone(), lane: Lane::Base };
+        let base_runner = Runner { repo: key.root.clone(), lane: Lane::Base, root: key.root.clone(), folder: key.folder.clone() };
         let job = if running {
             jobs.running.first().unwrap().clone()
         } else {

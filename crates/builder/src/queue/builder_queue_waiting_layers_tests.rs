@@ -4,7 +4,7 @@ use super::{JobKind, Lane, Runner};
 
 #[test]
 fn waiting_layers_selects_layer_builds_and_deferred_jobs_with_a_base() {
-    let runner = Runner { repo: "/repo".into(), lane: Lane::Overlay };
+    let runner = Runner { repo: "/repo".into(), lane: Lane::Overlay, root: "/layer".into(), folder: Some("alt".into()) };
     for (kind, base, deferred, expected) in [
         (JobKind::Open, Some("/base"), false, true),
         (JobKind::ColdBuild, Some("/base"), false, true),

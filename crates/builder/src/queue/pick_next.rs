@@ -17,9 +17,11 @@ fn reserves_slot(
     runner: &Runner,
     running: &[QueuedJob],
     runners: &HashMap<String, Runner>,
+    at_cap: &impl Fn(&Runner) -> bool,
     base_unfinished: &impl Fn(&QueuedJob) -> bool,
 ) -> bool {
     slot_build(job, runner)
+        && !at_cap(runner)
         && !running.iter().any(|active| &runners[&active.id] == runner || overlaps(job, active))
         && !base_unfinished(job)
 }
@@ -30,15 +32,22 @@ pub(super) fn pick_next(
     runners: &HashMap<String, Runner>,
     runner: &Runner,
     now_ms: u64,
+    layer_jobs: usize,
     base_unfinished: impl Fn(&QueuedJob) -> bool,
 ) -> Option<usize> {
+    let at_cap = |candidate: &Runner| {
+        running.iter().filter(|job| runners[&job.id].repo == candidate.repo).count() >= layer_jobs
+    };
+    if at_cap(runner) {
+        return None;
+    }
     let ready = |job: &QueuedJob| job.not_before_ms <= now_ms;
     let mut slots = running.iter().filter(|job| slot_build(job, &runners[&job.id])).count();
     let mut maintenance = None;
     for (index, job) in waiting.iter().enumerate().filter(|(_, job)| ready(job)) {
         let Some(other) = runners.get(&job.id) else { continue };
         if other != runner {
-            slots += usize::from(reserves_slot(job, other, running, runners, &base_unfinished));
+            slots += usize::from(reserves_slot(job, other, running, runners, &at_cap, &base_unfinished));
             continue;
         }
         if slot_build(job, runner) && slots >= COLD_BUILD_SLOTS {

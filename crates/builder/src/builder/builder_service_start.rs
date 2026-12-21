@@ -14,6 +14,7 @@ impl BuilderService {
 
     pub fn start(options: BuilderServiceOptions) -> Result<BuilderService, BuilderQueueError> {
         let mut queue = BuilderQueue::open(&options.state_dir, options.clock.clone())?;
+        queue.set_layer_jobs(crate::queue::layer_jobs_from_env(options.env.as_ref()));
         for fault in queue.take_orphans() {
             options.fault_log.record(&fault);
         }
