@@ -58,6 +58,7 @@ mod connect_queue_file;
 mod job_kind;
 mod job_kind_is_cold;
 mod job_kind_is_maintenance;
+mod job_kind_needs_root;
 mod jobs_ahead;
 mod cold_builds_ahead;
 mod kit_job;
@@ -179,6 +180,8 @@ mod connect_queue_file_tests;
 mod job_kind_is_cold_tests;
 #[cfg(test)]
 mod job_kind_is_maintenance_tests;
+#[cfg(test)]
+mod job_kind_needs_root_tests;
 #[cfg(test)]
 mod jobs_ahead_tests;
 #[cfg(test)]
