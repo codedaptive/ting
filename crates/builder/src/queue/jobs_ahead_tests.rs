@@ -30,22 +30,33 @@ fn counts_fifo_on_the_lane_and_earlier_slot_builds_elsewhere_once() {
 
 #[test]
 fn counts_other_layers_that_take_the_remaining_slots() {
-    let running = [job("busy", Sync, "/one")];
-    let waiting = [job("ahead", Sync, "/two"), job("target", Open, "/three")];
-    for (cap, active, start, repo, expected) in [
-        (1, 1, 0, "/repo", 1),
-        (1, 1, 1, "/repo", 0),
-        (2, 1, 0, "/repo", 1),
-        (2, 0, 0, "/repo", 0),
-        (1, 1, 0, "/elsewhere", 0),
+    let busy = job("busy", Sync, "/one");
+    let ahead = job("ahead", Sync, "/two");
+    let target = job("target", Open, "/three");
+    let own = job("own", Sync, "/three");
+    let foreign = job("foreign", Sync, "/elsewhere");
+    let cold = job("cold", ColdBuild, "/two");
+    let build = job("build", ColdBuild, "/three");
+    for (cap, active, waiting, expected) in [
+        (1, Some(&busy), vec![&ahead, &target], 1),
+        (1, Some(&busy), vec![&target], 0),
+        (2, Some(&busy), vec![&ahead, &target], 1),
+        (2, None, vec![&ahead, &target], 0),
+        (1, Some(&busy), vec![&foreign, &target], 0),
+        (1, None, vec![&cold, &build], 1),
+        (2, Some(&own), vec![&ahead, &target], 1),
+        (1, Some(&busy), vec![&own, &ahead, &target], 2),
     ] {
+        let waiting: Vec<_> = waiting.into_iter().cloned().collect();
+        let running: Vec<_> = active.into_iter().cloned().collect();
         let runners = waiting.iter().chain(&running).map(|job| {
-            let repo = if job.id == "ahead" { repo } else { "/repo" };
-            (job.id.clone(), Runner { repo: repo.into(), lane: Overlay, root: job.root.clone(), folder: None })
+            let repo = if job == &foreign { "/elsewhere" } else { "/repo" };
+            let lane = if job.kind == ColdBuild { Base } else { Overlay };
+            (job.id.clone(), Runner { repo: repo.into(), lane, root: job.root.clone(), folder: None })
         }).collect();
         assert_eq!(
-            jobs_ahead(&waiting[start..], &running[..active], &runners, cap, "target"),
-            Some(expected), "cap={cap} active={active} start={start} repo={repo}"
+            jobs_ahead(&waiting, &running, &runners, cap, &waiting.last().unwrap().id),
+            Some(expected), "cap={cap} running={running:?} waiting={waiting:?}"
         );
     }
 }

@@ -116,7 +116,7 @@ fn maintenance_waits_for_cold_builds_and_syncs() {
 }
 
 #[test]
-fn jobs_ahead_counts_only_waiting_jobs_on_the_same_runner() {
+fn jobs_ahead_is_zero_for_the_first_waiter_in_each_folder_and_repository() {
     let tree = temp_tree("queue-jobs-ahead");
     let mut queue = BuilderQueue::open(&tree.root, clock()).unwrap();
     let running = queue.enqueue(JobKind::ColdBuild, "/a", None, &[]).unwrap();

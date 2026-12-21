@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use super::cold_builds_ahead::cold_builds_ahead;
+use super::slot_build::slot_build;
 use super::{QueuedJob, Runner};
 
 pub(crate) fn jobs_ahead(
@@ -21,11 +22,16 @@ pub(crate) fn jobs_ahead(
         .enumerate()
         .filter(|(i, job)| runners.get(&job.id) == Some(runner) && (job.kind.is_maintenance(), *i) < position)
         .count();
-    let other_layer = |job: &&QueuedJob| {
-        runners.get(&job.id).is_some_and(|other| other.repo == runner.repo && other != runner)
-    };
-    let ahead = waiting[..index].iter().filter(other_layer).count();
-    let busy = running.iter().filter(other_layer).count();
+    let target_uses_slot = slot_build(target, runner);
+    let ahead = waiting[..index]
+        .iter()
+        .filter(|job| {
+            runners.get(&job.id).is_some_and(|other| {
+                other.repo == runner.repo && other != runner && !(target_uses_slot && slot_build(job, other))
+            })
+        })
+        .count();
+    let busy = running.iter().filter_map(|job| runners.get(&job.id)).filter(|r| r.repo == runner.repo).count();
     let other = ahead.min((busy + ahead).saturating_sub(layer_jobs.saturating_sub(1)));
     let place = u32::try_from(on_builder + other).unwrap_or(u32::MAX);
     Some(place.saturating_add(cold_builds_ahead(waiting, runners, id).unwrap_or(0)))
