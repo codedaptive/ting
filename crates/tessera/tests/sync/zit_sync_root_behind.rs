@@ -71,7 +71,10 @@ fn zit_sync_root_behind_head_records_head(name: &str, case: Case) {
     if matches!(case, Case::Replaced) {
         std::fs::rename(&staged, &db).unwrap();
     }
-    assert_eq!(Store::open_reader(&db).unwrap().metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(c1), "{name}: setup revision");
+    let before = Store::open_reader(&db).unwrap();
+    assert_eq!(before.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(c1), "{name}: setup revision");
+    let writes = before.write_count().unwrap();
+    drop(before);
     write(&root, "src/lib.rs", "pub fn first() {}\npub fn added_in_c2() {}\n");
     git(&root, &["add", "src/lib.rs"]);
     git(&root, &["commit", "-q", "-m", "C2"]);
@@ -79,9 +82,11 @@ fn zit_sync_root_behind_head_records_head(name: &str, case: Case) {
     assert_eq!(git(&root, &["status", "--porcelain"]), "", "{name}: worktree must be clean");
     let answer = client.sync_result_in(root_str, None).unwrap();
     assert!(answer.success, "{name}: {answer:?}");
+    assert_eq!(answer.modified, vec!["src/lib.rs".to_string()], "{name}: changed files");
     let fresh = Store::open_reader(&db).unwrap();
     assert_eq!(fresh.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(c2), "{name}: recorded revision");
     assert!(!fresh.nodes_by_name("added_in_c2").unwrap().is_empty(), "{name}: C2 symbol missing");
+    assert_eq!(fresh.write_count().unwrap(), writes + 1, "{name}: write count");
     if matches!(case, Case::Incomplete) {
         assert_eq!(fresh.own_completion().unwrap(), IndexCompletion::Complete, "{name}: completion");
     }
