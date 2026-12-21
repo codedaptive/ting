@@ -108,6 +108,27 @@ fn what_an_asked_layer_waits_for_is_asked_too() {
 }
 
 #[test]
+fn asked_job_carries_earlier_same_root_jobs() {
+    let cases: Vec<_> = [
+        ("a", ["a", "b", "c", "d"]),
+        ("c", ["a", "c", "b", "d"]),
+        ("d", ["a", "c", "d", "b"]),
+    ].into_iter().map(|(wanted, expected)| (wanted, std::thread::spawn(move || {
+        let mut waiting = vec![
+            job("a", Open, "/l"),
+            job("b", Open, "/s"),
+            job("c", CatchUp, "/l"),
+            job("d", Sync, "/l"),
+        ];
+        let at = stamps(&waiting);
+        ask_first(&mut waiting, &mut HashSet::new(), &at, &HashMap::new(), |job| job.id == wanted);
+        assert_eq!(ids(&waiting), expected, "asked {wanted}");
+    }))).collect();
+    let failed: Vec<_> = cases.into_iter().filter_map(|(wanted, row)| row.join().err().map(|_| wanted)).collect();
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
 fn cold_build_slots_go_to_asked_builds_first() {
     let runner = |root: &str| Runner { repo: root.into(), lane: Lane::Base };
     let running = vec![job("x", ColdBuild, "/x"), job("y", ColdBuild, "/y")];

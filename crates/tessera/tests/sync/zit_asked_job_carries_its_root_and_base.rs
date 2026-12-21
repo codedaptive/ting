@@ -53,3 +53,24 @@ fn zit_asked_layer_carries_earlier_root_and_base_jobs() {
         ("sibling".into(), JobKind::Open),
     ]);
 }
+
+#[test]
+fn zit_ask_does_not_include_jobs_enqueued_afterward() {
+    let tree = temp_tree("ask-snapshot");
+    let layer = tree.root.join("layer");
+    let sibling = tree.root.join("sibling");
+    let mut queue = BuilderQueue::open(&tree.root.join("state"), Arc::new(SystemClock)).unwrap();
+    for root in [&layer, &sibling] {
+        queue.enqueue(JobKind::Open, root.to_str().unwrap(), None, &[]).unwrap();
+    }
+    queue.ask(layer.to_str().unwrap(), None);
+    queue.enqueue(JobKind::CatchUp, layer.to_str().unwrap(), None, &[]).unwrap();
+    let order: Vec<_> = queue.state().waiting.iter().map(|job| {
+        (Path::new(&job.root).file_name().unwrap().to_str().unwrap().to_owned(), job.kind)
+    }).collect();
+    assert_eq!(order, [
+        ("layer".into(), JobKind::Open),
+        ("sibling".into(), JobKind::Open),
+        ("layer".into(), JobKind::CatchUp),
+    ]);
+}
