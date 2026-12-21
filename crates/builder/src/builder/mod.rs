@@ -110,6 +110,8 @@ mod discard_abandoned_root;
 mod ensure_outcome;
 mod ensure_root;
 mod failed_over;
+mod gone_below;
+mod gone_layer_failure;
 #[cfg(test)]
 mod failed_over_tests;
 mod settled_pin;
