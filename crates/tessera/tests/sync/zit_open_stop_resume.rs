@@ -1,5 +1,5 @@
 // codechi:test zit
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
@@ -12,9 +12,18 @@ use ::store::{IndexCompletion, LayeredStore, Store};
 use serde_json::json;
 
 use crate::builder_service_support::in_process;
-use crate::support::{git, temp_tree, write};
+use crate::support::{git, temp_tree, write, TempTree};
 
 const CONFIG: &str = r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/a/*"]}}}"#;
+const CARGO: &str = "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n";
+
+struct Fixture {
+    tree: TempTree,
+    root: PathBuf,
+    folder: PathBuf,
+    fresh: PathBuf,
+    base: Option<Store>,
+}
 
 fn answers(store: &Store, failed_only: bool) -> Vec<String> {
     let kinds: Vec<_> = EdgeKind::ALL.iter().map(|kind| ReferenceKind::Edge(*kind))
@@ -37,7 +46,9 @@ fn answers(store: &Store, failed_only: bool) -> Vec<String> {
     rows
 }
 
-const CARGO: &str = "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n";
+fn options(vcs: &GitVcs) -> IndexOptions<'_> {
+    IndexOptions { git: Some(vcs), resolve: true, resolve_batch: 1, threads: 1, parallel_resolve: false, ..IndexOptions::default() }
+}
 
 fn add_worktree(base: &Path, folder: &Path, cargo: bool) {
     git(base, &["worktree", "add", "-q", "--detach", folder.to_str().unwrap(), "HEAD"]);
@@ -48,12 +59,9 @@ fn add_worktree(base: &Path, folder: &Path, cargo: bool) {
     }
 }
 
-fn run_case(mode: &str) {
-    let tree = temp_tree(&format!("open-stop-resume-{mode}"));
+fn fixture(name: &str, cargo: bool, vcs: &GitVcs) -> Fixture {
+    let tree = temp_tree(&format!("open-stop-resume-{name}"));
     let root = tree.root.join("base");
-    let folder = tree.root.join("layer");
-    let fresh_folder = tree.root.join("fresh");
-    let cargo = mode == "cargo";
     if cargo {
         write(&root, "Cargo.toml", CARGO);
         write(&root, "src/lib.rs", "pub fn run() { ghost_one(); ghost_two(); ghost_three(); ghost_four(); }\n");
@@ -66,22 +74,22 @@ fn run_case(mode: &str) {
     write(&root, ".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
     git(&root, &["add", "."]);
     git(&root, &["commit", "-q", "-m", "base"]);
-    let vcs = GitVcs::default();
-    let options = IndexOptions { git: Some(&vcs), resolve: true, resolve_batch: 1, threads: 1, parallel_resolve: false, ..IndexOptions::default() };
     let base = Store::open_writer(&database_path(&root)).unwrap();
-    assert!(index_repo(&root, &base, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    assert!(index_repo(&root, &base, &options(vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    let (folder, fresh) = (tree.root.join("layer"), tree.root.join("fresh"));
     add_worktree(&root, &folder, cargo);
-    add_worktree(&root, &fresh_folder, cargo);
-    let state = tree.root.join("state");
-    if mode == "open" {
-        register_project_over(&state, &folder, &RegisterOptions {
-            base: Some(root.to_str().unwrap().into()), kind: Some(ProjectKind::Overlay), ..Default::default()
-        }, &vcs).unwrap();
-    }
-    let db = database_path(&folder);
+    add_worktree(&root, &fresh, cargo);
+    Fixture { tree, root, folder, fresh, base: Some(base) }
+}
+
+fn reader(fx: &Fixture) -> Box<Store> {
+    Box::new(Store::open_reader(&database_path(&fx.root)).unwrap())
+}
+
+fn stop_phase(fx: &Fixture, vcs: &GitVcs) -> (Store, Vec<String>) {
     let cancel = AtomicBool::new(false);
-    let (layer, stopped) = catch_up_overlay(&db, Box::new(Store::open_reader(base.path()).unwrap()),
-        &vcs, &folder, false, &options, &mut |progress| {
+    let (layer, stopped) = catch_up_overlay(&database_path(&fx.folder), reader(fx), vcs, &fx.folder, false,
+        &options(vcs), &mut |progress| {
             if progress.phase == IndexPhase::Resolving && progress.current >= 1 {
                 cancel.store(true, Ordering::SeqCst);
             }
@@ -89,77 +97,105 @@ fn run_case(mode: &str) {
     let stopped = stopped.unwrap();
     assert!(stopped.cancelled && !stopped.success, "{stopped:?}");
     assert_ne!(layer.own_completion().unwrap(), IndexCompletion::Complete);
-    let pending = layer.counts().unwrap().pending_references;
+    assert!(layer.counts().unwrap().pending_references > 0, "the stopped job must leave work");
     let failed = answers(&layer, true);
-    assert!(pending > 0, "the stopped job must leave work");
     assert!(!failed.is_empty(), "the stopped job must leave failed references");
-    if mode == "open" {
-        layer.set_metadata("stop_resume_test_marker", "kept", 1).unwrap();
-    }
-    drop(layer);
+    (layer, failed)
+}
 
-    if mode == "moved" {
-        write(&root, "extra.ts", "export function extra() {}\n");
-        git(&root, &["add", "extra.ts"]);
-        git(&root, &["commit", "-q", "-m", "move base"]);
-        assert!(index_repo(&root, &base, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
-    }
-
-    let layer = if mode == "open" {
-        drop(base);
-        let (mut wire, jobs, serving) = in_process(&state);
-        let root_str = folder.to_str().unwrap();
-        let reply = wire.request("ensure", json!({"projectPath": root_str}));
-        assert_eq!(reply["ok"], true, "{reply}");
-        assert!(jobs.wait_ended_ok("open", root_str), "{:?}", jobs.all());
-        wire.close();
-        serving.join().unwrap();
-        let layer = LayeredStore::open_reader(&db, Box::new(Store::open_reader(&database_path(&root)).unwrap())).unwrap().into_store();
-        assert_eq!(layer.own_metadata("stop_resume_test_marker").unwrap().as_deref(), Some("kept"));
-        layer
-    } else {
-        let mut observed = None;
-        let (layer, result) = catch_up_overlay(&db, Box::new(Store::open_reader(base.path()).unwrap()),
-            &vcs, &folder, false, &options, &mut |progress| {
-                if (mode == "resume" || cargo) && progress.phase == IndexPhase::Resolving && observed.is_none() {
-                    let reader = LayeredStore::open_reader(&db, Box::new(Store::open_reader(base.path()).unwrap())).unwrap().into_store();
-                    observed = Some(answers(&reader, true));
-                }
-            }, None).unwrap();
-        assert!(result.is_some_and(|r| r.success && !r.cancelled));
-        if mode == "resume" || cargo {
-            let after_requeue = observed.expect("resume must report resolution");
-            for reference in &failed {
-                assert!(after_requeue.contains(reference), "a settled failure was requeued: {reference}");
+fn resume_phase(fx: &Fixture, vcs: &GitVcs, settled: Option<&[String]>) -> Store {
+    let db = database_path(&fx.folder);
+    let mut observed = None;
+    let (layer, result) = catch_up_overlay(&db, reader(fx), vcs, &fx.folder, false, &options(vcs),
+        &mut |progress| {
+            if progress.phase == IndexPhase::Resolving && observed.is_none() {
+                let now = LayeredStore::open_reader(&db, reader(fx)).unwrap().into_store();
+                observed = Some(answers(&now, true));
             }
+        }, None).unwrap();
+    assert!(result.is_some_and(|r| r.success && !r.cancelled));
+    if let Some(settled) = settled {
+        let after_requeue = observed.expect("resume must report resolution");
+        for reference in settled {
+            assert!(after_requeue.contains(reference), "a settled failure was requeued: {reference}");
         }
-        layer
-    };
+    }
+    layer
+}
+
+fn open_phase(fx: &Fixture, state: &Path) -> Store {
+    let root_str = fx.folder.to_str().unwrap();
+    let (mut wire, jobs, serving) = in_process(state);
+    let reply = wire.request("ensure", json!({"projectPath": root_str}));
+    assert_eq!(reply["ok"], true, "{reply}");
+    assert!(jobs.wait_ended_ok("open", root_str), "{:?}", jobs.all());
+    wire.close();
+    serving.join().unwrap();
+    let layer = LayeredStore::open_reader(&database_path(&fx.folder), reader(fx)).unwrap().into_store();
+    assert_eq!(layer.own_metadata("stop_resume_test_marker").unwrap().as_deref(), Some("kept"));
+    layer
+}
+
+fn assert_matches_fresh(fx: &Fixture, vcs: &GitVcs, layer: &Store) {
     assert_eq!(layer.own_completion().unwrap(), IndexCompletion::Complete);
-    let (fresh, result) = catch_up_overlay(&database_path(&fresh_folder),
-        Box::new(Store::open_reader(&database_path(&root)).unwrap()), &vcs, &fresh_folder,
-        false, &options, &mut |_| {}, None).unwrap();
+    let (fresh, result) = catch_up_overlay(&database_path(&fx.fresh), reader(fx), vcs, &fx.fresh, false,
+        &options(vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_some_and(|r| r.success && !r.cancelled));
     assert_eq!(fresh.own_completion().unwrap(), IndexCompletion::Complete);
-    assert_eq!(answers(&layer, false), answers(&fresh, false));
+    assert_eq!(answers(layer, false), answers(&fresh, false));
 }
 
 #[test]
 fn zit_stopped_layer_resumes_without_requeueing_settled_references() {
-    run_case("resume");
-}
-
-#[test]
-fn zit_stopped_layer_with_its_own_cargo_toml_does_not_requeue_again() {
-    run_case("cargo");
+    let vcs = GitVcs::default();
+    for (name, cargo) in [("tsconfig", false), ("cargo", true)] {
+        let fx = fixture(&format!("resume-{name}"), cargo, &vcs);
+        let (layer, failed) = stop_phase(&fx, &vcs);
+        drop(layer);
+        let layer = resume_phase(&fx, &vcs, Some(&failed));
+        assert_matches_fresh(&fx, &vcs, &layer);
+    }
 }
 
 #[test]
 fn zit_stopped_layer_catches_up_after_base_moves() {
-    run_case("moved");
+    let vcs = GitVcs::default();
+    let fx = fixture("moved", false, &vcs);
+    drop(stop_phase(&fx, &vcs));
+    write(&fx.root, "extra.ts", "export function extra() {}\n");
+    git(&fx.root, &["add", "extra.ts"]);
+    git(&fx.root, &["commit", "-q", "-m", "move base"]);
+    assert!(index_repo(&fx.root, fx.base.as_ref().unwrap(), &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    let layer = resume_phase(&fx, &vcs, None);
+    assert_matches_fresh(&fx, &vcs, &layer);
+}
+
+#[test]
+fn zit_completed_layer_rebuilt_for_a_new_scope_rereads_its_config() {
+    let vcs = GitVcs::default();
+    let fx = fixture("rebuild", false, &vcs);
+    let layer = resume_phase(&fx, &vcs, None);
+    assert_eq!(layer.own_completion().unwrap(), IndexCompletion::Complete);
+    assert!(layer.own_metadata(::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY).unwrap().is_some());
+    drop(layer);
+    write(&fx.folder, ".gitignore", "ignored/\n");
+    write(&fx.fresh, ".gitignore", "ignored/\n");
+    let layer = resume_phase(&fx, &vcs, None);
+    assert_matches_fresh(&fx, &vcs, &layer);
 }
 
 #[test]
 fn zit_builder_open_keeps_and_finishes_stopped_layer() {
-    run_case("open");
+    let vcs = GitVcs::default();
+    let mut fx = fixture("open", false, &vcs);
+    let state = fx.tree.root.join("state");
+    register_project_over(&state, &fx.folder, &RegisterOptions {
+        base: Some(fx.root.to_str().unwrap().into()), kind: Some(ProjectKind::Overlay), ..Default::default()
+    }, &vcs).unwrap();
+    let (layer, _) = stop_phase(&fx, &vcs);
+    layer.set_metadata("stop_resume_test_marker", "kept", 1).unwrap();
+    drop(layer);
+    drop(fx.base.take());
+    let layer = open_phase(&fx, &state);
+    assert_matches_fresh(&fx, &vcs, &layer);
 }
