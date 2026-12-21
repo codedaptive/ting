@@ -16,7 +16,7 @@ use super::run_beside::run_beside;
 use super::sync_overlay::sync_overlay;
 use super::take_returning::take_returning;
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
-use crate::engine::{classify_path, stopped_result};
+use crate::engine::classify_path;
 use crate::{
     files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions, NoSearchSink,
     SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
@@ -115,10 +115,10 @@ pub fn sync_current_overlay(
     .map_err(OverlayError::Store)?;
     if !returning.is_empty() {
         begin().map_err(OverlayError::Store)?;
-        if return_to_base(handle, &returning, stamp, cancel).map_err(OverlayError::Store)? {
-            if let Some(stopped) = stopped_result(cancel) {
-                return Ok(stopped);
-            }
+        if let Some(stopped) =
+            return_to_base(handle, &returning, stamp, cancel).map_err(OverlayError::Store)?
+        {
+            return Ok(stopped);
         }
     }
     let sync_options = IndexOptions {

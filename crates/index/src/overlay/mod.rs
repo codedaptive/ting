@@ -71,6 +71,7 @@ mod refresh_layer;
 mod reopen_held_edges;
 #[cfg(test)]
 mod reopen_held_edges_tests;
+mod reopen_held_edges_with_stop;
 mod return_to_base;
 mod returning_paths;
 mod run_beside;
