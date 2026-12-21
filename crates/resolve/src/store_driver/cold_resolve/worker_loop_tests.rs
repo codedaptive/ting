@@ -15,7 +15,7 @@ fn every_worker_sees_declared_test_files() {
     declared.test_level = Some("zut".into());
     let ctx = ColdContext::new(Path::new("."), &[], &[declared], &[], &[]);
     let mut run = run(&ctx);
-    run.dependents = (1..=2000)
+    run.dependents = (1..=400)
         .map(|id| reference(id, "helper", EdgeKind::Calls))
         .collect();
     let workers = Barrier::new(4);

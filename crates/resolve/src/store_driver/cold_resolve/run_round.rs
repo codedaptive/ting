@@ -1,11 +1,10 @@
 use super::{ChunkOut, ColdPool, RoundWork};
 use crate::store_driver::parallel_chunks::{merge_chunks, plan_chunks};
 use ::shared::UnresolvedReference;
-use std::{
-    sync::{atomic::Ordering, Arc, PoisonError},
-    time::Duration,
-};
-const CHUNK_SIZE: usize = 500;
+use std::sync::{Arc, PoisonError};
+
+const CHUNK_SIZE: usize = 100;
+
 pub(super) fn run_round<'a>(
     pool: &ColdPool<'a>,
     refs: &'a [UnresolvedReference],
@@ -16,8 +15,8 @@ pub(super) fn run_round<'a>(
     if state.failed {
         return None;
     }
-    state.remaining = ranges.len();
-    state.results = Vec::with_capacity(ranges.len());
+    let count = ranges.len();
+    let mut chunks = Vec::with_capacity(count);
     state.work = Some(Arc::new(RoundWork {
         refs,
         ranges,
@@ -25,20 +24,23 @@ pub(super) fn run_round<'a>(
     }));
     state.round += 1;
     pool.work.notify_all();
-    while state.remaining > 0 && !state.failed {
-        let (guard, _) = pool
+    for _ in 0..count {
+        state = pool
             .complete
-            .wait_timeout(state, Duration::from_millis(50))
+            .wait_while(state, |s| s.completed.is_empty() && !s.failed)
             .unwrap_or_else(PoisonError::into_inner);
-        drop(guard);
-        progress(pool.processed.load(Ordering::Relaxed));
+        if state.failed {
+            return None;
+        }
+        let (index, size, chunk) = state.completed.pop_front()?;
+        state.finished += size;
+        let finished = state.finished;
+        drop(state);
+        chunks.push((index, chunk));
+        progress(finished);
         state = pool.lock();
     }
-    if state.failed {
-        return None;
-    }
     state.work = None;
-    let chunks = std::mem::take(&mut state.results);
     drop(state);
     Some(merge_chunks(chunks))
 }
