@@ -1,12 +1,10 @@
 use super::JobKind;
 
 impl JobKind {
-    pub fn needs_root(self) -> bool {
+    pub(crate) fn needs_root(self) -> bool {
         match self {
-            Self::Sync | Self::CatchUp | Self::WatchSync => true,
-            Self::ColdBuild
-            | Self::Seed
-            | Self::Open
+            Self::Sync | Self::CatchUp | Self::WatchSync | Self::ColdBuild | Self::Seed => true,
+            Self::Open
             | Self::Teardown
             | Self::Recover
             | Self::Housekeeping
