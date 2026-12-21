@@ -9,18 +9,20 @@ use crate::JobKind;
 
 #[test]
 fn count_from_lease_then_from_actual_stop() {
-    for (now, stopped_ms, expected) in [
-        (999_999, None, Running),
-        (1_599_999, None, Running),
-        (1_600_000, None, Stop),
-        (1_631_999, Some(1_602_000), Running),
-        (1_632_000, Some(1_602_000), End),
+    for (now, stopped_ms, ended, expected) in [
+        (999_999, None, false, Running),
+        (1_599_999, None, false, Running),
+        (1_600_000, None, false, Stop),
+        (1_631_999, Some(1_602_000), false, Running),
+        (1_632_000, Some(1_602_000), false, End),
+        (1_632_001, Some(1_602_000), true, Running),
     ] {
         let clock = JobClock {
             kind: JobKind::Sync,
             root: "/p".into(),
             started_ms: 1_000_000,
             deadline: JobDeadline { limit: Duration::from_millis(600_000), setting: "CCTING_SYNC_DEADLINE_MS" },
+            ended,
             stopped_ms,
             stop: None,
         };

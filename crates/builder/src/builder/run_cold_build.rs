@@ -22,7 +22,7 @@ use ::index::ColdReservations;
 use ::index::IndexOptions;
 use ::index::IndexProgress;
 use ::index::IndexResult;
-use ::index::ProjectIndexError;
+use super::build_failure::BuildFailure;
 use ::watch_sync::WatchSyncError;
 use ::watcher::project_index::project_scan_config_in;
 
@@ -40,7 +40,7 @@ pub(super) fn run_cold_build<W, F>(
 where
     W: FnOnce(),
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
-        -> Result<IndexResult, ProjectIndexError>,
+        -> Result<IndexResult, BuildFailure>,
 {
     match try_acquire_writer_lock_in(root, folder, "cold-build", REBUILD_LOCK_FILE) {
         Ok(WriterAcquire::Acquired { .. }) => {}
@@ -129,5 +129,5 @@ where
             state.builds.insert(id.to_string(), result.clone());
         }
     }
-    build_outcome(built.map_err(|error| error.error)).map(|()| None)
+    build_outcome(built).map(|()| None)
 }

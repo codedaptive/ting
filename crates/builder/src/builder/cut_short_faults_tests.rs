@@ -25,6 +25,7 @@ fn each_running_job_left_by_a_stop_is_one_dead_process_line_unless_its_deadline_
         root: root.into(),
         started_ms,
         deadline: JobDeadline { limit: Duration::from_secs(600), setting: "CCTING_COLD_BUILD_DEADLINE_MS" },
+        ended: false,
         stopped_ms: stop.map(|_| 1),
         stop: stop.map(str::to_owned),
     };

@@ -71,6 +71,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             root: job.root.clone(),
             started_ms: shared.options.clock.now_ms(),
             deadline: job_deadline(job.kind, &shared.options.timing),
+            ended: false,
             stopped_ms: None,
             stop: None,
         });

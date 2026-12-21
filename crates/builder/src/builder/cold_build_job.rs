@@ -19,7 +19,7 @@ use ::index::build_project_index;
 use ::index::IndexOptions;
 use ::index::IndexProgress;
 use ::index::IndexResult;
-use ::index::ProjectIndexError;
+use super::build_failure::BuildFailure;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn cold_build_job(
@@ -36,7 +36,18 @@ pub(super) fn cold_build_job(
         |delay| {
             wait_cold_build_delay(shared, id, delay, || {});
         },
-        build_project_index,
+        |root, db_path, options, timeout, report, cancel| match &shared.options.worker {
+            Some(command) => super::run_in_worker::run_in_worker(
+                shared, command, super::WorkerJob::ColdBuild {
+                    id: id.to_owned(),
+                    root: root.to_owned(),
+                    folder: folder.map(str::to_owned),
+                    db_path: db_path.to_owned(),
+                    busy_timeout_ms: u64::try_from(timeout.as_millis()).unwrap_or(u64::MAX),
+                }, report, cancel,
+            ),
+            None => build_project_index(root, db_path, options, timeout, report, cancel).map_err(Into::into),
+        },
         &|path, folder| nearest_source(path, folder),
     )
 }
@@ -54,7 +65,7 @@ where
     L: FnOnce(&str) -> Option<String>,
     S: FnOnce(Duration),
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
-        -> Result<IndexResult, ProjectIndexError>,
+        -> Result<IndexResult, BuildFailure>,
 {
     let path = Path::new(&key.root);
     let folder = key.folder.as_deref();
@@ -127,7 +138,7 @@ where
     L: FnOnce(&str) -> Option<String>,
     S: FnOnce(Duration),
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
-        -> Result<IndexResult, ProjectIndexError>,
+        -> Result<IndexResult, BuildFailure>,
 {
     job(shared, id, HoldKey { root: root.to_string(), folder: None }, lookup, sleep, compose, &|_, _| None)
 }

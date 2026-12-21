@@ -17,6 +17,7 @@ fn only_overdue_jobs_stop_and_grace_is_not_restarted() {
         root: root.into(),
         started_ms,
         deadline: JobDeadline { limit: Duration::from_millis(100), setting: "CCTING_CATCH_UP_DEADLINE_MS" },
+        ended: false,
         stopped_ms: None,
         stop: None,
     };
@@ -36,6 +37,8 @@ fn only_overdue_jobs_stop_and_grace_is_not_restarted() {
     assert!(!flags["new"].load(Ordering::Acquire));
     assert_eq!(check_deadlines(&mut clocks, &flags, 144, grace, &log), None);
     assert_eq!(check_deadlines(&mut clocks, &flags, 146, grace, &log).as_deref(), Some("old"));
+    assert!(clocks["old"].ended);
+    assert_eq!(check_deadlines(&mut clocks, &flags, 147, grace, &log), None);
     let job_deadline = Fault { reason: FaultReason::JobDeadline, folder: "/old".into(), lost: Duration::from_millis(105) };
     assert_eq!(log.faults(), vec![job_deadline], "one line for the stopped job, none for the running one or the end");
 }

@@ -19,10 +19,6 @@
 //! stay private.
 
 mod admit_cold_build;
-#[cfg(test)]
-mod cold_reservation_book_fit_tests;
-#[cfg(test)]
-mod cold_reservation_book_release_tests;
 mod asked_key;
 #[cfg(test)]
 mod asked_key_tests;
@@ -48,8 +44,6 @@ mod builder_request;
 mod builder_request_from_line;
 mod builder_request_id;
 mod builder_service;
-mod builder_service_cold_reserved_bytes;
-mod builder_service_deadline_exit;
 mod builder_service_drop;
 mod builder_service_freshness;
 mod builder_service_freshness_in;
@@ -88,10 +82,6 @@ mod claim_init_root;
 mod close_held_root;
 mod close_released_store;
 mod cold_init;
-mod cold_reservation_book;
-mod cold_reservation_book_fit;
-mod cold_reservation_book_release;
-mod cold_reservation_book_total;
 mod cold_start;
 mod copied_answer;
 mod decide_cold_start;
@@ -137,7 +127,10 @@ mod init_root;
 mod check_deadlines;
 mod cut_short_faults;
 mod deadline_action;
+mod builder_service_deadline_exit;
 mod deadline_tick;
+#[cfg(test)]
+mod deadline_tick_tests;
 mod deadline_verdict;
 mod finish_action;
 mod finish_route;
@@ -150,7 +143,6 @@ mod stop_message;
 mod job_event;
 mod job_outcome;
 mod join_runners;
-mod job_cold_reservation;
 mod job_start;
 mod kind_name;
 mod layer_catch_up;
@@ -188,6 +180,9 @@ mod fail_if_gone;
 mod open_layer_base;
 mod overlay_over_clone;
 mod paths_sync;
+mod poll_deadlines;
+#[cfg(test)]
+mod poll_deadlines_tests;
 mod poll_holds;
 mod poll_tick;
 mod progress_thinning;
@@ -339,6 +334,28 @@ mod worker_built_tests;
 mod worker_built_from;
 #[cfg(test)]
 mod worker_built_from_tests;
+mod build_failure;
+mod build_failure_from;
+mod build_failure_of;
+#[cfg(test)]
+mod build_failure_of_tests;
+mod cold_build_options;
+#[cfg(test)]
+mod cold_build_options_tests;
+pub use build_failure::BuildFailure;
+pub use build_failure_of::build_failure_of;
+pub use cold_build_options::cold_build_options;
+pub use panic_message::panic_message;
+mod reservation;
+mod reservation_drop;
+mod drive_worker;
+#[cfg(test)]
+mod drive_worker_tests;
+mod worker;
+mod worker_drop;
+mod run_in_worker;
+mod spawn_worker;
+mod worker_command;
 mod worker_job;
 #[cfg(test)]
 mod worker_job_tests;
@@ -352,11 +369,16 @@ mod worker_request;
 #[cfg(test)]
 mod worker_request_tests;
 mod worker_reservations;
+#[cfg(any(test, feature = "test-support"))]
+mod worker_reservations_contract;
+#[cfg(any(test, feature = "test-support"))]
+pub use worker_reservations_contract::check_reservations_contract;
 #[cfg(test)]
 mod worker_reservations_tests;
 
 pub use unbounded_reservations::UnboundedReservations;
 pub use worker_built::WorkerBuilt;
+pub use worker_command::WorkerCommand;
 pub use worker_job::WorkerJob;
 pub use worker_message::WorkerMessage;
 pub use worker_outcome::WorkerOutcome;

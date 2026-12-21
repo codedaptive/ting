@@ -28,6 +28,9 @@ impl BuilderService {
         while !state.runner_done && Instant::now() < deadline {
             state = self.shared.wait(state, deadline.saturating_duration_since(Instant::now()));
         }
+        for kill in state.workers.values() {
+            kill();
+        }
         let teardown_deadline = Instant::now() + HOLD_TEARDOWN;
         let running = state.queue.state().running;
         cut_short_faults(&running, &state.job_clocks, self.shared.options.clock.now_ms(), &*self.shared.options.fault_log);

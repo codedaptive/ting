@@ -8,6 +8,8 @@ use ::watch_sync::WatchSyncOptions;
 
 #[derive(Clone)]
 pub struct BuilderServiceOptions {
+    pub worker: Option<super::WorkerCommand>,
+    pub reservations: Arc<dyn super::WorkerReservations>,
     pub state_dir: PathBuf,
     pub send: Arc<dyn Fn(&BuilderToServer) + Send + Sync>,
     pub job_log: Arc<dyn Fn(&str) + Send + Sync>,
