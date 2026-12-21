@@ -16,14 +16,14 @@ fn zit_reclaimed_jobs_with_gone_root_end_without_starting() {
     std::fs::create_dir_all(&root).unwrap();
     let root = root.to_str().unwrap();
     let mut queue = BuilderQueue::open(&state_dir, Arc::new(SystemClock)).unwrap();
-    for kind in [JobKind::CatchUp, JobKind::Sync] {
+    for kind in [JobKind::CatchUp, JobKind::Sync, JobKind::ColdBuild, JobKind::Seed] {
         queue.enqueue(kind, root, None, &[]).unwrap();
     }
     drop(queue);
     std::fs::remove_dir(root).unwrap();
 
     let (mut wire, jobs, _serving) = in_process(&state_dir);
-    let kinds = ["catch-up", "sync"];
+    let kinds = ["catch-up", "sync", "cold-build", "seed"];
     assert!(jobs.wait_for(|lines| kinds.iter().all(|kind| lines.iter().any(|line|
         line.contains(&format!(" job end {kind} {root} failed: "))))), "{:?}", jobs.all());
     let lines = jobs.all();

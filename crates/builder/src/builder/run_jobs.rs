@@ -1,10 +1,10 @@
-use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use super::catch_job_panic::catch_job_panic;
 use super::catch_up_layers_after::catch_up_layers_after;
 use super::catch_up_layers_owed::catch_up_layers_owed;
+use super::catch_up_pin::catch_up_pin;
 use super::drop_gone_job::drop_gone_job;
 use super::finish_job::finish_job;
 use super::finish_route::finish_route;
@@ -18,17 +18,7 @@ use super::job_gate_wait::job_gate_wait;
 use super::service_state::ServiceState;
 use super::wait_for_jobs::wait_for_jobs;
 use super::JobEvent;
-use super::settled_pin::settled_pin;
-use crate::registry::{project_layer_of, ProjectKind};
-use crate::{JobKind, QueuedJob, Runner};
-
-fn catch_up_pin(state_dir: &Path, job: &QueuedJob) -> Option<u64> {
-    let layer = project_layer_of(state_dir, Path::new(&job.root))?;
-    if layer.kind != ProjectKind::Overlay {
-        return None;
-    }
-    settled_pin(state_dir, Path::new(&layer.base), job.folder.as_deref())
-}
+use crate::{JobKind, Runner};
 
 fn still_needed(state: &ServiceState, runner: &Runner) -> bool {
     state.queue.has_runner(runner) || state.holds.iter().any(|(key, hold)| {

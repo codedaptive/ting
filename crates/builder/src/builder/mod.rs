@@ -75,6 +75,7 @@ mod catch_up_layers_owed;
 mod catch_up_layers_owed_tests;
 mod catch_up_outcome;
 mod catch_up_owed_after;
+mod catch_up_pin;
 mod catch_up_start;
 mod caught_up;
 mod check_catch_up;
