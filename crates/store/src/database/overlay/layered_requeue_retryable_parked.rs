@@ -44,7 +44,7 @@ impl LayeredStore {
                 rows
             } else {
                 let keys = rows.iter().map(ReferenceKey::from).collect();
-                visible_base_key_rows(&*self.base, &shadow, &keys)?
+                visible_base_key_rows(&*self.base, &shadow, &keys, None)?.value
             }
         };
         copies.sort_by_key(|reference| reference.row_id);

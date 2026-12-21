@@ -11,7 +11,7 @@ mod integration {
         let keys = [("b", "pkg.keep"), ("b", "pkg.copied"), ("gone", "pkg.tomb")]
             .map(|(id, name)| ReferenceKey::from(&reference(id, name, "s.ts"))).into();
         let shadow = f.layer.shadowed_reads().unwrap();
-        let rows = visible_base_key_rows(&*f.layer.base, &shadow, &keys).unwrap();
+        let rows = visible_base_key_rows(&*f.layer.base, &shadow, &keys, None).unwrap().value;
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].reference_name, "pkg.keep");
     }

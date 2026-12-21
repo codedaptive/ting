@@ -1,16 +1,12 @@
-//! `ReferenceWrites`: parking, deleting and requeueing unresolved references, and turning edges back into them.
-
+use std::sync::atomic::AtomicBool;
 use std::collections::BTreeSet;
 
 use ::shared::{Language, UnresolvedReference};
 
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::{EdgeKey, ReferenceKey};
+use crate::database::writes::StopOutcome;
 
-/// The reference writes a writer makes, each naming its rows by key or by name. The writes that name rows by row id
-/// (`Store::delete_references_by_row_id`, `Store::park_references`, `Store::replace_edges_with_references`) are
-/// inherent on `Store`, outside this trait. On a single layer each method answers as the `Store` method of the same
-/// name.
 pub trait ReferenceWrites {
     fn park_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, StoreError>;
     fn delete_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, StoreError>;
@@ -19,7 +15,15 @@ pub trait ReferenceWrites {
         &self,
         language: Language,
         segments: Option<&[&str]>,
-    ) -> Result<(usize, BTreeSet<String>), StoreError>;
+    ) -> Result<(usize, BTreeSet<String>), StoreError> {
+        Ok(self.requeue_parked_references_by_language_with_stop(language, segments, None)?.value)
+    }
+    fn requeue_parked_references_by_language_with_stop(
+        &self,
+        language: Language,
+        segments: Option<&[&str]>,
+        stop: Option<&AtomicBool>,
+    ) -> Result<StopOutcome<(usize, BTreeSet<String>)>, StoreError>;
     fn requeue_retryable_parked_references(
         &self,
         names: &[&str],
@@ -30,5 +34,13 @@ pub trait ReferenceWrites {
         &self,
         edge_keys: &[EdgeKey],
         references: &[UnresolvedReference],
-    ) -> Result<usize, StoreError>;
+    ) -> Result<usize, StoreError> {
+        Ok(self.replace_edges_by_key_with_references_with_stop(edge_keys, references, None)?.value)
+    }
+    fn replace_edges_by_key_with_references_with_stop(
+        &self,
+        edge_keys: &[EdgeKey],
+        references: &[UnresolvedReference],
+        stop: Option<&AtomicBool>,
+    ) -> Result<StopOutcome<usize>, StoreError>;
 }

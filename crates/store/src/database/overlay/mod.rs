@@ -77,7 +77,10 @@ mod in_place_references;
 mod into_store;
 pub(in crate::database) mod insert_or_ignore;
 mod is_stat;
+mod key_complete_batches;
 mod keyed_memo;
+#[cfg(test)]
+mod key_complete_batches_tests;
 #[cfg(test)]
 mod keyed_memo_tests;
 pub(in crate::database) mod latest_indexed_outside;

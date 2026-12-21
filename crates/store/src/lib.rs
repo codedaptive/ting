@@ -59,6 +59,7 @@ pub use database::ReferenceKey;
 pub use database::ReferenceReads;
 pub use database::ReferenceWrites;
 pub use database::ReplaceReport;
+pub use database::StopOutcome;
 pub use database::ResolveBatchReport;
 pub use database::SegmentVocabReads;
 pub use database::StateRead;
