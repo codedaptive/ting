@@ -35,7 +35,7 @@ use ::watch_sync::WatchSyncError;
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
     let asked = asked_key(&request, |root, folder| HoldKey::of(Path::new(root), folder), |path, folder| {
-        HoldKey::of(&nearest_root(&shared.options.state_dir, &canonical_path(Path::new(path)), folder), folder)
+        project_key(shared, path, folder)
     });
     if let Some(key) = &asked {
         shared.lock().queue.ask(&key.root, key.folder.as_deref());
@@ -49,19 +49,27 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     (shared.options.send)(&BuilderToServer::Reply(reply(id, result)));
 }
 
+fn project_key(shared: &ServiceShared, project_path: &str, folder: Option<&str>) -> HoldKey {
+    let path = canonical_path(Path::new(project_path));
+    let root = nearest_root(&shared.options.state_dir, &path, folder);
+    HoldKey::of(&root, folder)
+}
+
 fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Option<serde_json::Value>, WatchSyncError> {
     match request {
         BuilderRequest::Ensure { project_path, .. } if is_absent(&canonical_path(Path::new(&project_path))) => {
             Err(WatchSyncError::Failed(format!("{project_path} is gone")))
         }
         BuilderRequest::Ensure { project_path, folder, .. } => {
-            if let Some(message) = gone_layer_failure(shared, &project_path, folder.as_deref()) {
+            let key = project_key(shared, &project_path, folder.as_deref());
+            if let Some(message) = gone_layer_failure(shared, &key) {
                 return Err(WatchSyncError::Failed(message));
             }
             Ok(serde_json::to_value(ensure_root(shared, &project_path, folder.as_deref())).ok())
         }
         BuilderRequest::SessionStart { project_path, folder, .. } => {
-            if gone_layer_failure(shared, &project_path, folder.as_deref()).is_some() {
+            let key = project_key(shared, &project_path, folder.as_deref());
+            if gone_layer_failure(shared, &key).is_some() {
                 return Ok(serde_json::to_value(SessionStartQueued::Nothing).ok());
             }
             Ok(serde_json::to_value(queue_at_session_start(shared, &project_path, folder.as_deref())).ok())

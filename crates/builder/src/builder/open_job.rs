@@ -12,8 +12,7 @@ use super::prior_build::prior_build;
 use super::discard_marked::discard_marked;
 use super::fail_if_gone::fail_if_gone;
 use super::fail_open::fail_open;
-use super::fail_open_in::fail_open_in;
-use super::gone_below::gone_below;
+use super::gone_layer_failure::gone_layer_failure;
 use super::request_layer_build::request_layer_build;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
@@ -54,15 +53,10 @@ pub(super) fn open_job(
     }
     let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
     let overlay = layer.is_some();
-    if let Some(gone) = layer.as_ref().and_then(|_| gone_below(dir, path)) {
-        let message = format!("{gone} is gone");
-        let mut state = shared.lock();
-        let generation = state.holds.get(&key).map(|hold| hold.generation);
-        fail_open_in(&mut state, &key, generation, true, &message);
-        drop(state);
-        shared.notify();
-        shared.log(&format!("Could not hold {}: {message}", key.root));
-        return Err(WatchSyncError::Failed(message));
+    if overlay {
+        if let Some(message) = gone_layer_failure(shared, &key) {
+            return Err(WatchSyncError::Failed(message));
+        }
     }
     let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
     shared.lock().base_moving.remove(&key);

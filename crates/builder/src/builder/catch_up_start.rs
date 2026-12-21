@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use super::gone_layer_failure::gone_layer_failure;
 use super::hold_key::HoldKey;
 use super::queue_catch_up::queue_catch_up;
 use super::request_layer_build::request_layer_build;
@@ -10,6 +11,9 @@ use ::watch_sync::WatchSyncError;
 
 pub(super) fn catch_up_start(shared: &ServiceShared, root: &str, folder: Option<&str>) -> Result<(), WatchSyncError> {
     let key = HoldKey::of(Path::new(root), folder);
+    if let Some(message) = gone_layer_failure(shared, &key) {
+        return Err(WatchSyncError::Failed(message));
+    }
     let mut state = shared.lock();
     if state.stopping {
         return Err(WatchSyncError::Failed("the index builder is stopping".into()));
