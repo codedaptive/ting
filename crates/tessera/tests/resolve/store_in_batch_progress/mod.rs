@@ -109,30 +109,36 @@ fn rit_resolve_in_files_driver_and_store_report_cumulative_in_batch_progress() {
 }
 
 #[test]
-fn zit_plain_driver_stops_only_after_a_written_batch() {
-    for (batch, threshold, expected_reports, total, pending, stopped) in [
-        (120, 120, vec![100, 120], 120, 130, true),
-        (250, 0, vec![100, 200, 250], 250, 0, false),
+fn zit_plain_driver_stop_inside_a_batch_keeps_only_whole_batches() {
+    for (label, batch, threshold, expected_reports, total, parked, pending, stopped) in [
+        ("between batches", 120, Some(120), vec![100, 120], 120, 120, 130, true),
+        ("inside first", 250, Some(100), vec![100], 0, 0, 250, true),
+        ("inside second", 120, Some(220), vec![100, 120, 220], 120, 120, 130, true),
+        ("continue", 250, None, vec![100, 200, 250], 250, 250, 0, false),
     ] {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         let mut reports = Vec::new();
         let out = resolve_store_references_with_progress(&t.store, &ctx, None, batch, &mut |n| {
             reports.push(n);
-            if n >= threshold { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
+            if threshold.is_some_and(|k| n >= k) { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
         }).unwrap();
-        assert_eq!(reports, expected_reports);
-        assert_eq!((out.stats.total, out.stopped), (total, stopped));
-        assert_eq!(out.counts.pending_references, pending);
-        assert_eq!(t.store.counts().unwrap().pending_references, pending);
+        assert_eq!(reports, expected_reports, "{label}");
+        assert_eq!(out.stats.total, total, "{label}");
+        assert_eq!(out.parked, parked, "{label}");
+        assert_eq!(out.stopped, stopped, "{label}");
+        assert_eq!(out.counts.pending_references, pending, "{label}");
+        assert_eq!(t.store.counts().unwrap().pending_references, pending, "{label}");
     }
 }
 
 #[test]
-fn zit_in_files_driver_stops_only_after_a_written_batch() {
-    for (batch, threshold, expected_reports, total, pending, stopped) in [
-        (120, 120, vec![100, 120], 120, 130, true),
-        (250, 0, vec![100, 200, 250], 250, 0, false),
+fn zit_in_files_driver_stop_inside_a_batch_keeps_only_whole_batches() {
+    for (label, batch, threshold, expected_reports, total, parked, pending, stopped) in [
+        ("between batches", 120, Some(120), vec![100, 120], 120, 120, 130, true),
+        ("inside first", 250, Some(100), vec![100], 0, 0, 250, true),
+        ("inside second", 120, Some(220), vec![100, 120, 220], 120, 120, 130, true),
+        ("continue", 250, None, vec![100, 200, 250], 250, 250, 0, false),
     ] {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
@@ -140,12 +146,14 @@ fn zit_in_files_driver_stops_only_after_a_written_batch() {
         let out = resolve_store_references_in_files_with_progress(
             &t.store, &ctx, None, &["a.ts".into()], batch, &mut |n| {
                 reports.push(n);
-                if n >= threshold { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
+                if threshold.is_some_and(|k| n >= k) { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
             },
         ).unwrap();
-        assert_eq!(reports, expected_reports);
-        assert_eq!((out.stats.total, out.stopped), (total, stopped));
-        assert_eq!(out.counts.pending_references, pending);
-        assert_eq!(t.store.counts().unwrap().pending_references, pending);
+        assert_eq!(reports, expected_reports, "{label}");
+        assert_eq!(out.stats.total, total, "{label}");
+        assert_eq!(out.parked, parked, "{label}");
+        assert_eq!(out.stopped, stopped, "{label}");
+        assert_eq!(out.counts.pending_references, pending, "{label}");
+        assert_eq!(t.store.counts().unwrap().pending_references, pending, "{label}");
     }
 }

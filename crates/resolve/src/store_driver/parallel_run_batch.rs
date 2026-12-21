@@ -33,7 +33,13 @@ impl ParallelRun<'_, '_> {
                 self.discard_run(discarded);
                 ids
             }
-            None => self.persist_sequential(batch)?,
+            None => match self.persist_sequential(batch)? {
+                ControlFlow::Continue(ids) => ids,
+                ControlFlow::Break(()) => {
+                    self.store.fold_wal()?;
+                    return Ok(ControlFlow::Break(()));
+                }
+            },
         };
         if let Some(pool) = &self.pool {
             pool.forget_supertypes(&ids);

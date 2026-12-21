@@ -28,9 +28,9 @@ pub fn resolve_store_references_with_progress(
             store.pending_references_after(after, limit, Some(prerequisites))
         },
         &mut |batch| {
-            persist_batch(store, ctx, &resolver, batch, &mut out, &mut |n| {
-                let _ = progress(n);
-            })?;
+            if persist_batch(store, ctx, &resolver, batch, &mut out, progress)?.is_break() {
+                return Ok(ControlFlow::Break(()));
+            }
             Ok(progress(out.stats.total))
         },
     )?;

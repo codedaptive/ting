@@ -2,6 +2,8 @@
 //! `resolve_all_with_progress`: intermediate counts and the unchanged resolution result.
 //! They run a real `ReferenceResolver` (`frameworks_for`'s RefCell cache, `initialize`'s cache clear).
 
+use std::ops::ControlFlow;
+
 use super::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{context_of, node};
@@ -42,8 +44,35 @@ fn counts_for(len: usize) -> Vec<usize> {
     let ctx = graph();
     let refs = vec![reference("ghost", EdgeKind::Calls, 1); len];
     let mut counts = Vec::new();
-    ReferenceResolver::new(&ctx).resolve_all_with_progress(&refs, &mut |n| counts.push(n));
+    let ControlFlow::Continue(_) = ReferenceResolver::new(&ctx).resolve_all_with_progress(&refs, &mut |n| {
+        counts.push(n);
+        ControlFlow::Continue(())
+    }) else { panic!("unexpected stop") };
     counts
+}
+
+#[test]
+fn zut_a_break_from_progress_stops_the_batch() {
+    for (label, len, threshold, expected_reports, expected_total) in [
+        ("break at 100", 250, Some(100), vec![100], None),
+        ("break at 200", 250, Some(200), vec![100, 200], None),
+        ("continue", 250, None, vec![100, 200], Some(250)),
+        ("no end report", 100, Some(1), vec![], Some(100)),
+    ] {
+        let ctx = context_of(vec![]);
+        let refs = vec![reference("ghost", EdgeKind::Calls, 1); len];
+        let mut reports = Vec::new();
+        let result = ReferenceResolver::new(&ctx).resolve_all_with_progress(&refs, &mut |n| {
+            reports.push(n);
+            if threshold.is_some_and(|k| n >= k) { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
+        });
+        assert_eq!(reports, expected_reports, "{label}");
+        match (result, expected_total) {
+            (ControlFlow::Break(()), None) => {},
+            (ControlFlow::Continue(result), Some(total)) => assert_eq!(result.stats.total, total, "{label}"),
+            _ => panic!("unexpected outcome: {label}"),
+        }
+    }
 }
 
 mod integration {
@@ -101,8 +130,14 @@ mod integration {
         let resolver = ReferenceResolver::new(&ctx);
         let refs = vec![reference("ghost", EdgeKind::Calls, 1); 101];
         let mut counts = Vec::new();
-        resolver.resolve_all_with_progress(&refs, &mut |n| counts.push(n));
-        resolver.resolve_all_with_progress(&refs, &mut |n| counts.push(n));
+        let ControlFlow::Continue(_) = resolver.resolve_all_with_progress(&refs, &mut |n| {
+            counts.push(n);
+            ControlFlow::Continue(())
+        }) else { panic!("unexpected stop") };
+        let ControlFlow::Continue(_) = resolver.resolve_all_with_progress(&refs, &mut |n| {
+            counts.push(n);
+            ControlFlow::Continue(())
+        }) else { panic!("unexpected stop") };
         assert_eq!(counts, [100, 100]);
     }
 
@@ -119,7 +154,10 @@ mod integration {
         }
         let expected = resolver.resolve_all(&refs);
         let mut counts = Vec::new();
-        let actual = resolver.resolve_all_with_progress(&refs, &mut |n| counts.push(n));
+        let ControlFlow::Continue(actual) = resolver.resolve_all_with_progress(&refs, &mut |n| {
+            counts.push(n);
+            ControlFlow::Continue(())
+        }) else { panic!("unexpected stop") };
 
         assert_eq!(counts, [100]);
         assert_eq!((actual.stats.total, actual.stats.resolved, actual.stats.unresolved), (120, 90, 30));

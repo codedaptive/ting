@@ -1,3 +1,4 @@
+use std::ops::ControlFlow;
 use std::time::Instant;
 
 use super::parallel_run::ParallelRun;
@@ -11,13 +12,18 @@ impl ParallelRun<'_, '_> {
     pub(super) fn persist_sequential(
         &mut self,
         batch: &[UnresolvedReference],
-    ) -> Result<Vec<String>, StoreError> {
+    ) -> Result<ControlFlow<(), Vec<String>>, StoreError> {
         let started = Instant::now();
-        let ids = persist_batch(self.store, self.ctx, self.resolver, batch, &mut self.out, &mut |n| {
-            let _ = (self.progress)(n);
-        })?;
-        if self.engage_tried || self.options.workers < 2 {
-            return Ok(ids);
+        let flow = persist_batch(
+            self.store,
+            self.ctx,
+            self.resolver,
+            batch,
+            &mut self.out,
+            &mut |n| (self.progress)(n),
+        )?;
+        if flow.is_break() || self.engage_tried || self.options.workers < 2 {
+            return Ok(flow);
         }
         self.sequential_time += started.elapsed();
         self.sequential_refs += batch.len();
@@ -28,6 +34,6 @@ impl ParallelRun<'_, '_> {
             self.engage_tried = true;
             self.pool = (self.start)(self.options.workers.min(workers_worth_starting(projected_ms).max(2)));
         }
-        Ok(ids)
+        Ok(flow)
     }
 }
