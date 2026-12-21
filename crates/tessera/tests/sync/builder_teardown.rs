@@ -7,7 +7,8 @@ use std::sync::Arc;
 
 use ::builder::registry::{
     judge_root, layer_path, pin_project, record_path, register_project, register_project_over,
-    registered_project_of, sweep_worktrees, tear_down_root, ProjectKind, RegisterOptions, TeardownVerdict,
+    registered_project_of, sweep_worktrees, tear_down_gone_root, tear_down_root, GoneTeardown, ProjectKind,
+    RegisterOptions, TeardownVerdict,
 };
 use ::builder::{MaintenanceReport, StepOutcome};
 use ::host_lock::writer::{read_writer_lock, WRITER_LOCK_FILE};
@@ -21,6 +22,58 @@ use serde_json::json;
 use crate::builder_service_support::{in_process, in_process_with};
 use crate::builder_teardown_support::{guarded, Fixture};
 use crate::support::git;
+
+#[test]
+fn zit_tear_down_gone_root() {
+    let cases = [
+        ("removed", true, false, false, false, Some(GoneTeardown::Removed), false, false, true),
+        ("layer_removed", true, true, false, false, Some(GoneTeardown::LayerRemoved), false, false, true),
+        ("present", true, false, true, false, Some(GoneTeardown::Present), true, true, false),
+        ("nothing_registered", false, false, false, false, Some(GoneTeardown::NothingRegistered), false, false, true),
+        ("release_failed", true, false, false, true, None, true, true, true),
+    ];
+    let mut failures = Vec::new();
+    for (name, registered, remove_record, present, fail_release, expected, record_kept, layer_kept, releases) in cases {
+        let result = std::panic::catch_unwind(|| guarded(move || {
+            let f = Fixture::new(name);
+            let root = fs::canonicalize(&f.root).unwrap().to_string_lossy().into_owned();
+            let record = record_path(&f.state, &root);
+            let layer = layer_path(&f.state, &root);
+            if registered {
+                register_project_over(&f.state, &f.root, &RegisterOptions {
+                    base: Some(f.main.to_string_lossy().into_owned()),
+                    kind: Some(ProjectKind::Overlay),
+                    ..Default::default()
+                }, &GitVcs::default()).unwrap();
+                assert!(record.is_file() && layer.is_file(), "{name}");
+            }
+            if remove_record {
+                fs::remove_file(&record).unwrap();
+            }
+            if !present {
+                fs::remove_dir_all(&f.root).unwrap();
+            }
+            let called = RefCell::new(Vec::new());
+            let actual = tear_down_gone_root(&f.state, &f.root, &|path| {
+                called.borrow_mut().push(path.to_owned());
+                if fail_release { Err("release failed".to_owned()) } else { Ok(()) }
+            });
+            if let Some(expected) = expected {
+                assert_eq!(actual, Ok(expected), "{name}");
+            } else {
+                assert_eq!(actual, Err(format!("could not release {root}: release failed")), "{name}");
+            }
+            assert_eq!(record.is_file(), record_kept, "{name}");
+            assert_eq!(layer.is_file(), layer_kept, "{name}");
+            assert_eq!(*called.borrow(), if releases { vec![root] } else { vec![] }, "{name}");
+        }));
+        if result.is_err() {
+            failures.push(name);
+        }
+        eprintln!("{name}: {}", if result.is_ok() { "ok" } else { "FAILED" });
+    }
+    assert!(failures.is_empty(), "failed cases: {failures:?}");
+}
 
 #[test]
 fn zit_absent_folder_maintenance_removes_record_and_layer() {
