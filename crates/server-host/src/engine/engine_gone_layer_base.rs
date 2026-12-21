@@ -8,14 +8,20 @@ use std::path::Path;
 impl Engine {
     pub(crate) fn gone_layer_base(&self, root: &Path) -> Option<String> {
         let state = self.state_dir.as_deref()?;
+        if is_gone(root) {
+            return Some(format!("{} is gone", root.display()));
+        }
         for base in layer_bases(root, |at| project_layer_of(state, at)) {
             let base = canonical_path(&base);
-            if std::fs::symlink_metadata(&base)
-                .is_err_and(|err| matches!(err.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory))
-            {
+            if is_gone(&base) {
                 return Some(format!("{} is gone", base.display()));
             }
         }
         None
     }
+}
+
+fn is_gone(folder: &Path) -> bool {
+    std::fs::symlink_metadata(folder)
+        .is_err_and(|err| matches!(err.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory))
 }

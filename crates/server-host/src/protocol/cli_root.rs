@@ -72,6 +72,9 @@ impl CliRoot {
         if engine.state_dir.as_deref().and_then(|state| project_layer_of(state, &root))
             .is_some_and(|layer| layer.kind == ProjectKind::Overlay)
         {
+            if let Some(message) = engine.gone_layer_base(&root) {
+                return Self::Failed(message);
+            }
             engine.ensure_start(&root, &root, key);
             return Self::Building(root);
         }
