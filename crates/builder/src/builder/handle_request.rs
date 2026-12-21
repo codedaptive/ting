@@ -7,6 +7,8 @@ use super::catch_up_start::catch_up_start;
 use super::caught_up::caught_up;
 use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
+use super::gone_layer_failure::gone_layer_failure;
+use super::session_start_queued::SessionStartQueued;
 use super::index_root::index_root;
 use super::init_root::init_root;
 use super::hold_key::HoldKey;
@@ -53,9 +55,15 @@ fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Op
             Err(WatchSyncError::Failed(format!("{project_path} is gone")))
         }
         BuilderRequest::Ensure { project_path, folder, .. } => {
+            if let Some(message) = gone_layer_failure(shared, &project_path, folder.as_deref()) {
+                return Err(WatchSyncError::Failed(message));
+            }
             Ok(serde_json::to_value(ensure_root(shared, &project_path, folder.as_deref())).ok())
         }
         BuilderRequest::SessionStart { project_path, folder, .. } => {
+            if gone_layer_failure(shared, &project_path, folder.as_deref()).is_some() {
+                return Ok(serde_json::to_value(SessionStartQueued::Nothing).ok());
+            }
             Ok(serde_json::to_value(queue_at_session_start(shared, &project_path, folder.as_deref())).ok())
         }
         BuilderRequest::SeedWorktree { project_path, folder, .. } => {
