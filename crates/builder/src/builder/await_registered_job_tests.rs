@@ -48,6 +48,8 @@ mod integration {
             let key = HoldKey::of(root, None);
             let mut state = shared.lock();
             let id = state.queue.enqueue(JobKind::ColdBuild, &key.root, None, &[]).unwrap();
+            let pending = state.queue.unclassified();
+            state.queue.record_runners(crate::queue::classify_jobs(&shared.options.state_dir, pending));
             state.progress_requests.insert(id.clone(), vec![7]);
             state.rebuild_jobs.insert(id.clone());
             if known {

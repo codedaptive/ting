@@ -40,6 +40,8 @@ mod integration {
     #[test]
     fn zit_only_a_waiting_overlay_open_has_a_layer_build_place() {
         let base = repo("queued-open-base");
+        ::store::Store::open_writer(&::store::location::database_path_in(&base, Some("cg-alt"))).unwrap()
+            .finish_index_job(&Default::default(), &[], 1).unwrap();
         for (name, overlay, running, expected) in [
             ("overlay", true, false, QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 0 }),
             ("running", true, true, QueuePlace::NotQueued),
