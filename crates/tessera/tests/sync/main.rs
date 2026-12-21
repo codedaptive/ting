@@ -150,4 +150,5 @@ mod zit_old_format_overlay_rebuild;
 mod zit_overlay_build_requests;
 mod zit_overlay_holding_full_index;
 mod zit_failed_hold_retry;
+mod zit_sync_place;
 mod zit_sync_waiting_overlay;
