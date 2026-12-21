@@ -180,6 +180,7 @@ mod pre_install_buffer;
 mod pre_install_replay;
 mod buffered_answer;
 mod fail_open;
+mod fail_open_in;
 #[cfg(test)]
 mod fail_open_in_tests;
 mod fail_if_gone;
