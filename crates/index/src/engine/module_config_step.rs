@@ -33,13 +33,16 @@ pub(super) fn module_config_step(
             }
             let (ids, references) =
                 plan_rebind(run.store.resolution_edges_by_source_language(language)?, &HashSet::new());
-            if !references.is_empty() {
-                run.store.replace_edges_with_references(&ids, &references)?;
-            }
-            if run.cancelled() {
+            if !references.is_empty()
+                && run.store.replace_edges_with_references_with_stop(&ids, &references, run.cancel)?.stopped
+            {
                 return Ok((true, None));
             }
-            run.store.requeue_parked_references_by_language(language, None)?;
+            if run.cancelled()
+                || run.store.requeue_parked_references_by_language_with_stop(language, None, run.cancel)?.stopped
+            {
+                return Ok((true, None));
+            }
         }
     }
     Ok((!changed.is_empty(), Some(now)))

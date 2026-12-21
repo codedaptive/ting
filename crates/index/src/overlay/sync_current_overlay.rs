@@ -2,7 +2,6 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
-use crate::engine::stop_requested;
 
 use super::apply_sparse_rule::apply_sparse_rule;
 use super::folder_is_sparse::folder_is_sparse;
@@ -17,13 +16,14 @@ use super::run_beside::run_beside;
 use super::sync_overlay::sync_overlay;
 use super::take_returning::take_returning;
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
-use crate::engine::classify_path;
+use crate::engine::{classify_path, stopped_result};
 use crate::{
     files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions, NoSearchSink,
     SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
 };
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{links_into, Revision, Vcs};
+use ::shared::stop_requested;
 use ::source_files::build_scope_ignore;
 use ::store::{IndexCompletion, StateRead, Store, StoreBatch, StoreError};
 use ::watcher::project_index::project_scan_config;
@@ -115,7 +115,11 @@ pub fn sync_current_overlay(
     .map_err(OverlayError::Store)?;
     if !returning.is_empty() {
         begin().map_err(OverlayError::Store)?;
-        return_to_base(handle, &returning, stamp).map_err(OverlayError::Store)?;
+        if return_to_base(handle, &returning, stamp, cancel).map_err(OverlayError::Store)? {
+            if let Some(stopped) = stopped_result(cancel) {
+                return Ok(stopped);
+            }
+        }
     }
     let sync_options = IndexOptions {
         scan: Some(scan),
