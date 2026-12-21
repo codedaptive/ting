@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashSet};
 
-use super::config_file_digest;
+use super::config_file_entry;
 use super::go_mod_walk_end::GoModWalkEnd;
 use super::parse_module_config_snapshot::parse_module_config_snapshot;
 use super::recording_context::RecordingContext;
@@ -15,15 +15,8 @@ pub fn resolved_module_config_snapshot_with_base(
     base_snapshot: &str,
 ) -> String {
     let mut entries = parse_module_config_snapshot(Some(base_snapshot));
-    let root = ctx.project_root();
     for rel in nested_tsconfig_reads(ctx).into_iter().chain(go_mod_keys(ctx)) {
-        if !entries.contains_key(&rel) {
-            let entry = ctx.read_file(&rel).map_or_else(
-                || "absent".to_string(),
-                |text| config_file_digest(&rel, &text, root.as_deref()),
-            );
-            entries.insert(rel, entry);
-        }
+        entries.entry(rel).or_insert_with_key(|path| config_file_entry(ctx, path));
     }
     serde_json::to_string(&entries).unwrap_or_default()
 }

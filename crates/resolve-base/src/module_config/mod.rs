@@ -5,6 +5,7 @@
 mod cargo_manifest_fields;
 mod changed_module_configs;
 mod config_file_digest;
+mod config_file_entry;
 mod go_mod_module_path;
 mod go_mod_walk_end;
 mod module_config_digest;
@@ -20,6 +21,7 @@ mod sha256_prefix;
 mod walk_to_go_module;
 pub use changed_module_configs::changed_module_configs;
 use config_file_digest::config_file_digest;
+pub use config_file_entry::config_file_entry;
 use go_mod_module_path::go_mod_module_path;
 pub use go_mod_walk_end::GoModWalkEnd;
 pub use module_config_digest::module_config_digest;
@@ -37,6 +39,8 @@ mod cargo_manifest_fields_tests;
 mod changed_module_configs_tests;
 #[cfg(test)]
 mod config_file_digest_tests;
+#[cfg(test)]
+mod config_file_entry_tests;
 #[cfg(test)]
 mod go_mod_module_path_tests;
 #[cfg(test)]
