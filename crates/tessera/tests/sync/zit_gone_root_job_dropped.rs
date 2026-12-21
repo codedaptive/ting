@@ -2,10 +2,48 @@
 
 use std::sync::Arc;
 
+use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
 use ::builder::{BuilderQueue, JobKind, SystemClock};
+use ::repo_state::GitVcs;
 use ::shared::test_support::TempDir;
+use serde_json::json;
 
 use crate::builder_service_support::{in_process, EVENT_HANG_GUARD};
+use crate::builder_teardown_support::Fixture;
+
+#[test]
+fn zit_gone_overlay_open_reports_layer_failure() {
+    let f = Fixture::new("gone-overlay-open");
+    let rec = register_project_over(&f.state, &f.root, &RegisterOptions {
+        base: Some(f.main.to_string_lossy().into_owned()),
+        kind: Some(ProjectKind::Overlay),
+        ..Default::default()
+    }, &GitVcs::default()).unwrap();
+    let mut queue = BuilderQueue::open(&f.state, Arc::new(SystemClock)).unwrap();
+    queue.enqueue(JobKind::Open, &rec.root, None, &[]).unwrap();
+    drop(queue);
+    std::fs::remove_dir_all(&f.root).unwrap();
+
+    let (mut wire, jobs, serving) = in_process(&f.state);
+    assert!(jobs.wait_for(|lines| lines.iter().any(|line|
+        line.ends_with(&format!(" job end open {} failed: {} is gone", rec.root, rec.root)))), "{:?}", jobs.all());
+    let deadline = std::time::Instant::now() + EVENT_HANG_GUARD;
+    loop {
+        let reply = wire.request("queueEmpty", json!({}));
+        assert_eq!(reply["ok"], true, "{reply}");
+        if reply["result"]["empty"] == true {
+            break;
+        }
+        assert!(std::time::Instant::now() < deadline, "job remains in the queue: {reply}");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    let reply = wire.request("layerState", json!({"root": rec.root}));
+    assert_eq!(reply["ok"], true, "{reply}");
+    assert_eq!(reply["result"]["state"], "failed", "{reply}");
+    assert_eq!(reply["result"]["message"], format!("{} is gone", rec.root), "{reply}");
+    wire.close();
+    serving.join().unwrap();
+}
 
 #[test]
 fn zit_reclaimed_jobs_with_gone_root_end_without_starting() {
