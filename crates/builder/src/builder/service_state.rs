@@ -97,7 +97,7 @@ impl ServiceState {
     }
 
     pub(super) fn cancelled(&self, id: &str) -> bool {
-        self.cancellations.get(id).is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire))
+        ::index::stop_requested(self.cancellations.get(id).map(AsRef::as_ref))
     }
 
     pub(super) fn hold_mut(&mut self, key: &HoldKey, generation: u64) -> Option<&mut Hold> {

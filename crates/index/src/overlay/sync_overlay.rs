@@ -22,7 +22,7 @@ use super::run_beside::run_beside;
 use super::scope_changes::scope_changes;
 use super::take_returning::take_returning;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
-use crate::engine::{classify_path, scope_digest, stop_requested, stopped_sync_result};
+use crate::engine::{classify_path, scope_digest, stop_requested, stopped_result};
 use ::repo_state::engine::path_change::PathChange;
 use crate::{
     files_per_batch_or_cold, now_ms, sync_paths, IndexOptions, IndexProgress, NoSearchSink,
@@ -44,8 +44,8 @@ pub(super) fn sync_overlay(
     cancel: Option<&AtomicBool>,
     resume: bool,
 ) -> Result<SyncResult, OverlayError> {
-    if stop_requested(cancel) {
-        return Ok(stopped_sync_result());
+    if let Some(stopped) = stopped_result(cancel) {
+        return Ok(stopped);
     }
     let digest = scope_digest(vcs, folder);
     let holds = |path: &str| folder.join(path).symlink_metadata().is_ok();
@@ -59,8 +59,8 @@ pub(super) fn sync_overlay(
         },
         || run_beside(|| build_scope_ignore(folder, &scan, None), || overlay_snapshot(vcs, folder, base, &holds)),
     );
-    if stop_requested(cancel) {
-        return Ok(stopped_sync_result());
+    if let Some(stopped) = stopped_result(cancel) {
+        return Ok(stopped);
     }
     let (changes, head, checkpoint) = snapshot.map_err(OverlayError::Vcs)?;
     let recorded = indexed_dirty_paths(handle, &base.0)
@@ -70,8 +70,8 @@ pub(super) fn sync_overlay(
     let held = held_or_recorded(recorded, &held_paths, &holds);
     let sparseness = folder_is_sparse(vcs, folder);
     let scoped = scope_changes(handle, &walked, &holds).map_err(OverlayError::Store)?;
-    if stop_requested(cancel) {
-        return Ok(stopped_sync_result());
+    if let Some(stopped) = stopped_result(cancel) {
+        return Ok(stopped);
     }
     let mut changes = layer_candidates(changes, held, scoped, sparseness, &holds);
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
@@ -93,8 +93,8 @@ pub(super) fn sync_overlay(
         let disk_hash = |path: &str| disk_content_hash(folder, path);
         changes.changed = files_still_to_do(&changes.changed, &written, &disk_hash, false);
     }
-    if stop_requested(cancel) {
-        return Ok(stopped_sync_result());
+    if let Some(stopped) = stopped_result(cancel) {
+        return Ok(stopped);
     }
     let files_per_batch = files_per_batch_or_cold(options.files_per_batch);
     let sync_options = IndexOptions {

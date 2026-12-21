@@ -19,7 +19,7 @@ use super::reopen_held_edges::reopen_held_edges;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
-use crate::engine::{classify_path, scope_digest, stop_requested, stopped_sync_result};
+use crate::engine::{classify_path, scope_digest, stop_requested, stopped_result};
 use crate::{
     files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions,
     IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
@@ -41,8 +41,8 @@ pub(super) fn catch_up_base_moved(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, OverlayError> {
-    if stop_requested(cancel) {
-        return Ok(stopped_sync_result());
+    if let Some(stopped) = stopped_result(cancel) {
+        return Ok(stopped);
     }
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
     let own_key = |key| handle.own_metadata(key).map_err(OverlayError::Store);

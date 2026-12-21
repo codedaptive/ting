@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering;
-
 use super::hold_key::HoldKey;
 use super::status_view::StatusView;
 use super::LayerState;
@@ -11,7 +9,7 @@ impl StatusView {
             job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
         };
         if self.queue.running.iter().any(|job| {
-            opens(job) && !self.cancellations.get(&job.id).is_some_and(|flag| flag.load(Ordering::Acquire))
+            opens(job) && !::index::stop_requested(self.cancellations.get(&job.id).map(AsRef::as_ref))
         }) {
             return Some(LayerState::Running);
         }

@@ -1,7 +1,7 @@
 use std::cell::Cell;
 use std::path::Path;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
 use super::cold_hold::cold_hold;
@@ -49,7 +49,7 @@ pub(crate) fn index_repo_with(
         progress(report)
     };
     let progress: &mut dyn FnMut(&IndexProgress) = &mut reported;
-    let cancelled = || cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
+    let cancelled = || crate::stop_requested(cancel);
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
     let fresh = store.counts().is_ok_and(|counts| counts.nodes == 0);
     let scan = options.scan.clone().unwrap_or_default();

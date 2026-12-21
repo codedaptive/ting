@@ -73,8 +73,9 @@ fn rit_same_bytes_under_a_new_stat_are_unchanged_and_listed_for_a_stat_refresh()
 }
 
 #[test]
-fn stop_keeps_only_the_first_verdict_with_one_worker_and_one_slot() {
+fn rit_stop_keeps_only_the_first_verdict_with_one_worker_and_one_slot() {
+    let root = temp_dir("reconcile-stop");
     let candidates = ["a.rs", "b.rs"].map(|path| candidate(path, Some("old".into()), false));
-    let plan = reconcile(std::path::Path::new("."), &candidates, 1, 1, &|| true);
+    let plan = reconcile(&root, &candidates, 1, 1, &|| true);
     assert_eq!(plan.removed, ["a.rs"]);
 }
