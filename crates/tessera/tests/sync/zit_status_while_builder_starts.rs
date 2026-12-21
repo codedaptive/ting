@@ -22,5 +22,5 @@ fn zit_layer_state_answers_within_its_bound_while_the_builder_starts() {
     let client = guard.client.as_ref().unwrap();
     assert!(client.pid().is_some());
     let answer = client.layer_state_in(tree.root.to_str().unwrap(), None, false);
-    assert!(matches!(answer, Err(WatchSyncError::Failed(_))), "{answer:?}");
+    assert!(matches!(&answer, Err(WatchSyncError::Failed(m)) if m.contains("did not answer within")), "{answer:?}");
 }

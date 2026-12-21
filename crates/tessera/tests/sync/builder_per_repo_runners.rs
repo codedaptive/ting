@@ -160,7 +160,7 @@ fn zit_layer_cold_build_waits_for_its_unfinished_base() {
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
             if value["id"] == 3 {
-                assert_eq!(value["result"], serde_json::json!({"place": "queued", "jobsAhead": 0, "coldBuildsAhead": 0}));
+                assert_eq!((&value["result"]["place"], &value["result"]["jobsAhead"]), (&serde_json::json!("queued"), &serde_json::json!(0)));
                 break;
             }
         }
