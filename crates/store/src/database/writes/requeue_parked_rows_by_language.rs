@@ -1,17 +1,15 @@
-use std::sync::atomic::AtomicBool;
 use std::collections::{BTreeSet, HashSet};
+use std::sync::atomic::AtomicBool;
 
 use persistence_kit::{RowStore, StoragePredicate};
 
 use ::shared::Language;
-use crate::database::base::store_error::StoreError;
-use crate::database::query::projected::projected;
+use super::projected_parked_matches::projected_parked_matches;
+use super::requeue_matched_rows::requeue_matched_rows;
+use super::StopOutcome;
+use crate::database::base::StoreError;
 use crate::database::query::text_column::text_column;
 use crate::database::query::text_eq::text_eq;
-use crate::database::writes::requeue_matched_rows::requeue_matched_rows;
-use crate::database::writes::StopOutcome;
-use crate::row::RowError;
-use crate::row::SqlValue;
 
 pub(in crate::database) fn requeue_parked_rows_by_language(
     rows: &dyn RowStore,
@@ -27,31 +25,9 @@ pub(in crate::database) fn requeue_parked_rows_by_language(
         text_eq("unresolved_refs", "status", "failed"),
         text_eq("unresolved_refs", "language", language.as_str()),
     ]);
-    let mut matches = Vec::new();
-    for row in projected(
-        rows,
-        "unresolved_refs",
-        &["id", "reference_name", "file_path"],
-        &predicate,
-    )? {
-        let name = text_column(&row, "reference_name")?;
-        if wanted
-            .as_ref()
-            .is_some_and(|parts| !name.split('.').any(|part| parts.contains(part)))
-        {
-            continue;
-        }
-        let id = match row.get("id") {
-            Some(SqlValue::Integer(id)) => *id,
-            found => {
-                return Err(StoreError::Row(RowError::WrongType {
-                    column: "id",
-                    expected: "integer",
-                    found: found.cloned().unwrap_or(SqlValue::Null),
-                }))
-            }
-        };
-        matches.push((id, text_column(&row, "file_path")?.to_owned()));
-    }
+    let matches = projected_parked_matches(rows, &predicate, &["id", "reference_name", "file_path"], |row| {
+        let name = text_column(row, "reference_name")?;
+        Ok(wanted.as_ref().map_or(true, |parts| name.split('.').any(|part| parts.contains(part))))
+    })?;
     requeue_matched_rows(rows, matches, stop)
 }
