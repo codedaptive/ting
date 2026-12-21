@@ -53,6 +53,7 @@ mod never_queue_status;
 mod orphans_cli;
 mod overlay_opener;
 mod prompt_hook_first_open;
+mod release_by_store_file;
 mod second_daemon_refused;
 mod serve_mcp_ping_without_server;
 mod serve_real_tools;
