@@ -65,7 +65,9 @@ mod integration {
         assert_eq!(std::fs::read(&db).unwrap(), bytes);
         assert_eq!(shared.lock().queue.state().waiting.len(), 1);
         shared.lock().layer_builds_owed.insert(key.clone());
-        assert_eq!(read(), Ok(Some(LayerState::Queued)));
+        assert_eq!(read(), Ok(Some(LayerState::Waiting {
+            message: format!("the build of {} is owed and not yet queued", key.root),
+        })));
         shared.lock().layer_builds_owed.remove(&key);
         shared.lock().queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
         assert_eq!(read(), Ok(Some(LayerState::Queued)));

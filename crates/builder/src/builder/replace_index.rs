@@ -23,7 +23,8 @@ pub(super) fn replace_index(shared: &ServiceShared, key: &HoldKey) -> Result<(),
         return Ok(());
     }
     let mut state = shared.lock();
-    if state.holds.get(key).is_some_and(|hold| hold.closed) {
+    if let Some(hold) = state.holds.get_mut(key).filter(|hold| hold.closed) {
+        hold.waits_for = Some(super::layer_wait::LayerWait::Closing.message(&key.root));
         state.layer_builds_owed.insert(key.clone());
         return Ok(());
     }

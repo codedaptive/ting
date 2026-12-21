@@ -16,6 +16,22 @@ impl StatusView {
         if let Some(message) = self.failures.get(key) {
             return Some(LayerState::Failed { message: message.clone() });
         }
-        (self.queue.waiting.iter().any(opens) || self.owed.contains(key)).then_some(LayerState::Queued)
+        if self.queue.waiting.iter().any(opens) {
+            return Some(LayerState::Queued);
+        }
+        if !self.owed.contains(key) {
+            return None;
+        }
+        if self.queue.running.iter().chain(&self.queue.waiting).any(|job| {
+            matches!(job.kind, JobKind::Seed | JobKind::ColdBuild)
+                && job.root == key.root && job.folder == key.folder
+        }) {
+            return Some(LayerState::Queued);
+        }
+        Some(LayerState::Waiting {
+            message: self.waits.get(key).cloned().unwrap_or_else(|| {
+                format!("the build of {} is owed and not yet queued", key.root)
+            }),
+        })
     }
 }

@@ -33,6 +33,7 @@ fn status_view_matches_locked_readers() {
     use std::sync::Arc;
 
     use super::builder_test_support::{idle_shared, repo};
+    use super::hold::Hold;
     use super::hold_key::HoldKey;
     use super::layer_state_of::layer_state_of;
     use super::queue_place_of::queue_place_of;
@@ -54,11 +55,12 @@ fn status_view_matches_locked_readers() {
     };
     let first = QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 0 };
     for (name, kind, running, layer, place) in [
-        ("open", JobKind::Open, false, LayerState::Queued, first.clone()),
-        ("opening", JobKind::Open, true, LayerState::Running, QueuePlace::NotQueued),
-        ("seed", JobKind::Seed, false, LayerState::Queued, first),
-        ("cold", JobKind::ColdBuild, true, LayerState::Queued, QueuePlace::Running),
-        ("rebuild", JobKind::ColdBuild, false, LayerState::Queued, QueuePlace::NotQueued),
+        ("open", Some(JobKind::Open), false, LayerState::Queued, first.clone()),
+        ("opening", Some(JobKind::Open), true, LayerState::Running, QueuePlace::NotQueued),
+        ("seed", Some(JobKind::Seed), false, LayerState::Queued, first),
+        ("cold", Some(JobKind::ColdBuild), true, LayerState::Queued, QueuePlace::Running),
+        ("rebuild", Some(JobKind::ColdBuild), false, LayerState::Queued, QueuePlace::NotQueued),
+        ("waiting", None, false, LayerState::Waiting { message: "another writer".into() }, QueuePlace::NotQueued),
     ] {
         let (shared, _recorded) = idle_shared(&format!("view-{name}"));
         let root = repo(&format!("view-root-{name}"));
@@ -67,18 +69,24 @@ fn status_view_matches_locked_readers() {
         let cancelled = Arc::new(AtomicBool::new(false));
         {
             let mut state = shared.lock();
-            let id = state.queue.enqueue(kind, &key.root, folder, &[]).unwrap();
-            if running {
-                state.queue.lease_next().unwrap();
+            if let Some(kind) = kind {
+                let id = state.queue.enqueue(kind, &key.root, folder, &[]).unwrap();
+                if running {
+                    state.queue.lease_next().unwrap();
+                }
+                if name == "opening" {
+                    state.cancellations.insert(id, cancelled.clone());
+                    state.layer_failures.insert(key.clone(), "failed".into());
+                } else if name == "rebuild" {
+                    state.rebuild_jobs.insert(id);
+                }
+            } else {
+                state.holds.insert(key.clone(), Hold {
+                    waits_for: Some("another writer".into()), ..Hold::opening(1)
+                });
             }
-            if name == "opening" {
-                state.cancellations.insert(id.clone(), cancelled.clone());
-                state.layer_failures.insert(key.clone(), "failed".into());
-            } else if name != "open" {
+            if kind != Some(JobKind::Open) {
                 state.layer_builds_owed.insert(key.clone());
-            }
-            if name == "rebuild" {
-                state.rebuild_jobs.insert(id);
             }
         }
         assert_eq!(queue_place_of(&shared, &key.root, folder), place, "{name}");

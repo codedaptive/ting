@@ -8,10 +8,11 @@ pub(super) fn request_layer_build(state: &mut ServiceState, key: &HoldKey) -> Re
     if state.stopping {
         return Err("the index builder is stopping".into());
     }
-    let Some(hold) = state.holds.get(key) else {
+    let Some(hold) = state.holds.get_mut(key) else {
         return queue_open(state, key).map(|_| ());
     };
     if hold.closed {
+        hold.waits_for = Some(super::layer_wait::LayerWait::Closing.message(&key.root));
         state.layer_builds_owed.insert(key.clone());
         return Ok(());
     }

@@ -17,6 +17,7 @@ use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::layer_catch_up::layer_catch_up;
 use super::layer_finished::layer_finished;
+use super::layer_wait::LayerWait;
 use super::open_index_writer::open_index_writer;
 use super::service_shared::ServiceShared;
 use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in, try_acquire_writer_lock_in};
@@ -79,13 +80,18 @@ pub(super) fn open_job(
     } else {
         try_acquire_writer_lock_in(path, folder, "builder", WRITER_LOCK_FILE).map(Some)
     };
-    match writer {
+    let message = match writer {
         Err(e) => return fail(format!("could not take the writer lock of {root}: {e}")),
-        Ok(None | Some(WriterAcquire::Taken { .. })) => {
-            hold_foreign(shared, &key, generation, overlay && !layer_finished(dir, path, folder));
-            return Ok(());
+        Ok(Some(WriterAcquire::Taken { existing, pid_path })) => {
+            Some(LayerWait::WriterLock(existing.as_ref(), &pid_path).message(&key.root))
         }
-        Ok(Some(WriterAcquire::Acquired { .. })) => {}
+        Ok(None) if is_rebuild_in_progress_in(path, folder) => Some(LayerWait::Rebuild.message(&key.root)),
+        Ok(None) => Some(LayerWait::PriorBuild.message(&key.root)),
+        Ok(Some(WriterAcquire::Acquired { .. })) => None,
+    };
+    if let Some(message) = message {
+        hold_foreign(shared, &key, generation, overlay && !layer_finished(dir, path, folder), message);
+        return Ok(());
     }
     let early = EarlyWatch::start(shared, &key, generation);
     let opened = match &layer {
@@ -117,11 +123,16 @@ pub(super) fn open_job(
     Ok(())
 }
 
-fn hold_foreign(shared: &ServiceShared, key: &HoldKey, generation: u64, owes_build: bool) {
+fn hold_foreign(shared: &ServiceShared, key: &HoldKey, generation: u64, owes_build: bool, message: String) {
     let next_try = Instant::now() + shared.options.timing.own_retry;
     let mut state = shared.lock();
     if let Some(hold) = state.hold_mut(key, generation) {
         hold.phase = HoldPhase::Foreign { next_try };
+        hold.waits_for = Some(if hold.closed {
+            LayerWait::Closing.message(&key.root)
+        } else {
+            message
+        });
         hold.caught_up = true;
         if owes_build {
             state.layer_builds_owed.insert(key.clone());

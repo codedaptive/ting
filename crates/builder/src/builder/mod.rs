@@ -153,6 +153,9 @@ mod layer_state_of;
 mod layer_state_of_tests;
 #[cfg(test)]
 mod layer_state_tests;
+mod layer_wait;
+#[cfg(test)]
+mod layer_wait_tests;
 mod layers_to_catch_up;
 #[cfg(test)]
 mod layers_to_catch_up_tests;

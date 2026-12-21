@@ -9,6 +9,7 @@ pub(super) struct StatusView {
     pub(super) queue: QueueStatus,
     pub(super) cancellations: HashMap<String, Arc<AtomicBool>>,
     pub(super) failures: HashMap<HoldKey, String>,
+    pub(super) waits: HashMap<HoldKey, String>,
     pub(super) owed: HashSet<HoldKey>,
     pub(super) rebuild_jobs: HashSet<String>,
 }

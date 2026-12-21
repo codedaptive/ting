@@ -35,6 +35,9 @@ mod integration {
             assert_eq!(answer.is_err(), matches!(name, "stopping" | "closed"), "{name}");
             assert_eq!(state.holds.get(&key).map(|hold| hold.phase.clone()), expected, "{name}");
             assert_eq!(state.layer_builds_owed.contains(&key), owed, "{name}");
+            if name == "closing" {
+                assert_eq!(state.holds[&key].waits_for.as_deref(), Some("the index of /r is being closed"));
+            }
             let jobs = state.queue.state().waiting;
             assert_eq!(jobs.len(), count, "{name}");
             assert!(jobs.iter().all(|job| job.kind == JobKind::Open && job.root == "/r"), "{name}");

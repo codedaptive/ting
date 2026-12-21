@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 #[serde(tag = "state", rename_all = "camelCase")]
 pub enum LayerState {
     Queued,
+    Waiting { message: String },
     Running,
     Failed { message: String },
     Built,

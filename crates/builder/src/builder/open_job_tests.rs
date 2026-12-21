@@ -36,10 +36,11 @@ mod integration {
     fn an_unfinished_layer_another_writer_holds_is_owed_its_build_reopens_once_and_never_loops() {
         use ::store::{LayeredStore, Store};
         #[derive(Clone, Copy)]
-        enum Writer { RebuildPid, PriorBuild }
+        enum Writer { RebuildPid, PriorBuild, WriterPid }
         let mut failed = Vec::new();
         for (name, writer, finished) in [
             ("rebuild.pid", Writer::RebuildPid, false),
+            ("writer.pid", Writer::WriterPid, false),
             ("prior_build", Writer::PriorBuild, false),
             ("finished layer, rebuild.pid", Writer::RebuildPid, true),
         ] {
@@ -63,9 +64,10 @@ mod integration {
                 }
                 shared.lock().holds.insert(key.clone(), Hold::opening(1));
                 let other = match writer {
-                    Writer::RebuildPid => {
+                    Writer::RebuildPid | Writer::WriterPid => {
                         let other = OtherProcess::start();
-                        other.holds(&root, REBUILD_LOCK_FILE);
+                        let lock = if matches!(writer, Writer::RebuildPid) { REBUILD_LOCK_FILE } else { WRITER_LOCK_FILE };
+                        other.holds(&root, lock);
                         Some(other)
                     }
                     Writer::PriorBuild => {
@@ -78,7 +80,21 @@ mod integration {
 
                 assert_eq!(open_job(&shared, &key.root, None, None, None), Ok(()), "{name}");
                 assert!(matches!(shared.lock().holds[&key].phase, HoldPhase::Foreign { .. }), "{name}");
-                let expected = if finished { super::super::LayerState::Built } else { super::super::LayerState::Queued };
+                use crate::LayerState;
+                let expected = match writer {
+                    _ if finished => LayerState::Built,
+                    Writer::PriorBuild => LayerState::Queued,
+                    Writer::RebuildPid => LayerState::Waiting {
+                        message: format!("a rebuild of {} is under way", key.root),
+                    },
+                    Writer::WriterPid => {
+                        let holder = read_writer_lock(&root, WRITER_LOCK_FILE).unwrap();
+                        let path = database_path(&root).with_file_name(WRITER_LOCK_FILE);
+                        LayerState::Waiting {
+                            message: ::host_lock::writer::writer_lock_held_message(Some(&holder), &path),
+                        }
+                    }
+                };
                 assert_eq!(super::super::layer_state_of::layer_state_of(&shared, &key.root, None),
                     Ok(Some(expected)), "{name}");
                 if finished {
@@ -98,6 +114,11 @@ mod integration {
                     let seed = state.queue.lease_next().unwrap();
                     state.queue.complete(&seed.id).unwrap();
                     state.building.remove(&key);
+                    drop(state);
+                    assert_eq!(super::super::layer_state_of::layer_state_of(&shared, &key.root, None),
+                        Ok(Some(LayerState::Waiting {
+                            message: format!("an earlier build of {} is under way", key.root),
+                        })), "{name}");
                 }
                 let next_try = match shared.lock().holds[&key].phase {
                     HoldPhase::Foreign { next_try } => next_try,
