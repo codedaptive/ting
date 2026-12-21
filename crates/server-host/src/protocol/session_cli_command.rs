@@ -69,7 +69,8 @@ impl Session {
         };
         let key = folder_key(picked.as_deref().unwrap_or(&request.start), request.folder.as_deref());
         let index_root = match picked {
-            Some(root) if !no_wait => held_root(&self.engine, root, key.as_deref()),
+            Some(root) if !no_wait => held_root(&self.engine, root, key.as_deref())
+                .map_err(|message| (ErrorCode::InvalidParams, message, None))?,
             Some(root) => root,
             None => request.start.clone(),
         };
@@ -140,7 +141,7 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
     }
 }
 
-fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
-    let _ = seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready, false);
-    index_root
+fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> Result<PathBuf, String> {
+    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready, false)?;
+    Ok(index_root)
 }
