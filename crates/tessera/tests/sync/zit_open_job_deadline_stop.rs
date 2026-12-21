@@ -8,7 +8,9 @@ use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
 use ::builder::{BuilderRequest, BuilderService, BuilderTimings, QueueClock};
 use ::host_lock::fault_log::{Fault, FaultLog, FaultReason};
 use ::repo_state::GitVcs;
-use ::store::{location::{database_path, database_path_in}, IndexCompletion, LayeredStore, Store};
+use ::resolve::synthesis::SYNTHESIS_PENDING_KEY;
+use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
+use ::store::{location::{database_path, database_path_in}, CountReads, IndexCompletion, LayeredStore, Store};
 
 use crate::builder_service_support::{options, JobLines};
 use crate::support::{git, temp_tree, write};
@@ -56,7 +58,7 @@ fn zit_open_job_past_its_deadline_stops_within_the_grace() {
         write(&layer, &format!("src/added{n}.rs"), &format!("pub fn added{n}() {{}}\n"));
     }
     write(&layer, "src/base.rs", "pub fn changed() {}\n");
-    open_stops_at_deadline(&base, &layer, &state, true);
+    open_stops_at_deadline(&base, &layer, &state, true, 0);
 }
 
 #[test]
@@ -79,16 +81,17 @@ fn zit_open_job_stops_during_parked_rust_requeue() {
     let index_options = ::index::IndexOptions { git: Some(&vcs), ..Default::default() };
     assert!(::index::index_repo(&base, &store, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
     let parked = store.failed_references_with_full_name(&["missing_fixture_call"]).unwrap();
-    assert!(parked.len() >= 30_000, "expected at least 30,000 parked calls, got {}", parked.len());
+    let parked_total = parked.len();
+    assert!(parked_total >= 30_000, "expected at least 30,000 parked calls, got {parked_total}");
     assert!(parked.iter().all(|(reference, _)| reference.language == Some(::shared::Language::Rust)));
     drop(parked);
     store.close().unwrap();
     git(&base, &["worktree", "add", "-q", "--detach", layer.to_str().unwrap(), "HEAD"]);
     write(&layer, "Cargo.toml", &format!("{manifest}\n[dependencies]\n"));
-    open_stops_at_deadline(&base, &layer, &state, false);
+    open_stops_at_deadline(&base, &layer, &state, false, parked_total);
 }
 
-fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_deadline: bool) {
+fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_deadline: bool, parked_total: usize) {
     let vcs = GitVcs::default();
     let (send, _messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
@@ -129,21 +132,29 @@ fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_de
     register_project_over(&state, &layer, &RegisterOptions {
         base: Some(base.to_str().unwrap().into()), kind: Some(ProjectKind::Overlay), ..Default::default()
     }, &vcs).unwrap();
+    if !gate_until_deadline {
+        let reader = Store::open_reader(&database_path_in(base, None)).unwrap();
+        let overlay = LayeredStore::create(&database_path_in(layer, None), Box::new(reader)).unwrap();
+        assert_eq!(overlay.own_metadata(SYNTHESIS_PENDING_KEY).unwrap(), None);
+    }
     service.handle(BuilderRequest::Ensure { id: 1, project_path: root.into(), anchor_root: None, folder: None });
     let mut saw_incomplete = gate_until_deadline;
     if !gate_until_deadline {
         let until = Instant::now() + Duration::from_secs(10);
+        let mut saw_requeue = false;
         while Instant::now() < until {
             let base_reader = Store::open_reader(&database_path_in(base, None)).unwrap();
             if let Ok(reader) = LayeredStore::open_reader(&database_path_in(layer, None), Box::new(base_reader)) {
-                if reader.own_completion().ok() == Some(IndexCompletion::Incomplete) {
-                    saw_incomplete = true;
+                saw_incomplete |= reader.own_completion().ok() == Some(IndexCompletion::Incomplete);
+                if reader.own_metadata(SYNTHESIS_PENDING_KEY).ok().flatten().as_deref() == Some("1") {
+                    clock.0.get_or_init(Instant::now);
+                    saw_requeue = true;
                     break;
                 }
             }
             std::thread::sleep(Duration::from_millis(5));
         }
-        clock.0.get_or_init(Instant::now);
+        assert!(saw_requeue, "layer requeue did not begin");
     }
     let stopped = deadline.recv_timeout(Duration::from_secs(10));
     let completed = end.recv_timeout(Duration::from_secs(20));
@@ -161,4 +172,107 @@ fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_de
     assert!(line.contains(&format!(" job end open {root} failed: open job stopped at its deadline of 100 ms (CCTING_CATCH_UP_DEADLINE_MS)")), "{line}");
     assert!(deadline_exit.is_none(), "{deadline_exit:?}; job lines: {:?}", jobs.all());
     assert!(finished.duration_since(stopped) < grace, "open ended {:?} after the deadline stop, grace {grace:?}", finished.duration_since(stopped));
+    if !gate_until_deadline {
+        let next = open_layer_store(base, layer);
+        let rust_pending = next
+            .pending_references_after(0, 100_000, None)
+            .unwrap()
+            .into_iter()
+            .filter(|reference| reference.language == Some(::shared::Language::Rust))
+            .count();
+        assert!(rust_pending > 0, "the stopped requeue left no Rust pending references");
+        assert!(rust_pending < parked_total, "the stopped requeue completed all {parked_total} parked references");
+        let fresh = fresh_layer_store(base, layer, state);
+        assert_ne!(
+            next.own_metadata(MODULE_CONFIG_METADATA_KEY).unwrap(),
+            fresh.own_metadata(MODULE_CONFIG_METADATA_KEY).unwrap(),
+        );
+        let options = ::index::IndexOptions { git: Some(&vcs), ..Default::default() };
+        let result = ::index::overlay::sync_current_overlay(&next, &vcs, layer, None, &options, None).unwrap();
+        assert!(result.success, "{result:?}");
+        assert_eq!(next.own_completion().unwrap(), IndexCompletion::Complete);
+        assert_eq!(
+            next.own_metadata(MODULE_CONFIG_METADATA_KEY).unwrap(),
+            fresh.own_metadata(MODULE_CONFIG_METADATA_KEY).unwrap(),
+        );
+        assert_eq!(layer_answers(&next), layer_answers(&fresh));
+    }
+}
+
+fn open_layer_store(base: &Path, layer: &Path) -> Store {
+    LayeredStore::open(
+        &database_path_in(layer, None),
+        Box::new(Store::open_reader(&database_path_in(base, None)).unwrap()),
+    )
+    .unwrap()
+    .into_store()
+}
+
+fn fresh_layer_store(base: &Path, layer: &Path, state: &Path) -> Store {
+    let fresh_layer = layer.parent().unwrap().join("fresh-layer");
+    git(base, &["worktree", "add", "-q", "--detach", fresh_layer.to_str().unwrap(), "HEAD"]);
+    write(&fresh_layer, "Cargo.toml", "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n");
+    let fresh_state = state.parent().unwrap().join("fresh-state");
+    let (send, _messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let service = BuilderService::start(options(&fresh_state, send, jobs.clone())).unwrap();
+    let vcs = GitVcs::default();
+    register_project_over(&fresh_state, &fresh_layer, &RegisterOptions {
+        base: Some(base.to_str().unwrap().into()), kind: Some(ProjectKind::Overlay), ..Default::default()
+    }, &vcs).unwrap();
+    let root = fresh_layer.to_str().unwrap();
+    service.handle(BuilderRequest::Ensure { id: 1, project_path: root.into(), anchor_root: None, folder: None });
+    assert!(jobs.wait_ended_ok("open", root), "{:?}", jobs.all());
+    service.stop(Duration::from_secs(30));
+    open_layer_store(base, &fresh_layer)
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct LayerAnswers {
+    nodes: usize,
+    edges: usize,
+    pending: Vec<String>,
+    failed: Vec<String>,
+    bound: Vec<String>,
+}
+
+fn layer_answers(store: &Store) -> LayerAnswers {
+    let counts = store.counts().unwrap();
+    let mut pending = store
+        .pending_references_after(0, 100_000, None)
+        .unwrap()
+        .into_iter()
+        .filter(|reference| reference.language == Some(::shared::Language::Rust))
+        .map(reference_key)
+        .collect::<Vec<_>>();
+    let mut failed = store
+        .failed_references_with_full_name(&["missing_fixture_call"])
+        .unwrap()
+        .into_iter()
+        .filter(|(reference, _)| reference.language == Some(::shared::Language::Rust))
+        .map(|(reference, _)| reference_key(reference))
+        .collect::<Vec<_>>();
+    let node_ids = store
+        .all_files()
+        .unwrap()
+        .into_iter()
+        .flat_map(|file| store.nodes_by_file(&file.path).unwrap())
+        .filter(|node| node.language == ::shared::Language::Rust)
+        .map(|node| node.id)
+        .collect::<Vec<_>>();
+    let ids = node_ids.iter().map(String::as_str).collect::<Vec<_>>();
+    let mut bound = store
+        .edges_out_of(&ids, &[])
+        .unwrap()
+        .into_iter()
+        .map(|edge| format!("{edge:?}"))
+        .collect::<Vec<_>>();
+    pending.sort();
+    failed.sort();
+    bound.sort();
+    LayerAnswers { nodes: counts.nodes, edges: counts.edges, pending, failed, bound }
+}
+
+fn reference_key(reference: ::shared::UnresolvedReference) -> String {
+    format!("{:?}", ::shared::UnresolvedReference { row_id: None, ..reference })
 }
