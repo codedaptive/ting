@@ -29,6 +29,7 @@ mod extract_one;
 mod extract_one_with;
 mod file_bundle;
 mod file_outcome;
+mod fill_pending_search_counts;
 mod finish_index_build;
 mod flush_bundles;
 mod framework_reference;
@@ -101,7 +102,8 @@ pub use index_repo_with_memory::index_repo_with_memory;
 pub use cold_build_slots::COLD_BUILD_SLOTS;
 pub use cold_reservations::ColdReservations;
 pub use {
-    extract_one::extract_one, file_bundle::FileBundle, file_outcome::FileOutcome, index_options::IndexOptions,
+    extract_one::extract_one, file_bundle::FileBundle, file_outcome::FileOutcome,
+    fill_pending_search_counts::fill_pending_search_counts, index_options::IndexOptions,
     index_phase::IndexPhase, index_progress::IndexProgress, index_repo::index_repo, index_result::IndexResult,
     index_state_value::index_state_value, index_timings::IndexTimings, kernel_error_entry::kernel_error_entry,
     new_index_result::new_index_result, now_ms::now_ms, resolution_outcome::ResolutionOutcome,
@@ -157,6 +159,8 @@ mod extract_one_tests;
 mod extract_one_with_tests;
 #[cfg(test)]
 mod finish_index_build_tests;
+#[cfg(test)]
+mod fill_pending_search_counts_tests;
 #[cfg(test)]
 mod flush_bundles_tests;
 #[cfg(test)]
