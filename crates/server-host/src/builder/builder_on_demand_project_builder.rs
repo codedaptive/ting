@@ -220,6 +220,7 @@ fn slot(builder: &BuilderOnDemand) -> MutexGuard<'_, BuilderSlot> {
 fn layer_state(value: ::builder::LayerState) -> LayerState {
     match value {
         ::builder::LayerState::Queued => LayerState::Queued,
+        ::builder::LayerState::Waiting { message } => LayerState::Waiting { message },
         ::builder::LayerState::Running => LayerState::Running,
         ::builder::LayerState::Failed { message } => LayerState::Failed { message },
         ::builder::LayerState::Built => LayerState::Built,

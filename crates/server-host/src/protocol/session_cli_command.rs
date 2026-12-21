@@ -129,7 +129,9 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
         }
     }
     let reads = (state, place, late);
-    let report_layer = matches!(reads.0, Some(LayerState::Queued | LayerState::Running | LayerState::Failed { .. }));
+    let report_layer = matches!(reads.0,
+        Some(LayerState::Queued | LayerState::Waiting { .. } | LayerState::Running | LayerState::Failed { .. })
+    );
     match picked {
         CliRoot::Building(root) if report_layer || !reads.2.is_empty() => (CliRoot::Ready(root), reads),
         CliRoot::Building(root) if is_older_format(reads.0.as_ref(), reads.1.as_ref()) => (CliRoot::Ready(root), reads),

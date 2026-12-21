@@ -214,6 +214,8 @@ mod without_builder {
             (&index.path, None, false, none, Some("None Some(Running) []")),
             (&index.path, failed.clone(), false, none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued) []")),
             (&layer.path, Some(LayerState::Queued), false, none, Some("Some(Queued) Some(Queued { jobs_ahead: 2, cold_builds_ahead: 0 }) []")),
+            (&layer.path, Some(LayerState::Waiting { message: "the index of /r is being closed".into() }), false, none,
+                Some("Some(Waiting { message: \"the index of /r is being closed\" }) Some(NotQueued) []")),
             (&layer.path, Some(LayerState::Running), false, none, Some("Some(Running) Some(Running) []")),
             (&layer.path, Some(LayerState::Built), false, none, None),
             (&layer.path, Some(LayerState::Built), false, &["--json"], None),
@@ -227,7 +229,7 @@ mod without_builder {
             let (_keep, gate) = mpsc::channel();
             let place = match state {
                 Some(LayerState::Built | LayerState::Queued) => QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 },
-                Some(LayerState::Failed { .. }) => QueuePlace::NotQueued,
+                Some(LayerState::Failed { .. } | LayerState::Waiting { .. }) => QueuePlace::NotQueued,
                 _ => QueuePlace::Running,
             };
             let builder = Arc::new(Blocked { late, state, place: Some(place), calls: AtomicUsize::new(0), gate: Mutex::new(gate) });
