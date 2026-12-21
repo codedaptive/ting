@@ -39,10 +39,8 @@ fn zit_grep_limit_and_full_hit_count() {
             assert_eq!((output.status.code(), err.as_str()), (Some(0), ""), "{args:?}: {out}");
             if json {
                 let value: serde_json::Value = serde_json::from_str(&out).unwrap();
-                assert_eq!(value["allHits"], 301, "{args:?}");
                 assert_eq!(value["totalHits"], hits, "{args:?}");
                 assert_eq!(value["truncated"]["hits"], if truncated { 1 } else { 0 }, "{args:?}");
-                assert!(out.find("\"truncated\"").unwrap() < out.find("\"allHits\"").unwrap(), "{args:?}");
             } else {
                 assert!(out.lines().next().unwrap().contains(&format!(" — {hits} hits ")), "{args:?}: {out}");
                 assert_eq!(out.lines().filter(|line| line.starts_with("  L")).count(), hits, "{args:?}");

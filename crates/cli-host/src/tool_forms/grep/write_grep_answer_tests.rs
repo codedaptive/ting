@@ -48,7 +48,7 @@ fn one_hit() -> GrepResult {
 
 const HITS: &str = "\"needle\" — 1 hits in 1 symbols across 1 files (searched 1 indexed files)\n\nsrc/a.ts (module level) · 0 in-edges\n  L3: needle\n";
 const NOTE: &str = "no hits for \"needle\" in 1 indexed files. The pattern may be too specific — retry with a bare symbol name or short substring (drop the receiver, full signature, and regex anchors). All indexed code was searched; use a raw grep only for unindexed files (docs, configs, brand-new files)";
-const RESULT: &str = "{\n  \"pattern\": \"needle\",\n  \"filesSearched\": 1,\n  \"totalHits\": 0,\n  \"groups\": [],\n  \"truncated\": {\n    \"files\": 0,\n    \"hits\": 0\n  },\n  \"allHits\": 0";
+const RESULT: &str = "{\n  \"pattern\": \"needle\",\n  \"filesSearched\": 1,\n  \"totalHits\": 0,\n  \"groups\": [],\n  \"truncated\": {\n    \"files\": 0,\n    \"hits\": 0\n  }";
 const INDEX: &str = "  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"rev\",\n      \"writes\": 2\n    }\n  ]";
 const MISSING: &str = "May be missing edges: the index's last build or sync did not finish";
 const UNFINISHED: &str = "  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish\"\n      }\n    ]\n  }";
@@ -82,8 +82,7 @@ fn zut_write_grep_answer() {
   "truncated": {
     "files": 0,
     "hits": 1
-  },
-  "allHits": 2"#;
+  }"#;
     let rows = [
         ("cut hits", StateRead::Read { value: Ok(cut.clone()), states: state() }, vec![], false, false, (0, format!("{cut_text}\nIndex: rev write 2\n"), "".into())),
         ("cut json", StateRead::Read { value: Ok(cut), states: state() }, vec![], true, false, (0, format!("{cut_json},\n{INDEX}\n}}\n"), "".into())),

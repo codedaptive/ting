@@ -32,7 +32,7 @@ pub(crate) fn write_grep_answer(
             states,
         } if json => {
             let answer = OneStateAnswer::Answer {
-                body: result_json(&result),
+                body: grep_result_json(&result),
                 tail: String::new(),
                 completeness: None,
                 used: Vec::new(),
@@ -105,19 +105,6 @@ fn text_hits(result: &GrepResult) -> String {
         }
     }
     text
-}
-
-fn result_json(result: &GrepResult) -> String {
-    let mut body = grep_result_json(result);
-    let truncated = format!(
-        "\"truncated\": {{\n    \"files\": {},\n    \"hits\": {}\n  }}",
-        result.truncated.files, result.truncated.hits
-    );
-    if let Some(start) = body.find(&truncated) {
-        let all = result.total_hits + result.truncated.hits;
-        body.insert_str(start + truncated.len(), &format!(",\n  \"allHits\": {all}"));
-    }
-    body
 }
 
 /// The completeness line of `states` (none from a complete index), the `Stale:` lines of `stale` (none when it is

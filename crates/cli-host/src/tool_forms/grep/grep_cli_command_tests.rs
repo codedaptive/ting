@@ -142,8 +142,7 @@ mod integration {
         let opts = GrepOptions { in_prefix: Some("src".into()), ..Default::default() };
         let result = grep_index(&p.open(), "TOKEN", &opts).unwrap();
         assert!(result.total_hits > 0);
-        let all = format!("\n  }},\n  \"allHits\": {}", result.total_hits + result.truncated.hits);
-        let body = grep_result_json(&result).replacen("\n  }", &all, 1);
+        let body = grep_result_json(&result);
         let folder = serde_json::to_string(&p.root().to_string_lossy()).unwrap();
         let writes = layer_writes(&p);
         let expected = format!("{},\n  \"indexState\": [\n    {{\n      \"folder\": {folder},\n      \"revision\": null,\n      \"writes\": {writes}\n    }}\n  ],\n  \"staleFiles\": [\n    \"src/app.ts\"\n  ]\n}}\n", body.trim_end_matches('}').trim_end());
