@@ -41,8 +41,55 @@ fn zit_gone_overlay_open_reports_layer_failure() {
     assert_eq!(reply["ok"], true, "{reply}");
     assert_eq!(reply["result"]["state"], "failed", "{reply}");
     assert_eq!(reply["result"]["message"], format!("{} is gone", rec.root), "{reply}");
+    assert!(!f.root.exists());
     wire.close();
     serving.join().unwrap();
+}
+
+mod zit_ensure_of_gone_folder_fails_naming_it_and_creates_nothing {
+    use super::*;
+
+    fn run(kind: Option<ProjectKind>) {
+        let f = Fixture::new("ensure-gone-folder");
+        let path = match kind {
+            Some(ProjectKind::Overlay) => {
+                register_project_over(&f.state, &f.root, &RegisterOptions {
+                    base: Some(f.main.to_string_lossy().into_owned()),
+                    kind: Some(ProjectKind::Overlay),
+                    ..Default::default()
+                }, &GitVcs::default()).unwrap();
+                std::fs::remove_dir_all(&f.root).unwrap();
+                f.root.clone()
+            }
+            Some(ProjectKind::Index) => {
+                f.register(false, None);
+                std::fs::remove_dir_all(&f.root).unwrap();
+                f.root.clone()
+            }
+            None => f.main.parent().unwrap().join("never-existed"),
+        };
+        let path_text = path.to_str().unwrap();
+        let (mut wire, _, serving) = in_process(&f.state);
+        let reply = wire.request("ensure", json!({"projectPath": path_text}));
+        assert_eq!(reply["ok"], false, "{reply}");
+        assert!(reply["error"].as_str().is_some_and(|error| error.contains(&format!("{path_text} is gone"))), "{reply}");
+        assert!(!path.exists(), "{} was created", path.display());
+        assert!(!path.join(".ccting").exists(), ".ccting was created at {}", path.display());
+        wire.close();
+        serving.join().unwrap();
+    }
+
+    macro_rules! cases {
+        ($($name:ident: $kind:expr),+ $(,)?) => {
+            $(#[test] fn $name() { run($kind); })+
+        };
+    }
+
+    cases! {
+        registered_overlay: Some(ProjectKind::Overlay),
+        registered_index: Some(ProjectKind::Index),
+        never_existed: None,
+    }
 }
 
 #[test]
