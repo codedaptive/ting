@@ -16,6 +16,7 @@ mod name_substring_index;
 mod reader_lock;
 mod replace_edges_stop;
 mod requeue_by_language_stop;
+mod resolution_edges_in_files;
 mod round_trip;
 mod row_id_migration;
 mod rows;
