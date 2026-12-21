@@ -84,14 +84,47 @@ fn queued_gone_base(stack: bool) {
     assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&failed_line) || gone_job(line))), "{:?}", jobs.all());
     assert!(jobs.all().iter().any(|line| line.ends_with(&failed_line)), "{:?}", jobs.all());
     assert!(!jobs.all().iter().any(|line| gone_job(line)), "{:?}", jobs.all());
+    assert!(!base.exists(), "gone base was recreated after open failure");
     assert!(wait_until(|| request(&service, &messages, layer_state(root))["state"] == "failed"));
     let status = request(&service, &messages, layer_state(root));
     assert_eq!(status["message"], format!("{gone} is gone"));
-    let answer = reply(&service, &messages, ensure(root));
-    assert_eq!(answer["ok"], false, "{answer}");
-    assert!(answer["error"].as_str().unwrap().contains(&format!("{gone} is gone")), "{answer}");
-    let queue = service.queue_state();
-    assert!(!queue.waiting.iter().chain(&queue.running).any(|job| job.root == root || job.root == gone), "{queue:?}");
+    let starts = |lines: &[String]| lines.iter().filter(|line| {
+        line.contains(" job start ") && (line.ends_with(root) || line.ends_with(gone))
+    }).count();
+    let open_starts = |lines: &[String]| lines.iter().filter(|line| line.ends_with(&format!(" job start open {root}"))).count();
+    let database = ::store::location::database_path(&layer);
+    let cases = [
+        ("Ensure", ensure(root), false),
+        ("Index", BuilderRequest::Index { id: 1, root: root.into(), folder: None, quiet: false }, false),
+        ("Init", BuilderRequest::Init { id: 1, root: root.into(), folder: None }, false),
+        ("CatchUpLayer", BuilderRequest::CatchUpLayer { id: 1, root: root.into(), timeout_ms: 1000, folder: None }, false),
+        ("CatchUpStart", BuilderRequest::CatchUpStart { id: 1, root: root.into(), folder: None }, false),
+        ("Sync", BuilderRequest::Sync { id: 1, root: root.into(), folder: None }, false),
+        ("SyncPaths", BuilderRequest::SyncPaths { id: 1, root: root.into(), paths: vec!["file.rs".into()], folder: None }, false),
+        ("SessionStart", BuilderRequest::SessionStart { id: 1, project_path: root.into(), folder: None }, true),
+    ];
+    for (name, call, nothing) in cases {
+        let before = jobs.all();
+        let database_existed = database.exists();
+        let answer = reply(&service, &messages, call);
+        if nothing {
+            assert_eq!(answer["ok"], true, "{name}: {answer}");
+            assert_eq!(answer["result"], serde_json::json!({"kind": "nothing"}), "{name}: {answer}");
+        } else {
+            assert_eq!(answer["ok"], false, "{name}: {answer}");
+            assert!(answer["error"].as_str().is_some_and(|error| error.contains(&format!("{gone} is gone"))), "{name}: {answer}");
+        }
+        request(&service, &messages, layer_state(root));
+        let after = jobs.all();
+        assert_eq!(open_starts(&after), open_starts(&before), "{name}: {after:?}");
+        assert_eq!(starts(&after), starts(&before), "{name}: {after:?}");
+        let queue = service.queue_state();
+        assert!(!queue.waiting.iter().chain(&queue.running).any(|job| job.root == root || job.root == gone), "{name}: {queue:?}");
+        let after_queue = jobs.all();
+        assert_eq!(starts(&after_queue), starts(&before), "{name}: {after_queue:?}");
+        assert!(!base.exists(), "{name}: gone base was recreated");
+        assert_eq!(database.exists(), database_existed, "{name}: layer database existence changed");
+    }
     assert!(!jobs.all().iter().any(|line| gone_job(line)), "{:?}", jobs.all());
     assert_eq!(project_layer_of(&state, &layer).unwrap().kind, ProjectKind::Overlay);
     assert!(layer.is_dir());
@@ -136,6 +169,7 @@ fn zit_waiting_layer_fails_when_base_disappears() {
     releases[0].send(()).unwrap();
     let failed_line = format!(" job end open {root} failed: {gone} is gone");
     assert!(wait_for(|| jobs.all().iter().any(|line| line.ends_with(&failed_line))), "{:?}", jobs.all());
+    assert!(!base.exists(), "gone base was recreated after open failure");
     let queue = service.queue_state();
     assert!(!queue.waiting.iter().any(|job| job.kind == JobKind::Open && job.root == root), "{queue:?}");
     assert_eq!(request(&service, &messages, layer_state(root))["state"], "failed");
