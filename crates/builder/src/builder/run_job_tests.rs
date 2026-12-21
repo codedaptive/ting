@@ -1,5 +1,5 @@
 // codechi:test rit
-use super::builder_test_support::idle_shared;
+use super::builder_test_support::{idle_shared, repo};
 use super::run_job::run_job;
 use super::StepOutcome;
 use crate::JobKind;
@@ -25,10 +25,12 @@ fn the_kinds_of_later_features_are_not_available_yet() {
 #[test]
 fn a_sync_of_a_root_not_held_is_refused_and_an_open_of_one_does_nothing() {
     let (shared, _) = idle_shared("run-job-unheld");
-    let job = |kind| QueuedJob { id: "x".into(), kind, root: "/r".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 };
+    let dir = repo("run-job-unheld-root");
+    let root = dir.to_string_lossy().into_owned();
+    let job = |kind| QueuedJob { id: "x".into(), kind, root: root.clone(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 };
     assert_eq!(
         run_job(&shared, &job(JobKind::Sync)),
-        Err(WatchSyncError::Failed("/r was released by the index builder".into()))
+        Err(WatchSyncError::Failed(format!("{root} was released by the index builder")))
     );
     assert_eq!(run_job(&shared, &job(JobKind::Open)), Ok(None));
 }
