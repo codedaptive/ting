@@ -552,7 +552,11 @@ fn zit_register_cancels_queued_cold_build_before_base_runner_is_free() {
     ::index::discard_project_index(&database_path(&f.root)).unwrap();
     write(&f.root, "a.rs", "pub fn queued_marker() {}\n");
     let gate = f.tree.root.join("gate");
-    let guard = gated_client(&f, &gate);
+    let mut options = client_options(&f.state, LIMIT);
+    options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
+    options.envs.push(("CCTING_BUILDER_PROCESS_TEST_JOB_GATE".into(), gate.clone().into()));
+    options.envs.push(("CCTING_LAYER_JOBS".into(), "1".into()));
+    let guard = TestClient::start(options);
     let client = guard.client.as_ref().unwrap();
     std::thread::scope(|scope| {
         let _release = ReleaseGate(gate.clone());
