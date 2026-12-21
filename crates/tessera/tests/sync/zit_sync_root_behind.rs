@@ -1,3 +1,5 @@
+// codechi:test zit
+
 use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
 use ::builder::EnsureOutcome;
 use ::index::{index_repo, NoSearchSink, INDEXED_AT_COMMIT_KEY, SCOPE_DIGEST_KEY};
@@ -85,17 +87,27 @@ fn zit_sync_root_behind_head_records_head(name: &str, case: Case) {
     }
 }
 
-macro_rules! row {
-    ($name:ident, $case:expr) => {
-        #[test]
-        fn $name() {
-            zit_sync_root_behind_head_records_head(stringify!($name), $case);
-        }
-    };
+#[test]
+fn zit_sync_root_behind_plain() {
+    zit_sync_root_behind_head_records_head("zit_sync_root_behind_plain", Case::Plain);
 }
 
-row!(zit_sync_root_behind_plain, Case::Plain);
-row!(zit_sync_root_behind_overlay, Case::Overlay);
-row!(zit_sync_root_behind_old_scope, Case::OldScope);
-row!(zit_sync_root_behind_incomplete, Case::Incomplete);
-row!(zit_sync_root_behind_replaced, Case::Replaced);
+#[test]
+fn zit_sync_root_behind_overlay() {
+    zit_sync_root_behind_head_records_head("zit_sync_root_behind_overlay", Case::Overlay);
+}
+
+#[test]
+fn zit_sync_root_behind_old_scope() {
+    zit_sync_root_behind_head_records_head("zit_sync_root_behind_old_scope", Case::OldScope);
+}
+
+#[test]
+fn zit_sync_root_behind_incomplete() {
+    zit_sync_root_behind_head_records_head("zit_sync_root_behind_incomplete", Case::Incomplete);
+}
+
+#[test]
+fn zit_sync_root_behind_replaced() {
+    zit_sync_root_behind_head_records_head("zit_sync_root_behind_replaced", Case::Replaced);
+}
