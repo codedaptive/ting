@@ -11,8 +11,9 @@ use super::{
     sync_scope::SyncScope, sync_synthesis_due::sync_synthesis_due,
 };
 use crate::{
-    begin_git_index_state, elapsed_ms, new_index_result, notify_search, pool_shape, rebuild_search,
-    resolve_scoped_step, IndexPhase, IndexProgress, ResolutionOutcome, SyncResult,
+    begin_git_index_state, elapsed_ms, fill_pending_search_counts, new_index_result, notify_search,
+    pool_shape, rebuild_search, resolve_scoped_step, IndexPhase, IndexProgress, ResolutionOutcome,
+    SyncResult,
 };
 use ::resolve::synthesis::{refresh_synthesis, SYNTHESIS_PENDING_KEY};
 use ::resolve_base::store_context::StoreContext;
@@ -186,6 +187,9 @@ pub(super) fn run_sync(
     let owed = git.is_some_and(|(_, snapshot)| snapshot.clear);
     let stamp_due = result.success && mark.is_set();
     result.warnings.extend(if mark.resumes() && result.success {
+        if !is_overlay_layer(run.store)? {
+            fill_pending_search_counts(run.store)?;
+        }
         rebuild_search(run.store, search)
     } else {
         notify_search(run.store, search, &written, &result.removed, stamp_due)

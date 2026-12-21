@@ -48,11 +48,7 @@ pub(super) fn link_extraction(
                     };
                     link_after_write(store, root, options, fresh, indexed_at, result, progress, &mut write_first)
                 };
-                if cancelled {
-                    linked
-                } else {
-                    linked.and_then(|()| fill_pending_search_counts(store).map(|_| ()))
-                }
+                linked.and_then(|()| fill_unless_cancelled(store, cancelled))
             });
             linked?;
             warning
@@ -63,15 +59,18 @@ pub(super) fn link_extraction(
             }
             let (linked, warning) = rebuild_search_beside(store, search, progress, phase, |progress| {
                 link_and_prune(store, root, options, fresh, indexed_at, result, progress);
-                if cancelled {
-                    Ok(())
-                } else {
-                    fill_pending_search_counts(store).map(|_| ())
-                }
+                fill_unless_cancelled(store, cancelled)
             });
             linked?;
             warning
         }
     };
     Ok(warning)
+}
+
+fn fill_unless_cancelled(store: &Store, cancelled: bool) -> Result<(), StoreError> {
+    if cancelled {
+        return Ok(());
+    }
+    fill_pending_search_counts(store).map(|_| ())
 }
