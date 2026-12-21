@@ -13,9 +13,6 @@ impl LayeredStore {
         files: &[String],
         stop: Option<&AtomicBool>,
     ) -> Result<StopOutcome<(usize, BTreeSet<String>)>, StoreError> {
-        if files.is_empty() {
-            return Ok(StopOutcome { value: (0, BTreeSet::new()), stopped: false });
-        }
         if self.copy_listed_parked_base_references(
             |shadow| visible_parked_references(shadow, || self.base.failed_references_in_files_unpaired(files)),
             stop,
