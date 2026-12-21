@@ -20,6 +20,7 @@ mod workspace_dependencies_tests;
 mod rust_project_crates;
 mod rust_use_can_reach;
 mod workspace_crate_map;
+mod workspace_member_dirs;
 
 pub(crate) use cargo_workspace_crate_map::cargo_workspace_crate_map;
 pub(crate) use rust_crate_dir_of::rust_crate_dir_of;
@@ -51,3 +52,5 @@ mod rust_project_crates_tests;
 mod rust_use_can_reach_tests;
 #[cfg(test)]
 mod workspace_crate_map_tests;
+#[cfg(test)]
+mod workspace_member_dirs_tests;
