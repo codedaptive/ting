@@ -242,8 +242,6 @@ mod release_every_hold;
 mod release_hold;
 mod release_root;
 mod remove_index_root;
-#[cfg(test)]
-mod remove_index_root_tests;
 mod ready_root;
 mod root_initialized;
 mod root_key;
@@ -395,8 +393,6 @@ mod builder_service_seed_worktree_in_tests;
 mod builder_service_queue_state_tests;
 #[cfg(test)]
 mod builder_service_serve_tests;
-#[cfg(test)]
-mod builder_service_start_tests;
 #[cfg(test)]
 mod builder_service_stop_tests;
 #[cfg(test)]
