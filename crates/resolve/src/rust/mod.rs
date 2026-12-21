@@ -35,6 +35,7 @@ mod rust_memo;
 mod rust_memo_clear;
 pub(crate) use rust_cx::RustCx;
 pub(crate) use rust_lines_of::rust_lines_of;
+pub use cargo::rust_files_reached_by_manifests;
 pub use cargo::workspace_crate_map;
 pub use rust_memo::RustMemo;
 #[cfg(test)]
