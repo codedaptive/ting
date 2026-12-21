@@ -196,6 +196,9 @@ mod queue_at_session_start;
 mod queue_at_session_start_tests;
 mod queue_catch_up;
 mod queue_empty;
+mod queue_follow_up_sync;
+#[cfg(test)]
+mod queue_follow_up_sync_tests;
 mod queue_place_of;
 mod queue_places_due;
 mod send_queue_places;
