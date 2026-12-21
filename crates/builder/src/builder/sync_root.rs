@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use super::await_job::await_job;
+use super::gone_layer_failure::gone_layer_failure;
 use super::hold_key::HoldKey;
 use super::lock_unavailable::lock_unavailable;
 use super::service_shared::ServiceShared;
@@ -14,6 +15,9 @@ use ::watch_sync::WatchSyncError;
 
 pub(super) fn sync_root(shared: &ServiceShared, root: &str, folder: Option<&str>) -> Result<SyncResult, WatchSyncError> {
     let key = HoldKey::of(Path::new(root), folder);
+    if let Some(message) = gone_layer_failure(shared, &key) {
+        return Err(WatchSyncError::Failed(message));
+    }
     let mut checked_generation = None;
     let mut state = shared.lock();
     let generation = loop {

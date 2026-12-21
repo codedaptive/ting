@@ -3,6 +3,7 @@ use std::path::Path;
 use super::await_init_under_way::await_init_under_way;
 use super::claim_init_root::claim_init_root;
 use super::cold_init::cold_init;
+use super::gone_layer_failure::gone_layer_failure;
 use super::hold_key::HoldKey;
 use super::init_claim::InitClaim;
 use super::init_from_sibling::init_from_sibling;
@@ -28,6 +29,9 @@ pub(super) fn init_root(
         return Err(WatchSyncError::Failed(format!("{} is gone", root.display())));
     }
     let key = HoldKey::of(&root, folder);
+    if let Some(message) = gone_layer_failure(shared, &key) {
+        return Err(WatchSyncError::Failed(message));
+    }
     let mut try_seed = true;
     loop {
         let db = database_path_in(&root, index_folder(key.folder.as_deref()).as_deref());

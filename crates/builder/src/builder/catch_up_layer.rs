@@ -3,6 +3,7 @@ use std::time::{Duration, Instant};
 
 use super::await_job_until::await_job_until;
 use super::await_registered_job::DEADLINE_PASSED;
+use super::gone_layer_failure::gone_layer_failure;
 use super::hold_key::HoldKey;
 use super::queue_catch_up::queue_catch_up;
 use super::service_shared::ServiceShared;
@@ -21,6 +22,9 @@ pub(super) fn catch_up_layer(
 ) -> Result<CatchUpOutcome, WatchSyncError> {
     let deadline = Instant::now().checked_add(timeout);
     let key = HoldKey::of(Path::new(root), folder);
+    if let Some(message) = gone_layer_failure(shared, &key) {
+        return Err(WatchSyncError::Failed(message));
+    }
     let mut state = shared.lock();
     let mut checked_generation = None;
     let generation = loop {
