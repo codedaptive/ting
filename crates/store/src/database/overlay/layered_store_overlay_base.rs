@@ -22,6 +22,10 @@ impl LayerDepth for LayeredStore {
 }
 
 impl FailedReferencesBase for LayeredStore {
+    fn failed_references_in_files_unpaired(&self, files: &[String]) -> Result<Vec<UnresolvedReference>, StoreError> {
+        self.layered_failed_references_in_files_unpaired(files)
+    }
+
     fn failed_references_by_tail_unpaired(&self, tails: &[&str]) -> Result<Vec<UnresolvedReference>, StoreError> {
         self.layered_failed_references_by_tail_unpaired(tails)
     }
