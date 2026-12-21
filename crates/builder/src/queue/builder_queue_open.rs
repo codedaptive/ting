@@ -49,7 +49,7 @@ impl BuilderQueue {
             bases: Default::default(),
             repos: Default::default(),
             runners: Default::default(),
-            layer_jobs: 2,
+            layer_jobs: super::layer_jobs_from_env::DEFAULT_LAYER_JOBS,
             joined: Default::default(),
             absorbed_by: Default::default(),
             waiting: Vec::new(),

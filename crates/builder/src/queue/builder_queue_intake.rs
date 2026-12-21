@@ -35,13 +35,15 @@ impl BuilderQueue {
         };
         let id = target.id.clone();
         self.absorbed_by.insert(job.id.clone(), id.clone());
-        if job.kind == JobKind::WatchSync {
-            if let Some(paths) = merged_paths(&target.paths, &job.paths) {
-                if let Some(waiting) = self.waiting.iter_mut().find(|item| item.id == id) {
+        if let Some(waiting) = self.waiting.iter_mut().find(|item| item.id == id) {
+            waiting.not_before_ms = waiting.not_before_ms.max(job.not_before_ms);
+            waiting.attempt = waiting.attempt.max(job.attempt);
+            if job.kind == JobKind::WatchSync {
+                if let Some(paths) = merged_paths(&waiting.paths, &job.paths) {
                     waiting.paths = paths;
+                    self.joined.entry(id).or_default().push(job.id);
+                    return Ok(());
                 }
-                self.joined.entry(id).or_default().push(job.id);
-                return Ok(());
             }
         }
         self.retire(&job.id, ObservationStatus::Done)

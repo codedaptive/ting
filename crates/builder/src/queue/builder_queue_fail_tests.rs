@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use queuekit::QueueBackend;
 
 use super::queue_test_support::open_queue;
@@ -44,6 +44,7 @@ fn a_retry_follows_the_waiting_catch_up_on_its_layer() {
     let waiting = queue.state().waiting;
     assert_eq!(waiting.len(), 1);
     assert_eq!((&waiting[0].id, waiting[0].kind), (&next, JobKind::CatchUp));
+    assert_eq!((waiting[0].not_before_ms, waiting[0].attempt), (2_000, 1));
 }
 
 #[test]

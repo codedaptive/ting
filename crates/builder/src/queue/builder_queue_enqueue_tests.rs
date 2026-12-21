@@ -1,5 +1,6 @@
 // codechi:test zit
-use queuekit::QueueBackend;
+use persistence_kit::TypedValue;
+use queuekit::{ObservationStatus, QueueBackend, QUEUE_KIT_TABLE_NAME};
 
 use super::queue_test_support::open_queue;
 use super::{JobKind, QueuedJob};
@@ -82,6 +83,11 @@ fn watch_syncs_join_claimed_rows_and_retire_them_with_the_job() {
                 queue.complete(&a).unwrap();
             } else {
                 assert_eq!(queue.fail(&a, &::watch_sync::WatchSyncError::Failed("failed".into())), Ok(None));
+                let rows = queue.starts.query(QUEUE_KIT_TABLE_NAME, None, &[], None, None).unwrap();
+                assert_eq!(rows.len(), 2);
+                for row in rows {
+                    assert_eq!(row.values["signal_status"], TypedValue::Text(ObservationStatus::Blocked.raw().into()));
+                }
             }
         }
         assert!(queue.kit.backend().in_flight().unwrap().is_empty(), "{action} reopen={reopen}");

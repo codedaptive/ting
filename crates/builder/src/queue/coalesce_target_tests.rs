@@ -1,11 +1,15 @@
-// codechi:test zit
+// codechi:test zut
 use super::coalesce_target::coalesce_target;
 use super::queue_test_support::job;
-use super::{JobKind, QueuedJob, MAINTENANCE_ROOT};
+use super::{JobKind, QueuedJob};
 
 #[test]
 fn same_work_on_the_same_layer_coalesces() {
-    for kind in [JobKind::Sync, JobKind::WatchSync, JobKind::CatchUp, JobKind::ColdBuild, JobKind::Seed, JobKind::Open, JobKind::Recover, JobKind::Teardown, JobKind::Housekeeping] {
+    for kind in [
+        JobKind::Sync, JobKind::WatchSync, JobKind::CatchUp, JobKind::ColdBuild, JobKind::Seed,
+        JobKind::Open, JobKind::Recover, JobKind::Teardown, JobKind::Housekeeping,
+        JobKind::MaintainCleanUp, JobKind::MaintainTruncateWal, JobKind::MaintainRemoveGone, JobKind::MaintainPins,
+    ] {
         let waiting = [QueuedJob {
             folder: Some("index".into()),
             paths: vec!["old".into()],
@@ -21,13 +25,5 @@ fn same_work_on_the_same_layer_coalesces() {
         ] {
             assert_eq!(coalesce_target(&waiting, &candidate).map(|j| j.id.as_str()), expected, "{kind:?}: {label}");
         }
-    }
-}
-
-#[test]
-fn a_maintenance_job_never_coalesces_even_with_its_own_kind_on_its_root() {
-    for kind in [JobKind::MaintainCleanUp, JobKind::MaintainTruncateWal, JobKind::MaintainRemoveGone, JobKind::MaintainPins] {
-        let waiting = [job("m", kind, MAINTENANCE_ROOT)];
-        assert!(coalesce_target(&waiting, &waiting[0]).is_none(), "{kind:?}");
     }
 }

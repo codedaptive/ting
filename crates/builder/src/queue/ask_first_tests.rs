@@ -28,7 +28,7 @@ fn layers(count: usize) -> Vec<QueuedJob> {
 }
 
 #[test]
-fn an_asked_join_runs_next_behind_137_registered_layers() {
+fn an_asked_join_runs_next_on_its_own_layer_beside_137_other_layers() {
     let mut waiting = layers(137);
     waiting.push(job("join", Open, "/join"));
     let at = stamps(&waiting);
