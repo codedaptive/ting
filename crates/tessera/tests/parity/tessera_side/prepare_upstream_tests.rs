@@ -71,6 +71,36 @@ fn a_second_run_does_not_call_npm_again() {
 }
 
 #[test]
+fn an_old_install_without_the_committed_lock_is_reinstalled() {
+    let cases = [("missing lock", None), ("different lock", Some("{}\n"))];
+    let mut failed = Vec::new();
+    for (label, lock) in cases {
+        let result = std::panic::catch_unwind(|| {
+            let root = new_root("upstream-old-lock");
+            root.write("work/upstream/.parity-installed", "1.6.7\n");
+            root.write("fake/npm.log", "");
+            if let Some(lock) = lock {
+                root.write("work/upstream/package-lock.json", lock);
+            }
+            let run = prepare(&root, &[]);
+            assert_eq!(run.code, 0, "{label}: {}{}", run.stdout, run.stderr);
+            assert_eq!(root.read("fake/npm.log").lines().filter(|line| *line == "ci").count(), 1, "{label}");
+            assert_eq!(
+                fs::read(root.path.join("work/upstream/package-lock.json")).unwrap(),
+                fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/upstream/package-lock.json")).unwrap(),
+                "{label}"
+            );
+            assert_eq!(root.read("work/upstream/.parity-installed"), "1.6.7\n", "{label}");
+        });
+        eprintln!("{label}: {}", if result.is_ok() { "passed" } else { "failed" });
+        if result.is_err() {
+            failed.push(label);
+        }
+    }
+    assert!(failed.is_empty(), "failed cases: {failed:?}");
+}
+
+#[test]
 fn a_failed_or_wrong_install_exits_1_without_a_marker() {
     let cases = [
         (Some(("fail", "")), &[][..], "npm ERR! fake failure"),

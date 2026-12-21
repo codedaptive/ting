@@ -1,8 +1,17 @@
-// codechi:test zit
+// codechi:test zut
 use crate::scorecard::{answer_entries, ReturnedEntry};
 
 #[test]
 fn zut_answer_entries() {
+    let fuzzy = serde_json::json!({"confidence":0.6,"resolvedBy":"fuzzy"});
+    let callers = |kind: &str, metadata: &serde_json::Value| {
+        serde_json::json!({"definitions":[{
+            "definition":{"id":"q","name":"query","kind":"function","filePath":"q.rs","startLine":1},
+            "callers":[{"id":"a","name":"alpha","kind":"function","filePath":"a.rs","startLine":2}],
+            "edges":[{"source":"a","target":"q","kind":kind,"metadata":metadata}]
+        }]})
+        .to_string()
+    };
     let mut failed = Vec::new();
     for (case, answer, id, text, want) in [
         (
@@ -60,10 +69,52 @@ fn zut_answer_entries() {
             vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.8), name_only: false }],
         ),
         (
-            "imports are not name-only",
+            "cross-file exact-match imports are name-only",
+            "callers", "query",
+            callers("imports", &serde_json::json!({"confidence":0.8,"resolvedBy":"exact-match"})).as_str(),
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.8), name_only: true }],
+        ),
+        (
+            "same-file exact-match imports are name-only",
+            "callers", "query",
+            r#"{"definitions":[{"definition":{"id":"q","name":"query","kind":"function","filePath":"a.rs","startLine":1},"callers":[{"id":"a","name":"alpha","kind":"function","filePath":"a.rs","startLine":2}],"edges":[{"source":"a","target":"q","kind":"imports","metadata":{"confidence":0.8,"resolvedBy":"exact-match"}}]}]}"#,
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.8), name_only: true }],
+        ),
+        (
+            "fuzzy references are name-only",
+            "callers", "query",
+            callers("references", &fuzzy).as_str(),
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.6), name_only: true }],
+        ),
+        (
+            "contains are not name-only",
+            "callers", "query",
+            callers("contains", &fuzzy).as_str(),
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.6), name_only: false }],
+        ),
+        (
+            "fuzzy imports are name-only",
             "callers", "query",
             r#"{"targets":[{"id":"q","name":"query","kind":"function","filePath":"q.rs","startLine":1}],"callers":[{"name":"alpha","kind":"function","filePath":"a.rs","startLine":2},{"name":"decoy","kind":"function","filePath":"decoy.rs","startLine":99}],"definitions":[{"edges":[{"source":"a","target":"q","kind":"imports","metadata":{"confidence":0.6,"resolvedBy":"fuzzy"}}],"definition":{"id":"q","name":"query","kind":"function","filePath":"q.rs","startLine":1},"roots":["q"],"callers":[{"id":"a","name":"alpha","kind":"function","filePath":"a.rs","startLine":2}]}]}"#,
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.6), name_only: true }],
+        ),
+        (
+            "fuzzy exports are not name-only",
+            "callers", "query",
+            callers("exports", &fuzzy).as_str(),
             vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.6), name_only: false }],
+        ),
+        (
+            "cross-file function-ref references are name-only",
+            "callers", "query",
+            callers("references", &serde_json::json!({"resolvedBy":"function-ref"})).as_str(),
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: None, name_only: true }],
+        ),
+        (
+            "same-file function-ref references are not name-only",
+            "callers", "query",
+            r#"{"definitions":[{"definition":{"id":"q","name":"query","kind":"function","filePath":"a.rs","startLine":1},"callers":[{"id":"a","name":"alpha","kind":"function","filePath":"a.rs","startLine":2}],"edges":[{"source":"a","target":"q","kind":"references","metadata":{"resolvedBy":"function-ref"}}]}]}"#,
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: None, name_only: false }],
         ),
         (
             "entry marks override edge marks",

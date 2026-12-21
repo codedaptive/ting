@@ -1,6 +1,3 @@
-//! The entries one tool's answer returns, read the way the CLI writes them in JSON (`query -j` for
-//! def, `callers -j`, `callees -j` and `impact -j` for callers, callees and reach), with each
-//! entry's confidence and name-only mark (server spec rules 49 and 50).
 use std::collections::HashMap;
 
 use serde_json::{Map, Value};
@@ -9,24 +6,10 @@ use tool_support::queries_shared::is_candidate_edge;
 
 use crate::answer_json::answer_json;
 use crate::scorecard::json_returned_entries;
+use crate::scorecard::node_files;
 use crate::scorecard::text_returned_entries;
 use crate::scorecard::ReturnedEntry;
 
-/// The entries of `text`, the answer `answer` (`def`, `callers`, `callees` or `reach`) about `id`,
-/// in array order. A non-JSON answer is read by text_returned_entries. `def` keeps the `node` of
-/// each search hit named exactly `id` (the hits are a top-level array, or an object's `results`);
-/// the others keep the objects of every
-/// `definitions[].callers`, `.callees` or `.affected` array, in definitions order then array order
-/// with every occurrence kept (the top-level union arrays carry no `id`, so no edge could be joined
-/// to them). `reach` leaves out each `definitions[]` element's own definition (`definition.id`),
-/// unless it calls itself, and leaves out another target (`targets[].id`) unless that element has
-/// an edge from it. Objects of kind `file` are left out: labels name symbols. Symbol, file and
-/// line are read by json_returned_entries. An entry's own `confidence` and `nameOnly` win (rule
-/// 49); otherwise they come from an edge of the same `definitions[]` element's `edges` (by `source`
-/// for callers and reach, `target` for callees) with the highest `metadata.confidence`: that
-/// confidence, and
-/// name-only when the edge is a `calls` edge that is_candidate_edge reads as bound by name alone
-/// (rule 50). Edges of other definitions are never joined to it.
 pub fn answer_entries(answer: &str, id: &str, text: &str) -> Vec<ReturnedEntry> {
     let Some(json) = answer_json(text) else {
         return text_returned_entries(text);
@@ -38,8 +21,7 @@ pub fn answer_entries(answer: &str, id: &str, text: &str) -> Vec<ReturnedEntry> 
         "reach" => (reach_objects(&json), "source"),
         _ => (Vec::new(), ""),
     };
-    let mut files = HashMap::new();
-    collect_files(&json, &mut files);
+    let files = node_files(&json);
     occurrences
         .into_iter()
         .filter(|(object, _)| object.get("kind").and_then(Value::as_str) != Some("file"))
@@ -119,23 +101,6 @@ fn reach_kept(object: &Map<String, Value>, definition: Option<&Value>, targets: 
         .any(|edge| edge.get("source") == Some(id) && (!own || edge.get("target") == Some(id)))
 }
 
-/// The `filePath` of every object with an `id`, anywhere in the answer.
-fn collect_files<'a>(value: &'a Value, out: &mut HashMap<&'a str, &'a str>) {
-    match value {
-        Value::Object(map) => {
-            if let (Some(id), Some(file)) = (
-                map.get("id").and_then(Value::as_str),
-                map.get("filePath").and_then(Value::as_str),
-            ) {
-                out.entry(id).or_insert(file);
-            }
-            map.values().for_each(|child| collect_files(child, out));
-        }
-        Value::Array(items) => items.iter().for_each(|item| collect_files(item, out)),
-        _ => {}
-    }
-}
-
 fn entry(
     object: &Map<String, Value>,
     definition: Option<&Value>,
@@ -187,11 +152,17 @@ fn name_only(edge: &Map<String, Value>, files: &HashMap<&str, &str>) -> bool {
             .and_then(Value::as_str)
             .and_then(|id| files.get(id).copied())
     };
-    edge.get("kind").and_then(Value::as_str) == Some("calls")
-        && is_candidate_edge(
-            EdgeKind::Calls,
-            edge.get("metadata").and_then(Value::as_object),
-            file("source"),
-            file("target"),
-        )
+    let Some(kind) = edge
+        .get("kind")
+        .and_then(Value::as_str)
+        .and_then(|text| text.parse::<EdgeKind>().ok())
+    else {
+        return false;
+    };
+    is_candidate_edge(
+        kind,
+        edge.get("metadata").and_then(Value::as_object),
+        file("source"),
+        file("target"),
+    )
 }

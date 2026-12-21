@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 //! `tool/fork.sh stop` against a fake fork whose server and builder are real local processes. The stop must end the
 //! run-owned server and builder itself: a `daemon --stop` that answers success stops nothing, so a stop is proven only
 //! when both are seen gone. A process a pid file names but the run does not own is left running.
@@ -309,13 +309,15 @@ fn cleanup_fork_stop_rejects_an_unknown_node_identity_without_signalling_it() {
 
 #[test]
 fn cleanup_fork_stop_accepts_pid_files_naming_processes_already_gone() {
-    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("cleanup-fork-stale");
     let (_fork, state, env) = fork_setup(&root.path);
-    let gone = spawn_detached(&root.path, &["true"], &env);
-    assert!(wait_until(5, || !is_alive(gone)), "pid {gone} did not exit");
-    write_pid_file(&state, "server", gone);
-    write_pid_file(&state, "builder", gone);
-    let stop = run_sh(&adapter(), &["fork", "stop"], &env);
+    let zombie = spawn_detached(&root.path, &["true"], &env);
+    let reaped = spawn_detached_reaped(&root.path, &["true"], &env);
+    for gone in [zombie, reaped] {
+        assert!(wait_until(5, || !is_alive(gone)), "pid {gone} did not exit");
+    }
+    write_pid_file(&state, "server", zombie);
+    write_pid_file(&state, "builder", reaped);
+    let stop = run_sh(&adapter(), &test_clock_stop_args().each_ref().map(String::as_str), &env);
     assert_eq!(stop.code, 0, "fork.sh stop failed: {}", stop.stderr);
 }

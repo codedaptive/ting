@@ -57,13 +57,12 @@ pub fn judge_empty_answer(answer: &DoneAnswer) -> Option<RuleVerdict> {
     Some(RuleVerdict { rule: 47, answer: answer.id.clone(), line, outcome, owner: empty_owner(answer).to_string() })
 }
 
-/// Where the answer's words for what it searched are written.
 fn empty_owner(answer: &DoneAnswer) -> &'static str {
     match (answer.tool.as_str(), answer.cli) {
         ("orphans", _) => "tools crates/tool-orphans/src/render/text_report.rs:18",
         ("affected", _) => "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:123",
         (_, true) => "server crates/cli-nav/src/nav_commands/graph/not_found_line.rs:16",
         ("impact", false) => "tools crates/tool-nav/src/handlers/impact/impact_parts.rs:39",
-        _ => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:53",
+        _ => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:57",
     }
 }

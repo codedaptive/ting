@@ -6,10 +6,9 @@ use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Where the words of each reason are written.
 const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_details.rs:15";
-/// Where a JSON reason's `kind` is written.
-const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:27";
+const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/completeness_json.rs:10";
 
-const CUT_SHAPES: &str = r"^(- … \+[0-9.]+ more \(pass `limit` to widen\)|> Showing [0-9.]+ of [0-9]+ callers; pass limit: ([0-9]+ to show all|100 for the most \(the CLI --limit [0-9]+ shows all\))\.|> Showing [0-9.]+ of [0-9]+ callees; pass `limit` \(up to 100\) to widen\.|Showing [0-9]+ of [0-9]+; pass --limit [0-9]+ to widen\.)$";
+const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.)$";
 
 /// One reason as the answer gives it: its JSON `kind` (None in text, which prints only the words) and its words.
 type Reason = (Option<String>, String);
@@ -40,7 +39,7 @@ pub fn judge_reasons(answer: &DoneAnswer) -> Option<RuleVerdict> {
     let (outcome, owner, line) = match (bad, cut) {
         (Some((Some(kind), words)), _) => (RuleOutcome::Fail(format!("reason {kind}: `{words}` is not its kind's words")), KIND_OWNER, line),
         (Some((None, words)), _) => (RuleOutcome::Fail(format!("`{words}` is no rule 46 reason with what it applies to")), WORDS_OWNER, line),
-        (None, Some(at)) if !given_cut => (RuleOutcome::Fail("cut short, but no cut-short reason".into()), cut_owner(answer), at),
+        (None, Some(at)) if !given_cut => (RuleOutcome::Fail("cut short, but no cut-short reason".into()), cut_owner(answer, at.is_some()), at),
         (None, _) => (RuleOutcome::Pass, WORDS_OWNER, line),
     };
     Some(RuleVerdict { rule: 46, answer: answer.id.clone(), line, outcome, owner: owner.to_string() })
@@ -75,12 +74,13 @@ fn cut_line(answer: &DoneAnswer) -> Option<usize> {
     Some(offset + at + 1)
 }
 
-/// Where the answer decides whether its limit or depth cut it short.
-fn cut_owner(answer: &DoneAnswer) -> &'static str {
-    match (answer.tool.as_str(), answer.cli) {
-        ("callers", true) => "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98",
-        ("callers", false) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:80",
-        ("impact", _) => "tools crates/tool-nav/src/handlers/impact/impact_completeness.rs:24",
+fn cut_owner(answer: &DoneAnswer, text_cut: bool) -> &'static str {
+    match (answer.tool.as_str(), answer.cli, text_cut) {
+        ("impact", _, _) => "tools crates/tool-nav/src/handlers/impact/impact_completeness.rs:24",
+        (_, true, true) => "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs:144",
+        ("callers", true, false) => "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98",
+        ("callers", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:87",
+        ("callees", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:86",
         _ => "tools crates/tool-support/src/completeness/reason_details.rs:26",
     }
 }
