@@ -11,6 +11,7 @@ use super::graph_build::GraphBuild;
 use ::resolve_base::cargo_manifest::ManifestDependency;
 use super::rust_crate_graph::RustCrateGraph;
 use ::resolve_base::cargo_manifest::rust_manifest_dependencies;
+use super::workspace_dependencies::workspace_dependencies;
 use crate::rust::RustCx;
 
 /// Each crate's directory → itself and every crate it reaches through `[dependencies]`, transitively.
@@ -55,12 +56,6 @@ fn read_dependencies(cx: RustCx, dir: &str, inherited: &BTreeMap<String, Manifes
     }
 }
 
-/// The project's crates (the fork's `rustCrateGraph`): the root package, the workspace's members and the path
-/// dependencies they name, and which of them each depends on. A dependency is found by its `path` (its own or, for
-/// `workspace = true`, the workspace's), so a renamed key or a crate outside the members still lands; without one, by
-/// its package name. Each crate is named by its crate name (the `[lib]` name when set, else the package name with `-`
-/// as `_`), and a dependent's `keys` hold the name its code writes for each project crate it depends on. Read once
-/// per memo.
 pub(crate) fn rust_crate_graph_of(cx: RustCx) -> Arc<RustCrateGraph> {
     if let Some(hit) = cx.memo.graph.get("") {
         return hit;
@@ -72,11 +67,7 @@ pub(crate) fn rust_crate_graph_of(cx: RustCx) -> Arc<RustCrateGraph> {
         add_crate(cx, if dir == "." { "" } else { dir }, &mut build);
     }
     let root_manifest = cx.ctx.read_file("Cargo.toml").unwrap_or_default();
-    let inherited: BTreeMap<String, ManifestDependency> = rust_manifest_dependencies(&root_manifest)
-        .into_iter()
-        .filter(|d| d.kind == DependencyKind::Workspace)
-        .map(|d| (d.key.clone(), d))
-        .collect();
+    let inherited = workspace_dependencies(&root_manifest);
     let mut i = 0;
     while i < build.queue.len() {
         let dir = build.queue[i].clone();
