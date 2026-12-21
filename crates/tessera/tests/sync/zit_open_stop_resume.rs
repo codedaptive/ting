@@ -87,11 +87,15 @@ fn reader(fx: &Fixture) -> Box<Store> {
 }
 
 fn stop_phase(fx: &Fixture, vcs: &GitVcs) -> (Store, Vec<String>) {
+    let db = database_path(&fx.folder);
     let cancel = AtomicBool::new(false);
-    let (layer, stopped) = catch_up_overlay(&database_path(&fx.folder), reader(fx), vcs, &fx.folder, false,
+    let (layer, stopped) = catch_up_overlay(&db, reader(fx), vcs, &fx.folder, false,
         &options(vcs), &mut |progress| {
-            if progress.phase == IndexPhase::Resolving && progress.current >= 1 {
-                cancel.store(true, Ordering::SeqCst);
+            if progress.phase == IndexPhase::Resolving && progress.current >= 1 && !cancel.load(Ordering::SeqCst) {
+                let now = LayeredStore::open_reader(&db, reader(fx)).unwrap().into_store();
+                if !answers(&now, true).is_empty() {
+                    cancel.store(true, Ordering::SeqCst);
+                }
             }
         }, Some(&cancel)).unwrap();
     let stopped = stopped.unwrap();
