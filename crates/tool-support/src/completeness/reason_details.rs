@@ -18,6 +18,7 @@ pub fn reason_details(kind: ReasonKind, count: usize, names: &[&str]) -> Option<
             format!("{count} file{s} {verb} on disk from the index: {}", name_list(names))
         }
         ReasonKind::CutShort if named => format!("cut short by {}", names[0]),
+        ReasonKind::IncompleteIndex if counted && named => format!("the index's last build or sync did not finish in {}", name_list(names)),
         ReasonKind::IncompleteIndex if counted => "the index's last build or sync did not finish".to_string(),
         ReasonKind::NotRun if named => format!("query not run: {}", names[0]),
         _ => return None,

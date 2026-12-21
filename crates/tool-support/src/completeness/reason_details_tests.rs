@@ -4,7 +4,7 @@ use super::*;
 #[test]
 fn each_kind_gives_its_words_or_none_when_it_does_not_apply() {
     let seven = ["a", "b", "c", "d", "e", "f", "g"];
-    let rows: [(ReasonKind, usize, &[&str], Option<&str>); 27] = [
+    let rows: [(ReasonKind, usize, &[&str], Option<&str>); 29] = [
         (ReasonKind::Unresolved, 1, &["parse"], Some("1 unresolved reference named parse")),
         (ReasonKind::Unresolved, 3, &["parse", "run"], Some("3 unresolved references named parse, run")),
         (ReasonKind::Unresolved, 9, &seven, Some("9 unresolved references named a, b, c, d, e, +2 more")),
@@ -27,8 +27,10 @@ fn each_kind_gives_its_words_or_none_when_it_does_not_apply() {
         (ReasonKind::CutShort, 5, &["depth 2", "other"], Some("cut short by depth 2")),
         (ReasonKind::CutShort, 1, &[], None),
         (ReasonKind::IncompleteIndex, 1, &[], Some("the index's last build or sync did not finish")),
-        (ReasonKind::IncompleteIndex, 2, &["x"], Some("the index's last build or sync did not finish")),
+        (ReasonKind::IncompleteIndex, 2, &["x"], Some("the index's last build or sync did not finish in x")),
+        (ReasonKind::IncompleteIndex, 1, &seven, Some("the index's last build or sync did not finish in a, b, c, d, e, +2 more")),
         (ReasonKind::IncompleteIndex, 0, &[], None),
+        (ReasonKind::IncompleteIndex, 0, &["x"], None),
         (ReasonKind::NotRun, 0, &["search cannot run: x"], Some("query not run: search cannot run: x")),
         (ReasonKind::NotRun, 3, &["why", "other"], Some("query not run: why")),
         (ReasonKind::NotRun, 1, &[], None),
