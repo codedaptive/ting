@@ -10,7 +10,7 @@ fn fit_accounts_for_other_reservations_and_replaces_its_own() {
         ("own reservation not double counted", "a", 40, 100, true, 100),
         ("replace with smaller", "a", 20, 100, true, 80),
         ("too large removes own reservation", "b", 81, 100, false, 20),
-        ("failed request left no reservation", "c", 80, 100, true, 100),
+        ("fits the share freed by the refused request", "c", 80, 100, true, 100),
         ("available below other reservations", "a", 1, 79, false, 80),
     ] {
         assert_eq!(book.fit(id, estimate, available), expected, "{label}");
