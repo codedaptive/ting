@@ -395,11 +395,11 @@ fn validation_a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over(
     let f = Fixture::new("takeover");
     std::fs::create_dir_all(f.state()).unwrap();
     let meta = std::fs::metadata(f.state()).unwrap();
-    // This test process is alive, started long ago by the record, and answers no hello on the socket named.
+    let paths = ::server_host::daemon::ServerPaths::for_state_dir(&f.state()).unwrap();
     let stale = json!({
         "pid": std::process::id(),
         "version": env!("CARGO_PKG_VERSION"),
-        "socketPath": f.state().join("nothing.sock"),
+        "socketPath": paths.sockets[0],
         "startedAt": 1,
         "stateDir": f.state(),
         "stateId": format!("{}:{}", meta.dev(), meta.ino()),
