@@ -1,6 +1,7 @@
 mod fake_project;
 mod index_reader_opener;
 mod fake_project_handle;
+mod fenced;
 pub mod open_fake_project;
 mod open_project;
 mod open_project_is_idle_and_unused;
@@ -116,7 +117,7 @@ mod open_projects_release_tests;
 #[cfg(test)]
 mod open_projects_release_fenced_in_tests;
 #[cfg(test)]
-mod open_projects_release_holding_fenced_tests;
+mod open_projects_release_holding_fenced_zit_tests;
 #[cfg(test)]
 mod open_projects_release_in_tests;
 #[cfg(test)]

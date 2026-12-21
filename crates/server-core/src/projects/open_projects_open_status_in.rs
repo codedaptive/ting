@@ -1,4 +1,5 @@
-use super::open_projects_open_in::{fenced, SHUTTING_DOWN};
+use super::fenced::fenced;
+use super::open_projects_open_in::SHUTTING_DOWN;
 use super::project_id::ProjectId;
 use super::status_open::StatusOpen;
 use super::{folder_key, OpenProjects, ProjectHandle, ProjectTable};

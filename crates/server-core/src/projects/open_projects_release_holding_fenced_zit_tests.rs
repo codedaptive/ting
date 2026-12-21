@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::test_opener::{counting_opener, counting_opener_in, counting_status_opener, Counts};
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;
@@ -116,4 +116,42 @@ mod integration {
         assert!(result.is_err());
         assert!(table.open(&holder.path).is_ok());
     }
+}
+
+#[test]
+fn zit_file_fence_blocks_metadata_only_for_holders() {
+    let holder = TempDir::new("metadata-holder");
+    let other = TempDir::new("metadata-other");
+    let file = holder.path.join("shared.db");
+    let table = table(&Arc::new(Counts::default()))
+        .with_project_stack(Arc::new(|root, _| vec![root.join("shared.db")]))
+        .with_index_reader(Arc::new(|_, _| Err("stand-in".into())));
+    table.release_holding_fenced(&file, || {
+        for (root, blocked) in [(&holder.path, true), (&other.path, false)] {
+            assert_eq!(table.is_fenced_in(root, None), blocked, "{root:?}");
+            assert_eq!(table.open_index_reader_in(root, None).is_none(), blocked, "{root:?}");
+        }
+    });
+    assert!(!table.is_fenced_in(&holder.path, None));
+    assert!(table.open_index_reader_in(&holder.path, None).is_some());
+}
+
+#[test]
+fn zit_file_fence_finds_a_retired_status_reader_by_its_old_stack() {
+    let holder = TempDir::new("retired-holder");
+    let file = holder.path.join("shared.db");
+    let table = table(&Arc::new(Counts::default()))
+        .with_status_opener(counting_status_opener(Arc::new(Counts::default())))
+        .with_status_read_bound(Duration::ZERO)
+        .with_project_stack(Arc::new(|root, _| vec![root.join("shared.db")]));
+    let reader = table.open_status_in(&holder.path, None).unwrap().unwrap();
+    let table = table
+        .with_project_stamp(Arc::new(|_, _| "new".into()))
+        .with_project_stack(Arc::new(|_, _| Vec::new()));
+    drop(table.open_status_in(&holder.path, None).unwrap().unwrap());
+    assert_eq!(table.table.lock().unwrap().status_retired.len(), 1);
+    table.release_holding_fenced(&file, || {
+        assert!(table.table.lock().unwrap().status_retired.is_empty());
+    });
+    drop(reader);
 }

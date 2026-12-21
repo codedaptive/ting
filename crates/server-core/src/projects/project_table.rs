@@ -14,6 +14,6 @@ pub(super) struct ProjectTable {
     pub(super) status_opening: HashMap<ProjectId, bool>,
     pub(super) status: Vec<StatusOpen>,
     pub(super) releasing: Vec<ProjectId>,
-    pub(super) status_retired: Vec<(ProjectId, Weak<dyn ProjectHandle>)>,
+    pub(super) status_retired: Vec<(ProjectId, Vec<PathBuf>, Weak<dyn ProjectHandle>)>,
     pub(super) closed: bool,
 }

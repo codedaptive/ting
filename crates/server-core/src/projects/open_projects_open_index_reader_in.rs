@@ -10,6 +10,9 @@ impl OpenProjects {
         folder: Option<&str>,
     ) -> Option<Result<Box<dyn OverlayBase>, String>> {
         let open = self.index_reader.as_ref()?;
+        if self.is_fenced_in(root, folder) {
+            return None;
+        }
         Some(open(&canonical_with_missing_tail(root), folder))
     }
 }
