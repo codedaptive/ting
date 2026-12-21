@@ -46,6 +46,12 @@ macro_rules! old_format_case {
             assert_eq!(answer["result"]["kind"], "ready", "rule 56: {answer}");
             wire.close();
             serving.join().unwrap();
+            let rebuilt = Store::open_reader(&db).unwrap();
+            let totals = rebuilt.search_totals(&[]);
+            assert!(totals.is_ok(), "rebuilt index has unreadable search counts: {totals:?}");
+            let totals = totals.unwrap();
+            assert_eq!(totals.documents, u64::try_from(rebuilt.counts().unwrap().nodes).unwrap());
+            assert!(totals.tokens > 0);
         }
     };
 }
