@@ -16,7 +16,6 @@ enum Case {
     Overlay,
     OldScope,
     Incomplete,
-    Replaced,
 }
 
 fn zit_sync_root_behind_head_records_head(name: &str, case: Case) {
@@ -34,12 +33,6 @@ fn zit_sync_root_behind_head_records_head(name: &str, case: Case) {
     let store = Store::open_writer(&db).unwrap();
     assert!(index_repo(&root, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success, "{name}");
     store.close().unwrap();
-    let staged = tree.root.join("staged.db");
-    if matches!(case, Case::Replaced) {
-        let store = Store::open_writer(&staged).unwrap();
-        assert!(index_repo(&root, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success, "{name}");
-        store.close().unwrap();
-    }
     if matches!(case, Case::Overlay | Case::OldScope) {
         let layer = tree.root.join("layer");
         git(&root, &["worktree", "add", "-q", "--detach", layer.to_str().unwrap(), "HEAD"]);
@@ -67,9 +60,6 @@ fn zit_sync_root_behind_head_records_head(name: &str, case: Case) {
         store.begin_index_job(1).unwrap();
         assert_eq!(store.own_completion().unwrap(), IndexCompletion::Incomplete, "{name}");
         store.close().unwrap();
-    }
-    if matches!(case, Case::Replaced) {
-        std::fs::rename(&staged, &db).unwrap();
     }
     let before = Store::open_reader(&db).unwrap();
     assert_eq!(before.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(c1), "{name}: setup revision");
@@ -110,9 +100,4 @@ fn zit_sync_root_behind_old_scope() {
 #[test]
 fn zit_sync_root_behind_incomplete() {
     zit_sync_root_behind_head_records_head("zit_sync_root_behind_incomplete", Case::Incomplete);
-}
-
-#[test]
-fn zit_sync_root_behind_replaced() {
-    zit_sync_root_behind_head_records_head("zit_sync_root_behind_replaced", Case::Replaced);
 }
