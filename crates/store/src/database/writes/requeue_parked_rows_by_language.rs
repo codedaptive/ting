@@ -1,3 +1,4 @@
+use std::sync::atomic::AtomicBool;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use persistence_kit::{RowStore, StoragePredicate, TypedValue};
@@ -9,6 +10,7 @@ use crate::database::query::text_column::text_column;
 use crate::database::query::text_eq::text_eq;
 use crate::database::query::text_in_chunks::IN_CHUNK;
 use crate::database::writes::reference_ids_in::reference_ids_in;
+use crate::database::writes::StopOutcome;
 use crate::row::RowError;
 use crate::row::SqlValue;
 
@@ -16,17 +18,18 @@ pub(in crate::database) fn requeue_parked_rows_by_language(
     rows: &dyn RowStore,
     language: Language,
     segments: Option<&[&str]>,
-) -> Result<(usize, BTreeSet<String>), StoreError> {
+    stop: Option<&AtomicBool>,
+) -> Result<StopOutcome<(usize, BTreeSet<String>)>, StoreError> {
     let wanted = segments.map(|parts| parts.iter().copied().collect::<HashSet<_>>());
     let mut files = BTreeSet::new();
     if wanted.as_ref().is_some_and(HashSet::is_empty) {
-        return Ok((0, files));
+        return Ok(StopOutcome { value: (0, files), stopped: false });
     }
     let predicate = StoragePredicate::And(vec![
         text_eq("unresolved_refs", "status", "failed"),
         text_eq("unresolved_refs", "language", language.as_str()),
     ]);
-    let mut ids = Vec::new();
+    let mut matches = Vec::new();
     for row in projected(
         rows,
         "unresolved_refs",
@@ -50,16 +53,21 @@ pub(in crate::database) fn requeue_parked_rows_by_language(
                 }))
             }
         };
-        ids.push(id);
-        files.insert(text_column(&row, "file_path")?.to_owned());
+        matches.push((id, text_column(&row, "file_path")?.to_owned()));
     }
-    let values =
-        BTreeMap::from([("status".to_owned(), TypedValue::Text("pending".into()))]);
+    let values = BTreeMap::from([("status".to_owned(), TypedValue::Text("pending".into()))]);
     let mut changed = 0;
-    for chunk in ids.chunks(IN_CHUNK) {
+    let mut stopped = false;
+    for chunk in matches.chunks_mut(IN_CHUNK) {
+        if shared::stop_requested(stop) {
+            stopped = true;
+            break;
+        }
+        let ids: Vec<_> = chunk.iter().map(|(id, _)| *id).collect();
         changed += rows
-            .update("unresolved_refs", values.clone(), &reference_ids_in(chunk))
+            .update("unresolved_refs", values.clone(), &reference_ids_in(&ids))
             .map_err(StoreError::Kit)?;
+        files.extend(chunk.iter_mut().map(|(_, path)| std::mem::take(path)));
     }
-    Ok((changed, files))
+    Ok(StopOutcome { value: (changed, files), stopped })
 }
