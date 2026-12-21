@@ -110,10 +110,10 @@ fn resurrect_error_is_returned_and_nothing_else_runs() {
 }
 
 #[test]
-fn stop_skips_requeue_but_finishes_synthesis_for_reopened_files() {
+fn a_stop_before_resurrect_skips_the_reopen_and_a_later_stop_still_finishes_it() {
     for (at_entry, expected_log, expected_pending) in [
         (true, vec![], false),
-        (false, vec!["resurrect", "opens a.swift", "opens b.swift", "mark"], true),
+        (false, vec!["resurrect", "opens a.swift", "opens b.swift", "mark", "requeue"], true),
     ] {
         let log = RefCell::new(Vec::new());
         let marks = LoggedMarks { log: &log, opening: vec!["b.swift"], failing: None };

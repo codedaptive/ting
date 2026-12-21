@@ -15,8 +15,5 @@ pub(super) fn rebind_reopen(
     for file in resurrect()? {
         check_synthesis(marks, pending, &file, None)?;
     }
-    if stopped() {
-        return Ok(());
-    }
     requeue()
 }
