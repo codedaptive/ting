@@ -44,6 +44,7 @@ pub(super) fn module_config_step(
                 return Ok((true, None));
             }
         }
+        run.store.set_metadata(MODULE_CONFIG_METADATA_KEY, &now, run.indexed_at)?;
     }
     Ok((!changed.is_empty(), Some(now)))
 }
