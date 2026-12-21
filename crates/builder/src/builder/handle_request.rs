@@ -27,7 +27,7 @@ use super::service_shared::ServiceShared;
 use super::sync_paths_root::sync_paths_root;
 use super::sync_reply::sync_reply;
 use super::sync_root::sync_root;
-use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer};
+use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer, EnsureOutcome};
 use crate::folder::is_absent;
 use ::shared::git::canonical_path;
 use ::watch_sync::WatchSyncError;
@@ -58,12 +58,12 @@ fn project_key(shared: &ServiceShared, project_path: &str, folder: Option<&str>)
 fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Option<serde_json::Value>, WatchSyncError> {
     match request {
         BuilderRequest::Ensure { project_path, .. } if is_absent(&canonical_path(Path::new(&project_path))) => {
-            Err(WatchSyncError::Failed(format!("{project_path} is gone")))
+            Ok(serde_json::to_value(EnsureOutcome::Failed { message: format!("{project_path} is gone") }).ok())
         }
         BuilderRequest::Ensure { project_path, folder, .. } => {
             let key = project_key(shared, &project_path, folder.as_deref());
             if let Some(message) = gone_layer_failure(shared, &key) {
-                return Err(WatchSyncError::Failed(message));
+                return Ok(serde_json::to_value(EnsureOutcome::Failed { message }).ok());
             }
             Ok(serde_json::to_value(ensure_root(shared, &project_path, folder.as_deref())).ok())
         }
