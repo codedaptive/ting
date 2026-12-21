@@ -150,7 +150,7 @@ fn zit_queued_init_reports_place_before_answer() {
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
             if value["id"] == 3 {
-                assert_eq!((&value["result"]["place"], &value["result"]["jobsAhead"]), (&json!("queued"), &json!(0)));
+                assert_eq!(value["result"], json!({"place": "queued", "jobsAhead": 0, "coldBuildsAhead": 0}));
                 break;
             }
         }
