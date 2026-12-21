@@ -150,5 +150,6 @@ mod zit_old_format_overlay_rebuild;
 mod zit_open_job_deadline_stop;
 mod zit_overlay_build_requests;
 mod zit_overlay_holding_full_index;
+mod zit_open_stop_resume;
 mod zit_failed_hold_retry;
 mod zit_sync_waiting_overlay;
