@@ -26,6 +26,7 @@ fn rit_s124_install_rejects_existing_index_without_changing_its_files() {
     };
     let before = snapshot();
     let mut files = SeedFiles {
+        counts_filled: None,
         target: root.to_path_buf(), dir: dir.clone(), db,
         staged, gitignore: None, wal: None, staged_search: Vec::new(), installed_search: Vec::new(), cleaned: false,
     };
@@ -54,6 +55,7 @@ mod integration {
         let staged = data.join(format!("{DATABASE_FILENAME}.seed-1-00.tmp"));
         drop(Store::open_writer(&staged).unwrap());
         SeedFiles {
+            counts_filled: None,
             target: target.to_path_buf(),
             dir: data,
             db: database_path(target),

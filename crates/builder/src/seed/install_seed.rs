@@ -7,6 +7,7 @@ use ::search::search::corpus::search_sidecar_path;
 use host_lock::writer::WRITER_LOCK_FILE;
 
 use super::clean_up_seed_files::clean_up_seed_files;
+use super::restamp_seed_sidecar::restamp_seed_sidecar;
 use super::seed_files::SeedFiles;
 use super::side_file::side_file;
 use super::take_writer_lock::take_writer_lock;
@@ -31,24 +32,19 @@ pub(super) fn install_seed(files: &mut SeedFiles, folder: Option<&str>) -> Resul
     installed
 }
 
-/// Under the lock: never over a database, so two seeders of one worktree cannot both install and a reader never
-/// sees a half-written file. The sidecar goes in before the database, so a reader that sees the database sees the
-/// whole sidecar beside it.
 fn link_into_place(files: &mut SeedFiles) -> Result<String, SeedError> {
     if files.db.exists() {
         return Err(SeedError::TargetTaken(files.target.clone()));
     }
-    // Another seed's cleanup may have removed the `.gitignore` this one relied on.
     if let Some(own) = write_target_gitignore(&files.dir)? {
         files.gitignore = Some(own);
     }
     let nonce = stamp_seed_nonce(&files.staged)?;
-    // No database yet, so any WAL, shm or journal here is left from an earlier one; SQLite would replay a stale WAL
-    // into the new file.
     for suffix in SIDE_SUFFIXES {
         remove_if_present(&side_file(&files.db, suffix))?;
     }
     install_sidecar(files)?;
+    restamp_seed_sidecar(files);
     let wal = side_file(&files.db, "-wal");
     std::fs::OpenOptions::new().write(true).create_new(true).open(&wal)?;
     files.wal = OwnFile::read(&wal);
@@ -57,10 +53,8 @@ fn link_into_place(files: &mut SeedFiles) -> Result<String, SeedError> {
         Err(error) if error.kind() == ErrorKind::AlreadyExists => {
             return Err(SeedError::TargetTaken(files.target.clone()));
         }
-        // No hard links on this filesystem: the lock and the check above stand in for link's no-replace.
         Err(_) => std::fs::rename(&files.staged, &files.db)?,
     }
-    // One name only: a database with a second link reads as shared to the copied-lock checks (`IndexIdentity`).
     let _ = std::fs::remove_file(&files.staged);
     Ok(nonce)
 }
