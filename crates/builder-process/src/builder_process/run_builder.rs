@@ -4,7 +4,6 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use super::exit_idle::EXIT_IDLE;
-use super::exit_job_deadline::EXIT_JOB_DEADLINE;
 use super::idle_remaining::idle_remaining;
 use super::line_sender::line_sender;
 use super::listen_for_stop::listen_for_stop;
@@ -111,9 +110,6 @@ fn forward_events(
     };
     let poll = Duration::from_millis(50);
     loop {
-        if service.deadline_exit().is_some() {
-            return (Duration::ZERO, EXIT_JOB_DEADLINE);
-        }
         let left = inbox.remaining(service.is_idle(), Instant::now(), idle_exit, poll);
         if left == Some(Duration::ZERO) && service.is_idle() {
             return (Duration::ZERO, EXIT_IDLE);
