@@ -10,7 +10,7 @@ use super::root_initialized::root_initialized;
 use super::service_shared::ServiceShared;
 use super::sibling_init::SiblingInit;
 use super::{InitAnswer, REBUILD_IN_PROGRESS_MESSAGE};
-use crate::folder::index_folder;
+use crate::folder::{index_folder, is_absent};
 use crate::registry::{project_layer_of, ProjectKind};
 use ::shared::git::canonical_path;
 use ::store::location::database_path_in;
@@ -24,6 +24,9 @@ pub(super) fn init_root(
     request: u64,
 ) -> Result<InitAnswer, WatchSyncError> {
     let root = canonical_path(Path::new(root));
+    if is_absent(&root) {
+        return Err(WatchSyncError::Failed(format!("{} is gone", root.display())));
+    }
     let key = HoldKey::of(&root, folder);
     let mut try_seed = true;
     loop {
