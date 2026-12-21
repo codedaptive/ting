@@ -42,6 +42,7 @@ mod reference_kind;
 mod resurrect_ref_from_dropped_edge;
 pub mod sensitive_path;
 mod severity;
+mod stop_requested;
 mod unresolved_reference;
 mod unresolved_reference_default;
 pub mod utf16_prefix;
@@ -88,6 +89,7 @@ pub use sensitive_path::{
     validate_project_path_with_home,
 };
 pub use severity::Severity;
+pub use stop_requested::stop_requested;
 pub use unresolved_reference::UnresolvedReference;
 pub use utf16_prefix::utf16_prefix;
 pub use visibility::Visibility;
@@ -161,6 +163,8 @@ mod reference_kind_tests;
 mod resurrect_ref_from_dropped_edge_tests;
 #[cfg(test)]
 mod severity_tests;
+#[cfg(test)]
+mod stop_requested_tests;
 #[cfg(test)]
 mod string_enum_tests;
 #[cfg(test)]
