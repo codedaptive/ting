@@ -323,10 +323,14 @@ mod integration {
         let failed = Failed { message: "boom".into() };
         for (root, state, has_facts, build) in [
             (&index.path, Queued, true, json!({"state":"queued"})),
+            (&index.path, Waiting { message: "the index of /r is being closed".into() }, true,
+                json!({"state":"waiting","message":"the index of /r is being closed"})),
             (&index.path, Running, true, json!({"state":"running"})),
             (&index.path, Built, true, json!({"state":"built"})),
             (&index.path, failed.clone(), true, json!({"state":"failed","message":"boom"})),
             (&empty.path, Queued, false, json!({"state":"queued"})),
+            (&empty.path, Waiting { message: "the index of /r is being closed".into() }, false,
+                json!({"state":"waiting","message":"the index of /r is being closed"})),
             (&empty.path, Running, false, json!({"state":"running"})),
             (&empty.path, failed, false, json!({"state":"failed","message":"boom"})),
         ] {
@@ -336,13 +340,14 @@ mod integration {
             assert_eq!(report["initialized"], true);
             assert_eq!(report.get("fileCount").is_some(), has_facts);
             assert_eq!(report["layerBuild"], build);
-            if !has_facts || matches!(state, Failed { .. }) {
+            if !has_facts || matches!(state, Failed { .. } | Waiting { .. }) {
                 let text = answer_with_state(root, &[], None, Some(state.clone()), None, false);
                 assert_eq!(text.exit_code, 0, "{text:?}");
                 assert!(!text.stdout.contains("Not initialized"));
                 assert_eq!(text.stdout.contains("Index Statistics:"), has_facts);
                 let line = match state {
                     Queued => "Layer build: queued\n",
+                    Waiting { .. } => "[i] Layer build: waiting: the index of /r is being closed\n",
                     Running => "Layer build: building\n",
                     Failed { .. } => "[ERR] Layer build: failed: boom\n",
                     Built | OlderFormat => unreachable!(),

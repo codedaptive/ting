@@ -92,7 +92,7 @@ pub(super) fn report(
         return pending(Some((&LayerState::OlderFormat, None)));
     }
     let layer = call.layer_state.as_ref().filter(|state| {
-        matches!(state, LayerState::Queued | LayerState::Running | LayerState::Failed { .. })
+        matches!(state, LayerState::Queued | LayerState::Waiting { .. } | LayerState::Running | LayerState::Failed { .. })
     });
     let meta_path = root.clone();
     let meta_folder = call.request.folder.clone();

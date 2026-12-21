@@ -13,6 +13,7 @@ pub(super) fn render_layer_build(
 ) -> io::Result<()> {
     let (word, text) = match state {
         LayerState::Queued => ("queued", "queued"),
+        LayerState::Waiting { .. } => ("waiting", "waiting"),
         LayerState::Running => ("running", "building"),
         LayerState::Failed { .. } => ("failed", "failed"),
         LayerState::Built => ("built", "built"),
@@ -25,7 +26,7 @@ pub(super) fn render_layer_build(
     if json {
         let mut report: Value = serde_json::from_slice(out)?;
         report["layerBuild"] = json!({"state": word});
-        if let LayerState::Failed { message } = state {
+        if let LayerState::Waiting { message } | LayerState::Failed { message } = state {
             report["layerBuild"]["message"] = json!(message);
         }
         if let Some(n) = ahead {
@@ -33,6 +34,9 @@ pub(super) fn render_layer_build(
         }
         out.clear();
         return writeln!(out, "{report}");
+    }
+    if let LayerState::Waiting { message } = state {
+        return log_message(out, g, g.colors.blue, g.info, &format!("Layer build: {text}: {message}"));
     }
     if let LayerState::Failed { message } = state {
         return log_message(out, g, g.colors.red, g.err, &format!("Layer build: {text}: {message}"));
