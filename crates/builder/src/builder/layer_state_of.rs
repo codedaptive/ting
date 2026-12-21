@@ -18,6 +18,9 @@ pub(super) fn layer_state_of(
 ) -> Result<Option<LayerState>, WatchSyncError> {
     let key = HoldKey::of(Path::new(root), folder);
     let path = Path::new(&key.root);
+    if crate::folder::is_absent(path) {
+        return Ok(Some(LayerState::Failed { message: format!("{} is gone", key.root) }));
+    }
     let dir = &shared.options.state_dir;
     if !project_layer_of(dir, path).is_some_and(|layer| layer.kind == ProjectKind::Overlay) {
         return Err(WatchSyncError::Failed(format!("{root} is not registered as an overlay")));
