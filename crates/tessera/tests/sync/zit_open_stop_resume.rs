@@ -37,9 +37,15 @@ fn answers(store: &Store, failed_only: bool) -> Vec<String> {
     rows
 }
 
-fn add_worktree(base: &Path, folder: &Path) {
+const CARGO: &str = "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n";
+
+fn add_worktree(base: &Path, folder: &Path, cargo: bool) {
     git(base, &["worktree", "add", "-q", "--detach", folder.to_str().unwrap(), "HEAD"]);
-    write(folder, "tsconfig.json", CONFIG);
+    if cargo {
+        write(folder, "Cargo.toml", &format!("{CARGO}\n[dependencies]\nserde = \"1\"\n"));
+    } else {
+        write(folder, "tsconfig.json", CONFIG);
+    }
 }
 
 fn run_case(mode: &str) {
@@ -47,9 +53,15 @@ fn run_case(mode: &str) {
     let root = tree.root.join("base");
     let folder = tree.root.join("layer");
     let fresh_folder = tree.root.join("fresh");
-    write(&root, "package.json", "{}");
-    write(&root, "packages/a/logger.ts", "export class Logger { info() {} }\n");
-    write(&root, "src/use.ts", "import { Logger } from '@project/logger';\nexport function run() { ghostOne(); ghostTwo(); ghostThree(); ghostFour(); const logger = new Logger(); logger.info(); }\n");
+    let cargo = mode == "cargo";
+    if cargo {
+        write(&root, "Cargo.toml", CARGO);
+        write(&root, "src/lib.rs", "pub fn run() { ghost_one(); ghost_two(); ghost_three(); ghost_four(); }\n");
+    } else {
+        write(&root, "package.json", "{}");
+        write(&root, "packages/a/logger.ts", "export class Logger { info() {} }\n");
+        write(&root, "src/use.ts", "import { Logger } from '@project/logger';\nexport function run() { ghostOne(); ghostTwo(); ghostThree(); ghostFour(); const logger = new Logger(); logger.info(); }\n");
+    }
     git(&root, &["init", "-q"]);
     write(&root, ".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
     git(&root, &["add", "."]);
@@ -58,8 +70,8 @@ fn run_case(mode: &str) {
     let options = IndexOptions { git: Some(&vcs), resolve: true, resolve_batch: 1, threads: 1, parallel_resolve: false, ..IndexOptions::default() };
     let base = Store::open_writer(&database_path(&root)).unwrap();
     assert!(index_repo(&root, &base, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
-    add_worktree(&root, &folder);
-    add_worktree(&root, &fresh_folder);
+    add_worktree(&root, &folder, cargo);
+    add_worktree(&root, &fresh_folder, cargo);
     let state = tree.root.join("state");
     if mode == "open" {
         register_project_over(&state, &folder, &RegisterOptions {
@@ -109,13 +121,13 @@ fn run_case(mode: &str) {
         let mut observed = None;
         let (layer, result) = catch_up_overlay(&db, Box::new(Store::open_reader(base.path()).unwrap()),
             &vcs, &folder, false, &options, &mut |progress| {
-                if mode == "resume" && progress.phase == IndexPhase::Resolving && observed.is_none() {
+                if (mode == "resume" || cargo) && progress.phase == IndexPhase::Resolving && observed.is_none() {
                     let reader = LayeredStore::open_reader(&db, Box::new(Store::open_reader(base.path()).unwrap())).unwrap().into_store();
                     observed = Some(answers(&reader, true));
                 }
             }, None).unwrap();
         assert!(result.is_some_and(|r| r.success && !r.cancelled));
-        if mode == "resume" {
+        if mode == "resume" || cargo {
             let after_requeue = observed.expect("resume must report resolution");
             for reference in &failed {
                 assert!(after_requeue.contains(reference), "a settled failure was requeued: {reference}");
@@ -138,7 +150,12 @@ fn zit_stopped_layer_resumes_without_requeueing_settled_references() {
 }
 
 #[test]
-fn zit_stopped_layer_catches_up_after_base_moves() {
+fn zit_stopped_layer_with_its_own_cargo_toml_does_not_requeue_again() {
+    run_case("cargo");
+}
+
+#[test]
+fn zit_stopped_layer_rebuilt_after_base_moves_rereads_its_config() {
     run_case("moved");
 }
 
