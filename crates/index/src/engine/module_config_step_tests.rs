@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 
 use std::time::Instant;
 
@@ -30,12 +30,12 @@ mod integration {
     }
 
     #[test]
-    fn module_config_step_reports_a_moved_config_and_leaves_the_stored_snapshot_to_the_finish() {
+    fn module_config_step_reports_a_moved_config_and_records_its_snapshot_once_requeued() {
         const STORED: &str = r#"{"tsconfig.json":"absent"}"#;
         const TSCONFIG: &str = r#"{"compilerOptions":{"baseUrl":"."}}"#;
         #[rustfmt::skip]
         let rows: [(&str, bool, Option<&str>, Option<&str>, bool, bool); 5] = [
-            ("a config that appeared since the stamp: changed, snapshot kept",
+            ("a config that appeared since the stamp: changed, new snapshot recorded",
                 true, Some(STORED), Some(TSCONFIG), true, true),
             ("no config moved but the snapshot has new keys: unchanged, snapshot kept",
                 true, Some(STORED), None, false, false),
@@ -68,7 +68,11 @@ mod integration {
             assert_eq!(snapshot.is_some(), resolve, "{name}: the step's snapshot goes to the finish");
             assert_eq!(marks, usize::from(changed), "{name}: the mark is asked for before a reopen write only");
             assert_eq!(store.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref() == Some("1"), synthesis, "{name}");
-            assert_eq!(store.metadata(MODULE_CONFIG_METADATA_KEY).unwrap().as_deref(), stored, "{name}: snapshot untouched");
+            let recorded = if changed { snapshot.as_deref() } else { stored };
+            assert_eq!(store.metadata(MODULE_CONFIG_METADATA_KEY).unwrap().as_deref(), recorded, "{name}: recorded snapshot");
+            if changed {
+                assert_ne!(recorded, stored, "{name}: the recorded snapshot is the new one");
+            }
         }
     }
 }
