@@ -1,9 +1,7 @@
-//! `write_grep_answer`: a grep answer read in one state of the index to the streams and the exit code (fork
-//! grep-command.ts `runGrepCommand`, the result and its catch, plus the lines of SPEC-ting-server rules 53, 54 and 56).
-
+use super::grep_cut_line::grep_cut_line;
 use ::cli_support::write_partial_index_sign;
 use ::store::{LayerState, StateRead};
-use ::tool_grep::grep::format::{format_grep_result, grep_result_json, zero_hit_note};
+use ::tool_grep::grep::format::{format_grep_header, format_grep_result, grep_result_json, zero_hit_note};
 use ::tool_grep::grep::result::GrepResult;
 use ::tool_support::completeness::{
     completeness_line, index_state_line, stale_file_lines, state_completeness,
@@ -13,19 +11,6 @@ use ::tool_support::handlers::{one_state_json, OneStateAnswer};
 use ::tool_support::text_search::GrepError;
 use std::io::Write;
 
-/// The answer of `read`, the search run in one state of the index, with `stale` the used files that differ on disk.
-/// Hits: the formatted result on `out`, a blank line, the completeness line when the index the state read shows is
-/// incomplete or unrecorded (`incomplete-index` alone; never `Complete.`), a `Stale:` line per stale file, then the
-/// `Index:` lines of the state read. Zero hits: the note on `err`, a blank line, then the same lines; `out` empty.
-/// `--json`: the result as JSON on `out`, zero hits included, with `completeness` (only from such an index),
-/// `indexState` and (when any) `staleFiles` as its last members, in that order (SPEC-ting-server rules 53 and
-/// 56). An unsettled
-/// read (every try saw a write) is cut short: the `cut-short` completeness line, with `incomplete-index` added from
-/// the last states seen when a layer is not complete, and the last `Index:` lines, or in JSON (`unsettled_json`) an
-/// object of the `cut-short` `completeness` alone and `indexState`. Each is exit 0, and when `partial` carries the
-/// partial-index sign after the whole answer through `write_partial_index_sign`: the JSON's on `err`, the hits' and the unsettled
-/// text's on `out`, the note's on `err`. An error is one `✗` line on `err`, exit 1, with no lines and no sign. A failed
-/// write is not reported: the exit code says how the search went.
 pub(crate) fn write_grep_answer(
     read: StateRead<Result<GrepResult, GrepError>>,
     stale: &[String],
@@ -46,10 +31,8 @@ pub(crate) fn write_grep_answer(
             value: Ok(result),
             states,
         } if json => {
-            // `one_state_json` gives the rule 56 completeness (`incomplete-index` alone) to an answer that has none.
-            let body = grep_result_json(&result);
             let answer = OneStateAnswer::Answer {
-                body,
+                body: result_json(&result),
                 tail: String::new(),
                 completeness: None,
                 used: Vec::new(),
@@ -82,7 +65,7 @@ pub(crate) fn write_grep_answer(
         } => (
             format!(
                 "{}\n{}",
-                format_grep_result(&result),
+                text_hits(&result),
                 state_lines(stale, &states)
             ),
             false,
@@ -102,8 +85,6 @@ pub(crate) fn write_grep_answer(
     if on_err {
         let _ = err.write_all(text.as_bytes());
         if partial {
-            // The note's stream is `err`, so it is the writer's answer stream; text mode never writes the
-            // writer's own `err`.
             let _ = write_partial_index_sign(&text, false, err, &mut std::io::sink());
         }
         return 0;
@@ -113,6 +94,30 @@ pub(crate) fn write_grep_answer(
         let _ = write_partial_index_sign(&text, json, out, err);
     }
     0
+}
+
+fn text_hits(result: &GrepResult) -> String {
+    let mut text = format_grep_result(result);
+    if let Some(line) = grep_cut_line(result) {
+        let start = format_grep_header(result).len() + 1;
+        if let Some(end) = text[start..].find('\n') {
+            text.insert_str(start + end, &format!("\n{line}"));
+        }
+    }
+    text
+}
+
+fn result_json(result: &GrepResult) -> String {
+    let mut body = grep_result_json(result);
+    let truncated = format!(
+        "\"truncated\": {{\n    \"files\": {},\n    \"hits\": {}\n  }}",
+        result.truncated.files, result.truncated.hits
+    );
+    if let Some(start) = body.find(&truncated) {
+        let all = result.total_hits + result.truncated.hits;
+        body.insert_str(start + truncated.len(), &format!(",\n  \"allHits\": {all}"));
+    }
+    body
 }
 
 /// The completeness line of `states` (none from a complete index), the `Stale:` lines of `stale` (none when it is

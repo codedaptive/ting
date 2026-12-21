@@ -48,7 +48,7 @@ fn one_hit() -> GrepResult {
 
 const HITS: &str = "\"needle\" — 1 hits in 1 symbols across 1 files (searched 1 indexed files)\n\nsrc/a.ts (module level) · 0 in-edges\n  L3: needle\n";
 const NOTE: &str = "no hits for \"needle\" in 1 indexed files. The pattern may be too specific — retry with a bare symbol name or short substring (drop the receiver, full signature, and regex anchors). All indexed code was searched; use a raw grep only for unindexed files (docs, configs, brand-new files)";
-const RESULT: &str = "{\n  \"pattern\": \"needle\",\n  \"filesSearched\": 1,\n  \"totalHits\": 0,\n  \"groups\": [],\n  \"truncated\": {\n    \"files\": 0,\n    \"hits\": 0\n  }";
+const RESULT: &str = "{\n  \"pattern\": \"needle\",\n  \"filesSearched\": 1,\n  \"totalHits\": 0,\n  \"groups\": [],\n  \"truncated\": {\n    \"files\": 0,\n    \"hits\": 0\n  },\n  \"allHits\": 0";
 const INDEX: &str = "  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"rev\",\n      \"writes\": 2\n    }\n  ]";
 const MISSING: &str = "May be missing edges: the index's last build or sync did not finish";
 const UNFINISHED: &str = "  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish\"\n      }\n    ]\n  }";
@@ -59,7 +59,34 @@ fn zut_write_grep_answer() {
     let sign = PARTIAL_INDEX_SIGN;
     let json = format!("{RESULT},\n{INDEX}");
     let unfinished = || states(IndexCompletion::Incomplete);
+    let mut cut = one_hit();
+    cut.truncated.hits = 1;
+    let cut_text = "\"needle\" — 1 hits in 1 symbols across 1 files (searched 1 indexed files)\n(truncated: 1 more hit beyond the cap — narrow with --in or refine the pattern)\nShowing 1 of 2 hits; pass --limit 2 to show all.\n\nsrc/a.ts (module level) · 0 in-edges\n  L3: needle\n";
+    let cut_json = r#"{
+  "pattern": "needle",
+  "filesSearched": 1,
+  "totalHits": 1,
+  "groups": [
+    {
+      "symbol": null,
+      "path": "src/a.ts",
+      "inDegree": 0,
+      "hits": [
+        {
+          "line": 3,
+          "text": "needle"
+        }
+      ]
+    }
+  ],
+  "truncated": {
+    "files": 0,
+    "hits": 1
+  },
+  "allHits": 2"#;
     let rows = [
+        ("cut hits", StateRead::Read { value: Ok(cut.clone()), states: state() }, vec![], false, false, (0, format!("{cut_text}\nIndex: rev write 2\n"), "".into())),
+        ("cut json", StateRead::Read { value: Ok(cut), states: state() }, vec![], true, false, (0, format!("{cut_json},\n{INDEX}\n}}\n"), "".into())),
         ("hits", StateRead::Read { value: Ok(one_hit()), states: state() }, vec![], false, false, (0, format!("{HITS}\nIndex: rev write 2\n"), "".into())),
         ("stale hits", StateRead::Read { value: Ok(one_hit()), states: state() }, vec!["src/a.ts".into()], false, false, (0, format!("{HITS}\nStale: src/a.ts\nIndex: rev write 2\n"), "".into())),
         ("zero hits", StateRead::Read { value: Ok(empty()), states: state() }, vec![], false, false, (0, "".into(), format!("{NOTE}\n\nIndex: rev write 2\n"))),

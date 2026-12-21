@@ -3,6 +3,9 @@ mod grep_command;
 pub use grep_cli_command::GrepCliCommand;
 pub use grep_command::grep_command;
 mod grep_cli_args;
+mod grep_cut_line;
+#[cfg(test)]
+mod grep_cut_line_tests;
 mod grep_options;
 mod grep_usage;
 #[cfg(test)]
