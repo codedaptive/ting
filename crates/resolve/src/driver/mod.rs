@@ -129,6 +129,8 @@ mod resolve_all_tests;
 #[cfg(test)]
 mod resolve_all_with_progress_tests;
 #[cfg(test)]
+mod resolve_all_with_progress_stop_tests;
+#[cfg(test)]
 mod resolve_framework_or_ordinary_tests;
 #[cfg(test)]
 mod resolve_function_ref_tests;
