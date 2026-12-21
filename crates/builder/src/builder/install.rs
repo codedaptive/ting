@@ -35,7 +35,6 @@ pub(super) fn install(
         hold.store = Some(store);
         hold.watch = if stopping { None } else { watch.take() };
         hold.phase = HoldPhase::Held;
-        hold.waits_for = None;
         hold.caught_up = !catch_up;
         hold.catch_up_owed = catch_up && queued.is_err();
     }

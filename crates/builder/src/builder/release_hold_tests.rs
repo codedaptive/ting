@@ -38,6 +38,46 @@ mod integration {
     }
 
     #[test]
+    fn release_reports_an_owed_layer_as_closing_until_the_running_job_finishes() {
+        let (shared, _recorded) = idle_shared("release-running-open");
+        let key = default_key("/r");
+        let id = {
+            let mut state = shared.lock();
+            state.holds.insert(key.clone(), Hold { phase: HoldPhase::Held, ..Hold::opening(0) });
+            state.layer_builds_owed.insert(key.clone());
+            state.queue.enqueue(crate::JobKind::CatchUp, "/r", None, &[]).unwrap();
+            state.queue.lease_next().unwrap().id
+        };
+        std::thread::scope(|scope| {
+            let release = scope.spawn(|| release_hold(&shared, &key, false));
+            let mut state = shared.lock();
+            for _ in 0..10 {
+                if state.holds[&key].closed {
+                    break;
+                }
+                state = shared.wait(state, std::time::Duration::from_secs(1));
+            }
+            let closed = state.holds[&key].closed;
+            let layer = super::super::status_view::StatusView::new(&state).layer_state(&key);
+            state.queue.complete(&id).unwrap();
+            drop(state);
+            shared.notify();
+            assert!(release.join().unwrap());
+            assert!(closed);
+            assert_eq!(layer, Some(crate::LayerState::Waiting {
+                message: "the index of /r is being closed".into(),
+            }));
+        });
+        let state = shared.lock();
+        assert_eq!(state.holds[&key].generation, 1);
+        assert_eq!(state.holds[&key].phase, HoldPhase::Opening);
+        let jobs = state.queue.state().waiting;
+        assert_eq!(jobs.len(), 1);
+        assert_eq!(jobs[0].kind, crate::JobKind::Open);
+        assert_eq!(jobs[0].root, "/r");
+    }
+
+    #[test]
     fn a_stop_ends_the_wait_on_a_hold_another_release_is_closing() {
         let (shared, _recorded) = idle_shared("release-closing-stop");
         let key = default_key("/r");
