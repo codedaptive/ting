@@ -43,7 +43,7 @@ pub(super) fn open_job(
     if layer.as_ref().is_some_and(|layer| layer.kind == ProjectKind::Index)
         && std::fs::read_to_string(drop_marker(dir, path)).ok().as_deref() == Some(folder.unwrap_or_default())
     {
-        return replace_index(shared, &key);
+        return replace_index(shared, &key, cancel);
     }
     let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
     let overlay = layer.is_some();
@@ -74,7 +74,13 @@ pub(super) fn open_job(
     if !overlay && !db_path.is_file() {
         return fail(format!("{root} has no index"));
     }
-    let writer = if (overlay && prior_build(shared, &key)) || is_rebuild_in_progress_in(path, folder) {
+    let stopped = || overlay && cancel.is_some_and(|flag| flag.load(Ordering::Acquire));
+    let fail_deadline = || fail(format!("open of {root} stopped at its deadline; the next open resumes the layer"));
+    let foreign = overlay && prior_build(shared, &key, cancel);
+    if stopped() {
+        return fail_deadline();
+    }
+    let writer = if foreign || is_rebuild_in_progress_in(path, folder) {
         Ok(None)
     } else {
         try_acquire_writer_lock_in(path, folder, "builder", WRITER_LOCK_FILE).map(Some)
@@ -96,11 +102,11 @@ pub(super) fn open_job(
             .map(|store| (store, None))
             .map_err(|e| classify_store_error(&e)),
     };
-    if overlay && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
+    if stopped() {
         drop(opened);
         early.stop(shared);
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
-        return fail(format!("open of {root} stopped at its deadline; the next open resumes the layer"));
+        return fail_deadline();
     }
     let (store, owed) = match opened {
         Ok((store, synced)) => {

@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::prior_build::prior_build;
 use crate::folder::release_writer_lock_in;
@@ -14,10 +15,17 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 
-pub(super) fn replace_index(shared: &ServiceShared, key: &HoldKey) -> Result<(), WatchSyncError> {
+pub(super) fn replace_index(
+    shared: &ServiceShared,
+    key: &HoldKey,
+    cancel: Option<&AtomicBool>,
+) -> Result<(), WatchSyncError> {
     let path = Path::new(&key.root);
     let folder = key.folder.as_deref();
-    if prior_build(shared, key) {
+    if prior_build(shared, key, cancel) {
+        if cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
+            return Ok(());
+        }
         request_layer_build(&mut shared.lock(), key).map_err(WatchSyncError::Failed)?;
         shared.notify();
         return Ok(());
