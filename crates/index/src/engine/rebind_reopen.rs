@@ -12,8 +12,9 @@ pub(super) fn rebind_reopen(
     if stopped() {
         return Ok(());
     }
-    for file in resurrect()? {
-        check_synthesis(marks, pending, &file, None)?;
-    }
-    requeue()
+    let checked = resurrect()?
+        .iter()
+        .try_for_each(|file| check_synthesis(marks, pending, file, None));
+    let requeued = requeue();
+    checked.and(requeued)
 }

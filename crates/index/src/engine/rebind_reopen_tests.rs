@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use std::cell::RefCell;
 
 use super::rebind_reopen::rebind_reopen;
@@ -88,13 +88,13 @@ fn already_pending_reopens_without_asking() {
 }
 
 #[test]
-fn opens_error_is_returned_before_the_requeue() {
+fn an_opens_error_still_requeues_and_is_returned() {
     let log = RefCell::new(Vec::new());
     let marks = LoggedMarks { log: &log, opening: vec!["a.swift"], failing: Some("a.swift") };
     let mut pending = false;
     let err = run(&log, Some(&["a.swift", "b.swift"]), &marks, &mut pending, &|| false).unwrap_err();
     assert_eq!(err.to_string(), "no index at opens-failure");
-    assert_eq!(*log.borrow(), vec!["resurrect", "opens a.swift"]);
+    assert_eq!(*log.borrow(), vec!["resurrect", "opens a.swift", "requeue"]);
     assert!(!pending);
 }
 
