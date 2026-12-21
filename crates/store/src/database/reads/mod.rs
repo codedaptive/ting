@@ -15,6 +15,11 @@ pub(super) mod failed_references_by_tail;
 pub(super) mod failed_retryable_candidates;
 pub(super) mod own_references_by_row_ids;
 pub(super) mod failed_references_from_nodes;
+mod file_path_chunks;
+#[cfg(test)]
+mod file_path_chunks_tests;
+mod projected_source_nodes;
+pub(super) mod resolution_edges_by_source_files;
 pub(super) mod failed_references_named;
 pub(super) mod failed_references_with_full_name;
 pub(super) mod file_by_path;
