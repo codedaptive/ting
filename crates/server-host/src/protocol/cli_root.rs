@@ -68,7 +68,7 @@ impl CliRoot {
         Self::rebuild_root(engine, builder, root, key)
     }
 
-    fn rebuild_root(engine: &Engine, builder: &dyn crate::builder::ProjectBuilder, root: PathBuf, key: Option<&str>) -> Self {
+    pub(super) fn rebuild_root(engine: &Engine, builder: &dyn crate::builder::ProjectBuilder, root: PathBuf, key: Option<&str>) -> Self {
         if engine.state_dir.as_deref().and_then(|state| project_layer_of(state, &root))
             .is_some_and(|layer| layer.kind == ProjectKind::Overlay)
         {

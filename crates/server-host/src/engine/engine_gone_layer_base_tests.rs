@@ -29,4 +29,7 @@ fn gone_layer_base_names_the_missing_layer_or_folder_in_the_stack() {
     ] {
         assert_eq!(probe.engine.gone_layer_base(root), expected, "{}", root.display());
     }
+    let stateless = Probe::new(None);
+    assert_eq!(stateless.engine.gone_layer_base(&lost), Some(format!("{} is gone", lost.display())));
+    assert_eq!(stateless.engine.gone_layer_base(&present), None);
 }

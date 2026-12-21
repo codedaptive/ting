@@ -55,6 +55,9 @@ impl Session {
             CliRoot::Failed(message) => return Err((ErrorCode::InvalidParams, message, None)),
             picked => matches!(picked, CliRoot::Building(_)),
         };
+        if let Some(message) = self.engine.gone_layer_base(root) {
+            return Err((ErrorCode::InvalidParams, message, None));
+        }
         let key = folder_key(root, folder);
         let queue_place = || builder.queue_place_in(root, key.as_deref(), true);
         held_sync(builder.as_ref(), root, key.as_deref(), building, &queue_place, || {

@@ -5,6 +5,7 @@ use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SeedOutcome, SyncAnswer};
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
+use ::shared::test_repo::TempDir;
 use ::server_core::protocol::{QueuePlace, ToolRegistry};
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
@@ -168,6 +169,10 @@ fn seed_builder(seed_answer: Option<SeedOutcome>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { seed_answer, ..Default::default() })
 }
 
+fn live() -> TempDir {
+    TempDir::new("index-write-sync")
+}
+
 fn reply(session: &Session, params: Value) -> Value {
     let request = json!({"jsonrpc":"2.0","id":3,"method":"ccting/indexWrite","params":params});
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
@@ -292,11 +297,12 @@ mod integration {
     #[test]
     fn zit_sync_uses_requested_root_without_session_anchor() {
         let builder = builder(Some(Err(WatchSyncError::LockUnavailable("Ting writer lock held by another process.".into()))));
-        let error = &reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["error"];
+        let tmp = live();
+        let error = &reply(&session(Some(builder.clone())), json!({"root":tmp.path,"op":"sync"}))["error"];
         assert_eq!((&error["code"], &error["data"]), (&json!(-32603), &json!({"errorName":"LockUnavailableError"})));
         let message = error["message"].as_str().unwrap();
         assert!(message.starts_with("Ting writer lock held by another process."), "{message}");
-        assert_eq!(*builder.roots.lock().unwrap(), vec![PathBuf::from("/r")]);
+        assert_eq!(*builder.roots.lock().unwrap(), vec![tmp.path.clone()]);
     }
 
     #[test]
@@ -319,26 +325,27 @@ mod integration {
             let builder = Arc::new(HoldingBuilder { holds, sync: serde_json::from_value(sync.clone()).unwrap(), ensured: Mutex::new(Vec::new()) });
             let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
-            assert_eq!(reply(&session, json!({"root":"/r","op":"sync"}))["result"], expected, "{case}");
-            assert_eq!(*builder.ensured.lock().unwrap(), vec![(PathBuf::from("/r"), PathBuf::from("/r"))], "{case}");
+            let tmp = live();
+            assert_eq!(reply(&session, json!({"root":tmp.path,"op":"sync"}))["result"], expected, "{case}");
+            assert_eq!(*builder.ensured.lock().unwrap(), vec![(tmp.path.clone(), tmp.path.clone())], "{case}");
         }
     }
 
     #[test]
     fn zit_contention_is_a_named_error() {
         let builder = builder(Some(Err(WatchSyncError::LockUnavailable("held".into()))));
-        assert_eq!(reply(&session(Some(builder)), json!({"root":"/r","op":"sync"}))["error"], json!({"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}));
+        assert_eq!(reply(&session(Some(builder)), json!({"root":live().path,"op":"sync"}))["error"], json!({"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}));
     }
 
     #[test]
     fn zit_failure_is_a_named_error() {
         let builder = builder(Some(Err(WatchSyncError::Failed("x".into()))));
-        assert_eq!(reply(&session(Some(builder)), json!({"root":"/r","op":"sync"}))["error"], json!({"code":-32603,"message":"x","data":{"errorName":"Error"}}));
+        assert_eq!(reply(&session(Some(builder)), json!({"root":live().path,"op":"sync"}))["error"], json!({"code":-32603,"message":"x","data":{"errorName":"Error"}}));
     }
 
     #[test]
     fn zit_stopped_builder_is_not_routed() {
-        assert_eq!(reply(&session(Some(builder(None))), json!({"root":"/r","op":"sync"}))["result"], json!({"routed":false,"reason":"the index builder is not running"}));
+        assert_eq!(reply(&session(Some(builder(None))), json!({"root":live().path,"op":"sync"}))["result"], json!({"routed":false,"reason":"the index builder is not running"}));
     }
 
     #[test]
@@ -359,17 +366,18 @@ mod integration {
     fn zit_sync_and_seed_ask_the_builder_in_the_requests_folder() {
         assert_no_data_dir_env();
         let some = |folder: &str| Some(folder.to_string());
-        // (case, params, the folder-form call asked)
+        let tmp = live();
+        let root = &tmp.path;
         let rows = [
-            ("sync in .custom", json!({"root":"/r","op":"sync","folder":".custom"}), ("sync_in", some(".custom"))),
-            ("seed in .custom", json!({"root":"/r","op":"seed","folder":".custom"}), ("seed_in", some(".custom"))),
-            ("sync, no folder", json!({"root":"/r","op":"sync"}), ("sync_in", None)),
-            ("seed, no folder", json!({"root":"/r","op":"seed"}), ("seed_in", None)),
+            ("sync in .custom", json!({"root":root,"op":"sync","folder":".custom"}), ("sync_in", some(".custom"))),
+            ("seed in .custom", json!({"root":root,"op":"seed","folder":".custom"}), ("seed_in", some(".custom"))),
+            ("sync, no folder", json!({"root":root,"op":"sync"}), ("sync_in", None)),
+            ("seed, no folder", json!({"root":root,"op":"seed"}), ("seed_in", None)),
         ];
         for (case, params, (method, folder)) in rows {
             let builder = builder(None);
             reply(&session(Some(builder.clone())), params);
-            assert_eq!(*builder.asked_in.lock().unwrap(), [(method, PathBuf::from("/r"), folder)], "{case}");
+            assert_eq!(*builder.asked_in.lock().unwrap(), [(method, root.clone(), folder)], "{case}");
         }
     }
 
@@ -409,7 +417,7 @@ mod integration {
                 queue_place,
                 ..Default::default()
             });
-            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["result"], expected, "{case}");
+            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":live().path,"op":"sync"}))["result"], expected, "{case}");
             assert_eq!(*builder.queue_asks.lock().unwrap(), [true]);
         }
     }
@@ -439,6 +447,10 @@ mod integration {
             );
             assert_eq!(answer.unwrap(), expected, "{case}");
         }
+    }
+
+    #[test]
+    fn zit_held_sync_answers_a_failed_ensure_and_syncs_no_more() {
         let builder = FakeBuilder {
             answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),
             ensure_answer: ProjectEnsureOutcome::Failed { message: "/repo is gone".into() },
@@ -448,5 +460,27 @@ mod integration {
         assert_eq!(answer, Err((::server_core::protocol::ErrorCode::InvalidParams, "/repo is gone".to_string(), None)));
         let syncs = builder.asked_in.lock().unwrap().iter().filter(|(asked, ..)| *asked == "sync_in").count();
         assert_eq!(syncs, 1, "no sync after a failed ensure");
+    }
+
+    #[test]
+    fn zit_sync_of_a_gone_folder_or_base_answers_the_failure_and_never_syncs() {
+        let tmp = TempDir::new("index-write-gone");
+        let anchor = tmp.path.canonicalize().unwrap();
+        let state = anchor.join("state");
+        let layer = anchor.join("layer");
+        let base = anchor.join("base");
+        let plain = anchor.join("plain");
+        std::fs::create_dir(&layer).unwrap();
+        crate::engine::engine_registered_overlay_open_tests::overlay(&state, &layer, &base, None, None);
+        std::fs::remove_dir(&base).unwrap();
+        for (case, root, gone) in [("layer over a gone base", &layer, &base), ("gone plain folder", &plain, &plain)] {
+            let builder = builder(Some(Err(WatchSyncError::Failed("synced".into()))));
+            let mut engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+            engine.state_dir = Some(state.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let expected = json!({"code":-32602,"message":format!("{} is gone", gone.display())});
+            assert_eq!(reply(&session, json!({"root":root,"op":"sync"}))["error"], expected, "{case}");
+            assert!(builder.asked_in.lock().unwrap().is_empty(), "{case}");
+        }
     }
 }
