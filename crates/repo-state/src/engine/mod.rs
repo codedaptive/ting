@@ -10,6 +10,7 @@ mod count_layer_changes;
 mod count_pending_changes;
 mod count_plain_changes;
 mod count_recorded_changes;
+mod count_whole_tree;
 mod default_measurement_timeout;
 mod end_freshness_measurements;
 mod head_at_recorded;
@@ -52,6 +53,7 @@ mod settled_scope_of;
 mod stat_says_unchanged;
 mod store_timeout;
 pub mod sync_candidate;
+mod tracked_rows;
 mod vcs_changes;
 mod vcs_changes_since;
 pub mod whole_tree_candidates;
@@ -113,6 +115,8 @@ mod count_plain_changes_tests;
 #[cfg(test)]
 mod count_recorded_changes_tests;
 #[cfg(test)]
+mod count_whole_tree_tests;
+#[cfg(test)]
 mod default_measurement_timeout_tests;
 #[cfg(test)]
 mod end_freshness_measurements_tests;
@@ -170,3 +174,5 @@ mod settled_scope_of_tests;
 mod stat_says_unchanged_tests;
 #[cfg(test)]
 mod store_timeout_tests;
+#[cfg(test)]
+mod tracked_rows_tests;

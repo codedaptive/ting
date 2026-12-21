@@ -2,7 +2,7 @@ use std::cell::LazyCell;
 use std::collections::HashSet;
 use std::path::Path;
 
-use super::count_change_core::count_change_core;
+use super::count_whole_tree::count_whole_tree;
 use super::head_at_recorded::head_at_recorded;
 use super::{
     count_layer_changes, count_plain_changes, count_recorded_changes, left_out_paths,
@@ -41,6 +41,14 @@ pub fn count_pending_changes(
         |paths| count_recorded_changes(root, paths, &mut records_of(), &in_scope, &left_out),
         |layer| count_layer_changes(root, &vcs, layer, &mut records_of(), &in_scope, &left_out),
         |plain| count_plain_changes(root, &vcs, plain, &mut records_of(), &in_scope, &left_out),
-        || count_change_core(root, reader, scan, &left_out_paths(&vcs, root), |_| Ok(())),
+        || {
+            Ok(count_whole_tree(
+                root,
+                reader.all_files()?,
+                scan,
+                &left_out_paths(&vcs, root),
+                std::thread::available_parallelism().map_or(1, |n| n.get()),
+            ))
+        },
     )
 }
