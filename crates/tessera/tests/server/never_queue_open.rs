@@ -112,6 +112,38 @@ fn zit_unbuilt_overlay_answers_the_building_note_at_once() {
 }
 
 #[test]
+fn zit_overlay_over_a_gone_base_answers_the_failure_naming_it() {
+    let _slot = process_slot(false);
+    let tree = TempDir::new("never-queue-gone-base");
+    let base = tree.path.join("base");
+    std::fs::create_dir_all(&base).unwrap();
+    std::fs::write(base.join("base.ts"), "export function target() {}\n").unwrap();
+    git(&base, &["init", "-q"]);
+    git(&base, &["add", "."]);
+    git(&base, &["commit", "-q", "-m", "base"]);
+    let vcs = GitVcs::default();
+    let store = Store::open_writer(&database_path(&base)).unwrap();
+    let options = IndexOptions { git: Some(&vcs), threads: 1, ..IndexOptions::default() };
+    assert!(index_repo(&base, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    drop(store);
+    let overlay = tree.path.join("overlay");
+    git(&base, &["worktree", "add", "-q", "--detach", overlay.to_str().unwrap(), "HEAD"]);
+    let state = tree.path.join("state");
+    register_project_over(&state, &overlay, &RegisterOptions {
+        base: Some(base.to_str().unwrap().into()), kind: Some(ProjectKind::Overlay),
+        ..RegisterOptions::default()
+    }, &vcs).unwrap();
+    let gone = ::shared::git::canonical_path(&base);
+    std::fs::remove_dir_all(&base).unwrap();
+    let server = TestServer::start(&state, &tree.path);
+    let output = server.call(&overlay).expect("gone base overlay call exceeded 20 second deadline");
+    let text = format!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(text.contains("is gone"), "{text}");
+    assert!(text.contains(&format!("{} is gone", gone.display())), "{text}");
+    assert!(!text.contains("Ting is building the index for"), "{text}");
+}
+
+#[test]
 fn zit_stale_overlay_answers_rule_11_guidance_at_once() {
     let _slot = process_slot(false);
     let fixture = MovedBase::new("never-queue-stale");
