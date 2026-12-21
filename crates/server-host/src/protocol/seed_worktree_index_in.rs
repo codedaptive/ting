@@ -12,7 +12,7 @@ use ::server_core::protocol::unbuilt_directory_note::unbuilt_directory_note;
 use ::server_core::protocol::unseeded_worktree_note::unseeded_worktree_note;
 use crate::builder::ProjectBuilder;
 use crate::builder::ProjectEnsureOutcome;
-use crate::engine::Engine;
+use crate::engine::{Engine, OverlayOpen};
 use super::CallReadiness;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use std::path::Path;
@@ -46,7 +46,7 @@ pub(super) fn seed_worktree_index_in(
         if index_root_admission(anchor, root).is_none() {
             let needs = needs_builder_ensure(engine, builder, project_path, Some(root), folder);
             if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
-                return Ok(building_gate(gate, root));
+                return overlay_gate(gate, root, building_gate);
             }
         }
     }
@@ -56,7 +56,7 @@ pub(super) fn seed_worktree_index_in(
     let needs = needs_builder_ensure(engine, builder, project_path, selected, folder);
     if let Some(root) = selected {
         if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
-            return Ok(building_gate(gate, root));
+            return overlay_gate(gate, root, building_gate);
         }
     }
     if needs {
@@ -74,6 +74,18 @@ pub(super) fn seed_worktree_index_in(
     Ok(guidance.unseeded_worktrees.get(project_path).map(|worktree| unseeded_worktree_note(project_path, worktree)))
 }
 
+fn overlay_gate(
+    gate: OverlayOpen,
+    root: &Path,
+    building_gate: impl FnOnce(Option<String>, &Path) -> Option<String>,
+) -> Result<Option<String>, String> {
+    match gate {
+        OverlayOpen::Failed(message) => Err(message),
+        OverlayOpen::Building(note) => Ok(building_gate(Some(note), root)),
+        OverlayOpen::Finished => Ok(building_gate(None, root)),
+    }
+}
+
 fn ensure_cli_root(
     engine: &Engine,
     builder: &dyn ProjectBuilder,
@@ -87,7 +99,7 @@ fn ensure_cli_root(
     }
     let needs = needs_builder_ensure(engine, builder, root, Some(root), folder);
     if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
-        return Ok(building_gate(gate, root));
+        return overlay_gate(gate, root, building_gate);
     }
     if needs {
         if let ProjectEnsureOutcome::Failed { message } = builder.ensure_in(root, &anchor.root, folder) {

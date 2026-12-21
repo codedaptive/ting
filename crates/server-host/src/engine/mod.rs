@@ -1,6 +1,7 @@
 mod builder_guidance;
 mod engine;
 mod engine_ensure_start;
+mod engine_gone_layer_base;
 mod engine_registered_overlay_open;
 mod engine_is_pinned_open;
 mod engine_new;
@@ -8,10 +9,14 @@ mod engine_open_pinned;
 mod engine_stop;
 mod engine_with_builder;
 mod engine_overlay_built_on_disk;
+mod overlay_open;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
+pub(crate) use overlay_open::OverlayOpen;
 #[cfg(all(unix, any(test, feature = "test-support")))]
 pub mod shutdown_settles_measurement;
+#[cfg(test)]
+mod engine_gone_layer_base_tests;
 #[cfg(test)]
 mod engine_is_pinned_open_tests;
 #[cfg(test)]

@@ -1,7 +1,7 @@
 use super::first_build_root::first_build_root;
 use super::folder_database_path::folder_database_path;
 use crate::builder::ProjectEnsureOutcome;
-use crate::engine::Engine;
+use crate::engine::{Engine, OverlayOpen};
 use ::builder::registry::{project_layer_of, ProjectKind};
 use ::server_core::anchor::nearest_index_root_in;
 use ::server_core::anchor::server_data_folder;
@@ -54,11 +54,12 @@ impl CliRoot {
         let key = key.as_deref();
         if !rebuild {
             let building = match engine.registered_overlay_open(&root, &root, key, false) {
-                Some(Some(_)) => {
+                Some(OverlayOpen::Failed(message)) => return Self::Failed(message),
+                Some(OverlayOpen::Building(_)) => {
                     engine.ensure_start(&root, &root, key);
                     true
                 }
-                Some(None) => false,
+                Some(OverlayOpen::Finished) => false,
                 None => matches!(Store::open_reader(&path).and_then(|store| store.write_count()), Ok(0))
                     && matches!(builder.queue_place_in(&root, key, true), Some(QueuePlace::Queued { .. } | QueuePlace::Running)),
             };
@@ -93,6 +94,10 @@ impl CliRoot {
         if let Some(root) = disk {
             return Self::disk_root(engine, root, folder, ensure, server_data_folder().as_deref());
         }
+        Self::registry_root(engine, start, exact, folder, ensure)
+    }
+
+    fn registry_root(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>, ensure: bool) -> Self {
         let Some(state) = &engine.state_dir else {
             return Self::Missing;
         };
@@ -103,6 +108,11 @@ impl CliRoot {
         let Some((root, kind)) = candidates.find_map(|dir| project_layer_of(state, dir).map(|r| (dir, r.kind))) else {
             return Self::Missing;
         };
+        if ensure && kind == ProjectKind::Overlay {
+            if let Some(message) = engine.gone_layer_base(root) {
+                return Self::Failed(message);
+            }
+        }
         let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
             return Self::Building(root.to_path_buf());
         };

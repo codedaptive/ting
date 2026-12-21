@@ -1,5 +1,6 @@
 // codechi:test zit
 use super::engine_ensure_start_tests::Probe;
+use super::OverlayOpen;
 use ::builder::registry::{layer_path, ProjectKind, ProjectLayer};
 use ::index::INDEXED_AT_COMMIT_KEY;
 use ::shared::test_repo::TempDir;
@@ -14,6 +15,7 @@ fn finished_store(path: &Path) {
 }
 
 pub(crate) fn overlay(state: &Path, root: &Path, base: &Path, folder: Option<&str>, finished: Option<bool>) {
+    std::fs::create_dir_all(base).unwrap();
     let record = ProjectLayer {
         root: root.display().to_string(),
         kind: ProjectKind::Overlay,
@@ -41,6 +43,7 @@ pub(crate) fn overlay(state: &Path, root: &Path, base: &Path, folder: Option<&st
 fn zut_registered_overlay_open_gates_the_lowest_unfinished_layer_without_waiting() {
     let rows = [
         ("plain", None, false, true, None),
+        ("removed", None, false, true, None),
         ("missing", None, false, true, Some(Some("top"))),
         ("finished", Some(true), false, true, Some(None)),
         ("plain index over a built base", None, false, true, Some(Some("top"))),
@@ -62,6 +65,9 @@ fn zut_registered_overlay_open_gates_the_lowest_unfinished_layer_without_waiting
             finished_store(&database_path_in(&mid, folder));
             finished_store(&database_path_in(&top, folder));
         }
+        if case == "removed" {
+            std::fs::remove_dir(&mid).unwrap();
+        }
         if stacked {
             overlay(&state, &mid, &anchor.join("base"), folder, None);
         }
@@ -70,13 +76,17 @@ fn zut_registered_overlay_open_gates_the_lowest_unfinished_layer_without_waiting
         let start = anchor.clone();
         let gate = probe.prompt(move |e| e.registered_overlay_open(&root, &start, folder, needs));
         match expected {
-            Some(Some(name)) => assert!(gate.unwrap().unwrap().starts_with(&format!(
-                "Ting is building the index for {}.", anchor.join(name).display()
-            )), "{case}"),
-            Some(None) => assert_eq!(gate, Some(None), "{case}"),
+            Some(Some(name)) => {
+                let prefix = format!("Ting is building the index for {}.", anchor.join(name).display());
+                assert!(matches!(gate, Some(OverlayOpen::Building(note)) if note.starts_with(&prefix)), "{case}");
+            }
+            Some(None) => assert_eq!(gate, Some(OverlayOpen::Finished), "{case}"),
+            None if case == "removed" => {
+                assert_eq!(gate, Some(OverlayOpen::Failed(format!("{} is gone", mid.display()))));
+            }
             None => assert_eq!(gate, None, "{case}"),
         }
-        if needs && case != "plain" {
+        if needs && !matches!(case, "plain" | "removed") {
             probe.expect(&top, &anchor, folder);
         } else {
             probe.idle();
