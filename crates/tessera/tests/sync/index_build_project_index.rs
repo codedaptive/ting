@@ -8,6 +8,7 @@ use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
 use ::index::build_project_index;
+use ::index::build_project_index_with_memory;
 use ::index::IndexOptions;
 use ::index::IndexPhase;
 use ::index::ResolutionOutcome;
@@ -33,13 +34,14 @@ fn rit_builds_with_the_callers_batch_progress_and_resolution_settings() {
         ..IndexOptions::default()
     };
     let mut reports = Vec::new();
-    let result = build_project_index(
+    let result = build_project_index_with_memory(
         &root.path,
         &db,
         &options,
         Duration::ZERO,
         &mut |p| reports.push(p.clone()),
         None,
+        0,
     )
     .unwrap();
     assert!(result.success && result.warnings.is_empty(), "{result:?}");
@@ -48,7 +50,6 @@ fn rit_builds_with_the_callers_batch_progress_and_resolution_settings() {
         result.resolution,
         ResolutionOutcome::NotRun { .. }
     ));
-    // A pulse (total 0, `IndexProgress`) is no store transaction.
     let stored: Vec<_> = reports
         .iter()
         .filter(|p| p.phase == IndexPhase::Storing && p.total > 0)
@@ -207,8 +208,7 @@ mod integration {
 
     /// The `current` of every `Storing` report: the files written so far, once per store transaction.
     fn storing(reports: &[::index::IndexProgress]) -> Vec<usize> {
-        // A pulse (total 0, `IndexProgress`) is no store transaction.
-        reports.iter().filter(|p| p.phase == IndexPhase::Storing && p.total > 0).map(|p| p.current).collect()
+            reports.iter().filter(|p| p.phase == IndexPhase::Storing && p.total > 0).map(|p| p.current).collect()
     }
 
     #[test]
@@ -285,7 +285,7 @@ mod integration {
         let mut reports = Vec::new();
         let db = database_path(&root.path);
         let result =
-            build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |p| reports.push(p.clone()), None)
+            build_project_index_with_memory(&root.path, &db, &options, Duration::ZERO, &mut |p| reports.push(p.clone()), None, 0)
                 .unwrap();
         assert!(result.success, "{result:?}");
         assert_eq!(result.files_indexed, 205);
@@ -300,7 +300,7 @@ mod integration {
         let mut reports = Vec::new();
         let db = database_path(&root.path);
         let result =
-            build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |p| reports.push(p.clone()), None)
+            build_project_index_with_memory(&root.path, &db, &options, Duration::ZERO, &mut |p| reports.push(p.clone()), None, 0)
                 .unwrap();
         assert!(result.success, "{result:?}");
         assert_eq!(storing(&reports), [1, 2, 3]);
