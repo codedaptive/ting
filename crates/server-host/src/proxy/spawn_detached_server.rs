@@ -35,11 +35,15 @@ pub fn spawn_detached_server(paths: &ServerPaths) -> std::io::Result<()> {
         .stdout(out)
         .stderr(err);
     #[cfg(unix)]
-    // SAFETY: the closure runs in the child between fork and exec and calls only `setsid`, which is
-    // async-signal-safe.
+    let below = open_files_ceiling();
+    #[cfg(unix)]
+    // SAFETY: Between fork and exec the child calls only async-signal-safe setsid and fcntl, without allocation.
+    // With null stdin and logged output, CLOEXEC on fds 3 and up leaves no caller handles in the server.
+    // Rust's exec-error pipe already has CLOEXEC and stays open to report a failed exec.
     unsafe {
-        command.pre_exec(|| {
+        command.pre_exec(move || {
             libc::setsid();
+            super::close_fds_on_exec(3, below);
             Ok(())
         });
     }
@@ -50,4 +54,21 @@ pub fn spawn_detached_server(paths: &ServerPaths) -> std::io::Result<()> {
         let _ = child.wait();
     });
     Ok(())
+}
+
+#[cfg(unix)]
+fn open_files_ceiling() -> libc::c_int {
+    const CAP: libc::rlim_t = 1 << 20;
+    let mut limit = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+    // SAFETY: limit is writable storage for the rlimit returned by getrlimit.
+    if unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut limit) } != 0
+        || limit.rlim_cur == libc::RLIM_INFINITY
+        || limit.rlim_cur > CAP
+    {
+        return CAP as libc::c_int;
+    }
+    limit.rlim_cur as libc::c_int
 }

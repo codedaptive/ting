@@ -3,6 +3,8 @@
 //! an error saying why while no server serves the session (it never opens an index itself), and ends with its host (stdin closed, or the parent-pid watchdog). Its search for the
 //! server (`reach_server`) also serves the CLI's control client, which is told why when it fails (`ReachFailure`).
 
+#[cfg(unix)]
+mod close_fds_on_exec;
 pub mod connect_with_hello;
 pub mod connect_with_hello_line;
 pub mod current_parent_pid;
@@ -38,6 +40,8 @@ mod server_hello_timeout;
 pub mod spawn_detached_server;
 pub mod spawn_ppid_watchdog;
 pub mod supervision_lost_reason;
+#[cfg(unix)]
+pub(crate) use close_fds_on_exec::close_fds_on_exec;
 pub use connect_with_hello::connect_with_hello;
 pub use connect_with_hello_line::connect_with_hello_line;
 pub use current_parent_pid::current_parent_pid;
@@ -63,6 +67,8 @@ use link_state::LinkState;
 use link_state::LinkStatus;
 #[cfg(test)]
 mod test_out;
+#[cfg(all(unix, test))]
+mod close_fds_on_exec_tests;
 #[cfg(test)]
 mod connect_with_hello_tests;
 #[cfg(test)]
