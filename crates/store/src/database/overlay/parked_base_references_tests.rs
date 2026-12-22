@@ -21,6 +21,24 @@ mod integration {
     }
 
     #[test]
+    fn zit_held_path_hides_parked_base_rows_without_source_nodes() {
+        let (dir, base) = writer("parked-base-held-orphan");
+        let refs = [reference("missing", "orphan", "gone.ts"), reference("other", "visible", "kept.ts")];
+        base.write_batch(&StoreBatch { references: &refs, files: &[file("gone.ts", "gone")], ..Default::default() }).unwrap();
+        base.park_references_by_key(&refs.iter().map(ReferenceKey::from).collect::<Vec<_>>()).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        FileWrites::delete_file_rows(&layer, "gone.ts").unwrap();
+        let shadow = layer.write_shadow().unwrap();
+        assert!(shadow.hides_content("gone.ts"));
+        let parked = parked_base_references(&*layer.base, &shadow).unwrap();
+        assert_eq!(parked.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["visible"]);
+        drop(shadow);
+        assert!(!layer.copy_parked_base_references(|_| true, None).unwrap());
+        let copied = layer.overlay.failed_references_in_files(&["gone.ts".into(), "kept.ts".into()]).unwrap();
+        assert_eq!(copied.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["visible"]);
+    }
+
+    #[test]
     fn zit_parked_base_row_needs_no_source_node() {
         let (dir, base) = writer("parked-base-orphan");
         let refs = [reference("missing", "orphan", "missing.ts")];
