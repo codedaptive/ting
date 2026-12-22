@@ -1,4 +1,4 @@
-use std::cell::OnceCell;
+use std::cell::{Cell, OnceCell};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
@@ -12,6 +12,7 @@ pub(super) struct ConfigBeforeContext<'a> {
     pub(super) revision: Revision,
     pub(super) changed: HashSet<&'a str>,
     folders: OnceCell<HashMap<String, Vec<String>>>,
+    listing_failed: Cell<bool>,
 }
 
 impl<'a> ConfigBeforeContext<'a> {
@@ -29,12 +30,22 @@ impl<'a> ConfigBeforeContext<'a> {
             revision,
             changed: changed.iter().map(String::as_str).collect(),
             folders: OnceCell::new(),
+            listing_failed: Cell::new(false),
         }
+    }
+
+    pub(super) fn listing_failed(&self) -> bool {
+        self.listing_failed.get()
     }
 
     pub(super) fn revision_children(&self, path: &str) -> &[String] {
         self.folders
-            .get_or_init(|| self.load_folders().unwrap_or_default())
+            .get_or_init(|| {
+                self.load_folders().unwrap_or_else(|| {
+                    self.listing_failed.set(self.vcs.is_some());
+                    HashMap::new()
+                })
+            })
             .get(path)
             .map_or(&[], Vec::as_slice)
     }
