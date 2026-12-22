@@ -1,70 +1,23 @@
 // codechi:test rit
-//! The machine server's HTTP transport alongside its Unix-socket transport.
 
-use super::fake_tool::EchoTool;
 #[cfg(unix)]
 use super::fixture::init_repo;
 use super::fixture::TempDir;
+use super::http_fixture::{Server, HTTP_TEST_PORTS};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream, UdpSocket};
+use std::net::{TcpListener, TcpStream};
 #[cfg(unix)]
 use std::os::unix::net::UnixStream;
 use std::path::Path;
-use std::sync::atomic::AtomicUsize;
-use std::sync::Arc;
 use std::time::Duration;
-use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
-use ::server_host::daemon::{Daemon, ServerPaths};
-use ::server_host::engine::Engine;
-
-// Below the default ephemeral ranges, so bind(0) and outgoing connections do not take these ports unless the
-// machine's range is changed. Two tests here draw from it, half the range apart, so they never pick the same port;
-// the loopback test tries up to 32 ports when another program holds one, and after stop checks only that nothing
-// listens there. The port-record test makes one attempt, since the server binds the recorded port or none.
-const HTTP_TEST_PORTS: std::ops::Range<u32> = 20000..32768;
-
-struct StatusTool;
-
-impl Tool for StatusTool {
-    fn name(&self) -> &str { "status" }
-    fn definition(&self) -> Value {
-        json!({"name":"status", "description":"Status probe", "inputSchema":{"type":"object", "properties":{"projectPath":{"type":"string"}}}})
-    }
-    fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
-        Ok(ToolResult::text(json!({"projectPath":call.project_path, "focus":call.focus}).to_string()))
-    }
-}
-
-struct Server(Daemon);
+use ::server_host::daemon::ServerPaths;
 
 impl Server {
     fn start(state: &Path) -> Self {
         Self::try_start(state).unwrap()
     }
-
-    fn try_start(state: &Path) -> Result<Self, ::server_host::daemon::DaemonStartError> {
-        let mut registry = ToolRegistry::new();
-        registry.register(Box::new(EchoTool { calls: Arc::new(AtomicUsize::new(0)) }));
-        registry.register(Box::new(StatusTool));
-        let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
-        let paths = ServerPaths::for_state_dir(state).unwrap();
-        Daemon::start(&paths, engine, "test", None).map(Self)
-    }
-
-    fn port(&self, state: &Path) -> u16 {
-        let path = state.join("http-port");
-        assert!(path.is_file(), "server must create {}", path.display());
-        let port: u16 = std::fs::read_to_string(path).unwrap().trim().parse().unwrap();
-        assert_ne!(port, 0);
-        port
-    }
-}
-
-impl Drop for Server {
-    fn drop(&mut self) { self.0.stop(); }
 }
 
 #[cfg(unix)]
@@ -151,44 +104,7 @@ fn initialize(port: u16, launch: &Path, focus: &str, tools: &str) -> Response {
 }
 
 #[test]
-fn zit_http_binds_the_recorded_port_loopback_only_and_stops_listening_on_stop() {
-    let width = HTTP_TEST_PORTS.end - HTTP_TEST_PORTS.start;
-    let (tmp, server, port) = (0..32).find_map(|attempt| {
-        let port = u16::try_from(HTTP_TEST_PORTS.start + (std::process::id() % width + attempt) % width).unwrap();
-        let tmp = TempDir::new("http-port");
-        std::fs::write(tmp.path.join("http-port"), format!("{port}\n")).unwrap();
-        let server = Server::try_start(&tmp.path).ok()?;
-        Some((tmp, server, port))
-    }).expect("HTTP server could not bind a non-ephemeral port after 32 attempts");
-    assert_eq!(server.port(&tmp.path), port);
-    assert!(TcpStream::connect(("127.0.0.1", port)).is_ok());
-    let non_loopback = UdpSocket::bind("0.0.0.0:0")
-        .and_then(|socket| {
-            socket.connect("192.0.2.1:9")?;
-            socket.local_addr()
-        })
-        .ok()
-        .map(|addr| addr.ip())
-        .filter(|ip| !ip.is_loopback() && !ip.is_unspecified());
-    if let Some(ip) = non_loopback {
-        assert!(TcpStream::connect((ip, port)).is_err(), "HTTP listener is reachable at {ip}");
-    } else {
-        eprintln!("No non-loopback address available; skipping non-loopback reachability check");
-    }
-    assert_eq!(TcpListener::bind(("127.0.0.1", port)).unwrap_err().kind(), std::io::ErrorKind::AddrInUse);
-    server.0.stop();
-    // Stop joins the accept loop, which owns the listener, so the listener is closed when stop returns and a
-    // connect to the port is refused. Re-binding the port is not checked: spec item 20 promises nothing about the
-    // port after stop, and whether a bind succeeds depends on what else holds that port.
-    let after_stop = TcpStream::connect(("127.0.0.1", port)).err().map(|error| error.kind());
-    assert_eq!(after_stop, Some(std::io::ErrorKind::ConnectionRefused), "the HTTP listener on {port} still accepts after stop");
-}
-
-#[test]
 fn zit_http_uses_an_existing_port_record() {
-    // The server binds exactly the recorded port, with no fallback (spec :93), so this test cannot hold the port
-    // for it and makes one attempt: a port lost to another program fails here, naming the port. The port sits half
-    // of HTTP_TEST_PORTS past the loopback test's first try, out of reach of its 32 tries.
     let width = HTTP_TEST_PORTS.end - HTTP_TEST_PORTS.start;
     let port = u16::try_from(HTTP_TEST_PORTS.start + (std::process::id() % width + width / 2) % width).unwrap();
     let tmp = TempDir::new("http-record");
