@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
+use super::stop_requested::stop_requested;
 
 use super::base_changed_paths::base_changed_paths;
 use super::disk_content_hash::disk_content_hash;
@@ -11,6 +12,7 @@ use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::layer_base_from::layer_base_from;
 use super::layer_candidates::layer_candidates;
 use super::layer_count_changes::layer_count_changes;
+use super::layer_finish_due::layer_finish_due;
 use super::layer_path_after::layer_path_after;
 use super::overlay_error::OverlayError;
 use super::overlay_snapshot::overlay_snapshot;
@@ -106,7 +108,7 @@ pub(super) fn sync_overlay(
         base,
     )
     .map_err(OverlayError::Vcs)?;
-    let result = sync_paths(
+    let mut result = sync_paths(
         folder,
         handle,
         &changes,
@@ -117,17 +119,22 @@ pub(super) fn sync_overlay(
         cancel,
     )
     .map_err(OverlayError::Store)?;
-    if result.success && !result.cancelled {
+    if layer_finish_due(&result, cancel) {
         let base_changed: BTreeSet<String> = base_changed.into_iter().chain(returning).collect();
-        refresh_layer(
+        if refresh_layer(
             handle,
             folder,
             stamp,
             &base_changed,
             &|p| layer_path_after(vcs, folder, base, p),
             &|| Ok(()),
+            &|| stop_requested(cancel),
         )
-        .map_err(OverlayError::Store)?;
+        .map_err(OverlayError::Store)?
+        {
+            result.mark_cancelled();
+            return Ok(result);
+        }
         let (counts, removed) = layer_count_changes(sparseness, &stats);
         let mut metadata = vec![
             (OVERLAY_BUILD_KEY, ""),
@@ -140,6 +147,8 @@ pub(super) fn sync_overlay(
         handle
             .finish_index_job_removing(&StoreBatch::default(), &metadata, removed, stamp)
             .map_err(OverlayError::Store)?;
+    } else if result.success {
+        result.mark_cancelled();
     }
     Ok(result)
 }

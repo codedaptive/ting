@@ -1,4 +1,5 @@
 use std::collections::BTreeSet;
+use std::ops::ControlFlow::{Break, Continue};
 use std::path::Path;
 
 use super::base_owes_layer_synthesis::base_owes_layer_synthesis;
@@ -15,23 +16,27 @@ pub(super) fn refresh_layer(
     base_changed: &BTreeSet<String>,
     read: &dyn Fn(&str) -> Option<String>,
     begin: &dyn Fn() -> Result<(), StoreError>,
-) -> Result<(), StoreError> {
-    if !base_changed.is_empty() {
+    stop: &dyn Fn() -> bool,
+) -> Result<bool, StoreError> {
+    let mut pending = handle.own_metadata(SYNTHESIS_PENDING_KEY)?.as_deref() == Some("1");
+    if !pending && !base_changed.is_empty() {
         let held = handle.held_paths()?;
         let unheld = layer_synthesis_unheld_inputs(handle)?;
         if base_owes_layer_synthesis(&held, &unheld, base_changed, read) {
             begin()?;
             handle.set_metadata(SYNTHESIS_PENDING_KEY, "1", stamp)?;
+            pending = true;
         }
     }
-    if handle.own_metadata(SYNTHESIS_PENDING_KEY)?.as_deref() == Some("1") {
+    if pending {
         begin()?;
-        refresh_layer_synthesis(
+        return Ok(refresh_layer_synthesis(
             handle,
             &StoreContext::new(handle, root),
             stamp,
             base_changed,
-        )?;
+            &mut || if stop() { Break(()) } else { Continue(()) },
+        )?.is_break());
     }
-    Ok(())
+    Ok(false)
 }
