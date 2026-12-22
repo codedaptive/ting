@@ -16,7 +16,7 @@ fn a_held_build_keeps_its_reservation_through_the_disk_write() {
             }
         }, cancel);
         assert_eq!(shared.cold_reservations.total(), 0);
-        result
+        Ok(result?)
     });
     assert_eq!(built, Ok(()));
     assert!(held_at_write);
