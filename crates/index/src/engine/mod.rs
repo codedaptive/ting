@@ -37,6 +37,8 @@ mod replace_bundles;
 mod replacement_report;
 mod resurrect_stale_resolution_edges;
 mod run_sync;
+#[cfg(test)]
+mod run_sync_tests;
 mod summed_resolution;
 mod sweep_step;
 mod sync_framework_names;
@@ -46,6 +48,7 @@ mod sync_plan;
 mod sync_repo;
 mod sync_repo_counted;
 mod sync_result;
+mod mark_cancelled;
 mod sync_run;
 mod sync_run_cancelled;
 mod sync_run_synthesis_marks;

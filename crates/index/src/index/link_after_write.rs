@@ -25,7 +25,7 @@ pub(super) fn link_after_write(
     result.resolution = if !result.cancelled && options.resolve {
         store
             .with_bulk_index_window(|store| match write(result, progress) {
-                Ok(()) => Ok(resolve_step(store, root, options, result, progress)),
+                Ok(()) => Ok(resolve_step(store, root, options, result, progress, &|| false)),
                 Err(err) => {
                     failed = Some(err);
                     Ok(ResolutionOutcome::NotRun { reason: "the write before resolution failed".into() })
@@ -34,7 +34,7 @@ pub(super) fn link_after_write(
             .unwrap_or_else(|e| ResolutionOutcome::Failed { error: e.to_string() })
     } else {
         write(result, progress)?;
-        resolve_step(store, root, options, result, progress)
+        resolve_step(store, root, options, result, progress, &|| false)
     };
     if let Some(err) = failed {
         return Err(err);

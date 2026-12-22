@@ -1,6 +1,4 @@
-//! `resolve_scoped_step`: the resolution step over every pending reference or only some files' ones, or why it did
-//! not run.
-
+use std::ops::ControlFlow;
 use std::path::Path;
 use std::time::Instant;
 
@@ -15,25 +13,6 @@ use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::store_context::StoreContext;
 use ::store::Store;
 
-/// Resolves the pending references in `store` when the build was not cancelled and `options.resolve` is set: with
-/// `files`, only those whose file is one of them (`resolve_store_references_in_files_with_progress`, sequential;
-/// empty `files` tries nothing and `Ran`), otherwise every one. A whole-store run goes to
-/// `resolve_store_references_parallel` when `parallel_resolve_for` gives it a pool size (from
-/// `options.parallel_resolve` and `options.resolve_workers` and, when the count is automatic, the machine and the
-/// store file's size); that driver resolves sequentially until its pool starts, which it may never do. Otherwise it
-/// runs `resolve_store_references_with_progress`. Either runs over a fresh `StoreContext` on `store` and `root`,
-/// with a fresh `JsImportResolver` as the import strategy (the ES
-/// family's; it reads the project's aliases and workspace packages through the context on first use, and its
-/// caches hold for this one run). The edges written are added to `result.edges_created` and the time is
-/// `result.timings.resolve_ms`. Otherwise says why it did not run.
-///
-/// A store error, returned by the driver or kept by the sequential drivers' context after the run (`take_error`), is
-/// `ResolutionOutcome::Failed`: never an empty `Ran`. `progress` gets a `Resolving` report before the run (0) and
-/// one for each report the driver makes (at least every 100 references tried inside a batch, and after each batch
-/// it persists), with the references tried so far in the run, out of `result.references_stored`; a run stopped by
-/// a store error keeps the reports made before it. A sync
-/// passes its re-extraction's result, so a run over every pending reference can pass that total, and a sync's
-/// sweep (`sweep_step`) reports again from 0 against the same total.
 pub(crate) fn resolve_scoped_step(
     store: &Store,
     root: &Path,
@@ -41,10 +20,15 @@ pub(crate) fn resolve_scoped_step(
     result: &mut IndexResult,
     progress: &mut dyn FnMut(&IndexProgress),
     files: Option<&[String]>,
+    stop: &dyn Fn() -> bool,
 ) -> ResolutionOutcome {
-    if result.cancelled || !options.resolve {
+    const STOPPED: &str = "the build was stopped before resolution";
+    let stopped = stop();
+    if result.cancelled || stopped || !options.resolve {
         let reason = if result.cancelled {
             "the build was cancelled before resolution"
+        } else if stopped {
+            STOPPED
         } else {
             "resolution was turned off (IndexOptions::resolve)"
         };
@@ -57,15 +41,18 @@ pub(crate) fn resolve_scoped_step(
     } else {
         DEFAULT_RESOLVE_BATCH
     };
-    let mut report = |current| {
+    let mut report = |current| -> ControlFlow<()> {
         progress(&IndexProgress {
             phase: IndexPhase::Resolving,
             current,
             total,
             current_file: None,
-        })
+        });
+        if stop() { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
     };
-    report(0);
+    if report(0).is_break() {
+        return ResolutionOutcome::NotRun { reason: STOPPED.into() };
+    }
     let outcome = match (
         files,
         parallel_resolve_for(files.is_some(), options.parallel_resolve, options.resolve_workers, || {
@@ -102,6 +89,9 @@ pub(crate) fn resolve_scoped_step(
             }
         }
     };
+    if let ResolutionOutcome::Ran(run) = &outcome {
+        result.cancelled |= run.stopped;
+    }
     result.timings.resolve_ms = elapsed_ms(began.elapsed());
     outcome
 }
