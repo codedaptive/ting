@@ -22,7 +22,7 @@ struct EnqueueClock {
 
 impl QueueClock for EnqueueClock {
     fn now_ms(&self) -> u64 {
-        if self.armed.swap(false, Ordering::SeqCst) {
+        if std::thread::current().name() == Some("tessera-builder-request") && self.armed.swap(false, Ordering::SeqCst) {
             let _ = self.entered.send(());
         }
         SystemClock.now_ms()
@@ -47,10 +47,6 @@ fn gone_during_catch_up(queued: bool, removed: bool) {
         assert!(built.success);
         drop(base);
         let sibling = f.tree.root.join("sibling");
-        if queued {
-            git(&f.main, &["worktree", "add", "-q", "--detach", "../sibling", "HEAD"]);
-            register(&sibling);
-        }
         let root = f.root.to_str().unwrap().to_owned();
         let (entered_tx, entered_rx) = mpsc::channel();
         let (release_tx, release_rx) = mpsc::channel::<()>();
@@ -78,6 +74,10 @@ fn gone_during_catch_up(queued: bool, removed: bool) {
         let ensured = wire.request("ensure", json!({"projectPath": root}));
         assert_eq!(ensured["result"]["kind"], "ready", "{ensured}");
         assert!(jobs.wait_ended_ok("catch-up", &root), "{:?}", jobs.all());
+        if queued {
+            git(&f.main, &["worktree", "add", "-q", "--detach", "../sibling", "HEAD"]);
+            register(&sibling);
+        }
         let starts = format!(" job start catch-up {root}");
         let previous_starts = jobs.all().iter().filter(|line| line.ends_with(&starts)).count();
         gate.store(true, Ordering::SeqCst);
