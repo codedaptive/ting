@@ -68,7 +68,7 @@ fn zit_asked_sync_follows_its_open_ahead_of_unasked_opens() {
         let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
         if value["id"] == 7 { break value; }
     };
-    assert_eq!(reply["ok"], true, "{reply}");
+    assert_eq!(reply["ok"], true, "{reply} {:?}", jobs.all());
     let lines = jobs.all();
     let running = lines.iter().position(|line| line.ends_with(&format!(" job start open {}", roots[0]))).unwrap();
     let order: Vec<_> = lines[running + 1..].iter().filter_map(|line| {
