@@ -9,7 +9,34 @@ mod integration {
 
     use super::super::failed_references_base::FailedReferencesBase;
     use super::super::layered_failed_references_named_tests::fixture;
-    use crate::ReferenceReads;
+    use crate::database::test_store::{file, reference, writer};
+    use crate::{FileWrites, LayeredStore, ReferenceKey, ReferenceReads, StoreBatch};
+
+    // codechi:test zit
+    #[test]
+    fn zit_failed_reference_riders_hide_held_path_without_source_node() {
+        let (dir, base) = writer("failed-riders-held-orphan");
+        let refs = [reference("missing", "orphan", "gone.ts"), reference("missing", "visible", "kept.ts")];
+        base.write_batch(&StoreBatch { references: &refs, files: &[file("gone.ts", "gone")], ..Default::default() }).unwrap();
+        base.park_references_by_key(&refs.iter().map(ReferenceKey::from).collect::<Vec<_>>()).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        FileWrites::delete_file_rows(&layer, "gone.ts").unwrap();
+        let cases = [
+            ("tail", layer.layered_failed_references_by_tail_unpaired(&["orphan", "visible"]).unwrap()),
+            ("full_name", layer.layered_failed_references_by_full_name_unpaired(&["orphan", "visible"]).unwrap()),
+            ("from_nodes", layer.layered_failed_references_from_nodes(&["missing"], &[ReferenceKind::Edge(EdgeKind::Calls)]).unwrap()),
+        ];
+        let actual: Vec<_> = cases.into_iter().map(|(case, rows)| {
+            let mut names: Vec<_> = rows.into_iter().map(|row| row.reference_name).collect();
+            names.sort();
+            (case, names)
+        }).collect();
+        assert_eq!(actual, vec![
+            ("tail", vec!["visible".to_owned()]),
+            ("full_name", vec!["visible".to_owned()]),
+            ("from_nodes", vec!["visible".to_owned()]),
+        ]);
+    }
 
     #[test]
     fn zit_by_tail_unpaired_keeps_orphan_and_layers_ids() {

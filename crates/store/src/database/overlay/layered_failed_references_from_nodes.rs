@@ -1,5 +1,3 @@
-//! `LayeredStore::layered_failed_references_from_nodes`: the failed references many nodes hold, over a stack.
-
 use ::shared::{ReferenceKind, UnresolvedReference};
 
 use super::encode::encode;
@@ -7,9 +5,6 @@ use super::layered_store::LayeredStore;
 use crate::database::base::store_error::StoreError;
 
 impl LayeredStore {
-    /// The base's failed references of `kinds` held by `ids` that the overlay does not hide (row ids unchanged), and
-    /// the overlay's, with layered row ids as `references_from` maps them; ordered as
-    /// `Store::failed_references_from_nodes`, by from-node id, then row id. No ids or no kinds give no rows.
     pub(super) fn layered_failed_references_from_nodes(
         &self,
         ids: &[&str],
@@ -20,7 +15,7 @@ impl LayeredStore {
             .base
             .failed_references_from_nodes(ids, kinds)?
             .into_iter()
-            .filter(|reference| !shadow.hides_reference(reference))
+            .filter(|reference| !shadow.hides_base_reference(reference))
             .collect();
         references.extend(self.overlay.failed_references_from_nodes(ids, kinds)?.into_iter().map(|mut reference| {
             reference.row_id = reference
