@@ -144,7 +144,7 @@ struct EnqueueClock {
 }
 impl ::builder::QueueClock for EnqueueClock {
     fn now_ms(&self) -> u64 {
-        if self.armed.swap(false, Ordering::SeqCst) {
+        if std::thread::current().name() == Some("tessera-builder-request") && self.armed.swap(false, Ordering::SeqCst) {
             let _ = self.entered.send(());
         }
         ::builder::QueueClock::now_ms(&::builder::SystemClock)
