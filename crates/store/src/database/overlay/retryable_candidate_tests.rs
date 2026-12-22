@@ -16,6 +16,7 @@ mod integration {
         assert_eq!(store.failed_retryable_candidates(&["ts"]).unwrap(), [RetryableCandidate {
             row_id: 1,
             key,
+            file_path: Some("s.ts".into()),
             name_tail: "module:Item".into(),
             member_tail: "ts".into(),
             module_parked: true,

@@ -9,6 +9,7 @@ fn candidate(row_id: i64, name: &str, tail: &str, member: &str, module: bool) ->
     RetryableCandidate {
         row_id,
         key: ReferenceKey::from(&reference("s", name, "s.ts")),
+        file_path: None,
         name_tail: tail.into(),
         member_tail: member.into(),
         module_parked: module,

@@ -26,6 +26,7 @@ impl Store {
         let cols = &[
             "id",
             "from_node_id",
+            "file_path",
             "reference_name",
             "reference_kind",
             "line",
@@ -56,6 +57,7 @@ impl Store {
                     out.push(RetryableCandidate {
                         row_id,
                         key: ReferenceKey::from(&reference),
+                        file_path: reference.file_path,
                         name_tail: text_column(&row, "name_tail")?.to_owned(),
                         member_tail: text_column(&row, "member_tail")?.to_owned(),
                         module_parked: matches!(row.get("module_parked"), Some(SqlValue::Integer(1))),
