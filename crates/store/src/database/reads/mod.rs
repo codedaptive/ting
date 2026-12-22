@@ -50,7 +50,6 @@ pub(super) mod references_from_nodes;
 pub(super) mod resolution_edge;
 pub(super) mod resolution_edges_by_source_language;
 pub(super) mod resolution_edges_by_target_name;
-pub(super) mod resolution_edges_from_sources;
 pub(super) mod resolution_edges_through;
 pub(super) mod through_names;
 pub(super) mod top_level_signature_nodes;

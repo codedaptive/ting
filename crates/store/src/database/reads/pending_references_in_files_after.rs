@@ -1,3 +1,5 @@
+//! `Store::pending_references_in_files_after`: the next batch of pending references in a set of files.
+
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
 use ::shared::UnresolvedReference;
@@ -10,7 +12,9 @@ use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_eq::text_eq;
 use crate::row::unresolved_reference_from_row;
 
-pub(in crate::database) const FILE_CHUNK: usize = 500;
+/// The most file names one query binds: the fork's chunk size (`src/db/queries.ts:48`), the one its
+/// `getUnresolvedReferencesByFiles` chunks file paths by.
+const FILE_CHUNK: usize = 500;
 
 impl Store {
     /// The rows of `pending_references_after` restricted to `file_path IN files`: at most `limit` pending references

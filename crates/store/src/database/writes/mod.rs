@@ -1,3 +1,7 @@
+//! The writes: batches of rows, deleting or replacing a file's rows, parking, re-opening and deleting references,
+//! deleting edges or turning them back into references (each by row id or by key), a resolve batch's edges,
+//! deletions and parkings in one transaction, metadata.
+
 pub(super) mod batch_report;
 pub(super) mod cold;
 pub(super) mod cold_resolved_report;
@@ -31,7 +35,6 @@ pub(super) mod replace_edges_with_references;
 pub(super) mod replace_edges_with_references_with_stop;
 pub(super) mod replace_file_rows;
 pub(super) mod replace_report;
-pub(super) mod requeue_matched_rows;
 pub(super) mod requeue_parked_references;
 pub(super) mod requeue_parked_rows;
 pub(super) mod requeue_parked_references_by_language;
