@@ -56,7 +56,7 @@ fn incomplete_index() -> Completeness {
     let mut completeness = Completeness::default();
     completeness.add(Some(CompletenessReason {
         kind: ReasonKind::IncompleteIndex,
-        detail: incomplete_index_detail(0),
+        detail: incomplete_index_detail(0, &[]),
     }));
     completeness
 }
