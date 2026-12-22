@@ -1,8 +1,4 @@
-// codechi:test rit
-//! Proves both `FailedReferencesBase` impls on their layered arms: the overlay write handle answers as its stack, and
-//! a depth-two stack answers the base's unpaired orphan by its base id, or not at all once the middle overlay hides
-//! it, and the top overlay's row by its layered id.
-
+// codechi:test zit
 mod integration {
     use ::shared::UnresolvedReference;
 
@@ -35,7 +31,9 @@ mod integration {
         let layered_full = sorted(FailedReferencesBase::failed_references_by_full_name_unpaired(&f.layer, &names).unwrap());
         assert_eq!(layered_tail.len(), 5);
         assert_eq!(layered_full, layered_tail);
+        assert_eq!(sorted(f.layer.failed_references_unpaired().unwrap()), layered_tail);
         let store = f.layer.into_store();
+        assert_eq!(sorted(store.failed_references_unpaired().unwrap()), layered_tail);
         assert_eq!(sorted(FailedReferencesBase::failed_references_by_tail_unpaired(&store, &tails).unwrap()), layered_tail);
         assert_eq!(sorted(FailedReferencesBase::failed_references_by_full_name_unpaired(&store, &names).unwrap()), layered_full);
     }
@@ -57,6 +55,7 @@ mod integration {
             if !hide {
                 expected.push(("pkg.orphan".to_owned(), Some(base_id)));
             }
+            assert_eq!(sorted(top.failed_references_unpaired().unwrap()), expected, "hide {hide}");
             for (read, args) in methods() {
                 assert_eq!(sorted(read(&top, &args).unwrap()), expected, "hide {hide}, {args:?}");
             }

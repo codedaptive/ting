@@ -10,7 +10,6 @@ use super::overlay_base::OverlayBase;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 
-/// A full index sits at depth 0: its row ids are its own SQLite row ids, unchanged.
 impl LayerDepth for Store {
     fn layer_depth(&self) -> u32 {
         0
@@ -18,6 +17,13 @@ impl LayerDepth for Store {
 }
 
 impl FailedReferencesBase for Store {
+    fn failed_references_unpaired(&self) -> Result<Vec<UnresolvedReference>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_failed_references_unpaired();
+        }
+        self.failed_references()
+    }
+
     fn failed_references_in_files_unpaired(&self, files: &[String]) -> Result<Vec<UnresolvedReference>, StoreError> {
         if let Some(layer) = self.layer.as_deref() {
             return layer.layered_failed_references_in_files_unpaired(files);

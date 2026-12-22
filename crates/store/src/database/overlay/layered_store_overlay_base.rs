@@ -10,11 +10,6 @@ use super::layered_store::LayeredStore;
 use super::overlay_base::OverlayBase;
 use crate::database::base::store_error::StoreError;
 
-/// An overlay sits one deeper than its base. As a base it answers its merged view through `IndexRead`, so the
-/// layer above filters that view with its own shadow, its vocabulary union through `SegmentVocabReads`, its
-/// sync reads' merged view through `SyncReads`, its merged top-level signature nodes through
-/// `TopLevelSignatureNodes`, and its merged failed references by tail or full name, unpaired, through
-/// `FailedReferencesBase`, which the layer above pairs on its own merged view.
 impl LayerDepth for LayeredStore {
     fn layer_depth(&self) -> u32 {
         self.depth
@@ -22,6 +17,10 @@ impl LayerDepth for LayeredStore {
 }
 
 impl FailedReferencesBase for LayeredStore {
+    fn failed_references_unpaired(&self) -> Result<Vec<UnresolvedReference>, StoreError> {
+        self.layered_failed_references_unpaired()
+    }
+
     fn failed_references_in_files_unpaired(&self, files: &[String]) -> Result<Vec<UnresolvedReference>, StoreError> {
         self.layered_failed_references_in_files_unpaired(files)
     }
