@@ -80,12 +80,14 @@ fn queue_place_counts_another_layers_waiting_job_for_the_last_slot() {
     let layers: Vec<_> = ["one", "two"].into_iter().map(|name| {
         let layer = tree.root.join(name);
         git(&base, &["worktree", "add", "-q", "--detach", layer.to_str().unwrap(), "HEAD"]);
-        let layer = std::fs::canonicalize(layer).unwrap();
-        register_project_over(&tree.root.join("state"), &layer, &RegisterOptions {
+        std::fs::canonicalize(layer).unwrap().to_str().unwrap().to_owned()
+    }).collect();
+    let register = |layer: &str| {
+        register_project_over(&tree.root.join("state"), std::path::Path::new(layer), &RegisterOptions {
             base: Some(base.to_str().unwrap().into()), kind: Some(ProjectKind::Overlay), ..Default::default()
         }, &vcs).unwrap();
-        layer.to_str().unwrap().to_owned()
-    }).collect();
+    };
+    register(&layers[0]);
     let (send, messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
     let mut opts = options(&tree.root.join("state"), send, jobs.clone());
@@ -120,6 +122,7 @@ fn queue_place_counts_another_layers_waiting_job_for_the_last_slot() {
             assert!(std::time::Instant::now() < deadline, "first layer sync did not wait: {state:?}");
             std::thread::yield_now();
         }
+        register(&layers[1]);
         let service_ref = &service;
         let root = &layers[1];
         scope.spawn(move || service_ref.handle(BuilderRequest::Ensure { id: 4, project_path: root.clone(), anchor_root: None, folder: None }));
@@ -127,7 +130,7 @@ fn queue_place_counts_another_layers_waiting_job_for_the_last_slot() {
         loop {
             let state = service.queue_state();
             if state.waiting.iter().any(|job| job.kind == ::builder::JobKind::Open && job.root == layers[1]) { break; }
-            assert!(std::time::Instant::now() < deadline, "second layer open did not wait: {state:?}");
+            assert!(std::time::Instant::now() < deadline, "second layer open did not wait: {state:?} {:?}", jobs.all());
             std::thread::yield_now();
         }
         service.handle(BuilderRequest::QueuePlace { id: 5, root: layers[1].clone(), folder: None, ask: false });
