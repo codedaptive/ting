@@ -122,7 +122,7 @@ fn zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base() {
         Box::new(Store::open_reader(f.base.path()).unwrap()), &vcs, &f.folder, true,
         &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_none());
-    let result = sync_current_overlay(&layer, &vcs, &f.folder, None, &options(&vcs)).unwrap();
+    let result = sync_current_overlay(&layer, &vcs, &f.folder, None, &options(&vcs), None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
     layer.set_metadata(OVERLAY_BUILD_KEY, "1", 1).unwrap();
     drop(layer);

@@ -143,7 +143,7 @@ fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
     let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), Box::new(Store::open_reader(&db).unwrap()),
         &vcs, &worktree, true, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_none());
-    let result = sync_current_overlay(&overlay, &vcs, &worktree, None, &options(&vcs)).unwrap();
+    let result = sync_current_overlay(&overlay, &vcs, &worktree, None, &options(&vcs), None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
     assert!(overlay.nodes_by_file("a.rs").unwrap().iter().any(|node| node.name == "changed_again"));
     assert_eq!(overlay.completion().unwrap(), IndexCompletion::Complete);

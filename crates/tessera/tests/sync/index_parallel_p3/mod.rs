@@ -20,7 +20,6 @@ use crate::support::temp_tree;
 /// Small enough that 60 Swift files give each resolution pass more references than one batch.
 const BATCH: usize = 200;
 
-/// Cold writes are identical for either driver; forcing min_refs uses the public resolver API, not process env.
 fn build(
     root: &Path,
     db: &Path,
@@ -55,7 +54,10 @@ fn build(
     );
 
     let mut reports = Vec::new();
-    let mut report = |n| reports.push(n);
+    let mut report = |n| {
+        reports.push(n);
+        std::ops::ControlFlow::Continue(())
+    };
     let run = match workers {
         Some(workers) => resolve_store_references_parallel(
             &store,
