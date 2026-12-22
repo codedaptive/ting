@@ -203,6 +203,7 @@ mod shadowed_reads_hides_edge;
 mod shadowed_reads_hides_node;
 mod shadowed_reads_hides_node_row;
 mod shadowed_reads_hides_path;
+mod shadowed_reads_hides_base_key;
 mod shadowed_reads_hides_base_reference;
 mod shadowed_reads_hides_reference;
 mod shadowed_reads_hides_reference_key;
@@ -480,6 +481,8 @@ mod shadowed_reads_hides_node_row_tests;
 mod shadowed_reads_hides_node_tests;
 #[cfg(test)]
 mod shadowed_reads_hides_path_tests;
+#[cfg(test)]
+mod shadowed_reads_hides_base_key_tests;
 #[cfg(test)]
 mod shadowed_reads_hides_base_reference_tests;
 #[cfg(test)]
