@@ -1,4 +1,6 @@
-// codechi:test zit
+// codechi:test rit
+//! Tests of `module_config_step`. Its reopening joins a whole sync, so those cases go through `sync_paths` in
+//! crates/tessera/tests/sync/sync_module_config.rs; this one checks what the step leaves stored.
 
 use std::time::Instant;
 
@@ -13,12 +15,13 @@ mod integration {
     use super::*;
 
     #[test]
-    fn module_config_step_reports_a_moved_config_and_records_its_snapshot_once_requeued() {
+    fn module_config_step_reports_a_moved_config_and_leaves_the_stored_snapshot_to_the_finish() {
         const STORED: &str = r#"{"tsconfig.json":"absent"}"#;
         const TSCONFIG: &str = r#"{"compilerOptions":{"baseUrl":"."}}"#;
+        // (row, resolve, stored snapshot, root tsconfig.json, returned changed and mark asked for, synthesis pending)
         #[rustfmt::skip]
         let rows: [(&str, bool, Option<&str>, Option<&str>, bool, bool); 5] = [
-            ("a config that appeared since the stamp: changed, new snapshot recorded",
+            ("a config that appeared since the stamp: changed, snapshot kept",
                 true, Some(STORED), Some(TSCONFIG), true, true),
             ("no config moved but the snapshot has new keys: unchanged, snapshot kept",
                 true, Some(STORED), None, false, false),
@@ -51,11 +54,7 @@ mod integration {
             assert_eq!(snapshot.is_some(), resolve, "{name}: the step's snapshot goes to the finish");
             assert_eq!(marks, usize::from(changed), "{name}: the mark is asked for before a reopen write only");
             assert_eq!(store.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref() == Some("1"), synthesis, "{name}");
-            let recorded = if changed { snapshot.as_deref() } else { stored };
-            assert_eq!(store.metadata(MODULE_CONFIG_METADATA_KEY).unwrap().as_deref(), recorded, "{name}: recorded snapshot");
-            if changed {
-                assert_ne!(recorded, stored, "{name}: the recorded snapshot is the new one");
-            }
+            assert_eq!(store.metadata(MODULE_CONFIG_METADATA_KEY).unwrap().as_deref(), stored, "{name}: snapshot untouched");
         }
     }
 }

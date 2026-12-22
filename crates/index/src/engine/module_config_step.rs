@@ -1,3 +1,5 @@
+//! `module_config_step`: reopen the languages whose module-config files changed since the index was stamped.
+
 use std::collections::HashSet;
 
 use super::open_synthesis::open_synthesis;
@@ -32,7 +34,6 @@ pub(super) fn module_config_step(
             }
             run.store.requeue_parked_references_by_language(language, None)?;
         }
-        run.store.set_metadata(MODULE_CONFIG_METADATA_KEY, &now, run.indexed_at)?;
     }
     Ok((!changed.is_empty(), Some(now)))
 }

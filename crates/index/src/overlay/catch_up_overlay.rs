@@ -16,7 +16,6 @@ use crate::{
     INDEXED_DIRTY_PATHS_KEY,
 };
 use ::repo_state::{Revision, Vcs};
-use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
 use ::store::schema::BASE_CONTENT_REVISION_KEY;
 use ::store::{IndexCompletion, LayeredStore, OverlayBase, Store, StoreBatch};
 
@@ -59,7 +58,6 @@ pub fn catch_up_overlay(
                 layer.begin_index_job(options.indexed_at.unwrap_or_else(now_ms)).map_err(OverlayError::Store)?;
                 let mut removed = LAYER_COUNT_KEYS.to_vec();
                 removed.push(INDEXED_DIRTY_PATHS_KEY);
-                removed.push(MODULE_CONFIG_METADATA_KEY);
                 layer.clear_overlay_removing(&removed).map_err(OverlayError::Store)?;
                 layer
             }

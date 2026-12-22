@@ -106,9 +106,8 @@ fn rit_a_moved_config_reopens_the_language_and_marks_synthesis() {
     assert_eq!(pending.as_deref(), Some("1"));
     assert!(references > 0);
     assert!(targets.is_empty());
-    let finished = store.metadata(MODULE_CONFIG_METADATA_KEY).unwrap().unwrap();
-    assert_eq!(snapshot, finished);
-    assert_ne!(finished, before);
+    assert_eq!(snapshot, before);
+    assert_ne!(store.metadata(MODULE_CONFIG_METADATA_KEY).unwrap().unwrap(), before);
 }
 
 #[test]
