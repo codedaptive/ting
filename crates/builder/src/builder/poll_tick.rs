@@ -8,7 +8,7 @@ use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::BuilderFreshness;
-use crate::folder::{index_folder, is_rebuild_in_progress_in, read_writer_lock_in};
+use crate::folder::{index_folder, is_absent, is_rebuild_in_progress_in, read_writer_lock_in};
 use crate::{BuilderQueue, JobKind};
 use ::host_lock::lockfile::is_process_alive;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -20,10 +20,13 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
     let mut pushes = Vec::new();
     let mut opens = Vec::new();
     let mut releases = Vec::new();
-    let ServiceState { holds, queue, layer_builds_owed, .. } = &mut *state;
+    let ServiceState { holds, queue, layer_builds_owed, gone_roots, .. } = &mut *state;
     for (key, hold) in holds.iter_mut().filter(|(_, hold)| !hold.closed) {
         let awaits_writer = matches!(hold.phase, HoldPhase::Foreign { .. }) && layer_builds_owed.contains(key);
         if matches!(hold.phase, HoldPhase::Failed(_)) || (missing_index(queue, key) && !awaits_writer) {
+            if is_absent(Path::new(&key.root)) {
+                gone_roots.insert(key.root.clone());
+            }
             releases.push((key.clone(), hold.generation));
             continue;
         }
