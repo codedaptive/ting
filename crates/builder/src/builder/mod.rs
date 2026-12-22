@@ -276,6 +276,7 @@ mod service_state_take_build;
 mod service_state_take_build_tests;
 mod run_job;
 mod drop_gone_job;
+mod note_gone_root;
 #[cfg(test)]
 mod drop_gone_job_tests;
 mod run_jobs;

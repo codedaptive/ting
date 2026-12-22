@@ -1,11 +1,9 @@
-use std::path::Path;
-
 use super::catch_up_owed_after::catch_up_owed_after;
-use crate::folder::is_absent;
 use super::finish_action::FinishRoute;
 use super::finish_route::finish_route;
 use super::hold_key::HoldKey;
 use super::job_outcome::JobOutcome;
+use super::note_gone_root::note_gone_root;
 use super::service_state::ServiceState;
 use crate::JobKind;
 use crate::QueuedJob;
@@ -20,8 +18,8 @@ pub(super) fn finish_job(
 ) -> Vec<String> {
     let mut notes = Vec::new();
     let key = HoldKey { root: job.root.clone(), folder: job.folder.clone() };
-    if job.kind.needs_root() && is_absent(Path::new(&job.root)) {
-        state.gone_roots.insert(job.root.clone());
+    if job.kind.needs_root() {
+        note_gone_root(&mut state.gone_roots, &job.root);
     }
     let cancelled = state.cancelled(&job.id);
     state.cancellations.remove(&job.id);

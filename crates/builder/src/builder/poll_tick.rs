@@ -1,14 +1,16 @@
 use std::path::Path;
 use std::time::Instant;
 
+use super::drop_gone_roots::drop_gone_roots;
 use super::freshness_of::freshness_of;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
+use super::note_gone_root::note_gone_root;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::BuilderFreshness;
-use crate::folder::{index_folder, is_absent, is_rebuild_in_progress_in, read_writer_lock_in};
+use crate::folder::{index_folder, is_rebuild_in_progress_in, read_writer_lock_in};
 use crate::{BuilderQueue, JobKind};
 use ::host_lock::lockfile::is_process_alive;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -24,9 +26,7 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
     for (key, hold) in holds.iter_mut().filter(|(_, hold)| !hold.closed) {
         let awaits_writer = matches!(hold.phase, HoldPhase::Foreign { .. }) && layer_builds_owed.contains(key);
         if matches!(hold.phase, HoldPhase::Failed(_)) || (missing_index(queue, key) && !awaits_writer) {
-            if is_absent(Path::new(&key.root)) {
-                gone_roots.insert(key.root.clone());
-            }
+            note_gone_root(gone_roots, &key.root);
             releases.push((key.clone(), hold.generation));
             continue;
         }
@@ -59,6 +59,7 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
             release_hold(shared, &key, true);
         }
     }
+    drop(drop_gone_roots(shared, shared.lock()));
     failed.iter().for_each(|line| shared.log(line));
     pushes
 }
