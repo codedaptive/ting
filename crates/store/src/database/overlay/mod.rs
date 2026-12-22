@@ -2,8 +2,10 @@ mod appended_copies;
 #[cfg(test)]
 mod appended_copies_tests;
 mod base_pin;
-mod base_references_from_nodes;
+pub(in crate::database) mod base_references_from_nodes;
 mod belongs_to_base;
+mod boxed_layered_store_into_arc;
+mod boxed_store_into_arc;
 mod clear_overlay_removing;
 pub(in crate::database) mod content_chain;
 mod content_paths;
@@ -16,6 +18,7 @@ mod store_content_chain_tests;
 mod copy_base_key_groups;
 mod copy_base_references;
 mod copy_base_rows;
+mod copy_listed_parked_base_references;
 mod copy_parked_base_references;
 mod count_hidden_pending_pages;
 mod create;
@@ -24,7 +27,6 @@ mod delete_merged_edges;
 mod delete_rows_with_ids;
 mod drop_merged_file;
 mod encode;
-mod every_reference_kind;
 pub(in crate::database) mod counts_at;
 pub(in crate::database) mod failed_parse_count_at;
 pub(in crate::database) mod failed_references_base;
@@ -49,12 +51,14 @@ mod read_path_state;
 mod recording_rows_finish;
 mod recording_rows_new;
 mod recording_rows_record;
+mod recording_rows_take_tables;
 mod remaining;
 mod merged_hidden_graph;
 #[cfg(test)]
 mod merged_hidden_graph_tests;
 mod hidden_stamp;
 mod read_hidden_totals;
+mod write_base_epoch;
 mod write_hidden_totals;
 #[cfg(test)]
 mod hidden_totals_rows_tests;
@@ -71,6 +75,20 @@ mod hidden_totals_delta;
 #[cfg(test)]
 mod hidden_totals_delta_tests;
 mod layer_transaction;
+mod shadowed_reads_extend_in_place;
+#[cfg(test)]
+mod shadowed_reads_extend_in_place_tests;
+mod shadowed_reads_remove_in_place;
+#[cfg(test)]
+mod shadowed_reads_remove_in_place_tests;
+mod layer_transaction_touching;
+#[cfg(test)]
+mod layer_transaction_touching_tests;
+mod overlay_edge_overrides;
+mod overlay_reference_overrides;
+mod layered_store_clear_caches_on_reconnect;
+#[cfg(test)]
+mod layered_store_clear_caches_on_reconnect_tests;
 #[cfg(test)]
 mod layer_transaction_tests;
 mod hidden_region;
@@ -94,7 +112,10 @@ mod projected_copy_rows_tests;
 mod into_store;
 pub(in crate::database) mod insert_or_ignore;
 mod is_stat;
+mod key_complete_batches;
 mod keyed_memo;
+#[cfg(test)]
+mod key_complete_batches_tests;
 #[cfg(test)]
 mod keyed_memo_tests;
 pub(in crate::database) mod latest_indexed_outside;
@@ -115,6 +136,7 @@ mod layered_edge_reads;
 mod layered_edge_writes;
 mod layered_failed_references_by_full_name_unpaired;
 mod layered_failed_references_by_tail_unpaired;
+mod layered_failed_references_unpaired;
 mod layered_failed_retryable_candidates;
 mod layered_failed_references_from_nodes;
 mod layered_failed_references_named;
@@ -146,6 +168,9 @@ mod layered_read_one_state;
 mod layered_prune_name_segment_vocab;
 pub(in crate::database) mod layered_row_ids;
 mod layered_pending_references_in_files_after;
+mod layered_pending_references_in_files_count;
+#[cfg(test)]
+mod layered_pending_references_in_files_count_tests;
 mod layered_reference_by_id;
 mod layered_reference_reads;
 mod layered_references_from_nodes;
@@ -155,7 +180,12 @@ pub(super) mod retryable_candidate;
 mod retryable_eligible_ids;
 mod layered_replace_edges_with_references;
 mod layered_replace_synthesized;
+mod layered_failed_references_in_files_unpaired;
+mod layered_requeue_parked_references_in_files;
+mod layered_resolution_edges_by_source_files;
 mod layered_resolution_edges_by_source_language;
+mod layered_resolution_edges_from_sources;
+mod visible_parked_references;
 mod layered_resolution_edges_by_target_name;
 mod layered_resolution_edges_through;
 mod layered_return_paths;
@@ -167,6 +197,7 @@ mod layered_store_counts_at;
 mod layered_store_failed_parse_count_at;
 mod layered_store_layered_row_ids;
 mod layered_store_new;
+mod layered_store_new_sharing;
 mod layered_store_overlay_base;
 mod layered_sync_reads;
 mod layered_open_status_reader;
@@ -192,6 +223,7 @@ mod open_reader;
 mod overlay_base;
 mod overlay_overrides;
 mod overlay_reference_ids;
+mod reference_copies;
 mod overlay_references;
 mod paged_row;
 mod pair_copies;
@@ -200,7 +232,7 @@ mod pending_in_place;
 mod reopened_base_references;
 mod replaced_of;
 mod require_current_pin;
-mod shadow_cache;
+pub(in crate::database) mod shadow_cache;
 mod shadow_cache_patch_through;
 mod shadow_with_paths;
 mod shadowed_paths;
@@ -245,6 +277,10 @@ mod base_references_from_nodes_tests;
 #[cfg(test)]
 mod belongs_to_base_tests;
 #[cfg(test)]
+mod boxed_layered_store_into_arc_tests;
+#[cfg(test)]
+mod boxed_store_into_arc_tests;
+#[cfg(test)]
 mod clear_overlay_removing_tests;
 #[cfg(test)]
 mod copy_base_key_groups_tests;
@@ -268,8 +304,6 @@ mod delete_rows_with_ids_tests;
 mod drop_merged_file_tests;
 #[cfg(test)]
 mod encode_tests;
-#[cfg(test)]
-mod every_reference_kind_tests;
 #[cfg(test)]
 mod failed_references_base_tests;
 #[cfg(test)]
@@ -314,6 +348,8 @@ mod layered_failed_references_with_full_name_tests;
 mod layered_failed_references_from_nodes_tests;
 #[cfg(test)]
 mod layered_failed_references_by_tail_unpaired_tests;
+#[cfg(test)]
+mod layered_failed_references_unpaired_tests;
 #[cfg(test)]
 mod layered_failed_retryable_candidates_tests;
 #[cfg(test)]

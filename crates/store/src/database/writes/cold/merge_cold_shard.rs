@@ -1,20 +1,19 @@
 use persistence_kit::{SqliteShard, Storage};
 
+use super::bump_counters_sql::bump_counters_sql;
 use super::cold_shard_ddl::COLD_SHARD_DDL;
+use super::content_epoch_sql::content_epoch_sql;
 use crate::schema::COLD_WRITE_INDEXES;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
-use crate::database::search::bump_counter::bump_counter;
 use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
+use crate::database::search::revision_key::REVISION_KEY;
 
 impl Store {
     pub(in crate::database) fn merge_cold_shard<T>(
         &self,
         fill: impl FnOnce(&SqliteShard) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {
-        if self.layer.is_some() {
-            self.write_transaction(|rows| bump_counter(rows, CONTENT_REVISION_KEY).map(|_| ()))?;
-        }
         let storage = self.storage();
         let shard_path = format!("{}.cold.shard", self.path.display());
         SqliteShard::remove_file(&shard_path);
@@ -59,6 +58,8 @@ impl Store {
                   node_count, errors, generated, test_level \
                  FROM shard.files ORDER BY path"
                     .to_string(),
+                bump_counters_sql(&[CONTENT_REVISION_KEY, REVISION_KEY]),
+                content_epoch_sql(),
             ];
 
             storage
@@ -69,11 +70,6 @@ impl Store {
             Ok(result)
         })();
         SqliteShard::remove_file(&shard_path);
-        let result = write_result?;
-        self.write_transaction(|rows| {
-            bump_counter(rows, CONTENT_REVISION_KEY)?;
-            Ok(())
-        })?;
-        Ok(result)
+        write_result
     }
 }

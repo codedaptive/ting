@@ -24,6 +24,7 @@ mod reads;
 mod search;
 mod search_counts;
 mod segment_vocab;
+mod shared_reader;
 mod synthesis;
 mod wal;
 mod writes;
@@ -32,6 +33,8 @@ pub(crate) use base::kit_refused_foreign_file::kit_refused_foreign_file;
 #[cfg(test)]
 pub(crate) use base::kit_storage::kit_storage;
 pub(crate) use base::reader_busy_timeout_secs::READER_BUSY_TIMEOUT_SECS;
+#[cfg(any(test, feature = "test-support"))]
+pub use base::open_connections::open_connections;
 pub use base::Store;
 pub use base::StoreError;
 pub use counts::GraphCounts;
@@ -70,6 +73,7 @@ pub use reads::ResolutionEdge;
 pub use search::CatalogNode;
 pub use search_counts::node_search_tokens;
 pub use search_counts::SearchTotals;
+pub use shared_reader::{open_shared_base_reader, open_shared_layer_reader, STORE_READERS};
 pub use synthesis::SynthesisReplaceReport;
 pub use wal::checkpoint_wal_only;
 pub use wal::resolve_wal_heal_bytes;
@@ -78,6 +82,7 @@ pub use wal::WAL_HEAL_THRESHOLD_BYTES;
 pub use writes::BatchReport;
 pub use writes::ColdResolvedReport;
 pub use writes::ReplaceReport;
+pub use writes::StopOutcome;
 pub use writes::ResolveBatchReport;
 pub use writes::StoreBatch;
 #[cfg(test)]

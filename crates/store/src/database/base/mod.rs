@@ -1,12 +1,11 @@
-//! The `Store` type and its connection: opening as writer or reader, closing, errors, and the one write transaction
-//! every write runs in, with the rows that note whether its work changed index content.
-
 pub(super) mod admit_restoring_key;
 pub(super) mod bracket_error;
 pub(super) mod change_counting_rows;
 pub(super) mod change_counting_rows_row_store;
 pub(super) mod close;
 pub(super) mod connection;
+pub(super) mod connection_open;
+pub(super) mod connection_share;
 pub(super) mod in_transaction;
 pub(super) mod is_busy;
 pub(super) mod is_content_table;
@@ -19,6 +18,10 @@ pub(super) mod kit_open_error;
 pub(super) mod kit_refused_foreign_file;
 pub(super) mod kit_storage;
 pub(super) mod lock_connection;
+pub(super) mod open_connection;
+pub(super) mod open_connection_drop;
+#[cfg(any(test, feature = "test-support"))]
+pub(super) mod open_connections;
 pub(super) mod open_layer_reader;
 pub(super) mod open_layer_writer;
 pub(super) mod open_reader;
@@ -79,6 +82,8 @@ mod kit_refused_foreign_file_tests;
 #[cfg(test)]
 mod kit_storage_tests;
 #[cfg(test)]
+mod open_connection_tests;
+#[cfg(test)]
 mod open_layer_writer_tests;
 #[cfg(test)]
 mod open_reader_tests;
@@ -88,6 +93,8 @@ mod open_writer_tests;
 mod open_writer_with_busy_timeout_tests;
 #[cfg(test)]
 mod reader_busy_timeout_secs_tests;
+#[cfg(test)]
+mod reconnect_tests;
 #[cfg(test)]
 mod require_layer_kind_tests;
 #[cfg(test)]

@@ -14,6 +14,7 @@ pub(in crate::database) fn in_place_pairs(
     base: &dyn OverlayBase,
     shadow: &ShadowedReads,
     key: &ReferenceKey,
+    groups: &mut HashMap<ReferenceKey, Vec<Option<i64>>>,
 ) -> Result<Vec<(i64, i64)>, StoreError> {
-    in_place_references(rows, base, shadow, &reference_key_rows(key), |_| true, &mut HashMap::new())
+    in_place_references(rows, base, shadow, &reference_key_rows(key), |_| true, groups)
 }

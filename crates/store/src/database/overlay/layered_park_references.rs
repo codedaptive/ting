@@ -8,10 +8,10 @@ use crate::database::writes::park_reference_rows::park_reference_rows;
 
 impl LayeredStore {
     pub(in crate::database) fn layered_park_references(&self, references: &[UnresolvedReference]) -> Result<usize, StoreError> {
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, shadow| {
+        self.write_patching_shadow_exact(Default::default(), Default::default(), |rows, shadow| {
             let ids: Vec<i64> = references.iter().filter_map(|reference| reference.row_id).collect();
-            let locals = overlay_reference_ids(self, rows, shadow, &ids)?;
-            park_reference_rows(rows, &overlay_references(references, &locals))
+            let (locals, copies) = overlay_reference_ids(self, rows, shadow, &ids)?;
+            Ok((park_reference_rows(rows, &overlay_references(references, &locals))?, (Vec::new(), Some(copies))))
         })
     }
 }

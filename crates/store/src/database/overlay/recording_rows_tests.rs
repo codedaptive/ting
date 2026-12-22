@@ -48,8 +48,11 @@ mod integration {
         for track in [true, false] {
             let (_dir, store) = seeded("record-all");
             let inner = store.rows();
-            let rows = RecordingRows::new(inner.as_ref(), track);
+            let mut rows = RecordingRows::new(inner.as_ref(), track);
             assert_eq!(rows.delete("edges", &StoragePredicate::IsTrue).unwrap(), 4);
+            rows.delete_sync("project_metadata", &text_eq("project_metadata", "key", "absent")).unwrap();
+            let expected = std::collections::BTreeSet::from(["edges".to_owned(), "project_metadata".to_owned()]);
+            assert_eq!(rows.take_tables(), expected, "track={track}");
             let region = rows.finish();
             assert_eq!(region.gave_up, track);
             assert!(region.edge_keys.is_empty());

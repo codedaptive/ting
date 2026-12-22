@@ -1,3 +1,4 @@
+use std::sync::atomic::AtomicBool;
 use std::collections::{BTreeSet, HashSet};
 
 use ::shared::{Language, UnresolvedReference};
@@ -11,6 +12,7 @@ use super::visible_base_references::visible_base_references;
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::{EdgeKey, ReferenceKey};
 use crate::database::layered::ReferenceWrites;
+use crate::database::writes::StopOutcome;
 use crate::database::writes::parked_values::parked_values;
 use crate::database::writes::reference_key_rows::reference_key_rows;
 use crate::database::writes::reference_values::reference_values;
@@ -52,25 +54,34 @@ impl ReferenceWrites for LayeredStore {
     }
 
     fn requeue_parked_references(&self, names: Option<&[&str]>) -> Result<usize, StoreError> {
-        self.copy_parked_base_references(|reference| {
-            names.map_or(true, |names| names.contains(&tail(reference).as_str()))
-        })?;
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
-            requeue_parked_rows(rows, names)
+        self.copy_parked_base_references(
+            |reference| names.map_or(true, |names| names.contains(&tail(reference).as_str())),
+            None,
+        )?;
+        self.write_patching_shadow_exact(Default::default(), Default::default(), |rows, _| {
+            Ok((requeue_parked_rows(rows, names)?, (Vec::new(), None)))
         })
     }
 
-    fn requeue_parked_references_by_language(
+    fn requeue_parked_references_by_language_with_stop(
         &self,
         language: Language,
         segments: Option<&[&str]>,
-    ) -> Result<(usize, BTreeSet<String>), StoreError> {
-        self.copy_parked_base_references(|reference| {
-            reference.language == Some(language)
-                && segments.map_or(true, |parts| reference.reference_name.split('.').any(|part| parts.contains(&part)))
-        })?;
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
-            requeue_parked_rows_by_language(rows, language, segments)
+        stop: Option<&AtomicBool>,
+    ) -> Result<StopOutcome<(usize, BTreeSet<String>)>, StoreError> {
+        if self.copy_parked_base_references(
+            |reference| {
+                reference.language == Some(language)
+                    && segments.map_or(true, |parts| {
+                        reference.reference_name.split('.').any(|part| parts.contains(&part))
+                    })
+            },
+            stop,
+        )? {
+            return Ok(StopOutcome { value: (0, BTreeSet::new()), stopped: true });
+        }
+        self.write_patching_shadow_exact(Default::default(), Default::default(), |rows, _| {
+            Ok((requeue_parked_rows_by_language(rows, language, segments, stop)?, (Vec::new(), None)))
         })
     }
 
@@ -83,17 +94,21 @@ impl ReferenceWrites for LayeredStore {
         self.requeue_retryable_with_merged_ceilings(names, per_name_ceiling, per_module_ceiling)
     }
 
-    fn replace_edges_by_key_with_references(
+    fn replace_edges_by_key_with_references_with_stop(
         &self,
         edge_keys: &[EdgeKey],
         references: &[UnresolvedReference],
-    ) -> Result<usize, StoreError> {
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, shadow| {
+        stop: Option<&AtomicBool>,
+    ) -> Result<StopOutcome<usize>, StoreError> {
+        if shared::stop_requested(stop) {
+            return Ok(StopOutcome { value: 0, stopped: true });
+        }
+        self.write_patching_shadow_exact(Default::default(), Default::default(), |rows, shadow| {
             let removed = delete_merged_edges(rows, &*self.base, shadow, edge_keys)?;
             for reference in references {
                 rows.insert("unresolved_refs", reference_values(reference)?).map_err(StoreError::Kit)?;
             }
-            Ok(removed)
+            Ok((StopOutcome { value: removed, stopped: false }, (Vec::new(), None)))
         })
     }
 }

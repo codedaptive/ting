@@ -91,8 +91,10 @@ mod integration {
             let count: i64 = raw.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0)).unwrap();
             assert!(count > 0, "fixture {table}");
         }
+        assert!(layer.overlay.metadata("base_content_epoch").unwrap().is_some());
         layer.clear_overlay_removing(&[]).unwrap();
         assert_eq!(layer.base_pin().unwrap(), None);
+        assert_eq!(layer.overlay.metadata("base_content_epoch").unwrap(), None);
         for table in tables {
             let count: i64 = raw.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0)).unwrap();
             assert_eq!(count, 0, "{table}");

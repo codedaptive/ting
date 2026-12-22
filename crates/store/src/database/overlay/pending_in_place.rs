@@ -1,7 +1,6 @@
-//! `LayeredStore::pending_in_place`: the pending overlay references that answer at a base row's position.
+use std::ops::Bound::{Excluded, Included, Unbounded};
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
-
 use ::shared::UnresolvedReference;
 
 use super::layered_store::LayeredStore;
@@ -14,35 +13,48 @@ use crate::database::query::text_in_chunks::IN_CHUNK;
 use crate::row::unresolved_reference_from_row;
 
 impl LayeredStore {
-    /// The overlay's pending references of the `prerequisites` kinds (as `Store::pending_references_after` filters
-    /// them) that answer in place of a base row (`ShadowedReads::in_place`), each with that base row's id, in no
-    /// particular order. One query per `IN_CHUNK` ids.
     pub(in crate::database) fn pending_in_place(
         &self,
         shadow: &ShadowedReads,
+        after: i64,
+        upper: Option<i64>,
+        limit: usize,
         prerequisites: Option<bool>,
+        keep: impl Fn(&UnresolvedReference) -> bool,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
-        let ids: Vec<TypedValue> = shadow.in_place.keys().map(|id| TypedValue::Int(*id)).collect();
+        if upper.is_some_and(|last| last <= after) || shadow.in_place.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut locals = shadow.in_place_by_base
+            .range((Excluded(after), upper.map_or(Unbounded, Included)))
+            .map(|(_, &local)| TypedValue::Int(local));
         let rows = self.overlay.rows();
         let mut found = Vec::new();
-        for chunk in ids.chunks(IN_CHUNK) {
+        while found.len() < limit {
+            let ids: Vec<_> = locals.by_ref().take(limit.clamp(1000, IN_CHUNK)).collect();
+            if ids.is_empty() {
+                break;
+            }
             let mut terms = vec![
+                StoragePredicate::In(Column::new("unresolved_refs", "id"), ids),
                 text_eq("unresolved_refs", "status", "pending"),
-                StoragePredicate::In(Column::new("unresolved_refs", "id"), chunk.to_vec()),
+                StoragePredicate::IsNotNull(Column::new("unresolved_refs", "copy_ordinal")),
             ];
             terms.extend(prerequisite_kinds_term(prerequisites));
-            let predicate = StoragePredicate::And(terms);
-            found.extend(query_mapped(
+            let mut chunk = query_mapped(
                 rows.as_ref(),
                 "unresolved_refs",
-                Some(&predicate),
+                Some(&StoragePredicate::And(terms)),
                 &[],
                 None,
                 unresolved_reference_from_row,
-            )?);
-        }
-        for reference in &mut found {
-            reference.row_id = reference.row_id.and_then(|id| shadow.in_place.get(&id).copied());
+            )?;
+            chunk.retain_mut(|reference| {
+                reference.row_id = reference.row_id.and_then(|id| shadow.in_place.get(&id).copied());
+                reference.row_id.is_some() && keep(reference)
+            });
+            chunk.sort_unstable_by_key(|reference| reference.row_id);
+            found.extend(chunk.into_iter().take(limit - found.len()));
         }
         Ok(found)
     }

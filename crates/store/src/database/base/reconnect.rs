@@ -1,6 +1,4 @@
-
 use std::sync::atomic::Ordering;
-use std::sync::Arc;
 
 use persistence_kit::Storage;
 
@@ -27,13 +25,13 @@ impl Store {
                 .file_paths_memo
                 .lock()
                 .unwrap_or_else(|e| e.into_inner()) = None;
+            if let Some(layer) = &self.layer {
+                layer.shadow_cache.clear();
+            }
         };
         drop_memos();
         let storage = kit_storage(&self.path, self.busy_timeout_secs)?;
-        let fresh = Connection {
-            rows: storage.row_store(),
-            storage: Arc::new(storage),
-        };
+        let fresh = Connection::open(storage, &self.path);
         let stale = std::mem::replace(&mut *self.lock_connection(), fresh);
         drop(stale);
         self.memo_generation.fetch_add(1, Ordering::SeqCst);

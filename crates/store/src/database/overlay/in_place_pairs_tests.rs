@@ -1,5 +1,7 @@
 // codechi:test zit
 mod integration {
+    use std::collections::HashMap;
+
     use persistence_kit::{Column, StoragePredicate, TypedValue};
 
     use super::super::copy_base_references::copy_base_references;
@@ -22,14 +24,14 @@ mod integration {
         let (copied, other_pairs, after_delete) = layer
             .overlay
             .write_transaction(|rows| {
-                // The overlay's own row of the key is its row 1; the copies of base rows 1 and 3 are its rows 2 and 3.
                 rows.insert("unresolved_refs", reference_values(&twin)?).map_err(StoreError::Kit)?;
                 copy_base_references(rows, &visible_base_references(&*layer.base, &shadow, &key)?, |_| false)?;
-                let copied = in_place_pairs(rows, &*layer.base, &shadow, &key)?;
-                let other_pairs = in_place_pairs(rows, &*layer.base, &shadow, &ReferenceKey::from(&other))?;
+                let copied = in_place_pairs(rows, &*layer.base, &shadow, &key, &mut HashMap::new())?;
+                let other_pairs =
+                    in_place_pairs(rows, &*layer.base, &shadow, &ReferenceKey::from(&other), &mut HashMap::new())?;
                 let first_copy = StoragePredicate::Eq(Column::new("unresolved_refs", "id"), TypedValue::Int(2));
                 rows.delete("unresolved_refs", &first_copy).map_err(StoreError::Kit)?;
-                Ok((copied, other_pairs, in_place_pairs(rows, &*layer.base, &shadow, &key)?))
+                Ok((copied, other_pairs, in_place_pairs(rows, &*layer.base, &shadow, &key, &mut HashMap::new())?))
             })
             .unwrap();
         assert_eq!(copied, [(2, 1), (3, 3)]);

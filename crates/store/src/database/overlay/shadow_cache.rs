@@ -22,6 +22,10 @@ impl ShadowCache {
         self.slot.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
+    pub(in crate::database) fn clear(&self) {
+        *self.slot() = None;
+    }
+
     pub(in crate::database) fn hit(&self, key: &ShadowKey) -> Option<Arc<ShadowedReads>> {
         self.slot().as_ref().filter(|(cached, _)| cached == key).map(|(_, shadow)| Arc::clone(shadow))
     }

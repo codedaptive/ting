@@ -11,10 +11,9 @@ impl LayeredStore {
         prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
         let shadow = self.shadowed_reads()?;
-        let in_place = self.pending_in_place(&shadow, prerequisites)?;
         self.layered_pending(
             &shadow,
-            &in_place,
+            |after, upper, limit| self.pending_in_place(&shadow, after, upper, limit, prerequisites, |_| true),
             after,
             limit,
             |_, _| Ok(Vec::new()),

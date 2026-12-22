@@ -1,3 +1,5 @@
+mod bump_counters_sql;
+mod content_epoch_sql;
 mod cold_shard_ddl;
 mod merge_cold_shard;
 mod write_cold_edges;
@@ -12,6 +14,10 @@ pub(in crate::database) use write_cold_references::write_cold_references;
 
 const COLD_SHARD_CHUNK: usize = 32_768;
 
+#[cfg(test)]
+mod bump_counters_sql_tests;
+#[cfg(test)]
+mod content_epoch_sql_tests;
 #[cfg(test)]
 mod cold_shard_ddl_tests;
 #[cfg(test)]

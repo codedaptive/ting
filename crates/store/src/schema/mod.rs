@@ -1,6 +1,8 @@
 mod base_content_revision_key;
+mod base_content_epoch_key;
 mod bulk_window_indexes;
 mod cold_write_indexes;
+mod content_epoch_key;
 mod copied_in_key;
 mod edge_overrides_table;
 mod edges_table;
@@ -36,6 +38,8 @@ mod store_schema_version;
 mod synthesis_inputs_migration;
 mod unresolved_refs_table;
 mod write_count_key;
+pub use base_content_epoch_key::BASE_CONTENT_EPOCH_KEY;
+pub use content_epoch_key::CONTENT_EPOCH_KEY;
 pub use base_content_revision_key::BASE_CONTENT_REVISION_KEY;
 pub(crate) use bulk_window_indexes::BULK_WINDOW_INDEXES;
 pub(crate) use cold_write_indexes::COLD_WRITE_INDEXES;

@@ -60,7 +60,7 @@ mod name_substring_scan_order_tests;
 #[cfg(test)]
 mod nodes_by_name_substring_tests;
 #[cfg(test)]
-mod record_reads;
+pub(in crate::database) mod record_reads;
 #[cfg(test)]
 mod record_reads_tests;
 #[cfg(test)]

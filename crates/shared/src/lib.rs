@@ -8,6 +8,8 @@ mod edge;
 mod edge_kind;
 mod extraction_error;
 mod extraction_result;
+pub mod file_access;
+mod file_identity;
 mod file_level_languages;
 mod file_record;
 mod gitignore_rules;
@@ -42,6 +44,7 @@ mod reference_kind;
 mod resurrect_ref_from_dropped_edge;
 pub mod sensitive_path;
 mod severity;
+mod stop_requested;
 mod unresolved_reference;
 mod unresolved_reference_default;
 pub mod utf16_prefix;
@@ -57,6 +60,11 @@ pub use edge::Edge;
 pub use edge_kind::EdgeKind;
 pub use extraction_error::ExtractionError;
 pub use extraction_result::ExtractionResult;
+pub use file_access::{
+    read_text, DirEntry, DirListing, EntryKind, FileIdentity, FileMetadata, FileRead, FileRequest, FileSource,
+    FileSourceError, LinkTarget, UnnamedEntry,
+};
+pub use file_identity::file_identity;
 pub use file_level_languages::FILE_LEVEL_LANGUAGES;
 pub use file_record::FileRecord;
 pub use gitignore_rules::GitignoreRules;
@@ -88,6 +96,7 @@ pub use sensitive_path::{
     validate_project_path_with_home,
 };
 pub use severity::Severity;
+pub use stop_requested::stop_requested;
 pub use unresolved_reference::UnresolvedReference;
 pub use utf16_prefix::utf16_prefix;
 pub use visibility::Visibility;
@@ -103,6 +112,8 @@ mod extraction_error_tests;
 mod extraction_result_tests;
 #[cfg(test)]
 mod go_package_clause_tests;
+#[cfg(test)]
+mod file_identity_tests;
 #[cfg(test)]
 mod file_level_languages_tests;
 #[cfg(test)]
@@ -161,6 +172,8 @@ mod reference_kind_tests;
 mod resurrect_ref_from_dropped_edge_tests;
 #[cfg(test)]
 mod severity_tests;
+#[cfg(test)]
+mod stop_requested_tests;
 #[cfg(test)]
 mod string_enum_tests;
 #[cfg(test)]

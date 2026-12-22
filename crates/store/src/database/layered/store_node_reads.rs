@@ -1,5 +1,3 @@
-//! `NodeReads for Store`: the node lookups on a single layer.
-
 use ::shared::{Node, NodeKind};
 
 use super::node_reads::NodeReads;
@@ -7,7 +5,6 @@ use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::explore::{NameSubstringMatch, NameSubstringOptions};
 
-/// Each method calls the inherent method of the same name.
 impl NodeReads for Store {
     fn node_by_id(&self, id: &str) -> Result<Option<Node>, StoreError> {
         Store::node_by_id(self, id)
@@ -35,6 +32,14 @@ impl NodeReads for Store {
 
     fn nodes_by_kind(&self, kind: NodeKind) -> Result<Vec<Node>, StoreError> {
         Store::nodes_by_kind(self, kind)
+    }
+
+    fn nodes_by_language_and_kind(
+        &self,
+        language: ::shared::Language,
+        kind: NodeKind,
+    ) -> Result<Vec<Node>, StoreError> {
+        Store::nodes_by_language_and_kind(self, language, kind)
     }
 
     fn nodes_by_name_prefix(&self, prefix: &str, limit: usize) -> Result<Vec<Node>, StoreError> {

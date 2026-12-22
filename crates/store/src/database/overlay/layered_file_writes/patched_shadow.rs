@@ -2,7 +2,9 @@ use std::collections::{BTreeSet, HashSet};
 
 use super::super::is_stat::is_stat;
 use super::super::overlay_base::OverlayBase;
-use super::super::overlay_overrides::overlay_overrides;
+use super::super::overlay_edge_overrides::overlay_edge_overrides;
+use super::super::overlay_reference_overrides::overlay_reference_overrides;
+use super::shadow_delta::ShadowDelta;
 use super::super::replaced_of::replaced_of;
 use super::super::shadowed_reads::ShadowedReads;
 use super::super::tombstoned::tombstoned;
@@ -16,12 +18,32 @@ pub(super) fn patched_shadow(
     mut shadow: ShadowedReads,
     touched: &BTreeSet<String>,
     candidates: HashSet<String>,
+    delta: ShadowDelta,
 ) -> Result<ShadowedReads, StoreError> {
-    if !touched.is_empty() || !candidates.is_empty() {
+    if delta.nodes_changed {
         refresh_nodes(overlay, base, &mut shadow, touched, candidates)?;
     }
-    (shadow.edge_overrides, shadow.reference_overrides) = overlay_overrides(overlay)?;
-    with_in_place_references(overlay, base, shadow)
+    if delta.reload_edges() {
+        shadow.edge_overrides = overlay_edge_overrides(overlay)?;
+    }
+    if delta.reload_references() {
+        shadow.reference_overrides = overlay_reference_overrides(overlay)?;
+    }
+    let rebuild = delta.rebuild_in_place();
+    if let Some((removed, copies)) = delta.in_place {
+        if let Some((keys, groups)) = copies {
+            shadow.base_groups.extend(groups);
+            for (key, pairs) in keys {
+                shadow.reference_overrides.insert(key);
+                shadow.extend_in_place(pairs);
+            }
+        }
+        shadow.remove_in_place(&removed);
+    }
+    if rebuild {
+        return with_in_place_references(overlay, base, shadow);
+    }
+    Ok(shadow)
 }
 
 fn refresh_nodes(

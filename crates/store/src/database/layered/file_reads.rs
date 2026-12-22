@@ -32,6 +32,11 @@ pub trait FileReads {
     fn declared_test_paths(&self) -> Result<std::collections::HashSet<String>, StoreError> {
         Ok(self.all_files()?.into_iter().filter(|f| f.test_level.is_some()).map(|f| f.path).collect())
     }
+
+    fn test_scope(&self) -> Result<::shared::DeclaredTests, StoreError> {
+        self.declared_test_paths().map(::shared::DeclaredTests::enter)
+    }
+
     fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError>;
     fn cobol_files_by_stem(&self, member: &str) -> Result<Vec<Node>, StoreError>;
     fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError>;

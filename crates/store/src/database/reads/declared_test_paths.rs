@@ -18,8 +18,7 @@ impl Store {
             .collect()
     }
 
-    /// Keep this index's declarations visible to path predicates for the duration of the read.
     pub fn test_scope(&self) -> Result<::shared::DeclaredTests, StoreError> {
-        self.declared_test_paths().map(::shared::DeclaredTests::enter)
+        FileReads::test_scope(self)
     }
 }

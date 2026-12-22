@@ -17,15 +17,15 @@ impl LayeredStore {
         resolved_row_ids: &[i64],
         failed: &[UnresolvedReference],
     ) -> Result<ResolveBatchReport, StoreError> {
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, shadow| {
+        self.write_patching_shadow_exact(Default::default(), Default::default(), |rows, shadow| {
             let ids: Vec<i64> =
                 resolved_row_ids.iter().copied().chain(failed.iter().filter_map(|reference| reference.row_id)).collect();
-            let locals = overlay_reference_ids(self, rows, shadow, &ids)?;
+            let (locals, copies) = overlay_reference_ids(self, rows, shadow, &ids)?;
             let written = write_merged_rows(rows, &*self.base, shadow, &StoreBatch { edges, ..StoreBatch::default() })?;
             let resolved: Vec<i64> = resolved_row_ids.iter().filter_map(|id| locals.get(id).copied()).collect();
             let deleted = delete_reference_rows(rows, &resolved)?;
             let parked = park_reference_rows(rows, &overlay_references(failed, &locals))?;
-            Ok(ResolveBatchReport { written, deleted, parked })
+            Ok((ResolveBatchReport { written, deleted, parked }, (resolved, Some(copies))))
         })
     }
 }

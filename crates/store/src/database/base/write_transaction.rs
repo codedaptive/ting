@@ -7,6 +7,6 @@ impl Store {
         &self,
         work: impl FnOnce(&dyn RowStore) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {
-        self.write_transaction_settled(work, |_, _, _| Ok(()))
+        self.write_transaction_settled(None, work, |_, _, _| Ok(()))
     }
 }

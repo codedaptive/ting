@@ -10,6 +10,7 @@ use crate::database::base::store_error::StoreError;
 
 impl LayeredStore {
     pub(super) fn layered_parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
+        self.clear_caches_on_reconnect();
         if let Some(hidden) = self.stored_hidden_totals()? {
             return self.merge_parsed_counts(&hidden);
         }

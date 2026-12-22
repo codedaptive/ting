@@ -1,0 +1,94 @@
+use std::ffi::OsStr;
+use std::path::{Path, PathBuf};
+
+use super::{memory_entry::MemoryEntry, MemoryFileSource};
+use crate::{DirEntry, DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, LinkTarget, UnnamedEntry};
+
+impl FileSource for MemoryFileSource {
+    fn read_files(&self, requests: &[FileRequest], limit: u64) -> Vec<Result<FileRead, FileSourceError>> {
+        requests
+            .iter()
+            .map(|request| {
+                if let Some(size) = request.size.filter(|&n| n > limit) {
+                    return Ok(FileRead {
+                        path: request.path.clone(),
+                        size,
+                        modified_at: None,
+                        bytes: None,
+                    });
+                }
+                let (_, entry) = self.resolve(&request.path)?;
+                let MemoryEntry::File(bytes) = entry else {
+                    return Err(FileSourceError::NotAFile);
+                };
+                let size = entry.size()?;
+                Ok(FileRead {
+                    path: request.path.clone(),
+                    size,
+                    modified_at: self.modified_at,
+                    bytes: (size <= limit).then(|| bytes.clone()),
+                })
+            })
+            .collect()
+    }
+
+    fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> {
+        let (directory, entry) = self.resolve(path)?;
+        if !matches!(entry, MemoryEntry::Dir) {
+            return Err(FileSourceError::NotADirectory);
+        }
+        let mut listing = DirListing::default();
+        for (child, entry) in self.entries.iter().filter(|(child, _)| child.parent() == Some(&directory)) {
+            let name = child.file_name().ok_or(FileSourceError::NotFound)?;
+            match name.to_str() {
+                Some(name) => listing.entries.push(DirEntry { name: name.to_owned(), kind: entry.kind() }),
+                None => listing.unnamed.push(unnamed_entry(self, child, name, entry)),
+            }
+        }
+        Ok(listing)
+    }
+
+    fn is_dir(&self, path: &Path) -> bool {
+        matches!(self.resolve(path), Ok((_, MemoryEntry::Dir)))
+    }
+
+    fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        self.resolve(path).map(|(resolved, _)| resolved)
+    }
+
+    fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        let (resolved, entry) = self.resolve(path)?;
+        if matches!(entry, MemoryEntry::Other) {
+            return Err(FileSourceError::NotAFile);
+        }
+        Ok(FileMetadata {
+            kind: entry.kind(),
+            size: entry.size()?,
+            identity: self.identities.get(&resolved).copied(),
+            modified_at: self.modified_at,
+        })
+    }
+}
+
+fn unnamed_entry(source: &MemoryFileSource, child: &Path, name: &OsStr, entry: &MemoryEntry) -> UnnamedEntry {
+    let extension = |path: &Path| path.extension().map(|e| e.as_encoded_bytes().to_vec());
+    let mut result = UnnamedEntry {
+        kind: entry.kind(),
+        extension: extension(child),
+        target: None,
+        lossy_name: name.to_string_lossy().into_owned(),
+    };
+    if matches!(entry, MemoryEntry::Link(_)) {
+        result.target = Some(match source.resolve(child) {
+            Ok((path, target)) => {
+                if matches!(target, MemoryEntry::File(_)) {
+                    result.extension = extension(&path);
+                }
+                LinkTarget::Followed(target.kind())
+            }
+            Err(FileSourceError::NotFound | FileSourceError::NotADirectory) => LinkTarget::Broken,
+            Err(_) => LinkTarget::CannotFollow,
+        });
+    }
+    result
+}

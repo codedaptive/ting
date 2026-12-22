@@ -22,7 +22,7 @@ mod integration {
 
         let top = LayeredStore::create(&dir.join("top.db"), Box::new(layer)).unwrap();
         top.delete_file_rows("a.ts").unwrap();
-        assert!(top.stored_hidden_totals().unwrap().is_none());
+        assert!(top.stored_hidden_totals().unwrap().is_some());
         let handle = top.into_store();
         let pending = handle.pending_references_count().unwrap();
         assert_eq!(pending, 1);

@@ -7,6 +7,36 @@ fn layered_store_is_send_and_sync() {
     assert_send_sync::<LayeredStore>();
 }
 
+use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
+use crate::database::writes::upsert_metadata::upsert_metadata;
+use crate::schema::{BASE_CONTENT_EPOCH_KEY, CONTENT_EPOCH_KEY};
+use crate::database::test_store::seeded;
+use crate::{StoreBatch, StoreError};
+
+#[test]
+fn zit_content_epoch_distinguishes_bases_with_equal_revisions() {
+    let (dir, base) = seeded("epoch-base-a");
+    let revision = base.content_revision().unwrap();
+    let epoch = base.metadata(CONTENT_EPOCH_KEY).unwrap();
+    let path = dir.join("overlay.db");
+    let layer = LayeredStore::create(&path, Box::new(base)).unwrap();
+    let (_other_dir, other) = seeded("epoch-base-b");
+    upsert_metadata(other.rows().as_ref(), CONTENT_REVISION_KEY, &revision.to_string(), 1).unwrap();
+    assert_eq!(other.content_revision().unwrap(), revision);
+    assert_eq!(layer.base_pin().unwrap(), Some(revision));
+    let pin = layer.own_metadata(BASE_CONTENT_EPOCH_KEY).unwrap();
+    let replacement_epoch = other.metadata(CONTENT_EPOCH_KEY).unwrap();
+    assert!(epoch.is_some() && replacement_epoch.is_some());
+    assert_ne!(replacement_epoch, epoch);
+    assert_eq!(pin, epoch);
+    drop(layer);
+    let reopened = LayeredStore::open(&path, Box::new(other)).unwrap();
+    assert!(matches!(reopened.completion(),
+        Err(StoreError::StaleLayer { pinned: Some(p), base, .. }) if p == revision && base == revision));
+    reopened.write_batch_pinned(&StoreBatch::default(), revision).unwrap();
+    assert_eq!(reopened.own_metadata(BASE_CONTENT_EPOCH_KEY).unwrap(), replacement_epoch);
+}
+
 mod integration {
     use crate::database::test_store::{node, seeded, writer};
     use crate::database::{Store, StoreError};

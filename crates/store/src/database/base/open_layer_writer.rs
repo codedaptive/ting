@@ -1,8 +1,6 @@
-//! `Store::open_layer_writer`: the writer open, for an index or for an overlay's own file.
-
 use std::path::Path;
 use std::sync::atomic::AtomicU64;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use persistence_kit::Storage;
@@ -62,10 +60,7 @@ impl Store {
             });
         }
         let mut store = Store {
-            connection: Mutex::new(Connection {
-                rows: storage.row_store(),
-                storage: Arc::new(storage),
-            }),
+            connection: Mutex::new(Connection::open(storage, path)),
             path: path.to_path_buf(),
             writable: true,
             dominant_file_memo: Mutex::new(None),

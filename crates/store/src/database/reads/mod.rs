@@ -9,11 +9,19 @@ pub(super) mod edges_into;
 pub(super) mod edges_of_kind;
 pub(super) mod edges_out;
 pub(super) mod edges_out_of;
+mod failed_references;
 pub(super) mod failed_references_by_full_name;
 pub(super) mod failed_references_by_tail;
 pub(super) mod failed_retryable_candidates;
 pub(super) mod own_references_by_row_ids;
 pub(super) mod failed_references_from_nodes;
+pub(super) mod failed_references_in_files;
+mod file_path_chunks;
+#[cfg(test)]
+mod file_path_chunks_tests;
+mod projected_source_nodes;
+pub(super) mod read_failed_file_chunks;
+pub(super) mod resolution_edges_by_source_files;
 pub(super) mod failed_references_named;
 pub(super) mod failed_references_with_full_name;
 pub(super) mod file_by_path;
@@ -44,12 +52,14 @@ pub(super) mod own_metadata;
 pub(super) mod own_pending_references_after;
 pub(super) mod pending_references_after;
 pub(super) mod pending_references_in_files_after;
+pub(super) mod pending_references_in_files_count;
 pub(super) mod ranked_resolution_edges;
 pub(super) mod references_from;
 pub(super) mod references_from_nodes;
 pub(super) mod resolution_edge;
 pub(super) mod resolution_edges_by_source_language;
 pub(super) mod resolution_edges_by_target_name;
+pub(super) mod resolution_edges_from_sources;
 pub(super) mod resolution_edges_through;
 pub(super) mod through_names;
 pub(super) mod top_level_signature_nodes;
@@ -75,6 +85,8 @@ mod edges_of_kind_tests;
 mod edges_out_of_tests;
 #[cfg(test)]
 mod edges_out_tests;
+#[cfg(test)]
+mod failed_references_tests;
 #[cfg(test)]
 mod failed_references_by_tail_tests;
 #[cfg(test)]
@@ -143,6 +155,8 @@ mod own_pending_references_after_tests;
 mod pending_references_after_tests;
 #[cfg(test)]
 mod pending_references_in_files_after_tests;
+#[cfg(test)]
+mod pending_references_in_files_count_tests;
 #[cfg(test)]
 mod ranked_resolution_edges_tests;
 #[cfg(test)]

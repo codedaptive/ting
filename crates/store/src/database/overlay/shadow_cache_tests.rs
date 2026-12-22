@@ -70,6 +70,16 @@ fn a_build_in_progress_does_not_block_another_thread() {
 }
 
 #[test]
+fn clear_removes_the_kept_key() {
+    let cache = ShadowCache::new();
+    let key = (vec![1], 2);
+    cache.keep(key.clone(), Arc::new(shadow("held")));
+    assert!(cache.hit(&key).is_some());
+    cache.clear();
+    assert!(cache.hit(&key).is_none());
+}
+
+#[test]
 fn take_if_and_key_of_match_only_the_stored_set() {
     let cache = ShadowCache::new();
     let stored = cache.keep((vec![1], 1), Arc::new(shadow("a")));

@@ -14,6 +14,7 @@ mod integration {
         let content = store.content_revision().unwrap();
         let revision = store.revision().unwrap();
         let result = store.write_transaction_settled(
+            None,
             |rows| {
                 rows.delete("files", &StoragePredicate::IsTrue).map_err(StoreError::Kit)?;
                 Ok("done")

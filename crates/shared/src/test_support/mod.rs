@@ -1,7 +1,24 @@
-//! Helpers for tests, in the library so integration tests in separate crates can use them too.
-//! Hidden from the docs; nothing in production code calls them.
-
+mod contract_subject;
+mod file_source_contract;
+mod file_source_fixture;
+mod file_source_for_memory;
+mod file_source_unnamed_contract;
+mod from_fixture;
+mod memory_entry;
+mod memory_entry_kind;
+mod memory_entry_size;
+mod memory_file_source;
+#[cfg(test)]
+mod memory_file_source_tests;
+mod resolve;
+mod sorted_listing;
 mod temp_dir;
+
+pub use contract_subject::ContractSubject;
+pub use file_source_contract::file_source_contract;
+pub use file_source_fixture::FileSourceFixture;
+pub use file_source_unnamed_contract::file_source_unnamed_contract;
+pub use memory_file_source::MemoryFileSource;
 pub use temp_dir::TempDir;
 #[cfg(test)]
 mod temp_dir_tests;

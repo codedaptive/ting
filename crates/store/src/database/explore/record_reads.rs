@@ -1,5 +1,3 @@
-//! A test-only delegating RowStore that counts graph scans, so memo and linear-plan tests discriminate.
-
 use crate::Store;
 use persistence_kit::{
     OrderClause, RowHandle, RowStore, StoragePredicate, StorageResult, StorageRow, TypedValue,
@@ -9,8 +7,7 @@ use std::sync::{Arc, Mutex};
 
 type Reads = Arc<Mutex<Vec<(String, Vec<String>)>>>;
 
-/// Replace just the row interface on this connection with a recording delegate.
-pub(super) fn record_reads(store: &Store) -> Reads {
+pub(in crate::database) fn record_reads(store: &Store) -> Reads {
     let reads = Arc::new(Mutex::new(Vec::new()));
     let mut connection = store.lock_connection();
     connection.rows = Arc::new(RecordingRows {
@@ -49,6 +46,7 @@ impl RowStore for RecordingRows {
         self.inner.delete(t, p)
     }
     fn count(&self, t: &str, p: Option<&StoragePredicate>) -> StorageResult<usize> {
+        self.reads.lock().unwrap().push((t.into(), vec!["count".to_string()]));
         self.inner.count(t, p)
     }
     fn query(

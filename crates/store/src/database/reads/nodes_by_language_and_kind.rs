@@ -17,10 +17,7 @@ impl Store {
         kind: NodeKind,
     ) -> Result<Vec<Node>, StoreError> {
         if let Some(layer) = self.layer.as_deref() {
-            return Ok(NodeReads::nodes_by_kind(layer, kind)?
-                .into_iter()
-                .filter(|node| node.language == language)
-                .collect());
+            return NodeReads::nodes_by_language_and_kind(layer, language, kind);
         }
         let predicate = StoragePredicate::And(vec![
             text_eq("nodes", "language", language.as_str()),

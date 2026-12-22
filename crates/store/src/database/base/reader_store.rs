@@ -1,6 +1,6 @@
 use std::path::Path;
 use std::sync::atomic::AtomicU64;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 
 use persistence_kit::{SqliteStorage, Storage};
 
@@ -31,10 +31,7 @@ pub(in crate::database) fn reader_store(
         });
     }
     Ok(Store {
-        connection: Mutex::new(Connection {
-            rows: storage.row_store(),
-            storage: Arc::new(storage),
-        }),
+        connection: Mutex::new(Connection::open(storage, path)),
         path: path.to_path_buf(),
         writable: false,
         dominant_file_memo: Mutex::new(None),

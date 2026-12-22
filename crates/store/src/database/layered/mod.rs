@@ -54,6 +54,7 @@ pub use segment_vocab_reads::SegmentVocabReads;
 pub use stats_reads::StatsReads;
 pub use synthesis_writes::SynthesisWrites;
 pub use sync_reads::SyncReads;
+pub(in crate::database) use sync_reads::PENDING_COUNT_PAGE;
 pub use top_level_signature_reads::TopLevelSignatureReads;
 
 #[cfg(test)]
@@ -62,6 +63,8 @@ mod index_read_tests;
 mod index_write_tests;
 #[cfg(test)]
 mod layer_id_tests;
+#[cfg(test)]
+mod node_reads_tests;
 #[cfg(test)]
 mod store_catalog_reads_tests;
 #[cfg(test)]

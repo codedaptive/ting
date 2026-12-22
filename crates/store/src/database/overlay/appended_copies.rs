@@ -31,6 +31,6 @@ pub(super) fn appended_copies(
         &mut groups,
     )?;
     shadow.base_groups = groups;
-    shadow.in_place.extend(pairs);
+    shadow.extend_in_place(pairs);
     Ok(shadow)
 }

@@ -17,9 +17,21 @@ impl LayerDepth for Store {
     }
 }
 
-/// A full index answers its own failed references by tail or full name, unpaired (the inherent reads); an overlay
-/// write handle (`LayeredStore::into_store`) answers its stack's merged ones, as its other reads do.
 impl FailedReferencesBase for Store {
+    fn failed_references_in_files_unpaired(&self, files: &[String]) -> Result<Vec<UnresolvedReference>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_failed_references_in_files_unpaired(files);
+        }
+        self.failed_references_in_files(files)
+    }
+
+    fn failed_references_unpaired(&self) -> Result<Vec<UnresolvedReference>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_failed_references_unpaired();
+        }
+        self.failed_references()
+    }
+
     fn failed_references_by_tail_unpaired(&self, tails: &[&str]) -> Result<Vec<UnresolvedReference>, StoreError> {
         if let Some(layer) = self.layer.as_deref() {
             return layer.layered_failed_references_by_tail_unpaired(tails);

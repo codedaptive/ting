@@ -12,6 +12,12 @@ impl<'a> RecordingRows<'a> {
         values: Option<&BTreeMap<String, TypedValue>>,
         predicate: Option<&StoragePredicate>,
     ) -> StorageResult<()> {
+        {
+            let mut tables = self.tables.lock().unwrap_or_else(|e| e.into_inner());
+            if !tables.contains(table) {
+                tables.insert(table.to_owned());
+            }
+        }
         let Some(region) = &self.region else { return Ok(()) };
         let columns = HiddenRegion::columns(table);
         if columns.is_empty() {

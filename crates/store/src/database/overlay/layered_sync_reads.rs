@@ -1,17 +1,9 @@
-//! `SyncReads for LayeredStore`: the sync reads over a stack.
-
 use ::shared::UnresolvedReference;
 
 use super::layered_store::LayeredStore;
 use crate::database::base::store_error::StoreError;
 use crate::database::layered::SyncReads;
 
-/// Each read runs the pin check first (`shadowed_reads` or `require_current_pin`). `metadata` answers the overlay's
-/// value for the key when it has one, else the base's. The two synthesis checks answer true when the overlay does,
-/// or when the base does at a path whose base content the overlay leaves visible (`ShadowedReads::hides_content`):
-/// a base row at a path the overlay content-shadows no longer counts, but a base synthesized edge or synthesis input
-/// that an overlay synthesis replace hid or left out still does (the overlay's `synthesis_inputs` cannot name a base
-/// file), so the checks err toward synthesis being due.
 impl SyncReads for LayeredStore {
     fn metadata(&self, key: &str) -> Result<Option<String>, StoreError> {
         self.require_current_pin()?;
@@ -33,6 +25,10 @@ impl SyncReads for LayeredStore {
         prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
         self.layered_pending_references_in_files_after(files, after, limit, prerequisites)
+    }
+
+    fn pending_references_in_files_count(&self, files: &[String]) -> Result<usize, StoreError> {
+        self.layered_pending_references_in_files_count(files)
     }
 
     fn has_synthesized_edges_touching_file(&self, path: &str) -> Result<bool, StoreError> {
