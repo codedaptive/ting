@@ -10,7 +10,7 @@ use ::host_lock::fault_log::{Fault, FaultLog, FaultReason};
 use ::repo_state::GitVcs;
 use ::resolve::synthesis::SYNTHESIS_PENDING_KEY;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
-use ::store::{location::{database_path, database_path_in}, CountReads, IndexCompletion, LayeredStore, Store};
+use ::store::{location::{database_path, database_path_in}, IndexCompletion, LayeredStore, Store};
 
 use crate::builder_service_support::{options, JobLines};
 use crate::support::{git, temp_tree, write};
@@ -87,7 +87,7 @@ fn zit_open_job_stops_during_parked_rust_requeue() {
     drop(parked);
     store.close().unwrap();
     git(&base, &["worktree", "add", "-q", "--detach", layer.to_str().unwrap(), "HEAD"]);
-    write(&layer, "Cargo.toml", &format!("{manifest}\n[dependencies]\n"));
+    write(&layer, "Cargo.toml", &format!("{manifest}\n[dependencies]\nserde = \"1\"\n"));
     open_stops_at_deadline(&base, &layer, &state, false, parked_total);
 }
 
@@ -211,7 +211,7 @@ fn open_layer_store(base: &Path, layer: &Path) -> Store {
 fn fresh_layer_store(base: &Path, layer: &Path, state: &Path) -> Store {
     let fresh_layer = layer.parent().unwrap().join("fresh-layer");
     git(base, &["worktree", "add", "-q", "--detach", fresh_layer.to_str().unwrap(), "HEAD"]);
-    write(&fresh_layer, "Cargo.toml", "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n");
+    write(&fresh_layer, "Cargo.toml", "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nserde = \"1\"\n");
     let fresh_state = state.parent().unwrap().join("fresh-state");
     let (send, _messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
