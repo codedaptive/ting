@@ -17,6 +17,7 @@ mod read_gitignore_patterns;
 mod read_rule_file_patterns;
 mod scope_ignore;
 mod scope_ignore_ignores;
+mod scope_ignore_ignores_folder;
 pub use build_default_ignore::build_default_ignore;
 pub(in crate::discover) use build_default_ignore_with::build_default_ignore_with;
 pub(in crate::discover) use build_output_folder_under_src::build_output_folder_under_src;

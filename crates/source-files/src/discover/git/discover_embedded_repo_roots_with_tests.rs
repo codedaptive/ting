@@ -67,7 +67,7 @@ mod integration {
         fs::create_dir_all(root.join("sub/.git")).unwrap();
         let rows: [(bool, &[&str]); 2] = [(true, &["sub/"]), (false, &[])];
         for (store, expected) in rows {
-            let roots = discover_embedded_repo_roots_with(&ListsUntrackedSub { store }, &root, &ScanConfig::default());
+            let roots = discover_embedded_repo_roots_with(&ListsUntrackedSub { store }, &crate::DiskFileSource, &root, &ScanConfig::default());
             assert_eq!(roots, expected, "store {store}");
         }
         fs::remove_dir_all(&root).unwrap();

@@ -59,7 +59,7 @@ mod integration {
         let base = std::env::temp_dir().join(format!("tessera-extra-excludes-fake-{}", std::process::id()));
         fs::create_dir_all(&base).unwrap();
         fs::write(base.join("rules"), "built/\n").unwrap();
-        let lines = read_git_exclude_extra_patterns(&NamesRuleFile(base.join("rules")), &base.join("absent"));
+        let lines = read_git_exclude_extra_patterns(&NamesRuleFile(base.join("rules")), &crate::DiskFileSource, &base.join("absent"));
         fs::remove_dir_all(&base).unwrap();
         assert_eq!(lines, ["built/"]);
     }
@@ -75,7 +75,7 @@ mod integration {
         fs::write(root.join("global-excludes"), "scratch/\n").unwrap();
         let excludes = root.join("global-excludes");
         shared::test_repo::git(&repo, &["config", "core.excludesFile", &excludes.to_string_lossy()]);
-        let lines = read_git_exclude_extra_patterns(&GitVcs::default(), &repo);
+        let lines = read_git_exclude_extra_patterns(&GitVcs::default(), &crate::DiskFileSource, &repo);
         assert_eq!(lines.iter().filter(|line| *line == "worktrees/").count(), 1, "{lines:?}");
         assert!(lines.contains(&"scratch/".to_string()), "{lines:?}");
         fs::remove_dir_all(&root).unwrap();
@@ -97,7 +97,7 @@ mod integration {
         fs::create_dir_all(repo.join(".git/worktrees/wt/info")).unwrap();
         fs::write(repo.join(".git/worktrees/wt/info/exclude"), "tessera-per-worktree-only/\n").unwrap();
         fs::write(repo.join(".git/info/exclude"), "tessera-common-only/\n").unwrap();
-        let lines = read_git_exclude_extra_patterns(&GitVcs::default(), &worktree);
+        let lines = read_git_exclude_extra_patterns(&GitVcs::default(), &crate::DiskFileSource, &worktree);
         assert!(lines.contains(&"tessera-per-worktree-only/".to_string()), "{lines:?}");
         assert!(!lines.contains(&"tessera-common-only/".to_string()), "{lines:?}");
     }

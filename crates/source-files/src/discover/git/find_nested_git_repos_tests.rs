@@ -14,7 +14,7 @@ mod integration {
         for dir in ["d/a/.git", "d/a/inner/.git", "d/x/y/b/.git", "d/node_modules/dep/.git", "d/1/2/3/4/5/.git"] {
             fs::create_dir_all(root.join(dir)).unwrap();
         }
-        let mut found = find_nested_git_repos(&GitVcs::default(), &root.join("d"), "d/", ".ccting");
+        let mut found = find_nested_git_repos(&GitVcs::default(), &crate::DiskFileSource, &root.join("d"), "d/", ".ccting");
         found.sort();
         assert_eq!(found, ["d/a/", "d/x/y/b/"]);
         fs::remove_dir_all(&root).unwrap();

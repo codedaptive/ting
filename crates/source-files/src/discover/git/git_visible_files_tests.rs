@@ -17,10 +17,10 @@ fn applies_the_defaults_to_tracked_files_and_steps_aside_for_an_ignored_root() {
     fs::write(root.join(".gitignore"), "/child/\n").unwrap();
     shared::test_repo::git(&root, &["init", "-q"]);
     shared::test_repo::git(&root, &["add", "-f", "app.ts", "dist/out.ts"]);
-    let mut files = git_visible_files(&GitVcs::default(), &root, &ScanConfig::default(), None).unwrap();
+    let mut files = git_visible_files(&GitVcs::default(), &crate::DiskFileSource, &root, &ScanConfig::default(), None).unwrap();
     files.sort();
     assert_eq!(files, [".gitignore", "app.ts"]);
-    assert!(git_visible_files(&GitVcs::default(), &root.join("child"), &ScanConfig::default(), None).is_none());
+    assert!(git_visible_files(&GitVcs::default(), &crate::DiskFileSource, &root.join("child"), &ScanConfig::default(), None).is_none());
     fs::remove_dir_all(&root).unwrap();
 }
 
@@ -83,7 +83,7 @@ mod integration {
         fs::write(tree.path.join(".gitignore"), "gen/\nsecret.rs\n").unwrap();
         shared::test_repo::git(&tree.path, &["init", "-q"]);
         let mut stats = crate::discover::ScanSkipStats::default();
-        git_visible_files(&GitVcs::default(), &tree.path, &ScanConfig::default(), Some(&mut stats)).unwrap();
+        git_visible_files(&GitVcs::default(), &crate::DiskFileSource, &tree.path, &ScanConfig::default(), Some(&mut stats)).unwrap();
         assert_eq!((stats.ignored_paths, stats.ignored_data), (3, 3));
     }
 
@@ -92,7 +92,7 @@ mod integration {
     fn git_visible_files_asks_the_vcs_it_is_given() {
         let root = std::env::temp_dir().join(format!("tessera-visible-fake-{}", std::process::id()));
         fs::create_dir_all(&root).unwrap();
-        let files = git_visible_files(&TracksOneFile(root.clone()), &root, &ScanConfig::default(), None);
+        let files = git_visible_files(&TracksOneFile(root.clone()), &crate::DiskFileSource, &root, &ScanConfig::default(), None);
         fs::remove_dir_all(&root).unwrap();
         assert_eq!(files, Some(vec!["a.ts".to_string()]));
     }

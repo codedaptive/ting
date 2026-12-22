@@ -59,7 +59,7 @@ mod integration {
         let base = std::env::temp_dir().join(format!("tessera-default-ignore-with-{}", std::process::id()));
         fs::create_dir_all(&base).unwrap();
         fs::write(base.join("rules"), "built/\n").unwrap();
-        let ig = build_default_ignore_with(&NamesRuleFile(base.join("rules")), &base.join("absent"));
+        let ig = build_default_ignore_with(&NamesRuleFile(base.join("rules")), &crate::DiskFileSource, &base.join("absent"));
         fs::remove_dir_all(&base).unwrap();
         for (path, ignored) in [("built/x.ts", true), ("src/a.ts", false)] {
             assert_eq!(ig.ignores(path), ignored, "{path}");

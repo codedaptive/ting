@@ -10,7 +10,8 @@ fn the_same_map_is_shared_across_threads() {
     let _guard = cache_lock();
     let dir = TempRoot::new("lock-shared");
     lock_config_cache().insert(dir.path.clone(), CacheEntry {
-        mtime: std::time::SystemTime::UNIX_EPOCH,
+        mtime: 0,
+        size: 0,
         config: ParsedConfig { include: strings(&["x/"]), ..Default::default() },
     });
     std::thread::scope(|scope| {

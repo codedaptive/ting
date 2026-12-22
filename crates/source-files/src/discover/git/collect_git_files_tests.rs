@@ -91,7 +91,7 @@ impl Vcs for ListsGitParts {
 fn collect_git_files_skips_git_and_index_parts_in_files_and_embedded_roots() {
     let fake = ListsGitParts { root: PathBuf::from("/collect-git-files-fake-root") };
     let (mut files, mut embedded) = (UniquePaths::default(), Vec::new());
-    collect_git_files(&fake, &fake.root, "prefix/", &mut files, &mut embedded, None, ".idx").unwrap();
+    collect_git_files(&fake, &crate::DiskFileSource, &fake.root, "prefix/", &mut files, &mut embedded, None, ".idx").unwrap();
     files.order.sort();
     assert_eq!(
         (files.order, embedded),

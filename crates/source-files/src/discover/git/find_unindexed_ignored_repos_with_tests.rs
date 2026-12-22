@@ -63,7 +63,7 @@ mod integration {
     fn find_unindexed_ignored_repos_with_asks_the_vcs_it_is_given() {
         let root = std::env::temp_dir().join(format!("tessera-unindexed-with-{}", std::process::id()));
         fs::create_dir_all(root.join("repos/lib/.git")).unwrap();
-        let repos = find_unindexed_ignored_repos_with(&IgnoresRepos, &root, &ScanConfig::default());
+        let repos = find_unindexed_ignored_repos_with(&IgnoresRepos, &crate::DiskFileSource, &root, &ScanConfig::default());
         fs::remove_dir_all(&root).unwrap();
         assert_eq!(repos, ["repos/lib/"]);
     }

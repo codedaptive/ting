@@ -1,7 +1,7 @@
 // codechi:test zit
 use std::fs;
 
-use crate::discover::collect_included_files;
+use crate::collect_included_files;
 use crate::discover::ScanConfig;
 
 #[test]
@@ -28,5 +28,13 @@ fn walks_the_included_folders_and_honours_exclude_and_the_defaults() {
     files.sort();
     assert_eq!(files, ["Tools/a.ts", "Tools/deep/b.ts"]);
     assert!(collect_included_files(&root, &ScanConfig::default()).is_empty());
+    #[cfg(unix)]
+    {
+        crate::file_access::make_fifo(&root.join("Tools/pipe.ts"));
+        std::os::unix::fs::symlink("pipe.ts", root.join("Tools/link.ts")).unwrap();
+        let mut files = collect_included_files(&root, &config);
+        files.sort();
+        assert_eq!(files, ["Tools/a.ts", "Tools/deep/b.ts", "Tools/link.ts", "Tools/pipe.ts"]);
+    }
     fs::remove_dir_all(&root).unwrap();
 }

@@ -10,8 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
 
-use super::open_source::open_source;
-use super::read_bounded_with::read_bounded_with;
+use super::{open_source, read_bounded_with, MAX_SOURCE_FILE_SIZE_BYTES};
 
 const NOT_REGULAR: &str = "Source path is not a regular file";
 
@@ -35,7 +34,7 @@ fn the_pre_stat_refuses_before_the_opener_runs() {
     make_fifo(&fifo);
     for path in [&dir, &fifo] {
         let called = AtomicBool::new(false);
-        let err = read_bounded_with(path, |_| {
+        let err = read_bounded_with(path, MAX_SOURCE_FILE_SIZE_BYTES, |_| {
             called.store(true, Ordering::SeqCst);
             Err(io::Error::other("opener called"))
         }).unwrap_err();
@@ -63,7 +62,7 @@ fn a_fifo_swapped_in_after_the_pre_stat_is_refused_by_the_non_blocking_open() {
         let (path, fifo) = (path.clone(), fifo.clone());
         let (opening, opened, non_blocking) = (opening.clone(), opened.clone(), non_blocking.clone());
         thread::spawn(move || {
-            let outcome = read_bounded_with(&path, |path| {
+            let outcome = read_bounded_with(&path, MAX_SOURCE_FILE_SIZE_BYTES, |path| {
                 fs::hard_link(&fifo, &stage).unwrap();
                 fs::rename(&stage, path).unwrap();
                 opening.store(true, Ordering::SeqCst);
@@ -83,8 +82,6 @@ fn a_fifo_swapped_in_after_the_pre_stat_is_refused_by_the_non_blocking_open() {
     while !opening.load(Ordering::SeqCst) && !reader.is_finished() {
         thread::yield_now();
     }
-    // A reader waiting in FIFO open lets the non-blocking writer open succeed. Otherwise this depends on the
-    // worker's stat/open/fstat progressing, like any test calling them; there is no clock in the verdict.
     while !reader.is_finished() && !opened.load(Ordering::SeqCst) {
         match fs::OpenOptions::new().write(true).custom_flags(libc::O_NONBLOCK).open(&fifo) {
             Ok(_) => break,
@@ -98,4 +95,31 @@ fn a_fifo_swapped_in_after_the_pre_stat_is_refused_by_the_non_blocking_open() {
     fs::remove_dir_all(dir).unwrap();
     assert_eq!(outcome, Err(NOT_REGULAR.to_string()));
     assert_eq!(flag, Some(true));
+}
+
+#[test]
+#[ignore = "real temp dir"]
+fn an_oversize_file_is_never_opened() {
+    let tmp = ::shared::test_support::TempDir::new("bounded-oversize");
+    let path = tmp.join("big.ts");
+    fs::write(&path, b"0123456").unwrap();
+    let opens = std::sync::atomic::AtomicUsize::new(0);
+    let read = read_bounded_with(&path, 6, |path| {
+        opens.fetch_add(1, Ordering::SeqCst);
+        open_source(path)
+    }).unwrap();
+    assert_eq!((read.size, read.bytes), (7, None));
+    assert_eq!(opens.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+#[ignore = "real temp dir"]
+fn reads_through_the_largest_limit() {
+    let tmp = ::shared::test_support::TempDir::new("bounded-limit");
+    let path = tmp.join("source.ts");
+    fs::write(&path, b"source").unwrap();
+    for limit in [6, u64::MAX] {
+        let read = read_bounded_with(&path, limit, open_source).unwrap();
+        assert_eq!(read.bytes, Some(b"source".to_vec()), "limit {limit}");
+    }
 }

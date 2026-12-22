@@ -3,11 +3,6 @@
 use crate::discover::ScopeIgnore;
 
 impl ScopeIgnore {
-    /// Whether `rel` (root-relative, `/`-separated, a trailing `/` for a folder) is out of scope, in the fork's order:
-    /// `exclude` drops it (tracked or not, anywhere); an `include` match keeps it unless a built-in default covers it
-    /// (a folder on the way to an included subtree stays walkable); inside an embedded repo the defaults and that
-    /// repo's rules decide, and its root itself is kept; a folder leading to an embedded repo is kept; otherwise the
-    /// root's matcher and the folders git reports as ignored decide.
     pub fn ignores(&self, rel: &str) -> bool {
         if self.exclude.as_ref().is_some_and(|rules| rules.ignores(rel)) {
             return true;
@@ -22,6 +17,13 @@ impl ScopeIgnore {
                     return false;
                 }
             }
+        }
+        self.ignores_before_include(rel)
+    }
+
+    pub(in crate::discover) fn ignores_before_include(&self, rel: &str) -> bool {
+        if self.exclude.as_ref().is_some_and(|rules| rules.ignores(rel)) {
+            return true;
         }
         for (root, matcher) in &self.embedded {
             if let Some(inner) = rel.strip_prefix(root.as_str()) {
@@ -40,3 +42,7 @@ impl ScopeIgnore {
             && rel.match_indices('/').any(|(at, _)| self.git_ignored_dirs.contains(&rel[..=at]))
     }
 }
+
+#[cfg(test)]
+#[path = "scope_ignore_ignores_before_include_tests.rs"]
+mod scope_ignore_ignores_before_include_tests;

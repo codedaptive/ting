@@ -74,7 +74,7 @@ fn one_cached_view_serves_every_field_until_the_file_changes() {
     let pinned = mtime(&config_path(root));
     assert_eq!(load_include_patterns(root), strings(&["A/"]));
 
-    write_json(root, &json!({"extensions": {".foo": "go"}, "include": ["B/"]}));
+    write_json(root, &json!({"extensions": {".foo": "javascript"}, "include": ["B/"]}));
     set_mtime(&config_path(root), pinned);
     assert_eq!(load_extension_overrides(root), language_map(&[(".foo", Language::Typescript)]));
     assert_eq!(load_include_patterns(root), strings(&["A/"]));
@@ -89,10 +89,10 @@ fn clearing_the_cache_rereads_every_field_at_the_same_mtime() {
     let pinned = mtime(&config_path(root));
     assert_eq!(load_include_patterns(root), strings(&["A/"]));
 
-    write_json(root, &json!({"extensions": {".foo": "go"}, "include": ["B/"]}));
+    write_json(root, &json!({"extensions": {".foo": "javascript"}, "include": ["B/"]}));
     set_mtime(&config_path(root), pinned);
     clear_project_config_cache();
-    assert_eq!(load_extension_overrides(root), language_map(&[(".foo", Language::Go)]));
+    assert_eq!(load_extension_overrides(root), language_map(&[(".foo", Language::Javascript)]));
     assert_eq!(load_include_patterns(root), strings(&["B/"]));
 }
 

@@ -1,8 +1,5 @@
-//! Language detection from a path and, when given, the file's bytes: the fork's `detectLanguage`, `isSourceFile`,
-//! `EXTENSION_MAP` and the MPEG-TS check (`src/extraction/grammars.ts`). Which detected languages the kernel extracts
-//! is `KERNEL_LANGUAGES`; the rest are `TS_SIDE_LANGUAGES`.
-
 mod detect_language;
+mod detect_language_with;
 mod extension_language;
 mod extension_map;
 mod has_flow_pragma;
@@ -13,7 +10,9 @@ mod is_erlang_app_file;
 mod is_mpeg_transport_stream;
 mod is_play_routes_file;
 mod is_shopify_liquid_json;
+mod is_shopify_liquid_json_with;
 mod is_source_file;
+mod is_source_file_with;
 mod last_dot_extension;
 mod linguist_programming_extensions;
 mod looks_like_cpp;
@@ -24,6 +23,7 @@ mod mpeg_ts_packet_size;
 mod mpeg_ts_sniff_bytes;
 mod shopify_theme_root;
 pub use detect_language::detect_language;
+pub use detect_language_with::detect_language_with;
 pub use extension_map::EXTENSION_MAP;
 pub use has_flow_pragma::has_flow_pragma;
 pub use has_mpeg_ts_extension::has_mpeg_ts_extension;
@@ -33,11 +33,15 @@ pub use is_erlang_app_file::is_erlang_app_file;
 pub use is_mpeg_transport_stream::is_mpeg_transport_stream;
 pub use is_play_routes_file::is_play_routes_file;
 pub use is_shopify_liquid_json::is_shopify_liquid_json;
+pub use is_shopify_liquid_json_with::is_shopify_liquid_json_with;
 pub use is_source_file::is_source_file;
+pub use is_source_file_with::is_source_file_with;
 pub use mpeg_ts_sniff_bytes::MPEG_TS_SNIFF_BYTES;
 pub use shopify_theme_root::shopify_theme_root;
 #[cfg(test)]
 mod detect_language_tests;
+#[cfg(test)]
+mod detect_language_with_tests;
 #[cfg(test)]
 mod detect_language_inc_tests;
 #[cfg(test)]
@@ -57,6 +61,8 @@ mod is_play_routes_file_tests;
 #[cfg(test)]
 mod is_shopify_liquid_json_tests;
 #[cfg(test)]
+mod is_shopify_liquid_json_with_tests;
+#[cfg(test)]
 mod is_code_file_tests;
 #[cfg(test)]
 mod is_counted_source_tests;
@@ -64,6 +70,8 @@ mod is_counted_source_tests;
 mod linguist_programming_extensions_tests;
 #[cfg(test)]
 mod is_source_file_tests;
+#[cfg(test)]
+mod is_source_file_with_tests;
 #[cfg(test)]
 mod last_dot_extension_tests;
 #[cfg(test)]

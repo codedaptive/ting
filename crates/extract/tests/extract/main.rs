@@ -50,6 +50,7 @@ mod erlang_macros;
 mod erlang_records_imports;
 mod erlang_resolution_preconditions;
 mod erlang_support;
+mod file_source_parity;
 mod golden_case;
 mod jsonc_crate_comparison;
 mod kernel_fixtures;

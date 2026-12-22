@@ -1,5 +1,3 @@
-//! Project-scoped `ccting.json`: validated extension and pattern settings, one shared mtime cache, and opt-in writes.
-
 mod add_include_ignored_patterns;
 mod cache_entry;
 mod clear_project_config_cache;
@@ -19,7 +17,9 @@ mod load_extension_overrides;
 mod load_include_ignored_patterns;
 mod load_include_patterns;
 mod load_parsed_config;
+mod load_parsed_config_with;
 mod load_scan_config;
+mod load_scan_config_with;
 mod lock_config_cache;
 mod normalize_ext_key;
 mod parse_config;
@@ -35,6 +35,7 @@ pub use load_extension_overrides::load_extension_overrides;
 pub use load_include_ignored_patterns::load_include_ignored_patterns;
 pub use load_include_patterns::load_include_patterns;
 pub use load_scan_config::load_scan_config;
+pub use load_scan_config_with::load_scan_config_with;
 pub use project_config_filename::PROJECT_CONFIG_FILENAME;
 #[cfg(test)]
 mod project_config_test_support;
@@ -75,7 +76,11 @@ mod load_include_patterns_tests;
 #[cfg(test)]
 mod load_parsed_config_tests;
 #[cfg(test)]
+mod load_parsed_config_with_tests;
+#[cfg(test)]
 mod load_scan_config_tests;
+#[cfg(test)]
+mod load_scan_config_with_tests;
 #[cfg(test)]
 mod lock_config_cache_tests;
 #[cfg(test)]

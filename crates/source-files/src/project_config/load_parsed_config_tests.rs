@@ -8,18 +8,32 @@ use crate::clear_project_config_cache;
 
 #[test]
 #[ignore = "real temp dir"]
-fn even_an_invalid_snapshot_is_cached_until_mtime_changes_or_the_cache_is_cleared() {
+fn an_invalid_snapshot_is_cached_at_equal_mtime_and_size_until_cleared() {
     let _guard = cache_lock();
     let dir = TempRoot::new("parsed-invalid-cache");
-    write_config(&dir.path, "bad");
+    let valid = r#"{"include":["x/"],"deprioritize":["d/"]}"#;
+    write_config(&dir.path, &format!("{:<width$}", "bad", width = valid.len()));
     let pinned = mtime(&config_path(&dir.path));
     assert_eq!(load_parsed_config(&dir.path), ParsedConfig::default());
-    write_config(&dir.path, r#"{"include":["x/"],"deprioritize":["d/"]}"#);
+    write_config(&dir.path, valid);
     set_mtime(&config_path(&dir.path), pinned);
     assert_eq!(load_parsed_config(&dir.path), ParsedConfig::default());
     clear_project_config_cache();
     assert_eq!(load_parsed_config(&dir.path).include, strings(&["x/"]));
     assert_eq!(load_parsed_config(&dir.path).deprioritize, strings(&["d/"]));
+}
+
+#[test]
+#[ignore = "real temp dir"]
+fn a_size_change_at_the_same_mtime_reloads_the_config() {
+    let _guard = cache_lock();
+    let dir = TempRoot::new("parsed-size-change");
+    write_config(&dir.path, r#"{"include":["a/"]}"#);
+    let pinned = mtime(&config_path(&dir.path));
+    assert_eq!(load_parsed_config(&dir.path).include, strings(&["a/"]));
+    write_config(&dir.path, r#"{"include":["longer/"]}"#);
+    set_mtime(&config_path(&dir.path), pinned);
+    assert_eq!(load_parsed_config(&dir.path).include, strings(&["longer/"]));
 }
 
 #[test]

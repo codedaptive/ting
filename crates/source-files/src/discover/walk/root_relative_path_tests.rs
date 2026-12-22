@@ -25,7 +25,7 @@ fn reads_each_path_form_from_the_root() {
     ];
     for (root, path, expected) in rows {
         assert_eq!(
-            root_relative_path(Path::new(root), Path::new(path)).as_deref(),
+            root_relative_path(&crate::DiskFileSource, Path::new(root), Path::new(path)).as_deref(),
             expected,
             "root {root}, path {path}"
         );

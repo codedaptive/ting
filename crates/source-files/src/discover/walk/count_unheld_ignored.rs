@@ -1,49 +1,47 @@
-//! `count_unheld_ignored`: add the ignored paths a scan leaves out, once the files it holds after all are taken off,
-//! to the ignored counts.
-
 use std::collections::{BTreeSet, HashSet};
-use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::discover::{is_index_folder, ScanSkipStats};
+use crate::file_access::{canonical_path, walked_is_dir};
+use ::shared::{DirEntry, FileSource};
+use super::unnamed_twins::unnamed_twins;
+use crate::discover::{is_index_folder, ScanConfig, ScanSkipStats};
 
-/// Adds the `pruned` entries (root-relative; a folder ends in `/`) the index does not hold to `stats.ignored_paths`
-/// and to `stats.ignored_data`, since spec rule 46 counts every ignored path as data. A pruned path in `held` counts
-/// nothing. A pruned folder that leads to a held file is not left out whole, so it counts nothing itself: its entries
-/// are counted instead, each held file as 0, each folder leading to one the same way, and anything else as 1.
-/// Symlinks are followed, each real folder once; broken ones, `.git` and the index folders `folder` names count
-/// nothing.
 pub(in crate::discover) fn count_unheld_ignored(
+    files: &dyn FileSource,
     root: &Path,
     pruned: &BTreeSet<String>,
     held: &HashSet<String>,
-    folder: &str,
+    config: &ScanConfig,
+    unnamed_held: &mut HashSet<(String, usize)>,
     stats: &mut ScanSkipStats,
 ) {
     if pruned.is_empty() {
         return;
     }
-    let leading: HashSet<&str> =
-        held.iter().flat_map(|path| path.match_indices('/').map(move |(at, _)| &path[..=at])).collect();
-    let mut count = Count { root, held, leading, folder, visited: HashSet::new(), stats };
+    let leading = held
+        .iter()
+        .map(|path| path.trim_end_matches('/'))
+        .chain(unnamed_held.iter().map(|(parent, _)| parent.as_str()))
+        .flat_map(|path| path.match_indices('/').map(move |(at, _)| &path[..=at]))
+        .collect();
+    let mut count = Count { files, root, held, leading, config, unnamed_held, visited: HashSet::new(), stats };
     for rel in pruned {
         count.entry(rel);
     }
 }
 
 struct Count<'a> {
+    files: &'a dyn FileSource,
     root: &'a Path,
     held: &'a HashSet<String>,
-    /// Every folder (trailing `/`) on the way to a held file.
     leading: HashSet<&'a str>,
-    /// Names the index folders never entered.
-    folder: &'a str,
+    config: &'a ScanConfig,
     visited: HashSet<PathBuf>,
+    unnamed_held: &'a HashSet<(String, usize)>,
     stats: &'a mut ScanSkipStats,
 }
 
 impl Count<'_> {
-    /// One path: nothing when held, its entries when it leads to a held file, else one ignored data path.
     fn entry(&mut self, rel: &str) {
         if !self.leading.contains(rel) {
             if !self.held.contains(rel) {
@@ -53,25 +51,27 @@ impl Count<'_> {
             return;
         }
         let dir = self.root.join(rel);
-        let Ok(real) = fs::canonicalize(&dir) else {
-            return;
-        };
+        let real = canonical_path(self.files, &dir).unwrap_or_else(|| dir.to_path_buf());
         if !self.visited.insert(real) {
             return;
         }
-        let Ok(entries) = fs::read_dir(&dir) else {
+        let Ok(listing) = self.files.list_directory(&dir) else {
             return;
         };
-        for entry in entries.flatten() {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if name == ".git" || is_index_folder(&name, self.folder) {
+        for entry in unnamed_twins(self.root, &dir, &listing.unnamed) {
+            if !self.unnamed_held.contains(&entry.key) {
+                self.stats.ignored_paths += 1;
+                self.stats.ignored_data += 1;
+            }
+        }
+        for DirEntry { name, kind } in listing.entries {
+            if name == ".git" || is_index_folder(&name, &self.config.index_folder) {
                 continue;
             }
-            // Symlinks are followed: a broken one is skipped.
-            let Ok(metadata) = fs::metadata(entry.path()) else {
+            let Some(is_dir) = walked_is_dir(self.files, &dir.join(&name), kind) else {
                 continue;
             };
-            let slash = if metadata.is_dir() { "/" } else { "" };
+            let slash = if is_dir { "/" } else { "" };
             self.entry(&format!("{rel}{name}{slash}"));
         }
     }

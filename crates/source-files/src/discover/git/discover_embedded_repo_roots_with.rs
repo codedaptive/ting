@@ -1,7 +1,6 @@
-//! `discover_embedded_repo_roots_with`: every embedded repo root below a root, as a given `Vcs` lists them.
-
 use std::path::Path;
 
+use ::shared::FileSource;
 use crate::discover::build_default_ignore_with;
 use crate::discover::classify_git_dir;
 use crate::discover::GitDirKind;
@@ -15,9 +14,9 @@ use crate::discover::optional_rules;
 use crate::discover::ScanConfig;
 use ccvcslib::Vcs;
 
-/// The body of `discover_embedded_repo_roots`, asking `vcs` for every listing and classification.
 pub(in crate::discover) fn discover_embedded_repo_roots_with(
     vcs: &dyn Vcs,
+    files: &dyn FileSource,
     root: &Path,
     config: &ScanConfig,
 ) -> Vec<String> {
@@ -26,12 +25,13 @@ pub(in crate::discover) fn discover_embedded_repo_roots_with(
     }
     let include_ignored = optional_rules(&config.include_ignored);
     let mut out = Vec::new();
-    visit(vcs, root, "", include_ignored.as_ref(), &config.index_folder, &mut out);
+    visit(vcs, files, root, "", include_ignored.as_ref(), &config.index_folder, &mut out);
     out
 }
 
 fn visit(
     vcs: &dyn Vcs,
+    files: &dyn FileSource,
     repo: &Path,
     prefix: &str,
     include_ignored: Option<&GitignoreRules>,
@@ -43,12 +43,12 @@ fn visit(
     if let Ok(listing) = vcs.untracked_folders(repo) {
         for entry in &listing {
             if entry.ends_with('/') && !defaults.ignores(entry) {
-                candidates.extend(find_nested_git_repos(vcs, &repo.join(entry), entry, folder));
+                candidates.extend(find_nested_git_repos(vcs, files, &repo.join(entry), entry, folder));
             }
         }
     }
     if let Ok(nested) = vcs.nested_repositories(repo) {
-        let repo_ignore = build_default_ignore_with(vcs, repo);
+        let repo_ignore = build_default_ignore_with(vcs, files, repo);
         for rel in nested {
             let rel_dir = if rel.ends_with('/') { rel.clone() } else { format!("{rel}/") };
             if !gitlink_embedded_repo_skipped(&rel_dir, prefix, &defaults, &repo_ignore, include_ignored)
@@ -58,10 +58,10 @@ fn visit(
             }
         }
     }
-    candidates.extend(find_ignored_embedded_repos(vcs, repo, include_ignored, prefix, folder));
+    candidates.extend(find_ignored_embedded_repos(vcs, files, repo, include_ignored, prefix, folder));
     for rel in candidates {
         let full = normalize_path(&format!("{prefix}{rel}"));
         out.push(full.clone());
-        visit(vcs, &repo.join(&rel), &full, include_ignored, folder, out);
+        visit(vcs, files, &repo.join(&rel), &full, include_ignored, folder, out);
     }
 }

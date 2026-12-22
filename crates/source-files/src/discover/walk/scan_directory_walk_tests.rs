@@ -15,7 +15,7 @@ fn applies_each_folders_gitignore_to_its_own_subtree() {
         fs::write(root.join(rel), "x").unwrap();
     }
     fs::write(root.join("app/.gitignore"), "src/skip.ts\n").unwrap();
-    let mut files = scan_directory_walk(&GitVcs::default(), &root, &ScanConfig::default(), None, None);
+    let mut files = scan_directory_walk(&GitVcs::default(), &crate::DiskFileSource, &root, &ScanConfig::default(), None, None);
     files.sort();
     assert_eq!(files, ["app/src/keep.ts", "other/src/skip.ts"]);
     fs::remove_dir_all(&root).unwrap();
@@ -79,7 +79,7 @@ mod integration {
         }
         fs::write(tree.path.join(".gitignore"), "gen/\nsecret.rs\n").unwrap();
         let mut stats = crate::discover::ScanSkipStats::default();
-        scan_directory_walk(&GitVcs::default(), &tree.path, &ScanConfig::default(), None, Some(&mut stats));
+        scan_directory_walk(&GitVcs::default(), &crate::DiskFileSource, &tree.path, &ScanConfig::default(), None, Some(&mut stats));
         assert_eq!((stats.ignored_paths, stats.ignored_data), (3, 3));
     }
 
@@ -93,7 +93,7 @@ mod integration {
         }
         fs::write(base.join("rules"), "skip/\n").unwrap();
         let vcs = NamesRuleFile(base.join("rules"));
-        let files = scan_directory_walk(&vcs, &base.join("tree"), &ScanConfig::default(), None, None);
+        let files = scan_directory_walk(&vcs, &crate::DiskFileSource, &base.join("tree"), &ScanConfig::default(), None, None);
         fs::remove_dir_all(&base).unwrap();
         assert_eq!(files, ["keep/a.ts"]);
     }

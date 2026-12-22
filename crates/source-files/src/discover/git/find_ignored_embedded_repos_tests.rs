@@ -19,11 +19,11 @@ mod integration {
         fs::write(root.join(".gitignore"), "/repos/\n").unwrap();
         shared::test_repo::git(&root, &["init", "-q"]);
         let vcs = GitVcs::default();
-        assert!(find_ignored_embedded_repos(&vcs, &root, None, "", ".ccting").is_empty());
+        assert!(find_ignored_embedded_repos(&vcs, &crate::DiskFileSource, &root, None, "", ".ccting").is_empty());
         let child = GitignoreRules::from_lines(&["repos/a/"]);
-        assert_eq!(find_ignored_embedded_repos(&vcs, &root, Some(&child), "", ".ccting"), ["repos/a/"]);
+        assert_eq!(find_ignored_embedded_repos(&vcs, &crate::DiskFileSource, &root, Some(&child), "", ".ccting"), ["repos/a/"]);
         let parent = GitignoreRules::from_lines(&["repos/"]);
-        let mut all = find_ignored_embedded_repos(&vcs, &root, Some(&parent), "", ".ccting");
+        let mut all = find_ignored_embedded_repos(&vcs, &crate::DiskFileSource, &root, Some(&parent), "", ".ccting");
         all.sort();
         assert_eq!(all, ["repos/a/", "repos/b/"]);
         fs::remove_dir_all(&root).unwrap();

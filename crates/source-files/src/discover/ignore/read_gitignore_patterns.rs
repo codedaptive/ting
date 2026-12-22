@@ -1,16 +1,10 @@
-//! `read_gitignore_patterns`: the lines of an ignore file, or none when it is not ignore text.
-
-use std::fs;
 use std::path::Path;
 
+use ::shared::FileSource;
 use crate::is_valid_utf8;
 
-/// The fork's `readGitignorePatterns`, never failing. An unreadable file is treated as absent. A file holding a NUL
-/// or invalid UTF-8 (such as one encrypted in place by endpoint-security software) is not patterns at all and is
-/// skipped whole. Otherwise its lines; a line that does not compile is dropped when the rules are built
-/// (`GitignoreRules::from_lines`).
-pub(in crate::discover) fn read_gitignore_patterns(path: &Path) -> Vec<String> {
-    let Ok(bytes) = fs::read(path) else {
+pub(in crate::discover) fn read_gitignore_patterns(files: &dyn FileSource, path: &Path) -> Vec<String> {
+    let Some(bytes) = files.read_file(path, u64::MAX).ok().and_then(|read| read.bytes) else {
         return Vec::new();
     };
     if bytes.contains(&0) || !is_valid_utf8(&bytes) {
