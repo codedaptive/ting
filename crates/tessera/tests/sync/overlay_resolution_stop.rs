@@ -38,7 +38,7 @@ fn zit_stopped_resolution_leaves_the_overlay_unfinished_until_next_sync() {
         false,
         &options,
         &mut |progress| {
-            if matches!(progress.phase, IndexPhase::Resolving) {
+            if matches!(progress.phase, IndexPhase::Resolving) && progress.current > 0 {
                 cancel.store(true, Ordering::SeqCst);
             }
         },
