@@ -60,7 +60,7 @@ fn zit_ensure_retries_a_failed_layer_once_and_keeps_the_failure_until_start() {
     let (send, messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
     let mut opts = options(&state, send, jobs.clone());
-    opts.env = Arc::new(|_| None);
+    opts.env = Arc::new(|name| (name == "CCTING_LAYER_JOBS").then(|| "1".into()));
     let (release, gate) = mpsc::channel();
     let gate = Mutex::new(gate);
     let forward = opts.job_log.clone();
