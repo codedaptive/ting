@@ -19,6 +19,7 @@ use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use ::store::{LayeredStore, Store};
 use serde_json::json;
 
+use crate::builder_process_support::wait_until;
 use crate::builder_service_support::{in_process, in_process_with};
 use crate::builder_teardown_support::{guarded, Fixture};
 use crate::support::git;
@@ -146,9 +147,9 @@ fn zit_gone_held_overlay_without_record_removes_layer() {
         fs::remove_dir_all(&f.root).unwrap();
         let reply = wire.request("catchUpLayer", json!({"root": rec.root, "timeoutMs": 600_000}));
         assert_eq!(reply["ok"], false, "{reply}");
+        assert!(wait_until(|| !layer.exists()), "{:?}", jobs.all());
         wire.close();
         serving.join().unwrap();
-        assert!(!layer.exists());
         assert!(!f.root.exists());
     });
 }
