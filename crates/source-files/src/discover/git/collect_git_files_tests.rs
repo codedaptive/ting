@@ -1,4 +1,5 @@
 // codechi:test zit
+use super::GitFileScan;
 use crate::discover::collect_git_files;
 use crate::discover::UniquePaths;
 use ccvcslib::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
@@ -91,7 +92,15 @@ impl Vcs for ListsGitParts {
 fn collect_git_files_skips_git_and_index_parts_in_files_and_embedded_roots() {
     let fake = ListsGitParts { root: PathBuf::from("/collect-git-files-fake-root") };
     let (mut files, mut embedded) = (UniquePaths::default(), Vec::new());
-    collect_git_files(&fake, &crate::DiskFileSource, &fake.root, "prefix/", &mut files, &mut embedded, None, ".idx").unwrap();
+    let mut scan = GitFileScan {
+        vcs: &fake,
+        files: &crate::DiskFileSource,
+        include_ignored: None,
+        folder: ".idx",
+        paths: &mut files,
+        embedded_roots: &mut embedded,
+    };
+    collect_git_files(&mut scan, &fake.root, "prefix/").unwrap();
     files.order.sort();
     assert_eq!(
         (files.order, embedded),

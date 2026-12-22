@@ -1,6 +1,3 @@
-//! Discovery through git: the listings (asked of the `ccvcslib::Vcs` each function is given; the public entries take
-//! `shared::git::default_vcs()`), embedded repos, gitlinks, submodules and worktrees, and the git-visible file set.
-
 mod classify_git_dir;
 mod collapse_ignored_listing;
 mod collect_git_files;
@@ -11,6 +8,7 @@ mod find_nested_git_repos;
 mod find_unindexed_ignored_repos;
 mod find_unindexed_ignored_repos_with;
 mod git_dir_kind;
+mod git_file_scan;
 mod git_visible_files;
 mod gitlink_embedded_repo_skipped;
 mod include_ignored_pattern_for;
@@ -27,6 +25,7 @@ pub(in crate::discover) use find_nested_git_repos::find_nested_git_repos;
 pub use find_unindexed_ignored_repos::find_unindexed_ignored_repos;
 pub(in crate::discover) use find_unindexed_ignored_repos_with::find_unindexed_ignored_repos_with;
 pub(in crate::discover) use git_dir_kind::GitDirKind;
+pub(in crate::discover) use git_file_scan::GitFileScan;
 pub(in crate::discover) use git_visible_files::git_visible_files;
 pub(in crate::discover) use gitlink_embedded_repo_skipped::gitlink_embedded_repo_skipped;
 pub use include_ignored_pattern_for::include_ignored_pattern_for;

@@ -17,6 +17,9 @@ fn zut_include_reaches_below() {
         ("gen/{x,y}/file.rs", "gen/x/", false),
         ("gen/sub/", "gen/sub", true),
         ("gen/sub", "gen/sub/", true),
+        ("gen/sub", "gen/sub/deep/", true),
+        ("/", "gen/", false),
+        ("", "gen/", false),
         ("gen/*", "gen/x/", true),
         ("gen/*.rs", "gen/", true),
     ] {

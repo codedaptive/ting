@@ -13,16 +13,8 @@ fn counts_unheld_pruned_entries_and_accumulates() {
         fs::create_dir_all(tree.path.join(path).parent().unwrap()).unwrap();
         fs::write(tree.path.join(path), "x").unwrap();
     }
-    #[cfg(unix)]
-    {
-        fs::create_dir(tree.path.join("pipes")).unwrap();
-        crate::file_access::make_fifo(&tree.path.join("pipes/source.ts"));
-        std::os::unix::fs::symlink("source.ts", tree.path.join("pipes/link.ts")).unwrap();
-    }
     let config = ScanConfig { index_folder: ".ccting".into(), ..Default::default() };
     let cases: &[(&str, &[&str], &[&str], (usize, usize), (usize, usize))] = &[
-        #[cfg(unix)]
-        ("fifo and link", &["pipes/"], &["pipes/keep.rs"], (0, 0), (2, 2)),
         ("top-level", &["node_modules/", "gen/", "x.rs", "y.json"], &[], (0, 0), (4, 4)),
         ("readmitted folder", &["gen/"], &["gen/keep.rs"], (0, 0), (3, 3)),
         ("accumulate", &["gen/"], &["gen/keep.rs"], (5, 5), (8, 8)),

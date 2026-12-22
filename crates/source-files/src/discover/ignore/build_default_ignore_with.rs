@@ -1,6 +1,5 @@
 use std::path::Path;
 
-use crate::file_access::path_exists;
 use ::shared::FileSource;
 use crate::discover::default_ignore_patterns;
 use ::shared::GitignoreRules;
@@ -12,7 +11,7 @@ use ccvcslib::Vcs;
 pub fn build_default_ignore_with(vcs: &dyn Vcs, files: &dyn FileSource, root: &Path) -> DefaultIgnore {
     let mut project = Vec::new();
     let root_gitignore = root.join(".gitignore");
-    if path_exists(files, &root_gitignore) {
+    if files.exists(&root_gitignore) {
         project.extend(read_gitignore_patterns(files, &root_gitignore));
     }
     project.extend(read_git_exclude_extra_patterns(vcs, files, root));

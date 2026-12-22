@@ -1,8 +1,8 @@
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
-use crate::file_access::{canonical_path, walked_is_dir};
-use ::shared::{DirEntry, FileSource};
+use crate::file_access::{canonical_path, followed_kind};
+use ::shared::{DirEntry, EntryKind, FileSource};
 use super::unnamed_twins::unnamed_twins;
 use crate::discover::{is_index_folder, ScanConfig, ScanSkipStats};
 
@@ -68,10 +68,10 @@ impl Count<'_> {
             if name == ".git" || is_index_folder(&name, &self.config.index_folder) {
                 continue;
             }
-            let Some(is_dir) = walked_is_dir(self.files, &dir.join(&name), kind) else {
+            let Some(kind) = followed_kind(self.files, &dir.join(&name), kind) else {
                 continue;
             };
-            let slash = if is_dir { "/" } else { "" };
+            let slash = if kind == EntryKind::Directory { "/" } else { "" };
             self.entry(&format!("{rel}{name}{slash}"));
         }
     }

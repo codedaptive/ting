@@ -17,6 +17,7 @@ mod read_gitignore_patterns;
 mod read_rule_file_patterns;
 mod scope_ignore;
 mod scope_ignore_ignores;
+mod scope_ignore_ignores_before_include;
 mod scope_ignore_ignores_folder;
 pub use build_default_ignore::build_default_ignore;
 pub use build_default_ignore_with::build_default_ignore_with;
@@ -64,3 +65,7 @@ mod read_rule_file_patterns_tests;
 mod scope_ignore_tests;
 #[cfg(test)]
 mod scope_ignore_ignores_tests;
+#[cfg(test)]
+mod scope_ignore_ignores_before_include_tests;
+#[cfg(test)]
+mod scope_ignore_ignores_folder_tests;

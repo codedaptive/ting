@@ -1,7 +1,6 @@
 use std::path::Path;
 
 use super::shopify_theme_root;
-use crate::file_access::path_exists;
 use ::shared::FileSource;
 
 const TEMPLATE_FOLDERS: [&str; 2] = ["templates", "sections"];
@@ -13,7 +12,7 @@ pub fn is_shopify_liquid_json_with(files: &dyn FileSource, file_path: &str, root
     if !is_template_json(file_path) {
         return false;
     }
-    let exists = |relative: &str| path_exists(files, &root_dir.join(relative));
+    let exists = |relative: &str| files.exists(&root_dir.join(relative));
     shopify_theme_root(file_path, exists, Some(&TEMPLATE_FOLDERS)).is_some()
 }
 

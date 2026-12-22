@@ -1,6 +1,7 @@
 mod env_index_folder;
 mod git;
 mod ignore;
+mod ignored_prefix;
 mod index_answer;
 mod index_answer_display;
 mod index_folder_from;
@@ -59,8 +60,8 @@ use ignore::read_git_exclude_extra_patterns;
 use ignore::read_gitignore_patterns;
 use ignore::read_rule_file_patterns;
 use ignore::JVM_BUILD_PACKAGE_DIRS;
+use ignored_prefix::ignored_prefix;
 use listed_under_other_case::listed_under_other_case;
-pub use walk::collect_included_files;
 use walk::collect_included_files_with;
 use walk::count_unheld_ignored;
 use walk::has_git_or_index_part;
@@ -70,6 +71,8 @@ use walk::relative_path;
 use walk::root_relative_path;
 use walk::scan_directory_walk;
 use walk::UniquePaths;
+#[cfg(test)]
+mod ignored_prefix_tests;
 #[cfg(test)]
 mod index_answer_display_tests;
 #[cfg(test)]

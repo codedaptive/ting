@@ -4,6 +4,7 @@ use std::path::Path;
 use crate::file_access::{canonical_path, entry_kind_of};
 use ::shared::{EntryKind, FileSource, FileSourceError};
 use crate::discover::collapse_ignored_listing;
+use super::GitFileScan;
 use crate::discover::collect_git_files;
 use crate::discover::collect_included_files_with;
 use crate::discover::count_unheld_ignored;
@@ -32,7 +33,15 @@ pub(in crate::discover) fn git_visible_files(
     let include_ignored = optional_rules(&config.include_ignored);
     let (mut paths, mut embedded_roots) = (UniquePaths::default(), Vec::new());
     let folder = &config.index_folder;
-    collect_git_files(vcs, files, root, "", &mut paths, &mut embedded_roots, include_ignored.as_ref(), folder)?;
+    let mut scan = GitFileScan {
+        vcs,
+        files,
+        include_ignored: include_ignored.as_ref(),
+        folder,
+        paths: &mut paths,
+        embedded_roots: &mut embedded_roots,
+    };
+    collect_git_files(&mut scan, root, "")?;
     let scope = build_scope_ignore_with(vcs, files, root, config, Some(&embedded_roots));
     let (kept, dropped): (Vec<String>, Vec<String>) = paths.order.into_iter().partition(|file| !scope.ignores(file));
     let mut visible = UniquePaths::default();

@@ -1,4 +1,3 @@
-mod collect_included_files;
 mod collect_included_files_with;
 mod count_unheld_ignored;
 mod unnamed_match;
@@ -7,7 +6,6 @@ mod unnamed_twins;
 #[cfg(test)]
 mod unnamed_twin_tests;
 mod has_git_or_index_part;
-mod ignored_prefix;
 mod include_reaches_below;
 mod include_walk;
 mod include_walk_claim_folder;
@@ -16,7 +14,6 @@ mod include_walk_included_source;
 mod include_walk_visit;
 mod include_walk_walk;
 mod pruned_scope_ignores_folder;
-pub(in crate::discover) use ignored_prefix::ignored_prefix;
 pub(in crate::discover) use scope_ignores::ScopeIgnores;
 mod include_static_roots;
 mod pruned_scope;
@@ -31,7 +28,6 @@ mod scan_directory_walk;
 mod scoped;
 mod unique_paths;
 mod unique_paths_insert;
-pub use collect_included_files::collect_included_files;
 pub(in crate::discover) use collect_included_files_with::collect_included_files_with;
 pub(in crate::discover) use count_unheld_ignored::count_unheld_ignored;
 pub(in crate::discover) use has_git_or_index_part::has_git_or_index_part;
@@ -46,7 +42,7 @@ pub(in crate::discover) use unique_paths::UniquePaths;
 #[cfg(test)]
 mod count_unheld_ignored_tests;
 #[cfg(test)]
-mod collect_included_files_tests;
+mod count_unheld_ignored_entry_kinds_tests;
 #[cfg(all(test, unix))]
 mod unnamed_fixture;
 #[cfg(all(test, unix))]
@@ -87,3 +83,17 @@ mod unnamed_twins_tests;
 mod unique_paths_tests;
 #[cfg(test)]
 mod unique_paths_insert_tests;
+#[cfg(test)]
+mod include_walk_fixture;
+#[cfg(test)]
+mod include_walk_claim_folder_tests;
+#[cfg(test)]
+mod include_walk_excluded_tests;
+#[cfg(test)]
+mod include_walk_included_source_tests;
+#[cfg(test)]
+mod include_walk_visit_tests;
+#[cfg(test)]
+mod include_walk_walk_tests;
+#[cfg(test)]
+mod pruned_scope_ignores_folder_tests;

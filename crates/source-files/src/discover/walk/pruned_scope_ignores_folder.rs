@@ -1,6 +1,6 @@
-use super::ignored_prefix::ignored_prefix;
 use super::pruned_scope::PrunedScope;
 use super::scope_ignores::ScopeIgnores;
+use crate::discover::ignored_prefix;
 
 impl ScopeIgnores for PrunedScope {
     fn ignores_folder(&self, _: &str, key: &(String, usize)) -> bool {

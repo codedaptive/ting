@@ -1,38 +1,27 @@
 use std::path::Path;
 
-use ::shared::FileSource;
+use super::GitFileScan;
 use crate::discover::build_default_ignore_with;
 use crate::discover::classify_git_dir;
 use crate::discover::GitDirKind;
 use crate::discover::defaults_only_ignore;
 use crate::discover::find_ignored_embedded_repos;
-use ::shared::GitignoreRules;
 use crate::discover::gitlink_embedded_repo_skipped;
 use crate::discover::has_git_or_index_part;
 use crate::discover::normalize_path;
-use crate::discover::UniquePaths;
-use ccvcslib::Vcs;
 
-pub(in crate::discover) fn collect_git_files(
-    vcs: &dyn Vcs,
-    files: &dyn FileSource,
-    repo_dir: &Path,
-    prefix: &str,
-    paths: &mut UniquePaths,
-    embedded_roots: &mut Vec<String>,
-    include_ignored: Option<&GitignoreRules>,
-    folder: &str,
-) -> Option<()> {
+pub(in crate::discover) fn collect_git_files(scan: &mut GitFileScan<'_>, repo_dir: &Path, prefix: &str) -> Option<()> {
+    let GitFileScan { vcs, files, include_ignored, folder, .. } = *scan;
     let listed = vcs.files(repo_dir).ok()?;
     for rel in listed.tracked.iter().filter(|rel| !has_git_or_index_part(rel, folder)) {
-        paths.insert(normalize_path(&format!("{prefix}{rel}")));
+        scan.paths.insert(normalize_path(&format!("{prefix}{rel}")));
     }
 
     let defaults = defaults_only_ignore();
     let mut embedded = Vec::new();
     for rel in listed.untracked.into_iter().filter(|rel| !has_git_or_index_part(rel, folder)) {
         if !rel.ends_with('/') {
-            paths.insert(normalize_path(&format!("{prefix}{rel}")));
+            scan.paths.insert(normalize_path(&format!("{prefix}{rel}")));
         } else if classify_git_dir(vcs, &repo_dir.join(&rel)) == GitDirKind::Embedded && !defaults.ignores(&rel) {
             embedded.push(rel);
         }
@@ -54,8 +43,8 @@ pub(in crate::discover) fn collect_git_files(
 
     for rel in embedded {
         let child_prefix = format!("{prefix}{rel}");
-        embedded_roots.push(normalize_path(&child_prefix));
-        collect_git_files(vcs, files, &repo_dir.join(&rel), &child_prefix, paths, embedded_roots, include_ignored, folder)?;
+        scan.embedded_roots.push(normalize_path(&child_prefix));
+        collect_git_files(scan, &repo_dir.join(&rel), &child_prefix)?;
     }
     Some(())
 }
