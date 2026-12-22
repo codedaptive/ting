@@ -1,0 +1,31 @@
+version = 1
+owner = "orc"
+baseline = ["standard@2"]
+
+[[override]]
+rule = "tm-rust-allow-without-reason"
+off = true
+
+[[override]]
+rule = "tm-rust-dbg"
+off = true
+
+[[override]]
+rule = "tm-rust-dead-code"
+off = true
+
+[[override]]
+rule = "tm-rust-deprecated"
+off = true
+
+[[override]]
+rule = "tm-rust-nesting"
+off = true
+
+[[override]]
+rule = "tm-rust-unused-imports"
+off = true
+
+[[override]]
+rule = "tm-rust-unused-variables"
+off = true

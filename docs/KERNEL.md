@@ -1,6 +1,6 @@
 # The parsing kernel (`kernel/`)
 
-Owned by the orchestrator. The parser is `codegraph-kernel` as published by team-codegraph, pinned by commit and
+Owned by lane extract. The parser is `codegraph-kernel` as published by team-codegraph, pinned by commit and
 copied unchanged (`MISSION-tessera-2026-10-30.md`, "What it's built from", item 1). A fix goes to team-codegraph, and
 Ting moves its pin; Ting carries no change of its own.
 
@@ -8,8 +8,8 @@ Ting moves its pin; Ting carries no change of its own.
 
 - **Pinned source:** team-codegraph's fork, <https://github.com/codedaptive/codegraph>, branch `ours`, directory
   `codegraph-kernel/`.
-- **Pin:** `e338c28355` (2026-11-27). `kernel/` holds that commit's `codegraph-kernel/` byte for byte, with the col16
-  per-line UTF-16 cache (`kernel/src/col16_cache.rs`).
+- **Pin:** `3a29693b` (moved 2026-12-21; before it `e338c28355`). `kernel/` holds that commit's `codegraph-kernel/`
+  byte for byte, upstream's col16 per-line UTF-16 cache (`kernel/src/col16_cache.rs`) included.
 - **To move the pin:** copy `codegraph-kernel/` from the new commit unchanged
   (`git subtree pull --prefix=kernel --squash` from a split of that commit), and update the pin above in the same
   commit.
@@ -19,7 +19,8 @@ Ting moves its pin; Ting carries no change of its own.
 Upstream's `lib.rs` is the Node layer (napi), so `kernel/src/lib.rs` is not compiled. The `kernel` crate's root,
 `crates/kernel/src/lib.rs`, takes its place: it mounts every other kernel module straight from `kernel/src/` (the
 modules call each other as `crate::<module>`, so they sit at the crate root, `col16_cache` included) and defines the
-`stack_guard!` macro. The seven grammars the kernel vendors as C (kotlin, lua, scala, dart, swift, and typescript
+`stack_guard!` macro. Upstream's test-only modules (`emit_rows`, `swift_raw_string_tests`) are not mounted: the case
+they test, Swift raw multi-line strings keeping method ownership, is proven by extract's test of `extract_file`. The seven grammars the kernel vendors as C (kotlin, lua, scala, dart, swift, and typescript
 and tsx, which keep upstream's layout, `kernel/grammars/typescript/<name>/src`) are compiled by a crate of their own
 at the repo root, `kernel-grammars/`: its `build.rs` compiles them as `kernel/build.rs` does, without its napi line, and the
 `kernel` crate links it. The same crate compiles the grammars of the languages the kernel lacks

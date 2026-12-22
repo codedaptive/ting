@@ -58,10 +58,9 @@ unit_targets() {
     done
 }
 
-# Run test target $1's `unit::` module, or say it has none.
 run_target_unit() {
     has_unit_module "$1" || { echo "test-one: $root/tests/$1 holds integration tests; use GROUP=integration"; echo "test-one: $root/tests/$1: no tests"; return 0; }
-    $cargo test -p "$p" --test "$1" $args $sep unit::
+    $cargo test -p "$p" --test "$1" $args $sep ${2:-unit::}
 }
 
 run_unit() {
@@ -89,11 +88,21 @@ run_validation() {
 case "$rest" in
     "") "run_$group" ;;
     /src/*)
-        [ "$group" = unit ] || { echo "test-one: a source module runs its unit tests only; use DIR=$root GROUP=$group"; exit 2; }
-        m=$(echo "${rest#/src/}" | sed 's|/|::|g')
-        case "$args" in
-            ""|-*) $cargo test -p "$p" --lib "$m::" $args $sep --skip integration:: ;;
-            *) $cargo test -p "$p" --lib $args $sep --skip integration:: ;;
+        m=${rest#/src/}; m=${m%.rs}; m=${m%/mod}
+        case "$m" in lib|main) m="" ;; esac
+        m=$(echo "$m" | sed 's|/|::|g')
+        case "$group" in
+            unit)
+                case "$args" in
+                    ""|-*) $cargo test -p "$p" --lib ${m:+$m::} $args $sep --skip integration:: ;;
+                    *) $cargo test -p "$p" --lib $args $sep --skip integration:: ;;
+                esac ;;
+            integration)
+                case "$args" in
+                    ""|-*) $cargo test -p "$p" --lib ${m:+$m::}integration:: $args ;;
+                    *) $cargo test -p "$p" --lib $args ;;
+                esac ;;
+            *) echo "test-one: a source module runs its unit or integration tests; use DIR=$root GROUP=$group"; exit 2 ;;
         esac ;;
     /tests)
         case "$group" in
@@ -111,9 +120,12 @@ case "$rest" in
     /tests/*)
         t=${rest#/tests/}; t=${t%%/*}
         [ -f "$root/tests/$t.rs" ] || [ -f "$root/tests/$t/main.rs" ] || { echo "test-one: no test target $t in $root/tests"; exit 2; }
+        sub=${rest#/tests/$t}; sub=${sub#/}; sub=${sub%.rs}; sub=${sub%/mod}
+        filter=""
+        case "$sub" in ""|main) ;; *) filter="$(printf '%s' "$sub" | sed 's#/#::#g')::" ;; esac
         case "$group" in
-            unit) run_target_unit "$t" ;;
-            *) $cargo test -p "$p" --test "$t" $args $sep --skip unit:: ;;
+            unit) run_target_unit "$t" "$filter" ;;
+            *) $cargo test -p "$p" --test "$t" $args $sep $filter --skip unit:: ;;
         esac ;;
     *) echo "test-one: DIR must name a crate, source module, or test target"; exit 2 ;;
 esac
