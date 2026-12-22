@@ -1,7 +1,7 @@
 // codechi:test zit
 use crate::support::{git, temp_tree, write};
 use ::index::overlay::catch_up_overlay;
-use ::index::{index_repo, IndexOptions, IndexPhase, NoSearchSink, INDEXED_AT_COMMIT_KEY};
+use ::index::{index_repo, IndexOptions, IndexPhase, NoSearchSink, ResolutionOutcome, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::GitVcs;
 use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use ::store::{IndexCompletion, Store};
@@ -49,7 +49,12 @@ fn zit_stopped_resolution_leaves_the_overlay_unfinished_until_next_sync() {
     assert_eq!((result.success, result.cancelled), (false, true));
     assert_ne!(layer.own_completion().unwrap(), IndexCompletion::Complete);
     assert_eq!(layer.own_metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some(""));
-    assert!(layer.counts().unwrap().pending_references > 0);
+    let ResolutionOutcome::Ran(run) = &result.extraction.resolution else {
+        panic!("resolution did not run: {:?}", result.extraction.resolution)
+    };
+    assert!(run.stopped);
+    let pending = layer.counts().unwrap().pending_references;
+    assert!(pending > 0 && pending < result.extraction.references_stored, "pending {pending} of {}", result.extraction.references_stored);
     drop(layer);
 
     let (layer, result) = catch_up_overlay(

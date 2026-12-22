@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
-use super::stop_requested::stop_requested;
+use ::shared::stop_requested;
 
 use super::base_changed_paths::base_changed_paths;
 use super::disk_content_hash::disk_content_hash;

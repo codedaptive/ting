@@ -54,9 +54,6 @@ mod layer_count_changes_tests;
 mod layer_finish_due;
 #[cfg(test)]
 mod layer_finish_due_tests;
-mod stop_requested;
-#[cfg(test)]
-mod stop_requested_tests;
 mod layer_currency_over;
 mod layer_path_after;
 #[cfg(test)]
