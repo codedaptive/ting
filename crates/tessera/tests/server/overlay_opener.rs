@@ -186,7 +186,8 @@ fn zit_moved_base_answers_then_catches_up() {
             .env("CCTING_NO_WATCH", "1")
             .env("CCTING_FRESH_TIMEOUT_MS", "0");
         let output = output_before(&mut command, deadline).expect("overlay call exceeded deadline");
-        assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+        assert_eq!(output.status.code(), Some(0), "stdout: {}\nstderr: {}",
+            String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
         serde_json::from_slice::<Value>(&output.stdout).unwrap()
     };
     loop {
@@ -198,8 +199,13 @@ fn zit_moved_base_answers_then_catches_up() {
         }) {
             break;
         }
-        assert!(incomplete || answer["message"].as_str().is_some_and(|m| {
+        assert!(answer["message"].as_str().is_some_and(|m| {
             m.contains("is being brought up to date over its base's new revision")
+        }), "{answer}");
+        assert_eq!(answer["completeness"]["reasons"][0]["kind"], "not-run", "{answer}");
+        assert!(answer["indexState"].is_array(), "{answer}");
+        assert!(!answer["callers"].as_array().is_some_and(|rows| {
+            rows.iter().any(|row| row["name"] == "movedBaseCaller" || row["name"] == "baseCaller")
         }), "{answer}");
         assert!(Instant::now() < deadline, "catch-up exceeded deadline: {answer}");
     }
