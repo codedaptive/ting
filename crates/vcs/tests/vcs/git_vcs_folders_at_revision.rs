@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::fs;
 
 use shared::test_repo::{init_repo, TempDir};

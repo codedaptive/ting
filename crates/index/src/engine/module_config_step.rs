@@ -67,15 +67,17 @@ fn reached_rust_files(
     );
     let mut files = run.store.file_paths()?;
     files.retain(|path| path.ends_with(".rs"));
-    Ok(rust_files_reached_by_manifests(
+    let reached = rust_files_reached_by_manifests(
         changed,
         &parse_module_config_snapshot(stored),
         &before,
         after,
         &files,
-    )
-    .into_iter()
-    .collect())
+    );
+    if before.listing_failed() {
+        return Ok(files);
+    }
+    Ok(reached.into_iter().collect())
 }
 
 fn requeue(run: &SyncRun, language: Language, files: Option<&[String]>) -> Result<bool, StoreError> {

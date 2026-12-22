@@ -1,3 +1,4 @@
+// codechi:test zut
 use std::path::Path;
 
 use super::config_before_context::ConfigBeforeContext;
@@ -44,17 +45,25 @@ fn reads_changed_configs_and_merges_revision_directories_once() {
         );
         assert_eq!(before.read_file(path).as_deref(), expected, "{case}");
     }
-    let before = ConfigBeforeContext::new(
-        &after, git, Path::new("/repo/project"), Revision("old".into()), &changed,
-    );
-    let listings = || vcs.calls.borrow().iter().filter(|(name, _)| *name == "files_at_revision").count();
-    assert_eq!(listings(), 0);
-    for (dir, expected) in [
-        ("", vec!["members"]),
-        ("members", vec!["both", "gone", "new"]),
-        ("members/gone", vec!["src"]),
+    let unavailable = FakeVcs {
+        working_copy_root: Box::new(|_| Ok("/repo".into())),
+        files_at_revision: Box::new(|_, _| Err(::repo_state::VcsError::Unavailable)),
+        ..FakeVcs::default()
+    };
+    for (source, failed, members, gone) in [
+        (&vcs, false, vec!["both", "gone", "new"], vec!["src"]),
+        (&unavailable, true, vec!["both", "new"], vec![]),
     ] {
-        assert_eq!(before.list_directories(dir), expected, "{dir}");
+        let before = ConfigBeforeContext::new(
+            &after, Some(source), Path::new("/repo/project"), Revision("old".into()), &changed,
+        );
+        let listings = || source.calls.borrow().iter().filter(|(name, _)| *name == "files_at_revision").count();
+        assert!(!before.listing_failed());
+        assert_eq!(listings(), 0);
+        for (dir, expected) in [("", vec!["members"]), ("members", members), ("members/gone", gone)] {
+            assert_eq!(before.list_directories(dir), expected, "{dir}");
+            assert_eq!(before.listing_failed(), failed, "{dir}");
+        }
+        assert_eq!(listings(), 1);
     }
-    assert_eq!(listings(), 1);
 }

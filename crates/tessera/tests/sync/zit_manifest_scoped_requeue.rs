@@ -5,7 +5,15 @@ use ::watcher::ChangeSet;
 
 use super::cargo_workspace_fixture::{pending, put, targets, Workspace, ROOT};
 
-fn exercise(name: &str, edits: &[(&str, Option<&str>)], reached: &str, reached_name: &str, before: (&str, &str), after: (&str, &str)) {
+fn exercise(
+    name: &str,
+    edits: &[(&str, Option<&str>)],
+    reached: &str,
+    reached_name: &str,
+    before: (&str, &str),
+    after: &[(String, String)],
+    at_resolving: impl Fn(&::store::Store),
+) {
     let fixture = Workspace::new(name);
     let root = fixture.root();
     let store = &fixture.store;
@@ -27,6 +35,7 @@ fn exercise(name: &str, edits: &[(&str, Option<&str>)], reached: &str, reached_n
     let mut observed = None;
     let result = sync_paths(&root, store, &changes, &options, None, &mut NoSearchSink, &mut |progress| {
         if progress.phase == IndexPhase::Resolving && observed.is_none() {
+            at_resolving(store);
             observed = Some((targets(store, "other/src/lib.rs", "independent"), pending(store, "other/src/lib.rs", "independent"),
                 targets(store, reached, reached_name), pending(store, reached, reached_name)));
         }
@@ -37,31 +46,35 @@ fn exercise(name: &str, edits: &[(&str, Option<&str>)], reached: &str, reached_n
     assert!(!unreached_pending);
     assert!(reached_targets.is_empty());
     assert!(reached_pending);
-    assert_eq!(targets(store, reached, reached_name), [(after.0.into(), after.1.into())]);
+    assert_eq!(targets(store, reached, reached_name), after);
     assert_eq!(targets(store, "other/src/lib.rs", "independent"), [("beta/src/lib.rs".into(), "independent".into())]);
 }
 
 #[test]
 fn manifest_outside_closure_keeps_binding() {
     exercise("manifest-outside", &[("alpha/Cargo.toml", Some("[package]\nname = \"alpha\"\nversion = \"0.1.0\"\n[dependencies]\nbeta = { path = \"../beta\" }\n"))],
-        "app/src/lib.rs", "local", ("app/src/lib.rs", "local"), ("app/src/lib.rs", "local"));
+        "app/src/lib.rs", "local", ("app/src/lib.rs", "local"), &[("app/src/lib.rs".into(), "local".into())], |_| {});
 }
 
 #[test]
 fn manifest_repoint_rebinds_dependent() {
     exercise("manifest-repoint", &[("app/Cargo.toml", Some("[package]\nname = \"app\"\nversion = \"0.1.0\"\n[dependencies]\nalpha = { package = \"beta\", path = \"../beta\" }\n"))],
-        "app/src/lib.rs", "helper", ("alpha/src/lib.rs", "helper"), ("beta/src/lib.rs", "helper"));
+        "app/src/lib.rs", "helper", ("alpha/src/lib.rs", "helper"), &[("beta/src/lib.rs".into(), "helper".into())], |_| {});
 }
 
 #[test]
 fn removed_manifest_reopens_old_dependents() {
     exercise("manifest-removed", &[("alpha/Cargo.toml", None)],
-        "app/src/lib.rs", "local", ("app/src/lib.rs", "local"), ("app/src/lib.rs", "local"));
+        "app/src/lib.rs", "helper", ("alpha/src/lib.rs", "helper"), &[], |_| {});
 }
 
 #[test]
 fn workspace_dependency_reopens_only_inheritors() {
     let changed = ROOT.replace("alpha = { path = \"alpha\" }", "alpha = { package = \"beta\", path = \"beta\" }");
     exercise("workspace-dependency", &[("Cargo.toml", Some(&changed))],
-        "inherited/src/lib.rs", "helper", ("alpha/src/lib.rs", "helper"), ("beta/src/lib.rs", "helper"));
+        "inherited/src/lib.rs", "helper", ("alpha/src/lib.rs", "helper"), &[("beta/src/lib.rs".into(), "helper".into())],
+        |store| {
+            assert!(!pending(store, "app/src/lib.rs", "helper"));
+            assert_eq!(targets(store, "app/src/lib.rs", "helper"), [("alpha/src/lib.rs".into(), "helper".into())]);
+        });
 }
