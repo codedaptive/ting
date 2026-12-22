@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::builder_test_support::{service, LONG};
+use super::builder_test_support::{repo, service, LONG};
 use crate::JobKind;
 
 mod integration {
@@ -31,10 +31,12 @@ mod integration {
     #[test]
     fn each_job_is_logged_as_it_starts_and_ends_and_finished_in_the_queue() {
         let (service, recorded) = service("run-jobs");
+        let dir = repo("run-jobs-root");
+        let root = dir.to_string_lossy().into_owned();
         {
             let mut state = service.shared.lock();
-            state.queue.enqueue(JobKind::Recover, "/r", None, &[]).unwrap();
-            state.queue.enqueue(JobKind::Open, "/r", None, &[]).unwrap();
+            state.queue.enqueue(JobKind::Recover, &root, None, &[]).unwrap();
+            state.queue.enqueue(JobKind::Open, &root, None, &[]).unwrap();
         }
         service.shared.notify();
         assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.len() == 4));
@@ -43,10 +45,10 @@ mod integration {
         assert_eq!(
             tails,
             [
-                "job start recover /r",
-                "job end recover /r failed: recover jobs are not available yet",
-                "job start open /r",
-                "job end open /r ok",
+                format!("job start recover {root}"),
+                format!("job end recover {root} failed: recover jobs are not available yet"),
+                format!("job start open {root}"),
+                format!("job end open {root} ok"),
             ]
         );
         let deadline = std::time::Instant::now() + LONG;
