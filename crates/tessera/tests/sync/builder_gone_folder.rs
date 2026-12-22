@@ -22,7 +22,9 @@ struct EnqueueClock {
 
 impl QueueClock for EnqueueClock {
     fn now_ms(&self) -> u64 {
-        if std::thread::current().name() == Some("tessera-builder-request") && self.armed.swap(false, Ordering::SeqCst) {
+        let caller = std::thread::current().name()
+            .is_none_or(|name| name == "tessera-builder-request" || !name.starts_with("tessera-builder-"));
+        if caller && self.armed.swap(false, Ordering::SeqCst) {
             let _ = self.entered.send(());
         }
         SystemClock.now_ms()
