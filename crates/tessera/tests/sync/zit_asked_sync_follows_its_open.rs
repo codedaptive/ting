@@ -1,6 +1,7 @@
 // codechi:test zit
 
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 
 use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
@@ -38,18 +39,29 @@ fn zit_asked_sync_follows_its_open_ahead_of_unasked_opens() {
     let (release, released) = mpsc::channel::<()>();
     let released = Mutex::new(released);
     let running_start = format!(" job start open {}", roots[0]);
+    let gate = Arc::new(AtomicBool::new(false));
+    let armed = gate.clone();
     let forward = opts.job_log.clone();
     opts.job_log = Arc::new(move |line: &str| {
         forward(line);
-        if line.ends_with(&running_start) {
+        if armed.load(Ordering::SeqCst) && line.ends_with(&running_start) {
             let _ = started.send(());
             let _ = released.lock().unwrap().recv_timeout(EVENT_HANG_GUARD);
         }
     });
     let service = BuilderService::start(opts).unwrap();
     service.handle(BuilderRequest::CatchUpStart { id: 1, root: roots[3].clone(), folder: None });
-    assert!(jobs.wait_ended_ok("open", &roots[3]));
-    service.handle(BuilderRequest::Release { id: 2, root: roots[3].clone(), folder: None });
+    assert!(wait_for(|| ::builder::layer_finished(&state, Path::new(&roots[3]), None)), "{:?}", jobs.all());
+    assert!(wait_for(|| {
+        let queue = service.queue_state();
+        queue.waiting.is_empty() && queue.running.is_empty()
+    }), "{:?}", service.queue_state());
+    for root in &roots {
+        service.handle(BuilderRequest::Release { id: 2, root: root.clone(), folder: None });
+    }
+    assert!(wait_for(|| service.queue_state().waiting.is_empty()), "{:?}", service.queue_state());
+    let settled = jobs.all().len();
+    gate.store(true, Ordering::SeqCst);
     service.handle(BuilderRequest::CatchUpStart { id: 3, root: roots[0].clone(), folder: None });
     starts.recv_timeout(EVENT_HANG_GUARD).unwrap();
     for (id, root) in [(4, &roots[1]), (5, &roots[2]), (6, &roots[3])] {
@@ -63,14 +75,15 @@ fn zit_asked_sync_follows_its_open_ahead_of_unasked_opens() {
         release.send(()).unwrap();
         assert!(promoted, "layer open was not promoted: {:?}", service.queue_state());
     });
-    assert!(jobs.wait_ended_ok("open", &roots[2]));
+    let older2_end = format!(" job end open {} ok", roots[2]);
+    assert!(jobs.wait_for(|lines| lines[settled..].iter().any(|line| line.ends_with(&older2_end))), "{:?}", jobs.all());
     let reply = loop {
         let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
         if value["id"] == 7 { break value; }
     };
     assert_eq!(reply["ok"], true, "{reply} {:?}", jobs.all());
     let lines = jobs.all();
-    let running = lines.iter().position(|line| line.ends_with(&format!(" job start open {}", roots[0]))).unwrap();
+    let running = settled + lines[settled..].iter().position(|line| line.ends_with(&format!(" job start open {}", roots[0]))).unwrap();
     let order: Vec<_> = lines[running + 1..].iter().filter_map(|line| {
         let (_, job) = line.split_once(" job start ")?;
         let (kind, root) = job.split_once(' ')?;
