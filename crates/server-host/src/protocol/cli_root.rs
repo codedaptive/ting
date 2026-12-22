@@ -13,12 +13,29 @@ use std::path::{Path, PathBuf};
 
 pub(super) enum CliRoot {
     Ready(PathBuf),
+    Updating(PathBuf),
     Building(PathBuf),
     Failed(String),
     Missing,
 }
 
 impl CliRoot {
+    pub(super) fn after_wait(self, engine: &Engine, folder: Option<&str>, timeout: Option<&str>) -> Self {
+        let Self::Updating(root) = self else { return self };
+        let Some(builder) = engine.builder.as_deref() else { return Self::Updating(root) };
+        let key = folder_key(&root, folder);
+        crate::builder::ask_for_queued_job(builder, &root, key.as_deref());
+        let bound = std::time::Duration::from_millis(::tool_support::checkpoint::resolve_fresh_timeout_ms(timeout));
+        if super::await_layer_caught_up::await_layer_caught_up(
+            || engine.overlay_built_on_disk(&root, key.as_deref()) == Some(true),
+            bound,
+        ) {
+            Self::Ready(root)
+        } else {
+            Self::Updating(root)
+        }
+    }
+
     pub(super) fn pick(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Self {
         Self::pick_with(engine, start, exact, folder, true)
     }
@@ -52,20 +69,23 @@ impl CliRoot {
         };
         let key = folder_key(&root, folder);
         let key = key.as_deref();
-        if !rebuild {
-            let building = match engine.registered_overlay_open(&root, &root, key, false) {
-                Some(OverlayOpen::Failed(message)) => return Self::Failed(message),
-                Some(OverlayOpen::Building(_)) => {
-                    engine.ensure_start(&root, &root, key);
-                    true
-                }
-                Some(OverlayOpen::Finished) => false,
-                None => matches!(Store::open_reader(&path).and_then(|store| store.write_count()), Ok(0))
-                    && matches!(builder.queue_place_in(&root, key, true), Some(QueuePlace::Queued { .. } | QueuePlace::Running)),
-            };
-            return if building { Self::Building(root) } else { Self::Ready(root) };
+        if rebuild {
+            return Self::rebuild_root(engine, builder, root, key);
         }
-        Self::rebuild_root(engine, builder, root, key)
+        match engine.registered_overlay_open(&root, &root, key, false) {
+            Some(OverlayOpen::Failed(message)) => Self::Failed(message),
+            Some(OverlayOpen::Building(_)) => {
+                let updating = engine.overlay_updating(&root, key);
+                engine.ensure_start(&root, &root, key);
+                if updating { Self::Updating(root) } else { Self::Building(root) }
+            }
+            None if matches!(Store::open_reader(&path).and_then(|store| store.write_count()), Ok(0))
+                && matches!(builder.queue_place_in(&root, key, true), Some(QueuePlace::Queued { .. } | QueuePlace::Running)) =>
+            {
+                Self::Building(root)
+            }
+            Some(OverlayOpen::Finished) | None => Self::Ready(root),
+        }
     }
 
     pub(super) fn rebuild_root(engine: &Engine, builder: &dyn crate::builder::ProjectBuilder, root: PathBuf, key: Option<&str>) -> Self {

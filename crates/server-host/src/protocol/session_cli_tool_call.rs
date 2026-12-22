@@ -27,9 +27,11 @@ impl Session {
         let unnamed = |(code, message)| (code, message, None);
         let start = absolute_param(params, "start").map_err(unnamed)?;
         let folder = params.and_then(|params| params.get("folder")).and_then(Value::as_str);
-        let index_root = match CliRoot::pick(&self.engine, start, false, folder) {
+        let picked = CliRoot::pick(&self.engine, start, false, folder);
+        let timeout = params.and_then(|p| p.get("env")?.get("CCTING_FRESH_TIMEOUT_MS")?.as_str());
+        let index_root = match picked.after_wait(&self.engine, folder, timeout) {
             CliRoot::Ready(root) => root,
-            CliRoot::Building(root) => {
+            CliRoot::Building(root) | CliRoot::Updating(root) => {
                 *readiness = CallReadiness::Building(root.clone());
                 return first_build_result(&root, building_queue_place(&self.engine, &root, folder));
             }

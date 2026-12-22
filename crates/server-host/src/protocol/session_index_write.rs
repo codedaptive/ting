@@ -53,7 +53,7 @@ impl Session {
         }
         let building = match CliRoot::pick(&self.engine, root, true, folder) {
             CliRoot::Failed(message) => return Err((ErrorCode::InvalidParams, message, None)),
-            picked => matches!(picked, CliRoot::Building(_)),
+            picked => matches!(picked, CliRoot::Building(_) | CliRoot::Updating(_)),
         };
         if let Some(message) = self.engine.gone_layer_base(root) {
             return Err((ErrorCode::InvalidParams, message, None));

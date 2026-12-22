@@ -10,6 +10,9 @@ mod engine_stop;
 mod engine_with_builder;
 mod engine_overlay_built_on_disk;
 mod overlay_open;
+mod engine_overlay_updating;
+#[cfg(test)]
+mod engine_overlay_updating_tests;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
 pub(crate) use overlay_open::OverlayOpen;

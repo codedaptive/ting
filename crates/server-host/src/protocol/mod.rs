@@ -16,6 +16,10 @@ mod building_queue_place;
 mod building_write_reply;
 #[cfg(test)]
 mod building_write_reply_tests;
+mod await_layer_caught_up;
+#[cfg(test)]
+mod await_layer_caught_up_tests;
+mod updating_answer;
 mod cli_root;
 mod collect_builder_reads;
 #[cfg(test)]
