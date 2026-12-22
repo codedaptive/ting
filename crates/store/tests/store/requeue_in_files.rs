@@ -2,10 +2,24 @@
 use std::collections::BTreeSet;
 use std::sync::atomic::AtomicBool;
 
-use store::{LayeredStore, StopOutcome, Store, StoreBatch};
+use store::{LayeredStore, StopOutcome, Store, StoreBatch, StoreError};
 
 use crate::rows::{file, node, reference};
 use crate::temp_dir::TempDir;
+
+#[test]
+fn empty_requeue_rejects_layered_reader() {
+    let dir = TempDir::new("empty-requeue-reader");
+    let path = dir.join("overlay.db");
+    let base = Store::open_writer(&dir.index()).unwrap();
+    drop(LayeredStore::create(&path, Box::new(base)).unwrap());
+    let base = Store::open_reader(&dir.index()).unwrap();
+    let reader = LayeredStore::open_reader(&path, Box::new(base)).unwrap().into_store();
+    assert!(matches!(
+        reader.requeue_parked_references_in_files(&[], None),
+        Err(StoreError::ReadOnly)
+    ));
+}
 
 #[test]
 fn requeue_in_files() {
