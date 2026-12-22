@@ -5,6 +5,7 @@
 
 mod folder_key;
 mod index_folder;
+mod is_absent;
 mod is_rebuild_in_progress_in;
 mod lock_path_in;
 mod mark_writer_ready_in;
@@ -14,6 +15,7 @@ mod release_writer_lock_in;
 mod try_acquire_writer_lock_in;
 pub use folder_key::folder_key;
 pub(crate) use index_folder::index_folder;
+pub use is_absent::is_absent;
 pub(crate) use is_rebuild_in_progress_in::is_rebuild_in_progress_in;
 pub(crate) use lock_path_in::lock_path_in;
 pub(crate) use mark_writer_ready_in::mark_writer_ready_in;
@@ -26,6 +28,8 @@ pub(crate) use try_acquire_writer_lock_in::try_acquire_writer_lock_in;
 mod folder_key_tests;
 #[cfg(test)]
 mod index_folder_tests;
+#[cfg(test)]
+mod is_absent_tests;
 #[cfg(test)]
 mod is_rebuild_in_progress_in_tests;
 #[cfg(test)]

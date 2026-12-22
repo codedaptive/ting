@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 
 use super::prior_build::prior_build;
 use crate::folder::release_writer_lock_in;
@@ -11,13 +12,22 @@ use super::request_layer_build::request_layer_build;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use ::host_lock::writer::WRITER_LOCK_FILE;
+use crate::folder::is_absent;
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 
-pub(super) fn replace_index(shared: &ServiceShared, key: &HoldKey) -> Result<(), WatchSyncError> {
+pub(super) fn replace_index(
+    shared: &ServiceShared,
+    key: &HoldKey,
+    cancel: Option<&AtomicBool>,
+) -> Result<(), WatchSyncError> {
     let path = Path::new(&key.root);
     let folder = key.folder.as_deref();
-    if prior_build(shared, key) {
+    let waited = prior_build(shared, key, cancel);
+    if ::shared::stop_requested(cancel) {
+        return Ok(());
+    }
+    if waited {
         request_layer_build(&mut shared.lock(), key).map_err(WatchSyncError::Failed)?;
         shared.notify();
         return Ok(());
@@ -34,6 +44,9 @@ pub(super) fn replace_index(shared: &ServiceShared, key: &HoldKey) -> Result<(),
         return Ok(());
     }
     if !take_locks(path, folder, false) {
+        if is_absent(path) {
+            return Err(WatchSyncError::Failed(format!("{} is gone", key.root)));
+        }
         return Err(WatchSyncError::LockUnavailable(format!("the index of {} is in use", key.root)));
     }
     state.layer_builds_owed.remove(key);

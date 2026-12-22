@@ -4,9 +4,10 @@ use std::path::Path;
 use super::await_explicit_build::await_explicit_build;
 use super::close_held_root::close_held_root;
 use super::explicit_build::ExplicitBuild;
+use super::gone_layer_failure::gone_layer_failure;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
-use crate::folder::{index_folder, release_writer_lock_in};
+use crate::folder::{index_folder, is_absent, release_writer_lock_in};
 use crate::registry::{project_layer_of, ProjectKind};
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::discard_project_index;
@@ -23,7 +24,13 @@ pub(super) fn index_root(
     request: u64,
 ) -> Result<IndexResult, WatchSyncError> {
     let root = canonical_path(Path::new(root));
+    if is_absent(&root) {
+        return Err(WatchSyncError::Failed(format!("{} is gone", root.display())));
+    }
     let key = HoldKey::of(&root, folder);
+    if let Some(message) = gone_layer_failure(shared, &key) {
+        return Err(WatchSyncError::Failed(message));
+    }
     let rebuild_handed = loop {
         let state = shared.lock();
         if let Some(id) = super::queued_job::queued_job(&state, &key) {

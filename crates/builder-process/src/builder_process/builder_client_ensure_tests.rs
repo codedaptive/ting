@@ -15,11 +15,13 @@ mod integration {
     }
 
     #[test]
-    fn none_metadata_survives_the_builder_reply_without_tracking_a_root() {
-        for wire in [
-            serde_json::json!({"kind": "none", "worktree": "/x/w"}),
-            serde_json::json!({"kind": "none", "unbuilt": {"root": "/x/r"}}),
-            serde_json::json!({"kind": "none", "unbuilt": {"root": "/x/r", "unsafe": "your home directory"}}),
+    fn untracked_outcomes_survive_the_builder_reply_without_tracking_a_root() {
+        for (wire, expected) in [
+            (serde_json::json!({"kind": "none", "worktree": "/x/w"}), None),
+            (serde_json::json!({"kind": "none", "unbuilt": {"root": "/x/r"}}), None),
+            (serde_json::json!({"kind": "none", "unbuilt": {"root": "/x/r", "unsafe": "your home directory"}}), None),
+            (serde_json::json!({"kind": "failed", "message": "/x/b is gone"}),
+                Some(EnsureOutcome::Failed { message: "/x/b is gone".into() })),
         ] {
             let reply = serde_json::json!({"id": 1, "ok": true, "result": wire});
             let program = format!(
@@ -29,7 +31,11 @@ mod integration {
             let (options, _) = script(&program);
             let client = BuilderClient::start(options);
             let outcome = client.ensure("/x/r", None);
-            assert_eq!(serde_json::to_value(outcome).unwrap(), wire);
+            if let Some(expected) = expected {
+                assert_eq!(outcome, expected);
+            } else {
+                assert_eq!(serde_json::to_value(outcome).unwrap(), wire);
+            }
             assert!(client.shared.lock().held.is_empty());
             assert!(client.shared.lock().building.is_empty());
             client.stop();

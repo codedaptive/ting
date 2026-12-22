@@ -75,10 +75,16 @@ mod catch_up_layers_owed;
 mod catch_up_layers_owed_tests;
 mod catch_up_outcome;
 mod catch_up_owed_after;
+mod catch_up_pin;
+#[cfg(test)]
+mod catch_up_pin_tests;
 mod catch_up_start;
 mod caught_up;
 mod check_catch_up;
 mod clean_up_queue;
+mod clear_build_claims;
+#[cfg(test)]
+mod clear_build_claims_tests;
 mod claim_init_root;
 mod close_held_root;
 mod close_released_store;
@@ -104,6 +110,8 @@ mod discard_abandoned_root;
 mod ensure_outcome;
 mod ensure_root;
 mod failed_over;
+mod gone_below;
+mod gone_layer_failure;
 #[cfg(test)]
 mod failed_over_tests;
 mod settled_pin;
@@ -180,7 +188,11 @@ mod pre_install_buffer;
 mod pre_install_replay;
 mod buffered_answer;
 mod fail_open;
+mod fail_open_in;
+#[cfg(test)]
+mod fail_open_in_tests;
 mod fail_if_gone;
+mod drop_gone_roots;
 mod open_layer_base;
 mod overlay_over_clone;
 mod paths_sync;
@@ -263,6 +275,11 @@ mod service_state_take_build;
 #[cfg(test)]
 mod service_state_take_build_tests;
 mod run_job;
+mod drain_gone_roots;
+mod drop_gone_job;
+mod note_gone_root;
+#[cfg(test)]
+mod drop_gone_job_tests;
 mod run_jobs;
 mod builder_service_runners;
 mod dispatch_runners;
@@ -336,6 +353,7 @@ pub use layer_state::LayerState;
 pub use init_answer::InitAnswer;
 pub use format_job_line::format_job_line;
 pub use build_finished::build_finished;
+pub use gone_below::gone_below;
 pub use layer_finished::layer_finished;
 pub use open_layer_base::open_layer_base;
 pub use read_layer_currency::read_layer_currency;
@@ -520,6 +538,8 @@ mod pending_push_tests;
 mod poll_holds_tests;
 #[cfg(test)]
 mod poll_tick_tests;
+#[cfg(test)]
+mod prior_build_tests;
 #[cfg(test)]
 mod progress_thinning_keep_tests;
 #[cfg(test)]

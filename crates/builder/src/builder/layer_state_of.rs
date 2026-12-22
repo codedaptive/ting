@@ -19,14 +19,23 @@ pub(super) fn layer_state_of(
     let key = HoldKey::of(Path::new(root), folder);
     let path = Path::new(&key.root);
     let dir = &shared.options.state_dir;
-    if !project_layer_of(dir, path).is_some_and(|layer| layer.kind == ProjectKind::Overlay) {
-        return Err(WatchSyncError::Failed(format!("{root} is not registered as an overlay")));
-    }
-    let view = match shared.try_lock_state() {
+    let overlay = project_layer_of(dir, path).is_some_and(|layer| layer.kind == ProjectKind::Overlay);
+    let view = || match shared.try_lock_state() {
         Some(state) => std::sync::Arc::new(StatusView::new(&state)),
         None => shared.status_view(),
     };
-    if let Some(answer) = view.layer_state(&key) {
+    if crate::folder::is_absent(path) {
+        if overlay {
+            return Ok(Some(LayerState::Failed { message: format!("{} is gone", key.root) }));
+        }
+        if let Some(message) = view().failures.get(&key) {
+            return Ok(Some(LayerState::Failed { message: message.clone() }));
+        }
+    }
+    if !overlay {
+        return Err(WatchSyncError::Failed(format!("{root} is not registered as an overlay")));
+    }
+    if let Some(answer) = view().layer_state(&key) {
         return Ok(Some(answer));
     }
     if Store::needs_rebuild(&database_path_in(path, index_folder(key.folder.as_deref()).as_deref())) {

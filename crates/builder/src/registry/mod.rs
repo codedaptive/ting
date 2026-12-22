@@ -4,8 +4,8 @@
 
 mod copy_in_applies;
 mod create_private_dir;
+mod gone_teardown;
 mod invalid_input;
-mod is_absent;
 mod is_stale_record_lock;
 mod judge_root;
 mod judged_worktree;
@@ -47,6 +47,7 @@ mod settle_project_if_unchanged;
 mod store_layer;
 mod sweep_report;
 mod sweep_worktrees;
+mod tear_down_gone_root;
 mod tear_down_root;
 mod teardown_verdict;
 mod unpin_project;
@@ -56,6 +57,7 @@ mod valid_records_by_root;
 mod with_record_lock;
 mod write_record;
 pub use copy_in_applies::copy_in_applies;
+pub use gone_teardown::GoneTeardown;
 pub use is_stale_record_lock::is_stale_record_lock;
 pub use judge_root::judge_root;
 pub(crate) use create_private_dir::create_private_dir;
@@ -88,6 +90,7 @@ pub use settle_outcome::SettleOutcome;
 pub use settle_project_if_unchanged::settle_project_if_unchanged;
 pub use sweep_report::SweepReport;
 pub use sweep_worktrees::sweep_worktrees;
+pub use tear_down_gone_root::tear_down_gone_root;
 pub use tear_down_root::tear_down_root;
 pub use teardown_verdict::TeardownVerdict;
 pub use unpin_project::unpin_project;
@@ -97,8 +100,6 @@ pub use with_record_lock::with_record_lock;
 mod create_private_dir_tests;
 #[cfg(test)]
 mod invalid_input_tests;
-#[cfg(test)]
-mod is_absent_tests;
 #[cfg(test)]
 mod is_stale_record_lock_tests;
 #[cfg(test)]

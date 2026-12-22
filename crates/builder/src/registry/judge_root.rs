@@ -7,7 +7,7 @@ use std::path::Path;
 use repo_state::{list_worktrees_of_common_dir, locate_repository, worktree_in_listing, ListingVerdict, Vcs};
 use shared::git::canonical_path;
 
-use super::is_absent::is_absent;
+use crate::folder::is_absent;
 use super::judged_worktree::judged_worktree;
 use super::{RegisteredProject, TeardownVerdict};
 

@@ -4,6 +4,7 @@ use std::time::Instant;
 use super::freshness_of::freshness_of;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
+use super::note_gone_root::note_gone_root;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
@@ -20,10 +21,11 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
     let mut pushes = Vec::new();
     let mut opens = Vec::new();
     let mut releases = Vec::new();
-    let ServiceState { holds, queue, layer_builds_owed, .. } = &mut *state;
+    let ServiceState { holds, queue, layer_builds_owed, gone_roots, .. } = &mut *state;
     for (key, hold) in holds.iter_mut().filter(|(_, hold)| !hold.closed) {
         let awaits_writer = matches!(hold.phase, HoldPhase::Foreign { .. }) && layer_builds_owed.contains(key);
         if matches!(hold.phase, HoldPhase::Failed(_)) || (missing_index(queue, key) && !awaits_writer) {
+            note_gone_root(gone_roots, &key.root);
             releases.push((key.clone(), hold.generation));
             continue;
         }

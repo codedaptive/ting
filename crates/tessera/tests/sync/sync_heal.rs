@@ -146,10 +146,10 @@ fn vocab_heal_cases(named: bool, cases: &[(&str, bool, bool, bool, bool, Option<
 
 #[test]
 fn zit_sync_paths_vocab_heal_under_mark() {
-    use IndexCompletion::{Complete, Incomplete};
+    use IndexCompletion::Complete;
     vocab_heal_cases(true, &[
         ("named-empty-owned", true, false, false, false, Some(1), false, Complete),
-        ("named-empty-cancelled", true, false, false, true, None, false, Incomplete),
+        ("named-empty-cancelled", true, false, false, true, Some(0), true, Complete),
         ("named-filled-owned", false, false, false, false, Some(0), false, Complete),
         ("named-no-segmentable-names", true, true, false, false, Some(0), true, Complete),
         ("named-empty-job-step", true, false, true, false, Some(0), false, Complete),

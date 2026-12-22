@@ -31,6 +31,19 @@ mod integration {
     use super::*;
 
     #[test]
+    fn a_gone_unregistered_root_answers_its_stored_failure() {
+        let (shared, _recorded) = idle_shared("gone-unregistered-layer");
+        let root = repo("gone-unregistered-root");
+        let key = HoldKey::of(&root, None);
+        shared.lock().layer_failures.insert(key.clone(), "stored failure".into());
+        drop(root);
+        assert_eq!(
+            layer_state_of(&shared, &key.root, None),
+            Ok(Some(LayerState::Failed { message: "stored failure".into() }))
+        );
+    }
+
+    #[test]
     fn layer_state_prioritizes_open_work_and_preserves_failures() {
         let (shared, _recorded) = idle_shared("layer-state");
         let root = repo("layer-state-root");

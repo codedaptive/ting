@@ -1,10 +1,11 @@
-// codechi:test rit
+// codechi:test zit
 use std::time::{Duration, Instant};
 
 use super::builder_test_support::{default_key, idle_shared, repo, OtherProcess};
 use super::hold::Hold;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
+use super::drop_gone_roots::drop_gone_roots;
 use super::poll_tick::poll_tick;
 use crate::JobKind;
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
@@ -57,6 +58,35 @@ fn a_held_root_with_no_database_or_job_is_released() {
     shared.lock().holds.insert(key.clone(), Hold { phase: HoldPhase::Held, ..Hold::opening(1) });
     assert!(poll_tick(&shared, Instant::now()).is_empty());
     assert!(!shared.lock().holds.contains_key(&key));
+}
+
+#[test]
+fn a_held_overlay_whose_folder_is_gone_is_released_and_torn_down() {
+    use crate::registry::{layer_path, register_project, registered_project_of, ProjectKind, RegisterOptions};
+
+    let (shared, _) = idle_shared("poll-tick-gone");
+    let base = repo("poll-tick-gone-base");
+    let root = repo("poll-tick-gone-root");
+    let options = RegisterOptions {
+        base: Some(base.to_str().unwrap().into()),
+        kind: Some(ProjectKind::Overlay),
+        ..Default::default()
+    };
+    let state_dir = shared.options.state_dir.clone();
+    let rec = register_project(&state_dir, &root, &options).unwrap();
+    let layer = layer_path(&state_dir, &rec.root);
+    assert!(layer.is_file());
+    let key = default_key(&rec.root);
+    shared.lock().holds.insert(key.clone(), Hold { phase: HoldPhase::Held, ..Hold::opening(1) });
+    std::fs::remove_dir_all(&root).unwrap();
+    poll_tick(&shared, Instant::now());
+    assert!(!shared.lock().holds.contains_key(&key));
+    assert_eq!(shared.lock().gone_roots.iter().cloned().collect::<Vec<_>>(), [rec.root.clone()]);
+    assert!(registered_project_of(&state_dir, std::path::Path::new(&rec.root)).is_some());
+    drop(drop_gone_roots(&shared, shared.lock()));
+    assert!(shared.lock().gone_roots.is_empty());
+    assert!(registered_project_of(&state_dir, std::path::Path::new(&rec.root)).is_none());
+    assert!(!layer.exists());
 }
 
 #[test]

@@ -30,7 +30,7 @@ fn rit_a_sync_cancelled_before_it_starts_writes_nothing_and_tells_the_sidecar_no
     let result = sync_paths(&root, &store, &changes, &options, None, &mut sink, &mut |_| {}, Some(&cancel)).unwrap();
     assert!(result.cancelled && !result.success);
     assert!(result.removed.is_empty());
-    assert_eq!(result.added, ["new.rs"], "found, not written");
+    assert!(result.added.is_empty() && result.files_checked == 0, "stopped before any named path is read");
     assert_eq!(snapshot(&store), before);
     assert!(sink.calls.is_empty());
 }

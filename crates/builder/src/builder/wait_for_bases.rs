@@ -2,6 +2,7 @@ use std::collections::HashSet;
 use std::path::Path;
 
 use super::base_wait::Wait;
+use super::gone_below::gone_below;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
@@ -38,17 +39,23 @@ pub(super) fn wait_for_bases<'a>(
             return None;
         }
         let key = HoldKey { root: root.clone(), folder: folder.clone() };
-        let busy = moving.contains(&key)
+        let gone = gone_below(dir, Path::new(root)).is_some();
+        let busy = !gone && moving.contains(&key)
             && super::base_moving::base_moving(dir, Path::new(&record.base), folder.as_deref());
-        let kind = if busy { None } else { unfinished_base(dir, &(base.clone(), folder.clone())) };
-        Some((key, base.clone(), kind, busy))
+        let kind = if gone || busy { None } else { unfinished_base(dir, &(base.clone(), folder.clone())) };
+        Some((key, base.clone(), kind, busy, gone))
     }).collect();
     let mut state = shared.lock();
     if state.stopping || waiting(&state) != layers {
         return (state, None);
     }
     let mut blocked = Blocked::new();
-    for (key, root, kind, busy) in checks {
+    for (key, root, kind, busy, gone) in checks {
+        if gone {
+            state.base_moving.remove(&key);
+            state.base_requests.remove(&key);
+            continue;
+        }
         let base = HoldKey { root, folder: key.folder.clone() };
         if state.dropping.contains(&key) {
             blocked.insert((base.root, base.folder));

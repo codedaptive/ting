@@ -3,6 +3,7 @@ use std::path::Path;
 use super::await_init_under_way::await_init_under_way;
 use super::claim_init_root::claim_init_root;
 use super::cold_init::cold_init;
+use super::gone_layer_failure::gone_layer_failure;
 use super::hold_key::HoldKey;
 use super::init_claim::InitClaim;
 use super::init_from_sibling::init_from_sibling;
@@ -10,7 +11,7 @@ use super::root_initialized::root_initialized;
 use super::service_shared::ServiceShared;
 use super::sibling_init::SiblingInit;
 use super::{InitAnswer, REBUILD_IN_PROGRESS_MESSAGE};
-use crate::folder::index_folder;
+use crate::folder::{index_folder, is_absent};
 use crate::registry::{project_layer_of, ProjectKind};
 use ::shared::git::canonical_path;
 use ::store::location::database_path_in;
@@ -24,7 +25,13 @@ pub(super) fn init_root(
     request: u64,
 ) -> Result<InitAnswer, WatchSyncError> {
     let root = canonical_path(Path::new(root));
+    if is_absent(&root) {
+        return Err(WatchSyncError::Failed(format!("{} is gone", root.display())));
+    }
     let key = HoldKey::of(&root, folder);
+    if let Some(message) = gone_layer_failure(shared, &key) {
+        return Err(WatchSyncError::Failed(message));
+    }
     let mut try_seed = true;
     loop {
         let db = database_path_in(&root, index_folder(key.folder.as_deref()).as_deref());

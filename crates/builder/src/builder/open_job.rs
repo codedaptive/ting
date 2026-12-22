@@ -12,6 +12,7 @@ use super::prior_build::prior_build;
 use super::discard_marked::discard_marked;
 use super::fail_if_gone::fail_if_gone;
 use super::fail_open::fail_open;
+use super::gone_layer_failure::gone_layer_failure;
 use super::request_layer_build::request_layer_build;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
@@ -25,6 +26,7 @@ use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path_in;
 use ::watch_sync::classify_store_error;
+use crate::folder::is_absent;
 use crate::registry::{drop_marker, project_layer_of, ProjectKind};
 use ::watch_sync::WatchSyncError;
 
@@ -44,10 +46,18 @@ pub(super) fn open_job(
     if layer.as_ref().is_some_and(|layer| layer.kind == ProjectKind::Index)
         && std::fs::read_to_string(drop_marker(dir, path)).ok().as_deref() == Some(folder.unwrap_or_default())
     {
-        return replace_index(shared, &key);
+        if is_absent(path) {
+            return Err(WatchSyncError::Failed(format!("{root} is gone")));
+        }
+        return replace_index(shared, &key, cancel);
     }
     let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
     let overlay = layer.is_some();
+    if overlay {
+        if let Some(message) = gone_layer_failure(shared, &key) {
+            return Err(WatchSyncError::Failed(message));
+        }
+    }
     let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
     shared.lock().base_moving.remove(&key);
     fail_if_gone(shared, &key, generation, overlay, root)?;
@@ -75,7 +85,13 @@ pub(super) fn open_job(
     if !overlay && !db_path.is_file() {
         return fail(format!("{root} has no index"));
     }
-    let writer = if (overlay && prior_build(shared, &key)) || is_rebuild_in_progress_in(path, folder) {
+    let stopped = || overlay && ::shared::stop_requested(cancel);
+    let fail_deadline = || fail(format!("open of {root} stopped at its deadline; the next open resumes the layer"));
+    let foreign = overlay && prior_build(shared, &key, cancel);
+    if stopped() {
+        return fail_deadline();
+    }
+    let writer = if foreign || is_rebuild_in_progress_in(path, folder) {
         Ok(None)
     } else {
         try_acquire_writer_lock_in(path, folder, "builder", WRITER_LOCK_FILE).map(Some)
@@ -102,11 +118,11 @@ pub(super) fn open_job(
             .map(|store| (store, None))
             .map_err(|e| classify_store_error(&e)),
     };
-    if overlay && ::shared::stop_requested(cancel) {
+    if stopped() {
         drop(opened);
         early.stop(shared);
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
-        return fail(format!("open of {root} stopped at its deadline; the next open resumes the layer"));
+        return fail_deadline();
     }
     let (store, owed) = match opened {
         Ok((store, synced)) => {

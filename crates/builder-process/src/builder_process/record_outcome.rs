@@ -8,10 +8,6 @@ use ::builder::EnsureOutcome;
 /// The fork's `MAX_BUILDING_ROOTS`: a server asked about many worktrees never remembers more builds than this.
 const MAX_BUILDING_ROOTS: usize = 256;
 
-/// The fork's `record`, under the index folder the `ensure` named (`folder`; the outcome carries none): a `ready`
-/// root is held in that folder (and no longer building there); a `building` root is remembered with the call's path,
-/// anchor and folder, moved to the newest end, the oldest dropped past 256; `none` changes nothing. Nothing is
-/// recorded once the client stops.
 pub(super) fn record_outcome(state: &mut ClientState, outcome: &EnsureOutcome, ask: BuildAsk) {
     if state.stopping {
         return;
@@ -30,6 +26,6 @@ pub(super) fn record_outcome(state: &mut ClientState, outcome: &EnsureOutcome, a
                 state.building.remove(0);
             }
         }
-        EnsureOutcome::NoIndex { .. } => {}
+        EnsureOutcome::NoIndex { .. } | EnsureOutcome::Failed { .. } => {}
     }
 }

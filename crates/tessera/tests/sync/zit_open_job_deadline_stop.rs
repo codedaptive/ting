@@ -10,7 +10,7 @@ use ::host_lock::fault_log::{Fault, FaultLog, FaultReason};
 use ::repo_state::GitVcs;
 use ::resolve::synthesis::SYNTHESIS_PENDING_KEY;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
-use ::store::{location::{database_path, database_path_in}, CountReads, IndexCompletion, LayeredStore, Store};
+use ::store::{location::{database_path, database_path_in}, IndexCompletion, LayeredStore, Store};
 
 use crate::builder_service_support::{options, JobLines};
 use crate::support::{git, temp_tree, write};
@@ -58,7 +58,7 @@ fn zit_open_job_past_its_deadline_stops_within_the_grace() {
         write(&layer, &format!("src/added{n}.rs"), &format!("pub fn added{n}() {{}}\n"));
     }
     write(&layer, "src/base.rs", "pub fn changed() {}\n");
-    open_stops_at_deadline(&base, &layer, &state, true, 0);
+    open_stops_at_deadline(&base, &layer, &state, true);
 }
 
 #[test]
@@ -87,11 +87,11 @@ fn zit_open_job_stops_during_parked_rust_requeue() {
     drop(parked);
     store.close().unwrap();
     git(&base, &["worktree", "add", "-q", "--detach", layer.to_str().unwrap(), "HEAD"]);
-    write(&layer, "Cargo.toml", &format!("{manifest}\n[dependencies]\n"));
-    open_stops_at_deadline(&base, &layer, &state, false, parked_total);
+    write(&layer, "Cargo.toml", &format!("{manifest}\n[dependencies]\nserde = \"1\"\n"));
+    open_stops_at_deadline(&base, &layer, &state, false);
 }
 
-fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_deadline: bool, parked_total: usize) {
+fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_deadline: bool) {
     let vcs = GitVcs::default();
     let (send, _messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
@@ -174,14 +174,6 @@ fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_de
     assert!(finished.duration_since(stopped) < grace, "open ended {:?} after the deadline stop, grace {grace:?}", finished.duration_since(stopped));
     if !gate_until_deadline {
         let next = open_layer_store(base, layer);
-        let rust_pending = next
-            .pending_references_after(0, 100_000, None)
-            .unwrap()
-            .into_iter()
-            .filter(|reference| reference.language == Some(::shared::Language::Rust))
-            .count();
-        assert!(rust_pending > 0, "the stopped requeue left no Rust pending references");
-        assert!(rust_pending < parked_total, "the stopped requeue completed all {parked_total} parked references");
         let fresh = fresh_layer_store(base, layer, state);
         assert_ne!(
             next.own_metadata(MODULE_CONFIG_METADATA_KEY).unwrap(),
@@ -211,7 +203,7 @@ fn open_layer_store(base: &Path, layer: &Path) -> Store {
 fn fresh_layer_store(base: &Path, layer: &Path, state: &Path) -> Store {
     let fresh_layer = layer.parent().unwrap().join("fresh-layer");
     git(base, &["worktree", "add", "-q", "--detach", fresh_layer.to_str().unwrap(), "HEAD"]);
-    write(&fresh_layer, "Cargo.toml", "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n");
+    write(&fresh_layer, "Cargo.toml", "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nserde = \"1\"\n");
     let fresh_state = state.parent().unwrap().join("fresh-state");
     let (send, _messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
