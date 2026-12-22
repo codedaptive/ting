@@ -9,7 +9,7 @@ use crate::discover::read_gitignore_patterns;
 use crate::discover::DefaultIgnore;
 use ccvcslib::Vcs;
 
-pub(in crate::discover) fn build_default_ignore_with(vcs: &dyn Vcs, files: &dyn FileSource, root: &Path) -> DefaultIgnore {
+pub fn build_default_ignore_with(vcs: &dyn Vcs, files: &dyn FileSource, root: &Path) -> DefaultIgnore {
     let mut project = Vec::new();
     let root_gitignore = root.join(".gitignore");
     if path_exists(files, &root_gitignore) {

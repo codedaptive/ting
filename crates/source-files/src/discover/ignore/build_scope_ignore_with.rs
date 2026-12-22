@@ -11,7 +11,7 @@ use crate::discover::ScanConfig;
 use crate::discover::ScopeIgnore;
 use ccvcslib::Vcs;
 
-pub(in crate::discover) fn build_scope_ignore_with(
+pub fn build_scope_ignore_with(
     vcs: &dyn Vcs,
     files: &dyn FileSource,
     root: &Path,
