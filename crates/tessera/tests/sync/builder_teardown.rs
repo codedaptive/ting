@@ -147,7 +147,7 @@ fn zit_gone_held_overlay_without_record_removes_layer() {
         fs::remove_dir_all(&f.root).unwrap();
         let reply = wire.request("catchUpLayer", json!({"root": rec.root, "timeoutMs": 600_000}));
         assert_eq!(reply["ok"], false, "{reply}");
-        assert!(wait_until(|| !layer.exists()), "{:?}", jobs.all());
+        assert!(wait_until(|| !layer.exists()), "{reply} {:?}", jobs.all());
         wire.close();
         serving.join().unwrap();
         assert!(!f.root.exists());
