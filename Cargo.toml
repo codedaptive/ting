@@ -41,7 +41,7 @@ persistence-kit = { git = "https://github.com/codedaptive/moot-system", tag = "v
 queuekit = { git = "https://github.com/codedaptive/moot-system", tag = "v1.1.9", features = ["persistencekit"] }
 # Used by search.
 corpus-kit = { git = "https://github.com/codedaptive/moot-memory", tag = "v1.1.9" }
-ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v1.0.2" }
+ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v1.3.0" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
 # builds, so it adds no crate to the lock file. Store uses it only in tests, so it is declared in store's
 # [dev-dependencies]; production database access goes through PersistenceKit.

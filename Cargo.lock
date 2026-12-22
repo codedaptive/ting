@@ -240,10 +240,66 @@ dependencies = [
 
 [[package]]
 name = "ccvcslib"
-version = "1.0.2"
-source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.0.2#f9bbbcf5328c2ae9e3791f99b52be470a6067446"
+version = "1.3.0"
+source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.3.0#e7b3fbe4deccbab3a19dfd2bae6d3e637a4a565c"
 dependencies = [
+ "ccvcslib-api",
+ "ccvcslib-data",
+ "ccvcslib-git-run",
+ "ccvcslib-questions",
+ "ccvcslib-run-api",
+ "ccvcslib-text",
  "libc",
+]
+
+[[package]]
+name = "ccvcslib-api"
+version = "1.3.0"
+source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.3.0#e7b3fbe4deccbab3a19dfd2bae6d3e637a4a565c"
+dependencies = [
+ "ccvcslib-data",
+]
+
+[[package]]
+name = "ccvcslib-data"
+version = "1.3.0"
+source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.3.0#e7b3fbe4deccbab3a19dfd2bae6d3e637a4a565c"
+
+[[package]]
+name = "ccvcslib-git-run"
+version = "1.3.0"
+source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.3.0#e7b3fbe4deccbab3a19dfd2bae6d3e637a4a565c"
+dependencies = [
+ "ccvcslib-data",
+ "ccvcslib-run-api",
+ "ccvcslib-text",
+ "libc",
+]
+
+[[package]]
+name = "ccvcslib-questions"
+version = "1.3.0"
+source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.3.0#e7b3fbe4deccbab3a19dfd2bae6d3e637a4a565c"
+dependencies = [
+ "ccvcslib-data",
+ "ccvcslib-run-api",
+ "ccvcslib-text",
+]
+
+[[package]]
+name = "ccvcslib-run-api"
+version = "1.3.0"
+source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.3.0#e7b3fbe4deccbab3a19dfd2bae6d3e637a4a565c"
+dependencies = [
+ "ccvcslib-data",
+]
+
+[[package]]
+name = "ccvcslib-text"
+version = "1.3.0"
+source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.3.0#e7b3fbe4deccbab3a19dfd2bae6d3e637a4a565c"
+dependencies = [
+ "ccvcslib-data",
 ]
 
 [[package]]
