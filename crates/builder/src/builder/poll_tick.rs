@@ -1,7 +1,6 @@
 use std::path::Path;
 use std::time::Instant;
 
-use super::drop_gone_roots::drop_gone_roots;
 use super::freshness_of::freshness_of;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
@@ -59,7 +58,6 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
             release_hold(shared, &key, true);
         }
     }
-    drop(drop_gone_roots(shared, shared.lock()));
     failed.iter().for_each(|line| shared.log(line));
     pushes
 }

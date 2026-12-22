@@ -5,6 +5,7 @@ use super::builder_test_support::{default_key, idle_shared, repo, OtherProcess};
 use super::hold::Hold;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
+use super::drop_gone_roots::drop_gone_roots;
 use super::poll_tick::poll_tick;
 use crate::JobKind;
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
@@ -80,6 +81,9 @@ fn a_held_overlay_whose_folder_is_gone_is_released_and_torn_down() {
     std::fs::remove_dir_all(&root).unwrap();
     poll_tick(&shared, Instant::now());
     assert!(!shared.lock().holds.contains_key(&key));
+    assert_eq!(shared.lock().gone_roots.iter().cloned().collect::<Vec<_>>(), [rec.root.clone()]);
+    assert!(registered_project_of(&state_dir, std::path::Path::new(&rec.root)).is_some());
+    drop(drop_gone_roots(&shared, shared.lock()));
     assert!(shared.lock().gone_roots.is_empty());
     assert!(registered_project_of(&state_dir, std::path::Path::new(&rec.root)).is_none());
     assert!(!layer.exists());
