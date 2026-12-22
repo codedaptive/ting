@@ -12,8 +12,6 @@ use serde_json::{json, Value};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-/// What one `<program> botlink` run of the built binary left: its exit code, its stdout parsed as one
-/// JSON line, and its stderr.
 fn botlink(repo: &Path, state: &str, args: &[&str], envs: &[(&str, &str)]) -> (Option<i32>, Value, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .arg("botlink")
@@ -21,6 +19,7 @@ fn botlink(repo: &Path, state: &str, args: &[&str], envs: &[(&str, &str)]) -> (O
         .current_dir(repo)
         .env("CCTING_STATE_DIR", state)
         .env_remove("CCTING_MCP_TOOLS")
+        .env_remove("CCTING_FAULT_LOG")
         .envs(envs.iter().copied())
         .stdin(Stdio::null())
         .output()
@@ -150,6 +149,11 @@ fn zit_botlink_no_stderr_and_no_start_for_a_given_address() {
         assert_eq!(out["ok"], json!(false), "{case}: {out}");
         assert_eq!(code, Some(1), "{case}: {out}");
         assert!(!state.join("server.pid").exists(), "{case}: no server started");
-        assert!(!state.exists(), "{case}: the state dir was not made");
+        assert!(!state.join("server.sock").exists(), "{case}: no server socket");
+        assert!(!state.join("server.log").exists(), "{case}: no server log");
+        let faults = std::fs::read_to_string(state.join("faults.jsonl")).unwrap();
+        assert_eq!(faults.lines().count(), 1, "{case}: {faults}");
+        let fault: Value = serde_json::from_str(&faults).unwrap();
+        assert_eq!(fault["reason"], "unreachable", "{case}: {fault}");
     }
 }

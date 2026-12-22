@@ -25,6 +25,27 @@ fn zut_pick_returns_building_while_the_registered_overlay_ensure_blocks() {
     }
 }
 
+#[test]
+fn zit_rebuild_or_registry_pick_of_an_overlay_over_a_gone_base_fails_naming_it_and_asks_no_ensure() {
+    for rebuild in [true, false] {
+        let tmp = TempDir::new("cli-root-gone-base");
+        let root = tmp.path.canonicalize().unwrap();
+        let state = root.join("state");
+        let base = root.join("base");
+        overlay(&state, &root, &base, None, None);
+        std::fs::remove_dir(&base).unwrap();
+        let probe = Probe::new(Some(state));
+        let start = root.clone();
+        let picked = probe.prompt(move |engine| match rebuild {
+            true => CliRoot::rebuild_root(engine, engine.builder.as_deref().unwrap(), start, None),
+            false => CliRoot::pick(engine, &start, true, None),
+        });
+        let expected = format!("{} is gone", base.display());
+        assert!(matches!(&picked, CliRoot::Failed(message) if *message == expected), "rebuild {rebuild}");
+        probe.idle();
+    }
+}
+
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
 use server_core::projects::{OpenProjects, open_fake_project};
@@ -84,6 +105,7 @@ fn base_first_build_requires_a_zero_count_and_an_active_job() {
         match CliRoot::pick(&engine, &tmp.path, true, folder) {
             CliRoot::Building(_) => assert!(building),
             CliRoot::Ready(_) => assert!(!building),
+            CliRoot::Failed(message) => panic!("{message}"),
             CliRoot::Missing => panic!("missed the index"),
         }
         if !finished {

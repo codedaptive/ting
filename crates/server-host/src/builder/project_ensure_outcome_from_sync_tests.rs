@@ -6,7 +6,7 @@ use std::ffi::OsStr;
 use std::path::PathBuf;
 
 #[test]
-fn ready_and_building_preserve_the_sync_root_without_resolving_it() {
+fn ready_building_and_failed_preserve_sync_paths_and_messages() {
     let raw = "/not-on-disk/alias/../root";
     assert_eq!(
         project_ensure_outcome_from_sync(EnsureOutcome::Ready { root: raw.into() }),
@@ -15,6 +15,10 @@ fn ready_and_building_preserve_the_sync_root_without_resolving_it() {
     assert_eq!(
         project_ensure_outcome_from_sync(EnsureOutcome::Building { root: raw.into() }),
         ProjectEnsureOutcome::Building { root: PathBuf::from(raw) }
+    );
+    assert_eq!(
+        project_ensure_outcome_from_sync(EnsureOutcome::Failed { message: "/gone/base is gone".into() }),
+        ProjectEnsureOutcome::Failed { message: "/gone/base is gone".into() }
     );
 }
 

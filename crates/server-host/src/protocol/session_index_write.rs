@@ -51,7 +51,13 @@ impl Session {
         if op != "sync" {
             return builder_write(&self.engine, builder.as_ref(), op, root, folder, quiet, events);
         }
-        let building = matches!(CliRoot::pick(&self.engine, root, true, folder), CliRoot::Building(_));
+        let building = match CliRoot::pick(&self.engine, root, true, folder) {
+            CliRoot::Failed(message) => return Err((ErrorCode::InvalidParams, message, None)),
+            picked => matches!(picked, CliRoot::Building(_)),
+        };
+        if let Some(message) = self.engine.gone_layer_base(root) {
+            return Err((ErrorCode::InvalidParams, message, None));
+        }
         let key = folder_key(root, folder);
         let queue_place = || builder.queue_place_in(root, key.as_deref(), true);
         held_sync(builder.as_ref(), root, key.as_deref(), building, &queue_place, || {
@@ -116,8 +122,10 @@ pub(super) fn held_sync(
     if !matches!(first, Some(Err(WatchSyncError::NotHeld(_)))) {
         return sync_answer(first, queue_place);
     }
-    if let ProjectEnsureOutcome::Building { .. } = builder.ensure_in(root, root, folder) {
-        return pending();
+    match builder.ensure_in(root, root, folder) {
+        ProjectEnsureOutcome::Building { .. } => return pending(),
+        ProjectEnsureOutcome::Failed { message } => return Err((ErrorCode::InvalidParams, message, None)),
+        _ => {}
     }
     let retry = builder.sync_in(root, folder);
     if matches!(retry, Some(Err(WatchSyncError::NotHeld(_)))) && needs_rebuild() {

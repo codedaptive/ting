@@ -8,7 +8,10 @@ publish.workspace = true
 name = "ccting"
 path = "src/main.rs"
 
-# Its own binary: no other test in the process touches the partial-index cache.
+[[test]]
+name = "server_http_listener_stop"
+path = "tests/server/http_listener_stop.rs"
+
 [[test]]
 name = "server_partial_index_listing"
 path = "tests/server/partial_index_one_listing.rs"

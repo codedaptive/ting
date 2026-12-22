@@ -49,7 +49,7 @@ pub(super) fn control_request_with_progress(
             }
         });
         let result = reply_with_progress(lines, &stream, &request, id, progress, PING_EVERY, unreachable);
-        let _ = stream.shutdown(Shutdown::Read);
+        let _ = stream.shutdown(Shutdown::Both);
         result
     })
     .map_err(ControlFailure::Failed)?;

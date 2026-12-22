@@ -19,7 +19,7 @@ use serde_json::json;
 fn no_builder_leaves_dispatch_unchanged_without_recording_guidance() {
     let tmp = TempDir::new("seed-gate-no-builder");
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
-    assert_eq!(seed_worktree_index(&engine, &tmp.join("missing"), &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), None);
+    assert_eq!(seed_worktree_index(&engine, &tmp.join("missing"), &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Ok(None));
     let notes = engine.builder_guidance.lock().unwrap();
     assert!(notes.unbuilt_directories.is_empty());
     assert!(notes.unseeded_worktrees.is_empty());
@@ -38,15 +38,15 @@ mod integration {
             unbuilt: Some(UnbuiltDirectory { root: tmp.path.clone(), unsafe_reason: None }),
         });
         let note = unbuilt_text(&path, &tmp.path, None);
-        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Some(note.clone()));
+        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Ok(Some(note.clone())));
         h.outcome(ProjectEnsureOutcome::Building { root: tmp.path.clone() });
-        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Some(building_text(&tmp.path)));
+        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Ok(Some(building_text(&tmp.path))));
         let lock = writer_pid_path(&tmp.path, REBUILD_LOCK_FILE);
         std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
         std::fs::write(lock, json!({"pid": std::process::id(), "mode": "rebuild"}).to_string()).unwrap();
-        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Some(note));
+        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Ok(Some(note)));
         marker(&tmp.path);
-        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), None);
+        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Ok(None));
     }
 
     #[test]
@@ -55,9 +55,9 @@ mod integration {
         let path = tmp.join("missing");
         let h = Harness::new(&tmp.path, None);
         h.outcome(ProjectEnsureOutcome::None { worktree: Some(tmp.path.clone()), unbuilt: None });
-        assert!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true).is_some());
+        assert!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true).unwrap().is_some());
         h.outcome(none());
-        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), None);
+        assert_eq!(seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Ok(None));
         let notes = h.engine.builder_guidance.lock().unwrap();
         assert!(notes.unbuilt_directories.is_empty());
         assert!(notes.unseeded_worktrees.is_empty());
@@ -77,7 +77,6 @@ mod integration {
         };
         let worktree = ProjectEnsureOutcome::None { worktree: Some(tmp.path.clone()), unbuilt: None };
         let building = ProjectEnsureOutcome::Building { root: picked.clone() };
-        // (case, cli root, the builder's answer, root already open and held, ensures asked)
         let rows = [
             ("inside the anchor, builder answers unbuilt", &picked, unbuilt.clone(), false, ensure_root.clone()),
             ("inside the anchor, builder answers worktree", &picked, worktree, false, ensure_root.clone()),
@@ -93,7 +92,7 @@ mod integration {
                 drop(h.engine.projects.open(cli_root).unwrap());
                 *h.builder.fresh.lock().unwrap() = Some(fresh(cli_root));
             }
-            assert_eq!(seed_worktree_index_in(&h.engine, &path, &anchor, Some(cli_root), None, &mut CallReadiness::Ready, true), None, "{case}");
+            assert_eq!(seed_worktree_index_in(&h.engine, &path, &anchor, Some(cli_root), None, &mut CallReadiness::Ready, true), Ok(None), "{case}");
             assert_eq!(ensures(&h.builder), expected_ensures, "{case}");
             let notes = h.engine.builder_guidance.lock().unwrap();
             assert!(notes.unbuilt_directories.is_empty(), "{case}");
