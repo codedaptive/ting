@@ -1,14 +1,3 @@
-// Build script: compiles the seven grammars the kernel vendors as C (../kernel/grammars/<name>/parser.c and
-// scanner.c, or, kept in upstream's layout, ../kernel/grammars/typescript/<name>/src/ for typescript and tsx), and
-// the grammars of the languages the kernel lacks, vendored in this crate (grammars/<name>/, or, kept in upstream's
-// layout, grammars/cfml/<name>/src/ for the cfml family and grammars/arkts/src/ for arkts).
-// Those for cobol and vbnet are generated from upstream with the fork's patch applied (grammars/<name>/); cobol's
-// scanner.c also carries Tessera's build-only MSVC patch (grammars/SOURCES). For the
-// kernel's seven it is kernel/build.rs without its napi line (the Node layer), with the paths moved to this crate
-// beside kernel/; the flags per grammar are upstream's, and why each is vendored, with the sha of each source, is in
-// kernel/build.rs. The others' sources, pins and shas are in grammars/SOURCES. Cargo runs this script from this
-// crate's folder, so every path below is relative to it.
-
 /// One vendored grammar: its name, the folder holding its parser.c, whether it has a scanner.c, and the flags that
 /// differ from the common set.
 struct Grammar {
