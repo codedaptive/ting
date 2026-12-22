@@ -1,6 +1,10 @@
 mod check_synthesis;
 mod classify_path;
 mod close_index_state;
+mod config_before_context;
+mod config_before_context_resolution_context;
+#[cfg(test)]
+mod config_before_context_tests;
 mod definition_delta;
 mod definition_pairs;
 mod delta_opens_synthesis;
