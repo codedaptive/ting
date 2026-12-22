@@ -4,8 +4,8 @@ mod integration {
     use shared::UnresolvedReference;
 
     use crate::database::query::text_eq::text_eq;
-    use crate::database::test_store::{reference, writer};
-    use crate::{LayeredStore, ReferenceKey, ReferenceReads, ReferenceWrites, Store, StoreBatch};
+    use crate::database::test_store::{file, reference, writer};
+    use crate::{FileWrites, LayeredStore, ReferenceKey, ReferenceReads, ReferenceWrites, Store, StoreBatch};
 
     fn insert(store: &Store, refs: &[UnresolvedReference]) {
         store.write_batch(&StoreBatch { references: refs, ..Default::default() }).unwrap();
@@ -22,6 +22,46 @@ mod integration {
         let mut keys: Vec<_> = rows.iter().map(ReferenceKey::from).collect();
         keys.sort_by(|a, b| a.reference_name.cmp(&b.reference_name));
         keys
+    }
+
+    // codechi:test zit
+    #[test]
+    fn zit_retryable_requeue_respects_held_and_stat_only_paths() {
+        for (stat_only, expected_count, expected_names) in [
+            (true, 2, vec!["orphan", "visible"]),
+            (false, 1, vec!["visible"]),
+        ] {
+            let (dir, base) = writer(if stat_only { "retry-stat-path" } else { "retry-held-path" });
+            let refs = [reference("missing", "orphan", "gone.ts"), reference("other", "visible", "kept.ts")];
+            base.write_batch(&StoreBatch { references: &refs, files: &[file("gone.ts", "same")], ..Default::default() }).unwrap();
+            base.park_references_by_key(&refs.iter().map(ReferenceKey::from).collect::<Vec<_>>()).unwrap();
+            let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+            if stat_only {
+                let mut refreshed = file("gone.ts", "same");
+                refreshed.modified_at = 42;
+                FileWrites::write_batch(&layer, &StoreBatch { files: &[refreshed], ..Default::default() }).unwrap();
+            } else {
+                FileWrites::delete_file_rows(&layer, "gone.ts").unwrap();
+            }
+            let changed = layer.requeue_retryable_parked_references(&["orphan", "visible"], 10, 10).unwrap();
+            let names: Vec<_> = pending(&layer).into_iter().map(|key| key.reference_name).collect();
+            assert_eq!((changed, names), (expected_count, expected_names.into_iter().map(str::to_owned).collect()), "stat_only={stat_only}");
+        }
+    }
+
+    // codechi:test zit
+    #[test]
+    fn zit_retryable_requeue_respects_middle_held_path() {
+        let (dir, base) = writer("retry-middle-held-path");
+        let refs = [reference("missing", "orphan", "gone.ts"), reference("other", "visible", "kept.ts")];
+        base.write_batch(&StoreBatch { references: &refs, files: &[file("gone.ts", "gone")], ..Default::default() }).unwrap();
+        base.park_references_by_key(&refs.iter().map(ReferenceKey::from).collect::<Vec<_>>()).unwrap();
+        let middle = LayeredStore::create(&dir.join("middle.db"), Box::new(base)).unwrap();
+        FileWrites::delete_file_rows(&middle, "gone.ts").unwrap();
+        let top = LayeredStore::create(&dir.join("top.db"), Box::new(middle)).unwrap();
+        let changed = top.requeue_retryable_parked_references(&["orphan", "visible"], 10, 10).unwrap();
+        let names: Vec<_> = pending(&top).into_iter().map(|key| key.reference_name).collect();
+        assert_eq!((changed, names), (1, vec!["visible".to_owned()]));
     }
 
     #[test]

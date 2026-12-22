@@ -4,7 +4,6 @@ use super::retryable_candidate::RetryableCandidate;
 use crate::database::base::store_error::StoreError;
 
 impl LayeredStore {
-
     pub(super) fn layered_failed_retryable_candidates(
         &self,
         names: &[&str],
@@ -14,7 +13,7 @@ impl LayeredStore {
             .base
             .failed_retryable_candidates(names)?
             .into_iter()
-            .filter(|cand| !shadow.hides_reference_key(&cand.key))
+            .filter(|candidate| !shadow.hides_base_key(&candidate.key, candidate.file_path.as_deref()))
             .collect();
         out.extend(self.overlay.failed_retryable_candidates(names)?.into_iter().map(|mut cand| {
             cand.row_id = shadow

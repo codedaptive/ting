@@ -27,7 +27,7 @@ impl LayeredStore {
         }
         let shadow = self.write_shadow()?;
         let mut base = self.base.failed_retryable_candidates(names)?;
-        base.retain(|candidate| !shadow.hides_reference_key(&candidate.key));
+        base.retain(|candidate| !shadow.hides_base_key(&candidate.key, candidate.file_path.as_deref()));
         let (base_ids, overlay_ids) = retryable_eligible_ids(
             &base,
             &self.overlay.failed_retryable_candidates(names)?,
