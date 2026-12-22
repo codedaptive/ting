@@ -3,7 +3,7 @@ use std::path::Path;
 
 use super::extension_language::extension_language;
 use super::last_dot_extension::last_dot_extension;
-use super::{is_erlang_app_file, is_play_routes_file, is_shopify_liquid_json_with};
+use super::{is_erlang_app_file, is_play_routes_file, is_python_script_with, is_shopify_liquid_json_with};
 use ::shared::{FileSource, Language};
 
 pub fn is_source_file_with(
@@ -18,8 +18,7 @@ pub fn is_source_file_with(
     {
         return true;
     }
-    let Some(ext) = last_dot_extension(file_path) else {
-        return false;
-    };
-    extension_language(&ext).is_some() || overrides.is_some_and(|map| map.contains_key(&ext))
+    last_dot_extension(file_path).is_some_and(|ext| {
+        extension_language(&ext).is_some() || overrides.is_some_and(|map| map.contains_key(&ext))
+    }) || is_python_script_with(files, file_path, root_dir)
 }

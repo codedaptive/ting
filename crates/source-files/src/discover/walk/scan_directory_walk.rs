@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
+use super::is_unnamed_source_with::is_unnamed_source_with;
 use super::pruned_scope::PrunedScope;
 use super::scoped::Scoped;
 use super::unnamed_twins::unnamed_twins;
@@ -95,7 +96,7 @@ fn walk_listing(files: &dyn FileSource, dir: &Path, active: &mut Vec<Scoped>, st
             }
             match item.classification.as_deref() {
                 None if !directory => stats.passed_over_data += 1,
-                Some(path) if !directory && !is_source_file_with(files, path, Some(&state.config.overrides), Some(state.root)) => {
+                Some(path) if !directory && !is_unnamed_source_with(files, path, Some(&state.config.overrides), Some(state.root)) => {
                     tally_skip(Some(stats), path);
                 }
                 _ if state.unnamed_held.insert(item.key) => stats.not_indexed_unnamed += 1,
