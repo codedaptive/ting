@@ -24,6 +24,10 @@ pub trait CliCommand: Send + Sync {
         false
     }
 
+    fn gives_completeness(&self, _request: &CliCommandRequest) -> bool {
+        false
+    }
+
     fn own_index_root(&self, _request: &CliCommandRequest) -> Option<PathBuf> {
         None
     }

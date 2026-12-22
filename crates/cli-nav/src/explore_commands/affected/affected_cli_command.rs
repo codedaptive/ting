@@ -15,6 +15,10 @@ impl CliCommand for AffectedCliCommand {
         affected_asks_for_json(&request.args)
     }
 
+    fn gives_completeness(&self, _request: &CliCommandRequest) -> bool {
+        true
+    }
+
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let request = call.request;
         let (mut out, mut err) = (Vec::new(), Vec::new());
