@@ -19,4 +19,15 @@ mod integration {
         assert_eq!(parked.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["parked"]);
         assert!(parked[0].row_id.is_some());
     }
+
+    #[test]
+    fn zit_parked_base_row_needs_no_source_node() {
+        let (dir, base) = writer("parked-base-orphan");
+        let refs = [reference("missing", "orphan", "missing.ts")];
+        base.write_batch(&StoreBatch { references: &refs, ..Default::default() }).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&refs[0])]).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        let parked = parked_base_references(&*layer.base, &layer.write_shadow().unwrap()).unwrap();
+        assert_eq!(parked.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["orphan"]);
+    }
 }

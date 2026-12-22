@@ -15,7 +15,6 @@ mod delete_merged_edges;
 mod delete_rows_with_ids;
 mod drop_merged_file;
 mod encode;
-mod every_reference_kind;
 pub(in crate::database) mod counts_at;
 pub(in crate::database) mod failed_parse_count_at;
 pub(in crate::database) mod failed_references_base;
@@ -262,8 +261,6 @@ mod delete_rows_with_ids_tests;
 mod drop_merged_file_tests;
 #[cfg(test)]
 mod encode_tests;
-#[cfg(test)]
-mod every_reference_kind_tests;
 #[cfg(test)]
 mod failed_references_base_tests;
 #[cfg(test)]
