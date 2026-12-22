@@ -304,6 +304,8 @@ mod layered_failed_references_with_full_name_tests;
 #[cfg(test)]
 mod layered_failed_references_from_nodes_tests;
 #[cfg(test)]
+mod layered_failed_references_in_files_unpaired_tests;
+#[cfg(test)]
 mod layered_failed_references_by_tail_unpaired_tests;
 #[cfg(test)]
 mod layered_failed_references_unpaired_tests;
