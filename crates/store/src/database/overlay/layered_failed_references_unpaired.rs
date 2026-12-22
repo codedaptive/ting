@@ -11,7 +11,7 @@ impl LayeredStore {
             .base
             .failed_references_unpaired()?
             .into_iter()
-            .filter(|reference| !shadow.hides_reference(reference))
+            .filter(|reference| !shadow.hides_base_reference(reference))
             .collect();
         references.extend(self.overlay.failed_references()?.into_iter().map(|mut reference| {
             reference.row_id = reference
