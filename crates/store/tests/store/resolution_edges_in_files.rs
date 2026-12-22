@@ -1,9 +1,24 @@
 // codechi:test zit
 use shared::{EdgeKind, Language, Provenance};
-use store::{LayeredStore, Store, StoreBatch};
+use store::{LayeredStore, Store, StoreBatch, StoreError};
 
 use crate::rows::{call, file, node};
 use crate::temp_dir::TempDir;
+
+#[test]
+fn empty_resolution_edges_reject_stale_layer() {
+    let dir = TempDir::new("empty-resolution-edges-stale");
+    let base = Store::open_writer(&dir.index()).unwrap();
+    let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap().into_store();
+    Store::open_writer(&dir.index()).unwrap().write_batch(&StoreBatch {
+        files: &[file("later.rs", "later")],
+        ..Default::default()
+    }).unwrap();
+    assert!(matches!(
+        layer.resolution_edges_by_source_files(&[]),
+        Err(StoreError::StaleLayer { .. })
+    ));
+}
 
 #[test]
 fn resolution_edges_in_files() {

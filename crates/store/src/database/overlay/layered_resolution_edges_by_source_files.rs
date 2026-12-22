@@ -10,6 +10,7 @@ impl LayeredStore {
         &self,
         files: &[String],
     ) -> Result<Vec<ResolutionEdge>, StoreError> {
+        self.shadowed_reads()?;
         if files.is_empty() {
             return Ok(Vec::new());
         }
