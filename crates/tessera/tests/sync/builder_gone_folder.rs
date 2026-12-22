@@ -123,15 +123,13 @@ fn gone_during_catch_up(queued: bool, removed: bool) {
 
 macro_rules! gone_case {
     ($name:ident, $queued:expr, $removed:expr) => {
-        mod $name {
-            #[test]
-            fn zit_gone_folder_catch_up_cleans_up() {
-                super::gone_during_catch_up($queued, $removed);
-            }
+        #[test]
+        fn $name() {
+            gone_during_catch_up($queued, $removed);
         }
     };
 }
 
-gone_case!(queued, true, true);
-gone_case!(running, false, true);
-gone_case!(live, true, false);
+gone_case!(zit_a_queued_catch_up_of_a_gone_folder_cleans_up, true, true);
+gone_case!(zit_a_running_catch_up_of_a_gone_folder_cleans_up, false, true);
+gone_case!(zit_a_queued_catch_up_of_a_folder_still_there_keeps_its_records, true, false);
