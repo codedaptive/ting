@@ -27,9 +27,7 @@ mod cross_file_paths_tests;
 #[cfg(test)]
 mod in_near_order_tests;
 #[cfg(test)]
-mod store_graph_close_tests;
-#[cfg(test)]
-mod store_graph_from_stores_tests;
+mod integration;
 #[cfg(test)]
 mod store_graph_generated_file_predicate_tests;
 #[cfg(test)]
