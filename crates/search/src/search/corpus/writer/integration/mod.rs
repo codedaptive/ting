@@ -12,6 +12,7 @@ mod search_writer_remove_file_tests;
 mod search_writer_replace_file_tests;
 mod search_writer_sqlite_settings_tests;
 mod search_writer_stamp_content_revision_tests;
+mod search_writer_stamp_tests;
 mod search_writer_stamped_content_revision_tests;
 mod write_base_tables_tests;
 mod writer_handles_open_delta_tests;

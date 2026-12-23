@@ -1,7 +1,7 @@
 // codechi:test rit
 use persistence_kit::Storage;
 
-use super::search_writer::SearchWriter;
+use super::super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
 use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::format_one_sidecar;

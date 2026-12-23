@@ -3,10 +3,10 @@ use std::collections::BTreeMap;
 
 use persistence_kit::{Storage, TypedValue};
 
-use super::corpus_test_support::format_one_sidecar;
-use super::read_search_meta::read_search_meta;
-use super::search_schema::search_schema;
-use super::sidecar_storage::sidecar_storage;
+use super::super::corpus_test_support::format_one_sidecar;
+use super::super::read_search_meta::read_search_meta;
+use super::super::search_schema::search_schema;
+use super::super::sidecar_storage::sidecar_storage;
 use ::shared::test_support::TempDir;
 
 #[test]
