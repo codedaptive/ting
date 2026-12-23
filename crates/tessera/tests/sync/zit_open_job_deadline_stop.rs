@@ -91,6 +91,40 @@ fn zit_open_job_stops_at_its_deadline_after_the_parked_rust_requeue_began() {
     open_stops_at_deadline(&base, &layer, &state, false);
 }
 
+#[test]
+fn zit_open_job_stops_at_its_deadline_inside_a_large_rust_requeue() {
+    let tree = temp_tree("open-job-large-requeue-deadline");
+    let base = tree.root.join("base");
+    let layer = tree.root.join("layer");
+    let state = tree.root.join("state");
+    let manifest = "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n";
+    write(&base, "Cargo.toml", manifest);
+    let mut lib = String::new();
+    for file in 0..2_000 {
+        lib.push_str(&format!("pub mod caller_{file};\n"));
+        let callers: String = (0..50)
+            .map(|call| format!("pub fn caller_{call}() {{\n    crate::target_{call}();\n}}\n"))
+            .collect();
+        write(&base, &format!("src/caller_{file}.rs"), &callers);
+    }
+    lib.extend((0..50).map(|call| format!("pub fn target_{call}() {{}}\n")));
+    write(&base, "src/lib.rs", &lib);
+    git(&base, &["init", "-q"]);
+    git(&base, &["add", "."]);
+    git(&base, &["commit", "-q", "-m", "base"]);
+    let vcs = GitVcs::default();
+    let store = Store::open_writer(&database_path_in(&base, None)).unwrap();
+    let index_options = ::index::IndexOptions { git: Some(&vcs), ..Default::default() };
+    assert!(::index::index_repo(&base, &store, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
+    let files: Vec<String> = (0..2_000).map(|file| format!("src/caller_{file}.rs")).collect();
+    let bound = store.resolution_edges_by_source_files(&files).unwrap().len();
+    assert!(bound >= 100_000, "expected at least 100,000 bound calls, got {bound}");
+    store.close().unwrap();
+    git(&base, &["worktree", "add", "-q", "--detach", layer.to_str().unwrap(), "HEAD"]);
+    write(&layer, "Cargo.toml", &format!("{manifest}\n[dependencies]\nserde = \"1\"\n"));
+    open_stops_at_deadline(&base, &layer, &state, false);
+}
+
 fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_deadline: bool) {
     let vcs = GitVcs::default();
     let (send, _messages) = mpsc::channel();
@@ -157,9 +191,10 @@ fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_de
         assert!(saw_requeue, "layer requeue did not begin");
     }
     let stopped = deadline.recv_timeout(Duration::from_secs(10));
-    let completed = end.recv_timeout(Duration::from_secs(20));
+    let completed = end.recv_timeout(grace + Duration::from_secs(10));
     let deadline_exit = service.deadline_exit();
     service.stop(Duration::from_secs(30));
+    assert!(deadline_exit.is_none(), "{deadline_exit:?}; job lines: {:?}", jobs.all());
 
     assert!(saw_incomplete, "layer did not begin its index job");
     if !gate_until_deadline {
@@ -168,9 +203,8 @@ fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_de
         assert_ne!(reader.own_completion().unwrap(), IndexCompletion::Complete);
     }
     let stopped = stopped.expect("open job did not reach its deadline");
-    let (finished, line) = completed.expect("open job did not end within 20 seconds");
+    let (finished, line) = completed.expect("open job did not end within its deadline grace");
     assert!(line.contains(&format!(" job end open {root} failed: open job stopped at its deadline of 100 ms (CCTING_CATCH_UP_DEADLINE_MS)")), "{line}");
-    assert!(deadline_exit.is_none(), "{deadline_exit:?}; job lines: {:?}", jobs.all());
     assert!(finished.duration_since(stopped) < grace, "open ended {:?} after the deadline stop, grace {grace:?}", finished.duration_since(stopped));
     if !gate_until_deadline {
         let next = open_layer_store(base, layer);
