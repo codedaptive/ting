@@ -6,7 +6,7 @@ mod integration {
     use super::super::index_test_support::{store_in, write};
     use super::super::stamp_frameworks::stamp_frameworks;
     use super::super::{extract_one, write_bundles};
-    use crate::{FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
+    use crate::{FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY, RESOLVER_FRAMEWORKS_NOW_KEY};
 
     #[test]
     fn zit_stamp_frameworks_reuses_the_passed_set_only_for_the_scanned_files_and_unchanged_markers() {
@@ -28,7 +28,6 @@ mod integration {
             .collect();
         assert_ne!(grown, markers, "the fixture's detection probed Package.swift");
         let passed = ["passed-in".to_string()];
-        // (row, the scanned paths, the markers, the resolver set stamped)
         let rows: [(&str, &[String], &[_], &str); 3] = [
             ("scanned files, unchanged markers: reused", &stored, &markers, r#"["passed-in"]"#),
             ("a marker's size changed: detected again", &stored, &grown, r#"["vapor"]"#),
@@ -43,6 +42,7 @@ mod integration {
                 (FRAMEWORKS_AT_INDEX_KEY, r#"["passed-in"]"#),
                 (FRAMEWORKS_SINCE_INDEX_KEY, ""),
                 (RESOLVER_FRAMEWORKS_AT_INDEX_KEY, resolver),
+                (RESOLVER_FRAMEWORKS_NOW_KEY, resolver),
             ]
             .map(|(key, value)| (key.to_string(), value.to_string()));
             assert_eq!(pairs, expected, "{row}");

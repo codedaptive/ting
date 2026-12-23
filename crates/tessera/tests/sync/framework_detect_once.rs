@@ -3,7 +3,7 @@ use std::path::Path;
 
 use ::index::{
     index_repo, IndexOptions, IndexPhase, NoSearchSink, FRAMEWORKS_AT_INDEX_KEY,
-    FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
+    FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY, RESOLVER_FRAMEWORKS_NOW_KEY,
 };
 use ::store::Store;
 
@@ -23,6 +23,7 @@ fn assert_stamp(store: &Store, extracted: &str, resolver: &str) {
         (FRAMEWORKS_AT_INDEX_KEY, extracted),
         (FRAMEWORKS_SINCE_INDEX_KEY, ""),
         (RESOLVER_FRAMEWORKS_AT_INDEX_KEY, resolver),
+        (RESOLVER_FRAMEWORKS_NOW_KEY, resolver),
     ] {
         assert_eq!(store.metadata(key).unwrap().as_deref(), Some(expected), "{key}");
     }

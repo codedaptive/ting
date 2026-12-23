@@ -31,6 +31,7 @@ mod rebind_reopen;
 mod rebind_step;
 mod rebind_wanted;
 mod reconcile;
+mod recorded_resolver_frameworks;
 mod reextract;
 mod refresh_stats;
 mod refresh_step;
@@ -128,6 +129,8 @@ mod rebind_reopen_tests;
 mod rebind_wanted_tests;
 #[cfg(test)]
 mod reconcile_tests;
+#[cfg(test)]
+mod recorded_resolver_frameworks_tests;
 #[cfg(test)]
 mod reextract_tests;
 #[cfg(test)]

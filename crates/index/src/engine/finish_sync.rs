@@ -1,7 +1,6 @@
-//! `finish_sync`: a successful sync's closing metadata, written as the job's finish when the sync set its mark.
-
 use super::module_config_stamp_step::module_config_stamp_step;
 use super::owned_index_state::owned_index_state;
+use super::recorded_resolver_frameworks::recorded_resolver_frameworks;
 use super::sync_run::SyncRun;
 use crate::{finish_git_index_state, GitIndexSnapshot, SyncResult};
 use crate::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, NOT_INDEXED_REMOVED_KEYS};
@@ -50,6 +49,9 @@ pub(super) fn finish_sync(
     );
     if let Some(now) = stamped {
         put(&mut pairs, MODULE_CONFIG_METADATA_KEY, now);
+    }
+    if let Some((key, value)) = recorded_resolver_frameworks(run.store, run.root) {
+        put(&mut pairs, key, value);
     }
     write_finish(run, &pairs, removed, marked)
 }

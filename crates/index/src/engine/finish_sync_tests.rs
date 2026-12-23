@@ -7,7 +7,7 @@ use super::sync_run::SyncRun;
 use crate::{
     GitIndexSnapshot, IndexOptions, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, INDEX_STATE_KEY,
     NOT_INDEXED_IGNORED_DATA_KEY, NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY,
-    NOT_INDEXED_PASSED_OVER_KEY, SCOPE_DIGEST_KEY,
+    NOT_INDEXED_PASSED_OVER_KEY, RESOLVER_FRAMEWORKS_NOW_KEY, SCOPE_DIGEST_KEY,
 };
 use ::repo_state::git::fake_vcs::FakeVcs;
 use ::repo_state::{Revision, Vcs};
@@ -26,23 +26,13 @@ mod integration {
         };
         let vcs: &dyn Vcs = &git;
         let snapshot = GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty: Some(vec![]), clear: false };
-        // (row, job_step, marked, git clear owed, success, full, git, resolve, metadata stored before,
-        //  revision moved, completion, write count, index state, commit, dirty set written, module-config snapshot
-        //  written, scope digest recorded, not-indexed counts passed, counts stored after (code passed over, data
-        //  passed over, ignored), the retired ignored-path count after)
-        // Options carry "digest1" unless a row seeds a stored scope digest, in which case they carry None.
-        // Only a whole-tree sync that owns its job records the digest.
-        // The seed store has finished one job (count 1); a marked or step row begins a job before the finish.
-        // A row that passes counts passes 1 code file and 3 data files passed over and 5 ignored paths.
-        // Every row's store holds the retired ignored-path count "9" before the finish; only a marked finish of an
-        // owned sync that writes the counts removes it.
         #[rustfmt::skip]
         let rows: [(&str, bool, bool, bool, bool, bool, bool, bool, &[(&str, &str)], bool, IndexCompletion, u64, &str, Option<&str>, bool, bool, Option<&str>, bool, Option<(&str, &str, &str)>, Option<&str>); 20] = [
             ("owned whole-tree sync: one finish with every pair, the scope digest included",
                 false, true, false, true, true, true, true, &[], true, Complete, 2, "complete", Some("head1"), true, true, Some("digest1"), false, None, Some("9")),
             ("owned named sync: no index-state repair or digest, the stamp it started with kept",
                 false, true, false, true, false, true, false, &[], true, Complete, 2, "indexing", None, true, false, None, false, None, Some("9")),
-            ("owned sync with no pair: still finished",
+            ("owned sync with only the resolver set: still finished",
                 false, true, false, true, false, false, false, &[], true, Complete, 2, "indexing", None, false, false, None, false, None, Some("9")),
             ("owned marked whole-tree sync owing the clear: HEAD replaces the emptied commit in the finish",
                 false, true, true, true, true, true, false, &[], true, Complete, 2, "complete", Some("head1"), true, false, Some("digest1"), false, None, Some("9")),
@@ -59,13 +49,13 @@ mod integration {
             ("owned unmarked named sync owing the clear: the commit left empty",
                 false, false, true, true, false, true, false, &[], true, Complete, 1, "indexing", Some(""), true, false, None, false, None, Some("9")),
             ("owned unmarked sync whose pairs are all stored already: nothing written, revision kept",
-                false, false, true, true, false, false, false, &[(INDEXED_AT_COMMIT_KEY, ""), (INDEXED_DIRTY_PATHS_KEY, "")],
+                false, false, true, true, false, false, false, &[(INDEXED_AT_COMMIT_KEY, ""), (INDEXED_DIRTY_PATHS_KEY, ""), (RESOLVER_FRAMEWORKS_NOW_KEY, "[]")],
                 false, Complete, 1, "indexing", Some(""), true, false, None, false, None, Some("9")),
             ("owned unmarked sync with some pairs stored already: only the differing ones written",
                 false, false, true, true, false, false, false, &[(INDEXED_AT_COMMIT_KEY, "")],
                 true, Complete, 1, "indexing", Some(""), true, false, None, false, None, Some("9")),
-            ("owned unmarked sync with no pair: nothing written",
-                false, false, false, true, false, false, false, &[], false, Complete, 1, "indexing", None, false, false, None, false, None, Some("9")),
+            ("owned unmarked sync with only the missing resolver set: revision moved",
+                false, false, false, true, false, false, false, &[], true, Complete, 1, "indexing", None, false, false, None, false, None, Some("9")),
             ("a step of its caller's job: index-state repair and digest left to its caller, no finish",
                 true, false, false, true, true, true, true, &[], false, Incomplete, 1, "indexing", Some("head1"), true, true, None, false, None, Some("9")),
             ("a sync that did not succeed: nothing",
@@ -77,7 +67,7 @@ mod integration {
             ("owned whole-tree sync with counts: all three written in its finish, the retired count removed",
                 false, true, false, true, true, true, true, &[], true, Complete, 2, "complete", Some("head1"), true, true, Some("digest1"), true, Some(("1", "3", "5")), None),
             ("owned unmarked sync whose counts are stored already: nothing written, revision kept",
-                false, false, false, true, false, false, false, &[(NOT_INDEXED_PASSED_OVER_KEY, "1"), (NOT_INDEXED_PASSED_OVER_DATA_KEY, "3"), (NOT_INDEXED_IGNORED_DATA_KEY, "5")],
+                false, false, false, true, false, false, false, &[(NOT_INDEXED_PASSED_OVER_KEY, "1"), (NOT_INDEXED_PASSED_OVER_DATA_KEY, "3"), (NOT_INDEXED_IGNORED_DATA_KEY, "5"), (RESOLVER_FRAMEWORKS_NOW_KEY, "[]")],
                 false, Complete, 1, "indexing", None, false, false, None, true, Some(("1", "3", "5")), Some("9")),
             ("a step with counts: none written, its caller's finish writes them",
                 true, false, false, true, true, true, true, &[], false, Incomplete, 1, "indexing", Some("head1"), true, true, None, true, None, Some("9")),
@@ -112,6 +102,7 @@ mod integration {
             assert_eq!(store.revision().unwrap() != revision, moved, "{name}: only a write moves the revision");
             assert_eq!(store.completion().unwrap(), completion, "{name}");
             assert_eq!(store.write_count().unwrap(), count, "{name}");
+            assert_eq!(store.metadata(RESOLVER_FRAMEWORKS_NOW_KEY).unwrap().as_deref(), success.then_some("[]"), "{name}");
             assert_eq!(store.metadata(INDEX_STATE_KEY).unwrap().as_deref(), Some(state), "{name}");
             assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), commit, "{name}");
             assert_eq!(store.metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().is_some(), dirty, "{name}");
