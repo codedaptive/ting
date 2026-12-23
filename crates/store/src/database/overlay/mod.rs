@@ -256,6 +256,8 @@ mod decode_tests;
 #[cfg(test)]
 mod delete_merged_edges_tests;
 #[cfg(test)]
+mod layered_replace_edges_by_key_with_references_tests;
+#[cfg(test)]
 mod delete_rows_with_ids_tests;
 #[cfg(test)]
 mod drop_merged_file_tests;

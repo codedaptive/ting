@@ -1,5 +1,6 @@
 // codechi:test rit
 mod integration {
+    use std::sync::atomic::AtomicBool;
     use shared::EdgeKind;
 
     use super::super::delete_merged_edges::delete_merged_edges;
@@ -21,9 +22,25 @@ mod integration {
         let shadow = layer.write_shadow().unwrap();
         let unknown = EdgeKey::from(&edge("x", "b", EdgeKind::Calls, Some(1)));
         let keys = [EdgeKey::from(&shared_edge), EdgeKey::from(&shared_edge), EdgeKey::from(&own_edge), unknown];
-        let removed = layer.overlay.write_transaction(|rows| delete_merged_edges(rows, &*layer.base, &shadow, &keys));
-        assert_eq!(removed.unwrap(), 2);
+        let removed = layer.overlay.write_transaction(|rows| delete_merged_edges(rows, &*layer.base, &shadow, &keys, None));
+        let removed = removed.unwrap();
+        assert!(!removed.stopped);
+        assert_eq!(removed.value, 2);
         assert!(layer.overlay.edges_out("a", &[]).unwrap().is_empty());
+        assert_eq!(overrides(&layer), 1);
+    }
+
+    #[test]
+    fn zit_stop_after_first_key_reports_partial_deletion() {
+        let (dir, base) = writer("delete-merged-stop");
+        let edges = [edge("a", "b", EdgeKind::Calls, Some(1)), edge("a", "c", EdgeKind::Calls, Some(2))];
+        base.write_batch(&StoreBatch { edges: &edges, ..Default::default() }).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        let keys: Vec<_> = edges.iter().map(EdgeKey::from).collect();
+        let shadow = layer.write_shadow().unwrap();
+        let stop = AtomicBool::new(true);
+        let result = layer.overlay.write_transaction(|rows| delete_merged_edges(rows, &*layer.base, &shadow, &keys, Some(&stop))).unwrap();
+        assert_eq!((result.value, result.stopped), (1, true));
         assert_eq!(overrides(&layer), 1);
     }
 
@@ -35,9 +52,11 @@ mod integration {
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         let keys = [EdgeKey::from(&value)];
         let shadow = layer.write_shadow().unwrap();
-        assert_eq!(layer.overlay.write_transaction(|rows| delete_merged_edges(rows, &*layer.base, &shadow, &keys)).unwrap(), 1);
+        let first = layer.overlay.write_transaction(|rows| delete_merged_edges(rows, &*layer.base, &shadow, &keys, None)).unwrap();
+        assert_eq!((first.value, first.stopped), (1, false));
         let shadow = layer.write_shadow().unwrap();
-        assert_eq!(layer.overlay.write_transaction(|rows| delete_merged_edges(rows, &*layer.base, &shadow, &keys)).unwrap(), 0);
+        let second = layer.overlay.write_transaction(|rows| delete_merged_edges(rows, &*layer.base, &shadow, &keys, None)).unwrap();
+        assert_eq!((second.value, second.stopped), (0, false));
         assert_eq!(overrides(&layer), 1);
     }
 }

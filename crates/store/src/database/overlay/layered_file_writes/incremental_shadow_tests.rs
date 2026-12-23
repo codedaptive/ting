@@ -6,7 +6,7 @@ mod integration {
     use super::super::super::shadowed_reads::ShadowedReads;
     use crate::database::layered::FileWrites;
     use crate::database::test_store::{edge, file, node, reference, writer};
-    use crate::{EdgeKey, EdgeWrites, ReferenceKey, ReferenceWrites, SynthesisWrites};
+    use crate::{EdgeKey, EdgeWrites, ReferenceKey, ReferenceReads, ReferenceWrites, SynthesisWrites};
     use shared::EdgeKind;
     use crate::{LayeredStore, StoreBatch};
 
@@ -250,6 +250,43 @@ mod integration {
                 layer.replace_synthesized_edges(&[made], &["a.ts"]).unwrap();
             });
         }
+    }
+
+    #[test]
+    fn incremental_shadow_patches_stacked_layer_reference_copies() {
+        let (dir, base) = writer("incremental-shadow-stacked-copies");
+        let refs = [reference("a", "park", "a.ts"), reference("a", "resolve", "a.ts"), reference("a", "file", "a.ts")];
+        let edges = [edge("a", "b", EdgeKind::Calls, Some(1)), edge("a", "b", EdgeKind::Calls, Some(2))];
+        base.write_batch(&StoreBatch {
+            nodes: &[node("a", "a", "a.ts", 1), node("b", "b", "b.ts", 1)],
+            files: &[file("a.ts", "a"), file("b.ts", "b")], references: &refs, edges: &edges,
+        }).unwrap();
+        let middle = LayeredStore::create(&dir.join("middle.db"), Box::new(base)).unwrap();
+        let top = LayeredStore::create(&dir.join("top.db"), Box::new(middle)).unwrap();
+        top.shadowed_reads().unwrap();
+        check_write(&top, "park base key", || {
+            assert_eq!(top.park_references_by_key(&[ReferenceKey::from(&refs[0])]).unwrap(), 1);
+        });
+        assert!(!top.shadowed_reads().unwrap().in_place.is_empty());
+        check_write(&top, "requeue copied base", || {
+            assert_eq!(top.requeue_parked_references(None).unwrap(), 1);
+        });
+        let row = top.pending_references_after(0, 10, None).unwrap().into_iter().find(|r| r.reference_name == "resolve").unwrap();
+        check_write(&top, "resolve base row", || {
+            let report = top.layered_persist_resolve_batch(&[], &[row.row_id.unwrap()], &[]).unwrap();
+            assert_eq!(report.deleted, 1);
+        });
+        check_write(&top, "delete base edge", || {
+            assert_eq!(top.delete_edges_by_key(&[EdgeKey::from(&edges[0])]).unwrap(), 1);
+        });
+        check_write(&top, "replace base edge", || {
+            assert_eq!(top.replace_edges_by_key_with_references(&[EdgeKey::from(&edges[1])], &[reference("a", "new", "a.ts")]).unwrap(), 1);
+        });
+        check_write(&top, "file touching copied references", || {
+            top.write_batch(&StoreBatch {
+                nodes: &[node("a", "a", "a.ts", 2)], files: &[file("a.ts", "changed")], ..Default::default()
+            }).unwrap();
+        });
     }
 
     #[test]

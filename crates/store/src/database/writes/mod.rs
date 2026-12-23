@@ -134,6 +134,10 @@ mod supports_cold_resolved_write_tests;
 #[cfg(test)]
 mod persist_resolve_batch_tests;
 #[cfg(test)]
+mod persist_resolve_batch_with_stop_tests;
+#[cfg(test)]
+mod requeue_matched_rows_tests;
+#[cfg(test)]
 mod resolve_batch_report_tests;
 #[cfg(test)]
 mod delete_reference_rows_tests;
