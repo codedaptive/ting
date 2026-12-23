@@ -23,7 +23,7 @@ impl Store {
             storage.as_ref(),
             || {
                 let counting = ChangeCountingRows::new(rows.as_ref(), base);
-                let value = work(&counting)?;
+                let value = work(&counting).map_err(|error| counting.restore(error))?;
                 bump_revision(rows.as_ref())?;
                 let content = if counting.changed() {
                     bump_content_revision(rows.as_ref())?

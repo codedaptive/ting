@@ -1,6 +1,4 @@
-// codechi:test rit
-//! `upsert_changes_content`: a `files` upsert counts unless the stored row matches outside the stat columns;
-//! index tables always count; metadata never does.
+// codechi:test zit
 
 mod integration {
     use ::shared::{ExtractionError, FileRecord, Severity};
@@ -75,9 +73,12 @@ mod integration {
         touched.modified_at = 99;
         let mut hash = record.clone();
         hash.content_hash = "other".into();
+        let mut indexed = record.clone();
+        indexed.indexed_at = 42;
         let elsewhere = file("b.ts", "hash");
         let cases = [
             ("stat only", stored(&touched), false),
+            ("indexed_at only", stored(&indexed), false),
             ("hash", stored(&hash), true),
             ("in neither", stored(&elsewhere), true),
         ];

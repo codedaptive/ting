@@ -169,7 +169,10 @@ fn measure(label: &str, bounds: MemoBounds) {
     let imports = JsImportResolver::new();
     let began = Instant::now();
     let mut batches = Vec::new();
-    let mut report = |tried: usize| batches.push((tried, began.elapsed(), context_nanos(&ctx.profile())));
+    let mut report = |tried: usize| {
+        batches.push((tried, began.elapsed(), context_nanos(&ctx.profile())));
+        std::ops::ControlFlow::Continue(())
+    };
     let run = resolve_store_references_with_progress(&store, &ctx, Some(&imports), BATCH, &mut report)
         .expect("resolve");
     let took = began.elapsed();

@@ -34,4 +34,5 @@ mod sync_writes;
 mod temp_dir;
 mod tools_reads;
 mod unknown_flags;
+mod vocab_content_revision;
 mod wal_heal;
