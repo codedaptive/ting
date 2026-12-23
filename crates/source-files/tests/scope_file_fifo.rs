@@ -7,8 +7,9 @@ use std::os::unix::fs::symlink;
 use std::path::Path;
 
 use shared::test_repo::TempDir;
+use shared::FileSource;
 use source_files::{
-    load_scan_config, read_scope_file, scan_directory_with_options, ScanConfig,
+    load_scan_config, scan_directory_with_options, DiskFileSource, ScanConfig,
     MAX_SOURCE_FILE_SIZE_BYTES,
 };
 
@@ -19,7 +20,7 @@ fn make_fifo(path: &Path) {
 }
 
 #[test]
-fn read_scope_file_reads_regular_files_and_refuses_other_paths() {
+fn disk_read_file_reads_regular_files_and_refuses_other_paths() {
     for name in ["regular", "oversize", "symlink to file", "fifo", "symlink to fifo", "directory", "missing"] {
         let tree = TempDir::new("scope-file-read");
         let path = tree.path.join("scope");
@@ -56,7 +57,7 @@ fn read_scope_file_reads_regular_files_and_refuses_other_paths() {
             "missing" => None,
             _ => unreachable!(),
         };
-        let actual = read_scope_file(&path);
+        let actual = DiskFileSource.read_file(&path, u64::MAX).ok().and_then(|read| read.bytes);
         if name == "oversize" {
             assert_eq!(actual.as_ref().map(Vec::len), Some(1_048_577), "{name}");
         }

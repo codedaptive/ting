@@ -1,4 +1,5 @@
 mod add_include_ignored_patterns;
+mod add_include_ignored_patterns_with;
 mod cache_entry;
 mod clear_project_config_cache;
 mod config_warning;
@@ -32,6 +33,7 @@ mod project_watch;
 mod supported_language;
 mod trim_config_string;
 pub use add_include_ignored_patterns::add_include_ignored_patterns;
+pub use add_include_ignored_patterns_with::add_include_ignored_patterns_with;
 pub use clear_project_config_cache::clear_project_config_cache;
 pub use load_deprioritize_patterns::load_deprioritize_patterns;
 pub use load_exclude_patterns::load_exclude_patterns;
@@ -60,6 +62,8 @@ mod inspect_config_string_tests;
 mod inspect_config_context_tests;
 #[cfg(test)]
 mod add_include_ignored_patterns_tests;
+#[cfg(test)]
+mod add_include_ignored_patterns_with_tests;
 #[cfg(test)]
 mod clear_project_config_cache_tests;
 #[cfg(test)]
