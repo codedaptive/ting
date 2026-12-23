@@ -38,7 +38,6 @@ mod indexed_project_has_base;
 mod indexed_project_layer_ids;
 mod indexed_project_layer_view;
 mod layer_view;
-mod view_totals;
 mod indexed_project_open;
 mod indexed_project_open_at;
 mod indexed_project_open_in;

@@ -8,18 +8,18 @@ use ::store::StoreError;
 
 use super::indexed_project::IndexedProject;
 use super::layer_view::LayerView;
-use super::view_totals::view_totals;
+use ::search::search::rank::view_corpus_stats;
 
 impl IndexedProject {
     pub(crate) fn layer_view(&self) -> Result<LayerView, String> {
-        let Some(base) = self.base.as_deref() else {
-            return Ok(LayerView::default());
-        };
+        let base = self.base.as_deref();
         let merged = self.graph.store();
-        let key = [
-            merged.revision().map_err(|e| e.to_string())?,
-            base.revision().map_err(|e| e.to_string())?,
-        ];
+        let revision = merged.revision().map_err(|e| e.to_string())?;
+        let base_revision = match base {
+            Some(base) => base.revision().map_err(|e| e.to_string())?,
+            None => revision,
+        };
+        let key = [revision, base_revision];
         let mut slot = self
             .layer_ids
             .lock()
@@ -30,12 +30,18 @@ impl IndexedProject {
             }
         }
         let read = merged
-            .read_one_state(|view| Ok((read_layer_ids(view, base)?, view_totals(view)?)))
+            .read_one_state(|view| {
+                let ids = match base {
+                    Some(base) => read_layer_ids(view, base)?,
+                    None => Vec::new(),
+                };
+                Ok((ids, view_corpus_stats(view)))
+            })
             .map_err(|e| e.to_string())?;
         let StateRead::Read { value: (ids, totals), .. } = read else {
             return Err("search: the layers kept changing while the view was read".to_string());
         };
-        let view = LayerView { ids: Arc::new(ids), totals };
+        let view = LayerView { ids: Arc::new(ids), totals: totals? };
         *slot = Some((key, view.clone()));
         Ok(view)
     }
