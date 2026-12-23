@@ -1,10 +1,14 @@
 // codechi:test zit
 use std::fs;
 
-use source_files::add_include_ignored_patterns;
+use source_files::{add_include_ignored_patterns, PROJECT_CONFIG_FILENAME};
+
+#[allow(unused)]
+#[path = "../src/test_support/mod.rs"]
+mod test_support;
 #[cfg(unix)]
-use source_files::test_support::make_fifo;
-use source_files::test_support::{cache_lock, config_path, strings, write_config, TempRoot};
+use test_support::make_fifo;
+use test_support::{cache_lock, config_path, strings, write_config, TempRoot};
 
 #[test]
 fn a_non_array_include_ignored_is_refused_and_left_intact() {
