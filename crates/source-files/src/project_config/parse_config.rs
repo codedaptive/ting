@@ -8,6 +8,7 @@ use crate::liquid::json::JsonKind;
 use super::config_warning::config_warning;
 use super::extract_extensions::extract_extensions;
 use super::extract_pattern_list::extract_pattern_list;
+use super::extract_watch::extract_watch;
 use super::parsed_config::ParsedConfig;
 use super::PROJECT_CONFIG_FILENAME;
 
@@ -36,6 +37,7 @@ pub(super) fn parse_config(files: &dyn FileSource, file: &Path) -> ParsedConfig 
         exclude: extract_pattern_list(&parsed, "exclude", &mut warnings),
         include: extract_pattern_list(&parsed, "include", &mut warnings),
         deprioritize: extract_pattern_list(&parsed, "deprioritize", &mut warnings),
+        watch: extract_watch(&parsed),
     };
     for warning in warnings {
         eprintln!("{}", config_warning(file, &warning, None));

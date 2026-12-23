@@ -11,6 +11,7 @@ mod inspect_config_context;
 mod diagnostic_value_string;
 mod extract_extensions;
 mod extract_pattern_list;
+mod extract_watch;
 mod load_deprioritize_patterns;
 mod load_exclude_patterns;
 mod load_extension_overrides;
@@ -18,6 +19,8 @@ mod load_include_ignored_patterns;
 mod load_include_patterns;
 mod load_parsed_config;
 mod load_parsed_config_with;
+mod load_project_watch;
+mod load_project_watch_with;
 mod load_scan_config;
 mod load_scan_config_with;
 mod lock_config_cache;
@@ -25,6 +28,7 @@ mod normalize_ext_key;
 mod parse_config;
 mod parsed_config;
 mod project_config_filename;
+mod project_watch;
 mod supported_language;
 mod trim_config_string;
 pub use add_include_ignored_patterns::add_include_ignored_patterns;
@@ -34,9 +38,12 @@ pub use load_exclude_patterns::load_exclude_patterns;
 pub use load_extension_overrides::load_extension_overrides;
 pub use load_include_ignored_patterns::load_include_ignored_patterns;
 pub use load_include_patterns::load_include_patterns;
+pub use load_project_watch::load_project_watch;
+pub use load_project_watch_with::load_project_watch_with;
 pub use load_scan_config::load_scan_config;
 pub use load_scan_config_with::load_scan_config_with;
 pub use project_config_filename::PROJECT_CONFIG_FILENAME;
+pub use project_watch::ProjectWatch;
 #[cfg(test)]
 mod project_config_test_support;
 #[cfg(test)]
@@ -77,6 +84,10 @@ mod load_include_patterns_tests;
 mod load_parsed_config_tests;
 #[cfg(test)]
 mod load_parsed_config_with_tests;
+#[cfg(test)]
+mod load_project_watch_tests;
+#[cfg(test)]
+mod load_project_watch_with_tests;
 #[cfg(test)]
 mod load_scan_config_tests;
 #[cfg(test)]

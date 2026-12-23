@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::unnamed_twins::unnamed_twins;
 use crate::discover::is_index_folder;
-use crate::file_access::{canonical_path, walked_is_dir};
+use crate::file_access::{canonical_path, followed_kind};
 use ::shared::{DirEntry, EntryKind};
 use super::include_walk::IncludeWalk;
 
@@ -25,8 +25,8 @@ impl IncludeWalk<'_> {
                 continue;
             }
             let abs = dir.join(&name);
-            if let Some(is_dir) = walked_is_dir(self.files, &abs, kind) {
-                self.visit(&abs, is_dir, None);
+            if let Some(kind) = followed_kind(self.files, &abs, kind) {
+                self.visit(&abs, kind == EntryKind::Directory, None);
             }
         }
     }

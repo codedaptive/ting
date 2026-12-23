@@ -1,7 +1,7 @@
 // codechi:test zit
 use std::fs;
 
-use crate::DiskFileSource;
+use crate::{DiskFileSource, ProjectWatch};
 
 use super::parse_config::parse_config;
 use super::parsed_config::ParsedConfig;
@@ -17,6 +17,7 @@ fn validates_all_five_fields_from_one_file() {
         extensions: language_map(&[(".foo", Language::Lua)]),
         include_ignored: strings(&["a/"]), exclude: strings(&["b/"]),
         include: strings(&["c/"]), deprioritize: strings(&["d/"]),
+        watch: ProjectWatch::Absent,
     });
 }
 

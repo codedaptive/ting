@@ -1,11 +1,9 @@
-//! Plain JSON read/merge/write for explicit includeIgnored opt-in, preserving UTF-16 string contents and keys.
-//! Unrelated numbers and property order follow JSON.parse/JSON.stringify semantics, not their original spelling.
-
 use std::collections::HashSet;
 use std::fs;
 use std::io;
 use std::path::Path;
 
+use crate::limits::read_scope_file;
 use crate::liquid::json::parse_json;
 use crate::liquid::json::JsonKind;
 use crate::liquid::json::JsonValue;
@@ -15,22 +13,17 @@ use super::lock_config_cache::lock_config_cache;
 use super::stringify_config::stringify_config;
 use super::PROJECT_CONFIG_FILENAME;
 
-/// Add patterns exactly as given, preserving existing strings (including blanks and duplicates), dropping nonstrings.
-/// Write JavaScript-compatible two-space pretty JSON with a newline even if nothing is added. Invalid strict JSON
-/// is left intact with `InvalidData`; read failures create a fresh object and write failures propagate.
-/// A successful write invalidates every root's cache. Returns the number actually added.
 pub fn add_include_ignored_patterns(root: &Path, patterns: &[String]) -> io::Result<usize> {
     let mut cache = lock_config_cache();
     let file = root.join(PROJECT_CONFIG_FILENAME);
-    let mut values = match fs::read(&file) {
-        Ok(bytes) => parse_json(&String::from_utf8_lossy(&bytes).encode_utf16().collect::<Vec<_>>(), false)
+    let mut values = match read_scope_file(&file) {
+        Some(bytes) => parse_json(&String::from_utf8_lossy(&bytes).encode_utf16().collect::<Vec<_>>(), false)
             .ok_or_else(|| io::Error::new(
                 io::ErrorKind::InvalidData,
                 format!("{PROJECT_CONFIG_FILENAME} is not valid JSON — fix it by hand, then re-run."),
             ))?,
-        Err(_) => Vec::new(),
+        None => Vec::new(),
     };
-    // The arena's root is last and has no incoming edges, so it can be reattached after the new array's children.
     let mut object = match values.pop() {
         Some(value) if matches!(value.kind, JsonKind::Object(_)) => value,
         _ => JsonValue { offset: 0, kind: JsonKind::Object(Vec::new()) },
@@ -52,7 +45,6 @@ pub fn add_include_ignored_patterns(root: &Path, patterns: &[String]) -> io::Res
     let root = values.len();
     values.push(object);
     fs::write(&file, stringify_config(&values, root))?;
-    // Reuse the writer's guard to keep in-process loaders blocked until invalidation.
     cache.clear();
     Ok(added)
 }

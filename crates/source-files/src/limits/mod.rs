@@ -12,6 +12,7 @@ mod read_bounded_source;
 mod read_bounded_source_with;
 mod read_bounded_with;
 mod read_cap;
+mod read_scope_file;
 mod request_parse_budget_ms;
 mod resolve_parse_budget_ms;
 mod resolve_parse_timeout_ms;
@@ -32,6 +33,7 @@ pub use read_bounded_source::read_bounded_source;
 pub use read_bounded_source_with::read_bounded_source_with;
 pub(crate) use read_bounded_with::read_bounded_with;
 pub(crate) use read_cap::read_cap;
+pub use read_scope_file::read_scope_file;
 pub use request_parse_budget_ms::REQUEST_PARSE_BUDGET_MS;
 pub use resolve_parse_budget_ms::resolve_parse_budget_ms;
 pub use resolve_parse_timeout_ms::resolve_parse_timeout_ms;
@@ -64,6 +66,8 @@ mod read_bounded_source_with_tests;
 mod read_bounded_with_tests;
 #[cfg(test)]
 mod read_cap_tests;
+#[cfg(test)]
+mod read_scope_file_tests;
 #[cfg(test)]
 mod request_parse_budget_ms_tests;
 #[cfg(test)]
