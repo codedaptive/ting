@@ -1,6 +1,7 @@
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
+use super::context_memo::ContextMemo;
 use super::{ContextReads, MemoBounds, StoreContext};
 use ::shared::FileSource;
 
@@ -11,8 +12,14 @@ impl<'a, S: ContextReads> StoreContext<'a, S> {
         bounds: MemoBounds,
         source: Arc<dyn FileSource>,
     ) -> Self {
-        let mut context = Self::over_reads(store, root, bounds);
-        context.source = Some(source);
-        context
+        StoreContext {
+            store,
+            root: root.into(),
+            source,
+            error: Default::default(),
+            profile: Default::default(),
+            memo: Mutex::new(ContextMemo::new(&bounds)),
+            supertype_generation: Default::default(),
+        }
     }
 }

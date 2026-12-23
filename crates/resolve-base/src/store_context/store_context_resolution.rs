@@ -72,7 +72,7 @@ impl<S: ContextReads> ResolutionContext for StoreContext<'_, S> {
     }
 
     fn file_source(&self) -> Option<&dyn FileSource> {
-        self.source.as_deref()
+        Some(self.source.as_ref())
     }
 
     fn read_file(&self, path: &str) -> Option<String> {

@@ -12,7 +12,7 @@ use ::store::StoreError;
 pub struct StoreContext<'a, S = Store> {
     pub(super) store: &'a S,
     pub(super) root: PathBuf,
-    pub(super) source: Option<Arc<dyn FileSource>>,
+    pub(super) source: Arc<dyn FileSource>,
     pub(super) error: Mutex<Option<StoreError>>,
     pub(super) profile: Mutex<ContextProfile>,
     pub(super) memo: Mutex<ContextMemo>,

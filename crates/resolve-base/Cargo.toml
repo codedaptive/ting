@@ -10,6 +10,7 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 shared = { path = "../shared" }
+source-files = { path = "../source-files" }
 store = { path = "../store" }
 strip-comments = { path = "../strip-comments" }
 

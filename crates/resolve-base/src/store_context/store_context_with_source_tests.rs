@@ -16,6 +16,6 @@ mod integration {
             MemoBounds::default(),
             Arc::new(source),
         ));
-        assert!(StoreContext::new(&project.store, root).file_source().is_none());
+        assert!(StoreContext::new(&project.store, root).file_source().is_some());
     }
 }

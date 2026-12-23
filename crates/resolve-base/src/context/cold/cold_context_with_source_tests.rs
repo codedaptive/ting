@@ -12,5 +12,5 @@ fn with_source() {
     assert_source_reads(&ColdContext::with_source(
         root, &[], &[], &[], &[], Arc::new(source),
     ));
-    assert!(ColdContext::new(root, &[], &[], &[], &[]).file_source().is_none());
+    assert!(ColdContext::new(root, &[], &[], &[], &[]).file_source().is_some());
 }

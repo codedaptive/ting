@@ -9,7 +9,7 @@ use std::sync::{Arc, RwLock};
 
 pub struct ColdContext {
     pub(super) root: PathBuf,
-    pub(super) source: Option<Arc<dyn FileSource>>,
+    pub(super) source: Arc<dyn FileSource>,
     pub(super) files: ColdFileIndex,
     pub(super) nodes: ColdNodeIndex,
     pub(super) file_text: ShardedCache<Option<Arc<str>>>,
