@@ -6,6 +6,7 @@ use super::apply_sparse_rule::apply_sparse_rule;
 use super::base_changed_paths::base_changed_paths;
 use super::disk_content_hash::disk_content_hash;
 use super::folder_is_sparse::folder_is_sparse;
+use super::folder_sparseness::FolderSparseness;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::layer_finish_due::layer_finish_due;
@@ -60,12 +61,14 @@ pub(super) fn catch_up_base_moved(
         .unwrap_or_default();
     let held = read_held_paths(handle, folder);
     let gone: BTreeSet<String> = snapshot.removed.iter().cloned().collect();
+    let sparseness = folder_is_sparse(vcs, folder);
+    let whole = sparseness == FolderSparseness::Whole;
     let own: BTreeSet<String> = snapshot
         .changed
         .into_iter()
         .chain(snapshot.removed)
         .chain(held_or_recorded(previous, &held, &on_disk))
-        .chain(held.iter().filter(|p| !on_disk(p)).cloned())
+        .chain(held.iter().filter(|p| whole && !on_disk(p)).cloned())
         .collect();
     let plan = plan_base_move(
         &own,
@@ -101,7 +104,7 @@ pub(super) fn catch_up_base_moved(
     let changes = apply_sparse_rule(
         ChangeSet { added: Vec::new(), changed: plan.reread, removed: Vec::new(), full_rescan: false },
         &gone,
-        folder_is_sparse(vcs, folder),
+        sparseness,
         &on_disk,
     );
     let sync_options = IndexOptions {
