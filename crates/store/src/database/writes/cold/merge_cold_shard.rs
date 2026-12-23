@@ -24,7 +24,7 @@ impl Store {
             let result = fill(&shard)?;
             shard.close().map_err(StoreError::Kit)?;
 
-            let copy_sql = [
+            let copies = [
                 "INSERT OR REPLACE INTO nodes \
                  (id, kind, name, name_lower, qualified_name, file_path, language, \
                   start_line, end_line, start_column, end_column, docstring, signature, \
@@ -34,33 +34,40 @@ impl Store {
                   start_line, end_line, start_column, end_column, docstring, signature, \
                   visibility, is_exported, is_async, is_static, is_abstract, decorators, \
                   type_parameters, return_type, updated_at, row_id \
-                 FROM shard.nodes ORDER BY row_id"
-                    .to_string(),
+                 FROM shard.nodes ORDER BY row_id",
                 "INSERT OR IGNORE INTO name_segment_vocab (segment, name) \
-                 SELECT segment, name FROM shard.name_segment_vocab ORDER BY segment, name"
-                    .to_string(),
+                 SELECT segment, name FROM shard.name_segment_vocab ORDER BY segment, name",
                 "INSERT OR IGNORE INTO edges \
                  (source, target, kind, metadata, line, col, provenance) \
                  SELECT source, target, kind, metadata, line, col, provenance \
-                 FROM shard.edges"
-                    .to_string(),
+                 FROM shard.edges",
                 "INSERT INTO unresolved_refs \
                  (from_node_id, reference_name, reference_kind, line, col, candidates, \
                   file_path, language, status, name_tail, member_tail, module_parked, copy_ordinal) \
                  SELECT from_node_id, reference_name, reference_kind, line, col, candidates, \
                   file_path, language, status, name_tail, member_tail, module_parked, copy_ordinal \
-                 FROM shard.unresolved_refs ORDER BY rowid"
-                    .to_string(),
+                 FROM shard.unresolved_refs ORDER BY rowid",
                 "INSERT OR REPLACE INTO files \
                  (path, content_hash, language, size, modified_at, indexed_at, \
                   node_count, errors, generated, test_level) \
                  SELECT path, content_hash, language, size, modified_at, indexed_at, \
                   node_count, errors, generated, test_level \
-                 FROM shard.files ORDER BY path"
-                    .to_string(),
-                bump_counters_sql(&[CONTENT_REVISION_KEY, REVISION_KEY]),
-                content_epoch_sql(),
+                 FROM shard.files ORDER BY path",
             ];
+            let mut copy_sql = vec![
+                "DROP TABLE IF EXISTS temp.cold_merge_changes; \
+                 CREATE TEMP TABLE cold_merge_changes (n INTEGER)"
+                    .to_string(),
+            ];
+            copy_sql.extend(copies.map(|sql| {
+                format!("{sql}; INSERT INTO temp.cold_merge_changes SELECT changes()")
+            }));
+            copy_sql.push(bump_counters_sql(
+                &[CONTENT_REVISION_KEY, REVISION_KEY],
+                "(SELECT total(n) FROM temp.cold_merge_changes) > 0",
+            ));
+            copy_sql.push(content_epoch_sql());
+            copy_sql.push("DROP TABLE temp.cold_merge_changes".to_string());
 
             storage
                 .with_indices_dropped(&COLD_WRITE_INDEXES, &mut || {

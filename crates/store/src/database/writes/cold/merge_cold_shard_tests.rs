@@ -1,5 +1,6 @@
 // codechi:test zit
-use super::write_cold_files;
+mod integration {
+use super::super::write_cold_files;
 use crate::database::test_store::{file, writer};
 use crate::schema::COLD_WRITE_INDEXES;
 use crate::{LayeredStore, Store, StoreBatch, StoreError};
@@ -37,7 +38,8 @@ fn commits_its_rows_and_both_counters_in_one_commit() {
     )
     .unwrap();
     let before = counters(&plain);
-    assert!(merge_file(&plain, "c.ts").is_err());
+    let err = merge_file(&plain, "c.ts").unwrap_err();
+    assert!(format!("{err:?}").contains("refused"), "{err:?}");
     assert_eq!(reader.file_paths().unwrap(), committed_paths(&db), "the reader's memo against the committed rows");
     assert_eq!(committed_paths(&db), ["a.ts", "b.ts"]);
     assert_eq!(counters(&plain), before);
@@ -110,4 +112,61 @@ fn cleans_up_and_only_merges_a_successful_fill() {
             assert!(found, "{name}");
         }
     }
+}
+
+#[test]
+fn rejects_non_decimal_revision_and_rolls_back() {
+    let (_dir, store) = writer("merge-cold-invalid-revision");
+    store.set_metadata("content_revision", "40", 0).unwrap();
+    store.set_metadata("revision", "x", 0).unwrap();
+    let db = rusqlite::Connection::open(store.path()).unwrap();
+    let result = merge_file(&store, "a.ts");
+    assert!(result.is_err(), "a non-decimal revision must fail the merge");
+    let err = result.unwrap_err();
+    assert!(format!("{err:?}").contains("CHECK constraint failed: decimal_counter"), "{err:?}");
+    assert_eq!(committed_paths(&db), Vec::<String>::new());
+    for (key, expected) in [("content_revision", "40"), ("revision", "x")] {
+        let value: String = db.query_row("SELECT value FROM project_metadata WHERE key = ?1", [key], |row| row.get(0)).unwrap();
+        assert_eq!(value, expected, "{key}");
+    }
+}
+
+#[test]
+fn empty_fill_preserves_counters_and_content_epoch() {
+    let (_dir, store) = writer("merge-cold-empty");
+    store.set_metadata("content_revision", "40", 0).unwrap();
+    store.set_metadata("revision", "20", 0).unwrap();
+    store.set_metadata("content_epoch", "40-0123456789abcdef", 0).unwrap();
+    store.merge_cold_shard(|_| Ok(())).unwrap();
+    assert_eq!(counters(&store), (40, 20));
+    let db = rusqlite::Connection::open(store.path()).unwrap();
+    let epoch: String = db.query_row("SELECT value FROM project_metadata WHERE key = 'content_epoch'", [], |row| row.get(0)).unwrap();
+    assert_eq!(epoch, "40-0123456789abcdef");
+}
+
+#[test]
+fn vocab_only_fill_advances_both_counters() {
+    let (_dir, store) = writer("merge-cold-vocab");
+    store.set_metadata("content_revision", "40", 0).unwrap();
+    store.set_metadata("revision", "20", 0).unwrap();
+    store.merge_cold_shard(|shard| {
+        shard.exec("INSERT INTO name_segment_vocab (segment, name) VALUES ('parse', 'parseFile')").map_err(StoreError::Kit)?;
+        Ok(())
+    }).unwrap();
+    assert_eq!(counters(&store), (41, 21));
+    let db = rusqlite::Connection::open(store.path()).unwrap();
+    let count: i64 = db.query_row("SELECT count(*) FROM name_segment_vocab WHERE segment = 'parse' AND name = 'parseFile'", [], |row| row.get(0)).unwrap();
+    assert_eq!(count, 1);
+}
+
+#[test]
+fn successful_merge_refreshes_reader_file_paths_memo() {
+    let (_dir, store) = writer("merge-cold-reader-memo");
+    merge_file(&store, "a.ts").unwrap();
+    merge_file(&store, "b.ts").unwrap();
+    let reader = Store::open_reader(store.path()).unwrap();
+    assert_eq!(reader.file_paths().unwrap(), ["a.ts", "b.ts"]);
+    merge_file(&store, "c.ts").unwrap();
+    assert_eq!(reader.file_paths().unwrap(), ["a.ts", "b.ts", "c.ts"]);
+}
 }

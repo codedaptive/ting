@@ -1,8 +1,8 @@
 // codechi:test zit
 mod integration {
     use super::super::read_hidden_totals::read_hidden_totals;
-    use crate::database::test_store::{file, seeded};
-    use crate::{FileWrites, LayeredStore, Store, StoreBatch};
+    use crate::database::test_store::{file, seeded, writer};
+    use crate::{FileWrites, LayeredStore, Store, StoreBatch, StoreError};
 
     #[test]
     fn layer_transaction_stamps_commits_and_clears_unpinned_or_stale_totals() {
@@ -28,6 +28,26 @@ mod integration {
             assert_eq!(read(), None);
             assert_eq!(layer.overlay.rows().count("hidden_totals", None).unwrap(), 0);
         }
+    }
+
+    #[test]
+    fn zit_a_stale_stacked_base_read_in_a_layer_write_is_stale_layer() {
+        let (dir, bottom) = writer("stale-stacked-base-read");
+        let bottom_path = bottom.path().to_owned();
+        let middle = LayeredStore::create(&dir.join("middle.db"), Box::new(bottom)).unwrap();
+        let top = LayeredStore::create(&dir.join("top.db"), Box::new(middle)).unwrap();
+        Store::open_writer(&bottom_path).unwrap().write_batch(&StoreBatch {
+            files: &[file("bottom.ts", "v1")],
+            ..Default::default()
+        }).unwrap();
+        let result = top.layer_transaction(|rows| {
+            let values = crate::row::storage_values(
+                crate::row::file_record_to_columns(&file("b.ts", "v1")).unwrap(),
+            );
+            rows.upsert("files", values, &["path".into()]).map_err(StoreError::Kit)?;
+            Ok(())
+        });
+        assert!(matches!(result, Err(StoreError::StaleLayer { .. })), "{result:?}");
     }
 
     #[test]

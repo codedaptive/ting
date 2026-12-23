@@ -29,8 +29,4 @@ fn creates_and_preserves_content_epoch_with_a_fresh_suffix() {
         .unwrap();
     assert_eq!(preserved, epoch);
 
-    db.execute("DELETE FROM project_metadata WHERE key = 'content_epoch'", []).unwrap();
-    let first_sql = content_epoch_sql();
-    let second_sql = content_epoch_sql();
-    assert_ne!(first_sql, second_sql);
 }

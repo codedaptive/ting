@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use persistence_kit::{Column, RowStore, StorageError, StoragePredicate, StorageResult, TypedValue};
+use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
 use crate::database::base::is_content_table::is_content_table;
 use crate::database::base::is_file_stat_column::is_file_stat_column;
@@ -14,7 +14,7 @@ pub(in crate::database) fn upsert_changes_content(
     base: Option<&(dyn FileReads + Sync)>,
     table: &str,
     values: &BTreeMap<String, TypedValue>,
-) -> StorageResult<bool> {
+) -> Result<bool, StoreError> {
     if table != "files" {
         return Ok(is_content_table(table));
     }
@@ -23,7 +23,9 @@ pub(in crate::database) fn upsert_changes_content(
     };
     let columns: Vec<&str> = values.keys().map(String::as_str).collect();
     let by_path = StoragePredicate::Eq(Column::new("files", "path"), path.clone());
-    let stored = rows.query_projected("files", &columns, Some(&by_path), &[], Some(1), None)?;
+    let stored = rows
+        .query_projected("files", &columns, Some(&by_path), &[], Some(1), None)
+        .map_err(StoreError::Kit)?;
     let stored = match stored.into_iter().next() {
         Some(row) => row.values,
         None => match (base, path) {
@@ -44,20 +46,16 @@ fn base_row(
     rows: &dyn RowStore,
     base: &(dyn FileReads + Sync),
     path: &str,
-) -> StorageResult<Option<BTreeMap<String, TypedValue>>> {
-    if rows.count("path_tombstones", Some(&text_eq("path_tombstones", "path", path)))? > 0 {
+) -> Result<Option<BTreeMap<String, TypedValue>>, StoreError> {
+    let tombstones = rows
+        .count("path_tombstones", Some(&text_eq("path_tombstones", "path", path)))
+        .map_err(StoreError::Kit)?;
+    if tombstones > 0 {
         return Ok(None);
     }
-    let Some(record) = base.file_by_path(path).map_err(storage_error)? else {
+    let Some(record) = base.file_by_path(path)? else {
         return Ok(None);
     };
-    let columns = file_record_to_columns(&record).map_err(|error| storage_error(StoreError::Row(error)))?;
+    let columns = file_record_to_columns(&record).map_err(StoreError::Row)?;
     Ok(Some(storage_values(columns)))
-}
-
-fn storage_error(error: StoreError) -> StorageError {
-    match error {
-        StoreError::Kit(error) => error,
-        other => StorageError::BackendError { underlying: other.to_string() },
-    }
 }
