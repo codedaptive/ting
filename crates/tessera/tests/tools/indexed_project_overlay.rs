@@ -11,6 +11,7 @@ use store::location::database_path;
 use store::{FileWrites, LayeredStore, Store, StoreBatch};
 use tool_support::project::IndexedProject;
 
+use crate::indexed_repo::fixture_slot::{fixture_slot, FixtureSlot};
 use crate::project::{edge, file, node};
 
 struct Fixture {
@@ -18,6 +19,7 @@ struct Fixture {
     base: PathBuf,
     overlay: PathBuf,
     synced: PathBuf,
+    _slot: FixtureSlot<'static>,
 }
 
 fn batch<'a>(nodes: &'a [Node], edges: &'a [Edge], files: &'a [FileRecord]) -> StoreBatch<'a> {
@@ -41,6 +43,7 @@ fn index(root: &Path, nodes: &[Node], edges: &[Edge], files: &[FileRecord]) {
 }
 
 fn fixture(label: &str) -> Fixture {
+    let slot = fixture_slot();
     let dir = TempDir::new(label);
     let base = dir.path.join("base");
     let overlay = dir.path.join("overlay");
@@ -197,6 +200,7 @@ fn fixture(label: &str) -> Fixture {
         base,
         overlay,
         synced,
+        _slot: slot,
     }
 }
 

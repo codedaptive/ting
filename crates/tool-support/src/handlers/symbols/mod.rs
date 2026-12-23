@@ -1,14 +1,3 @@
-//! What the symbol tools share: definitions plus lookup notes for callers/callees/impact (`find_all_symbols`),
-//! definitions without lookup notes for node (`find_symbol_matches`), the answer lines and headings, and the
-//! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer_noting`, which
-//! also notes the files the answer shows, and `neighbour_answer`, which keeps no such list; they read the parts,
-//! `neighbour_parts`, in one state of the index: one definition's listing from
-//! `single_definition_listing`, a section per definition from `neighbour_sections`, and the neighbours each prints
-//! from `keep_shown`), the note a callers answer without linked callers carries about failed references of the
-//! asked name (`unlinked_suffix`, `unlinked_names_note`, `unlinked_reference_sites`, `failed_reference_sites`,
-//! `unlinked_callers_note`), and the note for a `file` argument that matched no definition (`file_filter_note`, its
-//! bare wording `file_filter_note_text`, and both branches' bare wording `file_miss_note_text`).
-
 mod call_site_location;
 mod definition_heading;
 mod edge_label;
@@ -35,6 +24,7 @@ mod single_definition_listing;
 mod symbol_matches;
 mod unlinked_callers_note;
 mod unlinked_names_note;
+mod unlinked_reference_rows;
 mod unlinked_reference_sites;
 mod unlinked_suffix;
 pub(crate) use call_site_location::call_site_location;
@@ -58,6 +48,7 @@ pub(crate) use outside_focus_lines::outside_focus_lines;
 pub use symbol_matches::SymbolMatches;
 pub use unlinked_callers_note::unlinked_callers_note;
 pub use unlinked_names_note::unlinked_names_note;
+pub use unlinked_reference_rows::unlinked_reference_rows;
 pub use unlinked_reference_sites::unlinked_reference_sites;
 pub(crate) use unlinked_suffix::unlinked_suffix;
 #[cfg(test)]
@@ -97,4 +88,4 @@ mod unlinked_callers_note_tests;
 #[cfg(test)]
 mod unlinked_names_note_tests;
 #[cfg(test)]
-mod unlinked_reference_sites_tests;
+mod unlinked_reference_rows_tests;

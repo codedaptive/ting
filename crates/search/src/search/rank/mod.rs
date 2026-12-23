@@ -8,6 +8,9 @@ mod filter_only_candidates;
 mod fork_bm25_weights;
 pub mod fts5_bm25;
 mod fts5_corpus_stats;
+mod fts5_corpus_stats_from_search_totals;
+#[cfg(test)]
+mod fts5_corpus_stats_from_search_totals_tests;
 mod fts5_idf;
 mod fts5_phrase_in_row;
 pub mod fts_candidates;

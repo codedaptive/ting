@@ -116,13 +116,27 @@ fn unheld_count((case, expected): (&str, NotIndexedCounts)) {
     if case != "none" {
         init_git(&dir.path);
         std::fs::write(dir.path.join("outside/notes.md"), "notes\n").unwrap();
+        let extra = if case.ends_with("-shebang") {
+            Some(("outside/run", "#!/usr/bin/env python3\nprint('hello')\n"))
+        } else if case.ends_with("-plain") {
+            Some(("outside/plain", "just text\n"))
+        } else {
+            None
+        };
+        if let Some((path, content)) = extra {
+            std::fs::write(dir.path.join(path), content).unwrap();
+            git(&dir.path, &["add", path]);
+        }
         git(&dir.path, &["add", "outside/notes.md"]);
         git(&dir.path, &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "add notes"]);
+        if case.starts_with("jj-sparse-") {
+            std::fs::remove_file(dir.path.join(extra.unwrap().0)).unwrap();
+        }
     }
     match case {
-        "git-sparse" => git(&dir.path, &["sparse-checkout", "set", "inside"]),
+        "git-sparse" | "git-sparse-shebang" | "git-sparse-plain" => git(&dir.path, &["sparse-checkout", "set", "inside"]),
         "git-all" => git(&dir.path, &["sparse-checkout", "set", "inside", "outside"]),
-        "jj-sparse" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b"inside"))),
+        "jj-sparse" | "jj-sparse-shebang" | "jj-sparse-plain" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b"inside"))),
         "jj-all" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b""))),
         _ => {}
     }
@@ -130,9 +144,13 @@ fn unheld_count((case, expected): (&str, NotIndexedCounts)) {
 }
 cases!(unheld_count;
     zit_unheld_git_sparse: ("git-sparse", NotIndexedCounts { code: 1, data: 1 }),
+    zit_unheld_git_sparse_shebang: ("git-sparse-shebang", NotIndexedCounts { code: 2, data: 1 }),
+    zit_unheld_git_sparse_plain: ("git-sparse-plain", NotIndexedCounts { code: 1, data: 1 }),
     zit_unheld_git_all: ("git-all", NotIndexedCounts { code: 0, data: 0 }),
     zit_unheld_git_full: ("git-full", NotIndexedCounts { code: 0, data: 0 }),
     zit_unheld_jj_sparse: ("jj-sparse", NotIndexedCounts { code: 1, data: 1 }),
+    zit_unheld_jj_sparse_shebang: ("jj-sparse-shebang", NotIndexedCounts { code: 2, data: 1 }),
+    zit_unheld_jj_sparse_plain: ("jj-sparse-plain", NotIndexedCounts { code: 1, data: 1 }),
     zit_unheld_jj_all: ("jj-all", NotIndexedCounts { code: 0, data: 0 }),
     zit_unheld_no_repo: ("none", NotIndexedCounts { code: 0, data: 0 }),
 );

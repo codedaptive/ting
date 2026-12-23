@@ -44,7 +44,7 @@ macro_rules! type_use_degree_rows {
 
 type_use_degree_rows!(
     zit_type_use_degree_fuzzy: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}) => 1,
-    zit_type_use_degree_plain: json!({"resolvedBy":"fuzzy", "confidence":0.5}) => 0,
+    zit_type_use_degree_plain: json!({"resolvedBy":"fuzzy", "confidence":0.5}) => 1,
 );
 
 #[test]

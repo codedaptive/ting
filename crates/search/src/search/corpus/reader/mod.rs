@@ -1,5 +1,4 @@
 mod admit_error_text;
-mod file_identity;
 mod load_tier_sets;
 mod open_tier_index;
 mod phrase_matches;
@@ -22,8 +21,6 @@ pub use phrase_matches::PhraseMatches;
 pub use search_reader::SearchReader;
 #[cfg(test)]
 mod admit_error_text_tests;
-#[cfg(test)]
-mod file_identity_tests;
 #[cfg(test)]
 mod integration;
 #[cfg(test)]

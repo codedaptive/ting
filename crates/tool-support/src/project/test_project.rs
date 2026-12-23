@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use ::shared::test_support::TempDir;
-use ::shared::Edge;
+use ::shared::{Edge, EdgeKind, ReferenceKind, UnresolvedReference};
 use ::shared::FileRecord;
 use ::shared::Language;
 use ::shared::Node;
@@ -74,6 +74,27 @@ impl TestProject {
             search.stamp_content_revision(revision).unwrap();
         }
         TestProject { dir }
+    }
+
+    pub fn leave_unfinished(&self, pending: usize) {
+        let writer = Store::open_writer(&database_path(self.root())).unwrap();
+        let reference = UnresolvedReference {
+            from_node_id: "pending-source".into(),
+            reference_name: "missing".into(),
+            reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
+            line: 1,
+            column: 1,
+            file_path: Some("src/lib.rs".into()),
+            language: None,
+            candidates: None,
+            row_id: None,
+        };
+        writer.write_batch(&StoreBatch {
+            references: &vec![reference; pending],
+            ..StoreBatch::default()
+        }).unwrap();
+        writer.begin_index_job(1_000).unwrap();
+        writer.close().unwrap();
     }
 
     /// The project root.

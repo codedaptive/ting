@@ -9,6 +9,9 @@ mod jj_sparse_prefixes;
 mod outside_folder_text;
 mod partial_index_sign;
 mod paths_outside_prefixes;
+mod revision_file_source;
+#[cfg(test)]
+mod revision_file_source_tests;
 mod unheld_path_counts;
 pub use append_partial_index_sign::append_partial_index_sign;
 pub use is_outside_folder::is_outside_folder;
@@ -18,6 +21,7 @@ pub(crate) use jj_sparse_prefixes::jj_sparse_prefixes;
 pub use outside_folder_text::outside_folder_text;
 pub use partial_index_sign::PARTIAL_INDEX_SIGN;
 pub(crate) use paths_outside_prefixes::paths_outside_prefixes;
+use revision_file_source::RevisionFileSource;
 pub use unheld_path_counts::unheld_path_counts;
 #[cfg(test)]
 mod append_partial_index_sign_tests;

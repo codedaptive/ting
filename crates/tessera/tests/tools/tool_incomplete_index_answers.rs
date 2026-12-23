@@ -9,7 +9,8 @@ use serde_json::{json, Value};
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{ToolCall, ToolResult};
-use ::store::{location::database_path, Store};
+use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
+use ::store::{location::database_path, Store, StoreBatch};
 use ::tool_explore::handlers::explore::handle_explore::handle_explore;
 use ::tool_grep::handlers::grep::handle_grep::handle_grep;
 use ::tool_nav::handlers::callees::handle_callees::handle_callees;
@@ -22,7 +23,10 @@ use ::tool_support::project::{open_indexed_project, IndexedProject};
 use crate::blast_repo::BlastRepo;
 use crate::indexed_repo::IndexedRepo;
 
-const DETAIL: &str = "the index's last build or sync did not finish";
+fn detail(folder: &std::path::Path) -> String {
+    format!("the index's last build or sync did not finish in {}, and a sync is finishing it", folder.display())
+}
+
 const SOURCE: &str = "pub fn target() { let marker = 7; }\npub fn caller() { target(); }\n";
 
 fn text_answer(project: &IndexedProject, name: &str, args: &Value) -> ToolResult {
@@ -70,7 +74,7 @@ fn zit_incomplete_index_text_answers() {
                 None => text_answer(&project, name, args),
             };
             let text = &result.content[0].text;
-            let expected = format!("\n\nMay be missing edges: {DETAIL}\nIndex: no revision write 1");
+            let expected = format!("\n\nMay be missing edges: {}\nIndex: no revision write 1", detail(repo.root()));
             let ok = if incomplete { text.ends_with(&expected) } else {
                 !text.contains("May be missing edges:") && !text.lines().any(|line| line == "Complete.")
                     && text.ends_with("\n\nIndex: no revision write 1")
@@ -78,6 +82,42 @@ fn zit_incomplete_index_text_answers() {
             if result.is_error || !ok || !text.starts_with(prefix) {
                 failures.push(format!("{name}/{state}: {text:?}"));
             }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn zit_incomplete_index_text_answer_with_pending_references() {
+    let rows = [
+        (1, "1 reference waits for resolution"),
+        (2, "2 references wait for resolution"),
+        (1000, "1,000 references wait for resolution"),
+    ];
+    let mut failures = Vec::new();
+    for (count, clause) in rows {
+        let repo = IndexedRepo::new("incomplete-pending", &[("src/lib.rs", SOURCE)]);
+        let store = Store::open_writer(&database_path(repo.root())).unwrap();
+        let reference = UnresolvedReference {
+            from_node_id: "pending-source".into(),
+            reference_name: "missing".into(),
+            reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
+            line: 1,
+            column: 1,
+            file_path: Some("src/lib.rs".into()),
+            language: None,
+            candidates: None,
+            row_id: None,
+        };
+        let references = vec![reference; count];
+        store.write_batch(&StoreBatch { references: &references, ..StoreBatch::default() }).unwrap();
+        store.begin_index_job(1000).unwrap();
+        store.close().unwrap();
+        let result = text_answer(&repo.project(), "search", &json!({"query":"target"}));
+        let text = &result.content[0].text;
+        let expected = format!("\n\nMay be missing edges: {}: {clause}\nIndex: no revision write 1", detail(repo.root()));
+        if result.is_error || !text.ends_with(&expected) {
+            failures.push(format!("{count}: {text:?}; expected ending {expected:?}"));
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
@@ -109,7 +149,7 @@ fn zit_incomplete_index_json_answers() {
                 let completeness = value.get("completeness");
                 let index = value.get("indexState").is_some();
                 let marked = if incomplete {
-                    completeness == Some(&json!({"complete":false,"reasons":[{"kind":"incomplete-index","detail":"the index's last build or sync did not finish"}]}))
+                    completeness == Some(&json!({"complete":false,"reasons":[{"kind":"incomplete-index","detail":detail(repo.root())}]}))
                         && text.find("\"completeness\"").zip(text.find("\"indexState\"")).is_some_and(|(a, b)| a < b) && index
                 } else {
                     completeness.is_none() && index
@@ -143,10 +183,12 @@ fn zit_held_job_empty_blast_carries_incomplete_index() {
         projects: Arc::new(OpenProjects::new(opener, None)),
     };
     let prefix = "blast radius — working tree vs HEAD (depth 2)\n  changed: 0 files in 0 areas, 0 seed symbols\n  impacted: 0 symbols in 0 areas\n\nno indexed dependents outside the changed files themselves";
-    for (held, ending) in [
-        (false, "\n\nIndex: no revision write 1"),
-        (true, "\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 1"),
-    ] {
+    for held in [false, true] {
+        let ending = if held {
+            format!("\n\nMay be missing edges: {}\nIndex: no revision write 1", detail(&repo.root))
+        } else {
+            "\n\nIndex: no revision write 1".to_string()
+        };
         if held {
             Store::open_writer(&database_path(&repo.root)).unwrap().begin_index_job(1000).unwrap();
         }

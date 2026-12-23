@@ -93,11 +93,11 @@ fn one_state_text_with_folder_names_the_folders_revision_before_the_index_lines(
             StateRead::Unsettled { states: vec![incomplete_state("second", 5)] },
             vec![],
             moved(Some("first")),
-            format!("{unsettled}; the index's last build or sync did not finish\nFolder: first\nIndex: second write 5"),
+            format!("{unsettled}; the index's last build or sync did not finish in /repo, and a sync is finishing it\nFolder: first\nIndex: second write 5"),
         ),
     ];
     for (name, outcome, stale, moved, expected) in rows {
         let stale: Vec<String> = stale.into_iter().map(str::to_string).collect();
-        assert_eq!(one_state_text_with_folder(outcome, &stale, moved.as_ref()).content[0].text, expected, "{name}");
+        assert_eq!(one_state_text_with_folder(outcome, &stale, moved.as_ref(), 0).content[0].text, expected, "{name}");
     }
 }

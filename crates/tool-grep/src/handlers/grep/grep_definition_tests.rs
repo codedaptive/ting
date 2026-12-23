@@ -9,7 +9,7 @@ fn grep_definition_is_the_fork_schema_in_property_order() {
     assert_eq!(definition["description"], concat!(
         "Regex search over every file the Ting index has (only the session focus, when the session has one), with each hit grouped under its innermost enclosing ",
         "symbol (function, method, class) and the groups ranked by how many incoming calls, references, imports and ",
-        "inheritance edges they have; a count marked `(N questionable)` includes N calls bound by name only, which ",
+        "inheritance edges they have; a count marked `(N questionable)` includes N edges bound by name only, which ",
         "`strict: true` leaves out. Use it when you need EVERY occurrence of a string or name, not the top ",
         "matches. Hits outside any symbol are listed as module level. Capped at 300 hits; narrow with `in`. ",
         "In a session started with --focus it searches only inside the focus, unless scope: \"repo\"."
@@ -49,7 +49,7 @@ fn grep_definition_is_the_fork_schema_in_property_order() {
     );
     assert_eq!(
         properties["strict"],
-        json!({"type":"boolean", "description":"Leave name-matched (questionable) incoming calls out of the in-edge counts and ranking."})
+        json!({"type":"boolean", "description":"Leave name-matched (questionable) incoming edges out of the in-edge counts and ranking."})
     );
     assert_eq!(
         properties["json"],

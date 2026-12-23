@@ -92,7 +92,7 @@ fn one_state_json_adds_the_state_keys_before_the_objects_last_brace() {
       },
       {
         "kind": "incomplete-index",
-        "detail": "the index's last build or sync did not finish"
+        "detail": "the index's last build or sync did not finish in /repo, and a sync is finishing it"
       }
     ]
   },
@@ -123,7 +123,7 @@ fn one_state_json_adds_the_state_keys_before_the_objects_last_brace() {
     "reasons": [
       {
         "kind": "incomplete-index",
-        "detail": "the index's last build or sync did not finish"
+        "detail": "the index's last build or sync did not finish in /repo, and a sync is finishing it"
       }
     ]
   },

@@ -1,7 +1,4 @@
-//! `IndexedRepo`: a small repository indexed by sync's `index_repo` (with a search sidecar) and the server's
-//! open-project table over it, for the tools' end-to-end tests through `Tool::call`. A test that only reads its
-//! repository takes the one indexed once per test process (`IndexedRepo::shared`).
-
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
@@ -22,15 +19,49 @@ use ::tool_support::project::IndexedProject;
 use ::cli::registry::tool_registry;
 use ::search::search::corpus::SearchWriter;
 
-/// A repository root, indexed, and the server's table over it. Dropping it removes the folder.
+#[allow(dead_code)]
+#[path = "fixture_slot.rs"]
+pub(crate) mod fixture_slot;
+
+use self::fixture_slot::{fixture_slot, FixtureSlot};
+
 pub struct IndexedRepo {
-    pub dir: TempDir,
+    pub dir: Arc<TempDir>,
     pub projects: Arc<OpenProjects>,
+    _slot: Option<FixtureSlot<'static>>,
+}
+
+struct ThreadRepos {
+    repos: Vec<(&'static str, &'static IndexedRepo)>,
+    slot: Option<FixtureSlot<'static>>,
+}
+
+impl Drop for ThreadRepos {
+    fn drop(&mut self) {
+        for (_, repo) in &self.repos {
+            repo.projects.close_all();
+        }
+    }
+}
+
+thread_local! {
+    static THREAD_REPOS: RefCell<ThreadRepos> = const {
+        RefCell::new(ThreadRepos { repos: Vec::new(), slot: None })
+    };
 }
 
 impl IndexedRepo {
-    /// Write `files` (path, text) under a fresh root, index it with one thread, and open the server's table.
     pub fn new(label: &str, files: &[(&str, &str)]) -> IndexedRepo {
+        let slot = fixture_slot();
+        let dir = Self::build(label, files);
+        IndexedRepo {
+            dir: Arc::new(dir),
+            projects: open_projects(),
+            _slot: Some(slot),
+        }
+    }
+
+    fn build(label: &str, files: &[(&str, &str)]) -> TempDir {
         let dir = TempDir::new(&format!("tool-{label}"));
         for (path, text) in files {
             let full = dir.path.join(path);
@@ -48,26 +79,26 @@ impl IndexedRepo {
             index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap();
         assert!(result.success);
         store.close().unwrap();
-        let opener: ProjectOpener = Arc::new(open_indexed_project);
-        let projects = Arc::new(OpenProjects::new(opener, None));
-        IndexedRepo { dir, projects }
+        dir
     }
 
-    /// The repository named `name`, indexed from `files` on the first call in this test process and returned to every
-    /// later call with that name, so a group of tests over the same files indexes them once. Each name always comes
-    /// with the same files: later calls' `files` are not read. Only for tests that never write its files or its store
-    /// and never assert on its open-project table, which collects the state of every test that shares it. It is never
-    /// dropped, so its folder stays in the system temp folder after the process ends.
     pub fn shared(name: &'static str, files: &[(&str, &str)]) -> &'static IndexedRepo {
-        static SHARED: Mutex<BTreeMap<&'static str, &'static OnceLock<IndexedRepo>>> =
-            Mutex::new(BTreeMap::new());
-        // The map lock is held only to find the slot, so groups index their repositories at the same time.
-        let slot: &'static OnceLock<IndexedRepo> = SHARED
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .entry(name)
-            .or_insert_with(|| Box::leak(Box::new(OnceLock::new())));
-        slot.get_or_init(|| IndexedRepo::new(name, files))
+        THREAD_REPOS.with(|held| {
+            let mut held = held.borrow_mut();
+            if let Some((_, repo)) = held.repos.iter().find(|(held_name, _)| *held_name == name) {
+                return *repo;
+            }
+            if held.slot.is_none() {
+                held.slot = Some(fixture_slot());
+            }
+            let repo: &'static IndexedRepo = Box::leak(Box::new(IndexedRepo {
+                dir: shared_dir(name, files),
+                projects: open_projects(),
+                _slot: None,
+            }));
+            held.repos.push((name, repo));
+            repo
+        })
     }
 
     /// The repository root.
@@ -107,4 +138,22 @@ impl IndexedRepo {
         assert!(!result.is_error, "{}", result.content[0].text);
         result.content[0].text.clone()
     }
+}
+
+fn open_projects() -> Arc<OpenProjects> {
+    let opener: ProjectOpener = Arc::new(open_indexed_project);
+    Arc::new(OpenProjects::new(opener, None))
+}
+
+fn shared_dir(name: &'static str, files: &[(&str, &str)]) -> Arc<TempDir> {
+    static SHARED: Mutex<BTreeMap<&'static str, &'static OnceLock<Arc<TempDir>>>> =
+        Mutex::new(BTreeMap::new());
+    let built: &'static OnceLock<Arc<TempDir>> = SHARED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .entry(name)
+        .or_insert_with(|| Box::leak(Box::new(OnceLock::new())));
+    built
+        .get_or_init(|| Arc::new(IndexedRepo::build(name, files)))
+        .clone()
 }

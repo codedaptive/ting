@@ -10,6 +10,7 @@ pub mod dispatch_reachable;
 pub mod index_state_json;
 pub mod index_state_line;
 mod layer_folder;
+mod name_list;
 pub mod nodes_completeness;
 pub mod not_found_completeness;
 pub mod not_indexed_counts;
@@ -22,6 +23,7 @@ pub mod stale_file_lines;
 pub mod stale_files;
 pub mod state_completeness;
 pub mod stored_not_indexed_counts;
+pub mod unresolved_names;
 pub mod unsettled_completeness;
 pub mod unsettled_json;
 pub mod unsettled_state_completeness;
@@ -36,7 +38,7 @@ pub use completeness_reason::CompletenessReason;
 pub use dispatch_reachable::dispatch_reachable;
 pub use index_state_json::index_state_json;
 pub use index_state_line::index_state_line;
-pub(crate) use layer_folder::layer_folder;
+pub use layer_folder::layer_folder;
 pub use nodes_completeness::nodes_completeness;
 pub use not_found_completeness::not_found_completeness;
 pub use not_indexed_counts::NotIndexedCounts;
@@ -48,6 +50,7 @@ pub use stale_file_lines::stale_file_lines;
 pub use stale_files::stale_files;
 pub use state_completeness::state_completeness;
 pub use stored_not_indexed_counts::stored_not_indexed_counts;
+pub use unresolved_names::unresolved_names;
 pub use unsettled_completeness::unsettled_completeness;
 pub use unsettled_json::unsettled_json;
 pub use unsettled_state_completeness::unsettled_state_completeness;
@@ -56,8 +59,6 @@ pub use unheld_paths::unheld_paths;
 pub use used_records::used_records;
 #[cfg(test)]
 mod completeness_add_tests;
-#[cfg(test)]
-mod completeness_add_state_tests;
 #[cfg(test)]
 mod completeness_is_complete_tests;
 #[cfg(test)]
@@ -73,6 +74,8 @@ mod index_state_line_tests;
 #[cfg(test)]
 mod layer_folder_tests;
 #[cfg(test)]
+mod name_list_tests;
+#[cfg(test)]
 mod not_indexed_counts_add_tests;
 #[cfg(test)]
 mod reason_details_tests;
@@ -85,9 +88,9 @@ mod stale_block_tests;
 #[cfg(test)]
 mod stale_file_lines_tests;
 #[cfg(test)]
-mod state_completeness_tests;
-#[cfg(test)]
 mod stored_not_indexed_counts_tests;
+#[cfg(test)]
+mod unresolved_names_tests;
 #[cfg(test)]
 mod unsettled_completeness_tests;
 #[cfg(test)]
@@ -96,3 +99,33 @@ mod unsettled_json_tests;
 mod unsettled_state_completeness_tests;
 #[cfg(test)]
 mod unsettled_text_tests;
+mod completeness_add_state_waiting;
+#[cfg(test)]
+mod completeness_add_state_waiting_tests;
+mod incomplete_index_detail;
+pub use incomplete_index_detail::incomplete_index_detail;
+#[cfg(test)]
+mod incomplete_index_detail_tests;
+mod state_completeness_waiting;
+pub use state_completeness_waiting::state_completeness_waiting;
+#[cfg(test)]
+mod state_completeness_waiting_tests;
+mod unsettled_text_waiting;
+pub use unsettled_text_waiting::unsettled_text_waiting;
+#[cfg(test)]
+mod unsettled_text_waiting_tests;
+mod unsettled_json_waiting;
+pub use unsettled_json_waiting::unsettled_json_waiting;
+#[cfg(test)]
+mod unsettled_json_waiting_tests;
+mod counted_value;
+mod read_one_state_counted;
+mod split_counted;
+mod waiting_count;
+#[cfg(test)]
+mod waiting_count_tests;
+
+pub(crate) use counted_value::counted_value;
+pub use read_one_state_counted::read_one_state_counted;
+pub(crate) use split_counted::split_counted;
+pub(crate) use waiting_count::waiting_count;
