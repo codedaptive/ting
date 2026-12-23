@@ -20,9 +20,9 @@ row=$(awk -F '\t' -v shape="$shape" '!/^#/ && $1 == shape {print $2, $3}' "$PARI
 [ -n "$row" ] || { echo "unknown shape: $shape" >&2; exit 2; }
 set -- $row
 layout=$1; shift
-levels=$#; last=$((levels - 1))
+label=$#; last=$((label - 1))
 mkdir -p "$(dirname "$out")" && mkdir "$out" || exit 1
-fact corpus "$corpus"; fact shape "$shape"; fact layout "$layout"; fact levels "$levels"
+fact corpus "$corpus"; fact shape "$shape"; fact layout "$layout"; fact shape_levels "$label"
 
 broke() {
   fact broke "$stage: $1"
@@ -61,7 +61,19 @@ sparse() {
 }
 
 attach_level() {
-  tool cli "$1" project register "$1" --base "$2"
+  if [ -z "$attach" ]; then
+    answer=$(tool cli "$1" project register "$1" --base "$2") || return 1
+    case "$answer" in
+      *'chain comes from version control'*) attach=vcs-parent ;;
+      *) attach=register-base ;;
+    esac
+    fact attach "$attach"
+    [ "$attach" = vcs-parent ] || return 0
+  fi
+  case "$attach" in
+    vcs-parent) git -C "$clone" config "branch.lineage-$3.ccvcslibParent" "lineage-$4" ;;
+    *) tool cli "$1" project register "$1" --base "$2" ;;
+  esac
 }
 
 ready() {
@@ -79,7 +91,7 @@ make_levels() {
     sparse "$deep" || broke 'sparse checkout'
     add_symbol "$deep" "$k" "parityLineage$((k - 1))() + 1" || broke 'commit symbol'
     since=$(date +%s)
-    attach_level "$deep" "$parent" || broke 'attach'
+    attach_level "$deep" "$parent" "$name" "$branch" || broke 'attach'
     wait_until 900 ready "$k" || broke 'not ready after 900 seconds'
     fact "seconds_$stage" "$(( $(date +%s) - since ))"
     parent=$deep; branch=$name
@@ -122,6 +134,19 @@ compare() {
   fact seconds_cases "$(( $(date +%s) - since ))"
 }
 
+read_depth() {
+  stage=depth
+  tool cli "$deep" status -j >"$out/status-depth.json" || broke "status exit $?"
+  if depth=$(node "$PARITY_DIR/scenarios/lineage/index_state_depth.mjs" "$out/status-depth.json"); then
+    fact depth_read index-state; fact levels "$depth"
+    [ "$depth" = "$label" ] || broke "depth $depth, shape says $label"
+  elif [ "$label" -gt 8 ]; then
+    depth=$label; fact depth_read guidance; fact levels "$depth"
+  else
+    broke 'status -j has no indexState list'
+  fi
+}
+
 size() {
   key=$1; shift
   find "$@" -type f -exec stat "$stat_flag" "$stat_fmt" {} + >"$run_dir/home/bytes" || broke "size $key"
@@ -130,6 +155,7 @@ size() {
 
 run() {
   stage=setup
+  attach=
   side_env "$run_dir"
   require_tool
   own_run "$run_dir" clone levels expected
@@ -145,7 +171,8 @@ run() {
   time_stage clone make_clone
   time_stage develop_index tool index "$clone"
   make_levels "$@"
-  if [ "$levels" -gt 8 ]; then guidance; else compare; fi
+  read_depth
+  if [ "$depth" -gt 8 ]; then guidance; else compare; fi
   stage=sizes
   case $(uname) in Darwin) stat_flag=-f; stat_fmt=%z ;; *) stat_flag=-c; stat_fmt=%s ;; esac
   size clone "$clone"
