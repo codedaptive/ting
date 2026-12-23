@@ -8,7 +8,7 @@ use crate::database::layered::EdgeWrites;
 impl EdgeWrites for LayeredStore {
     fn delete_edges_by_key(&self, keys: &[EdgeKey]) -> Result<usize, StoreError> {
         self.write_patching_shadow(Default::default(), Default::default(), |rows, shadow| {
-            delete_merged_edges(rows, &*self.base, shadow, keys)
+            Ok(delete_merged_edges(rows, &*self.base, shadow, keys, None)?.value)
         })
     }
 

@@ -4,7 +4,6 @@ use std::collections::{BTreeSet, HashSet};
 use ::shared::{Language, UnresolvedReference};
 
 use super::copy_base_references::copy_base_references;
-use super::delete_merged_edges::delete_merged_edges;
 use super::hide_base_reference::hide_base_reference;
 use super::layered_store::LayeredStore;
 use super::shadowed_reads::ShadowedReads;
@@ -15,7 +14,6 @@ use crate::database::layered::ReferenceWrites;
 use crate::database::writes::StopOutcome;
 use crate::database::writes::parked_values::parked_values;
 use crate::database::writes::reference_key_rows::reference_key_rows;
-use crate::database::writes::reference_values::reference_values;
 use crate::database::writes::requeue_parked_rows::requeue_parked_rows;
 use crate::database::writes::requeue_parked_rows_by_language::requeue_parked_rows_by_language;
 use crate::reference_tail::reference_name_tail;
@@ -103,13 +101,7 @@ impl ReferenceWrites for LayeredStore {
         if shared::stop_requested(stop) {
             return Ok(StopOutcome { value: 0, stopped: true });
         }
-        self.write_patching_shadow(Default::default(), Default::default(), |rows, shadow| {
-            let removed = delete_merged_edges(rows, &*self.base, shadow, edge_keys)?;
-            for reference in references {
-                rows.insert("unresolved_refs", reference_values(reference)?).map_err(StoreError::Kit)?;
-            }
-            Ok(StopOutcome { value: removed, stopped: false })
-        })
+        self.layered_replace_edges_by_key_with_references(edge_keys, references, stop)
     }
 }
 

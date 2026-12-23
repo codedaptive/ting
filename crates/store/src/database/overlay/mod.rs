@@ -130,6 +130,7 @@ mod layered_page;
 mod layered_park_references;
 mod layered_parsed_file_counts;
 mod layered_persist_resolve_batch;
+mod layered_persist_resolve_batch_with_stop;
 mod layered_read_one_state;
 mod layered_prune_name_segment_vocab;
 pub(in crate::database) mod layered_row_ids;
@@ -141,6 +142,7 @@ mod layered_reference_writes;
 mod layered_requeue_retryable_parked;
 pub(super) mod retryable_candidate;
 mod retryable_eligible_ids;
+mod layered_replace_edges_by_key_with_references;
 mod layered_replace_edges_with_references;
 mod layered_replace_synthesized;
 mod layered_failed_references_in_files_unpaired;
@@ -355,6 +357,8 @@ mod layered_page_tests;
 mod layered_park_references_tests;
 #[cfg(test)]
 mod layered_persist_resolve_batch_tests;
+#[cfg(test)]
+mod layered_persist_resolve_batch_with_stop_tests;
 #[cfg(test)]
 mod layered_read_one_state_tests;
 #[cfg(test)]

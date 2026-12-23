@@ -22,6 +22,10 @@ pub(super) mod park_references_by_key;
 pub(super) mod parked_values;
 pub(super) mod parked_tail;
 pub(super) mod persist_resolve_batch;
+pub(super) mod persist_resolve_batch_with_stop;
+pub(super) mod with_stop_rollback;
+#[cfg(test)]
+mod with_stop_rollback_tests;
 pub(super) mod reference_ids_in;
 pub(super) mod reference_key_rows;
 pub(super) mod reference_values;
