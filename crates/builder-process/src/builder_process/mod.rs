@@ -7,6 +7,7 @@ mod builder_client_catch_up_layer_in;
 mod builder_client_catch_up_start_in;
 mod builder_client_caught_up;
 mod builder_client_caught_up_in;
+mod builder_client_check_freshness_in;
 mod builder_client_clean_up_queue;
 mod builder_client_drop;
 mod builder_client_ensure;
@@ -93,7 +94,19 @@ mod read_builder;
 mod read_lines;
 mod record_outcome;
 mod resend_asks;
+mod build;
+mod cold_build;
+mod pipe_reservations;
+mod pipe_reservations_worker_reservations;
+#[cfg(test)]
+mod pipe_reservations_tests;
 mod run_builder;
+mod run_worker;
+#[cfg(test)]
+mod run_worker_tests;
+mod run_worker_with;
+mod serve;
+mod worker_hooks;
 mod running_builder;
 mod schedule_restart;
 #[cfg(unix)]
@@ -119,6 +132,9 @@ pub use builder_client_timings::BuilderClientTimings;
 pub use builder_process_options::BuilderProcessOptions;
 pub use layer_readiness::LayerReadiness;
 pub use run_builder::run_builder;
+pub use run_worker::run_worker;
+pub use run_worker_with::run_worker_with;
+pub use worker_hooks::WorkerHooks;
 pub use stop_stale_builder::stop_stale_builder;
 #[cfg(any(test, feature = "test-support"))]
 pub mod stand_in_builder;
@@ -136,6 +152,8 @@ mod builder_client_caught_up_tests;
 mod builder_client_caught_up_in_tests;
 #[cfg(test)]
 mod builder_client_clean_up_queue_tests;
+#[cfg(test)]
+mod builder_client_check_freshness_in_tests;
 #[cfg(test)]
 mod builder_client_drop_tests;
 #[cfg(test)]

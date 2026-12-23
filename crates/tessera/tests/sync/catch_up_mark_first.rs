@@ -1,0 +1,85 @@
+// codechi:test zit
+use ::index::overlay::{build_overlay, catch_up_overlay, overlay_currency_of, sync_base, OverlayCurrency, OverlayError, LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
+use ::index::{index_repo, NoSearchSink, INDEXED_DIRTY_PATHS_KEY};
+use ::repo_state::{GitVcs, Revision};
+use ::store::{location::database_path, IndexCompletion, LayeredStore, Store};
+use rusqlite::OptionalExtension;
+
+use crate::support::{git, options, temp_tree, write};
+
+#[test]
+fn zit_catch_up_repin_writes_the_incomplete_mark_in_the_same_write() {
+    let mut failed = Vec::new();
+    for (name, trigger, error) in [
+        ("cut-at-mark", "CREATE TRIGGER test_cut_mark BEFORE INSERT ON project_metadata WHEN NEW.key = 'index_incomplete' BEGIN SELECT RAISE(FAIL, 'cut at mark'); END;", "cut at mark"),
+        ("cut-at-first-row", "CREATE TRIGGER test_cut_row BEFORE INSERT ON nodes BEGIN SELECT RAISE(FAIL, 'cut at first row'); END;", "cut at first row"),
+    ] {
+        if std::panic::catch_unwind(|| catch_up_cut(name, trigger, error)).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
+    let tree = temp_tree(name);
+    let root = tree.root.join("base");
+    write(&root, "file.rs", "pub fn original() {}\n");
+    git(&root, &["init", "-q"]);
+    git(&root, &["add", "."]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    let worktree = tree.root.join("worktree");
+    git(&root, &["worktree", "add", "-q", "--detach", worktree.to_str().unwrap()]);
+    let base_db = database_path(&root);
+    let layer_db = database_path(&worktree);
+    std::fs::create_dir_all(base_db.parent().unwrap()).unwrap();
+    std::fs::create_dir_all(layer_db.parent().unwrap()).unwrap();
+    let vcs = GitVcs::default();
+    let base = Store::open_writer(&base_db).unwrap();
+    assert!(index_repo(&root, &base, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    let old_revision = base.content_revision().unwrap();
+    let commit = Revision(git(&root, &["rev-parse", "HEAD"]));
+    let layer = LayeredStore::create(&layer_db, Box::new(Store::open_reader(&base_db).unwrap())).unwrap();
+    let (layer, build) = build_overlay(layer, old_revision, &vcs, &worktree, &commit, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(build.success);
+    assert!(layer.own_metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().is_some());
+    assert!(layer.own_metadata(LAYER_SCOPE_DIGEST_KEY).unwrap().is_some_and(|digest| !digest.is_empty()));
+    drop(layer);
+
+    write(&root, "file.rs", "pub fn changed() {}\n");
+    git(&root, &["add", "file.rs"]);
+    git(&root, &["commit", "-q", "-m", "move base"]);
+    assert!(sync_base(&root, &base, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap().success);
+    assert_ne!(base.content_revision().unwrap(), old_revision);
+
+    let raw = rusqlite::Connection::open(&layer_db).unwrap();
+    let metadata = |key: &str| -> Option<String> {
+        raw.query_row("SELECT value FROM project_metadata WHERE key = ?1", [key], |row| row.get(0)).optional().unwrap()
+    };
+    let old_pin = metadata("base_content_revision");
+    let old_build = metadata(OVERLAY_BUILD_KEY);
+    assert_eq!(old_pin.as_deref(), Some(old_revision.to_string().as_str()));
+    assert_ne!(old_build.as_deref(), Some("1"));
+    raw.execute_batch(trigger).unwrap();
+
+    let result = catch_up_overlay(&layer_db, Box::new(Store::open_reader(&base_db).unwrap()), &vcs, &worktree, false, &options(&vcs), &mut |_| {}, None);
+    let error = match result {
+        Err(OverlayError::Store(error)) => error,
+        Err(error) => panic!("{name}: unexpected error: {error:?}"),
+        Ok(_) => panic!("{name}: expected store error"),
+    };
+    assert!(format!("{error:?}").contains(expected_error), "{name}: {error:?}");
+    let layer = LayeredStore::open_reader(&layer_db, Box::new(Store::open_reader(&base_db).unwrap())).unwrap();
+    if name == "cut-at-mark" {
+        assert_eq!(
+            (metadata("base_content_revision"), metadata(OVERLAY_BUILD_KEY).as_deref() == Some("1"), overlay_currency_of(&layer).unwrap()),
+            (old_pin, false, OverlayCurrency::Stale),
+            "{name}"
+        );
+    } else {
+        assert_eq!(layer.own_metadata("base_content_revision").unwrap(), Some(base.content_revision().unwrap().to_string()), "{name}");
+        assert_eq!(layer.own_completion().unwrap(), IndexCompletion::Incomplete, "{name}");
+        assert_eq!(layer.own_metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"), "{name}");
+        assert_eq!(overlay_currency_of(&layer).unwrap(), OverlayCurrency::Marked, "{name}");
+    }
+}

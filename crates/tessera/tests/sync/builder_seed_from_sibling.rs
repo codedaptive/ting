@@ -11,7 +11,7 @@ use ::builder::registry::{registered_project_of, PROJECT_FLAG_SEEDED};
 use ::builder::seed::{seed_from_sibling, SeedError};
 
 use crate::builder_service_support::{in_process, in_process_with, options, JobLines};
-use crate::support::{git, temp_tree, write, TempTree};
+use crate::support::{git, index_folder_content, temp_tree, write, TempTree};
 use crate::test_child::TestChild;
 
 fn worktrees(name: &str) -> (TempTree, PathBuf, PathBuf) {
@@ -808,9 +808,9 @@ fn rit_s124_seed_rejects_indexed_target_without_changing_any_target_files() {
     }
     let dir = index_dir(&target);
     std::fs::write(dir.join("foreign"), b"foreign").unwrap();
-    let before = snapshot(&dir);
+    let before = index_folder_content(&dir);
     assert_eq!(seed_from_sibling(&target, &source, None, None), Err(SeedError::TargetTaken(target.clone())));
-    assert_eq!(snapshot(&dir), before);
+    assert_eq!(index_folder_content(&dir), before);
 }
 
 #[test]

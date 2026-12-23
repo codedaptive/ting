@@ -7,6 +7,7 @@ use store::Store;
 
 use super::clean_up_seed_files::clean_up_seed_files;
 use super::fenced_snapshot::fenced_snapshot;
+use super::fill_staged_search_counts::fill_staged_search_counts;
 use super::install_seed::install_seed;
 use super::random_bytes::random_bytes;
 use super::remove_dead_staging::remove_dead_staging;
@@ -57,6 +58,7 @@ pub(crate) fn seed_until_cancelled(
         dir,
         gitignore: None,
         wal: None,
+        counts_filled: None,
         staged_search: Vec::new(),
         installed_search: Vec::new(),
         cleaned: false,
@@ -89,6 +91,8 @@ fn copy_and_install(
     files.gitignore = write_target_gitignore(&files.dir)?;
     let (method, staged_search) = fenced_snapshot(source, folder, source_db, &files.staged, source_store, check)?;
     files.staged_search = staged_search;
+    check()?;
+    files.counts_filled = fill_staged_search_counts(&files.staged)?;
     check()?;
     let nonce = install_seed(files, folder)?;
     Ok(SeedResult { method, nonce })

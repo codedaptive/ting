@@ -7,9 +7,7 @@ use super::begin_open::begin_open;
 use super::early_watch::EarlyWatch;
 use super::install::install;
 use super::open_catch_up_owed::open_catch_up_owed;
-use super::replace_index::replace_index;
 use super::prior_build::prior_build;
-use super::discard_marked::discard_marked;
 use super::fail_if_gone::fail_if_gone;
 use super::fail_open::fail_open;
 use super::request_layer_build::request_layer_build;
@@ -23,7 +21,7 @@ use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path_in;
 use ::watch_sync::classify_store_error;
-use crate::registry::{drop_marker, project_layer_of, ProjectKind};
+use crate::registry::{project_layer_of, ProjectKind};
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn open_job(
@@ -39,11 +37,6 @@ pub(super) fn open_job(
     let db_path = database_path_in(path, index_folder(folder).as_deref());
     let dir = &shared.options.state_dir;
     let layer = project_layer_of(dir, path);
-    if layer.as_ref().is_some_and(|layer| layer.kind == ProjectKind::Index)
-        && std::fs::read_to_string(drop_marker(dir, path)).ok().as_deref() == Some(folder.unwrap_or_default())
-    {
-        return replace_index(shared, &key);
-    }
     let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
     let overlay = layer.is_some();
     let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
@@ -93,9 +86,7 @@ pub(super) fn open_job(
     }
     let early = EarlyWatch::start(shared, &key, generation);
     let opened = match &layer {
-        Some(layer) => discard_marked(&shared.options.state_dir, path, folder)
-            .map_err(|error| WatchSyncError::Failed(error.to_string()))
-            .and_then(|()| layer_catch_up(shared, path, folder, layer, false, cancel, deadline_ms)),
+        Some(layer) => layer_catch_up(shared, path, folder, layer, false, cancel, deadline_ms),
         None => open_index_writer(&db_path, shared.options.timing.store_busy_timeout)
             .map(|store| (store, None))
             .map_err(|e| classify_store_error(&e)),

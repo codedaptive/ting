@@ -10,6 +10,7 @@ mod integration {
     fn zit_places_start_after_assignment_and_count_only_waiting_jobs() {
         let (shared, _recorded) = idle_shared("queue-places-due");
         let mut state = shared.lock();
+        state.queue.set_layer_jobs(1);
         let job = state.queue.enqueue(JobKind::Seed, "/seed", None, &[]).unwrap();
         state.progress_requests.insert(job.clone(), vec![8]);
         let rebuild = state.queue.enqueue(JobKind::ColdBuild, "/seed", Some("alt"), &[]).unwrap();

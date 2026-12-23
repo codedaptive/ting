@@ -1,24 +1,8 @@
-//! Lead allowance: a bridge allowed past 150 lines because it only
-//! declares and re-exports this folder's files and their tests (small-files rule 3); maintenance files keep their
-//! own folder.
-//! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
-//! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
-//! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`), `BuilderFreshness` and, while an `init` or
-//! `index` build runs, its `BuildProgress`; the `seedWorktree`
-//! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`, the `syncPaths` request a
-//! `PathsSync` (its `RefusedPath`s carry a `RefusalReason`), the `catchUpLayer` request a `CatchUpOutcome`, the
-//! `register` request the registry's `RegisteredProject`, the `init` request an `InitAnswer`, the `index` request a
-//! `BuildAnswer`, and the `sync` request a `SyncAnswer` beside its file count; `format_job_line` writes its job-log
-//! lines.
-//! `REBUILD_IN_PROGRESS_MESSAGE` is the `seedWorktree`, `init` and `removeIndex` failure for a root another
-//! process's rebuild holds.
-//! `open_layer_base` opens a layer's base read-only and `read_layer_currency` (`read_layer_currency_in` for a named
-//! index folder) reads whether a layer root's overlay is current, for readers that must not answer from a stale layer.
-//! Holds, jobs and their lock files are kept per root and index folder (SPEC rule 39); `BuilderService::freshness_in`
-//! and `seed_worktree_in` name the folder in process. State, jobs, threads, watchers and search writers
-//! stay private.
-
 mod admit_cold_build;
+#[cfg(test)]
+mod cold_reservation_book_fit_tests;
+#[cfg(test)]
+mod cold_reservation_book_release_tests;
 mod asked_key;
 #[cfg(test)]
 mod asked_key_tests;
@@ -38,16 +22,18 @@ mod panic_message;
 mod queued_job;
 mod under_way_end;
 mod builder_freshness;
+mod watch_kind;
 mod builder_push;
 mod builder_reply;
 mod builder_request;
 mod builder_request_from_line;
 mod builder_request_id;
 mod builder_service;
-mod builder_service_deadline_exit;
+mod builder_service_cold_reserved_bytes;
 mod builder_service_drop;
 mod builder_service_freshness;
 mod builder_service_freshness_in;
+mod builder_service_watch_kind_in;
 mod builder_service_handle;
 mod builder_service_options;
 mod builder_service_queue_state;
@@ -79,10 +65,15 @@ mod catch_up_start;
 mod caught_up;
 mod check_catch_up;
 mod clean_up_queue;
+mod check_freshness_of;
 mod claim_init_root;
 mod close_held_root;
 mod close_released_store;
 mod cold_init;
+mod cold_reservation_book;
+mod cold_reservation_book_fit;
+mod cold_reservation_book_release;
+mod cold_reservation_book_total;
 mod cold_start;
 mod copied_answer;
 mod decide_cold_start;
@@ -106,15 +97,17 @@ mod ensure_root;
 mod failed_over;
 #[cfg(test)]
 mod failed_over_tests;
-mod settled_pin;
+mod settled_chain;
 mod finish_job;
 mod format_job_line;
 mod freshness_of;
+mod freshness_check;
 mod guard_paths;
 mod handle_request;
 mod hold;
 mod hold_indexed;
 mod hold_key;
+mod hold_watch_kind;
 mod hold_key_of;
 mod hold_phase;
 mod hold_result;
@@ -128,7 +121,10 @@ mod init_root;
 mod check_deadlines;
 mod cut_short_faults;
 mod deadline_action;
+mod builder_service_deadline_exit;
 mod deadline_tick;
+#[cfg(test)]
+mod deadline_tick_tests;
 mod deadline_verdict;
 mod finish_action;
 mod finish_route;
@@ -141,12 +137,14 @@ mod stop_message;
 mod job_event;
 mod job_outcome;
 mod join_runners;
+mod job_cold_reservation;
 mod job_start;
 mod kind_name;
 mod layer_catch_up;
 mod layer_finished;
 #[cfg(test)]
 mod layer_finished_tests;
+mod layer_settled;
 mod layer_state;
 mod layer_state_of;
 #[cfg(test)]
@@ -166,7 +164,6 @@ mod open_index_writer;
 mod begin_open;
 mod install;
 mod prior_build;
-mod replace_index;
 mod open_job;
 mod open_catch_up_owed;
 mod early_watch;
@@ -178,6 +175,9 @@ mod fail_if_gone;
 mod open_layer_base;
 mod overlay_over_clone;
 mod paths_sync;
+mod poll_deadlines;
+#[cfg(test)]
+mod poll_deadlines_tests;
 mod poll_holds;
 mod poll_tick;
 mod progress_thinning;
@@ -216,12 +216,8 @@ mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;
 mod register_root;
-mod cancel_index_jobs;
-mod cancelled_by_overlay;
 #[cfg(test)]
-mod cancelled_by_overlay_tests;
-#[cfg(test)]
-mod cancel_index_jobs_tests;
+mod register_root_tests;
 mod request_base;
 #[cfg(test)]
 mod request_base_tests;
@@ -232,8 +228,6 @@ mod wait_for_bases;
 mod wait_for_bases_tests;
 mod base_wait;
 mod wait_on_base;
-mod discard_cancelled;
-mod discard_marked;
 mod retire;
 #[cfg(test)]
 mod request_layer_build_tests;
@@ -242,8 +236,6 @@ mod release_every_hold;
 mod release_hold;
 mod release_root;
 mod remove_index_root;
-#[cfg(test)]
-mod remove_index_root_tests;
 mod ready_root;
 mod root_initialized;
 mod root_key;
@@ -281,12 +273,21 @@ mod sibling_copy_source;
 mod sibling_copy_source_tests;
 mod service_state;
 mod state_guard;
+mod service_shared_new;
+mod service_shared_lock;
+mod service_shared_wait;
+mod service_shared_notify;
+mod service_shared_log;
+mod service_shared_job_line;
 mod service_shared_publish_status;
 mod service_shared_status_view;
 mod service_shared_try_lock_state;
 mod service_shared_wait_for_change;
 mod state_guard_deref;
 mod state_guard_deref_mut;
+mod state_guard_new;
+mod state_guard_publish;
+mod state_guard_with_unlocked;
 mod state_guard_drop;
 mod status_view;
 mod status_view_layer_state;
@@ -295,6 +296,7 @@ mod status_view_queue_place;
 #[cfg(test)]
 mod status_view_tests;
 mod start_hold_watch;
+mod start_lineage_watch;
 mod stop_watch;
 mod sync_hold;
 mod sync_hold_of;
@@ -310,7 +312,72 @@ mod sync_answer;
 mod sync_answer_from;
 mod take_writer_in;
 mod unbuilt_directory;
+mod index_result_from;
+#[cfg(test)]
+mod index_result_from_tests;
+mod unbounded_reservations;
+#[cfg(test)]
+mod unbounded_reservations_tests;
+mod worker_built;
+#[cfg(test)]
+mod worker_built_tests;
+mod worker_built_from;
+#[cfg(test)]
+mod worker_built_from_tests;
+mod build_failure;
+mod build_failure_from;
+mod build_failure_of;
+#[cfg(test)]
+mod build_failure_of_tests;
+mod cold_build_options;
+#[cfg(test)]
+mod cold_build_options_tests;
+pub use build_failure::BuildFailure;
+pub use build_failure_of::build_failure_of;
+pub use cold_build_options::cold_build_options;
+pub use panic_message::panic_message;
+mod reservation;
+mod reservation_drop;
+mod drive_worker;
+#[cfg(test)]
+mod drive_worker_tests;
+mod worker;
+mod worker_drop;
+mod run_in_worker;
+mod spawn_worker;
+mod worker_command;
+mod worker_job;
+#[cfg(test)]
+mod worker_job_tests;
+mod worker_message;
+#[cfg(test)]
+mod worker_message_tests;
+mod worker_outcome;
+#[cfg(test)]
+mod worker_outcome_tests;
+mod worker_request;
+#[cfg(test)]
+mod worker_request_tests;
+mod worker_reservations;
+#[cfg(any(test, feature = "test-support"))]
+mod worker_reservations_contract;
+#[cfg(any(test, feature = "test-support"))]
+pub use worker_reservations_contract::check_reservations_contract;
+#[cfg(test)]
+mod worker_reservations_tests;
+
+pub use unbounded_reservations::UnboundedReservations;
+pub use worker_built::WorkerBuilt;
+pub use worker_command::WorkerCommand;
+pub use worker_job::WorkerJob;
+pub use worker_message::WorkerMessage;
+pub use worker_outcome::WorkerOutcome;
+pub use worker_request::WorkerRequest;
+pub use worker_reservations::WorkerReservations;
+
 pub use builder_freshness::BuilderFreshness;
+pub use freshness_check::FreshnessCheck;
+pub use watch_kind::WatchKind;
 pub use build_answer::BuildAnswer;
 pub use build_progress::BuildProgress;
 pub use builder_push::BuilderPush;
@@ -382,6 +449,12 @@ mod builder_request_from_line_tests;
 #[cfg(test)]
 mod builder_request_id_tests;
 #[cfg(test)]
+mod check_freshness_of_tests;
+#[cfg(test)]
+mod freshness_check_tests;
+#[cfg(test)]
+mod hold_watch_kind_tests;
+#[cfg(test)]
 mod builder_service_await_teardown_tests;
 #[cfg(test)]
 mod builder_service_freshness_in_tests;
@@ -395,8 +468,6 @@ mod builder_service_seed_worktree_in_tests;
 mod builder_service_queue_state_tests;
 #[cfg(test)]
 mod builder_service_serve_tests;
-#[cfg(test)]
-mod builder_service_start_tests;
 #[cfg(test)]
 mod builder_service_stop_tests;
 #[cfg(test)]
@@ -495,6 +566,8 @@ mod lock_unavailable_tests;
 mod nearest_source_tests;
 #[cfg(test)]
 mod open_index_writer_tests;
+#[cfg(test)]
+mod install_tests;
 #[cfg(test)]
 mod open_job_tests;
 #[cfg(test)]

@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use ::builder::seed::seed_from_sibling;
+use ::index::index_repo_with_memory;
 use ::index::overlay::{fold_in, sync_base};
 use ::index::project_index::open_hold_search;
 use ::index::{index_repo, sync_repo, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, INDEXED_AT_COMMIT_KEY};
@@ -194,7 +195,7 @@ fn zit_a_resumed_cold_builds_rows_are_searchable_after_its_resume() {
     let mut search = SearchWriter::open(&db).unwrap();
     let interrupted = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         store.with_cold_build(|store| {
-            index_repo(&root, store, &options, &mut search, &mut interrupt_after_first_write, None)
+            index_repo_with_memory(&root, store, &options, &mut search, &mut interrupt_after_first_write, None, 0)
         })
     }));
     assert!(interrupted.is_err());

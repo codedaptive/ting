@@ -6,6 +6,7 @@ use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::pre_install_replay::PreInstallReplay;
 use super::service_shared::ServiceShared;
+use super::start_lineage_watch::check_lineage_freshness;
 use super::stop_watch::stop_watch;
 use crate::folder::mark_writer_ready_in;
 use crate::JobKind;
@@ -30,10 +31,14 @@ pub(super) fn install(
     if open && queued.is_ok() {
         state.failed_builds.remove(key);
     }
+    let mut has_lineage = false;
     if let Some(hold) = state.hold_mut(key, generation) {
         hold.owner = true;
         hold.store = Some(store);
         hold.watch = if stopping { None } else { watch.take() };
+        hold.watch_kind = Some(early.kind);
+        hold.lineage = if stopping { None } else { early.lineage.take() };
+        has_lineage = hold.lineage.is_some();
         hold.phase = HoldPhase::Held;
         hold.caught_up = !catch_up;
         hold.catch_up_owed = catch_up && queued.is_err();
@@ -51,6 +56,9 @@ pub(super) fn install(
     });
     drop(state);
     if open && !catch_up {
+        if has_lineage {
+            check_lineage_freshness(shared, key);
+        }
         if let Err(e) = mark_writer_ready_in(Path::new(root), folder) {
             shared.log(&format!("could not mark the writer of {root} ready: {e}"));
         }

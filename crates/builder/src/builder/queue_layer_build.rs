@@ -6,14 +6,13 @@ use super::service_shared::ServiceShared;
 use crate::JobKind;
 
 pub(super) fn queue_layer_build(shared: &ServiceShared, root: &Path, key: &HoldKey) -> bool {
-    let dir = &shared.options.state_dir;
-    let finished = super::layer_finished::layer_finished(dir, root, key.folder.as_deref());
+    let settled = super::layer_settled::layer_settled(&shared.options.state_dir, root, key.folder.as_deref());
     let mut state = shared.lock();
     let mut current = key.clone();
     while let Some(base) = state.base_requests.remove(&current) {
         current = base;
     }
-    if finished && !state.layer_failures.contains_key(key) {
+    if settled && !state.layer_failures.contains_key(key) {
         return false;
     }
     let queued = state.queue.find_queued(|job| {

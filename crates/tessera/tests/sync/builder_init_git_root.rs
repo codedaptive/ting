@@ -1,7 +1,5 @@
 // codechi:test rit
-//! A builder cold build of a git root supports a registered worktree overlay.
 
-use ::builder::registry::ProjectKind;
 use ::builder::{EnsureOutcome, InitAnswer};
 use ::index::INDEXED_AT_COMMIT_KEY;
 use ::store::location::database_path;
@@ -55,8 +53,7 @@ fn zit_init_and_index_record_git_head_for_worktree_overlay() {
     let worktree = std::fs::canonicalize(tree.root.join("worktree")).unwrap();
     write(&worktree, "worktree.rs", "pub fn worktree_only_marker() {}\n");
     let worktree_root = worktree.to_str().unwrap();
-    let record = client.register(worktree_root, root, ProjectKind::Overlay).unwrap();
-    assert_eq!(record.root, worktree_root);
+    crate::zit_register_no_wait::set_overlay(&tree.root.join("state"), &worktree, root);
     assert!(wait_for(|| client.ensure(worktree_root, None) == EnsureOutcome::Ready { root: worktree_root.into() }), "rule 10: layer did not become ready");
     client.caught_up(worktree_root);
     let base = Store::open_reader(&database_path(&repo)).unwrap();

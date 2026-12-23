@@ -1,4 +1,3 @@
-use super::cancelled_by_overlay::cancelled_by_overlay;
 use super::hold_key::HoldKey;
 use super::job_deadline_at::job_deadline_at;
 use super::queue_cold_build::enqueue_cold_build;
@@ -43,7 +42,7 @@ pub(super) fn rebuild_old_index(
         let key = HoldKey::of(root, folder);
         let mut state = shared.lock();
         if state.cancelled(id) {
-            return Err(cancelled_by_overlay(&key.root));
+            return Err(WatchSyncError::Failed(format!("the rebuild of {} was stopped", key.root)));
         }
         return enqueue_cold_build(&mut state, &key, false).map(ControlFlow::Break);
     }

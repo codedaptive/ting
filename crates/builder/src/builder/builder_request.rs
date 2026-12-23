@@ -31,6 +31,12 @@ pub enum BuilderRequest {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         folder: Option<String>,
     },
+    CheckFreshness {
+        id: u64,
+        root: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        folder: Option<String>,
+    },
     Sync {
         id: u64,
         root: String,

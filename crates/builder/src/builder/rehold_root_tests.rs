@@ -97,6 +97,7 @@ mod integration {
         let key = root.to_string_lossy().into_owned();
         let (entered, observed) = mpsc::channel();
         let (shared, _) = idle_shared_with("rehold-no-queue-order", |options| {
+            options.timing.open_wait = Duration::ZERO;
             options.env = Arc::new(move |name| {
                 if name == "CCTING_NO_AUTO_SEED" {
                     entered.send(()).unwrap();
@@ -182,6 +183,7 @@ mod integration {
         let root = indexed_repo("rehold-foreign-rebuild");
         let key = root.to_string_lossy().into_owned();
         let (shared, _) = idle_shared_with("rehold-foreign-rebuild", |options| {
+            options.timing.open_wait = Duration::ZERO;
             options.env = Arc::new(|_| None);
         });
         close_index(&shared, &root);

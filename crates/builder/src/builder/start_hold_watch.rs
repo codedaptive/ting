@@ -13,7 +13,7 @@ use ::store::Store;
 use ::watcher::project_index::project_scan_config_in;
 use ::watch_sync::SyncRunner;
 use ::watcher::WatchStartError;
-use ::watch_sync::{WatchSync, WatchSyncError};
+use ::watch_sync::{WatchSync, WatchSyncError, WatchSyncOptions};
 
 pub(super) fn start_hold_watch(
     shared: &Arc<ServiceShared>,
@@ -22,8 +22,8 @@ pub(super) fn start_hold_watch(
     generation: u64,
     records: &Arc<OnceLock<Arc<Store>>>,
     buffer: &Arc<PreInstallBuffer>,
+    mut options: WatchSyncOptions,
 ) -> Option<WatchSync> {
-    let mut options = (shared.options.watch_options)();
     if let Some(name) = key.folder.clone() {
         let root = root.to_path_buf();
         options.watch.scan_config = Some(Arc::new(move || project_scan_config_in(&root, &name)));

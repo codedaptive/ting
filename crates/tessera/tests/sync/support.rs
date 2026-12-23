@@ -1,6 +1,5 @@
-//! Throwaway folders, git repos and a started watcher, and a store snapshot for the sync integration tests.
-
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
+use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -81,6 +80,27 @@ pub fn write(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(path, body).unwrap();
+}
+
+pub fn index_folder_content(dir: &Path) -> BTreeMap<OsString, Vec<u8>> {
+    let mut content = BTreeMap::new();
+    for entry in fs::read_dir(dir).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name();
+        if name.as_encoded_bytes().ends_with(b"-shm") {
+            continue;
+        }
+        let wal = name.as_encoded_bytes().ends_with(b"-wal");
+        let bytes = match fs::read(entry.path()) {
+            Err(error) if wal && error.kind() == std::io::ErrorKind::NotFound => continue,
+            read => read.unwrap(),
+        };
+        if bytes.is_empty() && wal {
+            continue;
+        }
+        content.insert(name, bytes);
+    }
+    content
 }
 
 /// Every file record, node, edge and reference (its database row id left out), as sorted lines, and the count of

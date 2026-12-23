@@ -9,6 +9,7 @@ mod discard_abandoned_index;
 mod discard_index_files;
 mod discard_replaced_index;
 mod fenced_snapshot;
+mod fill_staged_search_counts;
 mod install_seed;
 mod is_abandoned_index;
 mod is_dead_staging;
@@ -22,6 +23,7 @@ mod random_bytes;
 mod read_seed_nonce;
 mod remove_dead_staging;
 mod remove_staged;
+mod restamp_seed_sidecar;
 mod retry_lock;
 mod seed_cleanup;
 mod seed_error;
@@ -115,6 +117,8 @@ mod random_bytes_tests;
 mod remove_dead_staging_tests;
 #[cfg(test)]
 mod remove_staged_tests;
+#[cfg(test)]
+mod restamp_seed_sidecar_tests;
 #[cfg(test)]
 mod seed_error_display_tests;
 #[cfg(test)]

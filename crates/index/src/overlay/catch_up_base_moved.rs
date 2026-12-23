@@ -1,18 +1,20 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
+use ::shared::stop_requested;
 
 use super::apply_sparse_rule::apply_sparse_rule;
 use super::base_changed_paths::base_changed_paths;
 use super::disk_content_hash::disk_content_hash;
-use super::folder_is_sparse::folder_is_sparse;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
+use super::layer_finish_due::layer_finish_due;
 use super::layer_path_after::layer_path_after;
 use super::overlay_error::OverlayError;
 use super::overlay_snapshot::overlay_snapshot;
 use super::plan_base_move::plan_base_move;
 use super::read_held_paths::read_held_paths;
+use super::read_sparse_membership::read_sparse_membership;
 use super::refresh_layer::refresh_layer;
 use super::reopen_held_edges::reopen_held_edges;
 use super::return_to_base::return_to_base;
@@ -95,9 +97,10 @@ pub(super) fn catch_up_base_moved(
     let changes = apply_sparse_rule(
         ChangeSet { added: Vec::new(), changed: plan.reread, removed: Vec::new(), full_rescan: false },
         &gone,
-        folder_is_sparse(vcs, folder),
+        &read_sparse_membership(vcs, folder),
         &on_disk,
-    );
+    )
+    .0;
     let sync_options = IndexOptions {
         scan: Some(scan),
         git: None,
@@ -105,7 +108,7 @@ pub(super) fn catch_up_base_moved(
         files_per_batch: files_per_batch_or_cold(options.files_per_batch),
         ..options.clone()
     };
-    let result = sync_paths(
+    let mut result = sync_paths(
         folder,
         handle,
         &changes,
@@ -116,18 +119,23 @@ pub(super) fn catch_up_base_moved(
         cancel,
     )
     .map_err(OverlayError::Store)?;
-    if result.success && !result.cancelled {
+    if layer_finish_due(&result, cancel) {
         let base_changed: BTreeSet<String> =
             plan.base_changed.into_iter().chain(plan.returning).collect();
-        refresh_layer(
+        if refresh_layer(
             handle,
             folder,
             stamp,
             &base_changed,
             &|p| layer_path_after(vcs, folder, base, p),
             &|| Ok(()),
+            &|| stop_requested(cancel),
         )
-        .map_err(OverlayError::Store)?;
+        .map_err(OverlayError::Store)?
+        {
+            result.mark_cancelled();
+            return Ok(result);
+        }
         let digest = scope_digest(vcs, folder);
         let metadata = [
             (OVERLAY_BUILD_KEY, ""),
@@ -139,6 +147,8 @@ pub(super) fn catch_up_base_moved(
         handle
             .finish_index_job_removing(&StoreBatch::default(), &metadata, &[], stamp)
             .map_err(OverlayError::Store)?;
+    } else if result.success {
+        result.mark_cancelled();
     }
     Ok(result)
 }

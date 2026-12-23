@@ -46,8 +46,15 @@ macro_rules! old_format_case {
             assert_eq!(answer["result"]["kind"], "ready", "rule 56: {answer}");
             wire.close();
             serving.join().unwrap();
+            let rebuilt = Store::open_reader(&db).unwrap();
+            let totals = rebuilt.search_totals(&[]);
+            assert!(totals.is_ok(), "rebuilt index has unreadable search counts: {totals:?}");
+            let totals = totals.unwrap();
+            assert_eq!(totals.documents, u64::try_from(rebuilt.counts().unwrap().nodes).unwrap());
+            assert!(totals.tokens > 0);
         }
     };
 }
+old_format_case!(zit_old_format_index_version_3_is_rebuilt_with_search_counts, 3);
 old_format_case!(zit_old_format_index_version_9_is_rebuilt_not_failed_in_a_loop, 9);
 old_format_case!(zit_old_format_index_version_10_is_rebuilt_not_failed_in_a_loop, 10);

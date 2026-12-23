@@ -4,6 +4,7 @@ use std::path::Path;
 use super::cold_graph_from_bundles::cold_graph_from_bundles;
 use super::cold_route::ColdRoute;
 use super::cold_search_nodes::cold_search_nodes;
+use super::fill_pending_search_counts::fill_pending_search_counts;
 use super::link_after_write::link_after_write;
 use super::link_and_prune::link_and_prune;
 use super::link_cold_in_memory::link_cold_in_memory;
@@ -29,6 +30,7 @@ pub(super) fn link_extraction(
     write: &mut dyn FnMut(&[FileBundle]) -> Result<BatchReport, StoreError>,
     mut written: usize,
 ) -> Result<Option<String>, StoreError> {
+    let cancelled = result.cancelled;
     let warning = match route {
         ColdRoute::InMemory | ColdRoute::Flush => {
             let nodes = cold_search_nodes(&buffer);
@@ -38,13 +40,15 @@ pub(super) fn link_extraction(
                 graph
             });
             let (linked, warning) = rebuild_search_beside_nodes(store, search, nodes, progress, phase, |progress| {
-                if let Some(graph) = graph {
-                    return link_cold_in_memory(store, root, options, graph, indexed_at, result, progress);
-                }
-                let mut write_first = |result: &mut IndexResult, progress: &mut dyn FnMut(&IndexProgress)| {
-                    flush_bundles(&mut buffer, write, result, &mut written, progress)
+                let linked = if let Some(graph) = graph {
+                    link_cold_in_memory(store, root, options, graph, indexed_at, result, progress)
+                } else {
+                    let mut write_first = |result: &mut IndexResult, progress: &mut dyn FnMut(&IndexProgress)| {
+                        flush_bundles(&mut buffer, write, result, &mut written, progress)
+                    };
+                    link_after_write(store, root, options, fresh, indexed_at, result, progress, &mut write_first)
                 };
-                link_after_write(store, root, options, fresh, indexed_at, result, progress, &mut write_first)
+                linked.and_then(|()| fill_unless_cancelled(store, cancelled))
             });
             linked?;
             warning
@@ -53,11 +57,20 @@ pub(super) fn link_extraction(
             if route == ColdRoute::Discard {
                 buffer.clear();
             }
-            let ((), warning) = rebuild_search_beside(store, search, progress, phase, |progress| {
-                link_and_prune(store, root, options, fresh, indexed_at, result, progress)
+            let (linked, warning) = rebuild_search_beside(store, search, progress, phase, |progress| {
+                link_and_prune(store, root, options, fresh, indexed_at, result, progress);
+                fill_unless_cancelled(store, cancelled)
             });
+            linked?;
             warning
         }
     };
     Ok(warning)
+}
+
+fn fill_unless_cancelled(store: &Store, cancelled: bool) -> Result<(), StoreError> {
+    if cancelled {
+        return Ok(());
+    }
+    fill_pending_search_counts(store).map(|_| ())
 }

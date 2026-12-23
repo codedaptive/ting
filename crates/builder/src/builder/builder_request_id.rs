@@ -7,6 +7,7 @@ impl BuilderRequest {
             | BuilderRequest::SessionStart { id, .. }
             | BuilderRequest::SeedWorktree { id, .. }
             | BuilderRequest::CaughtUp { id, .. }
+            | BuilderRequest::CheckFreshness { id, .. }
             | BuilderRequest::Sync { id, .. }
             | BuilderRequest::SyncPaths { id, .. }
             | BuilderRequest::CatchUpLayer { id, .. }

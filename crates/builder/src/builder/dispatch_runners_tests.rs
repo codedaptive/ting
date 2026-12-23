@@ -24,7 +24,7 @@ fn a_runner_stays_until_the_repo_hold_closes() {
         assert!(!left.is_zero());
         state = service.shared.wait(state, left);
     }
-    assert!(state.live_runners.contains(&Runner { repo: "/held".into(), lane: Lane::Base }));
+    assert!(state.live_runners.contains(&Runner { repo: "/held".into(), lane: Lane::Base, root: "/held".into(), folder: None }));
     state.holds.remove(&key);
     service.shared.notify();
     while !state.live_runners.is_empty() {

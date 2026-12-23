@@ -12,6 +12,7 @@ fn the_real_settings_for_a_state_folder() {
     let mut options = BuilderProcessOptions::new(dir.to_path_buf());
     options.service.home = Some(home.to_path_buf());
     assert_eq!(options.service.state_dir, dir.to_path_buf());
+    assert_eq!(options.service.timing.deadline_grace, Duration::from_secs(30));
     assert_eq!(options.service.timing, BuilderTimings::default());
     assert!(options.service.housekeeping.is_none());
     if std::env::var_os("CCTING_BUILDER_IDLE_EXIT_MS").is_none() {

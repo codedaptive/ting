@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use super::hold_phase::HoldPhase;
-use super::BuilderFreshness;
+use super::{BuilderFreshness, WatchKind};
+use ::watcher::LineageWatch;
 use ::store::Store;
 use ::watch_sync::WatchSync;
 use ::search::search::corpus::SearchWriter;
@@ -12,13 +13,16 @@ pub(super) struct Hold {
     pub(super) store: Option<Arc<Store>>,
     pub(super) search: Option<SearchWriter>,
     pub(super) watch: Option<Arc<WatchSync>>,
+    pub(super) lineage: Option<LineageWatch>,
+    pub(super) watch_kind: Option<WatchKind>,
     pub(super) owner: bool,
     pub(super) closed: bool,
     pub(super) caught_up: bool,
     pub(super) catch_up_owed: bool,
-    pub(super) catch_up_over: Option<u64>,
-    pub(super) catch_up_failed_over: Option<u64>,
+    pub(super) catch_up_over: Option<String>,
+    pub(super) catch_up_failed_over: Option<String>,
     pub(super) last_pushed: Option<BuilderFreshness>,
+    pub(super) waiters: usize,
 }
 
 impl Hold {
@@ -29,6 +33,8 @@ impl Hold {
             store: None,
             search: None,
             watch: None,
+            lineage: None,
+            watch_kind: None,
             owner: false,
             closed: false,
             caught_up: false,
@@ -36,6 +42,7 @@ impl Hold {
             catch_up_over: None,
             catch_up_failed_over: None,
             last_pushed: None,
+            waiters: 0,
         }
     }
 }

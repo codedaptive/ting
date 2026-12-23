@@ -15,6 +15,7 @@ fn only_calls_that_wait_or_answer_for_a_job_ask_for_it() {
     for (request, expected) in [
         (BuilderRequest::Ensure { id: 1, project_path: "/w/src".into(), anchor_root: None, folder: alt() }, Some(key("near:/w/src", Some("alt")))),
         (BuilderRequest::Sync { id: 1, root: root(), folder: None }, Some(key("/w", None))),
+        (BuilderRequest::CheckFreshness { id: 1, root: root(), folder: alt() }, Some(key("/w", Some("alt")))),
         (BuilderRequest::SyncPaths { id: 1, root: root(), paths: vec![], folder: None }, Some(key("/w", None))),
         (BuilderRequest::CatchUpLayer { id: 1, root: root(), timeout_ms: 1, folder: alt() }, Some(key("/w", Some("alt")))),
         (BuilderRequest::Init { id: 1, root: root(), folder: None }, Some(key("/w", None))),

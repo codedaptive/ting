@@ -24,7 +24,7 @@ fn only_live_runners_and_jobs_prevent_idle_exit() {
     assert!(!service.is_idle());
     service.shared.lock().holds.remove(&key);
     assert!(service.is_idle());
-    let runner = Runner { repo: "/held".into(), lane: Lane::Base };
+    let runner = Runner { repo: "/held".into(), lane: Lane::Base, root: "/held".into(), folder: None };
     service.shared.lock().live_runners.insert(runner.clone());
     assert!(!service.is_idle());
     service.shared.lock().live_runners.remove(&runner);

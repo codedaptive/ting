@@ -14,6 +14,7 @@ fn job_deadline_at_uses_the_named_clock_and_saturates() {
         root: String::new(),
         started_ms,
         deadline: JobDeadline { limit, setting: "" },
+        ended: false,
         stopped_ms: None,
         stop: None,
     };

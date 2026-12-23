@@ -1,13 +1,20 @@
 use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
+use ::shared::stop_requested;
 
+use super::absent_own_rows::absent_own_rows;
 use super::apply_sparse_rule::apply_sparse_rule;
-use super::folder_is_sparse::folder_is_sparse;
 use super::held_or_recorded::held_or_recorded;
+use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
+use super::layer_finish_due::layer_finish_due;
+use super::left_out_returning::left_out_returning;
 use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
+use super::read_sparse_membership::read_sparse_membership;
+use super::record_required_chain::record_required_chain;
 use super::refresh_layer::refresh_layer;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
@@ -31,10 +38,11 @@ pub fn sync_current_overlay(
     root: &Path,
     paths: Option<&[String]>,
     options: &IndexOptions,
+    cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, OverlayError> {
     if handle.own_completion().map_err(OverlayError::Store)? != IndexCompletion::Complete {
         let base = base_revision(handle)?;
-        return sync_overlay(handle, vcs, root, &base, options, &mut |_| {}, None, false);
+        return sync_overlay(handle, vcs, root, &base, options, &mut |_| {}, cancel, false);
     }
     let held = read_held_paths(handle, root);
     let recorded = |key| {
@@ -82,13 +90,18 @@ pub fn sync_current_overlay(
                     changes
                         .changed
                         .extend(held_or_recorded(previous, &held, &on_disk));
+                    changes.changed.extend(
+                        absent_own_rows(&held, &on_disk, &mut |p| handle.file_by_path(p).map(|r| r.is_some()))
+                            .map_err(OverlayError::Store)?,
+                    );
                     (changes, gone, head, checkpoint, held)
                 }
             })
         },
     );
     let (changes, gone, head, checkpoint, candidates) = built?;
-    let mut changes = apply_sparse_rule(changes, &gone, folder_is_sparse(vcs, root), &on_disk);
+    let membership = read_sparse_membership(vcs, root);
+    let (mut changes, left_out_missing) = apply_sparse_rule(changes, &gone, &membership, &on_disk);
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
     let begun = Cell::new(false);
     let begin = || -> Result<(), StoreError> {
@@ -99,7 +112,7 @@ pub fn sync_current_overlay(
         begun.set(true);
         Ok(())
     };
-    let returning = take_returning(
+    let mut returning = take_returning(
         &mut changes,
         &candidates,
         &mut |p| handle.file_by_path(p),
@@ -109,6 +122,24 @@ pub fn sync_current_overlay(
         },
     )
     .map_err(OverlayError::Store)?;
+    returning.extend(
+        left_out_returning(
+            &left_out_missing,
+            &mut |p| Ok(candidates.contains(p) && handle.file_by_path(p)?.is_some()),
+            &mut || {
+                let parent = handle.own_metadata(LAYER_BASE_COMMIT_KEY).ok()??;
+                if parent.is_empty() {
+                    return None;
+                }
+                vcs.changed_between(root, &Revision(parent), &head)
+                    .ok()
+                    .map(|changes| changes.into_iter().map(|change| change.path).collect())
+            },
+        )
+        .map_err(OverlayError::Store)?,
+    );
+    returning.sort();
+    returning.dedup();
     if !returning.is_empty() {
         begin().map_err(OverlayError::Store)?;
         return_to_base(handle, &returning, stamp).map_err(OverlayError::Store)?;
@@ -121,7 +152,7 @@ pub fn sync_current_overlay(
         files_per_batch: files_per_batch_or_cold(options.files_per_batch),
         ..options.clone()
     };
-    let result = sync_paths(
+    let mut result = sync_paths(
         root,
         handle,
         &changes,
@@ -129,20 +160,25 @@ pub fn sync_current_overlay(
         Some(&scope),
         &mut NoSearchSink,
         &mut |_| {},
-        None,
+        cancel,
     )
     .map_err(OverlayError::Store)?;
-    if result.success && !result.cancelled {
+    if layer_finish_due(&result, cancel) {
         let base_changed = returning.into_iter().collect();
-        refresh_layer(
+        if refresh_layer(
             handle,
             root,
             stamp,
             &base_changed,
             &|p| std::fs::read_to_string(root.join(p)).ok(),
             &begin,
+            &|| stop_requested(cancel),
         )
-        .map_err(OverlayError::Store)?;
+        .map_err(OverlayError::Store)?
+        {
+            result.mark_cancelled();
+            return Ok(result);
+        }
         let metadata = [
             (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
             (INDEXED_DIRTY_PATHS_KEY, checkpoint.as_str()),
@@ -157,6 +193,9 @@ pub fn sync_current_overlay(
                 .write_batch_with_metadata(&StoreBatch::default(), &metadata, stamp)
                 .map_err(OverlayError::Store)?;
         }
+        record_required_chain(handle, Some(&result), vcs, root)?;
+    } else if result.success {
+        result.mark_cancelled();
     }
     Ok(result)
 }

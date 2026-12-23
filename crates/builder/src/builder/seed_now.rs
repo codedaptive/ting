@@ -12,7 +12,7 @@ pub(super) fn seed_now(shared: &ServiceShared, job: &QueuedJob) -> Result<(), Wa
     let cancel = shared.lock().cancellations.get(&job.id).cloned();
     let check = || {
         if cancel.as_ref().is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
-            return Err(SeedError::Io("replaced by an overlay registration".into()));
+            return Err(SeedError::Io("the seed was stopped".into()));
         }
         Ok(())
     };

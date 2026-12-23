@@ -34,11 +34,38 @@ mod integration {
         store.pending_references_in_files_after(&[file.to_string()], 0, 100, None).unwrap().len()
     }
 
-    /// Runs the step with resolution on and returns the references it tried.
     fn tried(store: &Store, root: &TestDir, result: &mut IndexResult, files: Option<&[String]>) -> usize {
-        let outcome = resolve_scoped_step(store, root, &IndexOptions::default(), result, &mut |_| {}, files);
+        let outcome = resolve_scoped_step(store, root, &IndexOptions::default(), result, &mut |_| {}, files, &|| false);
         let ResolutionOutcome::Ran(run) = outcome else { panic!("did not run: {outcome:?}") };
         run.stats.total
+    }
+
+    #[test]
+    fn rit_stop_before_or_during_resolution_leaves_pending_references() {
+        for (cancelled, stop) in [(false, true), (true, false)] {
+            let (root, store, mut result) = pending("scoped-step-stop");
+            result.cancelled = cancelled;
+            let outcome = resolve_scoped_step(
+                &store, &root, &IndexOptions::default(), &mut result, &mut |_| {}, None, &|| stop,
+            );
+            assert!(matches!(outcome, ResolutionOutcome::NotRun { .. }), "stop={stop}");
+            assert_eq!((left(&store, "a.ts"), left(&store, "b.ts")), (3, 3), "stop={stop}");
+        }
+        let (root, store, mut result) = pending("scoped-step-stop-running");
+        let tried = std::cell::Cell::new(0);
+        let outcome = resolve_scoped_step(
+            &store,
+            &root,
+            &IndexOptions { resolve_batch: 1, ..IndexOptions::default() },
+            &mut result,
+            &mut |report| tried.set(report.current),
+            None,
+            &|| tried.get() > 0,
+        );
+        let ResolutionOutcome::Ran(run) = outcome else { panic!("did not run: {outcome:?}") };
+        assert!(run.stopped && result.cancelled);
+        assert_eq!(run.stats.total, 1);
+        assert!(store.pending_references_count().unwrap() > 0);
     }
 
     #[test]

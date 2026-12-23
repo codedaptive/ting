@@ -34,7 +34,17 @@ mod integration {
         drop(writer);
         let reader = Store::open_reader(&path).unwrap();
         let outcome = index_repo(&root, &reader, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None);
-        assert!(outcome.is_err(), "a reader cannot be written: {outcome:?}");
+        let store_error = "the index was opened for reading; writes need the builder";
+        match outcome {
+            Err(err) => assert_eq!(err.to_string(), store_error),
+            Ok(result) => {
+                assert!(!result.success, "a reader cannot be written: {result:?}");
+                let ResolutionOutcome::Failed { error } = &result.resolution else {
+                    panic!("the store's error is not carried: {:?}", result.resolution)
+                };
+                assert_eq!(error, store_error);
+            }
+        }
     }
 
     #[test]
@@ -158,9 +168,14 @@ mod integration {
             stored.extend(store.nodes_by_file(&file.path).unwrap().into_iter().map(|n| n.id));
         }
         assert_eq!(stored.len(), result.nodes_created);
+        stored.sort();
+        let mut calls = sink.calls;
+        if let Some(SinkCall::Rebuild { node_ids }) = calls.first_mut() {
+            node_ids.sort();
+        }
         let revision = store.content_revision().unwrap();
         assert_eq!(
-            sink.calls,
+            calls,
             vec![SinkCall::Rebuild { node_ids: stored }, SinkCall::Begin, SinkCall::Stamp { revision }, SinkCall::Commit]
         );
         assert!(result.warnings.is_empty());

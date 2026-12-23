@@ -1,5 +1,5 @@
 pub use ccvcslib::{
     CallControl, ChangeKind, ChangedPath, Changes, ChangesSince, GitEnvPolicy, GitVcs, IgnoreRole, IgnoreRuleFile,
-    OwnRepository, PathContent, Revision, RevisionEntryKind, SiblingWorkingCopy, TrackedEntry, UncommittedPath,
+    Layer, Lineage, OwnRepository, PathContent, Revision, RevisionEntryKind, SiblingWorkingCopy, TrackedEntry, UncommittedPath,
     Vcs, VcsError, VcsFailure, WorkTreeState, WorkingCopyFiles, WorktreeLink,
 };

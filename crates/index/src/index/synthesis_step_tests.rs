@@ -18,6 +18,7 @@ enum Event {
 fn resolved_result() -> IndexResult {
     let mut result = new_index_result(4, 1.0);
     let mut run = StoreResolution {
+        stopped: false,
         counts: GraphCounts { edges: 10, ..GraphCounts::default() },
         ..StoreResolution::default()
     };

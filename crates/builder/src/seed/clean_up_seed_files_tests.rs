@@ -22,6 +22,7 @@ fn s124_cleanup_removes_owned_files_and_keeps_foreign_files() {
     }
     std::fs::write(dir.join("stage-wal"), b"stage wal").unwrap();
     let mut files = SeedFiles {
+        counts_filled: None,
         target: root.to_path_buf(),dir: dir.clone(), db, staged: staged.clone(),
         gitignore: OwnFile::read(&ignore), wal: OwnFile::read(&wal), staged_search: Vec::new(),
         installed_search: Vec::new(), cleaned: false,
@@ -44,6 +45,7 @@ fn s124_cleanup_keeps_unowned_gitignore_and_wal() {
     std::fs::write(&wal, b"foreign wal").unwrap();
     std::fs::write(&ignore, b"user ignore").unwrap();
     let mut files = SeedFiles {
+        counts_filled: None,
         target: root.to_path_buf(),dir: dir.clone(), db: database_path(&root),
         staged: dir.join("stage"), gitignore: None, wal: None, staged_search: Vec::new(), installed_search: Vec::new(),
         cleaned: false,
@@ -76,6 +78,7 @@ fn cleanup_removes_staged_sidecar_copies_always_and_installed_ones_only_without_
             std::fs::write(path, b"sidecar").unwrap();
         }
         let mut files = SeedFiles {
+            counts_filled: None,
             target: root.to_path_buf(),dir: dir.clone(), db,
             staged: dir.join("stage"), gitignore: None, wal: None,
             staged_search: vec![(staged_copy.clone(), name.clone())],

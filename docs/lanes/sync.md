@@ -125,7 +125,10 @@ Test-only items are not listed.
   (`overlay_build_key.rs`): the overlay's mark of a build under way. A sync of an overlay layer that is cancelled
   partway leaves its marks. A catch-up leaves both the layer's incomplete mark and `OVERLAY_BUILD_KEY`; a direct
   `sync_paths` leaves the incomplete mark only. The next catch-up or sync finishes the work and clears them
-  (`crates/tessera/tests/sync/overlay_wire.rs` cancel rows). `fold_in` (`fold_in.rs`): folds the paths changed
+  (`crates/tessera/tests/sync/overlay_wire.rs` cancel rows). A sync stopped during resolution keeps the batches it
+  committed and leaves the rest pending, with the incomplete mark set; the next sync resolves them and finishes
+  (SPEC rule 56).
+  `fold_in` (`fold_in.rs`): folds the paths changed
   between the base's recorded commit and HEAD, the uncommitted paths it held, those dirty now and the paths of the zero-node rows it heals, into the base (a whole-tree
   reconcile when a scope file is among them);
   `None` when no fold is under way and HEAD is the base's recorded commit, the scope digest differs, or no path changed and none is dirty or held. Before its first row write, and only for a fold that writes one, it begins its job and marks the fold (`FOLD_IN_KEY`)
@@ -238,8 +241,8 @@ Test-only items are not listed.
   exists, is returned as an error with nothing written. `register_project` takes the base as given.
 - **builder_process/:** `run_builder` (`run_builder.rs`); `BuilderProcessOptions` (`builder_process_options.rs`);
   `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side); `BuilderClient::sync_paths`;
-  `BuilderClient::register(root, base, kind)`: registers `root` over `base` as a `kind` layer in the builder and answers
-  the `RegisteredProject`; refusals carry the registry's message.
+  `BuilderClient::register(root, base, kind)`: sends `register` and answers the `RegisteredProject` naming the canonical
+  root; the builder records nothing (SPEC :90).
 - **index (path scope):** `path_scope_in` (the index folder named or the default), `ScopeVerdict`
   (`ScopeVerdict::of`): whether sync takes one named path.
 - **queue/:** `BuilderQueue`, `BuilderQueueError`, `BUILDER_QUEUE_FILENAME` (`builder_queue.rs` and siblings);
@@ -392,11 +395,15 @@ is `PathsSync { accepted, refused: [{path, reason}], changed }`. No accepted pat
 `changed: 0`. A root another process owns fails with `LockUnavailable`, with nothing accepted; one the builder doesn't
 hold fails with `NotHeld`. A refused path that was indexed keeps its rows.
 
-`register` (`root`, `base`, `kind`), Ting's own op: the builder runs the registration with the base checked
-(`register_root`). When the root has an index and no layer yet, it closes that index while keeping its `writer.pid`,
-drops it without taking a lock and opens the root again: an overlay builds through catch-up, and an index layer
-cold-builds, unless `CCTING_NO_AUTO_SEED` is `1`: then rehold builds neither, queues nothing, frees `writer.pid` and
-`rebuild.pid`, and leaves the root out of `building`, unheld. The reply is the `RegisteredProject`, or `Failed` with the registry's reason unchanged.
+`register` (`root`, `base`, `kind`), Ting's own op: registration is no longer needed (SPEC :90). The builder
+(`register_root`) answers a `RegisteredProject` naming the canonical root, with no record fields, and records,
+queues, cancels and drops nothing: no record, layer or marker is written, no open is queued, no index is dropped and
+no running job is stopped (SPEC :62, :64). An overlay's open comes from `ensure`, catch-up start or `init`.
+
+An open's waiter reads `Held` only when a hold on that root and folder is held and not closed when it looks. A hold
+released before its open finished, or closed while it finished, has ended: the waiter answers `Opening`, or `Rebuilding`
+while a rebuild or seed of that root runs. An ended hold owes nothing queued; an open already queued for it runs and
+does nothing (SPEC :26, :89, :108).
 
 `catchUpLayer` (`root`, `timeoutMs`): catches up a held root (for a layer, its no-refresh catch-up over its base) and waits up
 to `timeoutMs`. It answers `ok:true` with `{"kind":"caughtUp"}` when the catch-up finished, or `{"kind":"timedOut"}` when the
@@ -405,6 +412,13 @@ bound passed first, including another writer's lock held past it. A timed-out ca
 builder does not hold, `LockUnavailableError` for a root another process owns when the request starts, and `Error` for a
 release, a stop (contention included), a queue refusal, a contended job the queue did not retry, or the job's own failure.
 `BuilderClient::catch_up_layer(root, timeout)` sends it with no client-side timeout.
+
+A layer records its required chain in its own metadata under `required_chain` (`REQUIRED_CHAIN_KEY`), written after
+each successful catch-up and current-layer sync. The chain comes from ccvcslib alone (`lineage`, `merge_base`,
+`is_ancestor`; `repo_state::choose_required_chain`, `RequiredChain`): flat, the own layer alone (also for an unborn
+HEAD), or the steps below, each required at merge_base(required above, own tip). It moves only on the folder's own
+events (SPEC rule 11 :113-119). Until graphs are built, nothing reads it: a layer's view still follows its base
+index (`base_chain`, `settled_chain`).
 
 `init`, `index` and `removeIndex` (`root`), Ting's own ops, and `sync`, answer when their work is done, with no timeout. `init`
 (`init_root.rs`) answers an `InitAnswer`, `{"outcome":"alreadyInitialized","root"}` or `{"outcome":"built","build":<BuildAnswer>}`;

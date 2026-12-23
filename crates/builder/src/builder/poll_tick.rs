@@ -22,7 +22,11 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
     let mut releases = Vec::new();
     let ServiceState { holds, queue, .. } = &mut *state;
     for (key, hold) in holds.iter_mut().filter(|(_, hold)| !hold.closed) {
-        if matches!(hold.phase, HoldPhase::Failed(_)) || missing_index(queue, key) {
+        let failed = matches!(hold.phase, HoldPhase::Failed(_));
+        if failed && hold.waiters > 0 {
+            continue;
+        }
+        if failed || missing_index(queue, key) {
             releases.push((key.clone(), hold.generation));
             continue;
         }

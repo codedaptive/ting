@@ -279,7 +279,15 @@ mod integration {
 
         assert!(error.message().starts_with("could not queue the maintenance window: "), "{error:?}");
 
-        let cleanup = shared.lock().queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, None, &[]).unwrap();
+        let (cleanup, joined) = {
+            let mut state = shared.lock();
+            let queue = state.queue.state();
+            let waiting = queue.waiting.iter().find(|job| job.kind == JobKind::MaintainCleanUp).map(|job| job.id.clone());
+            let cleanup = state.queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, None, &[]).unwrap();
+            let joined = waiting.as_ref() == Some(&cleanup);
+            assert_eq!(joined, waiting.is_some(), "a clean-up waiting on the layer takes the same work");
+            (cleanup, joined)
+        };
         shared.notify();
         let pins_ended = format!(" job end {} {MAINTENANCE_ROOT}", STEPS[3]);
         let settled = |state: &ServiceState| {
@@ -295,7 +303,8 @@ mod integration {
             assert!(lines.iter().any(|line| line.contains(&ended)), "{step} ran: {lines:?}");
         }
         let cleanups = lines.iter().filter(|line| line.contains(&format!(" job end {} ", STEPS[0]))).count();
-        assert_eq!(cleanups, 2, "the window's clean-up and the claiming enqueue's ({cleanup}) both ran: {lines:?}");
+        let expected = if joined { 1 } else { 2 };
+        assert_eq!(cleanups, expected, "the window's clean-up and the later one ({cleanup}, joined {joined}): {lines:?}");
         let state = shared.lock();
         assert!(state.waiters.is_empty(), "{:?}", state.waiters);
         assert!(state.outcomes.is_empty(), "{:?}", state.outcomes);

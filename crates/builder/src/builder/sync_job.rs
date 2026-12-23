@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -10,7 +11,7 @@ use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::service_shared::ServiceShared;
 use crate::folder::mark_writer_ready_in;
-use crate::registry::{drop_marker, project_layer_of, ProjectKind};
+use crate::registry::{project_layer_of, ProjectKind};
 use crate::JobKind;
 use crate::QueuedJob;
 use ::index::overlay::{sync_base, sync_current_overlay, OverlayError};
@@ -50,9 +51,6 @@ pub(super) fn sync_job(
     }
     let layer = project_layer_of(&shared.options.state_dir, path).filter(|layer| layer.kind == ProjectKind::Overlay);
     let result = match layer {
-        Some(_) if drop_marker(&shared.options.state_dir, path).exists() => {
-            return Err(WatchSyncError::NotHeld(format!("{} is being replaced by an overlay", job.root)));
-        }
         Some(layer) => {
             let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
             let flag = shared.lock().cancellations.get(&job.id).cloned();
@@ -67,7 +65,9 @@ pub(super) fn sync_job(
             )?;
             match synced {
                 Some(result) => result,
-                None => sync_current(shared, path, folder, &handle, watch_paths(job), deadline_ms)?,
+                None => sync_current(
+                    shared, path, folder, &handle, watch_paths(job), deadline_ms, flag.as_deref(),
+                )?,
             }
         }
         None => index_sync(shared, job, &key, &store, generation)?,
@@ -149,6 +149,7 @@ fn sync_current(
     handle: &Store,
     paths: Option<&[String]>,
     deadline_ms: Option<u64>,
+    cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, WatchSyncError> {
     let scan = folder.map(|name| project_scan_config_in(path, name));
     let left = deadline_ms.map(|at| move || job_time_left(at, shared.options.clock.now_ms()));
@@ -157,7 +158,7 @@ fn sync_current(
         time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
         ..IndexOptions::default()
     };
-    sync_current_overlay(handle, &default_vcs(), path, paths, &options).map_err(|error| match error {
+    sync_current_overlay(handle, &default_vcs(), path, paths, &options, cancel).map_err(|error| match error {
         OverlayError::Store(error) => classify_store_error(&error),
         other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),
     })

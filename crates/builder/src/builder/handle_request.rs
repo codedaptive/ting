@@ -5,6 +5,7 @@ use super::asked_key::asked_key;
 use super::catch_up_layer::catch_up_layer;
 use super::catch_up_start::catch_up_start;
 use super::caught_up::caught_up;
+use super::check_freshness_of::check_freshness_of;
 use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
 use super::index_root::index_root;
@@ -26,7 +27,7 @@ use super::sync_paths_root::sync_paths_root;
 use super::sync_reply::sync_reply;
 use super::sync_root::sync_root;
 use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer};
-use ::shared::git::canonical_path;
+use ::shared::git::{canonical_path, default_vcs};
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
@@ -61,6 +62,10 @@ fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Op
             caught_up(shared, &root, folder.as_deref());
             Ok(None)
         }
+        BuilderRequest::CheckFreshness { root, folder, .. } => {
+            check_freshness_of(shared, &HoldKey::of(Path::new(&root), folder.as_deref()), &default_vcs())
+                .map(|check| serde_json::to_value(check).ok())
+        }
         BuilderRequest::Sync { root, folder, .. } => {
             sync_root(shared, &root, folder.as_deref()).map(|synced| Some(sync_reply(&synced)))
         }
@@ -88,9 +93,7 @@ fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Op
             run_maintenance(shared).map(|report| Some(serde_json::json!(report)))
         }
         BuilderRequest::QueueEmpty { .. } => Ok(Some(serde_json::json!({ "empty": queue_empty(shared) }))),
-        BuilderRequest::Register { root, base, kind, folder, .. } => {
-            register_root(shared, &root, &base, kind, folder.as_deref()).map(|rec| serde_json::to_value(rec).ok())
-        }
+        BuilderRequest::Register { root, .. } => Ok(serde_json::to_value(register_root(&root)).ok()),
         BuilderRequest::QueuePlace { root, folder, .. } => {
             Ok(serde_json::to_value(queue_place_of(shared, &root, folder.as_deref())).ok())
         }

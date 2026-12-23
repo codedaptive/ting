@@ -160,7 +160,7 @@ fn zit_layer_cold_build_waits_for_its_unfinished_base() {
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
             if value["id"] == 3 {
-                assert_eq!(value["result"], serde_json::json!({"place": "queued", "jobsAhead": 0}));
+                assert_eq!((&value["result"]["place"], &value["result"]["jobsAhead"]), (&serde_json::json!("queued"), &serde_json::json!(0)));
                 break;
             }
         }
@@ -283,7 +283,7 @@ fn zit_fourth_cold_build_waits_for_a_machine_slot() {
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
             if value["id"] == 6 {
-                assert_eq!(value["result"], serde_json::json!({"place": "queued", "jobsAhead": 1}));
+                assert_eq!(value["result"], serde_json::json!({"place": "queued", "jobsAhead": 0, "coldBuildsAhead": 1}));
                 break;
             }
         }
@@ -312,7 +312,7 @@ fn zit_idle_repo_runner_ends_after_its_job() {
         let root = &roots[0];
         scope.spawn(move || init(service, 1, root));
         assert_eq!(starts.recv_timeout(EVENT_HANG_GUARD).unwrap(), 0);
-        assert_eq!(service.runners(), vec![Runner { repo: roots[0].clone(), lane: Lane::Base }]);
+        assert_eq!(service.runners(), vec![Runner { repo: roots[0].clone(), lane: Lane::Base, root: roots[0].clone(), folder: None }]);
         releases[0].send(()).unwrap();
     });
     assert!(jobs.wait_ended_ok("cold-build", &roots[0]));
@@ -322,7 +322,7 @@ fn zit_idle_repo_runner_ends_after_its_job() {
         std::thread::yield_now();
     }
     ensure(&service, 2, Path::new(&roots[0]));
-    assert_eq!(service.runners(), vec![Runner { repo: roots[0].clone(), lane: Lane::Base }]);
+    assert_eq!(service.runners(), vec![Runner { repo: roots[0].clone(), lane: Lane::Base, root: roots[0].clone(), folder: None }]);
     service.handle(BuilderRequest::Release { id: 3, root: roots[0].clone(), folder: None });
     let deadline = Instant::now() + EVENT_HANG_GUARD;
     while !service.runners().is_empty() {

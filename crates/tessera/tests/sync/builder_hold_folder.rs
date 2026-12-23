@@ -1,9 +1,7 @@
 // codechi:test rit
-//! Folder-scoped holds through a client and a real builder child.
 
 use std::path::Path;
 
-use ::builder::registry::ProjectKind;
 use ::builder::{EnsureOutcome, InitAnswer};
 use ::builder_process::{BuilderClient, LayerReadiness};
 use ::store::location::{database_path, database_path_in, DEFAULT_INDEX_DIR};
@@ -181,7 +179,7 @@ fn zit_layer_uses_the_same_folder_for_its_base() {
     init_and_hold(client, base.to_str().unwrap(), None);
     assert!(!database_path_in(&base, ALT).exists());
     let root = layer.to_str().unwrap();
-    client.register_in(root, base.to_str().unwrap(), ProjectKind::Overlay, None).unwrap();
+    crate::zit_register_no_wait::set_overlay(&state, &layer, base.to_str().unwrap());
     assert!(wait_for(|| client.ensure_in(root, None, None) == EnsureOutcome::Ready { root: root.into() }), "rule 10: layer did not become ready");
     client.caught_up_in(root, None);
     assert!(matches!(client.layer_ready_in(&state, &layer, None), LayerReadiness::Current));
