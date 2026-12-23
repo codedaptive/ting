@@ -14,7 +14,9 @@ use ::resolve_base::module_config::{
 use ::resolve_base::store_context::StoreContext;
 use ::shared::Language;
 use ::store::schema::INDEXED_AT_COMMIT_KEY;
-use ::store::StoreError;
+use ::store::{ResolutionEdge, StoreError};
+
+const REQUEUE_FILES_PER_STEP: usize = 256;
 
 pub(super) fn module_config_step(
     run: &SyncRun,
@@ -81,22 +83,32 @@ fn reached_rust_files(
 }
 
 fn requeue(run: &SyncRun, language: Language, files: Option<&[String]>) -> Result<bool, StoreError> {
-    let edges = match files {
-        Some([]) => return Ok(run.cancelled()),
-        Some(files) => run.store.resolution_edges_by_source_files(files)?,
-        None => run.store.resolution_edges_by_source_language(language)?,
+    let Some(files) = files else {
+        if rebind(run, run.store.resolution_edges_by_source_language(language)?)? {
+            return Ok(true);
+        }
+        return Ok(run.store.requeue_parked_references_by_language_with_stop(language, None, run.cancel)?.stopped);
     };
+    if files.is_empty() {
+        return Ok(run.cancelled());
+    }
+    for step in files.chunks(REQUEUE_FILES_PER_STEP) {
+        if rebind(run, run.store.resolution_edges_by_source_files(step)?)? {
+            return Ok(true);
+        }
+        if run.store.requeue_parked_references_in_files(step, run.cancel)?.stopped {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn rebind(run: &SyncRun, edges: Vec<ResolutionEdge>) -> Result<bool, StoreError> {
     let (ids, references) = plan_rebind(edges, &HashSet::new());
     if !references.is_empty()
         && run.store.replace_edges_with_references_with_stop(&ids, &references, run.cancel)?.stopped
     {
         return Ok(true);
     }
-    if run.cancelled() {
-        return Ok(true);
-    }
-    Ok(match files {
-        Some(files) => run.store.requeue_parked_references_in_files(files, run.cancel)?.stopped,
-        None => run.store.requeue_parked_references_by_language_with_stop(language, None, run.cancel)?.stopped,
-    })
+    Ok(run.cancelled())
 }

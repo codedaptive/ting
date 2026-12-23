@@ -13,6 +13,7 @@ use super::layer_candidates::layer_candidates;
 use super::layer_count_changes::layer_count_changes;
 use super::layer_finish_due::layer_finish_due;
 use super::layer_path_after::layer_path_after;
+use super::layer_resolve_batch::layer_resolve_batch;
 use super::overlay_error::OverlayError;
 use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
@@ -107,6 +108,7 @@ pub(super) fn sync_overlay(
         git: None,
         job_step: true,
         files_per_batch,
+        resolve_batch: layer_resolve_batch(options.resolve_batch),
         ..options.clone()
     };
     let base_changed = base_changed_paths(

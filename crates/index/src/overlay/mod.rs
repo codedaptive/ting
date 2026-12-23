@@ -48,6 +48,9 @@ mod layer_finish_due_tests;
 #[cfg(test)]
 mod layer_count_changes_tests;
 mod layer_path_after;
+mod layer_resolve_batch;
+#[cfg(test)]
+mod layer_resolve_batch_tests;
 #[cfg(test)]
 mod layer_path_after_tests;
 mod named_path_changes;

@@ -9,6 +9,7 @@ use super::folder_is_sparse::folder_is_sparse;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::layer_finish_due::layer_finish_due;
+use super::layer_resolve_batch::layer_resolve_batch;
 use super::layer_path_after::layer_path_after;
 use super::overlay_error::OverlayError;
 use super::overlay_snapshot::overlay_snapshot;
@@ -108,6 +109,7 @@ pub(super) fn catch_up_base_moved(
         git: None,
         job_step: true,
         files_per_batch: files_per_batch_or_cold(options.files_per_batch),
+        resolve_batch: layer_resolve_batch(options.resolve_batch),
         ..options.clone()
     };
     let mut result = sync_paths(

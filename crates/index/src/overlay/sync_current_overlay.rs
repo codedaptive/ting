@@ -7,6 +7,7 @@ use super::apply_sparse_rule::apply_sparse_rule;
 use super::folder_is_sparse::folder_is_sparse;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_finish_due::layer_finish_due;
+use super::layer_resolve_batch::layer_resolve_batch;
 use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
@@ -127,6 +128,7 @@ pub fn sync_current_overlay(
         job_step: true,
         step_begin: Some(&begin),
         files_per_batch: files_per_batch_or_cold(options.files_per_batch),
+        resolve_batch: layer_resolve_batch(options.resolve_batch),
         ..options.clone()
     };
     let mut result = sync_paths(
