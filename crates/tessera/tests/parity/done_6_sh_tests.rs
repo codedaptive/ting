@@ -21,8 +21,6 @@ fn done_6_sh_refuses_overlong_state_socket_paths() {
     set_var(&mut env, "TMPDIR", root.path.to_str().unwrap());
     set_var(&mut env, "TESSERA_BIN", root.path.join("tessera-true").to_str().unwrap());
     let script = root.path.join("crates/tessera/tests/parity/bin/done-6.sh");
-    // The guard (done-6.sh:79) accepts 82 bytes; the failing git shim stops the drive at
-    // done-6.sh:188 with "cannot commit the base", before any server wait.
     let mut failed = Vec::new();
     for (name, bytes, refused) in [("accepted", 82, false), ("over limit", 83, true)] {
         if std::panic::catch_unwind(|| {
