@@ -14,7 +14,3 @@ mod disk_file_source_tests;
 mod entry_kind_of_tests;
 #[cfg(test)]
 mod followed_kind_tests;
-#[cfg(all(test, unix))]
-mod make_fifo;
-#[cfg(all(test, unix))]
-pub(crate) use make_fifo::make_fifo;

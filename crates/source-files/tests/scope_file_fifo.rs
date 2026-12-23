@@ -1,23 +1,16 @@
 // codechi:test zit
 #![cfg(unix)]
 
-use std::ffi::CString;
 use std::fs;
 use std::os::unix::fs::symlink;
-use std::path::Path;
 
 use shared::test_repo::TempDir;
 use shared::FileSource;
+use source_files::test_support::make_fifo;
 use source_files::{
     load_scan_config, scan_directory_with_options, DiskFileSource, ScanConfig,
     MAX_SOURCE_FILE_SIZE_BYTES,
 };
-
-fn make_fifo(path: &Path) {
-    let c_path = CString::new(path.as_os_str().as_encoded_bytes()).unwrap();
-    // SAFETY: c_path is a valid NUL-terminated string that outlives the call.
-    assert_eq!(unsafe { libc::mkfifo(c_path.as_ptr(), 0o600) }, 0, "mkfifo {}", path.display());
-}
 
 #[test]
 fn disk_read_file_reads_regular_files_and_refuses_other_paths() {
