@@ -35,16 +35,16 @@ macro_rules! rows {
 }
 
 rows!(
-    (zit_xiu_reachable_rust_calls, "src/reach.rs::target", "src/reach.rs", true, false, json!([
+    (rit_xiu_reachable_rust_calls, "src/reach.rs::target", "src/reach.rs", true, false, json!([
         {"id":"src/reach.rs::caller","file":"src/reach.rs","line":2,"kind":"call"},
         {"id":"src/reach.rs::test_target","file":"src/reach.rs","line":4,"kind":"test"}
     ])),
-    (zit_xiu_reachable_python_calls, "reach.py::target", "reach.py", true, false, json!([
+    (rit_xiu_reachable_python_calls, "reach.py::target", "reach.py", true, false, json!([
         {"id":"reach.py::caller","file":"reach.py","line":4,"kind":"call"},
         {"id":"reach.py::test_target","file":"reach.py","line":6,"kind":"test"}
     ])),
-    (zit_xiu_reachable_rust_external_member, "src/reach.rs::Foo::fmt", "src/reach.rs", true, true, json!([])),
-    (zit_xiu_reachable_python_dunder, "reach.py::Foo::__str__", "reach.py", true, true, json!([])),
-    (zit_xiu_reachable_rust_public_unused, "src/reach.rs::unused", "src/reach.rs", false, false, json!([])),
-    (zit_xiu_reachable_python_unused, "reach.py::unused", "reach.py", false, false, json!([])),
+    (rit_xiu_reachable_rust_external_member, "src/reach.rs::Foo::fmt", "src/reach.rs", true, true, json!([])),
+    (rit_xiu_reachable_python_dunder, "reach.py::Foo::__str__", "reach.py", true, true, json!([])),
+    (rit_xiu_reachable_rust_public_unused, "src/reach.rs::unused", "src/reach.rs", false, false, json!([])),
+    (rit_xiu_reachable_python_unused, "reach.py::unused", "reach.py", false, false, json!([])),
 );
