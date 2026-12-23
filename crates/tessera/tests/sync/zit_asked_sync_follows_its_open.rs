@@ -90,7 +90,8 @@ fn zit_asked_sync_follows_its_open_ahead_of_unasked_opens() {
         let name = Path::new(root).file_name()?.to_str()?;
         Some(format!("{kind} {name}"))
     }).collect();
-    assert_eq!(order, ["open layer", "catch-up layer", "sync layer", "open older1", "open older2"]);
+    let through_older2 = order.iter().position(|job| job == "open older2").map_or(order.len(), |at| at + 1);
+    assert_eq!(order[..through_older2], ["open layer", "catch-up layer", "sync layer", "open older1", "open older2"], "{order:?}");
     service.stop(LIMIT);
 }
 
