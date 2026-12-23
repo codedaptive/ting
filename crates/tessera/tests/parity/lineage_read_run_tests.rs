@@ -1,0 +1,38 @@
+// codechi:test zit
+use crate::done::lineage::read_lineage_run;
+use crate::test_dir::TestDir;
+
+#[test]
+fn zut_read_lineage_run() {
+    let root = TestDir::new("lineage");
+    let dir = root.path.join("moot-plain-3");
+    for (path, value) in [
+        ("edit/undo/query.ting.txt", "reverted"),
+        ("edit/change/query.expected.txt", "plain"),
+        ("edit/change/query.ting.txt", "deep"),
+        ("edit/change/callers.expected.txt", "call site"),
+        ("guidance/status.txt", "status answer"),
+        ("guidance/explore.txt", "explore answer"),
+    ] {
+        root.write(&format!("moot-plain-3/{path}"), value);
+    }
+    let error = read_lineage_run(&dir).unwrap_err();
+    assert!(error.contains("moot-plain-3/facts.tsv"), "{error}");
+    root.write("moot-plain-3/facts.tsv", "levels\t3\nbroke\tfirst\nbroke\tsecond\n");
+    let run = read_lineage_run(&dir).unwrap();
+    assert_eq!(run.name, "moot-plain-3");
+    assert_eq!(run.facts, [
+        ("levels".into(), "3".into()),
+        ("broke".into(), "first".into()),
+        ("broke".into(), "second".into()),
+    ]);
+    assert_eq!(run.steps, [
+        ("moot-plain-3/edit/change/callers".into(), "".into(), "call site".into()),
+        ("moot-plain-3/edit/change/query".into(), "deep".into(), "plain".into()),
+        ("moot-plain-3/edit/undo/query".into(), "reverted".into(), "".into()),
+    ]);
+    assert_eq!(run.guidance, [
+        ("explore".into(), "explore answer".into()),
+        ("status".into(), "status answer".into()),
+    ]);
+}

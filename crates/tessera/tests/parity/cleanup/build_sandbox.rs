@@ -1,5 +1,3 @@
-//! A sandbox for one regression: the harness copied in, the fake adapter, the stand-in for the Rust steps and the
-//! fake ccjin that runs it, a home folder and the fixture corpus cache. Returns the corpus commit the cache holds.
 use std::fs;
 use std::path::Path;
 

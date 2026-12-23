@@ -1,17 +1,12 @@
 //! The state a text answer names in its foot (SPEC-ting-server rule 53).
 use super::{IndexLayer, NamedState, RawAnswer};
 
-/// Rule 46's plain words for `incomplete-index`.
 const INCOMPLETE: &str = "the index's last build or sync did not finish";
+const FINISHING: &str = ", and a sync is finishing it";
 /// The words of the `cut-short` reason an unsettled read gives (rule 54), as the product names its limit:
 /// `cut short by the index changing during all 3 reads`.
 const UNSETTLED: &str = "cut short by the index changing";
 
-/// The state `raw` names in text: its stream is stdout, or stderr when stdout has no non-blank line (grep's zero-hit
-/// note, rule 53). The stream ends, past blank lines and a `Checkpoint:` footer with its `Note:` lines, with one or more
-/// `Index: <revision> write <count>` lines (`no revision` for none); just above them its `Stale: <path>` lines, and
-/// above those the completeness line when it has one (`Complete.` or `May be missing edges: ...`). Err says why
-/// not: no `Index:` line at the end, one that does not parse, or a `Stale:` or `Index:` line anywhere else.
 pub fn text_state(raw: &RawAnswer) -> Result<NamedState, String> {
     let on_stdout = raw.stdout.iter().any(|line| !line.trim().is_empty());
     let (lines, first) = if on_stdout { (&raw.stdout, 1) } else { (&raw.stderr, raw.stderr_line) };
@@ -44,7 +39,7 @@ pub fn text_state(raw: &RawAnswer) -> Result<NamedState, String> {
         layers,
         stale: lines[stale_at..index].iter().map(|line| line["Stale: ".len()..].to_string()).collect(),
         line: first + index,
-        incomplete: said.contains(INCOMPLETE),
+        incomplete: said.split_once(INCOMPLETE).is_some_and(|(_, rest)| rest.contains(FINISHING)),
         unsettled: said.contains(UNSETTLED),
     })
 }

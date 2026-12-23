@@ -11,6 +11,7 @@
 pub mod cold_index;
 pub mod completeness;
 pub mod freshness;
+pub mod lineage;
 pub mod overlay;
 pub mod served;
 pub mod uncertainty;

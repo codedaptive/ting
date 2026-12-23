@@ -43,7 +43,7 @@ fn done_15_sh_maps_prepare_corpus_exits() {
         }
         let out = run_sh(&root.path.join("crates/tessera/tests/parity/bin/done-15.sh"), &[], &env);
         assert_eq!(out.code, code, "{row}: {}{}", out.stdout, out.stderr);
-        assert!(!root.path.join("ccjin.log").exists(), "{row}: the Rust step ran");
+        assert!(!root.path.join("make.log").exists(), "{row}: the Rust step ran");
         assert!(!work.join("done-15").exists(), "{row}: the evidence folder was made");
     }
 }

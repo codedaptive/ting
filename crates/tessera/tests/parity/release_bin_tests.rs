@@ -62,7 +62,7 @@ fn assert_refused(root: &Path, who: &str, case: &str, out: &ShRun) {
     assert!(out.stderr.contains(&format!("{who}: {REFUSAL}")), "{who}, {case}: {}", out.stderr);
     assert!(out.stderr.contains("target/release/ccting"), "{who}, {case}: {}", out.stderr);
     assert!(!root.join("work/runs").exists(), "{who}, {case}: a run folder was made");
-    assert!(!root.join("ccjin.log").exists(), "{who}, {case}: the Rust step ran");
+    assert!(!root.join("make.log").exists(), "{who}, {case}: the Rust step ran");
 }
 
 #[test]
@@ -127,7 +127,7 @@ fn a_stripped_binary_passes_all_three_gates() {
     fs::create_dir_all(&right).unwrap();
     let out = script(&root.path, "compare.sh", &[left.to_str().unwrap(), right.to_str().unwrap()], &env);
     assert_eq!(out.code, 0, "compare: {}{}", out.stdout, out.stderr);
-    assert_eq!(fs::read_to_string(root.path.join("ccjin.log")).unwrap(), "run --live tessera-parity-compare\n");
+    assert_eq!(fs::read_to_string(root.path.join("make.log")).unwrap(), "zone-test-one ZONE_TEST_ONE_FLAGS= ZONE_JOB_WAIT=0 DIR=crates/tessera/tests/parity/run_compare.rs GROUP=integration CLASS=dev CARGO_TEST_ARGS=run_compare::entry::harness_compare -- --ignored --exact --nocapture\n");
 
     let root = TestDir::new("release-stripped-lang");
     let bin = stripped(&root.path);

@@ -1,0 +1,43 @@
+// codechi:test zut
+use crate::done::lineage::{judge_lineage_run, LineageRun};
+use crate::done::RuleOutcome::{Fail, Pass};
+
+#[test]
+fn zut_judge_lineage_run() {
+    let mut run = LineageRun { name: "r".into(), facts: vec![], steps: vec![], guidance: vec![] };
+    let empty = judge_lineage_run(&run, "");
+    assert_eq!(empty.len(), 1);
+    assert_eq!(empty[0].outcome, Fail("no answers".into()));
+    run.facts = vec![("broke".into(), "clone".into()), ("broke".into(), "stop".into())];
+    let broken = judge_lineage_run(&run, "");
+    assert_eq!(broken.len(), 2);
+    for (v, why) in broken.iter().zip(["clone", "stop"]) {
+        assert_eq!(v.answer, "r/run");
+        assert_eq!(v.rule, 11);
+        assert_eq!(v.outcome, Fail(why.into()));
+    }
+    run.facts = vec![("levels".into(), "8".into())];
+    run.steps.push(("r/edit/add/query".into(), "/deep/a\n--- exit 0 ---\n".into(), "/flat/a\n--- exit 0 ---\n".into()));
+    for (key, path, why) in [
+        ("ting_root", "/deep", "missing ting_root"),
+        ("expected_root", "/flat", "missing expected_root"),
+    ] {
+        let missing = judge_lineage_run(&run, "");
+        assert_eq!(missing.len(), 1);
+        assert_eq!(missing[0].outcome, Fail(why.into()));
+        run.facts.push((key.into(), path.into()));
+    }
+    let steps = judge_lineage_run(&run, "");
+    assert_eq!(steps.len(), 1);
+    assert_eq!(steps[0].answer, "r/edit/add/query");
+    assert_eq!(steps[0].outcome, Pass);
+    run.guidance.push(("prompt-hook".into(), "--- exit 0 ---\n".into()));
+    let guidance = judge_lineage_run(&run, "");
+    assert_eq!(guidance.len(), 7);
+    assert!(guidance.iter().any(|v| v.answer == "r/guidance/prompt-hook" && v.outcome == Pass));
+    run.guidance.clear();
+    run.facts = vec![("levels".into(), "9".into())];
+    let missing = judge_lineage_run(&run, "");
+    assert_eq!(missing.len(), 7);
+    assert!(missing.iter().all(|v| v.rule == 81 && v.outcome == Fail("no answer".into())));
+}

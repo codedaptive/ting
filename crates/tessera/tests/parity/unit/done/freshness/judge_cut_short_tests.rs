@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::done::RuleOutcome;
 use crate::done::freshness::{judge_cut_short, CaseFiles};
 
@@ -33,10 +33,15 @@ fn killed(foot: &str) -> CaseFiles {
 
 #[test]
 fn zut_judge_cut_short() {
-    let incomplete = "May be missing edges: the index's last build or sync did not finish";
+    let incomplete = "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution";
     let both = |want: Want| vec![("case/cut-short/callers-text", want), ("case/cut-short/callers-json", want)];
     for (name, case, expected) in [
         ("spec: incomplete-index from the half-built index", killed(&format!("{incomplete}\nIndex: no revision write 0")), both(Want::Pass)),
+        (
+            "spec rule 46 (#31303): the named incomplete-index from the half-built index",
+            killed("May be missing edges: the index's last build or sync did not finish in /r, and a sync is finishing it\nIndex: no revision write 0"),
+            both(Want::Pass),
+        ),
         ("incomplete-index at write 0 with HEAD recorded", killed(&format!("{incomplete}\nIndex: 4e076e8 write 0")), both(Want::Pass)),
         (
             "incomplete-index past write 0",

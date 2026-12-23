@@ -1,17 +1,4 @@
 #!/bin/sh
-# Stand-in for the harness's Rust steps: the sandbox's fake ccjin runs it with harness_<step> for each
-# `ccjin run --live tessera-parity-<step>`. harness_normalise copies the raw answers into PARITY_OUT.
-# harness_lang judges PARITY_OUTCOMES the way judge_lang_run does for the states these cases produce: answered
-# passes, no-location and no-sample are skipped, any other state (index-failed, a failed stop) fails. Its exit is
-# non-zero when a language failed. harness_compare and harness_scenarios print an empty run's summary line.
-# harness_score prints a three-line stand-in SCORECARD text naming PARITY_SCORE_RUN and PARITY_SCORE_COMMIT, and
-# writes it to PARITY_SCORECARD when that is set. harness_done-6, -7, -9, -11, -13, -14 and -15 print an empty run's
-# summary line in the Rust step's form, and harness_done-4 a summary of 4 runs with 1 PASS; with FAKE_JUDGED_FAIL set,
-# a summary counting 1 failure and exit 1 (the step panics after a FAIL); with FAKE_NOT_RUN set, done-4, 7, 13, 14
-# and 15 print a summary counting 0 FAIL and 1 NOT RUN.
-# Each step prints its summary line (parity:, lang-samples:, scenarios:, scorecard:, done-<n>:) as the Rust
-# step does; with FAKE_NO_SUMMARY set, none does and each exits 0, as a command check whose filter matched no test
-# does (normalise still copies the answers, score still writes its text).
 summary() {
   [ -n "${FAKE_NO_SUMMARY:-}" ] || echo "$1"
 }
@@ -53,7 +40,7 @@ case "$1" in
       summary "done-11: judged 1 requirements plus 0 diagnostic: 0 PASS, 1 FAIL, 0 by review"; exit 1
     fi
     summary "done-11: judged 0 requirements plus 0 diagnostic: 0 PASS, 0 FAIL, 0 by review" ;;
-  harness_done-7 | harness_done-13 | harness_done-14 | harness_done-15)
+  harness_done-7 | harness_done-13 | harness_done-14 | harness_done-15 | harness_done-16)
     if [ -n "${FAKE_JUDGED_FAIL:-}" ]; then summary "${1#harness_}: judged 1 answers, 0 PASS, 1 FAIL, 0 NOT RUN"; exit 1; fi
     if [ -n "${FAKE_NOT_RUN:-}" ]; then summary "${1#harness_}: judged 1 answers, 0 PASS, 0 FAIL, 1 NOT RUN"; exit 0; fi
     summary "${1#harness_}: judged 0 answers, 0 PASS, 0 FAIL, 0 NOT RUN" ;;

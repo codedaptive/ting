@@ -1,13 +1,15 @@
 # Parity harness
 
-The harness for the parity checks Done 1-4, 6, 7, 9, 11 and 13-15. For Done 1-3 it compares the core answers (where a name
+The harness for the parity checks Done 1-4, 6, 7, 9, 11 and 13-16. For Done 1-3 it compares the core answers (where a name
 is defined, what calls it, what it calls, what a change reaches) of the TypeScript fork and Tessera as (symbol, file,
 line) entries, over the same queries and the same scripted-edit scenarios. The corpus query run supports Tessera
 through `TESSERA_BIN`; unsupported queries are explicitly skipped, never counted equal.
 
 ## The one command
 
-From the repo root (each Rust step runs through `ccjin run --live tessera-parity-<step>`; the checks, level harness, are in `jin.toml`):
+From the repo root (each Rust step runs through `bin/make-step.sh <check-id>`: it reads the step's test from `jin.toml`
+and runs `make zone-test-one` on that test file, GROUP=integration, fresh run, no wait limit, CARGO_TARGET_DIR unset,
+leaving a make test record; the checks, level harness, are in `jin.toml`):
 
     FORK_SOURCE=<a clone of the fork> CORPUS_SOURCE=<a local clone of codedaptive/mootx01-ce> crates/tessera/tests/parity/bin/run-harness.sh
 
@@ -26,9 +28,14 @@ Other forms:
     crates/tessera/tests/parity/bin/run-harness.sh --out DIR       # write the answer set elsewhere
     crates/tessera/tests/parity/bin/run-harness.sh --only-queries  # skip the scenarios
     crates/tessera/tests/parity/bin/run-harness.sh <side> --only-scenarios --out DIR  # the scenarios alone (--out is required)
+    crates/tessera/tests/parity/bin/run-harness.sh tessera --lineage <corpus>:<shape>[,...] --out DIR  # the lineage scenario alone
     crates/tessera/tests/parity/bin/run-harness.sh fork --mcp     # write the fork's MCP answer set, without scenarios
     crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]     # default: golden/fork-mcp against PARITY_WORK/answers/tessera
     TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]   # the scorecard run, see "Tests"
+
+`--lineage <corpus>:<shape>[,...]` runs only the lineage scenario on those shapes (it needs `--out`); every other
+scenario is listed in `skipped.tsv` as `not run (--lineage)`, and no queries run. `<corpus>` is `moot` or `ting`,
+`<shape>` a row of `scenarios/lineage/shapes.tsv`.
 
 ## Tessera corpus run and reports
 
@@ -154,6 +161,10 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 - Fork: `FORK_SOURCE` (set in the environment; no default) at `FORK_COMMIT` = `4fdda779`, cloned into `PARITY_WORK/fork` and built there.
 - Corpus: `codedaptive/mootx01-ce` at `4e076e80da2779acfb84086b17f6173b0df5568e` (2,852 indexed files, Swift and
   Rust), cloned from `CORPUS_SOURCE` (a local clone; set in the environment, no default) or, when it lacks the commit, `CORPUS_URL`.
+- Ting corpus: `codedaptive/ting` at `TING_CORPUS_COMMIT` = `ce4a3827f00527dcd2215fd7a6792690b519944c`, cloned into
+  `PARITY_WORK/corpus-ting` from `TING_CORPUS_SOURCE` (a local clone; set in the environment, no default) or, when it
+  lacks the commit, `TING_CORPUS_URL`; `bin/prepare-corpus.sh ting` makes it (`bin/prepare-corpus.sh` alone, or with
+  `moot`, makes the mootx01-ce corpus).
 - Upstream: `UPSTREAM_VERSION` (1.6.7) and `UPSTREAM_COMMIT` (1dd70eb2f998..., the v1.6.7 tag's commit and npm's gitHead): upstream colbymchenry/codegraph, installed by `bin/prepare-upstream.sh` from npm, install scripts off, its npm cache in `PARITY_WORK`, into `PARITY_WORK/upstream`.
 
 ## Layout
@@ -170,7 +181,9 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `bin/done-9.sh [--work DIR]` | Done 9, one VCS library: scans production code under crates/ for git spawns, git2/gix use, `.git` reads and git-state reads (`.git` pointer content, `commondir`, `HEAD`, `packed-refs`, `refs`); build.rs and its `build/` modules and test code are listed apart. Any git write fails 9b2, ccvcslib's included. It drives done-6.sh with a git shim on PATH to see every git child of ccting; Rust step `tessera-parity-done-9`; `PARITY_DONE_9_SOURCE` (optional) names the tree it scans, by default the judged commit's `crates/`, copied by `bin/judged-tree.sh` from the commit in `$TESSERA_BIN version` (else `TESSERA_BUILD_COMMIT`) and removed after the Rust step; a missing, unknown or absent commit, or a run folder over 76 bytes (the drive's state socket, DIR/drive/state/server.sock, would pass the server's 100-byte limit), is a usage error, exit 2 |
 | `bin/done-11.sh [--out FILE]` | Done 11, the Xiu contract: see "Tests"; Rust step `tessera-parity-done-11` |
 | `bin/done-13.sh`, `bin/done-14.sh`, `bin/done-15.sh` (each `[--out FILE]`) | Done 13, 14 and 15, server spec rules 45-48, 49-51 and 52-56: see "Tests"; Rust steps `tessera-parity-done-13`, `-14`, `-15` |
-| `bin/rust-step.sh <name> <check-id> <log>` | runs a done drive's Rust step as `ccjin run --live <check-id>`, prints the step's last `<name>: judged` line, and exits 0 when nothing failed, 4 when the summary counts a FAIL, 6 when it counts only NOT RUN, 1 when the step broke or printed no summary, 2 for a usage error; every done-*.sh uses it |
+| `bin/done-16.sh <answers-dir> [--out FILE]` | Done 16 judges the lineage scenario's answers (`scenarios/lineage.sh` runs it after its shapes; the report goes to `REPORT-done-16.md` beside `<answers-dir>`, or to `--out`). Rule 11: each answer equals the expected view's (scores exactly; hits with equal scores may come in another order, SPEC :137), with the top-level `saved` block left out; when only the search hits' scores or order differ, the FAIL lists each differing hit's raw scores beside whether the hit order matches. Rule 81's form for more than 8 levels; Ting's own expected differences in `done/lineage/expected-differences.tsv`. Rust step `tessera-parity-done-16`. Exit 0 PASS, 4 FAIL, 6 NOT RUN only, 1 a step broke, 2 usage |
+| `bin/make-step.sh <check-id>` | runs one harness check's Rust step: reads the check's test from `jin.toml` and runs `make zone-test-one` on that test file (GROUP=integration, fresh run, no wait limit, CARGO_TARGET_DIR unset), leaving a make test record; exit 2 when `jin.toml` has no such harness check, 1 when make fails; `run-harness.sh`, `compare.sh`, `judge-scenarios.sh`, `lang-harness.sh`, `scorecard-harness.sh` and `rust-step.sh` call it |
+| `bin/rust-step.sh <name> <check-id> <log>` | runs a done drive's Rust step through `bin/make-step.sh <check-id>`, prints the step's last `<name>: judged` line (the proof the step ran), and exits 0 when nothing failed, 4 when the summary counts a FAIL, 6 when it counts only NOT RUN, 1 when the step broke or printed no summary, 2 for a usage error; every done-*.sh uses it |
 | `bin/judged-tree.sh <dest> <path>...` | copies paths of the judged commit (the parenthesised commit in `$TESSERA_BIN version`, called without `CODETEAM_SESSION` or `CCTING_TOKENS_SAVED`, else `TESSERA_BUILD_COMMIT`) out of git into `<dest>` and prints the commit; exit 2, nothing made, when there is no such commit, a path is absent, or `<dest>` exists |
 | `bin/prepare-fork.sh`, `bin/prepare-corpus.sh` | build the fork, cache the corpus (run-harness calls both); prepare-fork.sh appends `[workspace]` to the clone's `codegraph-kernel/Cargo.toml` (restored first in an existing clone), so cargo builds the kernel as its own workspace when PARITY_WORK sits inside another one, such as the default `<checkout>/target/parity-work`; FORK_SOURCE is never written |
 | `bin/prepare-upstream.sh` | installs upstream's npm release |
@@ -193,6 +206,8 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `tool/rss_sample.mjs` | samples a side's processes and resident memory with ps (node, client, server, builder by process group), peak and settled |
 | `queries.tsv` | the query set (data) |
 | `scenarios/*.sh` | the scripted-edit scenarios |
+| `scenarios/lineage.sh` with `scenarios/lineage/` (`shapes.tsv`, `run-shape.sh`, `cases.sh`) | Ting's lineage stack. Each shape is a chain of `git worktree add` levels of one clone, each attached by `project register --base`, plain or sparse, at 3, 4, 8 and 9 levels, on the Moot and Ting corpora. The cases on the deepest folder (edit, untracked, missed-watch and commit-head; sparse shapes add sparse-set) are each asked at once and again after a fresh call. Each answer is compared with one plain index of the same files, made sparse for a sparse shape. A 9-level shape asks only the guidance probe. The fork prints `scenario not run` |
+| `done/lineage/` | Done 16's judge, and `expected-differences.tsv`, Ting's own expected differences |
 | `golden/fork/` | the fork's CLI goldens: `<tool>/<id>.txt`, `index/build.txt`, `scenarios/<name>.txt` |
 | `golden/fork-mcp/` | the fork's MCP query answers and skip list |
 | `fork_mcp/` | fork MCP mapping, skipping and harness tests |
@@ -229,6 +244,7 @@ transcript: the answers it asked for and yes/no verdicts on what it observed. Bo
 | `worktree-copy` | a new worktree's first MCP call copies the sibling's index (no cold build), then catches up its own edit; the sibling does not see it |
 | `idle-close` | with a 20 s idle timeout an unused database is closed in both the server and the builder, and the server reopens it on the next call |
 | `builder-queue` | a sync sent while cold build X runs waits for X and ends before queued cold build Y starts |
+| `lineage` | Tessera only: every shape of `scenarios/lineage/shapes.tsv` on both corpora (or the `--lineage` selection), then `bin/done-16.sh` on the answers; the fork prints `scenario not run` |
 
 Verdicts, not raw job lines: when a watcher sync lands is timing, so the transcript states the order facts the
 spec fixes (SPEC 9-10) and nothing that moves between runs.
@@ -523,16 +539,19 @@ The `ps` fixtures cover transient/persistent timeouts, identity changes, atomic 
 execution without Node startup. These tests need local git, Node and OS process tools, but neither the real fork
 nor the network. The ignored tests
 `harness_normalise`, `harness_compare`, `harness_scenarios`, `harness_lang`, `harness_score`, `harness_done_4`, `harness_done_6`, `harness_done_7`,
-`harness_done_9`, `harness_done_11`, `harness_done_13`, `harness_done_14` and `harness_done_15` are the harness's
-steps, each run by its bin script (`run-harness.sh`, `compare.sh`, `judge-scenarios.sh`, `lang-harness.sh`,
-`scorecard-harness.sh`, `done-4.sh`, `done-6.sh`, `done-7.sh`, `done-9.sh`, `done-11.sh`, `done-13.sh`, `done-14.sh`,
-`done-15.sh`). Each script starts its step as its ccjin check, `tessera-parity-<step>` (`normalise`, `compare`,
-`scenarios`, `lang`, `score`, `done-4`, `done-6`, `done-7`, `done-9`, `done-11`, `done-13`, `done-14`, `done-15`;
-`ccjin run --live <id>` passes `--ignored --exact`), so the step leaves a receipt under `validation/jin/`. The thirteen
-checks are in `jin.toml` at level `harness` (kind command, fresh, limit 30m); always run them by id. `jin.toml` holds 16
-checks: these thirteen, the validation check below, and the `unit` and `integration` checks of the zone test;
-`harness_check_paths_tests.rs` asserts the fourteen `--ignored --exact` paths, the thirteen and the validation test.
-The done scripts (done-4, 6, 7, 9, 11, 13, 14 and 15) start their step through `bin/rust-step.sh` and map its outcome:
+`harness_done_9`, `harness_done_11`, `harness_done_13`, `harness_done_14`, `harness_done_15` and `harness_done_16` are
+the harness's steps, each run by its bin script (`run-harness.sh`, `compare.sh`, `judge-scenarios.sh`,
+`lang-harness.sh`, `scorecard-harness.sh`, `done-4.sh`, `done-6.sh`, `done-7.sh`, `done-9.sh`, `done-11.sh`,
+`done-13.sh`, `done-14.sh`, `done-15.sh`, `done-16.sh`). Each script starts its step by its check id,
+`tessera-parity-<step>` (`normalise`, `compare`, `scenarios`, `lang`, `score`, `done-4`, `done-6`, `done-7`, `done-9`,
+`done-11`, `done-13`, `done-14`, `done-15`, `done-16`), through `bin/make-step.sh <check-id>`: it reads the check's
+test path from `jin.toml` and runs `make zone-test-one` on that test file with `--ignored --exact --nocapture`
+(GROUP=integration, fresh run, no wait limit, CARGO_TARGET_DIR unset), so the step leaves a make test record. The
+fourteen checks are in `jin.toml` at level `harness` (kind command, fresh, limit 30m). `jin.toml` holds 17 checks:
+these fourteen, the validation check below, and the `unit` and `integration` checks of the zone test;
+`harness_check_paths_tests.rs` asserts the fifteen `--ignored --exact` paths, the fourteen and the validation test.
+The done scripts (done-4, 6, 7, 9, 11, 13, 14, 15 and 16) start their step through `bin/rust-step.sh`, whose printed
+`<name>: judged` summary line is the proof the step ran, and map its outcome:
 0 PASS, 4 a judged FAIL, 6 NOT RUN only, 1 the step broke or printed no summary. Every other script exits 1 when its
 step printed no summary line.
 
@@ -572,9 +591,9 @@ rules 45-48, 49-51 and 52-56. Each clones the corpus from `PARITY_WORK/corpus` (
 `done-14.sh` and `done-15.sh` run themselves and `done-13.sh` does not) into a folder under `PARITY_WORK/runs/done-1N`,
 indexes it, and asks its forms: `done/completeness/forms.tsv`, `done/uncertainty/forms.tsv`, or every `queries.tsv` row
 plus the four freshness cases in `done/freshness/cases/` (edit-while-query, branch-switch, copied-in, cut-short).
-Answers go under `PARITY_WORK/done-1N`, which must not exist. The script then runs its step as
-`ccjin run --live tessera-parity-done-1N` (`harness_done_13`, `_14`, `_15`; level harness, kind command, fresh, limit
-30m). The step prints one line per rule and answer, `rule <n> <answer>: PASS (<zone> <file:line>)` or
+Answers go under `PARITY_WORK/done-1N`, which must not exist. The script then runs its step through
+`bin/make-step.sh tessera-parity-done-1N` (`harness_done_13`, `_14`, `_15`), by way of `bin/rust-step.sh`, leaving a
+make test record. The step prints one line per rule and answer, `rule <n> <answer>: PASS (<zone> <file:line>)` or
 `rule <n> <answer>: FAIL: <why> (line <n>; <zone> <file:line>)` (the `line <n>; ` part only when one line decides it; a
 verdict can also read `NOT RUN: <why>`), then `done-1N: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`. Unless
 `PARITY_DONE_DOCS` is set, done-14 copies `docs/lanes/resolve.md` from the judged commit into

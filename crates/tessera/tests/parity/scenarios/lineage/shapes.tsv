@@ -1,0 +1,9 @@
+# shape	layout	levels
+plain-3	plain	develop zone request
+plain-4	plain	develop zone sub-zone request
+plain-8	plain	develop l1 l2 l3 l4 l5 l6 request
+plain-9	plain	develop l1 l2 l3 l4 l5 l6 l7 request
+sparse-3	sparse	develop zone request
+sparse-4	sparse	develop zone sub-zone request
+sparse-8	sparse	develop l1 l2 l3 l4 l5 l6 request
+sparse-9	sparse	develop l1 l2 l3 l4 l5 l6 l7 request

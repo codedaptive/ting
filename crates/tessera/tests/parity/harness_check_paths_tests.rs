@@ -15,7 +15,7 @@ fn each_harness_check_names_an_ignored_test_of_this_binary() {
         .filter(|line| line.starts_with("run") && line.contains("--ignored --exact"))
         .filter_map(|line| line.trim_end().trim_end_matches('"').split_whitespace().last())
         .collect();
-    assert_eq!(paths.len(), 14, "{paths:?}");
+    assert_eq!(paths.len(), 15, "{paths:?}");
     let listed = Command::new(std::env::current_exe().unwrap()).args(["--list", "--ignored"]).output().unwrap();
     let listed = String::from_utf8_lossy(&listed.stdout);
     for path in paths {

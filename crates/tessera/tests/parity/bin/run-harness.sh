@@ -1,35 +1,18 @@
 #!/bin/sh
-# The one command (crates/tessera/tests/parity/README.md): runs the whole harness against one tool and writes its answer set.
-#
-#   crates/tessera/tests/parity/bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries | --only-scenarios] [--mcp]
-#
-# fork (the default) writes CLI goldens to crates/tessera/tests/parity/golden/fork/. fork --mcp writes queries only through
-# MCP to golden/fork-mcp/, using PARITY_WORK/runs/fork-mcp. tessera writes PARITY_WORK/answers/tessera
-# (never the goldens), using TESSERA_BIN through botlink and its CLI; tessera --mcp is rejected. --out writes elsewhere.
-# A counted tessera run (PARITY_BURNDOWN set) refuses, exit 3 before anything is made, a TESSERA_BIN that is not a
-# release build (require_release_bin, bin/lib.sh); the fork side is never gated.
-# --only-queries and --mcp list omitted scenarios as skipped; unsupported queries go into skipped.tsv, not answers.
-# --only-scenarios runs scenarios/*.sh alone: no clone or index of the run's repo, no queries, and the index answer
-# and every queries.tsv row listed as skipped. It needs --out, since normalising removes every answer of the out folder
-# that the run did not write (the default folders hold the query answers). It is a usage error with --only-queries
-# or --mcp, as is a missing --out.
-#
-# Steps: build the fork if needed; clone the pinned corpus into a fresh run folder, wait for its index and answer
-# queries.tsv (--only-scenarios skips these three); run scenarios/*.sh unless omitted; normalise answers through
-# `ccjin run --live tessera-parity-normalise`, which records the step as a receipt under validation/jin/.
-# --mcp's CLI index answer stays outside raw/. On exit, prove stop before removing
-# repo, state and home. Raw answers stay in PARITY_WORK/runs/<side>[-mcp]/raw.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
-REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
 SIDE=fork; out=""; scenarios=1; queries=1; mcp=0; query_verb=query; scenario_skip='not run (--only-queries)'
-usage='usage: bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries | --only-scenarios] [--mcp]'
+lineage=0
+usage='usage: bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries | --only-scenarios] [--mcp] [--lineage SEL]'
 while [ $# -gt 0 ]; do
   case "$1" in
     fork|tessera) SIDE=$1 ;;
     --out) out=$2; shift ;;
     --only-queries) scenarios=0 ;;
     --only-scenarios) queries=0 ;;
+    --lineage)
+      [ "$#" -ge 2 ] || { echo "$usage" >&2; exit 2; }
+      lineage=1; queries=0; export PARITY_LINEAGE="$2"; shift ;;
     --mcp) mcp=1 ;;
     *) echo "$usage" >&2; exit 2 ;;
   esac
@@ -100,6 +83,10 @@ scenario_rc=0
 if [ "$scenarios" = 1 ]; then
   for s in "$PARITY_DIR"/scenarios/*.sh; do
     name=$(basename "$s" .sh)
+    if [ "$lineage" = 1 ] && [ "$name" != lineage ]; then
+      printf 'scenarios\t%s\tnot run (--lineage)\n' "$name" >>"$skips"
+      continue
+    fi
     echo "  scenario $name"
     capture "$raw/scenarios/$name.txt" sh "$s" "$SIDE" "$run/scen/$name" || scenario_rc=1
   done
@@ -125,16 +112,14 @@ echo "run-harness: normalising $raw into $out"
 mkdir -p "$out"
 # Absolute, since the normalise step runs from the repo root and a relative --out names the caller's folder.
 out=$(cd "$out" && pwd)
-# The step runs as a receipted ccjin check; it must not rebuild the whole workspace into the caller's target directory.
-(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
-  ccjin run --live tessera-parity-normalise) >"$run/normalise.log" 2>&1 || {
+PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
+  sh "$PARITY_DIR/bin/make-step.sh" tessera-parity-normalise >"$run/normalise.log" 2>&1 || {
   echo "run-harness: normalise failed; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
 if [ -s "$skips" ]; then
   { printf '# tool\tquery\treason\n'; cat "$skips"; } >"$out/skipped.tsv"
 else
   rm -f "$out/skipped.tsv"
 fi
-# A command check whose filter matched no test still exits 0, so the summary line is the proof the step ran.
 grep '^parity: normalised' "$run/normalise.log" || {
   echo "run-harness: the normalise step did not run; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
 echo "run-harness: $(find "$out" -name '*.txt' | wc -l | tr -d ' ') answers, $(du -sk "$out" | cut -f1) KB in $out"

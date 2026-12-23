@@ -22,9 +22,6 @@
 #     def -> query <id> -l 50 -j; callers -> callers <id> -l 500 -j; callees -> callees <id> -l 500 -j;
 #     reach -> impact <id> -d 50 -j
 #   (any other answer is an error line on stderr and is not asked).
-# Then harness_score, once, through `ccjin run --live tessera-parity-score` (a receipt under validation/jin/): it scores
-# both sides' answers and writes the SCORECARD text (render_scorecard_text): the run line (both tools' versions and the
-# labels folder), the card, and both sides' misses set against each other.
 #
 # Writes, under PARITY_WORK/scorecard (refused, exit 2, when it exists, so a run never mixes with an earlier run's
 # answers: move the earlier folder away first): answers/<side>/<example>/<answer>/<id>.txt (lib.sh's capture form),
@@ -37,7 +34,6 @@
 # tool is not built.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
-REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
 usage='usage: bin/scorecard-harness.sh [--out FILE]'
 out=""
 while [ $# -gt 0 ]; do
@@ -128,10 +124,9 @@ run_side fork || exit $?
 commit=${TESSERA_COMMIT:-$(head -1 "$dir/version-tessera.txt")}
 run_line="Run: Tessera \`$(head -1 "$dir/version-tessera.txt")\`, fork \`$(head -1 "$dir/version-fork.txt")\`, labels crates/tessera/tests/parity/scorecard/labels/."
 
-# The score step. A command check whose filter matched no test still exits 0, so the summary line is the proof it ran.
 log="$dir/score.log"
-(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_SCORE_ANSWERS="$answers" PARITY_SCORE_COMMIT="$commit" \
-  PARITY_SCORE_RUN="$run_line" PARITY_SCORECARD="$out" ccjin run --live tessera-parity-score) >"$log" 2>&1 || {
+PARITY_SCORE_ANSWERS="$answers" PARITY_SCORE_COMMIT="$commit" \
+  PARITY_SCORE_RUN="$run_line" PARITY_SCORECARD="$out" sh "$PARITY_DIR/bin/make-step.sh" tessera-parity-score >"$log" 2>&1 || {
   echo "scorecard-harness: the score step failed; see $log" >&2; tail -20 "$log" >&2; exit 1; }
 grep '^scorecard: scored' "$log" || {
   echo "scorecard-harness: the score step did not run; see $log" >&2; tail -20 "$log" >&2; exit 1; }

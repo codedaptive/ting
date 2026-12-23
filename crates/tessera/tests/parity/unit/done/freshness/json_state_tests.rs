@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::done::freshness::{json_state, IndexLayer, NamedState};
 
 fn layer(revision: Option<&str>, writes: u64) -> IndexLayer {
@@ -26,7 +26,7 @@ fn zut_json_state() {
         ),
         (
             "spec: guidance with completeness incomplete-index",
-            "{\"message\": \"m\", \"completeness\": {\"complete\": false, \"reasons\": [{\"kind\": \"incomplete-index\", \"detail\": \"the index's last build or sync did not finish\"}]}, \"indexState\": [{\"folder\": \"/r\", \"revision\": null, \"writes\": 0}]}",
+            "{\"message\": \"m\", \"completeness\": {\"complete\": false, \"reasons\": [{\"kind\": \"incomplete-index\", \"detail\": \"the index's last build or sync did not finish, and a sync is finishing it\"}]}, \"indexState\": [{\"folder\": \"/r\", \"revision\": null, \"writes\": 0}]}",
             Ok(NamedState { layers: vec![layer(None, 0)], stale: vec![], line: 1, incomplete: true, unsettled: false }),
         ),
         (

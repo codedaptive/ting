@@ -1,0 +1,2 @@
+# check	version	reason
+nine-levels	1.1.8	1.1.8 predates rule 81: a ninth level is answered from its stack (layer_bases MAX_BASES 8, open_layer_base MAX_LAYER_DEPTH 8)

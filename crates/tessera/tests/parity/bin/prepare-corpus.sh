@@ -1,26 +1,31 @@
 #!/bin/sh
-# Makes PARITY_WORK/corpus, the local cache every run clones its throwaway corpus from: a clone of CORPUS_SOURCE
-# (or, when that path is missing or lacks the commit, CORPUS_URL) that holds CORPUS_COMMIT. Does nothing when the
-# cache already holds the commit. CORPUS_SOURCE has no default: making the cache with it unset is a usage error, exit 2.
-# The fetch runs with auto maintenance off, so this script starts no background run that could hold
-# objects/maintenance.lock while a run clones the cache.
 set -eu
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$PARITY_DIR/harness.conf"
-dest="$PARITY_WORK/corpus"
+usage='usage: prepare-corpus.sh [moot|ting]'
+[ "$#" -le 1 ] || { echo "$usage" >&2; exit 2; }
+case "${1-moot}" in
+  moot)
+    dest="$PARITY_WORK/corpus"; commit=$CORPUS_COMMIT; url=$CORPUS_URL
+    source_var=CORPUS_SOURCE; source_path=${CORPUS_SOURCE:-} ;;
+  ting)
+    dest="$PARITY_WORK/corpus-ting"; commit=$TING_CORPUS_COMMIT; url=$TING_CORPUS_URL
+    source_var=TING_CORPUS_SOURCE; source_path=${TING_CORPUS_SOURCE:-} ;;
+  *) echo "$usage" >&2; exit 2 ;;
+esac
 mkdir -p "$PARITY_WORK"
-if git -C "$dest" cat-file -e "$CORPUS_COMMIT^{commit}" 2>/dev/null; then
-  echo "prepare-corpus: $dest holds $CORPUS_COMMIT"
+if git -C "$dest" cat-file -e "$commit^{commit}" 2>/dev/null; then
+  echo "prepare-corpus: $dest holds $commit"
   exit 0
 fi
-[ -n "${CORPUS_SOURCE:-}" ] || { echo "prepare-corpus: CORPUS_SOURCE is not set" >&2; exit 2; }
+[ -n "$source_path" ] || { echo "prepare-corpus: $source_var is not set" >&2; exit 2; }
 if [ ! -d "$dest/.git" ]; then
-  if git -C "$CORPUS_SOURCE" cat-file -e "$CORPUS_COMMIT^{commit}" 2>/dev/null; then
-    git clone --quiet --no-checkout "$CORPUS_SOURCE" "$dest"
+  if git -C "$source_path" cat-file -e "$commit^{commit}" 2>/dev/null; then
+    git clone --quiet --no-checkout "$source_path" "$dest"
   else
-    git clone --quiet --no-checkout "$CORPUS_URL" "$dest"
+    git clone --quiet --no-checkout "$url" "$dest"
   fi
 fi
-git -C "$dest" cat-file -e "$CORPUS_COMMIT^{commit}" 2>/dev/null || git -C "$dest" -c maintenance.auto=false -c gc.auto=0 fetch --quiet origin "$CORPUS_COMMIT"
-git -C "$dest" cat-file -e "$CORPUS_COMMIT^{commit}" || { echo "prepare-corpus: $CORPUS_COMMIT not found" >&2; exit 1; }
-echo "prepare-corpus: $dest holds $CORPUS_COMMIT"
+git -C "$dest" cat-file -e "$commit^{commit}" 2>/dev/null || git -C "$dest" -c maintenance.auto=false -c gc.auto=0 fetch --quiet origin "$commit"
+git -C "$dest" cat-file -e "$commit^{commit}" || { echo "prepare-corpus: $commit not found" >&2; exit 1; }
+echo "prepare-corpus: $dest holds $commit"

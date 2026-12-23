@@ -10,7 +10,8 @@ use std::path::{Path, PathBuf};
 use crate::test_dir::TestDir;
 
 use super::{
-    install_fake_fork, is_alive, run_sh, spawn_detached, spawn_detached_reaped, wait_until, Reaper,
+    install_fake_fork, is_alive, pid_absent, run_sh, spawn_detached, spawn_detached_reaped, wait_until,
+    Reaper,
 };
 
 /// The fork adapter, as the harness runs it.
@@ -80,7 +81,6 @@ pub(super) fn start(
     )
 }
 
-/// Opts successful-stop stand-ins in to exit reaping to narrow the zombie window seen by the adapter.
 fn start_reaped(
     root: &Path,
     fork: &Path,
@@ -313,9 +313,8 @@ fn cleanup_fork_stop_accepts_pid_files_naming_processes_already_gone() {
     let (_fork, state, env) = fork_setup(&root.path);
     let zombie = spawn_detached(&root.path, &["true"], &env);
     let reaped = spawn_detached_reaped(&root.path, &["true"], &env);
-    for gone in [zombie, reaped] {
-        assert!(wait_until(5, || !is_alive(gone)), "pid {gone} did not exit");
-    }
+    assert!(wait_until(5, || !is_alive(zombie)), "pid {zombie} did not exit");
+    assert!(wait_until(10, || pid_absent(reaped)), "pid {reaped} was not reaped");
     write_pid_file(&state, "server", zombie);
     write_pid_file(&state, "builder", reaped);
     let stop = run_sh(&adapter(), &test_clock_stop_args().each_ref().map(String::as_str), &env);

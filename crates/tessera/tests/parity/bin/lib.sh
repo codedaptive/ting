@@ -29,12 +29,12 @@ capture() {
   return $_rc
 }
 
-# clone_corpus <dest>: a throwaway clone at CORPUS_COMMIT from the local cache. An exclusive mkdir refuses
-# existing destinations rather than adopting their contents into this run's cleanup.
-clone_corpus() {
-  mkdir "$1" && git clone --quiet --no-checkout "$PARITY_WORK/corpus" "$1" &&
-    git -C "$1" checkout --quiet --detach "$CORPUS_COMMIT"
+clone_pinned() {
+  mkdir "$3" && git clone --quiet --no-checkout "$1" "$3" &&
+    git -C "$3" checkout --quiet --detach "$2"
 }
+
+clone_corpus() { clone_pinned "$PARITY_WORK/corpus" "$CORPUS_COMMIT" "$1"; }
 
 # wait_until <seconds> <command...>: runs the command every 0.2 s until it succeeds (returns 0) or <seconds> pass
 # (returns 1). A scenario waits on the event it needs, never a fixed sleep.

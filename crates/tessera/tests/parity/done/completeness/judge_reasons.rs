@@ -4,8 +4,7 @@ use regex::Regex;
 use super::{completeness_line_details, completeness_stream, reason_kind_of, stdout_json, DoneAnswer};
 use crate::done::{RuleOutcome, RuleVerdict};
 
-/// Where the words of each reason are written.
-const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_details.rs:15";
+const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_details.rs:7";
 const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/completeness_json.rs:10";
 
 const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.)$";
@@ -81,6 +80,6 @@ fn cut_owner(answer: &DoneAnswer, text_cut: bool) -> &'static str {
         ("callers", true, false) => "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98",
         ("callers", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:87",
         ("callees", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:86",
-        _ => "tools crates/tool-support/src/completeness/reason_details.rs:26",
+        _ => "tools crates/tool-support/src/completeness/reason_details.rs:18",
     }
 }

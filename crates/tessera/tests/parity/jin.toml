@@ -25,13 +25,6 @@ run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored
 covers = "package"
 level  = "validation"
 
-# The drive scripts' Rust steps. Each script starts its step with `ccjin run --live <id>`, so the step leaves a
-# receipt under validation/jin/. The PARITY_* variables come from the caller's environment and are not in the
-# receipt's key, hence fresh = true. Kind command: a test check reruns its failing tests, and a rerun step repeats
-# its writes (the compare step's burndown row and report). Level harness, a word no group or validation run selects
-# by level; a bare `ccjin run`, a path selection that takes in this folder, or a run of every unproven check still
-# starts them, and they fail without their variables, so always name the id. The limit covers a cold build of the
-# test target (about 10 min) with room; the step itself takes seconds.
 
 [[check]]
 id     = "tessera-parity-normalise"
@@ -149,6 +142,15 @@ fresh  = true
 [[check]]
 id     = "tessera-parity-done-15"
 run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::freshness::run_done_15::entry::harness_done_15"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true
+
+[[check]]
+id     = "tessera-parity-done-16"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::lineage::run_done_16::entry::harness_done_16"
 covers = "package"
 kind   = "command"
 level  = "harness"

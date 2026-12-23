@@ -2,7 +2,6 @@
 //! bin/done-4.sh, the Done 4 drive, on macOS: four interleaved cold indexes (fork, tessera, tessera, fork), each
 //! written as one run record (done/cold_index/read_run_records.rs has the schema), each side with its own settings
 //! and the caller's other CODEGRAPH_*, CCTING_* and TESSERA_* variables kept out of the indexing command, then
-//! the Rust step as its own ccjin check; an argument or an existing run root is refused (exit 2) before anything runs.
 //! The fork is a fake codegraph.js that prints both summary lines and records its environment;
 //! Tessera is an ad-hoc signed copy of the stripped /usr/bin/env (macOS kills an unsigned copy of a platform binary
 //! that execs), so `TESSERA_BIN init -y .` runs FAKE_INIT from PATH, which records its environment, prints nothing and
@@ -44,7 +43,6 @@ const FAKE_INIT: &str = "#!/bin/sh\n{ echo \"HOME=$HOME\"; env | grep -E '^(CODE
 
 /// What a row's drive leaves behind.
 enum Then {
-    /// Stopped before the Rust step: no ccjin.log, no evidence folder.
     Stopped,
     /// Off macOS: the one not-run record and the Rust step, no run folders.
     NotRun,
@@ -137,10 +135,11 @@ fn check_row(row: &Row) {
     let out = run_sh_in(&root.path.join("crates/tessera/tests/parity/bin/done-4.sh"), row.args, &env, cwd);
     let children = kill_children(&root.path);
     assert_eq!(out.code, row.code, "{name}: {}{}", out.stdout, out.stderr);
-    let ccjin = root.path.join("ccjin.log");
+    const MAKE_CALL: &str = "zone-test-one ZONE_TEST_ONE_FLAGS= ZONE_JOB_WAIT=0 DIR=crates/tessera/tests/parity/done/cold_index/run_done_4.rs GROUP=integration CLASS=dev CARGO_TEST_ARGS=done::cold_index::run_done_4::entry::harness_done_4 -- --ignored --exact --nocapture\n";
+    let make = root.path.join("make.log");
     let fork_exit = match row.then {
         Then::Stopped => {
-            assert!(!ccjin.exists(), "{name}: the Rust step ran");
+            assert!(!make.exists(), "{name}: the Rust step ran");
             assert!(!work.join("done-4").exists(), "{name}: the evidence folder was made");
             assert_eq!(work.join("runs").exists(), row.root_exists, "{name}: work/runs");
             return;
@@ -151,14 +150,14 @@ fn check_row(row: &Row) {
                 "not-run\tdone-4 runs on macOS only (MISSION item 10): this machine is Linux\n",
                 "{name}"
             );
-            assert_eq!(fs::read_to_string(&ccjin).unwrap(), "run --live tessera-parity-done-4\n", "{name}");
+            assert_eq!(fs::read_to_string(&make).unwrap(), MAKE_CALL, "{name}");
             assert!(!work.join("runs").exists(), "{name}: work/runs");
             return;
         }
         Then::Ran(fork_exit) => fork_exit,
     };
     assert!(out.stdout.contains("done-4: judged"), "{name}: {}", out.stdout);
-    assert_eq!(fs::read_to_string(&ccjin).unwrap(), "run --live tessera-parity-done-4\n", "{name}");
+    assert_eq!(fs::read_to_string(&make).unwrap(), MAKE_CALL, "{name}");
     assert!(!work.join("runs/done-4/run-1").exists(), "{name}: run-1 was not cleaned");
     assert_records(name, &work, fork_exit);
     // A relative PARITY_WORK is made absolute from the drive's working directory, its physical path.

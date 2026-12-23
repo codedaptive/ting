@@ -27,12 +27,12 @@ opt-dash-version	--version	same	-	-	-	crates/cli/src/cwd_route.rs:32	-
 opt-cap-v	-V	same	-	-	-	crates/cli/src/cwd_route.rs:32	-
 status	status	exit	-	-	Edges:	crates/cli/src/cwd_route.rs:11	the status answer carries the database size (DB Size)
 stats	stats	exit	-	-	Tokens saved	crates/cli/src/cwd_route.rs:10	the stats answer names the start of its period to the second (since), read from the clock
-query	query	same	alpha	-	src/a.rs:1	crates/cli/src/run.rs:106	-
-callers	callers	same	beta	-	gamma	crates/cli/src/run.rs:106	-
-callees	callees	same	alpha	-	beta	crates/cli/src/run.rs:106	-
-impact	impact	same	beta	-	gamma	crates/cli/src/run.rs:106	-
-files	files	same	-	-	a.rs	crates/cli/src/run.rs:106	-
-tests	tests	same	-	-	Index:	crates/cli/src/run.rs:106	-
+query	query	same	alpha	-	src/a.rs:1	crates/cli/src/run.rs:105	-
+callers	callers	same	beta	-	gamma	crates/cli/src/run.rs:105	-
+callees	callees	same	alpha	-	beta	crates/cli/src/run.rs:105	-
+impact	impact	same	beta	-	gamma	crates/cli/src/run.rs:105	-
+files	files	same	-	-	a.rs	crates/cli/src/run.rs:105	-
+tests	tests	same	-	-	Index:	crates/cli/src/run.rs:105	-
 blast	blast	same	--base HEAD~1	-	gamma	crates/cli/src/cwd_route.rs:16	-
 checkpoint	checkpoint	same	-	-	head=	crates/cli/src/cwd_route.rs:12	-
 implementations	implementations	same	Shape	-	Square	crates/cli/src/cwd_route.rs:28	-
@@ -44,7 +44,7 @@ orphans	orphans	same	--base HEAD~1	-	gamma	crates/cli/src/cwd_route.rs:18	-
 symbol	symbol	same	alpha --json	-	pub fn alpha()	crates/cli/src/cwd_route.rs:19	-
 symbols-in	symbols-in	same	src/a.rs --json	-	alpha	crates/cli/src/cwd_route.rs:20	-
 parse-check	parse-check	same	src/a.rs --json	stdin/parse-check.txt	"parses":true	crates/cli/src/stdin_route.rs:17	-
-node	node	same	alpha	-	pub fn alpha()	crates/cli/src/run.rs:106	-
+node	node	same	alpha	-	pub fn alpha()	crates/cli/src/run.rs:105	-
 explore	explore	same	alpha	-	pub fn alpha()	crates/cli/src/cwd_route.rs:30	-
 suspects	suspects	same	-	-	No suspect call edges.	crates/cli/src/cwd_route.rs:17	-
 references	references	same	alpha	-	src/a.rs::alpha	crates/cli/src/cwd_route.rs:22	-
@@ -53,19 +53,20 @@ orphaned-by	orphaned-by	same	gamma	-	src/a.rs::gamma	crates/cli/src/cwd_route.rs
 module-path	module-path	same	src/a.rs rust	-	src/a.rs has no rust module path	crates/cli/src/cwd_route.rs:25	-
 imports	imports	same	src/a.rs	-	No import statements found in src/a.rs	crates/cli/src/cwd_route.rs:26	-
 inline-check	inline-check	same	alpha	-	src/a.rs::alpha	crates/cli/src/cwd_route.rs:27	-
-prompt-hook	prompt-hook	same	-	stdin/prompt-hook.json	<ccting_context	crates/cli/src/run.rs:103	-
-project	project	same	list	-	-	crates/cli/src/run.rs:104	-
-worktree-hook	worktree-hook	same	-	-	-	crates/cli/src/run.rs:67	-
-botlink	botlink	exit	call status {"projectPath":"<repo>"}	-	function:	crates/cli/src/run.rs:88	the status answer carries the database size and the latest index time
+prompt-hook	prompt-hook	same	-	stdin/prompt-hook.json	<ccting_context	crates/cli/src/run.rs:102	-
+project	project	same	list	-	-	crates/cli/src/run.rs:103	-
+worktree-hook	worktree-hook	same	-	-	-	crates/cli/src/run.rs:68	-
+botlink	botlink	exit	call status {"projectPath":"<repo>"}	-	function:	crates/cli/src/run.rs:89	the status answer carries the database size and the latest index time
 changed	changed	same	src/a.rs --json	-	"accepted":["src/a.rs"]	crates/cli/src/cwd_route.rs:21	-
-sync	sync	exit	-	-	-	crates/cli/src/run.rs:101	a sync that finds changed files names its duration
+sync	sync	exit	-	-	-	crates/cli/src/run.rs:100	a sync that finds changed files names its duration
 unlock	unlock	same	-	-	stale	crates/cli/src/cwd_route.rs:13	-
-install	install	exit	-y	-	-	crates/cli/src/run.rs:105	it places the binary and its manifest under HOME, the run's own home; the second side finds the first side's copy, so its answer differs
-uninstall	uninstall	exit	-	-	-	crates/cli/src/run.rs:105	it removes what install recorded under HOME; the second side finds nothing left, so its answer differs
-builder	builder	exit	-	-	-	crates/cli/src/run.rs:97	the server's own index writer: it takes the state dir's lock (or exits 2 when the server's builder holds it), opens no index until the server asks, and with stdin at EOF it exits; its ready line names its pid
-serve	serve	exit	--mcp	-	-	crates/cli/src/run.rs:102	with stdin at EOF the proxy session ends at once (run_proxy closes the link), so nothing is on stdout
-daemon	daemon	exit	-	-	-	crates/cli/src/run.rs:93	the answer names the server's pid and uptime
-daemons	daemons	exit	-	-	-	crates/cli/src/run.rs:93	the answer names the server's pid and uptime
-init	init	fresh	-y	-	-	crates/cli/src/run.rs:101	it writes the index, so each side needs its own un-indexed copy
-index	index	fresh	-	-	-	crates/cli/src/run.rs:101	it rebuilds the index, so each side needs its own copy
-uninit	uninit	fresh	--force	-	-	crates/cli/src/run.rs:101	it removes the index, so each side needs its own copy
+install	install	exit	-y	-	-	crates/cli/src/run.rs:104	it places the binary and its manifest under HOME, the run's own home; the second side finds the first side's copy, so its answer differs
+uninstall	uninstall	exit	-	-	-	crates/cli/src/run.rs:104	it removes what install recorded under HOME; the second side finds nothing left, so its answer differs
+builder	builder	exit	-	-	-	crates/cli/src/run.rs:98	the server's own index writer: it takes the state dir's lock (or exits 2 when the server's builder holds it), opens no index until the server asks, and with stdin at EOF it exits; its ready line names its pid
+worker	worker	same	-	-	-	crates/cli/src/run.rs:99	-
+serve	serve	exit	--mcp	-	-	crates/cli/src/run.rs:101	with stdin at EOF the proxy session ends at once (run_proxy closes the link), so nothing is on stdout
+daemon	daemon	exit	-	-	-	crates/cli/src/run.rs:94	the answer names the server's pid and uptime
+daemons	daemons	exit	-	-	-	crates/cli/src/run.rs:94	the answer names the server's pid and uptime
+init	init	fresh	-y	-	-	crates/cli/src/run.rs:100	it writes the index, so each side needs its own un-indexed copy
+index	index	fresh	-	-	-	crates/cli/src/run.rs:100	it rebuilds the index, so each side needs its own copy
+uninit	uninit	fresh	--force	-	-	crates/cli/src/run.rs:100	it removes the index, so each side needs its own copy

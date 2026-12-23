@@ -1,6 +1,5 @@
 // codechi:test rit
 //! bin/scorecard-harness.sh asks each tool only the (answer, id) pairs every label file names,
-//! scores them once through `ccjin run --live tessera-parity-score` and writes the SCORECARD text;
 //! a relative `--out` names a file under the folder the script was run from. It rejects example
 //! arguments, fails when the score step printed no summary line and refuses a `.sparse` path the
 //! example lacks. The sandbox holds two hand-written examples: alpha, a one-commit git copy, and
@@ -97,8 +96,8 @@ fn scorecard_harness_asks_only_the_labelled_pairs_and_writes_the_scorecard() {
     let log = fake_log(&root.path);
     let asked: Vec<&str> = log.lines().filter(|line| line.starts_with("cli ")).collect();
     assert_eq!(asked, expected);
-    let ccjin = fs::read_to_string(root.path.join("ccjin.log")).unwrap_or_default();
-    assert_eq!(ccjin, "run --live tessera-parity-score\n");
+    let make = fs::read_to_string(root.path.join("make.log")).unwrap_or_default();
+    assert_eq!(make, "zone-test-one ZONE_TEST_ONE_FLAGS= ZONE_JOB_WAIT=0 DIR=crates/tessera/tests/parity/scorecard/run_score.rs GROUP=integration CLASS=dev CARGO_TEST_ARGS=scorecard::run_score::entry::harness_score -- --ignored --exact --nocapture\n");
     assert_eq!(fs::read_to_string(root.path.join("SCORECARD.md")).unwrap(), SCORECARD);
 }
 

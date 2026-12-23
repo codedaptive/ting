@@ -1,9 +1,4 @@
-// codechi:test rit
-//! Tests that an opted-in child can be reaped before teardown, a stale creation token selects nothing, and
-//! non-opted leaders remain reserved for signalling until teardown.
-//! Hang guards bound each wait; none of them is a timing assertion. Uses unsafe only for libc::kill (SIGTERM to one
-//! test-owned pid, and the non-signalling kill(pid, 0) existence check) and for libc::waitid with WNOWAIT, which
-//! observes a test-owned child's exit into a local buffer without reaping it.
+// codechi:test zit
 use std::mem::MaybeUninit;
 use std::path::Path;
 use std::process::{ExitStatus, Stdio};
@@ -15,7 +10,7 @@ use crate::test_dir::TestDir;
 use super::guard_reaper::guard_reap_entry;
 use super::guard_spawn_registered::guard_spawn_registered;
 use super::{
-    clean_command, guard_env, guard_registry, guard_spawn_reaped, guard_teardown, is_alive,
+    clean_command, guard_env, guard_registry, guard_spawn_reaped, guard_teardown, is_alive, pid_absent,
     spawn_detached, spawn_detached_reaped, wait_until, GuardEvent,
 };
 
@@ -45,13 +40,6 @@ fn status_of(root: &Path, pid: u32) -> Option<ExitStatus> {
         .into_iter()
         .find_map(|(id, status)| (id == pid).then_some(status))
         .flatten()
-}
-
-/// kill(pid, 0) and its errno: (0, _) while the kernel still holds the pid, a zombie included.
-fn kill_probe(pid: u32) -> (i32, Option<i32>) {
-    let target = libc::pid_t::try_from(pid).expect("a pid fits pid_t");
-    let returned = unsafe { libc::kill(target, 0) };
-    (returned, std::io::Error::last_os_error().raw_os_error())
 }
 
 /// Blocks in waitid(P_PID, pid, WEXITED | WNOWAIT), retrying on EINTR, until the child has exited, leaving it
@@ -89,7 +77,6 @@ fn read_pid(path: &Path) -> Option<u32> {
 
 #[test]
 fn an_opted_in_child_that_exits_on_sigterm_is_reaped_before_any_teardown() {
-    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-reaper-sigterm");
     let ready = root.path.join("ready");
     let pid = spawn_detached_reaped(
@@ -100,7 +87,6 @@ fn an_opted_in_child_that_exits_on_sigterm_is_reaped_before_any_teardown() {
     assert!(wait_until(5, || ready.exists()), "child {pid} never became ready");
     let target = libc::pid_t::try_from(pid).expect("a pid fits pid_t");
     assert_eq!(unsafe { libc::kill(target, libc::SIGTERM) }, 0, "SIGTERM to {pid} failed");
-    // Hang guard only: wait for the reaper to record the exit, without asserting how quickly it runs.
     let reaped = wait_until(10, || {
         let (_, events) = snapshot(&root.path);
         status_of(&root.path, pid).is_some_and(|status| {
@@ -117,19 +103,11 @@ fn an_opted_in_child_that_exits_on_sigterm_is_reaped_before_any_teardown() {
         !events.iter().any(|e| matches!(e, GuardEvent::Signal(_))),
         "a teardown signal preceded the reap: {events:?}"
     );
-    assert_eq!(
-        kill_probe(pid),
-        (-1, Some(libc::ESRCH)),
-        "reaped child {pid} is still known to the kernel"
-    );
+    assert!(pid_absent(pid), "reaped child {pid} is still known to the kernel");
 }
 
-/// Guard test: a stale token selects nothing even when a later entry is reapable: B is opted in, exited and unreaped (a zombie with
-/// no waiter of its own), so a selector that ignored the token would reap it. The positive control then reaps B by its
-/// own token, proving the entry was reapable all along.
 #[test]
 fn a_stale_token_never_selects_a_later_entry() {
-    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-reaper-stale");
     let env = guard_env();
     let (pid_a, tok_a) = guard_spawn_reaped(
@@ -149,9 +127,7 @@ fn a_stale_token_never_selects_a_later_entry() {
         true,
     )
     .expect("B starts");
-    // Hang guard only: B exits immediately; WNOWAIT leaves it a zombie for the registry to reap.
     assert_eq!(exited_unreaped(pid_b, 10), Some(Ok(())), "B {pid_b} did not exit");
-    // An exited, unreaped child not opted in: anything that reaps it was wrongly selected.
     let zombie = spawn_detached(&root.path, &["/bin/sh", "-c", "exit 0"], &env);
     assert!(wait_until(5, || !is_alive(zombie)), "{zombie} did not exit");
     assert_ne!(tok_a, tok_b, "creation tokens repeat");
@@ -162,9 +138,8 @@ fn a_stale_token_never_selects_a_later_entry() {
     let after = snapshot(&root.path);
     assert!(!selected, "stale token {tok_a} selected an entry");
     assert_eq!(before, after, "a stale token changed a later entry's status or the fixture's events");
-    assert_eq!(kill_probe(pid_b).0, 0, "B {pid_b} left the kernel after the stale-token call");
+    assert!(!pid_absent(pid_b), "B {pid_b} left the kernel after the stale-token call");
 
-    // Positive control: B's own token reaps it, so the stale token passed over a reapable entry.
     assert!(guard_reap_entry(&root.path, tok_b), "B's own token {tok_b} did not select it");
     let (_, events) = snapshot(&root.path);
     assert!(status_of(&root.path, pid_b).is_some(), "B's status was not recorded");
@@ -174,11 +149,11 @@ fn a_stale_token_never_selects_a_later_entry() {
             .any(|e| matches!(e, GuardEvent::ChildStatus(pid, Ok(Some(_))) if *pid == pid_b)),
         "no ChildStatus event for B: {events:?}"
     );
-    assert_eq!(kill_probe(pid_b), (-1, Some(libc::ESRCH)), "reaped B {pid_b} is still known to the kernel");
+    assert!(pid_absent(pid_b), "reaped B {pid_b} is still known to the kernel");
 
     let last = guard_teardown(&root.path, false);
     assert!(last.diagnostic.is_none(), "{last:?}");
-    assert_eq!(kill_probe(zombie), (-1, Some(libc::ESRCH)), "teardown did not reap {zombie}");
+    assert!(pid_absent(zombie), "teardown did not reap {zombie}");
 }
 
 #[test]
@@ -217,17 +192,14 @@ fn a_non_opted_leader_that_exits_first_still_has_its_group_signalled_at_teardown
     assert!(!is_alive(child), "group member {child} outlived teardown");
 }
 
-/// Evidence: narrows the race, does not order it against the Node tool. A child not opted in that exits stays a
-/// zombie, so kill(pid, 0) succeeds until teardown reaps it.
 #[test]
 fn a_non_opted_child_that_exits_stays_a_zombie_until_teardown() {
-    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-reaper-zombie");
     let pid = spawn_detached(&root.path, &["/bin/sh", "-c", "exit 0"], &guard_env());
     assert!(wait_until(5, || !is_alive(pid)), "{pid} did not exit");
-    let zombie = kill_probe(pid);
+    let present = !pid_absent(pid);
     let report = guard_teardown(&root.path, false);
-    assert_eq!(zombie.0, 0, "the exited child left the kernel before teardown: {zombie:?}");
+    assert!(present, "the exited child {pid} left the kernel before teardown");
     assert!(report.diagnostic.is_none(), "{report:?}");
-    assert_eq!(kill_probe(pid), (-1, Some(libc::ESRCH)), "teardown did not reap {pid}");
+    assert!(pid_absent(pid), "teardown did not reap {pid}");
 }

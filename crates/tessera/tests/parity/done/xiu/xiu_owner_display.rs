@@ -26,7 +26,7 @@ impl fmt::Display for XiuOwner {
             XiuOwner::Imports => "tools, crates/tool-parse-check/src/handlers/xiu_imports/imports_json.rs:33",
             XiuOwner::InlineCheck => "tools, crates/tool-orphans/src/handlers/inline_check/facts_answer.rs:61",
             XiuOwner::ParseCheck => {
-                "extract crates/extract/src/parse_check/parse_check.rs:22; tools \
+                "extract crates/extract/src/parse_check/parse_check.rs:7; tools \
                  crates/tool-parse-check/src/handlers/xiu_parse_check/parse_check_tool_call.rs:19 (ParseCheckTool's \
                  call); registry crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)"
             }

@@ -7,11 +7,10 @@ use crate::test_dir::TestDir;
 
 #[test]
 fn each_unset_variable_is_a_usage_error_naming_it() {
-    // (script, its arguments, the variable left unset). PARITY_WORK is an empty folder, so prepare-fork.sh finds no
-    // built fork and prepare-corpus.sh no corpus cache, and each script reaches its check of the variable.
     let cases = [
         ("prepare-fork.sh", &[][..], "FORK_SOURCE"),
         ("prepare-corpus.sh", &[][..], "CORPUS_SOURCE"),
+        ("prepare-corpus.sh", &["ting"][..], "TING_CORPUS_SOURCE"),
         ("lang-fetch.sh", &[][..], "LANG_TEST_DIR"),
         ("lang-harness.sh", &["fork"][..], "LANG_TEST_DIR"),
     ];
