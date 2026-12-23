@@ -193,7 +193,7 @@ fn rit_older_formats_rebuild_by_registry_on_first_touch() {
             }
             drop(server);
             let db = rusqlite::Connection::open(&path).unwrap();
-            assert_eq!(db.query_row("SELECT version FROM _storagekit_migrations WHERE kit_id='tessera.store'", [], |r| r.get::<_, i32>(0)).unwrap(), 11);
+            assert_eq!(db.query_row("SELECT version FROM _storagekit_migrations WHERE kit_id='tessera.store'", [], |r| r.get::<_, i32>(0)).unwrap(), store::schema::STORE_SCHEMA_VERSION);
             assert_eq!(db.query_row("SELECT count(*) FROM sqlite_master WHERE name='old_only'", [], |r| r.get::<_, i32>(0)).unwrap(), 0);
         }
     }
