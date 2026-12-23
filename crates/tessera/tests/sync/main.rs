@@ -145,6 +145,7 @@ mod zit_overlay_status;
 mod zit_register_no_wait;
 mod zit_repin_after_mark;
 mod zit_status_while_builder_starts;
+mod zit_status_frameworks_recorded;
 mod zit_sparse_pending_count;
 mod zit_sparse_left_out_paths;
 mod zit_layer_build_waiting;
