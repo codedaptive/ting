@@ -32,6 +32,7 @@ impl ColdContext {
 
         ColdContext {
             root: root.to_path_buf(),
+            source: None,
             nodes: ColdNodeIndex::new(cold_nodes(raw_nodes), raw_files.len()),
             files: ColdFileIndex::new(raw_files),
             file_text: ShardedCache::new(),

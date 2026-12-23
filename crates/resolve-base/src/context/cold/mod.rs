@@ -5,6 +5,7 @@ mod cold_context_has_node;
 mod cold_context_new;
 mod cold_context_record_supertype_batch;
 mod cold_context_resolution;
+mod cold_context_with_source;
 mod cold_file_index;
 mod cold_node_index;
 mod cold_nodes;
@@ -27,6 +28,8 @@ mod cold_context_record_supertype_batch_tests;
 mod cold_context_resolution_tests;
 #[cfg(test)]
 mod cold_context_tests;
+#[cfg(test)]
+mod cold_context_with_source_tests;
 #[cfg(test)]
 mod cold_file_index_tests;
 #[cfg(test)]

@@ -13,5 +13,8 @@ shared = { path = "../shared" }
 store = { path = "../store" }
 strip-comments = { path = "../strip-comments" }
 
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+
 [features]
 test-support = []

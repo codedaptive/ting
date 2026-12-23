@@ -1,21 +1,12 @@
-//! `RecordingContext`: a context that notes each file read through it.
-
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use ::shared::Node;
+use ::shared::{FileSource, Node};
 
 use crate::context::ResolutionContext;
 
-/// Answers each call it implements from `inner`, the lowered-name read, `has_cobol_module` and
-/// `indexed_files_by_stem` included; `shared_nodes_by_name`,
-/// `shared_nodes_in_file`, `read_lines` and `supertype_generation` keep the trait defaults, which build on the calls
-/// it forwards (`supertype_generation` is 0). Records in `read` each path whose `read_file` returned text. Run through
-/// `load_project_aliases`, it collects the config files that loading reads, its `extends` chain included, as the fork
-/// fills `moduleConfigFiles` through `loadProjectAliases(root, read)` (fork 4fdda779
-/// src/resolution/path-aliases.ts:198, :283).
 pub(super) struct RecordingContext<'a> {
     pub(super) inner: &'a dyn ResolutionContext,
     pub(super) read: RefCell<BTreeSet<String>>,
@@ -56,6 +47,10 @@ impl ResolutionContext for RecordingContext<'_> {
 
     fn is_indexed_file(&self, path: &str) -> bool {
         self.inner.is_indexed_file(path)
+    }
+
+    fn file_source(&self) -> Option<&dyn FileSource> {
+        self.inner.file_source()
     }
 
     fn read_file(&self, path: &str) -> Option<String> {

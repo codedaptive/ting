@@ -9,6 +9,7 @@ impl<'a, S: ContextReads> StoreContext<'a, S> {
         StoreContext {
             store,
             root: root.into(),
+            source: None,
             error: Default::default(),
             profile: Default::default(),
             memo: Mutex::new(ContextMemo::new(&bounds)),

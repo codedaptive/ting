@@ -1,5 +1,3 @@
-//! `csharp_project_files`: the `.csproj` and `.props` files in one project directory.
-
 use std::sync::Arc;
 
 use super::super::file_text::FileText;
@@ -11,23 +9,28 @@ fn is_project_file(name: &str) -> bool {
     lower.ends_with(".csproj") || lower.ends_with(".props")
 }
 
-/// The `.csproj` and `.props` files directly in `dir` (`None`: the project root), by name, with their text, in name
-/// order. This is the fork's own disk listing (`fs.readdirSync` under the project root, `name-matcher.ts:8023-8036`,
-/// `8089-8100`): the directory is listed on disk under `ctx.project_root()`, as the graph holds no project files; with
-/// no root, or when the listing fails, there are none. Each file's text is read through `memo`; one that cannot be read
-/// is skipped.
 pub(super) fn csharp_project_files(
     dir: Option<&str>,
     ctx: &dyn ResolutionContext,
     memo: &ExactNameMemo,
 ) -> Vec<(String, Arc<FileText>)> {
-    let Some(listing) = ctx.project_root().and_then(|root| std::fs::read_dir(root.join(dir.unwrap_or(""))).ok()) else {
-        return Vec::new();
+    let mut names: Vec<String> = if let Some(source) = ctx.file_source() {
+        let Some(root) = ctx.project_root() else {
+            return Vec::new();
+        };
+        let Ok(listing) = source.list_directory(&root.join(dir.unwrap_or(""))) else {
+            return Vec::new();
+        };
+        listing.entries.into_iter().map(|entry| entry.name).filter(|name| is_project_file(name)).collect()
+    } else {
+        let Some(listing) = ctx.project_root().and_then(|root| std::fs::read_dir(root.join(dir.unwrap_or(""))).ok()) else {
+            return Vec::new();
+        };
+        listing
+            .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
+            .filter(|name| is_project_file(name))
+            .collect()
     };
-    let mut names: Vec<String> = listing
-        .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
-        .filter(|name| is_project_file(name))
-        .collect();
     names.sort();
     names
         .into_iter()

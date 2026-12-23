@@ -16,3 +16,4 @@ strip-comments = { path = "../strip-comments" }
 [dev-dependencies]
 extract = { path = "../extract" }
 resolve-base = { path = "../resolve-base", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

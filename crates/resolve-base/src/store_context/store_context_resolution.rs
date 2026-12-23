@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use super::{ContextReads, StoreContext};
 use crate::context::ResolutionContext;
+use ::shared::FileSource;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
@@ -68,6 +69,10 @@ impl<S: ContextReads> ResolutionContext for StoreContext<'_, S> {
 
     fn file_reads(&self) -> Option<&dyn crate::context::FileReads> {
         Some(self)
+    }
+
+    fn file_source(&self) -> Option<&dyn FileSource> {
+        self.source.as_deref()
     }
 
     fn read_file(&self, path: &str) -> Option<String> {

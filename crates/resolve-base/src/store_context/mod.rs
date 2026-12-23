@@ -41,6 +41,7 @@ mod store_context_stored_supertype_names;
 mod store_context_stored_supertype_nodes;
 mod store_context_take_error;
 mod store_context_with_memo_bounds;
+mod store_context_with_source;
 pub use context_profile::ContextProfile;
 pub use context_reads::ContextReads;
 pub use memo_bounds::MemoBounds;
@@ -82,3 +83,5 @@ mod store_context_remembered_files_tests;
 mod store_context_take_error_tests;
 #[cfg(test)]
 mod store_context_with_memo_bounds_tests;
+#[cfg(test)]
+mod store_context_with_source_tests;
