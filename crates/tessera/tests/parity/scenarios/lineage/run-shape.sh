@@ -137,11 +137,11 @@ compare() {
 read_depth() {
   stage=depth
   tool cli "$deep" status -j >"$out/status-depth.json" || broke "status exit $?"
-  if depth=$(node "$PARITY_DIR/scenarios/lineage/index_state_depth.mjs" "$out/status-depth.json"); then
+  if depth=$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$out/status-depth.json"); then
     fact depth_read index-state; fact levels "$depth"
     [ "$depth" = "$label" ] || broke "depth $depth, shape says $label"
   elif [ "$label" -gt 8 ]; then
-    depth=$label; fact depth_read guidance; fact levels "$depth"
+    depth=$label; fact depth_read guidance
   else
     broke 'status -j has no indexState list'
   fi

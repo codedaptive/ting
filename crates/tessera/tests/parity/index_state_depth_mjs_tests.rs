@@ -7,7 +7,7 @@ use crate::test_dir::TestDir;
 #[test]
 fn zit_index_state_depth_mjs() {
     let script = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/parity/scenarios/lineage/index_state_depth.mjs");
+        .join("tests/parity/bin/index_state_depth.mjs");
     let cases = [
         ("one entry", Some(r#"{"indexState":[{"folder":"/r","revision":"a1"}]}"#), true, 0, "1\n"),
         ("three entries", Some(r#"{"completeness":"complete","indexState":[{"folder":"/r","revision":"a1"},{"folder":"/r/a","revision":"b2"},{"folder":"/r/a/b","revision":"c3"}]}"#), true, 0, "3\n"),
