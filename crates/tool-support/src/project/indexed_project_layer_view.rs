@@ -29,22 +29,26 @@ impl IndexedProject {
                 return Ok(view.clone());
             }
         }
-        let read = merged
-            .read_one_state(|view| {
-                let ids = match base {
-                    Some(base) => read_layer_ids(view, base)?,
-                    None => Vec::new(),
-                };
-                Ok((ids, view_corpus_stats(view)))
-            })
-            .map_err(|e| e.to_string())?;
-        let StateRead::Read { value: (ids, totals), .. } = read else {
-            return Err("search: the layers kept changing while the view was read".to_string());
+        let view = match base {
+            Some(base) => settled_view(merged, base)?,
+            None => LayerView {
+                ids: Arc::default(),
+                totals: view_corpus_stats(merged).ok().flatten(),
+            },
         };
-        let view = LayerView { ids: Arc::new(ids), totals: totals? };
         *slot = Some((key, view.clone()));
         Ok(view)
     }
+}
+
+fn settled_view(merged: &Store, base: &dyn OverlayBase) -> Result<LayerView, String> {
+    let read = merged
+        .read_one_state(|view| Ok((read_layer_ids(view, base)?, view_corpus_stats(view).ok().flatten())))
+        .map_err(|e| e.to_string())?;
+    let StateRead::Read { value: (ids, totals), .. } = read else {
+        return Err("search: the layers kept changing while the view was read".to_string());
+    };
+    Ok(LayerView { ids: Arc::new(ids), totals })
 }
 
 fn read_layer_ids(merged: &Store, base: &dyn OverlayBase) -> Result<Vec<String>, StoreError> {

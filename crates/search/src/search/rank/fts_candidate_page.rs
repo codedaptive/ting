@@ -22,11 +22,14 @@ pub(crate) fn fts_candidate_page(
     reader: &mut SearchReader,
     text: &str,
     layer_ids: &[String],
-    corpus: Fts5CorpusStats,
+    view_totals: Option<Fts5CorpusStats>,
     filters: &CandidateFilters,
     take: impl FnOnce() -> Option<usize>,
     offset: usize,
 ) -> Result<Vec<Candidate>, String> {
+    let Some(corpus) = view_totals.map_or_else(|| super::view_corpus_stats(store), |v| Ok(Some(v)))? else {
+        return Ok(Vec::new());
+    };
     let phrases: Vec<Vec<FtsToken>> = fts_phrases(text)
         .iter()
         .map(|term| fts_tokens(term))

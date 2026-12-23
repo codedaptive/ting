@@ -27,7 +27,7 @@ fn page_of(
         reader,
         "alpha",
         layer_ids,
-        corpus,
+        Some(corpus),
         &filters,
         take,
         offset,

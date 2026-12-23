@@ -25,16 +25,13 @@ pub(super) fn candidate_page(
         return filter_only_candidates(catalog, filters, budgets.filter_only()?, offset, nodes_of);
     }
     let found = reader.as_mut().map(|sidecar| {
-        let Some(corpus) = view_totals.map_or_else(|| super::view_corpus_stats(store), |v| Ok(Some(v)))? else {
-            return Ok(Vec::new());
-        };
         fts_candidate_page(
             store,
             catalog,
             sidecar,
             text,
             layer_ids,
-            corpus,
+            view_totals,
             filters,
             || budgets.fts(),
             offset,
