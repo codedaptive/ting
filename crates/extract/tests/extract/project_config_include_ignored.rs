@@ -112,12 +112,14 @@ fn the_writer_is_idempotent() {
 }
 
 #[test]
-fn the_writer_replaces_a_non_array_includeignored_value() {
+fn the_writer_refuses_a_non_array_includeignored_value_and_leaves_it_intact() {
     let _guard = cache_lock();
     let dir = temp_tree("ii-writer-nonarray");
-    write_json(&dir.root, &json!({"includeIgnored": "oops"}));
-    assert_eq!(add_include_ignored_patterns(&dir.root, &strings(&["mtc-a/"])).unwrap(), 1);
-    assert_eq!(load_include_ignored_patterns(&dir.root), strings(&["mtc-a/"]));
+    let text = r#"{"includeIgnored": "oops"}"#;
+    write_config(&dir.root, text);
+    let err = add_include_ignored_patterns(&dir.root, &strings(&["mtc-a/"])).unwrap_err();
+    assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+    assert_eq!(fs::read(config_path(&dir.root)).unwrap(), text.as_bytes());
 }
 
 #[test]

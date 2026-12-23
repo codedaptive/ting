@@ -57,7 +57,7 @@ use ignore::default_ignore_patterns;
 use ignore::defaults_only_ignore;
 use ignore::optional_rules;
 use ignore::read_git_exclude_extra_patterns;
-use ignore::read_gitignore_patterns;
+pub use ignore::read_gitignore_patterns;
 use ignore::read_rule_file_patterns;
 use ignore::JVM_BUILD_PACKAGE_DIRS;
 use ignored_prefix::ignored_prefix;
@@ -87,5 +87,7 @@ mod scan_directory_with_options_tests;
 mod tally_skip_tests;
 #[cfg(test)]
 mod scan_directory_with_tests;
+#[cfg(test)]
+mod scan_directory_with_listing_tests;
 #[cfg(test)]
 mod would_index_all_with_tests;

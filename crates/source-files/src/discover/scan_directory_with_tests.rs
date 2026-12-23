@@ -2,6 +2,7 @@
 use std::path::Path;
 
 use super::{scan_directory_with, ScanConfig};
+use ccvcslib::GitVcs;
 use shared::test_support::{FileSourceFixture, MemoryFileSource};
 
 #[test]
@@ -30,7 +31,7 @@ fn scan_directory_with_applies_rules_in_the_supplied_tree() {
         (vec!["nested/".into()], vec!["keep.rs"]),
     ] {
         let config = ScanConfig { exclude, ..ScanConfig::default() };
-        assert_eq!(scan_directory_with(&files, root, &config, None, None), expected, "{config:?}");
+        assert_eq!(scan_directory_with(&GitVcs::default(), &files, root, &config, None, None), expected, "{config:?}");
     }
 }
 
@@ -47,5 +48,5 @@ fn scan_directory_with_follows_a_directory_link_once() {
         unnamed_links: vec![],
     };
     let files = MemoryFileSource::from_fixture(root, &fixture, None, true);
-    assert_eq!(scan_directory_with(&files, root, &ScanConfig::default(), None, None), ["alias/main.rs"]);
+    assert_eq!(scan_directory_with(&GitVcs::default(), &files, root, &ScanConfig::default(), None, None), ["alias/main.rs"]);
 }

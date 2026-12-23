@@ -1,24 +1,19 @@
 use std::path::Path;
 
-use ::shared::FileSource;
-use crate::discover::git_visible_files;
-use crate::discover::scan_directory_walk;
-use crate::discover::tally_skip;
-use crate::discover::ScanConfig;
-use crate::discover::ScanSkipStats;
+use crate::discover::{git_visible_files, scan_directory_walk, tally_skip, ScanConfig, ScanSkipStats};
 use crate::is_source_file_with;
-use shared::git::default_vcs;
+use ::shared::FileSource;
 
 pub fn scan_directory_with(
+    vcs: &dyn ccvcslib::Vcs,
     files: &dyn FileSource,
     root: &Path,
     config: &ScanConfig,
     mut on_progress: Option<&mut dyn FnMut(usize, &str)>,
     mut stats: Option<&mut ScanSkipStats>,
 ) -> Vec<String> {
-    let vcs = default_vcs();
-    let Some(visible) = git_visible_files(&vcs, files, root, config, stats.as_deref_mut()) else {
-        return scan_directory_walk(&vcs, files, root, config, on_progress, stats);
+    let Some(visible) = git_visible_files(vcs, files, root, config, stats.as_deref_mut()) else {
+        return scan_directory_walk(vcs, files, root, config, on_progress, stats);
     };
     let mut indexed = Vec::new();
     for file in visible {

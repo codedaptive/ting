@@ -12,6 +12,7 @@ use crate::discover::ScanConfig;
 use crate::is_source_file_with;
 
 pub fn would_index_all_with<P: AsRef<Path>>(
+    vcs: &dyn ccvcslib::Vcs,
     files: &dyn FileSource,
     root: &Path,
     paths: &[P],
@@ -20,7 +21,7 @@ pub fn would_index_all_with<P: AsRef<Path>>(
     let candidates: Vec<Result<String, IndexAnswer>> =
         paths.iter().map(|path| root_relative_path(files, root, path.as_ref()).ok_or(IndexAnswer::OutsideRoot)).collect();
     let listed: HashSet<String> = if candidates.iter().any(Result::is_ok) {
-        scan_directory_with(files, root, config, None, None).into_iter().collect()
+        scan_directory_with(vcs, files, root, config, None, None).into_iter().collect()
     } else {
         HashSet::new()
     };

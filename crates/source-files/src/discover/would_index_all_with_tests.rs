@@ -2,6 +2,7 @@
 use std::path::Path;
 
 use super::{would_index_all_with, IndexAnswer, ScanConfig};
+use ccvcslib::GitVcs;
 use shared::test_support::{FileSourceFixture, MemoryFileSource};
 
 #[test]
@@ -33,7 +34,7 @@ fn would_index_all_with_classifies_paths_in_the_supplied_tree() {
         ("notes.unknown", IndexAnswer::NotSource),
         ("../outside.rs", IndexAnswer::OutsideRoot),
     ];
-    let answers = would_index_all_with(&files, root, &cases.map(|(path, _)| path), &config);
+    let answers = would_index_all_with(&GitVcs::default(), &files, root, &cases.map(|(path, _)| path), &config);
     assert_eq!(answers.len(), cases.len());
     for ((path, expected), actual) in cases.into_iter().zip(answers) {
         assert_eq!(actual, expected, "{path}");

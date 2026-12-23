@@ -63,12 +63,12 @@ fn unrelated_keys_and_nested_values_are_kept() {
 
 #[test]
 #[ignore = "real temp dir"]
-fn existing_strings_are_kept_verbatim_and_non_strings_are_dropped() {
+fn existing_entries_are_kept_in_place() {
     let _guard = cache_lock();
     let dir = TempRoot::new("add-verbatim");
     write_config(&dir.path, r#"{"includeIgnored": ["a/", "", "  b/  ", "a/", 42, null, "c/"]}"#);
     assert_eq!(add_include_ignored_patterns(&dir.path, &strings(&["d/"])).unwrap(), 1);
-    assert_eq!(read_value(&dir.path)["includeIgnored"], json!(["a/", "", "  b/  ", "a/", "c/", "d/"]));
+    assert_eq!(read_value(&dir.path)["includeIgnored"], json!(["a/", "", "  b/  ", "a/", 42, null, "c/", "d/"]));
 }
 
 #[test]
@@ -93,23 +93,28 @@ fn a_blank_new_pattern_is_written_as_given() {
 
 #[test]
 #[ignore = "real temp dir"]
-fn a_non_array_include_ignored_is_replaced() {
+fn a_non_array_include_ignored_is_refused_and_left_intact() {
     let _guard = cache_lock();
     let dir = TempRoot::new("add-non-array");
-    write_config(&dir.path, r#"{"includeIgnored": "oops"}"#);
-    assert_eq!(add_include_ignored_patterns(&dir.path, &strings(&["mtc-a/"])).unwrap(), 1);
-    assert_eq!(read_value(&dir.path), json!({ "includeIgnored": ["mtc-a/"] }));
+    let text = r#"{"includeIgnored": "oops"}"#;
+    write_config(&dir.path, text);
+    let err = add_include_ignored_patterns(&dir.path, &strings(&["mtc-a/"])).unwrap_err();
+    assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+    assert_eq!(err.to_string(), "ccting.json includeIgnored is not an array — fix it by hand, then re-run.");
+    assert_eq!(fs::read(config_path(&dir.path)).unwrap(), text.as_bytes());
 }
 
 #[test]
 #[ignore = "real temp dir"]
-fn a_valid_non_object_root_is_replaced_by_an_object() {
+fn a_valid_non_object_root_is_refused_and_left_intact() {
     let _guard = cache_lock();
     for text in ["[1, 2]", "\"text\"", "null", "42"] {
         let dir = TempRoot::new("add-root");
         write_config(&dir.path, text);
-        assert_eq!(add_include_ignored_patterns(&dir.path, &strings(&["a/"])).unwrap(), 1, "{text}");
-        assert_eq!(read_value(&dir.path), json!({ "includeIgnored": ["a/"] }), "{text}");
+        let err = add_include_ignored_patterns(&dir.path, &strings(&["a/"])).expect_err(text);
+        assert_eq!(err.kind(), std::io::ErrorKind::InvalidData, "{text}");
+        assert_eq!(err.to_string(), "ccting.json is not a JSON object — fix it by hand, then re-run.", "{text}");
+        assert_eq!(fs::read(config_path(&dir.path)).unwrap(), text.as_bytes(), "{text}");
     }
 }
 
@@ -144,6 +149,20 @@ fn a_folder_at_the_config_path_is_an_error() {
     fs::create_dir(config_path(&dir.path)).unwrap();
     assert!(add_include_ignored_patterns(&dir.path, &strings(&["mtc-a/"])).is_err());
     assert!(config_path(&dir.path).is_dir());
+}
+
+#[cfg(unix)]
+#[test]
+#[ignore = "real temp dir"]
+fn a_fifo_at_the_config_path_is_refused_and_left_intact() {
+    use std::os::unix::fs::FileTypeExt;
+
+    let _guard = cache_lock();
+    let dir = TempRoot::new("add-fifo-at-file");
+    crate::file_access::make_fifo(&config_path(&dir.path));
+    let err = add_include_ignored_patterns(&dir.path, &strings(&["b/"])).unwrap_err();
+    assert_eq!(err.kind(), std::io::ErrorKind::InvalidInput);
+    assert!(fs::symlink_metadata(config_path(&dir.path)).unwrap().file_type().is_fifo());
 }
 
 #[test]
@@ -340,7 +359,6 @@ fn only_canonical_uint32_indices_move_and_other_keys_keep_their_place() {
     assert!(order.windows(2).all(|pair| pair[0] < pair[1]), "{raw}");
 }
 
-// A duplicate key keeps its first position with its last value.
 #[test]
 #[ignore = "real temp dir"]
 fn a_duplicate_key_keeps_its_first_position_with_its_last_value() {
@@ -354,7 +372,6 @@ fn a_duplicate_key_keeps_its_first_position_with_its_last_value() {
     assert_eq!(read_value(&dir.path)["zeta"], json!(3));
 }
 
-// Comments and trailing commas are refused, not rewritten.
 #[test]
 #[ignore = "real temp dir"]
 fn json_with_a_comment_or_trailing_comma_is_refused_and_left_intact() {

@@ -25,11 +25,13 @@ mod load_project_watch_with;
 mod load_scan_config;
 mod load_scan_config_with;
 mod lock_config_cache;
+mod merge_include_ignored_bytes;
 mod normalize_ext_key;
 mod parse_config;
 mod parsed_config;
 mod project_config_filename;
 mod project_watch;
+mod scan_config_from;
 mod supported_language;
 mod trim_config_string;
 pub use add_include_ignored_patterns::add_include_ignored_patterns;
@@ -97,7 +99,11 @@ mod load_scan_config_tests;
 #[cfg(test)]
 mod load_scan_config_with_tests;
 #[cfg(test)]
+mod scan_config_from_tests;
+#[cfg(test)]
 mod lock_config_cache_tests;
+#[cfg(test)]
+mod merge_include_ignored_bytes_tests;
 #[cfg(test)]
 mod normalize_ext_key_tests;
 #[cfg(test)]

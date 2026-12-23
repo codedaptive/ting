@@ -1,5 +1,5 @@
 // codechi:test zut
-use std::io::ErrorKind::{InvalidData, NotFound};
+use std::io::ErrorKind::InvalidInput;
 use std::path::Path;
 
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
@@ -11,15 +11,12 @@ use super::project_config_test_support::cache_lock;
 fn add_include_ignored_patterns_with_reads_the_supplied_source_before_writing() {
     let _guard = cache_lock();
     let root = Path::new("/nonexistent-tessera-config/root");
-    for (name, text, others, dirs, expected) in [
-        ("absent", None, vec![], vec![], Err(NotFound)),
-        ("existing", Some(r#"{"includeIgnored":["a/"]}"#), vec![], vec![], Err(NotFound)),
-        ("refused", None, vec!["ccting.json".into()], vec![], Err(NotFound)),
-        ("directory", None, vec![], vec!["ccting.json".into()], Err(NotFound)),
-        ("malformed", Some("{bad"), vec![], vec![], Err(InvalidData)),
+    for (name, others, dirs) in [
+        ("not a file", vec!["ccting.json".into()], vec![]),
+        ("directory", vec![], vec!["ccting.json".into()]),
     ] {
         let fixture = FileSourceFixture {
-            files: text.into_iter().map(|s| ("ccting.json".into(), s.as_bytes().to_vec())).collect(),
+            files: vec![],
             links: vec![],
             dirs,
             others,
@@ -27,7 +24,8 @@ fn add_include_ignored_patterns_with_reads_the_supplied_source_before_writing() 
             unnamed_links: vec![],
         };
         let files = MemoryFileSource::from_fixture(root, &fixture, Some(42), true);
-        let result = add_include_ignored_patterns_with(&files, root, &["b/".into()]);
-        assert_eq!(result.map_err(|err| err.kind()), expected, "{name}");
+        let err = add_include_ignored_patterns_with(&files, root, &["b/".into()]).expect_err(name);
+        assert_eq!(err.kind(), InvalidInput, "{name}");
+        assert!(err.to_string().contains("/nonexistent-tessera-config/root/ccting.json"), "{name}: {err}");
     }
 }

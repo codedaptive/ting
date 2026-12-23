@@ -46,14 +46,14 @@ fn extraction_matches_between_memory_and_disk_file_sources() {
     let memory_root = Path::new("/nonexistent-tessera-parity/root");
     let memory = MemoryFileSource::from_fixture(memory_root, &fixture, None, true);
     let disk = DiskFileSource;
-    let scan = |files: &dyn FileSource, root: &Path| {
+    let scan = |vcs: &dyn shared::git::Vcs, files: &dyn FileSource, root: &Path| {
         let config = load_scan_config_with(files, root);
-        let mut paths = scan_directory_with(files, root, &config, None, None);
+        let mut paths = scan_directory_with(vcs, files, root, &config, None, None);
         paths.sort();
         (config, paths)
     };
-    let (disk_config, disk_paths) = scan(&disk, &disk_root.path);
-    let (memory_config, memory_paths) = scan(&memory, memory_root);
+    let (disk_config, disk_paths) = scan(&shared::git::default_vcs(), &disk, &disk_root.path);
+    let (memory_config, memory_paths) = scan(&shared::git::default_vcs(), &memory, memory_root);
     assert_eq!(disk_paths, ["src/main.rs", "src/nested/app.py", "src/nested/app.ts"]);
     assert_eq!(memory_paths, disk_paths);
 

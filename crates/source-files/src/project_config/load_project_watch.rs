@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use super::{load_project_watch_with, ProjectWatch};
-use crate::DiskFileSource;
+use super::load_parsed_config::load_parsed_config;
+use super::ProjectWatch;
 
 pub fn load_project_watch(root: &Path) -> ProjectWatch {
-    load_project_watch_with(&DiskFileSource, root)
+    load_parsed_config(root).watch
 }

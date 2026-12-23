@@ -30,7 +30,7 @@ pub(in crate::discover) use defaults_only_ignore::defaults_only_ignore;
 pub(in crate::discover) use jvm_build_package_dirs::JVM_BUILD_PACKAGE_DIRS;
 pub(in crate::discover) use optional_rules::optional_rules;
 pub(in crate::discover) use read_git_exclude_extra_patterns::read_git_exclude_extra_patterns;
-pub(in crate::discover) use read_gitignore_patterns::read_gitignore_patterns;
+pub use read_gitignore_patterns::read_gitignore_patterns;
 pub(in crate::discover) use read_rule_file_patterns::read_rule_file_patterns;
 pub use scope_ignore::ScopeIgnore;
 #[cfg(test)]
