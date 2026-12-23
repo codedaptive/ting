@@ -1,6 +1,6 @@
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 
-impl StoreContext<'_> {
+impl<S: ContextReads> StoreContext<'_, S> {
     pub(super) fn stored_file_indexed(&self, path: &str) -> bool {
         self.method("is_indexed_file", || {
             self.remembered_files("is_indexed_file", |files| files.1.contains(path)).unwrap_or_else(|| {

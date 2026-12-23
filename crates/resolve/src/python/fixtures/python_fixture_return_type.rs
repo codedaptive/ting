@@ -1,5 +1,3 @@
-//! The class a pytest fixture returns, for a test parameter of its name.
-
 use std::cmp::Reverse;
 use std::sync::LazyLock;
 
@@ -9,29 +7,15 @@ use ::resolve_base::context::{file_lines, ResolutionContext};
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Language, Node, NodeKind};
 
-use super::is_fixture_in_reach_with;
+use super::{fixture_returned_class, is_fixture_in_reach_with};
 
-/// Fork `^[a-z_]\w*$` (name-matcher.ts:4744), `\w` ASCII as in JavaScript.
 static RECEIVER: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^[a-z_][A-Za-z0-9_]*$").ok());
-/// Fork `\)\s*(?:->[^:]*)?:` (name-matcher.ts:4755): where a `def` header ends.
 static HEADER_END: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"\)\s*(?:->[^:]*)?:").ok());
-/// Fork `^\s*(?:return|yield)\s+([A-Za-z_][\w.]*)\s*(\()?` with the `m` flag (name-matcher.ts:4764), `\w` ASCII.
-static RETURNED: LazyLock<Option<Regex>> = LazyLock::new(|| {
-    Regex::new(r"(?m)^\s*(?:return|yield)\s+([A-Za-z_][A-Za-z0-9_.]*)\s*(\()?").ok()
-});
 
-/// How many lines from the `def` line on are read as the caller's header (fork `startLine - 1 .. startLine + 4`).
 const HEADER_LINES: usize = 5;
 
-/// The class the pytest fixture named `receiver` returns, when `receiver` is a parameter of the function or method
-/// that holds `r` (fork `pythonFixtureReturnType`, name-matcher.ts:4743-4774, without its per-context memo). The
-/// receiver is a name starting lower-case or `_`, not `self`/`cls`, found as a parameter in the caller's header (its
-/// first five lines joined, cut where the header ends). The fixture is the Python function of that name in reach of
-/// `r`'s file (`is_fixture_in_reach_with`, reading its lines with `file_lines`): the one in that file first, then the
-/// longest path (the nearest `conftest.py`). `None` when any of that fails, or the fixture returns no class
-/// (`returned_class`).
 pub(crate) fn python_fixture_return_type(
     receiver: &str,
     r: &UnresolvedRef,
@@ -67,27 +51,5 @@ pub(crate) fn python_fixture_return_type(
         })
         .collect();
     fixtures.sort_by_key(|n| (n.file_path != r.file_path, Reverse(n.file_path.len())));
-    returned_class(fixtures.first()?, ctx)
-}
-
-/// The class the fixture's body returns or yields (fork name-matcher.ts:4762-4768). The body is the lines after the
-/// `def` line through the node's end line; its first `return`/`yield` of a name decides: `Cls(…)` directly, or a local
-/// that the body assigns `Cls(…)`. The last dotted name must start upper-case, so `return make()` gives `None`.
-fn returned_class(fixture: &Node, ctx: &dyn ResolutionContext) -> Option<String> {
-    let lines = file_lines(ctx, &fixture.file_path).unwrap_or_default();
-    let to = (fixture.end_line as usize).min(lines.len());
-    let body = lines[(fixture.start_line as usize).min(to)..to].join("\n");
-    let returned = RETURNED.as_ref()?.captures(&body)?;
-    let class = if returned.get(2).is_some() {
-        returned[1].to_string()
-    } else {
-        let local = cached_regex(&format!(
-            r"(?m)^\s*{}\s*=\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\(",
-            ::regex::escape(&returned[1])
-        ))?;
-        local.captures(&body)?[1].to_string()
-    };
-    let last = class.rsplit('.').next()?;
-    last.starts_with(|c: char| c.is_ascii_uppercase())
-        .then(|| last.to_string())
+    fixture_returned_class(fixtures.first()?, ctx)
 }

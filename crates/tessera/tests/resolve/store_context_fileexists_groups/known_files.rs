@@ -23,7 +23,7 @@ fn rit_store_context_groups_file_list_is_not_read_when_not_held() {
     assert!(ctx.file_exists("src/a.ts"));
     assert!(!ctx.file_exists("src/b.ts"));
     let reads = ctx.profile().reads;
-    assert!(!reads.contains_key("all_files"));
+    assert!(!reads.contains_key("file_paths"));
     assert_eq!(reads["file_by_path"].calls, 2);
     assert_eq!(file_exists_hits(&ctx), 0);
     assert!(ctx.take_error().is_none());

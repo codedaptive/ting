@@ -1,6 +1,8 @@
 mod context_memo;
 mod context_memo_new;
 mod context_profile;
+mod context_reads;
+mod context_reads_for_store;
 mod memo_bounds;
 mod memo_bounds_default;
 mod memo_bounds_none;
@@ -24,6 +26,8 @@ mod store_context_memo_hit;
 mod store_context_memoized;
 mod store_context_method;
 mod store_context_new;
+mod store_context_note_name_miss;
+mod store_context_over_reads;
 mod store_context_profile;
 mod store_context_read;
 mod store_context_remembered_files;
@@ -38,6 +42,7 @@ mod store_context_stored_supertype_nodes;
 mod store_context_take_error;
 mod store_context_with_memo_bounds;
 pub use context_profile::ContextProfile;
+pub use context_reads::ContextReads;
 pub use memo_bounds::MemoBounds;
 pub use read_counts::ReadCounts;
 pub use store_context::StoreContext;
@@ -65,6 +70,8 @@ mod store_context_memo_hit_tests;
 mod store_context_memoized_tests;
 #[cfg(test)]
 mod store_context_method_tests;
+#[cfg(test)]
+mod store_context_note_name_miss_tests;
 #[cfg(test)]
 mod store_context_profile_tests;
 #[cfg(test)]

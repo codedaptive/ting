@@ -1,11 +1,8 @@
-//! `StoreContext::disk_path`.
-
 use std::path::PathBuf;
 
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 
-impl StoreContext<'_> {
-    /// Where the project-relative `path` is on disk (`""` is the root).
+impl<S: ContextReads> StoreContext<'_, S> {
     pub(super) fn disk_path(&self, path: &str) -> PathBuf {
         if path.is_empty() {
             self.root.clone()

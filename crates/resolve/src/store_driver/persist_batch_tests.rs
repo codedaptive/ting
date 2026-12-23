@@ -1,7 +1,4 @@
 // codechi:test rit
-//! `persist_batch`: a kept store error writes nothing; a type-member edge that repeats a resolved edge loses to it;
-//! resolved rows are deleted and failed ones parked, so a node's remaining supertype rows are its unresolved ones;
-//! the context's supertype answers a batch changes are read again after it.
 
 use super::persist_batch::persist_batch;
 use super::StoreResolution;
@@ -71,6 +68,7 @@ fn id_of(ctx: &StoreContext<'_>, name: &str) -> String {
 
 mod integration {
     use super::*;
+    use std::ops::ControlFlow;
 
     #[test]
     #[ignore = "wider than a unit test: opens a real store on disk"]
@@ -81,7 +79,9 @@ mod integration {
         let before = t.store.counts().expect("counts");
         let _: Vec<String> = ctx.keep(Err(StoreError::ReadOnly));
         let mut out = StoreResolution::default();
-        let err = persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {});
+        let err = persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {
+            ControlFlow::Continue(())
+        });
         assert!(matches!(err, Err(StoreError::ReadOnly)));
         assert_eq!(t.store.counts().expect("counts"), before);
         assert_eq!(out, StoreResolution::default());
@@ -96,7 +96,6 @@ mod integration {
             .into_iter()
             .find(|r| r.reference_name == "MyTool.main")
             .expect("the static call");
-        // A `references` to the type at the call's own site resolves to the edge the failed call also gives.
         let same_site = UnresolvedReference {
             reference_name: "MyTool".into(),
             reference_kind: EdgeKind::References.into(),
@@ -111,7 +110,12 @@ mod integration {
             .expect("write");
         let resolver = ReferenceResolver::new(&ctx);
         let mut out = StoreResolution::default();
-        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {}).expect("persist");
+        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {
+            ControlFlow::Continue(())
+        })
+        .expect("persist")
+        .continue_value()
+        .expect("unexpected stop");
         let edges = t
             .store
             .edges_out(&call.from_node_id, &[EdgeKind::References])
@@ -134,14 +138,18 @@ mod integration {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         let tool = id_of(&ctx, "MyTool");
-        // Before the pass both supertype rows are pending.
         assert_eq!(
             ctx.get_unresolved_supertype_names(&tool),
             ["ParsableCommand", "Runner"]
         );
         let resolver = ReferenceResolver::new(&ctx);
         let mut out = StoreResolution::default();
-        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {}).expect("persist");
+        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {
+            ControlFlow::Continue(())
+        })
+        .expect("persist")
+        .continue_value()
+        .expect("unexpected stop");
         assert_eq!(
             ctx.get_unresolved_supertype_names(&tool),
             ["ParsableCommand"]
@@ -164,7 +172,12 @@ mod integration {
         assert!(ctx.get_supertype_nodes(&tool).is_empty(), "no conformance edge yet");
         let resolver = ReferenceResolver::new(&ctx);
         let mut out = StoreResolution::default();
-        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {}).expect("persist");
+        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {
+            ControlFlow::Continue(())
+        })
+        .expect("persist")
+        .continue_value()
+        .expect("unexpected stop");
         let names: Vec<String> = ctx
             .get_supertype_nodes(&tool)
             .into_iter()

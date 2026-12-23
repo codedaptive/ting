@@ -44,9 +44,7 @@ fn record(m: &Captures, line: usize) -> Option<CppUsing> {
     Some(using(CppUsingKind::Alias, name.as_str(), squash(path.as_str())))
 }
 
-/// Each `using` declaration and directive and namespace alias `file` writes outside its comments, in file order;
-/// empty for a file that cannot be read (fork `usingsIn`, cpp-supertypes.ts:484-510).
-pub(super) fn cpp_usings_in(file: &str, ctx: &dyn ResolutionContext) -> Vec<CppUsing> {
+pub(crate) fn cpp_usings_in(file: &str, ctx: &dyn ResolutionContext) -> Vec<CppUsing> {
     let (Some(using), Some(source)) = (USING.as_ref(), ctx.read_file(file)) else {
         return Vec::new();
     };

@@ -20,6 +20,7 @@ fn reference(file_path: Option<&str>, language: Option<Language>) -> UnresolvedR
         language,
         candidates: None,
         row_id: Some(9),
+        ..Default::default()
     }
 }
 

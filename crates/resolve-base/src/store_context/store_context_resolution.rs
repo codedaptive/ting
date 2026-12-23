@@ -2,13 +2,13 @@ use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 use crate::context::ResolutionContext;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 
-impl ResolutionContext for StoreContext<'_> {
+impl<S: ContextReads> ResolutionContext for StoreContext<'_, S> {
     fn get_nodes_in_file(&self, file_path: &str) -> Vec<Node> {
         self.shared_nodes_in_file(file_path).to_vec()
     }
@@ -49,7 +49,7 @@ impl ResolutionContext for StoreContext<'_> {
     fn get_nodes_by_language_and_kind(&self, language: Language, kind: NodeKind) -> Vec<Node> {
         self.method("get_nodes_by_language_and_kind", || {
             self.keep(self.read("nodes_by_language_and_kind", || {
-                self.store.nodes_by_language_and_kind(language, kind)
+                ContextReads::nodes_by_language_and_kind(self.store, language, kind)
             }))
         })
     }

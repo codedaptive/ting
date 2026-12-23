@@ -62,7 +62,7 @@ fn file_exists_reads_one_indexed_path_without_loading_all_files() {
     let ctx = StoreContext::new(&t.store, t.root());
     assert!(ctx.file_exists("src/a.ts"));
     let profile = ctx.profile();
-    assert_eq!(profile.reads.get("all_files").map_or(0, |c| c.calls), 0);
+    assert_eq!(profile.reads.get("file_paths").map_or(0, |c| c.calls), 0);
     assert_eq!(profile.reads.get("disk:is_file").map_or(0, |c| c.calls), 0);
     assert_eq!(profile.reads.get("file_by_path").map_or(0, |c| c.calls), 1);
 }

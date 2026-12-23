@@ -1,10 +1,11 @@
 // codechi:test rit
 use super::failing_pool_test_support::{start_hooked, Hooks};
 use super::pool_message::FromWorker;
-use super::pool_test_support::{db, reference};
+use super::pool_test_support::{db, reader, reference};
 use super::store_worker::store_worker;
 use super::ResolverPool;
 use ::resolve_base::test_support::TempStore;
+use std::ops::ControlFlow;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -21,13 +22,16 @@ mod integration {
             let body = {
                 let exits = exits.clone();
                 move |worker, inbox, out| {
-                    store_worker(worker, &db, &root, inbox, out);
+                    store_worker(worker, &reader(db.clone()), &root, inbox, out);
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
             };
             let pool = ResolverPool::start_with(scope, 3, body).unwrap();
             let chunks = (0..5).map(|n| vec![reference(&format!("r{n}"))]).collect();
-            assert!(pool.resolve_batch(chunks, &mut |_| {}).is_ok());
+            assert!(matches!(
+                pool.resolve_batch(chunks, &mut |_| ControlFlow::Continue(())),
+                Ok(ControlFlow::Continue(_))
+            ));
             assert_eq!(
                 exits.load(Ordering::SeqCst),
                 0,

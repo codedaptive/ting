@@ -1,3 +1,5 @@
+use std::ops::ControlFlow;
+
 use super::parallel_chunks::ChunkOut;
 use super::persist_resolved::persist_resolved;
 use super::StoreResolution;
@@ -13,10 +15,14 @@ pub(super) fn persist_batch(
     resolver: &ReferenceResolver<'_>,
     batch: &[UnresolvedReference],
     out: &mut StoreResolution,
-    progress: &mut dyn FnMut(usize),
-) -> Result<Vec<String>, StoreError> {
+    progress: &mut dyn FnMut(usize) -> ControlFlow<()>,
+) -> Result<ControlFlow<(), Vec<String>>, StoreError> {
     let base = out.stats.total;
-    let result = resolver.resolve_all_with_progress(batch, &mut |n| progress(base + n));
+    let ControlFlow::Continue(result) =
+        resolver.resolve_all_with_progress(batch, &mut |n| progress(base + n))
+    else {
+        return ctx.take_error().map_or(Ok(ControlFlow::Break(())), Err);
+    };
     let resolved = ChunkOut {
         edges: resolver.create_edges(&result.resolved),
         type_member_edges: {
@@ -33,5 +39,5 @@ pub(super) fn persist_batch(
     }
     let ids = persist_resolved(store, batch, resolved, out)?;
     ctx.forget_supertypes(ids.iter().map(String::as_str));
-    Ok(ids)
+    Ok(ControlFlow::Continue(ids))
 }

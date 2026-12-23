@@ -1,7 +1,7 @@
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 use crate::context::{FileReads, ResolutionContext};
 
-impl FileReads for StoreContext<'_> {
+impl<S: ContextReads> FileReads for StoreContext<'_, S> {
     fn read_file(&self, path: &str) -> Option<String> {
         ResolutionContext::read_file(self, path)
     }

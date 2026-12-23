@@ -12,7 +12,7 @@ use ::resolve_base::store_context::StoreContext;
 use ::resolve_base::test_support::TempStore;
 use ::shared::{EdgeKind, FileRecord, Language, ReferenceKind, UnresolvedReference};
 use ::store::location::DATABASE_FILENAME;
-use ::store::StoreBatch;
+use ::store::{Store, StoreBatch, StoreError};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -27,6 +27,7 @@ pub(crate) fn reference(name: &str) -> UnresolvedReference {
         language: Some(Language::Rust),
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 
@@ -57,6 +58,10 @@ pub(super) fn received(inbox: &WorkerInbox) -> String {
 
 pub(crate) fn db(t: &TempStore) -> PathBuf {
     t.root().parent().unwrap().join("index").join(DATABASE_FILENAME)
+}
+
+pub(crate) fn reader(db: PathBuf) -> impl Fn() -> Result<Store, StoreError> + Send + Sync + Clone {
+    move || Store::open_reader(&db)
 }
 
 pub(crate) fn sequential(t: &TempStore, refs: &[UnresolvedReference]) -> ChunkOut {

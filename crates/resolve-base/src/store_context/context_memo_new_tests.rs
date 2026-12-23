@@ -1,5 +1,4 @@
 // codechi:test zit
-//! `ContextMemo::new`: each memo sized by its bound, nothing remembered yet.
 
 use super::context_memo::ContextMemo;
 use super::MemoBounds;
@@ -32,5 +31,6 @@ fn each_memo_takes_its_bound() {
     assert!(memo.files.is_none());
     assert!(memo.file_stems.is_none());
     assert!(memo.keep_names);
+    assert_eq!(memo.name_misses, 0);
     assert!(memo.names.is_none());
 }

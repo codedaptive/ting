@@ -123,7 +123,8 @@ fn rit_sequential_supertype_rows_are_deleted_before_dependent_calls_finish() {
                     .references_from(&tool, &[EdgeKind::Extends.into()])
                     .unwrap()
                     .len(),
-            ))
+            ));
+            ControlFlow::Continue(())
         },
     )
     .unwrap();
