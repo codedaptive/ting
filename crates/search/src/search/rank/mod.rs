@@ -63,6 +63,10 @@ mod search_options_default;
 mod search_result;
 pub mod search_results_json;
 mod sqlite_like;
+mod view_corpus_stats;
+#[cfg(test)]
+mod view_corpus_stats_tests;
+pub use view_corpus_stats::view_corpus_stats;
 pub use candidate::Candidate;
 pub use candidate_filters::CandidateFilters;
 pub use exact_name_supplement::exact_name_supplement;

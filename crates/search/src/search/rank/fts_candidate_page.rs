@@ -22,7 +22,7 @@ pub(crate) fn fts_candidate_page(
     reader: &mut SearchReader,
     text: &str,
     layer_ids: &[String],
-    view_totals: Option<Fts5CorpusStats>,
+    corpus: Fts5CorpusStats,
     filters: &CandidateFilters,
     take: impl FnOnce() -> Option<usize>,
     offset: usize,
@@ -63,10 +63,6 @@ pub(crate) fn fts_candidate_page(
             matched.iter().filter(in_row).count() as i64
         })
         .collect();
-    let corpus = match view_totals {
-        Some(totals) => totals,
-        None => reader.corpus_stats()?,
-    };
     let mut scored: Vec<(f64, Node)> = Vec::new();
     for (node, instances, tokens) in matched {
         if !catalog.by_id.contains_key(&node.id) {

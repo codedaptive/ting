@@ -14,13 +14,16 @@ pub fn fts_candidates(
     limit: usize,
     offset: usize,
 ) -> Result<Vec<Candidate>, String> {
+    let Some(corpus) = super::view_corpus_stats(store)? else {
+        return Ok(Vec::new());
+    };
     fts_candidate_page(
         store,
         catalog,
         reader,
         text,
         &[],
-        None,
+        corpus,
         filters,
         || Some((limit * 5).max(100)),
         offset,

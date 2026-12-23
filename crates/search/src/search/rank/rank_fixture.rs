@@ -98,8 +98,6 @@ pub(super) struct RankIndex {
 }
 
 impl RankIndex {
-    /// Write `nodes` in list order (so their row order is the list's), one batch per run of nodes in one file;
-    /// rebuild the sidecar from them when `sidecar`, and open the readers.
     pub(super) fn new(label: &str, nodes: &[Node], sidecar: bool) -> RankIndex {
         let dir = TempDir::new(&format!("rank-{label}"));
         let path = dir.join(DATABASE_FILENAME);
@@ -107,6 +105,7 @@ impl RankIndex {
         for run in nodes.chunk_by(|a, b| a.file_path == b.file_path) {
             write(&store, run);
         }
+        store.fill_search_counts().expect("fill search counts");
         store.close().expect("close the writer");
         let mut writer = SearchWriter::open(&path).expect("open the sidecar writer");
         if sidecar {
