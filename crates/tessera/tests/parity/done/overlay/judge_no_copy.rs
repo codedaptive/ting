@@ -1,26 +1,56 @@
-//! Done 6 (a), first half: no copy of the base's index in the worktree's state.
 use crate::done::Assertion;
 
-use super::StateFile;
+use super::{LayerEntry, StateFile};
 
-/// Assertion "6a1": PASS when the overlay's state folder holds no file whose content (sha256) equals a file of the
-/// base's state folder, no search sidecar (a name starting `ccting-search`), and its db says `layer_kind` "overlay".
-/// The evidence names the overlay's files, its kind, and the copies and sidecars found.
-pub fn judge_no_copy(base: &[StateFile], overlay: &[StateFile], overlay_kind: &str) -> Assertion {
-    let copies = names(overlay.iter().filter(|file| base.iter().any(|b| b.sha256 == file.sha256)));
-    let sidecars = names(overlay.iter().filter(|file| file.name.starts_with("ccting-search")));
+pub fn judge_no_copy(
+    layers: &[LayerEntry],
+    base_commit: &str,
+    base: &[StateFile],
+    own: &[StateFile],
+    graphs: &[StateFile],
+) -> Assertion {
+    let graph_name = layers.get(1).and_then(|entry| entry.graph.as_ref()).map(|identity| format!("{identity}.db"));
+    let graph_file = graphs.iter().find(|file| graph_name.as_deref() == Some(file.name.as_str()));
+    let duplicates = names(graphs.iter().filter(|file| {
+        graph_file.is_some_and(|found| found.name != file.name && found.sha256 == file.sha256)
+    }));
+    let copies = names(own.iter().filter(|file| base.iter().chain(graphs).any(|other| other.sha256 == file.sha256)));
     Assertion {
         id: "6a1".into(),
-        pass: copies.is_empty() && sidecars.is_empty() && overlay_kind == "overlay",
+        pass: stacked(layers, base_commit) && copies.is_empty() && graph_file.is_some() && duplicates.is_empty(),
         evidence: format!(
-            "overlay state [{}], layer_kind {overlay_kind:?}; copies of a base file [{}]; search sidecars [{}]",
-            names(overlay.iter()).join(", "),
+            "layers [{}]; base commit {base_commit}; copies in own [{}]; graph file {}; graph duplicates [{}]",
+            layers.iter().map(layer).collect::<Vec<_>>().join(", "),
             copies.join(", "),
-            sidecars.join(", ")
+            graph_file.map_or("none", |file| file.name.as_str()),
+            duplicates.join(", ")
         ),
         owner: "sync".into(),
-        site: "crates/index/src/overlay/build_overlay.rs:35".into(),
+        site: "docs/SPEC-ting-server.md:131".into(),
     }
+}
+
+fn stacked(layers: &[LayerEntry], base_commit: &str) -> bool {
+    match layers {
+        [own, graph] => {
+            own.generation.is_some()
+                && own.graph.is_none()
+                && graph.graph.is_some()
+                && graph.folder == "main"
+                && graph.revision.as_deref() == Some(base_commit)
+        }
+        _ => false,
+    }
+}
+
+fn layer(entry: &LayerEntry) -> String {
+    let tags: Vec<String> = entry
+        .generation
+        .map(|generation| format!("gen {generation}"))
+        .into_iter()
+        .chain(entry.graph.as_ref().map(|graph| format!("graph {graph}")))
+        .collect();
+    format!("{}@{}[{}]", entry.folder, entry.revision.as_deref().unwrap_or("no revision"), tags.join("|"))
 }
 
 fn names<'a>(files: impl Iterator<Item = &'a StateFile>) -> Vec<&'a str> {
