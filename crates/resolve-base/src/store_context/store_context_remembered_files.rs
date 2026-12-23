@@ -1,14 +1,8 @@
-//! `StoreContext::remembered_files`: the indexed files, read from the store once per context.
-
 use std::collections::HashSet;
 
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 
-impl StoreContext<'_> {
-    /// `answer` over the indexed files (sorted, and as a set) when the context remembers them
-    /// (`MemoBounds::all_files`): read from the store on the first call, a memo hit for `method` after. `None` when
-    /// it does not remember them, so the caller reads the store itself. A failed read answers over no files, its
-    /// error kept for `take_error`, and is not remembered.
+impl<S: ContextReads> StoreContext<'_, S> {
     pub(super) fn remembered_files<T>(
         &self,
         method: &'static str,
@@ -22,11 +16,10 @@ impl StoreContext<'_> {
             self.memo_hit(method);
             return Some(answer(files));
         }
-        let records = match self.read("all_files", || self.store.all_files()) {
-            Ok(records) => records,
+        let list = match self.read("file_paths", || self.store.file_paths()) {
+            Ok(paths) => paths,
             Err(err) => return Some(answer(&self.keep(Err(err)))),
         };
-        let list: Vec<String> = records.into_iter().map(|f| f.path).collect();
         let set = list.iter().cloned().collect();
         Some(answer(memo.files.insert((list, set))))
     }

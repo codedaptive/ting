@@ -1,7 +1,7 @@
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 use crate::disk_paths::disk_entry_exists;
 
-impl StoreContext<'_> {
+impl<S: ContextReads> StoreContext<'_, S> {
     pub(super) fn indexed_or_on_disk(&self, path: &str) -> bool {
         let indexed = match self.known_file_if_loaded(path) {
             Some(known) => known,

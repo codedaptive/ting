@@ -29,5 +29,18 @@ fn a_fresh_cursor_for_each_batch_then_one_dependent_round() {
     .unwrap();
     let mut chunks = chunks.into_inner().unwrap();
     chunks.sort_unstable();
-    assert_eq!(chunks, [(1, 1), (2, 1), (3, 1), (4, 500), (504, 1)]);
+    assert_eq!(
+        chunks,
+        [
+            (1, 1),
+            (2, 1),
+            (3, 1),
+            (4, 100),
+            (104, 100),
+            (204, 100),
+            (304, 100),
+            (404, 100),
+            (504, 1)
+        ]
+    );
 }

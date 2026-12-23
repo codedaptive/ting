@@ -2,7 +2,7 @@
 mod integration {
     use super::super::chunk_queue::ChunkQueue;
     use super::super::pool_message::FromWorker;
-    use super::super::pool_test_support::{db, inbox, non_prerequisites, write_file};
+    use super::super::pool_test_support::{db, inbox, non_prerequisites, reader, write_file};
     use super::super::store_worker::store_worker;
     use super::super::ChunkOut;
     use crate::driver::ReferenceResolver;
@@ -21,7 +21,7 @@ mod integration {
         let expected = Store::open_reader(&missing).err().unwrap().to_string();
         let queue = Arc::new(ChunkQueue::new(4));
         let (outbox, receive) = mpsc::channel();
-        store_worker(3, &missing, &t.root(), inbox(&queue, 3), outbox);
+        store_worker(3, &reader(missing.clone()), &t.root(), inbox(&queue, 3), outbox);
         assert!(
             matches!(receive.recv(), Ok(FromWorker::OpenFailed { worker: 3, reason }) if reason == expected)
         );
@@ -65,7 +65,7 @@ mod integration {
         let db = db(&t);
         std::thread::scope(|scope| {
             let worker_inbox = inbox(&queue, 1);
-            scope.spawn(|| store_worker(1, &db, &root, worker_inbox, outbox));
+            scope.spawn(|| store_worker(1, &reader(db.clone()), &root, worker_inbox, outbox));
             assert!(matches!(
                 receive.recv(),
                 Ok(FromWorker::Ready { worker: 1 })

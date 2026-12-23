@@ -1,4 +1,4 @@
-//! `ReferenceResolver::resolve_all_with_progress`: `resolve_all`, reporting how many references it has tried.
+use std::ops::ControlFlow;
 
 use super::is_prerequisite;
 use super::ReferenceResolver;
@@ -7,17 +7,14 @@ use ::resolve_base::types::ResolutionStats;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::UnresolvedReference;
 
-/// How many references are tried between two progress reports. The CLI's watchdog (its `pulse()` in cli-index
-/// `index_commands/build_index.rs:37`) needs a pulse from inside a batch once sync raises the batch to 5,000
-/// references; 100 references is the batch size that kept a debug build well under the 60 s watchdog.
 const PROGRESS_EVERY: usize = 100;
 
 impl ReferenceResolver<'_> {
     pub fn resolve_all_with_progress(
         &self,
         refs: &[UnresolvedReference],
-        progress: &mut dyn FnMut(usize),
-    ) -> ResolutionResult {
+        progress: &mut dyn FnMut(usize) -> ControlFlow<()>,
+    ) -> ControlFlow<(), ResolutionResult> {
         let all: Vec<UnresolvedRef> = refs
             .iter()
             .map(|r| UnresolvedRef::from_reference(r, self.ctx))
@@ -39,7 +36,7 @@ impl ReferenceResolver<'_> {
             }
             let tried = i + 1;
             if tried % PROGRESS_EVERY == 0 && tried < refs.len() {
-                progress(tried);
+                progress(tried)?;
             }
         }
         let (resolved, unresolved) = (result.resolved.len(), result.unresolved.len());
@@ -49,6 +46,6 @@ impl ReferenceResolver<'_> {
             unresolved,
             ..result.stats
         };
-        result
+        ControlFlow::Continue(result)
     }
 }

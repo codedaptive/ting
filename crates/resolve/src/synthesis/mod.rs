@@ -137,6 +137,8 @@ mod synthesize_store_tests;
 #[cfg(test)]
 mod staged_synthesis_graph_tests;
 #[cfg(test)]
+mod synthesis_graph_tests;
+#[cfg(test)]
 mod layer_synthesis_tests;
 #[cfg(test)]
 mod scoped_resolution_context_tests;

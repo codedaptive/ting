@@ -1,10 +1,10 @@
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 use ::shared::EdgeKind;
 use ::shared::Node;
 
 const SUPERTYPE_KINDS: [EdgeKind; 2] = [EdgeKind::Extends, EdgeKind::Implements];
 
-impl StoreContext<'_> {
+impl<S: ContextReads> StoreContext<'_, S> {
     pub(super) fn stored_supertype_nodes(&self, node_id: &str) -> Vec<Node> {
         self.memoized("get_supertype_nodes", node_id, |m| &mut m.supertype_nodes, || {
             let edges = self.read("edges_out", || self.store.edges_out(node_id, &SUPERTYPE_KINDS))?;

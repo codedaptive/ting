@@ -1,5 +1,5 @@
 // codechi:test rit
-use super::pool_test_support::db;
+use super::pool_test_support::{db, reader};
 use super::store_worker::store_worker;
 use super::ResolverPool;
 use ::resolve_base::test_support::TempStore;
@@ -19,7 +19,7 @@ mod integration {
             let body = {
                 let exits = exits.clone();
                 move |worker, inbox, out| {
-                    store_worker(worker, &db, &root, inbox, out);
+                    store_worker(worker, &reader(db.clone()), &root, inbox, out);
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
             };
@@ -43,7 +43,7 @@ mod integration {
                 let exits = exits.clone();
                 move |worker, inbox, out| {
                     let path = if worker == 0 { &missing } else { &db };
-                    store_worker(worker, path, &root, inbox, out);
+                    store_worker(worker, &reader(path.clone()), &root, inbox, out);
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
             };

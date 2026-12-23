@@ -10,6 +10,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::UnresolvedReference;
 use ::store::StoreBatch;
+use std::ops::ControlFlow;
 
 fn reference(name: &str, kind: EdgeKind) -> UnresolvedReference {
     UnresolvedReference {
@@ -22,6 +23,7 @@ fn reference(name: &str, kind: EdgeKind) -> UnresolvedReference {
         language: Some(Language::Typescript),
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 
@@ -51,10 +53,10 @@ mod integration {
         let ctx = StoreContext::new(&t.store, t.root());
         let mut reports = Vec::new();
         let run = resolve_store_references_with_progress(&t.store, &ctx, None, 2, &mut |n| {
-            reports.push(n)
+            reports.push(n);
+            ControlFlow::Continue(())
         })
         .expect("resolve");
-        // The prerequisite phase is one batch of one; the rest two batches of two and one.
         assert_eq!(reports, [1, 3, 4]);
         assert_eq!(run.stats.total, 4);
     }
@@ -67,7 +69,7 @@ mod integration {
             &StoreContext::new(&t.store, t.root()),
             None,
             3,
-            &mut |_| {},
+            &mut |_| ControlFlow::Continue(()),
         );
         let without =
             resolve_store_references(&u.store, &StoreContext::new(&u.store, u.root()), None, 3);

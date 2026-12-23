@@ -1,4 +1,4 @@
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
@@ -7,7 +7,7 @@ const SUPERTYPE_REFERENCES: [ReferenceKind; 2] = [
     ReferenceKind::Edge(EdgeKind::Implements),
 ];
 
-impl StoreContext<'_> {
+impl<S: ContextReads> StoreContext<'_, S> {
     pub(super) fn stored_supertype_names(&self, node_id: &str) -> Vec<String> {
         self.memoized("get_unresolved_supertype_names", node_id, |m| &mut m.supertype_names, || {
             let rows = self.read("references_from", || {

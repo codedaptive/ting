@@ -11,6 +11,7 @@ fn reference(name: &str, line: u32) -> UnresolvedReference {
         reference_kind: EdgeKind::Calls.into(), line, column: 1,
         file_path: Some("a.rs".into()), language: Some(Language::Rust),
         candidates: None, row_id: None,
+        ..Default::default()
     }
 }
 

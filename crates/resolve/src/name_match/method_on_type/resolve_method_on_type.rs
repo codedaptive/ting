@@ -13,8 +13,7 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 
-/// How deep the walk through supertypes goes (the fork's `depth < 4`).
-const MAX_SUPERTYPE_DEPTH: u32 = 4;
+pub(crate) const MAX_SUPERTYPE_DEPTH: u32 = 4;
 
 /// The method `method_name` of the type `type_name` (fork `resolveMethodOnType`): a method of the reference's language
 /// family whose qualified name is `type_name::method_name` or ends `::type_name::method_name` (in-class or out-of-line).

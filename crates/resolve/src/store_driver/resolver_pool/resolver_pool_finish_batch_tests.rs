@@ -2,6 +2,7 @@
 use super::failing_pool_test_support::{start_failing, start_hooked, Hooks};
 use super::pool_test_support::{db, reference, sequential};
 use ::resolve_base::test_support::TempStore;
+use std::ops::ControlFlow;
 use std::sync::atomic::AtomicUsize;
 use std::sync::{mpsc, Arc, Mutex};
 
@@ -24,7 +25,14 @@ mod integration {
             let batch = pool.begin_batch(vec![refs.clone()]).unwrap();
             received.recv().unwrap();
             let mut ticks = Vec::new();
-            let result = pool.finish_batch(batch, &mut |n| ticks.push(n)).unwrap();
+            let result = pool
+                .finish_batch(batch, &mut |n| {
+                    ticks.push(n);
+                    ControlFlow::Continue(())
+                })
+                .unwrap()
+                .continue_value()
+                .unwrap();
             assert_eq!(result, sequential(&t, &refs));
             assert_eq!(ticks, [3]);
         });
@@ -38,7 +46,7 @@ mod integration {
             let seen = Arc::new(AtomicUsize::new(0));
             let pool = start_failing(scope, &db(&t), &t.root(), 2, 1, seen).unwrap();
             let batch = pool.begin_batch(vec![vec![reference("failure")]]).unwrap();
-            assert!(pool.finish_batch(batch, &mut |_| {}).is_err());
+            assert!(pool.finish_batch(batch, &mut |_| ControlFlow::Continue(())).is_err());
             assert!(pool.begin_batch(vec![vec![reference("later")]]).is_err());
         });
     }

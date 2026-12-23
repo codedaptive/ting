@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 use super::is_js_family;
 use crate::synthesis::{LayerHeld, SynthesisGraph};
@@ -42,9 +42,18 @@ fn direct_sources(graph: &dyn SynthesisGraph, nodes: &[Node]) -> BTreeSet<String
 }
 
 fn sources(graph: &dyn SynthesisGraph, nodes: &[Node], kinds: &[EdgeKind]) -> BTreeSet<String> {
-    nodes.iter()
-        .flat_map(|node| graph.edges_in(&node.id, kinds))
-        .filter_map(|edge| graph.node_by_id(&edge.source))
+    if nodes.is_empty() {
+        return BTreeSet::new();
+    }
+    let ids: Vec<_> = nodes.iter().map(|node| node.id.as_str()).collect();
+    let edges = graph.edges_into(&ids, kinds);
+    if edges.is_empty() {
+        return BTreeSet::new();
+    }
+    let mut seen = HashSet::new();
+    let sources: Vec<_> = edges.iter().map(|edge| edge.source.as_str()).filter(|id| seen.insert(*id)).collect();
+    graph.nodes_by_ids(&sources)
+        .into_iter()
         .filter(|node| is_js_family(node.language))
         .map(|node| node.file_path)
         .collect()

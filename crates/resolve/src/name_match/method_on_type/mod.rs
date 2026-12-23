@@ -9,7 +9,7 @@ mod supertype_names;
 pub(crate) use methods_of::methods_of;
 pub(crate) use resolve_method_on_pinned_type::resolve_method_on_pinned_type;
 pub(crate) use resolve_method_on_ruby_type::resolve_method_on_ruby_type;
-pub(crate) use resolve_method_on_type::resolve_method_on_type;
+pub(crate) use resolve_method_on_type::{resolve_method_on_type, MAX_SUPERTYPE_DEPTH};
 pub(crate) use supertype_names::supertype_names;
 #[cfg(test)]
 mod resolve_method_on_pinned_type_tests;

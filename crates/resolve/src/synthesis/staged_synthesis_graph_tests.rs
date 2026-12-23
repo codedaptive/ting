@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 //! Fork 4fdda779 db/synthesis-stage.ts:6,20-41 and callback-synthesizer.ts:5545-5563,5692-5719.
 use std::collections::BTreeSet;
 use super::{StagedSynthesisGraph, SynthesisGraph};
@@ -84,6 +84,30 @@ fn zut_filters_kinds_and_endpoints_in_both_directions() {
     assert_eq!(view.edges_out("s", &[EdgeKind::Contains]), expected);
 }
 #[test]
+fn zut_edges_into_matches_incoming_overlay_across_targets() {
+    let stored = edge("a", "x", EdgeKind::Calls, None, None);
+    let hidden = marked(edge("old", "y", EdgeKind::Calls, None, None), "old".into());
+    let graph = Graph { edges: vec![stored.clone(), hidden], ..Graph::default() };
+    let view = StagedSynthesisGraph {
+        inner: &graph,
+        staged: vec![
+            stored,
+            edge("b", "y", EdgeKind::Calls, None, None),
+            edge("c", "x", EdgeKind::Contains, None, None),
+            edge("d", "z", EdgeKind::Calls, None, None),
+        ],
+    };
+    for (kinds, expected) in [(vec![], vec!["a", "b", "c"]), (vec![EdgeKind::Calls], vec!["a", "b"])] {
+        let ids = ["x", "y"];
+        let mut batch = view.edges_into(&ids, &kinds);
+        let mut singles: Vec<_> = ids.iter().flat_map(|id| view.edges_in(id, &kinds)).collect();
+        batch.sort_by(|a, b| a.source.cmp(&b.source));
+        singles.sort_by(|a, b| a.source.cmp(&b.source));
+        assert_eq!(batch, singles);
+        assert_eq!(batch.iter().map(|e| e.source.as_str()).collect::<Vec<_>>(), expected);
+    }
+}
+#[test]
 fn zut_delegates_node_and_language_reads() {
     let graph = go_graph();
     let view = StagedSynthesisGraph { inner: &graph, staged: vec![] };
@@ -97,7 +121,9 @@ fn zut_delegates_node_and_language_reads() {
 fn zut_answers_the_inner_graphs_failed_references() {
     let extends = ReferenceKind::Edge(EdgeKind::Extends);
     let row = |from: &str, name: &str, kind| UnresolvedReference { from_node_id: from.into(), reference_name: name.into(),
-        reference_kind: kind, line: 1, column: 0, file_path: None, language: None, candidates: None, row_id: None };
+        reference_kind: kind, line: 1, column: 0, file_path: None, language: None, candidates: None, row_id: None,
+        ..Default::default()
+    };
     let graph = Graph { references: vec![row("a", "Base", extends), row("a", "Iface", ReferenceKind::Edge(EdgeKind::Implements)),
         row("b", "Other", extends)], ..Graph::default() };
     let view = StagedSynthesisGraph { inner: &graph, staged: vec![go_edge()] };

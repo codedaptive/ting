@@ -1,5 +1,7 @@
+// codechi:test zut
 use std::collections::BTreeSet;
 
+use super::synthesis_graph_tests::CountingGraph;
 use super::{assert_layer_matches_full, layer_synthesis, Fixture};
 use ::resolve_base::test_support::node;
 use ::shared::{EdgeKind, Language, NodeKind};
@@ -85,4 +87,19 @@ fn go_prerequisite_keeps_mock_method() {
     let result = layer_synthesis(&graph, &graph.ctx, &BTreeSet::from([method.into()]), &Default::default());
     assert!(result.edges.iter().any(|e| e.kind == EdgeKind::Contains && e.source == "T" && e.target == "M"));
     assert_layer_matches_full(&graph, &[method]);
+}
+
+#[test]
+fn js_passes_share_one_importer_read_and_inputs_read_the_raw_graph() {
+    let mut graph = CountingGraph::default();
+    for path in ["app.jsx", "page.jsx"] {
+        graph.fixture.ctx.add_file(path, "const page = <Page />;");
+        graph.fixture.ctx.add_node(node(path, NodeKind::File, path, path, path, Language::Jsx, 1));
+    }
+    graph.fixture.connect("app.jsx", "page.jsx", EdgeKind::Calls);
+    graph.fixture.edges[0].metadata = Some(serde_json::Map::from_iter([("synthesizedBy".into(), "jsx".into())]));
+    let held = BTreeSet::from(["page.jsx".into()]);
+    let result = layer_synthesis(&graph, &graph.fixture.ctx, &held, &BTreeSet::new());
+    assert_eq!(result.unheld_inputs, BTreeSet::from(["app.jsx".into()]));
+    assert_eq!(graph.direct_batches.get(), 2);
 }

@@ -1,9 +1,10 @@
 // codechi:test rit
 use super::failing_pool_test_support::{hold_until_done, start_hooked, Hooks};
-use super::pool_test_support::{db, non_prerequisites, reference, sequential, write_file};
+use super::pool_test_support::{db, non_prerequisites, reader, reference, sequential, write_file};
 use super::ChunkOut;
 use ::resolve_base::test_support::TempStore;
 use ::shared::Language;
+use std::ops::ControlFlow;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -21,10 +22,12 @@ mod integration {
             let refs = vec![reference("first"), reference("second"), reference("third")];
             let mut ticks = Vec::new();
             let result = pool
-                .resolve_batch(
-                    vec![vec![refs[0].clone()], refs[1..].to_vec()],
-                    &mut |n| ticks.push(n),
-                )
+                .resolve_batch(vec![vec![refs[0].clone()], refs[1..].to_vec()], &mut |n| {
+                    ticks.push(n);
+                    ControlFlow::Continue(())
+                })
+                .unwrap()
+                .continue_value()
                 .unwrap();
             assert_eq!(
                 result
@@ -40,7 +43,12 @@ mod integration {
             assert_eq!(ticks, [2, 3]);
             let mut empty_ticks = Vec::new();
             assert_eq!(
-                pool.resolve_batch(vec![], &mut |n| empty_ticks.push(n))
+                pool.resolve_batch(vec![], &mut |n| {
+                    empty_ticks.push(n);
+                    ControlFlow::Continue(())
+                })
+                    .unwrap()
+                    .continue_value()
                     .unwrap(),
                 ChunkOut::default()
             );
@@ -71,12 +79,10 @@ mod integration {
             };
             let pool = start_hooked(scope, &db(&t), &t.root(), 2, hooks).unwrap();
             assert!(pool
-                .resolve_batch(vec![vec![reference("x")]], &mut |_| {})
+                .resolve_batch(vec![vec![reference("x")]], &mut |_| ControlFlow::Continue(()))
                 .is_err());
-            assert!(pool.resolve_batch(vec![], &mut |_| {}).is_err());
+            assert!(pool.resolve_batch(vec![], &mut |_| ControlFlow::Continue(())).is_err());
             pool.forget_supertypes(&["type".into()]);
-            // Drop clears forgets no worker has taken, so check none is pending before it; one already taken is
-            // counted by the hook, read once drop has joined the workers.
             assert!(
                 pool.queue.state.lock().unwrap().forgets.iter().all(|pending| pending.is_empty()),
                 "a failed pool queues no forget"
@@ -106,7 +112,7 @@ mod integration {
             };
             let pool = start_hooked(scope, &db(&t), &t.root(), 2, hooks).unwrap();
             assert!(pool
-                .resolve_batch(vec![vec![reference("x")]], &mut |_| {})
+                .resolve_batch(vec![vec![reference("x")]], &mut |_| ControlFlow::Continue(()))
                 .is_err());
             drop(pool);
         });
@@ -130,10 +136,15 @@ mod integration {
         let expected = sequential(&t, &refs);
         assert_eq!(expected.type_member_edges.len(), 1);
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start(scope, &db(&t), &t.root(), 2).unwrap();
+            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2).unwrap();
             let mut ticks = Vec::new();
             let actual = pool
-                .resolve_batch(vec![refs], &mut |n| ticks.push(n))
+                .resolve_batch(vec![refs], &mut |n| {
+                    ticks.push(n);
+                    ControlFlow::Continue(())
+                })
+                .unwrap()
+                .continue_value()
                 .unwrap();
             assert_eq!(actual, expected);
             assert_eq!(ticks, [64, 128, 130]);
@@ -159,9 +170,13 @@ mod integration {
         let expected = sequential(&t, &refs);
         assert_eq!(expected.type_member_edges.len(), 5);
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start(scope, &db(&t), &t.root(), 2).unwrap();
+            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2).unwrap();
             let chunks = refs.chunks(2).map(|chunk| chunk.to_vec()).collect();
-            let actual = pool.resolve_batch(chunks, &mut |_| {}).unwrap();
+            let actual = pool
+                .resolve_batch(chunks, &mut |_| ControlFlow::Continue(()))
+                .unwrap()
+                .continue_value()
+                .unwrap();
             assert_eq!(actual, expected);
         });
     }
@@ -200,14 +215,21 @@ mod integration {
         for workers in [2, 4] {
             for split in [true, false] {
                 std::thread::scope(|scope| {
-                    let pool = ResolverPool::start(scope, &db(&t), &t.root(), workers).unwrap();
+                    let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), workers).unwrap();
                     let chunks = if split {
                         vec![swift.clone(), rust.clone()]
                     } else {
                         vec![ordered.clone()]
                     };
                     let mut ticks = Vec::new();
-                    let actual = pool.resolve_batch(chunks, &mut |n| ticks.push(n)).unwrap();
+                    let actual = pool
+                        .resolve_batch(chunks, &mut |n| {
+                            ticks.push(n);
+                            ControlFlow::Continue(())
+                        })
+                        .unwrap()
+                        .continue_value()
+                        .unwrap();
                     assert_eq!(actual, expected);
                     assert_eq!(ticks.last(), Some(&ordered.len()));
                     assert!(ticks.windows(2).all(|pair| pair[0] < pair[1]));

@@ -44,6 +44,7 @@ fn zit_fold_wal_skips_kept_ahead_run() {
             if 1_000 < n && n < 2_000 {
                 sizes.push((n, t.store.wal_size_bytes()));
             }
+            ControlFlow::Continue(())
         },
     )
     .unwrap();

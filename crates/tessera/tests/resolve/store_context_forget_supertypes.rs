@@ -42,6 +42,7 @@ fn supertype_reference(from: &str, name: &str) -> UnresolvedReference {
         language: Some(Language::Swift),
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 

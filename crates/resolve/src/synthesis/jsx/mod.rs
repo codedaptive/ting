@@ -189,3 +189,5 @@ pub(crate) use js_importers::js_importers;
 pub(crate) use jsx_reach::jsx_reach;
 #[cfg(test)]
 mod jsx_reach_tests;
+#[cfg(test)]
+mod js_importers_tests;

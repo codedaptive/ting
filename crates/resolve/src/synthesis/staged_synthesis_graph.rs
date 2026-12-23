@@ -36,8 +36,18 @@ impl SynthesisGraph for StagedSynthesisGraph<'_> {
         edges
     }
 
+    fn edges_into(&self, ids: &[&str], kinds: &[EdgeKind]) -> Vec<Edge> {
+        let targets: std::collections::HashSet<_> = ids.iter().copied().collect();
+        let staged = self.staged.iter().filter(|edge| targets.contains(edge.target.as_str()));
+        overlay(self.inner.edges_into(ids, kinds), staged, kinds)
+    }
+
     fn node_by_id(&self, id: &str) -> Option<Node> {
         self.inner.node_by_id(id)
+    }
+
+    fn nodes_by_ids(&self, ids: &[&str]) -> Vec<Node> {
+        self.inner.nodes_by_ids(ids)
     }
 
     fn nodes_by_name(&self, name: &str) -> Vec<Node> {
