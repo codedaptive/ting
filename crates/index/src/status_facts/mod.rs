@@ -21,6 +21,7 @@ mod parse_index_state;
 mod read_index_build_facts;
 mod read_index_status_facts;
 mod resolver_frameworks_at_index_key;
+mod resolver_frameworks_now_key;
 mod status_facts_inputs;
 mod with_root_memo;
 pub use framework_changes::FrameworkChanges;
@@ -37,6 +38,7 @@ pub use not_indexed_passed_over_key::NOT_INDEXED_PASSED_OVER_KEY;
 pub use read_index_build_facts::read_index_build_facts;
 pub use read_index_status_facts::read_index_status_facts;
 pub use resolver_frameworks_at_index_key::RESOLVER_FRAMEWORKS_AT_INDEX_KEY;
+pub use resolver_frameworks_now_key::RESOLVER_FRAMEWORKS_NOW_KEY;
 pub(crate) use {
     assemble_index_build_facts::assemble_index_build_facts,
     assemble_index_status_facts::assemble_index_status_facts, framework_changes_since::framework_changes_since,
