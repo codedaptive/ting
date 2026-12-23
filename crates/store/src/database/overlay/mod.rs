@@ -68,6 +68,7 @@ mod path_state_tests;
 mod recording_rows;
 #[cfg(test)]
 mod recording_rows_tests;
+mod recording_rows_before_write;
 mod recording_rows_row_store;
 mod recording_rows_take_written;
 mod written_keys;
@@ -267,6 +268,8 @@ mod count_hidden_pending_pages_tests;
 mod create_tests;
 #[cfg(test)]
 mod decode_tests;
+#[cfg(test)]
+mod delete_merged_edges_stop_tests;
 #[cfg(test)]
 mod delete_merged_edges_tests;
 #[cfg(test)]

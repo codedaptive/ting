@@ -1,13 +1,12 @@
 // codechi:test rit
-mod integration {
-    use std::sync::atomic::AtomicBool;
+pub(super) mod integration {
     use shared::EdgeKind;
 
     use super::super::delete_merged_edges::delete_merged_edges;
     use crate::database::test_store::{edge, writer};
     use crate::{EdgeKey, LayeredStore, StoreBatch};
 
-    fn overrides(layer: &LayeredStore) -> usize {
+    pub(in super::super) fn overrides(layer: &LayeredStore) -> usize {
         layer.overlay.rows().query_projected("edge_overrides", &["source"], None, &[], None, None).unwrap().len()
     }
 
@@ -27,20 +26,6 @@ mod integration {
         assert!(!removed.stopped);
         assert_eq!(removed.value, 2);
         assert!(layer.overlay.edges_out("a", &[]).unwrap().is_empty());
-        assert_eq!(overrides(&layer), 1);
-    }
-
-    #[test]
-    fn zit_stop_after_first_key_reports_partial_deletion() {
-        let (dir, base) = writer("delete-merged-stop");
-        let edges = [edge("a", "b", EdgeKind::Calls, Some(1)), edge("a", "c", EdgeKind::Calls, Some(2))];
-        base.write_batch(&StoreBatch { edges: &edges, ..Default::default() }).unwrap();
-        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
-        let keys: Vec<_> = edges.iter().map(EdgeKey::from).collect();
-        let shadow = layer.write_shadow().unwrap();
-        let stop = AtomicBool::new(true);
-        let result = layer.overlay.write_transaction(|rows| delete_merged_edges(rows, &*layer.base, &shadow, &keys, Some(&stop))).unwrap();
-        assert_eq!((result.value, result.stopped), (1, true));
         assert_eq!(overrides(&layer), 1);
     }
 

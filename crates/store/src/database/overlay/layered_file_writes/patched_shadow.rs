@@ -40,14 +40,16 @@ fn refresh_nodes(
     if touched.is_empty() && candidates.is_empty() {
         return Ok(candidates);
     }
-    shadow.nodes.retain(|node| {
-        if !touched.contains(&node.file_path) {
-            return true;
-        }
-        shadow.node_ids.remove(&node.id);
-        candidates.insert(node.id.clone());
-        false
-    });
+    if touched.iter().any(|path| shadow.paths.contains(path)) {
+        shadow.nodes.retain(|node| {
+            if !touched.contains(&node.file_path) {
+                return true;
+            }
+            shadow.node_ids.remove(&node.id);
+            candidates.insert(node.id.clone());
+            false
+        });
+    }
     for path in touched {
         refresh_path(overlay, base, shadow, path, &mut candidates)?;
     }
