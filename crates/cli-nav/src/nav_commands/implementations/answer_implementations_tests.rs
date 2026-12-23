@@ -61,6 +61,22 @@ fn masked(text: &str, root: &Path) -> String {
 mod integration {
     use super::*;
 
+    #[test]
+    fn zit_unfinished_index_reports_waiting_references() {
+        let fixture = project_with("nav-implementations-waiting", &[], false);
+        fixture.leave_unfinished(2);
+        let detail = format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display());
+        let (_, text) = run_on(&fixture, "Shape", &[("--json", "true")]);
+        let answer: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            answer["completeness"]["reasons"][0]["detail"],
+            detail
+        );
+        let (_, text) = run_on(&fixture, "Shape", &[("--file", "shapes.ts")]);
+        let expected = format!("May be missing edges: {detail}");
+        assert!(text.lines().any(|line| line == expected), "{text}");
+    }
+
     fn writes(p: &TestProject) -> u64 {
         let opened = p.open();
         let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
@@ -219,7 +235,7 @@ mod integration {
     #[test]
     fn zit_an_unfinished_index_gives_incomplete_index_alone() {
         let p = project_with("nav-implementations-unfinished", &[], false);
-        let unfinished = "the index's last build or sync did not finish";
+        let unfinished = format!("the index's last build or sync did not finish in {}, and a sync is finishing it", p.root().display());
         let end = format!("\n\nMay be missing edges: {unfinished}\nIndex: no revision write {}\n", writes(&p));
         let completeness = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": unfinished}]});
         let rows: [(&str, &str, &[(&str, &str)], String); 2] = [

@@ -4,7 +4,9 @@ use super::first_build_result::first_build_result;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
+use super::updating_guidance::updating_guidance;
 use super::{CallReadiness, Session};
+use crate::builder::ask_for_queued_job;
 use ::server_core::anchor::{is_inside_anchor, resolve_repo_anchor, RepoAnchor};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::ErrorCode;
@@ -27,8 +29,18 @@ impl Session {
         let unnamed = |(code, message)| (code, message, None);
         let start = absolute_param(params, "start").map_err(unnamed)?;
         let folder = params.and_then(|params| params.get("folder")).and_then(Value::as_str);
-        let index_root = match CliRoot::pick(&self.engine, start, false, folder) {
+        let updating = |root: &Path, readiness: &mut CallReadiness| {
+            *readiness = CallReadiness::CatchingUp(root.to_path_buf());
+            let guidance = updating_guidance(&self.engine, root, folder, false, false)
+                .map_err(|message| (ErrorCode::InternalError, message, None))?;
+            serde_json::to_value(guidance)
+                .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
+        };
+        let picked = CliRoot::pick(&self.engine, start, false, folder);
+        let timeout = params.and_then(|p| p.get("env")?.get("CCTING_FRESH_TIMEOUT_MS")?.as_str());
+        let index_root = match picked.after_wait(&self.engine, folder, timeout) {
             CliRoot::Ready(root) => root,
+            CliRoot::Updating(root) => return updating(&root, readiness),
             CliRoot::Building(root) => {
                 *readiness = CallReadiness::Building(root.clone());
                 return first_build_result(&root, building_queue_place(&self.engine, &root, folder));
@@ -59,6 +71,12 @@ impl Session {
         let mut result = self
             .tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref(), readiness, &savings)
             .map_err(unnamed)?;
+        if self.engine.overlay_updating(&index_root, key.as_deref()) {
+            if let Some(builder) = self.engine.builder.as_deref() {
+                ask_for_queued_job(builder, &index_root, key.as_deref());
+            }
+            return updating(&index_root, readiness);
+        }
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));
             object.insert("rebuildInProgress".into(), json!(rebuild_over_finished_index(&index_root, folder)));

@@ -27,7 +27,7 @@ pub(super) fn callers_answer(
 ) -> Result<Answered, String> {
     let symbol = options.positionals[0].as_str();
     let json = options.options.contains_key("--json");
-    let read = project.read_state(|p| {
+    let read = project.read_state_counted(|p| {
         let Some((answer, targets)) = read_graph_answer(p, root, "callers", options)? else {
             let completeness = not_found_completeness(p, symbol)?;
             return Ok((Err(suggested_names(p, symbol)), completeness, Vec::new()));
@@ -35,18 +35,23 @@ pub(super) fn callers_answer(
         let (completeness, used, paths) = judge(p, &answer, json);
         Ok((Ok((answer, targets, paths)), completeness, used))
     });
-    let read = match read {
+    let (read, waiting) = match read {
         Ok(read) => read,
-        Err(error) => return answer_stale_layer(stale_layer_read(project, true), json, &error, out),
+        Err(error) => {
+            let guidance = stale_layer_read(project, true);
+            return answer_stale_layer(guidance, json, &error, out);
+        }
     };
     let (found, mut completeness, used, states) = match read {
         StateRead::Read { value: (found, completeness, used), states } => {
             (found, completeness, used, states)
         }
-        StateRead::Unsettled { states } => return unsettled_answer(&states, json, out).map(Answered::from),
+        StateRead::Unsettled { states } => {
+            return unsettled_answer(&states, waiting, json, out).map(Answered::from);
+        }
     };
     let stale = stale_files(ProjectHandle::root(project), &used);
-    completeness.add_state(&states, &stale);
+    completeness.add_state_waiting(&states, &stale, waiting);
     let members = state_members(Some(&completeness), &states, &stale);
     let (answer, targets, paths) = match found {
         Ok(found) => found,

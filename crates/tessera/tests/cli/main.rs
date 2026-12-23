@@ -57,6 +57,7 @@ mod server_answered_commands;
 mod server_index_walk;
 mod settle_index;
 mod status_built_layer_idle_builder;
+mod status_incomplete_layer;
 mod status_overlay_base_reindex;
 mod status_stale_layer;
 mod status_unbuilt_base;

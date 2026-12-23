@@ -1,8 +1,10 @@
+use super::stack_index_state::stack_index_state;
 use super::backend_label::backend_label;
 use super::status_facts::StatusFacts;
+use super::waiting_count::waiting_count;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
-use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness};
+use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness_waiting};
 
 pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     let languages: Vec<&str> =
@@ -44,13 +46,13 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
             "currentExtractionVersion": facts.current_extraction_version,
             "reindexRecommended": facts.reindex_recommended,
             "frameworksChangedSinceIndex": frameworks,
-            "state": facts.index_state.map(::index::index_state_value),
+            "state": stack_index_state(facts.index_state, &facts.layer_states).map(::index::index_state_value),
             "pendingRefs": facts.pending_refs,
             "filesNeedingReindex": facts.health.needs_reindex.len(),
             "filesWithParseErrors": facts.health.parse_errors.len(),
         },
     });
-    if let Some(completeness) = state_completeness(&facts.layer_states) {
+    if let Some(completeness) = state_completeness_waiting(&facts.layer_states, waiting_count(facts)) {
         value["completeness"] = completeness_json(&completeness);
     }
     if !facts.not_read_in_time.is_empty() {

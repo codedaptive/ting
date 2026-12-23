@@ -2,7 +2,6 @@ use super::builder_slot::BuilderSlot;
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
-use ::builder::registry::{ProjectKind, RegisteredProject};
 use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
 use ::server_core::protocol::{LayerState, QueuePlace};
 use std::path::Path;
@@ -71,16 +70,6 @@ impl ProjectBuilder for BuilderOnDemand {
     /// `None`.
     fn seed_in(&self, project_path: &Path, folder: Option<&str>) -> Option<SeedOutcome> {
         Some(client(self)?.seed_worktree_in(&project_path.to_string_lossy(), folder))
-    }
-
-    fn register(
-        &self,
-        root: &Path,
-        base: &str,
-        kind: ProjectKind,
-        folder: Option<&str>,
-    ) -> Option<Result<RegisteredProject, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.register_in(&root.to_string_lossy(), base, kind, folder))
     }
 
     /// Starts the client if needed, then asks the builder to build `root`'s new index in `folder` and waits for its

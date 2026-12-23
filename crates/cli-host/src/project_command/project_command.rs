@@ -13,13 +13,6 @@ use ::server_host::daemon::state_dir;
 use std::io::Write;
 use std::path::Path;
 
-/// Runs `project list|seed|register|pin|unpin|remove` (`args` are the arguments after `project`; a path is resolved
-/// against `cwd`) on the registry of the state dir in `env` (`CCTING_STATE_DIR`, else `$XDG_STATE_HOME/ccting`
-/// when it is absolute, else `~/.local/state/ccting`) and returns the exit code; `seed` starts a builder as
-/// `env.builder_program` when no server of that state dir routes it, and `register` goes through the machine
-/// server's builder, reaching or starting the server. Help is printed on `out` with 0 and a parse
-/// failure on `err` with 1, before the state dir is looked at; a state dir that cannot be named is `error: <why>` on
-/// `err` and 1, as the other commands.
 pub fn project_command(
     args: &[String],
     cwd: &Path,
@@ -35,9 +28,9 @@ pub fn project_command(
         ProjectArgs::Seed(path) => in_state_dir(env, err, |dir, err| {
             run_project_seed(dir, cwd, &path, env.builder_program.as_deref(), glyphs, out, err)
         }),
-        ProjectArgs::Register { folder, base, kind } => in_state_dir(env, err, |dir, err| {
-            run_project_register(dir, cwd, &folder, &base, kind, glyphs, out, err)
-        }),
+        ProjectArgs::Register { .. } => {
+            in_state_dir(env, err, |dir, err| run_project_register(dir, glyphs, out, err))
+        }
         ProjectArgs::Pin(path) => in_state_dir(env, err, |dir, err| run_project_pin(dir, cwd, &path, glyphs, out, err)),
         ProjectArgs::Unpin(path) => {
             in_state_dir(env, err, |dir, err| run_project_unpin(dir, cwd, &path, glyphs, out, err))

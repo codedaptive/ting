@@ -78,6 +78,19 @@ mod integration {
     }
 
     #[test]
+    fn zit_checkpoint_cli_command_reports_waiting_references() {
+        let fixture = tool_support::project::test_project::TestProject::new("checkpoint-waiting", &[], false);
+        fixture.leave_unfinished(2);
+        let read = answer(fixture.root(), &["-j"], &[], None);
+        let value: serde_json::Value = serde_json::from_str(&read.stdout).unwrap();
+        assert!(value.get("pending").is_some());
+        assert_eq!(
+            value["completeness"]["reasons"][0]["detail"],
+            format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display())
+        );
+    }
+
+    #[test]
     fn zit_checkpoint_is_answered_from_the_index_root() {
         let dir = indexed();
         let read = answer(&dir.path, &["-j"], &[], None);

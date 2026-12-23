@@ -100,6 +100,24 @@ mod integration {
     }
 
     #[test]
+    fn zit_grep_cli_command_reports_waiting_references() {
+        let fixture = fixture();
+        fixture.leave_unfinished(2);
+        let detail = format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display());
+        let (status, text, _) = run(&["TOKEN"], fixture.root());
+        assert_eq!(status, 0);
+        let expected = format!("May be missing edges: {detail}");
+        assert!(text.lines().any(|line| line == expected), "{text}");
+        let (status, out, _) = run(&["TOKEN", "--json"], fixture.root());
+        assert_eq!(status, 0);
+        let value: serde_json::Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(
+            value["completeness"]["reasons"][0]["detail"],
+            detail
+        );
+    }
+
+    #[test]
     fn rit_text_hits_match_formatter_with_scope() {
         let p = fixture();
         let options = GrepOptions { in_prefix: Some("src".into()), ..Default::default() };

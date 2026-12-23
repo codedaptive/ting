@@ -21,7 +21,7 @@ const INDEX_STATE: &str = "\"indexState\":[{\"folder\":\"/repo\",\"revision\":\"
 
 #[test]
 fn clean_fresh_json_matches_golden() {
-    assert_eq!(format_checkpoint_json(&clean(), &states()), format!("{{\"head\":\"4e076e80da2779acfb84086b17f6173b0df5568e\",\"dirtyHash\":null,\"pending\":0,\"fresh\":true,\"waitedMs\":0,\"timedOut\":false,{INDEX_STATE}}}"));
+    assert_eq!(format_checkpoint_json(&clean(), &states(), 0), format!("{{\"head\":\"4e076e80da2779acfb84086b17f6173b0df5568e\",\"dirtyHash\":null,\"pending\":0,\"fresh\":true,\"waitedMs\":0,\"timedOut\":false,{INDEX_STATE}}}"));
 }
 
 #[test]
@@ -32,14 +32,14 @@ fn rit_clean_fresh_text_matches_golden() {
 #[test]
 fn hash_dirty_with_null_head_and_pending_and_escaped_strings_serialize_in_order() {
     let cp = AnswerCheckpoint { head: None, dirty: Dirty::Hash("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef".to_string()), pending: None, fresh: false, waited_ms: 17, timed_out: true, sync_error: Some("say \"no\"\n".into()) };
-    assert_eq!(format_checkpoint_json(&cp, &states()), format!("{{\"head\":null,\"dirtyHash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"pending\":null,\"fresh\":false,\"waitedMs\":17,\"timedOut\":true,\"syncError\":\"say \\\"no\\\"\\n\",{INDEX_STATE}}}"));
+    assert_eq!(format_checkpoint_json(&cp, &states(), 0), format!("{{\"head\":null,\"dirtyHash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"pending\":null,\"fresh\":false,\"waitedMs\":17,\"timedOut\":true,\"syncError\":\"say \\\"no\\\"\\n\",{INDEX_STATE}}}"));
 }
 
 #[test]
 fn head_is_json_escaped() {
     let mut cp = clean();
     cp.head = Some("a\"b\\c".into());
-    assert_eq!(format_checkpoint_json(&cp, &states()), format!("{{\"head\":\"a\\\"b\\\\c\",\"dirtyHash\":null,\"pending\":0,\"fresh\":true,\"waitedMs\":0,\"timedOut\":false,{INDEX_STATE}}}"));
+    assert_eq!(format_checkpoint_json(&cp, &states(), 0), format!("{{\"head\":\"a\\\"b\\\\c\",\"dirtyHash\":null,\"pending\":0,\"fresh\":true,\"waitedMs\":0,\"timedOut\":false,{INDEX_STATE}}}"));
 }
 
 #[test]
@@ -52,7 +52,7 @@ fn index_state_is_the_last_key_one_entry_per_layer_top_first() {
     }];
     layers.extend(states());
     assert_eq!(
-        format_checkpoint_json(&clean(), &layers),
+        format_checkpoint_json(&clean(), &layers, 0),
         "{\"head\":\"4e076e80da2779acfb84086b17f6173b0df5568e\",\"dirtyHash\":null,\"pending\":0,\"fresh\":true,\"waitedMs\":0,\"timedOut\":false,\
          \"indexState\":[{\"folder\":\"/wt\",\"revision\":null,\"writes\":0},{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":4}]}"
     );
@@ -61,15 +61,17 @@ fn index_state_is_the_last_key_one_entry_per_layer_top_first() {
 #[test]
 fn completeness_precedes_index_state_only_from_an_unfinished_or_unrecorded_index() {
     let head = "{\"head\":\"4e076e80da2779acfb84086b17f6173b0df5568e\",\"dirtyHash\":null,\"pending\":0,\"fresh\":true,\"waitedMs\":0,\"timedOut\":false,";
-    let completeness = "\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"incomplete-index\",\"detail\":\"the index's last build or sync did not finish\"}]},";
+    let completeness = "\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"incomplete-index\",\"detail\":\"the index's last build or sync did not finish in /repo, and a sync is finishing it\"}]},";
+    let with_waiting = "\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"incomplete-index\",\"detail\":\"the index's last build or sync did not finish in /repo, and a sync is finishing it: 166,980 references wait for resolution\"}]},";
     let rows = [
-        ("unfinished", IndexCompletion::Incomplete, format!("{head}{completeness}{INDEX_STATE}}}")),
-        ("unrecorded", IndexCompletion::Unrecorded, format!("{head}{completeness}{INDEX_STATE}}}")),
-        ("finished", IndexCompletion::Complete, format!("{head}{INDEX_STATE}}}")),
+        ("waiting", IndexCompletion::Incomplete, 166_980, format!("{head}{with_waiting}{INDEX_STATE}}}")),
+        ("unfinished", IndexCompletion::Incomplete, 0, format!("{head}{completeness}{INDEX_STATE}}}")),
+        ("unrecorded", IndexCompletion::Unrecorded, 0, format!("{head}{completeness}{INDEX_STATE}}}")),
+        ("finished", IndexCompletion::Complete, 0, format!("{head}{INDEX_STATE}}}")),
     ];
-    for (name, completion, expected) in rows {
+    for (name, completion, waiting, expected) in rows {
         let mut layers = states();
         layers[0].completion = completion;
-        assert_eq!(format_checkpoint_json(&clean(), &layers), expected, "{name}");
+        assert_eq!(format_checkpoint_json(&clean(), &layers, waiting), expected, "{name}");
     }
 }

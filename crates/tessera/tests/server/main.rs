@@ -44,6 +44,7 @@ mod daemon_start_hello;
 mod fake_tool;
 mod first_call_cold_start;
 mod fixture;
+mod http_fixture;
 mod http_server;
 mod local_ipc_round_trip;
 mod machine_server;
@@ -59,6 +60,7 @@ mod serve_real_tools;
 mod server_core_nearest_index_root;
 mod session_side_by_side;
 mod stop_signal_at_publish;
+mod worker_answers_as_in_thread;
 
 use fake_tool::EchoTool;
 use fixture::{git, init_repo, TempDir};

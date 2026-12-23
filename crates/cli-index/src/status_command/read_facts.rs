@@ -9,6 +9,7 @@ use super::status_facts::StatusFacts;
 use ::store::location::{database_path_in, index_dir_in};
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
 use ::server_core::projects::StatusProject;
+use ::tool_support::completeness::read_one_state_counted;
 use ::tool_support::project::stat_index;
 
 pub(super) fn read_facts(
@@ -38,7 +39,7 @@ pub(super) fn read_facts(
         let facts = with_sidecar_presence(facts, project);
         Ok(with_build_facts(facts, read_index_build_facts(store)?, store.last_indexed_at()?))
     };
-    project.store.read_one_state(|_| read(project)).map_err(|error| {
+    let (outcome, waiting) = read_one_state_counted(&project.store, |_| read(project)).map_err(|error| {
         if let (StoreError::StaleLayer { .. }, Err(StoreError::StaleLayer { layer, .. })) =
             (&error, project.store.revision())
         {
@@ -49,5 +50,12 @@ pub(super) fn read_facts(
             }
         }
         OpenFailure::Error(error.to_string())
+    })?;
+    Ok(match outcome {
+        StateRead::Read { value, states } => StateRead::Read {
+            value: StatusFacts { waiting_references: waiting, ..value },
+            states,
+        },
+        StateRead::Unsettled { .. } => outcome,
     })
 }

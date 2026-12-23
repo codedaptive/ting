@@ -1,8 +1,23 @@
+mod deadline_index_facts;
+#[cfg(test)]
+mod deadline_index_facts_tests;
+mod incomplete_index;
+#[cfg(test)]
+mod incomplete_index_tests;
+mod stack_index_state;
+#[cfg(test)]
+mod stack_index_state_tests;
 mod open_failure;
 mod index_facts_header;
 mod index_facts_json;
 mod render_stale_layer;
 mod report_stale_layer;
+mod report_unread;
+#[cfg(test)]
+mod report_unread_tests;
+mod waiting_count;
+#[cfg(test)]
+mod waiting_count_tests;
 mod finish_report;
 mod write_build_line;
 #[cfg(test)]

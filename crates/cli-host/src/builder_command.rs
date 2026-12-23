@@ -12,7 +12,13 @@ where
     match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
         Ok(dir) => {
             ::host_lock::writer::set_writer_state_dir(&dir);
-            run_builder(stdin, stdout, BuilderProcessOptions::new(dir))
+            let mut options = BuilderProcessOptions::new(dir);
+            options.service.worker = env.builder_program.as_ref().map(|program| ::builder::WorkerCommand {
+                program: program.clone(),
+                args: vec!["worker".into()],
+                envs: vec![],
+            });
+            run_builder(stdin, stdout, options)
         }
         Err(why) => {
             let _ = writeln!(err, "error: {why}");

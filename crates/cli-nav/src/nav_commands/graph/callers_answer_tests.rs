@@ -50,9 +50,25 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_unfinished_index_reports_waiting_references() {
+        let fixture = project("nav-callers-waiting", &[("p", "parseToken", "lex.ts")], &[]);
+        fixture.leave_unfinished(2);
+        let detail = format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display());
+        let (text, _) = run(&fixture, "parseToken", &[("--json", "true")]);
+        let answer: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            answer["completeness"]["reasons"][0]["detail"],
+            detail
+        );
+        let (text, _) = run(&fixture, "parseToken", &[]);
+        let expected = format!("May be missing edges: {detail}");
+        assert!(text.lines().any(|line| line == expected), "{text}");
+    }
+
+    #[test]
     fn zit_callers_answer() {
         let p = project("nav-callers-answer", &[("p", "parseToken", "lex.ts"), ("c", "caller", "main.ts")], &[("c", "p")]);
-        let unfinished = "the index's last build or sync did not finish";
+        let unfinished = format!("the index's last build or sync did not finish in {}, and a sync is finishing it", p.root().display());
         let state = layer_state(&p);
         assert_eq!(state.recorded_revision, None);
         let finished = state.completion == IndexCompletion::Complete;
@@ -112,6 +128,7 @@ mod integration {
             &[("c", "p"), ("d", "q")],
         );
         set_index_job(two.root(), false);
+        let unfinished = format!("the index's last build or sync did not finish in {}, and a sync is finishing it", two.root().display());
         let index = format!("Index: no revision write {}\n", layer_state(&two).writes);
         let value: Value = serde_json::from_str(&run(&two, "parseToken", &[("--json", "true"), ("--limit", "1")]).0).unwrap();
         let cut = json!({"complete": false, "reasons": [

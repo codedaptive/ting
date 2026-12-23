@@ -180,7 +180,6 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
     assert_ne!(server_pid, first.child.borrow().id() as i64);
     assert_eq!(lock["version"], json!(env!("CARGO_PKG_VERSION")));
 
-    // A second client joins the same server.
     let mut second = Launcher::start(&f, &[]);
     let call = second.request(
         2,
@@ -193,21 +192,21 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
     );
     assert_eq!(f.server_lock().unwrap()["pid"], json!(server_pid));
 
-    // The second client leaves; the server and the first client, which started it, carry on.
     assert_eq!(second.finish(), 0);
     let released = first.request(3, "ccting/releaseProject", json!({"root": f.repo()}));
     assert_eq!(released["result"], json!({"released": true}));
     assert!(alive(server_pid));
 
-    // Stop while the launcher that spawned the server still runs: the server removes its lock and socket and
-    // exits, and is reaped rather than left a zombie a pid probe would take for live. Requests then fail
-    // with the connection-closed reason while ping remains local. On a failure the server's log tells a server
-    // killed before it logged "Shutting down" from one whose stop the backstop ended ("did not finish within").
     // SAFETY: signalling the test's own server process.
     unsafe { libc::kill(server_pid as libc::pid_t, libc::SIGTERM) };
     assert!(
         wait_until(|| (!alive(server_pid)).then_some(())).is_some(),
         "the server exits"
+    );
+    assert!(
+        server_log(&f).contains("Shutting down"),
+        "the server logs its shutdown; server.log:\n{}",
+        server_log(&f)
     );
     assert!(f.server_lock().is_none(), "the server removes its lock; server.log:\n{}", server_log(&f));
     assert!(
@@ -395,11 +394,11 @@ fn validation_a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over(
     let f = Fixture::new("takeover");
     std::fs::create_dir_all(f.state()).unwrap();
     let meta = std::fs::metadata(f.state()).unwrap();
-    // This test process is alive, started long ago by the record, and answers no hello on the socket named.
+    let paths = ::server_host::daemon::ServerPaths::for_state_dir(&f.state()).unwrap();
     let stale = json!({
         "pid": std::process::id(),
         "version": env!("CARGO_PKG_VERSION"),
-        "socketPath": f.state().join("nothing.sock"),
+        "socketPath": paths.sockets[0],
         "startedAt": 1,
         "stateDir": f.state(),
         "stateId": format!("{}:{}", meta.dev(), meta.ino()),
@@ -476,137 +475,6 @@ fn validation_a_test_that_panics_after_its_server_started_leaves_no_process() {
     assert!(
         !state.unwrap().exists(),
         "fixture repository was not removed"
-    );
-}
-
-struct HeldDiscovery {
-    fifo: PathBuf,
-    writer: Option<std::fs::File>,
-    pid: i64,
-}
-
-impl Drop for HeldDiscovery {
-    fn drop(&mut self) {
-        use std::os::unix::fs::OpenOptionsExt;
-        let reader = std::fs::OpenOptions::new()
-            .read(true)
-            .custom_flags(libc::O_NONBLOCK)
-            .open(&self.fifo);
-        let writer = std::fs::OpenOptions::new()
-            .write(true)
-            .custom_flags(libc::O_NONBLOCK)
-            .open(&self.fifo);
-        let _ = std::fs::remove_file(&self.fifo);
-        drop(self.writer.take());
-        drop(writer);
-        drop(reader);
-        if alive(self.pid) {
-            // SAFETY: this is the server owned by this test.
-            unsafe { libc::kill(self.pid as libc::pid_t, libc::SIGKILL) };
-        }
-    }
-}
-
-fn hold_discovery(f: &Fixture, client: &mut Launcher, pid: i64) -> HeldDiscovery {
-    use std::os::unix::fs::OpenOptionsExt;
-    let fifo = f.repo().join(".gitignore");
-    let mut held = HeldDiscovery {
-        fifo,
-        writer: None,
-        pid,
-    };
-    assert!(Command::new("mkfifo")
-        .arg(&held.fifo)
-        .status()
-        .unwrap()
-        .success());
-    let reply = client.request(2, "tools/call", json!({"name": "status", "arguments": {"projectPath": f.repo()}}));
-    assert!(reply.get("result").is_some(), "status call failed: {reply}");
-    held.writer = wait_until(|| {
-        match std::fs::OpenOptions::new()
-            .write(true)
-            .custom_flags(libc::O_NONBLOCK)
-            .open(&held.fifo)
-        {
-            Ok(writer) => Some(writer),
-            Err(error) if error.raw_os_error() == Some(libc::ENXIO) => None,
-            Err(error) => panic!("opening FIFO writer: {error}"),
-        }
-    });
-    assert!(
-        held.writer.is_some(),
-        "status measurement did not open the FIFO"
-    );
-    held
-}
-
-fn indexed_server(f: &Fixture) -> (Launcher, i64) {
-    let output = Command::new(env!("CARGO_BIN_EXE_ccting"))
-        .args(["init", "--yes"])
-        .current_dir(f.repo())
-        .env("CCTING_STATE_DIR", f.state())
-        .env_remove("CCTING_NO_DAEMON")
-        .env_remove("CCTING_DIR")
-        .stdin(Stdio::null())
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "index failed: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let mut client = Launcher::start(f, &[]);
-    assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
-    let pid = f.wait_for_lock()["pid"].as_i64().unwrap();
-    (client, pid)
-}
-
-fn signal_server(pid: i64) {
-    // SAFETY: the pid is the server started by this test.
-    assert_eq!(unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) }, 0);
-}
-
-#[test]
-fn validation_a_server_whose_stop_hangs_exits_within_the_backstop() {
-    let _slot = process_slot(true);
-    let f = Fixture::new("stop-backstop");
-    let (mut client, pid) = indexed_server(&f);
-    let _held = hold_discovery(&f, &mut client, pid);
-    signal_server(pid);
-    let deadline = Instant::now() + Duration::from_secs(30);
-    while alive(pid) && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    assert!(
-        !alive(pid),
-        "server did not exit within the shutdown hang guard"
-    );
-    assert!(
-        server_log(&f).contains("did not finish within"),
-        "{}",
-        server_log(&f)
-    );
-}
-
-#[test]
-fn validation_a_second_sigterm_ends_a_server_whose_stop_hangs() {
-    let _slot = process_slot(true);
-    let f = Fixture::new("stop-repeat");
-    let (mut client, pid) = indexed_server(&f);
-    let _held = hold_discovery(&f, &mut client, pid);
-    signal_server(pid);
-    assert!(wait_until(|| server_log(&f).contains("Shutting down").then_some(())).is_some());
-    signal_server(pid);
-    assert!(
-        wait_until(|| (!alive(pid)).then_some(())).is_some(),
-        "server did not exit within the hang guard after the second SIGTERM"
-    );
-    let log = std::fs::read_to_string(f.state().join("server.log"))
-        .expect("read server log after the second SIGTERM");
-    assert!(log.contains("Shutting down"), "server did not log shutdown: {log}");
-    assert!(
-        !log.contains("did not finish within"),
-        "the 8 s shutdown backstop, not the second SIGTERM, ended the server: {log}"
     );
 }
 

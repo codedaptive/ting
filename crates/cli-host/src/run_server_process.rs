@@ -1,15 +1,15 @@
 use super::resolve_holder::resolve_holder;
 use super::{
-    builder_queue_empty, install_liveness_watchdog, serve_builder, serve_engine, stop_within,
+    builder_queue_empty, install_liveness_watchdog, serve_builder, serve_engine, shut_down_within,
     SERVER_STOP_BACKSTOP,
 };
 use ::cli_support::ServeEnv;
 use ::server_core::projects::project_idle_timeout;
 use ::server_core::protocol::ToolRegistry;
 use ::server_host::daemon::{
-    arm_stop_signal, client_sweep_interval, ensure_state_dir,
-    install_changed_line, install_changed_reason, install_check_interval, state_dir,
-    wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerPaths,
+    arm_stop_signal, client_sweep_interval, end_by_repeated_stop_signal, ensure_state_dir,
+    install_changed_line, install_changed_reason, install_check_interval, repeated_stop_signal,
+    state_dir, wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerPaths,
 };
 use ::server_host::http::bind_http_port;
 use std::io::Write;
@@ -112,7 +112,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
         errors,
         "[Ting daemon] Shutting down ({signal}; clients={clients})."
     );
-    stop_within(
+    shut_down_within(
         SERVER_STOP_BACKSTOP,
         || {
             daemon.stop();
@@ -120,6 +120,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
                 builder.stop();
             }
         },
+        repeated_stop_signal,
         || {
             let _ = writeln!(
                 std::io::stderr(),
@@ -128,6 +129,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             );
             std::process::exit(0);
         },
+        end_by_repeated_stop_signal,
     );
     0
 }

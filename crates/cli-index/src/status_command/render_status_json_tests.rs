@@ -139,23 +139,34 @@ fn ordered_json_has_mismatch_object_timestamp_and_no_sidecar_label() {
 
 #[test]
 fn unfinished_layers_add_completeness_before_index_state() {
-    let tail = concat!(
+    let tail = |detail: &str| [
         "\"pendingRefs\":0,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0},",
         "\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"incomplete-index\",",
-        "\"detail\":\"the index's last build or sync did not finish\"}]},",
+        "\"detail\":\"", detail, "\"}]},",
         "\"indexState\":[{\"folder\":\"/wt\",\"revision\":\"def\",\"writes\":2},",
         "{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":7}]}"
-    );
-    for (name, top, bottom) in [
-        ("incomplete top layer", IndexCompletion::Incomplete, IndexCompletion::Complete),
-        ("unrecorded bottom layer", IndexCompletion::Complete, IndexCompletion::Unrecorded),
-        ("both unfinished", IndexCompletion::Incomplete, IndexCompletion::Unrecorded),
+    ].concat();
+    use IndexCompletion::{Complete, Incomplete, Unrecorded};
+    for (name, top, bottom, waiting, detail) in [
+        ("incomplete bottom layer", Complete, Incomplete, 0, "the index's last build or sync did not finish in /repo, and a sync is finishing it"),
+        ("incomplete top layer", Incomplete, Complete, 0, "the index's last build or sync did not finish in /wt, and a sync is finishing it"),
+        ("unrecorded bottom layer", Complete, Unrecorded, 0, "the index's last build or sync did not finish in /repo, and a sync is finishing it"),
+        ("both unfinished", Incomplete, Unrecorded, 0, "the index's last build or sync did not finish in /wt, /repo, and a sync is finishing it"),
+        ("two waiting", Incomplete, Complete, 2, "the index's last build or sync did not finish in /wt, and a sync is finishing it: 2 references wait for resolution"),
     ] {
         let mut f = facts();
         f.layer_states = vec![layer("/wt/.ccting/ccting.db", Some("def"), 2), layer("/repo/.ccting/ccting.db", Some("abc"), 7)];
+        f.index_state = Some(::index::IndexState::Complete);
         f.layer_states[0].completion = top;
         f.layer_states[1].completion = bottom;
+        f.waiting_references = waiting;
         let output = render_status_json(&f);
-        assert!(output.ends_with(tail), "{name}: {output}");
+        let value: serde_json::Value = serde_json::from_str(&output).unwrap();
+        if bottom != Complete {
+            assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null), "{name}");
+        } else {
+            assert_eq!(value["index"]["state"], "complete", "{name}");
+        }
+        assert!(output.ends_with(&tail(detail)), "{name}: {output}");
     }
 }

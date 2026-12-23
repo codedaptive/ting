@@ -9,7 +9,7 @@ use std::path::Path;
 pub(super) fn render_unread_index(
     root: &Path,
     index_path: &Path,
-    facts: Option<&::index::IndexBuildFacts>,
+    (facts, stacked): (Option<&::index::IndexBuildFacts>, bool),
     builder_late: &[&str],
     json: bool,
     g: &Glyphs,
@@ -17,6 +17,7 @@ pub(super) fn render_unread_index(
 ) -> io::Result<()> {
     let parts = facts.is_none().then_some(Index).into_iter()
         .chain([Counts, Files, Changes])
+        .chain(stacked.then_some(StatusPart::LayerStates))
         .chain(StatusPart::late_builder(builder_late));
     if json {
         let mut report = json!({

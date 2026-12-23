@@ -51,11 +51,10 @@ fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String 
 #[test]
 fn zut_impact_answer() {
     let p = project();
-    // The fixture's index records no revision; whether its last job finished and its write count come from it.
     let state = layer_state(&p);
     assert_eq!(state.recorded_revision, None);
     let unfinished: Option<&str> =
-        (state.completion != IndexCompletion::Complete).then_some("the index's last build or sync did not finish");
+        (state.completion != IndexCompletion::Complete).then_some("the index's last build or sync did not finish, and a sync is finishing it");
     let index = format!("Index: no revision write {}\n", state.writes);
     let found_end = match unfinished {
         Some(detail) => format!("May be missing edges: 1 edge bound by name only; {detail}"),

@@ -1,8 +1,25 @@
 // codechi:test rit
-//! `NavCliCommand` as the server runs it: a `ccting/cliCommand` request answered from an open-project table that
-//! opens indexes as the server's does (`open_indexed_project`, and `open_indexed_project_in` for a request naming
-//! another data folder). `serve` is the harness the commands' own tests use for answers over a real index;
-//! `request_with_projects` lets consecutive requests share a table.
+#[test]
+fn nav_cli_command_gives_completeness() {
+    use ::server_core::protocol::CliCommand;
+
+    for (command, expected) in [
+        ("callers", true),
+        ("impact", true),
+        ("callees", false),
+        ("implementations", false),
+        ("cycles", false),
+        ("node", false),
+        ("files", false),
+        ("tests", false),
+        ("query", false),
+    ] {
+        let request = serde_json::from_value(serde_json::json!({
+            "command": command, "args": [], "launchDir": "/repo", "start": "/repo"
+        })).unwrap();
+        assert_eq!(super::NavCliCommand.gives_completeness(&request), expected, "{command}");
+    }
+}
 
 pub(in crate::nav_commands) mod integration {
     use super::super::NavCliCommand;

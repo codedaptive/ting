@@ -22,8 +22,10 @@ mod serve_options;
 mod serve_through_server;
 mod serve_tty_text;
 mod server_stop_backstop;
+mod shut_down_within;
 mod start_layer_catch_ups;
 mod stop_within;
+pub mod worker_command;
 pub mod worktree_hook_command;
 pub use builder_command::builder_command;
 pub use daemon_command::daemon_command;
@@ -40,11 +42,13 @@ pub use serve_through_server::serve_through_server;
 pub use tool_forms::{grep_command, blast_command, suspects_command, orphans_command};
 pub use tool_forms::{changed_command, symbol_command, symbols_in_command};
 pub use stop_within::stop_within;
+pub use worker_command::worker_command;
 pub use worktree_hook_command::worktree_hook_command;
 use builder_queue_empty::builder_queue_empty;
 use serve_builder::serve_builder;
 use serve_engine::serve_engine;
 use server_stop_backstop::SERVER_STOP_BACKSTOP;
+use shut_down_within::shut_down_within;
 #[cfg(test)]
 mod builder_command_tests;
 #[cfg(test)]
@@ -74,8 +78,12 @@ mod serve_through_server_tests;
 #[cfg(test)]
 mod serve_tty_text_tests;
 #[cfg(test)]
+mod shut_down_within_tests;
+#[cfg(test)]
 mod start_layer_catch_ups_tests;
 #[cfg(test)]
 mod stop_within_tests;
+#[cfg(test)]
+mod worker_command_tests;
 #[cfg(test)]
 mod worktree_hook_command_tests;

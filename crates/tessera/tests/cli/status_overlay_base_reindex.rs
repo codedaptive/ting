@@ -22,8 +22,7 @@ fn zit_status_on_an_overlay_answers_through_its_base_reindex() {
     assert!(Command::new("git").args(["worktree", "add", "-q", "--detach", "../wt"])
         .current_dir(fixture.repo()).env_remove("GIT_DIR").env_remove("GIT_WORK_TREE").status().unwrap().success());
     std::fs::write(wt.join("src/app/a.ts"), "export const overlayOnly = 2;\n").unwrap();
-    let register = run(&["project", "register", "wt", "--base", "repo"]);
-    assert!(register.status.success(), "register: {register:?}");
+    crate::project_register::set_overlay(&server, &wt, &fixture.repo());
     let deadline = Instant::now() + Duration::from_secs(120);
     loop {
         let output = run(&["grep", "--json", "-p", "wt", "overlayOnly"]);

@@ -9,7 +9,7 @@ fn status_deadline_unread_index() {
     for json in [false, true] {
         let mut out = Vec::new();
         render_unread_index(
-            Path::new("/repo"), Path::new("/repo/.data"), None, &["indexSync", "layerBuild"], json, &glyphs, &mut out,
+            Path::new("/repo"), Path::new("/repo/.data"), (None, false), &["indexSync", "layerBuild"], json, &glyphs, &mut out,
         ).unwrap();
         if json {
             assert_eq!(serde_json::from_slice::<Value>(&out).unwrap(), json!({
@@ -27,10 +27,11 @@ fn status_deadline_unread_index() {
             ));
         }
     }
-    for (state, version, extraction, expected_state, expected_text) in [
-        (Some(::index::IndexState::Complete), Some("1.1.3"), Some(12), Some("complete"),
+    for (state, version, extraction, stacked, expected_state, expected_text) in [
+        (Some(::index::IndexState::Complete), Some("1.1.3"), Some(12), false, Some("complete"),
             "Index:   complete, built with 1.1.3 (extraction 12)"),
-        (None, None, None, None, "Index:   unknown, built with unknown (extraction unknown)"),
+        (None, Some("1.1.3"), Some(12), true, None, "Index:   unknown, built with 1.1.3 (extraction 12)"),
+        (None, None, None, false, None, "Index:   unknown, built with unknown (extraction unknown)"),
     ] {
         let facts = ::index::IndexBuildFacts {
             state, built_with_version: version.map(str::to_owned), built_with_extraction_version: extraction, stale: false,
@@ -38,10 +39,10 @@ fn status_deadline_unread_index() {
         for json in [false, true] {
             let mut out = Vec::new();
             render_unread_index(
-                Path::new("/repo"), Path::new("/repo/.data"), Some(&facts), &["indexSync", "layerBuild"], json, &glyphs, &mut out,
+                Path::new("/repo"), Path::new("/repo/.data"), (Some(&facts), stacked), &["indexSync", "layerBuild"], json, &glyphs, &mut out,
             ).unwrap();
             if json {
-                assert_eq!(serde_json::from_slice::<Value>(&out).unwrap(), json!({
+                let mut expected = json!({
                     "initialized": true, "version": env!("CARGO_PKG_VERSION"),
                     "projectPath": "/repo", "indexPath": "/repo/.data",
                     "index": {"builtWithVersion": version, "builtWithExtractionVersion": extraction,
@@ -49,11 +50,18 @@ fn status_deadline_unread_index() {
                     "notReadInTime": ["fileCount", "nodeCount", "edgeCount", "nodesByKind",
                         "languages", "filesByLanguage", "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs",
                         "reindexRecommended", "frameworksChangedSinceIndex", "filesNeedingReindex", "filesWithParseErrors",
-                        "pendingChanges", "layerBuild", "indexSync"]
-                }));
+                        "pendingChanges"]
+                });
+                let late = expected["notReadInTime"].as_array_mut().unwrap();
+                if stacked {
+                    late.push(json!("indexState"));
+                }
+                late.extend([json!("layerBuild"), json!("indexSync")]);
+                assert_eq!(serde_json::from_slice::<Value>(&out).unwrap(), expected);
             } else {
+                let layers = if stacked { ", layer states" } else { "" };
                 assert_eq!(String::from_utf8(out).unwrap(), format!(
-                    "\nTing Status\n\nProject: /repo\n{expected_text}\nNot read in time: counts, file health, changes on disk, layer build, index sync\n"
+                    "\nTing Status\n\nProject: /repo\n{expected_text}\nNot read in time: counts, file health, changes on disk{layers}, layer build, index sync\n"
                 ));
             }
         }

@@ -11,10 +11,10 @@ fn pending_index_has_only_identity_and_job() {
     let failed = LayerState::Failed { message: "boom".into() };
     for (layer, line, fields) in [
         (None, concat!("[!] Index is being rebuilt or removed: incomplete-index until that job finishes\n",
-            "[!] May be missing edges: the index's last build or sync did not finish"),
+            "[!] May be missing edges: the index's last build or sync did not finish in /r, and a sync is finishing it"),
             json!({"indexJob":"rebuildingOrRemoving", "completeness":{
                 "complete":false, "reasons":[{"kind":"incomplete-index",
-                    "detail":"the index's last build or sync did not finish"}]
+                    "detail":"the index's last build or sync did not finish in /r, and a sync is finishing it"}]
             }})),
         (Some((&LayerState::Queued, Some(&queued))), "[i] Layer build: queued, 3 jobs ahead",
             json!({"layerBuild":{"state":"queued","queuePlace":3}})),

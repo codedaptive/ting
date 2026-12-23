@@ -150,6 +150,7 @@ fn zit_botlink_no_stderr_and_no_start_for_a_given_address() {
         assert_eq!(out["ok"], json!(false), "{case}: {out}");
         assert_eq!(code, Some(1), "{case}: {out}");
         assert!(!state.join("server.pid").exists(), "{case}: no server started");
-        assert!(!state.exists(), "{case}: the state dir was not made");
+        let made: Vec<_> = std::fs::read_dir(&state).into_iter().flatten().flatten().map(|entry| entry.file_name()).collect();
+        assert!(made.iter().all(|name| name == "faults.jsonl"), "{case}: only the fault log is written: {made:?}");
     }
 }

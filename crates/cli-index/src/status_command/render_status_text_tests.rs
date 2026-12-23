@@ -221,25 +221,41 @@ fn no_sidecar_has_explicit_limited_search_label() {
 
 #[test]
 fn unfinished_layers_print_the_completeness_line_in_place_of_up_to_date() {
-    let incomplete_line = "⚠ May be missing edges: the index's last build or sync did not finish\n";
+    let incomplete_line = "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it\n";
     let pending = format!("Pending Changes:\n  Added:     3 files\nℹ Run \"{PROGRAM_NAME} sync\" to update the index\n");
-    for (name, completion, added, rebuild, end) in [
-        ("incomplete, no changes", IndexCompletion::Incomplete, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
-        ("unrecorded, no changes", IndexCompletion::Unrecorded, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
-        ("incomplete, pending changes", IndexCompletion::Incomplete, 3, false, format!("{incomplete_line}{pending}\nIndex: abc write 4\n")),
+    for (name, completion, waiting, pending_refs, added, rebuild, end) in [
+        ("incomplete, no changes", IndexCompletion::Incomplete, 0, 0, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
+        ("unrecorded, no changes", IndexCompletion::Unrecorded, 0, 0, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
+        ("incomplete, two waiting", IndexCompletion::Incomplete, 2, 0, 0, false, "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it: 2 references wait for resolution\n\nIndex: abc write 4\n".to_string()),
+        ("incomplete, pending refs", IndexCompletion::Incomplete, 2, 2, 0, false,
+            "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it: 2 references wait for resolution\n\nIndex: abc write 4\n".to_string()),
+        ("complete top, unfinished base", IndexCompletion::Complete, 0, 5, 0, false,
+            "⚠ May be missing edges: the index's last build or sync did not finish in /base, and a sync is finishing it: 5 references wait for resolution\n\nIndex: abc write 4\nIndex: def write 2\n".to_string()),
+        ("incomplete, pending changes", IndexCompletion::Incomplete, 0, 0, 3, false, format!("{incomplete_line}{pending}\nIndex: abc write 4\n")),
         (
             "incomplete, rebuild in progress",
             IndexCompletion::Incomplete,
+            0,
+            0,
             3,
             true,
-            "⚠ May be missing edges: the index's last build or sync did not finish\n\nIndex: abc write 4\n".to_string(),
+            "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it\n\nIndex: abc write 4\n".to_string(),
         ),
     ] {
         let mut f = facts();
         f.layer_states[0].completion = completion;
+        if completion == IndexCompletion::Complete {
+            f.layer_states.push(LayerState {
+                completion: IndexCompletion::Incomplete,
+                ..layer("/base/.ccting/ccting.db", Some("def"), 2)
+            });
+        }
+        f.waiting_references = waiting;
+        f.pending_refs = pending_refs;
         f.changes.added = added;
         f.rebuild_in_progress = rebuild;
         let out = render(&f);
+        assert!(!out.contains("interrupted run"), "{name}: {out}");
         assert!(out.ends_with(&format!("Files by Language:\n  rust            2\n\n{end}")), "{name}: {out}");
         assert!(!out.contains("Index is up to date"), "{name}: {out}");
     }

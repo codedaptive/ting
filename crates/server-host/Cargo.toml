@@ -9,7 +9,7 @@ builder = { path = "../builder" }
 builder-process = { path = "../builder-process" }
 ccvcslib.workspace = true
 host-lock = { path = "../host-lock" }
-index = { path = "../index", optional = true }
+index = { path = "../index" }
 repo-state = { path = "../repo-state" }
 serde.workspace = true
 serde_json.workspace = true
@@ -17,6 +17,7 @@ server-core = { path = "../server-core" }
 sha2.workspace = true
 shared = { path = "../shared" }
 store = { path = "../store" }
+tool-support = { path = "../tool-support" }
 watch-sync = { path = "../watch-sync" }
 
 [target.'cfg(unix)'.dependencies]
@@ -30,11 +31,10 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Network
 
 [dev-dependencies]
 host-lock = { path = "../host-lock", features = ["test-support"] }
-index = { path = "../index" }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 server-core = { path = "../server-core", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
 
 [features]
-test-support = ["dep:index", "repo-state/test-support", "server-core/test-support", "shared/test-support"]
+test-support = ["repo-state/test-support", "server-core/test-support", "shared/test-support"]

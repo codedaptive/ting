@@ -24,13 +24,13 @@ fn zut_state_member_lines() {
                 "completeness": {"complete": false, "reasons": [
                     {"kind": "unresolved", "detail": "2 unresolved references named t"},
                     {"kind": "stale", "detail": "1 file differs on disk from the index: a.ts"},
-                    {"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"},
+                    {"kind": "incomplete-index", "detail": "the index's last build or sync did not finish, and a sync is finishing it"},
                 ]},
                 "indexState": [layer(Value::Null, 0), layer(json!("base"), 7)],
                 "staleFiles": ["a.ts", "b.ts"],
             }),
             "May be missing edges: 2 unresolved references named t; 1 file differs on disk from the index: a.ts; \
-             the index's last build or sync did not finish\nStale: a.ts\nStale: b.ts\nIndex: no revision write 0\n\
+             the index's last build or sync did not finish, and a sync is finishing it\nStale: a.ts\nStale: b.ts\nIndex: no revision write 0\n\
              Index: base write 7\n",
         ),
         (

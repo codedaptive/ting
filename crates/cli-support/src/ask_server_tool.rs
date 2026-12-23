@@ -15,10 +15,11 @@ pub fn ask_server_tool(
     err: &mut dyn Write,
 ) -> Result<CalledTool, ControlFailure> {
     let state = command_state_dir(env, err).map_err(ControlFailure::Failed)?;
-    let settings = match tool {
+    let mut settings = match tool {
         "search" | "callers" | "node" | "explore" => super::savings_request_env(env, err),
         _ => Default::default(),
     };
+    super::forward_fresh_timeout::forward_fresh_timeout(env, &mut settings);
     let folder = cli_data_folder(env);
     let faults = super::process_fault_log(env(FAULT_LOG_ENV).as_deref(), &state);
     let called = call_tool(&state, faults.as_ref(), tool, arguments, start, folder.as_deref(), &settings)?;

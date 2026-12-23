@@ -85,6 +85,12 @@ fn status_deadline_fence_and_late_open() {
 
 #[test]
 fn status_deadline_reports_available_metadata_when_open_is_late() {
+    for (available, built, stacked) in [(true, false, false), (false, false, false), (true, true, true)] {
+        check_late_open(std::path::Path::new("/repo"), None, available, built, stacked);
+    }
+}
+
+fn check_late_open(root: &std::path::Path, state_dir: Option<&std::path::Path>, available: bool, built: bool, stacked: bool) {
     use super::status_metadata_read::StatusMetadataRead;
     use cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
     use index::{IndexBuildFacts, IndexState};
@@ -113,13 +119,14 @@ fn status_deadline_reports_available_metadata_when_open_is_late() {
         }
     }
 
-    let glyphs = Glyphs { colors: PLAIN_COLORS, ..ASCII_GLYPHS };
-    let request = CliCommandRequest {
-        command: "status".into(), args: vec![], launch_dir: "/repo".into(), start: "/repo".into(),
-        start_is_root: false, folder: Some(".custom".into()), glyphs: serde_json::json!(GlyphChoice::of(&glyphs)),
-        env: Default::default(), stdin: None,
-    };
-    for (available, json) in [(true, false), (true, true), (false, false), (false, true)] {
+    for json in [false, true] {
+        let glyphs = Glyphs { colors: PLAIN_COLORS, ..ASCII_GLYPHS };
+        let request = CliCommandRequest {
+            command: "status".into(), args: vec![], launch_dir: "/repo".into(), start: "/repo".into(),
+            start_is_root: false, folder: Some(".custom".into()), glyphs: serde_json::json!(GlyphChoice::of(&glyphs)),
+            env: Default::default(), stdin: None,
+        };
+
         let (gate, wait) = mpsc::channel::<()>();
         let wait = Mutex::new(wait);
         let projects = OpenProjects::new(open_fake_project(), None).with_status_opener(Arc::new(move |path, _| {
@@ -130,8 +137,12 @@ fn status_deadline_reports_available_metadata_when_open_is_late() {
         let start = Instant::now();
         let clock = FakeClock(start + Duration::from_millis(300), Mutex::new(finished));
         let call = CliCommandCall {
-            request: &request, index_root: "/repo".into(), projects: Arc::new(projects), layer_state: None,
-            queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
+            request: &request, index_root: root.into(), projects: Arc::new(projects),
+            layer_state: built.then_some(server_core::protocol::LayerState::Built),
+            queue_place: None, rebuild_in_progress: false, fresh_sync: None,
+            savings: state_dir.map(|dir| server_core::savings::HostSavings {
+                state_dir: Some(dir.into()), session: String::new(), line: false, memory: Default::default(),
+            }),
             deadline: Deadline::since(Arc::new(clock), start, Duration::from_millis(250)), not_read_in_time: vec![],
         };
         let facts = available.then(|| IndexBuildFacts {
@@ -145,7 +156,14 @@ fn status_deadline_reports_available_metadata_when_open_is_late() {
             let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
             let late = value["notReadInTime"].as_array().unwrap();
             if available {
-                assert_eq!(value["index"]["state"], "complete");
+                if stacked {
+                    assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null));
+                    assert!(value.get("completeness").is_none());
+                    assert!(value.get("indexState").is_none());
+                    assert!(late.iter().any(|key| key == "indexState"));
+                } else {
+                    assert_eq!(value["index"]["state"], "complete");
+                }
                 assert_eq!(value["index"]["builtWithVersion"], "1.1.3");
                 assert!(!late.iter().any(|key| key == "index"));
                 assert!(late.iter().any(|key| key == "fileCount"));
@@ -155,7 +173,14 @@ fn status_deadline_reports_available_metadata_when_open_is_late() {
         } else {
             let text = String::from_utf8(out).unwrap();
             if available {
-                assert!(text.contains("Index:   complete, built with 1.1.3 (extraction 12)"));
+                if stacked {
+                    assert!(text.contains("Index:   unknown, built with 1.1.3 (extraction 12)"));
+                    assert!(!text.contains("May be missing edges"));
+                    assert!(!text.contains("incomplete-index"));
+                    assert!(text.ends_with("Not read in time: counts, file health, changes on disk, layer states\n"));
+                } else {
+                    assert!(text.contains("Index:   complete, built with 1.1.3 (extraction 12)"));
+                }
                 assert!(text.contains("Not read in time: counts"));
                 assert!(!text.contains("index format and state"));
             } else {
@@ -180,6 +205,18 @@ mod integration {
     use tool_support::project::{open_indexed_project, open_indexed_project_in};
 
     #[test]
+    fn status_deadline_recognizes_a_registered_overlay_without_builder_state() {
+        use ::builder::registry::{register_project, ProjectKind, RegisterOptions};
+        let state = TempDir::new("status-state");
+        let project = TempDir::new("status-overlay");
+        let root = project.path.canonicalize().unwrap();
+        register_project(&state.path, &root, &RegisterOptions {
+            kind: Some(ProjectKind::Overlay), base: Some("/base".into()), ..Default::default()
+        }).unwrap();
+        super::check_late_open(&root, Some(&state.path), true, false, true);
+    }
+
+    #[test]
     fn status_opens_a_plain_index_and_reports_a_missing_one() {
         use server_core::projects::open_status_project;
 
@@ -189,6 +226,16 @@ mod integration {
         let missing = TempDir::new("missing-status-index");
         let error = open_status_project(&missing.path, &[], None, None).err().unwrap();
         assert!(error.starts_with("Could not open the Ting database at"), "{error}");
+    }
+
+    #[test]
+    fn status_reports_waiting_references_in_text_and_json() {
+        let fixture = tool_support::project::test_project::TestProject::new("status-waiting", &[], false);
+        fixture.leave_unfinished(2);
+        let detail = format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display());
+        assert!(answer(fixture.root(), &[]).stdout.contains(&detail));
+        let report: serde_json::Value = serde_json::from_str(&answer(fixture.root(), &["--json"]).stdout).unwrap();
+        assert_eq!(report["completeness"]["reasons"][0]["detail"], detail);
     }
 
     fn indexed() -> TempDir {
@@ -361,7 +408,7 @@ mod integration {
         assert_eq!(value["indexJob"], "rebuildingOrRemoving");
         assert_eq!(value["completeness"], serde_json::json!({
             "complete": false,
-            "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]
+            "reasons": [{"kind": "incomplete-index", "detail": format!("the index's last build or sync did not finish in {}, and a sync is finishing it", tmp.path.display())}]
         }));
         assert!(value.get("reasons").is_none());
     }
