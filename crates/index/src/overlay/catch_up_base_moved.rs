@@ -65,6 +65,7 @@ pub(super) fn catch_up_base_moved(
         .into_iter()
         .chain(snapshot.removed)
         .chain(held_or_recorded(previous, &held, &on_disk))
+        .chain(held.iter().filter(|p| !on_disk(p)).cloned())
         .collect();
     let plan = plan_base_move(
         &own,
