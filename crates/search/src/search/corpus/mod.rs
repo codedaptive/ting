@@ -56,11 +56,11 @@ mod doc_row_tests;
 #[cfg(test)]
 mod insert_rows_chunked_tests;
 #[cfg(test)]
+mod integration;
+#[cfg(test)]
 mod merge_window_tests;
 #[cfg(test)]
 mod postings_rows_tests;
-#[cfg(test)]
-mod read_search_meta_tests;
 #[cfg(test)]
 mod remove_base_files_tests;
 #[cfg(test)]
@@ -79,5 +79,3 @@ mod sidecar_opening_text_tests;
 mod sidecar_storage_tests;
 #[cfg(test)]
 mod unsynced_shard_tests;
-#[cfg(test)]
-mod write_search_meta_tests;

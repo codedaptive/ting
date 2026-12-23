@@ -1,11 +1,11 @@
 // codechi:test rit
 use persistence_kit::{Storage, TypedValue};
 
-use super::read_search_meta::read_search_meta;
-use super::search_meta::SearchMeta;
-use super::search_schema::search_schema;
-use super::sidecar_storage::sidecar_storage;
-use super::write_search_meta::write_search_meta;
+use super::super::read_search_meta::read_search_meta;
+use super::super::search_meta::SearchMeta;
+use super::super::search_schema::search_schema;
+use super::super::sidecar_storage::sidecar_storage;
+use super::super::write_search_meta::write_search_meta;
 use ::shared::test_support::TempDir;
 
 #[test]
