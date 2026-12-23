@@ -11,6 +11,7 @@ use ::tool_support::project::{open_indexed_project_in, with_indexed_project, Ind
 pub(super) const NAME: &str = "alt-data";
 
 fn build(root: &Path, folder: Option<&str>, source: &str) {
+    super::indexed_repo::fixture_slot::hold_for_test();
     std::fs::write(root.join("sample.rs"), source).unwrap();
     let result = ::index::build_project_index(
         root, &database_path_in(root, folder),

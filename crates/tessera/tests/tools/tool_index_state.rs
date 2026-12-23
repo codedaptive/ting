@@ -1,5 +1,4 @@
 // codechi:test rit
-//! Index-state footers and one-state reads over real indexes.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -130,6 +129,49 @@ fn zit_index_state_orphans_json_layers_top_first() {
 }
 
 #[test]
+fn zit_index_state_count_and_completion_settle_together() {
+    use ::store::IndexCompletion::{Complete, Incomplete};
+    use ::tool_support::completeness::read_one_state_counted;
+    use ::tool_support::project::test_project::TestProject;
+
+    for (case, expected) in [
+        ("unfinished", (Incomplete, 2, 1)),
+        ("append", (Incomplete, 5, 2)),
+        ("finish", (Complete, 0, 2)),
+        ("complete", (Complete, 0, 1)),
+        ("store", (Incomplete, 2, 1)),
+    ] {
+        let repo = TestProject::new(case, &[("src/lib.rs", ::shared::Language::Rust, 1)], false);
+        if case != "complete" {
+            repo.leave_unfinished(2);
+        }
+        let mut calls = 0;
+        let (outcome, waiting) = if case == "store" {
+            let store = Store::open_reader(&database_path(repo.root())).unwrap();
+            read_one_state_counted(&store, |_| {
+                calls += 1;
+                Ok(())
+            })
+        } else {
+            repo.open().read_state_counted(|_| {
+                calls += 1;
+                match (case, calls) {
+                    ("append", 1) => repo.leave_unfinished(3),
+                    ("finish", 1) => {
+                        writer(repo.root()).finish_index_job(&StoreBatch::default(), &[], AT)?;
+                    }
+                    _ => {}
+                }
+                Ok(())
+            })
+        }.unwrap();
+        let StateRead::Read { states, .. } = outcome else { panic!("{case} did not settle") };
+        assert_eq!(states.len(), 1, "{case}");
+        assert_eq!((states[0].completion, waiting, calls), expected, "{case}");
+    }
+}
+
+#[test]
 fn zit_index_state_read_retries_after_a_write() {
     let repo = indexed("read-retry");
     let project = repo.project();
@@ -192,7 +234,7 @@ fn zit_index_state_unsettled_incomplete_names_both() {
     });
     assert!(!result.is_error);
     assert_eq!(calls.get(), 3);
-    assert_eq!(result.content[0].text, format!("May be missing edges: cut short by the index changing during all 3 reads; the index's last build or sync did not finish\nIndex: {REVISION} write {}", initial + 3));
+    assert_eq!(result.content[0].text, format!("May be missing edges: cut short by the index changing during all 3 reads; the index's last build or sync did not finish in {}, and a sync is finishing it\nIndex: {REVISION} write {}", repo.root().display(), initial + 3));
 }
 
 #[test]
@@ -205,7 +247,7 @@ fn zit_index_state_incomplete_build() {
     let args = json!({"symbol":"target"});
     let result = handle_callers(&project, args.as_object().unwrap(), None);
     assert!(!result.is_error);
-    assert!(result.content[0].text.ends_with(&format!("May be missing edges: the index's last build or sync did not finish\nIndex: {REVISION} write {writes}")), "{}", result.content[0].text);
+    assert!(result.content[0].text.ends_with(&format!("May be missing edges: the index's last build or sync did not finish in {}, and a sync is finishing it\nIndex: {REVISION} write {writes}", repo.root().display())), "{}", result.content[0].text);
 }
 
 fn stale_file((which, format): (&str, &str)) {
@@ -265,7 +307,7 @@ fn missing_symbol((which, incomplete): (&str, bool)) {
         _ => unreachable!(),
     };
     let line = if incomplete {
-        "May be missing edges: the index's last build or sync did not finish\n"
+        &format!("May be missing edges: the index's last build or sync did not finish in {}, and a sync is finishing it\n", repo.root().display())
     } else if which == "callees" { "" } else { "Complete.\n" };
     assert!(!result.is_error);
     assert_eq!(result.content[0].text, format!("No symbol \"zzzqqq\" found in the index\n\n{line}Index: {REVISION} write {writes}"));

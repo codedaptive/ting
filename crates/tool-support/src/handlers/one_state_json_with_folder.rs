@@ -4,18 +4,19 @@ use serde_json::{json, Value};
 
 use super::one_state_answer::OneStateAnswer;
 use super::xiu::RevisionMove;
-use crate::completeness::{completeness_json, index_state_json, state_completeness, unsettled_json};
+use crate::completeness::{completeness_json, index_state_json, state_completeness_waiting, unsettled_json_waiting};
 
 pub fn one_state_json_with_folder(
     outcome: StateRead<OneStateAnswer>,
     stale: &[String],
     moved: Option<&RevisionMove>,
+    waiting: usize,
 ) -> ToolResult {
     match outcome {
         StateRead::Read { value: OneStateAnswer::Failed(result), .. } => result,
         StateRead::Read { value: OneStateAnswer::StaleLayerGuidance { tail, completeness }, states } => {
             let answer = OneStateAnswer::Answer { body: String::new(), tail, completeness, used: Vec::new() };
-            let mut result = one_state_json_with_folder(StateRead::Read { value: answer, states }, stale, moved);
+            let mut result = one_state_json_with_folder(StateRead::Read { value: answer, states }, stale, moved, waiting);
             result.kind = AnswerKind::StaleLayerGuidance;
             result
         }
@@ -28,10 +29,10 @@ pub fn one_state_json_with_folder(
             let mut keys = Vec::new();
             let judged = match completeness {
                 Some(mut judged) => {
-                    judged.add_state(&states, stale);
+                    judged.add_state_waiting(&states, stale, waiting);
                     Some(judged)
                 }
-                None => state_completeness(&states),
+                None => state_completeness_waiting(&states, waiting),
             };
             if let Some(judged) = judged {
                 keys.push(("completeness", completeness_json(&judged)));
@@ -45,7 +46,7 @@ pub fn one_state_json_with_folder(
         }
         StateRead::Unsettled { states } => {
             let keys: Vec<_> = folder_revision(moved).into_iter().collect();
-            ToolResult::text(spliced(&unsettled_json(&states), &keys))
+            ToolResult::text(spliced(&unsettled_json_waiting(&states, waiting), &keys))
         }
     }
 }

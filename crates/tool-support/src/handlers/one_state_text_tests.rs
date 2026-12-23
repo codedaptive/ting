@@ -54,7 +54,7 @@ fn one_state_text_ends_an_answer_with_its_completeness_and_index_lines() {
             },
             vec!["src/a.rs"],
             "Body\n\nMay be missing edges: 1 file differs on disk from the index: src/a.rs; \
-             the index's last build or sync did not finish\nStale: src/a.rs\nIndex: no revision write 0",
+             the index's last build or sync did not finish in /repo, and a sync is finishing it\nStale: src/a.rs\nIndex: no revision write 0",
         ),
         (
             "no completeness from an unfinished layer gives incomplete-index alone",
@@ -63,7 +63,7 @@ fn one_state_text_ends_an_answer_with_its_completeness_and_index_lines() {
                 states: vec![state(None, 0, IndexCompletion::Unrecorded)],
             },
             vec!["src/a.rs"],
-            "Body\n\nnote\n\nMay be missing edges: the index's last build or sync did not finish\n\
+            "Body\n\nnote\n\nMay be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it\n\
              Stale: src/a.rs\nIndex: no revision write 0",
         ),
         (
@@ -86,8 +86,6 @@ fn one_state_text_ends_an_answer_with_its_completeness_and_index_lines() {
         let stale: Vec<String> = stale.into_iter().map(str::to_string).collect();
         assert_eq!(one_state_text(outcome, &stale).content[0].text, expected, "{name}");
     }
-    // The fork cuts the 20,000-unit body once at 15,000: its last newline there is at 14,999 (past 80%), so it
-    // keeps 149 lines and the 99 x's of the 150th; the end follows the cut whole.
     let line = format!("{}\n", "x".repeat(99));
     let body = line.repeat(200);
     let kept = format!("{}{}\n\n... (output truncated)", line.repeat(149), "x".repeat(99));
@@ -105,7 +103,7 @@ fn one_state_text_ends_an_answer_with_its_completeness_and_index_lines() {
             None,
             vec![state(None, 0, IndexCompletion::Incomplete)],
             vec![],
-            "\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0",
+            "\n\nMay be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it\nIndex: no revision write 0",
         ),
     ];
     for (name, completeness, states, stale, end) in cut_rows {

@@ -1,7 +1,7 @@
 // codechi:test rit
 use persistence_kit::Storage;
 
-use super::file_identity::file_identity;
+use ::shared::file_identity;
 use super::refresh_view::refresh_view;
 use ::shared::test_support::TempDir;
 use ::store::location::DATABASE_FILENAME;

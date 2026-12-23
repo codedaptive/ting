@@ -24,4 +24,4 @@ rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
 
 [features]
-test-support = ["shared/test-support"]
+test-support = ["shared/test-support", "store/test-support"]

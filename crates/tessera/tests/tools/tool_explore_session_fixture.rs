@@ -18,6 +18,7 @@ use ::tool_support::project::open_indexed_project;
 use ::cli::registry::tool_registry;
 use ::search::search::corpus::SearchWriter;
 
+use super::indexed_repo::fixture_slot::hold_for_test;
 use super::tool_explore_session_probe::{SlotProbe, PROBE};
 
 /// Ten-line functions whose bodies carry a marker the answers can be searched for.
@@ -34,8 +35,8 @@ pub struct Answer {
     pub result: Value,
 }
 
-/// Writes `files` under `root` and indexes `root` with one thread, as the server's own tests index a repository.
 pub fn index_at(root: &Path, files: &[(&str, &str)]) {
+    hold_for_test();
     for (path, text) in files {
         let full = root.join(path);
         std::fs::create_dir_all(full.parent().unwrap()).unwrap();

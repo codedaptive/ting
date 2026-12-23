@@ -43,6 +43,7 @@ pub fn search_nodes_on_catalog(
         reader,
         text,
         layer_ids,
+        options.view_totals,
         &filters,
         &budgets,
         options.offset,

@@ -104,7 +104,7 @@ fn orphans_counts() {
     assert!(answer.lines().any(|line| line == "May be missing edges: 2 files not in the index"), "{answer}");
 }
 
-fn overlay_case(case: &str, top_counts: Option<(&str, &str, &str)>, expected: Value) {
+fn overlay_case(case: &str, top_counts: Option<(&str, &str, &str)>, expected: fn(&str) -> Value) {
     let base = full_walk(&format!("walk-counts-base-{case}"));
     let base_db = database_path(base.root());
     let top = TempDir::new(&format!("walk-counts-top-{case}"));
@@ -122,7 +122,7 @@ fn overlay_case(case: &str, top_counts: Option<(&str, &str, &str)>, expected: Va
     let answer = &result.content[0].text;
     assert!(!result.is_error, "{case}: {answer}");
     let value: Value = serde_json::from_str(answer).unwrap();
-    assert_eq!(value["completeness"], expected, "{case}: {answer}");
+    assert_eq!(value["completeness"], expected(value["indexState"][0]["folder"].as_str().unwrap()), "{case}: {answer}");
 }
 
 macro_rules! overlay_rows {
@@ -131,6 +131,6 @@ macro_rules! overlay_rows {
     };
 }
 overlay_rows!(
-    overlay_inherits_base: ("base", None, json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"2 files not in the index"},{"kind":"incomplete-index","detail":"the index's last build or sync did not finish"}],"dataFiles":4})),
-    overlay_wins: ("top", Some(("4", "7", "2")), json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"4 files not in the index"},{"kind":"incomplete-index","detail":"the index's last build or sync did not finish"}],"dataFiles":9})),
+    overlay_inherits_base: ("base", None, |folder| json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"2 files not in the index"},{"kind":"incomplete-index","detail":format!("the index's last build or sync did not finish in {folder}, and a sync is finishing it")}],"dataFiles":4})),
+    overlay_wins: ("top", Some(("4", "7", "2")), |folder| json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"4 files not in the index"},{"kind":"incomplete-index","detail":format!("the index's last build or sync did not finish in {folder}, and a sync is finishing it")}],"dataFiles":9})),
 );

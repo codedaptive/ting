@@ -13,20 +13,21 @@ pub(crate) fn read_one_state_marked(
     project: &IndexedProject,
     judged: bool,
     mut read: impl FnMut(&IndexedProject) -> (OneStateAnswer, Vec<String>),
-) -> Result<(StateRead<OneStateAnswer>, Vec<String>), ToolResult> {
-    let outcome = project.read_state(|p| Ok(read(p)));
+) -> Result<(StateRead<OneStateAnswer>, Vec<String>, usize), ToolResult> {
+    let outcome = project.read_state_counted(|p| Ok(read(p)));
     if let Some(guidance) = stale_layer_read(project, judged) {
-        return Ok((guidance, Vec::new()));
+        return Ok((guidance, Vec::new(), 0));
     }
-    Ok(match outcome.map_err(|error| tool_failure(&error.to_string()))? {
+    let (outcome, waiting) = outcome.map_err(|error| tool_failure(&error.to_string()))?;
+    Ok(match outcome {
         StateRead::Read { value: (answer, marked), states } => {
             let stale = match &answer {
                 OneStateAnswer::Answer { used, .. } => merged_stale(project, used, marked),
                 OneStateAnswer::Failed(_) | OneStateAnswer::StaleLayerGuidance { .. } => Vec::new(),
             };
-            (StateRead::Read { value: answer, states }, stale)
+            (StateRead::Read { value: answer, states }, stale, waiting)
         }
-        StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new()),
+        StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new(), waiting),
     })
 }
 

@@ -6,7 +6,7 @@ use super::xiu::RevisionMove;
 use super::read_one_state_moved_marked::read_one_state_moved_marked;
 use crate::project::IndexedProject;
 
-pub type MovedRead = (StateRead<OneStateAnswer>, Vec<String>, Option<RevisionMove>);
+pub type MovedRead = (StateRead<OneStateAnswer>, Vec<String>, Option<RevisionMove>, usize);
 
 pub(crate) fn read_one_state_moved(
     project: &IndexedProject,

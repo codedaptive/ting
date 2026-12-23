@@ -4,7 +4,7 @@ use std::path::Path;
 
 use persistence_kit::RowStore;
 
-use super::file_identity::file_identity;
+use ::shared::file_identity;
 use super::load_tier_sets::load_tier_sets;
 use super::open_tier_index::open_tier_index;
 use super::reader_view::ReaderView;

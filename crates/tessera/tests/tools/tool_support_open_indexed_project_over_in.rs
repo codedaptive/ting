@@ -10,10 +10,12 @@ use ::store::location::database_path_in;
 use ::store::{LayeredStore, Store, StoreBatch};
 use ::tool_support::project::{open_indexed_project_over_in, with_indexed_project, IndexedProject};
 
+use crate::indexed_repo::fixture_slot::hold_for_test;
 use crate::project::{file, node};
 use super::tool_support_open_indexed_project_in::NAME;
 
 fn base(root: &Path, folder: Option<&str>, name: &str) {
+    hold_for_test();
     let store = Store::open_writer(&database_path_in(root, folder)).unwrap();
     let nodes = [node(name, NodeKind::Function, name, "base.rs", 1)];
     store.finish_index_job(&StoreBatch { nodes: &nodes, files: &[file("base.rs")], ..StoreBatch::default() }, &[], 0).unwrap();

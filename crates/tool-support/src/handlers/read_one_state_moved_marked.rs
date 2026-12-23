@@ -16,7 +16,7 @@ pub(crate) fn read_one_state_moved_marked(
     judged: bool,
     mut read: impl FnMut(&IndexedProject) -> (OneStateAnswer, Vec<String>),
 ) -> Result<MovedRead, ToolResult> {
-    let outcome = project.read_state(|p| {
+    let outcome = project.read_state_counted(|p| {
         let copied_in = p.graph().store().copied_in()?;
         Ok((read(p), copied_in))
     });
@@ -24,10 +24,11 @@ pub(crate) fn read_one_state_moved_marked(
         let moved = match &guidance {
             StateRead::Read { states, .. } | StateRead::Unsettled { states } => folder_move(project, states, None),
         };
-        return Ok((guidance, Vec::new(), moved));
+        return Ok((guidance, Vec::new(), moved, 0));
     }
     let root = project.root();
-    Ok(match outcome.map_err(|error| tool_failure(&error.to_string()))? {
+    let (outcome, waiting) = outcome.map_err(|error| tool_failure(&error.to_string()))?;
+    Ok(match outcome {
         StateRead::Read { value: ((answer, marked), copied_in), states } => {
             let (stale, moved) = match &answer {
                 OneStateAnswer::Answer { used, .. } => {
@@ -37,11 +38,11 @@ pub(crate) fn read_one_state_moved_marked(
                 }
                 OneStateAnswer::Failed(_) | OneStateAnswer::StaleLayerGuidance { .. } => (Vec::new(), None),
             };
-            (StateRead::Read { value: answer, states }, stale, moved)
+            (StateRead::Read { value: answer, states }, stale, moved, waiting)
         }
         StateRead::Unsettled { states } => {
             let moved = folder_move(project, &states, None);
-            (StateRead::Unsettled { states }, Vec::new(), moved)
+            (StateRead::Unsettled { states }, Vec::new(), moved, waiting)
         }
     })
 }

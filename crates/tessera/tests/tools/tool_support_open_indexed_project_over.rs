@@ -11,6 +11,7 @@ use tool_support::project::open_indexed_project_over::open_indexed_project_over;
 use tool_support::project::test_project::TestProject;
 use tool_support::project::with_indexed_project::with_indexed_project;
 
+use crate::indexed_repo::fixture_slot::fixture_slot;
 use crate::project::{file, node};
 
 #[test]
@@ -33,6 +34,7 @@ mod zit_stale_pin_answers_guidance {
     use super::*;
 
     fn check(case: &str) {
+        let _slot = fixture_slot();
         let nodes = [node("target", NodeKind::Function, "Target", "base.rs", 1)];
         let base = TestProject::with_rows("opener-over-stale", &nodes, &[], &[file("base.rs")], false);
         let overlay = TempDir::new("opener-over-layer");
@@ -121,6 +123,7 @@ mod zit_three_layer_stale_names_the_behind_layer {
     use store::schema::INDEXED_AT_COMMIT_KEY;
 
     fn check(middle_behind: bool, json_format: bool) {
+        let _slot = fixture_slot();
         let nodes = [node("target", NodeKind::Function, "Target", "base.rs", 1)];
         let base = TestProject::with_rows("stale-three-base", &nodes, &[], &[file("base.rs")], false);
         let middle = TempDir::new("stale-three-middle");

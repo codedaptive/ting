@@ -6,9 +6,9 @@ use ::store::StoreError;
 
 use super::{
     dispatch_reachable, reason_details, size_exceeded_not_indexed_count, stored_not_indexed_counts, unheld_paths,
-    Completeness, ReasonKind,
+    unresolved_names, Completeness, ReasonKind,
 };
-use crate::handlers::symbols::unlinked_reference_sites;
+use crate::handlers::symbols::unlinked_reference_rows;
 use crate::project::IndexedProject;
 
 pub fn nodes_completeness<'a>(
@@ -31,14 +31,18 @@ pub fn nodes_completeness<'a>(
             dynamic.push(&node.name);
         }
     }
-    let unresolved = counted(project, unlinked_reference_sites(project, &names).map(|sites| sites.len()));
+    let rows = counted(project, unlinked_reference_rows(project, &names));
+    let named = unresolved_names(
+        &names,
+        rows.iter().map(|(r, _)| (r.reference_name.as_str(), r.reference_kind.as_str())),
+    );
     let store = project.graph().store();
     let overrides = load_scan_config(project.root()).overrides;
     let mut not_indexed =
         counted(project, stored_not_indexed_counts(store, store, Some(&overrides))) + unheld_paths(project);
     not_indexed.code += counted(project, size_exceeded_not_indexed_count(store, Some(&overrides), project.root()));
     let mut judged = Completeness::default();
-    judged.add(reason_details(ReasonKind::Unresolved, unresolved, &names));
+    judged.add(reason_details(ReasonKind::Unresolved, rows.len(), &named));
     judged.add(reason_details(ReasonKind::NameOnly, name_only, &[]));
     judged.add(reason_details(ReasonKind::Dynamic, 0, &dynamic));
     judged.add(reason_details(ReasonKind::NotIndexed, not_indexed.code, &[]));

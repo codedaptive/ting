@@ -57,7 +57,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             },
             vec![],
             true,
-            "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish\"\n      },\n      {\n        \"kind\": \"not-run\",\n        \"detail\": \"query not run: the index has not caught up with 2 files\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": null,\n      \"writes\": 0\n    }\n  ]\n}\n".into(),
+            "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish in /repo, and a sync is finishing it\"\n      },\n      {\n        \"kind\": \"not-run\",\n        \"detail\": \"query not run: the index has not caught up with 2 files\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": null,\n      \"writes\": 0\n    }\n  ]\n}\n".into(),
         ),
         (
             "read guidance as text, stale lines before the index line",
@@ -108,7 +108,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             },
             vec!["src/a.rs".into()],
             false,
-            format!("{HEAD}May be missing edges: 1 file differs on disk from the index: src/a.rs; the index's last build or sync did not finish\nStale: src/a.rs\nIndex: no revision write 0\n"),
+            format!("{HEAD}May be missing edges: 1 file differs on disk from the index: src/a.rs; the index's last build or sync did not finish in /repo, and a sync is finishing it\nStale: src/a.rs\nIndex: no revision write 0\n"),
         ),
         (
             "json report, layers top first",
@@ -140,7 +140,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
     ];
     let mut failures = Vec::new();
     for (label, outcome, stale, json, expected) in rows {
-        let actual = render_orphans_answer(outcome, &stale, json);
+        let actual = render_orphans_answer(outcome, &stale, json, 0);
         if actual != expected {
             failures.push(format!("{label}:\n  expected {expected:?}\n  actual   {actual:?}"));
         }

@@ -18,10 +18,12 @@ use ::tool_blast::handlers::blast::{blast_definition, handle_blast, BlastTool};
 use ::tool_support::project::{open_indexed_project, IndexedProject};
 use ::tool_support::registry::ProjectTool;
 
-/// A folder with a git repository at `root`. Dropping it removes the folder (`_dir`, held only for that).
+use super::indexed_repo::fixture_slot::{fixture_slot, FixtureSlot};
+
 pub struct BlastRepo {
     _dir: TempDir,
     pub root: PathBuf,
+    _slot: FixtureSlot<'static>,
 }
 
 impl BlastRepo {
@@ -32,12 +34,16 @@ impl BlastRepo {
         repo
     }
 
-    /// The same folder with no `git init`, for a project that is not a repository.
     pub fn plain(label: &str) -> BlastRepo {
+        let slot = fixture_slot();
         let dir = TempDir::new(&format!("blast-{label}"));
         let root = dir.path.join("repo");
         std::fs::create_dir_all(&root).unwrap();
-        BlastRepo { _dir: dir, root }
+        BlastRepo {
+            _dir: dir,
+            root,
+            _slot: slot,
+        }
     }
 
     /// Writes `text` at `path` under the root, creating its folders.

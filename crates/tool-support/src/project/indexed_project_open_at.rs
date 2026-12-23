@@ -5,18 +5,21 @@ use ::graph::graph::store_reader::StoreGraph;
 use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
 use ::search::search::scoring::derive_project_name_tokens;
-use ::store::Store;
+use ::store::{Store, STORE_READERS};
 
 use super::database_open_error::database_open_error;
 use super::indexed_project::IndexedProject;
 use super::shared_search_pool::shared_search_pool;
 use super::stat_index::stat_index;
-use super::store_readers::STORE_READERS;
 
 impl IndexedProject {
     pub(super) fn open_at(root: PathBuf, db_path: PathBuf) -> Result<IndexedProject, String> {
         let opened_stat = stat_index(&db_path);
-        let open = || Store::open_reader(&db_path).map_err(|err| database_open_error(&db_path, err));
+        let open = || {
+            Store::open_reader(&db_path)
+                .map(Arc::new)
+                .map_err(|err| database_open_error(&db_path, err))
+        };
         let first = open()?;
         let rest = (1..STORE_READERS).map(|_| open()).collect::<Result<_, _>>()?;
         let graph = StoreGraph::from_stores(first, rest);

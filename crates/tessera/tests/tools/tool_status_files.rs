@@ -32,13 +32,14 @@ use ::store::Store;
 use ::tool_support::project::open_indexed_project;
 use serde_json::{json, Value};
 
+use super::indexed_repo::fixture_slot::{fixture_slot, FixtureSlot};
 use super::tool_status_changes::status_calls::status_calls;
 
-/// A repository root, indexed, and the server's table over it.
 struct Indexed {
     dir: TempDir,
     projects: Arc<OpenProjects>,
     files: Vec<FileRecord>,
+    _slot: FixtureSlot<'static>,
 }
 
 fn write(root: &Path, path: &str, text: &str) {
@@ -48,6 +49,7 @@ fn write(root: &Path, path: &str, text: &str) {
 }
 
 fn indexed(label: &str) -> Indexed {
+    let slot = fixture_slot();
     let dir = TempDir::new(&format!("tool-status-files-{label}"));
     let root = &dir.path;
     write(root, "src/lib.rs", "pub mod shape;\npub fn area(r: f64) -> f64 { helper(r) * r }\nfn helper(r: f64) -> f64 { r }\n");
@@ -72,6 +74,7 @@ fn indexed(label: &str) -> Indexed {
         dir,
         projects,
         files,
+        _slot: slot,
     }
 }
 

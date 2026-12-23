@@ -7,7 +7,6 @@
 //! - `cannot_wait`: the sync does nothing, so the answer lists `src/x.rs` as stale and names both revisions.
 //! - `cold_no_revision`: the cold build recorded no revision; the changed file is stale without a folder line.
 //! - `mid_sync_recorded` and `mid_sync_no_revision`: a finished sync is marked incomplete by hand; the former
-//!   also restores the PIN revision. The answer reports "May be missing edges: the index's last build or sync did not finish".
 //! - `explore_miss` and `explore_not_in_index`: a query that matches nothing, and an untracked file queried by path;
 //!   each answer still names the folder's revision before the `Index:` line.
 //! - `explore_stale_layer_guidance`: an index layer not caught up over its base's new revision answers its guidance,
@@ -120,8 +119,7 @@ fn run_case(case: &str) {
         assert!(text.contains("source omitted"), "{case}: {text}");
         assert!(!text.lines().any(|line| line.ends_with("pub fn x() {}")), "{case}: {text}");
     }
-    // Rules 53 and 55: the completeness line (rule 56's incomplete index) comes first, then `Stale:`, `Folder:` and `Index:`.
-    let unfinished = "\nMay be missing edges: the index's last build or sync did not finish\n";
+    let unfinished = format!("\nMay be missing edges: the index's last build or sync did not finish in {}, and a sync is finishing it\n", repo.root.display());
     let tail = match case {
         "caught_up" => format!("\n\nIndex: {old} write 2"),
         "cannot_wait" => format!("\n\nStale: src/x.rs\nFolder: {old}\nIndex: {pin} write 1"),

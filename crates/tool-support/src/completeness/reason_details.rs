@@ -1,6 +1,4 @@
-use super::{CompletenessReason, ReasonKind};
-
-const NAMES_SHOWN: usize = 5;
+use super::{incomplete_index_detail, name_list::name_list, CompletenessReason, ReasonKind};
 
 pub fn reason_details(kind: ReasonKind, count: usize, names: &[&str]) -> Option<CompletenessReason> {
     let counted = count > 0;
@@ -18,18 +16,9 @@ pub fn reason_details(kind: ReasonKind, count: usize, names: &[&str]) -> Option<
             format!("{count} file{s} {verb} on disk from the index: {}", name_list(names))
         }
         ReasonKind::CutShort if named => format!("cut short by {}", names[0]),
-        ReasonKind::IncompleteIndex if counted => "the index's last build or sync did not finish".to_string(),
+        ReasonKind::IncompleteIndex if counted => incomplete_index_detail(0, names),
         ReasonKind::NotRun if named => format!("query not run: {}", names[0]),
         _ => return None,
     };
     Some(CompletenessReason { kind, detail })
-}
-
-/// The names joined with `, `; past `NAMES_SHOWN`, the first ones then `, +N more`.
-fn name_list(names: &[&str]) -> String {
-    let shown = names[..names.len().min(NAMES_SHOWN)].join(", ");
-    match names.len().saturating_sub(NAMES_SHOWN) {
-        0 => shown,
-        more => format!("{shown}, +{more} more"),
-    }
 }

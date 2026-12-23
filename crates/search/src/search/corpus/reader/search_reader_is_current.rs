@@ -1,7 +1,7 @@
 use super::search_reader::SearchReader;
 
 impl SearchReader {
-    pub fn is_current(&mut self, store: &::store::Store) -> Result<bool, String> {
+    pub fn is_current(&mut self, store: &dyn ::store::IndexLayer) -> Result<bool, String> {
         self.refresh()?;
         let content_revision = store
             .content_revision()
