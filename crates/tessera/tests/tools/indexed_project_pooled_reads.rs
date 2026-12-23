@@ -17,7 +17,7 @@ struct ProbeState {
 }
 
 #[test]
-fn zit_indexed_project_pooled_reads_overlap_on_distinct_readers() {
+fn rit_indexed_project_pooled_reads_overlap_on_distinct_readers() {
     let repo = IndexedRepo::new(
         "pooled-reads",
         &[

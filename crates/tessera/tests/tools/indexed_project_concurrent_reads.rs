@@ -15,7 +15,7 @@ struct ProbeState {
 }
 
 #[test]
-fn zit_indexed_project_concurrent_reads_overlap_and_match_solo_answers() {
+fn rit_indexed_project_concurrent_reads_overlap_and_match_solo_answers() {
     let repo = IndexedRepo::new(
         "concurrent-reads",
         &[
