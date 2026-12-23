@@ -9,6 +9,7 @@ use ::store::StoreError;
 use super::indexed_project::IndexedProject;
 use super::layer_view::LayerView;
 use ::search::search::rank::view_corpus_stats;
+use ::search::search::rank::ViewTotals;
 
 impl IndexedProject {
     pub(crate) fn layer_view(&self) -> Result<LayerView, String> {
@@ -33,7 +34,7 @@ impl IndexedProject {
             Some(base) => settled_view(merged, base)?,
             None => LayerView {
                 ids: Arc::default(),
-                totals: view_corpus_stats(merged).ok().flatten(),
+                totals: read_totals(merged, ViewTotals::Store),
             },
         };
         *slot = Some((key, view.clone()));
@@ -43,12 +44,20 @@ impl IndexedProject {
 
 fn settled_view(merged: &Store, base: &dyn OverlayBase) -> Result<LayerView, String> {
     let read = merged
-        .read_one_state(|view| Ok((read_layer_ids(view, base)?, view_corpus_stats(view).ok().flatten())))
+        .read_one_state(|view| Ok((read_layer_ids(view, base)?, read_totals(view, ViewTotals::Unread))))
         .map_err(|e| e.to_string())?;
     let StateRead::Read { value: (ids, totals), .. } = read else {
         return Err("search: the layers kept changing while the view was read".to_string());
     };
     Ok(LayerView { ids: Arc::new(ids), totals })
+}
+
+fn read_totals(view: &Store, on_error: ViewTotals) -> ViewTotals {
+    match view_corpus_stats(view) {
+        Ok(Some(totals)) => ViewTotals::Read(totals),
+        Ok(None) => ViewTotals::Unread,
+        Err(_) => on_error,
+    }
 }
 
 fn read_layer_ids(merged: &Store, base: &dyn OverlayBase) -> Result<Vec<String>, StoreError> {

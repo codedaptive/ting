@@ -2,7 +2,7 @@ use super::fts_candidate_page::fts_candidate_page;
 use super::fuzzy_candidate_page::fuzzy_candidate_page;
 use super::like_gate_rejects::like_gate_rejects;
 use super::search_budgets::SearchBudgets;
-use super::Fts5CorpusStats;
+use super::ViewTotals;
 use super::{filter_only_candidates, like_candidates, Candidate, CandidateFilters, NodeCatalog};
 use crate::search::corpus::SearchReader;
 use crate::search::js_length;
@@ -15,7 +15,7 @@ pub(super) fn candidate_page(
     reader: &mut Option<SearchReader>,
     text: &str,
     layer_ids: &[String],
-    view_totals: Option<Fts5CorpusStats>,
+    view_totals: ViewTotals,
     filters: &CandidateFilters,
     budgets: &SearchBudgets,
     offset: usize,

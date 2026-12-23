@@ -67,6 +67,8 @@ mod view_corpus_stats;
 #[cfg(test)]
 mod view_corpus_stats_tests;
 pub use view_corpus_stats::view_corpus_stats;
+mod view_totals;
+pub use view_totals::ViewTotals;
 pub use candidate::Candidate;
 pub use candidate_filters::CandidateFilters;
 pub use exact_name_supplement::exact_name_supplement;

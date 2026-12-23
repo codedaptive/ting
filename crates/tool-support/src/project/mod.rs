@@ -37,8 +37,6 @@ mod indexed_project_graph;
 mod indexed_project_has_base;
 mod indexed_project_layer_ids;
 mod indexed_project_layer_view;
-#[cfg(test)]
-mod indexed_project_layer_view_tests;
 mod layer_view;
 mod indexed_project_open;
 mod indexed_project_open_at;

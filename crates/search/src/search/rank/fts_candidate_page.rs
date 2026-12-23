@@ -5,6 +5,7 @@ use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
 use super::Fts5CorpusStats;
+use super::ViewTotals;
 use ::shared::Node;
 use ::store::Store;
 use crate::search::corpus::SearchReader;
@@ -22,12 +23,12 @@ pub(crate) fn fts_candidate_page(
     reader: &mut SearchReader,
     text: &str,
     layer_ids: &[String],
-    view_totals: Option<Fts5CorpusStats>,
+    view_totals: ViewTotals,
     filters: &CandidateFilters,
     take: impl FnOnce() -> Option<usize>,
     offset: usize,
 ) -> Result<Vec<Candidate>, String> {
-    let Some(corpus) = view_totals.map_or_else(|| super::view_corpus_stats(store), |v| Ok(Some(v)))? else {
+    let Some(corpus) = corpus(store, view_totals)? else {
         return Ok(Vec::new());
     };
     let phrases: Vec<Vec<FtsToken>> = fts_phrases(text)
@@ -101,4 +102,12 @@ pub(crate) fn fts_candidate_page(
             score: bm25.abs(),
         })
         .collect())
+}
+
+fn corpus(store: &Store, view_totals: ViewTotals) -> Result<Option<Fts5CorpusStats>, String> {
+    match view_totals {
+        ViewTotals::Store => super::view_corpus_stats(store),
+        ViewTotals::Read(totals) => Ok(Some(totals)),
+        ViewTotals::Unread => Ok(None),
+    }
 }

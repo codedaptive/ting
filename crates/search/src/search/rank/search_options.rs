@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use super::Fts5CorpusStats;
+use super::ViewTotals;
 use ::shared::Language;
 use ::shared::NodeKind;
 
@@ -15,5 +15,5 @@ pub struct SearchOptions {
     pub project_name_tokens: Option<HashSet<String>>,
     pub deprioritized: Option<Arc<dyn Fn(&str) -> bool + Send + Sync>>,
     pub layer_node_ids: Option<Arc<Vec<String>>>,
-    pub view_totals: Option<Fts5CorpusStats>,
+    pub view_totals: ViewTotals,
 }

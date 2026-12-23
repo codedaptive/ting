@@ -5,6 +5,7 @@ use super::candidate_filters::CandidateFilters;
 use super::fts_candidate_page::fts_candidate_page;
 use super::node_catalog::NodeCatalog;
 use super::Fts5CorpusStats;
+use super::ViewTotals;
 use super::rank_fixture::{ids, node, RankIndex};
 use ::shared::Node;
 
@@ -27,7 +28,7 @@ fn page_of(
         reader,
         "alpha",
         layer_ids,
-        Some(corpus),
+        ViewTotals::Read(corpus),
         &filters,
         take,
         offset,
