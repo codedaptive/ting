@@ -4,6 +4,7 @@
 - Decided by: the designer while Bob was away, on server's question #27714 (the pinned pass's no-retry for Ting 1.1.3,
   rule 13, ADR 0127). Server's pick is accepted. This amends Orc-Ting's reading in #27716, which counted the building
   note as an open still under way.
+- Replaced by 0150 (2026-12-20) for Ting 1.2.0; Ting 1.1.x still follows this record.
 
 ## What changed in the spec
 

@@ -4,6 +4,7 @@
 - Decided by: Bob (creator #27361, "the design for the builder fix", required while the fleet was halted), for the
   hotfix after Ting 1.1.1. Written in by the designer (Orc-Ting #27364), who chose the wording below where Bob's six
   lines leave it open; those choices are listed last.
+- Replaced by 0150 (2026-12-20) for Ting 1.2.0; Ting 1.1.x still follows this record.
 
 ## What changed in the spec
 

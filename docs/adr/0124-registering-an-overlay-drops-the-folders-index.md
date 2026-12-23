@@ -3,6 +3,8 @@
 - Date of the decision: 2026-12-18
 - Decided by: creator (#27526, from Ting-Creator, a design ruling on #27523), for Ting 1.1.2. Written in by the
   designer, who chose the wording below where the ruling leaves it open; those choices are listed last.
+- Replaced by 0150 (2026-12-20) for Ting 1.2.0, where `project register` records nothing and no job is cancelled for
+  a registration; Ting 1.1.x still follows this record.
 
 ## What changed in the spec
 

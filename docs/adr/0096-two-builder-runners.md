@@ -4,6 +4,7 @@
 - Decided by: the designer, while Bob was away, on Orc-Ting's questions (#25913, made urgent in #25915 from Orc-Xiu
   #25914).
 - Amends: rule 10 as first written.
+- Replaced by 0123 (2026-12-17).
 
 ## What changed in the spec
 

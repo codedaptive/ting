@@ -3,6 +3,7 @@
 - Date of the decision: 2026-12-18
 - Decided by: the designer while Bob was away (#27780, on server's pinned-pass change for Ting 1.1.3). A reading of
   rule 13 made plain, written in at Kong's request (Orc-Ting, #27796).
+- Replaced by 0150 (2026-12-20) for Ting 1.2.0; Ting 1.1.x still follows this record.
 
 ## What changed in the spec
 

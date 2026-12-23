@@ -3,6 +3,7 @@
 - Date of the decision: 2026-12-11
 - Decided by: the designer, while Bob was away, on Orc-Ting's question (#25913) from sync's findings
   (`workcrews/sync/ledger/reports/sync-builder-throughput-findings.md`, creator #25908).
+- Replaced by 0150 (2026-12-20) for Ting 1.2.0; Ting 1.1.x still follows this record.
 
 ## What changed in the spec
 
