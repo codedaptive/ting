@@ -14,23 +14,14 @@ pub(super) fn csharp_project_files(
     ctx: &dyn ResolutionContext,
     memo: &ExactNameMemo,
 ) -> Vec<(String, Arc<FileText>)> {
-    let mut names: Vec<String> = if let Some(source) = ctx.file_source() {
-        let Some(root) = ctx.project_root() else {
-            return Vec::new();
-        };
-        let Ok(listing) = source.list_directory(&root.join(dir.unwrap_or(""))) else {
-            return Vec::new();
-        };
-        listing.entries.into_iter().map(|entry| entry.name).filter(|name| is_project_file(name)).collect()
-    } else {
-        let Some(listing) = ctx.project_root().and_then(|root| std::fs::read_dir(root.join(dir.unwrap_or(""))).ok()) else {
-            return Vec::new();
-        };
-        listing
-            .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
-            .filter(|name| is_project_file(name))
-            .collect()
+    let (Some(source), Some(root)) = (ctx.file_source(), ctx.project_root()) else {
+        return Vec::new();
     };
+    let Ok(listing) = source.list_directory(&root.join(dir.unwrap_or(""))) else {
+        return Vec::new();
+    };
+    let mut names: Vec<String> =
+        listing.entries.into_iter().map(|entry| entry.name).filter(|name| is_project_file(name)).collect();
     names.sort();
     names
         .into_iter()

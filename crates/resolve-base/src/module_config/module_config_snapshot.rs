@@ -1,11 +1,8 @@
 //! `module_config_snapshot`: the module-config files as the project holds them now.
 
-use std::cell::RefCell;
-use std::collections::BTreeSet;
-
 use super::config_file_digest;
 use super::parse_module_config_snapshot::parse_module_config_snapshot;
-use super::recording_context::RecordingContext;
+use super::record_reads::record_reads;
 use crate::cargo_manifest::read_cargo_crate_map;
 use crate::context::ResolutionContext;
 use crate::path_aliases::load_project_aliases;
@@ -27,13 +24,9 @@ const ROOT_FILES: [&str; 5] = ["tsconfig.json", "jsconfig.json", "tsconfig.base.
 /// only that way, since `resolved_module_config_snapshot` alone walks the Go modules. Each key's entry is
 /// `config_file_digest` of the file's path, its text and the project root, or `absent` when `ctx` cannot read it.
 pub fn module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str>) -> String {
-    let recording = RecordingContext {
-        inner: ctx,
-        read: RefCell::new(BTreeSet::new()),
-    };
-    // Only the files the loader reads matter here, not the aliases it returns.
-    load_project_aliases(&recording, "");
-    let mut files = recording.read.into_inner();
+    let mut files = record_reads(ctx, |recording| {
+        load_project_aliases(recording, "");
+    });
     files.extend(ROOT_FILES.iter().chain(&CPP_COMPILE_DB_FILES).map(|name| name.to_string()));
     files.extend(read_cargo_crate_map(ctx).into_iter().map(|(_, dir)| join_path(&dir, "Cargo.toml")));
     files.extend(parse_module_config_snapshot(previous).into_keys());

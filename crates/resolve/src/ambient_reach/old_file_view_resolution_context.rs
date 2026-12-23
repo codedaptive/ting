@@ -59,6 +59,10 @@ impl ResolutionContext for OldFileView<'_> {
         if path == self.path { self.has_old_state() } else { self.inner.is_indexed_file(path) }
     }
 
+    fn file_source(&self) -> Option<&dyn ::shared::FileSource> {
+        self.inner.file_source()
+    }
+
     fn read_file(&self, path: &str) -> Option<String> {
         if path == self.path { self.text.map(str::to_owned) } else { self.inner.read_file(path) }
     }

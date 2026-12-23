@@ -29,6 +29,8 @@ mod csharp_global_using_reach_tests;
 #[cfg(test)]
 mod dart_directive_reach_tests;
 #[cfg(test)]
+mod old_file_view_resolution_context_tests;
+#[cfg(test)]
 mod python_fixture_reach_tests;
 #[cfg(test)]
 mod python_write_reach_tests;

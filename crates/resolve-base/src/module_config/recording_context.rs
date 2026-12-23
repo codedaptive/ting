@@ -1,15 +1,16 @@
-use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use ::shared::{FileSource, Node};
 
+use super::recording_source::RecordingSource;
 use crate::context::ResolutionContext;
 
 pub(super) struct RecordingContext<'a> {
     pub(super) inner: &'a dyn ResolutionContext,
-    pub(super) read: RefCell<BTreeSet<String>>,
+    pub(super) read: Arc<Mutex<BTreeSet<String>>>,
+    pub(super) source: Option<RecordingSource<'a>>,
 }
 
 impl ResolutionContext for RecordingContext<'_> {
@@ -50,12 +51,12 @@ impl ResolutionContext for RecordingContext<'_> {
     }
 
     fn file_source(&self) -> Option<&dyn FileSource> {
-        self.inner.file_source()
+        self.source.as_ref().map(|source| source as &dyn FileSource)
     }
 
     fn read_file(&self, path: &str) -> Option<String> {
         let text = self.inner.read_file(path)?;
-        self.read.borrow_mut().insert(path.to_string());
+        self.read.lock().unwrap_or_else(PoisonError::into_inner).insert(path.to_string());
         Some(text)
     }
 
