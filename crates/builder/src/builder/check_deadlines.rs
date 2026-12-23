@@ -20,7 +20,10 @@ pub(super) fn check_deadlines(
     for (id, clock) in clocks {
         match deadline_verdict(clock, now_ms, grace) {
             DeadlineVerdict::Running => continue,
-            DeadlineVerdict::End => return Some(id.clone()),
+            DeadlineVerdict::End => {
+                clock.ended = true;
+                return Some(id.clone());
+            }
             DeadlineVerdict::Stop => {
                 clock.stopped_ms = Some(now_ms);
                 clock.stop = Some(stop_message(clock.kind, &clock.deadline));

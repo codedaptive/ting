@@ -272,18 +272,29 @@ fn zit_rebuild_cut_after_clear_leaves_layer_incomplete() {
         CREATE TRIGGER test_cut_before_build BEFORE INSERT ON project_metadata
         WHEN NEW.key = 'index_incomplete' AND EXISTS (SELECT 1 FROM test_cleared)
         BEGIN SELECT RAISE(FAIL, 'cut after clear'); END;").unwrap();
+    raw.execute("DELETE FROM project_metadata WHERE key = 'indexed_dirty_paths'", []).unwrap();
     drop(raw);
     let result = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
         true, &options(&vcs), &mut |_| {}, None);
     assert!(result.is_err());
     let raw = rusqlite::Connection::open(&path).unwrap();
     assert_eq!(raw.query_row("SELECT count(*) FROM test_cleared", [], |row| row.get::<_, i64>(0)).unwrap(), 1);
-    // An unpinned layer refuses its completion read; restore only the pin to inspect the surviving mark.
     raw.execute("INSERT INTO project_metadata (key, value, updated_at) VALUES ('base_content_revision', ?1, 1000)",
         [f.base.content_revision().unwrap().to_string()]).unwrap();
+    raw.execute("INSERT INTO project_metadata (key, value, updated_at) VALUES (?1, ?2, 1000)",
+        [::store::schema::BASE_CONTENT_EPOCH_KEY.to_string(),
+            f.base.metadata(::store::schema::CONTENT_EPOCH_KEY).unwrap().unwrap()]).unwrap();
     drop(raw);
     let layer = LayeredStore::open_reader(&path, f.base_reader()).unwrap();
     assert_eq!(layer.own_completion().unwrap(), ::store::IndexCompletion::Incomplete);
+    drop(layer);
+    let raw = rusqlite::Connection::open(&path).unwrap();
+    raw.execute_batch("DROP TRIGGER test_cut_before_build; DROP TRIGGER test_after_clear; DROP TABLE test_cleared;").unwrap();
+    drop(raw);
+    let (handle, result) = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
+        false, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.unwrap().success);
+    assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
 }
 
 #[test]
@@ -447,6 +458,13 @@ macro_rules! cancelled_catch_up_case {
                 };
                 let (handle, result) = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
                     $kind == "refresh", &options(&vcs), &mut progress, Some(&cancel)).unwrap();
+                if $kind == "refresh" {
+                    assert!(result.is_none());
+                    assert!(!cancel.load(Ordering::SeqCst));
+                    assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
+                    assert!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
+                    return;
+                }
                 assert!(result.unwrap().cancelled);
                 assert!(cancel.load(Ordering::SeqCst));
                 assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Incomplete);

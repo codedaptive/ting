@@ -161,7 +161,7 @@ fn rit_the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
     let mut held_during = false;
     let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
         held_during = read_writer_lock(&root, REBUILD_LOCK_FILE).is_some();
-        Err(ProjectIndexError { error: StoreError::ReadOnly, warnings: vec!["discard failed".into()] })
+        Err(ProjectIndexError { error: StoreError::ReadOnly, warnings: vec!["discard failed".into()] }.into())
     });
     assert!(matches!(built, Err(WatchSyncError::Failed(_))), "{built:?}");
     assert!(held_during, "the shared build runs with rebuild.pid taken");

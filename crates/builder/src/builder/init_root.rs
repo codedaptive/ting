@@ -32,7 +32,7 @@ pub(super) fn init_root(
         let overlay = project_layer_of(dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay);
         if overlay {
             let opening = super::await_layer_open::await_layer_open(shared, &key);
-            if !Store::needs_rebuild(&db) && super::layer_finished::layer_finished(dir, &root, key.folder.as_deref()) {
+            if !Store::needs_rebuild(&db) && super::layer_settled::layer_settled(dir, &root, key.folder.as_deref()) {
                 return Ok(InitAnswer::AlreadyInitialized { root: key.root });
             }
             opening?;

@@ -172,6 +172,8 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,
+        worker: None,
+        reservations: Arc::new(super::UnboundedReservations::default()),
     };
     Recorded { options, sent, jobs, logs }
 }

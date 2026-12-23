@@ -1,22 +1,19 @@
-// codechi:test rit
+// codechi:test zit
 //! Registration through a real builder holding a seeded worktree.
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use ::builder::registry::{layer_path, project_layer_of, register_project, registered_project_of, ProjectKind, RegisterOptions, PROJECT_FLAG_SEEDED};
-use ::builder::seed::{read_seed_nonce, seed_from_sibling, SEED_NONCE_KEY};
-use ::builder::{BuilderQueue, EnsureOutcome, SystemClock};
+use ::builder::registry::{project_layer_of, register_project, registered_project_of, ProjectKind, RegisterOptions, PROJECT_FLAG_SEEDED};
+use ::builder::seed::{read_seed_nonce, seed_from_sibling};
+use ::builder::EnsureOutcome;
 use ::builder_process::BuilderClient;
-use ::host_lock::writer::{read_writer_lock, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::store::location::database_path;
-use ::store::{LayeredStore, Store};
-use ::watch_sync::WatchSyncError;
+use ::store::Store;
 
-use crate::builder_process_support::{builder_log, client_options, force_kill, job_ended_ok, queue_lease_free, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
-use crate::support::{git, snapshot, temp_tree, write, TempTree};
+use crate::builder_process_support::{builder_log, client_options, force_kill, job_ended_ok, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
+use crate::support::{git, temp_tree, write, TempTree};
 use crate::test_client::TestClient;
 
 struct Fixture {
@@ -24,7 +21,6 @@ struct Fixture {
     state: PathBuf,
     base: PathBuf,
     root: PathBuf,
-    nonce: String,
 }
 
 impl Fixture {
@@ -50,7 +46,7 @@ impl Fixture {
         }).unwrap();
         assert_ne!(registered_project_of(&state, &root).unwrap().flags & PROJECT_FLAG_SEEDED, 0);
         assert_eq!(read_seed_nonce(&root, None).as_deref(), Some(nonce.as_str()));
-        Self { tree, state, base, root, nonce }
+        Self { tree, state, base, root }
     }
 
     fn client(&self, gate: Option<&Path>) -> TestClient {
@@ -64,11 +60,6 @@ impl Fixture {
 
     fn root(&self) -> &str { self.root.to_str().unwrap() }
     fn base(&self) -> &str { self.base.to_str().unwrap() }
-
-    fn overlay(&self) -> Store {
-        let base = Store::open_reader(&database_path(&self.base)).unwrap();
-        LayeredStore::open_reader(&database_path(&self.root), Box::new(base)).unwrap().into_store()
-    }
 }
 
 // The request and caught_up have no reply timeout. Kill the builder if either stops answering.
@@ -91,14 +82,6 @@ fn held(client: &BuilderClient, f: &Fixture) -> Sender<()> {
     guard
 }
 
-fn register_overlay_built(client: &BuilderClient, f: &Fixture) -> ::builder::registry::RegisteredProject {
-    let before = builder_log(&f.state).len();
-    let record = client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
-    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
-        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
-    record
-}
-
 fn ready(client: &BuilderClient, root: &str) {
     let deadline = Instant::now() + LIMIT;
     loop {
@@ -111,96 +94,66 @@ fn ready(client: &BuilderClient, root: &str) {
     }
 }
 
-#[test]
-fn zit_register_over_a_held_seeded_root_drops_its_index_and_builds_the_overlay() {
-    let f = Fixture::new("register-request-overlay");
-    write(&f.root, "a.rs", "pub fn worktree_marker() {}\n");
-    let guard = f.client(None);
-    let client = guard.client.as_ref().unwrap();
-    let _hang = held(client, &f);
-    let record = register_overlay_built(client, &f);
-    assert_eq!(record.root, f.root());
-    assert_eq!(record, registered_project_of(&f.state, &f.root).unwrap());
-    let layer = project_layer_of(&f.state, &f.root).unwrap();
-    assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Overlay, f.base()));
-    assert_eq!(writer_pid(&f.root), client.pid());
-    let overlay = f.overlay();
-    assert!(!overlay.nodes_by_name("worktree_marker").unwrap().is_empty());
-    // Through the overlay's merged view: the dropped index's seed nonce is gone. read_seed_nonce cannot show it, since
-    // its plain reader refuses an overlay (OverlayNeedsBase) and it answers None.
-    assert_ne!(overlay.metadata(SEED_NONCE_KEY).unwrap().as_deref(), Some(f.nonce.as_str()));
-    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Ready { root: f.root().into() });
-}
-
-macro_rules! refusal_case {
-    ($name:ident, $scenario:literal) => {
+macro_rules! register_case {
+    ($name:ident, $kind:ident) => {
         mod $name {
             use super::*;
+
             #[test]
-            fn zit_a_refused_register_comes_back_with_the_registry_reason() {
-                let f = Fixture::new(concat!("register-refusal-", $scenario));
-                let guard = f.client(None);
+            fn zit_register_records_nothing_and_stops_nothing() {
+                let f = Fixture::new(stringify!($name));
+                let gate = f.tree.root.join("release-cold-build");
+                let guard = f.client(Some(&gate));
                 let client = guard.client.as_ref().unwrap();
-                let _hang = held(client, &f);
-                let missing = f.tree.root.join("missing");
-                let other = f.tree.root.join("other");
-                let (base, kind, expected) = if $scenario == "missing" {
-                    (missing.to_str().unwrap(), ProjectKind::Overlay, "does not exist".to_owned())
-                } else {
-                    register_overlay_built(client, &f);
-                    if $scenario == "base" {
-                        git(&f.base, &["worktree", "add", "-q", "--detach", other.to_str().unwrap(), "HEAD"]);
-                    }
-                    (if $scenario == "base" { other.to_str().unwrap() } else { f.base() },
-                     if $scenario == "kind" { ProjectKind::Index } else { ProjectKind::Overlay },
-                     format!("{} is registered as an overlay over {}", f.root(), f.base()))
-                };
-                let layer_file = layer_path(&f.state, f.root());
-                let layer_before = std::fs::read(&layer_file).ok();
-                let before = if layer_before.is_some() { snapshot(&f.overlay()) }
-                    else { snapshot(&Store::open_reader(&database_path(&f.root)).unwrap()) };
-                let nonce_before = read_seed_nonce(&f.root, None);
-                let err = client.register(f.root(), base, kind).unwrap_err();
-                match err {
-                    WatchSyncError::Failed(message) => assert!(message.contains(&expected), "{message}"),
-                    other => panic!("expected registry refusal, got {other:?}"),
-                }
-                assert_eq!(std::fs::read(layer_file).ok(), layer_before);
-                let after = if layer_before.is_some() { snapshot(&f.overlay()) }
-                    else { snapshot(&Store::open_reader(&database_path(&f.root)).unwrap()) };
-                assert_eq!(after, before);
-                assert_eq!(read_seed_nonce(&f.root, None), nonce_before);
+                let _hang = hang_guard(client.pid().unwrap());
+                let _held = held(client, &f);
+                assert!(project_layer_of(&f.state, &f.root).is_none());
+                assert!(database_path(&f.root).exists());
+                let before = registered_project_of(&f.state, &f.root);
+                assert!(before.is_some());
+                let log_start = builder_log(&f.state).len();
+
+                let (started, answer, layer, record, drops, build) = std::thread::scope(|scope| {
+                    let build = scope.spawn(|| client.index_in(f.root(), None, false));
+                    let started = wait_until(|| builder_log(&f.state)[log_start..].iter().any(|line|
+                        line.ends_with(&format!(" job start cold-build {}", f.root()))));
+                    let (send, receive) = mpsc::channel();
+                    let root = f.root();
+                    let base = f.base();
+                    scope.spawn(move || { let _ = send.send(client.register(root, base, ProjectKind::$kind)); });
+                    let answer = receive.recv_timeout(LIMIT);
+                    let layer = project_layer_of(&f.state, &f.root);
+                    let record = registered_project_of(&f.state, &f.root);
+                    let drops = std::fs::read_dir(f.state.join("project-layers")).ok().into_iter().flatten()
+                        .map(|entry| entry.unwrap().path())
+                        .filter(|path| path.extension().is_some_and(|ext| ext == "drop-index"))
+                        .collect::<Vec<_>>();
+                    std::fs::write(&gate, "").unwrap();
+                    (started, answer, layer, record, drops, build.join().unwrap())
+                });
+                assert!(started, "{:?}", builder_log(&f.state));
+                assert_eq!(answer.unwrap().unwrap().root, f.root());
+                assert!(layer.is_none(), "unexpected layer: {layer:?}");
+                assert_eq!(record, before);
+                assert!(drops.is_empty(), "unexpected drop-index files: {drops:?}");
+                let build = build.unwrap();
+                assert!(build.success, "{build:?}");
+                assert!(wait_until(|| job_ended_ok(&f.state, "cold-build", f.root())), "{:?}", builder_log(&f.state));
+                client.stop();
+                let lines = builder_log(&f.state);
+                assert!(!lines[log_start..].iter().any(|line|
+                    line.ends_with(&format!(" job start open {}", f.root()))), "{lines:?}");
+                assert!(project_layer_of(&f.state, &f.root).is_none());
+                assert_eq!(registered_project_of(&f.state, &f.root), before);
+                assert!(std::fs::read_dir(f.state.join("project-layers")).ok().into_iter().flatten()
+                    .all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "drop-index")));
+                assert!(database_path(&f.root).exists());
             }
         }
     };
 }
-refusal_case!(missing_base, "missing");
-refusal_case!(another_kind, "kind");
-refusal_case!(another_base, "base");
-
-#[test]
-fn zit_an_index_layer_over_a_seeded_copy_cold_builds_and_answers() {
-    let f = Fixture::new("register-request-index");
-    write(&f.root, "a.rs", "pub fn cold_build_marker() {}\n");
-    let gate = f.tree.root.join("release-cold-build");
-    let guard = f.client(Some(&gate));
-    let client = guard.client.as_ref().unwrap();
-    let _hang = held(client, &f);
-    let record = client.register(f.root(), f.base(), ProjectKind::Index).unwrap();
-    assert_eq!(record.root, f.root());
-    let layer = project_layer_of(&f.state, &f.root).unwrap();
-    assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Index, f.base()));
-    assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
-        line.ends_with(&format!(" job start cold-build {}", f.root())))), "{:?}", builder_log(&f.state));
-    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
-    std::fs::write(&gate, "").unwrap();
-    ready(client, f.root());
-    client.caught_up(f.root());
-    assert!(wait_until(|| job_ended_ok(&f.state, "cold-build", f.root())), "{:?}", builder_log(&f.state));
-    assert_ne!(read_seed_nonce(&f.root, None).as_deref(), Some(f.nonce.as_str()));
-    let index = Store::open_reader(&database_path(&f.root)).unwrap();
-    assert!(!index.nodes_by_name("cold_build_marker").unwrap().is_empty());
-}
+register_case!(overlay, Overlay);
+register_case!(index, Index);
 
 macro_rules! nested_index_layer_case {
     ($name:ident, $auto_seed:expr, $kind:ident, $under_overlay:expr) => {
@@ -299,31 +252,3 @@ nested_index_layer_case!(zit_an_index_layer_nested_seed_on, true, Index, false);
 nested_index_layer_case!(zit_an_index_layer_nested_under_overlay_seed_on, true, Index, true);
 nested_index_layer_case!(zit_an_overlay_layer_nested_seed_off, false, Overlay, false);
 
-#[test]
-fn zit_index_registration_with_auto_seed_disabled_leaves_no_build_or_locks() {
-    let f = Fixture::new("register-request-index-no-seed");
-    let mut options = client_options(&f.state, Duration::from_secs(20));
-    options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
-    options.envs.push(("CCTING_NO_AUTO_SEED".into(), "1".into()));
-    let guard = TestClient::start(options);
-    let client = guard.client.as_ref().unwrap();
-    let _hang = held(client, &f);
-    let before = builder_log(&f.state).len();
-
-    let record = client.register(f.root(), f.base(), ProjectKind::Index).unwrap();
-    assert_eq!(record.root, f.root());
-    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
-        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
-    assert!(!database_path(&f.root).exists());
-    assert_eq!(read_writer_lock(&f.root, REBUILD_LOCK_FILE), None);
-    assert_eq!(read_writer_lock(&f.root, WRITER_LOCK_FILE), None);
-    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
-    let lines = builder_log(&f.state);
-    assert!(!lines[before..].iter().any(|line| line.contains(&format!(" job start cold-build {}", f.root()))));
-    assert_eq!(lines[before..].iter().filter(|line| line.contains(&format!(" job start open {}", f.root()))).count(), 1);
-
-    client.stop();
-    assert!(wait_until(|| queue_lease_free(&f.state)), "{:?}", builder_log(&f.state));
-    let queue = BuilderQueue::open(&f.state, Arc::new(SystemClock)).unwrap().state();
-    assert!(queue.waiting.iter().chain(queue.running.iter()).all(|job| job.root != f.root()));
-}

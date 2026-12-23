@@ -37,6 +37,7 @@ pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: b
     }
     let Some(hold) = state.hold_mut(key, generation) else { return true };
     let (watch, store, owner) = (hold.watch.take(), hold.store.take(), std::mem::replace(&mut hold.owner, false));
+    drop(hold.lineage.take());
     let search = hold.search.take();
     drop(state);
     if let Some(watch) = watch {

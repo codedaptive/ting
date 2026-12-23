@@ -2,20 +2,21 @@
 mod integration {
     use super::super::builder_test_support::{indexed_repo, repo};
     use super::super::layer_finished::layer_finished;
-    use crate::registry::{drop_marker, register_project, ProjectKind, RegisterOptions};
+    use super::super::layer_settled::layer_settled;
+    use crate::registry::{register_project, ProjectKind, RegisterOptions};
     use ::repo_state::git::temp_dir;
-    use ::store::{location::database_path, LayeredStore, Store};
+    use ::store::{location::database_path, LayeredStore, MetadataWrites, Store};
 
     #[test]
-    fn layer_finished_requires_a_record_and_database_without_a_pending_drop() {
+    fn layer_finished_requires_a_record_and_database() {
         let state = temp_dir("layer-finished-state");
-        for (name, finished) in [
-            ("no-record", false),
-            ("marker", false),
-            ("missing", false),
-            ("unbuilt", false),
-            ("built", true),
-            ("incomplete-base", true),
+        for (name, finished, settled) in [
+            ("no-record", false, false),
+            ("missing", false, false),
+            ("unbuilt", false, false),
+            ("built", true, true),
+            ("marked-after-finish", true, false),
+            ("incomplete-base", true, true),
         ] {
             let base = indexed_repo("layer-finished-base");
             let writer = Store::open_writer(&database_path(&base)).unwrap();
@@ -35,14 +36,15 @@ mod integration {
                 if name != "unbuilt" {
                     layer.finish_index_job(&Default::default(), &[(::index::INDEXED_AT_COMMIT_KEY, "abc")], 1).unwrap();
                 }
+                if name == "marked-after-finish" {
+                    layer.set_metadata(::index::overlay::OVERLAY_BUILD_KEY, "1", 2).unwrap();
+                }
             }
             if name == "incomplete-base" {
                 writer.begin_index_job(2).unwrap();
             }
-            if name == "marker" {
-                std::fs::write(drop_marker(&state, &root), "").unwrap();
-            }
             assert_eq!(layer_finished(&state, &root, None), finished, "{name}");
+            assert_eq!(layer_settled(&state, &root, None), settled, "{name}");
         }
     }
 }

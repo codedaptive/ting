@@ -5,36 +5,43 @@ mod integration {
     use super::super::hold_key::HoldKey;
     use super::super::hold_phase::HoldPhase;
     use super::super::queue_layer_builds_at_start::queue_layer_builds_at_start;
-    use crate::registry::{drop_marker, register_project, ProjectKind, RegisterOptions};
+    use crate::registry::{register_project, ProjectKind, RegisterOptions};
     use crate::JobKind;
-    use ::store::{location::database_path, LayeredStore, Store};
+    use ::store::{location::database_path, LayeredStore, MetadataWrites, Store};
 
     #[test]
     fn startup_queues_only_missing_layer_builds() {
         let base = indexed_repo("startup-base");
-        for (name, folder, count) in [
-            ("missing", None, 1),
-            ("built", None, 0),
-            ("old-format", None, 0),
-            ("waiting", None, 1),
-            ("marked", Some("cg-alt"), 1),
-            ("held", None, 0),
-            ("stopping", None, 0),
+        Store::open_writer(&database_path(&base))
+            .unwrap()
+            .set_metadata(::index::INDEXED_AT_COMMIT_KEY, "abc", 1)
+            .unwrap();
+        for (name, count) in [
+            ("missing", 1),
+            ("built", 0),
+            ("marked-after-finish", 1),
+            ("old-format", 0),
+            ("waiting", 1),
+            ("held", 0),
+            ("stopping", 0),
         ] {
             let (shared, _recorded) = idle_shared(name);
             let dir = &shared.options.state_dir;
             let root = repo(name);
-            let key = HoldKey::of(&root, folder);
+            let key = HoldKey::of(&root, None);
             let opts = RegisterOptions {
                 kind: Some(ProjectKind::Overlay),
                 base: Some(base.to_string_lossy().into_owned()),
                 ..Default::default()
             };
             register_project(dir, &root, &opts).unwrap();
-            if matches!(name, "built" | "old-format") {
+            if matches!(name, "built" | "old-format" | "marked-after-finish") {
                 let reader = Store::open_reader(&database_path(&base)).unwrap();
                 let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
                 layer.finish_index_job(&Default::default(), &[], 1).unwrap();
+                if name == "marked-after-finish" {
+                    layer.set_metadata(::index::overlay::OVERLAY_BUILD_KEY, "1", 2).unwrap();
+                }
             }
             if name == "old-format" {
                 assert_eq!(
@@ -50,9 +57,6 @@ mod integration {
             }
             if name == "waiting" {
                 shared.lock().queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
-            }
-            if let Some(folder) = folder {
-                std::fs::write(drop_marker(dir, &root), folder).unwrap();
             }
             if name == "held" {
                 shared.lock().holds.insert(key.clone(), Hold::opening(7));

@@ -6,6 +6,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
 use super::build_outcome::build_outcome;
+use super::job_cold_reservation::JobColdReservation;
 use super::job_start::JobStart;
 use super::panic_message::panic_message;
 use super::progress_thinning::ProgressThinning;
@@ -16,13 +17,12 @@ use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::shared::git::{canonical_path, default_vcs};
 use ::store::location::database_path_in;
-use ::index::COLD_BUILD_FILES_PER_BATCH;
+use ::index::ColdReservations;
 use ::index::IndexOptions;
 use ::index::IndexProgress;
 use ::index::IndexResult;
-use ::index::ProjectIndexError;
+use super::build_failure::BuildFailure;
 use ::watch_sync::WatchSyncError;
-use ::watcher::project_index::project_scan_config_in;
 
 const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -38,7 +38,7 @@ pub(super) fn run_cold_build<W, F>(
 where
     W: FnOnce(),
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
-        -> Result<IndexResult, ProjectIndexError>,
+        -> Result<IndexResult, BuildFailure>,
 {
     match try_acquire_writer_lock_in(root, folder, "cold-build", REBUILD_LOCK_FILE) {
         Ok(WriterAcquire::Acquired { .. }) => {}
@@ -60,11 +60,10 @@ where
     }
     let db_path = database_path_in(root, index_folder(folder).as_deref());
     let vcs = default_vcs();
+    let reservation = JobColdReservation { book: &shared.cold_reservations, id };
     let options = IndexOptions {
-        files_per_batch: COLD_BUILD_FILES_PER_BATCH,
-        scan: folder.map(|name| project_scan_config_in(root, name)),
-        git: Some(&vcs),
-        ..IndexOptions::default()
+        cold_reservations: Some(&reservation),
+        ..super::cold_build_options(root, folder, &vcs)
     };
     let explicit = explicit.then_some(id);
     let mut thinning = ProgressThinning::default();
@@ -92,6 +91,7 @@ where
         Ok::<_, WatchSyncError>(ControlFlow::Continue(built))
     });
     let outcome = catch_unwind(composed);
+    reservation.release();
     if acquired {
         release_writer_lock_in(root, folder, ::host_lock::writer::WRITER_LOCK_FILE);
     }
@@ -124,5 +124,5 @@ where
             state.builds.insert(id.to_string(), result.clone());
         }
     }
-    build_outcome(built.map_err(|error| error.error)).map(|()| None)
+    build_outcome(built).map(|()| None)
 }

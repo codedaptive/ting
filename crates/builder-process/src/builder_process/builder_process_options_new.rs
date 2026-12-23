@@ -44,11 +44,12 @@ impl BuilderProcessOptions {
                 cold_build_deadline: deadline("CCTING_COLD_BUILD_DEADLINE_MS", defaults.cold_build_deadline),
                 catch_up_deadline: deadline("CCTING_CATCH_UP_DEADLINE_MS", defaults.catch_up_deadline),
                 sync_deadline: deadline("CCTING_SYNC_DEADLINE_MS", defaults.sync_deadline),
-                deadline_grace: exit_grace,
                 ..defaults
             },
             clock: Arc::new(SystemClock),
             housekeeping: None,
+            worker: None,
+            reservations: Arc::new(::builder::UnboundedReservations::default()),
             env: Arc::new(|name: &str| std::env::var(name).ok()),
             home: real_home(),
         };

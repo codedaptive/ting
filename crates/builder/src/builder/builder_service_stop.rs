@@ -28,6 +28,9 @@ impl BuilderService {
         while !state.runner_done && Instant::now() < deadline {
             state = self.shared.wait(state, deadline.saturating_duration_since(Instant::now()));
         }
+        for kill in state.workers.values() {
+            kill();
+        }
         let teardown_deadline = Instant::now() + HOLD_TEARDOWN;
         let running = state.queue.state().running;
         cut_short_faults(&running, &state.job_clocks, self.shared.options.clock.now_ms(), &*self.shared.options.fault_log);
@@ -40,7 +43,10 @@ impl BuilderService {
             .collect();
         let keys: Vec<HoldKey> = state.holds.keys().filter(|key| !busy.contains(key)).cloned().collect();
 
-        let watches: Vec<_> = state.holds.values_mut().filter_map(|hold| hold.watch.take()).collect();
+        let watches: Vec<_> = state.holds.values_mut().filter_map(|hold| {
+            drop(hold.lineage.take());
+            hold.watch.take()
+        }).collect();
         let runner_done = state.runner_done;
         let runner_threads = std::mem::take(&mut state.runner_threads);
         drop(state);

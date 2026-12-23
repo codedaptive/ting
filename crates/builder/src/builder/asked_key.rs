@@ -9,6 +9,7 @@ pub(super) fn asked_key(
     match request {
         BuilderRequest::Ensure { project_path, folder, .. } => Some(key_near(project_path, folder.as_deref())),
         BuilderRequest::Sync { root, folder, .. }
+        | BuilderRequest::CheckFreshness { root, folder, .. }
         | BuilderRequest::SyncPaths { root, folder, .. }
         | BuilderRequest::CatchUpLayer { root, folder, .. }
         | BuilderRequest::Init { root, folder, .. }

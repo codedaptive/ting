@@ -1,20 +1,22 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
+use ::shared::stop_requested;
 
 use super::base_changed_paths::base_changed_paths;
 use super::disk_content_hash::disk_content_hash;
 use super::files_still_to_do::files_still_to_do;
-use super::folder_is_sparse::folder_is_sparse;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::layer_base_from::layer_base_from;
 use super::layer_candidates::layer_candidates;
 use super::layer_count_changes::layer_count_changes;
+use super::layer_finish_due::layer_finish_due;
 use super::layer_path_after::layer_path_after;
 use super::overlay_error::OverlayError;
 use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
+use super::read_sparse_membership::read_sparse_membership;
 use super::refresh_layer::refresh_layer;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
@@ -44,7 +46,7 @@ pub(super) fn sync_overlay(
     resume: bool,
 ) -> Result<SyncResult, OverlayError> {
     let digest = scope_digest(vcs, folder);
-    let holds = |path: &str| folder.join(path).symlink_metadata().is_ok();
+    let on_disk = |path: &str| folder.join(path).symlink_metadata().is_ok();
     let scan = ::watcher::project_index::project_scan_config(folder, options.scan.as_ref());
     let ((walked, stats), (scope, snapshot)) = run_beside(
         || {
@@ -53,17 +55,17 @@ pub(super) fn sync_overlay(
                 scan_directory_with_options(folder, &scan, None, Some(&mut stats)).into_iter().collect();
             (walked, stats)
         },
-        || run_beside(|| build_scope_ignore(folder, &scan, None), || overlay_snapshot(vcs, folder, base, &holds)),
+        || run_beside(|| build_scope_ignore(folder, &scan, None), || overlay_snapshot(vcs, folder, base, &on_disk)),
     );
     let (changes, head, checkpoint) = snapshot.map_err(OverlayError::Vcs)?;
     let recorded = indexed_dirty_paths(handle, &base.0)
         .map_err(OverlayError::Store)?
         .unwrap_or_default();
     let held_paths = read_held_paths(handle, folder);
-    let held = held_or_recorded(recorded, &held_paths, &holds);
-    let sparseness = folder_is_sparse(vcs, folder);
-    let scoped = scope_changes(handle, &walked, &holds).map_err(OverlayError::Store)?;
-    let mut changes = layer_candidates(changes, held, scoped, sparseness, &holds);
+    let held = held_or_recorded(recorded, &held_paths, &on_disk);
+    let membership = read_sparse_membership(vcs, folder);
+    let scoped = scope_changes(handle, &walked, &on_disk).map_err(OverlayError::Store)?;
+    let mut changes = layer_candidates(changes, held, scoped, &membership, &on_disk);
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
     let returning = take_returning(
         &mut changes,
@@ -106,7 +108,7 @@ pub(super) fn sync_overlay(
         base,
     )
     .map_err(OverlayError::Vcs)?;
-    let result = sync_paths(
+    let mut result = sync_paths(
         folder,
         handle,
         &changes,
@@ -117,18 +119,23 @@ pub(super) fn sync_overlay(
         cancel,
     )
     .map_err(OverlayError::Store)?;
-    if result.success && !result.cancelled {
+    if layer_finish_due(&result, cancel) {
         let base_changed: BTreeSet<String> = base_changed.into_iter().chain(returning).collect();
-        refresh_layer(
+        if refresh_layer(
             handle,
             folder,
             stamp,
             &base_changed,
             &|p| layer_path_after(vcs, folder, base, p),
             &|| Ok(()),
+            &|| stop_requested(cancel),
         )
-        .map_err(OverlayError::Store)?;
-        let (counts, removed) = layer_count_changes(sparseness, &stats);
+        .map_err(OverlayError::Store)?
+        {
+            result.mark_cancelled();
+            return Ok(result);
+        }
+        let (counts, removed) = layer_count_changes(membership.sparseness, &stats);
         let mut metadata = vec![
             (OVERLAY_BUILD_KEY, ""),
             (LAYER_BASE_COMMIT_KEY, base.0.as_str()),
@@ -140,6 +147,8 @@ pub(super) fn sync_overlay(
         handle
             .finish_index_job_removing(&StoreBatch::default(), &metadata, removed, stamp)
             .map_err(OverlayError::Store)?;
+    } else if result.success {
+        result.mark_cancelled();
     }
     Ok(result)
 }

@@ -1,6 +1,12 @@
+mod absent_own_rows;
+#[cfg(test)]
+mod absent_own_rows_tests;
 mod apply_sparse_rule;
 #[cfg(test)]
 mod apply_sparse_rule_tests;
+mod base_chain;
+#[cfg(test)]
+mod base_chain_tests;
 mod base_changed_paths;
 #[cfg(test)]
 mod base_changed_paths_tests;
@@ -34,19 +40,34 @@ mod held_edges_to_reopen_tests;
 mod held_or_recorded;
 #[cfg(test)]
 mod held_or_recorded_tests;
+mod layer_base_chain_key;
 mod layer_base_commit_key;
 mod layer_base_from;
 #[cfg(test)]
 mod layer_base_from_tests;
+mod layer_base_moved;
+#[cfg(test)]
+mod layer_base_moved_tests;
+mod layer_commit_moved;
+#[cfg(test)]
+mod layer_commit_moved_tests;
 mod layer_candidates;
 #[cfg(test)]
 mod layer_candidates_tests;
 mod layer_count_changes;
 #[cfg(test)]
 mod layer_count_changes_tests;
+mod layer_finish_due;
+#[cfg(test)]
+mod layer_finish_due_tests;
+mod layer_currency_over;
+mod layer_has_finished_job;
 mod layer_path_after;
 #[cfg(test)]
 mod layer_path_after_tests;
+mod left_out_returning;
+#[cfg(test)]
+mod left_out_returning_tests;
 mod named_path_changes;
 #[cfg(test)]
 mod named_path_changes_tests;
@@ -64,10 +85,17 @@ mod plan_base_move;
 #[cfg(test)]
 mod plan_base_move_tests;
 mod read_held_paths;
+mod read_sparse_membership;
+#[cfg(test)]
+mod read_sparse_membership_tests;
+mod record_base_chain;
+mod record_commit_only_move;
+mod record_required_chain;
 mod refresh_layer;
 mod reopen_held_edges;
 #[cfg(test)]
 mod reopen_held_edges_tests;
+mod required_chain_key;
 mod return_to_base;
 mod returning_paths;
 mod run_beside;
@@ -78,6 +106,9 @@ mod returning_paths_tests;
 mod scope_changes;
 #[cfg(test)]
 mod scope_changes_tests;
+mod sparse_membership;
+#[cfg(test)]
+mod sparse_membership_tests;
 mod sync_base;
 mod sync_current_overlay;
 mod sync_overlay;
@@ -88,6 +119,7 @@ mod union_paths;
 #[cfg(test)]
 mod union_paths_tests;
 mod write_fold_mark;
+pub(crate) use base_chain::base_chain;
 pub use base_claim::base_claim;
 pub use build_overlay::build_overlay;
 pub use catch_up_overlay::catch_up_overlay;
@@ -96,10 +128,15 @@ pub use finish_overlay::finish_overlay;
 pub use fold_in::fold_in;
 pub use fold_in_key::FOLD_IN_KEY;
 pub use ::repo_state::LAYER_SCOPE_DIGEST_KEY;
+pub(crate) use layer_base_moved::layer_base_moved;
+pub(crate) use layer_commit_moved::layer_commit_moved;
+pub use layer_currency_over::layer_currency_over;
+pub use layer_has_finished_job::layer_has_finished_job;
 pub use overlay_build_key::OVERLAY_BUILD_KEY;
 pub use overlay_changes::overlay_changes;
 pub use overlay_currency::OverlayCurrency;
 pub use overlay_currency_of::overlay_currency_of;
 pub use overlay_error::OverlayError;
+pub use required_chain_key::REQUIRED_CHAIN_KEY;
 pub use sync_base::sync_base;
 pub use sync_current_overlay::sync_current_overlay;

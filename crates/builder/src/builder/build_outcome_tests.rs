@@ -21,7 +21,7 @@ fn a_build_that_is_not_a_success_is_a_failed_build_that_says_why() {
         Err(WatchSyncError::Failed("the cold build failed: it did not run to the end".into()))
     );
     assert_eq!(
-        build_outcome(Err(StoreError::ReadOnly)),
+        build_outcome(Err(::index::ProjectIndexError { error: StoreError::ReadOnly, warnings: vec![] }.into())),
         Err(WatchSyncError::Failed(
             "the cold build failed: the index was opened for reading; writes need the builder".into()
         ))

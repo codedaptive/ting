@@ -1,7 +1,3 @@
-//! The project registry (the fork's `worktree-lifecycle/project-registry.ts`): one record per registered root,
-//! under `<state dir>/projects/`, so a later teardown can find it and reclaim only its index; a root registered over
-//! a base also has a layer record under `<state dir>/project-layers/`.
-
 mod copy_in_applies;
 mod create_private_dir;
 mod invalid_input;
@@ -9,7 +5,6 @@ mod is_absent;
 mod is_stale_record_lock;
 mod judge_root;
 mod judged_worktree;
-mod drop_marker;
 mod layer_path;
 mod layers_dir;
 mod list_project_layers;
@@ -32,7 +27,6 @@ mod record_lock_wait;
 mod record_path;
 mod record_settlement;
 mod register_options;
-mod register_over_deferred;
 mod register_project;
 mod register_project_over;
 mod register_project_over_with;
@@ -58,8 +52,6 @@ mod write_record;
 pub use copy_in_applies::copy_in_applies;
 pub use is_stale_record_lock::is_stale_record_lock;
 pub use judge_root::judge_root;
-pub(crate) use create_private_dir::create_private_dir;
-pub(crate) use drop_marker::drop_marker;
 pub use layer_path::layer_path;
 pub(crate) use layers_dir::layers_dir;
 pub(crate) use list_project_layers::list_project_layers;
@@ -76,7 +68,6 @@ pub use project_layer_of::project_layer_of;
 pub use record_path::record_path;
 pub use record_settlement::RecordSettlement;
 pub use register_options::RegisterOptions;
-pub use register_over_deferred::register_over_deferred;
 pub use register_project::register_project;
 pub use register_project_over::register_project_over;
 pub(crate) use register_project_over_with::register_project_over_with;
@@ -101,8 +92,6 @@ mod invalid_input_tests;
 mod is_absent_tests;
 #[cfg(test)]
 mod is_stale_record_lock_tests;
-#[cfg(test)]
-mod drop_marker_tests;
 #[cfg(test)]
 mod layer_path_tests;
 #[cfg(test)]

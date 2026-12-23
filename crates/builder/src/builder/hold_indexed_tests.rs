@@ -41,7 +41,8 @@ mod integration {
             }
             if name == "overlay-catch-up" {
                 let store = ::store::Store::open_writer(&database_path_in(&base, key.folder.as_deref())).unwrap();
-                ::store::LayeredStore::create(&database_path_in(&root, key.folder.as_deref()), Box::new(store)).unwrap();
+                let layer = ::store::LayeredStore::create(&database_path_in(&root, key.folder.as_deref()), Box::new(store)).unwrap();
+                layer.finish_index_job(&Default::default(), &[], 1).unwrap();
             } else if file {
                 let db = database_path_in(&root, key.folder.as_deref());
                 std::fs::create_dir_all(db.parent().unwrap()).unwrap();

@@ -11,6 +11,6 @@ impl BuilderClient {
         folder: Option<&str>,
         deadline: Instant,
     ) -> Result<QueuePlace, WatchSyncError> {
-        self.queue_place_asked(root, folder, false, deadline)
+        self.queue_place_asked(root, folder, false, deadline.saturating_duration_since(Instant::now()))
     }
 }

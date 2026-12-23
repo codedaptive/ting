@@ -1,50 +1,17 @@
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Condvar, Mutex};
-use std::time::Duration;
 
+use super::cold_reservation_book::ColdReservationBook;
 use super::service_state::ServiceState;
-use super::state_guard::StateGuard;
 use super::status_view::StatusView;
-use super::{format_job_line, BuilderServiceOptions, JobEvent};
+use super::BuilderServiceOptions;
 
 pub(super) struct ServiceShared {
+    pub(super) cold_reservations: ColdReservationBook,
     pub(super) options: BuilderServiceOptions,
     pub(super) state: Mutex<ServiceState>,
     pub(super) status: Mutex<Arc<StatusView>>,
     pub(super) place_sends: Mutex<()>,
+    pub(super) gate_named: AtomicBool,
     pub(super) changed: Condvar,
-}
-
-impl ServiceShared {
-    pub(super) fn new(options: BuilderServiceOptions, state: ServiceState) -> ServiceShared {
-        ServiceShared {
-            options,
-            status: Mutex::new(Arc::new(StatusView::new(&state))),
-            state: Mutex::new(state),
-            place_sends: Mutex::new(()),
-            changed: Condvar::new(),
-        }
-    }
-
-    pub(super) fn lock(&self) -> StateGuard<'_> {
-        StateGuard::new(self, self.state.lock().unwrap_or_else(|e| e.into_inner()))
-    }
-
-    pub(super) fn wait<'a>(&self, mut guard: StateGuard<'a>, timeout: Duration) -> StateGuard<'a> {
-        guard.with_unlocked(|inner| self.changed.wait_timeout(inner, timeout).unwrap_or_else(|e| e.into_inner()));
-        guard
-    }
-
-    pub(super) fn notify(&self) {
-        self.changed.notify_all();
-    }
-
-    /// One diagnostic line.
-    pub(super) fn log(&self, line: &str) {
-        (self.options.log)(line);
-    }
-
-    /// One `builder.log` line for `event`, stamped by the service's clock.
-    pub(super) fn job_line(&self, event: &JobEvent) {
-        (self.options.job_log)(&format_job_line(event, self.options.clock.now_ms()));
-    }
 }

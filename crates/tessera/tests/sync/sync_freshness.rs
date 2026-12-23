@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use ::index::overlay::{catch_up_overlay, fold_in, FOLD_IN_KEY, OVERLAY_BUILD_KEY};
+use ::index::overlay::{catch_up_overlay, fold_in, sync_current_overlay, FOLD_IN_KEY, OVERLAY_BUILD_KEY};
 use ::index::project_index::sync_project_with_store;
 use ::index::{build_project_index, sync_project_index, IndexOptions, IndexPhase, IndexProgress, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use ::repo_state::GitVcs;
@@ -140,10 +140,11 @@ fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
     assert!(overlay.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
     drop(overlay);
     write(&worktree, "a.rs", "pub fn changed_again() {}\n");
-    // A current layer with its scope unchanged runs no sync unless asked to refresh, as a builder sync job does.
     let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), Box::new(Store::open_reader(&db).unwrap()),
         &vcs, &worktree, true, &options(&vcs), &mut |_| {}, None).unwrap();
-    assert!(result.unwrap().success);
+    assert!(result.is_none());
+    let result = sync_current_overlay(&overlay, &vcs, &worktree, None, &options(&vcs), None).unwrap();
+    assert!(result.success && !result.cancelled, "{result:?}");
     assert!(overlay.nodes_by_file("a.rs").unwrap().iter().any(|node| node.name == "changed_again"));
     assert_eq!(overlay.completion().unwrap(), IndexCompletion::Complete);
     assert_eq!(overlay.write_count().unwrap(), 2);

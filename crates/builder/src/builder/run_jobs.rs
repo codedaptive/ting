@@ -17,21 +17,21 @@ use super::job_gate_wait::job_gate_wait;
 use super::service_state::ServiceState;
 use super::wait_for_jobs::wait_for_jobs;
 use super::JobEvent;
-use super::settled_pin::settled_pin;
+use super::settled_chain::settled_chain;
 use crate::registry::{project_layer_of, ProjectKind};
 use crate::{JobKind, QueuedJob, Runner};
 
-fn catch_up_pin(state_dir: &Path, job: &QueuedJob) -> Option<u64> {
+fn catch_up_chain(state_dir: &Path, job: &QueuedJob) -> Option<String> {
     let layer = project_layer_of(state_dir, Path::new(&job.root))?;
     if layer.kind != ProjectKind::Overlay {
         return None;
     }
-    settled_pin(state_dir, Path::new(&layer.base), job.folder.as_deref())
+    settled_chain(state_dir, Path::new(&layer.base), job.folder.as_deref())
 }
 
 fn still_needed(state: &ServiceState, runner: &Runner) -> bool {
     state.queue.has_runner(runner) || state.holds.iter().any(|(key, hold)| {
-        !hold.closed && state.queue.repo_of(&key.root) == Some(runner.repo.as_str())
+        !hold.closed && key.root == runner.root && key.folder == runner.folder
     })
 }
 
@@ -71,6 +71,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             root: job.root.clone(),
             started_ms: shared.options.clock.now_ms(),
             deadline: job_deadline(job.kind, &shared.options.timing),
+            ended: false,
             stopped_ms: None,
             stop: None,
         });
@@ -78,7 +79,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         push_queue_places(&shared);
         shared.job_line(&JobEvent::Start { kind: job.kind, root: job.root.clone() });
         job_gate_wait(&shared, &cancel);
-        let catch_up_over = (job.kind == JobKind::CatchUp).then(|| catch_up_pin(&shared.options.state_dir, &job));
+        let catch_up_over = (job.kind == JobKind::CatchUp).then(|| catch_up_chain(&shared.options.state_dir, &job));
         let outcome = catch_job_panic(&job, || {
             if cancel.load(Ordering::Acquire) { Ok(None) } else { run_job(&shared, &job) }
         });
@@ -86,8 +87,6 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         let key = HoldKey { root: job.root.clone(), folder: job.folder.clone() };
         let error = if stopped.is_some() {
             stopped.clone()
-        } else if cancel.load(Ordering::Acquire) {
-            Some("cancelled by overlay registration".to_string())
         } else {
             outcome.as_ref().err().and_then(|error| {
                 (!shared.lock().base_moving.contains(&key)).then(|| error.message().to_string())
@@ -96,24 +95,17 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
         state = shared.lock();
         let owed = catch_up_layers_owed(
-            &finish_route(stopped.is_some(), state.cancelled(&job.id), state.base_moving.contains(&key), job.kind),
+            &finish_route(stopped.is_some(), state.base_moving.contains(&key), job.kind),
             outcome.is_ok(),
         );
-        if let (Some(pin), Some(hold)) = (catch_up_over, state.holds.get_mut(&key)) {
-            hold.catch_up_over = pin;
+        if let (Some(chain), Some(hold)) = (catch_up_over, state.holds.get_mut(&key)) {
+            hold.catch_up_over = chain;
         }
         let notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
         if owed {
             drop(state);
             catch_up_layers_after(&shared, &job);
             state = shared.lock();
-        }
-        if stopped.is_none() && cancel.load(Ordering::Acquire) {
-            state.dropping.insert(key.clone());
-            drop(state);
-            super::discard_cancelled::discard_cancelled(&shared, &key);
-            state = shared.lock();
-            state.dropping.remove(&key);
         }
         shared.notify();
         if !notes.is_empty() {

@@ -7,6 +7,8 @@ mod cold_graph_from_bundles;
 mod cold_hold;
 mod cold_in_memory_fits;
 mod cold_peak_bytes;
+mod cold_reservation_guard;
+mod cold_reservations;
 mod cold_resolve;
 mod cold_resolve_failed_outcome;
 mod cold_resolve_workers;
@@ -27,6 +29,7 @@ mod extract_one;
 mod extract_one_with;
 mod file_bundle;
 mod file_outcome;
+mod fill_pending_search_counts;
 mod finish_index_build;
 mod flush_bundles;
 mod framework_reference;
@@ -38,6 +41,9 @@ mod index_phase_progress_name;
 mod index_pool_events;
 mod index_progress;
 mod index_repo;
+mod index_repo_seamed;
+#[cfg(any(test, feature = "test-support"))]
+mod index_repo_with_memory;
 mod index_repo_with;
 mod index_result;
 mod index_seams;
@@ -91,15 +97,21 @@ mod with_cancel_mirror;
 mod with_cancel_mirror_waiting;
 mod write_bundles;
 mod write_bundles_for;
+#[cfg(any(test, feature = "test-support"))]
+pub use index_repo_with_memory::index_repo_with_memory;
 pub use cold_build_slots::COLD_BUILD_SLOTS;
+pub use cold_reservations::ColdReservations;
 pub use {
-    extract_one::extract_one, file_bundle::FileBundle, file_outcome::FileOutcome, index_options::IndexOptions,
+    extract_one::extract_one, file_bundle::FileBundle, file_outcome::FileOutcome,
+    fill_pending_search_counts::fill_pending_search_counts, index_options::IndexOptions,
     index_phase::IndexPhase, index_progress::IndexProgress, index_repo::index_repo, index_result::IndexResult,
     index_state_value::index_state_value, index_timings::IndexTimings, kernel_error_entry::kernel_error_entry,
     new_index_result::new_index_result, now_ms::now_ms, resolution_outcome::ResolutionOutcome,
     run_extraction_pool::run_extraction_pool, unsupported_extension_count::UnsupportedExtensionCount,
     write_bundles::write_bundles,
 };
+pub(crate) use index_repo_seamed::index_repo_seamed;
+pub(crate) use index_seams::IndexSeams;
 pub(crate) use {
     count_bundle::count_bundle, detect_framework_names_stamped::detect_framework_names_stamped,
     elapsed_ms::elapsed_ms, stat_markers::stat_markers,
@@ -148,6 +160,8 @@ mod extract_one_with_tests;
 #[cfg(test)]
 mod finish_index_build_tests;
 #[cfg(test)]
+mod fill_pending_search_counts_tests;
+#[cfg(test)]
 mod flush_bundles_tests;
 #[cfg(test)]
 mod index_options_tests;
@@ -157,6 +171,8 @@ mod index_phase_label_tests;
 mod index_phase_progress_name_tests;
 #[cfg(test)]
 mod index_repo_tests;
+#[cfg(test)]
+mod index_repo_with_memory_tests;
 #[cfg(test)]
 mod index_repo_with_tests;
 #[cfg(test)]
@@ -193,8 +209,6 @@ mod stamp_index_state_tests;
 mod stamp_indexed_frameworks_tests;
 #[cfg(test)]
 mod stamp_frameworks_tests;
-#[cfg(test)]
-mod stamp_module_config_snapshot_tests;
 #[cfg(test)]
 mod stat_markers_tests;
 #[cfg(test)]

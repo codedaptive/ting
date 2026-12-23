@@ -49,6 +49,8 @@ mod integration {
         let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
         layer.finish_index_job(&Default::default(), &[], 1).unwrap();
         drop(layer);
+        Store::open_writer(&::store::location::database_path_in(&base, Some("alt"))).unwrap()
+            .finish_index_job(&Default::default(), &[], 1).unwrap();
         shared.lock().queue.enqueue(JobKind::Open, &key.root, Some("alt"), &[]).unwrap();
         assert_eq!(read(), Ok(Some(LayerState::Built)));
         let db = database_path(&root);

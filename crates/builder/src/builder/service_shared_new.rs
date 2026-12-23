@@ -1,0 +1,22 @@
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Condvar, Mutex};
+
+use super::cold_reservation_book::ColdReservationBook;
+use super::BuilderServiceOptions;
+use super::service_state::ServiceState;
+use super::status_view::StatusView;
+use super::service_shared::ServiceShared;
+
+impl ServiceShared {
+    pub(super) fn new(options: BuilderServiceOptions, state: ServiceState) -> ServiceShared {
+        ServiceShared {
+            options,
+            cold_reservations: ColdReservationBook::default(),
+            status: Mutex::new(Arc::new(StatusView::new(&state))),
+            state: Mutex::new(state),
+            place_sends: Mutex::new(()),
+            gate_named: AtomicBool::new(false),
+            changed: Condvar::new(),
+        }
+    }
+}

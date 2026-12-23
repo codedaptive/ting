@@ -11,8 +11,9 @@ use super::{
     sync_scope::SyncScope, sync_synthesis_due::sync_synthesis_due,
 };
 use crate::{
-    begin_git_index_state, elapsed_ms, new_index_result, notify_search, pool_shape, rebuild_search,
-    resolve_scoped_step, IndexPhase, IndexProgress, ResolutionOutcome, SyncResult,
+    begin_git_index_state, elapsed_ms, fill_pending_search_counts, new_index_result, notify_search,
+    pool_shape, rebuild_search, resolve_scoped_step, IndexPhase, IndexProgress, ResolutionOutcome,
+    SyncResult,
 };
 use ::resolve::synthesis::{refresh_synthesis, SYNTHESIS_PENDING_KEY};
 use ::resolve_base::store_context::StoreContext;
@@ -21,6 +22,12 @@ use ::store::StoreError;
 
 const NOTHING_CHANGED: &str =
     "nothing changed: no file was written or removed and no module config moved";
+
+fn record_stop(run: &SyncRun, result: &mut SyncResult) {
+    if run.cancelled() || result.extraction.cancelled {
+        result.mark_cancelled();
+    }
+}
 
 fn resolve_unchanged(
     run: &SyncRun,
@@ -37,6 +44,7 @@ fn resolve_unchanged(
             &mut result.extraction,
             progress,
             None,
+            &|| run.cancelled(),
         ));
     }
     Ok(ResolutionOutcome::NotRun {
@@ -141,8 +149,7 @@ pub(super) fn run_sync(
                 .set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at)
         },
     )?;
-    result.cancelled = run.cancelled();
-    result.extraction.cancelled = result.cancelled;
+    record_stop(run, &mut result);
     let (configs_moved, config_snapshot) = if result.cancelled {
         (false, None)
     } else {
@@ -160,11 +167,14 @@ pub(super) fn run_sync(
                 &mut result.extraction,
                 progress,
                 Some(&changed),
+                &|| run.cancelled(),
             )
         };
+    record_stop(run, &mut result);
     let fresh: HashSet<String> = changed.into_iter().collect();
     rebind_step(run, &delta, &fresh, &result.extraction, &mut pending)?;
     sweep_step(run, &mut result.extraction, progress);
+    record_stop(run, &mut result);
     refresh_step(result.cancelled, &result.extraction.resolution, || {
         if is_overlay_layer(run.store)? {
             return Ok(None);
@@ -186,6 +196,9 @@ pub(super) fn run_sync(
     let owed = git.is_some_and(|(_, snapshot)| snapshot.clear);
     let stamp_due = result.success && mark.is_set();
     result.warnings.extend(if mark.resumes() && result.success {
+        if !is_overlay_layer(run.store)? {
+            fill_pending_search_counts(run.store)?;
+        }
         rebuild_search(run.store, search)
     } else {
         notify_search(run.store, search, &written, &result.removed, stamp_due)

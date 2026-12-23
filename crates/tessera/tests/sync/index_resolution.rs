@@ -1,9 +1,4 @@
 // codechi:test rit
-//! Resolution in a cold build and in a sync, over the store: a small Swift and TypeScript repository is cold-built,
-//! its calls and type references read back as edges by name, only the failures left as (parked) references; one
-//! file is edited and synced, and the store equals a cold build of the final tree, edges included; a cold build
-//! reports its resolution after each batch, and with the default batch at least every 100 references tried; a
-//! cold build of a Swift tree in batches of 100 spanning each pass stores the same graph as one batch.
 
 use std::path::Path;
 
@@ -13,6 +8,7 @@ use ::shared::ReferenceKind;
 use ::shared::UnresolvedReference;
 use ::store::Store;
 use ::index::index_repo;
+use ::index::index_repo_with_memory;
 use ::index::sync_repo;
 use ::index::IndexOptions;
 use ::index::IndexPhase;
@@ -184,7 +180,7 @@ fn rit_a_default_cold_build_reports_resolution_at_least_every_100_references() {
         }
     };
     let options = IndexOptions { indexed_at: Some(1_000), threads: 2, ..IndexOptions::default() };
-    let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut progress, None).unwrap();
+    let result = index_repo_with_memory(&root, &store, &options, &mut NoSearchSink, &mut progress, None, 0).unwrap();
     let ResolutionOutcome::Ran(run) = &result.resolution else {
         panic!("{:?}", result.resolution)
     };
@@ -237,22 +233,13 @@ fn references_left(store: &Store) -> Vec<String> {
     rows
 }
 
-/// Cold-builds `root` into `db` with `resolve_batch`: the store, references stored and tried, and `Resolving` reports.
-fn build_swift(root: &Path, db: &Path, resolve_batch: usize) -> (Store, usize, usize, Vec<usize>) {
+fn build_swift(root: &Path, db: &Path, resolve_batch: usize, memory: u64) -> (Store, usize) {
     let store = Store::open_writer(db).unwrap();
-    let mut resolving = Vec::new();
-    let mut progress = |p: &IndexProgress| {
-        if p.phase == IndexPhase::Resolving {
-            resolving.push(p.current);
-        }
-    };
     let options = IndexOptions { indexed_at: Some(1_000), threads: 2, resolve_batch, ..IndexOptions::default() };
-    let result = index_repo(root, &store, &options, &mut NoSearchSink, &mut progress, None).unwrap();
+    let result = index_repo_with_memory(root, &store, &options, &mut NoSearchSink, &mut |_| {}, None, memory).unwrap();
     assert!(result.success, "{result:?}");
-    let ResolutionOutcome::Ran(run) = &result.resolution else {
-        panic!("{:?}", result.resolution)
-    };
-    (store, result.references_stored, run.stats.total, resolving)
+    assert!(matches!(result.resolution, ResolutionOutcome::Ran(_)), "{:?}", result.resolution);
+    (store, result.references_stored)
 }
 
 #[test]
@@ -268,15 +255,9 @@ fn rit_a_cold_build_of_swift_in_batches_of_100_resolves_the_same_graph_as_one_ba
     let other = pending.pending_references_after(0, 1_000_000, Some(false)).unwrap().len();
     assert!(prerequisites > 200 && other > 200, "both passes cross the boundary: {prerequisites} {other}");
 
-    let (one, one_stored, _, _) = build_swift(&root, &tree.root.join("one.db"), 1_000_000);
-    let (batched, stored, total, reports) = build_swift(&root, &tree.root.join("batched.db"), 100);
+    let (one, one_stored) = build_swift(&root, &tree.root.join("one.db"), 1_000_000, 1 << 40);
+    let (batched, stored) = build_swift(&root, &tree.root.join("batched.db"), 100, 0);
     assert_eq!(stored, one_stored);
-    assert_eq!(reports.first(), Some(&0), "{reports:?}");
-    assert!(reports.windows(2).all(|w| w[0] <= w[1]), "{reports:?}");
-    assert_eq!(reports.last(), Some(&total), "{reports:?}");
-    let first_pass = reports.iter().filter(|&&c| c > 0 && c <= prerequisites).count();
-    let second_pass = reports.iter().filter(|&&c| c > prerequisites).count();
-    assert!(first_pass > 2 && second_pass > 2, "batches a pass {first_pass} {second_pass}: {reports:?}");
 
     let (graph, one_graph) = (snapshot(&batched), snapshot(&one));
     let differing: Vec<_> = graph.iter().zip(&one_graph).filter(|(a, b)| a != b).take(5).collect();

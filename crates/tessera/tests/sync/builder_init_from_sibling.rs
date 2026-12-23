@@ -117,6 +117,8 @@ fn zit_queued_init_reports_place_before_answer() {
     let waiting = std::fs::canonicalize(waiting).unwrap().to_string_lossy().into_owned();
     let (send, messages) = mpsc::channel();
     let mut options = service_options(&tree.root.join("state"), send, Arc::new(JobLines::default()));
+    let env = options.env.clone();
+    options.env = Arc::new(move |name| if name == "CCTING_LAYER_JOBS" { Some("1".into()) } else { env(name) });
     let (entered, at_gate) = mpsc::channel();
     let (release, released) = mpsc::channel::<()>();
     let released = Mutex::new(released);
@@ -131,6 +133,7 @@ fn zit_queued_init_reports_place_before_answer() {
     });
     let service = BuilderService::start(options).unwrap();
     std::thread::scope(|scope| {
+        let release = release;
         let service_ref = &service;
         let root = first.clone();
         scope.spawn(move || service_ref.handle(BuilderRequest::Init { id: 1, root, folder: None }));
@@ -149,7 +152,7 @@ fn zit_queued_init_reports_place_before_answer() {
         loop {
             let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
             if value["id"] == 3 {
-                assert_eq!(value["result"], json!({"place": "queued", "jobsAhead": 0}));
+                assert_eq!(value["result"], json!({"place": "queued", "jobsAhead": 0, "coldBuildsAhead": 0}));
                 break;
             }
         }
@@ -197,6 +200,8 @@ fn zit_queued_index_pushes_place_but_queue_place_is_not_queued() {
     let target = target.to_str().unwrap().to_owned();
     let (to_wire, messages) = mpsc::channel();
     let mut options = service_options(&tree.root.join("state"), to_wire, Arc::new(JobLines::default()));
+    let env = options.env.clone();
+    options.env = Arc::new(move |name| if name == "CCTING_LAYER_JOBS" { Some("1".into()) } else { env(name) });
     let (entered, at_gate) = mpsc::channel();
     let (release, released) = mpsc::channel::<()>();
     let released = Mutex::new(released);
@@ -259,11 +264,22 @@ fn zit_queued_index_pushes_each_changed_place() {
     let first = first.to_str().unwrap().to_owned();
     let middle = middle.to_str().unwrap().to_owned();
     let target = target.to_str().unwrap().to_owned();
+    let blockers = ["blocker-one", "blocker-two"].map(|name| {
+        let root = tree.root.join(name);
+        write(&root, "file.rs", "pub fn blocker() {}\n");
+        std::fs::canonicalize(root).unwrap().to_string_lossy().into_owned()
+    });
     let (to_wire, messages) = mpsc::channel();
     let mut options = service_options(&tree.root.join("state"), to_wire, Arc::new(JobLines::default()));
+    let env = options.env.clone();
+    options.env = Arc::new(move |name| if name == "CCTING_LAYER_JOBS" { Some("1".into()) } else { env(name) });
     let (entered, at_gate) = mpsc::channel();
     let (release, released) = mpsc::channel::<()>();
     let released = Mutex::new(released);
+    let (blocker_entered, blockers_at_gate) = mpsc::channel();
+    let (release_blockers, blockers_released) = mpsc::channel::<()>();
+    let blockers_released = Mutex::new(blockers_released);
+    let blocker_lines = blockers.each_ref().map(|root| format!(" job start cold-build {root}"));
     let gate_lines = [format!(" job start cold-build {first}"), format!(" job start cold-build {middle}")];
     let forward = options.job_log.clone();
     options.job_log = Arc::new(move |line| {
@@ -271,6 +287,9 @@ fn zit_queued_index_pushes_each_changed_place() {
         if gate_lines.iter().any(|gate| line.ends_with(gate)) {
             entered.send(()).unwrap();
             let _ = released.lock().unwrap().recv_timeout(LIMIT);
+        } else if blocker_lines.iter().any(|gate| line.ends_with(gate)) {
+            blocker_entered.send(()).unwrap();
+            let _ = blockers_released.lock().unwrap().recv_timeout(LIMIT);
         }
     });
     let service = BuilderService::start(options).unwrap();
@@ -281,6 +300,10 @@ fn zit_queued_index_pushes_each_changed_place() {
         let service = &service;
         scope.spawn(move || service.handle(BuilderRequest::Index { id: 1, root: first, folder: None, quiet: false }));
         at_gate.recv_timeout(LIMIT).unwrap();
+        for (id, root) in [(7, blockers[0].clone()), (8, blockers[1].clone())] {
+            scope.spawn(move || service.handle(BuilderRequest::Init { id, root, folder: None }));
+            blockers_at_gate.recv_timeout(LIMIT).unwrap();
+        }
         for (id, root) in [(6, middle), (2, target)] {
             scope.spawn(move || service.handle(BuilderRequest::Index { id, root, folder: None, quiet: false }));
             while !seen.iter().any(|message| message["op"] == "queued" && message["request"] == id) {
@@ -289,7 +312,12 @@ fn zit_queued_index_pushes_each_changed_place() {
         }
         release.send(()).unwrap();
         at_gate.recv_timeout(LIMIT).unwrap();
+        while !seen.iter().any(|message| message["op"] == "queued" && message["request"] == 2 && message["jobsAhead"] == 0) {
+            seen.push(serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap());
+        }
         release.send(()).unwrap();
+        release_blockers.send(()).unwrap();
+        release_blockers.send(()).unwrap();
     });
     while !seen.iter().any(|message| message["id"] == 2) {
         seen.push(serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap());
@@ -309,6 +337,8 @@ fn zit_joining_queued_init_gets_one_place_and_the_build_failure() {
     let later = later.to_str().unwrap().to_owned();
     let (to_wire, messages) = mpsc::channel();
     let mut options = service_options(&tree.root.join("state"), to_wire, Arc::new(JobLines::default()));
+    let env = options.env.clone();
+    options.env = Arc::new(move |name| if name == "CCTING_LAYER_JOBS" { Some("1".into()) } else { env(name) });
     let (entered, at_gate) = mpsc::channel();
     let (release, released) = mpsc::channel::<()>();
     let released = Mutex::new(released);

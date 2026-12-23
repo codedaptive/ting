@@ -45,7 +45,7 @@ fn zit_one_file_overlay_sync_refreshes_held_file_synthesis() {
     assert!(handle.held_paths().unwrap().contains("b.ts"));
     write(&worktree, "b.ts", "import { a } from './a';\nexport const b = a.f;\n");
     let paths = ["b.ts".to_string()];
-    assert!(sync_current_overlay(&handle, &vcs, &worktree, Some(&paths), &opts).unwrap().success);
+    assert!(sync_current_overlay(&handle, &vcs, &worktree, Some(&paths), &opts, None).unwrap().success);
     let source = handle.nodes_by_file("b.ts").unwrap().into_iter().find(|n| n.name == "b").unwrap();
     let target = handle.nodes_by_file("a.ts").unwrap().into_iter().find(|n| n.qualified_name == "a::f").unwrap();
     assert!(handle.edges_out_of(&[&source.id], &[EdgeKind::Calls]).unwrap().iter().any(|edge| {

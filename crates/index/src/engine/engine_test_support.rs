@@ -153,9 +153,8 @@ pub fn built(name: &str, files: &[(&str, &str)]) -> (TestDir, Store) {
     (dir.subdir("project"), store)
 }
 
-/// A sync result before any work, its re-extraction expecting `files`.
 #[cfg(test)]
-pub(super) fn empty_sync_result(files: usize) -> SyncResult {
+pub(crate) fn empty_sync_result(files: usize) -> SyncResult {
     SyncResult {
         success: false,
         cancelled: false,

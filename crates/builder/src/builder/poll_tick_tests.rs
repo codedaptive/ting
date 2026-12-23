@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use std::time::{Duration, Instant};
 
 use super::builder_test_support::{default_key, idle_shared, repo, OtherProcess};
@@ -10,14 +10,16 @@ use crate::JobKind;
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 
 #[test]
-fn a_failed_hold_is_released_even_with_an_open_queued() {
-    let (shared, _) = idle_shared("poll-tick-failed");
-    let key = default_key("/failed");
-    let hold = Hold { phase: HoldPhase::Failed("open failed".into()), ..Hold::opening(1) };
-    shared.lock().holds.insert(key.clone(), hold);
-    shared.lock().queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
-    poll_tick(&shared, Instant::now());
-    assert!(!shared.lock().holds.contains_key(&key));
+fn a_failed_hold_is_released_even_with_an_open_queued_once_no_holder_waits_on_it() {
+    for (waiters, kept) in [(0, false), (1, true)] {
+        let (shared, _) = idle_shared("poll-tick-failed");
+        let key = default_key("/failed");
+        let hold = Hold { phase: HoldPhase::Failed("open failed".into()), waiters, ..Hold::opening(1) };
+        shared.lock().holds.insert(key.clone(), hold);
+        shared.lock().queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
+        poll_tick(&shared, Instant::now());
+        assert_eq!(shared.lock().holds.contains_key(&key), kept, "waiters {waiters}");
+    }
 }
 
 #[test]
@@ -35,6 +37,7 @@ fn a_state_is_pushed_once_until_it_changes_with_its_holds_folder_and_an_opening_
     shared.lock().holds.insert(default_key(opening.to_str().unwrap()), Hold::opening(4));
     let first = poll_tick(&shared, Instant::now());
     let mut pushed: Vec<_> = first.iter().map(|(s, folder)| (s.root.as_str(), folder.as_deref())).collect();
+    assert!(first.iter().all(|(state, _)| !state.caught_up));
     pushed.sort();
     assert_eq!(pushed, [(held, None), (held, Some("cg-alt"))]);
     assert!(poll_tick(&shared, Instant::now()).is_empty(), "no duplicate push");
@@ -42,6 +45,10 @@ fn a_state_is_pushed_once_until_it_changes_with_its_holds_folder_and_an_opening_
     shared.lock().holds.get_mut(&default_key(held)).unwrap().last_pushed.as_mut().unwrap().watching = true;
     let default = first.into_iter().filter(|(_, folder)| folder.is_none()).collect::<Vec<_>>();
     assert_eq!(poll_tick(&shared, Instant::now()), default, "a changed state goes out again, for its hold alone");
+    shared.lock().holds.get_mut(&default_key(held)).unwrap().caught_up = true;
+    let changed = poll_tick(&shared, Instant::now());
+    assert!(matches!(changed.as_slice(), [(state, None)] if state.root == held && state.caught_up));
+    assert!(poll_tick(&shared, Instant::now()).is_empty());
 }
 
 fn create_database(root: &std::path::Path, folder: Option<&str>) {

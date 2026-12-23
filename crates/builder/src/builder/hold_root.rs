@@ -6,6 +6,7 @@ use super::hold_key::HoldKey;
 use super::hold_result::HoldResult;
 use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
+use super::service_state::ServiceState;
 use super::state_guard::StateGuard;
 use crate::folder::is_rebuild_in_progress_in;
 use crate::registry::{project_layer_of, ProjectKind};
@@ -21,13 +22,13 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str
         match state.holds.get(&key) {
             Some(hold) if hold.closed && overlay => return HoldResult::Opening,
             Some(hold) if hold.closed => {}
-            Some(hold) if !overlay && matches!(hold.phase, HoldPhase::Failed(_)) => {
+            Some(hold) if !overlay && hold.waiters == 0 && matches!(hold.phase, HoldPhase::Failed(_)) => {
                 state.holds.remove(&key);
                 continue;
             }
             Some(hold) => break hold.generation,
             None => {
-                if is_rebuild_in_progress_in(root, key.folder.as_deref()) || state.building.contains(&key) {
+                if rebuilding(&state, &key) {
                     return HoldResult::Rebuilding;
                 }
                 let generation = match queue_open(&mut state, &key) {
@@ -54,18 +55,31 @@ fn await_open<'a>(
     generation: u64,
     deadline: Option<Instant>,
 ) -> HoldResult {
-    loop {
-        match state.holds.get(key).filter(|hold| hold.generation == generation).map(|hold| &hold.phase) {
-            None => return HoldResult::Held,
-            Some(HoldPhase::Opening) => {}
-            Some(HoldPhase::Failed(error)) => return HoldResult::Failed(error.clone()),
-            Some(HoldPhase::Held | HoldPhase::Foreign { .. }) => return HoldResult::Held,
+    if let Some(hold) = state.hold_mut(key, generation) {
+        hold.waiters += 1;
+    }
+    let result = loop {
+        let hold = state.holds.get(key).filter(|hold| hold.generation == generation);
+        match hold.map(|hold| (&hold.phase, hold.closed)) {
+            Some((HoldPhase::Opening, _)) => {}
+            Some((HoldPhase::Failed(error), _)) => break HoldResult::Failed(error.clone()),
+            Some((HoldPhase::Held | HoldPhase::Foreign { .. }, false)) => break HoldResult::Held,
+            None | Some((_, true)) if rebuilding(&state, key) => break HoldResult::Rebuilding,
+            None | Some((_, true)) => break HoldResult::Opening,
         }
-        let Some(deadline) = deadline else { return HoldResult::Opening };
+        let Some(deadline) = deadline else { break HoldResult::Opening };
         let now = Instant::now();
         if now >= deadline || state.stopping {
-            return HoldResult::Opening;
+            break HoldResult::Opening;
         }
         state = shared.wait(state, deadline - now);
+    };
+    if let Some(hold) = state.hold_mut(key, generation) {
+        hold.waiters -= 1;
     }
+    result
+}
+
+fn rebuilding(state: &ServiceState, key: &HoldKey) -> bool {
+    is_rebuild_in_progress_in(Path::new(&key.root), key.folder.as_deref()) || state.building.contains(key)
 }

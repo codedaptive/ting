@@ -50,10 +50,6 @@ pub(super) fn wait_for_bases<'a>(
     let mut blocked = Blocked::new();
     for (key, root, kind, busy) in checks {
         let base = HoldKey { root, folder: key.folder.clone() };
-        if state.dropping.contains(&key) {
-            blocked.insert((base.root, base.folder));
-            continue;
-        }
         match wait_on_base(&mut state, key, &base, kind, busy) {
             Ok(Wait::Ready) => continue,
             Ok(Wait::Blocked) => {}

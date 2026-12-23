@@ -11,6 +11,6 @@ impl BuilderClient {
         folder: Option<&str>,
         deadline: Instant,
     ) -> Result<Option<LayerState>, WatchSyncError> {
-        self.layer_state_asked(root, folder, false, deadline)
+        self.layer_state_asked(root, folder, false, deadline.saturating_duration_since(Instant::now()))
     }
 }

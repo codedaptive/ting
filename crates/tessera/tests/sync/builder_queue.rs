@@ -13,7 +13,7 @@ impl QueueClock for HandClock {
 
 fn clock() -> Arc<HandClock> { Arc::new(HandClock(AtomicU64::new(1_000))) }
 
-fn runner(root: &str) -> Runner { Runner { repo: root.into(), lane: Lane::Base } }
+fn runner(root: &str) -> Runner { Runner { repo: root.into(), lane: Lane::Base, root: root.into(), folder: None } }
 
 #[test]
 fn a_sync_of_another_root_runs_beside_a_cold_build() {
@@ -116,7 +116,7 @@ fn maintenance_waits_for_cold_builds_and_syncs() {
 }
 
 #[test]
-fn jobs_ahead_counts_only_waiting_jobs_on_the_same_runner() {
+fn jobs_ahead_is_zero_for_the_first_waiter_in_each_folder_and_repository() {
     let tree = temp_tree("queue-jobs-ahead");
     let mut queue = BuilderQueue::open(&tree.root, clock()).unwrap();
     let running = queue.enqueue(JobKind::ColdBuild, "/a", None, &[]).unwrap();
@@ -124,7 +124,7 @@ fn jobs_ahead_counts_only_waiting_jobs_on_the_same_runner() {
     let last = queue.enqueue(JobKind::ColdBuild, "/a", Some("other"), &[]).unwrap();
     let first = queue.enqueue(JobKind::Open, "/a", None, &[]).unwrap();
     let unrelated = queue.enqueue(JobKind::Open, "/b", None, &[]).unwrap();
-    for (id, expected) in [(&last, 0), (&first, 1), (&unrelated, 0)] {
+    for (id, expected) in [(&last, 0), (&first, 0), (&unrelated, 0)] {
         assert_eq!(queue.jobs_ahead(id), Some(expected), "{id}");
     }
 }
