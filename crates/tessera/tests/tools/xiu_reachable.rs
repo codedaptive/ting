@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test rit
 use serde_json::{json, Value};
 use ::tool_orphans::handlers::reachable::answer_reachable;
 
@@ -20,7 +20,7 @@ fn check_reachable(id: &str, file: &str, reached: bool, outside: bool, callers: 
 }
 
 #[test]
-fn zit_xiu_reachable_parse_failed_file() {
+fn rit_xiu_reachable_parse_failed_file() {
     let repo = repo();
     let store = ::store::Store::open_writer(&::store::location::database_path(repo.root())).unwrap();
     crate::tool_index_state::mark_parse_failure(&store, "src/a.rs", 1000, &[]);

@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test rit
 //! Explore's "Interface dispatch" section over a real index: it is printed only for an unfocused query that names two
 //! or more callables (fork 4fdda779 tools.ts `buildFlowFromNamedSymbols`, the `named.size < 2` return). Joins the
 //! narrative's call site (`build_flow_narrative`, which passes the flow and the session focus to

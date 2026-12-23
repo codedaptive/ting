@@ -14,7 +14,7 @@ struct ProbeState {
 }
 
 #[test]
-fn zit_two_explores_in_one_session_overlap_and_both_record() {
+fn rit_two_explores_in_one_session_overlap_and_both_record() {
     let repo = IndexedRepo::new(
         "explore-session-overlap",
         &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)],
