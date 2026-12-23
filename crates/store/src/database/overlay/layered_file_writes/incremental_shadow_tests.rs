@@ -1,8 +1,13 @@
 // codechi:test zit
 mod integration {
+    use std::collections::{BTreeSet, HashSet};
     use std::sync::atomic::Ordering;
 
+    use super::super::patched_shadow::patched_shadow;
+    use super::super::super::hide_base_edge::hide_base_edge;
+    use super::super::super::hide_base_reference::hide_base_reference;
     use super::super::super::overlay_fixture_tests::fixture;
+    use super::super::super::written_keys::WrittenKeys;
     use super::super::super::shadowed_reads::ShadowedReads;
     use crate::database::layered::FileWrites;
     use crate::database::test_store::{edge, file, node, reference, writer};
@@ -25,6 +30,47 @@ mod integration {
         };
         assert_eq!(ids(&got.nodes), ids(&want.nodes));
         assert_eq!(ids(&got.replaced), ids(&want.replaced));
+    }
+
+    #[test]
+    fn patched_shadow_reads_only_the_written_keys() {
+        for (case, written_edge, full, expect_edge, expect_reference) in [
+            ("edge", true, false, true, false),
+            ("empty", false, false, false, false),
+            ("full", false, true, true, true),
+        ] {
+            let (dir, base) = writer(case);
+            let edge_row = edge("a", "b", EdgeKind::Calls, Some(1));
+            let reference_row = reference("a", "target", "a.ts");
+            let edge_key = EdgeKey::from(&edge_row);
+            let reference_key = ReferenceKey::from(&reference_row);
+            base.write_batch(&StoreBatch {
+                nodes: &[node("a", "a", "a.ts", 1), node("b", "b", "b.ts", 1)],
+                files: &[file("a.ts", "a"), file("b.ts", "b")],
+                edges: &[edge_row],
+                references: &[reference_row],
+            }).unwrap();
+            let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+            let before = layer.unpinned_shadow().unwrap();
+            layer.overlay.write_transaction(|rows| {
+                hide_base_edge(rows, &edge_key)?;
+                hide_base_reference(rows, &reference_key)?;
+                Ok(())
+            }).unwrap();
+            let mut keys = WrittenKeys::default();
+            if written_edge {
+                keys.edge_keys.insert(edge_key.clone());
+            }
+            let got = patched_shadow(
+                &layer.overlay, layer.base.as_ref(), before, &BTreeSet::new(), HashSet::new(),
+                (!full).then_some(keys),
+            ).unwrap();
+            assert_eq!(got.edge_overrides.contains(&edge_key), expect_edge, "{case}");
+            assert_eq!(got.reference_overrides.contains(&reference_key), expect_reference, "{case}");
+            if full {
+                assert_same(&got, &layer.unpinned_shadow().unwrap());
+            }
+        }
     }
 
     #[test]
