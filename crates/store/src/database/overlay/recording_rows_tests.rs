@@ -55,4 +55,29 @@ mod integration {
             assert!(region.edge_keys.is_empty());
         }
     }
+
+    #[test]
+    fn take_written_tracks_overrides_and_deleted_copies_without_hidden_totals() {
+        use std::collections::HashSet;
+        use super::super::overlay_fixture_tests::fixture;
+
+        let f = fixture("record-untracked-copies");
+        let inner = f.layer.overlay.rows();
+        let rows = RecordingRows::new(inner.as_ref(), false);
+        let key = EdgeKey::from(&edge("b1", "b2", EdgeKind::Calls, Some(8)));
+        hide_base_edge(&rows, &key).unwrap();
+        let copy = text_eq("unresolved_refs", "from_node_id", "b1");
+        let status = BTreeMap::from([("status".into(), TypedValue::Text("failed".into()))]);
+        assert_eq!(rows.update("unresolved_refs", status, &copy).unwrap(), 1);
+        let written = rows.take_written();
+        assert_eq!(written.edge_keys, HashSet::from([key]));
+        assert!(written.from_node_ids.is_empty());
+        assert!(written.removed_rows.is_empty());
+        assert!(!written.gave_up);
+        assert_eq!(rows.delete_sync("unresolved_refs", &copy).unwrap(), 1);
+        let written = rows.take_written();
+        assert!(written.edge_keys.is_empty());
+        assert_eq!(written.removed_rows, HashSet::from([1]));
+        assert_eq!(written.from_node_ids, HashSet::from(["b1".into()]));
+    }
 }

@@ -6,9 +6,21 @@ use persistence_kit::{
 
 use super::recording_rows::RecordingRows;
 
+impl RecordingRows<'_> {
+    fn before_write(
+        &self,
+        table: &str,
+        values: Option<&BTreeMap<String, TypedValue>>,
+        predicate: Option<&StoragePredicate>,
+    ) -> StorageResult<()> {
+        self.written.lock().unwrap_or_else(|e| e.into_inner()).record(self.inner, table, values, predicate)?;
+        self.record(table, values, predicate)
+    }
+}
+
 impl RowStore for RecordingRows<'_> {
     fn insert(&self, table: &str, values: BTreeMap<String, TypedValue>) -> StorageResult<RowHandle> {
-        self.record(table, Some(&values), None)?;
+        self.before_write(table, Some(&values), None)?;
         self.inner.insert(table, values)
     }
 
@@ -18,7 +30,7 @@ impl RowStore for RecordingRows<'_> {
         values: BTreeMap<String, TypedValue>,
         conflict_columns: &[String],
     ) -> StorageResult<RowHandle> {
-        self.record(table, Some(&values), None)?;
+        self.before_write(table, Some(&values), None)?;
         self.inner.upsert(table, values, conflict_columns)
     }
 
@@ -28,17 +40,17 @@ impl RowStore for RecordingRows<'_> {
         values: BTreeMap<String, TypedValue>,
         predicate: &StoragePredicate,
     ) -> StorageResult<usize> {
-        self.record(table, Some(&values), Some(predicate))?;
+        self.before_write(table, Some(&values), Some(predicate))?;
         self.inner.update(table, values, predicate)
     }
 
     fn delete(&self, table: &str, predicate: &StoragePredicate) -> StorageResult<usize> {
-        self.record(table, None, Some(predicate))?;
+        self.before_write(table, None, Some(predicate))?;
         self.inner.delete(table, predicate)
     }
 
     fn insert_sync(&self, table: &str, values: BTreeMap<String, TypedValue>) -> StorageResult<RowHandle> {
-        self.record(table, Some(&values), None)?;
+        self.before_write(table, Some(&values), None)?;
         self.inner.insert_sync(table, values)
     }
 
@@ -48,12 +60,12 @@ impl RowStore for RecordingRows<'_> {
         values: BTreeMap<String, TypedValue>,
         conflict_columns: &[String],
     ) -> StorageResult<RowHandle> {
-        self.record(table, Some(&values), None)?;
+        self.before_write(table, Some(&values), None)?;
         self.inner.upsert_sync(table, values, conflict_columns)
     }
 
     fn delete_sync(&self, table: &str, predicate: &StoragePredicate) -> StorageResult<usize> {
-        self.record(table, None, Some(predicate))?;
+        self.before_write(table, None, Some(predicate))?;
         self.inner.delete_sync(table, predicate)
     }
 

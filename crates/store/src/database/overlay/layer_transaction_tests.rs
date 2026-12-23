@@ -27,4 +27,25 @@ mod integration {
             assert_eq!(layer.overlay.rows().count("hidden_totals", None).unwrap(), 0);
         }
     }
+
+    #[test]
+    fn layer_transaction_written_returns_keys_at_both_base_depths() {
+        use std::collections::HashSet;
+        use super::super::hide_base_reference::hide_base_reference;
+        use crate::database::test_store::reference;
+        use crate::ReferenceKey;
+
+        let (dir, base) = seeded("written-at-both-depths");
+        let middle = LayeredStore::create(&dir.join("middle.db"), Box::new(base)).unwrap();
+        let check = |layer: &LayeredStore| {
+            let key = ReferenceKey::from(&reference("a1", "store.get", "a.ts"));
+            let (inserted, written) = layer.layer_transaction_written(|rows| hide_base_reference(rows, &key)).unwrap();
+            assert!(inserted);
+            assert_eq!(written.reference_keys, HashSet::from([key]));
+            assert!(!written.gave_up);
+        };
+        check(&middle);
+        let top = LayeredStore::create(&dir.join("top.db"), Box::new(middle)).unwrap();
+        check(&top);
+    }
 }

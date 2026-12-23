@@ -3,10 +3,13 @@ use std::collections::{BTreeSet, HashSet};
 use super::super::is_stat::is_stat;
 use super::super::overlay_base::OverlayBase;
 use super::super::overlay_overrides::overlay_overrides;
+use super::super::patch_in_place::patch_in_place;
+use super::super::patch_overrides::patch_overrides;
 use super::super::replaced_of::replaced_of;
 use super::super::shadowed_reads::ShadowedReads;
 use super::super::tombstoned::tombstoned;
 use super::super::with_in_place_references::with_in_place_references;
+use super::super::written_keys::WrittenKeys;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 
@@ -16,12 +19,15 @@ pub(super) fn patched_shadow(
     mut shadow: ShadowedReads,
     touched: &BTreeSet<String>,
     candidates: HashSet<String>,
+    written: Option<WrittenKeys>,
 ) -> Result<ShadowedReads, StoreError> {
-    if !touched.is_empty() || !candidates.is_empty() {
-        refresh_nodes(overlay, base, &mut shadow, touched, candidates)?;
-    }
-    (shadow.edge_overrides, shadow.reference_overrides) = overlay_overrides(overlay)?;
-    with_in_place_references(overlay, base, shadow)
+    let changed_nodes = refresh_nodes(overlay, base, &mut shadow, touched, candidates)?;
+    let Some(keys) = written.filter(|keys| !keys.gave_up) else {
+        (shadow.edge_overrides, shadow.reference_overrides) = overlay_overrides(overlay)?;
+        return with_in_place_references(overlay, base, shadow);
+    };
+    patch_overrides(overlay, &mut shadow, &keys)?;
+    patch_in_place(overlay, base, shadow, &keys, &changed_nodes)
 }
 
 fn refresh_nodes(
@@ -30,7 +36,10 @@ fn refresh_nodes(
     shadow: &mut ShadowedReads,
     touched: &BTreeSet<String>,
     mut candidates: HashSet<String>,
-) -> Result<(), StoreError> {
+) -> Result<HashSet<String>, StoreError> {
+    if touched.is_empty() && candidates.is_empty() {
+        return Ok(candidates);
+    }
     shadow.nodes.retain(|node| {
         if !touched.contains(&node.file_path) {
             return true;
@@ -57,7 +66,7 @@ fn refresh_nodes(
         shadow.replaced_ids.insert(node.id.clone());
         shadow.replaced.push(node);
     }
-    Ok(())
+    Ok(candidates)
 }
 
 fn refresh_path(

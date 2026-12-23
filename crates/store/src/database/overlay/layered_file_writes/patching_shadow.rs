@@ -1,8 +1,10 @@
+use std::cell::Cell;
 use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
 use super::super::layered_store::LayeredStore;
 use super::super::shadowed_reads::ShadowedReads;
+use super::super::written_keys::WrittenKeys;
 use super::patched_shadow::patched_shadow;
 use crate::database::base::store_error::StoreError;
 
@@ -11,19 +13,25 @@ impl LayeredStore {
         &self,
         mut touched: BTreeSet<String>,
         mut ids: HashSet<String>,
-        run: impl FnOnce(&mut Arc<ShadowedReads>) -> Result<T, StoreError>,
+        run: impl FnOnce(&mut Arc<ShadowedReads>) -> Result<(T, WrittenKeys), StoreError>,
     ) -> Result<T, StoreError> {
         let mut shadow = self.write_shadow()?;
         let Some(key) = self.shadow_cache.key_of(&shadow) else {
-            return run(&mut shadow);
+            return run(&mut shadow).map(|(value, _)| value);
         };
         let revision = self.overlay.revision()?;
         if revision == 0 || self.overlay.content_revision()? != key.1 {
-            return run(&mut shadow);
+            return run(&mut shadow).map(|(value, _)| value);
         }
+        let written = Cell::new(None);
+        let written = &written;
         self.shadow_cache.patch_through(
             shadow,
-            run,
+            |shadow| {
+                let (value, keys) = run(shadow)?;
+                written.set(Some(keys));
+                Ok(value)
+            },
             || {
                 let content = self.overlay.content_revision().ok()?;
                 let now = self.overlay.revision().ok()?;
@@ -35,7 +43,7 @@ impl LayeredStore {
                 for path in &touched {
                     ids.extend(self.overlay.nodes_by_file(path)?.into_iter().map(|node| node.id));
                 }
-                Ok(move |owned| patched_shadow(&self.overlay, &*self.base, owned, &touched, ids))
+                Ok(move |owned| patched_shadow(&self.overlay, &*self.base, owned, &touched, ids, written.take()))
             },
         )
     }

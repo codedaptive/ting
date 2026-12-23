@@ -69,6 +69,18 @@ mod recording_rows;
 #[cfg(test)]
 mod recording_rows_tests;
 mod recording_rows_row_store;
+mod recording_rows_take_written;
+mod written_keys;
+mod written_keys_record;
+#[cfg(test)]
+mod written_keys_record_tests;
+mod layer_transaction_written;
+mod patch_overrides;
+#[cfg(test)]
+mod patch_overrides_tests;
+mod patch_in_place;
+#[cfg(test)]
+mod patch_in_place_tests;
 mod hidden_totals;
 #[cfg(test)]
 mod hidden_totals_tests;
