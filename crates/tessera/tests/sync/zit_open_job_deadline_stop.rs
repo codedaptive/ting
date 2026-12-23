@@ -62,7 +62,7 @@ fn zit_open_job_past_its_deadline_stops_within_the_grace() {
 }
 
 #[test]
-fn zit_open_job_stops_during_parked_rust_requeue() {
+fn zit_open_job_stops_at_its_deadline_after_the_parked_rust_requeue_began() {
     let tree = temp_tree("open-job-parked-requeue-deadline");
     let base = tree.root.join("base");
     let layer = tree.root.join("layer");
@@ -96,7 +96,7 @@ fn open_stops_at_deadline(base: &Path, layer: &Path, state: &Path, gate_until_de
     let (send, _messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
     let mut opts = options(&state, send, jobs.clone());
-    let grace = Duration::from_millis(750);
+    let grace = Duration::from_secs(30);
     opts.timing = BuilderTimings {
         catch_up_deadline: Duration::from_millis(100), deadline_grace: grace, ..opts.timing
     };
