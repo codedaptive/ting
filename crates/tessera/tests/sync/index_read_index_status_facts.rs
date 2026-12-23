@@ -1,7 +1,7 @@
 // codechi:test rit
 mod integration {
     use ::index::{read_index_status_facts, FrameworkChanges, IndexState, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY,
-        RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
+        RESOLVER_FRAMEWORKS_AT_INDEX_KEY, RESOLVER_FRAMEWORKS_NOW_KEY};
     use ::index::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
     use ::repo_state::git::temp_dir;
     use ::shared::{ExtractionError, FileRecord, IndexHealth, Language, Severity};
@@ -90,50 +90,40 @@ mod integration {
     }
 
     #[test]
-    fn rit_list_of_frameworks_at_index_enables_disk_detection() {
-        // fork 4fdda779 src/index.ts:1097-1117.
-        let (dir, store) = store_in!("status-facts-detect-list");
-        std::fs::write(dir.join("root/Cargo.toml"), "").unwrap();
+    fn rit_recorded_framework_change_is_read_without_a_manifest() {
+        let (dir, store) = store_in!("status-facts-recorded");
         store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, "[]", 1).unwrap();
+        store.set_metadata(RESOLVER_FRAMEWORKS_NOW_KEY, r#"["rust"]"#, 1).unwrap();
         assert_eq!(read_index_status_facts(&store, &dir.join("root")).unwrap().frameworks_changed,
             Some(FrameworkChanges { added: vec!["rust".into()], removed: vec![] }));
     }
 
     #[test]
-    fn rit_non_list_framework_metadata_does_not_enable_detection() {
-        // fork 4fdda779 src/index.ts:1097-1117.
-        let (dir, store) = store_in!("status-facts-detect-non-list");
-        std::fs::write(dir.join("root/Cargo.toml"), "").unwrap();
-        for value in ["rust", "{}"] {
-            store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, value, 1).unwrap();
-            assert_eq!(read_index_status_facts(&store, &dir.join("root")).unwrap().frameworks_changed, None, "{value}");
+    fn rit_missing_or_non_list_baseline_ignores_recorded_frameworks() {
+        let (dir, store) = store_in!("status-facts-invalid-baseline");
+        store.set_metadata(RESOLVER_FRAMEWORKS_NOW_KEY, r#"["rust"]"#, 1).unwrap();
+        for value in [None, Some("rust"), Some("{}")] {
+            if let Some(value) = value {
+                store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, value, 1).unwrap();
+            }
+            assert_eq!(read_index_status_facts(&store, &dir.join("root")).unwrap().frameworks_changed, None, "{value:?}");
         }
     }
 
     #[test]
-    fn rit_missing_framework_metadata_does_not_enable_detection() {
-        // fork 4fdda779 src/index.ts:1097-1117.
-        let (dir, store) = store_in!("status-facts-detect-unset");
+    fn rit_missing_recorded_frameworks_does_not_fall_back_to_disk() {
+        let (dir, store) = store_in!("status-facts-no-record");
         std::fs::write(dir.join("root/Cargo.toml"), "").unwrap();
-        assert_eq!(read_index_status_facts(&store, &dir.join("root")).unwrap().frameworks_changed, None);
-    }
-
-    #[test]
-    fn rit_indexed_manifest_without_disk_file_does_not_detect_rust() {
-        // fork 4fdda779 src/index.ts:1097-1117.
-        let (dir, store) = store_in!("status-facts-detect-row");
         store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, "[]", 1).unwrap();
-        store.write_batch(&StoreBatch { files: &[file("Cargo.toml", 1, None)], ..StoreBatch::default() }).unwrap();
         assert_eq!(read_index_status_facts(&store, &dir.join("root")).unwrap().frameworks_changed, None);
     }
 
     #[test]
     fn zit_terraform_index_stamped_without_terraform_recommends_reindex_not_stale() {
-        // fork 4fdda779 src/index.ts:1097-1117, 2211-2214; src/bin/codegraph.ts:1253, 1322: a changed framework set
-        // recommends a re-index; on an index with rows, the extraction stamp alone decides stale.
         let (dir, store) = store_in!("status-facts-terraform-unstamped");
         store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, &::extract_base::EXTRACTION_VERSION.to_string(), 1).unwrap();
         store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, "[]", 1).unwrap();
+        store.set_metadata(RESOLVER_FRAMEWORKS_NOW_KEY, r#"["terraform"]"#, 1).unwrap();
         store.write_batch(&StoreBatch {
             files: &[FileRecord { language: Language::Terraform, ..file("main.tf", 1, None) }],
             ..StoreBatch::default()

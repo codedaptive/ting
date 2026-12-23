@@ -1,15 +1,14 @@
 // codechi:test zit
-use std::cell::Cell;
+use std::path::Path;
 
 use shared::{FileRecord, IndexHealth, Node, UnresolvedReference};
 use store::{DominantFileResult, FileReads, IndexLayer, LayerId, StoreError, SyncReads};
 
-use super::{read_index_status_facts, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
+use super::{read_index_status_facts, FrameworkChanges, RESOLVER_FRAMEWORKS_AT_INDEX_KEY, RESOLVER_FRAMEWORKS_NOW_KEY};
 
 struct Reader {
-    frameworks: Option<&'static str>,
-    fail_paths: bool,
-    calls: Cell<usize>,
+    at_index: Option<&'static str>,
+    now: Option<&'static str>,
     health: IndexHealth,
 }
 
@@ -19,11 +18,7 @@ impl FileReads for Reader {
     }
 
     fn file_paths(&self) -> Result<Vec<String>, StoreError> {
-        self.calls.set(self.calls.get() + 1);
-        if self.fail_paths {
-            return Err(StoreError::ReadOnly);
-        }
-        Ok(vec![])
+        panic!("status must not request file paths")
     }
 
     fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> { panic!("all_files") }
@@ -42,7 +37,11 @@ impl IndexLayer for Reader {
 
 impl SyncReads for Reader {
     fn metadata(&self, key: &str) -> Result<Option<String>, StoreError> {
-        Ok(self.frameworks.filter(|_| key == RESOLVER_FRAMEWORKS_AT_INDEX_KEY).map(str::to_owned))
+        Ok(match key {
+            RESOLVER_FRAMEWORKS_AT_INDEX_KEY => self.at_index,
+            RESOLVER_FRAMEWORKS_NOW_KEY => self.now,
+            _ => None,
+        }.map(str::to_owned))
     }
 
     fn distinct_node_names(&self) -> Result<Vec<String>, StoreError> { unreachable!() }
@@ -54,26 +53,29 @@ impl SyncReads for Reader {
 }
 
 #[test]
-fn zut_reads_health_and_requests_paths_only_for_framework_detection() {
-    let root = std::env::temp_dir().join(format!("ting-status-facts-{}", std::process::id()));
-    std::fs::create_dir(&root).unwrap();
-    for (frameworks, fail_paths, calls) in [(None, false, 0), (Some("[]"), false, 1), (Some("[]"), true, 1)] {
+fn zut_reads_health_and_recorded_frameworks_without_paths() {
+    let before = Some(r#"["vue"]"#);
+    let current = Some(r#"["rust"]"#);
+    for (at_index, now, expected) in [
+        (None, None, None),
+        (before, None, None),
+        (None, current, None),
+        (Some("{}"), current, None),
+        (before, Some(""), None),
+        (before, current, Some(FrameworkChanges {
+            added: vec!["rust".into()], removed: vec!["vue".into()],
+        })),
+    ] {
         let reader = Reader {
-            frameworks,
-            fail_paths,
-            calls: Cell::new(0),
+            at_index,
+            now,
             health: IndexHealth {
                 needs_reindex: vec!["missing.rs".into()],
                 parse_errors: vec!["broken.rs".into()],
             },
         };
-        let result = read_index_status_facts(&reader, &root);
-        assert_eq!(reader.calls.get(), calls, "{frameworks:?}, fail_paths={fail_paths}");
-        if fail_paths {
-            assert!(matches!(result, Err(StoreError::ReadOnly)));
-        } else {
-            assert_eq!(result.unwrap().health, reader.health);
-        }
+        let facts = read_index_status_facts(&reader, Path::new(".")).unwrap();
+        assert_eq!(facts.frameworks_changed, expected, "{at_index:?}, {now:?}");
+        assert_eq!(facts.health, reader.health);
     }
-    std::fs::remove_dir(root).unwrap();
 }
