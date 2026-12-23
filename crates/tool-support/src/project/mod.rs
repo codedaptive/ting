@@ -45,7 +45,7 @@ mod indexed_project_open_in;
 mod indexed_project_open_overlay;
 mod indexed_project_open_overlay_at;
 #[cfg(test)]
-mod indexed_project_open_overlay_at_tests;
+mod integration;
 mod indexed_project_open_overlay_in;
 mod indexed_project_project_name_tokens;
 mod indexed_project_read_state;
