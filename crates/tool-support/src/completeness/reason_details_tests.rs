@@ -1,8 +1,8 @@
-// codechi:test zit
+// codechi:test zut
 use super::*;
 
 #[test]
-fn each_kind_gives_its_words_or_none_when_it_does_not_apply() {
+fn zut_each_kind_gives_its_words_or_none_when_it_does_not_apply() {
     let seven = ["a", "b", "c", "d", "e", "f", "g"];
     let rows: [(ReasonKind, usize, &[&str], Option<&str>); 29] = [
         (ReasonKind::Unresolved, 1, &["parse"], Some("1 unresolved reference named parse")),

@@ -5,8 +5,8 @@ use ::shared::Language;
 use ::store::location::database_path;
 use ::store::{IndexCompletion, LayeredStore, StateRead, Store, StoreBatch};
 
-use super::indexed_project::IndexedProject;
-use super::test_project::TestProject;
+use super::super::indexed_project::IndexedProject;
+use super::super::test_project::TestProject;
 use crate::completeness::{index_state_json, state_completeness_waiting, CompletenessReason, ReasonKind};
 
 #[test]
@@ -35,7 +35,7 @@ fn rit_two_overlays_load_the_base_sidecar_once_on_first_search() {
 }
 
 #[test]
-fn zit_incomplete_index_detail_names_only_the_unfinished_base_folder() {
+fn rit_incomplete_index_detail_names_only_the_unfinished_base_folder() {
     let base = TestProject::new("incomplete-overlay-base", &[("a.rs", Language::Rust, 1)], false);
     base.leave_unfinished(2);
     let overlay = base.root().join("incomplete-overlay");
