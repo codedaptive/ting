@@ -10,14 +10,14 @@ use ::shared::Language;
 
 #[test]
 #[ignore = "real temp dir"]
-fn validates_all_five_fields_from_one_file() {
+fn validates_all_six_fields_from_one_file() {
     let dir = TempRoot::new("parse-fields");
-    write_config(&dir.path, r#"{"extensions":{"foo":"lua"},"includeIgnored":[" a/ "],"exclude":[" b/ "],"include":[" c/ "],"deprioritize":[" d/ "]}"#);
+    write_config(&dir.path, r#"{"extensions":{"foo":"lua"},"includeIgnored":[" a/ "],"exclude":[" b/ "],"include":[" c/ "],"deprioritize":[" d/ "],"watch":"vcs"}"#);
     assert_eq!(parse_config(&DiskFileSource, &config_path(&dir.path)), ParsedConfig {
         extensions: language_map(&[(".foo", Language::Lua)]),
         include_ignored: strings(&["a/"]), exclude: strings(&["b/"]),
         include: strings(&["c/"]), deprioritize: strings(&["d/"]),
-        watch: ProjectWatch::Absent,
+        watch: ProjectWatch::Vcs,
     });
 }
 
