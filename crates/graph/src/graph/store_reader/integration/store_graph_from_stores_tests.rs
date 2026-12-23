@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::Arc;
 
 use ::shared::NodeKind;
@@ -5,8 +6,8 @@ use ::store::Store;
 use crate::graph::reader::GraphReader;
 use crate::graph::test_support::t_node;
 
-use super::store_graph::StoreGraph;
-use super::test_index::TestIndex;
+use super::super::store_graph::StoreGraph;
+use super::super::test_index::TestIndex;
 
 #[test]
 fn rit_pooled_readers_rotate_read_and_close() {
@@ -28,7 +29,7 @@ fn rit_pooled_readers_rotate_read_and_close() {
 }
 
 #[test]
-fn two_graphs_over_one_store_read_the_same_answers() {
+fn rit_two_graphs_over_one_store_read_the_same_answers() {
     let index = TestIndex::new(
         "shared",
         &[t_node("A", NodeKind::Function), t_node("B", NodeKind::Function)],
