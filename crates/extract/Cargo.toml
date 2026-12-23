@@ -28,6 +28,7 @@ jsonc-parser.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
+source-files = { path = "../source-files", features = ["test-support"] }
 
 [features]
 test-support = []

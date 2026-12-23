@@ -46,8 +46,6 @@ mod count_unheld_ignored_entry_kinds_tests;
 #[cfg(all(test, unix))]
 mod unnamed_fixture;
 #[cfg(all(test, unix))]
-mod no_repository;
-#[cfg(all(test, unix))]
 mod collect_included_files_with_tests;
 #[cfg(all(test, unix))]
 mod count_unheld_ignored_unnamed_tests;

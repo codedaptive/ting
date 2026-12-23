@@ -1,10 +1,9 @@
 // codechi:test zut
 use std::path::Path;
 
-use super::no_repository::NoRepository;
-
 use super::unnamed_fixture::{counts, unnamed_fixture, unnamed_tree};
 use crate::discover::{scan_directory_walk, ScanConfig, ScanSkipStats};
+use crate::test_support::NoRepository;
 use ::shared::EntryKind;
 
 #[test]

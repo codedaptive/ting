@@ -5,6 +5,7 @@ use std::path::Path;
 use super::pruned_scope::PrunedScope;
 use super::unnamed_fixture::{counts, unnamed_fixture, unnamed_tree};
 use crate::discover::{collect_included_files_with, count_unheld_ignored, ScanConfig, ScanSkipStats};
+use crate::test_support::NoRepository;
 use ::shared::EntryKind;
 
 #[test]
@@ -120,7 +121,6 @@ fn zut_ignored_parent_counts_unnamed_source_beside_included_subfolder() {
 
 #[test]
 fn zut_unignored_unnamed_folder_counts_without_include_reach() {
-    use super::no_repository::NoRepository;
     use crate::discover::build_scope_ignore_with;
 
     let root = Path::new("/nonexistent-tessera-unnamed/root");

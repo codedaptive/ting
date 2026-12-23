@@ -3,6 +3,7 @@ use std::path::Path;
 
 use shared::test_support::{FileSourceFixture, MemoryFileSource, TempDir};
 use shared::FileSource;
+use source_files::test_support::NoRepository;
 use source_files::{
     detect_language_with, indexed_text, load_scan_config_with, read_bounded_source_with,
     scan_directory_with, DiskFileSource,
@@ -52,8 +53,8 @@ fn extraction_matches_between_memory_and_disk_file_sources() {
         paths.sort();
         (config, paths)
     };
-    let (disk_config, disk_paths) = scan(&shared::git::default_vcs(), &disk, &disk_root.path);
-    let (memory_config, memory_paths) = scan(&shared::git::default_vcs(), &memory, memory_root);
+    let (disk_config, disk_paths) = scan(&NoRepository, &disk, &disk_root.path);
+    let (memory_config, memory_paths) = scan(&NoRepository, &memory, memory_root);
     assert_eq!(disk_paths, ["src/main.rs", "src/nested/app.py", "src/nested/app.ts"]);
     assert_eq!(memory_paths, disk_paths);
 

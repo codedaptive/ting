@@ -2,9 +2,9 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use super::no_repository::NoRepository;
 use super::unnamed_fixture::{counts, unnamed_fixture, unnamed_tree};
 use crate::discover::{count_unheld_ignored, scan_directory_walk, ScanConfig, ScanSkipStats};
+use crate::test_support::NoRepository;
 use ::shared::EntryKind::{Directory, File, Symlink};
 
 #[test]

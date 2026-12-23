@@ -8,6 +8,8 @@ mod limits;
 pub mod liquid;
 pub mod pascal;
 mod project_config;
+#[cfg(any(test, feature = "test-support"))]
+pub mod test_support;
 pub use content::*;
 pub use discover::*;
 pub use file_access::*;

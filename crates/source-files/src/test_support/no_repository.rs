@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use ccvcslib::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
-pub(super) struct NoRepository;
+pub struct NoRepository;
 
 impl Vcs for NoRepository {
     fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
