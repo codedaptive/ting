@@ -3,7 +3,7 @@
 use cli_index::StatusCliCommand;
 use cli_support::{GlyphChoice, ASCII_GLYPHS};
 use server_core::deadline::{Clock, Deadline};
-use server_core::projects::OpenProjects;
+use server_core::projects::{open_status_project, OpenProjects};
 use server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 use shared::test_support::TempDir;
 use shared::{Language, NodeKind};
@@ -43,9 +43,12 @@ fn zit_status_on_a_stale_layer_answers_the_catch_up_line() {
 
     let root = overlay.path.canonicalize().unwrap();
     let base_root = base.root().to_path_buf();
+    let status_base = base_root.clone();
     let projects = Arc::new(OpenProjects::new(
         Arc::new(move |root: &Path| open_indexed_project_over(root, &[base_root.clone()])), None,
-    ));
+    ).with_status_opener(Arc::new(move |root, folder| {
+        Ok(Arc::new(open_status_project(root, &[status_base.clone()], folder, None)?))
+    })));
     let guidance = format!("The index layer for {} is being brought up to date over its base's new revision, so it has no answer yet: call again shortly.", root.display());
     for json in [false, true] {
         let request = CliCommandRequest {

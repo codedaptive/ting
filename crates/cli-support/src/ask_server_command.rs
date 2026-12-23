@@ -12,7 +12,8 @@ pub fn ask_server_command(
     err: &mut dyn Write,
 ) -> Result<i32, ControlFailure> {
     let state = command_state_dir(env, err).map_err(ControlFailure::Failed)?;
-    let request = CliCommandRequest { folder: cli_data_folder(env), ..request.clone() };
+    let mut request = CliCommandRequest { folder: cli_data_folder(env), ..request.clone() };
+    super::forward_fresh_timeout::forward_fresh_timeout(env, &mut request.env);
     let faults = super::process_fault_log(env(FAULT_LOG_ENV).as_deref(), &state);
     let answer = ask_cli_command(&state, faults.as_ref(), &request)?;
     out.write_all(answer.stdout.as_bytes())

@@ -2,12 +2,18 @@ mod builder_guidance;
 mod engine;
 mod engine_ensure_start;
 mod engine_registered_overlay_open;
+mod engine_is_ensuring;
+#[cfg(test)]
+mod engine_is_ensuring_tests;
 mod engine_is_pinned_open;
 mod engine_new;
 mod engine_open_pinned;
 mod engine_stop;
 mod engine_with_builder;
 mod engine_overlay_built_on_disk;
+mod engine_overlay_updating;
+#[cfg(test)]
+mod engine_overlay_updating_tests;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
 #[cfg(all(unix, any(test, feature = "test-support")))]

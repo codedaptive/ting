@@ -1,12 +1,7 @@
 // codechi:test rit
-//! `project register` through `project_command` over git working copies and a real registry, each row with a machine
-//! server (and its on-demand builder, which writes the registry) already up on the row's state dir: with none up,
-//! the command would start one by spawning the current executable, here the test binary.
-//! `worktree` is also the fixture of `project_register`: a linked working copy `wt` beside the repository `repo`.
-
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
-use ::builder::registry::{list_registered_projects, project_layer_of, register_project, registered_project_of, ProjectKind, ProjectLayer, RegisterOptions};
+use ::builder::registry::{list_registered_projects, project_layer_of, register_project, registered_project_of, RegisterOptions};
 use ::cli_support::{ServeEnv, ASCII_GLYPHS};
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
@@ -68,42 +63,29 @@ fn zit_project_register_command() {
                 "missing base" => repo.dir.join("missing-base"),
                 _ => repo.repo(),
             };
-            let root = folder.display().to_string();
-            let base_string = base.display().to_string();
-            let common_dir = if case == "recorded common dir" {
+            if case == "recorded common dir" {
                 register_project(&state, &folder, &RegisterOptions {
                     common_dir: Some("/recorded/.git".into()),
-                    kind: Some(ProjectKind::Overlay),
-                    base: Some(base_string.clone()),
                     ..RegisterOptions::default()
                 }).unwrap();
-                "/recorded/.git".to_string()
-            } else {
-                std::fs::canonicalize(repo.repo().join(".git")).unwrap().display().to_string()
-            };
+            }
             let _server = RunningServer::start(&state);
-            let args = vec!["register".into(), root.clone(), "--base".into(),
-                if case == "relative base" { "repo".into() } else { base_string.clone() }];
+            let args = vec!["register".into(), folder.display().to_string(), "--base".into(),
+                if case == "relative base" { "repo".into() } else { base.display().to_string() }];
             let (mut out, mut err) = (Vec::new(), Vec::new());
             let code = ::cli_host::project_command(
                 &args, &repo.dir,
                 &ServeEnv { state_dir: Some(state.to_str().unwrap().into()), ..ServeEnv::default() },
                 &ASCII_GLYPHS, &mut out, &mut err,
             );
-            let expected_error = match case {
-                "missing folder" => Some(format!("No such directory: {root}")),
-                "missing base" => Some(format!("No such directory: {base_string}")),
-                _ => None,
-            };
             let actual = (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
-            if let Some(error) = expected_error {
-                assert_eq!(actual, (1, String::new(), format!("[ERR] {error}\n")), "{case}");
-                assert!(list_registered_projects(&state).is_empty(), "{case}");
-                assert_eq!(project_layer_of(&state, &folder), None, "{case}");
+            let message = "[OK] Registration is no longer needed, because a folder's chain comes from version control.\n";
+            assert_eq!(actual, (0, message.to_string(), String::new()), "{case}");
+            assert_eq!(project_layer_of(&state, &folder), None, "{case}");
+            if case == "recorded common dir" {
+                assert_eq!(registered_project_of(&state, &folder).unwrap().common_dir, Some("/recorded/.git".into()), "{case}");
             } else {
-                assert_eq!(actual, (0, format!("[OK] Registered {root} over {base_string}\n"), String::new()), "{case}");
-                assert_eq!(project_layer_of(&state, &folder), Some(ProjectLayer { root, kind: ProjectKind::Overlay, base: base_string }), "{case}");
-                assert_eq!(registered_project_of(&state, &folder).unwrap().common_dir, Some(common_dir), "{case}");
+                assert!(list_registered_projects(&state).is_empty(), "{case}");
             }
         });
         if result.is_err() {

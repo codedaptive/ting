@@ -52,16 +52,6 @@ pub trait ProjectBuilder: Send + Sync {
         None
     }
 
-    fn register(
-        &self,
-        _root: &Path,
-        _base: &str,
-        _kind: ::builder::registry::ProjectKind,
-        _folder: Option<&str>,
-    ) -> Option<Result<::builder::registry::RegisteredProject, ::watch_sync::WatchSyncError>> {
-        None
-    }
-
     fn init(
         &self,
         _root: &Path,

@@ -40,7 +40,7 @@ fn rit_the_answer_is_one_object_of_the_results_in_order_then_the_state_members()
         assert_eq!(entry["score"], score);
     }
     assert_eq!(err, "");
-    let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]});
+    let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish, and a sync is finishing it"}]});
     let rows: [(&str, Value, &[&str]); 3] = [
         ("finished", finished(), &["results", "indexState"]),
         ("unfinished", json!({"completeness": incomplete, "indexState": []}), &["results", "completeness", "indexState"]),

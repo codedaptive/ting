@@ -44,7 +44,9 @@ The useful seams are deliberately smaller than the list of implementation files:
   added, changed or removed; the default answers `NoBuilder`), and why it did not sync.
 - `server_core::protocol::{CliCommand, CliCommandCall}` and `ToolRegistry::{register_cli_command,
   cli_command_names}`: a CLI-only command the server answers for `ccting/cliCommand`, registered by name;
-  `cli_command_names` lists the registered names in registration order. `CliCommand::picks_its_own_index` (default
+  `cli_command_names` lists the registered names in registration order. `CliCommand::gives_completeness` (default
+  false; the cli-nav nav and affected commands) says whether a command's answer carries rule 45 completeness, so an
+  Updating answer over a catch-up gives `not-run` for it. `CliCommand::picks_its_own_index` (default
   false; only prompt-hook) and `own_index_root` let a command pick its index root itself (see
   `ccting/cliCommand` below).
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.

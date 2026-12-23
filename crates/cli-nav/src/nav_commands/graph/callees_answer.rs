@@ -8,7 +8,7 @@ use ::cli_support::{Answered, Glyphs};
 use ::server_core::projects::ProjectHandle;
 use ::shared::FileRecord;
 use ::store::StateRead;
-use ::tool_support::completeness::{stale_files, state_completeness, used_records};
+use ::tool_support::completeness::{stale_files, state_completeness_waiting, used_records};
 use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
@@ -24,23 +24,28 @@ pub(super) fn callees_answer(
 ) -> Result<Answered, String> {
     let json = options.options.contains_key("--json");
     let symbol = options.positionals[0].as_str();
-    let read = project.read_state(|p| {
+    let read = project.read_state_counted(|p| {
         let Some((answer, _)) = read_graph_answer(p, root, "callees", options)? else {
             return Ok((Err(suggested_names(p, symbol)), Vec::new()));
         };
         let used = used_files(p, &answer);
         Ok((Ok(answer), used))
     });
-    let read = match read {
+    let (read, waiting) = match read {
         Ok(read) => read,
-        Err(error) => return answer_stale_layer(stale_layer_read(project, false), json, &error, out),
+        Err(error) => {
+            let guidance = stale_layer_read(project, false);
+            return answer_stale_layer(guidance, json, &error, out);
+        }
     };
     let (found, used, states) = match read {
         StateRead::Read { value: (found, used), states } => (found, used, states),
-        StateRead::Unsettled { states } => return unsettled_answer(&states, json, out).map(Answered::from),
+        StateRead::Unsettled { states } => {
+            return unsettled_answer(&states, waiting, json, out).map(Answered::from);
+        }
     };
     let stale = stale_files(ProjectHandle::root(project), &used);
-    let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
+    let members = state_members(state_completeness_waiting(&states, waiting).as_ref(), &states, &stale);
     let answer = match found {
         Ok(answer) => answer,
         Err(names) => {

@@ -84,6 +84,7 @@ fn base_first_build_requires_a_zero_count_and_an_active_job() {
         match CliRoot::pick(&engine, &tmp.path, true, folder) {
             CliRoot::Building(_) => assert!(building),
             CliRoot::Ready(_) => assert!(!building),
+            CliRoot::Updating(_) => panic!("plain index classified as an overlay"),
             CliRoot::Missing => panic!("missed the index"),
         }
         if !finished {

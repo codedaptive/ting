@@ -1,12 +1,13 @@
 use super::backend_label::backend_label;
 use super::log_message::log_message;
 use super::status_facts::StatusFacts;
+use super::waiting_count::waiting_count;
 use super::status_part::StatusPart;
-use crate::index_support::format_number;
+use ::tool_support::text::comma_count;
 use ::cli_support::Glyphs;
 use ::repo_state::worktree_mismatch_warning;
 use ::shared::PROGRAM_NAME;
-use ::tool_support::completeness::{completeness_line, index_state_line, state_completeness};
+use ::tool_support::completeness::{completeness_line, index_state_line, state_completeness_waiting};
 use ::tool_support::text::megabytes_fixed_two;
 use std::io::{self, Write};
 
@@ -14,14 +15,14 @@ pub(crate) fn render_status_text(facts: &StatusFacts, syncing: bool, g: &Glyphs,
     let c = &g.colors;
     writeln!(out, "\n{}\n", c.paint(c.bold, "Ting Status"))?;
     writeln!(out, "{} {}", c.paint(c.cyan, "Project:"), facts.project_path.display())?;
-    write_project_warnings(facts, g, out)?;
+    let completeness = state_completeness_waiting(&facts.layer_states, waiting_count(facts));
+    write_project_warnings(facts, completeness.is_none(), g, out)?;
     writeln!(out)?;
     write_statistics(facts, g, out)?;
     if !facts.not_read_in_time.contains(&StatusPart::Counts) {
         write_breakdown("Nodes by Kind:", &facts.nodes_by_kind, g, out)?;
         write_breakdown("Files by Language:", &facts.files_by_language, g, out)?;
     }
-    let completeness = state_completeness(&facts.layer_states);
     if let Some(completeness) = &completeness {
         log_message(out, g, c.yellow, g.warn, &completeness_line(completeness))?;
     }
@@ -38,7 +39,7 @@ pub(crate) fn render_status_text(facts: &StatusFacts, syncing: bool, g: &Glyphs,
     writeln!(out, "{}", index_state_line(&facts.layer_states))
 }
 
-fn write_project_warnings(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+fn write_project_warnings(facts: &StatusFacts, complete: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let yellow = g.colors.yellow;
     if let Some(mismatch) = &facts.mismatch {
         log_message(out, g, yellow, g.warn, &worktree_mismatch_warning(mismatch))?;
@@ -49,11 +50,11 @@ fn write_project_warnings(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) 
              snapshot of it."
         );
         log_message(out, g, yellow, g.warn, &message)?;
-    } else if !facts.not_read_in_time.contains(&StatusPart::Counts) && facts.pending_refs > 0 {
+    } else if complete && !facts.not_read_in_time.contains(&StatusPart::Counts) && facts.pending_refs > 0 {
         let message = format!(
             "{} references from an interrupted run wait for resolution; a sync is queued or running to finish \
              them.",
-            format_number(facts.pending_refs)
+            comma_count(facts.pending_refs)
         );
         log_message(out, g, yellow, g.warn, &message)?;
     }
@@ -64,9 +65,9 @@ fn write_statistics(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io:
     let c = &g.colors;
     writeln!(out, "{}", c.paint(c.bold, "Index Statistics:"))?;
     if !facts.not_read_in_time.contains(&StatusPart::Counts) {
-        writeln!(out, "  Files:     {}", format_number(facts.files))?;
-        writeln!(out, "  Nodes:     {}", format_number(facts.nodes))?;
-        writeln!(out, "  Edges:     {}", format_number(facts.edges))?;
+        writeln!(out, "  Files:     {}", comma_count(facts.files))?;
+        writeln!(out, "  Nodes:     {}", comma_count(facts.nodes))?;
+        writeln!(out, "  Edges:     {}", comma_count(facts.edges))?;
     }
     writeln!(out, "  DB Size:   {} MB", megabytes_fixed_two(facts.db_bytes))?;
     if facts.wal_bytes > 0 {
@@ -99,7 +100,7 @@ fn write_breakdown(title: &str, rows: &[(String, usize)], g: &Glyphs, out: &mut 
     let mut shown: Vec<&(String, usize)> = rows.iter().filter(|(_, n)| *n > 0).collect();
     shown.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
     for (name, n) in shown {
-        writeln!(out, "  {name:<15} {}", format_number(*n))?;
+        writeln!(out, "  {name:<15} {}", comma_count(*n))?;
     }
     writeln!(out)
 }

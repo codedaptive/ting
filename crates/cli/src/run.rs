@@ -9,6 +9,7 @@ use ::cli_host::builder_command;
 use ::cli_host::daemon_command;
 use ::cli_support::glyphs_for_terminal;
 use ::cli_host::serve_command;
+use ::cli_host::worker_command;
 use ::cli_host::worktree_hook_command;
 use ::server_host::proxy::current_parent_pid;
 use ::shared::PROGRAM_NAME;
@@ -94,10 +95,8 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
             let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
             daemon_command(args, env, &glyphs_for_terminal(), &mut out, &mut err)
         },
-        "builder" => {
-            // The handles, not their locks: `run_builder` reads stdin on its own thread, so the streams are 'static.
-            builder_command(env, std::io::stdin(), std::io::stdout(), &mut std::io::stderr())
-        },
+        "builder" => builder_command(env, std::io::stdin(), std::io::stdout(), &mut std::io::stderr()),
+        "worker" => worker_command(std::io::stdin(), std::io::stdout()),
         "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
         "serve" => run_serve(args, env),
         "prompt-hook" => run_prompt_hook(args),

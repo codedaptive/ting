@@ -25,18 +25,16 @@ fn zit_sync_on_a_building_or_queued_overlay_answers_at_once() {
     }
     let gate = fixture.dir.join("builder-gate");
     let server = Server::outside_root();
-    for (index, root) in [&first, &second].into_iter().enumerate() {
-        let mut command = server.command(&fixture.dir);
-        command.args(["project", "register"]).arg(root).arg("--base").arg(&base);
-        if index == 0 {
-            command.env("CCTING_BUILDER_PROCESS_TEST_JOB_GATE", &gate);
-        }
-        let output = command.output().unwrap();
-        assert!(output.status.success(), "register {}: {}", root.display(), String::from_utf8_lossy(&output.stderr));
+    for root in [&first, &second] {
+        crate::project_register::set_overlay(&server, root, &base);
     }
     let mut failures = Vec::new();
     for root in [&first, &second] {
-        let mut child = server.command(&fixture.dir).arg("sync").arg(root)
+        let mut command = server.command(&fixture.dir);
+        if root == &first {
+            command.env("CCTING_BUILDER_PROCESS_TEST_JOB_GATE", &gate);
+        }
+        let mut child = command.arg("sync").arg(root)
             .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
         let deadline = Instant::now() + Duration::from_secs(30);
         loop {

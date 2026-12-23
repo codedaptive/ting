@@ -2,93 +2,50 @@
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
-use ::builder::registry::{ProjectKind, RegisteredProject};
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
-use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
-use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::path::Path;
+use std::sync::Arc;
 
-type Answer = Option<Result<RegisteredProject, WatchSyncError>>;
-
-struct FakeBuilder {
-    answer: Answer,
-    asked: Mutex<Vec<(PathBuf, String, ProjectKind, Option<String>)>>,
-}
+struct FakeBuilder;
 
 impl ProjectBuilder for FakeBuilder {
-    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { worktree: None, unbuilt: None } }
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
+        panic!("unexpected builder request")
+    }
+
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
-    fn register(&self, root: &Path, base: &str, kind: ProjectKind, folder: Option<&str>) -> Answer {
-        self.asked.lock().unwrap().push((root.to_owned(), base.to_string(), kind, folder.map(str::to_string)));
-        self.answer.clone()
-    }
-}
-
-fn record() -> RegisteredProject {
-    RegisteredProject { root: "/r".into(), common_dir: None, flags: 0, registered_at: "2026-12-03T00:00:00Z".into(), seed_nonce: None }
-}
-
-#[test]
-fn project_register_asks_the_builder_in_the_folder_the_cli_names() {
-    let rows: [(&str, Option<Value>, Option<String>); 3] = [
-        ("folder named", Some(json!(".ccting-alt")), Some(".ccting-alt".to_string())),
-        ("folder null", Some(Value::Null), None),
-        ("folder left out", None, None),
-    ];
-    for (case, folder, expected) in rows {
-        let mut params = json!({"root": "/r", "base": "/b", "kind": "overlay"});
-        if let Some(folder) = folder {
-            params["folder"] = folder;
-        }
-        let builder = Arc::new(FakeBuilder { answer: Some(Ok(record())), asked: Mutex::new(Vec::new()) });
-        let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
-        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
-        assert!(session.project_register(Some(&params)).is_ok(), "{case}");
-        let asked = builder.asked.lock().unwrap().clone();
-        assert_eq!(asked, [(PathBuf::from("/r"), "/b".to_string(), ProjectKind::Overlay, expected)], "{case}");
-    }
 }
 
 mod integration {
     use super::*;
 
     #[test]
-    fn zit_project_register_checks_its_params_and_answers_with_the_builders_registration() {
-        let ok = |r: Value| json!({"result": r});
-        let err = |code: i64, message: &str| json!({"error": {"code": code, "message": message}});
+    fn zit_project_register_only_answers_the_control_client_and_ignores_params() {
         let good = json!({"root": "/r", "base": "/b", "kind": "overlay"});
-        let failed = Some(Err(WatchSyncError::Failed("the base /b is the folder itself".into())));
-        let rows: [(&str, bool, Option<Answer>, Value, Value); 9] = [
-            ("not the control client", false, Some(Some(Ok(record()))), good.clone(), err(-32600, "ccting/projectRegister is only for the ccting CLI")),
-            ("missing root", true, Some(None), json!({"base": "/b", "kind": "overlay"}), err(-32602, "Missing root")),
-            ("relative root", true, Some(None), json!({"root": "r", "base": "/b", "kind": "overlay"}), err(-32602, "The root must be an absolute path: r")),
-            ("missing base", true, Some(None), json!({"root": "/r", "kind": "overlay"}), err(-32602, "Missing base")),
-            ("bad kind", true, Some(None), json!({"root": "/r", "base": "/b", "kind": "layer"}), err(-32602, "Unknown kind: layer")),
-            ("no builder", true, None, good.clone(), err(-32603, "the server has no index builder")),
-            ("builder not running", true, Some(None), good.clone(), err(-32603, "the index builder is not running")),
-            ("builder refuses", true, Some(failed), good.clone(), err(-32603, "the base /b is the folder itself")),
-            ("registered", true, Some(Some(Ok(record()))), good.clone(),
-                ok(json!({"root": "/r", "commonDir": null, "flags": 0, "registeredAt": "2026-12-03T00:00:00Z"}))),
-        ];
-        for (case, control, answer, params, expected) in rows {
-            let builder = answer.map(|answer| Arc::new(FakeBuilder { answer, asked: Mutex::new(Vec::new()) }));
-            let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
-            let engine = match &builder { Some(b) => engine.with_builder(b.clone()), None => engine };
+        let answer = json!({"message": "Registration is no longer needed, because a folder's chain comes from version control."});
+        let refusal = json!({"code": -32600, "message": "ccting/projectRegister is only for the ccting CLI"});
+        for (case, control, builder, params, result, error) in [
+            ("not the control client", false, false, Some(good.clone()), Value::Null, refusal),
+            ("control client, good params", true, false, Some(good.clone()), answer.clone(), Value::Null),
+            ("control client, with builder", true, true, Some(good), answer.clone(), Value::Null),
+            ("control client, no params", true, false, None, answer.clone(), Value::Null),
+            ("control client, bad kind", true, false, Some(json!({"root": "/r", "base": "/b", "kind": "layer"})), answer, Value::Null),
+        ] {
+            let mut engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
+            if builder {
+                engine = engine.with_builder(Arc::new(FakeBuilder));
+            }
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(control);
-            let request = json!({"jsonrpc": "2.0", "id": 3, "method": "ccting/projectRegister", "params": params});
-            let mut reply: Value = serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap();
-            let reply = json!({"result": reply["result"].take(), "error": reply["error"].take()});
-            let wanted = json!({"result": expected["result"], "error": expected["error"]});
-            assert_eq!(reply, wanted, "{case}");
-            let asked = builder.map(|b| b.asked.lock().unwrap().clone()).unwrap_or_default();
-            let asked_ok = match case {
-                "builder not running" | "builder refuses" | "registered" => asked == [(PathBuf::from("/r"), "/b".to_string(), ProjectKind::Overlay, None)],
-                _ => asked.is_empty(),
-            };
-            assert!(asked_ok, "{case}: the builder was asked {asked:?}");
+            let mut request = json!({"jsonrpc": "2.0", "id": 3, "method": "ccting/projectRegister"});
+            if let Some(params) = params {
+                request["params"] = params;
+            }
+            let reply: Value = serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap();
+            assert_eq!(reply["error"], error, "{case}");
+            assert_eq!(reply["result"], result, "{case}");
         }
     }
 }

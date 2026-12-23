@@ -9,7 +9,7 @@ use ::tool_grep::grep::grep_index;
 use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{stale_files, used_records};
 use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
-use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read, OneStateAnswer};
+use ::tool_support::handlers::{one_state_json_with_folder, one_state_text_with_folder, stale_layer_read, OneStateAnswer};
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use ::tool_support::text_search::{GrepError, GrepOptions};
 use std::io::Write;
@@ -55,7 +55,7 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
         strict: parsed.strict,
         ..GrepOptions::default()
     };
-    let read = project.read_state(|p| {
+    let read = project.read_state_counted(|p| {
         let answer = match (grep_index(p, &parsed.pattern, &options), options.in_prefix.as_deref()) {
             (Err(GrepError::Scope(_)), Some(prefix)) if is_outside_folder(p.root(), prefix) => {
                 Err(GrepError::Scope(outside_folder_text(prefix)))
@@ -68,18 +68,19 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
         };
         Ok((answer, used))
     });
-    let (read, stale) = match read {
-        Ok(StateRead::Read { value: (answer, used), states }) => {
-            (StateRead::Read { value: answer, states }, stale_files(project.root(), &used))
+    let (read, stale, waiting) = match read {
+        Ok((StateRead::Read { value: (answer, used), states }, waiting)) => {
+            (StateRead::Read { value: answer, states }, stale_files(project.root(), &used), waiting)
         }
-        Ok(StateRead::Unsettled { states }) => (StateRead::Unsettled { states }, Vec::new()),
+        Ok((StateRead::Unsettled { states }, waiting)) => (StateRead::Unsettled { states }, Vec::new(), waiting),
         Err(error) => {
-            return answer_stale_grep(stale_layer_read(project, false), parsed.json, &error, out, err);
+            let guidance = stale_layer_read(project, false);
+            return answer_stale_grep(guidance, parsed.json, &error, out, err);
         }
     };
     let answered = !matches!(read, StateRead::Read { value: Err(_), .. });
     let partial = answered && is_partial_index(project);
-    write_grep_answer(read, &stale, &parsed.pattern, parsed.json, partial, out, err).into()
+    write_grep_answer(read, &stale, waiting, &parsed.pattern, parsed.json, partial, out, err).into()
 }
 
 pub(super) fn answer_stale_grep(
@@ -90,7 +91,11 @@ pub(super) fn answer_stale_grep(
     err: &mut dyn Write,
 ) -> Answered {
     let result = guidance.ok_or_else(|| error.to_string()).and_then(|guidance| {
-        let answer = if json { one_state_json(guidance, &[]) } else { one_state_text(guidance, &[]) };
+        let answer = if json {
+            one_state_json_with_folder(guidance, &[], None, 0)
+        } else {
+            one_state_text_with_folder(guidance, &[], None, 0)
+        };
         write_tool_answer(answer, out)
     });
     result.unwrap_or_else(|message| {

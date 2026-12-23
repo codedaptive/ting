@@ -27,10 +27,10 @@ const INDEX_STATE: &str =
     "\"indexState\":[{\"folder\":\"/wt\",\"revision\":null,\"writes\":1},{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":4}]";
 const NOTE: &str = "Note: the index did not catch up within the time bound; 2 files are pending, and this answer may not reflect them.\n";
 
-fn print(read: &StateRead<AnswerCheckpoint>, fresh: bool, json: bool) -> (Result<i32, String>, String, String) {
+fn print(read: &StateRead<AnswerCheckpoint>, waiting: usize, fresh: bool, json: bool) -> (Result<i32, String>, String, String) {
     let args = CheckpointArgs { path: None, fresh, json, help: false };
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let result = print_checkpoint(read, &args, &mut out, &mut err);
+    let result = print_checkpoint(read, waiting, &args, &mut out, &mut err);
     (result, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
@@ -87,7 +87,7 @@ fn print_checkpoint_ends_with_the_index_state() {
         ),
     ];
     for (name, cp, fresh, json, code, out, err) in rows {
-        assert_eq!(print(&read(cp), fresh, json), (Ok(code), out, err.to_string()), "{name}");
+        assert_eq!(print(&read(cp), 0, fresh, json), (Ok(code), out, err.to_string()), "{name}");
     }
 }
 
@@ -95,8 +95,8 @@ fn print_checkpoint_ends_with_the_index_state() {
 fn an_unsettled_read_is_not_fresh() {
     let read = StateRead::Unsettled { states: states() };
     let text = format!("May be missing edges: cut short by the index changing during all 3 reads\n{INDEX}");
-    assert_eq!(print(&read, false, false), (Ok(3), text, String::new()));
-    let (code, out, err) = print(&read, true, true);
+    assert_eq!(print(&read, 0, false, false), (Ok(3), text, String::new()));
+    let (code, out, err) = print(&read, 0, true, true);
     let json: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!((code, err.as_str()), (Ok(3), ""));
     assert_eq!(json["indexState"][1], serde_json::json!({"folder": "/repo", "revision": "abc", "writes": 4}));
@@ -111,13 +111,15 @@ fn print_checkpoint_text_gives_incomplete_index_alone_from_an_unfinished_index()
         StateRead::Read { value: fresh(), states: layers }
     };
     let head = "Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes\n";
-    let line = "May be missing edges: the index's last build or sync did not finish\n";
+    let line = "May be missing edges: the index's last build or sync did not finish in /wt, and a sync is finishing it\n";
     let rows = [
-        ("unfinished: the completeness line before the Index lines", IndexCompletion::Incomplete, format!("{head}{line}{INDEX}")),
-        ("unrecorded: the same line", IndexCompletion::Unrecorded, format!("{head}{line}{INDEX}")),
-        ("finished: no completeness line", IndexCompletion::Complete, format!("{head}{INDEX}")),
+        ("unfinished: the completeness line before the Index lines", IndexCompletion::Incomplete, 0, format!("{head}{line}{INDEX}")),
+        ("unfinished with waiting references", IndexCompletion::Incomplete, 166_980,
+            format!("{head}May be missing edges: the index's last build or sync did not finish in /wt, and a sync is finishing it: 166,980 references wait for resolution\n{INDEX}")),
+        ("unrecorded: the same line", IndexCompletion::Unrecorded, 0, format!("{head}{line}{INDEX}")),
+        ("finished: no completeness line", IndexCompletion::Complete, 0, format!("{head}{INDEX}")),
     ];
-    for (name, completion, out) in rows {
-        assert_eq!(print(&finished_or(completion), false, false), (Ok(0), out, String::new()), "{name}");
+    for (name, completion, waiting, out) in rows {
+        assert_eq!(print(&finished_or(completion), waiting, false, false), (Ok(0), out, String::new()), "{name}");
     }
 }

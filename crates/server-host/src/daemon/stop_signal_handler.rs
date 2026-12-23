@@ -1,36 +1,34 @@
-//! The SIGTERM and SIGINT handler shared by `arm_stop_signal` (which installs it) and `wait_for_stop_signal`
-//! (which reads what it recorded and restores the defaults).
-//! Tested in `wait_for_stop_signal_tests.rs`, by child-process tests: the handler only shows through a signal
-//! to a process, together with the wait.
-//!
-//! Uses `unsafe` for libc's `signal`: std cannot install handlers or restore default signal actions.
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering::SeqCst};
 
-use std::sync::atomic::{AtomicI32, Ordering};
-
-/// The signal that arrived; 0 while none has. Atomic stores are async-signal-safe.
 pub(super) static RECEIVED: AtomicI32 = AtomicI32::new(0);
+pub(super) static REPEATED: AtomicI32 = AtomicI32::new(0);
+pub(super) static WAITED: AtomicBool = AtomicBool::new(false);
 
-/// Installs `on_signal` for SIGTERM and SIGINT.
 pub(super) fn install_handlers() {
     let handler = on_signal as extern "C" fn(libc::c_int) as libc::sighandler_t;
-    // SAFETY: `on_signal` only stores to an atomic and calls `signal`, both async-signal-safe.
+    // SAFETY: `on_signal` uses only async-signal-safe atomic operations.
     unsafe {
         libc::signal(libc::SIGTERM, handler);
         libc::signal(libc::SIGINT, handler);
     }
 }
 
-/// Puts SIGTERM and SIGINT back to their default action, which terminates the process.
 pub(super) fn restore_defaults() {
-    // SAFETY: `signal` is async-signal-safe, including when called from `on_signal`.
+    // SAFETY: SIG_DFL is a valid disposition for both stop signals.
     unsafe {
         libc::signal(libc::SIGTERM, libc::SIG_DFL);
         libc::signal(libc::SIGINT, libc::SIG_DFL);
     }
 }
 
+pub(super) fn raise(signal: libc::c_int) {
+    // SAFETY: the caller intentionally sends SIGTERM or SIGINT to this process.
+    unsafe { libc::raise(signal) };
+}
+
 extern "C" fn on_signal(signal: libc::c_int) {
-    RECEIVED.store(signal, Ordering::SeqCst);
-    // Restore both actions promptly so a repeat during shutdown can terminate the process.
-    restore_defaults();
+    let waited = WAITED.load(SeqCst);
+    if RECEIVED.compare_exchange(0, signal, SeqCst, SeqCst).is_err() || waited {
+        REPEATED.store(signal, SeqCst);
+    }
 }

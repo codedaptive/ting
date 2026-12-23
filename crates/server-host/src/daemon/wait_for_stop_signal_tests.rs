@@ -1,15 +1,14 @@
 // codechi:test zit
-//! Uses unsafe libc calls to inspect signal dispositions and signal isolated children.
 #![cfg(unix)]
 
-/// These tests use child processes and process-wide signal handlers, so they are integration tests (rule 11).
 mod integration {
-    use super::super::{arm_stop_signal, wait_for_stop_signal};
+    use super::super::{
+        arm_stop_signal, end_by_repeated_stop_signal, repeated_stop_signal, wait_for_stop_signal,
+    };
     use std::io::Write;
     use std::os::unix::process::ExitStatusExt;
     use std::time::{Duration, Instant};
 
-    /// Printed by a default-action child after its assertion passes.
     const MARKER: &str = "stop-signal child: assertion passed";
 
     fn write_marker() {
@@ -30,7 +29,6 @@ mod integration {
     fn raise_sigterm_after_arming() -> std::thread::JoinHandle<()> {
         let initial = sigterm_disposition();
         std::thread::spawn(move || {
-            // Wait for a changed disposition: SIGTERM must never meet the default action before arming.
             while sigterm_disposition() == initial {
                 std::thread::sleep(Duration::from_millis(1));
             }
@@ -82,9 +80,11 @@ mod integration {
             arm_stop_signal();
             assert_eq!(wait_for_stop_signal(&|| None), "SIGTERM");
             raiser.join().unwrap();
-            write_marker();
             // SAFETY: this signal is intentionally directed at the child.
             unsafe { libc::raise(libc::SIGTERM) };
+            assert!(repeated_stop_signal());
+            write_marker();
+            end_by_repeated_stop_signal();
             return;
         }
         assert_child_killed_by(
@@ -99,9 +99,11 @@ mod integration {
             arm_stop_signal();
             let reason = wait_for_stop_signal(&|| Some("install changed"));
             assert_eq!(reason, "install changed");
-            write_marker();
             // SAFETY: this signal is intentionally directed at the child.
             unsafe { libc::raise(libc::SIGINT) };
+            assert!(repeated_stop_signal());
+            write_marker();
+            end_by_repeated_stop_signal();
             return;
         }
         assert_child_killed_by(
@@ -110,12 +112,8 @@ mod integration {
         );
     }
 
-    /// Set for child processes: arming installs process-wide signal handlers, so these tests arm and wait
-    /// in a child rather than in the parent process shared by the tests.
     const CHILD: &str = "CCTING_STOP_SIGNAL_CHILD";
 
-    /// Raises SIGTERM after arming and before any wait runs: the handler must hold it for the next wait, and
-    /// the child must survive it.
     #[test]
     fn child_returns_the_signal_it_receives() {
         if std::env::var(CHILD).is_err() {
@@ -125,6 +123,7 @@ mod integration {
         // SAFETY: this signal is intentionally directed at the child, armed, with no wait running.
         unsafe { libc::raise(libc::SIGTERM) };
         assert_eq!(wait_for_stop_signal(&|| None), "SIGTERM");
+        assert!(!repeated_stop_signal());
     }
 
     #[test]
@@ -148,7 +147,6 @@ mod integration {
         assert!(out.contains("1 passed"), "{out}");
     }
 
-    /// A child killed by the SIGTERM it raises before its wait fails the first check (its status).
     #[test]
     fn sigterm_ends_the_wait_instead_of_the_process() {
         let (status, out) = run_child(

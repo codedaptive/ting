@@ -78,11 +78,13 @@ fn flat(paths: &[&str]) -> String {
     format!("\nFiles ({}):\n\n{lines}\n{}", paths.len(), index(&records()))
 }
 
-/// One answer of `files_command` with `options` on a project of `records()` whose index job is `finished` or not, and
-/// whose `src/a.ts` differs on disk when `stale`; with the write count its index shows.
-fn answer(finished: bool, stale: bool, options: &[(&str, &str)]) -> (String, u64) {
+fn answer(finished: bool, stale: bool, waiting: usize, options: &[(&str, &str)]) -> (String, u64, String) {
     let p = project("nav-files-state", &records());
-    set_index_job(p.root(), finished);
+    if waiting > 0 {
+        p.leave_unfinished(waiting);
+    } else {
+        set_index_job(p.root(), finished);
+    }
     if stale {
         std::fs::write(p.root().join("src/a.ts"), "export const edited = 1;\n").unwrap();
     }
@@ -91,7 +93,7 @@ fn answer(finished: bool, stale: bool, options: &[(&str, &str)]) -> (String, u64
     let mut out = Vec::new();
     files_command(&project, &args, &G, &mut out, &mut Vec::new()).unwrap();
     project.close().unwrap();
-    (String::from_utf8(out).unwrap(), writes(&p))
+    (String::from_utf8(out).unwrap(), writes(&p), p.root().display().to_string())
 }
 
 mod integration {
@@ -203,33 +205,39 @@ mod integration {
 
     #[test]
     fn zit_files_ends_with_incomplete_index_alone_from_an_unfinished_index_then_stale_then_index_lines() {
-        let missing = "May be missing edges: the index's last build or sync did not finish\n";
+        let missing = "May be missing edges: the index's last build or sync did not finish in <root>, and a sync is finishing it\n";
         let listing = "\nFiles (3):\n\n  lib/c.py\n  src/a.ts\n  src/deep/b.ts\n\n";
-        let rows: [(&str, bool, bool, &str); 4] = [
-            ("unfinished: the completeness line", false, false, missing),
-            ("finished: no completeness line and never Complete.", true, false, ""),
-            ("unfinished and stale: completeness, then the Stale line", false, true, "May be missing edges: the index's last build or sync did not finish\nStale: src/a.ts\n"),
-            ("finished and stale: the Stale line alone", true, true, "Stale: src/a.ts\n"),
+        let rows: [(&str, bool, bool, usize, &str); 5] = [
+            ("unfinished: the completeness line", false, false, 0, missing),
+            ("finished: no completeness line and never Complete.", true, false, 0, ""),
+            ("unfinished and stale: completeness, then the Stale line", false, true, 0, "May be missing edges: the index's last build or sync did not finish in <root>, and a sync is finishing it\nStale: src/a.ts\n"),
+            ("finished and stale: the Stale line alone", true, true, 0, "Stale: src/a.ts\n"),
+            ("waiting", false, false, 2, "May be missing edges: the index's last build or sync did not finish in <root>, and a sync is finishing it: 2 references wait for resolution\n"),
         ];
-        for (name, finished, stale, end) in rows {
-            let (text, count) = answer(finished, stale, &[("--format", "flat"), ("--no-metadata", "true")]);
+        for (name, finished, stale, waiting, end) in rows {
+            let (text, count, root) = answer(finished, stale, waiting, &[("--format", "flat"), ("--no-metadata", "true")]);
+            let end = end.replace("<root>", &root);
             assert_eq!(text, format!("{listing}{end}Index: no revision write {count}\n"), "{name}");
         }
-        let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]});
-        let json_rows: [(&str, bool, bool, &[&str]); 4] = [
-            ("unfinished", false, false, &["files", "completeness", "indexState"]),
-            ("finished", true, false, &["files", "indexState"]),
-            ("unfinished and stale", false, true, &["files", "completeness", "indexState", "staleFiles"]),
-            ("finished and stale", true, true, &["files", "indexState", "staleFiles"]),
+        let json_rows: [(&str, bool, bool, usize, &[&str]); 5] = [
+            ("unfinished", false, false, 0, &["files", "completeness", "indexState"]),
+            ("finished", true, false, 0, &["files", "indexState"]),
+            ("unfinished and stale", false, true, 0, &["files", "completeness", "indexState", "staleFiles"]),
+            ("finished and stale", true, true, 0, &["files", "indexState", "staleFiles"]),
+            ("waiting", false, false, 2, &["files", "completeness", "indexState"]),
         ];
-        for (name, finished, stale, keys) in json_rows {
-            let (out, count) = answer(finished, stale, &[("--json", "true")]);
+        for (name, finished, stale, waiting, keys) in json_rows {
+            let (out, count, root) = answer(finished, stale, waiting, &[("--json", "true")]);
             let value: Value = serde_json::from_str(&out).unwrap();
             assert_eq!(value.as_object().unwrap().keys().collect::<Vec<_>>(), keys, "{name}");
             let paths: Vec<&str> = value["files"].as_array().unwrap().iter().map(|f| f["path"].as_str().unwrap()).collect();
             assert_eq!(paths, ["lib/c.py", "src/a.ts", "src/deep/b.ts"], "{name}");
             if !finished {
-                assert_eq!(value["completeness"], incomplete, "{name}");
+                let detail = match waiting {
+                    2 => format!("the index's last build or sync did not finish in {root}, and a sync is finishing it: 2 references wait for resolution"),
+                    _ => format!("the index's last build or sync did not finish in {root}, and a sync is finishing it"),
+                };
+                assert_eq!(value["completeness"], json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": detail}]}), "{name}");
             }
             assert_eq!((&value["indexState"][0]["revision"], &value["indexState"][0]["writes"]), (&Value::Null, &json!(count)), "{name}");
             if stale {

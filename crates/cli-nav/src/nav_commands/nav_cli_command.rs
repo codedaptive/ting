@@ -17,6 +17,10 @@ impl CliCommand for NavCliCommand {
         nav_asks_for_json(&request.command, &request.args)
     }
 
+    fn gives_completeness(&self, request: &CliCommandRequest) -> bool {
+        matches!(request.command.as_str(), "callers" | "impact")
+    }
+
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let request = call.request;
         let (mut out, mut err) = (Vec::new(), Vec::new());

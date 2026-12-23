@@ -51,7 +51,10 @@ impl Session {
         if op != "sync" {
             return builder_write(&self.engine, builder.as_ref(), op, root, folder, quiet, events);
         }
-        let building = matches!(CliRoot::pick(&self.engine, root, true, folder), CliRoot::Building(_));
+        let building = matches!(
+            CliRoot::pick(&self.engine, root, true, folder),
+            CliRoot::Building(_) | CliRoot::Updating(_)
+        );
         let key = folder_key(root, folder);
         let queue_place = || builder.queue_place_in(root, key.as_deref(), true);
         held_sync(builder.as_ref(), root, key.as_deref(), building, &queue_place, || {

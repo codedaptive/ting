@@ -84,6 +84,34 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_unfinished_index_reports_waiting_references() {
+        let fixture = indexed();
+        fixture.leave_unfinished(2);
+        let detail = format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display());
+        let run = |pairs: &[(&str, &str)]| {
+            let mut out = Vec::new();
+            affected_report(
+                &["src/core.ts".into()],
+                &options(pairs),
+                &ASCII_GLYPHS,
+                &mut out,
+                &mut Vec::new(),
+                false,
+                &|| Ok(Arc::new(fixture.open())),
+            ).unwrap();
+            String::from_utf8(out).unwrap()
+        };
+        let answer: Value = serde_json::from_str(&run(&[("--json", "")])).unwrap();
+        assert_eq!(
+            answer["completeness"]["reasons"][1]["detail"],
+            detail
+        );
+        let text = run(&[]);
+        let expected = format!("May be missing edges: 2 edges bound by name only; {detail}");
+        assert!(text.lines().any(|line| line == expected), "{text}");
+    }
+
+    #[test]
     fn zit_affected_report_reads_one_state() {
         let project = indexed();
         let open = || Ok(Arc::new(project.open()) as Arc<dyn ProjectHandle>);
@@ -95,8 +123,8 @@ mod integration {
         let state = &states[0];
         assert_eq!(state.recorded_revision, None);
         let unfinished = match state.completion {
-            IndexCompletion::Complete => "",
-            _ => "; the index's last build or sync did not finish",
+            IndexCompletion::Complete => String::new(),
+            _ => format!("; the index's last build or sync did not finish in {}, and a sync is finishing it", project.root().display()),
         };
         let end = format!("May be missing edges: 2 edges bound by name only{unfinished}\nIndex: no revision write {}\n", state.writes);
         let heading = format!("{opening}\nAffected test files (2):\n\n");

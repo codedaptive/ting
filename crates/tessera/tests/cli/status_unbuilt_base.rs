@@ -10,14 +10,16 @@ use std::time::{Duration, Instant};
 fn zit_status_on_overlay_with_unbuilt_base() {
     let _slot = process_slot(false);
     let (fixture, wt) = worktree("status-unbuilt-base");
-    let base = fixture.repo();
     let gate = fixture.dir.join("builder-gate");
     let server = Server::outside_root();
-    let register = server.command(&fixture.dir)
-        .args(["project", "register"]).arg(&wt).arg("--base").arg(&base)
+    crate::project_register::set_overlay(&server, &wt, &fixture.repo());
+
+    let sync = server.command(&fixture.dir).arg("sync").arg(&wt)
         .env("CCTING_BUILDER_PROCESS_TEST_JOB_GATE", &gate)
         .output().unwrap();
-    assert!(register.status.success(), "register: {}", String::from_utf8_lossy(&register.stderr));
+    assert_eq!(sync.status.code(), Some(0), "{sync:?}");
+    let note = ::server_core::protocol::building_note::building_note(&wt);
+    assert!(String::from_utf8_lossy(&sync.stdout).contains(&note), "{sync:?}");
 
     let mut failures = Vec::new();
     for args in [&["status", "--json"][..], &["status"][..]] {

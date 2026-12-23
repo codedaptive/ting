@@ -1,3 +1,4 @@
+use super::report_unread::report_unread;
 use super::open_failure::OpenFailure;
 use super::finish_report::finish_report;
 use super::report_stale_layer::report_stale_layer;
@@ -11,7 +12,6 @@ use ::server_core::protocol::{is_older_format, LayerState};
 use ::store::location::is_initialized_in;
 use super::status_part::StatusPart;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
-use super::render_unread_index::render_unread_index;
 use ::server_core::deadline::spawn_read;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use ::store::location::index_dir_in;
@@ -129,9 +129,7 @@ pub(super) fn report(
         }
         None => {
             let facts = call.deadline.wait_for(&index_facts).flatten();
-            render_unread_index(root, &index_dir_in(root, folder), facts.as_ref(), &call.not_read_in_time, json, g, out)
-                .map_err(|e| e.to_string())?;
-            return Ok(vec![if facts.is_some() { StatusPart::Counts } else { StatusPart::Index }]);
+            return report_unread(call, facts, json, g, out);
         }
     };
     finish_report(call, handle, read, json, g, out)

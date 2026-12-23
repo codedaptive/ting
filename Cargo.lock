@@ -2038,6 +2038,7 @@ dependencies = [
  "sha2 0.10.9",
  "shared",
  "store",
+ "tool-support",
  "watch-sync",
  "windows-sys 0.61.2",
 ]

@@ -1,5 +1,16 @@
 // codechi:test rit
-//! The affected command's answer in the server, over a real index opened through a server table.
+#[test]
+fn affected_cli_command_gives_completeness() {
+    use super::affected_cli_command::AffectedCliCommand;
+    use ::server_core::protocol::CliCommand;
+
+    for (command, expected) in [("affected", true)] {
+        let request = serde_json::from_value(serde_json::json!({
+            "command": command, "args": [], "launchDir": "/repo", "start": "/repo"
+        })).unwrap();
+        assert_eq!(AffectedCliCommand.gives_completeness(&request), expected, "{command}");
+    }
+}
 
 mod integration {
     use super::super::affected_cli_command::AffectedCliCommand;

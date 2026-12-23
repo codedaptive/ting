@@ -52,11 +52,26 @@ mod integration {
     }
 
     #[test]
+    fn zit_answer_cycles_reports_waiting_references() {
+        let fixture = project("cycles-waiting", false, true);
+        fixture.leave_unfinished(2);
+        let detail = format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display());
+        let (status, out) = answer(&fixture, true);
+        assert_eq!(status, Ok(0));
+        let value: serde_json::Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(
+            value["completeness"]["reasons"][0]["detail"],
+            detail
+        );
+        let (status, text) = answer(&fixture, false);
+        assert_eq!(status, Ok(0));
+        let expected = format!("May be missing edges: {detail}");
+        assert!(text.lines().any(|line| line == expected), "{text}");
+    }
+
+    #[test]
     fn rit_answer_cycles() {
-        // fork 4fdda779 src/bin/codegraph.ts:3176-3192: the report, exit 1 with cycles and 0 without; rule 53's
-        // state of the test store (no revision, its write count), and the named file that differs on disk; rule 56's
-        // `incomplete-index` alone from an unfinished index, and no completeness from a finished one.
-        let detail = "the index's last build or sync did not finish";
+        let detail = "the index's last build or sync did not finish in <root>, and a sync is finishing it";
         let indexes = [
             ("finished", true, String::new(), String::new()),
             (
@@ -84,6 +99,7 @@ mod integration {
                     state(&cycle))),
             ];
             for (name, p, json, status, expected) in rows {
+                let expected = expected.replace("<root>", &p.root().to_string_lossy());
                 assert_eq!(answer(p, json), (Ok(status), expected), "{index}: {name}");
             }
         }

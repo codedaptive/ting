@@ -21,11 +21,10 @@ fn files(count: usize) -> Vec<String> {
 }
 
 const INDEX: &str = "Index: abc write 4\n";
-const UNFINISHED: &str = "May be missing edges: the index's last build or sync did not finish\n";
+const UNFINISHED: &str = "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n";
 
-/// The completeness of an answer from an unfinished index: `incomplete-index` alone (rule 56).
 fn unfinished() -> Completeness {
-    let detail = "the index's last build or sync did not finish".to_string();
+    let detail = "the index's last build or sync did not finish, and a sync is finishing it".to_string();
     Completeness {
         reasons: vec![CompletenessReason { kind: ReasonKind::IncompleteIndex, detail }],
         ..Default::default()

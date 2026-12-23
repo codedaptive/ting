@@ -20,8 +20,7 @@ fn zit_status_on_a_built_layer_after_its_builder_exited() {
     assert!(Command::new("git").args(["worktree", "add", "-q", "--detach", "../wt"])
         .current_dir(fixture.repo()).env_remove("GIT_DIR").env_remove("GIT_WORK_TREE").status().unwrap().success());
     std::fs::write(wt.join("src/app/a.ts"), "export const overlayOnly = 2;\n").unwrap();
-    let register = run(&server, &["project", "register", "wt", "--base", "repo"]);
-    assert!(register.status.success(), "register: {}", String::from_utf8_lossy(&register.stderr));
+    crate::project_register::set_overlay(&server, &wt, &fixture.repo());
     let deadline = Instant::now() + Duration::from_secs(60);
     loop {
         let output = run(&server, &["grep", "--json", "-p", "wt", "overlayOnly"]);

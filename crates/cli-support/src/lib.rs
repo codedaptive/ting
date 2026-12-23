@@ -19,6 +19,7 @@ mod command_help_row;
 mod command_state_dir;
 mod commander_help_item;
 mod effective_home;
+mod forward_fresh_timeout;
 mod process_fault_log;
 pub use process_fault_log::process_fault_log;
 mod plain_colors;
@@ -108,6 +109,8 @@ mod commander_help_item_tests;
 mod colors_tests;
 #[cfg(test)]
 mod effective_home_tests;
+#[cfg(test)]
+mod forward_fresh_timeout_tests;
 #[cfg(test)]
 mod open_failure_reason_tests;
 #[cfg(test)]

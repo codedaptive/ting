@@ -16,6 +16,11 @@ mod building_queue_place;
 mod building_write_reply;
 #[cfg(test)]
 mod building_write_reply_tests;
+mod await_layer_caught_up;
+#[cfg(test)]
+mod await_layer_caught_up_tests;
+mod updating_answer;
+mod updating_guidance;
 mod cli_root;
 mod collect_builder_reads;
 #[cfg(test)]
@@ -36,6 +41,9 @@ mod queue_open_build;
 pub(crate) use queue_open_build::queue_open_build;
 #[cfg(test)]
 mod queue_open_build_tests;
+mod queued_layer_state;
+#[cfg(test)]
+mod queued_layer_state_tests;
 mod rebuild_kind_in_progress;
 mod rebuild_over_finished_index;
 mod seed_worktree_index;

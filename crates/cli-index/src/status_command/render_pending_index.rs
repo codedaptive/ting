@@ -1,8 +1,9 @@
+use super::incomplete_index::incomplete_index;
 use super::log_message::log_message;
 use super::render_layer_build::render_layer_build;
 use ::cli_support::Glyphs;
 use ::server_core::protocol::{LayerState, QueuePlace};
-use ::tool_support::completeness::{Completeness, ReasonKind, completeness_json, completeness_line, reason_details};
+use ::tool_support::completeness::{completeness_json, completeness_line};
 use serde_json::json;
 use std::io::{self, Write};
 use std::path::Path;
@@ -29,7 +30,7 @@ pub(super) fn render_pending_index(
         }
         if layer.is_none() {
             report["indexJob"] = json!("rebuildingOrRemoving");
-            report["completeness"] = completeness_json(&incomplete_index());
+            report["completeness"] = completeness_json(&incomplete_index(root));
         }
         writeln!(out, "{report}")?;
     } else {
@@ -41,17 +42,11 @@ pub(super) fn render_pending_index(
         if layer.is_none() {
             log_message(out, g, c.yellow, g.warn,
                 "Index is being rebuilt or removed: incomplete-index until that job finishes")?;
-            return log_message(out, g, c.yellow, g.warn, &completeness_line(&incomplete_index()));
+            return log_message(out, g, c.yellow, g.warn, &completeness_line(&incomplete_index(root)));
         }
     }
     if let Some((state, place)) = layer {
         render_layer_build(state, place, json, g, out)?;
     }
     Ok(())
-}
-
-fn incomplete_index() -> Completeness {
-    let mut completeness = Completeness::default();
-    completeness.add(reason_details(ReasonKind::IncompleteIndex, 1, &[]));
-    completeness
 }
