@@ -364,6 +364,40 @@ fn zit_remove_index_keeps_and_names_foreign_entries() {
     assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
 
+#[cfg(windows)]
+#[test]
+fn zit_remove_index_stops_in_order_at_an_open_file() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let mut failed = Vec::new();
+    for name in [".gitignore", "ccting.db"] {
+        let result = std::panic::catch_unwind(|| {
+            let tree = temp_tree(&format!("builder-remove-open-{name}"));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            index(&repo);
+            let folder = repo.join(DEFAULT_INDEX_DIR);
+            write(&folder, ".gitignore", GITIGNORE_CONTENT);
+            let root = repo.to_string_lossy().into_owned();
+            let guard = client(&tree.root.join("state"));
+            let client = guard.client.as_ref().unwrap();
+            let open = std::fs::OpenOptions::new().read(true).share_mode(1).open(folder.join(name)).unwrap();
+
+            let answer = client.remove_index(&root);
+            assert!(matches!(&answer, Err(WatchSyncError::Failed(m)) if m.contains(name)), "{name}: {answer:?}");
+            assert!(database_path(&repo).exists(), "{name}: store removed");
+            if name == "ccting.db" {
+                assert!(!folder.join(".gitignore").exists(), "{name}: earlier entry remains");
+            }
+            drop(open);
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
 const ALT: Option<&str> = Some("cg-alt");
 
 struct ForeignProcess(Child);
