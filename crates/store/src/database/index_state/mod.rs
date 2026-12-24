@@ -6,6 +6,7 @@ mod finish_index_job_recording;
 mod finish_index_job_removing;
 mod index_completion;
 mod layer_origin;
+mod layer_origin_recorded;
 mod layer_stamps;
 mod layer_state;
 mod mark_copied_in;
@@ -14,6 +15,7 @@ mod read_one_state;
 pub(in crate::database) mod read_settled;
 mod record_caught_up;
 pub(in crate::database) mod record_finished_job;
+mod refresh_origin;
 mod state_read;
 mod state_read_tries;
 mod write_count;
@@ -33,7 +35,7 @@ mod finish_index_job_removing_tests;
 #[cfg(test)]
 mod finish_index_job_tests;
 #[cfg(test)]
-mod layer_origin_tests;
+mod layer_origin_recorded_tests;
 #[cfg(test)]
 mod layer_stamps_tests;
 #[cfg(test)]
