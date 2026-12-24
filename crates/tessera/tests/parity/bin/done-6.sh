@@ -194,7 +194,7 @@ rows "$base_db" "$unresolved" >"$ev/base-unresolved.txt"
 rows "$fresh_db" "$unresolved" >"$ev/fresh-unresolved.txt"
 state_listing "$base/.ccting" >"$ev/base-state.tsv"
 state_listing "$wt/.ccting" >"$ev/own-state.tsv"
-state_listing "$dir/state/graphs" >"$ev/graphs-state.tsv"
+state_listing "$dir/state" >"$ev/state.tsv"
 for own_db in "$wt"/.ccting/ccting-own-*.db; do
   [ -f "$own_db" ] || continue
   case "$own_db" in *.search.db) continue ;; esac

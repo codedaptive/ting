@@ -7,14 +7,16 @@ pub fn judge_no_copy(
     base_commit: &str,
     base: &[StateFile],
     own: &[StateFile],
-    graphs: &[StateFile],
+    state: &[StateFile],
 ) -> Assertion {
-    let graph_name = layers.get(1).and_then(|entry| entry.graph.as_ref()).map(|identity| format!("{identity}.db"));
-    let graph_file = graphs.iter().find(|file| graph_name.as_deref() == Some(file.name.as_str()));
-    let duplicates = names(graphs.iter().filter(|file| {
+    let graph_name =
+        layers.get(1).and_then(|entry| entry.graph.as_ref()).map(|identity| format!("graphs/{identity}.db"));
+    let graph_file = state.iter().find(|file| graph_name.as_deref() == Some(file.name.as_str()));
+    let duplicates = names(state.iter().filter(|file| {
         graph_file.is_some_and(|found| found.name != file.name && found.sha256 == file.sha256)
     }));
-    let copies = names(own.iter().filter(|file| base.iter().chain(graphs).any(|other| other.sha256 == file.sha256)));
+    let copies =
+        names(own.iter().filter(|file| base.iter().chain(graph_file).any(|other| other.sha256 == file.sha256)));
     Assertion {
         id: "6a1".into(),
         pass: stacked(layers, base_commit) && copies.is_empty() && graph_file.is_some() && duplicates.is_empty(),
