@@ -5,14 +5,9 @@ use super::layered_store::LayeredStore;
 use super::override_rows::OverrideRows;
 use super::reopened_base_references::reopened_base_references;
 use crate::database::base::store_error::StoreError;
-use crate::database::keys::EdgeKey;
-use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_eq::text_eq;
-use crate::database::query::text_in_chunks::text_in_chunks;
-use crate::database::writes::delete_edge_rows_by_key::delete_edge_rows_by_key;
 use crate::database::writes::reference_values::reference_values;
 use crate::layer_file::OverrideCause;
-use crate::row::edge_from_row;
 
 impl LayeredStore {
     pub(in crate::database) fn return_paths_to_base(&self, paths: &[&str]) -> Result<(), StoreError> {
@@ -63,10 +58,6 @@ impl LayeredStore {
 }
 
 fn remove_overrides(rows: &dyn RowStore, base_ids: &[&str]) -> Result<(), StoreError> {
-    for predicate in text_in_chunks("edge_overrides", "target", base_ids) {
-        let incoming = query_mapped(rows, "edge_overrides", Some(&predicate), &[], None, edge_from_row)?;
-        delete_edge_rows_by_key(rows, &incoming.iter().map(EdgeKey::from).collect::<Vec<_>>())?;
-    }
     delete_rows_with_ids(
         rows,
         &[

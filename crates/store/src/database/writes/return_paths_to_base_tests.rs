@@ -43,6 +43,44 @@ mod integration {
     }
 
     #[test]
+    fn zit_return_paths_to_base_keeps_other_path_own_edge() {
+        let (dir, base) = writer("return-keeps-own-edge");
+        let call = edge("a", "b", EdgeKind::Calls, Some(7));
+        base.write_batch(&StoreBatch {
+            files: &[file("p", "base-p"), file("q", "base-q")],
+            nodes: &[node("b", "target", "p", 1), node("a", "source", "q", 1)],
+            edges: &[call.clone()],
+            ..Default::default()
+        }).unwrap();
+        let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap().into_store();
+        handle.write_batch(&StoreBatch {
+            files: &[file("p", "layer-p")],
+            nodes: &[node("other", "other", "p", 1)],
+            ..Default::default()
+        }).unwrap();
+        handle.replace_edge_overrides(&[EdgeOverride {
+            hidden: EdgeKey::from(&call),
+            causes: BTreeSet::from([OverrideCause::UnpairedNode("b".into())]),
+        }]).unwrap();
+        handle.write_batch(&StoreBatch {
+            files: &[file("q", "layer-q")],
+            nodes: &[node("a", "source", "q", 1)],
+            edges: &[call.clone()],
+            ..Default::default()
+        }).unwrap();
+        assert_eq!(handle.edges_out("a", &[]).unwrap(), [call.clone()]);
+
+        handle.return_paths_to_base(&["p"]).unwrap();
+
+        let incoming = handle.edges_into(&["b"], &[]).unwrap();
+        let outgoing = handle.edges_out("a", &[]).unwrap();
+        assert_eq!(handle.drop_own_edges(&[EdgeKey::from(&call)]).unwrap(), 1);
+        assert_eq!(incoming, [call.clone()]);
+        assert_eq!(outgoing, [call]);
+        assert_eq!(handle.held_paths().unwrap(), BTreeSet::from(["q".into()]));
+    }
+
+    #[test]
     fn zit_return_paths_to_base_reopens_base_edge_into_held_path() {
         let (dir, base) = writer("return-held-target");
         let stamped = |target: &str, name: &str, line| shared::Edge {
