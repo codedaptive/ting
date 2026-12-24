@@ -32,12 +32,14 @@ mod integration {
                     recorded_revision: None,
                     writes: 4,
                     completion: IndexCompletion::Complete,
+                    origin: None,
                 },
                 LayerState {
                     layer: LayerId::new(&base_path),
                     recorded_revision: Some("abc123".into()),
                     writes: 1,
                     completion: IndexCompletion::Complete,
+                    origin: None,
                 },
             ],
         };
