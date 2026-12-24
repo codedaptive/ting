@@ -41,6 +41,11 @@ fi
 if [ "$1" = status ] && [ -n "${FAKE_UNINITIALIZED:-}" ]; then
   case "$PWD" in *"/$FAKE_UNINITIALIZED") echo "{\"initialized\":false,\"projectPath\":\"$PWD\"}"; exit 0 ;; esac
 fi
+building="{\"indexBuild\":\"building\",\"root\":\"$PWD\",\"message\":\"building\"}"
+if [ "$1" = status ] && [ -f .ccting/building ]; then
+  echo "$building"
+  exit 75
+fi
 branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || :)
 count=1
 while [ -n "$branch" ]; do
@@ -50,11 +55,17 @@ while [ -n "$branch" ]; do
 done
 case "$1" in
   init|query)
-    if [ "$count" -le 8 ]; then
+    if [ "$count" -le 8 ] && { [ "$1" = init ] || [ ! -f .ccting/ccting.db ]; }; then
       mkdir -p .ccting
       : > .ccting/ccting.db
       printf '2026-01-01T00:00:00Z job start index %s\n' "$PWD" >>"$CCTING_STATE_DIR/builder.log"
-    fi ;;
+      if [ "$1" = query ]; then
+        : > .ccting/building
+        echo "$building"
+        exit 75
+      fi
+    fi
+    rm -f .ccting/building ;;
 esac
 state_json="{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":["
 i=1
@@ -165,19 +176,37 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     });
     assert!(job_for("levels/7-l7"), "{log}");
     assert!(!job_for("levels/8-request"), "{log}");
+    for (k, name) in (1..).zip(["l1", "l2", "l3", "l4", "l5", "l6", "l7"]) {
+        let fact = |key: &str| facts.get(format!("{key}_{k}").as_str()).copied().unwrap_or("");
+        let ends = |file: &str, last: &str| read(&format!("first-call/level-{k}{file}")).trim_end().ends_with(last);
+        assert_eq!(fact("first_call_exit"), "75", "level {k}: {text}");
+        assert!(ends(".txt", "--- exit 75 ---"), "level {k}: first-call/level-{k}.txt");
+        assert!(fact("status_building").starts_with("taken exit 75"), "level {k}: {text}");
+        assert!(read(&format!("first-call/level-{k}-status-building.json")).contains("\"indexBuild\""), "level {k}");
+        assert_eq!(fact("ready_exit"), "0", "level {k}: {text}");
+        assert!(ends("-ready.txt", "--- exit 0 ---"), "level {k}: first-call/level-{k}-ready.txt");
+        assert!(fact("builder_line").ends_with(&format!("levels/{k}-{name}")), "level {k}: {text}");
+        assert!(read(&format!("first-call/level-{k}-builder.txt")).contains(" job start "), "level {k}");
+    }
+    for file in ["level-8.txt", "level-8-status-building.json", "level-8-ready.txt", "level-8-builder.txt"] {
+        assert!(!answer.join("first-call").join(file).exists(), "unexpected first-call/{file}");
+    }
+    for key in ["first_call_exit_8", "status_building_8", "ready_exit_8", "builder_line_8"] {
+        assert!(!facts.contains_key(key), "unexpected {key}: {text}");
+    }
 }
 
 #[test]
 fn done_16_sh_run_shape_records_a_level_not_ready() {
-    let shape = run_shape("plain-4", &[("PARITY_LINEAGE_READY_S", "1"), ("FAKE_NOT_READY", "levels/2-sub-zone")], false);
+    let shape = run_shape("plain-4", &[("PARITY_LINEAGE_READY_S", "2"), ("FAKE_NOT_READY", "levels/2-sub-zone")], false);
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 1, "{diag}");
     let text = fs::read_to_string(shape.answer.join("facts.tsv")).unwrap_or_else(|error| panic!("facts.tsv: {error}; {diag}"));
     let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
     let seconds = facts.get("not_ready").and_then(|value| value.strip_prefix("level_2 ")).unwrap_or("");
-    assert!(seconds.parse::<u64>().is_ok_and(|waited| waited >= 1), "not_ready: {text}");
+    assert!(seconds.parse::<u64>().is_ok_and(|waited| waited >= 2), "not_ready: {text}");
     let broke = facts.get("broke").copied().unwrap_or("");
-    assert!(broke.starts_with("level_2: not ready after 1 seconds"), "broke: {text}");
+    assert!(broke.starts_with("level_2: not ready after 2 seconds"), "broke: {text}");
     let probe = fs::read_to_string(shape.answer.join("depth/ready-level-2.txt"))
         .unwrap_or_else(|error| panic!("depth/ready-level-2.txt: {error}; {diag}"));
     assert!(probe.trim_end().ends_with("--- exit 75 ---"), "depth/ready-level-2.txt: {probe}");
