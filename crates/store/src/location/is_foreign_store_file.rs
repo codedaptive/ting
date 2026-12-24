@@ -20,7 +20,7 @@ pub(super) fn is_foreign_store_file(path: &Path, may_probe: bool) -> bool {
         HeaderVerdict::InvalidSqlite => true,
         HeaderVerdict::NoSqliteHeader => {
             !may_probe
-                || !std::fs::metadata(path.with_file_name(INSTALL_KEY_FILE)).is_ok_and(|metadata| metadata.is_file())
+                || !std::fs::symlink_metadata(path.with_file_name(INSTALL_KEY_FILE)).is_ok_and(|metadata| metadata.is_file())
                 || ["-journal", "-wal"].iter().any(|side| std::fs::symlink_metadata(sidecar_path(path, side)).is_ok())
                 || is_foreign_db_file(path)
         }

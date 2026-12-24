@@ -28,6 +28,7 @@ fn remove_directory_in_cases() {
         ("foreign", vec![(".gitignore", EditedGitignore), ("ccting-own-3.db", Foreign), ("ccting-search-base-04.db", Foreign), ("ccting.db.bak", Foreign), ("ccting.search.db", Foreign), ("notes.txt", Foreign), ("rebuild/keep", Foreign)], true),
         ("rebuild-stray", vec![("rebuild/stray.txt", Foreign)], true),
         ("rebuild-ting", vec![], false),
+        ("rebuild-subfolder", vec![("rebuild/nested", Foreign)], true),
         ("rebuild-foreign", vec![("db.key", KeyHeld), ("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-journal", Foreign)], true),
         ("held", vec![("ccting.db", Foreign), ("db.key", KeyHeld)], true),
         ("not-sqlite", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
@@ -88,6 +89,10 @@ fn remove_directory_in_cases() {
                     fs::write(index.join(".gitignore"), b"edited").unwrap();
                     fs::write(index.join("db.key"), b"remove").unwrap();
                     fs::write(index.join("ccting.db"), b"").unwrap();
+                }
+                "rebuild-subfolder" => {
+                    fs::create_dir_all(index.join("rebuild/nested")).unwrap();
+                    fs::write(index.join("rebuild/nested/ccting.db"), b"nested").unwrap();
                 }
                 "rebuild-foreign" => {
                     fs::create_dir(index.join("rebuild")).unwrap();
@@ -151,6 +156,7 @@ fn remove_directory_in_cases() {
                 assert!(!index.join("rebuild/ccting.db-journal").exists());
             }
             "rebuild-ting" => assert!(!index.join("rebuild").exists()),
+            "rebuild-subfolder" => assert_eq!(fs::read(index.join("rebuild/nested/ccting.db")).unwrap(), b"nested"),
             "rebuild-foreign" => {
                 assert_eq!(fs::read(index.join("rebuild/ccting.db")).unwrap(), invalid_header);
                 assert_eq!(fs::read(index.join("rebuild/ccting.db-journal")).unwrap(), journal);
@@ -201,15 +207,18 @@ fn remove_directory_in_keyed_probe_creates_nothing() {
     fs::write(index.join("db.key"), b"key").unwrap();
     fs::write(index.join("ccting-search.db"), b"side").unwrap();
     let report = remove_directory_in(&DiskEntryRemoval, &root, Some("idx"));
-    assert_eq!(report.failure, None);
-    let names: Vec<_> = fs::read_dir(&index).map(|entries| entries.map(|entry| entry.unwrap().file_name()).collect()).unwrap_or_default();
-    for name in &names {
-        assert!(name == "ccting.db" || name == "db.key", "probe left {name:?}");
-    }
-    if names.iter().any(|name| name == "ccting.db") {
-        assert_eq!(fs::read(index.join("ccting.db")).unwrap(), keyless_bytes());
-        assert_eq!(fs::read(index.join("db.key")).unwrap(), b"key");
-    }
+    assert_eq!(report, RemovalReport {
+        kept: vec![
+            KeptEntry { path: index.join("ccting.db"), reason: KeptReason::Foreign },
+            KeptEntry { path: index.join("db.key"), reason: KeptReason::Foreign },
+        ],
+        unlinked: vec![], not_removed: vec![], failure: None,
+    });
+    let mut names: Vec<_> = fs::read_dir(&index).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+    names.sort();
+    assert_eq!(names, ["ccting.db", "db.key"]);
+    assert_eq!(fs::read(index.join("ccting.db")).unwrap(), keyless_bytes());
+    assert_eq!(fs::read(index.join("db.key")).unwrap(), b"key");
 }
 
 struct RecordingRemover {
@@ -274,7 +283,7 @@ fn remove_directory_in_order_and_failure() {
 
 fn link_cases(link_file: fn(&Path, &Path), link_dir: fn(&Path, &Path)) {
     use KeptReason::{Foreign, KeyHeld, Link};
-    for label in ["ting-links", "foreign-links", "index-link", "dangling-index-link"] {
+    for label in ["ting-links", "foreign-links", "rebuild-link", "rebuild-inner-links", "index-link", "dangling-index-link"] {
         let dir = TempDir::new(label);
         let root = dir.join("project");
         let index = root.join("idx");
@@ -296,6 +305,15 @@ fn link_cases(link_file: fn(&Path, &Path), link_dir: fn(&Path, &Path)) {
                 fs::create_dir(index.join("ccting.db")).unwrap();
                 fs::write(index.join("db.key"), b"key").unwrap();
             }
+            "rebuild-link" => {
+                fs::create_dir(&index).unwrap();
+                link_dir(&target, &index.join("rebuild"));
+            }
+            "rebuild-inner-links" => {
+                fs::create_dir_all(index.join("rebuild")).unwrap();
+                link_file(&target.join("ccting.db"), &index.join("rebuild/ccting-search.db"));
+                link_file(&target.join("ccting.db"), &index.join("rebuild/other"));
+            }
             "index-link" => link_dir(&target, &index),
             _ => link_dir(&dir.join("missing"), &index),
         }
@@ -307,6 +325,11 @@ fn link_cases(link_file: fn(&Path, &Path), link_dir: fn(&Path, &Path)) {
                 KeptEntry { path: index.join("db.key"), reason: KeyHeld },
                 KeptEntry { path: index.join("foreign"), reason: Link },
             ], vec![]),
+            "rebuild-link" => (vec![], vec![index.join("rebuild")]),
+            "rebuild-inner-links" => (
+                vec![KeptEntry { path: index.join("rebuild/other"), reason: Link }],
+                vec![index.join("rebuild/ccting-search.db")],
+            ),
             _ => (vec![], vec![index.clone()]),
         };
         assert_eq!(remove_directory_in(&DiskEntryRemoval, &root, Some("idx")), RemovalReport { kept, unlinked, not_removed: vec![], failure: None }, "{label}");
@@ -314,6 +337,9 @@ fn link_cases(link_file: fn(&Path, &Path), link_dir: fn(&Path, &Path)) {
         if label == "foreign-links" {
             for name in [".gitignore", "foreign"] { assert!(fs::symlink_metadata(index.join(name)).unwrap().file_type().is_symlink()); }
             assert_eq!(fs::read(index.join("db.key")).unwrap(), b"key");
+        } else if label == "rebuild-inner-links" {
+            assert!(fs::symlink_metadata(index.join("rebuild/other")).unwrap().file_type().is_symlink());
+            assert!(fs::symlink_metadata(index.join("rebuild/ccting-search.db")).is_err());
         } else {
             assert!(fs::symlink_metadata(&index).is_err(), "{label}");
         }

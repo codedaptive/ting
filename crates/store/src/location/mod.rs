@@ -120,7 +120,7 @@ pub use kept_entry::KeptEntry;
 pub use kept_reason::KeptReason;
 pub use lock_takeover_suffix::LOCK_TAKEOVER_SUFFIX;
 pub use lock_temp_suffix::lock_temp_suffix;
-pub use rebuild_entry_of::rebuild_entry_of;
+use rebuild_entry_of::rebuild_entry_of;
 pub use rebuild_folder::REBUILD_FOLDER;
 pub use rebuild_lock_file::REBUILD_LOCK_FILE;
 pub use removal_failure::RemovalFailure;
