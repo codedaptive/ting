@@ -369,6 +369,70 @@ fn zit_remove_index_keeps_and_names_foreign_entries() {
     assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
 
+#[test]
+fn zit_remove_index_never_opens_a_foreign_store() {
+    let mut failed = Vec::new();
+    for (name, side, version) in [
+        ("journal", Some("ccting.db-journal"), None),
+        ("wal", Some("ccting.db-wal"), None),
+        ("sqlite-user-version-0", None, Some(0)),
+        ("sqlite-user-version-7", None, Some(7)),
+    ] {
+        let result = std::panic::catch_unwind(|| {
+            let tree = temp_tree(&format!("builder-remove-foreign-{name}"));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let folder = repo.join(DEFAULT_INDEX_DIR);
+            std::fs::create_dir_all(&folder).unwrap();
+            if let Some(version) = version {
+                let connection = rusqlite::Connection::open(folder.join("ccting.db")).unwrap();
+                connection.execute_batch("PRAGMA journal_mode=DELETE; CREATE TABLE notes(x);").unwrap();
+                connection.pragma_update(None, "user_version", version).unwrap();
+                connection.close().unwrap();
+            } else {
+                let bytes: Vec<u8> = (0..4096u32).map(|i| (i * 31 + 7) as u8).collect();
+                std::fs::write(folder.join("ccting.db"), bytes).unwrap();
+                let side = side.unwrap();
+                let side_bytes = if side == "ccting.db-journal" {
+                    let mut journal = vec![0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7];
+                    journal.extend([0u8; 504]);
+                    journal
+                } else {
+                    b"side".to_vec()
+                };
+                std::fs::write(folder.join(side), side_bytes).unwrap();
+            }
+            let snapshot = || {
+                let mut entries: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|entry| {
+                    let entry = entry.unwrap();
+                    (entry.file_name(), std::fs::read(entry.path()).unwrap())
+                }).collect();
+                entries.sort();
+                entries
+            };
+            let before = snapshot();
+            let guard = client(&tree.root.join("state"));
+            let root = repo.to_string_lossy().into_owned();
+            let answer = guard.client.as_ref().unwrap().remove_index(&root);
+            let mut kept = vec!["ccting.db".to_string()];
+            if let Some(side) = side {
+                kept.push(side.to_string());
+            }
+            assert_eq!(answer, Ok(RemoveAnswer {
+                removed: true,
+                kept: kept.clone(),
+                kept_reasons: kept.into_iter().map(|entry| (entry, "foreign".to_string())).collect(),
+                unlinked: vec![],
+            }), "{name}");
+            assert_eq!(snapshot(), before, "{name}: directory entries or bytes changed");
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
 #[cfg(windows)]
 #[test]
 fn zit_remove_index_stops_in_order_at_an_open_file() {

@@ -24,7 +24,7 @@ mod integration {
         use ::store::{location::database_path, Store};
 
         let mut failed = Vec::new();
-        for name in ["live-handle", "direct-open", "untracked-handle", "closing-hold", "stopping"] {
+        for name in ["live-handle", "direct-open", "untracked-handle", "close-failure", "closing-hold", "stopping"] {
             let result = std::panic::catch_unwind(|| {
                 let root = indexed_repo(&format!("uninit-{name}"));
                 let key_root = root.canonicalize().unwrap().to_string_lossy().into_owned();
@@ -32,7 +32,7 @@ mod integration {
                 let (shared, _) = idle_shared(&format!("uninit-{name}"));
                 let mut hold = Hold::opening(1);
                 let mut untracked = None;
-                if matches!(name, "live-handle" | "direct-open" | "untracked-handle") {
+                if matches!(name, "live-handle" | "direct-open" | "untracked-handle" | "close-failure") {
                     let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
                     assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{name}: {taken:?}");
                     hold.phase = HoldPhase::Held;
@@ -112,6 +112,24 @@ mod integration {
                             );
                         }
                         drop(untracked);
+                    }
+                    "close-failure" => {
+                        let _fail = ::store::test_seams::fail_close_at(&database_path(&root));
+                        let answer = remove_index_root(&shared, &key_root, None);
+                        assert!(matches!(&answer, Err(WatchSyncError::Failed(m))
+                            if m.contains("could not close the index of")), "{name}: {answer:?}");
+                        assert!(database_path(&root).exists(), "{name}: store removed");
+                        assert_eq!(
+                            read_writer_lock_in(&root, None, WRITER_LOCK_FILE).map(|w| w.pid),
+                            Some(std::process::id()),
+                            "{name}: writer lock changed"
+                        );
+                        let state = shared.lock();
+                        assert!(state.holds.contains_key(&key), "{name}: hold must be retaken");
+                        assert!(
+                            state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == key.root),
+                            "{name}: open not queued"
+                        );
                     }
                     "closing-hold" => {
                         let (started, finished, answer) = std::thread::scope(|scope| {
@@ -215,16 +233,25 @@ mod integration {
                         std::fs::remove_dir(&*target).unwrap();
                         std::fs::rename(&index, &*target).unwrap();
                         std::os::unix::fs::symlink(&*target, &index).unwrap();
+                        let target_db = target.join(database_path(&root).file_name().unwrap());
+                        let before_db = std::fs::read(&target_db).unwrap();
+                        let entries = || {
+                            let mut names: Vec<_> = std::fs::read_dir(&*target).unwrap()
+                                .map(|entry| entry.unwrap().file_name()).collect();
+                            names.sort();
+                            names
+                        };
+                        let before_entries = entries();
                         let answer = remove_index_root(&shared, &key_root, None);
                         assert_eq!(answer, Ok(crate::RemoveAnswer {
-                            removed: false,
-                            kept: vec![".ccting".into()],
-                            kept_reasons: [(".ccting".into(), "link".into())].into_iter().collect(),
-                            unlinked: vec![],
+                            removed: true,
+                            kept: vec![],
+                            kept_reasons: Default::default(),
+                            unlinked: vec![".ccting".into()],
                         }), "{name}");
-                        assert!(std::fs::symlink_metadata(&index).unwrap().file_type().is_symlink(), "{name}: link removed");
-                        assert!(target.join(database_path(&root).file_name().unwrap()).exists(), "{name}: target database removed");
-                        assert!(!target.join(WRITER_LOCK_FILE).exists(), "{name}: target writer lock created");
+                        assert_eq!(std::fs::symlink_metadata(&index).unwrap_err().kind(), std::io::ErrorKind::NotFound, "{name}: link remains");
+                        assert_eq!(std::fs::read(&target_db).unwrap(), before_db, "{name}: target database changed");
+                        assert_eq!(entries(), before_entries, "{name}: target entries changed");
                     }
                     _ => unreachable!(),
                 }

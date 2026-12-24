@@ -46,6 +46,34 @@ mod integration {
                 failed.push(name);
             }
         }
+        use super::super::store_use::{SYNC_HOLDER, WATCHER_HOLDER};
+        for (name, holder, released, refused) in [
+            ("before-sync", SYNC_HOLDER, false, false),
+            ("before-watcher", WATCHER_HOLDER, false, false),
+            ("before-sibling", "a sibling's seed read", false, true),
+            ("after-sync", SYNC_HOLDER, true, true),
+            ("after-watcher", WATCHER_HOLDER, true, true),
+            ("after-sibling", "a sibling's seed read", true, true),
+        ] {
+            let result = std::panic::catch_unwind(|| {
+                let root = repo(&format!("open-index-refusal-{name}"));
+                let key = default_key(root.to_string_lossy());
+                let (shared, _) = idle_shared(&format!("open-index-refusal-{name}"));
+                let mut state = shared.lock();
+                state.store_users.entry(key.clone()).or_default().push(holder);
+                let outcome = ReleaseOutcome::Closed;
+                let answer = open_index_refusal(&state, &key, &root, released.then_some(&outcome));
+                if refused {
+                    assert!(matches!(&answer, Some(WatchSyncError::LockUnavailable(m)) if m.contains(holder)),
+                        "{name}: {answer:?}");
+                } else {
+                    assert_eq!(answer, None, "{name}");
+                }
+            });
+            if result.is_err() {
+                failed.push(name);
+            }
+        }
         assert!(failed.is_empty(), "failed rows: {failed:?}");
     }
 }
