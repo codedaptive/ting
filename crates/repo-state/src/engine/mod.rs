@@ -12,6 +12,8 @@ mod count_plain_changes;
 mod count_recorded_changes;
 mod default_measurement_timeout;
 mod end_freshness_measurements;
+mod fence_freshness_measurements;
+mod freshness_fence;
 mod head_at_recorded;
 mod index_settled;
 mod indexed_dirty_paths;
@@ -23,6 +25,7 @@ mod left_out_paths;
 mod links_into;
 mod load_timeout;
 mod measurement_admission;
+mod measurement_fence;
 mod measurement_pending;
 #[cfg(test)]
 mod measurement_phase;
@@ -63,6 +66,8 @@ pub use count_pending_changes::count_pending_changes;
 use count_plain_changes::count_plain_changes;
 use count_recorded_changes::count_recorded_changes;
 pub use end_freshness_measurements::end_freshness_measurements;
+pub use fence_freshness_measurements::fence_freshness_measurements;
+pub use freshness_fence::FreshnessFence;
 pub use index_settled::index_settled;
 pub use indexed_dirty_paths::indexed_dirty_paths;
 pub use indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
@@ -117,6 +122,10 @@ mod default_measurement_timeout_tests;
 #[cfg(test)]
 mod end_freshness_measurements_tests;
 #[cfg(test)]
+mod fence_freshness_measurements_tests;
+#[cfg(test)]
+mod freshness_fence_tests;
+#[cfg(test)]
 mod head_at_recorded_tests;
 #[cfg(test)]
 mod indexed_dirty_paths_tests;
@@ -130,6 +139,8 @@ mod links_into_tests;
 mod load_timeout_tests;
 #[cfg(test)]
 mod measurement_admission_tests;
+#[cfg(test)]
+mod measurement_fence_tests;
 #[cfg(test)]
 mod measurement_pending_tests;
 #[cfg(test)]

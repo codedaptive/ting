@@ -29,12 +29,12 @@ pub(super) fn measurement_admission(
     clock: &(dyn Fn() -> Instant + Sync),
     work: impl FnOnce(&SyncSender<Answer>, &MeasurementStop) -> Answer + Send + 'static,
 ) -> Admission {
-    let Ok(root) = measurement_root(root) else {
+    let (Ok(root), Ok(fence_key)) = (measurement_root(root), measurement_root(database)) else {
         return Admission::Unknown;
     };
     let owner = {
         let mut state = lock_for_admission(registry);
-        if state.ending {
+        if state.ending || state.fenced.contains(&fence_key) {
             return Admission::Unknown;
         }
         if let Some((_, pending)) = state.pending.iter().find(|(key, _)| *key == root) {
@@ -46,7 +46,6 @@ pub(super) fn measurement_admission(
         }
         admit_owner(&mut state, root, database, timeout, work)
     };
-    // Caller clocks can block or re-enter another root, so sampling stays outside the registry lock.
     let wall = Instant::now();
     let start = clock();
     match owner {
