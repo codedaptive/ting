@@ -50,7 +50,7 @@ pub(in crate::database) fn reader_store(
         busy_timeout_secs,
         wal_heal: WalHealThread::idle(),
         layer: None,
-        origin: Mutex::new(LayerOrigin::recorded(record.as_ref(), None)),
+        origin: Mutex::new(LayerOrigin::recorded(record.as_ref())),
     })
 }
 
