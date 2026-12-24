@@ -70,11 +70,16 @@ fn zut_content_texts_are_joined() {
 #[test]
 fn zut_signed_result_carries_the_sign_only_on_success() {
     let sign = PARTIAL_INDEX_SIGN;
-    let rows: [(&str, bool, (i32, String, String)); 4] = [
+    let rows: [(&str, bool, (i32, String, String)); 5] = [
         (
             "report\n",
             false,
             (0, format!("report\n\n{sign}\n"), "".into()),
+        ),
+        (
+            "report\nIndex: a write 1\n",
+            false,
+            (0, format!("report\n\n{sign}\n\nIndex: a write 1\n"), "".into()),
         ),
         (
             "{\"a\": 1}\n",

@@ -1,16 +1,4 @@
 // codechi:test rit
-//! CLI answers over a real index and a full or sparse git working copy. Every fixture's index is settled against disk
-//! (`settle_index`) once its sources are written and committed, and after every `sparse-checkout set inside`,
-//! because the partial sign follows the index state. The routed fixtures record `outside/b.rs`; the others commit it
-//! and remove it from disk, so no fixture has an unrecorded source file on disk. The catch-up the
-//! server's builder runs when a tool-form call first holds the root then re-extracts nothing, but it still runs a
-//! job, so each server is primed with `suspects` and each answer is read after the builder's catch-up-end line for
-//! the root (`run`). Every
-//! answer's index state is compared masked (`index_state_masked`), which is not this file's point.
-//!
-//! The sparse answers of `callers`, `impact` and `orphans`, which judge nodes, also count the paths the sparse folder
-//! does not hold as `not-indexed` (server spec rule 46), so each is compared with the full answer plus that reason
-//! (`with_not_indexed_line`, `with_not_indexed_json`).
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -129,10 +117,30 @@ fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
 }
 
 fn signed(text: &str) -> String {
-    format!(
-        "{text}{}{PARTIAL_INDEX_SIGN}\n",
-        if text.ends_with('\n') { "\n" } else { "\n\n" }
-    )
+    let body = text.strip_suffix('\n').unwrap_or(text);
+    let mut lines = body.split('\n').rev().peekable();
+    let mut block_len = 0;
+    while lines.peek().is_some_and(|line| {
+        *line == "Index: [state]"
+            || line.strip_prefix("Index: ")
+                .and_then(|rest| rest.rsplit_once(" write "))
+                .is_some_and(|(_, count)| !count.is_empty() && count.bytes().all(|b| b.is_ascii_digit()))
+    }) {
+        block_len += lines.next().unwrap().len() + 1;
+    }
+    if block_len != 0 {
+        if lines.peek().is_some_and(|line| line.starts_with("Folder: ")) {
+            block_len += lines.next().unwrap().len() + 1;
+        }
+        while lines.peek().is_some_and(|line| line.starts_with("Stale: ")) {
+            block_len += lines.next().unwrap().len() + 1;
+        }
+        let (before, block) = text.split_at(body.len() + 1 - block_len);
+        let sep = if before.is_empty() || before.ends_with("\n\n") { "" } else { "\n" };
+        return format!("{before}{sep}{PARTIAL_INDEX_SIGN}\n\n{block}");
+    }
+    let sep = if text.is_empty() { "" } else if text.ends_with('\n') { "\n" } else { "\n\n" };
+    format!("{text}{sep}{PARTIAL_INDEX_SIGN}\n")
 }
 
 /// The `not-indexed` detail of a sparse answer here: every fixture tracks one path outside `inside`, `outside/b.rs`,
@@ -267,6 +275,13 @@ fn answer(command: &str, args: &[&str], kind: &str) {
         }
         _ => {
             assert_eq!(sparse.err, full.err);
+            if full.out.lines().rev().find(|line| !line.is_empty()).is_some_and(|line| line.starts_with("Index: ")) {
+                assert!(
+                    sparse.out.lines().rev().find(|line| !line.is_empty()).is_some_and(|line| line.starts_with("Index: ")),
+                    "{command}: sparse answer does not end with an Index line: {:?}",
+                    sparse.out
+                );
+            }
             let expected = if counts_unheld(command) { with_not_indexed_line(&full.out) } else { full.out.clone() };
             assert_eq!(masked(&sparse.out), masked(&signed(&expected)));
         }
