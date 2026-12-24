@@ -311,10 +311,6 @@ fn rit_counting_leaves_the_store_untouched() {
     );
 }
 
-// Shared-measurement tests: the owner's clock parks before its first receive, keeping the worker's initial progress
-// send blocked. Dropping the release sender unblocks the clock even on assertion failure. Coordination uses `LIMIT`;
-// the measurement uses the owner's budget, and thread joins wait for exit.
-
 #[test]
 fn rit_shared_measurement_second_caller_joins_root_in_flight() {
     let _probe = probe();
@@ -533,7 +529,9 @@ fn rit_shared_measurement_store_error_reaches_every_caller() {
     let database = database_of(&root);
     let start = Instant::now();
     let (held, parked, release) = Hold::new(start, start);
+    let (joiner_held, joiner_parked, joiner_release) = Hold::new(start, start);
     let owner_clock = || held.clock();
+    let joiner_clock = || joiner_held.clock();
     let owner_options = ChangesSinceIndexOptions {
         timeout: LONG,
         clock: &owner_clock,
@@ -541,11 +539,12 @@ fn rit_shared_measurement_store_error_reaches_every_caller() {
     };
     let joiner_options = ChangesSinceIndexOptions {
         timeout: LONG,
-        clock: &Instant::now,
+        clock: &joiner_clock,
         ..Default::default()
     };
     let (owner, joiner) = std::thread::scope(|scope| {
         let release = release;
+        let joiner_release = joiner_release;
         let owner =
             scope.spawn(|| changes_since_index(&root, &database_reader(&database), &owner_options));
         parked
@@ -553,13 +552,16 @@ fn rit_shared_measurement_store_error_reaches_every_caller() {
             .expect("the owner parks at its first checkpoint");
         let joiner = scope
             .spawn(|| changes_since_index(&root, &database_reader(&database), &joiner_options));
+        joiner_parked
+            .recv_timeout(LIMIT)
+            .expect("the joiner parks at its first checkpoint");
         assert!(
             wait_until(|| ACTIVE_MEASUREMENTS.waiters(&root) == 2),
             "the joiner is registered"
         );
-        // Both readers are open already, so only the worker's own reader, opened after release, sees the index gone.
         std::fs::remove_file(&database).unwrap();
         drop(release);
+        drop(joiner_release);
         (owner.join().unwrap(), joiner.join().unwrap())
     });
     let original = match Store::open_reader(&database) {
@@ -572,65 +574,5 @@ fn rit_shared_measurement_store_error_reaches_every_caller() {
     assert!(
         is_shared_failure(&joiner, &database, &original),
         "{joiner:?}"
-    );
-}
-
-// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
-#[test]
-fn rit_shared_measurement_unknown_settles_every_caller() {
-    let _probe = probe();
-    let (project, _writer) = built("shared-measurement-unknown", &FILES);
-    let _end = super::measurement_test_support::EndMeasurements;
-    put(&project, "e.rs", "pub fn e() {}\n");
-    let root = project.to_path_buf();
-    let database = database_of(&root);
-    let start = Instant::now();
-    // After release the owner's clock is past its 60 second bound, so the shared measurement is unknown.
-    let (held, parked, release) = Hold::new(start, start + Duration::from_secs(120));
-    let owner_clock = || held.clock();
-    let owner_options = ChangesSinceIndexOptions {
-        timeout: LONG,
-        clock: &owner_clock,
-        ..Default::default()
-    };
-    let joiner_options = ChangesSinceIndexOptions {
-        timeout: LONG,
-        clock: &Instant::now,
-        ..Default::default()
-    };
-    let (owner, joiner) = std::thread::scope(|scope| {
-        let release = release;
-        let owner =
-            scope.spawn(|| changes_since_index(&root, &database_reader(&database), &owner_options));
-        parked
-            .recv_timeout(LIMIT)
-            .expect("the owner parks at its first checkpoint");
-        let joiner = scope
-            .spawn(|| changes_since_index(&root, &database_reader(&database), &joiner_options));
-        assert!(
-            wait_until(|| ACTIVE_MEASUREMENTS.waiters(&root) == 2),
-            "the joiner is registered"
-        );
-        drop(release);
-        (owner.join().unwrap(), joiner.join().unwrap())
-    });
-    assert_eq!(
-        owner.unwrap(),
-        None,
-        "the owner's bound passed while its worker was held"
-    );
-    assert_eq!(
-        joiner.unwrap(),
-        None,
-        "a joined caller shares the unknown answer"
-    );
-    let default = ChangesSinceIndexOptions {
-        timeout: LONG,
-        ..ChangesSinceIndexOptions::default()
-    };
-    assert_eq!(
-        changes_since_index(&root, &database_reader(&database), &default).unwrap(),
-        Some(counts(1, 0, 0)),
-        "a settled unknown leaves no pending measurement, so a later call measures afresh"
     );
 }

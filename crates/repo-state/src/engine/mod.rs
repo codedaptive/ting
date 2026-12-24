@@ -24,6 +24,7 @@ mod links_into;
 mod load_timeout;
 mod measurement_admission;
 mod measurement_budget_left;
+mod measurement_leave;
 mod measurement_pending;
 #[cfg(test)]
 mod measurement_phase;
@@ -32,6 +33,7 @@ mod measurement_root;
 mod measurement_settlement;
 mod measurement_shutdown;
 mod measurement_stop;
+mod measurement_wait;
 mod measurement_worker;
 pub mod merge_candidates;
 pub mod path_change;
@@ -134,6 +136,8 @@ mod measurement_admission_tests;
 #[cfg(test)]
 mod measurement_budget_left_tests;
 #[cfg(test)]
+mod measurement_leave_tests;
+#[cfg(test)]
 mod measurement_pending_tests;
 #[cfg(test)]
 mod measurement_phase_tests;
@@ -153,6 +157,8 @@ mod measurement_test_lock_tests;
 mod measurement_test_support;
 #[cfg(test)]
 mod measurement_test_support_tests;
+#[cfg(test)]
+mod measurement_wait_tests;
 #[cfg(test)]
 mod measurement_worker_tests;
 #[cfg(test)]

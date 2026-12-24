@@ -1,9 +1,7 @@
-//! Remove a settled root without releasing its live worker's slot.
-
 use std::sync::{Arc, PoisonError};
 
 use super::measurement_pending::{Answer, MeasurementPending};
-use super::measurement_registry::MeasurementRegistry;
+use super::measurement_registry::{MeasurementRegistry, RegistryState};
 
 pub(super) fn measurement_settlement(
     registry: &MeasurementRegistry,
@@ -14,6 +12,14 @@ pub(super) fn measurement_settlement(
         .state
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
+    settle_registered(&mut state, pending, answer);
+}
+
+pub(super) fn settle_registered(
+    state: &mut RegistryState,
+    pending: &Arc<MeasurementPending>,
+    answer: Answer,
+) {
     state
         .pending
         .retain(|(_, other)| !Arc::ptr_eq(other, pending));
