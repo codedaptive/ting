@@ -1,9 +1,29 @@
 // codechi:test zut
 use crate::done::lineage::{judge_lineage_run, LineageRun};
 use crate::done::RuleOutcome::{Fail, NotRun, Pass};
+use crate::done::RuleVerdict;
 
 fn pairs(rows: &[(&str, &str)]) -> Vec<(String, String)> {
     rows.iter().map(|(key, value)| (key.to_string(), value.to_string())).collect()
+}
+
+fn first_calls(levels: std::ops::Range<usize>) -> Vec<(String, String)> {
+    let job = "2026-12-24T10:00:00Z job start index /w/run/levels/1-l1";
+    levels
+        .flat_map(|k| {
+            [
+                ("first_call_exit", "75"),
+                ("status_building", "taken exit 75"),
+                ("ready_exit", "0"),
+                ("builder_line", job),
+            ]
+            .map(|(key, value)| (format!("{key}_{k}"), value.to_owned()))
+        })
+        .collect()
+}
+
+fn without_first_calls(verdicts: Vec<RuleVerdict>) -> Vec<RuleVerdict> {
+    verdicts.into_iter().filter(|v| !v.answer.starts_with("r/first-call/")).collect()
 }
 
 #[test]
@@ -52,13 +72,13 @@ fn zut_judge_lineage_run() {
     assert!(guidance.iter().any(|v| v.answer == "r/guidance/prompt-hook" && v.outcome == Pass));
     run.guidance.clear();
     run.facts = vec![("shape_levels".into(), "9".into()), ("branches".into(), "lineage-develop lineage-zone".into())];
-    let missing = judge_lineage_run(&run, "");
+    let missing = without_first_calls(judge_lineage_run(&run, ""));
     assert_eq!(missing.len(), 18, "{missing:#?}");
     let answers: Vec<_> = missing.iter().filter(|v| v.answer.starts_with("r/guidance/")).collect();
     assert_eq!(answers.len(), 7, "{missing:#?}");
     assert!(answers.iter().all(|v| v.rule == 81 && v.outcome == Fail("no answer".into())));
     run.facts.truncate(1);
-    let unbranched = judge_lineage_run(&run, "");
+    let unbranched = without_first_calls(judge_lineage_run(&run, ""));
     assert_eq!(unbranched.len(), 19, "{unbranched:#?}");
     assert!(unbranched.iter().any(|v| v.answer == "r/run" && v.outcome == Fail("missing branches".into())));
 
@@ -72,6 +92,7 @@ fn zut_judge_lineage_run() {
     facts.push(("branches".into(), names.map(|name| format!("lineage-{name}")).join(" ")));
     facts.extend((1..=8).map(|n| (format!("depth_level_{n}"), n.to_string())));
     facts.extend((2..=9).map(|n| (format!("parent_level_{n}"), format!("lineage-{}", names[n - 2]))));
+    facts.extend(first_calls(1..8));
     let commands = ["query", "callers", "explore", "status", "prompt-hook", "call-status", "call-search"];
     let listing = "state/builder.log\t10\taa\nclone/.ccting/index.db\t20\tbb\n";
     let ninth = LineageRun {
@@ -82,10 +103,14 @@ fn zut_judge_lineage_run() {
         ninth: pairs(&[("after.tsv", listing), ("before.tsv", listing), ("builder.log", "")]),
     };
     let judged = judge_lineage_run(&ninth, "");
-    assert_eq!(judged.len(), 26, "{judged:#?}");
-    for (prefix, count, all_pass) in
-        [("r/guidance/", 7, false), ("r/depth/level-", 8, true), ("r/parent/level-", 8, true), ("r/ninth/", 3, true)]
-    {
+    assert_eq!(judged.len(), 54, "{judged:#?}");
+    for (prefix, count, all_pass) in [
+        ("r/guidance/", 7, false),
+        ("r/depth/level-", 8, true),
+        ("r/parent/level-", 8, true),
+        ("r/ninth/", 3, true),
+        ("r/first-call/level-", 28, true),
+    ] {
         let rows: Vec<_> = judged.iter().filter(|v| v.answer.starts_with(prefix)).collect();
         assert_eq!(rows.len(), count, "{prefix}");
         assert!(!all_pass || rows.iter().all(|v| v.outcome == Pass), "{prefix}: {rows:#?}");
@@ -107,8 +132,8 @@ fn zut_judge_lineage_run() {
     assert!(matches!(&not_ready[0].outcome, NotRun(why) if why.starts_with("NOT READY")), "{not_ready:#?}");
 
     for (case, stage, ninth, total) in [
-        ("sparse timeout at level_3", 3, vec![], 7),
-        ("sparse timeout at the ninth level", 8, pairs(&[("before.tsv", listing)]), 17),
+        ("sparse timeout at level_3", 3, vec![], 15),
+        ("sparse timeout at the ninth level", 8, pairs(&[("before.tsv", listing)]), 45),
     ] {
         let mut facts = pairs(&[("shape_levels", "9"), ("layout", "sparse"), ("attach", "vcs-parent")]);
         facts.push(("branches".into(), names.map(|name| format!("lineage-{name}")).join(" ")));
@@ -116,6 +141,7 @@ fn zut_judge_lineage_run() {
         facts.push(("broke".into(), format!("level_{stage}: not ready after 900 seconds")));
         facts.extend((1..=stage).map(|n| (format!("depth_level_{n}"), n.to_string())));
         facts.extend((2..=stage + 1).map(|n| (format!("parent_level_{n}"), format!("lineage-{}", names[n - 2]))));
+        facts.extend(first_calls(1..stage.min(8)));
         let run = LineageRun { name: "r".into(), facts, steps: vec![], guidance: vec![], ninth };
         let judged = judge_lineage_run(&run, "");
         assert_eq!(judged.len(), total, "{case}: {judged:#?}");
@@ -123,7 +149,9 @@ fn zut_judge_lineage_run() {
         assert!(matches!(&judged[0].outcome, NotRun(why) if why.starts_with("NOT READY")), "{case}: {judged:#?}");
         assert!(
             judged[1..].iter().all(|v| v.outcome == Pass
-                && (v.answer.starts_with("r/depth/level-") || v.answer.starts_with("r/parent/level-"))),
+                && ["r/depth/level-", "r/parent/level-", "r/first-call/level-"]
+                    .iter()
+                    .any(|prefix| v.answer.starts_with(prefix))),
             "{case}: {judged:#?}"
         );
     }
