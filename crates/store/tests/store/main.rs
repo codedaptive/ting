@@ -12,6 +12,7 @@ mod find_indexed_subproject_roots_in;
 mod index_folder_git_status;
 mod index_plans;
 mod index_state;
+mod is_foreign_store_file;
 mod kit_contract;
 mod kit_handle;
 mod large_copy_in_place;
