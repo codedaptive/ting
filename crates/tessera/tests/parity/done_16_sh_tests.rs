@@ -65,9 +65,7 @@ if [ -n "$own_branch" ] && [ "$count" -le 8 ]; then
   mkdir -p "$CCTING_STATE_DIR/tips"
   [ -e "$CCTING_STATE_DIR/tips/$own_branch" ] || : >"$CCTING_STATE_DIR/tips/$own_branch"
 fi
-state_json="$state_json]"
-if [ "$1" = query ]; then state_json="$state_json,\"results\":[]"; fi
-state_json="$state_json}"
+state_json="$state_json]}"
 if [ "$1" = query ] && [ -n "${FAKE_NOT_READY:-}" ]; then
   case "$PWD" in *"/$FAKE_NOT_READY") exit 75 ;; esac
 fi
@@ -126,7 +124,11 @@ case "$1" in
           exit 0 ;;
       esac
     fi
-    echo "{\"results\":[{\"node\":{\"name\":\"$2\"}}]}" ;;
+    if [ "$2" = parityLineageParentMoved ]; then
+      echo '{"results":[]}'
+    else
+      echo "{\"results\":[{\"node\":{\"name\":\"$2\"}}]}"
+    fi ;;
   callers|explore)
     if [ "$count" -gt 8 ]; then
       echo '{"message":"ceiling 8"}'
