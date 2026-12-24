@@ -20,7 +20,7 @@ fn settlement_is_first_wins_and_error_copies_keep_the_pinned_path_and_display() 
 }
 
 #[test]
-fn answer_by_gives_the_settled_answer_or_not_read_in_time_once_its_own_bound_passes() {
+fn answer_by_returns_an_answer_settled_at_first_look_whatever_its_bound_and_not_read_in_time_for_an_unsettled_one_past_it() {
     let counts = |added| PendingChangeCounts {
         added,
         ..Default::default()
