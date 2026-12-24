@@ -61,7 +61,11 @@ fn status_row(status: Option<&str>, broke: bool) -> Option<Row> {
     let (outcome, owner) = match status {
         None if broke => return None,
         None => (Fail("no building-status record".into()), FIRST_CALL_OWNER),
-        Some(value) if value.starts_with("taken") => (Pass, FIRST_CALL_OWNER),
+        Some("taken exit 75") => (Pass, FIRST_CALL_OWNER),
+        Some(value) if value.starts_with("taken exit ") => {
+            let exit = &value["taken exit ".len()..];
+            (Fail(format!("building status exit {exit}, want 75: rule 39's building note")), FIRST_CALL_OWNER)
+        }
         Some(value) if value.starts_with("not taken") => (Pass, RECORDED_OWNER),
         Some(value) => (Fail(format!("building status {value}")), FIRST_CALL_OWNER),
     };
