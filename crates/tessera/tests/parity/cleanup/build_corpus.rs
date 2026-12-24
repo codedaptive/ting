@@ -19,10 +19,13 @@ pub fn build_corpus(root: &Path) -> String {
                 "apps/mootx01/Sources/MootInstallerCore/AgentPicker.swift",
                 "struct AgentPicker {}\n",
             ),
-            ("packages/kits/QueueKit/Queue.swift", "struct QueueKit {}\n"),
+            (
+                "packages/kits/QueueKit/Queue.swift",
+                "struct QueueKit {}\nfunc queueKitDepth() -> Int { 0 }\n",
+            ),
             (
                 "packages/kits/WorkPacketKit/WorkPacket.swift",
-                "struct WorkPacket {}\n",
+                "struct WorkPacket {}\nfunc workPacketDepth() -> Int { 0 }\n",
             ),
         ],
     );
