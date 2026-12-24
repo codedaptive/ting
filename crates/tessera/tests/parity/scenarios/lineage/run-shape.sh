@@ -151,6 +151,7 @@ make_levels() {
     fact "$facts" "seconds_$stage" "$(( $(date +%s) - since ))"
     [ -z "$record" ] || ready_record "$k"
     [ "$((k + 1))" -gt 8 ] || read_depth "$((k + 1))" "$deep"
+    [ "$label" -lt 4 ] || [ "$((k + 1))" -ne "$(( label > 8 ? 8 : label ))" ] || parent_moves "$deep" "$parent" "$branch"
     parent=$deep; branch=$name
   done
   fact "$facts" seconds_first_answer "$(( $(date +%s) - start ))"
