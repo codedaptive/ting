@@ -53,13 +53,15 @@ while [ -n "$branch" ]; do
   [ -n "$branch" ] || break
   count=$((count + 1))
 done
+prebuilt=
+[ -z "${FAKE_PREBUILT:-}" ] || case "$PWD" in *"/$FAKE_PREBUILT") prebuilt=yes ;; esac
 case "$1" in
   init|query)
     if [ "$count" -le 8 ] && { [ "$1" = init ] || [ ! -f .ccting/ccting.db ]; }; then
       mkdir -p .ccting
       : > .ccting/ccting.db
       printf '2026-01-01T00:00:00Z job start index %s\n' "$PWD" >>"$CCTING_STATE_DIR/builder.log"
-      if [ "$1" = query ]; then
+      if [ "$1" = query ] && [ -z "$prebuilt" ]; then
         : > .ccting/building
         echo "$building"
         exit 75
@@ -198,7 +200,11 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
 
 #[test]
 fn done_16_sh_run_shape_records_a_level_not_ready() {
-    let shape = run_shape("plain-4", &[("PARITY_LINEAGE_READY_S", "2"), ("FAKE_NOT_READY", "levels/2-sub-zone")], false);
+    let shape = run_shape(
+        "plain-4",
+        &[("PARITY_LINEAGE_READY_S", "2"), ("FAKE_NOT_READY", "levels/2-sub-zone"), ("FAKE_PREBUILT", "levels/1-zone")],
+        false,
+    );
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 1, "{diag}");
     let text = fs::read_to_string(shape.answer.join("facts.tsv")).unwrap_or_else(|error| panic!("facts.tsv: {error}; {diag}"));
@@ -215,10 +221,17 @@ fn done_16_sh_run_shape_records_a_level_not_ready() {
         ("depth_level_2", "2"),
         ("parent_level_2", "lineage-develop"),
         ("parent_level_3", "lineage-zone"),
+        ("first_call_exit_1", "0"),
+        ("status_building_1", "not taken: ready at first call"),
+        ("ready_exit_1", "0"),
     ] {
         assert_eq!(facts.get(key).copied(), Some(value), "{key}: {text}");
     }
     assert!(!facts.contains_key("depth_level_3"), "unexpected depth_level_3: {text}");
+    let first = fs::read_to_string(shape.answer.join("first-call/level-1.txt"))
+        .unwrap_or_else(|error| panic!("first-call/level-1.txt: {error}; {diag}"));
+    assert!(first.trim_end().ends_with("--- exit 0 ---"), "first-call/level-1.txt: {first}");
+    assert!(!shape.answer.join("first-call/level-1-status-building.json").exists(), "{diag}");
 }
 
 #[test]
