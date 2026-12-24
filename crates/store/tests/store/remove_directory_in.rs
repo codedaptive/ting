@@ -14,6 +14,11 @@ use crate::temp_dir::TempDir;
 #[test]
 fn remove_directory_in_cases() {
     use KeptReason::{EditedGitignore, Foreign, KeyHeld, Lock};
+    let mut invalid_header = b"SQLite format 3\0".to_vec();
+    invalid_header.extend([0u8; 100]);
+    let keyless_bytes: Vec<u8> = (0..4096u32).map(|i| (i * 31 + 7) as u8).collect();
+    let mut journal = vec![0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7];
+    journal.extend([0u8; 504]);
     for (label, expected, exists) in [
         ("missing", vec![], false),
         ("empty", vec![], false),
@@ -22,6 +27,7 @@ fn remove_directory_in_cases() {
         ("held", vec![("ccting.db", Foreign), ("db.key", KeyHeld)], true),
         ("not-sqlite", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
         ("keyless", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign)], true),
+        ("keyed-journal", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
         ("empty-store", vec![], false),
         ("locks", vec![("rebuild.pid", Lock), ("writer.pid", Lock)], true),
         ("index-file", vec![("", Foreign)], true),
@@ -55,17 +61,13 @@ fn remove_directory_in_cases() {
                     fs::write(index.join(".gitignore"), GITIGNORE_CONTENT).unwrap();
                     fs::write(index.join("ccting.db"), b"").unwrap();
                 }
-                "not-sqlite" | "keyless" => {
-                    let bytes: Vec<u8> = if label == "keyless" { (0..4096u32).map(|i| (i * 31 + 7) as u8).collect() } else {
-                        fs::write(index.join("db.key"), b"key").unwrap();
-                        let mut header = b"SQLite format 3\0".to_vec();
-                        header.extend([0u8; 100]);
-                        header
-                    };
+                "not-sqlite" | "keyless" | "keyed-journal" => {
+                    let bytes = if label == "not-sqlite" { &invalid_header } else { &keyless_bytes };
                     fs::write(index.join("ccting.db"), bytes).unwrap();
-                    for name in ["ccting.db-wal", "ccting.db-journal", "ccting-search.db"] {
-                        fs::write(index.join(name), b"side").unwrap();
-                    }
+                    fs::write(index.join("ccting.db-journal"), &journal).unwrap();
+                    fs::write(index.join("ccting-search.db"), b"side").unwrap();
+                    if label != "keyed-journal" { fs::write(index.join("ccting.db-wal"), b"side").unwrap(); }
+                    if label != "keyless" { fs::write(index.join("db.key"), b"key").unwrap(); }
                 }
                 "empty-store" => {
                     fs::write(index.join("ccting.db"), b"").unwrap();
@@ -99,6 +101,7 @@ fn remove_directory_in_cases() {
                 _ => {}
             }
         }
+        let expected_paths: Vec<_> = expected.iter().map(|(name, _)| index.join(name)).collect();
         let kept = expected.into_iter().map(|(name, reason)| KeptEntry {
             path: if name.is_empty() { index.clone() } else { index.join(name) }, reason,
         }).collect();
@@ -117,11 +120,15 @@ fn remove_directory_in_cases() {
                 assert!(!index.join("ccting.db").exists());
             }
             "held" => assert_eq!(fs::read(index.join("db.key")).unwrap(), b"key"),
-            "not-sqlite" | "keyless" => {
-                assert!(fs::metadata(index.join("ccting.db")).unwrap().len() > 0);
-                if label == "not-sqlite" { assert_eq!(fs::read(index.join("db.key")).unwrap(), b"key"); }
-                for name in ["ccting.db-wal", "ccting.db-journal"] { assert_eq!(fs::read(index.join(name)).unwrap(), b"side"); }
-                assert!(!index.join("ccting-search.db").exists());
+            "not-sqlite" | "keyless" | "keyed-journal" => {
+                let mut paths: Vec<_> = fs::read_dir(&index).unwrap().map(|entry| entry.unwrap().path()).collect();
+                paths.sort();
+                assert_eq!(paths, expected_paths, "{label}: folder entries");
+                let bytes = if label == "not-sqlite" { &invalid_header } else { &keyless_bytes };
+                assert_eq!(fs::read(index.join("ccting.db")).unwrap(), *bytes, "{label}");
+                assert_eq!(fs::read(index.join("ccting.db-journal")).unwrap(), journal, "{label}");
+                if label != "keyed-journal" { assert_eq!(fs::read(index.join("ccting.db-wal")).unwrap(), b"side", "{label}"); }
+                if label != "keyless" { assert_eq!(fs::read(index.join("db.key")).unwrap(), b"key", "{label}"); }
             }
             "locks" => {
                 for name in ["writer.pid", "rebuild.pid"] { assert_eq!(fs::read(index.join(name)).unwrap(), b"lock"); }

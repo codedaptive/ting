@@ -44,10 +44,12 @@ pub mod subproject_scan_options;
 mod subproject_scan_options_default;
 mod cold_shard_suffix;
 mod gitignore_filename;
+mod header_verdict;
 mod install_key_file;
 mod disk_entry_removal;
 mod entry_removal;
 mod is_foreign_db_file;
+mod is_foreign_store_file;
 mod kept_entry;
 mod kept_reason;
 mod lock_takeover_suffix;
@@ -69,6 +71,7 @@ mod search_tables_shard_suffix;
 mod search_tier_suffix;
 mod seed_staged_search_path;
 mod seed_staging_name;
+mod sqlite_header_verdict;
 mod sqlite_side_suffixes;
 mod ting_entry;
 mod ting_entry_of;
@@ -200,5 +203,7 @@ mod search_tier_suffix_tests;
 mod seed_staged_search_path_tests;
 #[cfg(test)]
 mod seed_staging_name_tests;
+#[cfg(test)]
+mod sqlite_header_verdict_tests;
 #[cfg(test)]
 mod ting_entry_of_tests;

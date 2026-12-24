@@ -1,7 +1,7 @@
 use std::fs::FileType;
 use std::path::Path;
 
-use super::is_foreign_db_file::is_foreign_db_file;
+use super::is_foreign_store_file::is_foreign_store_file;
 use super::planned_entry::PlannedEntry;
 use super::whole_listing::whole_listing;
 use super::{ting_entry_of, KeptEntry, KeptReason, RemovalFailure, RemovalReport, TingEntry, DATABASE_FILENAME};
@@ -12,7 +12,7 @@ pub(super) fn plan_removal(
 ) -> Result<(Vec<PlannedEntry>, bool), RemovalFailure> {
     let store = dir.join(DATABASE_FILENAME);
     let store_is_foreign = std::fs::symlink_metadata(&store).is_ok_and(|metadata| metadata.is_file())
-        && is_foreign_db_file(&store);
+        && is_foreign_store_file(&store);
     let mut planned = Vec::new();
     let mut store_is_kept = false;
     for (entry, file_type) in whole_listing(dir)? {
