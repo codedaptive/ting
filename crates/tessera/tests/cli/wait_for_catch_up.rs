@@ -1,21 +1,3 @@
-//! Waiting for the catch-up a machine server's builder runs when it first holds a root, before an answer is compared.
-//!
-//! A catch-up is queued only when the builder opens a hold on a root (`crates/builder/src/builder/open_job.rs`). A
-//! tool-form call (`ccting/cliToolCall`) and a CLI-only command (`ccting/cliCommand`) both reach the server's
-//! ensure gate (`crates/server-host/src/protocol/seed_worktree_index.rs`), which has the builder hold the call's index
-//! root. The tests prime each fresh server with a tool-form call (`suspects` in most; `explore` or `node` in the
-//! start cases), or take its first CLI-only command as the priming call (`server_answered_commands.rs`), and wait
-//! here for that catch-up to end before they read an answer.
-//!
-//! The wait reads the builder's own record of the job: the `job end catch-up <root> ok` or
-//! `job end catch-up <root> failed: <reason>` line it writes to `builder.log` when a catch-up attempt ends, whatever
-//! the job wrote to the index. A catch-up that writes no row may leave the index's write count where it was, so that
-//! count cannot tell the wait the job has ended. It waits on that record, not on time: an `ok` end returns. A `failed`
-//! end does not end the wait, because the builder retries a catch-up that met another writer's lock after writing that
-//! end (`crates/builder/src/queue/retry_after.rs`) and `builder.log` does not say whether a retry follows; the
-//! failures' reasons are named if no `ok` end comes.
-//! No sibling test: test support for the CLI integration tests, which prove it by reading through it.
-
 use std::path::Path;
 use std::time::{Duration, Instant};
 

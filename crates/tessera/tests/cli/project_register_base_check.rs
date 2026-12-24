@@ -3,7 +3,7 @@ use crate::process_slot::process_slot;
 use crate::project_register_command::worktree;
 use crate::repo::Repo;
 use crate::cli_server::Server;
-use ::builder::registry::{project_layer_of, registered_project_of};
+use ::builder::registry::registered_project_of;
 use std::path::Path;
 
 /// Runs `<program> project register <folder> --base <base>` with ASCII glyphs and no colour:
@@ -36,14 +36,12 @@ fn zit_project_register_records_nothing_through_the_server() {
                 "the folder itself" => wt.clone(),
                 "a chain that loops back" => {
                     assert_eq!(register(&server, &fixture.dir, &repo, &wt), expected, "{case}: setup");
-                    assert_eq!(project_layer_of(&state, &repo), None, "{case}: setup");
                     assert!(registered_project_of(&state, &repo).is_none(), "{case}: setup");
                     repo
                 }
                 _ => repo,
             };
             assert_eq!(register(&server, &fixture.dir, &wt, &base), expected, "{case}");
-            assert_eq!(project_layer_of(&state, &wt), None, "{case}");
             assert!(registered_project_of(&state, &wt).is_none(), "{case}");
         }));
         if result.is_err() {

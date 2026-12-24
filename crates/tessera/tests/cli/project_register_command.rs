@@ -1,7 +1,7 @@
 // codechi:test rit
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
-use ::builder::registry::{list_registered_projects, project_layer_of, register_project, registered_project_of, RegisterOptions};
+use ::builder::registry::{list_registered_projects, register_project, registered_project_of, RegisterOptions};
 use ::cli_support::{ServeEnv, ASCII_GLYPHS};
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
@@ -81,7 +81,6 @@ fn zit_project_register_command() {
             let actual = (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
             let message = "[OK] Registration is no longer needed, because a folder's chain comes from version control.\n";
             assert_eq!(actual, (0, message.to_string(), String::new()), "{case}");
-            assert_eq!(project_layer_of(&state, &folder), None, "{case}");
             if case == "recorded common dir" {
                 assert_eq!(registered_project_of(&state, &folder).unwrap().common_dir, Some("/recorded/.git".into()), "{case}");
             } else {

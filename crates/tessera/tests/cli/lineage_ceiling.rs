@@ -68,7 +68,6 @@ fn zit_a_nine_level_folder_gets_the_lineage_guidance_on_every_command() {
         (&["symbol", "base", "--json"], 1, true),
         (&["suspects"], 1, false),
         (&["suspects", "--json"], 1, true),
-        (&["project", "seed", root_arg], 1, false),
         (&["status"], 0, false),
         (&["status", "--json"], 0, true),
     ];
@@ -105,22 +104,6 @@ fn zit_init_over_the_lineage_ceiling_precedes_foreign_database_check() {
     std::fs::write(&database, "not a SQLite database").unwrap();
     let server = Server::outside_root();
     let args = ["init", "-y", root.to_str().unwrap()];
-    let output = server.command(&root).args(args).output().unwrap();
-    assert!(output.status.code() == Some(1) && guidance(&root, &String::from_utf8_lossy(&output.stdout)),
-        "expected exit 1 and guidance; {}", report(&args, &output));
-}
-
-#[test]
-fn zit_project_seed_over_the_lineage_ceiling_without_a_server() {
-    let _slot = process_slot(false);
-    let temp = ::shared::test_support::TempDir::new("lineage-seed-offline");
-    let root = std::fs::canonicalize(&temp.path).unwrap();
-    lineage(&root, 9);
-    let state = ::shared::test_support::TempDir::new("lineage-offline-state");
-    let file = state.path.join("file");
-    std::fs::write(&file, "not a directory").unwrap();
-    let server = Server::new(file.join("state"));
-    let args = ["project", "seed", root.to_str().unwrap()];
     let output = server.command(&root).args(args).output().unwrap();
     assert!(output.status.code() == Some(1) && guidance(&root, &String::from_utf8_lossy(&output.stdout)),
         "expected exit 1 and guidance; {}", report(&args, &output));

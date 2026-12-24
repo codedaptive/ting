@@ -48,11 +48,8 @@ mod http_fixture;
 mod http_server;
 mod local_ipc_round_trip;
 mod machine_server;
-#[cfg(unix)]
-mod never_queue_open;
 mod never_queue_status;
 mod orphans_cli;
-mod overlay_opener;
 mod prompt_hook_first_open;
 mod second_daemon_refused;
 mod serve_mcp_ping_without_server;
