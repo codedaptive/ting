@@ -1,13 +1,15 @@
 use std::path::Path;
 
 use super::hold_key::HoldKey;
+use super::hold_phase::HoldPhase;
 use super::queue_open::queue_open;
 use super::queued_place_of::queued_place_of;
 use super::remove_claimed_index::remove_claimed_index;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{QueuePlace, RemoveAnswer, REBUILD_IN_PROGRESS_MESSAGE};
-use crate::folder::{index_folder, is_rebuild_in_progress_in, TingRemoval};
+use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in, TingRemoval};
+use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::shared::git::canonical_path;
 use ::store::location::{index_dir_in, KeptReason};
 use ::watch_sync::WatchSyncError;
@@ -69,10 +71,20 @@ fn claim(state: &mut ServiceState, key: &HoldKey, root: &Path, linked: bool) -> 
 fn end_claim(state: &mut ServiceState, key: &HoldKey, removed: bool) -> Result<(), String> {
     state.building.remove(key);
     state.removing.remove(key);
-    if removed {
+    let owed = state.layer_builds_owed.contains(key) && !state.stopping && !state.holds.contains_key(key);
+    if removed || owed {
         state.layer_builds_owed.remove(key);
-    } else if !state.stopping && !state.holds.contains_key(key) && state.layer_builds_owed.remove(key) {
-        queue_open(state, key)?;
     }
-    Ok(())
+    if removed {
+        return Ok(());
+    }
+    let retaken = if owed { queue_open(state, key).map(|_| ()) } else { Ok(()) };
+    let hold_stands = state
+        .holds
+        .get(key)
+        .is_some_and(|hold| !hold.closed && matches!(hold.phase, HoldPhase::Held | HoldPhase::Opening));
+    if !hold_stands {
+        release_writer_lock_in(Path::new(&key.root), key.folder.as_deref(), WRITER_LOCK_FILE);
+    }
+    retaken
 }
