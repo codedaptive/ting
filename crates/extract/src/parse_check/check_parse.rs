@@ -1,12 +1,7 @@
-//! `check_parse`: parse a text with one grammar and list its error and missing nodes.
-
 use super::{ParseCheckAnswer, ParseError};
 use ::extract_base::tree_sitter::{parse_source, ParseEncoding, PositionLayer};
-use ::tree_sitter::{Parser, Tree};
+use ::tree_sitter::{Node, Parser, Tree};
 
-/// Parses `text` with `grammar`, handed to tree-sitter in `encoding`: `Parses` when the root has no error,
-/// `Errors` otherwise, with every error node and every missing node, those nested in an error node included, in
-/// document order, and `NoTree` when the grammar does not load or the parser gives no tree.
 pub(crate) fn check_parse(grammar: ::tree_sitter::Language, text: &str, encoding: ParseEncoding) -> ParseCheckAnswer {
     let mut parser = Parser::new();
     if parser.set_language(&grammar).is_err() {
@@ -21,34 +16,48 @@ pub(crate) fn check_parse(grammar: ::tree_sitter::Language, text: &str, encoding
     ParseCheckAnswer::Errors(syntax_errors(&tree, text, &layer))
 }
 
-/// Every node of `tree` with `is_error()` ("syntax error") and every node with `is_missing()` (`missing "<kind>"`),
-/// in pre-order. The walk enters every node whose `has_error()` is true, error nodes included, so an error or
-/// missing node nested in an error node is reported too; a missing node is a leaf.
 fn syntax_errors(tree: &Tree, text: &str, layer: &PositionLayer) -> Vec<ParseError> {
     let starts = ::kernel::textutil::line_starts(text);
+    let error_at = |node: Node<'_>, message: String| {
+        let row = node.start_position().row;
+        let col = ::kernel::textutil::col16(text, &starts, row, layer.start_byte(node));
+        ParseError { line: row as u32 + 1, col, message }
+    };
     let mut errors = Vec::new();
     let mut cursor = tree.walk();
     loop {
         let node = cursor.node();
-        let message = if node.is_error() {
-            Some("syntax error".to_string())
+        if node.is_error() {
+            errors.push(error_at(node, "syntax error".to_string()));
         } else if node.is_missing() {
-            Some(format!("missing \"{}\"", node.kind()))
-        } else {
-            None
-        };
-        if let Some(message) = message {
-            let row = node.start_position().row;
-            let col = ::kernel::textutil::col16(text, &starts, row, layer.start_byte(node));
-            errors.push(ParseError { line: row as u32 + 1, col, message });
+            errors.push(error_at(node, format!("missing \"{}\"", node.kind())));
         }
         if node.has_error() && cursor.goto_first_child() {
             continue;
         }
         while !cursor.goto_next_sibling() {
             if !cursor.goto_parent() {
+                if errors.is_empty() {
+                    errors.push(error_at(deepest_node_with_error(tree), "syntax error".to_string()));
+                }
                 return errors;
             }
         }
     }
+}
+
+fn deepest_node_with_error(tree: &Tree) -> Node<'_> {
+    let mut cursor = tree.walk();
+    let mut deepest = cursor.node();
+    let mut on_child = cursor.goto_first_child();
+    while on_child {
+        let node = cursor.node();
+        on_child = if node.has_error() {
+            deepest = node;
+            cursor.goto_first_child()
+        } else {
+            cursor.goto_next_sibling()
+        };
+    }
+    deepest
 }

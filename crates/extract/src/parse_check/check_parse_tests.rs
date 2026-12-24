@@ -21,6 +21,7 @@ fn check_parse_reports_error_and_missing_nodes() {
             "def f(:\n    x = (1,\n",
             ParseCheckAnswer::Errors(vec![error(1, 0, "syntax error"), error(1, 6, "syntax error")]),
         ),
+        ("swift", "let = 4", ParseCheckAnswer::Errors(vec![error(1, 0, "syntax error")])),
     ];
     let mut failed = Vec::new();
     for (language, text, expected) in &rows {
