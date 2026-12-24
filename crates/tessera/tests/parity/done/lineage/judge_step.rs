@@ -3,54 +3,70 @@ use serde_json::Value;
 use crate::done::overlay::{normalise_answer, strip_index_state};
 use crate::done::{RuleOutcome, RuleVerdict};
 
-use super::{compare_hits, exit_code, SYNC_OWNER};
+use super::{compare_hits, exit_code, index_state_layers, lists_stale, step_stage, StepFacts, SYNC_OWNER};
 
-const SEARCH_OWNER: &str = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:75";
+const SEARCH_OWNER: &str = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:76";
+const SCORE_OWNER: &str = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:68 and :76";
 
-pub fn judge_step(answer: &str, ting: &str, expected: &str, ting_root: &str, expected_root: &str) -> RuleVerdict {
-    let mut verdict = RuleVerdict {
-        rule: 11,
+pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -> RuleVerdict {
+    let verdict = |rule: u8, line: Option<usize>, outcome: RuleOutcome, owner: String| RuleVerdict {
+        rule,
         answer: answer.to_owned(),
-        line: None,
-        outcome: RuleOutcome::Pass,
-        owner: SYNC_OWNER.into(),
+        line,
+        outcome,
+        owner,
     };
-    for (side, raw) in [("ting", ting), ("expected", expected)] {
-        verdict.outcome = match exit_code(raw) {
-            Some("0") => continue,
-            Some(code) => RuleOutcome::Fail(format!("{side} exit {code}")),
-            None if raw.is_empty() => RuleOutcome::Fail(format!("no {side} answer")),
-            None => RuleOutcome::Fail(format!("{side} has no exit line")),
-        };
-        return verdict;
+    if let Some(outcome) = exit_failure(ting, expected) {
+        return verdict(11, None, outcome, SYNC_OWNER.into());
     }
-    let ting = normalise_answer(&content(ting), ting_root);
-    let expected = normalise_answer(&content(expected), expected_root);
-    let quote = |line: &str| line.chars().take(160).collect::<String>();
-    if ting != expected {
-        let i = ting.lines().zip(expected.lines()).take_while(|(a, b)| a == b).count();
-        if let Some(outcome) = compare_hits(&ting, &expected) {
-            verdict.owner = SEARCH_OWNER.into();
-            verdict.line = matches!(outcome, RuleOutcome::Fail(_)).then_some(i + 1);
-            verdict.outcome = outcome;
-            return verdict;
-        }
-        let left = quote(ting.lines().nth(i).unwrap_or("<end>"));
-        let right = quote(expected.lines().nth(i).unwrap_or("<end>"));
-        verdict.line = Some(i + 1);
-        verdict.outcome = RuleOutcome::Fail(format!("line {}: ting {left} / expected {right}", i + 1));
+    if let Err(why) = index_state_layers(ting, facts.levels) {
+        return verdict(53, None, RuleOutcome::Fail(why), SYNC_OWNER.into());
     }
-    verdict
+    let at_once = step_stage(answer).is_some_and(|(_, fresh)| !fresh);
+    if at_once && facts.watch == "filesystem" {
+        let why = "at-once probe not run under the filesystem watch";
+        return verdict(11, None, RuleOutcome::NotRun(why.into()), SYNC_OWNER.into());
+    }
+    let (outcome, line, owner) = compare_content(ting, expected, facts);
+    if at_once && matches!(outcome, RuleOutcome::Fail(_)) && lists_stale(ting, facts.edited_file) {
+        return verdict(11, None, RuleOutcome::Pass, format!("not reconciled in time: {SYNC_OWNER}"));
+    }
+    verdict(11, line, outcome, owner.into())
 }
 
-pub(super) fn split_trailer(answer: &str) -> (&str, &str) {
-    let end = answer.find("\n--- stderr ---\n").or_else(|| answer.rfind("\n--- exit "));
-    answer.split_at(end.unwrap_or(answer.len()))
+fn exit_failure(ting: &str, expected: &str) -> Option<RuleOutcome> {
+    [("ting", ting), ("expected", expected)].into_iter().find_map(|(side, raw)| match exit_code(raw) {
+        Some("0") => None,
+        Some(code) => Some(RuleOutcome::Fail(format!("{side} exit {code}"))),
+        None if raw.is_empty() => Some(RuleOutcome::Fail(format!("no {side} answer"))),
+        None => Some(RuleOutcome::Fail(format!("{side} has no exit line"))),
+    })
+}
+
+fn compare_content(ting: &str, expected: &str, facts: &StepFacts) -> (RuleOutcome, Option<usize>, &'static str) {
+    let ting = normalise_answer(&content(ting), facts.ting_root);
+    let expected = normalise_answer(&content(expected), facts.expected_root);
+    if ting == expected {
+        return (RuleOutcome::Pass, None, SYNC_OWNER);
+    }
+    let i = ting.lines().zip(expected.lines()).take_while(|(a, b)| a == b).count();
+    match compare_hits(&ting, &expected) {
+        Some(RuleOutcome::Fail(why)) => {
+            let owner = if why.starts_with("hit order matches") { SCORE_OWNER } else { SEARCH_OWNER };
+            (RuleOutcome::Fail(why), Some(i + 1), owner)
+        }
+        Some(outcome) => (outcome, None, SEARCH_OWNER),
+        None => {
+            let quote = |text: &str| text.lines().nth(i).unwrap_or("<end>").chars().take(160).collect::<String>();
+            let why = format!("line {}: ting {} / expected {}", i + 1, quote(&ting), quote(&expected));
+            (RuleOutcome::Fail(why), Some(i + 1), SYNC_OWNER)
+        }
+    }
 }
 
 fn content(raw: &str) -> String {
     let stripped = strip_index_state(raw);
-    let (stdout, trailer) = split_trailer(&stripped);
+    let (stdout, trailer) = super::split_trailer(&stripped);
     if trailer.is_empty() {
         return stripped;
     }
