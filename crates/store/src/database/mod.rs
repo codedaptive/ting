@@ -32,6 +32,7 @@ pub use explore::DominantFileResult;
 pub use explore::NameSubstringMatch;
 pub use explore::NameSubstringOptions;
 pub use index_state::IndexCompletion;
+pub use index_state::LayerOrigin;
 pub use index_state::LayerState;
 pub use index_state::StateRead;
 pub use index_state::STATE_READ_TRIES;

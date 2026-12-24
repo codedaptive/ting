@@ -25,6 +25,7 @@ mod integration {
                 recorded_revision: Some("abc123".into()),
                 writes: 1,
                 completion: IndexCompletion::Complete,
+                origin: None,
             }],
         };
         let reader = Store::open_reader(store.path()).unwrap();
