@@ -2,7 +2,9 @@ use std::fs::{DirEntry, FileType};
 use std::io;
 use std::path::{Path, PathBuf};
 
-use super::{ting_entry_of, KeptEntry, KeptReason, TingEntry, GITIGNORE_CONTENT};
+use super::probe_schema::probe_schema;
+use super::schema_probe_result::SchemaProbeResult;
+use super::{ting_entry_of, KeptEntry, KeptReason, TingEntry, DATABASE_FILENAME, GITIGNORE_CONTENT};
 
 pub(super) struct RemovalPlan {
     pub(super) removals: Vec<(PathBuf, FileType)>,
@@ -16,11 +18,16 @@ impl RemovalPlan {
         let mut kept = Vec::new();
         let mut has_lock = false;
         let mut store_is_kept = false;
+        let store_is_foreign = is_foreign_store(&dir.join(DATABASE_FILENAME));
         for entry in std::fs::read_dir(dir)?.collect::<io::Result<Vec<DirEntry>>>()? {
             let path = entry.path();
             let file_type = entry.file_type()?;
             let kind = ting_entry_of(&entry.file_name());
-            match removable(&path, file_type, kind)? {
+            let verdict = match kind {
+                Some(TingEntry::Store | TingEntry::StoreSide) if store_is_foreign => Err(KeptReason::Foreign),
+                _ => removable(&path, file_type, kind)?,
+            };
+            match verdict {
                 Ok(TingEntry::Lock) => has_lock = true,
                 Ok(TingEntry::File | TingEntry::Gitignore) => removals.push((path, file_type)),
                 Ok(TingEntry::StoreSide) => sides.push((path, file_type)),
@@ -44,6 +51,11 @@ impl RemovalPlan {
         kept.sort_by(|a, b| a.path.cmp(&b.path));
         Ok(Self { removals, kept, has_lock })
     }
+}
+
+fn is_foreign_store(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0)
+        && probe_schema(path) == SchemaProbeResult::NotSqlite
 }
 
 fn removable(
