@@ -11,6 +11,10 @@ fn lists_only_directories_and_links_to_directories() {
         ("dir", vec!["sub"]),
         ("missing", vec![]),
     ] {
-        assert_eq!(source_subdirectories(&source, &root.join(path)), expected, "{path}");
+        assert_eq!(
+            source_subdirectories(&source, &root.join(path)),
+            expected,
+            "{path}"
+        );
     }
 }

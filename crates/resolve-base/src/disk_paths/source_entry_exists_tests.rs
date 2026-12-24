@@ -14,7 +14,12 @@ fn counts_entries_only_within_the_project_root() {
     };
     let source = MemoryFileSource::from_fixture(Path::new("/p"), &fixture, None, false);
     let root = Path::new("/p/root");
-    for (path, expected) in [("file", true), ("dir", true), ("missing", false), ("../x", false)] {
+    for (path, expected) in [
+        ("file", true),
+        ("dir", true),
+        ("missing", false),
+        ("../x", false),
+    ] {
         assert_eq!(source_entry_exists(&source, root, path), expected, "{path}");
     }
 }

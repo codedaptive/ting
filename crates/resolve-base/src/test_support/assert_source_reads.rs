@@ -13,6 +13,10 @@ pub(crate) fn assert_source_reads(context: &dyn ResolutionContext) {
         assert_eq!(context.file_exists(path), exists, "file_exists {path}");
     }
     for (path, expected) in [("dir", vec!["sub"]), ("missing", vec![])] {
-        assert_eq!(context.list_directories(path), expected, "list_directories {path}");
+        assert_eq!(
+            context.list_directories(path),
+            expected,
+            "list_directories {path}"
+        );
     }
 }

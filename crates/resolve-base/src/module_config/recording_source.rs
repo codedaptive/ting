@@ -11,7 +11,11 @@ pub(super) struct RecordingSource<'a> {
 }
 
 impl FileSource for RecordingSource<'_> {
-    fn read_files(&self, requests: &[FileRequest], limit: u64) -> Vec<Result<FileRead, FileSourceError>> {
+    fn read_files(
+        &self,
+        requests: &[FileRequest],
+        limit: u64,
+    ) -> Vec<Result<FileRead, FileSourceError>> {
         let results = self.inner.read_files(requests, limit);
         let mut read = self.read.lock().unwrap_or_else(PoisonError::into_inner);
         for (request, result) in requests.iter().zip(&results) {

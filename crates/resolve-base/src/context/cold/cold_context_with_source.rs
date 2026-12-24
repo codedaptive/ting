@@ -2,9 +2,7 @@ use super::{
     cold_file_index::ColdFileIndex, cold_node_index::ColdNodeIndex, cold_nodes::cold_nodes,
     insert_supertype_edge::insert_supertype_edge, sharded_cache::ShardedCache, ColdContext,
 };
-use ::shared::{
-    Edge, EdgeKind, FileRecord, FileSource, Node, ReferenceKind, UnresolvedReference,
-};
+use ::shared::{Edge, EdgeKind, FileRecord, FileSource, Node, ReferenceKind, UnresolvedReference};
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{atomic::AtomicU64, Arc, RwLock};

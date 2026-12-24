@@ -42,10 +42,19 @@ fn resolution_through_a_memory_source_matches_disk() {
             let disk = cold_index_with_source(files, declared, workers, batch, None);
             let memory = cold_index_with_source(files, declared, workers, batch, Some(files));
             let empty = cold_index_with_source(files, declared, workers, batch, Some(&[]));
-            assert!(disk.2 > 0, "{name}, workers={workers}: no resolved references");
-            assert_eq!(memory.0, disk.0, "{name}, workers={workers}: store snapshot");
+            assert!(
+                disk.2 > 0,
+                "{name}, workers={workers}: no resolved references"
+            );
+            assert_eq!(
+                memory.0, disk.0,
+                "{name}, workers={workers}: store snapshot"
+            );
             assert_eq!(memory.1, disk.1, "{name}, workers={workers}: cold snapshot");
-            assert_ne!(empty.0, disk.0, "{name}, workers={workers}: empty source must change resolution");
+            assert_ne!(
+                empty.0, disk.0,
+                "{name}, workers={workers}: empty source must change resolution"
+            );
         }
     }
 }

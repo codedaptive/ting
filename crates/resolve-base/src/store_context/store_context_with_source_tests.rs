@@ -9,13 +9,16 @@ mod integration {
     fn with_source() {
         let project = TempStore::new("with-source");
         let root = project.root();
-        let source = MemoryFileSource::from_fixture(&root, &FileSourceFixture::contract(), None, false);
+        let source =
+            MemoryFileSource::from_fixture(&root, &FileSourceFixture::contract(), None, false);
         assert_source_reads(&StoreContext::with_source(
             &project.store,
             &root,
             MemoBounds::default(),
             Arc::new(source),
         ));
-        assert!(StoreContext::new(&project.store, root).file_source().is_some());
+        assert!(StoreContext::new(&project.store, root)
+            .file_source()
+            .is_some());
     }
 }

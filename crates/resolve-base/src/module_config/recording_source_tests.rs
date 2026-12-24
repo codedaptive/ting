@@ -9,10 +9,25 @@ use super::recording_source::RecordingSource;
 
 #[test]
 fn zut_recording_source_records_files_read() {
-    let memory = MemoryFileSource::from_fixture(Path::new("/p/root"), &FileSourceFixture::contract(), None, false);
+    let memory = MemoryFileSource::from_fixture(
+        Path::new("/p/root"),
+        &FileSourceFixture::contract(),
+        None,
+        false,
+    );
     for (root, path, bytes, recorded) in [
-        ("/p/root", "/p/root/dir/b.rs", Some(&b"fn b() {}"[..]), vec!["dir/b.rs"]),
-        ("/p/root/dir", "/p/root/ten.txt", Some(&b"0123456789"[..]), vec!["/p/root/ten.txt"]),
+        (
+            "/p/root",
+            "/p/root/dir/b.rs",
+            Some(&b"fn b() {}"[..]),
+            vec!["dir/b.rs"],
+        ),
+        (
+            "/p/root/dir",
+            "/p/root/ten.txt",
+            Some(&b"0123456789"[..]),
+            vec!["/p/root/ten.txt"],
+        ),
         ("/p/root", "/p/root/missing", None, vec![]),
     ] {
         let read = Arc::new(Mutex::new(BTreeSet::new()));
@@ -21,7 +36,10 @@ fn zut_recording_source_records_files_read() {
             root: PathBuf::from(root),
             read: Arc::clone(&read),
         };
-        let result = source.read_file(Path::new(path), 100).ok().and_then(|read| read.bytes);
+        let result = source
+            .read_file(Path::new(path), 100)
+            .ok()
+            .and_then(|read| read.bytes);
         assert_eq!(result.as_deref(), bytes, "bytes {path}");
         let expected: BTreeSet<String> = recorded.into_iter().map(String::from).collect();
         assert_eq!(*read.lock().unwrap(), expected, "recorded {path}");

@@ -10,7 +10,14 @@ fn with_source() {
     let root = Path::new("/p/root");
     let source = MemoryFileSource::from_fixture(root, &FileSourceFixture::contract(), None, false);
     assert_source_reads(&ColdContext::with_source(
-        root, &[], &[], &[], &[], Arc::new(source),
+        root,
+        &[],
+        &[],
+        &[],
+        &[],
+        Arc::new(source),
     ));
-    assert!(ColdContext::new(root, &[], &[], &[], &[]).file_source().is_some());
+    assert!(ColdContext::new(root, &[], &[], &[], &[])
+        .file_source()
+        .is_some());
 }
