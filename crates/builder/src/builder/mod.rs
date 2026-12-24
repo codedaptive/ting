@@ -265,6 +265,7 @@ mod release_root;
 mod remove_answer;
 #[cfg(test)]
 mod remove_answer_tests;
+mod remove_claimed_index;
 mod remove_index_root;
 #[cfg(test)]
 mod remove_index_root_tests;

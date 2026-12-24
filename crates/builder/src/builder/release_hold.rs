@@ -62,7 +62,7 @@ fn finish_release(state: &mut ServiceState, key: &HoldKey, generation: u64) -> R
         return Ok(());
     }
     state.holds.remove(key);
-    if !state.stopping && state.layer_builds_owed.remove(key) {
+    if !state.stopping && !state.removing.contains(key) && state.layer_builds_owed.remove(key) {
         queue_open(state, key)?;
     }
     Ok(())
