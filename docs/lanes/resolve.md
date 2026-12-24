@@ -200,6 +200,15 @@ made project-relative; `MemoryContext` has none). The two supertype reads are re
 records the `extends`/`implements` references first (`resolve_all` puts them first; persisting their edges before the
 rest is the caller's).
 
+Resolution reads files through one file source (`shared::FileSource`). `ResolutionContext::file_source()` returns the
+source a context reads through. `StoreContext::with_source` and `ColdContext::with_source` build a context over any
+source; `StoreContext::new`, `with_memo_bounds` and `over_reads`, and `ColdContext::new`, use source-files'
+`DiskFileSource`. There is no `std::fs` fallback. File text, folder checks, folder listings and existence checks all
+go through the source. Text is read whole; non-UTF-8 text reads as absent. An existence check still refuses a path
+that leaves the project root by `..`. A symbolic link counts as a folder only when its target is one. The VB.NET and
+C# project-file listings use the same source. The module-config snapshot records files read through the source as
+well as through `read_file`.
+
 Import mappings, re-exports, alias maps and workspace packages are NOT on the trait: the resolver reads the files and
 keeps those caches itself (`JsImportResolver`, `ProjectConfig`). The fork keeps them on its context.
 
