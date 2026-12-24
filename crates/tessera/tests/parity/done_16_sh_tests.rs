@@ -13,11 +13,16 @@ struct ShapeRun {
     _root: TestDir,
     out: ShRun,
     answer: PathBuf,
+    cache: PathBuf,
 }
 
-fn run_shape(shape: &str, extra: &[(&str, &str)]) -> ShapeRun {
+fn run_shape(shape: &str, extra: &[(&str, &str)], fresh_cache: bool) -> ShapeRun {
     let root = TestDir::new("16");
     let corpus = build_sandbox(&root.path, &[]);
+    let cache = root.path.join("work/corpus");
+    if fresh_cache {
+        fs::remove_dir_all(&cache).unwrap();
+    }
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let sandbox = root.path.join("crates/tessera/tests/parity");
     fs::create_dir_all(sandbox.join("scenarios/lineage")).unwrap();
@@ -95,12 +100,12 @@ esac
         &env,
         &root.path,
     );
-    ShapeRun { _root: root, out, answer: answers.join(format!("moot-{shape}")) }
+    ShapeRun { _root: root, out, answer: answers.join(format!("moot-{shape}")), cache }
 }
 
 #[test]
 fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
-    let shape = run_shape("plain-9", &[]);
+    let shape = run_shape("plain-9", &[], true);
     let (out, answer) = (&shape.out, &shape.answer);
     let diag = format!("stdout: {}\nstderr: {}", out.stdout, out.stderr);
     assert_eq!(out.code, 0, "{diag}");
@@ -108,6 +113,8 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
         .unwrap_or_else(|error| panic!("{name}: {error}; {diag}"));
     let text = read("facts.tsv");
     let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
+    assert!(facts.get("seconds_prepare_cache").is_some_and(|s| s.parse::<u64>().is_ok()), "{text}");
+    assert!(shape.cache.join(".git").is_dir(), "moot cache not prepared: {diag}");
     let run_id = facts.get("run_id").copied().unwrap_or("");
     assert_eq!(run_id.len(), "20260101T000000Z-moot-plain-9".len(), "{run_id}");
     assert!(run_id.ends_with("-moot-plain-9"), "{run_id}");
@@ -156,7 +163,7 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
 
 #[test]
 fn done_16_sh_run_shape_records_a_level_not_ready() {
-    let shape = run_shape("plain-4", &[("PARITY_LINEAGE_READY_S", "1"), ("FAKE_NOT_READY", "levels/2-sub-zone")]);
+    let shape = run_shape("plain-4", &[("PARITY_LINEAGE_READY_S", "1"), ("FAKE_NOT_READY", "levels/2-sub-zone")], false);
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 1, "{diag}");
     let text = fs::read_to_string(shape.answer.join("facts.tsv")).unwrap_or_else(|error| panic!("facts.tsv: {error}; {diag}"));
