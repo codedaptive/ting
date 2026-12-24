@@ -49,15 +49,22 @@ fn syntax_errors(tree: &Tree, text: &str, layer: &PositionLayer) -> Vec<ParseErr
 fn deepest_node_with_error(tree: &Tree) -> Node<'_> {
     let mut cursor = tree.walk();
     let mut deepest = cursor.node();
-    let mut on_child = cursor.goto_first_child();
-    while on_child {
+    let mut deepest_depth = cursor.depth();
+    loop {
         let node = cursor.node();
-        on_child = if node.has_error() {
-            deepest = node;
-            cursor.goto_first_child()
-        } else {
-            cursor.goto_next_sibling()
-        };
+        if node.has_error() {
+            if cursor.depth() > deepest_depth {
+                deepest = node;
+                deepest_depth = cursor.depth();
+            }
+            if cursor.goto_first_child() {
+                continue;
+            }
+        }
+        while !cursor.goto_next_sibling() {
+            if !cursor.goto_parent() {
+                return deepest;
+            }
+        }
     }
-    deepest
 }
