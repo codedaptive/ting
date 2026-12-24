@@ -9,7 +9,7 @@ mod check_layer_name;
 pub(super) mod check_recorded_name;
 mod own_text;
 mod recorded_text;
-mod read_identity;
+pub(super) mod read_identity;
 pub(super) mod file_error;
 pub(super) mod read_store_file;
 pub(super) mod store_file_record;
