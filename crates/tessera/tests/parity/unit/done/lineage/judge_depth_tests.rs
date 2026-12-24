@@ -43,6 +43,7 @@ fn zut_judge_depth() {
             steps: vec![],
             guidance: vec![],
             ninth: vec![],
+            parent_moves: vec![],
         };
         let verdicts = judge_depth(&run);
         let got: Vec<(&str, RuleOutcome)> = verdicts.iter().map(|v| (v.answer.as_str(), v.outcome.clone())).collect();
