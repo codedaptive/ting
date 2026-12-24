@@ -108,12 +108,6 @@ rows() {
   [ -f "$1" ] || return 0
   sqlite3 "file:$1?immutable=1" "$2"
 }
-state_listing() {
-  [ -d "$1" ] || return 0
-  (cd "$1" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r _n; do
-    printf '%s\t%s\t%s\n' "$_n" "$(wc -c <"$_n" | tr -d ' ')" "$(shasum -a 256 "$_n" | cut -d ' ' -f 1)"
-  done)
-}
 # db_bytes <db>: page_count * page_size (0 when the db is absent).
 db_bytes() {
   if [ -f "$1" ]; then rows "$1" 'select page_count * page_size from pragma_page_count(), pragma_page_size()'
