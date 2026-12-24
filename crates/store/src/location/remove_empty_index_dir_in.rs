@@ -1,7 +1,8 @@
 use std::io;
 use std::path::Path;
 
-use super::{index_dir_in, EntryRemoval, RemovalFailure};
+use super::remove_entry::remove_entry;
+use super::{index_dir_in, EntryRemoval, RemovalFailure, RemovalReport};
 
 pub fn remove_empty_index_dir_in(
     removal: &dyn EntryRemoval,
@@ -9,14 +10,14 @@ pub fn remove_empty_index_dir_in(
     folder: Option<&str>,
 ) -> Result<bool, RemovalFailure> {
     let dir = index_dir_in(project_root, folder);
-    let removed = std::fs::symlink_metadata(&dir).and_then(|metadata| {
-        if !metadata.is_dir() {
-            return Ok(false);
-        }
-        removal.remove_dir(&dir).map(|()| true)
-    });
-    match removed {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
-        other => other.map_err(|error| RemovalFailure::at(&dir, &error)),
+    let file_type = match std::fs::symlink_metadata(&dir) {
+        Ok(metadata) => metadata.file_type(),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(RemovalFailure::at(&dir, &error)),
+    };
+    if !file_type.is_dir() && !file_type.is_symlink() {
+        return Ok(false);
     }
+    remove_entry(removal, &dir, file_type, &mut RemovalReport::default())?;
+    Ok(true)
 }
