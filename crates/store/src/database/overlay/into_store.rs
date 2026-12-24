@@ -21,6 +21,7 @@ impl LayeredStore {
             busy_timeout_secs: overlay.busy_timeout_secs,
             wal_heal: WalHealThread::idle(),
             layer: Some(Box::new(self)),
+            origin: Mutex::new(None),
         }
     }
 }
