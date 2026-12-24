@@ -18,4 +18,5 @@ pub struct Engine {
     pub builder: Option<Arc<dyn ProjectBuilder>>,
     pub(crate) ensures_started: Arc<Mutex<HashSet<(PathBuf, Option<String>)>>>,
     pub(crate) builder_guidance: Mutex<BuilderGuidance>,
+    pub(crate) vcs_root: Arc<dyn Fn(&Path) -> Option<PathBuf> + Send + Sync>,
 }

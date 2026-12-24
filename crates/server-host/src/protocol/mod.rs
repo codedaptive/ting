@@ -22,6 +22,9 @@ mod await_layer_caught_up_tests;
 mod updating_answer;
 mod updating_guidance;
 mod cli_root;
+mod first_call_own_layer;
+#[cfg(test)]
+mod first_call_own_layer_tests;
 mod lineage_command_answer;
 #[cfg(test)]
 mod lineage_command_answer_tests;

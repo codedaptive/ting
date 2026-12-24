@@ -2,6 +2,7 @@ use super::Engine;
 use crate::maintenance::{wall_clock_ms, LastCall};
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
+use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 impl Engine {
@@ -17,6 +18,7 @@ impl Engine {
             builder: None,
             ensures_started: Arc::default(),
             builder_guidance: Mutex::new(Default::default()),
+            vcs_root: Arc::new(|path: &Path| ::shared::git::working_copy_root(&::shared::git::default_vcs(), path)),
         }
     }
 }

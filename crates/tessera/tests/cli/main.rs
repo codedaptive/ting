@@ -30,6 +30,7 @@ mod cli_support_resolve_project_path;
 mod dispatch;
 mod echo;
 mod first_build_note;
+mod first_call_own_layer;
 mod hold_slot;
 mod ignored_repo_offer;
 mod index_commands_through_server;

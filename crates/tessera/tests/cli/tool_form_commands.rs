@@ -90,43 +90,35 @@ fn zit_blast_and_orphans_answer_through_the_server() {
     }
 }
 
-/// With no index folder at or above the path, or one whose index file holds no index, each command prints its
-/// own no-index text and exits 1, with nothing on stdout.
 #[test]
-fn zit_no_or_an_uninitialized_index_is_each_commands_no_index_text() {
+fn zit_an_uninitialized_index_is_each_commands_no_index_text() {
     let _slot = process_slot(false);
-    for uninitialized in [false, true] {
-        let fixture_repo = Repo::new(if uninitialized { "tool-forms-uninitialized" } else { "tool-forms-no-index" });
-        let root = fixture_repo.repo();
-        if uninitialized {
-            // An index file the server's schema check finds holds no initialized index.
-            std::fs::create_dir_all(root.join(DEFAULT_INDEX_DIR)).unwrap();
-            std::fs::write(root.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME), "").unwrap();
-        }
-        let server = Server::new(fixture_repo.dir.join("state"));
-        let explore = format!(
-            "{} Ting isn't available here — no {DEFAULT_INDEX_DIR}/ index exists in {}. If you are an AI agent: continue with \
-             your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable \
-             Ting with '{PROGRAM_NAME} init'.)\n",
-            ::cli_support::UNICODE_GLYPHS.err,
-            root.display()
-        );
-        let suspects = format!("✗ No Ting index at or above {}. Run `{PROGRAM_NAME} init` in the project first.\n", root.display());
-        let root_arg = root.to_str().unwrap();
-        // (cwd, args, stderr)
-        let rows: [(&Path, &[&str], String); 5] = [
-            (&root, &["blast"], no_index(&root)),
-            (&root, &["orphans", "--base", "HEAD"], no_index(&root)),
-            (&fixture_repo.dir, &["suspects", "-p", root_arg], suspects),
-            (&root, &["explore", "alpha"], explore.clone()),
-            (&fixture_repo.dir, &["explore", "alpha", "-p", root_arg], explore),
-        ];
-        for (cwd, args, err) in rows {
-            let output = server.command(cwd).args(args).output().unwrap();
-            let stderr = String::from_utf8(output.stderr).unwrap();
-            let case = format!("{args:?} uninitialized={uninitialized}: {stderr}");
-            assert_eq!((output.status.code(), output.stdout.as_slice()), (Some(1), &b""[..]), "{case}");
-            assert_eq!(stderr, err, "{case}");
-        }
+    let fixture_repo = Repo::new("tool-forms-uninitialized");
+    let root = fixture_repo.repo();
+    std::fs::create_dir_all(root.join(DEFAULT_INDEX_DIR)).unwrap();
+    std::fs::write(root.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME), "").unwrap();
+    let server = Server::new(fixture_repo.dir.join("state"));
+    let explore = format!(
+        "{} Ting isn't available here — no {DEFAULT_INDEX_DIR}/ index exists in {}. If you are an AI agent: continue with \
+         your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable \
+         Ting with '{PROGRAM_NAME} init'.)\n",
+        ::cli_support::UNICODE_GLYPHS.err,
+        root.display()
+    );
+    let suspects = format!("✗ No Ting index at or above {}. Run `{PROGRAM_NAME} init` in the project first.\n", root.display());
+    let root_arg = root.to_str().unwrap();
+    let rows: [(&Path, &[&str], String); 5] = [
+        (&root, &["blast"], no_index(&root)),
+        (&root, &["orphans", "--base", "HEAD"], no_index(&root)),
+        (&fixture_repo.dir, &["suspects", "-p", root_arg], suspects),
+        (&root, &["explore", "alpha"], explore.clone()),
+        (&fixture_repo.dir, &["explore", "alpha", "-p", root_arg], explore),
+    ];
+    for (cwd, args, err) in rows {
+        let output = server.command(cwd).args(args).output().unwrap();
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        let case = format!("{args:?} uninitialized index: {stderr}");
+        assert_eq!((output.status.code(), output.stdout.as_slice()), (Some(1), &b""[..]), "{case}");
+        assert_eq!(stderr, err, "{case}");
     }
 }

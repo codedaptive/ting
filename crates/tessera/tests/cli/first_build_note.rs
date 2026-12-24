@@ -118,7 +118,7 @@ fn json_building_failures(server: &Server, root: &std::path::Path) -> Vec<String
     }).collect()
 }
 
-fn is_building_answer(root: &std::path::Path, answer: &serde_json::Value) -> bool {
+pub(crate) fn is_building_answer(root: &std::path::Path, answer: &serde_json::Value) -> bool {
     let root_text = root.display().to_string();
     match (answer["indexBuild"].as_str(), answer.get("queuePlace").and_then(serde_json::Value::as_u64)) {
         (Some("building"), None) => answer == &serde_json::json!({
