@@ -5,7 +5,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use store::location::{
-    remove_directory_in, EntryRemover, FsEntryRemover, KeptEntry, KeptReason, RemovalFailure,
+    remove_directory_in, EntryRemoval, DiskEntryRemoval, KeptEntry, KeptReason, RemovalFailure,
     RemovalReport, GITIGNORE_CONTENT,
 };
 
@@ -13,17 +13,17 @@ use crate::temp_dir::TempDir;
 
 #[test]
 fn remove_directory_in_cases() {
-    use KeptReason::{EditedGitignore, Foreign, KeyHeld};
+    use KeptReason::{EditedGitignore, Foreign, KeyHeld, Lock};
     for (label, expected, exists) in [
         ("missing", vec![], false),
         ("empty", vec![], false),
         ("ting", vec![], false),
         ("foreign", vec![(".gitignore", EditedGitignore), ("ccting-own-3.db", Foreign), ("ccting-search-base-04.db", Foreign), ("ccting.db.bak", Foreign), ("ccting.search.db", Foreign), ("notes.txt", Foreign), ("rebuild", Foreign)], true),
         ("held", vec![("ccting.db", Foreign), ("db.key", KeyHeld)], true),
-        ("not-sqlite", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign)], true),
+        ("not-sqlite", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
         ("keyless", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign)], true),
         ("empty-store", vec![], false),
-        ("locks", vec![], true),
+        ("locks", vec![("rebuild.pid", Lock), ("writer.pid", Lock)], true),
         ("index-file", vec![("", Foreign)], true),
         ("requested", vec![], false),
     ] {
@@ -56,7 +56,12 @@ fn remove_directory_in_cases() {
                     fs::write(index.join("ccting.db"), b"").unwrap();
                 }
                 "not-sqlite" | "keyless" => {
-                    let bytes: Vec<u8> = if label == "keyless" { (0..4096u32).map(|i| (i * 31 + 7) as u8).collect() } else { b"plain text, not a database\n".to_vec() };
+                    let bytes: Vec<u8> = if label == "keyless" { (0..4096u32).map(|i| (i * 31 + 7) as u8).collect() } else {
+                        fs::write(index.join("db.key"), b"key").unwrap();
+                        let mut header = b"SQLite format 3\0".to_vec();
+                        header.extend([0u8; 100]);
+                        header
+                    };
                     fs::write(index.join("ccting.db"), bytes).unwrap();
                     for name in ["ccting.db-wal", "ccting.db-journal", "ccting-search.db"] {
                         fs::write(index.join(name), b"side").unwrap();
@@ -97,8 +102,8 @@ fn remove_directory_in_cases() {
         let kept = expected.into_iter().map(|(name, reason)| KeptEntry {
             path: if name.is_empty() { index.clone() } else { index.join(name) }, reason,
         }).collect();
-        assert_eq!(remove_directory_in(&FsEntryRemover, &root, Some("idx")).unwrap(), RemovalReport {
-            kept, unlinked: vec![], left: vec![], failure: None,
+        assert_eq!(remove_directory_in(&DiskEntryRemoval, &root, Some("idx")), RemovalReport {
+            kept, unlinked: vec![], not_removed: vec![], failure: None,
         }, "{label}");
         assert_eq!(index.exists(), exists, "{label}");
         match label {
@@ -114,6 +119,7 @@ fn remove_directory_in_cases() {
             "held" => assert_eq!(fs::read(index.join("db.key")).unwrap(), b"key"),
             "not-sqlite" | "keyless" => {
                 assert!(fs::metadata(index.join("ccting.db")).unwrap().len() > 0);
+                if label == "not-sqlite" { assert_eq!(fs::read(index.join("db.key")).unwrap(), b"key"); }
                 for name in ["ccting.db-wal", "ccting.db-journal"] { assert_eq!(fs::read(index.join(name)).unwrap(), b"side"); }
                 assert!(!index.join("ccting-search.db").exists());
             }
@@ -125,7 +131,7 @@ fn remove_directory_in_cases() {
             _ => {}
         }
         if matches!(label, "missing" | "empty" | "ting") {
-            assert_eq!(remove_directory_in(&FsEntryRemover, &root, Some("idx")).unwrap(), RemovalReport::default(), "{label}: second call");
+            assert_eq!(remove_directory_in(&DiskEntryRemoval, &root, Some("idx")), RemovalReport::default(), "{label}: second call");
             assert!(!index.exists(), "{label}: second call");
         }
     }
@@ -136,7 +142,7 @@ struct RecordingRemover {
     fail: Option<PathBuf>,
 }
 
-impl EntryRemover for RecordingRemover {
+impl EntryRemoval for RecordingRemover {
     fn remove_file(&self, path: &Path) -> io::Result<()> {
         self.calls.borrow_mut().push(path.to_owned());
         if self.fail.as_deref() == Some(path) {
@@ -164,12 +170,12 @@ fn remove_directory_in_order_and_failure() {
         fs::write(index.join("ccting.db"), b"").unwrap();
         fs::write(index.join(".gitignore"), GITIGNORE_CONTENT).unwrap();
         let remover = RecordingRemover { calls: RefCell::new(vec![]), fail: fails.then(|| index.join("ccting.db-wal")) };
-        let report = remove_directory_in(&remover, &root, Some("idx")).unwrap();
+        let report = remove_directory_in(&remover, &root, Some("idx"));
         let mut calls: Vec<_> = [".gitignore", "ccting-search.db", "ccting.db.cold.shard", "ccting.db-shm", "ccting.db-wal"].iter().map(|name| index.join(name)).collect();
         if fails {
             assert_eq!(report, RemovalReport {
                 kept: vec![], unlinked: vec![],
-                left: vec![index.join("ccting.db"), index.join("ccting.db-wal"), index.join("db.key")],
+                not_removed: vec![index.join("ccting.db"), index.join("ccting.db-wal"), index.join("db.key")],
                 failure: Some(RemovalFailure { path: index.join("ccting.db-wal"), kind: io::ErrorKind::PermissionDenied, message: "injected removal failure".into() }),
             });
             for name in ["ccting.db-wal", "db.key"] { assert_eq!(fs::read(index.join(name)).unwrap(), b"data"); }
@@ -200,6 +206,7 @@ fn link_cases(link_file: fn(&Path, &Path), link_dir: fn(&Path, &Path)) {
                 fs::create_dir(&index).unwrap();
                 link_file(&target.join("ccting.db"), &index.join("ccting-search.db"));
                 link_dir(&dir.join("missing"), &index.join("ccting.db"));
+                link_file(&target.join("ccting.db"), &index.join("writer.pid"));
             }
             "foreign-links" => {
                 fs::create_dir(&index).unwrap();
@@ -212,7 +219,7 @@ fn link_cases(link_file: fn(&Path, &Path), link_dir: fn(&Path, &Path)) {
             _ => link_dir(&dir.join("missing"), &index),
         }
         let (kept, unlinked) = match label {
-            "ting-links" => (vec![], vec![index.join("ccting-search.db"), index.join("ccting.db")]),
+            "ting-links" => (vec![], vec![index.join("ccting-search.db"), index.join("ccting.db"), index.join("writer.pid")]),
             "foreign-links" => (vec![
                 KeptEntry { path: index.join(".gitignore"), reason: Link },
                 KeptEntry { path: index.join("ccting.db"), reason: Foreign },
@@ -221,7 +228,7 @@ fn link_cases(link_file: fn(&Path, &Path), link_dir: fn(&Path, &Path)) {
             ], vec![]),
             _ => (vec![], vec![index.clone()]),
         };
-        assert_eq!(remove_directory_in(&FsEntryRemover, &root, Some("idx")).unwrap(), RemovalReport { kept, unlinked, left: vec![], failure: None }, "{label}");
+        assert_eq!(remove_directory_in(&DiskEntryRemoval, &root, Some("idx")), RemovalReport { kept, unlinked, not_removed: vec![], failure: None }, "{label}");
         assert_eq!(fs::read(target.join("ccting.db")).unwrap(), b"outside", "{label}");
         if label == "foreign-links" {
             for name in [".gitignore", "foreign"] { assert!(fs::symlink_metadata(index.join(name)).unwrap().file_type().is_symlink()); }
@@ -258,7 +265,7 @@ fn remove_directory_in_junction() {
     fs::create_dir(&target).unwrap();
     fs::write(target.join("ccting.db"), b"outside").unwrap();
     assert!(std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(&index).arg(&target).status().unwrap().success());
-    assert_eq!(remove_directory_in(&FsEntryRemover, &root, Some("idx")).unwrap(), RemovalReport { kept: vec![], unlinked: vec![index.clone()], left: vec![], failure: None });
+    assert_eq!(remove_directory_in(&DiskEntryRemoval, &root, Some("idx")), RemovalReport { kept: vec![], unlinked: vec![index.clone()], not_removed: vec![], failure: None });
     assert!(fs::symlink_metadata(&index).is_err());
     assert_eq!(fs::read(target.join("ccting.db")).unwrap(), b"outside");
 }
