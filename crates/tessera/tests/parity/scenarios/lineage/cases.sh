@@ -72,3 +72,31 @@ commit_head() {
   done
   ask commit-head committed parityLineageCommit "parityLineage$last" "$file"
 }
+
+parent_moves() {
+  stage=parent-moves; moved_dir="$out/parent-moves"; moved_file=parity-lineage/ParentMoves.swift
+  mkdir -p "$moved_dir" || broke 'parent-moves folder'
+  capture "$moved_dir/pins-before.txt" tool cli "$1" status -j || broke 'status before'
+  moved_log="$PARITY_STATE/builder.log"; moved_from=0
+  [ ! -f "$moved_log" ] || moved_from=$(wc -l <"$moved_log" | tr -d ' ')
+  echo 'func parityLineageParentMoved() -> Int { 0 }' >"$2/$moved_file" &&
+    git -C "$2" add "$moved_file" && commit "$2" 'parent moves' || broke 'commit'
+  moved_commit=$(git -C "$2" rev-parse HEAD) || broke 'read commit'
+  fact "$facts" parent_moves_child "$1"; fact "$facts" parent_moves_parent "$2"
+  fact "$facts" parent_moves_branch "lineage-$3"; fact "$facts" parent_moves_commit "$moved_commit"
+  fact "$facts" parent_moves_symbol parityLineageParentMoved
+  capture "$moved_dir/answer-first.txt" tool cli "$1" query parityLineageParentMoved -j
+  wait_until "${PARITY_LINEAGE_MOVE_S:-120}" moved_graph_job "$moved_from" ||
+    fact "$facts" parent_moves_wait "no prepare-graph job end after ${PARITY_LINEAGE_MOVE_S:-120} seconds"
+  capture "$moved_dir/pins-after.txt" tool cli "$1" status -j || broke 'status after'
+  capture "$moved_dir/answer.txt" tool cli "$1" query parityLineageParentMoved -j
+  if [ -f "$moved_log" ]; then
+    tail -n "+$((moved_from + 1))" "$moved_log" >"$moved_dir/builder.log"
+  else
+    : >"$moved_dir/builder.log"
+  fi || broke 'copy builder.log'
+}
+
+moved_graph_job() {
+  [ -f "$moved_log" ] && tail -n "+$(( $1 + 1 ))" "$moved_log" | grep -q ' job end prepare-graph '
+}
