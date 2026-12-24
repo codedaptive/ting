@@ -53,7 +53,7 @@ fn zut_text_state() {
             Ok(state(vec![layer(None, 0)], &[], 2, false, false)),
         ),
         (
-            "spec: the bare old wording, no sync clause",
+            "the bare old wording, no sync clause",
             "May be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0\n--- exit 0 ---\n",
             Ok(state(vec![layer(None, 0)], &[], 2, false, false)),
         ),
