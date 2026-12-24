@@ -7,12 +7,17 @@ PARITY_DIR=$(cd "$(dirname "$0")/../.." && pwd)
 SIDE=tessera
 . "$PARITY_DIR/bin/lib.sh"
 . "$PARITY_DIR/scenarios/lineage/cases.sh"
+. "$PARITY_DIR/scenarios/lineage/rss.sh"
 corpus=$1; shape=$2; run_dir=$3; out="$4/$1-$2"
 facts="$out/facts.tsv"
 clone="$run_dir/clone"; expected="$run_dir/expected"
 case "$corpus" in
   moot) narrow=apps/mootx01/Sources/MootInstallerCore; wide=apps/mootx01/Sources/mootx01 ;;
   ting) narrow=crates/name-segments; wide=crates/fts-tokens ;;
+  large)
+    narrow=$LARGE_NARROW; wide=$LARGE_WIDE
+    [ -n "$narrow" ] || { echo "run-shape: LARGE_NARROW is empty" >&2; exit 2; }
+    [ -n "$wide" ] || { echo "run-shape: LARGE_WIDE is empty" >&2; exit 2; } ;;
   *) echo "unknown corpus: $corpus" >&2; exit 2 ;;
 esac
 set -f
@@ -49,11 +54,11 @@ add_symbol() {
 }
 
 make_clone() {
-  if [ "$corpus" = moot ]; then
-    clone_corpus "$clone" || return 1
-  else
-    clone_pinned "$PARITY_WORK/corpus-ting" "$TING_CORPUS_COMMIT" "$clone" || return 1
-  fi
+  case "$corpus" in
+    moot) clone_corpus "$clone" ;;
+    ting) clone_pinned "$PARITY_WORK/corpus-ting" "$TING_CORPUS_COMMIT" "$clone" ;;
+    large) clone_pinned "$PARITY_WORK/corpus-large" "$LARGE_CORPUS_COMMIT" "$clone" --no-hardlinks ;;
+  esac || return 1
   git -C "$clone" checkout -q -b lineage-develop && mkdir "$clone/parity-lineage" && add_symbol "$clone" 0 0
 }
 
@@ -138,6 +143,7 @@ make_levels() {
     git -C "$clone" worktree add -q -b "lineage-$name" "$deep" "lineage-$branch" || broke 'worktree add'
     sparse "$deep" || broke 'sparse checkout'
     add_symbol "$deep" "$k" "parityLineage$((k - 1))() + 1" || broke 'commit symbol'
+    rss_start "$((k + 1))"
     since=$(date +%s)
     attach_level "$deep" "$parent" "$name" "$branch" || broke 'attach'
     [ "$attach" != vcs-parent ] ||
@@ -151,6 +157,7 @@ make_levels() {
     fact "$facts" "seconds_$stage" "$(( $(date +%s) - since ))"
     [ -z "$record" ] || ready_record "$k"
     [ "$((k + 1))" -gt 8 ] || read_depth "$((k + 1))" "$deep"
+    rss_stop "$((k + 1))"
     [ "$label" -lt 4 ] || [ "$((k + 1))" -ne "$(( label > 8 ? 8 : label ))" ] || parent_moves "$deep" "$parent" "$branch"
     parent=$deep; branch=$name
   done
@@ -254,8 +261,10 @@ run() {
     rc=$?; [ "$rc" != 2 ] || exit 2; broke "exit $rc"; }
   fact "$facts" seconds_prepare_cache "$(( $(date +%s) - since ))"
   time_stage clone make_clone
+  rss_start 1
   time_stage develop_index tool index "$clone"
   read_depth 1 "$clone"
+  rss_stop 1
   make_levels "$@"
   if [ "$label" -gt 8 ]; then
     fact "$facts" depth_read refused
