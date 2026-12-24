@@ -17,10 +17,11 @@ mod integration {
             let key = default_key(root.to_string_lossy());
             let (shared, _) = idle_shared(&format!("store-use-{name}"));
             let store = Arc::new(Store::open_writer(&database_path(&root)).unwrap());
-            let hold = Hold { phase: HoldPhase::Held, store: Some(store), owner, closed, ..Hold::opening(1) };
+            let hold = Hold { phase: HoldPhase::Held, store: Some(store), owner, closed, ..Hold::opening(7) };
             shared.lock().holds.insert(key.clone(), hold);
             let usage = StoreUse::take(&shared, &key, "a reader");
             assert_eq!(usage.is_some(), taken, "{name}");
+            assert_eq!(usage.as_ref().map(|usage| usage.generation()), taken.then_some(7), "{name}");
             let recorded = shared.lock().store_users.get(&key).cloned();
             assert_eq!(recorded, taken.then(|| vec!["a reader"]), "{name}");
             drop(usage);

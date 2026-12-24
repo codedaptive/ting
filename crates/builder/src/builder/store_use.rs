@@ -7,6 +7,7 @@ use ::store::Store;
 
 pub(super) struct StoreUse<'a> {
     store: Arc<Store>,
+    generation: u64,
     _record: UseRecord<'a>,
 }
 
@@ -19,9 +20,18 @@ struct UseRecord<'a> {
 impl<'a> StoreUse<'a> {
     pub(super) fn take(shared: &'a ServiceShared, key: &HoldKey, holder: &'static str) -> Option<StoreUse<'a>> {
         let mut state = shared.lock();
-        let store = state.holds.get(key).filter(|hold| !hold.closed && hold.owner)?.store.clone()?;
+        let hold = state.holds.get(key).filter(|hold| !hold.closed && hold.owner)?;
+        let (store, generation) = (hold.store.clone()?, hold.generation);
         state.store_users.entry(key.clone()).or_default().push(holder);
-        Some(StoreUse { store, _record: UseRecord { shared, key: key.clone(), holder } })
+        Some(StoreUse { store, generation, _record: UseRecord { shared, key: key.clone(), holder } })
+    }
+
+    pub(super) fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    pub(super) fn arc(&self) -> &Arc<Store> {
+        &self.store
     }
 }
 

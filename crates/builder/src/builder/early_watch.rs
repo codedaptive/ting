@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 
 use super::hold_key::HoldKey;
 use super::pre_install_buffer::PreInstallBuffer;
@@ -7,21 +7,18 @@ use super::pre_install_replay::PreInstallReplay;
 use super::service_shared::ServiceShared;
 use super::start_hold_watch::start_hold_watch;
 use super::stop_watch::stop_watch;
-use ::store::Store;
 use ::watch_sync::WatchSync;
 
 pub(super) struct EarlyWatch {
     pub(super) watch: Option<Arc<WatchSync>>,
-    pub(super) records: Arc<OnceLock<Arc<Store>>>,
     pub(super) buffer: Arc<PreInstallBuffer>,
 }
 
 impl EarlyWatch {
     pub(super) fn start(shared: &Arc<ServiceShared>, key: &HoldKey, generation: u64) -> EarlyWatch {
-        let records = Arc::new(OnceLock::new());
         let buffer = Arc::new(PreInstallBuffer::default());
-        let watch = start_hold_watch(shared, Path::new(&key.root), key, generation, &records, &buffer).map(Arc::new);
-        EarlyWatch { watch, records, buffer }
+        let watch = start_hold_watch(shared, Path::new(&key.root), key, generation, &buffer).map(Arc::new);
+        EarlyWatch { watch, buffer }
     }
 
     pub(super) fn stop(mut self, shared: &ServiceShared) {

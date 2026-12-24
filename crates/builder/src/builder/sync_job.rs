@@ -10,6 +10,7 @@ use super::job_time_left::job_time_left;
 use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::service_shared::ServiceShared;
+use super::store_use::StoreUse;
 use crate::folder::mark_writer_ready_in;
 use crate::folder::is_absent;
 use crate::registry::{drop_marker, project_layer_of, ProjectKind};
@@ -36,15 +37,7 @@ pub(super) fn sync_job(
     if is_absent(path) {
         return Err(WatchSyncError::Failed(format!("{} is gone", job.root)));
     }
-    let held = {
-        let state = shared.lock();
-        let hold = state
-            .holds
-            .get(&key)
-            .filter(|hold| !hold.closed && hold.owner);
-        hold.and_then(|hold| Some((hold.store.clone()?, hold.generation)))
-    };
-    let Some((store, generation)) = held else {
+    let Some(store) = StoreUse::take(shared, &key, "a sync of the root") else {
         return Err(WatchSyncError::Failed(format!(
             "{} was released by the index builder",
             job.root
@@ -77,7 +70,7 @@ pub(super) fn sync_job(
                 )?,
             }
         }
-        None => index_sync(shared, job, &key, &store, generation)?,
+        None => index_sync(shared, job, &key, store.arc(), store.generation())?,
     };
     if shared.lock().cancelled(&job.id) {
         return Ok(result);

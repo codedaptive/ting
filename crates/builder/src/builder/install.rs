@@ -20,7 +20,6 @@ pub(super) fn install(
 ) {
     let root = &key.root;
     let folder = key.folder.as_deref();
-    let _ = early.records.set(store.clone());
     let mut watch = early.watch.take();
     let mut state = shared.lock();
     let stopping = state.stopping;
