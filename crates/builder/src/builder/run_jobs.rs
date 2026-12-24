@@ -11,6 +11,7 @@ use super::hold_key::HoldKey;
 use super::job_clock::JobClock;
 use super::job_deadline::job_deadline;
 use super::push_queue_places::push_queue_places;
+use super::record_deadline_failure::record_deadline_failure;
 use super::run_job::run_job;
 use super::service_shared::ServiceShared;
 use super::job_gate_wait::job_gate_wait;
@@ -96,6 +97,9 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             })
         };
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
+        let overlay = stopped.is_some()
+            && project_layer_of(&shared.options.state_dir, Path::new(&job.root))
+                .is_some_and(|layer| layer.kind == ProjectKind::Overlay);
         state = shared.lock();
         let owed = catch_up_layers_owed(
             &finish_route(stopped.is_some(), state.base_moving.contains(&key), job.kind),
@@ -104,7 +108,10 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         if let (Some(chain), Some(hold)) = (catch_up_over, state.holds.get_mut(&key)) {
             hold.catch_up_over = chain;
         }
-        let notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
+        let mut notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
+        if let (true, Some(text)) = (overlay, stopped.as_deref()) {
+            notes.extend(record_deadline_failure(&mut state, &job, text));
+        }
         if owed {
             drop(state);
             catch_up_layers_after(&shared, &job);

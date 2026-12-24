@@ -50,6 +50,7 @@ mod integration {
                 state.queue.enqueue(kind, &key.root, None, &[]).unwrap();
                 let job = state.queue.lease_next().unwrap();
                 super::super::finish_job::finish_job(&mut state, &job, Ok(None), Some(stopped));
+                super::super::record_deadline_failure::record_deadline_failure(&mut state, &job, stopped);
             }
             assert_eq!(
                 layer_state_of(&shared, &key.root, None),

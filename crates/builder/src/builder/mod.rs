@@ -235,6 +235,9 @@ mod request_base;
 #[cfg(test)]
 mod request_base_tests;
 mod request_layer_build;
+mod record_deadline_failure;
+#[cfg(test)]
+mod record_deadline_failure_tests;
 mod settle_owed;
 #[cfg(test)]
 mod settle_owed_tests;

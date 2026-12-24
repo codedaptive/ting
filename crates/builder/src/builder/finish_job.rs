@@ -24,9 +24,6 @@ pub(super) fn finish_job(
         FinishRoute::Deadline => {
             state.base_moving.remove(&key);
             settle(state, job);
-            if let (JobKind::Open | JobKind::Seed | JobKind::ColdBuild, Some(text)) = (job.kind, stopped) {
-                state.layer_failures.insert(key.clone(), text.to_owned());
-            }
         }
         FinishRoute::Requeue => {
             if let Err(error) = state.queue.requeue(&job.id) {
