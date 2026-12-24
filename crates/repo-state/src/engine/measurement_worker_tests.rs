@@ -1,7 +1,6 @@
 // codechi:test rit
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
 
 use super::changes_since_index::{changes_since_index_with_phases, ACTIVE_MEASUREMENTS};
 use ::index::engine::engine_test_support::built;
@@ -75,7 +74,7 @@ fn rit_a_completion_observation_adds_no_cancellation_or_progress_boundary() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn rit_real_shared_counts_use_one_worker_and_the_first_scan_index_and_clock() {
+fn rit_real_shared_counts_use_one_worker_and_the_first_scan_and_index() {
     let _probe = probe();
     let (project, _writer) = built("shared-pinned", &[("a.rs", "pub fn a() {}\n")]);
     let (other, _other_writer) = built(
@@ -110,14 +109,13 @@ fn rit_real_shared_counts_use_one_worker_and_the_first_scan_index_and_clock() {
     let late_invocations = late_runs.clone();
     let (joined, slots, owner_answer, late_answer) = std::thread::scope(|scope| {
         let late = scope.spawn(|| {
-            let never_sample = || panic!("a joining caller must not sample its own borrowed clock");
             let options = ChangesSinceIndexOptions {
-                timeout: Duration::ZERO,
+                timeout: LONG,
                 scan: ScanConfig {
                     exclude: vec!["**".into()],
                     ..Default::default()
                 },
-                clock: &never_sample,
+                ..Default::default()
             };
             let hook: PhaseHook = Arc::new(move |_, _| {
                 late_invocations.fetch_add(1, Ordering::SeqCst);

@@ -10,10 +10,6 @@ use super::measurement_registry::MeasurementRegistry;
 use super::measurement_settlement::measurement_settlement;
 use super::measurement_stop::MeasurementStop;
 
-/// Admission samples the borrowed clock on every non-join, non-ending path after resolving the root; an owner
-/// samples it again while waiting. Joiners do not sample their clocks and inherit the owner's deadline.
-/// `Ok(None)` on the zero-capacity channel is progress, not a final unknown answer. Dropping the receiver
-/// unblocks delivery on timeout or shutdown; the live slot remains held until actual thread exit.
 pub(super) fn bounded_measurement(
     registry: &'static MeasurementRegistry,
     root: &Path,
@@ -25,7 +21,11 @@ pub(super) fn bounded_measurement(
     let (pending, receive, start, wall) =
         match measurement_admission(registry, root, database, timeout, clock, work) {
             Admission::Unknown => return Ok(None),
-            Admission::Joined(pending) => return pending.answer(),
+            Admission::Joined(pending) => {
+                let wall = Instant::now();
+                let start = clock();
+                return pending.answer_by(timeout, start, wall, clock);
+            }
             Admission::Owner {
                 pending,
                 receive,

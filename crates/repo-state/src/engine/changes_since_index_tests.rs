@@ -316,7 +316,7 @@ fn rit_counting_leaves_the_store_untouched() {
 // the measurement uses the owner's budget, and thread joins wait for exit.
 
 #[test]
-fn rit_shared_measurement_zero_bound_joins_root_in_flight() {
+fn rit_shared_measurement_second_caller_joins_root_in_flight() {
     let _probe = probe();
     let (project, _writer) = built("shared-measurement-join", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -332,7 +332,7 @@ fn rit_shared_measurement_zero_bound_joins_root_in_flight() {
         ..Default::default()
     };
     let joiner_options = ChangesSinceIndexOptions {
-        timeout: Duration::ZERO,
+        timeout: LONG,
         clock: &Instant::now,
         ..Default::default()
     };
@@ -356,7 +356,7 @@ fn rit_shared_measurement_zero_bound_joins_root_in_flight() {
     assert_eq!(
         joiner.unwrap(),
         Some(counts(1, 0, 0)),
-        "a zero bound joins the measurement in flight, not unknown"
+        "a second caller joins the measurement in flight"
     );
 }
 
@@ -378,7 +378,7 @@ fn rit_shared_measurement_spelling_joins_root_in_flight() {
         ..Default::default()
     };
     let joiner_options = ChangesSinceIndexOptions {
-        timeout: Duration::ZERO,
+        timeout: LONG,
         clock: &Instant::now,
         ..Default::default()
     };
@@ -434,7 +434,7 @@ fn rit_shared_measurement_joins_root_in_flight_with_both_slots_held() {
         ..Default::default()
     };
     let joiner_options = ChangesSinceIndexOptions {
-        timeout: Duration::ZERO,
+        timeout: LONG,
         clock: &Instant::now,
         ..Default::default()
     };
@@ -540,7 +540,7 @@ fn rit_shared_measurement_store_error_reaches_every_caller() {
         ..Default::default()
     };
     let joiner_options = ChangesSinceIndexOptions {
-        timeout: Duration::ZERO,
+        timeout: LONG,
         clock: &Instant::now,
         ..Default::default()
     };
@@ -594,7 +594,7 @@ fn rit_shared_measurement_unknown_settles_every_caller() {
         ..Default::default()
     };
     let joiner_options = ChangesSinceIndexOptions {
-        timeout: Duration::ZERO,
+        timeout: LONG,
         clock: &Instant::now,
         ..Default::default()
     };

@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 use std::sync::{Condvar, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use super::measurement_stop::MeasurementStop;
 use super::PendingChangeCounts;
@@ -58,21 +59,49 @@ impl MeasurementPending {
         let mut settled = self.settled.lock().unwrap_or_else(PoisonError::into_inner);
         loop {
             if let Some(answer) = settled.as_mut() {
-                if let Some(error) = answer.original.take() {
-                    return Err(error);
-                }
-                return answer
-                    .repeated
-                    .clone()
-                    .map_err(|reason| StoreError::Unreadable {
-                        path: self.database.clone(),
-                        reason,
-                    });
+                return self.share(answer);
             }
             settled = self
                 .changed
                 .wait(settled)
                 .unwrap_or_else(PoisonError::into_inner);
         }
+    }
+
+    pub(super) fn answer_by(
+        &self,
+        timeout: Duration,
+        start: Instant,
+        wall: Instant,
+        clock: &(dyn Fn() -> Instant + Sync),
+    ) -> Answer {
+        loop {
+            let elapsed = clock().saturating_duration_since(start).max(wall.elapsed());
+            let mut settled = self.settled.lock().unwrap_or_else(PoisonError::into_inner);
+            if let Some(answer) = settled.as_mut() {
+                return self.share(answer);
+            }
+            let Some(left) = timeout.checked_sub(elapsed).filter(|left| !left.is_zero()) else {
+                return Ok(None);
+            };
+            drop(
+                self.changed
+                    .wait_timeout(settled, left.min(Duration::from_millis(10)))
+                    .unwrap_or_else(PoisonError::into_inner),
+            );
+        }
+    }
+
+    fn share(&self, answer: &mut Settled) -> Answer {
+        if let Some(error) = answer.original.take() {
+            return Err(error);
+        }
+        answer
+            .repeated
+            .clone()
+            .map_err(|reason| StoreError::Unreadable {
+                path: self.database.clone(),
+                reason,
+            })
     }
 }

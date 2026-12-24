@@ -72,7 +72,7 @@ fn a_caller_blocked_on_the_registry_lock_joins_and_drops_its_phase_sender_withou
                 &REGISTRY,
                 Path::new("measure/a"),
                 Path::new("pinned.db"),
-                Duration::from_secs(1),
+                Duration::from_secs(60),
                 &Instant::now,
                 move |_, _| {
                     work_runs.fetch_add(1, Ordering::SeqCst);
