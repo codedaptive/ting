@@ -36,22 +36,13 @@ impl Store {
                 .map_err(StoreError::Kit)
         };
         let recorded = version()?;
-        let name = (recorded > 0).then(|| IdentityName::of(path)).flatten();
-        if is_older_store_version(recorded) && !overlay && name.is_none() {
-            drop(storage);
-            crate::location::remove_database_files(path).map_err(|error| StoreError::Unreadable {
-                path: path.to_path_buf(),
-                reason: error.to_string(),
-            })?;
-            return Self::open_layer_writer(path, busy_timeout, overlay);
-        }
         if is_older_store_version(recorded) || recorded > STORE_SCHEMA_VERSION {
             return Err(StoreError::SchemaVersion {
                 found: recorded,
                 expected: STORE_SCHEMA_VERSION,
             });
         }
-        if let Some(name) = name {
+        if let Some(name) = (recorded > 0).then(|| IdentityName::of(path)).flatten() {
             check_layer_name(storage.row_store().as_ref(), path, &name)?;
         }
         require_layer_kind((recorded > 0).then_some(storage.row_store().as_ref()), path, overlay)?;
