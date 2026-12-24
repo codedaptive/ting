@@ -21,6 +21,13 @@ Needs: git, Node 20 or later with npm, a Rust toolchain (the fork's kernel), `ls
 built fork (~1 GB), a corpus cache (~0.2 GB), and the run's temporary clones/indexes (~0.6 GB while running).
 PARITY_WORK defaults to `target/parity-work` under the repo root (harness.conf). FORK_SOURCE and CORPUS_SOURCE have no default: set both in the environment; bin/prepare-fork.sh and bin/prepare-corpus.sh stop with a usage error (exit 2) naming the one that is missing.
 
+The large corpus is used only by `large:` lineage shapes; `bin/prepare-corpus.sh large` caches it in
+`PARITY_WORK/corpus-large` at `LARGE_CORPUS_COMMIT`, cloned from `LARGE_CORPUS_SOURCE` (a local clone; no default)
+or `LARGE_CORPUS_URL` (empty by default). With neither set it exits 2; a source that lacks the commit, with no URL,
+exits 1. Its clones, the cache and each run's own, are made with `--no-hardlinks`. `LARGE_NARROW` (default
+`packages/kits/GeniusLocusKit`) is the folder a sparse shape checks out and `LARGE_WIDE` (default `packages/kits`) the
+one its sparse-set case adds. The commit, URL and two folders are set in harness.conf.
+
 Other forms:
 
     TESSERA_BIN=<repo>/target/release/ccting crates/tessera/tests/parity/bin/run-harness.sh tessera --only-queries
@@ -34,8 +41,9 @@ Other forms:
     TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]   # the scorecard run, see "Tests"
 
 `--lineage <corpus>:<shape>[,...]` runs only the lineage scenario on those shapes (it needs `--out`); every other
-scenario is listed in `skipped.tsv` as `not run (--lineage)`, and no queries run. `<corpus>` is `moot` or `ting`,
-`<shape>` a row of `scenarios/lineage/shapes.tsv`.
+scenario is listed in `skipped.tsv` as `not run (--lineage)`, and no queries run. `<corpus>` is `moot`, `ting` or
+`large`, `<shape>` a row of `scenarios/lineage/shapes.tsv`. `PARITY_LINEAGE` takes the same list
+(`large:<layout>-<n>` included); the default is every shape on `moot` and `ting`.
 
 ## Tessera corpus run and reports
 
@@ -176,12 +184,12 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `bin/judge-scenarios.sh` | the scenario judge on two scenario folders; exits 1 when the step printed no `scenarios: ` line; the step also fails when the golden folder has no `.txt` scenario |
 | `bin/scorecard-harness.sh` | the scorecard run: both tools on every labelled example, scored once, written as the SCORECARD text |
 | `bin/done-4.sh` | Done 4, the cold index: four cold `init -y .` runs of the pinned corpus, each on its own copy of one clone, interleaved fork, tessera, tessera, fork, each with a fresh HOME and state dir and the same sandbox environment on both sides (telemetry, Do Not Track and the update check off; on the fork these are its one non-default, and Tessera reads none of them; Tessera's runs also get XDG_CONFIG_HOME under their HOME, whose config turns its tokens-saved line off, and no `CODETEAM_SESSION`; the `#` lines of `runs.tsv` name the settings and which are the fork's non-default); records wall, user and sys CPU, peak memory, load before and after, exit, and files, nodes and edges in `PARITY_WORK/done-4/runs.tsv` (the fork's CPU and peak are `/usr/bin/time -l` of its init tree; Tessera's CPU is the client's plus the live server's and builder's, read with `proc_pid_rusage` by `bin/tessera_rusage.py`, and its peak is the largest lifetime footprint of the three; when a process cannot be read, the 14th field of the run's record says `not measured: <why>` (else `-`), never a zero; the `#` lines name the method); macOS only (NOT RUN elsewhere); Rust step `tessera-parity-done-4` |
-| `bin/done-6.sh [--drive-only] [--work DIR]` | Done 6, the overlay index: registers a worktree over a base, has the server build its overlay, compares its answers with a fresh full index, lands it and reads the base's fold; reads the base's file stamps right after init and judges that the overlay build restamps none; every ccting call runs with HOME=DIR/home, XDG_CONFIG_HOME=DIR/home/.config and no `CODETEAM_SESSION` or `CCTING_TOKENS_SAVED`, and DIR/home/.config/ccting/config.toml turns the tokens-saved line off (`ccting_config`); ends with a copy-in step (a fresh worktree, no registration) that done-9's trace covers and done-6 does not judge; Rust step `tessera-parity-done-6`. Exits 2 also for a run folder over 82 bytes (its state socket, DIR/state/server.sock, would pass the server's 100-byte limit) |
-| `bin/done-7.sh [--drive-only] [--work DIR]` | Done 7, the CLI through the server: runs every ccting command of `done/served/commands.tsv` (a not-run row is skipped) plain (under `env -i` with HOME=DIR/home, XDG_CONFIG_HOME=DIR/home/.config and no `CODETEAM_SESSION` or `CCTING_TOKENS_SAVED`; DIR/home/.config/ccting/config.toml turns the tokens-saved line off) and under `sandbox-exec` with `done/served/deny-ccting.sb`, denying the fixture's `.ccting` by logical and physical path; a `cat` control proves the profile denies; the Rust step `tessera-parity-done-7` judges each command against server spec rule 39; off macOS every command is NOT RUN with the reason. Exits 0 PASS, 4 FAIL, 6 NOT RUN only, 1 broke, 2 usage, an existing folder, or a run folder over 82 bytes (its state socket, DIR/state/server.sock, would pass the server's 100-byte limit), 3 not a release build |
+| `bin/done-6.sh [--drive-only] [--work DIR]` | Done 6, the overlay index: sets a worktree's parent branch (`git config branch.work.ccvcslibParent main`), has the server build its overlay, compares its answers with a fresh full index, lands it and reads the base's fold; reads the base's file stamps right after init and judges that the overlay build restamps none; judges that the overlay's layers are its own generation over a graph of the base commit, that the graph is kept once in DIR/state and that the worktree's `.ccting` holds no copy of it or of the base; every ccting call runs with HOME=DIR/home, XDG_CONFIG_HOME=DIR/home/.config and no `CODETEAM_SESSION` or `CCTING_TOKENS_SAVED`, and DIR/home/.config/ccting/config.toml turns the tokens-saved line off (`ccting_config`); ends with a copy-in step (a fresh worktree, no registration) that done-9's trace covers and done-6 does not judge; Rust step `tessera-parity-done-6`. Exits 2 also for a run folder over 82 bytes (its state socket, DIR/state/server.sock, would pass the server's 100-byte limit) |
+| `bin/done-7.sh [--drive-only] [--work DIR]` | Done 7, the CLI through the server: runs every ccting command of `done/served/commands.tsv` (a not-run row is skipped) plain (under `env -i` with HOME=DIR/home, XDG_CONFIG_HOME=DIR/home/.config and no `CODETEAM_SESSION` or `CCTING_TOKENS_SAVED`; DIR/home/.config/ccting/config.toml turns the tokens-saved line off) and under `sandbox-exec` with `done/served/deny-ccting.sb`, denying the fixture's `.ccting` by logical and physical path; a `cat` control proves the profile denies; a `builder` or `worker` row also needs the index files to hash the same before and after each side's run, and a `builder` row's ready line must name the pid in `builder.pid`; the Rust step `tessera-parity-done-7` judges each command against server spec rule 39; off macOS every command is NOT RUN with the reason. Exits 0 PASS, 4 FAIL, 6 NOT RUN only, 1 broke, 2 usage, an existing folder, or a run folder over 82 bytes (its state socket, DIR/state/server.sock, would pass the server's 100-byte limit), 3 not a release build |
 | `bin/done-9.sh [--work DIR]` | Done 9, one VCS library: scans production code under crates/ for git spawns, git2/gix use, `.git` reads and git-state reads (`.git` pointer content, `commondir`, `HEAD`, `packed-refs`, `refs`); build.rs and its `build/` modules and test code are listed apart. Any git write fails 9b2, ccvcslib's included. It drives done-6.sh with a git shim on PATH to see every git child of ccting; Rust step `tessera-parity-done-9`; `PARITY_DONE_9_SOURCE` (optional) names the tree it scans, by default the judged commit's `crates/`, copied by `bin/judged-tree.sh` from the commit in `$TESSERA_BIN version` (else `TESSERA_BUILD_COMMIT`) and removed after the Rust step; a missing, unknown or absent commit, or a run folder over 76 bytes (the drive's state socket, DIR/drive/state/server.sock, would pass the server's 100-byte limit), is a usage error, exit 2 |
 | `bin/done-11.sh [--out FILE]` | Done 11, the Xiu contract: see "Tests"; Rust step `tessera-parity-done-11` |
 | `bin/done-13.sh`, `bin/done-14.sh`, `bin/done-15.sh` (each `[--out FILE]`) | Done 13, 14 and 15, server spec rules 45-48, 49-51 and 52-56: see "Tests"; Rust steps `tessera-parity-done-13`, `-14`, `-15` |
-| `bin/done-16.sh <answers-dir> [--out FILE]` | Done 16 judges the lineage scenario's answers (`scenarios/lineage.sh` runs it after its shapes; the report goes to `REPORT-done-16.md` beside `<answers-dir>`, or to `--out`). Rule 11: each answer equals the expected view's (scores exactly; hits with equal scores may come in another order, SPEC :137), with the top-level `saved` block left out; when only the search hits' scores or order differ, the FAIL lists each differing hit's raw scores beside whether the hit order matches. Rule 81's form for more than 8 levels; Ting's own expected differences in `done/lineage/expected-differences.tsv`. Rust step `tessera-parity-done-16`. Exit 0 PASS, 4 FAIL, 6 NOT RUN only, 1 a step broke, 2 usage |
+| `bin/done-16.sh <answers-dir> [--out FILE]` | Done 16 judges the lineage scenario's answers (`scenarios/lineage.sh` runs it after its shapes; the report goes to `REPORT-done-16.md` beside `<answers-dir>`, or to `--out`). Rule 11: each answer equals the expected view's (scores exactly; hits with equal scores may come in another order, SPEC :137), with the top-level `saved` block left out; when only the search hits' scores or order differ, the FAIL lists each differing hit's raw scores beside whether the hit order matches. Rule 81's form for more than 8 levels; the other rows are under "Done 16 and the lineage depth record"; Ting's own expected differences in `done/lineage/expected-differences.tsv`. Rust step `tessera-parity-done-16`. Exit 0 PASS, 4 FAIL, 6 NOT RUN only, 1 a step broke, 2 usage |
 | `bin/make-step.sh <check-id>` | runs one harness check's Rust step: reads the check's test from `jin.toml` and runs `make zone-test-one` on that test file (GROUP=integration, fresh run, no wait limit, CARGO_TARGET_DIR unset), leaving a make test record; exit 2 when `jin.toml` has no such harness check, 1 when make fails; `run-harness.sh`, `compare.sh`, `judge-scenarios.sh`, `lang-harness.sh`, `scorecard-harness.sh` and `rust-step.sh` call it |
 | `bin/rust-step.sh <name> <check-id> <log>` | runs a done drive's Rust step through `bin/make-step.sh <check-id>`, prints the step's last `<name>: judged` line (the proof the step ran), and exits 0 when nothing failed, 4 when the summary counts a FAIL, 6 when it counts only NOT RUN, 1 when the step broke or printed no summary, 2 for a usage error; every done-*.sh uses it |
 | `bin/judged-tree.sh <dest> <path>...` | copies paths of the judged commit (the parenthesised commit in `$TESSERA_BIN version`, called without `CODETEAM_SESSION` or `CCTING_TOKENS_SAVED`, else `TESSERA_BUILD_COMMIT`) out of git into `<dest>` and prints the commit; exit 2, nothing made, when there is no such commit, a path is absent, or `<dest>` exists |
@@ -206,7 +214,7 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `tool/rss_sample.mjs` | samples a side's processes and resident memory with ps (node, client, server, builder by process group), peak and settled |
 | `queries.tsv` | the query set (data) |
 | `scenarios/*.sh` | the scripted-edit scenarios |
-| `scenarios/lineage.sh` with `scenarios/lineage/` (`shapes.tsv`, `run-shape.sh`, `cases.sh`) | Ting's lineage stack. Each shape is a chain of `git worktree add` levels of one clone, each attached by `project register --base`, plain or sparse, at 3, 4, 8 and 9 levels, on the Moot and Ting corpora. The cases on the deepest folder (edit, untracked, missed-watch and commit-head; sparse shapes add sparse-set) are each asked at once and again after a fresh call. Each answer is compared with one plain index of the same files, made sparse for a sparse shape. A 9-level shape asks only the guidance probe. The fork prints `scenario not run` |
+| `scenarios/lineage.sh` with `scenarios/lineage/` (`shapes.tsv`, `run-shape.sh`, `cases.sh`) | Ting's lineage stack. Each shape is a chain of `git worktree add` levels of one clone, each attached to its parent (by `project register --base`, or by `git config branch.<branch>.ccvcslibParent` when register answers that the chain comes from version control), plain or sparse, at 3, 4, 8 and 9 levels, on the Moot and Ting corpora. The cases on the deepest folder (edit, untracked, missed-watch and commit-head; sparse shapes add sparse-set) are each asked at once and again after a fresh call. Each answer is compared with one plain index of the same files, made sparse for a sparse shape. A 9-level shape asks only the guidance probe. The fork prints `scenario not run` |
 | `done/lineage/` | Done 16's judge, and `expected-differences.tsv`, Ting's own expected differences |
 | `golden/fork/` | the fork's CLI goldens: `<tool>/<id>.txt`, `index/build.txt`, `scenarios/<name>.txt` |
 | `golden/fork-mcp/` | the fork's MCP query answers and skip list |
@@ -248,6 +256,49 @@ transcript: the answers it asked for and yes/no verdicts on what it observed. Bo
 
 Verdicts, not raw job lines: when a watcher sync lands is timing, so the transcript states the order facts the
 spec fixes (SPEC 9-10) and nothing that moves between runs.
+
+### Done 16 and the lineage depth record
+
+The lineage scenario runs with `CCTING_WATCH=vcs` and records the watch, the branches and each edited file. A level
+is ready when `query parityLineage<k> -j` exits 0 and names a node exactly `parityLineage<k>`; exit 75 or an answer
+without that name waits, up to `PARITY_LINEAGE_READY_S` seconds (default 900). That query is the first ccting call
+on each level. Its evidence is kept in `first-call/`: the first answer (`level-<k>.txt`), `status -j` taken after the
+first exit 75 (`level-<k>-status-building.json`), the ready answer (`level-<k>-ready.txt`) and the builder's job
+start lines for the level (`level-<k>-builder.txt`). Every probe answer is also in `depth/`.
+
+Done 16 judges, beside the answers:
+
+- first call: the first answer exits 75, a builder job start line exists, a status taken while building exits 75
+  and the level becomes ready. A first exit 0 that lacks the symbol (`0 without parityLineage<k>`) fails. A level
+  with no status says why (`no building answer before ready`, or the build finished first), which is recorded, not
+  failed;
+- depth: `status -j` of each level up to 8 reads that level's depth from `indexState`;
+- parent link: each level's `ccvcslibParent` names the branch below it (NOT RUN when the levels were attached by
+  register);
+- ninth level: the index folders and the state dir are unchanged, `builder.log` has no job line for it and no depth
+  is claimed;
+- answers: each step's `indexState` layers are checked. A differing answer asked at once passes as
+  `not reconciled in time` when it lists the edited file as stale. In the guidance probe, `status` and `prompt-hook`
+  exit 0, the other CLI commands exit 1, and the two tool calls are judged on their text only;
+- a run missing its branches or another needed fact fails.
+
+A sparse shape whose level is not ready in time is one NOT READY row and is not rerun.
+
+A shape of 4 or more levels also runs parent-moves: after level min(levels, 8) is ready, a new symbol is committed on
+its parent's branch and the level is asked about it. It passes when the level's pins (its own generation, and each
+graph's folder and graph) are unchanged, the answer taken after the graph job lacks the new symbol, and `builder.log`
+since the commit has exactly one `prepare-graph` job line and no folder job (sync, catch-up, watch-sync, seed,
+cold-build, open), except level k-1's own sync or watch-sync (SPEC :744), where level k is the one asked. No
+`prepare-graph` job end within `PARITY_LINEAGE_MOVE_S` seconds (default 120) fails. The evidence is in
+`parent-moves/`: `pins-before.txt`, `answer-first.txt`, `pins-after.txt`, `answer.txt` and `builder.log`.
+
+`PARITY_RSS=1` (off by default) samples each level's resident memory into `rss/level-<n>.json` and the fact
+`rss_peak_kb_level_<n>`, and the report adds a peak RSS column.
+
+Beside the answer folder, Done 16 writes `REPORT-lineage-plain.md` and `REPORT-lineage-sparse.md`, one for each
+layout that ran, with a table per run (branch, parent link, depth, first call), a Parent moves line and a verdict.
+The layout's verdict is FAIL or NOT READY if any run is; else INCOMPLETE unless each corpus that ran has its 4, 8 and
+9 level shapes (a `large` run also requires those of `moot` and `ting`); else NOT RUN if any run is; else PASS.
 
 A step the side's adapter cannot answer (exit 4) prints `not run: <reason>` in place of its answer, and a verdict
 that depends on that step prints `<label>: not run: <reason>`; a scenario whose index is skipped prints
