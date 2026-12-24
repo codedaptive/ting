@@ -370,7 +370,7 @@ fn zit_remove_index_keeps_and_names_foreign_entries() {
 }
 
 #[test]
-fn zit_remove_index_never_opens_a_foreign_store() {
+fn zit_remove_index_keeps_foreign_stores_and_their_bytes() {
     #[cfg(unix)]
     struct RestorePermissions(std::path::PathBuf);
     #[cfg(unix)]

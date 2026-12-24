@@ -24,7 +24,7 @@ mod integration {
         use ::store::{location::database_path, Store};
 
         let mut failed = Vec::new();
-        for name in ["live-handle", "direct-open", "untracked-handle", "close-failure", "closing-hold", "stopping"] {
+        for name in ["live-handle", "direct-open", "untracked-handle", "close-failure", "closing-hold", "stopping", "stopping-without-hold", "ours-without-hold"] {
             let result = std::panic::catch_unwind(|| {
                 let root = indexed_repo(&format!("uninit-{name}"));
                 let key_root = root.canonicalize().unwrap().to_string_lossy().into_owned();
@@ -47,8 +47,13 @@ mod integration {
                 }
                 {
                     let mut state = shared.lock();
-                    state.holds.insert(key.clone(), hold);
-                    state.stopping = name == "stopping";
+                    if matches!(name, "stopping-without-hold" | "ours-without-hold") {
+                        let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
+                        assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{name}: {taken:?}");
+                    } else {
+                        state.holds.insert(key.clone(), hold);
+                    }
+                    state.stopping = matches!(name, "stopping" | "stopping-without-hold");
                 }
                 match name {
                     "live-handle" => {
@@ -156,6 +161,26 @@ mod integration {
                         let answer = remove_index_root(&shared, &key_root, None);
                         assert_eq!(answer, Err(WatchSyncError::Failed("the index builder is stopping".into())), "{name}");
                         assert!(database_path(&root).exists(), "{name}: store removed");
+                    }
+                    "stopping-without-hold" | "ours-without-hold" => {
+                        let open = (name == "ours-without-hold").then(|| {
+                            crate::folder::LiveHandle::open(&database_path(&root), "a layer catch-up read")
+                        });
+                        let answer = remove_index_root(&shared, &key_root, None);
+                        if name == "stopping-without-hold" {
+                            assert_eq!(answer, Err(WatchSyncError::Failed("the index builder is stopping".into())), "{name}");
+                        } else {
+                            assert!(matches!(&answer, Err(WatchSyncError::LockUnavailable(m))
+                                if m.contains("a layer catch-up read")), "{name}: {answer:?}");
+                        }
+                        assert!(database_path(&root).exists(), "{name}: store removed");
+                        assert_ne!(
+                            read_writer_lock_in(&root, None, WRITER_LOCK_FILE).map(|w| w.pid),
+                            Some(std::process::id()),
+                            "{name}: writer lock remains without a hold"
+                        );
+                        assert!(!shared.lock().holds.contains_key(&key), "{name}: hold remains");
+                        drop(open);
                     }
                     _ => unreachable!(),
                 }

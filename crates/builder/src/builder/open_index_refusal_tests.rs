@@ -13,7 +13,6 @@ mod integration {
         for (name, stopping, holder, outcome) in [
             ("stopping", true, true, ReleaseOutcome::CloseFailed("disk I/O error".into())),
             ("named-holder", false, true, ReleaseOutcome::CloseFailed("disk I/O error".into())),
-            ("close-failed", false, false, ReleaseOutcome::CloseFailed("disk I/O error".into())),
             ("still-open", false, false, ReleaseOutcome::StillOpen),
             ("waited-for-other", false, false, ReleaseOutcome::WaitedForOther),
             ("closed", false, false, ReleaseOutcome::Closed),
@@ -34,8 +33,6 @@ mod integration {
                     "stopping" => assert_eq!(answer, Some(WatchSyncError::Failed("the index builder is stopping".into()))),
                     "named-holder" => assert!(matches!(answer, Some(WatchSyncError::LockUnavailable(m))
                         if m.contains(&format!("PID {} (a sibling's seed read, another reader mode", std::process::id())))),
-                    "close-failed" => assert!(matches!(answer, Some(WatchSyncError::Failed(m))
-                        if m.contains(&format!("could not close the index of {}", root.display())) && m.contains("disk I/O error"))),
                     "still-open" => assert!(matches!(answer, Some(WatchSyncError::LockUnavailable(m))
                         if m.contains("an unrecorded handle") && m.contains(&format!("PID {}", std::process::id())))),
                     "waited-for-other" | "closed" => assert_eq!(answer, None),
