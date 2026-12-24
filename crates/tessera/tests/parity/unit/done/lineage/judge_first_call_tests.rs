@@ -32,6 +32,18 @@ fn zut_judge_first_call() {
             ("r/first-call/level-1/ready", Fail("no ready answer".into()), SERVER),
         ]),
         (
+            "status while building not 75",
+            vec![("shape_levels", "2"), ("first_call_exit_1", "75"), ("status_building_1", "taken exit 1"), ("broke", "x")],
+            vec![
+                ("r/first-call/level-1", Pass, SERVER),
+                (
+                    "r/first-call/level-1/building-status",
+                    Fail("building status exit 1, want 75: rule 39's building note".into()),
+                    SERVER,
+                ),
+            ],
+        ),
+        (
             "no builder line",
             vec![
                 ("shape_levels", "2"),
