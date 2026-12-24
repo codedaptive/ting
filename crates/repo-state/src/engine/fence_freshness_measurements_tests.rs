@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 

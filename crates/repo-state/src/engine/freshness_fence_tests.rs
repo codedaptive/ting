@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use std::path::Path;
 
 use super::measurement_registry::MeasurementRegistry;
