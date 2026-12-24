@@ -3,11 +3,11 @@ use std::collections::{HashMap, HashSet};
 use super::delta_pair_maps::delta_pair_maps;
 use super::hidden_region::HiddenRegion;
 use super::hidden_totals::HiddenTotals;
+use super::node_pairs_in::node_pairs_in;
 use crate::database::keys::EdgeKey;
 use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_in_chunks::text_in_chunks;
 use crate::row::edge_from_row;
-use crate::row::read::text;
 use crate::{Store, StoreError};
 
 pub(super) fn delta_edges(
@@ -59,13 +59,8 @@ fn live_pairs(
     let targets: HashSet<_> = keys.iter().map(|key| key.target.as_str())
         .filter(|id| content.get(*id).is_some_and(|state| state.contains(&true))).collect();
     let mut pairs = HashMap::<String, Vec<String>>::new();
-    for predicate in text_in_chunks("layer_node_pairs", "base_node_id", &targets.into_iter().collect::<Vec<_>>()) {
-        let rows = query_mapped(overlay.rows().as_ref(), "layer_node_pairs", Some(&predicate), &[], None, |row| {
-            Ok((text(row, "base_node_id")?, text(row, "layer_node_id")?))
-        })?;
-        for (base, layer) in rows {
-            pairs.entry(base).or_default().push(layer);
-        }
+    for pair in node_pairs_in(overlay.rows().as_ref(), "base_node_id", &targets.into_iter().collect::<Vec<_>>())? {
+        pairs.entry(pair.base_node_id).or_default().push(pair.layer_node_id);
     }
     Ok(pairs)
 }

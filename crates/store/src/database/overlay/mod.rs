@@ -162,6 +162,10 @@ mod layered_latest_indexed_outside;
 mod layered_layer_file_reads;
 #[cfg(test)]
 mod layered_layer_file_reads_tests;
+mod layer_of;
+mod node_pairs_in;
+#[cfg(test)]
+mod node_pairs_in_tests;
 mod layered_layer_file_writes;
 #[cfg(test)]
 mod layered_layer_file_writes_tests;
