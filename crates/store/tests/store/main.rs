@@ -29,6 +29,7 @@ mod publish;
 mod recovery;
 mod registry;
 mod registry_rebuild;
+mod remove_ting_entries_in;
 mod replaced_file_under_open_handle;
 mod seal;
 mod snapshot;
