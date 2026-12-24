@@ -9,6 +9,7 @@ pub(super) struct ProjectTable {
     pub(super) rows: Vec<OpenProject>,
     pub(super) opening: HashSet<ProjectId>,
     pub(super) fences: Vec<ProjectId>,
+    pub(super) index_readers: Vec<ProjectId>,
     pub(super) status_opening: HashMap<ProjectId, bool>,
     pub(super) status: Vec<StatusOpen>,
     pub(super) releasing: Vec<ProjectId>,

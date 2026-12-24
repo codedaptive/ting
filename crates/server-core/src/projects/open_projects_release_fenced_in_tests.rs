@@ -55,6 +55,39 @@ mod integration {
         assert_eq!(counts.get().0, 4);
     }
 
+    #[test]
+    fn zit_release_fenced_in_waits_for_in_flight_index_reader() {
+        let tmp = TempDir::new("proj-fence-index-reader");
+        let (opened_tx, opened_rx) = mpsc::channel();
+        let (continue_tx, continue_rx) = mpsc::channel();
+        let continue_rx = Mutex::new(continue_rx);
+        let order = Arc::new(Mutex::new(Vec::new()));
+        let reader_order = order.clone();
+        let table = table(&Arc::new(Counts::default())).with_index_reader(Arc::new(move |_, _| {
+            opened_tx.send(()).unwrap();
+            continue_rx.lock().unwrap().recv().unwrap();
+            reader_order.lock().unwrap().push("opener finished");
+            Err("reader failed".into())
+        }));
+        let (work_tx, work_rx) = mpsc::channel();
+        std::thread::scope(|scope| {
+            let reader = scope.spawn(|| table.read_index_in(&tmp.path, Some(FOLDER), |_| ()));
+            opened_rx.recv().unwrap();
+            let release = scope.spawn(|| {
+                table.release_fenced_in(&tmp.path, Some(FOLDER), || {
+                    order.lock().unwrap().push("work ran");
+                    work_tx.send(()).unwrap();
+                });
+            });
+            let early = work_rx.recv_timeout(WINDOW).is_ok();
+            continue_tx.send(()).unwrap();
+            assert!(matches!(reader.join().unwrap(), Some(Err(message)) if message == "reader failed"));
+            release.join().unwrap();
+            assert!(!early);
+        });
+        assert_eq!(*order.lock().unwrap(), ["opener finished", "work ran"]);
+    }
+
     /// A panic in the work lifts the fence: the root and folder open again.
     #[test]
     fn zit_release_fenced_in_lifts_the_fence_when_the_work_panics() {

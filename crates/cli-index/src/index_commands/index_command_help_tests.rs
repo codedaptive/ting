@@ -10,5 +10,8 @@ fn describes_only_the_commands_accepted_flags() {
         assert!(help.contains("-h, --help"));
         assert_eq!(help.contains("-q, --quiet"), command == "index" || command == "sync");
         assert_eq!(help.contains("-i, --index"), command == "init");
+        if command == "uninit" {
+            assert!(help.lines().any(|line| line == "Remove Ting's files from this folder's index and keep anything else"), "{help}");
+        }
     }
 }

@@ -17,9 +17,9 @@ mod open_projects_open_in;
 mod open_projects_open_status_in;
 #[cfg(test)]
 mod open_projects_open_status_in_tests;
-mod open_projects_open_index_reader_in;
+mod open_projects_read_index_in;
 #[cfg(test)]
-mod open_projects_open_index_reader_in_tests;
+mod open_projects_read_index_in_tests;
 mod open_projects_is_fenced_in;
 #[cfg(test)]
 mod open_projects_is_fenced_in_tests;

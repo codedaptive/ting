@@ -51,6 +51,19 @@ fn run_output(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> 
         .envs(env.iter().copied()).output().unwrap()
 }
 
+fn run_with_yes(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> (i32, String) {
+    use std::io::Write;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .env("CCTING_STATE_DIR", state).env_remove("CCTING_NO_DAEMON")
+        .env("CCTING_NO_WATCHDOG", "1").env("CCTING_PPID_POLL_MS", "0")
+        .env("CCTING_NO_WATCH", "0").env("NO_COLOR", "1")
+        .env_remove("CCTING_DIR").envs(env.iter().copied()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(b"y\n").unwrap();
+    let r = child.wait_with_output().unwrap();
+    (r.status.code().unwrap_or(-1), format!("{}{}", String::from_utf8_lossy(&r.stdout), String::from_utf8_lossy(&r.stderr)))
+}
+
 fn color_output(p: &Project, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(&p.0)
         .stdin(Stdio::null()).env("CCTING_STATE_DIR", p.0.join("state"))
@@ -187,12 +200,100 @@ fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
     let quiet = run_env(&p.0, &state, &env, &["sync", "--quiet"]); assert_eq!(quiet, (0, String::new()));
     let cancelled = run_env(&p.0, &state, &env, &["uninit"]); assert_eq!(cancelled.0, 0); assert!(cancelled.1.contains("Cancelled"));
     assert!(database_path(&p.0).is_file());
-    let removed = run_env(&child, &state, &env, &["uninit", "--force"]);
-    assert_eq!(removed.0, 0, "{}", removed.1); assert!(removed.1.contains("Removed Ting from"));
-    assert!(!p.0.join(DEFAULT_INDEX_DIR).exists());
-    assert_eq!(run_env(&p.0, &state, &env, &["sync", "-q"]), (1, String::new()));
+    for (name, cwd, args, answer_yes) in [
+        ("force from child", child.as_path(), vec!["uninit", "--force"], false),
+        ("yes from child", child.as_path(), vec!["uninit"], true),
+        ("explicit child", p.0.as_path(), vec!["uninit", "--force", child.to_str().unwrap()], false),
+        ("dot from child", child.as_path(), vec!["uninit", "--force", "."], false),
+    ] {
+        let result = if answer_yes {
+            run_with_yes(cwd, &state, &env, &args)
+        } else {
+            run_env(cwd, &state, &env, &args)
+        };
+        assert_eq!(result.0, 0, "{name}: {}", result.1);
+        assert!(result.1.contains(&format!("Ting is not initialized in {}", child.display())), "{name}: {}", result.1);
+        assert!(database_path(&p.0).is_file(), "{name}");
+    }
+    assert_eq!(run_env(&p.0, &state, &env, &["sync", "-q"]), (0, String::new()));
     assert_eq!(run_env(&p.0, &state, &env, &["uninit", "-f"]).0, 0);
+    assert!(!p.0.join(DEFAULT_INDEX_DIR).exists());
 }
+
+fn index_snapshot(dir: &Path) -> Vec<(std::ffi::OsString, Vec<u8>)> {
+    let mut entries: Vec<_> = std::fs::read_dir(dir).into_iter().flatten().map(|entry| {
+        let entry = entry.unwrap();
+        (entry.file_name(), std::fs::read(entry.path()).unwrap())
+    }).collect();
+    entries.sort();
+    entries
+}
+
+fn uninit_foreign_case(name: &str) {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    #[cfg(unix)]
+    let _server = ServerGuard::new(&p);
+    let db = database_path(&p.0);
+    let dir = db.parent().unwrap();
+    std::fs::create_dir_all(dir).unwrap();
+    match name {
+        "foreign_journal" => {
+            let fixture = p.0.join("fixture.db");
+            let conn = rusqlite::Connection::open(&fixture).unwrap();
+            conn.execute_batch("PRAGMA journal_mode=DELETE; PRAGMA cache_size=1; CREATE TABLE fixture(x); WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<100) INSERT INTO fixture SELECT randomblob(3000) FROM n; BEGIN IMMEDIATE; UPDATE fixture SET x=randomblob(3000);").unwrap();
+            let journal = std::fs::read(p.0.join("fixture.db-journal")).unwrap();
+            assert_eq!(&journal[..8], &[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7], "fixture must be a hot journal");
+            std::fs::write(dir.join("ccting.db-journal"), journal).unwrap();
+            std::fs::write(&db, vec![b'x'; 512]).unwrap();
+        }
+        "foreign_wal" => {
+            std::fs::write(&db, vec![b'x'; 512]).unwrap();
+            std::fs::write(dir.join("ccting.db-wal"), b"foreign wal contents").unwrap();
+        }
+        "sqlite_zero" | "sqlite_seven" | "unknown_unreadable" => {
+            let conn = rusqlite::Connection::open(&db).unwrap();
+            conn.execute_batch(if name == "sqlite_seven" {
+                "CREATE TABLE foreign_table(x); PRAGMA user_version=7;"
+            } else {
+                "CREATE TABLE foreign_table(x);"
+            }).unwrap();
+        }
+        _ => unreachable!(),
+    }
+    let before = index_snapshot(dir);
+    #[cfg(unix)]
+    if name == "unknown_unreadable" {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0)).unwrap();
+    }
+    let result = run_output(&p.0, &p.0.join("state"), &[("CCTING_NO_WATCH", "1"), ("CCTING_UNICODE", "1")], &["uninit", "--force"]);
+    #[cfg(unix)]
+    if name == "unknown_unreadable" && db.exists() {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o600)).unwrap();
+    }
+    assert_eq!(result.status.code(), Some(0), "{name}: {}", String::from_utf8_lossy(&result.stderr));
+    assert_eq!(String::from_utf8_lossy(&result.stdout), format!("⚠ Ting is not initialized in {}\n", p.0.display()), "{name}");
+    assert_eq!(index_snapshot(dir), before, "{name}: index folder changed");
+}
+
+macro_rules! uninit_foreign_rows {
+    ($($name:ident),* $(,)?) => { $(
+        #[test]
+        fn $name() { uninit_foreign_case(stringify!($name).trim_start_matches("validation_uninit_")); }
+    )* };
+}
+
+uninit_foreign_rows!(
+    validation_uninit_foreign_journal,
+    validation_uninit_foreign_wal,
+    validation_uninit_sqlite_zero,
+    validation_uninit_sqlite_seven,
+);
+
+#[cfg(unix)]
+uninit_foreign_rows!(validation_uninit_unknown_unreadable);
 
 #[test]
 fn validation_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_initialized_message() {
