@@ -10,8 +10,8 @@ use crate::temp_dir::TempDir;
 fn is_foreign_store_file_cases() {
     for (label, expected) in [
         ("not-sqlite", true),
-        ("sqlite-hot-journal", false),
-        ("sqlite-wal", false),
+        ("sqlite-hot-journal", true),
+        ("sqlite-wal", true),
         ("plain-sqlite-v0", true),
         ("plain-sqlite-v7", true),
         ("fake-header", true),
@@ -135,7 +135,33 @@ fn is_foreign_store_file_keyed_and_directory() {
             files
         };
         let before = snapshot();
+        let db_before = (label == "keyed-ting").then(|| fs::read(&db).unwrap());
         assert_eq!(is_foreign_store_file(&db), expected, "{label}: classification");
-        assert_eq!(snapshot(), before, "{label}: directory names and file bytes");
+        let after = snapshot();
+        if label == "keyed-ting" {
+            assert_eq!(Some(fs::read(&db).unwrap()), db_before, "{label}: database bytes");
+            for (name, _) in &before {
+                assert!(after.iter().any(|(other, _)| other == name), "{label}: missing {name:?}");
+            }
+            for (name, _) in &after {
+                assert!(before.iter().any(|(other, _)| other == name)
+                    || name == "ccting.db-wal" || name == "ccting.db-shm", "{label}: unexpected {name:?}");
+            }
+        } else {
+            assert_eq!(after, before, "{label}: directory names and file bytes");
+        }
     }
+}
+
+#[test]
+fn is_foreign_store_file_answers_tings_twice_and_an_empty_wal_is_no_guard() {
+    let dir = TempDir::new("ting-twice");
+    let index = dir.join("idx");
+    let db = index.join("ccting.db");
+    fs::create_dir(&index).unwrap();
+    store::Store::open_writer(&db).unwrap().close().unwrap();
+    assert!(!is_foreign_store_file(&db), "first call");
+    assert!(!is_foreign_store_file(&db), "second call, after any side file the first admission left");
+    fs::write(index.join("ccting.db-wal"), b"").unwrap();
+    assert!(!is_foreign_store_file(&db), "an empty -wal holds no rows");
 }

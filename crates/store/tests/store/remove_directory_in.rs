@@ -23,8 +23,8 @@ fn remove_directory_in_cases() {
         ("empty", vec![], false),
         ("ting", vec![], false),
         ("foreign", vec![(".gitignore", EditedGitignore), ("ccting-own-3.db", Foreign), ("ccting-search-base-04.db", Foreign), ("ccting.db.bak", Foreign), ("ccting.search.db", Foreign), ("notes.txt", Foreign), ("rebuild/keep", Foreign)], true),
-        ("rebuild-stray", vec![("rebuild/stray.txt", Foreign)], true),
-        ("rebuild-ting", vec![], false),
+        ("rebuild-stray", vec![("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-journal", Foreign), ("rebuild/stray.txt", Foreign)], true),
+        ("rebuild-ting", vec![("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-wal", Foreign)], true),
         ("rebuild-subfolder", vec![("rebuild/nested", Foreign)], true),
         ("rebuild-foreign", vec![("db.key", KeyHeld), ("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-journal", Foreign)], true),
         ("held", vec![("ccting.db", Foreign), ("db.key", KeyHeld)], true),
@@ -34,7 +34,7 @@ fn remove_directory_in_cases() {
         ("keyless", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign)], true),
         ("keyed-journal", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
         ("keyed-wal", vec![("ccting.db", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
-        ("empty-store", vec![], false),
+        ("empty-store", vec![("ccting.db", Foreign), ("ccting.db-wal", Foreign)], true),
         ("locks", vec![("rebuild.pid", Lock), ("writer.pid", Lock)], true),
         ("index-file", vec![("", Foreign)], true),
         ("requested", vec![], false),
@@ -52,6 +52,7 @@ fn remove_directory_in_cases() {
                     for base in ["ccting.db", "ccting-search.db", "ccting-search-delta.db", "ccting-search-base-4.db"] {
                         for extension in ["", ".tmp", ".shard", ".tables.shard", ".cold.shard"] {
                             for side in ["", "-wal", "-shm", "-journal"] {
+                                if base == "ccting.db" && extension.is_empty() && matches!(side, "-wal" | "-journal") { continue; }
                                 fs::write(index.join(format!("{base}{extension}{side}")), b"ting").unwrap();
                             }
                         }
@@ -65,7 +66,7 @@ fn remove_directory_in_cases() {
                         fs::write(index.join(name), b"ting").unwrap();
                     }
                     fs::write(index.join(".gitignore"), GITIGNORE_CONTENT).unwrap();
-                    for name in ["ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal", "db.key"] {
+                    for name in ["ccting.db", "ccting.db-shm", "db.key"] {
                         fs::remove_file(index.join(name)).unwrap();
                     }
                     store::Store::open_writer(&index.join("ccting.db")).unwrap().close().unwrap();
@@ -73,9 +74,6 @@ fn remove_directory_in_cases() {
                     for name in ["ccting.db-wal", "ccting.db-shm"] {
                         let path = index.join(name);
                         if path.exists() { fs::remove_file(path).unwrap(); }
-                    }
-                    for name in ["ccting.db-wal", "ccting.db-shm", "ccting.db-journal"] {
-                        fs::write(index.join(name), b"ting").unwrap();
                     }
                     if !index.join("db.key").exists() { fs::write(index.join("db.key"), b"ting").unwrap(); }
                 }
@@ -181,10 +179,20 @@ fn remove_directory_in_cases() {
             "rebuild-stray" => {
                 assert!(index.join("rebuild").is_dir());
                 assert_eq!(fs::read(index.join("rebuild/stray.txt")).unwrap(), b"stray");
-                assert!(!index.join("rebuild/ccting.db").exists());
-                assert!(!index.join("rebuild/ccting.db-journal").exists());
+                assert_eq!(fs::read(index.join("rebuild/ccting.db")).unwrap(), b"");
+                assert_eq!(fs::read(index.join("rebuild/ccting.db-journal")).unwrap(), b"j");
             }
-            "rebuild-ting" => assert!(!index.join("rebuild").exists()),
+            "rebuild-ting" => {
+                assert!(index.join("rebuild").is_dir());
+                assert_eq!(fs::read(index.join("rebuild/ccting.db")).unwrap(), b"");
+                assert_eq!(fs::read(index.join("rebuild/ccting.db-wal")).unwrap(), b"data");
+                assert!(!index.join("rebuild/ccting-search.db").exists());
+                assert!(!index.join("rebuild/ccting-search-base-4.db-shm").exists());
+            }
+            "empty-store" => {
+                assert_eq!(fs::read(index.join("ccting.db")).unwrap(), b"");
+                assert_eq!(fs::read(index.join("ccting.db-wal")).unwrap(), b"side");
+            }
             "rebuild-subfolder" => assert_eq!(fs::read(index.join("rebuild/nested/ccting.db")).unwrap(), b"nested"),
             "rebuild-foreign" => {
                 assert_eq!(fs::read(index.join("rebuild/ccting.db")).unwrap(), invalid_header);
@@ -277,7 +285,7 @@ fn remove_directory_in_order_and_failure() {
         let root = dir.join("project");
         let index = root.join("idx");
         fs::create_dir_all(&index).unwrap();
-        for name in ["ccting-search.db", "ccting.db.cold.shard", "ccting.db-wal", "ccting.db-shm", "db.key"] {
+        for name in ["ccting-search.db", "ccting.db.cold.shard", "ccting.db-shm", "db.key"] {
             fs::write(index.join(name), b"data").unwrap();
         }
         fs::write(index.join("ccting.db"), b"").unwrap();
@@ -286,18 +294,18 @@ fn remove_directory_in_order_and_failure() {
             fs::create_dir(index.join("rebuild")).unwrap();
             fs::write(index.join("rebuild/ccting-search.db"), b"data").unwrap();
         }
-        let remover = RecordingRemover { calls: RefCell::new(vec![]), fail: fails.then(|| index.join("ccting.db-wal")) };
+        let remover = RecordingRemover { calls: RefCell::new(vec![]), fail: fails.then(|| index.join("ccting.db-shm")) };
         let report = remove_directory_in(&remover, &root, Some("idx"));
-        let mut calls: Vec<_> = [".gitignore", "ccting-search.db", "ccting.db.cold.shard", "ccting.db-shm", "ccting.db-wal"].iter().map(|name| index.join(name)).collect();
+        let mut calls: Vec<_> = [".gitignore", "ccting-search.db", "ccting.db.cold.shard", "ccting.db-shm"].iter().map(|name| index.join(name)).collect();
         if fails {
             assert_eq!(report, RemovalReport {
                 kept: vec![], unlinked: vec![],
-                not_removed: vec![index.join("ccting.db"), index.join("ccting.db-wal"), index.join("db.key")],
-                failure: Some(RemovalFailure { path: index.join("ccting.db-wal"), kind: io::ErrorKind::PermissionDenied, message: "injected removal failure".into() }),
+                not_removed: vec![index.join("ccting.db"), index.join("ccting.db-shm"), index.join("db.key")],
+                failure: Some(RemovalFailure { path: index.join("ccting.db-shm"), kind: io::ErrorKind::PermissionDenied, message: "injected removal failure".into() }),
             });
-            for name in ["ccting.db-wal", "db.key"] { assert_eq!(fs::read(index.join(name)).unwrap(), b"data"); }
-            assert!(index.join("ccting.db").is_file());
-            for name in [".gitignore", "ccting-search.db", "ccting.db.cold.shard", "ccting.db-shm"] { assert!(!index.join(name).exists()); }
+            for name in ["ccting.db-shm", "db.key"] { assert_eq!(fs::read(index.join(name)).unwrap(), b"data"); }
+            assert_eq!(fs::read(index.join("ccting.db")).unwrap(), b"");
+            for name in [".gitignore", "ccting-search.db", "ccting.db.cold.shard"] { assert!(!index.join(name).exists()); }
             assert!(index.is_dir());
         } else {
             calls.insert(3, index.join("rebuild/ccting-search.db"));

@@ -1,20 +1,17 @@
 use std::fs::FileType;
 use std::path::Path;
 
-use super::is_foreign_store_file_with_key::is_foreign_store_file_with_key;
+use super::is_foreign_store_file_in::is_foreign_store_file_in;
 use super::plan_rebuild_entries::plan_rebuild_entries;
 use super::planned_entry::PlannedEntry;
 use super::whole_listing::whole_listing;
-use super::{
-    ting_entry_of, KeptEntry, KeptReason, RemovalFailure, RemovalReport, TingEntry, DATABASE_FILENAME,
-    INSTALL_KEY_FILE,
-};
+use super::{ting_entry_of, KeptEntry, KeptReason, RemovalFailure, RemovalReport, TingEntry, DATABASE_FILENAME};
 
 pub(super) fn plan_removal(
     dir: &Path,
     report: &mut RemovalReport,
 ) -> Result<(Vec<PlannedEntry>, bool), RemovalFailure> {
-    let store_is_foreign = is_foreign_store_file_with_key(&dir.join(DATABASE_FILENAME), &dir.join(INSTALL_KEY_FILE));
+    let store_is_foreign = is_foreign_store_file_in(&dir.join(DATABASE_FILENAME), true);
     let mut planned = Vec::new();
     let mut store_is_kept = false;
     let mut rebuild_failure = None;
@@ -22,7 +19,7 @@ pub(super) fn plan_removal(
         let path = entry.path();
         let kind = ting_entry_of(&entry.file_name());
         match judge(kind, file_type, store_is_foreign) {
-            Ok(kind) if file_type.is_dir() => match plan_rebuild_entries(&path, file_type, &dir.join(INSTALL_KEY_FILE), report) {
+            Ok(kind) if file_type.is_dir() => match plan_rebuild_entries(&path, file_type, report) {
                 Ok((entries, rebuild_store_is_kept)) => {
                     store_is_kept |= rebuild_store_is_kept;
                     planned.extend(entries);
