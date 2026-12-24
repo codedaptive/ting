@@ -124,7 +124,7 @@ case "$1" in
           exit 0 ;;
       esac
     fi
-    if [ "$2" = parityLineageParentMoved ]; then
+    if [ "$2" = parityLineageParentMoved ] && ! git grep -q "$2" HEAD; then
       echo '{"results":[]}'
     else
       echo "{\"results\":[{\"node\":{\"name\":\"$2\"}}]}"
@@ -200,6 +200,9 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     assert!(!facts.contains_key("parent_moves_wait"), "{text}");
     for file in ["pins-before.txt", "pins-after.txt", "answer-first.txt", "answer.txt", "builder.log"] {
         assert!(answer.join("parent-moves").join(file).is_file(), "missing parent-moves/{file}: {diag}");
+    }
+    for file in ["answer-first.txt", "answer.txt"] {
+        assert_eq!(read(&format!("parent-moves/{file}")), "{\"results\":[]}\n--- exit 0 ---\n", "{file}");
     }
     let run = read_lineage_run(answer).unwrap();
     let rows = judge_parent_moves(&run);
