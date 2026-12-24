@@ -13,6 +13,9 @@ fn zut_read_lineage_run() {
         ("edit/change/callers.expected.txt", "call site"),
         ("guidance/status.txt", "status answer"),
         ("guidance/explore.txt", "explore answer"),
+        ("ninth/builder.log", "job line"),
+        ("ninth/before.tsv", "state/a\t1\tx\n"),
+        ("depth/level-1.json", "{\"indexState\": []}"),
     ] {
         root.write(&format!("moot-plain-3/{path}"), value);
     }
@@ -34,5 +37,9 @@ fn zut_read_lineage_run() {
     assert_eq!(run.guidance, [
         ("explore".into(), "explore answer".into()),
         ("status".into(), "status answer".into()),
+    ]);
+    assert_eq!(run.ninth, [
+        ("before.tsv".into(), "state/a\t1\tx\n".into()),
+        ("builder.log".into(), "job line".into()),
     ]);
 }
