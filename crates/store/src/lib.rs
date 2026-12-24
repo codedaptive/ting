@@ -31,6 +31,7 @@ pub use database::FileWrites;
 pub use database::GraphCounts;
 pub use database::ImportInto;
 pub use database::IndexCompletion;
+pub use database::LayerOrigin;
 pub use database::LayerState;
 pub use database::IndexLayer;
 pub use database::IndexRead;
