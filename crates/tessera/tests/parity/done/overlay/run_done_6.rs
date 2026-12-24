@@ -106,7 +106,7 @@ mod entry {
                 read(ev, "base-commit.txt").trim(),
                 &listing("base-state.tsv"),
                 &listing("own-state.tsv"),
-                &listing("graphs-state.tsv"),
+                &listing("state.tsv"),
             ),
             own_bound(ev, &changed(ev), layers.first().and_then(|layer| layer.generation)),
             judge_base_untouched(&stamps("stamps-init.txt"), &stamps("stamps-before.txt")),
