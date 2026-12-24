@@ -76,15 +76,18 @@ impl MeasurementPending {
         wall: Instant,
         clock: &(dyn Fn() -> Instant + Sync),
     ) -> Answer {
+        let mut first_look = true;
         loop {
             let left = measurement_budget_left(timeout, start, wall, clock);
             let mut settled = self.settled.lock().unwrap_or_else(PoisonError::into_inner);
             if let Some(answer) = settled.as_mut() {
-                return match left {
-                    Some(_) => self.share(answer),
-                    None => Ok(None),
+                return if first_look || left.is_some() {
+                    self.share(answer)
+                } else {
+                    Ok(None)
                 };
             }
+            first_look = false;
             let Some(left) = left else {
                 return Ok(None);
             };

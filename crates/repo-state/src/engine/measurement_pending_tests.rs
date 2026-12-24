@@ -3,6 +3,7 @@ use super::measurement_pending::MeasurementPending;
 use super::PendingChangeCounts;
 use ::store::StoreError;
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 #[test]
@@ -33,11 +34,18 @@ fn answer_by_gives_the_settled_answer_or_not_read_in_time_once_its_own_bound_pas
             Some(counts(7)),
         ),
         (
-            "settled with the clock past the bound",
+            "already settled with the clock past the bound: returned",
             Some(counts(9)),
             Duration::from_secs(2),
             Duration::from_secs(3),
-            None,
+            Some(counts(9)),
+        ),
+        (
+            "zero bound, answer already settled: returned",
+            Some(counts(10)),
+            Duration::ZERO,
+            Duration::ZERO,
+            Some(counts(10)),
         ),
         (
             "unsettled with the clock past the bound",
@@ -79,4 +87,29 @@ fn answer_by_gives_the_settled_answer_or_not_read_in_time_once_its_own_bound_pas
             );
         }
     }
+}
+
+#[test]
+fn answer_by_answers_not_read_in_time_when_the_answer_settles_after_its_own_bound() {
+    let pending = MeasurementPending::new(Path::new("pinned/index.db").to_path_buf());
+    let late = PendingChangeCounts {
+        added: 11,
+        ..Default::default()
+    };
+    let start = Instant::now();
+    let samples = AtomicU64::new(0);
+    let clock = || {
+        if samples.fetch_add(1, Ordering::SeqCst) == 0 {
+            return start;
+        }
+        pending.settle(Ok(Some(late)));
+        start + Duration::from_secs(3)
+    };
+    assert_eq!(
+        pending
+            .answer_by(Duration::from_secs(2), start, Instant::now(), &clock)
+            .unwrap(),
+        None
+    );
+    assert_eq!(pending.answer().unwrap(), Some(late));
 }
