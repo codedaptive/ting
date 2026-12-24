@@ -1,3 +1,4 @@
+// codechi:test zut
 use persistence_kit::ColumnType::{Int, Text};
 
 use super::graph_identity_table::graph_identity_table;
