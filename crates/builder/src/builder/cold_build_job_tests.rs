@@ -2,11 +2,16 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
 
 use super::builder_test_support::{has_node, idle_shared, idle_shared_with, node_id, repo, search_ids, write, OtherProcess};
 use super::cold_build_job::{cold_build_job, job_with};
+use super::job_clock::JobClock;
+use super::job_deadline::job_deadline;
+use super::poll_deadlines::poll_deadlines;
+use crate::JobKind;
 use ::index::COLD_BUILD_FILES_PER_BATCH;
 use ::repo_state::git::temp_dir;
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire};
@@ -55,6 +60,39 @@ fn zit_explicit_job_skips_only_a_finished_non_rebuild_target() {
         assert_eq!(result, Ok(()), "{case}");
         assert_eq!(composed, calls, "{case}");
         assert_eq!(shared.lock().job_starts.get(JOB), start.as_ref(), "{case}");
+    }
+}
+
+#[test]
+fn a_finished_build_ends_its_clock_so_a_later_deadline_stamps_no_stop() {
+    let stop = "cold-build job stopped at its deadline of 60 minutes (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work";
+    for (case, success, stamped) in [("built", true, None), ("failed", false, Some(stop))] {
+        let root = repo(&format!("cold-build-clock-{case}-repo"));
+        let (shared, _) = idle_shared(&format!("cold-build-clock-{case}"));
+        let key = root.to_string_lossy().into_owned();
+        {
+            let mut state = shared.lock();
+            state.cancellations.insert(JOB.into(), Arc::new(AtomicBool::new(false)));
+            state.job_clocks.insert(JOB.into(), JobClock {
+                kind: JobKind::ColdBuild,
+                root: key.clone(),
+                started_ms: 0,
+                deadline: job_deadline(JobKind::ColdBuild, &shared.options.timing),
+                ended: false,
+                stopped_ms: None,
+                stop: None,
+            });
+        }
+        let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+            let mut result = new_index_result(0, 0.0);
+            result.success = success;
+            Ok(result)
+        });
+        assert_eq!(built.is_ok(), success, "{case}");
+        poll_deadlines(&shared);
+        let state = shared.lock();
+        assert_eq!(state.job_clocks[JOB].stop.as_deref(), stamped, "{case}");
+        assert_eq!(state.cancelled(JOB), stamped.is_some(), "{case}");
     }
 }
 

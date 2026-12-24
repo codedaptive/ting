@@ -12,7 +12,13 @@ pub(super) fn seed_job(shared: &ServiceShared, job: &QueuedJob) -> Result<(), Wa
         Some(over) => Err(WatchSyncError::Failed(over.message())),
         None => seed_now(shared, job),
     };
-    shared.lock().building.remove(&HoldKey::of(Path::new(&job.root), job.folder.as_deref()));
+    let mut state = shared.lock();
+    state.building.remove(&HoldKey::of(Path::new(&job.root), job.folder.as_deref()));
+    let finished = outcome.is_ok() && !state.cancelled(&job.id);
+    if let Some(clock) = state.job_clocks.get_mut(&job.id).filter(|_| finished) {
+        clock.ended = true;
+    }
+    drop(state);
     shared.notify();
     outcome
 }

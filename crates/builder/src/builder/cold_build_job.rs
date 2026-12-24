@@ -9,6 +9,7 @@ use super::cold_build_refusal::ColdBuildRefusal;
 use super::decide_cold_start::decide_cold_start;
 use super::finish_build::finish_build;
 use super::hold_key::HoldKey;
+use super::job_start::JobStart;
 use super::nearest_source::nearest_source;
 use super::run_cold_build::run_cold_build;
 use super::lineage_refusal::lineage_refusal;
@@ -109,9 +110,22 @@ where
                 compose,
             )
         });
+    settle_build(shared, id, key, (explicit, plain, fallback), outcome)
+}
+
+fn settle_build(
+    shared: &ServiceShared,
+    id: &str,
+    key: HoldKey,
+    (explicit, plain, fallback): (bool, bool, bool),
+    outcome: Result<Result<Option<JobStart>, WatchSyncError>, String>,
+) -> Result<(), WatchSyncError> {
     let mut state = shared.lock();
     if state.cancelled(id) {
         return Ok(());
+    }
+    if let Some(clock) = state.job_clocks.get_mut(id).filter(|_| matches!(outcome, Ok(Ok(_)))) {
+        clock.ended = true;
     }
     if state.base_moving.contains(&key) {
         if explicit {

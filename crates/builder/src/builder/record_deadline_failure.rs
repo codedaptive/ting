@@ -9,10 +9,15 @@ pub(super) fn record_deadline_failure(
     job: &QueuedJob,
     text: &str,
 ) -> Option<String> {
-    if !matches!(job.kind, JobKind::Open | JobKind::Seed | JobKind::ColdBuild) {
+    let key = HoldKey { root: job.root.clone(), folder: job.folder.clone() };
+    let opened = job.kind == JobKind::Open
+        && state
+            .holds
+            .get(&key)
+            .is_some_and(|hold| matches!(hold.phase, HoldPhase::Held | HoldPhase::Foreign { .. }));
+    if opened || !matches!(job.kind, JobKind::Open | JobKind::Seed | JobKind::ColdBuild) {
         return None;
     }
-    let key = HoldKey { root: job.root.clone(), folder: job.folder.clone() };
     state.layer_failures.insert(key.clone(), text.to_owned());
     settle_owed(state, &key);
     if job.kind != JobKind::Open {
