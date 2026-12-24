@@ -1,7 +1,8 @@
 use std::sync::{Arc, PoisonError};
 
 use super::measurement_pending::{Answer, MeasurementPending};
-use super::measurement_registry::{MeasurementRegistry, RegistryState};
+use super::measurement_registry::MeasurementRegistry;
+use super::settle_registered::settle_registered;
 
 pub(super) fn measurement_settlement(
     registry: &MeasurementRegistry,
@@ -13,15 +14,4 @@ pub(super) fn measurement_settlement(
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
     settle_registered(&mut state, pending, answer);
-}
-
-pub(super) fn settle_registered(
-    state: &mut RegistryState,
-    pending: &Arc<MeasurementPending>,
-    answer: Answer,
-) {
-    state
-        .pending
-        .retain(|(_, other)| !Arc::ptr_eq(other, pending));
-    pending.settle(answer);
 }

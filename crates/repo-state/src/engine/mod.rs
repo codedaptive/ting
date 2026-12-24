@@ -50,6 +50,7 @@ mod scope_digest_key;
 mod scope_verdict;
 mod scope_verdict_of;
 mod set_default_measurement_timeout;
+mod settle_registered;
 mod settled_scope;
 mod settled_scope_of;
 mod stat_says_unchanged;
@@ -173,6 +174,8 @@ mod route_pending_counts_tests;
 mod scope_digest_tests;
 #[cfg(test)]
 mod set_default_measurement_timeout_tests;
+#[cfg(test)]
+mod settle_registered_tests;
 #[cfg(test)]
 mod settled_scope_of_tests;
 #[cfg(test)]

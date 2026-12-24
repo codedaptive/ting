@@ -2,7 +2,7 @@
 use super::measurement_pending::MeasurementPending;
 use ::store::StoreError;
 use std::path::Path;
-use std::sync::mpsc;
+use std::sync::mpsc::{self, TrySendError};
 
 #[test]
 fn settlement_is_first_wins_drops_the_receiver_and_error_copies_keep_the_pinned_path_and_display() {
@@ -13,7 +13,7 @@ fn settlement_is_first_wins_drops_the_receiver_and_error_copies_keep_the_pinned_
     pending.settle(Ok(None));
     assert!(pending.stop.requested());
     assert!(
-        send.send(Ok(None)).is_err(),
+        matches!(send.try_send(Ok(None)), Err(TrySendError::Disconnected(_))),
         "a worker sending after settlement is not left blocked"
     );
     assert!(matches!(

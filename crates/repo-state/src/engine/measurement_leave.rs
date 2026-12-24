@@ -3,7 +3,7 @@ use std::sync::{Arc, PoisonError};
 
 use super::measurement_pending::MeasurementPending;
 use super::measurement_registry::MeasurementRegistry;
-use super::measurement_settlement::settle_registered;
+use super::settle_registered::settle_registered;
 
 pub(super) struct MeasurementLeave<'a> {
     pub(super) registry: &'a MeasurementRegistry,
