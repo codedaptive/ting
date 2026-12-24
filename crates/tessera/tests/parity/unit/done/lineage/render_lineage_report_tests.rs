@@ -47,6 +47,10 @@ fn zut_render_lineage_report() {
             ("status_building_2", "not taken: ready at first call"),
             ("ready_exit_2", "0"),
             ("builder_line_2", ""),
+            ("first_call_exit_3", "75"),
+            ("status_building_3", "taken exit 1"),
+            ("ready_exit_3", "0"),
+            ("builder_line_3", "2026-12-24T10:00:00Z job start index /w/ting-plain-4/levels/3-request"),
         ]
         .map(|(key, value)| (key.to_owned(), value.to_owned())),
     );
@@ -90,6 +94,7 @@ fn zut_render_lineage_report() {
                  status while building; ready |",
                 "| 3 | lineage-sub-zone | lineage-zone | 3 (shape 3) | exit 0; no builder line; \
                  no building status (build done first); ready |",
+                "| exit 75; builder line; status exit 1, want 75; ready |",
             ],
             "INCOMPLETE: no run of plain-8, plain-9",
         ),
