@@ -1,3 +1,4 @@
+// codechi:test zut
 use persistence_kit::SchemaOperation;
 
 use super::fresh_store_ddl::fresh_store_ddl;

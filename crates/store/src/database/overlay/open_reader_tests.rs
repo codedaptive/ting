@@ -1,6 +1,7 @@
-// codechi:test rit
+// codechi:test zit
 mod integration {
     use super::super::overlay_fixture_tests::fixture;
+    use crate::database::test_store::older_overlay;
     use crate::database::test_store::writer;
     use crate::{EdgeReads, EdgeWrites, FileReads, FileWrites, LayeredStore, MetadataWrites, NodeReads, ReferenceReads, ReferenceWrites, Store, StoreBatch, StoreError, SynthesisWrites};
     use shared::{EdgeKind, Language, ReferenceKind};
@@ -78,8 +79,8 @@ mod integration {
 
     #[test]
     fn zit_open_reader_refuses_missing_plain_and_old_overlay() {
-        use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
-        use crate::schema::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION, LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
+        use persistence_kit::Storage;
+        use crate::schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};
         let (dir, base) = writer("layer-reader-refusals");
         let base_path = base.path().to_path_buf();
         let missing = dir.join("missing.db");
@@ -88,18 +89,7 @@ mod integration {
         assert!(!missing.exists());
         assert!(matches!(LayeredStore::open_reader(&base_path, make_base()), Err(StoreError::NotAnOverlay { path }) if path == base_path));
         let old = dir.join("old.db");
-        let kit = SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), BackendConfiguration::Sqlite {
-            path: old.to_str().unwrap().to_string(), busy_timeout_secs: 1.0,
-        })).unwrap();
-        let mut schema = store_schema();
-        schema.version = 4;
-        schema.tables.iter_mut().find(|table| table.name == "nodes").unwrap().columns.retain(|column| column.name != "row_id");
-        schema.indices.retain(|index| index.name != "idx_nodes_row_id");
-        schema.tables.retain(|table| table.name != "name_segment_vocab");
-        kit.open(&schema).unwrap();
-        let raw = rusqlite::Connection::open(&old).unwrap();
-        raw.execute("INSERT INTO project_metadata (key,value,updated_at) VALUES (?1,?2,1)", [LAYER_KIND_KEY, LAYER_KIND_OVERLAY]).unwrap();
-        drop(raw);
+        let kit = older_overlay(&old);
         assert!(matches!(LayeredStore::open_reader(Path::new(&old), make_base()), Err(StoreError::SchemaVersion { found: 4, expected: STORE_SCHEMA_VERSION })));
         assert_eq!(kit.current_schema_version_for(STORE_KIT_ID).unwrap(), 4);
     }

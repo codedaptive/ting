@@ -1,3 +1,4 @@
+// codechi:test zut
 use persistence_kit::ColumnType::{Int, Text};
 
 use super::own_generation_table::own_generation_table;
