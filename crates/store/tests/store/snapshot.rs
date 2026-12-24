@@ -1,7 +1,7 @@
 // codechi:test zit
 use store::identity::{GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs, RecordedIdentity};
 use store::{LayerOrigin, LayeredStore, StateRead, Store, StoreBatch, StoreError};
-use crate::{rows::node, temp_dir::TempDir};
+use crate::{rows::node, seal::{read_fixture, write_fixture}, temp_dir::TempDir};
 
 fn fields(commit: &str) -> GraphIdentityFields {
     GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: commit.into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() }
@@ -66,6 +66,27 @@ fn snapshot_graph() {
     assert!(!dest.exists(), "existing search target leaves destination absent");
     let value: String = rusqlite::Connection::open(&dest_search).unwrap().query_row("SELECT value FROM fixture", [], |row| row.get(0)).unwrap();
     assert_eq!(value, "existing search", "existing search target unchanged");
+}
+
+#[test]
+fn snapshot_graph_carries_search_tiers() {
+    let dir = TempDir::new("snapshot-graph-tiers");
+    let tiers = [".search.db", ".search-delta.db", ".search-base-1.db"];
+    let store = Store::open_writer(&dir.join("preparing.db")).unwrap();
+    store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields("commit")), 1).unwrap();
+    for tier in tiers {
+        let source = dir.join(&format!("preparing{tier}"));
+        write_fixture(&source, tier);
+        let mut permissions = std::fs::metadata(&source).unwrap().permissions();
+        permissions.set_readonly(true);
+        std::fs::set_permissions(&source, permissions).unwrap();
+    }
+    store.snapshot_graph(&dir.join("copy/preparing.db")).unwrap();
+    for tier in tiers {
+        let copy = dir.join(&format!("copy/preparing{tier}"));
+        assert_eq!(read_fixture(&copy), tier, "{tier}");
+        assert!(!std::fs::metadata(&copy).unwrap().permissions().readonly(), "{tier}: writable");
+    }
 }
 
 #[test]
