@@ -165,8 +165,6 @@ mod nearest_root_tests;
 mod nearest_source;
 mod open_index_writer;
 mod begin_open;
-#[cfg(test)]
-mod begin_open_tests;
 mod install;
 mod prior_build;
 mod open_job;

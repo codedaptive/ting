@@ -60,8 +60,9 @@ pub(super) fn open_job(
     if waiting() {
         return defer();
     }
+    let deferred = || shared.lock().base_moving.contains(&key) || waiting();
     let fail = |message| {
-        if shared.lock().base_moving.contains(&key) || waiting() {
+        if deferred() {
             defer()
         } else {
             fail_open(shared, &key, generation, overlay, message)
@@ -102,11 +103,7 @@ pub(super) fn open_job(
         drop(opened);
         early.stop(shared);
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
-        return if shared.lock().base_moving.contains(&key) || waiting() {
-            defer()
-        } else {
-            Ok(())
-        };
+        return if deferred() { defer() } else { Ok(()) };
     }
     let (store, owed) = match opened {
         Ok((store, synced)) => {
