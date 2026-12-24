@@ -6,7 +6,7 @@ use std::sync::Arc;
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 
 use super::record_reads::record_reads;
-use crate::context::{ColdContext, MemoryContext, ResolutionContext};
+use crate::context::{ColdContext, MemoryContext};
 use crate::test_support::{disk_context, DiskFake};
 
 #[test]
