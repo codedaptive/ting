@@ -1,7 +1,6 @@
 //! Partial folders: whether the index root holds only part of the repository, how many of the repository's paths it
 //! does not hold, and the texts that say so.
 
-mod append_partial_index_sign;
 mod is_outside_folder;
 mod is_partial_folder;
 mod is_partial_index;
@@ -9,11 +8,11 @@ mod jj_sparse_prefixes;
 mod outside_folder_text;
 mod partial_index_sign;
 mod paths_outside_prefixes;
+mod place_partial_index_sign;
 mod revision_file_source;
 #[cfg(test)]
 mod revision_file_source_tests;
 mod unheld_path_counts;
-pub use append_partial_index_sign::append_partial_index_sign;
 pub use is_outside_folder::is_outside_folder;
 pub use is_partial_folder::is_partial_folder;
 pub use is_partial_index::is_partial_index;
@@ -21,10 +20,9 @@ pub(crate) use jj_sparse_prefixes::jj_sparse_prefixes;
 pub use outside_folder_text::outside_folder_text;
 pub use partial_index_sign::PARTIAL_INDEX_SIGN;
 pub(crate) use paths_outside_prefixes::paths_outside_prefixes;
+pub(crate) use place_partial_index_sign::place_partial_index_sign;
 use revision_file_source::RevisionFileSource;
 pub use unheld_path_counts::unheld_path_counts;
-#[cfg(test)]
-mod append_partial_index_sign_tests;
 #[cfg(test)]
 mod is_outside_folder_tests;
 #[cfg(test)]
@@ -35,3 +33,5 @@ mod outside_folder_text_tests;
 mod partial_index_sign_tests;
 #[cfg(test)]
 mod paths_outside_prefixes_tests;
+#[cfg(test)]
+mod place_partial_index_sign_tests;
