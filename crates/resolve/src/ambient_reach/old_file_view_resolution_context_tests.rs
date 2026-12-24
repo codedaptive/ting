@@ -1,5 +1,5 @@
 use super::old_file_view::OldFileView;
-use crate::synthesis::ScopedResolutionContext;
+use crate::test_support::with_project_files;
 use crate::vbnet::source::vb_project_file;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::test_support::FileSourceFixture;
@@ -17,7 +17,7 @@ fn zut_old_file_view_passes_file_source_through() {
         unnamed: vec![],
         unnamed_links: vec![],
     };
-    ScopedResolutionContext::with_project_files(fixture, |ctx| {
+    with_project_files(fixture, |ctx| {
         let view = OldFileView {
             inner: ctx,
             path: "src/a.vb",

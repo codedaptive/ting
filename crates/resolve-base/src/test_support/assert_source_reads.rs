@@ -7,6 +7,9 @@ pub(crate) fn assert_source_reads(context: &dyn ResolutionContext) {
         ("missing", None, false, false),
         ("bad.txt", None, false, true),
         ("dir", None, true, true),
+        ("link.txt", Some("0123456789"), false, true),
+        ("dirlink", None, true, true),
+        ("broken", None, false, false),
     ] {
         assert_eq!(context.read_file(path).as_deref(), text, "read_file {path}");
         assert_eq!(context.is_directory(path), directory, "is_directory {path}");

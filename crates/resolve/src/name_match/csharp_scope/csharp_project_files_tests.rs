@@ -1,7 +1,7 @@
-// codechi:test rit
+// codechi:test zut
 use super::csharp_project_files::csharp_project_files;
 use crate::name_match::ExactNameMemo;
-use crate::synthesis::ScopedResolutionContext;
+use crate::test_support::with_project_files;
 use ::resolve_base::context::MemoryContext;
 use ::shared::test_support::FileSourceFixture;
 
@@ -20,7 +20,7 @@ fn csharp_project_files_from_source() {
         unnamed: vec![],
         unnamed_links: vec![],
     };
-    ScopedResolutionContext::with_project_files(fixture, |ctx| {
+    with_project_files(fixture, |ctx| {
         let memo = ExactNameMemo::default();
         for (dir, expected) in [
             (None, vec![("App.csproj", "root")]),

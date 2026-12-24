@@ -7,7 +7,10 @@ fn counts_entries_only_within_the_project_root() {
     let fixture = FileSourceFixture {
         files: vec![("root/file".into(), vec![]), ("x".into(), vec![])],
         dirs: vec!["root/dir".into()],
-        links: vec![],
+        links: vec![
+            ("root/link".into(), "root/file".into()),
+            ("root/broken".into(), "root/nowhere".into()),
+        ],
         others: vec![],
         unnamed: vec![],
         unnamed_links: vec![],
@@ -17,6 +20,8 @@ fn counts_entries_only_within_the_project_root() {
     for (path, expected) in [
         ("file", true),
         ("dir", true),
+        ("link", true),
+        ("broken", false),
         ("missing", false),
         ("../x", false),
     ] {

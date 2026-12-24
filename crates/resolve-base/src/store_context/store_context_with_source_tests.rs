@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::{MemoBounds, StoreContext};
     use crate::context::ResolutionContext;

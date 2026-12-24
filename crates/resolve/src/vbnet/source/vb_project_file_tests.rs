@@ -1,6 +1,6 @@
-// codechi:test rit
+// codechi:test zut
 use super::vb_project_file;
-use crate::synthesis::ScopedResolutionContext;
+use crate::test_support::with_project_files;
 use ::resolve_base::context::MemoryContext;
 use ::shared::test_support::FileSourceFixture;
 
@@ -17,7 +17,7 @@ fn vb_project_file_from_source() {
         unnamed: vec![],
         unnamed_links: vec![],
     };
-    ScopedResolutionContext::with_project_files(fixture, |ctx| {
+    with_project_files(fixture, |ctx| {
         for (dir, expected) in [
             ("", Some("Root.VBPROJ")),
             ("src", Some("B.vbproj")),
