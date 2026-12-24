@@ -25,6 +25,9 @@ mod cli_root;
 mod first_call_own_layer;
 #[cfg(test)]
 mod first_call_own_layer_tests;
+mod unfinished_index_root;
+#[cfg(test)]
+mod unfinished_index_root_tests;
 mod lineage_command_answer;
 #[cfg(test)]
 mod lineage_command_answer_tests;

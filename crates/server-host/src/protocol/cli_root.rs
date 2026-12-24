@@ -1,13 +1,13 @@
 use super::first_build_root::first_build_root;
 use super::first_call_own_layer::first_call_own_layer;
 use super::folder_database_path::folder_database_path;
+use super::unfinished_index_root::unfinished_index_root;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
 use ::builder::registry::{project_layer_of, ProjectKind};
 use ::server_core::anchor::nearest_index_root_in;
 use ::server_core::anchor::server_data_folder;
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::QueuePlace;
 use ::store::location::is_initialized_in;
 use ::store::Store;
 use std::path::{Path, PathBuf};
@@ -72,8 +72,9 @@ impl CliRoot {
         }
         let path = folder_database_path(&root, folder, server_folder);
         let rebuild = Store::needs_rebuild(&path);
+        let count0 = || matches!(Store::open_reader(&path).and_then(|store| store.write_count()), Ok(0));
         let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
-            return if rebuild { Self::Building(root) } else { Self::Ready(root) };
+            return if rebuild || count0() { Self::Building(root) } else { Self::Ready(root) };
         };
         let key = folder_key(&root, folder);
         let key = key.as_deref();
@@ -90,11 +91,7 @@ impl CliRoot {
                 engine.ensure_start(&root, &root, key);
                 Self::Updating(root)
             }
-            None if matches!(Store::open_reader(&path).and_then(|store| store.write_count()), Ok(0))
-                && matches!(builder.queue_place_in(&root, key, true), Some(QueuePlace::Queued { .. } | QueuePlace::Running)) =>
-            {
-                Self::Building(root)
-            }
+            None if count0() => unfinished_index_root(builder, root, key),
             _ => Self::Ready(root),
         }
     }

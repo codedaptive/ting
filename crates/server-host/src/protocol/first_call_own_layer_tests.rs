@@ -33,8 +33,8 @@ impl ProjectBuilder for Fake {
 }
 
 enum Want { Building, Over(usize), Missing }
-enum Calls { Nothing, Ensure, Read }
-enum Index { Nowhere, AtStart, AtRepo }
+enum Calls { Nothing, Ensure, Read(bool) }
+enum Index { Nowhere, AtStart, AtRepo, Foreign }
 enum Vcs { Outside, StartIsRoot, StartIsBelowRoot }
 
 struct Row {
@@ -64,6 +64,12 @@ fn empty_index(root: &Path) {
     std::fs::write(path, "").unwrap();
 }
 
+fn foreign_file(root: &Path) {
+    let path = ::store::location::database_path_in(root, None);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, b"not a sqlite database".repeat(20)).unwrap();
+}
+
 #[test]
 fn zit_first_call_own_layer_queues_on_a_call_and_reads_on_status() {
     use QueuePlace::*;
@@ -73,14 +79,19 @@ fn zit_first_call_own_layer_queues_on_a_call_and_reads_on_status() {
         Row { outcome: ready, ..row("ensure ready is still a build", Want::Building, Calls::Ensure) },
         Row { outcome: over, ..row("ensure over the ceiling", Want::Over(9), Calls::Ensure) },
         Row { outcome: refused, ..row("builder refuses", Want::Missing, Calls::Ensure) },
-        Row { vcs: Vcs::Outside, ..row("plain folder", Want::Missing, Calls::Nothing) },
-        Row { index: Index::AtStart, ..row("0-byte index at start", Want::Missing, Calls::Nothing) },
+        Row { vcs: Vcs::Outside, ..row("plain folder", Want::Missing, Calls::Read(true)) },
+        Row { index: Index::AtStart, ..row("0-byte index at start", Want::Building, Calls::Ensure) },
+        Row { index: Index::Foreign, ..row("foreign file at start", Want::Missing, Calls::Read(true)) },
+        Row { place: Some(Queued { jobs_ahead: 1, cold_builds_ahead: 0 }), ..row("queued at the checkout root", Want::Building, Calls::Read(true)) },
+        Row { vcs: Vcs::Outside, place: Some(Queued { jobs_ahead: 0, cold_builds_ahead: 0 }), ..row("flat folder with a queued build", Want::Building, Calls::Read(true)) },
+        Row { vcs: Vcs::Outside, ..status("flat folder status reads a running build", Some(Running), Want::Building, Calls::Read(false)) },
+        Row { vcs: Vcs::Outside, index: Index::AtStart, place: Some(NotQueued), ..row("flat schema-less file with no job", Want::Missing, Calls::Read(true)) },
         Row { vcs: Vcs::StartIsBelowRoot, ..row("subfolder of a checkout", Want::Missing, Calls::Nothing) },
         Row { vcs: Vcs::StartIsBelowRoot, index: Index::AtRepo, ..row("subfolder under the checkout's index", Want::Missing, Calls::Nothing) },
-        status("status reads a queued build", Some(Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), Want::Building, Calls::Read),
-        status("status reads a running build", Some(Running), Want::Building, Calls::Read),
-        status("status with nothing queued", Some(NotQueued), Want::Missing, Calls::Read),
-        status("status with no queue answer", None, Want::Missing, Calls::Read),
+        status("status reads a queued build", Some(Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), Want::Building, Calls::Read(false)),
+        status("status reads a running build", Some(Running), Want::Building, Calls::Read(false)),
+        status("status with nothing queued", Some(NotQueued), Want::Missing, Calls::Read(false)),
+        status("status with no queue answer", None, Want::Missing, Calls::Read(false)),
         Row { vcs: Vcs::StartIsBelowRoot, ..status("status on a subfolder of a checkout", Some(Running), Want::Missing, Calls::Nothing) },
         Row { builder: false, ..row("no builder", Want::Missing, Calls::Nothing) },
     ];
@@ -94,6 +105,7 @@ fn zit_first_call_own_layer_queues_on_a_call_and_reads_on_status() {
             Index::Nowhere => {}
             Index::AtStart => empty_index(&start),
             Index::AtRepo => empty_index(&repo),
+            Index::Foreign => foreign_file(&start),
         }
         let fake = Arc::new(Fake {
             outcome: (row.outcome)(&start),
@@ -120,8 +132,8 @@ fn zit_first_call_own_layer_queues_on_a_call_and_reads_on_status() {
         assert!(matched, "{case}");
         let (ensures, reads) = match row.calls {
             Calls::Nothing => (vec![], vec![]),
-            Calls::Ensure => (vec![(start.clone(), start.clone(), None)], vec![]),
-            Calls::Read => (vec![], vec![(start.clone(), false)]),
+            Calls::Ensure => (vec![(start.clone(), start.clone(), None)], vec![(start.clone(), true)]),
+            Calls::Read(ask) => (vec![], vec![(start.clone(), ask)]),
         };
         assert_eq!(*fake.ensures.lock().unwrap(), ensures, "{case}");
         assert_eq!(*fake.reads.lock().unwrap(), reads, "{case}");
