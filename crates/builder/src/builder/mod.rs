@@ -165,6 +165,8 @@ mod nearest_root_tests;
 mod nearest_source;
 mod open_index_writer;
 mod begin_open;
+#[cfg(test)]
+mod begin_open_tests;
 mod install;
 mod prior_build;
 mod open_job;
@@ -233,6 +235,9 @@ mod request_base;
 #[cfg(test)]
 mod request_base_tests;
 mod request_layer_build;
+mod settle_owed;
+#[cfg(test)]
+mod settle_owed_tests;
 mod unfinished_base;
 mod wait_for_bases;
 #[cfg(test)]

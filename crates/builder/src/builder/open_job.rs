@@ -17,6 +17,7 @@ use super::layer_catch_up::layer_catch_up;
 use super::open_index_writer::open_index_writer;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
+use super::settle_owed::settle_owed;
 use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in, try_acquire_writer_lock_in};
 use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -79,10 +80,15 @@ pub(super) fn open_job(
         Err(e) => return fail(format!("could not take the writer lock of {root}: {e}")),
         Ok(None | Some(WriterAcquire::Taken { .. })) => {
             let next_try = Instant::now() + shared.options.timing.own_retry;
-            if let Some(hold) = shared.lock().hold_mut(&key, generation) {
+            let mut state = shared.lock();
+            if overlay {
+                settle_owed(&mut state, &key);
+            }
+            if let Some(hold) = state.hold_mut(&key, generation) {
                 hold.phase = HoldPhase::Foreign { next_try };
                 hold.caught_up = true;
             }
+            drop(state);
             shared.notify();
             return Ok(());
         }
