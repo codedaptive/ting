@@ -1,8 +1,21 @@
 // codechi:test zit
+use std::path::Path;
 use std::sync::Arc;
-use store::identity::{GraphIdentityFields, IdentityRecord};
+use store::identity::{graph_identity, GraphIdentityFields, IdentityRecord};
+use store::location::{graph_file_path, preparing_graph_file_path};
 use store::{LayeredStore, Store, StoreBatch, StoreError};
 use crate::temp_dir::TempDir;
+
+pub(crate) fn write_fixture(path: &Path, value: &str) {
+    let connection = rusqlite::Connection::open(path).unwrap();
+    connection.execute("CREATE TABLE fixture (value TEXT)", []).unwrap();
+    connection.execute("INSERT INTO fixture VALUES (?1)", [value]).unwrap();
+}
+
+pub(crate) fn read_fixture(path: &Path) -> String {
+    let connection = rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+    connection.query_row("SELECT value FROM fixture", [], |row| row.get(0)).unwrap()
+}
 
 #[test]
 fn seal_graph_file() {
@@ -71,6 +84,45 @@ fn seal_graph_file() {
             }
         }
     }
+}
+
+#[test]
+fn seal_graph_file_carries_search_tiers() {
+    let dir = TempDir::new("seal-graph-tiers");
+    let state = dir.join("state");
+    let tiers = [".search.db", ".search-delta.db", ".search-base-2.db"];
+    let graphs = [(1, "first"), (2, "second")].map(|(number, commit)| {
+        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: commit.into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+        let identity = graph_identity(&fields);
+        let prepared = preparing_graph_file_path(&state, number);
+        std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
+        let store = Store::open_writer(&prepared).unwrap();
+        store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields), 1).unwrap();
+        for tier in tiers { write_fixture(&prepared.with_file_name(format!("{number}{tier}")), &format!("{commit}{tier}")); }
+        store.seal_graph_file(&graph_file_path(&state, &identity)).unwrap();
+        assert!(!prepared.exists(), "{commit}: prepared store");
+        for tier in tiers { assert!(!prepared.with_file_name(format!("{number}{tier}")).exists(), "{commit}: prepared {tier}"); }
+        (commit, identity)
+    });
+    for (commit, identity) in graphs {
+        for tier in tiers {
+            let published = state.join("graphs").join(format!("{identity}{tier}"));
+            assert!(published.is_file(), "{commit}: {tier}");
+            assert_eq!(read_fixture(&published), format!("{commit}{tier}"), "{commit}: {tier}");
+            assert!(std::fs::metadata(&published).unwrap().permissions().readonly(), "{commit}: {tier}");
+        }
+    }
+    let prepared = preparing_graph_file_path(&state, 3);
+    let named = graph_file_path(&state, &"c".repeat(64));
+    let leftover = state.join("graphs").join(format!("{}.search-base-9.db", "c".repeat(64)));
+    std::fs::write(&leftover, b"leftover").unwrap();
+    let store = Store::open_writer(&prepared).unwrap();
+    for tier in tiers { write_fixture(&prepared.with_file_name(format!("3{tier}")), tier); }
+    let result = store.seal_graph_file(&named);
+    assert!(matches!(&result, Err(StoreError::LayerExists { path }) if *path == leftover), "leftover tier: {result:?}");
+    assert_eq!(std::fs::read(&leftover).unwrap(), b"leftover", "leftover tier unchanged");
+    assert!(prepared.is_file() && !named.exists(), "leftover tier: store not moved");
+    for tier in tiers { assert_eq!(read_fixture(&prepared.with_file_name(format!("3{tier}"))), tier, "leftover tier: source {tier}"); }
 }
 
 #[test]
