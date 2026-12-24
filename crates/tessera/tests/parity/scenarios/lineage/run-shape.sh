@@ -23,6 +23,7 @@ layout=$1; shift
 label=$#; last=$((label - 1))
 mkdir -p "$(dirname "$out")" && mkdir "$out" || exit 1
 fact "$facts" corpus "$corpus"; fact "$facts" shape "$shape"; fact "$facts" layout "$layout"; fact "$facts" shape_levels "$label"
+fact "$facts" run_id "$(date -u +%Y%m%dT%H%M%SZ)-$corpus-$shape"
 
 broke() {
   fact "$facts" broke "$stage: $1"
@@ -92,8 +93,15 @@ make_levels() {
     add_symbol "$deep" "$k" "parityLineage$((k - 1))() + 1" || broke 'commit symbol'
     since=$(date +%s)
     attach_level "$deep" "$parent" "$name" "$branch" || broke 'attach'
-    wait_until 900 ready "$k" || broke 'not ready after 900 seconds'
+    [ "$attach" != vcs-parent ] ||
+      fact "$facts" "parent_level_$((k + 1))" "$(git -C "$clone" config --get "branch.lineage-$name.ccvcslibParent")"
+    [ "$((k + 1))" -le 8 ] || ninth_listing "$out/ninth/before.tsv"
+    wait_until 900 ready "$k" || {
+      fact "$facts" not_ready "level_$k $(( $(date +%s) - since ))"
+      broke 'not ready after 900 seconds'
+    }
     fact "$facts" "seconds_$stage" "$(( $(date +%s) - since ))"
+    [ "$((k + 1))" -gt 8 ] || read_depth "$((k + 1))" "$deep"
     parent=$deep; branch=$name
   done
   fact "$facts" seconds_first_answer "$(( $(date +%s) - start ))"
@@ -135,16 +143,40 @@ compare() {
 }
 
 read_depth() {
-  stage=depth
-  tool cli "$deep" status -j >"$out/status-depth.json" || broke "status exit $?"
-  if depth=$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$out/status-depth.json"); then
-    fact "$facts" depth_read index-state; fact "$facts" levels "$depth"
-    [ "$depth" = "$label" ] || broke "depth $depth, shape says $label"
-  elif [ "$label" -gt 8 ]; then
-    depth=$label; fact "$facts" depth_read guidance
-  else
+  stage=depth_level_$1
+  mkdir -p "$out/depth" || broke 'depth folder'
+  tool cli "$2" status -j >"$out/depth/level-$1.json" || broke "status exit $?"
+  depth=$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$out/depth/level-$1.json") ||
     broke 'status -j has no indexState list'
-  fi
+  fact "$facts" "depth_level_$1" "$depth"
+}
+
+ninth_listing() {
+  listing=$1
+  mkdir -p "$out/ninth" && : >"$listing" || broke "write $listing"
+  set +f
+  set -- "$PARITY_STATE" "$clone/.ccting" "$run_dir"/levels/*
+  set -f
+  for folder do
+    case "$folder" in
+      "$PARITY_STATE") area=state ;;
+      "$clone/.ccting") area=clone/.ccting ;;
+      *) area="levels/${folder##*/}/.ccting"; folder="$folder/.ccting" ;;
+    esac
+    rows=$(state_listing "$folder") || broke "list $folder"
+    [ -z "$rows" ] || printf '%s\n' "$rows" | awk -v area="$area/" '{ print area $0 }' >>"$listing" ||
+      broke "write $listing"
+  done
+}
+
+ninth_after() {
+  stage=ninth
+  ninth_listing "$out/ninth/after.tsv"
+  if [ -f "$PARITY_STATE/builder.log" ]; then
+    cp "$PARITY_STATE/builder.log" "$out/ninth/builder.log"
+  else
+    : >"$out/ninth/builder.log"
+  fi || broke 'copy builder.log'
 }
 
 size() {
@@ -173,9 +205,16 @@ run() {
   fi
   time_stage clone make_clone
   time_stage develop_index tool index "$clone"
+  read_depth 1 "$clone"
   make_levels "$@"
-  read_depth
-  if [ "$depth" -gt 8 ]; then guidance; else compare; fi
+  if [ "$label" -gt 8 ]; then
+    fact "$facts" depth_read refused
+    guidance
+    ninth_after
+  else
+    fact "$facts" depth_read index-state; fact "$facts" levels "$depth"
+    compare
+  fi
   stage=sizes
   case $(uname) in Darwin) stat_flag=-f; stat_fmt=%z ;; *) stat_flag=-c; stat_fmt=%s ;; esac
   size clone "$clone"
