@@ -37,7 +37,7 @@ fn builder_failure(side: &str, run: &SideRun, lock: Option<&str>) -> Option<Stri
     let Some(ready) = run.stdout.lines().find_map(ready_pid) else {
         return Some(format!("the {side} builder printed no ready line naming its pid"));
     };
-    let Some(locked) = lock.and_then(pid) else {
+    let Some(locked) = lock.and_then(|text| pid(&serde_json::from_str(text).ok()?)) else {
         return Some(format!("builder.pid was not sampled naming a pid while the {side} builder ran"));
     };
     (ready != locked)
@@ -49,9 +49,9 @@ fn ready_pid(line: &str) -> Option<u64> {
     if value.get("op").and_then(Value::as_str) != Some("ready") {
         return None;
     }
-    value.get("pid")?.as_u64()
+    pid(&value)
 }
 
-fn pid(text: &str) -> Option<u64> {
-    serde_json::from_str::<Value>(text).ok()?.get("pid")?.as_u64()
+fn pid(value: &Value) -> Option<u64> {
+    value.get("pid")?.as_u64()
 }
