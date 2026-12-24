@@ -106,6 +106,10 @@ mod incomplete_index_detail;
 pub use incomplete_index_detail::incomplete_index_detail;
 #[cfg(test)]
 mod incomplete_index_detail_tests;
+mod index_block_start;
+pub use index_block_start::index_block_start;
+#[cfg(test)]
+mod index_block_start_tests;
 mod state_completeness_waiting;
 pub use state_completeness_waiting::state_completeness_waiting;
 #[cfg(test)]
