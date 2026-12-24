@@ -2,4 +2,5 @@
 mod command_words_tests;
 mod judge_command_tests;
 mod judge_control_tests;
+mod judge_routing_tests;
 mod read_commands_tests;
