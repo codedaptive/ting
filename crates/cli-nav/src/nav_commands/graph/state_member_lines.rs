@@ -19,12 +19,6 @@ const REASON_KINDS: [ReasonKind; 8] = [
     ReasonKind::NotRun,
 ];
 
-/// The end of the MCP text answer for the object `value` holds, each line ending "\n":
-/// `completeness_line` over the reasons of `completeness` when `value` has that member (an answer rule
-/// 45 does not name has it only from an incomplete index, rule 56), then `stale_file_lines` over `staleFiles` when
-/// present, then `index_state_line` over `indexState`. The formats are the tools' own; only the
-/// values are read back from JSON. `index_state_line` reads a layer's revision and write count
-/// alone, so the layer is named by its folder and counted complete.
 pub(in crate::nav_commands) fn state_member_lines(value: &Value) -> String {
     let mut lines = String::new();
     if let Some(completeness) = value.get("completeness") {
@@ -50,6 +44,7 @@ pub(in crate::nav_commands) fn state_member_lines(value: &Value) -> String {
             recorded_revision: state["revision"].as_str().map(String::from),
             writes: state["writes"].as_u64().unwrap_or_default(),
             completion: IndexCompletion::Complete,
+            origin: None,
         })
         .collect();
     format!("{lines}{}\n", index_state_line(&states))

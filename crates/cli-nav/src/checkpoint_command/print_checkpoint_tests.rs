@@ -11,13 +11,13 @@ fn fresh() -> AnswerCheckpoint {
     AnswerCheckpoint { head: Some("4e076e80da2779acfb84086b17f6173b0df5568e".into()), dirty: Dirty::None, pending: Some(0), fresh: true, waited_ms: 0, timed_out: false, sync_error: None }
 }
 
-/// An overlay layer that records no revision over a base at revision `abc`, top first.
 fn states() -> Vec<LayerState> {
     let layer = |db: &str, revision: Option<&str>, writes| LayerState {
         layer: LayerId::new(db),
         recorded_revision: revision.map(str::to_string),
         writes,
         completion: IndexCompletion::Complete,
+        origin: None,
     };
     vec![layer("/wt/.ccting/ccting.db", None, 1), layer("/repo/.ccting/ccting.db", Some("abc"), 4)]
 }

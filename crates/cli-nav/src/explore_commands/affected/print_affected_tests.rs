@@ -11,6 +11,7 @@ fn states() -> Vec<LayerState> {
         recorded_revision: Some("abc".to_string()),
         writes: 4,
         completion: IndexCompletion::Complete,
+        origin: None,
     }]
 }
 

@@ -7,13 +7,13 @@ fn clean() -> AnswerCheckpoint {
     AnswerCheckpoint { head: Some("4e076e80da2779acfb84086b17f6173b0df5568e".into()), dirty: Dirty::None, pending: Some(0), fresh: true, waited_ms: 0, timed_out: false, sync_error: None }
 }
 
-/// One layer at `/repo` whose recorded revision is `abc`, written 4 times.
 fn states() -> Vec<LayerState> {
     vec![LayerState {
         layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some("abc".to_string()),
         writes: 4,
         completion: IndexCompletion::Complete,
+        origin: None,
     }]
 }
 
@@ -49,6 +49,7 @@ fn index_state_is_the_last_key_one_entry_per_layer_top_first() {
         recorded_revision: Some(String::new()),
         writes: 0,
         completion: IndexCompletion::Complete,
+        origin: None,
     }];
     layers.extend(states());
     assert_eq!(

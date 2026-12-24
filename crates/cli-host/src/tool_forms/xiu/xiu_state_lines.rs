@@ -6,11 +6,6 @@ use ::store::{IndexCompletion, LayerId, LayerState};
 use ::tool_support::completeness::{index_state_line, stale_block};
 use serde_json::Value;
 
-/// The completeness line when `answer["completeness"]` is an object (`completeness_line`); then one
-/// `Stale: <path>` line per path of `stale`, then per string of `answer["staleFiles"]`, each path once
-/// (`stale_block`); then the `Folder:` line when the answer carries `folderRevision` (`folder_line`); then one
-/// `Index: <revision> write <writes>` line per entry of `answer["indexState"]`, top layer first
-/// (`index_state_line`). Each line ends "\n"; empty when the answer has none of them.
 pub(crate) fn xiu_state_lines(stale: &[String], answer: &Value) -> String {
     let named = answer["staleFiles"].as_array().into_iter().flatten().filter_map(Value::as_str);
     let mut paths: Vec<String> = Vec::new();
@@ -19,8 +14,6 @@ pub(crate) fn xiu_state_lines(stale: &[String], answer: &Value) -> String {
             paths.push(path.to_string());
         }
     }
-    // `index_state_line` reads a layer's revision and write count alone, so the layer is named by its folder and
-    // counted complete.
     let states: Vec<LayerState> = answer["indexState"]
         .as_array()
         .into_iter()
@@ -30,6 +23,7 @@ pub(crate) fn xiu_state_lines(stale: &[String], answer: &Value) -> String {
             recorded_revision: state["revision"].as_str().map(String::from),
             writes: state["writes"].as_u64().unwrap_or_default(),
             completion: IndexCompletion::Complete,
+            origin: None,
         })
         .collect();
     let index = index_state_line(&states);

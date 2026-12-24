@@ -10,7 +10,13 @@ fn state() -> Vec<LayerState> {
 }
 
 fn states(completion: IndexCompletion) -> Vec<LayerState> {
-    vec![LayerState { layer: LayerId::new("/repo/.ccting/ccting.db"), recorded_revision: Some("rev".into()), writes: 2, completion }]
+    vec![LayerState {
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
+        recorded_revision: Some("rev".into()),
+        writes: 2,
+        completion,
+        origin: None,
+    }]
 }
 
 fn write(read: StateRead<Result<GrepResult, GrepError>>, stale: &[String], waiting: usize, json: bool, partial: bool) -> (i32, String, String) {
