@@ -13,7 +13,7 @@ pub(super) fn plan_rebuild_entries(
     folder_type: FileType,
     report: &mut RemovalReport,
 ) -> Result<Vec<PlannedEntry>, RemovalFailure> {
-    let foreign = ForeignStores::in_folder(folder, false)?;
+    let foreign = ForeignStores::in_folder(folder, true)?;
     let kept_before = report.kept.len();
     let mut planned = Vec::new();
     for (entry, file_type) in whole_listing(folder)? {
