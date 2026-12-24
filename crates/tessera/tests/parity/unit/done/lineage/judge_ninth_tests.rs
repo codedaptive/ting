@@ -48,6 +48,7 @@ fn zut_judge_ninth() {
             steps: vec![],
             guidance: vec![],
             ninth: pairs([("after.tsv", after), ("before.tsv", LISTING), ("builder.log", log)]),
+            parent_moves: vec![],
         };
         let got = judge_ninth(&run);
         let answers: Vec<&str> = got.iter().map(|v| v.answer.as_str()).collect();
@@ -68,6 +69,7 @@ fn zut_judge_ninth() {
         steps: vec![],
         guidance: vec![],
         ninth: vec![("before.tsv".to_owned(), LISTING.to_owned())],
+        parent_moves: vec![],
     };
     let got = judge_ninth(&broke_at_ninth);
     assert!(got.is_empty(), "{got:#?}");

@@ -30,6 +30,7 @@ fn zut_judge_broke() {
             steps: vec![],
             guidance: vec![],
             ninth: vec![],
+            parent_moves: vec![],
         };
         let verdicts = judge_broke(&run);
         let got: Vec<RuleOutcome> = verdicts.iter().map(|v| v.outcome.clone()).collect();

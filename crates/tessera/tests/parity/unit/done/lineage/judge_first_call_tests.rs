@@ -125,6 +125,7 @@ fn zut_judge_first_call() {
             steps: vec![],
             guidance: vec![],
             ninth: vec![],
+            parent_moves: vec![],
         };
         let verdicts = judge_first_call(&run);
         let got: Vec<(&str, RuleOutcome, &str)> =
