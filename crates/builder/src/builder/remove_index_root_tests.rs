@@ -164,21 +164,19 @@ mod integration {
                     }
                     "stopping-without-hold" | "ours-without-hold" => {
                         let open = (name == "ours-without-hold").then(|| {
-                            crate::folder::LiveHandle::open(&database_path(&root), "a layer catch-up read")
+                            crate::folder::LiveHandle::open(&database_path(&root), "a sibling's seed checkpoint")
                         });
                         let answer = remove_index_root(&shared, &key_root, None);
+                        let writer = read_writer_lock_in(&root, None, WRITER_LOCK_FILE).map(|w| w.pid);
                         if name == "stopping-without-hold" {
                             assert_eq!(answer, Err(WatchSyncError::Failed("the index builder is stopping".into())), "{name}");
+                            assert_ne!(writer, Some(std::process::id()), "{name}: writer lock remains with nothing holding it");
                         } else {
                             assert!(matches!(&answer, Err(WatchSyncError::LockUnavailable(m))
-                                if m.contains("a layer catch-up read")), "{name}: {answer:?}");
+                                if m.contains("a sibling's seed checkpoint")), "{name}: {answer:?}");
+                            assert_eq!(writer, Some(std::process::id()), "{name}: the live checkpoint's writer lock was taken from it");
                         }
                         assert!(database_path(&root).exists(), "{name}: store removed");
-                        assert_ne!(
-                            read_writer_lock_in(&root, None, WRITER_LOCK_FILE).map(|w| w.pid),
-                            Some(std::process::id()),
-                            "{name}: writer lock remains without a hold"
-                        );
                         assert!(!shared.lock().holds.contains_key(&key), "{name}: hold remains");
                         drop(open);
                     }
