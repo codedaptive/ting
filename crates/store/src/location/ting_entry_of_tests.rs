@@ -35,7 +35,7 @@ fn ting_entry_of_cases() {
         ("rebuild.pid.9.5.2.tmp", Some(TingEntry::File)),
         ("writer.pid.takeover.123.1735000000000000000.0.tmp", Some(TingEntry::File)),
         ("rebuild.pid.takeover.9.5.2.tmp", Some(TingEntry::File)),
-        ("rebuild", None),
+        ("rebuild", Some(TingEntry::ScratchFolder)),
         ("ccting-own-3.db", None),
         ("notes.txt", None),
         ("ccting.db.bak", None),

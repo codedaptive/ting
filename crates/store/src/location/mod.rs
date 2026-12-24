@@ -54,8 +54,11 @@ mod kept_entry;
 mod kept_reason;
 mod lock_takeover_suffix;
 mod lock_temp_suffix;
+mod plan_rebuild_entries;
 mod plan_removal;
 mod planned_entry;
+mod rebuild_entry_of;
+mod rebuild_folder;
 mod rebuild_lock_file;
 mod removal_failure;
 mod removal_failure_at;
@@ -73,9 +76,11 @@ mod seed_staged_search_path;
 mod seed_staging_name;
 mod sqlite_header_verdict;
 mod sqlite_side_suffixes;
+mod ting_db_name;
 mod ting_entry;
 mod ting_entry_of;
 mod whole_listing;
+mod without_side_suffix;
 mod writer_lock_file;
 pub use admit_error::AdmitError;
 pub use admit_existing::admit_existing;
@@ -115,6 +120,8 @@ pub use kept_entry::KeptEntry;
 pub use kept_reason::KeptReason;
 pub use lock_takeover_suffix::LOCK_TAKEOVER_SUFFIX;
 pub use lock_temp_suffix::lock_temp_suffix;
+pub use rebuild_entry_of::rebuild_entry_of;
+pub use rebuild_folder::REBUILD_FOLDER;
 pub use rebuild_lock_file::REBUILD_LOCK_FILE;
 pub use removal_failure::RemovalFailure;
 pub use removal_report::RemovalReport;
@@ -193,6 +200,8 @@ mod sidecar_path_tests;
 mod subproject_scan_options_default_tests;
 #[cfg(test)]
 mod lock_temp_suffix_tests;
+#[cfg(test)]
+mod rebuild_entry_of_tests;
 #[cfg(test)]
 mod search_base_path_tests;
 #[cfg(test)]
