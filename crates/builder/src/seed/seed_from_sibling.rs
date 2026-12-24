@@ -2,7 +2,7 @@ use std::io::ErrorKind;
 use std::path::Path;
 
 use host_lock::writer::WRITER_LOCK_FILE;
-use store::location::{database_path_in, index_dir_in, is_initialized_in};
+use ::store::location::{database_path_in, index_dir_in, is_initialized_in, seed_staging_name};
 use store::Store;
 
 use super::clean_up_seed_files::clean_up_seed_files;
@@ -14,7 +14,7 @@ use super::remove_staged::remove_staged;
 use super::seed_files::SeedFiles;
 use super::take_writer_lock::try_writer_lock_once;
 use super::write_target_gitignore::write_target_gitignore;
-use super::{nonce_hex, staging_name, SeedError, SeedResult};
+use super::{nonce_hex, SeedError, SeedResult};
 use crate::folder::{index_folder, release_writer_lock_in};
 
 pub fn seed_from_sibling(
@@ -52,7 +52,7 @@ pub(crate) fn seed_until_cancelled(
     };
     let mut files = SeedFiles {
         target: target.to_path_buf(),
-        staged: dir.join(staging_name(std::process::id(), &tag)),
+        staged: dir.join(seed_staging_name(std::process::id(), &tag)),
         db: database_path_in(target, data_folder),
         dir,
         gitignore: None,
