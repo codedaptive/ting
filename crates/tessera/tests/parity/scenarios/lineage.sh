@@ -20,7 +20,7 @@ set -f
 old_ifs=$IFS; IFS=,; set -- $selection; IFS=$old_ifs
 case "$selection" in ,*|*,|*,,*) echo "lineage: empty item in $selection" >&2; exit 2 ;; esac
 for item do
-  case "$item" in moot:*|ting:*) ;; *) echo "lineage: unknown corpus in $item" >&2; exit 2 ;; esac
+  case "$item" in moot:*|ting:*|large:*) ;; *) echo "lineage: unknown corpus in $item" >&2; exit 2 ;; esac
   awk -v shape="${item#*:}" '!/^#/ && $1 == shape {found=1} END {exit !found}' "$shapes" || {
     echo "lineage: unknown shape in $item" >&2; exit 2; }
 done

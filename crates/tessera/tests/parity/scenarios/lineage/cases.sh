@@ -53,7 +53,7 @@ sparse_set() {
   for dir in "$deep" "$expected"; do git -C "$dir" sparse-checkout add "$wide" || broke 'widen'; done
   git -C "$deep" ls-files -- "$wide" >"$PARITY_HOME/tracked" || broke 'ls-files'
   while IFS= read -r file; do
-    case "$file" in *.rs|*.swift) ;; *) continue ;; esac
+    case "$file" in "$narrow"/*) continue ;; *.rs|*.swift) ;; *) continue ;; esac
     sym=$(awk 'match($0, /(func|fn) [A-Za-z_][A-Za-z0-9_]*/) {
       s=substr($0,RSTART,RLENGTH); sub(/^(func|fn) /,"",s); print s; exit
     }' "$deep/$file")
