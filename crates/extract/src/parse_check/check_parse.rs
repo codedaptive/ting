@@ -24,7 +24,6 @@ fn syntax_errors(tree: &Tree, text: &str, layer: &PositionLayer) -> Vec<ParseErr
         ParseError { line: row as u32 + 1, col, message }
     };
     let mut errors = Vec::new();
-    let mut innermost = Vec::new();
     let mut cursor = tree.walk();
     loop {
         let node = cursor.node();
@@ -32,20 +31,14 @@ fn syntax_errors(tree: &Tree, text: &str, layer: &PositionLayer) -> Vec<ParseErr
             errors.push(error_at(node, "syntax error".to_string()));
         } else if node.is_missing() {
             errors.push(error_at(node, format!("missing \"{}\"", node.kind())));
+        } else if node.has_error() && !node.children(&mut node.walk()).any(|child| child.has_error()) {
+            errors.push(error_at(node, "syntax error".to_string()));
         }
-        if node.has_error() {
-            if !node.children(&mut node.walk()).any(|child| child.has_error()) {
-                innermost.push(node);
-            }
-            if cursor.goto_first_child() {
-                continue;
-            }
+        if node.has_error() && cursor.goto_first_child() {
+            continue;
         }
         while !cursor.goto_next_sibling() {
             if !cursor.goto_parent() {
-                if errors.is_empty() {
-                    return innermost.into_iter().map(|node| error_at(node, "syntax error".to_string())).collect();
-                }
                 return errors;
             }
         }
