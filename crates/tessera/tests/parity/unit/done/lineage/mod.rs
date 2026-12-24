@@ -1,7 +1,9 @@
 mod compare_hits_tests;
 mod exit_code_tests;
 mod expected_difference_tests;
+mod graph_job_lines_tests;
 mod index_state_layers_tests;
+mod index_state_pins_tests;
 mod judge_broke_tests;
 mod judge_depth_tests;
 mod judge_first_call_tests;
@@ -9,6 +11,7 @@ mod judge_guidance_tests;
 mod judge_lineage_run_tests;
 mod judge_ninth_tests;
 mod judge_parent_link_tests;
+mod judge_parent_moves_tests;
 mod judge_step_tests;
 mod lineage_run_fact_tests;
 mod listing_change_tests;

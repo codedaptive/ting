@@ -28,7 +28,14 @@ fn without_first_calls(verdicts: Vec<RuleVerdict>) -> Vec<RuleVerdict> {
 
 #[test]
 fn zut_judge_lineage_run() {
-    let mut run = LineageRun { name: "r".into(), facts: vec![], steps: vec![], guidance: vec![], ninth: vec![] };
+    let mut run = LineageRun {
+        name: "r".into(),
+        facts: vec![],
+        steps: vec![],
+        guidance: vec![],
+        ninth: vec![],
+        parent_moves: vec![],
+    };
     let empty = judge_lineage_run(&run, "");
     assert_eq!(empty.len(), 1);
     assert_eq!(empty[0].outcome, Fail("no answers".into()));
@@ -73,13 +80,13 @@ fn zut_judge_lineage_run() {
     run.guidance.clear();
     run.facts = vec![("shape_levels".into(), "9".into()), ("branches".into(), "lineage-develop lineage-zone".into())];
     let missing = without_first_calls(judge_lineage_run(&run, ""));
-    assert_eq!(missing.len(), 18, "{missing:#?}");
+    assert_eq!(missing.len(), 19, "{missing:#?}");
     let answers: Vec<_> = missing.iter().filter(|v| v.answer.starts_with("r/guidance/")).collect();
     assert_eq!(answers.len(), 7, "{missing:#?}");
     assert!(answers.iter().all(|v| v.rule == 81 && v.outcome == Fail("no answer".into())));
     run.facts.truncate(1);
     let unbranched = without_first_calls(judge_lineage_run(&run, ""));
-    assert_eq!(unbranched.len(), 19, "{unbranched:#?}");
+    assert_eq!(unbranched.len(), 20, "{unbranched:#?}");
     assert!(unbranched.iter().any(|v| v.answer == "r/run" && v.outcome == Fail("missing branches".into())));
 
     let names = ["develop", "l1", "l2", "l3", "l4", "l5", "l6", "l7", "request"];
@@ -101,15 +108,17 @@ fn zut_judge_lineage_run() {
         steps: vec![],
         guidance: commands.map(|command| (command.to_owned(), "--- exit 0 ---\n".to_owned())).into(),
         ninth: pairs(&[("after.tsv", listing), ("before.tsv", listing), ("builder.log", "")]),
+        parent_moves: vec![],
     };
     let judged = judge_lineage_run(&ninth, "");
-    assert_eq!(judged.len(), 54, "{judged:#?}");
+    assert_eq!(judged.len(), 55, "{judged:#?}");
     for (prefix, count, all_pass) in [
         ("r/guidance/", 7, false),
         ("r/depth/level-", 8, true),
         ("r/parent/level-", 8, true),
         ("r/ninth/", 3, true),
         ("r/first-call/level-", 28, true),
+        ("r/parent-moves", 1, false),
     ] {
         let rows: Vec<_> = judged.iter().filter(|v| v.answer.starts_with(prefix)).collect();
         assert_eq!(rows.len(), count, "{prefix}");
@@ -126,6 +135,7 @@ fn zut_judge_lineage_run() {
         steps: vec![],
         guidance: vec![],
         ninth: vec![],
+        parent_moves: vec![],
     };
     let not_ready = judge_lineage_run(&sparse, "");
     assert_eq!(not_ready.len(), 1, "{not_ready:#?}");
@@ -142,7 +152,8 @@ fn zut_judge_lineage_run() {
         facts.extend((1..=stage).map(|n| (format!("depth_level_{n}"), n.to_string())));
         facts.extend((2..=stage + 1).map(|n| (format!("parent_level_{n}"), format!("lineage-{}", names[n - 2]))));
         facts.extend(first_calls(1..stage.min(8)));
-        let run = LineageRun { name: "r".into(), facts, steps: vec![], guidance: vec![], ninth };
+        let run =
+            LineageRun { name: "r".into(), facts, steps: vec![], guidance: vec![], ninth, parent_moves: vec![] };
         let judged = judge_lineage_run(&run, "");
         assert_eq!(judged.len(), total, "{case}: {judged:#?}");
         assert_eq!(judged[0].answer, "r/run", "{case}");
@@ -155,4 +166,19 @@ fn zut_judge_lineage_run() {
             "{case}: {judged:#?}"
         );
     }
+
+    let moved = LineageRun {
+        name: "r".into(),
+        facts: pairs(&[("shape_levels", "4"), ("parent_moves_commit", "abc123")]),
+        steps: vec![],
+        guidance: vec![],
+        ninth: vec![],
+        parent_moves: vec![],
+    };
+    let answers: Vec<String> = judge_lineage_run(&moved, "")
+        .into_iter()
+        .map(|v| v.answer)
+        .filter(|answer| answer.starts_with("r/parent-moves"))
+        .collect();
+    assert_eq!(answers, ["r/parent-moves/pins", "r/parent-moves/not-seen", "r/parent-moves/builder-log"]);
 }
