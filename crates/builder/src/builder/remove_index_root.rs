@@ -4,11 +4,13 @@ use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::queue_open::queue_open;
 use super::queued_place_of::queued_place_of;
-use super::remove_claimed_index::remove_claimed_index;
+use super::remove_claimed_index::{remove_claimed_index, UNINIT_MODE};
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{QueuePlace, RemoveAnswer, REBUILD_IN_PROGRESS_MESSAGE};
-use crate::folder::{index_folder, is_rebuild_in_progress_in, live_holders, release_writer_lock_in, TingRemoval};
+use crate::folder::{
+    index_folder, is_rebuild_in_progress_in, live_holders, read_writer_lock_in, release_writer_lock_in, TingRemoval,
+};
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::shared::git::canonical_path;
 use ::store::location::{database_path_in, index_dir_in, KeptReason};
@@ -84,7 +86,10 @@ fn end_claim(state: &mut ServiceState, key: &HoldKey, removed: bool) -> Result<(
         .get(key)
         .is_some_and(|hold| !hold.closed && matches!(hold.phase, HoldPhase::Held | HoldPhase::Opening));
     let (root, folder) = (Path::new(&key.root), key.folder.as_deref());
-    if !hold_stands && live_holders(&database_path_in(root, index_folder(folder).as_deref())).is_empty() {
+    let taken_by_uninit =
+        || read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|writer| writer.mode == UNINIT_MODE);
+    let in_use = || !live_holders(&database_path_in(root, index_folder(folder).as_deref())).is_empty();
+    if !hold_stands && (taken_by_uninit() || !in_use()) {
         release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
     }
     retaken

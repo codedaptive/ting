@@ -16,7 +16,7 @@ use ::host_lock::writer::{writer_lock_held_message, WriterAcquire, REBUILD_LOCK_
 use ::store::location::{database_path_in, is_foreign_store_file, remove_empty_index_dir_in, DiskEntryRemoval};
 use ::watch_sync::WatchSyncError;
 
-const UNINIT_MODE: &str = "uninit";
+pub(super) const UNINIT_MODE: &str = "uninit";
 
 struct RemovalLocks<'a> {
     root: &'a Path,
