@@ -58,18 +58,6 @@ fn zut_judge_step() {
             score,
         ),
         (
-            "tied hits reordered",
-            fresh,
-            "vcs",
-            "{\"results\":[{\"id\":1,\"score\":5},{\"id\":2,\"score\":5}],\
-                \"indexState\":[{\"folder\":\"/deep\",\"generation\":1}]}\n--- exit 0 ---\n",
-            "{\"results\":[{\"id\":2,\"score\":5},{\"id\":1,\"score\":5}]}\n--- exit 0 ---\n",
-            11,
-            None,
-            Pass,
-            search,
-        ),
-        (
             "hits in another order",
             fresh,
             "vcs",

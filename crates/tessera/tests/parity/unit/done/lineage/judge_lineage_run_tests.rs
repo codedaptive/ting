@@ -36,7 +36,7 @@ fn zut_judge_lineage_run() {
     assert_eq!(steps[0].outcome, Pass);
     run.facts.push(("edited edit/add".into(), "parity-lineage/Level0.swift".into()));
     run.steps[0].1 =
-        format!("/deep/old\nStale: parity-lineage/Level0.swift\nMay be missing edges: stale\n{layers}--- exit 0 ---\n");
+        format!("/deep/old\nMay be missing edges: stale\nStale: parity-lineage/Level0.swift\n{layers}--- exit 0 ---\n");
     let stale = judge_lineage_run(&run, "");
     assert_eq!(stale.len(), 1);
     assert_eq!(stale[0].outcome, Pass);

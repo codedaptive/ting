@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use crate::done::freshness::split_raw;
 use crate::done::overlay::{normalise_answer, strip_index_state};
 use crate::done::{RuleOutcome, RuleVerdict};
 
@@ -66,11 +67,11 @@ fn compare_content(ting: &str, expected: &str, facts: &StepFacts) -> (RuleOutcom
 
 fn content(raw: &str) -> String {
     let stripped = strip_index_state(raw);
-    let (stdout, trailer) = super::split_trailer(&stripped);
-    if trailer.is_empty() {
-        return stripped;
-    }
-    let Ok(Value::Object(mut object)) = serde_json::from_str(stdout) else { return stripped };
+    let Some(code) = exit_code(&stripped) else { return stripped };
+    let parts = split_raw(&stripped);
+    let Ok(Value::Object(mut object)) = serde_json::from_str(&parts.stdout.join("\n")) else { return stripped };
     object.remove("saved");
-    format!("{:#}{trailer}", Value::Object(object))
+    let stderr =
+        if parts.stderr.is_empty() { String::new() } else { format!("--- stderr ---\n{}\n", parts.stderr.join("\n")) };
+    format!("{:#}\n{stderr}--- exit {code} ---\n", Value::Object(object))
 }

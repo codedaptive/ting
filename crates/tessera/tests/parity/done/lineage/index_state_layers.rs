@@ -1,12 +1,13 @@
 use serde_json::Value;
 
-use super::split_trailer;
+use crate::done::freshness::{split_raw, text_state};
 
 pub fn index_state_layers(raw: &str, levels: usize) -> Result<(), String> {
-    match serde_json::from_str::<Value>(split_trailer(raw).0) {
+    let parts = split_raw(raw);
+    match serde_json::from_str::<Value>(&parts.stdout.join("\n")) {
         Ok(answer) if answer.is_object() => json_layers(&answer, levels),
         _ => {
-            let n = raw.lines().filter(|line| is_index_line(line)).count();
+            let n = text_state(&parts)?.layers.len();
             if n == levels { Ok(()) } else { Err(format!("{n} Index lines, want {levels}")) }
         }
     }
@@ -25,10 +26,4 @@ fn json_layers(answer: &Value, levels: usize) -> Result<(), String> {
         Some(at) => Err(format!("indexState entry {} is an own layer, want only the first", at + 2)),
         None => Ok(()),
     }
-}
-
-fn is_index_line(line: &str) -> bool {
-    line.strip_prefix("Index: ").and_then(|rest| rest.rsplit_once(" write ")).is_some_and(|(revision, write)| {
-        !revision.is_empty() && !write.is_empty() && write.bytes().all(|b| b.is_ascii_digit())
-    })
 }

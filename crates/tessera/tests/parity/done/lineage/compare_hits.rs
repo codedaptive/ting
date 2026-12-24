@@ -1,7 +1,10 @@
 use serde_json::Value;
 use std::fmt::Write;
 
+use crate::done::freshness::split_raw;
 use crate::done::RuleOutcome;
+
+use super::exit_code;
 
 struct Hit {
     name: String,
@@ -9,9 +12,11 @@ struct Hit {
     score: Value,
 }
 
-fn parse(answer: &str) -> Option<(&str, String, Vec<Hit>)> {
-    let (stdout, trailer) = super::split_trailer(answer);
-    let mut object: Value = serde_json::from_str(stdout).ok()?;
+type Trailer = (Vec<String>, Option<String>);
+
+fn parse(answer: &str) -> Option<(Trailer, String, Vec<Hit>)> {
+    let raw = split_raw(answer);
+    let mut object: Value = serde_json::from_str(&raw.stdout.join("\n")).ok()?;
     let Value::Array(results) = object.get_mut("results")?.take() else {
         return None;
     };
@@ -25,7 +30,7 @@ fn parse(answer: &str) -> Option<(&str, String, Vec<Hit>)> {
             score,
         });
     }
-    Some((trailer, serde_json::to_string(&object).ok()?, hits))
+    Some(((raw.stderr, exit_code(answer).map(str::to_owned)), serde_json::to_string(&object).ok()?, hits))
 }
 
 fn order_differs(ting: &[Hit], expected: &[Hit], positions: &[usize]) -> bool {
