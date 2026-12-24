@@ -8,7 +8,7 @@ use std::sync::{mpsc, Arc, Mutex};
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 
-use ::builder::{EnsureOutcome, InitAnswer};
+use ::builder::{EnsureOutcome, InitAnswer, RemoveAnswer};
 use ::builder_process::BuilderClient;
 use ::store::location::{DEFAULT_INDEX_DIR, GITIGNORE_CONTENT};
 use ::store::{location::database_path, Store};
@@ -324,10 +324,44 @@ fn zit_remove_index_under_a_held_root_releases_it_and_removes_the_index() {
     let pid = client.pid().unwrap();
     assert_eq!(writer_pid(&repo), Some(pid));
 
-    assert!(client.remove_index(&root).unwrap());
+    assert_eq!(client.remove_index(&root).unwrap(), RemoveAnswer { removed: true, kept: vec![] });
     assert!(!repo.join(DEFAULT_INDEX_DIR).exists());
     assert_ne!(writer_pid(&repo), Some(pid));
     assert!(matches!(client.sync_result(&root), Err(WatchSyncError::NotHeld(_))));
+}
+
+#[test]
+fn zit_remove_index_keeps_and_names_foreign_entries() {
+    let mut failed = Vec::new();
+    for name in ["keep.txt", "rebuild/stray.txt"] {
+        let result = std::panic::catch_unwind(|| {
+            let tree = temp_tree("builder-remove-index-foreign");
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            index(&repo);
+            let folder = repo.join(DEFAULT_INDEX_DIR);
+            write(&folder, name, "foreign bytes");
+            let root = repo.to_string_lossy().into_owned();
+            let guard = client(&tree.root.join("state"));
+            let client = guard.client.as_ref().unwrap();
+
+            assert_eq!(
+                client.remove_index(&root).unwrap(),
+                RemoveAnswer { removed: true, kept: vec![name.to_string()] },
+                "{name}"
+            );
+            assert_eq!(std::fs::read(folder.join(name)).unwrap(), b"foreign bytes", "{name}");
+            assert!(!database_path(&repo).exists(), "{name}");
+            assert!(folder.is_dir(), "{name}");
+            if name.starts_with("rebuild/") {
+                assert!(folder.join("rebuild").is_dir(), "{name}");
+            }
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
 
 const ALT: Option<&str> = Some("cg-alt");
