@@ -172,7 +172,7 @@ fn done_16_sh_run_shape_records_a_level_not_ready() {
     let text = fs::read_to_string(shape.answer.join("facts.tsv")).unwrap_or_else(|error| panic!("facts.tsv: {error}; {diag}"));
     let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
     let seconds = facts.get("not_ready").and_then(|value| value.strip_prefix("level_2 ")).unwrap_or("");
-    assert!(!seconds.is_empty() && seconds.bytes().all(|b| b.is_ascii_digit()), "not_ready: {text}");
+    assert!(seconds.parse::<u64>().is_ok_and(|waited| waited >= 1), "not_ready: {text}");
     let broke = facts.get("broke").copied().unwrap_or("");
     assert!(broke.starts_with("level_2: not ready after 1 seconds"), "broke: {text}");
     for (key, value) in [
