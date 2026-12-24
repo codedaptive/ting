@@ -10,7 +10,16 @@ use ::shared::ReferenceKind;
 use ::shared::UnresolvedReference;
 use crate::database::Store;
 use crate::database::StoreBatch;
+use crate::schema::store_schema;
+use crate::schema::LAYER_KIND_KEY;
+use crate::schema::LAYER_KIND_OVERLAY;
 use crate::test_dir::TestDir;
+use persistence_kit::BackendConfiguration;
+use persistence_kit::EstateConfiguration;
+use persistence_kit::RowKey;
+use persistence_kit::SqliteStorage;
+use persistence_kit::Storage;
+use std::path::Path;
 
 /// A writer store at `<fresh folder>/.ccting/ccting.db`. Keep the folder alive as long as the store.
 pub(super) fn writer(label: &str) -> (TestDir, Store) {
@@ -116,4 +125,23 @@ pub(super) fn seeded(label: &str) -> (TestDir, Store) {
     };
     store.write_batch(&batch).expect("seed");
     (dir, store)
+}
+
+pub(super) fn older_overlay(path: &Path) -> SqliteStorage {
+    let kit = SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), BackendConfiguration::Sqlite {
+        path: path.to_str().unwrap().to_string(),
+        busy_timeout_secs: 1.0,
+    }))
+    .unwrap();
+    let mut schema = store_schema();
+    schema.version = 4;
+    schema.tables.iter_mut().find(|table| table.name == "nodes").unwrap().columns.retain(|column| column.name != "row_id");
+    schema.indices.retain(|index| index.name != "idx_nodes_row_id");
+    schema.tables.retain(|table| table.name != "name_segment_vocab");
+    kit.open(&schema).unwrap();
+    rusqlite::Connection::open(path)
+        .unwrap()
+        .execute("INSERT INTO project_metadata (key,value,updated_at) VALUES (?1,?2,1)", [LAYER_KIND_KEY, LAYER_KIND_OVERLAY])
+        .unwrap();
+    kit
 }

@@ -3,6 +3,7 @@
 //! other Kit constructor failures are unreadable, except retryable contention; a rollback-mode store opens.
 
 mod integration {
+    use crate::database::test_store::older_overlay;
     use crate::database::test_store::reference;
     use crate::database::test_store::seeded;
     use crate::database::Store;
@@ -51,23 +52,12 @@ mod integration {
 
     #[test]
     fn zit_an_older_overlay_needs_its_base() {
-        use crate::schema::{store_schema, LAYER_KIND_KEY, LAYER_KIND_OVERLAY, STORE_KIT_ID};
-        use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
+        use crate::schema::STORE_KIT_ID;
+        use persistence_kit::Storage;
 
         let dir = TestDir::new("reader-old-overlay");
         let path = dir.join("overlay.db");
-        let kit = SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), BackendConfiguration::Sqlite {
-            path: path.to_str().unwrap().to_string(), busy_timeout_secs: 1.0,
-        })).unwrap();
-        let mut schema = store_schema();
-        schema.version = 4;
-        schema.tables.iter_mut().find(|table| table.name == "nodes").unwrap().columns.retain(|column| column.name != "row_id");
-        schema.indices.retain(|index| index.name != "idx_nodes_row_id");
-        schema.tables.retain(|table| table.name != "name_segment_vocab");
-        kit.open(&schema).unwrap();
-        let raw = rusqlite::Connection::open(&path).unwrap();
-        raw.execute("INSERT INTO project_metadata (key,value,updated_at) VALUES (?1,?2,1)", [LAYER_KIND_KEY, LAYER_KIND_OVERLAY]).unwrap();
-        drop(raw);
+        let kit = older_overlay(&path);
 
         let error = Store::open_reader(&path).err().expect("older overlay is refused");
         assert_eq!(kit.current_schema_version_for(STORE_KIT_ID).unwrap(), 4);
