@@ -278,7 +278,7 @@ fn open_graph_reader() {
         }
         std::fs::rename(&prepared, &path).unwrap();
         let expected = Some(RecordedIdentity::Graph { identity: id.clone(), fields: f });
-        let main = Some(LayerOrigin::Graph { branch: Some("main".into()), identity: id.clone() });
+        let main = Some(LayerOrigin::Graph { branch: "main".into(), identity: id.clone() });
         let states = if overlay {
             let base = Store::open_reader(&dir.index()).unwrap();
             let base: std::sync::Arc<dyn store::OverlayBase> = std::sync::Arc::new(base);
