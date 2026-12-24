@@ -1,7 +1,8 @@
 use std::fs;
 use std::path::Path;
 
-const DATA: [&str; 7] = [
+const DATA: [&str; 8] = [
+    "cli_only.tsv",
     "jin.toml",
     "harness.conf",
     "queries.tsv",
