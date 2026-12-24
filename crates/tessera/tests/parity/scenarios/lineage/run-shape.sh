@@ -197,12 +197,10 @@ run() {
   fact "$facts" branches "$(printf 'lineage-%s ' "$@")"
   version=$("$TESSERA_BIN" version) || broke 'version'
   fact "$facts" ting_version "$(printf '%s\n' "$version" | head -n 1)"
-  if [ "$corpus" = ting ]; then
-    stage=prepare_cache; since=$(date +%s)
-    sh "$PARITY_DIR/bin/prepare-corpus.sh" ting || {
-      rc=$?; [ "$rc" != 2 ] || exit 2; broke "exit $rc"; }
-    fact "$facts" seconds_prepare_cache "$(( $(date +%s) - since ))"
-  fi
+  stage=prepare_cache; since=$(date +%s)
+  sh "$PARITY_DIR/bin/prepare-corpus.sh" "$corpus" || {
+    rc=$?; [ "$rc" != 2 ] || exit 2; broke "exit $rc"; }
+  fact "$facts" seconds_prepare_cache "$(( $(date +%s) - since ))"
   time_stage clone make_clone
   time_stage develop_index tool index "$clone"
   read_depth 1 "$clone"
