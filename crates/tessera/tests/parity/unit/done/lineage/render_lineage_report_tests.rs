@@ -156,7 +156,15 @@ fn zut_render_lineage_report() {
                  | level | branch | parent link | depth | first call |\n|---|---|---|---|---|\n\
                  | 1 | lineage-develop | - | 1 (shape 1) | - |\n",
             ],
-            "INCOMPLETE: no run of ting-plain-8, ting-plain-9",
+            "INCOMPLETE: no run of moot-plain-4, moot-plain-8, moot-plain-9, ting-plain-8, ting-plain-9",
+        ),
+        (
+            "large runs alone never stand in for moot and ting",
+            "plain",
+            &large[1..],
+            with("sparse-4", Fail("x".into())),
+            vec!["## large-plain-8\n", "## large-plain-9\n"],
+            "INCOMPLETE: no run of moot-plain-4, moot-plain-8, moot-plain-9, ting-plain-4, ting-plain-8, ting-plain-9",
         ),
         (
             "parent moves line",
