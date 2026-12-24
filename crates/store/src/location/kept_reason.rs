@@ -3,5 +3,6 @@ pub enum KeptReason {
     Foreign,
     EditedGitignore,
     Link,
+    Lock,
     KeyHeld,
 }

@@ -6,6 +6,6 @@ use super::{KeptEntry, RemovalFailure};
 pub struct RemovalReport {
     pub kept: Vec<KeptEntry>,
     pub unlinked: Vec<PathBuf>,
-    pub left: Vec<PathBuf>,
+    pub not_removed: Vec<PathBuf>,
     pub failure: Option<RemovalFailure>,
 }

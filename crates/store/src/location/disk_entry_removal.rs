@@ -1,11 +1,11 @@
 use std::io;
 use std::path::Path;
 
-use super::EntryRemover;
+use super::EntryRemoval;
 
-pub struct FsEntryRemover;
+pub struct DiskEntryRemoval;
 
-impl EntryRemover for FsEntryRemover {
+impl EntryRemoval for DiskEntryRemoval {
     fn remove_file(&self, path: &Path) -> io::Result<()> {
         std::fs::remove_file(path)
     }
