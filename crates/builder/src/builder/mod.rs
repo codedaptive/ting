@@ -269,6 +269,8 @@ mod remove_claimed_index;
 mod remove_index_root;
 #[cfg(test)]
 mod remove_index_root_tests;
+#[cfg(test)]
+mod open_index_refusal_tests;
 mod ready_root;
 mod root_initialized;
 mod root_key;

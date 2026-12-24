@@ -63,6 +63,12 @@ mod integration {
                             Some(std::process::id()),
                             "{name}: writer lock changed"
                         );
+                        {
+                            let state = shared.lock();
+                            let hold = state.holds.get(&key).expect("live-handle: hold must remain");
+                            assert_eq!(hold.phase, HoldPhase::Held, "{name}: hold phase changed");
+                            assert!(hold.store.is_some(), "{name}: held store was dropped");
+                        }
                         drop(usage);
                     }
                     "untracked-handle" => {
@@ -76,6 +82,15 @@ mod integration {
                             Some(std::process::id()),
                             "{name}: writer lock changed"
                         );
+                        {
+                            let state = shared.lock();
+                            let hold = state.holds.get(&key).expect("untracked-handle: hold must be retaken");
+                            assert_eq!(hold.phase, HoldPhase::Opening, "{name}: hold is not opening");
+                            assert!(
+                                state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == key.root),
+                                "{name}: open not queued"
+                            );
+                        }
                         drop(untracked);
                     }
                     "closing-hold" => {
