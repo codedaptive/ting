@@ -18,7 +18,13 @@ fn zit_index_state_depth_mjs() {
         ("missing file", None, true, 1, ""),
         ("no argument", None, false, 2, ""),
     ];
-    for (name, contents, pass_file, code, stdout) in cases {
+    let rooted = [
+        ("initialized at the root", r#"{"initialized":true,"projectPath":"/r","indexState":[{"folder":"/r","revision":"a1"},{"folder":"/r/a","revision":"b2"}]}"#, "/r", 0, "2\n", ""),
+        ("not initialized", r#"{"initialized":false,"version":"1.1.4","projectPath":"/r","indexPath":"/r/.ccting","lastIndexed":null}"#, "/r", 1, "", "initialized false"),
+        ("another project", r#"{"initialized":true,"projectPath":"/other","indexState":[{"folder":"/other","revision":"a1"}]}"#, "/r", 1, "", "projectPath /other"),
+        ("three arguments", r#"{"initialized":true,"projectPath":"/r","indexState":[]}"#, "/r /r", 2, "", ""),
+    ];
+    let run = |contents: Option<&str>, pass_file: bool, extra: &str| {
         let dir = TestDir::new("index-state-depth");
         if let Some(contents) = contents {
             dir.write("status.json", contents);
@@ -28,11 +34,21 @@ fn zit_index_state_depth_mjs() {
         if pass_file {
             command.arg(dir.path.join("status.json"));
         }
-        let output = command.output().unwrap();
+        command.args(extra.split_whitespace()).output().unwrap()
+    };
+    for (name, contents, pass_file, code, stdout) in cases {
+        let output = run(contents, pass_file, "");
         assert_eq!(output.status.code(), Some(code), "{name}: {}", String::from_utf8_lossy(&output.stderr));
         assert_eq!(output.stdout, stdout.as_bytes(), "{name}");
         if code == 1 {
             assert!(!output.stderr.is_empty(), "{name}");
         }
+    }
+    for (name, contents, extra, code, stdout, why) in rooted {
+        let output = run(Some(contents), true, extra);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(code), "{name}: {stderr}");
+        assert_eq!(output.stdout, stdout.as_bytes(), "{name}");
+        assert!(stderr.contains(why), "{name}: {stderr}");
     }
 }

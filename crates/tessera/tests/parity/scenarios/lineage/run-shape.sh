@@ -78,13 +78,20 @@ attach_level() {
 }
 
 ready() {
-  tool cli "$deep" query "parityLineage$1" -j
-  [ "$?" != 75 ]
+  mkdir -p "$out/depth" || broke 'depth folder'
+  capture "$out/depth/ready-level-$1.txt" tool cli "$deep" query "parityLineage$1" -j
+  rc=$?
+  case "$rc" in
+    0) return 0 ;;
+    75) return 1 ;;
+    1) [ -z "$ninth" ] || return 0 ;;
+  esac
+  broke "query exit $rc, answer in depth/ready-level-$1.txt"
 }
 
 make_levels() {
   parent=$clone; branch=$1; shift
-  k=0; bound=${PARITY_LINEAGE_READY_S:-900}
+  k=0; ninth=; bound=${PARITY_LINEAGE_READY_S:-900}
   for name do
     k=$((k + 1)); deep="$run_dir/levels/$k-$name"
     stage=level_$k
@@ -95,7 +102,7 @@ make_levels() {
     attach_level "$deep" "$parent" "$name" "$branch" || broke 'attach'
     [ "$attach" != vcs-parent ] ||
       fact "$facts" "parent_level_$((k + 1))" "$(git -C "$clone" config --get "branch.lineage-$name.ccvcslibParent")"
-    [ "$((k + 1))" -le 8 ] || ninth_listing "$out/ninth/before.tsv"
+    [ "$((k + 1))" -le 8 ] || { ninth=yes; ninth_listing "$out/ninth/before.tsv"; }
     wait_until "$bound" ready "$k" || {
       fact "$facts" not_ready "level_$k $(( $(date +%s) - since ))"
       broke "not ready after $bound seconds"
@@ -146,8 +153,10 @@ read_depth() {
   stage=depth_level_$1
   mkdir -p "$out/depth" || broke 'depth folder'
   tool cli "$2" status -j >"$out/depth/level-$1.json" || broke "status exit $?"
-  depth=$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$out/depth/level-$1.json") ||
-    broke 'status -j has no indexState list'
+  depth=$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$out/depth/level-$1.json" "$2" 2>&1) || case "$depth" in
+    *' has no indexState list') broke 'status -j has no indexState list' ;;
+    *) broke "${depth#index_state_depth: }" ;;
+  esac
   fact "$facts" "depth_level_$1" "$depth"
 }
 
