@@ -80,7 +80,7 @@ impl Store {
             busy_timeout_secs,
             wal_heal: WalHealThread::idle(),
             layer: None,
-            origin: Mutex::new(LayerOrigin::recorded(record.as_ref(), None)),
+            origin: Mutex::new(LayerOrigin::recorded(record.as_ref())),
         };
         if !overlay && recorded == 0 {
             mark_search_counts_pending(store.rows().as_ref())?;

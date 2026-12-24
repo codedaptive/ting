@@ -6,7 +6,6 @@ use crate::identity::RecordedIdentity;
 
 impl Store {
     pub(in crate::database) fn refresh_origin(&self, record: Option<&RecordedIdentity>) {
-        let mut origin = self.origin.lock().unwrap_or_else(PoisonError::into_inner);
-        *origin = LayerOrigin::recorded(record, origin.take());
+        *self.origin.lock().unwrap_or_else(PoisonError::into_inner) = LayerOrigin::recorded(record);
     }
 }
