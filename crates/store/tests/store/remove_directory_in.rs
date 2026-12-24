@@ -62,7 +62,7 @@ fn remove_directory_in_cases() {
                             fs::write(index.join(format!("{base}{side}")), b"ting").unwrap();
                         }
                     }
-                    for name in ["writer.pid.takeover", "rebuild.pid.takeover", "writer.pid.123.456.1.tmp", "rebuild.pid.123.456.1.tmp", "db.key"] {
+                    for name in ["writer.pid.takeover", "rebuild.pid.takeover", "writer.pid.123.456.1.tmp", "rebuild.pid.123.456.1.tmp", "errors.log", "db.key"] {
                         fs::write(index.join(name), b"ting").unwrap();
                     }
                     fs::write(index.join(".gitignore"), GITIGNORE_CONTENT).unwrap();
