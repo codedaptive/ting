@@ -1,0 +1,146 @@
+// codechi:test zit
+#![cfg(target_os = "macos")]
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
+use std::path::Path;
+
+use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShortRoot};
+use crate::test_dir::TestDir;
+
+#[test]
+fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
+    let root = TestDir::new("16");
+    let short_root = ShortRoot::new(&root.path, 79);
+    let work_root = short_root.as_ref().map_or(&root.path, |root| &root.0);
+    let corpus = build_sandbox(&root.path, &[]);
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
+    let sandbox = root.path.join("crates/tessera/tests/parity");
+    for dir in ["scenarios/lineage", "done/freshness/cases"] {
+        fs::create_dir_all(sandbox.join(dir)).unwrap();
+    }
+    for file in [
+        "scenarios/lineage/run-shape.sh",
+        "scenarios/lineage/cases.sh",
+        "scenarios/lineage/shapes.tsv",
+        "done/freshness/cases/case_lib.sh",
+    ] {
+        fs::copy(source.join(file), sandbox.join(file)).unwrap();
+    }
+    for entry in fs::read_dir(source.join("tool")).unwrap() {
+        let entry = entry.unwrap();
+        fs::copy(entry.path(), sandbox.join("tool").join(entry.file_name())).unwrap();
+    }
+    let bin = root.path.join("fake-tessera");
+    fs::write(&bin, r##"#!/bin/sh
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || :)
+count=1
+while [ -n "$branch" ]; do
+  branch=$(git config --get "branch.$branch.ccvcslibParent" || :)
+  [ -n "$branch" ] || break
+  count=$((count + 1))
+done
+case "$1" in
+  init|query)
+    if [ "$count" -le 8 ]; then
+      mkdir -p .ccting
+      : > .ccting/ccting.db
+      printf '2026-01-01T00:00:00Z job start index %s\n' "$PWD" >>"$CCTING_STATE_DIR/builder.log"
+    fi ;;
+esac
+state_json='{"indexState":['
+i=1
+while [ "$i" -le "$count" ]; do
+  [ "$i" -eq 1 ] || state_json="$state_json,"
+  state_json="$state_json{}"
+  i=$((i + 1))
+done
+state_json="$state_json]}"
+case "$1" in
+  project) echo 'chain comes from version control' ;;
+  prompt-hook) : ;;
+  botlink)
+    if [ "$count" -gt 8 ] && [ "$3" = search ]; then
+      echo '{"isError":true,"content":[{"text":"ceiling 8"}]}'
+    else
+      echo '{"content":[{"text":"ceiling 8"}]}'
+    fi ;;
+  status)
+    if [ "$count" -gt 8 ]; then
+      echo '{"message":"ceiling 8"}'
+    else
+      echo "$state_json"
+    fi ;;
+  query|callers|explore)
+    if [ "$count" -gt 8 ]; then
+      echo '{"message":"ceiling 8"}'
+      exit 1
+    fi
+    echo "$state_json" ;;
+  *) echo '{}' ;;
+esac
+"##).unwrap();
+    fs::set_permissions(&bin, fs::Permissions::from_mode(0o755)).unwrap();
+    let mut env = base_env(&root.path, &corpus);
+    set_var(&mut env, "TMPDIR", root.path.to_str().unwrap());
+    set_var(&mut env, "TESSERA_BIN", bin.to_str().unwrap());
+    let run = work_root.join("run16");
+    let answers = work_root.join("answers16");
+    let out = run_sh_in(
+        &sandbox.join("scenarios/lineage/run-shape.sh"),
+        &["moot", "plain-9", run.to_str().unwrap(), answers.to_str().unwrap()],
+        &env,
+        &root.path,
+    );
+    let diag = format!("stdout: {}\nstderr: {}", out.stdout, out.stderr);
+    assert_eq!(out.code, 0, "{diag}");
+    let answer = answers.join("moot-plain-9");
+    let read = |name: &str| fs::read_to_string(answer.join(name))
+        .unwrap_or_else(|error| panic!("{name}: {error}; {diag}"));
+    let text = read("facts.tsv");
+    let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
+    let run_id = facts.get("run_id").copied().unwrap_or("");
+    assert_eq!(run_id.len(), "20260101T000000Z-moot-plain-9".len(), "{run_id}");
+    assert!(run_id.ends_with("-moot-plain-9"), "{run_id}");
+    for (i, byte) in run_id.bytes().take(16).enumerate() {
+        assert!(match i { 8 => byte == b'T', 15 => byte == b'Z', _ => byte.is_ascii_digit() }, "{run_id}");
+    }
+    for (level, parent) in ["develop", "l1", "l2", "l3", "l4", "l5", "l6", "l7"].iter().enumerate() {
+        let key = format!("parent_level_{}", level + 2);
+        assert_eq!(facts.get(key.as_str()).copied(), Some(format!("lineage-{parent}").as_str()), "{key}");
+    }
+    for level in 1..=8 {
+        let key = format!("depth_level_{level}");
+        assert_eq!(facts.get(key.as_str()).copied(), Some(level.to_string().as_str()), "{key}");
+        let json: serde_json::Value = serde_json::from_str(&read(&format!("depth/level-{level}.json"))).unwrap();
+        assert_eq!(json["indexState"].as_array().map(Vec::len), Some(level), "level {level}");
+    }
+    for key in ["depth_level_9", "levels", "broke"] {
+        assert!(!facts.contains_key(key), "unexpected {key}: {text}");
+    }
+    assert_eq!(facts.get("depth_read").copied(), Some("refused"));
+    assert!(!answer.join("depth/level-9.json").exists());
+    let mut paths = Vec::new();
+    for file in ["ninth/before.tsv", "ninth/after.tsv"] {
+        let listing = read(file);
+        assert!(!listing.is_empty(), "{file} is empty");
+        let mut names = BTreeSet::new();
+        for line in listing.lines() {
+            let fields: Vec<_> = line.split('\t').collect();
+            assert_eq!(fields.len(), 3, "{file}: {line}");
+            assert!(fields[0].starts_with("state/") || fields[0].starts_with("clone/.ccting/") || fields[0].starts_with("levels/"), "{file}: {line}");
+            assert!(!fields[1].is_empty() && fields[1].bytes().all(|b| b.is_ascii_digit()), "{file}: {line}");
+            assert!(fields[2].len() == 64 && fields[2].bytes().all(|b| b.is_ascii_hexdigit()), "{file}: {line}");
+            names.insert(fields[0].to_owned());
+        }
+        paths.push(names);
+    }
+    assert_eq!(paths[0], paths[1], "ninth-level path listing changed");
+    let log = read("ninth/builder.log");
+    assert!(log.lines().any(|line| line.contains(" job start index ")), "{log}");
+    assert!(!log.lines().any(|line| {
+        let fields: Vec<_> = line.split_whitespace().collect();
+        fields.len() >= 5 && fields[1] == "job" && ["start", "end"].contains(&fields[2]) && fields[4].trim_end_matches('/').ends_with("levels/8-request")
+    }), "{log}");
+}
