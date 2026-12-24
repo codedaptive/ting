@@ -212,6 +212,7 @@ mod sqlite_header_verdict_tests;
 mod plan_index_entries;
 mod plan_rebuild_entries;
 mod planned_entry;
+mod remove_entry;
 mod remove_planned;
 mod whole_listing;
 pub use writer_lock_file::WRITER_LOCK_FILE;

@@ -52,9 +52,10 @@ fn judge(kind: Option<TingEntry>, file_type: FileType) -> Result<TingEntry, Kept
 
 fn step_of(kind: TingEntry) -> u8 {
     match kind {
-        TingEntry::File | TingEntry::Lock | TingEntry::Gitignore | TingEntry::ScratchFolder => 1,
+        TingEntry::File | TingEntry::Lock | TingEntry::Gitignore => 1,
         TingEntry::StoreSide => 2,
         TingEntry::Store => 3,
-        TingEntry::Key => 4,
+        TingEntry::ScratchFolder => 4,
+        TingEntry::Key => 5,
     }
 }
