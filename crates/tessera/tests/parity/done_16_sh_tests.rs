@@ -92,13 +92,27 @@ case "$1" in
     else
       echo "$state_json"
     fi ;;
-  query|callers|explore)
+  query)
     if [ "$count" -gt 8 ]; then
       echo '{"message":"ceiling 8"}'
       exit 1
     fi
-    if [ "$1" = query ] && [ -n "${FAKE_QUERY_FAIL:-}" ]; then
+    if [ -n "${FAKE_QUERY_FAIL:-}" ]; then
       case "$PWD" in *"/$FAKE_QUERY_FAIL") echo 'query failed' >&2; exit 1 ;; esac
+    fi
+    if [ -n "${FAKE_FUZZY_FIRST:-}" ] && [ ! -f .fuzzy-answered ]; then
+      case "$PWD" in
+        *"/$FAKE_FUZZY_FIRST")
+          : > .fuzzy-answered
+          echo '{"results":[{"node":{"name":"parityLineage0"}}]}'
+          exit 0 ;;
+      esac
+    fi
+    echo "{\"results\":[{\"node\":{\"name\":\"$2\"}}]}" ;;
+  callers|explore)
+    if [ "$count" -gt 8 ]; then
+      echo '{"message":"ceiling 8"}'
+      exit 1
     fi
     echo "$state_json" ;;
   *) echo '{}' ;;
@@ -202,7 +216,7 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
 fn done_16_sh_run_shape_records_a_level_not_ready() {
     let shape = run_shape(
         "plain-4",
-        &[("PARITY_LINEAGE_READY_S", "2"), ("FAKE_NOT_READY", "levels/2-sub-zone"), ("FAKE_PREBUILT", "levels/1-zone")],
+        &[("PARITY_LINEAGE_READY_S", "2"), ("FAKE_NOT_READY", "levels/2-sub-zone"), ("FAKE_PREBUILT", "levels/1-zone"), ("FAKE_FUZZY_FIRST", "levels/1-zone")],
         false,
     );
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
@@ -221,8 +235,8 @@ fn done_16_sh_run_shape_records_a_level_not_ready() {
         ("depth_level_2", "2"),
         ("parent_level_2", "lineage-develop"),
         ("parent_level_3", "lineage-zone"),
-        ("first_call_exit_1", "0"),
-        ("status_building_1", "not taken: ready at first call"),
+        ("first_call_exit_1", "0 without parityLineage1"),
+        ("status_building_1", "not taken: no building answer before ready"),
         ("ready_exit_1", "0"),
     ] {
         assert_eq!(facts.get(key).copied(), Some(value), "{key}: {text}");
@@ -231,6 +245,10 @@ fn done_16_sh_run_shape_records_a_level_not_ready() {
     let first = fs::read_to_string(shape.answer.join("first-call/level-1.txt"))
         .unwrap_or_else(|error| panic!("first-call/level-1.txt: {error}; {diag}"));
     assert!(first.trim_end().ends_with("--- exit 0 ---"), "first-call/level-1.txt: {first}");
+    assert!(!first.contains("\"parityLineage1\""), "first-call/level-1.txt: {first}");
+    let ready = fs::read_to_string(shape.answer.join("first-call/level-1-ready.txt"))
+        .unwrap_or_else(|error| panic!("first-call/level-1-ready.txt: {error}; {diag}"));
+    assert!(ready.contains("\"name\":\"parityLineage1\""), "first-call/level-1-ready.txt: {ready}");
     assert!(!shape.answer.join("first-call/level-1-status-building.json").exists(), "{diag}");
 }
 
