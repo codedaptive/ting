@@ -8,11 +8,15 @@ const EIGHT: [&str; 8] = ["develop", "l1", "l2", "l3", "l4", "l5", "l6", "reques
 const NINE: [&str; 9] = ["develop", "l1", "l2", "l3", "l4", "l5", "l6", "l7", "request"];
 
 fn run(shape: &str, names: &[&str]) -> LineageRun {
+    corpus_run("ting", shape, names)
+}
+
+fn corpus_run(corpus: &str, shape: &str, names: &[&str]) -> LineageRun {
     let (layout, _) = shape.split_once('-').unwrap();
     let mut facts: Vec<(String, String)> = [
         ("layout", layout.to_owned()),
         ("shape", shape.to_owned()),
-        ("corpus", "ting".to_owned()),
+        ("corpus", corpus.to_owned()),
         ("run_id", format!("R-{shape}")),
         ("attach", "vcs-parent".to_owned()),
         ("shape_levels", names.len().to_string()),
@@ -24,7 +28,7 @@ fn run(shape: &str, names: &[&str]) -> LineageRun {
     facts.extend((2..=names.len()).map(|n| (format!("parent_level_{n}"), format!("lineage-{}", names[n - 2]))));
     facts.extend((1..=names.len().min(8)).map(|n| (format!("depth_level_{n}"), n.to_string())));
     LineageRun {
-        name: format!("ting-{shape}"),
+        name: format!("{corpus}-{shape}"),
         facts,
         steps: vec![],
         guidance: vec![],
@@ -80,6 +84,16 @@ fn zut_render_lineage_report() {
         ]
         .map(|(key, value)| (key.to_owned(), value.to_owned())),
     );
+    let mut large = [
+        run("plain-4", &FOUR),
+        corpus_run("large", "plain-8", &EIGHT),
+        corpus_run("large", "plain-9", &NINE),
+        corpus_run("large", "plain-4", &FOUR),
+    ];
+    large[3].facts.extend(
+        [("rss_peak_kb_level_1", "2048"), ("rss_peak_kb_level_2", "1000000"), ("rss_peak_kb_level_3", "700")]
+            .map(|(key, value)| (key.to_owned(), value.to_owned())),
+    );
     let with = |shape: &str, outcome: RuleOutcome| {
         let mut verdicts: Vec<RuleVerdict> = ["plain-4", "plain-8", "plain-9"].map(|s| verdict(s, Pass)).into();
         verdicts.push(verdict(shape, outcome));
@@ -111,7 +125,7 @@ fn zut_render_lineage_report() {
         ),
         ("a plain run fails", "plain", &all[..], with("plain-8", Fail("x".into())), vec!["Run verdict: FAIL"], "FAIL"),
         ("a plain run not ready", "plain", &all[..], with("plain-9", not_ready), vec!["Run verdict: NOT READY"], "NOT READY"),
-        ("no plain-8 run", "plain", &no_eight[..], with("plain-4", Pass), vec!["## ting-plain-9\n"], "INCOMPLETE: no run of plain-8"),
+        ("no plain-8 run", "plain", &no_eight[..], with("plain-4", Pass), vec!["## ting-plain-9\n"], "INCOMPLETE: no run of ting-plain-8"),
         (
             "first-call cells",
             "plain",
@@ -124,7 +138,25 @@ fn zut_render_lineage_report() {
                  no building status (build done first); ready |",
                 "| exit 75; builder line; status exit 1, want 75; ready |",
             ],
-            "INCOMPLETE: no run of plain-8, plain-9",
+            "INCOMPLETE: no run of ting-plain-8, ting-plain-9",
+        ),
+        (
+            "a sampled large run never stands in for ting",
+            "plain",
+            &large[..],
+            with("sparse-4", Fail("x".into())),
+            vec![
+                "## large-plain-4\n\nrun R-plain-4 · corpus large · shape plain-4 · attach vcs-parent\n\n\
+                 | level | branch | parent link | depth | first call | peak RSS |\n|---|---|---|---|---|---|\n\
+                 | 1 | lineage-develop | - | 1 (shape 1) | - | 2 MB |\n\
+                 | 2 | lineage-zone | lineage-develop | 2 (shape 2) | not recorded | 977 MB |\n\
+                 | 3 | lineage-sub-zone | lineage-zone | 3 (shape 3) | not recorded | 1 MB |\n\
+                 | 4 | lineage-request | lineage-sub-zone | 4 (shape 4) | not recorded | not sampled |\n",
+                "## ting-plain-4\n\nrun R-plain-4 · corpus ting · shape plain-4 · attach vcs-parent\n\n\
+                 | level | branch | parent link | depth | first call |\n|---|---|---|---|---|\n\
+                 | 1 | lineage-develop | - | 1 (shape 1) | - |\n",
+            ],
+            "INCOMPLETE: no run of ting-plain-8, ting-plain-9",
         ),
         (
             "parent moves line",
@@ -132,7 +164,7 @@ fn zut_render_lineage_report() {
             &moved[..],
             with("sparse-4", Fail("x".into())),
             vec!["|\n\nParent moves: abc123 on lineage-sub-zone; level k 3-request asked after it.\n"],
-            "INCOMPLETE: no run of plain-8, plain-9",
+            "INCOMPLETE: no run of ting-plain-8, ting-plain-9",
         ),
         (
             "sparse, the plain runs left out",
