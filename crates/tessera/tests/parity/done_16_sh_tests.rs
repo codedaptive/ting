@@ -138,9 +138,10 @@ esac
     }
     assert_eq!(paths[0], paths[1], "ninth-level path listing changed");
     let log = read("ninth/builder.log");
-    assert!(log.lines().any(|line| line.contains(" job start index ")), "{log}");
-    assert!(!log.lines().any(|line| {
+    let job_for = |folder: &str| log.lines().any(|line| {
         let fields: Vec<_> = line.split_whitespace().collect();
-        fields.len() >= 5 && fields[1] == "job" && ["start", "end"].contains(&fields[2]) && fields[4].trim_end_matches('/').ends_with("levels/8-request")
-    }), "{log}");
+        fields.len() >= 5 && fields[1] == "job" && ["start", "end"].contains(&fields[2]) && fields[4].trim_end_matches('/').ends_with(folder)
+    });
+    assert!(job_for("levels/7-l7"), "{log}");
+    assert!(!job_for("levels/8-request"), "{log}");
 }
