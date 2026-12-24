@@ -7,9 +7,11 @@ use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
 use crate::folder::{
-    lock_path_in, release_writer_lock_in, remove_ting_entries_in, try_acquire_writer_lock_in, TingRemoval,
+    lock_path_in, read_writer_lock_in, release_writer_lock_in, remove_ting_entries_in, try_acquire_writer_lock_in,
+    TingRemoval,
 };
 use crate::registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement};
+use ::host_lock::lockfile::is_process_alive;
 use ::host_lock::writer::{writer_lock_held_message, WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::store::location::{database_path_in, is_foreign_store_file, remove_empty_index_dir_in, DiskEntryRemoval};
 use ::watch_sync::WatchSyncError;
@@ -46,6 +48,8 @@ pub(super) fn remove_claimed_index(
     let lock_folder = real_folder && !is_foreign_store_file(&database_path_in(root, data_folder));
     if lock_folder {
         take_writer_in(root, folder, UNINIT_MODE)?;
+    } else if real_folder {
+        refuse_other_writer(root, folder)?;
     }
     let was_held = {
         let state = shared.lock();
@@ -79,6 +83,18 @@ pub(super) fn remove_claimed_index(
         Some(_) => remove_folder(),
     };
     removed.map_err(|e| WatchSyncError::Failed(format!("could not remove the index of {}: {e}", key.root)))
+}
+
+fn refuse_other_writer(root: &Path, folder: Option<&str>) -> Result<(), WatchSyncError> {
+    let holder = read_writer_lock_in(root, folder, WRITER_LOCK_FILE)
+        .filter(|holder| holder.pid > 0 && holder.pid != std::process::id() && is_process_alive(holder.pid));
+    match holder {
+        Some(holder) => Err(WatchSyncError::LockUnavailable(writer_lock_held_message(
+            Some(&holder),
+            &lock_path_in(root, folder, WRITER_LOCK_FILE),
+        ))),
+        None => Ok(()),
+    }
 }
 
 fn take_rebuild_left(root: &Path, folder: Option<&str>, lock_folder: bool) -> Result<bool, WatchSyncError> {

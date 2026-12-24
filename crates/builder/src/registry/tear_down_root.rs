@@ -38,8 +38,10 @@ fn settle_again(vcs: &dyn Vcs, rec: &RegisteredProject) -> io::Result<RecordSett
 }
 
 fn is_recorded_seed(rec: &RegisteredProject, root: &Path) -> bool {
+    let database = database_path_in(root, index_folder(None).as_deref());
     rec.seed_nonce.as_ref().is_some_and(|nonce| {
-        !is_foreign_store_file(&database_path_in(root, index_folder(None).as_deref()))
+        !database.is_symlink()
+            && !is_foreign_store_file(&database)
             && read_seed_nonce(root, None).as_ref() == Some(nonce)
     })
 }

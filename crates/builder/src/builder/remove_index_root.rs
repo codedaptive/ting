@@ -8,10 +8,10 @@ use super::remove_claimed_index::remove_claimed_index;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{QueuePlace, RemoveAnswer, REBUILD_IN_PROGRESS_MESSAGE};
-use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in, TingRemoval};
+use crate::folder::{index_folder, is_rebuild_in_progress_in, live_holders, release_writer_lock_in, TingRemoval};
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::shared::git::canonical_path;
-use ::store::location::{index_dir_in, KeptReason};
+use ::store::location::{database_path_in, index_dir_in, KeptReason};
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn remove_index_root(
@@ -83,8 +83,9 @@ fn end_claim(state: &mut ServiceState, key: &HoldKey, removed: bool) -> Result<(
         .holds
         .get(key)
         .is_some_and(|hold| !hold.closed && matches!(hold.phase, HoldPhase::Held | HoldPhase::Opening));
-    if !hold_stands {
-        release_writer_lock_in(Path::new(&key.root), key.folder.as_deref(), WRITER_LOCK_FILE);
+    let (root, folder) = (Path::new(&key.root), key.folder.as_deref());
+    if !hold_stands && live_holders(&database_path_in(root, index_folder(folder).as_deref())).is_empty() {
+        release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
     }
     retaken
 }
