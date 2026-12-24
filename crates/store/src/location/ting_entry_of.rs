@@ -1,11 +1,13 @@
 use std::ffi::OsStr;
 use std::path::Path;
 
+use super::ting_db_name::ting_db_name;
+use super::without_side_suffix::without_side_suffix;
 use super::{
     lock_temp_suffix, search_tier_suffix, seed_staged_search_path, seed_staging_name, TingEntry,
     COLD_SHARD_SUFFIX, DATABASE_FILENAME, GITIGNORE_FILENAME, INSTALL_KEY_FILE,
-    LOCK_TAKEOVER_SUFFIX, REBUILD_LOCK_FILE, SEARCH_BUILDING_SUFFIX, SEARCH_INDEX_FILENAME,
-    SEARCH_SHARD_SUFFIX, SEARCH_TABLES_SHARD_SUFFIX, SQLITE_SIDE_SUFFIXES, WRITER_LOCK_FILE,
+    LOCK_TAKEOVER_SUFFIX, REBUILD_FOLDER, REBUILD_LOCK_FILE, SEARCH_BUILDING_SUFFIX,
+    SEARCH_SHARD_SUFFIX, SEARCH_TABLES_SHARD_SUFFIX, WRITER_LOCK_FILE,
 };
 
 const BUILD_SUFFIXES: [&str; 4] = [
@@ -22,6 +24,7 @@ pub fn ting_entry_of(name: &OsStr) -> Option<TingEntry> {
         DATABASE_FILENAME => return Some(TingEntry::Store),
         INSTALL_KEY_FILE => return Some(TingEntry::Key),
         GITIGNORE_FILENAME => return Some(TingEntry::Gitignore),
+        REBUILD_FOLDER => return Some(TingEntry::ScratchFolder),
         _ if is_lock_helper(name) => return Some(TingEntry::File),
         _ => {}
     }
@@ -48,13 +51,6 @@ fn is_lock_temp_suffix(rest: &str) -> Option<bool> {
     Some(rest == lock_temp_suffix(pid.parse().ok()?, nanos.parse().ok()?, n.parse().ok()?))
 }
 
-fn without_side_suffix(name: &str) -> &str {
-    SQLITE_SIDE_SUFFIXES
-        .iter()
-        .find_map(|suffix| name.strip_suffix(suffix))
-        .unwrap_or(name)
-}
-
 fn is_ting_db_or_build_file(name: &str) -> bool {
     is_ting_db(name)
         || BUILD_SUFFIXES
@@ -64,9 +60,7 @@ fn is_ting_db_or_build_file(name: &str) -> bool {
 }
 
 fn is_ting_db(name: &str) -> bool {
-    name == DATABASE_FILENAME
-        || search_tier_suffix(Path::new(SEARCH_INDEX_FILENAME), Path::new(name)).is_some()
-        || is_seed_file(name)
+    ting_db_name(name) || is_seed_file(name)
 }
 
 fn is_seed_file(name: &str) -> bool {

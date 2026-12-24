@@ -6,4 +6,5 @@ pub enum TingEntry {
     Key,
     Gitignore,
     Lock,
+    ScratchFolder,
 }
