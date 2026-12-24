@@ -31,6 +31,66 @@ mod integration {
     use super::*;
 
     #[test]
+    fn deadline_stopped_builds_show_the_deadline_failure() {
+        let stopped = "cold-build job stopped at its deadline of 100 ms (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work";
+        for kind in [JobKind::Open, JobKind::Seed, JobKind::ColdBuild] {
+            let (shared, _) = idle_shared("layer-deadline");
+            let root = repo("layer-deadline-root");
+            let base = indexed_repo("layer-deadline-base");
+            let key = HoldKey::of(&root, None);
+            let opts = RegisterOptions {
+                kind: Some(ProjectKind::Overlay),
+                base: Some(base.to_string_lossy().into_owned()),
+                ..Default::default()
+            };
+            register_project(&shared.options.state_dir, &root, &opts).unwrap();
+            {
+                let mut state = shared.lock();
+                state.layer_builds_owed.insert(key.clone());
+                state.queue.enqueue(kind, &key.root, None, &[]).unwrap();
+                let job = state.queue.lease_next().unwrap();
+                super::super::finish_job::finish_job(&mut state, &job, Ok(None), Some(stopped));
+            }
+            assert_eq!(
+                layer_state_of(&shared, &key.root, None),
+                Ok(Some(LayerState::Failed { message: stopped.into() })),
+                "{kind:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_cancelled_running_open_of_a_finished_layer_is_queued_not_built() {
+        let (shared, _) = idle_shared("layer-cancelled-open");
+        let root = repo("layer-cancelled-root");
+        let base = indexed_repo("layer-cancelled-base");
+        let key = HoldKey::of(&root, None);
+        let opts = RegisterOptions {
+            kind: Some(ProjectKind::Overlay),
+            base: Some(base.to_string_lossy().into_owned()),
+            ..Default::default()
+        };
+        register_project(&shared.options.state_dir, &root, &opts).unwrap();
+        let reader = Store::open_reader(&database_path(&base)).unwrap();
+        let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
+        layer.finish_index_job(&Default::default(), &[], 1).unwrap();
+        drop(layer);
+        {
+            let mut state = shared.lock();
+            state.holds.insert(key.clone(), super::super::hold::Hold::opening(1));
+            state.layer_builds_owed.insert(key.clone());
+        }
+        assert_eq!(super::super::begin_open::begin_open(&shared, &key, true), Some(1));
+        {
+            let mut state = shared.lock();
+            let id = state.queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
+            state.queue.lease_next().unwrap();
+            state.cancellations.insert(id, std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)));
+        }
+        assert_eq!(layer_state_of(&shared, &key.root, None), Ok(Some(LayerState::Queued)));
+    }
+
+    #[test]
     fn layer_state_prioritizes_open_work_and_preserves_failures() {
         let (shared, _recorded) = idle_shared("layer-state");
         let root = repo("layer-state-root");

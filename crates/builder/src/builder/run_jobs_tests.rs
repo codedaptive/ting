@@ -8,6 +8,35 @@ mod integration {
     use std::sync::{mpsc, Arc};
 
     #[test]
+    fn starting_a_new_build_clears_the_previous_layer_failure() {
+        for kind in [JobKind::Seed, JobKind::ColdBuild] {
+            let (started, heard) = mpsc::channel();
+            let (release, released) = mpsc::channel();
+            let released = std::sync::Mutex::new(released);
+            let (service, _) = service_with("new-build-clears-failure", |options| {
+                options.job_log = Arc::new(move |line| {
+                    if line.contains(" job start ") {
+                        started.send(()).unwrap();
+                        let _ = released.lock().unwrap().recv_timeout(LONG);
+                    }
+                });
+            });
+            let key = super::super::builder_test_support::default_key("/r");
+            {
+                let mut state = service.shared.lock();
+                state.layer_failures.insert(key.clone(), "previous deadline".into());
+                state.queue.enqueue(kind, "/r", None, &[]).unwrap();
+            }
+            service.shared.notify();
+            heard.recv_timeout(LONG).unwrap();
+            let still_failed = service.shared.lock().layer_failures.contains_key(&key);
+            release.send(()).unwrap();
+            service.stop(LONG);
+            assert!(!still_failed, "{kind:?}");
+        }
+    }
+
+    #[test]
     fn a_panicking_start_log_retires_the_runner() {
         let (started, heard) = mpsc::channel();
         let (service, _) = service_with("panic-start-log", |options| {

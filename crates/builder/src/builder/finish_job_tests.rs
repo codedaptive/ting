@@ -129,6 +129,28 @@ fn a_retried_catch_up_moves_its_waiters_to_the_retry_and_keeps_no_outcome_for_it
     assert!(!state.holds[&default_key("/r")].caught_up);
 }
 
+#[test]
+fn deadline_stops_record_layer_build_failures() {
+    let stopped = "cold-build job stopped at its deadline of 100 ms (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work";
+    for (kind, expected) in [
+        (JobKind::Open, Some(stopped)),
+        (JobKind::Seed, Some(stopped)),
+        (JobKind::ColdBuild, Some(stopped)),
+        (JobKind::CatchUp, None),
+    ] {
+        let (shared, _) = idle_shared("finish-deadline-layer");
+        let mut state = shared.lock();
+        let key = default_key("/r");
+        if kind == JobKind::Open {
+            state.layer_failures.insert(key.clone(), "open of /r stopped at its deadline; the next open resumes the layer".into());
+        }
+        state.queue.enqueue(kind, "/r", None, &[]).unwrap();
+        let job = state.queue.lease_next().unwrap();
+        finish_job(&mut state, &job, Ok(None), Some(stopped));
+        assert_eq!(state.layer_failures.get(&key).map(String::as_str), expected, "{kind:?}");
+    }
+}
+
 mod integration {
     use super::*;
 

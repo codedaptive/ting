@@ -33,6 +33,33 @@ mod integration {
     use crate::registry::{register_project, ProjectKind, RegisterOptions};
 
     #[test]
+    fn a_deadline_stopped_overlay_open_fails_and_settles_owed_work() {
+        let (shared, _) = idle_shared("open-deadline");
+        let base = indexed_repo("open-deadline-base");
+        let root = repo("open-deadline-overlay");
+        let key = default_key(root.to_string_lossy());
+        let opts = RegisterOptions {
+            kind: Some(ProjectKind::Overlay),
+            base: Some(base.to_string_lossy().into_owned()),
+            ..Default::default()
+        };
+        register_project(&shared.options.state_dir, &root, &opts).unwrap();
+        {
+            let mut state = shared.lock();
+            state.holds.insert(key.clone(), Hold::opening(1));
+            state.layer_builds_owed.insert(key.clone());
+        }
+        let cancel = std::sync::atomic::AtomicBool::new(true);
+        let message = format!("open of {} stopped at its deadline; the next open resumes the layer", key.root);
+        assert_eq!(open_job(&shared, &key.root, None, Some(&cancel), None), Err(WatchSyncError::Failed(message.clone())));
+        let state = shared.lock();
+        assert_eq!(state.holds[&key].phase, HoldPhase::Failed(message.clone()));
+        assert_eq!(state.layer_failures[&key], message);
+        assert!(!state.layer_builds_owed.contains(&key));
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
+    }
+
+    #[test]
     fn a_gone_overlay_fails_without_recreating_its_folder_or_queueing_its_base() {
         let (shared, _) = idle_shared("open-gone");
         let base = indexed_repo("open-gone-base");
@@ -99,6 +126,31 @@ mod integration {
         let writer = read_writer_lock(&root, WRITER_LOCK_FILE).unwrap();
         assert_eq!((writer.pid, writer.mode.as_str()), (std::process::id(), "builder"));
         assert!(recorded.logs.all().iter().any(|l| l.starts_with(&format!("File watcher active for {key}"))));
+    }
+
+    #[test]
+    fn a_foreign_overlay_open_settles_owed_work() {
+        let (shared, _) = idle_shared("open-foreign-overlay");
+        let base = indexed_repo("open-foreign-base");
+        let root = repo("open-foreign-overlay-root");
+        let key = default_key(root.to_string_lossy());
+        let opts = RegisterOptions {
+            kind: Some(ProjectKind::Overlay),
+            base: Some(base.to_string_lossy().into_owned()),
+            ..Default::default()
+        };
+        register_project(&shared.options.state_dir, &root, &opts).unwrap();
+        let other = OtherProcess::start();
+        other.holds(&root, WRITER_LOCK_FILE);
+        {
+            let mut state = shared.lock();
+            state.holds.insert(key.clone(), Hold::opening(1));
+            state.layer_builds_owed.insert(key.clone());
+        }
+        assert_eq!(open_job(&shared, &key.root, None, None, None), Ok(()));
+        let state = shared.lock();
+        assert!(matches!(state.holds[&key].phase, HoldPhase::Foreign { .. }));
+        assert!(!state.layer_builds_owed.contains(&key));
     }
 
     #[test]
