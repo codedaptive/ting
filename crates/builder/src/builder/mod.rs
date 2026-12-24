@@ -262,6 +262,9 @@ mod rehold_root;
 mod release_every_hold;
 mod release_hold;
 mod release_root;
+mod remove_answer;
+#[cfg(test)]
+mod remove_answer_tests;
 mod remove_index_root;
 #[cfg(test)]
 mod remove_index_root_tests;
@@ -351,6 +354,7 @@ pub use catch_up_outcome::CatchUpOutcome;
 pub use ensure_outcome::EnsureOutcome;
 pub use layer_state::LayerState;
 pub use init_answer::InitAnswer;
+pub use remove_answer::RemoveAnswer;
 pub use format_job_line::format_job_line;
 pub use build_finished::build_finished;
 pub use gone_below::gone_below;

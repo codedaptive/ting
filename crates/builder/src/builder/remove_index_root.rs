@@ -6,15 +6,19 @@ use super::queue_place_of::queue_place_of;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
-use super::{QueuePlace, REBUILD_IN_PROGRESS_MESSAGE};
+use super::{QueuePlace, RemoveAnswer, REBUILD_IN_PROGRESS_MESSAGE};
 use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in};
 use crate::registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement, SettleOutcome};
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::shared::git::canonical_path;
-use ::store::location::{index_dir_in, remove_directory_in};
+use ::store::location::{index_dir_in, remove_ting_entries_in};
 use ::watch_sync::WatchSyncError;
 
-pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Option<&str>) -> Result<bool, WatchSyncError> {
+pub(super) fn remove_index_root(
+    shared: &ServiceShared,
+    root: &str,
+    folder: Option<&str>,
+) -> Result<RemoveAnswer, WatchSyncError> {
     let root = canonical_path(Path::new(root));
     let key = HoldKey::of(&root, folder);
     let name = &key.root;
@@ -42,7 +46,7 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
         }
         let removed = match folder {
             None => remove(&shared.options.state_dir, &root, data_folder.as_deref()),
-            Some(named) => remove_directory_in(&root, Some(named)),
+            Some(named) => remove_ting_entries_in(&root, Some(named)),
         };
         if existed {
             release_writer_lock_in(&root, folder, WRITER_LOCK_FILE);
@@ -51,21 +55,20 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
     });
     shared.lock().building.remove(&key);
     shared.notify();
-    removed.map(|()| existed)
+    removed.map(|kept| RemoveAnswer { removed: existed, kept })
 }
 
-/// Deletes the default data folder `data_folder` of `root`, and its record under the record lock when it is
-/// registered.
-fn remove(state_dir: &Path, root: &Path, data_folder: Option<&str>) -> io::Result<()> {
+fn remove(state_dir: &Path, root: &Path, data_folder: Option<&str>) -> io::Result<Vec<String>> {
+    let mut kept = Vec::new();
     let settled = match registered_project_of(state_dir, root) {
         Some(rec) => settle_project_if_unchanged(state_dir, &rec, || {
-            remove_directory_in(root, data_folder)?;
+            kept = remove_ting_entries_in(root, data_folder)?;
             Ok(RecordSettlement::Remove)
         })?,
         None => SettleOutcome::Gone,
     };
     if settled != SettleOutcome::Removed {
-        remove_directory_in(root, data_folder)?;
+        return remove_ting_entries_in(root, data_folder);
     }
-    Ok(())
+    Ok(kept)
 }
