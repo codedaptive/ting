@@ -15,7 +15,7 @@ pub(crate) fn run_sync(
         return ::cli_support::write_lineage_guidance(&guidance, false, out);
     }
     let state = env.state_dir_for_serve(err);
-    if !is_initialized(root) && !state.as_ref().is_ok_and(|dir| ::builder::registry::project_layer_of(dir, root).is_some()) {
+    if !is_initialized(root) && !state.as_ref().is_ok_and(|dir| ::builder::open_own_layer(dir, root, None).is_some()) {
         return not_initialized(root, options, g, err);
     }
     let state = state.map_err(io::Error::other)?;

@@ -1,5 +1,4 @@
 pub mod tool_forms;
-mod base_files_stamp;
 pub mod builder_command;
 mod builder_queue_empty;
 pub mod daemon_command;
@@ -23,7 +22,6 @@ mod serve_through_server;
 mod serve_tty_text;
 mod server_stop_backstop;
 mod shut_down_within;
-mod start_layer_catch_ups;
 mod stop_within;
 pub mod worker_command;
 pub mod worktree_hook_command;
@@ -79,8 +77,6 @@ mod serve_through_server_tests;
 mod serve_tty_text_tests;
 #[cfg(test)]
 mod shut_down_within_tests;
-#[cfg(test)]
-mod start_layer_catch_ups_tests;
 #[cfg(test)]
 mod stop_within_tests;
 #[cfg(test)]

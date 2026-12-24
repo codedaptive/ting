@@ -6,7 +6,7 @@ mod integration {
     use std::path::Path;
 
     fn project_help_text() -> String {
-        format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects Ting manages\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]               List registered projects\n  seed <path>                  Give a worktree an index now, copied from its\n                               nearest sibling worktree that has one (exit 0\n                               indexed, 3 no sibling has one, 1 failed)\n  register [options] <folder>  Register a folder over a base (overlay unless\n                               --kind index; does not pin)\n  pin <path>                   Keep a project open in the Ting MCP server\n                               (never idle-released)\n  unpin <path>                 Let a pinned project be idle-released again\n  remove <path>                Unregister a project (deletes nothing)\n  help [command]               display help for command\n")
+        format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects Ting manages\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]               List registered projects\n  seed <path>                  Records nothing: a folder's chain comes from\n                               version control\n  register [options] <folder>  Records nothing: a folder's chain comes from\n                               version control\n  pin <path>                   Records nothing: a folder's chain comes from\n                               version control\n  unpin <path>                 Records nothing: a folder's chain comes from\n                               version control\n  remove <path>                Unregister a project (deletes nothing)\n  help [command]               display help for command\n")
     }
 
     fn run(args: &[&str], env: &ServeEnv) -> (i32, String, String) {
@@ -82,38 +82,34 @@ mod integration {
         }
     }
 
-    /// Fork project-cli.test.ts:66-76 at 4fdda779.
     #[test]
-    fn rit_pin_registers_a_root_as_pinned_and_list_shows_it_as_json_and_text() {
-        let f = fixture("pin");
-        assert!(f.list_json().is_empty());
-        assert_eq!(f.run(&["pin", &f.root()]), (0, format!("[OK] Pinned {}\n", f.root()), String::new()));
-        let listed = f.list_json();
-        assert_eq!(listed.len(), 1);
-        assert_eq!(listed[0]["root"], f.root().as_str());
-        assert_eq!(listed[0]["flags"].as_u64().unwrap() & 1, 1);
-        let (status, text, _) = f.run(&["list"]);
-        assert_eq!(status, 0);
-        assert!(text.contains(&f.root()), "{text}");
+    fn rit_legacy_project_commands_record_nothing() {
+        use ::server_core::protocol::ToolRegistry;
+        use ::server_host::daemon::{Daemon, ServerPaths};
+
+        let f = fixture("registration");
+        let paths = ServerPaths::for_state_dir(&f.state.path).unwrap();
+        let engine = crate::serve_engine(ToolRegistry::new(), None, None, &f.state.path);
+        let daemon = Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap();
+        let root = f.root();
+        for args in [
+            &["seed", root.as_str()][..],
+            &["pin", &root],
+            &["unpin", &root],
+            &["register", &root, "--base", "base"],
+        ] {
+            let (code, out, err) = f.run(args);
+            assert_eq!((code, err.as_str()), (0, ""), "{args:?}");
+            assert_eq!(out, "[OK] Registration is no longer needed, because a folder's chain comes from version control.\n", "{args:?}");
+            assert!(f.list_json().is_empty(), "{args:?}");
+        }
+        daemon.stop();
     }
 
-    /// Fork project-cli.test.ts:78-86 at 4fdda779.
-    #[test]
-    fn rit_unpin_clears_the_pinned_bit_and_keeps_the_root_registered() {
-        let f = fixture("unpin");
-        assert_eq!(f.run(&["pin", &f.root()]).0, 0);
-        assert_eq!(f.run(&["unpin", &f.root()]), (0, format!("[OK] Unpinned {}\n", f.root()), String::new()));
-        let listed = f.list_json();
-        assert_eq!(listed.len(), 1);
-        assert_eq!(listed[0]["root"], f.root().as_str());
-        assert_eq!(listed[0]["flags"].as_u64().unwrap() & 1, 0);
-    }
-
-    /// Fork project-cli.test.ts:88-95 at 4fdda779.
     #[test]
     fn rit_remove_unregisters_the_root_and_deletes_nothing() {
         let f = fixture("remove");
-        assert_eq!(f.run(&["pin", &f.root()]).0, 0);
+        ::builder::registry::pin_project(&f.state.path, f.project.root()).unwrap();
         assert_eq!(f.run(&["remove", &f.root()]), (0, format!("[OK] Unregistered {}\n", f.root()), String::new()));
         assert!(f.list_json().is_empty());
         assert!(database_path(f.project.root()).exists());
