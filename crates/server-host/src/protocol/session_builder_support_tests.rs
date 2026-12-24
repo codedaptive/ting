@@ -42,16 +42,20 @@ pub(super) fn none() -> ProjectEnsureOutcome {
 
 #[cfg(test)]
 pub(super) fn marker(root: &Path) {
-    let path = database_path(root);
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    ::store::Store::open_writer(&path).unwrap().close().unwrap();
+    finished_index(&database_path(root));
 }
 
 #[cfg(test)]
 pub(super) fn marker_in(root: &Path, folder: &str) {
-    let path = ::store::location::database_path_in(root, Some(folder));
+    finished_index(&::store::location::database_path_in(root, Some(folder)));
+}
+
+#[cfg(test)]
+fn finished_index(path: &Path) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    ::store::Store::open_writer(&path).unwrap().close().unwrap();
+    let store = ::store::Store::open_writer(path).unwrap();
+    store.finish_index_job(&::store::StoreBatch::default(), &[], 0).unwrap();
+    store.close().unwrap();
 }
 
 #[cfg(test)]
