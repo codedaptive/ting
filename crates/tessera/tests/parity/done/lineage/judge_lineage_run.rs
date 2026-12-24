@@ -1,8 +1,8 @@
 use crate::done::{RuleOutcome, RuleVerdict};
 
 use super::{
-    judge_broke, judge_depth, judge_first_call, judge_guidance, judge_ninth, judge_parent_link, judge_step,
-    step_stage, LineageRun, StepFacts, SYNC_OWNER,
+    judge_broke, judge_depth, judge_first_call, judge_guidance, judge_ninth, judge_parent_link, judge_parent_moves,
+    judge_step, step_stage, LineageRun, StepFacts, SYNC_OWNER,
 };
 
 pub fn judge_lineage_run(run: &LineageRun, table: &str) -> Vec<RuleVerdict> {
@@ -47,5 +47,6 @@ pub fn judge_lineage_run(run: &LineageRun, table: &str) -> Vec<RuleVerdict> {
     verdicts.extend(judge_parent_link(run));
     verdicts.extend(judge_ninth(run));
     verdicts.extend(judge_first_call(run));
+    verdicts.extend(judge_parent_moves(run));
     verdicts
 }
