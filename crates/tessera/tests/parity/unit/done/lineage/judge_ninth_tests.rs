@@ -58,4 +58,17 @@ fn zut_judge_ninth() {
             assert_eq!(verdict.outcome, outcome, "{case} {}", verdict.answer);
         }
     }
+    let broke_at_ninth = LineageRun {
+        name: "r".into(),
+        facts: pairs([
+            ("shape_levels", "9"),
+            ("ting_root", "/w/run/levels/8-request"),
+            ("broke", "level_8: not ready after 900 seconds"),
+        ]),
+        steps: vec![],
+        guidance: vec![],
+        ninth: vec![("before.tsv".to_owned(), LISTING.to_owned())],
+    };
+    let got = judge_ninth(&broke_at_ninth);
+    assert!(got.is_empty(), "{got:#?}");
 }
