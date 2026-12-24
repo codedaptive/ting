@@ -215,6 +215,9 @@ mod queue_watch_sync;
 mod read_layer_currency;
 mod read_layer_currency_in;
 mod rearm_watch;
+mod build_beside;
+#[cfg(test)]
+mod build_beside_tests;
 mod rebuild_beside;
 #[cfg(test)]
 mod rebuild_beside_tests;

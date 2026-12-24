@@ -103,7 +103,7 @@ fn zit_preswitch_worktree_becomes_overlay_over_main() {
     });
     let reply = wire.request("ensure", json!({ "projectPath": root }));
     assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
-    assert_eq!(ends.recv_timeout(EVENT_HANG_GUARD).unwrap(), ("Base".into(), false));
+    assert_eq!(ends.recv_timeout(EVENT_HANG_GUARD).unwrap(), ("Base".into(), true));
     assert_eq!(ends.recv_timeout(EVENT_HANG_GUARD).unwrap(), ("Overlay".into(), true));
     wire.close();
     serving.join().unwrap();
@@ -132,7 +132,7 @@ fn zit_preswitch_worktree_registers_while_main_index_is_old() {
     assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(&end))), "{:?}", jobs.all());
     assert!(jobs.ended_ok("cold-build", target_root), "{:?}", jobs.all());
     assert_overlay(&state, &target, &source);
-    assert!(!database_path(&target).exists());
+    assert!(Store::needs_rebuild(&database_path(&target)));
 
     let reply = wire.request("ensure", json!({ "projectPath": source_root }));
     assert_eq!(reply["ok"], true);

@@ -5,7 +5,7 @@ use super::layer_catch_up::layer_catch_up;
 use super::overlay_over_clone::overlay_over_clone;
 use super::service_shared::ServiceShared;
 use crate::registry::{layer_path, project_layer_of, ProjectKind};
-use ::index::{discard_project_index, IndexResult};
+use ::index::IndexResult;
 use ::shared::git::canonical_path;
 use ::watch_sync::WatchSyncError;
 use std::ops::ControlFlow;
@@ -19,9 +19,7 @@ pub(super) fn rebuild_old_index(
     db: Option<&Path>,
 ) -> Result<ControlFlow<String, Option<IndexResult>>, WatchSyncError> {
     let state_dir = &shared.options.state_dir;
-    let existing = project_layer_of(state_dir, root);
-    let fresh = existing.is_none() && db.is_some();
-    let layer = existing.or_else(|| {
+    let layer = project_layer_of(state_dir, root).or_else(|| {
         db?;
         match layer_path(state_dir, &canonical_path(root).to_string_lossy()).try_exists() {
             Ok(false) => overlay_over_clone(shared, root, folder),
@@ -30,11 +28,6 @@ pub(super) fn rebuild_old_index(
     });
     let overlay = layer.filter(|l| l.kind == ProjectKind::Overlay);
     let hand_over = overlay.is_some() && !shared.lock().queue.on_overlay(id);
-    if let Some(db) = db.filter(|_| overlay.is_some() && (fresh || !hand_over)) {
-        if let Some(warning) = discard_project_index(db).map_err(|e| WatchSyncError::Failed(e.to_string()))? {
-            shared.log(&format!("{}: {warning}", root.display()));
-        }
-    }
     let Some(layer) = overlay else {
         return Ok(ControlFlow::Continue(None));
     };
