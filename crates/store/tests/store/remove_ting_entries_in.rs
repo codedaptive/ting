@@ -37,6 +37,7 @@ fn remove_ting_entries_in() {
         ("empty", "empty", &[], false),
         ("ting-entries", "ting", &[], false),
         ("ting-empty-wal", "ting-empty-wal", &[], false),
+        ("foreign-own-stores", "foreign-own-stores", &[("ccting-own-2.db", Foreign), ("ccting-own-3.db", Foreign)], true),
         ("empty-store", "empty-store", &[], false),
         ("foreign-store", "foreign-store", &[("ccting.db", Foreign), ("ccting.db-shm", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
         ("keyed-journal", "keyed-journal", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
@@ -49,7 +50,7 @@ fn remove_ting_entries_in() {
         ("sqlite-0", "sqlite-0", &[("ccting.db", Foreign)], true),
         ("sqlite-7", "sqlite-7", &[("ccting.db", Foreign)], true),
         ("rebuild-headerless", "rebuild-headerless", &[("rebuild/ccting.db", Foreign)], true),
-        ("locks", "locks", &[("rebuild.pid", Lock), ("writer.pid", Lock)], true),
+        ("locks", "locks", &[("ccting.db", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign), ("rebuild.pid", Lock), ("writer.pid", Lock)], true),
         ("foreign-files", "foreign", &[
             ("ccting-own-03.db", Foreign), ("ccting.db.bak", Foreign),
             ("ccting.search.db", Foreign), ("notes.txt", Foreign),
@@ -58,7 +59,7 @@ fn remove_ting_entries_in() {
         ("rebuild-foreign-file", "rebuild-file", &[("rebuild/notes.txt", Foreign)], true),
         ("rebuild-subfolder", "rebuild-dir", &[("rebuild/nested", Foreign)], true),
         ("key-directory", "key-dir", &[("db.key", Foreign)], true),
-        ("store-directory-holds-key", "store-dir", &[("ccting.db", Foreign), ("db.key", KeyHeld)], true),
+        ("store-directory-holds-key", "store-dir", &[("ccting.db", Foreign), ("db.key", Foreign)], true),
         ("edited-gitignore", "edited", &[(".gitignore", EditedGitignore)], true),
         ("old-gitignore", "old", &[(".gitignore", EditedGitignore)], true),
     ];
@@ -79,7 +80,7 @@ fn remove_ting_entries_in() {
                 }
                 "ting" => {
                     for name in ting_files {
-                        if matches!(name, "ccting.db" | "ccting.db-wal" | "ccting.db-shm" | "ccting.db-journal" | "db.key") {
+                        if matches!(name, "ccting.db" | "ccting.db-wal" | "ccting.db-shm" | "ccting.db-journal" | "ccting-own-3.db-wal" | "db.key") {
                             continue;
                         }
                         fs::write(index.join(name), if name == "ccting-own-3.db" { &b""[..] } else { &b"ting"[..] }).unwrap();
@@ -98,6 +99,9 @@ fn remove_ting_entries_in() {
                         "ccting-search-base-2.db-wal", "ccting-search-base-2.db-shm", "ccting-search-base-2.db-journal",
                         "ccting-own-3.search.db", "ccting-own-3.search-delta.db", "ccting-own-3.search-base-2.db",
                     ] {
+                        if matches!(name, "ccting.db-wal" | "ccting.db-journal" | "ccting-own-3.db-wal" | "ccting-own-3.db-journal") {
+                            continue;
+                        }
                         fs::write(index.join("rebuild").join(name), if name == "ccting.db" || name == "ccting-own-3.db" { &b""[..] } else { &b"staging"[..] }).unwrap();
                     }
                 }
@@ -105,6 +109,13 @@ fn remove_ting_entries_in() {
                     drop(store::Store::open_writer(&index.join("ccting.db")).unwrap());
                     assert!(!index.join("ccting.db-wal").exists(), "{label}");
                     fs::write(index.join("ccting.db-wal"), b"").unwrap();
+                }
+                "foreign-own-stores" => {
+                    drop(store::Store::open_writer(&index.join("ccting.db")).unwrap());
+                    let connection = rusqlite::Connection::open(index.join("ccting-own-2.db")).unwrap();
+                    connection.execute_batch("CREATE TABLE t(x); PRAGMA user_version = 7;").unwrap();
+                    drop(connection);
+                    fs::write(index.join("ccting-own-3.db"), vec![b'x'; 4096]).unwrap();
                 }
                 "empty-store" => {
                     fs::write(index.join("ccting.db"), b"").unwrap();
@@ -214,7 +225,17 @@ fn remove_ting_entries_in() {
         } else {
             None
         };
+        let own_before = if setup == "foreign-own-stores" {
+            Some(fs::read(index.join("ccting-own-2.db")).unwrap())
+        } else {
+            None
+        };
         let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+        if let Some(before) = own_before {
+            assert_eq!(fs::read(index.join("ccting-own-2.db")).unwrap(), before, "{label}");
+            assert_eq!(fs::read(index.join("ccting-own-3.db")).unwrap(), vec![b'x'; 4096], "{label}");
+            assert!(!index.join("ccting.db").exists(), "{label}");
+        }
         if let Some(before) = sqlite_before {
             assert_eq!(fs::read(index.join("ccting.db")).unwrap(), before, "{label}: database changed");
         }
@@ -302,9 +323,11 @@ fn remove_ting_entries_in() {
                 for name in ["writer.pid", "rebuild.pid"] {
                     assert_eq!(fs::read(index.join(name)).unwrap(), b"contents", "{label}: {name}");
                 }
-                for name in ["ccting.db", "ccting.db-wal", "ccting-search.db", "db.key"] {
-                    assert!(!index.join(name).exists(), "{label}: {name}");
+                assert_eq!(fs::read(index.join("ccting.db")).unwrap(), b"", "{label}");
+                for name in ["ccting.db-wal", "db.key"] {
+                    assert_eq!(fs::read(index.join(name)).unwrap(), b"contents", "{label}: {name}");
                 }
+                assert!(!index.join("ccting-search.db").exists(), "{label}");
             }
             "foreign" => {
                 for name in ["notes.txt", "ccting.db.bak", "ccting-own-03.db", "ccting.search.db"] {
@@ -378,8 +401,8 @@ fn a_failure_in_the_middle_stops_the_removal() {
     }
 
     let cases: [(&str, &str, &[&str]); 2] = [
-        ("remove-failure", "", &["ccting.db", "ccting.db-wal", "db.key"]),
-        ("rebuild-remove-failure", "rebuild", &["db.key", "rebuild", "rebuild/ccting.db", "rebuild/ccting.db-wal"]),
+        ("remove-failure", "", &["ccting.db", "ccting.db-shm", "db.key"]),
+        ("rebuild-remove-failure", "rebuild", &["db.key", "rebuild", "rebuild/ccting.db", "rebuild/ccting.db-shm"]),
     ];
     for (label, folder, not_removed) in cases {
         let dir = TempDir::new(label);
@@ -387,13 +410,13 @@ fn a_failure_in_the_middle_stops_the_removal() {
         let index = root.join("idx");
         let stores = index.join(folder);
         fs::create_dir_all(&stores).unwrap();
-        for path in [stores.join("ccting-search.db"), stores.join("ccting.db-wal"), index.join("db.key")] {
+        for path in [stores.join("ccting-search.db"), stores.join("ccting.db-shm"), index.join("db.key")] {
             fs::write(path, b"contents").unwrap();
         }
         fs::write(stores.join("ccting.db"), b"").unwrap();
-        let report = remove(&FailOn(stores.join("ccting.db-wal")), &root, Some("idx"));
+        let report = remove(&FailOn(stores.join("ccting.db-shm")), &root, Some("idx"));
         assert_eq!(report.failure, Some(RemovalFailure {
-            path: stores.join("ccting.db-wal"), kind: std::io::ErrorKind::PermissionDenied,
+            path: stores.join("ccting.db-shm"), kind: std::io::ErrorKind::PermissionDenied,
             message: "injected".into(),
         }), "{label}");
         assert!(report.kept.is_empty(), "{label}");
@@ -401,7 +424,7 @@ fn a_failure_in_the_middle_stops_the_removal() {
         let wanted: Vec<_> = not_removed.iter().map(|name| index.join(name)).collect();
         assert_eq!(report.not_removed, wanted, "{label}");
         assert!(!stores.join("ccting-search.db").exists(), "{label}");
-        for path in [stores.join("ccting.db-wal"), index.join("db.key")] {
+        for path in [stores.join("ccting.db-shm"), index.join("db.key")] {
             assert_eq!(fs::read(&path).unwrap(), b"contents", "{label}: {}", path.display());
         }
         assert_eq!(fs::read(stores.join("ccting.db")).unwrap(), b"", "{label}");

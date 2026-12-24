@@ -11,7 +11,7 @@ pub(super) fn plan_index_entries(
     dir: &Path,
     report: &mut RemovalReport,
 ) -> Result<Vec<PlannedEntry>, RemovalFailure> {
-    let foreign = ForeignStores::in_folder(dir, false)?;
+    let foreign = ForeignStores::in_folder(dir)?;
     let mut planned = Vec::new();
     let mut rebuild_failure = None;
     for (entry, file_type) in whole_listing(dir)? {
