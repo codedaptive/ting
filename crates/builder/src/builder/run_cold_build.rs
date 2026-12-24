@@ -1,4 +1,3 @@
-
 use std::ops::ControlFlow;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
@@ -6,6 +5,8 @@ use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
 use super::build_outcome::build_outcome;
+use super::clear_layer_failure::clear_layer_failure;
+use super::hold_key::HoldKey;
 use super::job_cold_reservation::JobColdReservation;
 use super::job_start::JobStart;
 use super::panic_message::panic_message;
@@ -41,7 +42,10 @@ where
         -> Result<IndexResult, BuildFailure>,
 {
     match try_acquire_writer_lock_in(root, folder, "cold-build", REBUILD_LOCK_FILE) {
-        Ok(WriterAcquire::Acquired { .. }) => {}
+        Ok(WriterAcquire::Acquired { .. }) => clear_layer_failure(
+            shared,
+            &HoldKey { root: root.to_string_lossy().into_owned(), folder: folder.map(str::to_owned) },
+        ),
         Ok(WriterAcquire::Taken { .. }) => {
             return Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into()));
         }

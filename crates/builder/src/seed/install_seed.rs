@@ -18,12 +18,15 @@ use crate::folder::release_writer_lock_in;
 /// SQLite's side files of a database.
 const SIDE_SUFFIXES: [&str; 3] = ["-wal", "-shm", "-journal"];
 
-/// Take the target's `writer.pid` in `folder` (`TargetLocked` when another holder keeps it), install, and return the
-/// nonce (the fork's seedFromSibling, seed.ts:714-742). A failed install cleans up while still holding the lock.
-pub(super) fn install_seed(files: &mut SeedFiles, folder: Option<&str>) -> Result<String, SeedError> {
+pub(super) fn install_seed(
+    files: &mut SeedFiles,
+    folder: Option<&str>,
+    on_writer: &dyn Fn(),
+) -> Result<String, SeedError> {
     if !take_writer_lock(&files.target, folder)? {
         return Err(SeedError::TargetLocked(files.target.clone()));
     }
+    on_writer();
     let installed = link_into_place(files);
     if installed.is_err() {
         clean_up_seed_files(files, true);

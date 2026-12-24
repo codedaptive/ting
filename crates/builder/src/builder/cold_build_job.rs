@@ -7,6 +7,7 @@ use super::cold_build_delay_wait::wait_cold_build_delay;
 use super::cold_build_knob_wait::cold_build_knob_wait;
 use super::cold_build_refusal::ColdBuildRefusal;
 use super::decide_cold_start::decide_cold_start;
+use super::end_job_clock::end_job_clock;
 use super::finish_build::finish_build;
 use super::hold_key::HoldKey;
 use super::job_start::JobStart;
@@ -124,9 +125,7 @@ fn settle_build(
     if state.cancelled(id) {
         return Ok(());
     }
-    if let Some(clock) = state.job_clocks.get_mut(id).filter(|_| matches!(outcome, Ok(Ok(_)))) {
-        clock.ended = true;
-    }
+    end_job_clock(&mut state, id);
     if state.base_moving.contains(&key) {
         if explicit {
             state.explicit_builds.insert(key.clone());

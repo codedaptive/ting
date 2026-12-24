@@ -24,7 +24,7 @@ pub fn seed_from_sibling(
     source_store: Option<&Store>,
     folder: Option<&str>,
 ) -> Result<SeedResult, SeedError> {
-    seed_until_cancelled(target, source, source_store, folder, &|| Ok(()))
+    seed_until_cancelled(target, source, source_store, folder, &|| Ok(()), &|| {})
 }
 
 pub(crate) fn seed_until_cancelled(
@@ -33,6 +33,7 @@ pub(crate) fn seed_until_cancelled(
     source_store: Option<&Store>,
     folder: Option<&str>,
     check: &dyn Fn() -> Result<(), SeedError>,
+    on_writer: &dyn Fn(),
 ) -> Result<SeedResult, SeedError> {
     let data_folder = index_folder(folder);
     let data_folder = data_folder.as_deref();
@@ -63,7 +64,7 @@ pub(crate) fn seed_until_cancelled(
         installed_search: Vec::new(),
         cleaned: false,
     };
-    let seeded = copy_and_install(&mut files, &source_db, source, source_store, folder, check);
+    let seeded = copy_and_install(&mut files, &source_db, source, source_store, folder, check, on_writer);
     if seeded.is_ok() {
         remove_staged(&files.staged);
         return seeded;
@@ -85,6 +86,7 @@ fn copy_and_install(
     source_store: Option<&Store>,
     folder: Option<&str>,
     check: &dyn Fn() -> Result<(), SeedError>,
+    on_writer: &dyn Fn(),
 ) -> Result<SeedResult, SeedError> {
     remove_dead_staging(&files.dir);
 
@@ -94,7 +96,7 @@ fn copy_and_install(
     check()?;
     files.counts_filled = fill_staged_search_counts(&files.staged)?;
     check()?;
-    let nonce = install_seed(files, folder)?;
+    let nonce = install_seed(files, folder, on_writer)?;
     Ok(SeedResult { method, nonce })
 }
 

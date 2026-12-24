@@ -239,6 +239,12 @@ mod record_deadline_failure_tests;
 mod settle_owed;
 #[cfg(test)]
 mod settle_owed_tests;
+mod clear_layer_failure;
+#[cfg(test)]
+mod clear_layer_failure_tests;
+mod end_job_clock;
+#[cfg(test)]
+mod end_job_clock_tests;
 mod unfinished_base;
 mod wait_for_bases;
 #[cfg(test)]

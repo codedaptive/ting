@@ -30,7 +30,7 @@ fn rit_s124_install_rejects_existing_index_without_changing_its_files() {
         target: root.to_path_buf(), dir: dir.clone(), db,
         staged, gitignore: None, wal: None, staged_search: Vec::new(), installed_search: Vec::new(), cleaned: false,
     };
-    assert_eq!(install_seed(&mut files, None), Err(SeedError::TargetTaken(root.to_path_buf())));
+    assert_eq!(install_seed(&mut files, None, &|| {}), Err(SeedError::TargetTaken(root.to_path_buf())));
     assert_eq!(snapshot(), before);
 }
 
@@ -81,7 +81,7 @@ mod integration {
         let mut files = seed_files(&target);
         let holder = LiveHolder::start();
         let record = holder.holds_writer_lock(&target);
-        assert_eq!(install_seed(&mut files, None), Err(SeedError::TargetLocked(target.clone())));
+        assert_eq!(install_seed(&mut files, None, &|| {}), Err(SeedError::TargetLocked(target.clone())));
         assert!(!files.db.exists(), "no database is installed under another holder's lock");
         assert_eq!(std::fs::read(writer_pid_path(&target, WRITER_LOCK_FILE)).unwrap(), record);
     }
@@ -91,7 +91,7 @@ mod integration {
         let dir = temp_dir("install-success");
         let target = dir.join("target");
         let mut files = seed_files(&target);
-        let nonce = install_seed(&mut files, None).unwrap();
+        let nonce = install_seed(&mut files, None, &|| {}).unwrap();
         assert!(!writer_pid_path(&target, WRITER_LOCK_FILE).exists(), "the target's writer lock is released");
         assert!(!files.staged.exists(), "the staged name is gone: the database has one name");
         let installed = Store::open_reader(&files.db).unwrap();
@@ -128,7 +128,7 @@ mod integration {
             if let Some(rest) = missing {
                 files.staged_search.push(staged(rest));
             }
-            assert_eq!(install_seed(&mut files, None).is_ok(), installs, "{case}");
+            assert_eq!(install_seed(&mut files, None, &|| {}).is_ok(), installs, "{case}");
             assert_eq!(files.db.exists(), installs, "{case}: the database is linked only after the whole sidecar");
             let mut sidecar: Vec<_> = std::fs::read_dir(&files.dir).unwrap()
                 .map(|entry| entry.unwrap().file_name().into_string().unwrap())

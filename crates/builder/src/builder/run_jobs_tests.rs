@@ -5,7 +5,9 @@ use crate::JobKind;
 mod integration {
     use super::*;
     use super::super::builder_test_support::{indexed_repo, repo, service_with};
+    use super::super::hold::Hold;
     use super::super::hold_key::HoldKey;
+    use super::super::hold_phase::HoldPhase;
     use super::super::layer_state_of::layer_state_of;
     use super::super::service_shared::ServiceShared;
     use super::super::service_state::ServiceState;
@@ -29,11 +31,14 @@ mod integration {
 
     #[test]
     fn a_layer_job_stopped_at_its_deadline_shows_the_stop_as_the_layers_failure() {
-        for (kind, stop) in [
-            (JobKind::Open, "open job stopped at its deadline of 50 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work"),
-            (JobKind::Seed, "seed job stopped at its deadline of 50 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work"),
+        let open = "open job stopped at its deadline of 50 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
+        for (kind, held, stop) in [
+            (JobKind::Open, false, open),
+            (JobKind::Open, true, open),
+            (JobKind::Seed, false, "seed job stopped at its deadline of 50 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work"),
             (
                 JobKind::ColdBuild,
+                false,
                 "cold-build job stopped at its deadline of 50 ms (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work",
             ),
         ] {
@@ -66,46 +71,27 @@ mod integration {
             };
             register_project(&service.shared.options.state_dir, &root, &opts).unwrap();
             let key = HoldKey::of(&root, None);
-            let id = service.shared.lock().queue.enqueue(kind, &key.root, None, &[]).unwrap();
+            let id = {
+                let mut state = service.shared.lock();
+                if held {
+                    let mut hold = Hold::opening(1);
+                    hold.phase = HoldPhase::Held;
+                    state.holds.insert(key.clone(), hold);
+                }
+                state.layer_builds_owed.insert(key.clone());
+                state.queue.enqueue(kind, &key.root, None, &[]).unwrap()
+            };
             service.shared.notify();
             let stopped = await_state(&service.shared, |state| state.cancelled(&id));
             release.send(()).unwrap();
             let ended = await_state(&service.shared, |state| state.queue.state().running.is_empty());
-            assert!(stopped && ended, "{kind:?}");
+            assert!(stopped && ended, "{kind:?} {held}");
             assert_eq!(
                 layer_state_of(&service.shared, &key.root, None),
                 Ok(Some(LayerState::Failed { message: stop.into() })),
-                "{kind:?}"
+                "{kind:?} {held}"
             );
-        }
-    }
-
-    #[test]
-    fn starting_a_new_build_clears_the_previous_layer_failure() {
-        for kind in [JobKind::Seed, JobKind::ColdBuild] {
-            let (started, heard) = mpsc::channel();
-            let (release, released) = mpsc::channel();
-            let released = std::sync::Mutex::new(released);
-            let (service, _) = service_with("new-build-clears-failure", |options| {
-                options.job_log = Arc::new(move |line| {
-                    if line.contains(" job start ") {
-                        started.send(()).unwrap();
-                        let _ = released.lock().unwrap().recv_timeout(LONG);
-                    }
-                });
-            });
-            let key = super::super::builder_test_support::default_key("/r");
-            {
-                let mut state = service.shared.lock();
-                state.layer_failures.insert(key.clone(), "previous deadline".into());
-                state.queue.enqueue(kind, "/r", None, &[]).unwrap();
-            }
-            service.shared.notify();
-            heard.recv_timeout(LONG).unwrap();
-            let still_failed = service.shared.lock().layer_failures.contains_key(&key);
-            release.send(()).unwrap();
-            service.stop(LONG);
-            assert!(!still_failed, "{kind:?}");
+            assert!(!service.shared.lock().layer_builds_owed.contains(&key), "{kind:?} {held}");
         }
     }
 

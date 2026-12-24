@@ -64,39 +64,6 @@ fn zit_explicit_job_skips_only_a_finished_non_rebuild_target() {
 }
 
 #[test]
-fn a_finished_build_ends_its_clock_so_a_later_deadline_stamps_no_stop() {
-    let stop = "cold-build job stopped at its deadline of 60 minutes (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work";
-    for (case, success, stamped) in [("built", true, None), ("failed", false, Some(stop))] {
-        let root = repo(&format!("cold-build-clock-{case}-repo"));
-        let (shared, _) = idle_shared(&format!("cold-build-clock-{case}"));
-        let key = root.to_string_lossy().into_owned();
-        {
-            let mut state = shared.lock();
-            state.cancellations.insert(JOB.into(), Arc::new(AtomicBool::new(false)));
-            state.job_clocks.insert(JOB.into(), JobClock {
-                kind: JobKind::ColdBuild,
-                root: key.clone(),
-                started_ms: 0,
-                deadline: job_deadline(JobKind::ColdBuild, &shared.options.timing),
-                ended: false,
-                stopped_ms: None,
-                stop: None,
-            });
-        }
-        let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
-            let mut result = new_index_result(0, 0.0);
-            result.success = success;
-            Ok(result)
-        });
-        assert_eq!(built.is_ok(), success, "{case}");
-        poll_deadlines(&shared);
-        let state = shared.lock();
-        assert_eq!(state.job_clocks[JOB].stop.as_deref(), stamped, "{case}");
-        assert_eq!(state.cancelled(JOB), stamped.is_some(), "{case}");
-    }
-}
-
-#[test]
 fn rit_a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
     let root = repo("cold-build-repo");
     let (shared, _) = idle_shared("cold-build");
@@ -345,6 +312,38 @@ mod integration {
     use super::*;
 
     #[test]
+    fn a_finished_build_ends_its_clock_so_a_later_deadline_stamps_no_stop() {
+        for (case, success, stamped) in [("built", true, None), ("failed", false, None::<&str>)] {
+            let root = repo(&format!("cold-build-clock-{case}-repo"));
+            let (shared, _) = idle_shared(&format!("cold-build-clock-{case}"));
+            let key = root.to_string_lossy().into_owned();
+            {
+                let mut state = shared.lock();
+                state.cancellations.insert(JOB.into(), Arc::new(AtomicBool::new(false)));
+                state.job_clocks.insert(JOB.into(), JobClock {
+                    kind: JobKind::ColdBuild,
+                    root: key.clone(),
+                    started_ms: 0,
+                    deadline: job_deadline(JobKind::ColdBuild, &shared.options.timing),
+                    ended: false,
+                    stopped_ms: None,
+                    stop: None,
+                });
+            }
+            let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+                let mut result = new_index_result(0, 0.0);
+                result.success = success;
+                Ok(result)
+            });
+            assert_eq!(built.is_ok(), success, "{case}");
+            poll_deadlines(&shared);
+            let state = shared.lock();
+            assert_eq!(state.job_clocks[JOB].stop.as_deref(), stamped, "{case}");
+            assert_eq!(state.cancelled(JOB), stamped.is_some(), "{case}");
+        }
+    }
+
+    #[test]
     fn rit_a_build_another_process_is_running_is_contention_not_a_failed_build() {
         let root = repo("cold-build-busy-repo");
         let other = OtherProcess::start();
@@ -482,5 +481,39 @@ mod integration {
         let state = shared.lock();
         assert!(state.building.is_empty(), "the queued key stops counting as building");
         assert!(state.failed_builds.is_empty(), "a refusal is not a failed build");
+    }
+
+    #[test]
+    fn a_cold_build_clears_the_recorded_layer_failure_only_when_it_takes_rebuild_pid() {
+        for (case, refused, held_elsewhere, kept) in [
+            ("refused", true, false, true),
+            ("rebuild-pid-held", false, true, true),
+            ("built", false, false, false),
+        ] {
+            let root = repo(&format!("cold-build-failure-{case}-repo"));
+            let name = format!("cold-build-failure-{case}");
+            let (shared, _) = if refused {
+                idle_shared_with(&name, |options| {
+                    options.home = Some(root.to_path_buf());
+                    options.env = Arc::new(|_: &str| None);
+                })
+            } else {
+                idle_shared(&name)
+            };
+            let other = held_elsewhere.then(OtherProcess::start);
+            if let Some(other) = &other {
+                other.holds(&root, REBUILD_LOCK_FILE);
+            }
+            let key = root.to_string_lossy().into_owned();
+            shared.lock().layer_failures.insert(default_key(&key), "stopped".into());
+            let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+                let mut result = new_index_result(0, 0.0);
+                result.success = true;
+                Ok(result)
+            });
+            assert_eq!(built.is_ok(), !kept, "{case}");
+            let failure = shared.lock().layer_failures.get(&default_key(&key)).cloned();
+            assert_eq!(failure.as_deref(), kept.then_some("stopped"), "{case}");
+        }
     }
 }

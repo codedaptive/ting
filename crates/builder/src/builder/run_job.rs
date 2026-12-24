@@ -18,7 +18,7 @@ pub(super) fn run_job(shared: &Arc<ServiceShared>, job: &QueuedJob) -> JobOutcom
         JobKind::Open => {
             let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
             let flag = shared.lock().cancellations.get(&job.id).cloned();
-            open_job(shared, &job.root, job.folder.as_deref(), flag.as_deref(), deadline_ms).map(|()| None)
+            open_job(shared, &job.id, &job.root, job.folder.as_deref(), flag.as_deref(), deadline_ms).map(|()| None)
         }
         JobKind::ColdBuild => cold_build_job(shared, &job.id, &job.root, job.folder.as_deref()).map(|()| None),
         JobKind::Seed => seed_job(shared, job).map(|()| None),

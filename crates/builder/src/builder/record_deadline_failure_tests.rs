@@ -17,10 +17,10 @@ fn a_deadline_stop_records_the_layer_failure_and_fails_a_lone_open() {
     for (case, kind, reopen, before, failure, owed, phase, note) in [
         ("lone open", JobKind::Open, false, HoldPhase::Opening, Some(Some(STOP)), false, HoldPhase::Failed(STOP.into()), Some(NOTE)),
         ("re-open waits", JobKind::Open, true, HoldPhase::Opening, Some(Some(STOP)), true, HoldPhase::Opening, None),
-        ("installed open", JobKind::Open, false, HoldPhase::Held, Some(None), true, HoldPhase::Held, None),
+        ("installed open", JobKind::Open, false, HoldPhase::Held, Some(Some(STOP)), false, HoldPhase::Held, None),
         ("handed-off open", JobKind::Open, false, foreign.clone(), Some(None), true, foreign, None),
-        ("seed", JobKind::Seed, false, HoldPhase::Opening, None, false, HoldPhase::Opening, None),
-        ("cold build", JobKind::ColdBuild, false, HoldPhase::Opening, None, false, HoldPhase::Opening, None),
+        ("seed", JobKind::Seed, false, HoldPhase::Opening, Some(Some(STOP)), false, HoldPhase::Opening, None),
+        ("cold build", JobKind::ColdBuild, false, HoldPhase::Opening, Some(Some(STOP)), false, HoldPhase::Opening, None),
         ("catch-up", JobKind::CatchUp, false, HoldPhase::Opening, Some(None), true, HoldPhase::Opening, None),
     ] {
         let (shared, _) = idle_shared("record-deadline-failure");

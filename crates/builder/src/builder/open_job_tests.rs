@@ -22,7 +22,7 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
     let mut hold = Hold::opening(1);
     hold.closed = true;
     shared.lock().holds.insert(default_key(&key), hold);
-    assert_eq!(open_job(&shared, &key, None, None, None), Ok(()));
+    assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()));
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
     assert!(shared.lock().holds[&default_key(&key)].store.is_none());
 }
@@ -30,6 +30,8 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
 mod integration {
     use super::*;
     use super::super::builder_test_support::repo;
+    use super::super::job_clock::JobClock;
+    use super::super::job_deadline::job_deadline;
     use crate::registry::{register_project, ProjectKind, RegisterOptions};
     use ::store::schema::INDEXED_AT_COMMIT_KEY;
     use ::store::Store;
@@ -61,7 +63,7 @@ mod integration {
                 state.layer_failures.insert(key.clone(), "old".into());
             }
             let cancel = std::sync::atomic::AtomicBool::new(true);
-            assert_eq!(open_job(&shared, &key.root, None, Some(&cancel), None), Ok(()), "{case}");
+            assert_eq!(open_job(&shared, "open", &key.root, None, Some(&cancel), None), Ok(()), "{case}");
             {
                 let state = shared.lock();
                 assert!(!state.layer_failures.contains_key(&key), "{case}");
@@ -86,14 +88,29 @@ mod integration {
             ..Default::default()
         };
         register_project(&shared.options.state_dir, &root, &opts).unwrap();
-        shared.lock().holds.insert(key.clone(), Hold::opening(1));
+        {
+            let mut state = shared.lock();
+            state.holds.insert(key.clone(), Hold::opening(1));
+            state.layer_builds_owed.insert(key.clone());
+            state.job_clocks.insert("open".into(), JobClock {
+                kind: JobKind::Open,
+                root: key.root.clone(),
+                started_ms: 0,
+                deadline: job_deadline(JobKind::Open, &shared.options.timing),
+                ended: false,
+                stopped_ms: None,
+                stop: None,
+            });
+        }
         drop(root);
 
         let message = format!("{} is gone", key.root);
-        assert_eq!(open_job(&shared, &key.root, None, None, None), Err(WatchSyncError::Failed(message.clone())));
+        assert_eq!(open_job(&shared, "open", &key.root, None, None, None), Err(WatchSyncError::Failed(message.clone())));
         assert!(!std::path::Path::new(&key.root).exists());
         let state = shared.lock();
         assert_eq!(state.layer_failures[&key], message);
+        assert!(!state.layer_builds_owed.contains(&key));
+        assert!(state.job_clocks["open"].ended);
         assert!(state.queue.state().waiting.is_empty());
     }
 
@@ -107,7 +124,7 @@ mod integration {
         let key = root.to_string_lossy().into_owned();
         shared.lock().holds.insert(default_key(&key), Hold::opening(1));
         let before = Instant::now();
-        assert_eq!(open_job(&shared, &key, None, None, None), Ok(()), "not a failure");
+        assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()), "not a failure");
         let after = Instant::now();
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is not taken");
         let state = shared.lock();
@@ -127,7 +144,7 @@ mod integration {
         let (shared, recorded) = idle_shared("open-job");
         let key = root.to_string_lossy().into_owned();
         shared.lock().holds.insert(default_key(&key), Hold::opening(1));
-        assert_eq!(open_job(&shared, &key, None, None, None), Ok(()));
+        assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()));
         let watch = {
             let mut state = shared.lock();
             let hold = state.holds.get_mut(&default_key(&key)).unwrap();
@@ -163,7 +180,7 @@ mod integration {
             state.layer_builds_owed.insert(key.clone());
             state.layer_failures.insert(key.clone(), "old".into());
         }
-        assert_eq!(open_job(&shared, &key.root, None, None, None), Ok(()));
+        assert_eq!(open_job(&shared, "open", &key.root, None, None, None), Ok(()));
         let state = shared.lock();
         assert!(matches!(state.holds[&key].phase, HoldPhase::Foreign { .. }));
         assert!(state.layer_builds_owed.contains(&key));
@@ -178,7 +195,7 @@ mod integration {
         other.holds(&root, WRITER_LOCK_FILE);
         let key = root.to_string_lossy().into_owned();
         shared.lock().holds.insert(default_key(&key), Hold::opening(1));
-        assert_eq!(open_job(&shared, &key, None, None, None), Ok(()));
+        assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()));
         let state = shared.lock();
         let hold = &state.holds[&default_key(&key)];
         assert!(matches!(hold.phase, HoldPhase::Foreign { .. }), "{:?}", hold.phase);
@@ -197,7 +214,7 @@ mod integration {
             state.holds.insert(default_key(&key), Hold::opening(1));
             state.stopping = true;
         }
-        assert_eq!(open_job(&shared, &key, None, None, None), Ok(()));
+        assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()));
         let state = shared.lock();
         let hold = &state.holds[&default_key(&key)];
         assert!(hold.owner && hold.store.is_some() && hold.watch.is_none(), "released by the stop, which owns it now");
@@ -213,7 +230,7 @@ mod integration {
         let other = rusqlite::Connection::open(database_path(&root)).unwrap();
         other.execute_batch("BEGIN IMMEDIATE").unwrap();
         let _ = take_opened_with();
-        let outcome = open_job(&shared, &key, None, None, None);
+        let outcome = open_job(&shared, "open", &key, None, None, None);
         let timeouts = take_opened_with();
         other.execute_batch("ROLLBACK").unwrap();
         assert!(matches!(outcome, Err(WatchSyncError::Failed(_))), "{outcome:?}");

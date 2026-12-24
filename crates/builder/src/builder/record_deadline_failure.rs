@@ -10,12 +10,12 @@ pub(super) fn record_deadline_failure(
     text: &str,
 ) -> Option<String> {
     let key = HoldKey { root: job.root.clone(), folder: job.folder.clone() };
-    let opened = job.kind == JobKind::Open
+    let handed_off = job.kind == JobKind::Open
         && state
             .holds
             .get(&key)
-            .is_some_and(|hold| matches!(hold.phase, HoldPhase::Held | HoldPhase::Foreign { .. }));
-    if opened || !matches!(job.kind, JobKind::Open | JobKind::Seed | JobKind::ColdBuild) {
+            .is_some_and(|hold| matches!(hold.phase, HoldPhase::Foreign { .. }));
+    if handed_off || !matches!(job.kind, JobKind::Open | JobKind::Seed | JobKind::ColdBuild) {
         return None;
     }
     state.layer_failures.insert(key.clone(), text.to_owned());

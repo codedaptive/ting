@@ -4,7 +4,9 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use super::begin_open::begin_open;
+use super::clear_layer_failure::clear_layer_failure;
 use super::early_watch::EarlyWatch;
+use super::end_job_clock::end_job_clock;
 use super::install::install;
 use super::open_catch_up_owed::open_catch_up_owed;
 use super::prior_build::prior_build;
@@ -27,6 +29,7 @@ use ::watch_sync::WatchSyncError;
 
 pub(super) fn open_job(
     shared: &Arc<ServiceShared>,
+    id: &str,
     root: &str,
     folder: Option<&str>,
     cancel: Option<&AtomicBool>,
@@ -40,10 +43,15 @@ pub(super) fn open_job(
     let layer = project_layer_of(dir, path);
     let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
     let overlay = layer.is_some();
-    let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
+    let end = || end_job_clock(&mut shared.lock(), id);
+    let Some(generation) = begin_open(shared, &key, overlay) else {
+        end();
+        return Ok(());
+    };
     shared.lock().base_moving.remove(&key);
-    fail_if_gone(shared, &key, generation, overlay, root)?;
+    fail_if_gone(shared, &key, generation, overlay, root).inspect_err(|_| end())?;
     if let Some(over) = lineage_refusal(path) {
+        end();
         return fail_open(shared, &key, generation, overlay, over.message());
     }
     let waiting = || layer.as_ref().is_some_and(|layer| {
@@ -58,10 +66,12 @@ pub(super) fn open_job(
         Ok(())
     };
     if waiting() {
+        end();
         return defer();
     }
     let deferred = || shared.lock().base_moving.contains(&key) || waiting();
     let fail = |message| {
+        end();
         if deferred() {
             defer()
         } else {
@@ -80,17 +90,20 @@ pub(super) fn open_job(
         Err(e) => return fail(format!("could not take the writer lock of {root}: {e}")),
         Ok(None | Some(WriterAcquire::Taken { .. })) => {
             let next_try = Instant::now() + shared.options.timing.own_retry;
-            if let Some(hold) = shared.lock().hold_mut(&key, generation) {
+            let mut state = shared.lock();
+            if let Some(hold) = state.hold_mut(&key, generation) {
                 hold.phase = HoldPhase::Foreign { next_try };
                 hold.caught_up = true;
             }
+            end_job_clock(&mut state, id);
+            drop(state);
             shared.notify();
             return Ok(());
         }
         Ok(Some(WriterAcquire::Acquired { .. })) => {}
     }
     if overlay {
-        shared.lock().layer_failures.remove(&key);
+        clear_layer_failure(shared, &key);
     }
     let early = EarlyWatch::start(shared, &key, generation);
     let opened = match &layer {
@@ -120,8 +133,10 @@ pub(super) fn open_job(
         drop(store);
         early.stop(shared);
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
+        end();
         return fail_open(shared, &key, generation, overlay, over.message());
     }
+    end();
     install(shared, &key, generation, store, owed, early);
     Ok(())
 }
