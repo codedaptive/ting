@@ -1,11 +1,10 @@
 use std::path::Path;
-use std::sync::{Arc, PoisonError};
+use std::sync::Arc;
 
 use super::layered_store::LayeredStore;
 use super::overlay_base::OverlayBase;
 use crate::database::base::check_recorded_name::check_recorded_name;
 use crate::database::base::StoreError;
-use crate::database::index_state::LayerOrigin;
 use crate::location::{graph_file_path, IdentityName};
 
 impl LayeredStore {
@@ -22,11 +21,7 @@ impl LayeredStore {
             &path,
             &IdentityName::Graph(identity.into()),
         )?;
-        if let Some(LayerOrigin::Graph { branch: kept, .. }) =
-            layer.overlay.origin.get_mut().unwrap_or_else(PoisonError::into_inner)
-        {
-            *kept = Some(branch.into());
-        }
+        layer.overlay.name_graph_branch(branch);
         Ok(layer)
     }
 }

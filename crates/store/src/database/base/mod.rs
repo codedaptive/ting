@@ -13,6 +13,7 @@ pub(super) mod read_identity;
 pub(super) mod file_error;
 pub(super) mod read_store_file;
 pub(super) mod store_file_record;
+mod name_graph_branch;
 mod open_graph_reader;
 pub(super) mod write_identity_record;
 pub(super) mod write_layers_below;
