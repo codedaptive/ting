@@ -1,23 +1,24 @@
 use std::path::{Path, PathBuf};
 
-use crate::location::{
-    search_base_path, search_delta_path, search_index_file_path, search_tier_suffix,
-};
+use crate::location::{search_index_file_path, search_tier_path, search_tier_suffix};
+use crate::StoreError;
 
-pub(super) fn file_targets(files: &[PathBuf], dest: &Path) -> Vec<PathBuf> {
+pub(super) fn file_targets(files: &[PathBuf], dest: &Path) -> Result<Vec<PathBuf>, StoreError> {
     let Some((store, tiers)) = files.split_first() else {
-        return Vec::new();
+        return Ok(Vec::new());
     };
     let source = search_index_file_path(store);
     let search = search_index_file_path(dest);
     let mut targets = vec![dest.to_path_buf()];
     for tier in tiers {
-        let suffix = search_tier_suffix(&source, tier).unwrap_or_default();
-        targets.push(match suffix.strip_prefix("-base-").map(str::parse::<i64>) {
-            Some(Ok(generation)) => search_base_path(&search, generation),
-            _ if suffix == "-delta" => search_delta_path(&search),
-            _ => search.clone(),
-        });
+        targets.push(
+            search_tier_suffix(&source, tier)
+                .and_then(|suffix| search_tier_path(&search, &suffix))
+                .ok_or_else(|| StoreError::Unreadable {
+                    path: tier.clone(),
+                    reason: format!("not a search index file of {}", source.display()),
+                })?,
+        );
     }
-    targets
+    Ok(targets)
 }
