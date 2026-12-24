@@ -6,13 +6,12 @@ use std::io;
 use std::path::Path;
 
 use repo_state::Vcs;
-use store::location::remove_directory_in;
 
 use super::{
     judge_root, settle_project_if_unchanged, RecordSettlement, RegisteredProject, SettleOutcome, TeardownVerdict,
     PROJECT_FLAG_SEEDED,
 };
-use crate::folder::index_folder;
+use crate::folder::{index_folder, remove_ting_entries_in};
 use crate::seed::read_seed_nonce;
 
 /// The fork's `tearDown` for `rec`, the record as the sweep read it before judging the root. `release(root)` runs
@@ -35,16 +34,14 @@ pub fn tear_down_root(
     Ok(outcome == SettleOutcome::Removed)
 }
 
-/// The settlement the judgement again under the record lock decides; deletes the index of a recorded seed first.
 fn settle_again(vcs: &dyn Vcs, rec: &RegisteredProject) -> io::Result<RecordSettlement> {
     match judge_root(vcs, rec) {
         TeardownVerdict::Live { common_dir: Some(dir) } => Ok(RecordSettlement::UpdateCommonDir(dir)),
         TeardownVerdict::Live { common_dir: None } | TeardownVerdict::Indeterminate => Ok(RecordSettlement::Keep),
         TeardownVerdict::Gone => {
             let root = Path::new(&rec.root);
-            // Only Ting's own seeded index, still the database it made: one the user built here since stays.
             if is_directory(root) && rec.flags & PROJECT_FLAG_SEEDED != 0 && is_recorded_seed(rec, root) {
-                remove_directory_in(root, index_folder(None).as_deref())?;
+                remove_ting_entries_in(root, index_folder(None).as_deref())?;
             }
             Ok(RecordSettlement::Remove)
         }

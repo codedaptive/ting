@@ -324,7 +324,7 @@ fn zit_remove_index_under_a_held_root_releases_it_and_removes_the_index() {
     let pid = client.pid().unwrap();
     assert_eq!(writer_pid(&repo), Some(pid));
 
-    assert_eq!(client.remove_index(&root).unwrap(), RemoveAnswer { removed: true, kept: vec![] });
+    assert_eq!(client.remove_index(&root).unwrap(), RemoveAnswer { removed: true, ..Default::default() });
     assert!(!repo.join(DEFAULT_INDEX_DIR).exists());
     assert_ne!(writer_pid(&repo), Some(pid));
     assert!(matches!(client.sync_result(&root), Err(WatchSyncError::NotHeld(_))));
@@ -347,7 +347,12 @@ fn zit_remove_index_keeps_and_names_foreign_entries() {
 
             assert_eq!(
                 client.remove_index(&root).unwrap(),
-                RemoveAnswer { removed: true, kept: vec![name.to_string()] },
+                RemoveAnswer {
+                    removed: true,
+                    kept: vec![name.to_string()],
+                    kept_reasons: [(name.to_string(), "foreign".to_string())].into(),
+                    unlinked: vec![],
+                },
                 "{name}"
             );
             assert_eq!(std::fs::read(folder.join(name)).unwrap(), b"foreign bytes", "{name}");

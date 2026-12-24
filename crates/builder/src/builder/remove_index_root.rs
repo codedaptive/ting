@@ -8,11 +8,13 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::take_writer_in::take_writer_in;
 use super::{QueuePlace, RemoveAnswer, REBUILD_IN_PROGRESS_MESSAGE};
-use crate::folder::{index_folder, is_rebuild_in_progress_in, lock_path_in, release_writer_lock_in};
+use crate::folder::{
+    index_folder, is_rebuild_in_progress_in, lock_path_in, release_writer_lock_in, remove_ting_entries_in, TingRemoval,
+};
 use crate::registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement, SettleOutcome};
 use ::host_lock::writer::{writer_lock_held_message, WriterLockInfo, WRITER_LOCK_FILE};
 use ::shared::git::canonical_path;
-use ::store::location::{index_dir_in, remove_ting_entries_in};
+use ::store::location::{index_dir_in, KeptReason};
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn remove_index_root(
@@ -55,16 +57,31 @@ pub(super) fn remove_index_root(
         if existed && !shared.lock().holds.contains_key(&key) {
             release_writer_lock_in(&root, folder, WRITER_LOCK_FILE);
         }
-        let kept = removed?;
-        if kept.is_empty() {
+        let removal = removed?;
+        if removal.kept.is_empty() {
             let dir = index_dir_in(&root, data_folder.as_deref());
             remove_empty_folder(&dir).map_err(|e| failed(format!("{}: {e}", dir.display())))?;
         }
-        Ok(kept)
+        Ok(removal)
     });
     shared.lock().building.remove(&key);
     shared.notify();
-    removed.map(|kept| RemoveAnswer { removed: existed, kept })
+    removed.map(|removal| RemoveAnswer {
+        removed: existed,
+        kept: removal.kept.iter().map(|(name, _)| name.clone()).collect(),
+        kept_reasons: removal.kept.into_iter().map(|(name, reason)| (name, reason_word(reason).to_string())).collect(),
+        unlinked: removal.unlinked,
+    })
+}
+
+fn reason_word(reason: KeptReason) -> &'static str {
+    match reason {
+        KeptReason::Foreign => "foreign",
+        KeptReason::EditedGitignore => "editedGitignore",
+        KeptReason::Link => "link",
+        KeptReason::Lock => "lock",
+        KeptReason::KeyHeld => "keyHeld",
+    }
 }
 
 fn open_index_refusal(state: &ServiceState, key: &HoldKey, root: &Path) -> Option<WatchSyncError> {
@@ -83,11 +100,11 @@ fn remove_empty_folder(dir: &Path) -> io::Result<()> {
     }
 }
 
-fn remove(state_dir: &Path, root: &Path, data_folder: Option<&str>) -> io::Result<Vec<String>> {
-    let mut kept = Vec::new();
+fn remove(state_dir: &Path, root: &Path, data_folder: Option<&str>) -> io::Result<TingRemoval> {
+    let mut removal = TingRemoval::default();
     let settled = match registered_project_of(state_dir, root) {
         Some(rec) => settle_project_if_unchanged(state_dir, &rec, || {
-            kept = remove_ting_entries_in(root, data_folder)?;
+            removal = remove_ting_entries_in(root, data_folder)?;
             Ok(RecordSettlement::Remove)
         })?,
         None => SettleOutcome::Gone,
@@ -95,5 +112,5 @@ fn remove(state_dir: &Path, root: &Path, data_folder: Option<&str>) -> io::Resul
     if settled != SettleOutcome::Removed {
         return remove_ting_entries_in(root, data_folder);
     }
-    Ok(kept)
+    Ok(removal)
 }

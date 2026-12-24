@@ -12,6 +12,8 @@ mod mark_writer_ready_in;
 mod named_folder;
 mod read_writer_lock_in;
 mod release_writer_lock_in;
+mod remove_ting_entries_in;
+mod ting_removal;
 mod try_acquire_writer_lock_in;
 pub use folder_key::folder_key;
 pub(crate) use index_folder::index_folder;
@@ -22,6 +24,8 @@ pub(crate) use mark_writer_ready_in::mark_writer_ready_in;
 pub(crate) use named_folder::named_folder;
 pub use read_writer_lock_in::read_writer_lock_in;
 pub(crate) use release_writer_lock_in::release_writer_lock_in;
+pub(crate) use remove_ting_entries_in::remove_ting_entries_in;
+pub(crate) use ting_removal::TingRemoval;
 pub(crate) use try_acquire_writer_lock_in::try_acquire_writer_lock_in;
 
 #[cfg(test)]
@@ -42,5 +46,7 @@ mod named_folder_tests;
 mod read_writer_lock_in_tests;
 #[cfg(test)]
 mod release_writer_lock_in_tests;
+#[cfg(test)]
+mod remove_ting_entries_in_tests;
 #[cfg(test)]
 mod try_acquire_writer_lock_in_tests;

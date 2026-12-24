@@ -72,7 +72,7 @@ mod integration {
                         assert!(started, "{name}: remover did not start");
                         assert!(!finished, "{name}: remover did not wait");
                         let answer = answer.unwrap();
-                        assert_eq!(answer, Ok(crate::RemoveAnswer { removed: true, kept: vec![] }), "{name}");
+                        assert_eq!(answer, Ok(crate::RemoveAnswer { removed: true, ..Default::default() }), "{name}");
                         assert!(!database_path(&root).exists(), "{name}: store remains");
                     }
                     "stopping" => {

@@ -35,16 +35,24 @@ mod integration {
             Err(WatchSyncError::Failed("the index builder's removeIndex reply is not a removed answer".into()));
         let rows: [(&str, Result<RemoveAnswer, WatchSyncError>); 7] = [
             (
-                r#"{"id":1,"ok":true,"result":{"removed":true,"kept":["keep.txt"]}}"#,
-                Ok(RemoveAnswer { removed: true, kept: vec!["keep.txt".into()] }),
+                r#"{"id":1,"ok":true,"result":{"removed":true,"kept":["keep.txt"],"keptReasons":{"keep.txt":"foreign"},"unlinked":[]}}"#,
+                Ok(RemoveAnswer {
+                    removed: true,
+                    kept: vec!["keep.txt".into()],
+                    kept_reasons: [("keep.txt".to_string(), "foreign".to_string())].into(),
+                    unlinked: vec![],
+                }),
             ),
             (
-                r#"{"id":1,"ok":true,"result":{"removed":false,"kept":[]}}"#,
-                Ok(RemoveAnswer { removed: false, kept: vec![] }),
+                r#"{"id":1,"ok":true,"result":{"removed":false,"kept":[],"keptReasons":{},"unlinked":[]}}"#,
+                Ok(RemoveAnswer::default()),
             ),
             (r#"{"id":1,"ok":true}"#, not_an_answer.clone()),
-            (r#"{"id":1,"ok":true,"result":{"removed":1,"kept":[]}}"#, not_an_answer.clone()),
-            (r#"{"id":1,"ok":true,"result":{"removed":true}}"#, not_an_answer),
+            (
+                r#"{"id":1,"ok":true,"result":{"removed":1,"kept":[],"keptReasons":{},"unlinked":[]}}"#,
+                not_an_answer.clone(),
+            ),
+            (r#"{"id":1,"ok":true,"result":{"removed":true,"kept":[],"unlinked":[]}}"#, not_an_answer),
             (
                 r#"{"id":1,"ok":false,"error":"cannot delete /x/r/.ccting","errorName":"Error"}"#,
                 Err(WatchSyncError::Failed("cannot delete /x/r/.ccting".into())),
