@@ -17,14 +17,14 @@ SIDE=tessera
 case_start "$1" "$2" copied-in repo wt
 a=$(git -C "$repo" rev-parse HEAD)
 b=$(git -C "$repo" rev-parse df3fc8295) || exit 1
-fact a "$a"; fact b "$b"
+fact "$facts" a "$a"; fact "$facts" b "$b"
 capture "$1/index.txt" tool index "$repo" || { echo "copied-in: index failed: $1/index.txt" >&2; exit 1; }
 capture "$out/main.txt" tool query "$repo" callers insertEntry -l 10
 
 wt="$1/wt"
 mkdir "$wt" && git -C "$repo" worktree add --quiet --detach "$wt" "$b" || exit 1
 wt=$(cd "$wt" && pwd -P)
-fact wt-indexed-before "$(yes_no test -e "$wt/$(tool index-folder)/$(tool db-name)")"
+fact "$facts" wt-indexed-before "$(yes_no test -e "$wt/$(tool index-folder)/$(tool db-name)")"
 capture "$out/first.txt" tool query "$wt" callers insertEntry -l 10
 capture "$out/fresh.txt" tool query "$wt" callers insertEntry -l 10 --fresh
 exit 0
