@@ -58,7 +58,7 @@ pub(super) fn serve_engine(
                 root,
                 &layer_bases(root, |at| project_layer_of(&state, at)),
                 folder,
-                Some(&::search::search::corpus::search_sidecar_path),
+                Some(&::store::location::search_index_file_path),
             )?))
         }));
     let state = state_dir.to_path_buf();
