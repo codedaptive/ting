@@ -35,6 +35,7 @@ mod done_xiu_xiu_owner_display_tests;
 mod json_core_entries_tests;
 mod judge_core_answer_tests;
 mod judge_scenario_core_tests;
+mod known_mappings_tests;
 mod mcp_text_entries_core_shapes_tests;
 mod normalise_text_tests;
 mod output_text_strips_tests;
