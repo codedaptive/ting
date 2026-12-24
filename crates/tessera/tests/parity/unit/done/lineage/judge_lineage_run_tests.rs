@@ -51,13 +51,15 @@ fn zut_judge_lineage_run() {
     assert_eq!(guidance.len(), 7);
     assert!(guidance.iter().any(|v| v.answer == "r/guidance/prompt-hook" && v.outcome == Pass));
     run.guidance.clear();
-    run.facts = vec![("levels".into(), "9".into()), ("branches".into(), "lineage-develop lineage-zone".into())];
+    run.facts = vec![("shape_levels".into(), "9".into()), ("branches".into(), "lineage-develop lineage-zone".into())];
     let missing = judge_lineage_run(&run, "");
-    assert_eq!(missing.len(), 7);
-    assert!(missing.iter().all(|v| v.rule == 81 && v.outcome == Fail("no answer".into())));
+    assert_eq!(missing.len(), 18, "{missing:#?}");
+    let answers: Vec<_> = missing.iter().filter(|v| v.answer.starts_with("r/guidance/")).collect();
+    assert_eq!(answers.len(), 7, "{missing:#?}");
+    assert!(answers.iter().all(|v| v.rule == 81 && v.outcome == Fail("no answer".into())));
     run.facts.truncate(1);
     let unbranched = judge_lineage_run(&run, "");
-    assert_eq!(unbranched.len(), 8);
+    assert_eq!(unbranched.len(), 19, "{unbranched:#?}");
     assert!(unbranched.iter().any(|v| v.answer == "r/run" && v.outcome == Fail("missing branches".into())));
 
     let names = ["develop", "l1", "l2", "l3", "l4", "l5", "l6", "l7", "request"];
@@ -103,4 +105,26 @@ fn zut_judge_lineage_run() {
     let not_ready = judge_lineage_run(&sparse, "");
     assert_eq!(not_ready.len(), 1, "{not_ready:#?}");
     assert!(matches!(&not_ready[0].outcome, NotRun(why) if why.starts_with("NOT READY")), "{not_ready:#?}");
+
+    for (case, stage, ninth, total) in [
+        ("sparse timeout at level_3", 3, vec![], 7),
+        ("sparse timeout at the ninth level", 8, pairs(&[("before.tsv", listing)]), 17),
+    ] {
+        let mut facts = pairs(&[("shape_levels", "9"), ("layout", "sparse"), ("attach", "vcs-parent")]);
+        facts.push(("branches".into(), names.map(|name| format!("lineage-{name}")).join(" ")));
+        facts.push(("not_ready".into(), format!("level_{stage} 900")));
+        facts.push(("broke".into(), format!("level_{stage}: not ready after 900 seconds")));
+        facts.extend((1..=stage).map(|n| (format!("depth_level_{n}"), n.to_string())));
+        facts.extend((2..=stage + 1).map(|n| (format!("parent_level_{n}"), format!("lineage-{}", names[n - 2]))));
+        let run = LineageRun { name: "r".into(), facts, steps: vec![], guidance: vec![], ninth };
+        let judged = judge_lineage_run(&run, "");
+        assert_eq!(judged.len(), total, "{case}: {judged:#?}");
+        assert_eq!(judged[0].answer, "r/run", "{case}");
+        assert!(matches!(&judged[0].outcome, NotRun(why) if why.starts_with("NOT READY")), "{case}: {judged:#?}");
+        assert!(
+            judged[1..].iter().all(|v| v.outcome == Pass
+                && (v.answer.starts_with("r/depth/level-") || v.answer.starts_with("r/parent/level-"))),
+            "{case}: {judged:#?}"
+        );
+    }
 }
