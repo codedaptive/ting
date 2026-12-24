@@ -30,10 +30,13 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
 mod integration {
     use super::*;
     use super::super::builder_test_support::repo;
+    use super::super::record_deadline_failure::record_deadline_failure;
     use crate::registry::{register_project, ProjectKind, RegisterOptions};
+    use crate::QueuedJob;
 
     #[test]
-    fn a_deadline_stopped_overlay_open_fails_and_settles_owed_work() {
+    fn a_deadline_stopped_overlay_open_lets_go_and_its_stop_text_fails_the_layer() {
+        let stop = "open job stopped at its deadline of 100 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
         let (shared, _) = idle_shared("open-deadline");
         let base = indexed_repo("open-deadline-base");
         let root = repo("open-deadline-overlay");
@@ -48,15 +51,32 @@ mod integration {
             let mut state = shared.lock();
             state.holds.insert(key.clone(), Hold::opening(1));
             state.layer_builds_owed.insert(key.clone());
+            state.layer_failures.insert(key.clone(), "old".into());
         }
         let cancel = std::sync::atomic::AtomicBool::new(true);
-        let message = format!("open of {} stopped at its deadline; the next open resumes the layer", key.root);
-        assert_eq!(open_job(&shared, &key.root, None, Some(&cancel), None), Err(WatchSyncError::Failed(message.clone())));
-        let state = shared.lock();
-        assert_eq!(state.holds[&key].phase, HoldPhase::Failed(message.clone()));
-        assert_eq!(state.layer_failures[&key], message);
-        assert!(!state.layer_builds_owed.contains(&key));
+        assert_eq!(open_job(&shared, &key.root, None, Some(&cancel), None), Ok(()));
+        {
+            let state = shared.lock();
+            assert!(!state.layer_failures.contains_key(&key));
+            assert!(state.layer_builds_owed.contains(&key));
+            assert_eq!(state.holds[&key].phase, HoldPhase::Opening);
+        }
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
+        let job = QueuedJob {
+            id: "open".into(),
+            kind: JobKind::Open,
+            root: key.root.clone(),
+            folder: None,
+            paths: vec![],
+            also_roots: vec![],
+            attempt: 0,
+            not_before_ms: 0,
+        };
+        record_deadline_failure(&mut shared.lock(), &job, stop);
+        let state = shared.lock();
+        assert_eq!(state.layer_failures[&key], stop);
+        assert_eq!(state.holds[&key].phase, HoldPhase::Failed(stop.into()));
+        assert!(!state.layer_builds_owed.contains(&key));
     }
 
     #[test]
@@ -129,7 +149,7 @@ mod integration {
     }
 
     #[test]
-    fn a_foreign_overlay_open_settles_owed_work() {
+    fn a_foreign_overlay_open_keeps_owed_work_and_the_recorded_failure() {
         let (shared, _) = idle_shared("open-foreign-overlay");
         let base = indexed_repo("open-foreign-base");
         let root = repo("open-foreign-overlay-root");
@@ -146,11 +166,13 @@ mod integration {
             let mut state = shared.lock();
             state.holds.insert(key.clone(), Hold::opening(1));
             state.layer_builds_owed.insert(key.clone());
+            state.layer_failures.insert(key.clone(), "old".into());
         }
         assert_eq!(open_job(&shared, &key.root, None, None, None), Ok(()));
         let state = shared.lock();
         assert!(matches!(state.holds[&key].phase, HoldPhase::Foreign { .. }));
-        assert!(!state.layer_builds_owed.contains(&key));
+        assert!(state.layer_builds_owed.contains(&key));
+        assert_eq!(state.layer_failures[&key], "old");
     }
 
     #[test]

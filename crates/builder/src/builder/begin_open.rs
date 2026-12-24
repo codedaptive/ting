@@ -21,9 +21,6 @@ pub(super) fn begin_open(shared: &ServiceShared, key: &HoldKey, overlay: bool) -
         state.next_generation += 1;
         retired = state.holds.insert(key.clone(), Hold::opening(generation));
     }
-    if overlay {
-        state.layer_failures.remove(key);
-    }
     drop(state);
     if let Some(old) = retired {
         let owner = old.owner;
