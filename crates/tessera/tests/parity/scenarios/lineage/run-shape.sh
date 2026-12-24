@@ -160,6 +160,9 @@ run() {
   require_tool
   own_run "$run_dir" clone levels expected
   make_side_dirs || broke 'side directories'
+  export CCTING_WATCH=vcs
+  fact watch "$CCTING_WATCH"
+  fact branches "$(printf 'lineage-%s ' "$@")"
   version=$("$TESSERA_BIN" version) || broke 'version'
   fact ting_version "$(printf '%s\n' "$version" | head -n 1)"
   if [ "$corpus" = ting ]; then
