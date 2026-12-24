@@ -1,0 +1,414 @@
+// codechi:test zit
+use std::fs;
+use std::path::Path;
+
+use store::location::{
+    remove_ting_entries_in as remove, DiskEntryRemoval, EntryRemoval, KeptEntry, KeptReason,
+    RemovalFailure, GITIGNORE_CONTENT,
+};
+
+use crate::temp_dir::TempDir;
+
+#[test]
+fn remove_ting_entries_in() {
+    use KeptReason::{EditedGitignore, Foreign, KeyHeld, Lock};
+
+    let ting_files = [
+        "ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal",
+        "ccting.db.cold.shard", "ccting-own-3.db", "ccting-own-3.db-wal",
+        "ccting-own-3.db-shm", "ccting-search.db", "ccting-search-delta.db",
+        "ccting-search-base-4.db", "ccting-search-base-4.db-wal",
+        "ccting-search-base-4.db-shm", "ccting-own-3.search.db",
+        "ccting-own-3.search-delta.db", "ccting-own-3.search-base-4.db",
+        "ccting-search-base-4.db.tmp", "ccting-search-base-4.db.shard",
+        "ccting-search.db.tables.shard", "ccting-search-base-4.db.tmp-wal",
+        "ccting.db.seed-123-ab12cd34.tmp",
+        "ccting.db.seed-123-ab12cd34.tmp-journal",
+        "ccting.db.seed-123-ab12cd34.tmp-search.db",
+        "ccting.db.seed-123-ab12cd34.tmp-search-delta.db",
+        "ccting.db.seed-123-ab12cd34.tmp-search-base-3.db", "db.key",
+    ];
+    let edited = format!("{GITIGNORE_CONTENT}extra\n");
+    let old_ignore = "# Ting data files\n";
+    let cases: &[(&str, &str, &[(&str, KeptReason)], bool)] = &[
+        ("missing", "missing", &[], false),
+        ("index-file", "file", &[("", Foreign)], true),
+        ("empty", "empty", &[], false),
+        ("ting-entries", "ting", &[], false),
+        ("ordered-removal", "ordered", &[], false),
+        ("empty-store", "empty-store", &[], false),
+        ("foreign-store", "foreign-store", &[("ccting.db", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
+        ("locks", "locks", &[("rebuild.pid", Lock), ("writer.pid", Lock)], true),
+        ("foreign-files", "foreign", &[
+            ("ccting-own-03.db", Foreign), ("ccting.db.bak", Foreign),
+            ("ccting.search.db", Foreign), ("notes.txt", Foreign),
+        ], true),
+        ("foreign-directory", "directory", &[("other", Foreign)], true),
+        ("rebuild-foreign-file", "rebuild-file", &[("rebuild/notes.txt", Foreign)], true),
+        ("rebuild-subfolder", "rebuild-dir", &[("rebuild/nested", Foreign)], true),
+        ("key-directory", "key-dir", &[("db.key", Foreign)], true),
+        ("store-directory-holds-key", "store-dir", &[("ccting.db", Foreign), ("db.key", KeyHeld)], true),
+        ("edited-gitignore", "edited", &[(".gitignore", EditedGitignore)], true),
+        ("old-gitignore", "old", &[(".gitignore", EditedGitignore)], true),
+    ];
+    for &(label, setup, expected, exists) in cases {
+        let dir = TempDir::new(label);
+        let root = dir.join("project");
+        let index = root.join("idx");
+        fs::create_dir_all(&root).unwrap();
+        if setup == "file" {
+            fs::write(&index, b"foreign index").unwrap();
+        } else if setup != "missing" {
+            fs::create_dir(&index).unwrap();
+            match setup {
+                "ting" => {
+                    for name in ting_files {
+                        fs::write(index.join(name), if name == "ccting.db" || name == "ccting-own-3.db" { &b""[..] } else { &b"ting"[..] }).unwrap();
+                    }
+                    fs::write(index.join(".gitignore"), GITIGNORE_CONTENT).unwrap();
+                    fs::create_dir(index.join("rebuild")).unwrap();
+                    for name in [
+                        "ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal",
+                        "ccting-own-3.db", "ccting-own-3.db-wal", "ccting-own-3.db-shm", "ccting-own-3.db-journal",
+                        "ccting-search.db", "ccting-search-delta.db", "ccting-search-base-2.db",
+                        "ccting-search-base-2.db-wal", "ccting-search-base-2.db-shm", "ccting-search-base-2.db-journal",
+                        "ccting-own-3.search.db", "ccting-own-3.search-delta.db", "ccting-own-3.search-base-2.db",
+                    ] {
+                        fs::write(index.join("rebuild").join(name), if name == "ccting.db" || name == "ccting-own-3.db" { &b""[..] } else { &b"staging"[..] }).unwrap();
+                    }
+                }
+                "empty-store" => {
+                    fs::write(index.join("ccting.db"), b"").unwrap();
+                    fs::write(index.join("db.key"), b"contents").unwrap();
+                }
+                "ordered" => {
+                    for name in ["ccting-search.db", "ccting.db-wal", "db.key"] {
+                        fs::write(index.join(name), b"contents").unwrap();
+                    }
+                    fs::write(index.join("ccting.db"), b"").unwrap();
+                }
+                "foreign-store" => {
+                    fs::write(index.join("ccting.db"), vec![b'x'; 4096]).unwrap();
+                    for name in ["ccting.db-wal", "db.key", "ccting-search.db"] {
+                        fs::write(index.join(name), b"contents").unwrap();
+                    }
+                }
+                "locks" => {
+                    for name in ["writer.pid", "rebuild.pid", "db.key", "ccting.db-wal", "ccting-search.db"] {
+                        fs::write(index.join(name), b"contents").unwrap();
+                    }
+                    fs::write(index.join("ccting.db"), b"").unwrap();
+                }
+                "foreign" => {
+                    for name in ["notes.txt", "ccting.db.bak", "ccting-own-03.db", "ccting.search.db", "db.key"] {
+                        fs::write(index.join(name), b"untouched").unwrap();
+                    }
+                    fs::write(index.join("ccting.db"), b"").unwrap();
+                }
+                "directory" => {
+                    fs::create_dir(index.join("other")).unwrap();
+                    fs::write(index.join("db.key"), b"untouched").unwrap();
+                }
+                "rebuild-file" | "rebuild-dir" => {
+                    fs::create_dir(index.join("rebuild")).unwrap();
+                    fs::write(index.join("rebuild/ccting.db"), b"").unwrap();
+                    fs::write(index.join("db.key"), b"untouched").unwrap();
+                    if setup == "rebuild-file" {
+                        fs::write(index.join("rebuild/notes.txt"), b"foreign").unwrap();
+                    } else {
+                        fs::create_dir(index.join("rebuild/nested")).unwrap();
+                        fs::write(index.join("rebuild/nested/file"), b"nested").unwrap();
+                    }
+                }
+                "key-dir" => {
+                    fs::create_dir(index.join("db.key")).unwrap();
+                    fs::write(index.join("ccting.db"), b"").unwrap();
+                }
+                "store-dir" => {
+                    fs::create_dir(index.join("ccting.db")).unwrap();
+                    fs::write(index.join("db.key"), b"untouched").unwrap();
+                }
+                "edited" | "old" => {
+                    fs::write(index.join(".gitignore"), if setup == "edited" { edited.as_str() } else { old_ignore }).unwrap();
+                    fs::write(index.join("db.key"), b"untouched").unwrap();
+                }
+                _ => {}
+            }
+        }
+        let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+        assert!(report.not_removed.is_empty());
+        assert_eq!(report.failure, None);
+        let wanted: Vec<_> = expected.iter().map(|(name, reason)| KeptEntry {
+            path: if name.is_empty() { index.clone() } else { index.join(name) }, reason: *reason,
+        }).collect();
+        assert_eq!(report.kept, wanted, "{label}: kept entries and order");
+        assert!(report.unlinked.is_empty(), "{label}: unlinked entries");
+        assert_eq!(index.exists(), exists, "{label}: index existence");
+        match setup {
+            "file" => assert_eq!(fs::read(&index).unwrap(), b"foreign index", "{label}"),
+            "foreign-store" => {
+                assert_eq!(fs::read(index.join("ccting.db")).unwrap(), vec![b'x'; 4096], "{label}");
+                for name in ["ccting.db-wal", "db.key"] {
+                    assert_eq!(fs::read(index.join(name)).unwrap(), b"contents", "{label}: {name}");
+                }
+                assert!(!index.join("ccting-search.db").exists(), "{label}");
+            }
+            "locks" => {
+                for name in ["writer.pid", "rebuild.pid"] {
+                    assert_eq!(fs::read(index.join(name)).unwrap(), b"contents", "{label}: {name}");
+                }
+                for name in ["ccting.db", "ccting.db-wal", "ccting-search.db", "db.key"] {
+                    assert!(!index.join(name).exists(), "{label}: {name}");
+                }
+            }
+            "foreign" => {
+                for name in ["notes.txt", "ccting.db.bak", "ccting-own-03.db", "ccting.search.db"] {
+                    assert_eq!(fs::read(index.join(name)).unwrap(), b"untouched", "{label}: {name}");
+                }
+                assert!(!index.join("ccting.db").exists(), "{label}");
+            }
+            "directory" => assert!(index.join("other").is_dir(), "{label}"),
+            "rebuild-file" => {
+                assert_eq!(fs::read(index.join("rebuild/notes.txt")).unwrap(), b"foreign", "{label}");
+                assert!(!index.join("rebuild/ccting.db").exists(), "{label}");
+            }
+            "rebuild-dir" => {
+                assert_eq!(fs::read(index.join("rebuild/nested/file")).unwrap(), b"nested", "{label}");
+                assert!(!index.join("rebuild/ccting.db").exists(), "{label}");
+            }
+            "key-dir" => {
+                assert!(index.join("db.key").is_dir(), "{label}");
+                assert!(!index.join("ccting.db").exists(), "{label}");
+            }
+            "store-dir" => {
+                assert!(index.join("ccting.db").is_dir(), "{label}");
+                assert_eq!(fs::read(index.join("db.key")).unwrap(), b"untouched", "{label}");
+            }
+            "edited" => assert_eq!(fs::read(index.join(".gitignore")).unwrap(), edited.as_bytes(), "{label}"),
+            "old" => assert_eq!(fs::read(index.join(".gitignore")).unwrap(), old_ignore.as_bytes(), "{label}"),
+            _ => {}
+        }
+        if matches!(setup, "foreign" | "directory" | "rebuild-file" | "rebuild-dir" | "edited" | "old") {
+            assert!(!index.join("db.key").exists(), "{label}: key removed");
+        }
+    }
+}
+
+#[test]
+fn keyless_store_file_is_kept() {
+    let dir = TempDir::new("remove-keyless-store");
+    let root = dir.join("project");
+    let index = root.join("idx");
+    let file = index.join("ccting.db");
+    crate::foreign_file_refusal::make_keyless_encrypted_file(&file, &dir.join("backup"));
+    let before = fs::read(&file).unwrap();
+    let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+    assert_eq!(report.kept, [KeptEntry { path: file.clone(), reason: KeptReason::Foreign }]);
+    assert!(report.unlinked.is_empty());
+    assert!(report.not_removed.is_empty());
+    assert_eq!(report.failure, None);
+    assert!(index.is_dir());
+    assert_eq!(fs::read(file).unwrap(), before);
+}
+
+#[test]
+fn a_failure_in_the_middle_stops_the_removal() {
+    struct FailOn(std::path::PathBuf);
+    impl EntryRemoval for FailOn {
+        fn remove_file(&self, path: &Path) -> std::io::Result<()> {
+            if path == self.0.as_path() {
+                return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "injected"));
+            }
+            DiskEntryRemoval.remove_file(path)
+        }
+
+        fn remove_dir(&self, path: &Path) -> std::io::Result<()> {
+            if path == self.0.as_path() {
+                return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "injected"));
+            }
+            DiskEntryRemoval.remove_dir(path)
+        }
+    }
+
+    let dir = TempDir::new("remove-failure");
+    let root = dir.join("project");
+    let index = root.join("idx");
+    std::fs::create_dir_all(&index).unwrap();
+    for name in ["ccting-search.db", "ccting.db-wal", "db.key"] {
+        fs::write(index.join(name), b"contents").unwrap();
+    }
+    fs::write(index.join("ccting.db"), b"").unwrap();
+    let report = remove(&FailOn(index.join("ccting.db-wal")), &root, Some("idx"));
+    assert_eq!(report.failure, Some(RemovalFailure {
+        path: index.join("ccting.db-wal"), kind: std::io::ErrorKind::PermissionDenied,
+        message: "injected".into(),
+    }));
+    assert!(report.kept.is_empty());
+    assert!(report.unlinked.is_empty());
+    assert_eq!(report.not_removed, [
+        index.join("ccting.db"), index.join("ccting.db-wal"), index.join("db.key"),
+    ]);
+    assert!(index.is_dir());
+    assert!(!index.join("ccting-search.db").exists());
+    for name in ["ccting.db-wal", "db.key"] {
+        assert_eq!(fs::read(index.join(name)).unwrap(), b"contents", "{name}");
+    }
+    assert_eq!(fs::read(index.join("ccting.db")).unwrap(), b"");
+}
+
+fn check_ting_named_links(link_file: fn(&Path, &Path), link_dir: fn(&Path, &Path)) {
+    let dir = TempDir::new("ting-named-links");
+    let root = dir.join("project");
+    let index = root.join("idx");
+    let target_file = dir.join("target-file");
+    let target_dir = dir.join("target-dir");
+    fs::create_dir_all(&index).unwrap();
+    fs::write(&target_file, b"outside file").unwrap();
+    fs::create_dir(&target_dir).unwrap();
+    fs::write(target_dir.join("inside"), b"outside directory").unwrap();
+    link_file(&target_file, &index.join("ccting-search.db"));
+    link_dir(&target_dir, &index.join("rebuild"));
+    link_dir(&dir.join("missing"), &index.join("ccting.db"));
+    let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+    assert!(report.not_removed.is_empty());
+    assert_eq!(report.failure, None);
+    assert!(report.kept.is_empty());
+    assert_eq!(report.unlinked, [index.join("ccting-search.db"), index.join("ccting.db"), index.join("rebuild")]);
+    assert!(!index.exists());
+    assert_eq!(fs::read(&target_file).unwrap(), b"outside file");
+    assert_eq!(fs::read(target_dir.join("inside")).unwrap(), b"outside directory");
+
+    let second_root = dir.join("second-project");
+    let second_index = second_root.join("idx");
+    fs::create_dir_all(second_index.join("rebuild")).unwrap();
+    link_file(&target_file, &second_index.join("rebuild/ccting-search.db"));
+    let report = remove(&DiskEntryRemoval, &second_root, Some("idx"));
+    assert!(report.not_removed.is_empty());
+    assert_eq!(report.failure, None);
+    assert!(report.kept.is_empty());
+    assert_eq!(report.unlinked, [second_index.join("rebuild/ccting-search.db")]);
+    assert!(!second_index.exists());
+    assert_eq!(fs::read(&target_file).unwrap(), b"outside file");
+}
+
+fn check_foreign_and_gitignore_links(link_file: fn(&Path, &Path)) {
+    let dir = TempDir::new("foreign-index-links");
+    let root = dir.join("project");
+    let index = root.join("idx");
+    let target = dir.join("target");
+    fs::create_dir_all(&index).unwrap();
+    fs::write(&target, b"outside").unwrap();
+    link_file(&target, &index.join("foreign"));
+    link_file(&target, &index.join(".gitignore"));
+    fs::create_dir(index.join("rebuild")).unwrap();
+    link_file(&target, &index.join("rebuild/foreign"));
+    fs::write(index.join("db.key"), b"key").unwrap();
+    let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+        assert!(report.not_removed.is_empty());
+        assert_eq!(report.failure, None);
+    assert_eq!(report.kept, [
+        KeptEntry { path: index.join(".gitignore"), reason: KeptReason::Link },
+        KeptEntry { path: index.join("foreign"), reason: KeptReason::Link },
+        KeptEntry { path: index.join("rebuild/foreign"), reason: KeptReason::Link },
+    ]);
+    assert!(report.unlinked.is_empty());
+    for name in ["foreign", ".gitignore", "rebuild/foreign"] {
+        assert!(fs::symlink_metadata(index.join(name)).unwrap().file_type().is_symlink());
+    }
+    assert!(!index.join("db.key").exists());
+    assert_eq!(fs::read(&target).unwrap(), b"outside");
+}
+
+fn check_key_links(link_file: fn(&Path, &Path)) {
+    for (label, held) in [("key-link-unlinked", false), ("key-link-with-foreign-file", true)] {
+        let dir = TempDir::new(label);
+        let root = dir.join("project");
+        let index = root.join("idx");
+        let target = dir.join("key-target");
+        fs::create_dir_all(&index).unwrap();
+        fs::write(&target, b"outside key").unwrap();
+        link_file(&target, &index.join("db.key"));
+        fs::write(index.join("ccting.db"), b"").unwrap();
+        if held { fs::write(index.join("notes.txt"), b"foreign").unwrap(); }
+        let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+        assert!(report.not_removed.is_empty());
+        assert_eq!(report.failure, None);
+        if held {
+            assert_eq!(report.kept, [
+                KeptEntry { path: index.join("notes.txt"), reason: KeptReason::Foreign },
+            ], "{label}");
+            assert_eq!(report.unlinked, [index.join("db.key")], "{label}");
+            assert!(fs::symlink_metadata(index.join("db.key")).is_err(), "{label}");
+            assert_eq!(fs::read(index.join("notes.txt")).unwrap(), b"foreign", "{label}");
+            assert!(!index.join("ccting.db").exists(), "{label}");
+        } else {
+            assert!(report.kept.is_empty(), "{label}");
+            assert_eq!(report.unlinked, [index.join("db.key")], "{label}");
+            assert!(!index.exists(), "{label}");
+        }
+        assert_eq!(fs::read(&target).unwrap(), b"outside key", "{label}");
+    }
+}
+
+fn check_symlinked_index(link_dir: fn(&Path, &Path)) {
+    let dir = TempDir::new("symlinked-index");
+    let other_root = dir.join("other-project");
+    let linked_index = other_root.join("idx");
+    let outside = dir.join("outside-dir");
+    fs::create_dir(&other_root).unwrap();
+    fs::create_dir(&outside).unwrap();
+    fs::write(outside.join("ccting.db"), b"outside index").unwrap();
+    link_dir(&outside, &linked_index);
+    let report = remove(&DiskEntryRemoval, &other_root, Some("idx"));
+    assert!(report.not_removed.is_empty());
+    assert_eq!(report.failure, None);
+    assert!(report.kept.is_empty());
+    assert_eq!(report.unlinked, [linked_index.clone()]);
+    assert!(fs::symlink_metadata(linked_index).is_err());
+    assert_eq!(fs::read(outside.join("ccting.db")).unwrap(), b"outside index");
+}
+
+#[cfg(unix)]
+#[test]
+fn ting_named_link_is_unlinked_and_its_target_untouched() {
+    fn link(target: &Path, path: &Path) { std::os::unix::fs::symlink(target, path).unwrap(); }
+    check_ting_named_links(link, link);
+}
+
+#[cfg(windows)]
+#[test]
+fn ting_named_link_is_unlinked_and_its_target_untouched() {
+    fn file(target: &Path, path: &Path) { std::os::windows::fs::symlink_file(target, path).unwrap(); }
+    fn dir(target: &Path, path: &Path) { std::os::windows::fs::symlink_dir(target, path).unwrap(); }
+    check_ting_named_links(file, dir);
+}
+
+#[cfg(unix)]
+#[test]
+fn foreign_and_gitignore_links_are_kept() {
+    fn link(target: &Path, path: &Path) { std::os::unix::fs::symlink(target, path).unwrap(); }
+    check_foreign_and_gitignore_links(link);
+    check_key_links(link);
+}
+
+#[cfg(windows)]
+#[test]
+fn foreign_and_gitignore_links_are_kept() {
+    fn file(target: &Path, path: &Path) { std::os::windows::fs::symlink_file(target, path).unwrap(); }
+    check_foreign_and_gitignore_links(file);
+    check_key_links(file);
+}
+
+#[cfg(unix)]
+#[test]
+fn symlinked_index_folder_is_unlinked_and_its_target_untouched() {
+    fn link(target: &Path, path: &Path) { std::os::unix::fs::symlink(target, path).unwrap(); }
+    check_symlinked_index(link);
+}
+
+#[cfg(windows)]
+#[test]
+fn symlinked_index_folder_is_unlinked_and_its_target_untouched() {
+    fn dir(target: &Path, path: &Path) { std::os::windows::fs::symlink_dir(target, path).unwrap(); }
+    check_symlinked_index(dir);
+}
