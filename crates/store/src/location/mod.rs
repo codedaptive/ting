@@ -40,7 +40,7 @@ pub mod remove_directory;
 pub mod remove_directory_in;
 mod schema_memo;
 mod schema_probe_result;
-mod sidecar_path;
+pub mod sidecar_path;
 pub mod subproject_scan_options;
 mod subproject_scan_options_default;
 pub use admit_error::AdmitError;
@@ -72,6 +72,7 @@ pub use looks_like_project_root::looks_like_project_root;
 pub use remove_database_files::remove_database_files;
 pub use remove_directory::remove_directory;
 pub use remove_directory_in::remove_directory_in;
+pub use sidecar_path::sidecar_path;
 pub use subproject_scan_options::SubprojectScanOptions;
 #[cfg(test)]
 mod admit_existing_tests;

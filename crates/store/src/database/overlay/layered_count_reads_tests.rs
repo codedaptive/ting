@@ -1,9 +1,14 @@
 // codechi:test zit
 mod integration {
+    use std::collections::BTreeMap;
+
+    use persistence_kit::TypedValue;
     use shared::{EdgeKind, Language, NodeKind};
     use super::super::overlay_fixture_tests::fixture;
+    use crate::database::query::text_eq::text_eq;
     use crate::database::test_store::{file, node, reference, seeded, writer};
-    use crate::{CountReads, FileWrites, GraphCounts, LayeredStore, StoreBatch};
+    use crate::row::RowError;
+    use crate::{CountReads, FileWrites, GraphCounts, LayeredStore, StoreBatch, StoreError};
 
     #[test]
     fn zit_pending_references_count_with_stored_and_stacked_totals() {
@@ -70,5 +75,29 @@ mod integration {
         let f = fixture("merged-language-counts");
         assert_eq!(f.layer.file_language_counts().unwrap(), [(Language::Typescript, 2)]);
         assert_eq!(f.layer.file_language_counts().unwrap(), f.oracle.file_language_counts().unwrap());
+    }
+
+    #[test]
+    fn zit_layered_count_reads_refuse_unknown_enum_text() {
+        let klingon = || BTreeMap::from([("language".to_string(), TypedValue::Text("klingon".to_string()))]);
+        let (base_dir, base) = seeded("layered-unknown-base");
+        base.rows().update("files", klingon(), &text_eq("files", "path", "b.ts")).unwrap();
+        let in_base = LayeredStore::create(&base_dir.join("overlay.db"), Box::new(base)).unwrap();
+
+        let (overlay_dir, base) = seeded("layered-unknown-overlay");
+        let in_overlay = LayeredStore::create(&overlay_dir.join("overlay.db"), Box::new(base)).unwrap();
+        in_overlay.write_batch(&StoreBatch { files: &[file("z.ts", "z")], ..Default::default() }).unwrap();
+        in_overlay.overlay.rows().update("files", klingon(), &text_eq("files", "path", "z.ts")).unwrap();
+
+        for (case, layer) in [("base", &in_base), ("overlay", &in_overlay)] {
+            let found = CountReads::file_language_counts(layer);
+            assert!(
+                matches!(
+                    &found,
+                    Err(StoreError::Row(RowError::UnknownValue { column: "language", value })) if value == "klingon"
+                ),
+                "{case}: {found:?}"
+            );
+        }
     }
 }
