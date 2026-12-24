@@ -216,7 +216,9 @@ fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
         assert!(database_path(&p.0).is_file(), "{name}");
     }
     assert_eq!(run_env(&p.0, &state, &env, &["sync", "-q"]), (0, String::new()));
-    assert_eq!(run_env(&p.0, &state, &env, &["uninit", "-f"]).0, 0);
+    let removed = run_with_yes(&p.0, &state, &env, &["uninit"]);
+    assert_eq!(removed.0, 0, "{}", removed.1);
+    assert!(removed.1.contains("Continue? (y/N)") && removed.1.contains(&format!("Removed Ting from {}", p.0.display())), "{}", removed.1);
     assert!(!p.0.join(DEFAULT_INDEX_DIR).exists());
 }
 
