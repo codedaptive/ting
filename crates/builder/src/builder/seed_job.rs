@@ -15,10 +15,8 @@ pub(super) fn seed_job(shared: &ServiceShared, job: &QueuedJob) -> Result<(), Wa
     };
     let mut state = shared.lock();
     state.building.remove(&HoldKey::of(Path::new(&job.root), job.folder.as_deref()));
-    if !state.cancelled(&job.id) {
-        end_job_clock(&mut state, &job.id);
-    }
+    end_job_clock(&mut state, &job.id, matches!(outcome, Ok(true)));
     drop(state);
     shared.notify();
-    outcome
+    outcome.map(|_| ())
 }

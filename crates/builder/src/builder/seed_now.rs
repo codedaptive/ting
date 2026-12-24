@@ -9,7 +9,7 @@ use ::repo_state::git_common_dir;
 use ::shared::git::default_vcs;
 use ::watch_sync::WatchSyncError;
 
-pub(super) fn seed_now(shared: &ServiceShared, job: &QueuedJob) -> Result<(), WatchSyncError> {
+pub(super) fn seed_now(shared: &ServiceShared, job: &QueuedJob) -> Result<bool, WatchSyncError> {
     let folder = job.folder.as_deref();
     let cancel = shared.lock().cancellations.get(&job.id).cloned();
     let check = || {

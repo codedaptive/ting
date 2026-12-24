@@ -36,13 +36,13 @@ pub(super) fn start_without_build(
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
     }
     let seeded = seed_now(shared, &seed);
-    if shared.lock().cancelled(id) {
+    if matches!(seeded, Ok(false)) {
         return Ok(None);
     }
     let retaken = if explicit { super::take_writer_in::take_writer_in(path, folder, "init") } else { Ok(()) };
     match (seeded, retaken) {
-        (Ok(()), Ok(())) => Ok(Some(JobStart::Seeded)),
-        (Ok(()), Err(e)) => {
+        (Ok(_), Ok(())) => Ok(Some(JobStart::Seeded)),
+        (Ok(_), Err(e)) => {
             shared.log(&format!("Could not retake writer.pid after seeding {root}: {}", e.message()));
             Ok(Some(JobStart::Seeded))
         }

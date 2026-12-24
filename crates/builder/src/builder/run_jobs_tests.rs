@@ -13,7 +13,12 @@ mod integration {
     use super::super::service_state::ServiceState;
     use crate::registry::{register_project, ProjectKind, RegisterOptions};
     use crate::LayerState;
-    use std::sync::{mpsc, Arc};
+    use super::super::poll_deadlines::poll_deadlines;
+    use ::store::location::database_path;
+    use ::store::schema::INDEXED_AT_COMMIT_KEY;
+    use ::store::Store;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{mpsc, Arc, OnceLock, Weak};
     use std::time::{Duration, Instant};
 
     fn await_state(shared: &ServiceShared, done: impl Fn(&ServiceState) -> bool) -> bool {
@@ -92,6 +97,77 @@ mod integration {
                 "{kind:?} {held}"
             );
             assert!(!service.shared.lock().layer_builds_owed.contains(&key), "{kind:?} {held}");
+        }
+    }
+
+    #[test]
+    fn an_overlay_open_stopped_inside_its_own_work_installs_nothing_and_shows_the_stop_as_the_layers_failure() {
+        let stop = "open job stopped at its deadline of 10 minutes (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
+        for (case, flagged) in [("stop and flag", true), ("stop after the flag check", false)] {
+            let root = repo("open-stop-root");
+            let base = indexed_repo("open-stop-base");
+            Store::open_writer(&database_path(&base)).unwrap().set_metadata(INDEXED_AT_COMMIT_KEY, "c1", 1).unwrap();
+            let reach: Arc<OnceLock<Weak<ServiceShared>>> = Arc::new(OnceLock::new());
+            let hook = reach.clone();
+            let fired = AtomicBool::new(false);
+            let (service, _) = service_with("open-stop", |options| {
+                options.timing.catch_up_deadline = Duration::from_secs(600);
+                let inner = options.log.clone();
+                options.log = Arc::new(move |line: &str| {
+                    inner(line);
+                    let watching = line.starts_with("File watcher active for");
+                    let Some(shared) = hook.get().and_then(Weak::upgrade).filter(|_| watching) else { return };
+                    if fired.swap(true, Ordering::AcqRel) {
+                        return;
+                    }
+                    for clock in shared.lock().job_clocks.values_mut() {
+                        if flagged {
+                            clock.started_ms = 0;
+                        } else {
+                            clock.stop = Some(stop.into());
+                        }
+                    }
+                    if flagged {
+                        poll_deadlines(&shared);
+                    }
+                });
+            });
+            assert!(reach.set(Arc::downgrade(&service.shared)).is_ok(), "{case}");
+            let layers = {
+                let mut threads = service.threads.lock().unwrap();
+                let at = threads
+                    .iter()
+                    .position(|thread| thread.thread().name() == Some("tessera-builder-layers"))
+                    .unwrap();
+                threads.remove(at)
+            };
+            layers.join().unwrap();
+            let opts = RegisterOptions {
+                kind: Some(ProjectKind::Overlay),
+                base: Some(base.to_string_lossy().into_owned()),
+                ..Default::default()
+            };
+            register_project(&service.shared.options.state_dir, &root, &opts).unwrap();
+            let key = HoldKey::of(&root, None);
+            {
+                let mut state = service.shared.lock();
+                state.holds.insert(key.clone(), Hold::opening(1));
+                state.layer_builds_owed.insert(key.clone());
+                state.queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
+            }
+            service.shared.notify();
+            let ended = await_state(&service.shared, |state| {
+                state.queue.state().running.is_empty() && !state.layer_builds_owed.contains(&key)
+            });
+            assert!(ended, "{case}");
+            assert_eq!(
+                layer_state_of(&service.shared, &key.root, None),
+                Ok(Some(LayerState::Failed { message: stop.into() })),
+                "{case}"
+            );
+            let state = service.shared.lock();
+            let hold = &state.holds[&key];
+            assert!(hold.store.is_none() && hold.phase != HoldPhase::Held, "{case}: {:?}", hold.phase);
         }
     }
 

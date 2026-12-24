@@ -245,6 +245,9 @@ mod clear_layer_failure_tests;
 mod end_job_clock;
 #[cfg(test)]
 mod end_job_clock_tests;
+mod take_open_writer;
+#[cfg(test)]
+mod take_open_writer_tests;
 mod unfinished_base;
 mod wait_for_bases;
 #[cfg(test)]

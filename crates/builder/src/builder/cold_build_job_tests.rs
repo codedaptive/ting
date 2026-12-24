@@ -312,13 +312,17 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_finished_build_ends_its_clock_so_a_later_deadline_stamps_no_stop() {
-        for (case, success, stamped) in [("built", true, None), ("failed", false, None::<&str>)] {
-            let root = repo(&format!("cold-build-clock-{case}-repo"));
-            let (shared, _) = idle_shared(&format!("cold-build-clock-{case}"));
+    fn a_stop_stamped_during_the_build_is_void_once_the_build_commits_and_stands_when_it_does_not() {
+        let stop = "cold-build job stopped at its deadline of 50 ms (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work";
+        for (case, success, kept) in [("built", true, None), ("not built", false, Some(stop))] {
+            let root = repo(&format!("cold-build-stamp-{case}-repo"));
+            let (shared, _) = idle_shared_with(&format!("cold-build-stamp-{case}"), |options| {
+                options.timing.cold_build_deadline = Duration::from_millis(50);
+            });
             let key = root.to_string_lossy().into_owned();
             {
                 let mut state = shared.lock();
+                state.building.insert(default_key(&key));
                 state.cancellations.insert(JOB.into(), Arc::new(AtomicBool::new(false)));
                 state.job_clocks.insert(JOB.into(), JobClock {
                     kind: JobKind::ColdBuild,
@@ -331,15 +335,18 @@ mod integration {
                 });
             }
             let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+                poll_deadlines(&shared);
                 let mut result = new_index_result(0, 0.0);
                 result.success = success;
                 Ok(result)
             });
-            assert_eq!(built.is_ok(), success, "{case}");
-            poll_deadlines(&shared);
+            assert_eq!(built, Ok(()), "{case}");
             let state = shared.lock();
-            assert_eq!(state.job_clocks[JOB].stop.as_deref(), stamped, "{case}");
-            assert_eq!(state.cancelled(JOB), stamped.is_some(), "{case}");
+            assert!(state.cancelled(JOB), "{case}");
+            assert!(state.job_clocks[JOB].ended, "{case}");
+            assert_eq!(state.job_clocks[JOB].stop.as_deref(), kept, "{case}");
+            assert_eq!(state.building.contains(&default_key(&key)), !success, "{case}");
+            assert!(state.failed_builds.is_empty(), "{case}");
         }
     }
 

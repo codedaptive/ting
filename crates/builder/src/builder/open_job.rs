@@ -1,26 +1,22 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Instant;
 
 use super::begin_open::begin_open;
-use super::clear_layer_failure::clear_layer_failure;
 use super::early_watch::EarlyWatch;
 use super::end_job_clock::end_job_clock;
 use super::install::install;
 use super::open_catch_up_owed::open_catch_up_owed;
-use super::prior_build::prior_build;
 use super::fail_if_gone::fail_if_gone;
 use super::fail_open::fail_open;
 use super::request_layer_build::request_layer_build;
 use super::hold_key::HoldKey;
-use super::hold_phase::HoldPhase;
 use super::layer_catch_up::layer_catch_up;
 use super::open_index_writer::open_index_writer;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
-use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in, try_acquire_writer_lock_in};
-use ::host_lock::writer::WriterAcquire;
+use super::take_open_writer::take_open_writer;
+use crate::folder::{index_folder, release_writer_lock_in};
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path_in;
 use ::watch_sync::classify_store_error;
@@ -43,13 +39,15 @@ pub(super) fn open_job(
     let layer = project_layer_of(dir, path);
     let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
     let overlay = layer.is_some();
-    let end = || end_job_clock(&mut shared.lock(), id);
+    let end = || end_job_clock(&mut shared.lock(), id, false);
     let Some(generation) = begin_open(shared, &key, overlay) else {
         end();
         return Ok(());
     };
     shared.lock().base_moving.remove(&key);
-    fail_if_gone(shared, &key, generation, overlay, root).inspect_err(|_| end())?;
+    fail_if_gone(shared, &key, generation, overlay, root).inspect_err(|_| {
+        end();
+    })?;
     if let Some(over) = lineage_refusal(path) {
         end();
         return fail_open(shared, &key, generation, overlay, over.message());
@@ -81,30 +79,16 @@ pub(super) fn open_job(
     if !overlay && !db_path.is_file() {
         return fail(format!("{root} has no index"));
     }
-    let writer = if (overlay && prior_build(shared, &key)) || is_rebuild_in_progress_in(path, folder) {
-        Ok(None)
-    } else {
-        try_acquire_writer_lock_in(path, folder, "builder", WRITER_LOCK_FILE).map(Some)
+    match take_open_writer(shared, id, root, &key, generation, overlay) {
+        Err(message) => return fail(message),
+        Ok(false) => return Ok(()),
+        Ok(true) => {}
+    }
+    let let_go = |early: EarlyWatch| {
+        early.stop(shared);
+        release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
     };
-    match writer {
-        Err(e) => return fail(format!("could not take the writer lock of {root}: {e}")),
-        Ok(None | Some(WriterAcquire::Taken { .. })) => {
-            let next_try = Instant::now() + shared.options.timing.own_retry;
-            let mut state = shared.lock();
-            if let Some(hold) = state.hold_mut(&key, generation) {
-                hold.phase = HoldPhase::Foreign { next_try };
-                hold.caught_up = true;
-            }
-            end_job_clock(&mut state, id);
-            drop(state);
-            shared.notify();
-            return Ok(());
-        }
-        Ok(Some(WriterAcquire::Acquired { .. })) => {}
-    }
-    if overlay {
-        clear_layer_failure(shared, &key);
-    }
+    let stopped = || if deferred() { defer() } else { Ok(()) };
     let early = EarlyWatch::start(shared, &key, generation);
     let opened = match &layer {
         Some(layer) => layer_catch_up(shared, path, folder, layer, false, cancel, deadline_ms),
@@ -114,9 +98,8 @@ pub(super) fn open_job(
     };
     if overlay && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
         drop(opened);
-        early.stop(shared);
-        release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
-        return if deferred() { defer() } else { Ok(()) };
+        let_go(early);
+        return stopped();
     }
     let (store, owed) = match opened {
         Ok((store, synced)) => {
@@ -124,19 +107,20 @@ pub(super) fn open_job(
             (Arc::new(store), owed)
         }
         Err(error) => {
-            early.stop(shared);
-            release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
+            let_go(early);
             return fail(error.message().to_string());
         }
     };
+    if end() && overlay {
+        drop(store);
+        let_go(early);
+        return stopped();
+    }
     if let Some(over) = lineage_refusal(path) {
         drop(store);
-        early.stop(shared);
-        release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
-        end();
+        let_go(early);
         return fail_open(shared, &key, generation, overlay, over.message());
     }
-    end();
     install(shared, &key, generation, store, owed, early);
     Ok(())
 }

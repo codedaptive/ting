@@ -60,7 +60,7 @@ where
     let cancel = shared.lock().cancellations.get(id).cloned();
     if cancel.as_ref().is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
         release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
-        return Ok(None);
+        return Err(WatchSyncError::Failed(format!("the cold build of {} was stopped before it began", root.display())));
     }
     let db_path = database_path_in(root, index_folder(folder).as_deref());
     let vcs = default_vcs();

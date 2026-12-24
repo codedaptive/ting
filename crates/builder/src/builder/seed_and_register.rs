@@ -15,7 +15,7 @@ pub(super) fn seed_and_register<S, R, C>(
     seed: S,
     register: R,
     common_dir: C,
-) -> Result<(), WatchSyncError>
+) -> Result<bool, WatchSyncError>
 where
     S: FnOnce(&Path, &Path, Option<&Store>) -> Result<SeedResult, SeedError>,
     R: FnOnce(&Path, &RegisterOptions) -> std::io::Result<()>,
@@ -29,7 +29,7 @@ where
     let store = source_store(shared, &HoldKey::of(Path::new(source), job.folder.as_deref()));
     let seeded = seed(Path::new(source), target, store.as_deref());
     if shared.lock().cancelled(&job.id) {
-        return Ok(());
+        return Ok(false);
     }
     let seeded = seeded.map_err(|e| match e {
         SeedError::TargetTaken(_) => WatchSyncError::Failed(e.to_string()),
@@ -48,7 +48,7 @@ where
         SeedMethod::Copy => "copy",
     };
     shared.log(&format!("Seeded the index of {} from {source} ({method}).", job.root));
-    Ok(())
+    Ok(true)
 }
 
 fn failed(shared: &ServiceShared, what: &str, message: String) -> WatchSyncError {

@@ -19,10 +19,7 @@ use super::start_without_build::start_without_build;
 use crate::folder::release_writer_lock_in;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::shared::git::canonical_path;
-use ::index::build_project_index;
-use ::index::IndexOptions;
-use ::index::IndexProgress;
-use ::index::IndexResult;
+use ::index::{build_project_index, IndexOptions, IndexProgress, IndexResult};
 use super::build_failure::BuildFailure;
 use ::watch_sync::WatchSyncError;
 
@@ -122,10 +119,9 @@ fn settle_build(
     outcome: Result<Result<Option<JobStart>, WatchSyncError>, String>,
 ) -> Result<(), WatchSyncError> {
     let mut state = shared.lock();
-    if state.cancelled(id) {
+    if end_job_clock(&mut state, id, matches!(outcome, Ok(Ok(_)))) {
         return Ok(());
     }
-    end_job_clock(&mut state, id);
     if state.base_moving.contains(&key) {
         if explicit {
             state.explicit_builds.insert(key.clone());

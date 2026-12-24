@@ -35,7 +35,7 @@ mod integration {
             assert_eq!(target, Path::new("/t"));
             Some(PathBuf::from("/common"))
         });
-        assert_eq!(result, Ok(()));
+        assert_eq!(result, Ok(true));
         assert_eq!(registration, Some((PathBuf::from("/t"), RegisterOptions {
             seeded: true, common_dir: Some("/common".into()), seed_nonce: Some("n1".into()),
             ..RegisterOptions::default()
@@ -50,7 +50,7 @@ mod integration {
         let result = seed_and_register(&shared, &job(Some("/s"), "/t"), |_, _, _| {
             Ok(SeedResult { method: SeedMethod::Clone, nonce: "n1".into() })
         }, |_, _| Ok(()), |_| None);
-        assert_eq!(result, Ok(()));
+        assert_eq!(result, Ok(true));
         assert_eq!(recorded.logs.all(), vec!["Seeded the index of /t from /s (clone)."]);
     }
 
