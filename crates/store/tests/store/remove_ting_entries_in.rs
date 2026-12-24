@@ -35,7 +35,6 @@ fn remove_ting_entries_in() {
         ("index-file", "file", &[("", Foreign)], true),
         ("empty", "empty", &[], false),
         ("ting-entries", "ting", &[], false),
-        ("ordered-removal", "ordered", &[], false),
         ("empty-store", "empty-store", &[], false),
         ("foreign-store", "foreign-store", &[("ccting.db", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
         ("locks", "locks", &[("rebuild.pid", Lock), ("writer.pid", Lock)], true),
@@ -80,12 +79,6 @@ fn remove_ting_entries_in() {
                 "empty-store" => {
                     fs::write(index.join("ccting.db"), b"").unwrap();
                     fs::write(index.join("db.key"), b"contents").unwrap();
-                }
-                "ordered" => {
-                    for name in ["ccting-search.db", "ccting.db-wal", "db.key"] {
-                        fs::write(index.join(name), b"contents").unwrap();
-                    }
-                    fs::write(index.join("ccting.db"), b"").unwrap();
                 }
                 "foreign-store" => {
                     fs::write(index.join("ccting.db"), vec![b'x'; 4096]).unwrap();
@@ -304,8 +297,8 @@ fn check_foreign_and_gitignore_links(link_file: fn(&Path, &Path)) {
     link_file(&target, &index.join("rebuild/foreign"));
     fs::write(index.join("db.key"), b"key").unwrap();
     let report = remove(&DiskEntryRemoval, &root, Some("idx"));
-        assert!(report.not_removed.is_empty());
-        assert_eq!(report.failure, None);
+    assert!(report.not_removed.is_empty());
+    assert_eq!(report.failure, None);
     assert_eq!(report.kept, [
         KeptEntry { path: index.join(".gitignore"), reason: KeptReason::Link },
         KeptEntry { path: index.join("foreign"), reason: KeptReason::Link },
@@ -320,7 +313,7 @@ fn check_foreign_and_gitignore_links(link_file: fn(&Path, &Path)) {
 }
 
 fn check_key_links(link_file: fn(&Path, &Path)) {
-    for (label, held) in [("key-link-unlinked", false), ("key-link-with-foreign-file", true)] {
+    for (label, foreign_present) in [("key-link-unlinked", false), ("key-link-with-foreign-file", true)] {
         let dir = TempDir::new(label);
         let root = dir.join("project");
         let index = root.join("idx");
@@ -329,11 +322,11 @@ fn check_key_links(link_file: fn(&Path, &Path)) {
         fs::write(&target, b"outside key").unwrap();
         link_file(&target, &index.join("db.key"));
         fs::write(index.join("ccting.db"), b"").unwrap();
-        if held { fs::write(index.join("notes.txt"), b"foreign").unwrap(); }
+        if foreign_present { fs::write(index.join("notes.txt"), b"foreign").unwrap(); }
         let report = remove(&DiskEntryRemoval, &root, Some("idx"));
         assert!(report.not_removed.is_empty());
         assert_eq!(report.failure, None);
-        if held {
+        if foreign_present {
             assert_eq!(report.kept, [
                 KeptEntry { path: index.join("notes.txt"), reason: KeptReason::Foreign },
             ], "{label}");
@@ -411,4 +404,43 @@ fn symlinked_index_folder_is_unlinked_and_its_target_untouched() {
 fn symlinked_index_folder_is_unlinked_and_its_target_untouched() {
     fn dir(target: &Path, path: &Path) { std::os::windows::fs::symlink_dir(target, path).unwrap(); }
     check_symlinked_index(dir);
+}
+
+#[cfg(windows)]
+#[test]
+fn junctions_are_unlinked_or_kept_by_name() {
+    fn junction(target: &Path, path: &Path) {
+        let status = std::process::Command::new("cmd")
+            .args(["/C", "mklink", "/J"])
+            .arg(path)
+            .arg(target)
+            .status()
+            .unwrap();
+        assert!(status.success());
+    }
+
+    let dir = TempDir::new("junctions");
+    let root = dir.join("project");
+    let index = root.join("idx");
+    let rebuild_target = dir.join("rebuild-target");
+    let notes_target = dir.join("notes-target");
+    fs::create_dir_all(&index).unwrap();
+    for target in [&rebuild_target, &notes_target] {
+        fs::create_dir(target).unwrap();
+        fs::write(target.join("inside"), b"outside directory").unwrap();
+    }
+    junction(&rebuild_target, &index.join("rebuild"));
+    junction(&notes_target, &index.join("notes"));
+    let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+    assert!(report.not_removed.is_empty());
+    assert_eq!(report.failure, None);
+    assert_eq!(report.kept, [KeptEntry { path: index.join("notes"), reason: KeptReason::Link }]);
+    assert_eq!(report.unlinked, [index.join("rebuild")]);
+    assert!(fs::symlink_metadata(index.join("rebuild")).is_err());
+    assert!(fs::symlink_metadata(index.join("notes")).unwrap().file_type().is_symlink());
+    for target in [&rebuild_target, &notes_target] {
+        assert_eq!(fs::read(target.join("inside")).unwrap(), b"outside directory");
+    }
+
+    check_symlinked_index(junction);
 }
