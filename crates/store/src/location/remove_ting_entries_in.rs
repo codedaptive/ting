@@ -2,7 +2,8 @@ use std::io;
 use std::path::Path;
 
 use super::plan_index_entries::plan_index_entries;
-use super::remove_planned::{remove_entry, remove_planned};
+use super::remove_entry::remove_entry;
+use super::remove_planned::remove_planned;
 use super::{index_dir_in, EntryRemoval, KeptEntry, KeptReason, RemovalFailure, RemovalReport};
 
 pub fn remove_ting_entries_in(removal: &dyn EntryRemoval, project_root: &Path, folder: Option<&str>) -> RemovalReport {

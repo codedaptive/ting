@@ -29,7 +29,6 @@ pub(crate) fn make_keyless_encrypted_file(path: &Path, backup_dir: &Path) {
     drop(storage);
     assert_ne!(&std::fs::read(path).unwrap()[..16], b"SQLite format 3\0");
     std::fs::remove_file(directory.join("db.key")).unwrap();
-    std::fs::remove_dir_all(backup_dir).unwrap();
 }
 
 #[test]
