@@ -1,6 +1,9 @@
 pub(super) mod admit_restoring_key;
+pub(super) mod backend_error;
 pub(super) mod bracket_error;
 pub(super) mod change_counting_rows;
+mod change_counting_rows_hold;
+mod change_counting_rows_restore;
 pub(super) mod change_counting_rows_row_store;
 pub(super) mod close;
 pub(super) mod connection;
@@ -56,7 +59,13 @@ pub use store_error::StoreError;
 #[cfg(test)]
 mod admit_restoring_key_tests;
 #[cfg(test)]
+mod backend_error_tests;
+#[cfg(test)]
 mod bracket_error_tests;
+#[cfg(test)]
+mod change_counting_rows_hold_tests;
+#[cfg(test)]
+mod change_counting_rows_restore_tests;
 #[cfg(test)]
 mod change_counting_rows_tests;
 #[cfg(test)]
