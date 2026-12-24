@@ -16,9 +16,13 @@ out=${3:-"$dir/REPORT-done-16.md"}
 case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 mkdir -p "$(dirname "$out")" || exit 1
 PARITY_DONE_REPORT=$out
-export PARITY_DONE_ANSWERS PARITY_DONE_REPORT
+PARITY_LINEAGE_REPORTS=$(dirname "$out")
+export PARITY_DONE_ANSWERS PARITY_DONE_REPORT PARITY_LINEAGE_REPORTS
 sh "$PARITY_DIR/bin/rust-step.sh" done-16 tessera-parity-done-16 "$dir/done-16.log"
 rc=$?
 case "$rc" in 0|4|6) ;; *) exit 1 ;; esac
 echo "done-16: verdicts in $out"
+for report in "$PARITY_LINEAGE_REPORTS"/REPORT-lineage-*.md; do
+  [ ! -f "$report" ] || echo "done-16: lineage report $report"
+done
 exit "$rc"
