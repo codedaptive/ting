@@ -58,7 +58,7 @@ pub(super) fn remove_claimed_index(
         }
         state.holds.get(key).is_some_and(|hold| !hold.closed)
     };
-    let outcome = release_hold(shared, key, found.is_none());
+    let outcome = release_hold(shared, key, found.is_none_or(|kind| kind.is_symlink()));
     let refusal = open_index_refusal(&shared.lock(), key, root, Some(&outcome));
     let rebuild = refusal.map_or_else(|| take_rebuild_left(root, folder, lock_folder), Err).inspect_err(|_| {
         let mut state = shared.lock();
