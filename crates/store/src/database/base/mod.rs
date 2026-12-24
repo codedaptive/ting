@@ -9,7 +9,7 @@ pub(super) mod check_recorded_name;
 mod drop_unreadable_restored_key;
 mod own_text;
 mod recorded_text;
-mod read_identity;
+pub(super) mod read_identity;
 pub(super) mod file_error;
 pub(super) mod read_store_file;
 pub(super) mod store_file_record;
