@@ -128,5 +128,5 @@ fn unreadable_store_is_kept() {
     assert!(fs::read(&path).is_err(), "unreadable store scenario cannot be set up as root");
     let verdict = location::judge_store_file(&path);
     fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
-    assert!(!verdict.is_ting());
+    assert_eq!(verdict, StoreFileVerdict::Unknown);
 }
