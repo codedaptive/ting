@@ -14,7 +14,7 @@ fn done_9_sh_refuses_only_overlong_state_socket_paths() {
     let work_root = short_root.as_ref().map_or(&root.path, |root| &root.0);
     let corpus = build_sandbox(&root.path, &[]);
     fs::copy("/usr/bin/true", root.path.join("tessera-true")).unwrap();
-    let shim = root.path.join("jin-bin/git");
+    let shim = root.path.join("tool-bin/git");
     fs::write(&shim, "#!/bin/sh\nexit 1\n").unwrap();
     fs::set_permissions(&shim, fs::Permissions::from_mode(0o755)).unwrap();
     let mut env = base_env(&root.path, &corpus);

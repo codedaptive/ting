@@ -37,7 +37,7 @@ fn done_11_sh_sends_symbols_to_orphaned_by() {
     let bin = root.path.join("fake-tessera");
     fs::write(&bin, FAKE).unwrap();
     fs::set_permissions(&bin, fs::Permissions::from_mode(0o755)).unwrap();
-    let nm = root.path.join("jin-bin/nm");
+    let nm = root.path.join("tool-bin/nm");
     fs::write(&nm, "#!/bin/sh\nexit 0\n").unwrap();
     fs::set_permissions(&nm, fs::Permissions::from_mode(0o755)).unwrap();
     let mut env = base_env(&root.path, &corpus);
