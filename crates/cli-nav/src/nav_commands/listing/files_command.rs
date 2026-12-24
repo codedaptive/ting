@@ -3,7 +3,7 @@ use super::super::graph::{
 };
 use super::super::support::NavArgs;
 use super::{print_files_json, render_files};
-use ::cli_support::Glyphs;
+use ::cli_support::{write_signed_answer, Glyphs};
 use ::shared::FileRecord;
 use ::server_core::projects::ProjectHandle;
 use ::shared::PROGRAM_NAME;
@@ -13,9 +13,7 @@ use ::tool_support::completeness::{
     stale_files, state_completeness_waiting, state_end_lines, unsettled_json_waiting,
     unsettled_text_waiting,
 };
-use ::tool_support::folder::{
-    is_outside_folder, is_partial_index, outside_folder_text, PARTIAL_INDEX_SIGN,
-};
+use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 use std::io::Write;
@@ -36,9 +34,10 @@ pub(crate) fn files_command(
         .read_state_counted(|p| listed_files(p, filter, options))
         .map_err(|error| error.to_string())?;
     let json = options.options.contains_key("--json");
+    let mut answer: Vec<u8> = Vec::new();
     match read {
         StateRead::Read { value, states } => {
-            write_answer(project, value.as_deref(), (&states, waiting), filter, options, glyphs, out)?
+            write_answer(project, value.as_deref(), (&states, waiting), filter, options, glyphs, &mut answer)?
         }
         StateRead::Unsettled { states } => {
             let text = if json {
@@ -46,17 +45,11 @@ pub(crate) fn files_command(
             } else {
                 unsettled_text_waiting(&states, waiting)
             };
-            writeln!(out, "{text}").map_err(|error| error.to_string())?
+            writeln!(answer, "{text}").map_err(|error| error.to_string())?
         }
     }
-    if is_partial_index(project) {
-        let signed = if json {
-            writeln!(err, "{PARTIAL_INDEX_SIGN}")
-        } else {
-            writeln!(out, "\n{PARTIAL_INDEX_SIGN}")
-        };
-        signed.map_err(|error| error.to_string())?;
-    }
+    write_signed_answer(&String::from_utf8_lossy(&answer), is_partial_index(project), json, out, err)
+        .map_err(|error| error.to_string())?;
     Ok(0)
 }
 
