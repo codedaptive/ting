@@ -1,0 +1,22 @@
+use super::parallel_run::ParallelRun;
+use ::shared::UnresolvedReference;
+use ::store::StoreError;
+
+impl ParallelRun<'_, '_> {
+    pub(super) fn pending_after(
+        &self,
+        after: i64,
+        limit: usize,
+        prerequisites: bool,
+    ) -> Result<Vec<UnresolvedReference>, StoreError> {
+        match self.files {
+            Some(files) => self.store.pending_references_in_files_after(
+                files,
+                after,
+                limit,
+                Some(prerequisites),
+            ),
+            None => self.store.pending_references_after(after, limit, Some(prerequisites)),
+        }
+    }
+}

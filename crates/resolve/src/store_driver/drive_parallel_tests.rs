@@ -38,8 +38,27 @@ mod integration {
         let db = root.parent().unwrap().join("index").join(DATABASE_FILENAME);
         let seen = Arc::new(AtomicUsize::new(0));
         let mut progress = Vec::new();
-        let actual = drive_parallel(&t.store, &root, ParallelResolve { workers: 2, chunk: 10_000, min_refs: 0 }, 1, 1,
-            |scope, workers| start_failing(scope, &db, &root, workers, fail_at, Arc::clone(&seen)), &mut |n| { progress.push(n); ControlFlow::Continue(()) }).unwrap().run;
+        let actual = drive_parallel(
+            super::super::drive_parallel_job::DriveParallelJob {
+                store: &t.store,
+                root: &root,
+                files: None,
+                options: ParallelResolve {
+                    workers: 2,
+                    chunk: 10_000,
+                    min_refs: 0,
+                },
+                batch_size: 1,
+                fan_out_from: 1,
+            },
+            |scope, workers| start_failing(scope, &db, &root, workers, fail_at, Arc::clone(&seen)),
+            &mut |n| {
+                progress.push(n);
+                ControlFlow::Continue(())
+            },
+        )
+        .unwrap()
+        .run;
         assert!(seen.load(Ordering::SeqCst) >= fail_at, "the injected failure must be reached");
         assert_eq!(actual, expected);
         assert_eq!(snapshot(&t, &original), snapshot(&expected_store, &original));
