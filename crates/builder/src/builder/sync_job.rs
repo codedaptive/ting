@@ -10,7 +10,7 @@ use super::job_time_left::job_time_left;
 use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::service_shared::ServiceShared;
-use super::store_use::StoreUse;
+use super::store_use::{StoreUse, SYNC_HOLDER};
 use crate::folder::mark_writer_ready_in;
 use crate::folder::is_absent;
 use crate::registry::{drop_marker, project_layer_of, ProjectKind};
@@ -37,7 +37,7 @@ pub(super) fn sync_job(
     if is_absent(path) {
         return Err(WatchSyncError::Failed(format!("{} is gone", job.root)));
     }
-    let Some(store) = StoreUse::take(shared, &key, "a sync of the root") else {
+    let Some(store) = StoreUse::take(shared, &key, SYNC_HOLDER) else {
         return Err(WatchSyncError::Failed(format!(
             "{} was released by the index builder",
             job.root

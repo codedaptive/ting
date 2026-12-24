@@ -7,6 +7,7 @@ mod folder_key;
 mod index_folder;
 mod is_absent;
 mod is_rebuild_in_progress_in;
+mod live_handle;
 mod lock_path_in;
 mod mark_writer_ready_in;
 mod named_folder;
@@ -19,6 +20,7 @@ pub use folder_key::folder_key;
 pub(crate) use index_folder::index_folder;
 pub use is_absent::is_absent;
 pub(crate) use is_rebuild_in_progress_in::is_rebuild_in_progress_in;
+pub(crate) use live_handle::{live_holders, LiveHandle};
 pub(crate) use lock_path_in::lock_path_in;
 pub(crate) use mark_writer_ready_in::mark_writer_ready_in;
 pub(crate) use named_folder::named_folder;
@@ -36,6 +38,8 @@ mod index_folder_tests;
 mod is_absent_tests;
 #[cfg(test)]
 mod is_rebuild_in_progress_in_tests;
+#[cfg(test)]
+mod live_handle_tests;
 #[cfg(test)]
 mod lock_path_in_tests;
 #[cfg(test)]

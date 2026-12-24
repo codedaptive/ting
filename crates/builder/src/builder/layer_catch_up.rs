@@ -5,7 +5,7 @@ use std::time::Duration;
 use super::job_time_left::job_time_left;
 use super::open_layer_base::open_layer_base;
 use super::service_shared::ServiceShared;
-use crate::folder::index_folder;
+use crate::folder::{index_folder, LiveHandle};
 use crate::registry::ProjectLayer;
 use ::index::overlay::{catch_up_overlay, OverlayError};
 use ::index::{IndexOptions, SyncResult};
@@ -26,7 +26,11 @@ pub(super) fn layer_catch_up(
     deadline_ms: Option<u64>,
 ) -> Result<(Store, Option<SyncResult>), WatchSyncError> {
     let db = database_path_in(root, index_folder(folder).as_deref());
-    if Store::needs_rebuild(&db) || Store::open_reader(&db).is_ok() {
+    let replaceable = {
+        let _live = LiveHandle::open(&db, "a layer catch-up read");
+        Store::needs_rebuild(&db) || Store::open_reader(&db).is_ok()
+    };
+    if replaceable {
         discard_index_files(root, folder).map_err(|error| WatchSyncError::Failed(error.to_string()))?;
     }
     let base =

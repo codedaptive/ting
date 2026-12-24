@@ -9,7 +9,7 @@ use super::pre_install_buffer::PreInstallBuffer;
 use super::queue_watch_sync::queue_watch_sync;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
-use super::store_use::StoreUse;
+use super::store_use::{StoreUse, WATCHER_HOLDER};
 use ::watcher::project_index::project_scan_config_in;
 use ::watch_sync::SyncRunner;
 use ::watcher::WatchStartError;
@@ -32,7 +32,7 @@ pub(super) fn start_hold_watch(
     let (record_shared, record_key) = (weak.clone(), owned_key.clone());
     options.indexed_record = Some(Arc::new(move |rel: &str| {
         let shared = record_shared.upgrade()?;
-        let store = StoreUse::take(&shared, &record_key, "the watcher's record read")?;
+        let store = StoreUse::take(&shared, &record_key, WATCHER_HOLDER)?;
         store.file_by_path(rel).ok().flatten()
     }));
     let buffer = buffer.clone();

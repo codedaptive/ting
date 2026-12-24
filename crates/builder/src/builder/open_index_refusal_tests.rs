@@ -29,7 +29,7 @@ mod integration {
                     users.push("a sibling's seed read");
                     users.push("another reader");
                 }
-                let answer = open_index_refusal(&state, &key, &root, &outcome);
+                let answer = open_index_refusal(&state, &key, &root, Some(&outcome));
                 match name {
                     "stopping" => assert_eq!(answer, Some(WatchSyncError::Failed("the index builder is stopping".into()))),
                     "named-holder" => assert!(matches!(answer, Some(WatchSyncError::LockUnavailable(m))

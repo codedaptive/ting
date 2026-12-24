@@ -4,7 +4,6 @@ use std::path::Path;
 use super::hold_key::HoldKey;
 use super::open_index_refusal::open_index_refusal;
 use super::release_hold::release_hold;
-use super::release_outcome::ReleaseOutcome;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
 use crate::folder::{
@@ -39,14 +38,14 @@ pub(super) fn remove_claimed_index(
     let (refusal, was_held) = {
         let state = shared.lock();
         let was_held = state.holds.get(key).is_some_and(|hold| !hold.closed);
-        (open_index_refusal(&state, key, root, &ReleaseOutcome::Closed), was_held)
+        (open_index_refusal(&state, key, root, None), was_held)
     };
     if let Some(refusal) = refusal {
         free_taken_writer();
         return Err(refusal);
     }
     let outcome = release_hold(shared, key, !existed);
-    let refusal = open_index_refusal(&shared.lock(), key, root, &outcome);
+    let refusal = open_index_refusal(&shared.lock(), key, root, Some(&outcome));
     let took_rebuild = refusal.map_or_else(|| take_rebuild_left(root, folder), Err).inspect_err(|_| {
         if !(was_held && owe_open(shared, key)) {
             free_taken_writer();

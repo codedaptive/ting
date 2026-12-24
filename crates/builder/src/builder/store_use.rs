@@ -5,6 +5,9 @@ use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use ::store::Store;
 
+pub(super) const SYNC_HOLDER: &str = "a sync of the root";
+pub(super) const WATCHER_HOLDER: &str = "the watcher's record read";
+
 pub(super) struct StoreUse<'a> {
     store: Arc<Store>,
     generation: u64,
