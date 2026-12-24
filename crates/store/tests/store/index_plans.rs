@@ -189,6 +189,25 @@ fn index_plans() {
     if indexes != expected {
         failures.push(format!("fresh edges index set: expected {expected:?}, got {indexes:?}"));
     }
+    let edge_index_list: Vec<(String, i64)> = db.prepare("PRAGMA index_list(edges)").unwrap()
+        .query_map([], |row| Ok((row.get(1)?, row.get(4)?))).unwrap().map(Result::unwrap).collect();
+    for (name, columns, partial) in [
+        ("idx_edges_target_kind", &["target", "kind"][..], 0),
+        ("idx_edges_kind", &["kind"][..], 0),
+        ("idx_edges_ref_name", &["ref_name"][..], 1),
+        ("idx_edges_ref_name_tail", &["ref_name_tail"][..], 1),
+        ("idx_edges_ref_member_tail", &["ref_member_tail"][..], 1),
+    ] {
+        let actual: Vec<String> = db.prepare(&format!("PRAGMA index_info({name})")).unwrap()
+            .query_map([], |row| row.get(2)).unwrap().map(Result::unwrap).collect();
+        if actual != columns {
+            failures.push(format!("{name} columns: expected {columns:?}, got {actual:?}"));
+        }
+        let actual_partial = edge_index_list.iter().find(|(index, _)| index == name).map(|(_, partial)| *partial);
+        if actual_partial != Some(partial) {
+            failures.push(format!("{name} partial: expected {partial}, got {actual_partial:?}"));
+        }
+    }
     for (label, sql, params, index) in &cases {
         let details: Vec<String> = db.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap()
             .query_map(params_from_iter(params.iter()), |row| row.get(3)).unwrap()
