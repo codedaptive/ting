@@ -5,7 +5,8 @@ use super::{listing_change, ninth_job_lines, LineageRun, CEILING_OWNER};
 
 pub fn judge_ninth(run: &LineageRun) -> Vec<RuleVerdict> {
     let broke = run.facts.iter().any(|(key, _)| key == "broke");
-    if !run.fact("shape_levels").parse::<usize>().is_ok_and(|n| n > 8) || (run.ninth.is_empty() && broke) {
+    let over_ceiling = run.fact("shape_levels").parse::<usize>().is_ok_and(|n| n > 8);
+    if !over_ceiling || (broke && run.fact("depth_read") != "refused") {
         return Vec::new();
     }
     [("listing", listing(run)), ("builder-log", builder_log(run)), ("depth", depth(run))]
