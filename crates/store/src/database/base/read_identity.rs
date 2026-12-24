@@ -8,7 +8,7 @@ use crate::identity::{GraphIdentityFields, OwnGeneration, OwnGenerationInputs, R
 use crate::row::read::{integer, optional_text, text};
 use crate::row::RowError;
 
-pub(super) fn read_identity(
+pub(in crate::database) fn read_identity(
     rows: &dyn RowStore,
     path: &Path,
 ) -> Result<Option<RecordedIdentity>, StoreError> {

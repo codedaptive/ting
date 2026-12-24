@@ -10,6 +10,7 @@ use crate::database::base::connection::Connection;
 use crate::database::base::require_layer_kind::require_layer_kind;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::index_state::LayerOrigin;
 use crate::database::wal::wal_heal_thread::WalHealThread;
 use crate::schema::STORE_KIT_ID;
 use crate::schema::STORE_SCHEMA_VERSION;
@@ -32,9 +33,11 @@ pub(in crate::database) fn reader_store(
             expected: STORE_SCHEMA_VERSION,
         });
     }
-    if let Some(name) = IdentityName::of(path) {
-        check_layer_name(storage.row_store().as_ref(), path, &name)?;
-    }
+    let record = check_layer_name(
+        storage.row_store().as_ref(),
+        path,
+        IdentityName::of(path).as_ref(),
+    )?;
     Ok(Store {
         connection: Mutex::new(Connection::open(storage, path)),
         path: path.to_path_buf(),
@@ -47,6 +50,7 @@ pub(in crate::database) fn reader_store(
         busy_timeout_secs,
         wal_heal: WalHealThread::idle(),
         layer: None,
+        origin: Mutex::new(LayerOrigin::recorded(record.as_ref(), None)),
     })
 }
 
