@@ -7,15 +7,20 @@ function fail(why) {
 }
 
 const args = process.argv.slice(2);
-if (args.length !== 1) {
-  process.stderr.write('usage: index_state_depth.mjs <status-json-file>\n');
+if (args.length < 1 || args.length > 2) {
+  process.stderr.write('usage: index_state_depth.mjs <status-json-file> [<root>]\n');
   process.exit(2);
 }
+const [file, root] = args;
 let status;
 try {
-  status = JSON.parse(readFileSync(args[0], 'utf8'));
+  status = JSON.parse(readFileSync(file, 'utf8'));
 } catch (error) {
   fail(error.message);
 }
-if (!Array.isArray(status?.indexState)) fail(`${args[0]} has no indexState list`);
+if (root !== undefined) {
+  if (status?.initialized !== true) fail(`initialized ${status?.initialized}`);
+  if (status?.projectPath !== root) fail(`projectPath ${status?.projectPath}`);
+}
+if (!Array.isArray(status?.indexState)) fail(`${file} has no indexState list`);
 process.stdout.write(`${status.indexState.length}\n`);

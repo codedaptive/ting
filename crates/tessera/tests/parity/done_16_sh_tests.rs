@@ -38,6 +38,9 @@ fn run_shape(shape: &str, extra: &[(&str, &str)], fresh_cache: bool) -> ShapeRun
 if [ "$1" = query ] && [ -n "${FAKE_NOT_READY:-}" ]; then
   case "$PWD" in *"/$FAKE_NOT_READY") exit 75 ;; esac
 fi
+if [ "$1" = status ] && [ -n "${FAKE_UNINITIALIZED:-}" ]; then
+  case "$PWD" in *"/$FAKE_UNINITIALIZED") echo "{\"initialized\":false,\"projectPath\":\"$PWD\"}"; exit 0 ;; esac
+fi
 branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || :)
 count=1
 while [ -n "$branch" ]; do
@@ -53,7 +56,7 @@ case "$1" in
       printf '2026-01-01T00:00:00Z job start index %s\n' "$PWD" >>"$CCTING_STATE_DIR/builder.log"
     fi ;;
 esac
-state_json='{"indexState":['
+state_json="{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":["
 i=1
 while [ "$i" -le "$count" ]; do
   [ "$i" -eq 1 ] || state_json="$state_json,"
@@ -80,6 +83,9 @@ case "$1" in
     if [ "$count" -gt 8 ]; then
       echo '{"message":"ceiling 8"}'
       exit 1
+    fi
+    if [ "$1" = query ] && [ -n "${FAKE_QUERY_FAIL:-}" ]; then
+      case "$PWD" in *"/$FAKE_QUERY_FAIL") echo 'query failed' >&2; exit 1 ;; esac
     fi
     echo "$state_json" ;;
   *) echo '{}' ;;
@@ -172,6 +178,9 @@ fn done_16_sh_run_shape_records_a_level_not_ready() {
     assert!(seconds.parse::<u64>().is_ok_and(|waited| waited >= 1), "not_ready: {text}");
     let broke = facts.get("broke").copied().unwrap_or("");
     assert!(broke.starts_with("level_2: not ready after 1 seconds"), "broke: {text}");
+    let probe = fs::read_to_string(shape.answer.join("depth/ready-level-2.txt"))
+        .unwrap_or_else(|error| panic!("depth/ready-level-2.txt: {error}; {diag}"));
+    assert!(probe.trim_end().ends_with("--- exit 75 ---"), "depth/ready-level-2.txt: {probe}");
     for (key, value) in [
         ("depth_level_1", "1"),
         ("depth_level_2", "2"),
@@ -181,4 +190,26 @@ fn done_16_sh_run_shape_records_a_level_not_ready() {
         assert_eq!(facts.get(key).copied(), Some(value), "{key}: {text}");
     }
     assert!(!facts.contains_key("depth_level_3"), "unexpected depth_level_3: {text}");
+}
+
+#[test]
+fn done_16_sh_run_shape_breaks_on_a_broken_level() {
+    let mut failed = Vec::new();
+    for (name, switch, folder, broke, absent, (probe, last)) in [
+        ("query exit 1", "FAKE_QUERY_FAIL", "levels/2-sub-zone", "level_2: query exit 1", "not_ready", ("depth/ready-level-2.txt", "--- exit 1 ---")),
+        ("uninitialized level", "FAKE_UNINITIALIZED", "levels/1-zone", "depth_level_2: initialized false", "depth_level_2", ("depth/ready-level-1.txt", "--- exit 0 ---")),
+    ] {
+        if std::panic::catch_unwind(|| {
+            let shape = run_shape("plain-4", &[(switch, folder)], false);
+            let diag = format!("{name}: stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
+            assert_eq!(shape.out.code, 1, "{diag}");
+            let text = fs::read_to_string(shape.answer.join("facts.tsv")).unwrap_or_else(|error| panic!("facts.tsv: {error}; {diag}"));
+            let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
+            assert_eq!(facts.get("broke").and_then(|value| value.split(',').next()), Some(broke), "{name}: {text}");
+            assert!(!facts.contains_key(absent), "{name}: unexpected {absent}: {text}");
+            let answer = fs::read_to_string(shape.answer.join(probe)).unwrap_or_else(|error| panic!("{name}: {probe}: {error}"));
+            assert!(answer.trim_end().ends_with(last), "{name}: {probe}: {answer}");
+        }).is_err() { failed.push(name); }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
