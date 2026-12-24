@@ -62,7 +62,7 @@ sync	sync	exit	-	-	-	crates/cli/src/run.rs:100	a sync that finds changed files n
 unlock	unlock	same	-	-	stale	crates/cli/src/cwd_route.rs:13	-
 install	install	exit	-y	-	-	crates/cli/src/run.rs:104	it places the binary and its manifest under HOME, the run's own home; the second side finds the first side's copy, so its answer differs
 uninstall	uninstall	exit	-	-	-	crates/cli/src/run.rs:104	it removes what install recorded under HOME; the second side finds nothing left, so its answer differs
-builder	builder	exit	-	-	-	crates/cli/src/run.rs:98	the server's own index writer: it takes the state dir's lock (or exits 2 when the server's builder holds it), opens no index until the server asks, and with stdin at EOF it exits; its ready line names its pid
+builder	builder	exit	-	-	-	crates/cli/src/run.rs:98	the server's own index writer: it takes the state dir's lock, stopping the server's builder when that holds it and exiting 2 only when it cannot, opens no index until the server asks, and exits when its stdin closes; its ready line names its pid
 worker	worker	same	-	-	-	crates/cli/src/run.rs:99	-
 serve	serve	exit	--mcp	-	-	crates/cli/src/run.rs:101	with stdin at EOF the proxy session ends at once (run_proxy closes the link), so nothing is on stdout
 daemon	daemon	exit	-	-	-	crates/cli/src/run.rs:94	the answer names the server's pid and uptime
