@@ -52,7 +52,7 @@ struct Row {
 fn building(root: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::Building { root: root.into() } }
 fn ready(root: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::Ready { root: root.into() } }
 fn over(root: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::OverCeiling { root: root.into(), levels: 9 } }
-fn refused(_: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { worktree: None, unbuilt: None } }
+fn refused(_: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { unbuilt: None } }
 
 fn row(case: &'static str, want: Want, calls: Calls) -> Row {
     Row { case, builder: true, vcs: Vcs::StartIsRoot, index: Index::Nowhere, ensure: true, outcome: building, place: None, want, calls }

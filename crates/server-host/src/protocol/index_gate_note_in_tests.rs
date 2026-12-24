@@ -1,14 +1,14 @@
 // codechi:test rit
 use super::CallReadiness;
-use super::seed_worktree_index_in::seed_worktree_index_in;
+use super::index_gate_note_in::index_gate_note_in;
 use super::session_builder_support_tests::{building_text, marker, Harness};
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::ToolRegistry;
-use ::shared::test_repo::TempDir;
-use std::path::Path;
+use ::server_core::protocol::{QueuePlace, ToolRegistry};
+use ::shared::test_repo::{init_repo, TempDir};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 /// Records each `ensure_in` as `(project_path, anchor_root, folder)`.
@@ -42,7 +42,7 @@ mod integration {
         let builder = Arc::new(FolderEnsures::default());
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
         let anchor = resolve_repo_anchor(&root);
-        assert_eq!(seed_worktree_index_in(&engine, &root, &anchor, Some(&root), Some(".custom"), &mut CallReadiness::Ready, true), None);
+        assert_eq!(index_gate_note_in(&engine, &root, &anchor, Some(&root), Some(".custom"), &mut CallReadiness::Ready, true), None);
         let root = root.display().to_string();
         assert_eq!(*builder.0.lock().unwrap(), [(root.clone(), anchor.root.display().to_string(), Some(".custom".to_string()))]);
     }
@@ -61,39 +61,52 @@ mod integration {
             h.outcome(ProjectEnsureOutcome::Building { root: building.clone() });
             let anchor = resolve_repo_anchor(&tmp.path);
             for (ask, expected) in [(false, vec![]), (true, vec![(building.clone(), None, true)])] {
-                let note = seed_worktree_index_in(&h.engine, &building, &anchor, None, None, &mut CallReadiness::Ready, ask);
+                let note = index_gate_note_in(&h.engine, &building, &anchor, None, None, &mut CallReadiness::Ready, ask);
                 assert_eq!(note, Some(building_text(&building)), "{case}, ask={ask}");
                 assert_eq!(*h.builder.queue_reads.lock().unwrap(), expected, "{case}, ask={ask}");
             }
             let notes = h.engine.builder_guidance.lock().unwrap();
             assert!(notes.unbuilt_directories.is_empty(), "{case}");
-            assert!(notes.unseeded_worktrees.is_empty(), "{case}");
         }
     }
 }
 
-#[test]
-fn zut_cli_and_mcp_return_the_overlay_note_while_ensure_blocks() {
-    use crate::engine::engine_ensure_start_tests::Probe;
-    use crate::engine::engine_registered_overlay_open_tests::overlay;
+struct Unindexed {
+    place: QueuePlace,
+    reads: Mutex<Vec<(PathBuf, bool)>>,
+}
 
-    for (cli, folder) in [(true, Some(".named")), (false, None)] {
-        let tmp = TempDir::new("seed-overlay");
-        let parent = tmp.path.canonicalize().unwrap();
-        let root = parent.join("linked");
-        std::fs::create_dir_all(root.join(".git")).unwrap();
-        marker(&parent);
-        let state = parent.join("state");
-        overlay(&state, &root, &parent, folder, None);
-        let probe = Probe::new(Some(state));
-        let anchor = resolve_repo_anchor(&root);
-        let anchor_root = anchor.root.clone();
-        let path = root.clone();
-        let answer = probe.prompt(move |engine| {
-            seed_worktree_index_in(engine, &path, &anchor, cli.then_some(path.as_path()), folder, &mut CallReadiness::Ready, true)
-        });
-        assert_eq!(answer, Some(building_text(&root)), "cli={cli}");
-        probe.expect(&root, &anchor_root, folder);
+impl ProjectBuilder for Unindexed {
+    fn queue_place_in(&self, root: &Path, _: Option<&str>, ask: bool) -> Option<QueuePlace> {
+        self.reads.lock().unwrap().push((root.into(), ask));
+        Some(self.place.clone())
+    }
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
+        ProjectEnsureOutcome::None { unbuilt: None }
+    }
+    fn release(&self, _: &Path) {}
+    fn stop(&self) {}
+}
+
+#[test]
+fn zit_a_worktree_with_no_index_answers_the_building_note_with_its_queue_place() {
+    let queued = QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 };
+    for (case, place, ask, tail) in [
+        ("queued", queued.clone(), true, " Its build is queued: 2 jobs wait ahead of it."),
+        ("running", QueuePlace::Running, true, ""),
+        ("a tool that asks for no job", queued, false, ""),
+    ] {
+        let tmp = TempDir::new("index-gate-worktree");
+        let worktree = init_repo(&tmp.join("worktree"));
+        let path = worktree.join("src");
+        let builder = Arc::new(Unindexed { place, reads: Mutex::default() });
+        let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+        let mut readiness = CallReadiness::Ready;
+        let note = index_gate_note_in(&engine, &path, &resolve_repo_anchor(&tmp.path), None, None, &mut readiness, ask);
+        assert_eq!(note, Some(format!("{}{tail}", building_text(&worktree))), "{case}");
+        assert_eq!(readiness, CallReadiness::Building(worktree.clone()), "{case}");
+        let reads = if ask { vec![(worktree, true)] } else { vec![] };
+        assert_eq!(*builder.reads.lock().unwrap(), reads, "{case}");
     }
 }
 
@@ -113,7 +126,7 @@ fn zut_a_folder_over_the_ceiling_gets_the_lineage_message_before_the_builder() {
             engine = engine.with_builder(builder.clone());
         }
         let mut readiness = CallReadiness::Ready;
-        let note = seed_worktree_index_in(&engine, path, &anchor, cli_root, None, &mut readiness, true);
+        let note = index_gate_note_in(&engine, path, &anchor, cli_root, None, &mut readiness, true);
         assert_eq!(note.as_deref(), Some(message.as_str()), "{case}");
         assert_eq!((builder.asked(), readiness), (Vec::<String>::new(), CallReadiness::Ready), "{case}");
     }

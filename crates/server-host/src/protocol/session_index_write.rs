@@ -6,14 +6,14 @@ use super::cli_root::CliRoot;
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
-use ::builder::{BuildProgress, SeedOutcome};
+use ::builder::BuildProgress;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::{lineage_guidance, ErrorCode, QueuePlace, QueuedPlace};
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
 
-const FORK_OPS: [&str; 7] = ["init", "index", "reindex", "sync", "seed", "release", "uninit"];
+const FORK_OPS: [&str; 6] = ["init", "index", "reindex", "sync", "release", "uninit"];
 
 type WriteReply = Result<Value, (ErrorCode, String, Option<&'static str>)>;
 
@@ -26,7 +26,7 @@ impl Session {
         let (op, root, folder, quiet) =
             write_request(params).map_err(|message| (ErrorCode::InvalidParams, message, None))?;
         if matches!(op, "reindex" | "release") {
-            let reason = "this server routes only sync, seed, init, index and uninit";
+            let reason = "this server routes only sync, init, index and uninit";
             return Ok(json!({"routed": false, "reason": reason}));
         }
         if let Some(levels) = (op != "uninit").then(|| self.engine.lineage_over(root)).flatten() {
@@ -38,10 +38,7 @@ impl Session {
         if op != "sync" {
             return builder_write(&self.engine, builder.as_ref(), op, root, folder, quiet, events);
         }
-        let building = matches!(
-            CliRoot::pick(&self.engine, root, true, folder),
-            CliRoot::Building(_) | CliRoot::Updating(_)
-        );
+        let building = matches!(CliRoot::pick(&self.engine, root, true, folder), CliRoot::Building(_));
         let key = folder_key(root, folder);
         let queue_place = || builder.queue_place_in(root, key.as_deref(), true);
         held_sync(builder.as_ref(), root, key.as_deref(), building, &queue_place, || {
@@ -95,7 +92,6 @@ fn builder_write(
     let queue_place = || builder.queue_place_in(root, folder_key(root, folder).as_deref(), true);
     let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
     match op {
-        "seed" => Ok(seed_answer(builder.seed_in(root, folder_key(root, folder).as_deref()))),
         "init" => builder_write_answer(builder.init_with_progress(root, folder, &mut progress), &queue_place),
         "index" => builder_write_answer(projects.release_fenced_in(root, folder, || {
             builder.index_with_progress(root, folder, quiet, &mut progress)
@@ -136,14 +132,4 @@ pub(super) fn held_sync(
         return pending();
     }
     sync_answer(retry, queue_place)
-}
-
-/// The `result` of a routed seed for `ProjectBuilder::seed_in`'s answer: the builder's outcome, `Failed` included,
-/// since the builder answers a failed seed as a result; `None` (the builder cannot help, e.g. stopped) is not
-/// routed.
-fn seed_answer(outcome: Option<SeedOutcome>) -> Value {
-    match outcome {
-        Some(outcome) => json!({"routed": true, "result": outcome}),
-        None => json!({"routed": false, "reason": "the index builder is not running"}),
-    }
 }

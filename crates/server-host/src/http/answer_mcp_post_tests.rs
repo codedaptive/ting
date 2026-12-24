@@ -5,29 +5,6 @@ use serde_json::{json, Value};
 
 const JSON: (&str, &str) = ("Content-Type", "application/json");
 
-#[test]
-fn initialize_queues_registered_overlay_without_waiting() {
-    use crate::engine::engine_ensure_start_tests::Probe;
-    use crate::engine::engine_registered_overlay_open_tests::overlay;
-
-    let temp = ::shared::test_repo::TempDir::new("http-open-build");
-    let root = temp.path.canonicalize().unwrap().join("root");
-    std::fs::create_dir_all(&root).unwrap();
-    let state = temp.path.join("state");
-    overlay(&state, &root, &temp.path.join("base"), None, None);
-    let probe = Probe::new(Some(state));
-    let mut shared = test_shared();
-    shared.engine = probe.engine.clone();
-    let launch = root.clone();
-    let status = probe.prompt(move |_| {
-        let headers = [JSON, ("Ccting-Launch-Dir", launch.to_str().unwrap())];
-        let init = r#"{"jsonrpc":"2.0","id":1,"method":"initialize"}"#;
-        answer_mcp_post(&request("POST", "/mcp", &headers, init), &shared).status
-    });
-    assert_eq!(status, 200);
-    probe.expect(&root, &root, None);
-}
-
 mod integration {
     use super::*;
     use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};

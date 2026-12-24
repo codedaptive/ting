@@ -118,8 +118,7 @@ fn reply(session: &Session, params: Value) -> Value {
 
 mod without_builder {
     use super::*;
-    use ::builder::registry::{register_project, ProjectKind, RegisterOptions};
-    use ::builder::{BuildAnswer, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
+    use ::builder::{BuildAnswer, BuilderFreshness, InitAnswer, PathsSync, SyncAnswer};
     use ::server_core::protocol::{LayerState, QueuePlace};
     use ::watch_sync::WatchSyncError;
     use std::sync::mpsc;
@@ -164,8 +163,6 @@ mod without_builder {
         fn sync_in(&self, _: &Path, _: Option<&str>) -> Reply<SyncAnswer> { self.wait() }
         fn sync_paths(&self, _: &Path, _: &[String]) -> Reply<PathsSync> { self.wait() }
         fn sync_paths_in(&self, _: &Path, _: &[String], _: Option<&str>) -> Reply<PathsSync> { self.wait() }
-        fn seed(&self, _: &Path) -> Option<SeedOutcome> { self.wait() }
-        fn seed_in(&self, _: &Path, _: Option<&str>) -> Option<SeedOutcome> { self.wait() }
         fn init(&self, _: &Path, _: Option<&str>) -> Reply<InitAnswer> { self.wait() }
         fn index(&self, _: &Path, _: Option<&str>, _: bool) -> Reply<BuildAnswer> { self.wait() }
         fn remove_index(&self, _: &Path, _: Option<&str>) -> Reply<bool> { self.wait() }
@@ -199,52 +196,23 @@ mod without_builder {
     fn zut_status_skips_builder_jobs_and_reports_failed_first_builds() {
         let index = TempDir::new("status-index");
         marker(&index.path);
-        let layer = TempDir::new("status-layer");
-        let registry_dir = TempDir::new("status-registry");
-        let options = RegisterOptions {
-            base: Some(index.path.display().to_string()),
-            kind: Some(ProjectKind::Overlay),
-            ..Default::default()
-        };
-        register_project(&registry_dir.path, &layer.path, &options).unwrap();
+        let state_dir = TempDir::new("status-state");
         let failed = Some(LayerState::Failed { message: "boom".into() });
-        let none: &[&str] = &[];
-        for (root, state, late, ensuring, args, expected) in [
-            (&index.path, None, false, false, none, Some("None Some(Running) []")),
-            (&index.path, failed.clone(), false, false, none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued) []")),
-            (&layer.path, Some(LayerState::Queued), false, false, none, Some("Some(Queued) Some(Queued { jobs_ahead: 2, cold_builds_ahead: 0 }) []")),
-            (&layer.path, Some(LayerState::Running), false, false, none, Some("Some(Running) Some(Running) []")),
-            (&layer.path, None, false, false, none, Some("Some(Running) Some(Running) []")),
-            (&layer.path, Some(LayerState::Built), false, false, none, None),
-            (&layer.path, Some(LayerState::Built), false, false, &["--json"], None),
-            (&layer.path, Some(LayerState::Built), false, false, &["-fjson"], None),
-            (&layer.path, failed, false, false, none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued) []")),
-            (&index.path, None, true, false, none, Some(r#"None None ["layerBuild", "indexSync"]"#)),
-            (&layer.path, Some(LayerState::Queued), true, false, none, Some(r#"None None ["layerBuild", "indexSync"]"#)),
-            (&layer.path, Some(LayerState::Queued), true, false, &["--json"], Some(r#"None None ["layerBuild", "indexSync"]"#)),
-            (&layer.path, None, false, true, none, Some("Some(Queued) Some(NotQueued) []")),
+        for (state, late, place, expected) in [
+            (None, false, QueuePlace::Running, "None Some(Running) []"),
+            (failed, false, QueuePlace::NotQueued, "Some(Failed { message: \"boom\" }) Some(NotQueued) []"),
+            (None, true, QueuePlace::Running, r#"None None ["layerBuild", "indexSync"]"#),
         ] {
-            let json = !args.is_empty();
             let (_keep, gate) = mpsc::channel();
-            let place = match state {
-                Some(LayerState::Built | LayerState::Queued) => QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 },
-                Some(LayerState::Failed { .. }) => QueuePlace::NotQueued,
-                None if ensuring => QueuePlace::NotQueued,
-                _ => QueuePlace::Running,
-            };
             let builder = Arc::new(Blocked { late, state, place: Some(place), calls: AtomicUsize::new(0), gate: Mutex::new(gate) });
             let hook = builder.clone();
             let projects = OpenProjects::new(open_fake_project(), None).with_open_hook(Arc::new(move |_, _| hook.wait()));
             let mut registry = ToolRegistry::new();
             registry.register_cli_command("status", Box::new(Probe));
             let mut engine = Engine::new(registry, projects).with_builder(builder.clone());
-            engine.state_dir = Some(registry_dir.path.clone());
-            if ensuring {
-                let key = ::server_core::projects::folder_key(root, None);
-                engine.ensures_started.lock().unwrap().insert((root.clone(), key));
-            }
+            engine.state_dir = Some(state_dir.path.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
-            let mut params = json!({"command":"status", "args":args, "start":root, "launchDir":root, "startIsRoot":true});
+            let mut params = json!({"command":"status", "args":[], "start":index.path, "launchDir":index.path, "startIsRoot":true});
             if late {
                 params["env"] = json!({"CCTING_STATUS_DEADLINE_MS": "0"});
             }
@@ -252,17 +220,8 @@ mod without_builder {
             std::thread::spawn(move || tx.send(session.cli_command(Some(&params), std::time::Instant::now(), &mut crate::protocol::CallReadiness::Ready)).unwrap());
             let result = rx.recv_timeout(Duration::from_secs(1)).expect("status waited on the builder").unwrap();
             assert_eq!(builder.calls.load(Ordering::SeqCst), 0);
-            let building = super::super::session_builder_support_tests::building_text(root);
-            let queued = format!("{building} Its build is queued: 2 jobs wait ahead of it.");
-            let stdout = match expected {
-                Some(word) => format!("{} {word}", root.display()),
-                None if json => format!("{}\n", json!({
-                    "indexBuild": "queued", "root": root.display().to_string(), "queuePlace": 2, "message": queued,
-                })),
-                None => format!("{queued}\n"),
-            };
-            assert_eq!(result["stdout"], stdout, "{expected:?} json={json}");
-            assert_eq!(result["exitCode"], if expected.is_none() && json { 75 } else { 0 }, "{expected:?} json={json}");
+            assert_eq!(result["stdout"], format!("{} {expected}", index.path.display()));
+            assert_eq!(result["exitCode"], 0, "{expected}");
         }
     }
 }

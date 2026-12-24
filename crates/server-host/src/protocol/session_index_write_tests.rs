@@ -2,7 +2,7 @@
 use super::session_builder_support_tests::assert_no_data_dir_env;
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
-use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SyncAnswer};
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{QueuePlace, ToolRegistry};
@@ -19,7 +19,6 @@ struct FakeBuilder {
     ensure_answer: ProjectEnsureOutcome,
     queue_place: Option<QueuePlace>,
     queue_asks: Mutex<Vec<bool>>,
-    seed_answer: Option<SeedOutcome>,
     roots: Mutex<Vec<PathBuf>>,
     asked_in: Mutex<Vec<(&'static str, PathBuf, Option<String>)>>,
     write_error: Option<WatchSyncError>,
@@ -70,17 +69,9 @@ impl ProjectBuilder for FakeBuilder {
         self.roots.lock().unwrap().push(root.to_owned());
         self.answer.clone()
     }
-    fn seed(&self, project_path: &Path) -> Option<SeedOutcome> {
-        self.roots.lock().unwrap().push(project_path.to_owned());
-        self.seed_answer.clone()
-    }
     fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<SyncAnswer, WatchSyncError>> {
         self.asked_in.lock().unwrap().push(("sync_in", root.to_owned(), folder.map(str::to_string)));
         self.sync(root)
-    }
-    fn seed_in(&self, project_path: &Path, folder: Option<&str>) -> Option<SeedOutcome> {
-        self.asked_in.lock().unwrap().push(("seed_in", project_path.to_owned(), folder.map(str::to_string)));
-        self.seed(project_path)
     }
     fn init(&self, root: &Path, folder: Option<&str>) -> Option<Result<InitAnswer, WatchSyncError>> {
         self.write("init", root, folder, false, InitAnswer::AlreadyInitialized { root: "/r".into() })
@@ -103,7 +94,7 @@ struct HoldingBuilder {
 impl ProjectBuilder for HoldingBuilder {
     fn ensure(&self, root: &Path, anchor: &Path) -> ProjectEnsureOutcome {
         self.ensured.lock().unwrap().push((root.to_owned(), anchor.to_owned()));
-        ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+        ProjectEnsureOutcome::None { unbuilt: None }
     }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
@@ -111,7 +102,6 @@ impl ProjectBuilder for HoldingBuilder {
         let ensured = self.ensured.lock().unwrap().iter().any(|(held, _)| held == root);
         Some(if self.holds && ensured { Ok(self.sync.clone()) } else { Err(WatchSyncError::NotHeld("not held".into())) })
     }
-    fn seed(&self, _: &Path) -> Option<SeedOutcome> { None }
 }
 
 /// A builder whose `init_with_progress` and `index_with_progress` hand `progress` the two `PROGRESS` reports, then
@@ -135,7 +125,7 @@ fn report(progress: &mut dyn FnMut(&BuildProgress)) {
 }
 
 impl ProjectBuilder for ProgressBuilder {
-    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { worktree: None, unbuilt: None } }
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { unbuilt: None } }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
     fn init_with_progress(&self, _: &Path, _: Option<&str>, progress: &mut dyn FnMut(&BuildProgress)) -> Option<Result<InitAnswer, WatchSyncError>> {
@@ -162,10 +152,6 @@ fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
 
 fn builder(answer: Option<Result<SyncAnswer, WatchSyncError>>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { answer, ..Default::default() })
-}
-
-fn seed_builder(seed_answer: Option<SeedOutcome>) -> Arc<FakeBuilder> {
-    Arc::new(FakeBuilder { seed_answer, ..Default::default() })
 }
 
 const GUIDANCE: &str = "/r has 9 lineage levels; Ting serves a folder with at most 8. Reduce the depth: set the \
@@ -218,7 +204,7 @@ mod integration {
     fn zit_reindex_and_release_do_not_ask_builder() {
         for op in ["reindex", "release"] {
             let builder = builder(None);
-            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":op}))["result"], json!({"routed":false,"reason":"this server routes only sync, seed, init, index and uninit"}), "{op}");
+            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":op}))["result"], json!({"routed":false,"reason":"this server routes only sync, init, index and uninit"}), "{op}");
             assert!(builder.roots.lock().unwrap().is_empty(), "{op}");
             assert!(builder.writes.lock().unwrap().is_empty(), "{op}");
         }
@@ -295,8 +281,7 @@ mod integration {
         for (op, expected, writes) in [
             ("init", guidance.clone(), vec![]),
             ("index", guidance.clone(), vec![]),
-            ("sync", guidance.clone(), vec![]),
-            ("seed", guidance, vec![]),
+            ("sync", guidance, vec![]),
             ("uninit", json!({"routed":true,"result":{"removed":true}}), removed),
         ] {
             let builder = Arc::new(FakeBuilder::default());
@@ -368,34 +353,16 @@ mod integration {
     }
 
     #[test]
-    fn zit_seed_is_routed_with_the_builders_outcome() {
-        let rows = [
-            ("seeded", Some(SeedOutcome::Seeded { root: "/r".into() }), json!({"routed":true,"result":{"kind":"seeded","root":"/r"}})),
-            ("failed", Some(SeedOutcome::Failed { message: "no copy".into() }), json!({"routed":true,"result":{"kind":"failed","message":"no copy"}})),
-            ("not running", None, json!({"routed":false,"reason":"the index builder is not running"})),
-        ];
-        for (case, answer, expected) in rows {
-            let builder = seed_builder(answer);
-            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"seed"}))["result"], expected, "{case}");
-            assert_eq!(*builder.roots.lock().unwrap(), vec![PathBuf::from("/r")], "{case}");
-        }
-    }
-
-    #[test]
-    fn zit_sync_and_seed_ask_the_builder_in_the_requests_folder() {
+    fn zit_sync_asks_the_builder_in_the_requests_folder() {
         assert_no_data_dir_env();
-        let some = |folder: &str| Some(folder.to_string());
-        // (case, params, the folder-form call asked)
         let rows = [
-            ("sync in .custom", json!({"root":"/r","op":"sync","folder":".custom"}), ("sync_in", some(".custom"))),
-            ("seed in .custom", json!({"root":"/r","op":"seed","folder":".custom"}), ("seed_in", some(".custom"))),
-            ("sync, no folder", json!({"root":"/r","op":"sync"}), ("sync_in", None)),
-            ("seed, no folder", json!({"root":"/r","op":"seed"}), ("seed_in", None)),
+            ("in .custom", json!({"root":"/r","op":"sync","folder":".custom"}), Some(".custom".to_string())),
+            ("no folder", json!({"root":"/r","op":"sync"}), None),
         ];
-        for (case, params, (method, folder)) in rows {
+        for (case, params, folder) in rows {
             let builder = builder(None);
             reply(&session(Some(builder.clone())), params);
-            assert_eq!(*builder.asked_in.lock().unwrap(), [(method, PathBuf::from("/r"), folder)], "{case}");
+            assert_eq!(*builder.asked_in.lock().unwrap(), [("sync_in", PathBuf::from("/r"), folder)], "{case}");
         }
     }
 

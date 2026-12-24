@@ -7,7 +7,6 @@ pub mod housekeeping;
 pub mod http;
 pub mod local_ipc;
 pub mod maintenance;
-pub mod overlay;
 pub mod pinned_open;
 pub mod protocol;
 pub mod proxy;

@@ -6,11 +6,6 @@ use std::path::Path;
 
 impl Engine {
     pub fn open_pinned(&self, root: &Path) -> Result<(), PinnedOpenFailure> {
-        match self.registered_overlay_open(root, root, None, true) {
-            Some(Some(note)) => return Err(PinnedOpenFailure::Building(note)),
-            Some(None) => return self.projects.open(root).map(drop).map_err(PinnedOpenFailure::Failed),
-            None => {}
-        }
         let builder = self.builder.as_deref().ok_or_else(|| PinnedOpenFailure::Failed("The server has no index builder.".to_string()))?;
         if let ProjectEnsureOutcome::Building { root: building } = builder.ensure(root, root) {
             return Err(PinnedOpenFailure::Building(building_note(&building)));

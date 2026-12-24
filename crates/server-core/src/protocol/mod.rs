@@ -41,7 +41,6 @@ mod fresh_sync_race;
 pub mod insert_bounded;
 mod not_initialized;
 pub mod unbuilt_directory_note;
-pub mod unseeded_worktree_note;
 mod protocol_version;
 pub mod result_reply;
 pub mod server_info;
@@ -109,8 +108,6 @@ mod cli_command_answer_tests;
 mod cli_command_request_tests;
 #[cfg(test)]
 mod unbuilt_directory_note_tests;
-#[cfg(test)]
-mod unseeded_worktree_note_tests;
 #[cfg(test)]
 mod error_code_tests;
 #[cfg(test)]

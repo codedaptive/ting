@@ -11,7 +11,7 @@ struct FakeBuilder { held: bool }
 
 impl ProjectBuilder for FakeBuilder {
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
-        ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+        ProjectEnsureOutcome::None { unbuilt: None }
     }
     fn freshness(&self, root: &Path) -> Option<::builder::BuilderFreshness> {
         self.held.then(|| ::builder::BuilderFreshness {

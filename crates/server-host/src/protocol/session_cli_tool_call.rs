@@ -38,10 +38,8 @@ impl Session {
                 .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
         };
         let picked = CliRoot::pick(&self.engine, start, false, folder);
-        let timeout = params.and_then(|p| p.get("env")?.get("CCTING_FRESH_TIMEOUT_MS")?.as_str());
-        let index_root = match picked.after_wait(&self.engine, folder, timeout) {
+        let index_root = match picked {
             CliRoot::Ready(root) => root,
-            CliRoot::Updating(root) => return updating(&root, readiness),
             CliRoot::Building(root) => {
                 *readiness = CallReadiness::Building(root.clone());
                 return first_build_result(&root, building_queue_place(&self.engine, &root, folder));

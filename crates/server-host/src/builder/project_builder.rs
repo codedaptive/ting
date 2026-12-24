@@ -48,10 +48,6 @@ pub trait ProjectBuilder: Send + Sync {
         None
     }
 
-    fn seed(&self, _project_path: &Path) -> Option<::builder::SeedOutcome> {
-        None
-    }
-
     fn init(
         &self,
         _root: &Path,
@@ -128,10 +124,6 @@ pub trait ProjectBuilder: Send + Sync {
         folder: Option<&str>,
     ) -> Option<Result<::builder::PathsSync, ::watch_sync::WatchSyncError>> {
         folder.is_none().then(|| self.sync_paths(root, paths)).flatten()
-    }
-
-    fn seed_in(&self, project_path: &Path, folder: Option<&str>) -> Option<::builder::SeedOutcome> {
-        folder.is_none().then(|| self.seed(project_path)).flatten()
     }
 
     fn release_in(&self, root: &Path, folder: Option<&str>) {

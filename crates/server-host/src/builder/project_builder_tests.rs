@@ -93,10 +93,6 @@ impl ProjectBuilder for PlainBuilder {
         self.record("sync_paths");
         Some(Err(::watch_sync::WatchSyncError::Failed("plain".into())))
     }
-    fn seed(&self, _: &Path) -> Option<::builder::SeedOutcome> {
-        self.record("seed");
-        Some(::builder::SeedOutcome::NoSibling)
-    }
     fn release(&self, _: &Path) {
         self.record("release");
     }
@@ -105,22 +101,19 @@ impl ProjectBuilder for PlainBuilder {
 
 #[test]
 fn folder_forms_default_to_the_plain_form_for_none_and_to_no_help_for_a_named_folder() {
-    // Each form's answer as "answered" (the plain form's Some or Ready) or "none" (None or the default outcome);
-    // release_in answers nothing, so it reads "none" and the record shows whether `release` was reached.
-    let forms: [(&str, fn(&PlainBuilder, Option<&str>) -> bool); 6] = [
+    let forms: [(&str, fn(&PlainBuilder, Option<&str>) -> bool); 5] = [
         ("ensure", |b, f| b.ensure_in(Path::new("/r/src"), Path::new("/r"), f) != super::ProjectEnsureOutcome::default()),
         ("freshness", |b, f| b.freshness_in(Path::new("/r"), f).is_some()),
         ("sync", |b, f| b.sync_in(Path::new("/r"), f).is_some()),
         ("sync_paths", |b, f| b.sync_paths_in(Path::new("/r"), &["src/a.rs".into()], f).is_some()),
-        ("seed", |b, f| b.seed_in(Path::new("/r"), f).is_some()),
         ("release", |b, f| {
             b.release_in(Path::new("/r"), f);
             false
         }),
     ];
-    let rows: [(Option<&str>, [bool; 6], &[&str]); 2] = [
-        (None, [true, true, true, true, true, false], &["ensure", "freshness", "sync", "sync_paths", "seed", "release"]),
-        (Some(".cg-alt"), [false; 6], &[]),
+    let rows: [(Option<&str>, [bool; 5], &[&str]); 2] = [
+        (None, [true, true, true, true, false], &["ensure", "freshness", "sync", "sync_paths", "release"]),
+        (Some(".cg-alt"), [false; 5], &[]),
     ];
     for (folder, answered, asked) in rows {
         let builder = PlainBuilder::default();

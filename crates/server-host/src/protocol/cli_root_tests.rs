@@ -1,32 +1,8 @@
 // codechi:test zit
 use super::cli_root::CliRoot;
-use crate::engine::engine_ensure_start_tests::Probe;
-use crate::engine::engine_registered_overlay_open_tests::overlay;
-use ::shared::test_repo::TempDir;
-
-#[test]
-fn zut_pick_returns_building_while_the_registered_overlay_ensure_blocks() {
-    for finished in [None, Some(false)] {
-        let tmp = TempDir::new("cli-root-overlay");
-        let root = tmp.path.canonicalize().unwrap();
-        let state = root.join("state");
-        let folder = Some(".named");
-        let base = root.join("base");
-        let path = store::location::database_path_in(&base, folder);
-        let store = store::Store::open_writer(&path).unwrap();
-        store.finish_index_job(&store::StoreBatch::default(), &[], 0).unwrap();
-        store.close().unwrap();
-        overlay(&state, &root, &base, folder, finished);
-        let probe = Probe::new(Some(state));
-        let start = root.clone();
-        let picked = probe.prompt(move |engine| CliRoot::pick(engine, &start, false, folder));
-        assert!(matches!(picked, CliRoot::Building(path) if path == root));
-        probe.expect(&root, &root, folder);
-    }
-}
-
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
+use ::shared::test_repo::TempDir;
 use server_core::projects::{OpenProjects, open_fake_project};
 use server_core::protocol::{QueuePlace, ToolRegistry};
 use std::path::Path;
@@ -96,7 +72,6 @@ fn base_unfinished_index_reads_the_queue_then_ensures() {
         match picked {
             CliRoot::Building(_) => assert!(building, "{case}"),
             CliRoot::Ready(_) => assert!(!building, "{case}"),
-            CliRoot::Updating(_) => panic!("{case}: plain index classified as an overlay"),
             CliRoot::OverCeiling(..) => panic!("{case}: no lineage check given"),
             CliRoot::Missing => panic!("{case}: missed the index"),
         }

@@ -38,7 +38,7 @@ fn zit_unfinished_index_root_reads_the_queue_then_ensures() {
     let building = ProjectEnsureOutcome::Building { root: root.clone() };
     let ready = ProjectEnsureOutcome::Ready { root: root.clone() };
     let over = ProjectEnsureOutcome::OverCeiling { root: root.clone(), levels: 9 };
-    let refused = ProjectEnsureOutcome::None { worktree: None, unbuilt: None };
+    let refused = ProjectEnsureOutcome::None { unbuilt: None };
     let rows = [
         ("queued", Some(Queued { jobs_ahead: 1, cold_builds_ahead: 0 }), Some(".named"), building.clone(), Want::Building, false),
         ("running", Some(Running), None, building.clone(), Want::Building, false),

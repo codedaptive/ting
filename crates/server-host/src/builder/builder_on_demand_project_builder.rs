@@ -2,7 +2,7 @@ use super::builder_slot::BuilderSlot;
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
-use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, InitAnswer, PathsSync, SyncAnswer};
 use ::server_core::protocol::{LayerState, QueuePlace};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, MutexGuard};
@@ -60,18 +60,6 @@ impl ProjectBuilder for BuilderOnDemand {
         folder: Option<&str>,
     ) -> Option<Result<PathsSync, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.sync_paths_in(&root.to_string_lossy(), paths, folder))
-    }
-
-    /// `seed_in` in the server's own folder.
-    fn seed(&self, project_path: &Path) -> Option<SeedOutcome> {
-        self.seed_in(project_path, None)
-    }
-
-    /// Starts the client if needed, then asks the builder to seed the worktree `project_path` names in `folder` and
-    /// waits for its outcome, with no timeout (`BuilderClient::seed_worktree_in` never fails). After `stop`, answers
-    /// `None`.
-    fn seed_in(&self, project_path: &Path, folder: Option<&str>) -> Option<SeedOutcome> {
-        Some(client(self)?.seed_worktree_in(&project_path.to_string_lossy(), folder))
     }
 
     /// Starts the client if needed, then asks the builder to build `root`'s new index in `folder` and waits for its

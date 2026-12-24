@@ -5,7 +5,7 @@ use super::cli_root::CliRoot;
 use super::lineage_command_answer::lineage_command_answer;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
-use super::seed_worktree_index_in::seed_worktree_index_in;
+use super::index_gate_note_in::index_gate_note_in;
 use super::status_builder_reads::status_builder_reads;
 use super::system_clock::SystemClock;
 use super::updating_answer::updating_answer;
@@ -68,14 +68,8 @@ impl Session {
             (root, BuilderReads::default())
         } else {
             let (picked, reads) = pick_root(&self.engine, &request, no_wait.then_some(&deadline));
-            let folder = request.folder.as_deref();
-            let timeout = request.env.get("CCTING_FRESH_TIMEOUT_MS").map(String::as_str);
-            match picked.after_wait(&self.engine, folder, timeout) {
+            match picked {
                 CliRoot::Ready(root) => (Some(root), reads),
-                CliRoot::Updating(root) => {
-                    *readiness = CallReadiness::CatchingUp(root.clone());
-                    return updating(&root);
-                }
                 CliRoot::Building(root) => {
                     *readiness = CallReadiness::Building(root.clone());
                     return first_build_answer(&self.engine, &request, &root, no_wait.then_some(reads), json());
@@ -141,13 +135,13 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
     };
     let picked = CliRoot::pick_without_builder(engine, &request.start, request.start_is_root, folder);
     let root = match &picked {
-        CliRoot::Ready(root) | CliRoot::Building(root) | CliRoot::Updating(root) => root,
+        CliRoot::Ready(root) | CliRoot::Building(root) => root,
         CliRoot::OverCeiling(..) | CliRoot::Missing => return (picked, BuilderReads::default()),
     };
     let key = folder_key(root, folder);
     let (state, place, mut late) = status_builder_reads(engine.builder.clone(), root, key.as_deref(), deadline);
     if state.is_none() {
-        match engine.overlay_built_on_disk(root, key.as_deref()) {
+        match engine.own_layer_built(root, key.as_deref()) {
             Some(_) if engine.overlay_updating(root, key.as_deref()) => {
                 late.retain(|part| *part != "layerBuild");
                 return (CliRoot::Ready(root.clone()), (None, place, late));
@@ -157,9 +151,7 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
                 return (picked, (Some(LayerState::Built), place, late));
             }
             Some(false) => {
-                let layer = super::queued_layer_state::queued_layer_state(
-                    place.as_ref(), engine.is_ensuring(root, key.as_deref()),
-                );
+                let layer = super::queued_layer_state::queued_layer_state(place.as_ref());
                 if layer.is_some() {
                     late.retain(|part| *part != "layerBuild");
                 } else if late.is_empty() {
@@ -180,6 +172,6 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
 }
 
 fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
-    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready, false);
+    index_gate_note_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready, false);
     index_root
 }

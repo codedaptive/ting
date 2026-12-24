@@ -16,9 +16,6 @@ mod building_queue_place;
 mod building_write_reply;
 #[cfg(test)]
 mod building_write_reply_tests;
-mod await_layer_caught_up;
-#[cfg(test)]
-mod await_layer_caught_up_tests;
 mod updating_answer;
 mod updating_guidance;
 mod cli_root;
@@ -45,21 +42,17 @@ mod first_build_result_tests;
 mod cli_root_tests;
 mod first_build_root;
 mod folder_database_path;
+mod index_gate_note;
+mod index_gate_note_in;
 mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
-mod queue_open_build;
-pub(crate) use queue_open_build::queue_open_build;
-#[cfg(test)]
-mod queue_open_build_tests;
 mod queued_layer_state;
 #[cfg(test)]
 mod queued_layer_state_tests;
 mod rebuild_kind_in_progress;
 mod rebuild_over_finished_index;
-mod seed_worktree_index;
-mod seed_worktree_index_in;
 pub mod serve_lines;
 mod session;
 mod session_cli_command;
@@ -102,9 +95,9 @@ mod rebuild_kind_in_progress_tests;
 #[cfg(test)]
 mod rebuild_over_finished_index_tests;
 #[cfg(test)]
-mod seed_worktree_index_tests;
+mod index_gate_note_tests;
 #[cfg(test)]
-mod seed_worktree_index_in_tests;
+mod index_gate_note_in_tests;
 #[cfg(test)]
 mod serve_lines_tests;
 #[cfg(test)]

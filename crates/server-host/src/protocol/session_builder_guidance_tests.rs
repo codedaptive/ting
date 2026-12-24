@@ -1,7 +1,6 @@
 // codechi:test rit
 use super::session_builder_support_tests::{
-    assert_text, building_text, call, ensures, marker, none, unbuilt_text, worktree_text, Harness,
-    ProbeTool, HANDLER_TEXT,
+    assert_text, building_text, call, ensures, marker, none, unbuilt_text, Harness, ProbeTool, HANDLER_TEXT,
 };
 use super::Session;
 use ::server_core::protocol::ToolRegistry;
@@ -82,24 +81,6 @@ fn rit_only_a_decoded_rebuild_mode_record_at_the_outcome_root_bypasses_the_build
 }
 
 #[test]
-fn rit_an_explicit_none_worktree_gets_exact_guidance_for_the_requested_interior_path() {
-    let tmp = TempDir::new("ensure-explicit-worktree-note");
-    let worktree = tmp.join("named-worktree");
-    let inside = tmp.join("src");
-    std::fs::create_dir_all(&inside).unwrap();
-    let h = Harness::new(&tmp.path, None);
-    h.outcome(ProjectEnsureOutcome::None {
-        worktree: Some(worktree.clone()),
-        unbuilt: None,
-    });
-    assert_text(
-        call(&h.session, &inside),
-        &worktree_text(&inside, &worktree),
-    );
-    assert_eq!(h.count(), 0);
-}
-
-#[test]
 fn rit_fieldless_none_finds_the_nearest_git_root_for_main_and_linked_worktree_interiors() {
     let tmp = TempDir::new("ensure-none-git-stat");
     let root = init_repo(&tmp.join("main"));
@@ -110,7 +91,7 @@ fn rit_fieldless_none_finds_the_nearest_git_root_for_main_and_linked_worktree_in
     let h = Harness::new(&root, None);
     for worktree in [&root, &linked] {
         let inside = worktree.join("src/deep");
-        assert_text(call(&h.session, &inside), &worktree_text(&inside, worktree));
+        assert_text(call(&h.session, &inside), &building_text(worktree));
     }
     assert_eq!(ensures(&h.builder).len(), 2);
     assert_eq!(h.count(), 0);
@@ -123,7 +104,7 @@ fn rit_fieldless_none_does_not_name_an_outer_repository_when_an_inner_git_entry_
     let nested = init_repo(&outer.join("nested"));
     let inside = nested.join("src/deep");
     let h = Harness::new(&tmp.path, None);
-    assert_text(call(&h.session, &inside), &worktree_text(&inside, &nested));
+    assert_text(call(&h.session, &inside), &building_text(&nested));
     assert_eq!(h.count(), 0);
 }
 
@@ -138,22 +119,20 @@ fn rit_fieldless_none_finds_the_real_git_root_through_a_symlink_with_a_missing_t
     symlink(root.join("src"), &alias).unwrap();
     let h = Harness::new(&tmp.path, None);
     for path in [alias.clone(), alias.join("not-created/tail")] {
-        assert_text(call(&h.session, &path), &worktree_text(&path, &root));
+        assert_text(call(&h.session, &path), &building_text(&root));
     }
     assert_eq!(h.count(), 0);
 }
 
 #[test]
-fn rit_unbuilt_unsafe_and_failed_notes_are_exact_success_text_and_take_priority_over_worktree() {
+fn rit_unbuilt_unsafe_and_failed_notes_are_exact_success_text_and_take_priority_over_the_git_root() {
     let tmp = TempDir::new("ensure-unbuilt-notes");
-    let root = tmp.join("plain");
+    let root = init_repo(&tmp.join("repo"));
     let inside = root.join("src");
-    std::fs::create_dir_all(&inside).unwrap();
     let h = Harness::new(&root, None);
     // The empty reason follows the fork's truthiness check and names a failed build, not an empty refusal.
     for reason in [Some("your home directory"), None, Some("")] {
         h.outcome(ProjectEnsureOutcome::None {
-            worktree: Some(tmp.join("must-not-win")),
             unbuilt: Some(UnbuiltDirectory {
                 root: root.clone(),
                 unsafe_reason: reason.map(str::to_owned),
@@ -168,87 +147,42 @@ fn rit_unbuilt_unsafe_and_failed_notes_are_exact_success_text_and_take_priority_
 }
 
 #[test]
-fn rit_later_ready_or_fieldless_none_clears_both_kinds_of_remembered_guidance() {
+fn rit_later_ready_or_fieldless_none_clears_earlier_guidance() {
     let tmp = TempDir::new("ensure-clears-guidance");
     let inside = tmp.join("plain/src");
     std::fs::create_dir_all(&inside).unwrap();
     let h = Harness::new(&tmp.path, None);
-    for next_is_ready in [false, true] {
-        for was_unbuilt in [false, true] {
-            let outcome = if was_unbuilt {
-                ProjectEnsureOutcome::None {
-                    worktree: None,
-                    unbuilt: Some(UnbuiltDirectory {
-                        root: tmp.path.clone(),
-                        unsafe_reason: None,
-                    }),
-                }
-            } else {
-                ProjectEnsureOutcome::None {
-                    worktree: Some(tmp.path.clone()),
-                    unbuilt: None,
-                }
-            };
-            h.outcome(outcome);
-            let expected = if was_unbuilt {
-                unbuilt_text(&inside, &tmp.path, None)
-            } else {
-                worktree_text(&inside, &tmp.path)
-            };
-            assert_text(call(&h.session, &inside), &expected);
-            h.outcome(if next_is_ready {
-                ProjectEnsureOutcome::Ready {
-                    root: tmp.path.clone(),
-                }
-            } else {
-                none()
-            });
-            let another = h.another_session(&tmp.path);
-            assert_text(call(&another, &inside), HANDLER_TEXT);
-        }
+    for next in [none(), ProjectEnsureOutcome::Ready { root: tmp.path.clone() }] {
+        h.outcome(ProjectEnsureOutcome::None {
+            unbuilt: Some(UnbuiltDirectory { root: tmp.path.clone(), unsafe_reason: None }),
+        });
+        assert_text(call(&h.session, &inside), &unbuilt_text(&inside, &tmp.path, None));
+        h.outcome(next);
+        assert_text(call(&h.another_session(&tmp.path), &inside), HANDLER_TEXT);
     }
-    assert_eq!(h.count(), 4);
+    assert_eq!(h.count(), 2);
 }
 
 #[test]
-fn rit_changing_none_metadata_replaces_the_other_guidance_kind_in_the_shared_engine() {
+fn rit_changing_none_metadata_replaces_the_answer_in_the_shared_engine() {
     let tmp = TempDir::new("ensure-replaces-guidance");
-    let inside = tmp.join("plain/src");
-    std::fs::create_dir_all(&inside).unwrap();
-    let h = Harness::new(&tmp.path, None);
-    let other = h.another_session(&tmp.path);
+    let root = init_repo(&tmp.join("repo"));
+    let inside = root.join("src");
+    let h = Harness::new(&root, None);
+    let other = h.another_session(&root);
+    h.outcome(none());
+    assert_text(call(&h.session, &inside), &building_text(&root));
     h.outcome(ProjectEnsureOutcome::None {
-        worktree: Some(tmp.path.clone()),
-        unbuilt: None,
+        unbuilt: Some(UnbuiltDirectory { root: root.clone(), unsafe_reason: None }),
     });
-    assert_text(
-        call(&h.session, &inside),
-        &worktree_text(&inside, &tmp.path),
-    );
-    h.outcome(ProjectEnsureOutcome::None {
-        worktree: Some(tmp.join("ignored-worktree")),
-        unbuilt: Some(UnbuiltDirectory {
-            root: tmp.path.clone(),
-            unsafe_reason: None,
-        }),
-    });
-    assert_text(
-        call(&other, &inside),
-        &unbuilt_text(&inside, &tmp.path, None),
-    );
-    h.outcome(ProjectEnsureOutcome::None {
-        worktree: Some(tmp.path.clone()),
-        unbuilt: None,
-    });
-    assert_text(
-        call(&h.session, &inside),
-        &worktree_text(&inside, &tmp.path),
-    );
+    assert_text(call(&other, &inside), &unbuilt_text(&inside, &root, None));
+    h.outcome(none());
+    assert_text(call(&h.session, &inside), &building_text(&root));
     assert_eq!(h.count(), 0);
 }
 
 #[test]
-fn rit_an_own_index_that_appears_after_guidance_wins_over_either_remembered_note() {
+fn rit_an_own_index_that_appears_after_guidance_wins_over_either_note() {
     for unbuilt in [false, true] {
         let tmp = TempDir::new("ensure-index-appears-after");
         let root = init_repo(&tmp.join("repo"));
@@ -256,22 +190,18 @@ fn rit_an_own_index_that_appears_after_guidance_wins_over_either_remembered_note
         let h = Harness::new(&root, Some(&root));
         h.outcome(if unbuilt {
             ProjectEnsureOutcome::None {
-                worktree: None,
                 unbuilt: Some(UnbuiltDirectory {
                     root: root.clone(),
                     unsafe_reason: None,
                 }),
             }
         } else {
-            ProjectEnsureOutcome::None {
-                worktree: Some(root.clone()),
-                unbuilt: None,
-            }
+            none()
         });
         let expected = if unbuilt {
             unbuilt_text(&inside, &root, None)
         } else {
-            worktree_text(&inside, &root)
+            building_text(&root)
         };
         assert_text(call(&h.session, &inside), &expected);
         marker(&root);
@@ -312,7 +242,6 @@ fn rit_an_own_index_created_during_ensure_is_selected_before_remembered_none_gui
     let root = init_repo(&tmp.join("repo"));
     let recording = Arc::new(RecordingBuilder::default());
     *recording.outcome.lock().unwrap() = ProjectEnsureOutcome::None {
-        worktree: None,
         unbuilt: Some(UnbuiltDirectory {
             root: root.clone(),
             unsafe_reason: None,
