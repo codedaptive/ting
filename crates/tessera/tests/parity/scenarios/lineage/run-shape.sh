@@ -7,8 +7,8 @@ PARITY_DIR=$(cd "$(dirname "$0")/../.." && pwd)
 SIDE=tessera
 . "$PARITY_DIR/bin/lib.sh"
 . "$PARITY_DIR/scenarios/lineage/cases.sh"
-. "$PARITY_DIR/done/freshness/cases/case_lib.sh"
 corpus=$1; shape=$2; run_dir=$3; out="$4/$1-$2"
+facts="$out/facts.tsv"
 clone="$run_dir/clone"; expected="$run_dir/expected"
 case "$corpus" in
   moot) narrow=apps/mootx01/Sources/MootInstallerCore; wide=apps/mootx01/Sources/mootx01 ;;
@@ -22,10 +22,10 @@ set -- $row
 layout=$1; shift
 label=$#; last=$((label - 1))
 mkdir -p "$(dirname "$out")" && mkdir "$out" || exit 1
-fact corpus "$corpus"; fact shape "$shape"; fact layout "$layout"; fact shape_levels "$label"
+fact "$facts" corpus "$corpus"; fact "$facts" shape "$shape"; fact "$facts" layout "$layout"; fact "$facts" shape_levels "$label"
 
 broke() {
-  fact broke "$stage: $1"
+  fact "$facts" broke "$stage: $1"
   echo "$stage: $1" >&2
   exit 1
 }
@@ -34,7 +34,7 @@ time_stage() {
   stage=$1; shift
   since=$(date +%s)
   "$@" || broke "exit $?"
-  fact "seconds_$stage" "$(( $(date +%s) - since ))"
+  fact "$facts" "seconds_$stage" "$(( $(date +%s) - since ))"
 }
 
 commit() {
@@ -67,7 +67,7 @@ attach_level() {
       *'chain comes from version control'*) attach=vcs-parent ;;
       *) attach=register-base ;;
     esac
-    fact attach "$attach"
+    fact "$facts" attach "$attach"
     [ "$attach" = vcs-parent ] || return 0
   fi
   case "$attach" in
@@ -93,11 +93,11 @@ make_levels() {
     since=$(date +%s)
     attach_level "$deep" "$parent" "$name" "$branch" || broke 'attach'
     wait_until 900 ready "$k" || broke 'not ready after 900 seconds'
-    fact "seconds_$stage" "$(( $(date +%s) - since ))"
+    fact "$facts" "seconds_$stage" "$(( $(date +%s) - since ))"
     parent=$deep; branch=$name
   done
-  fact seconds_first_answer "$(( $(date +%s) - start ))"
-  fact ting_root "$deep"; fact expected_root "$expected"
+  fact "$facts" seconds_first_answer "$(( $(date +%s) - start ))"
+  fact "$facts" ting_root "$deep"; fact "$facts" expected_root "$expected"
 }
 
 probe() {
@@ -131,17 +131,17 @@ compare() {
   missed_watch
   [ "$layout" = plain ] || sparse_set
   commit_head
-  fact seconds_cases "$(( $(date +%s) - since ))"
+  fact "$facts" seconds_cases "$(( $(date +%s) - since ))"
 }
 
 read_depth() {
   stage=depth
   tool cli "$deep" status -j >"$out/status-depth.json" || broke "status exit $?"
   if depth=$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$out/status-depth.json"); then
-    fact depth_read index-state; fact levels "$depth"
+    fact "$facts" depth_read index-state; fact "$facts" levels "$depth"
     [ "$depth" = "$label" ] || broke "depth $depth, shape says $label"
   elif [ "$label" -gt 8 ]; then
-    depth=$label; fact depth_read guidance
+    depth=$label; fact "$facts" depth_read guidance
   else
     broke 'status -j has no indexState list'
   fi
@@ -150,7 +150,7 @@ read_depth() {
 size() {
   key=$1; shift
   find "$@" -type f -exec stat "$stat_flag" "$stat_fmt" {} + >"$run_dir/home/bytes" || broke "size $key"
-  fact "kb_$key" "$(awk '{n+=$1} END {print int((n+1023)/1024)}' "$run_dir/home/bytes")"
+  fact "$facts" "kb_$key" "$(awk '{n+=$1} END {print int((n+1023)/1024)}' "$run_dir/home/bytes")"
 }
 
 run() {
@@ -161,15 +161,15 @@ run() {
   own_run "$run_dir" clone levels expected
   make_side_dirs || broke 'side directories'
   export CCTING_WATCH=vcs
-  fact watch "$CCTING_WATCH"
-  fact branches "$(printf 'lineage-%s ' "$@")"
+  fact "$facts" watch "$CCTING_WATCH"
+  fact "$facts" branches "$(printf 'lineage-%s ' "$@")"
   version=$("$TESSERA_BIN" version) || broke 'version'
-  fact ting_version "$(printf '%s\n' "$version" | head -n 1)"
+  fact "$facts" ting_version "$(printf '%s\n' "$version" | head -n 1)"
   if [ "$corpus" = ting ]; then
     stage=prepare_cache; since=$(date +%s)
     sh "$PARITY_DIR/bin/prepare-corpus.sh" ting || {
       rc=$?; [ "$rc" != 2 ] || exit 2; broke "exit $rc"; }
-    fact seconds_prepare_cache "$(( $(date +%s) - since ))"
+    fact "$facts" seconds_prepare_cache "$(( $(date +%s) - since ))"
   fi
   time_stage clone make_clone
   time_stage develop_index tool index "$clone"
@@ -180,10 +180,10 @@ run() {
   case $(uname) in Darwin) stat_flag=-f; stat_fmt=%z ;; *) stat_flag=-c; stat_fmt=%s ;; esac
   size clone "$clone"
   size levels "$run_dir/levels"
-  if [ -d "$expected" ]; then size expected "$expected"; else fact kb_expected 0; fi
+  if [ -d "$expected" ]; then size expected "$expected"; else fact "$facts" kb_expected 0; fi
   size index "$run_dir" -path '*/.ccting/*'
   size state "$PARITY_STATE"
-  fact seconds_total "$(( $(date +%s) - start ))"
+  fact "$facts" seconds_total "$(( $(date +%s) - start ))"
 }
 
 (run "$@")
