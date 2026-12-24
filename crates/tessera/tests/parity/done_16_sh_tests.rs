@@ -23,15 +23,8 @@ fn run_shape(shape: &str, extra: &[(&str, &str)]) -> ShapeRun {
     let corpus = build_sandbox(&root.path, &[]);
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let sandbox = root.path.join("crates/tessera/tests/parity");
-    for dir in ["scenarios/lineage", "done/freshness/cases"] {
-        fs::create_dir_all(sandbox.join(dir)).unwrap();
-    }
-    for file in [
-        "scenarios/lineage/run-shape.sh",
-        "scenarios/lineage/cases.sh",
-        "scenarios/lineage/shapes.tsv",
-        "done/freshness/cases/case_lib.sh",
-    ] {
+    fs::create_dir_all(sandbox.join("scenarios/lineage")).unwrap();
+    for file in ["scenarios/lineage/run-shape.sh", "scenarios/lineage/cases.sh", "scenarios/lineage/shapes.tsv"] {
         fs::copy(source.join(file), sandbox.join(file)).unwrap();
     }
     for entry in fs::read_dir(source.join("tool")).unwrap() {
