@@ -12,8 +12,9 @@ impl Store {
     ) -> Result<Store, StoreError> {
         let path = graph_file_path(state_dir, identity);
         let mut store = Self::open_reader(&path)?;
-        check_recorded_name(store.recorded_identity()?, &path, &IdentityName::Graph(identity.into()))?;
-        store.name_graph_branch(branch);
+        let record = store.recorded_identity()?;
+        check_recorded_name(record.clone(), &path, &IdentityName::Graph(identity.into()))?;
+        store.name_graph_branch(record.as_ref(), branch);
         Ok(store)
     }
 }

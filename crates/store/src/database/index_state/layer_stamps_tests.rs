@@ -6,7 +6,9 @@ mod integration {
 
     use crate::database::overlay::layer_stamps::LayerStamps;
     use crate::database::test_store::writer;
-    use crate::identity::{GraphIdentityFields, IdentityRecord};
+    use crate::identity::{
+        GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs,
+    };
     use crate::{IndexCompletion, LayerId, LayerOrigin, LayerState, LayeredStore, Store, StoreBatch};
 
     fn state(
@@ -81,8 +83,41 @@ mod integration {
     #[test]
     fn zit_layer_stamps_origin() {
         let (dir, store) = writer("layer-stamps-origin");
-        let path = store.path().to_path_buf();
         assert_eq!(store.layer_stamps().unwrap()[0].1.origin, None, "before the record");
+        let record = IdentityRecord::Own {
+            generation: OwnGeneration {
+                folder: dir.path().display().to_string(),
+                index_folder: ".ccting".into(),
+                generation: 3,
+            },
+            inputs: OwnGenerationInputs {
+                scope_digest: "scope".into(),
+                outside_inputs_digest: "outside".into(),
+                sparse_membership: None,
+            },
+            layers_below: vec![],
+        };
+        store
+            .finish_index_job_recording(&StoreBatch::default(), &[], &[], &record, 1)
+            .unwrap();
+        let own = Some(LayerOrigin::Own { generation: 3 });
+        let reader = Store::open_reader(store.path()).unwrap();
+        for (case, opened) in [("own writer after its finish", &store), ("own reader", &reader)] {
+            assert_eq!(opened.layer_stamps().unwrap()[0].1.origin, own, "{case}");
+        }
+        drop(reader);
+        let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(store))
+            .unwrap()
+            .into_store();
+        let origins: Vec<Option<LayerOrigin>> = handle
+            .layer_stamps()
+            .unwrap()
+            .into_iter()
+            .map(|(_, state, _)| state.origin)
+            .collect();
+        assert_eq!(origins, [None, own], "overlay then base");
+
+        let (_graph_dir, store) = writer("layer-stamps-graph-origin");
         let fields = GraphIdentityFields {
             store_format: 15,
             extraction_version: 28,
@@ -95,24 +130,9 @@ mod integration {
         store
             .finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields), 1)
             .unwrap();
-        let graph = Some(LayerOrigin::Graph {
-            branch: None,
-            identity: "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65".into(),
-        });
-        let reader = Store::open_reader(&path).unwrap();
-        for (case, opened) in [("writer after its finish", &store), ("reader", &reader)] {
-            assert_eq!(opened.layer_stamps().unwrap()[0].1.origin, graph, "{case}");
+        let reader = Store::open_reader(store.path()).unwrap();
+        for (case, opened) in [("graph writer after its finish", &store), ("generic graph reader", &reader)] {
+            assert_eq!(opened.layer_stamps().unwrap()[0].1.origin, None, "{case}");
         }
-        drop(reader);
-        let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(store))
-            .unwrap()
-            .into_store();
-        let origins: Vec<Option<LayerOrigin>> = handle
-            .layer_stamps()
-            .unwrap()
-            .into_iter()
-            .map(|(_, state, _)| state.origin)
-            .collect();
-        assert_eq!(origins, [None, graph], "overlay then base");
     }
 }

@@ -10,14 +10,8 @@ impl LayerOrigin {
             RecordedIdentity::Own { generation, .. } => Some(LayerOrigin::Own {
                 generation: generation.generation,
             }),
-            RecordedIdentity::Graph { identity, .. } => Some(LayerOrigin::Graph {
-                branch: match previous {
-                    Some(LayerOrigin::Graph { branch, identity: kept }) if kept == *identity => {
-                        branch
-                    }
-                    _ => None,
-                },
-                identity: identity.clone(),
+            RecordedIdentity::Graph { identity, .. } => previous.filter(|origin| {
+                matches!(origin, LayerOrigin::Graph { identity: kept, .. } if kept == identity)
             }),
         }
     }
