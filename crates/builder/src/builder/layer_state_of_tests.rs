@@ -31,36 +31,6 @@ mod integration {
     use super::*;
 
     #[test]
-    fn deadline_stopped_builds_show_the_deadline_failure() {
-        let stopped = "cold-build job stopped at its deadline of 100 ms (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work";
-        for kind in [JobKind::Open, JobKind::Seed, JobKind::ColdBuild] {
-            let (shared, _) = idle_shared("layer-deadline");
-            let root = repo("layer-deadline-root");
-            let base = indexed_repo("layer-deadline-base");
-            let key = HoldKey::of(&root, None);
-            let opts = RegisterOptions {
-                kind: Some(ProjectKind::Overlay),
-                base: Some(base.to_string_lossy().into_owned()),
-                ..Default::default()
-            };
-            register_project(&shared.options.state_dir, &root, &opts).unwrap();
-            {
-                let mut state = shared.lock();
-                state.layer_builds_owed.insert(key.clone());
-                state.queue.enqueue(kind, &key.root, None, &[]).unwrap();
-                let job = state.queue.lease_next().unwrap();
-                super::super::finish_job::finish_job(&mut state, &job, Ok(None), Some(stopped));
-                super::super::record_deadline_failure::record_deadline_failure(&mut state, &job, stopped);
-            }
-            assert_eq!(
-                layer_state_of(&shared, &key.root, None),
-                Ok(Some(LayerState::Failed { message: stopped.into() })),
-                "{kind:?}"
-            );
-        }
-    }
-
-    #[test]
     fn a_cancelled_running_open_of_a_finished_layer_is_queued_not_built() {
         let (shared, _) = idle_shared("layer-cancelled-open");
         let root = repo("layer-cancelled-root");

@@ -30,6 +30,13 @@ fn catch_up_chain(state_dir: &Path, job: &QueuedJob) -> Option<String> {
     settled_chain(state_dir, Path::new(&layer.base), job.folder.as_deref())
 }
 
+fn overlay_stop<'a>(shared: &ServiceShared, job: &QueuedJob, stopped: Option<&'a str>) -> Option<&'a str> {
+    stopped.filter(|_| {
+        project_layer_of(&shared.options.state_dir, Path::new(&job.root))
+            .is_some_and(|layer| layer.kind == ProjectKind::Overlay)
+    })
+}
+
 fn still_needed(state: &ServiceState, runner: &Runner) -> bool {
     state.queue.has_runner(runner) || state.holds.iter().any(|(key, hold)| {
         !hold.closed && key.root == runner.root && key.folder == runner.folder
@@ -97,9 +104,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             })
         };
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
-        let overlay = stopped.is_some()
-            && project_layer_of(&shared.options.state_dir, Path::new(&job.root))
-                .is_some_and(|layer| layer.kind == ProjectKind::Overlay);
+        let stop = overlay_stop(&shared, &job, stopped.as_deref());
         state = shared.lock();
         let owed = catch_up_layers_owed(
             &finish_route(stopped.is_some(), state.base_moving.contains(&key), job.kind),
@@ -109,9 +114,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             hold.catch_up_over = chain;
         }
         let mut notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
-        if let (true, Some(text)) = (overlay, stopped.as_deref()) {
-            notes.extend(record_deadline_failure(&mut state, &job, text));
-        }
+        notes.extend(stop.and_then(|text| record_deadline_failure(&mut state, &job, text)));
         if owed {
             drop(state);
             catch_up_layers_after(&shared, &job);
