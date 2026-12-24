@@ -37,7 +37,7 @@ fn builder_failure(side: &str, run: &SideRun, lock: Option<&str>) -> Option<Stri
     let Some(ready) = run.stdout.lines().find_map(ready_pid) else {
         return Some(format!("the {side} builder printed no ready line naming its pid"));
     };
-    let Some(locked) = lock.and_then(|text| pid(&serde_json::from_str(text).ok()?)) else {
+    let Some(locked) = lock.and_then(|text| pid(&serde_json::from_str::<Value>(text).ok()?)) else {
         return Some(format!("builder.pid was not sampled naming a pid while the {side} builder ran"));
     };
     (ready != locked)
