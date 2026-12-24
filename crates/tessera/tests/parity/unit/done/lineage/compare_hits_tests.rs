@@ -41,6 +41,24 @@ fn zut_compare_hits() {
             r#"{"results":[{"node":{"name":"B"},"score":4},{"node":{"name":"A"},"score":5}]}"#,
             Some(Fail("hit order differs: ting A, B / expected B, A".into())),
         ),
+        (
+            "hit key order differs",
+            r#"{"results":[{"node":{"name":"A","kind":"f"},"score":5}]}"#,
+            r#"{"results":[{"node":{"kind":"f","name":"A"},"score":5}]}"#,
+            None,
+        ),
+        (
+            "member order differs",
+            r#"{"total":1,"results":[]}"#,
+            r#"{"results":[],"total":1}"#,
+            None,
+        ),
+        (
+            "tied swap beside a score difference",
+            r#"{"results":[{"node":{"name":"A"},"score":5},{"node":{"name":"B"},"score":5},{"node":{"name":"C"},"score":3}]}"#,
+            r#"{"results":[{"node":{"name":"B"},"score":5},{"node":{"name":"A"},"score":5},{"node":{"name":"C"},"score":2}]}"#,
+            Some(Fail("hit order matches; #3 C ting 3 expected 2 rel 5.0e-1".into())),
+        ),
     ] {
         assert_eq!(compare_hits(ting, expected), outcome, "{case}");
     }
