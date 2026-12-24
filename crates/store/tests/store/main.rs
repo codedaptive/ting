@@ -6,6 +6,7 @@ mod failed_reference_layout;
 mod file_paths_memo;
 mod file_reads_test_scope;
 mod format_15_no_migration;
+mod foreign_file_refusal;
 mod graph_identity;
 mod find_indexed_subproject_roots_in;
 mod index_folder_git_status;

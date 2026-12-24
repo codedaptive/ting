@@ -1,4 +1,3 @@
-pub(super) mod admit_restoring_key;
 pub(super) mod backend_error;
 pub(super) mod bracket_error;
 pub(super) mod change_counting_rows;
@@ -29,6 +28,7 @@ pub(super) mod is_not_a_database;
 pub(super) mod kit_admission;
 pub(super) mod kit_configuration;
 pub(super) mod kit_error;
+pub(super) mod kit_key_refusal;
 pub(super) mod kit_open_error;
 pub(super) mod kit_refused_foreign_file;
 pub(super) mod kit_storage;
@@ -71,8 +71,6 @@ mod read_identity_tests;
 pub use store::Store;
 pub use store_error::StoreError;
 #[cfg(test)]
-mod admit_restoring_key_tests;
-#[cfg(test)]
 mod backend_error_tests;
 #[cfg(test)]
 mod bracket_error_tests;
@@ -101,7 +99,11 @@ mod kit_admission_tests;
 #[cfg(test)]
 mod kit_error_tests;
 #[cfg(test)]
+mod kit_key_refusal_tests;
+#[cfg(test)]
 mod kit_open_error_tests;
+#[cfg(test)]
+mod kit_refusal_fixtures;
 #[cfg(test)]
 mod kit_refused_foreign_file_tests;
 #[cfg(test)]
