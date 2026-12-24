@@ -13,6 +13,7 @@ use crate::database::base::kit_storage::kit_storage;
 use crate::database::base::require_layer_kind::require_layer_kind;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::index_state::LayerOrigin;
 use crate::database::search_counts::mark_search_counts_pending::mark_search_counts_pending;
 use crate::database::wal::storage_wal_bytes::storage_wal_bytes;
 use crate::database::wal::wal_heal_thread::WalHealThread;
@@ -42,9 +43,11 @@ impl Store {
                 expected: STORE_SCHEMA_VERSION,
             });
         }
-        if let Some(name) = (recorded > 0).then(|| IdentityName::of(path)).flatten() {
-            check_layer_name(storage.row_store().as_ref(), path, &name)?;
-        }
+        let record = if recorded > 0 {
+            check_layer_name(storage.row_store().as_ref(), path, IdentityName::of(path).as_ref())?
+        } else {
+            None
+        };
         require_layer_kind((recorded > 0).then_some(storage.row_store().as_ref()), path, overlay)?;
         storage
             .open(&store_schema())
@@ -68,6 +71,7 @@ impl Store {
             busy_timeout_secs,
             wal_heal: WalHealThread::idle(),
             layer: None,
+            origin: Mutex::new(LayerOrigin::recorded(record.as_ref(), None)),
         };
         if !overlay && recorded == 0 {
             mark_search_counts_pending(store.rows().as_ref())?;
