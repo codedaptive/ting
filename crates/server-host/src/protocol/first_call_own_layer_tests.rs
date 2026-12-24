@@ -34,7 +34,7 @@ impl ProjectBuilder for Fake {
 
 enum Want { Building, Over(usize), Missing }
 enum Calls { Nothing, Ensure, Read(bool) }
-enum Index { Nowhere, AtStart, AtRepo, Foreign }
+enum Index { Nowhere, AtStart, AtRepo, Foreign, OtherSqlite }
 enum Vcs { Outside, StartIsRoot, StartIsBelowRoot }
 
 struct Row {
@@ -70,6 +70,24 @@ fn foreign_file(root: &Path) {
     std::fs::write(path, b"not a sqlite database".repeat(20)).unwrap();
 }
 
+fn sqlite_with_an_unrelated_table(root: &Path) {
+    let runs: [(usize, &[u8]); 6] = [
+        (0x0, b"\x53\x51\x4c\x69\x74\x65\x20\x66\x6f\x72\x6d\x61\x74\x20\x33\x00\x02\x00\x01\x01\x0c\x40\x20\x20\x00\x00\x00\x01\x00\x00\x00\x02"),
+        (0x2b, b"\x01\x00\x00\x00\x04"),
+        (0x3b, b"\x01"),
+        (0x5f, b"\x01\x00\x2e\x99\xb0\x0d\x00\x00\x00\x01\x01\xbb\x00\x01\xbb"),
+        (0x1bb, b"\x37\x01\x06\x17\x1f\x1f\x01\x3ftableunrelatedunrelated\x02CREATE TABLE unrelated(x)"),
+        (0x200, b"\x0d\x00\x00\x00\x00\x01\xf4"),
+    ];
+    let mut bytes = vec![0u8; 1024];
+    for (offset, run) in runs {
+        bytes[offset..offset + run.len()].copy_from_slice(run);
+    }
+    let path = ::store::location::database_path_in(root, None);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, bytes).unwrap();
+}
+
 #[test]
 fn zit_first_call_own_layer_queues_on_a_call_and_reads_on_status() {
     use QueuePlace::*;
@@ -82,6 +100,7 @@ fn zit_first_call_own_layer_queues_on_a_call_and_reads_on_status() {
         Row { vcs: Vcs::Outside, ..row("plain folder", Want::Missing, Calls::Read(true)) },
         Row { index: Index::AtStart, ..row("0-byte index at start", Want::Building, Calls::Ensure) },
         Row { index: Index::Foreign, ..row("foreign file at start", Want::Missing, Calls::Read(true)) },
+        Row { index: Index::OtherSqlite, ..row("SQLite file with an unrelated table at start", Want::Building, Calls::Ensure) },
         Row { place: Some(Queued { jobs_ahead: 1, cold_builds_ahead: 0 }), ..row("queued at the checkout root", Want::Building, Calls::Read(true)) },
         Row { vcs: Vcs::Outside, place: Some(Queued { jobs_ahead: 0, cold_builds_ahead: 0 }), ..row("flat folder with a queued build", Want::Building, Calls::Read(true)) },
         Row { vcs: Vcs::Outside, ..status("flat folder status reads a running build", Some(Running), Want::Building, Calls::Read(false)) },
@@ -106,6 +125,7 @@ fn zit_first_call_own_layer_queues_on_a_call_and_reads_on_status() {
             Index::AtStart => empty_index(&start),
             Index::AtRepo => empty_index(&repo),
             Index::Foreign => foreign_file(&start),
+            Index::OtherSqlite => sqlite_with_an_unrelated_table(&start),
         }
         let fake = Arc::new(Fake {
             outcome: (row.outcome)(&start),
