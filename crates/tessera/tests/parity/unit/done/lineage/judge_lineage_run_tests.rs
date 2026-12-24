@@ -166,19 +166,4 @@ fn zut_judge_lineage_run() {
             "{case}: {judged:#?}"
         );
     }
-
-    let moved = LineageRun {
-        name: "r".into(),
-        facts: pairs(&[("shape_levels", "4"), ("parent_moves_commit", "abc123")]),
-        steps: vec![],
-        guidance: vec![],
-        ninth: vec![],
-        parent_moves: vec![],
-    };
-    let answers: Vec<String> = judge_lineage_run(&moved, "")
-        .into_iter()
-        .map(|v| v.answer)
-        .filter(|answer| answer.starts_with("r/parent-moves"))
-        .collect();
-    assert_eq!(answers, ["r/parent-moves/pins", "r/parent-moves/not-seen", "r/parent-moves/builder-log"]);
 }

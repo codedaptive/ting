@@ -12,7 +12,8 @@ fn graph_job_lines_sorts_job_lines() {
     let cold = "2026-12-24T03:00:05.000Z job start cold-build /var/run/levels/2-sub-zone";
     let root_graph = "2026-12-24T03:00:06.000Z job start build-root-graph /var/run/levels/2-sub-zone";
     let clean = "2026-12-24T03:00:07.000Z job start maintain-clean-up /var/run/levels/2-sub-zone";
-    let rows: [(&str, String, &str, (Vec<&str>, Vec<&str>, Vec<&str>)); 6] = [
+    let catch_up = "2026-12-24T03:00:08.000Z job start catch-up /var/run/levels/2-sub-zone";
+    let rows: [(&str, String, &str, (Vec<&str>, Vec<&str>, Vec<&str>)); 7] = [
         (
             "a prepare-graph start and its end",
             format!("{prepare}\n{prepare_end}\n"),
@@ -27,6 +28,12 @@ fn graph_job_lines_sorts_job_lines() {
         ),
         ("a watch-sync of the child", format!("{child}\n"), PARENT, (vec![], vec![], vec![child])),
         ("a cold-build of the parent", format!("{cold}\n"), PARENT, (vec![], vec![], vec![cold])),
+        (
+            "a catch-up of the parent",
+            format!("{catch_up}\n"),
+            PARENT,
+            (vec![], vec![], vec![catch_up]),
+        ),
         (
             "build-root-graph and maintain-clean-up",
             format!("{root_graph}\n{clean}\n"),
