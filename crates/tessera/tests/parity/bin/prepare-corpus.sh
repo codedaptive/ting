@@ -35,6 +35,7 @@ if [ ! -d "$dest/.git" ]; then
   if [ -n "$source_path" ] && git -C "$source_path" cat-file -e "$commit^{commit}" 2>/dev/null; then
     git clone --quiet --no-checkout ${isolate:+"$isolate"} "$source_path" "$dest"
   else
+    [ -n "$url" ] || { echo "prepare-corpus: $source_var lacks $commit and LARGE_CORPUS_URL is empty" >&2; exit 1; }
     git clone --quiet --no-checkout ${isolate:+"$isolate"} "$url" "$dest"
   fi
 fi
