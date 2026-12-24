@@ -33,7 +33,7 @@ for f in $(git -C "$repo" diff --name-only --diff-filter=M "$old" "$pin" -- '*.s
   symbol=$(pin_only "$f") && { file=$f; break; }
 done
 [ -n "$file" ] || { echo "branch-switch: no file differs between $old and $pin with a function only the pin has" >&2; exit 1; }
-fact pin "$pin"; fact old "$old"; fact file "$file"; fact symbol "$symbol"
+fact "$facts" pin "$pin"; fact "$facts" old "$old"; fact "$facts" file "$file"; fact "$facts" symbol "$symbol"
 capture "$1/index.txt" tool index "$repo" || { echo "branch-switch: index failed: $1/index.txt" >&2; exit 1; }
 
 git -C "$repo" checkout --quiet --detach "$old" || exit 1
