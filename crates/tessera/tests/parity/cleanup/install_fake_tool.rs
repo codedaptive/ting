@@ -14,8 +14,8 @@ pub fn install_fake_tool(root: &Path) {
         include_str!("fixtures/zone_stand_in.sh"),
     )
     .unwrap();
-    let make = root.join("jin-bin/make");
-    fs::create_dir_all(root.join("jin-bin")).unwrap();
+    let make = root.join("tool-bin/make");
+    fs::create_dir_all(root.join("tool-bin")).unwrap();
     fs::write(&make, include_str!("fixtures/fake_make.sh")).unwrap();
     fs::set_permissions(&make, fs::Permissions::from_mode(0o755)).unwrap();
 }
