@@ -5,6 +5,7 @@ use super::LineageRun;
 
 const FIRST_CALL_OWNER: &str = "server crates/server-host/src/protocol/cli_root.rs:127";
 const RECORDED_OWNER: &str = "recorded: the build finished before a status could be taken";
+const NO_BUILDING_OWNER: &str = "recorded: no building answer came before the level was ready";
 
 type Row = (&'static str, RuleOutcome, &'static str);
 
@@ -66,6 +67,7 @@ fn status_row(status: Option<&str>, broke: bool) -> Option<Row> {
             let exit = &value["taken exit ".len()..];
             (Fail(format!("building status exit {exit}, want 75: rule 39's building note")), FIRST_CALL_OWNER)
         }
+        Some("not taken: no building answer before ready") => (Pass, NO_BUILDING_OWNER),
         Some(value) if value.starts_with("not taken") => (Pass, RECORDED_OWNER),
         Some(value) => (Fail(format!("building status {value}")), FIRST_CALL_OWNER),
     };

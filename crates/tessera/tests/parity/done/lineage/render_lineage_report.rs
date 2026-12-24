@@ -73,6 +73,7 @@ fn first_call_cell(run: &LineageRun, n: usize) -> String {
     let status = match run.fact(&format!("status_building_{k}")) {
         "taken exit 75" => "status while building".to_string(),
         value if value.starts_with("taken exit ") => format!("status exit {}, want 75", &value["taken exit ".len()..]),
+        "not taken: no building answer before ready" => "no building answer before ready".to_string(),
         value if value.starts_with("not taken") => "no building status (build done first)".to_string(),
         _ => "no building status".to_string(),
     };

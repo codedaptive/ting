@@ -4,6 +4,7 @@ use crate::done::RuleOutcome::{self, Fail, Pass};
 
 const SERVER: &str = "server crates/server-host/src/protocol/cli_root.rs:127";
 const RECORDED: &str = "recorded: the build finished before a status could be taken";
+const NO_BUILDING: &str = "recorded: no building answer came before the level was ready";
 const JOB: &str = "2026-12-24T10:00:00Z job start index /w/run/levels/1-l1";
 
 #[test]
@@ -43,7 +44,7 @@ fn zut_judge_first_call() {
             vec![
                 ("r/first-call/level-1", Fail("first answer exit 0 without parityLineage1, want 75: rule 39's building note".into()), SERVER),
                 ("r/first-call/level-1/builder", Pass, SERVER),
-                ("r/first-call/level-1/building-status", Pass, RECORDED),
+                ("r/first-call/level-1/building-status", Pass, NO_BUILDING),
                 ("r/first-call/level-1/ready", Pass, SERVER),
             ],
         ),
