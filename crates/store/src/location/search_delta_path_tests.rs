@@ -12,6 +12,10 @@ fn search_delta_path_cases() {
             search_index_file_path(Path::new(".ccting/ccting.db")),
             ".ccting/ccting-search-delta.db",
         ),
+        (
+            search_index_file_path(Path::new(".index/ccting-own-3.db")),
+            ".index/ccting-own-3.search-delta.db",
+        ),
     ] {
         assert_eq!(search_delta_path(&search), Path::new(delta), "{}", search.display());
     }

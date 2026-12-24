@@ -13,6 +13,11 @@ fn search_base_path_cases() {
             4,
             ".ccting/ccting-search-base-4.db",
         ),
+        (
+            search_index_file_path(Path::new(".index/ccting-own-3.db")),
+            4,
+            ".index/ccting-own-3.search-base-4.db",
+        ),
     ] {
         assert_eq!(
             search_base_path(&search, generation),
