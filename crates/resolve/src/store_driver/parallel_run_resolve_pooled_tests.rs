@@ -38,6 +38,7 @@ fn resolve_pooled<'scope>(
     out.stats.total = before;
     let mut run = ParallelRun {
         store: &t.store,
+        files: None,
         ctx: &ctx,
         resolver: &resolver,
         options: ParallelResolve::default(),

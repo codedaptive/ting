@@ -1,37 +1,45 @@
 use std::ops::ControlFlow;
-use std::path::Path;
 use std::thread::Scope;
 use std::time::Duration;
 
+use super::drive_parallel_job::DriveParallelJob;
 use super::parallel_resolution::ParallelResolution;
-use super::parallel_resolve::ParallelResolve;
 use super::parallel_run::ParallelRun;
 use super::pool_start::PoolStart;
+use super::pool_up_front::pool_up_front;
 use super::resolver_pool::ResolverPool;
+use super::run_total::run_total;
 use super::StoreResolution;
 use crate::driver::ReferenceResolver;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::store_context::StoreContext;
-use ::store::Store;
 use ::store::StoreError;
 
-pub(crate) fn drive_parallel<'env, S>(
-    store: &Store,
-    root: &Path,
-    options: ParallelResolve,
-    batch_size: usize,
-    fan_out_from: usize,
+pub(super) fn drive_parallel<'env, S>(
+    job: DriveParallelJob<'_>,
     mut start: S,
     progress: &mut dyn FnMut(usize) -> ControlFlow<()>,
 ) -> Result<ParallelResolution, StoreError>
 where
     S: for<'scope> FnMut(&'scope Scope<'scope, 'env>, usize) -> Result<ResolverPool<'scope>, String>,
 {
+    let DriveParallelJob {
+        store,
+        root,
+        files,
+        options,
+        batch_size,
+        fan_out_from,
+    } = job;
     let _tests = ::store::FileReads::test_scope(store)?;
     let ctx = StoreContext::new(store, root);
     let imports = JsImportResolver::new();
     let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
-    let total = store.pending_references_count()?;
+    let total = run_total(
+        files,
+        |files| store.pending_references_in_files_count(files),
+        || store.pending_references_count(),
+    )?;
     let mut reported = 0;
     let mut report = |n: usize| {
         if n > reported {
@@ -45,6 +53,7 @@ where
         let mut start = |workers| start(scope, workers);
         let mut run = ParallelRun {
             store,
+            files,
             ctx: &ctx,
             resolver: &resolver,
             options,
@@ -59,7 +68,7 @@ where
             out: StoreResolution::default(),
             progress: &mut report,
         };
-        if options.workers >= 2 && total >= options.min_refs {
+        if pool_up_front(options, total, files) {
             run.start_pool(options.workers);
         }
         let interrupted = run.run_phase(false, batch_size)?.is_break()
