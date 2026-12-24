@@ -1,0 +1,92 @@
+use crate::done::RuleOutcome::{Fail, NotRun};
+use crate::done::{render_verdicts, RuleVerdict};
+
+use super::LineageRun;
+
+const PLAIN: &str = "Level 1 is the run's clone; every level above it is a full git worktree of that clone \
+    (`git worktree add`), its parent set with `git config branch.<branch>.ccvcslibParent` when attach is vcs-parent.";
+const SPARSE: &str = "Level 1 is the run's clone; every level above it is a git worktree of that clone with cone \
+    sparse-checkout (`git sparse-checkout set --cone`), the layout a ccwuji folder has, its parent set the same way \
+    (`git config branch.<branch>.ccvcslibParent` when attach is vcs-parent). Ting reads the sparse set through \
+    ccvcslib from `<git dir>/info/sparse-checkout`.";
+
+pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[RuleVerdict]) -> String {
+    let (mode, made) = match layout {
+        "plain" => ("plain Git", PLAIN),
+        "sparse" => ("sparse Wuji", SPARSE),
+        other => (other, ""),
+    };
+    let mut text = format!("# Lineage depth record: {mode}\n\n{made}\n");
+    let (mut shapes, mut run_verdicts) = (Vec::new(), Vec::new());
+    for run in runs.iter().filter(|run| run.fact("layout") == layout) {
+        let prefix = format!("{}/", run.name);
+        let own: Vec<RuleVerdict> = verdicts.iter().filter(|v| v.answer.starts_with(&prefix)).cloned().collect();
+        let verdict = run_verdict(&own);
+        text.push_str(&run_section(run));
+        text.push_str(&format!("\n```text\n{}```\n\nRun verdict: {verdict}\n", render_verdicts(16, &own)));
+        shapes.push(run.fact("shape"));
+        run_verdicts.push(verdict);
+    }
+    text.push_str(&format!("\n## Verdict\n\n{}\n", mode_verdict(layout, &shapes, &run_verdicts)));
+    text
+}
+
+fn run_section(run: &LineageRun) -> String {
+    let mut text = format!(
+        "\n## {}\n\nrun {} · corpus {} · shape {} · attach {}\n\n\
+         | level | branch | parent link | depth |\n|---|---|---|---|\n",
+        run.name,
+        run.fact("run_id"),
+        run.fact("corpus"),
+        run.fact("shape"),
+        run.fact("attach"),
+    );
+    let branches: Vec<&str> = run.fact("branches").split_whitespace().collect();
+    let refused = run.fact("depth_read") == "refused";
+    for n in 1..=run.fact("shape_levels").parse::<usize>().unwrap_or(0) {
+        let branch = branches.get(n - 1).copied().unwrap_or("not read");
+        let parent = match (n, run.fact(&format!("parent_level_{n}"))) {
+            (1, _) => "-",
+            (_, "") => "not read",
+            (_, got) => got,
+        };
+        let depth = match run.fact(&format!("depth_level_{n}")) {
+            "" if n > 8 && refused => "refused".to_owned(),
+            "" => "not read".to_owned(),
+            got => format!("{got} (shape {n})"),
+        };
+        text.push_str(&format!("| {n} | {branch} | {parent} | {depth} |\n"));
+    }
+    text
+}
+
+fn run_verdict(verdicts: &[RuleVerdict]) -> &'static str {
+    if verdicts.iter().any(|v| matches!(v.outcome, Fail(_))) {
+        return "FAIL";
+    }
+    if verdicts.iter().any(|v| matches!(&v.outcome, NotRun(why) if why.starts_with("NOT READY"))) {
+        return "NOT READY";
+    }
+    if verdicts.is_empty() || verdicts.iter().any(|v| matches!(v.outcome, NotRun(_))) {
+        return "NOT RUN";
+    }
+    "PASS"
+}
+
+fn mode_verdict(layout: &str, shapes: &[&str], run_verdicts: &[&str]) -> String {
+    if let Some(worst) = ["FAIL", "NOT READY"].into_iter().find(|v| run_verdicts.contains(v)) {
+        return worst.into();
+    }
+    let missing: Vec<String> = ["4", "8", "9"]
+        .into_iter()
+        .map(|n| format!("{layout}-{n}"))
+        .filter(|shape| !shapes.contains(&shape.as_str()))
+        .collect();
+    if !missing.is_empty() {
+        return format!("INCOMPLETE: no run of {}", missing.join(", "));
+    }
+    if run_verdicts.contains(&"NOT RUN") {
+        return "NOT RUN".into();
+    }
+    "PASS".into()
+}
