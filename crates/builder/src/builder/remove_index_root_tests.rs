@@ -122,7 +122,9 @@ mod integration {
                         let _fail = ::store::test_seams::fail_close_at(&database_path(&root));
                         let answer = remove_index_root(&shared, &key_root, None);
                         assert!(matches!(&answer, Err(WatchSyncError::Failed(m))
-                            if m.contains("could not close the index of")), "{name}: {answer:?}");
+                            if m.contains("could not close the index of")
+                                && m.contains(&key_root)
+                                && m.contains("test seam: Store::close fails")), "{name}: {answer:?}");
                         assert!(database_path(&root).exists(), "{name}: store removed");
                         assert_eq!(
                             read_writer_lock_in(&root, None, WRITER_LOCK_FILE).map(|w| w.pid),

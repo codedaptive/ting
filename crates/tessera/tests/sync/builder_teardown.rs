@@ -188,6 +188,32 @@ fn zit_matching_seed_is_released_deleted_and_unregistered() {
     });
 }
 
+#[cfg(unix)]
+#[test]
+fn zit_teardown_leaves_linked_index_target_unchanged() {
+    guarded(|| {
+        let f = Fixture::new("teardown-linked-index");
+        let nonce = f.index();
+        let rec = f.register(true, Some(nonce));
+        let index = f.root.join(DEFAULT_INDEX_DIR);
+        let target = f.tree.root.join("linked-index-target");
+        fs::rename(&index, &target).unwrap();
+        std::os::unix::fs::symlink(&target, &index).unwrap();
+        f.prune();
+        let snapshot = || {
+            let mut entries: Vec<_> = fs::read_dir(&target).unwrap().map(|entry| {
+                let entry = entry.unwrap();
+                (entry.file_name(), fs::read(entry.path()).unwrap())
+            }).collect();
+            entries.sort();
+            entries
+        };
+        let before = snapshot();
+        assert_eq!(tear_down_root(&f.state, &GitVcs::default(), &rec, &|_| Ok(())), Ok(true));
+        assert_eq!(snapshot(), before, "linked target entries or bytes changed");
+    });
+}
+
 #[test]
 fn zit_unseeded_index_is_left_when_unregistered() {
     guarded(|| {

@@ -647,6 +647,33 @@ macro_rules! foreign_remove_case {
 foreign_remove_case!(zit_remove_refuses_foreign_writer, "writer.pid");
 foreign_remove_case!(zit_remove_refuses_foreign_rebuild, "rebuild.pid");
 
+#[test]
+fn zit_remove_foreign_store_refuses_foreign_writer() {
+    let tree = temp_tree("builder-remove-foreign-store-writer");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    let folder = repo.join(DEFAULT_INDEX_DIR);
+    std::fs::create_dir_all(&folder).unwrap();
+    let bytes: Vec<u8> = (0..4096u32).map(|i| (i * 31 + 7) as u8).collect();
+    std::fs::write(folder.join("ccting.db"), bytes).unwrap();
+    let foreign = ForeignProcess::start();
+    foreign.lock(&folder, "writer.pid");
+    let snapshot = || {
+        let mut entries: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|entry| {
+            let entry = entry.unwrap();
+            (entry.file_name(), std::fs::read(entry.path()).unwrap())
+        }).collect();
+        entries.sort();
+        entries
+    };
+    let before = snapshot();
+    let guard = client(&tree.root.join("state"));
+    let answer = guard.client.as_ref().unwrap().remove_index(&repo.to_string_lossy());
+    assert!(matches!(&answer, Err(WatchSyncError::LockUnavailable(m))
+        if m.contains("Ting writer lock held by") && m.contains(&foreign.0.id().to_string())), "{answer:?}");
+    assert_eq!(snapshot(), before, "foreign store directory entries or bytes changed");
+}
+
 macro_rules! foreign_build_case {
     ($name:ident, $init:literal) => {
         #[test]
