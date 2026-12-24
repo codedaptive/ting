@@ -1,0 +1,148 @@
+// codechi:test zut
+use crate::done::lineage::{judge_parent_moves, LineageRun};
+use crate::done::RuleOutcome::{self, Fail, Pass};
+
+const PINS: &str = "{\"indexState\":[{\"folder\":\"/r/levels/3-request\",\"generation\":1},\
+    {\"folder\":\"lineage-sub-zone\",\"graph\":\"g2\"}]}\n--- exit 0 ---\n";
+const MOVED: &str = "{\"indexState\":[{\"folder\":\"/r/levels/3-request\",\"generation\":1},\
+    {\"folder\":\"lineage-sub-zone\",\"graph\":\"g3\"}]}\n--- exit 0 ---\n";
+const NO_GRAPH: &str = "{\"indexState\":[{\"folder\":\"/r/levels/3-request\",\"generation\":1},\
+    {\"folder\":\"lineage-sub-zone\"}]}\n--- exit 0 ---\n";
+const UNSEEN: &str = "{\"results\":[]}\n--- exit 0 ---\n";
+const SEEN: &str = "{\"results\":[{\"node\":{\"name\":\"parityLineageParentMoved\"}}]}\n--- exit 0 ---\n";
+const NO_RESULTS: &str = "{\"error\":\"not ready\"}\n--- exit 0 ---\n";
+const PREPARE: &str = "2026-12-24T10:00:00.000Z job start prepare-graph /s/graphs/x\n";
+const CHILD_SYNC: &str = "2026-12-24T10:00:01.000Z job start sync /r/levels/3-request";
+const PARENT_SYNC: &str = "2026-12-24T10:00:01.000Z job start sync /r/levels/2-sub-zone";
+const PINS_OWNER: &str = "tools crates/tool-support/src/index_state_json.rs:18";
+const MOVE_OWNER: &str = "sync crates/builder/src/builder/run_job.rs";
+const RECORDED: &str = "recorded: level k-1's own folder synced after its own HEAD moved (SPEC rule 79)";
+
+type Row = (&'static str, RuleOutcome, &'static str);
+
+fn recorded(shape: &'static str) -> Vec<(&'static str, &'static str)> {
+    vec![
+        ("shape_levels", shape),
+        ("parent_moves_commit", "abc123"),
+        ("parent_moves_symbol", "parityLineageParentMoved"),
+        ("parent_moves_parent", "/r/levels/2-sub-zone"),
+    ]
+}
+
+fn files(before: &str, after: &str, answer: &str, log: &str) -> Vec<(String, String)> {
+    [("answer.txt", answer), ("builder.log", log), ("pins-after.txt", after), ("pins-before.txt", before)]
+        .map(|(name, text)| (name.to_owned(), text.to_owned()))
+        .into()
+}
+
+fn rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome) -> Vec<Row> {
+    vec![
+        ("r/parent-moves/pins", pins, PINS_OWNER),
+        ("r/parent-moves/not-seen", seen, MOVE_OWNER),
+        ("r/parent-moves/builder-log", log, MOVE_OWNER),
+    ]
+}
+
+#[test]
+fn judge_parent_moves_rows() {
+    let clean = files(PINS, PINS, UNSEEN, PREPARE);
+    let mut parent_sync = rows(Pass, Pass, Pass);
+    parent_sync.push(("r/parent-moves/parent-sync", Pass, RECORDED));
+    let mut failed = Vec::new();
+    for (case, facts, moves, want) in [
+        ("shape 3 has no rows", recorded("3"), clean.clone(), vec![]),
+        (
+            "no record after a broke has no rows",
+            vec![("shape_levels", "4"), ("broke", "level_3: x")],
+            vec![],
+            vec![],
+        ),
+        (
+            "no record",
+            vec![("shape_levels", "4")],
+            vec![],
+            vec![("r/parent-moves", Fail("no parent-moves record".into()), MOVE_OWNER)],
+        ),
+        ("all pass", recorded("4"), clean, rows(Pass, Pass, Pass)),
+        (
+            "pins moved",
+            recorded("8"),
+            files(PINS, MOVED, UNSEEN, PREPARE),
+            rows(
+                Fail("pins moved: before generation 1, lineage-sub-zone graph g2 / after generation 1, lineage-sub-zone graph g3".into()),
+                Pass,
+                Pass,
+            ),
+        ),
+        (
+            "pins missing the graph field",
+            recorded("4"),
+            files(NO_GRAPH, PINS, UNSEEN, PREPARE),
+            rows(Fail("before: indexState entry 2 has no graph".into()), Pass, Pass),
+        ),
+        (
+            "level k sees the symbol",
+            recorded("9"),
+            files(PINS, PINS, SEEN, PREPARE),
+            rows(
+                Pass,
+                Fail("level k sees parityLineageParentMoved, a commit on its parent's branch".into()),
+                Pass,
+            ),
+        ),
+        (
+            "answer without results",
+            recorded("4"),
+            files(PINS, PINS, NO_RESULTS, PREPARE),
+            rows(Pass, Fail("answer has no results list".into()), Pass),
+        ),
+        (
+            "a sync job in level k's folder",
+            recorded("4"),
+            files(PINS, PINS, UNSEEN, &format!("{PREPARE}{CHILD_SYNC}\n")),
+            rows(
+                Pass,
+                Pass,
+                Fail(
+                    "folder job after the parent commit: 2026-12-24T10:00:01.000Z job start sync /r/levels/3-request"
+                        .into(),
+                ),
+            ),
+        ),
+        (
+            "no prepare-graph job",
+            recorded("4"),
+            files(PINS, PINS, UNSEEN, ""),
+            rows(Pass, Pass, Fail("0 prepare-graph jobs after the parent commit, want 1".into())),
+        ),
+        (
+            "level k-1 syncs its own folder",
+            recorded("4"),
+            files(PINS, PINS, UNSEEN, &format!("{PREPARE}{PARENT_SYNC}\n")),
+            parent_sync,
+        ),
+    ] {
+        let run = LineageRun {
+            name: "r".into(),
+            facts: facts.into_iter().map(|(key, value)| (key.into(), value.into())).collect(),
+            steps: vec![],
+            guidance: vec![],
+            ninth: vec![],
+            parent_moves: moves,
+        };
+        let got: Vec<(String, RuleOutcome, String)> = judge_parent_moves(&run)
+            .into_iter()
+            .map(|v| {
+                assert_eq!(v.rule, 11, "{case}");
+                assert_eq!(v.line, None, "{case}");
+                (v.answer, v.outcome, v.owner)
+            })
+            .collect();
+        let want: Vec<(String, RuleOutcome, String)> =
+            want.into_iter().map(|(answer, outcome, owner)| (answer.into(), outcome, owner.into())).collect();
+        if got != want {
+            failed.push(format!("{case}: got {got:#?}"));
+        }
+    }
+    assert!(failed.is_empty(), "{failed:#?}");
+}
