@@ -54,9 +54,10 @@ fn link_case(link: fn(&Path, &Path)) {
     fs::create_dir_all(&root).unwrap();
     fs::create_dir(&target).unwrap();
     link(&target, &index);
-    assert!(!remove_empty_index_dir_in(&DiskEntryRemoval, &root, Some("idx")).unwrap());
-    assert!(fs::symlink_metadata(&index).unwrap().file_type().is_symlink());
-    assert!(target.is_dir());
+    fs::write(target.join("keep"), b"outside").unwrap();
+    assert!(remove_empty_index_dir_in(&DiskEntryRemoval, &root, Some("idx")).unwrap());
+    assert!(fs::symlink_metadata(&index).is_err());
+    assert_eq!(fs::read(target.join("keep")).unwrap(), b"outside");
 }
 
 #[cfg(unix)]

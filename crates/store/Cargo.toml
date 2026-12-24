@@ -10,12 +10,10 @@ libc.workspace = true
 name-segments = { path = "../name-segments" }
 persistence-kit.workspace = true
 regex.workspace = true
+rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 shared = { path = "../shared" }
-
-[dev-dependencies]
-rusqlite.workspace = true
 
 [features]
 test-support = []

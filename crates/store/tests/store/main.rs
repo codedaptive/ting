@@ -7,6 +7,7 @@ mod find_indexed_subproject_roots_in;
 mod index_folder_git_status;
 mod index_plans;
 mod index_state;
+mod is_foreign_store_file;
 mod kit_contract;
 mod layered_hidden_totals;
 mod layered_pending_count;

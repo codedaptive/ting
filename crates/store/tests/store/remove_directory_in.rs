@@ -16,9 +16,6 @@ fn remove_directory_in_cases() {
     use KeptReason::{EditedGitignore, Foreign, KeyHeld, Lock};
     let mut invalid_header = b"SQLite format 3\0".to_vec();
     invalid_header.extend([0u8; 100]);
-    let mut valid_store = b"SQLite format 3\0".to_vec();
-    valid_store.extend([0x10, 0, 1, 1, 0, 64, 32, 32]);
-    valid_store.resize(4096, 0);
     let keyless_bytes = keyless_bytes();
     let journal = journal_lookalike();
     for (label, expected, exists) in [
@@ -32,6 +29,8 @@ fn remove_directory_in_cases() {
         ("rebuild-foreign", vec![("db.key", KeyHeld), ("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-journal", Foreign)], true),
         ("held", vec![("ccting.db", Foreign), ("db.key", KeyHeld)], true),
         ("not-sqlite", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
+        ("plain-v0", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
+        ("plain-v7", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
         ("keyless", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign)], true),
         ("keyed-journal", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
         ("keyed-wal", vec![("ccting.db", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
@@ -66,7 +65,19 @@ fn remove_directory_in_cases() {
                         fs::write(index.join(name), b"ting").unwrap();
                     }
                     fs::write(index.join(".gitignore"), GITIGNORE_CONTENT).unwrap();
-                    fs::write(index.join("ccting.db"), &valid_store).unwrap();
+                    for name in ["ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal", "db.key"] {
+                        fs::remove_file(index.join(name)).unwrap();
+                    }
+                    store::Store::open_writer(&index.join("ccting.db")).unwrap().close().unwrap();
+                    rusqlite::Connection::open(index.join("ccting.db")).unwrap().execute_batch("PRAGMA wal_checkpoint(TRUNCATE);").unwrap();
+                    for name in ["ccting.db-wal", "ccting.db-shm"] {
+                        let path = index.join(name);
+                        if path.exists() { fs::remove_file(path).unwrap(); }
+                    }
+                    for name in ["ccting.db-wal", "ccting.db-shm", "ccting.db-journal"] {
+                        fs::write(index.join(name), b"ting").unwrap();
+                    }
+                    if !index.join("db.key").exists() { fs::write(index.join("db.key"), b"ting").unwrap(); }
                 }
                 "not-sqlite" | "keyless" | "keyed-journal" | "keyed-wal" => {
                     let bytes = if label == "not-sqlite" { &invalid_header } else { &keyless_bytes };
@@ -75,6 +86,14 @@ fn remove_directory_in_cases() {
                     fs::write(index.join("ccting-search.db"), b"side").unwrap();
                     if label != "keyed-journal" { fs::write(index.join("ccting.db-wal"), b"side").unwrap(); }
                     if label != "keyless" { fs::write(index.join("db.key"), b"key").unwrap(); }
+                }
+                "plain-v0" | "plain-v7" => {
+                    let connection = rusqlite::Connection::open(index.join("ccting.db")).unwrap();
+                    connection.execute_batch("CREATE TABLE t(x); INSERT INTO t VALUES (1);").unwrap();
+                    if label == "plain-v7" { connection.execute_batch("PRAGMA user_version = 7;").unwrap(); }
+                    drop(connection);
+                    fs::write(index.join("ccting.db-journal"), b"j").unwrap();
+                    fs::write(index.join("db.key"), b"key").unwrap();
                 }
                 "empty-store" => {
                     fs::write(index.join("ccting.db"), b"").unwrap();
@@ -131,6 +150,15 @@ fn remove_directory_in_cases() {
                 _ => {}
             }
         }
+        let snapshot = || {
+            let mut files: Vec<_> = fs::read_dir(&index).unwrap().map(|entry| {
+                let entry = entry.unwrap();
+                (entry.file_name(), fs::read(entry.path()).unwrap())
+            }).collect();
+            files.sort_by(|a, b| a.0.cmp(&b.0));
+            files
+        };
+        let before = matches!(label, "plain-v0" | "plain-v7").then(&snapshot);
         let expected_paths: Vec<_> = expected.iter().map(|(name, _)| index.join(name)).collect();
         let kept = expected.into_iter().map(|(name, reason)| KeptEntry {
             path: if name.is_empty() { index.clone() } else { index.join(name) }, reason,
@@ -149,6 +177,7 @@ fn remove_directory_in_cases() {
                 assert!(!index.join("db.key").exists());
                 assert!(!index.join("ccting.db").exists());
             }
+            "plain-v0" | "plain-v7" => assert_eq!(Some(snapshot()), before, "{label}: folder names and bytes"),
             "rebuild-stray" => {
                 assert!(index.join("rebuild").is_dir());
                 assert_eq!(fs::read(index.join("rebuild/stray.txt")).unwrap(), b"stray");
