@@ -4,6 +4,7 @@ mod expected_difference_tests;
 mod index_state_layers_tests;
 mod judge_broke_tests;
 mod judge_depth_tests;
+mod judge_first_call_tests;
 mod judge_guidance_tests;
 mod judge_lineage_run_tests;
 mod judge_ninth_tests;
