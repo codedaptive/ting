@@ -4,7 +4,9 @@ use std::path::Path;
 use super::foreign_stores::ForeignStores;
 use super::planned_entry::PlannedEntry;
 use super::whole_listing::whole_listing;
-use super::{rebuild_entry_of, KeptEntry, KeptReason, RemovalFailure, RemovalReport, TingEntry};
+use super::{
+    rebuild_entry_of, ting_entry_of, KeptEntry, KeptReason, RemovalFailure, RemovalReport, TingEntry,
+};
 
 pub(super) fn plan_rebuild_entries(
     folder: &Path,
@@ -17,12 +19,12 @@ pub(super) fn plan_rebuild_entries(
     for (entry, file_type) in whole_listing(folder)? {
         let path = entry.path();
         let name = entry.file_name();
-        match rebuild_entry_of(&name) {
+        match ting_entry_of(&name).filter(|_| rebuild_entry_of(&name)) {
             _ if foreign.own(&name) => report.kept.push(KeptEntry { path, reason: KeptReason::Foreign }),
-            true if file_type.is_symlink() || file_type.is_file() => {
-                planned.push(PlannedEntry { kind: TingEntry::File, path, file_type });
+            Some(kind) if file_type.is_symlink() || file_type.is_file() => {
+                planned.push(PlannedEntry { kind, path, file_type });
             }
-            false if file_type.is_symlink() => report.kept.push(KeptEntry { path, reason: KeptReason::Link }),
+            None if file_type.is_symlink() => report.kept.push(KeptEntry { path, reason: KeptReason::Link }),
             _ => report.kept.push(KeptEntry { path, reason: KeptReason::Foreign }),
         }
     }

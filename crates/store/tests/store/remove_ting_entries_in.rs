@@ -38,7 +38,6 @@ fn remove_ting_entries_in() {
         ("ting-entries", "ting", &[], false),
         ("empty-store", "empty-store", &[], false),
         ("foreign-store", "foreign-store", &[("ccting.db", Foreign), ("ccting.db-shm", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
-        ("foreign_store_set_is_left_as_found", "foreign-journal", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
         ("keyed-journal", "keyed-journal", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
         ("keyed-wal", "keyed-wal", &[("ccting.db", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
         ("keyed-bare", "keyed-bare", &[("ccting.db", Foreign), ("db.key", Foreign)], true),
@@ -102,7 +101,7 @@ fn remove_ting_entries_in() {
                         fs::write(index.join(name), b"contents").unwrap();
                     }
                 }
-                "foreign-journal" | "keyed-journal" | "keyed-wal" | "keyed-bare" | "keyless-sidecars" | "invalid-header-sidecars" => {
+                "keyed-journal" | "keyed-wal" | "keyed-bare" | "keyless-sidecars" | "invalid-header-sidecars" => {
                     let bytes = if setup == "invalid-header-sidecars" {
                         let mut bytes = b"SQLite format 3\0".to_vec();
                         bytes.extend([0; 100]);
@@ -111,7 +110,7 @@ fn remove_ting_entries_in() {
                         vec![b'x'; 4096]
                     };
                     fs::write(index.join("ccting.db"), bytes).unwrap();
-                    if matches!(setup, "foreign-journal" | "keyed-journal" | "keyless-sidecars" | "invalid-header-sidecars") {
+                    if matches!(setup, "keyed-journal" | "keyless-sidecars" | "invalid-header-sidecars") {
                         let mut journal = vec![0; 512];
                         journal[..8].copy_from_slice(&[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7]);
                         fs::write(index.join("ccting.db-journal"), journal).unwrap();
@@ -215,12 +214,12 @@ fn remove_ting_entries_in() {
                 }
                 assert!(!index.join("ccting-search.db").exists(), "{label}");
             }
-            "foreign-journal" | "keyed-journal" | "keyed-wal" | "keyed-bare" | "keyless-sidecars" | "invalid-header-sidecars" => {
+            "keyed-journal" | "keyed-wal" | "keyed-bare" | "keyless-sidecars" | "invalid-header-sidecars" => {
                 let mut names: Vec<_> = fs::read_dir(&index).unwrap()
                     .map(|entry| entry.unwrap().file_name().into_string().unwrap()).collect();
                 names.sort();
                 let expected_names: &[&str] = match setup {
-                    "foreign-journal" | "keyed-journal" => &["ccting.db", "ccting.db-journal", "db.key"],
+                    "keyed-journal" => &["ccting.db", "ccting.db-journal", "db.key"],
                     "keyed-wal" => &["ccting.db", "ccting.db-wal", "db.key"],
                     "keyed-bare" => &["ccting.db", "db.key"],
                     "keyless-sidecars" => &["ccting.db", "ccting.db-journal", "ccting.db-wal"],
@@ -235,7 +234,7 @@ fn remove_ting_entries_in() {
                 } else {
                     assert_eq!(bytes, vec![b'x'; 4096], "{label}");
                 }
-                if matches!(setup, "foreign-journal" | "keyed-journal" | "keyless-sidecars" | "invalid-header-sidecars") {
+                if matches!(setup, "keyed-journal" | "keyless-sidecars" | "invalid-header-sidecars") {
                     let journal = fs::read(index.join("ccting.db-journal")).unwrap();
                     assert_eq!(&journal[..8], &[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7], "{label}");
                     assert_eq!(&journal[8..], &[0; 504], "{label}");
@@ -352,30 +351,65 @@ fn a_failure_in_the_middle_stops_the_removal() {
         }
     }
 
-    let dir = TempDir::new("remove-failure");
+    let cases: [(&str, &str, &[&str]); 2] = [
+        ("remove-failure", "", &["ccting.db", "ccting.db-wal", "db.key"]),
+        ("rebuild-remove-failure", "rebuild", &["db.key", "rebuild", "rebuild/ccting.db", "rebuild/ccting.db-wal"]),
+    ];
+    for (label, folder, not_removed) in cases {
+        let dir = TempDir::new(label);
+        let root = dir.join("project");
+        let index = root.join("idx");
+        let stores = index.join(folder);
+        fs::create_dir_all(&stores).unwrap();
+        for path in [stores.join("ccting-search.db"), stores.join("ccting.db-wal"), index.join("db.key")] {
+            fs::write(path, b"contents").unwrap();
+        }
+        fs::write(stores.join("ccting.db"), b"").unwrap();
+        let report = remove(&FailOn(stores.join("ccting.db-wal")), &root, Some("idx"));
+        assert_eq!(report.failure, Some(RemovalFailure {
+            path: stores.join("ccting.db-wal"), kind: std::io::ErrorKind::PermissionDenied,
+            message: "injected".into(),
+        }), "{label}");
+        assert!(report.kept.is_empty(), "{label}");
+        assert!(report.unlinked.is_empty(), "{label}");
+        let wanted: Vec<_> = not_removed.iter().map(|name| index.join(name)).collect();
+        assert_eq!(report.not_removed, wanted, "{label}");
+        assert!(!stores.join("ccting-search.db").exists(), "{label}");
+        for path in [stores.join("ccting.db-wal"), index.join("db.key")] {
+            assert_eq!(fs::read(&path).unwrap(), b"contents", "{label}: {}", path.display());
+        }
+        assert_eq!(fs::read(stores.join("ccting.db")).unwrap(), b"", "{label}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn unreadable_store_file_is_kept() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = TempDir::new("remove-unreadable-store");
     let root = dir.join("project");
     let index = root.join("idx");
-    std::fs::create_dir_all(&index).unwrap();
-    for name in ["ccting-search.db", "ccting.db-wal", "db.key"] {
-        fs::write(index.join(name), b"contents").unwrap();
+    let file = index.join("ccting.db");
+    fs::create_dir_all(&index).unwrap();
+    fs::write(&file, vec![b'x'; 4096]).unwrap();
+    fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read(&file).is_ok() {
+        eprintln!("permission scenario skipped: this process can read a mode 0000 file");
+        return;
     }
-    fs::write(index.join("ccting.db"), b"").unwrap();
-    let report = remove(&FailOn(index.join("ccting.db-wal")), &root, Some("idx"));
-    assert_eq!(report.failure, Some(RemovalFailure {
-        path: index.join("ccting.db-wal"), kind: std::io::ErrorKind::PermissionDenied,
-        message: "injected".into(),
-    }));
-    assert!(report.kept.is_empty());
-    assert!(report.unlinked.is_empty());
-    assert_eq!(report.not_removed, [
-        index.join("ccting.db"), index.join("ccting.db-wal"), index.join("db.key"),
+    let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+    assert_eq!(report.kept, [
+        KeptEntry { path: file.clone(), reason: KeptReason::Foreign },
+        KeptEntry { path: index.join("db.key"), reason: KeptReason::Foreign },
     ]);
-    assert!(index.is_dir());
-    assert!(!index.join("ccting-search.db").exists());
-    for name in ["ccting.db-wal", "db.key"] {
-        assert_eq!(fs::read(index.join(name)).unwrap(), b"contents", "{name}");
-    }
-    assert_eq!(fs::read(index.join("ccting.db")).unwrap(), b"");
+    assert!(report.unlinked.is_empty());
+    assert!(report.not_removed.is_empty());
+    assert_eq!(report.failure, None);
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
+    assert_eq!(fs::read(&file).unwrap(), vec![b'x'; 4096]);
+    assert_eq!(fs::read(index.join("db.key")).unwrap(), [b'k'; 32]);
 }
 
 fn check_ting_named_links(link_file: fn(&Path, &Path), link_dir: fn(&Path, &Path)) {
