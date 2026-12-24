@@ -4,11 +4,11 @@ use std::hash::Hash;
 use persistence_kit::RowStore;
 
 use super::layered_store::LayeredStore;
+use super::node_pairs_in::node_pairs_in;
 use super::overlay_node_pairs::overlay_node_pairs;
 use super::overlay_overrides::overlay_overrides;
 use super::override_cause_text::OverrideCauseText;
 use crate::database::query::query_mapped::query_mapped;
-use crate::database::query::text_in_chunks::text_in_chunks;
 use crate::layer_file::{
     EdgeOverride, HeldPath, LayerBelow, LayerFileReads, LayerHides, LayerIdentity, NodePair,
     OverrideCause, ReferenceOverride,
@@ -58,11 +58,11 @@ impl LayerFileReads for LayeredStore {
     }
 
     fn pairs_of_layer_nodes(&self, layer_node_ids: &[&str]) -> Result<Vec<NodePair>, StoreError> {
-        pairs(self.overlay.rows().as_ref(), "layer_node_id", layer_node_ids)
+        node_pairs_in(self.overlay.rows().as_ref(), "layer_node_id", layer_node_ids)
     }
 
     fn pairs_of_base_nodes(&self, base_node_ids: &[&str]) -> Result<Vec<NodePair>, StoreError> {
-        pairs(self.overlay.rows().as_ref(), "base_node_id", base_node_ids)
+        node_pairs_in(self.overlay.rows().as_ref(), "base_node_id", base_node_ids)
     }
 
     fn edge_overrides(&self) -> Result<Vec<EdgeOverride>, StoreError> {
@@ -87,16 +87,6 @@ impl LayerFileReads for LayeredStore {
             hidden_references: references.into_iter().collect(),
         })
     }
-}
-
-fn pairs(rows: &dyn RowStore, column: &str, ids: &[&str]) -> Result<Vec<NodePair>, StoreError> {
-    let mut pairs = Vec::new();
-    for predicate in text_in_chunks("layer_node_pairs", column, ids) {
-        pairs.extend(query_mapped(rows, "layer_node_pairs", Some(&predicate), &[], None, |row| {
-            Ok(NodePair { layer_node_id: text(row, "layer_node_id")?, base_node_id: text(row, "base_node_id")? })
-        })?);
-    }
-    Ok(pairs)
 }
 
 fn overrides<K: Eq + Hash, T>(
