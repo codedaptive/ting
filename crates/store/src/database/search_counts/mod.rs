@@ -23,6 +23,7 @@ pub(super) mod store_prefix_document_counts;
 pub(super) mod store_search_totals;
 pub(super) mod store_term_document_counts;
 mod store_write_layer_search_totals;
+mod store_write_layer_search_totals_on;
 pub(super) mod write_node_search_counts;
 pub use layer_search_totals::LayerSearchTotals;
 pub use node_search_tokens::node_search_tokens;
