@@ -1,6 +1,6 @@
 ask() {
   stage="$1/$2"
-  fact "edited $stage" "$5"
+  fact "$facts" "edited $stage" "$5"
   tool sync "$expected" >/dev/null || broke 'expected sync'
   queries "$3" "$4" "$5"
   stage=$stage-fresh
