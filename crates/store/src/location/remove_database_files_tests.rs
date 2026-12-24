@@ -7,11 +7,11 @@ use crate::test_dir::TestDir;
 #[test]
 fn removes_the_database_and_its_sidecars() {
     let dir = TestDir::new("remove-all");
-    for name in ["ccting.db", "ccting.db-wal", "ccting.db-shm"] {
+    for name in ["ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal"] {
         std::fs::write(dir.join(name), b"x").expect("write");
     }
     remove_database_files(&dir.join("ccting.db")).expect("remove");
-    for name in ["ccting.db", "ccting.db-wal", "ccting.db-shm"] {
+    for name in ["ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal"] {
         assert!(!dir.join(name).exists(), "{name} is still there");
     }
 }
