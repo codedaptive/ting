@@ -124,6 +124,9 @@ fn mode_verdict(layout: &str, shapes: &[(&str, &str)], run_verdicts: &[&str]) ->
         return format!("INCOMPLETE: no {layout} run");
     }
     let mut corpora: Vec<&str> = Vec::new();
+    if shapes.iter().any(|&(corpus, _)| corpus != "moot" && corpus != "ting") {
+        corpora.extend(["moot", "ting"]);
+    }
     for &(corpus, _) in shapes {
         if !corpora.contains(&corpus) {
             corpora.push(corpus);
