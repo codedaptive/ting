@@ -75,6 +75,9 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             stopped_ms: None,
             stop: None,
         });
+        if matches!(job.kind, JobKind::Seed | JobKind::ColdBuild) {
+            state.layer_failures.remove(&HoldKey { root: job.root.clone(), folder: job.folder.clone() });
+        }
         drop(state);
         push_queue_places(&shared);
         shared.job_line(&JobEvent::Start { kind: job.kind, root: job.root.clone() });
