@@ -50,6 +50,7 @@ mod valid_records_by_root;
 mod with_record_lock;
 mod write_record;
 pub use copy_in_applies::copy_in_applies;
+pub(crate) use is_absent::is_absent;
 pub use is_stale_record_lock::is_stale_record_lock;
 pub use judge_root::judge_root;
 pub use layer_path::layer_path;

@@ -15,7 +15,7 @@ pub(super) fn catch_up_start(shared: &ServiceShared, root: &str, folder: Option<
         return Err(WatchSyncError::Failed("the index builder is stopping".into()));
     }
     match SyncHold::of(state.holds.get(&key), state.stopping) {
-        SyncHold::Sync { .. } => {
+        SyncHold::Sync => {
             queue_catch_up(&mut state, &key)?;
         }
         SyncHold::Wait => return Ok(()),

@@ -49,12 +49,11 @@ mod unit {
         assert_eq!(SyncHold::of(Some(&hold), false), SyncHold::Wait);
     }
 
-    // A held root syncs with its own generation even during stop.
     #[test]
-    fn s139_held_syncs_with_generation() {
+    fn s139_held_syncs_during_stop() {
         let mut hold = Hold::opening(17);
         hold.phase = HoldPhase::Held;
-        assert_eq!(SyncHold::of(Some(&hold), true), SyncHold::Sync { generation: 17 });
+        assert_eq!(SyncHold::of(Some(&hold), true), SyncHold::Sync);
     }
 }
 

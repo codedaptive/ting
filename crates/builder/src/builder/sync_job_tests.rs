@@ -124,7 +124,7 @@ mod integration {
         shared.lock().holds.get_mut(&default_key(&key)).unwrap().closed = true;
         assert_eq!(
             sync_job(&shared, &job(JobKind::Sync, &key, &[])),
-            Err(WatchSyncError::Failed(format!("{key} was released by the index builder")))
+            Err(WatchSyncError::NotHeld(format!("{key} is not held by the index builder")))
         );
     }
 

@@ -14,7 +14,7 @@ use crate::QueuedJob;
 use ::index::overlay::OverlayCurrency;
 
 fn held(state: &ServiceState, key: &HoldKey) -> bool {
-    !state.stopping && matches!(SyncHold::of(state.holds.get(key), state.stopping), SyncHold::Sync { .. })
+    !state.stopping && matches!(SyncHold::of(state.holds.get(key), state.stopping), SyncHold::Sync)
 }
 
 pub(super) fn catch_up_layers_after(shared: &ServiceShared, job: &QueuedJob) {

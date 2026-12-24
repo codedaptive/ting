@@ -28,7 +28,7 @@ fn a_sync_of_a_root_not_held_is_refused_and_an_open_of_one_does_nothing() {
     let job = |kind| QueuedJob { id: "x".into(), kind, root: "/r".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 };
     assert_eq!(
         run_job(&shared, &job(JobKind::Sync)),
-        Err(WatchSyncError::Failed("/r was released by the index builder".into()))
+        Err(WatchSyncError::NotHeld("/r is not held by the index builder".into()))
     );
     assert_eq!(run_job(&shared, &job(JobKind::Open)), Ok(None));
 }

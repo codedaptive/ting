@@ -43,8 +43,8 @@ pub(super) fn sync_job(
         hold.and_then(|hold| Some((hold.store.clone()?, hold.generation)))
     };
     let Some((store, generation)) = held else {
-        return Err(WatchSyncError::Failed(format!(
-            "{} was released by the index builder",
+        return Err(WatchSyncError::NotHeld(format!(
+            "{} is not held by the index builder",
             job.root
         )));
     };

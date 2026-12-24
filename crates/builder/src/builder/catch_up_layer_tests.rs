@@ -16,6 +16,7 @@ use super::CatchUpOutcome;
 use crate::{BuilderQueue, JobKind, QueueClock};
 use ::watch_sync::WatchSyncError;
 use super::builder_test_support::default_key;
+use ::repo_state::git::temp_dir;
 
 mod integration {
     use super::*;
@@ -35,16 +36,19 @@ mod integration {
         Closed,
     }
 
-    fn contended_catch_up(case: RetryCase) -> Result<CatchUpOutcome, WatchSyncError> {
+    fn contended_catch_up(case: RetryCase) -> (String, Result<CatchUpOutcome, WatchSyncError>) {
+        let dir = temp_dir("catch-up-retry-follow-root");
+        let root = dir.to_string_lossy().into_owned();
         let recorded = recorded("catch-up-retry-follow", LONG);
         let clock = Arc::new(TestClock(AtomicU64::new(1_000)));
         let queue = BuilderQueue::open(&recorded.options.state_dir, clock.clone()).unwrap();
         let shared = Arc::new(ServiceShared::new(recorded.options.clone(), ServiceState::new(queue)));
-        let key = root_key(Path::new("/r"));
+        let key = root_key(Path::new(&root));
         shared.lock().holds.insert(default_key(&key), Hold { phase: HoldPhase::Held, owner: true, ..Hold::opening(1) });
+        let waiter_root = root.clone();
         let waiter_shared = shared.clone();
         let timeout = if matches!(case, RetryCase::ClaimFailed) { Duration::from_millis(300) } else { LONG };
-        let waiter = std::thread::spawn(move || catch_up_layer(&waiter_shared, "/r", timeout, None));
+        let waiter = std::thread::spawn(move || catch_up_layer(&waiter_shared, &waiter_root, timeout, None));
         let deadline = Instant::now() + LIMIT;
         let mut state = shared.lock();
         loop {
@@ -69,24 +73,26 @@ mod integration {
         }
         drop(state);
         shared.notify();
-        waiter.join().unwrap()
+        let outcome = waiter.join().unwrap();
+        (root, outcome)
     }
 
     #[test]
     fn retry_finished_before_the_waiter_follows_it_answers_caught_up() {
-        assert_eq!(contended_catch_up(RetryCase::Finished), Ok(CatchUpOutcome::CaughtUp));
+        assert_eq!(contended_catch_up(RetryCase::Finished).1, Ok(CatchUpOutcome::CaughtUp));
     }
 
     #[test]
     fn retry_with_failed_claim_is_followed_to_the_deadline() {
-        assert_eq!(contended_catch_up(RetryCase::ClaimFailed), Ok(CatchUpOutcome::TimedOut));
+        assert_eq!(contended_catch_up(RetryCase::ClaimFailed).1, Ok(CatchUpOutcome::TimedOut));
     }
 
     #[test]
     fn contended_catch_up_without_a_retry_answers_failed() {
+        let (root, outcome) = contended_catch_up(RetryCase::Closed);
         assert_eq!(
-            contended_catch_up(RetryCase::Closed),
-            Err(WatchSyncError::Failed("the catch-up of /r met another writer's lock and was not retried".into()))
+            outcome,
+            Err(WatchSyncError::Failed(format!("the catch-up of {root} met another writer's lock and was not retried")))
         );
     }
 }

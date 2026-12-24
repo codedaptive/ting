@@ -16,6 +16,7 @@ mod await_job;
 mod await_job_until;
 mod await_explicit_build;
 mod await_layer_open;
+mod await_sync_work;
 mod await_work_under_way;
 mod catch_job_panic;
 mod panic_message;
@@ -311,6 +312,7 @@ mod sync_job;
 mod sync_paths_root;
 mod sync_reply;
 mod sync_root;
+mod sync_work_queued;
 mod wait_for_opening;
 mod opens_hold;
 #[cfg(test)]

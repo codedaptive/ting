@@ -43,9 +43,11 @@ fn queue_layer_build_requests_one_open_unless_stopping() {
 fn queue_layer_build_counts_a_catch_up_or_sync_on_a_live_owned_hold() {
     let base = temp_dir("layer-base");
     for (name, kind, owner, cancelled, failed, opens, owed) in [
-        ("catch-up on an owned hold", JobKind::CatchUp, Some(true), false, false, 0, false),
-        ("sync on an owned hold", JobKind::Sync, Some(true), false, false, 0, false),
-        ("watch sync on an owned hold", JobKind::WatchSync, Some(true), false, false, 0, false),
+        ("catch-up on an owned hold", JobKind::CatchUp, Some(true), false, false, 0, true),
+        ("catch-up on an opening owned hold", JobKind::CatchUp, Some(true), false, false, 0, true),
+        ("sync on an owned hold", JobKind::Sync, Some(true), false, false, 0, true),
+        ("watch sync on an owned hold", JobKind::WatchSync, Some(true), false, false, 0, true),
+        ("running catch-up on an owned hold", JobKind::CatchUp, Some(true), false, false, 1, true),
         ("catch-up with no hold", JobKind::CatchUp, None, false, false, 1, false),
         ("catch-up on an unowned hold", JobKind::CatchUp, Some(false), false, false, 1, true),
         ("cancelled catch-up on an owned hold", JobKind::CatchUp, Some(true), true, false, 1, true),
@@ -63,7 +65,7 @@ fn queue_layer_build_counts_a_catch_up_or_sync_on_a_live_owned_hold() {
         let mut state = shared.lock();
         if let Some(owner) = owner {
             let mut hold = Hold::opening(1);
-            hold.phase = HoldPhase::Held;
+            hold.phase = if name == "catch-up on an opening owned hold" { HoldPhase::Opening } else { HoldPhase::Held };
             hold.owner = owner;
             state.holds.insert(key.clone(), hold);
         }
@@ -72,6 +74,9 @@ fn queue_layer_build_counts_a_catch_up_or_sync_on_a_live_owned_hold() {
         }
         let paths = if kind == JobKind::WatchSync { vec!["a.rs".to_string()] } else { Vec::new() };
         let id = state.queue.enqueue(kind, &key.root, None, &paths).unwrap();
+        if name == "running catch-up on an owned hold" {
+            assert_eq!(state.queue.lease_next().unwrap().id, id);
+        }
         state.cancellations.insert(id, Arc::new(AtomicBool::new(cancelled)));
         drop(state);
         assert!(queue_layer_build(&shared, &root, &key), "{name}");

@@ -16,12 +16,10 @@ pub(super) fn queue_layer_build(shared: &ServiceShared, root: &Path, key: &HoldK
     if settled && !state.layer_failures.contains_key(key) {
         return false;
     }
-    let owned = !state.layer_failures.contains_key(key)
-        && state.holds.get(key).is_some_and(|hold| !hold.closed && hold.owner);
-    let queued = state.queue.find_queued(|job| {
-        !state.cancelled(&job.id)
-            && (builds_layer(job, key, &state) || owned && catches_up(job, key))
-    }).is_some();
+    let queued = state
+        .queue
+        .find_queued(|job| !state.cancelled(&job.id) && builds_layer(job, key, &state))
+        .is_some();
     if !queued {
         let requested = request_layer_build(&mut state, key);
         drop(state);
@@ -36,10 +34,4 @@ pub(super) fn queue_layer_build(shared: &ServiceShared, root: &Path, key: &HoldK
 fn builds_layer(job: &QueuedJob, key: &HoldKey, state: &ServiceState) -> bool {
     super::opens_hold::opens_hold(job, key)
         && (job.kind != JobKind::Open || state.holds.get(key).is_some_and(|hold| !hold.closed))
-}
-
-fn catches_up(job: &QueuedJob, key: &HoldKey) -> bool {
-    job.root == key.root
-        && job.folder == key.folder
-        && matches!(job.kind, JobKind::CatchUp | JobKind::Sync | JobKind::WatchSync)
 }

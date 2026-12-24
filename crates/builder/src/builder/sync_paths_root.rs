@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use super::await_job::await_job;
+use super::await_sync_work::await_sync_work;
 use super::guard_paths::guard_paths;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
@@ -19,9 +19,9 @@ pub(super) fn sync_paths_root(
     let key = HoldKey::of(Path::new(root), folder);
     let mut state = shared.lock();
     let mut checked_generation = None;
-    let generation = loop {
+    loop {
         match SyncHold::of(state.holds.get(&key), state.stopping) {
-            SyncHold::Sync { generation } => break generation,
+            SyncHold::Sync => break,
             SyncHold::Foreign => {
                 return Err(WatchSyncError::LockUnavailable(format!("{root} is written by another process")));
             }
@@ -32,24 +32,34 @@ pub(super) fn sync_paths_root(
                 state = wait_for_opening(shared, state, &key, &mut checked_generation, None)?;
             }
         }
-    };
+    }
     drop(state);
     let (accepted, refused) = guard_paths(Path::new(&key.root), paths, key.folder.as_deref());
     if accepted.is_empty() {
         return Ok(PathsSync { accepted, refused, changed: 0 });
     }
-    let released = || format!("{root} was released by the index builder");
     let mut state = shared.lock();
-    if !state.is_live(&key, generation) {
-        return Err(WatchSyncError::Failed(released()));
+    match SyncHold::of(state.holds.get(&key), state.stopping) {
+        SyncHold::NotHeld => {
+            return Err(WatchSyncError::NotHeld(format!("{root} is not held by the index builder")));
+        }
+        SyncHold::Foreign => {
+            return Err(WatchSyncError::LockUnavailable(format!("{root} is written by another process")));
+        }
+        SyncHold::Sync | SyncHold::Wait => {}
     }
     let id = state
         .queue
         .enqueue(JobKind::WatchSync, &key.root, key.folder.as_deref(), &accepted)
         .map_err(|e| WatchSyncError::Failed(e.to_string()))?;
     shared.notify();
-    let abandon = |state: &super::service_state::ServiceState| (!state.is_live(&key, generation)).then(released);
-    let (_state, outcome) = await_job(shared, state, &id, &abandon);
-    let result = outcome?.ok_or_else(|| WatchSyncError::Failed("the watch-sync job gave no result".into()))?;
-    Ok(PathsSync { accepted, refused, changed: result.added.len() + result.modified.len() + result.removed.len() })
+    let (_state, outcome) =
+        await_sync_work(shared, state, &key, &id, JobKind::WatchSync, &accepted, None);
+    let result = outcome?
+        .ok_or_else(|| WatchSyncError::Failed("the watch-sync job gave no result".into()))?;
+    Ok(PathsSync {
+        accepted,
+        refused,
+        changed: result.added.len() + result.modified.len() + result.removed.len(),
+    })
 }

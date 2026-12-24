@@ -36,6 +36,7 @@ mod builder_queue_find_queued;
 mod builder_queue_find_waiting;
 mod builder_queue_filename;
 mod builder_queue_hold_also_root;
+mod builder_queue_has_unclaimed;
 mod builder_queue_intake;
 mod builder_queue_is_idle;
 mod builder_queue_jobs_ahead;
@@ -154,6 +155,8 @@ mod builder_queue_find_waiting_tests;
 mod builder_queue_hold_also_root_tests;
 #[cfg(test)]
 mod builder_queue_intake_tests;
+#[cfg(test)]
+mod builder_queue_has_unclaimed_tests;
 #[cfg(test)]
 mod builder_queue_is_idle_tests;
 #[cfg(test)]

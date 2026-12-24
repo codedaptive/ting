@@ -1,6 +1,6 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum SyncHold {
-    Sync { generation: u64 },
+    Sync,
     Foreign,
     NotHeld,
     Wait,

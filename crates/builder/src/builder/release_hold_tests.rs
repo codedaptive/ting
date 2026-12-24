@@ -12,28 +12,48 @@ mod integration {
     use super::super::builder_test_support::idle_shared;
     use super::super::hold::Hold;
     use super::super::hold_phase::HoldPhase;
+    use super::super::request_layer_build::request_layer_build;
 
     #[test]
     fn release_queues_an_owed_layer_once() {
-        for (name, waiting) in [("release-owed", false), ("release-queued", true)] {
+        use crate::JobKind;
+        let rows = [
+            ("release-owed", false, false, vec![JobKind::Open]),
+            ("release-queued", true, false, vec![JobKind::Open]),
+            ("release-base-with-sync-skips-writer-release", false, true, vec![JobKind::Sync, JobKind::Open]),
+        ];
+        for (name, waiting, sync, want) in rows {
             let (shared, _recorded) = idle_shared(name);
             let key = default_key("/r");
             {
                 let mut state = shared.lock();
-                state.holds.insert(key.clone(), Hold::opening(0));
-                state.layer_builds_owed.insert(key.clone());
+                let mut hold = Hold::opening(0);
+                if sync {
+                    hold.owner = true;
+                    hold.phase = HoldPhase::Held;
+                }
+                state.holds.insert(key.clone(), hold);
+                if sync {
+                    state.queue.enqueue(crate::JobKind::Sync, &key.root, None, &[]).unwrap();
+                    assert!(request_layer_build(&mut state, &key).is_ok());
+                    assert!(state.layer_builds_owed.contains(&key), "{name}");
+                    assert!(!state.queue.state().waiting.iter().any(|job| job.kind == crate::JobKind::Open), "{name}");
+                } else {
+                    state.layer_builds_owed.insert(key.clone());
+                }
                 if waiting {
                     state.queue.enqueue(crate::JobKind::Open, &key.root, None, &[]).unwrap();
                 }
             }
-            assert!(release_hold(&shared, &key, true));
+            assert!(release_hold(&shared, &key, !sync));
             let state = shared.lock();
             assert!(!state.layer_builds_owed.contains(&key));
             assert_eq!(state.holds[&key].phase, HoldPhase::Opening);
             assert_eq!(state.holds[&key].generation, 1);
             let jobs = state.queue.state().waiting;
-            assert_eq!(jobs.len(), 1);
-            assert_eq!(jobs[0].kind, crate::JobKind::Open);
+            let kinds: Vec<_> = jobs.iter().map(|job| (job.kind, job.root.as_str())).collect();
+            let want: Vec<_> = want.into_iter().map(|kind| (kind, "/r")).collect();
+            assert_eq!(kinds, want, "{name}");
         }
     }
 

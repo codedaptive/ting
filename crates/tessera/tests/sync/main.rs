@@ -166,4 +166,5 @@ mod zit_overlay_build_requests;
 mod zit_overlay_holding_full_index;
 mod zit_failed_hold_retry;
 mod zit_sync_root_behind;
+mod zit_sync_follows_replaced_hold;
 mod zit_sync_waiting_overlay;

@@ -20,15 +20,15 @@ use crate::builder_service_support::{in_process_with, EVENT_HANG_GUARD};
 use crate::support::{git, temp_tree, write, TempTree};
 use crate::test_client::TestClient;
 
-struct Fixture {
+pub(crate) struct Fixture {
     tree: TempTree,
-    state: PathBuf,
-    layer: PathBuf,
+    pub(crate) state: PathBuf,
+    pub(crate) layer: PathBuf,
     base: Store,
 }
 
 impl Fixture {
-    fn new(name: &str) -> Self {
+    pub(crate) fn new(name: &str) -> Self {
         let tree = temp_tree(name);
         let base_root = tree.root.join("base");
         write(&base_root, "a.rs", "pub fn a() {}\n");
@@ -55,12 +55,18 @@ impl Fixture {
         Self { tree, state, layer, base }
     }
 
-    fn mark(&self) {
+    pub(crate) fn mark(&self) {
         let reader = Box::new(Store::open_reader(self.base.path()).unwrap());
         let layer = LayeredStore::open(&database_path(&self.layer), reader).unwrap().into_store();
         layer.set_metadata(OVERLAY_BUILD_KEY, "1", 1_000).unwrap();
         drop(layer);
         assert_eq!(read_layer_currency(&self.state, &self.layer).unwrap(), Some(OverlayCurrency::Marked));
+    }
+
+    pub(crate) fn mark_unfinished(&self) {
+        let reader = Box::new(Store::open_reader(self.base.path()).unwrap());
+        let layer = LayeredStore::open(&database_path(&self.layer), reader).unwrap().into_store();
+        layer.set_metadata(::store::schema::WRITE_COUNT_KEY, "0", 1_000).unwrap();
     }
 }
 
@@ -138,10 +144,10 @@ fn zit_catch_up_layer_times_out_behind_a_running_job_and_a_later_call_answers_ca
     serving.join().unwrap();
 }
 
-struct EnqueueClock {
-    armed: AtomicBool,
-    entered: mpsc::Sender<()>,
-    waiter: &'static str,
+pub(crate) struct EnqueueClock {
+    pub(crate) armed: AtomicBool,
+    pub(crate) entered: mpsc::Sender<()>,
+    pub(crate) waiter: &'static str,
 }
 impl ::builder::QueueClock for EnqueueClock {
     fn now_ms(&self) -> u64 {
@@ -154,19 +160,15 @@ impl ::builder::QueueClock for EnqueueClock {
 }
 
 #[test]
-fn zit_catch_up_layer_fails_when_the_hold_is_released_while_it_waits() {
-    let f = Fixture::new("catch-up-layer-release");
-    let cold = f.tree.root.join("cold");
-    write(&cold, "b.rs", "pub fn b() {}\n");
-    git(&cold, &["init", "-q"]);
-    git(&cold, &["add", "."]);
-    git(&cold, &["commit", "-q", "-m", "cold"]);
+fn zit_catch_up_layer_follows_its_replaced_hold_to_its_own_outcome() {
+    let f = Fixture::new("catch-up-layer-replaced");
     let root = f.layer.to_str().unwrap();
     let (entered_tx, entered_rx) = mpsc::channel();
-    let (release_sender, release_rx) = mpsc::channel::<()>();
+    let (release_tx, release_rx) = mpsc::channel::<()>();
     let release_rx = Mutex::new(release_rx);
     let (enqueued_tx, enqueued_rx) = mpsc::channel();
     let clock = Arc::new(EnqueueClock { armed: AtomicBool::new(false), entered: enqueued_tx, waiter: "tessera-builder-request" });
+    let armed = Arc::new(AtomicBool::new(false));
     let (mut wire, jobs, serving) = in_process_with(&f.state, |options| {
         options.clock = clock.clone();
         let watch_options = options.watch_options.clone();
@@ -175,24 +177,27 @@ fn zit_catch_up_layer_fails_when_the_hold_is_released_while_it_waits() {
             options.watch.probe.env.get_or_insert_with(Default::default).insert("CCTING_NO_WATCH".into(), "1".into());
             options
         });
-        options.env = Arc::new(move |name| {
-            if name == "CCTING_BUILDER_COLD_BUILD_DELAY_MS" {
+        let forward = options.job_log.clone();
+        let armed = armed.clone();
+        let start = format!(" job start open {root}");
+        options.job_log = Arc::new(move |line| {
+            forward(line);
+            if line.ends_with(&start) && armed.swap(false, Ordering::SeqCst) {
                 let _ = entered_tx.send(());
                 let _ = release_rx.lock().unwrap().recv();
-                None
-            } else {
-                std::env::var(name).ok()
             }
         });
     });
-    let release_gate = release_sender;
     let ensured = wire.request("ensure", json!({"projectPath": root}));
     assert_eq!(ensured["result"]["kind"], "ready", "{ensured}");
     assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    assert_eq!(wire.request("caughtUp", json!({"root": root}))["ok"], true);
     f.mark();
-    let building = wire.request("ensure", json!({"projectPath": cold}));
+    let before = jobs.all().len();
+    armed.store(true, Ordering::SeqCst);
+    let building = wire.request("ensure", json!({"projectPath": root}));
     assert_eq!(building["result"]["kind"], "building", "{building}");
-    entered_rx.recv_timeout(EVENT_HANG_GUARD).expect("cold build entered the gate");
+    entered_rx.recv_timeout(EVENT_HANG_GUARD).expect("replacement open entered the gate");
     clock.armed.store(true, Ordering::SeqCst);
     let request_root = root.to_string();
     let waiter = std::thread::spawn(move || {
@@ -200,13 +205,13 @@ fn zit_catch_up_layer_fails_when_the_hold_is_released_while_it_waits() {
         (reply, wire)
     });
     enqueued_rx.recv_timeout(EVENT_HANG_GUARD).expect("catch-up entered the queue");
-    serving.requests.lock().unwrap().as_ref().unwrap()
-        .send(format!("{}\n", json!({"id": 10000, "op": "release", "root": root}))).unwrap();
+    release_tx.send(()).unwrap();
     let (reply, mut wire) = waiter.join().unwrap();
-    drop(release_gate);
-    assert_eq!(reply["ok"], false, "{reply}");
-    assert_eq!(reply["errorName"], "Error", "{reply}");
-    assert_eq!(reply["error"], format!("{root} was released by the index builder"), "{reply}");
+    assert_eq!(reply["ok"], true, "{reply}");
+    assert_eq!(reply["result"], json!({"kind": "caughtUp"}), "{reply}");
+    assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job end open {root} ok")))), "{:?}", jobs.all());
+    assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job end catch-up {root} ok")))), "{:?}", jobs.all());
+    assert_eq!(read_layer_currency(&f.state, &f.layer).unwrap(), Some(OverlayCurrency::Current));
     wire.close();
     serving.join().unwrap();
 }
