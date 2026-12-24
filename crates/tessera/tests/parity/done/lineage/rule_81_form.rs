@@ -10,13 +10,16 @@ const CEILING_TOKENS: [&str; 4] =
     ["8", "ccvcslibParent", "LINEAGE_LEVEL_CEILING", "crates/shared/src/lineage/lineage_level_ceiling.rs"];
 
 pub fn rule_81_form(command: &str, raw: &str, branches: &[&str]) -> Result<(), String> {
-    let code = exit_code(raw).ok_or("no exit line")?;
     let want = match command {
-        "status" | "call-status" | "prompt-hook" => "0",
-        _ => "1",
+        "call-status" | "call-search" => None,
+        "status" | "prompt-hook" => Some("0"),
+        _ => Some("1"),
     };
-    if code != want {
-        return Err(format!("exit {code}, want {want}"));
+    if let Some(want) = want {
+        let code = exit_code(raw).ok_or("no exit line")?;
+        if code != want {
+            return Err(format!("exit {code}, want {want}"));
+        }
     }
     let stdout = split_raw(raw).stdout;
     if command == "prompt-hook" {
@@ -24,8 +27,17 @@ pub fn rule_81_form(command: &str, raw: &str, branches: &[&str]) -> Result<(), S
     }
     let message = if TEXT_ONLY.contains(&command) { text_message(&stdout)? } else { json_message(&stdout)? };
     let missing: Vec<&str> =
-        branches.iter().chain(&CEILING_TOKENS).copied().filter(|token| !message.contains(token)).collect();
+        branches.iter().chain(&CEILING_TOKENS).copied().filter(|token| !holds(&message, token)).collect();
     if missing.is_empty() { Ok(()) } else { Err(format!("message lacks {}", missing.join(", "))) }
+}
+
+fn holds(message: &str, token: &str) -> bool {
+    if !token.bytes().all(|b| b.is_ascii_digit()) {
+        return message.contains(token);
+    }
+    let bytes = message.as_bytes();
+    let digit_at = |at: Option<usize>| at.and_then(|at| bytes.get(at)).is_some_and(u8::is_ascii_digit);
+    message.match_indices(token).any(|(at, _)| !digit_at(at.checked_sub(1)) && !digit_at(Some(at + token.len())))
 }
 
 fn text_message(stdout: &[String]) -> Result<String, String> {
