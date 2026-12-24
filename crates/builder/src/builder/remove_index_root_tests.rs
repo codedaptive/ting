@@ -24,7 +24,7 @@ mod integration {
         use ::store::{location::database_path, Store};
 
         let mut failed = Vec::new();
-        for name in ["live-handle", "untracked-handle", "closing-hold", "stopping"] {
+        for name in ["live-handle", "direct-open", "untracked-handle", "closing-hold", "stopping"] {
             let result = std::panic::catch_unwind(|| {
                 let root = indexed_repo(&format!("uninit-{name}"));
                 let key_root = root.canonicalize().unwrap().to_string_lossy().into_owned();
@@ -32,7 +32,7 @@ mod integration {
                 let (shared, _) = idle_shared(&format!("uninit-{name}"));
                 let mut hold = Hold::opening(1);
                 let mut untracked = None;
-                if matches!(name, "live-handle" | "untracked-handle") {
+                if matches!(name, "live-handle" | "direct-open" | "untracked-handle") {
                     let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
                     assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{name}: {taken:?}");
                     hold.phase = HoldPhase::Held;
@@ -70,6 +70,26 @@ mod integration {
                             assert!(hold.store.is_some(), "{name}: held store was dropped");
                         }
                         drop(usage);
+                    }
+                    "direct-open" => {
+                        let open = crate::folder::LiveHandle::open(&database_path(&root), "a layer catch-up read");
+                        let answer = remove_index_root(&shared, &key_root, None);
+                        assert!(matches!(&answer, Err(WatchSyncError::LockUnavailable(m))
+                            if m.contains(&format!("PID {} (a layer catch-up read mode", std::process::id()))),
+                            "{name}: {answer:?}");
+                        assert!(database_path(&root).exists(), "{name}: store removed");
+                        assert_eq!(
+                            read_writer_lock_in(&root, None, WRITER_LOCK_FILE).map(|w| w.pid),
+                            Some(std::process::id()),
+                            "{name}: writer lock changed"
+                        );
+                        {
+                            let state = shared.lock();
+                            let hold = state.holds.get(&key).expect("direct-open: hold must remain");
+                            assert_eq!(hold.phase, HoldPhase::Held, "{name}: hold phase changed");
+                            assert!(hold.store.is_some(), "{name}: held store was dropped");
+                        }
+                        drop(open);
                     }
                     "untracked-handle" => {
                         let answer = remove_index_root(&shared, &key_root, None);
