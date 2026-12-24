@@ -1,6 +1,6 @@
 use crate::done::{RuleOutcome, RuleVerdict};
 
-use super::{exit_code, expected_difference, rule_81_form};
+use super::{exit_code, expected_difference, rule_81_form, CEILING_OWNER};
 
 pub fn judge_guidance(
     run: &str,
@@ -15,7 +15,7 @@ pub fn judge_guidance(
         answer: format!("{run}/guidance/{command}"),
         line: None,
         outcome,
-        owner: "server crates/server-host/src/overlay/layer_bases.rs:4".into(),
+        owner: CEILING_OWNER.into(),
     };
     let mut verdicts = Vec::new();
     for (command, raw) in guidance {
