@@ -57,6 +57,12 @@ fn run_section(run: &LineageRun) -> String {
         };
         text.push_str(&format!("| {n} | {branch} | {parent} | {depth} | {} |\n", first_call_cell(run, n)));
     }
+    let commit = run.fact("parent_moves_commit");
+    if !commit.is_empty() {
+        let child = run.fact("parent_moves_child").rsplit('/').next().unwrap_or_default();
+        let branch = run.fact("parent_moves_branch");
+        text.push_str(&format!("\nParent moves: {commit} on {branch}; level k {child} asked after it.\n"));
+    }
     text
 }
 

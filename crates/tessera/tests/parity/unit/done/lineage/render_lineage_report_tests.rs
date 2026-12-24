@@ -23,7 +23,14 @@ fn run(shape: &str, names: &[&str]) -> LineageRun {
     .into();
     facts.extend((2..=names.len()).map(|n| (format!("parent_level_{n}"), format!("lineage-{}", names[n - 2]))));
     facts.extend((1..=names.len().min(8)).map(|n| (format!("depth_level_{n}"), n.to_string())));
-    LineageRun { name: format!("ting-{shape}"), facts, steps: vec![], guidance: vec![], ninth: vec![] }
+    LineageRun {
+        name: format!("ting-{shape}"),
+        facts,
+        steps: vec![],
+        guidance: vec![],
+        ninth: vec![],
+        parent_moves: vec![],
+    }
 }
 
 fn verdict(shape: &str, outcome: RuleOutcome) -> RuleVerdict {
@@ -60,6 +67,16 @@ fn zut_render_lineage_report() {
             ("status_building_3", "taken exit 1"),
             ("ready_exit_3", "0"),
             ("builder_line_3", "2026-12-24T10:00:00Z job start index /w/ting-plain-4/levels/3-request"),
+        ]
+        .map(|(key, value)| (key.to_owned(), value.to_owned())),
+    );
+    let mut moved = [run("plain-4", &FOUR)];
+    moved[0].facts.extend(
+        [
+            ("parent_moves_child", "/w/ting-plain-4/levels/3-request"),
+            ("parent_moves_parent", "/w/ting-plain-4/levels/2-sub-zone"),
+            ("parent_moves_branch", "lineage-sub-zone"),
+            ("parent_moves_commit", "abc123"),
         ]
         .map(|(key, value)| (key.to_owned(), value.to_owned())),
     );
@@ -110,6 +127,14 @@ fn zut_render_lineage_report() {
             "INCOMPLETE: no run of plain-8, plain-9",
         ),
         (
+            "parent moves line",
+            "plain",
+            &moved[..],
+            with("sparse-4", Fail("x".into())),
+            vec!["|\n\nParent moves: abc123 on lineage-sub-zone; level k 3-request asked after it.\n"],
+            "INCOMPLETE: no run of plain-8, plain-9",
+        ),
+        (
             "sparse, the plain runs left out",
             "sparse",
             &all[..],
@@ -126,4 +151,6 @@ fn zut_render_lineage_report() {
         assert!(!report.contains(other), "{case}: {other} in\n{report}");
         assert!(report.ends_with(&format!("## Verdict\n\n{want}\n")), "{case}: want {want} in\n{report}");
     }
+    let unmoved = render_lineage_report("plain", &all, &with("plain-4", Pass));
+    assert!(!unmoved.contains("Parent moves:"), "{unmoved}");
 }
