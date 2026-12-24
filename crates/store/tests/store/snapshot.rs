@@ -90,6 +90,23 @@ fn snapshot_graph_carries_search_tiers() {
 }
 
 #[test]
+fn snapshot_plain_index_carries_search_files() {
+    let dir = TempDir::new("snapshot-plain-search");
+    let index = dir.index();
+    let files = ["ccting-search.db", "ccting-search-delta.db", "ccting-search-base-1.db"];
+    let store = Store::open_writer(&index).unwrap();
+    for file in files {
+        write_fixture(&index.with_file_name(file), file);
+    }
+    store.snapshot_graph(&dir.join("copy/ccting.db")).unwrap();
+    for file in files {
+        let copy = dir.join("copy").join(file);
+        assert!(copy.is_file(), "{file}");
+        assert_eq!(read_fixture(&copy), file, "{file}");
+    }
+}
+
+#[test]
 fn snapshot_generation() {
     let dir = TempDir::new("snapshot-generation");
     let folder = dir.join("folder");
