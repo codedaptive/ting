@@ -71,9 +71,10 @@ fn first_call_cell(run: &LineageRun, n: usize) -> String {
     }
     let builder = if run.fact(&format!("builder_line_{k}")).is_empty() { "no builder line" } else { "builder line" };
     let status = match run.fact(&format!("status_building_{k}")) {
-        value if value.starts_with("taken") => "status while building",
-        value if value.starts_with("not taken") => "no building status (build done first)",
-        _ => "no building status",
+        "taken exit 75" => "status while building".to_string(),
+        value if value.starts_with("taken exit ") => format!("status exit {}, want 75", &value["taken exit ".len()..]),
+        value if value.starts_with("not taken") => "no building status (build done first)".to_string(),
+        _ => "no building status".to_string(),
     };
     let ready = if run.fact(&format!("ready_exit_{k}")) == "0" { "ready" } else { "not ready" };
     format!("exit {exit}; {builder}; {status}; {ready}")
