@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
+use super::store_use::StoreUse;
 use crate::registry::RegisterOptions;
 use crate::seed::{SeedError, SeedMethod, SeedResult};
 use crate::QueuedJob;
@@ -26,7 +26,11 @@ where
     };
     let target = Path::new(&job.root);
     let failed_from = |message: String| failed(shared, &format!("{} from {source}", job.root), message);
-    let store = source_store(shared, &HoldKey::of(Path::new(source), job.folder.as_deref()));
+    let store = StoreUse::take(
+        shared,
+        &HoldKey::of(Path::new(source), job.folder.as_deref()),
+        "a sibling's seed read",
+    );
     let seeded = seed(Path::new(source), target, store.as_deref());
     if shared.lock().cancelled(&job.id) {
         return Ok(());
@@ -54,13 +58,4 @@ where
 fn failed(shared: &ServiceShared, what: &str, message: String) -> WatchSyncError {
     shared.log(&format!("Could not seed {what}: {message}"));
     WatchSyncError::Failed(message)
-}
-
-fn source_store(shared: &ServiceShared, source: &HoldKey) -> Option<Arc<Store>> {
-    shared
-        .lock()
-        .holds
-        .get(source)
-        .filter(|hold| hold.owner && !hold.closed)
-        .and_then(|hold| hold.store.clone())
 }

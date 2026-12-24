@@ -325,6 +325,9 @@ mod status_view_queue_place;
 mod status_view_tests;
 mod start_hold_watch;
 mod stop_watch;
+mod store_use;
+#[cfg(test)]
+mod store_use_tests;
 mod sync_hold;
 mod sync_hold_of;
 mod sync_job;

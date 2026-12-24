@@ -5,11 +5,12 @@ use super::hold_key::HoldKey;
 use super::queue_place_of::queue_place_of;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
+use super::service_state::ServiceState;
 use super::take_writer_in::take_writer_in;
 use super::{QueuePlace, RemoveAnswer, REBUILD_IN_PROGRESS_MESSAGE};
-use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in};
+use crate::folder::{index_folder, is_rebuild_in_progress_in, lock_path_in, release_writer_lock_in};
 use crate::registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement, SettleOutcome};
-use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::host_lock::writer::{writer_lock_held_message, WriterLockInfo, WRITER_LOCK_FILE};
 use ::shared::git::canonical_path;
 use ::store::location::{index_dir_in, remove_ting_entries_in};
 use ::watch_sync::WatchSyncError;
@@ -41,21 +42,45 @@ pub(super) fn remove_index_root(
     shared.notify();
     let taken = if existed { take_writer_in(&root, folder, "uninit") } else { Ok(()) };
     let removed = taken.and_then(|()| {
-        if !release_hold(shared, &key, !existed) {
-            shared.log(&format!("the index of {name} is still open elsewhere; removing it anyway"));
-        }
-        let removed = match folder {
-            None => remove(&shared.options.state_dir, &root, data_folder.as_deref()),
-            Some(named) => remove_ting_entries_in(&root, Some(named)),
+        release_hold(shared, &key, !existed);
+        let refusal = open_index_refusal(&shared.lock(), &key, &root);
+        let failed = |e: String| WatchSyncError::Failed(format!("could not remove the index of {name}: {e}"));
+        let removed = match (refusal, folder) {
+            (Some(refusal), _) => Err(refusal),
+            (None, None) => {
+                remove(&shared.options.state_dir, &root, data_folder.as_deref()).map_err(|e| failed(e.to_string()))
+            }
+            (None, Some(named)) => remove_ting_entries_in(&root, Some(named)).map_err(|e| failed(e.to_string())),
         };
-        if existed {
+        if existed && !shared.lock().holds.contains_key(&key) {
             release_writer_lock_in(&root, folder, WRITER_LOCK_FILE);
         }
-        removed.map_err(|e| WatchSyncError::Failed(format!("could not remove the index of {name}: {e}")))
+        let kept = removed?;
+        if kept.is_empty() {
+            let dir = index_dir_in(&root, data_folder.as_deref());
+            remove_empty_folder(&dir).map_err(|e| failed(format!("{}: {e}", dir.display())))?;
+        }
+        Ok(kept)
     });
     shared.lock().building.remove(&key);
     shared.notify();
     removed.map(|kept| RemoveAnswer { removed: existed, kept })
+}
+
+fn open_index_refusal(state: &ServiceState, key: &HoldKey, root: &Path) -> Option<WatchSyncError> {
+    if state.stopping {
+        return Some(WatchSyncError::Failed("the index builder is stopping".into()));
+    }
+    let info = WriterLockInfo::stamped(root, &state.store_users.get(key)?.join(", "), 0);
+    let pid_path = lock_path_in(root, key.folder.as_deref(), WRITER_LOCK_FILE);
+    Some(WatchSyncError::LockUnavailable(writer_lock_held_message(Some(&info), &pid_path)))
+}
+
+fn remove_empty_folder(dir: &Path) -> io::Result<()> {
+    match std::fs::remove_dir(dir) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
 }
 
 fn remove(state_dir: &Path, root: &Path, data_folder: Option<&str>) -> io::Result<Vec<String>> {
