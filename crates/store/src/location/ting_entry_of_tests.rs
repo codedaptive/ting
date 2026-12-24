@@ -9,6 +9,8 @@ fn ting_entry_of_cases() {
         ("writer.pid", Some(TingEntry::Lock)),
         ("rebuild.pid", Some(TingEntry::Lock)),
         ("db.key", Some(TingEntry::Key)),
+        ("errors.log", Some(TingEntry::File)),
+        ("errors.log-wal", None),
         (".gitignore", Some(TingEntry::Gitignore)),
         ("ccting.db", Some(TingEntry::Store)),
         ("ccting.db-wal", Some(TingEntry::StoreSide)),

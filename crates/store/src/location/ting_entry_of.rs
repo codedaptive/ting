@@ -5,7 +5,7 @@ use super::ting_db_name::ting_db_name;
 use super::without_side_suffix::without_side_suffix;
 use super::{
     lock_temp_suffix, search_tier_suffix, seed_staged_search_path, seed_staging_name, TingEntry,
-    COLD_SHARD_SUFFIX, DATABASE_FILENAME, GITIGNORE_FILENAME, INSTALL_KEY_FILE,
+    COLD_SHARD_SUFFIX, DATABASE_FILENAME, ERRORS_LOG_FILE, GITIGNORE_FILENAME, INSTALL_KEY_FILE,
     LOCK_TAKEOVER_SUFFIX, REBUILD_FOLDER, REBUILD_LOCK_FILE, SEARCH_BUILDING_SUFFIX,
     SEARCH_SHARD_SUFFIX, SEARCH_TABLES_SHARD_SUFFIX, WRITER_LOCK_FILE,
 };
@@ -25,6 +25,7 @@ pub fn ting_entry_of(name: &OsStr) -> Option<TingEntry> {
         INSTALL_KEY_FILE => return Some(TingEntry::Key),
         GITIGNORE_FILENAME => return Some(TingEntry::Gitignore),
         REBUILD_FOLDER => return Some(TingEntry::ScratchFolder),
+        ERRORS_LOG_FILE => return Some(TingEntry::File),
         _ if is_lock_helper(name) => return Some(TingEntry::File),
         _ => {}
     }
