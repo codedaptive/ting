@@ -12,6 +12,7 @@ fn zit_query_hit_mjs() {
         ("only fuzzy hits", Some("{\"results\":[{\"node\":{\"name\":\"parityLineage0\"}},{\"node\":{\"name\":\"parityLineage1\"}}]}\n"), Some("parityLineage2"), 1),
         ("prefix match", Some("{\"results\":[{\"node\":{\"name\":\"parityLineage10\"}}]}\n"), Some("parityLineage1"), 1),
         ("building", Some("{\"indexBuild\":\"building\",\"message\":\"building\"}\n"), Some("parityLineage1"), 1),
+        ("unsettled answer, no results", Some("{\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"cut-short\",\"detail\":\"cut short by the index changing during all 3 reads\"}]},\"indexState\":[{\"folder\":\"/r\",\"revision\":\"a1\",\"writes\":3}]}\n"), Some("parityLineage1"), 1),
         ("empty results", Some("{\"results\":[]}\n"), Some("parityLineage1"), 1),
         ("stderr after exact hit", Some("{\"results\":[{\"node\":{\"name\":\"parityLineage1\"}}]}\n--- stderr ---\nwarning\n"), Some("parityLineage1"), 0),
         ("invalid json", Some("not json\n"), Some("parityLineage1"), 2),

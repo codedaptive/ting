@@ -35,6 +35,15 @@ fn zut_render_lineage_report() {
     let mut all = [run("plain-4", &FOUR), run("plain-8", &EIGHT), run("plain-9", &NINE), run("sparse-4", &FOUR)];
     all[1].facts.retain(|(key, _)| key != "parent_level_5");
     all[1].facts.iter_mut().find(|(key, _)| key == "depth_level_8").unwrap().1 = "7".into();
+    all[1].facts.extend(
+        [
+            ("first_call_exit_1", "0 without parityLineage1"),
+            ("status_building_1", "not taken: no building answer before ready"),
+            ("ready_exit_1", "0"),
+            ("builder_line_1", "2026-12-24T10:00:00Z job start index /w/ting-plain-8/levels/1-l1"),
+        ]
+        .map(|(key, value)| (key.to_owned(), value.to_owned())),
+    );
     let no_eight = [run("plain-4", &FOUR), run("plain-9", &NINE)];
     let mut called = [run("plain-4", &FOUR)];
     called[0].facts.extend(
@@ -73,6 +82,8 @@ fn zut_render_lineage_report() {
                 "| level | branch | parent link | depth | first call |\n|---|---|---|---|---|\n",
                 "| 1 | lineage-develop | - | 1 (shape 1) | - |",
                 "| 4 | lineage-request | lineage-sub-zone | 4 (shape 4) | not recorded |",
+                "| 2 | lineage-l1 | lineage-develop | 2 (shape 2) | exit 0 without parityLineage1; builder line; \
+                 no building answer before ready; ready |",
                 "| 5 | lineage-l4 | not read | 5 (shape 5) | not recorded |",
                 "| 8 | lineage-request | lineage-l6 | 7 (shape 8) | not recorded |",
                 "| 9 | lineage-request | lineage-l7 | refused | - |",
