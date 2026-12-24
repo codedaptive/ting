@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use super::fake_vcs::FakeVcs;
 use super::{Revision, SiblingWorkingCopy, Vcs, VcsError};
-use ::vcs::{ChangedPath, TrackedEntry, WorkingCopyFiles};
+use ::vcs::{ChangedPath, RevisionEntry, TrackedEntry, WorkingCopyFiles};
 
 fn record(fake: &FakeVcs, method: &'static str, dir: &Path) {
     fake.calls.borrow_mut().push((method, dir.to_path_buf()));
@@ -32,6 +32,15 @@ impl Vcs for FakeVcs {
     ) -> Result<Option<String>, VcsError> {
         record(self, "file_at_revision", dir);
         (self.file_at_revision)(dir, revision, path)
+    }
+
+    fn files_at_revision(
+        &self,
+        dir: &Path,
+        revision: &Revision,
+    ) -> Result<Vec<RevisionEntry>, VcsError> {
+        record(self, "files_at_revision", dir);
+        (self.files_at_revision)(dir, revision)
     }
 
     fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
