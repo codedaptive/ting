@@ -9,5 +9,5 @@ pub(super) fn retire(shared: &ServiceShared, key: &HoldKey, old: Hold) -> bool {
         stop_watch(shared, watch);
     }
     drop(old.search);
-    close_released_store(shared, &key.root, old.store)
+    close_released_store(shared, &key.root, old.store).closed()
 }

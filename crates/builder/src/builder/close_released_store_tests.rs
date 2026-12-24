@@ -11,7 +11,6 @@ mod integration {
 
     #[test]
     fn rit_closes_the_store_only_when_its_last_handle_is_released() {
-        // (case, a store taken out, a second handle kept alive, closed, the "still open elsewhere" line logged)
         for (case, open, second, closed, still_open) in
             [("none", false, false, true, false), ("sole", true, false, true, false), ("shared", true, true, false, true)]
         {
@@ -21,8 +20,7 @@ mod integration {
             let store = open.then(|| Arc::new(Store::open_writer(&database_path(&root)).unwrap()));
             let weak = store.as_ref().map(Arc::downgrade);
             let kept = if second { store.clone() } else { None };
-            assert_eq!(close_released_store(&shared, &key, store), closed, "{case}");
-            // The sole handle was closed and dropped; a second handle keeps the store alive.
+            assert_eq!(close_released_store(&shared, &key, store).closed(), closed, "{case}");
             assert_eq!(weak.map(|w| w.upgrade().is_some()), open.then_some(second), "{case}");
             let line = format!("the index of {key} is still open elsewhere; it closes when that ends");
             assert_eq!(recorded.logs.all().contains(&line), still_open, "{case}");

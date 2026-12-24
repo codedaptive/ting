@@ -261,6 +261,7 @@ mod request_layer_build_tests;
 mod rehold_root;
 mod release_every_hold;
 mod release_hold;
+mod release_outcome;
 mod release_root;
 mod remove_answer;
 #[cfg(test)]
@@ -269,6 +270,7 @@ mod remove_claimed_index;
 mod remove_index_root;
 #[cfg(test)]
 mod remove_index_root_tests;
+mod open_index_refusal;
 #[cfg(test)]
 mod open_index_refusal_tests;
 mod ready_root;
