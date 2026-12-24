@@ -97,7 +97,15 @@ fn discard_store() {
     registry.prepare_graph(&graph()).unwrap();
     registry.set_graph_state(1, StoreState::Published, Some("identity")).unwrap();
     registry.set_branch_newest(&BranchNewest { repository: "repo".into(), branch: "main".into(), parent: None, scope_digest: "scope".into(), identity: "identity".into() }).unwrap();
-    let paths = [state.join("graphs/identity.db"), state.join("graphs/identity.search.db"), state.join("graphs/preparing/1.db"), state.join("graphs/preparing/1.search.db")];
+    let paths = [
+        state.join("graphs/identity.db"),
+        state.join("graphs/identity.search.db"),
+        state.join("graphs/identity.search-delta.db"),
+        state.join("graphs/identity.search-base-1.db"),
+        state.join("graphs/preparing/1.db"),
+        state.join("graphs/preparing/1.search.db"),
+        state.join("graphs/preparing/1.search-delta.db"),
+    ];
     for path in &paths { std::fs::create_dir_all(path.parent().unwrap()).unwrap(); rusqlite::Connection::open(path).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap(); }
     let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
     let count = |table: &str| connection.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| row.get::<_, i64>(0)).unwrap();
@@ -116,13 +124,17 @@ fn discard_store() {
     registry.set_current_generation(&key, Some(1)).unwrap();
     let file = folder.join(".ccting/ccting-own-1.db");
     let search = folder.join(".ccting/ccting-own-1.search.db");
-    for path in [&file, &search] { rusqlite::Connection::open(path).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap(); }
+    let delta = folder.join(".ccting/ccting-own-1.search-delta.db");
+    for path in [&file, &search, &delta] {
+        rusqlite::Connection::open(path).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap();
+    }
     assert_eq!(count("registry_generation_pins"), 1, "generation pins before");
     registry.discard_store(&RegistryStore::Generation { key: key.clone(), generation: 1 }).unwrap();
     assert_eq!(count("registry_generation_pins"), 0, "generation pins removed");
     let read = registry.read().unwrap();
     assert_eq!(read.own_layers[0].current_generation, None, "current cleared");
     assert!(read.own_layers[0].generations.is_empty() && !file.exists() && !search.exists(), "generation removed");
+    assert!(!delta.exists(), "generation search delta removed");
     for (case, store, expected) in [("graph", RegistryStore::Graph(7), "graph 7".to_string()), ("generation", RegistryStore::Generation { key: key.clone(), generation: 7 }, format!("generation {}/.ccting#7", folder.display()))] {
         assert!(matches!(registry.discard_store(&store), Err(StoreError::NotInRegistry { what }) if what == expected), "{case}");
         assert_eq!(registry.read().unwrap(), read, "{case}");

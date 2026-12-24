@@ -13,7 +13,7 @@ pub(super) fn checkpointed_copy(source: &Path, dest: &Path) -> Result<(), StoreE
     if let Some(folder) = dest.parent() {
         fs::create_dir_all(folder).map_err(|e| file_error(folder, e))?;
     }
-    for (file, target) in files.iter().zip(&file_targets(&files, dest)) {
+    for (file, target) in files.iter().zip(&file_targets(&files, dest)?) {
         fs::copy(file, target).map_err(|e| file_error(target, e))?;
         make_writable(target).map_err(|e| file_error(target, e))?;
     }
