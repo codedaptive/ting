@@ -1,9 +1,4 @@
 // codechi:test zit
-#[cfg(windows)]
-use std::ffi::OsString;
-#[cfg(windows)]
-use std::path::Path;
-
 use persistence_kit::SqliteStorage;
 #[cfg(windows)]
 use persistence_kit::Storage;
@@ -12,6 +7,8 @@ use ::store::registry::{PreparingGraph, Registry};
 use ::store::{Store, StoreBatch};
 
 use crate::kit_handle::{kit, shm_path};
+#[cfg(windows)]
+use crate::kit_handle::snapshot;
 use crate::rows::file;
 use crate::temp_dir::TempDir;
 #[cfg(not(windows))]
@@ -22,16 +19,6 @@ enum Stale {
     Registry(Registry),
     Index(Store),
     Kit(SqliteStorage),
-}
-
-#[cfg(windows)]
-fn snapshot(path: &Path) -> (std::collections::BTreeSet<OsString>, Vec<u8>, Vec<u8>, u64) {
-    let names = std::fs::read_dir(path.parent().unwrap()).unwrap()
-        .map(|entry| entry.unwrap().file_name()).collect();
-    let mut wal = OsString::from(path);
-    wal.push("-wal");
-    (names, std::fs::read(path).unwrap(), std::fs::read(wal).unwrap(),
-        std::fs::metadata(shm_path(path)).unwrap().len())
 }
 
 fn write_file(writer: &Store, name: &str) {
