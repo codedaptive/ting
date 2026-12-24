@@ -32,7 +32,7 @@ fn fresh_format_has_version_and_required_schema() {
 }
 
 #[test]
-fn plain_old_format_is_recreated_and_new_format_is_refused() {
+fn plain_old_and_new_formats_are_refused_and_left_unchanged() {
     for version in [12, 14, 16] {
         let dir = TempDir::new("plain-format");
         let path = dir.index();
@@ -40,13 +40,9 @@ fn plain_old_format_is_recreated_and_new_format_is_refused() {
         store.write_batch(&StoreBatch { files: &[file("a.rs", "hash")], ..Default::default() }).unwrap();
         drop(store);
         set_version(&path, version);
-        if version < 15 {
-            let reopened = Store::open_writer(&path).unwrap();
-            assert_eq!(reopened.schema_version().unwrap(), 15, "version {version}");
-            assert!(reopened.file_by_path("a.rs").unwrap().is_none(), "version {version}");
-        } else {
-            assert!(matches!(Store::open_writer(&path), Err(StoreError::SchemaVersion { found: 16, expected: 15 })));
-        }
+        let before = std::fs::read(&path).unwrap();
+        assert!(matches!(Store::open_writer(&path), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version), "version {version}");
+        assert_eq!(std::fs::read(&path).unwrap(), before, "version {version}");
     }
 }
 

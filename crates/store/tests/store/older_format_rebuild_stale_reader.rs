@@ -9,20 +9,12 @@ use ::store::Store;
 #[cfg(not(windows))]
 use ::store::StoreBatch;
 
-use crate::kit_handle::{kit, shm_path};
+use crate::kit_handle::kit;
+#[cfg(windows)]
+use crate::kit_handle::snapshot;
 use crate::temp_dir::TempDir;
 #[cfg(not(windows))]
-use crate::{rows::file, wal_heal::wal_len};
-
-#[cfg(windows)]
-fn snapshot(path: &Path) -> (std::collections::BTreeSet<std::ffi::OsString>, Vec<u8>, Vec<u8>, u64) {
-    let names = std::fs::read_dir(path.parent().unwrap()).unwrap()
-        .map(|entry| entry.unwrap().file_name()).collect();
-    let mut wal = path.as_os_str().to_os_string();
-    wal.push("-wal");
-    (names, std::fs::read(path).unwrap(), std::fs::read(wal).unwrap(),
-        std::fs::metadata(shm_path(path)).unwrap().len())
-}
+use crate::{kit_handle::shm_path, rows::file, wal_heal::wal_len};
 
 #[test]
 fn older_format_reader_child() {
@@ -76,6 +68,8 @@ fn rebuild_with_older_format_reader_open() {
     };
     #[cfg(not(windows))]
     let writer = {
+        assert!(matches!(Store::open_writer(&path), Err(::store::StoreError::SchemaVersion { found: 14, expected: 15 })), "{case}: older format refused");
+        ::store::location::remove_database_files(&path).unwrap();
         let writer = Store::open_writer(&path).unwrap();
         assert_eq!(writer.schema_version().unwrap(), 15, "{case}: rebuilt version");
         #[cfg(unix)]
@@ -92,7 +86,7 @@ fn rebuild_with_older_format_reader_open() {
     #[cfg(windows)]
     {
         let before = snapshot(&path);
-        assert!(Store::open_writer(&path).is_err(), "{case}: replacement refused");
+        assert!(matches!(Store::open_writer(&path), Err(::store::StoreError::SchemaVersion { found: 14, expected: 15 })), "{case}: older format refused");
         let after = snapshot(&path);
         assert_eq!(after.0, before.0, "{case}: folder entries unchanged");
         assert_eq!(after.1, before.1, "{case}: database bytes unchanged");
