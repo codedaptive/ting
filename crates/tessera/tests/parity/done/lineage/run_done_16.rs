@@ -1,9 +1,9 @@
 #[cfg(test)]
 mod entry {
     use std::fs;
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
-    use crate::done::lineage::{judge_lineage_run, read_lineage_run};
+    use crate::done::lineage::{judge_lineage_run, read_lineage_run, render_lineage_report};
     use crate::done::{fail_judged, render_verdicts, RuleOutcome};
 
     #[test]
@@ -16,15 +16,22 @@ mod entry {
             .filter(|path| path.is_dir())
             .collect();
         dirs.sort();
-        let mut verdicts = Vec::new();
-        for dir in dirs {
-            let run = read_lineage_run(&dir).unwrap_or_else(|e| panic!("{e}"));
-            verdicts.extend(judge_lineage_run(&run, include_str!("expected-differences.tsv")));
-        }
+        let runs: Vec<_> = dirs.iter().map(|dir| read_lineage_run(dir).unwrap_or_else(|e| panic!("{e}"))).collect();
+        let table = include_str!("expected-differences.tsv");
+        let verdicts: Vec<_> = runs.iter().flat_map(|run| judge_lineage_run(run, table)).collect();
         let report = render_verdicts(16, &verdicts);
         print!("{report}");
         if let Ok(path) = std::env::var("PARITY_DONE_REPORT") {
             fs::write(&path, report).unwrap_or_else(|e| panic!("{path}: {e}"));
+        }
+        if let Ok(dir) = std::env::var("PARITY_LINEAGE_REPORTS") {
+            for layout in ["plain", "sparse"] {
+                if runs.iter().any(|run| run.fact("layout") == layout) {
+                    let path = Path::new(&dir).join(format!("REPORT-lineage-{layout}.md"));
+                    fs::write(&path, render_lineage_report(layout, &runs, &verdicts))
+                        .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+                }
+            }
         }
         fail_judged("done-16", verdicts.iter().filter(|v| matches!(v.outcome, RuleOutcome::Fail(_))).count());
     }
