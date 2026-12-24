@@ -24,7 +24,7 @@ mod integration {
         use ::store::{location::database_path, Store};
 
         let mut failed = Vec::new();
-        for name in ["live-handle", "direct-open", "untracked-handle", "close-failure", "closing-hold", "stopping", "stopping-without-hold", "ours-without-hold"] {
+        for name in ["live-handle", "direct-open", "untracked-handle", "close-failure", "closing-hold", "stopping", "stopping-without-hold", "ours-without-hold", "taken-by-uninit"] {
             let result = std::panic::catch_unwind(|| {
                 let root = indexed_repo(&format!("uninit-{name}"));
                 let key_root = root.canonicalize().unwrap().to_string_lossy().into_owned();
@@ -50,7 +50,7 @@ mod integration {
                     if matches!(name, "stopping-without-hold" | "ours-without-hold") {
                         let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
                         assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{name}: {taken:?}");
-                    } else {
+                    } else if name != "taken-by-uninit" {
                         state.holds.insert(key.clone(), hold);
                     }
                     state.stopping = matches!(name, "stopping" | "stopping-without-hold");
@@ -178,6 +178,19 @@ mod integration {
                         }
                         assert!(database_path(&root).exists(), "{name}: store removed");
                         assert!(!shared.lock().holds.contains_key(&key), "{name}: hold remains");
+                        drop(open);
+                    }
+                    "taken-by-uninit" => {
+                        let open = crate::folder::LiveHandle::open(&database_path(&root), "a layer currency read");
+                        let answer = remove_index_root(&shared, &key_root, None);
+                        assert!(matches!(&answer, Err(WatchSyncError::LockUnavailable(m))
+                            if m.contains("a layer currency read")), "{name}: {answer:?}");
+                        assert!(database_path(&root).exists(), "{name}: store removed");
+                        assert_ne!(
+                            read_writer_lock_in(&root, None, WRITER_LOCK_FILE).map(|w| w.pid),
+                            Some(std::process::id()),
+                            "{name}: the writer lock uninit took remains after its refusal"
+                        );
                         drop(open);
                     }
                     _ => unreachable!(),
