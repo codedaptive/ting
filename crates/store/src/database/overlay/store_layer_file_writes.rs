@@ -1,4 +1,4 @@
-use super::layered_store::LayeredStore;
+use super::layer_of::layer_of;
 use crate::layer_file::{
     EdgeOverride, HeldPath, LayerBelow, LayerFileWrites, NodePair, OverrideCause, ReferenceOverride,
 };
@@ -64,10 +64,4 @@ impl LayerFileWrites for Store {
     fn write_search_totals(&self, totals: &LayerSearchTotals) -> Result<(), StoreError> {
         LayerFileWrites::write_search_totals(layer_of(self)?, totals)
     }
-}
-
-fn layer_of(store: &Store) -> Result<&LayeredStore, StoreError> {
-    store.layer.as_deref().ok_or_else(|| StoreError::NotAnOverlay {
-        path: store.path.clone(),
-    })
 }
