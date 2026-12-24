@@ -16,6 +16,7 @@ mod integration {
         use std::time::Instant;
 
         use super::super::builder_test_support::{default_key, indexed_repo, LIMIT};
+        use super::super::finish_job::finish_job;
         use super::super::hold::Hold;
         use super::super::hold_phase::HoldPhase;
         use super::super::store_use::StoreUse;
@@ -24,7 +25,7 @@ mod integration {
         use ::store::{location::database_path, Store};
 
         let mut failed = Vec::new();
-        for name in ["live-handle", "direct-open", "untracked-handle", "close-failure", "closing-hold", "stopping", "stopping-without-hold", "ours-without-hold", "taken-by-uninit"] {
+        for name in ["live-handle", "direct-open", "untracked-handle", "close-failure", "closing-hold", "stopping", "stopping-without-hold", "ours-without-hold", "taken-by-uninit", "stop-during-release"] {
             let result = std::panic::catch_unwind(|| {
                 let root = indexed_repo(&format!("uninit-{name}"));
                 let key_root = root.canonicalize().unwrap().to_string_lossy().into_owned();
@@ -32,7 +33,7 @@ mod integration {
                 let (shared, _) = idle_shared(&format!("uninit-{name}"));
                 let mut hold = Hold::opening(1);
                 let mut untracked = None;
-                if matches!(name, "live-handle" | "direct-open" | "untracked-handle" | "close-failure") {
+                if matches!(name, "live-handle" | "direct-open" | "untracked-handle" | "close-failure" | "stop-during-release") {
                     let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
                     assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{name}: {taken:?}");
                     hold.phase = HoldPhase::Held;
@@ -159,6 +160,39 @@ mod integration {
                         assert_eq!(answer, Ok(crate::RemoveAnswer { removed: true, ..Default::default() }), "{name}");
                         assert!(!database_path(&root).exists(), "{name}: store remains");
                     }
+                    "stop-during-release" => {
+                        let job = {
+                            let mut state = shared.lock();
+                            state.queue.enqueue(JobKind::Sync, &key_root, None, &[]).unwrap();
+                            state.queue.lease_next().unwrap()
+                        };
+                        let removing = {
+                            let (shared, key_root) = (shared.clone(), key_root.clone());
+                            std::thread::spawn(move || remove_index_root(&shared, &key_root, None))
+                        };
+                        let deadline = Instant::now() + LIMIT;
+                        let mut state = shared.lock();
+                        while !state.holds.get(&key).is_some_and(|hold| hold.closed)
+                            && !removing.is_finished()
+                            && Instant::now() < deadline
+                        {
+                            state = shared.wait(state, deadline.saturating_duration_since(Instant::now()));
+                        }
+                        let closed = state.holds.get(&key).is_some_and(|hold| hold.closed);
+                        let finished = removing.is_finished();
+                        state.stopping = true;
+                        let _ = finish_job(&mut state, &job, Ok(None), None);
+                        drop(state);
+                        shared.notify();
+                        let answer = removing.join().unwrap();
+                        assert!(closed, "{name}: hold was not closed while the job ran");
+                        assert!(!finished, "{name}: remover did not wait for the job");
+                        assert_eq!(answer, Err(WatchSyncError::Failed("the index builder is stopping".into())), "{name}");
+                        assert!(database_path(&root).exists(), "{name}: store removed");
+                        let state = shared.lock();
+                        assert!(!state.layer_builds_owed.contains(&key), "{name}: open owed");
+                        assert!(!state.holds.get(&key).is_some_and(|hold| hold.phase == HoldPhase::Opening), "{name}: opening hold reinserted");
+                    }
                     "stopping" => {
                         let answer = remove_index_root(&shared, &key_root, None);
                         assert_eq!(answer, Err(WatchSyncError::Failed("the index builder is stopping".into())), "{name}");
@@ -201,6 +235,7 @@ mod integration {
             if result.is_err() {
                 failed.push(name);
             }
+            eprintln!("{name}: {}", if result.is_ok() { "ok" } else { "FAILED" });
         }
         assert!(failed.is_empty(), "failed rows: {failed:?}");
     }

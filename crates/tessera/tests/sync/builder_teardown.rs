@@ -210,6 +210,7 @@ fn zit_teardown_leaves_linked_index_target_unchanged() {
         };
         let before = snapshot();
         assert_eq!(tear_down_root(&f.state, &GitVcs::default(), &rec, &|_| Ok(())), Ok(true));
+        assert!(fs::symlink_metadata(&index).is_ok_and(|m| m.file_type().is_symlink()));
         assert_eq!(snapshot(), before, "linked target entries or bytes changed");
     });
 }
