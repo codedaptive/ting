@@ -258,6 +258,8 @@ mod integration {
             "owed-open",
             #[cfg(unix)]
             "symlinked-folder",
+            #[cfg(unix)]
+            "held-linked-folder",
         ] {
             let result = std::panic::catch_unwind(|| {
                 let root = indexed_repo(&format!("uninit-{name}"));
@@ -298,6 +300,47 @@ mod integration {
                             );
                         }
                         assert_eq!(answer, Ok(crate::RemoveAnswer { removed: true, ..Default::default() }), "{name}");
+                    }
+                    #[cfg(unix)]
+                    "held-linked-folder" => {
+                        let target = ::repo_state::git::temp_dir(&format!("uninit-{name}-target"));
+                        let index = index_dir_in(&root, None);
+                        std::fs::remove_dir(&*target).unwrap();
+                        std::fs::rename(&index, &*target).unwrap();
+                        std::os::unix::fs::symlink(&*target, &index).unwrap();
+                        let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
+                        assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{name}: {taken:?}");
+                        let mut hold = Hold::opening(1);
+                        hold.phase = HoldPhase::Held;
+                        hold.owner = true;
+                        hold.store = Some(Arc::new(Store::open_writer(&database_path(&root)).unwrap()));
+                        shared.lock().holds.insert(key.clone(), hold);
+                        let entries = || {
+                            let mut entries: Vec<_> = std::fs::read_dir(&*target).unwrap()
+                                .map(|entry| entry.unwrap())
+                                .filter(|entry| {
+                                    let name = entry.file_name();
+                                    name != WRITER_LOCK_FILE && name != "ccting.db-wal" && name != "ccting.db-shm"
+                                })
+                                .map(|entry| {
+                                    let bytes = if entry.file_name() == "ccting.db" { Vec::new() } else { std::fs::read(entry.path()).unwrap() };
+                                    (entry.file_name(), bytes)
+                                })
+                                .collect();
+                            entries.sort();
+                            entries
+                        };
+                        let before = entries();
+                        let answer = remove_index_root(&shared, &key_root, None);
+                        assert_eq!(answer, Ok(crate::RemoveAnswer {
+                            removed: true,
+                            kept: vec![],
+                            kept_reasons: Default::default(),
+                            unlinked: vec![".ccting".into()],
+                        }), "{name}");
+                        assert_eq!(std::fs::symlink_metadata(&index).unwrap_err().kind(), std::io::ErrorKind::NotFound, "{name}: link remains");
+                        assert_eq!(std::fs::symlink_metadata(target.join(WRITER_LOCK_FILE)).unwrap_err().kind(), std::io::ErrorKind::NotFound, "{name}: writer lock remains in target");
+                        assert_eq!(entries(), before, "{name}: target entries or bytes changed");
                     }
                     #[cfg(unix)]
                     "symlinked-folder" => {
