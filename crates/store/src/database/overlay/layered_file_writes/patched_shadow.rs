@@ -23,8 +23,6 @@ pub(super) fn patched_shadow(
 ) -> Result<ShadowedReads, StoreError> {
     if delta.nodes_changed {
         refresh_nodes(overlay, base, &mut shadow, touched, candidates)?;
-    }
-    if delta.reload_pairs() {
         shadow = shadow.with_pairs(held_pairs(overlay)?);
     }
     if delta.reload_edges() {
