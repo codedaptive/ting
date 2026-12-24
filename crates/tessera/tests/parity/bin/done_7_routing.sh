@@ -34,3 +34,16 @@ held_run() {
   echo "$?" >"$_hr_prefix.code"
   rm -f "$_hr_fifo" "$_hr_prefix.lock.part"
 }
+
+run_row() {
+  _rr_state=$1 _rr_fifo=$2 _rr_prefix=$3 _rr_in=$4 _rr_root=$5 _rr_word=$6
+  shift 6
+  case "$_rr_word" in builder | worker) index_hashes "$_rr_root" "$_rr_prefix.before" ;; esac
+  case "$_rr_word" in
+    builder) held_run "$_rr_state" "$_rr_fifo" "$_rr_prefix" "$@" ;;
+    *)
+      "$@" <"$_rr_in" >"$_rr_prefix.out" 2>"$_rr_prefix.err"
+      echo "$?" >"$_rr_prefix.code" ;;
+  esac
+  case "$_rr_word" in builder | worker) index_hashes "$_rr_root" "$_rr_prefix.after" ;; esac
+}

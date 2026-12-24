@@ -137,14 +137,7 @@ ask() {
     set -- "$@" "$_a"
     _n=$((_n - 1))
   done
-  case "$_word" in builder | worker) index_hashes "$_aroot" "$_out.before" ;; esac
-  case "$_word" in
-    builder) held_run "$dir/state" "$dir/tmp/held" "$_out" side "$_aside" "$_aroot" "$_word" "$@" ;;
-    *)
-      side "$_aside" "$_aroot" "$_word" "$@" <"$_in" >"$_out.out" 2>"$_out.err"
-      echo "$?" >"$_out.code" ;;
-  esac
-  case "$_word" in builder | worker) index_hashes "$_aroot" "$_out.after" ;; esac
+  run_row "$dir/state" "$dir/tmp/held" "$_out" "$_in" "$_aroot" "$_word" side "$_aside" "$_aroot" "$_word" "$@"
 }
 # fresh_root <id> <side> <word>: a copy of the template for one side of a fresh row, indexed plainly unless the word
 # is init; prints its path.
