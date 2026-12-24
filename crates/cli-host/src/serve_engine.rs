@@ -22,22 +22,38 @@ pub(super) fn serve_engine(
     builder: Option<Arc<dyn ProjectBuilder>>,
     state_dir: &Path,
 ) -> Engine {
+    let over: Arc<dyn Fn(&Path) -> Option<usize> + Send + Sync> =
+        Arc::new(|p| ::repo_state::lineage_over_ceiling(&::shared::git::default_vcs(), p));
+    let gate = {
+        let over = over.clone();
+        move |root: &Path| match over(root) {
+            Some(levels) => Err(::server_core::protocol::lineage_guidance(root, levels)),
+            None => Ok(()),
+        }
+    };
+    let check = gate.clone();
     let state = state_dir.to_path_buf();
     let opener: ProjectOpener = Arc::new(move |root: &Path| {
+        check(root)?;
         open_indexed_project_over(root, &layer_bases(root, |at| project_layer_of(&state, at)))
     });
     let state = state_dir.to_path_buf();
+    let check = gate.clone();
     let projects = OpenProjects::new(opener, idle).with_opener_in(Arc::new(move |root: &Path, name: &str| {
+        check(root)?;
         open_indexed_project_over_in(root, &layer_bases(root, |at| project_layer_of(&state, at)), Some(name))
     }));
     let state = state_dir.to_path_buf();
+    let check = gate.clone();
     let projects = projects.with_index_reader(Arc::new(move |root: &Path, folder: Option<&str>| {
+        check(root)?;
         ::builder::open_layer_base(&state, root, folder).map_err(|e| e.to_string())
     }));
     let state = state_dir.to_path_buf();
     let projects = projects
         .with_status_read_bound(resolve_status_deadline(std::env::var(STATUS_DEADLINE_ENV).ok().as_deref()))
         .with_status_opener(Arc::new(move |root, folder| {
+            gate(root)?;
             Ok(Arc::new(open_status_project(
                 root,
                 &layer_bases(root, |at| project_layer_of(&state, at)),
@@ -52,7 +68,9 @@ pub(super) fn serve_engine(
     let state = state_dir.to_path_buf();
     projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&state, root)));
     let Some(builder) = builder else {
-        return Engine::new(registry, projects).with_savings_dir(state_dir.to_path_buf());
+        return Engine::new(registry, projects)
+            .with_lineage_check(over.clone())
+            .with_savings_dir(state_dir.to_path_buf());
     };
     let releaser = builder.clone();
     let catcher = builder.clone();
@@ -68,5 +86,8 @@ pub(super) fn serve_engine(
                 let _ = catcher.catch_up_start(layer, folder);
             });
         }));
-    Engine::new(registry, projects).with_savings_dir(state_dir.to_path_buf()).with_builder(builder)
+    Engine::new(registry, projects)
+        .with_lineage_check(over.clone())
+        .with_savings_dir(state_dir.to_path_buf())
+        .with_builder(builder)
 }

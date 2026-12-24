@@ -28,6 +28,10 @@ impl CliCommand for StatusCliCommand {
         status_asks_for_json(&request.args)
     }
 
+    fn exits_zero_with_guidance(&self) -> bool {
+        true
+    }
+
     fn answers_without_builder(&self) -> bool {
         true
     }

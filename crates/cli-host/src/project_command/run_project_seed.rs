@@ -38,20 +38,20 @@ pub(crate) fn run_project_seed(
     print_seed_outcome(&seed(state_dir, &absolute, program), &absolute, glyphs, out, err)
 }
 
-/// The running server's answer when it routes the seed in `folder`; otherwise the answer of a builder started here,
-/// given `CCTING_STATE_DIR=<state_dir>` so it claims this state dir, seeding in the same `folder`, and stopped
-/// again when the client drops.
-fn seed(state_dir: &Path, absolute: &Path, program: Option<&Path>) -> SeedOutcome {
+fn seed(state_dir: &Path, absolute: &Path, program: Option<&Path>) -> Result<SeedOutcome, String> {
+    if let Some(guidance) = ::server_core::protocol::lineage_guidance_over(absolute) {
+        return Err(guidance);
+    }
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     let folder = folder.as_deref();
     let paths = ServerPaths::for_state_dir(state_dir);
-    if let Some(outcome) = paths.and_then(|paths| request_project_seed(&paths, absolute, folder, HELLO_TIMEOUT)) {
-        return outcome;
+    if let Some(answer) = paths.and_then(|paths| request_project_seed(&paths, absolute, folder, HELLO_TIMEOUT)) {
+        return answer;
     }
     let Some(program) = program else {
-        return SeedOutcome::Failed { message: "the index builder program is not known".into() };
+        return Ok(SeedOutcome::Failed { message: "the index builder program is not known".into() });
     };
     let mut options = BuilderClientOptions::new(program);
     options.envs.push(("CCTING_STATE_DIR".into(), state_dir.into()));
-    BuilderClient::start(options).seed_worktree_in(&absolute.to_string_lossy(), folder)
+    Ok(BuilderClient::start(options).seed_worktree_in(&absolute.to_string_lossy(), folder))
 }

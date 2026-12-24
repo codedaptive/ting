@@ -38,6 +38,7 @@ mod stop_report;
 pub mod stop_server;
 mod sync_reply_answer;
 mod write_answer;
+mod write_guidance;
 pub use ask_cli_command::ask_cli_command;
 pub use ask_cli_command_quietly::ask_cli_command_quietly;
 pub use call_tool::call_tool;
@@ -117,3 +118,5 @@ mod stop_server_tests;
 mod sync_reply_answer_tests;
 #[cfg(test)]
 mod test_server;
+#[cfg(test)]
+mod write_guidance_tests;

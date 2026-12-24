@@ -12,6 +12,10 @@ pub trait CliCommand: Send + Sync {
         self.answer(call)
     }
 
+    fn exits_zero_with_guidance(&self) -> bool {
+        false
+    }
+
     fn answers_without_builder(&self) -> bool {
         false
     }

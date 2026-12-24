@@ -1,4 +1,11 @@
 #[test]
+fn zut_status_exits_zero_with_guidance() {
+    use ::server_core::protocol::CliCommand;
+
+    assert!(super::StatusCliCommand::default().exits_zero_with_guidance());
+}
+
+#[test]
 fn status_deadline_fence_and_late_open() {
     use super::StatusCliCommand;
     use cli_support::{GlyphChoice, ASCII_GLYPHS};

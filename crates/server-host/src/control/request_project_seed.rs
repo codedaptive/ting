@@ -2,6 +2,7 @@
 
 use super::first_server_connection::first_server_connection;
 use super::index_write_reply::index_write_reply;
+use super::write_guidance::write_guidance;
 use crate::daemon::ServerPaths;
 use ::builder::SeedOutcome;
 use serde_json::{json, Value};
@@ -16,34 +17,31 @@ const CLOSED_EARLY: &str = "the Ting server closed the connection before the see
 /// The answer when the server routed the seed but its result is not a `SeedOutcome`.
 const NOT_AN_OUTCOME: &str = "the Ting server's seed reply is not a seed outcome";
 
-/// Asks the server of `paths`' state dir to seed `root` in its data folder `folder` (the CLI's raw `CCTING_DIR`,
-/// the key left out when None) through its builder: the first candidate socket whose protocol-1 hello comes within
-/// `hello_timeout` (`first_server_connection`) carries one `ccting/indexWrite` `{op: "seed", root, folder}`
-/// request (`index_write_reply`); the seed itself has no timeout. None when no candidate answered or the server did not route the seed (`routed: false`): the caller
-/// seeds in process. Otherwise the builder's `SeedOutcome`, or `Failed` with the error's message, `NOT_AN_OUTCOME`
-/// or `CLOSED_EARLY`.
 pub fn request_project_seed(
     paths: &ServerPaths,
     root: &Path,
     folder: Option<&str>,
     hello_timeout: Duration,
-) -> Option<SeedOutcome> {
+) -> Option<Result<SeedOutcome, String>> {
     let stream = first_server_connection(paths, hello_timeout)?;
     match index_write_reply(BufReader::new(&stream), &stream, "seed", root, folder) {
         Some(reply) => outcome_of(reply),
-        None => Some(failed(CLOSED_EARLY)),
+        None => Some(Ok(failed(CLOSED_EARLY))),
     }
 }
 
-fn outcome_of(mut reply: Value) -> Option<SeedOutcome> {
+fn outcome_of(mut reply: Value) -> Option<Result<SeedOutcome, String>> {
     if let Some(error) = reply.get("error") {
-        return Some(failed(error["message"].as_str().unwrap_or_default()));
+        return Some(Ok(failed(error["message"].as_str().unwrap_or_default())));
+    }
+    if let Some(guidance) = write_guidance(&reply["result"]) {
+        return Some(Err(guidance));
     }
     if reply["result"]["routed"] != json!(true) {
         return None;
     }
     let outcome = serde_json::from_value(reply["result"]["result"].take());
-    Some(outcome.unwrap_or_else(|_| failed(NOT_AN_OUTCOME)))
+    Some(Ok(outcome.unwrap_or_else(|_| failed(NOT_AN_OUTCOME))))
 }
 
 fn failed(message: &str) -> SeedOutcome {

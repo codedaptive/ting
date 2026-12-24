@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 impl Engine {
     pub fn new(registry: impl Into<Arc<ToolRegistry>>, projects: OpenProjects) -> Engine {
         Engine {
+            lineage_over: None,
             state_dir: None,
             registry: registry.into(),
             projects: Arc::new(projects),

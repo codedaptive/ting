@@ -5,6 +5,7 @@ use std::path::PathBuf;
 pub struct CalledTool {
     pub result: ToolResult,
     pub rebuild_in_progress: bool,
+    pub guidance: Option<String>,
     pub building: Option<PathBuf>,
     pub queue_place: Option<QueuedPlace>,
 }

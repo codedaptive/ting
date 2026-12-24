@@ -4,7 +4,7 @@ use super::render_parse_check_text::render_parse_check_text;
 use super::write_xiu_answer::write_xiu_answer;
 use super::xiu_form::XiuForm;
 use super::xiu_help::xiu_help;
-use ::cli_support::{write_building_answer, CalledTool, Glyphs};
+use ::cli_support::{write_building_answer, write_lineage_guidance, CalledTool, Glyphs};
 use ::shared::git::resolve_path;
 use serde_json::{Map, Value};
 use std::io::{Read, Write};
@@ -51,6 +51,9 @@ pub fn parse_check_command(
     arguments.insert("content".to_string(), Value::String(String::from_utf8_lossy(&bytes).into_owned()));
     let operand = &parsed.operands[0];
     match ask_tool_form(FORM.tool, arguments, &start, err) {
+        Ok(CalledTool { guidance: Some(text), .. }) => {
+            write_lineage_guidance(&text, parsed.json, out).unwrap_or(1)
+        }
         Ok(CalledTool { building: Some(root), queue_place, .. }) => {
             write_building_answer(&root, queue_place, parsed.json, out).unwrap_or(1)
         }

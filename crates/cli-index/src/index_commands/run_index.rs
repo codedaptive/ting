@@ -23,6 +23,9 @@ pub(crate) fn run_index(
         Some(path) => resolve_path(cwd, Path::new(path)),
         None => resolve_project_path(None, cwd),
     };
+    if let Some(guidance) = ::server_core::protocol::lineage_guidance_over(&root) {
+        return ::cli_support::write_lineage_guidance(&guidance, false, out);
+    }
     if let Some(reason) = unsafe_index_root_reason(&root, effective_home(env).as_deref()).filter(|_| !options.force) {
         writeln!(err, "{} Refusing to index {} — it looks like {reason}. Pass --force to override.", c.paint(c.red, g.err), root.display())?;
         return Ok(1);
@@ -40,6 +43,7 @@ pub(crate) fn run_index(
         &state, faults.as_ref(), &root, folder.as_deref(), options.quiet, &mut printer(verbose, g), g, out, err,
     )? {
         WriteAnswer::Done(build) => build,
+        WriteAnswer::Guidance(guidance) => return writeln!(out, "{guidance}").map(|()| 1),
         WriteAnswer::Building(_) if options.quiet => return Ok(0),
         WriteAnswer::Building(place) => return write_building_answer(&root, place, false, out),
     };
@@ -48,7 +52,11 @@ pub(crate) fn run_index(
     let build = if build.nodes_created == 0 {
         let mut reindex =
             |out: &mut dyn Write| reindex_build(&state, faults.as_ref(), &root, folder.as_deref(), &mut printer(verbose, g), g, out, err);
-        offer_index_ignored_repos(&root, terminal, LogStyle::Plain, &mut reindex, input, g, out)?.unwrap_or(build)
+        match offer_index_ignored_repos(&root, terminal, LogStyle::Plain, &mut reindex, input, g, out)? {
+            Some(Err(guidance)) => return ::cli_support::write_lineage_guidance(&guidance, false, out),
+            Some(Ok(rebuilt)) => rebuilt,
+            None => build,
+        }
     } else {
         build
     };

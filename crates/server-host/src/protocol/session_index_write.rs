@@ -8,7 +8,7 @@ use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
 use ::builder::{BuildProgress, SeedOutcome};
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::{ErrorCode, QueuePlace, QueuedPlace};
+use ::server_core::protocol::{lineage_guidance, ErrorCode, QueuePlace, QueuedPlace};
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -23,31 +23,18 @@ impl Session {
             let message = "ccting/indexWrite is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
         }
-        let invalid = |message: String| Err((ErrorCode::InvalidParams, message, None));
-        let op = match params.and_then(|p| p.get("op")) {
-            Some(Value::String(op)) if FORK_OPS.contains(&op.as_str()) => op.as_str(),
-            Some(Value::String(op)) => return invalid(format!("Unknown op: {op}")),
-            Some(other) => return invalid(format!("Unknown op: {other}")),
-            None => return invalid("Unknown op: undefined".to_string()),
-        };
-        let root = match params.and_then(|p| p.get("root")).and_then(Value::as_str) {
-            Some(root) if !root.trim().is_empty() => root,
-            _ => return invalid("Missing root".to_string()),
-        };
-        if !Path::new(root).is_absolute() {
-            return invalid(format!("The root must be an absolute path: {root}"));
-        }
-        let Some((folder, quiet)) = folder_and_quiet(params) else {
-            return invalid("Invalid folder".to_string());
-        };
+        let (op, root, folder, quiet) =
+            write_request(params).map_err(|message| (ErrorCode::InvalidParams, message, None))?;
         if matches!(op, "reindex" | "release") {
             let reason = "this server routes only sync, seed, init, index and uninit";
             return Ok(json!({"routed": false, "reason": reason}));
         }
+        if let Some(levels) = (op != "uninit").then(|| self.engine.lineage_over(root)).flatten() {
+            return Ok(guidance_reply(root, levels));
+        }
         let Some(builder) = &self.engine.builder else {
             return Ok(json!({"routed": false, "reason": "the server has no index builder"}));
         };
-        let root = Path::new(root);
         if op != "sync" {
             return builder_write(&self.engine, builder.as_ref(), op, root, folder, quiet, events);
         }
@@ -63,8 +50,28 @@ impl Session {
     }
 }
 
-/// The request's `folder` (the CLI's raw `CCTING_DIR`; None when absent or null) and `quiet` (false when absent
-/// or not a bool); None when `folder` is neither a string nor null.
+fn write_request(params: Option<&Value>) -> Result<(&str, &Path, Option<&str>, bool), String> {
+    let op = match params.and_then(|p| p.get("op")) {
+        Some(Value::String(op)) if FORK_OPS.contains(&op.as_str()) => op.as_str(),
+        Some(Value::String(op)) => return Err(format!("Unknown op: {op}")),
+        Some(other) => return Err(format!("Unknown op: {other}")),
+        None => return Err("Unknown op: undefined".to_string()),
+    };
+    let root = match params.and_then(|p| p.get("root")).and_then(Value::as_str) {
+        Some(root) if !root.trim().is_empty() => root,
+        _ => return Err("Missing root".to_string()),
+    };
+    if !Path::new(root).is_absolute() {
+        return Err(format!("The root must be an absolute path: {root}"));
+    }
+    let (folder, quiet) = folder_and_quiet(params).ok_or_else(|| "Invalid folder".to_string())?;
+    Ok((op, Path::new(root), folder, quiet))
+}
+
+fn guidance_reply(root: &Path, levels: usize) -> Value {
+    json!({"lineageGuidance": lineage_guidance(root, levels)})
+}
+
 fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
     let folder = match params.and_then(|p| p.get("folder")) {
         None | Some(Value::Null) => None,
@@ -119,8 +126,10 @@ pub(super) fn held_sync(
     if !matches!(first, Some(Err(WatchSyncError::NotHeld(_)))) {
         return sync_answer(first, queue_place);
     }
-    if let ProjectEnsureOutcome::Building { .. } = builder.ensure_in(root, root, folder) {
-        return pending();
+    match builder.ensure_in(root, root, folder) {
+        ProjectEnsureOutcome::Building { .. } => return pending(),
+        ProjectEnsureOutcome::OverCeiling { root, levels } => return Ok(guidance_reply(&root, levels)),
+        _ => {}
     }
     let retry = builder.sync_in(root, folder);
     if matches!(retry, Some(Err(WatchSyncError::NotHeld(_)))) && needs_rebuild() {

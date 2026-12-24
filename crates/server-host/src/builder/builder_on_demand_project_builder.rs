@@ -4,7 +4,7 @@ use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
 use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
 use ::server_core::protocol::{LayerState, QueuePlace};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, MutexGuard};
 use std::time::Instant;
 
@@ -14,16 +14,18 @@ impl ProjectBuilder for BuilderOnDemand {
         self.ensure_in(project_path, anchor_root, None)
     }
 
-    /// Starts the client on the first call (`BuilderClient::start` never fails and returns once the child is
-    /// spawned, so it runs under the slot's lock and two first calls start one client), then asks it
-    /// (`BuilderClient::ensure_in`, in `folder`) and translates its answer. After `stop`, answers the default
-    /// outcome (nothing to serve).
     fn ensure_in(&self, project_path: &Path, anchor_root: &Path, folder: Option<&str>) -> ProjectEnsureOutcome {
         let Some(client) = client(self) else {
             return ProjectEnsureOutcome::default();
         };
         let anchor_root = anchor_root.to_string_lossy();
-        project_ensure_outcome_from_sync(client.ensure_in(&project_path.to_string_lossy(), Some(&anchor_root), folder))
+        match client.ensure_checked_in(&project_path.to_string_lossy(), Some(&anchor_root), folder) {
+            Ok(outcome) => project_ensure_outcome_from_sync(outcome),
+            Err(over) => ProjectEnsureOutcome::OverCeiling {
+                root: PathBuf::from(over.root),
+                levels: over.levels,
+            },
+        }
     }
 
     /// Starts the client if needed, then asks for the builder's lowest-priority window.

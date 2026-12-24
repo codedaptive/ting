@@ -11,6 +11,7 @@ pub(super) fn answer_sync_reply(
     out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     match reply {
+        WriteAnswer::Guidance(guidance) => writeln!(out, "{guidance}").map(|()| 1),
         WriteAnswer::Building(_) if options.quiet => Ok(0),
         WriteAnswer::Building(place) => write_building_answer(root, *place, false, out),
         WriteAnswer::Done(answer) => report_sync_answer(answer, options, g, out, err),

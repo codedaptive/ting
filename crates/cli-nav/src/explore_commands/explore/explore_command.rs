@@ -1,6 +1,6 @@
 use super::explore_handler_args::explore_handler_args;
 use crate::nav_commands::support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
-use ::cli_support::{ask_server_tool, CalledTool};
+use ::cli_support::{ask_server_tool, write_lineage_guidance, CalledTool};
 use ::cli_support::ControlFailure;
 use ::cli_support::Glyphs;
 use ::shared::git::resolve_path;
@@ -69,6 +69,7 @@ pub fn explore_command(
         options.options.get("--max-files").map(String::as_str),
     );
     let CalledTool { result: answer, rebuild_in_progress, .. } = match ask_server_tool(&|name| std::env::var(name).ok(), "explore", arguments, &start, err) {
+        Ok(CalledTool { guidance: Some(text), .. }) => return write_lineage_guidance(&text, false, out).unwrap_or(1),
         Ok(answered) => answered,
         Err(ControlFailure::NotInitialized) => return nav_error(glyphs, err, &not_available),
         Err(ControlFailure::Failed(why)) => return nav_error(glyphs, err, &format!("{FAILURE}: {why}")),

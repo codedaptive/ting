@@ -22,6 +22,12 @@ mod await_layer_caught_up_tests;
 mod updating_answer;
 mod updating_guidance;
 mod cli_root;
+mod lineage_command_answer;
+#[cfg(test)]
+mod lineage_command_answer_tests;
+mod lineage_tool_result;
+#[cfg(test)]
+mod lineage_tool_result_tests;
 mod collect_builder_reads;
 #[cfg(test)]
 mod collect_builder_reads_tests;

@@ -168,6 +168,10 @@ fn seed_builder(seed_answer: Option<SeedOutcome>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { seed_answer, ..Default::default() })
 }
 
+const GUIDANCE: &str = "/r has 9 lineage levels; Ting serves a folder with at most 8. Reduce the depth: set the \
+    folder's parent nearer the trunk (branch.<branch>.ccvcslibParent), or rebase onto a branch nearer it; or build Ting \
+    with a higher shared::LINEAGE_LEVEL_CEILING.";
+
 fn reply(session: &Session, params: Value) -> Value {
     let request = json!({"jsonrpc":"2.0","id":3,"method":"ccting/indexWrite","params":params});
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
@@ -281,6 +285,28 @@ mod integration {
             assert!(reply(&session, json!({"root":"/r","op":op})).get("result").is_some(), "{op}");
             builder.probe.lock().unwrap().take().unwrap().join().unwrap();
             assert_eq!(*builder.events.lock().unwrap(), ["builder answered", "opened"], "{op}");
+        }
+    }
+
+    #[test]
+    fn zit_a_folder_past_the_lineage_ceiling_gets_the_guidance_and_asks_no_builder_except_uninit() {
+        let guidance = json!({"lineageGuidance": GUIDANCE});
+        let removed = vec![("remove_index", PathBuf::from("/r"), None, false)];
+        for (op, expected, writes) in [
+            ("init", guidance.clone(), vec![]),
+            ("index", guidance.clone(), vec![]),
+            ("sync", guidance.clone(), vec![]),
+            ("seed", guidance, vec![]),
+            ("uninit", json!({"routed":true,"result":{"removed":true}}), removed),
+        ] {
+            let builder = Arc::new(FakeBuilder::default());
+            let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
+                .with_builder(builder.clone())
+                .with_lineage_check(Arc::new(|path| (path == Path::new("/r")).then_some(9)));
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            assert_eq!(reply(&session, json!({"root":"/r","op":op}))["result"], expected, "{op}");
+            assert_eq!(*builder.writes.lock().unwrap(), writes, "{op}");
+            assert!(builder.asked_in.lock().unwrap().is_empty(), "{op}");
         }
     }
 
@@ -428,6 +454,7 @@ mod integration {
                 json!({"routed":true,"result":{"building":true,"queuePlace":0,"coldBuildsAhead":2}})),
             ("current format", ProjectEnsureOutcome::default(), false, None, unheld),
             ("current format queued", ProjectEnsureOutcome::default(), false, Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), json!({"routed":true,"result":{"building":true,"queuePlace":2}})),
+            ("over the lineage ceiling", ProjectEnsureOutcome::OverCeiling { root: "/r".into(), levels: 9 }, true, None, json!({"lineageGuidance": GUIDANCE})),
         ] {
             let builder = FakeBuilder {
                 answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),

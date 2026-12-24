@@ -1,6 +1,7 @@
 use super::building_place::building_place;
 use super::control_request_with_progress::control_request_with_progress;
 use super::routed_write_result::routed_write_result;
+use super::write_guidance::write_guidance;
 use super::{ControlFailure, WriteAnswer};
 use ::builder::{BuildAnswer, BuildProgress};
 use serde_json::json;
@@ -22,6 +23,9 @@ pub fn request_project_index(
     }
     control_request_with_progress(state_dir, faults, "ccting/indexWrite", "index", params, print_notices, progress)
         .and_then(|reply| {
+            if let Some(guidance) = write_guidance(&reply) {
+                return Ok(WriteAnswer::Guidance(guidance));
+            }
             if let Some(place) = building_place(&reply) {
                 return Ok(WriteAnswer::Building(place));
             }
