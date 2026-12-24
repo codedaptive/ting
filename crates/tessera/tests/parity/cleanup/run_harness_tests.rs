@@ -194,7 +194,7 @@ fn cleanup_a_run_folder_that_is_a_link_is_left_as_it_is() {
 #[test]
 fn zit_run_harness_lineage_selects_only_the_lineage_scenario_and_refuses_bad_forms() {
     let root = TestDir::new("run-harness-lineage");
-    let commit = build_sandbox(&root.path, &["sync-after-edits"]);
+    let commit = build_sandbox(&root.path, &["lineage", "sync-after-edits"]);
     let env = base_env(&root.path, &commit);
     let answers = root.path.join("lineage-answers");
     let out_dir = answers.to_str().unwrap();
@@ -222,10 +222,10 @@ fn zit_run_harness_lineage_selects_only_the_lineage_scenario_and_refuses_bad_for
 
     let result = harness(
         &root.path,
-        &["tessera", "--lineage", "chosen", "--out", out_dir],
+        &["tessera", "--lineage", "elsewhere:any", "--out", out_dir],
         &env,
     );
-    assert_eq!(result.code, 0, "lineage run: {}", result.stderr);
+    assert_eq!(result.code, 1, "lineage run: {}", result.stderr);
     let skipped = fs::read_to_string(answers.join("skipped.tsv")).unwrap();
     for row in [
         "index\tbuild\tnot run (--only-scenarios)",
@@ -238,5 +238,10 @@ fn zit_run_harness_lineage_selects_only_the_lineage_scenario_and_refuses_bad_for
     assert!(
         !raw.join("scenarios/sync-after-edits.txt").exists(),
         "sync-after-edits ran"
+    );
+    assert_eq!(
+        fs::read_to_string(raw.join("scenarios/lineage.txt")).unwrap_or_default(),
+        "--- stderr ---\nlineage: unknown corpus in elsewhere:any\n--- exit 2 ---\n",
+        "the lineage scenario did not run on the selector"
     );
 }
