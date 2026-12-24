@@ -14,7 +14,7 @@ pub fn synthesize_layer(
 ) -> Result<usize, StoreError> {
     let held = store.held_paths()?;
     let graph = StoreSynthesisGraph::new(store);
-    let _tests = store.test_scope()?;
+    let _tests = ::store::FileReads::test_scope(store)?;
     let result = layer_synthesis(&graph, ctx, &held, base_changed);
     if let Some(error) = graph.take_error().or_else(|| ctx.take_error()) {
         return Err(error);

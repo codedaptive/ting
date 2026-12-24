@@ -12,7 +12,7 @@ mod integration {
     fn zit_the_pool_holds_no_outbox_sender_so_its_outbox_disconnects_once_every_worker_ends() {
         let t = TempStore::new("pool-outbox");
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2).unwrap();
+            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2, Default::default()).unwrap();
             assert!(!pool.failed.get());
             pool.queue.close();
             let mut exited: Vec<usize> = (0..2)

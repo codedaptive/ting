@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::path::Path;
 use std::sync::mpsc::Sender;
 
@@ -16,6 +17,7 @@ pub(crate) fn store_worker<S, O>(
     root: &Path,
     inbox: WorkerInbox,
     outbox: Sender<FromWorker>,
+    tests: &HashSet<String>,
 ) where
     O: Fn() -> Result<S, StoreError>,
     S: ContextReads,
@@ -30,13 +32,7 @@ pub(crate) fn store_worker<S, O>(
             return;
         }
     };
-    let _tests = match ::store::FileReads::declared_test_paths(&store).map(::shared::DeclaredTests::enter) {
-        Ok(scope) => scope,
-        Err(err) => {
-            let _ = outbox.send(FromWorker::OpenFailed { worker, reason: err.to_string() });
-            return;
-        }
-    };
+    let _tests = ::shared::DeclaredTests::enter(tests.clone());
     let ctx = StoreContext::over_reads(&store, root, MemoBounds::default());
     let imports = JsImportResolver::new();
     let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);

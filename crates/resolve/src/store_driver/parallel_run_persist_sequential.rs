@@ -22,7 +22,7 @@ impl ParallelRun<'_, '_> {
             &mut self.out,
             &mut |n| (self.progress)(n),
         )?;
-        if flow.is_break() || self.engage_tried || self.options.workers < 2 {
+        if flow.is_break() || self.pool_start != super::PoolStart::NotTried || self.options.workers < 2 {
             return Ok(flow);
         }
         self.sequential_time += started.elapsed();
@@ -31,8 +31,7 @@ impl ParallelRun<'_, '_> {
         let projected_ms =
             self.sequential_time.as_micros() * remaining as u128 / self.sequential_refs as u128 / 1_000;
         if should_engage_adaptively(projected_ms, remaining) {
-            self.engage_tried = true;
-            self.pool = (self.start)(self.options.workers.min(workers_worth_starting(projected_ms).max(2)));
+            self.start_pool(self.options.workers.min(workers_worth_starting(projected_ms).max(2)));
         }
         Ok(flow)
     }

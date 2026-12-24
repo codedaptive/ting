@@ -111,7 +111,7 @@ pub fn cold_index_with_source(files: &[(&str, &str)], declared: &[&str], workers
         records.push(record);
     }
     let resolved = {
-        let _scope = sqlite.test_scope().unwrap();
+        let _scope = ::store::FileReads::test_scope(&sqlite).unwrap();
         let ctx = match &source {
             Some(source) => StoreContext::with_source(&sqlite, root.clone(), MemoBounds::default(), Arc::clone(source)),
             None => StoreContext::new(&sqlite, root.clone()),

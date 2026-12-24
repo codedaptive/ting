@@ -1,10 +1,14 @@
+use std::collections::HashSet;
 use std::ops::ControlFlow;
 use std::path::Path;
+use std::sync::Arc;
 use std::thread::Scope;
 use std::time::Duration;
 
+use super::parallel_resolution::ParallelResolution;
 use super::parallel_resolve::ParallelResolve;
 use super::parallel_run::ParallelRun;
+use super::pool_start::PoolStart;
 use super::resolver_pool::ResolverPool;
 use super::StoreResolution;
 use crate::driver::ReferenceResolver;
@@ -21,11 +25,17 @@ pub(crate) fn drive_parallel<'env, S>(
     fan_out_from: usize,
     mut start: S,
     progress: &mut dyn FnMut(usize) -> ControlFlow<()>,
-) -> Result<StoreResolution, StoreError>
+) -> Result<ParallelResolution, StoreError>
 where
-    S: for<'scope> FnMut(&'scope Scope<'scope, 'env>, usize) -> Option<ResolverPool<'scope>>,
+    S: for<'scope> FnMut(
+        &'scope Scope<'scope, 'env>,
+        usize,
+        Arc<HashSet<String>>,
+    ) -> Result<ResolverPool<'scope>, String>,
 {
-    let _tests = store.test_scope()?;
+    let tests = ::store::FileReads::declared_test_paths(store)?;
+    let _tests = ::shared::DeclaredTests::enter(tests.clone());
+    let tests = Arc::new(tests);
     let ctx = StoreContext::new(store, root);
     let imports = JsImportResolver::new();
     let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
@@ -40,7 +50,7 @@ where
         }
     };
     let (mut out, interrupted) = std::thread::scope(|scope| {
-        let mut start = |workers| start(scope, workers);
+        let mut start = |workers| start(scope, workers, Arc::clone(&tests));
         let mut run = ParallelRun {
             store,
             ctx: &ctx,
@@ -49,8 +59,8 @@ where
             fan_out_from,
             total,
             start: &mut start,
+            pool_start: PoolStart::NotTried,
             pool: None,
-            engage_tried: false,
             sequential_time: Duration::ZERO,
             sequential_refs: 0,
             batches_since_idle: 0,
@@ -58,14 +68,13 @@ where
             progress: &mut report,
         };
         if options.workers >= 2 && total >= options.min_refs {
-            run.engage_tried = true;
-            run.pool = (run.start)(options.workers);
+            run.start_pool(options.workers);
         }
         let interrupted = run.run_phase(false, batch_size)?.is_break()
             || run.run_phase(true, batch_size)?.is_break();
-        Ok::<_, StoreError>((run.out, interrupted))
+        Ok::<_, StoreError>((ParallelResolution { run: run.out, pool: run.pool_start }, interrupted))
     })?;
-    out.stopped = interrupted && !store.pending_references_after(0, 1, None)?.is_empty();
-    out.counts = store.counts()?;
+    out.run.stopped = interrupted && !store.pending_references_after(0, 1, None)?.is_empty();
+    out.run.counts = store.counts()?;
     Ok(out)
 }

@@ -24,7 +24,7 @@ fn resolve_pooled<'scope>(
 ) -> (Option<ChunkOut>, bool, Vec<usize>) {
     let ctx = StoreContext::new(&t.store, t.root());
     let resolver = ReferenceResolver::new(&ctx);
-    let mut start = |_: usize| -> Option<ResolverPool<'scope>> { None };
+    let mut start = |_: usize| Err("unused starter".into());
     let mut reports = Vec::new();
     let mut progress = |n| {
         reports.push(n);
@@ -41,7 +41,7 @@ fn resolve_pooled<'scope>(
         total: before + batch.len(),
         start: &mut start,
         pool,
-        engage_tried: true,
+        pool_start: super::PoolStart::NotTried,
         sequential_time: Duration::ZERO,
         sequential_refs: 0,
         batches_since_idle: 0,
@@ -78,7 +78,7 @@ mod integration {
     fn zit_a_batch_below_fan_out_from_is_left_to_the_run_and_the_pool_kept() {
         let t = TempStore::new("pooled-below-fan-out");
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2).unwrap();
+            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2, Default::default()).unwrap();
             let (answer, kept, reports) = resolve_pooled(&t, Some(pool), 4, 0, &three(), None);
             assert_eq!(answer, None);
             assert!(kept);
@@ -105,7 +105,7 @@ mod integration {
         let t = TempStore::new("pooled-progress");
         let batch: Vec<_> = (0..130).map(|i| reference(&format!("r{i}"))).collect();
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2).unwrap();
+            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2, Default::default()).unwrap();
             let (answer, kept, reports) = resolve_pooled(&t, Some(pool), 1, 10, &batch, None);
             assert_eq!(answer, Some(sequential(&t, &batch)));
             assert!(kept);
@@ -118,7 +118,7 @@ mod integration {
     fn zit_a_begun_batch_is_finished_whatever_its_size() {
         let t = TempStore::new("pooled-begun");
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2).unwrap();
+            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2, Default::default()).unwrap();
             let begun_refs = vec![reference("begun-a"), reference("begun-b")];
             let begun = pool.begin_batch(vec![begun_refs.clone()]).unwrap();
             let (answer, kept, _) = resolve_pooled(&t, Some(pool), 100, 0, &three(), Some(begun));

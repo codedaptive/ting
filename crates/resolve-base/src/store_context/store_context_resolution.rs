@@ -50,7 +50,7 @@ impl<S: ContextReads> ResolutionContext for StoreContext<'_, S> {
     fn get_nodes_by_language_and_kind(&self, language: Language, kind: NodeKind) -> Vec<Node> {
         self.method("get_nodes_by_language_and_kind", || {
             self.keep(self.read("nodes_by_language_and_kind", || {
-                ContextReads::nodes_by_language_and_kind(self.store, language, kind)
+                ::store::NodeReads::nodes_by_language_and_kind(self.store, language, kind)
             }))
         })
     }

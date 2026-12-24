@@ -24,7 +24,7 @@ pub(super) fn synthesize_with(
     graph: &StoreSynthesisGraph<'_>,
     ctx: &StoreContext<'_>,
 ) -> Result<usize, StoreError> {
-    let _tests = store.test_scope()?;
+    let _tests = ::store::FileReads::test_scope(store)?;
     let edges = synthesize_callback_edges(graph, ctx, synth_passes());
     let inputs = synthesis_inputs(ctx);
     if let Some(error) = graph.take_error().or_else(|| ctx.take_error()) {
