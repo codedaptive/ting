@@ -13,9 +13,9 @@ pub fn judge_lineage_run(run: &LineageRun, table: &str) -> Vec<RuleVerdict> {
         outcome: RuleOutcome::Fail(why.into()),
         owner: SYNC_OWNER.into(),
     };
-    let over_ceiling = |key: &str| run.fact(key).parse::<usize>().is_ok_and(|n| n > 8);
+    let over_ceiling = run.fact("shape_levels").parse::<usize>().is_ok_and(|n| n > 8);
     let mut verdicts = judge_broke(run);
-    if !run.guidance.is_empty() || over_ceiling("levels") || over_ceiling("shape_levels") {
+    if !run.guidance.is_empty() || (over_ceiling && verdicts.is_empty()) {
         let branches: Vec<&str> = run.fact("branches").split_whitespace().collect();
         if branches.is_empty() {
             verdicts.push(fail("missing branches"));
