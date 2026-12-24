@@ -50,6 +50,20 @@ mod integration {
     }
 
     #[test]
+    fn zit_a_builder_refusal_over_the_ceiling_answers_the_lineage_message() {
+        let tmp = TempDir::new("seed-gate-ceiling");
+        let path = tmp.join("path");
+        let deep = tmp.join("deep");
+        let h = Harness::new(&tmp.path, None);
+        h.outcome(ProjectEnsureOutcome::OverCeiling { root: deep.clone(), levels: 10 });
+        let message = json!({"message": ::server_core::protocol::lineage_guidance(&deep, 10)}).to_string();
+        let note = seed_worktree_index(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true);
+        assert_eq!(note, Some(message));
+        let notes = h.engine.builder_guidance.lock().unwrap();
+        assert!(notes.unbuilt_directories.is_empty() && notes.unseeded_worktrees.is_empty());
+    }
+
+    #[test]
     fn zit_fieldless_none_clears_plain_directory_guidance_in_the_shared_engine() {
         let tmp = TempDir::new("seed-gate-clear");
         let path = tmp.join("missing");

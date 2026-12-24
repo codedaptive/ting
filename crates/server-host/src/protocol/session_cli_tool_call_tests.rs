@@ -135,6 +135,22 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_cli_tool_call_over_the_ceiling_answers_the_lineage_guidance_without_the_tool() {
+        let start = Path::new("/work/topic");
+        let calls = Arc::new(AtomicUsize::new(0));
+        let builder = Arc::new(RecordingBuilder::default());
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(RootProbe { calls: calls.clone() }));
+        let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None))
+            .with_builder(builder.clone())
+            .with_lineage_check(Arc::new(|_| Some(9)));
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let answer = reply(&session, json!({"name": "explore", "arguments": {}, "start": start}));
+        assert_eq!(answer["result"], json!({"message": ::server_core::protocol::lineage_guidance(start, 9)}));
+        assert_eq!((calls.load(Ordering::SeqCst), builder.asked()), (0, Vec::<String>::new()));
+    }
+
+    #[test]
     fn savings_come_from_each_tool_request() {
         let index = TempDir::new("cli-tool-savings");
         marker(&index.path);

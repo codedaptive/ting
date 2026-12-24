@@ -16,9 +16,10 @@ pub(crate) fn reindex_build(
     g: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
-) -> io::Result<Option<BuildAnswer>> {
+) -> io::Result<Option<Result<BuildAnswer, String>>> {
     match request_index_build(state, faults, root, folder, false, print, g, out, err)? {
-        WriteAnswer::Done(build) => Ok(Some(build)),
+        WriteAnswer::Done(build) => Ok(Some(Ok(build))),
+        WriteAnswer::Guidance(guidance) => Ok(Some(Err(guidance))),
         WriteAnswer::Building(place) => {
             write_building_answer(root, place, false, out)?;
             Ok(None)

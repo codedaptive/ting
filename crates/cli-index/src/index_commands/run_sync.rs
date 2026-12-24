@@ -11,6 +11,9 @@ pub(crate) fn run_sync(
     root: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
     out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
+    if let Some(guidance) = ::server_core::protocol::lineage_guidance_over(root) {
+        return ::cli_support::write_lineage_guidance(&guidance, false, out);
+    }
     let state = env.state_dir_for_serve(err);
     if !is_initialized(root) && !state.as_ref().is_ok_and(|dir| ::builder::registry::project_layer_of(dir, root).is_some()) {
         return not_initialized(root, options, g, err);

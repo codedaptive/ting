@@ -34,6 +34,7 @@ mod hold_slot;
 mod ignored_repo_offer;
 mod index_commands_through_server;
 mod index_state_masked;
+mod lineage_ceiling;
 #[cfg(target_os = "macos")]
 mod masked_status_json;
 #[cfg(target_os = "macos")]

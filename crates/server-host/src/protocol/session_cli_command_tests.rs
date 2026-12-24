@@ -271,6 +271,39 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_cli_command_over_the_ceiling_answers_the_lineage_guidance_without_the_builder() {
+        struct Guided(bool);
+        impl CliCommand for Guided {
+            fn answer(&self, _: &CliCommandCall<'_>) -> CliCommandAnswer {
+                panic!("answered a folder over the ceiling")
+            }
+            fn answers_without_builder(&self) -> bool { self.0 }
+            fn exits_zero_with_guidance(&self) -> bool { self.0 }
+        }
+
+        let start = Path::new("/work/topic");
+        let guidance = ::server_core::protocol::lineage_guidance(start, 9);
+        let text = format!("{guidance}\n");
+        for (case, status, args, stdout, exit_code) in [
+            ("command", false, json!([]), text.clone(), 1),
+            ("command --json", false, json!(["--json"]), format!("{}\n", json!({"message": guidance})), 1),
+            ("status", true, json!([]), text, 0),
+        ] {
+            let builder = Arc::new(RecordingBuilder::default());
+            let mut registry = ToolRegistry::new();
+            registry.register_cli_command("callers", Box::new(Guided(status)));
+            let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None))
+                .with_builder(builder.clone())
+                .with_lineage_check(Arc::new(|_| Some(9)));
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let params = json!({"command": "callers", "args": args, "launchDir": start, "start": start});
+            assert_eq!(reply(&session, params)["result"], json!({"stdout": stdout, "stderr": "", "exitCode": exit_code}), "{case}");
+            assert_eq!(builder.asked(), Vec::<String>::new(), "{case}");
+            assert!(builder.queue_reads.lock().unwrap().is_empty(), "{case}");
+        }
+    }
+
+    #[test]
     fn zit_cli_command() {
         assert_no_data_dir_env();
         let index = TempDir::new("cli-command-index");

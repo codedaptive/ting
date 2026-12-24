@@ -4,4 +4,5 @@ use ::server_core::protocol::QueuedPlace;
 pub enum WriteAnswer<T> {
     Done(T),
     Building(Option<QueuedPlace>),
+    Guidance(String),
 }

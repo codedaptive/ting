@@ -7,6 +7,12 @@ mod is_older_format;
 #[cfg(test)]
 mod is_older_format_tests;
 mod layer_state;
+mod lineage_guidance;
+mod lineage_guidance_over;
+#[cfg(test)]
+mod lineage_guidance_over_tests;
+#[cfg(test)]
+mod lineage_guidance_tests;
 mod queue_place;
 mod queued_building_note;
 mod queued_place;
@@ -66,6 +72,8 @@ pub use answer_kind::AnswerKind;
 pub use cli_command::CliCommand;
 pub use is_older_format::is_older_format;
 pub use layer_state::LayerState;
+pub use lineage_guidance::lineage_guidance;
+pub use lineage_guidance_over::lineage_guidance_over;
 pub use queue_place::QueuePlace;
 pub use queued_place::QueuedPlace;
 pub use queued_building_note::queued_building_note;

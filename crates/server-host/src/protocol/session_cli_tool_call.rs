@@ -2,6 +2,7 @@ use super::absolute_param::absolute_param;
 use super::building_queue_place::building_queue_place;
 use super::first_build_result::first_build_result;
 use super::cli_root::CliRoot;
+use super::lineage_tool_result::lineage_tool_result;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::updating_guidance::updating_guidance;
@@ -45,6 +46,7 @@ impl Session {
                 *readiness = CallReadiness::Building(root.clone());
                 return first_build_result(&root, building_queue_place(&self.engine, &root, folder));
             }
+            CliRoot::OverCeiling(root, levels) => return Ok(lineage_tool_result(&root, levels)),
             CliRoot::Missing => return Err(not_initialized_error(start)),
         };
         let mut params = params.cloned().unwrap_or_default();

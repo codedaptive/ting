@@ -1,6 +1,5 @@
 use ::tool_support::text::comma_count;
-use crate::index_support::{index_result_from_build_answer, log_line, print_index_result, LogStyle};
-use ::builder::BuildAnswer;
+use crate::index_support::{log_line, LogStyle};
 use ::cli_support::{ClackLevel, Glyphs};
 use ::source_files::{add_include_ignored_patterns, include_ignored_pattern_for, PROJECT_CONFIG_FILENAME};
 use std::io::{self, BufRead, Write};
@@ -8,11 +7,11 @@ use std::path::Path;
 
 const SHOWN: usize = 6;
 
-pub(crate) fn offer_for_repos(
+pub(crate) fn offer_for_repos<T>(
     root: &Path, repos: &[String], interactive: bool, style: LogStyle,
-    reindex: &mut dyn FnMut(&mut dyn Write) -> io::Result<Option<BuildAnswer>>, input: &mut dyn BufRead, g: &Glyphs,
+    reindex: &mut dyn FnMut(&mut dyn Write) -> io::Result<Option<T>>, input: &mut dyn BufRead, g: &Glyphs,
     out: &mut dyn Write,
-) -> io::Result<Option<BuildAnswer>> {
+) -> io::Result<Option<T>> {
     let line = |level: ClackLevel, message: &str, out: &mut dyn Write| log_line(style, level, message, g, out);
     let one = repos.len() == 1;
     let count = comma_count(repos.len());
@@ -25,7 +24,7 @@ pub(crate) fn offer_for_repos(
     };
     line(ClackLevel::Warn, &format!("Your .gitignore excludes {what} here, so {were} not indexed: {names}{extra}."), out)?;
     let patterns: Vec<String> = repos.iter().map(|r| include_ignored_pattern_for(r)).collect();
-    let hint = |out: &mut dyn Write| -> io::Result<Option<BuildAnswer>> {
+    let hint = |out: &mut dyn Write| -> io::Result<Option<T>> {
         print_hint(one, &patterns, style, g, out)?;
         Ok(None)
     };
@@ -42,11 +41,7 @@ pub(crate) fn offer_for_repos(
     let entries = if added == 1 { "entry" } else { "entries" };
     line(ClackLevel::Success,
         &format!("Added {} {entries} to {PROJECT_CONFIG_FILENAME} {} re-indexing…", comma_count(added), g.dash), out)?;
-    let Some(build) = reindex(out)? else {
-        return Ok(None);
-    };
-    print_index_result(&index_result_from_build_answer(&build), true, style, g, out)?;
-    Ok(Some(build))
+    reindex(out)
 }
 
 /// The fork's `manualHint`: how to opt the repositories in by hand, with the `includeIgnored` snippet whose

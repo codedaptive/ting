@@ -5,7 +5,7 @@ use super::orphans_answer::orphans_answer;
 use super::orphans_options::ORPHANS_OPTIONS;
 use super::orphans_tool_args::orphans_tool_args;
 use super::parse_orphans_cli_args::parse_orphans_cli_args;
-use ::cli_support::{write_building_answer, CalledTool, Glyphs};
+use ::cli_support::{write_building_answer, write_lineage_guidance, CalledTool, Glyphs};
 use ::shared::git::resolve_path;
 use ::tool_orphans::orphans::base_required;
 use std::io::Write;
@@ -32,6 +32,9 @@ pub fn orphans_command(
     }
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
     match ask_tool_form("orphans", orphans_tool_args(&parsed), &start, err) {
+        Ok(CalledTool { guidance: Some(text), .. }) => {
+            write_lineage_guidance(&text, parsed.json, out).unwrap_or(1)
+        }
         Ok(CalledTool { building: Some(root), queue_place, .. }) => {
             write_building_answer(&root, queue_place, parsed.json, out).unwrap_or(1)
         }

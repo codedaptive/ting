@@ -6,32 +6,33 @@ use ::cli_support::Glyphs;
 use std::io::Write;
 use std::path::Path;
 
-/// Prints `outcome` of seeding `absolute` and returns its exit code: `Seeded <root>` or `<root> already has an
-/// index` on `out` with 0, `Could not seed <absolute>: no sibling worktree has an index` on `out` with 3, and
-/// `Could not seed <absolute>: <message>` on `err` with 1.
 pub(super) fn print_seed_outcome(
-    outcome: &SeedOutcome,
+    answer: &Result<SeedOutcome, String>,
     absolute: &Path,
     glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
     let colors = glyphs.colors;
-    match outcome {
-        SeedOutcome::Seeded { root } => {
+    match answer {
+        Err(guidance) => {
+            let _ = writeln!(out, "{guidance}");
+            1
+        }
+        Ok(SeedOutcome::Seeded { root }) => {
             let _ = writeln!(out, "{} Seeded {root}", colors.paint(colors.green, glyphs.ok));
             0
         }
-        SeedOutcome::AlreadyIndexed { root } => {
+        Ok(SeedOutcome::AlreadyIndexed { root }) => {
             let _ = writeln!(out, "{} {root} already has an index", colors.paint(colors.green, glyphs.ok));
             0
         }
-        SeedOutcome::NoSibling => {
+        Ok(SeedOutcome::NoSibling) => {
             let info = colors.paint(colors.blue, glyphs.info);
             let _ = writeln!(out, "{info} Could not seed {}: no sibling worktree has an index", absolute.display());
             3
         }
-        SeedOutcome::Failed { message } => {
+        Ok(SeedOutcome::Failed { message }) => {
             let mark = colors.paint(colors.red, glyphs.err);
             let _ = writeln!(err, "{mark} Could not seed {}: {message}", absolute.display());
             1

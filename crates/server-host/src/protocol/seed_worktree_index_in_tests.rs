@@ -96,3 +96,25 @@ fn zut_cli_and_mcp_return_the_overlay_note_while_ensure_blocks() {
         probe.expect(&root, &anchor_root, folder);
     }
 }
+
+#[test]
+fn zut_a_folder_over_the_ceiling_gets_the_lineage_message_before_the_builder() {
+    use crate::builder::test_builder::RecordingBuilder;
+    use ::server_core::anchor::RepoAnchor;
+
+    let path = Path::new("/work/topic");
+    let anchor = RepoAnchor { launch_dir: path.into(), root: path.into(), common_dir: None };
+    let message = serde_json::json!({"message": ::server_core::protocol::lineage_guidance(path, 9)}).to_string();
+    for (case, with_builder, cli_root) in [("no builder", false, None), ("mcp", true, None), ("cli", true, Some(path))] {
+        let builder = Arc::new(RecordingBuilder::default());
+        let mut engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
+            .with_lineage_check(Arc::new(|_| Some(9)));
+        if with_builder {
+            engine = engine.with_builder(builder.clone());
+        }
+        let mut readiness = CallReadiness::Ready;
+        let note = seed_worktree_index_in(&engine, path, &anchor, cli_root, None, &mut readiness, true);
+        assert_eq!(note.as_deref(), Some(message.as_str()), "{case}");
+        assert_eq!((builder.asked(), readiness), (Vec::<String>::new(), CallReadiness::Ready), "{case}");
+    }
+}

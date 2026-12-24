@@ -1,4 +1,5 @@
 use super::building_place::building_place;
+use super::write_guidance::write_guidance;
 use super::{ControlFailure, WriteAnswer};
 use ::builder::SyncAnswer;
 use serde_json::{json, Value};
@@ -6,6 +7,9 @@ use serde_json::{json, Value};
 const NOT_AN_ANSWER: &str = "the Ting server's sync reply is not a sync answer";
 
 pub(super) fn sync_reply_answer(mut result: Value) -> Result<WriteAnswer<SyncAnswer>, ControlFailure> {
+    if let Some(guidance) = write_guidance(&result) {
+        return Ok(WriteAnswer::Guidance(guidance));
+    }
     if result["routed"] == json!(false) {
         return Err(ControlFailure::Failed(result["reason"].as_str().unwrap_or_default().to_string()));
     }

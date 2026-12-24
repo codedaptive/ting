@@ -42,36 +42,41 @@ mod integration {
     fn zit_call_tool_sends_the_control_hello_and_one_call_and_returns_its_answer() {
         let closed = ControlFailure::Failed("the Ting server closed the connection before answering".into());
         let not_a_result = ControlFailure::Failed("the Ting server's answer is not a tool result".into());
-        let rows: [(&str, &'static str, Result<CalledTool, ControlFailure>); 11] = [
+        let rows: [(&str, &'static str, Result<CalledTool, ControlFailure>); 12] = [
             (
                 "result after a notification and another id",
                 "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\"}\n{\"jsonrpc\":\"2.0\",\"id\":\"other\",\"result\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\"}}\n",
-                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, building: None, queue_place: None }),
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, guidance: None, building: None, queue_place: None }),
             ),
             (
                 "first build marked independently of content",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\",\"indexBuild\":\"building\"}}\n",
-                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, building: Some("/root".into()), queue_place: None }),
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, guidance: None, building: Some("/root".into()), queue_place: None }),
             ),
             (
                 "queued first build with its place",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\",\"indexBuild\":\"queued\",\"queuePlace\":4}}\n",
-                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, building: Some("/root".into()), queue_place: Some(QueuedPlace { jobs_ahead: 4, cold_builds_ahead: 0 }) }),
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, guidance: None, building: Some("/root".into()), queue_place: Some(QueuedPlace { jobs_ahead: 4, cold_builds_ahead: 0 }) }),
             ),
             (
                 "queued first build waiting for a slot",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\",\"indexBuild\":\"queued\",\"queuePlace\":4,\"coldBuildsAhead\":2}}\n",
-                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, building: Some("/root".into()), queue_place: Some(QueuedPlace { jobs_ahead: 4, cold_builds_ahead: 2 }) }),
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: false, guidance: None, building: Some("/root".into()), queue_place: Some(QueuedPlace { jobs_ahead: 4, cold_builds_ahead: 2 }) }),
             ),
             (
                 "rebuilding over a finished index",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\",\"rebuildInProgress\":true}}\n",
-                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: true, building: None, queue_place: None }),
+                Ok(CalledTool { result: text("hi", false), rebuild_in_progress: true, guidance: None, building: None, queue_place: None }),
             ),
             (
                 "an error answer of the tool",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"bad\"}],\"isError\":true,\"indexRoot\":\"/root\"}}\n",
-                Ok(CalledTool { result: text("bad", true), rebuild_in_progress: false, building: None, queue_place: None }),
+                Ok(CalledTool { result: text("bad", true), rebuild_in_progress: false, guidance: None, building: None, queue_place: None }),
+            ),
+            (
+                "guidance before reading an index",
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"message\":\"Reduce the depth\"}}\n",
+                Ok(CalledTool { result: ToolResult::default(), rebuild_in_progress: false, guidance: Some("Reduce the depth".into()), building: None, queue_place: None }),
             ),
             (
                 "error reply",

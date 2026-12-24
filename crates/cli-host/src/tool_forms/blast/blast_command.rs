@@ -5,7 +5,7 @@ use super::blast_options::BLAST_OPTIONS;
 use super::blast_handler_args::blast_handler_args;
 use super::parse_blast_argv::parse_blast_argv;
 use super::blast_asks_help::blast_asks_help;
-use ::cli_support::{write_building_answer, CalledTool, Glyphs};
+use ::cli_support::{write_building_answer, write_lineage_guidance, CalledTool, Glyphs};
 use ::shared::git::resolve_path;
 use std::io::Write;
 use std::path::Path;
@@ -33,6 +33,9 @@ pub fn blast_command(
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
     let json = parsed.format.as_deref() == Some("json");
     match ask_tool_form("blast", blast_handler_args(&parsed), &start, err) {
+        Ok(CalledTool { guidance: Some(text), .. }) => {
+            write_lineage_guidance(&text, json, out).unwrap_or(1)
+        }
         Ok(CalledTool { building: Some(root), queue_place, .. }) => {
             write_building_answer(&root, queue_place, json, out).unwrap_or(1)
         }

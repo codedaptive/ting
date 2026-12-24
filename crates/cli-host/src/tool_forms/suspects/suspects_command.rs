@@ -1,7 +1,7 @@
 use super::parse_suspects_cli_args::parse_suspects_cli_args;
 use super::suspects_handler_args::suspects_handler_args;
 use super::write_suspects_result::write_suspects_result;
-use ::cli_support::{ask_server_tool, write_building_answer, CalledTool, ControlFailure, Glyphs};
+use ::cli_support::{ask_server_tool, write_building_answer, write_lineage_guidance, CalledTool, ControlFailure, Glyphs};
 use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
@@ -44,6 +44,9 @@ pub fn suspects_command(
             })
     });
     match asked {
+        Ok(Some((CalledTool { guidance: Some(text), .. }, json))) => {
+            write_lineage_guidance(&text, json, out).unwrap_or(1)
+        }
         Ok(None) => match write!(out, "Usage: {PROGRAM_NAME} suspects [options]\n\n{SUSPECTS_HELP}") {
             Ok(()) => 0,
             Err(error) => {

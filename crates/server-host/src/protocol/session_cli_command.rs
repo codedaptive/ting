@@ -2,6 +2,7 @@ use super::first_build_answer::first_build_answer;
 use super::absolute_param::absolute_param;
 use super::asks_for_json::asks_for_json;
 use super::cli_root::CliRoot;
+use super::lineage_command_answer::lineage_command_answer;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
@@ -60,7 +61,11 @@ impl Session {
             Deadline::unbounded()
         };
         let (picked, (layer_state, queue_place, not_read_in_time)) = if own {
-            (command.own_index_root(&request), BuilderReads::default())
+            let root = command.own_index_root(&request);
+            if root.as_deref().and_then(|root| self.engine.lineage_over(root)).is_some() {
+                return serialize(::server_core::protocol::CliCommandAnswer::default());
+            }
+            (root, BuilderReads::default())
         } else {
             let (picked, reads) = pick_root(&self.engine, &request, no_wait.then_some(&deadline));
             let folder = request.folder.as_deref();
@@ -74,6 +79,9 @@ impl Session {
                 CliRoot::Building(root) => {
                     *readiness = CallReadiness::Building(root.clone());
                     return first_build_answer(&self.engine, &request, &root, no_wait.then_some(reads), json());
+                }
+                CliRoot::OverCeiling(root, levels) => {
+                    return lineage_command_answer(&root, levels, json(), command.exits_zero_with_guidance());
                 }
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
             }
@@ -134,7 +142,7 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
     let picked = CliRoot::pick_without_builder(engine, &request.start, request.start_is_root, folder);
     let root = match &picked {
         CliRoot::Ready(root) | CliRoot::Building(root) | CliRoot::Updating(root) => root,
-        CliRoot::Missing => return (CliRoot::Missing, BuilderReads::default()),
+        CliRoot::OverCeiling(..) | CliRoot::Missing => return (picked, BuilderReads::default()),
     };
     let key = folder_key(root, folder);
     let (state, place, mut late) = status_builder_reads(engine.builder.clone(), root, key.as_deref(), deadline);

@@ -85,6 +85,7 @@ fn base_first_build_requires_a_zero_count_and_an_active_job() {
             CliRoot::Building(_) => assert!(building),
             CliRoot::Ready(_) => assert!(!building),
             CliRoot::Updating(_) => panic!("plain index classified as an overlay"),
+            CliRoot::OverCeiling(..) => panic!("no lineage check given"),
             CliRoot::Missing => panic!("missed the index"),
         }
         if !finished {
@@ -115,5 +116,19 @@ fn disk_root_reads_the_server_folder_index_when_the_request_names_none() {
             .with_builder(Arc::new(Running));
         let picked = CliRoot::disk_root(&engine, tmp.path.clone(), None, true, server_folder);
         assert_eq!(matches!(picked, CliRoot::Building(_)), building, "{server_folder:?}");
+    }
+}
+
+#[test]
+fn zut_pick_answers_over_ceiling_before_any_other_work() {
+    let start = Path::new("/work/topic");
+    let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
+        .with_builder(Arc::new(Running))
+        .with_lineage_check(Arc::new(|_| Some(9)));
+    for (case, picked) in [
+        ("pick", CliRoot::pick(&engine, start, false, None)),
+        ("pick_without_builder", CliRoot::pick_without_builder(&engine, start, true, None)),
+    ] {
+        assert!(matches!(picked, CliRoot::OverCeiling(root, 9) if root == start), "{case}");
     }
 }

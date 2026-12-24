@@ -38,6 +38,8 @@ fn a_sync_result_is_the_routed_answer_or_the_failure_to_print() {
             Ok(WriteAnswer::Building(Some(QueuedPlace { jobs_ahead: 2, cold_builds_ahead: 0 })))),
         ("cold build queued", json!({"routed": true, "result": {"building": true, "queuePlace": 2, "coldBuildsAhead": 3}}),
             Ok(WriteAnswer::Building(Some(QueuedPlace { jobs_ahead: 2, cold_builds_ahead: 3 })))),
+        ("past the lineage ceiling", json!({"lineageGuidance": "/r has 9 lineage levels"}),
+            Ok(WriteAnswer::Guidance("/r has 9 lineage levels".to_string()))),
         ("not routed", json!({"routed": false, "reason": "no builder"}), failed("no builder")),
         ("routed without sync", json!({"routed": true, "result": {"filesChanged": 0}}),
             failed("the Ting server's sync reply is not a sync answer")),

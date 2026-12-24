@@ -15,6 +15,7 @@ pub(super) enum CliRoot {
     Ready(PathBuf),
     Updating(PathBuf),
     Building(PathBuf),
+    OverCeiling(PathBuf, usize),
     Missing,
 }
 
@@ -37,10 +38,16 @@ impl CliRoot {
     }
 
     pub(super) fn pick(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Self {
+        if let Some(levels) = engine.lineage_over(start) {
+            return Self::OverCeiling(start.to_path_buf(), levels);
+        }
         Self::pick_with(engine, start, exact, folder, true)
     }
 
     pub(super) fn pick_without_builder(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Self {
+        if let Some(levels) = engine.lineage_over(start) {
+            return Self::OverCeiling(start.to_path_buf(), levels);
+        }
         for root in start.ancestors().take(if exact { 1 } else { usize::MAX }) {
             if engine.projects.is_fenced_in(root, folder) {
                 return Self::Ready(root.to_path_buf());
@@ -100,6 +107,7 @@ impl CliRoot {
         }
         match builder.ensure_in(&root, &root, key) {
             ProjectEnsureOutcome::Building { root } => Self::Building(root),
+            ProjectEnsureOutcome::OverCeiling { root, levels } => Self::OverCeiling(root, levels),
             _ => Self::Ready(root),
         }
     }
@@ -136,6 +144,7 @@ impl CliRoot {
         }
         match builder.ensure_in(root, root, key.as_deref()) {
             ProjectEnsureOutcome::Building { root } | ProjectEnsureOutcome::Ready { root } => Self::Building(root),
+            ProjectEnsureOutcome::OverCeiling { root, levels } => Self::OverCeiling(root, levels),
             ProjectEnsureOutcome::None { .. } => Self::Missing,
         }
     }

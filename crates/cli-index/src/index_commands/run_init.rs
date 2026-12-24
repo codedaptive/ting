@@ -26,6 +26,9 @@ pub(crate) fn run_init(
     root: &Path, options: &IndexOptions, terminal: bool, env: &ServeEnv, g: &Glyphs,
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
+    if let Some(guidance) = ::server_core::protocol::lineage_guidance_over(root) {
+        return ::cli_support::write_lineage_guidance(&guidance, false, out);
+    }
     clack_intro("Initializing Ting", g, out)?;
     if let Some(reason) = unsafe_index_root_reason(root, effective_home(env).as_deref()).filter(|_| !options.force) {
         clack_log(ClackLevel::Error, &format!("Refusing to initialize in {} — it looks like {reason}.", root.display()), g, out)?;
@@ -61,6 +64,7 @@ pub(crate) fn run_init(
         return Err(error);
     }
     let (build, schemaless_rebuilt) = match answer {
+        WriteAnswer::Guidance(guidance) => return writeln!(out, "{guidance}").map(|()| 1),
         WriteAnswer::Building(place) => {
             let (note, code) = building_answer(root, place, false);
             clack_log(ClackLevel::Info, &note, g, out)?;
@@ -92,7 +96,11 @@ pub(crate) fn run_init(
             };
             reindex_build(&state, faults.as_ref(), root, folder.as_deref(), &mut print, g, out, err)
         };
-        offer_index_ignored_repos(root, terminal && !options.yes, LogStyle::Clack, &mut reindex, input, g, out)?;
+        if let Some(Err(guidance)) = offer_index_ignored_repos(
+            root, terminal && !options.yes, LogStyle::Clack, &mut reindex, input, g, out,
+        )? {
+            return ::cli_support::write_lineage_guidance(&guidance, false, out);
+        }
     }
     offer_hooks(root, options, input, g, out);
     clack_outro("Done", g, out)?;

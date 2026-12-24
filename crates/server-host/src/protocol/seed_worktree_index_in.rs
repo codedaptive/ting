@@ -15,6 +15,8 @@ use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
 use super::CallReadiness;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::server_core::protocol::lineage_guidance;
+use serde_json::json;
 use std::path::Path;
 
 pub(super) fn seed_worktree_index_in(
@@ -26,6 +28,9 @@ pub(super) fn seed_worktree_index_in(
     readiness: &mut CallReadiness,
     ask: bool,
 ) -> Option<String> {
+    if let Some(levels) = engine.lineage_over(project_path) {
+        return Some(json!({"message": lineage_guidance(project_path, levels)}).to_string());
+    }
     let builder = engine.builder.as_deref()?;
     let mut building_gate = |note: Option<String>, root: &Path| {
         if note.is_some() {
@@ -125,6 +130,9 @@ fn ensure_and_remember(
         ProjectEnsureOutcome::None { unbuilt: Some(unbuilt), .. } => (None, Some(unbuilt)),
         ProjectEnsureOutcome::None { worktree, unbuilt: None } => {
             (worktree.or_else(|| git_root_by_stat(project_path)), None)
+        }
+        ProjectEnsureOutcome::OverCeiling { root, levels } => {
+            return Some(json!({"message": lineage_guidance(&root, levels)}).to_string());
         }
         ProjectEnsureOutcome::Ready { .. } => (None, None),
         ProjectEnsureOutcome::Building { .. } => unreachable!(),

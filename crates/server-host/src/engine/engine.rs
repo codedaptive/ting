@@ -4,10 +4,11 @@ use crate::maintenance::LastCall;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
 use std::collections::HashSet;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 pub struct Engine {
+    pub(crate) lineage_over: Option<Arc<dyn Fn(&Path) -> Option<usize> + Send + Sync>>,
     pub(crate) state_dir: Option<std::path::PathBuf>,
     pub registry: Arc<ToolRegistry>,
     pub projects: Arc<OpenProjects>,
