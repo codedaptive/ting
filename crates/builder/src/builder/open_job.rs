@@ -108,6 +108,9 @@ pub(super) fn open_job(
         }
         Err(error) => {
             let_go(early);
+            if end() && overlay {
+                return stopped();
+            }
             return fail(error.message().to_string());
         }
     };

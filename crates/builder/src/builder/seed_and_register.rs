@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use super::end_job_clock::end_job_clock;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use crate::registry::RegisterOptions;
@@ -28,7 +29,7 @@ where
     let failed_from = |message: String| failed(shared, &format!("{} from {source}", job.root), message);
     let store = source_store(shared, &HoldKey::of(Path::new(source), job.folder.as_deref()));
     let seeded = seed(Path::new(source), target, store.as_deref());
-    if shared.lock().cancelled(&job.id) {
+    if end_job_clock(&mut shared.lock(), &job.id, false) {
         return Ok(false);
     }
     let seeded = seeded.map_err(|e| match e {
