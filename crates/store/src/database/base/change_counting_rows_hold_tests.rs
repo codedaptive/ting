@@ -20,7 +20,6 @@ fn change_counting_rows_hold_passes_kit_errors_and_holds_the_rest() {
         };
         assert_eq!(underlying, expected);
         let held = rows.held.lock().unwrap();
-        assert_eq!(matches!(*held, Some(StoreError::ReadOnly)), held_read_only, "{expected}");
-        assert_eq!(held.is_some(), held_read_only, "{expected}");
+        assert!(matches!((&*held, held_read_only), (Some(StoreError::ReadOnly), true) | (None, false)), "{expected}");
     }
 }
