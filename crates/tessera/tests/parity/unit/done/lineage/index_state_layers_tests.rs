@@ -24,9 +24,9 @@ fn zut_index_state_layers() {
             2,
             Err("indexState entry 2 is an own layer, want only the first"),
         ),
-        ("text two lines", "Index: abc write 3\nIndex: no revision write 0\n--- exit 0 ---", 2, Ok(())),
-        ("text one line", "Index: abc write 3\n--- exit 0 ---", 2, Err("1 Index lines, want 2")),
-        ("text line on stderr", "Index: abc write 3\n--- stderr ---\nIndex: def write 1\n--- exit 0 ---", 2, Ok(())),
+        ("text two lines", "result\nComplete.\nIndex: abc write 3\nIndex: no revision write 0\n--- exit 0 ---", 2, Ok(())),
+        ("text one line", "result\nComplete.\nIndex: abc write 3\n--- exit 0 ---", 2, Err("1 Index lines, want 2")),
+        ("text lines on stderr", "--- stderr ---\nIndex: abc write 3\nIndex: def write 1\n--- exit 0 ---", 2, Ok(())),
     ] {
         assert_eq!(index_state_layers(raw, levels), expected.map_err(str::to_owned), "{case}");
     }

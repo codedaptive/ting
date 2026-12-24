@@ -5,7 +5,6 @@ mod index_state_layers_tests;
 mod judge_guidance_tests;
 mod judge_lineage_run_tests;
 mod judge_step_tests;
+mod lists_stale_tests;
 mod rule_81_form_tests;
-mod split_trailer_tests;
-mod stale_listing_tests;
 mod step_stage_tests;
