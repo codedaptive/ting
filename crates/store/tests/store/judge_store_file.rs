@@ -2,30 +2,36 @@
 use std::fs;
 
 use sha2::{Digest, Sha256};
-use store::{location, Store};
+use store::{location::{self, StoreFileVerdict}, Store};
 
 use crate::temp_dir::TempDir;
 
 #[test]
-fn is_foreign_store_file() {
+fn judge_store_file() {
+    use StoreFileVerdict::{Foreign, Missing, Ting};
+
     let cases = [
-        ("garbage", true),
-        ("ting", false),
-        ("journal", true),
-        ("wal", true),
-        ("empty-wal", false),
-        ("sqlite-0", true),
-        ("sqlite-7", true),
-        ("keyless", true),
-        ("empty", false),
-        ("missing", false),
-        ("directory", true),
+        ("garbage", Foreign),
+        ("ting", Ting),
+        ("journal", Foreign),
+        ("wal", Foreign),
+        ("empty-wal", Ting),
+        ("sqlite-0", Foreign),
+        ("sqlite-7", Foreign),
+        ("keyless", Foreign),
+        ("empty", Ting),
+        ("missing", Missing),
+        ("directory", Foreign),
+        ("empty-with-wal", Foreign),
+        ("empty-with-journal", Foreign),
+        ("rebuild-ting", Foreign),
+        ("rebuild-empty", Ting),
         #[cfg(unix)]
-        ("symlink", false),
+        ("symlink", Missing),
     ];
     for (label, expected) in cases {
         let dir = TempDir::new(label);
-        let index = dir.join("index");
+        let index = if label.starts_with("rebuild-") { dir.join("rebuild") } else { dir.join("index") };
         fs::create_dir(&index).unwrap();
         let path = index.join("ccting.db");
         match label {
@@ -33,8 +39,9 @@ fn is_foreign_store_file() {
                 fs::write(&path, vec![b'x'; 4096]).unwrap();
                 fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
             }
-            "ting" | "journal" | "wal" | "empty-wal" => {
+            "ting" | "journal" | "wal" | "empty-wal" | "rebuild-ting" => {
                 drop(Store::open_writer(&path).unwrap());
+                assert!(fs::metadata(&path).unwrap().len() > 0, "{label}");
                 assert!(!index.join("db.key").exists(), "{label}");
                 assert!(!index.join("ccting.db-journal").exists(), "{label}");
                 assert!(!index.join("ccting.db-wal").exists(), "{label}");
@@ -58,14 +65,22 @@ fn is_foreign_store_file() {
                 drop(connection);
             }
             "keyless" => crate::foreign_file_refusal::make_keyless_encrypted_file(&path, &dir.join("backup")),
-            "empty" => fs::write(&path, b"").unwrap(),
+            "empty" | "rebuild-empty" => fs::write(&path, b"").unwrap(),
+            "empty-with-wal" | "empty-with-journal" => {
+                fs::write(&path, b"").unwrap();
+                let side = if label == "empty-with-wal" { "ccting.db-wal" } else { "ccting.db-journal" };
+                fs::write(index.join(side), b"sidecar bytes").unwrap();
+            }
             "missing" => {}
             "directory" => fs::create_dir(&path).unwrap(),
             #[cfg(unix)]
-            "symlink" => std::os::unix::fs::symlink(dir.join("missing"), &path).unwrap(),
+            "symlink" => {
+                fs::write(dir.join("foreign-target"), vec![b'x'; 4096]).unwrap();
+                std::os::unix::fs::symlink(dir.join("foreign-target"), &path).unwrap();
+            }
             _ => unreachable!(),
         }
-        let snapshot = if matches!(label, "garbage" | "journal" | "wal" | "keyless") {
+        let snapshot = if matches!(label, "garbage" | "journal" | "wal" | "keyless" | "empty-with-wal" | "empty-with-journal" | "rebuild-ting") {
             let mut files: Vec<_> = fs::read_dir(&index).unwrap().map(|entry| {
                 let entry = entry.unwrap();
                 (entry.file_name(), fs::read(entry.path()).unwrap())
@@ -80,7 +95,7 @@ fn is_foreign_store_file() {
         } else {
             None
         };
-        assert_eq!(location::is_foreign_store_file(&path), expected, "{label}");
+        assert_eq!(location::judge_store_file(&path), expected, "{label}");
         if let Some(before) = snapshot {
             let mut after: Vec<_> = fs::read_dir(&index).unwrap().map(|entry| {
                 let entry = entry.unwrap();
@@ -95,6 +110,9 @@ fn is_foreign_store_file() {
         if matches!(label, "ting" | "sqlite-0" | "sqlite-7" | "keyless") {
             assert!(!index.join("db.key").exists(), "{label}: unexpected key");
         }
+        if label == "symlink" {
+            assert_eq!(fs::read(dir.join("foreign-target")).unwrap(), vec![b'x'; 4096], "{label}");
+        }
     }
 }
 
@@ -106,10 +124,9 @@ fn unreadable_store_is_kept() {
     let dir = TempDir::new("unreadable-store");
     let path = dir.join("index/ccting.db");
     drop(Store::open_writer(&path).unwrap());
-    assert!(!dir.join("index/db.key").exists());
     fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
     assert!(fs::read(&path).is_err(), "unreadable store scenario cannot be set up as root");
-    let kept = location::is_foreign_store_file(&path);
+    let verdict = location::judge_store_file(&path);
     fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
-    assert!(kept);
+    assert!(!verdict.is_ting());
 }
