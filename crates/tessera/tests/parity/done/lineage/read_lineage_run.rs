@@ -14,10 +14,12 @@ pub fn read_lineage_run(dir: &Path) -> Result<LineageRun, String> {
     let mut pairs = BTreeMap::new();
     let mut guidance = Vec::new();
     let mut ninth = Vec::new();
+    let mut parent_moves = Vec::new();
     for case in entries(dir)?.into_iter().filter(|path| path.is_dir()) {
         match file_name(&case).as_str() {
             "guidance" => guidance.extend(read_files(&case, ".txt")?),
             "ninth" => ninth.extend(read_files(&case, "")?),
+            "parent-moves" => parent_moves.extend(read_files(&case, "")?),
             "depth" => {}
             case_name => {
                 for step in entries(&case)?.into_iter().filter(|path| path.is_dir()) {
@@ -29,8 +31,9 @@ pub fn read_lineage_run(dir: &Path) -> Result<LineageRun, String> {
     }
     guidance.sort();
     ninth.sort();
+    parent_moves.sort();
     let steps = pairs.into_iter().map(|(id, (ting, expected))| (id, ting, expected)).collect();
-    Ok(LineageRun { name, facts, steps, guidance, ninth })
+    Ok(LineageRun { name, facts, steps, guidance, ninth, parent_moves })
 }
 
 fn read_files(dir: &Path, suffix: &str) -> Result<Vec<(String, String)>, String> {

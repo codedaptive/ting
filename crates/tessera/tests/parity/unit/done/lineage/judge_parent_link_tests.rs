@@ -31,6 +31,7 @@ fn zut_judge_parent_link() {
             steps: vec![],
             guidance: vec![],
             ninth: vec![],
+            parent_moves: vec![],
         };
         let verdicts = judge_parent_link(&run);
         let got: Vec<(&str, RuleOutcome)> = verdicts.iter().map(|v| (v.answer.as_str(), v.outcome.clone())).collect();

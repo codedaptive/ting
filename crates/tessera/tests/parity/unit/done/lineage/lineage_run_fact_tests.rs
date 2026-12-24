@@ -12,6 +12,7 @@ fn zut_fact() {
         steps: vec![],
         guidance: vec![],
         ninth: vec![],
+        parent_moves: vec![],
     };
     let mut failed = Vec::new();
     for (row, key, want) in [
