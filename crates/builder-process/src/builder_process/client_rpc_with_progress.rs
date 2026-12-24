@@ -30,6 +30,16 @@ pub(super) fn client_rpc_with_progress(
     timeout: Option<Duration>,
     progress: Option<&mut dyn FnMut(&BuildEvent)>,
 ) -> Answered {
+    rpc_with_ceiling(shared, make, timeout, progress, &mut None)
+}
+
+pub(super) fn rpc_with_ceiling(
+    shared: &ClientShared,
+    make: impl FnOnce(u64) -> BuilderRequest,
+    timeout: Option<Duration>,
+    progress: Option<&mut dyn FnMut(&BuildEvent)>,
+    ceiling: &mut Option<super::OverCeiling>,
+) -> Answered {
     let deadline = timeout.map(|limit| (Instant::now() + limit, limit));
     let state = shared.lock();
     let up_wait = shared.options.timings.up_wait;
@@ -49,6 +59,7 @@ pub(super) fn client_rpc_with_progress(
     send(shared, stdin, &line);
     let request = Request { id, line, generation, deadline };
     let (mut state, answer) = wait_for_answer(shared, request, progress);
+    *ceiling = state.ceilings.remove(&id);
     state.pending.remove(&id);
     state.progress.remove(&id);
     answer

@@ -30,7 +30,7 @@ pub(super) fn rebuild_old_index(
     });
     let overlay = layer.filter(|l| l.kind == ProjectKind::Overlay);
     let hand_over = overlay.is_some() && !shared.lock().queue.on_overlay(id);
-    if let Some(db) = db.filter(|_| fresh || !hand_over) {
+    if let Some(db) = db.filter(|_| overlay.is_some() && (fresh || !hand_over)) {
         if let Some(warning) = discard_project_index(db).map_err(|e| WatchSyncError::Failed(e.to_string()))? {
             shared.log(&format!("{}: {warning}", root.display()));
         }

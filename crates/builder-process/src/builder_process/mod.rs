@@ -11,6 +11,9 @@ mod builder_client_check_freshness_in;
 mod builder_client_clean_up_queue;
 mod builder_client_drop;
 mod builder_client_ensure;
+mod builder_client_ensure_checked_in;
+#[cfg(test)]
+mod builder_client_ensure_checked_in_tests;
 mod builder_client_ensure_in;
 mod builder_client_layer_ready;
 mod builder_client_layer_ready_in;
@@ -125,6 +128,7 @@ mod stop_stale_builder_tests;
 mod supervise;
 mod take_state_lock;
 mod when_up;
+pub use ::builder::OverCeiling;
 pub use build_event::BuildEvent;
 pub use builder_client::BuilderClient;
 pub use builder_client_options::BuilderClientOptions;

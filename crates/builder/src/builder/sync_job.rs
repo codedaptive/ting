@@ -9,6 +9,7 @@ use super::job_deadline_at::job_deadline_at;
 use super::job_time_left::job_time_left;
 use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
+use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use crate::folder::mark_writer_ready_in;
 use crate::registry::{project_layer_of, ProjectKind};
@@ -30,6 +31,7 @@ pub(super) fn sync_job(
     job: &QueuedJob,
 ) -> Result<SyncResult, WatchSyncError> {
     let path = Path::new(&job.root);
+    check_lineage(path)?;
     let key = HoldKey::of(path, job.folder.as_deref());
     let folder = key.folder.as_deref();
     let held = {
@@ -54,6 +56,7 @@ pub(super) fn sync_job(
         Some(layer) => {
             let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
             let flag = shared.lock().cancellations.get(&job.id).cloned();
+            check_lineage(path)?;
             let (handle, synced) = layer_catch_up(
                 shared,
                 path,
@@ -97,6 +100,13 @@ pub(super) fn sync_job(
     Ok(result)
 }
 
+fn check_lineage(path: &Path) -> Result<(), WatchSyncError> {
+    match lineage_refusal(path) {
+        Some(over) => Err(WatchSyncError::Failed(over.message())),
+        None => Ok(()),
+    }
+}
+
 fn index_sync(
     shared: &ServiceShared,
     job: &QueuedJob,
@@ -113,6 +123,7 @@ fn index_sync(
     let scan = key.folder.as_deref().map(|name| project_scan_config_in(path, name));
     let options = IndexOptions { git: Some(&vcs), scan, ..IndexOptions::default() };
     let cancel = shared.lock().cancellations.get(&job.id).cloned();
+    check_lineage(path)?;
     let synced = if let Some(paths) = watch_paths(job) {
         let changes = ChangeSet { changed: paths.to_vec(), ..ChangeSet::default() };
         sync_project_with_store(path, store, &mut search, &changes, &options, &mut |_| {}, cancel.as_deref())
@@ -158,6 +169,7 @@ fn sync_current(
         time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
         ..IndexOptions::default()
     };
+    check_lineage(path)?;
     sync_current_overlay(handle, &default_vcs(), path, paths, &options, cancel).map_err(|error| match error {
         OverlayError::Store(error) => classify_store_error(&error),
         other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),

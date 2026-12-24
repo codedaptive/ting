@@ -5,11 +5,13 @@ use std::time::Duration;
 use super::admit_cold_build::admit_cold_build;
 use super::cold_build_delay_wait::wait_cold_build_delay;
 use super::cold_build_knob_wait::cold_build_knob_wait;
+use super::cold_build_refusal::ColdBuildRefusal;
 use super::decide_cold_start::decide_cold_start;
 use super::finish_build::finish_build;
 use super::hold_key::HoldKey;
 use super::nearest_source::nearest_source;
 use super::run_cold_build::run_cold_build;
+use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use super::start_without_build::start_without_build;
 use crate::folder::release_writer_lock_in;
@@ -78,7 +80,11 @@ where
             state.rebuild_jobs.contains(id),
         )
     };
-    let admitted = if explicit { Ok(()) } else { admit_cold_build(path, plain, shared.options.home.as_deref()) };
+    let admitted = match lineage_refusal(path) {
+        Some(over) => Err(ColdBuildRefusal { git: false, reason: over.message() }),
+        None if explicit => Ok(()),
+        None => admit_cold_build(path, plain, shared.options.home.as_deref()),
+    };
     let outcome = admitted
         .map_err(|refusal| {
             if canonical_path(path) == path {

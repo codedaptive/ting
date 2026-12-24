@@ -86,8 +86,14 @@ where
         )? {
             ControlFlow::Break(next) => return Ok(ControlFlow::Break(next)),
             ControlFlow::Continue(Some(result)) => Ok(result),
+            ControlFlow::Continue(None) if rebuild => super::rebuild_beside::rebuild_beside(&db_path, |at| {
+                compose(root, at, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, cancel.as_deref())
+            }),
             ControlFlow::Continue(None) => compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, cancel.as_deref()),
         };
+        if built.is_ok() {
+            check_built_lineage(shared, root, &db_path)?;
+        }
         Ok::<_, WatchSyncError>(ControlFlow::Continue(built))
     });
     let outcome = catch_unwind(composed);
@@ -125,4 +131,16 @@ where
         }
     }
     build_outcome(built).map(|()| None)
+}
+
+fn check_built_lineage(shared: &ServiceShared, root: &Path, db_path: &Path) -> Result<(), WatchSyncError> {
+    let Some(over) = super::lineage_refusal::lineage_refusal(root) else {
+        return Ok(());
+    };
+    match ::index::discard_project_index(db_path) {
+        Ok(None) => {}
+        Ok(Some(warning)) => shared.log(&format!("{}: {warning}", root.display())),
+        Err(error) => shared.log(&format!("could not discard {}: {error}", db_path.display())),
+    }
+    Err(WatchSyncError::Failed(over.message()))
 }

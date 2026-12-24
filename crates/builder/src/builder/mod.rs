@@ -63,6 +63,7 @@ mod catch_up_outcome;
 mod catch_up_owed_after;
 mod catch_up_start;
 mod caught_up;
+mod ceiling_reply;
 mod check_catch_up;
 mod clean_up_queue;
 mod check_freshness_of;
@@ -154,6 +155,7 @@ mod layer_state_tests;
 mod layers_to_catch_up;
 #[cfg(test)]
 mod layers_to_catch_up_tests;
+mod lineage_refusal;
 mod lock_unavailable;
 mod maintenance;
 mod nearest_root;
@@ -173,6 +175,8 @@ mod buffered_answer;
 mod fail_open;
 mod fail_if_gone;
 mod open_layer_base;
+mod over_ceiling;
+mod over_ceiling_message;
 mod overlay_over_clone;
 mod paths_sync;
 mod poll_deadlines;
@@ -210,6 +214,9 @@ mod queue_watch_sync;
 mod read_layer_currency;
 mod read_layer_currency_in;
 mod rearm_watch;
+mod rebuild_beside;
+#[cfg(test)]
+mod rebuild_beside_tests;
 mod rebuild_in_progress_message;
 mod rebuild_old_index;
 mod refusal_reason;
@@ -381,6 +388,7 @@ pub use watch_kind::WatchKind;
 pub use build_answer::BuildAnswer;
 pub use build_progress::BuildProgress;
 pub use builder_push::BuilderPush;
+pub use over_ceiling::OverCeiling;
 pub use queue_place::QueuePlace;
 pub use builder_reply::BuilderReply;
 pub use builder_request::BuilderRequest;
@@ -484,6 +492,8 @@ mod catch_up_owed_after_tests;
 mod catch_up_start_tests;
 #[cfg(test)]
 mod caught_up_tests;
+#[cfg(test)]
+mod ceiling_reply_tests;
 #[cfg(test)]
 mod check_catch_up_tests;
 #[cfg(test)]
