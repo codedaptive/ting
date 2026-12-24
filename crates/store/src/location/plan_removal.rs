@@ -1,7 +1,7 @@
 use std::fs::FileType;
 use std::path::Path;
 
-use super::is_foreign_store_file::is_foreign_store_file;
+use super::is_foreign_store_file_with_key::is_foreign_store_file_with_key;
 use super::plan_rebuild_entries::plan_rebuild_entries;
 use super::planned_entry::PlannedEntry;
 use super::whole_listing::whole_listing;
@@ -14,7 +14,7 @@ pub(super) fn plan_removal(
     dir: &Path,
     report: &mut RemovalReport,
 ) -> Result<(Vec<PlannedEntry>, bool), RemovalFailure> {
-    let store_is_foreign = is_foreign_store_file(&dir.join(DATABASE_FILENAME));
+    let store_is_foreign = is_foreign_store_file_with_key(&dir.join(DATABASE_FILENAME), &dir.join(INSTALL_KEY_FILE));
     let mut planned = Vec::new();
     let mut store_is_kept = false;
     let mut rebuild_failure = None;

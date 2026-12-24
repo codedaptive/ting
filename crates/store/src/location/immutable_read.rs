@@ -53,5 +53,5 @@ fn has_store_version(connection: &Connection) -> rusqlite::Result<bool> {
             |row| row.get::<_, Value>(0),
         )
         .optional()?;
-    Ok(matches!(version, Some(Value::Integer(version)) if version != 0))
+    Ok(matches!(version, Some(Value::Integer(version)) if i32::try_from(version).is_ok_and(|version| version != 0)))
 }

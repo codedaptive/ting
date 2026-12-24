@@ -101,3 +101,41 @@ fn is_foreign_store_file_keeps_an_unreadable_store() {
     assert!(foreign, "an undecidable store is kept");
     assert_eq!(fs::read(&db).unwrap(), bytes);
 }
+
+#[test]
+fn is_foreign_store_file_keyed_and_directory() {
+    use persistence_kit::{
+        create_install_key, BackendConfiguration, EstateConfiguration, InstallKeyBackup, RowKey, SqliteStorage, Storage,
+    };
+
+    for (label, expected) in [("keyed-ting", false), ("wrong-key", true), ("directory", true)] {
+        let dir = TempDir::new(label);
+        let index = dir.join("idx");
+        let db = index.join("ccting.db");
+        fs::create_dir(&index).unwrap();
+        if label == "directory" {
+            fs::create_dir(&db).unwrap();
+        } else {
+            let backup = InstallKeyBackup::Directory(dir.join("backup"));
+            create_install_key(&index, &backup).unwrap();
+            let backend = BackendConfiguration::Sqlite { path: db.to_str().unwrap().to_string(), busy_timeout_secs: 1.0 };
+            let config = EstateConfiguration::new(RowKey::nil(), backend).with_install_key_backup(backup);
+            drop(SqliteStorage::new(config).unwrap().open(&store::schema::store_schema()).unwrap());
+            assert_ne!(&fs::read(&db).unwrap()[..16], b"SQLite format 3\0", "fixture is encrypted");
+            if label == "wrong-key" {
+                fs::write(index.join("db.key"), [0x11u8; 32]).unwrap();
+            }
+        }
+        let snapshot = || {
+            let mut files: Vec<_> = fs::read_dir(&index).unwrap().map(|entry| {
+                let entry = entry.unwrap();
+                (entry.file_name(), fs::read(entry.path()).ok())
+            }).collect();
+            files.sort_by(|a, b| a.0.cmp(&b.0));
+            files
+        };
+        let before = snapshot();
+        assert_eq!(is_foreign_store_file(&db), expected, "{label}: classification");
+        assert_eq!(snapshot(), before, "{label}: directory names and file bytes");
+    }
+}
