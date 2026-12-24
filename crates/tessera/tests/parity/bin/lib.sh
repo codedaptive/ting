@@ -29,6 +29,8 @@ capture() {
   return $_rc
 }
 
+fact() { printf '%s\t%s\n' "$2" "$3" >>"$1"; }
+
 clone_pinned() {
   mkdir "$3" && git clone --quiet --no-checkout "$1" "$3" &&
     git -C "$3" checkout --quiet --detach "$2"

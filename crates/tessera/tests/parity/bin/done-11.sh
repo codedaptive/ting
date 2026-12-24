@@ -59,14 +59,13 @@ dir="$PARITY_WORK/done-11"
 # Absolute, since the Rust step runs from the repo root and a relative --out names the caller's folder.
 case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 answers="$dir/answers"
+facts="$answers/facts.tsv"
 errs="$dir/calls.err"
 SIDE=tessera
 mkdir -p "$answers/calls" "$answers/cli" "$answers/manifest" "$(dirname "$out")" || exit 1
 # Every Xiu tool by its MCP name, so tools/list shows each one Tessera registers (the default surface lists
 # explore alone).
 export CCTING_MCP_TOOLS=symbol,symbols_in,parse_check,changed,references,reachable,orphaned_by,module_path,imports,inline_check
-
-fact() { printf '%s\t%s\n' "$1" "$2" >>"$answers/facts.tsv"; }
 
 # ting <args...>: the release binary in the repo, under tool/tessera.sh's sandbox environment (the run's HOME, with
 # XDG_CONFIG_HOME under it, and state dir, so `tool stop` stops the server it starts; without CODETEAM_SESSION or
@@ -83,7 +82,7 @@ ting() {
 # keep <case> <path>: the case's copy of repo file <path> and its hash fact.
 keep() {
   mkdir -p "$answers/bytes/$1/$(dirname "$2")" && cp "$repo/$2" "$answers/bytes/$1/$2" &&
-    fact "hash.$1.$2" "$(shasum -a 256 <"$answers/bytes/$1/$2" | cut -d ' ' -f 1)"
+    fact "$facts" "hash.$1.$2" "$(shasum -a 256 <"$answers/bytes/$1/$2" | cut -d ' ' -f 1)"
 }
 
 # call <case> <mcp name> <arguments, without projectPath> [path...]: one botlink call, its exit fact, then the copies.
@@ -91,7 +90,7 @@ call() {
   _case=$1; _name=$2; _args=$3; shift 3
   echo "--- $_case ---" >>"$errs"
   ting botlink call "$_name" "{\"projectPath\":\"$repo\",$_args}" >"$answers/calls/$_case.json" 2>>"$errs" </dev/null
-  fact "call.$_case.exit" $?
+  fact "$facts" "call.$_case.exit" $?
   for _path in "$@"; do keep "$_case" "$_path"; done
 }
 
@@ -102,14 +101,14 @@ call_listed() { if grep -q "\"$2\"" "$answers/list.json"; then call "$@"; fi; }
 cli_form() {
   _cmd=$1
   ting "$@" --json >"$answers/cli/$_cmd.out" 2>"$answers/cli/$_cmd.err" </dev/null
-  fact "cli.$_cmd.exit" $?
+  fact "$facts" "cli.$_cmd.exit" $?
 }
 
 # cli_stdin <command> <file> <args...>: cli_form with the repo file <file> on stdin.
 cli_stdin() {
   _cmd=$1; _in=$2; shift 2
   ting "$_cmd" "$@" --json <"$repo/$_in" >"$answers/cli/$_cmd.out" 2>"$answers/cli/$_cmd.err"
-  fact "cli.$_cmd.exit" $?
+  fact "$facts" "cli.$_cmd.exit" $?
 }
 
 # digest <tree.*|index.*>: the fact <key>, one sha256 of the manifest answers/manifest/<key>.txt, which holds each
@@ -121,7 +120,7 @@ digest() {
     tree.*) find . -type f ! -path './.ccting/*' ;;
     index.*) find ./.ccting -type f ! -name '*-shm' ;;
   esac | LC_ALL=C sort | while IFS= read -r _f; do shasum -a 256 "$_f"; done) >"$_manifest"
-  fact "$1" "$(shasum -a 256 <"$_manifest" | cut -d ' ' -f 1)"
+  fact "$facts" "$1" "$(shasum -a 256 <"$_manifest" | cut -d ' ' -f 1)"
 }
 
 # ask: the whole call sequence. A subshell, since own_run's exit trap belongs to the shell that owns the run.
@@ -138,8 +137,8 @@ ask() (
     git -C "$repo" add -A &&
     git -C "$repo" -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false commit --quiet -m fixture
   } || { echo "done-11: cannot copy the fixture to $repo" >&2; exit 1; }
-  fact version "$(printf '%s\n' "$version" | head -1)"
-  fact repo "$repo"
+  fact "$facts" version "$(printf '%s\n' "$version" | head -1)"
+  fact "$facts" repo "$repo"
   capture "$dir/index.txt" tool index "$repo" || { echo "done-11: the index failed: $dir/index.txt" >&2; exit 1; }
 
   digest tree.before
