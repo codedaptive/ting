@@ -33,77 +33,30 @@ fn graph_record() -> RecordedIdentity {
     }
 }
 
-fn graph(identity: &str, branch: Option<&str>) -> LayerOrigin {
-    LayerOrigin::Graph {
-        branch: branch.map(String::from),
-        identity: identity.into(),
-    }
-}
-
 #[test]
 fn zut_layer_origin_own() {
     let own = own_record();
-    let rows: [(&str, Option<&RecordedIdentity>, Option<LayerOrigin>, Option<LayerOrigin>); 3] = [
+    let rows: [(&str, Option<&RecordedIdentity>, Option<LayerOrigin>); 2] = [
         (
-            "own record, no previous",
+            "own record",
             Some(&own),
-            None,
             Some(LayerOrigin::Own { generation: 7 }),
         ),
-        (
-            "own record drops a previous graph",
-            Some(&own),
-            Some(graph("aaaa", Some("main"))),
-            Some(LayerOrigin::Own { generation: 7 }),
-        ),
-        (
-            "no record ignores a previous own",
-            None,
-            Some(LayerOrigin::Own { generation: 7 }),
-            None,
-        ),
+        ("no record", None, None),
     ];
-    for (case, record, previous, expected) in rows {
-        assert_eq!(LayerOrigin::recorded(record, previous), expected, "{case}");
+    for (case, record, expected) in rows {
+        assert_eq!(LayerOrigin::recorded(record), expected, "{case}");
     }
 }
 
 #[test]
 fn zut_layer_origin_graph() {
-    let record = graph_record();
-    let rows: [(&str, Option<&RecordedIdentity>, Option<LayerOrigin>, Option<LayerOrigin>); 5] = [
-        (
-            "graph record, no previous",
-            Some(&record),
-            None,
-            None,
-        ),
-        (
-            "previous graph of the same identity is kept whole",
-            Some(&record),
-            Some(graph("aaaa", Some("main"))),
-            Some(graph("aaaa", Some("main"))),
-        ),
-        (
-            "previous graph of another identity is dropped",
-            Some(&record),
-            Some(graph("bbbb", Some("main"))),
-            None,
-        ),
-        (
-            "previous own is dropped",
-            Some(&record),
-            Some(LayerOrigin::Own { generation: 7 }),
-            None,
-        ),
-        (
-            "no record ignores a previous graph",
-            None,
-            Some(graph("aaaa", Some("main"))),
-            None,
-        ),
+    let graph = graph_record();
+    let rows: [(&str, Option<&RecordedIdentity>, Option<LayerOrigin>); 2] = [
+        ("a generic open never builds Graph", Some(&graph), None),
+        ("no record", None, None),
     ];
-    for (case, record, previous, expected) in rows {
-        assert_eq!(LayerOrigin::recorded(record, previous), expected, "{case}");
+    for (case, record, expected) in rows {
+        assert_eq!(LayerOrigin::recorded(record), expected, "{case}");
     }
 }
