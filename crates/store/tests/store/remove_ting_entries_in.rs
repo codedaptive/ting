@@ -36,6 +36,7 @@ fn remove_ting_entries_in() {
         ("index-file", "file", &[("", Foreign)], true),
         ("empty", "empty", &[], false),
         ("ting-entries", "ting", &[], false),
+        ("ting-empty-wal", "ting-empty-wal", &[], false),
         ("empty-store", "empty-store", &[], false),
         ("foreign-store", "foreign-store", &[("ccting.db", Foreign), ("ccting.db-shm", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
         ("keyed-journal", "keyed-journal", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
@@ -45,7 +46,8 @@ fn remove_ting_entries_in() {
         ("invalid-header-sidecars", "invalid-header-sidecars", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
         ("rebuild-invalid-header", "rebuild-invalid-header", &[("db.key", KeyHeld), ("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-journal", Foreign)], true),
         ("invalid-header", "invalid-header", &[("ccting.db", Foreign), ("db.key", Foreign)], true),
-        ("valid-header", "valid-header", &[], false),
+        ("sqlite-0", "sqlite-0", &[("ccting.db", Foreign)], true),
+        ("sqlite-7", "sqlite-7", &[("ccting.db", Foreign)], true),
         ("rebuild-headerless", "rebuild-headerless", &[("rebuild/ccting.db", Foreign)], true),
         ("locks", "locks", &[("rebuild.pid", Lock), ("writer.pid", Lock)], true),
         ("foreign-files", "foreign", &[
@@ -77,8 +79,16 @@ fn remove_ting_entries_in() {
                 }
                 "ting" => {
                     for name in ting_files {
-                        fs::write(index.join(name), if name == "ccting.db" || name == "ccting-own-3.db" { &b""[..] } else { &b"ting"[..] }).unwrap();
+                        if matches!(name, "ccting.db" | "ccting.db-wal" | "ccting.db-shm" | "ccting.db-journal" | "db.key") {
+                            continue;
+                        }
+                        fs::write(index.join(name), if name == "ccting-own-3.db" { &b""[..] } else { &b"ting"[..] }).unwrap();
                     }
+                    drop(store::Store::open_writer(&index.join("ccting.db")).unwrap());
+                    assert!(!index.join("db.key").exists(), "{label}");
+                    fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
+                    assert!(!index.join("ccting.db-wal").exists(), "{label}");
+                    assert!(!index.join("ccting.db-journal").exists(), "{label}");
                     fs::write(index.join(".gitignore"), GITIGNORE_CONTENT).unwrap();
                     fs::create_dir(index.join("rebuild")).unwrap();
                     for name in [
@@ -90,6 +100,11 @@ fn remove_ting_entries_in() {
                     ] {
                         fs::write(index.join("rebuild").join(name), if name == "ccting.db" || name == "ccting-own-3.db" { &b""[..] } else { &b"staging"[..] }).unwrap();
                     }
+                }
+                "ting-empty-wal" => {
+                    drop(store::Store::open_writer(&index.join("ccting.db")).unwrap());
+                    assert!(!index.join("ccting.db-wal").exists(), "{label}");
+                    fs::write(index.join("ccting.db-wal"), b"").unwrap();
                 }
                 "empty-store" => {
                     fs::write(index.join("ccting.db"), b"").unwrap();
@@ -139,11 +154,14 @@ fn remove_ting_entries_in() {
                     fs::write(index.join("ccting.db"), bytes).unwrap();
                     fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
                 }
-                "valid-header" => {
+                "sqlite-0" | "sqlite-7" => {
                     let connection = rusqlite::Connection::open(index.join("ccting.db")).unwrap();
-                    connection.execute_batch("CREATE TABLE t(x)").unwrap();
+                    connection.execute_batch(if setup == "sqlite-7" {
+                        "CREATE TABLE t(x); PRAGMA user_version = 7;"
+                    } else {
+                        "CREATE TABLE t(x);"
+                    }).unwrap();
                     drop(connection);
-                    fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
                 }
                 "rebuild-headerless" => {
                     fs::create_dir(index.join("rebuild")).unwrap();
@@ -191,7 +209,15 @@ fn remove_ting_entries_in() {
                 _ => {}
             }
         }
+        let sqlite_before = if matches!(setup, "sqlite-0" | "sqlite-7") {
+            Some(fs::read(index.join("ccting.db")).unwrap())
+        } else {
+            None
+        };
         let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+        if let Some(before) = sqlite_before {
+            assert_eq!(fs::read(index.join("ccting.db")).unwrap(), before, "{label}: database changed");
+        }
         assert!(report.not_removed.is_empty());
         assert_eq!(report.failure, None);
         let wanted: Vec<_> = expected.iter().map(|(name, reason)| KeptEntry {
@@ -395,10 +421,7 @@ fn unreadable_store_file_is_kept() {
     fs::write(&file, vec![b'x'; 4096]).unwrap();
     fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
     fs::set_permissions(&file, fs::Permissions::from_mode(0o000)).unwrap();
-    if fs::read(&file).is_ok() {
-        eprintln!("permission scenario skipped: this process can read a mode 0000 file");
-        return;
-    }
+    assert!(fs::read(&file).is_err(), "unreadable store scenario cannot be set up as root");
     let report = remove(&DiskEntryRemoval, &root, Some("idx"));
     assert_eq!(report.kept, [
         KeptEntry { path: file.clone(), reason: KeptReason::Foreign },
