@@ -4,16 +4,22 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShortRoot};
+use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShRun, ShortRoot};
 use crate::test_dir::TestDir;
 
-#[test]
-fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
+struct ShapeRun {
+    _short_root: Option<ShortRoot>,
+    _root: TestDir,
+    out: ShRun,
+    answer: PathBuf,
+}
+
+fn run_shape(shape: &str, extra: &[(&str, &str)]) -> ShapeRun {
     let root = TestDir::new("16");
     let short_root = ShortRoot::new(&root.path, 79);
-    let work_root = short_root.as_ref().map_or(&root.path, |root| &root.0);
+    let work_root = short_root.as_ref().map_or(root.path.clone(), |root| root.0.clone());
     let corpus = build_sandbox(&root.path, &[]);
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let sandbox = root.path.join("crates/tessera/tests/parity");
@@ -34,6 +40,9 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     }
     let bin = root.path.join("fake-tessera");
     fs::write(&bin, r##"#!/bin/sh
+if [ "$1" = query ] && [ -n "${FAKE_NOT_READY:-}" ]; then
+  case "$PWD" in *"/$FAKE_NOT_READY") exit 75 ;; esac
+fi
 branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || :)
 count=1
 while [ -n "$branch" ]; do
@@ -85,17 +94,26 @@ esac
     let mut env = base_env(&root.path, &corpus);
     set_var(&mut env, "TMPDIR", root.path.to_str().unwrap());
     set_var(&mut env, "TESSERA_BIN", bin.to_str().unwrap());
+    for (key, value) in extra {
+        set_var(&mut env, key, value);
+    }
     let run = work_root.join("run16");
     let answers = work_root.join("answers16");
     let out = run_sh_in(
         &sandbox.join("scenarios/lineage/run-shape.sh"),
-        &["moot", "plain-9", run.to_str().unwrap(), answers.to_str().unwrap()],
+        &["moot", shape, run.to_str().unwrap(), answers.to_str().unwrap()],
         &env,
         &root.path,
     );
+    ShapeRun { _short_root: short_root, _root: root, out, answer: answers.join(format!("moot-{shape}")) }
+}
+
+#[test]
+fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
+    let shape = run_shape("plain-9", &[]);
+    let (out, answer) = (&shape.out, &shape.answer);
     let diag = format!("stdout: {}\nstderr: {}", out.stdout, out.stderr);
     assert_eq!(out.code, 0, "{diag}");
-    let answer = answers.join("moot-plain-9");
     let read = |name: &str| fs::read_to_string(answer.join(name))
         .unwrap_or_else(|error| panic!("{name}: {error}; {diag}"));
     let text = read("facts.tsv");
@@ -144,4 +162,26 @@ esac
     });
     assert!(job_for("levels/7-l7"), "{log}");
     assert!(!job_for("levels/8-request"), "{log}");
+}
+
+#[test]
+fn done_16_sh_run_shape_records_a_level_not_ready() {
+    let shape = run_shape("plain-4", &[("PARITY_LINEAGE_READY_S", "1"), ("FAKE_NOT_READY", "levels/2-sub-zone")]);
+    let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
+    assert_eq!(shape.out.code, 1, "{diag}");
+    let text = fs::read_to_string(shape.answer.join("facts.tsv")).unwrap_or_else(|error| panic!("facts.tsv: {error}; {diag}"));
+    let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
+    let seconds = facts.get("not_ready").and_then(|value| value.strip_prefix("level_2 ")).unwrap_or("");
+    assert!(!seconds.is_empty() && seconds.bytes().all(|b| b.is_ascii_digit()), "not_ready: {text}");
+    let broke = facts.get("broke").copied().unwrap_or("");
+    assert!(broke.starts_with("level_2: not ready after 1 seconds"), "broke: {text}");
+    for (key, value) in [
+        ("depth_level_1", "1"),
+        ("depth_level_2", "2"),
+        ("parent_level_2", "lineage-develop"),
+        ("parent_level_3", "lineage-zone"),
+    ] {
+        assert_eq!(facts.get(key).copied(), Some(value), "{key}: {text}");
+    }
+    assert!(!facts.contains_key("depth_level_3"), "unexpected depth_level_3: {text}");
 }
