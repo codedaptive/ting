@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use super::open_layer_base::open_layer_base;
+use super::open_layer_base_held::open_layer_base_held;
 use super::read_layer_currency_in::read_layer_currency_in;
-use crate::folder::index_folder;
+use crate::folder::{index_folder, LiveHandle};
 use crate::registry::{drop_marker, project_layer_of};
 use ::index::overlay::OverlayCurrency;
 use ::store::location::database_path_in;
@@ -22,10 +22,11 @@ pub fn layer_finished(state_dir: &Path, root: &Path, folder: Option<&str>) -> bo
     let Some(layer) = project_layer_of(state_dir, root) else {
         return false;
     };
-    let Ok(base) = open_layer_base(state_dir, Path::new(&layer.base), folder) else {
+    let Ok(base) = open_layer_base_held(state_dir, Path::new(&layer.base), folder) else {
         return false;
     };
-    let Ok(reader) = LayeredStore::open_reader(&path, base) else {
+    let _live = LiveHandle::open(&path, "a layer finish read");
+    let Ok(reader) = LayeredStore::open_reader(&path, base.store) else {
         return false;
     };
     matches!(reader.write_count(), Ok(1..) | Err(StoreError::StaleLayer { .. }))

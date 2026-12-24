@@ -66,7 +66,7 @@ pub(super) fn sync_job(
             match synced {
                 Some(result) => result,
                 None => sync_current(
-                    shared, path, folder, &handle, watch_paths(job), deadline_ms, flag.as_deref(),
+                    shared, path, folder, &handle.store, watch_paths(job), deadline_ms, flag.as_deref(),
                 )?,
             }
         }

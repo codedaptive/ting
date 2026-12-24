@@ -12,60 +12,67 @@ use crate::folder::{
 };
 use crate::registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement};
 use ::host_lock::writer::{writer_lock_held_message, WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
-use ::store::location::index_dir_in;
+use ::store::location::{remove_empty_index_dir_in, DiskEntryRemoval};
 use ::watch_sync::WatchSyncError;
 
 const UNINIT_MODE: &str = "uninit";
+
+struct RemovalLocks<'a> {
+    root: &'a Path,
+    folder: Option<&'a str>,
+    writer: bool,
+    rebuild: bool,
+}
+
+impl Drop for RemovalLocks<'_> {
+    fn drop(&mut self) {
+        if self.writer {
+            release_writer_lock_in(self.root, self.folder, WRITER_LOCK_FILE);
+        }
+        if self.rebuild {
+            release_writer_lock_in(self.root, self.folder, REBUILD_LOCK_FILE);
+        }
+    }
+}
 
 pub(super) fn remove_claimed_index(
     shared: &ServiceShared,
     key: &HoldKey,
     root: &Path,
     data_folder: Option<&str>,
-    existed: bool,
+    found: Option<std::fs::FileType>,
 ) -> Result<TingRemoval, WatchSyncError> {
     let folder = key.folder.as_deref();
-    let took_writer = existed
-        && read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_none_or(|writer| writer.pid != std::process::id());
-    if existed {
+    let lock_folder = found.is_some_and(|kind| !kind.is_symlink());
+    let mut locks = RemovalLocks { root, folder, writer: false, rebuild: false };
+    if lock_folder {
+        let ours = read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|w| w.pid == std::process::id());
         take_writer_in(root, folder, UNINIT_MODE)?;
+        locks.writer = !ours;
     }
-    let free_taken_writer = || {
-        if took_writer {
-            release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
-        }
-    };
-    let (refusal, was_held) = {
+    let was_held = {
         let state = shared.lock();
-        let was_held = state.holds.get(key).is_some_and(|hold| !hold.closed);
-        (open_index_refusal(&state, key, root, None), was_held)
+        if let Some(refusal) = open_index_refusal(&state, key, root, None) {
+            return Err(refusal);
+        }
+        state.holds.get(key).is_some_and(|hold| !hold.closed)
     };
-    if let Some(refusal) = refusal {
-        free_taken_writer();
-        return Err(refusal);
-    }
-    let outcome = release_hold(shared, key, !existed);
+    let outcome = release_hold(shared, key, found.is_none());
     let refusal = open_index_refusal(&shared.lock(), key, root, Some(&outcome));
-    let took_rebuild = refusal.map_or_else(|| take_rebuild_left(root, folder), Err).inspect_err(|_| {
-        if !(was_held && owe_open(shared, key)) {
-            free_taken_writer();
+    locks.rebuild = refusal.map_or_else(|| take_rebuild_left(root, folder, lock_folder), Err).inspect_err(|_| {
+        if was_held && owe_open(shared, key) {
+            locks.writer = false;
         }
     })?;
-    let free_writer = existed && !shared.lock().holds.contains_key(key);
-    let let_go = || {
-        if free_writer {
-            release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
-        }
-        if took_rebuild {
-            release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
-        }
-    };
-    let remove_folder = || -> io::Result<TingRemoval> {
+    locks.writer = lock_folder && !shared.lock().holds.contains_key(key);
+    let mut held = Some(locks);
+    let mut remove_folder = || -> io::Result<TingRemoval> {
         let removal = remove_ting_entries_in(root, data_folder);
-        let_go();
+        drop(held.take());
         let removal = removal?;
-        if removal.kept.is_empty() {
-            remove_emptied_folder(&index_dir_in(root, data_folder))?;
+        if lock_folder && removal.kept.is_empty() {
+            remove_empty_index_dir_in(&DiskEntryRemoval, root, data_folder)
+                .map_err(|e| io::Error::new(e.kind, format!("{}: {}", e.path.display(), e.message)))?;
         }
         Ok(removal)
     };
@@ -73,7 +80,6 @@ pub(super) fn remove_claimed_index(
         None => remove_with_record(&shared.options.state_dir, root, remove_folder),
         Some(_) => remove_folder(),
     };
-    let_go();
     removed.map_err(|e| WatchSyncError::Failed(format!("could not remove the index of {}: {e}", key.root)))
 }
 
@@ -88,15 +94,8 @@ fn owe_open(shared: &ServiceShared, key: &HoldKey) -> bool {
     true
 }
 
-fn remove_emptied_folder(dir: &Path) -> io::Result<()> {
-    match std::fs::remove_dir(dir) {
-        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(io::Error::new(e.kind(), format!("{}: {e}", dir.display()))),
-        _ => Ok(()),
-    }
-}
-
-fn take_rebuild_left(root: &Path, folder: Option<&str>) -> Result<bool, WatchSyncError> {
-    if std::fs::symlink_metadata(lock_path_in(root, folder, REBUILD_LOCK_FILE)).is_err() {
+fn take_rebuild_left(root: &Path, folder: Option<&str>, lock_folder: bool) -> Result<bool, WatchSyncError> {
+    if !lock_folder || std::fs::symlink_metadata(lock_path_in(root, folder, REBUILD_LOCK_FILE)).is_err() {
         return Ok(false);
     }
     match try_acquire_writer_lock_in(root, folder, UNINIT_MODE, REBUILD_LOCK_FILE) {
@@ -111,7 +110,7 @@ fn take_rebuild_left(root: &Path, folder: Option<&str>) -> Result<bool, WatchSyn
 fn remove_with_record(
     state_dir: &Path,
     root: &Path,
-    remove_folder: impl Fn() -> io::Result<TingRemoval>,
+    mut remove_folder: impl FnMut() -> io::Result<TingRemoval>,
 ) -> io::Result<TingRemoval> {
     let mut removed = None;
     if let Some(record) = registered_project_of(state_dir, root) {

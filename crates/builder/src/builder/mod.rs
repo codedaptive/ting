@@ -193,7 +193,10 @@ mod fail_open_in;
 mod fail_open_in_tests;
 mod fail_if_gone;
 mod drop_gone_roots;
+mod index_needs_rebuild;
 mod open_layer_base;
+mod open_layer_base_held;
+mod with_base_handles;
 mod overlay_over_clone;
 mod paths_sync;
 mod poll_holds;
@@ -212,6 +215,7 @@ mod queue_follow_up_sync;
 #[cfg(test)]
 mod queue_follow_up_sync_tests;
 mod queue_place_of;
+mod queued_place_of;
 mod queue_places_due;
 mod send_queue_places;
 mod send_places_after_unlock;

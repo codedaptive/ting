@@ -7,6 +7,7 @@ use super::hold_phase::HoldPhase;
 use super::pre_install_replay::PreInstallReplay;
 use super::service_shared::ServiceShared;
 use super::stop_watch::stop_watch;
+use super::with_base_handles::WithBaseHandles;
 use crate::folder::mark_writer_ready_in;
 use crate::JobKind;
 
@@ -14,7 +15,7 @@ pub(super) fn install(
     shared: &Arc<ServiceShared>,
     key: &HoldKey,
     generation: u64,
-    store: Arc<::store::Store>,
+    opened: WithBaseHandles<::store::Store>,
     catch_up_owed: bool,
     mut early: EarlyWatch,
 ) {
@@ -31,7 +32,8 @@ pub(super) fn install(
     }
     if let Some(hold) = state.hold_mut(key, generation) {
         hold.owner = true;
-        hold.store = Some(store);
+        hold.store = Some(Arc::new(opened.store));
+        hold.base_handles = opened.handles;
         hold.watch = if stopping { None } else { watch.take() };
         hold.phase = HoldPhase::Held;
         hold.caught_up = !catch_up;

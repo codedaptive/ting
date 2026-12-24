@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::hold_key::HoldKey;
 use super::queue_open::queue_open;
-use super::queue_place_of::queue_place_of;
+use super::queued_place_of::queued_place_of;
 use super::remove_claimed_index::remove_claimed_index;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
@@ -20,24 +20,19 @@ pub(super) fn remove_index_root(
     let root = canonical_path(Path::new(root));
     let key = HoldKey::of(&root, folder);
     let data_folder = index_folder(key.folder.as_deref());
-    let dir = index_dir_in(&root, data_folder.as_deref());
-    let found = std::fs::symlink_metadata(&dir);
-    if found.as_ref().is_ok_and(|metadata| metadata.file_type().is_symlink()) {
-        let name = dir.file_name().unwrap_or(dir.as_os_str()).to_string_lossy().into_owned();
-        return Ok(answer(false, TingRemoval { kept: vec![(name, KeptReason::Link)], unlinked: Vec::new() }));
-    }
-    if matches!(queue_place_of(shared, &key.root, key.folder.as_deref()), QueuePlace::Queued { .. }) {
+    if matches!(queued_place_of(shared, &key), Some(QueuePlace::Queued { .. })) {
         return Err(WatchSyncError::NotHeld(format!("{} is queued; the index builder does not hold it yet", key.root)));
     }
-    claim(&mut shared.lock(), &key, &root)?;
+    let found = std::fs::symlink_metadata(index_dir_in(&root, data_folder.as_deref())).ok().map(|m| m.file_type());
+    claim(&mut shared.lock(), &key, &root, found.is_some_and(|kind| kind.is_symlink()))?;
     shared.notify();
-    let removed = remove_claimed_index(shared, &key, &root, data_folder.as_deref(), found.is_ok());
+    let removed = remove_claimed_index(shared, &key, &root, data_folder.as_deref(), found);
     let queued = end_claim(&mut shared.lock(), &key, removed.is_ok());
     shared.notify();
     if let Err(error) = queued {
         shared.log(&format!("could not queue the open of {}: {error}", key.root));
     }
-    removed.map(|removal| answer(found.is_ok(), removal))
+    removed.map(|removal| answer(found.is_some(), removal))
 }
 
 fn answer(removed: bool, removal: TingRemoval) -> RemoveAnswer {
@@ -59,11 +54,11 @@ fn reason_word(reason: KeptReason) -> &'static str {
     }
 }
 
-fn claim(state: &mut ServiceState, key: &HoldKey, root: &Path) -> Result<(), WatchSyncError> {
+fn claim(state: &mut ServiceState, key: &HoldKey, root: &Path, linked: bool) -> Result<(), WatchSyncError> {
     if state.building.contains(key) {
         return Err(WatchSyncError::LockUnavailable(format!("a build of {} is under way", key.root)));
     }
-    if is_rebuild_in_progress_in(root, key.folder.as_deref()) {
+    if !linked && is_rebuild_in_progress_in(root, key.folder.as_deref()) {
         return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into()));
     }
     state.building.insert(key.clone());

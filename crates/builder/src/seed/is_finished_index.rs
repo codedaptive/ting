@@ -5,11 +5,12 @@ use store::location::{classify_db_file, database_path_in, is_initialized_in, DbF
 use store::schema::STORE_SCHEMA_VERSION;
 use store::{IndexCompletion, Store};
 
-use crate::folder::{index_folder, lock_path_in};
+use crate::folder::{index_folder, lock_path_in, LiveHandle};
 
 pub fn is_finished_index(root: &Path, folder: Option<&str>) -> bool {
     let data_folder = index_folder(folder);
     let db = database_path_in(root, data_folder.as_deref());
+    let _live = LiveHandle::open(&db, "a seed finish check");
     db.is_file()
         && is_initialized_in(root, data_folder.as_deref())
         && !lock_path_in(root, folder, REBUILD_LOCK_FILE).exists()

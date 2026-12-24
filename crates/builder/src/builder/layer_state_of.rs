@@ -2,13 +2,13 @@ use std::path::Path;
 
 use super::hold_key::HoldKey;
 use super::layer_finished::layer_finished;
+use super::index_needs_rebuild::index_needs_rebuild;
 use super::service_shared::ServiceShared;
 use super::status_view::StatusView;
 use super::LayerState;
 use crate::folder::index_folder;
 use crate::registry::{project_layer_of, ProjectKind};
 use ::store::location::database_path_in;
-use ::store::Store;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn layer_state_of(
@@ -38,7 +38,7 @@ pub(super) fn layer_state_of(
     if let Some(answer) = view().layer_state(&key) {
         return Ok(Some(answer));
     }
-    if Store::needs_rebuild(&database_path_in(path, index_folder(key.folder.as_deref()).as_deref())) {
+    if index_needs_rebuild(&database_path_in(path, index_folder(key.folder.as_deref()).as_deref())) {
         return Ok(Some(LayerState::OlderFormat));
     }
     Ok(layer_finished(dir, path, key.folder.as_deref()).then_some(LayerState::Built))
