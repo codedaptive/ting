@@ -5,6 +5,7 @@ use super::asked_key::asked_key;
 use super::catch_up_layer::catch_up_layer;
 use super::catch_up_start::catch_up_start;
 use super::caught_up::caught_up;
+use super::ceiling_reply::ceiling_reply;
 use super::check_freshness_of::check_freshness_of;
 use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
@@ -22,6 +23,7 @@ use super::release_root::release_root;
 use super::remove_index_root::remove_index_root;
 use super::maintenance::run_maintenance;
 use super::seed_worktree::seed_worktree;
+use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use super::sync_paths_root::sync_paths_root;
 use super::sync_reply::sync_reply;
@@ -31,6 +33,10 @@ use ::shared::git::{canonical_path, default_vcs};
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
+    if let Some(reply) = ceiling_reply(&request, lineage_refusal) {
+        (shared.options.send)(&BuilderToServer::Reply(reply));
+        return;
+    }
     let id = request.id();
     let asked = asked_key(&request, |root, folder| HoldKey::of(Path::new(root), folder), |path, folder| {
         HoldKey::of(&nearest_root(&shared.options.state_dir, &canonical_path(Path::new(path)), folder), folder)

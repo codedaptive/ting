@@ -5,6 +5,9 @@ mod folder_lineage;
 mod folder_watch_paths;
 #[cfg(test)]
 mod folder_watch_paths_tests;
+mod lineage_over_ceiling;
+#[cfg(test)]
+mod lineage_over_ceiling_tests;
 mod read_folder_lineage;
 #[cfg(test)]
 mod read_folder_lineage_tests;
@@ -18,6 +21,7 @@ mod required_step;
 pub use choose_required_chain::choose_required_chain;
 pub use folder_lineage::FolderLineage;
 pub use folder_watch_paths::folder_watch_paths;
+pub use lineage_over_ceiling::lineage_over_ceiling;
 pub use read_folder_lineage::read_folder_lineage;
 pub use required_chain::RequiredChain;
 pub use required_step::RequiredStep;

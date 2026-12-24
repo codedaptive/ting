@@ -10,7 +10,7 @@ pub(super) fn apply_message(state: &mut ClientState, message: BuilderToServer) -
     match message {
         BuilderToServer::Reply(reply) => {
             if let Some(slot @ None) = state.pending.get_mut(&reply.id) {
-                *slot = Some(result_of(reply));
+                *slot = Some(result_of(reply, &mut state.ceilings));
             }
             false
         }
@@ -43,7 +43,10 @@ pub(super) fn apply_message(state: &mut ClientState, message: BuilderToServer) -
     }
 }
 
-fn result_of(reply: BuilderReply) -> Result<Option<serde_json::Value>, WatchSyncError> {
+fn result_of(
+    reply: BuilderReply,
+    ceilings: &mut std::collections::HashMap<u64, super::OverCeiling>,
+) -> Result<Option<serde_json::Value>, WatchSyncError> {
     if reply.ok {
         return Ok(reply.result);
     }
@@ -51,6 +54,12 @@ fn result_of(reply: BuilderReply) -> Result<Option<serde_json::Value>, WatchSync
     match reply.error_name.as_deref() {
         Some("LockUnavailableError") => Err(WatchSyncError::LockUnavailable(message)),
         Some("NotHeldError") => Err(WatchSyncError::NotHeld(message)),
+        Some("LineageCeilingError") => {
+            if let Some(over) = reply.result.and_then(|value| serde_json::from_value(value).ok()) {
+                ceilings.insert(reply.id, over);
+            }
+            Err(WatchSyncError::Failed(message))
+        }
         _ => Err(WatchSyncError::Failed(message)),
     }
 }

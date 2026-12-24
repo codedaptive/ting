@@ -15,6 +15,7 @@ use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::layer_catch_up::layer_catch_up;
 use super::open_index_writer::open_index_writer;
+use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in, try_acquire_writer_lock_in};
 use ::host_lock::writer::WriterAcquire;
@@ -42,6 +43,9 @@ pub(super) fn open_job(
     let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
     shared.lock().base_moving.remove(&key);
     fail_if_gone(shared, &key, generation, overlay, root)?;
+    if let Some(over) = lineage_refusal(path) {
+        return fail_open(shared, &key, generation, overlay, over.message());
+    }
     let waiting = || layer.as_ref().is_some_and(|layer| {
         super::unfinished_base::unfinished_base(dir, &(layer.base.clone(), key.folder.clone())).is_some()
     });
@@ -108,6 +112,12 @@ pub(super) fn open_job(
             return fail(error.message().to_string());
         }
     };
+    if let Some(over) = lineage_refusal(path) {
+        drop(store);
+        early.stop(shared);
+        release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
+        return fail_open(shared, &key, generation, overlay, over.message());
+    }
     install(shared, &key, generation, store, owed, early);
     Ok(())
 }
