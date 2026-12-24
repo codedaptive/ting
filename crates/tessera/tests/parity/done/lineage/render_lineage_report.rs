@@ -24,7 +24,7 @@ pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[Rule
         let verdict = run_verdict(&own);
         text.push_str(&run_section(run));
         text.push_str(&format!("\n```text\n{}```\n\nRun verdict: {verdict}\n", render_verdicts(16, &own)));
-        shapes.push(run.fact("shape"));
+        shapes.push((run.fact("corpus"), run.fact("shape")));
         run_verdicts.push(verdict);
     }
     text.push_str(&format!("\n## Verdict\n\n{}\n", mode_verdict(layout, &shapes, &run_verdicts)));
@@ -32,9 +32,11 @@ pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[Rule
 }
 
 fn run_section(run: &LineageRun) -> String {
+    let sampled = run.facts.iter().any(|(key, _)| key.starts_with("rss_peak_kb_level_"));
+    let (rss_head, rss_rule) = if sampled { (" peak RSS |", "---|") } else { ("", "") };
     let mut text = format!(
         "\n## {}\n\nrun {} · corpus {} · shape {} · attach {}\n\n\
-         | level | branch | parent link | depth | first call |\n|---|---|---|---|---|\n",
+         | level | branch | parent link | depth | first call |{rss_head}\n|---|---|---|---|---|{rss_rule}\n",
         run.name,
         run.fact("run_id"),
         run.fact("corpus"),
@@ -55,7 +57,11 @@ fn run_section(run: &LineageRun) -> String {
             "" => "not read".to_owned(),
             got => format!("{got} (shape {n})"),
         };
-        text.push_str(&format!("| {n} | {branch} | {parent} | {depth} | {} |\n", first_call_cell(run, n)));
+        text.push_str(&format!(
+            "| {n} | {branch} | {parent} | {depth} | {} |{}\n",
+            first_call_cell(run, n),
+            peak_rss_cell(run, n, sampled)
+        ));
     }
     let commit = run.fact("parent_moves_commit");
     if !commit.is_empty() {
@@ -64,6 +70,16 @@ fn run_section(run: &LineageRun) -> String {
         text.push_str(&format!("\nParent moves: {commit} on {branch}; level k {child} asked after it.\n"));
     }
     text
+}
+
+fn peak_rss_cell(run: &LineageRun, n: usize, sampled: bool) -> String {
+    if !sampled {
+        return String::new();
+    }
+    match run.fact(&format!("rss_peak_kb_level_{n}")).parse::<u64>() {
+        Ok(kb) => format!(" {} MB |", (kb + 512) / 1024),
+        Err(_) => " not sampled |".into(),
+    }
 }
 
 fn first_call_cell(run: &LineageRun, n: usize) -> String {
@@ -100,14 +116,24 @@ fn run_verdict(verdicts: &[RuleVerdict]) -> &'static str {
     "PASS"
 }
 
-fn mode_verdict(layout: &str, shapes: &[&str], run_verdicts: &[&str]) -> String {
+fn mode_verdict(layout: &str, shapes: &[(&str, &str)], run_verdicts: &[&str]) -> String {
     if let Some(worst) = ["FAIL", "NOT READY"].into_iter().find(|v| run_verdicts.contains(v)) {
         return worst.into();
     }
-    let missing: Vec<String> = ["4", "8", "9"]
+    if shapes.is_empty() {
+        return format!("INCOMPLETE: no {layout} run");
+    }
+    let mut corpora: Vec<&str> = Vec::new();
+    for &(corpus, _) in shapes {
+        if !corpora.contains(&corpus) {
+            corpora.push(corpus);
+        }
+    }
+    let missing: Vec<String> = corpora
         .into_iter()
-        .map(|n| format!("{layout}-{n}"))
-        .filter(|shape| !shapes.contains(&shape.as_str()))
+        .flat_map(|corpus| ["4", "8", "9"].map(|n| (corpus, format!("{layout}-{n}"))))
+        .filter(|(corpus, shape)| !shapes.iter().any(|&(c, s)| c == *corpus && s == shape.as_str()))
+        .map(|(corpus, shape)| format!("{corpus}-{shape}"))
         .collect();
     if !missing.is_empty() {
         return format!("INCOMPLETE: no run of {}", missing.join(", "));
