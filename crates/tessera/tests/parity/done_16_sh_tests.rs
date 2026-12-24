@@ -7,6 +7,8 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShRun};
+use crate::done::lineage::{judge_parent_moves, read_lineage_run};
+use crate::done::RuleOutcome;
 use crate::test_dir::TestDir;
 
 struct ShapeRun {
@@ -35,6 +37,37 @@ fn run_shape(shape: &str, extra: &[(&str, &str)], fresh_cache: bool) -> ShapeRun
     }
     let bin = root.path.join("fake-tessera");
     fs::write(&bin, r##"#!/bin/sh
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || :)
+own_branch=$branch
+count=1
+state_json="{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":[{\"folder\":\"$PWD\",\"generation\":1}"
+while [ -n "$branch" ]; do
+  branch=$(git config --get "branch.$branch.ccvcslibParent" || :)
+  [ -n "$branch" ] || break
+  count=$((count + 1))
+  state_json="$state_json,{\"folder\":\"$branch\",\"graph\":\"g-$branch\"}"
+  mkdir -p "$CCTING_STATE_DIR/tips"
+  tip=$(git rev-parse "$branch")
+  tip_file="$CCTING_STATE_DIR/tips/$branch"
+  previous_tip=
+  [ ! -s "$tip_file" ] || previous_tip=$(cat "$tip_file")
+  printf '%s\n' "$tip" >"$tip_file"
+  if [ -n "$previous_tip" ] && [ "$previous_tip" != "$tip" ]; then
+    parent_path=$(git worktree list --porcelain | awk -v ref="refs/heads/$branch" '
+      /^worktree / { path=substr($0, 10) }
+      $0 == "branch " ref { print path; exit }')
+    printf '2026-01-01T00:00:00Z job start prepare-graph %s/graphs/%s\n' "$CCTING_STATE_DIR" "$branch" >>"$CCTING_STATE_DIR/builder.log"
+    printf '2026-01-01T00:00:00Z job end prepare-graph %s/graphs/%s ok\n' "$CCTING_STATE_DIR" "$branch" >>"$CCTING_STATE_DIR/builder.log"
+    printf '2026-01-01T00:00:00Z job start sync %s\n' "$parent_path" >>"$CCTING_STATE_DIR/builder.log"
+  fi
+done
+if [ -n "$own_branch" ] && [ "$count" -le 8 ]; then
+  mkdir -p "$CCTING_STATE_DIR/tips"
+  [ -e "$CCTING_STATE_DIR/tips/$own_branch" ] || : >"$CCTING_STATE_DIR/tips/$own_branch"
+fi
+state_json="$state_json]"
+if [ "$1" = query ]; then state_json="$state_json,\"results\":[]"; fi
+state_json="$state_json}"
 if [ "$1" = query ] && [ -n "${FAKE_NOT_READY:-}" ]; then
   case "$PWD" in *"/$FAKE_NOT_READY") exit 75 ;; esac
 fi
@@ -46,13 +79,6 @@ if [ "$1" = status ] && [ -f .ccting/building ]; then
   echo "$building"
   exit 75
 fi
-branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || :)
-count=1
-while [ -n "$branch" ]; do
-  branch=$(git config --get "branch.$branch.ccvcslibParent" || :)
-  [ -n "$branch" ] || break
-  count=$((count + 1))
-done
 prebuilt=
 [ -z "${FAKE_PREBUILT:-}" ] || case "$PWD" in *"/$FAKE_PREBUILT") prebuilt=yes ;; esac
 case "$1" in
@@ -60,7 +86,7 @@ case "$1" in
     if [ "$count" -le 8 ] && { [ "$1" = init ] || [ ! -f .ccting/ccting.db ]; }; then
       mkdir -p .ccting
       : > .ccting/ccting.db
-      printf '2026-01-01T00:00:00Z job start index %s\n' "$PWD" >>"$CCTING_STATE_DIR/builder.log"
+      printf '2026-01-01T00:00:00Z job start cold-build %s\n' "$PWD" >>"$CCTING_STATE_DIR/builder.log"
       if [ "$1" = query ] && [ -z "$prebuilt" ]; then
         : > .ccting/building
         echo "$building"
@@ -69,14 +95,6 @@ case "$1" in
     fi
     rm -f .ccting/building ;;
 esac
-state_json="{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":["
-i=1
-while [ "$i" -le "$count" ]; do
-  [ "$i" -eq 1 ] || state_json="$state_json,"
-  state_json="$state_json{}"
-  i=$((i + 1))
-done
-state_json="$state_json]}"
 case "$1" in
   project) echo 'chain comes from version control' ;;
   prompt-hook) : ;;
@@ -169,6 +187,29 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     }
     assert_eq!(facts.get("depth_read").copied(), Some("refused"));
     assert!(!answer.join("depth/level-9.json").exists());
+    for (key, suffix) in [("parent_moves_child", "levels/7-l7"), ("parent_moves_parent", "levels/6-l6")] {
+        assert!(facts.get(key).is_some_and(|value| value.ends_with(suffix)), "{key}: {text}");
+    }
+    assert_eq!(facts.get("parent_moves_branch").copied(), Some("lineage-l6"), "{text}");
+    assert_eq!(facts.get("parent_moves_symbol").copied(), Some("parityLineageParentMoved"), "{text}");
+    assert!(facts.get("parent_moves_commit").is_some_and(|value| {
+        value.len() == 40 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+    }), "{text}");
+    assert!(!facts.contains_key("parent_moves_wait"), "{text}");
+    for file in ["pins-before.txt", "pins-after.txt", "answer-first.txt", "answer.txt", "builder.log"] {
+        assert!(answer.join("parent-moves").join(file).is_file(), "missing parent-moves/{file}: {diag}");
+    }
+    let run = read_lineage_run(answer).unwrap();
+    let rows = judge_parent_moves(&run);
+    for suffix in ["pins", "not-seen", "builder-log", "parent-sync"] {
+        let id = format!("moot-plain-9/parent-moves/{suffix}");
+        assert!(rows.iter().any(|row| row.answer == id && matches!(&row.outcome, RuleOutcome::Pass)), "{id}: {rows:?}");
+    }
+    assert!(rows.iter().any(|row| {
+        row.answer == "moot-plain-9/parent-moves/parent-sync"
+            && matches!(&row.outcome, RuleOutcome::Pass)
+            && row.owner.starts_with("recorded:")
+    }), "{rows:?}");
     let mut paths = Vec::new();
     for file in ["ninth/before.tsv", "ninth/after.tsv"] {
         let listing = read(file);
