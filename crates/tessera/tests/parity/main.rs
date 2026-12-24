@@ -209,6 +209,7 @@ mod compare_sh_tests;
 #[cfg(test)] mod done_16_sh_tests;
 #[cfg(test)] mod lineage_read_run_tests;
 #[cfg(test)] mod index_state_depth_mjs_tests;
+#[cfg(test)] mod query_hit_mjs_tests;
 #[cfg(test)] mod golden_fork_rows_tests;
 mod verdict_judgement;
 mod judge_scenario;
