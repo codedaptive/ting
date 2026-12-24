@@ -14,6 +14,10 @@ mod engine_open_pinned;
 mod engine_stop;
 mod engine_with_builder;
 mod engine_with_lineage_check;
+mod engine_with_vcs_root;
+mod engine_vcs_root;
+#[cfg(test)]
+mod engine_vcs_root_tests;
 mod engine_overlay_built_on_disk;
 mod engine_overlay_updating;
 #[cfg(test)]

@@ -1,4 +1,5 @@
 use super::first_build_root::first_build_root;
+use super::first_call_own_layer::first_call_own_layer;
 use super::folder_database_path::folder_database_path;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
@@ -132,7 +133,7 @@ impl CliRoot {
         };
         let mut candidates = start.ancestors().take(if exact { 1 } else { usize::MAX });
         let Some((root, kind)) = candidates.find_map(|dir| project_layer_of(state, dir).map(|r| (dir, r.kind))) else {
-            return Self::Missing;
+            return first_call_own_layer(engine, start, folder, ensure);
         };
         let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
             return Self::Building(root.to_path_buf());
