@@ -371,14 +371,29 @@ fn zit_remove_index_keeps_and_names_foreign_entries() {
 
 #[test]
 fn zit_remove_index_never_opens_a_foreign_store() {
+    #[cfg(unix)]
+    struct RestorePermissions(std::path::PathBuf);
+    #[cfg(unix)]
+    impl Drop for RestorePermissions {
+        fn drop(&mut self) {
+            let _ = std::fs::set_permissions(&self.0, std::fs::Permissions::from_mode(0o600));
+        }
+    }
+
     let mut failed = Vec::new();
     for (name, side, version) in [
         ("journal", Some("ccting.db-journal"), None),
         ("wal", Some("ccting.db-wal"), None),
         ("sqlite-user-version-0", None, Some(0)),
         ("sqlite-user-version-7", None, Some(7)),
+        #[cfg(unix)]
+        ("probe-unknown", None, None),
     ] {
         let result = std::panic::catch_unwind(|| {
+            #[cfg(unix)]
+            if name == "probe-unknown" && Command::new("id").arg("-u").output().unwrap().stdout == b"0\n" {
+                return;
+            }
             let tree = temp_tree(&format!("builder-remove-foreign-{name}"));
             let repo = tree.root.join("repo");
             write(&repo, "src/a.rs", "pub fn a() {}\n");
@@ -392,15 +407,16 @@ fn zit_remove_index_never_opens_a_foreign_store() {
             } else {
                 let bytes: Vec<u8> = (0..4096u32).map(|i| (i * 31 + 7) as u8).collect();
                 std::fs::write(folder.join("ccting.db"), bytes).unwrap();
-                let side = side.unwrap();
-                let side_bytes = if side == "ccting.db-journal" {
-                    let mut journal = vec![0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7];
-                    journal.extend([0u8; 504]);
-                    journal
-                } else {
-                    b"side".to_vec()
-                };
-                std::fs::write(folder.join(side), side_bytes).unwrap();
+                if let Some(side) = side {
+                    let side_bytes = if side == "ccting.db-journal" {
+                        let mut journal = vec![0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7];
+                        journal.extend([0u8; 504]);
+                        journal
+                    } else {
+                        b"side".to_vec()
+                    };
+                    std::fs::write(folder.join(side), side_bytes).unwrap();
+                }
             }
             let snapshot = || {
                 let mut entries: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|entry| {
@@ -413,7 +429,17 @@ fn zit_remove_index_never_opens_a_foreign_store() {
             let before = snapshot();
             let guard = client(&tree.root.join("state"));
             let root = repo.to_string_lossy().into_owned();
+            #[cfg(unix)]
+            let restore = if name == "probe-unknown" {
+                let path = folder.join("ccting.db");
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o000)).unwrap();
+                Some(RestorePermissions(path))
+            } else {
+                None
+            };
             let answer = guard.client.as_ref().unwrap().remove_index(&root);
+            #[cfg(unix)]
+            drop(restore);
             let mut kept = vec!["ccting.db".to_string()];
             if let Some(side) = side {
                 kept.push(side.to_string());
