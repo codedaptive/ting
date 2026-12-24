@@ -134,6 +134,53 @@ fn prepare_own_generation() {
 }
 
 #[test]
+fn remove_own_layer() {
+    let dir = TempDir::new("registry-remove-own-layer");
+    let state = dir.join("state");
+    let registry = Registry::open_rebuilding(&state, 100).unwrap();
+    registry.prepare_graph(&graph("main")).unwrap();
+    registry.add_graph_branch(1, "other").unwrap();
+    registry.set_branch_newest(&BranchNewest {
+        repository: "repo".into(), branch: "main".into(), parent: None,
+        scope_digest: "scope".into(), identity: "id".into(),
+    }).unwrap();
+    registry.prepare_own_generation(&key("/a"), &["near".into(), "far".into()]).unwrap();
+    registry.prepare_own_generation(&key("/a"), &["near".into(), "far".into()]).unwrap();
+    registry.prepare_own_generation(&key("/b"), &["near".into()]).unwrap();
+    let before = registry.read().unwrap();
+    let graph_file = &before.graphs[0].file;
+    std::fs::create_dir_all(graph_file.parent().unwrap()).unwrap();
+    std::fs::write(graph_file, b"graph contents").unwrap();
+    assert_eq!(
+        registry.remove_own_layer(&key("/a")).unwrap(),
+        [std::path::PathBuf::from("/a/.ccting/ccting-own-1.db"), std::path::PathBuf::from("/a/.ccting/ccting-own-2.db")],
+    );
+    let after = registry.read().unwrap();
+    assert_eq!(after.graphs, before.graphs);
+    assert_eq!(after.branches, before.branches);
+    assert_eq!(after.own_layers.len(), 1);
+    assert_eq!(after.own_layers[0].key, key("/b"));
+    assert_eq!(after.own_layers[0].generations.len(), 1);
+    assert_eq!(after.own_layers[0].generations[0].pins, ["near"]);
+    assert_eq!(std::fs::read(graph_file).unwrap(), b"graph contents");
+    assert!(registry.remove_own_layer(&key("/zzz")).unwrap().is_empty());
+    assert_eq!(registry.read().unwrap(), after);
+    registry.prepare_own_generation(&key("/a"), &["fresh".into()]).unwrap();
+    let renewed = registry.read().unwrap();
+    assert_eq!(renewed.own_layers[0].generations[0].pins, ["fresh"]);
+
+    let local_folder = dir.join("own");
+    let local_key = key(local_folder.to_str().unwrap());
+    let local_index = local_folder.join(".ccting");
+    std::fs::create_dir_all(&local_index).unwrap();
+    let generation_file = local_index.join("ccting-own-1.db");
+    std::fs::write(&generation_file, b"generation contents").unwrap();
+    registry.prepare_own_generation(&local_key, &[]).unwrap();
+    assert_eq!(registry.remove_own_layer(&local_key).unwrap(), [generation_file.clone()]);
+    assert_eq!(std::fs::read(generation_file).unwrap(), b"generation contents");
+}
+
+#[test]
 fn set_generation_state() {
     let dir = TempDir::new("registry-generation-state");
     let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
