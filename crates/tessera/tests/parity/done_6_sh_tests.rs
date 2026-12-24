@@ -52,7 +52,7 @@ fn done_6_sh_drive_builds_lineage_from_version_control() {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/tool/tessera.sh"),
         root.path.join("crates/tessera/tests/parity/tool/tessera.sh"),
     ).unwrap();
-    let nm = root.path.join("jin-bin/nm");
+    let nm = root.path.join("tool-bin/nm");
     fs::write(&nm, "#!/bin/sh\nexit 0\n").unwrap();
     fs::set_permissions(&nm, fs::Permissions::from_mode(0o755)).unwrap();
     let bin = root.path.join("fake-tessera");
