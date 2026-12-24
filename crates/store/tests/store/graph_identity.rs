@@ -292,6 +292,15 @@ fn open_graph_reader() {
         };
         let StateRead::Read { states, .. } = states else { panic!("overlay {overlay}: unsettled") };
         assert_eq!(states[0].origin, main, "overlay {overlay}");
+        let generic = if overlay {
+            let base = Store::open_reader(&dir.index()).unwrap();
+            let base: std::sync::Arc<dyn store::OverlayBase> = std::sync::Arc::new(base);
+            LayeredStore::open_reader(&path, base).unwrap().read_one_state(|_| Ok(())).unwrap()
+        } else {
+            Store::open_reader(&path).unwrap().read_one_state(|_| Ok(())).unwrap()
+        };
+        let StateRead::Read { states, .. } = generic else { panic!("overlay {overlay}: generic open unsettled") };
+        assert_eq!(states[0].origin, None, "overlay {overlay}: generic open");
         let other = "a".repeat(64);
         let wrong = state.join("graphs").join(format!("{other}.db"));
         std::fs::copy(&path, &wrong).unwrap();

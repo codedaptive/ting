@@ -1,5 +1,5 @@
 // codechi:test zit
-use store::identity::{graph_identity, GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs, RecordedIdentity};
+use store::identity::{GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs, RecordedIdentity};
 use store::{LayerOrigin, LayeredStore, StateRead, Store, StoreBatch, StoreError};
 use crate::{rows::node, temp_dir::TempDir};
 
@@ -46,7 +46,7 @@ fn snapshot_graph() {
         assert!(copied.recorded_identity().unwrap().is_some(), "{case}");
         assert_eq!(
             top_origin(copied.read_one_state(|_| Ok(())).unwrap()),
-            Some(LayerOrigin::Graph { branch: None, identity: graph_identity(&fields("other")) }),
+            None,
             "{case}: origin after the copy's finish"
         );
     }
