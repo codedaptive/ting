@@ -34,7 +34,7 @@ pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[Rule
 fn run_section(run: &LineageRun) -> String {
     let mut text = format!(
         "\n## {}\n\nrun {} · corpus {} · shape {} · attach {}\n\n\
-         | level | branch | parent link | depth |\n|---|---|---|---|\n",
+         | level | branch | parent link | depth | first call |\n|---|---|---|---|---|\n",
         run.name,
         run.fact("run_id"),
         run.fact("corpus"),
@@ -55,9 +55,28 @@ fn run_section(run: &LineageRun) -> String {
             "" => "not read".to_owned(),
             got => format!("{got} (shape {n})"),
         };
-        text.push_str(&format!("| {n} | {branch} | {parent} | {depth} |\n"));
+        text.push_str(&format!("| {n} | {branch} | {parent} | {depth} | {} |\n", first_call_cell(run, n)));
     }
     text
+}
+
+fn first_call_cell(run: &LineageRun, n: usize) -> String {
+    if n == 1 || n > 8 {
+        return "-".into();
+    }
+    let k = n - 1;
+    let exit = run.fact(&format!("first_call_exit_{k}"));
+    if exit.is_empty() {
+        return "not recorded".into();
+    }
+    let builder = if run.fact(&format!("builder_line_{k}")).is_empty() { "no builder line" } else { "builder line" };
+    let status = match run.fact(&format!("status_building_{k}")) {
+        value if value.starts_with("taken") => "status while building",
+        value if value.starts_with("not taken") => "no building status (build done first)",
+        _ => "no building status",
+    };
+    let ready = if run.fact(&format!("ready_exit_{k}")) == "0" { "ready" } else { "not ready" };
+    format!("exit {exit}; {builder}; {status}; {ready}")
 }
 
 fn run_verdict(verdicts: &[RuleVerdict]) -> &'static str {

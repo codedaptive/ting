@@ -36,6 +36,20 @@ fn zut_render_lineage_report() {
     all[1].facts.retain(|(key, _)| key != "parent_level_5");
     all[1].facts.iter_mut().find(|(key, _)| key == "depth_level_8").unwrap().1 = "7".into();
     let no_eight = [run("plain-4", &FOUR), run("plain-9", &NINE)];
+    let mut called = [run("plain-4", &FOUR)];
+    called[0].facts.extend(
+        [
+            ("first_call_exit_1", "75"),
+            ("status_building_1", "taken exit 75"),
+            ("ready_exit_1", "0"),
+            ("builder_line_1", "2026-12-24T10:00:00Z job start index /w/ting-plain-4/levels/1-zone"),
+            ("first_call_exit_2", "0"),
+            ("status_building_2", "not taken: ready at first call"),
+            ("ready_exit_2", "0"),
+            ("builder_line_2", ""),
+        ]
+        .map(|(key, value)| (key.to_owned(), value.to_owned())),
+    );
     let with = |shape: &str, outcome: RuleOutcome| {
         let mut verdicts: Vec<RuleVerdict> = ["plain-4", "plain-8", "plain-9"].map(|s| verdict(s, Pass)).into();
         verdicts.push(verdict(shape, outcome));
@@ -52,11 +66,12 @@ fn zut_render_lineage_report() {
                 "# Lineage depth record: plain Git",
                 "## ting-plain-4\n",
                 "run R-plain-4 · corpus ting · shape plain-4 · attach vcs-parent",
-                "| 1 | lineage-develop | - | 1 (shape 1) |",
-                "| 4 | lineage-request | lineage-sub-zone | 4 (shape 4) |",
-                "| 5 | lineage-l4 | not read | 5 (shape 5) |",
-                "| 8 | lineage-request | lineage-l6 | 7 (shape 8) |",
-                "| 9 | lineage-request | lineage-l7 | refused |",
+                "| level | branch | parent link | depth | first call |\n|---|---|---|---|---|\n",
+                "| 1 | lineage-develop | - | 1 (shape 1) | - |",
+                "| 4 | lineage-request | lineage-sub-zone | 4 (shape 4) | not recorded |",
+                "| 5 | lineage-l4 | not read | 5 (shape 5) | not recorded |",
+                "| 8 | lineage-request | lineage-l6 | 7 (shape 8) | not recorded |",
+                "| 9 | lineage-request | lineage-l7 | refused | - |",
                 "rule 81 ting-plain-9/depth/level-1: PASS",
                 "Run verdict: PASS",
             ],
@@ -65,6 +80,19 @@ fn zut_render_lineage_report() {
         ("a plain run fails", "plain", &all[..], with("plain-8", Fail("x".into())), vec!["Run verdict: FAIL"], "FAIL"),
         ("a plain run not ready", "plain", &all[..], with("plain-9", not_ready), vec!["Run verdict: NOT READY"], "NOT READY"),
         ("no plain-8 run", "plain", &no_eight[..], with("plain-4", Pass), vec!["## ting-plain-9\n"], "INCOMPLETE: no run of plain-8"),
+        (
+            "first-call cells",
+            "plain",
+            &called[..],
+            with("sparse-4", Fail("x".into())),
+            vec![
+                "| 2 | lineage-zone | lineage-develop | 2 (shape 2) | exit 75; builder line; \
+                 status while building; ready |",
+                "| 3 | lineage-sub-zone | lineage-zone | 3 (shape 3) | exit 0; no builder line; \
+                 no building status (build done first); ready |",
+            ],
+            "INCOMPLETE: no run of plain-8, plain-9",
+        ),
         (
             "sparse, the plain runs left out",
             "sparse",
