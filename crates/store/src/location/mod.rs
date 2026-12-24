@@ -30,8 +30,6 @@ pub mod is_initialized_in;
 pub mod looks_like_project_root;
 mod probe_schema;
 pub mod remove_database_files;
-pub mod remove_directory;
-pub mod remove_directory_in;
 mod schema_memo;
 mod schema_probe_result;
 pub mod sidecar_path;
@@ -64,8 +62,6 @@ pub use is_initialized::is_initialized;
 pub use is_initialized_in::is_initialized_in;
 pub use looks_like_project_root::looks_like_project_root;
 pub use remove_database_files::remove_database_files;
-pub use remove_directory::remove_directory;
-pub use remove_directory_in::remove_directory_in;
 pub use sidecar_path::sidecar_path;
 pub use subproject_scan_options::SubprojectScanOptions;
 #[cfg(test)]
@@ -121,10 +117,6 @@ mod probe_schema_tests;
 #[cfg(test)]
 mod remove_database_files_tests;
 #[cfg(test)]
-mod remove_directory_in_tests;
-#[cfg(test)]
-mod remove_directory_tests;
-#[cfg(test)]
 mod schema_memo_tests;
 #[cfg(test)]
 mod schema_probe_result_tests;
@@ -157,3 +149,83 @@ mod search_index_file_path;
 mod search_index_file_path_tests;
 pub use own_generation_numbers::own_generation_numbers;
 pub use search_index_file_path::search_index_file_path;
+
+mod search_base_path;
+#[cfg(test)]
+mod search_base_path_tests;
+mod search_delta_path;
+#[cfg(test)]
+mod search_delta_path_tests;
+mod search_tier_suffix;
+#[cfg(test)]
+mod search_tier_suffix_tests;
+pub use search_base_path::search_base_path;
+pub use search_delta_path::search_delta_path;
+pub use search_tier_suffix::search_tier_suffix;
+
+mod writer_lock_file;
+mod rebuild_lock_file;
+mod rebuild_folder;
+mod install_key_file;
+mod gitignore_filename;
+mod sqlite_side_suffixes;
+mod search_building_suffix;
+mod search_shard_suffix;
+mod search_tables_shard_suffix;
+mod cold_shard_suffix;
+mod lock_takeover_suffix;
+mod lock_temp_suffix;
+#[cfg(test)]
+mod lock_temp_suffix_tests;
+mod seed_staging_name;
+#[cfg(test)]
+mod seed_staging_name_tests;
+mod seed_staged_search_path;
+#[cfg(test)]
+mod seed_staged_search_path_tests;
+mod store_file_for;
+mod ting_db_name;
+mod without_side_suffix;
+mod rebuild_entry_of;
+#[cfg(test)]
+mod rebuild_entry_of_tests;
+mod ting_entry;
+mod ting_entry_of;
+#[cfg(test)]
+mod ting_entry_of_tests;
+mod kept_entry;
+mod kept_reason;
+mod removal_report;
+mod remove_ting_entries_in;
+mod entry_removal;
+mod disk_entry_removal;
+mod removal_failure;
+mod foreign_stores;
+mod is_foreign_db_file;
+mod plan_rebuild_entries;
+mod planned_entry;
+mod whole_listing;
+pub use writer_lock_file::WRITER_LOCK_FILE;
+pub use rebuild_lock_file::REBUILD_LOCK_FILE;
+pub use rebuild_folder::REBUILD_FOLDER;
+pub use install_key_file::INSTALL_KEY_FILE;
+pub use gitignore_filename::GITIGNORE_FILENAME;
+pub use sqlite_side_suffixes::SQLITE_SIDE_SUFFIXES;
+pub use search_building_suffix::SEARCH_BUILDING_SUFFIX;
+pub use search_shard_suffix::SEARCH_SHARD_SUFFIX;
+pub use search_tables_shard_suffix::SEARCH_TABLES_SHARD_SUFFIX;
+pub use cold_shard_suffix::COLD_SHARD_SUFFIX;
+pub use lock_takeover_suffix::LOCK_TAKEOVER_SUFFIX;
+pub use lock_temp_suffix::lock_temp_suffix;
+pub use seed_staging_name::seed_staging_name;
+pub use seed_staged_search_path::seed_staged_search_path;
+pub use rebuild_entry_of::rebuild_entry_of;
+pub use ting_entry::TingEntry;
+pub use ting_entry_of::ting_entry_of;
+pub use kept_entry::KeptEntry;
+pub use kept_reason::KeptReason;
+pub use removal_report::RemovalReport;
+pub use remove_ting_entries_in::remove_ting_entries_in;
+pub use entry_removal::EntryRemoval;
+pub use disk_entry_removal::DiskEntryRemoval;
+pub use removal_failure::RemovalFailure;
