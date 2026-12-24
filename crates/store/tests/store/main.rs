@@ -15,6 +15,7 @@ mod layered_replace_edges_stop;
 mod name_substring_index;
 mod reader_lock;
 mod remove_directory_in;
+mod remove_empty_index_dir_in;
 mod replace_edges_stop;
 mod requeue_by_language_stop;
 mod requeue_in_files;
