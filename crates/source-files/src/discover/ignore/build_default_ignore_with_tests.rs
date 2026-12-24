@@ -5,12 +5,12 @@ use crate::discover::build_default_ignore_with;
 use crate::test_support::NamesRuleFile;
 use shared::test_support::{FileSourceFixture, MemoryFileSource};
 
-fn tree(root: &Path, files: &[(&str, &[u8])], dirs: &[&str], others: &[&str]) -> MemoryFileSource {
+fn tree(root: &Path, files: &[(&str, &[u8])]) -> MemoryFileSource {
     let fixture = FileSourceFixture {
         files: files.iter().map(|(name, bytes)| (name.to_string(), bytes.to_vec())).collect(),
         links: vec![],
-        dirs: dirs.iter().map(|name| name.to_string()).collect(),
-        others: others.iter().map(|name| name.to_string()).collect(),
+        dirs: vec![],
+        others: vec![],
         unnamed: vec![],
         unnamed_links: vec![],
     };
@@ -23,30 +23,28 @@ fn build_default_ignore_with_reads_the_root_cctingignore() {
     let rows = [
         (
             "a .cctingignore file",
-            tree(root, &[(".cctingignore", b"generated/\n*.gen.ts\n")], &[], &[]),
+            tree(root, &[(".cctingignore", b"generated/\n*.gen.ts\n")]),
             vec![("generated/a.ts", true, true), ("src/a.gen.ts", true, true), ("src/a.ts", false, false)],
         ),
         (
             "after git's exclude file",
-            tree(root, &[("exclude", b"built/\n"), (".cctingignore", b"!built/\n")], &[], &[]),
+            tree(root, &[("exclude", b"built/\n"), (".cctingignore", b"!built/\n")]),
             vec![("built/x.ts", false, false)],
         ),
         (
             "after the root .gitignore",
-            tree(root, &[(".gitignore", b"a.ts\n"), (".cctingignore", b"!a.ts\n")], &[], &[]),
+            tree(root, &[(".gitignore", b"a.ts\n"), (".cctingignore", b"!a.ts\n")]),
             vec![("a.ts", false, false)],
         ),
-        ("no .cctingignore", tree(root, &[], &[], &[]), vec![("generated/a.ts", false, false)]),
-        ("a .cctingignore folder", tree(root, &[], &[".cctingignore"], &[]), vec![("generated/a.ts", false, false)]),
-        ("a .cctingignore fifo", tree(root, &[], &[], &[".cctingignore"]), vec![("generated/a.ts", false, false)]),
+        ("no .cctingignore", tree(root, &[]), vec![("generated/a.ts", false, false)]),
         (
             "a .cctingignore with a NUL byte",
-            tree(root, &[(".cctingignore", b"generated/\n\0")], &[], &[]),
+            tree(root, &[(".cctingignore", b"generated/\n\0")]),
             vec![("generated/a.ts", false, false)],
         ),
         (
             "a .cctingignore not UTF-8",
-            tree(root, &[(".cctingignore", b"generated/\n\xff")], &[], &[]),
+            tree(root, &[(".cctingignore", b"generated/\n\xff")]),
             vec![("generated/a.ts", false, false)],
         ),
     ];

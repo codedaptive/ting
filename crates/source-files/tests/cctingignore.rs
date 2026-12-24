@@ -5,6 +5,7 @@ use std::path::Path;
 use shared::test_repo::{git, TempDir};
 use source_files::{
     build_default_ignore_with, scan_directory_with_options, would_index, DiskFileSource, IndexAnswer, ScanConfig,
+    ScanSkipStats,
 };
 use IndexAnswer::{Ignored, Indexed};
 
@@ -78,6 +79,39 @@ fn git_root_reads_only_the_root_cctingignore_even_for_tracked_files() {
         ("src/a.gen.ts", Ignored),
         ("sub/a.ts", Indexed),
     ]);
+}
+
+#[test]
+fn git_root_embedded_repo_reads_its_own_cctingignore() {
+    let tree = TempDir::new("cctingignore-embedded");
+    let root = &tree.path;
+    git(root, &["init", "-q"]);
+    write(root, "embedded/src/real.ts", "x");
+    write(root, "embedded/src/generated.ts", "x");
+    write(root, "embedded/.cctingignore", "src/generated.ts\n");
+    git(&root.join("embedded"), &["init", "-q"]);
+    check("embedded repo", root, &[("embedded/src/generated.ts", Ignored), ("embedded/src/real.ts", Indexed)]);
+}
+
+#[test]
+fn what_cctingignore_drops_is_counted_as_ignored() {
+    for name in ["walk", "git"] {
+        let tree = TempDir::new("cctingignore-tally");
+        let root = &tree.path;
+        for rel in ["generated/a.ts", "generated/b.ts", "src/a.gen.ts", "src/keep.ts"] {
+            write(root, rel, "x");
+        }
+        write(root, ".cctingignore", "generated/\n*.gen.ts\n");
+        if name == "git" {
+            git(root, &["init", "-q"]);
+            git(root, &["add", "generated/a.ts", "src/keep.ts"]);
+            git(root, &["commit", "-qm", "tracked files"]);
+        }
+        let mut stats = ScanSkipStats::default();
+        scan_directory_with_options(root, &ScanConfig::default(), None, Some(&mut stats));
+        assert_eq!(stats.ignored_paths, 2, "{name}: ignored paths");
+        assert_eq!(stats.ignored_data, 2, "{name}: ignored data");
+    }
 }
 
 #[cfg(unix)]
