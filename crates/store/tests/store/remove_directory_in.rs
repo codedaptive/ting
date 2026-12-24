@@ -24,7 +24,7 @@ fn remove_directory_in_cases() {
         ("ting", vec![], false),
         ("foreign", vec![(".gitignore", EditedGitignore), ("ccting-own-3.db", Foreign), ("ccting-search-base-04.db", Foreign), ("ccting.db.bak", Foreign), ("ccting.search.db", Foreign), ("notes.txt", Foreign), ("rebuild/keep", Foreign)], true),
         ("rebuild-stray", vec![("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-journal", Foreign), ("rebuild/stray.txt", Foreign)], true),
-        ("rebuild-ting", vec![("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-wal", Foreign)], true),
+        ("rebuild-wal", vec![("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-wal", Foreign)], true),
         ("rebuild-subfolder", vec![("rebuild/nested", Foreign)], true),
         ("rebuild-foreign", vec![("db.key", KeyHeld), ("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-journal", Foreign)], true),
         ("held", vec![("ccting.db", Foreign), ("db.key", KeyHeld)], true),
@@ -35,6 +35,8 @@ fn remove_directory_in_cases() {
         ("keyed-journal", vec![("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
         ("keyed-wal", vec![("ccting.db", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
         ("empty-store", vec![("ccting.db", Foreign), ("ccting.db-wal", Foreign)], true),
+        ("dir-store-wal", vec![("ccting.db", Foreign), ("ccting.db-wal", Foreign)], true),
+        ("missing-store-wal", vec![("ccting.db-wal", Foreign)], true),
         ("locks", vec![("rebuild.pid", Lock), ("writer.pid", Lock)], true),
         ("index-file", vec![("", Foreign)], true),
         ("requested", vec![], false),
@@ -76,6 +78,9 @@ fn remove_directory_in_cases() {
                         if path.exists() { fs::remove_file(path).unwrap(); }
                     }
                     if !index.join("db.key").exists() { fs::write(index.join("db.key"), b"ting").unwrap(); }
+                    for name in ["ccting.db-wal", "ccting.db-journal"] {
+                        fs::write(index.join(name), b"").unwrap();
+                    }
                 }
                 "not-sqlite" | "keyless" | "keyed-journal" | "keyed-wal" => {
                     let bytes = if label == "not-sqlite" { &invalid_header } else { &keyless_bytes };
@@ -95,6 +100,13 @@ fn remove_directory_in_cases() {
                 }
                 "empty-store" => {
                     fs::write(index.join("ccting.db"), b"").unwrap();
+                    fs::write(index.join("ccting.db-wal"), b"side").unwrap();
+                }
+                "dir-store-wal" => {
+                    fs::create_dir(index.join("ccting.db")).unwrap();
+                    fs::write(index.join("ccting.db-wal"), b"side").unwrap();
+                }
+                "missing-store-wal" => {
                     fs::write(index.join("ccting.db-wal"), b"side").unwrap();
                 }
                 "foreign" => {
@@ -117,7 +129,7 @@ fn remove_directory_in_cases() {
                     fs::write(index.join("rebuild/ccting.db-journal"), &journal).unwrap();
                     fs::write(index.join("db.key"), b"key").unwrap();
                 }
-                "rebuild-stray" | "rebuild-ting" => {
+                "rebuild-stray" | "rebuild-wal" => {
                     let rebuild = index.join("rebuild");
                     fs::create_dir(&rebuild).unwrap();
                     fs::write(rebuild.join("ccting.db"), b"").unwrap();
@@ -182,7 +194,7 @@ fn remove_directory_in_cases() {
                 assert_eq!(fs::read(index.join("rebuild/ccting.db")).unwrap(), b"");
                 assert_eq!(fs::read(index.join("rebuild/ccting.db-journal")).unwrap(), b"j");
             }
-            "rebuild-ting" => {
+            "rebuild-wal" => {
                 assert!(index.join("rebuild").is_dir());
                 assert_eq!(fs::read(index.join("rebuild/ccting.db")).unwrap(), b"");
                 assert_eq!(fs::read(index.join("rebuild/ccting.db-wal")).unwrap(), b"data");
@@ -192,6 +204,10 @@ fn remove_directory_in_cases() {
             "empty-store" => {
                 assert_eq!(fs::read(index.join("ccting.db")).unwrap(), b"");
                 assert_eq!(fs::read(index.join("ccting.db-wal")).unwrap(), b"side");
+            }
+            "dir-store-wal" | "missing-store-wal" => {
+                assert_eq!(index.join("ccting.db").is_dir(), label == "dir-store-wal", "{label}");
+                assert_eq!(fs::read(index.join("ccting.db-wal")).unwrap(), b"side", "{label}");
             }
             "rebuild-subfolder" => assert_eq!(fs::read(index.join("rebuild/nested/ccting.db")).unwrap(), b"nested"),
             "rebuild-foreign" => {

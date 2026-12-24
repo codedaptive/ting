@@ -140,8 +140,8 @@ fn is_foreign_store_file_keyed_and_directory() {
         let after = snapshot();
         if label == "keyed-ting" {
             assert_eq!(Some(fs::read(&db).unwrap()), db_before, "{label}: database bytes");
-            for (name, _) in &before {
-                assert!(after.iter().any(|(other, _)| other == name), "{label}: missing {name:?}");
+            for entry in &before {
+                assert!(after.contains(entry), "{label}: changed or missing {:?}", entry.0);
             }
             for (name, _) in &after {
                 assert!(before.iter().any(|(other, _)| other == name)
