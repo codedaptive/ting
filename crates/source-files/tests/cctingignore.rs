@@ -1,0 +1,102 @@
+// codechi:test zit
+use std::fs;
+use std::path::Path;
+
+use shared::test_repo::{git, TempDir};
+use source_files::{
+    build_default_ignore_with, scan_directory_with_options, would_index, DiskFileSource, IndexAnswer, ScanConfig,
+};
+use IndexAnswer::{Ignored, Indexed};
+
+#[path = "../src/test_support/names_rule_file.rs"]
+mod names_rule_file;
+use names_rule_file::NamesRuleFile;
+
+#[cfg(unix)]
+#[path = "../src/test_support/make_fifo.rs"]
+mod make_fifo;
+
+fn write(root: &Path, rel: &str, body: &str) {
+    let path = root.join(rel);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, body).unwrap();
+}
+
+fn check(label: &str, root: &Path, rows: &[(&str, IndexAnswer)]) {
+    let config = ScanConfig::default();
+    let scanned = scan_directory_with_options(root, &config, None, None);
+    for (path, expected) in rows {
+        assert_eq!(scanned.iter().any(|entry| entry == path), *expected == Indexed, "{label}: {path} in {scanned:?}");
+        assert_eq!(would_index(root, Path::new(path), &config), *expected, "{label}: {path}");
+    }
+}
+
+#[test]
+fn walk_root_reads_only_the_root_cctingignore() {
+    let rows: [(&str, &[(&str, &str)], &[(&str, IndexAnswer)]); 3] = [
+        (
+            "root rules",
+            &[
+                ("src/keep.ts", "x"),
+                ("generated/a.ts", "x"),
+                ("src/a.gen.ts", "x"),
+                (".cctingignore", "generated/\n*.gen.ts\n"),
+            ],
+            &[("src/keep.ts", Indexed), ("generated/a.ts", Ignored), ("src/a.gen.ts", Ignored)],
+        ),
+        (
+            "a negation re-includes a default",
+            &[("node_modules/x.ts", "x"), (".cctingignore", "!node_modules/\n")],
+            &[("node_modules/x.ts", Indexed)],
+        ),
+        ("a nested .cctingignore", &[("sub/a.ts", "x"), ("sub/.cctingignore", "a.ts\n")], &[("sub/a.ts", Indexed)]),
+    ];
+    for (label, files, expected) in rows {
+        let tree = TempDir::new("cctingignore-walk");
+        for (rel, body) in files {
+            write(&tree.path, rel, body);
+        }
+        check(label, &tree.path, expected);
+    }
+}
+
+#[test]
+fn git_root_reads_only_the_root_cctingignore_even_for_tracked_files() {
+    let tree = TempDir::new("cctingignore-git");
+    let root = &tree.path;
+    for rel in ["src/keep.ts", "generated/a.ts", "src/a.gen.ts", "sub/a.ts"] {
+        write(root, rel, "x");
+    }
+    write(root, ".cctingignore", "generated/\n*.gen.ts\n");
+    write(root, "sub/.cctingignore", "a.ts\n");
+    git(root, &["init", "-q"]);
+    git(root, &["add", "src/keep.ts", "generated/a.ts"]);
+    git(root, &["commit", "-qm", "tracked files"]);
+    check("git root", root, &[
+        ("src/keep.ts", Indexed),
+        ("generated/a.ts", Ignored),
+        ("src/a.gen.ts", Ignored),
+        ("sub/a.ts", Indexed),
+    ]);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_fifo_at_cctingignore_gives_no_rules_and_the_scan_returns() {
+    let tree = TempDir::new("cctingignore-fifo");
+    make_fifo::make_fifo(&tree.path.join(".cctingignore"));
+    write(&tree.path, "keep.rs", "fn keep() {}\n");
+    check("fifo", &tree.path, &[("keep.rs", Indexed)]);
+}
+
+#[test]
+fn build_default_ignore_with_asks_the_vcs_it_is_given() {
+    let base = std::env::temp_dir().join(format!("tessera-default-ignore-with-{}", std::process::id()));
+    fs::create_dir_all(&base).unwrap();
+    fs::write(base.join("rules"), "built/\n").unwrap();
+    let ig = build_default_ignore_with(&NamesRuleFile(base.join("rules")), &DiskFileSource, &base.join("absent"));
+    fs::remove_dir_all(&base).unwrap();
+    for (path, ignored) in [("built/x.ts", true), ("src/a.ts", false)] {
+        assert_eq!(ig.ignores(path), ignored, "{path}");
+    }
+}
