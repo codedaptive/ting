@@ -84,7 +84,7 @@ ready() {
 
 make_levels() {
   parent=$clone; branch=$1; shift
-  k=0
+  k=0; bound=${PARITY_LINEAGE_READY_S:-900}
   for name do
     k=$((k + 1)); deep="$run_dir/levels/$k-$name"
     stage=level_$k
@@ -96,9 +96,9 @@ make_levels() {
     [ "$attach" != vcs-parent ] ||
       fact "$facts" "parent_level_$((k + 1))" "$(git -C "$clone" config --get "branch.lineage-$name.ccvcslibParent")"
     [ "$((k + 1))" -le 8 ] || ninth_listing "$out/ninth/before.tsv"
-    wait_until 900 ready "$k" || {
+    wait_until "$bound" ready "$k" || {
       fact "$facts" not_ready "level_$k $(( $(date +%s) - since ))"
-      broke 'not ready after 900 seconds'
+      broke "not ready after $bound seconds"
     }
     fact "$facts" "seconds_$stage" "$(( $(date +%s) - since ))"
     [ "$((k + 1))" -gt 8 ] || read_depth "$((k + 1))" "$deep"
