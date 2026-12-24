@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use super::split_lines::split_lines;
 use super::stem_index::stem_index;
-use ::shared::{Language, Node, NodeKind};
+use ::shared::{FileSource, Language, Node, NodeKind};
 
 /// What the resolvers read from the graph and from disk. The store crate implements it over the database; tests use
 /// `MemoryContext`. Every path but `project_root`'s is project-relative and `/`-separated, with no leading `./`; the project root is `""`.
@@ -72,6 +72,9 @@ pub trait ResolutionContext {
     /// Whether the path is one of the files the index holds.
     fn is_indexed_file(&self, path: &str) -> bool;
     fn file_reads(&self) -> Option<&dyn super::FileReads> {
+        None
+    }
+    fn file_source(&self) -> Option<&dyn FileSource> {
         None
     }
     fn read_file(&self, path: &str) -> Option<String>;

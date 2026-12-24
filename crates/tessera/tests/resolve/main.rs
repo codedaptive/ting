@@ -49,6 +49,7 @@ mod case_insensitive_names;
 mod cfml_indexed;
 mod cfml_receivers;
 mod cold_resolve_equality;
+mod cold_resolve_source_equality;
 mod commonjs;
 mod confidence_table;
 mod const_alias;

@@ -1,13 +1,15 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
 
 use ::extract::{extract_file, extract_language_source};
 use ::resolve::store_driver::{resolve_cold_in_memory, resolve_store_references};
 use ::resolve_base::context::ColdContext;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::StoreContext;
-use ::shared::{Edge, FileRecord, Language};
+use ::resolve_base::store_context::{MemoBounds, StoreContext};
+use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
+use ::shared::{Edge, FileRecord, FileSource, Language};
 use ::source_files::detect_language;
 use ::store::location::DATABASE_FILENAME;
 use ::store::{Store, StoreBatch};
@@ -43,15 +45,33 @@ fn snapshot(store: &Store, ids: &[&str]) -> Snapshot {
 }
 
 pub fn cold_index(files: &[(&str, &str)], declared: &[&str], workers: usize, batch: usize) -> (Snapshot, Snapshot, usize) {
+    cold_index_with_source(files, declared, workers, batch, None)
+}
+
+pub fn cold_index_with_source(files: &[(&str, &str)], declared: &[&str], workers: usize, batch: usize, source_files: Option<&[(&str, &str)]>) -> (Snapshot, Snapshot, usize) {
     static NEXT: AtomicU32 = AtomicU32::new(0);
     let n = NEXT.fetch_add(1, Ordering::Relaxed);
     let dir = TempDir(std::env::temp_dir().join(format!("tessera-cold-resolve-{}-{n}", std::process::id())));
     let root = dir.0.join("root");
     std::fs::create_dir_all(&root).unwrap();
-    for (path, content) in files {
-        let full = root.join(path);
-        std::fs::create_dir_all(full.parent().unwrap()).unwrap();
-        std::fs::write(full, content).unwrap();
+    let root = root.canonicalize().unwrap();
+    let source = source_files.map(|source_files| -> Arc<dyn FileSource> {
+        let fixture = FileSourceFixture {
+            files: source_files.iter().map(|(path, content)| (path.to_string(), content.as_bytes().to_vec())).collect(),
+            links: vec![],
+            dirs: vec![],
+            others: vec![],
+            unnamed: vec![],
+            unnamed_links: vec![],
+        };
+        Arc::new(MemoryFileSource::from_fixture(&root, &fixture, None, false))
+    });
+    if source.is_none() {
+        for (path, content) in files {
+            let full = root.join(path);
+            std::fs::create_dir_all(full.parent().unwrap()).unwrap();
+            std::fs::write(full, content).unwrap();
+        }
     }
     let sqlite = Store::open_writer(&dir.0.join("sqlite").join(DATABASE_FILENAME)).unwrap();
     let cold = Store::open_writer(&dir.0.join("cold").join(DATABASE_FILENAME)).unwrap();
@@ -92,10 +112,16 @@ pub fn cold_index(files: &[(&str, &str)], declared: &[&str], workers: usize, bat
     }
     let resolved = {
         let _scope = sqlite.test_scope().unwrap();
-        let ctx = StoreContext::new(&sqlite, root.clone());
+        let ctx = match &source {
+            Some(source) => StoreContext::with_source(&sqlite, root.clone(), MemoBounds::default(), Arc::clone(source)),
+            None => StoreContext::new(&sqlite, root.clone()),
+        };
         resolve_store_references(&sqlite, &ctx, Some(&JsImportResolver::new()), batch).unwrap()
     };
-    let ctx = ColdContext::new(&root, &nodes, &records, &edges, &refs);
+    let ctx = match source {
+        Some(source) => ColdContext::with_source(&root, &nodes, &records, &edges, &refs, source),
+        None => ColdContext::new(&root, &nodes, &records, &edges, &refs),
+    };
     let result = resolve_cold_in_memory(&ctx, &refs, workers, batch, &mut |_| {}).unwrap();
     cold.with_cold_build(|store| {
         store.write_cold_resolved(&nodes, &edges, &result.resolved_edges, &result.failed_refs, &records)?;

@@ -1,7 +1,6 @@
 use super::ColdContext;
 use crate::context::ResolutionContext;
-use crate::disk_paths::{disk_entry_exists, is_known_path, list_subdirectories};
-use ::shared::{Language, Node, NodeKind};
+use ::shared::{FileSource, Language, Node, NodeKind};
 use std::path::PathBuf;
 use std::sync::{atomic::Ordering, Arc, PoisonError};
 
@@ -89,6 +88,10 @@ impl ResolutionContext for ColdContext {
         self.files.indexed_files.contains(path)
     }
 
+    fn file_source(&self) -> Option<&dyn FileSource> {
+        Some(self.source.as_ref())
+    }
+
     fn read_file(&self, path: &str) -> Option<String> {
         self.read_file_arc(path).map(|arc| arc.to_string())
     }
@@ -97,18 +100,13 @@ impl ResolutionContext for ColdContext {
         self.cached_lines(path)
     }
     fn file_exists(&self, path: &str) -> bool {
-        is_known_path(&self.files.indexed_files, path)
-            || self
-                .file_exists_cache
-                .cached(path, || disk_entry_exists(&self.root, path))
+        self.indexed_or_on_disk(path)
     }
     fn is_directory(&self, path: &str) -> bool {
-        self.is_directory_cache
-            .cached(path, || self.disk_path(path).is_dir())
+        self.disk_is_directory(path)
     }
     fn list_directories(&self, path: &str) -> Vec<String> {
-        self.list_directories_cache
-            .cached(path, || list_subdirectories(&self.disk_path(path)))
+        self.disk_list_directories(path)
     }
     fn get_supertype_nodes(&self, node_id: &str) -> Vec<Node> {
         let guard = self

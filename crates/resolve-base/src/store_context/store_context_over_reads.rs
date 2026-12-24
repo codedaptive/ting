@@ -1,18 +1,11 @@
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::Arc;
 
-use super::context_memo::ContextMemo;
 use super::{ContextReads, MemoBounds, StoreContext};
+use ::source_files::DiskFileSource;
 
 impl<'a, S: ContextReads> StoreContext<'a, S> {
     pub fn over_reads(store: &'a S, root: impl Into<PathBuf>, bounds: MemoBounds) -> Self {
-        StoreContext {
-            store,
-            root: root.into(),
-            error: Default::default(),
-            profile: Default::default(),
-            memo: Mutex::new(ContextMemo::new(&bounds)),
-            supertype_generation: Default::default(),
-        }
+        Self::with_source(store, root, bounds, Arc::new(DiskFileSource))
     }
 }

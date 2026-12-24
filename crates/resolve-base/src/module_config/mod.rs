@@ -13,7 +13,9 @@ mod module_config_languages;
 mod module_config_metadata_key;
 mod module_config_snapshot;
 mod parse_module_config_snapshot;
+mod record_reads;
 mod recording_context;
+mod recording_source;
 mod resolved_module_config_snapshot;
 mod resolved_module_config_snapshot_with_base;
 mod sha256_prefix;
@@ -53,6 +55,8 @@ mod module_config_snapshot_tests;
 mod parse_module_config_snapshot_tests;
 #[cfg(test)]
 mod recording_context_tests;
+#[cfg(test)]
+mod recording_source_tests;
 #[cfg(test)]
 mod resolved_module_config_snapshot_tests;
 #[cfg(test)]

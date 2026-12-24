@@ -58,6 +58,10 @@ impl ResolutionContext for ScopedResolutionContext<'_> {
         self.inner.file_reads()
     }
 
+    fn file_source(&self) -> Option<&dyn ::shared::FileSource> {
+        self.inner.file_source()
+    }
+
     fn read_file(&self, path: &str) -> Option<String> {
         self.inner.read_file(path)
     }

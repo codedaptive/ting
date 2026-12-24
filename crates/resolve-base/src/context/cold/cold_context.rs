@@ -1,7 +1,7 @@
 use super::{
     cold_file_index::ColdFileIndex, cold_node_index::ColdNodeIndex, sharded_cache::ShardedCache,
 };
-use ::shared::Edge;
+use ::shared::{Edge, FileSource};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicU64;
@@ -9,6 +9,7 @@ use std::sync::{Arc, RwLock};
 
 pub struct ColdContext {
     pub(super) root: PathBuf,
+    pub(super) source: Arc<dyn FileSource>,
     pub(super) files: ColdFileIndex,
     pub(super) nodes: ColdNodeIndex,
     pub(super) file_text: ShardedCache<Option<Arc<str>>>,

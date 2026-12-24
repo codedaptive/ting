@@ -1,5 +1,5 @@
 use super::{ContextReads, StoreContext};
-use crate::disk_paths::disk_entry_exists;
+use crate::disk_paths::source_entry_exists;
 
 impl<S: ContextReads> StoreContext<'_, S> {
     pub(super) fn indexed_or_on_disk(&self, path: &str) -> bool {
@@ -14,6 +14,9 @@ impl<S: ContextReads> StoreContext<'_, S> {
             }
             None => false,
         };
-        indexed || self.read("disk:is_file", || disk_entry_exists(&self.root, path))
+        indexed
+            || self.read("disk:is_file", || {
+                source_entry_exists(self.source.as_ref(), &self.root, path)
+            })
     }
 }
