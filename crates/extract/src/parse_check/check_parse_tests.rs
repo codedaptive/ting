@@ -50,3 +50,51 @@ fn check_parse_reports_error_and_missing_nodes() {
     }
     assert!(failed.is_empty(), "failed rows: {failed:#?}");
 }
+
+#[test]
+fn zz_probe_swift_trees() {
+    let inputs = [
+        "let = 4",
+        "let = 4\nfunc f() {\n    let = 5\n}\n",
+        "func f() {\n    let = 5\n}\nlet = 4\n",
+        "func f() {\n    if true {\n        let = 5\n    }\n}\nlet = 4\n",
+        "let = 4\nlet = 5\n",
+        "class C {\n    func f() {\n        let = 5\n    }\n}\nlet = 4\n",
+    ];
+    let grammar = ::kernel::langs::grammar_for("swift").expect("kernel grammar");
+    let mut out = String::new();
+    for text in inputs {
+        let mut parser = ::tree_sitter::Parser::new();
+        parser.set_language(&grammar).unwrap();
+        let tree = parser.parse(text, None).unwrap();
+        out.push_str(&format!("=== {text:?}\n{}\n", tree.root_node().to_sexp()));
+        let mut cursor = tree.walk();
+        loop {
+            let n = cursor.node();
+            out.push_str(&format!(
+                "{}{} {:?} has_error={} err={} miss={}\n",
+                "  ".repeat(cursor.depth() as usize),
+                n.kind(),
+                n.start_position(),
+                n.has_error(),
+                n.is_error(),
+                n.is_missing()
+            ));
+            if cursor.goto_first_child() {
+                continue;
+            }
+            let mut done = false;
+            while !cursor.goto_next_sibling() {
+                if !cursor.goto_parent() {
+                    done = true;
+                    break;
+                }
+            }
+            if done {
+                break;
+            }
+        }
+        out.push_str(&format!("answer: {:?}\n", check_parse(grammar.clone(), text, Utf8)));
+    }
+    panic!("PROBE\n{out}");
+}
