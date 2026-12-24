@@ -110,7 +110,7 @@ mod integration {
             }
             assert_eq!(seed_job(&shared, &job), Ok(()), "{case}");
             let state = shared.lock();
-            assert!(state.cancelled("seed"), "{case}");
+            assert_eq!(state.cancelled("seed"), !after, "{case}");
             assert!(state.job_clocks["seed"].ended, "{case}");
             assert_eq!(state.job_clocks["seed"].stop.as_deref(), kept, "{case}");
         }
