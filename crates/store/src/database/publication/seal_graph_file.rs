@@ -19,7 +19,7 @@ impl Store {
         let path = own.path().to_path_buf();
         self.close()?;
         let files = sync_files(&path)?;
-        let targets = file_targets(&files, named);
+        let targets = file_targets(&files, named)?;
         if let Some(folder) = named.parent() {
             fs::create_dir_all(folder).map_err(|e| file_error(folder, e))?;
         }

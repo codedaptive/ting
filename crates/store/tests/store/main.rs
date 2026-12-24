@@ -39,6 +39,7 @@ mod resolution_edges_in_files;
 mod round_trip;
 mod row_id_migration;
 mod rows;
+mod search_index_files;
 mod search_reads;
 mod search_terms_rows;
 mod search_terms_schema;
