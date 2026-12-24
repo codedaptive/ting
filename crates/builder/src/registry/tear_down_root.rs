@@ -9,7 +9,7 @@ use super::{
 };
 use crate::folder::{index_folder, remove_ting_entries_in};
 use crate::seed::read_seed_nonce;
-use store::location::{database_path_in, is_foreign_store_file};
+use store::location::{database_path_in, index_dir_in, is_foreign_store_file};
 
 pub fn tear_down_root(
     state_dir: &Path,
@@ -38,9 +38,11 @@ fn settle_again(vcs: &dyn Vcs, rec: &RegisteredProject) -> io::Result<RecordSett
 }
 
 fn is_recorded_seed(rec: &RegisteredProject, root: &Path) -> bool {
-    let database = database_path_in(root, index_folder(None).as_deref());
+    let folder = index_folder(None);
+    let database = database_path_in(root, folder.as_deref());
     rec.seed_nonce.as_ref().is_some_and(|nonce| {
-        !database.is_symlink()
+        !index_dir_in(root, folder.as_deref()).is_symlink()
+            && !database.is_symlink()
             && !is_foreign_store_file(&database)
             && read_seed_nonce(root, None).as_ref() == Some(nonce)
     })

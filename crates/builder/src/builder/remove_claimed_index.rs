@@ -62,7 +62,7 @@ pub(super) fn remove_claimed_index(
     let refusal = open_index_refusal(&shared.lock(), key, root, Some(&outcome));
     let rebuild = refusal.map_or_else(|| take_rebuild_left(root, folder, lock_folder), Err).inspect_err(|_| {
         let mut state = shared.lock();
-        if was_held && !state.holds.contains_key(key) {
+        if was_held && !state.stopping && !state.holds.contains_key(key) {
             state.layer_builds_owed.insert(key.clone());
         }
     })?;
