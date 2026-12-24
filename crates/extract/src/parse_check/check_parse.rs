@@ -24,6 +24,7 @@ fn syntax_errors(tree: &Tree, text: &str, layer: &PositionLayer) -> Vec<ParseErr
         ParseError { line: row as u32 + 1, col, message }
     };
     let mut errors = Vec::new();
+    let mut innermost = Vec::new();
     let mut cursor = tree.walk();
     loop {
         let node = cursor.node();
@@ -32,30 +33,9 @@ fn syntax_errors(tree: &Tree, text: &str, layer: &PositionLayer) -> Vec<ParseErr
         } else if node.is_missing() {
             errors.push(error_at(node, format!("missing \"{}\"", node.kind())));
         }
-        if node.has_error() && cursor.goto_first_child() {
-            continue;
-        }
-        while !cursor.goto_next_sibling() {
-            if !cursor.goto_parent() {
-                if errors.is_empty() {
-                    errors.push(error_at(deepest_node_with_error(tree), "syntax error".to_string()));
-                }
-                return errors;
-            }
-        }
-    }
-}
-
-fn deepest_node_with_error(tree: &Tree) -> Node<'_> {
-    let mut cursor = tree.walk();
-    let mut deepest = cursor.node();
-    let mut deepest_depth = cursor.depth();
-    loop {
-        let node = cursor.node();
         if node.has_error() {
-            if cursor.depth() > deepest_depth {
-                deepest = node;
-                deepest_depth = cursor.depth();
+            if !node.children(&mut node.walk()).any(|child| child.has_error()) {
+                innermost.push(node);
             }
             if cursor.goto_first_child() {
                 continue;
@@ -63,7 +43,10 @@ fn deepest_node_with_error(tree: &Tree) -> Node<'_> {
         }
         while !cursor.goto_next_sibling() {
             if !cursor.goto_parent() {
-                return deepest;
+                if errors.is_empty() {
+                    return innermost.into_iter().map(|node| error_at(node, "syntax error".to_string())).collect();
+                }
+                return errors;
             }
         }
     }

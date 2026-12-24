@@ -25,7 +25,12 @@ fn check_parse_reports_error_and_missing_nodes() {
         (
             "swift",
             "let = 4\nfunc f() {\n    let = 5\n}\n",
-            ParseCheckAnswer::Errors(vec![error(3, 7, "syntax error")]),
+            ParseCheckAnswer::Errors(vec![error(1, 3, "syntax error"), error(3, 7, "syntax error")]),
+        ),
+        (
+            "swift",
+            "let = 4\nlet = 5\n",
+            ParseCheckAnswer::Errors(vec![error(1, 3, "syntax error"), error(2, 3, "syntax error")]),
         ),
     ];
     let mut failed = Vec::new();
