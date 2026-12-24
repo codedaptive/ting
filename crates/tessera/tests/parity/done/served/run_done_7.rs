@@ -19,7 +19,9 @@ mod entry {
 
     use crate::done::served::judge_command::command_owner;
     use crate::done::served::judge_control::CONTROL_OWNER;
-    use crate::done::served::{judge_command, judge_control, read_commands, CommandClass, CommandRow, SideRun};
+    use crate::done::served::{
+        judge_command, judge_control, judge_routing, read_commands, CommandClass, CommandRow, RoutingEvidence, SideRun,
+    };
     use crate::done::{fail_judged, render_verdicts, RuleOutcome, RuleVerdict};
 
     /// The file's text; a byte that is not UTF-8 is replaced, since a run's output is only compared and quoted.
@@ -47,7 +49,15 @@ mod entry {
         RuleVerdict { rule: 39, answer: answer.to_string(), line: None, outcome: RuleOutcome::NotRun(why.into()), owner }
     }
 
-    /// The control's verdict, then each row's, judged from the evidence in `evidence`.
+    fn routing(dir: &Path, name: &str) -> RoutingEvidence {
+        let lock = dir.join(format!("{name}.lock"));
+        RoutingEvidence {
+            before: read(&dir.join(format!("{name}.before"))),
+            after: read(&dir.join(format!("{name}.after"))),
+            lock: lock.exists().then(|| read(&lock)),
+        }
+    }
+
     fn judged(rows: &[CommandRow], evidence: &Path) -> Vec<RuleVerdict> {
         let control = evidence.join("control");
         let mut verdicts =
@@ -55,6 +65,14 @@ mod entry {
         verdicts.extend(rows.iter().map(|row| match row.class {
             CommandClass::NotRun => {
                 not_run(&row.id, command_owner(&row.site), row.reason.as_deref().unwrap_or_default())
+            }
+            _ if matches!(row.word.as_str(), "builder" | "worker") => {
+                let dir = evidence.join(&row.id);
+                judge_routing(
+                    row,
+                    (&side(&dir, "plain"), &routing(&dir, "plain")),
+                    (&side(&dir, "sandboxed"), &routing(&dir, "sandboxed")),
+                )
             }
             _ => {
                 let dir = evidence.join(&row.id);
