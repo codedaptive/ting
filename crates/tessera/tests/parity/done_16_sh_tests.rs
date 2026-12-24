@@ -6,11 +6,10 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShRun, ShortRoot};
+use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShRun};
 use crate::test_dir::TestDir;
 
 struct ShapeRun {
-    _short_root: Option<ShortRoot>,
     _root: TestDir,
     out: ShRun,
     answer: PathBuf,
@@ -18,8 +17,6 @@ struct ShapeRun {
 
 fn run_shape(shape: &str, extra: &[(&str, &str)]) -> ShapeRun {
     let root = TestDir::new("16");
-    let short_root = ShortRoot::new(&root.path, 79);
-    let work_root = short_root.as_ref().map_or(root.path.clone(), |root| root.0.clone());
     let corpus = build_sandbox(&root.path, &[]);
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let sandbox = root.path.join("crates/tessera/tests/parity");
@@ -90,15 +87,15 @@ esac
     for (key, value) in extra {
         set_var(&mut env, key, value);
     }
-    let run = work_root.join("run16");
-    let answers = work_root.join("answers16");
+    let run = root.path.join("run16");
+    let answers = root.path.join("answers16");
     let out = run_sh_in(
         &sandbox.join("scenarios/lineage/run-shape.sh"),
         &["moot", shape, run.to_str().unwrap(), answers.to_str().unwrap()],
         &env,
         &root.path,
     );
-    ShapeRun { _short_root: short_root, _root: root, out, answer: answers.join(format!("moot-{shape}")) }
+    ShapeRun { _root: root, out, answer: answers.join(format!("moot-{shape}")) }
 }
 
 #[test]
