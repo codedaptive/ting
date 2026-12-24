@@ -16,12 +16,13 @@ impl LayeredStore {
     ) -> Result<LayeredStore, StoreError> {
         let path = graph_file_path(state_dir, identity);
         let mut layer = Self::open_reader(&path, base)?;
+        let record = layer.overlay.recorded_identity()?;
         check_recorded_name(
-            layer.overlay.recorded_identity()?,
+            record.clone(),
             &path,
             &IdentityName::Graph(identity.into()),
         )?;
-        layer.overlay.name_graph_branch(branch);
+        layer.overlay.name_graph_branch(record.as_ref(), branch);
         Ok(layer)
     }
 }
