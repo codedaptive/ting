@@ -33,6 +33,13 @@ fn answer_by_gives_the_settled_answer_or_not_read_in_time_once_its_own_bound_pas
             Some(counts(7)),
         ),
         (
+            "settled with the clock past the bound",
+            Some(counts(9)),
+            Duration::from_secs(2),
+            Duration::from_secs(3),
+            None,
+        ),
+        (
             "unsettled with the clock past the bound",
             None,
             Duration::from_secs(2),

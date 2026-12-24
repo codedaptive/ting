@@ -5,6 +5,7 @@ use std::sync::mpsc::{RecvTimeoutError, SyncSender};
 use std::time::{Duration, Instant};
 
 use super::measurement_admission::{measurement_admission, Admission};
+use super::measurement_budget_left::measurement_budget_left;
 use super::measurement_pending::Answer;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_settlement::measurement_settlement;
@@ -37,17 +38,17 @@ pub(super) fn bounded_measurement(
         if pending.stop.requested() {
             break Ok(None);
         }
-        let elapsed = clock().saturating_duration_since(start).max(wall.elapsed());
-        let Some(left) = timeout.checked_sub(elapsed).filter(|left| !left.is_zero()) else {
+        let Some(left) = measurement_budget_left(timeout, start, wall, clock) else {
             break Ok(None);
         };
-        // Shutdown must wake the owner even while its worker is inside a native call and cannot send progress.
-        // This short receive slice observes the stop flag without borrowing the caller's clock into a worker.
         match receive.recv_timeout(left.min(Duration::from_millis(10))) {
             Ok(Ok(None)) | Err(RecvTimeoutError::Timeout) => continue,
             Ok(answer) => {
-                let elapsed = clock().saturating_duration_since(start).max(wall.elapsed());
-                break if elapsed >= timeout { Ok(None) } else { answer };
+                break if measurement_budget_left(timeout, start, wall, clock).is_none() {
+                    Ok(None)
+                } else {
+                    answer
+                };
             }
             Err(RecvTimeoutError::Disconnected) => break Ok(None),
         }

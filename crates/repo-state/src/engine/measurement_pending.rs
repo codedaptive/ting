@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::sync::{Condvar, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
+use super::measurement_budget_left::measurement_budget_left;
 use super::measurement_stop::MeasurementStop;
 use super::PendingChangeCounts;
 use ::store::StoreError;
@@ -76,12 +77,15 @@ impl MeasurementPending {
         clock: &(dyn Fn() -> Instant + Sync),
     ) -> Answer {
         loop {
-            let elapsed = clock().saturating_duration_since(start).max(wall.elapsed());
+            let left = measurement_budget_left(timeout, start, wall, clock);
             let mut settled = self.settled.lock().unwrap_or_else(PoisonError::into_inner);
             if let Some(answer) = settled.as_mut() {
-                return self.share(answer);
+                return match left {
+                    Some(_) => self.share(answer),
+                    None => Ok(None),
+                };
             }
-            let Some(left) = timeout.checked_sub(elapsed).filter(|left| !left.is_zero()) else {
+            let Some(left) = left else {
                 return Ok(None);
             };
             drop(

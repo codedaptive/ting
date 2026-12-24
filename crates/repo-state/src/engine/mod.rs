@@ -23,6 +23,7 @@ mod left_out_paths;
 mod links_into;
 mod load_timeout;
 mod measurement_admission;
+mod measurement_budget_left;
 mod measurement_pending;
 #[cfg(test)]
 mod measurement_phase;
@@ -130,6 +131,8 @@ mod links_into_tests;
 mod load_timeout_tests;
 #[cfg(test)]
 mod measurement_admission_tests;
+#[cfg(test)]
+mod measurement_budget_left_tests;
 #[cfg(test)]
 mod measurement_pending_tests;
 #[cfg(test)]
