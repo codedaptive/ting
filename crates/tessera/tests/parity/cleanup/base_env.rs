@@ -7,7 +7,7 @@ pub fn base_env(root: &Path, corpus_commit: &str) -> Vec<(String, String)> {
     vec![
         (
             "PATH".to_string(),
-            format!("{}:{}", at("jin-bin"), std::env::var("PATH").unwrap_or_default()),
+            format!("{}:{}", at("tool-bin"), std::env::var("PATH").unwrap_or_default()),
         ),
         (
             "TMPDIR".to_string(),
