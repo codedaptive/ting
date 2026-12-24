@@ -18,6 +18,7 @@ mod synthesis;
 mod wal;
 mod writes;
 pub(crate) use base::kit_admission::kit_admission;
+pub(crate) use base::kit_key_refusal::kit_key_refusal;
 pub(crate) use base::kit_refused_foreign_file::kit_refused_foreign_file;
 #[cfg(test)]
 pub(crate) use base::kit_storage::kit_storage;

@@ -1,17 +1,11 @@
-//! `kit_refused_foreign_file`: whether a Kit open failure means the file at `path` is not a SQLite database.
-//!
-//! Uses `unsafe` for one call, `libc::access`: the standard library has no way to ask whether a file is readable
-//! without opening it, and opening it is what this function must not do (see the function's comment).
-
 use std::path::Path;
 
 use persistence_kit::StorageError;
 
+use crate::database::base::kit_key_refusal::kit_key_refusal;
+
 pub(crate) fn kit_refused_foreign_file(error: &StorageError, path: &Path) -> bool {
-    let StorageError::BackendError { underlying } = error else {
-        return false;
-    };
-    if !underlying.contains("install key") && !underlying.contains("estate key") {
+    if !kit_key_refusal(error) {
         return false;
     }
     match std::fs::metadata(path) {
