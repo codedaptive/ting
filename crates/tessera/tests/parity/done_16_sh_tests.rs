@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShRun};
@@ -15,21 +15,25 @@ struct ShapeRun {
     _root: TestDir,
     out: ShRun,
     answer: PathBuf,
-    cache: PathBuf,
+    work: PathBuf,
 }
 
 fn run_shape(shape: &str, extra: &[(&str, &str)], fresh_cache: bool) -> ShapeRun {
+    run_corpus_shape("moot", shape, extra, fresh_cache, false)
+}
+
+fn run_corpus_shape(corpus: &str, shape: &str, extra: &[(&str, &str)], fresh_cache: bool, sampled: bool) -> ShapeRun {
     let root = TestDir::new("16");
-    let corpus = build_sandbox(&root.path, &[]);
-    let cache = root.path.join("work/corpus");
+    let commit = build_sandbox(&root.path, &[]);
+    let work = root.path.join("work");
     if fresh_cache {
-        fs::remove_dir_all(&cache).unwrap();
+        fs::remove_dir_all(work.join("corpus")).unwrap();
     }
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let sandbox = root.path.join("crates/tessera/tests/parity");
     fs::create_dir_all(sandbox.join("scenarios/lineage")).unwrap();
-    for file in ["scenarios/lineage/run-shape.sh", "scenarios/lineage/cases.sh", "scenarios/lineage/shapes.tsv"] {
-        fs::copy(source.join(file), sandbox.join(file)).unwrap();
+    for file in ["run-shape.sh", "cases.sh", "rss.sh", "shapes.tsv"].map(|name| Path::new("scenarios/lineage").join(name)) {
+        fs::copy(source.join(&file), sandbox.join(&file)).unwrap();
     }
     for entry in fs::read_dir(source.join("tool")).unwrap() {
         let entry = entry.unwrap();
@@ -139,21 +143,31 @@ case "$1" in
 esac
 "##).unwrap();
     fs::set_permissions(&bin, fs::Permissions::from_mode(0o755)).unwrap();
-    let mut env = base_env(&root.path, &corpus);
+    let mut env = base_env(&root.path, &commit);
     set_var(&mut env, "TMPDIR", root.path.to_str().unwrap());
     set_var(&mut env, "TESSERA_BIN", bin.to_str().unwrap());
     for (key, value) in extra {
         set_var(&mut env, key, value);
     }
+    if sampled {
+        let ps = root.path.join("fake-ps");
+        fs::write(&ps, r#"#!/bin/sh
+/bin/ps "$@" | grep -v fake-tessera
+echo "999999 1 999999 2048 00:01 $TESSERA_BIN serve"
+"#).unwrap();
+        fs::set_permissions(&ps, fs::Permissions::from_mode(0o755)).unwrap();
+        set_var(&mut env, "PARITY_RSS", "1");
+        set_var(&mut env, "PARITY_PS", ps.to_str().unwrap());
+    }
     let run = root.path.join("run16");
     let answers = root.path.join("answers16");
     let out = run_sh_in(
         &sandbox.join("scenarios/lineage/run-shape.sh"),
-        &["moot", shape, run.to_str().unwrap(), answers.to_str().unwrap()],
+        &[corpus, shape, run.to_str().unwrap(), answers.to_str().unwrap()],
         &env,
         &root.path,
     );
-    ShapeRun { _root: root, out, answer: answers.join(format!("moot-{shape}")), cache }
+    ShapeRun { _root: root, out, answer: answers.join(format!("{corpus}-{shape}")), work }
 }
 
 #[test]
@@ -167,7 +181,7 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     let text = read("facts.tsv");
     let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
     assert!(facts.get("seconds_prepare_cache").is_some_and(|s| s.parse::<u64>().is_ok()), "{text}");
-    assert!(shape.cache.join(".git").is_dir(), "moot cache not prepared: {diag}");
+    assert!(shape.work.join("corpus/.git").is_dir(), "moot cache not prepared: {diag}");
     let run_id = facts.get("run_id").copied().unwrap_or("");
     assert_eq!(run_id.len(), "20260101T000000Z-moot-plain-9".len(), "{run_id}");
     assert!(run_id.ends_with("-moot-plain-9"), "{run_id}");
@@ -184,7 +198,7 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
         let json: serde_json::Value = serde_json::from_str(&read(&format!("depth/level-{level}.json"))).unwrap();
         assert_eq!(json["indexState"].as_array().map(Vec::len), Some(level), "level {level}");
     }
-    for key in ["depth_level_9", "levels", "broke"] {
+    for key in ["depth_level_9", "levels", "broke", "rss_peak_kb_level_1"] {
         assert!(!facts.contains_key(key), "unexpected {key}: {text}");
     }
     assert_eq!(facts.get("depth_read").copied(), Some("refused"));
@@ -318,4 +332,44 @@ fn done_16_sh_run_shape_breaks_on_a_broken_level() {
         }).is_err() { failed.push(name); }
     }
     assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
+fn done_16_sh_run_shape_runs_large_isolated_and_sampled() {
+    let shape = run_corpus_shape("large", "sparse-4", &[], false, true);
+    let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
+    assert_eq!(shape.out.code, 0, "{diag}");
+    let read = |name: &str| fs::read_to_string(shape.answer.join(name))
+        .unwrap_or_else(|error| panic!("{name}: {error}; {diag}"));
+    let text = read("facts.tsv");
+    let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
+    assert_eq!(facts.get("corpus").copied(), Some("large"), "{text}");
+    assert_eq!(facts.get("edited sparse-set/widened").copied(), Some("packages/kits/WorkPacketKit/WorkPacket.swift"), "{text}");
+    for level in 1..=4 {
+        let key = format!("rss_peak_kb_level_{level}");
+        assert_eq!(facts.get(key.as_str()).copied(), Some("2048"), "{key}: {text}");
+    }
+    let json: serde_json::Value = serde_json::from_str(&read("rss/level-1.json")).unwrap();
+    assert_eq!(json["summary"]["peak"]["totalRssKb"].as_u64(), Some(2048), "{json}");
+    assert!(json["samples"].as_array().is_some_and(|samples| samples.len() >= 2), "{json}");
+    let git = shape.work.join("corpus-large/.git");
+    assert!(git.is_dir(), "large cache not prepared: {diag}");
+    assert!(!git.join("objects/info/alternates").exists(), "large cache borrows objects through alternates");
+    let (mut files, mut linked, mut folders) = (0, Vec::new(), vec![git.join("objects")]);
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(&folder).unwrap() {
+            let entry = entry.unwrap();
+            let kind = entry.file_type().unwrap();
+            if kind.is_dir() {
+                folders.push(entry.path());
+            } else if kind.is_file() {
+                files += 1;
+                if entry.metadata().unwrap().nlink() != 1 {
+                    linked.push(entry.path());
+                }
+            }
+        }
+    }
+    assert!(files > 0, "large cache holds no object files");
+    assert!(linked.is_empty(), "large cache objects hardlinked: {linked:?}");
 }
