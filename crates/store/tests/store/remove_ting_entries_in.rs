@@ -26,17 +26,28 @@ fn remove_ting_entries_in() {
         "ccting.db.seed-123-ab12cd34.tmp-journal",
         "ccting.db.seed-123-ab12cd34.tmp-search.db",
         "ccting.db.seed-123-ab12cd34.tmp-search-delta.db",
-        "ccting.db.seed-123-ab12cd34.tmp-search-base-3.db", "db.key",
+        "ccting.db.seed-123-ab12cd34.tmp-search-base-3.db", "db.key", "errors.log",
     ];
     let edited = format!("{GITIGNORE_CONTENT}extra\n");
     let old_ignore = "# Ting data files\n";
     let cases: &[(&str, &str, &[(&str, KeptReason)], bool)] = &[
         ("missing", "missing", &[], false),
+        ("requested", "requested", &[], false),
         ("index-file", "file", &[("", Foreign)], true),
         ("empty", "empty", &[], false),
         ("ting-entries", "ting", &[], false),
         ("empty-store", "empty-store", &[], false),
-        ("foreign-store", "foreign-store", &[("ccting.db", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
+        ("foreign-store", "foreign-store", &[("ccting.db", Foreign), ("ccting.db-shm", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
+        ("foreign_store_set_is_left_as_found", "foreign-journal", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
+        ("keyed-journal", "keyed-journal", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("db.key", Foreign)], true),
+        ("keyed-wal", "keyed-wal", &[("ccting.db", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
+        ("keyed-bare", "keyed-bare", &[("ccting.db", Foreign), ("db.key", Foreign)], true),
+        ("keyless-sidecars", "keyless-sidecars", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign)], true),
+        ("invalid-header-sidecars", "invalid-header-sidecars", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
+        ("rebuild-invalid-header", "rebuild-invalid-header", &[("db.key", KeyHeld), ("rebuild/ccting.db", Foreign), ("rebuild/ccting.db-journal", Foreign)], true),
+        ("invalid-header", "invalid-header", &[("ccting.db", Foreign), ("db.key", Foreign)], true),
+        ("valid-header", "valid-header", &[], false),
+        ("rebuild-headerless", "rebuild-headerless", &[("rebuild/ccting.db", Foreign)], true),
         ("locks", "locks", &[("rebuild.pid", Lock), ("writer.pid", Lock)], true),
         ("foreign-files", "foreign", &[
             ("ccting-own-03.db", Foreign), ("ccting.db.bak", Foreign),
@@ -60,6 +71,11 @@ fn remove_ting_entries_in() {
         } else if setup != "missing" {
             fs::create_dir(&index).unwrap();
             match setup {
+                "requested" => {
+                    fs::create_dir(root.join(".ccting")).unwrap();
+                    fs::write(root.join(".ccting/keep"), b"sibling").unwrap();
+                    fs::write(index.join("ccting.db"), b"").unwrap();
+                }
                 "ting" => {
                     for name in ting_files {
                         fs::write(index.join(name), if name == "ccting.db" || name == "ccting-own-3.db" { &b""[..] } else { &b"ting"[..] }).unwrap();
@@ -82,9 +98,57 @@ fn remove_ting_entries_in() {
                 }
                 "foreign-store" => {
                     fs::write(index.join("ccting.db"), vec![b'x'; 4096]).unwrap();
-                    for name in ["ccting.db-wal", "db.key", "ccting-search.db"] {
+                    for name in ["ccting.db-wal", "ccting.db-shm", "db.key", "ccting-search.db"] {
                         fs::write(index.join(name), b"contents").unwrap();
                     }
+                }
+                "foreign-journal" | "keyed-journal" | "keyed-wal" | "keyed-bare" | "keyless-sidecars" | "invalid-header-sidecars" => {
+                    let bytes = if setup == "invalid-header-sidecars" {
+                        let mut bytes = b"SQLite format 3\0".to_vec();
+                        bytes.extend([0; 100]);
+                        bytes
+                    } else {
+                        vec![b'x'; 4096]
+                    };
+                    fs::write(index.join("ccting.db"), bytes).unwrap();
+                    if matches!(setup, "foreign-journal" | "keyed-journal" | "keyless-sidecars" | "invalid-header-sidecars") {
+                        let mut journal = vec![0; 512];
+                        journal[..8].copy_from_slice(&[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7]);
+                        fs::write(index.join("ccting.db-journal"), journal).unwrap();
+                    }
+                    if matches!(setup, "keyed-wal" | "keyless-sidecars" | "invalid-header-sidecars") {
+                        fs::write(index.join("ccting.db-wal"), b"wal bytes").unwrap();
+                    }
+                    if setup != "keyless-sidecars" {
+                        fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
+                    }
+                    fs::write(index.join("ccting-search.db"), b"").unwrap();
+                }
+                "rebuild-invalid-header" => {
+                    fs::create_dir(index.join("rebuild")).unwrap();
+                    let mut bytes = b"SQLite format 3\0".to_vec();
+                    bytes.extend([0; 100]);
+                    fs::write(index.join("rebuild/ccting.db"), bytes).unwrap();
+                    let mut journal = vec![0; 512];
+                    journal[..8].copy_from_slice(&[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7]);
+                    fs::write(index.join("rebuild/ccting.db-journal"), journal).unwrap();
+                    fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
+                }
+                "invalid-header" => {
+                    let mut bytes = b"SQLite format 3\0".to_vec();
+                    bytes.extend([0; 100]);
+                    fs::write(index.join("ccting.db"), bytes).unwrap();
+                    fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
+                }
+                "valid-header" => {
+                    let connection = rusqlite::Connection::open(index.join("ccting.db")).unwrap();
+                    connection.execute_batch("CREATE TABLE t(x)").unwrap();
+                    drop(connection);
+                    fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
+                }
+                "rebuild-headerless" => {
+                    fs::create_dir(index.join("rebuild")).unwrap();
+                    fs::write(index.join("rebuild/ccting.db"), vec![b'x'; 4096]).unwrap();
                 }
                 "locks" => {
                     for name in ["writer.pid", "rebuild.pid", "db.key", "ccting.db-wal", "ccting-search.db"] {
@@ -138,13 +202,76 @@ fn remove_ting_entries_in() {
         assert!(report.unlinked.is_empty(), "{label}: unlinked entries");
         assert_eq!(index.exists(), exists, "{label}: index existence");
         match setup {
+            "requested" => assert_eq!(fs::read(root.join(".ccting/keep")).unwrap(), b"sibling", "{label}"),
             "file" => assert_eq!(fs::read(&index).unwrap(), b"foreign index", "{label}"),
             "foreign-store" => {
+                let mut names: Vec<_> = fs::read_dir(&index).unwrap()
+                    .map(|entry| entry.unwrap().file_name().into_string().unwrap()).collect();
+                names.sort();
+                assert_eq!(names, ["ccting.db", "ccting.db-shm", "ccting.db-wal", "db.key"], "{label}");
                 assert_eq!(fs::read(index.join("ccting.db")).unwrap(), vec![b'x'; 4096], "{label}");
-                for name in ["ccting.db-wal", "db.key"] {
+                for name in ["ccting.db-shm", "ccting.db-wal", "db.key"] {
                     assert_eq!(fs::read(index.join(name)).unwrap(), b"contents", "{label}: {name}");
                 }
                 assert!(!index.join("ccting-search.db").exists(), "{label}");
+            }
+            "foreign-journal" | "keyed-journal" | "keyed-wal" | "keyed-bare" | "keyless-sidecars" | "invalid-header-sidecars" => {
+                let mut names: Vec<_> = fs::read_dir(&index).unwrap()
+                    .map(|entry| entry.unwrap().file_name().into_string().unwrap()).collect();
+                names.sort();
+                let expected_names: &[&str] = match setup {
+                    "foreign-journal" | "keyed-journal" => &["ccting.db", "ccting.db-journal", "db.key"],
+                    "keyed-wal" => &["ccting.db", "ccting.db-wal", "db.key"],
+                    "keyed-bare" => &["ccting.db", "db.key"],
+                    "keyless-sidecars" => &["ccting.db", "ccting.db-journal", "ccting.db-wal"],
+                    "invalid-header-sidecars" => &["ccting.db", "ccting.db-journal", "ccting.db-wal", "db.key"],
+                    _ => unreachable!(),
+                };
+                assert_eq!(names, expected_names, "{label}");
+                let bytes = fs::read(index.join("ccting.db")).unwrap();
+                if setup == "invalid-header-sidecars" {
+                    assert_eq!(&bytes[..16], b"SQLite format 3\0", "{label}");
+                    assert_eq!(&bytes[16..], &[0; 100], "{label}");
+                } else {
+                    assert_eq!(bytes, vec![b'x'; 4096], "{label}");
+                }
+                if matches!(setup, "foreign-journal" | "keyed-journal" | "keyless-sidecars" | "invalid-header-sidecars") {
+                    let journal = fs::read(index.join("ccting.db-journal")).unwrap();
+                    assert_eq!(&journal[..8], &[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7], "{label}");
+                    assert_eq!(&journal[8..], &[0; 504], "{label}");
+                }
+                if matches!(setup, "keyed-wal" | "keyless-sidecars" | "invalid-header-sidecars") {
+                    assert_eq!(fs::read(index.join("ccting.db-wal")).unwrap(), b"wal bytes", "{label}");
+                } else {
+                    assert!(!index.join("ccting.db-wal").exists(), "{label}");
+                }
+                if setup != "keyless-sidecars" {
+                    assert_eq!(fs::read(index.join("db.key")).unwrap(), [b'k'; 32], "{label}");
+                }
+                assert!(!index.join("ccting.db-shm").exists(), "{label}");
+            }
+            "invalid-header" => {
+                let bytes = fs::read(index.join("ccting.db")).unwrap();
+                assert_eq!(&bytes[..16], b"SQLite format 3\0", "{label}");
+                assert_eq!(&bytes[16..], &[0; 100], "{label}");
+                assert_eq!(fs::read(index.join("db.key")).unwrap(), [b'k'; 32], "{label}");
+                assert!(!index.join("ccting.db-shm").exists(), "{label}");
+                assert!(!index.join("ccting.db-wal").exists(), "{label}");
+            }
+            "rebuild-invalid-header" => {
+                let bytes = fs::read(index.join("rebuild/ccting.db")).unwrap();
+                assert_eq!(&bytes[..16], b"SQLite format 3\0", "{label}");
+                assert_eq!(&bytes[16..], &[0; 100], "{label}");
+                let journal = fs::read(index.join("rebuild/ccting.db-journal")).unwrap();
+                assert_eq!(&journal[..8], &[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7], "{label}");
+                assert_eq!(&journal[8..], &[0; 504], "{label}");
+                assert_eq!(fs::read(index.join("db.key")).unwrap(), [b'k'; 32], "{label}");
+                assert!(!index.join("rebuild/ccting.db-shm").exists(), "{label}");
+            }
+            "rebuild-headerless" => {
+                assert!(index.join("rebuild").is_dir(), "{label}");
+                assert_eq!(fs::read(index.join("rebuild/ccting.db")).unwrap(), vec![b'x'; 4096], "{label}");
+                assert!(!index.join("rebuild/ccting.db-shm").exists(), "{label}");
             }
             "locks" => {
                 for name in ["writer.pid", "rebuild.pid"] {
@@ -202,6 +329,8 @@ fn keyless_store_file_is_kept() {
     assert_eq!(report.failure, None);
     assert!(index.is_dir());
     assert_eq!(fs::read(file).unwrap(), before);
+    assert!(!index.join("ccting.db-shm").exists());
+    assert!(!index.join("ccting.db-wal").exists());
 }
 
 #[test]
@@ -295,6 +424,7 @@ fn check_foreign_and_gitignore_links(link_file: fn(&Path, &Path)) {
     link_file(&target, &index.join(".gitignore"));
     fs::create_dir(index.join("rebuild")).unwrap();
     link_file(&target, &index.join("rebuild/foreign"));
+    link_file(&target, &index.join("rebuild/ccting-search.db"));
     fs::write(index.join("db.key"), b"key").unwrap();
     let report = remove(&DiskEntryRemoval, &root, Some("idx"));
     assert!(report.not_removed.is_empty());
@@ -304,7 +434,8 @@ fn check_foreign_and_gitignore_links(link_file: fn(&Path, &Path)) {
         KeptEntry { path: index.join("foreign"), reason: KeptReason::Link },
         KeptEntry { path: index.join("rebuild/foreign"), reason: KeptReason::Link },
     ]);
-    assert!(report.unlinked.is_empty());
+    assert_eq!(report.unlinked, [index.join("rebuild/ccting-search.db")]);
+    assert!(fs::symlink_metadata(index.join("rebuild/ccting-search.db")).is_err());
     for name in ["foreign", ".gitignore", "rebuild/foreign"] {
         assert!(fs::symlink_metadata(index.join(name)).unwrap().file_type().is_symlink());
     }
@@ -361,6 +492,20 @@ fn check_symlinked_index(link_dir: fn(&Path, &Path)) {
     assert_eq!(fs::read(outside.join("ccting.db")).unwrap(), b"outside index");
 }
 
+fn check_dangling_index(link_dir: fn(&Path, &Path)) {
+    let dir = TempDir::new("dangling-index");
+    let dangling_root = dir.join("dangling-project");
+    let dangling_index = dangling_root.join("idx");
+    fs::create_dir(&dangling_root).unwrap();
+    link_dir(&dir.join("missing"), &dangling_index);
+    let report = remove(&DiskEntryRemoval, &dangling_root, Some("idx"));
+    assert!(report.not_removed.is_empty());
+    assert_eq!(report.failure, None);
+    assert!(report.kept.is_empty());
+    assert_eq!(report.unlinked, [dangling_index.clone()]);
+    assert!(fs::symlink_metadata(dangling_index).is_err());
+}
+
 #[cfg(unix)]
 #[test]
 fn ting_named_link_is_unlinked_and_its_target_untouched() {
@@ -397,6 +542,7 @@ fn foreign_and_gitignore_links_are_kept() {
 fn symlinked_index_folder_is_unlinked_and_its_target_untouched() {
     fn link(target: &Path, path: &Path) { std::os::unix::fs::symlink(target, path).unwrap(); }
     check_symlinked_index(link);
+    check_dangling_index(link);
 }
 
 #[cfg(windows)]
@@ -404,6 +550,7 @@ fn symlinked_index_folder_is_unlinked_and_its_target_untouched() {
 fn symlinked_index_folder_is_unlinked_and_its_target_untouched() {
     fn dir(target: &Path, path: &Path) { std::os::windows::fs::symlink_dir(target, path).unwrap(); }
     check_symlinked_index(dir);
+    check_dangling_index(dir);
 }
 
 #[cfg(windows)]
