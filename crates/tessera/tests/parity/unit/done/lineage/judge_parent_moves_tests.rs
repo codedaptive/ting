@@ -12,10 +12,13 @@ const UNSEEN: &str = "{\"results\":[]}\n--- exit 0 ---\n";
 const SEEN: &str = "{\"results\":[{\"node\":{\"name\":\"parityLineageParentMoved\"}}]}\n--- exit 0 ---\n";
 const NO_RESULTS: &str = "{\"error\":\"not ready\"}\n--- exit 0 ---\n";
 const PREPARE: &str = "2026-12-24T10:00:00.000Z job start prepare-graph /s/graphs/x\n";
+const PREPARE_AGAIN: &str = "2026-12-24T10:00:01.000Z job start prepare-graph /s/graphs/y\n";
 const CHILD_SYNC: &str = "2026-12-24T10:00:01.000Z job start sync /r/levels/3-request";
 const PARENT_SYNC: &str = "2026-12-24T10:00:01.000Z job start sync /r/levels/2-sub-zone";
-const PINS_OWNER: &str = "tools crates/tool-support/src/index_state_json.rs:18";
+const OTHER_FOLDER: &str = "2026-12-24T10:00:01.000Z job start cold-build /r/levels/1-zone";
+const PINS_OWNER: &str = "tools crates/tool-support/src/completeness/index_state_json.rs:18";
 const MOVE_OWNER: &str = "sync crates/builder/src/builder/run_job.rs";
+const SEEN_OWNER: &str = "sync crates/index/src/overlay/layer_base_moved.rs";
 const RECORDED: &str = "recorded: level k-1's own folder synced after its own HEAD moved (SPEC rule 79)";
 
 type Row = (&'static str, RuleOutcome, &'static str);
@@ -38,7 +41,7 @@ fn files(before: &str, after: &str, answer: &str, log: &str) -> Vec<(String, Str
 fn rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome) -> Vec<Row> {
     vec![
         ("r/parent-moves/pins", pins, PINS_OWNER),
-        ("r/parent-moves/not-seen", seen, MOVE_OWNER),
+        ("r/parent-moves/not-seen", seen, SEEN_OWNER),
         ("r/parent-moves/builder-log", log, MOVE_OWNER),
     ]
 }
@@ -114,6 +117,37 @@ fn judge_parent_moves_rows() {
             recorded("4"),
             files(PINS, PINS, UNSEEN, ""),
             rows(Pass, Pass, Fail("0 prepare-graph jobs after the parent commit, want 1".into())),
+        ),
+        (
+            "two prepare-graph jobs",
+            recorded("4"),
+            files(PINS, PINS, UNSEEN, &format!("{PREPARE}{PREPARE_AGAIN}")),
+            rows(Pass, Pass, Fail("2 prepare-graph jobs after the parent commit, want 1".into())),
+        ),
+        (
+            "a job in another folder",
+            recorded("4"),
+            files(PINS, PINS, UNSEEN, &format!("{PREPARE}{OTHER_FOLDER}\n")),
+            rows(
+                Pass,
+                Pass,
+                Fail(
+                    "folder job after the parent commit: 2026-12-24T10:00:01.000Z job start cold-build /r/levels/1-zone"
+                        .into(),
+                ),
+            ),
+        ),
+        (
+            "the graph job did not end in the bound",
+            [recorded("4"), vec![("parent_moves_wait", "no prepare-graph job end after 120 seconds")]].concat(),
+            files(PINS, PINS, UNSEEN, PREPARE),
+            rows(
+                Pass,
+                Pass,
+                Fail(
+                    "no prepare-graph job end within the bound: no prepare-graph job end after 120 seconds".into(),
+                ),
+            ),
         ),
         (
             "level k-1 syncs its own folder",

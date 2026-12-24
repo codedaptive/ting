@@ -1,6 +1,5 @@
 const PREPARE_GRAPH: &str = "prepare-graph";
-const OWN_SYNC_KINDS: [&str; 3] = ["sync", "watch-sync", "catch-up"];
-const FOLDER_KINDS: [&str; 6] = ["sync", "catch-up", "watch-sync", "seed", "cold-build", "open"];
+const FOLDER_KINDS: [&str; 6] = ["sync", "watch-sync", "catch-up", "seed", "cold-build", "open"];
 
 pub fn graph_job_lines(log: &str, parent_root: &str) -> (Vec<String>, Vec<String>, Vec<String>) {
     let parent = last_two(parent_root);
@@ -12,7 +11,7 @@ pub fn graph_job_lines(log: &str, parent_root: &str) -> (Vec<String>, Vec<String
         let [_, "job", "start", kind, root, ..] = fields.as_slice() else { continue };
         if *kind == PREPARE_GRAPH {
             prepare.push(line.to_owned());
-        } else if OWN_SYNC_KINDS.contains(kind) && last_two(root) == parent {
+        } else if FOLDER_KINDS[..2].contains(kind) && last_two(root) == parent {
             own_syncs.push(line.to_owned());
         } else if FOLDER_KINDS.contains(kind) {
             faults.push(line.to_owned());

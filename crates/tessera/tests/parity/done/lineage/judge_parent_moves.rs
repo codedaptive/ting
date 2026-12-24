@@ -6,8 +6,9 @@ use crate::done::RuleVerdict;
 
 use super::{graph_job_lines, index_state_pins, LineageRun};
 
-const PINS_OWNER: &str = "tools crates/tool-support/src/index_state_json.rs:18";
+const PINS_OWNER: &str = "tools crates/tool-support/src/completeness/index_state_json.rs:18";
 const MOVE_OWNER: &str = "sync crates/builder/src/builder/run_job.rs";
+const SEEN_OWNER: &str = "sync crates/index/src/overlay/layer_base_moved.rs";
 const PARENT_SYNC_OWNER: &str = "recorded: level k-1's own folder synced after its own HEAD moved (SPEC rule 79)";
 
 pub fn judge_parent_moves(run: &LineageRun) -> Vec<RuleVerdict> {
@@ -30,7 +31,7 @@ pub fn judge_parent_moves(run: &LineageRun) -> Vec<RuleVerdict> {
     let (log, parent_synced) = builder_log(run);
     let mut verdicts = vec![
         verdict("/pins", pins(run), PINS_OWNER),
-        verdict("/not-seen", not_seen(run), MOVE_OWNER),
+        verdict("/not-seen", not_seen(run), SEEN_OWNER),
         verdict("/builder-log", log, MOVE_OWNER),
     ];
     if parent_synced {
@@ -86,7 +87,9 @@ fn builder_log(run: &LineageRun) -> (RuleOutcome, bool) {
         return (Fail("missing parent_moves_parent".into()), false);
     }
     let (prepare, own_syncs, faults) = graph_job_lines(log, parent);
+    let wait = run.fact("parent_moves_wait");
     let outcome = match (faults.first(), prepare.len()) {
+        _ if !wait.is_empty() => Fail(format!("no prepare-graph job end within the bound: {wait}")),
         (Some(line), _) => Fail(format!("folder job after the parent commit: {line}")),
         (None, 1) => Pass,
         (None, n) => Fail(format!("{n} prepare-graph jobs after the parent commit, want 1")),
