@@ -35,7 +35,7 @@ pub(super) fn fixture(label: &str) -> Fixture {
     let mut replacement = reference("b1", "replace", "b.ts");
     replacement.candidates = Some(vec!["replacement".into()]);
     oracle.write_batch(&StoreBatch {
-        nodes: &base_nodes, edges: &[base_edges[3].clone()], references: &[replacement.clone(), base_refs[2].clone()],
+        nodes: &base_nodes, edges: &[base_edges[0].clone(), base_edges[3].clone()], references: &[replacement.clone(), base_refs[2].clone()],
         files: &[file("b.ts", "base")],
     }).unwrap();
     let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();

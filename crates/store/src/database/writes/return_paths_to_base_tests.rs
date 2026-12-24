@@ -4,7 +4,8 @@ mod integration {
 
     use shared::{EdgeKind, ReferenceKind};
     use crate::database::test_store::{edge, file, node, reference, writer};
-    use crate::{EdgeKey, LayeredStore, StoreBatch};
+    use crate::layer_file::{EdgeOverride, LayerFileReads, LayerFileWrites, NodePair, OverrideCause, ReferenceOverride};
+    use crate::{EdgeKey, EdgeReads, FileWrites, LayeredStore, ReferenceKey, ReferenceReads, StoreBatch};
 
     #[test]
     fn zit_return_paths_to_base_restores_rewritten_path_and_keeps_other_held_path() {
@@ -58,7 +59,7 @@ mod integration {
             ],
             ..Default::default()
         }).unwrap();
-        let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap().into_store();
+        let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         handle.write_batch(&StoreBatch {
             files: &[file("p", "layer-p"), file("q", "layer-q")],
             nodes: &[node("lp", "caller", "p", 1), node("lq", "target", "q", 1)],
@@ -76,6 +77,93 @@ mod integration {
         assert_eq!(pending[0].file_path.as_deref(), Some("p"));
         assert_eq!(handle.edges_out("bp", &[]).unwrap().iter().map(|e| e.target.as_str()).collect::<Vec<_>>(), ["br"]);
         assert_eq!(handle.held_paths().unwrap(), BTreeSet::from(["q".into()]));
+        let cause = OverrideCause::UnpairedNode("bq".into());
+        let mut hidden = vec![
+            EdgeKey::from(&stamped("bq", "target", 7)),
+            EdgeKey::from(&edge("bp", "bq", EdgeKind::Calls, Some(8))),
+        ];
+        hidden.sort_by(|a, b| (a.line, a.col).cmp(&(b.line, b.col)));
+        let mut overrides = handle.edge_overrides().unwrap();
+        overrides.sort_by(|a, b| (a.hidden.line, a.hidden.col).cmp(&(b.hidden.line, b.hidden.col)));
+        assert_eq!(overrides, hidden.iter().map(|key| EdgeOverride {
+            hidden: key.clone(), causes: BTreeSet::from([cause.clone()]),
+        }).collect::<Vec<_>>());
+        assert_eq!(handle.drop_override_causes(&[cause]).unwrap(), 2);
+        assert!(handle.edge_overrides().unwrap().is_empty());
+    }
+
+    #[test]
+    fn zit_return_paths_to_base_removes_pairs_of_returned_nodes() {
+        let (dir, base) = writer("return-pairs");
+        base.write_batch(&StoreBatch {
+            files: &[file("p", "base-p"), file("q", "base-q")],
+            nodes: &[node("bp", "p", "p", 1), node("bq", "q", "q", 1)],
+            ..Default::default()
+        }).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.write_batch(&StoreBatch {
+            files: &[file("p", "layer-p"), file("q", "layer-q")],
+            nodes: &[node("lp", "p", "p", 1), node("lq", "q", "q", 1)],
+            ..Default::default()
+        }).unwrap();
+        let pairs = [
+            NodePair { layer_node_id: "lp".into(), base_node_id: "bp".into() },
+            NodePair { layer_node_id: "lq".into(), base_node_id: "bq".into() },
+        ];
+        for (path, pair) in [("p", &pairs[0]), ("q", &pairs[1])] {
+            assert_eq!(layer.replace_node_pairs(path, std::slice::from_ref(pair)).unwrap(), 1);
+        }
+        layer.return_paths_to_base(&["p"]).unwrap();
+        assert!(layer.pairs_of_base_nodes(&["bp"]).unwrap().is_empty());
+        assert!(layer.pairs_of_layer_nodes(&["lp"]).unwrap().is_empty());
+        assert_eq!(layer.pairs_of_base_nodes(&["bq"]).unwrap(), [pairs[1].clone()]);
+    }
+
+    #[test]
+    fn zit_return_paths_to_base_removes_override_causes() {
+        let (dir, base) = writer("return-override-causes");
+        base.write_batch(&StoreBatch {
+            files: &[file("p", "base-p"), file("q", "base-q")],
+            nodes: &[node("bp", "p", "p", 1), node("bq", "q", "q", 1)],
+            ..Default::default()
+        }).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.write_batch(&StoreBatch {
+            files: &[file("p", "layer-p")], nodes: &[node("lp", "p", "p", 1)],
+            ..Default::default()
+        }).unwrap();
+        let edges = [
+            EdgeKey::from(&edge("bp", "bq", EdgeKind::Calls, Some(1))),
+            EdgeKey::from(&edge("bq", "bp", EdgeKind::Calls, Some(2))),
+        ];
+        let returned = ReferenceKey::from(&reference("bp", "name", "p"));
+        let old = OverrideCause::Name("old".into());
+        let new = OverrideCause::Name("new".into());
+        let edge_entries = |cause: OverrideCause| edges.iter().map(|hidden| EdgeOverride {
+            hidden: hidden.clone(), causes: BTreeSet::from([cause.clone()]),
+        }).collect::<Vec<_>>();
+        let ref_entry = |cause| ReferenceOverride { hidden: returned.clone(), causes: BTreeSet::from([cause]) };
+        layer.replace_edge_overrides(&edge_entries(old.clone())).unwrap();
+        layer.replace_reference_overrides(&[ref_entry(old.clone())]).unwrap();
+        layer.return_paths_to_base(&["p"]).unwrap();
+        assert!(layer.edge_overrides().unwrap().is_empty());
+        assert!(layer.reference_overrides().unwrap().is_empty());
+        let parked_edge = EdgeKey::from(&edge("bq", "bq", EdgeKind::Calls, Some(9)));
+        let parked_reference = ReferenceKey::from(&reference("bq", "other", "q"));
+        layer.replace_edge_overrides(&[EdgeOverride {
+            hidden: parked_edge.clone(), causes: BTreeSet::from([new.clone()]),
+        }]).unwrap();
+        layer.replace_reference_overrides(&[ReferenceOverride {
+            hidden: parked_reference.clone(), causes: BTreeSet::from([new.clone()]),
+        }]).unwrap();
+        layer.retarget_edge_overrides(&[(parked_edge, edges[0].clone())]).unwrap();
+        layer.retarget_reference_overrides(&[(parked_reference, returned.clone())]).unwrap();
+        assert_eq!(layer.edge_overrides().unwrap(), [EdgeOverride {
+            hidden: edges[0].clone(), causes: BTreeSet::from([new.clone()]),
+        }]);
+        assert_eq!(layer.reference_overrides().unwrap(), [ref_entry(new)]);
+        assert_eq!(layer.drop_override_causes(&[old]).unwrap(), 0);
+        assert_eq!(layer.edge_overrides().unwrap().len(), 1);
     }
 
     #[test]

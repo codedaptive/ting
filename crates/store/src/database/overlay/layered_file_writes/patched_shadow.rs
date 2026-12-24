@@ -3,6 +3,7 @@ use std::collections::{BTreeSet, HashSet};
 use super::super::is_stat::is_stat;
 use super::super::overlay_base::OverlayBase;
 use super::super::overlay_edge_overrides::overlay_edge_overrides;
+use super::super::overlay_node_pairs::overlay_node_pairs;
 use super::super::overlay_reference_overrides::overlay_reference_overrides;
 use super::shadow_delta::ShadowDelta;
 use super::super::replaced_of::replaced_of;
@@ -22,6 +23,9 @@ pub(super) fn patched_shadow(
 ) -> Result<ShadowedReads, StoreError> {
     if delta.nodes_changed {
         refresh_nodes(overlay, base, &mut shadow, touched, candidates)?;
+    }
+    if delta.reload_pairs() {
+        shadow = shadow.with_pairs(held_pairs(overlay)?);
     }
     if delta.reload_edges() {
         shadow.edge_overrides = overlay_edge_overrides(overlay)?;
@@ -44,6 +48,16 @@ pub(super) fn patched_shadow(
         return with_in_place_references(overlay, base, shadow);
     }
     Ok(shadow)
+}
+
+fn held_pairs(overlay: &Store) -> Result<Vec<crate::NodePair>, StoreError> {
+    let mut pairs = overlay_node_pairs(overlay)?;
+    if !pairs.is_empty() {
+        let ids: Vec<_> = pairs.iter().map(|pair| pair.layer_node_id.as_str()).collect();
+        let held: HashSet<_> = overlay.nodes_by_ids(&ids)?.into_iter().map(|node| node.id).collect();
+        pairs.retain(|pair| held.contains(&pair.layer_node_id));
+    }
+    Ok(pairs)
 }
 
 fn refresh_nodes(

@@ -1,9 +1,3 @@
-//! Where a project's index is on disk, and how it is discarded (the fork's `DATABASE_FILENAME`, `getDatabasePath`
-//! and `removeDatabaseFiles` in `src/db/index.ts`, with the data-directory naming of `src/directory.ts` they use),
-//! and how indexed sub-projects beneath a workspace root are found (the fork's `findIndexedSubprojectRoots` and
-//! `looksLikeProjectRoot` in `src/directory.ts`), how the store already at a path is admitted (`admit_existing`),
-//! and what is at a database path (`classify_db_file`).
-
 pub mod admit_error;
 pub mod admit_existing;
 pub mod classify_db_file;
@@ -138,3 +132,28 @@ mod schema_probe_result_tests;
 mod sidecar_path_tests;
 #[cfg(test)]
 mod subproject_scan_options_default_tests;
+mod graph_file_path;
+mod identity_name;
+mod own_generation_file_path;
+pub use graph_file_path::graph_file_path;
+pub(crate) use identity_name::IdentityName;
+pub use own_generation_file_path::own_generation_file_path;
+#[cfg(test)]
+mod identity_name_tests;
+
+mod registry_file_path;
+#[cfg(test)]
+mod registry_file_path_tests;
+pub use registry_file_path::registry_file_path;
+
+mod preparing_graph_file_path;
+#[cfg(test)]
+mod preparing_graph_file_path_tests;
+pub use preparing_graph_file_path::preparing_graph_file_path;
+
+mod own_generation_numbers;
+mod search_index_file_path;
+#[cfg(test)]
+mod search_index_file_path_tests;
+pub use own_generation_numbers::own_generation_numbers;
+pub use search_index_file_path::search_index_file_path;

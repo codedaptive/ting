@@ -7,6 +7,7 @@ use crate::database::keys::{EdgeKey, ReferenceKey};
 pub(super) struct HiddenRegion {
     pub paths: BTreeMap<String, PathState>,
     pub ids: BTreeMap<String, bool>,
+    pub pairs: HashMap<String, Vec<String>>,
     pub edge_keys: HashMap<EdgeKey, (bool, bool)>,
     pub reference_keys: HashMap<ReferenceKey, bool>,
     pub gave_up: bool,

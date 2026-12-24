@@ -1,14 +1,5 @@
-//! `nodes_table`: the `nodes` table.
-
 use persistence_kit::{ColumnDeclaration as Col, TableDeclaration, TypedValue};
 
-/// One row per symbol. `name_lower` is `name` with ASCII letters lowered, written by the store: PersistenceKit has
-/// no expression index for the fork's `lower(name)`, and the fork's `lower()` folds ASCII only. Flags
-/// are 0 or 1; `decorators` and `type_parameters` are JSON text. `row_id` equals the row's SQLite rowid
-/// (`insert_nodes` writes it, `node_row_id_migration` fills it on an older file): the node catalog projects and pages
-/// by it because the EE Kit refuses to project a column the declaration does not name, and `rowid` is not
-/// declared.
-/// It is nullable so the migration can add it to a file that already has rows.
 pub(super) fn nodes_table() -> TableDeclaration {
     let flag = |name: &str| Col::int(name).with_default(TypedValue::Int(0));
     TableDeclaration::new(

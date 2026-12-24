@@ -18,6 +18,8 @@ impl ShadowedReads {
             stat_paths: BTreeSet::new(),
             nodes,
             node_ids,
+            layer_by_base: HashMap::new(),
+            base_by_layer: HashMap::new(),
             replaced: Vec::new(),
             replaced_ids: HashSet::new(),
             edge_overrides,

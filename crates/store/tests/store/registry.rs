@@ -1,0 +1,226 @@
+// codechi:test zit
+use store::registry::{BranchNewest, JobTarget, OwnLayerKey, PreparingGraph, Registry, StoreRef, StoreState};
+use store::StoreError;
+
+use crate::temp_dir::TempDir;
+
+fn graph(branch: &str) -> PreparingGraph {
+    PreparingGraph { repository: "repo".into(), branch: branch.into(), commit: "commit".into(), parent: None, scope_digest: "scope".into() }
+}
+
+fn key(folder: &str) -> OwnLayerKey {
+    OwnLayerKey { folder: folder.into(), index_folder: ".ccting".into() }
+}
+
+fn target() -> JobTarget {
+    JobTarget::Branch { repository: "repo".into(), branch: "main".into(), commit: "commit".into() }
+}
+
+#[test]
+fn open() {
+    let dir = TempDir::new("registry-open");
+    let state = dir.join("new/state");
+    let registry = Registry::open_rebuilding(&state, 100).unwrap();
+    registry.prepare_graph(&graph("main")).unwrap();
+    drop(registry);
+    assert!(state.join("ccting-graphs.db").is_file());
+    assert_eq!(Registry::open(&state).unwrap().read().unwrap().graphs[0].branches, ["main"]);
+    let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+    assert_eq!(connection.execute("UPDATE _storagekit_migrations SET version = 2 WHERE kit_id = 'tessera.registry'", []).unwrap(), 1);
+    drop(connection);
+    assert!(matches!(Registry::open(&state), Err(StoreError::SchemaVersion { found: 2, expected: 1 })));
+}
+
+#[test]
+fn read() {
+    let dir = TempDir::new("registry-read");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    registry.prepare_graph(&graph("z")).unwrap();
+    registry.prepare_graph(&graph("a")).unwrap();
+    registry.add_graph_branch(1, "a").unwrap();
+    for (repository, branch, parent, scope) in [("z", "a", None, "a"), ("a", "z", Some("x"), "a"), ("a", "z", None, "b"), ("a", "z", None, "a")] {
+        registry.set_branch_newest(&BranchNewest { repository: repository.into(), branch: branch.into(), parent: parent.map(String::from), scope_digest: scope.into(), identity: "id".into() }).unwrap();
+    }
+    registry.prepare_own_generation(&key("/z"), &["near".into(), "far".into()]).unwrap();
+    registry.prepare_own_generation(&key("/a"), &[]).unwrap();
+    registry.prepare_own_generation(&key("/z"), &[]).unwrap();
+    registry.queue_job(&target(), &["z".into(), "a".into()]).unwrap();
+    registry.queue_job(&JobTarget::Folder { key: key("/a"), chain: vec!["near".into(), "far".into()] }, &[]).unwrap();
+    let read = registry.read().unwrap();
+    assert_eq!(read.graphs.iter().map(|g| g.graph_id).collect::<Vec<_>>(), [1, 2]);
+    assert_eq!(read.graphs[0].branches, ["a", "z"]);
+    assert_eq!(read.branches.iter().map(|b| (b.repository.as_str(), b.branch.as_str(), b.parent.as_deref(), b.scope_digest.as_str())).collect::<Vec<_>>(), [("a", "z", None, "a"), ("a", "z", None, "b"), ("a", "z", Some("x"), "a"), ("z", "a", None, "a")]);
+    assert_eq!(read.own_layers.iter().map(|o| o.key.folder.as_str()).collect::<Vec<_>>(), ["/a", "/z"]);
+    assert_eq!(read.own_layers[1].generations.iter().map(|g| g.generation).collect::<Vec<_>>(), [1, 2]);
+    assert_eq!(read.own_layers[1].generations[0].pins, ["near", "far"]);
+    assert_eq!(read.jobs.iter().map(|j| j.job_id).collect::<Vec<_>>(), [1, 2]);
+    assert_eq!(read.jobs[0].needs, ["a", "z"]);
+    assert_eq!(read.jobs[1].target, JobTarget::Folder { key: key("/a"), chain: vec!["near".into(), "far".into()] });
+}
+
+#[test]
+fn prepare_graph() {
+    let dir = TempDir::new("registry-prepare-graph");
+    let state = dir.join("state");
+    let registry = Registry::open_rebuilding(&state, 100).unwrap();
+    for (branch, id, name) in [("main", 1, "1.db"), ("next", 2, "2.db")] {
+        let (actual, path) = registry.prepare_graph(&graph(branch)).unwrap();
+        assert_eq!((actual, path), (id, state.join("graphs/preparing").join(name)));
+    }
+    let read = registry.read().unwrap();
+    assert_eq!(read.graphs[0].state, StoreState::Preparing);
+    assert_eq!(read.graphs[0].identity, None);
+    assert_eq!(read.graphs[0].branches, ["main"]);
+    assert_eq!(read.graphs[0].file, state.join("graphs/preparing/1.db"));
+}
+
+#[test]
+fn add_graph_branch() {
+    let dir = TempDir::new("registry-branch");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    registry.prepare_graph(&graph("main")).unwrap();
+    for branch in ["other", "other"] { registry.add_graph_branch(1, branch).unwrap(); }
+    let before = registry.read().unwrap();
+    assert_eq!(before.graphs[0].branches, ["main", "other"]);
+    assert!(matches!(registry.add_graph_branch(7, "x"), Err(StoreError::NotInRegistry { what }) if what == "graph 7"));
+    assert_eq!(registry.read().unwrap(), before);
+}
+
+#[test]
+fn set_graph_state() {
+    let dir = TempDir::new("registry-graph-state");
+    let state = dir.join("state");
+    let registry = Registry::open_rebuilding(&state, 100).unwrap();
+    registry.prepare_graph(&graph("main")).unwrap();
+    for (value, identity) in [(StoreState::Publishing, Some("abc")), (StoreState::Published, None)] {
+        registry.set_graph_state(1, value.clone(), identity).unwrap();
+        let graph = &registry.read().unwrap().graphs[0];
+        assert_eq!(graph.state, value);
+        assert_eq!(graph.identity.as_deref(), Some("abc"));
+        assert_eq!(graph.file, state.join("graphs/abc.db"));
+    }
+    let before = registry.read().unwrap();
+    assert!(matches!(registry.set_graph_state(1, StoreState::Retiring, Some("different")), Err(StoreError::IncompatibleStore { path, expected, found: Some(found) }) if path == state.join("ccting-graphs.db") && expected == "abc" && found == "different"));
+    assert!(matches!(registry.set_graph_state(7, StoreState::Retiring, None), Err(StoreError::NotInRegistry { what }) if what == "graph 7"));
+    assert_eq!(registry.read().unwrap(), before);
+}
+
+#[test]
+fn set_branch_newest() {
+    let dir = TempDir::new("registry-newest");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    for (parent, identity) in [(None, "one"), (Some("x"), "two"), (None, "three")] {
+        registry.set_branch_newest(&BranchNewest { repository: "repo".into(), branch: "main".into(), parent: parent.map(String::from), scope_digest: "scope".into(), identity: identity.into() }).unwrap();
+    }
+    let branches = registry.read().unwrap().branches;
+    assert_eq!(branches.len(), 2);
+    assert_eq!((branches[0].parent.as_deref(), branches[0].identity.as_str()), (None, "three"));
+    assert_eq!((branches[1].parent.as_deref(), branches[1].identity.as_str()), (Some("x"), "two"));
+}
+
+#[test]
+fn prepare_own_generation() {
+    let dir = TempDir::new("registry-generation");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    for (folder, expected) in [("/a", 1), ("/b", 1), ("/a", 2)] {
+        assert_eq!(registry.prepare_own_generation(&key(folder), &["near".into(), "far".into()]).unwrap(), expected);
+    }
+    let layers = registry.read().unwrap().own_layers;
+    assert_eq!(layers[0].current_generation, None);
+    assert_eq!(layers[0].generations[0].file, std::path::PathBuf::from("/a/.ccting/ccting-own-1.db"));
+    assert_eq!(layers[0].generations[1].file, std::path::PathBuf::from("/a/.ccting/ccting-own-2.db"));
+    assert_eq!(layers[0].generations[0].state, StoreState::Preparing);
+    assert_eq!(layers[0].generations[0].pins, ["near", "far"]);
+}
+
+#[test]
+fn set_generation_state() {
+    let dir = TempDir::new("registry-generation-state");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    registry.prepare_own_generation(&key("/a"), &[]).unwrap();
+    for state in [StoreState::Publishing, StoreState::Published, StoreState::Retiring] {
+        registry.set_generation_state(&key("/a"), 1, state.clone()).unwrap();
+        assert_eq!(registry.read().unwrap().own_layers[0].generations[0].state, state);
+    }
+    let before = registry.read().unwrap();
+    assert!(matches!(registry.set_generation_state(&key("/missing"), 1, StoreState::Published), Err(StoreError::NotInRegistry { what }) if what == "own layer /missing/.ccting"));
+    assert!(matches!(registry.set_generation_state(&key("/a"), 3, StoreState::Published), Err(StoreError::NotInRegistry { what }) if what == "generation /a/.ccting#3"));
+    assert_eq!(registry.read().unwrap(), before);
+}
+
+#[test]
+fn set_current_generation() {
+    let dir = TempDir::new("registry-current");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    registry.prepare_own_generation(&key("/a"), &[]).unwrap();
+    for value in [Some(1), None] {
+        registry.set_current_generation(&key("/a"), value).unwrap();
+        assert_eq!(registry.read().unwrap().own_layers[0].current_generation, value);
+    }
+    let before = registry.read().unwrap();
+    assert!(matches!(registry.set_current_generation(&key("/missing"), None), Err(StoreError::NotInRegistry { what }) if what == "own layer /missing/.ccting"));
+    assert!(matches!(registry.set_current_generation(&key("/a"), Some(3)), Err(StoreError::NotInRegistry { what }) if what == "generation /a/.ccting#3"));
+    assert_eq!(registry.read().unwrap(), before);
+}
+
+#[test]
+fn queue_job() {
+    let dir = TempDir::new("registry-queue");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    assert_eq!(registry.queue_job(&target(), &["b".into(), "a".into()]).unwrap(), 1);
+    registry.end_job(1).unwrap();
+    assert_eq!(registry.queue_job(&target(), &[]).unwrap(), 2);
+    assert_eq!(registry.read().unwrap().jobs[0].job_id, 2);
+}
+
+#[test]
+fn end_job() {
+    let dir = TempDir::new("registry-end");
+    let state = dir.join("state");
+    let registry = Registry::open_rebuilding(&state, 100).unwrap();
+    registry.queue_job(&target(), &["needed".into()]).unwrap();
+    let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+    let count = || connection.query_row("SELECT COUNT(*) FROM registry_job_needs WHERE job_id = 1", [], |row| row.get::<_, i64>(0)).unwrap();
+    assert_eq!(count(), 1);
+    registry.end_job(1).unwrap();
+    assert_eq!(count(), 0);
+    let before = registry.read().unwrap();
+    assert!(before.jobs.is_empty());
+    assert!(matches!(registry.end_job(4), Err(StoreError::NotInRegistry { what }) if what == "job 4"));
+    assert_eq!(registry.read().unwrap(), before);
+}
+
+#[test]
+fn record_use() {
+    let dir = TempDir::new("registry-use");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    registry.prepare_graph(&graph("main")).unwrap();
+    registry.prepare_own_generation(&key("/a"), &[]).unwrap();
+    for (store, at) in [(StoreRef::Graph(1), 12), (StoreRef::OwnLayer(key("/a")), 23)] { registry.record_use(&store, at).unwrap(); }
+    let before = registry.read().unwrap();
+    assert_eq!(before.graphs[0].last_used_at, Some(12));
+    assert_eq!(before.own_layers[0].last_used_at, Some(23));
+    for (store, expected) in [(StoreRef::Graph(7), "graph 7"), (StoreRef::OwnLayer(key("/missing")), "own layer /missing/.ccting")] {
+        assert!(matches!(registry.record_use(&store, 55), Err(StoreError::NotInRegistry { what }) if what == expected));
+    }
+    assert_eq!(registry.read().unwrap(), before);
+}
+
+#[test]
+fn record_unreferenced() {
+    let dir = TempDir::new("registry-unreferenced");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    registry.prepare_graph(&graph("main")).unwrap();
+    registry.prepare_own_generation(&key("/a"), &[]).unwrap();
+    for value in [Some(33), None] {
+        for store in [StoreRef::Graph(1), StoreRef::OwnLayer(key("/a"))] { registry.record_unreferenced(&store, value).unwrap(); }
+        let read = registry.read().unwrap();
+        assert_eq!(read.graphs[0].unreferenced_since, value);
+        assert_eq!(read.own_layers[0].unreferenced_since, value);
+    }
+    let before = registry.read().unwrap();
+    for (store, expected) in [(StoreRef::Graph(7), "graph 7"), (StoreRef::OwnLayer(key("/missing")), "own layer /missing/.ccting")] {
+        assert!(matches!(registry.record_unreferenced(&store, Some(55)), Err(StoreError::NotInRegistry { what }) if what == expected));
+    }
+    assert_eq!(registry.read().unwrap(), before);
+}

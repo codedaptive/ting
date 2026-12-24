@@ -1,1 +1,1 @@
-pub const STORE_SCHEMA_VERSION: i32 = 12;
+pub const STORE_SCHEMA_VERSION: i32 = 15;

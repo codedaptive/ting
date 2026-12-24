@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use persistence_kit::TypedValue;
 use ::shared::Edge;
@@ -29,25 +29,26 @@ impl LayeredStore {
             Some(paths) => self.endpoint_edges(paths)?,
             None => (self.base.edges_of_kind(&[])?, self.overlay.edges_of_kind(&[])?),
         };
-        let mut shown = HashSet::new();
+        let mut shown = HashMap::new();
         let mut synthesized = HashSet::new();
-        for edge in base.iter().filter(|edge| !shadow.hides_edge(edge)) {
-            shown.insert(EdgeKey::from(edge));
-            if made_by_synthesis(edge) {
-                synthesized.insert(EdgeKey::from(edge));
+        for edge in base.into_iter().filter(|edge| !shadow.hides_edge(edge)) {
+            let below = EdgeKey::from(&edge);
+            if made_by_synthesis(&edge) {
+                synthesized.insert(below.clone());
             }
+            shown.insert(EdgeKey::from(&shadow.shown_edge(edge)), below);
         }
         let own: Vec<EdgeKey> = overlay.iter().filter(|edge| made_by_synthesis(edge))
             .map(EdgeKey::from).collect();
-        let removed_edges = synthesized.len() + own.iter().filter(|key| !shown.contains(key)).count();
+        let removed_edges = synthesized.len() + own.iter().filter(|key| !shown.contains_key(key)).count();
         let mut kept = match scope {
             Some(_) => visible_base_edge_keys(
                 self.base.as_ref(), &shadow, edges.iter().map(|edge| edge.source.as_str()),
             )?,
             None => shown,
         };
-        kept.retain(|key| !synthesized.contains(key));
-        let fresh: Vec<Edge> = edges.iter().filter(|edge| !kept.contains(&EdgeKey::from(*edge)))
+        kept.retain(|_, below| !synthesized.contains(below));
+        let fresh: Vec<Edge> = edges.iter().filter(|edge| !kept.contains_key(&EdgeKey::from(*edge)))
             .cloned().collect();
         let (inputs, recorded) = merged_inputs(self, &shadow, input_files)?;
         drop(shadow);

@@ -13,6 +13,15 @@ impl HiddenRegion {
     pub(super) fn snapshot(&mut self, rows: &dyn RowStore, table: &str, values: &BTreeMap<String, TypedValue>) -> StorageResult<()> {
         match table {
             "files" | "path_tombstones" => path(self, rows, text(values, "path")?),
+            "layer_node_pairs" => {
+                let base = text(values, "base_node_id")?;
+                snapshot_pairs(self, rows, base)?;
+                let predicate = text_eq(table, "layer_node_id", text(values, "layer_node_id")?);
+                for old in rows.query_projected(table, &["base_node_id"], Some(&predicate), &[], None, None)? {
+                    snapshot_pairs(self, rows, text(&old.values, "base_node_id")?)?;
+                }
+                Ok(())
+            }
             "nodes" => {
                 path(self, rows, text(values, "file_path")?)?;
                 let id = text(values, "id")?;
@@ -29,6 +38,16 @@ impl HiddenRegion {
             _ => key(self, rows, table, values),
         }
     }
+}
+
+fn snapshot_pairs(region: &mut HiddenRegion, rows: &dyn RowStore, base: &str) -> StorageResult<()> {
+    if !region.pairs.contains_key(base) {
+        let predicate = text_eq("layer_node_pairs", "base_node_id", base);
+        let held = rows.query_projected("layer_node_pairs", &["layer_node_id"], Some(&predicate), &[], None, None)?;
+        let layers = held.iter().map(|row| text(&row.values, "layer_node_id").map(String::from));
+        region.pairs.insert(base.into(), layers.collect::<StorageResult<_>>()?);
+    }
+    Ok(())
 }
 
 fn path(region: &mut HiddenRegion, rows: &dyn RowStore, path: &str) -> StorageResult<()> {

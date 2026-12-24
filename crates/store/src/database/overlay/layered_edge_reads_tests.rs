@@ -2,6 +2,7 @@
 mod integration {
     use shared::{Edge, EdgeKind};
     use super::super::overlay_fixture_tests::fixture;
+    use crate::database::test_store::edge;
     use crate::EdgeReads;
 
     fn sorted(mut edges: Vec<Edge>) -> Vec<Edge> {
@@ -29,11 +30,12 @@ mod integration {
     }
 
     #[test]
-    fn zit_shadowed_endpoints_and_overridden_key_are_absent() {
+    fn zit_hidden_source_and_override_are_absent_but_incoming_edge_stays() {
         let f = fixture("merged-edge-hidden");
-        assert!(f.layer.edges_in("old-a", &[]).unwrap().is_empty());
+        let incoming = [edge("b1", "old-a", EdgeKind::Calls, Some(1))];
+        assert_eq!(f.layer.edges_in("old-a", &[]).unwrap(), incoming);
         assert!(f.layer.edges_out("old-a", &[]).unwrap().is_empty());
-        assert!(f.layer.edges_out("b1", &[]).unwrap().is_empty());
+        assert_eq!(f.layer.edges_out("b1", &[]).unwrap(), incoming);
         assert!(f.layer.edges_in("b2", &[]).unwrap().is_empty());
     }
 
@@ -42,7 +44,7 @@ mod integration {
         let f = fixture("merged-edge-kinds");
         let edges = f.layer.edges_of_kind(&[]).unwrap();
         assert_eq!(edges, f.oracle.edges_of_kind(&[]).unwrap());
-        assert_eq!(edges.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect::<Vec<_>>(), [("b2", "b1"), ("new-a", "b1")]);
+        assert_eq!(edges.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect::<Vec<_>>(), [("b1", "old-a"), ("b2", "b1"), ("new-a", "b1")]);
         assert_eq!(f.layer.edges_of_kind(&[EdgeKind::Calls]).unwrap(), f.oracle.edges_of_kind(&[EdgeKind::Calls]).unwrap());
     }
 }

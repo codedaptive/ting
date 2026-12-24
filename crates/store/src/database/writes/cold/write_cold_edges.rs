@@ -6,7 +6,7 @@ use crate::database::base::store_error::StoreError;
 use crate::row::{edge_to_columns, typed_value};
 use crate::row::ABSENT_COORDINATE;
 
-const EDGE_COLS: [&str; 7] = [
+const EDGE_COLS: [&str; 10] = [
     "source",
     "target",
     "kind",
@@ -14,6 +14,9 @@ const EDGE_COLS: [&str; 7] = [
     "line",
     "col",
     "provenance",
+    "ref_name",
+    "ref_name_tail",
+    "ref_member_tail",
 ];
 
 pub(in crate::database) fn write_cold_edges(

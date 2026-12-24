@@ -94,6 +94,7 @@ mod integration {
         let mut schema = store_schema();
         schema.version = 4;
         schema.tables.iter_mut().find(|table| table.name == "nodes").unwrap().columns.retain(|column| column.name != "row_id");
+        schema.indices.retain(|index| index.name != "idx_nodes_row_id");
         schema.tables.retain(|table| table.name != "name_segment_vocab");
         kit.open(&schema).unwrap();
         let raw = rusqlite::Connection::open(&old).unwrap();

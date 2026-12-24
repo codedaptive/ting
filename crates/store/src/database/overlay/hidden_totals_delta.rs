@@ -18,7 +18,7 @@ pub(super) fn hidden_totals_delta(
     let mut totals = Default::default();
     let mut content = delta_paths(overlay, base, region, &mut totals)?;
     let flips: Vec<_> = content.iter().filter(|(_, state)| state[0] != state[1]).map(|(id, _)| id.as_str()).collect();
-    let edges = affected_edges(base, region, &flips)?;
+    let edges = affected_edges(overlay, base, region, &flips)?;
     let endpoints: HashSet<_> = edges.iter().flat_map(|key| [&key.source, &key.target])
         .chain(region.reference_keys.keys().map(|key| &key.from_node_id))
         .filter(|id| !content.contains_key(*id)).map(String::as_str).collect();

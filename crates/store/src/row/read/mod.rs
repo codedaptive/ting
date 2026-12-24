@@ -13,13 +13,13 @@ mod required;
 mod text;
 pub(in crate::row) use coordinate::coordinate;
 pub(in crate::row) use flag::flag;
-pub(in crate::row) use integer::integer;
+pub(crate) use integer::integer;
 pub(in crate::row) use json::json;
 pub(in crate::row) use optional_integer::optional_integer;
 pub(in crate::row) use optional_parsed::optional_parsed;
-pub(in crate::row) use optional_text::optional_text;
+pub(crate) use optional_text::optional_text;
 pub(in crate::row) use parsed::parsed;
-pub(in crate::row) use text::text;
+pub(crate) use text::text;
 #[cfg(test)]
 mod coordinate_tests;
 #[cfg(test)]

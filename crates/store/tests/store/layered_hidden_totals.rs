@@ -72,7 +72,7 @@ fn layered_hidden_totals_shadowed_path() {
     let paths = [dir.join("overlay.db")];
     let layer = primed(LayeredStore::create(&paths[0], Box::new(base(&dir))).unwrap());
     shadow_a(&layer);
-    assert_eq!((layer.counts().unwrap().edges, layer.counts().unwrap().pending_references), (0, 1));
+    assert_eq!((layer.counts().unwrap().edges, layer.counts().unwrap().pending_references), (1, 1));
     check(layer, &dir.index(), &paths, 4);
 }
 
@@ -82,7 +82,7 @@ fn layered_hidden_totals_tombstone() {
     let paths = [dir.join("overlay.db")];
     let layer = primed(LayeredStore::create(&paths[0], Box::new(base(&dir))).unwrap());
     layer.delete_file_rows("b.rs").unwrap();
-    assert_eq!((layer.counts().unwrap().edges, layer.counts().unwrap().files), (0, 2));
+    assert_eq!((layer.counts().unwrap().edges, layer.counts().unwrap().files), (1, 2));
     check(layer, &dir.index(), &paths, 3);
 }
 
@@ -238,7 +238,7 @@ fn layered_hidden_totals_base_catch_up() {
     layer.write_batch_pinned(&StoreBatch::default(), revision).unwrap();
     let pin: i64 = Connection::open(&paths[0]).unwrap().query_row("SELECT count FROM hidden_totals WHERE class = 'stamp' AND name = 'pin'", [], |row| row.get(0)).unwrap();
     assert_eq!(u64::try_from(pin).unwrap(), revision);
-    assert_eq!(layer.counts().unwrap().edges, 0);
+    assert_eq!(layer.counts().unwrap().edges, 1);
     check(layer, &dir.index(), &paths, 4);
 }
 
@@ -321,7 +321,7 @@ fn layered_hidden_totals_write_kinds() {
     compare!("synthesis", 4);
 
     layer.replace_file_rows(&["b.ts"], &StoreBatch::default()).unwrap();
-    assert_eq!(layer.counts().unwrap().edges, 0);
+    assert_eq!(layer.counts().unwrap().edges, 9);
     compare!("replace-file", 3);
 
     layer.delete_file_rows("new.ts").unwrap();

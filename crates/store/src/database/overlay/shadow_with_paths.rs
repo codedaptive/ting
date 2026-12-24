@@ -32,6 +32,8 @@ pub(super) fn copy_shadow(shadow: &ShadowedReads) -> ShadowedReads {
     .with_stat_paths(shadow.stat_paths.clone())
     .with_replaced(shadow.replaced.clone())
     .with_in_place(shadow.in_place.clone());
+    copy.layer_by_base = shadow.layer_by_base.clone();
+    copy.base_by_layer = shadow.base_by_layer.clone();
     copy.base_groups = shadow.base_groups.clone();
     copy
 }

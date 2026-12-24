@@ -5,6 +5,18 @@ pub(super) mod change_counting_rows;
 mod change_counting_rows_hold;
 mod change_counting_rows_restore;
 pub(super) mod change_counting_rows_row_store;
+mod check_layer_name;
+pub(super) mod check_recorded_name;
+mod own_text;
+mod recorded_text;
+mod read_identity;
+pub(super) mod file_error;
+pub(super) mod read_store_file;
+pub(super) mod store_file_record;
+mod open_graph_reader;
+pub(super) mod write_identity_record;
+pub(super) mod write_layers_below;
+mod recorded_identity;
 pub(super) mod close;
 pub(super) mod connection;
 pub(super) mod connection_open;
@@ -54,6 +66,8 @@ pub(super) mod write_transaction;
 mod write_transaction_settled;
 #[cfg(test)]
 mod write_transaction_settled_tests;
+#[cfg(test)]
+mod read_identity_tests;
 pub use store::Store;
 pub use store_error::StoreError;
 #[cfg(test)]
@@ -74,6 +88,8 @@ mod close_tests;
 mod in_transaction_tests;
 #[cfg(test)]
 mod is_content_table_tests;
+#[cfg(test)]
+mod is_content_table_zit_tests;
 #[cfg(test)]
 mod is_file_stat_column_tests;
 #[cfg(test)]

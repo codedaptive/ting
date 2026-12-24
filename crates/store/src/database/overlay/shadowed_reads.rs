@@ -8,6 +8,8 @@ pub(in crate::database) struct ShadowedReads {
     pub(super) paths: BTreeSet<String>,
     pub(super) stat_paths: BTreeSet<String>,
     pub(super) nodes: Vec<Node>,
+    pub(super) layer_by_base: HashMap<String, String>,
+    pub(super) base_by_layer: HashMap<String, String>,
     pub(super) node_ids: HashSet<String>,
     pub(super) replaced: Vec<Node>,
     pub(super) replaced_ids: HashSet<String>,

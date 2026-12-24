@@ -84,9 +84,17 @@ mod integration {
         raw.execute_batch("INSERT INTO synthesis_inputs VALUES ('a.ts');
         INSERT INTO path_tombstones VALUES ('deleted.ts');
         INSERT INTO edge_overrides (source,target,kind) VALUES ('a1','b1','calls');
-        INSERT INTO reference_overrides VALUES ('a1','name','calls',1,2);").unwrap();
+        INSERT INTO reference_overrides VALUES ('a1','name','calls',1,2);
+        INSERT INTO layer_held_paths (path, blob_id) VALUES ('a.ts', 'blob');
+        INSERT INTO layer_node_pairs (layer_node_id, base_node_id) VALUES ('a1', 'old-a1');
+        INSERT INTO layers_below (depth, identity, \"commit\", scope_digest) VALUES (1, 'id', 'commit', 'scope');
+        INSERT INTO edge_override_causes (source, target, kind, line, col, cause) VALUES ('a1', 'b1', 'calls', 1, 2, 'name');
+        INSERT INTO reference_override_causes (from_node_id, reference_name, reference_kind, line, col, cause) VALUES ('a1', 'name', 'calls', 1, 2, 'name');
+        INSERT INTO layer_search_totals (side, documents, tokens) VALUES ('own', 1, 2);").unwrap();
         let tables = ["files", "nodes", "edges", "unresolved_refs", "search_lengths", "search_terms",
-            "synthesis_inputs", "path_tombstones", "edge_overrides", "reference_overrides"];
+            "synthesis_inputs", "path_tombstones", "edge_overrides", "reference_overrides",
+            "layer_held_paths", "layer_node_pairs", "layers_below", "edge_override_causes",
+            "reference_override_causes", "layer_search_totals"];
         for table in tables {
             let count: i64 = raw.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0)).unwrap();
             assert!(count > 0, "fixture {table}");

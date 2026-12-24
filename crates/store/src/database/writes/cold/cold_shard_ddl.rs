@@ -37,7 +37,10 @@ pub(super) const COLD_SHARD_DDL: &str = "PRAGMA journal_mode = OFF;
         metadata TEXT,
         line INTEGER NOT NULL DEFAULT -1,
         col INTEGER NOT NULL DEFAULT -1,
-        provenance TEXT
+        provenance TEXT,
+        ref_name TEXT,
+        ref_name_tail TEXT,
+        ref_member_tail TEXT
     );
     CREATE TABLE unresolved_refs (
         from_node_id TEXT NOT NULL,

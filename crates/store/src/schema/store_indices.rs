@@ -4,7 +4,9 @@ pub(super) fn store_indices() -> Vec<IndexDeclaration> {
     let index = |name: &str, table: &str, columns: &[&str]| {
         IndexDeclaration::new(name, table, columns.iter().map(|c| c.to_string()).collect())
     };
+    let bound = || StoragePredicate::IsNotNull(Column::new("edges", "ref_name"));
     vec![
+        index("idx_nodes_row_id", "nodes", &["row_id"]).unique(),
         index(
             "idx_nodes_name",
             "nodes",
@@ -21,6 +23,9 @@ pub(super) fn store_indices() -> Vec<IndexDeclaration> {
         index("idx_nodes_language", "nodes", &["language"]),
         index("idx_edges_target_kind", "edges", &["target", "kind"]),
         index("idx_edges_kind", "edges", &["kind"]),
+        index("idx_edges_ref_name", "edges", &["ref_name"]).with_predicate(bound()),
+        index("idx_edges_ref_name_tail", "edges", &["ref_name_tail"]).with_predicate(bound()),
+        index("idx_edges_ref_member_tail", "edges", &["ref_member_tail"]).with_predicate(bound()),
         index("idx_files_language", "files", &["language"]),
         index("idx_files_indexed_at", "files", &["indexed_at"]),
         index("idx_files_node_count", "files", &["node_count"]),
@@ -62,6 +67,13 @@ pub(super) fn store_indices() -> Vec<IndexDeclaration> {
         .with_predicate(module_parked()),
         index("idx_search_lengths_file", "search_lengths", &["file_path"]),
         index("idx_search_terms_term", "search_terms", &["term", "file_path"]),
+        index("idx_layer_node_pairs_base", "layer_node_pairs", &["base_node_id"]),
+        index("idx_edge_override_causes_cause", "edge_override_causes", &["cause"]),
+        index(
+            "idx_reference_override_causes_cause",
+            "reference_override_causes",
+            &["cause"],
+        ),
     ]
 }
 

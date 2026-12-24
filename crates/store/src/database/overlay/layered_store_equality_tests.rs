@@ -131,11 +131,23 @@ mod integration {
         }
     }
 
+    fn catch_up_incoming(layer: &LayeredStore) {
+        let incoming = [
+            edge("b", "a", EdgeKind::Calls, Some(1)),
+            edge("c", "a", EdgeKind::Calls, Some(2)),
+            edge("d", "a", EdgeKind::Calls, Some(3)),
+        ];
+        assert_eq!(layer.edges_in("a", &[]).unwrap(), incoming);
+        let keys = incoming.each_ref().map(EdgeKey::from);
+        assert_eq!(layer.delete_edges_by_key(&keys).unwrap(), 3);
+    }
+
     fn replace_a(pair: &Pair, name: &str, line: u32) {
         let nodes = [node("a", name, "a.ts", line)];
         let files = [file("a.ts", "new")];
         let batch = StoreBatch { nodes: &nodes, files: &files, ..Default::default() };
         assert_eq!(FileWrites::replace_file_rows(&pair.layer, &["a.ts"], &batch).unwrap(), FileWrites::replace_file_rows(&pair.full, &["a.ts"], &batch).unwrap());
+        catch_up_incoming(&pair.layer);
     }
 
     #[test]
@@ -149,6 +161,7 @@ mod integration {
     fn zit_move_file_matches_full_store() {
         let p = pair("equality-move");
         assert_eq!(FileWrites::delete_file_rows(&p.layer, "a.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "a.ts").unwrap());
+        catch_up_incoming(&p.layer);
         let nodes = [node("a", "alpha", "new.ts", 1)];
         let files = [file("new.ts", "new")];
         let batch = StoreBatch { nodes: &nodes, files: &files, ..Default::default() };
@@ -167,6 +180,7 @@ mod integration {
     fn zit_deleting_target_file_matches_full_store() {
         let p = pair("equality-delete");
         assert_eq!(FileWrites::delete_file_rows(&p.layer, "a.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "a.ts").unwrap());
+        catch_up_incoming(&p.layer);
         compare_reads(&p.full, p.layer);
     }
 
@@ -237,7 +251,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_replacing_hub_hides_all_incoming_edges() {
+    fn zit_replacing_hub_keeps_incoming_edges_until_catch_up() {
         let p = pair("equality-hub");
         replace_a(&p, "alpha", 5);
         compare_reads(&p.full, p.layer);
@@ -320,6 +334,7 @@ mod integration {
         let top = LayeredStore::create(&p._dir.join("top.db"), Box::new(p.layer)).unwrap();
         assert_eq!(FileWrites::delete_file_rows(&top, "new.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "new.ts").unwrap());
         assert_eq!(FileWrites::delete_file_rows(&top, "a.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "a.ts").unwrap());
+        catch_up_incoming(&top);
         compare_reads(&p.full, top);
     }
 

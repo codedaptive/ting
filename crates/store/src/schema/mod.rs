@@ -4,38 +4,57 @@ mod bulk_window_indexes;
 mod cold_write_indexes;
 mod content_epoch_key;
 mod copied_in_key;
+mod edge_override_causes_table;
+#[cfg(test)]
+mod edge_override_causes_table_tests;
 mod edge_overrides_table;
 mod edges_table;
 mod files_table;
+mod fresh_store_ddl;
+mod graph_identity_table;
+#[cfg(test)]
+mod graph_identity_table_tests;
+#[cfg(test)]
+mod fresh_store_ddl_tests;
 mod hidden_totals_table;
 #[cfg(test)]
 mod hidden_totals_table_tests;
 mod index_incomplete_key;
-mod index_layout_migration;
 mod indexed_at_commit_key;
 mod is_older_store_version;
 mod layer_kind_index;
 mod layer_kind_key;
 mod layer_kind_overlay;
+mod layer_held_paths_table;
+#[cfg(test)]
+mod layer_held_paths_table_tests;
+mod layer_node_pairs_table;
+#[cfg(test)]
+mod layer_node_pairs_table_tests;
+mod layer_search_totals_table;
+#[cfg(test)]
+mod layer_search_totals_table_tests;
+mod layers_below_table;
+#[cfg(test)]
+mod layers_below_table_tests;
 mod name_segment_vocab_table;
-mod node_row_id_migration;
 mod nodes_table;
-mod overlay_migration;
 mod overlay_tables;
+mod own_generation_table;
+#[cfg(test)]
+mod own_generation_table_tests;
 mod path_tombstones_table;
 mod project_metadata_table;
-mod reference_copy_ordinal_migration;
+mod reference_override_causes_table;
+#[cfg(test)]
+mod reference_override_causes_table_tests;
 mod reference_overrides_table;
-mod search_counts_migration;
 mod search_lengths_table;
-mod search_terms_file_index_migration;
 mod search_terms_table;
-mod segment_vocab_migration;
 mod store_indices;
 mod store_kit_id;
 pub mod store_schema;
 mod store_schema_version;
-mod synthesis_inputs_migration;
 mod unresolved_refs_table;
 mod write_count_key;
 pub use base_content_epoch_key::BASE_CONTENT_EPOCH_KEY;
@@ -62,28 +81,30 @@ mod cold_write_indexes_tests;
 #[cfg(test)]
 mod edge_overrides_table_tests;
 #[cfg(test)]
-mod index_layout_migration_tests;
-#[cfg(test)]
 mod is_older_store_version_tests;
 #[cfg(test)]
 mod name_segment_vocab_table_tests;
 #[cfg(test)]
-mod node_row_id_migration_tests;
-#[cfg(test)]
-mod overlay_migration_tests;
-#[cfg(test)]
-mod segment_vocab_migration_tests;
-#[cfg(test)]
 mod path_tombstones_table_tests;
-#[cfg(test)]
-mod reference_copy_ordinal_migration_tests;
 #[cfg(test)]
 mod reference_overrides_table_tests;
 #[cfg(test)]
-mod search_counts_migration_tests;
-#[cfg(test)]
-mod search_terms_file_index_migration_tests;
-#[cfg(test)]
 mod store_schema_tests;
-#[cfg(test)]
-mod synthesis_inputs_migration_tests;
+
+mod registry_branch_newest_table;
+mod registry_counters_table;
+mod registry_generation_pins_table;
+mod registry_graph_branches_table;
+mod registry_graphs_table;
+mod registry_job_needs_table;
+mod registry_jobs_table;
+mod registry_kit_id;
+mod registry_own_generations_table;
+mod registry_own_layers_table;
+mod registry_rebuilds_table;
+mod registry_schema;
+mod registry_schema_version;
+
+pub(crate) use registry_kit_id::REGISTRY_KIT_ID;
+pub(crate) use registry_schema::registry_schema;
+pub(crate) use registry_schema_version::REGISTRY_SCHEMA_VERSION;

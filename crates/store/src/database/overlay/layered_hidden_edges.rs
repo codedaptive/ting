@@ -5,6 +5,7 @@ use ::shared::{Edge, EdgeKind};
 
 use super::layered_store::LayeredStore;
 use super::shadowed_reads::ShadowedReads;
+use super::visible_base_edge_keys::visible_base_edge_keys;
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::EdgeKey;
 
@@ -28,7 +29,7 @@ impl LayeredStore {
         let base = &*self.base;
         let ids: Vec<&str> = shadow.nodes.iter().map(|node| node.id.as_str()).collect();
         let mut edges: HashMap<EdgeKey, Edge> = HashMap::new();
-        for edge in base.edges_out_of(&ids, &[])?.into_iter().chain(base.edges_into(&ids, &[])?) {
+        for edge in base.edges_out_of(&ids, &[])? {
             edges.entry(EdgeKey::from(&edge)).or_insert(edge);
         }
         if !shadow.edge_overrides.is_empty() {
@@ -48,22 +49,8 @@ impl LayeredStore {
 
     fn duplicate_edges(&self, shadow: &ShadowedReads) -> Result<Vec<Edge>, StoreError> {
         let overlay = self.overlay.edges_of_kind(&[])?;
-        let sources: HashSet<&str> = overlay
-            .iter()
-            .filter(|edge| !shadow.hides_node(&edge.source) && !shadow.hides_node(&edge.target))
-            .map(|edge| edge.source.as_str())
-            .collect();
-        if sources.is_empty() {
-            return Ok(Vec::new());
-        }
-        let sources: Vec<&str> = sources.into_iter().collect();
-        let visible: HashSet<EdgeKey> = self
-            .base
-            .edges_out_of(&sources, &[])?
-            .iter()
-            .filter(|edge| !shadow.hides_edge(edge))
-            .map(EdgeKey::from)
-            .collect();
-        Ok(overlay.into_iter().filter(|edge| visible.contains(&EdgeKey::from(edge))).collect())
+        let sources = overlay.iter().filter(|edge| !shadow.hides_node(&edge.source)).map(|edge| edge.source.as_str());
+        let visible = visible_base_edge_keys(&*self.base, shadow, sources)?;
+        Ok(overlay.into_iter().filter(|edge| visible.contains_key(&EdgeKey::from(edge))).collect())
     }
 }

@@ -6,7 +6,7 @@ use crate::row::RowError;
 use crate::row::SqlValue;
 
 /// The text in `column`. Any other storage class, NULL included, is `RowError::WrongType`.
-pub(in crate::row) fn text<R: ColumnSource + ?Sized>(
+pub(crate) fn text<R: ColumnSource + ?Sized>(
     row: &R,
     column: &'static str,
 ) -> Result<String, RowError> {

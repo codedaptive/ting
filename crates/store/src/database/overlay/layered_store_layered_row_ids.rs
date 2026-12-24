@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use super::encode::encode;
 use ::shared::{Edge, UnresolvedReference};
@@ -11,10 +11,6 @@ use super::merged_edges_with_ids::merged_edges_with_ids;
 use super::merged_node_row_ids::merged_node_row_ids;
 use crate::database::base::store_error::StoreError;
 
-/// The merged view, after the pin check (`shadowed_reads`). The edge lists ask the base and the overlay the same
-/// question and merge the answers (`merged_edges_with_ids`): base rows first, in the base's order, then the overlay's.
-/// The lookups by id are `layered_edge_by_id` and `layered_reference_by_id`, which a write calls with `write_shadow`;
-/// the node row ids are `merged_node_row_ids`.
 impl LayeredRowIds for LayeredStore {
     fn edges_out_of_with_ids(&self, sources: &[&str]) -> Result<Vec<(i64, Edge)>, StoreError> {
         let shadow = self.shadowed_reads()?;
@@ -24,8 +20,14 @@ impl LayeredRowIds for LayeredStore {
 
     fn edges_into_with_ids(&self, targets: &[&str]) -> Result<Vec<(i64, Edge)>, StoreError> {
         let shadow = self.shadowed_reads()?;
-        let base = self.base.edges_into_with_ids(targets)?;
-        Ok(merged_edges_with_ids(&shadow, self.depth, base, self.overlay.edges_into_with_ids(targets)?))
+        let below = shadow.ids_with_pairs_below(targets);
+        let below: Vec<_> = below.iter().map(String::as_str).collect();
+        let base = self.base.edges_into_with_ids(&below)?;
+        let overlay = self.overlay.edges_into_with_ids(targets)?;
+        let mut edges = merged_edges_with_ids(&shadow, self.depth, base, overlay);
+        let requested: HashSet<_> = targets.iter().copied().collect();
+        edges.retain(|(_, edge)| requested.contains(edge.target.as_str()));
+        Ok(edges)
     }
 
     fn edge_by_row_id(&self, id: i64) -> Result<Option<Edge>, StoreError> {

@@ -6,6 +6,22 @@ mod integration {
     use crate::database::test_store::{edge, writer};
     use crate::{EdgeKey, LayeredStore, StoreBatch};
 
+    #[test]
+    fn zit_deleting_a_shown_key_removes_its_local_copy_and_overrides_the_key_below() {
+        let f = super::super::overlay_fixture_tests::fixture("delete-paired");
+        let pair = crate::NodePair { base_node_id: "old-a".into(), layer_node_id: "new-a".into() };
+        let shown = edge("b1", "new-a", EdgeKind::Calls, Some(1));
+        f.layer.overlay.write_batch(&StoreBatch { edges: &[shown.clone()], ..Default::default() }).unwrap();
+        f.layer.replace_node_pairs("a.ts", &[pair]).unwrap();
+        assert_eq!(crate::CountReads::counts(&f.layer).unwrap().edges, 3);
+        let key = EdgeKey::from(&shown);
+        assert_eq!(crate::EdgeWrites::delete_edges_by_key(&f.layer, &[key]).unwrap(), 1);
+        assert_eq!(crate::CountReads::counts(&f.layer).unwrap().edges, 2);
+        assert!(f.layer.overlay.edges_out("b1", &[]).unwrap().is_empty());
+        let below = EdgeKey::from(&edge("b1", "old-a", EdgeKind::Calls, Some(1)));
+        assert!(f.layer.shadowed_reads().unwrap().edge_overrides.contains(&below));
+    }
+
     fn overrides(layer: &LayeredStore) -> usize {
         layer.overlay.rows().query_projected("edge_overrides", &["source"], None, &[], None, None).unwrap().len()
     }

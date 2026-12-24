@@ -15,8 +15,8 @@ fn shard_accepts_all_five_column_lists_and_defaults_to_pending() {
         updated_at, name_lower, row_id) VALUES ('n','function','Foo','Foo','a.ts','typescript',
         1,3,0,1,NULL,NULL,NULL,0,0,0,0,NULL,NULL,NULL,1,'foo',1);
         INSERT INTO name_segment_vocab (segment,name) VALUES ('foo','Foo');
-        INSERT INTO edges (source,target,kind,metadata,line,col,provenance)
-        VALUES ('n','n','calls',NULL,-1,-1,NULL);
+        INSERT INTO edges (source,target,kind,metadata,line,col,provenance,ref_name,ref_name_tail,ref_member_tail)
+        VALUES ('n','n','calls',NULL,-1,-1,NULL,NULL,NULL,NULL);
         INSERT INTO unresolved_refs (from_node_id,reference_name,reference_kind,line,col,
         candidates,file_path,language,name_tail,member_tail,module_parked,copy_ordinal)
         VALUES ('n','bar','calls',1,2,NULL,'a.ts','typescript','','bar',0,NULL);

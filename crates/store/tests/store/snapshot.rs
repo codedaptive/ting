@@ -1,0 +1,83 @@
+// codechi:test zit
+use store::identity::{GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs, RecordedIdentity};
+use store::{LayeredStore, Store, StoreBatch, StoreError};
+use crate::{rows::node, temp_dir::TempDir};
+
+fn fields(commit: &str) -> GraphIdentityFields {
+    GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: commit.into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() }
+}
+
+#[test]
+fn snapshot_graph() {
+    for case in ["writer", "sealed reader"] {
+        let dir = TempDir::new("snapshot-graph");
+        let prepared = dir.join("preparing.db");
+        let source = dir.join("state/graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.db");
+        let source_search = dir.join("state/graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.search.db");
+        let copy = dir.join("copy/preparing.db");
+        let copy_search = dir.join("copy/preparing.search.db");
+        let store = Store::open_writer(&prepared).unwrap();
+        let nodes = [node("id", "name", "a.rs", 1)];
+        store.finish_index_job_recording(&StoreBatch { nodes: &nodes, ..Default::default() }, &[], &[], &IdentityRecord::Graph(fields("commit")), 1).unwrap();
+        rusqlite::Connection::open(dir.join("preparing.search.db")).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap();
+        if case == "sealed reader" {
+            store.seal_graph_file(&source).unwrap();
+            let reader = Store::open_graph_reader(&dir.join("state"), "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65").unwrap();
+            reader.snapshot_graph(&copy).unwrap();
+            assert!(reader.recorded_identity().unwrap().is_some(), "{case}");
+            assert!(source_search.is_file(), "{case}");
+        } else {
+            assert!(dir.join("preparing.db-wal").is_file(), "{case}: committed WAL");
+            store.snapshot_graph(&copy).unwrap();
+            assert!(store.recorded_identity().unwrap().is_some(), "{case}");
+        }
+        assert!(copy_search.is_file(), "{case}");
+        assert!(!std::fs::metadata(&copy).unwrap().permissions().readonly(), "{case}");
+        let copied = Store::open_writer(&copy).unwrap();
+        assert!(copied.node_by_id("id").unwrap().is_some(), "{case}");
+        assert_eq!(copied.recorded_identity().unwrap(), None, "{case}");
+        copied.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields("other")), 2).unwrap();
+        assert!(copied.recorded_identity().unwrap().is_some(), "{case}");
+    }
+    let dir = TempDir::new("snapshot-existing-search");
+    let source = dir.join("source.db");
+    let source_search = dir.join("source.search.db");
+    let dest = dir.join("copy/preparing.db");
+    let dest_search = dir.join("copy/preparing.search.db");
+    std::fs::create_dir_all(dest.parent().unwrap()).unwrap();
+    let store = Store::open_writer(&source).unwrap();
+    rusqlite::Connection::open(&source_search).unwrap().execute("CREATE TABLE fixture (value TEXT)", []).unwrap();
+    let existing = rusqlite::Connection::open(&dest_search).unwrap();
+    existing.execute("CREATE TABLE fixture (value TEXT)", []).unwrap();
+    existing.execute("INSERT INTO fixture VALUES ('existing search')", []).unwrap();
+    drop(existing);
+    assert!(matches!(store.snapshot_graph(&dest), Err(StoreError::LayerExists { path }) if path == dest_search), "existing search target");
+    assert!(!dest.exists(), "existing search target leaves destination absent");
+    let value: String = rusqlite::Connection::open(&dest_search).unwrap().query_row("SELECT value FROM fixture", [], |row| row.get(0)).unwrap();
+    assert_eq!(value, "existing search", "existing search target unchanged");
+}
+
+#[test]
+fn snapshot_generation() {
+    let dir = TempDir::new("snapshot-generation");
+    let folder = dir.join("folder");
+    let index = folder.join(".ccting");
+    std::fs::create_dir_all(&index).unwrap();
+    let first = index.join("ccting-own-1.db");
+    let second = index.join("ccting-own-2.db");
+    let own = |generation| IdentityRecord::Own { generation: OwnGeneration { folder: folder.to_str().unwrap().into(), index_folder: ".ccting".into(), generation }, inputs: OwnGenerationInputs { scope_digest: "scope".into(), outside_inputs_digest: "outside".into(), sparse_membership: None }, layers_below: vec![] };
+    let base = Store::open_writer(&dir.index()).unwrap();
+    let layer = LayeredStore::create(&first, Box::new(base)).unwrap();
+    let nodes = [node("id", "name", "a.rs", 1)];
+    layer.finish_index_job_recording(&StoreBatch { nodes: &nodes, ..Default::default() }, &[], &[], &own(1), 1).unwrap();
+    layer.snapshot_graph(&second).unwrap();
+    let base = Store::open_reader(&dir.index()).unwrap();
+    let copy = LayeredStore::open(&second, Box::new(base)).unwrap().into_store();
+    assert_eq!(copy.recorded_identity().unwrap(), Some(RecordedIdentity::Own {
+        generation: OwnGeneration { folder: folder.to_str().unwrap().into(), index_folder: ".ccting".into(), generation: 2 },
+        inputs: OwnGenerationInputs { scope_digest: "scope".into(), outside_inputs_digest: "outside".into(), sparse_membership: None },
+    }));
+    assert!(copy.node_by_id("id").unwrap().is_some());
+    copy.finish_index_job_recording(&StoreBatch::default(), &[], &[], &own(2), 2).unwrap();
+    assert!(copy.recorded_identity().unwrap().is_some());
+}

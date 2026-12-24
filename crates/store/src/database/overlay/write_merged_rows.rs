@@ -25,7 +25,7 @@ pub(in crate::database) fn write_merged_rows(
     shadow_with_paths(base, shadow, &content, &stat)?;
     let shown = visible_base_edge_keys(base, shadow, batch.edges.iter().map(|edge| edge.source.as_str()))?;
     let (held, edges): (Vec<&Edge>, Vec<&Edge>) =
-        batch.edges.iter().partition(|edge| shown.contains(&EdgeKey::from(*edge)));
+        batch.edges.iter().partition(|edge| shown.contains_key(&EdgeKey::from(*edge)));
     let edges: Vec<Edge> = edges.into_iter().cloned().collect();
     let mut report = write_rows(rows, &StoreBatch { edges: &edges, ..*batch })?;
     report.duplicate_edges += held.len();

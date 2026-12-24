@@ -14,6 +14,8 @@ mod integration {
         assert_eq!(got.paths, want.paths);
         assert_eq!(got.stat_paths, want.stat_paths);
         assert_eq!(got.node_ids, want.node_ids);
+        assert_eq!(got.layer_by_base, want.layer_by_base);
+        assert_eq!(got.base_by_layer, want.base_by_layer);
         assert_eq!(got.replaced_ids, want.replaced_ids);
         assert_eq!(got.edge_overrides, want.edge_overrides);
         assert_eq!(got.reference_overrides, want.reference_overrides);

@@ -1,7 +1,7 @@
 // codechi:test zit
 mod integration {
-    use super::super::write_cold_files;
-    use crate::database::test_store::{file, writer};
+    use super::super::{write_cold_edges, write_cold_files};
+    use crate::database::test_store::{edge, file, writer};
     use crate::schema::COLD_WRITE_INDEXES;
     use crate::{LayeredStore, Store, StoreBatch, StoreError};
 
@@ -101,6 +101,23 @@ mod integration {
         merge_file(&store, "b.ts").unwrap();
         assert_eq!(counters(&store).0, revision + 1);
         assert_eq!(epoch(), Some(first));
+    }
+
+    #[test]
+    fn keeps_reference_name_and_both_tails() {
+        let (_dir, store) = writer("merge-cold-edge");
+        let mut call = edge("a", "b", ::shared::EdgeKind::Calls, None);
+        call.metadata = serde_json::json!({"refName": "mod::run"}).as_object().cloned();
+        store.merge_cold_shard(|shard| write_cold_edges(shard, &[&[call]])).unwrap();
+        let db = rusqlite::Connection::open(store.path()).unwrap();
+        let names: [String; 3] = db
+            .query_row(
+                "SELECT ref_name, ref_name_tail, ref_member_tail FROM edges",
+                [],
+                |row| Ok([row.get(0)?, row.get(1)?, row.get(2)?]),
+            )
+            .unwrap();
+        assert_eq!(names, ["mod::run", "run", "mod::run"]);
     }
 
     #[test]

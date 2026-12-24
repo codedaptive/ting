@@ -1,17 +1,23 @@
 mod integration {
-    use persistence_kit::RowStore;
+    use std::collections::BTreeMap;
+
+    use persistence_kit::{RowStore, TypedValue};
     use shared::{EdgeKind, Language};
 
     use super::super::hidden_totals_delta::hidden_totals_delta;
     use super::super::hide_base_edge::hide_base_edge;
     use super::super::hide_base_reference::hide_base_reference;
     use super::super::recording_rows::RecordingRows;
+    use super::super::read_hidden_totals::read_hidden_totals;
     use super::super::tombstone_path::tombstone_path;
     use crate::database::keys::{EdgeKey, ReferenceKey};
     use crate::database::query::text_eq::text_eq;
-    use crate::database::test_store::{edge, file, node, reference, seeded};
+    use crate::database::search_counts::delete_node_search_counts::delete_node_search_counts;
+    use crate::database::test_store::{edge, file, node, reference, seeded, writer};
     use crate::database::writes::write_rows::write_rows;
-    use crate::{LayeredStore, StoreBatch};
+    use crate::layer_file::{EdgeOverride, LayerFileWrites, OverrideCause};
+    use crate::test_dir::TestDir;
+    use crate::{FileWrites, LayeredStore, NodePair, StoreBatch};
 
     #[test]
     fn hidden_totals_delta_matches_full_after_each_write() {
@@ -69,6 +75,106 @@ mod integration {
                 hidden_totals_delta(&layer.overlay, &*layer.base, &region)
             }).unwrap();
             stored.add(&delta);
+            assert_eq!(stored, layer.full_hidden_totals().unwrap(), "{case}");
+        }
+    }
+
+    fn paired_layer(label: &str) -> (TestDir, LayeredStore) {
+        let (dir, base) = writer(label);
+        let nodes = [node("a1", "a1", "a.ts", 1), node("a2", "a2", "a.ts", 2), node("b1", "b1", "b.ts", 1)];
+        let edges = [
+            edge("b1", "a1", EdgeKind::Calls, Some(1)),
+            edge("b1", "a2", EdgeKind::Calls, Some(2)),
+            edge("b1", "a2", EdgeKind::Calls, Some(3)),
+            edge("b1", "a2", EdgeKind::Calls, Some(4)),
+        ];
+        base.write_batch(&StoreBatch { nodes: &nodes, edges: &edges, files: &[file("a.ts", "old"), file("b.ts", "b")], ..Default::default() }).unwrap();
+        let layer = LayeredStore::create(&dir.join("paired.db"), Box::new(base)).unwrap();
+        layer.write_batch(&StoreBatch {
+            files: &[file("a.ts", "new")],
+            nodes: &[node("l1", "a1", "a.ts", 1), node("l2", "a2", "a.ts", 2)],
+            ..Default::default()
+        }).unwrap();
+        layer.overlay.write_batch(&StoreBatch {
+            edges: &[edge("b1", "l1", EdgeKind::Calls, Some(1)), edge("b1", "l2", EdgeKind::Calls, Some(3))],
+            ..Default::default()
+        }).unwrap();
+        layer.replace_node_pairs("a.ts", &[NodePair { layer_node_id: "l2".into(), base_node_id: "a2".into() }]).unwrap();
+        (dir, layer)
+    }
+
+    #[test]
+    fn hidden_totals_delta_matches_full_on_a_paired_layer() {
+        let (_dir, layer) = paired_layer("delta-pairs");
+        let mut stored = layer.full_hidden_totals().unwrap();
+        for case in ["pair", "own duplicate into a paired node", "override", "unpair", "layer node gone", "re-pair", "return"] {
+            let delta = layer.overlay.write_transaction(|inner| {
+                let rows = RecordingRows::new(inner, true);
+                let remove = |table, column, value| rows.delete(table, &text_eq(table, column, value)).unwrap();
+                let write = |batch: StoreBatch<'_>| write_rows(&rows, &batch).unwrap();
+                let pair = |layer_id: &str, base_id: &str| {
+                    rows.insert("layer_node_pairs", BTreeMap::from([
+                        ("layer_node_id".into(), TypedValue::Text(layer_id.into())),
+                        ("base_node_id".into(), TypedValue::Text(base_id.into())),
+                    ])).unwrap();
+                };
+                match case {
+                    "pair" => pair("l1", "a1"),
+                    "own duplicate into a paired node" => { write(StoreBatch {
+                        edges: &[edge("b1", "l2", EdgeKind::Calls, Some(2))], ..Default::default()
+                    }); }
+                    "override" => { hide_base_edge(&rows, &EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, Some(4))))?; }
+                    "unpair" => { remove("layer_node_pairs", "base_node_id", "a1"); }
+                    "layer node gone" => {
+                        remove("nodes", "id", "l2");
+                        delete_node_search_counts(&rows, "l2")?;
+                    }
+                    "re-pair" => {
+                        remove("layer_node_pairs", "base_node_id", "a2");
+                        write(StoreBatch { nodes: &[node("l2", "a2", "a.ts", 2)], ..Default::default() });
+                        pair("l2", "a2");
+                    }
+                    "return" => {
+                        remove("files", "path", "a.ts");
+                        remove("nodes", "file_path", "a.ts");
+                        remove("layer_node_pairs", "base_node_id", "a2");
+                        remove("edge_overrides", "target", "a2");
+                    }
+                    _ => unreachable!(),
+                }
+                let region = rows.finish();
+                assert!(!region.gave_up, "{case}");
+                hidden_totals_delta(&layer.overlay, &*layer.base, &region)
+            }).unwrap();
+            let before = stored.clone();
+            stored.add(&delta);
+            let full = layer.full_hidden_totals().unwrap();
+            assert_ne!(before, full, "{case} must change hidden totals");
+            assert_eq!(stored, full, "{case}");
+        }
+    }
+
+    #[test]
+    fn paired_layer_api_writes_keep_stored_hidden_totals_current() {
+        let (_dir, layer) = paired_layer("api-pairs");
+        for case in ["replace_node_pairs", "replace_edge_overrides", "return_paths_to_base"] {
+            match case {
+                "replace_node_pairs" => {
+                    layer.replace_node_pairs("a.ts", &[
+                        NodePair { layer_node_id: "l1".into(), base_node_id: "a1".into() },
+                        NodePair { layer_node_id: "l2".into(), base_node_id: "a2".into() },
+                    ]).unwrap();
+                }
+                "replace_edge_overrides" => {
+                    layer.replace_edge_overrides(&[EdgeOverride {
+                        hidden: EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, Some(4))),
+                        causes: [OverrideCause::Name("a2".into())].into_iter().collect(),
+                    }]).unwrap();
+                }
+                "return_paths_to_base" => { layer.return_paths_to_base(&["a.ts"]).unwrap(); }
+                _ => unreachable!(),
+            }
+            let (_, stored) = read_hidden_totals(layer.overlay.rows().as_ref()).unwrap().unwrap();
             assert_eq!(stored, layer.full_hidden_totals().unwrap(), "{case}");
         }
     }

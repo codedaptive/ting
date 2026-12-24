@@ -7,6 +7,26 @@ mod integration {
     use crate::database::test_store::edge;
 
     #[test]
+    fn zit_edge_by_row_id_keeps_an_edge_into_an_absent_target() {
+        use crate::database::overlay::layered_row_ids::LayeredRowIds;
+        use crate::database::test_store::{file, node, writer};
+        use crate::{FileWrites, LayeredStore, StoreBatch};
+
+        let (dir, base) = writer("edge-id-absent-target");
+        let value = edge("source", "old", EdgeKind::Calls, Some(1));
+        base.write_batch(&StoreBatch {
+            nodes: &[node("source", "source", "b.ts", 1), node("old", "target", "a.ts", 1)],
+            files: &[file("a.ts", "old"), file("b.ts", "b")],
+            edges: &[value.clone()], ..Default::default()
+        }).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        FileWrites::replace_file_rows(&layer, &["a.ts"], &StoreBatch {
+            nodes: &[node("new", "target", "a.ts", 2)], files: &[file("a.ts", "new")], ..Default::default()
+        }).unwrap();
+        assert_eq!(layer.edge_by_row_id(1).unwrap(), Some(value));
+    }
+
+    #[test]
     fn zit_answers_the_edge_the_merged_view_shows_under_each_id() {
         let (_dir, layer) = fixture("layered-edge-by-id");
         let shadow = layer.shadowed_reads().unwrap();

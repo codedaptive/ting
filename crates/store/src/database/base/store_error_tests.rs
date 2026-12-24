@@ -1,5 +1,4 @@
-// codechi:test rit
-//! `StoreError`: messages and sources.
+// codechi:test zut
 
 use std::error::Error;
 use std::path::PathBuf;
@@ -25,6 +24,18 @@ fn not_an_overlay_display_names_the_path() {
 fn layer_exists_display_names_the_path() {
     let error = StoreError::LayerExists { path: PathBuf::from("/p/existing.db") };
     assert!(error.to_string().contains("/p/existing.db"));
+}
+
+#[test]
+fn incompatible_store_names_the_file_and_both_identities() {
+    for (found, text) in [(None, "nothing"), (Some("other".into()), "other")] {
+        let error = StoreError::IncompatibleStore {
+            path: PathBuf::from("/p/layer.db"),
+            expected: "graph".into(),
+            found,
+        };
+        assert_eq!(error.to_string(), format!("incompatible store at /p/layer.db: named graph, records {text}"));
+    }
 }
 
 #[test]
@@ -61,6 +72,14 @@ fn stale_layer_display_names_the_layer_and_both_revisions() {
 
 #[test]
 fn messages_say_what_failed() {
+    let pending = StoreError::NotCheckpointed { path: PathBuf::from("/p/graph.db") };
+    assert_eq!(pending.to_string(), "the write-ahead log of /p/graph.db was not checkpointed");
+    let replaced = StoreError::RegistryReplaced { path: PathBuf::from("/p/ccting-graphs.db") };
+    assert_eq!(replaced.to_string(), "the graph registry at /p/ccting-graphs.db was removed or replaced while open");
+    let unsettled = StoreError::RegistryUnsettled { tries: 3 };
+    assert_eq!(unsettled.to_string(), "the graph registry changed during each of 3 reads");
+    let missing = StoreError::NotInRegistry { what: "graph 7".into() };
+    assert_eq!(missing.to_string(), "the graph registry records no graph 7");
     let none = StoreError::NoIndex {
         path: PathBuf::from("/p/ccting.db"),
     };

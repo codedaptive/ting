@@ -10,12 +10,8 @@ mod integration {
     use crate::database::test_store::{edge, file, node, writer};
     use crate::{FileWrites, LayeredStore, Store, StoreBatch};
 
-    /// Per language, on the handle and the plain store alike: the edges out of the merged view's nodes of that
-    /// language, `contains` and heuristic edges left out, the tombstoned g.ts's `g -> b` and `b -> g` hidden, and the
-    /// overlay's `b -> n`, out of a base node, found. On the handle base ids are kept and overlay ids are
-    /// `(1 << 40) | local`.
     #[test]
-    fn zit_source_language_read_on_the_handle_equals_the_plain_store() {
+    fn zit_source_language_read_keeps_incoming_base_rows_until_catch_up() {
         let (_dir, handle, plain) = handle_and_plain("layered-by-source-language");
         let ts = Language::Typescript;
         let cases = [
@@ -24,12 +20,14 @@ mod integration {
                 vec![
                     row("a", "b", "calls", "a.ts", ts),
                     row("b", "a", "calls", "b.ts", ts),
+                    row("b", "g", "calls", "b.ts", ts),
                     row("b", "n", "calls", "b.ts", ts),
                     row("n", "b", "calls", "n.ts", ts),
                 ],
                 vec![
                     (1, "a".to_owned(), "b".to_owned()),
                     (3, "b".into(), "a".into()),
+                    (7, "b".into(), "g".into()),
                     (DEPTH_ONE + 1, "n".into(), "b".into()),
                     (DEPTH_ONE + 2, "b".into(), "n".into()),
                 ],
@@ -40,7 +38,9 @@ mod integration {
         for (language, expected, handle_ids) in cases {
             let on_handle = handle.resolution_edges_by_source_language(language).unwrap();
             assert_eq!(keyed_set(&on_handle), expected, "handle, {language:?}");
-            assert_eq!(keyed_set(&plain.resolution_edges_by_source_language(language).unwrap()), expected, "plain, {language:?}");
+            let mut plain_expected = expected;
+            plain_expected.retain(|row| row.1 != "g");
+            assert_eq!(keyed_set(&plain.resolution_edges_by_source_language(language).unwrap()), plain_expected, "plain, {language:?}");
             assert_eq!(ids(&on_handle), handle_ids, "handle ids, {language:?}");
         }
     }

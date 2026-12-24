@@ -4,6 +4,8 @@ use std::sync::Mutex;
 
 use persistence_kit::{SqliteStorage, Storage};
 
+use super::check_layer_name::check_layer_name;
+use crate::location::IdentityName;
 use crate::database::base::connection::Connection;
 use crate::database::base::require_layer_kind::require_layer_kind;
 use crate::database::base::store::Store;
@@ -29,6 +31,9 @@ pub(in crate::database) fn reader_store(
             found,
             expected: STORE_SCHEMA_VERSION,
         });
+    }
+    if let Some(name) = IdentityName::of(path) {
+        check_layer_name(storage.row_store().as_ref(), path, &name)?;
     }
     Ok(Store {
         connection: Mutex::new(Connection::open(storage, path)),

@@ -1,5 +1,4 @@
 // codechi:test rit
-//! `edge_to_columns`: the fork's insert conventions for `edges`.
 
 use super::{edge_to_columns, ColumnSource, SqlValue};
 use ::shared::Edge;
@@ -34,9 +33,38 @@ fn writes_every_column_of_the_table() {
             "metadata",
             "line",
             "col",
-            "provenance"
+            "provenance",
+            "ref_name",
+            "ref_name_tail",
+            "ref_member_tail",
         ]
     );
+}
+
+#[test]
+fn records_only_string_reference_names_and_their_tails() {
+    use serde_json::json;
+    for (metadata, expected) in [
+        (json!({"refName": "mod::run"}), [Some("mod::run"), Some("run"), Some("mod::run")]),
+        (json!({"refName": "util.greet"}), [Some("util.greet"), Some("greet"), Some("greet")]),
+        (
+            json!({"refName": "snippets/price.liquid", "refKind": "references"}),
+            [Some("snippets/price.liquid"), Some("price.liquid"), Some("liquid")],
+        ),
+        (
+            json!({"refName": "lazy-import:./pages/Team", "refKind": 7}),
+            [Some("lazy-import:./pages/Team"), Some("module:Team"), Some("/pages/Team")],
+        ),
+        (json!(null), [None; 3]),
+        (json!({"refName": 7}), [None; 3]),
+    ] {
+        let edge = Edge { metadata: metadata.as_object().cloned(), ..bare_edge() };
+        let columns = edge_to_columns(&edge).unwrap();
+        for (key, value) in ["ref_name", "ref_name_tail", "ref_member_tail"].into_iter().zip(expected) {
+            let wanted = value.map_or(SqlValue::Null, |s| SqlValue::Text(s.into()));
+            assert_eq!(columns.as_slice().column(key), Some(&wanted), "{metadata} {key}");
+        }
+    }
 }
 
 #[test]

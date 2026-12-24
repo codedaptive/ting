@@ -1,0 +1,130 @@
+// codechi:test zit
+use store::registry::{BranchNewest, BranchTip, OwnLayerKey, PreparingGraph, Publication, PublishOutcome, Registry, RegistryStore, StoreState};
+use store::StoreError;
+use crate::temp_dir::TempDir;
+
+fn graph() -> PreparingGraph {
+    PreparingGraph { repository: "repo".into(), branch: "main".into(), commit: "commit".into(), parent: None, scope_digest: "scope".into() }
+}
+
+fn key(folder: &str) -> OwnLayerKey {
+    OwnLayerKey { folder: folder.into(), index_folder: ".ccting".into() }
+}
+
+#[test]
+fn publish_graph() {
+    for (case, tips, expected, newest) in [
+        ("current", vec![("main", "commit")], PublishOutcome::Published, vec![("main", "new")]),
+        ("moved", vec![("main", "other")], PublishOutcome::KeptWithoutPointer, vec![("main", "old")]),
+        ("absent", vec![], PublishOutcome::KeptWithoutPointer, vec![("main", "old")]),
+        ("two branches", vec![("main", "other"), ("next", "commit")], PublishOutcome::Published, vec![("main", "old"), ("next", "new")]),
+    ] {
+        let dir = TempDir::new(case);
+        let state = dir.join("state");
+        let registry = Registry::open_rebuilding(&state, 100).unwrap();
+        registry.prepare_graph(&graph()).unwrap();
+        if case == "two branches" { registry.add_graph_branch(1, "next").unwrap(); }
+        registry.set_branch_newest(&BranchNewest { repository: "repo".into(), branch: "main".into(), parent: None, scope_digest: "scope".into(), identity: "old".into() }).unwrap();
+        registry.set_graph_state(1, StoreState::Publishing, Some("new")).unwrap();
+        assert_eq!(registry.read().unwrap().graphs[0].search_index_file, state.join("graphs/new.search.db"), "{case}");
+        let branch_tips = tips.into_iter().map(|(branch, commit)| BranchTip { branch: branch.into(), commit: commit.into() }).collect();
+        assert_eq!(registry.publish(&Publication::Graph { graph_id: 1, branch_tips }).unwrap(), expected, "{case}");
+        let read = registry.read().unwrap();
+        assert_eq!(read.graphs[0].state, StoreState::Published, "{case}");
+        assert_eq!(read.branches.iter().map(|b| (b.branch.as_str(), b.identity.as_str())).collect::<Vec<_>>(), newest, "{case}");
+    }
+}
+
+#[test]
+fn publish_generation() {
+    for (case, chain, outcome) in [("same", vec!["near".into(), "far".into()], PublishOutcome::Published), ("moved", vec!["far".into(), "near".into()], PublishOutcome::Discarded)] {
+        let dir = TempDir::new(case);
+        let folder = dir.join("folder");
+        std::fs::create_dir_all(folder.join(".ccting")).unwrap();
+        let key = key(folder.to_str().unwrap());
+        let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+        registry.prepare_own_generation(&key, &[]).unwrap();
+        registry.set_current_generation(&key, Some(1)).unwrap();
+        registry.prepare_own_generation(&key, &["near".into(), "far".into()]).unwrap();
+        registry.set_generation_state(&key, 2, StoreState::Publishing).unwrap();
+        let file = folder.join(".ccting/ccting-own-2.db");
+        let search = folder.join(".ccting/ccting-own-2.search.db");
+        for path in [&file, &search] { rusqlite::Connection::open(path).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap(); }
+        assert_eq!(registry.read().unwrap().own_layers[0].generations[1].search_index_file, search, "{case}");
+        let connection = rusqlite::Connection::open(dir.join("state/ccting-graphs.db")).unwrap();
+        let pin_count = || connection.query_row("SELECT COUNT(*) FROM registry_generation_pins WHERE folder = ?1 AND index_folder = ?2 AND generation = 2", [&key.folder, &key.index_folder], |row| row.get::<_, i64>(0)).unwrap();
+        assert_eq!(pin_count(), 2, "{case}: prepared pins");
+        assert_eq!(registry.publish(&Publication::Generation { key: key.clone(), generation: 2, chain }).unwrap(), outcome, "{case}");
+        let read = registry.read().unwrap();
+        let layer = &read.own_layers[0];
+        if case == "same" {
+            assert_eq!(layer.current_generation, Some(2), "{case}");
+            assert_eq!(layer.generations[1].state, StoreState::Published, "{case}");
+            assert_eq!(layer.generations[1].pins, ["near", "far"], "{case}");
+        } else {
+            assert_eq!(layer.current_generation, Some(1), "{case}");
+            assert_eq!(layer.generations.len(), 1, "{case}");
+            assert_eq!(pin_count(), 0, "{case}: discarded generation pins");
+            assert!(!file.exists() && !search.exists(), "{case}");
+        }
+    }
+}
+
+#[test]
+fn publish_refuses_non_publishing() {
+    let dir = TempDir::new("publish-refused");
+    let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+    registry.prepare_graph(&graph()).unwrap();
+    registry.prepare_own_generation(&key("/a"), &[]).unwrap();
+    let before = registry.read().unwrap();
+    for (case, publication, expected) in [
+        ("preparing graph", Publication::Graph { graph_id: 1, branch_tips: vec![] }, "publishing graph 1"),
+        ("unknown graph", Publication::Graph { graph_id: 7, branch_tips: vec![] }, "publishing graph 7"),
+        ("preparing generation", Publication::Generation { key: key("/a"), generation: 1, chain: vec![] }, "publishing generation /a/.ccting#1"),
+        ("unknown generation", Publication::Generation { key: key("/a"), generation: 7, chain: vec![] }, "publishing generation /a/.ccting#7"),
+        ("unknown layer", Publication::Generation { key: key("/missing"), generation: 1, chain: vec![] }, "publishing generation /missing/.ccting#1"),
+    ] {
+        assert!(matches!(registry.publish(&publication), Err(StoreError::NotInRegistry { what }) if what == expected), "{case}");
+        assert_eq!(registry.read().unwrap(), before, "{case}");
+    }
+}
+
+#[test]
+fn discard_store() {
+    let dir = TempDir::new("discard");
+    let state = dir.join("state");
+    let registry = Registry::open_rebuilding(&state, 100).unwrap();
+    registry.prepare_graph(&graph()).unwrap();
+    registry.set_graph_state(1, StoreState::Published, Some("identity")).unwrap();
+    registry.set_branch_newest(&BranchNewest { repository: "repo".into(), branch: "main".into(), parent: None, scope_digest: "scope".into(), identity: "identity".into() }).unwrap();
+    let paths = [state.join("graphs/identity.db"), state.join("graphs/identity.search.db"), state.join("graphs/preparing/1.db"), state.join("graphs/preparing/1.search.db")];
+    for path in &paths { std::fs::create_dir_all(path.parent().unwrap()).unwrap(); rusqlite::Connection::open(path).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap(); }
+    let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+    let count = |table: &str| connection.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| row.get::<_, i64>(0)).unwrap();
+    assert_eq!(count("registry_graph_branches"), 1, "graph branches before");
+    assert_eq!(count("registry_branch_newest"), 1, "newest before");
+    registry.discard_store(&RegistryStore::Graph(1)).unwrap();
+    assert_eq!(count("registry_graph_branches"), 0, "graph branches removed");
+    assert_eq!(count("registry_branch_newest"), 0, "newest removed");
+    assert!(paths.iter().all(|p| !p.exists()), "graph files");
+    let read = registry.read().unwrap();
+    assert!(read.graphs.is_empty() && read.branches.is_empty(), "graph and newest removed");
+    let folder = dir.join("folder");
+    std::fs::create_dir_all(folder.join(".ccting")).unwrap();
+    let key = key(folder.to_str().unwrap());
+    registry.prepare_own_generation(&key, &["pin".into()]).unwrap();
+    registry.set_current_generation(&key, Some(1)).unwrap();
+    let file = folder.join(".ccting/ccting-own-1.db");
+    let search = folder.join(".ccting/ccting-own-1.search.db");
+    for path in [&file, &search] { rusqlite::Connection::open(path).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap(); }
+    assert_eq!(count("registry_generation_pins"), 1, "generation pins before");
+    registry.discard_store(&RegistryStore::Generation { key: key.clone(), generation: 1 }).unwrap();
+    assert_eq!(count("registry_generation_pins"), 0, "generation pins removed");
+    let read = registry.read().unwrap();
+    assert_eq!(read.own_layers[0].current_generation, None, "current cleared");
+    assert!(read.own_layers[0].generations.is_empty() && !file.exists() && !search.exists(), "generation removed");
+    for (case, store, expected) in [("graph", RegistryStore::Graph(7), "graph 7".to_string()), ("generation", RegistryStore::Generation { key: key.clone(), generation: 7 }, format!("generation {}/.ccting#7", folder.display()))] {
+        assert!(matches!(registry.discard_store(&store), Err(StoreError::NotInRegistry { what }) if what == expected), "{case}");
+        assert_eq!(registry.read().unwrap(), read, "{case}");
+    }
+}

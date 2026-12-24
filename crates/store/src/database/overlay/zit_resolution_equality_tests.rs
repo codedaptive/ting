@@ -75,6 +75,7 @@ mod integration {
     fn resolve_changes(store: &Store) {
         let incoming = store.edges_in("a", &[]).unwrap();
         assert_eq!(incoming.len(), 1);
+        assert_eq!(store.delete_edges_by_key(&[crate::EdgeKey::from(&incoming[0])]).unwrap(), 1);
         let refs: Vec<_> = incoming.iter().map(|row| resurrect(store, row)).collect();
         store.write_batch(&StoreBatch { references: &refs, ..Default::default() }).unwrap();
         let nodes = [node("z", "renamed", "a.ts", 1), node("e", "alpha", "e.ts", 1)];

@@ -38,8 +38,8 @@ impl Store {
                 "INSERT OR IGNORE INTO name_segment_vocab (segment, name) \
                  SELECT segment, name FROM shard.name_segment_vocab ORDER BY segment, name",
                 "INSERT OR IGNORE INTO edges \
-                 (source, target, kind, metadata, line, col, provenance) \
-                 SELECT source, target, kind, metadata, line, col, provenance \
+                 (source, target, kind, metadata, line, col, provenance, ref_name, ref_name_tail, ref_member_tail) \
+                 SELECT source, target, kind, metadata, line, col, provenance, ref_name, ref_name_tail, ref_member_tail \
                  FROM shard.edges",
                 "INSERT INTO unresolved_refs \
                  (from_node_id, reference_name, reference_kind, line, col, candidates, \

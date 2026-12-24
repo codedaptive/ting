@@ -151,7 +151,7 @@ mod integration {
         }
         let names = ["x", "12", "1", r#"{"b":1e2,"a":"x.y"}"#, r#"["x",1.00]"#];
         let names_json = serde_json::to_string(&names).unwrap();
-        let mut oracle = raw.prepare("SELECT line FROM (SELECT e.*, CASE WHEN json_valid(e.metadata) THEN json_extract(e.metadata, '$.refName') END AS ref_name FROM nodes src JOIN edges e ON e.source=src.id JOIN nodes tgt ON tgt.id=e.target WHERE src.file_path=?1 AND e.kind!='contains' AND (e.provenance IS NULL OR e.provenance!='heuristic')) WHERE ref_name IN (SELECT value FROM json_each(?2)) OR (instr(ref_name, '.') > 1 AND substr(ref_name,1,instr(ref_name,'.')-1) IN (SELECT value FROM json_each(?2))) ORDER BY line").unwrap();
+        let mut oracle = raw.prepare("SELECT line FROM (SELECT e.*, CASE WHEN json_valid(e.metadata) THEN json_extract(e.metadata, '$.refName') END AS json_ref FROM nodes src JOIN edges e ON e.source=src.id JOIN nodes tgt ON tgt.id=e.target WHERE src.file_path=?1 AND e.kind!='contains' AND (e.provenance IS NULL OR e.provenance!='heuristic')) WHERE json_ref IN (SELECT value FROM json_each(?2)) OR (instr(json_ref, '.') > 1 AND substr(json_ref,1,instr(json_ref,'.')-1) IN (SELECT value FROM json_each(?2))) ORDER BY line").unwrap();
         let expected: Vec<u32> = oracle
             .query_map(rusqlite::params!["s.ts", names_json], |row| row.get(0))
             .unwrap()

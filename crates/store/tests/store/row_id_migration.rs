@@ -39,7 +39,7 @@ fn assert_ids_match(raw: &Connection) -> Vec<(String, i64, Option<i64>)> {
 fn u1_fresh_writer_has_current_version_column_and_unique_index() {
     let dir = TempDir::new("row-id-fresh");
     let writer = Store::open_writer(&dir.index()).unwrap();
-    assert_eq!(writer.schema_version().unwrap(), 12);
+    assert_eq!(writer.schema_version().unwrap(), 15);
     assert_column_and_index(&Connection::open(dir.index()).unwrap());
 }
 

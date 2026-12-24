@@ -15,7 +15,7 @@ mod health_file_from_row;
 mod kit_row;
 mod node_from_row;
 mod node_to_columns;
-mod read;
+pub(crate) mod read;
 mod row_error;
 mod sql_row;
 mod sql_value;

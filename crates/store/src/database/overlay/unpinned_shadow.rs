@@ -1,6 +1,9 @@
+use std::collections::HashSet;
+
 use persistence_kit::TypedValue;
 
 use super::layered_store::LayeredStore;
+use super::overlay_node_pairs::overlay_node_pairs;
 use super::overlay_overrides::overlay_overrides;
 use super::replaced_of::replaced_of;
 use super::shadowed_paths::shadowed_paths;
@@ -23,6 +26,12 @@ impl LayeredStore {
         let shadow = ShadowedReads::new(paths, nodes, edges, references).with_stat_paths(stat);
         let ids = self.overlay_node_ids()?;
         let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+        let mut pairs = overlay_node_pairs(&self.overlay)?;
+        if !pairs.is_empty() {
+            let held: HashSet<_> = ids.iter().copied().collect();
+            pairs.retain(|pair| held.contains(pair.layer_node_id.as_str()));
+        }
+        let shadow = shadow.with_pairs(pairs);
         let replaced = replaced_of(&*self.base, &shadow, &ids)?;
         with_in_place_references(&self.overlay, &*self.base, shadow.with_replaced(replaced))
     }

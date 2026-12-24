@@ -1,6 +1,9 @@
 //! Query helpers shared by reads and writes: predicates, orders, chunked `IN` lists, row mapping.
 
 pub(super) mod ascending;
+pub(super) mod edge_key_matches;
+#[cfg(test)]
+mod edge_key_matches_tests;
 pub(super) mod kinds_in;
 pub(super) mod missing_symbols_candidates;
 pub(super) mod prerequisite_kinds_term;

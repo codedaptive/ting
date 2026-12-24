@@ -35,16 +35,16 @@ mod integration {
                     "INSERT INTO files (path,content_hash,language,size,modified_at,indexed_at) VALUES ('tests/a.rs','h','rust',1,1,1)",
                     [],
                 ).unwrap();
-                assert!(matches!(Store::open_reader(&path), Err(StoreError::SchemaVersion { found, expected: 12 }) if found == version), "version {version}");
+                assert!(matches!(Store::open_reader(&path), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version), "version {version}");
                 let old = dir.join("original.db");
                 std::fs::hard_link(&path, &old).unwrap();
                 drop(Store::open_writer(&path).unwrap());
                 let store = Store::open_reader(&path).unwrap();
-                assert_eq!(store.schema_version().unwrap(), 12, "version {version}");
+                assert_eq!(store.schema_version().unwrap(), 15, "version {version}");
                 assert!(store.file_by_path("tests/a.rs").unwrap().is_none(), "version {version}");
                 assert_eq!(store.write_count().unwrap(), 0, "version {version}");
                 assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"), "version {version}");
-                assert!(matches!(Store::open_reader(&old), Err(StoreError::SchemaVersion { found, expected: 12 }) if found == version), "version {version}");
+                assert!(matches!(Store::open_reader(&old), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version), "version {version}");
             });
             if result.is_err() {
                 failures.push(version);
@@ -68,7 +68,7 @@ mod integration {
             [LAYER_KIND_KEY, LAYER_KIND_OVERLAY],
         ).unwrap();
         drop(kit);
-        assert!(matches!(Store::open_layer_writer(&path, WAIT, true), Err(StoreError::SchemaVersion { found: 9, expected: 12 })));
+        assert!(matches!(Store::open_layer_writer(&path, WAIT, true), Err(StoreError::SchemaVersion { found: 9, expected: 15 })));
         let kit = crate::database::kit_storage(&path, 1.0).unwrap();
         assert_eq!(kit.current_schema_version_for(crate::schema::STORE_KIT_ID).unwrap(), 9);
     }

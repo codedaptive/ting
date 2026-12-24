@@ -182,7 +182,10 @@ fn index_plans() {
     let db = Connection::open(&fresh_path).unwrap();
     let indexes: Vec<String> = db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'edges' ORDER BY name").unwrap()
         .query_map([], |row| row.get(0)).unwrap().map(Result::unwrap).collect();
-    let expected = ["idx_edges_kind", "idx_edges_target_kind", "sqlite_autoindex_edges_1"];
+    let expected = [
+        "idx_edges_kind", "idx_edges_ref_member_tail", "idx_edges_ref_name", "idx_edges_ref_name_tail",
+        "idx_edges_target_kind", "sqlite_autoindex_edges_1",
+    ];
     if indexes != expected {
         failures.push(format!("fresh edges index set: expected {expected:?}, got {indexes:?}"));
     }

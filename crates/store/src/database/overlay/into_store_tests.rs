@@ -72,7 +72,7 @@ mod integration {
         handle.replace_file_rows(&["b.ts"], &StoreBatch {
             nodes: &[moved.clone()], files: &[file("b.ts", "hb2")], ..Default::default()
         }).unwrap();
-        assert!(handle.edges_into(&["b1"], &[]).unwrap().is_empty());
+        assert_eq!(handle.edges_into(&["b1"], &[]).unwrap(), incoming);
         let mut found = handle.nodes_by_ids(&["a1", "b1"]).unwrap();
         found.sort_by(|x, y| x.id.cmp(&y.id));
         assert_eq!(found, [node("a1", "alpha", "a.ts", 1), moved]);

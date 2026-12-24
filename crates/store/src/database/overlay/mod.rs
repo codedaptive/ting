@@ -69,6 +69,9 @@ mod layered_stored_hidden_totals;
 #[cfg(test)]
 mod layered_stored_hidden_totals_tests;
 mod delta_edges;
+mod delta_pair_maps;
+#[cfg(test)]
+mod delta_pair_maps_tests;
 mod delta_paths;
 mod delta_pending;
 mod hidden_totals_delta;
@@ -147,6 +150,7 @@ mod layered_files_by_paths;
 mod layered_index_health;
 mod layered_file_writes;
 mod layered_finish_index_job;
+mod layered_finish_index_job_recording;
 mod layered_finish_index_job_removing;
 mod layered_heal_segment_vocab_if_empty;
 mod layered_held_paths;
@@ -155,6 +159,18 @@ mod layered_hidden_file_counts;
 mod layered_hidden_pending_count;
 mod layered_index_layer;
 mod layered_latest_indexed_outside;
+mod layered_layer_file_reads;
+#[cfg(test)]
+mod layered_layer_file_reads_tests;
+mod layered_layer_file_writes;
+#[cfg(test)]
+mod layered_layer_file_writes_tests;
+mod override_cause_text;
+#[cfg(test)]
+mod override_cause_text_tests;
+mod override_rows;
+#[cfg(test)]
+mod override_rows_tests;
 mod layered_layer_stamps;
 mod layered_metadata_writes;
 mod layered_node_reads;
@@ -176,9 +192,13 @@ mod layered_reference_reads;
 mod layered_references_from_nodes;
 mod layered_reference_writes;
 mod layered_requeue_retryable_parked;
+mod retarget_own_edges;
+#[cfg(test)]
+mod retarget_own_edges_tests;
 pub(super) mod retryable_candidate;
 mod retryable_eligible_ids;
 mod layered_replace_edges_with_references;
+mod layered_replace_node_pairs;
 mod layered_replace_synthesized;
 mod layered_failed_references_in_files_unpaired;
 mod layered_requeue_parked_references_in_files;
@@ -219,8 +239,10 @@ mod merged_segmentable_name_pages;
 mod merged_substring_matches;
 mod merged_value_counts;
 mod open;
+mod open_graph_reader;
 mod open_reader;
 mod overlay_base;
+mod overlay_node_pairs;
 mod overlay_overrides;
 mod overlay_reference_ids;
 mod reference_copies;
@@ -244,10 +266,13 @@ mod shadowed_reads_hides_node_row;
 mod shadowed_reads_hides_path;
 mod shadowed_reads_hides_reference;
 mod shadowed_reads_hides_reference_key;
+mod shadowed_reads_ids_with_pairs_below;
 mod shadowed_reads_in_place_local;
 mod shadowed_reads_new;
 mod shadowed_reads_replaces_node;
+mod shadowed_reads_shown_edge;
 mod shadowed_reads_with_in_place;
+mod shadowed_reads_with_pairs;
 mod shadowed_reads_with_replaced;
 mod shadowed_reads_with_stat_paths;
 mod stack_completion;
@@ -255,6 +280,8 @@ mod stat_paths;
 mod store_counts_at;
 mod store_failed_parse_count_at;
 mod store_latest_indexed_outside;
+mod store_layer_file_reads;
+mod store_layer_file_writes;
 mod store_layered_row_ids;
 mod store_overlay_base;
 mod tombstone_path;
@@ -282,6 +309,10 @@ mod boxed_layered_store_into_arc_tests;
 mod boxed_store_into_arc_tests;
 #[cfg(test)]
 mod clear_overlay_removing_tests;
+#[cfg(test)]
+mod layered_replace_node_pairs_tests;
+#[cfg(test)]
+mod layered_replace_synthesized_tests;
 #[cfg(test)]
 mod copy_base_key_groups_tests;
 #[cfg(test)]
@@ -483,6 +514,8 @@ mod open_tests;
 #[cfg(test)]
 mod overlay_fixture_tests;
 #[cfg(test)]
+mod overlay_node_pairs_tests;
+#[cfg(test)]
 mod overlay_overrides_tests;
 #[cfg(test)]
 mod overlay_reference_ids_tests;
@@ -523,13 +556,19 @@ mod shadowed_reads_hides_reference_tests;
 #[cfg(test)]
 mod shadowed_reads_hides_reference_key_tests;
 #[cfg(test)]
+mod shadowed_reads_ids_with_pairs_below_tests;
+#[cfg(test)]
 mod shadowed_reads_in_place_local_tests;
 #[cfg(test)]
 mod shadowed_reads_new_tests;
 #[cfg(test)]
 mod shadowed_reads_replaces_node_tests;
 #[cfg(test)]
+mod shadowed_reads_shown_edge_tests;
+#[cfg(test)]
 mod shadowed_reads_with_in_place_tests;
+#[cfg(test)]
+mod shadowed_reads_with_pairs_tests;
 #[cfg(test)]
 mod shadowed_reads_with_replaced_tests;
 #[cfg(test)]

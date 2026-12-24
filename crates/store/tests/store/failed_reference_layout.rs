@@ -8,7 +8,7 @@ use crate::temp_dir::TempDir;
 fn fresh_store_has_exact_failed_reference_index_layout() {
     let dir = TempDir::new("failed-layout-fresh");
     let writer = Store::open_writer(&dir.index()).unwrap();
-    assert_eq!(writer.schema_version().unwrap(), 12);
+    assert_eq!(writer.schema_version().unwrap(), 15);
     let raw = Connection::open(dir.index()).unwrap();
     let indexes: Vec<(String, String)> = raw.prepare("SELECT name, sql FROM sqlite_master WHERE type='index' AND tbl_name='unresolved_refs' AND name NOT LIKE 'sqlite_%' ORDER BY name").unwrap()
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().map(Result::unwrap).collect();
