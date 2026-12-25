@@ -1,4 +1,4 @@
-use ::server_core::projects::{open_status_project, StatusProject};
+use ::server_core::projects::{database_open_error, open_status_project, StatusProject};
 use ::shared::git::canonical_path;
 use ::store::location::search_index_file_path;
 use ::store::StoreError;
@@ -13,7 +13,7 @@ pub(crate) fn open_status_over_chain(
         return open_status_project(root, &[], folder, Some(&search_index_file_path));
     };
     let store = opened.map_err(|err| match &err {
-        StoreError::NoIndex { path } => format!("Could not open the Ting database at {}: {err}.", path.display()),
+        StoreError::NoIndex { path } => database_open_error(path, &err),
         _ => format!("Could not open the Ting database for {}: {err}.", root.display()),
     })?;
     let store = store.into_store();

@@ -1,6 +1,6 @@
 // codechi:test rit
-// These tests run the store's index-location functions for real on indexes in temp folders (the rit_ tests).
 mod integration {
+    use std::sync::Arc;
     use super::super::frontload_plan::FrontloadPlan;
     use super::super::frontload_probes::FrontloadProbes;
     use super::super::plan_frontload::plan_frontload;
@@ -20,7 +20,11 @@ mod integration {
     }
 
     fn probes(home: &TempDir) -> StoreProbes {
-        StoreProbes { home: Some(home.path.clone()), folder: None }
+        StoreProbes {
+            home: Some(home.path.clone()),
+            folder: None,
+            built: Arc::new(|d, f| ::store::location::is_initialized_in(d, f)),
+        }
     }
 
     fn plan(explore_root: Option<PathBuf>, nudge_projects: Vec<PathBuf>, via_sub_scan: bool) -> FrontloadPlan {
@@ -94,7 +98,6 @@ mod integration {
 
     #[test]
     fn rit_probes_read_only_the_requests_folder() {
-        // (case, folder the index is in, folder the probes are given, initialized, subproject found)
         let rows = [
             ("custom index, custom asked", ".custom", Some(".custom"), true, true),
             ("custom index, unset asked", ".custom", None, false, false),
@@ -107,7 +110,7 @@ mod integration {
             let db = database_path_in(&api, Some(held_in));
             std::fs::create_dir_all(db.parent().unwrap()).unwrap();
             drop(Store::open_writer(&db).unwrap());
-            let probes = StoreProbes { home: Some(home.path.clone()), folder: asked.map(String::from) };
+            let probes = StoreProbes { folder: asked.map(String::from), ..probes(&home) };
             assert_eq!(probes.is_initialized(&api), initialized, "{case}");
             let expected = if found { vec![api.clone()] } else { vec![] };
             assert_eq!(probes.find_indexed_subproject_roots(&root.path), expected, "{case}");
