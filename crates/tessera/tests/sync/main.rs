@@ -26,6 +26,7 @@ mod builder_signal;
 mod builder_sync_paths;
 mod builder_teardown;
 mod builder_teardown_support;
+mod builder_uninit_entries;
 mod cargo_workspace_fixture;
 mod catch_up_equals_one_index;
 mod catch_up_mark_first;
