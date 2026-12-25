@@ -192,7 +192,7 @@ mod integration {
             } else {
                 db.clone()
             };
-            let before = snapshot(folder);
+            let before = fs::read(&blocked).unwrap();
             let restore = RestorePermissions(blocked.clone(), fs::metadata(&blocked).unwrap().permissions());
             fs::set_permissions(&blocked, fs::Permissions::from_mode(0o000)).unwrap();
             if fs::File::open(&blocked).is_ok() {
@@ -203,14 +203,14 @@ mod integration {
             let (shared, _) = super::super::builder_test_support::idle_shared(&format!("uninit-unclassifiable-{scratch}"));
             let result = remove_index_root(&shared, &root.to_string_lossy(), None);
             drop(restore);
-            match result {
-                Err(WatchSyncError::Failed(message)) => {
-                    assert!(message.contains(&blocked.to_string_lossy().to_string()), "{message}");
-                    assert!(message.contains("uninit removed nothing"), "{message}");
-                }
-                other => panic!("unexpected result: {other:?}"),
-            }
-            assert_eq!(snapshot(folder), before, "scratch {scratch}");
+            let result = result.unwrap();
+            assert_eq!(result.removed, scratch, "scratch {scratch}: {result:?}");
+            assert!(result.kept.contains(&crate::KeptIndexEntry {
+                path: blocked.to_string_lossy().into_owned(),
+                reason: crate::KeptIndexReason::Foreign,
+            }), "scratch {scratch}: {result:?}");
+            assert_eq!(fs::read(&blocked).unwrap(), before, "scratch {scratch}");
+            if scratch { assert!(!db.exists()); }
         }
     }
 

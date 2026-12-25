@@ -20,24 +20,6 @@ fn entry_names(folder: &Path) -> Vec<std::ffi::OsString> {
     names
 }
 
-fn folder_contents(folder: &Path) -> std::collections::BTreeMap<std::path::PathBuf, Option<Vec<u8>>> {
-    fn collect(folder: &Path, prefix: &Path, entries: &mut std::collections::BTreeMap<std::path::PathBuf, Option<Vec<u8>>>) {
-        for entry in std::fs::read_dir(folder).unwrap() {
-            let entry = entry.unwrap();
-            let name = prefix.join(entry.file_name());
-            if entry.file_type().unwrap().is_dir() {
-                entries.insert(name.clone(), None);
-                collect(&entry.path(), &name, entries);
-            } else {
-                entries.insert(name, Some(std::fs::read(entry.path()).unwrap()));
-            }
-        }
-    }
-    let mut entries = std::collections::BTreeMap::new();
-    collect(folder, Path::new(""), &mut entries);
-    entries
-}
-
 #[test]
 fn zit_uninit_leaves_an_ancestor_index_untouched() {
     let tree = temp_tree("uninit-ancestor");
@@ -98,20 +80,24 @@ fn zit_uninit_keeps_a_foreign_file_in_rebuild() {
     write(&repo, ".ccting/rebuild/notes.txt", "foreign");
     write(&repo, ".ccting/rebuild/ccting.db", "");
     let notes = std::fs::canonicalize(repo.join(".ccting/rebuild/notes.txt")).unwrap();
+    let scratch_db = std::fs::canonicalize(repo.join(".ccting/rebuild/ccting.db")).unwrap();
     let guard = client(&tree.root.join("state"));
 
     let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
     assert_eq!(answer, IndexRemoval {
         removed: true,
-        kept: vec![KeptIndexEntry { path: notes.to_str().unwrap().into(), reason: KeptIndexReason::Foreign }],
+        kept: vec![
+            KeptIndexEntry { path: scratch_db.to_str().unwrap().into(), reason: KeptIndexReason::Foreign },
+            KeptIndexEntry { path: notes.to_str().unwrap().into(), reason: KeptIndexReason::Foreign },
+        ],
     });
     assert_eq!(std::fs::read_to_string(notes).unwrap(), "foreign");
-    assert!(!repo.join(".ccting/rebuild/ccting.db").exists());
+    assert!(std::fs::read(scratch_db).unwrap().is_empty());
     assert!(repo.join(".ccting/rebuild").is_dir());
 }
 
 #[test]
-fn zit_uninit_refuses_a_non_ting_store_beside_a_ting_index() {
+fn zit_uninit_keeps_a_non_ting_store_beside_a_ting_index() {
     for scratch in [false, true] {
         let tree = temp_tree(&format!("uninit-foreign-beside-{scratch}"));
         let repo = tree.root.join("repo");
@@ -132,16 +118,16 @@ fn zit_uninit_refuses_a_non_ting_store_beside_a_ting_index() {
             }
             path
         };
-        let before = folder_contents(&folder);
+        let before = std::fs::read(&foreign).unwrap();
         let guard = client(&tree.root.join("state"));
-        match guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None) {
-            Err(::watch_sync::WatchSyncError::Failed(message)) => {
-                assert!(message.contains(foreign.to_str().unwrap()), "{message}");
-                assert!(message.contains("uninit removed nothing"), "{message}");
-            }
-            other => panic!("unexpected result for scratch {scratch}: {other:?}"),
-        }
-        assert_eq!(folder_contents(&folder), before, "scratch {scratch}");
+        let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
+        assert!(answer.removed, "scratch {scratch}: {answer:?}");
+        assert!(answer.kept.contains(&KeptIndexEntry {
+            path: foreign.to_str().unwrap().into(),
+            reason: KeptIndexReason::Foreign,
+        }), "scratch {scratch}: {answer:?}");
+        assert_eq!(std::fs::read(&foreign).unwrap(), before, "scratch {scratch}");
+        assert!(!database_path(&repo).exists(), "scratch {scratch}");
     }
 }
 
@@ -179,6 +165,7 @@ fn zit_uninit_never_deletes_a_foreign_ccting_db() {
     let guard = client(&tree.root.join("state"));
 
     let removal = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
+    assert!(!removal.removed, "{removal:?}");
     assert_eq!(std::fs::read(&db).unwrap(), vec![b'x'; 100]);
     assert!(removal.kept.contains(&KeptIndexEntry {
         path: db.to_str().unwrap().into(),
@@ -213,6 +200,37 @@ fn zit_uninit_keeps_a_sqlite_file_without_a_ting_record() {
     }
 }
 
+#[test]
+fn zit_uninit_keeps_a_store_with_a_wal_beside_it() {
+    let tree = temp_tree("uninit-store-with-wal");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    index(&repo);
+    let db = database_path(&repo);
+    let folder = db.parent().unwrap();
+    let wal = folder.join("ccting.db-wal");
+    let key = folder.join("db.key");
+    let before_db = std::fs::read(&db).unwrap();
+    std::fs::write(&db, &before_db).unwrap();
+    std::fs::write(&wal, b"pending wal").unwrap();
+    std::fs::write(&key, [2u8; 32]).unwrap();
+    let before_wal = std::fs::read(&wal).unwrap();
+    let before_key = std::fs::read(&key).unwrap();
+    let guard = client(&tree.root.join("state"));
+    let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
+    assert!(!answer.removed, "{answer:?}");
+    for path in [&db, &wal] {
+        assert!(answer.kept.contains(&KeptIndexEntry {
+            path: path.to_str().unwrap().into(),
+            reason: KeptIndexReason::Foreign,
+        }), "{answer:?}");
+    }
+    assert!(answer.kept.iter().any(|entry| entry.path == key.to_str().unwrap()), "{answer:?}");
+    assert_eq!(std::fs::read(&db).unwrap(), before_db);
+    assert_eq!(std::fs::read(&wal).unwrap(), before_wal);
+    assert_eq!(std::fs::read(&key).unwrap(), before_key);
+}
+
 #[cfg(unix)]
 #[test]
 fn zit_uninit_keeps_an_unclassifiable_store_unchanged() {
@@ -232,10 +250,8 @@ fn zit_uninit_keeps_an_unclassifiable_store_unchanged() {
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     index(&repo);
     let db = database_path(&repo);
-    let folder = db.parent().unwrap();
     fs::write(&db, vec![b'x'; 100]).unwrap();
     let before_bytes = fs::read(&db).unwrap();
-    let before_names = entry_names(folder);
     let restore = RestorePermissions(db.clone(), fs::metadata(&db).unwrap().permissions());
     fs::set_permissions(&db, fs::Permissions::from_mode(0o000)).unwrap();
     if fs::File::open(&db).is_ok() {
@@ -246,16 +262,13 @@ fn zit_uninit_keeps_an_unclassifiable_store_unchanged() {
     let guard = client(&tree.root.join("state"));
     let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None);
     drop(restore);
-    match answer {
-        Err(::watch_sync::WatchSyncError::Failed(message)
-            | ::watch_sync::WatchSyncError::LockUnavailable(message)
-            | ::watch_sync::WatchSyncError::NotHeld(message)) => {
-            assert!(message.contains(db.to_str().unwrap()), "{message}");
-        }
-        other => panic!("expected a refusal, got {other:?}"),
-    }
+    let answer = answer.unwrap();
+    assert!(!answer.removed, "{answer:?}");
+    assert!(answer.kept.contains(&KeptIndexEntry {
+        path: db.to_str().unwrap().into(),
+        reason: KeptIndexReason::Foreign,
+    }), "{answer:?}");
     assert_eq!(fs::read(&db).unwrap(), before_bytes);
-    assert_eq!(entry_names(folder), before_names);
 }
 
 #[cfg(unix)]
