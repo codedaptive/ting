@@ -166,6 +166,41 @@ fn zit_own_layer_chain_states_and_graph_search() {
 }
 
 #[test]
+fn zit_shared_graph_uses_each_childs_step_branch() {
+    let chain = Chain::new(false);
+    let zone2 = chain._tree.root.join("zone2");
+    let feature2 = chain._tree.root.join("feature2");
+    let main = &chain.levels[0];
+    git(main, &["worktree", "add", "-q", "-b", "zone2", zone2.to_str().unwrap(), "zone"]);
+    git(main, &["config", "branch.zone2.ccvcslibparent", "main"]);
+    git(&zone2, &["worktree", "add", "-q", "-b", "feature2", feature2.to_str().unwrap(), "zone2"]);
+    git(main, &["config", "branch.feature2.ccvcslibparent", "zone2"]);
+    write(&feature2, "inside/feature2.rs", "pub fn feature2marker() {}\n");
+    git(&feature2, &["add", "inside/feature2.rs"]);
+    git(&feature2, &["commit", "-q", "-m", "feature2"]);
+    let feature2_head = git(&feature2, &["rev-parse", "HEAD"]);
+
+    let guard = chain.client();
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    chain.ensure(client, &chain.levels[2], &chain.commits[2], false);
+    let identity = chain.graph(1).identity.unwrap();
+    chain.ensure(client, &feature2, &feature2_head, false);
+
+    let registry = Registry::open(&chain.state).unwrap().read().unwrap();
+    let graphs: Vec<_> = registry.graphs.iter().filter(|graph|
+        graph.commit == chain.commits[1] && graph.state == StoreState::Published
+    ).collect();
+    assert_eq!(graphs.len(), 1);
+    assert_eq!(graphs[0].identity.as_deref(), Some(identity.as_str()));
+    for (folder, branch) in [(&chain.levels[2], "zone"), (&feature2, "zone2")] {
+        assert_eq!(states(&chain.state, folder, false)[1].origin, Some(LayerOrigin::Graph {
+            branch: branch.into(), identity: identity.clone(),
+        }));
+    }
+}
+
+#[test]
 fn zit_own_layer_answers_each_new_child_head() {
     let chain = Chain::new(false);
     let guard = chain.client();
