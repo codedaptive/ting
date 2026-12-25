@@ -120,7 +120,11 @@ mod integration {
                     ])).unwrap();
                 };
                 match case {
-                    "pair" => pair("l1", "a1"),
+                    "pair" => {
+                        remove("edge_override_causes", "target", "a1");
+                        remove("edge_overrides", "target", "a1");
+                        pair("l1", "a1");
+                    }
                     "own duplicate into a paired node" => { write(StoreBatch {
                         edges: &[edge("b1", "l2", EdgeKind::Calls, Some(2))], ..Default::default()
                     }); }

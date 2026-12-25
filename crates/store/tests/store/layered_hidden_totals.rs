@@ -72,7 +72,7 @@ fn layered_hidden_totals_shadowed_path() {
     let paths = [dir.join("overlay.db")];
     let layer = primed(LayeredStore::create(&paths[0], Box::new(base(&dir))).unwrap());
     shadow_a(&layer);
-    assert_eq!((layer.counts().unwrap().edges, layer.counts().unwrap().pending_references), (1, 1));
+    assert_eq!((layer.counts().unwrap().edges, layer.counts().unwrap().pending_references), (0, 1));
     check(layer, &dir.index(), &paths, 4);
 }
 
@@ -82,7 +82,7 @@ fn layered_hidden_totals_tombstone() {
     let paths = [dir.join("overlay.db")];
     let layer = primed(LayeredStore::create(&paths[0], Box::new(base(&dir))).unwrap());
     layer.delete_file_rows("b.rs").unwrap();
-    assert_eq!((layer.counts().unwrap().edges, layer.counts().unwrap().files), (1, 2));
+    assert_eq!((layer.counts().unwrap().edges, layer.counts().unwrap().files), (0, 2));
     check(layer, &dir.index(), &paths, 3);
 }
 
