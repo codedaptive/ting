@@ -72,6 +72,7 @@ mod fifo {
     use std::thread::{self, JoinHandle};
 
     use super::read_bounded_source;
+    use crate::test_support::make_fifo;
 
     const NOT_REGULAR: &str = "Source path is not a regular file";
 
@@ -81,12 +82,6 @@ mod fifo {
         let dir = std::env::temp_dir().join(format!("tessera-bounded-fifo-{}-{name}", std::process::id()));
         fs::create_dir(&dir).unwrap();
         dir
-    }
-
-    fn make_fifo(path: &Path) {
-        let c_path = std::ffi::CString::new(path.as_os_str().as_encoded_bytes()).unwrap();
-        // SAFETY: c_path is a valid NUL-terminated string that outlives the call.
-        assert_eq!(unsafe { libc::mkfifo(c_path.as_ptr(), 0o600) }, 0, "mkfifo {}", path.display());
     }
 
     fn read_outcome(path: &Path) -> Outcome {

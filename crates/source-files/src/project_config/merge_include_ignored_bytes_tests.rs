@@ -25,6 +25,11 @@ fn merge_include_ignored_bytes_handles_read_results() {
             Err((InvalidData, "ccting.json is not a JSON object — fix it by hand, then re-run.")),
         ),
         (
+            "empty array root",
+            Ok(Some(b"[]".to_vec())),
+            Err((InvalidData, "ccting.json is not a JSON object — fix it by hand, then re-run.")),
+        ),
+        (
             "string root",
             Ok(Some(br#""text""#.to_vec())),
             Err((InvalidData, "ccting.json is not a JSON object — fix it by hand, then re-run.")),
