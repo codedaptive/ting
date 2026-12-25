@@ -19,7 +19,7 @@ const TIERS: [fn(&Node) -> String; 3] = [
 /// a pair. Nodes still alike after every tier pair by position, but only when both sides have as many of them.
 /// Anything else stays unpaired: the caller re-resolves its edges from their original reference rather than
 /// handing them all to whichever same-named node comes last.
-pub(super) fn pair_reindexed_nodes(prior: &[Node], next: &[Node]) -> HashMap<String, String> {
+pub(crate) fn pair_reindexed_nodes(prior: &[Node], next: &[Node]) -> HashMap<String, String> {
     let mut pairs = HashMap::new();
     let before: Vec<&Node> = prior.iter().collect();
     let after: Vec<&Node> = next.iter().collect();

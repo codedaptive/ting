@@ -32,10 +32,9 @@ fn zit_stopped_resolution_leaves_the_overlay_unfinished_until_next_sync() {
     let cancel = AtomicBool::new(false);
     let (layer, result) = catch_up_overlay(
         &database_path(&worktree),
-        Box::new(Store::open_reader(base.path()).unwrap()),
+        &|| Ok(Box::new(Store::open_reader(base.path()).unwrap())),
         &vcs,
         &worktree,
-        false,
         &options,
         &mut |progress| {
             if matches!(progress.phase, IndexPhase::Resolving) && progress.current > 0 {
@@ -59,10 +58,9 @@ fn zit_stopped_resolution_leaves_the_overlay_unfinished_until_next_sync() {
 
     let (layer, result) = catch_up_overlay(
         &database_path(&worktree),
-        Box::new(Store::open_reader(base.path()).unwrap()),
+        &|| Ok(Box::new(Store::open_reader(base.path()).unwrap())),
         &vcs,
         &worktree,
-        false,
         &options,
         &mut |_| {},
         None,

@@ -16,10 +16,13 @@ mod base_owes_layer_synthesis;
 #[cfg(test)]
 mod base_owes_layer_synthesis_tests;
 mod build_overlay;
+mod can_reuse;
 mod catch_up_base_moved;
 mod catch_up_overlay;
+mod catch_up_prepared;
 mod claimed_base;
 mod disk_content_hash;
+mod failure;
 mod files_still_to_do;
 #[cfg(test)]
 mod files_still_to_do_tests;
@@ -68,6 +71,7 @@ mod layer_path_after_tests;
 mod left_out_returning;
 #[cfg(test)]
 mod left_out_returning_tests;
+mod move_below;
 mod named_path_changes;
 #[cfg(test)]
 mod named_path_changes_tests;
@@ -109,6 +113,7 @@ mod scope_changes_tests;
 mod sparse_membership;
 #[cfg(test)]
 mod sparse_membership_tests;
+mod switch_prepared;
 mod sync_base;
 mod sync_current_overlay;
 mod sync_overlay;
@@ -116,6 +121,7 @@ mod take_returning;
 #[cfg(test)]
 mod take_returning_tests;
 mod union_paths;
+mod unreached_move;
 #[cfg(test)]
 mod union_paths_tests;
 mod write_fold_mark;

@@ -130,7 +130,7 @@ fn zit_register_and_catch_up_start_return_while_a_large_cold_build_holds_main() 
 }
 
 #[test]
-fn zit_an_overlay_open_over_a_moving_base_waits_for_the_base() {
+fn zit_an_overlay_open_over_a_moving_base_builds_the_layer_without_waiting() {
     let f = Fixture::new("register-open-failure");
     set_overlay(&f.state, &f.root, f.base());
     let base = Store::open_writer(&database_path(&f.base)).unwrap();
@@ -140,15 +140,14 @@ fn zit_an_overlay_open_over_a_moving_base_waits_for_the_base() {
     let client = guard.client.as_ref().unwrap();
     let _hang = hang_guard(client.pid().unwrap());
 
-    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
-    assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
-        line.ends_with(&format!(" job start open {}", f.root())))), "rule 10: {:?}", builder_log(&f.state));
-    assert!(matches!(client.layer_state_in(f.root(), None, false).unwrap(), Some(LayerState::Queued | LayerState::Running)), "rule 10: {:?}", builder_log(&f.state));
-    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
+    client.ensure(f.root(), None);
+    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None, false), Ok(Some(LayerState::Built)))), "rule 10: {:?}", builder_log(&f.state));
+    assert_eq!(f.overlay().completion().unwrap(), ::store::IndexCompletion::Incomplete);
+    assert!(!f.overlay().nodes_by_name("base_marker").unwrap().is_empty());
     let base = Store::open_writer(&database_path(&f.base)).unwrap();
     base.finish_index_job(&Default::default(), &[], 1).unwrap();
     base.close().unwrap();
-    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None, false), Ok(Some(LayerState::Built)))), "rule 10: {:?}", builder_log(&f.state));
+    assert_eq!(f.overlay().completion().unwrap(), ::store::IndexCompletion::Complete);
     assert!(!builder_log(&f.state).iter().any(|line|
         line.contains(&format!(" job end open {} failed", f.root())) || line.contains("is being written")), "rule 10: {:?}", builder_log(&f.state));
 }

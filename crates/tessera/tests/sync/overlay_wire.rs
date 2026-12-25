@@ -8,7 +8,7 @@ use std::time::Duration;
 use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
 use ::builder::{read_layer_currency, EnsureOutcome};
 use ::builder_process::LayerReadiness;
-use ::index::overlay::{build_overlay, catch_up_overlay, sync_base, OverlayCurrency, OverlayError, FOLD_IN_KEY, LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
+use ::index::overlay::{build_overlay, catch_up_overlay, sync_base, OverlayCurrency, FOLD_IN_KEY, LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use ::index::{index_repo, read_index_build_facts, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
 use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
@@ -178,8 +178,8 @@ macro_rules! unsettled_base_case {
                 let path = database_path(&f.worktree);
                 let before = std::fs::read(&path).unwrap();
                 let vcs = GitVcs::default();
-                let answer = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
-                    false, &options(&vcs), &mut |_| {}, None);
+                let answer = catch_up_overlay(&path, &|| Ok(f.base_reader()), &vcs, &f.worktree,
+                    &options(&vcs), &mut |_| {}, None);
                 assert!(answer.is_ok());
                 let (handle, sync) = answer.unwrap();
                 assert!(sync.is_none());
@@ -218,83 +218,19 @@ unsettled_base_case!(incomplete_base, true, ::store::IndexCompletion::Incomplete
 unsettled_base_case!(unrecorded_base, false, ::store::IndexCompletion::Unrecorded);
 
 #[test]
-fn zit_unsettled_refresh_over_incomplete_base_never_takes_a_pin() {
+fn zit_refresh_over_incomplete_base_builds_and_reports_incomplete() {
     let f = Fixture::new("refresh-incomplete", true);
     f.change_worktree();
-    let existing = database_path(&f.worktree);
     let vcs = GitVcs::default();
-    let layer = LayeredStore::create(&existing, f.base_reader()).unwrap();
-    let (handle, result) = build_overlay(layer, f.base.content_revision().unwrap(), &vcs, &f.worktree,
-        &Revision(f.commit.clone()), &options(&vcs), &mut |_| {}, None).unwrap();
-    assert!(result.success);
-    assert!(handle.nodes_by_file("edit.rs").unwrap().iter().any(|node| node.name == "edited"));
-    let before_rows = snapshot(&handle);
-    drop(handle);
-    let layer = LayeredStore::open_reader(&existing, f.base_reader()).unwrap();
-    let before_pin = layer.own_metadata(::store::schema::BASE_CONTENT_REVISION_KEY).unwrap();
-    assert!(before_pin.is_some());
-    assert_eq!(layer.own_completion().unwrap(), ::store::IndexCompletion::Complete);
-    drop(layer);
+    write(&f.worktree, "edit.rs", "pub fn newest_edit() {}\n");
     f.base.begin_index_job(2_000).unwrap();
-    let before = std::fs::read(&existing).unwrap();
-    for path in [&existing, &f._tree.root.join("missing.db")] {
-        let answer = catch_up_overlay(path, f.base_reader(), &vcs, &f.worktree,
-            true, &options(&vcs), &mut |_| {}, None);
-        assert!(matches!(answer, Err(OverlayError::BaseMoving)));
-        if path == &existing {
-            assert_eq!(std::fs::read(path).unwrap(), before);
-            let layer = LayeredStore::open_reader(path, f.base_reader()).unwrap();
-            assert_eq!(layer.own_metadata(::store::schema::BASE_CONTENT_REVISION_KEY).unwrap(), before_pin);
-            assert_eq!(layer.own_completion().unwrap(), ::store::IndexCompletion::Complete);
-            assert_eq!(snapshot(&layer.into_store()), before_rows);
-        } else {
-            assert!(!path.exists());
-        }
-    }
-}
-
-#[test]
-fn zit_rebuild_cut_after_clear_leaves_layer_incomplete() {
-    let f = Fixture::new("rebuild-cut-after-clear", true);
-    f.change_worktree();
-    let path = database_path(&f.worktree);
-    let vcs = GitVcs::default();
-    let layer = LayeredStore::create(&path, f.base_reader()).unwrap();
-    let (handle, result) = build_overlay(layer, f.base.content_revision().unwrap(), &vcs, &f.worktree,
-        &Revision(f.commit.clone()), &options(&vcs), &mut |_| {}, None).unwrap();
-    assert!(result.success);
-    drop(handle);
-    let raw = rusqlite::Connection::open(&path).unwrap();
-    raw.execute_batch("CREATE TABLE test_cleared (value INTEGER);
-        CREATE TRIGGER test_after_clear AFTER DELETE ON project_metadata
-        WHEN OLD.key = 'base_content_revision'
-        BEGIN INSERT INTO test_cleared VALUES (1); END;
-        CREATE TRIGGER test_cut_before_build BEFORE INSERT ON project_metadata
-        WHEN NEW.key = 'index_incomplete' AND EXISTS (SELECT 1 FROM test_cleared)
-        BEGIN SELECT RAISE(FAIL, 'cut after clear'); END;").unwrap();
-    raw.execute("DELETE FROM project_metadata WHERE key = 'indexed_dirty_paths'", []).unwrap();
-    drop(raw);
-    let result = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
-        true, &options(&vcs), &mut |_| {}, None);
-    assert!(result.is_err());
-    let raw = rusqlite::Connection::open(&path).unwrap();
-    assert_eq!(raw.query_row("SELECT count(*) FROM test_cleared", [], |row| row.get::<_, i64>(0)).unwrap(), 1);
-    raw.execute("INSERT INTO project_metadata (key, value, updated_at) VALUES ('base_content_revision', ?1, 1000)",
-        [f.base.content_revision().unwrap().to_string()]).unwrap();
-    raw.execute("INSERT INTO project_metadata (key, value, updated_at) VALUES (?1, ?2, 1000)",
-        [::store::schema::BASE_CONTENT_EPOCH_KEY.to_string(),
-            f.base.metadata(::store::schema::CONTENT_EPOCH_KEY).unwrap().unwrap()]).unwrap();
-    drop(raw);
-    let layer = LayeredStore::open_reader(&path, f.base_reader()).unwrap();
-    assert_eq!(layer.own_completion().unwrap(), ::store::IndexCompletion::Incomplete);
-    drop(layer);
-    let raw = rusqlite::Connection::open(&path).unwrap();
-    raw.execute_batch("DROP TRIGGER test_cut_before_build; DROP TRIGGER test_after_clear; DROP TABLE test_cleared;").unwrap();
-    drop(raw);
-    let (handle, result) = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
-        false, &options(&vcs), &mut |_| {}, None).unwrap();
-    assert!(result.unwrap().success);
-    assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
+    let answer = catch_up_overlay(&f._tree.root.join("missing.db"), &|| Ok(f.base_reader()), &vcs, &f.worktree,
+        &options(&vcs), &mut |_| {}, None);
+    assert!(answer.is_ok(), "catch-up must not wait for the base job");
+    let (layer, result) = answer.unwrap();
+    assert!(result.is_some_and(|result| result.success));
+    assert_eq!(layer.nodes_by_name("newest_edit").unwrap().len(), 1);
+    assert_eq!(layer.completion().unwrap(), ::store::IndexCompletion::Incomplete);
 }
 
 #[test]
@@ -379,35 +315,31 @@ macro_rules! base_sync_case {
 base_sync_case!(recorded_revision, true);
 base_sync_case!(no_revision, false);
 
-macro_rules! moving_base_case {
-    ($name:ident, $key:expr, $value:expr) => {
-        mod $name {
-            use super::*;
-            #[test]
-            fn zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base() {
-                let f = Fixture::new(stringify!($name), true);
-                let existing = database_path(&f.worktree);
-                let layer = LayeredStore::create(&existing, f.base_reader()).unwrap();
-                let vcs = GitVcs::default();
-                let (handle, _) = build_overlay(layer, f.base.content_revision().unwrap(), &vcs, &f.worktree,
-                    &Revision(f.commit.clone()), &options(&vcs), &mut |_| {}, None).unwrap();
-                drop(handle);
-                let before = std::fs::read(&existing).unwrap();
-                f.base.set_metadata($key, $value, 1_000).unwrap();
-                let result = catch_up_overlay(&existing, f.base_reader(), &vcs, &f.worktree, false, &options(&vcs), &mut |_| {}, None);
-                assert!(matches!(result, Err(OverlayError::BaseMoving)));
-                assert_eq!(std::fs::read(&existing).unwrap(), before);
-                assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Stale));
-                let missing = f._tree.root.join("missing.db");
-                let result = catch_up_overlay(&missing, f.base_reader(), &vcs, &f.worktree, false, &options(&vcs), &mut |_| {}, None);
-                assert!(matches!(result, Err(OverlayError::BaseMoving)));
-                assert!(!missing.exists());
-            }
-        }
-    };
+#[test]
+fn zit_catch_up_over_a_base_mid_fold_does_not_wait() {
+    let f = Fixture::new("fold-mark-no-wait", true);
+    let vcs = GitVcs::default();
+    f.base.set_metadata(FOLD_IN_KEY, "in-progress", 1_000).unwrap();
+    write(&f.worktree, "edit.rs", "pub fn edited_during_fold() {}\n");
+    let result = catch_up_overlay(&database_path(&f.worktree), &|| Ok(f.base_reader()), &vcs,
+        &f.worktree, &options(&vcs), &mut |_| {}, None);
+    assert!(result.is_ok(), "catch-up must not wait for the base fold");
+    let (layer, result) = result.unwrap();
+    assert!(result.is_some_and(|result| result.success));
+    assert_eq!(layer.nodes_by_name("edited_during_fold").unwrap().len(), 1);
 }
-moving_base_case!(empty_claim, INDEXED_AT_COMMIT_KEY, "");
-moving_base_case!(fold_mark, FOLD_IN_KEY, "in-progress");
+
+#[test]
+fn zit_catch_up_without_a_recorded_base_commit_refuses() {
+    let f = Fixture::new("empty-base-commit", true);
+    let vcs = GitVcs::default();
+    f.base.set_metadata(INDEXED_AT_COMMIT_KEY, "", 1_000).unwrap();
+    let path = database_path(&f.worktree);
+    let result = catch_up_overlay(&path, &|| Ok(f.base_reader()), &vcs, &f.worktree,
+        &options(&vcs), &mut |_| {}, None);
+    assert!(result.is_err());
+    assert!(!path.exists());
+}
 
 macro_rules! cancelled_catch_up_case {
     ($name:ident, $kind:expr) => {
@@ -456,8 +388,8 @@ macro_rules! cancelled_catch_up_case {
                         cancel.store(true, Ordering::SeqCst);
                     }
                 };
-                let (handle, result) = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
-                    $kind == "refresh", &options(&vcs), &mut progress, Some(&cancel)).unwrap();
+                let (handle, result) = catch_up_overlay(&path, &|| Ok(f.base_reader()), &vcs, &f.worktree,
+                    &options(&vcs), &mut progress, Some(&cancel)).unwrap();
                 if $kind == "refresh" {
                     assert!(result.is_none());
                     assert!(!cancel.load(Ordering::SeqCst));
@@ -467,11 +399,20 @@ macro_rules! cancelled_catch_up_case {
                 }
                 assert!(result.unwrap().cancelled);
                 assert!(cancel.load(Ordering::SeqCst));
-                assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Incomplete);
-                assert_eq!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"));
+                if matches!($kind, "stale" | "scope") {
+                    assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
+                    assert_ne!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"));
+                    assert!(!path.with_extension("db.prepare").exists());
+                    if $kind == "scope" {
+                        assert_eq!(handle.metadata(LAYER_SCOPE_DIGEST_KEY).unwrap().as_deref(), Some(""));
+                    }
+                } else {
+                    assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Incomplete);
+                    assert_eq!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"));
+                }
                 drop(handle);
-                let (handle, result) = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
-                    false, &options(&vcs), &mut |_| {}, None).unwrap();
+                let (handle, result) = catch_up_overlay(&path, &|| Ok(f.base_reader()), &vcs, &f.worktree,
+                    &options(&vcs), &mut |_| {}, None).unwrap();
                 assert!(result.unwrap().success);
                 assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
                 assert!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
@@ -552,8 +493,8 @@ fn zit_overlay_unresolved_references_match_a_fresh_index() {
     git(&f.worktree, &["commit", "-q", "-m", "unresolved calls"]);
     let vcs = GitVcs::default();
     let opts = IndexOptions { resolve: true, ..options(&vcs) };
-    let (layer, result) = catch_up_overlay(&database_path(&f.worktree), f.base_reader(), &vcs, &f.worktree,
-        false, &opts, &mut |_| {}, None).unwrap();
+    let (layer, result) = catch_up_overlay(&database_path(&f.worktree), &|| Ok(f.base_reader()), &vcs, &f.worktree,
+        &opts, &mut |_| {}, None).unwrap();
     assert!(result.unwrap().success);
     let full = Store::open_writer(&f._tree.root.join("full.db")).unwrap();
     assert!(index_repo(&f.worktree, &full, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
@@ -589,8 +530,8 @@ fn zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes() {
     write(&f.worktree, "edit.rs", "use crate::keep::keep;\npub fn edited() { keep(); }\n");
     let vcs = GitVcs::default();
     let opts = IndexOptions { resolve: true, ..options(&vcs) };
-    let (layer, result) = catch_up_overlay(&database_path(&f.worktree), f.base_reader(), &vcs, &f.worktree,
-        false, &opts, &mut |_| {}, None).unwrap();
+    let (layer, result) = catch_up_overlay(&database_path(&f.worktree), &|| Ok(f.base_reader()), &vcs, &f.worktree,
+        &opts, &mut |_| {}, None).unwrap();
     assert!(result.unwrap().success);
     let full = Store::open_writer(&f._tree.root.join("full.db")).unwrap();
     assert!(index_repo(&f.worktree, &full, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);

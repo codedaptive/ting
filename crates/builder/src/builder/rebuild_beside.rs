@@ -1,9 +1,8 @@
 use std::io;
 use std::path::Path;
 
-use super::build_beside::build_beside;
 use super::build_failure::BuildFailure;
-use ::index::{discard_project_index, IndexResult};
+use ::index::{build_beside, discard_project_index, IndexResult};
 
 pub(super) fn rebuild_beside<F>(db: &Path, build: F) -> Result<IndexResult, BuildFailure>
 where

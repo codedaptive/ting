@@ -69,16 +69,16 @@ fn zit_layer_has_finished_job_reads_the_layers_own_write_count() {
                 assert!(sync.success, "{name}: {sync:?}");
                 assert_ne!(base.content_revision().unwrap(), revision, "{name}: base did not move");
                 let (_, catch_up) = catch_up_overlay(
-                    &layer_db, Box::new(Store::open_reader(&base_db).unwrap()), &vcs, &worktree,
-                    false, &options(&vcs), &mut |_| {}, None,
+                    &layer_db, &|| Ok(Box::new(Store::open_reader(&base_db).unwrap())), &vcs, &worktree,
+                    &options(&vcs), &mut |_| {}, None,
                 ).unwrap();
                 assert!(catch_up.is_some_and(|r| r.success && !r.cancelled), "{name}");
             }
             if name == "during-full-rebuild" {
                 write(&worktree, ".gitignore", "ignored.rs\n");
                 let (layer, catch_up) = catch_up_overlay(
-                    &layer_db, Box::new(Store::open_reader(&base_db).unwrap()), &vcs, &worktree,
-                    false, &options(&vcs), &mut |_| {}, Some(&cancel),
+                    &layer_db, &|| Ok(Box::new(Store::open_reader(&base_db).unwrap())), &vcs, &worktree,
+                    &options(&vcs), &mut |_| {}, Some(&cancel),
                 ).unwrap();
                 assert!(catch_up.is_some_and(|r| r.cancelled), "{name}: rebuild was not cancelled");
                 assert_eq!(layer.own_metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"), "{name}");

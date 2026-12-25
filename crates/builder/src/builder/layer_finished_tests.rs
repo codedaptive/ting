@@ -10,13 +10,15 @@ mod integration {
     #[test]
     fn layer_finished_requires_a_record_and_database() {
         let state = temp_dir("layer-finished-state");
-        for (name, finished, settled) in [
-            ("no-record", false, false),
-            ("missing", false, false),
-            ("unbuilt", false, false),
-            ("built", true, true),
-            ("marked-after-finish", true, false),
-            ("incomplete-base", true, true),
+        for (name, finished, settled, usable_as_base) in [
+            ("no-record", false, false, false),
+            ("missing", false, false, false),
+            ("unbuilt", false, false, false),
+            ("built", true, true, true),
+            ("marked-after-finish", true, false, true),
+            ("incomplete-base", true, true, true),
+            ("marked", true, false, true),
+            ("marked-no-commit", true, false, false),
         ] {
             let base = indexed_repo("layer-finished-base");
             let writer = Store::open_writer(&database_path(&base)).unwrap();
@@ -33,11 +35,17 @@ mod integration {
             if name != "missing" {
                 let reader = Store::open_reader(&database_path(&base)).unwrap();
                 let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
-                if name != "unbuilt" {
+                if name == "marked-no-commit" {
+                    layer.finish_index_job(&Default::default(), &[], 1).unwrap();
+                } else if name != "unbuilt" {
                     layer.finish_index_job(&Default::default(), &[(::index::INDEXED_AT_COMMIT_KEY, "abc")], 1).unwrap();
                 }
                 if name == "marked-after-finish" {
                     layer.set_metadata(::index::overlay::OVERLAY_BUILD_KEY, "1", 2).unwrap();
+                } else if name.starts_with("marked") {
+                    let handle = layer.into_store();
+                    handle.begin_index_job(2).unwrap();
+                    handle.set_metadata(::index::overlay::OVERLAY_BUILD_KEY, "1", 2).unwrap();
                 }
             }
             if name == "incomplete-base" {
@@ -45,6 +53,7 @@ mod integration {
             }
             assert_eq!(layer_finished(&state, &root, None), finished, "{name}");
             assert_eq!(layer_settled(&state, &root, None), settled, "{name}");
+            assert_eq!(crate::build_finished(&state, &root, None), usable_as_base, "{name}");
         }
     }
 }

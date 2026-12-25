@@ -44,7 +44,6 @@ pub(super) fn open_job(
         end();
         return Ok(());
     };
-    shared.lock().base_moving.remove(&key);
     fail_if_gone(shared, &key, generation, overlay, root).inspect_err(|_| {
         end();
     })?;
@@ -69,10 +68,9 @@ pub(super) fn open_job(
         end();
         return defer();
     }
-    let deferred = || shared.lock().base_moving.contains(&key) || waiting();
     let fail = |message| {
         end();
-        if deferred() {
+        if waiting() {
             defer()
         } else {
             fail_open(shared, &key, generation, overlay, message)
@@ -90,10 +88,10 @@ pub(super) fn open_job(
         early.stop(shared);
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
     };
-    let stopped = || if deferred() { defer() } else { Ok(()) };
+    let stopped = || if waiting() { defer() } else { Ok(()) };
     let early = EarlyWatch::start(shared, &key, generation);
     let opened = match &layer {
-        Some(layer) => layer_catch_up(shared, path, folder, layer, false, cancel, deadline_ms),
+        Some(layer) => layer_catch_up(shared, path, folder, layer, cancel, deadline_ms),
         None => open_index_writer(&db_path, shared.options.timing.store_busy_timeout)
             .map(|store| (store, None))
             .map_err(|e| classify_store_error(&e)),

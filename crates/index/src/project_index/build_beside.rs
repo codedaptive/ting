@@ -7,7 +7,7 @@ use ::search::search::corpus::SearchWriter;
 
 const BESIDE_FOLDER: &str = "rebuild";
 
-pub(super) fn build_beside<T, E, B, F>(db: &Path, build: B, fail: F) -> Result<T, E>
+pub fn build_beside<T, E, B, F>(db: &Path, build: B, fail: F) -> Result<T, E>
 where
     B: FnOnce(&Path) -> Result<T, E>,
     F: Fn(io::Error) -> E,

@@ -4,7 +4,6 @@ use std::sync::atomic::AtomicBool;
 use ::shared::stop_requested;
 
 use super::apply_sparse_rule::apply_sparse_rule;
-use super::base_changed_paths::base_changed_paths;
 use super::disk_content_hash::disk_content_hash;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
@@ -38,6 +37,7 @@ pub(super) fn catch_up_base_moved(
     vcs: &dyn Vcs,
     folder: &Path,
     base: &Revision,
+    mut moved: BTreeSet<String>,
     options: &IndexOptions,
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
@@ -68,7 +68,7 @@ pub(super) fn catch_up_base_moved(
         &held,
         recorded_base,
         recorded_head,
-        &mut |recorded| base_changed_paths(vcs, folder, recorded, base).map_err(OverlayError::Vcs),
+        &mut |_| Ok(std::mem::take(&mut moved)),
         &mut |p| handle.file_by_path(p),
         &mut |p| handle.base_file_hash(p),
         &|p, hash, stat| {

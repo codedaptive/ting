@@ -62,7 +62,6 @@ pub(super) fn sync_job(
                 path,
                 folder,
                 &layer,
-                job.kind != JobKind::CatchUp,
                 flag.as_deref(),
                 deadline_ms,
             )?;

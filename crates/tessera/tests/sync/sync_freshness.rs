@@ -130,8 +130,8 @@ fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
     let worktree = tree.root.join("worktree");
     git(&root, &["worktree", "add", "-q", "--detach", worktree.to_str().unwrap(), "HEAD"]);
     write(&worktree, "a.rs", "pub fn changed_in_worktree() {}\n");
-    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), Box::new(Store::open_reader(&db).unwrap()),
-        &vcs, &worktree, false, &options(&vcs), &mut |_| {}, None).unwrap();
+    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), &|| Ok(Box::new(Store::open_reader(&db).unwrap())),
+        &vcs, &worktree, &options(&vcs), &mut |_| {}, None).unwrap();
     let result = result.unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
     assert!(overlay.nodes_by_file("a.rs").unwrap().iter().any(|node| node.name == "changed_in_worktree"));
@@ -140,8 +140,8 @@ fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
     assert!(overlay.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
     drop(overlay);
     write(&worktree, "a.rs", "pub fn changed_again() {}\n");
-    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), Box::new(Store::open_reader(&db).unwrap()),
-        &vcs, &worktree, true, &options(&vcs), &mut |_| {}, None).unwrap();
+    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), &|| Ok(Box::new(Store::open_reader(&db).unwrap())),
+        &vcs, &worktree, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_none());
     let result = sync_current_overlay(&overlay, &vcs, &worktree, None, &options(&vcs), None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");

@@ -14,29 +14,26 @@ pub(super) fn wait_on_base(
     key: HoldKey,
     base: &HoldKey,
     kind: Option<ProjectKind>,
-    busy: bool,
+    ready: bool,
 ) -> Result<Wait, String> {
-    let underway = base_underway(state, base, kind, busy);
-    if !busy {
-        state.base_moving.remove(&key);
-        if kind.is_none() && !underway {
-            state.base_requests.remove(&key);
-            return Ok(Wait::Ready);
-        }
+    if ready {
+        state.base_requests.remove(&key);
+        return Ok(Wait::Ready);
     }
+    let underway = base_underway(state, base, kind);
     let claimed = state.building.contains(base);
-    if !request_base(&mut state.base_requests, key, base, underway, claimed, busy) {
+    if !request_base(&mut state.base_requests, key, base, underway, claimed) {
         return Ok(Wait::Blocked);
     }
     queue_base(state, base, kind)
 }
 
-fn base_underway(state: &ServiceState, base: &HoldKey, kind: Option<ProjectKind>, busy: bool) -> bool {
+fn base_underway(state: &ServiceState, base: &HoldKey, kind: Option<ProjectKind>) -> bool {
     state.queue.find_queued(|job| {
         if job.root != base.root || job.folder != base.folder {
             return false;
         }
-        busy || job.kind.is_cold() || job.kind == JobKind::Seed
+        kind.is_none() || job.kind.is_cold() || job.kind == JobKind::Seed
             || (job.kind == JobKind::Open
                 && (kind == Some(ProjectKind::Overlay) || state.queue.on_overlay(&job.id)))
     }).is_some()

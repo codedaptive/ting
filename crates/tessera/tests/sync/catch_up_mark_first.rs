@@ -62,7 +62,7 @@ fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
     assert_ne!(old_build.as_deref(), Some("1"));
     raw.execute_batch(trigger).unwrap();
 
-    let result = catch_up_overlay(&layer_db, Box::new(Store::open_reader(&base_db).unwrap()), &vcs, &worktree, false, &options(&vcs), &mut |_| {}, None);
+    let result = catch_up_overlay(&layer_db, &|| Ok(Box::new(Store::open_reader(&base_db).unwrap())), &vcs, &worktree, &options(&vcs), &mut |_| {}, None);
     let error = match result {
         Err(OverlayError::Store(error)) => error,
         Err(error) => panic!("{name}: unexpected error: {error:?}"),

@@ -2,7 +2,6 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use super::build_beside::build_beside;
 use super::job_time_left::job_time_left;
 use super::open_layer_base::open_layer_base;
 use super::service_shared::ServiceShared;
@@ -10,10 +9,10 @@ use crate::folder::index_folder;
 use crate::registry::ProjectLayer;
 use crate::seed::discard_index_files;
 use ::index::overlay::{catch_up_overlay, OverlayError};
-use ::index::{IndexOptions, SyncResult};
+use ::index::{build_beside, IndexOptions, SyncResult};
 use ::shared::git::default_vcs;
 use ::store::location::database_path_in;
-use ::store::{LayeredStore, OverlayBase, Store};
+use ::store::{LayeredStore, Store};
 use ::watch_sync::{classify_store_error, WatchSyncError};
 use ::watcher::project_index::project_scan_config_in;
 
@@ -22,7 +21,6 @@ pub(super) fn layer_catch_up(
     root: &Path,
     folder: Option<&str>,
     layer: &ProjectLayer,
-    refresh: bool,
     cancel: Option<&AtomicBool>,
     deadline_ms: Option<u64>,
 ) -> Result<(Store, Option<SyncResult>), WatchSyncError> {
@@ -31,10 +29,7 @@ pub(super) fn layer_catch_up(
     if !rebuild && Store::open_reader(&db).is_ok() {
         discard_index_files(root, folder).map_err(|error| WatchSyncError::Failed(error.to_string()))?;
     }
-    let open_base = || {
-        open_layer_base(&shared.options.state_dir, Path::new(&layer.base), folder).map_err(|e| classify_store_error(&e))
-    };
-    let base = open_base()?;
+    let open_base = || open_layer_base(&shared.options.state_dir, Path::new(&layer.base), folder);
     let left = deadline_ms.map(|at| move || job_time_left(at, shared.options.clock.now_ms()));
     let options = IndexOptions {
         scan: folder.map(|name| project_scan_config_in(root, name)),
@@ -42,35 +37,30 @@ pub(super) fn layer_catch_up(
         ..IndexOptions::default()
     };
     let vcs = default_vcs();
-    let catch_up = |at: &Path, base: Box<dyn OverlayBase>| {
-        catch_up_overlay(at, base, &vcs, root, refresh, &options, &mut |_| {}, cancel)
-            .map_err(|error| overlay_failure(shared, root, folder, error))
+    let catch_up = |at: &Path| {
+        catch_up_overlay(at, &open_base, &vcs, root, &options, &mut |_| {}, cancel).map_err(|error| overlay_failure(root, error))
     };
     if !rebuild {
-        return catch_up(&db, base);
+        return catch_up(&db);
     }
     let synced = build_beside(
         &db,
         |at| -> Result<Option<SyncResult>, WatchSyncError> {
-            let (store, synced) = catch_up(at, base)?;
+            let (store, synced) = catch_up(at)?;
             store.close().map_err(|e| classify_store_error(&e))?;
             Ok(synced)
         },
         |error| WatchSyncError::Failed(format!("could not rebuild the layer of {} beside it: {error}", root.display())),
     )?;
-    let store = LayeredStore::open(&db, open_base()?).map_err(|e| classify_store_error(&e))?.into_store();
+    let base = open_base().map_err(|e| classify_store_error(&e))?;
+    let store = LayeredStore::open(&db, base).map_err(|e| classify_store_error(&e))?.into_store();
     Ok((store, synced))
 }
 
-fn overlay_failure(shared: &ServiceShared, root: &Path, folder: Option<&str>, error: OverlayError) -> WatchSyncError {
+fn overlay_failure(root: &Path, error: OverlayError) -> WatchSyncError {
     let display = root.display();
     match error {
         OverlayError::Store(e) => classify_store_error(&e),
-        OverlayError::BaseMoving => {
-            let key = super::hold_key::HoldKey::of(root, folder);
-            shared.lock().base_moving.insert(key);
-            WatchSyncError::Failed(format!("the base of {display} is being written; its overlay is not current yet"))
-        }
         OverlayError::NoRevision => {
             WatchSyncError::Failed(format!("the base of {display} records no revision to build its overlay against"))
         }

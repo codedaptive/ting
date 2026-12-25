@@ -8,9 +8,8 @@ pub(super) fn request_base(
     base: &HoldKey,
     underway: bool,
     claimed: bool,
-    writing: bool,
 ) -> bool {
-    if (writing && underway) || (claimed && !underway) {
+    if claimed && !underway {
         return false;
     }
     requests.insert(layer, base.clone()).as_ref() != Some(base) && !underway

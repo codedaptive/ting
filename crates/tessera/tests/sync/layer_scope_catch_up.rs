@@ -40,8 +40,8 @@ impl Fixture {
     }
 
     fn catch_up(&self, vcs: &GitVcs) -> (Store, Option<::index::SyncResult>) {
-        catch_up_overlay(&self.tree.root.join("layer.db"), Box::new(Store::open_reader(self.base.path()).unwrap()),
-            vcs, &self.folder, false, &options(vcs), &mut |_| {}, None).unwrap()
+        catch_up_overlay(&self.tree.root.join("layer.db"), &|| Ok(Box::new(Store::open_reader(self.base.path()).unwrap())),
+            vcs, &self.folder, &options(vcs), &mut |_| {}, None).unwrap()
     }
 }
 
@@ -121,8 +121,8 @@ fn zit_scope_stacked_layer_without_own_digest_rebuilds() {
     let lower_reader = || LayeredStore::open_reader(&lower_db, Box::new(Store::open_reader(f.base.path()).unwrap())).unwrap();
     let layer = LayeredStore::create(&upper_db, Box::new(lower_reader())).unwrap();
     mark_layer_current_without_digest(layer, &pin, &f.folder);
-    let (upper, result) = catch_up_overlay(&upper_db, Box::new(lower_reader()), &vcs, &f.folder,
-        false, &options(&vcs), &mut |_| {}, None).unwrap();
+    let (upper, result) = catch_up_overlay(&upper_db, &|| Ok(Box::new(lower_reader())), &vcs, &f.folder,
+        &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_some_and(|r| r.success), "missing own digest must rebuild the upper layer");
     drop(upper);
     let upper = LayeredStore::open_reader(&upper_db, Box::new(lower_reader())).unwrap();

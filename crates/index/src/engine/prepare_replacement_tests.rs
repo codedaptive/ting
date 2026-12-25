@@ -5,7 +5,8 @@ use super::engine_test_support::{call, hand_store, node};
 use super::layered_test_reader::LayeredTestReader;
 use super::prepare_replacement::prepare_replacement;
 use super::replacement_report::ReplacementReport;
-use ::shared::Node;
+use ::shared::{EdgeKind, Node};
+use ::store::EdgeKey;
 use ::store::IndexRead;
 use crate::FileBundle;
 use crate::FileOutcome;
@@ -29,7 +30,7 @@ fn rit_other_files_edges_follow_their_target_or_become_references_and_the_store_
     let edges = [call("a1", "b-keep", Some("keep")), call("a1", "b-gone", Some("gone"))];
     let (_dir, store) = hand_store("prepare-replacement", &nodes, &edges);
     let mut new = bundle("b.rs", vec![node("b-keep-moved", "b.rs", "keep", 7)]);
-    let report = prepare_replacement(&store, &mut new, &HashSet::new()).unwrap();
+    let (report, _) = prepare_replacement(&store, &mut new, &HashSet::new()).unwrap();
     assert_eq!(report, ReplacementReport { edges_reattached: 1, references_resurrected: 1 });
     assert_eq!(store.nodes_by_file("b.rs").unwrap().len(), 2, "the old rows go with the bundle's write, not here");
     assert_eq!(store.edges_out("a1", &[]).unwrap().len(), 2);
@@ -44,7 +45,7 @@ fn rit_edges_from_a_file_this_sync_rewrites_are_neither_moved_nor_resurrected() 
     let (_dir, store) = hand_store("prepare-replacement-rewritten", &nodes, &edges);
     let mut new = bundle("b.rs", vec![node("b1-moved", "b.rs", "keep", 4)]);
     let rewritten: HashSet<String> = ["b.rs".to_string(), "c.rs".to_string()].into();
-    let report = prepare_replacement(&store, &mut new, &rewritten).unwrap();
+    let (report, _) = prepare_replacement(&store, &mut new, &rewritten).unwrap();
     assert_eq!(report, ReplacementReport { edges_reattached: 1, references_resurrected: 0 });
     assert_eq!(new.edges, [call("a1", "b1-moved", Some("keep"))], "c.rs's old node goes in this sync");
 }
@@ -65,7 +66,7 @@ fn layered_read_prepare_replacement_reattaches_and_resurrects() {
     };
     let reader: &dyn IndexRead = &fake;
     let mut new = bundle("b.rs", vec![node("b-keep-moved", "b.rs", "keep", 7)]);
-    let report = prepare_replacement(reader, &mut new, &HashSet::new()).unwrap();
+    let (report, _) = prepare_replacement(reader, &mut new, &HashSet::new()).unwrap();
     assert_eq!(
         report,
         ReplacementReport {
@@ -83,7 +84,28 @@ fn layered_read_prepare_replacement_reattaches_and_resurrects() {
 fn rit_a_new_file_adds_nothing() {
     let (_dir, store) = hand_store("prepare-replacement-new", &[node("a1", "a.rs", "a", 1)], &[]);
     let mut new = bundle("new.rs", vec![node("n1", "new.rs", "n", 1)]);
-    assert_eq!(prepare_replacement(&store, &mut new, &HashSet::new()).unwrap(), ReplacementReport::default());
+    assert_eq!(prepare_replacement(&store, &mut new, &HashSet::new()).unwrap(), (ReplacementReport::default(), vec![]));
     assert!(new.edges.is_empty() && new.references.is_empty());
     assert_eq!(store.counts().unwrap().nodes, 1);
+}
+
+#[test]
+fn only_incoming_keys_whose_target_id_disappears_are_obsolete() {
+    let reader = LayeredTestReader {
+        nodes: vec![node("a1", "a.rs", "a", 1), node("b1", "b.rs", "b", 1)],
+        edges: vec![call("a1", "b1", Some("b"))],
+        ..Default::default()
+    };
+    let old = EdgeKey {
+        source: "a1".into(),
+        target: "b1".into(),
+        kind: EdgeKind::Calls,
+        line: Some(1),
+        col: Some(0),
+    };
+    for (id, expected) in [("b1", vec![]), ("b2", vec![old])] {
+        let mut new = bundle("b.rs", vec![node(id, "b.rs", "b", 2)]);
+        let (_, keys) = prepare_replacement(&reader, &mut new, &HashSet::new()).unwrap();
+        assert_eq!(keys, expected, "replacement id {id}");
+    }
 }

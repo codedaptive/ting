@@ -5,15 +5,13 @@ mod ask_first_tests;
 mod builder_queue_ask;
 mod builder_queue_order_asked;
 mod builder_queue_stop_asking;
-mod builder_queue_requeue;
-#[cfg(test)]
-mod builder_queue_requeue_tests;
 mod builder_queue_on_overlay;
 mod builder_queue_start_seed;
 #[cfg(test)]
 mod builder_queue_start_seed_tests;
 mod builder_queue_pending_runners;
 mod builder_queue_has_runner;
+mod base_need;
 mod base_unfinished;
 #[cfg(test)]
 mod base_unfinished_tests;
@@ -107,6 +105,7 @@ mod builder_queue_waiting_layers_tests;
 mod builder_queue_lease_checked;
 mod classify_jobs;
 pub(crate) use classify_jobs::classify_jobs;
+pub(crate) use base_need::BaseNeed;
 pub(crate) use base_unfinished::base_unfinished;
 #[cfg(test)]
 mod runner_for_tests;

@@ -6,10 +6,6 @@ mod cold_reservation_book_release_tests;
 mod asked_key;
 #[cfg(test)]
 mod asked_key_tests;
-mod base_moving;
-mod claim_moving;
-#[cfg(test)]
-mod claim_moving_tests;
 mod await_init_under_way;
 mod await_registered_job;
 mod await_job;
@@ -128,8 +124,6 @@ mod deadline_tick;
 #[cfg(test)]
 mod deadline_tick_tests;
 mod deadline_verdict;
-mod finish_action;
-mod finish_route;
 mod job_clock;
 mod job_deadline;
 mod job_deadline_at;
@@ -215,9 +209,6 @@ mod queue_watch_sync;
 mod read_layer_currency;
 mod read_layer_currency_in;
 mod rearm_watch;
-mod build_beside;
-#[cfg(test)]
-mod build_beside_tests;
 mod rebuild_beside;
 #[cfg(test)]
 mod rebuild_beside_tests;
@@ -560,8 +551,6 @@ mod check_deadlines_tests;
 mod cut_short_faults_tests;
 #[cfg(test)]
 mod deadline_verdict_tests;
-#[cfg(test)]
-mod finish_route_tests;
 #[cfg(test)]
 mod job_deadline_tests;
 #[cfg(test)]

@@ -41,7 +41,7 @@ pub(super) fn rebuild_old_index(
     }
     let deadline_ms = job_deadline_at(&shared.lock().job_clocks, id);
     let flag = shared.lock().cancellations.get(id).cloned();
-    let (_store, sync) = layer_catch_up(shared, root, folder, &layer, false, flag.as_deref(), deadline_ms)?;
+    let (_store, sync) = layer_catch_up(shared, root, folder, &layer, flag.as_deref(), deadline_ms)?;
     let Some(mut sync) = sync else {
         return Err(WatchSyncError::Failed(format!("no layer built for {}", root.display())));
     };

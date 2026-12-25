@@ -1,8 +1,6 @@
 use std::path::Path;
 
 use super::catch_up_owed_after::catch_up_owed_after;
-use super::finish_action::FinishRoute;
-use super::finish_route::finish_route;
 use super::hold_key::HoldKey;
 use super::job_outcome::JobOutcome;
 use super::service_state::ServiceState;
@@ -20,18 +18,8 @@ pub(super) fn finish_job(
     let mut notes = Vec::new();
     let key = HoldKey { root: job.root.clone(), folder: job.folder.clone() };
     state.cancellations.remove(&job.id);
-    match finish_route(stopped.is_some(), state.base_moving.contains(&key), job.kind) {
-        FinishRoute::Deadline => {
-            state.base_moving.remove(&key);
-            settle(state, job);
-        }
-        FinishRoute::Requeue => {
-            if let Err(error) = state.queue.requeue(&job.id) {
-                notes.push(format!("builder queue: {error}"));
-            }
-            return notes;
-        }
-        FinishRoute::Settle => {}
+    if stopped.is_some() {
+        settle(state, job);
     }
     let files_written = outcome
         .as_ref()

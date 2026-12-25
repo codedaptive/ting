@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 
+use super::edit_scope::EditScope;
 use super::{
     definition_delta::definition_delta, definition_pairs::definition_pairs,
     delta_opens_synthesis::delta_opens_synthesis, finish_sync::finish_sync,
@@ -121,8 +122,9 @@ pub(super) fn run_sync(
     let rewritten: HashSet<String> = changed.iter().chain(&plan.removed).cloned().collect();
     let sampled: Vec<String> = rewritten.iter().cloned().collect();
     let before = definition_pairs(run.store, &sampled)?;
+    let edits = EditScope::new(run.store, &rewritten)?;
     mark.mark(!plan.removed.is_empty())?;
-    remove_files(run, plan.removed, &rewritten, &mut result, &mut pending)?;
+    remove_files(run, plan.removed, &edits, &mut result, &mut pending)?;
     let frameworks = sync_framework_names(run, scope.scanned, &result.added, !changed.is_empty())?;
     let written = if run.cancelled() {
         Vec::new()
@@ -132,7 +134,7 @@ pub(super) fn run_sync(
         reextract(
             run,
             &changed,
-            &rewritten,
+            &edits,
             &mut result,
             progress,
             names,

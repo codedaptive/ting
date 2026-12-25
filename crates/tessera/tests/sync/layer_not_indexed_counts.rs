@@ -72,20 +72,15 @@ fn zit_layer_cleared_for_a_rebuild_keeps_no_counts_of_its_own() {
 
     write(&f.folder, ".git/info/exclude", "one/\ntwo/\nthree/\n");
     let (layer, result) = catch_up_overlay(&f.tree.root.join("layer.db"),
-        Box::new(Store::open_reader(f.base.path()).unwrap()), &vcs, &f.folder, true,
+        &|| Ok(Box::new(Store::open_reader(f.base.path()).unwrap())), &vcs, &f.folder,
         &options(&vcs), &mut |_| {}, Some(&AtomicBool::new(true))).unwrap();
     assert!(result.is_some_and(|r| r.cancelled));
     let own = LayeredStore::open_reader(&f.tree.root.join("layer.db"),
         Box::new(Store::open_reader(f.base.path()).unwrap())).unwrap();
-    for key in [
-        NOT_INDEXED_PASSED_OVER_KEY,
-        NOT_INDEXED_PASSED_OVER_DATA_KEY,
-        NOT_INDEXED_IGNORED_DATA_KEY,
-        NOT_INDEXED_IGNORED_PATHS_KEY,
-    ] {
-        assert_eq!(own.own_metadata(key).unwrap(), None, "{key}");
+    for (key, expected) in layer_counts.into_iter().chain([(NOT_INDEXED_IGNORED_PATHS_KEY, "9")]) {
+        assert_eq!(own.own_metadata(key).unwrap().as_deref(), Some(expected), "{key}");
+        assert_eq!(layer.metadata(key).unwrap().as_deref(), Some(expected), "{key}");
     }
-    counts(&layer, "1", "1", "1");
 }
 
 #[test]
@@ -119,7 +114,7 @@ fn zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base() {
 
     git(&f.folder, &["sparse-checkout", "set", "inside"]);
     let (layer, result) = catch_up_overlay(&f.tree.root.join("layer.db"),
-        Box::new(Store::open_reader(f.base.path()).unwrap()), &vcs, &f.folder, true,
+        &|| Ok(Box::new(Store::open_reader(f.base.path()).unwrap())), &vcs, &f.folder,
         &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_none());
     let result = sync_current_overlay(&layer, &vcs, &f.folder, None, &options(&vcs), None).unwrap();
@@ -129,7 +124,7 @@ fn zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base() {
     assert_full_counts();
 
     let (layer, result) = catch_up_overlay(&f.tree.root.join("layer.db"),
-        Box::new(Store::open_reader(f.base.path()).unwrap()), &vcs, &f.folder, false,
+        &|| Ok(Box::new(Store::open_reader(f.base.path()).unwrap())), &vcs, &f.folder,
         &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_some_and(|r| r.success));
     counts(&layer, "1", "1", "1");

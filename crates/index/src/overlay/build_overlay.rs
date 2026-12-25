@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
+use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::overlay_error::OverlayError;
 use super::sync_overlay::sync_overlay;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
@@ -30,6 +31,7 @@ pub fn build_overlay(
                 (BASE_CONTENT_REVISION_KEY, pin.to_string().as_str()),
                 (OVERLAY_BUILD_KEY, "1"),
                 (INDEXED_AT_COMMIT_KEY, ""),
+                (LAYER_BASE_COMMIT_KEY, ""),
                 (LAYER_SCOPE_DIGEST_KEY, ""),
                 (SYNTHESIS_PENDING_KEY, "0"),
             ],

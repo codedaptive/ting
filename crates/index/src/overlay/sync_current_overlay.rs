@@ -205,8 +205,7 @@ fn base_revision(handle: &Store) -> Result<Revision, OverlayError> {
         .read_one_state(|_| Ok(()))
         .map_err(OverlayError::Store)?
     {
-        StateRead::Read { states, .. } => states,
-        StateRead::Unsettled { .. } => return Err(OverlayError::BaseMoving),
+        StateRead::Read { states, .. } | StateRead::Unsettled { states } => states,
     };
     states
         .get(1)

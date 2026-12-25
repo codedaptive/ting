@@ -1,13 +1,9 @@
-// codechi:test rit
+// codechi:test zit
 use std::collections::HashSet;
 use std::sync::atomic::AtomicBool;
-use std::time::Instant;
 
-use super::engine_test_support::{call, empty_sync_result, hand_store, node};
-use super::remove_files::remove_files;
-use super::sync_run::SyncRun;
+use ::index::engine::engine_test_support::{call, hand_store, node, remove_for_test};
 use ::store::Store;
-use crate::IndexOptions;
 
 fn store_with_callers(name: &str) -> (::repo_state::git::test_dir::TestDir, Store) {
     let nodes = [node("a1", "a.rs", "a", 1), node("c1", "c.rs", "c", 1), node("b1", "b.rs", "helper", 1)];
@@ -16,14 +12,10 @@ fn store_with_callers(name: &str) -> (::repo_state::git::test_dir::TestDir, Stor
 }
 
 #[test]
-fn rit_a_removed_file_goes_with_its_resurrected_references_and_rewritten_callers_are_left_out() {
+fn zit_a_removed_file_goes_with_its_resurrected_references_and_rewritten_callers_are_left_out() {
     let (dir, store) = store_with_callers("remove-files");
-    let options = IndexOptions::default();
-    let run =
-        SyncRun { root: &dir, store: &store, options: &options, indexed_at: 5, cancel: None, started: Instant::now() };
     let rewritten: HashSet<String> = ["b.rs".to_string(), "c.rs".to_string()].into();
-    let mut result = empty_sync_result(0);
-    remove_files(&run, vec!["b.rs".into()], &rewritten, &mut result, &mut false).unwrap();
+    let result = remove_for_test(&dir, &store, vec!["b.rs".into()], &rewritten, None);
     assert_eq!(result.removed, ["b.rs"]);
     assert_eq!((result.nodes_removed, result.references_resurrected), (1, 1));
     assert!(store.nodes_by_file("b.rs").unwrap().is_empty());
@@ -36,18 +28,18 @@ fn rit_a_removed_file_goes_with_its_resurrected_references_and_rewritten_callers
 #[test]
 fn a_cancelled_run_removes_nothing() {
     let (dir, store) = store_with_callers("remove-files-cancelled");
-    let options = IndexOptions::default();
     let cancel = AtomicBool::new(true);
-    let run = SyncRun {
-        root: &dir,
-        store: &store,
-        options: &options,
-        indexed_at: 5,
-        cancel: Some(&cancel),
-        started: Instant::now(),
-    };
-    let mut result = empty_sync_result(0);
-    remove_files(&run, vec!["b.rs".into()], &HashSet::new(), &mut result, &mut false).unwrap();
+    let result = remove_for_test(&dir, &store, vec!["b.rs".into()], &HashSet::new(), Some(&cancel));
     assert!(result.removed.is_empty());
     assert_eq!(store.nodes_by_file("b.rs").unwrap().len(), 1);
+}
+
+#[test]
+fn zit_removing_one_target_keeps_the_call_to_the_other_file() {
+    let nodes = [node("a1", "a.rs", "a", 1), node("b1", "b.rs", "b", 1), node("c1", "c.rs", "c", 1)];
+    let edges = [call("a1", "b1", Some("b")), call("a1", "c1", Some("c"))];
+    let (dir, store) = hand_store("remove-stable-target", &nodes, &edges);
+    let result = remove_for_test(&dir, &store, vec!["b.rs".into()], &HashSet::new(), None);
+    assert_eq!(store.edges_out("a1", &[]).unwrap(), [call("a1", "c1", Some("c"))]);
+    assert_eq!((result.nodes_removed, result.references_resurrected), (1, 1));
 }

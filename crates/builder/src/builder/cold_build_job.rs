@@ -122,18 +122,6 @@ fn settle_build(
     if end_job_clock(&mut state, id, matches!(outcome, Ok(Ok(_)))) {
         return Ok(());
     }
-    if state.base_moving.contains(&key) {
-        if explicit {
-            state.explicit_builds.insert(key.clone());
-        }
-        if plain {
-            state.plain_cold_builds.insert(key);
-        }
-        if fallback {
-            state.seed_fallbacks.insert(id.to_owned());
-        }
-        return Ok(());
-    }
     let result = finish_build(&mut state, id, key, explicit, outcome);
     drop(state);
     shared.notify();

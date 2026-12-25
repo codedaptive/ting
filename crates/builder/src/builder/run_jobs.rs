@@ -6,7 +6,6 @@ use super::catch_job_panic::catch_job_panic;
 use super::catch_up_layers_after::catch_up_layers_after;
 use super::catch_up_layers_owed::catch_up_layers_owed;
 use super::finish_job::finish_job;
-use super::finish_route::finish_route;
 use super::hold_key::HoldKey;
 use super::job_clock::JobClock;
 use super::job_deadline::job_deadline;
@@ -96,17 +95,12 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         let error = if stopped.is_some() {
             stopped.clone()
         } else {
-            outcome.as_ref().err().and_then(|error| {
-                (!shared.lock().base_moving.contains(&key)).then(|| error.message().to_string())
-            })
+            outcome.as_ref().err().map(|error| error.message().to_string())
         };
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
         let stop = overlay_stop(&shared, &job, stopped.as_deref());
         state = shared.lock();
-        let owed = catch_up_layers_owed(
-            &finish_route(stopped.is_some(), state.base_moving.contains(&key), job.kind),
-            outcome.is_ok(),
-        );
+        let owed = catch_up_layers_owed(stopped.is_some(), outcome.is_ok());
         if let (Some(chain), Some(hold)) = (catch_up_over, state.holds.get_mut(&key)) {
             hold.catch_up_over = chain;
         }
