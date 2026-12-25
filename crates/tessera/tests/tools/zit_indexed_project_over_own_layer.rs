@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use ::builder::{BuilderRequest, BuilderService, BuilderServiceOptions, BuilderTimings, BuilderToServer, SystemClock, UnboundedReservations};
 use ::host_lock::fault_log::{Fault, FaultLog};
 use ::shared::test_support::TempDir;
-use ::store::location::search_index_file_path;
+use ::store::location::{database_path, search_index_file_path};
 use ::store::registry::{Registry, StoreState};
 use ::tool_support::project::open_indexed_project_over_own_layer::open_indexed_project_over_own_layer;
 use ::tool_support::project::with_indexed_project::with_indexed_project;
@@ -81,6 +81,21 @@ impl Service {
     }
 }
 
+impl Service {
+    fn ready(&mut self, root: &Path) {
+        let deadline = Instant::now() + HANG_GUARD;
+        loop {
+            let reply = self.ensure(root);
+            assert_eq!(reply["ok"], true, "{reply}");
+            if reply["result"]["kind"] == "ready" {
+                return;
+            }
+            assert!(Instant::now() < deadline, "{} did not become ready: {reply}", root.display());
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+}
+
 impl Drop for Service {
     fn drop(&mut self) {
         self.service.stop(Duration::from_secs(60));
@@ -102,16 +117,8 @@ fn zit_indexed_project_over_own_layer_answers_across_layers() {
     repo.git(&["-C", child.to_str().unwrap(), "commit", "-q", "-m", "child"]);
     let state = tree.path.join("state");
     let mut service = Service::start(&state, &tree.path);
-    let deadline = Instant::now() + HANG_GUARD;
-    loop {
-        let reply = service.ensure(&child);
-        assert_eq!(reply["ok"], true, "{reply}");
-        if reply["result"]["kind"] == "ready" {
-            break;
-        }
-        assert!(Instant::now() < deadline, "own layer did not become ready: {reply}");
-        std::thread::sleep(Duration::from_millis(50));
-    }
+    service.ready(&repo.root);
+    service.ready(&child);
 
     let record = Registry::open(&state).unwrap().read().unwrap().own_layers.into_iter()
         .find(|layer| layer.key.folder == child.to_str().unwrap()).unwrap();
@@ -119,14 +126,16 @@ fn zit_indexed_project_over_own_layer_answers_across_layers() {
     let generation = record.generations.iter().find(|generation| generation.generation == current).unwrap();
     assert_eq!(generation.state, StoreState::Published);
     let own_file = generation.file.canonicalize().unwrap();
-    let own_search = search_index_file_path(&own_file);
-    assert!(own_search.is_file(), "own search index missing: {}", own_search.display());
+    let bottom_search = search_index_file_path(&database_path(&repo.root.canonicalize().unwrap()));
+    assert!(bottom_search.is_file(), "bottom search index missing: {}", bottom_search.display());
     let own = ::builder::open_own_layer(&state, &child, None).unwrap().unwrap();
-    let handle = open_indexed_project_over_own_layer(&child, own).unwrap();
+    let base = ::builder::open_layer_base(&state, &repo.root, None).unwrap();
+    let handle = open_indexed_project_over_own_layer(&child, own, base).unwrap();
     with_indexed_project(handle.as_ref(), |project| {
-        assert!(!project.has_base());
+        assert!(project.has_base());
         assert_eq!(project.db_path().canonicalize().unwrap(), own_file);
-        assert_eq!(project.search_sidecar_present(), own_search.is_file());
+        assert!(project.search_sidecar_present());
+        assert!(project.search().unwrap().is_some());
         let result = ::tool_nav::handlers::callers::handle_callers::handle_callers(
             project, json!({"symbol": "target", "format": "json"}).as_object().unwrap(), None,
         );

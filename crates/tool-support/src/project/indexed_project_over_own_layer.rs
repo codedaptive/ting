@@ -6,15 +6,17 @@ use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
 use ::search::search::scoring::derive_project_name_tokens;
 use ::shared::git::canonical_path;
-use ::store::LayeredStore;
+use ::store::{IndexLayer, LayeredStore, OverlayBase};
 
 use super::indexed_project::IndexedProject;
 use super::shared_search_pool::shared_search_pool;
 use super::stat_index::stat_index;
 
 impl IndexedProject {
-    pub fn over_own_layer(root: &Path, own: LayeredStore) -> IndexedProject {
+    pub fn over_own_layer(root: &Path, own: LayeredStore, base: Box<dyn OverlayBase>) -> IndexedProject {
         let root = canonical_path(root);
+        let base: Arc<dyn OverlayBase> = Arc::from(base);
+        let search_path = base.layer_id().path().to_path_buf();
         let store = own.into_store();
         let db_path = store.path().to_path_buf();
         let opened_stat = stat_index(&db_path);
@@ -25,11 +27,11 @@ impl IndexedProject {
         };
         IndexedProject {
             root,
-            search: shared_search_pool(&db_path),
-            search_path: db_path.clone(),
+            search: shared_search_pool(&search_path),
+            search_path,
             db_path,
             graph,
-            base: None,
+            base: Some(base),
             layer_ids: Mutex::new(None),
             catalog: Mutex::new(Arc::new(NodeCatalog::default())),
             #[cfg(any(test, feature = "test-support"))]
