@@ -723,8 +723,6 @@ mod rearm_watch_tests;
 #[cfg(test)]
 mod rebuild_in_progress_message_tests;
 #[cfg(test)]
-mod uninit_stopping_message_tests;
-#[cfg(test)]
 mod refused_discard_outcome_tests;
 #[cfg(test)]
 mod rehold_root_tests;

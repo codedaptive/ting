@@ -10,7 +10,7 @@ use super::{ChangesSinceIndexOptions, PendingChangeCounts};
 use ::index::engine::engine_test_support::built;
 
 #[test]
-fn rit_a_fenced_index_is_measured_by_no_reader_until_the_fence_drops() {
+fn zit_a_fenced_index_is_measured_by_no_reader_until_the_fence_drops() {
     let _probe = probe();
     let (project, _writer) = built("fence-index", &[("a.rs", "pub fn a() {}\n")]);
     let _end = EndMeasurements;

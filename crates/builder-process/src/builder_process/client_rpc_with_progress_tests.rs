@@ -170,7 +170,7 @@ fn an_idle_exit_answers_a_waiting_remove_index_with_the_stopping_line_and_never_
     drop(state);
     let caller = shared.clone();
     let remove = |id| BuilderRequest::RemoveIndex { id, root: "/r".into(), folder: None };
-    let rpc = std::thread::spawn(move || client_rpc_with_progress(&caller, remove, None, None));
+    let rpc = std::thread::spawn(move || client_rpc_with_progress(&caller, remove, Some(LIMIT), None));
     let line = original.recv_timeout(LIMIT).unwrap();
     assert_eq!(serde_json::from_slice::<Value>(&line).unwrap(), json!({"op":"removeIndex","id":1,"root":"/r"}));
     let mut state = shared.lock();
