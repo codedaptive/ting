@@ -44,19 +44,26 @@ fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
 }
 
 mod integration {
-    use super::DATABASE_OPEN_ERROR;
     use super::super::serve_engine::serve_engine;
-    use ::builder::registry::{layer_path, pin_project, register_project, ProjectKind, ProjectLayer, RegisterOptions};
+    use ::builder::registry::{pin_project, register_project, RegisterOptions};
     use ::index::{build_project_index, IndexOptions};
     use ::server_core::protocol::ToolRegistry;
-    use ::server_host::builder::{ProjectBuilder, ProjectEnsureOutcome, WatchSyncError};
     use ::shared::test_repo::TempDir;
-    use ::store::location::{database_path, database_path_in};
-    use ::store::{LayeredStore, Store, StoreBatch};
-    use ::tool_support::project::with_indexed_project;
+    use ::store::location::database_path;
     use std::path::{Path, PathBuf};
-    use std::sync::{mpsc, Arc, Mutex};
     use std::time::{Duration, Instant};
+
+    #[test]
+    fn index_reader_does_not_open_during_release_fence() {
+        let root = TempDir::new("serve-engine-reader-fence");
+        let state = TempDir::new("serve-engine-reader-state");
+        let engine = serve_engine(ToolRegistry::new(), None, None, &state.path);
+        assert!(matches!(engine.projects.open_index_reader_in(&root.path, None, |_| ()), Some(Err(_))));
+        let fenced = engine.projects.release_fenced_in(&root.path, None, || {
+            engine.projects.open_index_reader_in(&root.path, None, |_| ())
+        });
+        assert!(fenced.is_none());
+    }
 
     fn indexed(root: &Path) -> PathBuf {
         std::fs::write(root.join("main.ts"), "export function main() { return 1; }\n").unwrap();
@@ -82,93 +89,5 @@ mod integration {
         drop(engine.projects.open(&peer.path).unwrap());
         assert_eq!(engine.projects.close_idle(Instant::now() + idle), [peer_root]);
         assert_eq!(engine.projects.roots(), [pinned_root]);
-    }
-
-    const NAME: &str = ".ccting-x";
-
-    fn register_overlay(state: &Path, top: &Path, base: &Path) {
-        let canonical = |root: &Path| std::fs::canonicalize(root).unwrap().to_string_lossy().into_owned();
-        let record = ProjectLayer { root: canonical(top), kind: ProjectKind::Overlay, base: canonical(base) };
-        let path = layer_path(state, &record.root);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, serde_json::to_string(&record).unwrap()).unwrap();
-    }
-
-    struct BlockingBuilder {
-        wait: Mutex<mpsc::Receiver<()>>,
-        starts: Mutex<Vec<(PathBuf, Option<String>)>>,
-    }
-
-    impl ProjectBuilder for BlockingBuilder {
-        fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
-            let _ = self.wait.lock().unwrap().recv();
-            ProjectEnsureOutcome::default()
-        }
-
-        fn catch_up_start(&self, root: &Path, folder: Option<&str>) -> Option<Result<(), WatchSyncError>> {
-            self.starts.lock().unwrap().push((root.to_path_buf(), folder.map(str::to_owned)));
-            Some(Ok(()))
-        }
-
-        fn release(&self, _: &Path) {}
-
-        fn stop(&self) {}
-    }
-
-    #[test]
-    fn rit_open_starts_stale_overlay_catch_up_without_waiting_for_the_builder() {
-        let state = TempDir::new("serve-engine-state");
-        let top = TempDir::new("serve-engine-top");
-        let base = TempDir::new("serve-engine-base");
-        let root = std::fs::canonicalize(&top.path).unwrap();
-        register_overlay(&state.path, &root, &indexed(&base.path));
-        let (_release, wait) = mpsc::channel();
-        let builder = Arc::new(BlockingBuilder {
-            wait: Mutex::new(wait),
-            starts: Mutex::default(),
-        });
-        let engine = serve_engine(ToolRegistry::new(), None, Some(builder.clone()), &state.path);
-        let (done, opened) = mpsc::channel();
-        let path = root.clone();
-        let opener = std::thread::spawn(move || {
-            let _ = engine.projects.open(&path);
-            let _ = done.send(());
-        });
-        opened.recv_timeout(Duration::from_secs(10)).expect("open blocked on the builder");
-        opener.join().unwrap();
-        assert_eq!(*builder.starts.lock().unwrap(), [(root, None)]);
-    }
-
-    fn layered(state: &Path, top: &Path, base: &Path, base_folder: Option<&str>) {
-        register_overlay(state, top, base);
-        let store = Store::open_writer(&database_path_in(base, base_folder)).unwrap();
-        store.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
-        store.close().unwrap();
-        let reader = Store::open_reader(&database_path_in(base, base_folder)).unwrap();
-        let overlay = LayeredStore::create(&database_path_in(top, Some(NAME)), Box::new(reader)).unwrap();
-        overlay.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
-    }
-
-    #[test]
-    fn rit_open_in_a_named_folder_opens_over_the_base_stack_in_that_folder() {
-        for (base_folder, opens) in [(Some(NAME), true), (None, false)] {
-            let tmp = TempDir::new("serve-engine-layered");
-            let (state, top, base) = (tmp.path.join("state"), tmp.path.join("top"), tmp.path.join("base"));
-            std::fs::create_dir(&top).unwrap();
-            std::fs::create_dir(&base).unwrap();
-            layered(&state, &top, &base, base_folder);
-            let engine = serve_engine(ToolRegistry::new(), None, None, &state);
-            match engine.projects.open_in(&top, Some(NAME)) {
-                Ok(handle) => {
-                    assert!(opens, "{base_folder:?}: opened with the base indexed only in the default folder");
-                    assert_eq!(with_indexed_project(handle.as_ref(), |p| p.has_base()), Some(true), "{base_folder:?}");
-                }
-                Err(refused) => {
-                    assert!(!opens, "{base_folder:?}: {refused}");
-                    assert!(refused.starts_with(DATABASE_OPEN_ERROR), "{refused}");
-                    assert!(refused.contains(&database_path_in(&std::fs::canonicalize(&base).unwrap(), Some(NAME)).display().to_string()), "{refused}");
-                }
-            }
-        }
     }
 }

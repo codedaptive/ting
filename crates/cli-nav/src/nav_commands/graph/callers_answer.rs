@@ -1,7 +1,7 @@
 use super::super::support::{answer_stale_layer, NavArgs};
 use super::{
     callers_cut, graph_json, guidance_answer, not_found_line, print_graph_json, print_graph_text,
-    read_graph_answer, state_member_lines, state_members, suggested_names, unlinked_callers_text,
+    read_graph_answer, state_members, suggested_names, unlinked_callers_text,
     unsettled_answer, write_answer_end, GraphAnswer,
 };
 use ::cli_support::{Answered, Glyphs};
@@ -9,7 +9,8 @@ use ::server_core::projects::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::store::StateRead;
 use ::tool_support::completeness::{
-    callers_completeness, not_found_completeness, stale_files, used_records, Completeness,
+    callers_completeness, not_found_completeness, stale_files, state_end_lines, used_records,
+    Completeness,
 };
 use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
@@ -70,7 +71,7 @@ pub(super) fn callers_answer(
         files.extend(paths);
         return Ok(Answered::from(0));
     }
-    let end = state_member_lines(&Value::Object(members));
+    let end = state_end_lines(&Value::Object(members));
     let unlinked = unlinked_callers_text(project, "callers", &targets, &answer.collected)?;
     let mut body = Vec::new();
     print_graph_text(&answer, glyphs, &mut body).map_err(|error| error.to_string())?;

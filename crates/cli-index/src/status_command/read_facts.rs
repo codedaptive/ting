@@ -2,11 +2,12 @@ use super::open_failure::OpenFailure;
 use super::with_build_facts::with_build_facts;
 use super::with_sidecar_presence::with_sidecar_presence;
 use ::extract_base::EXTRACTION_VERSION;
-use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at_database, REBUILD_LOCK_FILE};
+use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at_database};
+use ::store::location::REBUILD_LOCK_FILE;
 use ::index::read_index_build_facts;
 use std::path::Path;
 use super::status_facts::StatusFacts;
-use ::store::location::{database_path_in, index_dir_in};
+use ::store::location::index_dir_in;
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
 use ::server_core::projects::StatusProject;
 use ::tool_support::completeness::read_one_state_counted;
@@ -29,7 +30,7 @@ pub(super) fn read_facts(
                 project_path,
                 &index_path.join(REBUILD_LOCK_FILE),
                 folder,
-                || read_index_identity_at_database(&database_path_in(project_path, folder)),
+                || read_index_identity_at_database(&project.db_path),
             ),
             current_extraction_version: EXTRACTION_VERSION,
             version: env!("CARGO_PKG_VERSION").to_string(),

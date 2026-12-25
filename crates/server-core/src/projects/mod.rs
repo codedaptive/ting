@@ -1,3 +1,7 @@
+mod built_check;
+mod database_open_error;
+#[cfg(test)]
+mod database_open_error_tests;
 mod fake_project;
 mod index_reader_opener;
 mod fake_project_handle;
@@ -9,7 +13,12 @@ mod open_projects_ask_pin_check;
 mod open_projects_close_all;
 mod open_projects_close_idle;
 mod open_projects_folder_key;
+mod open_projects_held_folders;
 mod open_projects_idle_timeout;
+mod open_projects_index_built_in;
+#[cfg(test)]
+mod open_projects_index_built_in_tests;
+mod open_projects_select_built_root;
 mod open_projects_new;
 mod open_projects_next_due;
 mod open_projects_open;
@@ -33,6 +42,7 @@ mod open_projects_set_pin_check;
 mod open_projects_stamp_of;
 mod open_projects_take_or_open;
 mod open_projects_tell_released;
+mod open_projects_with_built_check;
 mod open_projects_with_index_reader;
 mod open_projects_with_open_hook;
 mod open_projects_with_opener_in;
@@ -60,6 +70,8 @@ pub use status_opener::StatusOpener;
 pub use status_project::StatusProject;
 mod status_open;
 pub mod spawn_idle_closer;
+pub use built_check::BuiltCheck;
+pub use database_open_error::database_open_error;
 pub use fake_project::FakeProject;
 pub use index_reader_opener::IndexReaderOpener;
 pub use open_fake_project::open_fake_project;
@@ -95,6 +107,8 @@ mod open_projects_close_all_tests;
 mod open_projects_close_idle_tests;
 #[cfg(test)]
 mod open_projects_folder_key_tests;
+#[cfg(test)]
+mod open_projects_held_folders_tests;
 #[cfg(test)]
 mod open_projects_idle_timeout_tests;
 #[cfg(test)]
@@ -141,3 +155,5 @@ mod project_opener_in_tests;
 mod project_table_tests;
 #[cfg(test)]
 mod spawn_idle_closer_tests;
+#[cfg(test)]
+mod open_projects_select_built_root_tests;

@@ -34,24 +34,25 @@ pub(super) const HANDLER_TEXT: &str = "the handler ran";
 
 #[cfg(test)]
 pub(super) fn none() -> ProjectEnsureOutcome {
-    ProjectEnsureOutcome::None {
-        worktree: None,
-        unbuilt: None,
-    }
+    ProjectEnsureOutcome::None { unbuilt: None }
 }
 
 #[cfg(test)]
 pub(super) fn marker(root: &Path) {
-    let path = database_path(root);
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    ::store::Store::open_writer(&path).unwrap().close().unwrap();
+    finished_index(&database_path(root));
 }
 
 #[cfg(test)]
 pub(super) fn marker_in(root: &Path, folder: &str) {
-    let path = ::store::location::database_path_in(root, Some(folder));
+    finished_index(&::store::location::database_path_in(root, Some(folder)));
+}
+
+#[cfg(test)]
+fn finished_index(path: &Path) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    ::store::Store::open_writer(&path).unwrap().close().unwrap();
+    let store = ::store::Store::open_writer(path).unwrap();
+    store.finish_index_job(&::store::StoreBatch::default(), &[], 0).unwrap();
+    store.close().unwrap();
 }
 
 #[cfg(test)]
@@ -190,19 +191,6 @@ pub fn building_text(root: &Path) -> String {
          (Read/Grep/Glob) for this codebase meanwhile, and retry Ting here later; a large \
          repository takes minutes to build.",
         root.display()
-    )
-}
-
-pub fn worktree_text(path: &Path, worktree: &Path) -> String {
-    format!(
-        "The project at {} isn't indexed with Ting yet: it is in the git worktree ({}), \
-         which has no index of its own, and Ting could not give it one (the copy from another worktree of its \
-         repository failed, the build failed, or automatic indexing is off), so Ting cannot query it \
-         now. Use your built-in tools (Read/Grep/Glob) for that codebase \
-         meanwhile. The next Ting call here tries again where it can: a failed copy is retried on the \
-         next call. If it keeps failing, the user can run '{PROGRAM_NAME} init' in a \
-         worktree of this repository to index it by hand.",
-        path.display(), worktree.display()
     )
 }
 

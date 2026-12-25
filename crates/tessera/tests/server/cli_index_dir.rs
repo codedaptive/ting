@@ -8,13 +8,14 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path_in};
-use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ::host_lock::writer::WriterAcquire;
+use ::store::location::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::{build_project_index, IndexOptions};
 use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use serde_json::{json, Value};
 
 use crate::cli_server::Server;
-use crate::fixture::{git, init_repo, TempDir};
+use crate::fixture::{init_repo, TempDir};
 use crate::process_slot::process_slot;
 
 /// How long `cli_builder_folder_case` polls for the builder's lock or answer before it fails the test. It only stops a
@@ -340,31 +341,6 @@ cli_folder_cases!(cli_builder_folder_case;
     zit_cli_folder_b1b_tool_ensure => ("tool_ensure"),
     zit_cli_folder_b1b_tool_fresh_sync => ("tool_fresh_sync"),
 );
-
-#[test]
-fn zit_cli_folder_b1b_seed() {
-    let _slot = process_slot(false);
-    assert!(std::env::var_os("CCTING_DIR").is_none());
-    let temp = TempDir::new("cli-folder-seed");
-    let root = init_repo(&temp.path.join("repo"));
-    std::fs::write(root.join(".gitignore"), ".custom/\n").unwrap();
-    build(&root);
-    std::fs::rename(root.join(DEFAULT_INDEX_DIR), root.join(".custom")).unwrap();
-    git(&root, &["worktree", "add", "-q", "--detach", "../target"]);
-    let target = temp.path.join("target");
-    assert!(!target.join(".custom").exists());
-    assert!(!target.join(DEFAULT_INDEX_DIR).exists());
-    let fixture = Fixture { temp, root, locks: Vec::new() };
-    let server = fixture.start();
-    let output = server.command(&fixture.root).env("CCTING_DIR", ".custom")
-        .args(["project", "seed", target.to_str().unwrap()]).output().unwrap();
-    let stdout = String::from_utf8(output.stdout).unwrap();
-    let stderr = String::from_utf8(output.stderr).unwrap();
-    assert_eq!(output.status.code(), Some(0), "stdout: {stdout}; stderr: {stderr}");
-    assert!(stdout.contains(&format!("Seeded {}", target.display())), "{stdout}");
-    assert!(target.join(".custom").join(database_path(&target).file_name().unwrap()).is_file());
-    assert!(!target.join(DEFAULT_INDEX_DIR).exists());
-}
 
 #[test]
 fn zit_cli_folder_b1b_quiet_sync_no_daemon_notice() {

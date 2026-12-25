@@ -6,7 +6,7 @@ use super::context_args::ContextArgs;
 use super::context_asks_for_json::context_asks_for_json;
 use super::parse_context_command::{parse_context_command, FAILURE};
 use crate::nav_commands::support::{nav_error, warn_rebuild_in_progress};
-use ::cli_support::{write_partial_index_sign, GlyphChoice, Glyphs, ASCII_GLYPHS};
+use ::cli_support::{write_signed_answer, GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use ::store::StateRead;
@@ -74,10 +74,6 @@ fn print_context(
         }
         StateRead::Unsettled { states } => StateRead::Unsettled { states },
     };
-    let answer = context_answer(&read, parsed.json, waiting)?;
-    out.write_all(answer.as_bytes()).map_err(|error| error.to_string())?;
-    if !is_partial_index(project) {
-        return Ok(());
-    }
-    write_partial_index_sign(&answer, parsed.json, out, err).map_err(|error| error.to_string())
+    write_signed_answer(&context_answer(&read, parsed.json, waiting)?, is_partial_index(project), parsed.json, out, err)
+        .map_err(|error| error.to_string())
 }

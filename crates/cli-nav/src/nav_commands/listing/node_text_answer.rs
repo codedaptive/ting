@@ -1,6 +1,6 @@
 use super::super::support::{nav_error, not_initialized_text, warn_rebuild_in_progress, NavArgs};
 use super::{node_args, node_offset, node_wire_offset};
-use ::cli_support::{ask_server_tool, write_lineage_guidance, write_partial_index_sign, CalledTool, ControlFailure, Glyphs};
+use ::cli_support::{ask_server_tool, write_lineage_guidance, write_signed_answer, CalledTool, ControlFailure, Glyphs};
 use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 use std::path::Path;
@@ -32,10 +32,7 @@ pub(crate) fn node_text_answer(
         None => format!("{first}\n"),
     };
     let signed = !reply.is_error && reply.content.iter().skip(1).any(|item| item.text == PARTIAL_INDEX_SIGN);
-    let written = out.write_all(text.as_bytes()).and_then(|()| {
-        if signed { write_partial_index_sign(&text, false, out, err) } else { Ok(()) }
-    });
-    match written {
+    match write_signed_answer(&text, signed, false, out, err) {
         Ok(()) => i32::from(reply.is_error),
         Err(error) => nav_error(glyphs, err, &format!("Node lookup failed: {error}")),
     }

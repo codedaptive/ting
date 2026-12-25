@@ -1,17 +1,14 @@
 //! CLI query output, without relevance scores, ending with the index state it was read from (SPEC-ting-server
 //! rule 53).
 
-use super::super::graph::{state_member_lines, write_answer_end};
+use super::super::graph::write_answer_end;
 use super::super::support::js_number_text;
 use ::cli_support::Glyphs;
 use ::search::search::rank::SearchResult;
+use ::tool_support::completeness::state_end_lines;
 use serde_json::{Map, Value};
 use std::io::{self, Write};
 
-/// Paints the fork's text spans (`codegraph.ts:1541-1564` at `4fdda779`): the results, or the no-results info line,
-/// and when `cut_at` is set the truncation line naming that limit; then one blank line and the lines of the state
-/// `members` (`state_member_lines`): the completeness line when they hold one, a `Stale: <path>` line per stale file,
-/// and the `Index:` lines.
 pub(crate) fn print_query_text(
     search: &str,
     results: &[SearchResult],
@@ -22,7 +19,7 @@ pub(crate) fn print_query_text(
 ) -> io::Result<()> {
     let mut body = Vec::new();
     write_results(search, results, cut_at, glyphs, &mut body)?;
-    write_answer_end(&String::from_utf8_lossy(&body), &state_member_lines(&Value::Object(members)), out)
+    write_answer_end(&String::from_utf8_lossy(&body), &state_end_lines(&Value::Object(members)), out)
 }
 
 /// The fork's answer: the results or the no-results line, then the truncation line.

@@ -95,3 +95,43 @@ fn zut_impact_answer() {
     assert_eq!(kinds, expected_kinds);
     assert_eq!((&value["indexState"][0]["revision"], &value["indexState"][0]["writes"]), (&Value::Null, &json!(state.writes)));
 }
+
+mod integration {
+    use super::*;
+    use ::tool_nav::handlers::impact::handle_impact;
+    use ::tool_support::completeness::state_end_lines;
+    use serde_json::Map;
+
+    fn project() -> TestProject {
+        let node = |id: &str, name: &str, path: &str| -> Node {
+            serde_json::from_value(json!({
+                "id": id, "kind": "function", "name": name, "qualifiedName": name, "filePath": path,
+                "language": "typescript", "startLine": 1, "endLine": 2, "startColumn": 0, "endColumn": 0, "updatedAt": 0,
+            }))
+            .unwrap()
+        };
+        let edge: Edge = serde_json::from_value(json!({"source": "c", "target": "p", "kind": "calls"})).unwrap();
+        TestProject::with_rows("nav-impact-state", &[node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")], &[edge], &[], true)
+    }
+
+    #[test]
+    fn zit_state_end_lines_end_the_tools_text_answer() {
+        let p = project();
+        let project = p.open();
+        for symbol in ["parseToken", "zzzq"] {
+            let args = |format: Option<&str>| -> Map<String, Value> {
+                let mut args = Map::new();
+                args.insert("symbol".into(), json!(symbol));
+                if let Some(format) = format {
+                    args.insert("format".into(), json!(format));
+                }
+                args
+            };
+            let value: Value = serde_json::from_str(&handle_impact(&project, &args(Some("json")), None).content[0].text).unwrap();
+            let text = handle_impact(&project, &args(None), None).content[0].text.clone();
+            let lines = state_end_lines(&value);
+            assert!(format!("{text}\n").ends_with(&format!("\n\n{lines}")), "{symbol}: {text:?} does not end with {lines:?}");
+        }
+        project.close().unwrap();
+    }
+}

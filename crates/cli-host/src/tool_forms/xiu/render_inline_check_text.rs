@@ -3,29 +3,24 @@
 
 use super::answer_word::answer_word;
 use super::lookup_miss_text::lookup_miss_text;
+use super::merge_stale_files::merge_stale_files;
 use super::xiu_files_text::xiu_files_text;
-use super::xiu_state_lines::xiu_state_lines;
+use ::tool_support::completeness::state_end_lines;
 use serde_json::Value;
 
-/// The answer's lines, then `xiu_state_lines`. A `candidates` list is `lookup_miss_text`'s lines. An `unsupported`
-/// answer is its words, after `<id>` when it has one (spec rule 57: an unsupported language has none); a stale
-/// target is `<id>`, `<file>` and `hash <hash>` (`none` when null), its file a `Stale:` line. Otherwise `<id>` then
-/// the verdict (`verdict_text`), then `Call sites:` and `  <file>:<line>:<col>-<end_col>` per call site,
-/// `  side effects` added when it has them and `  unverified` when its `verified` is false, or
-/// `No call sites found in the index` in their place when there are none; then `xiu_files_text`'s block, whose stale
-/// files are `Stale:` lines.
 pub(crate) fn render_inline_check_text(answer: &Value) -> String {
     if let Some((text, stale)) = lookup_miss_text(answer) {
-        return text + &xiu_state_lines(&stale, answer);
+        return text + &state_end_lines(&merge_stale_files(&stale, answer));
     }
     let (id, file) = (answer_word(answer, "id"), answer_word(answer, "file"));
     if let Some(words) = answer["unsupported"].as_str() {
         let id_line = if id.is_empty() { String::new() } else { format!("{id}\n") };
-        return id_line + words + "\n" + &xiu_state_lines(&[], answer);
+        return id_line + words + "\n" + &state_end_lines(answer);
     }
     if answer["stale"] == true {
         let hash = answer["hash"].as_str().unwrap_or("none");
-        return format!("{id}\n{file}\nhash {hash}\n") + &xiu_state_lines(&[file.to_string()], answer);
+        return format!("{id}\n{file}\nhash {hash}\n")
+            + &state_end_lines(&merge_stale_files(&[file.to_string()], answer));
     }
     let mut text = format!("{id}\n{}", verdict_text(answer));
     let sites = answer["call_sites"].as_array().map_or(&[][..], Vec::as_slice);
@@ -42,7 +37,7 @@ pub(crate) fn render_inline_check_text(answer: &Value) -> String {
         );
     }
     let (files, stale) = xiu_files_text(answer);
-    text + &files + &xiu_state_lines(&stale, answer)
+    text + &files + &state_end_lines(&merge_stale_files(&stale, answer))
 }
 
 /// `inlinable`, `body: <body>`, `params:` and `  <name>  <text>` per parameter (`(pattern)` for a null name) when

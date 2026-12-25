@@ -1,5 +1,7 @@
 use super::{CliCommandAnswer, CliCommandCall, CliCommandRequest};
+use crate::projects::OpenProjects;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 pub trait CliCommand: Send + Sync {
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer;
@@ -32,7 +34,7 @@ pub trait CliCommand: Send + Sync {
         false
     }
 
-    fn own_index_root(&self, _request: &CliCommandRequest) -> Option<PathBuf> {
+    fn own_index_root(&self, _request: &CliCommandRequest, _projects: &Arc<OpenProjects>) -> Option<PathBuf> {
         None
     }
 }

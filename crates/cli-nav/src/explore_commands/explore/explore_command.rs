@@ -1,6 +1,6 @@
 use super::explore_handler_args::explore_handler_args;
 use crate::nav_commands::support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
-use ::cli_support::{ask_server_tool, write_lineage_guidance, CalledTool};
+use ::cli_support::{ask_server_tool, write_lineage_guidance, write_signed_answer, CalledTool};
 use ::cli_support::ControlFailure;
 use ::cli_support::Glyphs;
 use ::shared::git::resolve_path;
@@ -77,16 +77,9 @@ pub fn explore_command(
     if let Err(error) = warn_rebuild_in_progress(rebuild_in_progress, glyphs, err) {
         return nav_error(glyphs, err, &format!("{FAILURE}: {error}"));
     }
-    let sign = if !answer.is_error && answer.content.iter().skip(1).any(|item| item.text == PARTIAL_INDEX_SIGN) {
-        format!("\n\n{PARTIAL_INDEX_SIGN}")
-    } else {
-        String::new()
-    };
-    match writeln!(
-        out,
-        "{}{sign}",
-        answer.content.first().map_or("", |item| item.text.as_str())
-    ) {
+    let signed = !answer.is_error && answer.content.iter().skip(1).any(|item| item.text == PARTIAL_INDEX_SIGN);
+    let text = format!("{}\n", answer.content.first().map_or("", |item| item.text.as_str()));
+    match write_signed_answer(&text, signed, false, out, err) {
         Ok(()) => i32::from(answer.is_error),
         Err(error) => nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
     }

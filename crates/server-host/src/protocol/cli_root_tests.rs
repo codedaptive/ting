@@ -1,32 +1,8 @@
 // codechi:test zit
 use super::cli_root::CliRoot;
-use crate::engine::engine_ensure_start_tests::Probe;
-use crate::engine::engine_registered_overlay_open_tests::overlay;
-use ::shared::test_repo::TempDir;
-
-#[test]
-fn zut_pick_returns_building_while_the_registered_overlay_ensure_blocks() {
-    for finished in [None, Some(false)] {
-        let tmp = TempDir::new("cli-root-overlay");
-        let root = tmp.path.canonicalize().unwrap();
-        let state = root.join("state");
-        let folder = Some(".named");
-        let base = root.join("base");
-        let path = store::location::database_path_in(&base, folder);
-        let store = store::Store::open_writer(&path).unwrap();
-        store.finish_index_job(&store::StoreBatch::default(), &[], 0).unwrap();
-        store.close().unwrap();
-        overlay(&state, &root, &base, folder, finished);
-        let probe = Probe::new(Some(state));
-        let start = root.clone();
-        let picked = probe.prompt(move |engine| CliRoot::pick(engine, &start, false, folder));
-        assert!(matches!(picked, CliRoot::Building(path) if path == root));
-        probe.expect(&root, &root, folder);
-    }
-}
-
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
+use ::shared::test_repo::TempDir;
 use server_core::projects::{OpenProjects, open_fake_project};
 use server_core::protocol::{QueuePlace, ToolRegistry};
 use std::path::Path;
@@ -42,10 +18,33 @@ fn status_picks_a_fenced_root_after_its_index_disappears() {
     });
 }
 
+#[test]
+fn pick_answers_a_root_the_projects_call_built_without_a_ccting_db() {
+    let tmp = TempDir::new("cli-root-built-check");
+    let below = tmp.join("src/app");
+    std::fs::create_dir_all(&below).unwrap();
+    let root = tmp.path.clone();
+    let projects = OpenProjects::new(open_fake_project(), None)
+        .with_built_check(Arc::new(move |dir: &Path, _: Option<&str>| dir == root));
+    let engine = Engine::new(ToolRegistry::new(), projects);
+    for (case, start, exact, ready) in [
+        ("the root itself", &tmp.path, true, true),
+        ("a folder below it", &below, false, true),
+        ("a folder below it, exact", &below, true, false),
+    ] {
+        match CliRoot::pick(&engine, start, exact, None) {
+            CliRoot::Ready(root) => assert!(ready && root == tmp.path, "{case}: {}", root.display()),
+            CliRoot::Missing => assert!(!ready, "{case}: missed the root"),
+            CliRoot::Building(_) | CliRoot::OverCeiling(..) => panic!("{case}"),
+        }
+    }
+}
+
 struct Place {
     place: Option<QueuePlace>,
     finished: bool,
     ask: std::sync::OnceLock<bool>,
+    ensures: std::sync::Mutex<Vec<(std::path::PathBuf, std::path::PathBuf)>>,
 }
 
 impl ProjectBuilder for Place {
@@ -55,20 +54,26 @@ impl ProjectBuilder for Place {
         assert!(!self.finished, "queried the queue for a finished index");
         self.place.clone()
     }
+    fn ensure_in(&self, project_path: &Path, anchor_root: &Path, folder: Option<&str>) -> ProjectEnsureOutcome {
+        assert_eq!(folder, Some(".named"));
+        self.ensures.lock().unwrap().push((project_path.into(), anchor_root.into()));
+        ProjectEnsureOutcome::Building { root: project_path.into() }
+    }
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { panic!("unexpected ensure") }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
 }
 
 #[test]
-fn base_first_build_requires_a_zero_count_and_an_active_job() {
+fn base_unfinished_index_reads_the_queue_then_ensures() {
     use QueuePlace::*;
-    for (finished, place, building) in [
-        (false, Some(Queued { jobs_ahead: 0, cold_builds_ahead: 0 }), true),
-        (false, Some(Running), true),
-        (false, Some(NotQueued), false),
-        (false, None, false),
-        (true, Some(Running), false),
+    for (case, finished, command, place, building, ask, ensured) in [
+        ("queued", false, true, Some(Queued { jobs_ahead: 0, cold_builds_ahead: 0 }), true, Some(true), false),
+        ("running", false, true, Some(Running), true, Some(true), false),
+        ("not queued", false, true, Some(NotQueued), true, Some(true), true),
+        ("no queue answer", false, true, None, true, Some(true), true),
+        ("finished", true, true, Some(Running), false, None, false),
+        ("status", false, false, Some(NotQueued), true, None, false),
     ] {
         let tmp = TempDir::new("cli-root-base");
         let folder = Some(".named");
@@ -78,19 +83,23 @@ fn base_first_build_requires_a_zero_count_and_an_active_job() {
             store.finish_index_job(&store::StoreBatch::default(), &[], 0).unwrap();
         }
         store.close().unwrap();
-        let builder = Arc::new(Place { place, finished, ask: Default::default() });
+        let builder = Arc::new(Place { place, finished, ask: Default::default(), ensures: Default::default() });
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(builder.clone());
-        match CliRoot::pick(&engine, &tmp.path, true, folder) {
-            CliRoot::Building(_) => assert!(building),
-            CliRoot::Ready(_) => assert!(!building),
-            CliRoot::Updating(_) => panic!("plain index classified as an overlay"),
-            CliRoot::OverCeiling(..) => panic!("no lineage check given"),
-            CliRoot::Missing => panic!("missed the index"),
+        let picked = if command {
+            CliRoot::pick(&engine, &tmp.path, true, folder)
+        } else {
+            CliRoot::pick_without_builder(&engine, &tmp.path, true, folder)
+        };
+        match picked {
+            CliRoot::Building(_) => assert!(building, "{case}"),
+            CliRoot::Ready(_) => assert!(!building, "{case}"),
+            CliRoot::OverCeiling(..) => panic!("{case}: no lineage check given"),
+            CliRoot::Missing => panic!("{case}: missed the index"),
         }
-        if !finished {
-            assert_eq!(builder.ask.get(), Some(&true));
-        }
+        assert_eq!(builder.ask.get().copied(), ask, "{case}");
+        let ensures = if ensured { vec![(tmp.path.clone(), tmp.path.clone())] } else { vec![] };
+        assert_eq!(*builder.ensures.lock().unwrap(), ensures, "{case}");
     }
 }
 
@@ -107,15 +116,15 @@ impl ProjectBuilder for Running {
 }
 
 #[test]
-fn disk_root_reads_the_server_folder_index_when_the_request_names_none() {
-    for (server_folder, building) in [(Some(".srv"), true), (None, false)] {
+fn disk_root_reads_the_default_folder_and_never_another_when_the_request_names_none() {
+    for (written, building) in [(Some(".srv"), false), (None, true)] {
         let tmp = TempDir::new("cli-root-server-folder");
-        let path = store::location::database_path_in(&tmp.path, Some(".srv"));
+        let path = store::location::database_path_in(&tmp.path, written);
         store::Store::open_writer(&path).unwrap().close().unwrap();
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(Arc::new(Running));
-        let picked = CliRoot::disk_root(&engine, tmp.path.clone(), None, true, server_folder);
-        assert_eq!(matches!(picked, CliRoot::Building(_)), building, "{server_folder:?}");
+        let picked = CliRoot::disk_root(&engine, tmp.path.clone(), None, true);
+        assert_eq!(matches!(picked, CliRoot::Building(_)), building, "{written:?}");
     }
 }
 

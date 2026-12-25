@@ -38,10 +38,8 @@ impl Session {
                 .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
         };
         let picked = CliRoot::pick(&self.engine, start, false, folder);
-        let timeout = params.and_then(|p| p.get("env")?.get("CCTING_FRESH_TIMEOUT_MS")?.as_str());
-        let index_root = match picked.after_wait(&self.engine, folder, timeout) {
+        let index_root = match picked {
             CliRoot::Ready(root) => root,
-            CliRoot::Updating(root) => return updating(&root, readiness),
             CliRoot::Building(root) => {
                 *readiness = CallReadiness::Building(root.clone());
                 return first_build_result(&root, building_queue_place(&self.engine, &root, folder));
@@ -81,7 +79,9 @@ impl Session {
         }
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));
-            object.insert("rebuildInProgress".into(), json!(rebuild_over_finished_index(&index_root, folder)));
+            let rebuilding =
+                rebuild_over_finished_index(&index_root, folder, || self.engine.projects.index_built_in(&index_root, folder));
+            object.insert("rebuildInProgress".into(), json!(rebuilding));
         }
         Ok(result)
     }

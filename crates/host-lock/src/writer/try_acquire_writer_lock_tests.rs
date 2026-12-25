@@ -1,7 +1,8 @@
 // codechi:test rit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
-use super::{try_acquire_writer_lock, WriterAcquire, WriterLockInfo, WRITER_LOCK_FILE};
+use super::{try_acquire_writer_lock, WriterAcquire, WriterLockInfo};
+use ::store::location::WRITER_LOCK_FILE;
 use ::shared::test_pids::dead_pid;
 
 #[test]

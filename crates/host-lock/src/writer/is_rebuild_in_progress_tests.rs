@@ -1,7 +1,8 @@
 // codechi:test rit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
-use super::{is_rebuild_in_progress, try_acquire_writer_lock, REBUILD_LOCK_FILE};
+use super::{is_rebuild_in_progress, try_acquire_writer_lock};
+use ::store::location::REBUILD_LOCK_FILE;
 use ::shared::test_pids::dead_pid;
 
 #[test]

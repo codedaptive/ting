@@ -93,11 +93,11 @@ fn status_deadline_fence_and_late_open() {
 #[test]
 fn status_deadline_reports_available_metadata_when_open_is_late() {
     for (available, built, stacked) in [(true, false, false), (false, false, false), (true, true, true)] {
-        check_late_open(std::path::Path::new("/repo"), None, available, built, stacked);
+        check_late_open(available, built, stacked);
     }
 }
 
-fn check_late_open(root: &std::path::Path, state_dir: Option<&std::path::Path>, available: bool, built: bool, stacked: bool) {
+fn check_late_open(available: bool, built: bool, stacked: bool) {
     use super::status_metadata_read::StatusMetadataRead;
     use cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
     use index::{IndexBuildFacts, IndexState};
@@ -144,12 +144,10 @@ fn check_late_open(root: &std::path::Path, state_dir: Option<&std::path::Path>, 
         let start = Instant::now();
         let clock = FakeClock(start + Duration::from_millis(300), Mutex::new(finished));
         let call = CliCommandCall {
-            request: &request, index_root: root.into(), projects: Arc::new(projects),
+            request: &request, index_root: "/repo".into(), projects: Arc::new(projects),
             layer_state: built.then_some(server_core::protocol::LayerState::Built),
             queue_place: None, rebuild_in_progress: false, fresh_sync: None,
-            savings: state_dir.map(|dir| server_core::savings::HostSavings {
-                state_dir: Some(dir.into()), session: String::new(), line: false, memory: Default::default(),
-            }),
+            savings: None,
             deadline: Deadline::since(Arc::new(clock), start, Duration::from_millis(250)), not_read_in_time: vec![],
         };
         let facts = available.then(|| IndexBuildFacts {
@@ -210,18 +208,6 @@ mod integration {
     use store::location::{database_path, database_path_in};
     use store::Store;
     use tool_support::project::{open_indexed_project, open_indexed_project_in};
-
-    #[test]
-    fn status_deadline_recognizes_a_registered_overlay_without_builder_state() {
-        use ::builder::registry::{register_project, ProjectKind, RegisterOptions};
-        let state = TempDir::new("status-state");
-        let project = TempDir::new("status-overlay");
-        let root = project.path.canonicalize().unwrap();
-        register_project(&state.path, &root, &RegisterOptions {
-            kind: Some(ProjectKind::Overlay), base: Some("/base".into()), ..Default::default()
-        }).unwrap();
-        super::check_late_open(&root, Some(&state.path), true, false, true);
-    }
 
     #[test]
     fn status_opens_a_plain_index_and_reports_a_missing_one() {

@@ -16,6 +16,7 @@ fn answer_stale_grep_keeps_guidance_separate_from_errors() {
                 recorded_revision: Some(revision.into()),
                 writes,
                 completion: IndexCompletion::Complete,
+                origin: None,
             })
             .collect()
     };

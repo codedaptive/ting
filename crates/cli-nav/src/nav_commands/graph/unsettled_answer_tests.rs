@@ -11,6 +11,7 @@ fn zut_unsettled_answer() {
             recorded_revision: Some("abc".into()),
             writes: 3,
             completion,
+            origin: None,
         }]
     };
     let detail = "cut short by the index changing during all 3 reads";

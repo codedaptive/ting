@@ -4,13 +4,13 @@ use super::project_args::ProjectArgs;
 use ::shared::PROGRAM_NAME;
 
 fn project_help_text() -> String {
-    format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects Ting manages\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]               List registered projects\n  seed <path>                  Give a worktree an index now, copied from its\n                               nearest sibling worktree that has one (exit 0\n                               indexed, 3 no sibling has one, 1 failed)\n  register [options] <folder>  Register a folder over a base (overlay unless\n                               --kind index; does not pin)\n  pin <path>                   Keep a project open in the Ting MCP server\n                               (never idle-released)\n  unpin <path>                 Let a pinned project be idle-released again\n  remove <path>                Unregister a project (deletes nothing)\n  help [command]               display help for command\n")
+    format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects Ting manages\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]               List registered projects\n  seed <path>                  Records nothing: a folder's chain comes from\n                               version control\n  register [options] <folder>  Records nothing: a folder's chain comes from\n                               version control\n  pin <path>                   Records nothing: a folder's chain comes from\n                               version control\n  unpin <path>                 Records nothing: a folder's chain comes from\n                               version control\n  remove <path>                Unregister a project (deletes nothing)\n  help [command]               display help for command\n")
 }
 fn pin_help_text() -> String {
-    format!("Usage: {PROGRAM_NAME} project pin [options] <path>\n\nKeep a project open in the Ting MCP server (never idle-released)\n\nOptions:\n  -h, --help  display help for command\n")
+    format!("Usage: {PROGRAM_NAME} project pin [options] <path>\n\nRecords nothing: a folder's chain comes from version control\n\nOptions:\n  -h, --help  display help for command\n")
 }
 fn seed_help_text() -> String {
-    format!("Usage: {PROGRAM_NAME} project seed [options] <path>\n\nGive a worktree an index now, copied from its nearest sibling worktree that has\none (exit 0 indexed, 3 no sibling has one, 1 failed)\n\nOptions:\n  -h, --help  display help for command\n")
+    format!("Usage: {PROGRAM_NAME} project seed [options] <path>\n\nRecords nothing: a folder's chain comes from version control\n\nOptions:\n  -h, --help  display help for command\n")
 }
 fn list_help_text() -> String {
     format!("Usage: {PROGRAM_NAME} project list [options]\n\nList registered projects\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n")
@@ -40,9 +40,9 @@ fn zut_registration_shape_accepts_list_and_each_path_command() {
     for flag in ["-j", "--json"] {
         assert!(matches!(parse(&["list", flag]), ProjectArgs::List { json: true }), "{flag}");
     }
-    assert!(matches!(parse(&["seed", "p"]), ProjectArgs::Seed(path) if path == "p"));
-    assert!(matches!(parse(&["pin", "p"]), ProjectArgs::Pin(path) if path == "p"));
-    assert!(matches!(parse(&["unpin", "p"]), ProjectArgs::Unpin(path) if path == "p"));
+    for cmd in ["seed", "pin", "unpin"] {
+        assert_eq!(parse(&[cmd, "p"]), ProjectArgs::Register, "{cmd}");
+    }
     assert!(matches!(parse(&["remove", "p"]), ProjectArgs::Remove(path) if path == "p"));
     fail(&["list", "p"], "error: too many arguments for 'list'. Expected 0 arguments but got 1.\n");
     for cmd in ["seed", "pin", "unpin", "remove"] {
@@ -88,8 +88,8 @@ fn zut_unknown_commands_and_options_report_the_first_token() {
 
 #[test]
 fn zut_end_marker_and_negative_numbers_are_operands() {
-    assert!(matches!(parse(&["pin", "--", "-x"]), ProjectArgs::Pin(path) if path == "-x"));
-    assert!(matches!(parse(&["pin", "-12"]), ProjectArgs::Pin(path) if path == "-12"));
+    assert_eq!(parse(&["pin", "--", "-x"]), ProjectArgs::Register);
+    assert_eq!(parse(&["pin", "-12"]), ProjectArgs::Register);
     fail(&["pin", "a", "--", "b"], "error: too many arguments for 'pin'. Expected 1 argument but got 2.\n");
     help(&["list", "--bad", "--", "--help"], &list_help_text());
 }
@@ -103,19 +103,15 @@ fn zut_list_options_are_consumed_even_after_an_unknown_and_short_options_split()
 
 #[test]
 fn zut_register_arguments() {
-    use ::builder::registry::ProjectKind::{Index, Overlay};
-    let register = |folder: &str, base: &str, kind| ProjectArgs::Register {
-        folder: folder.into(), base: base.into(), kind,
-    };
-    let register_help = format!("Usage: {PROGRAM_NAME} project register [options] <folder>\n\nRegister a folder over a base (overlay unless --kind index; does not pin)\n\nOptions:\n  --base <base>  the working copy the folder is registered over\n  --kind <kind>  overlay or index (default: overlay)\n  -h, --help     display help for command\n");
+    let register_help = format!("Usage: {PROGRAM_NAME} project register [options] <folder>\n\nRecords nothing: a folder's chain comes from version control\n\nOptions:\n  --base <base>  the working copy the folder is registered over\n  --kind <kind>  overlay or index (default: overlay)\n  -h, --help     display help for command\n");
     let cases: Vec<(Vec<&str>, ProjectArgs)> = vec![
-        (vec!["register", "F", "--base", "B"], register("F", "B", Overlay)),
-        (vec!["register", "F", "--base", "B", "--kind", "index"], register("F", "B", Index)),
-        (vec!["register", "F", "--base", "B", "--kind", "overlay"], register("F", "B", Overlay)),
-        (vec!["register", "F", "--base=B", "--kind=index"], register("F", "B", Index)),
-        (vec!["register", "--base", "B", "F"], register("F", "B", Overlay)),
-        (vec!["register", "F", "--base", "A", "--base", "B", "--kind", "overlay", "--kind", "index"], register("F", "B", Index)),
-        (vec!["register", "F", "--base", "-x"], register("F", "-x", Overlay)),
+        (vec!["register", "F", "--base", "B"], ProjectArgs::Register),
+        (vec!["register", "F", "--base", "B", "--kind", "index"], ProjectArgs::Register),
+        (vec!["register", "F", "--base", "B", "--kind", "overlay"], ProjectArgs::Register),
+        (vec!["register", "F", "--base=B", "--kind=index"], ProjectArgs::Register),
+        (vec!["register", "--base", "B", "F"], ProjectArgs::Register),
+        (vec!["register", "F", "--base", "A", "--base", "B", "--kind", "overlay", "--kind", "index"], ProjectArgs::Register),
+        (vec!["register", "F", "--base", "-x"], ProjectArgs::Register),
         (vec!["register", "--help"], ProjectArgs::Help(register_help.clone())),
         (vec!["register", "F", "-h"], ProjectArgs::Help(register_help.clone())),
         (vec!["help", "register"], ProjectArgs::Help(register_help.clone())),

@@ -35,6 +35,10 @@ impl OpenProjects {
             }
             drop(row);
         }
+        let table = self.table.lock().unwrap_or_else(|e| e.into_inner());
+        drop(self.changed.wait_while(table, |table| {
+            table.index_reads.contains_key(&id)
+        }).unwrap_or_else(|e| e.into_inner()));
         let start = Instant::now();
         let remaining = || self.status_read_bound.saturating_sub(start.elapsed());
         let table = self.table.lock().unwrap_or_else(|e| e.into_inner());

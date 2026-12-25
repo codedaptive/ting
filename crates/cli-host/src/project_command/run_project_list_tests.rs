@@ -24,19 +24,19 @@ mod integration {
         let (a, b) = (state.join("a"), state.join("b"));
         std::fs::create_dir(&a).unwrap();
         std::fs::create_dir(&b).unwrap();
-        let seeded = RegisterOptions { seeded: true, common_dir: Some("/repo/.git".into()), ..RegisterOptions::default() };
-        let b_rec = register_project(&state.path, &b, &seeded).unwrap();
+        let with_repo = RegisterOptions { common_dir: Some("/repo/.git".into()), ..RegisterOptions::default() };
+        let b_rec = register_project(&state.path, &b, &with_repo).unwrap();
         let a_rec = pin_project(&state.path, &a).unwrap();
         let (a, b) = (a.display(), b.display());
         let (a_at, b_at) = (a_rec.registered_at, b_rec.registered_at);
         assert_eq!(
             list(&state, false),
-            (0, format!("{a}  pinned  registered {a_at}\n{b}  seeded  registered {b_at}  repo /repo/.git\n"))
+            (0, format!("{a}  pinned  registered {a_at}\n{b}  -  registered {b_at}  repo /repo/.git\n"))
         );
         let json = format!(
             "{{\n  \"projects\": [\n    {{\n      \"root\": \"{a}\",\n      \"commonDir\": null,\n      \"flags\": 1,\n      \
              \"registeredAt\": \"{a_at}\"\n    }},\n    {{\n      \"root\": \"{b}\",\n      \"commonDir\": \"/repo/.git\",\n      \
-             \"flags\": 2,\n      \"registeredAt\": \"{b_at}\"\n    }}\n  ]\n}}\n"
+             \"flags\": 0,\n      \"registeredAt\": \"{b_at}\"\n    }}\n  ]\n}}\n"
         );
         assert_eq!(list(&state, true), (0, json));
     }

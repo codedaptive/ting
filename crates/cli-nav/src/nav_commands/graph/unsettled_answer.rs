@@ -1,6 +1,6 @@
-use super::{print_graph_json, state_member_lines, state_members};
+use super::{print_graph_json, state_members};
 use ::store::LayerState;
-use ::tool_support::completeness::unsettled_completeness;
+use ::tool_support::completeness::{state_end_lines, unsettled_completeness};
 use serde_json::Value;
 use std::io::Write;
 
@@ -16,7 +16,7 @@ pub(in crate::nav_commands) fn unsettled_answer(
     let written = if json {
         print_graph_json(&members, out)
     } else {
-        out.write_all(state_member_lines(&members).as_bytes())
+        out.write_all(state_end_lines(&members).as_bytes())
     };
     written.map(|()| 0).map_err(|error| error.to_string())
 }

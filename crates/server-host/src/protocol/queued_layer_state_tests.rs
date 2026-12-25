@@ -4,19 +4,13 @@ use ::server_core::protocol::{LayerState, QueuePlace};
 
 #[test]
 fn zut_queued_layer_state() {
-    let queued = Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 1 });
-    for (place, ensuring, expected) in [
-        (queued.clone(), false, Some(LayerState::Queued)),
-        (queued, true, Some(LayerState::Queued)),
-        (Some(QueuePlace::Running), false, Some(LayerState::Running)),
-        (Some(QueuePlace::Running), true, Some(LayerState::Running)),
-        (Some(QueuePlace::NotQueued), false, None),
-        (Some(QueuePlace::NotQueued), true, Some(LayerState::Queued)),
-        (Some(QueuePlace::OlderFormat), false, None),
-        (Some(QueuePlace::OlderFormat), true, None),
-        (None, false, None),
-        (None, true, Some(LayerState::Queued)),
+    for (place, expected) in [
+        (Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 1 }), Some(LayerState::Queued)),
+        (Some(QueuePlace::Running), Some(LayerState::Running)),
+        (Some(QueuePlace::NotQueued), None),
+        (Some(QueuePlace::OlderFormat), None),
+        (None, None),
     ] {
-        assert_eq!(queued_layer_state(place.as_ref(), ensuring), expected, "{place:?} {ensuring}");
+        assert_eq!(queued_layer_state(place.as_ref()), expected, "{place:?}");
     }
 }

@@ -1,5 +1,5 @@
-use super::seed_worktree_index::seed_worktree_index;
-use super::seed_worktree_index_in::seed_worktree_index_in;
+use super::index_gate_note::index_gate_note;
+use super::index_gate_note_in::index_gate_note_in;
 use ::server_core::protocol::ErrorCode;
 use ::server_core::protocol::AnswerKind;
 use super::{CallReadiness, Session};
@@ -59,9 +59,9 @@ impl Session {
                 let note = match cli_index_root {
                     Some(root) => {
                         let root_anchor = resolve_repo_anchor(root);
-                        seed_worktree_index_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder, readiness, asks)
+                        index_gate_note_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder, readiness, asks)
                     }
-                    None => seed_worktree_index(&self.engine, &project_path, anchor, readiness, asks),
+                    None => index_gate_note(&self.engine, &project_path, anchor, readiness, asks),
                 };
                 if let Some(note) = note {
                     ToolResult::text(note)
@@ -92,7 +92,11 @@ impl Session {
                         .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?;
                     if answer.kind == AnswerKind::StaleLayerGuidance {
                         let root = cli_index_root.map(Path::to_owned).or_else(|| {
-                            ::server_core::anchor::select_index_root_for_call(&call.project_path, self.engine.builder.is_some())
+                            self.engine.projects.select_built_root(
+                                &call.project_path,
+                                self.engine.builder.is_some(),
+                                ::server_core::anchor::server_data_folder().as_deref(),
+                            )
                         }).unwrap_or(call.project_path);
                         if let Some(builder) = self.engine.builder.as_deref().filter(|_| asks) {
                             ask_for_queued_job(builder, &root, hold_folder);

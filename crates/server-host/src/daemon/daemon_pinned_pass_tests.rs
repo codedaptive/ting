@@ -27,7 +27,7 @@ mod integration {
             if let Some(entered) = &self.entered { let _ = entered.send(()); }
             if let Some(answer) = &self.answer { answer.lock().unwrap().recv().unwrap(); }
             if self.first_none && call == 0 {
-                return ProjectEnsureOutcome::None { worktree: None, unbuilt: None };
+                return ProjectEnsureOutcome::None { unbuilt: None };
             }
             self.held.lock().unwrap().insert(root.to_path_buf());
             ProjectEnsureOutcome::Ready { root: root.to_path_buf() }

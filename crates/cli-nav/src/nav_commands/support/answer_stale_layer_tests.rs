@@ -17,6 +17,7 @@ fn answer_stale_layer_keeps_the_renderers_kind() {
                 recorded_revision: Some(revision.into()),
                 writes,
                 completion: IndexCompletion::Complete,
+                origin: None,
             })
             .collect()
     };

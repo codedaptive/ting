@@ -1,25 +1,4 @@
 // codechi:test rit
-//! `serve --mcp` end to end through the CLI's `serve_command` and an in-process machine server, with a fake tool (`echo`) in a git repository
-//! fixture (`repo`): launch settings (the anchor from `-p` or the working directory, `--focus`) reach the session
-//! and the tool. `process_slot` coordinates the tests that start processes; `affected_route` runs `affected --help`
-//! through `cli::run` and proves through the built binary that `affected` reads piped stdin only under `--stdin`; `partial_answer_sign` checks CLI answers in sparse folders (each command through the built
-//! binary and a machine server); `routed_tool_commands` runs `explore`, `node` text and `suspects` through the
-//! built binary, and `tool_form_commands` runs `blast` and `orphans`; `nav_through_server` runs the navigation
-//! commands through the built binary and a machine server; `cli_same_answer` compares `callers` and `impact` answers with MCP and checks `affected`'s;
-//! `server_answered_commands` runs `context`, `affected`
-//! and `grep` the same way, and `server_index_walk` runs commands from below a 0-byte index file; `project_seed` runs `project seed` through `project_command`, and `project_register` runs
-//! `project register` through the built binary and a machine server; `project_register_command` runs `project
-//! register` through `project_command` and an in-process machine server over git working copies; `project_register_base_check` runs `project register` through the
-//! built binary and a machine server against bad and good bases. The other tests that run the built binary are in
-//! tests/validation/server, and
-//! tests/validation/main.rs includes `process_slot`, `hold_slot`, `repo` and `echo` by path.
-//! `cli_server` shares the machine-server fixture with server tests.
-//! `symbol_folder_line` checks symbol folder revisions in text; `xiu_commands` checks the Xiu tool-form commands
-//! against their server answers; `masked_status_text` and
-//! `masked_status_json` mask the status fields that vary (paths, sizes, times, versions) and, in text, collapse the
-//! kind rows for the CLI integration tests. `index_commands_through_server` checks unlock, index and symlinked init;
-//! `ignored_repo_offer` checks the offer to include nested ignored repositories; `affected_held_build` checks an
-//! unfinished index, and `first_build_note` checks commands during a first build.
 
 mod affected_held_build;
 mod affected_route;
@@ -44,25 +23,19 @@ mod masked_status_text;
 #[cfg(target_os = "macos")]
 mod no_cli_index_open;
 mod nav_through_server;
-mod overlay_sync_note;
 mod partial_answer_sign;
 mod process_slot;
 mod process_slot_tests;
 mod prompt_hook_quiet;
-mod project_register;
 mod project_register_base_check;
 mod project_register_command;
-mod project_seed;
 mod repo;
 mod routed_tool_commands;
 mod server_answered_commands;
 mod server_index_walk;
 mod settle_index;
-mod status_built_layer_idle_builder;
 mod status_incomplete_layer;
-mod status_overlay_base_reindex;
 mod status_stale_layer;
-mod status_unbuilt_base;
 mod symbol_folder_line;
 mod tool_form_commands;
 mod wait_for_catch_up;

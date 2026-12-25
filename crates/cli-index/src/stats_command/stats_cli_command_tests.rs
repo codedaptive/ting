@@ -24,8 +24,9 @@ fn stats_reads_both_logs_without_an_index() {
             env: Default::default(),
             stdin: None,
         };
+        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
         assert!(StatsCliCommand.picks_its_own_index());
-        assert_eq!(StatsCliCommand.own_index_root(&request), None);
+        assert_eq!(StatsCliCommand.own_index_root(&request, &projects), None);
         StatsCliCommand.answer(&CliCommandCall {
             deadline: server_core::deadline::Deadline::unbounded(),
             not_read_in_time: Vec::new(),
@@ -34,7 +35,7 @@ fn stats_reads_both_logs_without_an_index() {
             layer_state: None,
             queue_place: None,
             rebuild_in_progress: false,
-            projects: Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None)),
+            projects,
             fresh_sync: None,
             savings: Some(HostSavings {
                 state_dir: Some(tmp.path.clone()),

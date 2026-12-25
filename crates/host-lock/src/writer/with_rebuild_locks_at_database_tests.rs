@@ -1,9 +1,7 @@
 // codechi:test rit
 use super::test_project::project;
-use super::{
-    with_rebuild_locks_at_database, IndexIdentity, WriterLockInfo, REBUILD_LOCK_FILE,
-    WRITER_LOCK_FILE,
-};
+use super::{with_rebuild_locks_at_database, IndexIdentity, WriterLockInfo};
+use ::store::location::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use crate::control::ReleaseOutcome;
 use ::shared::PROGRAM_NAME;
 use std::cell::Cell;

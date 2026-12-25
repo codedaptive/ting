@@ -16,7 +16,6 @@ impl Engine {
             fault_log: None,
             savings_dir: None,
             builder: None,
-            ensures_started: Arc::default(),
             builder_guidance: Mutex::new(Default::default()),
             vcs_root: Arc::new(|path: &Path| ::shared::git::working_copy_root(&::shared::git::default_vcs(), path)),
         }

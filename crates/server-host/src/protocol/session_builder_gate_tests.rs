@@ -4,7 +4,7 @@ use super::session_builder_support_tests::{
 };
 use crate::builder::ProjectEnsureOutcome;
 use ::host_lock::writer::writer_pid_path;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::REBUILD_LOCK_FILE;
 use ::shared::test_repo::add_worktree;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;

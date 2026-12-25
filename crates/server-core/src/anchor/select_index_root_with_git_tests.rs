@@ -22,12 +22,12 @@ mod integration {
             classify_nested_repository_vcs(&default_vcs(), &path, &outer),
             NestedVerdict::Nested(_)
         ));
-        assert_eq!(select_index_root_with_git(&default_vcs(), &path, false, None), Some(outer));
-        assert_eq!(select_index_root_with_git(&default_vcs(), &path, true, None), None);
+        assert_eq!(select_index_root_with_git(&default_vcs(), &path, false, &|dir| ::store::location::is_initialized_in(dir, None)), Some(outer));
+        assert_eq!(select_index_root_with_git(&default_vcs(), &path, true, &|dir| ::store::location::is_initialized_in(dir, None)), None);
         marker(&inner);
         for has_builder in [false, true] {
             assert_eq!(
-                select_index_root_with_git(&default_vcs(), &path, has_builder, None),
+                select_index_root_with_git(&default_vcs(), &path, has_builder, &|dir| ::store::location::is_initialized_in(dir, None)),
                 Some(inner.clone())
             );
         }
@@ -48,8 +48,8 @@ mod integration {
             classify_nested_repository_vcs(&default_vcs(), &path, &outer),
             NestedVerdict::Unknown { .. }
         ));
-        assert_eq!(select_index_root_with_git(&default_vcs(), &path, false, None), Some(outer));
-        assert_eq!(select_index_root_with_git(&default_vcs(), &path, true, None), None);
+        assert_eq!(select_index_root_with_git(&default_vcs(), &path, false, &|dir| ::store::location::is_initialized_in(dir, None)), Some(outer));
+        assert_eq!(select_index_root_with_git(&default_vcs(), &path, true, &|dir| ::store::location::is_initialized_in(dir, None)), None);
     }
 
     #[test]
@@ -67,7 +67,7 @@ mod integration {
         ));
         for has_builder in [false, true] {
             assert_eq!(
-                select_index_root_with_git(&default_vcs(), &path, has_builder, None),
+                select_index_root_with_git(&default_vcs(), &path, has_builder, &|dir| ::store::location::is_initialized_in(dir, None)),
                 Some(root.clone()),
                 "has_builder={has_builder}"
             );
@@ -80,9 +80,9 @@ mod integration {
         let outer = init_repo(&tmp.join("outer"));
         marker(&outer);
         let inner = init_repo(&outer.join("inner"));
-        assert_eq!(select_index_root_with_git(&default_vcs(), &inner.join("src/missing"), true, None), None);
+        assert_eq!(select_index_root_with_git(&default_vcs(), &inner.join("src/missing"), true, &|dir| ::store::location::is_initialized_in(dir, None)), None);
         marker(&inner);
-        assert_eq!(select_index_root_with_git(&default_vcs(), &inner.join("src"), true, None), Some(inner));
+        assert_eq!(select_index_root_with_git(&default_vcs(), &inner.join("src"), true, &|dir| ::store::location::is_initialized_in(dir, None)), Some(inner));
     }
 
     #[test]
@@ -92,6 +92,6 @@ mod integration {
         let linked = root.join("linked");
         add_worktree(&root, &linked);
         marker(&root);
-        assert_eq!(select_index_root_with_git(&default_vcs(), &linked.join("src"), true, None), Some(root));
+        assert_eq!(select_index_root_with_git(&default_vcs(), &linked.join("src"), true, &|dir| ::store::location::is_initialized_in(dir, None)), Some(root));
     }
 }

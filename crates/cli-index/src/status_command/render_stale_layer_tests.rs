@@ -24,12 +24,16 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
         (true, false, true), (true, true, true),
     ] {
         let mut states = vec![LayerState {
-            layer: layer.clone(), recorded_revision: None, writes: 1, completion: IndexCompletion::Complete,
+            layer: layer.clone(),
+            recorded_revision: None,
+            writes: 1,
+            completion: IndexCompletion::Complete,
+            origin: None,
         }];
         if unfinished {
             states.push(LayerState {
                 layer: LayerId::new("/base/.data/index.db"), recorded_revision: None, writes: 1,
-                completion: IndexCompletion::Incomplete,
+                completion: IndexCompletion::Incomplete, origin: None,
             });
         }
         let mut out = Vec::new();

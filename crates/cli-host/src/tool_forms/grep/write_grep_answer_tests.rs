@@ -10,7 +10,13 @@ fn state() -> Vec<LayerState> {
 }
 
 fn states(completion: IndexCompletion) -> Vec<LayerState> {
-    vec![LayerState { layer: LayerId::new("/repo/.ccting/ccting.db"), recorded_revision: Some("rev".into()), writes: 2, completion }]
+    vec![LayerState {
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
+        recorded_revision: Some("rev".into()),
+        writes: 2,
+        completion,
+        origin: None,
+    }]
 }
 
 fn write(read: StateRead<Result<GrepResult, GrepError>>, stale: &[String], waiting: usize, json: bool, partial: bool) -> (i32, String, String) {
@@ -71,8 +77,8 @@ fn zut_write_grep_answer() {
         ("unfinished zero hits", StateRead::Read { value: Ok(empty()), states: unfinished() }, vec![], 0, false, false, (0, "".into(), format!("{NOTE}\n\n{MISSING}\nIndex: rev write 2\n"))),
         ("unfinished json", StateRead::Read { value: Ok(empty()), states: unfinished() }, vec![], 0, true, false, (0, format!("{RESULT},\n{UNFINISHED},\n{INDEX}\n}}\n"), "".into())),
         ("unfinished json stale", StateRead::Read { value: Ok(empty()), states: unfinished() }, vec!["src/a.ts".into()], 0, true, false, (0, format!("{RESULT},\n{UNFINISHED},\n{INDEX},\n{STALE}\n}}\n"), "".into())),
-        ("partial hits", StateRead::Read { value: Ok(one_hit()), states: state() }, vec![], 0, false, true, (0, format!("{HITS}\nIndex: rev write 2\n\n{sign}\n"), "".into())),
-        ("partial zero hits", StateRead::Read { value: Ok(empty()), states: state() }, vec![], 0, false, true, (0, "".into(), format!("{NOTE}\n\nIndex: rev write 2\n\n{sign}\n"))),
+        ("partial hits", StateRead::Read { value: Ok(one_hit()), states: state() }, vec![], 0, false, true, (0, format!("{HITS}\n{sign}\n\nIndex: rev write 2\n"), "".into())),
+        ("partial zero hits", StateRead::Read { value: Ok(empty()), states: state() }, vec![], 0, false, true, (0, "".into(), format!("{NOTE}\n\n{sign}\n\nIndex: rev write 2\n"))),
         ("partial json", StateRead::Read { value: Ok(empty()), states: state() }, vec![], 0, true, true, (0, format!("{json}\n}}\n"), format!("{sign}\n"))),
         ("pattern error", StateRead::Read { value: Err(GrepError::Pattern("bad syntax".into())), states: state() }, vec![], 0, false, false, (1, "".into(), "✗ invalid pattern \"needle\": bad syntax\n".into())),
         ("scope error partial", StateRead::Read { value: Err(GrepError::Scope("bad scope".into())), states: state() }, vec!["src/a.ts".into()], 0, false, true, (1, "".into(), "✗ bad scope\n".into())),

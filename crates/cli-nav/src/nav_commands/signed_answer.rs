@@ -5,7 +5,7 @@ use super::query::query_command;
 use super::support::NavArgs;
 use super::with_cli_tokens_saved::with_cli_tokens_saved;
 use ::server_core::savings::SavingsSession;
-use ::cli_support::{write_partial_index_sign, Answered, Glyphs};
+use ::cli_support::{write_signed_answer, Answered, Glyphs};
 use ::tool_support::folder::is_partial_index;
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
@@ -39,11 +39,8 @@ pub(in crate::nav_commands) fn signed_answer(
     if matches!(result, Ok(Answered { exit_code: 0, .. })) && matches!(command, "query" | "callers" | "node") {
         answer = with_cli_tokens_saved(answer, json, root, &files, command, savings);
     }
-    let written = out.write_all(&answer).map_err(|error| error.to_string());
-    let status = result.and_then(|status| written.map(|()| status))?;
-    if status.exit_code == 0 && is_partial_index(project) {
-        write_partial_index_sign(&String::from_utf8_lossy(&answer), json, out, err)
-            .map_err(|error| error.to_string())?;
-    }
-    Ok(status)
+    let signed = matches!(result, Ok(Answered { exit_code: 0, .. })) && is_partial_index(project);
+    let written = write_signed_answer(&String::from_utf8_lossy(&answer), signed, json, out, err)
+        .map_err(|error| error.to_string());
+    result.and_then(|status| written.map(|()| status))
 }

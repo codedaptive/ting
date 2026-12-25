@@ -1,9 +1,9 @@
-use super::super::graph::{state_member_lines, state_members, unsettled_answer};
+use super::super::graph::{state_members, unsettled_answer};
 use super::super::support::{answer_stale_layer, NavArgs};
 use ::cli_support::Answered;
 use ::server_core::projects::ProjectHandle;
 use ::store::StateRead;
-use ::tool_support::completeness::{stale_files, state_completeness_waiting};
+use ::tool_support::completeness::{stale_files, state_completeness_waiting, state_end_lines};
 use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
@@ -49,7 +49,7 @@ pub(in crate::nav_commands) fn tests_command(
         serde_json::to_writer_pretty(&mut *out, &answer).map_err(|e| e.to_string())?;
         writeln!(out).map_err(|e| e.to_string())?;
     } else {
-        write!(out, "{}", state_member_lines(&Value::Object(members))).map_err(|e| e.to_string())?;
+        write!(out, "{}", state_end_lines(&Value::Object(members))).map_err(|e| e.to_string())?;
     }
     Ok(Answered::from(0))
 }

@@ -1,7 +1,7 @@
-use super::StatusProject;
+use super::{database_open_error, StatusProject};
 use ::shared::git::canonical_path;
 use ::store::location::database_path_in;
-use ::store::{LayeredStore, OverlayBase, Store, StoreError};
+use ::store::{LayeredStore, OverlayBase, Store};
 use std::path::{Path, PathBuf};
 
 pub fn open_status_project(
@@ -13,9 +13,9 @@ pub fn open_status_project(
     let root = canonical_path(root);
     let db_path = database_path_in(&root, folder);
     let db_of = |base: &Path| database_path_in(&canonical_path(base), folder);
-    let open = |path: &Path| Store::open_status_reader(path).map_err(|err| open_error(path, err));
+    let open = |path: &Path| Store::open_status_reader(path).map_err(|err| database_open_error(path, &err));
     let layer = |path: &Path, below| {
-        LayeredStore::open_status_reader(path, below).map_err(|err| open_error(path, err))
+        LayeredStore::open_status_reader(path, below).map_err(|err| database_open_error(path, &err))
     };
     let (store, search_sidecar) = match bases.split_last() {
         None => (open(&db_path)?, sidecar_of.map(|path| path(&db_path))),
@@ -29,8 +29,4 @@ pub fn open_status_project(
         }
     };
     Ok(StatusProject { root, db_path, store, search_sidecar })
-}
-
-fn open_error(path: &Path, err: StoreError) -> String {
-    format!("Could not open the Ting database at {}: {err}.", path.display())
 }

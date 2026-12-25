@@ -7,12 +7,6 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
-/// Writes `text` to a new file beside `target` (`<target>.<pid>.<nanos>.<n>.tmp`) and returns its path. The file
-/// is private to the user from the moment it exists: mode 0600 on unix; on Windows `create_owner_only_file`'s
-/// descriptor (the user owns it and is the only SID with an ACE); elsewhere the default permissions. A hard link
-/// or rename of it keeps that, as it is the same file. The name is fresh per call and the file is created
-/// exclusively, so racing writers, threads of one process included, never share one, and nothing planted at the
-/// name is written through, as the fork's `writeExclusiveTemp`. On a write failure the file is removed.
 pub fn write_exclusive_temp(target: &Path, text: &str) -> std::io::Result<PathBuf> {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -20,7 +14,7 @@ pub fn write_exclusive_temp(target: &Path, text: &str) -> std::io::Result<PathBu
         .unwrap_or(0);
     let n = NEXT.fetch_add(1, Ordering::SeqCst);
     let mut name = target.as_os_str().to_owned();
-    name.push(format!(".{}.{nanos}.{n}.tmp", std::process::id()));
+    name.push(::store::location::lock_temp_suffix(std::process::id(), nanos, n));
     let path = PathBuf::from(name);
     #[cfg(windows)]
     let created = crate::owner_only::create_owner_only_file(&path);

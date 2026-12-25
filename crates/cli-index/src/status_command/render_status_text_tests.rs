@@ -7,13 +7,13 @@ use repo_state::PendingChangeCounts;
 use shared::PROGRAM_NAME;
 use store::{IndexCompletion, LayerId, LayerState};
 
-/// The state of the layer whose database is `db`, recording `revision`, after `writes` writes.
 pub(super) fn layer(db: &str, revision: Option<&str>, writes: u64) -> LayerState {
     LayerState {
         layer: LayerId::new(db),
         recorded_revision: revision.map(str::to_string),
         writes,
         completion: IndexCompletion::Complete,
+        origin: None,
     }
 }
 
