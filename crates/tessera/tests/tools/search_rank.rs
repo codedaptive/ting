@@ -2,7 +2,7 @@
 //! `search_nodes` over a real index and its sidecar, porting the fork's tests: `search-field-filters.test.ts`
 //! whole (limits 1/2/10, offset paging, non-ASCII, `%`/`_`, OR/AND, empty), the #982 ranking
 //! (`deprioritize-config.test.ts`), `name-lookup-index.test.ts` (ASCII-only fold), `fts5-fallback.test.ts` (no
-//! sidecar), plus a sync seen through the sidecar and equal scores in row order. The nodes are written as the
+//! sidecar), plus a sync seen through the sidecar. The nodes are written as the
 //! fork's extractor would give them for each fixture's sources (a file node, then the file's symbols).
 
 #[path = "search_raw_kind.rs"]
@@ -403,7 +403,7 @@ fn rit_a_synced_file_is_seen_and_its_old_hits_are_gone() {
 }
 
 #[test]
-fn rit_equal_scores_keep_row_order() {
+fn rit_equal_scores_order_by_path() {
     let files = ["z.ts", "m.ts", "a.ts"];
     let nodes: Vec<Node> = files
         .iter()
@@ -419,5 +419,5 @@ fn rit_equal_scores_keep_row_order() {
         .into_iter()
         .map(|r| r.node.file_path)
         .collect();
-    assert_eq!(paths, ["src/z.ts", "src/m.ts", "src/a.ts"]);
+    assert_eq!(paths, ["src/a.ts", "src/m.ts", "src/z.ts"]);
 }
