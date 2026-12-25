@@ -13,9 +13,14 @@ mod rust_crate_dir_of;
 mod rust_crate_graph;
 mod rust_crate_graph_of;
 mod rust_dependency_crates;
+mod rust_files_reached_by_manifests;
+mod workspace_dependencies;
+#[cfg(test)]
+mod workspace_dependencies_tests;
 mod rust_project_crates;
 mod rust_use_can_reach;
 mod workspace_crate_map;
+mod workspace_member_dirs;
 
 pub(crate) use cargo_workspace_crate_map::cargo_workspace_crate_map;
 pub(crate) use rust_crate_dir_of::rust_crate_dir_of;
@@ -24,6 +29,7 @@ pub(crate) use rust_crate_graph_of::rust_crate_graph_of;
 pub(crate) use rust_dependency_crates::rust_dependency_crates;
 pub(crate) use rust_project_crates::rust_project_crates;
 pub(crate) use rust_use_can_reach::rust_use_can_reach;
+pub use rust_files_reached_by_manifests::rust_files_reached_by_manifests;
 pub use workspace_crate_map::workspace_crate_map;
 
 #[cfg(test)]
@@ -37,6 +43,8 @@ mod rust_crate_dir_of_tests;
 #[cfg(test)]
 mod rust_crate_graph_of_tests;
 #[cfg(test)]
+mod rust_files_reached_by_manifests_tests;
+#[cfg(test)]
 mod rust_dependency_crates_tests;
 #[cfg(test)]
 mod rust_project_crates_tests;
@@ -44,3 +52,5 @@ mod rust_project_crates_tests;
 mod rust_use_can_reach_tests;
 #[cfg(test)]
 mod workspace_crate_map_tests;
+#[cfg(test)]
+mod workspace_member_dirs_tests;

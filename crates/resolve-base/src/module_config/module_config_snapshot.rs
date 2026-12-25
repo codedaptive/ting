@@ -1,6 +1,6 @@
 //! `module_config_snapshot`: the module-config files as the project holds them now.
 
-use super::config_file_digest;
+use super::config_file_entry;
 use super::parse_module_config_snapshot::parse_module_config_snapshot;
 use super::record_reads::record_reads;
 use crate::cargo_manifest::read_cargo_crate_map;
@@ -15,14 +15,6 @@ use crate::project_config::CPP_COMPILE_DB_FILES;
 /// src/resolution/index.ts:256).
 const ROOT_FILES: [&str; 5] = ["tsconfig.json", "jsconfig.json", "tsconfig.base.json", "go.mod", "Cargo.toml"];
 
-/// The snapshot to store with the index (fork 4fdda779 src/resolution/index.ts:3368-3379, :278-288), as compact JSON
-/// sorted by key. Its keys are `ROOT_FILES` and `CPP_COMPILE_DB_FILES`, every file `load_project_aliases(ctx, "")`
-/// reads (the `extends` chain, inside the root or outside it), the `Cargo.toml` of each Cargo workspace member
-/// `read_cargo_crate_map` names (the fork's `readCargoCrates`, :3381-3388; the fork rereads the members only when the
-/// tree moved or `previous` has no `Cargo.toml` key, and the context has no tree-moved signal, so this reads them every
-/// time), and every key of `previous`, so a config this call did not reach still counts; a nested `go.mod` is keyed
-/// only that way, since `resolved_module_config_snapshot` alone walks the Go modules. Each key's entry is
-/// `config_file_digest` of the file's path, its text and the project root, or `absent` when `ctx` cannot read it.
 pub fn module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str>) -> String {
     let mut files = record_reads(ctx, |recording| {
         load_project_aliases(recording, "");
@@ -30,14 +22,10 @@ pub fn module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str
     files.extend(ROOT_FILES.iter().chain(&CPP_COMPILE_DB_FILES).map(|name| name.to_string()));
     files.extend(read_cargo_crate_map(ctx).into_iter().map(|(_, dir)| join_path(&dir, "Cargo.toml")));
     files.extend(parse_module_config_snapshot(previous).into_keys());
-    let root = ctx.project_root();
     let entries: serde_json::Map<String, serde_json::Value> = files
         .into_iter()
         .map(|rel| {
-            let entry = ctx.read_file(&rel).map_or_else(
-                || "absent".to_string(),
-                |text| config_file_digest(&rel, &text, root.as_deref()),
-            );
+            let entry = config_file_entry(ctx, &rel);
             (rel, serde_json::Value::String(entry))
         })
         .collect();

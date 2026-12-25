@@ -3,10 +3,6 @@
 #[path = "../tools/indexed_repo.rs"]
 mod indexed_repo;
 
-#[allow(dead_code)]
-#[path = "support/served_name.rs"]
-mod served_name;
-
 use ::shared::{EdgeKind, NodeKind};
 use ::store::location::database_path;
 use ::store::Store;
