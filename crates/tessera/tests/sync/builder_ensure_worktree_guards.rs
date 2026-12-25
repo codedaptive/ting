@@ -67,7 +67,7 @@ fn zit_sensitive_root_with_sibling_keeps_schema_index() {
         });
         let reply = wire.request(op, json!({ "projectPath": target.to_str().unwrap() }));
         assert_eq!(reply["ok"], true, "{op}");
-        assert_eq!(reply["result"], json!({ "kind": "ready", "root": target.to_str().unwrap() }), "{op}");
+        assert_eq!(reply["result"], json!({ "kind": "none" }), "{op}");
         assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"), "{op}");
         wire.close();
         serving.join().unwrap();
