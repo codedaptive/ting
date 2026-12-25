@@ -177,6 +177,12 @@ fn zit_published_graph_carries_its_own_search_index() {
     let root = wait_graph(&f.state, &f.root_commit);
     assert!(::store::location::search_index_file_path(&root.file).is_file());
     assert!(!root.file.with_file_name("ccting-search.db").exists());
+    assert!(!f.state.join("graphs").join("ccting-search.db").exists());
+    let graph = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap();
+    let mut reader = ::search::search::corpus::SearchReader::open(&root.file).unwrap().unwrap();
+    let matches = reader.phrase_matches(&["root".into(), "marker".into()], false).unwrap().ids;
+    let nodes = graph.nodes_by_name("root_marker").unwrap();
+    assert!(nodes.iter().any(|node| matches.contains(&node.id)), "search did not find root_marker");
 }
 
 #[test]
