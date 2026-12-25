@@ -142,7 +142,7 @@ impl ColdIndex {
             }).unwrap();
         }
         let resolved = {
-            let _scope = sqlite.test_scope().unwrap();
+            let _scope = ::store::FileReads::test_scope(&sqlite).unwrap();
             let ctx = match &self.source {
                 Some(source) => StoreContext::with_source(&sqlite, self.root.clone(), MemoBounds::default(), Arc::clone(source)),
                 None => StoreContext::new(&sqlite, self.root.clone()),

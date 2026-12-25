@@ -24,7 +24,7 @@ fn zit_files_with_failed_imports_context_contract() {
         None,
     );
     let (store, cold, root, _) = index.store_and_failed_context(10_000);
-    let _scope = store.test_scope().unwrap();
+    let _scope = ::store::FileReads::test_scope(&store).unwrap();
     let stored = StoreContext::new(&store, root);
     let rows: &[(&[&str], &[&str])] = &[
         (&["x"], &["src/use.ts"]),
