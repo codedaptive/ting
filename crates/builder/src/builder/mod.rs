@@ -337,6 +337,7 @@ mod release_hold;
 mod release_root;
 mod remove_entries_and_record;
 mod remove_index_root;
+mod remove_under_locks;
 mod index_removal;
 mod kept_index_entry;
 mod kept_index_reason;
