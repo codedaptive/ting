@@ -1,0 +1,101 @@
+// codechi:test zit
+use store::layer_file::{LayerFileReads, NodePair, OverrideCause};
+use store::{EdgeKey, LayeredStore, Store, StoreBatch, StoreError};
+
+use crate::rows::{call, file, node};
+use crate::temp_dir::TempDir;
+
+fn function(id: &str, name: &str, path: &str, line: u32) -> shared::Node {
+    let mut row = node(id, name, path, line);
+    row.kind = shared::NodeKind::Function;
+    row
+}
+
+fn layered(dir: &TempDir) -> Store {
+    let base = Store::open_writer(&dir.index()).unwrap();
+    base.write_batch(&StoreBatch {
+        nodes: &[
+            function("base-foo", "foo", "a.rs", 1),
+            function("base-bar", "bar", "a.rs", 10),
+            function("caller", "caller", "b.rs", 1),
+        ],
+        edges: &[
+            call("caller", "base-foo", Some(2)),
+            call("caller", "base-bar", Some(3)),
+        ],
+        files: &[file("a.rs", "base-a"), file("b.rs", "base-b")],
+        ..Default::default()
+    }).unwrap();
+    LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap().into_store()
+}
+
+fn rewrite(store: &Store, id: &str, name: &str, line: u32) {
+    store.replace_file_rows(&["a.rs"], &StoreBatch {
+        nodes: &[function(id, name, "a.rs", line)],
+        files: &[file("a.rs", id)],
+        ..Default::default()
+    }).unwrap();
+}
+
+fn pair(base: &str, layer: &str) -> NodePair {
+    NodePair { base_node_id: base.into(), layer_node_id: layer.into() }
+}
+
+#[test]
+fn is_layered_and_replace_node_pairs() {
+    let dir = TempDir::new("write-pairs-api");
+    let plain = Store::open_writer(&dir.index()).unwrap();
+    assert!(!Store::is_layered(&plain));
+    assert!(matches!(Store::replace_node_pairs(&plain, "a.rs", &[]), Err(StoreError::NotAnOverlay { .. })));
+    drop(plain);
+
+    let handle = layered(&dir);
+    assert!(Store::is_layered(&handle));
+    rewrite(&handle, "layer-renamed", "renamed", 5);
+    let expected = pair("base-foo", "layer-renamed");
+    assert_eq!(Store::replace_node_pairs(&handle, "a.rs", &[expected.clone()]).unwrap(), 1);
+    assert_eq!(handle.pairs_of_base_nodes(&["base-foo"]).unwrap(), [expected]);
+}
+
+#[test]
+fn replace_file_rows_pairs_and_hides_in_one_write() {
+    let dir = TempDir::new("write-pairs-hides");
+    let handle = layered(&dir);
+    rewrite(&handle, "layer-foo", "foo", 5);
+
+    assert_eq!(handle.pairs_of_base_nodes(&["base-foo", "base-bar"]).unwrap(), [pair("base-foo", "layer-foo")]);
+    let overrides = handle.edge_overrides().unwrap();
+    let bar = EdgeKey::from(&call("caller", "base-bar", Some(3)));
+    let foo = EdgeKey::from(&call("caller", "base-foo", Some(2)));
+    assert!(overrides.iter().any(|entry| entry.hidden == bar && entry.causes.contains(&OverrideCause::UnpairedNode("base-bar".into()))));
+    assert!(overrides.iter().all(|entry| entry.hidden != foo));
+    assert_eq!(handle.edges_into(&["layer-foo"], &[]).unwrap(), [call("caller", "layer-foo", Some(2))]);
+    assert!(handle.edges_into(&["base-bar"], &[]).unwrap().is_empty());
+}
+
+#[test]
+fn replace_file_rows_pairs_against_below_not_previous_layer() {
+    let dir = TempDir::new("write-pairs-below");
+    let handle = layered(&dir);
+    rewrite(&handle, "layer-renamed", "renamed", 5);
+    rewrite(&handle, "layer-foo-l2", "foo", 9);
+
+    assert_eq!(handle.pairs_of_base_nodes(&["base-foo", "base-bar"]).unwrap(), [pair("base-foo", "layer-foo-l2")]);
+}
+
+#[test]
+fn replace_file_rows_tombstone_drops_pairs_and_hides_incoming() {
+    let dir = TempDir::new("write-pairs-tombstone");
+    let handle = layered(&dir);
+    rewrite(&handle, "layer-foo", "foo", 5);
+    assert_eq!(handle.pairs_of_base_nodes(&["base-foo"]).unwrap(), [pair("base-foo", "layer-foo")]);
+
+    handle.replace_file_rows(&["a.rs"], &StoreBatch::default()).unwrap();
+    assert!(handle.pairs_of_base_nodes(&["base-foo", "base-bar"]).unwrap().is_empty());
+    let overrides = handle.edge_overrides().unwrap();
+    for (target, line) in [("base-foo", 2), ("base-bar", 3)] {
+        let key = EdgeKey::from(&call("caller", target, Some(line)));
+        assert!(overrides.iter().any(|entry| entry.hidden == key && entry.causes.contains(&OverrideCause::UnpairedNode(target.into()))));
+        assert!(handle.edges_into(&[target], &[]).unwrap().is_empty());
+    }
+}

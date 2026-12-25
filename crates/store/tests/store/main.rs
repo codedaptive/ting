@@ -17,6 +17,7 @@ mod kit_contract;
 mod kit_handle;
 mod large_copy_in_place;
 mod layer_handle_catch_up;
+mod layer_write_pairs_hides;
 mod layers_below_identity;
 mod layered_hidden_totals;
 mod layered_pending_count;
