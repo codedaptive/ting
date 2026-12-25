@@ -53,6 +53,8 @@ mod definition_delta_tests;
 #[cfg(test)]
 mod definition_reach_tests;
 #[cfg(test)]
+mod import_language_tests;
+#[cfg(test)]
 mod is_js_space_tests;
 #[cfg(test)]
 mod module_path_tests;

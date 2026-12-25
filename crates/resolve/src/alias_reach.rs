@@ -27,7 +27,7 @@ pub(crate) fn add_aliases(
             if !visited.insert(file.clone()) {
                 continue;
             }
-            let Some(language) = import_language(&file) else {
+            let Some(language) = import_language(ctx, &file) else {
                 continue;
             };
             if language == Language::Rust {

@@ -26,7 +26,7 @@ pub fn definition_reach(ctx: &dyn ResolutionContext, changes: &[DefinitionChange
             paths.entry(node.name.clone()).or_default().insert(change.path.clone());
             frontier.insert(change.path.clone());
         }
-        let Some(language) = import_language(&change.path) else {
+        let Some(language) = import_language(ctx, &change.path) else {
             continue;
         };
         if language == Language::Rust {
