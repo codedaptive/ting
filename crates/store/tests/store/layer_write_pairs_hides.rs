@@ -1,5 +1,5 @@
 // codechi:test zit
-use store::layer_file::{LayerFileReads, NodePair, OverrideCause};
+use store::layer_file::{LayerFileReads, LayerFileWrites, NodePair, OverrideCause};
 use store::{EdgeKey, LayeredStore, Store, StoreBatch, StoreError};
 
 use crate::rows::{call, file, node};
@@ -39,6 +39,12 @@ fn rewrite(store: &Store, id: &str, name: &str, line: u32) {
 
 fn pair(base: &str, layer: &str) -> NodePair {
     NodePair { base_node_id: base.into(), layer_node_id: layer.into() }
+}
+
+fn assert_unpaired_edge_hidden(handle: &Store, target: &str, line: u32) {
+    let key = EdgeKey::from(&call("caller", target, Some(line)));
+    assert!(handle.edge_overrides().unwrap().iter().any(|entry| entry.hidden == key && entry.causes.contains(&OverrideCause::UnpairedNode(target.into()))));
+    assert!(handle.edges_into(&[target], &[]).unwrap().is_empty());
 }
 
 #[test]
@@ -92,10 +98,51 @@ fn replace_file_rows_tombstone_drops_pairs_and_hides_incoming() {
 
     handle.replace_file_rows(&["a.rs"], &StoreBatch::default()).unwrap();
     assert!(handle.pairs_of_base_nodes(&["base-foo", "base-bar"]).unwrap().is_empty());
-    let overrides = handle.edge_overrides().unwrap();
     for (target, line) in [("base-foo", 2), ("base-bar", 3)] {
-        let key = EdgeKey::from(&call("caller", target, Some(line)));
-        assert!(overrides.iter().any(|entry| entry.hidden == key && entry.causes.contains(&OverrideCause::UnpairedNode(target.into()))));
-        assert!(handle.edges_into(&[target], &[]).unwrap().is_empty());
+        assert_unpaired_edge_hidden(&handle, target, line);
     }
+}
+
+macro_rules! layer_mutation_cases {
+    ($( $name:ident: $rewrite:literal, |$handle:ident, $batch:ident| $action:block, $pairs:expr, $targets:expr; )*) => {
+        $(
+            #[test]
+            fn $name() {
+                let dir = TempDir::new(stringify!($name));
+                let $handle = layered(&dir);
+                if $rewrite {
+                    rewrite(&$handle, "layer-foo", "foo", 5);
+                    assert_eq!($handle.pairs_of_base_nodes(&["base-foo"]).unwrap(), [pair("base-foo", "layer-foo")]);
+                }
+                let $batch = StoreBatch {
+                    nodes: &[function("layer-foo", "foo", "a.rs", 5)],
+                    files: &[file("a.rs", "layer-foo")],
+                    ..Default::default()
+                };
+                $action
+                assert_eq!($handle.pairs_of_base_nodes(&["base-foo", "base-bar"]).unwrap(), $pairs);
+                for (target, line) in $targets {
+                    assert_unpaired_edge_hidden(&$handle, target, line);
+                }
+            }
+        )*
+    };
+}
+
+layer_mutation_cases! {
+    layer_mutation_delete_file_rows_hides_unpaired: true, |handle, _batch| {
+        handle.delete_file_rows("a.rs").unwrap();
+    }, [], [("base-foo", 2), ("base-bar", 3)];
+    layer_mutation_replace_held_paths_tombstone_hides_unpaired: false, |handle, _batch| {
+        LayerFileWrites::replace_held_paths(&handle, &["a.rs"], &[], &["a.rs"]).unwrap();
+    }, [], [("base-foo", 2), ("base-bar", 3)];
+    layer_mutation_replace_node_pairs_unpair_hides_incoming: true, |handle, _batch| {
+        assert_eq!(Store::replace_node_pairs(&handle, "a.rs", &[]).unwrap(), 0);
+    }, [], [("base-foo", 2)];
+    layer_mutation_replace_file_rows_pairs_batch_file_outside_paths: false, |handle, batch| {
+        handle.replace_file_rows(&[], &batch).unwrap();
+    }, [pair("base-foo", "layer-foo")], [("base-bar", 3)];
+    layer_mutation_write_batch_pairs_batch_file_outside_paths: false, |handle, batch| {
+        handle.write_batch(&batch).unwrap();
+    }, [pair("base-foo", "layer-foo")], [("base-bar", 3)];
 }
