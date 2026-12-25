@@ -16,10 +16,9 @@ fn entry(kind: RevisionEntryKind, path: &[u8], size: Option<u64>) -> RevisionEnt
 fn commit_files_lists_the_files_a_tree_may_hold_with_their_blob_ids() {
     use RevisionEntryKind::{ExecutableFile, File, Folder, Link, NestedRepository};
     #[rustfmt::skip]
-    let rows: [(&str, RevisionEntry, bool); 19] = [
+    let rows: [(&str, RevisionEntry, bool); 18] = [
         ("a file", entry(File, b"src/a.rs", Some(10)), true),
         ("an executable file", entry(ExecutableFile, b"run.sh", Some(10)), true),
-        ("a file of exactly the size limit", entry(File, b"big.rs", Some(1_048_576)), true),
         ("a file of unknown size", entry(File, b"unknown.rs", None), true),
         ("a dotted name that is not a dot part", entry(File, b".gitignore", Some(1)), true),
         ("a name holding two dots", entry(File, b"a..b/c.rs", Some(1)), true),

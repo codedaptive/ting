@@ -19,16 +19,18 @@ pub fn materialize_commit(
     let listing = list_commit(vcs, dir, commit)?;
     std::fs::create_dir_all(into)
         .map_err(|error| VcsError::Failed(format!("could not make {}: {error}", into.display()).into()))?;
-    let (large, small): (Vec<_>, Vec<_>) =
-        listing.files.iter().partition(|(_, file)| file.size.is_some_and(|size| size > max_file_bytes));
-    for chunk in small.chunks(READ_CHUNK) {
+    let mut to_read = Vec::new();
+    for (path, file) in &listing.files {
+        match file.size {
+            Some(size) if size > max_file_bytes => write_large_file(&into.join(path), size)?,
+            _ => to_read.push((path, file)),
+        }
+    }
+    for chunk in to_read.chunks(READ_CHUNK) {
         write_chunk(vcs, dir, chunk, into, max_file_bytes)?;
     }
-    for (path, file) in large {
-        write_large_file(vcs, dir, file, &into.join(path), max_file_bytes)?;
-    }
     for (link, file) in &listing.links {
-        copy_linked_file(&into.join(file), &into.join(link))?;
+        write_linked_file(&into.join(file), &into.join(link), max_file_bytes)?;
     }
     Ok(listing.content_ids())
 }
@@ -45,7 +47,7 @@ fn write_chunk(
     for ((path, file), bytes) in chunk.iter().zip(contents) {
         let path = into.join(path);
         if bytes.len() as u64 > max_file_bytes {
-            write_large_file(vcs, dir, file, &path, max_file_bytes)?;
+            write_tree_file(&path, &vcs.stored_contents(dir, std::slice::from_ref(&file.id))?.concat())?;
         } else {
             write_tree_file(&path, &bytes)?;
         }
@@ -53,11 +55,15 @@ fn write_chunk(
     Ok(())
 }
 
-fn copy_linked_file(file: &Path, link: &Path) -> Result<(), VcsError> {
+fn write_linked_file(file: &Path, link: &Path, max_file_bytes: u64) -> Result<(), VcsError> {
     if link.symlink_metadata().is_ok() {
         return Ok(());
     }
     let failed = |error: std::io::Error| VcsError::Failed(format!("could not write {}: {error}", link.display()).into());
+    let size = file.metadata().map_err(failed)?.len();
+    if size > max_file_bytes {
+        return write_large_file(link, size);
+    }
     if let Some(folder) = link.parent() {
         std::fs::create_dir_all(folder).map_err(failed)?;
     }
