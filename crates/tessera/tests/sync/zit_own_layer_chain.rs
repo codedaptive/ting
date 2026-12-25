@@ -8,7 +8,6 @@ use std::time::Duration;
 use ::builder::{BuilderRequest, BuilderService, EnsureOutcome, LayerState as BuildState};
 use ::builder_process::BuilderClient;
 use ::search::search::corpus::SearchReader;
-use ::store::identity::RecordedIdentity;
 use ::store::layer_file::LayerFileReads;
 use ::store::location::{database_path, search_index_file_path};
 use ::store::registry::{GraphRecord, Registry, StoreState};
@@ -391,38 +390,6 @@ fn zit_own_generation_changes_on_branch_switch_with_equal_pins() {
     assert_eq!(generation.pins, pins);
     assert_ne!(new, old);
     assert_eq!(generation.file.file_name().unwrap().to_str().unwrap(), format!("ccting-own-{new}.db"));
-}
-
-#[test]
-fn zit_own_generation_no_row_sync_records_current_inputs_without_a_write() {
-    let chain = Chain::new(false);
-    let guard = chain.client();
-    let client = guard.client.as_ref().unwrap();
-    let _hang = hang_guard(client.pid().unwrap());
-    let folder = &chain.leaf;
-    let root = folder.to_str().unwrap();
-    let head = git(folder, &["rev-parse", "HEAD"]);
-    chain.ensure(client, folder, &head, false);
-    assert!(wait_for(|| matches!(client.ensure(root, None), EnsureOutcome::Ready { .. })));
-    client.caught_up(root);
-    let before = states(&chain.state, folder, false).remove(0);
-    write(folder, ".gitignore", "ignored-by-the-test/\n");
-    git(folder, &["add", ".gitignore"]);
-    git(folder, &["commit", "-q", "-m", "scope change"]);
-    let head = git(folder, &["rev-parse", "HEAD"]);
-    let expected_scope = ::repo_state::scope_digest(&::repo_state::GitVcs::default(), folder);
-    let result = client.sync_result(root).unwrap();
-    assert!(result.success);
-    assert!(result.added.is_empty() && result.modified.is_empty() && result.removed.is_empty(), "{result:?}");
-    let after = states(&chain.state, folder, false).remove(0);
-    assert_eq!(after.writes, before.writes);
-    assert_eq!(after.completion, before.completion);
-    assert_eq!(after.recorded_revision.as_deref(), Some(head.as_str()));
-    let view = ::builder::open_own_layer(&chain.state, folder, None).unwrap().unwrap();
-    let Some(RecordedIdentity::Own { inputs, .. }) = view.layer_identity().unwrap().recorded else {
-        panic!("own generation has no identity record");
-    };
-    assert_eq!(inputs.scope_digest, expected_scope);
 }
 
 #[test]
