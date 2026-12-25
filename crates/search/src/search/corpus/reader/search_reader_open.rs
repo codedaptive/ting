@@ -43,6 +43,7 @@ impl SearchReader {
             _storage: storage,
             rows,
             view: None,
+            matched_stamp: None,
         };
         reader.refresh()?;
         Ok(Some(reader))
