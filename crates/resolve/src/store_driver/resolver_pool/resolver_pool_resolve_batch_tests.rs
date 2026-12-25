@@ -136,7 +136,7 @@ mod integration {
         let expected = sequential(&t, &refs);
         assert_eq!(expected.type_member_edges.len(), 1);
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2, Default::default()).unwrap();
+            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2).unwrap();
             let mut ticks = Vec::new();
             let actual = pool
                 .resolve_batch(vec![refs], &mut |n| {
@@ -170,7 +170,7 @@ mod integration {
         let expected = sequential(&t, &refs);
         assert_eq!(expected.type_member_edges.len(), 5);
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2, Default::default()).unwrap();
+            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2).unwrap();
             let chunks = refs.chunks(2).map(|chunk| chunk.to_vec()).collect();
             let actual = pool
                 .resolve_batch(chunks, &mut |_| ControlFlow::Continue(()))
@@ -215,7 +215,7 @@ mod integration {
         for workers in [2, 4] {
             for split in [true, false] {
                 std::thread::scope(|scope| {
-                    let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), workers, Default::default()).unwrap();
+                    let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), workers).unwrap();
                     let chunks = if split {
                         vec![swift.clone(), rust.clone()]
                     } else {

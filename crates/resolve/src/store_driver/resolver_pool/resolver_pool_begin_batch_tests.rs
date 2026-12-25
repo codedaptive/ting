@@ -16,7 +16,7 @@ mod integration {
     fn zit_begun_batch_completes_without_finish() {
         let t = TempStore::new("pool-begin-without-finish");
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2, Default::default()).unwrap();
+            let pool = ResolverPool::start(scope, reader(db(&t)), &t.root(), 2).unwrap();
             pool.begin_batch(
                 (0..9)
                     .map(|i| vec![reference(&format!("ref{i}"))])

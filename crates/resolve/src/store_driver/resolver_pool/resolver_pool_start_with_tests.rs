@@ -33,7 +33,7 @@ mod integration {
             let body = {
                 let exits = exits.clone();
                 move |worker, inbox, out| {
-                    store_worker(worker, &reader(db.clone()), &root, inbox, out, &Default::default());
+                    store_worker(worker, &reader(db.clone()), &root, inbox, out);
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
             };
@@ -57,7 +57,7 @@ mod integration {
                 let exits = exits.clone();
                 move |worker, inbox, out| {
                     let path = if worker == 0 { &missing } else { &db };
-                    store_worker(worker, &reader(path.clone()), &root, inbox, out, &Default::default());
+                    store_worker(worker, &reader(path.clone()), &root, inbox, out);
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
             };

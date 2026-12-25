@@ -26,7 +26,7 @@ where
         options,
         batch_size,
         FAN_OUT_FROM,
-        |scope, workers, tests| ResolverPool::start(scope, open.clone(), root, workers, tests),
+        |scope, workers| ResolverPool::start(scope, open.clone(), root, workers),
         progress,
     )
 }

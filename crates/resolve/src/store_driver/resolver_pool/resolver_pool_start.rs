@@ -1,6 +1,4 @@
-use std::collections::HashSet;
 use std::path::Path;
-use std::sync::Arc;
 use std::thread::Scope;
 
 use super::store_worker::store_worker;
@@ -14,7 +12,6 @@ impl<'scope> ResolverPool<'scope> {
         open: O,
         root: &Path,
         workers: usize,
-        tests: Arc<HashSet<String>>,
     ) -> Result<Self, String>
     where
         O: Fn() -> Result<S, StoreError> + Send + Sync + Clone + 'scope,
@@ -22,7 +19,7 @@ impl<'scope> ResolverPool<'scope> {
     {
         let root = root.to_path_buf();
         Self::start_with(scope, workers, move |worker, inbox, outbox| {
-            store_worker(worker, &open, &root, inbox, outbox, &tests)
+            store_worker(worker, &open, &root, inbox, outbox)
         })
     }
 }

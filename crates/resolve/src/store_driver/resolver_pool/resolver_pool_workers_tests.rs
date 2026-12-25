@@ -14,7 +14,7 @@ mod integration {
         std::thread::scope(|scope| {
             for (asked, runs) in [(2, 2), (4, 4), (5, 5), (16, 16), (17, 16)] {
                 assert_eq!(
-                    ResolverPool::start(scope, reader(db.clone()), &root, asked, Default::default())
+                    ResolverPool::start(scope, reader(db.clone()), &root, asked)
                         .unwrap()
                         .workers(),
                     runs

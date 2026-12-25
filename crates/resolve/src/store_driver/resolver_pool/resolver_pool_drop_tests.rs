@@ -22,7 +22,7 @@ mod integration {
             let body = {
                 let exits = exits.clone();
                 move |worker, inbox, out| {
-                    store_worker(worker, &reader(db.clone()), &root, inbox, out, &Default::default());
+                    store_worker(worker, &reader(db.clone()), &root, inbox, out);
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
             };

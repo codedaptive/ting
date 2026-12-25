@@ -1,7 +1,5 @@
-use std::collections::HashSet;
 use std::ops::ControlFlow;
 use std::path::Path;
-use std::sync::Arc;
 use std::thread::Scope;
 use std::time::Duration;
 
@@ -27,15 +25,9 @@ pub(crate) fn drive_parallel<'env, S>(
     progress: &mut dyn FnMut(usize) -> ControlFlow<()>,
 ) -> Result<ParallelResolution, StoreError>
 where
-    S: for<'scope> FnMut(
-        &'scope Scope<'scope, 'env>,
-        usize,
-        Arc<HashSet<String>>,
-    ) -> Result<ResolverPool<'scope>, String>,
+    S: for<'scope> FnMut(&'scope Scope<'scope, 'env>, usize) -> Result<ResolverPool<'scope>, String>,
 {
-    let tests = ::store::FileReads::declared_test_paths(store)?;
-    let _tests = ::shared::DeclaredTests::enter(tests.clone());
-    let tests = Arc::new(tests);
+    let _tests = ::store::FileReads::test_scope(store)?;
     let ctx = StoreContext::new(store, root);
     let imports = JsImportResolver::new();
     let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
@@ -50,7 +42,7 @@ where
         }
     };
     let (mut out, interrupted) = std::thread::scope(|scope| {
-        let mut start = |workers| start(scope, workers, Arc::clone(&tests));
+        let mut start = |workers| start(scope, workers);
         let mut run = ParallelRun {
             store,
             ctx: &ctx,
