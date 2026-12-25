@@ -22,7 +22,8 @@ fn names_within_the_distance_come_by_distance_then_name_order_scored_by_distance
         "getUser",
         &CandidateFilters::default(),
         10,
-    );
+        &|ids| super::rank_fixture::nodes_of(&nodes, ids),
+    ).unwrap();
     // `getUser` is 7 long, so distance 2 is allowed; at distance 1 names go in byte order (`getUsar` < `getUsers`
     // < `getUsor`), and `getUserNames` is 5 away.
     assert_eq!(ids(&got, |c| &c.id), ["zero", "one-a", "far", "one-b"]);
@@ -33,7 +34,7 @@ fn names_within_the_distance_come_by_distance_then_name_order_scored_by_distance
 #[test]
 fn a_short_text_allows_one_edit() {
     let nodes = [node("1", "abcd", "a.rs"), node("2", "axxx", "a.rs")];
-    let got = fuzzy_candidates(&catalog(&nodes), "abcx", &CandidateFilters::default(), 10);
+    let got = fuzzy_candidates(&catalog(&nodes), "abcx", &CandidateFilters::default(), 10, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
     assert_eq!(ids(&got, |c| &c.id), ["1"]);
 }
 
@@ -43,10 +44,21 @@ fn each_name_gives_five_nodes_and_the_limit_stops_the_scan() {
         .map(|i| node(&format!("n{i}"), "parse", &format!("f{i}.rs")))
         .chain([node("p", "parsx", "z.rs")])
         .collect();
-    let got = fuzzy_candidates(&catalog(&nodes), "parse", &CandidateFilters::default(), 10);
+    let got = fuzzy_candidates(&catalog(&nodes), "parse", &CandidateFilters::default(), 10, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
     assert_eq!(ids(&got, |c| &c.id), ["n0", "n1", "n2", "n3", "n4", "p"]);
-    let got = fuzzy_candidates(&catalog(&nodes), "parse", &CandidateFilters::default(), 3);
+    let got = fuzzy_candidates(&catalog(&nodes), "parse", &CandidateFilters::default(), 3, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
     assert_eq!(ids(&got, |c| &c.id), ["n0", "n1", "n2"]);
+
+    let nodes: Vec<Node> = (1..=7).map(|i| Node {
+        start_line: i,
+        ..node(&format!("n{i}"), "parse", "same.rs")
+    }).collect();
+    for reversed in [false, true] {
+        let mut rows = nodes.clone();
+        if reversed { rows.reverse(); }
+        let got = fuzzy_candidates(&catalog(&rows), "parse", &CandidateFilters::default(), 10, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
+        assert_eq!(ids(&got, |c| &c.id), ["n1", "n2", "n3", "n4", "n5"], "reversed {reversed}");
+    }
 }
 
 #[test]
@@ -69,7 +81,7 @@ fn without_field_filters_only_the_first_fifty_names_are_looked_up() {
         kinds: vec![NodeKind::Class],
         ..CandidateFilters::default()
     };
-    assert!(fuzzy_candidates(&catalog(&nodes), "abcde", &classes, 10).is_empty());
+    assert!(fuzzy_candidates(&catalog(&nodes), "abcde", &classes, 10, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap().is_empty());
     let with_fields = CandidateFilters {
         fields: Some(FieldFilters {
             paths: vec!["a.rs".into()],
@@ -77,7 +89,7 @@ fn without_field_filters_only_the_first_fifty_names_are_looked_up() {
         }),
         ..classes
     };
-    let got = fuzzy_candidates(&catalog(&nodes), "abcde", &with_fields, 10);
+    let got = fuzzy_candidates(&catalog(&nodes), "abcde", &with_fields, 10, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
     assert_eq!(got.len(), 10);
     assert_eq!(got[0].id, "n50");
 }
