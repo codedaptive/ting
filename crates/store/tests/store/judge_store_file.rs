@@ -16,6 +16,7 @@ fn judge_store_file() {
         ("journal", Foreign),
         ("wal", Foreign),
         ("empty-wal", Ting),
+        ("empty-journal", Ting),
         ("sqlite-0", Foreign),
         ("sqlite-7", Foreign),
         ("keyless", Foreign),
@@ -24,6 +25,7 @@ fn judge_store_file() {
         ("directory", Foreign),
         ("empty-with-wal", Foreign),
         ("empty-with-journal", Foreign),
+        ("empty-with-empty-journal", Ting),
         ("rebuild-ting", Foreign),
         ("rebuild-empty", Ting),
         #[cfg(unix)]
@@ -39,7 +41,7 @@ fn judge_store_file() {
                 fs::write(&path, vec![b'x'; 4096]).unwrap();
                 fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
             }
-            "ting" | "journal" | "wal" | "empty-wal" | "rebuild-ting" => {
+            "ting" | "journal" | "wal" | "empty-wal" | "empty-journal" | "rebuild-ting" => {
                 drop(Store::open_writer(&path).unwrap());
                 assert!(fs::metadata(&path).unwrap().len() > 0, "{label}");
                 assert!(!index.join("db.key").exists(), "{label}");
@@ -53,6 +55,8 @@ fn judge_store_file() {
                     fs::write(index.join("ccting.db-wal"), b"wal bytes").unwrap();
                 } else if label == "empty-wal" {
                     fs::write(index.join("ccting.db-wal"), b"").unwrap();
+                } else if label == "empty-journal" {
+                    fs::write(index.join("ccting.db-journal"), b"").unwrap();
                 }
             }
             "sqlite-0" | "sqlite-7" => {
@@ -66,6 +70,10 @@ fn judge_store_file() {
             }
             "keyless" => crate::foreign_file_refusal::make_keyless_encrypted_file(&path, &dir.join("backup")),
             "empty" | "rebuild-empty" => fs::write(&path, b"").unwrap(),
+            "empty-with-empty-journal" => {
+                fs::write(&path, b"").unwrap();
+                fs::write(index.join("ccting.db-journal"), b"").unwrap();
+            }
             "empty-with-wal" | "empty-with-journal" => {
                 fs::write(&path, b"").unwrap();
                 let side = if label == "empty-with-wal" { "ccting.db-wal" } else { "ccting.db-journal" };
