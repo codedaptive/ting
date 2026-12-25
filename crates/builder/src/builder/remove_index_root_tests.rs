@@ -265,7 +265,14 @@ mod integration {
         let folder = db.parent().unwrap();
         let before = snapshot(folder);
         assert!(folder.join("writer.pid").exists());
-        assert_eq!(remove_index_root(&service.shared, &key, None), Err(WatchSyncError::Failed("the index builder is stopping".into())));
+        assert_eq!(
+            remove_index_root(&service.shared, &key, None),
+            Err(WatchSyncError::Failed("the index builder is stopping, nothing was removed, run uninit again".into()))
+        );
         assert_eq!(snapshot(folder), before);
+        let state = service.shared.lock();
+        let queue = state.queue.state();
+        assert!(queue.waiting.is_empty() && queue.running.is_empty(), "uninit queued nothing while the builder stops");
+        assert!(state.removing.is_empty() && !state.building.contains(&default_key(&key)));
     }
 }

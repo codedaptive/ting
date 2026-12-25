@@ -158,6 +158,36 @@ fn an_idle_exit_resends_the_same_line_and_returns_the_next_builders_answer() {
 }
 
 #[test]
+fn an_idle_exit_answers_a_waiting_remove_index_with_the_stopping_line_and_never_resends_it() {
+    let mut options = BuilderClientOptions::new("/nonexistent");
+    options.timings.up_wait = Duration::from_millis(5);
+    let shared = Arc::new(ClientShared::new(options));
+    let (first, original) = child(1, false);
+    let (second, resent) = child(2, false);
+    let mut state = shared.lock();
+    state.child = Some(first);
+    state.up = true;
+    drop(state);
+    let caller = shared.clone();
+    let remove = |id| BuilderRequest::RemoveIndex { id, root: "/r".into(), folder: None };
+    let rpc = std::thread::spawn(move || client_rpc_with_progress(&caller, remove, None, None));
+    let line = original.recv_timeout(LIMIT).unwrap();
+    assert_eq!(serde_json::from_slice::<Value>(&line).unwrap(), json!({"op":"removeIndex","id":1,"root":"/r"}));
+    let mut state = shared.lock();
+    assert!(builder_exited(&mut state, 1, Instant::now(), &shared.options.timings, true));
+    state.child = Some(second);
+    state.up = true;
+    drop(state);
+    shared.notify();
+    assert_eq!(
+        rpc.join().unwrap(),
+        Err(WatchSyncError::Failed("the index builder is stopping, nothing was removed, run uninit again".into()))
+    );
+    assert!(resent.try_recv().is_err(), "the next builder was never asked to remove the index");
+    assert!(shared.lock().pending.is_empty());
+}
+
+#[test]
 fn progress_before_the_reply_is_handed_over_and_the_registration_goes() {
     let arrived = || {
         Some(vec![pushed(1, IndexPhase::Scanning, 3), pushed(2, IndexPhase::Parsing, 9), pushed(1, IndexPhase::Parsing, 12), reply(1)])
