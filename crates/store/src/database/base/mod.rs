@@ -31,6 +31,7 @@ pub(super) mod kit_configuration;
 pub(super) mod kit_error;
 pub(super) mod kit_key_refusal;
 pub(super) mod kit_open_error;
+mod kit_reader_storage;
 pub(super) mod kit_refused_foreign_file;
 pub(super) mod kit_storage;
 pub(super) mod lock_connection;
