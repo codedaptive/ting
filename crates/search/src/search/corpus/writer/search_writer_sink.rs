@@ -39,8 +39,8 @@ impl SearchSink for SearchWriter {
         SearchWriter::commit(self)
     }
 
-    fn discard(&mut self, db_path: &Path) -> Result<(), String> {
-        SearchWriter::discard(self, db_path)
+    fn discard(&mut self, search_path: &Path) -> Result<(), String> {
+        SearchWriter::discard(self, search_path)
     }
 
     fn stamp(&mut self, revision: u64) -> Result<(), String> {

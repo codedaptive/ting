@@ -3,11 +3,11 @@ use std::path::Path;
 
 use super::super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use crate::search::corpus::corpus_test_support::node;
 
 fn rebuilt(db: &Path) -> SearchWriter {
-    let mut writer = SearchWriter::open(db).unwrap();
+    let mut writer = SearchWriter::open(&search_index_file_path(db)).unwrap();
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
     writer
 }
@@ -16,7 +16,7 @@ fn rebuilt(db: &Path) -> SearchWriter {
 fn answers_the_committed_stamp_only_when_marked_as_the_content_revision() {
     type Writer = fn(&Path) -> SearchWriter;
     let cases: [(&str, Writer, Option<u64>); 7] = [
-        ("no corpus yet", |db| SearchWriter::open(db).unwrap(), None),
+        ("no corpus yet", |db| SearchWriter::open(&search_index_file_path(db)).unwrap(), None),
         ("rebuilt, unstamped", rebuilt, None),
         (
             "a plain stamp",
@@ -60,7 +60,7 @@ fn answers_the_committed_stamp_only_when_marked_as_the_content_revision() {
             "read-only, no connections open",
             |db| {
                 rebuilt(db).stamp_content_revision(9).unwrap();
-                SearchWriter::open(db).unwrap()
+                SearchWriter::open(&search_index_file_path(db)).unwrap()
             },
             Some(9),
         ),

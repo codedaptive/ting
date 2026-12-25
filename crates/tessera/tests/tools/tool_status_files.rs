@@ -27,7 +27,7 @@ use ::shared::locale_compare;
 use ::shared::test_support::TempDir;
 use ::shared::FileRecord;
 use ::shared::PROGRAM_NAME;
-use ::store::location::database_path;
+use ::store::location::{database_path, search_index_file_path};
 use ::store::Store;
 use ::tool_support::project::open_indexed_project;
 use serde_json::{json, Value};
@@ -58,7 +58,7 @@ fn indexed(label: &str) -> Indexed {
     write(root, "tools/gen.py", "def generate():\n    return 1\n");
     let db = database_path(root);
     let store = Store::open_writer(&db).unwrap();
-    let mut sidecar = SearchWriter::open(&db).unwrap();
+    let mut sidecar = SearchWriter::open(&search_index_file_path(&db)).unwrap();
     let options = IndexOptions {
         threads: 1,
         indexed_at: Some(1_761_912_896_789),

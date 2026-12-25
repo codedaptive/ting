@@ -5,7 +5,7 @@ use super::super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
 use ::shared::FileRecord;
 use ::shared::Language;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use ::store::Store;
 use ::store::StoreBatch;
 use crate::search::corpus::corpus_test_support::format_two_sidecar;
@@ -38,7 +38,7 @@ fn write_index(db: &Path) {
 }
 
 fn rebuilt(db: &Path) -> SearchWriter {
-    let mut writer = SearchWriter::open(db).unwrap();
+    let mut writer = SearchWriter::open(&search_index_file_path(db)).unwrap();
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
     writer
 }
@@ -77,7 +77,7 @@ fn only_a_sidecar_stamped_with_the_stores_content_revision_opens() {
         let store = Store::open_reader(&db).unwrap();
         let revision = store.content_revision().unwrap();
         write_sidecar(&db, revision);
-        let opened = SearchReader::open_current(&db, &store).unwrap();
+        let opened = SearchReader::open_current(&search_index_file_path(&db), &store).unwrap();
         assert_eq!(
             opened.map(|mut reader| reader.store_revision()),
             current.then_some(Some(revision)),

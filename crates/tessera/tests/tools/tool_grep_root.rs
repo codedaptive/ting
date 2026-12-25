@@ -12,7 +12,7 @@ use ::server_core::projects::ProjectOpener;
 use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::ToolCall;
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
+use ::store::location::{database_path, search_index_file_path};
 use ::store::Store;
 use ::index::index_repo;
 use ::index::IndexOptions;
@@ -23,7 +23,7 @@ use ::search::search::corpus::SearchWriter;
 fn index(root: &Path) {
     let db = database_path(root);
     let store = Store::open_writer(&db).unwrap();
-    let mut sidecar = SearchWriter::open(&db).unwrap();
+    let mut sidecar = SearchWriter::open(&search_index_file_path(&db)).unwrap();
     assert!(
         index_repo(
             root,

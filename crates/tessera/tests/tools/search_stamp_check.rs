@@ -4,7 +4,7 @@ use std::path::Path;
 use search::search::corpus::SearchWriter;
 use shared::test_support::TempDir;
 use shared::Language;
-use store::location::database_path;
+use store::location::{database_path, search_index_file_path};
 use store::{IndexLayer, LayeredStore, Store};
 use tool_support::project::test_project::TestProject;
 use tool_support::project::IndexedProject;
@@ -19,7 +19,7 @@ enum Stamp {
 
 fn write_sidecar(db: &Path, stamp: Stamp) {
     let revision = Store::open_reader(db).unwrap().content_revision().unwrap();
-    let mut writer = SearchWriter::open(db).unwrap();
+    let mut writer = SearchWriter::open(&search_index_file_path(db)).unwrap();
     writer.rebuild(&[]).unwrap();
     match stamp {
         Stamp::Current => writer.stamp_content_revision(revision).unwrap(),
@@ -85,7 +85,7 @@ mod held_reader {
         writer.close().unwrap();
         if restamp {
             let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
-            SearchWriter::open(&db).unwrap().stamp_content_revision(revision).unwrap();
+            SearchWriter::open(&search_index_file_path(&db)).unwrap().stamp_content_revision(revision).unwrap();
         }
         assert_eq!(project.search().unwrap().is_some(), expected);
     }

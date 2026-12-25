@@ -53,7 +53,7 @@ extension_rows!(
 fn configured_index(repo: &BlastRepo) {
     let db = store::location::database_path(&repo.root);
     let store = store::Store::open_writer(&db).unwrap();
-    let mut search = search::search::corpus::SearchWriter::open(&db).unwrap();
+    let mut search = search::search::corpus::SearchWriter::open(&store::location::search_index_file_path(&db)).unwrap();
     let options = index::IndexOptions {
         scan: Some(source_files::load_scan_config(&repo.root)), threads: 1, ..Default::default()
     };

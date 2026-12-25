@@ -8,7 +8,7 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 use ::store::location::database_path;
-use ::search::search::corpus::search_sidecar_path;
+use ::store::location::search_index_file_path;
 use ::search::search::corpus::SearchWriter;
 use ::search::search::rank::SearchResult;
 
@@ -52,7 +52,7 @@ macro_rules! sidecar_fallback_cases {
                     write_config(dir.root(), r#"{"deprioritize": ["src/"]}"#, 1_900_000_201);
                 }
                 let project = dir.open();
-                let sidecar = search_sidecar_path(&database_path(dir.root()));
+                let sidecar = search_index_file_path(&database_path(dir.root()));
                 if $sidecar {
                     rusqlite::Connection::open(sidecar)
                         .unwrap()
@@ -84,7 +84,7 @@ fn rit_a_discarded_sidecar_reader_is_dropped_and_search_falls_back() {
     let dir = fixture("context-search-refresh-error", true);
     let strict = dir.open();
     let legacy = dir.open();
-    let db = database_path(dir.root());
+    let db = search_index_file_path(&database_path(dir.root()));
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.discard(&db).unwrap();
     assert!(!strict.context_search_nodes("alpha", &[], 10).unwrap().is_empty());
@@ -151,4 +151,3 @@ fn rit_deprioritize_config_context_search_nodes_damps_the_same_as_search_nodes()
     assert_eq!(score_of(&before, "product"), score_of(&after, "product"));
     assert_eq!(after, open.search_nodes("usage", &[], 10).unwrap());
 }
-

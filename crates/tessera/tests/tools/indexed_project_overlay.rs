@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 use shared::test_support::TempDir;
 use shared::{Edge, EdgeKind, FileRecord, Node, NodeKind};
-use store::location::database_path;
+use store::location::{database_path, search_index_file_path};
 use store::{FileWrites, LayeredStore, Store, StoreBatch};
 use tool_support::project::IndexedProject;
 
@@ -36,7 +36,7 @@ fn index(root: &Path, nodes: &[Node], edges: &[Edge], files: &[FileRecord]) {
     let store = Store::open_writer(&db).unwrap();
     store.write_batch(&batch(nodes, edges, files)).unwrap();
     store.close().unwrap();
-    let mut search = search::search::corpus::SearchWriter::open(&db).unwrap();
+    let mut search = search::search::corpus::SearchWriter::open(&search_index_file_path(&db)).unwrap();
     search.rebuild(nodes).unwrap();
     let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
     search.stamp_content_revision(revision).unwrap();

@@ -5,7 +5,7 @@ use persistence_kit::{SchemaDeclaration, Storage};
 
 use super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use crate::search::corpus::corpus_test_support::format_one_sidecar;
 use crate::search::corpus::corpus_test_support::format_two_sidecar;
 use crate::search::corpus::corpus_test_support::meta_of;
@@ -34,7 +34,7 @@ fn format_two_leftovers(sidecar: &Path) -> (bool, bool) {
 }
 
 fn alpha_ids(db: &Path) -> Vec<String> {
-    let mut reader = SearchReader::open(db).unwrap().unwrap();
+    let mut reader = SearchReader::open(&search_index_file_path(db)).unwrap().unwrap();
     reader
         .phrase_matches(&["alpha".to_string()], false)
         .unwrap()
@@ -44,7 +44,7 @@ fn alpha_ids(db: &Path) -> Vec<String> {
 type PaddedAnswers = (Vec<String>, Vec<String>, (i64, i64), Vec<String>, Option<u64>);
 
 fn padded_answers(db: &Path) -> PaddedAnswers {
-    let mut reader = SearchReader::open(db).unwrap().unwrap();
+    let mut reader = SearchReader::open(&search_index_file_path(db)).unwrap().unwrap();
     let meta = meta_of(&db.with_file_name("ccting-search.db")).unwrap();
     let token = |text: &str| vec![text.to_string()];
     (
@@ -75,7 +75,7 @@ fn a_padded_format_one_sidecar_migrates_on_first_write_and_keeps_its_answers() {
     );
     assert_eq!(padded_answers(&db), expected);
 
-    let mut writer = SearchWriter::open(&db).unwrap();
+    let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
     assert_eq!(version_of(&sidecar), 1);
     writer.begin().unwrap();
     drop(writer);
@@ -87,7 +87,7 @@ fn a_padded_format_one_sidecar_migrates_on_first_write_and_keeps_its_answers() {
 #[test]
 fn opening_keeps_the_sidecar_path_without_creating_files() {
     let dir = TempDir::new("writer-open");
-    let writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let writer = SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     assert_eq!(writer.sidecar, dir.join("ccting-search.db"));
     assert_eq!(std::fs::read_dir(&dir.path).unwrap().count(), 0);
 }
@@ -95,7 +95,8 @@ fn opening_keeps_the_sidecar_path_without_creating_files() {
 #[test]
 fn first_write_creates_a_format_four_sidecar_without_legacy_fields() {
     let dir = TempDir::new("writer-open-format-four");
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     assert!(!writer.sidecar.exists());
     writer.begin().unwrap();
     assert_eq!(version_of(&writer.sidecar), 4);
@@ -112,7 +113,7 @@ fn first_write_migrates_format_two_keeping_its_meta_and_answers() {
     let before = alpha_ids(&db);
     assert_eq!(before, ["n1"]);
 
-    let mut writer = SearchWriter::open(&db).unwrap();
+    let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
     assert_eq!(version_of(&sidecar), 2);
     writer.begin().unwrap();
     assert_eq!(version_of(&sidecar), 4);
@@ -138,7 +139,8 @@ fn first_write_migrates_format_one_through_both_steps() {
     let dir = TempDir::new("writer-open-format-one");
     let sidecar = dir.join("ccting-search.db");
     format_one_sidecar(&sidecar);
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     assert_eq!(version_of(&sidecar), 1);
     writer.begin().unwrap();
     assert_eq!(version_of(&sidecar), 4);
@@ -154,7 +156,7 @@ fn a_sidecar_a_newer_tessera_wrote_is_refused() {
     let newer = SchemaDeclaration::new(SEARCH_KIT_ID, SEARCH_SCHEMA_VERSION + 1, vec![]);
     storage.open(&newer).unwrap();
     drop(storage);
-    let Err(err) = SearchWriter::open(&dir.join(DATABASE_FILENAME)) else {
+    let Err(err) = SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))) else {
         panic!("a newer sidecar opened");
     };
     assert!(err.contains("newer"), "{err}");

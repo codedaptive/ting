@@ -10,7 +10,7 @@ use ::server_core::projects::ProjectOpener;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
+use ::store::location::{database_path, search_index_file_path};
 use ::store::Store;
 use ::index::index_repo;
 use ::index::IndexOptions;
@@ -70,7 +70,7 @@ impl IndexedRepo {
         }
         let db = database_path(&dir.path);
         let store = Store::open_writer(&db).unwrap();
-        let mut sidecar = SearchWriter::open(&db).unwrap();
+        let mut sidecar = SearchWriter::open(&search_index_file_path(&db)).unwrap();
         let options = IndexOptions {
             threads: 1,
             ..IndexOptions::default()

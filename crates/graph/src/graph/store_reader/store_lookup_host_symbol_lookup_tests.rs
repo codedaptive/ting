@@ -11,6 +11,7 @@ use crate::graph::test_support::file;
 use crate::graph::test_support::node;
 use ::search::search::corpus::SearchWriter;
 use ::search::search::rank::SearchOptions;
+use ::store::location::search_index_file_path;
 
 use super::store_lookup_host::StoreLookupHost;
 use super::test_index::TestIndex;
@@ -50,9 +51,9 @@ fn rit_the_search_falls_back_without_a_sidecar_and_uses_one_once_written() {
     let host = host(&index);
     assert_eq!(ids(&host.search_nodes("signIn", 10)), ["b", "a"]);
     assert!(host.search_nodes("widget", 10).is_empty());
-    let mut writer = SearchWriter::open(&index.folder().join(::store::location::DATABASE_FILENAME)).unwrap();
-    writer.rebuild(&nodes()).unwrap();
     let db = index.folder().join(::store::location::DATABASE_FILENAME);
+    let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    writer.rebuild(&nodes()).unwrap();
     let revision = ::store::Store::open_reader(&db).unwrap().content_revision().unwrap();
     writer.stamp_content_revision(revision).unwrap();
     assert_eq!(ids(&host.search_nodes("widget", 10)), ["c"]);
@@ -66,7 +67,7 @@ mod search_stamp_check {
         let index = TestIndex::new("host-search-stamp", &nodes(), &[], &[]);
         let db = index.folder().join(::store::location::DATABASE_FILENAME);
         let revision = ::store::Store::open_reader(&db).unwrap().content_revision().unwrap();
-        let mut writer = SearchWriter::open(&db).unwrap();
+        let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
         writer.rebuild(&nodes()).unwrap();
         match stamp {
             "current" => writer.stamp_content_revision(revision).unwrap(),
@@ -93,7 +94,7 @@ mod search_stamp_check {
             let index = TestIndex::new("host-held-search-stamp", &nodes(), &[], &[]);
             let db = index.folder().join(::store::location::DATABASE_FILENAME);
             let revision = ::store::Store::open_reader(&db).unwrap().content_revision().unwrap();
-            let mut writer = SearchWriter::open(&db).unwrap();
+            let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
             writer.rebuild(&nodes()).unwrap();
             writer.stamp_content_revision(revision).unwrap();
             drop(writer);
@@ -106,7 +107,7 @@ mod search_stamp_check {
             writer.close().unwrap();
             if restamp {
                 let revision = ::store::Store::open_reader(&db).unwrap().content_revision().unwrap();
-                SearchWriter::open(&db).unwrap().stamp_content_revision(revision).unwrap();
+                SearchWriter::open(&search_index_file_path(&db)).unwrap().stamp_content_revision(revision).unwrap();
             }
             let found = host.search_nodes("widget", 10);
             assert_eq!(host.search.lock().unwrap().1.is_some(), expected);

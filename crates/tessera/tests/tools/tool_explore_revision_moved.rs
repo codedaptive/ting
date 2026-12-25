@@ -15,7 +15,7 @@ use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-use ::store::{location::database_path, schema::INDEXED_AT_COMMIT_KEY, LayeredStore, MetadataWrites, Store, StoreBatch};
+use ::store::{location::{database_path, search_index_file_path}, schema::INDEXED_AT_COMMIT_KEY, LayeredStore, MetadataWrites, Store, StoreBatch};
 use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::open_indexed_project_over::open_indexed_project_over;
 
@@ -59,7 +59,7 @@ fn run_case(case: &str) {
     let store = Store::open_writer(&db).unwrap();
     let vcs = GitVcs::default();
     let options = IndexOptions { git: Some(&vcs), threads: 1, ..IndexOptions::default() };
-    let mut search = SearchWriter::open(&db).unwrap();
+    let mut search = SearchWriter::open(&search_index_file_path(&db)).unwrap();
     assert!(index_repo(&repo.root, &store, &options, &mut search, &mut |_| {}, None).unwrap().success);
     if case == "empty-revision" {
         store.set_metadata(INDEXED_AT_COMMIT_KEY, "", 1000).unwrap();

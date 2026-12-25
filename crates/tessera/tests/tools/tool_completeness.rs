@@ -275,7 +275,7 @@ fn no_extractor(tool: &str, parse_failed: bool, source_unparsed: bool, line: &st
     repo.commit("add symbol");
     let db = ::store::location::database_path(&repo.root);
     let store = ::store::Store::open_writer(&db).unwrap();
-    let mut search = ::search::search::corpus::SearchWriter::open(&db).unwrap();
+    let mut search = ::search::search::corpus::SearchWriter::open(&::store::location::search_index_file_path(&db)).unwrap();
     let options = ::index::IndexOptions {
         scan: Some(::source_files::ScanConfig {
             overrides: std::collections::HashMap::from([

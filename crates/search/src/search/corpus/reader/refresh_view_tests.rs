@@ -4,10 +4,9 @@ use persistence_kit::Storage;
 use ::shared::file_identity;
 use super::refresh_view::refresh_view;
 use ::shared::test_support::TempDir;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::read_search_meta::read_search_meta;
-use crate::search::corpus::search_sidecar_path;
 use crate::search::corpus::sidecar_storage::sidecar_storage;
 use crate::search::corpus::write_search_meta::write_search_meta;
 use crate::search::corpus::SearchWriter;
@@ -15,9 +14,10 @@ use crate::search::corpus::SearchWriter;
 #[test]
 fn unchanged_generations_keep_the_view_and_a_new_delta_generation_reloads_it() {
     let dir = TempDir::new("refresh-view");
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     writer.rebuild(&[node("n1", "x", "a.ts")]).unwrap();
-    let sidecar = search_sidecar_path(&dir.join(DATABASE_FILENAME));
+    let sidecar = search_index_file_path(&dir.join(DATABASE_FILENAME));
     let identity = file_identity(&sidecar).unwrap();
     let rows = sidecar_storage(&sidecar, 1.0).unwrap().row_store();
     let mut view = None;
@@ -37,9 +37,10 @@ fn unchanged_generations_keep_the_view_and_a_new_delta_generation_reloads_it() {
 #[test]
 fn a_base_generation_with_no_file_is_an_error_after_every_attempt() {
     let dir = TempDir::new("refresh-view-no-base");
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     writer.rebuild(&[node("n1", "x", "a.ts")]).unwrap();
-    let sidecar = search_sidecar_path(&dir.join(DATABASE_FILENAME));
+    let sidecar = search_index_file_path(&dir.join(DATABASE_FILENAME));
     let rows = sidecar_storage(&sidecar, 1.0).unwrap().row_store();
     let mut meta = read_search_meta(rows.as_ref()).unwrap().unwrap();
     meta.base_generation = 9;

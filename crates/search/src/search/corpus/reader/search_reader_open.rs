@@ -11,20 +11,18 @@ use crate::search::corpus::oldest_readable_search_schema_version::OLDEST_READABL
 use crate::search::corpus::read_search_meta::read_search_meta;
 use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
 use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
-use crate::search::corpus::search_sidecar_path::search_sidecar_path;
 
 impl SearchReader {
-    pub fn open(db_path: &Path) -> Result<Option<SearchReader>, String> {
-        let sidecar = search_sidecar_path(db_path);
-        let Some(identity) = file_identity(&sidecar) else {
+    pub fn open(search_path: &Path) -> Result<Option<SearchReader>, String> {
+        let Some(identity) = file_identity(search_path) else {
             return Ok(None);
         };
-        let Some(storage) = admit_existing(&sidecar, READER_BUSY_TIMEOUT_SECS)
-            .map_err(|err| admit_error_text(&sidecar, err))?
+        let Some(storage) = admit_existing(search_path, READER_BUSY_TIMEOUT_SECS)
+            .map_err(|err| admit_error_text(search_path, err))?
         else {
             return Ok(None);
         };
-        if file_identity(&sidecar) != Some(identity) {
+        if file_identity(search_path) != Some(identity) {
             return Ok(None);
         }
         let version = storage
@@ -38,7 +36,7 @@ impl SearchReader {
             return Ok(None);
         }
         let mut reader = SearchReader {
-            sidecar,
+            sidecar: search_path.to_path_buf(),
             identity,
             _storage: storage,
             rows,

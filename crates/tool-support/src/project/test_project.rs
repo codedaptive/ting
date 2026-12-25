@@ -11,6 +11,7 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 use ::store::location::database_path;
+use ::store::location::search_index_file_path;
 use ::store::Store;
 use ::store::StoreBatch;
 use ::search::search::corpus::SearchWriter;
@@ -69,7 +70,7 @@ impl TestProject {
         writer.fill_search_counts().expect("fill search counts");
         writer.close().expect("close the writer");
         if sidecar {
-            let mut search = SearchWriter::open(&db).expect("open the sidecar");
+            let mut search = SearchWriter::open(&search_index_file_path(&db)).expect("open the sidecar");
             search.rebuild(nodes).expect("rebuild the sidecar");
             let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
             search.stamp_content_revision(revision).unwrap();

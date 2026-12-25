@@ -1,7 +1,7 @@
 // codechi:test rit
 use super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use crate::search::corpus::corpus_test_support::docs_of;
 use crate::search::corpus::corpus_test_support::kit_document_count;
 use crate::search::corpus::corpus_test_support::kit_hits;
@@ -12,11 +12,11 @@ use crate::search::corpus::search_meta::SearchMeta;
 #[test]
 fn rit_a_rebuild_writes_a_base_the_tables_and_the_totals() {
     let dir = TempDir::new("writer-rebuild");
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     let nodes = [node("n1", "getUser", "a.ts"), node("n2", "setUser", "b.ts")];
     writer.rebuild(&nodes).unwrap();
     let sidecar = writer.sidecar.clone();
-    // Each node: id `n1` (1), name (1), qualified name `a.ts::getUser` (3).
     assert_eq!(
         docs_of(&sidecar),
         [
@@ -37,14 +37,14 @@ fn rit_a_rebuild_writes_a_base_the_tables_and_the_totals() {
     );
     let base = dir.join("ccting-search-base-1.db");
     assert_eq!(kit_hits(&base, "ts"), ["n1", "n2"]);
-    // The base holds the nodes and nothing else: no padding documents.
     assert_eq!(kit_document_count(&base), 2);
 }
 
 #[test]
 fn rit_a_second_rebuild_moves_to_a_new_base_and_clears_the_delta() {
     let dir = TempDir::new("writer-rebuild-again");
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
     writer.begin().unwrap();
     writer
@@ -79,7 +79,8 @@ fn rit_a_second_rebuild_moves_to_a_new_base_and_clears_the_delta() {
 #[test]
 fn rit_a_rebuild_drops_a_batch_left_open() {
     let dir = TempDir::new("writer-rebuild-open-batch");
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     writer.begin().unwrap();
     writer
         .replace_file("b.ts", &[node("n2", "abandoned", "b.ts")])

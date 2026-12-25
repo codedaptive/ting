@@ -5,7 +5,7 @@ use super::super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
 use ::shared::FileRecord;
 use ::shared::Language;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use ::store::Store;
 use ::store::StoreBatch;
 use crate::search::corpus::corpus_test_support::node;
@@ -37,7 +37,7 @@ fn write_index(db: &Path, content_hash: &str) {
 }
 
 fn rebuilt(db: &Path) -> SearchWriter {
-    let mut writer = SearchWriter::open(db).unwrap();
+    let mut writer = SearchWriter::open(&search_index_file_path(db)).unwrap();
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
     writer
 }
@@ -49,7 +49,8 @@ fn store_written(db: &Path) {
 }
 
 fn discarded(db: &Path) {
-    SearchWriter::open(db).unwrap().discard(db).unwrap();
+    let search = search_index_file_path(db);
+    SearchWriter::open(&search).unwrap().discard(&search).unwrap();
 }
 
 #[test]
@@ -94,7 +95,7 @@ fn a_held_reader_is_current_only_while_its_stamp_is_the_stores_content_revision(
         write_index(&db, "h-a");
         let store = Store::open_reader(&db).unwrap();
         write_sidecar(&db, store.content_revision().unwrap());
-        let mut reader = SearchReader::open(&db).unwrap().unwrap();
+        let mut reader = SearchReader::open(&search_index_file_path(&db)).unwrap().unwrap();
         after(&db);
         assert_eq!(reader.is_current(&store).map_err(drop), current, "{label}");
     }

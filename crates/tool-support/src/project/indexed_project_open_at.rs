@@ -5,6 +5,7 @@ use ::graph::graph::store_reader::StoreGraph;
 use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
 use ::search::search::scoring::derive_project_name_tokens;
+use ::store::location::search_index_file_path;
 use ::store::{Store, STORE_READERS};
 
 use super::database_open_error::database_open_error;
@@ -27,10 +28,11 @@ impl IndexedProject {
             project_name_tokens: Some(derive_project_name_tokens(&root)),
             ..SearchOptions::default()
         };
+        let search_path = search_index_file_path(&db_path);
         Ok(IndexedProject {
             root,
-            search: shared_search_pool(&db_path),
-            search_path: db_path.clone(),
+            search: shared_search_pool(&search_path),
+            search_path,
             db_path,
             graph,
             base: None,

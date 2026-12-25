@@ -5,7 +5,7 @@ use ::shared::test_support::TempDir;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use ::store::CatalogNode;
 use ::store::Store;
 use ::store::StoreBatch;
@@ -107,11 +107,12 @@ impl RankIndex {
         }
         store.fill_search_counts().expect("fill search counts");
         store.close().expect("close the writer");
-        let mut writer = SearchWriter::open(&path).expect("open the sidecar writer");
+        let mut writer =
+            SearchWriter::open(&search_index_file_path(&path)).expect("open the sidecar writer");
         if sidecar {
             writer.rebuild(nodes).expect("rebuild the sidecar");
         }
-        let reader = SearchReader::open(&path).expect("open the sidecar");
+        let reader = SearchReader::open(&search_index_file_path(&path)).expect("open the sidecar");
         let store = Store::open_reader(&path).expect("open the reader");
         RankIndex {
             store,

@@ -28,7 +28,7 @@ impl SearchSink for RebuildRecorder {
     fn commit(&mut self) -> Result<(), String> {
         Ok(())
     }
-    fn discard(&mut self, _db_path: &Path) -> Result<(), String> {
+    fn discard(&mut self, _search_path: &Path) -> Result<(), String> {
         Ok(())
     }
 }

@@ -146,10 +146,10 @@ fn rit_an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback() {
         false,
     );
     let project = dir.open();
-    let sidecar = ::search::search::corpus::search_sidecar_path(
+    let sidecar = ::store::location::search_index_file_path(
         &::store::location::database_path(dir.root()),
     );
-    std::fs::write(sidecar, b"not a SQLite database").unwrap();
+    std::fs::write(sidecar,b"not a SQLite database").unwrap();
     assert!(find_relevant_context(&project, "AlphaService", &Default::default()).is_err());
 }
 
@@ -168,11 +168,10 @@ fn rit_a_sidecar_read_failure_is_an_error_even_if_like_can_find_the_symbol() {
         true,
     );
     let project = dir.open();
-    let sidecar = ::search::search::corpus::search_sidecar_path(
+    let sidecar = ::store::location::search_index_file_path(
         &::store::location::database_path(dir.root()),
     );
     let connection = rusqlite::Connection::open(sidecar).unwrap();
-    // Every reader call reads search_meta first (its generation check), so this breaks the sidecar read.
     connection.execute("DROP TABLE search_meta", []).unwrap();
     assert!(find_relevant_context(&project, "AlphaService", &Default::default()).is_err());
 }

@@ -1,7 +1,7 @@
 // codechi:test zit
 use super::super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use crate::search::corpus::corpus_test_support::docs_of;
 use crate::search::corpus::corpus_test_support::kit_document_count;
 use crate::search::corpus::corpus_test_support::kit_hits;
@@ -15,7 +15,8 @@ fn row(id: &str, file: &str, length: i64, tier: i64) -> (String, String, i64, i6
 #[test]
 fn zit_replace_retires_the_files_old_nodes_and_posts_the_new_ones_in_the_delta() {
     let dir = TempDir::new("writer-replace");
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     writer
         .rebuild(&[node("n1", "old", "a.ts"), node("n2", "other", "b.ts")])
         .unwrap();
@@ -47,7 +48,8 @@ fn zit_replace_retires_the_files_old_nodes_and_posts_the_new_ones_in_the_delta()
 #[test]
 fn zit_replacing_twice_removes_the_first_delta_posting_and_a_moved_node_leaves_its_old_file() {
     let dir = TempDir::new("writer-replace-twice");
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     writer.rebuild(&[node("n1", "moving", "a.ts")]).unwrap();
     writer.begin().unwrap();
     writer
@@ -69,7 +71,8 @@ fn zit_replacing_twice_removes_the_first_delta_posting_and_a_moved_node_leaves_i
 #[test]
 fn zit_outside_a_batch_replace_is_refused() {
     let dir = TempDir::new("writer-replace-no-batch");
-    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    let mut writer =
+        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
     let err = writer
         .replace_file("a.ts", &[node("n1", "x", "a.ts")])
         .unwrap_err();

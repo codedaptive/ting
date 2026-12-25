@@ -5,7 +5,7 @@ use graph::graph::reader::GraphReader;
 use shared::git::canonical_path;
 use shared::test_support::TempDir;
 use shared::NodeKind;
-use store::location::database_path;
+use store::location::{database_path, search_index_file_path};
 use store::{LayeredStore, Store, StoreBatch};
 use tool_support::project::IndexedProject;
 
@@ -22,7 +22,7 @@ fn build_base(base_db: &Path, name: &str) {
     }).unwrap();
     writer.close().unwrap();
     {
-        let mut search = search::search::corpus::SearchWriter::open(&base_db).unwrap();
+        let mut search = search::search::corpus::SearchWriter::open(&search_index_file_path(&base_db)).unwrap();
         search.rebuild(&nodes).unwrap();
         let revision = Store::open_reader(&base_db).unwrap().content_revision().unwrap();
         search.stamp_content_revision(revision).unwrap();

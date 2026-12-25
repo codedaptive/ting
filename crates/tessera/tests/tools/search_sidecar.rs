@@ -10,10 +10,10 @@ use ::shared::test_support::TempDir;
 use ::shared::Node;
 use ::shared::NodeKind as K;
 use ::search::SearchSink;
-use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::PhraseMatches;
 use ::search::search::corpus::SearchReader;
 use ::search::search::corpus::SearchWriter;
+use ::store::location::search_index_file_path;
 
 use crate::project::node;
 
@@ -29,9 +29,9 @@ fn ids(reader: &mut SearchReader, phrase: &str) -> Vec<String> {
 fn sidecar_with(tag: &str, nodes: &[Node]) -> (TempDir, SearchWriter, SearchReader) {
     let dir = TempDir::new(tag);
     let db = dir.join(::store::location::DATABASE_FILENAME);
-    let mut writer = SearchWriter::open(&db).unwrap();
+    let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
     writer.rebuild(nodes).unwrap();
-    let reader = SearchReader::open(&db).unwrap().expect("a rebuilt sidecar");
+    let reader = SearchReader::open(&search_index_file_path(&db)).unwrap().expect("a rebuilt sidecar");
     (dir, writer, reader)
 }
 
@@ -82,8 +82,8 @@ fn a_sync_is_seen_at_the_next_generation_check_and_tombstones_drop_old_hits() {
 fn a_missing_sidecar_is_no_sidecar() {
     let dir = TempDir::new("sidecar-missing");
     let db = dir.join(::store::location::DATABASE_FILENAME);
-    assert!(SearchReader::open(&db).unwrap().is_none());
-    assert!(!search_sidecar_path(&db).exists());
+    assert!(SearchReader::open(&search_index_file_path(&db)).unwrap().is_none());
+    assert!(!search_index_file_path(&db).exists());
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn rit_a_rebuild_replaces_the_base_a_reader_has_open() {
     let (dir, mut writer, mut reader) = sidecar_with("sidecar-replace", &dir_nodes);
     assert_eq!(ids(&mut reader, "first"), ["n1"]);
     writer.rebuild(&[func("n2", "second", "b.rs")]).unwrap();
-    let sidecar = search_sidecar_path(&dir.join(::store::location::DATABASE_FILENAME));
+    let sidecar = search_index_file_path(&dir.join(::store::location::DATABASE_FILENAME));
     let stem = sidecar.file_stem().unwrap().to_str().unwrap();
     assert!(!sidecar.with_file_name(format!("{stem}-base-1.db")).exists());
     assert!(ids(&mut reader, "first").is_empty());
@@ -137,7 +137,7 @@ fn a_term_in_every_node_is_found_in_both_tiers() {
 fn rit_the_sink_calls_reach_the_sidecar() {
     let dir = TempDir::new("sidecar-sink");
     let db = dir.join(::store::location::DATABASE_FILENAME);
-    let mut writer = SearchWriter::open(&db).unwrap();
+    let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
     let sink: &mut dyn SearchSink = &mut writer;
     sink.rebuild(&[func("n1", "x", "a.rs")]).unwrap();
     sink.begin().unwrap();
@@ -145,15 +145,13 @@ fn rit_the_sink_calls_reach_the_sidecar() {
         .unwrap();
     sink.remove_file("a.rs").unwrap();
     sink.commit().unwrap();
-    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    let mut reader = SearchReader::open(&search_index_file_path(&db)).unwrap().unwrap();
     assert!(ids(&mut reader, "x").is_empty());
     assert_eq!(ids(&mut reader, "y"), ["n2"]);
-    sink.discard(&db).unwrap();
-    assert!(SearchReader::open(&db).unwrap().is_none());
+    sink.discard(&search_index_file_path(&db)).unwrap();
+    assert!(SearchReader::open(&search_index_file_path(&db)).unwrap().is_none());
 }
 
-/// 20,000 nodes in 200 files, with docstrings on a third: rebuild, first query (loads the base), a 100-node file
-/// replaced, and a query after it.
 #[test]
 #[ignore = "measurement: run in release with --ignored --nocapture"]
 fn measure_rebuild_and_replace_at_twenty_thousand_nodes() {
@@ -174,7 +172,7 @@ fn measure_rebuild_and_replace_at_twenty_thousand_nodes() {
         .collect();
     let dir = TempDir::new("sidecar-measure");
     let db = dir.join(::store::location::DATABASE_FILENAME);
-    let mut writer = SearchWriter::open(&db).unwrap();
+    let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
     let time = |what: &str, started: Instant| {
         println!("{what}: {:.1} ms", started.elapsed().as_secs_f64() * 1e3)
     };
@@ -182,7 +180,7 @@ fn measure_rebuild_and_replace_at_twenty_thousand_nodes() {
     writer.rebuild(&nodes).unwrap();
     time("rebuild 20000", started);
     let started = Instant::now();
-    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    let mut reader = SearchReader::open(&search_index_file_path(&db)).unwrap().unwrap();
     time("reader open (loads base)", started);
     let started = Instant::now();
     assert_eq!(ids(&mut reader, "handles").len(), 6_667);
