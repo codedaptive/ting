@@ -51,13 +51,13 @@ fn each_name_gives_five_nodes_and_the_limit_stops_the_scan() {
 
     let nodes: Vec<Node> = (1..=7).map(|i| Node {
         start_line: i,
-        ..node(&format!("n{i}"), "parse", "same.rs")
+        ..node(&format!("n{}", 8 - i), "parse", "same.rs")
     }).collect();
     for reversed in [false, true] {
         let mut rows = nodes.clone();
         if reversed { rows.reverse(); }
         let got = fuzzy_candidates(&catalog(&rows), "parse", &CandidateFilters::default(), 10, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
-        assert_eq!(ids(&got, |c| &c.id), ["n1", "n2", "n3", "n4", "n5"], "reversed {reversed}");
+        assert_eq!(ids(&got, |c| &c.id), ["n7", "n6", "n5", "n4", "n3"], "reversed {reversed}");
     }
 }
 

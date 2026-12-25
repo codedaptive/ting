@@ -133,3 +133,7 @@ pub(crate) use counted_value::counted_value;
 pub use read_one_state_counted::read_one_state_counted;
 pub(crate) use split_counted::split_counted;
 pub(crate) use waiting_count::waiting_count;
+mod state_end_lines;
+pub use state_end_lines::state_end_lines;
+#[cfg(test)]
+mod state_end_lines_tests;

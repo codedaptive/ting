@@ -19,6 +19,7 @@ fn read() -> StateRead<OneStateAnswer> {
             recorded_revision: Some("pin".to_string()),
             writes: 1,
             completion: IndexCompletion::Complete,
+            origin: None,
         }],
     }
 }

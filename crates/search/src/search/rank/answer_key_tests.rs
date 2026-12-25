@@ -8,6 +8,7 @@ use super::rank_fixture::{node, of_kind};
 fn answer_key_orders_every_field_without_using_id() {
     let rows: Vec<(&str, Node, Node)> = vec![
         ("path", node("z", "name", "a.rs"), node("a", "name", "b.rs")),
+        ("path before start line", Node { start_line: 9, ..node("z", "name", "a.rs") }, Node { start_line: 1, ..node("a", "name", "b.rs") }),
         ("start line", node("z", "name", "same.rs"), Node { start_line: 2, ..node("a", "name", "same.rs") }),
         ("name", node("z", "alpha", "same.rs"), node("a", "beta", "same.rs")),
         ("kind", of_kind(NodeKind::Class, node("z", "name", "same.rs")), of_kind(NodeKind::Function, node("a", "name", "same.rs"))),

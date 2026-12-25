@@ -20,7 +20,7 @@ fn base_json_golden() {
 
 #[test]
 fn stale_files_follow_index_state_and_are_left_out_when_empty() {
-    let state = LayerState { layer: LayerId::new("/repo/.ccting/ccting.db"), recorded_revision: Some("rev".into()), writes: 2, completion: IndexCompletion::Complete };
+    let state = LayerState { layer: LayerId::new("/repo/.ccting/ccting.db"), recorded_revision: Some("rev".into()), writes: 2, completion: IndexCompletion::Complete, origin: None };
     let head = "{\n  \"basis\": \"main...HEAD\",\n  \"mergeBase\": \"123456789\",\n  \"added\": 1,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 0,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0,\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  }";
     let index = ",\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"rev\",\n      \"writes\": 2\n    }\n  ]";
     let rows: [(&str, Vec<String>, Vec<LayerState>, String); 4] = [

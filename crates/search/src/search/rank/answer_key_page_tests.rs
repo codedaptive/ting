@@ -6,7 +6,7 @@ use super::rank_fixture::{catalog, node};
 
 #[test]
 fn answer_key_page_orders_groups_and_fetches_only_the_window() {
-    let nodes: Vec<_> = ["a", "b", "c", "d", "e", "f", "g", "h"]
+    let nodes: Vec<_> = ["h", "g", "f", "e", "d", "c", "b", "a"]
         .iter()
         .enumerate()
         .map(|(i, id)| ::shared::Node { start_line: i as u32 + 1, ..node(id, "name", "same.rs") })
@@ -17,11 +17,11 @@ fn answer_key_page_orders_groups_and_fetches_only_the_window() {
         let catalog = catalog(&rows);
         for (offset, take, missing, expected, forbidden) in [
             (1, 1, "", vec!["b"], vec!["d", "e", "f", "g", "h"]),
-            (2, 2, "", vec!["c", "d"], vec!["g", "h"]),
-            (4, 3, "", vec!["e", "f", "g"], vec!["a", "b", "c"]),
-            (3, 2, "", vec!["d", "e"], vec!["a", "b", "c", "g", "h"]),
+            (2, 2, "", vec!["a", "f"], vec!["g", "h"]),
+            (4, 3, "", vec!["e", "d", "h"], vec!["a", "b", "c"]),
+            (3, 2, "", vec!["f", "e"], vec!["a", "b", "c", "g", "h"]),
             (8, 2, "", vec![], vec!["a", "b", "c", "d", "e", "f", "g", "h"]),
-            (0, 3, "b", vec!["a", "c"], vec!["d", "e", "f", "g", "h"]),
+            (0, 3, "b", vec!["c", "a"], vec!["d", "e", "f", "g", "h"]),
         ] {
             let groups = [["a", "b", "c"].as_slice(), ["d", "e", "f"].as_slice(), ["g", "h"].as_slice()]
                 .into_iter()

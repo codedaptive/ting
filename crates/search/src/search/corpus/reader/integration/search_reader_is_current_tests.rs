@@ -99,3 +99,38 @@ fn a_held_reader_is_current_only_while_its_stamp_is_the_stores_content_revision(
         assert_eq!(reader.is_current(&store).map_err(drop), current, "{label}");
     }
 }
+
+#[test]
+fn a_reader_checked_current_answers_phrases_only_from_the_stamp_it_matched() {
+    type SidecarWrite = fn(&Path, u64);
+    let restamped: SidecarWrite =
+        |db, revision| SearchWriter::open(db).unwrap().stamp_content_revision(revision + 1).unwrap();
+    let basis_dropped: SidecarWrite =
+        |db, revision| SearchWriter::open(db).unwrap().stamp(revision).unwrap();
+    let kept = || Ok(vec!["n1".to_string()]);
+    let cases: [(&str, bool, SidecarWrite, Result<Vec<String>, ()>); 4] = [
+        ("checked, sidecar unchanged", true, |_, _| {}, kept()),
+        ("checked, then another content revision", true, restamped, Err(())),
+        ("checked, then the same number with no basis", true, basis_dropped, Err(())),
+        ("never checked, then another content revision", false, restamped, kept()),
+    ];
+    let mut wrong = Vec::new();
+    for (label, checked, write_sidecar, expected) in cases {
+        let dir = TempDir::new("reader-checked-stamp");
+        let db = dir.join(DATABASE_FILENAME);
+        write_index(&db, "h-a");
+        let store = Store::open_reader(&db).unwrap();
+        let revision = store.content_revision().unwrap();
+        rebuilt(&db).stamp_content_revision(revision).unwrap();
+        let mut reader = SearchReader::open(&db).unwrap().unwrap();
+        if checked {
+            assert_eq!(reader.is_current(&store), Ok(true), "{label}");
+        }
+        write_sidecar(&db, revision);
+        let found = reader.phrase_matches(&["kept".to_string()], false).map(|m| m.ids).map_err(drop);
+        if found != expected {
+            wrong.push((label, found, expected));
+        }
+    }
+    assert!(wrong.is_empty(), "(row, found, expected): {wrong:?}");
+}

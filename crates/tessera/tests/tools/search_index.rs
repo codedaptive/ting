@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::{Path, PathBuf};
 
 use super::indexed_repo::fixture_slot::{fixture_slot, FixtureSlot};
@@ -208,7 +209,7 @@ fn assert_quartz_scores(view: &IndexedProject, synced: &Path, label: &str) {
 }
 
 #[test]
-fn zit_a_merged_search_scores_bit_for_bit_as_one_index() {
+fn rit_a_merged_search_scores_bit_for_bit_as_one_index() {
     let _slot = fixture_slot();
     for (label, filled) in [("filled", true), ("pending", false)] {
         let dir = TempDir::new(label);
@@ -265,7 +266,7 @@ fn zit_a_merged_search_scores_bit_for_bit_as_one_index() {
 }
 
 #[test]
-fn zit_warm_view_refreshes_search_totals_after_top_or_middle_writes() {
+fn rit_warm_view_refreshes_search_totals_after_top_or_middle_writes() {
     for (label, with_middle) in [("top", false), ("middle", true)] {
         let dir = TempDir::new(label);
         let top = dir.path.join("overlay");

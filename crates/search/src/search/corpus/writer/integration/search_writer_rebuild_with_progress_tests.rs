@@ -1,16 +1,15 @@
 // codechi:test zit
 use super::super::search_writer::SearchWriter;
-use crate::search::corpus::base_path::base_path;
 use crate::search::corpus::corpus_test_support::{kit_document_count, kit_hits, meta_of, node};
 use crate::SearchSink;
 use ::shared::test_support::TempDir;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_base_path, DATABASE_FILENAME};
 
 #[test]
 fn zit_rebuild_with_progress_pulses_during_base_build_and_keeps_every_document() {
     let dir = TempDir::new("writer-rebuild-progress");
     let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
-    let base = base_path(&writer.sidecar, 1);
+    let base = search_base_path(&writer.sidecar, 1);
     let shard = base.with_extension("db.shard");
     let building = base.with_extension("db.tmp");
     let nodes: Vec<_> = (0..5_001)

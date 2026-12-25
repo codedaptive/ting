@@ -10,7 +10,7 @@
 //! (`tool_checkpoint`). Explore's segment seeds are capped over live names (`tool_context_segment_seeds`). A `fresh: true` call
 //! syncs before it answers, through a session's `FreshSync` (`tool_fresh`). `explore`
 //! is answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings),
-//! including relationship uncertainty marks (`tool_edge_marks`), revision catch-up, copied-in state and
+//! including relationship uncertainty marks (`tool_edge_marks`), revision catch-up and
 //! incomplete-index answers.
 //! `tool_explore_session_*` drive explore through a real server `Session::handle_line`, with the session slot read
 //! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`. The dedup
@@ -23,6 +23,7 @@
 //! Walk metadata adds passed-over code to `not-indexed` and data counts to JSON only; the topmost layer
 //! holding each count wins (`tool_not_indexed_walk_counts`).
 //! Xiu Part B and C answers over indexed Rust and Python fixtures (`xiu_references`, `xiu_reachable`, `xiu_orphaned_by`, `xiu_inline_check`).
+//! A builder-published own-layer chain opens and answers across its layers (`zit_indexed_project_over_own_layer`).
 
 mod blast_changed_files;
 mod blast_repo;
@@ -63,7 +64,6 @@ mod tool_explore_branch_switch;
 mod tool_explore_budget;
 mod tool_explore_calls;
 mod tool_explore_capabilities;
-mod tool_explore_copied_in;
 mod tool_explore_dispatch;
 mod tool_explore_errors;
 mod tool_explore_focus;
@@ -164,4 +164,6 @@ mod xiu_b_fixture;
 mod xiu_references;
 mod xiu_reachable;
 mod xiu_orphaned_by;
+mod zit_indexed_project_over_own_layer;
 mod zit_shared_base_reader;
+mod zit_two_graphs_one_folder;

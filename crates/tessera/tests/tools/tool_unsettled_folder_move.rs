@@ -13,11 +13,10 @@ use ::tool_support::project::IndexedProject;
 use super::blast_repo::BlastRepo;
 
 #[test]
-fn zit_unsettled_read_names_a_moved_folder_unless_copied_in() {
-    for (name, copied_in, move_folder) in [
-        ("moved", false, true),
-        ("copied-in", true, true),
-        ("not moved", false, false),
+fn zit_unsettled_read_names_a_moved_folder() {
+    for (name, move_folder) in [
+        ("moved", true),
+        ("not moved", false),
     ] {
         let repo = BlastRepo::new(name);
         repo.write("src/lib.rs", "pub fn first() {}\n");
@@ -33,23 +32,13 @@ fn zit_unsettled_read_names_a_moved_folder_unless_copied_in() {
         store.close().unwrap();
         drop(search);
 
-        let target = repo.root.parent().unwrap().join("target");
-        if copied_in {
-            repo.git(&["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
-            ::builder::seed::seed_from_sibling(&target, &repo.root, None, None).unwrap();
-        }
         if move_folder {
             repo.write("src/lib.rs", "pub fn second() {}\n");
             repo.commit("second");
         }
         let head = repo.head();
-        if copied_in {
-            repo.git(&["-C", target.to_str().unwrap(), "checkout", "-q", "--detach", &head]);
-        }
-        let root = if copied_in { &target } else { &repo.root };
-        let project = IndexedProject::open(root).unwrap();
-        let writer = Store::open_writer(&database_path(root)).unwrap();
-        assert_eq!(writer.copied_in().unwrap(), copied_in, "{name}: mark before read");
+        let project = IndexedProject::open(&repo.root).unwrap();
+        let writer = Store::open_writer(&database_path(&repo.root)).unwrap();
         let writes = writer.write_count().unwrap();
         let mut calls = 0;
         let (outcome, stale, moved, _) = read_moved_caught_up(&project, true, None, |_| {
@@ -65,11 +54,10 @@ fn zit_unsettled_read_names_a_moved_folder_unless_copied_in() {
         assert_eq!(calls, 3, "{name}: all reads saw a write");
         assert!(matches!(&outcome, StateRead::Unsettled { .. }), "{name}: expected unsettled");
         assert!(stale.is_empty(), "{name}: unsettled read has no stale files");
-        assert_eq!(writer.copied_in().unwrap(), copied_in, "{name}: mark after read");
         assert_eq!(moved.as_ref().and_then(|m| m.head.as_deref()),
-            if move_folder && !copied_in { Some(head.as_str()) } else { None }, "{name}: moved head");
-        assert_eq!(moved.is_some(), move_folder && !copied_in, "{name}: folder move");
-        let folder = if move_folder && !copied_in { format!("Folder: {head}\n") } else { String::new() };
+            if move_folder { Some(head.as_str()) } else { None }, "{name}: moved head");
+        assert_eq!(moved.is_some(), move_folder, "{name}: folder move");
+        let folder = if move_folder { format!("Folder: {head}\n") } else { String::new() };
         let result = one_state_text_with_folder(outcome, &stale, moved.as_ref(), 0);
         assert!(!result.is_error, "{name}: render failed");
         assert_eq!(result.content[0].text, format!(

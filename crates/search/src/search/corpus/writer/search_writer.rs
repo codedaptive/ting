@@ -18,7 +18,6 @@ use crate::search::corpus::search_meta::SearchMeta;
 /// `commit`, so the batch's calls need not share a thread. A batch left open, because the caller stopped, is dropped
 /// by the next `begin`, `rebuild` or `discard`; a failed `commit` ends its batch.
 pub struct SearchWriter {
-    /// The sidecar file (`search_sidecar_path`).
     pub(super) sidecar: PathBuf,
     /// The open connections; `None` from `open` until the first call that writes opens them, and after `discard`
     /// deleted this writer's own sidecar or a failed sidecar commit closed them, until the next write opens them again.

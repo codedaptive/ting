@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use persistence_kit::Storage;
-use store::location::admit_existing;
+use store::location::{admit_existing, search_index_file_path};
 
 use super::admit_error_text::admit_error_text;
 use ::shared::file_identity;
@@ -11,11 +11,10 @@ use crate::search::corpus::oldest_readable_search_schema_version::OLDEST_READABL
 use crate::search::corpus::read_search_meta::read_search_meta;
 use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
 use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
-use crate::search::corpus::search_sidecar_path::search_sidecar_path;
 
 impl SearchReader {
     pub fn open(db_path: &Path) -> Result<Option<SearchReader>, String> {
-        let sidecar = search_sidecar_path(db_path);
+        let sidecar = search_index_file_path(db_path);
         let Some(identity) = file_identity(&sidecar) else {
             return Ok(None);
         };
@@ -43,6 +42,7 @@ impl SearchReader {
             _storage: storage,
             rows,
             view: None,
+            matched_stamp: None,
         };
         reader.refresh()?;
         Ok(Some(reader))
