@@ -286,7 +286,11 @@ mod published_graph;
 mod published_graph_tests;
 mod snapshot_graph_source;
 mod bring_root_to_commit;
+mod copy_graph_over_moved_parent;
 mod copy_graph_to_commit;
+mod graph_chain;
+#[cfg(test)]
+mod graph_chain_tests;
 mod graph_from_nothing;
 mod parent_graph_commit;
 mod paths_to_bring;

@@ -47,7 +47,6 @@ mod recount_search_totals;
 #[cfg(test)]
 mod recount_search_totals_tests;
 pub(crate) use sourced_edge::SourcedEdge;
-#[allow(unused_imports)]
 pub(crate) use catch_up_over_move::catch_up_over_move;
 pub(crate) use move_inputs::MoveInputs;
 pub(crate) use move_outcome::MoveOutcome;

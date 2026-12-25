@@ -33,6 +33,7 @@ mod fold_is_idle;
 mod fold_plan;
 mod fold_stamp;
 mod fold_start;
+mod graph_copy;
 mod folder_is_sparse;
 #[cfg(test)]
 mod folder_is_sparse_tests;
@@ -133,6 +134,7 @@ pub use claimed_base::ClaimedBase;
 pub use finish_overlay::finish_overlay;
 pub use fold_in::fold_in;
 pub use fold_in_key::FOLD_IN_KEY;
+pub use graph_copy::{catch_up_graph_copy, GraphCatchUp, GraphMove};
 pub use ::repo_state::LAYER_SCOPE_DIGEST_KEY;
 pub(crate) use layer_base_moved::layer_base_moved;
 pub(crate) use layer_commit_moved::layer_commit_moved;

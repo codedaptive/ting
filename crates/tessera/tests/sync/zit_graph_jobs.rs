@@ -9,7 +9,7 @@ use ::builder::{BuilderRequest, BuilderService};
 use ::repo_state::GitVcs;
 use ::store::location::{database_path, graph_file_path};
 use ::store::registry::{GraphRecord, JobTarget, Registry, RegistryState, StoreState};
-use ::store::Store;
+use ::store::{LayeredStore, NodeReads, Store};
 use serde_json::{json, Value};
 
 use crate::builder_process_support::{wait_for, LIMIT};
@@ -82,6 +82,14 @@ impl Fixture {
         git(&self.zone, &["add", "zone.rs"]);
         git(&self.zone, &["commit", "-q", "-m", "move zone"]);
         git(&self.zone, &["rev-parse", "HEAD"])
+    }
+
+    fn move_trunk(&self) -> String {
+        let root = self.zone.with_file_name("root");
+        write(&root, "root.rs", "pub fn root_after_move() {}\n");
+        git(&root, &["add", "root.rs"]);
+        git(&root, &["commit", "-q", "-m", "move trunk"]);
+        git(&root, &["rev-parse", "HEAD"])
     }
 }
 
@@ -272,4 +280,27 @@ fn zit_graph_whose_branch_moved_before_publication_is_kept_without_pointer() {
     assert!(graph_file_path(&f.state, &identity).is_file());
     assert!(!read(&f.state).branches.iter().any(|branch| branch.repository == graph.repository
         && branch.branch == "zone" && branch.identity == identity));
+}
+
+#[test]
+fn zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph() {
+    let f = Fixture::new("graph-parent-moved");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    let old = wait_graph(&f.state, &f.zone_commit);
+    let trunk = f.move_trunk();
+    git(&f.zone, &["rebase", "-q", "main"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let root = wait_graph(&f.state, &trunk);
+    assert_ne!(zone.identity, old.identity);
+    assert_eq!(zone.parent, root.identity);
+    let below = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap();
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), Arc::new(below)).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(has("root.rs", "root_after_move") && !has("root.rs", "root_marker"));
+    assert!(has("zone.rs", "zone_marker") && !has("request.rs", "request_marker"));
 }

@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
+use super::copy_graph_over_moved_parent::copy_graph_over_moved_parent;
 use super::copy_graph_to_commit::copy_graph_to_commit;
 use super::graph_from_nothing::graph_from_nothing;
 use super::newest_graph_source::newest_graph_source;
@@ -29,9 +30,9 @@ pub(super) fn build_graph_file(
 ) -> Result<Store, WatchSyncError> {
     let state_dir = shared.options.state_dir.as_path();
     let source = newest_graph_source(registry, target).filter(|_| !root_from_nothing);
-    if let Some(source) = source.filter(|source| source.parent == target.parent) {
-        let copied = copy_graph_to_commit(state_dir, vcs, target, registry, source, preparing, tree, files, options, cancel)?;
-        if let Some(store) = copied {
+    if let Some(source) = source {
+        let copy = if source.parent == target.parent { copy_graph_to_commit } else { copy_graph_over_moved_parent };
+        if let Some(store) = copy(state_dir, vcs, target, registry, source, preparing, tree, files, options, cancel)? {
             return Ok(store);
         }
     }

@@ -150,7 +150,7 @@ fn zit_scope_file_moved_below_rebuilds_layer() {
 }
 
 #[test]
-#[ignore = "waits on store f15 (LayerBelow.scope_digest) and the catch_up_over_move wiring (registry order): step 1 needs the parent's recorded scope digest"]
+#[ignore = "it reads an own layer's recorded LayerBelow scope digest, which only an own generation records: order B"]
 fn zit_parent_exclude_only_rebuilds_layer() {
     let s = LayerScript::new("parent-exclude", &[
         ("target.ts", "export function target() {}\n"),

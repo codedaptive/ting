@@ -6,7 +6,6 @@ use super::{
 use store::layer_file::{LayerFileReads, LayerFileWrites};
 use store::StoreError;
 
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn catch_up_over_move(
     layer: &dyn LayerFileReads,
     writes: &dyn LayerFileWrites,
