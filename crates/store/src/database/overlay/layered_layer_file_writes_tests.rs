@@ -70,6 +70,18 @@ mod integration {
     }
 
     #[test]
+    fn zit_a_held_source_returned_keeps_its_edge_into_a_tombstone_hidden() {
+        let (dir, base) = seeded("layer-held-source-returns");
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.replace_file_rows(&["b.ts"], &StoreBatch {
+            nodes: &[node("b1", "alpha", "b.ts", 1)], files: &[file("b.ts", "new-b")], ..Default::default()
+        }).unwrap();
+        layer.replace_held_paths(&["a.ts"], &[], &["a.ts"]).unwrap();
+        layer.replace_held_paths(&["b.ts"], &[], &[]).unwrap();
+        assert!(layer.edges_into(&["a2"], &[]).unwrap().is_empty());
+    }
+
+    #[test]
     fn zit_last_cause_restores_the_edge_below() {
         let (dir, base) = seeded("layer-last-cause");
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
