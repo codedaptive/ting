@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
@@ -7,9 +7,10 @@ use super::job_cold_reservation::JobColdReservation;
 use super::open_preparing_graph::open_preparing_graph;
 use super::parent_graph_commit::parent_graph_commit;
 use super::service_shared::ServiceShared;
+use super::sync_tree_paths::sync_tree_paths;
 use crate::GraphTarget;
 use ::index::{index_repo, ColdReservations, IndexOptions, NoSearchSink, COLD_BUILD_FILES_PER_BATCH};
-use ::repo_state::Vcs;
+use ::repo_state::{repository_rule_files, tree_scope, ScopeVerdict, Vcs};
 use ::store::registry::RegistryState;
 use ::store::Store;
 use ::watch_sync::{classify_store_error, WatchSyncError};
@@ -35,7 +36,11 @@ pub(super) fn graph_from_nothing(
             let parent_commit = parent_graph_commit(registry, parent)?;
             bring_graph_to_commit(vcs, Path::new(&target.dir), parent_commit, files, &store, tree, options, cancel)?;
         }
-        None => build_root_graph(shared, id, &store, tree, options, cancel)?,
+        None => {
+            build_root_graph(shared, id, &store, tree, options, cancel)?;
+            let excluded = excluded_by_repository_rules(vcs, Path::new(&target.dir), tree, files, options);
+            sync_tree_paths(vcs, Path::new(&target.dir), &store, tree, &excluded, options, cancel)?;
+        }
     }
     Ok(store)
 }
@@ -61,4 +66,18 @@ fn build_root_graph(
         return Err(WatchSyncError::Failed(format!("the root graph build of {} did not finish", tree.display())));
     }
     Ok(())
+}
+
+fn excluded_by_repository_rules(
+    vcs: &dyn Vcs,
+    dir: &Path,
+    tree: &Path,
+    files: &BTreeMap<String, String>,
+    options: &IndexOptions,
+) -> BTreeSet<String> {
+    let scan = options.scan.clone().unwrap_or_default();
+    let with_rules = tree_scope(&repository_rule_files(vcs, dir), tree, &scan);
+    let tree_only = tree_scope(&[], tree, &scan);
+    let ignored = |scope, path: &str| ScopeVerdict::of(path, tree, Some(&scan.overrides), scope) == ScopeVerdict::Ignored;
+    files.keys().filter(|path| ignored(&with_rules, path.as_str()) && !ignored(&tree_only, path.as_str())).cloned().collect()
 }

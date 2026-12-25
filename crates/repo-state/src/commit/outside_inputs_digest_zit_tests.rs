@@ -1,4 +1,4 @@
-// codechi:test zut
+// codechi:test zit
 use std::path::{Path, PathBuf};
 
 use super::outside_inputs_digest::outside_inputs_digest;

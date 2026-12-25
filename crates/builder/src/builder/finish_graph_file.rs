@@ -13,6 +13,7 @@ use ::store::identity::{graph_identity, IdentityRecord};
 use ::store::registry::RegistryState;
 use ::store::{Store, StoreBatch};
 use ::watch_sync::{classify_store_error, WatchSyncError};
+use ::watcher::project_index::project_scan_config;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn finish_graph_file(
@@ -43,6 +44,7 @@ pub(super) fn finish_graph_file(
     }
     let left = deadline_ms.map(|at| move || job_time_left(at, shared.options.clock.now_ms()));
     let options = IndexOptions {
+        scan: Some(project_scan_config(tree, None)),
         scope_digest: Some(target.scope_digest.clone()),
         time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
         ..IndexOptions::default()

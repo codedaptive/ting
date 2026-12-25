@@ -134,6 +134,7 @@ pub use claimed_base::ClaimedBase;
 pub use finish_overlay::finish_overlay;
 pub use fold_in::fold_in;
 pub use fold_in_key::FOLD_IN_KEY;
+pub use return_to_base::return_to_base;
 pub use graph_copy::{catch_up_graph_copy, GraphCatchUp, GraphMove};
 pub use ::repo_state::LAYER_SCOPE_DIGEST_KEY;
 pub(crate) use layer_base_moved::layer_base_moved;

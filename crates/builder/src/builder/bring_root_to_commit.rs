@@ -29,6 +29,6 @@ pub(super) fn bring_root_to_commit(
             _ => vec![change.path],
         })
         .collect();
-    sync_tree_paths(store, tree, &paths, options, cancel)?;
+    sync_tree_paths(vcs, dir, store, tree, &paths, options, cancel)?;
     Ok(true)
 }
