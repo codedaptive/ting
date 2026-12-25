@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use ::search::search::corpus::SearchWriter;
 use ::store::location::{rebuild_entry_of, REBUILD_FOLDER};
 
+use super::kept_entry_message::kept_entry_message;
 use crate::seed::{clear_rebuild_folder, kept_rebuild_stores};
 
 pub fn build_beside<T, E, B, F>(db: &Path, build: B, fail: F) -> Result<T, E>
@@ -25,7 +26,7 @@ where
 fn prepare_folder(beside: &Path, beside_db: &Path) -> io::Result<()> {
     if fs::symlink_metadata(beside).is_ok_and(|found| found.is_dir()) {
         if let Some(kept) = kept_rebuild_stores(beside)?.first() {
-            return Err(io::Error::other(format!("{} is kept: it is not shown to be Ting's index or has a pending log beside it; the rebuild does not build over it", kept.display())));
+            return Err(io::Error::other(kept_entry_message(kept)));
         }
     }
     clear_rebuild_folder(beside)?;
