@@ -34,6 +34,7 @@ mod registry_rebuild;
 mod remove_empty_index_dir_in;
 mod remove_ting_entries_in;
 mod replaced_file_under_open_handle;
+mod restored_key_cleanup;
 mod seal;
 mod snapshot;
 mod replace_edges_stop;

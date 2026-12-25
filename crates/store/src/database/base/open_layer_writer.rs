@@ -6,6 +6,7 @@ use std::time::Duration;
 use persistence_kit::Storage;
 
 use super::check_layer_name::check_layer_name;
+use super::drop_unreadable_restored_key::drop_unreadable_restored_key;
 use crate::location::IdentityName;
 use crate::database::base::connection::Connection;
 use crate::database::base::kit_error::kit_error;
@@ -29,7 +30,7 @@ impl Store {
         overlay: bool,
     ) -> Result<Store, StoreError> {
         let busy_timeout_secs = busy_timeout.as_secs_f64();
-        let storage = kit_storage(path, busy_timeout_secs)?;
+        let storage = drop_unreadable_restored_key(path, || kit_storage(path, busy_timeout_secs))?;
         let version = || {
             storage
                 .current_schema_version_for(STORE_KIT_ID)

@@ -130,6 +130,43 @@ fn judge_store_file() {
     }
 }
 
+#[test]
+fn judge_store_file_content() {
+    use StoreFileVerdict::{Foreign, Missing, Ting};
+
+    for (label, content, guarded) in [
+        ("rebuild-store", Ting, Foreign),
+        ("rebuild-store-wal", Ting, Foreign),
+        ("rebuild-empty", Ting, Ting),
+        ("garbage", Foreign, Foreign),
+        ("missing", Missing, Missing),
+    ] {
+        let dir = TempDir::new(label);
+        let index = if label.starts_with("rebuild-") { dir.join("rebuild") } else { dir.join("index") };
+        fs::create_dir(&index).unwrap();
+        let path = index.join("ccting.db");
+        let mut writer = None;
+        match label {
+            "rebuild-store" | "rebuild-store-wal" => {
+                drop(Store::open_writer(&path).unwrap());
+                if label == "rebuild-store-wal" {
+                    let connection = rusqlite::Connection::open(&path).unwrap();
+                    connection.execute_batch("PRAGMA journal_mode=WAL; CREATE TABLE fixture(x);").unwrap();
+                    assert!(fs::metadata(index.join("ccting.db-wal")).unwrap().len() > 0, "{label}");
+                    writer = Some(connection);
+                }
+            }
+            "rebuild-empty" => fs::write(&path, b"").unwrap(),
+            "garbage" => fs::write(&path, vec![b'x'; 4096]).unwrap(),
+            "missing" => {}
+            _ => unreachable!(),
+        }
+        assert_eq!(location::judge_store_file(&path), guarded, "{label}: guarded");
+        assert_eq!(location::judge_store_file_content(&path), content, "{label}: content");
+        drop(writer);
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn unreadable_store_is_kept() {

@@ -6,6 +6,7 @@ mod change_counting_rows_restore;
 pub(super) mod change_counting_rows_row_store;
 mod check_layer_name;
 pub(super) mod check_recorded_name;
+mod drop_unreadable_restored_key;
 mod own_text;
 mod recorded_text;
 mod read_identity;
