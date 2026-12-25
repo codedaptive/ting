@@ -18,12 +18,12 @@ mod incoming_edges;
 mod is_overlay_layer;
 mod job_mark;
 mod layer_batch_size;
+mod mark_below_rows;
 mod module_config_stamp_step;
 mod module_config_step;
 mod never_parsed;
 mod open_synthesis;
 mod owned_index_state;
-mod pair_reindexed_nodes;
 mod plan_rebind;
 mod prepare_replacement;
 mod reattach_edges;
@@ -114,6 +114,8 @@ mod layered_test_reader;
 #[cfg(test)]
 mod layered_test_reader_tests;
 #[cfg(test)]
+mod mark_below_rows_tests;
+#[cfg(test)]
 mod module_config_stamp_step_tests;
 #[cfg(test)]
 mod module_config_step_tests;
@@ -121,8 +123,6 @@ mod module_config_step_tests;
 mod never_parsed_tests;
 #[cfg(test)]
 mod open_synthesis_tests;
-#[cfg(test)]
-mod pair_reindexed_nodes_tests;
 #[cfg(test)]
 mod plan_rebind_tests;
 #[cfg(test)]

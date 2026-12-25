@@ -7,6 +7,7 @@ use super::prepare_replacement::prepare_replacement;
 use super::replace_bundles::replace_bundles;
 use super::sync_run::SyncRun;
 use ::extract_base::ExtractCancel;
+use ::store::layer_file::LayerFileReads;
 use ::store::{BatchReport, EdgeKey};
 use ::store::StoreError;
 use crate::SyncResult;
@@ -46,6 +47,7 @@ pub(super) fn reextract(
         0,
         None,
     );
+    let hides = if run.store.is_layered() { Some(LayerFileReads::hides(run.store)?) } else { None };
     let mut nodes_removed = 0;
     let mut obsolete = Vec::new();
     let mut replace = |bundles: &[FileBundle], keys: &mut Vec<EdgeKey>| -> Result<BatchReport, StoreError> {
@@ -84,7 +86,7 @@ pub(super) fn reextract(
             failure = Some(err);
             return false;
         }
-        match prepare_replacement(run.store, &mut bundle, edits.rewritten) {
+        match prepare_replacement(run.store, &mut bundle, edits.rewritten, hides.as_ref()) {
             Ok((report, keys)) => {
                 obsolete.extend(keys);
                 result.edges_reattached += report.edges_reattached;

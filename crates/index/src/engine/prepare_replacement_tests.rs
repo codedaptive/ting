@@ -30,7 +30,7 @@ fn rit_other_files_edges_follow_their_target_or_become_references_and_the_store_
     let edges = [call("a1", "b-keep", Some("keep")), call("a1", "b-gone", Some("gone"))];
     let (_dir, store) = hand_store("prepare-replacement", &nodes, &edges);
     let mut new = bundle("b.rs", vec![node("b-keep-moved", "b.rs", "keep", 7)]);
-    let (report, _) = prepare_replacement(&store, &mut new, &HashSet::new()).unwrap();
+    let (report, _) = prepare_replacement(&store, &mut new, &HashSet::new(), None).unwrap();
     assert_eq!(report, ReplacementReport { edges_reattached: 1, references_resurrected: 1 });
     assert_eq!(store.nodes_by_file("b.rs").unwrap().len(), 2, "the old rows go with the bundle's write, not here");
     assert_eq!(store.edges_out("a1", &[]).unwrap().len(), 2);
@@ -45,7 +45,7 @@ fn rit_edges_from_a_file_this_sync_rewrites_are_neither_moved_nor_resurrected() 
     let (_dir, store) = hand_store("prepare-replacement-rewritten", &nodes, &edges);
     let mut new = bundle("b.rs", vec![node("b1-moved", "b.rs", "keep", 4)]);
     let rewritten: HashSet<String> = ["b.rs".to_string(), "c.rs".to_string()].into();
-    let (report, _) = prepare_replacement(&store, &mut new, &rewritten).unwrap();
+    let (report, _) = prepare_replacement(&store, &mut new, &rewritten, None).unwrap();
     assert_eq!(report, ReplacementReport { edges_reattached: 1, references_resurrected: 0 });
     assert_eq!(new.edges, [call("a1", "b1-moved", Some("keep"))], "c.rs's old node goes in this sync");
 }
@@ -66,7 +66,7 @@ fn layered_read_prepare_replacement_reattaches_and_resurrects() {
     };
     let reader: &dyn IndexRead = &fake;
     let mut new = bundle("b.rs", vec![node("b-keep-moved", "b.rs", "keep", 7)]);
-    let (report, _) = prepare_replacement(reader, &mut new, &HashSet::new()).unwrap();
+    let (report, _) = prepare_replacement(reader, &mut new, &HashSet::new(), None).unwrap();
     assert_eq!(
         report,
         ReplacementReport {
@@ -84,7 +84,7 @@ fn layered_read_prepare_replacement_reattaches_and_resurrects() {
 fn rit_a_new_file_adds_nothing() {
     let (_dir, store) = hand_store("prepare-replacement-new", &[node("a1", "a.rs", "a", 1)], &[]);
     let mut new = bundle("new.rs", vec![node("n1", "new.rs", "n", 1)]);
-    assert_eq!(prepare_replacement(&store, &mut new, &HashSet::new()).unwrap(), (ReplacementReport::default(), vec![]));
+    assert_eq!(prepare_replacement(&store, &mut new, &HashSet::new(), None).unwrap(), (ReplacementReport::default(), vec![]));
     assert!(new.edges.is_empty() && new.references.is_empty());
     assert_eq!(store.counts().unwrap().nodes, 1);
 }
@@ -105,7 +105,7 @@ fn only_incoming_keys_whose_target_id_disappears_are_obsolete() {
     };
     for (id, expected) in [("b1", vec![]), ("b2", vec![old])] {
         let mut new = bundle("b.rs", vec![node(id, "b.rs", "b", 2)]);
-        let (_, keys) = prepare_replacement(&reader, &mut new, &HashSet::new()).unwrap();
+        let (_, keys) = prepare_replacement(&reader, &mut new, &HashSet::new(), None).unwrap();
         assert_eq!(keys, expected, "replacement id {id}");
     }
 }
