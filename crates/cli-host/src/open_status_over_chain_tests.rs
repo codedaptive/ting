@@ -14,7 +14,7 @@ fn layered(root: &Path) {
 }
 
 #[test]
-fn zit_open_status_over_chain_reads_the_own_layer_of_a_layered_folder_and_ccting_db_otherwise() {
+fn zit_open_status_over_chain_names_the_own_index_dir_of_an_unbuilt_layered_folder_and_ccting_db_otherwise() {
     let plain = TempDir::new("status-chain-plain");
     let stack = TempDir::new("status-chain-layered");
     let state = TempDir::new("status-chain-state");
@@ -23,7 +23,7 @@ fn zit_open_status_over_chain_reads_the_own_layer_of_a_layered_folder_and_ccting
     layered(&layered_root);
     let rows: &[(&str, &Path, String, bool)] = &[
         ("plain", &plain_root, format!("{}/.ccting/ccting.db", plain_root.display()), true),
-        ("layered", &layered_root, format!("no index at {}/.ccting", layered_root.display()), false),
+        ("layered", &layered_root, format!("Could not open the Ting database at {0}/.ccting: no index at {0}/.ccting.", layered_root.display()), false),
     ];
     let mut failures = Vec::new();
     for (case, root, names, names_db) in rows {
