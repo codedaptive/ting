@@ -11,7 +11,7 @@ pub(super) fn checkpointed_copy(source: &Path, dest: &Path) -> Result<(), StoreE
     let files = checkpointed_files(source)?;
     require_available(dest)?;
     if let Some(folder) = dest.parent() {
-        fs::create_dir_all(folder).map_err(|e| file_error(folder, e))?;
+        shared::create_owner_only_dir_all(folder).map_err(|e| file_error(folder, e))?;
     }
     for (file, target) in files.iter().zip(&file_targets(&files, dest)?) {
         fs::copy(file, target).map_err(|e| file_error(target, e))?;

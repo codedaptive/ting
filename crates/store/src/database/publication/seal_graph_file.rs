@@ -21,7 +21,7 @@ impl Store {
         let files = sync_files(&path)?;
         let targets = file_targets(&files, named)?;
         if let Some(folder) = named.parent() {
-            fs::create_dir_all(folder).map_err(|e| file_error(folder, e))?;
+            shared::create_owner_only_dir_all(folder).map_err(|e| file_error(folder, e))?;
         }
         for (file, target) in files.iter().zip(&targets) {
             fs::rename(file, target).map_err(|e| file_error(target, e))?;
