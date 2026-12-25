@@ -36,18 +36,23 @@ fn zut_judge_lineage_run() {
         ninth: vec![],
         parent_moves: vec![],
     };
-    let empty = judge_lineage_run(&run, "");
-    assert_eq!(empty.len(), 1);
-    assert_eq!(empty[0].outcome, Fail("no answers".into()));
+    let empty = judge_lineage_run(&run);
+    assert_eq!(empty.len(), 2, "{empty:#?}");
+    for (v, why) in empty.iter().zip(["missing seconds_total", "no answers"]) {
+        assert_eq!(v.answer, "r/run");
+        assert_eq!(v.rule, 11);
+        assert_eq!(v.outcome, Fail(why.into()));
+        assert_eq!(v.owner, "sync crates/index/src/overlay/sync_overlay.rs:87");
+    }
     run.facts = vec![("broke".into(), "clone".into()), ("broke".into(), "stop".into())];
-    let broken = judge_lineage_run(&run, "");
+    let broken = judge_lineage_run(&run);
     assert_eq!(broken.len(), 2);
     for (v, why) in broken.iter().zip(["clone", "stop"]) {
         assert_eq!(v.answer, "r/run");
         assert_eq!(v.rule, 11);
         assert_eq!(v.outcome, Fail(why.into()));
     }
-    run.facts = vec![];
+    run.facts = pairs(&[("seconds_total", "60")]);
     let layers = "Index: abc write 1\n".repeat(8);
     run.steps.push(("r/edit/add/query".into(), format!("/deep/a\n{layers}--- exit 0 ---\n"), "/flat/a\n--- exit 0 ---\n".into()));
     for (key, value, why) in [
@@ -56,43 +61,45 @@ fn zut_judge_lineage_run() {
         ("watch", "vcs", "missing watch"),
         ("levels", "8", "missing levels"),
     ] {
-        let missing = judge_lineage_run(&run, "");
+        let missing = judge_lineage_run(&run);
         assert_eq!(missing.len(), 1);
         assert_eq!(missing[0].outcome, Fail(why.into()));
         run.facts.push((key.into(), value.into()));
     }
-    let steps = judge_lineage_run(&run, "");
-    assert_eq!(steps.len(), 1);
+    let steps = judge_lineage_run(&run);
+    assert_eq!(steps.len(), 29, "{steps:#?}");
     assert_eq!(steps[0].answer, "r/edit/add/query");
     assert_eq!(steps[0].outcome, Pass);
     run.facts.push(("edited edit/add".into(), "parity-lineage/Level0.swift".into()));
     run.steps[0].1 =
         format!("/deep/old\nMay be missing edges: stale\nStale: parity-lineage/Level0.swift\n{layers}--- exit 0 ---\n");
-    let stale = judge_lineage_run(&run, "");
-    assert_eq!(stale.len(), 1);
+    let stale = judge_lineage_run(&run);
+    assert_eq!(stale.len(), 29, "{stale:#?}");
     assert_eq!(stale[0].outcome, Pass);
     assert_eq!(stale[0].owner, "not reconciled in time: sync crates/index/src/overlay/sync_overlay.rs:87");
     run.facts.push(("branches".into(), "lineage-develop lineage-zone".into()));
     run.guidance.push(("prompt-hook".into(), "--- exit 0 ---\n".into()));
-    let guidance = judge_lineage_run(&run, "");
+    let guidance = judge_lineage_run(&run);
     assert_eq!(guidance.len(), 7);
     assert!(guidance.iter().any(|v| v.answer == "r/guidance/prompt-hook" && v.outcome == Pass));
     run.guidance.clear();
-    run.facts = vec![("shape_levels".into(), "9".into()), ("branches".into(), "lineage-develop lineage-zone".into())];
-    let missing = without_first_calls(judge_lineage_run(&run, ""));
-    assert_eq!(missing.len(), 19, "{missing:#?}");
+    run.facts =
+        pairs(&[("shape_levels", "9"), ("seconds_total", "60"), ("branches", "lineage-develop lineage-zone")]);
+    let missing = without_first_calls(judge_lineage_run(&run));
+    assert_eq!(missing.len(), 28, "{missing:#?}");
     let answers: Vec<_> = missing.iter().filter(|v| v.answer.starts_with("r/guidance/")).collect();
     assert_eq!(answers.len(), 7, "{missing:#?}");
     assert!(answers.iter().all(|v| v.rule == 81 && v.outcome == Fail("no answer".into())));
-    run.facts.truncate(1);
-    let unbranched = without_first_calls(judge_lineage_run(&run, ""));
-    assert_eq!(unbranched.len(), 20, "{unbranched:#?}");
+    run.facts.truncate(2);
+    let unbranched = without_first_calls(judge_lineage_run(&run));
+    assert_eq!(unbranched.len(), 29, "{unbranched:#?}");
     assert!(unbranched.iter().any(|v| v.answer == "r/run" && v.outcome == Fail("missing branches".into())));
 
     let names = ["develop", "l1", "l2", "l3", "l4", "l5", "l6", "l7", "request"];
     let mut facts = pairs(&[
         ("shape_levels", "9"),
-        ("attach", "vcs-parent"),
+        ("trunk", "lineage-develop"),
+        ("seconds_total", "60"),
         ("ting_root", "/w/run/levels/8-request"),
         ("depth_read", "refused"),
     ]);
@@ -110,12 +117,12 @@ fn zut_judge_lineage_run() {
         ninth: pairs(&[("after.tsv", listing), ("before.tsv", listing), ("builder.log", "")]),
         parent_moves: vec![],
     };
-    let judged = judge_lineage_run(&ninth, "");
-    assert_eq!(judged.len(), 55, "{judged:#?}");
+    let judged = judge_lineage_run(&ninth);
+    assert_eq!(judged.len(), 56, "{judged:#?}");
     for (prefix, count, all_pass) in [
         ("r/guidance/", 7, false),
         ("r/depth/level-", 8, true),
-        ("r/parent/level-", 8, true),
+        ("r/parent/level-", 9, true),
         ("r/ninth/", 3, true),
         ("r/first-call/level-", 28, true),
         ("r/parent-moves", 1, false),
@@ -137,15 +144,15 @@ fn zut_judge_lineage_run() {
         ninth: vec![],
         parent_moves: vec![],
     };
-    let not_ready = judge_lineage_run(&sparse, "");
+    let not_ready = judge_lineage_run(&sparse);
     assert_eq!(not_ready.len(), 1, "{not_ready:#?}");
     assert!(matches!(&not_ready[0].outcome, NotRun(why) if why.starts_with("NOT READY")), "{not_ready:#?}");
 
     for (case, stage, ninth, total) in [
-        ("sparse timeout at level_3", 3, vec![], 15),
-        ("sparse timeout at the ninth level", 8, pairs(&[("before.tsv", listing)]), 45),
+        ("sparse timeout at level_3", 3, vec![], 16),
+        ("sparse timeout at the ninth level", 8, pairs(&[("before.tsv", listing)]), 46),
     ] {
-        let mut facts = pairs(&[("shape_levels", "9"), ("layout", "sparse"), ("attach", "vcs-parent")]);
+        let mut facts = pairs(&[("shape_levels", "9"), ("layout", "sparse"), ("trunk", "lineage-develop")]);
         facts.push(("branches".into(), names.map(|name| format!("lineage-{name}")).join(" ")));
         facts.push(("not_ready".into(), format!("level_{stage} 900")));
         facts.push(("broke".into(), format!("level_{stage}: not ready after 900 seconds")));
@@ -154,7 +161,7 @@ fn zut_judge_lineage_run() {
         facts.extend(first_calls(1..stage.min(8)));
         let run =
             LineageRun { name: "r".into(), facts, steps: vec![], guidance: vec![], ninth, parent_moves: vec![] };
-        let judged = judge_lineage_run(&run, "");
+        let judged = judge_lineage_run(&run);
         assert_eq!(judged.len(), total, "{case}: {judged:#?}");
         assert_eq!(judged[0].answer, "r/run", "{case}");
         assert!(matches!(&judged[0].outcome, NotRun(why) if why.starts_with("NOT READY")), "{case}: {judged:#?}");
@@ -165,5 +172,69 @@ fn zut_judge_lineage_run() {
                     .any(|prefix| v.answer.starts_with(prefix))),
             "{case}: {judged:#?}"
         );
+    }
+
+    let answer = |id: &str, folder: &str, levels: usize| {
+        let layers = "Index: abc write 1\n".repeat(levels);
+        (id.to_owned(), format!("/w/{folder}/a\n{layers}--- exit 0 ---\n"), format!("/v/{folder}/a\n--- exit 0 ---\n"))
+    };
+    let level_2 = [
+        "r/level-2/head-fresh/query",
+        "r/level-2/head-fresh/callers-root",
+        "r/level-2/head-fresh/callers-callee",
+        "r/level-2/head-fresh/explore",
+    ];
+    let level_3 = [
+        "r/level-3/head-fresh/query",
+        "r/level-3/head-fresh/callers-root",
+        "r/level-3/head-fresh/callers-callee",
+        "r/level-3/head-fresh/explore",
+    ];
+    for (case, no_fact, no_steps, bad, why) in [
+        ("every level by its own roots and depth", "", &level_2[..0], &level_2[..0], ""),
+        ("no ting root", "ting_root_level_2", &level_2[..0], &level_2[..], "missing ting_root_level_2"),
+        ("no expected root", "expected_root_level_3", &level_2[..0], &level_3[..], "missing expected_root_level_3"),
+        ("three of level 2's four cases", "", &level_2[2..3], &level_2[2..3], "no answer"),
+        ("no level 2 answers", "", &level_2[..], &level_2[..], "no answer"),
+    ] {
+        let mut run = LineageRun {
+            name: "r".into(),
+            facts: pairs(&[
+                ("seconds_total", "60"),
+                ("watch", "vcs"),
+                ("levels", "4"),
+                ("ting_root", "/w/four"),
+                ("expected_root", "/v/four"),
+                ("ting_root_level_1", "/w/one"),
+                ("expected_root_level_1", "/v/one"),
+                ("ting_root_level_2", "/w/two"),
+                ("expected_root_level_2", "/v/two"),
+                ("ting_root_level_3", "/w/three"),
+                ("expected_root_level_3", "/v/three"),
+            ]),
+            steps: vec![
+                answer("r/edit/edited/query", "four", 4),
+                answer("r/level-1/head-fresh/query", "one", 1),
+                answer("r/level-1/head-fresh/callers-root", "one", 1),
+                answer("r/level-1/head-fresh/callers-callee", "one", 1),
+                answer("r/level-1/head-fresh/explore", "one", 1),
+            ],
+            guidance: vec![],
+            ninth: vec![],
+            parent_moves: vec![],
+        };
+        run.steps.extend(level_2.map(|id| answer(id, "two", 2)));
+        run.steps.extend(level_3.map(|id| answer(id, "three", 3)));
+        run.facts.retain(|(key, _)| key != no_fact);
+        run.steps.retain(|(id, _, _)| !no_steps.contains(&id.as_str()));
+        let judged = judge_lineage_run(&run);
+        assert_eq!(judged.len(), 13, "{case}: {judged:#?}");
+        let failed: Vec<_> = judged.iter().filter(|v| v.outcome != Pass).collect();
+        assert_eq!(failed.iter().map(|v| v.answer.as_str()).collect::<Vec<_>>(), bad, "{case}: {judged:#?}");
+        for v in failed {
+            assert_eq!(v.rule, 11, "{case}");
+            assert_eq!(v.outcome, Fail(why.into()), "{case}");
+            assert_eq!(v.owner, "parity crates/tessera/tests/parity/scenarios/lineage/level_compare.sh", "{case}");
+        }
     }
 }

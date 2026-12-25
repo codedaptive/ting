@@ -8,43 +8,36 @@ pub fn judge_parent_link(run: &LineageRun) -> Vec<RuleVerdict> {
     let Ok(levels) = run.fact("shape_levels").parse::<usize>() else {
         return Vec::new();
     };
-    let verdict = |answer: String, outcome| RuleVerdict {
-        rule: 81,
-        answer,
-        line: None,
-        outcome,
-        owner: PARENT_OWNER.into(),
-    };
-    match run.fact("attach") {
-        "register-base" => vec![verdict(
-            format!("{}/parent", run.name),
-            RuleOutcome::NotRun("parent link not set: attach register-base".into()),
-        )],
-        "vcs-parent" => {
-            let branches: Vec<&str> = run.fact("branches").split_whitespace().collect();
-            let broke = run.facts.iter().any(|(key, _)| key == "broke");
-            (2..=levels)
-                .filter_map(|n| {
-                    let key = format!("parent_level_{n}");
-                    let outcome = link_outcome(run, &key, branches.get(n - 2).copied(), broke)?;
-                    Some(verdict(format!("{}/parent/level-{n}", run.name), outcome))
-                })
-                .collect()
-        }
-        _ => Vec::new(),
-    }
+    let branches: Vec<&str> = run.fact("branches").split_whitespace().collect();
+    (1..=levels)
+        .filter_map(|n| {
+            let outcome = if n == 1 {
+                link_outcome(run, "trunk", "trunk", branches.first().copied())
+            } else {
+                link_outcome(run, &format!("parent_level_{n}"), "parent link", branches.get(n - 2).copied())
+            }?;
+            Some(RuleVerdict {
+                rule: 81,
+                answer: format!("{}/parent/level-{n}", run.name),
+                line: None,
+                outcome,
+                owner: PARENT_OWNER.into(),
+            })
+        })
+        .collect()
 }
 
-fn link_outcome(run: &LineageRun, key: &str, want: Option<&str>, broke: bool) -> Option<RuleOutcome> {
-    if !run.facts.iter().any(|(k, _)| k == key) {
-        return (!broke).then(|| RuleOutcome::Fail("no parent link read".into()));
+fn link_outcome(run: &LineageRun, key: &str, what: &str, want: Option<&str>) -> Option<RuleOutcome> {
+    let recorded = |key: &str| run.facts.iter().any(|(k, _)| k == key);
+    if !recorded(key) {
+        return (!recorded("broke")).then(|| RuleOutcome::Fail(format!("no {what} read")));
     }
     let Some(want) = want else {
         return Some(RuleOutcome::Fail("missing branches".into()));
     };
     Some(match run.fact(key) {
         got if got == want => RuleOutcome::Pass,
-        "" => RuleOutcome::Fail(format!("parent link missing, want {want}")),
-        got => RuleOutcome::Fail(format!("parent link {got}, want {want}")),
+        "" => RuleOutcome::Fail(format!("{what} missing, want {want}")),
+        got => RuleOutcome::Fail(format!("{what} {got}, want {want}")),
     })
 }
