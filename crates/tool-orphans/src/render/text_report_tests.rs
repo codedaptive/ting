@@ -28,7 +28,7 @@ fn older_base_text_golden() {
 
 #[test]
 fn stale_lines_sit_between_completeness_and_index_lines() {
-    let state = LayerState { layer: LayerId::new("/repo/.ccting/ccting.db"), recorded_revision: Some("rev".into()), writes: 2, completion: IndexCompletion::Complete };
+    let state = LayerState { layer: LayerId::new("/repo/.ccting/ccting.db"), recorded_revision: Some("rev".into()), writes: 2, completion: IndexCompletion::Complete, origin: None };
     let head = "orphans — main...HEAD (merge base 1234567)\n\nsymbols with no callers found (0)\n\nsymbols with no callers found unless the guess is right (0)\n\nexcluded: test 0, implementation 0, constructor 0, entry 0\nadded symbols: 0\nchecked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)\nComplete.\n";
     let rows: [(&str, Vec<String>, Vec<LayerState>, &str); 4] = [
         ("neither", vec![], vec![], ""),

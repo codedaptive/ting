@@ -4,7 +4,7 @@ use ::store::{IndexCompletion, LayerId, LayerState};
 use super::*;
 
 fn state(path: &str, completion: IndexCompletion) -> LayerState {
-    LayerState { layer: LayerId::new(path), recorded_revision: None, writes: 1, completion }
+    LayerState { layer: LayerId::new(path), recorded_revision: None, writes: 1, completion, origin: None }
 }
 
 fn reason(kind: ReasonKind, detail: &str) -> CompletenessReason {

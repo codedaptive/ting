@@ -10,7 +10,7 @@
 //! (`tool_checkpoint`). Explore's segment seeds are capped over live names (`tool_context_segment_seeds`). A `fresh: true` call
 //! syncs before it answers, through a session's `FreshSync` (`tool_fresh`). `explore`
 //! is answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings),
-//! including relationship uncertainty marks (`tool_edge_marks`), revision catch-up, copied-in state and
+//! including relationship uncertainty marks (`tool_edge_marks`), revision catch-up and
 //! incomplete-index answers.
 //! `tool_explore_session_*` drive explore through a real server `Session::handle_line`, with the session slot read
 //! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`. The dedup
@@ -63,7 +63,6 @@ mod tool_explore_branch_switch;
 mod tool_explore_budget;
 mod tool_explore_calls;
 mod tool_explore_capabilities;
-mod tool_explore_copied_in;
 mod tool_explore_dispatch;
 mod tool_explore_errors;
 mod tool_explore_focus;

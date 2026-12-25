@@ -32,6 +32,7 @@ fn explore_parts_answer_unsettled_rows() {
             recorded_revision: Some("pin".to_string()),
             writes: 7,
             completion: IndexCompletion::Complete,
+            origin: None,
         }];
         let files = RefCell::new(vec!["noted/before.ts".to_string()]);
         let (result, emission) =

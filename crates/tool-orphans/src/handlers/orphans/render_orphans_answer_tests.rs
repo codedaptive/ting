@@ -5,7 +5,7 @@ use crate::report::{OrphansOutput, OrphansReport};
 use ::store::{IndexCompletion, LayerId, LayerState, StateRead};
 
 fn state(db: &str, revision: Option<&str>, writes: u64, completion: IndexCompletion) -> LayerState {
-    LayerState { layer: LayerId::new(db), recorded_revision: revision.map(str::to_string), writes, completion }
+    LayerState { layer: LayerId::new(db), recorded_revision: revision.map(str::to_string), writes, completion, origin: None }
 }
 
 fn complete() -> Vec<LayerState> {

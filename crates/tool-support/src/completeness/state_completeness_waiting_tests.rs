@@ -13,6 +13,7 @@ fn state_at(path: &str, completion: IndexCompletion) -> LayerState {
         recorded_revision: None,
         writes: 0,
         completion,
+        origin: None,
     }
 }
 

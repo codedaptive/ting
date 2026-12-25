@@ -11,6 +11,7 @@ fn state(path: &str, revision: Option<&str>, writes: u64) -> LayerState {
         recorded_revision: revision.map(str::to_string),
         writes,
         completion: IndexCompletion::Complete,
+        origin: None,
     }
 }
 
