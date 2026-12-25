@@ -66,7 +66,7 @@ pub(super) fn finish_graph_file(
             now_ms(),
         )
         .map_err(|e| classify_store_error(&e))?;
-    fill_graph_search(&store)?;
+    fill_graph_search(shared, &store);
     if let Some(error) = stopped() {
         return Err(error);
     }

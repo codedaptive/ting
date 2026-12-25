@@ -5,6 +5,7 @@ use super::build_own_generation::build_own_generation;
 use super::end_registry_job::end_registry_job;
 use super::generation_continues::generation_continues;
 use super::own_generation_opened::OwnGenerationOpened;
+use super::own_generation_progress::own_generation_progress;
 use super::own_generation_record::own_generation_record;
 use super::own_generation_target::OwnGenerationTarget;
 use super::publish_own_generation::publish_own_generation;
@@ -46,15 +47,18 @@ pub(super) fn prepare_own_generation(
         let file = own_generation_file_path(&index_dir, generation);
         let record = own_generation_record(&target.key, generation, inputs, pins);
         let source = source.filter(|_| stopped.is_none());
-        let built =
-            build_own_generation(&shared.options.state_dir, vcs, root, target, source, &record, &file, options, cancel)
-                .and_then(|synced| {
-                    let Some(synced) = synced else { return Ok(None) };
-                    let store = publish_own_generation(shared, vcs, root, folder, target, generation, &file)?;
-                    Ok(Some(store.map_or(OwnGenerationOpened::Waiting, |store| {
-                        OwnGenerationOpened::Opened(store, Some(synced))
-                    })))
-                });
+        let mut progress = own_generation_progress(shared, generation, cancel);
+        let state_dir = shared.options.state_dir.as_path();
+        let built = build_own_generation(
+            state_dir, vcs, root, target, source, &record, &file, options, &mut progress, cancel,
+        )
+        .and_then(|synced| {
+            let Some(synced) = synced else { return Ok(None) };
+            let store = publish_own_generation(shared, vcs, root, folder, target, generation, &file)?;
+            Ok(Some(store.map_or(OwnGenerationOpened::Waiting, |store| {
+                OwnGenerationOpened::Opened(store, Some(synced))
+            })))
+        });
         match built {
             Ok(Some(opened)) => Ok(opened),
             Ok(None) => Err(WatchSyncError::Failed(stopped_open_message(&root.to_string_lossy()))),

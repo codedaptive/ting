@@ -13,6 +13,7 @@ use super::lock_unavailable::lock_unavailable;
 use super::lineage_refusal::lineage_refusal;
 use super::own_layer_key::own_layer_key;
 use super::service_shared::ServiceShared;
+use super::sync_current_generation::sync_current_generation;
 use super::sync_own_edits::sync_own_edits;
 use crate::folder::{index_folder, mark_writer_ready_in};
 use crate::registry::own_layer_folder;
@@ -57,7 +58,7 @@ pub(super) fn sync_job(
     let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
     let flag = shared.lock().cancellations.get(&job.id).cloned();
     let result = if own_layer_folder(&default_vcs(), path) {
-        layer_sync(shared, path, folder, &store, watch_paths(job), deadline_ms, flag.as_deref())?
+        layer_sync(shared, &key, &store, watch_paths(job), deadline_ms, flag.as_deref())?
     } else {
         index_sync(shared, job, &key, &store, generation)?
     };
@@ -141,13 +142,13 @@ fn watch_paths(job: &QueuedJob) -> Option<&[String]> {
 
 fn layer_sync(
     shared: &ServiceShared,
-    path: &Path,
-    folder: Option<&str>,
+    hold: &HoldKey,
     handle: &Store,
     paths: Option<&[String]>,
     deadline_ms: Option<u64>,
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, WatchSyncError> {
+    let (path, folder) = (Path::new(&hold.root), hold.folder.as_deref());
     let scan = folder.map(|name| project_scan_config_in(path, name));
     let left = deadline_ms.map(|at| move || job_time_left(at, shared.options.clock.now_ms()));
     let vcs = default_vcs();
@@ -163,6 +164,9 @@ fn layer_sync(
         ..IndexOptions::default()
     };
     check_lineage(path)?;
+    if handle.path() != current.file {
+        return sync_current_generation(shared, hold, &vcs, &registry, current, &options, cancel);
+    }
     sync_own_edits(handle, &vcs, path, paths, &options, cancel).map_err(|error| match error {
         OverlayError::Store(error) => classify_store_error(&error),
         other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),

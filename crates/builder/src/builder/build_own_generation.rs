@@ -5,7 +5,7 @@ use super::open_pinned_chain::open_pinned_chain;
 use super::own_generation_failure::own_generation_failure;
 use super::own_generation_target::OwnGenerationTarget;
 use ::index::overlay::{base_claim, catch_up_overlay, catch_up_prepared, REQUIRED_CHAIN_KEY};
-use ::index::{now_ms, IndexOptions, SyncResult};
+use ::index::{now_ms, IndexOptions, IndexProgress, SyncResult};
 use ::repo_state::Vcs;
 use ::store::identity::IdentityRecord;
 use ::store::location::{remove_database_files, search_index_file_path};
@@ -23,6 +23,7 @@ pub(super) fn build_own_generation(
     record: &IdentityRecord,
     file: &Path,
     options: &IndexOptions,
+    progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<Option<SyncResult>, WatchSyncError> {
     let store_error = |e: StoreError| classify_store_error(&e);
@@ -33,14 +34,14 @@ pub(super) fn build_own_generation(
         ..options.clone()
     };
     let copied = match source {
-        Some(source) => copy_generation(state_dir, vcs, root, target, source, file, &options, cancel)?,
+        Some(source) => copy_generation(state_dir, vcs, root, target, source, file, &options, progress, cancel)?,
         None => None,
     };
     let (store, synced) = match copied {
         Some(copied) => copied,
         None => {
             let open_base = || open_pinned_chain(state_dir, &target.pins);
-            let (store, synced) = catch_up_overlay(file, &open_base, vcs, root, &options, &mut |_| {}, cancel)
+            let (store, synced) = catch_up_overlay(file, &open_base, vcs, root, &options, progress, cancel)
                 .map_err(|error| own_generation_failure(root, error))?;
             (store, synced.ok_or_else(unfinished)?)
         }
@@ -66,6 +67,7 @@ fn copy_generation(
     source: &GenerationRecord,
     file: &Path,
     options: &IndexOptions,
+    progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<Option<(Store, SyncResult)>, WatchSyncError> {
     let store_error = |e: StoreError| classify_store_error(&e);
@@ -76,7 +78,7 @@ fn copy_generation(
     let current = LayeredStore::open(&source.file, below).map_err(store_error)?.into_store();
     let open_base = || open_pinned_chain(state_dir, &target.pins);
     let claim = base_claim(open_base().map_err(store_error)?.as_ref()).map_err(failed)?;
-    let copied = catch_up_prepared(&current, file, &open_base, &claim, vcs, root, options, &mut |_| {}, cancel)
+    let copied = catch_up_prepared(&current, file, &open_base, &claim, vcs, root, options, progress, cancel)
         .map_err(failed)?;
     if copied.is_none() {
         for path in [file, &search_index_file_path(file)] {

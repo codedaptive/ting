@@ -165,6 +165,7 @@ mod own_layer_key;
 mod own_layer_key_tests;
 mod own_generation_job;
 mod own_generation_opened;
+mod own_generation_progress;
 mod build_own_generation;
 mod generation_continues;
 mod prepare_own_generation;
@@ -269,6 +270,16 @@ mod queue_branch_moves;
 mod run_graph_job;
 #[cfg(any(test, feature = "test-support"))]
 mod builder_service_on_graph_before_publish;
+#[cfg(any(test, feature = "test-support"))]
+mod builder_service_on_graph_search_fill;
+#[cfg(any(test, feature = "test-support"))]
+mod builder_service_on_own_generation_build;
+#[cfg(any(test, feature = "test-support"))]
+mod builder_service_prepare_own_generation_beside_held;
+#[cfg(any(test, feature = "test-support"))]
+mod graph_search_fill_hook;
+#[cfg(any(test, feature = "test-support"))]
+mod own_generation_build_hook;
 mod branch_tips_now;
 #[cfg(test)]
 mod branch_tips_now_tests;
@@ -379,6 +390,7 @@ mod stop_watch;
 mod sync_hold;
 mod sync_hold_of;
 mod sync_job;
+mod sync_current_generation;
 mod sync_paths_root;
 mod sync_reply;
 mod sync_root;
