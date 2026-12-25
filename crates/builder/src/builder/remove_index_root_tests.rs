@@ -256,6 +256,7 @@ mod integration {
         for name in [
             "stale-rebuild-pid",
             "owed-open",
+            "held-live-wal",
             #[cfg(unix)]
             "symlinked-folder",
             #[cfg(unix)]
@@ -302,6 +303,25 @@ mod integration {
                             );
                         }
                         assert_eq!(answer, Ok(crate::RemoveAnswer { removed: true, ..Default::default() }), "{name}");
+                    }
+                    "held-live-wal" => {
+                        let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
+                        assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{name}: {taken:?}");
+                        let store = Store::open_writer(&database_path(&root)).unwrap();
+                        store.set_metadata("held-live-wal", "written", 1).unwrap();
+                        assert!(std::fs::metadata(index_dir_in(&root, None).join("ccting.db-wal")).unwrap().len() > 0, "{name}: WAL is empty");
+                        let mut hold = Hold::opening(1);
+                        hold.phase = HoldPhase::Held;
+                        hold.owner = true;
+                        hold.store = Some(Arc::new(store));
+                        shared.lock().holds.insert(key.clone(), hold);
+                        std::fs::write(
+                            lock_path_in(&root, None, REBUILD_LOCK_FILE),
+                            format!("{{\"pid\":{},\"mode\":\"rebuild\"}}", ::shared::test_pids::dead_pid()),
+                        ).unwrap();
+                        let answer = remove_index_root(&shared, &key_root, None);
+                        assert_eq!(answer, Ok(crate::RemoveAnswer { removed: true, ..Default::default() }), "{name}");
+                        assert!(!index_dir_in(&root, None).exists(), "{name}: index folder remains");
                     }
                     #[cfg(unix)]
                     "held-linked-untracked" => {
