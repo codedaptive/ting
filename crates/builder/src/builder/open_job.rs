@@ -13,14 +13,17 @@ use super::request_layer_build::request_layer_build;
 use super::hold_key::HoldKey;
 use super::layer_catch_up::layer_catch_up;
 use super::open_index_writer::open_index_writer;
+use super::own_generation_job::own_generation_job;
+use super::own_generation_opened::OwnGenerationOpened;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use super::take_open_writer::take_open_writer;
 use crate::folder::{index_folder, release_writer_lock_in};
 use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::shared::git::default_vcs;
 use ::store::location::database_path_in;
 use ::watch_sync::classify_store_error;
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::{own_layer_folder, project_layer_of, ProjectKind};
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn open_job(
@@ -36,9 +39,9 @@ pub(super) fn open_job(
     let folder = key.folder.as_deref();
     let db_path = database_path_in(path, index_folder(folder).as_deref());
     let dir = &shared.options.state_dir;
-    let layer = project_layer_of(dir, path);
-    let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
-    let overlay = layer.is_some();
+    let own_layer = own_layer_folder(&default_vcs(), path);
+    let layer = project_layer_of(dir, path).filter(|layer| !own_layer && layer.kind == ProjectKind::Overlay);
+    let overlay = own_layer || layer.is_some();
     let end = || end_job_clock(&mut shared.lock(), id, false);
     let Some(generation) = begin_open(shared, &key, overlay) else {
         end();
@@ -91,9 +94,11 @@ pub(super) fn open_job(
     let stopped = || if waiting() { defer() } else { Ok(()) };
     let early = EarlyWatch::start(shared, &key, generation);
     let opened = match &layer {
-        Some(layer) => layer_catch_up(shared, path, folder, layer, cancel, deadline_ms),
+        _ if own_layer => own_generation_job(shared, path, folder, cancel, deadline_ms),
+        Some(layer) => layer_catch_up(shared, path, folder, layer, cancel, deadline_ms)
+            .map(|(store, synced)| OwnGenerationOpened::Opened(store, synced)),
         None => open_index_writer(&db_path, shared.options.timing.store_busy_timeout)
-            .map(|store| (store, None))
+            .map(|store| OwnGenerationOpened::Opened(store, None))
             .map_err(|e| classify_store_error(&e)),
     };
     if overlay && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
@@ -102,9 +107,14 @@ pub(super) fn open_job(
         return stopped();
     }
     let (store, owed) = match opened {
-        Ok((store, synced)) => {
+        Ok(OwnGenerationOpened::Opened(store, synced)) => {
             let owed = open_catch_up_owed(synced.as_ref(), synced.as_ref().and_then(|_| store.completion().ok()));
             (Arc::new(store), owed)
+        }
+        Ok(OwnGenerationOpened::Waiting) => {
+            end();
+            let_go(early);
+            return defer();
         }
         Err(error) => {
             let_go(early);

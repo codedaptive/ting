@@ -12,7 +12,7 @@ use super::lock_unavailable::lock_unavailable;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use crate::folder::mark_writer_ready_in;
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::{own_layer_folder, project_layer_of, ProjectKind};
 use crate::JobKind;
 use crate::QueuedJob;
 use ::index::overlay::{sync_base, sync_current_overlay, OverlayError};
@@ -52,10 +52,13 @@ pub(super) fn sync_job(
         return Err(busy);
     }
     let layer = project_layer_of(&shared.options.state_dir, path).filter(|layer| layer.kind == ProjectKind::Overlay);
+    let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
+    let flag = shared.lock().cancellations.get(&job.id).cloned();
     let result = match layer {
+        _ if own_layer_folder(&default_vcs(), path) => {
+            sync_current(shared, path, folder, &store, watch_paths(job), deadline_ms, flag.as_deref())?
+        }
         Some(layer) => {
-            let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
-            let flag = shared.lock().cancellations.get(&job.id).cloned();
             check_lineage(path)?;
             let (handle, synced) = layer_catch_up(
                 shared,
