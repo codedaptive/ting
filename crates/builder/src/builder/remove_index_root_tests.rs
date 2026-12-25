@@ -89,7 +89,11 @@ mod integration {
         let link = root.join(".ccting");
         symlink(&*outside, &link).unwrap();
         let (shared, _) = super::super::builder_test_support::idle_shared("uninit-linked-folder");
-        assert_eq!(remove_index_root(&shared, &root.to_string_lossy(), None), Ok(crate::IndexRemoval { removed: true, kept: vec![] }));
+        assert_eq!(remove_index_root(&shared, &root.to_string_lossy(), None), Ok(crate::IndexRemoval {
+            removed: true,
+            kept: vec![],
+            unlinked: vec![link.to_string_lossy().into_owned()],
+        }));
         assert!(fs::symlink_metadata(&link).is_err());
         assert_eq!(fs::read(writer).unwrap(), writer_bytes);
         assert_eq!(snapshot(&outside), before);
@@ -115,7 +119,7 @@ mod integration {
         drop(state);
         drop(hold);
         service.shared.notify();
-        assert_eq!(worker.join().unwrap(), Ok(crate::IndexRemoval { removed: true, kept: vec![] }));
+        assert_eq!(worker.join().unwrap(), Ok(crate::IndexRemoval { removed: true, kept: vec![], unlinked: vec![] }));
         assert!(!database_path(&root).parent().unwrap().exists());
     }
 
@@ -162,7 +166,7 @@ mod integration {
         let (shared, _) = super::super::builder_test_support::idle_shared("uninit-stale-rebuild-lock");
         assert_eq!(
             remove_index_root(&shared, &root.to_string_lossy(), None),
-            Ok(crate::IndexRemoval { removed: true, kept: vec![] }),
+            Ok(crate::IndexRemoval { removed: true, kept: vec![], unlinked: vec![] }),
         );
         assert!(!folder.exists());
     }

@@ -16,11 +16,21 @@ fn kept_reason_conversion_and_wire_format() {
         assert_eq!(serde_json::to_value(&actual).unwrap(), wire);
         assert_eq!(serde_json::from_value::<KeptIndexReason>(wire.into()).unwrap(), expected);
     }
-    let removal = IndexRemoval {
-        removed: true,
-        kept: vec![KeptIndexEntry { path: "/r/.ccting/notes.txt".into(), reason: KeptIndexReason::Foreign }],
-    };
-    let json = r#"{"removed":true,"kept":[{"path":"/r/.ccting/notes.txt","reason":"foreign"}]}"#;
-    assert_eq!(serde_json::to_string(&removal).unwrap(), json);
-    assert_eq!(serde_json::from_str::<IndexRemoval>(json).unwrap(), removal);
+    for (removal, json) in [
+        (
+            IndexRemoval {
+                removed: true,
+                kept: vec![KeptIndexEntry { path: "/r/.ccting/notes.txt".into(), reason: KeptIndexReason::Foreign }],
+                unlinked: vec![],
+            },
+            r#"{"removed":true,"kept":[{"path":"/r/.ccting/notes.txt","reason":"foreign"}]}"#,
+        ),
+        (
+            IndexRemoval { removed: true, kept: vec![], unlinked: vec!["/r/.ccting".into()] },
+            r#"{"removed":true,"kept":[],"unlinked":["/r/.ccting"]}"#,
+        ),
+    ] {
+        assert_eq!(serde_json::to_string(&removal).unwrap(), json);
+        assert_eq!(serde_json::from_str::<IndexRemoval>(json).unwrap(), removal);
+    }
 }

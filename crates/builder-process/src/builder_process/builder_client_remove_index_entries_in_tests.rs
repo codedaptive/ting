@@ -14,7 +14,7 @@ mod integration {
     fn remove_index_entries_in_parses_reply_and_forgets_root() {
         let invalid = Err(WatchSyncError::Failed("the index builder's removeIndex reply is not an index removal".into()));
         let rows = [
-            (r#"{"id":1,"ok":true,"result":{"removed":true,"kept":[{"path":"/x/r/.ccting/notes.txt","reason":"foreign"}]}}"#, Ok(IndexRemoval { removed: true, kept: vec![KeptIndexEntry { path: "/x/r/.ccting/notes.txt".into(), reason: KeptIndexReason::Foreign }] })),
+            (r#"{"id":1,"ok":true,"result":{"removed":true,"kept":[{"path":"/x/r/.ccting/notes.txt","reason":"foreign"}]}}"#, Ok(IndexRemoval { removed: true, kept: vec![KeptIndexEntry { path: "/x/r/.ccting/notes.txt".into(), reason: KeptIndexReason::Foreign }], unlinked: vec![] })),
             (r#"{"id":1,"ok":true}"#, invalid.clone()),
             (r#"{"id":1,"ok":true,"result":{"removed":1}}"#, invalid.clone()),
             (r#"{"id":1,"ok":true,"result":{"removed":true}}"#, invalid),

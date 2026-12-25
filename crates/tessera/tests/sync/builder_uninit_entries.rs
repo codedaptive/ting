@@ -44,7 +44,7 @@ fn zit_uninit_leaves_an_ancestor_index_untouched() {
     let guard = client(&tree.root.join("state"));
 
     let answer = guard.client.as_ref().unwrap().remove_index_entries_in(nested.to_str().unwrap(), None).unwrap();
-    assert_eq!(answer, IndexRemoval { removed: true, kept: vec![] });
+    assert_eq!(answer, IndexRemoval { removed: true, kept: vec![], unlinked: vec![] });
     assert!(!nested.join(".ccting").exists());
     assert_eq!(entries(), before_entries);
     assert_eq!(std::fs::read(&db).unwrap(), before_bytes);
@@ -65,6 +65,7 @@ fn zit_uninit_keeps_and_names_a_foreign_entry() {
     assert_eq!(answer, IndexRemoval {
         removed: true,
         kept: vec![KeptIndexEntry { path: notes.to_str().unwrap().into(), reason: KeptIndexReason::Foreign }],
+        unlinked: vec![],
     });
     assert_eq!(std::fs::read_to_string(notes).unwrap(), "mine");
     assert!(!database_path(&repo).exists());
@@ -90,6 +91,7 @@ fn zit_uninit_keeps_a_foreign_file_in_rebuild() {
             KeptIndexEntry { path: scratch_db.to_str().unwrap().into(), reason: KeptIndexReason::Foreign },
             KeptIndexEntry { path: notes.to_str().unwrap().into(), reason: KeptIndexReason::Foreign },
         ],
+        unlinked: vec![],
     });
     assert_eq!(std::fs::read_to_string(notes).unwrap(), "foreign");
     assert!(std::fs::read(scratch_db).unwrap().is_empty());
@@ -194,6 +196,7 @@ fn zit_uninit_keeps_a_sqlite_file_without_a_ting_record() {
         assert_eq!(answer, IndexRemoval {
             removed: false,
             kept: vec![KeptIndexEntry { path: db.to_str().unwrap().into(), reason: KeptIndexReason::Foreign }],
+            unlinked: vec![],
         }, "user_version {version}");
         assert_eq!(std::fs::read(&db).unwrap(), before_bytes, "user_version {version}");
         assert_eq!(entry_names(folder), before_names, "user_version {version}");

@@ -10,7 +10,7 @@ mod integration {
             ("ting-only", false, false, false, true),
             ("foreign", true, false, false, false),
             ("subfolder", false, true, false, false),
-            ("foreign-store", false, false, true, false),
+            ("foreign-store", false, false, true, true),
         ] {
             let root = temp_dir(name);
             let folder = root.join("rebuild");
@@ -25,15 +25,8 @@ mod integration {
                 fs::write(folder.join("sub/ccting.db"), "nested").unwrap();
             }
             assert_eq!(clear_rebuild_folder(&folder).unwrap(), expected, "{name}");
-            if foreign_store {
-                assert_eq!(fs::read_to_string(folder.join("ccting.db")).unwrap(), "not sqlite");
-                for file in ["ccting.db-wal", "ccting.db-shm", "ccting.db-journal"] {
-                    assert_eq!(fs::read_to_string(folder.join(file)).unwrap(), "ting", "{name} {file}");
-                }
-            } else {
-                for file in ["ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal"] {
-                    assert!(!folder.join(file).exists(), "{name} {file}");
-                }
+            for file in ["ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal"] {
+                assert!(!folder.join(file).exists(), "{name} {file}");
             }
             assert!(!folder.join("ccting-search.db").exists(), "{name}");
             assert_eq!(folder.exists(), !expected, "{name}");
