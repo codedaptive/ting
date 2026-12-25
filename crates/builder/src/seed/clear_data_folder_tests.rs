@@ -58,10 +58,6 @@ mod integration {
         }
         let restore = RestorePermissions(db.clone(), fs::metadata(&db).unwrap().permissions());
         fs::set_permissions(&db, fs::Permissions::from_mode(0o000)).unwrap();
-        if fs::File::open(&db).is_ok() {
-            drop(restore);
-            return;
-        }
         let _ = clear_data_folder(&root);
         drop(restore);
         for (name, content) in [("ccting.db", "store"), ("ccting.db-wal", "wal"), ("db.key", "key")] {

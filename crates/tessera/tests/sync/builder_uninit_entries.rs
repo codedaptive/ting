@@ -73,14 +73,20 @@ fn zit_uninit_keeps_a_foreign_file_in_rebuild() {
     index(&repo);
     write(&repo, ".ccting/rebuild/notes.txt", "foreign");
     write(&repo, ".ccting/rebuild/ccting.db", "");
+    std::fs::write(repo.join(".ccting/rebuild/ccting-own-3.db"), vec![b'x'; 100]).unwrap();
+    let foreign = std::fs::canonicalize(repo.join(".ccting/rebuild/ccting-own-3.db")).unwrap();
     let notes = std::fs::canonicalize(repo.join(".ccting/rebuild/notes.txt")).unwrap();
     let guard = client(&tree.root.join("state"));
 
     let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
     assert_eq!(answer, IndexRemoval {
         removed: true,
-        kept: vec![KeptIndexEntry { path: notes.to_str().unwrap().into(), reason: KeptIndexReason::Foreign }],
+        kept: vec![
+            KeptIndexEntry { path: foreign.to_str().unwrap().into(), reason: KeptIndexReason::Foreign },
+            KeptIndexEntry { path: notes.to_str().unwrap().into(), reason: KeptIndexReason::Foreign },
+        ],
     });
+    assert_eq!(std::fs::read(&foreign).unwrap(), vec![b'x'; 100]);
     assert_eq!(std::fs::read_to_string(notes).unwrap(), "foreign");
     assert!(!repo.join(".ccting/rebuild/ccting.db").exists());
     assert!(repo.join(".ccting/rebuild").is_dir());
@@ -119,17 +125,10 @@ fn zit_uninit_never_deletes_a_foreign_ccting_db() {
     let db = std::fs::canonicalize(database_path(&repo)).unwrap();
     let guard = client(&tree.root.join("state"));
 
-    let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None);
+    let removal = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
     assert_eq!(std::fs::read(&db).unwrap(), vec![b'x'; 100]);
-    match answer {
-        Ok(removal) => assert!(removal.kept.contains(&KeptIndexEntry {
-            path: db.to_str().unwrap().into(),
-            reason: KeptIndexReason::Foreign,
-        }), "{removal:?}"),
-        Err(::watch_sync::WatchSyncError::Failed(message)
-            | ::watch_sync::WatchSyncError::LockUnavailable(message)
-            | ::watch_sync::WatchSyncError::NotHeld(message)) => {
-            assert!(message.contains(db.to_str().unwrap()), "{message}");
-        }
-    }
+    assert!(removal.kept.contains(&KeptIndexEntry {
+        path: db.to_str().unwrap().into(),
+        reason: KeptIndexReason::Foreign,
+    }), "{removal:?}");
 }

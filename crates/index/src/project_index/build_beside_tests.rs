@@ -107,4 +107,21 @@ fn build_beside_keeps_foreign_files_and_refuses_to_replace_directories() {
         assert_eq!(fs::read_to_string(dir.join("rebuild/notes.txt")).unwrap(), "scratch");
     }
 }
+
+#[test]
+fn build_beside_refuses_a_foreign_rebuild_store() {
+    let dir = temp_dir("build-beside-foreign-store");
+    let db = dir.join("ccting.db");
+    fs::write(&db, "old").unwrap();
+    fs::create_dir(dir.join("rebuild")).unwrap();
+    let foreign = dir.join("rebuild/ccting.db");
+    fs::write(&foreign, vec![b'x'; 100]).unwrap();
+    let result = build_beside(&db, |at| {
+        fs::write(at, "new").unwrap();
+        Ok::<_, String>(())
+    }, |error| error.to_string());
+    assert!(result.unwrap_err().contains(&foreign.to_string_lossy().to_string()));
+    assert_eq!(fs::read(&foreign).unwrap(), vec![b'x'; 100]);
+    assert_eq!(fs::read_to_string(db).unwrap(), "old");
+}
 }
