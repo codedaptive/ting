@@ -274,6 +274,9 @@ mod branch_move_targets;
 #[cfg(test)]
 mod branch_move_targets_tests;
 mod queue_branch_moves;
+mod moved_branch_parent;
+#[cfg(test)]
+mod moved_branch_parent_tests;
 mod run_graph_job;
 #[cfg(any(test, feature = "test-support"))]
 mod builder_service_on_graph_before_publish;
