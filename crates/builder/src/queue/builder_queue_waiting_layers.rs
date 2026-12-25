@@ -1,13 +1,17 @@
-use super::{BuilderQueue, JobKind, Runner};
+use super::{BuilderQueue, JobKind, Lane, Runner};
 
 impl BuilderQueue {
-    pub(crate) fn waiting_layers(&self, runner: &Runner) -> Vec<(String, String, Option<String>)> {
-        self.waiting.iter()
+    pub(crate) fn waiting_layers(&self, runner: &Runner) -> Vec<(String, Option<String>, Option<String>)> {
+        if runner.lane != Lane::Overlay {
+            return Vec::new();
+        }
+        self.waiting
+            .iter()
             .filter(|job| {
                 self.runners.get(&job.id) == Some(runner)
                     && matches!(job.kind, JobKind::Open | JobKind::ColdBuild)
             })
-            .filter_map(|job| Some((job.root.clone(), self.bases.get(&job.id)?.clone(), job.folder.clone())))
+            .map(|job| (job.root.clone(), self.bases.get(&job.id).cloned(), job.folder.clone()))
             .collect()
     }
 }

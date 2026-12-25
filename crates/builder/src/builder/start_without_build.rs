@@ -4,6 +4,7 @@ use super::cold_start::ColdStart;
 use super::hold_key::HoldKey;
 use super::job_start::JobStart;
 use super::queue_cold_build::enqueue_cold_build;
+use super::request_layer_build::request_layer_build;
 use super::seed_now::seed_now;
 use super::service_shared::ServiceShared;
 use crate::folder::release_writer_lock_in;
@@ -20,6 +21,11 @@ pub(super) fn start_without_build(
 ) -> Result<Option<JobStart>, WatchSyncError> {
     let root = &key.root;
     let source = match decision {
+        ColdStart::OwnLayer => {
+            request_layer_build(&mut shared.lock(), key).map_err(WatchSyncError::Failed)?;
+            shared.notify();
+            return Ok(Some(JobStart::AlreadyInitialized));
+        }
         ColdStart::AlreadyBuilt => {
             shared.log(&format!("The index of {root} finished before its cold build started; nothing was built."));
             return Ok(Some(JobStart::AlreadyInitialized));

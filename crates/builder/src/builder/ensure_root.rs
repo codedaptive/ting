@@ -11,7 +11,7 @@ use super::seed_or_build::seed_or_build;
 use super::service_shared::ServiceShared;
 use super::EnsureOutcome;
 use crate::folder::{index_folder, is_rebuild_in_progress_in};
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::{own_layer_folder, project_layer_of, ProjectKind};
 use crate::seed::is_abandoned_index;
 use ::repo_state::git_worktree_root;
 use ::shared::git::{canonical_path, default_vcs};
@@ -23,37 +23,46 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Op
     if !path.is_dir() {
         return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
     }
-    let data_folder = index_folder(folder);
-    let has_index = |dir: &Path| database_path_in(dir, data_folder.as_deref()).is_file();
     let state_dir = &shared.options.state_dir;
     let root = nearest_root(state_dir, &path, folder);
-    let indexed = has_index(&root).then(|| root.clone());
     let key = HoldKey::of(&root, folder);
+    if own_layer_folder(&default_vcs(), &root) {
+        if shared.lock().building.contains(&key) {
+            return EnsureOutcome::Building { root: key.root };
+        }
+        return ensure_layer(shared, &root, key);
+    }
     if project_layer_of(state_dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay) {
         return ensure_layer(shared, &root, key);
     }
-    let folder = key.folder.clone();
-    let folder = folder.as_deref();
-    if indexed.is_some() && ::store::Store::needs_rebuild(&database_path_in(&root, data_folder.as_deref())) {
-        return cold_build_root(shared, &root, key, false, false);
+    ensure_plain(shared, &path, &root, key)
+}
+
+fn ensure_plain(shared: &ServiceShared, path: &Path, root: &Path, key: HoldKey) -> EnsureOutcome {
+    let folder = key.folder.as_deref();
+    let db = database_path_in(root, index_folder(folder).as_deref());
+    let indexed = db.is_file();
+    if indexed && ::store::Store::needs_rebuild(&db) {
+        return cold_build_root(shared, root, key, false, false);
     }
     let abandoned = |root: &Path| is_abandoned_index(root, &|p| is_rebuild_in_progress_in(p, folder), folder);
     if (shared.options.env)("CCTING_NO_AUTO_SEED").as_deref() == Some("1") {
-        return match indexed {
-            Some(root) if !abandoned(&root) => hold_indexed(shared, &root, key),
-            _ => EnsureOutcome::NoIndex { worktree: None, unbuilt: None },
+        return if indexed && !abandoned(root) {
+            hold_indexed(shared, root, key)
+        } else {
+            EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
         };
     }
     if shared.lock().building.contains(&key) {
         return EnsureOutcome::Building { root: key.root };
     }
-    if indexed.is_none() {
-        return ensure_unindexed(shared, &root, key);
+    if !indexed {
+        return ensure_unindexed(shared, root, key);
     }
-    if abandoned(&root) {
-        return ensure_abandoned(shared, &path, &root, key);
+    if abandoned(root) {
+        return ensure_abandoned(shared, path, root, key);
     }
-    hold_indexed(shared, &root, key)
+    hold_indexed(shared, root, key)
 }
 
 fn ensure_layer(shared: &ServiceShared, root: &Path, key: HoldKey) -> EnsureOutcome {

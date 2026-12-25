@@ -14,6 +14,7 @@ use super::state_guard::StateGuard;
 use super::EnsureOutcome;
 use crate::folder::index_folder;
 use crate::registry::{copy_in_applies, project_layer_of, ProjectKind};
+use ::shared::git::default_vcs;
 use ::store::location::is_initialized_in;
 
 pub(super) fn seed_or_build_with(
@@ -30,7 +31,7 @@ pub(super) fn seed_or_build_with(
         return Some(hold_indexed(shared, layer_root, HoldKey::of(layer_root, folder)));
     }
     let (worktree, source) = find(path)?;
-    if !copy_in_applies(&shared.options.state_dir, &worktree) {
+    if !copy_in_applies(state_dir, &default_vcs(), &worktree) {
         return None;
     }
     let key = HoldKey::of(&worktree, folder);

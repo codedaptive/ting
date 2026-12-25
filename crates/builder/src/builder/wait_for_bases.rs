@@ -9,6 +9,7 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::state_guard::StateGuard;
 use super::unfinished_base::unfinished_base;
+use super::wait_for_jobs::wait_for_jobs;
 use super::wait_on_base::wait_on_base;
 use super::wait_on_graph::wait_on_graph;
 use crate::registry::{project_layer_of, ProjectKind};
@@ -20,7 +21,7 @@ type Blocked = HashSet<(String, Option<String>)>;
 
 struct Check {
     key: HoldKey,
-    base: String,
+    base: Option<String>,
     kind: Option<ProjectKind>,
     ready: bool,
     graph: Option<GraphNeed>,
@@ -43,7 +44,7 @@ pub(super) fn wait_for_bases<'a>(
     let checks: Vec<Check> = layers
         .iter()
         .zip(waiting)
-        .filter_map(|((root, base, folder), waiting)| check_layer(shared, root, base, folder.as_deref(), waiting))
+        .filter_map(|((root, base, folder), waiting)| check_layer(shared, root, base.as_deref(), folder.as_deref(), waiting))
         .collect();
     let mut state = shared.lock();
     if state.stopping || state.queue.waiting_layers(runner) != layers {
@@ -51,14 +52,11 @@ pub(super) fn wait_for_bases<'a>(
     }
     let mut blocked = Blocked::new();
     for Check { key, base, kind, ready, graph } in checks {
-        let base = HoldKey { root: base, folder: key.folder.clone() };
-        let waits = wait_on_graph(&mut state, &key, graph).and_then(|on_graph| {
-            wait_on_base(&mut state, key, &base, kind, ready).map(|on_base| [on_graph, on_base])
-        });
-        match waits {
-            Ok([Wait::Ready, Wait::Ready]) => continue,
-            Ok(waits) if waits.iter().any(|wait| matches!(wait, Wait::Queued)) => shared.notify(),
-            Ok(_) => {}
+        let base = base.map(|root| HoldKey { root, folder: key.folder.clone() });
+        match wait_for_layer(&mut state, key, graph, base.as_ref(), kind, ready) {
+            Ok(Wait::Ready) => continue,
+            Ok(Wait::Queued) => shared.notify(),
+            Ok(Wait::Blocked) => {}
             Err(error) => {
                 shared.notify();
                 drop(state);
@@ -66,9 +64,30 @@ pub(super) fn wait_for_bases<'a>(
                 return (shared.lock(), None);
             }
         }
+        let Some(base) = base else {
+            return (wait_for_jobs(shared, state), None);
+        };
         blocked.insert((base.root, base.folder));
     }
     (state, Some(blocked))
+}
+
+fn wait_for_layer(
+    state: &mut ServiceState,
+    key: HoldKey,
+    graph: Option<GraphNeed>,
+    base: Option<&HoldKey>,
+    kind: Option<ProjectKind>,
+    ready: bool,
+) -> Result<Wait, String> {
+    let on_graph = wait_on_graph(state, &key, graph)?;
+    let Some(base) = base else { return Ok(on_graph) };
+    let on_base = wait_on_base(state, key, base, kind, ready)?;
+    Ok(match (on_graph, on_base) {
+        (Wait::Ready, Wait::Ready) => Wait::Ready,
+        (Wait::Queued, _) | (_, Wait::Queued) => Wait::Queued,
+        _ => Wait::Blocked,
+    })
 }
 
 fn waiting_on_graph(state: &ServiceState, key: &HoldKey) -> bool {
@@ -76,18 +95,28 @@ fn waiting_on_graph(state: &ServiceState, key: &HoldKey) -> bool {
         .is_some_and(|graph| state.graph_failed.contains(graph) || state.queue.graph_job(graph).is_some())
 }
 
-fn check_layer(shared: &ServiceShared, root: &str, base: &str, folder: Option<&str>, waiting: bool) -> Option<Check> {
+fn check_layer(
+    shared: &ServiceShared,
+    root: &str,
+    base: Option<&str>,
+    folder: Option<&str>,
+    waiting: bool,
+) -> Option<Check> {
     let dir = &shared.options.state_dir;
-    let record = project_layer_of(dir, Path::new(root))?;
-    if record.kind != ProjectKind::Overlay {
-        return None;
-    }
-    let (kind, ready) = match unfinished_base(dir, &(base.to_owned(), folder.map(str::to_owned))) {
+    let need = if let Some(base) = base {
+        if project_layer_of(dir, Path::new(root))?.kind != ProjectKind::Overlay {
+            return None;
+        }
+        unfinished_base(dir, &(base.to_owned(), folder.map(str::to_owned)))
+    } else {
+        None
+    };
+    let (kind, ready) = match need {
         Some(BaseNeed::Build(kind)) => (Some(kind), false),
         Some(BaseNeed::Revision) => (None, false),
         None => (None, true),
     };
-    let graph = (!waiting).then(|| layer_graph_wait(shared, &default_vcs(), Path::new(root)));
+    let graph = (!waiting).then(|| layer_graph_wait(shared, &default_vcs(), Path::new(root), folder));
     let key = HoldKey { root: root.to_owned(), folder: folder.map(str::to_owned) };
-    Some(Check { key, base: base.to_owned(), kind, ready, graph })
+    Some(Check { key, base: base.map(str::to_owned), kind, ready, graph })
 }

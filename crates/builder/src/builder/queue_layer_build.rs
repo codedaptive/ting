@@ -7,7 +7,7 @@ use super::service_state::ServiceState;
 use crate::{JobKind, QueuedJob};
 
 pub(super) fn queue_layer_build(shared: &ServiceShared, root: &Path, key: &HoldKey) -> bool {
-    let settled = super::layer_settled::layer_settled(&shared.options.state_dir, root, key.folder.as_deref());
+    let settled = super::layer_settled::layer_settled(shared, root, key.folder.as_deref());
     let mut state = shared.lock();
     let mut current = key.clone();
     while let Some(base) = state.base_requests.remove(&current) {

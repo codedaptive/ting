@@ -24,7 +24,7 @@ pub(super) fn queue_layer_builds_at_start(shared: &ServiceShared) {
         let key = HoldKey::of(root, None);
         let folder = key.folder.as_deref();
         if ::store::Store::needs_rebuild(&database_path_in(root, index_folder(folder).as_deref()))
-            || layer_settled(state_dir, root, folder)
+            || layer_settled(shared, root, folder)
         {
             continue;
         }

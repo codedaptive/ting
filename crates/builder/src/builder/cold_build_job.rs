@@ -18,7 +18,7 @@ use super::service_shared::ServiceShared;
 use super::start_without_build::start_without_build;
 use crate::folder::release_writer_lock_in;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
-use ::shared::git::canonical_path;
+use ::shared::git::{canonical_path, default_vcs};
 use ::index::{build_project_index, IndexOptions, IndexProgress, IndexResult};
 use super::build_failure::BuildFailure;
 use ::watch_sync::WatchSyncError;
@@ -93,7 +93,7 @@ where
         })
         .map(|()| {
             if !fallback && !rebuild {
-                let decision = decide_cold_start(&shared.options.state_dir, path, folder, find);
+                let decision = decide_cold_start(&shared.options.state_dir, &default_vcs(), path, folder, find);
                 if let Some(start) = start_without_build(shared, id, &key, explicit, plain, decision)? {
                     return Ok(Some(start));
                 }

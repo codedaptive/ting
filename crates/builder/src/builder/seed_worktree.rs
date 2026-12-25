@@ -44,7 +44,7 @@ pub(super) fn seed_worktree(shared: &ServiceShared, path: &Path, folder: Option<
 }
 
 fn seed_with_sibling(shared: &ServiceShared, root: &Path, key: HoldKey, in_git: bool) -> SeedOutcome {
-    if !in_git || !copy_in_applies(&shared.options.state_dir, root) {
+    if !in_git || !copy_in_applies(&shared.options.state_dir, &default_vcs(), root) {
         return SeedOutcome::NoSibling;
     }
     let Some((_, source)) = nearest_source(root, key.folder.as_deref()) else {

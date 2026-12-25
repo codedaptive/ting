@@ -1,6 +1,4 @@
 // codechi:test rit
-//! Tests of `register_project` and `register_project_over`, layer records, replaced index removal,
-//! `unregister_project`, and `copy_in_applies` on real registry files (zone integration tests).
 
 use ::builder::registry::{
     copy_in_applies, layer_path, project_layer_of, record_path, register_project,
@@ -223,7 +221,7 @@ macro_rules! unreadable_layer_case {
                     assert!(result.is_ok());
                     assert!(layer_file.exists(), "unreadable layer must be preserved");
                     assert_eq!(std::fs::read_to_string(&layer_file).unwrap(), "not json");
-                    assert!(!copy_in_applies(&state, &root));
+                    assert!(!copy_in_applies(&state, &::repo_state::GitVcs::default(), &root));
                 } else {
                     assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::InvalidInput);
                     assert_eq!(std::fs::read(&record_file).unwrap(), record_before);
@@ -281,7 +279,7 @@ macro_rules! copy_in_case {
                     register_project(&state, &root, &opts).unwrap();
                 }
                 $(($setup)(&state, &root);)?
-                assert_eq!(copy_in_applies(&state, &root), $expected);
+                assert_eq!(copy_in_applies(&state, &::repo_state::GitVcs::default(), &root), $expected);
             }
         }
     };
@@ -416,7 +414,7 @@ fn zit_register_project_over_accepts_linked_worktree() {
     let layer = project_layer_of(&state, &wt).unwrap();
     assert_eq!(layer.kind, ProjectKind::Overlay);
     assert_eq!(layer.base, main.to_str().unwrap());
-    assert!(!copy_in_applies(&state, &wt));
+    assert!(!copy_in_applies(&state, &vcs, &wt));
     let file = layer_path(&state, wt.to_str().unwrap());
     let before = std::fs::read(&file).unwrap();
     ::builder::registry::register_project_over(&state, &wt, &opts, &vcs).unwrap();
@@ -480,7 +478,7 @@ fn assert_first_layer(state: &Path, wt: &Path, main: &Path, kind: ProjectKind, v
     assert_eq!(layer.kind, kind);
     assert_eq!(layer.base, main.to_str().unwrap());
     assert!(!::store::location::database_path(wt).exists());
-    assert!(!copy_in_applies(state, wt));
+    assert!(!copy_in_applies(state, vcs, wt));
 }
 
 fn seeded_first_layer(kind: ProjectKind) {

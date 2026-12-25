@@ -1,15 +1,15 @@
 // codechi:test zit
 mod integration {
-    use super::super::builder_test_support::{indexed_repo, repo};
+    use super::super::builder_test_support::{idle_shared, indexed_repo, repo};
     use super::super::layer_finished::layer_finished;
     use super::super::layer_settled::layer_settled;
     use crate::registry::{register_project, ProjectKind, RegisterOptions};
-    use ::repo_state::git::temp_dir;
     use ::store::{location::database_path, LayeredStore, MetadataWrites, Store};
 
     #[test]
     fn layer_finished_requires_a_record_and_database() {
-        let state = temp_dir("layer-finished-state");
+        let (shared, _recorded) = idle_shared("layer-finished-state");
+        let state = &shared.options.state_dir;
         for (name, finished, settled, usable_as_base) in [
             ("no-record", false, false, false),
             ("missing", false, false, false),
@@ -30,7 +30,7 @@ mod integration {
                     base: Some(base.to_string_lossy().into_owned()),
                     ..Default::default()
                 };
-                register_project(&state, &root, &opts).unwrap();
+                register_project(state, &root, &opts).unwrap();
             }
             if name != "missing" {
                 let reader = Store::open_reader(&database_path(&base)).unwrap();
@@ -51,9 +51,9 @@ mod integration {
             if name == "incomplete-base" {
                 writer.begin_index_job(2).unwrap();
             }
-            assert_eq!(layer_finished(&state, &root, None), finished, "{name}");
-            assert_eq!(layer_settled(&state, &root, None), settled, "{name}");
-            assert_eq!(crate::build_finished(&state, &root, None), usable_as_base, "{name}");
+            assert_eq!(layer_finished(state, &root, None), finished, "{name}");
+            assert_eq!(layer_settled(&shared, &root, None), settled, "{name}");
+            assert_eq!(crate::build_finished(state, &root, None), usable_as_base, "{name}");
         }
     }
 }

@@ -8,8 +8,8 @@ use super::queue_seed::queue_seed;
 use super::service_shared::ServiceShared;
 use super::SessionStartQueued::{self, Copy, Layer, Nothing};
 use crate::folder::{index_folder, is_rebuild_in_progress_in};
-use crate::registry::{copy_in_applies, project_layer_of, ProjectKind};
-use ::shared::git::canonical_path;
+use crate::registry::{copy_in_applies, own_layer_folder, project_layer_of, ProjectKind};
+use ::shared::git::{canonical_path, default_vcs};
 use ::shared::sensitive_path::validate_project_path_with_home;
 use ::store::location::database_path_in;
 
@@ -34,7 +34,9 @@ pub(super) fn queue_at_session_start_with(
     let state_dir = &shared.options.state_dir;
     let root = nearest_root(state_dir, &path, folder);
     let key = HoldKey::of(&root, folder);
-    if project_layer_of(state_dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay) {
+    if own_layer_folder(&default_vcs(), &root)
+        || project_layer_of(state_dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
+    {
         return if queue_layer_build(shared, &root, &key) { Layer { root: key.root } } else { Nothing };
     }
     if (shared.options.env)("CCTING_NO_AUTO_SEED").as_deref() == Some("1")
@@ -51,7 +53,7 @@ pub(super) fn queue_at_session_start_with(
 }
 
 fn queue_copy(shared: &ServiceShared, worktree: &Path, folder: Option<&str>, source: &Path) -> SessionStartQueued {
-    if !copy_in_applies(&shared.options.state_dir, worktree) {
+    if !copy_in_applies(&shared.options.state_dir, &default_vcs(), worktree) {
         return Nothing;
     }
     let key = HoldKey::of(worktree, folder);

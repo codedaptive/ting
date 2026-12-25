@@ -12,12 +12,13 @@ use super::send_places_after_unlock::send_places_after_unlock;
 use super::service_shared::ServiceShared;
 use super::sibling_init::SiblingInit;
 use crate::registry::copy_in_applies;
+use ::shared::git::default_vcs;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn init_from_sibling(shared: &ServiceShared, root: &Path, key: &HoldKey, request: u64) -> SiblingInit {
     let started = Instant::now();
     let folder = key.folder.as_deref();
-    if !copy_in_applies(&shared.options.state_dir, root) {
+    if !copy_in_applies(&shared.options.state_dir, &default_vcs(), root) {
         return SiblingInit::NoSource;
     }
     let Some((_, source)) = nearest_source(root, folder) else { return SiblingInit::NoSource };
