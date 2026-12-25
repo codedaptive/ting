@@ -3,6 +3,7 @@ use std::path::Path;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::rehold_root::rehold_root;
+use super::release_end::ReleaseEnd;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
@@ -33,7 +34,7 @@ pub(super) fn close_held_root(shared: &ServiceShared, root: &Path, folder: Optio
         return Ok(());
     }
     let writer_ours = || read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|w| w.pid == std::process::id());
-    if !release_hold(shared, &key, false) || !writer_ours() {
+    if release_hold(shared, &key, false) != ReleaseEnd::Closed || !writer_ours() {
         rehold_root(shared, root, folder);
         return Err(in_use());
     }

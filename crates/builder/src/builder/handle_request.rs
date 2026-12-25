@@ -105,7 +105,7 @@ fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Op
         BuilderRequest::Index { root, folder, quiet, .. } => index_root(shared, &root, folder.as_deref(), quiet, id)
             .map(|result| serde_json::to_value(BuildAnswer::from(&result)).ok()),
         BuilderRequest::RemoveIndex { root, folder, .. } => remove_index_root(shared, &root, folder.as_deref())
-            .map(|removed| Some(serde_json::json!({ "removed": removed }))),
+            .map(|removal| serde_json::to_value(removal).ok()),
     }
 }
 

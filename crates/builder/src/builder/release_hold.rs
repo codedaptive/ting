@@ -4,6 +4,7 @@ use std::time::Duration;
 use super::close_released_store::close_released_store;
 use super::hold_key::HoldKey;
 use super::queue_open::queue_open;
+use super::release_end::ReleaseEnd;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::stop_watch::stop_watch;
@@ -12,16 +13,20 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 
 const RECHECK: Duration = Duration::from_secs(1);
 
-pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: bool) -> bool {
+pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: bool) -> ReleaseEnd {
     let mut state = shared.lock();
     let generation = match state.holds.get_mut(key) {
-        None => return true,
+        None => return ReleaseEnd::Closed,
         Some(hold) if hold.closed => {
             let generation = hold.generation;
             while !state.stopping && state.hold_mut(key, generation).is_some() {
                 state = shared.wait(state, RECHECK);
             }
-            return false;
+            return if state.hold_mut(key, generation).is_some() {
+                ReleaseEnd::Stopping
+            } else {
+                ReleaseEnd::AfterOtherRelease
+            };
         }
         Some(hold) => {
             hold.closed = true;
@@ -33,7 +38,7 @@ pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: b
     while state.queue.state().running.iter().any(busy) {
         state = shared.wait(state, RECHECK);
     }
-    let Some(hold) = state.hold_mut(key, generation) else { return true };
+    let Some(hold) = state.hold_mut(key, generation) else { return ReleaseEnd::Closed };
     let (watch, store, owner) = (hold.watch.take(), hold.store.take(), std::mem::replace(&mut hold.owner, false));
     drop(hold.lineage.take());
     let search = hold.search.take();
@@ -51,7 +56,11 @@ pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: b
     if let Err(error) = result {
         shared.log(&format!("could not queue the open of {}: {error}", key.root));
     }
-    closed
+    if closed {
+        ReleaseEnd::Closed
+    } else {
+        ReleaseEnd::StillOpen
+    }
 }
 
 fn finish_release(state: &mut ServiceState, key: &HoldKey, generation: u64) -> Result<(), String> {
