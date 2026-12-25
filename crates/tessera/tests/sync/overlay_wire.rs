@@ -452,6 +452,7 @@ fn zit_a_layer_edit_that_moves_a_node_pairs_it_and_shows_no_base_edge_into_the_o
     for (pass, body) in [(1, "\npub fn dirty() {}\n"), (2, "\n\n\npub fn dirty() {}\n")] {
         write(&f.worktree, "dirty.rs", body);
         let (layer, success) = if pass == 1 {
+            write(&f.worktree, "keep.rs", "\nuse crate::dirty::dirty;\npub fn keep() { dirty(); }\n");
             let (layer, result) = catch_up_overlay(&database_path(&f.worktree), f.base_reader(), &vcs, &f.worktree,
                 false, &opts, &mut |_| {}, None).unwrap();
             (layer, result.is_some_and(|result| result.success))
