@@ -14,6 +14,12 @@ fn client(state: &Path) -> TestClient {
     TestClient::start(options)
 }
 
+fn entry_names(folder: &Path) -> Vec<std::ffi::OsString> {
+    let mut names: Vec<_> = std::fs::read_dir(folder).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+    names.sort();
+    names
+}
+
 #[test]
 fn zit_uninit_leaves_an_ancestor_index_untouched() {
     let tree = temp_tree("uninit-ancestor");
@@ -131,6 +137,70 @@ fn zit_uninit_never_deletes_a_foreign_ccting_db() {
         path: db.to_str().unwrap().into(),
         reason: KeptIndexReason::Foreign,
     }), "{removal:?}");
+}
+
+#[test]
+fn zit_uninit_keeps_a_sqlite_file_without_a_ting_record() {
+    for version in [0, 7] {
+        let tree = temp_tree(&format!("uninit-foreign-sqlite-{version}"));
+        let repo = tree.root.join("repo");
+        write(&repo, "src/a.rs", "pub fn a() {}\n");
+        let db = database_path(&repo);
+        let folder = db.parent().unwrap();
+        std::fs::create_dir_all(folder).unwrap();
+        {
+            let connection = rusqlite::Connection::open(&db).unwrap();
+            connection.execute_batch(&format!("CREATE TABLE foreign_data (value TEXT); PRAGMA user_version = {version};")).unwrap();
+        }
+        let db = std::fs::canonicalize(&db).unwrap();
+        let before_bytes = std::fs::read(&db).unwrap();
+        let before_names = entry_names(folder);
+        let guard = client(&tree.root.join("state"));
+        let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
+        assert_eq!(answer, IndexRemoval {
+            removed: false,
+            kept: vec![KeptIndexEntry { path: db.to_str().unwrap().into(), reason: KeptIndexReason::Foreign }],
+        }, "user_version {version}");
+        assert_eq!(std::fs::read(&db).unwrap(), before_bytes, "user_version {version}");
+        assert_eq!(entry_names(folder), before_names, "user_version {version}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_uninit_keeps_an_unclassifiable_store_unchanged() {
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::PathBuf;
+
+    struct RestorePermissions(PathBuf, fs::Permissions);
+    impl Drop for RestorePermissions {
+        fn drop(&mut self) {
+            let _ = fs::set_permissions(&self.0, self.1.clone());
+        }
+    }
+
+    let tree = temp_tree("uninit-unknown-store");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    index(&repo);
+    let db = database_path(&repo);
+    let folder = db.parent().unwrap();
+    fs::write(&db, vec![b'x'; 100]).unwrap();
+    let before_bytes = fs::read(&db).unwrap();
+    let before_names = entry_names(folder);
+    let restore = RestorePermissions(db.clone(), fs::metadata(&db).unwrap().permissions());
+    fs::set_permissions(&db, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::File::open(&db).is_ok() {
+        eprintln!("skipped: ccting.db stays readable");
+        drop(restore);
+        return;
+    }
+    let guard = client(&tree.root.join("state"));
+    let _answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None);
+    drop(restore);
+    assert_eq!(fs::read(&db).unwrap(), before_bytes);
+    assert_eq!(entry_names(folder), before_names);
 }
 
 #[cfg(unix)]

@@ -22,6 +22,8 @@ mod integration {
         for (name, foreign) in [
             ("empty", false),
             ("ting-store", false),
+            ("sqlite-0", true),
+            ("sqlite-7", true),
             ("foreign", true),
             ("invalid-header", true),
             ("directory", false),
@@ -31,6 +33,11 @@ mod integration {
             match name {
                 "empty" => fs::write(&db, []).unwrap(),
                 "ting-store" => Store::open_writer(&db).unwrap().close().unwrap(),
+                "sqlite-0" | "sqlite-7" => {
+                    let connection = rusqlite::Connection::open(&db).unwrap();
+                    let version = if name == "sqlite-0" { 0 } else { 7 };
+                    connection.execute_batch(&format!("CREATE TABLE foreign_data (value TEXT); PRAGMA user_version = {version};")).unwrap();
+                }
                 "foreign" => fs::write(&db, vec![b'x'; 100]).unwrap(),
                 "invalid-header" => {
                     let mut header = vec![0; 100];
