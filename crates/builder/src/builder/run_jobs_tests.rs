@@ -54,15 +54,6 @@ mod integration {
                     }
                 });
             });
-            let layers = {
-                let mut threads = service.threads.lock().unwrap();
-                let at = threads
-                    .iter()
-                    .position(|thread| thread.thread().name() == Some("tessera-builder-layers"))
-                    .unwrap();
-                threads.remove(at)
-            };
-            layers.join().unwrap();
             let key = HoldKey::of(&root, None);
             let id = {
                 let mut state = service.shared.lock();
@@ -120,15 +111,6 @@ mod integration {
                 });
             });
             assert!(reach.set(Arc::downgrade(&service.shared)).is_ok(), "{case}");
-            let layers = {
-                let mut threads = service.threads.lock().unwrap();
-                let at = threads
-                    .iter()
-                    .position(|thread| thread.thread().name() == Some("tessera-builder-layers"))
-                    .unwrap();
-                threads.remove(at)
-            };
-            layers.join().unwrap();
             let key = HoldKey::of(&root, None);
             {
                 let mut state = service.shared.lock();
