@@ -13,7 +13,7 @@ fn like(nodes: &[::shared::Node], text: &str, filters: &CandidateFilters) -> Vec
 }
 
 #[test]
-fn grades_order_by_grade_then_name_length_then_row() {
+fn grades_order_by_grade_then_name_length() {
     let nodes = [
         node("q", "other", "src/signin.rs"),
         node("c", "doSignInNow", "a.rs"),
