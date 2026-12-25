@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::time::Duration;
 
-use ::builder::LayerState as BuildState;
+use ::builder::{EnsureOutcome, LayerState as BuildState};
 use ::builder_process::BuilderClient;
 use ::search::search::corpus::{search_sidecar_path, SearchReader};
 use ::store::location::{database_path, search_index_file_path};
@@ -203,6 +203,34 @@ fn zit_shared_graph_uses_each_childs_step_branch() {
             branch: branch.into(), identity: identity.clone(),
         }));
     }
+}
+
+#[test]
+fn zit_own_layer_rebuilds_when_sparse_cone_changes() {
+    let chain = Chain::new(true);
+    let folder = &chain.levels[3];
+    let root = folder.to_str().unwrap();
+    write(folder, "inside/zone.rs", "pub fn dirtyzone() {}\n");
+    let guard = chain.client();
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    chain.ensure(client, folder, &chain.commits[3], false);
+    assert!(wait_for(|| matches!(client.ensure(root, None), EnsureOutcome::Ready { .. })));
+    let view = ::builder::open_own_layer(&chain.state, folder, None).unwrap().unwrap();
+    let nodes = view.nodes_by_file("inside/zone.rs").unwrap();
+    assert!(nodes.iter().any(|node| node.name == "dirtyzone"));
+    drop(view);
+
+    git(folder, &["sparse-checkout", "set", "--cone", "outside"]);
+    assert!(wait_for(|| {
+        let ready = matches!(client.ensure(root, None), EnsureOutcome::Ready { .. });
+        let built = matches!(client.layer_state_in(root, None, false), Ok(Some(BuildState::Built)));
+        ready && built
+    }), "sparse cone change did not build a ready own layer: {:?}", builder_log(&chain.state));
+    let view = ::builder::open_own_layer(&chain.state, folder, None).unwrap().unwrap();
+    let nodes = view.nodes_by_file("inside/zone.rs").unwrap();
+    assert!(nodes.iter().any(|node| node.name == "zonemarker"));
+    assert!(!nodes.iter().any(|node| node.name == "dirtyzone"));
 }
 
 #[test]

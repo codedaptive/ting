@@ -4,13 +4,14 @@ use std::time::Duration;
 
 use super::current_generation::current_generation;
 use super::graph_need::GraphNeed;
+use super::held_generation_identity::held_generation_identity;
 use super::job_time_left::job_time_left;
 use super::layer_graph_wait::layer_graph_wait;
 use super::own_generation_inputs::own_generation_inputs;
 use super::own_generation_opened::OwnGenerationOpened;
-use super::own_generation_record::own_generation_record;
 use super::own_generation_target::OwnGenerationTarget;
 use super::own_layer_key::own_layer_key;
+use super::pinned_graphs::pinned_graphs;
 use super::prepare_own_generation::prepare_own_generation;
 use super::recorded_required_chain::recorded_required_chain;
 use super::same_shape::same_shape;
@@ -20,7 +21,7 @@ use crate::folder::index_folder;
 use ::index::{now_ms, IndexOptions};
 use ::repo_state::{choose_required_chain, RequiredChain, Vcs};
 use ::shared::git::default_vcs;
-use ::store::registry::{GraphRecord, OwnLayerKey, RegistryState, StoreState};
+use ::store::registry::{OwnLayerKey, StoreState};
 use ::store::StoreError;
 use ::watch_sync::{classify_store_error, WatchSyncError};
 use ::watcher::project_index::project_scan_config_in;
@@ -52,23 +53,36 @@ pub(super) fn own_generation_job(
         time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
         ..IndexOptions::default()
     };
-    let pins = pinned_graphs(&registry, &target.nearest).map_err(store_error)?;
-    let inputs = own_generation_inputs(&vcs, root)?;
     let current = current_generation(&registry, &target.key).filter(|current| {
         !from_nothing
             && current.state == StoreState::Published
             && recorded.as_ref().is_some_and(|recorded| same_shape(recorded, &target.chain))
     });
     if let Some(current) = current.filter(|current| current.pins == target.nearest) {
-        let record = own_generation_record(&target.key, current.generation, inputs.clone(), &pins);
-        let options = IndexOptions { identity: Some(record), ..options.clone() };
+        let identity = held_generation_identity(&vcs, root, &registry, &target.key, current)?;
+        let options = IndexOptions { identity: Some(identity), ..options.clone() };
         let synced = sync_own_generation(state_dir, &vcs, root, &current.file, &target.pins, &options, cancel)?;
         if let Some((store, synced)) = synced {
             return Ok(OwnGenerationOpened::Opened(store, Some(synced)));
         }
     }
     let source = current.filter(|current| current.pins != target.nearest);
-    prepare_own_generation(shared, &vcs, root, folder, &registry, &target, source, inputs, &pins, &options, cancel)
+    let pins = pinned_graphs(&registry, &target.nearest).map_err(store_error)?;
+    let inputs = own_generation_inputs(&vcs, root)?;
+    prepare_own_generation(
+        shared,
+        &vcs,
+        root,
+        folder,
+        &registry,
+        &target,
+        from_nothing,
+        source,
+        inputs,
+        &pins,
+        &options,
+        cancel,
+    )
 }
 
 fn adopt_after_rebuild(shared: &ServiceShared, key: &OwnLayerKey) -> Result<(), StoreError> {
@@ -98,21 +112,4 @@ fn target_of(
     }
     let nearest = identities.iter().rev().cloned().collect();
     Ok(OwnGenerationTarget { key, chain, pins: identities.into_iter().zip(branches).collect(), nearest })
-}
-
-fn pinned_graphs<'a>(
-    registry: &'a RegistryState,
-    nearest: &'a [String],
-) -> Result<Vec<(&'a str, &'a GraphRecord)>, StoreError> {
-    nearest
-        .iter()
-        .map(|pin| {
-            registry
-                .graphs
-                .iter()
-                .find(|graph| graph.identity.as_ref() == Some(pin))
-                .map(|graph| (pin.as_str(), graph))
-                .ok_or_else(|| StoreError::NotInRegistry { what: format!("graph {pin}") })
-        })
-        .collect()
 }

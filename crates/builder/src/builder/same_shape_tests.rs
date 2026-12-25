@@ -1,17 +1,7 @@
 // codechi:test zut
+use super::chain_of_steps::chain_of_steps as chain;
 use super::same_shape::same_shape;
-use ::repo_state::{RequiredChain, RequiredStep, Revision};
-
-fn chain(head: &str, branch: &str, steps: &[(&str, &str)]) -> RequiredChain {
-    RequiredChain::Layers {
-        head: Revision(head.into()),
-        branch: Some(branch.into()),
-        steps: steps
-            .iter()
-            .map(|(branch, commit)| RequiredStep { branch: Some((*branch).into()), commit: Revision((*commit).into()) })
-            .collect(),
-    }
-}
+use ::repo_state::RequiredChain;
 
 #[test]
 fn same_shape_holds_while_the_branch_and_the_step_branches_hold() {

@@ -15,8 +15,6 @@ mod builder_client_ensure_checked_in;
 #[cfg(test)]
 mod builder_client_ensure_checked_in_tests;
 mod builder_client_ensure_in;
-mod builder_client_layer_ready;
-mod builder_client_layer_ready_in;
 mod builder_client_layer_state_asked;
 mod builder_client_layer_state_by;
 #[cfg(test)]
@@ -83,7 +81,6 @@ mod idle_remaining;
 #[cfg(test)]
 mod idle_remaining_tests;
 mod job_log_file;
-mod layer_readiness;
 mod install_stop_signals;
 mod watch_stop_signal;
 mod line_sender;
@@ -133,7 +130,6 @@ pub use builder_client::BuilderClient;
 pub use builder_client_options::BuilderClientOptions;
 pub use builder_client_timings::BuilderClientTimings;
 pub use builder_process_options::BuilderProcessOptions;
-pub use layer_readiness::LayerReadiness;
 pub use run_builder::run_builder;
 pub use run_worker::run_worker;
 pub use run_worker_with::run_worker_with;

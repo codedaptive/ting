@@ -1,35 +1,13 @@
 // codechi:test zit
 use std::fs;
-use std::path::Path;
-use std::process::Command;
 
 use super::cold_start::ColdStart;
 use super::decide_cold_start::decide_cold_start;
+use crate::registry::child_branch;
 use ::repo_state::git::temp_dir;
 use ::shared::git::default_vcs;
 use ::store::location::database_path_in;
 use ::store::Store;
-
-fn child_branch(root: &Path) {
-    for args in [
-        &["init", "-q", "-b", "main"][..],
-        &["config", "ccvcslib.trunk", "main"],
-        &["commit", "-q", "--allow-empty", "-m", "base"],
-        &["checkout", "-q", "-b", "child"],
-        &["config", "branch.child.ccvcslibparent", "main"],
-    ] {
-        let status = Command::new("git")
-            .current_dir(root)
-            .env("HOME", root)
-            .env("XDG_CONFIG_HOME", root)
-            .env("GIT_CONFIG_NOSYSTEM", "1")
-            .args(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"])
-            .args(args)
-            .status()
-            .unwrap();
-        assert!(status.success(), "{args:?}");
-    }
-}
 
 #[test]
 fn zit_job_start_goes_to_the_own_layer_a_finished_index_or_a_build() {

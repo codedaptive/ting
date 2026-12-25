@@ -3,15 +3,18 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
 
+use super::current_generation::current_generation;
+use super::held_generation_identity::held_generation_identity;
 use super::hold_key::HoldKey;
 use super::hold_search::{put_back_search, take_hold_search};
 use super::job_deadline_at::job_deadline_at;
 use super::job_time_left::job_time_left;
 use super::lock_unavailable::lock_unavailable;
 use super::lineage_refusal::lineage_refusal;
+use super::own_layer_key::own_layer_key;
 use super::service_shared::ServiceShared;
 use super::sync_own_edits::sync_own_edits;
-use crate::folder::mark_writer_ready_in;
+use crate::folder::{index_folder, mark_writer_ready_in};
 use crate::registry::own_layer_folder;
 use crate::JobKind;
 use crate::QueuedJob;
@@ -147,13 +150,20 @@ fn layer_sync(
 ) -> Result<SyncResult, WatchSyncError> {
     let scan = folder.map(|name| project_scan_config_in(path, name));
     let left = deadline_ms.map(|at| move || job_time_left(at, shared.options.clock.now_ms()));
+    let vcs = default_vcs();
+    let registry = shared.registry.read().map_err(|e| classify_store_error(&e))?;
+    let key = own_layer_key(path, index_folder(folder).as_deref());
+    let current = current_generation(&registry, &key).ok_or_else(|| {
+        WatchSyncError::Failed(format!("the graph registry records no own layer of {}", path.display()))
+    })?;
     let options = IndexOptions {
         scan,
+        identity: Some(held_generation_identity(&vcs, path, &registry, &key, current)?),
         time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
         ..IndexOptions::default()
     };
     check_lineage(path)?;
-    sync_own_edits(handle, &default_vcs(), path, paths, &options, cancel).map_err(|error| match error {
+    sync_own_edits(handle, &vcs, path, paths, &options, cancel).map_err(|error| match error {
         OverlayError::Store(error) => classify_store_error(&error),
         other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),
     })

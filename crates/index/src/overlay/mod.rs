@@ -26,6 +26,7 @@ mod failure;
 mod files_still_to_do;
 #[cfg(test)]
 mod files_still_to_do_tests;
+mod finish_current_layer;
 mod finish_layer;
 mod finish_overlay;
 mod fold_in;
@@ -45,6 +46,9 @@ mod held_edges_to_reopen_tests;
 mod held_or_recorded;
 #[cfg(test)]
 mod held_or_recorded_tests;
+mod identity_is_recorded;
+#[cfg(test)]
+mod identity_is_recorded_tests;
 mod layer_base_chain_key;
 mod layer_base_commit_key;
 mod layer_base_from;

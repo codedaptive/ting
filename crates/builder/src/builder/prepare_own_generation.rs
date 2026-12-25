@@ -26,6 +26,7 @@ pub(super) fn prepare_own_generation(
     folder: Option<&str>,
     registry: &RegistryState,
     target: &OwnGenerationTarget,
+    from_nothing: bool,
     source: Option<&GenerationRecord>,
     inputs: OwnGenerationInputs,
     pins: &[(&str, &GraphRecord)],
@@ -35,7 +36,7 @@ pub(super) fn prepare_own_generation(
     let store_error = |e: StoreError| classify_store_error(&e);
     let job_target = JobTarget::Folder { key: target.key.clone(), chain: target.nearest.clone() };
     let job_id = shared.registry.queue_job(&job_target, &target.nearest).map_err(store_error)?;
-    let stopped = stopped_generation(shared, registry, target);
+    let stopped = stopped_generation(shared, registry, target, from_nothing);
     let prepared = match stopped {
         Some(generation) => Ok(generation),
         None => shared.registry.prepare_own_generation(&target.key, &target.nearest),
@@ -67,7 +68,12 @@ pub(super) fn prepare_own_generation(
     opened
 }
 
-fn stopped_generation(shared: &ServiceShared, registry: &RegistryState, target: &OwnGenerationTarget) -> Option<u64> {
+fn stopped_generation(
+    shared: &ServiceShared,
+    registry: &RegistryState,
+    target: &OwnGenerationTarget,
+    from_nothing: bool,
+) -> Option<u64> {
     let preparing: Vec<&GenerationRecord> = registry
         .own_layers
         .iter()
@@ -77,7 +83,7 @@ fn stopped_generation(shared: &ServiceShared, registry: &RegistryState, target: 
         .collect();
     let stopped = preparing
         .iter()
-        .find(|generation| generation_continues(&shared.options.state_dir, generation, target))
+        .find(|generation| !from_nothing && generation_continues(&shared.options.state_dir, generation, target))
         .map(|generation| generation.generation);
     for left in preparing.iter().filter(|generation| Some(generation.generation) != stopped) {
         discard_generation(shared, target, left.generation);

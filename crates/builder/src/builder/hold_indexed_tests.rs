@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 mod integration {
     use std::time::Duration;
 

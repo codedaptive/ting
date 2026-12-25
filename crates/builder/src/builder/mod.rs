@@ -157,6 +157,9 @@ mod chain_branches;
 mod current_generation;
 mod recorded_required_chain;
 mod own_layer_fresh;
+mod paths_to_reconcile;
+#[cfg(test)]
+mod paths_to_reconcile_tests;
 mod own_layer_key;
 #[cfg(test)]
 mod own_layer_key_tests;
@@ -165,6 +168,8 @@ mod own_generation_opened;
 mod build_own_generation;
 mod generation_continues;
 mod prepare_own_generation;
+#[cfg(test)]
+mod chain_of_steps;
 mod same_shape;
 #[cfg(test)]
 mod same_shape_tests;
@@ -175,6 +180,10 @@ mod stopped_open_message;
 mod sync_own_edits;
 mod own_generation_failure;
 mod own_generation_inputs;
+mod held_generation_identity;
+mod pinned_graphs;
+#[cfg(test)]
+mod pinned_graphs_tests;
 mod own_generation_target;
 mod publish_own_generation;
 mod sync_own_generation;
