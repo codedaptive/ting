@@ -61,7 +61,7 @@ impl Session {
             Deadline::unbounded()
         };
         let (picked, (layer_state, queue_place, not_read_in_time)) = if own {
-            let root = command.own_index_root(&request);
+            let root = command.own_index_root(&request, &self.engine.projects);
             if root.as_deref().and_then(|root| self.engine.lineage_over(root)).is_some() {
                 return serialize(::server_core::protocol::CliCommandAnswer::default());
             }
@@ -94,7 +94,9 @@ impl Session {
             layer_state,
             queue_place,
             rebuild_in_progress: !self.engine.projects.is_fenced_in(&index_root, request.folder.as_deref())
-                && rebuild_over_finished_index(&index_root, request.folder.as_deref()),
+                && rebuild_over_finished_index(&index_root, request.folder.as_deref(), || {
+                    self.engine.projects.index_built_in(&index_root, request.folder.as_deref())
+                }),
             index_root,
             projects: self.engine.projects.clone(),
             fresh_sync: fresh_sync.map(|handle| Arc::new(handle) as Arc<dyn FreshSync>),

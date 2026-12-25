@@ -18,6 +18,28 @@ fn status_picks_a_fenced_root_after_its_index_disappears() {
     });
 }
 
+#[test]
+fn pick_answers_a_root_the_projects_call_built_without_a_ccting_db() {
+    let tmp = TempDir::new("cli-root-built-check");
+    let below = tmp.join("src/app");
+    std::fs::create_dir_all(&below).unwrap();
+    let root = tmp.path.clone();
+    let projects = OpenProjects::new(open_fake_project(), None)
+        .with_built_check(Arc::new(move |dir: &Path, _: Option<&str>| dir == root));
+    let engine = Engine::new(ToolRegistry::new(), projects);
+    for (case, start, exact, ready) in [
+        ("the root itself", &tmp.path, true, true),
+        ("a folder below it", &below, false, true),
+        ("a folder below it, exact", &below, true, false),
+    ] {
+        match CliRoot::pick(&engine, start, exact, None) {
+            CliRoot::Ready(root) => assert!(ready && root == tmp.path, "{case}: {}", root.display()),
+            CliRoot::Missing => assert!(!ready, "{case}: missed the root"),
+            CliRoot::Building(_) | CliRoot::OverCeiling(..) => panic!("{case}"),
+        }
+    }
+}
+
 struct Place {
     place: Option<QueuePlace>,
     finished: bool,

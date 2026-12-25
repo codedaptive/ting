@@ -3,10 +3,9 @@ use super::first_call_own_layer::first_call_own_layer;
 use super::unfinished_index_root::unfinished_index_root;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
-use ::server_core::anchor::nearest_index_root_in;
+use ::server_core::anchor::nearest_built_root;
 use ::server_core::projects::folder_key;
 use ::shared::git::canonical_path;
-use ::store::location::is_initialized_in;
 use ::store::Store;
 use std::path::{Path, PathBuf};
 
@@ -33,7 +32,7 @@ impl CliRoot {
             if engine.projects.is_fenced_in(root, folder) {
                 return Self::Ready(root.to_path_buf());
             }
-            if is_initialized_in(root, folder) {
+            if engine.projects.index_built_in(root, folder) {
                 break;
             }
         }
@@ -75,15 +74,19 @@ impl CliRoot {
     }
 
     fn pick_with(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>, ensure: bool) -> Self {
-        if let Some(root) = first_build_root(start, exact, folder) {
+        let built = |dir: &Path| engine.projects.index_built_in(dir, folder);
+        if let Some(root) = first_build_root(start, exact, folder, &built) {
             return Self::Building(root);
         }
         let disk = if exact {
-            is_initialized_in(start, folder).then(|| start.to_path_buf())
+            built(start).then(|| start.to_path_buf())
         } else {
-            nearest_index_root_in(start, folder)
+            nearest_built_root(start, &built)
         };
         if let Some(root) = disk {
+            if own_layer_is_built(engine, &root, folder) {
+                return Self::Ready(root);
+            }
             return Self::disk_root(engine, root, folder, ensure);
         }
         if engine.state_dir.is_none() || (ensure && engine.builder.is_none()) {
@@ -98,5 +101,9 @@ impl CliRoot {
 
 fn published_own_layer(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Option<PathBuf> {
     let root = engine.vcs_root(start).filter(|root| !exact || canonical_path(root) == canonical_path(start))?;
-    (engine.own_layer_built(&root, folder_key(&root, folder).as_deref()) == Some(true)).then_some(root)
+    own_layer_is_built(engine, &root, folder).then_some(root)
+}
+
+fn own_layer_is_built(engine: &Engine, root: &Path, folder: Option<&str>) -> bool {
+    engine.own_layer_built(root, folder_key(root, folder).as_deref()) == Some(true)
 }

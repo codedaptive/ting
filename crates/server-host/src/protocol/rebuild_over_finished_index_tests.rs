@@ -2,21 +2,22 @@
 mod integration {
     use super::super::rebuild_over_finished_index::rebuild_over_finished_index;
     use ::shared::test_repo::TempDir;
-    use ::store::location::DEFAULT_INDEX_DIR;
+    use ::store::location::{is_initialized_in, DEFAULT_INDEX_DIR};
 
     #[test]
     fn zit_the_rebuild_warning_reads_the_lock_in_the_folder_asked_about() {
         let custom = Some(".custom");
         let default = Some(DEFAULT_INDEX_DIR);
-        for (case, held_in, index, asked, expected) in [
-            ("custom held, custom asked", custom, Some(true), custom, true),
-            ("custom held, default asked", custom, Some(true), None, false),
-            ("default held, default asked", default, Some(true), None, true),
-            ("default held, custom asked", default, Some(true), custom, false),
-            ("first build", custom, Some(false), custom, false),
-            ("no index", custom, None, custom, false),
-            ("no lock, default asked", None, None, None, false),
-            ("no lock, custom asked", None, None, custom, false),
+        for (case, held_in, index, called_built, asked, expected) in [
+            ("custom held, custom asked", custom, Some(true), false, custom, true),
+            ("custom held, default asked", custom, Some(true), false, None, false),
+            ("default held, default asked", default, Some(true), false, None, true),
+            ("default held, custom asked", default, Some(true), false, custom, false),
+            ("first build", custom, Some(false), false, custom, false),
+            ("no index", custom, None, false, custom, false),
+            ("no ccting.db, own layer called built", custom, None, true, custom, true),
+            ("no lock, default asked", None, None, false, None, false),
+            ("no lock, custom asked", None, None, false, custom, false),
         ] {
             let tmp = TempDir::new("server-warn-rebuild");
             if let Some(dir) = held_in {
@@ -31,7 +32,8 @@ mod integration {
                 }
                 std::fs::write(tmp.path.join(dir).join("rebuild.pid"), format!(r#"{{"pid":{},"mode":"rebuild"}}"#, ::host_lock::lockfile::parent_pid())).unwrap();
             }
-            assert_eq!(rebuild_over_finished_index(&tmp.path, asked), expected, "{case}");
+            let built = || called_built || is_initialized_in(&tmp.path, asked);
+            assert_eq!(rebuild_over_finished_index(&tmp.path, asked, built), expected, "{case}");
         }
     }
 }

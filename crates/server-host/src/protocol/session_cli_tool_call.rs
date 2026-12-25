@@ -79,7 +79,9 @@ impl Session {
         }
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));
-            object.insert("rebuildInProgress".into(), json!(rebuild_over_finished_index(&index_root, folder)));
+            let rebuilding =
+                rebuild_over_finished_index(&index_root, folder, || self.engine.projects.index_built_in(&index_root, folder));
+            object.insert("rebuildInProgress".into(), json!(rebuilding));
         }
         Ok(result)
     }

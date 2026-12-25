@@ -98,7 +98,7 @@ impl CliCommand for RequestProbe {
         self.own_index
     }
 
-    fn own_index_root(&self, _request: &CliCommandRequest) -> Option<PathBuf> {
+    fn own_index_root(&self, _request: &CliCommandRequest, _projects: &Arc<OpenProjects>) -> Option<PathBuf> {
         self.own_root.clone()
     }
 }
