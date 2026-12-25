@@ -49,7 +49,7 @@ fn rit_replacing_one_target_keeps_the_call_to_the_unchanged_target() {
         errors: vec![],
         text: None,
     };
-    let (_, keys) = prepare_replacement(&store, &mut bundle, &HashSet::new()).unwrap();
+    let (_, keys) = prepare_replacement(&store, &mut bundle, &HashSet::new(), None).unwrap();
     assert_eq!(keys.len(), 1);
     replace_bundles(&store, &[bundle], &keys, None).unwrap();
     assert_eq!(store.edges_out("a1", &[]).unwrap(), [call("a1", "b1", Some("b"))]);
