@@ -22,7 +22,7 @@ pub(super) fn open_storage(
 ) -> Result<SqliteStorage, StoreError> {
     let path = registry_file_path(state_dir);
     if rebuilt_at.is_some() {
-        std::fs::create_dir_all(state_dir).map_err(|error| file_error(state_dir, error))?;
+        shared::create_owner_only_dir_all(state_dir).map_err(|error| file_error(state_dir, error))?;
     } else {
         require_version(&path)?;
     }
