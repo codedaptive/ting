@@ -81,12 +81,17 @@ mod integration {
         let outside = ::repo_state::git::temp_dir("uninit-linked-outside");
         fs::write(outside.join("ccting.db"), "outside database").unwrap();
         fs::write(outside.join("notes.txt"), "outside notes").unwrap();
+        let writer = outside.join("writer.pid");
+        let lock = ::host_lock::writer::WriterLockInfo::stamped(&root, "builder", 1);
+        let writer_bytes = serde_json::to_vec(&lock).unwrap();
+        fs::write(&writer, &writer_bytes).unwrap();
         let before = snapshot(&outside);
         let link = root.join(".ccting");
         symlink(&*outside, &link).unwrap();
         let (shared, _) = super::super::builder_test_support::idle_shared("uninit-linked-folder");
         assert_eq!(remove_index_root(&shared, &root.to_string_lossy(), None), Ok(crate::IndexRemoval { removed: true, kept: vec![] }));
         assert!(fs::symlink_metadata(&link).is_err());
+        assert_eq!(fs::read(writer).unwrap(), writer_bytes);
         assert_eq!(snapshot(&outside), before);
     }
 
