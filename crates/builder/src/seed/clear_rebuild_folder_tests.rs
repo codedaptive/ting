@@ -16,7 +16,7 @@ mod integration {
             let folder = root.join("rebuild");
             fs::create_dir(&folder).unwrap();
             for file in ["ccting.db-wal", "ccting.db-shm", "ccting.db-journal", "ccting-search.db"] {
-                fs::write(folder.join(file), "ting").unwrap();
+                fs::write(folder.join(file), if foreign_store { "ting" } else { "" }).unwrap();
             }
             fs::write(folder.join("ccting.db"), if foreign_store { "not sqlite" } else { "" }).unwrap();
             if foreign { fs::write(folder.join("notes.txt"), "notes").unwrap(); }
