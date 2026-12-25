@@ -5,18 +5,16 @@ use super::{log_line, LogStyle};
 use ::cli_support::{clack_note, ClackLevel, Glyphs};
 use ::shared::Severity;
 use ::index::IndexResult;
-use ::store::location::DEFAULT_INDEX_DIR;
+use ::store::location::{DEFAULT_INDEX_DIR, ERRORS_LOG_FILE};
 use std::io::{self, Write};
 
-/// Prints the breakdown when files failed, or only the project detail hint when salvage warrants it. The breakdown
-/// is a titled list in `Plain` and clack's "Error breakdown" note in `Clack`; the footers are info lines in `style`.
 pub(super) fn print_index_errors(
     r: &IndexResult, project: bool, style: LogStyle, g: &Glyphs, out: &mut dyn Write,
 ) -> io::Result<()> {
     let info =|message: &str, out: &mut dyn Write| log_line(style, ClackLevel::Info, message, g, out);
     if r.files_errored == 0 {
         if project && r.errors.iter().any(|e| e.code.as_deref() == Some("salvaged_stripped")) {
-            info(&format!("See {DEFAULT_INDEX_DIR}/errors.log for details"), out)?;
+            info(&format!("See {DEFAULT_INDEX_DIR}/{ERRORS_LOG_FILE} for details"), out)?;
         }
         return Ok(());
     }
@@ -34,7 +32,7 @@ pub(super) fn print_index_errors(
         },
         LogStyle::Clack => clack_note("Error breakdown", &lines.join("\n"), g, out)?,
     }
-    if project { info(&format!("See {DEFAULT_INDEX_DIR}/errors.log for details"), out)?; }
+    if project { info(&format!("See {DEFAULT_INDEX_DIR}/{ERRORS_LOG_FILE} for details"), out)?; }
     if r.files_indexed > 0 {
         info(&format!("The index is fully usable {} only the failed files are missing.", g.dash), out)?;
     }

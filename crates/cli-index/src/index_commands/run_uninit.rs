@@ -2,7 +2,7 @@ use crate::index_support::IndexOptions;
 use ::cli_support::{cli_data_folder, write_building_answer, Glyphs};
 use ::cli_support::ServeEnv;
 use ::server_host::control::{request_project_uninit, WriteAnswer};
-use ::store::location::is_initialized;
+use ::store::location::{database_path_in, is_foreign_store_file};
 use ::index::remove_git_sync_hook_vcs;
 use ::repo_state::GitVcs;
 use ::index::DEFAULT_SYNC_HOOKS;
@@ -14,7 +14,8 @@ pub(crate) fn run_uninit(
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     let c = &g.colors;
-    if !is_initialized(root) {
+    let folder = cli_data_folder(&|key| std::env::var(key).ok());
+    if !holds_ting_store(root, folder.as_deref()) {
         writeln!(out, "{} Ting is not initialized in {}", c.paint(c.yellow, g.warn), root.display())?;
         return Ok(0);
     }
@@ -29,7 +30,6 @@ pub(crate) fn run_uninit(
     }
     let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
     let faults = ::cli_support::process_fault_log(env.fault_log.as_deref(), &state);
-    let folder = cli_data_folder(&|key| std::env::var(key).ok());
     if let WriteAnswer::Building(place) =
         request_project_uninit(&state, faults.as_ref(), root, folder.as_deref(), true).map_err(io::Error::other)?
     {
@@ -43,4 +43,10 @@ pub(crate) fn run_uninit(
     }
     writeln!(out, "{} Removed Ting from {}", c.paint(c.green, g.ok), root.display())?;
     Ok(0)
+}
+
+fn holds_ting_store(root: &Path, folder: Option<&str>) -> bool {
+    let db = database_path_in(root, folder);
+    std::fs::symlink_metadata(&db).is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0)
+        && !is_foreign_store_file(&db)
 }

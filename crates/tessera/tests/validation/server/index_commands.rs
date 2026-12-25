@@ -239,19 +239,36 @@ fn uninit_foreign_case(name: &str) {
     let db = database_path(&p.0);
     let dir = db.parent().unwrap();
     std::fs::create_dir_all(dir).unwrap();
+    if name == "ting_store_hot_journal" || name == "ting_store_wal" {
+        Store::open_writer(&db).unwrap().close().unwrap();
+    }
     match name {
-        "foreign_journal" => {
+        "foreign_journal" | "ting_store_hot_journal" => {
             let fixture = p.0.join("fixture.db");
             let conn = rusqlite::Connection::open(&fixture).unwrap();
             conn.execute_batch("PRAGMA journal_mode=DELETE; PRAGMA cache_size=1; CREATE TABLE fixture(x); WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<100) INSERT INTO fixture SELECT randomblob(3000) FROM n; BEGIN IMMEDIATE; UPDATE fixture SET x=randomblob(3000);").unwrap();
             let journal = std::fs::read(p.0.join("fixture.db-journal")).unwrap();
             assert_eq!(&journal[..8], &[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7], "fixture must be a hot journal");
             std::fs::write(dir.join("ccting.db-journal"), journal).unwrap();
-            std::fs::write(&db, vec![b'x'; 512]).unwrap();
+            if name == "foreign_journal" { std::fs::write(&db, vec![b'x'; 512]).unwrap(); }
         }
-        "foreign_wal" => {
-            std::fs::write(&db, vec![b'x'; 512]).unwrap();
+        "foreign_wal" | "ting_store_wal" => {
+            if name == "foreign_wal" { std::fs::write(&db, vec![b'x'; 512]).unwrap(); }
             std::fs::write(dir.join("ccting.db-wal"), b"foreign wal contents").unwrap();
+        }
+        #[cfg(unix)]
+        "headerless_key_in_backup" => {
+            use std::os::unix::fs::PermissionsExt;
+            let backup = p.0.join(".mootx01-key-backup");
+            std::fs::create_dir(&backup).unwrap();
+            std::fs::set_permissions(&backup, std::fs::Permissions::from_mode(0o700)).unwrap();
+            let path = dir.to_str().unwrap().as_bytes();
+            let hash = path.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x0000_0100_0000_01b3));
+            let mut record = vec![42u8; 32];
+            record.extend_from_slice(path);
+            std::fs::write(backup.join(format!("{hash:016x}")), record).unwrap();
+            std::fs::write(&db, vec![b'x'; 512]).unwrap();
+            assert!(!dir.join("db.key").exists());
         }
         "sqlite_zero" | "sqlite_seven" | "unknown_unreadable" => {
             let conn = rusqlite::Connection::open(&db).unwrap();
@@ -269,7 +286,7 @@ fn uninit_foreign_case(name: &str) {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0)).unwrap();
     }
-    let result = run_output(&p.0, &p.0.join("state"), &[("CCTING_NO_WATCH", "1"), ("CCTING_UNICODE", "1")], &["uninit", "--force"]);
+    let result = run_output(&p.0, &p.0.join("state"), &[("CCTING_NO_WATCH", "1"), ("CCTING_UNICODE", "1"), ("HOME", p.0.to_str().unwrap())], &["uninit", "--force"]);
     #[cfg(unix)]
     if name == "unknown_unreadable" && db.exists() {
         use std::os::unix::fs::PermissionsExt;
@@ -290,12 +307,14 @@ macro_rules! uninit_foreign_rows {
 uninit_foreign_rows!(
     validation_uninit_foreign_journal,
     validation_uninit_foreign_wal,
+    validation_uninit_ting_store_hot_journal,
+    validation_uninit_ting_store_wal,
     validation_uninit_sqlite_zero,
     validation_uninit_sqlite_seven,
 );
 
 #[cfg(unix)]
-uninit_foreign_rows!(validation_uninit_unknown_unreadable);
+uninit_foreign_rows!(validation_uninit_unknown_unreadable, validation_uninit_headerless_key_in_backup);
 
 #[test]
 fn validation_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_initialized_message() {
