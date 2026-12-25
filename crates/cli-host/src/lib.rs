@@ -18,6 +18,7 @@ mod serve_builder;
 mod serve_engine;
 mod open_project_over_chain;
 mod open_status_over_chain;
+mod own_layer_open_error;
 mod serve_info_text;
 mod serve_options;
 mod serve_through_server;
@@ -73,6 +74,8 @@ mod serve_engine_tests;
 mod open_project_over_chain_tests;
 #[cfg(test)]
 mod open_status_over_chain_tests;
+#[cfg(test)]
+mod own_layer_open_error_tests;
 #[cfg(test)]
 mod serve_info_text_tests;
 #[cfg(test)]

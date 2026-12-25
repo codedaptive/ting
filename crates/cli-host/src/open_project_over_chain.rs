@@ -1,5 +1,5 @@
-use ::server_core::projects::{database_open_error, ProjectHandle};
-use ::store::StoreError;
+use super::own_layer_open_error::own_layer_open_error;
+use ::server_core::projects::ProjectHandle;
 use ::tool_support::project::{
     open_indexed_project_over, open_indexed_project_over_in, open_indexed_project_over_own_layer,
 };
@@ -13,10 +13,7 @@ pub(crate) fn open_project_over_chain(
 ) -> Result<Arc<dyn ProjectHandle>, String> {
     match ::builder::open_own_layer(state_dir, root, folder) {
         Some(Ok(own)) => open_indexed_project_over_own_layer(root, own),
-        Some(Err(err)) => Err(match &err {
-            StoreError::NoIndex { path } => database_open_error(path, &err),
-            _ => format!("Could not open the Ting database for {}: {err}.", root.display()),
-        }),
+        Some(Err(err)) => Err(own_layer_open_error(root, &err)),
         None => match folder {
             None => open_indexed_project_over(root, &[]),
             Some(_) => open_indexed_project_over_in(root, &[], folder),
