@@ -144,7 +144,8 @@ fn build_beside_judges_a_leftover_rebuild_store() {
             let error = result.unwrap_err();
             assert!(error.contains(&left.display().to_string()), "{name}: {error}");
             let wal = dir.join("rebuild/ccting.db-wal");
-            assert!(error.contains(&wal.display().to_string()), "{name}: {error}");
+            let named = format!("over {}, {}:", left.display(), wal.display());
+            assert!(error.contains(&named), "{name}: {error}");
             assert!(error.contains("move or delete"), "{name}: {error}");
             assert_eq!(fs::read_to_string(&wal).unwrap(), "foreign log", "{name}");
             assert_eq!(fs::read(&left).unwrap(), before, "{name}");
