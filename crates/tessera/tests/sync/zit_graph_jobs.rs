@@ -306,8 +306,7 @@ fn zit_graph_is_published_once_and_reused_by_a_second_folder() {
     {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(&root.file).unwrap().permissions().mode();
-        assert_eq!(mode & 0o077, 0, "group or other bits set: {mode:o}");
-        assert_eq!(mode & 0o222, 0, "write bits set: {mode:o}");
+        assert_eq!(mode & 0o777, 0o400, "mode {mode:o}");
     }
     let before = driver.count.load(Ordering::SeqCst);
     let log_before = driver.jobs.all().len();
