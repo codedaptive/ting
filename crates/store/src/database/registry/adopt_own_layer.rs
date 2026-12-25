@@ -31,7 +31,7 @@ impl Registry {
         let mut finished = BTreeMap::new();
         for generation in numbers {
             let file = own_generation_file_path(&dir, generation);
-            let pins = finished_pins(&file, key, generation);
+            let Ok(pins) = finished_pins(&file, key, generation) else { continue };
             let mut pins_adopted = true;
             if let Some(pins) = pins {
                 for pin in &pins {
@@ -75,12 +75,12 @@ impl Registry {
     }
 }
 
-fn finished_pins(file: &Path, key: &OwnLayerKey, number: u64) -> Option<Vec<String>> {
-    let record = read_store_file(file).ok()?;
+fn finished_pins(file: &Path, key: &OwnLayerKey, number: u64) -> Result<Option<Vec<String>>, StoreError> {
+    let record = read_store_file(file)?;
     if !finished(&record, |identity| matches_generation(identity, key, number)) {
-        return None;
+        return Ok(None);
     }
-    Some(record.layers_below.into_iter().map(|layer| layer.identity).collect())
+    Ok(Some(record.layers_below.into_iter().map(|layer| layer.identity).collect()))
 }
 
 fn adopt_pin(registry: &Registry, pin: &str, now: i64) -> Result<bool, StoreError> {
