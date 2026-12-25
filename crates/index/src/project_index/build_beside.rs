@@ -4,21 +4,31 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use ::search::search::corpus::SearchWriter;
+use ::store::location::{rebuild_entry_of, REBUILD_FOLDER};
 
-const BESIDE_FOLDER: &str = "rebuild";
+use crate::seed::clear_rebuild_folder;
 
 pub fn build_beside<T, E, B, F>(db: &Path, build: B, fail: F) -> Result<T, E>
 where
     B: FnOnce(&Path) -> Result<T, E>,
     F: Fn(io::Error) -> E,
 {
-    let beside = db.with_file_name(BESIDE_FOLDER);
+    let beside = db.with_file_name(REBUILD_FOLDER);
     let beside_db = beside.join(db.file_name().unwrap_or_default());
-    remove_folder(&beside).and_then(|()| fs::create_dir_all(&beside)).map_err(&fail)?;
+    prepare_folder(&beside).map_err(&fail)?;
     let outcome =
         build(&beside_db).and_then(|result| install(db, &beside, &beside_db).map(|()| result).map_err(fail));
-    let _ = remove_folder(&beside);
+    let _ = clear_rebuild_folder(&beside);
     outcome
+}
+
+fn prepare_folder(beside: &Path) -> io::Result<()> {
+    clear_rebuild_folder(beside)?;
+    let created = fs::create_dir_all(beside);
+    match fs::symlink_metadata(beside) {
+        Ok(found) if !found.is_dir() => Err(io::Error::other(format!("{} is not a folder", beside.display()))),
+        _ => created,
+    }
 }
 
 fn install(db: &Path, beside: &Path, beside_db: &Path) -> io::Result<()> {
@@ -28,19 +38,33 @@ fn install(db: &Path, beside: &Path, beside_db: &Path) -> io::Result<()> {
     }
     remove_file(&wal)?;
     remove_file(&with_suffix(beside_db, "-shm"))?;
+    let mut moves = Vec::new();
+    for entry in fs::read_dir(beside)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        if entry.path() == beside_db || !rebuild_entry_of(&name) || !entry.file_type()?.is_file() {
+            continue;
+        }
+        let to = db.with_file_name(name);
+        refuse_unless_file(&to)?;
+        moves.push((entry.path(), to));
+    }
     SearchWriter::open(db).and_then(|mut search| search.discard(db)).map_err(io::Error::other)?;
     remove_file(&with_suffix(db, "-wal"))?;
     remove_file(&with_suffix(db, "-shm"))?;
-    for entry in fs::read_dir(beside)? {
-        let entry = entry?;
-        if entry.path() == beside_db {
-            continue;
-        }
-        let to = db.with_file_name(entry.file_name());
+    for (from, to) in moves {
         remove_file(&to)?;
-        fs::rename(entry.path(), to)?;
+        fs::rename(from, to)?;
     }
     fs::rename(beside_db, db)
+}
+
+fn refuse_unless_file(to: &Path) -> io::Result<()> {
+    match fs::symlink_metadata(to) {
+        Ok(found) if !found.is_file() => Err(io::Error::other(format!("{} is not a regular file", to.display()))),
+        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
 }
 
 fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
@@ -51,13 +75,6 @@ fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
 
 fn remove_file(path: &Path) -> io::Result<()> {
     match fs::remove_file(path) {
-        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
-        _ => Ok(()),
-    }
-}
-
-fn remove_folder(folder: &Path) -> io::Result<()> {
-    match fs::remove_dir_all(folder) {
         Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
         _ => Ok(()),
     }

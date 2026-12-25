@@ -40,7 +40,7 @@ mod integration {
     #[test]
     fn zit_discard_abandoned_index_removes_only_an_unfinished_index() {
         let rows: [(&str, fn(&Path), bool, bool, &[&str]); 4] = [
-            ("killed build", killed_build_with_extras, false, true, &[".gitignore"]),
+            ("killed build", killed_build_with_extras, false, true, &[".gitignore", "cache"]),
             ("rebuild held", killed_build_with_extras, true, false, &[".gitignore", "<db>", "cache", "rebuild.pid"]),
             (
                 "complete state",

@@ -1,4 +1,5 @@
 mod clear_data_folder;
+mod clear_rebuild_folder;
 mod discard_abandoned_index;
 mod discard_index_files;
 mod discard_replaced_index;
@@ -7,6 +8,7 @@ mod is_finished_index;
 mod is_unfinished_index;
 mod take_root_lock;
 mod write_target_gitignore;
+pub(crate) use clear_rebuild_folder::clear_rebuild_folder;
 pub use discard_abandoned_index::discard_abandoned_index;
 pub(crate) use discard_index_files::discard_index_files;
 pub(crate) use discard_replaced_index::discard_replaced_index;

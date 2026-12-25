@@ -1,33 +1,46 @@
-//! `clear_data_folder`: empty a root's data folder but for its `.gitignore` and its two lock files.
-
-use std::io::ErrorKind;
+use std::fs::{self, DirEntry};
+use std::io::{self, ErrorKind};
 use std::path::Path;
 
-use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ::store::location::{ting_entry_of, TingEntry};
 
-/// The entries of the data folder a clear keeps.
-const KEPT: [&str; 3] = [".gitignore", REBUILD_LOCK_FILE, WRITER_LOCK_FILE];
+use super::clear_rebuild_folder;
 
-/// Remove every entry of `dir` but `KEPT`, folders with their contents; true when each is gone.
 pub(super) fn clear_data_folder(dir: &Path) -> bool {
-    let Ok(mut entries) = std::fs::read_dir(dir) else {
+    let Ok(entries) = fs::read_dir(dir).and_then(|entries| entries.collect::<io::Result<Vec<_>>>()) else {
         return false;
     };
-    entries.all(|entry| {
-        let Ok(entry) = entry else {
-            return false;
-        };
-        let name = entry.file_name();
-        if KEPT.iter().any(|kept| name == *kept) {
-            return true;
+    let mut removals: Vec<_> = entries
+        .iter()
+        .filter_map(|entry| {
+            let kind = ting_entry_of(&entry.file_name())?;
+            Some((removal_turn(kind)?, kind, entry))
+        })
+        .collect();
+    removals.sort_by_key(|(turn, ..)| *turn);
+    removals.into_iter().all(|(_, kind, entry)| clear_entry(entry, kind))
+}
+
+fn removal_turn(kind: TingEntry) -> Option<u8> {
+    match kind {
+        TingEntry::File | TingEntry::ScratchFolder => Some(0),
+        TingEntry::StoreSide => Some(1),
+        TingEntry::Store => Some(2),
+        TingEntry::Key => Some(3),
+        TingEntry::Lock | TingEntry::Gitignore => None,
+    }
+}
+
+fn clear_entry(entry: &DirEntry, kind: TingEntry) -> bool {
+    if kind == TingEntry::ScratchFolder {
+        return clear_rebuild_folder(&entry.path()).is_ok();
+    }
+    let removed = entry.file_type().and_then(|found| {
+        if found.is_file() || found.is_symlink() {
+            fs::remove_file(entry.path())
+        } else {
+            Ok(())
         }
-        let removed = match entry.file_type() {
-            Ok(kind) if kind.is_dir() => std::fs::remove_dir_all(entry.path()),
-            _ => std::fs::remove_file(entry.path()),
-        };
-        match removed {
-            Err(error) => error.kind() == ErrorKind::NotFound,
-            Ok(()) => true,
-        }
-    })
+    });
+    !removed.is_err_and(|error| error.kind() != ErrorKind::NotFound)
 }
