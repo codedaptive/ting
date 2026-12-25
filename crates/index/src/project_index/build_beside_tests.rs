@@ -134,6 +134,7 @@ fn build_beside_judges_a_leftover_rebuild_store() {
         } else {
             let error = result.unwrap_err();
             assert!(error.contains(&left.display().to_string()), "{name}: {error}");
+            assert!(error.contains("the rebuild does not build over it"), "{name}: {error}");
             assert_eq!(fs::read(&left).unwrap(), before, "{name}");
             assert_eq!(fs::read_to_string(&db).unwrap(), "old", "{name}");
         }
