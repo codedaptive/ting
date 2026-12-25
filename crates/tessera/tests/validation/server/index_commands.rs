@@ -51,6 +51,20 @@ fn run_output(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> 
         .envs(env.iter().copied()).output().unwrap()
 }
 
+fn run_answering_yes(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> std::process::Output {
+    use std::io::Write;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .env("CCTING_STATE_DIR", state).env_remove("CCTING_NO_DAEMON")
+        .env("CCTING_NO_WATCHDOG", "1").env("CCTING_PPID_POLL_MS", "0")
+        .env("CCTING_NO_WATCH", "0").env("NO_COLOR", "1")
+        .env_remove("CCTING_DIR").envs(env.iter().copied()).spawn().unwrap();
+    if let Err(error) = child.stdin.take().unwrap().write_all(b"y\n") {
+        assert_eq!(error.kind(), std::io::ErrorKind::BrokenPipe);
+    }
+    child.wait_with_output().unwrap()
+}
+
 fn color_output(p: &Project, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(&p.0)
         .stdin(Stdio::null()).env("CCTING_STATE_DIR", p.0.join("state"))
@@ -170,7 +184,7 @@ fn validation_init_refuses_foreign_file_without_modifying_it_and_refuses_filesys
 }
 
 #[test]
-fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
+fn validation_sync_updates_ancestor_and_uninit_removes_only_its_own_index() {
     let _slot = process_slot(false);
     let p = Project::new();
     #[cfg(unix)]
@@ -187,11 +201,50 @@ fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
     let quiet = run_env(&p.0, &state, &env, &["sync", "--quiet"]); assert_eq!(quiet, (0, String::new()));
     let cancelled = run_env(&p.0, &state, &env, &["uninit"]); assert_eq!(cancelled.0, 0); assert!(cancelled.1.contains("Cancelled"));
     assert!(database_path(&p.0).is_file());
-    let removed = run_env(&child, &state, &env, &["uninit", "--force"]);
-    assert_eq!(removed.0, 0, "{}", removed.1); assert!(removed.1.contains("Removed Ting from"));
+    let child_answer = run_env(&child, &state, &env, &["uninit", "--force"]);
+    assert_eq!(child_answer.0, 0, "{}", child_answer.1);
+    assert!(child_answer.1.contains(&format!("Ting is not initialized in {}", child.display())), "{}", child_answer.1);
+    assert!(database_path(&p.0).is_file());
+    assert!(p.names().iter().any(|n| n == "updated"));
+    let removed = run_env(&p.0, &state, &env, &["uninit", "-f"]);
+    assert_eq!(removed.0, 0, "{}", removed.1);
+    assert!(removed.1.contains("Removed Ting from"), "{}", removed.1);
     assert!(!p.0.join(DEFAULT_INDEX_DIR).exists());
     assert_eq!(run_env(&p.0, &state, &env, &["sync", "-q"]), (1, String::new()));
-    assert_eq!(run_env(&p.0, &state, &env, &["uninit", "-f"]).0, 0);
+}
+
+#[cfg(unix)]
+#[test]
+fn validation_uninit_only_removes_the_selected_index() {
+    let _slot = process_slot(false);
+    for (case, explicit, prompt, parent) in [
+        ("child force", false, false, false),
+        ("child prompt", false, true, false),
+        ("explicit child force", true, false, false),
+        ("parent prompt", false, true, true),
+    ] {
+        let p = Project::new();
+        let _server = ServerGuard::new(&p);
+        p.init_env(&[("CCTING_NO_WATCH", "1")]);
+        let child = p.0.join("child");
+        std::fs::create_dir(&child).unwrap();
+        let state = p.0.join("state");
+        let cwd = if explicit || parent { &p.0 } else { &child };
+        let args = if explicit { vec!["uninit", "--force", child.to_str().unwrap()] }
+            else if prompt { vec!["uninit"] } else { vec!["uninit", "--force"] };
+        let output = if prompt { run_answering_yes(cwd, &state, &[("CCTING_NO_WATCH", "1")], &args) }
+            else { run_output(cwd, &state, &[("CCTING_NO_WATCH", "1")], &args) };
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(output.status.code(), Some(0), "{case}: {stdout} {}", String::from_utf8_lossy(&output.stderr));
+        if parent {
+            assert!(stdout.contains("Removed Ting from"), "{case}: {stdout}");
+            assert!(!p.0.join(DEFAULT_INDEX_DIR).exists(), "{case}");
+        } else {
+            assert!(stdout.contains(&format!("Ting is not initialized in {}", child.display())), "{case}: {stdout}");
+            assert!(database_path(&p.0).is_file(), "{case}");
+            assert!(p.names().iter().any(|name| name == "alpha"), "{case}");
+        }
+    }
 }
 
 #[test]
