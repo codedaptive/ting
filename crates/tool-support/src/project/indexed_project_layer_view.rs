@@ -30,34 +30,34 @@ impl IndexedProject {
                 return Ok(view.clone());
             }
         }
-        let view = match base {
-            Some(base) => settled_view(merged, base)?,
-            None => LayerView {
-                ids: Arc::default(),
-                totals: read_totals(merged, ViewTotals::Store),
-            },
+        let ((ids, totals), on_error) = match base {
+            Some(base) => (settled_layers(merged, base)?, ViewTotals::Unread),
+            None => ((Vec::new(), read_totals(merged)), ViewTotals::Store),
         };
+        let ids = Arc::new(ids);
+        let Ok(totals) = totals else {
+            return Ok(LayerView { ids, totals: on_error });
+        };
+        let view = LayerView { ids, totals };
         *slot = Some((key, view.clone()));
         Ok(view)
     }
 }
 
-fn settled_view(merged: &Store, base: &dyn OverlayBase) -> Result<LayerView, String> {
+type LayersRead = (Vec<String>, Result<ViewTotals, String>);
+
+fn settled_layers(merged: &Store, base: &dyn OverlayBase) -> Result<LayersRead, String> {
     let read = merged
-        .read_one_state(|view| Ok((read_layer_ids(view, base)?, read_totals(view, ViewTotals::Unread))))
+        .read_one_state(|view| Ok((read_layer_ids(view, base)?, read_totals(view))))
         .map_err(|e| e.to_string())?;
-    let StateRead::Read { value: (ids, totals), .. } = read else {
+    let StateRead::Read { value, .. } = read else {
         return Err("search: the layers kept changing while the view was read".to_string());
     };
-    Ok(LayerView { ids: Arc::new(ids), totals })
+    Ok(value)
 }
 
-fn read_totals(view: &Store, on_error: ViewTotals) -> ViewTotals {
-    match view_corpus_stats(view) {
-        Ok(Some(totals)) => ViewTotals::Read(totals),
-        Ok(None) => ViewTotals::Unread,
-        Err(_) => on_error,
-    }
+fn read_totals(view: &Store) -> Result<ViewTotals, String> {
+    Ok(view_corpus_stats(view)?.map_or(ViewTotals::Unread, ViewTotals::Read))
 }
 
 fn read_layer_ids(merged: &Store, base: &dyn OverlayBase) -> Result<Vec<String>, StoreError> {
