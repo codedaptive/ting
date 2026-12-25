@@ -2,7 +2,7 @@
 use ::index::overlay::{build_overlay, catch_up_overlay, overlay_currency_of, sync_base, OverlayCurrency, OverlayError, LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use ::index::{index_repo, NoSearchSink, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{GitVcs, Revision};
-use ::store::{location::database_path, IndexCompletion, LayeredStore, Store};
+use ::store::{location::database_path, IndexCompletion, LayeredStore, OverlayBase, Store};
 use rusqlite::OptionalExtension;
 
 use crate::support::{git, options, temp_tree, write};
@@ -85,9 +85,9 @@ fn catch_up_cut(name: &str, moved_base: &str, trigger: &str, expected_error: &st
             "{name}"
         );
     } else {
-        assert_eq!(layer.own_metadata("base_content_revision").unwrap(), old_pin, "{name}");
-        assert_eq!(layer.own_completion().unwrap(), IndexCompletion::Complete, "{name}");
-        assert_eq!(layer.own_metadata(OVERLAY_BUILD_KEY).unwrap(), old_build, "{name}");
+        assert_eq!(metadata("base_content_revision"), old_pin, "{name}");
+        assert_eq!((&layer as &dyn OverlayBase).layer_stamps().unwrap()[0].1.completion, IndexCompletion::Complete, "{name}");
+        assert_eq!(metadata(OVERLAY_BUILD_KEY), old_build, "{name}");
         assert_eq!(rows(), old_rows, "{name}");
         assert_eq!(overlay_currency_of(&layer).unwrap(), OverlayCurrency::Stale, "{name}");
         assert!(!layer_db.parent().unwrap().join("rebuild").exists(), "{name}");
