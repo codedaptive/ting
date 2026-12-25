@@ -5,9 +5,10 @@
 
 use serde_json::json;
 use ::source_files::load_deprioritize_patterns;
+use ::source_files::test_support::strings;
 
 use crate::discovery_support::temp_tree;
-use crate::project_config_support::{strings, write_json};
+use crate::project_config_support::write_json;
 
 #[test]
 fn deprioritize_defaults_to_empty_with_no_config_file() {
