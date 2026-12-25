@@ -276,7 +276,7 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
 fn done_16_sh_run_shape_records_a_level_not_ready() {
     let shape = run_shape(
         "plain-4",
-        &[("PARITY_LINEAGE_READY_S", "2"), ("FAKE_NOT_READY", "levels/2-sub-zone"), ("FAKE_PREBUILT", "levels/1-zone"), ("FAKE_FUZZY_FIRST", "levels/1-zone")],
+        &[("PARITY_LINEAGE_READY_S", "8"), ("FAKE_NOT_READY", "levels/2-sub-zone"), ("FAKE_PREBUILT", "levels/1-zone"), ("FAKE_FUZZY_FIRST", "levels/1-zone")],
         false,
     );
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
@@ -284,9 +284,9 @@ fn done_16_sh_run_shape_records_a_level_not_ready() {
     let text = fs::read_to_string(shape.answer.join("facts.tsv")).unwrap_or_else(|error| panic!("facts.tsv: {error}; {diag}"));
     let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
     let seconds = facts.get("not_ready").and_then(|value| value.strip_prefix("level_2 ")).unwrap_or("");
-    assert!(seconds.parse::<u64>().is_ok_and(|waited| waited >= 2), "not_ready: {text}");
+    assert!(seconds.parse::<u64>().is_ok_and(|waited| waited >= 8), "not_ready: {text}");
     let broke = facts.get("broke").copied().unwrap_or("");
-    assert!(broke.starts_with("level_2: not ready after 2 seconds"), "broke: {text}");
+    assert!(broke.starts_with("level_2: not ready after 8 seconds"), "broke: {text}");
     let probe = fs::read_to_string(shape.answer.join("depth/ready-level-2.txt"))
         .unwrap_or_else(|error| panic!("depth/ready-level-2.txt: {error}; {diag}"));
     assert!(probe.trim_end().ends_with("--- exit 75 ---"), "depth/ready-level-2.txt: {probe}");
