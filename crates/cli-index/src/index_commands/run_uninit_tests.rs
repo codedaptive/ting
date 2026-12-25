@@ -52,54 +52,53 @@ mod integration {
     #[test]
     fn zit_uninit_classifies_the_own_database_before_requesting_the_server() {
         let rows = [
-            ("missing", false, false),
-            ("empty", false, false),
-            ("foreign", true, false),
-            ("empty wal", true, false),
-            ("pending wal", false, true),
-            ("directory", true, false),
+            ("foreign", Some("foreign")),
+            ("pending wal", None),
             #[cfg(unix)]
-            ("symlink", false, false),
+            ("unreadable", Some("unknown")),
         ];
-        for (case, kept, request) in rows {
+        for (case, kept) in rows {
             let tmp = TempDir::new("cli-uninit-target");
             let db = tmp.join(DEFAULT_INDEX_DIR).join("ccting.db");
             std::fs::create_dir_all(db.parent().unwrap()).unwrap();
-            match case {
-                "missing" => {},
-                "empty" => std::fs::write(&db, []).unwrap(),
-                "foreign" | "empty wal" | "pending wal" => {
-                    std::fs::write(&db, [b'x'; 512]).unwrap();
-                    if case == "empty wal" { std::fs::write(db.with_file_name("ccting.db-wal"), []).unwrap(); }
-                    if case == "pending wal" { std::fs::write(db.with_file_name("ccting.db-wal"), [1]).unwrap(); }
-                },
-                "directory" => std::fs::create_dir(&db).unwrap(),
-                #[cfg(unix)]
-                "symlink" => {
-                    let target = tmp.join("target.db");
-                    ::store::Store::open_writer(&target).unwrap().close().unwrap();
-                    std::os::unix::fs::symlink(target, &db).unwrap();
-                },
-                _ => unreachable!(),
+            std::fs::write(&db, [b'x'; 512]).unwrap();
+            if case == "pending wal" {
+                std::fs::write(db.with_file_name("ccting.db-wal"), [1]).unwrap();
             }
+            #[cfg(unix)]
+            let original = if case == "unreadable" {
+                use std::os::unix::fs::PermissionsExt;
+                let permissions = std::fs::metadata(&db).unwrap().permissions();
+                std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();
+                if std::fs::File::open(&db).is_ok() {
+                    std::fs::set_permissions(&db, permissions).unwrap();
+                    eprintln!("{case}: skipped because the file remains readable");
+                    continue;
+                }
+                Some(permissions)
+            } else {
+                None
+            };
             let env = ServeEnv { state_dir: Some("relative".into()), ..ServeEnv::default() };
             let (mut out, mut err) = (Vec::new(), Vec::new());
             let status = index_maintenance_command("uninit", &["--force".into()], &tmp.path, &env, &ASCII_GLYPHS, false,
                 &mut Cursor::new(""), &mut out, &mut err);
+            #[cfg(unix)]
+            if let Some(permissions) = original {
+                std::fs::set_permissions(&db, permissions).unwrap();
+            }
             let out = String::from_utf8(out).unwrap();
             let err = String::from_utf8(err).unwrap();
-            if request {
+            if let Some(reason) = kept {
+                assert_eq!(status, 0, "{case}: {err}");
+                assert_eq!(out, format!("[!] Ting is not initialized in {}\n[i] Kept {} ({reason})\n", tmp.path.display(), db.display()), "{case}");
+                assert!(err.is_empty(), "{case}: {err}");
+            } else {
                 assert_eq!(status, 1, "{case}: {err}");
                 assert!(!out.contains("Ting is not initialized"), "{case}: {out}");
                 assert!(err.contains("Failed to uninitialize: CCTING_STATE_DIR must be an absolute path"), "{case}: {err}");
-            } else {
-                assert_eq!(status, 0, "{case}: {err}");
-                assert!(out.contains(&format!("Ting is not initialized in {}", tmp.path.display())), "{case}: {out}");
-                assert_eq!(out.contains(&format!("Kept {} (foreign)", db.display())), kept, "{case}: {out}");
             }
-            if matches!(case, "foreign" | "empty wal" | "pending wal") {
-                assert_eq!(std::fs::read(db).unwrap(), [b'x'; 512], "{case}");
-            }
+            assert_eq!(std::fs::read(db).unwrap(), [b'x'; 512], "{case}");
         }
     }
 }

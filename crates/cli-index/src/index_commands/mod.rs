@@ -24,6 +24,7 @@ mod uninit_target;
 pub(crate) use uninit_target::UninitTarget;
 mod uninit_target_of;
 pub(crate) use uninit_target_of::uninit_target_of;
+#[cfg(test)] mod uninit_target_of_tests;
 #[cfg(test)]
 mod init_data_dir_notice_tests;
 #[cfg(test)]

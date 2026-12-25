@@ -51,7 +51,7 @@ pub(crate) fn run_uninit(
         write_not_initialized(root, g, out)?;
     }
     for entry in &removal.kept {
-        write_kept(&entry.path, &wire_token(&entry.reason)?, g, out)?;
+        write_kept(&entry.path, wire_token(&entry.reason), g, out)?;
     }
     Ok(0)
 }
@@ -79,8 +79,14 @@ fn write_kept(path: impl Display, reason: &str, g: &Glyphs, out: &mut dyn Write)
     writeln!(out, "{} Kept {path} ({reason})", c.paint(c.blue, g.info))
 }
 
-fn wire_token(reason: &KeptIndexReason) -> io::Result<String> {
-    Ok(serde_json::from_value(serde_json::to_value(reason)?)?)
+fn wire_token(reason: &KeptIndexReason) -> &'static str {
+    match reason {
+        KeptIndexReason::Foreign => "foreign",
+        KeptIndexReason::EditedGitignore => "editedGitignore",
+        KeptIndexReason::Link => "link",
+        KeptIndexReason::Lock => "lock",
+        KeptIndexReason::KeyHeld => "keyHeld",
+    }
 }
 
 fn remove_sync_hooks(root: &Path, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
