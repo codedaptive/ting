@@ -26,15 +26,18 @@ pub(in crate::database) fn pair_replaced_paths(
         let map = pair_reindexed_nodes(&below, &next);
         let below_ids: HashSet<String> = below.into_iter().map(|node| node.id).collect();
         let next_ids: HashSet<String> = next.into_iter().map(|node| node.id).collect();
-        let (kept, lost): (Vec<String>, Vec<String>) =
-            below_ids.iter().cloned().partition(|id| map.contains_key(id) || next_ids.contains(id));
+        for id in &below_ids {
+            if next_ids.contains(id) {
+                settled.push(OverrideCause::UnpairedNode(id.clone()));
+            } else if !map.contains_key(id) {
+                unpaired.push(id.clone());
+            }
+        }
         let pairs: Vec<NodePair> = map
             .into_iter()
             .map(|(base_node_id, layer_node_id)| NodePair { base_node_id, layer_node_id })
             .collect();
         put_node_pairs(rows, &below_ids, &next_ids, &pairs)?;
-        settled.extend(kept.into_iter().map(OverrideCause::UnpairedNode));
-        unpaired.extend(lost);
     }
     OverrideRows::drop_causes(rows, &settled)?;
     let unpaired: Vec<&str> = unpaired.iter().map(String::as_str).collect();
