@@ -56,10 +56,11 @@ fn restored_key_cleanup() {
             assert_ne!(&fs::read(path).unwrap()[..16], b"SQLite format 3\0");
             fs::set_permissions(path, fs::Permissions::from_mode(0o444)).unwrap();
             assert_eq!(fs::metadata(path).unwrap().permissions().mode() & 0o777, 0o444);
+            let before = fs::read(path).unwrap();
             let reader = Store::open_reader(path).unwrap();
             assert_eq!(reader.schema_version().unwrap(), store::schema::STORE_SCHEMA_VERSION);
-            assert!(path.parent().unwrap().join("db.key").is_file());
             drop(reader);
+            assert_eq!(fs::read(path).unwrap(), before);
             fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
             return;
         }
@@ -112,7 +113,6 @@ fn restored_key_cleanup() {
         let root = dir.join("work");
         let index = match label {
             "keyless-generation" => dir.join("folder/.ccting"),
-            "readonly-reader" => dir.join("state/graphs"),
             _ => dir.join("index"),
         };
         let path = index.join(if label == "keyless-generation" { "ccting-own-1.db" } else { "ccting.db" });
