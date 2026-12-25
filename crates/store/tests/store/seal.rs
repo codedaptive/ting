@@ -62,26 +62,26 @@ fn seal_graph_file() {
         let named_search = dir.join("graphs/named.search.db");
         std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
         std::fs::create_dir_all(named.parent().unwrap()).unwrap();
-        rusqlite::Connection::open(&prepared_search).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap();
+        write_fixture(&prepared_search, "prepared search");
         for (path, present, value) in [(&named, has_named, "original store"), (&named_search, has_search, "original search")] {
-            if present {
-                let connection = rusqlite::Connection::open(path).unwrap();
-                connection.execute("CREATE TABLE fixture (value TEXT)", []).unwrap();
-                connection.execute("INSERT INTO fixture VALUES (?1)", [value]).unwrap();
-            }
+            if present { write_fixture(path, value); }
         }
         let result = if overlay {
             let base = Store::open_writer(&dir.index()).unwrap();
             LayeredStore::create(&prepared, Box::new(base)).unwrap().seal_graph_file(&named)
         } else { Store::open_writer(&prepared).unwrap().seal_graph_file(&named) };
-        assert!(matches!(&result, Err(StoreError::LayerExists { .. })), "{case}: {result:?}");
-        assert!(prepared.is_file() && prepared_search.is_file(), "{case}: source files retained");
-        for (path, present, value) in [(&named, has_named, "original store"), (&named_search, has_search, "original search")] {
-            assert_eq!(path.exists(), present, "{case}: {}", path.display());
-            if present {
-                let stored: String = rusqlite::Connection::open(path).unwrap().query_row("SELECT value FROM fixture", [], |row| row.get(0)).unwrap();
-                assert_eq!(stored, value, "{case}: {}", path.display());
+        if has_named {
+            assert!(matches!(&result, Err(StoreError::LayerExists { path }) if *path == named), "{case}: {result:?}");
+            assert!(prepared.is_file() && prepared_search.is_file(), "{case}: source files retained");
+            assert_eq!(read_fixture(&prepared_search), "prepared search", "{case}: source search unchanged");
+            for (path, present, value) in [(&named, has_named, "original store"), (&named_search, has_search, "original search")] {
+                assert_eq!(path.exists(), present, "{case}: {}", path.display());
+                if present { assert_eq!(read_fixture(path), value, "{case}: {}", path.display()); }
             }
+        } else {
+            assert!(result.is_ok(), "{case}: {result:?}");
+            assert!(named.is_file() && !prepared.exists() && !prepared_search.exists(), "{case}: store and search moved");
+            assert_eq!(read_fixture(&named_search), "prepared search", "{case}: leftover replaced");
         }
     }
 }
@@ -112,17 +112,30 @@ fn seal_graph_file_carries_search_tiers() {
             assert!(std::fs::metadata(&published).unwrap().permissions().readonly(), "{commit}: {tier}");
         }
     }
-    let prepared = preparing_graph_file_path(&state, 3);
-    let named = graph_file_path(&state, &"c".repeat(64));
-    let leftover = state.join("graphs").join(format!("{}.search-base-9.db", "c".repeat(64)));
-    std::fs::write(&leftover, b"leftover").unwrap();
-    let store = Store::open_writer(&prepared).unwrap();
-    for tier in tiers { write_fixture(&prepared.with_file_name(format!("3{tier}")), tier); }
-    let result = store.seal_graph_file(&named);
-    assert!(matches!(&result, Err(StoreError::LayerExists { path }) if *path == leftover), "leftover tier: {result:?}");
-    assert_eq!(std::fs::read(&leftover).unwrap(), b"leftover", "leftover tier unchanged");
-    assert!(prepared.is_file() && !named.exists(), "leftover tier: store not moved");
-    for tier in tiers { assert_eq!(read_fixture(&prepared.with_file_name(format!("3{tier}"))), tier, "leftover tier: source {tier}"); }
+    for (case, number, stem, has_named) in [("leftover tier", 3, "c", false), ("named graph", 4, "d", true)] {
+        let prepared = preparing_graph_file_path(&state, number);
+        let named = graph_file_path(&state, &stem.repeat(64));
+        let leftover = state.join("graphs").join(format!("{}.search-base-9.db", stem.repeat(64)));
+        std::fs::write(&leftover, b"leftover").unwrap();
+        if has_named { std::fs::write(&named, b"existing graph").unwrap(); }
+        let store = Store::open_writer(&prepared).unwrap();
+        for tier in tiers { write_fixture(&prepared.with_file_name(format!("{number}{tier}")), tier); }
+        let result = store.seal_graph_file(&named);
+        if has_named {
+            assert!(matches!(&result, Err(StoreError::LayerExists { path }) if *path == named), "{case}: {result:?}");
+            assert_eq!(std::fs::read(&named).unwrap(), b"existing graph", "{case}: graph unchanged");
+            assert_eq!(std::fs::read(&leftover).unwrap(), b"leftover", "{case}: leftover unchanged");
+            assert!(prepared.is_file(), "{case}: source retained");
+            for tier in tiers { assert_eq!(read_fixture(&prepared.with_file_name(format!("{number}{tier}"))), tier, "{case}: source {tier}"); }
+        } else {
+            assert!(result.is_ok(), "{case}: {result:?}");
+            assert!(named.is_file() && !prepared.exists() && !leftover.exists(), "{case}: graph moved and leftover removed");
+            for tier in tiers {
+                assert!(!prepared.with_file_name(format!("{number}{tier}")).exists(), "{case}: source {tier} removed");
+                assert_eq!(read_fixture(&state.join("graphs").join(format!("{}{tier}", stem.repeat(64)))), tier, "{case}: moved {tier}");
+            }
+        }
+    }
 }
 
 #[test]
