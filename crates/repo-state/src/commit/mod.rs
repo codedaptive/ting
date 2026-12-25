@@ -23,7 +23,6 @@ mod revision_vcs_vcs;
 mod rule_files_vcs;
 mod rule_files_vcs_vcs;
 mod scope_paths;
-mod tree_scope;
 
 pub use commit_files::commit_files;
 pub use commit_scope_digest::commit_scope_digest;
@@ -35,4 +34,3 @@ pub use repository_rule_files::repository_rule_files;
 #[cfg(any(test, feature = "test-support"))]
 pub use revision_vcs::RevisionVcs;
 pub use scope_paths::scope_paths;
-pub use tree_scope::tree_scope;
