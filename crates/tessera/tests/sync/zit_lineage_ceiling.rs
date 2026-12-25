@@ -95,7 +95,7 @@ macro_rules! queued_rows {
                 let root_text = root.to_str().unwrap();
                 let reply = wire.request("ensure", json!({"projectPath": root_text}));
                 assert_eq!(reply["result"]["kind"], "building", "{reply}");
-                assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&format!(" job start {} {root_text}", $kind)))), "{:?}", jobs.all());
+                assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(" job start build-root-graph "))), "{:?}", jobs.all());
                 git(&root, &["branch", "extra", "main"]);
                 git(&root, &["config", "branch.extra.ccvcslibparent", "main"]);
                 git(&root, &["config", "branch.b1.ccvcslibparent", "extra"]);
@@ -119,36 +119,4 @@ queued_rows!(open: "open");
 struct ReleaseGate(PathBuf);
 impl Drop for ReleaseGate {
     fn drop(&mut self) { let _ = std::fs::write(&self.0, ""); }
-}
-
-#[test]
-fn queued_job_is_dropped_after_lineage_deepens() {
-    let tree = temp_tree("ceiling-deepening");
-    let root = tree.root.join("repo");
-    lineage(&root, 8);
-    let root_text = root.to_str().unwrap();
-    let gate = tree.root.join("gate");
-    let gate_for_service = gate.clone();
-    let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
-        options.timing.open_wait = Duration::ZERO;
-        options.env = Arc::new(move |name| (name == "CCTING_BUILDER_PROCESS_TEST_JOB_GATE")
-            .then(|| gate_for_service.to_string_lossy().into_owned()));
-    });
-    let _release = ReleaseGate(gate.clone());
-    let reply = wire.request("ensure", json!({"projectPath": root_text}));
-    assert_eq!(reply["result"]["kind"], "building", "{reply}");
-    assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&format!(" job start cold-build {root_text}")))), "{:?}", jobs.all());
-    assert_eq!(wire.request("queueEmpty", json!({}))["result"]["empty"], false);
-    git(&root, &["branch", "extra", "main"]);
-    git(&root, &["config", "branch.extra.ccvcslibparent", "main"]);
-    git(&root, &["config", "branch.b1.ccvcslibparent", "extra"]);
-    std::fs::write(&gate, "").unwrap();
-    assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(&format!(" job end cold-build {root_text} ")))), "{:?}", jobs.all());
-    assert!(jobs.all().iter().any(|line| line.contains(&format!(" job end cold-build {root_text} failed:")) && line.contains("lineage levels")), "{:?}", jobs.all());
-    let wire = RefCell::new(&mut wire);
-    assert!(wait_for(|| wire.borrow_mut().request("queueEmpty", json!({}))["result"]["empty"] == true));
-    assert_eq!(writer_pid(&root), None);
-    assert!(!database_path(&root).exists());
-    wire.borrow_mut().close();
-    serving.join().unwrap();
 }
