@@ -50,7 +50,11 @@ fn zit_scoped_parallel_gives_the_same_graph_as_sequential() {
         1_004,
         &mut |n| {
             reports.push(n);
-            std::ops::ControlFlow::Continue(())
+            if n == 1_004 {
+                std::ops::ControlFlow::Break(())
+            } else {
+                std::ops::ControlFlow::Continue(())
+            }
         },
     )
     .unwrap();
@@ -66,6 +70,7 @@ fn zit_scoped_parallel_gives_the_same_graph_as_sequential() {
     )
     .unwrap();
 
+    assert!(!actual.stopped);
     assert_eq!(actual, expected);
     assert_eq!(snapshot(&parallel), snapshot(&sequential));
     assert_eq!(

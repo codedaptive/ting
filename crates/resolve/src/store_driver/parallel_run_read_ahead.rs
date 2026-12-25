@@ -11,7 +11,7 @@ impl ParallelRun<'_, '_> {
         after: i64,
         limit: usize,
     ) -> Result<(Vec<UnresolvedReference>, Option<BatchInFlight>), StoreError> {
-        let batch = self.pending_after(after, limit, false)?;
+        let batch = self.pending_after(after, limit, Some(false))?;
         let delivered = batch.last().is_some_and(|r| r.row_id.is_some());
         let idle_due = self.batches_since_idle + 1 >= IDLE_EVERY_BATCHES;
         let begun = match &self.pool {
