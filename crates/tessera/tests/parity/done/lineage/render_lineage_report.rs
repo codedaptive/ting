@@ -1,14 +1,17 @@
 use crate::done::RuleOutcome::{Fail, NotRun};
 use crate::done::{render_verdicts, RuleVerdict};
 
-use super::LineageRun;
+use super::{compare_cell, LineageRun};
 
 const PLAIN: &str = "Level 1 is the run's clone; every level above it is a full git worktree of that clone \
-    (`git worktree add`), its parent set with `git config branch.<branch>.ccvcslibParent` when attach is vcs-parent.";
+    (`git worktree add`), its parent set with `git config branch.<branch>.ccvcslibParent` and the clone's \
+    trunk with `git config ccvcslib.trunk`.";
 const SPARSE: &str = "Level 1 is the run's clone; every level above it is a git worktree of that clone with cone \
-    sparse-checkout (`git sparse-checkout set --cone`), the layout a ccwuji folder has, its parent set the same way \
-    (`git config branch.<branch>.ccvcslibParent` when attach is vcs-parent). Ting reads the sparse set through \
-    ccvcslib from `<git dir>/info/sparse-checkout`.";
+    sparse-checkout (`git sparse-checkout set --cone`), the layout a ccwuji folder has, its parent set with \
+    `git config branch.<branch>.ccvcslibParent` and the clone's trunk with `git config ccvcslib.trunk`. Ting reads \
+    the sparse set through ccvcslib from `<git dir>/info/sparse-checkout`.";
+const COMPARED: &str = "Levels 1 to k-1 each answer the read-only cases against an expected view built at that \
+    level's HEAD and scope, and level k answers every case.";
 
 pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[RuleVerdict]) -> String {
     let (mode, made) = match layout {
@@ -16,13 +19,13 @@ pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[Rule
         "sparse" => ("sparse Wuji", SPARSE),
         other => (other, ""),
     };
-    let mut text = format!("# Lineage depth record: {mode}\n\n{made}\n");
+    let mut text = format!("# Lineage depth record: {mode}\n\n{made} {COMPARED}\n");
     let (mut shapes, mut run_verdicts) = (Vec::new(), Vec::new());
     for run in runs.iter().filter(|run| run.fact("layout") == layout) {
         let prefix = format!("{}/", run.name);
         let own: Vec<RuleVerdict> = verdicts.iter().filter(|v| v.answer.starts_with(&prefix)).cloned().collect();
         let verdict = run_verdict(&own);
-        text.push_str(&run_section(run));
+        text.push_str(&run_section(run, &own));
         text.push_str(&format!("\n```text\n{}```\n\nRun verdict: {verdict}\n", render_verdicts(16, &own)));
         shapes.push((run.fact("corpus"), run.fact("shape")));
         run_verdicts.push(verdict);
@@ -31,17 +34,17 @@ pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[Rule
     text
 }
 
-fn run_section(run: &LineageRun) -> String {
+fn run_section(run: &LineageRun, own: &[RuleVerdict]) -> String {
     let sampled = run.facts.iter().any(|(key, _)| key.starts_with("rss_peak_kb_level_"));
     let (rss_head, rss_rule) = if sampled { (" peak RSS |", "---|") } else { ("", "") };
     let mut text = format!(
-        "\n## {}\n\nrun {} · corpus {} · shape {} · attach {}\n\n\
-         | level | branch | parent link | depth | first call |{rss_head}\n|---|---|---|---|---|{rss_rule}\n",
+        "\n## {}\n\nrun {} · corpus {} · shape {} · trunk {}\n\n\
+         | level | branch | parent link | depth | first call | compare |{rss_head}\n|---|---|---|---|---|---|{rss_rule}\n",
         run.name,
         run.fact("run_id"),
         run.fact("corpus"),
         run.fact("shape"),
-        run.fact("attach"),
+        run.fact("trunk"),
     );
     let branches: Vec<&str> = run.fact("branches").split_whitespace().collect();
     let refused = run.fact("depth_read") == "refused";
@@ -57,11 +60,9 @@ fn run_section(run: &LineageRun) -> String {
             "" => "not read".to_owned(),
             got => format!("{got} (shape {n})"),
         };
-        text.push_str(&format!(
-            "| {n} | {branch} | {parent} | {depth} | {} |{}\n",
-            first_call_cell(run, n),
-            peak_rss_cell(run, n, sampled)
-        ));
+        let (first_call, compare) = (first_call_cell(run, n), compare_cell(run, own, n));
+        let peak = peak_rss_cell(run, n, sampled);
+        text.push_str(&format!("| {n} | {branch} | {parent} | {depth} | {first_call} | {compare} |{peak}\n"));
     }
     let commit = run.fact("parent_moves_commit");
     if !commit.is_empty() {

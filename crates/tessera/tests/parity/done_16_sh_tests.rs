@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShRun};
 use crate::done::lineage::{judge_parent_moves, read_lineage_run};
@@ -18,21 +19,42 @@ struct ShapeRun {
     work: PathBuf,
 }
 
-fn run_shape(shape: &str, extra: &[(&str, &str)], fresh_cache: bool) -> ShapeRun {
-    run_corpus_shape("moot", shape, extra, fresh_cache, false)
+fn git_output(dir: &Path, args: &[&str]) -> Result<String, String> {
+    let out = Command::new("git").arg("-C").arg(dir)
+        .args(["-c", "maintenance.auto=false", "-c", "gc.auto=0"])
+        .args(args).output().map_err(|error| error.to_string())?;
+    if !out.status.success() {
+        return Err(format!("git {args:?} in {}: {}", dir.display(), String::from_utf8_lossy(&out.stderr)));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
 }
 
-fn run_corpus_shape(corpus: &str, shape: &str, extra: &[(&str, &str)], fresh_cache: bool, sampled: bool) -> ShapeRun {
+fn run_shape(shape: &str, extra: &[(&str, &str)], fresh_cache: bool, wide_fixture: bool) -> ShapeRun {
+    run_corpus_shape("moot", shape, extra, fresh_cache, wide_fixture, false)
+}
+
+fn run_corpus_shape(corpus: &str, shape: &str, extra: &[(&str, &str)], fresh_cache: bool, wide_fixture: bool, sampled: bool) -> ShapeRun {
     let root = TestDir::new("16");
-    let commit = build_sandbox(&root.path, &[]);
+    let mut commit = build_sandbox(&root.path, &[]);
     let work = root.path.join("work");
+    let cache = work.join("corpus");
     if fresh_cache {
-        fs::remove_dir_all(work.join("corpus")).unwrap();
+        fs::remove_dir_all(&cache).unwrap();
+    }
+    if wide_fixture {
+        git_output(&cache, &["checkout", "--quiet", &commit]).unwrap();
+        let file = "apps/mootx01/Sources/mootx01/Main.swift";
+        fs::create_dir_all(cache.join(file).parent().unwrap()).unwrap();
+        fs::write(cache.join(file), "func mootMain() -> Int { 0 }\n").unwrap();
+        git_output(&cache, &["add", file]).unwrap();
+        git_output(&cache, &["-c", "user.name=parity", "-c", "user.email=parity@localhost", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "wide fixture"]).unwrap();
+        commit = git_output(&cache, &["rev-parse", "HEAD"]).unwrap();
     }
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let sandbox = root.path.join("crates/tessera/tests/parity");
     fs::create_dir_all(sandbox.join("scenarios/lineage")).unwrap();
-    for file in ["run-shape.sh", "cases.sh", "rss.sh", "shapes.tsv"].map(|name| Path::new("scenarios/lineage").join(name)) {
+    for file in ["run-shape.sh", "cases.sh", "rss.sh", "level_compare.sh", "storage.sh", "shapes.tsv"] {
+        let file = Path::new("scenarios/lineage").join(file);
         fs::copy(source.join(&file), sandbox.join(&file)).unwrap();
     }
     for entry in fs::read_dir(source.join("tool")).unwrap() {
@@ -44,12 +66,12 @@ fn run_corpus_shape(corpus: &str, shape: &str, extra: &[(&str, &str)], fresh_cac
 branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || :)
 own_branch=$branch
 count=1
-state_json="{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":[{\"folder\":\"$PWD\",\"generation\":1}"
+index_state="[{\"folder\":\"$PWD\",\"generation\":1}"
 while [ -n "$branch" ]; do
   branch=$(git config --get "branch.$branch.ccvcslibParent" || :)
   [ -n "$branch" ] || break
   count=$((count + 1))
-  state_json="$state_json,{\"folder\":\"$branch\",\"graph\":\"g-$branch\"}"
+  index_state="$index_state,{\"folder\":\"$branch\",\"graph\":\"g-$branch\"}"
   mkdir -p "$CCTING_STATE_DIR/tips"
   tip=$(git rev-parse "$branch")
   tip_file="$CCTING_STATE_DIR/tips/$branch"
@@ -69,7 +91,8 @@ if [ -n "$own_branch" ] && [ "$count" -le 8 ]; then
   mkdir -p "$CCTING_STATE_DIR/tips"
   [ -e "$CCTING_STATE_DIR/tips/$own_branch" ] || : >"$CCTING_STATE_DIR/tips/$own_branch"
 fi
-state_json="$state_json]}"
+index_state="$index_state]"
+state_json="{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":$index_state}"
 if [ "$1" = query ] && [ -n "${FAKE_NOT_READY:-}" ]; then
   case "$PWD" in *"/$FAKE_NOT_READY") exit 75 ;; esac
 fi
@@ -88,6 +111,7 @@ case "$1" in
     if [ "$count" -le 8 ] && { [ "$1" = init ] || [ ! -f .ccting/ccting.db ]; }; then
       mkdir -p .ccting
       : > .ccting/ccting.db
+      printf x > .ccting/ccting-own-1.db
       printf '2026-01-01T00:00:00Z job start cold-build %s\n' "$PWD" >>"$CCTING_STATE_DIR/builder.log"
       if [ "$1" = query ] && [ -z "$prebuilt" ]; then
         : > .ccting/building
@@ -98,7 +122,6 @@ case "$1" in
     rm -f .ccting/building ;;
 esac
 case "$1" in
-  project) echo 'chain comes from version control' ;;
   prompt-hook) : ;;
   botlink)
     if [ "$count" -gt 8 ] && [ "$3" = search ]; then
@@ -131,7 +154,7 @@ case "$1" in
     if [ "$2" = parityLineageParentMoved ] && ! git grep -q "$2" HEAD; then
       echo '{"results":[]}'
     else
-      echo "{\"results\":[{\"node\":{\"name\":\"$2\"}}]}"
+      echo "{\"results\":[{\"node\":{\"name\":\"$2\"}}],\"indexState\":$index_state}"
     fi ;;
   callers|explore)
     if [ "$count" -gt 8 ]; then
@@ -170,9 +193,229 @@ echo "999999 1 999999 2048 00:01 $TESSERA_BIN serve"
     ShapeRun { _root: root, out, answer: answers.join(format!("{corpus}-{shape}")), work }
 }
 
+type Facts = BTreeMap<String, String>;
+
+fn read_evidence(path: &Path, failures: &mut Vec<String>) -> String {
+    fs::read_to_string(path).unwrap_or_else(|error| {
+        failures.push(format!("{}: {error}", path.display()));
+        String::new()
+    })
+}
+
+fn check_facts(shape: &ShapeRun, failures: &mut Vec<String>) -> Facts {
+    if shape.out.code != 0 {
+        failures.push(format!("exit: expected 0, got {}", shape.out.code));
+    }
+    let text = read_evidence(&shape.answer.join("facts.tsv"), failures);
+    let facts: Facts = text.lines().filter_map(|line| line.split_once('\t'))
+        .map(|(key, value)| (key.to_owned(), value.to_owned())).collect();
+    for (key, value) in [
+        ("trunk", "lineage-develop"),
+        ("parent_level_2", "lineage-develop"),
+        ("parent_level_3", "lineage-zone"),
+    ] {
+        if facts.get(key).map(String::as_str) != Some(value) {
+            failures.push(format!("{key}: expected {value}, got {:?}", facts.get(key)));
+        }
+    }
+    if facts.contains_key("attach") {
+        failures.push(format!("unexpected attach: {:?}", facts.get("attach")));
+    }
+    let mut numbers = vec!["seconds_total".to_owned()];
+    for (level, suffix) in [(1, "clone"), (2, "levels/1-zone")] {
+        for (key, suffix) in [
+            (format!("ting_root_level_{level}"), suffix.to_owned()),
+            (format!("expected_root_level_{level}"), format!("views/level-{level}")),
+        ] {
+            if !facts.get(&key).is_some_and(|value| Path::new(value).ends_with(&suffix)) {
+                failures.push(format!("{key}: expected suffix {suffix}, got {:?}", facts.get(&key)));
+            }
+        }
+        numbers.push(format!("seconds_expected_index_level_{level}"));
+        numbers.push(format!("kb_view_level_{level}"));
+    }
+    for key in numbers {
+        if !facts.get(&key).is_some_and(|value| value.parse::<u64>().is_ok()) {
+            failures.push(format!("{key}: expected u64, got {:?}", facts.get(&key)));
+        }
+    }
+    facts
+}
+
+fn check_head_and_scope(facts: &Facts, failures: &mut Vec<String>) {
+    for (level, scope) in [(1, "full"), (2, "apps/mootx01/Sources/MootInstallerCore parity-lineage")] {
+        let (head_key, commit_key) = (format!("head_level_{level}"), format!("commit_level_{level}"));
+        let head = facts.get(&head_key);
+        if head.is_none_or(|head| head.len() != 40) || head != facts.get(&commit_key) {
+            failures.push(format!("{head_key}: expected {commit_key} {:?}, got {head:?}", facts.get(&commit_key)));
+        }
+        let scope_key = format!("scope_level_{level}");
+        if facts.get(&scope_key).map(String::as_str) != Some(scope) {
+            failures.push(format!("{scope_key}: expected {scope:?}, got {:?}", facts.get(&scope_key)));
+        }
+    }
+}
+
+fn check_level_evidence(shape: &ShapeRun, failures: &mut Vec<String>) {
+    let run_dir = shape._root.path.join("run16");
+    for level in 1..=2 {
+        for query in ["query", "callers-root", "callers-callee", "explore"] {
+            for side in ["ting", "expected"] {
+                let file = format!("level-{level}/head-fresh/{query}.{side}.txt");
+                if !shape.answer.join(&file).is_file() {
+                    failures.push(format!("missing {file}"));
+                }
+            }
+        }
+        let view = run_dir.join(format!("views/level-{level}"));
+        if view.exists() {
+            failures.push(format!("view not removed: {}", view.display()));
+        }
+    }
+}
+
+fn has_storage_row(text: &str, area: &str, name: &str, expected: u64) -> bool {
+    text.lines().any(|line| {
+        let fields: Vec<_> = line.split('\t').collect();
+        fields.len() == 3 && fields[0] == area && fields[1] == name
+            && fields[2].parse::<u64>() == Ok(expected)
+    })
+}
+
+fn check_storage(shape: &ShapeRun, failures: &mut Vec<String>) {
+    let storage = shape.answer.join("storage");
+    let steps: Vec<_> = match fs::read_dir(&storage) {
+        Ok(entries) => entries.filter_map(|entry| entry.ok().map(|entry| entry.path())).collect(),
+        Err(error) => {
+            failures.push(format!("{}: {error}", storage.display()));
+            Vec::new()
+        }
+    };
+    for step in steps.iter().filter(|step| step.is_dir()) {
+        let files = read_evidence(&step.join("files.tsv"), failures);
+        let peak = read_evidence(&step.join("peak.txt"), failures);
+        let total = files.lines().try_fold(0u64, |total, line| {
+            total.checked_add(line.split('\t').nth(2)?.parse::<u64>().ok()?)
+        });
+        match (peak.trim().parse::<u64>(), total) {
+            (Ok(peak), Some(total)) if peak >= total => {}
+            _ => failures.push(format!("{}: expected u64 at least files.tsv total {total:?}, got {:?}", step.join("peak.txt").display(), peak.trim())),
+        }
+    }
+    for label in ["first-checkout", "checkout-2", "checkout-3", "compare-level-1", "compare-level-2", "expected-view", "edit", "pre-removed", "removed"] {
+        let matching: Vec<_> = steps.iter().filter(|path| {
+            let name = path.file_name().unwrap_or_default().to_string_lossy();
+            name.strip_suffix(&format!("-{label}"))
+                .is_some_and(|prefix| prefix.len() == 2 && prefix.bytes().all(|byte| byte.is_ascii_digit()))
+                && path.is_dir()
+        }).collect();
+        if matching.len() != 1 {
+            failures.push(format!("storage/{label}: expected one step, got {}", matching.len()));
+        }
+        for step in matching {
+            let files = read_evidence(&step.join("files.tsv"), failures);
+            let folders = read_evidence(&step.join("folders.tsv"), failures);
+            if label == "first-checkout" {
+                if !step.join("status/1.json").is_file() {
+                    failures.push(format!("missing {}", step.join("status/1.json").display()));
+                }
+                if !has_storage_row(&files, "clone/.ccting", "ccting.db", 0) {
+                    failures.push(format!("{}: missing clone database row", step.join("files.tsv").display()));
+                }
+            }
+            if label == "checkout-2" && !has_storage_row(&files, "levels/1-zone/.ccting", "ccting-own-1.db", 1) {
+                failures.push(format!("{}: missing generation row", step.join("files.tsv").display()));
+            }
+            let mut areas = BTreeSet::new();
+            for line in folders.lines() {
+                match line.split_once('\t') {
+                    Some((level, area)) if !level.is_empty() && !area.is_empty() && !area.contains('\t') => { areas.insert(area); }
+                    _ => failures.push(format!("{}: invalid row {line:?}", step.join("folders.tsv").display())),
+                }
+            }
+            if label == "checkout-3" && (folders.lines().count() != 3 || areas != BTreeSet::from(["clone", "levels/1-zone", "levels/2-request"])) {
+                failures.push(format!("{}: unexpected rows: {folders}", step.join("folders.tsv").display()));
+            }
+            if label == "removed" && areas.contains("levels/2-request") {
+                failures.push(format!("{}: request still listed: {folders}", step.join("folders.tsv").display()));
+            }
+        }
+    }
+    if shape._root.path.join("run16/levels/2-request").exists() {
+        failures.push("levels/2-request not removed".to_owned());
+    }
+}
+
+fn no_search(_: &Path) -> Result<Vec<PathBuf>, String> {
+    Ok(vec![])
+}
+
+fn check_storage_read(shape: &ShapeRun, failures: &mut Vec<String>) {
+    use crate::done::lineage::storage::{read_storage, StorageKind};
+
+    match read_storage(&shape.answer.join("storage"), no_search) {
+        Ok(steps) => {
+            let step = steps.iter().find(|step| step.step.ends_with("-checkout-2"));
+            if !step.is_some_and(|step| step.files.iter().any(|file| {
+                file.area == "levels/1-zone/.ccting" && file.name == "ccting-own-1.db"
+                    && file.kind == StorageKind::Generation && file.bytes == Some(1)
+            })) {
+                failures.push(format!("checkout-2: missing classified generation: {step:?}"));
+            }
+            if !step.is_some_and(|step| step.files.iter().any(|file| {
+                file.area == "state" && file.name == "graphs/g-lineage-develop.db"
+                    && file.kind == StorageKind::Graph && file.bytes.is_none()
+            })) {
+                failures.push(format!("checkout-2: missing inferred graph: {step:?}"));
+            }
+        }
+        Err(error) => failures.push(format!("read storage: {error}")),
+    }
+}
+
+fn check_judged(shape: &ShapeRun, failures: &mut Vec<String>) {
+    use crate::done::lineage::judge_lineage_run;
+
+    match read_lineage_run(&shape.answer) {
+        Ok(run) => {
+            let rows = judge_lineage_run(&run);
+            let mut expected: Vec<_> = (1..=3).map(|level| format!("moot-sparse-3/parent/level-{level}")).collect();
+            for level in 1..=2 {
+                for query in ["query", "callers-root", "callers-callee", "explore"] {
+                    expected.push(format!("moot-sparse-3/level-{level}/head-fresh/{query}"));
+                }
+            }
+            for id in expected {
+                if !rows.iter().any(|row| row.answer == id && matches!(&row.outcome, RuleOutcome::Pass)) {
+                    failures.push(format!("missing Pass for {id}: {rows:?}"));
+                }
+            }
+            for row in &rows {
+                if row.answer.starts_with("moot-sparse-3/level-") && matches!(&row.outcome, RuleOutcome::Fail(_)) {
+                    failures.push(format!("unexpected Fail: {row:?}"));
+                }
+            }
+        }
+        Err(error) => failures.push(format!("read lineage run: {error}")),
+    }
+}
+
+#[test]
+fn done_16_sh_run_shape_compares_every_level() {
+    let shape = run_shape("sparse-3", &[], false, true);
+    let mut failures = Vec::new();
+    let facts = check_facts(&shape, &mut failures);
+    check_head_and_scope(&facts, &mut failures);
+    check_level_evidence(&shape, &mut failures);
+    check_storage(&shape, &mut failures);
+    check_storage_read(&shape, &mut failures);
+    check_judged(&shape, &mut failures);
+    assert!(failures.is_empty(), "{}\nstdout: {}\nstderr: {}", failures.join("\n"), shape.out.stdout, shape.out.stderr);
+}
+
 #[test]
 fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
-    let shape = run_shape("plain-9", &[], true);
+    let shape = run_shape("plain-9", &[], true, false);
     let (out, answer) = (&shape.out, &shape.answer);
     let diag = format!("stdout: {}\nstderr: {}", out.stdout, out.stderr);
     assert_eq!(out.code, 0, "{diag}");
@@ -278,6 +521,7 @@ fn done_16_sh_run_shape_records_a_level_not_ready() {
         "plain-4",
         &[("PARITY_LINEAGE_READY_S", "8"), ("FAKE_NOT_READY", "levels/2-sub-zone"), ("FAKE_PREBUILT", "levels/1-zone"), ("FAKE_FUZZY_FIRST", "levels/1-zone")],
         false,
+        false,
     );
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 1, "{diag}");
@@ -320,7 +564,7 @@ fn done_16_sh_run_shape_breaks_on_a_broken_level() {
         ("uninitialized level", "FAKE_UNINITIALIZED", "levels/1-zone", "depth_level_2: initialized false", "depth_level_2", ("depth/ready-level-1.txt", "--- exit 0 ---")),
     ] {
         if std::panic::catch_unwind(|| {
-            let shape = run_shape("plain-4", &[(switch, folder)], false);
+            let shape = run_shape("plain-4", &[(switch, folder)], false, false);
             let diag = format!("{name}: stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
             assert_eq!(shape.out.code, 1, "{diag}");
             let text = fs::read_to_string(shape.answer.join("facts.tsv")).unwrap_or_else(|error| panic!("facts.tsv: {error}; {diag}"));
@@ -336,7 +580,7 @@ fn done_16_sh_run_shape_breaks_on_a_broken_level() {
 
 #[test]
 fn done_16_sh_run_shape_runs_large_isolated_and_sampled() {
-    let shape = run_corpus_shape("large", "sparse-4", &[], false, true);
+    let shape = run_corpus_shape("large", "sparse-4", &[], false, false, true);
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 0, "{diag}");
     let read = |name: &str| fs::read_to_string(shape.answer.join(name))

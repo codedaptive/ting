@@ -18,6 +18,10 @@ fn zut_read_lineage_run() {
         ("parent-moves/builder.log", "prepare line"),
         ("parent-moves/answer.txt", "{\"results\": []}"),
         ("depth/level-1.json", "{\"indexState\": []}"),
+        ("level-2/head-fresh/query.ting.txt", "level two"),
+        ("level-2/head-fresh/query.expected.txt", "view two"),
+        ("level-3/head-fresh/query.ting.txt", "level three"),
+        ("storage/01-first-checkout/files.tsv", "clone\ta\t1\n"),
     ] {
         root.write(&format!("moot-plain-3/{path}"), value);
     }
@@ -35,6 +39,8 @@ fn zut_read_lineage_run() {
         ("moot-plain-3/edit/change/callers".into(), "".into(), "call site".into()),
         ("moot-plain-3/edit/change/query".into(), "deep".into(), "plain".into()),
         ("moot-plain-3/edit/undo/query".into(), "reverted".into(), "".into()),
+        ("moot-plain-3/level-2/head-fresh/query".into(), "level two".into(), "view two".into()),
+        ("moot-plain-3/level-3/head-fresh/query".into(), "level three".into(), "".into()),
     ]);
     assert_eq!(run.guidance, [
         ("explore".into(), "explore answer".into()),

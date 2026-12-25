@@ -2,19 +2,19 @@ ask() {
   stage="$1/$2"
   fact "$facts" "edited $stage" "$5"
   tool sync "$expected" >/dev/null || broke 'expected sync'
-  queries "$3" "$4" "$5"
+  queries "$deep" "$expected" "$3" "$4" "$5"
   stage=$stage-fresh
   tool call "$deep" status "{\"projectPath\":\"$deep\",\"fresh\":true}" >/dev/null || broke 'fresh status'
-  queries "$3" "$4" "$5"
+  queries "$deep" "$expected" "$3" "$4" "$5"
 }
 
 queries() {
   for side in ting expected; do
-    dir=$deep; [ "$side" = ting ] || dir=$expected
-    probe "$out/$stage/query.$side.txt" cli "$dir" query "$1" -j
+    dir=$1; [ "$side" = ting ] || dir=$2
+    probe "$out/$stage/query.$side.txt" cli "$dir" query "$3" -j
     probe "$out/$stage/callers-root.$side.txt" cli "$dir" callers parityLineage0 -j
-    probe "$out/$stage/callers-callee.$side.txt" cli "$dir" callers "$2" -j
-    probe "$out/$stage/explore.$side.txt" cli "$dir" explore "$3"
+    probe "$out/$stage/callers-callee.$side.txt" cli "$dir" callers "$4" -j
+    probe "$out/$stage/explore.$side.txt" cli "$dir" explore "$5"
   done
 }
 
@@ -24,6 +24,7 @@ edit() {
     echo 'func parityLineageEdit() -> Int { parityLineage1() }' >>"$dir/$file" || broke 'append'
   done
   ask edit edited parityLineageEdit parityLineage1 "$file"
+  storage_step edit
   for dir in "$deep" "$expected"; do git -C "$dir" checkout -- "$file" || broke 'revert'; done
   ask edit reverted parityLineageEdit parityLineage1 "$file"
 }
