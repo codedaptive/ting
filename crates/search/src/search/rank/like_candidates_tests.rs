@@ -9,7 +9,7 @@ use ::shared::NodeKind;
 use crate::search::query::FieldFilters;
 
 fn like(nodes: &[::shared::Node], text: &str, filters: &CandidateFilters) -> Vec<Candidate> {
-    like_candidates(&catalog(nodes), text, filters, 10, 0)
+    like_candidates(&catalog(nodes), text, filters, 10, 0, &|ids| super::rank_fixture::nodes_of(nodes, ids)).unwrap()
 }
 
 #[test]
@@ -29,11 +29,22 @@ fn grades_order_by_grade_then_name_length_then_row() {
 }
 
 #[test]
-fn equal_grade_and_length_keep_row_order_and_exact_is_case_sensitive() {
+fn exact_is_case_sensitive() {
     let nodes = [node("2", "SIGNIN", "a.rs"), node("1", "signin", "b.rs")];
     let got = like(&nodes, "signin", &CandidateFilters::default());
     assert_eq!(ids(&got, |c| &c.id), ["1", "2"]);
     assert_eq!(got[1].score, 0.9);
+
+    let nodes: Vec<_> = (1..=4).map(|i| ::shared::Node {
+        start_line: i,
+        ..node(&format!("n{i}"), "signin", "same.rs")
+    }).collect();
+    for reversed in [false, true] {
+        let mut rows = nodes.clone();
+        if reversed { rows.reverse(); }
+        let got = like_candidates(&catalog(&rows), "signin", &CandidateFilters::default(), 2, 1, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
+        assert_eq!(ids(&got, |c| &c.id), ["n2", "n3"], "reversed {reversed}");
+    }
 }
 
 #[test]
@@ -63,6 +74,6 @@ fn filters_apply_before_offset_and_limit() {
         }),
         ..CandidateFilters::default()
     };
-    let got = like_candidates(&catalog(&nodes), "alpha", &filters, 1, 1);
+    let got = like_candidates(&catalog(&nodes), "alpha", &filters, 1, 1, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
     assert_eq!(ids(&got, |c| &c.id), ["4"]);
 }
