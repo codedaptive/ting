@@ -130,7 +130,7 @@ fn chain_case(sparse: bool, level: usize) {
     if sparse {
         assert!(!chain.levels[level].join("outside/omitted.rs").exists());
         let nodes = view.nodes_by_file("outside/omitted.rs").unwrap();
-        assert!(nodes.iter().any(|node| node.name == "outside_marker"));
+        assert_eq!(nodes.iter().any(|node| node.name == "outside_marker"), level != 0);
     }
     let states = states(&chain.state, &chain.levels[level], level == 0);
     assert_eq!(states.len(), level + 1);
