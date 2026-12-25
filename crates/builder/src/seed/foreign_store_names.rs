@@ -3,14 +3,15 @@ use std::ffi::OsString;
 use std::io;
 use std::path::Path;
 
-use ::store::location::{is_ting_store_file, sidecar_path, SQLITE_SIDE_SUFFIXES};
+use ::store::location::{sidecar_path, SQLITE_SIDE_SUFFIXES};
 
+use super::shown_ting_store::shown_ting_store;
 use super::store_files_in::store_files_in;
 
 pub(super) fn foreign_store_names(folder: &Path) -> io::Result<HashSet<OsString>> {
     let mut names = HashSet::new();
     for path in store_files_in(folder)? {
-        if is_ting_store_file(&path) {
+        if shown_ting_store(&path) {
             continue;
         }
         let Some(name) = path.file_name() else { continue };
