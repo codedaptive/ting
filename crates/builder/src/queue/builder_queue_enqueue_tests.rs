@@ -20,6 +20,7 @@ fn queues_a_job_with_its_folder_and_paths_in_the_file() {
             also_roots: vec![],
             attempt: 0,
             not_before_ms: 0,
+            graph: None,
         };
         assert_eq!(queue.state().waiting, [expected], "{folder:?}");
         assert_eq!(queue.kit.backend().in_flight().unwrap()[0].id.0, id, "{folder:?}");

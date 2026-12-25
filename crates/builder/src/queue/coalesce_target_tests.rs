@@ -27,3 +27,23 @@ fn same_work_on_the_same_layer_coalesces() {
         }
     }
 }
+
+#[test]
+fn graph_jobs_coalesce_on_their_key_alone() {
+    use super::queue_test_support::{graph_job, graph_target};
+    let waiting = [
+        graph_job("graph", JobKind::PrepareGraph, graph_target("/w", "main", "c1", Some("p"))),
+        job("sync", JobKind::Sync, "/w"),
+    ];
+    for (label, candidate, expected) in [
+        ("same key, other branch", graph_job("n", JobKind::PrepareGraph, graph_target("/w", "topic", "c1", Some("p"))), Some("graph")),
+        ("same key, other folder", graph_job("n", JobKind::PrepareGraph, graph_target("/x", "main", "c1", Some("p"))), Some("graph")),
+        ("same key, other graph kind", graph_job("n", JobKind::BuildRootGraph, graph_target("/w", "main", "c1", Some("p"))), Some("graph")),
+        ("other commit", graph_job("n", JobKind::PrepareGraph, graph_target("/w", "main", "c2", Some("p"))), None),
+        ("other parent", graph_job("n", JobKind::PrepareGraph, graph_target("/w", "main", "c1", None)), None),
+        ("not a graph job on the same root", job("n", JobKind::PrepareGraph, "/w"), None),
+        ("a sync of the same root", job("n", JobKind::Sync, "/w"), Some("sync")),
+    ] {
+        assert_eq!(coalesce_target(&waiting, &candidate).map(|j| j.id.as_str()), expected, "{label}");
+    }
+}

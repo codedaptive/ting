@@ -9,7 +9,7 @@ fn zit_missing_source_is_refused() {
     let (shared, _) = idle_shared("seed_now-missing-source");
     let job = QueuedJob {
         id: "seed".into(), kind: JobKind::Seed, root: "/t".into(), folder: None, paths: vec![],
-        also_roots: vec![], attempt: 0, not_before_ms: 0,
+        also_roots: vec![], attempt: 0, not_before_ms: 0, graph: None,
     };
     assert_eq!(seed_now(&shared, &job), Err(WatchSyncError::Failed("a seed job names no source".into())));
 }

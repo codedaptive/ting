@@ -16,7 +16,7 @@ fn ids(waiting: &[QueuedJob]) -> Vec<&str> {
 }
 
 fn ask(waiting: &mut [QueuedJob], asked: &mut HashSet<String>, at: &HashMap<String, (i64, i32)>, root: &str) {
-    ask_first(waiting, asked, at, &HashMap::new(), |job| job.root == root);
+    ask_first(waiting, asked, at, &HashMap::new(), &HashMap::new(), |job| job.root == root);
 }
 
 fn overlay(root: &str) -> Runner {
@@ -108,7 +108,7 @@ fn what_an_asked_layer_waits_for_is_asked_too() {
         }))
         .collect();
     let bases = HashMap::from([("layer".to_string(), "/base".to_string())]);
-    ask_first(&mut waiting, &mut HashSet::new(), &at, &bases, |job| job.root == "/layer");
+    ask_first(&mut waiting, &mut HashSet::new(), &at, &bases, &HashMap::new(), |job| job.root == "/layer");
     assert_eq!(ids(&waiting), ["base", "layer", "sibling", "base-alt"]);
     assert_eq!(pick_next(&waiting, &[], &runners, &base, 0, 2, |_| false).map(|i| waiting[i].id.as_str()), Some("base"));
 }
@@ -137,17 +137,39 @@ fn an_answered_ask_outlasts_its_caller_until_the_job_starts_or_is_cancelled() {
     waiting.push(job("late", Open, "/late"));
     at.insert("late".into(), (99, 0));
     runners.insert("late".into(), overlay("/late"));
-    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
+    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), &HashMap::new(), |_| false);
     assert_eq!(ids(&waiting), ["asked", "layer-0", "layer-1", "layer-2", "late"]);
     assert_eq!(pick_next(&waiting, &[], &runners, &overlay("/asked"), 0, 2, |_| false).map(|i| waiting[i].id.as_str()), Some("asked"));
     let started = waiting.remove(0);
-    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
+    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), &HashMap::new(), |_| false);
     assert!(asked.is_empty(), "the mark ends when the job starts");
     waiting.push(started);
-    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
+    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), &HashMap::new(), |_| false);
     assert_eq!(ids(&waiting), ["layer-0", "layer-1", "layer-2", "late", "asked"]);
     ask(&mut waiting, &mut asked, &at, "/late");
     waiting.retain(|job| job.id != "late");
-    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
+    ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), &HashMap::new(), |_| false);
     assert!(asked.is_empty(), "the mark ends when the job is cancelled");
+}
+
+#[test]
+fn the_graph_an_asked_layer_needs_is_asked_too() {
+    use super::queue_test_support::{graph_job, graph_target};
+    let needed = graph_target("/w", "main", "c1", None);
+    let other = graph_target("/w", "main", "c2", None);
+    for (label, needs, expected) in [
+        ("needed", HashMap::from([("layer".to_string(), needed.key())]), vec!["layer", "graph", "sibling", "other-graph"]),
+        ("no need", HashMap::new(), vec!["layer", "sibling", "graph", "other-graph"]),
+        ("another layer's need", HashMap::from([("sibling".to_string(), needed.key())]), vec!["layer", "sibling", "graph", "other-graph"]),
+    ] {
+        let mut waiting = vec![
+            job("sibling", Sync, "/sibling"),
+            job("layer", Open, "/layer"),
+            graph_job("graph", PrepareGraph, needed.clone()),
+            graph_job("other-graph", PrepareGraph, other.clone()),
+        ];
+        let at = stamps(&waiting);
+        ask_first(&mut waiting, &mut HashSet::new(), &at, &HashMap::new(), &needs, |job| job.root == "/layer");
+        assert_eq!(ids(&waiting), expected, "{label}");
+    }
 }

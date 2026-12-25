@@ -51,6 +51,8 @@ impl BuilderQueue {
             runners: Default::default(),
             layer_jobs: super::layer_jobs_from_env::DEFAULT_LAYER_JOBS,
             joined: Default::default(),
+            joined_branches: Default::default(),
+            graph_needs: Default::default(),
             absorbed_by: Default::default(),
             waiting: Vec::new(),
             running: Vec::new(),

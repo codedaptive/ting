@@ -31,6 +31,7 @@ impl BuilderQueue {
                 .collect(),
             attempt: 0,
             not_before_ms: 0,
+            graph: None,
         };
         if let Some(shared) = coalesce_target(&self.waiting, &job) {
             if kind != JobKind::WatchSync || merged_paths(&shared.paths, paths).is_none() {

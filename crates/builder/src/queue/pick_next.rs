@@ -6,7 +6,9 @@ use super::maintenance_blocked::maintenance_blocked;
 use super::{QueuedJob, Runner};
 
 fn overlaps(a: &QueuedJob, b: &QueuedJob) -> bool {
-    a.folder == b.folder
+    a.graph.is_none()
+        && b.graph.is_none()
+        && a.folder == b.folder
         && std::iter::once(&a.root)
             .chain(&a.also_roots)
             .any(|root| root == &b.root || b.also_roots.contains(root))

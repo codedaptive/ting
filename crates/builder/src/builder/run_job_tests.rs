@@ -14,7 +14,7 @@ fn the_kinds_of_later_features_are_not_available_yet() {
         (JobKind::Teardown, "teardown"),
         (JobKind::Housekeeping, "housekeeping"),
     ] {
-        let job = QueuedJob { id: "x".into(), kind, root: "/r".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 };
+        let job = QueuedJob { id: "x".into(), kind, root: "/r".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0, graph: None };
         assert_eq!(
             run_job(&shared, &job),
             Err(WatchSyncError::Failed(format!("{name} jobs are not available yet")))
@@ -25,7 +25,7 @@ fn the_kinds_of_later_features_are_not_available_yet() {
 #[test]
 fn a_sync_of_a_root_not_held_is_refused_and_an_open_of_one_does_nothing() {
     let (shared, _) = idle_shared("run-job-unheld");
-    let job = |kind| QueuedJob { id: "x".into(), kind, root: "/r".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 };
+    let job = |kind| QueuedJob { id: "x".into(), kind, root: "/r".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0, graph: None };
     assert_eq!(
         run_job(&shared, &job(JobKind::Sync)),
         Err(WatchSyncError::NotHeld("/r is not held by the index builder".into()))
@@ -42,7 +42,7 @@ fn the_maintenance_kinds_run_as_maintenance_jobs_and_record_their_step_by_id() {
         ("m3", JobKind::MaintainRemoveGone),
         ("m4", JobKind::MaintainPins),
     ] {
-        let job = QueuedJob { id: id.into(), kind, root: "(maintenance)".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 };
+        let job = QueuedJob { id: id.into(), kind, root: "(maintenance)".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0, graph: None };
         let outcome = run_job(&shared, &job);
         if let Err(error) = &outcome {
             assert!(!error.message().ends_with("jobs are not available yet"), "{kind:?}: {error:?}");
@@ -58,7 +58,7 @@ mod integration {
     #[test]
     fn zit_seed_job_without_source_fails_with_the_missing_source_error() {
         let (shared, _) = idle_shared("run-job-seed-no-source");
-        let job = QueuedJob { id: "x".into(), kind: JobKind::Seed, root: "/r".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 };
+        let job = QueuedJob { id: "x".into(), kind: JobKind::Seed, root: "/r".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0, graph: None };
         assert_eq!(run_job(&shared, &job), Err(WatchSyncError::Failed("a seed job names no source".into())));
     }
 }

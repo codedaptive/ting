@@ -23,6 +23,7 @@ fn only_jobs_that_open_this_root_and_folder_justify_waiting() {
             also_roots: vec![],
             attempt: 0,
             not_before_ms: 0,
+            graph: None,
         };
         assert_eq!(opens_hold(&job, &key), expected, "{job:?}");
     }

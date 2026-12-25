@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use super::{QueuedJob, Runner};
+use super::{GraphKey, QueuedJob, Runner};
 
 #[derive(Clone)]
 pub(crate) struct QueueStatus {
@@ -11,5 +11,6 @@ pub(crate) struct QueueStatus {
     pub(super) pending: Vec<(String, String, Option<String>, Option<String>)>,
     pub(super) asked: HashSet<String>,
     pub(super) bases: HashMap<String, String>,
+    pub(super) graph_needs: HashMap<String, GraphKey>,
     pub(super) queued_at: HashMap<String, (i64, i32)>,
 }

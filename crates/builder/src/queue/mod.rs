@@ -117,6 +117,34 @@ pub use builder_queue::BuilderQueue;
 pub use builder_queue_error::BuilderQueueError;
 pub use builder_queue_filename::BUILDER_QUEUE_FILENAME;
 pub use job_kind::JobKind;
+mod graph_target;
+mod graph_target_key;
+mod graph_key;
+mod graph_key_of_record;
+mod graph_key_layer;
+mod graph_runner;
+mod builder_queue_enqueue_graph;
+mod builder_queue_graph_branches;
+mod builder_queue_graph_job;
+mod builder_queue_need_graph;
+pub use graph_key::GraphKey;
+pub use graph_target::GraphTarget;
+#[cfg(test)]
+mod graph_target_key_tests;
+#[cfg(test)]
+mod graph_key_of_record_tests;
+#[cfg(test)]
+mod graph_key_layer_tests;
+#[cfg(test)]
+mod graph_runner_tests;
+#[cfg(test)]
+mod builder_queue_enqueue_graph_tests;
+#[cfg(test)]
+mod builder_queue_graph_branches_tests;
+#[cfg(test)]
+mod builder_queue_graph_job_tests;
+#[cfg(test)]
+mod builder_queue_need_graph_tests;
 pub use maintenance_root::MAINTENANCE_ROOT;
 pub use queue_clock::QueueClock;
 pub use queue_state::QueueState;

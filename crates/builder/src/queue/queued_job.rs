@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::JobKind;
+use super::{GraphTarget, JobKind};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct QueuedJob {
@@ -18,4 +18,6 @@ pub struct QueuedJob {
     pub attempt: u32,
     #[serde(default)]
     pub not_before_ms: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub graph: Option<GraphTarget>,
 }

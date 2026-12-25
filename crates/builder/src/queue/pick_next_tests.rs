@@ -50,3 +50,31 @@ fn leases_in_queue_order_skipping_blocked_jobs() {
         assert_eq!(pick_next(&waiting, &running, &runners, &runner(root), now, cap, |_| false), expected, "{case}");
     }
 }
+
+#[test]
+fn graphs_of_one_repository_run_side_by_side_and_a_root_graph_takes_a_cold_slot() {
+    use super::cold_build_slots::COLD_BUILD_SLOTS;
+    use super::graph_runner::graph_runner;
+    use super::queue_test_support::{graph_job, graph_target};
+    let first = graph_job("first", PrepareGraph, graph_target("/w", "main", "c1", None));
+    let second = graph_job("second", PrepareGraph, graph_target("/w", "main", "c2", None));
+    let root = graph_job("root", BuildRootGraph, graph_target("/w", "main", "c3", None));
+    let colds: Vec<QueuedJob> = (0..COLD_BUILD_SLOTS).map(|n| job(&format!("cold-{n}"), ColdBuild, &format!("/cold-{n}"))).collect();
+    let all_colds: Vec<&QueuedJob> = colds.iter().collect();
+    let one_free: Vec<&QueuedJob> = colds.iter().skip(1).collect();
+    for (case, waiting, running, cap, expected) in [
+        ("another graph beside a running one", vec![&second], vec![&first], 2, Some(0)),
+        ("the repository at its layer cap", vec![&second], vec![&first], 1, None),
+        ("every cold slot taken", vec![&root], all_colds.clone(), usize::MAX, None),
+        ("a cold slot free", vec![&root], one_free.clone(), usize::MAX, Some(0)),
+    ] {
+        let runner_of = |job: &QueuedJob| match &job.graph {
+            Some(target) => graph_runner(target),
+            None => Runner { repo: job.root.clone(), lane: Lane::Base, root: job.root.clone(), folder: None },
+        };
+        let runners = waiting.iter().chain(&running).map(|j| (j.id.clone(), runner_of(j))).collect();
+        let waiting: Vec<_> = waiting.into_iter().cloned().collect();
+        let running: Vec<_> = running.into_iter().cloned().collect();
+        assert_eq!(pick_next(&waiting, &running, &runners, &runner_of(&waiting[0]), 0, cap, |_| false), expected, "{case}");
+    }
+}

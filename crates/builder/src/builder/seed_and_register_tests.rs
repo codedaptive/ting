@@ -12,7 +12,7 @@ use ::watch_sync::WatchSyncError;
 fn job(source: Option<&str>, target: &str) -> QueuedJob {
     QueuedJob {
         id: "seed".into(), kind: JobKind::Seed, root: target.into(), folder: None, paths: vec![],
-        also_roots: source.into_iter().map(str::to_string).collect(), attempt: 0, not_before_ms: 0,    }
+        also_roots: source.into_iter().map(str::to_string).collect(), attempt: 0, not_before_ms: 0, graph: None,    }
 }
 
 mod integration {

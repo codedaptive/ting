@@ -17,7 +17,7 @@ impl QueueStatus {
             queue.runners.insert(id, runner);
         }
         if !queue.asked.is_empty() {
-            ask_first(&mut queue.waiting, &mut queue.asked, &queue.queued_at, &queue.bases, |_| false);
+            ask_first(&mut queue.waiting, &mut queue.asked, &queue.queued_at, &queue.bases, &queue.graph_needs, |_| false);
         }
         Cow::Owned(queue)
     }
