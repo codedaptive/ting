@@ -300,6 +300,9 @@ mod bring_layer_paths;
 mod bring_layer_over_parent;
 mod parent_graph;
 mod parent_place;
+mod scope_file_changed;
+#[cfg(test)]
+mod scope_file_changed_tests;
 mod graph_rule_files;
 mod retire;
 #[cfg(test)]

@@ -29,7 +29,8 @@ pub(super) fn bring_layer_paths(
     let rules = graph_rule_files(vcs, dir)?;
     let scan = options.scan.clone().unwrap_or_default();
     let scope = tree_scope(&rules, tree, &scan);
-    let in_scope_now = |path: &str| ScopeVerdict::of(path, tree, Some(&scan.overrides), &scope) == ScopeVerdict::InScope;
+    let tree_verdict = |path: &str| ScopeVerdict::of(path, tree, Some(&scan.overrides), &scope) == ScopeVerdict::InScope;
+    let in_scope_now = |path: &str| parent_place.map_or_else(|| tree_verdict(path), |place| (place.in_scope_now)(path));
     let place_moved = |path: &str| parent_place.is_some_and(|place| (place.moved)(path));
     let in_scope_then = |path: &str| parent_place.map_or_else(|| in_scope_now(path), |place| (place.in_scope)(path));
     let held = LayerFileReads::held_paths(store).map_err(store_error)?;
@@ -40,10 +41,29 @@ pub(super) fn bring_layer_paths(
         store.begin_index_job(stamp).map_err(store_error)?;
         return_to_base(store, &returning.iter().cloned().collect::<Vec<_>>(), stamp).map_err(store_error)?;
     }
-    sync_tree_paths(vcs, dir, store, tree, &synced, options, cancel)?;
     let holds = |path: &str| files.contains_key(path) && in_scope_now(path);
+    let dropped: Vec<&str> =
+        synced.iter().map(String::as_str).filter(|&path| parent_place.is_some() && !holds(path)).collect();
+    sync_tree_paths(vcs, dir, store, tree, &synced, &excluding(options, &dropped), cancel)?;
     let held_before = |path: &str| parent.contains_key(path) && in_scope_then(path);
     record_held_paths(store, files, &returning, &synced, &holds, &held_before).map_err(store_error)
+}
+
+fn excluding<'a>(options: &IndexOptions<'a>, paths: &[&str]) -> IndexOptions<'a> {
+    let mut scan = options.scan.clone().unwrap_or_default();
+    scan.exclude.extend(paths.iter().copied().map(literal_pattern));
+    IndexOptions { scan: Some(scan), ..options.clone() }
+}
+
+fn literal_pattern(path: &str) -> String {
+    let mut pattern = String::from("/");
+    for ch in path.chars() {
+        if matches!(ch, '\\' | '*' | '?' | '[' | ']' | ' ') {
+            pattern.push('\\');
+        }
+        pattern.push(ch);
+    }
+    pattern
 }
 
 fn record_held_paths(
