@@ -1,5 +1,5 @@
 use super::client_key::client_key;
-use super::client_rpc::client_rpc;
+use super::client_rpc_with_progress::client_rpc_resent_once;
 use super::BuilderClient;
 use ::builder::{BuilderRequest, IndexRemoval};
 use ::watch_sync::WatchSyncError;
@@ -17,14 +17,15 @@ impl BuilderClient {
             state.building.retain(|(k, _)| k != &key);
             state.fresh.remove(&key);
         }
-        let result = client_rpc(
+        let left = folder.map_or_else(|| root.to_string(), |folder| format!("{root} in {folder}"));
+        let result = client_rpc_resent_once(
             &self.shared,
             |id| BuilderRequest::RemoveIndex {
                 id,
                 root: root.to_string(),
                 folder: folder.map(str::to_string),
             },
-            None,
+            format!("the index builder stopped before uninit finished, the index of {left} may be left, run uninit again"),
         );
         self.shared.lock().fresh.remove(&key);
         result?
