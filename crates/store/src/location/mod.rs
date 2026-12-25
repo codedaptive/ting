@@ -30,6 +30,7 @@ pub mod is_initialized_in;
 pub mod looks_like_project_root;
 mod probe_schema;
 pub mod remove_database_files;
+pub mod remove_directory_in;
 mod schema_memo;
 mod schema_probe_result;
 pub mod sidecar_path;
@@ -62,6 +63,7 @@ pub use is_initialized::is_initialized;
 pub use is_initialized_in::is_initialized_in;
 pub use looks_like_project_root::looks_like_project_root;
 pub use remove_database_files::remove_database_files;
+pub use remove_directory_in::remove_directory_in;
 pub use sidecar_path::sidecar_path;
 pub use subproject_scan_options::SubprojectScanOptions;
 #[cfg(test)]
@@ -116,6 +118,8 @@ mod looks_like_project_root_tests;
 mod probe_schema_tests;
 #[cfg(test)]
 mod remove_database_files_tests;
+#[cfg(test)]
+mod remove_directory_in_tests;
 #[cfg(test)]
 mod schema_memo_tests;
 #[cfg(test)]
