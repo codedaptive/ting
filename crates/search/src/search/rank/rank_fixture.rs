@@ -64,6 +64,10 @@ pub(super) fn catalog_with_vocab(nodes: &[Node], vocab: &[(&str, &str)]) -> Node
     NodeCatalog::from_rows(catalog_rows(nodes), segments, Some(1))
 }
 
+pub(super) fn nodes_of(nodes: &[Node], ids: &[&str]) -> Result<Vec<Node>, String> {
+    Ok(nodes.iter().filter(|node| ids.contains(&node.id.as_str())).cloned().collect())
+}
+
 fn catalog_rows(nodes: &[Node]) -> Vec<CatalogNode> {
     nodes
         .iter()
