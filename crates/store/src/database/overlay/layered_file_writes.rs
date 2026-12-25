@@ -32,7 +32,11 @@ pub(super) fn batch_changes(batch: &StoreBatch) -> (BTreeSet<String>, HashSet<St
 impl FileWrites for LayeredStore {
     fn write_batch(&self, batch: &StoreBatch) -> Result<BatchReport, StoreError> {
         let (touched, ids) = batch_changes(batch);
-        self.write_patching_shadow(touched, ids, |rows, shadow| write_merged_rows(rows, &*self.base, shadow, batch))
+        self.write_patching_shadow(touched, ids, |rows, shadow| {
+            let report = write_merged_rows(rows, &*self.base, shadow, batch)?;
+            pair_replaced_paths(rows, &*self.base, shadow, &[], batch)?;
+            Ok(report)
+        })
     }
 
     fn replace_file_rows(&self, paths: &[&str], batch: &StoreBatch) -> Result<ReplaceReport, StoreError> {
@@ -54,7 +58,10 @@ impl FileWrites for LayeredStore {
 
     fn delete_file_rows(&self, path: &str) -> Result<usize, StoreError> {
         self.write_patching_shadow(BTreeSet::from([path.to_owned()]), HashSet::new(), |rows, shadow| {
-            drop_merged_file(rows, &*self.base, shadow, path, false)
+            let deleted = drop_merged_file(rows, &*self.base, shadow, path, false)?;
+            shadow_with_paths(&*self.base, shadow, &[path], &[])?;
+            pair_replaced_paths(rows, &*self.base, shadow, &[path], &StoreBatch::default())?;
+            Ok(deleted)
         })
     }
 }
