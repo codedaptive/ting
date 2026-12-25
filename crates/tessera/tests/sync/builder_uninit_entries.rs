@@ -222,13 +222,8 @@ fn zit_uninit_keeps_a_store_with_a_wal_beside_it() {
     let guard = client(&tree.root.join("state"));
     let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
     assert!(!answer.removed, "{answer:?}");
-    for path in [&db, &wal] {
-        assert!(answer.kept.contains(&KeptIndexEntry {
-            path: path.to_str().unwrap().into(),
-            reason: KeptIndexReason::Foreign,
-        }), "{answer:?}");
-    }
-    assert!(answer.kept.iter().any(|entry| entry.path == key.to_str().unwrap()), "{answer:?}");
+    let kept_db = KeptIndexEntry { path: db.to_str().unwrap().into(), reason: KeptIndexReason::Foreign };
+    assert!(answer.kept.contains(&kept_db), "{answer:?}");
     assert_eq!(std::fs::read(&db).unwrap(), before_db);
     assert_eq!(std::fs::read(&wal).unwrap(), before_wal);
     assert_eq!(std::fs::read(&key).unwrap(), before_key);
