@@ -3,7 +3,10 @@ mod entry {
     use std::fs;
     use std::path::{Path, PathBuf};
 
-    use crate::done::lineage::{judge_lineage_run, read_lineage_run, render_lineage_report};
+    use crate::done::lineage::storage::{
+        judge_storage, read_storage, render_storage_report, search_files_of, storage_record,
+    };
+    use crate::done::lineage::{judge_lineage_runs, read_lineage_run, render_lineage_report};
     use crate::done::{fail_judged, render_verdicts, RuleOutcome};
 
     #[test]
@@ -17,9 +20,21 @@ mod entry {
             .collect();
         dirs.sort();
         let runs: Vec<_> = dirs.iter().map(|dir| read_lineage_run(dir).unwrap_or_else(|e| panic!("{e}"))).collect();
-        let table = include_str!("expected-differences.tsv");
-        let verdicts: Vec<_> = runs.iter().flat_map(|run| judge_lineage_run(run, table)).collect();
-        let report = render_verdicts(16, &verdicts);
+        let storage: Vec<_> = dirs
+            .iter()
+            .map(|dir| read_storage(&dir.join("storage"), search_files_of).unwrap_or_else(|e| panic!("{e}")))
+            .collect();
+        let pairs: Vec<_> = runs.iter().zip(storage.iter().map(Vec::as_slice)).collect();
+        let mut verdicts = judge_lineage_runs(&runs);
+        for &(run, steps) in &pairs {
+            verdicts.extend(judge_storage(run, steps));
+        }
+        let mut report = render_verdicts(16, &verdicts);
+        for &(run, steps) in &pairs {
+            for step in steps {
+                report.push_str(&format!("storage {}/{}: {}\n", run.name, step.step, storage_record(step)));
+            }
+        }
         print!("{report}");
         if let Ok(path) = std::env::var("PARITY_DONE_REPORT") {
             fs::write(&path, report).unwrap_or_else(|e| panic!("{path}: {e}"));
@@ -28,8 +43,9 @@ mod entry {
             for layout in ["plain", "sparse"] {
                 if runs.iter().any(|run| run.fact("layout") == layout) {
                     let path = Path::new(&dir).join(format!("REPORT-lineage-{layout}.md"));
-                    fs::write(&path, render_lineage_report(layout, &runs, &verdicts))
-                        .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+                    let mut text = render_lineage_report(layout, &runs, &verdicts);
+                    text.push_str(&render_storage_report(layout, &pairs));
+                    fs::write(&path, text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
                 }
             }
         }

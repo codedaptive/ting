@@ -3,7 +3,7 @@
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 case "${1:-}" in
-  fork) echo "scenario not run: lineage layers are Tessera's (project register --base); the fork has none"; exit 0 ;;
+  fork) echo "scenario not run: lineage layers are Tessera's (ccvcslib trunk and parents); the fork has none"; exit 0 ;;
   tessera) dir=${2:?scenario directory required} ;;
   *) exit 2 ;;
 esac
@@ -39,4 +39,8 @@ echo "answers $dir/answers"
 sh "$PARITY_DIR/bin/done-16.sh" "$dir/answers"
 rc=$?
 echo "done-16 exit $rc"
-case "$rc" in 0|6) exit "$failed" ;; *) exit 1 ;; esac
+case "$rc" in
+  0) exit "$failed" ;;
+  6) echo "lineage: done-16 judged NOT RUN; see $dir/REPORT-done-16.md" ;;
+esac
+exit 1

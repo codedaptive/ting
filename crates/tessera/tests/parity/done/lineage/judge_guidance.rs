@@ -1,15 +1,8 @@
 use crate::done::{RuleOutcome, RuleVerdict};
 
-use super::{exit_code, expected_difference, rule_81_form, CEILING_OWNER};
+use super::{rule_81_form, CEILING_OWNER};
 
-pub fn judge_guidance(
-    run: &str,
-    guidance: &[(String, String)],
-    version: &str,
-    table: &str,
-    branches: &[&str],
-) -> Vec<RuleVerdict> {
-    let difference = expected_difference(table, "nine-levels", version);
+pub fn judge_guidance(run: &str, guidance: &[(String, String)], branches: &[&str]) -> Vec<RuleVerdict> {
     let verdict = |command: &str, outcome| RuleVerdict {
         rule: 81,
         answer: format!("{run}/guidance/{command}"),
@@ -19,13 +12,7 @@ pub fn judge_guidance(
     };
     let mut verdicts = Vec::new();
     for (command, raw) in guidance {
-        let outcome = match (rule_81_form(command, raw, branches), &difference) {
-            (Ok(()), _) => RuleOutcome::Pass,
-            (Err(why), Some(reason)) if exit_code(raw) == Some("0") => {
-                RuleOutcome::NotRun(format!("expected difference on ting {version}: {reason}; seen: {why}"))
-            }
-            (Err(why), _) => RuleOutcome::Fail(why),
-        };
+        let outcome = rule_81_form(command, raw, branches).map_or_else(RuleOutcome::Fail, |()| RuleOutcome::Pass);
         verdicts.push(verdict(command, outcome));
     }
     for command in ["query", "callers", "explore", "status", "prompt-hook", "call-status", "call-search"] {

@@ -151,6 +151,7 @@ rows "$base_db" 'select path, indexed_at, content_hash from files order by path'
 # 2. The worktree and its changes.
 g -C "$base" worktree add -q -b work "$wt" || fail "cannot add the worktree"
 git -C "$base" config branch.work.ccvcslibParent main || fail "cannot set the worktree's parent"
+git -C "$base" config ccvcslib.trunk main || fail "cannot set the trunk"
 printf 'pub fn f1() -> u32 { 100 }\npub fn g1() -> u32 { f1() + f2() }\npub fn h1() -> u32 { g1() }\n' >"$wt/src/m1.rs"
 printf 'pub fn added() -> u32 { g7() }\n' >"$wt/src/added.rs"
 g -C "$wt" rm -q src/m3.rs && g -C "$wt" add -A && g -C "$wt" commit -q -m work || fail "cannot commit the work"
