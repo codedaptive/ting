@@ -8,7 +8,7 @@ use ::builder::{BuilderRequest, BuilderService};
 use ::repo_state::GitVcs;
 use ::store::location::{database_path, graph_file_path};
 use ::store::registry::{GraphRecord, JobTarget, Registry, RegistryState, StoreState};
-use ::store::{LayeredStore, NodeReads, OverlayBase, Store};
+use ::store::{FileReads, LayeredStore, NodeReads, OverlayBase, Store};
 use serde_json::{json, Value};
 
 use crate::builder_process_support::{wait_for, LIMIT};
@@ -166,6 +166,88 @@ fn wait_layer(driver: &Driver, f: &Fixture, path: &Path) {
     assert!(driver.jobs.wait_ended_ok("open", path.to_str().unwrap()), "{:?}", driver.jobs.all());
     assert!(wait_for(|| Registry::open(&f.state).and_then(|registry| registry.read())
         .is_ok_and(|registry| registry.jobs.is_empty())));
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_graph_file_rows_match_flat_index_for_oversize_and_symlink() {
+    let f = Fixture::new("graph-oversize-symlink");
+    let mut driver = Driver::start(&f, 0);
+    driver.ensure(&f, 0);
+    wait_layer(&driver, &f, &f.requests[0]);
+    let root = f.zone.with_file_name("root");
+    let large = std::fs::File::create(root.join("large.rs")).unwrap();
+    large.set_len(::index::MAX_SOURCE_FILE_SIZE_BYTES + 1).unwrap();
+    drop(large);
+    std::os::unix::fs::symlink("root.rs", root.join("link.rs")).unwrap();
+    git(&root, &["add", "large.rs", "link.rs"]);
+    git(&root, &["commit", "-q", "-m", "add large file and link"]);
+    let commit = git(&root, &["rev-parse", "HEAD"]);
+    let graph_record = wait_graph(&f.state, &commit);
+    let graph = Store::open_graph_reader(&f.state, graph_record.identity.as_deref().unwrap(), "main").unwrap();
+    let flat = Store::open_writer(&f._tree.root.join("flat.db")).unwrap();
+    let vcs = GitVcs::default();
+    let options = crate::support::options(&vcs);
+    assert!(::index::index_repo(&root, &flat, &options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
+    let large = flat.file_by_path("large.rs").unwrap().unwrap();
+    assert_eq!(large.size, ::index::MAX_SOURCE_FILE_SIZE_BYTES + 1);
+    assert!(large.errors.as_ref().unwrap().iter().any(|error| error.code.as_deref() == Some("size_exceeded")));
+    let mut mismatches = Vec::new();
+    for path in ["large.rs", "link.rs"] {
+        let mut expected = flat.file_by_path(path).unwrap().unwrap();
+        expected.modified_at = 0;
+        expected.indexed_at = 0;
+        let actual = graph.file_by_path(path).unwrap().map(|mut record| {
+            record.modified_at = 0;
+            record.indexed_at = 0;
+            record
+        });
+        if actual.as_ref() != Some(&expected) {
+            mismatches.push((path, expected, actual));
+        }
+    }
+    assert!(mismatches.is_empty(), "file row mismatches: {mismatches:?}");
+}
+
+#[test]
+fn zit_graph_seal_collision_discards_preparation_and_search_files() {
+    use ::store::location::{preparing_graph_file_path, search_delta_path, search_index_file_path, search_index_files, sidecar_path};
+
+    let f = Fixture::new("graph-seal-collision");
+    let mut driver = Driver::start(&f, 0);
+    let state = f.state.clone();
+    let (entered, at_seal) = mpsc::channel();
+    let (release, released) = mpsc::channel();
+    let released = Mutex::new(released);
+    let first = std::sync::atomic::AtomicBool::new(true);
+    driver.service.on_graph_before_seal(Arc::new(move |graph_id: i64, job_id: i64, identity: &str| {
+        if first.swap(false, Ordering::SeqCst) {
+            std::fs::write(graph_file_path(&state, identity), b"occupied").unwrap();
+            entered.send((graph_id, job_id)).unwrap();
+            released.lock().unwrap().recv_timeout(EVENT_HANG_GUARD).unwrap();
+        }
+    }));
+    driver.ensure(&f, 0);
+    let (graph_id, job_id) = at_seal.recv_timeout(EVENT_HANG_GUARD).unwrap();
+    let preparing = preparing_graph_file_path(&f.state, graph_id);
+    let search = search_index_file_path(&preparing);
+    assert!(search.is_file());
+    let mut files = vec![preparing.clone(), search.clone(), search_delta_path(&search)];
+    files.extend(search_index_files(&search).unwrap());
+    release.send(()).unwrap();
+    assert!(wait_for(|| Registry::open(&f.state).and_then(|registry| registry.read())
+        .is_ok_and(|registry| registry.jobs.iter().all(|job| job.job_id != job_id))));
+    let publishing = read(&f.state).graphs.iter().any(|graph| graph.graph_id == graph_id && graph.state == StoreState::Publishing);
+    files.extend(search_index_files(&search).unwrap());
+    let mut leftovers = Vec::new();
+    for file in files {
+        for path in [file.clone(), sidecar_path(&file, "-wal"), sidecar_path(&file, "-shm")] {
+            if path.exists() {
+                leftovers.push(path);
+            }
+        }
+    }
+    assert!(!publishing && leftovers.is_empty(), "publishing={publishing}, leftovers={leftovers:?}");
 }
 
 #[test]
