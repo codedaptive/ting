@@ -142,6 +142,10 @@ mod integration {
         assert_eq!(layer.delete_edges_by_key(&keys).unwrap(), 3);
     }
 
+    fn incoming_hidden_by_the_delete(layer: &LayeredStore) {
+        assert_eq!(layer.edges_in("a", &[]).unwrap(), []);
+    }
+
     fn replace_a(pair: &Pair, name: &str, line: u32) {
         let nodes = [node("a", name, "a.ts", line)];
         let files = [file("a.ts", "new")];
@@ -161,7 +165,7 @@ mod integration {
     fn zit_move_file_matches_full_store() {
         let p = pair("equality-move");
         assert_eq!(FileWrites::delete_file_rows(&p.layer, "a.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "a.ts").unwrap());
-        catch_up_incoming(&p.layer);
+        incoming_hidden_by_the_delete(&p.layer);
         let nodes = [node("a", "alpha", "new.ts", 1)];
         let files = [file("new.ts", "new")];
         let batch = StoreBatch { nodes: &nodes, files: &files, ..Default::default() };
@@ -180,7 +184,7 @@ mod integration {
     fn zit_deleting_target_file_matches_full_store() {
         let p = pair("equality-delete");
         assert_eq!(FileWrites::delete_file_rows(&p.layer, "a.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "a.ts").unwrap());
-        catch_up_incoming(&p.layer);
+        incoming_hidden_by_the_delete(&p.layer);
         compare_reads(&p.full, p.layer);
     }
 
@@ -334,7 +338,7 @@ mod integration {
         let top = LayeredStore::create(&p._dir.join("top.db"), Box::new(p.layer)).unwrap();
         assert_eq!(FileWrites::delete_file_rows(&top, "new.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "new.ts").unwrap());
         assert_eq!(FileWrites::delete_file_rows(&top, "a.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "a.ts").unwrap());
-        catch_up_incoming(&top);
+        incoming_hidden_by_the_delete(&top);
         compare_reads(&p.full, top);
     }
 
