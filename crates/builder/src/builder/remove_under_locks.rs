@@ -2,21 +2,16 @@ use std::io;
 use std::path::Path;
 
 use super::hold_key::HoldKey;
-use super::release_end::ReleaseEnd;
 use super::release_hold::release_hold;
-use super::remove_entries_and_record::remove_entries_and_record;
+use super::removal_refusal::removal_refusal;
+use super::remove_index_entries::remove_index_entries;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
 use super::REBUILD_IN_PROGRESS_MESSAGE;
-use crate::folder::{
-    index_folder, lock_path_in, read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in,
-};
-use ::host_lock::writer::{
-    writer_lock_held_message, WriterAcquire, WriterLockInfo, REBUILD_LOCK_FILE, WRITER_LOCK_FILE,
-};
-use ::store::location::{
-    index_dir_in, remove_ting_entries_in, DiskEntryRemoval, KeptReason, RemovalFailure, RemovalReport,
-};
+use crate::folder::{read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
+use crate::seed::unreadable_store_in;
+use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ::store::location::{KeptReason, RemovalFailure, RemovalReport, GITIGNORE_CONTENT, GITIGNORE_FILENAME};
 use ::watch_sync::WatchSyncError;
 
 const UNINIT_LOCK_MODE: &str = "uninit";
@@ -25,23 +20,27 @@ pub(super) fn remove_under_locks(
     shared: &ServiceShared,
     root: &Path,
     key: &HoldKey,
-    existed: bool,
+    index_dir: &Path,
 ) -> Result<RemovalReport, WatchSyncError> {
-    let name = &key.root;
-    let folder = key.folder.as_deref();
-    let data_folder = index_folder(folder);
-    let remove_entries = || remove_ting_entries_in(&DiskEntryRemoval, root, data_folder.as_deref());
-    let remove_after = |end| {
-        refuse_unless_closed(shared, root, key, end)?;
-        if folder.is_some() {
-            return Ok(remove_entries());
-        }
-        remove_entries_and_record(&shared.options.state_dir, root, data_folder.as_deref())
-            .map_err(|e| WatchSyncError::Failed(format!("could not remove the index of {name}: {e}")))
-    };
-    if !existed {
-        return remove_after(release_hold(shared, key, true));
+    if let Some(path) = unreadable_store_in(index_dir) {
+        return Err(WatchSyncError::Failed(format!(
+            "could not read {} to tell whether it is Ting's index; uninit removed nothing",
+            path.display()
+        )));
     }
+    let gitignore = index_dir.join(GITIGNORE_FILENAME);
+    let had_gitignore = std::fs::symlink_metadata(&gitignore).is_ok();
+    let mut removal = remove_locked(shared, root, key);
+    match &mut removal {
+        Ok(report) if report.failure.is_none() => remove_emptied_folder(index_dir, report),
+        Err(_) if !had_gitignore => remove_own_gitignore(&gitignore),
+        _ => {}
+    }
+    removal
+}
+
+fn remove_locked(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<RemovalReport, WatchSyncError> {
+    let folder = key.folder.as_deref();
     let writer_was_ours =
         read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|w| w.pid == std::process::id());
     if !matches!(
@@ -50,20 +49,23 @@ pub(super) fn remove_under_locks(
     ) {
         return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into()));
     }
-    let locked = take_writer_in(root, folder, UNINIT_LOCK_MODE).and_then(|()| {
-        let end = release_hold(shared, key, false);
-        let report = remove_after(end);
-        if end != ReleaseEnd::Stopping || !writer_was_ours {
+    let removal = take_writer_in(root, folder, UNINIT_LOCK_MODE).and_then(|()| {
+        let refusal = removal_refusal(shared, root, key, release_hold(shared, key, false));
+        let keep_writer = refusal.is_some() && writer_was_ours;
+        let removal = refusal.map_or_else(|| remove_index_entries(shared, root, key), Err);
+        if !keep_writer {
             release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
         }
-        report
+        removal
     });
     release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
-    let mut report = locked?;
-    if report.failure.is_none() {
-        remove_emptied_folder(&index_dir_in(root, data_folder.as_deref()), &mut report);
+    removal
+}
+
+fn remove_own_gitignore(path: &Path) {
+    if std::fs::read(path).is_ok_and(|content| content == GITIGNORE_CONTENT.as_bytes()) {
+        let _ = std::fs::remove_file(path);
     }
-    Ok(report)
 }
 
 fn remove_emptied_folder(index_dir: &Path, report: &mut RemovalReport) {
@@ -81,25 +83,5 @@ fn remove_emptied_folder(index_dir: &Path, report: &mut RemovalReport) {
                 Some(RemovalFailure { path: index_dir.to_path_buf(), kind: error.kind(), message: error.to_string() });
         }
         _ => {}
-    }
-}
-
-fn refuse_unless_closed(
-    shared: &ServiceShared,
-    root: &Path,
-    key: &HoldKey,
-    end: ReleaseEnd,
-) -> Result<(), WatchSyncError> {
-    match end {
-        ReleaseEnd::Closed | ReleaseEnd::AfterOtherRelease => Ok(()),
-        ReleaseEnd::StillOpen => {
-            let holders = shared.lock().store_users.get(key).map(|users| users.join(", "));
-            let holder = holders.as_deref().unwrap_or("an untracked reader in the index builder");
-            Err(WatchSyncError::LockUnavailable(writer_lock_held_message(
-                Some(&WriterLockInfo::stamped(root, holder, 0)),
-                &lock_path_in(root, key.folder.as_deref(), WRITER_LOCK_FILE),
-            )))
-        }
-        ReleaseEnd::Stopping => Err(WatchSyncError::Failed("the index builder is stopping".into())),
     }
 }

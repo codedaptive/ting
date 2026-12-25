@@ -4,7 +4,7 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use ::store::location::{classify_db_file, sidecar_path, ting_entry_of, DbFileKind, TingEntry, SQLITE_SIDE_SUFFIXES};
+use ::store::location::{is_foreign_store_file, sidecar_path, ting_entry_of, TingEntry, SQLITE_SIDE_SUFFIXES};
 
 pub(super) fn foreign_store_names(folder: &Path) -> io::Result<HashSet<OsString>> {
     let mut names = HashSet::new();
@@ -18,7 +18,8 @@ pub(super) fn foreign_store_names(folder: &Path) -> io::Result<HashSet<OsString>
         if !found.is_file() || found.len() == 0 {
             continue;
         }
-        if !matches!(classify_db_file(&entry.path()), Ok(DbFileKind::NoStoreVersion | DbFileKind::StoreVersion(_))) {
+        let path = entry.path();
+        if is_foreign_store_file(&path, true) || fs::File::open(&path).is_err() {
             names.extend(SQLITE_SIDE_SUFFIXES.iter().map(|side| sidecar_path(Path::new(&name), side).into_os_string()));
             names.insert(name);
         }

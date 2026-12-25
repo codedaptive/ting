@@ -2,6 +2,8 @@ use std::path::Path;
 
 use super::hold_key::HoldKey;
 use super::queue_place_of::queue_place_of;
+use super::remove_linked_index::remove_linked_index;
+use super::remove_missing_index::remove_missing_index;
 use super::remove_under_locks::remove_under_locks;
 use super::service_shared::ServiceShared;
 use super::{IndexRemoval, KeptIndexEntry, QueuePlace, REBUILD_IN_PROGRESS_MESSAGE};
@@ -18,7 +20,9 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
     if matches!(queue_place_of(shared, name, folder), QueuePlace::Queued { .. }) {
         return Err(WatchSyncError::NotHeld(format!("{name} is queued; the index builder does not hold it yet")));
     }
-    let existed = std::fs::symlink_metadata(index_dir_in(&root, index_folder(folder).as_deref())).is_ok();
+    let index_dir = index_dir_in(&root, index_folder(folder).as_deref());
+    let found = std::fs::symlink_metadata(&index_dir).ok();
+    let existed = found.is_some();
     {
         let mut state = shared.lock();
         if state.stopping {
@@ -31,12 +35,22 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
             return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into()));
         }
         state.building.insert(key.clone());
+        state.removing.insert(key.clone());
     }
     shared.notify();
-    let removal = remove_under_locks(shared, &root, &key, existed)
+    let report = match found {
+        None => remove_missing_index(shared, &root, &key),
+        Some(found) if found.is_symlink() => remove_linked_index(shared, &root, &key),
+        Some(_) => remove_under_locks(shared, &root, &key, &index_dir),
+    };
+    let removal = report
         .and_then(|report| kept_entries(report, name))
         .map(|kept| IndexRemoval { removed: existed, kept });
-    shared.lock().building.remove(&key);
+    {
+        let mut state = shared.lock();
+        state.building.remove(&key);
+        state.removing.remove(&key);
+    }
     shared.notify();
     removal
 }

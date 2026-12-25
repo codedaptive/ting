@@ -8,6 +8,7 @@ use super::release_end::ReleaseEnd;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::stop_watch::stop_watch;
+use super::store_close::StoreClose;
 use crate::folder::release_writer_lock_in;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 
@@ -56,10 +57,10 @@ pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: b
     if let Err(error) = result {
         shared.log(&format!("could not queue the open of {}: {error}", key.root));
     }
-    if closed {
-        ReleaseEnd::Closed
-    } else {
-        ReleaseEnd::StillOpen
+    match closed {
+        StoreClose::Closed => ReleaseEnd::Closed,
+        StoreClose::StillOpen => ReleaseEnd::StillOpen,
+        StoreClose::CloseFailed(message) => ReleaseEnd::CloseFailed(message),
     }
 }
 
