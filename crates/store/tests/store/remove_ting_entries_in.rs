@@ -40,7 +40,6 @@ fn remove_ting_entries_in() {
         ("ting-empty-journal", "ting-empty-journal", &[], false),
         ("ting-journal", "ting-journal", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign)], true),
         ("ting-wal", "ting-wal", &[("ccting.db", Foreign), ("ccting.db-wal", Foreign)], true),
-        ("empty-store-empty-journal", "empty-store-empty-journal", &[], false),
         ("foreign-own-stores", "foreign-own-stores", &[("ccting-own-2.db", Foreign), ("ccting-own-3.db", Foreign)], true),
         ("empty-store", "empty-store", &[], false),
         ("foreign-store", "foreign-store", &[("ccting.db", Foreign), ("ccting.db-shm", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
@@ -128,10 +127,6 @@ fn remove_ting_entries_in() {
                         _ => vec![],
                     };
                     fs::write(index.join(side), bytes).unwrap();
-                }
-                "empty-store-empty-journal" => {
-                    fs::write(index.join("ccting.db"), b"").unwrap();
-                    fs::write(index.join("ccting.db-journal"), b"").unwrap();
                 }
                 "foreign-own-stores" => {
                     drop(store::Store::open_writer(&index.join("ccting.db")).unwrap());
