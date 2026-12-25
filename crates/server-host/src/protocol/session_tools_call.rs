@@ -92,7 +92,11 @@ impl Session {
                         .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?;
                     if answer.kind == AnswerKind::StaleLayerGuidance {
                         let root = cli_index_root.map(Path::to_owned).or_else(|| {
-                            ::server_core::anchor::select_index_root_for_call(&call.project_path, self.engine.builder.is_some())
+                            self.engine.projects.select_built_root(
+                                &call.project_path,
+                                self.engine.builder.is_some(),
+                                ::server_core::anchor::server_data_folder().as_deref(),
+                            )
                         }).unwrap_or(call.project_path);
                         if let Some(builder) = self.engine.builder.as_deref().filter(|_| asks) {
                             ask_for_queued_job(builder, &root, hold_folder);

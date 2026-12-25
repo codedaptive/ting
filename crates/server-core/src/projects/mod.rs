@@ -18,6 +18,7 @@ mod open_projects_idle_timeout;
 mod open_projects_index_built_in;
 #[cfg(test)]
 mod open_projects_index_built_in_tests;
+mod open_projects_select_built_root;
 mod open_projects_new;
 mod open_projects_next_due;
 mod open_projects_open;
@@ -154,3 +155,5 @@ mod project_opener_in_tests;
 mod project_table_tests;
 #[cfg(test)]
 mod spawn_idle_closer_tests;
+#[cfg(test)]
+mod open_projects_select_built_root_tests;

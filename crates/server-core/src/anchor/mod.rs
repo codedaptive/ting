@@ -1,6 +1,3 @@
-//! The repo anchor and the one call guard: the launch directory fixes the repository a session answers for,
-//! and every tool call names a `projectPath` inside it (spec items 4, 6 and 8).
-
 pub mod nearest_index_root;
 pub use nearest_index_root::nearest_index_root;
 pub mod nearest_index_root_in;
@@ -23,6 +20,7 @@ pub mod session_call_guard;
 pub use index_root_admission::index_root_admission;
 pub use select_index_root_for_call::select_index_root_for_call;
 pub use select_index_root_for_call_in::select_index_root_for_call_in;
+pub(crate) use select_index_root_with_git::select_index_root_with_git;
 pub use index_built_in::index_built_in;
 pub use is_inside_anchor::is_inside_anchor;
 pub use missing_project_path_text::MISSING_PROJECT_PATH_TEXT;

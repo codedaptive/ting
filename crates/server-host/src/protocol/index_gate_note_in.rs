@@ -5,7 +5,6 @@ use crate::builder::{queued_place_of, ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
 use ::store::location::REBUILD_LOCK_FILE;
 use ::server_core::anchor::index_root_admission;
-use ::server_core::anchor::select_index_root_for_call;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
@@ -33,7 +32,9 @@ pub(super) fn index_gate_note_in(
         ensure_cli_root(engine, builder, root, anchor, folder);
         return None;
     }
-    let selected = select_index_root_for_call(project_path, true);
+    let server_folder = ::server_core::anchor::server_data_folder();
+    let server_folder = server_folder.as_deref();
+    let selected = engine.projects.select_built_root(project_path, true, server_folder);
     let selected = selected.as_deref();
     if selected.is_some_and(|root| index_root_admission(anchor, root).is_some()) {
         return None;
@@ -51,7 +52,7 @@ pub(super) fn index_gate_note_in(
             return Some(note);
         }
     }
-    if select_index_root_for_call(project_path, true).is_some() {
+    if engine.projects.select_built_root(project_path, true, server_folder).is_some() {
         return None;
     }
     let guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
@@ -75,8 +76,9 @@ fn ensure_and_remember(
     building_gate: impl FnOnce(&Path, bool) -> String,
 ) -> Option<String> {
     let server_folder = ::server_core::anchor::server_data_folder();
+    let server_folder = server_folder.as_deref();
     let replacing = selected.is_some_and(|root| {
-        ::store::Store::needs_rebuild(&folder_database_path(root, folder, server_folder.as_deref()))
+        ::store::Store::needs_rebuild(&folder_database_path(root, folder, server_folder))
     });
     let git_root = match builder.ensure_in(project_path, anchor_root, folder) {
         ProjectEnsureOutcome::Building { root } => {
@@ -84,7 +86,7 @@ fn ensure_and_remember(
             if replacing || lock.as_ref().is_some_and(|lock| lock.mode == "cold-build") {
                 return Some(building_gate(&root, false));
             }
-            if select_index_root_for_call(project_path, true).is_some_and(|selected| canonical_path(&selected) == canonical_path(&root))
+            if engine.projects.select_built_root(project_path, true, server_folder).is_some_and(|selected| canonical_path(&selected) == canonical_path(&root))
                 || lock.is_some_and(|lock| lock.mode == "rebuild")
             {
                 return None;
@@ -104,6 +106,6 @@ fn ensure_and_remember(
     };
     engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner()).unbuilt_directories.remove(project_path);
     git_root
-        .filter(|_| select_index_root_for_call(project_path, true).is_none())
+        .filter(|_| engine.projects.select_built_root(project_path, true, server_folder).is_none())
         .map(|root| building_gate(&root, true))
 }
