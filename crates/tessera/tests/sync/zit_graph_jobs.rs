@@ -31,9 +31,12 @@ impl Fixture {
         let root = tree.root.join("root");
         write(&root, "root.rs", "pub fn root_marker() {}\n");
         write(&root, "sub/hidden.rs", "pub fn hidden_marker() {}\n");
+        write(&root, "skip/.gitignore", "skipped.rs\n");
+        write(&root, "skip/skipped.rs", "pub fn skipped_marker() {}\n");
         git(&root, &["init", "-q", "-b", "main"]);
         git(&root, &["config", "ccvcslib.trunk", "main"]);
         git(&root, &["add", "."]);
+        git(&root, &["add", "-f", "skip/skipped.rs"]);
         git(&root, &["commit", "-q", "-m", "root"]);
         let root_commit = git(&root, &["rev-parse", "HEAD"]);
         let zone = tree.root.join("zone");
@@ -271,6 +274,9 @@ fn zit_zone_graph_drops_a_path_a_nested_gitignore_added_by_the_move_excludes() {
         wait_layer(&driver, &f, &f.requests[n]);
     }
     wait_graph(&f.state, &f.zone_commit);
+    let root = wait_graph(&f.state, &f.root_commit);
+    let parent = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap();
+    assert!(parent.nodes_by_file("sub/hidden.rs").unwrap().iter().any(|node| node.name == "hidden_marker"));
     write(&f.zone, "sub/.gitignore", "hidden.rs\n");
     git(&f.zone, &["add", "sub/.gitignore"]);
     git(&f.zone, &["commit", "-q", "-m", "exclude hidden"]);
@@ -281,6 +287,28 @@ fn zit_zone_graph_drops_a_path_a_nested_gitignore_added_by_the_move_excludes() {
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(!has("sub/hidden.rs", "hidden_marker"));
     assert!(has("root.rs", "root_marker"));
+    assert!(has("zone.rs", "zone_marker"));
+}
+
+#[test]
+fn zit_zone_graph_leaves_out_a_changed_path_a_nested_gitignore_at_the_parent_already_excludes() {
+    let f = Fixture::new("graph-parent-nested-gitignore");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    wait_graph(&f.state, &f.zone_commit);
+    write(&f.zone, "skip/skipped.rs", "pub fn skipped_after_move() {}\n");
+    git(&f.zone, &["add", "skip/skipped.rs"]);
+    git(&f.zone, &["commit", "-q", "-m", "change excluded file"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap()).unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("skip/skipped.rs", "skipped_marker"));
+    assert!(!has("skip/skipped.rs", "skipped_after_move"));
     assert!(has("zone.rs", "zone_marker"));
 }
 
