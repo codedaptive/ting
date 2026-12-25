@@ -69,7 +69,6 @@ pub(crate) use definition_pairs::definition_pairs;
 pub(crate) use delta_opens_synthesis::delta_opens_synthesis;
 pub(crate) use heal_zero_node_rows::heal_zero_node_rows;
 pub(crate) use layer_batch_size::layer_batch_size;
-pub(crate) use pair_reindexed_nodes::pair_reindexed_nodes;
 pub(crate) use rebind_step::{RETRY_PER_MODULE_CEILING, RETRY_PER_NAME_CEILING};
 pub(crate) use resurrect_stale_resolution_edges::resurrect_stale_resolution_edges;
 pub(crate) use ::repo_state::scope_digest;

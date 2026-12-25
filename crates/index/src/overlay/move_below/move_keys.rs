@@ -1,5 +1,5 @@
 use super::{key_moves::KeyMoves, keys_through_move::keys_through_move, MoveInputs, MovedPathClasses};
-use crate::engine::pair_reindexed_nodes;
+use ::shared::pair_reindexed_nodes;
 use std::collections::{BTreeSet, HashMap};
 use store::EdgeKey;
 

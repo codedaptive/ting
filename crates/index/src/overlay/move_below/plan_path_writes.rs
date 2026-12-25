@@ -1,5 +1,5 @@
 use super::path_writes::PathWrites;
-use crate::engine::pair_reindexed_nodes;
+use ::shared::pair_reindexed_nodes;
 use shared::Node;
 use std::collections::BTreeSet;
 use store::layer_file::{HeldPath, NodePair};
