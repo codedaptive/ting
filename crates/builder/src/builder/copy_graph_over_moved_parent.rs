@@ -15,7 +15,7 @@ use ::index::IndexOptions;
 use ::repo_state::{commit_files, Revision, Vcs};
 use ::store::location::remove_database_files;
 use ::store::registry::{GraphRecord, RegistryState};
-use ::store::{LayeredStore, Store, StoreError};
+use ::store::{LayeredStore, Store, StoreBatch, StoreError};
 use ::watch_sync::{classify_store_error, WatchSyncError};
 
 #[allow(clippy::too_many_arguments)]
@@ -56,7 +56,10 @@ pub(super) fn copy_graph_over_moved_parent(
     let below_now = open_graph_chain(state_dir, registry, parent_now).map_err(store_error)?;
     let in_scope = graph_scope_paths(vcs, dir, tree)?;
     snapshot_graph_source(state_dir, registry, source, preparing).map_err(store_error)?;
-    let store = LayeredStore::open(preparing, below_now.clone()).map_err(store_error)?.into_store();
+    let layer = LayeredStore::open(preparing, below_now.clone()).map_err(store_error)?;
+    let revision = below_now.content_revision().map_err(store_error)?;
+    layer.write_batch_pinned(&StoreBatch::default(), revision).map_err(store_error)?;
+    let store = layer.into_store();
     let graph_move = GraphMove {
         below_then: below_then.as_ref(),
         below_now: below_now.as_ref(),
