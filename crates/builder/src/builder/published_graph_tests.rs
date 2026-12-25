@@ -3,18 +3,33 @@ use std::path::PathBuf;
 
 use super::published_graph::published_graph;
 use crate::GraphKey;
+use ::store::identity::{graph_identity, GraphIdentityFields};
 use ::store::registry::{GraphRecord, RegistryState, StoreState};
 
-fn graph(graph_id: i64, commit: &str, parent: Option<&str>, scope: &str, state: StoreState) -> GraphRecord {
+const REPO: &str = "/repo/.git";
+
+fn identity(commit: &str, parent: Option<&str>, scope: &str, outside: &str) -> String {
+    graph_identity(&GraphIdentityFields {
+        store_format: 15,
+        extraction_version: ::index::EXTRACTION_VERSION,
+        repository: REPO.into(),
+        commit: commit.into(),
+        scope_digest: scope.into(),
+        parent: parent.map(str::to_string),
+        outside_inputs_digest: outside.into(),
+    })
+}
+
+fn graph(graph_id: i64, commit: &str, parent: Option<&str>, scope: &str, outside: &str, state: StoreState) -> GraphRecord {
     GraphRecord {
         graph_id,
-        identity: Some(format!("identity-{graph_id}")),
-        repository: "/repo/.git".into(),
+        identity: Some(identity(commit, parent, scope, outside)),
+        repository: REPO.into(),
         commit: commit.into(),
         parent: parent.map(str::to_string),
         scope_digest: scope.into(),
-        file: PathBuf::from(format!("/state/graphs/identity-{graph_id}.db")),
-        search_index_file: PathBuf::from(format!("/state/graphs/identity-{graph_id}.search.db")),
+        file: PathBuf::from(format!("/state/graphs/{graph_id}.db")),
+        search_index_file: PathBuf::from(format!("/state/graphs/{graph_id}.search.db")),
         state,
         branches: vec!["main".into()],
         last_used_at: None,
@@ -27,26 +42,25 @@ fn registry(graphs: Vec<GraphRecord>) -> RegistryState {
 }
 
 #[test]
-fn published_graph_answers_the_published_record_of_the_key() {
-    let key = GraphKey {
-        repository: "/repo/.git".into(),
-        commit: "c1".into(),
-        parent: Some("p".into()),
-        scope_digest: "s".into(),
-    };
+fn published_graph_answers_the_published_record_of_the_key_and_outside_inputs() {
+    let key = GraphKey { repository: REPO.into(), commit: "c1".into(), parent: Some("p".into()), scope_digest: "s".into() };
+    let mut unnamed = graph(1, "c1", Some("p"), "s", "o", StoreState::Published);
+    unnamed.identity = None;
     #[rustfmt::skip]
-    let rows: [(&str, Vec<GraphRecord>, Option<i64>); 7] = [
-        ("published with the key", vec![graph(1, "c1", Some("p"), "s", StoreState::Published)], Some(1)),
-        ("preparing with the key", vec![graph(1, "c1", Some("p"), "s", StoreState::Preparing)], None),
-        ("publishing with the key", vec![graph(1, "c1", Some("p"), "s", StoreState::Publishing)], None),
-        ("published over another parent", vec![graph(1, "c1", Some("q"), "s", StoreState::Published)], None),
-        ("published as a root", vec![graph(1, "c1", None, "s", StoreState::Published)], None),
-        ("published under another scope", vec![graph(1, "c1", Some("p"), "t", StoreState::Published)], None),
-        ("published at another commit, and the key's published after it",
-            vec![graph(1, "c0", Some("p"), "s", StoreState::Published), graph(2, "c1", Some("p"), "s", StoreState::Published)], Some(2)),
+    let rows: [(&str, Vec<GraphRecord>, Option<i64>); 9] = [
+        ("published with the key and the outside inputs", vec![graph(1, "c1", Some("p"), "s", "o", StoreState::Published)], Some(1)),
+        ("published with the key under other outside inputs", vec![graph(1, "c1", Some("p"), "s", "x", StoreState::Published)], None),
+        ("published with the key and no identity", vec![unnamed], None),
+        ("preparing with the key", vec![graph(1, "c1", Some("p"), "s", "o", StoreState::Preparing)], None),
+        ("publishing with the key", vec![graph(1, "c1", Some("p"), "s", "o", StoreState::Publishing)], None),
+        ("published over another parent", vec![graph(1, "c1", Some("q"), "s", "o", StoreState::Published)], None),
+        ("published as a root", vec![graph(1, "c1", None, "s", "o", StoreState::Published)], None),
+        ("published under another scope", vec![graph(1, "c1", Some("p"), "t", "o", StoreState::Published)], None),
+        ("published under other outside inputs, and then under these",
+            vec![graph(1, "c1", Some("p"), "s", "x", StoreState::Published), graph(2, "c1", Some("p"), "s", "o", StoreState::Published)], Some(2)),
     ];
     for (row, graphs, expected) in rows {
         let state = registry(graphs);
-        assert_eq!(published_graph(&state, &key).map(|graph| graph.graph_id), expected, "{row}");
+        assert_eq!(published_graph(&state, &key, "o").map(|graph| graph.graph_id), expected, "{row}");
     }
 }

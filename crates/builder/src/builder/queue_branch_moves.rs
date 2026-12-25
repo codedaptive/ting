@@ -6,7 +6,7 @@ use super::published_graph::published_graph;
 use super::root_from_nothing::root_from_nothing;
 use super::service_shared::ServiceShared;
 use crate::GraphTarget;
-use ::repo_state::{commit_scope_digest, git_common_dir, Revision, Vcs};
+use ::repo_state::{commit_scope_digest, git_common_dir, outside_inputs_digest, Revision, Vcs};
 
 pub(super) fn queue_branch_moves(shared: &ServiceShared, folder: &Path, vcs: &dyn Vcs) {
     let Some(repository) = git_common_dir(vcs, folder).map(|dir| dir.to_string_lossy().into_owned()) else {
@@ -29,6 +29,7 @@ pub(super) fn queue_branch_moves(shared: &ServiceShared, folder: &Path, vcs: &dy
         .into_iter()
         .map(|tip| (repository.clone(), tip))
         .collect();
+    let outside = outside_inputs_digest(vcs, read_through);
     let targets: Vec<(GraphTarget, bool)> = branch_move_targets(&registry, &tips)
         .into_iter()
         .map(|(newest, commit)| GraphTarget {
@@ -39,7 +40,7 @@ pub(super) fn queue_branch_moves(shared: &ServiceShared, folder: &Path, vcs: &dy
             commit,
             parent: newest.parent.clone(),
         })
-        .filter(|target| published_graph(&registry, &target.key()).is_none())
+        .filter(|target| published_graph(&registry, &target.key(), &outside).is_none())
         .map(|target| {
             let from_nothing = root_from_nothing(&registry, &target);
             (target, from_nothing)

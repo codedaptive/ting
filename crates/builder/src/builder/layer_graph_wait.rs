@@ -3,7 +3,7 @@ use std::path::Path;
 use super::graph_need::GraphNeed;
 use super::layer_graph_need::layer_graph_need;
 use super::service_shared::ServiceShared;
-use ::repo_state::{choose_required_chain, commit_scope_digest, git_common_dir, RequiredChain, Vcs};
+use ::repo_state::{choose_required_chain, commit_scope_digest, git_common_dir, outside_inputs_digest, RequiredChain, Vcs};
 
 pub(super) fn layer_graph_wait(shared: &ServiceShared, vcs: &dyn Vcs, folder: &Path) -> GraphNeed {
     let Ok(RequiredChain::Layers { steps, .. }) = choose_required_chain(vcs, folder, None) else {
@@ -24,7 +24,10 @@ pub(super) fn layer_graph_wait(shared: &ServiceShared, vcs: &dyn Vcs, folder: &P
         return GraphNeed::Ready;
     };
     match shared.registry.read() {
-        Ok(state) => layer_graph_need(&state, &repository, &repository, &steps),
+        Ok(state) => {
+            let outside = outside_inputs_digest(vcs, read_through);
+            layer_graph_need(&state, &repository, &repository, &outside, &steps)
+        }
         Err(error) => {
             shared.log(&format!("could not read the graph registry for {}: {error}", folder.display()));
             GraphNeed::Ready

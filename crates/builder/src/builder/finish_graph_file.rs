@@ -5,7 +5,6 @@ use std::time::Duration;
 use super::build_graph_file::build_graph_file;
 use super::graph_identity_fields_of::graph_identity_fields_of;
 use super::job_time_left::job_time_left;
-use super::no_outside_inputs_digest::NO_OUTSIDE_INPUTS_DIGEST;
 use super::service_shared::ServiceShared;
 use crate::GraphTarget;
 use ::index::{now_ms, IndexOptions, INDEXED_AT_COMMIT_KEY, MAX_SOURCE_FILE_SIZE_BYTES};
@@ -25,6 +24,7 @@ pub(super) fn finish_graph_file(
     registry: &RegistryState,
     preparing: &Path,
     tree: &Path,
+    outside_inputs_digest: &str,
     cancel: Option<&AtomicBool>,
     deadline_ms: Option<u64>,
 ) -> Result<(Store, String), WatchSyncError> {
@@ -36,7 +36,7 @@ pub(super) fn finish_graph_file(
         std::fs::create_dir_all(folder)
             .map_err(|e| WatchSyncError::Failed(format!("could not make {}: {e}", folder.display())))?;
     }
-    materialize_commit(vcs, Path::new(&target.dir), &Revision(target.commit.clone()), tree, MAX_SOURCE_FILE_SIZE_BYTES)
+    let files = materialize_commit(vcs, Path::new(&target.dir), &Revision(target.commit.clone()), tree, MAX_SOURCE_FILE_SIZE_BYTES)
         .map_err(|e| WatchSyncError::Failed(format!("could not read commit {}: {e}", target.commit)))?;
     if let Some(error) = stopped() {
         return Err(error);
@@ -47,11 +47,12 @@ pub(super) fn finish_graph_file(
         time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
         ..IndexOptions::default()
     };
-    let store = build_graph_file(shared, id, vcs, target, root_from_nothing, registry, preparing, tree, &options, cancel)?;
+    let store =
+        build_graph_file(shared, id, vcs, target, root_from_nothing, registry, preparing, tree, &files, &options, cancel)?;
     if let Some(error) = stopped() {
         return Err(error);
     }
-    let fields = graph_identity_fields_of(target, NO_OUTSIDE_INPUTS_DIGEST);
+    let fields = graph_identity_fields_of(&target.key(), outside_inputs_digest);
     let identity = graph_identity(&fields);
     store
         .finish_index_job_recording(

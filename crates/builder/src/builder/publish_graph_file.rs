@@ -67,10 +67,7 @@ fn seal_and_publish(
         }
         sealed => sealed.map_err(store_error)?,
     }
-    let hook = shared.graph_before_publish.lock().unwrap_or_else(|e| e.into_inner()).clone();
-    if let Some(hook) = hook {
-        hook();
-    }
+    before_publish(shared);
     let tips = branch_tips_now(vcs, Path::new(&target.dir), &branches);
     match shared.registry.publish(&Publication::Graph { graph_id, branch_tips: tips }).map_err(store_error)? {
         PublishOutcome::Published => Ok(GraphPrepared::Published { identity: identity.into() }),
@@ -78,3 +75,14 @@ fn seal_and_publish(
         PublishOutcome::Discarded => Err(WatchSyncError::Failed(format!("graph {identity} was discarded at publication"))),
     }
 }
+
+#[cfg(any(test, feature = "test-support"))]
+fn before_publish(shared: &ServiceShared) {
+    let hook = shared.graph_before_publish.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    if let Some(hook) = hook {
+        hook();
+    }
+}
+
+#[cfg(not(any(test, feature = "test-support")))]
+fn before_publish(_: &ServiceShared) {}

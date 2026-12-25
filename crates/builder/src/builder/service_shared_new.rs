@@ -19,6 +19,7 @@ impl ServiceShared {
             gate_named: AtomicBool::new(false),
             changed: Condvar::new(),
             registry,
+            #[cfg(any(test, feature = "test-support"))]
             graph_before_publish: Mutex::new(None),
         }
     }

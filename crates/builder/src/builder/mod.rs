@@ -277,7 +277,6 @@ mod graph_preparing_tree_tests;
 mod newest_graph_source;
 #[cfg(test)]
 mod newest_graph_source_tests;
-mod no_outside_inputs_digest;
 mod open_graph_chain;
 mod open_preparing_graph;
 mod prepare_graph_job;
@@ -286,6 +285,14 @@ mod published_graph;
 #[cfg(test)]
 mod published_graph_tests;
 mod snapshot_graph_source;
+mod bring_root_to_commit;
+mod copy_graph_to_commit;
+mod graph_from_nothing;
+mod parent_graph_commit;
+mod paths_to_bring;
+#[cfg(test)]
+mod paths_to_bring_tests;
+mod sync_tree_paths;
 mod retire;
 #[cfg(test)]
 mod request_layer_build_tests;

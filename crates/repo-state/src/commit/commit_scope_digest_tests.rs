@@ -1,37 +1,23 @@
 // codechi:test zut
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use super::commit_scope_digest::commit_scope_digest;
-use crate::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use super::revision_vcs::RevisionVcs;
+use crate::Revision;
 
 const CONFIG: &str = ::source_files::PROJECT_CONFIG_FILENAME;
 const IGNORE: &str = ".gitignore";
 
 type Files = &'static [(&'static str, &'static [u8])];
 
-struct CommitFiles {
-    first: Files,
-    second: Files,
-}
-
-impl Vcs for CommitFiles {
-    fn file_bytes_at_revision(&self, _: &Path, revision: &Revision, path: &str) -> Result<Option<Vec<u8>>, VcsError> {
-        let files = if revision.0 == "c1" { self.first } else { self.second };
-        Ok(files.iter().find(|(name, _)| *name == path).map(|(_, bytes)| bytes.to_vec()))
+fn commits(first: Files, second: Files) -> RevisionVcs {
+    RevisionVcs {
+        file_bytes_at_revision: Box::new(move |revision: &Revision, path: &str| {
+            let files = if revision.0 == "c1" { first } else { second };
+            Ok(files.iter().find(|(name, _)| *name == path).map(|(_, bytes)| bytes.to_vec()))
+        }),
+        ..RevisionVcs::default()
     }
-    fn revision(&self, _: &Path) -> Result<Revision, VcsError> { Err(VcsError::Unavailable) }
-    fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> { Err(VcsError::Unavailable) }
-    fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
-    fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> { Err(VcsError::Unavailable) }
-    fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> { Err(VcsError::Unavailable) }
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
-    fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { Err(VcsError::Unavailable) }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
-    fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> { Err(VcsError::Unavailable) }
-    fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> { Err(VcsError::Unavailable) }
-    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { Err(VcsError::Unavailable) }
-    fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> { Err(VcsError::Unavailable) }
 }
 
 #[test]
@@ -48,9 +34,49 @@ fn commit_scope_digest_changes_exactly_when_a_scope_file_at_the_commit_changes()
         ("non-UTF-8 bytes that decode lossily to the same text: raw bytes are hashed", &[(IGNORE, b"\xff")], &[(IGNORE, b"\xfe")], "/repo", false),
     ];
     for (row, first, second, other_dir, equal) in rows {
-        let vcs = CommitFiles { first, second };
+        let vcs = commits(first, second);
         let before = commit_scope_digest(&vcs, Path::new("/repo"), &Revision("c1".into()));
         let after = commit_scope_digest(&vcs, Path::new(other_dir), &Revision("c2".into()));
         assert_eq!(before == after, equal, "{row}");
+    }
+}
+
+mod integration {
+    use super::*;
+    use crate::git::temp_dir;
+
+    #[test]
+    fn commit_scope_digest_moves_with_the_exclude_file_of_a_common_dir() {
+        #[rustfmt::skip]
+        let rows: [(&str, bool, &[u8], &[u8], bool); 3] = [
+            ("a common dir whose exclude file is unchanged", true, b"gen/\n", b"gen/\n", true),
+            ("a common dir whose exclude file changed", true, b"gen/\n", b"out/\n", false),
+                ("a folder that is not a common dir: its info/exclude is not read", false, b"gen/\n", b"out/\n", true),
+        ];
+        for (i, (row, common, before, after, equal)) in rows.into_iter().enumerate() {
+            let dir = temp_dir(&format!("commit-scope-common-{i}"));
+            if common {
+                std::fs::write(dir.join("HEAD"), b"ref: refs/heads/main\n").unwrap();
+                std::fs::create_dir_all(dir.join("objects")).unwrap();
+            }
+            std::fs::create_dir_all(dir.join("info")).unwrap();
+            let vcs = RevisionVcs { ignore_rule_files: Box::new(|_: &Path| Ok(vec![])), ..commits(&[], &[]) };
+            std::fs::write(dir.join("info").join("exclude"), before).unwrap();
+            let digest_before = commit_scope_digest(&vcs, &dir, &Revision("c1".into()));
+            std::fs::write(dir.join("info").join("exclude"), after).unwrap();
+            assert_eq!(commit_scope_digest(&vcs, &dir, &Revision("c1".into())) == digest_before, equal, "{row}");
+        }
+    }
+
+    #[test]
+    fn commit_scope_digest_of_a_common_dir_differs_from_one_without_its_exclude_file() {
+        let dir = temp_dir("commit-scope-common-absent");
+        std::fs::write(dir.join("HEAD"), b"ref: refs/heads/main\n").unwrap();
+        std::fs::create_dir_all(dir.join("objects")).unwrap();
+        let vcs = RevisionVcs { ignore_rule_files: Box::new(|_: &Path| Ok(vec![])), ..commits(&[], &[]) };
+        let absent = commit_scope_digest(&vcs, &dir, &Revision("c1".into()));
+        std::fs::create_dir_all(dir.join("info")).unwrap();
+        std::fs::write(dir.join("info").join("exclude"), b"gen/\n").unwrap();
+        assert_ne!(commit_scope_digest(&vcs, &dir, &Revision("c1".into())), absent);
     }
 }

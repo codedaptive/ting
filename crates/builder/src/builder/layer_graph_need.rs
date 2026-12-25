@@ -8,6 +8,7 @@ pub(super) fn layer_graph_need(
     state: &RegistryState,
     repository: &str,
     dir: &str,
+    outside_inputs_digest: &str,
     steps: &[(String, String, String)],
 ) -> GraphNeed {
     let mut parent: Option<String> = None;
@@ -18,7 +19,7 @@ pub(super) fn layer_graph_need(
             parent: parent.clone(),
             scope_digest: scope_digest.clone(),
         };
-        match published_graph(state, &key).and_then(|graph| graph.identity.clone()) {
+        match published_graph(state, &key, outside_inputs_digest).and_then(|graph| graph.identity.clone()) {
             Some(identity) => parent = Some(identity),
             None => {
                 let target = GraphTarget {

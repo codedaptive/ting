@@ -11,6 +11,7 @@ use super::publish_graph_file::publish_graph_file;
 use super::published_graph::published_graph;
 use super::service_shared::ServiceShared;
 use crate::GraphTarget;
+use ::repo_state::outside_inputs_digest;
 use ::shared::git::default_vcs;
 use ::store::registry::{JobTarget, PreparingGraph};
 use ::store::StoreError;
@@ -25,8 +26,10 @@ pub(super) fn prepare_graph_job(
     deadline_ms: Option<u64>,
 ) -> Result<GraphPrepared, WatchSyncError> {
     let store_error = |e: StoreError| classify_store_error(&e);
+    let vcs = default_vcs();
+    let outside = outside_inputs_digest(&vcs, Path::new(&target.dir));
     let registry = shared.registry.read().map_err(store_error)?;
-    if let Some(identity) = published_graph(&registry, &target.key()).and_then(|graph| graph.identity.clone()) {
+    if let Some(identity) = published_graph(&registry, &target.key(), &outside).and_then(|graph| graph.identity.clone()) {
         return Ok(GraphPrepared::AlreadyPublished { identity });
     }
     let job_target = JobTarget::Branch {
@@ -49,10 +52,10 @@ pub(super) fn prepare_graph_job(
             return Err(store_error(error));
         }
     };
-    let vcs = default_vcs();
     let tree = graph_preparing_tree(&preparing);
-    let finished =
-        finish_graph_file(shared, id, &vcs, target, root_from_nothing, &registry, &preparing, &tree, cancel, deadline_ms);
+    let finished = finish_graph_file(
+        shared, id, &vcs, target, root_from_nothing, &registry, &preparing, &tree, &outside, cancel, deadline_ms,
+    );
     remove_tree(shared, &tree);
     match finished {
         Ok((store, identity)) => publish_graph_file(shared, id, &vcs, target, graph_id, job_id, store, identity),

@@ -4,7 +4,7 @@ use crate::GraphTarget;
 use ::store::identity::GraphIdentityFields;
 
 #[test]
-fn graph_identity_fields_of_takes_the_target_without_its_branch_or_folder() {
+fn graph_identity_fields_of_takes_the_key_and_the_outside_inputs() {
     let target = |branch: &str, dir: &str, parent: Option<&str>| GraphTarget {
         repository: "/repo/.git".into(),
         dir: dir.into(),
@@ -28,6 +28,6 @@ fn graph_identity_fields_of_takes_the_target_without_its_branch_or_folder() {
         ("another branch through another folder", target("request", "/repo/request", Some("p")), "o", fields(Some("p"), "o")),
         ("other outside inputs", target("zone", "/repo", Some("p")), "x", fields(Some("p"), "x")),
     ] {
-        assert_eq!(graph_identity_fields_of(&target, outside), expected, "{row}");
+        assert_eq!(graph_identity_fields_of(&target.key(), outside), expected, "{row}");
     }
 }
