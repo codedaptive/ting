@@ -26,11 +26,6 @@
 #      changed) and EV/landed-head.txt.
 #   8. `ccting sync <base>` (EV/sync-base.txt), `ccting checkpoint <base>` (EV/checkpoint-base.txt), the daemon stopped;
 #      EV/stamps-after.txt and EV/base-meta-after.txt (the base db's project_metadata, `key|value`).
-#   9. The copy-in (server spec rule 11, first bullet), for done-9's process trace and not judged here: a detached git
-#      worktree DIR/repos/copy of the landed base, with no registration and no index; one MCP call in it
-#      (`botlink call status`, EV/copy-in-ensure.txt) makes the server copy a sibling worktree's index in; then wait
-#      (120 s) until its .ccting/<db> exists, <db> being the adapter's db-name (EV/copy-in-wait.txt on a timeout),
-#      `query f10 -j` there (EV/copy-in-query.txt), `ccting daemon --stop` (EV/stop-3.txt) and EV/copy-in-state.tsv.
 #  10. Unless --drive-only: the Rust step, harness_done_6, once through bin/rust-step.sh (`ccjin run --live
 #      tessera-parity-done-6`, a receipt under validation/jin/), logged to DIR/step.log; it judges 8 assertions,
 #      writes DIR/VERDICT-done-6.txt and prints `done-6: judged 8 assertions, <f> failed`, which rust-step.sh prints
@@ -216,16 +211,6 @@ capture "$ev/checkpoint-base.txt" ct checkpoint "$base"
 ct daemon --stop >"$ev/stop-2.txt" 2>&1
 rows "$base_db" 'select path, indexed_at, content_hash from files order by path' >"$ev/stamps-after.txt"
 rows "$base_db" 'select key, value from project_metadata order by key' >"$ev/base-meta-after.txt"
-
-# 9. The copy-in: a worktree the server has never seen gets a copy of a sibling's index on its first call.
-copy="$dir/repos/copy"
-g -C "$base" worktree add -q --detach "$copy" || fail "cannot add the copy-in worktree"
-capture "$ev/copy-in-ensure.txt" in_dir "$copy" status_call "$copy"
-wait_until 120 test -f "$copy/.ccting/$db_name" ||
-  echo "timeout after 120 s: no $copy/.ccting/$db_name" >"$ev/copy-in-wait.txt"
-capture "$ev/copy-in-query.txt" in_dir "$copy" ct query f10 -j
-ct daemon --stop >"$ev/stop-3.txt" 2>&1
-state_listing "$copy/.ccting" >"$ev/copy-in-state.tsv"
 echo "done-6: evidence in $ev"
 [ "$drive_only" = 0 ] || exit 0
 
