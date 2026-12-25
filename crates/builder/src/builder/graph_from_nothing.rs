@@ -1,8 +1,9 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use super::bring_layer_over_parent::bring_layer_over_parent;
+use super::graph_rule_files::graph_rule_files;
 use super::job_cold_reservation::JobColdReservation;
 use super::open_preparing_graph::open_preparing_graph;
 use super::parent_graph::parent_graph;
@@ -10,8 +11,7 @@ use super::service_shared::ServiceShared;
 use super::sync_tree_paths::sync_tree_paths;
 use crate::GraphTarget;
 use ::index::{index_repo, ColdReservations, IndexOptions, NoSearchSink, COLD_BUILD_FILES_PER_BATCH};
-use super::graph_rule_files::graph_rule_files;
-use ::repo_state::{tree_scope, ScopeVerdict, Vcs};
+use ::repo_state::{scope_paths, Vcs};
 use ::store::registry::RegistryState;
 use ::store::Store;
 use ::watch_sync::{classify_store_error, WatchSyncError};
@@ -39,8 +39,10 @@ pub(super) fn graph_from_nothing(
         }
         None => {
             build_root_graph(shared, id, &store, tree, options, cancel)?;
-            let excluded = excluded_by_repository_rules(vcs, Path::new(&target.dir), tree, files, options)?;
-            sync_tree_paths(vcs, Path::new(&target.dir), &store, tree, &excluded, options, cancel)?;
+            let in_scope = scope_paths(&graph_rule_files(vcs, Path::new(&target.dir))?, tree);
+            let indexed = store.file_paths().map_err(|e| classify_store_error(&e))?;
+            let excluded = indexed.into_iter().filter(|path| !in_scope.contains(path)).collect();
+            sync_tree_paths(&store, tree, &excluded, &in_scope, options, cancel)?;
         }
     }
     Ok(store)
@@ -67,19 +69,4 @@ fn build_root_graph(
         return Err(WatchSyncError::Failed(format!("the root graph build of {} did not finish", tree.display())));
     }
     Ok(())
-}
-
-fn excluded_by_repository_rules(
-    vcs: &dyn Vcs,
-    dir: &Path,
-    tree: &Path,
-    files: &BTreeMap<String, String>,
-    options: &IndexOptions,
-) -> Result<BTreeSet<String>, WatchSyncError> {
-    let rules = graph_rule_files(vcs, dir)?;
-    let scan = options.scan.clone().unwrap_or_default();
-    let with_rules = tree_scope(&rules, tree, &scan);
-    let tree_only = tree_scope(&[], tree, &scan);
-    let ignored = |scope, path: &str| ScopeVerdict::of(path, tree, Some(&scan.overrides), scope) == ScopeVerdict::Ignored;
-    Ok(files.keys().filter(|path| ignored(&with_rules, path.as_str()) && !ignored(&tree_only, path.as_str())).cloned().collect())
 }

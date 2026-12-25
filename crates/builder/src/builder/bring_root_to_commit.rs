@@ -2,9 +2,10 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
+use super::graph_rule_files::graph_rule_files;
 use super::sync_tree_paths::sync_tree_paths;
 use ::index::IndexOptions;
-use ::repo_state::{ChangeKind, Revision, Vcs};
+use ::repo_state::{scope_paths, ChangeKind, Revision, Vcs};
 use ::store::Store;
 use ::watch_sync::WatchSyncError;
 
@@ -29,6 +30,7 @@ pub(super) fn bring_root_to_commit(
             _ => vec![change.path],
         })
         .collect();
-    sync_tree_paths(vcs, dir, store, tree, &paths, options, cancel)?;
+    let in_scope = scope_paths(&graph_rule_files(vcs, dir)?, tree);
+    sync_tree_paths(store, tree, &paths, &in_scope, options, cancel)?;
     Ok(true)
 }

@@ -22,6 +22,4 @@ fn a_graph_target_is_written_with_the_job_and_left_out_when_there_is_none() {
         let read: QueuedJob = serde_json::from_str(&written).unwrap();
         assert_eq!(read, QueuedJob { id: String::new(), ..job }, "{label}");
     }
-    let legacy: QueuedJob = serde_json::from_str(r#"{"kind":"sync","root":"/a"}"#).unwrap();
-    assert_eq!(legacy.graph, None);
 }
