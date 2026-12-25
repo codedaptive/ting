@@ -17,7 +17,6 @@ mod integration {
     #[test]
     fn none_metadata_survives_the_builder_reply_without_tracking_a_root() {
         for wire in [
-            serde_json::json!({"kind": "none", "worktree": "/x/w"}),
             serde_json::json!({"kind": "none", "unbuilt": {"root": "/x/r"}}),
             serde_json::json!({"kind": "none", "unbuilt": {"root": "/x/r", "unsafe": "your home directory"}}),
         ] {
@@ -41,7 +40,7 @@ mod integration {
         let reply = r#"printf '{"op":"ready","pid":1}\n'; read -r line; printf '{"id":1,"ok":true,"result":{"kind":"odd"}}\n'; read -r line"#;
         let (options, logged) = script(reply);
         let client = BuilderClient::start(options);
-        assert_eq!(client.ensure("/x/r", None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
+        assert_eq!(client.ensure("/x/r", None), EnsureOutcome::NoIndex { unbuilt: None });
         assert!(logged.wait_for("ensure of /x/r failed: an unreadable answer", 1));
         assert!(client.shared.lock().held.is_empty());
     }

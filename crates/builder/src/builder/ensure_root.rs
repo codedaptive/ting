@@ -20,11 +20,11 @@ use ::store::location::database_path_in;
 pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Option<&str>) -> EnsureOutcome {
     let path = canonical_path(Path::new(project_path));
     if !path.is_dir() {
-        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
+        return EnsureOutcome::NoIndex { unbuilt: None };
     }
     let root = nearest_root(&path, folder);
     if validate_project_path_with_home(&root, shared.options.home.as_deref()).is_some() {
-        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
+        return EnsureOutcome::NoIndex { unbuilt: None };
     }
     let key = HoldKey::of(&root, folder);
     if own_layer_folder(&default_vcs(), &root) {
@@ -41,14 +41,14 @@ fn ensure_plain(shared: &ServiceShared, path: &Path, root: &Path, key: HoldKey) 
     let db = database_path_in(root, index_folder(folder).as_deref());
     let indexed = db.is_file();
     if indexed && ::store::Store::needs_rebuild(&db) {
-        return cold_build_root(shared, root, key, false, false);
+        return cold_build_root(shared, root, key, false, false, true);
     }
     let abandoned = |root: &Path| is_abandoned_index(root, &|p| is_rebuild_in_progress_in(p, folder), folder);
     if (shared.options.env)("CCTING_NO_AUTO_SEED").as_deref() == Some("1") {
         return if indexed && !abandoned(root) {
             hold_indexed(shared, root, key)
         } else {
-            EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
+            EnsureOutcome::NoIndex { unbuilt: None }
         };
     }
     if shared.lock().building.contains(&key) {
@@ -78,12 +78,12 @@ fn ensure_unindexed(shared: &ServiceShared, root: &Path, key: HoldKey) -> Ensure
     if database_path_in(root, index_folder(folder).as_deref()).parent().is_some_and(Path::is_dir) {
         shared.lock().failed_builds.remove(&key);
     }
-    cold_build_root(shared, root, key, false, false)
+    cold_build_root(shared, root, key, false, false, true)
 }
 
 fn ensure_abandoned(shared: &ServiceShared, path: &Path, root: &Path, key: HoldKey) -> EnsureOutcome {
     if git_worktree_root(&default_vcs(), path).is_some_and(|worktree| root_key(&worktree) == key.root) {
-        return cold_build_root(shared, root, key, true, false);
+        return cold_build_root(shared, root, key, true, false, true);
     }
-    EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
+    EnsureOutcome::NoIndex { unbuilt: None }
 }

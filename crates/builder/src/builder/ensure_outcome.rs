@@ -10,8 +10,6 @@ pub enum EnsureOutcome {
     #[serde(rename = "none")]
     NoIndex {
         #[serde(skip_serializing_if = "Option::is_none")]
-        worktree: Option<String>,
-        #[serde(skip_serializing_if = "Option::is_none")]
         unbuilt: Option<UnbuiltDirectory>,
     },
 }

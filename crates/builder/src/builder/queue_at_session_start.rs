@@ -56,7 +56,7 @@ fn queue_plain_build(shared: &ServiceShared, root: &Path, key: HoldKey) -> Sessi
             return Nothing;
         }
     }
-    match cold_build_root(shared, root, key, abandoned, false) {
+    match cold_build_root(shared, root, key, abandoned, false, false) {
         EnsureOutcome::Building { root } => ColdBuild { root },
         EnsureOutcome::Ready { .. } | EnsureOutcome::NoIndex { .. } => Nothing,
     }

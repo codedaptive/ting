@@ -59,7 +59,7 @@ fn leave_building(shared: &ServiceShared, key: &HoldKey) {
 
 fn cold_build_dropped_root(shared: &ServiceShared, root: &Path, key: HoldKey, no_seed: bool) -> EnsureOutcome {
     if no_seed {
-        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
+        return EnsureOutcome::NoIndex { unbuilt: None };
     }
-    cold_build_root(shared, root, key, false, true)
+    cold_build_root(shared, root, key, false, true, false)
 }

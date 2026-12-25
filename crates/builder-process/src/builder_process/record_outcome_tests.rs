@@ -70,7 +70,6 @@ fn none_metadata_does_not_change_held_or_building_roots() {
     let held = state.held.clone();
     let building = state.building.clone();
     let outcome = EnsureOutcome::NoIndex {
-        worktree: Some("/worktree".into()),
         unbuilt: Some(UnbuiltDirectory { root: "/directory".into(), unsafe_reason: Some("your home directory".into()) }),
     };
     record_outcome(&mut state, &outcome, ask("/directory/sub", Some("/directory")));
@@ -81,7 +80,7 @@ fn none_metadata_does_not_change_held_or_building_roots() {
 #[test]
 fn none_and_a_stopping_client_record_nothing() {
     let mut state = state();
-    record_outcome(&mut state, &EnsureOutcome::NoIndex { worktree: None, unbuilt: None }, ask("/x/r", None));
+    record_outcome(&mut state, &EnsureOutcome::NoIndex { unbuilt: None }, ask("/x/r", None));
     state.stopping = true;
     record_outcome(&mut state, &EnsureOutcome::Ready { root: "/x/r".into() }, ask("/x/r", None));
     assert!(state.held.is_empty() && state.building.is_empty());
