@@ -65,3 +65,19 @@ fn zit_index_built_in_is_true_for_a_published_own_layer() {
     layered(&stack.path, Some(&state.path));
     assert!(::server_core::anchor::index_built_in(Some(&state.path), &stack.path, None));
 }
+
+#[test]
+fn zit_open_project_over_chain_reads_the_trunk_from_the_root_graph_and_the_branch_from_the_own_layer() {
+    let stack = TempDir::new("project-chain-root-graph");
+    let state = TempDir::new("project-chain-root-graph-state");
+    layered(&stack.path, Some(&state.path));
+    let handle = open_project_over_chain(&state.path, &stack.path, None).unwrap();
+    with_indexed_project(handle.as_ref(), |project| {
+        assert!(project.has_base());
+        for name in ["base", "child"] {
+            let hits = project.search_nodes(name, &[], 10).unwrap();
+            assert!(hits.iter().any(|hit| hit.node.name == name), "{name}: {:?}",
+                hits.iter().map(|hit| &hit.node.name).collect::<Vec<_>>());
+        }
+    }).unwrap();
+}
