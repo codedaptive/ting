@@ -1,0 +1,73 @@
+use std::io::ErrorKind;
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+
+use super::discard_graph::discard_graph;
+use super::end_graph_job::end_graph_job;
+use super::finish_graph_file::finish_graph_file;
+use super::graph_prepared::GraphPrepared;
+use super::graph_preparing_tree::graph_preparing_tree;
+use super::publish_graph_file::publish_graph_file;
+use super::published_graph::published_graph;
+use super::service_shared::ServiceShared;
+use crate::GraphTarget;
+use ::shared::git::default_vcs;
+use ::store::registry::{JobTarget, PreparingGraph};
+use ::store::StoreError;
+use ::watch_sync::{classify_store_error, WatchSyncError};
+
+pub(super) fn prepare_graph_job(
+    shared: &ServiceShared,
+    id: &str,
+    target: &GraphTarget,
+    root_from_nothing: bool,
+    cancel: Option<&AtomicBool>,
+    deadline_ms: Option<u64>,
+) -> Result<GraphPrepared, WatchSyncError> {
+    let store_error = |e: StoreError| classify_store_error(&e);
+    let registry = shared.registry.read().map_err(store_error)?;
+    if let Some(identity) = published_graph(&registry, &target.key()).and_then(|graph| graph.identity.clone()) {
+        return Ok(GraphPrepared::AlreadyPublished { identity });
+    }
+    let job_target = JobTarget::Branch {
+        repository: target.repository.clone(),
+        branch: target.branch.clone(),
+        commit: target.commit.clone(),
+    };
+    let job_id = shared.registry.queue_job(&job_target, target.parent.as_slice()).map_err(store_error)?;
+    let preparing = PreparingGraph {
+        repository: target.repository.clone(),
+        branch: target.branch.clone(),
+        commit: target.commit.clone(),
+        parent: target.parent.clone(),
+        scope_digest: target.scope_digest.clone(),
+    };
+    let (graph_id, preparing) = match shared.registry.prepare_graph(&preparing) {
+        Ok(prepared) => prepared,
+        Err(error) => {
+            end_graph_job(shared, job_id);
+            return Err(store_error(error));
+        }
+    };
+    let vcs = default_vcs();
+    let tree = graph_preparing_tree(&preparing);
+    let finished =
+        finish_graph_file(shared, id, &vcs, target, root_from_nothing, &registry, &preparing, &tree, cancel, deadline_ms);
+    remove_tree(shared, &tree);
+    match finished {
+        Ok((store, identity)) => publish_graph_file(shared, id, &vcs, target, graph_id, job_id, store, identity),
+        Err(error) => {
+            discard_graph(shared, graph_id, job_id);
+            Err(error)
+        }
+    }
+}
+
+fn remove_tree(shared: &ServiceShared, tree: &Path) {
+    match std::fs::remove_dir_all(tree) {
+        Err(error) if error.kind() != ErrorKind::NotFound => {
+            shared.log(&format!("could not remove {}: {error}", tree.display()));
+        }
+        _ => {}
+    }
+}

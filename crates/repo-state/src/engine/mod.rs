@@ -82,6 +82,7 @@ use read_settled_scope::read_settled_scope;
 pub use root_prefix::root_prefix;
 use route_pending_counts::route_pending_counts;
 pub use scope_digest::scope_digest;
+pub(crate) use scope_digest::scope_digest_reading;
 pub use scope_digest_key::SCOPE_DIGEST_KEY;
 pub use scope_verdict::ScopeVerdict;
 pub use set_default_measurement_timeout::set_default_measurement_timeout;
