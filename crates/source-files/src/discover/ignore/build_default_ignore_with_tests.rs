@@ -1,68 +1,59 @@
-// codechi:test zit
-use std::fs;
-use std::path::{Path, PathBuf};
+// codechi:test zut
+use std::path::Path;
 
 use crate::discover::build_default_ignore_with;
-use ccvcslib::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use crate::test_support::NamesRuleFile;
+use shared::test_support::{FileSourceFixture, MemoryFileSource};
 
-/// A `Vcs` that knows no repository but names one rule file for every folder.
-struct NamesRuleFile(PathBuf);
-
-impl Vcs for NamesRuleFile {
-    fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
-        Ok(vec![self.0.clone()])
-    }
-    fn revision(&self, _: &Path) -> Result<Revision, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-    fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> {
-        Err(VcsError::Unavailable)
-    }
+fn tree(root: &Path, files: &[(&str, &[u8])]) -> MemoryFileSource {
+    let fixture = FileSourceFixture {
+        files: files.iter().map(|(name, bytes)| (name.to_string(), bytes.to_vec())).collect(),
+        links: vec![],
+        dirs: vec![],
+        others: vec![],
+        unnamed: vec![],
+        unnamed_links: vec![],
+    };
+    MemoryFileSource::from_fixture(root, &fixture, None, false)
 }
 
-mod integration {
-    use super::*;
-
-    #[test]
-    #[ignore = "real temp dir"]
-    fn build_default_ignore_with_asks_the_vcs_it_is_given() {
-        let base = std::env::temp_dir().join(format!("tessera-default-ignore-with-{}", std::process::id()));
-        fs::create_dir_all(&base).unwrap();
-        fs::write(base.join("rules"), "built/\n").unwrap();
-        let ig = build_default_ignore_with(&NamesRuleFile(base.join("rules")), &crate::DiskFileSource, &base.join("absent"));
-        fs::remove_dir_all(&base).unwrap();
-        for (path, ignored) in [("built/x.ts", true), ("src/a.ts", false)] {
-            assert_eq!(ig.ignores(path), ignored, "{path}");
+#[test]
+fn build_default_ignore_with_reads_the_root_cctingignore() {
+    let root = Path::new("/nonexistent-tessera-cctingignore/root");
+    let rows = [
+        (
+            "a .cctingignore file",
+            tree(root, &[(".cctingignore", b"generated/\n*.gen.ts\n")]),
+            vec![("generated/a.ts", true, true), ("src/a.gen.ts", true, true), ("src/a.ts", false, false)],
+        ),
+        (
+            "after git's exclude file",
+            tree(root, &[("exclude", b"built/\n"), (".cctingignore", b"!built/\n")]),
+            vec![("built/x.ts", false, false)],
+        ),
+        (
+            "after the root .gitignore",
+            tree(root, &[(".gitignore", b"a.ts\n"), (".cctingignore", b"!a.ts\n")]),
+            vec![("a.ts", false, false)],
+        ),
+        ("no .cctingignore", tree(root, &[]), vec![("generated/a.ts", false, false)]),
+        (
+            "a .cctingignore with a NUL byte",
+            tree(root, &[(".cctingignore", b"generated/\n\0")]),
+            vec![("generated/a.ts", false, false)],
+        ),
+        (
+            "a .cctingignore not UTF-8",
+            tree(root, &[(".cctingignore", b"generated/\n\xff")]),
+            vec![("generated/a.ts", false, false)],
+        ),
+    ];
+    for (label, files, probes) in rows {
+        let ig = build_default_ignore_with(&NamesRuleFile(root.join("exclude")), &files, root);
+        let project = ig.project_rules.as_ref().expect("project rules");
+        for (path, ignored, in_project) in probes {
+            assert_eq!(ig.ignores(path), ignored, "{label}: {path}");
+            assert_eq!(project.ignores(path), in_project, "{label}: {path} in the project rules");
         }
     }
 }

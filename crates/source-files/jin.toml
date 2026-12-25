@@ -16,6 +16,6 @@ level  = "zone"
 
 [[check]]
 id     = "source-files-zone"
-run    = "cargo test --manifest-path Cargo.toml --test would_index --test ignored_tally --test index_folder_skip --test scope_file_fifo --test add_include_ignored_patterns --test scan_directory_with -- --skip unit::"
+run    = "cargo test --manifest-path Cargo.toml --test would_index --test ignored_tally --test index_folder_skip --test scope_file_fifo --test add_include_ignored_patterns --test scan_directory_with --test cctingignore -- --skip unit::"
 covers = "package"
 level  = "zone"
