@@ -49,6 +49,8 @@ mod sweep_step;
 mod sync_framework_names;
 mod sync_paths;
 mod sync_paths_counted;
+mod sync_paths_judged;
+mod sync_paths_judged_counted;
 mod sync_plan;
 mod sync_repo;
 mod sync_repo_counted;
@@ -74,6 +76,7 @@ pub(crate) use ::repo_state::scope_digest;
 pub use ::repo_state::ScopeVerdict;
 pub use sync_paths::sync_paths;
 pub(crate) use sync_paths_counted::sync_paths_counted;
+pub use sync_paths_judged::sync_paths_judged;
 pub use sync_repo::sync_repo;
 pub use sync_result::SyncResult;
 #[cfg(test)]
