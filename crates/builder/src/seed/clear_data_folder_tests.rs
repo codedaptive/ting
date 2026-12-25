@@ -40,6 +40,37 @@ mod integration {
 
     #[cfg(unix)]
     #[test]
+    fn clear_data_folder_keeps_an_unclassifiable_store_and_its_files() {
+        use std::os::unix::fs::PermissionsExt;
+        use std::path::PathBuf;
+
+        struct RestorePermissions(PathBuf, fs::Permissions);
+        impl Drop for RestorePermissions {
+            fn drop(&mut self) {
+                let _ = fs::set_permissions(&self.0, self.1.clone());
+            }
+        }
+
+        let root = temp_dir("clear-data-unclassifiable");
+        let db = root.join("ccting.db");
+        for (name, content) in [("ccting.db", "store"), ("ccting.db-wal", "wal"), ("db.key", "key")] {
+            fs::write(root.join(name), content).unwrap();
+        }
+        let restore = RestorePermissions(db.clone(), fs::metadata(&db).unwrap().permissions());
+        fs::set_permissions(&db, fs::Permissions::from_mode(0o000)).unwrap();
+        if fs::File::open(&db).is_ok() {
+            drop(restore);
+            return;
+        }
+        let _ = clear_data_folder(&root);
+        drop(restore);
+        for (name, content) in [("ccting.db", "store"), ("ccting.db-wal", "wal"), ("db.key", "key")] {
+            assert_eq!(fs::read_to_string(root.join(name)).unwrap(), content, "{name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn clear_data_folder_preserves_named_directories_and_unlinks_links() {
         use std::os::unix::fs::symlink;
         let root = temp_dir("clear-data-link");

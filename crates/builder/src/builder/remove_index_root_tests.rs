@@ -5,6 +5,7 @@ mod integration {
     use super::super::hold_result::HoldResult;
     use super::super::hold_root::hold_root;
     use super::super::remove_index_root::remove_index_root;
+    use super::super::store_use::StoreUse;
     use ::store::location::database_path;
     use ::watch_sync::WatchSyncError;
     use std::collections::BTreeMap;
@@ -38,7 +39,7 @@ mod integration {
         let key = root.to_string_lossy().into_owned();
         assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
         caught_up(&service.shared, &key, None);
-        let held = service.shared.lock().holds[&default_key(&key)].store.as_ref().unwrap().clone();
+        let held = StoreUse::take(&service.shared, &default_key(&key), "a sibling's seed read").unwrap();
         let db = database_path(&root);
         let folder = db.parent().unwrap();
         assert!(folder.join("writer.pid").exists());
@@ -46,7 +47,7 @@ mod integration {
         match remove_index_root(&service.shared, &key, None) {
             Err(WatchSyncError::LockUnavailable(message)) => {
                 assert!(message.contains(&format!("PID {}", std::process::id())));
-                assert!(message.contains("removed nothing"));
+                assert!(message.contains("a sibling's seed read"));
             }
             other => panic!("unexpected result: {other:?}"),
         }

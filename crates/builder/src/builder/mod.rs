@@ -721,6 +721,8 @@ mod kept_index_reason_from_tests;
 #[cfg(test)]
 mod remove_index_root_tests;
 #[cfg(test)]
+mod store_use_tests;
+#[cfg(test)]
 mod release_root_tests;
 #[cfg(test)]
 mod root_key_tests;
