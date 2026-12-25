@@ -5,6 +5,7 @@ use ::shared::stop_requested;
 
 use super::apply_sparse_rule::apply_sparse_rule;
 use super::disk_content_hash::disk_content_hash;
+use super::finish_layer::finish_layer;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::layer_finish_due::layer_finish_due;
@@ -27,7 +28,7 @@ use crate::{
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{Revision, Vcs};
 use ::source_files::build_scope_ignore;
-use ::store::{Store, StoreBatch};
+use ::store::Store;
 use ::watcher::project_index::project_scan_config;
 use ::watcher::ChangeSet;
 
@@ -144,9 +145,7 @@ pub(super) fn catch_up_base_moved(
             (INDEXED_DIRTY_PATHS_KEY, checkpoint.as_str()),
             (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
         ];
-        handle
-            .finish_index_job_removing(&StoreBatch::default(), &metadata, &[], stamp)
-            .map_err(OverlayError::Store)?;
+        finish_layer(handle, options, &metadata, &[], stamp)?;
     } else if result.success {
         result.mark_cancelled();
     }

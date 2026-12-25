@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::branch_tips_now::branch_tips_now;
 use super::discard_graph::discard_graph;
-use super::end_graph_job::end_graph_job;
+use super::end_registry_job::end_registry_job;
 use super::graph_prepared::GraphPrepared;
 use super::service_shared::ServiceShared;
 use crate::GraphTarget;
@@ -32,7 +32,7 @@ pub(super) fn publish_graph_file(
     let published = seal_and_publish(shared, id, vcs, target, graph_id, store, &identity, &named);
     match &published {
         Err(_) => discard_graph(shared, graph_id, job_id),
-        Ok(_) => end_graph_job(shared, job_id),
+        Ok(_) => end_registry_job(shared, job_id),
     }
     published
 }

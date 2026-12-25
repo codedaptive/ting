@@ -11,6 +11,7 @@ use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
+use super::sync_own_edits::sync_own_edits;
 use crate::folder::mark_writer_ready_in;
 use crate::registry::{own_layer_folder, project_layer_of, ProjectKind};
 use crate::JobKind;
@@ -54,9 +55,10 @@ pub(super) fn sync_job(
     let layer = project_layer_of(&shared.options.state_dir, path).filter(|layer| layer.kind == ProjectKind::Overlay);
     let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
     let flag = shared.lock().cancellations.get(&job.id).cloned();
+    let own = own_layer_folder(&default_vcs(), path);
     let result = match layer {
-        _ if own_layer_folder(&default_vcs(), path) => {
-            sync_current(shared, path, folder, &store, watch_paths(job), deadline_ms, flag.as_deref())?
+        _ if own => {
+            sync_current(shared, path, folder, &store, own, watch_paths(job), deadline_ms, flag.as_deref())?
         }
         Some(layer) => {
             check_lineage(path)?;
@@ -71,7 +73,7 @@ pub(super) fn sync_job(
             match synced {
                 Some(result) => result,
                 None => sync_current(
-                    shared, path, folder, &handle, watch_paths(job), deadline_ms, flag.as_deref(),
+                    shared, path, folder, &handle, own, watch_paths(job), deadline_ms, flag.as_deref(),
                 )?,
             }
         }
@@ -155,11 +157,13 @@ fn watch_paths(job: &QueuedJob) -> Option<&[String]> {
     (job.kind == JobKind::WatchSync && !job.paths.is_empty()).then_some(job.paths.as_slice())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn sync_current(
     shared: &ServiceShared,
     path: &Path,
     folder: Option<&str>,
     handle: &Store,
+    own: bool,
     paths: Option<&[String]>,
     deadline_ms: Option<u64>,
     cancel: Option<&AtomicBool>,
@@ -172,7 +176,8 @@ fn sync_current(
         ..IndexOptions::default()
     };
     check_lineage(path)?;
-    sync_current_overlay(handle, &default_vcs(), path, paths, &options, cancel).map_err(|error| match error {
+    let sync = if own { sync_own_edits } else { sync_current_overlay };
+    sync(handle, &default_vcs(), path, paths, &options, cancel).map_err(|error| match error {
         OverlayError::Store(error) => classify_store_error(&error),
         other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),
     })

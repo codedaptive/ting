@@ -32,12 +32,12 @@ fn own_generation_record_names_the_generation_and_each_pin_nearest_first_from_de
     let zone = graph(2, "zone-id", "zone-commit", "zone-scope");
     let main = graph(1, "main-id", "main-commit", "main-scope");
     let rows = [
-        ("one pin", 1, None, vec![&main], vec![below(1, "main-id", "main-commit", "main-scope")]),
+        ("one pin", 1, None, vec![("main-id", &main)], vec![below(1, "main-id", "main-commit", "main-scope")]),
         (
             "two pins of a sparse folder",
             7,
             Some(vec!["/inside/".to_string()]),
-            vec![&zone, &main],
+            vec![("zone-id", &zone), ("main-id", &main)],
             vec![
                 below(1, "zone-id", "zone-commit", "zone-scope"),
                 below(2, "main-id", "main-commit", "main-scope"),

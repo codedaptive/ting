@@ -17,7 +17,7 @@ use ::store::schema::BASE_CONTENT_REVISION_KEY;
 use ::store::{IndexCompletion, LayeredStore, OverlayBase, Store, StoreBatch, StoreError};
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn catch_up_prepared(
+pub fn catch_up_prepared(
     live: &Store,
     prepared: &Path,
     open_base: &dyn Fn() -> Result<Box<dyn OverlayBase>, StoreError>,
@@ -33,8 +33,10 @@ pub(super) fn catch_up_prepared(
     let copy = LayeredStore::open(prepared, base).map_err(OverlayError::Store)?;
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
     let base = Revision(claim.commit.clone());
-    if let Some(result) = unreached_move(&copy, live, claim, vcs, folder, stamp)? {
-        return Ok(Some((copy.into_store(), result)));
+    if options.identity.is_none() {
+        if let Some(result) = unreached_move(&copy, live, claim, vcs, folder, stamp)? {
+            return Ok(Some((copy.into_store(), result)));
+        }
     }
     copy.write_batch_with_metadata(
         &StoreBatch::default(),
@@ -64,6 +66,6 @@ pub(super) fn catch_up_prepared(
     let handle = copy.into_store();
     let result = catch_up_base_moved(&handle, vcs, folder, &base, moved, options, progress, cancel)?;
     record_base_chain(&handle, Some(&result), &claim.chain)?;
-    record_required_chain(&handle, Some(&result), vcs, folder)?;
+    record_required_chain(&handle, Some(&result), vcs, folder, options)?;
     Ok(Some((handle, result)))
 }

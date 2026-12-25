@@ -101,7 +101,8 @@ pub(super) fn open_job(
             .map(|store| OwnGenerationOpened::Opened(store, None))
             .map_err(|e| classify_store_error(&e)),
     };
-    if overlay && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
+    let own_failed = own_layer && opened.is_err();
+    if overlay && !own_failed && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
         drop(opened);
         let_go(early);
         return stopped();

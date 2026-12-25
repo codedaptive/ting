@@ -193,7 +193,7 @@ pub fn sync_current_overlay(
                 .write_batch_with_metadata(&StoreBatch::default(), &metadata, stamp)
                 .map_err(OverlayError::Store)?;
         }
-        record_required_chain(handle, Some(&result), vcs, root)?;
+        record_required_chain(handle, Some(&result), vcs, root, options)?;
     } else if result.success {
         result.mark_cancelled();
     }

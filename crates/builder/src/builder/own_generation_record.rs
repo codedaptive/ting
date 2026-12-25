@@ -6,7 +6,7 @@ pub(super) fn own_generation_record(
     key: &OwnLayerKey,
     generation: u64,
     inputs: OwnGenerationInputs,
-    pins: &[&GraphRecord],
+    pins: &[(&str, &GraphRecord)],
 ) -> IdentityRecord {
     IdentityRecord::Own {
         generation: OwnGeneration {
@@ -17,9 +17,9 @@ pub(super) fn own_generation_record(
         inputs,
         layers_below: (1..)
             .zip(pins)
-            .map(|(depth, graph)| LayerBelow {
+            .map(|(depth, (identity, graph))| LayerBelow {
                 depth,
-                identity: graph.identity.clone().unwrap_or_default(),
+                identity: (*identity).to_owned(),
                 commit: graph.commit.clone(),
                 scope_digest: graph.scope_digest.clone(),
             })

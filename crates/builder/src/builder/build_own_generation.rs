@@ -1,21 +1,17 @@
-use std::io::ErrorKind;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
-use super::open_pinned_base::open_pinned_base;
 use super::open_pinned_chain::open_pinned_chain;
 use super::own_generation_failure::own_generation_failure;
 use super::own_generation_target::OwnGenerationTarget;
-use ::index::overlay::{catch_up_overlay, sync_current_overlay, REQUIRED_CHAIN_KEY};
+use ::index::overlay::{base_claim, catch_up_overlay, catch_up_prepared, REQUIRED_CHAIN_KEY};
 use ::index::{now_ms, IndexOptions, SyncResult};
 use ::repo_state::Vcs;
 use ::store::identity::IdentityRecord;
+use ::store::location::{remove_database_files, search_index_file_path};
 use ::store::registry::GenerationRecord;
 use ::store::{LayeredStore, Store, StoreBatch, StoreError};
 use ::watch_sync::{classify_store_error, WatchSyncError};
-
-const PREPARING_FOLDER: &str = "preparing";
-const PREPARING_FILE: &str = "generation.db";
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn build_own_generation(
@@ -28,19 +24,37 @@ pub(super) fn build_own_generation(
     file: &Path,
     options: &IndexOptions,
     cancel: Option<&AtomicBool>,
-) -> Result<SyncResult, WatchSyncError> {
-    let Some(source) = source else {
-        let options = IndexOptions { identity: Some(record.clone()), ..options.clone() };
-        let (store, synced) = bring_up(state_dir, vcs, root, target, file, &options, cancel)?;
-        store.close().map_err(|e| classify_store_error(&e))?;
-        return Ok(synced);
+) -> Result<Option<SyncResult>, WatchSyncError> {
+    let store_error = |e: StoreError| classify_store_error(&e);
+    let unfinished = || WatchSyncError::Failed(format!("the own layer build of {} did not finish", root.display()));
+    let options = IndexOptions {
+        identity: Some(record.clone()),
+        required_chain: Some(target.chain.clone()),
+        ..options.clone()
     };
-    let folder = file.with_file_name(PREPARING_FOLDER);
-    let copied = remove_folder(&folder)
-        .and_then(|()| copy_generation(state_dir, vcs, root, target, source, record, &folder, file, options, cancel));
-    let removed = remove_folder(&folder);
-    let synced = copied?;
-    removed.map(|()| synced)
+    let copied = match source {
+        Some(source) => copy_generation(state_dir, vcs, root, target, source, file, &options, cancel)?,
+        None => None,
+    };
+    let (store, synced) = match copied {
+        Some(copied) => copied,
+        None => {
+            let open_base = || open_pinned_chain(state_dir, &target.pins);
+            let (store, synced) = catch_up_overlay(file, &open_base, vcs, root, &options, &mut |_| {}, cancel)
+                .map_err(|error| own_generation_failure(root, error))?;
+            (store, synced.ok_or_else(unfinished)?)
+        }
+    };
+    if synced.cancelled {
+        leave_to_continue(&store, target, record).map_err(store_error)?;
+        store.close().map_err(store_error)?;
+        return Ok(None);
+    }
+    if !synced.success {
+        return Err(unfinished());
+    }
+    store.close().map_err(store_error)?;
+    Ok(Some(synced))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -50,60 +64,32 @@ fn copy_generation(
     root: &Path,
     target: &OwnGenerationTarget,
     source: &GenerationRecord,
-    record: &IdentityRecord,
-    folder: &Path,
     file: &Path,
     options: &IndexOptions,
     cancel: Option<&AtomicBool>,
-) -> Result<SyncResult, WatchSyncError> {
+) -> Result<Option<(Store, SyncResult)>, WatchSyncError> {
     let store_error = |e: StoreError| classify_store_error(&e);
-    let copy = folder.join(PREPARING_FILE);
+    let failed = |error| own_generation_failure(root, error);
     let branches = target.pins.iter().map(|(_, branch)| branch.clone());
     let pins: Vec<(String, String)> = source.pins.iter().rev().cloned().zip(branches).collect();
-    let chain = open_pinned_chain(state_dir, &pins).map_err(store_error)?;
-    LayeredStore::open(&source.file, chain)
-        .and_then(|current| current.snapshot_graph(&copy))
-        .map_err(store_error)?;
-    let (store, synced) = bring_up(state_dir, vcs, root, target, &copy, options, cancel)?;
-    store
-        .finish_index_job_recording(&StoreBatch::default(), &[], &[], record, now_ms())
-        .map_err(store_error)?;
-    store.snapshot_graph(file).map_err(store_error)?;
-    store.close().map_err(store_error)?;
-    Ok(synced)
-}
-
-fn bring_up(
-    state_dir: &Path,
-    vcs: &dyn Vcs,
-    root: &Path,
-    target: &OwnGenerationTarget,
-    file: &Path,
-    options: &IndexOptions,
-    cancel: Option<&AtomicBool>,
-) -> Result<(Store, SyncResult), WatchSyncError> {
-    let failed = |error| own_generation_failure(root, error);
-    let open_base = || open_pinned_base(state_dir, &target.pins);
-    let (store, synced) =
-        catch_up_overlay(file, &open_base, vcs, root, options, &mut |_| {}, cancel).map_err(failed)?;
-    let synced = match synced {
-        Some(synced) => synced,
-        None => sync_current_overlay(&store, vcs, root, None, options, cancel).map_err(failed)?,
-    };
-    if synced.cancelled || !synced.success {
-        return Err(WatchSyncError::Failed(format!("the own layer build of {} did not finish", root.display())));
-    }
-    store
-        .set_metadata(REQUIRED_CHAIN_KEY, &target.chain.to_record(), now_ms())
-        .map_err(|e| classify_store_error(&e))?;
-    Ok((store, synced))
-}
-
-fn remove_folder(folder: &Path) -> Result<(), WatchSyncError> {
-    match std::fs::remove_dir_all(folder) {
-        Err(error) if error.kind() != ErrorKind::NotFound => {
-            Err(WatchSyncError::Failed(format!("could not remove {}: {error}", folder.display())))
+    let below = open_pinned_chain(state_dir, &pins).map_err(store_error)?;
+    let current = LayeredStore::open(&source.file, below).map_err(store_error)?.into_store();
+    let open_base = || open_pinned_chain(state_dir, &target.pins);
+    let claim = base_claim(open_base().map_err(store_error)?.as_ref()).map_err(failed)?;
+    let copied = catch_up_prepared(&current, file, &open_base, &claim, vcs, root, options, &mut |_| {}, cancel)
+        .map_err(failed)?;
+    if copied.is_none() {
+        for path in [file, &search_index_file_path(file)] {
+            remove_database_files(path)
+                .map_err(|e| WatchSyncError::Failed(format!("could not remove {}: {e}", path.display())))?;
         }
-        _ => Ok(()),
     }
+    Ok(copied)
+}
+
+fn leave_to_continue(store: &Store, target: &OwnGenerationTarget, record: &IdentityRecord) -> Result<(), StoreError> {
+    let chain = target.chain.to_record();
+    let metadata = [(REQUIRED_CHAIN_KEY, chain.as_str())];
+    store.finish_index_job_recording(&StoreBatch::default(), &metadata, &[], record, now_ms())?;
+    store.begin_index_job(now_ms())
 }

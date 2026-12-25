@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use ::source_files::ScanConfig;
-use ::repo_state::Vcs;
+use ::repo_state::{RequiredChain, Vcs};
 use ::store::identity::IdentityRecord;
 use ::store::StoreError;
 
@@ -25,6 +25,7 @@ pub struct IndexOptions<'a> {
     pub cold_reservations: Option<&'a dyn ColdReservations>,
     pub time_left: Option<&'a dyn Fn() -> Duration>,
     pub identity: Option<IdentityRecord>,
+    pub required_chain: Option<RequiredChain>,
 }
 
 impl Default for IndexOptions<'_> {
@@ -46,6 +47,7 @@ impl Default for IndexOptions<'_> {
             cold_reservations: None,
             time_left: None,
             identity: None,
+            required_chain: None,
         }
     }
 }

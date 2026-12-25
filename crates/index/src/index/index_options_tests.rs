@@ -27,6 +27,7 @@ fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity(
         time_left: None,
         cold_reservations: None,
         identity: None,
+        required_chain: None,
     };
     let snapshot = IndexOptions {
         scan: Some(ScanConfig {

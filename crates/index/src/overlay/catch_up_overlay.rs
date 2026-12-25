@@ -31,7 +31,7 @@ pub fn catch_up_overlay(
         let layer = LayeredStore::create(path, base).map_err(OverlayError::Store)?;
         let (handle, result) = build_overlay(layer, claim.pin, vcs, folder, &commit, options, progress, cancel)?;
         record_base_chain(&handle, Some(&result), &claim.chain)?;
-        record_required_chain(&handle, Some(&result), vcs, folder)?;
+        record_required_chain(&handle, Some(&result), vcs, folder, options)?;
         Ok((handle, result))
     };
     if !overlay_path.is_file() {
@@ -45,7 +45,7 @@ pub fn catch_up_overlay(
             let handle = layer.into_store();
             let result = finish_overlay(&handle, vcs, folder, &commit, options, progress, cancel)?;
             record_base_chain(&handle, result.as_ref(), &claim.chain)?;
-            record_required_chain(&handle, result.as_ref(), vcs, folder)?;
+            record_required_chain(&handle, result.as_ref(), vcs, folder, options)?;
             return Ok((handle, result));
         }
         OverlayCurrency::Current if can_reuse(&layer, vcs, folder)? => {

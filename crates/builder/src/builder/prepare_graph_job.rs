@@ -3,7 +3,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use super::discard_graph::discard_graph;
-use super::end_graph_job::end_graph_job;
+use super::end_registry_job::end_registry_job;
 use super::finish_graph_file::finish_graph_file;
 use super::graph_prepared::GraphPrepared;
 use super::graph_preparing_tree::graph_preparing_tree;
@@ -48,7 +48,7 @@ pub(super) fn prepare_graph_job(
     let (graph_id, preparing) = match shared.registry.prepare_graph(&preparing) {
         Ok(prepared) => prepared,
         Err(error) => {
-            end_graph_job(shared, job_id);
+            end_registry_job(shared, job_id);
             return Err(store_error(error));
         }
     };
