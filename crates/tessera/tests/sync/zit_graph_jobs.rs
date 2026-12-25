@@ -186,6 +186,25 @@ fn zit_published_graph_carries_its_own_search_index() {
 }
 
 #[test]
+fn zit_graph_search_fill_failure_still_publishes_rows_without_search() {
+    let f = Fixture::new("graph-search-fill-failure");
+    let mut driver = Driver::start(&f, 0);
+    driver.service.on_graph_search_fill(Arc::new(|store: &Store| {
+        let mut writer = ::search::search::corpus::SearchWriter::open(store.path()).unwrap();
+        writer.rebuild(&store.nodes_by_name("root_marker").unwrap()).unwrap();
+        Err("injected search fill failure".into())
+    }));
+    driver.ensure(&f, 0);
+    let graph = wait_graph(&f.state, &f.root_commit);
+    let store = Store::open_graph_reader(&f.state, graph.identity.as_deref().unwrap(), "main").unwrap();
+    assert!(store.nodes_by_name("root_marker").unwrap().iter().any(|node| node.name == "root_marker"));
+    let search = ::search::search::corpus::SearchReader::open(&graph.file).unwrap();
+    if let Some(mut reader) = search {
+        assert!(!reader.is_current(&store).unwrap(), "an unstamped search file is never read beside the graph");
+    }
+}
+
+#[test]
 fn zit_graph_is_published_once_and_reused_by_a_second_folder() {
     let f = Fixture::new("graph-reuse");
     let mut driver = Driver::start(&f, 0);

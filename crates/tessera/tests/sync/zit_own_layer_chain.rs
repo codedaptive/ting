@@ -1,16 +1,21 @@
 // codechi:test zit
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, RecvTimeoutError, Sender};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::Arc;
 use std::time::Duration;
 
-use ::builder::{EnsureOutcome, LayerState as BuildState};
+use ::builder::{BuilderRequest, BuilderService, EnsureOutcome, LayerState as BuildState};
 use ::builder_process::BuilderClient;
 use ::search::search::corpus::SearchReader;
+use ::store::identity::RecordedIdentity;
+use ::store::layer_file::LayerFileReads;
 use ::store::location::{database_path, search_index_file_path};
 use ::store::registry::{GraphRecord, Registry, StoreState};
 use ::store::{LayerOrigin, LayerState, NodeReads, StateRead, Store};
 
-use crate::builder_process_support::{builder_log, client_options, force_kill, wait_for, BUILDER_NO_WATCH};
+use crate::builder_process_support::{builder_log, client_options, force_kill, wait_for, BUILDER_NO_WATCH, LIMIT};
+use crate::builder_service_support::{options, JobLines, EVENT_HANG_GUARD};
 use crate::support::{git, temp_tree, write, TempTree};
 use crate::test_client::TestClient;
 
@@ -230,6 +235,194 @@ fn zit_own_layer_rebuilds_when_sparse_cone_changes() {
     let nodes = view.nodes_by_file("inside/zone.rs").unwrap();
     assert!(nodes.iter().any(|node| node.name == "zonemarker"));
     assert!(!nodes.iter().any(|node| node.name == "dirtyzone"));
+}
+
+struct GenerationService {
+    service: BuilderService,
+    messages: Receiver<String>,
+    jobs: Arc<JobLines>,
+    next_id: u64,
+}
+
+impl GenerationService {
+    fn start(state: &Path) -> Self {
+        let (send, messages) = mpsc::channel();
+        let jobs = Arc::new(JobLines::default());
+        let mut opts = options(state, send, jobs.clone());
+        let watch_options = opts.watch_options.clone();
+        opts.watch_options = Arc::new(move || {
+            let mut options = watch_options();
+            options.watch.probe.env.get_or_insert_with(Default::default)
+                .insert("CCTING_NO_WATCH".into(), "1".into());
+            options
+        });
+        let service = BuilderService::start(opts).unwrap();
+        Self { service, messages, jobs, next_id: 0 }
+    }
+
+    fn request(&mut self, op: &str, fields: serde_json::Value) -> serde_json::Value {
+        self.next_id += 1;
+        let mut request = serde_json::json!({"id": self.next_id, "op": op});
+        request.as_object_mut().unwrap().extend(fields.as_object().unwrap().clone());
+        self.service.handle(serde_json::from_value::<BuilderRequest>(request).unwrap());
+        loop {
+            let reply: serde_json::Value = serde_json::from_str(&self.messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
+            if reply["id"] == self.next_id {
+                return reply;
+            }
+        }
+    }
+}
+
+impl Drop for GenerationService {
+    fn drop(&mut self) {
+        self.service.stop(LIMIT);
+    }
+}
+
+#[test]
+fn zit_own_generation_sync_after_publish_uses_the_current_generation() {
+    let chain = Chain::new(false);
+    let folder = &chain.levels[1];
+    let root = folder.to_str().unwrap();
+    let mut driver = GenerationService::start(&chain.state);
+    let first = driver.request("ensure", serde_json::json!({"projectPath": root}));
+    assert_eq!(first["ok"], true, "{first}");
+    let driver_cell = std::cell::RefCell::new(&mut driver);
+    assert!(wait_for(|| {
+        let answer = driver_cell.borrow_mut().request("ensure", serde_json::json!({"projectPath": root}));
+        answer["result"]["kind"] == "ready"
+    }));
+    drop(driver_cell);
+    let caught_up = driver.request("caughtUp", serde_json::json!({"root": root}));
+    assert_eq!(caught_up["ok"], true, "{caught_up}");
+    let held = ::builder::open_own_layer(&chain.state, folder, None).unwrap().unwrap();
+    let old_identity = held.layer_identity().unwrap().recorded.unwrap();
+    let old_record = Registry::open(&chain.state).unwrap().read().unwrap().own_layers.into_iter()
+        .find(|layer| layer.key.folder == root).unwrap();
+    let old = old_record.current_generation.unwrap();
+    let old_pins = old_record.generations.iter().find(|generation| generation.generation == old).unwrap().pins.clone();
+    write(&chain.levels[0], "inside/main.rs", "pub fn movedmainmarker() {}\n");
+    git(&chain.levels[0], &["add", "inside/main.rs"]);
+    git(&chain.levels[0], &["commit", "-q", "-m", "move main"]);
+    git(folder, &["rebase", "-q", "main"]);
+    driver.service.prepare_own_generation_beside_held(folder, None).unwrap();
+    let after = Registry::open(&chain.state).unwrap().read().unwrap().own_layers.into_iter()
+        .find(|layer| layer.key.folder == root).unwrap();
+    let current = after.current_generation.unwrap();
+    let published = after.generations.iter().find(|generation| generation.generation == current).unwrap();
+    assert_ne!(current, old);
+    assert_eq!(published.state, StoreState::Published);
+    assert_ne!(published.pins, old_pins);
+    write(folder, "inside/zone.rs", "pub fn heldsyncmarker() {}\n");
+    let sync = driver.request("sync", serde_json::json!({"root": root}));
+    assert_eq!(sync["ok"], true, "{sync}");
+    assert_eq!(sync["result"]["sync"]["success"], true, "{sync}");
+    assert_eq!(held.layer_identity().unwrap().recorded, Some(old_identity));
+    assert!(!held.nodes_by_name("heldsyncmarker").unwrap().iter().any(|node| node.name == "heldsyncmarker"));
+    let now = ::builder::open_own_layer(&chain.state, folder, None).unwrap().unwrap();
+    assert!(now.nodes_by_name("heldsyncmarker").unwrap().iter().any(|node| node.name == "heldsyncmarker"));
+}
+
+#[test]
+fn zit_stopped_own_generation_resumes_with_the_same_number() {
+    let chain = Chain::new(false);
+    let folder = &chain.levels[1];
+    let root = folder.to_str().unwrap();
+    let mut driver = GenerationService::start(&chain.state);
+    let (stopped, numbers) = mpsc::channel();
+    let once = AtomicBool::new(false);
+    driver.service.on_own_generation_build(Arc::new(move |number| {
+        if !once.swap(true, Ordering::SeqCst) {
+            stopped.send(number).unwrap();
+            true
+        } else {
+            false
+        }
+    }));
+    let first = driver.request("ensure", serde_json::json!({"projectPath": root}));
+    assert_eq!(first["result"]["kind"], "building", "{first}");
+    let number = numbers.recv_timeout(EVENT_HANG_GUARD).unwrap();
+    assert!(driver.jobs.wait_for(|lines| lines.iter().any(|line|
+        line.contains(&format!(" job end open {root} failed:")))), "{:?}", driver.jobs.all());
+    let before = Registry::open(&chain.state).unwrap().read().unwrap().own_layers.into_iter()
+        .find(|layer| layer.key.folder == root).unwrap();
+    let preparing = before.generations.iter().find(|generation| generation.generation == number).unwrap();
+    assert_eq!(preparing.state, StoreState::Preparing);
+    let pins = preparing.pins.clone();
+    let retry = driver.request("ensure", serde_json::json!({"projectPath": root}));
+    assert_eq!(retry["result"]["kind"], "building", "{retry}");
+    assert!(wait_for(|| Registry::open(&chain.state).and_then(|registry| registry.read()).is_ok_and(|registry|
+        registry.own_layers.iter().any(|layer| layer.key.folder == root && layer.current_generation == Some(number)
+            && layer.generations.iter().any(|generation| generation.generation == number && generation.state == StoreState::Published)))));
+    let after = Registry::open(&chain.state).unwrap().read().unwrap().own_layers.into_iter()
+        .find(|layer| layer.key.folder == root).unwrap();
+    let published = after.generations.iter().find(|generation| generation.generation == number).unwrap();
+    assert_eq!(published.pins, pins);
+    assert_eq!(published.file.file_name().unwrap().to_str().unwrap(), format!("ccting-own-{number}.db"));
+    assert!(published.file.is_file());
+}
+
+#[test]
+fn zit_own_generation_changes_on_branch_switch_with_equal_pins() {
+    let chain = Chain::new(false);
+    let guard = chain.client();
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    let folder = &chain.leaf;
+    let root = folder.to_str().unwrap();
+    let head = git(folder, &["rev-parse", "HEAD"]);
+    chain.ensure(client, folder, &head, false);
+    assert!(wait_for(|| matches!(client.ensure(root, None), EnsureOutcome::Ready { .. })));
+    let record = || Registry::open(&chain.state).unwrap().read().unwrap().own_layers.into_iter()
+        .find(|layer| layer.key.folder == root).unwrap();
+    let before = record();
+    let old = before.current_generation.unwrap();
+    let pins = before.generations.iter().find(|generation| generation.generation == old).unwrap().pins.clone();
+    client.release(root);
+    git(folder, &["checkout", "-q", "-b", "alternate-leaf"]);
+    git(&chain.levels[0], &["config", "branch.alternate-leaf.ccvcslibparent", "request"]);
+    client.ensure(root, None);
+    assert!(wait_for(|| record().current_generation.is_some_and(|generation| generation != old)),
+        "branch switch did not publish a new generation: {:?}", builder_log(&chain.state));
+    let after = record();
+    let new = after.current_generation.unwrap();
+    let generation = after.generations.iter().find(|generation| generation.generation == new).unwrap();
+    assert_eq!(generation.pins, pins);
+    assert_ne!(new, old);
+    assert_eq!(generation.file.file_name().unwrap().to_str().unwrap(), format!("ccting-own-{new}.db"));
+}
+
+#[test]
+fn zit_own_generation_no_row_sync_records_current_inputs_without_a_write() {
+    let chain = Chain::new(false);
+    let guard = chain.client();
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    let folder = &chain.leaf;
+    let root = folder.to_str().unwrap();
+    let head = git(folder, &["rev-parse", "HEAD"]);
+    chain.ensure(client, folder, &head, false);
+    assert!(wait_for(|| matches!(client.ensure(root, None), EnsureOutcome::Ready { .. })));
+    client.caught_up(root);
+    let before = states(&chain.state, folder, false).remove(0);
+    write(folder, ".gitignore", "ignored-by-the-test/\n");
+    git(folder, &["add", ".gitignore"]);
+    git(folder, &["commit", "-q", "-m", "scope change"]);
+    let head = git(folder, &["rev-parse", "HEAD"]);
+    let expected_scope = ::repo_state::scope_digest(&::repo_state::GitVcs::default(), folder);
+    let result = client.sync_result(root).unwrap();
+    assert!(result.success);
+    assert!(result.added.is_empty() && result.modified.is_empty() && result.removed.is_empty(), "{result:?}");
+    let after = states(&chain.state, folder, false).remove(0);
+    assert_eq!(after.writes, before.writes);
+    assert_eq!(after.completion, before.completion);
+    assert_eq!(after.recorded_revision.as_deref(), Some(head.as_str()));
+    let view = ::builder::open_own_layer(&chain.state, folder, None).unwrap().unwrap();
+    let Some(RecordedIdentity::Own { inputs, .. }) = view.layer_identity().unwrap().recorded else {
+        panic!("own generation has no identity record");
+    };
+    assert_eq!(inputs.scope_digest, expected_scope);
 }
 
 #[test]

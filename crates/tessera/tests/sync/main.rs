@@ -115,6 +115,7 @@ mod worker_child;
 mod zit_overrun_ends_only_its_worker;
 mod zit_killed_worker_releases_its_reservation;
 mod zit_fallback_only_not_indexed;
+mod zit_failed_root_requeue;
 mod zit_graph_jobs;
 mod zit_builder_process_takeover;
 mod zit_cold_reservation_released;
