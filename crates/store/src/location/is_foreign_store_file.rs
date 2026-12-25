@@ -1,11 +1,8 @@
 use std::path::Path;
 
-use super::is_foreign_store_file_with_key::is_foreign_store_file_with_key;
-use super::INSTALL_KEY_FILE;
+use super::is_foreign_store_file_in::is_foreign_store_file_in;
 
 pub fn is_foreign_store_file(db_path: &Path) -> bool {
-    match std::fs::symlink_metadata(db_path) {
-        Ok(metadata) if !metadata.is_file() && !metadata.file_type().is_symlink() => true,
-        _ => is_foreign_store_file_with_key(db_path, &db_path.with_file_name(INSTALL_KEY_FILE)),
-    }
+    std::fs::symlink_metadata(db_path).is_ok_and(|metadata| !metadata.is_file() && !metadata.is_symlink())
+        || is_foreign_store_file_in(db_path, true)
 }

@@ -45,15 +45,12 @@ mod subproject_scan_options_default;
 mod cold_shard_suffix;
 mod errors_log_file;
 mod gitignore_filename;
-mod immutable_read;
-mod immutable_read_verdict;
-mod immutable_uri;
 mod install_key_file;
 mod disk_entry_removal;
 mod entry_removal;
 mod is_foreign_db_file;
 mod is_foreign_store_file;
-mod is_foreign_store_file_with_key;
+mod is_foreign_store_file_in;
 mod kept_entry;
 mod kept_reason;
 mod lock_takeover_suffix;
@@ -61,7 +58,6 @@ mod lock_temp_suffix;
 mod plan_rebuild_entries;
 mod plan_removal;
 mod planned_entry;
-mod read_install_key_bytes;
 mod rebuild_entry_of;
 mod rebuild_folder;
 mod rebuild_lock_file;
@@ -206,8 +202,6 @@ mod schema_probe_result_tests;
 mod sidecar_path_tests;
 #[cfg(test)]
 mod subproject_scan_options_default_tests;
-#[cfg(test)]
-mod immutable_uri_tests;
 #[cfg(test)]
 mod lock_temp_suffix_tests;
 #[cfg(test)]
