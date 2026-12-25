@@ -64,6 +64,9 @@ fn seal_and_publish(
     match store.seal_graph_file(named) {
         Err(StoreError::LayerExists { .. }) => {
             remove_preparing_files(shared, graph_id);
+            if let Err(error) = shared.registry.drop_unpublished_graph(graph_id) {
+                shared.log(&format!("could not drop the unpublished graph {graph_id}: {error}"));
+            }
             return Ok(GraphPrepared::AlreadyPublished { identity: identity.into() });
         }
         sealed => sealed.map_err(store_error)?,

@@ -229,6 +229,7 @@ fn zit_graph_seal_collision_discards_preparation_and_search_files() {
     }));
     driver.ensure(&f, 0);
     let (graph_id, job_id, identity) = at_seal.recv_timeout(EVENT_HANG_GUARD).unwrap();
+    let newest_before = read(&f.state).branches;
     let preparing = preparing_graph_file_path(&f.state, graph_id);
     let search = search_index_file_path(&preparing);
     assert!(search.is_file());
@@ -249,6 +250,9 @@ fn zit_graph_seal_collision_discards_preparation_and_search_files() {
     }
     assert!(!publishing && leftovers.is_empty(), "publishing={publishing}, leftovers={leftovers:?}");
     assert_eq!(std::fs::read(graph_file_path(&f.state, &identity)).unwrap(), b"occupied");
+    let after = read(&f.state);
+    assert!(after.graphs.iter().all(|graph| graph.graph_id != graph_id), "the lost seal's graph row is dropped");
+    assert_eq!(after.branches, newest_before);
 }
 
 #[test]
