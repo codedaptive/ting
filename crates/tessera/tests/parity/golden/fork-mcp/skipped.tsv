@@ -11,4 +11,3 @@ checkpoint	json	no MCP tool: checkpoint
 scenarios	builder-queue	not run (--mcp: queries only)
 scenarios	idle-close	not run (--mcp: queries only)
 scenarios	sync-after-edits	not run (--mcp: queries only)
-scenarios	worktree-copy	not run (--mcp: queries only)
