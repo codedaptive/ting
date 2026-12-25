@@ -1,12 +1,13 @@
 // codechi:test zit
 mod integration {
     use std::collections::{BTreeMap, HashSet};
-    use std::ffi::OsString;
+    use std::ffi::{OsStr, OsString};
     use std::fs;
     use std::path::Path;
 
     use ::repo_state::git::temp_dir;
     use ::store::Store;
+    use rusqlite::{types::Value, Connection, OpenFlags};
     use super::super::foreign_store_names::foreign_store_names;
 
     fn snapshot(folder: &Path) -> BTreeMap<OsString, Option<Vec<u8>>> {
@@ -15,6 +16,25 @@ mod integration {
             let bytes = entry.file_type().unwrap().is_file().then(|| fs::read(entry.path()).unwrap());
             (entry.file_name(), bytes)
         }).collect()
+    }
+
+    fn committed_tables(db: &Path) -> BTreeMap<String, Vec<String>> {
+        let connection = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+        let mut listing = connection.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").unwrap();
+        let names: Vec<String> =
+            listing.query_map([], |row| row.get(0)).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+        let mut tables = BTreeMap::new();
+        for name in names {
+            let mut statement = connection.prepare(&format!("SELECT * FROM \"{name}\"")).unwrap();
+            let columns = statement.column_count();
+            let mut rows: Vec<String> = statement.query_map([], |row| {
+                let values = (0..columns).map(|column| row.get::<_, Value>(column)).collect::<Result<Vec<_>, _>>()?;
+                Ok(format!("{values:?}"))
+            }).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+            rows.sort();
+            tables.insert(name, rows);
+        }
+        tables
     }
 
     #[test]
@@ -34,7 +54,7 @@ mod integration {
                 "empty" => fs::write(&db, []).unwrap(),
                 "ting-store" => Store::open_writer(&db).unwrap().close().unwrap(),
                 "sqlite-0" | "sqlite-7" => {
-                    let connection = rusqlite::Connection::open(&db).unwrap();
+                    let connection = Connection::open(&db).unwrap();
                     let version = if name == "sqlite-0" { 0 } else { 7 };
                     connection.execute_batch(&format!("CREATE TABLE foreign_data (value TEXT); PRAGMA user_version = {version};")).unwrap();
                 }
@@ -47,14 +67,23 @@ mod integration {
                 "directory" => fs::create_dir(&db).unwrap(),
                 _ => unreachable!(),
             }
-            let before = snapshot(&folder);
+            let mut before = snapshot(&folder);
+            let committed = (name == "ting-store").then(|| committed_tables(&db));
             let expected: HashSet<OsString> = if foreign {
                 ["ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal"].into_iter().map(OsString::from).collect()
             } else {
                 HashSet::new()
             };
             assert_eq!(foreign_store_names(&folder).unwrap(), expected, "{name}");
-            assert_eq!(snapshot(&folder), before, "{name}");
+            let mut after = snapshot(&folder);
+            if let Some(committed) = committed {
+                assert_eq!(committed_tables(&db), committed, "{name}");
+                for file in ["ccting.db", "ccting.db-shm", "ccting.db-wal"] {
+                    before.remove(OsStr::new(file));
+                    after.remove(OsStr::new(file));
+                }
+            }
+            assert_eq!(after, before, "{name}");
         }
     }
 

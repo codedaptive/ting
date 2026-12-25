@@ -8,20 +8,58 @@ mod integration {
     use super::super::store_use::{StoreUse, UseRecord};
     use ::store::location::database_path;
     use ::watch_sync::WatchSyncError;
+    use rusqlite::{types::Value, Connection, OpenFlags};
     use std::collections::BTreeMap;
     use std::path::{Path, PathBuf};
 
-    fn snapshot(folder: &Path) -> BTreeMap<PathBuf, Option<Vec<u8>>> {
-        fn collect(folder: &Path, prefix: &Path, entries: &mut BTreeMap<PathBuf, Option<Vec<u8>>>) {
+    #[derive(Debug, PartialEq)]
+    enum Entry {
+        Folder,
+        Bytes(Vec<u8>),
+        Tables(BTreeMap<String, Vec<String>>),
+    }
+
+    fn committed_tables(db: &Path) -> BTreeMap<String, Vec<String>> {
+        let connection = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+        let mut listing = connection.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").unwrap();
+        let names: Vec<String> =
+            listing.query_map([], |row| row.get(0)).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+        let mut tables = BTreeMap::new();
+        for name in names {
+            let mut statement = connection.prepare(&format!("SELECT * FROM \"{name}\"")).unwrap();
+            let columns = statement.column_count();
+            let mut rows: Vec<String> = statement.query_map([], |row| {
+                let values = (0..columns).map(|column| row.get::<_, Value>(column)).collect::<Result<Vec<_>, _>>()?;
+                Ok(format!("{values:?}"))
+            }).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+            rows.sort();
+            tables.insert(name, rows);
+        }
+        tables
+    }
+
+    fn snapshot(folder: &Path) -> BTreeMap<PathBuf, Entry> {
+        fn collect(folder: &Path, prefix: &Path, entries: &mut BTreeMap<PathBuf, Entry>) {
             for entry in std::fs::read_dir(folder).unwrap() {
                 let entry = entry.unwrap();
-                let relative = prefix.join(entry.file_name());
+                let name = entry.file_name();
+                let relative = prefix.join(&name);
                 if entry.file_type().unwrap().is_dir() {
-                    entries.insert(relative.clone(), None);
+                    entries.insert(relative.clone(), Entry::Folder);
                     collect(&entry.path(), &relative, entries);
-                } else {
-                    entries.insert(relative, Some(std::fs::read(entry.path()).unwrap()));
+                    continue;
                 }
+                let name = name.to_string_lossy();
+                if ["-wal", "-shm", "-journal"].iter().any(|side| name.ends_with(side)) {
+                    continue;
+                }
+                let bytes = std::fs::read(entry.path()).unwrap();
+                let content = if bytes.starts_with(b"SQLite format 3\0") {
+                    Entry::Tables(committed_tables(&entry.path()))
+                } else {
+                    Entry::Bytes(bytes)
+                };
+                entries.insert(relative, content);
             }
         }
         let mut entries = BTreeMap::new();
