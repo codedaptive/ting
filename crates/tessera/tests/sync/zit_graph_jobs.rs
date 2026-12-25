@@ -313,6 +313,49 @@ fn zit_zone_graph_leaves_out_a_changed_path_a_nested_gitignore_at_the_parent_alr
 }
 
 #[test]
+fn zit_root_graph_drops_a_path_a_nested_gitignore_added_on_trunk_excludes() {
+    let f = Fixture::new("graph-trunk-nested-gitignore");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    let root = wait_graph(&f.state, &f.root_commit);
+    let old = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap();
+    assert!(old.nodes_by_file("sub/hidden.rs").unwrap().iter().any(|node| node.name == "hidden_marker"));
+    let trunk = f.zone.with_file_name("root");
+    write(&trunk, "sub/.gitignore", "hidden.rs\n");
+    git(&trunk, &["add", "sub/.gitignore"]);
+    git(&trunk, &["commit", "-q", "-m", "exclude hidden on trunk"]);
+    let moved = git(&trunk, &["rev-parse", "HEAD"]);
+    let root = wait_graph(&f.state, &moved);
+    let graph = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("sub/hidden.rs", "hidden_marker"));
+    assert!(has("root.rs", "root_marker"));
+}
+
+#[test]
+fn zit_zone_graph_hides_a_parent_path_the_zone_deletes() {
+    let f = Fixture::new("graph-zone-deletes-parent-path");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    wait_graph(&f.state, &f.zone_commit);
+    git(&f.zone, &["rm", "-q", "root.rs"]);
+    git(&f.zone, &["commit", "-q", "-m", "delete parent path"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap()).unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("root.rs", "root_marker"));
+    assert!(has("zone.rs", "zone_marker"));
+}
+
+#[test]
 fn zit_graph_whose_branch_moved_before_publication_is_kept_without_pointer() {
     let f = Fixture::new("graph-moved-before-publication");
     let mut driver = Driver::start(&f, 2);
