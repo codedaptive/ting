@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::AtomicUsize;
 use std::sync::mpsc::Receiver;
 use std::sync::{Condvar, Mutex, PoisonError};
@@ -21,7 +21,7 @@ pub(super) struct MeasurementPending {
     pub(super) waiters: AtomicUsize,
     pub(super) waiting: AtomicUsize,
     pub(super) receive: Mutex<Option<Receiver<Answer>>>,
-    database: PathBuf,
+    pub(super) database: PathBuf,
     settled: Mutex<Option<Settled>>,
     changed: Condvar,
 }
@@ -38,10 +38,6 @@ impl MeasurementPending {
             settled: Mutex::new(None),
             changed: Condvar::new(),
         }
-    }
-
-    pub(super) fn database(&self) -> &Path {
-        &self.database
     }
 
     pub(super) fn settle(&self, answer: Answer) {
