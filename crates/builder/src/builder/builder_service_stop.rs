@@ -36,10 +36,7 @@ impl BuilderService {
         cut_short_faults(&running, &state.job_clocks, self.shared.options.clock.now_ms(), &*self.shared.options.fault_log);
         let busy: Vec<HoldKey> = running
             .into_iter()
-            .flat_map(|job| {
-                std::iter::once(job.root).chain(job.also_roots)
-                    .map(move |root| HoldKey { root, folder: job.folder.clone() })
-            })
+            .map(|job| HoldKey { root: job.root, folder: job.folder })
             .collect();
         let keys: Vec<HoldKey> = state.holds.keys().filter(|key| !busy.contains(key)).cloned().collect();
 

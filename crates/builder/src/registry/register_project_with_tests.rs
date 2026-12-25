@@ -49,7 +49,7 @@ mod integration {
                 index_left: true,
             },
             Row {
-                name: "a first index layer on an unseeded record",
+                name: "a first index layer",
                 kind: ProjectKind::Index,
                 registered_before: false,
                 hold_writer: false,

@@ -17,10 +17,6 @@ fn each_op_reads_by_the_forks_names() {
     assert_eq!(read(r#"{"id":3,"op":"sync","root":"/p"}"#), BuilderRequest::Sync { id: 3, root: "/p".into(), folder: None });
     assert_eq!(read("{\"id\":4,\"op\":\"release\",\"root\":\"/p\"}\n"), BuilderRequest::Release { id: 4, root: "/p".into(), folder: None });
     assert_eq!(
-        read(r#"{"id":5,"op":"seedWorktree","projectPath":"/p/w"}"#),
-        BuilderRequest::SeedWorktree { id: 5, project_path: "/p/w".into(), folder: None }
-    );
-    assert_eq!(
         read(r#"{"id":3,"op":"syncPaths","root":"/r","paths":["src/a.rs"]}"#),
         BuilderRequest::SyncPaths { id: 3, root: "/r".into(), paths: vec!["src/a.rs".into()], folder: None }
     );
@@ -64,10 +60,6 @@ fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default
                 anchor_root: None,
                 folder: alt(),
             },
-        ),
-        (
-            r#"{"id":2,"op":"seedWorktree","projectPath":"/p","folder":"cg-alt"}"#,
-            BuilderRequest::SeedWorktree { id: 2, project_path: "/p".into(), folder: alt() },
         ),
         (
             r#"{"id":3,"op":"caughtUp","root":"/p","folder":"cg-alt"}"#,

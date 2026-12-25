@@ -13,7 +13,7 @@ use ::host_lock::fault_log::{Fault, FaultReason, RecordingFaultLog};
 #[test]
 fn only_overdue_jobs_stop_and_grace_is_not_restarted() {
     let clock = |root: &str, started_ms| JobClock {
-        kind: JobKind::Seed,
+        kind: JobKind::CatchUp,
         root: root.into(),
         started_ms,
         deadline: JobDeadline { limit: Duration::from_millis(100), setting: "CCTING_CATCH_UP_DEADLINE_MS" },

@@ -1,3 +1,6 @@
+use std::path::PathBuf;
+
+use super::super::hold_index_file::hold_index_file;
 use super::super::hold_key::HoldKey;
 use super::super::hold_phase::HoldPhase;
 use super::super::release_every_hold::release_every_hold;
@@ -16,12 +19,12 @@ pub(super) fn remove_gone_step(shared: &ServiceShared) -> StepOutcome {
     for failure in &report.failures {
         shared.log(failure);
     }
-    let held: Vec<HoldKey> = shared
+    let held: Vec<(HoldKey, PathBuf)> = shared
         .lock()
         .holds
         .iter()
         .filter(|(_, hold)| hold.phase == HoldPhase::Held)
-        .map(|(key, _)| key.clone())
+        .map(|(key, hold)| (key.clone(), hold_index_file(key, hold)))
         .collect();
     let released = release_vanished_roots(&held, &|key| {
         release_hold(shared, key, true);

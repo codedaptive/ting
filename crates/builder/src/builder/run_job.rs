@@ -7,7 +7,6 @@ use super::kind_name::kind_name;
 use super::maintenance::maintenance_job;
 use super::open_job::open_job;
 use super::run_graph_job::run_graph_job;
-use super::seed_job::seed_job;
 use super::service_shared::ServiceShared;
 use super::sync_job::sync_job;
 use crate::JobKind;
@@ -22,7 +21,6 @@ pub(super) fn run_job(shared: &Arc<ServiceShared>, job: &QueuedJob) -> JobOutcom
             open_job(shared, &job.id, &job.root, job.folder.as_deref(), flag.as_deref(), deadline_ms).map(|()| None)
         }
         JobKind::ColdBuild => cold_build_job(shared, &job.id, &job.root, job.folder.as_deref()).map(|()| None),
-        JobKind::Seed => seed_job(shared, job).map(|()| None),
         JobKind::Sync | JobKind::CatchUp | JobKind::WatchSync => sync_job(shared, job).map(Some),
         JobKind::MaintainCleanUp
         | JobKind::MaintainTruncateWal

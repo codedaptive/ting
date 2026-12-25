@@ -85,9 +85,7 @@ where
             super::take_writer_in::take_writer_in(root, folder, "index")?;
             acquired = true;
         }
-        let built = match super::rebuild_old_index::rebuild_old_index(
-            shared, id, root, folder, rebuild.then_some(db_path.as_path()),
-        )? {
+        let built = match super::rebuild_own_layer::rebuild_own_layer(shared, id, root, folder)? {
             ControlFlow::Break(next) => return Ok(ControlFlow::Break(next)),
             ControlFlow::Continue(Some(result)) => Ok(result),
             ControlFlow::Continue(None) if rebuild => super::rebuild_beside::rebuild_beside(&db_path, |at| {

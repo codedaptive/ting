@@ -2,12 +2,13 @@ use std::path::Path;
 use std::time::Duration;
 
 use super::hold_key::HoldKey;
-use super::layer_finished::layer_finished;
 use super::opens_hold::opens_hold;
+use super::own_layer_built::own_layer_built;
 use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
 use super::state_guard::StateGuard;
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::own_layer_folder;
+use ::shared::git::default_vcs;
 use ::watch_sync::WatchSyncError;
 
 const RECHECK: Duration = Duration::from_secs(1);
@@ -33,11 +34,8 @@ pub(super) fn wait_for_opening<'a>(
         return Ok(shared.wait(state, remaining.map_or(RECHECK, |left| left.min(RECHECK))));
     }
     drop(state);
-    let dir = &shared.options.state_dir;
     let path = Path::new(&key.root);
-    if project_layer_of(dir, path).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
-        && !layer_finished(dir, path, key.folder.as_deref())
-    {
+    if own_layer_folder(&default_vcs(), path) && !own_layer_built(shared, path, key.folder.as_deref()) {
         return Err(not_held());
     }
     *checked_generation = Some(generation);

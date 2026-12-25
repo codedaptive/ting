@@ -16,7 +16,6 @@ pub struct BuilderQueue {
     pub(super) orphans: Vec<Fault>,
     pub(super) path: PathBuf,
     pub(super) clock: Arc<dyn QueueClock>,
-    pub(super) bases: HashMap<String, String>,
     pub(super) repos: HashMap<String, String>,
     pub(super) runners: HashMap<String, Runner>,
     pub(super) layer_jobs: usize,

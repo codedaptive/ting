@@ -6,7 +6,6 @@ pub enum JobKind {
     Sync,
     CatchUp,
     WatchSync,
-    Seed,
     ColdBuild,
     Recover,
     Open,

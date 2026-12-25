@@ -4,8 +4,9 @@ use super::hold_key::HoldKey;
 use super::queue_catch_up::queue_catch_up;
 use super::request_layer_build::request_layer_build;
 use super::service_shared::ServiceShared;
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::own_layer_folder;
 use super::sync_hold::SyncHold;
+use ::shared::git::default_vcs;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn catch_up_start(shared: &ServiceShared, root: &str, folder: Option<&str>) -> Result<(), WatchSyncError> {
@@ -22,8 +23,7 @@ pub(super) fn catch_up_start(shared: &ServiceShared, root: &str, folder: Option<
         SyncHold::Foreign => return Err(WatchSyncError::LockUnavailable(format!("{root} is written by another process"))),
         SyncHold::NotHeld => {
             drop(state);
-            let layer = project_layer_of(&shared.options.state_dir, Path::new(&key.root));
-            if !layer.is_some_and(|layer| layer.kind == ProjectKind::Overlay) {
+            if !own_layer_folder(&default_vcs(), Path::new(&key.root)) {
                 return Err(WatchSyncError::NotHeld(format!("{root} is not held by the index builder")));
             }
             request_layer_build(&mut shared.lock(), &key).map_err(WatchSyncError::Failed)?;

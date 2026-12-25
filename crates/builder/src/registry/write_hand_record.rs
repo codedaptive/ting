@@ -8,7 +8,7 @@ use std::path::Path;
 pub fn write_hand_record(state: &Path, root: &Path, flags: u32) -> Vec<u8> {
     let canonical = root_string(root);
     let text = format!(
-        "{{ \"root\": {}, \"commonDir\": \"/repo.git\", \"flags\": {flags}, \"registeredAt\": \"2001-02-03T04:05:06Z\", \"seedNonce\": \"seed-a\" }}\n\n",
+        "{{ \"root\": {}, \"commonDir\": \"/repo.git\", \"flags\": {flags}, \"registeredAt\": \"2001-02-03T04:05:06Z\" }}\n\n",
         serde_json::to_string(&canonical).unwrap()
     );
     fs::create_dir_all(registry_dir(state)).unwrap();

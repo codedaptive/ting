@@ -46,7 +46,6 @@ impl BuilderQueue {
             orphans,
             path,
             clock,
-            bases: Default::default(),
             repos: Default::default(),
             runners: Default::default(),
             layer_jobs: super::layer_jobs_from_env::DEFAULT_LAYER_JOBS,

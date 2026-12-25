@@ -12,8 +12,6 @@ pub struct QueuedJob {
     pub folder: Option<String>,
     #[serde(default)]
     pub paths: Vec<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub also_roots: Vec<String>,
     #[serde(default)]
     pub attempt: u32,
     #[serde(default)]

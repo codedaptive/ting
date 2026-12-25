@@ -227,6 +227,12 @@ pub(super) fn repo(name: &str) -> TestDir {
     root
 }
 
+pub(super) fn layered_repo(name: &str) -> TestDir {
+    let root = repo(name);
+    crate::registry::child_branch(&root);
+    root
+}
+
 /// `repo`, cold-built into its own index.
 pub(super) fn indexed_repo(name: &str) -> TestDir {
     let root = repo(name);

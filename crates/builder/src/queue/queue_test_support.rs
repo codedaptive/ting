@@ -37,7 +37,6 @@ pub(super) fn job(id: &str, kind: JobKind, root: &str) -> QueuedJob {
         root: root.to_string(),
         folder: None,
         paths: Vec::new(),
-        also_roots: Vec::new(),
         attempt: 0,
         not_before_ms: 0,
         graph: None,

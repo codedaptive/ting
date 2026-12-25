@@ -29,6 +29,7 @@ pub(super) fn own_generation_job(
     shared: &ServiceShared,
     root: &Path,
     folder: Option<&str>,
+    from_nothing: bool,
     cancel: Option<&AtomicBool>,
     deadline_ms: Option<u64>,
 ) -> Result<OwnGenerationOpened, WatchSyncError> {
@@ -54,7 +55,8 @@ pub(super) fn own_generation_job(
     let pins = pinned_graphs(&registry, &target.nearest).map_err(store_error)?;
     let inputs = own_generation_inputs(&vcs, root)?;
     let current = current_generation(&registry, &target.key).filter(|current| {
-        current.state == StoreState::Published
+        !from_nothing
+            && current.state == StoreState::Published
             && recorded.as_ref().is_some_and(|recorded| same_shape(recorded, &target.chain))
     });
     if let Some(current) = current.filter(|current| current.pins == target.nearest) {

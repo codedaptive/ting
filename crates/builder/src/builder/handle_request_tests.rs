@@ -192,15 +192,9 @@ mod integration {
 
     #[test]
     fn layer_state_replies_with_the_named_folders_failure() {
-        use crate::registry::{register_project, ProjectKind, RegisterOptions};
+        use super::super::builder_test_support::layered_repo;
         let (shared, recorded) = idle_shared("handle-layer-state");
-        let root = indexed_repo("handle-layer-root");
-        let opts = RegisterOptions {
-            kind: Some(ProjectKind::Overlay),
-            base: Some(indexed_repo("handle-layer-base").to_string_lossy().into_owned()),
-            ..Default::default()
-        };
-        register_project(&shared.options.state_dir, &root, &opts).unwrap();
+        let root = layered_repo("handle-layer-root");
         let key = super::super::hold_key::HoldKey::of(&root, Some("alt"));
         shared.lock().layer_failures.insert(key.clone(), "m".into());
         handle_request(&shared, BuilderRequest::LayerState { id: 17, root: key.root, folder: key.folder, ask: false });

@@ -16,7 +16,6 @@ fn each_running_job_left_by_a_stop_is_one_dead_process_line_unless_its_deadline_
         root: root.into(),
         folder: None,
         paths: vec![],
-        also_roots: vec!["/also".into()],
         attempt: 0,
         not_before_ms: 0,
         graph: None,

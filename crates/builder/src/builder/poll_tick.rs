@@ -2,17 +2,18 @@ use std::path::Path;
 use std::time::Instant;
 
 use super::freshness_of::freshness_of;
+use super::hold::Hold;
+use super::hold_index_file::hold_index_file;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::BuilderFreshness;
-use crate::folder::{index_folder, is_rebuild_in_progress_in, read_writer_lock_in};
+use crate::folder::{is_rebuild_in_progress_in, read_writer_lock_in};
 use crate::{BuilderQueue, JobKind};
 use ::host_lock::lockfile::is_process_alive;
 use ::host_lock::writer::WRITER_LOCK_FILE;
-use ::store::location::database_path_in;
 
 pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFreshness, Option<String>)> {
     let own_retry = shared.options.timing.own_retry;
@@ -26,7 +27,7 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
         if failed && hold.waiters > 0 {
             continue;
         }
-        if failed || missing_index(queue, key) {
+        if failed || missing_index(queue, key, hold) {
             releases.push((key.clone(), hold.generation));
             continue;
         }
@@ -62,9 +63,8 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
     pushes
 }
 
-fn missing_index(queue: &BuilderQueue, key: &HoldKey) -> bool {
-    let root = Path::new(&key.root);
-    if database_path_in(root, index_folder(key.folder.as_deref()).as_deref()).is_file() {
+fn missing_index(queue: &BuilderQueue, key: &HoldKey, hold: &Hold) -> bool {
+    if hold_index_file(key, hold).is_file() {
         return false;
     }
     let job = queue.find_queued(|job| {

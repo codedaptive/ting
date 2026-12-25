@@ -7,16 +7,15 @@ use super::hold_key::HoldKey;
 use super::hold_search::{put_back_search, take_hold_search};
 use super::job_deadline_at::job_deadline_at;
 use super::job_time_left::job_time_left;
-use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use super::sync_own_edits::sync_own_edits;
 use crate::folder::mark_writer_ready_in;
-use crate::registry::{own_layer_folder, project_layer_of, ProjectKind};
+use crate::registry::own_layer_folder;
 use crate::JobKind;
 use crate::QueuedJob;
-use ::index::overlay::{sync_base, sync_current_overlay, OverlayError};
+use ::index::overlay::{sync_base, OverlayError};
 use ::index::project_index::sync_project_with_store;
 use ::index::{IndexOptions, SyncResult};
 use ::shared::git::default_vcs;
@@ -52,32 +51,12 @@ pub(super) fn sync_job(
     if let Some(busy) = lock_unavailable(path, folder) {
         return Err(busy);
     }
-    let layer = project_layer_of(&shared.options.state_dir, path).filter(|layer| layer.kind == ProjectKind::Overlay);
     let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
     let flag = shared.lock().cancellations.get(&job.id).cloned();
-    let own = own_layer_folder(&default_vcs(), path);
-    let result = match layer {
-        _ if own => {
-            sync_current(shared, path, folder, &store, own, watch_paths(job), deadline_ms, flag.as_deref())?
-        }
-        Some(layer) => {
-            check_lineage(path)?;
-            let (handle, synced) = layer_catch_up(
-                shared,
-                path,
-                folder,
-                &layer,
-                flag.as_deref(),
-                deadline_ms,
-            )?;
-            match synced {
-                Some(result) => result,
-                None => sync_current(
-                    shared, path, folder, &handle, own, watch_paths(job), deadline_ms, flag.as_deref(),
-                )?,
-            }
-        }
-        None => index_sync(shared, job, &key, &store, generation)?,
+    let result = if own_layer_folder(&default_vcs(), path) {
+        layer_sync(shared, path, folder, &store, watch_paths(job), deadline_ms, flag.as_deref())?
+    } else {
+        index_sync(shared, job, &key, &store, generation)?
     };
     if shared.lock().cancelled(&job.id) {
         return Ok(result);
@@ -118,8 +97,8 @@ fn index_sync(
     store: &Arc<Store>,
     generation: u64,
 ) -> Result<SyncResult, WatchSyncError> {
-    if held_overlay(store) {
-        return Err(WatchSyncError::Failed(format!("{} is no longer registered over a base", job.root)));
+    if held_layer(store) {
+        return Err(WatchSyncError::Failed(format!("{} no longer has a layer of its own", job.root)));
     }
     let path = Path::new(&job.root);
     let mut search = take_hold_search(shared, key, generation, store);
@@ -146,7 +125,7 @@ fn index_sync(
     }
 }
 
-fn held_overlay(store: &Store) -> bool {
+fn held_layer(store: &Store) -> bool {
     match store.metadata(LAYER_KIND_KEY) {
         Ok(kind) => kind.as_deref() == Some(LAYER_KIND_OVERLAY),
         Err(error) => matches!(error, StoreError::StaleLayer { .. }),
@@ -157,13 +136,11 @@ fn watch_paths(job: &QueuedJob) -> Option<&[String]> {
     (job.kind == JobKind::WatchSync && !job.paths.is_empty()).then_some(job.paths.as_slice())
 }
 
-#[allow(clippy::too_many_arguments)]
-fn sync_current(
+fn layer_sync(
     shared: &ServiceShared,
     path: &Path,
     folder: Option<&str>,
     handle: &Store,
-    own: bool,
     paths: Option<&[String]>,
     deadline_ms: Option<u64>,
     cancel: Option<&AtomicBool>,
@@ -176,8 +153,7 @@ fn sync_current(
         ..IndexOptions::default()
     };
     check_lineage(path)?;
-    let sync = if own { sync_own_edits } else { sync_current_overlay };
-    sync(handle, &default_vcs(), path, paths, &options, cancel).map_err(|error| match error {
+    sync_own_edits(handle, &default_vcs(), path, paths, &options, cancel).map_err(|error| match error {
         OverlayError::Store(error) => classify_store_error(&error),
         other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),
     })

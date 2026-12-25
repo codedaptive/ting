@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use super::discard_older_index::discard_older_index;
 use super::graph_need::GraphNeed;
 use super::layer_graph_wait::layer_graph_wait;
 use super::open_pinned_chain::open_pinned_chain;
@@ -35,7 +36,10 @@ pub(super) fn publish_own_generation(
     let current = (chain == target.nearest).then_some(layer);
     let publication = Publication::Generation { key: target.key.clone(), generation, chain };
     match shared.registry.publish(&publication).map_err(store_error)? {
-        PublishOutcome::Published => Ok(current.map(LayeredStore::into_store)),
+        PublishOutcome::Published => {
+            discard_older_index(shared, root, folder);
+            Ok(current.map(LayeredStore::into_store))
+        }
         PublishOutcome::Discarded | PublishOutcome::KeptWithoutPointer => Ok(None),
     }
 }

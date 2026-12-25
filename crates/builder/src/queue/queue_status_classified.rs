@@ -10,14 +10,11 @@ impl QueueStatus {
             return Cow::Borrowed(self);
         }
         let mut queue = self.clone();
-        for (id, _, runner, base) in classify_jobs(dir, std::mem::take(&mut queue.pending)) {
-            if let Some(base) = base {
-                queue.bases.insert(id.clone(), base);
-            }
+        for (id, _, runner) in classify_jobs(dir, std::mem::take(&mut queue.pending)) {
             queue.runners.insert(id, runner);
         }
         if !queue.asked.is_empty() {
-            ask_first(&mut queue.waiting, &mut queue.asked, &queue.queued_at, &queue.bases, &queue.graph_needs, |_| false);
+            ask_first(&mut queue.waiting, &mut queue.asked, &queue.queued_at, &queue.graph_needs, |_| false);
         }
         Cow::Owned(queue)
     }

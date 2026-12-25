@@ -77,7 +77,6 @@ fn await_result(
         let answer = match (state.take_build(&id), start) {
             (Some(result), _) => Ok(ExplicitBuild::Built(result)),
             (None, Some(JobStart::AlreadyInitialized)) => Ok(ExplicitBuild::AlreadyInitialized),
-            (None, Some(JobStart::Seeded)) => Ok(ExplicitBuild::Seeded),
             (None, Some(JobStart::Handed(next))) => {
                 id = next;
                 continue;

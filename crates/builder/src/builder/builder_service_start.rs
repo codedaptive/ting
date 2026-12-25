@@ -2,7 +2,6 @@ use std::sync::{Arc, Mutex};
 
 use super::poll_holds::poll_holds;
 use super::dispatch_runners::dispatch_runners;
-use super::queue_layer_builds_at_start::queue_layer_builds_at_start;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{BuilderService, BuilderServiceOptions};
@@ -32,10 +31,9 @@ impl BuilderService {
         };
         let mut threads = Vec::new();
         type Worker = fn(Arc<ServiceShared>);
-        let workers: [(&str, Worker); 3] = [
+        let workers: [(&str, Worker); 2] = [
             (DISPATCHER, dispatch_runners),
             ("tessera-builder-poll", poll_holds),
-            ("tessera-builder-layers", |shared| queue_layer_builds_at_start(&shared)),
         ];
         for (name, body) in workers {
             match spawn(name, body) {

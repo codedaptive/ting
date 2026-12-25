@@ -10,7 +10,6 @@ fn only_a_cold_build_and_a_root_graph_from_nothing_are_in_the_cold_class() {
         JobKind::Sync,
         JobKind::CatchUp,
         JobKind::WatchSync,
-        JobKind::Seed,
         JobKind::Recover,
         JobKind::Open,
         JobKind::Teardown,

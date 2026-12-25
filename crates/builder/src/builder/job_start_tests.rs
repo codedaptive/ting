@@ -5,7 +5,6 @@ use super::JobStart;
 fn only_a_finished_automatic_job_releases_the_build_claim() {
     for (explicit, start, release) in [
         (false, None, true),
-        (false, Some(JobStart::Seeded), true),
         (false, Some(JobStart::AlreadyInitialized), true),
         (false, Some(JobStart::Handed("layer".into())), false),
         (true, None, false),

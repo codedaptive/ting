@@ -17,7 +17,6 @@ impl BuilderQueue {
             root: target.dir.clone(),
             folder: None,
             paths: Vec::new(),
-            also_roots: Vec::new(),
             attempt: 0,
             not_before_ms: 0,
             graph: Some(target.clone()),

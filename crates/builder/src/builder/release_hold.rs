@@ -29,9 +29,7 @@ pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: b
         }
     };
     shared.notify();
-    let busy = |job: &crate::QueuedJob| {
-        job.folder == key.folder && (job.root == key.root || job.also_roots.contains(&key.root))
-    };
+    let busy = |job: &crate::QueuedJob| job.folder == key.folder && job.root == key.root;
     while state.queue.state().running.iter().any(busy) {
         state = shared.wait(state, RECHECK);
     }

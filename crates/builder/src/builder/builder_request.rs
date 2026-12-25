@@ -19,12 +19,6 @@ pub enum BuilderRequest {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         folder: Option<String>,
     },
-    SeedWorktree {
-        id: u64,
-        project_path: String,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        folder: Option<String>,
-    },
     CaughtUp {
         id: u64,
         root: String,

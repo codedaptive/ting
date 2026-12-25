@@ -22,7 +22,6 @@ use super::register_root::register_root;
 use super::release_root::release_root;
 use super::remove_index_root::remove_index_root;
 use super::maintenance::run_maintenance;
-use super::seed_worktree::seed_worktree;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use super::sync_paths_root::sync_paths_root;
@@ -39,7 +38,7 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     }
     let id = request.id();
     let asked = asked_key(&request, |root, folder| HoldKey::of(Path::new(root), folder), |path, folder| {
-        HoldKey::of(&nearest_root(&shared.options.state_dir, &canonical_path(Path::new(path)), folder), folder)
+        HoldKey::of(&nearest_root(&canonical_path(Path::new(path)), folder), folder)
     });
     if let Some(key) = &asked {
         shared.lock().queue.ask(&key.root, key.folder.as_deref());
@@ -60,9 +59,6 @@ fn answer(shared: &ServiceShared, request: BuilderRequest, id: u64) -> Result<Op
         }
         BuilderRequest::SessionStart { project_path, folder, .. } => {
             Ok(serde_json::to_value(queue_at_session_start(shared, &project_path, folder.as_deref())).ok())
-        }
-        BuilderRequest::SeedWorktree { project_path, folder, .. } => {
-            Ok(serde_json::to_value(seed_worktree(shared, Path::new(&project_path), folder.as_deref())).ok())
         }
         BuilderRequest::CaughtUp { root, folder, .. } => {
             caught_up(shared, &root, folder.as_deref());

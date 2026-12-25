@@ -17,7 +17,6 @@ fn queues_a_job_with_its_folder_and_paths_in_the_file() {
             root: "/r".into(),
             folder: folder.map(str::to_string),
             paths,
-            also_roots: vec![],
             attempt: 0,
             not_before_ms: 0,
             graph: None,

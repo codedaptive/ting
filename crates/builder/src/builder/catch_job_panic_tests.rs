@@ -13,7 +13,6 @@ fn catch_job_panic_passes_an_answer_through_and_turns_a_panic_into_a_failure() {
         root: "/r".into(),
         folder: None,
         paths: vec![],
-        also_roots: vec![],
         attempt: 0,
         not_before_ms: 0,
         graph: None,

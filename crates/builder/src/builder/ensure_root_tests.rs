@@ -21,7 +21,7 @@ mod integration {
     use std::sync::Arc;
 
     #[test]
-    fn zit_a_failed_cold_build_does_not_stop_a_seed_from_a_sibling() {
+    fn zit_a_failed_worktree_build_answers_none_whether_or_not_a_sibling_is_indexed() {
         for (name, indexed) in [("indexed", true), ("unindexed", false)] {
             let tree = temp_dir(&format!("ensure-failed-worktree-{name}"));
             let home = tree.join("home");
@@ -52,17 +52,11 @@ mod integration {
             let target_key = key(&std::fs::canonicalize(&target).unwrap());
             service.shared.lock().failed_builds.insert(default_key(&target_key));
             let outcome = ensure_root(&service.shared, &target_key, None);
-            if indexed {
-                assert!(matches!(outcome, EnsureOutcome::Ready { ref root } | EnsureOutcome::Building { ref root } if root == &target_key), "{name}: {outcome:?}");
-                recorded.jobs.wait_until(|lines| lines.iter().any(|line| line.contains(" job start seed ")));
-                assert!(!recorded.jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
-            } else {
-                assert_eq!(outcome, EnsureOutcome::NoIndex { worktree: Some(target_key), unbuilt: None }, "{name}");
-                assert!(recorded.jobs.all().is_empty(), "{name}: nothing started");
-                let state = service.shared.lock();
-                assert!(state.queue.state().waiting.is_empty(), "{name}: nothing queued");
-                assert!(state.queue.state().running.is_empty(), "{name}: nothing running");
-            }
+            assert_eq!(outcome, EnsureOutcome::NoIndex { worktree: Some(target_key), unbuilt: None }, "{name}");
+            assert!(recorded.jobs.all().is_empty(), "{name}: nothing started");
+            let state = service.shared.lock();
+            assert!(state.queue.state().waiting.is_empty(), "{name}: nothing queued");
+            assert!(state.queue.state().running.is_empty(), "{name}: nothing running");
         }
     }
 

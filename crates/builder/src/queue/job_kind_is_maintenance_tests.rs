@@ -22,7 +22,6 @@ fn no_other_kind_is_maintenance() {
         JobKind::Sync,
         JobKind::CatchUp,
         JobKind::WatchSync,
-        JobKind::Seed,
         JobKind::ColdBuild,
         JobKind::Recover,
         JobKind::Open,

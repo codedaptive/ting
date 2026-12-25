@@ -9,6 +9,5 @@ pub(super) fn register_root(root: &str) -> RegisteredProject {
         common_dir: None,
         flags: 0,
         registered_at: String::new(),
-        seed_nonce: None,
     }
 }

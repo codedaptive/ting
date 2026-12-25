@@ -30,87 +30,20 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
 mod integration {
     use super::*;
     use super::super::builder_test_support::repo;
-    use super::super::job_clock::JobClock;
-    use super::super::job_deadline::job_deadline;
-    use crate::registry::{register_project, ProjectKind, RegisterOptions};
-    use ::store::schema::INDEXED_AT_COMMIT_KEY;
-    use ::store::Store;
 
     #[test]
-    fn a_cancelled_overlay_open_lets_go_of_the_writer_clears_the_old_failure_and_defers_while_its_base_moves() {
-        for (case, base_commit, queued) in [
-            ("base settled", "c1", vec![]),
-            ("base moving", "", vec![JobKind::Open]),
-        ] {
-            let (shared, _) = idle_shared("open-deadline");
-            let base = indexed_repo("open-deadline-base");
-            Store::open_writer(&database_path(&base))
-                .unwrap()
-                .set_metadata(INDEXED_AT_COMMIT_KEY, base_commit, 1)
-                .unwrap();
-            let root = repo("open-deadline-overlay");
-            let key = default_key(root.to_string_lossy());
-            let opts = RegisterOptions {
-                kind: Some(ProjectKind::Overlay),
-                base: Some(base.to_string_lossy().into_owned()),
-                ..Default::default()
-            };
-            register_project(&shared.options.state_dir, &root, &opts).unwrap();
-            {
-                let mut state = shared.lock();
-                state.holds.insert(key.clone(), Hold::opening(1));
-                state.layer_builds_owed.insert(key.clone());
-                state.layer_failures.insert(key.clone(), "old".into());
-            }
-            let cancel = std::sync::atomic::AtomicBool::new(true);
-            assert_eq!(open_job(&shared, "open", &key.root, None, Some(&cancel), None), Ok(()), "{case}");
-            {
-                let state = shared.lock();
-                assert!(!state.layer_failures.contains_key(&key), "{case}");
-                assert!(state.layer_builds_owed.contains(&key), "{case}");
-                assert_eq!(state.holds[&key].phase, HoldPhase::Opening, "{case}");
-                let waiting: Vec<JobKind> = state.queue.state().waiting.iter().map(|job| job.kind).collect();
-                assert_eq!(waiting, queued, "{case}");
-            }
-            assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "{case}");
-        }
-    }
-
-    #[test]
-    fn a_gone_overlay_fails_without_recreating_its_folder_or_queueing_its_base() {
+    fn a_gone_folder_fails_without_being_made_again() {
         let (shared, _) = idle_shared("open-gone");
-        let base = indexed_repo("open-gone-base");
-        let root = repo("open-gone-overlay");
+        let root = repo("open-gone-root");
         let key = default_key(root.to_string_lossy());
-        let opts = RegisterOptions {
-            kind: Some(ProjectKind::Overlay),
-            base: Some(base.to_string_lossy().into_owned()),
-            ..Default::default()
-        };
-        register_project(&shared.options.state_dir, &root, &opts).unwrap();
-        {
-            let mut state = shared.lock();
-            state.holds.insert(key.clone(), Hold::opening(1));
-            state.layer_builds_owed.insert(key.clone());
-            state.job_clocks.insert("open".into(), JobClock {
-                kind: JobKind::Open,
-                root: key.root.clone(),
-                started_ms: 0,
-                deadline: job_deadline(JobKind::Open, &shared.options.timing),
-                ended: false,
-                stopped_ms: None,
-                stop: None,
-            });
-        }
+        shared.lock().holds.insert(key.clone(), Hold::opening(1));
         drop(root);
 
         let message = format!("{} is gone", key.root);
         assert_eq!(open_job(&shared, "open", &key.root, None, None, None), Err(WatchSyncError::Failed(message.clone())));
         assert!(!std::path::Path::new(&key.root).exists());
         let state = shared.lock();
-        assert_eq!(state.layer_failures[&key], message);
-        assert!(!state.layer_builds_owed.contains(&key));
-        assert!(state.job_clocks["open"].ended);
+        assert_eq!(state.holds[&key].phase, HoldPhase::Failed(message));
         assert!(state.queue.state().waiting.is_empty());
     }
 
@@ -158,33 +91,6 @@ mod integration {
         let writer = read_writer_lock(&root, WRITER_LOCK_FILE).unwrap();
         assert_eq!((writer.pid, writer.mode.as_str()), (std::process::id(), "builder"));
         assert!(recorded.logs.all().iter().any(|l| l.starts_with(&format!("File watcher active for {key}"))));
-    }
-
-    #[test]
-    fn a_foreign_overlay_open_keeps_owed_work_and_the_recorded_failure() {
-        let (shared, _) = idle_shared("open-foreign-overlay");
-        let base = indexed_repo("open-foreign-base");
-        let root = repo("open-foreign-overlay-root");
-        let key = default_key(root.to_string_lossy());
-        let opts = RegisterOptions {
-            kind: Some(ProjectKind::Overlay),
-            base: Some(base.to_string_lossy().into_owned()),
-            ..Default::default()
-        };
-        register_project(&shared.options.state_dir, &root, &opts).unwrap();
-        let other = OtherProcess::start();
-        other.holds(&root, WRITER_LOCK_FILE);
-        {
-            let mut state = shared.lock();
-            state.holds.insert(key.clone(), Hold::opening(1));
-            state.layer_builds_owed.insert(key.clone());
-            state.layer_failures.insert(key.clone(), "old".into());
-        }
-        assert_eq!(open_job(&shared, "open", &key.root, None, None, None), Ok(()));
-        let state = shared.lock();
-        assert!(matches!(state.holds[&key].phase, HoldPhase::Foreign { .. }));
-        assert!(state.layer_builds_owed.contains(&key));
-        assert_eq!(state.layer_failures[&key], "old");
     }
 
     #[test]

@@ -17,7 +17,6 @@ pub(super) struct ServiceState {
     pub(super) cancellations: HashMap<String, Arc<AtomicBool>>,
     pub(super) holds: HashMap<HoldKey, Hold>,
     pub(super) layer_failures: HashMap<HoldKey, String>,
-    pub(super) base_requests: HashMap<HoldKey, HoldKey>,
     pub(super) layer_builds_owed: HashSet<HoldKey>,
     pub(super) building: HashSet<HoldKey>,
     pub(super) failed_builds: HashSet<HoldKey>,
@@ -25,7 +24,6 @@ pub(super) struct ServiceState {
     pub(super) graph_waits: HashMap<HoldKey, GraphKey>,
     pub(super) plain_cold_builds: HashSet<HoldKey>,
     pub(super) rebuild_jobs: HashSet<String>,
-    pub(super) seed_fallbacks: HashSet<String>,
     pub(super) explicit_builds: HashSet<HoldKey>,
     pub(super) job_starts: HashMap<String, super::job_start::JobStart>,
     pub(super) builds: HashMap<String, IndexResult>,
@@ -55,7 +53,7 @@ impl ServiceState {
             .running
             .iter()
             .chain(&left.waiting)
-            .filter(|job| matches!(job.kind, JobKind::ColdBuild | JobKind::Seed))
+            .filter(|job| job.kind == JobKind::ColdBuild)
             .map(|job| HoldKey { root: job.root.clone(), folder: job.folder.clone() })
             .collect();
         ServiceState {
@@ -66,7 +64,6 @@ impl ServiceState {
             cancellations: HashMap::new(),
             holds: HashMap::new(),
             layer_failures: HashMap::new(),
-            base_requests: HashMap::new(),
             layer_builds_owed: HashSet::new(),
             building,
             failed_builds: HashSet::new(),
@@ -74,7 +71,6 @@ impl ServiceState {
             graph_waits: HashMap::new(),
             plain_cold_builds: HashSet::new(),
             rebuild_jobs: HashSet::new(),
-            seed_fallbacks: HashSet::new(),
             explicit_builds: HashSet::new(),
             job_starts: HashMap::new(),
             builds: HashMap::new(),

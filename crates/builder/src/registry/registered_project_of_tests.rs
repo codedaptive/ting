@@ -48,8 +48,7 @@ fn s124_record_for_another_root_returns_none() {
         "root": "/another/root",
         "commonDir": null,
         "flags": 2,
-        "registeredAt": "2026-11-13T00:00:00.000Z",
-        "seedNonce": "nonce"
+        "registeredAt": "2026-11-13T00:00:00.000Z"
     });
     write_record(&state, &root, &body.to_string());
     assert_eq!(registered_project_of(&state, &root), None);
@@ -60,9 +59,7 @@ fn s124_registered_record_is_returned() {
     let state = temp_dir("registry-read-state");
     let root = temp_dir("registry-read-root");
     let registered = register_project(&state, &root, &RegisterOptions {
-        seeded: true,
         common_dir: Some("/common".into()),
-        seed_nonce: Some("nonce".into()),
         ..RegisterOptions::default()
     }).unwrap();
     assert_eq!(registered_project_of(&state, &root), Some(registered));

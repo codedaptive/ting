@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
@@ -11,7 +11,6 @@ use super::end_job_clock::end_job_clock;
 use super::finish_build::finish_build;
 use super::hold_key::HoldKey;
 use super::job_start::JobStart;
-use super::nearest_source::nearest_source;
 use super::run_cold_build::run_cold_build;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
@@ -49,7 +48,6 @@ pub(super) fn cold_build_job(
             ),
             None => build_project_index(root, db_path, options, timeout, report, cancel).map_err(Into::into),
         },
-        &|path, folder| nearest_source(path, folder),
     )
 }
 
@@ -60,7 +58,6 @@ fn job<L, S, F>(
     lookup: L,
     sleep: S,
     compose: F,
-    find: &dyn Fn(&Path, Option<&str>) -> Option<(PathBuf, PathBuf)>,
 ) -> Result<(), WatchSyncError>
 where
     L: FnOnce(&str) -> Option<String>,
@@ -70,12 +67,11 @@ where
 {
     let path = Path::new(&key.root);
     let folder = key.folder.as_deref();
-    let (plain, explicit, fallback, rebuild) = {
+    let (plain, explicit, rebuild) = {
         let mut state = shared.lock();
         (
             state.plain_cold_builds.remove(&key),
             state.explicit_builds.remove(&key),
-            state.seed_fallbacks.remove(id),
             state.rebuild_jobs.contains(id),
         )
     };
@@ -92,9 +88,9 @@ where
             format!("the cold build was not started: {}", refusal.reason)
         })
         .map(|()| {
-            if !fallback && !rebuild {
-                let decision = decide_cold_start(&shared.options.state_dir, &default_vcs(), path, folder, find);
-                if let Some(start) = start_without_build(shared, id, &key, explicit, plain, decision)? {
+            if !rebuild {
+                let decision = decide_cold_start(&default_vcs(), path, folder);
+                if let Some(start) = start_without_build(shared, &key, decision)? {
                     return Ok(Some(start));
                 }
             }
@@ -108,14 +104,14 @@ where
                 compose,
             )
         });
-    settle_build(shared, id, key, (explicit, plain, fallback), outcome)
+    settle_build(shared, id, key, explicit, outcome)
 }
 
 fn settle_build(
     shared: &ServiceShared,
     id: &str,
     key: HoldKey,
-    (explicit, plain, fallback): (bool, bool, bool),
+    explicit: bool,
     outcome: Result<Result<Option<JobStart>, WatchSyncError>, String>,
 ) -> Result<(), WatchSyncError> {
     let mut state = shared.lock();
@@ -143,5 +139,5 @@ where
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
         -> Result<IndexResult, BuildFailure>,
 {
-    job(shared, id, HoldKey { root: root.to_string(), folder: None }, lookup, sleep, compose, &|_, _| None)
+    job(shared, id, HoldKey { root: root.to_string(), folder: None }, lookup, sleep, compose)
 }

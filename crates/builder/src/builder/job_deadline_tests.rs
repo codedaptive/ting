@@ -20,7 +20,6 @@ fn every_kind_uses_its_deadline_class() {
         (PrepareGraph, 42, other),
         (Sync, 13, "CCTING_SYNC_DEADLINE_MS"),
         (WatchSync, 13, "CCTING_SYNC_DEADLINE_MS"),
-        (Seed, 42, other),
         (CatchUp, 42, other),
         (Recover, 42, other),
         (Open, 42, other),

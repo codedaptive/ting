@@ -34,8 +34,6 @@ mod builder_service_watch_kind_in;
 mod builder_service_handle;
 mod builder_service_options;
 mod builder_service_queue_state;
-mod builder_service_seed_worktree;
-mod builder_service_seed_worktree_in;
 mod builder_service_serve;
 mod builder_service_start;
 mod builder_service_stop;
@@ -52,16 +50,11 @@ mod build_progress;
 mod build_progress_from;
 mod build_outcome;
 mod catch_up_layer;
-mod catch_up_layers_after;
-mod catch_up_layers_owed;
-#[cfg(test)]
-mod catch_up_layers_owed_tests;
 mod catch_up_outcome;
 mod catch_up_owed_after;
 mod catch_up_start;
 mod caught_up;
 mod ceiling_reply;
-mod check_catch_up;
 mod clean_up_queue;
 mod check_freshness_of;
 mod claim_init_root;
@@ -73,7 +66,6 @@ mod cold_reservation_book_fit;
 mod cold_reservation_book_release;
 mod cold_reservation_book_total;
 mod cold_start;
-mod copied_answer;
 mod decide_cold_start;
 mod explicit_build;
 mod cold_build_delay;
@@ -81,8 +73,6 @@ mod cold_build_delay_wait;
 mod cold_build_job;
 mod finish_build;
 mod start_without_build;
-#[cfg(test)]
-mod start_without_build_tests;
 mod cold_build_refusal;
 mod detach_progress_request;
 mod cold_build_root;
@@ -92,10 +82,6 @@ mod cold_build_knob_wait;
 mod discard_abandoned_root;
 mod ensure_outcome;
 mod ensure_root;
-mod failed_over;
-#[cfg(test)]
-mod failed_over_tests;
-mod settled_chain;
 mod finish_job;
 mod format_job_line;
 mod freshness_of;
@@ -136,27 +122,21 @@ mod join_runners;
 mod job_cold_reservation;
 mod job_start;
 mod kind_name;
-mod layer_catch_up;
 mod layer_finished;
 #[cfg(test)]
 mod layer_finished_tests;
-mod layer_settled;
 mod layer_state;
 mod layer_state_of;
 #[cfg(test)]
 mod layer_state_of_tests;
 #[cfg(test)]
 mod layer_state_tests;
-mod layers_to_catch_up;
-#[cfg(test)]
-mod layers_to_catch_up_tests;
 mod lineage_refusal;
 mod lock_unavailable;
 mod maintenance;
 mod nearest_root;
 #[cfg(test)]
 mod nearest_root_tests;
-mod nearest_source;
 mod open_index_writer;
 mod begin_open;
 mod install;
@@ -203,7 +183,6 @@ mod own_generation_record;
 mod own_generation_record_tests;
 mod over_ceiling;
 mod over_ceiling_message;
-mod overlay_over_clone;
 mod paths_sync;
 mod poll_deadlines;
 #[cfg(test)]
@@ -224,36 +203,29 @@ mod queue_place_of;
 mod queue_places_due;
 mod send_queue_places;
 mod send_places_after_unlock;
-mod init_from_sibling;
-mod sibling_init;
-mod seeded_build_answer;
 mod queue_open;
 mod queue_layer_build;
 #[cfg(test)]
 mod queue_layer_build_tests;
-mod queue_layer_builds_at_start;
-#[cfg(test)]
-mod queue_layer_builds_at_start_tests;
 mod queue_owed_catch_up;
-mod queue_seed;
 mod queue_watch_sync;
-mod read_layer_currency;
 mod read_layer_currency_in;
 mod rearm_watch;
 mod rebuild_beside;
 #[cfg(test)]
 mod rebuild_beside_tests;
 mod rebuild_in_progress_message;
-mod rebuild_old_index;
+mod rebuild_own_layer;
+mod retry_failed_graph;
+mod discard_older_index;
+mod hold_index_file;
+mod own_layer_built;
 mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;
 mod register_root;
 #[cfg(test)]
 mod register_root_tests;
-mod request_base;
-#[cfg(test)]
-mod request_base_tests;
 mod request_layer_build;
 mod record_deadline_failure;
 #[cfg(test)]
@@ -270,12 +242,10 @@ mod end_job_clock_tests;
 mod take_open_writer;
 #[cfg(test)]
 mod take_open_writer_tests;
-mod unfinished_base;
 mod wait_for_bases;
 #[cfg(test)]
 mod wait_for_bases_tests;
 mod base_wait;
-mod wait_on_base;
 mod wait_on_graph;
 mod graph_need;
 mod layer_graph_need;
@@ -365,20 +335,10 @@ mod job_gate_wait_tests;
 mod builder_service_runners_tests;
 #[cfg(test)]
 mod dispatch_runners_tests;
-mod seed_job;
-mod seed_and_register;
-mod seed_now;
-mod seed_or_build;
-mod seed_or_build_with;
-mod seed_outcome;
-mod seed_worktree;
 mod service_shared;
 mod session_start_queued;
 #[cfg(test)]
 mod session_start_queued_tests;
-mod sibling_copy_source;
-#[cfg(test)]
-mod sibling_copy_source_tests;
 mod service_state;
 mod state_guard;
 mod service_shared_new;
@@ -507,7 +467,6 @@ pub use build_finished::build_finished;
 pub use layer_finished::layer_finished;
 pub use open_layer_base::open_layer_base;
 pub use open_own_layer::open_own_layer;
-pub use read_layer_currency::read_layer_currency;
 pub use read_layer_currency_in::read_layer_currency_in;
 pub use rebuild_in_progress_message::REBUILD_IN_PROGRESS_MESSAGE;
 pub use housekeeping_hook::HousekeepingHook;
@@ -518,9 +477,7 @@ pub use maintenance::StepOutcome;
 pub use paths_sync::PathsSync;
 pub use refusal_reason::RefusalReason;
 pub use refused_path::RefusedPath;
-pub use seed_outcome::SeedOutcome;
 pub use session_start_queued::SessionStartQueued;
-pub use sibling_copy_source::sibling_copy_source;
 pub use sync_answer::SyncAnswer;
 pub use unbuilt_directory::UnbuiltDirectory;
 #[cfg(any(test, feature = "test-support"))]
@@ -574,8 +531,6 @@ mod builder_service_freshness_tests;
 #[cfg(test)]
 mod builder_service_handle_tests;
 #[cfg(test)]
-mod builder_service_seed_worktree_in_tests;
-#[cfg(test)]
 mod builder_service_queue_state_tests;
 #[cfg(test)]
 mod builder_service_serve_tests;
@@ -597,8 +552,6 @@ mod catch_up_start_tests;
 mod caught_up_tests;
 #[cfg(test)]
 mod ceiling_reply_tests;
-#[cfg(test)]
-mod check_catch_up_tests;
 #[cfg(test)]
 mod clean_up_queue_tests;
 #[cfg(test)]
@@ -674,8 +627,6 @@ mod kind_name_tests;
 #[cfg(test)]
 mod lock_unavailable_tests;
 #[cfg(test)]
-mod nearest_source_tests;
-#[cfg(test)]
 mod open_index_writer_tests;
 #[cfg(test)]
 mod install_tests;
@@ -708,8 +659,6 @@ mod send_queue_places_tests;
 #[cfg(test)]
 mod send_places_after_unlock_tests;
 #[cfg(test)]
-mod init_from_sibling_tests;
-#[cfg(test)]
 mod queue_catch_up_tests;
 #[cfg(test)]
 mod queue_empty_tests;
@@ -718,13 +667,9 @@ mod queue_place_of_tests;
 #[cfg(test)]
 mod queue_place_tests;
 #[cfg(test)]
-mod seeded_build_answer_tests;
-#[cfg(test)]
 mod queue_open_tests;
 #[cfg(test)]
 mod queue_owed_catch_up_tests;
-#[cfg(test)]
-mod queue_seed_tests;
 #[cfg(test)]
 mod queue_watch_sync_tests;
 #[cfg(test)]
@@ -748,21 +693,7 @@ mod run_job_tests;
 #[cfg(test)]
 mod run_jobs_tests;
 #[cfg(test)]
-mod seed_and_register_tests;
-#[cfg(test)]
-mod seed_job_tests;
-#[cfg(test)]
-mod seed_now_tests;
-#[cfg(test)]
 mod decide_cold_start_tests;
-#[cfg(test)]
-mod seed_or_build_tests;
-#[cfg(test)]
-mod seed_or_build_with_tests;
-#[cfg(test)]
-mod seed_outcome_tests;
-#[cfg(test)]
-mod seed_worktree_tests;
 #[cfg(test)]
 mod service_shared_tests;
 #[cfg(test)]

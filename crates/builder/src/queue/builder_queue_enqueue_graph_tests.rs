@@ -16,7 +16,6 @@ fn a_graph_is_queued_once_by_its_key_and_another_branch_joins_it() {
             root: "/w".into(),
             folder: None,
             paths: vec![],
-            also_roots: vec![],
             attempt: 0,
             not_before_ms: 0,
             graph: Some(main.clone()),
