@@ -40,6 +40,10 @@ fn guidance(root: &Path, text: &str) -> bool {
         .iter().all(|token| text.contains(token))
 }
 
+fn built(server: &Server, root: &Path) -> bool {
+    ::builder::open_layer_base(&server.state, root, None).is_ok()
+}
+
 fn report(args: &[&str], output: &Output) -> String {
     format!("{args:?}: exit {:?}, stdout {:?}, stderr {:?}", output.status.code(),
         String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr))
@@ -84,7 +88,7 @@ fn zit_a_nine_level_folder_gets_the_lineage_guidance_on_every_command() {
         } else {
             guidance(&root, &stdout)
         };
-        let initialized = args[0] == "init" && ::store::location::is_initialized_in(&root, None);
+        let initialized = args[0] == "init" && built(&server, &root);
         if output.status.code() != Some(*code) || !correct || initialized {
             failures.push(format!("{}; expected exit {code}, guidance{}; initialized after init: {initialized}",
                 report(args, &output), if *json { " as the only JSON message" } else { "" }));
@@ -150,7 +154,7 @@ fn zit_a_folder_deepened_past_the_ceiling_after_its_build_gets_guidance_and_a_si
     let root_arg = root.to_str().unwrap();
     let init_args = ["init", "-y", root_arg];
     let init = server.command(&root).args(init_args).output().unwrap();
-    assert!(init.status.code() == Some(0) && ::store::location::is_initialized_in(&root, None),
+    assert!(init.status.code() == Some(0) && built(&server, &root),
         "expected exit 0 and initialized index; {}", report(&init_args, &init));
     let before = prompt_hook(&server, &root);
     assert!(before.status.code() == Some(0) && !before.stdout.is_empty(),
@@ -200,7 +204,7 @@ fn zit_an_eight_level_folder_builds_and_answers() {
     let mut failures = Vec::new();
     for args in rows {
         let output = server.command(&root).args(*args).output().unwrap();
-        let initialized = ::store::location::is_initialized_in(&root, None);
+        let initialized = built(&server, &root);
         if output.status.code() != Some(0) || !initialized
             || String::from_utf8_lossy(&output.stdout).contains("lineage levels") {
             failures.push(format!("{}; expected exit 0, initialized index and no guidance; initialized: {initialized}", report(args, &output)));
