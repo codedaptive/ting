@@ -122,6 +122,8 @@ mod default_measurement_timeout_tests;
 #[cfg(test)]
 mod end_freshness_measurements_tests;
 #[cfg(test)]
+mod end_freshness_measurements_of_tests;
+#[cfg(test)]
 mod head_at_recorded_tests;
 #[cfg(test)]
 mod indexed_dirty_paths_tests;

@@ -192,6 +192,8 @@ mod builder_client_remove_index_tests;
 #[cfg(test)]
 mod builder_client_remove_index_in_tests;
 #[cfg(test)]
+mod builder_client_remove_index_entries_in_tests;
+#[cfg(test)]
 mod builder_client_run_maintenance_tests;
 #[cfg(test)]
 mod builder_client_start_tests;

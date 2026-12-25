@@ -31,10 +31,10 @@ mod integration {
     #[test]
     fn remove_index_forgets_the_root_and_answers_removed() {
         let not_a_flag =
-            Err(WatchSyncError::Failed("the index builder's removeIndex reply is not a removed flag".into()));
+            Err(WatchSyncError::Failed("the index builder's removeIndex reply is not an index removal".into()));
         let rows: [(&str, Result<bool, WatchSyncError>); 6] = [
-            (r#"{"id":1,"ok":true,"result":{"removed":true}}"#, Ok(true)),
-            (r#"{"id":1,"ok":true,"result":{"removed":false}}"#, Ok(false)),
+            (r#"{"id":1,"ok":true,"result":{"removed":true,"kept":[]}}"#, Ok(true)),
+            (r#"{"id":1,"ok":true,"result":{"removed":false,"kept":[]}}"#, Ok(false)),
             (r#"{"id":1,"ok":true}"#, not_a_flag.clone()),
             (r#"{"id":1,"ok":true,"result":{"removed":1}}"#, not_a_flag),
             (

@@ -1,0 +1,101 @@
+// codechi:test zit
+mod integration {
+    use super::super::builder_test_support::{default_key, indexed_repo, service};
+    use super::super::caught_up::caught_up;
+    use super::super::hold_result::HoldResult;
+    use super::super::hold_root::hold_root;
+    use super::super::remove_index_root::remove_index_root;
+    use ::store::location::database_path;
+    use ::watch_sync::WatchSyncError;
+
+    #[test]
+    fn zit_uninit_with_another_handle_open_removes_nothing() {
+        let root = indexed_repo("uninit-other-handle");
+        let (service, _) = service("uninit-other-handle");
+        let key = root.to_string_lossy().into_owned();
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
+        caught_up(&service.shared, &key, None);
+        let held = service.shared.lock().holds[&default_key(&key)].store.as_ref().unwrap().clone();
+        match remove_index_root(&service.shared, &key, None) {
+            Err(WatchSyncError::LockUnavailable(message)) => {
+                assert!(message.contains(&format!("PID {}", std::process::id())));
+                assert!(message.contains("removed nothing"));
+            }
+            other => panic!("unexpected result: {other:?}"),
+        }
+        assert!(database_path(&root).exists());
+        drop(held);
+    }
+
+    #[test]
+    fn zit_uninit_waits_for_a_closing_release_then_removes() {
+        let root = indexed_repo("uninit-closing-release");
+        let (service, _) = service("uninit-closing-release");
+        let name = root.to_string_lossy().into_owned();
+        let key = default_key(&name);
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
+        caught_up(&service.shared, &name, None);
+        service.shared.lock().holds.get_mut(&key).unwrap().closed = true;
+        let shared = service.shared.clone();
+        let worker = std::thread::spawn(move || remove_index_root(&shared, &name, None));
+        let mut state = service.shared.lock();
+        while !state.building.contains(&key) {
+            state = service.shared.wait_for_change(state);
+        }
+        assert!(database_path(&root).exists());
+        let hold = state.holds.remove(&key).unwrap();
+        drop(state);
+        drop(hold);
+        service.shared.notify();
+        assert_eq!(worker.join().unwrap(), Ok(crate::IndexRemoval { removed: true, kept: vec![] }));
+        assert!(!database_path(&root).parent().unwrap().exists());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn zit_uninit_windows_open_file_stops_in_order() {
+        use std::fs::{self, OpenOptions};
+        use std::os::windows::fs::OpenOptionsExt;
+        use super::super::builder_test_support::idle_shared;
+        let root = ::repo_state::git::temp_dir("uninit-open-file");
+        let db = database_path(&root);
+        let folder = db.parent().unwrap();
+        fs::create_dir_all(folder).unwrap();
+        for name in ["ccting.db", "ccting.db-wal", "ccting-search.db", "db.key"] {
+            fs::write(folder.join(name), "data").unwrap();
+        }
+        let file = OpenOptions::new().read(true).share_mode(1 | 2).open(&db).unwrap();
+        let (shared, _) = idle_shared("uninit-open-file");
+        let result = remove_index_root(&shared, &root.to_string_lossy(), None);
+        match result {
+            Err(WatchSyncError::Failed(message)) => {
+                assert!(message.contains(&db.to_string_lossy().to_string()));
+                let left = message.split_once("left:").unwrap().1;
+                assert!(left.contains(&db.to_string_lossy().to_string()));
+                assert!(left.contains(&folder.join("db.key").to_string_lossy().to_string()));
+            }
+            other => panic!("unexpected result: {other:?}"),
+        }
+        assert!(db.exists());
+        assert!(folder.join("db.key").exists());
+        assert!(!folder.join("ccting.db-wal").exists());
+        assert!(!folder.join("ccting-search.db").exists());
+        drop(file);
+    }
+
+    #[test]
+    fn zit_uninit_at_shutdown_removes_nothing() {
+        let root = indexed_repo("uninit-stopping");
+        let (service, _) = service("uninit-stopping");
+        let key = root.to_string_lossy().into_owned();
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
+        caught_up(&service.shared, &key, None);
+        {
+            let mut state = service.shared.lock();
+            state.holds.get_mut(&default_key(&key)).unwrap().closed = true;
+            state.stopping = true;
+        }
+        assert_eq!(remove_index_root(&service.shared, &key, None), Err(WatchSyncError::Failed("the index builder is stopping".into())));
+        assert!(database_path(&root).exists());
+    }
+}

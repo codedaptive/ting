@@ -707,6 +707,10 @@ mod release_every_hold_tests;
 #[cfg(test)]
 mod release_hold_tests;
 #[cfg(test)]
+mod kept_index_reason_from_tests;
+#[cfg(test)]
+mod remove_index_root_tests;
+#[cfg(test)]
 mod release_root_tests;
 #[cfg(test)]
 mod root_key_tests;

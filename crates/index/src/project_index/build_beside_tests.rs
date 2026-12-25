@@ -1,9 +1,10 @@
 // codechi:test zit
+mod integration {
 use std::fs;
 
 use ::repo_state::git::temp_dir;
 
-use super::build_beside::build_beside;
+use super::super::build_beside::build_beside;
 
 #[derive(Clone, Copy)]
 enum Build {
@@ -62,12 +63,43 @@ fn a_build_beside_installs_over_the_old_index_only_once_its_build_succeeds() {
             Ok(other) => panic!("{row}: unexpected value {other}"),
         };
         assert_eq!(got, expected, "{row}");
-        assert_eq!(saw_stale, Some(false), "{row}");
+        assert_eq!(saw_stale, Some(leftover), "{row}");
         assert_eq!(fs::read_to_string(&db).ok().as_deref(), Some(db_text), "{row}");
         assert_eq!(fs::read_to_string(dir.join("ccting-search.db")).ok().as_deref(), search_text, "{row}");
         for name in ["ccting.db-wal", "ccting.db-shm", "ccting-search-delta.db"] {
             assert_eq!(dir.join(name).exists(), old_files_left, "{row} {name}");
         }
-        assert!(!dir.join("rebuild").exists(), "{row}");
+        assert_eq!(dir.join("rebuild").exists(), leftover, "{row}");
     }
+}
+
+#[test]
+fn build_beside_keeps_foreign_files_and_refuses_to_replace_directories() {
+    for blocked in [false, true] {
+        let dir = temp_dir(&format!("build-beside-foreign-{blocked}"));
+        let db = dir.join("ccting.db");
+        fs::write(&db, "old").unwrap();
+        fs::write(dir.join("notes.txt"), "original").unwrap();
+        fs::create_dir(dir.join("rebuild")).unwrap();
+        fs::write(dir.join("rebuild/notes.txt"), "scratch").unwrap();
+        if blocked {
+            fs::create_dir(dir.join("ccting-search.db")).unwrap();
+            fs::write(dir.join("ccting-search.db/part"), "untouched").unwrap();
+        }
+        let result = build_beside(&db, |at| {
+            fs::write(at, "new").unwrap();
+            fs::write(at.with_file_name("ccting-search.db"), "search").unwrap();
+            Ok::<_, String>(())
+        }, |error| error.to_string());
+        if blocked {
+            assert!(result.unwrap_err().contains("ccting-search.db"));
+            assert_eq!(fs::read_to_string(dir.join("ccting-search.db/part")).unwrap(), "untouched");
+        } else {
+            assert_eq!(result, Ok(()));
+            assert_eq!(fs::read_to_string(&db).unwrap(), "new");
+        }
+        assert_eq!(fs::read_to_string(dir.join("notes.txt")).unwrap(), "original");
+        assert_eq!(fs::read_to_string(dir.join("rebuild/notes.txt")).unwrap(), "scratch");
+    }
+}
 }
