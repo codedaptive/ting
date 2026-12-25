@@ -12,6 +12,10 @@ impl Vcs for RevisionVcs {
         (self.stored_contents_up_to)(ids, max_bytes)
     }
 
+    fn stored_contents(&self, _: &Path, ids: &[String]) -> Result<Vec<Vec<u8>>, VcsError> {
+        (self.stored_contents_up_to)(ids, u64::MAX)
+    }
+
     fn file_bytes_at_revision(&self, _: &Path, revision: &Revision, path: &str) -> Result<Option<Vec<u8>>, VcsError> {
         (self.file_bytes_at_revision)(revision, path)
     }

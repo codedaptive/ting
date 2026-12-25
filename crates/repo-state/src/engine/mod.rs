@@ -75,6 +75,7 @@ pub use freshness_fence::FreshnessFence;
 pub use index_settled::index_settled;
 pub use indexed_dirty_paths::indexed_dirty_paths;
 pub use indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
+pub(crate) use is_scope_file::is_scope_file;
 pub use layer_scope::LayerScope;
 pub use layer_scope_digest_key::LAYER_SCOPE_DIGEST_KEY;
 pub use left_out_paths::left_out_paths;

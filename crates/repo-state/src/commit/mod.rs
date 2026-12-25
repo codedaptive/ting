@@ -16,6 +16,8 @@ mod linked_file;
 mod linked_file_tests;
 mod list_commit;
 mod materialize_commit;
+#[cfg(test)]
+mod materialize_commit_zit_tests;
 mod outside_inputs_digest;
 #[cfg(test)]
 mod outside_inputs_digest_zit_tests;
