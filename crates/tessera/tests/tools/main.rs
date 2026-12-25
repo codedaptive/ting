@@ -23,6 +23,7 @@
 //! Walk metadata adds passed-over code to `not-indexed` and data counts to JSON only; the topmost layer
 //! holding each count wins (`tool_not_indexed_walk_counts`).
 //! Xiu Part B and C answers over indexed Rust and Python fixtures (`xiu_references`, `xiu_reachable`, `xiu_orphaned_by`, `xiu_inline_check`).
+//! A builder-published own-layer chain opens and answers across its layers (`zit_indexed_project_over_own_layer`).
 
 mod blast_changed_files;
 mod blast_repo;
@@ -163,5 +164,6 @@ mod xiu_b_fixture;
 mod xiu_references;
 mod xiu_reachable;
 mod xiu_orphaned_by;
+mod zit_indexed_project_over_own_layer;
 mod zit_shared_base_reader;
 mod zit_two_graphs_one_folder;
