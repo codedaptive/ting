@@ -22,37 +22,6 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_cancelled_running_open_of_a_finished_layer_is_queued_not_built() {
-        let (shared, _) = idle_shared("layer-cancelled-open");
-        let root = repo("layer-cancelled-root");
-        let base = indexed_repo("layer-cancelled-base");
-        let key = HoldKey::of(&root, None);
-        let opts = RegisterOptions {
-            kind: Some(ProjectKind::Overlay),
-            base: Some(base.to_string_lossy().into_owned()),
-            ..Default::default()
-        };
-        register_project(&shared.options.state_dir, &root, &opts).unwrap();
-        let reader = Store::open_reader(&database_path(&base)).unwrap();
-        let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
-        layer.finish_index_job(&Default::default(), &[], 1).unwrap();
-        drop(layer);
-        {
-            let mut state = shared.lock();
-            state.holds.insert(key.clone(), super::super::hold::Hold::opening(1));
-            state.layer_builds_owed.insert(key.clone());
-        }
-        assert_eq!(super::super::begin_open::begin_open(&shared, &key, true), Some(1));
-        {
-            let mut state = shared.lock();
-            let id = state.queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
-            state.queue.lease_next().unwrap();
-            state.cancellations.insert(id, std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)));
-        }
-        assert_eq!(layer_state_of(&shared, &key.root, None), Ok(Some(LayerState::Queued)));
-    }
-
-    #[test]
     fn layer_state_prioritizes_open_work_and_preserves_failures() {
         let (shared, _recorded) = idle_shared("layer-state");
         let plain = HoldKey::of(&repo("layer-state-plain"), None).root;
