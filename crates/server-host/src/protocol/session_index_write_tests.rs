@@ -26,6 +26,8 @@ struct FakeBuilder {
     projects: OnceLock<Arc<OpenProjects>>,
     probe: Mutex<Option<JoinHandle<()>>>,
     events: Arc<Mutex<Vec<&'static str>>>,
+    observe_removal: bool,
+    removal_state: Mutex<Option<(bool, bool)>>,
 }
 
 /// How long a probing write lets its open run before it answers. Only an open the server failed to hold back can
@@ -44,7 +46,7 @@ fn build_json() -> Value {
 impl FakeBuilder {
     fn write<T>(&self, method: &'static str, root: &Path, folder: Option<&str>, quiet: bool, ok: T) -> Option<Result<T, WatchSyncError>> {
         self.writes.lock().unwrap().push((method, root.to_owned(), folder.map(str::to_string), quiet));
-        if let Some(projects) = self.projects.get().cloned() {
+        if let Some(projects) = self.projects.get().filter(|_| !self.observe_removal).cloned() {
             let (root, events) = (root.to_owned(), self.events.clone());
             *self.probe.lock().unwrap() = Some(std::thread::spawn(move || {
                 drop(projects.open_in(&root, None).unwrap());
@@ -80,6 +82,13 @@ impl ProjectBuilder for FakeBuilder {
         self.write("index", root, folder, quiet, serde_json::from_value(build_json()).unwrap())
     }
     fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, WatchSyncError>> {
+        if self.observe_removal {
+            let projects = self.projects.get().unwrap();
+            *self.removal_state.lock().unwrap() = Some((
+                projects.roots().iter().any(|open| open == root),
+                projects.is_fenced_in(root, folder),
+            ));
+        }
         self.write("remove_index", root, folder, false, true)
     }
 }
@@ -238,6 +247,18 @@ mod integration {
             let asked: Vec<_> = asked.into_iter().map(|(method, folder, quiet)| (method, PathBuf::from("/r"), folder, quiet)).collect();
             assert_eq!(*builder.writes.lock().unwrap(), asked, "{case}");
         }
+    }
+
+    #[test]
+    fn zit_uninit_closes_its_project_and_holds_the_fence_during_removal() {
+        let builder = Arc::new(FakeBuilder { observe_removal: true, ..Default::default() });
+        let engine = Arc::new(Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone()));
+        assert!(builder.projects.set(engine.projects.clone()).is_ok());
+        drop(engine.projects.open_in(Path::new("/r"), None).unwrap());
+        assert_eq!(engine.projects.roots(), [PathBuf::from("/r")]);
+        let session = Session::shared(None, &[], engine).with_control_client(true);
+        assert_eq!(reply(&session, json!({"root":"/r","op":"uninit"}))["result"], json!({"routed":true,"result":{"removed":true}}));
+        assert_eq!(*builder.removal_state.lock().unwrap(), Some((false, true)));
     }
 
     #[test]
