@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use super::named_files::named_files;
 use super::{RecoveryFinding, RegistryState};
 use crate::database::base::file_error::file_error;
-use crate::location::{search_index_file_path, search_tier_suffix, IdentityName};
+use crate::location::{search_index_file_path, search_tier_store_file, IdentityName};
 use crate::StoreError;
 
 enum Folder {
@@ -53,11 +53,8 @@ pub(super) fn unnamed_files(
 fn classify(
     path: &Path, folder: &Folder, named: &HashSet<PathBuf>, rebuilt_at: Option<i64>,
 ) -> Option<RecoveryFinding> {
-    let stem = path.file_name()?.to_str()?.strip_suffix(".db")?;
-    let store = stem
-        .rsplit_once(".search")
-        .map(|(name, _)| path.with_file_name(format!("{name}.db")))
-        .filter(|store| search_tier_suffix(&search_index_file_path(store), path).is_some());
+    path.file_name()?.to_str()?.strip_suffix(".db")?;
+    let store = search_tier_store_file(path);
     if store.as_ref().is_some_and(|file| {
         file.is_file() || named.contains(&search_index_file_path(file))
     }) {

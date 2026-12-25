@@ -143,4 +143,7 @@ fn remove_unnamed_file() {
     for path in [&search, &tiers[0], &tiers[1]] { std::fs::write(path, b"file").unwrap(); }
     assert!(registry.remove_unnamed_file(&search).unwrap(), "orphan search");
     assert!(!search.exists() && tiers.iter().all(|path| !path.exists()), "search tiers removed with orphan search");
+    for path in [&search, &tiers[0], &tiers[1]] { std::fs::write(path, b"file").unwrap(); }
+    assert!(registry.remove_unnamed_file(&tiers[0]).unwrap(), "orphan tier");
+    assert!(!search.exists() && tiers.iter().all(|path| !path.exists()), "search family removed with orphan tier");
 }
