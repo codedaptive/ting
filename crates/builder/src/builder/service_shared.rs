@@ -3,6 +3,8 @@ use std::sync::{Arc, Condvar, Mutex};
 
 use super::cold_reservation_book::ColdReservationBook;
 #[cfg(any(test, feature = "test-support"))]
+use super::graph_before_seal_hook::GraphBeforeSealHook;
+#[cfg(any(test, feature = "test-support"))]
 use super::graph_search_fill_hook::GraphSearchFillHook;
 #[cfg(any(test, feature = "test-support"))]
 use super::own_generation_build_hook::OwnGenerationBuildHook;
@@ -22,6 +24,8 @@ pub(super) struct ServiceShared {
     pub(super) registry: Registry,
     #[cfg(any(test, feature = "test-support"))]
     pub(super) graph_before_publish: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
+    #[cfg(any(test, feature = "test-support"))]
+    pub(super) graph_before_seal: Mutex<Option<GraphBeforeSealHook>>,
     #[cfg(any(test, feature = "test-support"))]
     pub(super) graph_search_fill: Mutex<Option<GraphSearchFillHook>>,
     #[cfg(any(test, feature = "test-support"))]

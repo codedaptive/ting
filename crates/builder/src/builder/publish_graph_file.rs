@@ -7,7 +7,9 @@ use super::graph_prepared::GraphPrepared;
 use super::service_shared::ServiceShared;
 use crate::GraphTarget;
 use ::repo_state::Vcs;
-use ::store::location::{graph_file_path, preparing_graph_file_path, remove_database_files};
+use ::store::location::{
+    graph_file_path, preparing_graph_file_path, remove_database_files, search_index_file_path, search_index_files,
+};
 use ::store::registry::{Publication, PublishOutcome, StoreState};
 use ::store::{Store, StoreError};
 use ::watch_sync::{classify_store_error, WatchSyncError};
@@ -29,7 +31,7 @@ pub(super) fn publish_graph_file(
         discard_graph(shared, graph_id, job_id);
         return Ok(GraphPrepared::AlreadyPublished { identity });
     }
-    let published = seal_and_publish(shared, id, vcs, target, graph_id, store, &identity, &named);
+    let published = seal_and_publish(shared, id, vcs, target, graph_id, job_id, store, &identity, &named);
     match &published {
         Err(_) => discard_graph(shared, graph_id, job_id),
         Ok(_) => end_registry_job(shared, job_id),
@@ -44,6 +46,7 @@ fn seal_and_publish(
     vcs: &dyn Vcs,
     target: &GraphTarget,
     graph_id: i64,
+    job_id: i64,
     store: Store,
     identity: &str,
     named: &Path,
@@ -57,12 +60,10 @@ fn seal_and_publish(
         shared.registry.add_graph_branch(graph_id, branch).map_err(store_error)?;
     }
     shared.registry.set_graph_state(graph_id, StoreState::Publishing, Some(identity)).map_err(store_error)?;
+    before_seal(shared, graph_id, job_id, identity);
     match store.seal_graph_file(named) {
         Err(StoreError::LayerExists { .. }) => {
-            let preparing = preparing_graph_file_path(&shared.options.state_dir, graph_id);
-            if let Err(error) = remove_database_files(&preparing) {
-                shared.log(&format!("could not remove {}: {error}", preparing.display()));
-            }
+            remove_preparing_files(shared, graph_id);
             return Ok(GraphPrepared::AlreadyPublished { identity: identity.into() });
         }
         sealed => sealed.map_err(store_error)?,
@@ -75,6 +76,31 @@ fn seal_and_publish(
         PublishOutcome::Discarded => Err(WatchSyncError::Failed(format!("graph {identity} was discarded at publication"))),
     }
 }
+
+fn remove_preparing_files(shared: &ServiceShared, graph_id: i64) {
+    let preparing = preparing_graph_file_path(&shared.options.state_dir, graph_id);
+    let search = search_index_file_path(&preparing);
+    let tiers = search_index_files(&search).unwrap_or_else(|error| {
+        shared.log(&format!("could not list the search files of {}: {error}", preparing.display()));
+        Vec::new()
+    });
+    for file in [preparing, search].into_iter().chain(tiers) {
+        if let Err(error) = remove_database_files(&file) {
+            shared.log(&format!("could not remove {}: {error}", file.display()));
+        }
+    }
+}
+
+#[cfg(any(test, feature = "test-support"))]
+fn before_seal(shared: &ServiceShared, graph_id: i64, job_id: i64, identity: &str) {
+    let hook = shared.graph_before_seal.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    if let Some(hook) = hook {
+        hook(graph_id, job_id, identity);
+    }
+}
+
+#[cfg(not(any(test, feature = "test-support")))]
+fn before_seal(_: &ServiceShared, _: i64, _: i64, _: &str) {}
 
 #[cfg(any(test, feature = "test-support"))]
 fn before_publish(shared: &ServiceShared) {

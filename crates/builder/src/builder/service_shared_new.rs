@@ -22,6 +22,8 @@ impl ServiceShared {
             #[cfg(any(test, feature = "test-support"))]
             graph_before_publish: Mutex::new(None),
             #[cfg(any(test, feature = "test-support"))]
+            graph_before_seal: Mutex::new(None),
+            #[cfg(any(test, feature = "test-support"))]
             graph_search_fill: Mutex::new(None),
             #[cfg(any(test, feature = "test-support"))]
             own_generation_build: Mutex::new(None),

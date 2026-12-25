@@ -272,11 +272,15 @@ mod run_graph_job;
 #[cfg(any(test, feature = "test-support"))]
 mod builder_service_on_graph_before_publish;
 #[cfg(any(test, feature = "test-support"))]
+mod builder_service_on_graph_before_seal;
+#[cfg(any(test, feature = "test-support"))]
 mod builder_service_on_graph_search_fill;
 #[cfg(any(test, feature = "test-support"))]
 mod builder_service_on_own_generation_build;
 #[cfg(any(test, feature = "test-support"))]
 mod builder_service_prepare_own_generation_beside_held;
+#[cfg(any(test, feature = "test-support"))]
+mod graph_before_seal_hook;
 #[cfg(any(test, feature = "test-support"))]
 mod graph_search_fill_hook;
 #[cfg(any(test, feature = "test-support"))]

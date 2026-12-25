@@ -223,12 +223,12 @@ fn zit_graph_seal_collision_discards_preparation_and_search_files() {
     driver.service.on_graph_before_seal(Arc::new(move |graph_id: i64, job_id: i64, identity: &str| {
         if first.swap(false, Ordering::SeqCst) {
             std::fs::write(graph_file_path(&state, identity), b"occupied").unwrap();
-            entered.send((graph_id, job_id)).unwrap();
+            entered.send((graph_id, job_id, identity.to_owned())).unwrap();
             released.lock().unwrap().recv_timeout(EVENT_HANG_GUARD).unwrap();
         }
     }));
     driver.ensure(&f, 0);
-    let (graph_id, job_id) = at_seal.recv_timeout(EVENT_HANG_GUARD).unwrap();
+    let (graph_id, job_id, identity) = at_seal.recv_timeout(EVENT_HANG_GUARD).unwrap();
     let preparing = preparing_graph_file_path(&f.state, graph_id);
     let search = search_index_file_path(&preparing);
     assert!(search.is_file());
@@ -248,6 +248,7 @@ fn zit_graph_seal_collision_discards_preparation_and_search_files() {
         }
     }
     assert!(!publishing && leftovers.is_empty(), "publishing={publishing}, leftovers={leftovers:?}");
+    assert_eq!(std::fs::read(graph_file_path(&f.state, &identity)).unwrap(), b"occupied");
 }
 
 #[test]
