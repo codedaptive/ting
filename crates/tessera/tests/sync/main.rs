@@ -2,6 +2,7 @@
 mod build_stamp;
 mod builder_client_catch_up_layer;
 mod builder_cold_build_delay;
+mod builder_ensure_worktree_guards;
 mod builder_hold_folder;
 mod builder_index_requests;
 mod builder_init_from_sibling;
@@ -18,7 +19,6 @@ mod builder_register_request;
 mod builder_registry;
 mod builder_remove_queued;
 mod builder_search;
-mod builder_seed_from_sibling;
 mod builder_service;
 mod builder_service_stop;
 mod builder_service_support;

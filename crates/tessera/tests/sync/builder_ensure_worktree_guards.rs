@@ -98,7 +98,7 @@ fn zit_ensure_holds_indexed_git_home_but_rejects_unbuilt_home() {
             assert_eq!(reply["result"], json!({ "kind": "ready", "root": root }), "{name}");
             assert_eq!(metadata(&home, "fixture").as_deref(), Some("abandoned"));
         } else {
-            assert_eq!(reply["result"], json!({ "kind": "none", "worktree": root }), "{name}");
+            assert_eq!(reply["result"], json!({ "kind": "none", "unbuilt": { "root": root, "unsafe": "your home directory" } }), "{name}");
             assert!(!index_dir(&home).exists());
         }
         wire.close();

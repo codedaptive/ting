@@ -1,24 +1,3 @@
-//! `fold_start`: choose the paths a fold syncs, and write the fold mark when the fold is begun at its start.
-//!
-//! Proven by the tests `zit_fold_in_updates_only_the_landed_files` and
-//! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
-//! (crates/tessera/tests/sync/overlay_engine.rs), and `zit_seed_catch_up_syncs_the_uncommitted_edit_at_an_unmoved_head`,
-//! `zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes`,
-//! `zit_seed_catch_up_a_held_gitignore_reverted_folds_back`,
-//! `zit_seed_catch_up_a_committed_gitignore_drops_the_rows_it_excludes`,
-//! `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` and
-//! `zit_seed_catch_up_a_reverted_edit_syncs_back_to_the_cold_answers` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
-//! `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job` and
-//! `zit_first_reads_on_a_current_index_leave_database_files_alone` (crates/tessera/tests/sync/sync_freshness.rs),
-//! `zit_a_copy_names_the_siblings_revision_until_its_catch_up_finishes`
-//! (crates/tessera/tests/sync/builder_seed_from_sibling.rs), and
-//! `zit_a_catch_up_sees_an_info_exclude_edit_made_while_nothing_watched` and
-//! `zit_a_catch_up_sees_a_core_excludes_file_edit_made_while_nothing_watched`
-//! (crates/tessera/tests/sync/scope_digest_catch_up.rs),
-//! `zit_fold_a_catch_up_after_a_commit_ignores_the_data_folders_gitignore` and
-//! `zit_fold_a_commit_of_rows_already_indexed_keeps_the_write_count`
-//! (crates/tessera/tests/sync/fold_no_row_count.rs).
-
 use std::collections::BTreeSet;
 use std::path::Path;
 
