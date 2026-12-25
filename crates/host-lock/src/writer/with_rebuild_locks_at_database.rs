@@ -1,9 +1,9 @@
 //! Rebuild coordination in one caller-selected database folder.
 
 use super::{
-    release_writer_lock_at_path, try_acquire_writer_lock_at_path_in, writer_lock_held_message,
-    IndexIdentity, WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE,
+    release_writer_lock_at_path, try_acquire_writer_lock_at_path_in, writer_lock_held_message, IndexIdentity, WriterAcquire,
 };
+use ::store::location::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use crate::control::ReleaseOutcome;
 use ::shared::PROGRAM_NAME;
 use std::path::{Path, PathBuf};

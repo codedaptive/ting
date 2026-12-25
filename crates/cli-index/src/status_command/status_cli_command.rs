@@ -9,7 +9,6 @@ use super::status_asks_for_json::status_asks_for_json;
 use super::parse_status_args::parse_status_args;
 use super::render_pending_index::render_pending_index;
 use ::server_core::protocol::{is_older_format, LayerState};
-use ::store::location::is_initialized_in;
 use super::status_part::StatusPart;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::server_core::deadline::spawn_read;
@@ -107,7 +106,7 @@ pub(super) fn report(
     let building = layer.is_some();
     let project = spawn_read(move || {
         let folder = name.as_deref();
-        if building && !is_initialized_in(&path, folder) {
+        if building && !projects.index_built_in(&path, folder) {
             return Err(OpenFailure::Building);
         }
         let handle = match projects.open_status_in(&path, folder) {

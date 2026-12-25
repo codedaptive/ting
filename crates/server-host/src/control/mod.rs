@@ -12,8 +12,6 @@ mod unreachable_fault;
 pub use unreachable_fault::unreachable_fault;
 #[cfg(test)]
 mod unreachable_fault_tests;
-mod first_server_connection;
-mod index_write_reply;
 pub mod judge_lock_holder;
 mod lock_holder;
 pub mod may_start_server;
@@ -29,7 +27,6 @@ pub mod request_project_index;
 pub mod request_project_init;
 pub mod request_project_register;
 pub mod request_project_release;
-pub mod request_project_seed;
 pub mod request_project_sync;
 pub mod request_project_uninit;
 mod routed_write_result;
@@ -59,7 +56,6 @@ pub use request_project_index::request_project_index;
 pub use request_project_init::request_project_init;
 pub use request_project_register::request_project_register;
 pub use request_project_release::request_project_release;
-pub use request_project_seed::request_project_seed;
 pub use request_project_sync::request_project_sync;
 pub use request_project_uninit::request_project_uninit;
 pub use stop_outcome::StopOutcome;
@@ -74,10 +70,6 @@ mod building_place_tests;
 mod call_tool_tests;
 #[cfg(test)]
 mod control_request_with_progress_tests;
-#[cfg(test)]
-mod first_server_connection_tests;
-#[cfg(test)]
-mod index_write_reply_tests;
 #[cfg(test)]
 mod judge_lock_holder_tests;
 #[cfg(test)]
@@ -104,8 +96,6 @@ mod reply_outcome_tests;
 mod request_project_register_tests;
 #[cfg(test)]
 mod request_project_release_tests;
-#[cfg(test)]
-mod request_project_seed_tests;
 #[cfg(test)]
 mod routed_write_result_tests;
 #[cfg(test)]

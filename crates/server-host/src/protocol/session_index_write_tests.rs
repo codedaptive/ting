@@ -2,7 +2,7 @@
 use super::session_builder_support_tests::assert_no_data_dir_env;
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
-use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SyncAnswer};
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{QueuePlace, ToolRegistry};
@@ -19,14 +19,16 @@ struct FakeBuilder {
     ensure_answer: ProjectEnsureOutcome,
     queue_place: Option<QueuePlace>,
     queue_asks: Mutex<Vec<bool>>,
-    seed_answer: Option<SeedOutcome>,
     roots: Mutex<Vec<PathBuf>>,
     asked_in: Mutex<Vec<(&'static str, PathBuf, Option<String>)>>,
     write_error: Option<WatchSyncError>,
+    removal: Option<::builder::IndexRemoval>,
     writes: Mutex<Vec<(&'static str, PathBuf, Option<String>, bool)>>,
     projects: OnceLock<Arc<OpenProjects>>,
     probe: Mutex<Option<JoinHandle<()>>>,
     events: Arc<Mutex<Vec<&'static str>>>,
+    observe_removal: bool,
+    removal_state: Mutex<Option<(bool, bool)>>,
 }
 
 /// How long a probing write lets its open run before it answers. Only an open the server failed to hold back can
@@ -45,7 +47,7 @@ fn build_json() -> Value {
 impl FakeBuilder {
     fn write<T>(&self, method: &'static str, root: &Path, folder: Option<&str>, quiet: bool, ok: T) -> Option<Result<T, WatchSyncError>> {
         self.writes.lock().unwrap().push((method, root.to_owned(), folder.map(str::to_string), quiet));
-        if let Some(projects) = self.projects.get().cloned() {
+        if let Some(projects) = self.projects.get().filter(|_| !self.observe_removal).cloned() {
             let (root, events) = (root.to_owned(), self.events.clone());
             *self.probe.lock().unwrap() = Some(std::thread::spawn(move || {
                 drop(projects.open_in(&root, None).unwrap());
@@ -70,17 +72,9 @@ impl ProjectBuilder for FakeBuilder {
         self.roots.lock().unwrap().push(root.to_owned());
         self.answer.clone()
     }
-    fn seed(&self, project_path: &Path) -> Option<SeedOutcome> {
-        self.roots.lock().unwrap().push(project_path.to_owned());
-        self.seed_answer.clone()
-    }
     fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<SyncAnswer, WatchSyncError>> {
         self.asked_in.lock().unwrap().push(("sync_in", root.to_owned(), folder.map(str::to_string)));
         self.sync(root)
-    }
-    fn seed_in(&self, project_path: &Path, folder: Option<&str>) -> Option<SeedOutcome> {
-        self.asked_in.lock().unwrap().push(("seed_in", project_path.to_owned(), folder.map(str::to_string)));
-        self.seed(project_path)
     }
     fn init(&self, root: &Path, folder: Option<&str>) -> Option<Result<InitAnswer, WatchSyncError>> {
         self.write("init", root, folder, false, InitAnswer::AlreadyInitialized { root: "/r".into() })
@@ -88,8 +82,17 @@ impl ProjectBuilder for FakeBuilder {
     fn index(&self, root: &Path, folder: Option<&str>, quiet: bool) -> Option<Result<BuildAnswer, WatchSyncError>> {
         self.write("index", root, folder, quiet, serde_json::from_value(build_json()).unwrap())
     }
-    fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, WatchSyncError>> {
-        self.write("remove_index", root, folder, false, true)
+    fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<::builder::IndexRemoval, WatchSyncError>> {
+        if self.observe_removal {
+            let projects = self.projects.get().unwrap();
+            *self.removal_state.lock().unwrap() = Some((
+                projects.roots().iter().any(|open| open == root),
+                projects.is_fenced_in(root, folder),
+            ));
+        }
+        self.write("remove_index", root, folder, false, self.removal.clone().unwrap_or_else(|| ::builder::IndexRemoval {
+            removed: true, kept: vec![], unlinked: vec![],
+        }))
     }
 }
 
@@ -103,7 +106,7 @@ struct HoldingBuilder {
 impl ProjectBuilder for HoldingBuilder {
     fn ensure(&self, root: &Path, anchor: &Path) -> ProjectEnsureOutcome {
         self.ensured.lock().unwrap().push((root.to_owned(), anchor.to_owned()));
-        ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+        ProjectEnsureOutcome::None { unbuilt: None }
     }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
@@ -111,7 +114,6 @@ impl ProjectBuilder for HoldingBuilder {
         let ensured = self.ensured.lock().unwrap().iter().any(|(held, _)| held == root);
         Some(if self.holds && ensured { Ok(self.sync.clone()) } else { Err(WatchSyncError::NotHeld("not held".into())) })
     }
-    fn seed(&self, _: &Path) -> Option<SeedOutcome> { None }
 }
 
 /// A builder whose `init_with_progress` and `index_with_progress` hand `progress` the two `PROGRESS` reports, then
@@ -135,7 +137,7 @@ fn report(progress: &mut dyn FnMut(&BuildProgress)) {
 }
 
 impl ProjectBuilder for ProgressBuilder {
-    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { worktree: None, unbuilt: None } }
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { unbuilt: None } }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
     fn init_with_progress(&self, _: &Path, _: Option<&str>, progress: &mut dyn FnMut(&BuildProgress)) -> Option<Result<InitAnswer, WatchSyncError>> {
@@ -162,10 +164,6 @@ fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
 
 fn builder(answer: Option<Result<SyncAnswer, WatchSyncError>>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { answer, ..Default::default() })
-}
-
-fn seed_builder(seed_answer: Option<SeedOutcome>) -> Arc<FakeBuilder> {
-    Arc::new(FakeBuilder { seed_answer, ..Default::default() })
 }
 
 const GUIDANCE: &str = "/r has 9 lineage levels; Ting serves a folder with at most 8. Reduce the depth: set the \
@@ -218,7 +216,7 @@ mod integration {
     fn zit_reindex_and_release_do_not_ask_builder() {
         for op in ["reindex", "release"] {
             let builder = builder(None);
-            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":op}))["result"], json!({"routed":false,"reason":"this server routes only sync, seed, init, index and uninit"}), "{op}");
+            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":op}))["result"], json!({"routed":false,"reason":"this server routes only sync, init, index and uninit"}), "{op}");
             assert!(builder.roots.lock().unwrap().is_empty(), "{op}");
             assert!(builder.writes.lock().unwrap().is_empty(), "{op}");
         }
@@ -228,30 +226,57 @@ mod integration {
     fn zit_init_index_and_uninit_route_to_their_builder_method_with_folder_and_quiet_and_reply_with_its_answer() {
         let held = || Some(WatchSyncError::LockUnavailable("held".into()));
         let some = |folder: &str| Some(folder.to_string());
+        let kept = || ::builder::KeptIndexEntry {
+            path: "/r/.ccting/keep.txt".into(), reason: ::builder::KeptIndexReason::Foreign,
+        };
         let rows = [
-            ("init in a folder", json!({"root":"/r","op":"init","folder":".cg"}), None,
+            ("init in a folder", json!({"root":"/r","op":"init","folder":".cg"}), None, None,
                 json!({"result":{"routed":true,"result":{"outcome":"alreadyInitialized","root":"/r"}}}), vec![("init", some(".cg"), false)]),
-            ("quiet index in a folder", json!({"root":"/r","op":"index","folder":".cg","quiet":true}), None,
+            ("quiet index in a folder", json!({"root":"/r","op":"index","folder":".cg","quiet":true}), None, None,
                 json!({"result":{"routed":true,"result":build_json()}}), vec![("index", some(".cg"), true)]),
-            ("index, no folder, not quiet", json!({"root":"/r","op":"index"}), None,
+            ("index, no folder, not quiet", json!({"root":"/r","op":"index"}), None, None,
                 json!({"result":{"routed":true,"result":build_json()}}), vec![("index", None, false)]),
-            ("uninit in a folder", json!({"root":"/r","op":"uninit","folder":".cg"}), None,
-                json!({"result":{"routed":true,"result":{"removed":true}}}), vec![("remove_index", some(".cg"), false)]),
-            ("uninit, null folder", json!({"root":"/r","op":"uninit","folder":null}), None,
-                json!({"result":{"routed":true,"result":{"removed":true}}}), vec![("remove_index", None, false)]),
-            ("uninit contention", json!({"root":"/r","op":"uninit"}), held(),
+            ("uninit in a folder", json!({"root":"/r","op":"uninit","folder":".cg"}), None, None,
+                json!({"result":{"routed":true,"result":{"removed":true,"kept":[]}}}), vec![("remove_index", some(".cg"), false)]),
+            ("uninit, null folder", json!({"root":"/r","op":"uninit","folder":null}), None, None,
+                json!({"result":{"routed":true,"result":{"removed":true,"kept":[]}}}), vec![("remove_index", None, false)]),
+            ("uninit kept", json!({"root":"/r","op":"uninit"}), None,
+                Some(::builder::IndexRemoval { removed: false, kept: vec![kept()], unlinked: vec![] }),
+                json!({"result":{"routed":true,"result":{"removed":false,"kept":[{"path":"/r/.ccting/keep.txt","reason":"foreign"}]}}}), vec![("remove_index", None, false)]),
+            ("uninit kept and unlinked", json!({"root":"/r","op":"uninit"}), None,
+                Some(::builder::IndexRemoval { removed: true, kept: vec![kept()], unlinked: vec!["/r/.ccting".into()] }),
+                json!({"result":{"routed":true,"result":{"removed":true,"kept":[{"path":"/r/.ccting/keep.txt","reason":"foreign"}],"unlinked":["/r/.ccting"]}}}), vec![("remove_index", None, false)]),
+            ("uninit contention", json!({"root":"/r","op":"uninit"}), held(), None,
                 json!({"error":{"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}}), vec![("remove_index", None, false)]),
-            ("non-string folder", json!({"root":"/r","op":"index","folder":5}), None,
+            ("uninit stopping", json!({"root":"/r","op":"uninit"}), Some(WatchSyncError::Failed(::builder::UNINIT_STOPPING_MESSAGE.into())), None,
+                json!({"error":{"code":-32603,"message":"the index builder is stopping, nothing was removed, run uninit again","data":{"errorName":"Error"}}}), vec![("remove_index", None, false)]),
+            ("uninit held by pid", json!({"root":"/r","op":"uninit"}), Some(WatchSyncError::LockUnavailable("index held by pid 4242 (ccting serve)".into())), None,
+                json!({"error":{"code":-32603,"message":"index held by pid 4242 (ccting serve)","data":{"errorName":"LockUnavailableError"}}}), vec![("remove_index", None, false)]),
+            ("uninit removal failure", json!({"root":"/r","op":"uninit"}), Some(WatchSyncError::Failed("could not remove the index of /r: /r/.ccting/ccting.db: Permission denied; left: /r/.ccting/ccting.db, /r/.ccting/db.key".into())), None,
+                json!({"error":{"code":-32603,"message":"could not remove the index of /r: /r/.ccting/ccting.db: Permission denied; left: /r/.ccting/ccting.db, /r/.ccting/db.key","data":{"errorName":"Error"}}}), vec![("remove_index", None, false)]),
+            ("non-string folder", json!({"root":"/r","op":"index","folder":5}), None, None,
                 json!({"error":{"code":-32602,"message":"Invalid folder"}}), vec![]),
         ];
-        for (case, params, write_error, expected, asked) in rows {
-            let builder = Arc::new(FakeBuilder { write_error, ..Default::default() });
+        for (case, params, write_error, removal, expected, asked) in rows {
+            let builder = Arc::new(FakeBuilder { write_error, removal, ..Default::default() });
             let answer = reply(&session(Some(builder.clone())), params);
             let key = if expected.get("error").is_some() { "error" } else { "result" };
             assert_eq!(json!({key: answer[key]}), expected, "{case}");
             let asked: Vec<_> = asked.into_iter().map(|(method, folder, quiet)| (method, PathBuf::from("/r"), folder, quiet)).collect();
             assert_eq!(*builder.writes.lock().unwrap(), asked, "{case}");
         }
+    }
+
+    #[test]
+    fn zit_uninit_closes_its_project_and_holds_the_fence_during_removal() {
+        let builder = Arc::new(FakeBuilder { observe_removal: true, ..Default::default() });
+        let engine = Arc::new(Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone()));
+        assert!(builder.projects.set(engine.projects.clone()).is_ok());
+        drop(engine.projects.open_in(Path::new("/r"), None).unwrap());
+        assert_eq!(engine.projects.roots(), [PathBuf::from("/r")]);
+        let session = Session::shared(None, &[], engine).with_control_client(true);
+        assert_eq!(reply(&session, json!({"root":"/r","op":"uninit"}))["result"], json!({"routed":true,"result":{"removed":true,"kept":[]}}));
+        assert_eq!(*builder.removal_state.lock().unwrap(), Some((false, true)));
     }
 
     #[test]
@@ -295,9 +320,8 @@ mod integration {
         for (op, expected, writes) in [
             ("init", guidance.clone(), vec![]),
             ("index", guidance.clone(), vec![]),
-            ("sync", guidance.clone(), vec![]),
-            ("seed", guidance, vec![]),
-            ("uninit", json!({"routed":true,"result":{"removed":true}}), removed),
+            ("sync", guidance, vec![]),
+            ("uninit", json!({"routed":true,"result":{"removed":true,"kept":[]}}), removed),
         ] {
             let builder = Arc::new(FakeBuilder::default());
             let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
@@ -368,34 +392,16 @@ mod integration {
     }
 
     #[test]
-    fn zit_seed_is_routed_with_the_builders_outcome() {
-        let rows = [
-            ("seeded", Some(SeedOutcome::Seeded { root: "/r".into() }), json!({"routed":true,"result":{"kind":"seeded","root":"/r"}})),
-            ("failed", Some(SeedOutcome::Failed { message: "no copy".into() }), json!({"routed":true,"result":{"kind":"failed","message":"no copy"}})),
-            ("not running", None, json!({"routed":false,"reason":"the index builder is not running"})),
-        ];
-        for (case, answer, expected) in rows {
-            let builder = seed_builder(answer);
-            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"seed"}))["result"], expected, "{case}");
-            assert_eq!(*builder.roots.lock().unwrap(), vec![PathBuf::from("/r")], "{case}");
-        }
-    }
-
-    #[test]
-    fn zit_sync_and_seed_ask_the_builder_in_the_requests_folder() {
+    fn zit_sync_asks_the_builder_in_the_requests_folder() {
         assert_no_data_dir_env();
-        let some = |folder: &str| Some(folder.to_string());
-        // (case, params, the folder-form call asked)
         let rows = [
-            ("sync in .custom", json!({"root":"/r","op":"sync","folder":".custom"}), ("sync_in", some(".custom"))),
-            ("seed in .custom", json!({"root":"/r","op":"seed","folder":".custom"}), ("seed_in", some(".custom"))),
-            ("sync, no folder", json!({"root":"/r","op":"sync"}), ("sync_in", None)),
-            ("seed, no folder", json!({"root":"/r","op":"seed"}), ("seed_in", None)),
+            ("in .custom", json!({"root":"/r","op":"sync","folder":".custom"}), Some(".custom".to_string())),
+            ("no folder", json!({"root":"/r","op":"sync"}), None),
         ];
-        for (case, params, (method, folder)) in rows {
+        for (case, params, folder) in rows {
             let builder = builder(None);
             reply(&session(Some(builder.clone())), params);
-            assert_eq!(*builder.asked_in.lock().unwrap(), [(method, PathBuf::from("/r"), folder)], "{case}");
+            assert_eq!(*builder.asked_in.lock().unwrap(), [("sync_in", PathBuf::from("/r"), folder)], "{case}");
         }
     }
 

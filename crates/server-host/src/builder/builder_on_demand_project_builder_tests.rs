@@ -70,7 +70,7 @@ fn an_ensure_after_stop_starts_no_builder() {
     builder.stop();
     assert_eq!(
         builder.ensure(Path::new("/r/src"), Path::new("/r")),
-        ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+        ProjectEnsureOutcome::None { unbuilt: None }
     );
     builder.release(Path::new("/r"));
     assert!(matches!(
@@ -115,12 +115,11 @@ fn folder_forms_on_an_idle_slot_read_nothing_and_after_stop_answer_none() {
         (
             "ensure_in",
             builder.ensure_in(Path::new("/r/src"), root, folder)
-                == ProjectEnsureOutcome::None { worktree: None, unbuilt: None },
+                == ProjectEnsureOutcome::None { unbuilt: None },
         ),
         ("freshness_in", builder.freshness_in(root, folder).is_none()),
         ("sync_in", builder.sync_in(root, folder).is_none()),
         ("sync_paths_in", builder.sync_paths_in(root, &["src/a.rs".into()], folder).is_none()),
-        ("seed_in", builder.seed_in(root, folder).is_none()),
     ];
     for (case, answered_none) in rows {
         assert!(answered_none, "{case}");

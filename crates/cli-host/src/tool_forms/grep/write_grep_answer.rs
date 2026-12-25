@@ -1,4 +1,4 @@
-use ::cli_support::write_partial_index_sign;
+use ::cli_support::write_signed_answer;
 use ::store::{LayerState, StateRead};
 use ::tool_grep::grep::format::{format_grep_result, grep_result_json, zero_hit_note};
 use ::tool_grep::grep::result::GrepResult;
@@ -84,16 +84,10 @@ pub(crate) fn write_grep_answer(
         }
     };
     if on_err {
-        let _ = err.write_all(text.as_bytes());
-        if partial {
-            let _ = write_partial_index_sign(&text, false, err, &mut std::io::sink());
-        }
+        let _ = write_signed_answer(&text, partial, false, err, &mut std::io::sink());
         return 0;
     }
-    let _ = out.write_all(text.as_bytes());
-    if partial {
-        let _ = write_partial_index_sign(&text, json, out, err);
-    }
+    let _ = write_signed_answer(&text, partial, json, out, err);
     0
 }
 

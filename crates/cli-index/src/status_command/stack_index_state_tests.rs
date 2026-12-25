@@ -21,6 +21,7 @@ fn stack_index_state_only_downgrades_complete_over_an_unfinished_layer() {
             recorded_revision: None,
             writes: 1,
             completion,
+            origin: None,
         }).collect();
         assert_eq!(stack_index_state(top, &states), expected, "{name}");
     }

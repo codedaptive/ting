@@ -12,8 +12,8 @@ use std::process::Command;
 
 use ::host_lock::writer::{
     read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path, WriterAcquire,
-    WRITER_LOCK_FILE,
 };
+use ::store::location::WRITER_LOCK_FILE;
 use ::index::{build_project_index, IndexOptions};
 use ::shared::git::canonical_with_missing_tail;
 use ::store::location::database_path;

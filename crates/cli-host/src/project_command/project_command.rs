@@ -1,13 +1,8 @@
-//! `project_command`: `<program> project` (fork `src/extensions/host/extension.ts:35-72` at `4fdda779`).
-
 use super::parse_project_args::parse_project_args;
 use super::project_args::ProjectArgs;
 use super::run_project_list::run_project_list;
-use super::run_project_pin::run_project_pin;
 use super::run_project_register::run_project_register;
 use super::run_project_remove::run_project_remove;
-use super::run_project_seed::run_project_seed;
-use super::run_project_unpin::run_project_unpin;
 use ::cli_support::{Glyphs, ServeEnv};
 use ::server_host::daemon::state_dir;
 use std::io::Write;
@@ -25,16 +20,7 @@ pub fn project_command(
         ProjectArgs::Help(text) => emit(out, &text, 0),
         ProjectArgs::Fail(text) => emit(err, &text, 1),
         ProjectArgs::List { json } => in_state_dir(env, err, |dir, _| run_project_list(dir, json, glyphs, out)),
-        ProjectArgs::Seed(path) => in_state_dir(env, err, |dir, err| {
-            run_project_seed(dir, cwd, &path, env.builder_program.as_deref(), glyphs, out, err)
-        }),
-        ProjectArgs::Register { .. } => {
-            in_state_dir(env, err, |dir, err| run_project_register(dir, glyphs, out, err))
-        }
-        ProjectArgs::Pin(path) => in_state_dir(env, err, |dir, err| run_project_pin(dir, cwd, &path, glyphs, out, err)),
-        ProjectArgs::Unpin(path) => {
-            in_state_dir(env, err, |dir, err| run_project_unpin(dir, cwd, &path, glyphs, out, err))
-        }
+        ProjectArgs::Register => in_state_dir(env, err, |dir, err| run_project_register(dir, glyphs, out, err)),
         ProjectArgs::Remove(path) => {
             in_state_dir(env, err, |dir, err| run_project_remove(dir, cwd, &path, glyphs, out, err))
         }

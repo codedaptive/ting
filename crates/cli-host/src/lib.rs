@@ -1,5 +1,4 @@
 pub mod tool_forms;
-mod base_files_stamp;
 pub mod builder_command;
 mod builder_queue_empty;
 pub mod daemon_command;
@@ -17,13 +16,15 @@ mod run_server_process;
 pub mod serve_command;
 mod serve_builder;
 mod serve_engine;
+mod open_project_over_chain;
+mod open_status_over_chain;
+mod own_layer_open_error;
 mod serve_info_text;
 mod serve_options;
 mod serve_through_server;
 mod serve_tty_text;
 mod server_stop_backstop;
 mod shut_down_within;
-mod start_layer_catch_ups;
 mod stop_within;
 pub mod worker_command;
 pub mod worktree_hook_command;
@@ -32,6 +33,8 @@ pub use daemon_command::daemon_command;
 pub use install::{install_command, uninstall_command, InstallEnv, InstallSystem};
 pub use install_liveness_watchdog::install_liveness_watchdog;
 pub use install_ppid_watchdog::install_ppid_watchdog;
+pub use open_project_over_chain::open_project_over_chain;
+pub use open_status_over_chain::open_status_over_chain;
 pub use parse_serve_args::parse_serve_args;
 pub use prompt_hook_command::prompt_hook_command;
 pub use project_command::project_command;
@@ -70,6 +73,12 @@ mod serve_builder_tests;
 #[cfg(test)]
 mod serve_engine_tests;
 #[cfg(test)]
+mod open_project_over_chain_tests;
+#[cfg(test)]
+mod open_status_over_chain_tests;
+#[cfg(test)]
+mod own_layer_open_error_tests;
+#[cfg(test)]
 mod serve_info_text_tests;
 #[cfg(test)]
 mod serve_options_tests;
@@ -79,8 +88,6 @@ mod serve_through_server_tests;
 mod serve_tty_text_tests;
 #[cfg(test)]
 mod shut_down_within_tests;
-#[cfg(test)]
-mod start_layer_catch_ups_tests;
 #[cfg(test)]
 mod stop_within_tests;
 #[cfg(test)]

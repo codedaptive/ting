@@ -6,8 +6,5 @@ pub enum ProjectEnsureOutcome {
     Ready { root: PathBuf },
     Building { root: PathBuf },
     OverCeiling { root: PathBuf, levels: usize },
-    None {
-        worktree: Option<PathBuf>,
-        unbuilt: Option<UnbuiltDirectory>,
-    },
+    None { unbuilt: Option<UnbuiltDirectory> },
 }

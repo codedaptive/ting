@@ -17,7 +17,10 @@ pub(crate) const COMMANDS: [(&str, &str); 40] = [
         "init [options] [path]",
         "Initialize Ting in a project directory and build the initial index",
     ),
-    ("uninit [options] [path]", "Remove Ting from a project (deletes .ccting/ directory)"),
+    (
+        "uninit [options] [path]",
+        "Remove Ting's files from this folder's index and keep anything else",
+    ),
     ("index [options] [path]", "Rebuild the full index from scratch (same result as a fresh init)"),
     ("sync [options] [path]", "Sync changes since last index"),
     ("status [options] [path]", "Show index status and statistics"),

@@ -1,16 +1,12 @@
 //! A navigation command's guidance in place of entries, after it read the index
 //! (SPEC-ting-server rule 53).
 
-use super::{print_graph_json, state_member_lines, write_answer_end};
+use super::{print_graph_json, write_answer_end};
 use ::cli_support::{Glyphs, PLAIN_COLORS};
+use ::tool_support::completeness::state_end_lines;
 use serde_json::{json, Map, Value};
 use std::io::Write;
 
-/// Writes the guidance `line` (built by `line` with the glyphs given to it) and the state `members`
-/// the answer ends with (`state_members`); status 0. Text: the line, one blank line, then the end
-/// lines (`state_member_lines`). `json`: one object of `message` (the line without its trailing
-/// newlines) and then `members`. The JSON line is built with plain colours, since an escape code
-/// is not part of a message a program reads. A failed `line` or write is the command's failure.
 pub(in crate::nav_commands) fn guidance_answer(
     line: impl FnOnce(&Glyphs) -> Result<String, String>,
     glyphs: &Glyphs,
@@ -25,7 +21,7 @@ pub(in crate::nav_commands) fn guidance_answer(
         object.extend(members);
         print_graph_json(&Value::Object(object), out)
     } else {
-        write_answer_end(&line(glyphs)?, &state_member_lines(&Value::Object(members)), out)
+        write_answer_end(&line(glyphs)?, &state_end_lines(&Value::Object(members)), out)
     };
     written.map(|()| 0).map_err(|error| error.to_string())
 }

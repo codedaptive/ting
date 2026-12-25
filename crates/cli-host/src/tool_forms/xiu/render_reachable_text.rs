@@ -3,17 +3,14 @@
 
 use super::answer_word::answer_word;
 use super::lookup_miss_text::lookup_miss_text;
+use super::merge_stale_files::merge_stale_files;
 use super::xiu_files_text::xiu_files_text;
-use super::xiu_state_lines::xiu_state_lines;
+use ::tool_support::completeness::state_end_lines;
 use serde_json::Value;
 
-/// The answer's lines, then `xiu_state_lines`. A `candidates` list is `lookup_miss_text`'s lines. Otherwise `<id>`,
-/// `reached: <true|false>` and `from_outside: <true|false>`, then `  <file>:<line>  <kind>  <id>` per `by` entry
-/// (`file level` for a null id), or `No uses found in the index` when there are none; then `xiu_files_text`'s block,
-/// whose stale files are `Stale:` lines.
 pub(crate) fn render_reachable_text(answer: &Value) -> String {
     if let Some((text, stale)) = lookup_miss_text(answer) {
-        return text + &xiu_state_lines(&stale, answer);
+        return text + &state_end_lines(&merge_stale_files(&stale, answer));
     }
     let mut text = format!(
         "{}\nreached: {}\nfrom_outside: {}\n",
@@ -35,5 +32,5 @@ pub(crate) fn render_reachable_text(answer: &Value) -> String {
         );
     }
     let (files, stale) = xiu_files_text(answer);
-    text + &files + &xiu_state_lines(&stale, answer)
+    text + &files + &state_end_lines(&merge_stale_files(&stale, answer))
 }

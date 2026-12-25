@@ -1,6 +1,6 @@
 use super::super::graph::{
     describe_symbol_node, guidance_answer, not_found_line,
-    state_member_lines, state_members, suggested_names, unsettled_answer, write_answer_end,
+    state_members, suggested_names, unsettled_answer, write_answer_end,
 };
 use super::super::support::{answer_stale_layer, NavArgs};
 use super::{
@@ -14,7 +14,9 @@ use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
 use ::server_core::projects::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::store::{StateRead, StoreError};
-use ::tool_support::completeness::{stale_files, state_completeness_waiting, used_records};
+use ::tool_support::completeness::{
+    stale_files, state_completeness_waiting, state_end_lines, used_records,
+};
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::handlers::stale_layer_read;
@@ -99,7 +101,7 @@ pub(in crate::nav_commands) fn answer_implementations(
     } else {
         let mut body = Vec::new();
         print_implementations_text(&answer, glyphs, &mut body).map_err(|error| error.to_string())?;
-        let end = state_member_lines(&Value::Object(members));
+        let end = state_end_lines(&Value::Object(members));
         write_answer_end(&String::from_utf8_lossy(&body), &end, out)
     };
     written.map(|()| Answered::from(0)).map_err(|error| error.to_string())

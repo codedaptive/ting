@@ -1,7 +1,8 @@
 // codechi:test zit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
-use super::{read_writer_lock, REBUILD_LOCK_FILE};
+use super::read_writer_lock;
+use ::store::location::REBUILD_LOCK_FILE;
 
 #[test]
 fn rit_no_lock_or_a_broken_one_reads_as_no_holder() {

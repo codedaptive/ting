@@ -2,13 +2,12 @@
 use super::test_lock_records::{put, record};
 use super::{rebuild_in_progress_in, RebuildInProgress};
 use ::shared::test_repo::TempDir;
-use ::store::location::{database_path_in, index_dir_in};
+use ::store::location::{database_path_in, index_dir_in, is_initialized_in};
 use ::store::{Store, StoreBatch};
 
 mod integration {
     use super::*;
 
-    /// The index a row leaves in the default folder before the lock is read.
     #[derive(Clone, Copy)]
     enum Index {
         None,
@@ -18,15 +17,16 @@ mod integration {
 
     #[test]
     fn zit_rebuild_in_progress_in() {
-        // (case, rebuild lock held by pid 1, the index in the folder, expected)
         let rows = [
-            ("lock held, no index", true, Index::None, Some(RebuildInProgress::FirstBuild)),
-            ("lock held, begun job, none finished", true, Index::Begun, Some(RebuildInProgress::FirstBuild)),
-            ("lock held, finished job", true, Index::Finished, Some(RebuildInProgress::OverFinishedIndex)),
-            ("no lock, finished job", false, Index::Finished, None),
-            ("no lock, no index", false, Index::None, None),
+            ("lock held, no index", true, Index::None, None, Some(RebuildInProgress::FirstBuild)),
+            ("lock held, begun job, none finished", true, Index::Begun, None, Some(RebuildInProgress::FirstBuild)),
+            ("lock held, finished job", true, Index::Finished, None, Some(RebuildInProgress::OverFinishedIndex)),
+            ("lock held, no ccting.db, caller says built", true, Index::None, Some(true), Some(RebuildInProgress::OverFinishedIndex)),
+            ("lock held, finished job, caller says not built", true, Index::Finished, Some(false), Some(RebuildInProgress::FirstBuild)),
+            ("no lock, finished job", false, Index::Finished, None, None),
+            ("no lock, no index", false, Index::None, None, None),
         ];
-        for (case, held, index, expected) in rows {
+        for (case, held, index, caller_says, expected) in rows {
             let tmp = TempDir::new("rebuild-in-progress-in");
             let root = tmp.join("p");
             std::fs::create_dir_all(&root).unwrap();
@@ -39,10 +39,10 @@ mod integration {
                 writer.close().unwrap();
             }
             if held {
-                // pid 1 is alive and never this process, so the lock is another process's.
                 put(&index_dir_in(&root, None).join("rebuild.pid"), &record(1));
             }
-            assert_eq!(rebuild_in_progress_in(&root, None), expected, "{case}");
+            let built = || caller_says.unwrap_or_else(|| is_initialized_in(&root, None));
+            assert_eq!(rebuild_in_progress_in(&root, None, built), expected, "{case}");
         }
     }
 }

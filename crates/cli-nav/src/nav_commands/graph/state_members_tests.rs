@@ -14,6 +14,7 @@ fn zut_state_members() {
         recorded_revision: Some("abc".into()),
         writes: 3,
         completion: IndexCompletion::Complete,
+        origin: None,
     }];
     let cut = Completeness {
         reasons: vec![CompletenessReason {

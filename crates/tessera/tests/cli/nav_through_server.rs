@@ -1,7 +1,4 @@
 // codechi:test rit
-//! The navigation commands through the built binary and a machine server (server spec rule 39): an index file with no
-//! initialized index in it is the server's not-initialized answer in the command's own words, and the commands the
-//! server computes, `impact` included, print its answer.
 
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
@@ -53,12 +50,13 @@ fn zit_navigation_commands_print_the_servers_answer() {
     std::fs::write(uninitialized.join(::store::location::DEFAULT_INDEX_DIR).join(::store::location::DATABASE_FILENAME), "").unwrap();
     let server = Server::new(repo.dir.join("state"));
 
-    // The server's schema check finds no initialized index in the index file.
     assert!(!server_running(&server, &uninitialized));
     let output = server.command(&uninitialized).args(["callers", "beta"]).output().unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert_eq!(output.status.code(), Some(1), "{stderr}");
-    assert!(stderr.ends_with(&format!(" Ting not initialized in {}\n", uninitialized.display())), "{stderr}");
+    assert_eq!(output.status.code(), Some(0), "{stderr}");
+    assert!(stdout.contains(&format!("Ting is building the index for {}", uninitialized.display())), "{stdout}");
+    assert!(!stderr.contains("not initialized"), "{stderr}");
     assert!(server_running(&server, &uninitialized), "the CLI did not ask the server");
 
     for (args, code, expected) in [

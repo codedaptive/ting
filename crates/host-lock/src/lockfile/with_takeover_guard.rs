@@ -21,15 +21,9 @@ const STALE_GUARD: Duration = Duration::from_secs(50);
 /// other thread of this process can read it as a leftover of this pid.
 static HELD: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
-/// Runs `f` while holding `<lock>.takeover`, created exclusively with this pid as its body, as the fork's
-/// `withTakeoverGuard`; None (busy) without running `f` when another live taker holds it after the bounded
-/// retries, when this process already holds it, or when it cannot be created at all. A guard left by a dead
-/// taker, or older than 50 s whatever its pid, is cleared and the create tried again; a young empty or
-/// malformed one is held (a taker between its create and its write). The guard is removed afterwards, also
-/// when `f` panics, and only while it is still the file this call created. `f` must be brief.
 pub fn with_takeover_guard<T>(lock: &Path, f: impl FnOnce() -> T) -> Option<T> {
     let mut name = lock.as_os_str().to_owned();
-    name.push(".takeover");
+    name.push(::store::location::LOCK_TAKEOVER_SUFFIX);
     let guard = PathBuf::from(name);
     {
         let mut held = held();

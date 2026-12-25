@@ -1,4 +1,4 @@
-use super::{IndexReaderOpener, ProjectOpener, ProjectOpenerIn, ProjectStamp, ProjectTable, StatusOpener};
+use super::{BuiltCheck, IndexReaderOpener, ProjectOpener, ProjectOpenerIn, ProjectStamp, ProjectTable, StatusOpener};
 use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::Duration;
@@ -10,6 +10,7 @@ pub struct OpenProjects {
     pub(super) status_opener: Option<StatusOpener>,
     pub(super) status_read_bound: Duration,
     pub(super) index_reader: Option<IndexReaderOpener>,
+    pub(super) built_check: Option<BuiltCheck>,
     pub(super) idle: Option<Duration>,
     pub(super) table: Mutex<ProjectTable>,
     pub(super) changed: Condvar,

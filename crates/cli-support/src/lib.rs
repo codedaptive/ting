@@ -44,7 +44,7 @@ mod unicode_clack;
 mod unicode_glyphs;
 mod write_building_answer;
 mod write_lineage_guidance;
-mod write_partial_index_sign;
+mod write_signed_answer;
 mod write_tool_answer;
 mod wrap_words;
 pub use ansi_colors::ANSI_COLORS;
@@ -84,7 +84,7 @@ pub use unicode_clack::UNICODE_CLACK;
 pub use unicode_glyphs::UNICODE_GLYPHS;
 pub use write_building_answer::write_building_answer;
 pub use write_lineage_guidance::write_lineage_guidance;
-pub use write_partial_index_sign::write_partial_index_sign;
+pub use write_signed_answer::write_signed_answer;
 pub use write_tool_answer::write_tool_answer;
 pub use wrap_words::wrap_words;
 #[cfg(test)]
@@ -166,7 +166,7 @@ mod write_building_answer_tests;
 #[cfg(test)]
 mod write_lineage_guidance_tests;
 #[cfg(test)]
-mod write_partial_index_sign_tests;
+mod write_signed_answer_tests;
 #[cfg(test)]
 mod write_tool_answer_tests;
 #[cfg(test)]

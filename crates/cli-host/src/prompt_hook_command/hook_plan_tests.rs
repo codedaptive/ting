@@ -1,6 +1,6 @@
 // codechi:test rit
-// `hook_plan` probes for real through `StoreProbes`, over an index the index lane builds (rit_).
 mod integration {
+    use std::sync::Arc;
     use super::super::frontload::StoreProbes;
     use super::super::hook_plan::hook_plan;
     use index::{build_project_index, IndexOptions};
@@ -19,8 +19,11 @@ mod integration {
                 .unwrap();
         assert!(built.success, "{built:?}");
         let unindexed = TempDir::new("hook-plan-unindexed");
-        let probes = StoreProbes { home: None, folder: None };
-        // (case, payload cwd, the explore root expected)
+        let probes = StoreProbes {
+            home: None,
+            folder: None,
+            built: Arc::new(|d, f| ::store::location::is_initialized_in(d, f)),
+        };
         let rows = [("indexed payload cwd", &indexed.path, Some(&indexed.path)), ("unindexed payload cwd", &unindexed.path, None)];
         for (case, cwd, expected) in rows {
             let raw = json!({"prompt": "how does OrderStateMachine work?", "cwd": cwd}).to_string();

@@ -21,9 +21,6 @@ pub fn answer_mcp_post(request: &HttpRequest, shared: &HttpShared) -> HttpRespon
             find_header(headers, "Ccting-Tools"),
             find_header(headers, "Ccting-Session"),
         );
-        if let Some(dir) = peers.launch_dir.as_deref() {
-            crate::protocol::queue_open_build(&shared.engine, dir);
-        }
         let session = session_for_peers(Some(&peers), shared.engine.clone(), shared.process_tools.as_deref());
         let reply = session.handle_line(&message);
         let Ok(id) = shared.sessions.open(session, Instant::now()) else {

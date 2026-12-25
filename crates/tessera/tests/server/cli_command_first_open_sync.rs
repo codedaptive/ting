@@ -11,7 +11,8 @@ use std::process::{Child, Command};
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use ::host_lock::writer::{writer_pid_path, WriterLockInfo, WRITER_LOCK_FILE};
+use ::host_lock::writer::{writer_pid_path, WriterLockInfo};
+use ::store::location::WRITER_LOCK_FILE;
 
 use ::server_core::projects::OpenProjects;
 use ::server_host::builder::{BuilderOnDemand, ProjectBuilder};
@@ -31,7 +32,7 @@ impl Drop for WriterHolder {
     }
 }
 
-fn request(writer: &mut UnixStream, reader: &mut BufReader<UnixStream>, id: u64, root: &Path) -> Value {
+fn request(writer: &mut UnixStream, reader: &mut BufReader<UnixStream>, id: u64, root: &Path) -> (Value, Value) {
     writeln!(writer, "{}", json!({
         "jsonrpc": "2.0", "id": id, "method": "ccting/cliCommand",
         "params": {"command": "callers", "args": ["missing_symbol", "--json"],
@@ -42,8 +43,8 @@ fn request(writer: &mut UnixStream, reader: &mut BufReader<UnixStream>, id: u64,
     reader.read_line(&mut line).unwrap();
     let reply: Value = serde_json::from_str(&line).unwrap();
     assert_eq!(reply["id"], id, "{reply}");
-    assert_eq!(reply["result"]["exitCode"], 0, "{reply}");
-    serde_json::from_str(reply["result"]["stdout"].as_str().unwrap()).unwrap()
+    let stdout = serde_json::from_str(reply["result"]["stdout"].as_str().unwrap()).unwrap();
+    (reply["result"]["exitCode"].clone(), stdout)
 }
 
 fn incomplete(answer: &Value) -> bool {
@@ -109,10 +110,10 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
     let catch_up = format!(" job end catch-up {} ok", repo.display());
     let count = || std::fs::read_to_string(state.join("builder.log")).unwrap_or_default()
         .lines().filter(|line| line.ends_with(&catch_up)).count();
-    let first = request(&mut writer, &mut reader, 1, &repo);
-    // A live process (`sleep`) owns `writer.pid`, so the builder holds the root as foreign and queues no catch-up:
-    // the first answer always reports an incomplete index, with no race against a catch-up end line.
-    assert!(incomplete(&first), "first answer: {first}");
+    let (code, first) = request(&mut writer, &mut reader, 1, &repo);
+    assert_eq!(code, 75, "first answer: {first}");
+    assert!(matches!(first["indexBuild"].as_str(), Some("building" | "queued")), "first answer: {first}");
+    assert_eq!(first["root"], repo.display().to_string(), "first answer: {first}");
     assert_eq!(count(), 0, "catch-up must wait for the foreign writer");
     // The record goes before its process, so the builder never sees a dead holder whose file it would replace.
     let released = ::shared::iso_utc(now_ms() as i64);
@@ -124,7 +125,8 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
         // Poll the builder's catch-up end record; the deadline only guards a hang.
         std::thread::sleep(Duration::from_millis(25));
     }
-    let second = request(&mut writer, &mut reader, 2, &repo);
+    let (code, second) = request(&mut writer, &mut reader, 2, &repo);
+    assert_eq!(code, 0, "second answer: {second}");
     assert!(!incomplete(&second), "second answer: {second}");
     drop(writer);
     drop(reader);

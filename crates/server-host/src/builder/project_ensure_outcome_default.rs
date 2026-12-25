@@ -4,9 +4,6 @@ use super::ProjectEnsureOutcome;
 
 impl Default for ProjectEnsureOutcome {
     fn default() -> Self {
-        Self::None {
-            worktree: None,
-            unbuilt: None,
-        }
+        Self::None { unbuilt: None }
     }
 }
