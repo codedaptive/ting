@@ -275,6 +275,7 @@ mod branch_tips_now_tests;
 mod build_graph_file;
 mod discard_graph;
 mod end_registry_job;
+mod fill_graph_search;
 mod finish_graph_file;
 mod graph_identity_fields_of;
 #[cfg(test)]

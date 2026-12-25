@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use super::build_graph_file::build_graph_file;
+use super::fill_graph_search::fill_graph_search;
 use super::graph_identity_fields_of::graph_identity_fields_of;
 use super::job_time_left::job_time_left;
 use super::service_shared::ServiceShared;
@@ -65,5 +66,9 @@ pub(super) fn finish_graph_file(
             now_ms(),
         )
         .map_err(|e| classify_store_error(&e))?;
+    fill_graph_search(&store)?;
+    if let Some(error) = stopped() {
+        return Err(error);
+    }
     Ok((store, identity))
 }
