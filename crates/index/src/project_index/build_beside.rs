@@ -25,7 +25,7 @@ where
 fn prepare_folder(beside: &Path, beside_db: &Path) -> io::Result<()> {
     if fs::symlink_metadata(beside).is_ok_and(|found| found.is_dir()) {
         if let Some(kept) = kept_rebuild_stores(beside)?.first() {
-            return Err(io::Error::other(format!("{} is not Ting's index; the rebuild does not build over it", kept.display())));
+            return Err(io::Error::other(format!("{} is kept: it is not shown to be Ting's index or has a pending log beside it; the rebuild does not build over it", kept.display())));
         }
     }
     clear_rebuild_folder(beside)?;
