@@ -18,7 +18,7 @@ pub(super) fn foreign_store_names(folder: &Path) -> io::Result<HashSet<OsString>
         if !found.is_file() || found.len() == 0 {
             continue;
         }
-        if matches!(classify_db_file(&entry.path()), Ok(DbFileKind::NotSqlite)) {
+        if !matches!(classify_db_file(&entry.path()), Ok(DbFileKind::NoStoreVersion | DbFileKind::StoreVersion(_))) {
             names.extend(SQLITE_SIDE_SUFFIXES.iter().map(|side| sidecar_path(Path::new(&name), side).into_os_string()));
             names.insert(name);
         }
