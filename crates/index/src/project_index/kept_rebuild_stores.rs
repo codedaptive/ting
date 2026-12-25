@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use ::store::location::{judge_store_file_content, ting_entry_of, TingEntry};
 
-pub(crate) fn kept_rebuild_stores(folder: &Path) -> io::Result<Vec<PathBuf>> {
+pub(super) fn kept_rebuild_stores(folder: &Path) -> io::Result<Vec<PathBuf>> {
     let mut kept = Vec::new();
     for entry in fs::read_dir(folder)? {
         let entry = entry?;

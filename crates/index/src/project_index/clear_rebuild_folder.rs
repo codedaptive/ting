@@ -6,7 +6,7 @@ use ::store::location::rebuild_entry_of;
 
 use super::kept_rebuild_store_names::kept_rebuild_store_names;
 
-pub(crate) fn clear_rebuild_folder(folder: &Path) -> Result<bool> {
+pub fn clear_rebuild_folder(folder: &Path) -> Result<bool> {
     let found = match fs::symlink_metadata(folder) {
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(true),
         found => found?,

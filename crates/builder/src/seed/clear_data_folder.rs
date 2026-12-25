@@ -4,7 +4,7 @@ use std::path::Path;
 
 use ::store::location::{ting_entry_of, TingEntry};
 
-use super::clear_rebuild_folder;
+use ::index::project_index::clear_rebuild_folder;
 use super::foreign_store_names::foreign_store_names;
 
 pub(super) fn clear_data_folder(dir: &Path) -> bool {

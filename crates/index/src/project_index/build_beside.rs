@@ -7,7 +7,8 @@ use ::search::search::corpus::SearchWriter;
 use ::store::location::{rebuild_entry_of, REBUILD_FOLDER};
 
 use super::kept_entry_message::kept_entry_message;
-use crate::seed::{clear_rebuild_folder, kept_rebuild_stores};
+use super::clear_rebuild_folder::clear_rebuild_folder;
+use super::kept_rebuild_stores::kept_rebuild_stores;
 
 pub fn build_beside<T, E, B, F>(db: &Path, build: B, fail: F) -> Result<T, E>
 where
