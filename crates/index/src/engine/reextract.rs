@@ -47,7 +47,11 @@ pub(super) fn reextract(
         0,
         None,
     );
-    let hides = if run.store.is_layered() { Some(LayerFileReads::hides(run.store)?) } else { None };
+    let layer = if run.store.is_layered() {
+        Some((run.store.held_paths()?, LayerFileReads::hides(run.store)?))
+    } else {
+        None
+    };
     let mut nodes_removed = 0;
     let mut obsolete = Vec::new();
     let mut replace = |bundles: &[FileBundle], keys: &mut Vec<EdgeKey>| -> Result<BatchReport, StoreError> {
@@ -86,7 +90,8 @@ pub(super) fn reextract(
             failure = Some(err);
             return false;
         }
-        match prepare_replacement(run.store, &mut bundle, edits.rewritten, hides.as_ref()) {
+        let layer = layer.as_ref().map(|(held, hides)| (held, hides));
+        match prepare_replacement(run.store, &mut bundle, edits.rewritten, layer) {
             Ok((report, keys)) => {
                 obsolete.extend(keys);
                 result.edges_reattached += report.edges_reattached;

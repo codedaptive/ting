@@ -1,4 +1,6 @@
 // codechi:test zut
+use std::collections::BTreeSet;
+
 use super::engine_test_support::call;
 use super::incoming_edge::IncomingEdge;
 use super::mark_below_rows::mark_below_rows;
@@ -8,8 +10,9 @@ use ::store::{EdgeKey, ReferenceKey};
 
 #[test]
 fn only_an_edge_that_cannot_be_the_layers_own_row_is_marked_below() {
+    let held = BTreeSet::from(["held.rs".to_string()]);
     let hides = LayerHides {
-        held_paths: vec!["held.rs".into()],
+        held_paths: Vec::new(),
         tombstones: Vec::new(),
         pairs: Vec::new(),
         hidden_edges: vec![EdgeKey {
@@ -41,7 +44,7 @@ fn only_an_edge_that_cannot_be_the_layers_own_row_is_marked_below() {
             source_language: Language::Rust,
             below: false,
         }];
-        mark_below_rows(&hides, &mut incoming);
+        mark_below_rows(&held, &hides, &mut incoming);
         assert_eq!(incoming[0].below, below, "{message}");
     }
 }

@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 use super::incoming_edges::incoming_edges;
 use super::mark_below_rows::mark_below_rows;
@@ -14,14 +14,14 @@ pub(super) fn prepare_replacement<S: NodeReads + EdgeReads + ?Sized>(
     store: &S,
     bundle: &mut FileBundle,
     rewritten: &HashSet<String>,
-    hides: Option<&LayerHides>,
+    layer: Option<(&BTreeSet<String>, &LayerHides)>,
 ) -> Result<(ReplacementReport, Vec<EdgeKey>), StoreError> {
     let (prior, mut incoming) = incoming_edges(store, &bundle.path, rewritten)?;
     if incoming.is_empty() {
         return Ok((ReplacementReport::default(), Vec::new()));
     }
-    if let Some(hides) = hides {
-        mark_below_rows(hides, &mut incoming);
+    if let Some((held, hides)) = layer {
+        mark_below_rows(held, hides, &mut incoming);
     }
     let retained: HashSet<_> = bundle.nodes.iter().map(|node| node.id.as_str()).collect();
     let obsolete = incoming
