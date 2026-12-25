@@ -4,9 +4,10 @@ use persistence_kit::TypedValue;
 
 use super::delete_rows_with_ids::delete_rows_with_ids;
 use super::layered_store::LayeredStore;
+use super::override_rows::OverrideRows;
 use super::put_node_pairs::put_node_pairs;
 use super::tombstone_path::tombstone_path;
-use crate::layer_file::HeldPath;
+use crate::layer_file::{HeldPath, OverrideCause};
 use crate::StoreError;
 
 pub(super) fn replace_held_paths(
@@ -44,6 +45,8 @@ pub(super) fn replace_held_paths(
         }
         let ids: Vec<&str> = returned.iter().map(String::as_str).collect();
         delete_rows_with_ids(rows, &[("layer_node_pairs", "base_node_id")], &ids)?;
+        let causes: Vec<_> = returned.iter().map(|id| OverrideCause::UnpairedNode(id.clone())).collect();
+        OverrideRows::drop_causes(rows, &causes)?;
         let hidden = |id: &str| rewritten.contains(id) || (shadow.hides_node(id) && !returned.contains(id));
         for below in &removed {
             put_node_pairs(rows, &*layer.base, below, &HashSet::new(), &[], &hidden)?;
