@@ -9,7 +9,7 @@ pub(crate) fn uninit_target_of(db: &Path) -> UninitTarget {
                 return UninitTarget::NotInitialized;
             }
             if SQLITE_SIDE_SUFFIXES.iter().any(|suffix| holds_pending_side(db, suffix)) {
-                return UninitTarget::Remove;
+                return UninitTarget::RemoveUnjudged;
             }
         }
     }

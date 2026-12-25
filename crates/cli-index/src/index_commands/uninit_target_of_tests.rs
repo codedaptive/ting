@@ -8,9 +8,9 @@ fn zit_uninit_target_of_classifies_the_database() {
     let rows = [
         ("missing", UninitTarget::NotInitialized),
         ("empty", UninitTarget::NotInitialized),
-        ("pending wal", UninitTarget::Remove),
-        ("pending journal", UninitTarget::Remove),
-        ("pending shm", UninitTarget::Remove),
+        ("pending wal", UninitTarget::RemoveUnjudged),
+        ("pending journal", UninitTarget::RemoveUnjudged),
+        ("pending shm", UninitTarget::RemoveUnjudged),
         ("empty wal", UninitTarget::Kept(StoreFileVerdict::Foreign)),
         ("foreign", UninitTarget::Kept(StoreFileVerdict::Foreign)),
         ("ting", UninitTarget::Remove),

@@ -64,6 +64,29 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_uninit_cancelled_unjudged_database_keeps_files_without_requesting_server() {
+        let tmp = TempDir::new("cli-uninit-unjudged-cancel");
+        let db = tmp.join(DEFAULT_INDEX_DIR).join("ccting.db");
+        let wal = db.with_file_name("ccting.db-wal");
+        std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+        std::fs::write(&db, [b'x'; 512]).unwrap();
+        std::fs::write(&wal, [1]).unwrap();
+        let env = ServeEnv { state_dir: Some("relative".into()), ..ServeEnv::default() };
+        let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let status = index_maintenance_command("uninit", &[], &tmp.path, &env, &g, false,
+            &mut Cursor::new("n\n"), &mut out, &mut err);
+        let out = String::from_utf8(out).unwrap();
+        assert_eq!(status, 0);
+        assert!(out.contains(&format!("\x1b[33m⚠ This will permanently delete Ting's files in {}. Continue? (y/N) \x1b[0m", tmp.path.display())), "{out}");
+        assert!(out.contains("Cancelled"), "{out}");
+        assert!(!out.contains("permanently delete all Ting data"), "{out}");
+        assert!(err.is_empty());
+        assert_eq!(std::fs::read(db).unwrap(), [b'x'; 512]);
+        assert_eq!(std::fs::read(wal).unwrap(), [1]);
+    }
+
+    #[test]
     fn zit_uninit_classifies_the_own_database_before_requesting_the_server() {
         let rows = [
             ("foreign", Some("foreign")),

@@ -19,7 +19,7 @@ pub(crate) fn run_uninit(
     let c = &g.colors;
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     let db = database_path_in(root, folder.as_deref());
-    match uninit_target_of(&db) {
+    let doomed = match uninit_target_of(&db) {
         UninitTarget::NotInitialized => {
             write_not_initialized(root, g, out)?;
             return Ok(0);
@@ -30,9 +30,10 @@ pub(crate) fn run_uninit(
             write_kept(db.display(), reason, g, out)?;
             return Ok(0);
         }
-        UninitTarget::Remove => {}
-    }
-    if !options.force && !confirm_removal(g, input, out)? {
+        UninitTarget::Remove => "all Ting data".to_string(),
+        UninitTarget::RemoveUnjudged => format!("Ting's files in {}", root.display()),
+    };
+    if !options.force && !confirm_removal(&doomed, g, input, out)? {
         return Ok(0);
     }
     let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
@@ -56,9 +57,11 @@ pub(crate) fn run_uninit(
     Ok(0)
 }
 
-fn confirm_removal(g: &Glyphs, input: &mut dyn BufRead, out: &mut dyn Write) -> io::Result<bool> {
+fn confirm_removal(
+    doomed: &str, g: &Glyphs, input: &mut dyn BufRead, out: &mut dyn Write,
+) -> io::Result<bool> {
     let c = &g.colors;
-    write!(out, "{}", c.paint(c.yellow, &format!("{} This will permanently delete all Ting data. Continue? (y/N) ", g.warn)))?;
+    write!(out, "{}", c.paint(c.yellow, &format!("{} This will permanently delete {doomed}. Continue? (y/N) ", g.warn)))?;
     out.flush()?;
     let mut answer = String::new();
     input.read_line(&mut answer)?;

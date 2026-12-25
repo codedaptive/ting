@@ -4,5 +4,6 @@ use ::store::location::StoreFileVerdict;
 pub(crate) enum UninitTarget {
     NotInitialized,
     Remove,
+    RemoveUnjudged,
     Kept(StoreFileVerdict),
 }
