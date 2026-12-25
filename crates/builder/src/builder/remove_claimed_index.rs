@@ -3,6 +3,7 @@ use std::path::Path;
 
 use super::hold_key::HoldKey;
 use super::open_index_refusal::open_index_refusal;
+use super::opens_hold::opens_hold;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
@@ -45,10 +46,38 @@ pub(super) fn remove_claimed_index(
 ) -> Result<TingRemoval, WatchSyncError> {
     let folder = key.folder.as_deref();
     let real_folder = found.is_some_and(|kind| kind.is_dir());
-    if real_folder {
-        refuse_other_writer(root, folder)?;
-        take_writer_in(root, folder, UNINIT_MODE)?;
+    if !real_folder {
+        return remove_released_index(shared, key, root, data_folder, found);
     }
+    refuse_other_writer(root, folder)?;
+    let already_ours =
+        read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|holder| holder.pid == std::process::id());
+    take_writer_in(root, folder, UNINIT_MODE)?;
+    remove_released_index(shared, key, root, data_folder, found).inspect_err(|_| {
+        if !already_ours {
+            release_unadopted_writer(shared, key, root);
+        }
+    })
+}
+
+fn release_unadopted_writer(shared: &ServiceShared, key: &HoldKey, root: &Path) {
+    let state = shared.lock();
+    let adopted = state.holds.get(key).is_some_and(|hold| hold.owner)
+        || state.queue.state().running.iter().any(|job| opens_hold(job, key));
+    if !adopted {
+        release_writer_lock_in(root, key.folder.as_deref(), WRITER_LOCK_FILE);
+    }
+}
+
+fn remove_released_index(
+    shared: &ServiceShared,
+    key: &HoldKey,
+    root: &Path,
+    data_folder: Option<&str>,
+    found: Option<std::fs::FileType>,
+) -> Result<TingRemoval, WatchSyncError> {
+    let folder = key.folder.as_deref();
+    let real_folder = found.is_some_and(|kind| kind.is_dir());
     let was_held = {
         let state = shared.lock();
         if let Some(refusal) = open_index_refusal(&state, key, root, None) {
