@@ -11,8 +11,6 @@ use persistence_kit::{
     ColumnDeclaration as Col, RowStore, SchemaDeclaration, Storage, TableDeclaration, TypedValue,
 };
 
-use super::base_path::base_path;
-use super::delta_path::delta_path;
 use super::doc_row::doc_row;
 use super::doc_tier::DocTier;
 use super::match_parameters::MATCH_PARAMETERS;
@@ -25,6 +23,7 @@ use super::sidecar_storage::sidecar_storage;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
+use ::store::location::{search_base_path, search_delta_path};
 
 /// A function node `id` named `name` in `file`, with qualified name `file::name` and no docstring or signature.
 pub(super) fn tokens(text: &str) -> Vec<String> {
@@ -115,9 +114,6 @@ pub(super) fn format_one_sidecar(sidecar: &Path) {
         .unwrap();
 }
 
-/// Write a sidecar at `sidecar` as format 2 wrote it (format 1 plus `search_meta.store_revision`, version 2
-/// recorded): `format_one_sidecar`'s meta row stamped with store revision 5, one `search_terms` row per term, and a
-/// delta tier posting `n1` under `alpha` and `n2` under `beta`, both live delta rows of `a.ts` in `search_docs`.
 pub(super) fn format_two_sidecar(sidecar: &Path) {
     let storage = sidecar_storage(sidecar, 1.0).unwrap();
     storage.open(&legacy_schema(2)).unwrap();
@@ -126,7 +122,7 @@ pub(super) fn format_two_sidecar(sidecar: &Path) {
     meta.insert("store_revision".to_string(), TypedValue::Int(5));
     rows.insert("search_meta", meta).unwrap();
     let delta_storage: Arc<dyn Storage> =
-        Arc::new(sidecar_storage(&delta_path(sidecar), 1.0).unwrap());
+        Arc::new(sidecar_storage(&search_delta_path(sidecar), 1.0).unwrap());
     let delta = InvertedIndexStore::open_for_storage(&delta_storage).unwrap();
     for (id, term) in [("n1", "alpha"), ("n2", "beta")] {
         let term_row = BTreeMap::from([("term".to_string(), TypedValue::Text(term.into()))]);
@@ -145,12 +141,6 @@ fn legacy_pad(index: usize) -> String {
     format!("\u{1}pad:{index}")
 }
 
-/// Write a sidecar at `sidecar` as format `version` (1 or 2) left a rebuilt and synced corpus, padding included: a
-/// base of generation 1 built through `IngestPostingsShard` (as those formats' `build_base` did) holding `n1`
-/// (`alpha`, `beta`) and `n2` (`gamma`) plus two padding items under `LEGACY_PAD_TERM`, and a delta holding `n3`
-/// (`alphabet`) plus one padding item; `search_docs` rows for the three real nodes only (n1 and n2 base, n3 delta,
-/// all of `a.ts`), their terms in `search_terms`, and a meta row counting the real nodes (3 documents, 4 tokens, one
-/// delta pad), stamped with store revision 5 in format 2 (format 1 has no such column).
 pub(super) fn padded_legacy_sidecar(sidecar: &Path, version: i32) {
     let storage = sidecar_storage(sidecar, 1.0).unwrap();
     storage.open(&legacy_schema(version)).unwrap();
@@ -183,7 +173,7 @@ pub(super) fn padded_legacy_sidecar(sidecar: &Path, version: i32) {
     let freqs = |terms: &[&str]| -> HashMap<String, usize> {
         terms.iter().map(|term| (term.to_string(), 1)).collect()
     };
-    let base = base_path(sidecar, 1);
+    let base = search_base_path(sidecar, 1);
     let mut shard =
         IngestPostingsShard::create(base.to_str().unwrap(), storage.configuration()).unwrap();
     shard.add("n1", &freqs(&["alpha", "beta"]), 2);
@@ -194,7 +184,7 @@ pub(super) fn padded_legacy_sidecar(sidecar: &Path, version: i32) {
     shard.finish().unwrap();
     drop(sidecar_storage(&base, 1.0).unwrap());
     let delta_storage: Arc<dyn Storage> =
-        Arc::new(sidecar_storage(&delta_path(sidecar), 1.0).unwrap());
+        Arc::new(sidecar_storage(&search_delta_path(sidecar), 1.0).unwrap());
     let delta = InvertedIndexStore::open_for_storage(&delta_storage).unwrap();
     delta.index("n3", &["alphabet".to_string()]).unwrap();
     delta

@@ -17,7 +17,7 @@ use std::cell::RefCell;
 use serde_json::Value;
 
 pub(super) type ExploreRead =
-    (StateRead<Result<(ExploreAnswer, Vec<FileRecord>, bool), String>>, Vec<String>, Option<RevisionMove>);
+    (StateRead<Result<(ExploreAnswer, Vec<FileRecord>), String>>, Vec<String>, Option<RevisionMove>);
 
 pub(super) enum Settled {
     Explore(ExploreRead),

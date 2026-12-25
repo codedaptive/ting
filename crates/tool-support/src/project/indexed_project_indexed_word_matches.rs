@@ -22,7 +22,10 @@ impl IndexedProject {
             let Some(reader) = slot.as_mut() else {
                 return Ok(None);
             };
-            reader.phrase_matches(&tokens, true)?.ids.into_iter().collect::<Vec<_>>()
+            let Ok(matches) = reader.phrase_matches(&tokens, true) else {
+                return Ok(None);
+            };
+            matches.ids
         };
         offered.extend(self.layer_ids()?.iter().cloned());
         let ordered = {

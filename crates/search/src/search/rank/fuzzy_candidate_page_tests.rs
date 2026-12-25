@@ -68,12 +68,12 @@ fn the_stop_ends_the_scan_inside_a_name_or_before_any() {
 
     let nodes: Vec<_> = (1..=7).map(|i| ::shared::Node {
         start_line: i,
-        ..node(&format!("n{i}"), "beta", "same.rs")
+        ..node(&format!("n{}", 8 - i), "beta", "same.rs")
     }).collect();
     for reversed in [false, true] {
         let mut rows = nodes.clone();
         if reversed { rows.reverse(); }
         let got = fuzzy_candidate_page(&catalog(&rows), "xeta", &CandidateFilters::default(), || 10, 10, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
-        assert_eq!(ids(&got, |c| &c.id), ["n1", "n2", "n3", "n4", "n5"], "reversed {reversed}");
+        assert_eq!(ids(&got, |c| &c.id), ["n7", "n6", "n5", "n4", "n3"], "reversed {reversed}");
     }
 }

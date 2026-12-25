@@ -4,7 +4,7 @@ use crate::explore::session::ExploreProjectState;
 use ::server_core::projects::ProjectHandle;
 use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{stale_files, used_records};
-use ::tool_support::handlers::folder_move;
+use ::tool_support::handlers::xiu::folder_revision_moved;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
@@ -16,18 +16,17 @@ pub(super) fn read_explore(
     node_listed: bool,
 ) -> Result<(ExploreRead, usize), StoreError> {
     let (outcome, waiting) = project.read_state_counted(|p| {
-        let copied_in = p.graph().store().copied_in()?;
         Ok(build_explore_with_capabilities(p, query, args, prior, node_listed).map(|answer| {
             let used = used_records(p, answer.section_paths.iter().map(String::as_str));
-            (answer, used, copied_in)
+            (answer, used)
         }))
     })?;
     let (stale, moved) = match &outcome {
-        StateRead::Read { value: Ok((_, used, copied_in)), states } => {
-            (stale_files(project.root(), used), folder_move(project, states, Some(*copied_in)))
+        StateRead::Read { value: Ok((_, used)), states } => {
+            (stale_files(project.root(), used), folder_revision_moved(project.root(), states))
         }
         StateRead::Read { value: Err(_), .. } => (Vec::new(), None),
-        StateRead::Unsettled { states } => (Vec::new(), folder_move(project, states, None)),
+        StateRead::Unsettled { states } => (Vec::new(), folder_revision_moved(project.root(), states)),
     };
     Ok(((outcome, stale, moved), waiting))
 }

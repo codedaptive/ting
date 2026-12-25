@@ -44,6 +44,22 @@ fn rebuilt(db: &Path) -> SearchWriter {
 }
 
 #[test]
+fn a_current_graph_store_opens_its_named_search_file() {
+    let dir = TempDir::new("reader-open-current-graph");
+    let graphs = dir.join("graphs");
+    std::fs::create_dir_all(&graphs).unwrap();
+    let db = graphs.join("aaaa.db");
+    write_index(&db);
+    let store = Store::open_reader(&db).unwrap();
+    rebuilt(&db)
+        .stamp_content_revision(store.content_revision().unwrap())
+        .unwrap();
+    assert!(graphs.join("aaaa.search.db").is_file());
+    let mut reader = SearchReader::open_current(&db, &store).unwrap().unwrap();
+    assert_eq!(reader.phrase_matches(&["kept".into()], false).unwrap().ids, ["n1"]);
+}
+
+#[test]
 fn only_a_sidecar_stamped_with_the_stores_content_revision_opens() {
     type Sidecar = fn(&Path, u64);
     let cases: [(&str, Sidecar, bool); 6] = [

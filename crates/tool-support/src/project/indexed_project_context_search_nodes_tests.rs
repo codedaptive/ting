@@ -42,18 +42,42 @@ fn rit_healthy_and_absent_sidecars_keep_the_existing_search_order_scores_and_fil
     }
 }
 
-#[test]
-fn rit_unreadable_sidecar_open_errors_are_returned_without_like_fallback() {
-    let dir = fixture("context-search-open-error", false);
-    let project = dir.open();
-    std::fs::write(
-        search_sidecar_path(&database_path(dir.root())),
-        b"not a SQLite database",
-    )
-    .unwrap();
-    assert!(project.context_search_nodes("alpha", &[], 10).is_err());
-    assert!(!project.search_nodes("alpha", &[], 10).unwrap().is_empty());
+macro_rules! sidecar_fallback_cases {
+    ($(($test:ident, $sidecar:expr, $deprioritize:expr)),+ $(,)?) => {
+        $(
+            #[test]
+            fn $test() {
+                let dir = fixture(stringify!($test), $sidecar);
+                if $deprioritize {
+                    write_config(dir.root(), r#"{"deprioritize": ["src/"]}"#, 1_900_000_201);
+                }
+                let project = dir.open();
+                let sidecar = search_sidecar_path(&database_path(dir.root()));
+                if $sidecar {
+                    rusqlite::Connection::open(sidecar)
+                        .unwrap()
+                        .execute("DROP TABLE search_meta", [])
+                        .unwrap();
+                } else {
+                    std::fs::write(sidecar, b"not a SQLite database").unwrap();
+                }
+                let context = project.context_search_nodes("alpha", &[], 10);
+                assert!(context.is_ok(), "{}: {context:?}", stringify!($test));
+                let context = context.unwrap();
+                let mut ids: Vec<_> = context.iter().map(|hit| hit.node.id.as_str()).collect();
+                ids.sort_unstable();
+                assert_eq!(ids, ["AlphaService", "alphaCall"]);
+                assert_eq!(context, project.search_nodes("alpha", &[], 10).unwrap());
+            }
+        )+
+    };
 }
+
+sidecar_fallback_cases!(
+    (rit_sidecar_open_error_uses_like, false, false),
+    (rit_sidecar_read_error_uses_like, true, false),
+    (rit_sidecar_read_error_with_deprioritize_uses_like, true, true),
+);
 
 #[test]
 fn rit_a_discarded_sidecar_reader_is_dropped_and_search_falls_back() {
@@ -66,18 +90,6 @@ fn rit_a_discarded_sidecar_reader_is_dropped_and_search_falls_back() {
     assert!(!strict.context_search_nodes("alpha", &[], 10).unwrap().is_empty());
     assert!(strict.search().unwrap().is_none());
     assert!(!legacy.search_nodes("alpha", &[], 10).unwrap().is_empty());
-}
-
-#[test]
-fn rit_a_sidecar_read_failure_cannot_be_hidden_by_a_successful_like_match() {
-    let dir = fixture("context-search-sidecar-read-error", true);
-    let project = dir.open();
-    let connection = rusqlite::Connection::open(
-        search_sidecar_path(&database_path(dir.root())),
-    )
-    .unwrap();
-    connection.execute("DROP TABLE search_meta", []).unwrap();
-    assert!(project.context_search_nodes("alpha", &[], 10).is_err());
 }
 
 /// Two functions named `usage`: the product's, and a helper under `optional-skills/`, the path the config names.
@@ -140,12 +152,3 @@ fn rit_deprioritize_config_context_search_nodes_damps_the_same_as_search_nodes()
     assert_eq!(after, open.search_nodes("usage", &[], 10).unwrap());
 }
 
-#[test]
-fn rit_deprioritize_config_context_search_nodes_keeps_the_strict_error_with_the_config() {
-    let dir = fixture("context-search-deprioritize-error", true);
-    write_config(dir.root(), r#"{"deprioritize": ["src/"]}"#, 1_900_000_201);
-    let strict = dir.open();
-    let connection = rusqlite::Connection::open(search_sidecar_path(strict.db_path())).unwrap();
-    connection.execute("DROP TABLE search_meta", []).unwrap();
-    assert!(strict.context_search_nodes("alpha", &[], 10).is_err());
-}

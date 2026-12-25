@@ -1,16 +1,8 @@
-//! `remove_base_files`: delete the base tier files a sidecar no longer uses.
+use std::ffi::OsStr;
+use std::path::{Path, PathBuf};
 
-use std::path::Path;
+use ::store::location::{search_base_path, search_tier_suffix};
 
-use super::base_prefix::BASE_PREFIX;
-
-/// Delete every base tier file beside `sidecar` (each generation's `.db`, its `-wal` and `-shm`, and an unfinished
-/// build) except those of generation `keep`; `None` deletes them all. Best-effort: a file that cannot be deleted is
-/// left for the next rebuild or discard, and a missing folder deletes nothing.
-///
-/// A reader may still hold an older base open. POSIX keeps an unlinked file readable through the descriptors open on
-/// it, and a base file is never written after its rebuild, so the reader finishes on the whole old file and opens
-/// the current one at its next generation check.
 pub(super) fn remove_base_files(sidecar: &Path, keep: Option<i64>) {
     let Some(dir) = sidecar.parent() else {
         return;
@@ -23,15 +15,20 @@ pub(super) fn remove_base_files(sidecar: &Path, keep: Option<i64>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
-    let keep = keep.map(|generation| generation.to_string());
+    let kept = keep.map(|generation| search_base_path(sidecar, generation));
     for entry in entries.flatten() {
-        let name = entry.file_name();
-        let Some(rest) = name.to_str().and_then(|n| n.strip_prefix(BASE_PREFIX)) else {
-            continue;
-        };
-        let generation = rest.split('.').next().unwrap_or("");
-        if keep.as_deref() != Some(generation) {
+        let base = base_file_of(sidecar, &entry.file_name());
+        if base.is_some() && base != kept {
             let _ = std::fs::remove_file(entry.path());
         }
     }
+}
+
+fn base_file_of(sidecar: &Path, name: &OsStr) -> Option<PathBuf> {
+    let name = name.to_str()?;
+    name.char_indices()
+        .map(|(start, ch)| sidecar.with_file_name(&name[..start + ch.len_utf8()]))
+        .find(|prefix| {
+            search_tier_suffix(sidecar, prefix).is_some_and(|tier| tier.starts_with("-base-"))
+        })
 }

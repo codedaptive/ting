@@ -9,6 +9,7 @@ use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::format_one_sidecar;
 use crate::search::corpus::corpus_test_support::format_two_sidecar;
 use crate::search::corpus::corpus_test_support::meta_of;
+use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::corpus_test_support::padded_legacy_sidecar;
 use crate::search::corpus::corpus_test_support::sqlite_columns;
 use crate::search::corpus::corpus_test_support::sqlite_objects;
@@ -82,6 +83,19 @@ fn a_padded_format_one_sidecar_migrates_on_first_write_and_keeps_its_answers() {
     assert_eq!(version_of(&sidecar), 4);
     assert_eq!(format_two_leftovers(&sidecar), (false, false));
     assert_eq!(padded_answers(&db), expected);
+}
+
+#[test]
+fn opening_a_graph_store_writes_its_named_search_file() {
+    let dir = TempDir::new("writer-open-graph");
+    let graphs = dir.join("graphs");
+    std::fs::create_dir_all(&graphs).unwrap();
+    let mut writer = SearchWriter::open(&graphs.join("aaaa.db")).unwrap();
+    writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
+    assert!(graphs.join("aaaa.search.db").is_file());
+    assert!(std::fs::read_dir(&graphs).unwrap().all(|entry| {
+        !entry.unwrap().file_name().to_string_lossy().starts_with("ccting-search")
+    }));
 }
 
 #[test]

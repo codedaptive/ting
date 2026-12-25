@@ -10,6 +10,7 @@ fn unsettled_json_includes_waiting_references() {
         recorded_revision: None,
         writes: 1,
         completion: IndexCompletion::Incomplete,
+        origin: None,
     };
     let answer = unsettled_json_waiting(&[state], 2);
     let value: serde_json::Value = serde_json::from_str(&answer).unwrap();

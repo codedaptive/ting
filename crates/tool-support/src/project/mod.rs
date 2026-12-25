@@ -46,6 +46,7 @@ mod indexed_project_open_overlay_at;
 #[cfg(test)]
 mod integration;
 mod indexed_project_open_overlay_in;
+mod indexed_project_over_own_layer;
 mod indexed_project_project_name_tokens;
 mod indexed_project_read_state;
 mod indexed_project_read_state_counted;
@@ -67,6 +68,7 @@ pub mod open_indexed_project;
 pub mod open_indexed_project_in;
 pub mod open_indexed_project_over;
 pub mod open_indexed_project_over_in;
+pub mod open_indexed_project_over_own_layer;
 pub mod stat_index;
 pub mod with_indexed_project;
 pub use index_stat::IndexStat;
@@ -75,6 +77,7 @@ pub use open_indexed_project::open_indexed_project;
 pub use open_indexed_project_in::open_indexed_project_in;
 pub use open_indexed_project_over::open_indexed_project_over;
 pub use open_indexed_project_over_in::open_indexed_project_over_in;
+pub use open_indexed_project_over_own_layer::open_indexed_project_over_own_layer;
 pub use stat_index::stat_index;
 pub use with_indexed_project::with_indexed_project;
 #[cfg(any(test, feature = "test-support"))]

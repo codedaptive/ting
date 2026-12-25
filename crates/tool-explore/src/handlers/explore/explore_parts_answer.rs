@@ -17,7 +17,7 @@ pub(super) fn answer(
         Settled::Guidance(guidance, moved) => return (one_state_text_with_folder(guidance, &[], moved.as_ref(), waiting), None),
     };
     match outcome {
-        StateRead::Read { value: Ok((answer, used, _)), states } => {
+        StateRead::Read { value: Ok((answer, used)), states } => {
             let stale = stale_with_moved(root, stale, moved.as_ref(), &used);
             if let Some((diagnostics, report)) = &answer.diagnostics {
                 diagnostics.emit(report);

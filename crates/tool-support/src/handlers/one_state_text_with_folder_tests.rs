@@ -10,6 +10,7 @@ fn state(revision: &str, writes: u64) -> LayerState {
         recorded_revision: Some(revision.to_string()),
         writes,
         completion: IndexCompletion::Complete,
+        origin: None,
     }
 }
 

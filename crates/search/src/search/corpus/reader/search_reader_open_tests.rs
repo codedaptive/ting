@@ -41,6 +41,19 @@ fn a_sidecar_of_another_version_is_no_sidecar() {
 }
 
 #[test]
+fn a_graph_store_opens_its_named_search_file() {
+    let dir = TempDir::new("reader-open-graph");
+    let graphs = dir.join("graphs");
+    std::fs::create_dir_all(&graphs).unwrap();
+    let db = graphs.join("aaaa.db");
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
+    assert!(graphs.join("aaaa.search.db").is_file());
+    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    assert_eq!(reader.phrase_matches(&["alpha".into()], false).unwrap().ids, ["n1"]);
+}
+
+#[test]
 fn a_rebuilt_sidecar_opens_at_its_generations() {
     let dir = TempDir::new("reader-open");
     let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
@@ -58,7 +71,6 @@ fn a_rebuilt_sidecar_opens_at_its_generations() {
 
 mod integration {
     use super::*;
-    use crate::search::corpus::search_sidecar_path::search_sidecar_path;
 
     #[test]
     fn zit_a_zero_length_sidecar_beside_a_wal_is_an_error_and_its_wal_is_kept() {
@@ -74,7 +86,7 @@ mod integration {
 
         let dir = TempDir::new("reader-open-wal");
         let db = dir.join(DATABASE_FILENAME);
-        let sidecar = search_sidecar_path(&db);
+        let sidecar = dir.join("ccting-search.db");
         let wal = dir.join("ccting-search.db-wal");
         std::fs::write(&sidecar, []).unwrap();
         std::fs::write(&wal, &wal_bytes).unwrap();

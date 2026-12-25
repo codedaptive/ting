@@ -1,6 +1,6 @@
-//! Exact context candidates use the existing row-ordered catalog, not a second SQL matcher.
+use super::answer_key_page::answer_key_page;
 use super::{Candidate, NodeCatalog};
-use ::shared::NodeKind;
+use ::shared::{Node, NodeKind};
 use std::collections::HashSet;
 impl NodeCatalog {
     pub fn context_candidates(
@@ -8,27 +8,27 @@ impl NodeCatalog {
         names: &[String],
         kinds: &[NodeKind],
         limit: usize,
-    ) -> Vec<Candidate> {
+        nodes_of: &dyn Fn(&[&str]) -> Result<Vec<Node>, String>,
+    ) -> Result<Vec<Candidate>, String> {
         if names.is_empty() {
-            return Vec::new();
+            return Ok(Vec::new());
         }
-        let admitted =
-            |row: &&::store::CatalogNode| kinds.is_empty() || kinds.contains(&row.kind);
         let matching = |name: &str| {
             self.by_lower_name
                 .get(&name.to_ascii_lowercase())
                 .into_iter()
                 .flatten()
-                .map(|&i| &self.rows[i])
-                .filter(admitted)
+                .copied()
+                .filter(|&at| kinds.is_empty() || kinds.contains(&self.rows[at].kind))
                 .collect::<Vec<_>>()
         };
         let mut distinctive = HashSet::new();
         for name in names {
             let mut files = Vec::new();
-            for row in matching(name) {
-                if !files.contains(&row.file_path) {
-                    files.push(row.file_path.clone());
+            for at in matching(name) {
+                let file_path = &self.rows[at].file_path;
+                if !files.contains(file_path) {
+                    files.push(file_path.clone());
                 }
                 if files.len() >= 100 {
                     break;
@@ -42,20 +42,26 @@ impl NodeCatalog {
         let mut seen = HashSet::new();
         let mut all = Vec::new();
         for name in names {
-            let mut hits = matching(name)
-                .into_iter()
-                .take((per_name * 3).max(50))
-                .filter(|n| !seen.contains(&n.id))
-                .map(|n| Candidate {
-                    id: n.id.clone(),
-                    score: 1.0
-                        + if distinctive.contains(&n.file_path) {
-                            20.0
-                        } else {
-                            0.0
-                        },
-                })
-                .collect::<Vec<_>>();
+            let mut hits = answer_key_page(
+                self,
+                [matching(name)],
+                0,
+                (per_name * 3).max(50),
+                nodes_of,
+            )?
+            .into_iter()
+            .map(|at| &self.rows[at])
+            .filter(|n| !seen.contains(&n.id))
+            .map(|n| Candidate {
+                id: n.id.clone(),
+                score: 1.0
+                    + if distinctive.contains(&n.file_path) {
+                        20.0
+                    } else {
+                        0.0
+                    },
+            })
+            .collect::<Vec<_>>();
             hits.sort_by(|a, b| b.score.total_cmp(&a.score));
             for hit in hits.into_iter().take(per_name) {
                 seen.insert(hit.id.clone());
@@ -64,6 +70,6 @@ impl NodeCatalog {
         }
         all.sort_by(|a, b| b.score.total_cmp(&a.score));
         all.truncate(limit);
-        all
+        Ok(all)
     }
 }

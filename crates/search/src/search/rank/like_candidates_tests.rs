@@ -13,7 +13,7 @@ fn like(nodes: &[::shared::Node], text: &str, filters: &CandidateFilters) -> Vec
 }
 
 #[test]
-fn grades_order_by_grade_then_name_length_then_row() {
+fn grades_order_by_grade_then_name_length() {
     let nodes = [
         node("q", "other", "src/signin.rs"),
         node("c", "doSignInNow", "a.rs"),
@@ -37,13 +37,13 @@ fn exact_is_case_sensitive() {
 
     let nodes: Vec<_> = (1..=4).map(|i| ::shared::Node {
         start_line: i,
-        ..node(&format!("n{i}"), "signin", "same.rs")
+        ..node(&format!("n{}", 5 - i), "signin", "same.rs")
     }).collect();
     for reversed in [false, true] {
         let mut rows = nodes.clone();
         if reversed { rows.reverse(); }
         let got = like_candidates(&catalog(&rows), "signin", &CandidateFilters::default(), 2, 1, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
-        assert_eq!(ids(&got, |c| &c.id), ["n2", "n3"], "reversed {reversed}");
+        assert_eq!(ids(&got, |c| &c.id), ["n3", "n2"], "reversed {reversed}");
     }
 }
 

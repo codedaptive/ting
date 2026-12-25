@@ -9,6 +9,7 @@ fn state(completion: IndexCompletion) -> LayerState {
         recorded_revision: Some("rev".to_string()),
         writes: 5,
         completion,
+        origin: None,
     }
 }
 

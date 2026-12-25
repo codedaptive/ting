@@ -27,12 +27,12 @@ fn every_admitted_node_by_name_then_answer_key_scored_one() {
 
     let nodes: Vec<_> = (1..=4).map(|i| ::shared::Node {
         start_line: i,
-        ..node(&format!("n{i}"), "same", "same.rs")
+        ..node(&format!("n{}", 5 - i), "same", "same.rs")
     }).collect();
     for reversed in [false, true] {
         let mut rows = nodes.clone();
         if reversed { rows.reverse(); }
         let page = filter_only_candidates(&catalog(&rows), &functions, 2, 1, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
-        assert_eq!(ids(&page, |c| &c.id), ["n2", "n3"], "reversed {reversed}");
+        assert_eq!(ids(&page, |c| &c.id), ["n3", "n2"], "reversed {reversed}");
     }
 }
