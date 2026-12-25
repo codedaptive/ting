@@ -103,6 +103,11 @@ impl Vcs for FakeVcs {
         (self.is_sparse)(dir)
     }
 
+    fn sparse_leaves_out(&self, dir: &Path, path: &str) -> Result<bool, VcsError> {
+        record(self, "sparse_leaves_out", dir);
+        (self.sparse_leaves_out)(dir, path)
+    }
+
     fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError> {
         record(self, "revision_distance", dir);
         (self.revision_distance)(dir, a, b)

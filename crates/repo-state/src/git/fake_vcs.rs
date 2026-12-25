@@ -18,6 +18,7 @@ pub struct FakeVcs {
     pub sibling_working_copies: Box<dyn Fn(&Path) -> Result<Vec<SiblingWorkingCopy>, VcsError>>,
     pub working_copy_root: Box<dyn Fn(&Path) -> Result<PathBuf, VcsError>>,
     pub is_sparse: Box<dyn Fn(&Path) -> Result<bool, VcsError>>,
+    pub sparse_leaves_out: Box<dyn Fn(&Path, &str) -> Result<bool, VcsError>>,
     pub revision_distance: Box<dyn Fn(&Path, &Revision, &Revision) -> Result<u64, VcsError>>,
     pub calls: RefCell<Vec<(&'static str, PathBuf)>>,
 }
