@@ -184,6 +184,17 @@ fn wait_layer(driver: &Driver, f: &Fixture, path: &Path) {
 }
 
 #[test]
+fn zit_published_graph_carries_its_own_search_index() {
+    let f = Fixture::new("graph-search-index");
+    let mut driver = Driver::start(&f, 0);
+    driver.ensure(&f, 0);
+    wait_layer(&driver, &f, &f.requests[0]);
+    let root = wait_graph(&f.state, &f.root_commit);
+    assert!(::store::location::search_index_file_path(&root.file).is_file());
+    assert!(!root.file.with_file_name("ccting-search.db").exists());
+}
+
+#[test]
 fn zit_graph_is_published_once_and_reused_by_a_second_folder() {
     let f = Fixture::new("graph-reuse");
     let mut driver = Driver::start(&f, 0);
