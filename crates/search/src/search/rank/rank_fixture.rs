@@ -98,8 +98,6 @@ pub(super) struct RankIndex {
 }
 
 impl RankIndex {
-    /// Write `nodes` in list order (so their row order is the list's), one batch per run of nodes in one file;
-    /// rebuild the sidecar from them when `sidecar`, and open the readers.
     pub(super) fn new(label: &str, nodes: &[Node], sidecar: bool) -> RankIndex {
         let dir = TempDir::new(&format!("rank-{label}"));
         let path = dir.join(DATABASE_FILENAME);
