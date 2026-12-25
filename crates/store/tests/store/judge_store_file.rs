@@ -14,6 +14,7 @@ fn judge_store_file() {
         ("garbage", Foreign),
         ("ting", Ting),
         ("journal", Foreign),
+        ("journal-directory", Foreign),
         ("wal", Foreign),
         ("empty-wal", Ting),
         ("empty-journal", Ting),
@@ -41,7 +42,7 @@ fn judge_store_file() {
                 fs::write(&path, vec![b'x'; 4096]).unwrap();
                 fs::write(index.join("db.key"), [b'k'; 32]).unwrap();
             }
-            "ting" | "journal" | "wal" | "empty-wal" | "empty-journal" | "rebuild-ting" => {
+            "ting" | "journal" | "journal-directory" | "wal" | "empty-wal" | "empty-journal" | "rebuild-ting" => {
                 drop(Store::open_writer(&path).unwrap());
                 assert!(fs::metadata(&path).unwrap().len() > 0, "{label}");
                 assert!(!index.join("db.key").exists(), "{label}");
@@ -51,6 +52,8 @@ fn judge_store_file() {
                     let mut journal = vec![0; 512];
                     journal[..8].copy_from_slice(&[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7]);
                     fs::write(index.join("ccting.db-journal"), journal).unwrap();
+                } else if label == "journal-directory" {
+                    fs::create_dir(index.join("ccting.db-journal")).unwrap();
                 } else if label == "wal" {
                     fs::write(index.join("ccting.db-wal"), b"wal bytes").unwrap();
                 } else if label == "empty-wal" {
@@ -98,7 +101,7 @@ fn judge_store_file() {
         } else {
             None
         };
-        let hash = if matches!(label, "sqlite-0" | "sqlite-7") {
+        let hash = if matches!(label, "sqlite-0" | "sqlite-7" | "journal-directory") {
             Some(Sha256::digest(fs::read(&path).unwrap()))
         } else {
             None
@@ -117,6 +120,9 @@ fn judge_store_file() {
         }
         if matches!(label, "ting" | "sqlite-0" | "sqlite-7" | "keyless") {
             assert!(!index.join("db.key").exists(), "{label}: unexpected key");
+        }
+        if label == "journal-directory" {
+            assert!(index.join("ccting.db-journal").is_dir(), "{label}");
         }
         if label == "symlink" {
             assert_eq!(fs::read(dir.join("foreign-target")).unwrap(), vec![b'x'; 4096], "{label}");
