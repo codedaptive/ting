@@ -58,7 +58,7 @@ pub(super) fn remove_claimed_index(
         }
         state.holds.get(key).is_some_and(|hold| !hold.closed)
     };
-    let outcome = release_hold(shared, key, found.is_none_or(|kind| kind.is_symlink()));
+    let outcome = release_hold(shared, key, found.is_none());
     let refusal = open_index_refusal(&shared.lock(), key, root, Some(&outcome));
     let rebuild = refusal.map_or_else(|| take_rebuild_left(root, folder, lock_folder), Err).inspect_err(|_| {
         let mut state = shared.lock();
@@ -66,7 +66,11 @@ pub(super) fn remove_claimed_index(
             state.layer_builds_owed.insert(key.clone());
         }
     })?;
-    let locks = RemovalLocks { root, folder, writer: !shared.lock().holds.contains_key(key), rebuild };
+    let unheld = !shared.lock().holds.contains_key(key);
+    if found.is_some_and(|kind| kind.is_symlink()) && unheld {
+        release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
+    }
+    let locks = RemovalLocks { root, folder, writer: unheld, rebuild };
     let mut held = Some(locks);
     let mut remove_folder = || -> io::Result<TingRemoval> {
         let removal = remove_ting_entries_in(root, data_folder);
