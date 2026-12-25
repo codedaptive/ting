@@ -328,3 +328,71 @@ fn zit_uninit_write_job_removes_a_restored_key_that_does_not_read_the_file() {
     assert_eq!(std::fs::read(&db).unwrap(), before);
     assert!(!folder.join("db.key").exists());
 }
+
+#[cfg(unix)]
+#[test]
+fn zit_open_layer_base_never_restores_db_key() {
+    use std::fs;
+    use std::process::Command;
+
+    if let Ok(phase) = std::env::var("CCTING_OPEN_LAYER_BASE_TEST_PHASE") {
+        let root = std::path::PathBuf::from(std::env::var_os("CCTING_OPEN_LAYER_BASE_TEST_ROOT").unwrap());
+        let state = std::path::PathBuf::from(std::env::var_os("CCTING_OPEN_LAYER_BASE_TEST_STATE").unwrap());
+        let db = database_path(&root);
+        let key = db.parent().unwrap().join("db.key");
+        match phase.as_str() {
+            "prepare" => {
+                fs::create_dir_all(db.parent().unwrap()).unwrap();
+                fs::write(&key, [1u8; 32]).unwrap();
+                Store::open_writer(&db).unwrap().close().unwrap();
+                let bytes = fs::read(&db).unwrap();
+                assert!(bytes.len() >= 100);
+                assert_ne!(&bytes[..16], b"SQLite format 3\0");
+                fs::remove_file(&key).unwrap();
+                let writer = Store::open_writer(&db).unwrap();
+                assert!(key.exists());
+                writer.close().unwrap();
+                fs::remove_file(&key).unwrap();
+            }
+            "probe" => {
+                assert!(::builder::open_layer_base(&state, &root, None).is_err());
+                assert!(!key.exists());
+            }
+            other => panic!("unexpected child phase {other}"),
+        }
+        println!("open-layer-base-child-{phase}");
+        return;
+    }
+
+    let tree = temp_tree("open-layer-base-no-key-restore");
+    let root = tree.root.join("keyed");
+    let state = tree.root.join("state");
+    let home = tree.root.join("home");
+    fs::create_dir_all(&home).unwrap();
+    write(&root, "src/a.rs", "pub fn a() {}\n");
+    let db = database_path(&root);
+    let key = db.parent().unwrap().join("db.key");
+    let mut before = None;
+    for phase in ["prepare", "probe"] {
+        if phase == "probe" {
+            before = Some(fs::read(&db).unwrap());
+            assert!(!key.exists());
+        }
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "builder_uninit_entries::zit_open_layer_base_never_restores_db_key", "--nocapture"])
+            .env("HOME", &home)
+            .env("CCTING_OPEN_LAYER_BASE_TEST_PHASE", phase)
+            .env("CCTING_OPEN_LAYER_BASE_TEST_ROOT", &root)
+            .env("CCTING_OPEN_LAYER_BASE_TEST_STATE", &state)
+            .output().unwrap();
+        assert!(output.status.success(), "{phase}: {}", String::from_utf8_lossy(&output.stderr));
+        assert!(String::from_utf8_lossy(&output.stdout).contains(&format!("open-layer-base-child-{phase}")));
+    }
+    assert_eq!(Some(fs::read(&db).unwrap()), before);
+    assert!(!key.exists());
+
+    let plain = tree.root.join("plaintext");
+    write(&plain, "src/a.rs", "pub fn a() {}\n");
+    index(&plain);
+    assert!(::builder::open_layer_base(&state, &plain, None).is_ok());
+}
