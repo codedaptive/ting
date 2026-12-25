@@ -100,7 +100,7 @@ mod integration {
         let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         handle.write_batch(&StoreBatch {
             files: &[file("p", "layer-p"), file("q", "layer-q")],
-            nodes: &[node("lp", "caller", "p", 1), node("lq", "target", "q", 1)],
+            nodes: &[node("lp", "caller", "p", 1), node("lq", "renamed", "q", 1)],
             ..Default::default()
         }).unwrap();
 
