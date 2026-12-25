@@ -1,3 +1,5 @@
+mod answer_key;
+mod answer_key_page;
 mod candidate;
 mod candidate_filters;
 mod candidate_filters_admits;
@@ -82,6 +84,10 @@ pub use search_result::SearchResult;
 pub use search_results_json::search_results_json;
 #[cfg(test)]
 mod rank_fixture;
+#[cfg(test)]
+mod answer_key_tests;
+#[cfg(test)]
+mod answer_key_page_tests;
 #[cfg(test)]
 mod candidate_filters_admits_tests;
 #[cfg(test)]
