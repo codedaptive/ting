@@ -26,3 +26,25 @@ fn layer_candidates_include_base_edits_once_and_remove_absent_recorded_paths_ins
         assert_eq!(result.removed, removed, "{folder:?}");
     }
 }
+
+#[test]
+fn layer_candidates_ignore_left_out_files_on_disk_from_every_source() {
+    for (folder, changed) in [
+        (FolderSparseness::Sparse, vec![]),
+        (FolderSparseness::Unknown, vec!["dirty.rs", "scope.rs", "snapshot.rs"]),
+    ] {
+        let membership = SparseMembership {
+            sparseness: folder,
+            left_out: ["dirty.rs".into(), "scope.rs".into(), "snapshot.rs".into()].into(),
+        };
+        let result = layer_candidates(
+            ChangeSet { changed: vec!["snapshot.rs".into()], ..ChangeSet::default() },
+            vec!["dirty.rs".into()],
+            vec!["scope.rs".into()],
+            &membership,
+            &|_| true,
+        );
+        assert_eq!(result.changed, changed, "{folder:?}");
+        assert!(result.removed.is_empty(), "{folder:?}");
+    }
+}

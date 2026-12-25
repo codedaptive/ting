@@ -10,12 +10,21 @@ pub(super) fn layer_candidates(
     membership: &SparseMembership,
     on_disk: &dyn Fn(&str) -> bool,
 ) -> ChangeSet {
-    let mut changed: BTreeSet<String> = changes.changed.into_iter().chain(scoped).collect();
+    let mut changed: BTreeSet<String> = changes
+        .changed
+        .into_iter()
+        .chain(scoped)
+        .filter(|path| membership.holds(path) != Some(false))
+        .collect();
     let mut removed: BTreeSet<String> = changes.removed.into_iter().collect();
     for path in base_dirty {
+        let held = membership.holds(&path);
+        if held == Some(false) {
+            continue;
+        }
         if on_disk(&path) {
             changed.insert(path);
-        } else if membership.holds(&path) == Some(true) {
+        } else if held == Some(true) {
             removed.insert(path);
         }
     }

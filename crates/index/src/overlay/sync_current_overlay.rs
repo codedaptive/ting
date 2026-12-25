@@ -103,7 +103,7 @@ pub fn sync_current_overlay(
     );
     let (changes, gone, head, checkpoint, candidates) = built?;
     let membership = read_sparse_membership(vcs, root);
-    let (mut changes, left_out_missing) = apply_sparse_rule(changes, &gone, &membership, &on_disk);
+    let (mut changes, left_out) = apply_sparse_rule(changes, &gone, &membership, &on_disk);
     let begun = Cell::new(false);
     let begin = || -> Result<(), StoreError> {
         if begun.get() {
@@ -125,7 +125,7 @@ pub fn sync_current_overlay(
     .map_err(OverlayError::Store)?;
     returning.extend(
         left_out_returning(
-            &left_out_missing,
+            &left_out,
             &mut |p| Ok(candidates.contains(p) && handle.file_by_path(p)?.is_some()),
             &mut || {
                 let parent = handle.own_metadata(LAYER_BASE_COMMIT_KEY).ok()??;
