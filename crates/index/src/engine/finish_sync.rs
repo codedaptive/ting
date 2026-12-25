@@ -54,10 +54,6 @@ pub(super) fn finish_sync(
     write_finish(run, &pairs, removed, marked)
 }
 
-/// Writes `pairs` as the sync's finish: advisory for a job step, one `Store::finish_index_job_removing` that also
-/// removes `removed` when `marked`, else one `Store::record_caught_up` of the pairs not stored yet, which also clears
-/// the copied-in mark and removes nothing; with none differing it writes nothing unless the copied-in mark is set, when
-/// it clears the mark alone.
 fn write_finish(run: &SyncRun, pairs: &[(&str, String)], removed: &[&str], marked: bool) -> Result<(), StoreError> {
     if run.options.job_step {
         advisory(run, pairs);
@@ -65,7 +61,16 @@ fn write_finish(run: &SyncRun, pairs: &[(&str, String)], removed: &[&str], marke
     }
     if marked {
         let metadata: Vec<(&str, &str)> = pairs.iter().map(|(key, value)| (*key, value.as_str())).collect();
-        run.store.finish_index_job_removing(&StoreBatch::default(), &metadata, removed, run.indexed_at)?;
+        match &run.options.identity {
+            Some(record) => run.store.finish_index_job_recording(
+                &StoreBatch::default(),
+                &metadata,
+                removed,
+                record,
+                run.indexed_at,
+            )?,
+            None => run.store.finish_index_job_removing(&StoreBatch::default(), &metadata, removed, run.indexed_at)?,
+        };
         return Ok(());
     }
     let changed = unstored(run.store, pairs)?;

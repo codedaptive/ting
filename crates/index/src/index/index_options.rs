@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use ::source_files::ScanConfig;
 use ::repo_state::Vcs;
+use ::store::identity::IdentityRecord;
 use ::store::StoreError;
 
 use super::{parallel_resolve_from_env, resolve_workers_from_env, ColdReservations};
@@ -23,6 +24,7 @@ pub struct IndexOptions<'a> {
     pub scope_digest: Option<String>,
     pub cold_reservations: Option<&'a dyn ColdReservations>,
     pub time_left: Option<&'a dyn Fn() -> Duration>,
+    pub identity: Option<IdentityRecord>,
 }
 
 impl Default for IndexOptions<'_> {
@@ -43,6 +45,7 @@ impl Default for IndexOptions<'_> {
             scope_digest: None,
             cold_reservations: None,
             time_left: None,
+            identity: None,
         }
     }
 }

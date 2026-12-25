@@ -144,9 +144,13 @@ pub(super) fn sync_overlay(
             (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
         ];
         metadata.extend(counts.iter().map(|(key, value)| (*key, value.as_str())));
-        handle
-            .finish_index_job_removing(&StoreBatch::default(), &metadata, removed, stamp)
-            .map_err(OverlayError::Store)?;
+        match &options.identity {
+            Some(record) => {
+                handle.finish_index_job_recording(&StoreBatch::default(), &metadata, removed, record, stamp)
+            }
+            None => handle.finish_index_job_removing(&StoreBatch::default(), &metadata, removed, stamp),
+        }
+        .map_err(OverlayError::Store)?;
     } else if result.success {
         result.mark_cancelled();
     }
