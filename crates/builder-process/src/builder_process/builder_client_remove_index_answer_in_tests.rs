@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::builder_client_test_support::{script, LIMIT};
 use super::when_up::when_up;
 use super::BuilderClient;
