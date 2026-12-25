@@ -65,4 +65,34 @@ done"#;
         drop(state);
         assert_eq!(logged.count("exited"), 2, "no third builder was asked");
     }
+
+    #[test]
+    fn uninit_sent_again_after_its_builder_exits_takes_the_next_builders_answer() {
+        let dir = ::repo_state::git::temp_dir("uninit-resent-once");
+        let taken = dir.join("taken");
+        let body = format!(
+            r#"printf '{{"op":"ready","pid":1}}\n'
+while IFS= read -r line; do
+  case "$line" in
+    *'"op":"removeIndex"'*)
+      if [ -e '{taken}' ]; then
+        id=$(printf '%s' "$line" | sed -e 's/.*"id":\([0-9]*\).*/\1/')
+        printf '{{"id":%s,"ok":true,"result":{{"removed":true,"kept":[]}}}}\n' "$id"
+      else
+        : > '{taken}'; exit 1
+      fi;;
+  esac
+done"#,
+            taken = taken.display()
+        );
+        let (options, logged) = script(&body);
+        let client = BuilderClient::start(options);
+        assert!(when_up(&client.shared, client.shared.lock(), LIMIT).1, "the stand-in came up");
+        assert_eq!(
+            client.remove_index_entries_in("/x/r", None),
+            Ok(IndexRemoval { removed: true, kept: vec![], unlinked: vec![] })
+        );
+        assert!(logged.wait_for("exited", 1), "the first builder exited");
+        assert_eq!(logged.count("exited"), 1, "only the first builder exited");
+    }
 }
