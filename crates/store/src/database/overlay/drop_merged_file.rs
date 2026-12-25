@@ -15,12 +15,13 @@ pub(in crate::database) fn drop_merged_file(
     held: bool,
 ) -> Result<usize, StoreError> {
     let shadowed = shadow.hides_path(path);
-    let base_ids: Vec<String> = if shadow.hides_content(path) {
-        Vec::new()
-    } else {
-        base.nodes_by_file(path)?.into_iter().map(|node| node.id).filter(|id| !shadow.hides_node_row(id)).collect()
-    };
-    let ids: Vec<&str> = base_ids.iter().map(String::as_str).collect();
+    let below = base.nodes_by_file(path)?;
+    let mut ids: Vec<&str> = below.iter().map(|node| node.id.as_str()).collect();
+    delete_rows_with_ids(rows, &[("layer_node_pairs", "base_node_id")], &ids)?;
+    if shadow.hides_content(path) {
+        ids.clear();
+    }
+    ids.retain(|id| !shadow.hides_node_row(id));
     delete_rows_with_ids(
         rows,
         &[("edges", "source"), ("edges", "target"), ("unresolved_refs", "from_node_id")],

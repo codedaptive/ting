@@ -16,6 +16,7 @@ use std::collections::{BTreeSet, HashSet};
 use super::content_paths::content_paths;
 use super::drop_merged_file::drop_merged_file;
 use super::layered_store::LayeredStore;
+use super::pair_replaced_paths::pair_replaced_paths;
 use super::shadow_with_paths::shadow_with_paths;
 use super::write_merged_rows::write_merged_rows;
 use crate::database::base::store_error::StoreError;
@@ -46,6 +47,7 @@ impl FileWrites for LayeredStore {
                 shadow_with_paths(&*self.base, shadow, &[path], &[])?;
             }
             let written = write_merged_rows(rows, &*self.base, shadow, batch)?;
+            pair_replaced_paths(rows, &*self.base, shadow, paths, batch)?;
             Ok(ReplaceReport { deleted_nodes, written })
         })
     }
