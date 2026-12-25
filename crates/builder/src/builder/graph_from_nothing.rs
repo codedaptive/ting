@@ -10,7 +10,8 @@ use super::service_shared::ServiceShared;
 use super::sync_tree_paths::sync_tree_paths;
 use crate::GraphTarget;
 use ::index::{index_repo, ColdReservations, IndexOptions, NoSearchSink, COLD_BUILD_FILES_PER_BATCH};
-use ::repo_state::{repository_rule_files, tree_scope, ScopeVerdict, Vcs};
+use super::graph_rule_files::graph_rule_files;
+use ::repo_state::{tree_scope, ScopeVerdict, Vcs};
 use ::store::registry::RegistryState;
 use ::store::Store;
 use ::watch_sync::{classify_store_error, WatchSyncError};
@@ -75,8 +76,7 @@ fn excluded_by_repository_rules(
     files: &BTreeMap<String, String>,
     options: &IndexOptions,
 ) -> Result<BTreeSet<String>, WatchSyncError> {
-    let rules = repository_rule_files(vcs, dir)
-        .map_err(|e| WatchSyncError::Failed(format!("could not read the rule files of {}: {e}", dir.display())))?;
+    let rules = graph_rule_files(vcs, dir)?;
     let scan = options.scan.clone().unwrap_or_default();
     let with_rules = tree_scope(&rules, tree, &scan);
     let tree_only = tree_scope(&[], tree, &scan);

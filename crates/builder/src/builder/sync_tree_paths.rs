@@ -3,7 +3,8 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use ::index::{now_ms, sync_paths, IndexOptions, NoSearchSink};
-use ::repo_state::{path_stays_inside, repository_rule_files, tree_scope, Vcs};
+use super::graph_rule_files::graph_rule_files;
+use ::repo_state::{path_stays_inside, tree_scope, Vcs};
 use ::store::Store;
 use ::watch_sync::{classify_store_error, WatchSyncError};
 use ::watcher::ChangeSet;
@@ -23,8 +24,7 @@ pub(super) fn sync_tree_paths(
         return Ok(());
     }
     let scan = options.scan.clone().unwrap_or_default();
-    let rules = repository_rule_files(vcs, dir)
-        .map_err(|e| WatchSyncError::Failed(format!("could not read the rule files of {}: {e}", dir.display())))?;
+    let rules = graph_rule_files(vcs, dir)?;
     let scope = tree_scope(&rules, tree, &scan);
     store.begin_index_job(options.indexed_at.unwrap_or_else(now_ms)).map_err(|e| classify_store_error(&e))?;
     let changes = ChangeSet { changed, ..ChangeSet::default() };

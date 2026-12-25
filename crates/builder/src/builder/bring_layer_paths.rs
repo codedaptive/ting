@@ -7,7 +7,8 @@ use super::paths_to_bring::paths_to_bring;
 use super::sync_tree_paths::sync_tree_paths;
 use ::index::overlay::return_to_base;
 use ::index::{now_ms, IndexOptions};
-use ::repo_state::{repository_rule_files, tree_scope, ScopeVerdict, Vcs};
+use super::graph_rule_files::graph_rule_files;
+use ::repo_state::{tree_scope, ScopeVerdict, Vcs};
 use ::store::layer_file::{HeldPath, LayerFileReads, LayerFileWrites};
 use ::store::{Store, StoreError};
 use ::watch_sync::{classify_store_error, WatchSyncError};
@@ -25,8 +26,7 @@ pub(super) fn bring_layer_paths(
     cancel: Option<&AtomicBool>,
 ) -> Result<(), WatchSyncError> {
     let store_error = |e: StoreError| classify_store_error(&e);
-    let rules = repository_rule_files(vcs, dir)
-        .map_err(|e| WatchSyncError::Failed(format!("could not read the rule files of {}: {e}", dir.display())))?;
+    let rules = graph_rule_files(vcs, dir)?;
     let scan = options.scan.clone().unwrap_or_default();
     let scope = tree_scope(&rules, tree, &scan);
     let in_scope_now = |path: &str| ScopeVerdict::of(path, tree, Some(&scan.overrides), &scope) == ScopeVerdict::InScope;

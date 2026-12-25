@@ -2,10 +2,10 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
-use super::bring_graph_to_commit::bring_graph_to_commit;
+use super::bring_layer_over_parent::bring_layer_over_parent;
 use super::bring_root_to_commit::bring_root_to_commit;
 use super::open_preparing_graph::open_preparing_graph;
-use super::parent_graph_commit::parent_graph_commit;
+use super::parent_graph::parent_graph;
 use super::snapshot_graph_source::snapshot_graph_source;
 use crate::GraphTarget;
 use ::index::IndexOptions;
@@ -33,8 +33,7 @@ pub(super) fn copy_graph_to_commit(
     snapshot_graph_source(state_dir, registry, source, preparing).map_err(store_error)?;
     let store = open_preparing_graph(state_dir, registry, target.parent.as_deref(), preparing, false).map_err(store_error)?;
     if let Some(parent) = target.parent.as_deref() {
-        let parent_commit = parent_graph_commit(registry, parent)?;
-        bring_graph_to_commit(vcs, dir, parent_commit, files, &store, tree, options, cancel)?;
+        bring_layer_over_parent(vcs, parent_graph(registry, parent)?, target, files, &store, tree, options, cancel)?;
         return Ok(Some(store));
     }
     if bring_root_to_commit(vcs, dir, &source.commit, &target.commit, &store, tree, options, cancel)? {

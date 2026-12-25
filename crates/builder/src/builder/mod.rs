@@ -262,7 +262,6 @@ mod builder_service_on_graph_before_publish;
 mod branch_tips_now;
 #[cfg(test)]
 mod branch_tips_now_tests;
-mod bring_graph_to_commit;
 mod build_graph_file;
 mod discard_graph;
 mod end_graph_job;
@@ -301,6 +300,7 @@ mod bring_layer_paths;
 mod bring_layer_over_parent;
 mod parent_graph;
 mod parent_place;
+mod graph_rule_files;
 mod retire;
 #[cfg(test)]
 mod request_layer_build_tests;

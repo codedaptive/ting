@@ -6,7 +6,8 @@ use super::bring_layer_paths::bring_layer_paths;
 use super::parent_place::ParentPlace;
 use crate::GraphTarget;
 use ::index::{IndexOptions, MAX_SOURCE_FILE_SIZE_BYTES};
-use ::repo_state::{commit_files, commit_scope_paths, repository_rule_files, scope_paths, Revision, Vcs, VcsError};
+use super::graph_rule_files::graph_rule_files;
+use ::repo_state::{commit_files, commit_scope_paths, scope_paths, Revision, Vcs, VcsError};
 use ::store::registry::GraphRecord;
 use ::store::Store;
 use ::watch_sync::WatchSyncError;
@@ -29,7 +30,7 @@ pub(super) fn bring_layer_over_parent(
     if target.scope_digest == parent.scope_digest {
         return bring_layer_paths(vcs, dir, &blobs, None, files, store, tree, options, cancel);
     }
-    let rules = repository_rule_files(vcs, dir).map_err(failed)?;
+    let rules = graph_rule_files(vcs, dir)?;
     let now = scope_paths(&rules, tree);
     let scratch = tree.with_extension("parent-scope");
     let then = commit_scope_paths(vcs, dir, &revision, &rules, &scratch, MAX_SOURCE_FILE_SIZE_BYTES).map_err(failed)?;

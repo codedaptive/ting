@@ -2,9 +2,10 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
-use super::bring_graph_to_commit::bring_graph_to_commit;
+use super::bring_layer_over_parent::bring_layer_over_parent;
 use super::graph_chain::graph_chain;
 use super::open_graph_chain::open_graph_chain;
+use super::parent_graph::parent_graph;
 use super::parent_graph_commit::parent_graph_commit;
 use super::snapshot_graph_source::snapshot_graph_source;
 use crate::GraphTarget;
@@ -65,7 +66,7 @@ pub(super) fn copy_graph_over_moved_parent(
     };
     match catch_up_graph_copy(&store, &graph_move, options, cancel).map_err(store_error)? {
         GraphCatchUp::Caught => {
-            bring_graph_to_commit(vcs, dir, commit_now, files, &store, tree, options, cancel)?;
+            bring_layer_over_parent(vcs, parent_graph(registry, parent_now)?, target, files, &store, tree, options, cancel)?;
             Ok(Some(store))
         }
         GraphCatchUp::Stopped => Err(WatchSyncError::Failed(format!(

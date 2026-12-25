@@ -22,7 +22,7 @@ fn held(path: &str, blob: Option<&str>) -> HeldPath {
 #[test]
 fn paths_to_bring_returns_the_paths_back_at_the_parent_and_syncs_the_rest_that_differ() {
     #[rustfmt::skip]
-    let rows: [(&str, Blobs, Blobs, Vec<HeldPath>, Paths, Paths, Paths, Paths); 23] = [
+    let rows: [(&str, Blobs, Blobs, Vec<HeldPath>, Paths, Paths, Paths, Paths); 21] = [
         ("nothing differs from the parent and nothing is held", &[("a", "1")], &[("a", "1")], vec![], &[], &[], &[], &[]),
         ("a path the commit changed from the parent", &[("a", "2")], &[("a", "1")], vec![], &[], &[], &[], &["a"]),
         ("a path that enters at the commit", &[("a", "1"), ("b", "1")], &[("a", "1")], vec![], &[], &[], &[], &["b"]),
@@ -44,8 +44,6 @@ fn paths_to_bring_returns_the_paths_back_at_the_parent_and_syncs_the_rest_that_d
         ("paths that leave the tree are never brought",
             &[("../x", "2"), ("/abs", "2"), ("a//b", "2")], &[("../x", "1")], vec![held("./y", Some("1"))], &["c/../d"], &[], &[], &[]),
         ("over a parent whose scope differs: a place that moved for one path only", &[("a", "1"), ("b", "1")], &[("a", "1"), ("b", "1")], vec![], &[], &["b"], &[], &["b"]),
-        ("a copy: no place moves, unchanged blobs stay", &[("a", "1"), ("b", "1")], &[("a", "1"), ("b", "1")], vec![], &[], &[], &[], &[]),
-        ("a copy: only blobs decide", &[("a", "1"), ("b", "2")], &[("a", "1"), ("b", "1")], vec![held("c", Some("3"))], &[], &[], &["c"], &["b"]),
         ("several at once, in path order",
             &[("a", "1"), ("c", "9"), ("d", "4"), ("e", "5")], &[("a", "1"), ("b", "1"), ("c", "1"), ("e", "5")],
             vec![held("d", Some("4")), held("e", Some("6"))], &[], &[], &["e"], &["b", "c"]),
