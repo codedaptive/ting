@@ -22,21 +22,23 @@ pub(super) fn remove_under_locks(
     key: &HoldKey,
     index_dir: &Path,
 ) -> Result<(bool, RemovalReport), WatchSyncError> {
-    if let Some(report) = ting_store_absent(index_dir) {
-        return Ok((false, report));
-    }
     let gitignore = index_dir.join(GITIGNORE_FILENAME);
     let had_gitignore = std::fs::symlink_metadata(&gitignore).is_ok();
-    let mut removal = remove_locked(shared, root, key);
+    let mut removal = remove_locked(shared, root, key, index_dir);
     match &mut removal {
-        Ok(report) if report.failure.is_none() => remove_emptied_folder(index_dir, report),
-        Err(_) if !had_gitignore => remove_own_gitignore(&gitignore),
+        Ok((true, report)) if report.failure.is_none() => remove_emptied_folder(index_dir, report),
+        Ok((false, _)) | Err(_) if !had_gitignore => remove_own_gitignore(&gitignore),
         _ => {}
     }
-    removal.map(|report| (true, report))
+    removal
 }
 
-fn remove_locked(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<RemovalReport, WatchSyncError> {
+fn remove_locked(
+    shared: &ServiceShared,
+    root: &Path,
+    key: &HoldKey,
+    index_dir: &Path,
+) -> Result<(bool, RemovalReport), WatchSyncError> {
     let folder = key.folder.as_deref();
     let writer_was_ours =
         read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|w| w.pid == std::process::id());
@@ -49,7 +51,13 @@ fn remove_locked(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<R
     let removal = take_writer_in(root, folder, UNINIT_LOCK_MODE).and_then(|()| {
         let refusal = removal_refusal(shared, root, key, release_hold(shared, key, false));
         let keep_writer = refusal.is_some() && writer_was_ours;
-        let removal = refusal.map_or_else(|| remove_index_entries(shared, root, key), Err);
+        let removal = match refusal {
+            Some(refusal) => Err(refusal),
+            None => match ting_store_absent(index_dir) {
+                Some(report) => Ok((false, report)),
+                None => remove_index_entries(shared, root, key).map(|report| (true, report)),
+            },
+        };
         if !keep_writer {
             release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
         }
@@ -70,7 +78,7 @@ fn remove_emptied_folder(index_dir: &Path, report: &mut RemovalReport) {
         entry.reason != KeptReason::Lock
             || !std::fs::symlink_metadata(&entry.path).is_err_and(|error| error.kind() == io::ErrorKind::NotFound)
     });
-    if !report.kept.is_empty() {
+    if !report.kept.is_empty() || !std::fs::symlink_metadata(index_dir).is_ok_and(|found| found.is_dir()) {
         return;
     }
     match std::fs::remove_dir(index_dir) {

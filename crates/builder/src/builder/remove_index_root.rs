@@ -30,7 +30,8 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
         if state.building.contains(&key) {
             return Err(WatchSyncError::LockUnavailable(format!("a build of {name} is under way")));
         }
-        if is_rebuild_in_progress_in(&root, folder) {
+        let linked = found.as_ref().is_some_and(|found| found.is_symlink());
+        if !linked && is_rebuild_in_progress_in(&root, folder) {
             return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into()));
         }
         state.building.insert(key.clone());
