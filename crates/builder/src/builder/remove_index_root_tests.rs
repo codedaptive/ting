@@ -5,7 +5,7 @@ mod integration {
     use super::super::hold_result::HoldResult;
     use super::super::hold_root::hold_root;
     use super::super::remove_index_root::remove_index_root;
-    use super::super::store_use::StoreUse;
+    use super::super::store_use::{StoreUse, UseRecord};
     use ::store::location::database_path;
     use ::watch_sync::WatchSyncError;
     use std::collections::BTreeMap;
@@ -50,6 +50,44 @@ mod integration {
         }
         assert_eq!(snapshot(folder), before);
         drop(held);
+    }
+
+    #[test]
+    fn zit_uninit_with_a_direct_open_removes_nothing() {
+        let root = indexed_repo("uninit-direct-open");
+        let name = root.to_string_lossy().into_owned();
+        let key = default_key(&name);
+        let (shared, _) = super::super::builder_test_support::idle_shared("uninit-direct-open");
+        let record = UseRecord::begin(&shared, &key, "an init's count read").unwrap();
+        let db = database_path(&root);
+        let reader = ::store::Store::open_reader(&db).unwrap();
+        let folder = db.parent().unwrap();
+        let before = snapshot(folder);
+        match remove_index_root(&shared, &name, None) {
+            Err(WatchSyncError::LockUnavailable(message)) => assert!(message.contains("an init's count read")),
+            other => panic!("unexpected result: {other:?}"),
+        }
+        assert_eq!(snapshot(folder), before);
+        drop(reader);
+        drop(record);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn zit_uninit_unlinks_a_linked_index_folder_without_entering_it() {
+        use std::fs;
+        use std::os::unix::fs::symlink;
+        let root = super::super::builder_test_support::repo("uninit-linked-folder");
+        let outside = ::repo_state::git::temp_dir("uninit-linked-outside");
+        fs::write(outside.join("ccting.db"), "outside database").unwrap();
+        fs::write(outside.join("notes.txt"), "outside notes").unwrap();
+        let before = snapshot(&outside);
+        let link = root.join(".ccting");
+        symlink(&*outside, &link).unwrap();
+        let (shared, _) = super::super::builder_test_support::idle_shared("uninit-linked-folder");
+        assert_eq!(remove_index_root(&shared, &root.to_string_lossy(), None), Ok(crate::IndexRemoval { removed: true, kept: vec![] }));
+        assert!(fs::symlink_metadata(&link).is_err());
+        assert_eq!(snapshot(&outside), before);
     }
 
     #[test]

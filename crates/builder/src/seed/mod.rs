@@ -35,6 +35,8 @@ mod clear_rebuild_folder_tests;
 #[cfg(test)]
 mod clear_data_folder_tests;
 #[cfg(test)]
+mod foreign_store_names_tests;
+#[cfg(test)]
 mod discard_replaced_index_tests;
 #[cfg(test)]
 pub(crate) mod live_holder;
