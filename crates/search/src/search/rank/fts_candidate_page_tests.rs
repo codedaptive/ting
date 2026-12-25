@@ -57,10 +57,20 @@ fn rit_no_page_size_gives_no_candidates_and_keeps_the_reader_usable() {
 fn rit_take_and_offset_page_the_hits_as_given() {
     let mut index = RankIndex::new("fts-page", &nodes(), true);
     assert_eq!(ids(&page(&mut index, usize::MAX, 0), |c| &c.id), ["1", "2", "3"]);
-    // No over-fetch of its own: `take` is the page.
     assert_eq!(ids(&page(&mut index, 2, 0), |c| &c.id), ["1", "2"]);
     assert_eq!(ids(&page(&mut index, 1, 1), |c| &c.id), ["2"]);
     assert!(page(&mut index, 0, 0).is_empty());
+
+    let nodes: Vec<Node> = (1..=4).map(|i| Node {
+        start_line: i,
+        ..node(&format!("n{i}"), "alpha", "same.rs")
+    }).collect();
+    for reversed in [false, true] {
+        let mut rows = nodes.clone();
+        if reversed { rows.reverse(); }
+        let mut index = RankIndex::new("fts-page-tied-key", &rows, true);
+        assert_eq!(ids(&page(&mut index, 2, 1), |c| &c.id), ["n2", "n3"], "reversed {reversed}");
+    }
 }
 
 #[test]
