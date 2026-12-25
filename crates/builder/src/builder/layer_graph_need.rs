@@ -11,16 +11,16 @@ pub(super) fn layer_graph_need(
     outside_inputs_digest: &str,
     steps: &[(String, String, String)],
 ) -> GraphNeed {
-    let mut parent: Option<String> = None;
+    let mut identities: Vec<String> = Vec::with_capacity(steps.len());
     for (branch, commit, scope_digest) in steps {
         let key = GraphKey {
             repository: repository.to_owned(),
             commit: commit.clone(),
-            parent: parent.clone(),
+            parent: identities.last().cloned(),
             scope_digest: scope_digest.clone(),
         };
         match published_graph(state, &key, outside_inputs_digest).and_then(|graph| graph.identity.clone()) {
-            Some(identity) => parent = Some(identity),
+            Some(identity) => identities.push(identity),
             None => {
                 let target = GraphTarget {
                     repository: key.repository,
@@ -35,5 +35,5 @@ pub(super) fn layer_graph_need(
             }
         }
     }
-    GraphNeed::Ready
+    GraphNeed::Ready(identities)
 }

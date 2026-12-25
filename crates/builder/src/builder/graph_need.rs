@@ -2,6 +2,6 @@ use crate::GraphTarget;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum GraphNeed {
-    Ready,
+    Ready(Vec<String>),
     Prepare(GraphTarget, bool),
 }

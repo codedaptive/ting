@@ -2,15 +2,29 @@ use std::path::Path;
 
 use super::graph_need::GraphNeed;
 use super::layer_graph_need::layer_graph_need;
+use super::recorded_required_chain::recorded_required_chain;
 use super::service_shared::ServiceShared;
 use ::repo_state::{choose_required_chain, commit_scope_digest, git_common_dir, outside_inputs_digest, RequiredChain, Vcs};
 
-pub(super) fn layer_graph_wait(shared: &ServiceShared, vcs: &dyn Vcs, folder: &Path) -> GraphNeed {
-    let Ok(RequiredChain::Layers { steps, .. }) = choose_required_chain(vcs, folder, None) else {
-        return GraphNeed::Ready;
+pub(super) fn layer_graph_wait(
+    shared: &ServiceShared,
+    vcs: &dyn Vcs,
+    folder: &Path,
+    index_folder: Option<&str>,
+) -> GraphNeed {
+    let state = match shared.registry.read() {
+        Ok(state) => state,
+        Err(error) => {
+            shared.log(&format!("could not read the graph registry for {}: {error}", folder.display()));
+            return GraphNeed::Ready(Vec::new());
+        }
+    };
+    let recorded = recorded_required_chain(&shared.options.state_dir, &state, vcs, folder, index_folder);
+    let Ok(RequiredChain::Layers { steps, .. }) = choose_required_chain(vcs, folder, recorded.as_ref()) else {
+        return GraphNeed::Ready(Vec::new());
     };
     let Some(repository) = git_common_dir(vcs, folder).map(|dir| dir.to_string_lossy().into_owned()) else {
-        return GraphNeed::Ready;
+        return GraphNeed::Ready(Vec::new());
     };
     let read_through = Path::new(&repository);
     let Some(steps) = steps
@@ -21,16 +35,7 @@ pub(super) fn layer_graph_wait(shared: &ServiceShared, vcs: &dyn Vcs, folder: &P
         })
         .collect::<Option<Vec<_>>>()
     else {
-        return GraphNeed::Ready;
+        return GraphNeed::Ready(Vec::new());
     };
-    match shared.registry.read() {
-        Ok(state) => {
-            let outside = outside_inputs_digest(vcs, read_through);
-            layer_graph_need(&state, &repository, &repository, &outside, &steps)
-        }
-        Err(error) => {
-            shared.log(&format!("could not read the graph registry for {}: {error}", folder.display()));
-            GraphNeed::Ready
-        }
-    }
+    layer_graph_need(&state, &repository, &repository, &outside_inputs_digest(vcs, read_through), &steps)
 }

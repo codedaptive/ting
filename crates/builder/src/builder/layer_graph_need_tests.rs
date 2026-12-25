@@ -62,12 +62,13 @@ fn target(branch: &str, commit: &str, parent: Option<&str>, scope: &str) -> Grap
 #[test]
 fn layer_graph_need_prepares_the_first_step_with_no_published_graph_root_first() {
     let id_root = identity("c1", None, "s1", "o");
+    let id_zone = identity("c2", Some(&id_root), "s2", "o");
     let root = || graph(1, Some(id_root.clone()), "c1", None, "s1", StoreState::Published);
-    let zone = || graph(2, Some(identity("c2", Some(&id_root), "s2", "o")), "c2", Some(&id_root), "s2", StoreState::Published);
+    let zone = || graph(2, Some(id_zone.clone()), "c2", Some(&id_root), "s2", StoreState::Published);
     let rows: Vec<(&str, Vec<GraphRecord>, Vec<BranchNewest>, GraphNeed)> = vec![
         ("nothing published", vec![], vec![], GraphNeed::Prepare(target("main", "c1", None, "s1"), true)),
         ("root published", vec![root()], vec![], GraphNeed::Prepare(target("zone", "c2", Some(&id_root), "s2"), false)),
-        ("both published", vec![root(), zone()], vec![], GraphNeed::Ready),
+        ("both published", vec![root(), zone()], vec![], GraphNeed::Ready(vec![id_root.clone(), id_zone.clone()])),
         (
             "root still preparing",
             vec![graph(1, None, "c1", None, "s1", StoreState::Preparing)],
