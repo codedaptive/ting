@@ -1,10 +1,13 @@
 use std::path::Path;
 
 use super::chain_branches::chain_branches;
+use super::current_generation::current_generation;
 use super::open_pinned_chain::open_pinned_chain;
 use super::own_layer_key::own_layer_key;
-use ::repo_state::Vcs;
-use ::store::registry::RegistryState;
+use crate::folder::index_folder as data_folder;
+use ::index::overlay::REQUIRED_CHAIN_KEY;
+use ::repo_state::{RequiredChain, Vcs};
+use ::store::registry::{GenerationRecord, RegistryState, StoreState};
 use ::store::{LayeredStore, StoreError};
 
 pub(super) fn open_own_view(
@@ -14,13 +17,40 @@ pub(super) fn open_own_view(
     root: &Path,
     index_folder: Option<&str>,
 ) -> Option<Result<LayeredStore, StoreError>> {
-    let key = own_layer_key(root, index_folder);
-    let layer = registry.own_layers.iter().find(|layer| layer.key == key)?;
-    let number = layer.current_generation?;
-    let current = layer.generations.iter().find(|generation| generation.generation == number)?;
-    let Some(branches) = chain_branches(vcs, root).filter(|branches| branches.len() == current.pins.len()) else {
-        return Some(Err(StoreError::NotInRegistry { what: format!("branches of the pins of {}", key.folder) }));
+    let key = own_layer_key(root, data_folder(index_folder).as_deref());
+    let current =
+        current_generation(registry, &key).filter(|generation| generation.state == StoreState::Published)?;
+    let lineage = chain_branches(vcs, root).unwrap_or_default();
+    Some(open_as_recorded(state_dir, current, lineage))
+}
+
+fn open_as_recorded(
+    state_dir: &Path,
+    current: &GenerationRecord,
+    lineage: Vec<String>,
+) -> Result<LayeredStore, StoreError> {
+    let mut used = lineage;
+    used.resize(current.pins.len(), String::new());
+    let view = open_over(state_dir, current, &used)?;
+    let recorded = recorded_branches(current, view.own_metadata(REQUIRED_CHAIN_KEY)?.as_deref())?;
+    if recorded == used {
+        return Ok(view);
+    }
+    open_over(state_dir, current, &recorded)
+}
+
+fn open_over(state_dir: &Path, current: &GenerationRecord, branches: &[String]) -> Result<LayeredStore, StoreError> {
+    let pins: Vec<(String, String)> = current.pins.iter().rev().cloned().zip(branches.iter().cloned()).collect();
+    LayeredStore::open_reader(&current.file, open_pinned_chain(state_dir, &pins)?)
+}
+
+fn recorded_branches(current: &GenerationRecord, record: Option<&str>) -> Result<Vec<String>, StoreError> {
+    let branches: Option<Vec<String>> = match record.and_then(RequiredChain::from_record) {
+        Some(RequiredChain::Layers { steps, .. }) => steps.into_iter().map(|step| step.branch).collect(),
+        _ => None,
     };
-    let pins: Vec<(String, String)> = current.pins.iter().rev().cloned().zip(branches).collect();
-    Some(open_pinned_chain(state_dir, &pins).and_then(|chain| LayeredStore::open_reader(&current.file, chain)))
+    branches.filter(|branches| branches.len() == current.pins.len()).ok_or_else(|| StoreError::Unreadable {
+        path: current.file.clone(),
+        reason: format!("its required chain does not name a branch for each of its {} pins", current.pins.len()),
+    })
 }

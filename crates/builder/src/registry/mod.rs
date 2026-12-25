@@ -60,7 +60,7 @@ pub(crate) use list_project_layers::list_project_layers;
 pub use list_registered_projects::list_registered_projects;
 pub use merge_record::merge_record;
 pub use next_pause::next_pause;
-pub use own_layer_folder::own_layer_folder;
+pub(crate) use own_layer_folder::own_layer_folder;
 pub use parse_record::parse_record;
 pub use pin_project::pin_project;
 pub use project_flag_pinned::PROJECT_FLAG_PINNED;

@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use repo_state::{read_folder_lineage, FolderLineage, Vcs};
+use repo_state::{lineage_has_layers, Vcs};
 
-pub fn own_layer_folder(vcs: &dyn Vcs, root: &Path) -> bool {
-    matches!(read_folder_lineage(vcs, root), Ok(FolderLineage::Layers(levels)) if levels.len() >= 2)
+pub(crate) fn own_layer_folder(vcs: &dyn Vcs, root: &Path) -> bool {
+    lineage_has_layers(vcs, root)
 }

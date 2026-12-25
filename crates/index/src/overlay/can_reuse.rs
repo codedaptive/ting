@@ -5,7 +5,7 @@ use ::repo_state::Vcs;
 use std::path::Path;
 use ::store::LayeredStore;
 
-pub(super) fn can_reuse(
+pub fn can_reuse(
     layer: &LayeredStore,
     vcs: &dyn Vcs,
     folder: &Path,

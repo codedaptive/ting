@@ -174,6 +174,7 @@ mod open_own_layer;
 mod open_own_view;
 mod open_pinned_chain;
 mod chain_branches;
+mod current_generation;
 mod recorded_required_chain;
 mod own_layer_fresh;
 mod own_layer_key;
@@ -182,7 +183,16 @@ mod own_layer_key_tests;
 mod own_generation_job;
 mod own_generation_opened;
 mod build_own_generation;
-mod open_pinned_base;
+mod generation_continues;
+mod prepare_own_generation;
+mod same_shape;
+#[cfg(test)]
+mod same_shape_tests;
+mod same_steps;
+#[cfg(test)]
+mod same_steps_tests;
+mod stopped_open_message;
+mod sync_own_edits;
 mod own_generation_failure;
 mod own_generation_inputs;
 mod own_generation_target;
@@ -285,7 +295,7 @@ mod branch_tips_now;
 mod branch_tips_now_tests;
 mod build_graph_file;
 mod discard_graph;
-mod end_graph_job;
+mod end_registry_job;
 mod finish_graph_file;
 mod graph_identity_fields_of;
 #[cfg(test)]

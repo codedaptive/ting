@@ -4,4 +4,5 @@ use crate::GraphTarget;
 pub(super) enum GraphNeed {
     Ready(Vec<String>),
     Prepare(GraphTarget, bool),
+    Unread(String),
 }

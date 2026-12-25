@@ -1,13 +1,20 @@
 use std::path::Path;
 
+use super::current_generation::current_generation;
 use super::graph_need::GraphNeed;
 use super::layer_graph_wait::layer_graph_wait;
 use super::open_own_view::open_own_view;
+use super::own_generation_inputs::own_generation_inputs;
 use super::own_layer_key::own_layer_key;
 use super::service_shared::ServiceShared;
+use crate::folder::index_folder as data_folder;
+use ::index::overlay::{can_reuse, folder_is_sparse, FolderSparseness};
 use ::index::INDEXED_AT_COMMIT_KEY;
-use ::repo_state::{scope_digest, Vcs, LAYER_SCOPE_DIGEST_KEY};
+use ::repo_state::{count_changes_since_index, PendingChangeCounts, Vcs};
+use ::store::identity::RecordedIdentity;
 use ::store::registry::StoreState;
+use ::store::{LayeredStore, Store};
+use ::watcher::project_index::project_scan_config_in;
 
 pub(super) fn own_layer_fresh(
     shared: &ServiceShared,
@@ -18,12 +25,10 @@ pub(super) fn own_layer_fresh(
     let Ok(registry) = shared.registry.read() else {
         return false;
     };
-    let key = own_layer_key(root, index_folder);
-    let Some(current) = registry.own_layers.iter().find(|layer| layer.key == key).and_then(|layer| {
-        layer.generations.iter().find(|generation| {
-            Some(generation.generation) == layer.current_generation && generation.state == StoreState::Published
-        })
-    }) else {
+    let key = own_layer_key(root, data_folder(index_folder).as_deref());
+    let Some(current) =
+        current_generation(&registry, &key).filter(|generation| generation.state == StoreState::Published)
+    else {
         return false;
     };
     let GraphNeed::Ready(identities) = layer_graph_wait(shared, vcs, root, index_folder) else {
@@ -35,10 +40,31 @@ pub(super) fn own_layer_fresh(
     let Some(Ok(view)) = open_own_view(&shared.options.state_dir, &registry, vcs, root, index_folder) else {
         return false;
     };
-    let Ok(head) = vcs.revision(root) else {
+    if !at_head(&view, vcs, root) || !can_reuse(&view, vcs, root).is_ok_and(|reusable| reusable) {
+        return false;
+    }
+    let store = view.into_store();
+    sparse_set_kept(&store, vcs, root) && working_copy_reconciled(&store, root, &key.index_folder)
+}
+
+fn at_head(view: &LayeredStore, vcs: &dyn Vcs, root: &Path) -> bool {
+    let recorded = view.own_metadata(INDEXED_AT_COMMIT_KEY).ok().flatten();
+    vcs.revision(root).is_ok_and(|head| recorded == Some(head.0))
+}
+
+fn sparse_set_kept(store: &Store, vcs: &dyn Vcs, root: &Path) -> bool {
+    let Ok(Some(RecordedIdentity::Own { inputs, .. })) = store.recorded_identity() else {
         return false;
     };
-    let recorded = |key: &str| view.own_metadata(key).ok().flatten();
-    recorded(INDEXED_AT_COMMIT_KEY) == Some(head.0)
-        && recorded(LAYER_SCOPE_DIGEST_KEY) == Some(scope_digest(vcs, root))
+    let read = match folder_is_sparse(vcs, root) {
+        FolderSparseness::Whole => true,
+        FolderSparseness::Sparse => vcs.sparse_patterns(root).is_ok(),
+        FolderSparseness::Unknown => false,
+    };
+    read && own_generation_inputs(vcs, root).is_ok_and(|now| now.sparse_membership == inputs.sparse_membership)
+}
+
+fn working_copy_reconciled(store: &Store, root: &Path, index_folder: &str) -> bool {
+    count_changes_since_index(root, store, &project_scan_config_in(root, index_folder))
+        .is_ok_and(|changes| changes == PendingChangeCounts::default())
 }

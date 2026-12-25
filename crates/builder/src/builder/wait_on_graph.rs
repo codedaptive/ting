@@ -5,8 +5,9 @@ use super::service_state::ServiceState;
 use crate::JobKind;
 
 pub(super) fn wait_on_graph(state: &mut ServiceState, key: &HoldKey, need: Option<GraphNeed>) -> Result<Wait, String> {
-    let Some(need) = need else {
-        return Ok(Wait::Blocked);
+    let need = match need {
+        None | Some(GraphNeed::Unread(_)) => return Ok(Wait::Blocked),
+        Some(need) => need,
     };
     let layer_job = state
         .queue
