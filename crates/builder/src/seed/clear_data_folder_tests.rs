@@ -12,7 +12,7 @@ mod integration {
             ("foreign-rebuild", false, true, "", vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
             ("foreign-rebuild-store", false, false, "not sqlite", vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
             ("ting-rebuild-store-with-wal", false, false, "ting-wal", vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
-            ("foreign-store", true, false, "", vec![".gitignore", "ccting.db", "ccting.db-journal", "ccting.db-shm", "ccting.db-wal", "db.key", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
+            ("foreign-store", true, false, "", vec![".gitignore", "ccting.db", "ccting.db-journal", "ccting.db-shm", "ccting.db-wal", "db.key", "notes.txt", "rebuild.pid", "sidecar", "writer.pid"]),
         ] {
             let root = temp_dir(name);
             for file in ["ccting.db-wal", "ccting.db-shm", "ccting.db-journal", "ccting-search.db", "db.key", ".gitignore", "writer.pid", "rebuild.pid", "notes.txt"] {

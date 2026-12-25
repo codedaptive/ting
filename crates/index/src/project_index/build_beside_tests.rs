@@ -109,21 +109,34 @@ fn build_beside_keeps_foreign_files_and_refuses_to_replace_directories() {
 }
 
 #[test]
-fn build_beside_clears_a_leftover_rebuild_store() {
-    let dir = temp_dir("build-beside-foreign-store");
-    let db = dir.join("ccting.db");
-    fs::write(&db, "old").unwrap();
-    fs::create_dir(dir.join("rebuild")).unwrap();
-    let foreign = dir.join("rebuild/ccting.db");
-    fs::write(&foreign, vec![b'x'; 100]).unwrap();
-    let result = build_beside(&db, |at| {
-        assert!(!at.exists());
-        fs::write(at, "new").unwrap();
-        Ok::<_, String>(())
-    }, |error| error.to_string());
-    assert_eq!(result, Ok(()));
-    assert!(!foreign.exists());
-    assert!(!dir.join("rebuild").exists());
-    assert_eq!(fs::read_to_string(db).unwrap(), "new");
+fn build_beside_judges_a_leftover_rebuild_store() {
+    for (name, leftover, builds) in [("foreign", "foreign", false), ("ting", "ting", true), ("zero-byte", "", true)] {
+        let dir = temp_dir(&format!("build-beside-leftover-{name}"));
+        let db = dir.join("ccting.db");
+        fs::write(&db, "old").unwrap();
+        fs::create_dir(dir.join("rebuild")).unwrap();
+        let left = dir.join("rebuild/ccting.db");
+        match leftover {
+            "foreign" => fs::write(&left, vec![b'x'; 100]).unwrap(),
+            "ting" => ::store::Store::open_writer(&left).unwrap().close().unwrap(),
+            _ => fs::write(&left, "").unwrap(),
+        }
+        let before = fs::read(&left).unwrap();
+        let result = build_beside(&db, |at| {
+            assert!(!at.exists(), "{name}");
+            fs::write(at, "new").unwrap();
+            Ok::<_, String>(())
+        }, |error| error.to_string());
+        if builds {
+            assert_eq!(result, Ok(()), "{name}");
+            assert!(!dir.join("rebuild").exists(), "{name}");
+            assert_eq!(fs::read_to_string(&db).unwrap(), "new", "{name}");
+        } else {
+            let error = result.unwrap_err();
+            assert!(error.contains(&left.display().to_string()), "{name}: {error}");
+            assert_eq!(fs::read(&left).unwrap(), before, "{name}");
+            assert_eq!(fs::read_to_string(&db).unwrap(), "old", "{name}");
+        }
+    }
 }
 }
