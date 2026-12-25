@@ -297,6 +297,10 @@ mod paths_to_bring;
 #[cfg(test)]
 mod paths_to_bring_tests;
 mod sync_tree_paths;
+mod bring_layer_paths;
+mod bring_layer_over_parent;
+mod parent_graph;
+mod parent_place;
 mod retire;
 #[cfg(test)]
 mod request_layer_build_tests;

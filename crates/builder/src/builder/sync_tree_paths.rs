@@ -23,7 +23,9 @@ pub(super) fn sync_tree_paths(
         return Ok(());
     }
     let scan = options.scan.clone().unwrap_or_default();
-    let scope = tree_scope(&repository_rule_files(vcs, dir), tree, &scan);
+    let rules = repository_rule_files(vcs, dir)
+        .map_err(|e| WatchSyncError::Failed(format!("could not read the rule files of {}: {e}", dir.display())))?;
+    let scope = tree_scope(&rules, tree, &scan);
     store.begin_index_job(options.indexed_at.unwrap_or_else(now_ms)).map_err(|e| classify_store_error(&e))?;
     let changes = ChangeSet { changed, ..ChangeSet::default() };
     let options = IndexOptions { job_step: true, git: None, scan: Some(scan), ..options.clone() };

@@ -2,10 +2,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
-use super::bring_graph_to_commit::bring_graph_to_commit;
+use super::bring_layer_over_parent::bring_layer_over_parent;
 use super::job_cold_reservation::JobColdReservation;
 use super::open_preparing_graph::open_preparing_graph;
-use super::parent_graph_commit::parent_graph_commit;
+use super::parent_graph::parent_graph;
 use super::service_shared::ServiceShared;
 use super::sync_tree_paths::sync_tree_paths;
 use crate::GraphTarget;
@@ -33,12 +33,12 @@ pub(super) fn graph_from_nothing(
         .map_err(|e| classify_store_error(&e))?;
     match target.parent.as_deref() {
         Some(parent) => {
-            let parent_commit = parent_graph_commit(registry, parent)?;
-            bring_graph_to_commit(vcs, Path::new(&target.dir), parent_commit, files, &store, tree, options, cancel)?;
+            let parent = parent_graph(registry, parent)?;
+            bring_layer_over_parent(vcs, parent, target, files, &store, tree, options, cancel)?;
         }
         None => {
             build_root_graph(shared, id, &store, tree, options, cancel)?;
-            let excluded = excluded_by_repository_rules(vcs, Path::new(&target.dir), tree, files, options);
+            let excluded = excluded_by_repository_rules(vcs, Path::new(&target.dir), tree, files, options)?;
             sync_tree_paths(vcs, Path::new(&target.dir), &store, tree, &excluded, options, cancel)?;
         }
     }
@@ -74,10 +74,12 @@ fn excluded_by_repository_rules(
     tree: &Path,
     files: &BTreeMap<String, String>,
     options: &IndexOptions,
-) -> BTreeSet<String> {
+) -> Result<BTreeSet<String>, WatchSyncError> {
+    let rules = repository_rule_files(vcs, dir)
+        .map_err(|e| WatchSyncError::Failed(format!("could not read the rule files of {}: {e}", dir.display())))?;
     let scan = options.scan.clone().unwrap_or_default();
-    let with_rules = tree_scope(&repository_rule_files(vcs, dir), tree, &scan);
+    let with_rules = tree_scope(&rules, tree, &scan);
     let tree_only = tree_scope(&[], tree, &scan);
     let ignored = |scope, path: &str| ScopeVerdict::of(path, tree, Some(&scan.overrides), scope) == ScopeVerdict::Ignored;
-    files.keys().filter(|path| ignored(&with_rules, path.as_str()) && !ignored(&tree_only, path.as_str())).cloned().collect()
+    Ok(files.keys().filter(|path| ignored(&with_rules, path.as_str()) && !ignored(&tree_only, path.as_str())).cloned().collect())
 }
