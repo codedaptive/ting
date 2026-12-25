@@ -6,6 +6,7 @@ use super::Fts5CorpusStats;
 use super::{filter_only_candidates, like_candidates, Candidate, CandidateFilters, NodeCatalog};
 use crate::search::corpus::SearchReader;
 use crate::search::js_length;
+use ::shared::Node;
 use ::store::Store;
 
 pub(super) fn candidate_page(
@@ -18,9 +19,10 @@ pub(super) fn candidate_page(
     filters: &CandidateFilters,
     budgets: &SearchBudgets,
     offset: usize,
+    nodes_of: &dyn Fn(&[&str]) -> Result<Vec<Node>, String>,
 ) -> Result<Vec<Candidate>, String> {
     if text.is_empty() {
-        return Ok(filter_only_candidates(catalog, filters, budgets.filter_only()?, offset));
+        return filter_only_candidates(catalog, filters, budgets.filter_only()?, offset, nodes_of);
     }
     let found = reader.as_mut().map(|sidecar| {
         fts_candidate_page(
@@ -44,7 +46,7 @@ pub(super) fn candidate_page(
         None => Vec::new(),
     };
     if candidates.is_empty() && js_length(text) >= 2 && !like_gate_rejects(catalog, text) {
-        candidates = like_candidates(catalog, text, filters, budgets.like()?, offset);
+        candidates = like_candidates(catalog, text, filters, budgets.like()?, offset, nodes_of)?;
     }
     if candidates.is_empty() && js_length(text) >= 3 {
         candidates = fuzzy_candidate_page(
@@ -53,7 +55,8 @@ pub(super) fn candidate_page(
             filters,
             || budgets.fuzzy_cap(),
             budgets.fuzzy_stop(),
-        );
+            nodes_of,
+        )?;
     }
     Ok(candidates)
 }
