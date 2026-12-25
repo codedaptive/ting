@@ -3,6 +3,7 @@
 use super::absolute_param::absolute_param;
 use super::Session;
 use ::builder::registry::ProjectKind;
+use ::server_core::projects::folder_key;
 use ::server_core::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
 use serde_json::Value;
@@ -25,7 +26,8 @@ impl Session {
         let Some(builder) = &self.engine.builder else {
             return internal("the server has no index builder");
         };
-        match builder.register(root, &base.to_string_lossy(), kind, folder) {
+        let key = folder_key(&root, folder);
+        match builder.register(root, &base.to_string_lossy(), kind, key.as_deref()) {
             None => internal("the index builder is not running"),
             Some(Ok(record)) => serde_json::to_value(record).map_err(|e| (ErrorCode::InternalError, e.to_string(), None)),
             Some(Err(WatchSyncError::LockUnavailable(m) | WatchSyncError::Failed(m) | WatchSyncError::NotHeld(m))) => {

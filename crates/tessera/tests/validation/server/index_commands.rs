@@ -431,6 +431,41 @@ fn validation_uninit_without_a_folder_removes_the_default_folder_when_the_server
 
 #[cfg(unix)]
 #[test]
+fn validation_index_and_sync_without_a_folder_land_in_the_default_folder_when_the_server_names_another() {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let server = ServerGuard::new(&p);
+    let custom = [("CCTING_DIR", ".custom"), ("CCTING_NO_WATCH", "1")];
+    let env = [("CCTING_NO_WATCH", "1")];
+    p.init_env(&custom);
+    let default_db = database_path(&p.0);
+    std::fs::create_dir_all(default_db.parent().unwrap()).unwrap();
+    Store::open_writer(&default_db).unwrap().close().unwrap();
+    let custom_dir = p.0.join(".custom");
+    let lasting = |dir: &Path| -> Vec<_> {
+        index_snapshot(dir).into_iter()
+            .map(|(name, bytes)| {
+                let held = ["-shm", "-wal"].iter().any(|side| name.to_string_lossy().ends_with(side));
+                (name, if held { Vec::new() } else { bytes })
+            })
+            .collect()
+    };
+    let custom_before = lasting(&custom_dir);
+    assert!(custom_before.iter().any(|(name, _)| name == DATABASE_FILENAME), "{custom_before:?}");
+    let indexed = run_env(&p.0, &server.state, &env, &["index", "--quiet"]);
+    assert_eq!(indexed.0, 0, "{}", indexed.1);
+    assert!(default_db.is_file());
+    assert!(names_at(&default_db).iter().any(|name| name == "alpha"));
+    p.source("changed");
+    let synced = run_env(&p.0, &server.state, &env, &["sync"]);
+    assert_eq!(synced.0, 0, "{}", synced.1);
+    assert!(names_at(&default_db).iter().any(|name| name == "changed"));
+    assert_eq!(lasting(&custom_dir), custom_before, "the server's own folder is untouched");
+    assert!(!names_at(&custom_dir.join(DATABASE_FILENAME)).iter().any(|name| name == "changed"));
+}
+
+#[cfg(unix)]
+#[test]
 fn validation_uninit_unlinks_a_linked_index_folder() {
     use std::os::unix::fs::symlink;
     let _slot = process_slot(false);

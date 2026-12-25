@@ -33,11 +33,14 @@ fn record() -> RegisteredProject {
 
 #[test]
 fn project_register_asks_the_builder_in_the_folder_the_cli_names() {
-    let rows: [(&str, Option<Value>, Option<String>); 3] = [
+    let mut rows: Vec<(&str, Option<Value>, Option<String>)> = vec![
         ("folder named", Some(json!(".ccting-alt")), Some(".ccting-alt".to_string())),
         ("folder null", Some(Value::Null), None),
         ("folder left out", None, None),
     ];
+    if std::env::var_os("CCTING_DIR").is_none() {
+        rows.push(("the default folder named", Some(json!(::store::location::DEFAULT_INDEX_DIR)), None));
+    }
     for (case, folder, expected) in rows {
         let mut params = json!({"root": "/r", "base": "/b", "kind": "overlay"});
         if let Some(folder) = folder {
