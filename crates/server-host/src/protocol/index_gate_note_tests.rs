@@ -11,7 +11,7 @@ use crate::engine::Engine;
 use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::host_lock::writer::writer_pid_path;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::REBUILD_LOCK_FILE;
 use ::shared::test_repo::TempDir;
 use serde_json::json;
 

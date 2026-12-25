@@ -6,7 +6,8 @@ use super::support::{fixture, language, masked, ccting, with_state, Outcome, Pro
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use ::cli_support::{ASCII_GLYPHS, UNICODE_GLYPHS};
-use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
+use ::host_lock::writer::writer_pid_path;
+use ::store::location::REBUILD_LOCK_FILE;
 use ::shared::test_support::TempDir;
 use ::shared::PROGRAM_NAME;
 use ::store::location::DEFAULT_INDEX_DIR;

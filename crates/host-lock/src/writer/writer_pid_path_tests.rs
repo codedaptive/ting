@@ -1,7 +1,8 @@
 // codechi:test rit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
-use super::{writer_pid_path, WRITER_LOCK_FILE};
+use super::writer_pid_path;
+use ::store::location::WRITER_LOCK_FILE;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 

@@ -3,7 +3,7 @@ use super::needs_builder_ensure::needs_builder_ensure;
 use super::CallReadiness;
 use crate::builder::{queued_place_of, ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::REBUILD_LOCK_FILE;
 use ::server_core::anchor::index_root_admission;
 use ::server_core::anchor::select_index_root_for_call;
 use ::server_core::anchor::RepoAnchor;

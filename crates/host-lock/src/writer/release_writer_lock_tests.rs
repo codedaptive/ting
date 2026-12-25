@@ -1,7 +1,8 @@
 // codechi:test zit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
-use super::{release_writer_lock, try_acquire_writer_lock, WRITER_LOCK_FILE};
+use super::{release_writer_lock, try_acquire_writer_lock};
+use ::store::location::WRITER_LOCK_FILE;
 
 #[test]
 fn rit_releases_only_its_own_lock() {

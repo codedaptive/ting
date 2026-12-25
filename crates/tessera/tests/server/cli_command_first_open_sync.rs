@@ -11,7 +11,8 @@ use std::process::{Child, Command};
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use ::host_lock::writer::{writer_pid_path, WriterLockInfo, WRITER_LOCK_FILE};
+use ::host_lock::writer::{writer_pid_path, WriterLockInfo};
+use ::store::location::WRITER_LOCK_FILE;
 
 use ::server_core::projects::OpenProjects;
 use ::server_host::builder::{BuilderOnDemand, ProjectBuilder};

@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path_in};
-use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ::host_lock::writer::WriterAcquire;
+use ::store::location::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::{build_project_index, IndexOptions};
 use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use serde_json::{json, Value};

@@ -397,7 +397,7 @@ fn zit_the_rebuild_warning_comes_from_the_server() {
     assert_eq!(warm.status.code(), Some(0), "explore: {}", String::from_utf8_lossy(&warm.stderr));
 
     let db = root.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME);
-    let lock = root.join(DEFAULT_INDEX_DIR).join(::host_lock::writer::REBUILD_LOCK_FILE);
+    let lock = root.join(DEFAULT_INDEX_DIR).join(::store::location::REBUILD_LOCK_FILE);
     let acquired = ::host_lock::writer::try_acquire_writer_lock_at_path_in(&root, &lock, "test-hold", None, || {
         ::host_lock::writer::read_index_identity_at_database(&db)
     }).unwrap();

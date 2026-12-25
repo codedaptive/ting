@@ -1,10 +1,8 @@
 // codechi:test zit
 mod integration {
     use super::super::test_project::project;
-    use super::super::{
-        mark_writer_ready, read_writer_lock, try_acquire_writer_lock, writer_pid_path,
-        WRITER_LOCK_FILE,
-    };
+    use super::super::{mark_writer_ready, read_writer_lock, try_acquire_writer_lock, writer_pid_path};
+    use ::store::location::WRITER_LOCK_FILE;
     use std::time::{Duration, UNIX_EPOCH};
 
     #[test]

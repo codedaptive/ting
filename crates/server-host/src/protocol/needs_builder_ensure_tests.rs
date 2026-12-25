@@ -6,7 +6,7 @@ use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::BuilderFreshness;
 use ::host_lock::writer::{writer_pid_path, writer_pid_path_in};
 use std::path::Path;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::REBUILD_LOCK_FILE;
 use ::shared::test_repo::add_worktree;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;

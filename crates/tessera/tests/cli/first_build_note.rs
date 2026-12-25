@@ -19,7 +19,7 @@ fn zit_a_command_during_a_first_build_answers_the_building_note() {
         .stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
     let deadline = Instant::now() + Duration::from_secs(60);
     let lock = loop {
-        if let Some(lock) = ::host_lock::writer::read_writer_lock(&root, ::host_lock::writer::REBUILD_LOCK_FILE) {
+        if let Some(lock) = ::host_lock::writer::read_writer_lock(&root, ::store::location::REBUILD_LOCK_FILE) {
             if lock.mode == "cold-build" && !::store::location::is_initialized_in(&root, None) {
                 break Some(lock);
             }
@@ -68,7 +68,7 @@ fn zit_a_command_during_the_body_of_a_first_build_answers_the_building_note() {
     assert_eq!(store.write_count().unwrap(), 0);
     store.close().unwrap();
     assert!(matches!(
-        ::host_lock::writer::try_acquire_writer_lock(&root, "cold-build", ::host_lock::writer::REBUILD_LOCK_FILE).unwrap(),
+        ::host_lock::writer::try_acquire_writer_lock(&root, "cold-build", ::store::location::REBUILD_LOCK_FILE).unwrap(),
         ::host_lock::writer::WriterAcquire::Acquired { .. }
     ));
     let server = Server::outside_root();
@@ -92,7 +92,7 @@ fn zit_a_command_during_the_body_of_a_first_build_answers_the_building_note() {
         }
     }).collect();
     let json_failures = json_building_failures(&server, &root);
-    ::host_lock::writer::release_writer_lock(&root, ::host_lock::writer::REBUILD_LOCK_FILE);
+    ::host_lock::writer::release_writer_lock(&root, ::store::location::REBUILD_LOCK_FILE);
     assert!(failures.is_empty() && json_failures.is_empty(), "building-note assertions:\n{}", [failures, json_failures].concat().join("\n"));
 }
 
@@ -161,7 +161,7 @@ fn zit_first_build_note_for_older_format_and_queued_sync() {
     assert_eq!(start.status.code(), Some(0), "{}", String::from_utf8_lossy(&start.stderr));
     let deadline = Instant::now() + Duration::from_secs(60);
     loop {
-        if ::host_lock::writer::read_writer_lock(&first_root, ::host_lock::writer::REBUILD_LOCK_FILE)
+        if ::host_lock::writer::read_writer_lock(&first_root, ::store::location::REBUILD_LOCK_FILE)
             .is_some_and(|lock| lock.mode == "cold-build") { break; }
         assert!(Instant::now() < deadline, "older-format rebuild did not park");
         std::thread::sleep(Duration::from_millis(20));

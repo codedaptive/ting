@@ -6,7 +6,7 @@ use crate::builder::ProjectEnsureOutcome;
 use crate::builder::UnbuiltDirectory;
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::writer_pid_path;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::REBUILD_LOCK_FILE;
 use ::shared::test_repo::TempDir;
 use serde_json::json;
 use std::path::Path;
