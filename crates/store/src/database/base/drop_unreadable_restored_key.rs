@@ -11,7 +11,7 @@ pub(super) fn drop_unreadable_restored_key<T>(
     let has_key = || std::fs::symlink_metadata(&key).is_ok_and(|metadata| metadata.is_file());
     let had_key = has_key();
     open().inspect_err(|error| {
-        if !had_key && !error.is_busy() && has_key() {
+        if !had_key && error.is_not_a_database() && has_key() {
             let _ = std::fs::remove_file(&key);
         }
     })
