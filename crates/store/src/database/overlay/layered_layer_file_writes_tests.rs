@@ -60,7 +60,11 @@ mod integration {
         layer.replace_held_paths(&["a.ts"], &[], &["a.ts"]).unwrap();
         assert!(layer.pairs_of_base_nodes(&["a1", "a2"]).unwrap().is_empty());
         assert!(LayerFileReads::held_paths(&layer).unwrap().is_empty());
+        let unpaired = OverrideCause::UnpairedNode("a2".into());
+        let hidden = EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, None));
+        assert!(layer.edge_overrides().unwrap().iter().any(|entry| entry.hidden == hidden && entry.causes.contains(&unpaired)));
         layer.replace_held_paths(&["a.ts"], &[], &[]).unwrap();
+        assert!(layer.edge_overrides().unwrap().is_empty());
         assert!(layer.pairs_of_layer_nodes(&["new2"]).unwrap().is_empty());
         assert!(layer.tombstones().unwrap().is_empty());
     }

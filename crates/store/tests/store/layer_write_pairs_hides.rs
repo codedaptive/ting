@@ -80,6 +80,23 @@ fn replace_file_rows_pairs_and_hides_in_one_write() {
 }
 
 #[test]
+fn a_later_pair_drops_the_earlier_hide() {
+    let dir = TempDir::new("write-pairs-repair");
+    let handle = layered(&dir);
+    rewrite(&handle, "layer-foo", "foo", 5);
+    assert_unpaired_edge_hidden(&handle, "base-bar", 3);
+
+    handle.replace_file_rows(&["a.rs"], &StoreBatch {
+        nodes: &[function("layer-foo", "foo", "a.rs", 5), function("layer-bar", "bar", "a.rs", 12)],
+        files: &[file("a.rs", "layer-bar")],
+        ..Default::default()
+    }).unwrap();
+    let bar = EdgeKey::from(&call("caller", "base-bar", Some(3)));
+    assert!(handle.edge_overrides().unwrap().iter().all(|entry| entry.hidden != bar));
+    assert_eq!(handle.edges_into(&["layer-bar"], &[]).unwrap(), [call("caller", "layer-bar", Some(3))]);
+}
+
+#[test]
 fn replace_file_rows_pairs_against_below_not_previous_layer() {
     let dir = TempDir::new("write-pairs-below");
     let handle = layered(&dir);
@@ -120,7 +137,12 @@ macro_rules! layer_mutation_cases {
                     ..Default::default()
                 };
                 $action
-                assert_eq!($handle.pairs_of_base_nodes(&["base-foo", "base-bar"]).unwrap(), $pairs);
+                let expected: Vec<NodePair> = $pairs.into_iter().collect();
+                assert_eq!($handle.pairs_of_base_nodes(&["base-foo", "base-bar"]).unwrap(), expected);
+                for paired in &expected {
+                    let layer_id = paired.layer_node_id.as_str();
+                    assert_eq!($handle.edges_into(&[layer_id], &[]).unwrap(), [call("caller", layer_id, Some(2))]);
+                }
                 for (target, line) in $targets {
                     assert_unpaired_edge_hidden(&$handle, target, line);
                 }
