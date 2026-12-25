@@ -8,7 +8,7 @@ use std::sync::{mpsc, Arc, Mutex};
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 
-use ::builder::{EnsureOutcome, InitAnswer};
+use ::builder::{EnsureOutcome, InitAnswer, RemoveAnswer};
 use ::builder_process::BuilderClient;
 use ::store::location::{DEFAULT_INDEX_DIR, GITIGNORE_CONTENT};
 use ::store::{location::database_path, Store};
@@ -324,10 +324,173 @@ fn zit_remove_index_under_a_held_root_releases_it_and_removes_the_index() {
     let pid = client.pid().unwrap();
     assert_eq!(writer_pid(&repo), Some(pid));
 
-    assert!(client.remove_index(&root).unwrap());
+    assert_eq!(client.remove_index(&root).unwrap(), RemoveAnswer { removed: true, ..Default::default() });
     assert!(!repo.join(DEFAULT_INDEX_DIR).exists());
     assert_ne!(writer_pid(&repo), Some(pid));
     assert!(matches!(client.sync_result(&root), Err(WatchSyncError::NotHeld(_))));
+}
+
+#[test]
+fn zit_remove_index_keeps_and_names_foreign_entries() {
+    let mut failed = Vec::new();
+    for name in ["keep.txt", "rebuild/stray.txt"] {
+        let result = std::panic::catch_unwind(|| {
+            let tree = temp_tree("builder-remove-index-foreign");
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            index(&repo);
+            let folder = repo.join(DEFAULT_INDEX_DIR);
+            write(&folder, name, "foreign bytes");
+            let root = repo.to_string_lossy().into_owned();
+            let guard = client(&tree.root.join("state"));
+            let client = guard.client.as_ref().unwrap();
+
+            assert_eq!(
+                client.remove_index(&root).unwrap(),
+                RemoveAnswer {
+                    removed: true,
+                    kept: vec![name.to_string()],
+                    kept_reasons: [(name.to_string(), "foreign".to_string())].into(),
+                    unlinked: vec![],
+                },
+                "{name}"
+            );
+            assert_eq!(std::fs::read(folder.join(name)).unwrap(), b"foreign bytes", "{name}");
+            assert!(!database_path(&repo).exists(), "{name}");
+            assert!(folder.is_dir(), "{name}");
+            if name.starts_with("rebuild/") {
+                assert!(folder.join("rebuild").is_dir(), "{name}");
+            }
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
+fn zit_remove_index_keeps_foreign_stores_and_their_bytes() {
+    #[cfg(unix)]
+    struct RestorePermissions(std::path::PathBuf);
+    #[cfg(unix)]
+    impl Drop for RestorePermissions {
+        fn drop(&mut self) {
+            let _ = std::fs::set_permissions(&self.0, std::fs::Permissions::from_mode(0o600));
+        }
+    }
+
+    let mut failed = Vec::new();
+    for (name, side, version) in [
+        ("journal", Some("ccting.db-journal"), None),
+        ("wal", Some("ccting.db-wal"), None),
+        ("sqlite-user-version-0", None, Some(0)),
+        ("sqlite-user-version-7", None, Some(7)),
+        #[cfg(unix)]
+        ("probe-unknown", None, None),
+    ] {
+        let result = std::panic::catch_unwind(|| {
+            #[cfg(unix)]
+            if name == "probe-unknown" && Command::new("id").arg("-u").output().unwrap().stdout == b"0\n" {
+                return;
+            }
+            let tree = temp_tree(&format!("builder-remove-foreign-{name}"));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let folder = repo.join(DEFAULT_INDEX_DIR);
+            std::fs::create_dir_all(&folder).unwrap();
+            if let Some(version) = version {
+                let connection = rusqlite::Connection::open(folder.join("ccting.db")).unwrap();
+                connection.execute_batch("PRAGMA journal_mode=DELETE; CREATE TABLE notes(x);").unwrap();
+                connection.pragma_update(None, "user_version", version).unwrap();
+                connection.close().unwrap();
+            } else {
+                let bytes: Vec<u8> = (0..4096u32).map(|i| (i * 31 + 7) as u8).collect();
+                std::fs::write(folder.join("ccting.db"), bytes).unwrap();
+                if let Some(side) = side {
+                    let side_bytes = if side == "ccting.db-journal" {
+                        let mut journal = vec![0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7];
+                        journal.extend([0u8; 504]);
+                        journal
+                    } else {
+                        b"side".to_vec()
+                    };
+                    std::fs::write(folder.join(side), side_bytes).unwrap();
+                }
+            }
+            let snapshot = || {
+                let mut entries: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|entry| {
+                    let entry = entry.unwrap();
+                    (entry.file_name(), std::fs::read(entry.path()).unwrap())
+                }).collect();
+                entries.sort();
+                entries
+            };
+            let before = snapshot();
+            let guard = client(&tree.root.join("state"));
+            let root = repo.to_string_lossy().into_owned();
+            #[cfg(unix)]
+            let restore = if name == "probe-unknown" {
+                let path = folder.join("ccting.db");
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o000)).unwrap();
+                Some(RestorePermissions(path))
+            } else {
+                None
+            };
+            let answer = guard.client.as_ref().unwrap().remove_index(&root);
+            #[cfg(unix)]
+            drop(restore);
+            let mut kept = vec!["ccting.db".to_string()];
+            if let Some(side) = side {
+                kept.push(side.to_string());
+            }
+            assert_eq!(answer, Ok(RemoveAnswer {
+                removed: true,
+                kept: kept.clone(),
+                kept_reasons: kept.into_iter().map(|entry| (entry, "foreign".to_string())).collect(),
+                unlinked: vec![],
+            }), "{name}");
+            assert_eq!(snapshot(), before, "{name}: directory entries or bytes changed");
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[cfg(windows)]
+#[test]
+fn zit_remove_index_stops_in_order_at_an_open_file() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let mut failed = Vec::new();
+    for name in [".gitignore", "ccting.db"] {
+        let result = std::panic::catch_unwind(|| {
+            let tree = temp_tree(&format!("builder-remove-open-{name}"));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            index(&repo);
+            let folder = repo.join(DEFAULT_INDEX_DIR);
+            write(&folder, ".gitignore", GITIGNORE_CONTENT);
+            let root = repo.to_string_lossy().into_owned();
+            let guard = client(&tree.root.join("state"));
+            let client = guard.client.as_ref().unwrap();
+            let open = std::fs::OpenOptions::new().read(true).share_mode(1).open(folder.join(name)).unwrap();
+
+            let answer = client.remove_index(&root);
+            assert!(matches!(&answer, Err(WatchSyncError::Failed(m)) if m.contains(name)), "{name}: {answer:?}");
+            assert!(database_path(&repo).exists(), "{name}: store removed");
+            if name == "ccting.db" {
+                assert!(!folder.join(".gitignore").exists(), "{name}: earlier entry remains");
+            }
+            drop(open);
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
 
 const ALT: Option<&str> = Some("cg-alt");
@@ -483,6 +646,33 @@ macro_rules! foreign_remove_case {
 }
 foreign_remove_case!(zit_remove_refuses_foreign_writer, "writer.pid");
 foreign_remove_case!(zit_remove_refuses_foreign_rebuild, "rebuild.pid");
+
+#[test]
+fn zit_remove_foreign_store_refuses_foreign_writer() {
+    let tree = temp_tree("builder-remove-foreign-store-writer");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    let folder = repo.join(DEFAULT_INDEX_DIR);
+    std::fs::create_dir_all(&folder).unwrap();
+    let bytes: Vec<u8> = (0..4096u32).map(|i| (i * 31 + 7) as u8).collect();
+    std::fs::write(folder.join("ccting.db"), bytes).unwrap();
+    let foreign = ForeignProcess::start();
+    foreign.lock(&folder, "writer.pid");
+    let snapshot = || {
+        let mut entries: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|entry| {
+            let entry = entry.unwrap();
+            (entry.file_name(), std::fs::read(entry.path()).unwrap())
+        }).collect();
+        entries.sort();
+        entries
+    };
+    let before = snapshot();
+    let guard = client(&tree.root.join("state"));
+    let answer = guard.client.as_ref().unwrap().remove_index(&repo.to_string_lossy());
+    assert!(matches!(&answer, Err(WatchSyncError::LockUnavailable(m))
+        if m.contains("Ting writer lock held by") && m.contains(&foreign.0.id().to_string())), "{answer:?}");
+    assert_eq!(snapshot(), before, "foreign store directory entries or bytes changed");
+}
 
 macro_rules! foreign_build_case {
     ($name:ident, $init:literal) => {

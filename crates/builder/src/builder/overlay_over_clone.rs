@@ -1,5 +1,5 @@
 use super::service_shared::ServiceShared;
-use crate::folder::index_folder;
+use crate::folder::{index_folder, LiveHandle};
 use crate::registry::{
     project_layer_of, register_project_over_with, registered_project_of, ProjectKind, ProjectLayer, RegisterOptions,
 };
@@ -21,9 +21,14 @@ pub(super) fn overlay_over_clone(shared: &ServiceShared, root: &Path, folder: Op
     let db = database_path_in(base, index_folder(folder).as_deref());
     if !db.is_file()
         || project_layer_of(state_dir, base).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
-        || matches!(Store::open_reader(&db), Err(StoreError::OverlayNeedsBase { .. }))
     {
         return None;
+    }
+    {
+        let _live = LiveHandle::open(&db, "an overlay clone read");
+        if matches!(Store::open_reader(&db), Err(StoreError::OverlayNeedsBase { .. })) {
+            return None;
+        }
     }
     let opts = RegisterOptions {
         kind: Some(ProjectKind::Overlay),

@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::sync::{Arc, OnceLock, Weak};
+use std::sync::{Arc, Weak};
 
 use super::await_job::await_job;
 use super::buffered_answer::buffered_answer;
@@ -9,7 +9,7 @@ use super::pre_install_buffer::PreInstallBuffer;
 use super::queue_watch_sync::queue_watch_sync;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
-use ::store::Store;
+use super::store_use::{StoreUse, WATCHER_HOLDER};
 use ::watcher::project_index::project_scan_config_in;
 use ::watch_sync::SyncRunner;
 use ::watcher::WatchStartError;
@@ -20,7 +20,6 @@ pub(super) fn start_hold_watch(
     root: &Path,
     key: &HoldKey,
     generation: u64,
-    records: &Arc<OnceLock<Arc<Store>>>,
     buffer: &Arc<PreInstallBuffer>,
 ) -> Option<WatchSync> {
     let mut options = (shared.options.watch_options)();
@@ -28,11 +27,14 @@ pub(super) fn start_hold_watch(
         let root = root.to_path_buf();
         options.watch.scan_config = Some(Arc::new(move || project_scan_config_in(&root, &name)));
     }
-    let records = records.clone();
-    options.indexed_record =
-        Some(Arc::new(move |rel: &str| records.get().and_then(|store| store.file_by_path(rel).ok().flatten())));
     let weak = Arc::downgrade(shared);
     let owned_key = key.clone();
+    let (record_shared, record_key) = (weak.clone(), owned_key.clone());
+    options.indexed_record = Some(Arc::new(move |rel: &str| {
+        let shared = record_shared.upgrade()?;
+        let store = StoreUse::take(&shared, &record_key, WATCHER_HOLDER)?;
+        store.file_by_path(rel).ok().flatten()
+    }));
     let buffer = buffer.clone();
     let runner: SyncRunner = Box::new(move |changes, _scope| {
         if buffer.offer(changes) {

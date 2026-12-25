@@ -10,6 +10,7 @@ use super::job_start::JobStart;
 use super::panic_message::panic_message;
 use super::progress_thinning::ProgressThinning;
 use super::push_build_progress::push_build_progress;
+use super::index_needs_rebuild::index_needs_rebuild;
 use super::service_shared::ServiceShared;
 use crate::folder::{index_folder, release_writer_lock_in, try_acquire_writer_lock_in};
 use ::host_lock::writer::WriterAcquire;
@@ -77,7 +78,7 @@ where
     };
     let mut acquired = false;
     let composed = AssertUnwindSafe(|| {
-        let rebuild = ::store::Store::needs_rebuild(&db_path);
+        let rebuild = index_needs_rebuild(&db_path);
         if rebuild && explicit.is_none() {
             super::take_writer_in::take_writer_in(root, folder, "index")?;
             acquired = true;

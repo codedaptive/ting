@@ -26,7 +26,7 @@ mod integration {
                     state.queue.enqueue(crate::JobKind::Open, &key.root, None, &[]).unwrap();
                 }
             }
-            assert!(release_hold(&shared, &key, true));
+            assert!(release_hold(&shared, &key, true).closed());
             let state = shared.lock();
             assert!(!state.layer_builds_owed.contains(&key));
             assert_eq!(state.holds[&key].phase, HoldPhase::Opening);
@@ -62,7 +62,7 @@ mod integration {
             state.queue.complete(&id).unwrap();
             drop(state);
             shared.notify();
-            assert!(release.join().unwrap());
+            assert!(release.join().unwrap().closed());
             assert!(closed);
             assert_eq!(layer, Some(crate::LayerState::Waiting {
                 message: "the index of /r is being closed".into(),
@@ -88,7 +88,7 @@ mod integration {
             state.holds.insert(key.clone(), hold);
             state.stopping = true;
         }
-        assert!(!release_hold(&shared, &key, true));
+        assert!(!release_hold(&shared, &key, true).closed());
         assert!(shared.lock().holds.contains_key(&key), "the other release still owns the hold");
     }
 
@@ -100,7 +100,7 @@ mod integration {
             let key = root.to_string_lossy().into_owned();
             assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
             caught_up(&service.shared, &key, None);
-            assert!(release_hold(&service.shared, &default_key(&key), free_writer), "free_writer {free_writer}: the index is closed");
+            assert!(release_hold(&service.shared, &default_key(&key), free_writer).closed(), "free_writer {free_writer}: the index is closed");
             assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), writer, "free_writer {free_writer}");
             assert!(service.shared.lock().holds.is_empty(), "free_writer {free_writer}");
         }

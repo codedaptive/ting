@@ -41,6 +41,7 @@ mod builder_client_queue_place_in;
 mod builder_client_release;
 mod builder_client_release_in;
 mod builder_client_remove_index;
+mod builder_client_remove_index_answer_in;
 mod builder_client_remove_index_in;
 mod builder_client_run_maintenance;
 mod builder_client_seed_worktree_in;

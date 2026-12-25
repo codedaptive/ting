@@ -3,6 +3,7 @@ use std::path::Path;
 use super::hold_key::HoldKey;
 use super::layer_finished::layer_finished;
 use super::queue_open::queue_open;
+use super::index_needs_rebuild::index_needs_rebuild;
 use super::service_shared::ServiceShared;
 use crate::folder::index_folder;
 use crate::registry::{drop_marker, list_registered_projects, project_layer_of, ProjectKind};
@@ -24,7 +25,7 @@ pub(super) fn queue_layer_builds_at_start(shared: &ServiceShared) {
         let marker = std::fs::read_to_string(drop_marker(state_dir, root)).ok();
         let key = HoldKey::of(root, marker.as_deref());
         let folder = key.folder.as_deref();
-        if ::store::Store::needs_rebuild(&database_path_in(root, index_folder(folder).as_deref()))
+        if index_needs_rebuild(&database_path_in(root, index_folder(folder).as_deref()))
             || layer_finished(state_dir, root, folder)
         {
             continue;

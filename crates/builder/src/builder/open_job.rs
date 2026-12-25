@@ -21,6 +21,7 @@ use super::layer_finished::layer_finished;
 use super::layer_wait::LayerWait;
 use super::open_index_writer::open_index_writer;
 use super::service_shared::ServiceShared;
+use super::with_base_handles::WithBaseHandles;
 use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in, try_acquire_writer_lock_in};
 use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -115,7 +116,7 @@ pub(super) fn open_job(
             .map_err(|error| WatchSyncError::Failed(error.to_string()))
             .and_then(|()| layer_catch_up(shared, path, folder, layer, false, cancel, deadline_ms)),
         None => open_index_writer(&db_path, shared.options.timing.store_busy_timeout)
-            .map(|store| (store, None))
+            .map(|store| (WithBaseHandles { store, handles: Arc::default() }, None))
             .map_err(|e| classify_store_error(&e)),
     };
     if stopped() {
@@ -124,10 +125,10 @@ pub(super) fn open_job(
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
         return fail_deadline();
     }
-    let (store, owed) = match opened {
-        Ok((store, synced)) => {
-            let owed = open_catch_up_owed(synced.as_ref(), synced.as_ref().and_then(|_| store.completion().ok()));
-            (Arc::new(store), owed)
+    let (opened, owed) = match opened {
+        Ok((opened, synced)) => {
+            let completion = synced.as_ref().and_then(|_| opened.store.completion().ok());
+            (opened, open_catch_up_owed(synced.as_ref(), completion))
         }
         Err(error) => {
             early.stop(shared);
@@ -135,7 +136,7 @@ pub(super) fn open_job(
             return fail(error.message().to_string());
         }
     };
-    install(shared, &key, generation, store, owed, early);
+    install(shared, &key, generation, opened, owed, early);
     Ok(())
 }
 

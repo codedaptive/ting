@@ -37,7 +37,6 @@ mod sibling_indexes;
 mod side_file;
 mod stamp_seed_nonce;
 mod stage_search_sidecar;
-mod staging_name;
 mod staging_pid;
 mod still_own;
 mod take_root_lock;
@@ -66,15 +65,12 @@ pub use seed_nonce_key::SEED_NONCE_KEY;
 pub use seed_result::SeedResult;
 pub use sibling_indexes::sibling_indexes;
 pub use stamp_seed_nonce::stamp_seed_nonce;
-pub use staging_name::staging_name;
 pub use staging_pid::staging_pid;
 pub use still_own::still_own;
 pub use wal_verdict::wal_verdict;
 
 #[cfg(test)]
 mod is_finished_index_tests;
-#[cfg(test)]
-mod staging_name_tests;
 #[cfg(test)]
 mod staging_pid_tests;
 #[cfg(test)]

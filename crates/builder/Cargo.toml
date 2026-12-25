@@ -25,6 +25,7 @@ host-lock = { path = "../host-lock", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
+store = { path = "../store", features = ["test-support"] }
 watch-sync = { path = "../watch-sync", features = ["test-support"] }
 
 [features]

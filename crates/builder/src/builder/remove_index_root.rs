@@ -1,71 +1,96 @@
-use std::io;
 use std::path::Path;
 
 use super::hold_key::HoldKey;
-use super::queue_place_of::queue_place_of;
-use super::release_hold::release_hold;
+use super::hold_phase::HoldPhase;
+use super::queue_open::queue_open;
+use super::queued_place_of::queued_place_of;
+use super::remove_claimed_index::{remove_claimed_index, UNINIT_MODE};
 use super::service_shared::ServiceShared;
-use super::take_writer_in::take_writer_in;
-use super::{QueuePlace, REBUILD_IN_PROGRESS_MESSAGE};
-use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in};
-use crate::registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement, SettleOutcome};
+use super::service_state::ServiceState;
+use super::{QueuePlace, RemoveAnswer, REBUILD_IN_PROGRESS_MESSAGE};
+use crate::folder::{
+    index_folder, is_rebuild_in_progress_in, live_holders, read_writer_lock_in, release_writer_lock_in, TingRemoval,
+};
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::shared::git::canonical_path;
-use ::store::location::{index_dir_in, remove_directory_in};
+use ::store::location::{database_path_in, index_dir_in, KeptReason};
 use ::watch_sync::WatchSyncError;
 
-pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Option<&str>) -> Result<bool, WatchSyncError> {
+pub(super) fn remove_index_root(
+    shared: &ServiceShared,
+    root: &str,
+    folder: Option<&str>,
+) -> Result<RemoveAnswer, WatchSyncError> {
     let root = canonical_path(Path::new(root));
     let key = HoldKey::of(&root, folder);
-    let name = &key.root;
-    let folder = key.folder.as_deref();
-    if matches!(queue_place_of(shared, name, folder), QueuePlace::Queued { .. }) {
-        return Err(WatchSyncError::NotHeld(format!("{name} is queued; the index builder does not hold it yet")));
+    let data_folder = index_folder(key.folder.as_deref());
+    if matches!(queued_place_of(shared, &key), Some(QueuePlace::Queued { .. })) {
+        return Err(WatchSyncError::NotHeld(format!("{} is queued; the index builder does not hold it yet", key.root)));
     }
-    let data_folder = index_folder(folder);
-    let existed = std::fs::symlink_metadata(index_dir_in(&root, data_folder.as_deref())).is_ok();
-    {
-        let mut state = shared.lock();
-        if state.building.contains(&key) {
-            return Err(WatchSyncError::LockUnavailable(format!("a build of {name} is under way")));
-        }
-        if is_rebuild_in_progress_in(&root, folder) {
-            return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into()));
-        }
-        state.building.insert(key.clone());
+    let found = std::fs::symlink_metadata(index_dir_in(&root, data_folder.as_deref())).ok().map(|m| m.file_type());
+    claim(&mut shared.lock(), &key, &root, found.is_some_and(|kind| kind.is_symlink()))?;
+    shared.notify();
+    let removed = remove_claimed_index(shared, &key, &root, data_folder.as_deref(), found);
+    let queued = end_claim(&mut shared.lock(), &key, removed.is_ok());
+    shared.notify();
+    if let Err(error) = queued {
+        shared.log(&format!("could not queue the open of {}: {error}", key.root));
     }
-    shared.notify();
-    let taken = if existed { take_writer_in(&root, folder, "uninit") } else { Ok(()) };
-    let removed = taken.and_then(|()| {
-        if !release_hold(shared, &key, !existed) {
-            shared.log(&format!("the index of {name} is still open elsewhere; removing it anyway"));
-        }
-        let removed = match folder {
-            None => remove(&shared.options.state_dir, &root, data_folder.as_deref()),
-            Some(named) => remove_directory_in(&root, Some(named)),
-        };
-        if existed {
-            release_writer_lock_in(&root, folder, WRITER_LOCK_FILE);
-        }
-        removed.map_err(|e| WatchSyncError::Failed(format!("could not remove the index of {name}: {e}")))
-    });
-    shared.lock().building.remove(&key);
-    shared.notify();
-    removed.map(|()| existed)
+    removed.map(|removal| answer(found.is_some(), removal))
 }
 
-/// Deletes the default data folder `data_folder` of `root`, and its record under the record lock when it is
-/// registered.
-fn remove(state_dir: &Path, root: &Path, data_folder: Option<&str>) -> io::Result<()> {
-    let settled = match registered_project_of(state_dir, root) {
-        Some(rec) => settle_project_if_unchanged(state_dir, &rec, || {
-            remove_directory_in(root, data_folder)?;
-            Ok(RecordSettlement::Remove)
-        })?,
-        None => SettleOutcome::Gone,
-    };
-    if settled != SettleOutcome::Removed {
-        remove_directory_in(root, data_folder)?;
+fn answer(removed: bool, removal: TingRemoval) -> RemoveAnswer {
+    RemoveAnswer {
+        removed,
+        kept: removal.kept.iter().map(|(name, _)| name.clone()).collect(),
+        kept_reasons: removal.kept.into_iter().map(|(name, reason)| (name, reason_word(reason).to_string())).collect(),
+        unlinked: removal.unlinked,
     }
+}
+
+fn reason_word(reason: KeptReason) -> &'static str {
+    match reason {
+        KeptReason::Foreign => "foreign",
+        KeptReason::EditedGitignore => "editedGitignore",
+        KeptReason::Link => "link",
+        KeptReason::Lock => "lock",
+        KeptReason::KeyHeld => "keyHeld",
+    }
+}
+
+fn claim(state: &mut ServiceState, key: &HoldKey, root: &Path, linked: bool) -> Result<(), WatchSyncError> {
+    if state.building.contains(key) {
+        return Err(WatchSyncError::LockUnavailable(format!("a build of {} is under way", key.root)));
+    }
+    if !linked && is_rebuild_in_progress_in(root, key.folder.as_deref()) {
+        return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into()));
+    }
+    state.building.insert(key.clone());
+    state.removing.insert(key.clone());
     Ok(())
+}
+
+fn end_claim(state: &mut ServiceState, key: &HoldKey, removed: bool) -> Result<(), String> {
+    state.building.remove(key);
+    state.removing.remove(key);
+    let owed = state.layer_builds_owed.contains(key) && !state.stopping && !state.holds.contains_key(key);
+    if removed || owed {
+        state.layer_builds_owed.remove(key);
+    }
+    if removed {
+        return Ok(());
+    }
+    let retaken = if owed { queue_open(state, key).map(|_| ()) } else { Ok(()) };
+    let hold_stands = state
+        .holds
+        .get(key)
+        .is_some_and(|hold| !hold.closed && matches!(hold.phase, HoldPhase::Held | HoldPhase::Opening));
+    let (root, folder) = (Path::new(&key.root), key.folder.as_deref());
+    let taken_by_uninit =
+        || read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|writer| writer.mode == UNINIT_MODE);
+    let in_use = || !live_holders(&database_path_in(root, index_folder(folder).as_deref())).is_empty();
+    if !hold_stands && (taken_by_uninit() || !in_use()) {
+        release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
+    }
+    retaken
 }

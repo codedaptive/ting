@@ -7,7 +7,7 @@ use super::hold_root::hold_root;
 use super::seeded_build_answer::seeded_build_answer;
 use super::service_shared::ServiceShared;
 use super::InitAnswer;
-use crate::folder::index_folder;
+use crate::folder::{index_folder, LiveHandle};
 use ::store::location::database_path_in;
 use ::store::Store;
 use ::watch_sync::WatchSyncError;
@@ -24,7 +24,9 @@ pub(super) fn copied_answer(shared: &ServiceShared, root: &Path, key: &HoldKey, 
     }
     caught_up(shared, &key.root, folder);
     check_catch_up(shared.lock().holds.get(key), &key.root)?;
-    let counts = Store::open_reader(&database_path_in(root, index_folder(folder).as_deref()))
+    let database = database_path_in(root, index_folder(folder).as_deref());
+    let _live = LiveHandle::open(&database, "an init's count read");
+    let counts = Store::open_reader(&database)
         .and_then(|store| store.counts())
         .map_err(|e| WatchSyncError::Failed(format!("could not read the copied index of {}: {e}", key.root)))?;
     Ok(InitAnswer::Built {

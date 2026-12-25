@@ -4,6 +4,7 @@ use super::build_ask::BuildAsk;
 use super::builder_client_test_support::{script, LIMIT};
 use super::when_up::when_up;
 use super::BuilderClient;
+use ::builder::RemoveAnswer;
 use ::watch_sync::WatchSyncError;
 
 /// The failure the stand-in answers to anything but the expected `removeIndex` request.
@@ -30,13 +31,28 @@ mod integration {
 
     #[test]
     fn remove_index_forgets_the_root_and_answers_removed() {
-        let not_a_flag =
-            Err(WatchSyncError::Failed("the index builder's removeIndex reply is not a removed flag".into()));
-        let rows: [(&str, Result<bool, WatchSyncError>); 6] = [
-            (r#"{"id":1,"ok":true,"result":{"removed":true}}"#, Ok(true)),
-            (r#"{"id":1,"ok":true,"result":{"removed":false}}"#, Ok(false)),
-            (r#"{"id":1,"ok":true}"#, not_a_flag.clone()),
-            (r#"{"id":1,"ok":true,"result":{"removed":1}}"#, not_a_flag),
+        let not_an_answer =
+            Err(WatchSyncError::Failed("the index builder's removeIndex reply is not a removed answer".into()));
+        let rows: [(&str, Result<RemoveAnswer, WatchSyncError>); 7] = [
+            (
+                r#"{"id":1,"ok":true,"result":{"removed":true,"kept":["keep.txt"],"keptReasons":{"keep.txt":"foreign"},"unlinked":[]}}"#,
+                Ok(RemoveAnswer {
+                    removed: true,
+                    kept: vec!["keep.txt".into()],
+                    kept_reasons: [("keep.txt".to_string(), "foreign".to_string())].into(),
+                    unlinked: vec![],
+                }),
+            ),
+            (
+                r#"{"id":1,"ok":true,"result":{"removed":false,"kept":[],"keptReasons":{},"unlinked":[]}}"#,
+                Ok(RemoveAnswer::default()),
+            ),
+            (r#"{"id":1,"ok":true}"#, not_an_answer.clone()),
+            (
+                r#"{"id":1,"ok":true,"result":{"removed":1,"kept":[],"keptReasons":{},"unlinked":[]}}"#,
+                not_an_answer.clone(),
+            ),
+            (r#"{"id":1,"ok":true,"result":{"removed":true,"kept":[],"unlinked":[]}}"#, not_an_answer),
             (
                 r#"{"id":1,"ok":false,"error":"cannot delete /x/r/.ccting","errorName":"Error"}"#,
                 Err(WatchSyncError::Failed("cannot delete /x/r/.ccting".into())),
@@ -49,7 +65,6 @@ mod integration {
         for (reply, expected) in rows {
             let client = answering(reply);
             {
-                // Seed after `ready`, so the start's resend does not ask the stand-in for the root.
                 let (mut state, up) = when_up(&client.shared, client.shared.lock(), LIMIT);
                 assert!(up, "{reply}: the stand-in came up");
                 state.held.insert(("/x/r".into(), None), ("/x/r".into(), None));

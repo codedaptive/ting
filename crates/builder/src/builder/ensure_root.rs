@@ -8,6 +8,7 @@ use super::nearest_root::nearest_root;
 use super::queue_layer_build::queue_layer_build;
 use super::root_key::root_key;
 use super::seed_or_build::seed_or_build;
+use super::index_needs_rebuild::index_needs_rebuild;
 use super::service_shared::ServiceShared;
 use super::EnsureOutcome;
 use crate::folder::{index_folder, is_rebuild_in_progress_in};
@@ -34,7 +35,7 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Op
     }
     let folder = key.folder.clone();
     let folder = folder.as_deref();
-    if indexed.is_some() && ::store::Store::needs_rebuild(&database_path_in(&root, data_folder.as_deref())) {
+    if indexed.is_some() && index_needs_rebuild(&database_path_in(&root, data_folder.as_deref())) {
         return cold_build_root(shared, &root, key, false, false);
     }
     let abandoned = |root: &Path| is_abandoned_index(root, &|p| is_rebuild_in_progress_in(p, folder), folder);

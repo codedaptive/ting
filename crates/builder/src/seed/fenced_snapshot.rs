@@ -8,7 +8,7 @@ use super::side_file::side_file;
 use super::stage_search_sidecar::stage_search_sidecar;
 use super::take_writer_lock::take_writer_lock;
 use super::{wal_verdict, SeedError, SeedMethod};
-use crate::folder::release_writer_lock_in;
+use crate::folder::{release_writer_lock_in, LiveHandle};
 
 pub(super) fn fenced_snapshot(
     source: &Path,
@@ -35,6 +35,7 @@ pub(super) fn fenced_snapshot(
 }
 
 fn checkpoint_and_copy(source_db: &Path, staged: &Path, check: &dyn Fn() -> Result<(), SeedError>) -> Result<(SeedMethod, Vec<(PathBuf, String)>), SeedError> {
+    let _live = LiveHandle::open(source_db, "a sibling's seed checkpoint");
     let store = open_checkpoint_writer(source_db)?;
     let _ = store.truncate_wal();
     checked_copy(source_db, staged, check)

@@ -193,7 +193,10 @@ mod fail_open_in;
 mod fail_open_in_tests;
 mod fail_if_gone;
 mod drop_gone_roots;
+mod index_needs_rebuild;
 mod open_layer_base;
+mod open_layer_base_held;
+mod with_base_handles;
 mod overlay_over_clone;
 mod paths_sync;
 mod poll_holds;
@@ -212,6 +215,7 @@ mod queue_follow_up_sync;
 #[cfg(test)]
 mod queue_follow_up_sync_tests;
 mod queue_place_of;
+mod queued_place_of;
 mod queue_places_due;
 mod send_queue_places;
 mod send_places_after_unlock;
@@ -261,10 +265,18 @@ mod request_layer_build_tests;
 mod rehold_root;
 mod release_every_hold;
 mod release_hold;
+mod release_outcome;
 mod release_root;
+mod remove_answer;
+#[cfg(test)]
+mod remove_answer_tests;
+mod remove_claimed_index;
 mod remove_index_root;
 #[cfg(test)]
 mod remove_index_root_tests;
+mod open_index_refusal;
+#[cfg(test)]
+mod open_index_refusal_tests;
 mod ready_root;
 mod root_initialized;
 mod root_key;
@@ -322,6 +334,9 @@ mod status_view_queue_place;
 mod status_view_tests;
 mod start_hold_watch;
 mod stop_watch;
+mod store_use;
+#[cfg(test)]
+mod store_use_tests;
 mod sync_hold;
 mod sync_hold_of;
 mod sync_job;
@@ -351,6 +366,7 @@ pub use catch_up_outcome::CatchUpOutcome;
 pub use ensure_outcome::EnsureOutcome;
 pub use layer_state::LayerState;
 pub use init_answer::InitAnswer;
+pub use remove_answer::RemoveAnswer;
 pub use format_job_line::format_job_line;
 pub use build_finished::build_finished;
 pub use gone_below::gone_below;

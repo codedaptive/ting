@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use super::hold_phase::HoldPhase;
 use super::BuilderFreshness;
+use crate::folder::LiveHandle;
 use ::store::Store;
 use ::watch_sync::WatchSync;
 use ::search::search::corpus::SearchWriter;
@@ -10,6 +11,7 @@ pub(super) struct Hold {
     pub(super) generation: u64,
     pub(super) phase: HoldPhase,
     pub(super) store: Option<Arc<Store>>,
+    pub(super) base_handles: Arc<[LiveHandle]>,
     pub(super) search: Option<SearchWriter>,
     pub(super) watch: Option<Arc<WatchSync>>,
     pub(super) owner: bool,
@@ -28,6 +30,7 @@ impl Hold {
             generation,
             phase: HoldPhase::Opening,
             store: None,
+            base_handles: Arc::default(),
             search: None,
             watch: None,
             owner: false,

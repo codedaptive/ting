@@ -18,7 +18,7 @@ pub(super) struct MeasurementPending {
     pub(super) stop: MeasurementStop,
     #[cfg(test)]
     pub(super) waiters: std::sync::atomic::AtomicUsize,
-    database: PathBuf,
+    pub(super) database: PathBuf,
     settled: Mutex<Option<Settled>>,
     changed: Condvar,
 }
