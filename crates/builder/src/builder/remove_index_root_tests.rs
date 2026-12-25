@@ -439,7 +439,8 @@ mod integration {
         let base = repo("remove-queued-base");
         for (name, overlay) in [("remove-queued-cold", false), ("remove-queued-layer", true)] {
             let (shared, _recorded) = idle_shared(name);
-            let root = repo(name).canonicalize().unwrap();
+            let dir = repo(name);
+            let root = dir.canonicalize().unwrap();
             let key = HoldKey::of(&root, None);
             if overlay {
                 let opts = RegisterOptions {
