@@ -4,7 +4,7 @@ use ::shared::git::canonical_path;
 use ::store::location::search_index_file_path;
 use std::path::Path;
 
-pub(crate) fn open_status_over_chain(
+pub fn open_status_over_chain(
     state_dir: &Path,
     root: &Path,
     folder: Option<&str>,

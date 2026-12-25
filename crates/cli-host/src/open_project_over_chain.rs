@@ -6,13 +6,15 @@ use ::tool_support::project::{
 use std::path::Path;
 use std::sync::Arc;
 
-pub(crate) fn open_project_over_chain(
+pub fn open_project_over_chain(
     state_dir: &Path,
     root: &Path,
     folder: Option<&str>,
 ) -> Result<Arc<dyn ProjectHandle>, String> {
-    match ::builder::open_own_layer(state_dir, root, folder) {
-        Some(Ok(own)) => open_indexed_project_over_own_layer(root, own),
+    match ::builder::open_own_view_with_root_graph(state_dir, root, folder) {
+        Some(Ok(own)) => {
+            open_indexed_project_over_own_layer(root, own.view, own.root_graph, &own.root_graph_file)
+        }
         Some(Err(err)) => Err(own_layer_open_error(root, &err)),
         None => match folder {
             None => open_indexed_project_over(root, &[]),
