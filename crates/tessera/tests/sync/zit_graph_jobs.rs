@@ -377,6 +377,34 @@ fn zit_graph_whose_branch_moved_before_publication_is_kept_without_pointer() {
 }
 
 #[test]
+fn zit_zone_graph_over_a_moved_trunk_leaves_out_a_changed_path_a_nested_gitignore_excludes() {
+    let f = Fixture::new("graph-moved-trunk-nested-gitignore");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    wait_graph(&f.state, &f.zone_commit);
+    let trunk = f.zone.with_file_name("root");
+    write(&trunk, "skip/skipped.rs", "pub fn skipped_on_trunk() {}\n");
+    write(&trunk, "root.rs", "pub fn root_after_move() {}\n");
+    git(&trunk, &["add", "skip/skipped.rs", "root.rs"]);
+    git(&trunk, &["commit", "-q", "-m", "move trunk"]);
+    let trunk_commit = git(&trunk, &["rev-parse", "HEAD"]);
+    git(&f.zone, &["rebase", "-q", "main"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let root = wait_graph(&f.state, &trunk_commit);
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap());
+    assert!(below.nodes_by_file("root.rs").unwrap().iter().any(|node| node.name == "root_after_move"));
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("skip/skipped.rs", "skipped_marker"));
+    assert!(!has("skip/skipped.rs", "skipped_on_trunk"));
+    assert!(has("zone.rs", "zone_marker"));
+}
+
+#[test]
 fn zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph() {
     let f = Fixture::new("graph-parent-moved");
     let mut driver = Driver::start(&f, 0);
