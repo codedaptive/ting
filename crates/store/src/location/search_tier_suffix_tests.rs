@@ -10,6 +10,8 @@ fn search_tier_suffix_cases() {
         (graph, "graphs/abc.search.db", Some("")),
         (graph, "graphs/abc.search-delta.db", Some("-delta")),
         (graph, "graphs/abc.search-base-12.db", Some("-base-12")),
+        (graph, "graphs/abc.search-base-07.db", None),
+        (graph, "graphs/abc.search-base--1.db", None),
         (graph, "graphs/abc.search-base-.db", None),
         (graph, "graphs/abc.search-base-1x.db", None),
         (graph, "graphs/preparing/abc.search-delta.db", None),

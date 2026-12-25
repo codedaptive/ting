@@ -160,13 +160,17 @@ mod search_index_files;
 mod search_tier_path;
 #[cfg(test)]
 mod search_tier_path_tests;
+mod search_tier_store_file;
+#[cfg(test)]
+mod search_tier_store_file_tests;
 mod search_tier_suffix;
 #[cfg(test)]
 mod search_tier_suffix_tests;
 pub use search_base_path::search_base_path;
 pub use search_delta_path::search_delta_path;
 pub use search_index_files::search_index_files;
-pub use search_tier_path::search_tier_path;
+pub(crate) use search_tier_path::search_tier_path;
+pub(crate) use search_tier_store_file::search_tier_store_file;
 pub use search_tier_suffix::search_tier_suffix;
 
 mod writer_lock_file;
