@@ -16,6 +16,7 @@ mod run_server_process;
 pub mod serve_command;
 mod serve_builder;
 mod serve_engine;
+mod open_status_over_chain;
 mod serve_info_text;
 mod serve_options;
 mod serve_through_server;
@@ -67,6 +68,8 @@ mod serve_command_tests;
 mod serve_builder_tests;
 #[cfg(test)]
 mod serve_engine_tests;
+#[cfg(test)]
+mod open_status_over_chain_tests;
 #[cfg(test)]
 mod serve_info_text_tests;
 #[cfg(test)]

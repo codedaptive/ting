@@ -2,7 +2,8 @@ use ::server_host::builder::ProjectBuilder;
 use ::server_host::engine::Engine;
 use ::server_host::pinned_open::root_is_pinned;
 use ::server_core::deadline::{resolve_status_deadline, STATUS_DEADLINE_ENV};
-use ::server_core::projects::{open_status_project, OpenProjects};
+use super::open_status_over_chain::open_status_over_chain;
+use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::server_core::protocol::ToolRegistry;
 use ::tool_support::project::{open_indexed_project_over, open_indexed_project_over_in};
@@ -41,16 +42,12 @@ pub(super) fn serve_engine(
         check(root)?;
         ::builder::open_layer_base(&state, root, folder).map_err(|e| e.to_string())
     }));
+    let state = state_dir.to_path_buf();
     let projects = projects
         .with_status_read_bound(resolve_status_deadline(std::env::var(STATUS_DEADLINE_ENV).ok().as_deref()))
         .with_status_opener(Arc::new(move |root, folder| {
             gate(root)?;
-            Ok(Arc::new(open_status_project(
-                root,
-                &[],
-                folder,
-                Some(&::store::location::search_index_file_path),
-            )?))
+            Ok(Arc::new(open_status_over_chain(&state, root, folder)?))
         }));
     let state = state_dir.to_path_buf();
     projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&state, root)));
