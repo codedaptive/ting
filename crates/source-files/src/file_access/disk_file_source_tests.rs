@@ -4,9 +4,8 @@
 use std::fs;
 
 use super::DiskFileSource;
-use crate::test_support::make_fifo;
 use ::shared::EntryKind;
-use ::shared::test_support::{file_source_contract, ContractSubject, FileSourceFixture, TempDir};
+use ::shared::test_support::{file_source_contract, make_fifo, ContractSubject, FileSourceFixture, TempDir};
 
 #[test]
 #[ignore = "real temp dir"]

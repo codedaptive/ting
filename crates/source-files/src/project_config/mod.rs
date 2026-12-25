@@ -63,8 +63,6 @@ mod inspect_config_string_tests;
 #[cfg(test)]
 mod inspect_config_context_tests;
 #[cfg(test)]
-mod add_include_ignored_patterns_tests;
-#[cfg(test)]
 mod add_include_ignored_patterns_with_tests;
 #[cfg(test)]
 mod clear_project_config_cache_tests;

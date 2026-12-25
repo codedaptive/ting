@@ -9,7 +9,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "real temp dir"]
     fn read_git_exclude_extra_patterns_asks_the_vcs_it_is_given() {
         let base = std::env::temp_dir().join(format!("tessera-extra-excludes-fake-{}", std::process::id()));
         fs::create_dir_all(&base).unwrap();
@@ -20,7 +19,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "real temp dir"]
     fn reads_info_exclude_and_the_configured_excludes_file() {
         let root = std::env::temp_dir().join(format!("tessera-extra-excludes-{}", std::process::id()));
         fs::create_dir_all(root.join("repo")).unwrap();
@@ -36,12 +34,7 @@ mod integration {
         fs::remove_dir_all(&root).unwrap();
     }
 
-    /// A linked worktree reads its own `<common>/worktrees/<name>/info/exclude`, never the common
-    /// `<common>/info/exclude`, as the fork does: it reads `info/exclude` under `resolveGitDir(root)`, the
-    /// per-worktree git dir (4fdda779 src/extraction/index.ts:580-583).
-    /// Joins `read_git_exclude_extra_patterns` with `ccvcslib::GitVcs` and real git's worktree layout.
     #[test]
-    #[ignore = "real temp dir"]
     fn a_linked_worktree_reads_its_own_info_exclude_and_not_the_common_one() {
         let tmp = shared::test_repo::TempDir::new("extra-excludes-worktree");
         let repo = shared::test_repo::init_repo(&tmp.join("repo"));

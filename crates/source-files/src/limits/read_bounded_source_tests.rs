@@ -72,7 +72,7 @@ mod fifo {
     use std::thread::{self, JoinHandle};
 
     use super::read_bounded_source;
-    use crate::test_support::make_fifo;
+    use ::shared::test_support::make_fifo;
 
     const NOT_REGULAR: &str = "Source path is not a regular file";
 
