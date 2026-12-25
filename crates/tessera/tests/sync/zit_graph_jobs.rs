@@ -30,6 +30,7 @@ impl Fixture {
         let tree = temp_tree(name);
         let root = tree.root.join("root");
         write(&root, "root.rs", "pub fn root_marker() {}\n");
+        write(&root, "sub/hidden.rs", "pub fn hidden_marker() {}\n");
         git(&root, &["init", "-q", "-b", "main"]);
         git(&root, &["config", "ccvcslib.trunk", "main"]);
         git(&root, &["add", "."]);
@@ -259,6 +260,28 @@ fn zit_branch_move_publishes_beside_the_old_graph_without_folder_jobs() {
         assert_eq!(place["result"]["place"], "notQueued", "{place}");
         assert!(!driver.jobs.all()[before..].iter().any(|line| line.contains(" job start ") && line.ends_with(path.to_str().unwrap())));
     }
+}
+
+#[test]
+fn zit_zone_graph_drops_a_path_a_nested_gitignore_added_by_the_move_excludes() {
+    let f = Fixture::new("graph-nested-gitignore-move");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    wait_graph(&f.state, &f.zone_commit);
+    write(&f.zone, "sub/.gitignore", "hidden.rs\n");
+    git(&f.zone, &["add", "sub/.gitignore"]);
+    git(&f.zone, &["commit", "-q", "-m", "exclude hidden"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap()).unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("sub/hidden.rs", "hidden_marker"));
+    assert!(has("root.rs", "root_marker"));
+    assert!(has("zone.rs", "zone_marker"));
 }
 
 #[test]
