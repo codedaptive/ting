@@ -1,7 +1,8 @@
 mod client_rpc_resent_once;
 mod resend_once;
+mod resend_once_give_up;
 #[cfg(test)]
-mod resend_once_tests;
+mod resend_once_give_up_tests;
 mod resend_request;
 
 pub(super) use self::client_rpc_resent_once::client_rpc_resent_once;
