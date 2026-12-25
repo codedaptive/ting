@@ -100,12 +100,16 @@ mod integration {
         let db = database_path(&root);
         let reader = ::store::Store::open_reader(&db).unwrap();
         let folder = db.parent().unwrap();
+        let journal = folder.join("ccting.db-journal");
+        let journal_bytes = b"\0journal left beside the store".to_vec();
+        std::fs::write(&journal, &journal_bytes).unwrap();
         let before = snapshot(folder);
         match remove_index_root(&shared, &name, None) {
             Err(WatchSyncError::LockUnavailable(message)) => assert!(message.contains("an init's count read")),
             other => panic!("unexpected result: {other:?}"),
         }
         assert_eq!(snapshot(folder), before);
+        assert_eq!(std::fs::read(&journal).unwrap(), journal_bytes);
         drop(reader);
         drop(record);
     }
