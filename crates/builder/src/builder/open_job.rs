@@ -49,7 +49,9 @@ pub(super) fn open_job(
         end();
     })?;
     if let Some(over) = lineage_refusal(path) {
-        end();
+        if end() && overlay {
+            return Ok(());
+        }
         return fail_open(shared, &key, generation, overlay, over.message());
     }
     let waiting = || layer.as_ref().is_some_and(|layer| {
