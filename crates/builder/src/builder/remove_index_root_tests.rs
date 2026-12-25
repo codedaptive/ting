@@ -50,7 +50,7 @@ mod integration {
                     continue;
                 }
                 let name = name.to_string_lossy();
-                if ["-wal", "-shm", "-journal"].iter().any(|side| name.ends_with(side)) {
+                if ["-wal", "-shm"].iter().any(|side| name.ends_with(side)) {
                     continue;
                 }
                 let bytes = std::fs::read(entry.path()).unwrap();
