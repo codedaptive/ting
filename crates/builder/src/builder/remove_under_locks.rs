@@ -8,8 +8,12 @@ use super::remove_entries_and_record::remove_entries_and_record;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
 use super::REBUILD_IN_PROGRESS_MESSAGE;
-use crate::folder::{index_folder, read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
-use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use crate::folder::{
+    index_folder, lock_path_in, read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in,
+};
+use ::host_lock::writer::{
+    writer_lock_held_message, WriterAcquire, WriterLockInfo, REBUILD_LOCK_FILE, WRITER_LOCK_FILE,
+};
 use ::store::location::{
     index_dir_in, remove_ting_entries_in, DiskEntryRemoval, KeptReason, RemovalFailure, RemovalReport,
 };
@@ -28,7 +32,7 @@ pub(super) fn remove_under_locks(
     let data_folder = index_folder(folder);
     let remove_entries = || remove_ting_entries_in(&DiskEntryRemoval, root, data_folder.as_deref());
     let remove_after = |end| {
-        refuse_unless_closed(end, name)?;
+        refuse_unless_closed(shared, root, key, end)?;
         if folder.is_some() {
             return Ok(remove_entries());
         }
@@ -80,14 +84,22 @@ fn remove_emptied_folder(index_dir: &Path, report: &mut RemovalReport) {
     }
 }
 
-fn refuse_unless_closed(end: ReleaseEnd, name: &str) -> Result<(), WatchSyncError> {
+fn refuse_unless_closed(
+    shared: &ServiceShared,
+    root: &Path,
+    key: &HoldKey,
+    end: ReleaseEnd,
+) -> Result<(), WatchSyncError> {
     match end {
         ReleaseEnd::Closed | ReleaseEnd::AfterOtherRelease => Ok(()),
-        ReleaseEnd::StillOpen => Err(WatchSyncError::LockUnavailable(format!(
-            "the index of {name} is still open in the index builder (PID {}) by another reader of it, such as a \
-             sibling seed read or maintenance; uninit removed nothing; run uninit again once it closes",
-            std::process::id()
-        ))),
+        ReleaseEnd::StillOpen => {
+            let holders = shared.lock().store_users.get(key).map(|users| users.join(", "));
+            let holder = holders.as_deref().unwrap_or("an untracked reader in the index builder");
+            Err(WatchSyncError::LockUnavailable(writer_lock_held_message(
+                Some(&WriterLockInfo::stamped(root, holder, 0)),
+                &lock_path_in(root, key.folder.as_deref(), WRITER_LOCK_FILE),
+            )))
+        }
         ReleaseEnd::Stopping => Err(WatchSyncError::Failed("the index builder is stopping".into())),
     }
 }

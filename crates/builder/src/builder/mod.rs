@@ -394,6 +394,7 @@ mod status_view_tests;
 mod start_hold_watch;
 mod start_lineage_watch;
 mod stop_watch;
+mod store_use;
 mod sync_hold;
 mod sync_hold_of;
 mod sync_job;
