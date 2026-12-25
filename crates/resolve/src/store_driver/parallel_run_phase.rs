@@ -15,7 +15,7 @@ impl ParallelRun<'_, '_> {
         loop {
             let (batch, begun) = match ahead.take() {
                 Some(next) => next,
-                None => (self.pending_after(after, limit, !dependents)?, None),
+                None => (self.pending_after(after, limit, Some(!dependents))?, None),
             };
             let Some(last) = batch.last().and_then(|r| r.row_id) else {
                 break;

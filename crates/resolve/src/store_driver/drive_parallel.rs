@@ -49,7 +49,7 @@ where
             ControlFlow::Continue(())
         }
     };
-    let (mut out, interrupted) = std::thread::scope(|scope| {
+    let (mut out, stopped) = std::thread::scope(|scope| {
         let mut start = |workers| start(scope, workers);
         let mut run = ParallelRun {
             store,
@@ -73,9 +73,10 @@ where
         }
         let interrupted = run.run_phase(false, batch_size)?.is_break()
             || run.run_phase(true, batch_size)?.is_break();
-        Ok::<_, StoreError>((ParallelResolution { run: run.out, pool: run.pool_start }, interrupted))
+        let stopped = interrupted && !run.pending_after(0, 1, None)?.is_empty();
+        Ok::<_, StoreError>((ParallelResolution { run: run.out, pool: run.pool_start }, stopped))
     })?;
-    out.run.stopped = interrupted && !store.pending_references_after(0, 1, None)?.is_empty();
+    out.run.stopped = stopped;
     out.run.counts = store.counts()?;
     Ok(out)
 }

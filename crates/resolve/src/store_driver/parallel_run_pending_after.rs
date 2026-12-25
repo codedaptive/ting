@@ -7,16 +7,16 @@ impl ParallelRun<'_, '_> {
         &self,
         after: i64,
         limit: usize,
-        prerequisites: bool,
+        prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
         match self.files {
-            Some(files) => self.store.pending_references_in_files_after(
-                files,
-                after,
-                limit,
-                Some(prerequisites),
-            ),
-            None => self.store.pending_references_after(after, limit, Some(prerequisites)),
+            Some(files) => {
+                self.store
+                    .pending_references_in_files_after(files, after, limit, prerequisites)
+            }
+            None => self
+                .store
+                .pending_references_after(after, limit, prerequisites),
         }
     }
 }
