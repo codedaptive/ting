@@ -89,6 +89,8 @@ mod path_tombstones_table_tests;
 #[cfg(test)]
 mod reference_overrides_table_tests;
 #[cfg(test)]
+mod overlay_fresh_store_tests;
+#[cfg(test)]
 mod store_schema_tests;
 
 mod registry_branch_newest_table;

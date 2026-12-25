@@ -60,9 +60,25 @@ mod integration {
         layer.replace_held_paths(&["a.ts"], &[], &["a.ts"]).unwrap();
         assert!(layer.pairs_of_base_nodes(&["a1", "a2"]).unwrap().is_empty());
         assert!(LayerFileReads::held_paths(&layer).unwrap().is_empty());
+        let unpaired = OverrideCause::UnpairedNode("a2".into());
+        let hidden = EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, None));
+        assert!(layer.edge_overrides().unwrap().iter().any(|entry| entry.hidden == hidden && entry.causes.contains(&unpaired)));
         layer.replace_held_paths(&["a.ts"], &[], &[]).unwrap();
+        assert!(layer.edge_overrides().unwrap().is_empty());
         assert!(layer.pairs_of_layer_nodes(&["new2"]).unwrap().is_empty());
         assert!(layer.tombstones().unwrap().is_empty());
+    }
+
+    #[test]
+    fn zit_a_held_source_returned_keeps_its_edge_into_a_tombstone_hidden() {
+        let (dir, base) = seeded("layer-held-source-returns");
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.replace_file_rows(&["b.ts"], &StoreBatch {
+            nodes: &[node("b1", "alpha", "b.ts", 1)], files: &[file("b.ts", "new-b")], ..Default::default()
+        }).unwrap();
+        layer.replace_held_paths(&["a.ts"], &[], &["a.ts"]).unwrap();
+        layer.replace_held_paths(&["b.ts"], &[], &[]).unwrap();
+        assert!(layer.edges_into(&["a2"], &[]).unwrap().is_empty());
     }
 
     #[test]

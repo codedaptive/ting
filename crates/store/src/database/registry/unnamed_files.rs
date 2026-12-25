@@ -1,11 +1,11 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use super::named_files::named_files;
 use super::{RecoveryFinding, RegistryState};
 use crate::database::base::file_error::file_error;
-use crate::location::IdentityName;
+use crate::location::{search_index_file_path, search_tier_store_file, IdentityName};
 use crate::StoreError;
 
 enum Folder {
@@ -42,7 +42,7 @@ pub(super) fn unnamed_files(
             if !entry.file_type().map_err(|error| file_error(&path, error))?.is_file() {
                 continue;
             }
-            if let Some(finding) = classify(&path, &kind, state.rebuilt_at) {
+            if let Some(finding) = classify(&path, &kind, &named, state.rebuilt_at) {
                 files.insert(path, finding);
             }
         }
@@ -50,11 +50,14 @@ pub(super) fn unnamed_files(
     Ok(files)
 }
 
-fn classify(path: &Path, folder: &Folder, rebuilt_at: Option<i64>) -> Option<RecoveryFinding> {
-    let stem = path.file_name()?.to_str()?.strip_suffix(".db")?;
-    let search = stem.strip_suffix(".search");
-    let store = search.map(|name| path.with_file_name(format!("{name}.db")));
-    if store.as_ref().is_some_and(|file| file.is_file()) {
+fn classify(
+    path: &Path, folder: &Folder, named: &HashSet<PathBuf>, rebuilt_at: Option<i64>,
+) -> Option<RecoveryFinding> {
+    path.file_name()?.to_str()?.strip_suffix(".db")?;
+    let store = search_tier_store_file(path);
+    if store.as_ref().is_some_and(|file| {
+        file.is_file() || named.contains(&search_index_file_path(file))
+    }) {
         return None;
     }
     let identity = match folder {

@@ -11,15 +11,18 @@ impl LayeredStore {
     pub fn open_graph_reader(
         state_dir: &Path,
         identity: &str,
+        branch: &str,
         base: impl Into<Arc<dyn OverlayBase>>,
     ) -> Result<LayeredStore, StoreError> {
         let path = graph_file_path(state_dir, identity);
-        let layer = Self::open_reader(&path, base)?;
+        let mut layer = Self::open_reader(&path, base)?;
+        let record = layer.overlay.recorded_identity()?;
         check_recorded_name(
-            layer.overlay.recorded_identity()?,
+            record.clone(),
             &path,
             &IdentityName::Graph(identity.into()),
         )?;
+        layer.overlay.name_graph_branch(record.as_ref(), branch);
         Ok(layer)
     }
 }

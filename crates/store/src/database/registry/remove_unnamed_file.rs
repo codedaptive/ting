@@ -4,8 +4,7 @@ use super::read::read_state;
 use super::remove_store_files::remove_store_files;
 use super::unnamed_files::unnamed_files;
 use super::Registry;
-use crate::database::base::file_error::file_error;
-use crate::location::{remove_database_files, search_index_file_path};
+use crate::location::{search_index_file_path, search_tier_store_file};
 use crate::StoreError;
 
 impl Registry {
@@ -15,11 +14,8 @@ impl Registry {
             if !unnamed_files(&self.state_dir, &state, Some(path))?.contains_key(path) {
                 return Ok(false);
             }
-            if path.file_stem().is_some_and(|stem| stem.to_string_lossy().ends_with(".search")) {
-                remove_database_files(path).map_err(|error| file_error(path, error))?;
-            } else {
-                remove_store_files(path, &search_index_file_path(path))?;
-            }
+            let store = search_tier_store_file(path).unwrap_or_else(|| path.to_path_buf());
+            remove_store_files(path, &search_index_file_path(&store))?;
             Ok(true)
         })
     }

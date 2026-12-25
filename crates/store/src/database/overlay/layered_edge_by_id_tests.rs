@@ -7,7 +7,7 @@ mod integration {
     use crate::database::test_store::edge;
 
     #[test]
-    fn zit_edge_by_row_id_keeps_an_edge_into_an_absent_target() {
+    fn zit_edge_by_row_id_reads_an_edge_below_onto_its_target_s_pair() {
         use crate::database::overlay::layered_row_ids::LayeredRowIds;
         use crate::database::test_store::{file, node, writer};
         use crate::{FileWrites, LayeredStore, StoreBatch};
@@ -23,7 +23,7 @@ mod integration {
         FileWrites::replace_file_rows(&layer, &["a.ts"], &StoreBatch {
             nodes: &[node("new", "target", "a.ts", 2)], files: &[file("a.ts", "new")], ..Default::default()
         }).unwrap();
-        assert_eq!(layer.edge_by_row_id(1).unwrap(), Some(value));
+        assert_eq!(layer.edge_by_row_id(1).unwrap(), Some(edge("source", "new", EdgeKind::Calls, Some(1))));
     }
 
     #[test]

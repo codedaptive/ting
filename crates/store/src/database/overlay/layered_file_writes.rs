@@ -6,9 +6,6 @@ mod write_patching_shadow;
 mod shadow_delta;
 mod shadow_delta_rebuild_in_place;
 mod shadow_delta_reload_edges;
-mod shadow_delta_reload_pairs;
-#[cfg(test)]
-mod shadow_delta_reload_pairs_tests;
 mod shadow_delta_reload_references;
 #[cfg(test)]
 mod shadow_delta_tests;
@@ -19,6 +16,7 @@ use std::collections::{BTreeSet, HashSet};
 use super::content_paths::content_paths;
 use super::drop_merged_file::drop_merged_file;
 use super::layered_store::LayeredStore;
+use super::pair_replaced_paths::pair_replaced_paths;
 use super::shadow_with_paths::shadow_with_paths;
 use super::write_merged_rows::write_merged_rows;
 use crate::database::base::store_error::StoreError;
@@ -34,7 +32,11 @@ pub(super) fn batch_changes(batch: &StoreBatch) -> (BTreeSet<String>, HashSet<St
 impl FileWrites for LayeredStore {
     fn write_batch(&self, batch: &StoreBatch) -> Result<BatchReport, StoreError> {
         let (touched, ids) = batch_changes(batch);
-        self.write_patching_shadow(touched, ids, |rows, shadow| write_merged_rows(rows, &*self.base, shadow, batch))
+        self.write_patching_shadow(touched, ids, |rows, shadow| {
+            let report = write_merged_rows(rows, &*self.base, shadow, batch)?;
+            pair_replaced_paths(rows, &*self.base, shadow, &[], batch)?;
+            Ok(report)
+        })
     }
 
     fn replace_file_rows(&self, paths: &[&str], batch: &StoreBatch) -> Result<ReplaceReport, StoreError> {
@@ -49,13 +51,17 @@ impl FileWrites for LayeredStore {
                 shadow_with_paths(&*self.base, shadow, &[path], &[])?;
             }
             let written = write_merged_rows(rows, &*self.base, shadow, batch)?;
+            pair_replaced_paths(rows, &*self.base, shadow, paths, batch)?;
             Ok(ReplaceReport { deleted_nodes, written })
         })
     }
 
     fn delete_file_rows(&self, path: &str) -> Result<usize, StoreError> {
         self.write_patching_shadow(BTreeSet::from([path.to_owned()]), HashSet::new(), |rows, shadow| {
-            drop_merged_file(rows, &*self.base, shadow, path, false)
+            let deleted = drop_merged_file(rows, &*self.base, shadow, path, false)?;
+            shadow_with_paths(&*self.base, shadow, &[path], &[])?;
+            pair_replaced_paths(rows, &*self.base, shadow, &[path], &StoreBatch::default())?;
+            Ok(deleted)
         })
     }
 }

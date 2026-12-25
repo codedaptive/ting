@@ -31,13 +31,13 @@ fn layer_handle_forwards_catch_up_writes_and_reads() {
 
 #[test]
 fn recorded_graph_handle_forwards_catch_up_steps() {
-    for case in ["drop-edge", "drop-reference", "retarget-override", "retarget-own", "drop-own", "drop-causes", "tombstones", "hides", "edge-overrides", "reference-overrides", "pairs", "totals"] {
+    for case in ["drop-edge", "drop-reference", "retarget-override", "retarget-reference", "retarget-own", "drop-own", "drop-causes", "tombstones", "hides", "edge-overrides", "reference-overrides", "pairs", "pairs-of-base", "totals"] {
         let dir = TempDir::new(case);
         let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: None, outside_inputs_digest: "outside".into() };
         let path = graph_file_path(&dir.join("state"), &graph_identity(&fields));
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         let base = Store::open_writer(&dir.index()).unwrap();
-        if case == "pairs" {
+        if case == "pairs" || case == "pairs-of-base" {
             base.write_batch(&StoreBatch { nodes: &[node("old", "old", "a.rs", 1)], files: &[file("a.rs", "old")], ..Default::default() }).unwrap();
         }
         let handle = LayeredStore::create(&path, Box::new(base)).unwrap().into_store();
@@ -63,6 +63,12 @@ fn recorded_graph_handle_forwards_catch_up_steps() {
                 handle.replace_edge_overrides(&[entry]).unwrap();
                 assert_eq!(handle.retarget_edge_overrides(&[(old, new.clone())]).unwrap(), 1);
                 assert_eq!(handle.edge_overrides().unwrap(), [EdgeOverride { hidden: new, causes: BTreeSet::from([cause]) }]);
+            }
+            "retarget-reference" => {
+                let other_reference = ReferenceKey::from(&crate::rows::reference("a", "other", "a.rs"));
+                handle.replace_reference_overrides(&[ref_entry]).unwrap();
+                assert_eq!(handle.retarget_reference_overrides(&[(reference, other_reference.clone())]).unwrap(), 1);
+                assert_eq!(handle.reference_overrides().unwrap(), [ReferenceOverride { hidden: other_reference, causes: BTreeSet::from([cause]) }]);
             }
             "retarget-own" | "drop-own" => {
                 handle.write_batch(&StoreBatch { nodes: &[node("a", "a", "a.rs", 1), node("b", "b", "a.rs", 5), node("c", "c", "a.rs", 9)], edges: &[call("a", "b", Some(1))], ..Default::default() }).unwrap();
@@ -95,11 +101,15 @@ fn recorded_graph_handle_forwards_catch_up_steps() {
                 handle.replace_reference_overrides(&[ref_entry.clone()]).unwrap();
                 assert_eq!(handle.reference_overrides().unwrap(), [ref_entry]);
             }
-            "pairs" => {
+            "pairs" | "pairs-of-base" => {
                 FileWrites::replace_file_rows(&handle, &["a.rs"], &StoreBatch { nodes: &[node("new", "new", "a.rs", 1)], files: &[file("a.rs", "new")], ..Default::default() }).unwrap();
                 let pair = NodePair { layer_node_id: "new".into(), base_node_id: "old".into() };
                 handle.replace_node_pairs("a.rs", &[pair.clone()]).unwrap();
-                assert_eq!(handle.pairs_of_layer_nodes(&["new"]).unwrap(), [pair]);
+                if case == "pairs" {
+                    assert_eq!(handle.pairs_of_layer_nodes(&["new"]).unwrap(), [pair]);
+                } else {
+                    assert_eq!(handle.pairs_of_base_nodes(&["old"]).unwrap(), [pair]);
+                }
             }
             "totals" => {
                 let totals = LayerSearchTotals { own: SearchTotals { documents: 3, tokens: 13 }, hidden: SearchTotals { documents: 1, tokens: 7 } };

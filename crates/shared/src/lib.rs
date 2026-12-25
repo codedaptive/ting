@@ -36,6 +36,8 @@ mod missing_symbols;
 mod missing_symbols_kind;
 mod node;
 pub mod node_kind;
+pub mod owner_only;
+mod pair_reindexed_nodes;
 pub mod posix_basename;
 pub mod posix_normalize;
 mod program_name;
@@ -86,6 +88,8 @@ pub use missing_symbols::missing_symbols;
 pub use missing_symbols_kind::MissingSymbols;
 pub use node::Node;
 pub use node_kind::NodeKind;
+pub use owner_only::create_owner_only_dir_all;
+pub use pair_reindexed_nodes::pair_reindexed_nodes;
 pub use posix_basename::posix_basename;
 pub use posix_normalize::posix_normalize;
 pub use program_name::PROGRAM_NAME;
@@ -158,6 +162,8 @@ mod missing_symbols_kind_tests;
 mod node_kind_tests;
 #[cfg(test)]
 mod node_tests;
+#[cfg(test)]
+mod pair_reindexed_nodes_tests;
 #[cfg(test)]
 mod posix_basename_tests;
 #[cfg(test)]

@@ -1,4 +1,4 @@
-use super::layered_store::LayeredStore;
+use super::layer_of::layer_of;
 use crate::layer_file::{
     EdgeOverride, HeldPath, LayerBelow, LayerFileReads, LayerHides, LayerIdentity, NodePair,
     ReferenceOverride,
@@ -45,10 +45,4 @@ impl LayerFileReads for Store {
     fn hides(&self) -> Result<LayerHides, StoreError> {
         LayerFileReads::hides(layer_of(self)?)
     }
-}
-
-fn layer_of(store: &Store) -> Result<&LayeredStore, StoreError> {
-    store.layer.as_deref().ok_or_else(|| StoreError::NotAnOverlay {
-        path: store.path.clone(),
-    })
 }

@@ -6,7 +6,7 @@ mod integration {
     use crate::{EdgeReads, FileWrites, LayeredStore, StoreBatch, SynthesisWrites};
 
     #[test]
-    fn zit_replacing_synthesis_keeps_an_edge_into_an_absent_target() {
+    fn zit_replacing_synthesis_keeps_an_edge_below_on_its_target_s_pair() {
         let (dir, base) = writer("synthesis-absent-target");
         let value = edge("source", "old", EdgeKind::Calls, Some(1));
         base.write_batch(&StoreBatch {
@@ -19,6 +19,6 @@ mod integration {
             nodes: &[node("new", "target", "a.ts", 2)], files: &[file("a.ts", "new")], ..Default::default()
         }).unwrap();
         SynthesisWrites::replace_synthesized_edges(&layer, &[], &[]).unwrap();
-        assert_eq!(layer.edges_of_kind(&[]).unwrap(), [value]);
+        assert_eq!(layer.edges_of_kind(&[]).unwrap(), [edge("source", "new", EdgeKind::Calls, Some(1))]);
     }
 }

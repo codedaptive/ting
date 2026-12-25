@@ -2,7 +2,7 @@
 //! Schema presence, conservative failures and the file-keyed memo define initialization.
 
 mod integration {
-    use super::super::{database_path, index_dir, is_initialized, remove_directory};
+    use super::super::{database_path, index_dir, is_initialized, remove_ting_entries_in, DiskEntryRemoval, RemovalReport};
     use crate::test_dir::TestDir;
     use crate::Store;
     use rusqlite::Connection;
@@ -25,7 +25,7 @@ mod integration {
         assert!(is_initialized(root.path()));
         drop(store);
         assert!(is_initialized(root.path()));
-        remove_directory(root.path()).unwrap();
+        assert_eq!(remove_ting_entries_in(&DiskEntryRemoval, root.path(), None), RemovalReport::default());
         assert!(!is_initialized(root.path()));
     }
 

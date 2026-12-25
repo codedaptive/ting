@@ -18,6 +18,7 @@ mod synthesis;
 mod wal;
 mod writes;
 pub(crate) use base::kit_admission::kit_admission;
+pub(crate) use base::kit_key_refusal::kit_key_refusal;
 pub(crate) use base::kit_refused_foreign_file::kit_refused_foreign_file;
 #[cfg(test)]
 pub(crate) use base::kit_storage::kit_storage;
@@ -31,6 +32,7 @@ pub use explore::DominantFileResult;
 pub use explore::NameSubstringMatch;
 pub use explore::NameSubstringOptions;
 pub use index_state::IndexCompletion;
+pub use index_state::LayerOrigin;
 pub use index_state::LayerState;
 pub use index_state::StateRead;
 pub use index_state::STATE_READ_TRIES;

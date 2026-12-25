@@ -36,6 +36,45 @@ fn publish_graph() {
 }
 
 #[test]
+fn zit_drop_unpublished_graph_removes_only_the_losing_row() {
+    for case in ["publishing loser", "preparing", "published", "unknown"] {
+        let dir = TempDir::new("drop-unpublished-graph");
+        let state = dir.join("state");
+        let registry = Registry::open_rebuilding(&state, 100).unwrap();
+        let winner = registry.prepare_graph(&graph()).unwrap().0;
+        registry.add_graph_branch(winner, "next").unwrap();
+        registry.set_graph_state(winner, StoreState::Publishing, Some("identity")).unwrap();
+        let file = store::location::graph_file_path(&state, "identity");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, b"winner graph").unwrap();
+        assert_eq!(registry.publish(&Publication::Graph { graph_id: winner, branch_tips: vec![BranchTip { branch: "main".into(), commit: "commit".into() }] }).unwrap(), PublishOutcome::Published, "{case}");
+        let loser = registry.prepare_graph(&graph()).unwrap().0;
+        if case != "preparing" { registry.set_graph_state(loser, StoreState::Publishing, Some("identity")).unwrap(); }
+        let before = registry.read().unwrap();
+        let target = match case { "published" => winner, "unknown" => 999, _ => loser };
+        let result = registry.drop_unpublished_graph(target);
+        if case == "published" || case == "unknown" {
+            assert!(matches!(result, Err(StoreError::NotInRegistry { .. })), "{case}: {result:?}");
+            assert_eq!(registry.read().unwrap(), before, "{case}: registry unchanged");
+        } else {
+            assert!(result.is_ok(), "{case}: {result:?}");
+            let after = registry.read().unwrap();
+            assert_eq!(after.graphs, before.graphs.into_iter().filter(|g| g.graph_id != target).collect::<Vec<_>>(), "{case}: only target removed");
+            assert_eq!(after.branches, before.branches, "{case}: newest unchanged");
+            let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+            let count: i64 = connection.query_row("SELECT COUNT(*) FROM registry_graph_branches WHERE graph_id = ?1", [target], |row| row.get(0)).unwrap();
+            assert_eq!(count, 0, "{case}: target branches removed");
+        }
+        let after = registry.read().unwrap();
+        let published = after.graphs.iter().find(|g| g.graph_id == winner).unwrap();
+        assert_eq!(published.state, StoreState::Published, "{case}: winner state");
+        assert_eq!(published.branches, ["main", "next"], "{case}: winner branches");
+        assert_eq!(after.branches, [BranchNewest { repository: "repo".into(), branch: "main".into(), parent: None, scope_digest: "scope".into(), identity: "identity".into() }], "{case}: newest pointer");
+        assert_eq!(std::fs::read(&file).unwrap(), b"winner graph", "{case}: winner file");
+    }
+}
+
+#[test]
 fn publish_generation() {
     for (case, chain, outcome) in [("same", vec!["near".into(), "far".into()], PublishOutcome::Published), ("moved", vec!["far".into(), "near".into()], PublishOutcome::Discarded)] {
         let dir = TempDir::new(case);
@@ -97,7 +136,15 @@ fn discard_store() {
     registry.prepare_graph(&graph()).unwrap();
     registry.set_graph_state(1, StoreState::Published, Some("identity")).unwrap();
     registry.set_branch_newest(&BranchNewest { repository: "repo".into(), branch: "main".into(), parent: None, scope_digest: "scope".into(), identity: "identity".into() }).unwrap();
-    let paths = [state.join("graphs/identity.db"), state.join("graphs/identity.search.db"), state.join("graphs/preparing/1.db"), state.join("graphs/preparing/1.search.db")];
+    let paths = [
+        state.join("graphs/identity.db"),
+        state.join("graphs/identity.search.db"),
+        state.join("graphs/identity.search-delta.db"),
+        state.join("graphs/identity.search-base-1.db"),
+        state.join("graphs/preparing/1.db"),
+        state.join("graphs/preparing/1.search.db"),
+        state.join("graphs/preparing/1.search-delta.db"),
+    ];
     for path in &paths { std::fs::create_dir_all(path.parent().unwrap()).unwrap(); rusqlite::Connection::open(path).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap(); }
     let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
     let count = |table: &str| connection.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| row.get::<_, i64>(0)).unwrap();
@@ -116,13 +163,17 @@ fn discard_store() {
     registry.set_current_generation(&key, Some(1)).unwrap();
     let file = folder.join(".ccting/ccting-own-1.db");
     let search = folder.join(".ccting/ccting-own-1.search.db");
-    for path in [&file, &search] { rusqlite::Connection::open(path).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap(); }
+    let delta = folder.join(".ccting/ccting-own-1.search-delta.db");
+    for path in [&file, &search, &delta] {
+        rusqlite::Connection::open(path).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap();
+    }
     assert_eq!(count("registry_generation_pins"), 1, "generation pins before");
     registry.discard_store(&RegistryStore::Generation { key: key.clone(), generation: 1 }).unwrap();
     assert_eq!(count("registry_generation_pins"), 0, "generation pins removed");
     let read = registry.read().unwrap();
     assert_eq!(read.own_layers[0].current_generation, None, "current cleared");
     assert!(read.own_layers[0].generations.is_empty() && !file.exists() && !search.exists(), "generation removed");
+    assert!(!delta.exists(), "generation search delta removed");
     for (case, store, expected) in [("graph", RegistryStore::Graph(7), "graph 7".to_string()), ("generation", RegistryStore::Generation { key: key.clone(), generation: 7 }, format!("generation {}/.ccting#7", folder.display()))] {
         assert!(matches!(registry.discard_store(&store), Err(StoreError::NotInRegistry { what }) if what == expected), "{case}");
         assert_eq!(registry.read().unwrap(), read, "{case}");

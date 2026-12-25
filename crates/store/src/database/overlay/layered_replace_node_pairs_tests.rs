@@ -116,13 +116,4 @@ mod integration {
         assert!(layer.edges_out("same", &[]).unwrap().is_empty());
         assert_eq!(layer.edges_in("c", &[]).unwrap(), [edges[2].clone()]);
     }
-
-    #[test]
-    #[ignore = "waits on sync's catch-up overrides (designer #30239); sync un-ignores it"]
-    fn zit_an_edge_below_into_a_replaced_node_with_no_pair_is_hidden() {
-        let (_dir, layer) = shifted("pairs-no-pair");
-        assert!(layer.edges_in("old", &[]).unwrap().is_empty());
-        assert!(layer.edges_into(&["old"], &[]).unwrap().is_empty());
-        assert!(layer.edges_out("b", &[]).unwrap().is_empty());
-    }
 }

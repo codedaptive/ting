@@ -9,12 +9,8 @@
 //! - the version a reader checks comes from the Kit's ledger, by the store's kit id.
 
 use std::collections::BTreeMap;
-use std::path::Path;
 
-use persistence_kit::{
-    BackendConfiguration, EstateConfiguration, IsolationLevel, RowKey, SchemaDeclaration,
-    SqliteStorage, Storage, TypedValue,
-};
+use persistence_kit::{IsolationLevel, SchemaDeclaration, Storage, TypedValue};
 use ::store::schema::store_schema;
 use ::store::schema::STORE_KIT_ID;
 use ::store::schema::STORE_SCHEMA_VERSION;
@@ -22,17 +18,9 @@ use ::store::Store;
 use ::store::StoreBatch;
 use ::store::StoreError;
 
+use crate::kit_handle::kit_with_busy_timeout as kit;
 use crate::rows::node;
 use crate::temp_dir::TempDir;
-
-/// A raw Kit connection to `path`, as a second process would hold one.
-fn kit(path: &Path, busy_timeout_secs: f64) -> SqliteStorage {
-    let backend = BackendConfiguration::Sqlite {
-        path: path.to_str().expect("utf-8 path").to_string(),
-        busy_timeout_secs,
-    };
-    SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), backend)).expect("a Kit connection")
-}
 
 /// A metadata row, enough to make an uncommitted write.
 fn metadata(key: &str) -> BTreeMap<String, TypedValue> {

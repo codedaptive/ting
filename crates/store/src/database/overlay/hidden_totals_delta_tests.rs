@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use std::collections::BTreeMap;
 
@@ -87,6 +88,7 @@ mod integration {
             edge("b1", "a2", EdgeKind::Calls, Some(2)),
             edge("b1", "a2", EdgeKind::Calls, Some(3)),
             edge("b1", "a2", EdgeKind::Calls, Some(4)),
+            edge("b1", "a1", EdgeKind::Calls, Some(5)),
         ];
         base.write_batch(&StoreBatch { nodes: &nodes, edges: &edges, files: &[file("a.ts", "old"), file("b.ts", "b")], ..Default::default() }).unwrap();
         let layer = LayeredStore::create(&dir.join("paired.db"), Box::new(base)).unwrap();
@@ -119,7 +121,11 @@ mod integration {
                     ])).unwrap();
                 };
                 match case {
-                    "pair" => pair("l1", "a1"),
+                    "pair" => {
+                        remove("edge_override_causes", "target", "a1");
+                        remove("edge_overrides", "target", "a1");
+                        pair("l1", "a1");
+                    }
                     "own duplicate into a paired node" => { write(StoreBatch {
                         edges: &[edge("b1", "l2", EdgeKind::Calls, Some(2))], ..Default::default()
                     }); }

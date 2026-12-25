@@ -8,6 +8,7 @@ use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
 use crate::database::search::revision_key::REVISION_KEY;
+use crate::location::COLD_SHARD_SUFFIX;
 
 impl Store {
     pub(in crate::database) fn merge_cold_shard<T>(
@@ -15,7 +16,7 @@ impl Store {
         fill: impl FnOnce(&SqliteShard) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {
         let storage = self.storage();
-        let shard_path = format!("{}.cold.shard", self.path.display());
+        let shard_path = format!("{}{COLD_SHARD_SUFFIX}", self.path.display());
         SqliteShard::remove_file(&shard_path);
         let write_result: Result<T, StoreError> = (|| {
             let shard = SqliteShard::create(&shard_path, storage.configuration())

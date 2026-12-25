@@ -2,7 +2,7 @@
 use store::identity::{graph_identity, GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs, RecordedIdentity};
 use store::layer_file::{LayerBelow, LayerFileReads};
 use store::location::{graph_file_path, own_generation_file_path, preparing_graph_file_path};
-use store::{LayeredStore, Store, StoreBatch, StoreError};
+use store::{LayerOrigin, LayeredStore, StateRead, Store, StoreBatch, StoreError};
 
 use crate::temp_dir::TempDir;
 
@@ -262,11 +262,11 @@ fn open_graph_reader() {
         assert_eq!(prepared, state.join("graphs/preparing/1.db"));
         std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
         let path = state.join("graphs").join(format!("{id}.db"));
-        assert!(matches!(Store::open_graph_reader(&state, &id), Err(StoreError::NoIndex { path: p }) if p == path));
+        assert!(matches!(Store::open_graph_reader(&state, &id, "main"), Err(StoreError::NoIndex { path: p }) if p == path));
         if overlay {
             let base = Store::open_writer(&dir.index()).unwrap();
             let base: std::sync::Arc<dyn store::OverlayBase> = std::sync::Arc::new(base);
-            assert!(matches!(LayeredStore::open_graph_reader(&state, &id, base), Err(StoreError::NoIndex { path: p }) if p == path));
+            assert!(matches!(LayeredStore::open_graph_reader(&state, &id, "main", base), Err(StoreError::NoIndex { path: p }) if p == path));
         }
         if overlay {
             let base = Store::open_writer(&dir.index()).unwrap();
@@ -278,23 +278,38 @@ fn open_graph_reader() {
         }
         std::fs::rename(&prepared, &path).unwrap();
         let expected = Some(RecordedIdentity::Graph { identity: id.clone(), fields: f });
-        if overlay {
+        let main = Some(LayerOrigin::Graph { branch: "main".into(), identity: id.clone() });
+        let states = if overlay {
             let base = Store::open_reader(&dir.index()).unwrap();
             let base: std::sync::Arc<dyn store::OverlayBase> = std::sync::Arc::new(base);
-            let reader = LayeredStore::open_graph_reader(&state, &id, base).unwrap();
+            let reader = LayeredStore::open_graph_reader(&state, &id, "main", base).unwrap();
             assert_eq!(LayerFileReads::layer_identity(&reader).unwrap().recorded, expected);
+            reader.read_one_state(|_| Ok(())).unwrap()
         } else {
-            assert_eq!(Store::open_graph_reader(&state, &id).unwrap().recorded_identity().unwrap(), expected);
-        }
+            let reader = Store::open_graph_reader(&state, &id, "main").unwrap();
+            assert_eq!(reader.recorded_identity().unwrap(), expected);
+            reader.read_one_state(|_| Ok(())).unwrap()
+        };
+        let StateRead::Read { states, .. } = states else { panic!("overlay {overlay}: unsettled") };
+        assert_eq!(states[0].origin, main, "overlay {overlay}");
+        let generic = if overlay {
+            let base = Store::open_reader(&dir.index()).unwrap();
+            let base: std::sync::Arc<dyn store::OverlayBase> = std::sync::Arc::new(base);
+            LayeredStore::open_reader(&path, base).unwrap().read_one_state(|_| Ok(())).unwrap()
+        } else {
+            Store::open_reader(&path).unwrap().read_one_state(|_| Ok(())).unwrap()
+        };
+        let StateRead::Read { states, .. } = generic else { panic!("overlay {overlay}: generic open unsettled") };
+        assert_eq!(states[0].origin, None, "overlay {overlay}: generic open");
         let other = "a".repeat(64);
         let wrong = state.join("graphs").join(format!("{other}.db"));
         std::fs::copy(&path, &wrong).unwrap();
         if overlay {
             let base = Store::open_reader(&dir.index()).unwrap();
             let base: std::sync::Arc<dyn store::OverlayBase> = std::sync::Arc::new(base);
-            assert!(matches!(LayeredStore::open_graph_reader(&state, &other, base), Err(StoreError::IncompatibleStore { path, expected, found: Some(found) }) if path == wrong && expected == other && found == id));
+            assert!(matches!(LayeredStore::open_graph_reader(&state, &other, "main", base), Err(StoreError::IncompatibleStore { path, expected, found: Some(found) }) if path == wrong && expected == other && found == id));
         } else {
-            assert!(matches!(Store::open_graph_reader(&state, &other), Err(StoreError::IncompatibleStore { path, expected, found: Some(found) }) if path == wrong && expected == other && found == id));
+            assert!(matches!(Store::open_graph_reader(&state, &other, "main"), Err(StoreError::IncompatibleStore { path, expected, found: Some(found) }) if path == wrong && expected == other && found == id));
         }
     }
 }

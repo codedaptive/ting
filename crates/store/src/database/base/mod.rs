@@ -1,4 +1,3 @@
-pub(super) mod admit_restoring_key;
 pub(super) mod backend_error;
 pub(super) mod bracket_error;
 pub(super) mod change_counting_rows;
@@ -7,12 +6,14 @@ mod change_counting_rows_restore;
 pub(super) mod change_counting_rows_row_store;
 mod check_layer_name;
 pub(super) mod check_recorded_name;
+mod drop_unreadable_restored_key;
 mod own_text;
 mod recorded_text;
-mod read_identity;
+pub(super) mod read_identity;
 pub(super) mod file_error;
 pub(super) mod read_store_file;
 pub(super) mod store_file_record;
+mod name_graph_branch;
 mod open_graph_reader;
 pub(super) mod write_identity_record;
 pub(super) mod write_layers_below;
@@ -29,7 +30,9 @@ pub(super) mod is_not_a_database;
 pub(super) mod kit_admission;
 pub(super) mod kit_configuration;
 pub(super) mod kit_error;
+pub(super) mod kit_key_refusal;
 pub(super) mod kit_open_error;
+mod kit_reader_storage;
 pub(super) mod kit_refused_foreign_file;
 pub(super) mod kit_storage;
 pub(super) mod lock_connection;
@@ -71,8 +74,6 @@ mod read_identity_tests;
 pub use store::Store;
 pub use store_error::StoreError;
 #[cfg(test)]
-mod admit_restoring_key_tests;
-#[cfg(test)]
 mod backend_error_tests;
 #[cfg(test)]
 mod bracket_error_tests;
@@ -101,7 +102,11 @@ mod kit_admission_tests;
 #[cfg(test)]
 mod kit_error_tests;
 #[cfg(test)]
+mod kit_key_refusal_tests;
+#[cfg(test)]
 mod kit_open_error_tests;
+#[cfg(test)]
+mod kit_refusal_fixtures;
 #[cfg(test)]
 mod kit_refused_foreign_file_tests;
 #[cfg(test)]

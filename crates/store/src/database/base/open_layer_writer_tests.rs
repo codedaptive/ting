@@ -15,11 +15,11 @@ mod integration {
     const WAIT: Duration = Duration::from_millis(10);
 
     #[test]
-    fn zit_reader_refuses_an_older_index_and_writer_replaces_it() {
+    fn zit_reader_and_writer_refuse_an_older_index_and_leave_it_unchanged() {
         use persistence_kit::Storage;
 
         let mut failures = Vec::new();
-        for version in [1, 9, 10] {
+        for version in [1, 9, 10, 14] {
             let result = std::panic::catch_unwind(|| {
                 let dir = TestDir::new(&format!("schema-old-{version}"));
                 let path = dir.join("index.db");
@@ -35,16 +35,12 @@ mod integration {
                     "INSERT INTO files (path,content_hash,language,size,modified_at,indexed_at) VALUES ('tests/a.rs','h','rust',1,1,1)",
                     [],
                 ).unwrap();
+                let before = std::fs::read(&path).unwrap();
                 assert!(matches!(Store::open_reader(&path), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version), "version {version}");
-                let old = dir.join("original.db");
-                std::fs::hard_link(&path, &old).unwrap();
-                drop(Store::open_writer(&path).unwrap());
-                let store = Store::open_reader(&path).unwrap();
-                assert_eq!(store.schema_version().unwrap(), 15, "version {version}");
-                assert!(store.file_by_path("tests/a.rs").unwrap().is_none(), "version {version}");
-                assert_eq!(store.write_count().unwrap(), 0, "version {version}");
-                assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"), "version {version}");
-                assert!(matches!(Store::open_reader(&old), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version), "version {version}");
+                assert!(matches!(Store::open_writer(&path), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version), "version {version}");
+                assert_eq!(std::fs::read(&path).unwrap(), before, "version {version}");
+                let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+                assert_eq!(kit.current_schema_version_for(crate::schema::STORE_KIT_ID).unwrap(), version, "version {version}");
             });
             if result.is_err() {
                 failures.push(version);
