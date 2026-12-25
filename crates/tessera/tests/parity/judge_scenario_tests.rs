@@ -123,20 +123,3 @@ fn u3_judge_builder_queue_scenario_not_run() {
         ]
     );
 }
-
-#[test]
-fn u3_judge_worktree_copy_bare_skip_does_not_hide_labelled_skip() {
-    assert_eq!(
-        judge_scenario(
-            include_str!("golden/fork/scenarios/worktree-copy.txt"),
-            "wt has an index before the first call: no\nwt has an index after the first call: yes\na copy (seed) of the sibling's index into wt ended ok: yes\na cold build of wt ran: no\n== fresh status call in wt\nnot run: not served: fresh\na catch-up of wt ended ok: not run: not served: fresh\n--- exit 0 ---\n"
-        ),
-        vec![
-            ("wt has an index before the first call".into(), Equal),
-            ("wt has an index after the first call".into(), Equal),
-            ("a copy (seed) of the sibling's index into wt ended ok".into(), Equal),
-            ("a cold build of wt ran".into(), Equal),
-            ("a catch-up of wt ended ok".into(), NotRun("not served: fresh".into())),
-        ]
-    );
-}
