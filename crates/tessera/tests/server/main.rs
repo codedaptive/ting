@@ -51,6 +51,7 @@ mod local_ipc_round_trip;
 mod machine_server;
 mod never_queue_status;
 mod orphans_cli;
+mod own_layer_published;
 mod prompt_hook_first_open;
 mod second_daemon_refused;
 mod serve_mcp_ping_without_server;
