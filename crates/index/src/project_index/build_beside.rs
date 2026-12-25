@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use ::search::search::corpus::SearchWriter;
 use ::store::location::{rebuild_entry_of, REBUILD_FOLDER};
 
-use crate::seed::clear_rebuild_folder;
+use crate::seed::{clear_rebuild_folder, kept_rebuild_stores};
 
 pub fn build_beside<T, E, B, F>(db: &Path, build: B, fail: F) -> Result<T, E>
 where
@@ -18,12 +18,17 @@ where
     prepare_folder(&beside, &beside_db).map_err(&fail)?;
     let outcome = build(&beside_db).and_then(|result| install(db, &beside, &beside_db).map(|()| result).map_err(fail));
     let _ = remove_file(&beside_db);
-    let _ = clear_rebuild_folder(&beside, false);
+    let _ = clear_rebuild_folder(&beside);
     outcome
 }
 
 fn prepare_folder(beside: &Path, beside_db: &Path) -> io::Result<()> {
-    clear_rebuild_folder(beside, false)?;
+    if fs::symlink_metadata(beside).is_ok_and(|found| found.is_dir()) {
+        if let Some(kept) = kept_rebuild_stores(beside)?.first() {
+            return Err(io::Error::other(format!("{} is not Ting's index; the rebuild does not build over it", kept.display())));
+        }
+    }
+    clear_rebuild_folder(beside)?;
     let created = fs::create_dir_all(beside);
     match fs::symlink_metadata(beside) {
         Ok(found) if !found.is_dir() => {

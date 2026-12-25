@@ -42,7 +42,7 @@ fn removal_turn(kind: TingEntry) -> Option<u8> {
 
 fn clear_entry(entry: &DirEntry, kind: TingEntry) -> bool {
     if kind == TingEntry::ScratchFolder {
-        return clear_rebuild_folder(&entry.path(), true).is_ok();
+        return clear_rebuild_folder(&entry.path()).is_ok();
     }
     let removed = entry.file_type().and_then(|found| {
         if found.is_file() || found.is_symlink() {
