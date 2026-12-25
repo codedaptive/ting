@@ -418,6 +418,7 @@ mod opens_hold_tests;
 mod sync_answer;
 mod sync_answer_from;
 mod take_writer_in;
+mod ting_store_absent;
 mod unbuilt_directory;
 mod index_result_from;
 #[cfg(test)]

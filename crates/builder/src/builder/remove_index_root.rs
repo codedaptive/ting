@@ -22,7 +22,6 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
     }
     let index_dir = index_dir_in(&root, index_folder(folder).as_deref());
     let found = std::fs::symlink_metadata(&index_dir).ok();
-    let existed = found.is_some();
     {
         let mut state = shared.lock();
         if state.stopping {
@@ -39,13 +38,11 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
     }
     shared.notify();
     let report = match found {
-        None => remove_missing_index(shared, &root, &key),
-        Some(found) if found.is_symlink() => remove_linked_index(shared, &root, &key),
+        None => remove_missing_index(shared, &root, &key).map(|report| (false, report)),
+        Some(found) if found.is_symlink() => remove_linked_index(shared, &root, &key).map(|report| (true, report)),
         Some(_) => remove_under_locks(shared, &root, &key, &index_dir),
     };
-    let removal = report
-        .and_then(|report| kept_entries(report, name))
-        .map(|kept| IndexRemoval { removed: existed, kept });
+    let removal = report.and_then(|(removed, report)| Ok(IndexRemoval { removed, kept: kept_entries(report, name)? }));
     {
         let mut state = shared.lock();
         state.building.remove(&key);

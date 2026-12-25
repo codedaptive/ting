@@ -7,6 +7,7 @@ use super::removal_refusal::removal_refusal;
 use super::remove_index_entries::remove_index_entries;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
+use super::ting_store_absent::ting_store_absent;
 use super::REBUILD_IN_PROGRESS_MESSAGE;
 use crate::folder::{read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
 use crate::seed::unreadable_store_in;
@@ -21,12 +22,15 @@ pub(super) fn remove_under_locks(
     root: &Path,
     key: &HoldKey,
     index_dir: &Path,
-) -> Result<RemovalReport, WatchSyncError> {
+) -> Result<(bool, RemovalReport), WatchSyncError> {
     if let Some(path) = unreadable_store_in(index_dir) {
         return Err(WatchSyncError::Failed(format!(
             "could not read {} to tell whether it is Ting's index; uninit removed nothing",
             path.display()
         )));
+    }
+    if let Some(report) = ting_store_absent(index_dir) {
+        return Ok((false, report));
     }
     let gitignore = index_dir.join(GITIGNORE_FILENAME);
     let had_gitignore = std::fs::symlink_metadata(&gitignore).is_ok();
@@ -36,7 +40,7 @@ pub(super) fn remove_under_locks(
         Err(_) if !had_gitignore => remove_own_gitignore(&gitignore),
         _ => {}
     }
-    removal
+    removal.map(|report| (true, report))
 }
 
 fn remove_locked(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<RemovalReport, WatchSyncError> {

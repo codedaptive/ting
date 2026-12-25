@@ -1,28 +1,21 @@
 use std::collections::HashSet;
 use std::ffi::OsString;
-use std::fs;
 use std::io;
 use std::path::Path;
 
-use ::store::location::{is_foreign_store_file, sidecar_path, ting_entry_of, TingEntry, SQLITE_SIDE_SUFFIXES};
+use ::store::location::{is_ting_store_file, sidecar_path, SQLITE_SIDE_SUFFIXES};
+
+use super::store_files_in::store_files_in;
 
 pub(super) fn foreign_store_names(folder: &Path) -> io::Result<HashSet<OsString>> {
     let mut names = HashSet::new();
-    for entry in fs::read_dir(folder)? {
-        let entry = entry?;
-        let name = entry.file_name();
-        if ting_entry_of(&name) != Some(TingEntry::Store) {
+    for path in store_files_in(folder)? {
+        if is_ting_store_file(&path) {
             continue;
         }
-        let found = entry.metadata()?;
-        if !found.is_file() || found.len() == 0 {
-            continue;
-        }
-        let path = entry.path();
-        if is_foreign_store_file(&path, true) || fs::File::open(&path).is_err() {
-            names.extend(SQLITE_SIDE_SUFFIXES.iter().map(|side| sidecar_path(Path::new(&name), side).into_os_string()));
-            names.insert(name);
-        }
+        let Some(name) = path.file_name() else { continue };
+        names.extend(SQLITE_SIDE_SUFFIXES.iter().map(|side| sidecar_path(Path::new(name), side).into_os_string()));
+        names.insert(name.to_os_string());
     }
     Ok(names)
 }

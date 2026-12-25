@@ -215,14 +215,12 @@ mod integration {
         use std::fs::{self, OpenOptions};
         use std::os::windows::fs::OpenOptionsExt;
         use super::super::builder_test_support::idle_shared;
-        let root = ::repo_state::git::temp_dir("uninit-open-file");
+        let root = super::super::builder_test_support::indexed_repo("uninit-open-file");
         let db = database_path(&root);
         let folder = db.parent().unwrap();
-        fs::create_dir_all(folder).unwrap();
-        for name in ["ccting.db", "ccting.db-wal", "ccting-search.db", "db.key"] {
+        for name in ["ccting-search.db", "db.key"] {
             fs::write(folder.join(name), "data").unwrap();
         }
-        fs::write(&db, "").unwrap();
         let file = OpenOptions::new().read(true).share_mode(1 | 2).open(&db).unwrap();
         let (shared, _) = idle_shared("uninit-open-file");
         let result = remove_index_root(&shared, &root.to_string_lossy(), None);
