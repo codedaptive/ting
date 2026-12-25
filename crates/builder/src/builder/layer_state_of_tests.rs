@@ -22,6 +22,21 @@ mod integration {
     use super::*;
 
     #[test]
+    fn a_cancelled_running_open_of_an_owed_own_layer_is_queued_not_running() {
+        let (shared, _) = idle_shared("layer-cancelled-open");
+        let root = layered_repo("layer-cancelled-root");
+        let key = HoldKey::of(&root, None);
+        {
+            let mut state = shared.lock();
+            state.layer_builds_owed.insert(key.clone());
+            let id = state.queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
+            state.queue.lease_next().unwrap();
+            state.cancellations.insert(id, std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)));
+        }
+        assert_eq!(layer_state_of(&shared, &key.root, None), Ok(Some(LayerState::Queued)));
+    }
+
+    #[test]
     fn layer_state_prioritizes_open_work_and_preserves_failures() {
         let (shared, _recorded) = idle_shared("layer-state");
         let plain = HoldKey::of(&repo("layer-state-plain"), None).root;

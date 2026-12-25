@@ -18,7 +18,7 @@ use crate::registry::own_layer_folder;
 use ::shared::git::default_vcs;
 use crate::{QueuedJob, Runner};
 
-fn overlay_stop<'a>(job: &QueuedJob, stopped: Option<&'a str>) -> Option<&'a str> {
+fn own_layer_stop<'a>(job: &QueuedJob, stopped: Option<&'a str>) -> Option<&'a str> {
     stopped.filter(|_| own_layer_folder(&default_vcs(), Path::new(&job.root)))
 }
 
@@ -84,7 +84,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             outcome.as_ref().err().map(|error| error.message().to_string())
         };
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
-        let stop = overlay_stop(&job, stopped.as_deref());
+        let stop = own_layer_stop(&job, stopped.as_deref());
         state = shared.lock();
         let mut notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
         notes.extend(stop.and_then(|text| record_deadline_failure(&mut state, &job, text)));

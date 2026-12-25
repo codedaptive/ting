@@ -4,19 +4,15 @@ use crate::JobKind;
 
 mod integration {
     use super::*;
-    use super::super::builder_test_support::{indexed_repo, repo, service_with};
+    use super::super::builder_test_support::{layered_repo, service_with};
     use super::super::hold::Hold;
     use super::super::hold_key::HoldKey;
     use super::super::hold_phase::HoldPhase;
     use super::super::layer_state_of::layer_state_of;
     use super::super::service_shared::ServiceShared;
     use super::super::service_state::ServiceState;
-    use crate::registry::{register_project, ProjectKind, RegisterOptions};
     use crate::LayerState;
     use super::super::poll_deadlines::poll_deadlines;
-    use ::store::location::database_path;
-    use ::store::schema::INDEXED_AT_COMMIT_KEY;
-    use ::store::Store;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{mpsc, Arc, OnceLock, Weak};
     use std::time::{Duration, Instant};
@@ -46,8 +42,7 @@ mod integration {
                 "cold-build job stopped at its deadline of 50 ms (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work",
             ),
         ] {
-            let root = repo("deadline-layer-root");
-            let base = indexed_repo("deadline-layer-base");
+            let root = layered_repo("deadline-layer-root");
             let (release, released) = mpsc::channel::<()>();
             let released = std::sync::Mutex::new(released);
             let (service, _) = service_with("deadline-layer", |options| {
@@ -68,12 +63,6 @@ mod integration {
                 threads.remove(at)
             };
             layers.join().unwrap();
-            let opts = RegisterOptions {
-                kind: Some(ProjectKind::Overlay),
-                base: Some(base.to_string_lossy().into_owned()),
-                ..Default::default()
-            };
-            register_project(&service.shared.options.state_dir, &root, &opts).unwrap();
             let key = HoldKey::of(&root, None);
             let id = {
                 let mut state = service.shared.lock();
@@ -100,12 +89,10 @@ mod integration {
     }
 
     #[test]
-    fn an_overlay_open_stopped_inside_its_own_work_installs_nothing_and_shows_the_stop_as_the_layers_failure() {
+    fn an_own_layer_open_stopped_inside_its_own_work_installs_nothing_and_shows_the_stop_as_the_layers_failure() {
         let stop = "open job stopped at its deadline of 10 minutes (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
         for (case, flagged) in [("stop and flag", true), ("stop after the flag check", false)] {
-            let root = repo("open-stop-root");
-            let base = indexed_repo("open-stop-base");
-            Store::open_writer(&database_path(&base)).unwrap().set_metadata(INDEXED_AT_COMMIT_KEY, "c1", 1).unwrap();
+            let root = layered_repo("open-stop-root");
             let reach: Arc<OnceLock<Weak<ServiceShared>>> = Arc::new(OnceLock::new());
             let hook = reach.clone();
             let fired = AtomicBool::new(false);
@@ -142,12 +129,6 @@ mod integration {
                 threads.remove(at)
             };
             layers.join().unwrap();
-            let opts = RegisterOptions {
-                kind: Some(ProjectKind::Overlay),
-                base: Some(base.to_string_lossy().into_owned()),
-                ..Default::default()
-            };
-            register_project(&service.shared.options.state_dir, &root, &opts).unwrap();
             let key = HoldKey::of(&root, None);
             {
                 let mut state = service.shared.lock();
