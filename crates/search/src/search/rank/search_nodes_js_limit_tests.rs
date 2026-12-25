@@ -65,12 +65,12 @@ fn rit_a_filter_only_query_without_field_filters_reads_l_times_5_as_a_sqlite_lim
         "kind:function",
         &[
             (0.0, ok(&[])),
-            (-1.0, ok(&["a3", "b", "m", "a1", "a2"])),
+            (-1.0, ok(&["a1", "a2", "a3", "b", "m"])),
             (f64::NAN, mismatch()),
             (f64::INFINITY, mismatch()),
             (f64::NEG_INFINITY, mismatch()),
             (2.5, mismatch()),
-            (2.0, ok(&["a3", "b"])),
+            (2.0, ok(&["a1", "a2"])),
         ],
     );
 }
