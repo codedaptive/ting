@@ -44,6 +44,7 @@ mod daemon_start_hello;
 mod fake_tool;
 mod first_call_cold_start;
 mod fixture;
+mod housekeeping_own_generation;
 mod http_fixture;
 mod http_server;
 mod local_ipc_round_trip;
