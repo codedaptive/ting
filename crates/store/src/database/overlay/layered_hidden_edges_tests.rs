@@ -8,24 +8,24 @@ mod integration {
     use crate::{CountReads, LayeredStore, StoreBatch};
 
     #[test]
-    fn zit_counts_include_an_edge_into_an_absent_target() {
+    fn zit_counts_include_an_edge_onto_a_pair_and_an_edge_into_an_absent_target() {
         use crate::database::test_store::{file, node};
         use crate::{EdgeReads, FileWrites};
 
         let (dir, base) = writer("hidden-edges-absent-target");
-        let value = edge("source", "old", EdgeKind::Calls, Some(1));
+        let absent = edge("source", "ghost", EdgeKind::Calls, Some(2));
         base.write_batch(&StoreBatch {
             nodes: &[node("source", "source", "b.ts", 1), node("old", "target", "a.ts", 1)],
             files: &[file("a.ts", "old"), file("b.ts", "b")],
-            edges: &[value.clone()], ..Default::default()
+            edges: &[edge("source", "old", EdgeKind::Calls, Some(1)), absent.clone()], ..Default::default()
         }).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         FileWrites::replace_file_rows(&layer, &["a.ts"], &StoreBatch {
             nodes: &[node("new", "target", "a.ts", 2)], files: &[file("a.ts", "new")], ..Default::default()
         }).unwrap();
-        assert_eq!(layer.edges_of_kind(&[]).unwrap(), [value]);
-        assert_eq!(layer.counts().unwrap().edges, 1);
-        assert_eq!(layer.edge_kind_counts().unwrap().iter().map(|(_, count)| count).sum::<usize>(), 1);
+        assert_eq!(layer.edges_of_kind(&[]).unwrap(), [edge("source", "new", EdgeKind::Calls, Some(1)), absent]);
+        assert_eq!(layer.counts().unwrap().edges, 2);
+        assert_eq!(layer.edge_kind_counts().unwrap().iter().map(|(_, count)| count).sum::<usize>(), 2);
     }
 
     #[test]
