@@ -1,0 +1,68 @@
+// codechi:test zut
+use std::ffi::OsStr;
+
+use super::{ting_entry_of, TingEntry};
+
+#[test]
+fn ting_entry_of_cases() {
+    for (name, expected) in [
+        ("writer.pid", Some(TingEntry::Lock)),
+        ("rebuild.pid", Some(TingEntry::Lock)),
+        ("db.key", Some(TingEntry::Key)),
+        ("errors.log", Some(TingEntry::File)),
+        ("errors.log-wal", None),
+        (".gitignore", Some(TingEntry::Gitignore)),
+        ("ccting.db", Some(TingEntry::Store)),
+        ("ccting.db-wal", Some(TingEntry::StoreSide)),
+        ("ccting.db-shm", Some(TingEntry::StoreSide)),
+        ("ccting.db-journal", Some(TingEntry::StoreSide)),
+        ("ccting-search.db", Some(TingEntry::File)),
+        ("ccting-search-delta.db", Some(TingEntry::File)),
+        ("ccting-search-base-4.db", Some(TingEntry::File)),
+        ("ccting-search-base-4.db-wal", Some(TingEntry::File)),
+        ("ccting-search-base-4.db.tmp", Some(TingEntry::File)),
+        ("ccting-search-base-4.db.tmp-wal", Some(TingEntry::File)),
+        ("ccting-search-base-4.db.shard", Some(TingEntry::File)),
+        ("ccting-search.db.tables.shard", Some(TingEntry::File)),
+        ("ccting.db.cold.shard", Some(TingEntry::File)),
+        ("ccting.db.cold.shard-wal", Some(TingEntry::File)),
+        ("ccting.db.seed-123-ab12cd34.tmp", Some(TingEntry::File)),
+        ("ccting.db.seed-123-ab12cd34.tmp-journal", Some(TingEntry::File)),
+        ("ccting.db.seed-123-ab12cd34.tmp-search.db", Some(TingEntry::File)),
+        ("ccting.db.seed-123-ab12cd34.tmp-search-delta.db", Some(TingEntry::File)),
+        ("ccting.db.seed-123-ab12cd34.tmp-search-base-3.db", Some(TingEntry::File)),
+        ("writer.pid.takeover", Some(TingEntry::File)),
+        ("rebuild.pid.takeover", Some(TingEntry::File)),
+        ("writer.pid.123.1735000000000000000.0.tmp", Some(TingEntry::File)),
+        ("rebuild.pid.9.5.2.tmp", Some(TingEntry::File)),
+        ("writer.pid.takeover.123.1735000000000000000.0.tmp", Some(TingEntry::File)),
+        ("rebuild.pid.takeover.9.5.2.tmp", Some(TingEntry::File)),
+        ("rebuild", Some(TingEntry::ScratchFolder)),
+        ("ccting-own-3.db", None),
+        ("notes.txt", None),
+        ("ccting.db.bak", None),
+        ("Ccting.db", None),
+        ("codegraph.db", None),
+        ("ccting.search.db", None),
+        ("ccting-search-base-.db", None),
+        ("ccting-search-base-1x.db", None),
+        ("ccting-search-base-04.db", None),
+        ("ccting.db-wal-shm", None),
+        ("ccting.db.seed-x-ab.tmp", None),
+        ("ccting.db.seed-01-ab.tmp", None),
+        ("ccting.db.seed-1-.tmp", None),
+        ("ccting.db.seed-1-XY.tmp", None),
+        ("ccting.db.seed-1-ab.tmp-searchdb", None),
+        ("rebuild.pid.old", None),
+        ("writer.pid-wal", None),
+        ("writer.pid.takeover-wal", None),
+        ("writer.pid.x.1.2.tmp", None),
+        ("writer.pid.1.2.tmp", None),
+        ("writer.pid.01.2.3.tmp", None),
+        ("writer.pid.takeover.1.2.tmp", None),
+        ("notes.txt.takeover", None),
+        ("ccting.db.takeover", None),
+    ] {
+        assert_eq!(ting_entry_of(OsStr::new(name)), expected, "{name}");
+    }
+}

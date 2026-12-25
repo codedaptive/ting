@@ -24,6 +24,8 @@ pub mod location;
 pub mod reference_tail;
 pub mod row;
 pub mod schema;
+#[cfg(any(test, feature = "test-support"))]
+pub mod test_seams;
 mod sqlite_memstatus_off;
 pub mod wsl;
 pub use sqlite_memstatus_off::sqlite_memstatus_off;
