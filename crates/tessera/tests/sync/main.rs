@@ -153,6 +153,7 @@ mod zit_builder_process_takeover;
 mod zit_cold_reservation_released;
 mod zit_layers_of_one_repo_run_together;
 mod zit_overlay_status;
+mod zit_own_layer_chain;
 mod zit_register_no_wait;
 mod zit_joined_read_own_deadline;
 mod zit_lineage_ceiling;
