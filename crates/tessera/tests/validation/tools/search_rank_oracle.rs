@@ -1,8 +1,7 @@
 // codechi:test rit
 //! The candidate sources of `search_nodes` against SQLite itself: the oracle's seeded random corpus written to a real
-//! index and sidecar, and to a real FTS5 table in the same row order (`OracleTable`); for every query, the fork's
-//! FTS query (`ORDER BY bm25 LIMIT max(limit * 5, 100) OFFSET`) and its LIKE query must give the same ids in the same
-//! order as `fts_candidates` and `like_candidates`, and the same scores (FTS within 1e-9).
+
+use std::collections::HashMap;
 
 use ::shared::Node;
 use ::shared::NodeKind;
@@ -39,7 +38,7 @@ fn as_node(i: usize, row: &OracleRow) -> Node {
 }
 
 /// The corpus as an index with a sidecar, the same rows in an FTS5 table, and the queries.
-fn setup(label: &str) -> (SearchIndex, OracleTable, Vec<String>) {
+fn setup(label: &str) -> (SearchIndex, OracleTable, Vec<String>, Vec<Node>) {
     let rows = random_rows(0x5EED_F75, 400);
     let nodes: Vec<Node> = rows
         .iter()
@@ -65,14 +64,29 @@ fn setup(label: &str) -> (SearchIndex, OracleTable, Vec<String>) {
         .map(|q| q.to_string())
         .chain(random_queries(0x0AC1E, &rows, 100))
         .collect();
-    (index, OracleTable::new(&rows), queries)
+    (index, OracleTable::new(&rows), queries, nodes)
+}
+
+fn answer_key(node: &Node) -> impl Ord + '_ {
+    (
+        &node.file_path,
+        node.start_line,
+        &node.name,
+        node.kind,
+        &node.qualified_name,
+        node.start_column,
+        node.end_line,
+        node.end_column,
+        node.language,
+    )
 }
 
 #[test]
 fn rit_fts_candidates_are_fts5s_rows_in_its_order_with_its_scores() {
     // 136 queries at two pages each, and every run reads its candidates from the store and tokenizes their five
     // columns again, as `fts_candidates` must for exact bm25.
-    let (mut index, table, queries) = setup("oracle-fts");
+    let (mut index, table, queries, nodes) = setup("oracle-fts");
+    let nodes_by_id: HashMap<&str, &Node> = nodes.iter().map(|node| (node.id.as_str(), node)).collect();
     let version = table.sqlite_version();
     let (mut compared, mut rows, mut ties) = (0, 0, 0);
     for query in &queries {
@@ -99,9 +113,13 @@ fn rit_fts_candidates_are_fts5s_rows_in_its_order_with_its_scores() {
                 .map(|t| format!("\"{t}\"*"))
                 .collect::<Vec<_>>()
                 .join(" OR ");
-            let theirs = table
-                .fork_fts(&expr, (limit * 5).max(100), offset)
+            let mut theirs = table
+                .fork_fts(&expr, 10_000, 0)
                 .unwrap_or_else(|e| panic!("FTS5 (sqlite3 {version}) rejected {expr:?}: {e}"));
+            for tied in theirs.chunk_by_mut(|a, b| a.1.to_bits() == b.1.to_bits()) {
+                tied.sort_by(|a, b| answer_key(nodes_by_id[a.0.as_str()]).cmp(&answer_key(nodes_by_id[b.0.as_str()])));
+            }
+            let theirs: Vec<_> = theirs.into_iter().skip(offset).take((limit * 5).max(100)).collect();
             let ids = |rows: &[(String, f64)]| rows.iter().map(|r| r.0.clone()).collect::<Vec<_>>();
             let ours: Vec<(String, f64)> = ours.into_iter().map(|c| (c.id, c.score)).collect();
             assert_eq!(
@@ -130,14 +148,24 @@ fn rit_fts_candidates_are_fts5s_rows_in_its_order_with_its_scores() {
 
 #[test]
 fn like_candidates_are_sqlites_like_rows_in_its_order() {
-    let (index, table, mut queries) = setup("oracle-like");
+    let (index, table, mut queries, nodes) = setup("oracle-like");
+    let nodes_by_id: HashMap<&str, &Node> = nodes.iter().map(|node| (node.id.as_str(), node)).collect();
     let version = table.sqlite_version();
     queries.extend(["a_b", "50%", "get", "USER", "é", "ab", "_", "%x", "Ab"].map(String::from));
     let (mut compared, mut rows) = (0, 0);
     for query in queries.iter().filter(|q| q.encode_utf16().count() >= 2) {
-        let ours = like_candidates(&index.catalog, query, &CandidateFilters::default(), 20, 3);
+        let ours = like_candidates(&index.catalog, query, &CandidateFilters::default(), 20, 3, &|ids| {
+            index.store.nodes_by_ids(ids).map_err(|err| err.to_string())
+        }).unwrap();
         let ours: Vec<(String, f64)> = ours.into_iter().map(|c| (c.id, c.score)).collect();
-        let theirs = table.fork_like(query, 20, 3);
+        let mut theirs = table.fork_like(query, 10_000, 0);
+        for tied in theirs.chunk_by_mut(|a, b| {
+            a.1.to_bits() == b.1.to_bits()
+                && nodes_by_id[a.0.as_str()].name.chars().count() == nodes_by_id[b.0.as_str()].name.chars().count()
+        }) {
+            tied.sort_by(|a, b| answer_key(nodes_by_id[a.0.as_str()]).cmp(&answer_key(nodes_by_id[b.0.as_str()])));
+        }
+        let theirs: Vec<_> = theirs.into_iter().skip(3).take(20).collect();
         assert_eq!(ours, theirs, "{query:?} (sqlite3 {version})");
         compared += 1;
         rows += theirs.len();

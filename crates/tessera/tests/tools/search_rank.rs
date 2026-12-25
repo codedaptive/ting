@@ -368,7 +368,9 @@ fn rit_exact_names_fold_ascii_case_only() {
             id: "seed".into(),
             score: 1.0,
         }];
-        exact_name_supplement(catalog, query, &CandidateFilters::default(), &mut results);
+        exact_name_supplement(catalog, query, &CandidateFilters::default(), &mut results, &|ids| {
+            index.store.nodes_by_ids(ids).map_err(|err| err.to_string())
+        }).unwrap();
         results
             .into_iter()
             .skip(1)
