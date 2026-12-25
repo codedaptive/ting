@@ -18,12 +18,12 @@ where
     prepare_folder(&beside, &beside_db).map_err(&fail)?;
     let outcome = build(&beside_db).and_then(|result| install(db, &beside, &beside_db).map(|()| result).map_err(fail));
     let _ = remove_file(&beside_db);
-    let _ = clear_rebuild_folder(&beside);
+    let _ = clear_rebuild_folder(&beside, false);
     outcome
 }
 
 fn prepare_folder(beside: &Path, beside_db: &Path) -> io::Result<()> {
-    clear_rebuild_folder(beside)?;
+    clear_rebuild_folder(beside, false)?;
     let created = fs::create_dir_all(beside);
     match fs::symlink_metadata(beside) {
         Ok(found) if !found.is_dir() => {
