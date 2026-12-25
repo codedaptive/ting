@@ -64,8 +64,7 @@ fn zit_uninit_target_of_classifies_the_database() {
             std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();
             if std::fs::File::open(&db).is_ok() {
                 std::fs::set_permissions(&db, original).unwrap();
-                eprintln!("{case}: skipped because the file remains readable");
-                continue;
+                panic!("{case}: the file stays readable at mode 000, so the row cannot prove Unknown");
             }
             let actual = uninit_target_of(&db);
             std::fs::set_permissions(&db, original).unwrap();

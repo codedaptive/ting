@@ -9,6 +9,20 @@ use ::store::location::DEFAULT_INDEX_DIR;
 use std::io::Cursor;
 
 #[test]
+fn zut_wire_token_names_each_kept_reason_as_the_builder_sends_it() {
+    use ::builder::KeptIndexReason;
+    for (reason, token) in [
+        (KeptIndexReason::Foreign, "foreign"),
+        (KeptIndexReason::EditedGitignore, "editedGitignore"),
+        (KeptIndexReason::Link, "link"),
+        (KeptIndexReason::Lock, "lock"),
+        (KeptIndexReason::KeyHeld, "keyHeld"),
+    ] {
+        assert_eq!(super::run_uninit::wire_token(&reason), token, "{reason:?}");
+    }
+}
+
+#[test]
 fn rit_ansi_uninitialized_warning_colors_only_the_glyph() {
     let tmp = TempDir::new("cli-uninit-ansi");
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
@@ -72,8 +86,7 @@ mod integration {
                 std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();
                 if std::fs::File::open(&db).is_ok() {
                     std::fs::set_permissions(&db, permissions).unwrap();
-                    eprintln!("{case}: skipped because the file remains readable");
-                    continue;
+                    panic!("{case}: the file stays readable at mode 000, so the row cannot prove Unknown");
                 }
                 Some(permissions)
             } else {

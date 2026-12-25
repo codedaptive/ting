@@ -79,7 +79,7 @@ fn write_kept(path: impl Display, reason: &str, g: &Glyphs, out: &mut dyn Write)
     writeln!(out, "{} Kept {path} ({reason})", c.paint(c.blue, g.info))
 }
 
-fn wire_token(reason: &KeptIndexReason) -> &'static str {
+pub(super) fn wire_token(reason: &KeptIndexReason) -> &'static str {
     match reason {
         KeptIndexReason::Foreign => "foreign",
         KeptIndexReason::EditedGitignore => "editedGitignore",
