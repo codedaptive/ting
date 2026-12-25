@@ -11,10 +11,11 @@ use ::extract::extract_file;
 use ::source_files::is_source_file;
 use ::source_files::load_extension_overrides;
 use ::source_files::load_scan_config;
+use ::source_files::test_support::{config_path, set_mtime, write_config};
 use ::shared::Language;
 
 use crate::discovery_support::{scan, temp_tree, write};
-use crate::project_config_support::{config_path, has, language_map, set_mtime, write_config, write_json};
+use crate::project_config_support::{has, language_map, write_json};
 
 const WIDGET: &str = "export function widgetHandler(x: number): number { return x + 1; }\n";
 

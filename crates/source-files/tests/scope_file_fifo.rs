@@ -5,15 +5,12 @@ use std::fs;
 use std::os::unix::fs::symlink;
 
 use shared::test_repo::TempDir;
+use shared::test_support::make_fifo;
 use shared::FileSource;
 use source_files::{
     load_scan_config, scan_directory_with_options, DiskFileSource, ScanConfig,
     MAX_SOURCE_FILE_SIZE_BYTES,
 };
-
-#[path = "../src/test_support/make_fifo.rs"]
-mod make_fifo;
-use make_fifo::make_fifo;
 
 #[test]
 fn disk_read_file_reads_regular_files_and_refuses_other_paths() {

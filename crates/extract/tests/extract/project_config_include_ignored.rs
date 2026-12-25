@@ -10,9 +10,10 @@ use serde_json::{json, Value};
 use ::source_files::add_include_ignored_patterns;
 use ::source_files::load_extension_overrides;
 use ::source_files::load_include_ignored_patterns;
+use ::source_files::test_support::{cache_lock, config_path, set_mtime, strings, write_config};
 
 use crate::discovery_support::temp_tree;
-use crate::project_config_support::{cache_lock, config_path, read_config, set_mtime, strings, write_config, write_json};
+use crate::project_config_support::{read_config, write_json};
 
 #[test]
 fn the_includeignored_loader_is_empty_without_a_config() {

@@ -13,9 +13,10 @@ use ::source_files::load_extension_overrides;
 use ::source_files::load_include_ignored_patterns;
 use ::source_files::load_include_patterns;
 use ::source_files::load_scan_config;
+use ::source_files::test_support::{config_path, set_mtime, strings, write_config};
 
 use crate::discovery_support::{git, make_repo, scan, temp_tree, write};
-use crate::project_config_support::{config_path, has, set_mtime, strings, under, write_config, write_json};
+use crate::project_config_support::{has, under, write_json};
 
 #[test]
 fn the_include_loader_is_empty_without_a_config() {

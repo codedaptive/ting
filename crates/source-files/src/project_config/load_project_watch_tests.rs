@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::project_config_test_support::{write_config, TempRoot};
+use super::project_config_test_support::{write_config, TempDir};
 use crate::{load_project_watch, ProjectWatch};
 
 #[test]
@@ -9,7 +9,7 @@ fn watch_setting_comes_from_disk() {
         (None, ProjectWatch::Absent),
         (Some(r#"{"watch":"filesystem"}"#), ProjectWatch::Filesystem),
     ] {
-        let dir = TempRoot::new("watch");
+        let dir = TempDir::new("watch");
         if let Some(text) = text {
             write_config(&dir.path, text);
         }

@@ -3,14 +3,14 @@ use std::fs;
 
 use super::load_parsed_config::load_parsed_config;
 use super::parsed_config::ParsedConfig;
-use super::project_config_test_support::{cache_lock, config_path, mtime, set_mtime, strings, write_config, TempRoot};
+use super::project_config_test_support::{cache_lock, config_path, mtime, set_mtime, strings, write_config, TempDir};
 use crate::clear_project_config_cache;
 
 #[test]
 #[ignore = "real temp dir"]
 fn an_invalid_snapshot_is_cached_at_equal_mtime_and_size_until_cleared() {
     let _guard = cache_lock();
-    let dir = TempRoot::new("parsed-invalid-cache");
+    let dir = TempDir::new("parsed-invalid-cache");
     let valid = r#"{"include":["x/"],"deprioritize":["d/"]}"#;
     write_config(&dir.path, &format!("{:<width$}", "bad", width = valid.len()));
     let pinned = mtime(&config_path(&dir.path));
@@ -27,7 +27,7 @@ fn an_invalid_snapshot_is_cached_at_equal_mtime_and_size_until_cleared() {
 #[ignore = "real temp dir"]
 fn a_size_change_at_the_same_mtime_reloads_the_config() {
     let _guard = cache_lock();
-    let dir = TempRoot::new("parsed-size-change");
+    let dir = TempDir::new("parsed-size-change");
     write_config(&dir.path, r#"{"include":["a/"]}"#);
     let pinned = mtime(&config_path(&dir.path));
     assert_eq!(load_parsed_config(&dir.path).include, strings(&["a/"]));
@@ -40,7 +40,7 @@ fn a_size_change_at_the_same_mtime_reloads_the_config() {
 #[ignore = "real temp dir"]
 fn a_failed_stat_removes_the_stale_entry_even_if_recreated_at_the_same_time() {
     let _guard = cache_lock();
-    let dir = TempRoot::new("parsed-stat-failure");
+    let dir = TempDir::new("parsed-stat-failure");
     write_config(&dir.path, r#"{"include":["a/"]}"#);
     let pinned = mtime(&config_path(&dir.path));
     assert_eq!(load_parsed_config(&dir.path).include, strings(&["a/"]));

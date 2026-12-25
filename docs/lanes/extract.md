@@ -408,6 +408,8 @@ fork (`docs/MISSION-tessera-2026-10-30.md:46`, Languages).
 
 The golden writers in `crates/extract/tests/extract` are `#[ignore]`d; they rewrite `crates/extract/tests/extract/golden` when run by name.
 
+Test helpers have one home. `source_files::test_support` holds `cache_lock`, `config_path`, `write_config`, `strings`, `mtime`, `set_mtime`, `call_with_fifo_bound`, `NamesRuleFile` and `NoRepository`; the source-files integration targets include it by `#[path]`. `TempDir` and `make_fifo` come from `shared::test_support`.
+
 ## Doc drift
 
 `docs/SPEC-ting-server.md` does not cover extraction and there is no INTERFACE document for it, so

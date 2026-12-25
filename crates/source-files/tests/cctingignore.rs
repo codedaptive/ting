@@ -3,6 +3,8 @@ use std::fs;
 use std::path::Path;
 
 use shared::test_repo::{git, TempDir};
+#[cfg(unix)]
+use shared::test_support::make_fifo;
 use source_files::{
     build_default_ignore_with, scan_directory_with_options, would_index, DiskFileSource, IndexAnswer, ScanConfig,
     ScanSkipStats,
@@ -14,8 +16,10 @@ mod names_rule_file;
 use names_rule_file::NamesRuleFile;
 
 #[cfg(unix)]
-#[path = "../src/test_support/make_fifo.rs"]
-mod make_fifo;
+#[path = "../src/test_support/call_with_fifo_bound.rs"]
+mod call_with_fifo_bound;
+#[cfg(unix)]
+use call_with_fifo_bound::call_with_fifo_bound;
 
 fn write(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);
@@ -118,9 +122,11 @@ fn what_cctingignore_drops_is_counted_as_ignored() {
 #[test]
 fn a_fifo_at_cctingignore_gives_no_rules_and_the_scan_returns() {
     let tree = TempDir::new("cctingignore-fifo");
-    make_fifo::make_fifo(&tree.path.join(".cctingignore"));
+    let fifo = tree.path.join(".cctingignore");
+    make_fifo(&fifo);
     write(&tree.path, "keep.rs", "fn keep() {}\n");
-    check("fifo", &tree.path, &[("keep.rs", Indexed)]);
+    let root = tree.path.clone();
+    call_with_fifo_bound(&fifo, move || check("fifo", &root, &[("keep.rs", Indexed)]));
 }
 
 #[test]

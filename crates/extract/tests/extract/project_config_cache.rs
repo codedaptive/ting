@@ -12,13 +12,12 @@ use ::source_files::clear_project_config_cache;
 use ::source_files::load_extension_overrides;
 use ::source_files::load_include_patterns;
 use ::source_files::load_scan_config;
+use ::source_files::test_support::{cache_lock, config_path, mtime, set_mtime, strings, write_config};
 use ::source_files::ScanConfig;
 use ::shared::Language;
 
 use crate::discovery_support::temp_tree;
-use crate::project_config_support::{
-    cache_lock, config_path, language_map, mtime, set_mtime, strings, write_config, write_json,
-};
+use crate::project_config_support::{language_map, write_json};
 
 #[test]
 fn a_rewrite_at_a_new_mtime_is_read_again_for_every_field() {
