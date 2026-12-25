@@ -11,7 +11,7 @@ use persistence_kit::{
     BackendConfiguration, EstateConfiguration, InstallKeyBackup, RowKey, SqliteStorage, Storage,
 };
 use rusqlite::OpenFlags;
-use store::identity::{graph_identity, GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs};
+use store::identity::{IdentityRecord, OwnGeneration, OwnGenerationInputs};
 use store::registry::{OwnLayerKey, Registry};
 use store::{LayeredStore, Store, StoreBatch, StoreError};
 
@@ -49,28 +49,18 @@ fn restored_key_cleanup() {
             assert!(!path.parent().unwrap().join("db.key").exists());
             return;
         }
-        if label == "sealed-reader" {
+        if label == "readonly-reader" {
             use std::os::unix::fs::PermissionsExt;
 
-            let fields = GraphIdentityFields {
-                store_format: store::schema::STORE_SCHEMA_VERSION,
-                extraction_version: 28,
-                repository: "repo".into(),
-                commit: "commit".into(),
-                scope_digest: "scope".into(),
-                parent: None,
-                outside_inputs_digest: "outside".into(),
-            };
-            let identity = graph_identity(&fields);
-            let sealed = path.parent().unwrap().join(format!("{identity}.db"));
-            let store = Store::open_writer(path).unwrap();
-            store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields), 1).unwrap();
-            store.seal_graph_file(&sealed).unwrap();
-            assert_eq!(fs::metadata(&sealed).unwrap().permissions().mode() & 0o777, 0o444);
-            let reader = Store::open_graph_reader(path.parent().unwrap().parent().unwrap(), &identity).unwrap();
+            drop(Store::open_writer(path).unwrap());
+            assert_ne!(&fs::read(path).unwrap()[..16], b"SQLite format 3\0");
+            fs::set_permissions(path, fs::Permissions::from_mode(0o444)).unwrap();
+            assert_eq!(fs::metadata(path).unwrap().permissions().mode() & 0o777, 0o444);
+            let reader = Store::open_reader(path).unwrap();
             assert_eq!(reader.schema_version().unwrap(), store::schema::STORE_SCHEMA_VERSION);
-            assert!(reader.recorded_identity().unwrap().is_some());
             assert!(path.parent().unwrap().join("db.key").is_file());
+            drop(reader);
+            fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
             return;
         }
         if label == "layered-unreadable" {
@@ -116,13 +106,13 @@ fn restored_key_cleanup() {
         return;
     }
 
-    for label in ["unreadable-key", "busy", "version", "layered-unreadable", "snapshot-unreadable", "keyless-reader", "sealed-reader", "keyless-generation"] {
+    for label in ["unreadable-key", "busy", "version", "layered-unreadable", "snapshot-unreadable", "keyless-reader", "readonly-reader", "keyless-generation"] {
         let dir = TempDir::new(label);
         let home = dir.join("home");
         let root = dir.join("work");
         let index = match label {
             "keyless-generation" => dir.join("folder/.ccting"),
-            "sealed-reader" => dir.join("state/graphs"),
+            "readonly-reader" => dir.join("state/graphs"),
             _ => dir.join("index"),
         };
         let path = index.join(if label == "keyless-generation" { "ccting-own-1.db" } else { "ccting.db" });
@@ -175,7 +165,7 @@ fn restored_key_cleanup() {
         } else {
             None
         };
-        if label != "sealed-reader" {
+        if label != "readonly-reader" {
             fs::remove_file(&key).unwrap();
         }
         run_child(label);
