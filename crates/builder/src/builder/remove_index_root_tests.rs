@@ -260,6 +260,8 @@ mod integration {
             "symlinked-folder",
             #[cfg(unix)]
             "held-linked-folder",
+            #[cfg(unix)]
+            "held-linked-untracked",
         ] {
             let result = std::panic::catch_unwind(|| {
                 let root = indexed_repo(&format!("uninit-{name}"));
@@ -302,6 +304,33 @@ mod integration {
                         assert_eq!(answer, Ok(crate::RemoveAnswer { removed: true, ..Default::default() }), "{name}");
                     }
                     #[cfg(unix)]
+                    "held-linked-untracked" => {
+                        let target = ::repo_state::git::temp_dir(&format!("uninit-{name}-target"));
+                        let index = index_dir_in(&root, None);
+                        std::fs::remove_dir(&*target).unwrap();
+                        std::fs::rename(&index, &*target).unwrap();
+                        std::os::unix::fs::symlink(&*target, &index).unwrap();
+                        let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
+                        assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{name}: {taken:?}");
+                        let store = Arc::new(Store::open_writer(&database_path(&root)).unwrap());
+                        let untracked = Arc::clone(&store);
+                        let mut hold = Hold::opening(1);
+                        hold.phase = HoldPhase::Held;
+                        hold.owner = true;
+                        hold.store = Some(store);
+                        shared.lock().holds.insert(key.clone(), hold);
+                        let answer = remove_index_root(&shared, &key_root, None);
+                        assert!(matches!(&answer, Err(WatchSyncError::LockUnavailable(m)) if m.contains("an unrecorded handle")),
+                            "{name}: {answer:?}");
+                        assert!(std::fs::symlink_metadata(&index).unwrap().file_type().is_symlink(), "{name}: link removed");
+                        assert_eq!(
+                            crate::folder::read_writer_lock_in(&root, None, WRITER_LOCK_FILE).map(|w| w.pid),
+                            Some(std::process::id()),
+                            "{name}: the target's writer lock was let go while a handle is open"
+                        );
+                        drop(untracked);
+                    }
+                    #[cfg(unix)]
                     "held-linked-folder" => {
                         let target = ::repo_state::git::temp_dir(&format!("uninit-{name}-target"));
                         let index = index_dir_in(&root, None);
@@ -323,7 +352,13 @@ mod integration {
                                     name != WRITER_LOCK_FILE && name != "ccting.db-wal" && name != "ccting.db-shm"
                                 })
                                 .map(|entry| {
-                                    let bytes = if entry.file_name() == "ccting.db" { Vec::new() } else { std::fs::read(entry.path()).unwrap() };
+                                    let bytes = if entry.file_name() == "ccting.db" {
+                                        assert!(entry.metadata().unwrap().len() > 0, "{name}: target store emptied");
+                                        assert!(Store::open_reader(&entry.path()).is_ok(), "{name}: target store no longer opens");
+                                        Vec::new()
+                                    } else {
+                                        std::fs::read(entry.path()).unwrap()
+                                    };
                                     (entry.file_name(), bytes)
                                 })
                                 .collect();
