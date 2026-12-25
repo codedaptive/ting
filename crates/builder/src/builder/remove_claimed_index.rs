@@ -44,12 +44,10 @@ pub(super) fn remove_claimed_index(
     found: Option<std::fs::FileType>,
 ) -> Result<TingRemoval, WatchSyncError> {
     let folder = key.folder.as_deref();
-    let real_folder = found.is_some_and(|kind| !kind.is_symlink());
-    let lock_folder = real_folder && !is_foreign_store_file(&database_path_in(root, data_folder));
-    if lock_folder {
-        take_writer_in(root, folder, UNINIT_MODE)?;
-    } else if real_folder {
+    let real_folder = found.is_some_and(|kind| kind.is_dir());
+    if real_folder {
         refuse_other_writer(root, folder)?;
+        take_writer_in(root, folder, UNINIT_MODE)?;
     }
     let was_held = {
         let state = shared.lock();
@@ -60,7 +58,11 @@ pub(super) fn remove_claimed_index(
     };
     let outcome = release_hold(shared, key, found.is_none());
     let refusal = open_index_refusal(&shared.lock(), key, root, Some(&outcome));
-    let rebuild = refusal.map_or_else(|| take_rebuild_left(root, folder, lock_folder), Err).inspect_err(|_| {
+    let lock_rebuild = || {
+        let ours = real_folder && !is_foreign_store_file(&database_path_in(root, data_folder));
+        take_rebuild_left(root, folder, ours)
+    };
+    let rebuild = refusal.map_or_else(lock_rebuild, Err).inspect_err(|_| {
         let mut state = shared.lock();
         if was_held && !state.stopping && !state.holds.contains_key(key) {
             state.layer_builds_owed.insert(key.clone());
