@@ -2,12 +2,14 @@ use std::path::Path;
 
 use super::admit_writer_sidecar::admit_writer_sidecar;
 use super::search_writer::SearchWriter;
+use ::store::location::search_index_file_path;
 
 impl SearchWriter {
-    pub fn open(search_path: &Path) -> Result<SearchWriter, String> {
-        admit_writer_sidecar(search_path)?;
+    pub fn open(db_path: &Path) -> Result<SearchWriter, String> {
+        let sidecar = search_index_file_path(db_path);
+        admit_writer_sidecar(&sidecar)?;
         Ok(SearchWriter {
-            sidecar: search_path.to_path_buf(),
+            sidecar,
             handles: None,
             batch: None,
             begin_meta: None,

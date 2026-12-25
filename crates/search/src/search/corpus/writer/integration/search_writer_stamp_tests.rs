@@ -3,7 +3,7 @@ use persistence_kit::Storage;
 
 use super::super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
-use ::store::location::{search_index_file_path, DATABASE_FILENAME};
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::format_one_sidecar;
 use crate::search::corpus::corpus_test_support::meta_of;
 use crate::search::corpus::corpus_test_support::node;
@@ -13,8 +13,7 @@ use crate::search::corpus::sidecar_storage::sidecar_storage;
 
 fn rebuilt(label: &str) -> (TempDir, SearchWriter) {
     let dir = TempDir::new(label);
-    let mut writer =
-        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
     (dir, writer)
 }
@@ -79,8 +78,7 @@ fn rit_a_rebuild_clears_the_stamp() {
 #[test]
 fn no_corpus_yet_or_a_revision_past_sqlites_integers_is_an_error_writing_nothing() {
     let dir = TempDir::new("stamp-refused");
-    let mut writer =
-        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     let err = writer.stamp(1).unwrap_err();
     assert!(err.contains("nothing to stamp"), "{err}");
     assert_eq!(meta_of(&writer.sidecar), None);
@@ -100,8 +98,7 @@ fn stamping_a_format_one_sidecar_migrates_it_and_records_the_stamp() {
     let dir = TempDir::new("stamp-format-one");
     let sidecar = dir.join("ccting-search.db");
     format_one_sidecar(&sidecar);
-    let mut writer =
-        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     let version = sidecar_storage(&sidecar, 1.0)
         .unwrap()
         .current_schema_version_for(SEARCH_KIT_ID)

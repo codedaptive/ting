@@ -37,7 +37,8 @@ pub trait SearchSink {
     fn remove_file(&mut self, path: &str) -> Result<(), String>;
     /// End the batch `begin` started.
     fn commit(&mut self) -> Result<(), String>;
-    fn discard(&mut self, search_path: &Path) -> Result<(), String>;
+    /// The index at `db_path` was deleted: delete the sidecar beside it.
+    fn discard(&mut self, db_path: &Path) -> Result<(), String>;
     /// Inside a batch: the sidecar now holds what the store held at `revision` (a store counter read after the
     /// store's commits), with no basis named: the marker is cleared. Kept when the batch commits. The default (a sink
     /// that keeps no stamp) does nothing.

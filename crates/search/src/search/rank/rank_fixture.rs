@@ -5,7 +5,7 @@ use ::shared::test_support::TempDir;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::store::location::{search_index_file_path, DATABASE_FILENAME};
+use ::store::location::DATABASE_FILENAME;
 use ::store::CatalogNode;
 use ::store::Store;
 use ::store::StoreBatch;
@@ -98,6 +98,8 @@ pub(super) struct RankIndex {
 }
 
 impl RankIndex {
+    /// Write `nodes` in list order (so their row order is the list's), one batch per run of nodes in one file;
+    /// rebuild the sidecar from them when `sidecar`, and open the readers.
     pub(super) fn new(label: &str, nodes: &[Node], sidecar: bool) -> RankIndex {
         let dir = TempDir::new(&format!("rank-{label}"));
         let path = dir.join(DATABASE_FILENAME);
@@ -107,12 +109,11 @@ impl RankIndex {
         }
         store.fill_search_counts().expect("fill search counts");
         store.close().expect("close the writer");
-        let mut writer =
-            SearchWriter::open(&search_index_file_path(&path)).expect("open the sidecar writer");
+        let mut writer = SearchWriter::open(&path).expect("open the sidecar writer");
         if sidecar {
             writer.rebuild(nodes).expect("rebuild the sidecar");
         }
-        let reader = SearchReader::open(&search_index_file_path(&path)).expect("open the sidecar");
+        let reader = SearchReader::open(&path).expect("open the sidecar");
         let store = Store::open_reader(&path).expect("open the reader");
         RankIndex {
             store,

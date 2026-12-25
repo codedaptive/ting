@@ -12,7 +12,7 @@ use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{Tool, ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
-use ::store::location::{database_path, search_index_file_path};
+use ::store::location::database_path;
 use ::store::Store;
 use ::tool_blast::handlers::blast::{blast_definition, handle_blast, BlastTool};
 use ::tool_support::project::{open_indexed_project, IndexedProject};
@@ -125,10 +125,11 @@ impl BlastRepo {
     }
 }
 
+/// Indexes `root` as it is on disk, with one thread and a search sidecar.
 pub fn index_at(root: &Path) {
     let db = database_path(root);
     let store = Store::open_writer(&db).unwrap();
-    let mut sidecar = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let mut sidecar = SearchWriter::open(&db).unwrap();
     let options = IndexOptions { threads: 1, ..IndexOptions::default() };
     let result = index_repo(root, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap();
     assert!(result.success);

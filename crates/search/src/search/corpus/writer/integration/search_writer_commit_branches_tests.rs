@@ -8,7 +8,7 @@ use crate::search::corpus::search_meta::SearchMeta;
 use crate::search::corpus::sidecar_storage::sidecar_storage;
 use crate::search::corpus::write_search_meta::write_search_meta;
 use ::shared::test_support::TempDir;
-use ::store::location::{search_index_file_path, DATABASE_FILENAME};
+use ::store::location::DATABASE_FILENAME;
 use persistence_kit::{
     AuditLog, BlobStore, EstateConfiguration, IsolationLevel, RowStore, SchemaDeclaration,
     SchemaKitRenameOutcome, Storage, StorageError, StorageObserver, StorageResult, StorageTransaction,
@@ -49,8 +49,7 @@ fn writer_with_failure(sidecar: &std::path::Path, before_block: bool) -> SearchW
 #[test]
 fn zit_changed_meta_rejects_batch_and_keeps_nothing() {
     let dir = TempDir::new("writer-conflicting-meta");
-    let mut writer =
-        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
     writer.begin().unwrap();
     writer.replace_file("a.ts", &[node("n2", "rejected", "a.ts")]).unwrap();

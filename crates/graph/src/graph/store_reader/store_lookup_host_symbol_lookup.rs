@@ -25,7 +25,7 @@ impl SymbolLookupHost for StoreLookupHost {
             *reader = None;
         }
         if reader.is_none() {
-            match SearchReader::open_current(&::store::location::search_index_file_path(&self.db_path), self.graph.store()) {
+            match SearchReader::open_current(&self.db_path, self.graph.store()) {
                 Ok(opened) => *reader = opened,
                 Err(err) => self.keep_error(err),
             }

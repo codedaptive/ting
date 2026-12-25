@@ -10,7 +10,7 @@ use super::search_options::SearchOptions;
 use super::search_result::SearchResult;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::store::location::{search_index_file_path, DATABASE_FILENAME};
+use ::store::location::DATABASE_FILENAME;
 
 fn search(index: &mut RankIndex, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
     let mut catalog = NodeCatalog::default();
@@ -121,7 +121,7 @@ fn rit_a_discarded_sidecar_is_dropped_and_the_search_falls_back() {
     let nodes = [node("1", "signInWithGoogle", "a.rs")];
     let mut index = RankIndex::new("search-discarded", &nodes, true);
     let db = index.dir.join(DATABASE_FILENAME);
-    index.writer.discard(&search_index_file_path(&db)).unwrap();
+    index.writer.discard(&db).unwrap();
     assert_eq!(
         names(&search(&mut index, "signIn", &limit(10))),
         ["signInWithGoogle"]

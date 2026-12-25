@@ -14,7 +14,7 @@ use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-use ::store::{location::{database_path, search_index_file_path}, Store};
+use ::store::{location::database_path, Store};
 use ::tool_support::project::open_indexed_project;
 use serde_json::{json, Value};
 
@@ -54,7 +54,7 @@ fn run_case(case: &str) {
     let store = Store::open_writer(&db).unwrap();
     let vcs = GitVcs::default();
     let options = IndexOptions { git: Some(&vcs), threads: 1, ..IndexOptions::default() };
-    let mut search = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let mut search = SearchWriter::open(&db).unwrap();
     assert!(index_repo(&repo.root, &store, &options, &mut search, &mut |_| {}, None).unwrap().success);
     store.close().unwrap();
     drop(search);
@@ -115,6 +115,8 @@ fn run_case(case: &str) {
             let index_pos = text.find("\"indexState\"").unwrap();
             let folder_pos = text.find("\"folderRevision\"").unwrap();
             let after_state = &text[index_pos..folder_pos];
+            // A top-level key opens a line at two spaces; `indexState`'s own members sit deeper. None between the
+            // two keys means `folderRevision` comes right after `indexState` (rules 53 and 55).
             assert!(!after_state.contains("\n  \""), "{case}: {text}");
             if changed {
                 assert_eq!(answer["staleFiles"], json!(["src/x.rs"]), "{case}: {text}");

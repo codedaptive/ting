@@ -6,7 +6,7 @@ use ::server_core::protocol::{FreshSync, FreshSyncError};
 use ::search::search::corpus::SearchWriter;
 use ::server_core::protocol::ToolResult;
 use ::shared::test_support::TempDir;
-use ::store::{location::database_path, location::search_index_file_path, Store};
+use ::store::{location::database_path, Store};
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 
@@ -37,7 +37,7 @@ impl Repo {
         }
         let db = database_path(&dir.path);
         let store = Store::open_writer(&db).unwrap();
-        let mut sidecar = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+        let mut sidecar = SearchWriter::open(&db).unwrap();
         let options = IndexOptions { threads: 1, ..IndexOptions::default() };
         assert!(index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap().success);
         store.close().unwrap();

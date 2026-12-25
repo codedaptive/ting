@@ -5,7 +5,7 @@ use persistence_kit::{SchemaDeclaration, Storage};
 
 use super::super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
-use ::store::location::{search_index_file_path, DATABASE_FILENAME};
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
 use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
@@ -34,7 +34,7 @@ fn zit_open_and_stamped_leave_a_current_sidecar_untouched() {
     let dir = TempDir::new("writer-read-only-current");
     let db = dir.join(DATABASE_FILENAME);
     let sidecar = dir.join("ccting-search.db");
-    let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
     writer.stamp_content_revision(42).unwrap();
     drop(writer);
@@ -42,7 +42,7 @@ fn zit_open_and_stamped_leave_a_current_sidecar_untouched() {
     let bytes = std::fs::read(&sidecar).unwrap();
     let modified = std::fs::metadata(&sidecar).unwrap().modified().unwrap();
 
-    let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let mut writer = SearchWriter::open(&db).unwrap();
     assert_eq!(writer.stamped().unwrap(), Some(42));
     assert_eq!(writer.stamped_content_revision().unwrap(), Some(42));
     assert_read_wrote_nothing(&dir.path);
@@ -55,8 +55,7 @@ fn zit_open_and_stamped_leave_a_current_sidecar_untouched() {
 #[test]
 fn zit_open_and_reads_with_no_sidecar_create_nothing() {
     let dir = TempDir::new("writer-read-only-missing");
-    let mut writer =
-        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     assert_eq!(writer.stamped().unwrap(), None);
     assert_eq!(writer.stamped_content_revision().unwrap(), None);
     assert!(!writer.needs_compact().unwrap());
@@ -70,8 +69,7 @@ fn zit_open_and_reads_with_no_sidecar_create_nothing() {
 #[test]
 fn zit_stamped_refuses_a_newer_sidecar_created_after_open() {
     let dir = TempDir::new("writer-read-only-newer");
-    let mut writer =
-        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     let storage = sidecar_storage(&dir.join("ccting-search.db"), 1.0).unwrap();
     let newer = SchemaDeclaration::new(SEARCH_KIT_ID, SEARCH_SCHEMA_VERSION + 1, vec![]);
     storage.open(&newer).unwrap();
@@ -85,7 +83,7 @@ fn zit_stamped_refuses_a_newer_sidecar_created_after_open() {
 fn zit_needs_compact_reads_existing_sidecar_without_writing_wal_frames() {
     let dir = TempDir::new("writer-read-only-compact");
     let db = dir.join(DATABASE_FILENAME);
-    let mut writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("base", "alpha", "base.ts")]).unwrap();
     let nodes: Vec<_> = (0..1_001)
         .map(|i| node(&format!("n{i}"), "word", "delta.ts"))
@@ -98,7 +96,7 @@ fn zit_needs_compact_reads_existing_sidecar_without_writing_wal_frames() {
     assert!(!dir.join("ccting-search.db-wal").exists());
     assert!(!dir.join("ccting-search.db-shm").exists());
 
-    let writer = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let writer = SearchWriter::open(&db).unwrap();
     assert!(writer.needs_compact().unwrap());
     let wal_len = std::fs::metadata(dir.join("ccting-search.db-wal")).map_or(0, |meta| meta.len());
     assert_eq!(wal_len, 0, "the read left WAL frames");

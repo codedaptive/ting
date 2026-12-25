@@ -14,7 +14,7 @@ use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{SessionCall, ToolCall};
 use ::shared::test_support::TempDir;
-use ::store::{location::{database_path, search_index_file_path}, Store};
+use ::store::{location::database_path, Store};
 use ::tool_support::project::open_indexed_project;
 use serde_json::{json, Value};
 
@@ -32,7 +32,7 @@ fn git(dir: &Path, args: &[&str]) {
 fn index(dir: &Path) {
     let db = database_path(dir);
     let store = Store::open_writer(&db).unwrap();
-    let mut sidecar = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let mut sidecar = SearchWriter::open(&db).unwrap();
     assert!(
         index_repo(
             dir,

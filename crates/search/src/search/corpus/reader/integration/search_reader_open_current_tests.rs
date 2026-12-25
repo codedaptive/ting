@@ -5,7 +5,7 @@ use super::super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
 use ::shared::FileRecord;
 use ::shared::Language;
-use ::store::location::{search_index_file_path, DATABASE_FILENAME};
+use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
 use ::store::StoreBatch;
 use crate::search::corpus::corpus_test_support::format_two_sidecar;
@@ -38,9 +38,25 @@ fn write_index(db: &Path) {
 }
 
 fn rebuilt(db: &Path) -> SearchWriter {
-    let mut writer = SearchWriter::open(&search_index_file_path(db)).unwrap();
+    let mut writer = SearchWriter::open(db).unwrap();
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
     writer
+}
+
+#[test]
+fn a_current_graph_store_opens_its_named_search_file() {
+    let dir = TempDir::new("reader-open-current-graph");
+    let graphs = dir.join("graphs");
+    std::fs::create_dir_all(&graphs).unwrap();
+    let db = graphs.join("aaaa.db");
+    write_index(&db);
+    let store = Store::open_reader(&db).unwrap();
+    rebuilt(&db)
+        .stamp_content_revision(store.content_revision().unwrap())
+        .unwrap();
+    assert!(graphs.join("aaaa.search.db").is_file());
+    let mut reader = SearchReader::open_current(&db, &store).unwrap().unwrap();
+    assert_eq!(reader.phrase_matches(&["kept".into()], false).unwrap().ids, ["n1"]);
 }
 
 #[test]
@@ -77,7 +93,7 @@ fn only_a_sidecar_stamped_with_the_stores_content_revision_opens() {
         let store = Store::open_reader(&db).unwrap();
         let revision = store.content_revision().unwrap();
         write_sidecar(&db, revision);
-        let opened = SearchReader::open_current(&search_index_file_path(&db), &store).unwrap();
+        let opened = SearchReader::open_current(&db, &store).unwrap();
         assert_eq!(
             opened.map(|mut reader| reader.store_revision()),
             current.then_some(Some(revision)),

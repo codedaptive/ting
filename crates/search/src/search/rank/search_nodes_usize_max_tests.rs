@@ -9,7 +9,7 @@ use super::rank_fixture::{node, RankIndex};
 use super::search_nodes::search_nodes;
 use super::search_options::SearchOptions;
 use ::shared::Node;
-use ::store::location::{search_index_file_path, DATABASE_FILENAME};
+use ::store::location::DATABASE_FILENAME;
 
 fn search(index: &mut RankIndex, query: &str) -> Vec<String> {
     let options = SearchOptions {
@@ -59,7 +59,9 @@ fn rit_a_text_with_no_fts_phrase_reaches_like_without_an_fts_page() {
 fn rit_a_sidecar_read_that_fails_drops_the_reader_and_falls_back_to_like() {
     let mut index = RankIndex::new("search-usize-max-discarded", &alphas(), true);
     let db = index.dir.join(DATABASE_FILENAME);
-    index.writer.discard(&search_index_file_path(&db)).unwrap();
+    index.writer.discard(&db).unwrap();
+    // The sidecar read fails before FTS reaches its page size; the error is swallowed as the fork's caught FTS error
+    // (queries.ts:2214), the reader dropped, and LIKE answers a1 a2 a3 as without a sidecar.
     assert_eq!(search(&mut index, "alpha"), ["a1", "a2", "a3"]);
     assert!(index.reader.is_none());
 }

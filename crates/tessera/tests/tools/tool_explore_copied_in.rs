@@ -14,7 +14,7 @@ use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-use ::store::{location::{database_path, search_index_file_path, DEFAULT_INDEX_DIR}, schema::INDEXED_AT_COMMIT_KEY, Store};
+use ::store::{location::database_path, location::DEFAULT_INDEX_DIR, schema::INDEXED_AT_COMMIT_KEY, Store};
 use ::tool_support::project::open_indexed_project;
 
 use crate::blast_repo::BlastRepo;
@@ -59,7 +59,7 @@ fn zit_explore_copied_in_revision_until_catch_up() {
     let options = IndexOptions { git: Some(&vcs), threads: 1, ..IndexOptions::default() };
     let db = database_path(&repo.root);
     let store = Store::open_writer(&db).unwrap();
-    let mut search = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let mut search = SearchWriter::open(&db).unwrap();
     assert!(index_repo(&repo.root, &store, &options, &mut search, &mut |_| {}, None).unwrap().success);
     store.close().unwrap();
     drop(search);

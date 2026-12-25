@@ -2,7 +2,6 @@
 use ::search::search::corpus::{SearchReader, SearchWriter};
 use ::shared::test_support::TempDir;
 use ::shared::NodeKind;
-use ::store::location::search_index_file_path;
 
 use crate::project::node;
 
@@ -11,10 +10,8 @@ fn zit_two_graphs_keep_separate_search_files_and_readers() {
     let dir = TempDir::new("two-graphs-search");
     let graphs = dir.join("graphs");
     std::fs::create_dir_all(&graphs).unwrap();
-    let search_a = search_index_file_path(&graphs.join("aaaa.db"));
-    let search_b = search_index_file_path(&graphs.join("bbbb.db"));
-    let mut a = SearchWriter::open(&search_a).unwrap();
-    let mut b = SearchWriter::open(&search_b).unwrap();
+    let mut a = SearchWriter::open(&graphs.join("aaaa.db")).unwrap();
+    let mut b = SearchWriter::open(&graphs.join("bbbb.db")).unwrap();
     a.rebuild(&[
         node("a1", NodeKind::Function, "apple", "a.rs", 1),
         node("a2", NodeKind::Function, "apricot", "a.rs", 2),
@@ -49,7 +46,7 @@ fn zit_two_graphs_keep_separate_search_files_and_readers() {
     assert!(graphs.join("aaaa.search-base-2.db").exists());
     assert!(graphs.join("bbbb.search-base-1.db").exists());
     assert!(graphs.join("bbbb.search-delta.db").exists());
-    let mut reader = SearchReader::open(&search_b).unwrap().unwrap();
+    let mut reader = SearchReader::open(&graphs.join("bbbb.db")).unwrap().unwrap();
     assert_eq!(reader.phrase_matches(&["banana".into()], true).unwrap().ids, ["b1"]);
     assert_eq!(reader.phrase_matches(&["blackberry".into()], true).unwrap().ids, ["b3"]);
 }

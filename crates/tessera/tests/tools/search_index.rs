@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use super::indexed_repo::fixture_slot::{fixture_slot, FixtureSlot};
 use super::project::file;
-use ::store::location::{database_path, search_index_file_path};
+use ::store::location::database_path;
 use ::store::{FileWrites, IndexLayer, LayeredStore, OverlayBase};
 use ::tool_support::project::IndexedProject;
 
@@ -67,12 +67,12 @@ impl SearchIndex {
         }
         writer.fill_search_counts().expect("fill search counts");
         writer.close().expect("close the writer");
-        let mut search_writer = SearchWriter::open(&search_index_file_path(&path)).expect("open the sidecar writer");
+        let mut search_writer = SearchWriter::open(&path).expect("open the sidecar writer");
         if sidecar {
             search_writer.rebuild(nodes).expect("rebuild the sidecar");
         }
         SearchIndex {
-            reader: SearchReader::open(&search_index_file_path(&path)).expect("open the sidecar"),
+            reader: SearchReader::open(&path).expect("open the sidecar"),
             store: Store::open_reader(&path).expect("open the reader"),
             writer: search_writer,
             catalog: NodeCatalog::default(),
@@ -145,7 +145,7 @@ fn plain_index(root: &Path, nodes: &[Node], paths: &[&str], filled: bool) {
         store.fill_search_counts().unwrap();
     }
     store.close().unwrap();
-    let mut search = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let mut search = SearchWriter::open(&db).unwrap();
     search.rebuild(nodes).unwrap();
     let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
     search.stamp_content_revision(revision).unwrap();

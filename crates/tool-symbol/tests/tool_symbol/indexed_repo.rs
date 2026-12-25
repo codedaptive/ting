@@ -11,7 +11,6 @@ use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
-use ::store::location::search_index_file_path;
 use ::store::Store;
 use ::tool_support::project::open_indexed_project;
 
@@ -22,6 +21,7 @@ pub struct IndexedRepo {
 }
 
 impl IndexedRepo {
+    /// Write `files` (path, text) under a fresh root, index it with one thread, and open the server's table.
     pub fn new(label: &str, files: &[(&str, &str)]) -> IndexedRepo {
         let dir = TempDir::new(&format!("tool-{label}"));
         for (path, text) in files {
@@ -31,7 +31,7 @@ impl IndexedRepo {
         }
         let db = database_path(&dir.path);
         let store = Store::open_writer(&db).unwrap();
-        let mut sidecar = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+        let mut sidecar = SearchWriter::open(&db).unwrap();
         let options = IndexOptions {
             threads: 1,
             ..IndexOptions::default()

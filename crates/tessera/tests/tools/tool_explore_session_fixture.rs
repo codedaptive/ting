@@ -10,7 +10,7 @@ use ::server_host::engine::Engine;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::server_host::protocol::Session;
-use ::store::location::{database_path, search_index_file_path};
+use ::store::location::database_path;
 use ::store::Store;
 use ::index::index_repo;
 use ::index::IndexOptions;
@@ -44,7 +44,7 @@ pub fn index_at(root: &Path, files: &[(&str, &str)]) {
     }
     let db = database_path(root);
     let store = Store::open_writer(&db).unwrap();
-    let mut sidecar = SearchWriter::open(&search_index_file_path(&db)).unwrap();
+    let mut sidecar = SearchWriter::open(&db).unwrap();
     let options = IndexOptions {
         threads: 1,
         ..IndexOptions::default()

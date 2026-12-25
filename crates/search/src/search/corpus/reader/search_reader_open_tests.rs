@@ -3,7 +3,7 @@ use persistence_kit::{SchemaDeclaration, Storage};
 
 use super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
-use ::store::location::{search_index_file_path, DATABASE_FILENAME};
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
 use crate::search::corpus::sidecar_storage::sidecar_storage;
@@ -12,7 +12,7 @@ use crate::search::corpus::SearchWriter;
 #[test]
 fn a_missing_sidecar_is_no_sidecar_and_is_not_created() {
     let dir = TempDir::new("reader-open-missing");
-    assert!(SearchReader::open(&search_index_file_path(&dir.join(DATABASE_FILENAME)))
+    assert!(SearchReader::open(&dir.join(DATABASE_FILENAME))
         .unwrap()
         .is_none());
     assert!(!dir.join("ccting-search.db").exists());
@@ -21,9 +21,8 @@ fn a_missing_sidecar_is_no_sidecar_and_is_not_created() {
 #[test]
 fn a_sidecar_with_no_corpus_yet_is_no_sidecar() {
     let dir = TempDir::new("reader-open-empty");
-    let _writer =
-        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
-    assert!(SearchReader::open(&search_index_file_path(&dir.join(DATABASE_FILENAME)))
+    let _writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    assert!(SearchReader::open(&dir.join(DATABASE_FILENAME))
         .unwrap()
         .is_none());
 }
@@ -36,18 +35,30 @@ fn a_sidecar_of_another_version_is_no_sidecar() {
         .open(&SchemaDeclaration::new(SEARCH_KIT_ID, 99, vec![]))
         .unwrap();
     drop(storage);
-    assert!(SearchReader::open(&search_index_file_path(&dir.join(DATABASE_FILENAME)))
+    assert!(SearchReader::open(&dir.join(DATABASE_FILENAME))
         .unwrap()
         .is_none());
 }
 
 #[test]
+fn a_graph_store_opens_its_named_search_file() {
+    let dir = TempDir::new("reader-open-graph");
+    let graphs = dir.join("graphs");
+    std::fs::create_dir_all(&graphs).unwrap();
+    let db = graphs.join("aaaa.db");
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
+    assert!(graphs.join("aaaa.search.db").is_file());
+    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    assert_eq!(reader.phrase_matches(&["alpha".into()], false).unwrap().ids, ["n1"]);
+}
+
+#[test]
 fn a_rebuilt_sidecar_opens_at_its_generations() {
     let dir = TempDir::new("reader-open");
-    let mut writer =
-        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.rebuild(&[node("n1", "x", "a.ts")]).unwrap();
-    let reader = SearchReader::open(&search_index_file_path(&dir.join(DATABASE_FILENAME)))
+    let reader = SearchReader::open(&dir.join(DATABASE_FILENAME))
         .unwrap()
         .unwrap();
     let view = reader.view.as_ref().unwrap();
@@ -75,12 +86,12 @@ mod integration {
 
         let dir = TempDir::new("reader-open-wal");
         let db = dir.join(DATABASE_FILENAME);
-        let sidecar = search_index_file_path(&db);
+        let sidecar = dir.join("ccting-search.db");
         let wal = dir.join("ccting-search.db-wal");
         std::fs::write(&sidecar, []).unwrap();
         std::fs::write(&wal, &wal_bytes).unwrap();
 
-        let result = SearchReader::open(&search_index_file_path(&db));
+        let result = SearchReader::open(&db);
         assert!(
             result.is_err(),
             "SearchReader::open error: {:?}",

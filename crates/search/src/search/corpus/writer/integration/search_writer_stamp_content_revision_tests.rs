@@ -1,7 +1,7 @@
 // codechi:test zit
 use super::super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
-use ::store::location::{search_index_file_path, DATABASE_FILENAME};
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::meta_of;
 use crate::search::corpus::corpus_test_support::node;
 
@@ -56,8 +56,7 @@ fn the_stamp_and_its_marker_are_written_held_by_a_batch_and_cleared_by_a_rebuild
     ];
     for (label, steps, expected) in cases {
         let dir = TempDir::new("stamp-content-revision");
-        let mut writer =
-            SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
+        let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
         writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
         steps(&mut writer);
         let meta = meta_of(&writer.sidecar).unwrap();
@@ -72,8 +71,7 @@ fn the_stamp_and_its_marker_are_written_held_by_a_batch_and_cleared_by_a_rebuild
 #[test]
 fn no_corpus_yet_or_a_revision_past_sqlites_integers_is_an_error_writing_nothing() {
     let dir = TempDir::new("stamp-content-revision-refused");
-    let mut writer =
-        SearchWriter::open(&search_index_file_path(&dir.join(DATABASE_FILENAME))).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     let err = writer.stamp_content_revision(1).unwrap_err();
     assert!(err.contains("nothing to stamp"), "{err}");
     assert_eq!(meta_of(&writer.sidecar), None);

@@ -10,8 +10,8 @@ use std::time::{Duration, SystemTime};
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
+use ::search::search::corpus::search_sidecar_path;
 use ::search::search::rank::SearchResult;
-use ::store::location::search_index_file_path;
 
 use super::indexed_project_deprioritized_paths_tests::deprioritized_loss;
 use super::test_project::{file_record, node, TestProject};
@@ -115,6 +115,9 @@ fn rit_kinds_still_filter() {
     check(&project, "", &[NodeKind::Function], &[(-1.0, ok(&["c", "a"]))]);
 }
 
+/// A wider project, for the other paths. In `src/a.rs`: `a signInWithGoogle`, `b signIn` (a method), `c render`, `r
+/// reset`; in `lib/b.rs`: `g signInLater`, `e beta`, `m meta`, `z zeta`; every other node a function. By name in
+/// byte order: e m c r b g a z. With `sidecar` false, the sidecar file is garbage, so the search has no reader.
 fn wide(label: &str, sidecar: bool) -> TestProject {
     let at = |id: &str, kind: NodeKind, name: &str, path: &str| Node {
         name: name.into(),
@@ -138,7 +141,7 @@ fn wide(label: &str, sidecar: bool) -> TestProject {
     let project = TestProject::with_rows(label, &rows, &[], &files, sidecar);
     if !sidecar {
         let db = project.root().join(::store::location::DEFAULT_INDEX_DIR).join(::store::location::DATABASE_FILENAME);
-        std::fs::write(search_index_file_path(&db), b"not sqlite").unwrap();
+        std::fs::write(search_sidecar_path(&db), b"not sqlite").unwrap();
     }
     project
 }

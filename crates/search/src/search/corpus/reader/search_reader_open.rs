@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use persistence_kit::Storage;
-use store::location::admit_existing;
+use store::location::{admit_existing, search_index_file_path};
 
 use super::admit_error_text::admit_error_text;
 use ::shared::file_identity;
@@ -13,16 +13,17 @@ use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
 use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
 
 impl SearchReader {
-    pub fn open(search_path: &Path) -> Result<Option<SearchReader>, String> {
-        let Some(identity) = file_identity(search_path) else {
+    pub fn open(db_path: &Path) -> Result<Option<SearchReader>, String> {
+        let sidecar = search_index_file_path(db_path);
+        let Some(identity) = file_identity(&sidecar) else {
             return Ok(None);
         };
-        let Some(storage) = admit_existing(search_path, READER_BUSY_TIMEOUT_SECS)
-            .map_err(|err| admit_error_text(search_path, err))?
+        let Some(storage) = admit_existing(&sidecar, READER_BUSY_TIMEOUT_SECS)
+            .map_err(|err| admit_error_text(&sidecar, err))?
         else {
             return Ok(None);
         };
-        if file_identity(search_path) != Some(identity) {
+        if file_identity(&sidecar) != Some(identity) {
             return Ok(None);
         }
         let version = storage
@@ -36,7 +37,7 @@ impl SearchReader {
             return Ok(None);
         }
         let mut reader = SearchReader {
-            sidecar: search_path.to_path_buf(),
+            sidecar,
             identity,
             _storage: storage,
             rows,
