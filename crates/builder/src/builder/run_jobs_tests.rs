@@ -112,6 +112,7 @@ mod integration {
             let fired = AtomicBool::new(false);
             let (service, _) = service_with("open-stop", |options| {
                 options.timing.catch_up_deadline = Duration::from_secs(600);
+                options.timing.poll = LONG;
                 let inner = options.log.clone();
                 options.log = Arc::new(move |line: &str| {
                     inner(line);
