@@ -13,6 +13,9 @@ pub(super) fn queue_layer_build(shared: &ServiceShared, root: &Path, key: &HoldK
     while let Some(base) = state.base_requests.remove(&current) {
         current = base;
     }
+    if let Some(graph) = state.graph_waits.get(key).cloned() {
+        state.graph_failed.remove(&graph);
+    }
     if settled && !state.layer_failures.contains_key(key) {
         return false;
     }

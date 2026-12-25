@@ -245,6 +245,47 @@ mod wait_for_bases;
 mod wait_for_bases_tests;
 mod base_wait;
 mod wait_on_base;
+mod wait_on_graph;
+mod graph_need;
+mod layer_graph_need;
+#[cfg(test)]
+mod layer_graph_need_tests;
+mod layer_graph_wait;
+mod root_from_nothing;
+mod branch_move_targets;
+#[cfg(test)]
+mod branch_move_targets_tests;
+mod queue_branch_moves;
+mod run_graph_job;
+#[cfg(any(test, feature = "test-support"))]
+mod builder_service_on_graph_before_publish;
+mod branch_tips_now;
+#[cfg(test)]
+mod branch_tips_now_tests;
+mod bring_graph_to_commit;
+mod build_graph_file;
+mod discard_graph;
+mod end_graph_job;
+mod finish_graph_file;
+mod graph_identity_fields_of;
+#[cfg(test)]
+mod graph_identity_fields_of_tests;
+mod graph_prepared;
+mod graph_preparing_tree;
+#[cfg(test)]
+mod graph_preparing_tree_tests;
+mod newest_graph_source;
+#[cfg(test)]
+mod newest_graph_source_tests;
+mod no_outside_inputs_digest;
+mod open_graph_chain;
+mod open_preparing_graph;
+mod prepare_graph_job;
+mod publish_graph_file;
+mod published_graph;
+#[cfg(test)]
+mod published_graph_tests;
+mod snapshot_graph_source;
 mod retire;
 #[cfg(test)]
 mod request_layer_build_tests;

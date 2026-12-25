@@ -6,6 +6,7 @@ use super::job_outcome::JobOutcome;
 use super::kind_name::kind_name;
 use super::maintenance::maintenance_job;
 use super::open_job::open_job;
+use super::run_graph_job::run_graph_job;
 use super::seed_job::seed_job;
 use super::service_shared::ServiceShared;
 use super::sync_job::sync_job;
@@ -27,6 +28,7 @@ pub(super) fn run_job(shared: &Arc<ServiceShared>, job: &QueuedJob) -> JobOutcom
         | JobKind::MaintainTruncateWal
         | JobKind::MaintainRemoveGone
         | JobKind::MaintainPins => maintenance_job(shared, job),
+        JobKind::PrepareGraph | JobKind::BuildRootGraph => run_graph_job(shared, job),
         JobKind::Recover | JobKind::Teardown | JobKind::Housekeeping => {
             Err(WatchSyncError::Failed(format!("{} jobs are not available yet", kind_name(job.kind))))
         }

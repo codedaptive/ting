@@ -100,7 +100,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
         let stop = overlay_stop(&shared, &job, stopped.as_deref());
         state = shared.lock();
-        let owed = catch_up_layers_owed(stopped.is_some(), outcome.is_ok());
+        let owed = job.graph.is_none() && catch_up_layers_owed(stopped.is_some(), outcome.is_ok());
         if let (Some(chain), Some(hold)) = (catch_up_over, state.holds.get_mut(&key)) {
             hold.catch_up_over = chain;
         }

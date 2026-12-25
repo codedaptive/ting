@@ -27,6 +27,9 @@ pub(super) fn finish_job(
         .and_then(|result| result.as_ref())
         .map_or(0, |result| result.extraction.files_indexed);
     let outcome = stopped.map_or(outcome, |reason| Err(WatchSyncError::Failed(reason.to_owned())));
+    if let (Err(_), Some(target)) = (&outcome, &job.graph) {
+        state.graph_failed.insert(target.key());
+    }
     settle_outcome(state, job, &key, outcome, stopped.is_some(), files_written, &mut notes);
     notes
 }

@@ -33,7 +33,7 @@ fn base_underway(state: &ServiceState, base: &HoldKey, kind: Option<ProjectKind>
         if job.root != base.root || job.folder != base.folder {
             return false;
         }
-        kind.is_none() || job.kind.is_cold() || job.kind == JobKind::Seed
+        kind.is_none() || matches!(job.kind, JobKind::ColdBuild | JobKind::Seed)
             || (job.kind == JobKind::Open
                 && (kind == Some(ProjectKind::Overlay) || state.queue.on_overlay(&job.id)))
     }).is_some()

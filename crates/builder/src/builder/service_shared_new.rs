@@ -6,9 +6,10 @@ use super::BuilderServiceOptions;
 use super::service_state::ServiceState;
 use super::status_view::StatusView;
 use super::service_shared::ServiceShared;
+use ::store::registry::Registry;
 
 impl ServiceShared {
-    pub(super) fn new(options: BuilderServiceOptions, state: ServiceState) -> ServiceShared {
+    pub(super) fn new(options: BuilderServiceOptions, state: ServiceState, registry: Registry) -> ServiceShared {
         ServiceShared {
             options,
             cold_reservations: ColdReservationBook::default(),
@@ -17,6 +18,8 @@ impl ServiceShared {
             place_sends: Mutex::new(()),
             gate_named: AtomicBool::new(false),
             changed: Condvar::new(),
+            registry,
+            graph_before_publish: Mutex::new(None),
         }
     }
 }
