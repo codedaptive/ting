@@ -1,10 +1,10 @@
 // codechi:test zit
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::support::cold_index::ColdIndex;
 use ::resolve::{definition_delta, definition_reach, pair_nodes, DefinitionChange};
 use ::shared::Language;
 use ::source_files::detect_language;
-use crate::support::cold_index::ColdIndex;
 
 struct Row {
     name: &'static str,
@@ -19,14 +19,22 @@ fn zit_definition_reach_covers_cold_binding_changes() {
     const JS_EMPTY: &[(&str, &str)] = &[
         ("src/b.ts", "export function x() {}\n"),
         ("src/lib/a.ts", "export function x() {}\n"),
-        ("src/use.ts", "import { x } from './index';\nexport function run() { x(); }\n"),
+        (
+            "src/use.ts",
+            "import { x } from './index';\nexport function run() { x(); }\n",
+        ),
         ("src/index.ts", "export {};\n"),
     ];
     const JS_STAR: &[(&str, &str)] = &[
-        JS_EMPTY[0], JS_EMPTY[1], JS_EMPTY[2],
+        JS_EMPTY[0],
+        JS_EMPTY[1],
+        JS_EMPTY[2],
         ("src/index.ts", "export * from './lib/a';\n"),
     ];
-    const CARGO: (&str, &str) = ("Cargo.toml", "[package]\nname = \"sample\"\nversion = \"0.1.0\"\nedition = \"2021\"\n");
+    const CARGO: (&str, &str) = (
+        "Cargo.toml",
+        "[package]\nname = \"sample\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    );
     let rows = [
         Row { moves: true, name: "rust body use at column 0", unknown: &[Language::Rust], old: &[CARGO, ("src/lib.rs", "mod a;\nmod b;\nmod c;\n"), ("src/c.rs", "pub struct Bar;\n"), ("src/a.rs", "pub fn run() {\n}\n"), ("src/b.rs", "use crate::a::Bar;\npub fn f(_: Bar) {}\n")], new: &[CARGO, ("src/lib.rs", "mod a;\nmod b;\nmod c;\n"), ("src/c.rs", "pub struct Bar;\n"), ("src/a.rs", "pub fn run() {\nuse crate::c::Bar;\n}\n"), ("src/b.rs", "use crate::a::Bar;\npub fn f(_: Bar) {}\n")] },
         Row { moves: true, name: "rust path mod changed", unknown: &[Language::Rust], old: &[CARGO, ("src/lib.rs", "#[path = \"impls/one.rs\"] mod c;\nmod b;\n"), ("src/b.rs", "pub fn run() { crate::c::f(); }\n"), ("src/impls/one.rs", "pub fn other() {}\n"), ("src/impls/two.rs", "pub fn f() {}\n")], new: &[CARGO, ("src/lib.rs", "#[path = \"impls/two.rs\"] mod c;\nmod b;\n"), ("src/b.rs", "pub fn run() { crate::c::f(); }\n"), ("src/impls/one.rs", "pub fn other() {}\n"), ("src/impls/two.rs", "pub fn f() {}\n")] },
@@ -75,7 +83,9 @@ fn zit_definition_reach_covers_cold_binding_changes() {
     let mut failures = Vec::new();
     for row in rows {
         let result = std::panic::catch_unwind(|| check_row(&row));
-        if result.is_err() { failures.push(row.name); }
+        if result.is_err() {
+            failures.push(row.name);
+        }
     }
     assert!(failures.is_empty(), "failed rows: {failures:?}");
 }
@@ -83,63 +93,122 @@ fn zit_definition_reach_covers_cold_binding_changes() {
 fn check_row(row: &Row) {
     let old_files: BTreeMap<_, _> = row.old.iter().copied().collect();
     let new_files: BTreeMap<_, _> = row.new.iter().copied().collect();
-    let old = ColdIndex::new(row.old, &[], 1, 10_000);
-    let new = ColdIndex::new(row.new, &[], 1, 10_000);
+    let old = ColdIndex::with_source(row.old, &[], 1, 10_000, None);
+    let new = ColdIndex::with_source(row.new, &[], 1, 10_000, None);
     let paths: BTreeSet<_> = old_files.keys().chain(new_files.keys()).copied().collect();
-    let changes: Vec<_> = paths.iter().filter(|p| old_files.get(*p) != new_files.get(*p)).map(|path| DefinitionChange {
-        path: (*path).to_string(),
-        before: old.nodes.iter().filter(|n| n.file_path == *path).cloned().collect(),
-        after: new.nodes.iter().filter(|n| n.file_path == *path).cloned().collect(),
-        before_text: old_files.get(path).map(|text| (*text).to_string()),
-    }).collect();
+    let changes: Vec<_> = paths
+        .iter()
+        .filter(|p| old_files.get(*p) != new_files.get(*p))
+        .map(|path| DefinitionChange {
+            path: (*path).to_string(),
+            before: old
+                .nodes
+                .iter()
+                .filter(|n| n.file_path == *path)
+                .cloned()
+                .collect(),
+            after: new
+                .nodes
+                .iter()
+                .filter(|n| n.file_path == *path)
+                .cloned()
+                .collect(),
+            before_text: old_files.get(path).map(|text| (*text).to_string()),
+        })
+        .collect();
     let delta = definition_delta(&changes);
     let reach = definition_reach(&new.sync_context(&old, &changes), &changes);
     let bound_names: BTreeSet<_> = delta.union(&reach.target_names).cloned().collect();
     let parked_keys: BTreeSet<_> = delta.union(&reach.parked_keys).cloned().collect();
     let old_pairs: BTreeSet<_> = old.nodes.iter().map(|n| (&n.file_path, &n.name)).collect();
     let new_pairs: BTreeSet<_> = new.nodes.iter().map(|n| (&n.file_path, &n.name)).collect();
-    let set_delta: BTreeSet<_> = old_pairs.symmetric_difference(&new_pairs).map(|(_, name)| (*name).clone()).collect();
+    let set_delta: BTreeSet<_> = old_pairs
+        .symmetric_difference(&new_pairs)
+        .map(|(_, name)| (*name).clone())
+        .collect();
     let paired_name = match row.name {
         "function becomes method" => Some("run"),
         "overload count" => Some("f"),
         _ => None,
     };
     if let Some(name) = paired_name {
-        assert!(!set_delta.contains(name), "{}: set-only delta unexpectedly includes {name}", row.name);
-        assert!(delta.contains(name), "{}: unpaired {name} missing from delta", row.name);
+        assert!(
+            !set_delta.contains(name),
+            "{}: set-only delta unexpectedly includes {name}",
+            row.name
+        );
+        assert!(
+            delta.contains(name),
+            "{}: unpaired {name} missing from delta",
+            row.name
+        );
     }
     let mut moved = 0;
     let old_outcomes = old.outcomes();
     let new_outcomes = new.outcomes();
     for (key, before) in &old_outcomes {
-        if old_files.get(key.0.as_str()) != new_files.get(key.0.as_str()) { continue; }
-        let after = new_outcomes.get(key).unwrap_or_else(|| panic!("{}: missing unchanged reference {key:?} in new cold index", row.name));
-        if before == after { continue; }
+        if old_files.get(key.0.as_str()) != new_files.get(key.0.as_str()) {
+            continue;
+        }
+        let after = new_outcomes.get(key).unwrap_or_else(|| {
+            panic!(
+                "{}: missing unchanged reference {key:?} in new cold index",
+                row.name
+            )
+        });
+        if before == after {
+            continue;
+        }
         moved += 1;
         let language = detect_language(&key.0, old_files.get(key.0.as_str()).copied(), None, None);
-        if reach.unknown.contains(&language) || row.unknown.contains(&language) { continue; }
+        if reach.unknown.contains(&language) || row.unknown.contains(&language) {
+            continue;
+        }
         if before.targets.is_empty() {
-            assert!(!before.parked.is_disjoint(&parked_keys), "{}: parked {key:?}: {:?}, delta={delta:?}, reach={reach:?}", row.name, before.parked);
+            assert!(
+                !before.parked.is_disjoint(&parked_keys),
+                "{}: parked {key:?}: {:?}, delta={delta:?}, reach={reach:?}",
+                row.name,
+                before.parked
+            );
         } else {
             for (id, name) in &before.targets {
-                if let Some(new_id) = changes.iter().find_map(|change| {
-                    pair_nodes(&change.before, &change.after).remove(id)
-                }) {
+                if let Some(new_id) = changes
+                    .iter()
+                    .find_map(|change| pair_nodes(&change.before, &change.after).remove(id))
+                {
                     assert!(
-                        new.nodes.iter().any(|node| node.id == new_id && node.name == *name),
+                        new.nodes
+                            .iter()
+                            .any(|node| node.id == new_id && node.name == *name),
                         "{}: paired target {new_id} missing or not named {name}",
                         row.name
                     );
-                    if after.targets.contains(&(new_id, name.clone())) { continue; }
+                    if after.targets.contains(&(new_id, name.clone())) {
+                        continue;
+                    }
                 }
-                assert!(bound_names.contains(name), "{}: bound {key:?} to {name}: delta={delta:?}, reach={reach:?}", row.name);
+                assert!(
+                    bound_names.contains(name),
+                    "{}: bound {key:?} to {name}: delta={delta:?}, reach={reach:?}",
+                    row.name
+                );
             }
         }
     }
     if row.moves {
-        assert!(moved > 0, "{}: no moved references: old={old_outcomes:?}, new={new_outcomes:?}", row.name);
+        assert!(
+            moved > 0,
+            "{}: no moved references: old={old_outcomes:?}, new={new_outcomes:?}",
+            row.name
+        );
     } else {
         assert_eq!(moved, 0, "{}: unexpected moved references", row.name);
     }
-    assert_eq!(reach.unknown, row.unknown.iter().copied().collect(), "{}: unexpected unknown languages", row.name);
+    assert_eq!(
+        reach.unknown,
+        row.unknown.iter().copied().collect(),
+        "{}: unexpected unknown languages",
+        row.name
+    );
 }

@@ -65,10 +65,6 @@ fn cold_context(root: &Path, source: &Option<Arc<dyn FileSource>>, nodes: &[Node
 }
 
 impl ColdIndex {
-    pub fn new(files: &[(&str, &str)], declared: &[&str], workers: usize, batch: usize) -> Self {
-        Self::with_source(files, declared, workers, batch, None)
-    }
-
     pub fn with_source(files: &[(&str, &str)], declared: &[&str], workers: usize, batch: usize, source_files: Option<&[(&str, &str)]>) -> Self {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
@@ -153,7 +149,8 @@ impl ColdIndex {
             };
             resolve_store_references(&sqlite, &ctx, Some(&JsImportResolver::new()), batch).unwrap()
         };
-        let context = cold_context(&self.root, &self.source, &self.nodes, &self.records, &self.edges, &self.result.failed_refs);
+        let edges: Vec<_> = self.edges.iter().chain(&self.result.resolved_edges).cloned().collect();
+        let context = cold_context(&self.root, &self.source, &self.nodes, &self.records, &edges, &self.result.failed_refs);
         (sqlite, context, self.root.clone(), resolved.stats.resolved)
     }
 
