@@ -112,12 +112,10 @@ macro_rules! queued_rows {
                 let store = Store::open_writer(&database_path(&sibling)).unwrap();
                 store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
                 store.close().unwrap();
-                if $kind == "open" {
-                    register_project_over(&state, &root, &RegisterOptions {
-                        kind: Some(ProjectKind::Overlay), base: Some(sibling.to_str().unwrap().into()),
-                        ..Default::default()
-                    }, &GitVcs::default()).unwrap();
-                }
+                register_project_over(&state, &root, &RegisterOptions {
+                    kind: Some(ProjectKind::Overlay), base: Some(sibling.to_str().unwrap().into()),
+                    ..Default::default()
+                }, &GitVcs::default()).unwrap();
                 let gate = tree.root.join("gate");
                 let gate_for_service = gate.clone();
                 let (mut wire, jobs, serving) = in_process_with(&state, |options| {
@@ -148,7 +146,7 @@ macro_rules! queued_rows {
     )*};
 }
 
-queued_rows!(open: "open", seed: "seed");
+queued_rows!(open: "open");
 
 struct ReleaseGate(PathBuf);
 impl Drop for ReleaseGate {

@@ -123,6 +123,11 @@ fn chain_case(sparse: bool, level: usize) {
     chain.ensure(client, &chain.leaf, &leaf_head, false);
 
     let view = ::builder::open_layer_base(&chain.state, &chain.levels[level], None).unwrap();
+    if sparse {
+        assert!(!chain.levels[level].join("outside/omitted.rs").exists());
+        let nodes = view.nodes_by_file("outside/omitted.rs").unwrap();
+        assert!(nodes.iter().any(|node| node.name == "outside_marker"));
+    }
     let states = states(&chain.state, &chain.levels[level], level == 0);
     assert_eq!(states.len(), level + 1);
     if level == 0 {
