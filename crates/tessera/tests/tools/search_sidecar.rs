@@ -14,7 +14,6 @@ use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::PhraseMatches;
 use ::search::search::corpus::SearchReader;
 use ::search::search::corpus::SearchWriter;
-use ::search::search::rank::Fts5CorpusStats;
 
 use crate::project::node;
 
@@ -37,7 +36,7 @@ fn sidecar_with(tag: &str, nodes: &[Node]) -> (TempDir, SearchWriter, SearchRead
 }
 
 #[test]
-fn rit_a_rebuild_answers_phrases_prefixes_and_totals() {
+fn rit_a_rebuild_answers_phrases_and_prefixes() {
     let nodes = [
         func("n1", "parseQuery", "src/query.rs"),
         func("n2", "parse_query", "src/query.rs"),
@@ -50,15 +49,6 @@ fn rit_a_rebuild_answers_phrases_prefixes_and_totals() {
     assert_eq!(
         reader.expand_prefix("parse").unwrap(),
         ["parse", "parsequery"]
-    );
-    // Tokens per node: id, name, qualified name `src/query.rs::parseQuery`, signature `fn parseQuery()`:
-    // n1 1 + 1 + 4 + 2, n2 (`parse_query` is two tokens) 1 + 2 + 5 + 3, n3 1 + 1 + 4 + 2.
-    assert_eq!(
-        reader.corpus_stats().unwrap(),
-        Fts5CorpusStats {
-            rows: 3,
-            tokens: 8 + 11 + 8
-        }
     );
 }
 
@@ -86,7 +76,6 @@ fn a_sync_is_seen_at_the_next_generation_check_and_tombstones_drop_old_hits() {
         }
     );
     assert_eq!(ids(&mut reader, "omega"), ["n1"]);
-    assert_eq!(reader.corpus_stats().unwrap().rows, 2);
 }
 
 #[test]

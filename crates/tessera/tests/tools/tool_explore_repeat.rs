@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test rit
 //! Direct repeated calls of explore re-serve their source. A call carries no session history, so nothing is
 //! "already sent earlier".
 use serde_json::json;

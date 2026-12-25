@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test rit
 use serde_json::json;
 
 use crate::indexed_repo::IndexedRepo;
@@ -27,7 +27,7 @@ pub fn unresolved(strategy: &Strategy) {
 "#;
 
 #[test]
-fn zit_impact_unresolved_names_follow_failed_reference_counts() {
+fn rit_impact_unresolved_names_follow_failed_reference_counts() {
     let repo = IndexedRepo::new("unresolved-name-counts", &[("src/lib.rs", SOURCE)]);
     let result = handle_impact(
         &repo.project(),

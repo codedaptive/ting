@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test rit
 use ::tool_orphans::handlers::reachable::answer_reachable;
 use serde_json::json;
 
@@ -6,7 +6,7 @@ use crate::indexed_repo::IndexedRepo;
 use crate::xiu_b_fixture::answer;
 
 #[test]
-fn zit_xiu_reachable_workspace_boundary() {
+fn rit_xiu_reachable_workspace_boundary() {
     let repo = IndexedRepo::new("xiu-workspace", &[
         ("Cargo.toml", "[workspace]\nmembers = [\"a\", \"b\"]\nresolver = \"2\"\n"),
         ("a/Cargo.toml", "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"),

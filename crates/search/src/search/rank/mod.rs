@@ -1,3 +1,5 @@
+mod answer_key;
+mod answer_key_page;
 mod candidate;
 mod candidate_filters;
 mod candidate_filters_admits;
@@ -36,6 +38,7 @@ pub mod phrase_column_instances;
 pub mod search_nodes;
 pub mod search_nodes_core;
 pub mod search_nodes_on_catalog;
+mod keep_best_hits;
 mod search_nodes_js_limit;
 mod search_limit;
 mod sqlite_limit;
@@ -60,6 +63,12 @@ mod search_options_default;
 mod search_result;
 pub mod search_results_json;
 mod sqlite_like;
+mod view_corpus_stats;
+#[cfg(test)]
+mod view_corpus_stats_tests;
+pub use view_corpus_stats::view_corpus_stats;
+mod view_totals;
+pub use view_totals::ViewTotals;
 pub use candidate::Candidate;
 pub use candidate_filters::CandidateFilters;
 pub use exact_name_supplement::exact_name_supplement;
@@ -81,6 +90,10 @@ pub use search_result::SearchResult;
 pub use search_results_json::search_results_json;
 #[cfg(test)]
 mod rank_fixture;
+#[cfg(test)]
+mod answer_key_tests;
+#[cfg(test)]
+mod answer_key_page_tests;
 #[cfg(test)]
 mod candidate_filters_admits_tests;
 #[cfg(test)]
@@ -147,6 +160,8 @@ mod like_gate_rejects_tests;
 mod search_nodes_core_tests;
 #[cfg(test)]
 mod search_nodes_on_catalog_tests;
+#[cfg(test)]
+mod keep_best_hits_tests;
 #[cfg(test)]
 mod search_nodes_usize_max_tests;
 #[cfg(test)]

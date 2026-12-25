@@ -444,12 +444,13 @@ cases!(jj_only_path;
 );
 
 fn shared_answer(case: &str) {
-    let fixture = project(case != "full");
+    let fixture = project(!matches!(case, "full" | "index-full"));
     let opener: ProjectOpener = Arc::new(open_indexed_project);
     let call = ToolCall {
         project_path: fixture.root().to_path_buf(),
         focus: vec![],
-        args: json!({}).as_object().unwrap().clone(),
+        args: if case == "index-checkpoint" { json!({"checkpoint": true}) } else { json!({}) }
+            .as_object().unwrap().clone(),
         anchor: RepoAnchor {
             launch_dir: fixture.root().to_path_buf(),
             root: fixture.root().to_path_buf(),
@@ -463,7 +464,11 @@ fn shared_answer(case: &str) {
         answer: handle_files,
         worktree_notice: false,
     };
-    let mut answer = ToolResult::text("answer\nwith bytes");
+    let mut answer = ToolResult::text(if case.starts_with("index-") {
+        "body\nIndex: a write 1\nIndex: b write 2"
+    } else {
+        "answer\nwith bytes"
+    });
     if case == "partial" {
         answer
             .content
@@ -475,11 +480,22 @@ fn shared_answer(case: &str) {
     let result = tool
         .call_with_answer(&call, false, |_, _, _| answer.clone())
         .unwrap();
+    if case == "index-checkpoint" {
+        assert_eq!(result.content.len(), 1);
+        assert!(result.content[0].text.starts_with(&format!(
+            "body\n\n{PARTIAL_INDEX_SIGN}\n\nIndex: a write 1\nIndex: b write 2\n\nCheckpoint:"
+        )), "{}", result.content[0].text);
+        return;
+    }
     let mut expected = answer;
     if case == "partial" {
         expected
             .content
             .push(ToolResult::text(PARTIAL_INDEX_SIGN).content.remove(0));
+    } else if case == "index-partial" {
+        expected.content[0].text = format!(
+            "body\n\n{PARTIAL_INDEX_SIGN}\n\nIndex: a write 1\nIndex: b write 2"
+        );
     }
     assert_eq!(result, expected, "{case}");
 }
@@ -487,6 +503,61 @@ cases!(shared_answer;
     partial_folder_answer_partial: "partial",
     partial_folder_answer_full: "full",
     partial_folder_answer_error: "error",
+    partial_folder_answer_index_partial: "index-partial",
+    partial_folder_answer_index_full: "index-full",
+    partial_folder_answer_index_checkpoint: "index-checkpoint",
+);
+
+fn handler_index_answer(case: &str) {
+    let fixture = project(true);
+    let opener: ProjectOpener = Arc::new(open_indexed_project);
+    let call = ToolCall {
+        project_path: fixture.root().to_path_buf(),
+        focus: vec![],
+        args: match case {
+            "explore" => json!({"query": "alpha"}),
+            "node" => json!({"symbol": "alpha"}),
+            "blast" | "orphans" => json!({"base": "HEAD"}),
+            _ => unreachable!(),
+        }.as_object().unwrap().clone(),
+        anchor: RepoAnchor {
+            launch_dir: fixture.root().to_path_buf(),
+            root: fixture.root().to_path_buf(),
+            common_dir: None,
+        },
+        projects: Arc::new(OpenProjects::new(opener, None)),
+    };
+    let tool = ProjectTool {
+        name: "files",
+        definition: files_definition,
+        answer: handle_files,
+        worktree_notice: false,
+    };
+    let result = tool.call_with_answer(&call, false, |project, args, mismatch| match case {
+        "explore" => handle_explore(project, args, mismatch),
+        "node" => ::tool_node::handlers::node::handle_node(project, args, mismatch),
+        "blast" => ::tool_blast::handlers::blast::handle_blast(project, args, mismatch),
+        "orphans" => ::tool_orphans::handlers::orphans::handle_orphans(project, args, mismatch),
+        _ => unreachable!(),
+    }).unwrap();
+    assert!(!result.is_error, "{case}: {:?}", result.content);
+    assert!(result.content.iter().all(|item| item.text != PARTIAL_INDEX_SIGN), "{case}: {:?}", result.content);
+    let text = &result.content[0].text;
+    let (_, tail) = text.split_once(&format!("\n\n{PARTIAL_INDEX_SIGN}\n\n"))
+        .unwrap_or_else(|| panic!("{case}: {text}"));
+    let mut lines = tail.lines()
+        .skip_while(|line| line.starts_with("Stale: ") || line.starts_with("Folder: "))
+        .peekable();
+    assert!(lines.peek().is_some() && lines.all(|line| {
+        line.starts_with("Index: ") && line.rsplit_once(" write ")
+            .is_some_and(|(_, digits)| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
+    }), "{case}: {tail}");
+}
+cases!(handler_index_answer;
+    partial_folder_explore_index_last: "explore",
+    partial_folder_node_index_last: "node",
+    partial_folder_blast_index_last: "blast",
+    partial_folder_orphans_index_last: "orphans",
 );
 
 fn file_view(case: &str) {

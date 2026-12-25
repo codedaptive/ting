@@ -1,10 +1,8 @@
-//! `ProjectTool::answer_call`: the shared project admission and answer execution behind `call_with_answer` and
-//! `call_with_session_answer`.
 use super::{admit_call_root, call_data_folder, not_indexed_text::not_indexed_text, project_tool::ProjectTool};
 use crate::checkpoint::{
     append_checkpoint_footer, fresh_asked, fresh_checkpoint, measure_pending, read_checkpoint,
 };
-use crate::folder::{append_partial_index_sign, is_partial_index};
+use crate::folder::{is_partial_index, place_partial_index_sign};
 use crate::handlers::error_result;
 use crate::handlers::focus::SESSION_FOCUS_ARG;
 use crate::handlers::OPEN_FAILURE_GUIDANCE;
@@ -23,22 +21,6 @@ use serde_json::{json, Map, Value};
 use std::path::Path;
 
 impl ProjectTool {
-    /// In fork order: index-root admission, path checks, sensitive-path refusal, not-indexed guidance or
-    /// open, mismatch detection, trusted focus injection, answer, then the successful answer's worktree
-    /// notice and its Checkpoint footer. `fresh: true` runs the bounded wait on the open project before the
-    /// answer (fork src/mcp/tools.ts:3737-3746), syncing through `fresh_sync` when there is one and only
-    /// measuring when there is not. The footer ends the first text item, as the fork's is the last thing
-    /// applied to a successful answer (src/mcp/tools.ts:3827); the notice is prepended, so their order in
-    /// the code does not change the text. Last, Tessera's own step, not the fork's: a successful
-    /// answer from a partial folder (`is_partial_index` on the open project, asked only for a successful answer,
-    /// whatever `worktree_notice` says) gets `PARTIAL_INDEX_SIGN` as its own content item after the answer's, so
-    /// JSON answers stay valid. Builder presence, the sync handle and captured capabilities come
-    /// from typed context, not client-provided lookalike keys in the wire map. A CLI-chosen root
-    /// (`cli_index_root`) replaces root selection and skips only the worktree notice: mismatch detection
-    /// still runs on that root and the answer still receives the mismatch. The root is picked in the server's own
-    /// data folder (`admit_call_root`) and opened in the call's data folder (`call_data_folder`): `cli_folder` on a
-    /// CLI call, the server's own folder otherwise. The answer runs through `with_indexed_project`, which empties the
-    /// open project's graph error slot when it returns.
     pub(super) fn answer_call(
         &self,
         call: &ToolCall,
@@ -76,8 +58,10 @@ impl ProjectTool {
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
         let answered = with_indexed_project(handle.as_ref(), |project| {
             let fresh = fresh_asked(&args).then(|| fresh_checkpoint(project, fresh_sync));
-            let result = append_checkpoint_footer(
-                answer(project, &args, mismatch.as_ref()),
+            let reply = answer(project, &args, mismatch.as_ref());
+            let partial = !reply.is_error && is_partial_index(project);
+            append_checkpoint_footer(
+                place_partial_index_sign(reply, partial),
                 &args,
                 fresh,
                 || {
@@ -85,11 +69,9 @@ impl ProjectTool {
                         measure_pending(project)
                     })
                 },
-            );
-            let partial = !result.is_error && is_partial_index(project);
-            (result, partial)
+            )
         });
-        let Some((mut result, partial)) = answered else {
+        let Some(mut result) = answered else {
             return Err(format!("the project at {} is not an indexed project: the server's table was not given open_indexed_project", root.display()));
         };
         let notice = self.worktree_notice && cli_index_root.is_none();
@@ -98,6 +80,6 @@ impl ProjectTool {
                 first.text = format!("{}\n\n{}", worktree_mismatch_notice(mismatch), first.text);
             }
         }
-        Ok(append_partial_index_sign(result, partial))
+        Ok(result)
     }
 }

@@ -6,7 +6,6 @@ mod reader_busy_timeout;
 mod reader_view;
 mod refresh_view;
 mod search_reader;
-mod search_reader_corpus_stats;
 mod search_reader_expand_prefix;
 mod search_reader_is_current;
 mod search_reader_open;
@@ -29,8 +28,6 @@ mod load_tier_sets_tests;
 mod open_tier_index_tests;
 #[cfg(test)]
 mod refresh_view_tests;
-#[cfg(test)]
-mod search_reader_corpus_stats_tests;
 #[cfg(test)]
 mod search_reader_expand_prefix_tests;
 #[cfg(test)]

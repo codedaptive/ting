@@ -1,8 +1,8 @@
-use ::search::search::rank::Fts5CorpusStats;
+use ::search::search::rank::ViewTotals;
 use std::sync::Arc;
 
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub(crate) struct LayerView {
     pub(crate) ids: Arc<Vec<String>>,
-    pub(crate) totals: Option<Fts5CorpusStats>,
+    pub(crate) totals: ViewTotals,
 }

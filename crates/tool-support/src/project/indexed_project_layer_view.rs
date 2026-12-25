@@ -8,18 +8,19 @@ use ::store::StoreError;
 
 use super::indexed_project::IndexedProject;
 use super::layer_view::LayerView;
-use super::view_totals::view_totals;
+use ::search::search::rank::view_corpus_stats;
+use ::search::search::rank::ViewTotals;
 
 impl IndexedProject {
     pub(crate) fn layer_view(&self) -> Result<LayerView, String> {
-        let Some(base) = self.base.as_deref() else {
-            return Ok(LayerView::default());
-        };
+        let base = self.base.as_deref();
         let merged = self.graph.store();
-        let key = [
-            merged.revision().map_err(|e| e.to_string())?,
-            base.revision().map_err(|e| e.to_string())?,
-        ];
+        let revision = merged.revision().map_err(|e| e.to_string())?;
+        let base_revision = match base {
+            Some(base) => base.revision().map_err(|e| e.to_string())?,
+            None => revision,
+        };
+        let key = [revision, base_revision];
         let mut slot = self
             .layer_ids
             .lock()
@@ -29,16 +30,34 @@ impl IndexedProject {
                 return Ok(view.clone());
             }
         }
-        let read = merged
-            .read_one_state(|view| Ok((read_layer_ids(view, base)?, view_totals(view)?)))
-            .map_err(|e| e.to_string())?;
-        let StateRead::Read { value: (ids, totals), .. } = read else {
-            return Err("search: the layers kept changing while the view was read".to_string());
+        let ((ids, totals), on_error) = match base {
+            Some(base) => (settled_layers(merged, base)?, ViewTotals::Unread),
+            None => ((Vec::new(), read_totals(merged)), ViewTotals::Store),
         };
-        let view = LayerView { ids: Arc::new(ids), totals };
+        let ids = Arc::new(ids);
+        let Ok(totals) = totals else {
+            return Ok(LayerView { ids, totals: on_error });
+        };
+        let view = LayerView { ids, totals };
         *slot = Some((key, view.clone()));
         Ok(view)
     }
+}
+
+type LayersRead = (Vec<String>, Result<ViewTotals, String>);
+
+fn settled_layers(merged: &Store, base: &dyn OverlayBase) -> Result<LayersRead, String> {
+    let read = merged
+        .read_one_state(|view| Ok((read_layer_ids(view, base)?, read_totals(view))))
+        .map_err(|e| e.to_string())?;
+    let StateRead::Read { value, .. } = read else {
+        return Err("search: the layers kept changing while the view was read".to_string());
+    };
+    Ok(value)
+}
+
+fn read_totals(view: &Store) -> Result<ViewTotals, String> {
+    Ok(view_corpus_stats(view)?.map_or(ViewTotals::Unread, ViewTotals::Read))
 }
 
 fn read_layer_ids(merged: &Store, base: &dyn OverlayBase) -> Result<Vec<String>, StoreError> {

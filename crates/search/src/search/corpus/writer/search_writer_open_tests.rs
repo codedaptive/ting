@@ -16,7 +16,6 @@ use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
 use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
 use crate::search::corpus::sidecar_storage::sidecar_storage;
 use crate::search::corpus::SearchReader;
-use crate::search::rank::Fts5CorpusStats;
 
 fn version_of(sidecar: &Path) -> i32 {
     sidecar_storage(sidecar, 1.0)
@@ -42,17 +41,16 @@ fn alpha_ids(db: &Path) -> Vec<String> {
         .ids
 }
 
-/// What a new reader answers on `padded_legacy_sidecar`'s corpus: phrase ids for a prefix and an exact token, the
-/// corpus totals, every term (`expand_prefix("")`) and the store revision.
-type PaddedAnswers = (Vec<String>, Vec<String>, Fts5CorpusStats, Vec<String>, Option<u64>);
+type PaddedAnswers = (Vec<String>, Vec<String>, (i64, i64), Vec<String>, Option<u64>);
 
 fn padded_answers(db: &Path) -> PaddedAnswers {
     let mut reader = SearchReader::open(db).unwrap().unwrap();
+    let meta = meta_of(&db.with_file_name("ccting-search.db")).unwrap();
     let token = |text: &str| vec![text.to_string()];
     (
         reader.phrase_matches(&token("alpha"), true).unwrap().ids,
         reader.phrase_matches(&token("gamma"), false).unwrap().ids,
-        reader.corpus_stats().unwrap(),
+        (meta.documents, meta.total_tokens),
         reader.expand_prefix("").unwrap(),
         reader.store_revision(),
     )
@@ -69,7 +67,7 @@ fn a_padded_format_one_sidecar_migrates_on_first_write_and_keeps_its_answers() {
     let expected: PaddedAnswers = (
         vec!["n1".to_string(), "n3".to_string()],
         vec!["n2".to_string()],
-        Fts5CorpusStats { rows: 3, tokens: 4 },
+        (3, 4),
         ["alpha", "alphabet", "beta", "gamma"]
             .map(String::from)
             .to_vec(),

@@ -4,6 +4,7 @@ use super::node_catalog::NodeCatalog;
 use ::store::Store;
 use crate::search::corpus::SearchReader;
 use super::fts_candidate_page::fts_candidate_page;
+use super::ViewTotals;
 
 pub fn fts_candidates(
     store: &Store,
@@ -20,7 +21,7 @@ pub fn fts_candidates(
         reader,
         text,
         &[],
-        None,
+        ViewTotals::Store,
         filters,
         || Some((limit * 5).max(100)),
         offset,

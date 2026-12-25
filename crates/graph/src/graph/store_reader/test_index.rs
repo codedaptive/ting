@@ -20,8 +20,6 @@ pub(super) struct TestIndex {
 }
 
 impl TestIndex {
-    /// Write `nodes`, `edges` and `files` in one batch through a writer, close it, and open a reader on the file.
-    /// `label` names the test in the folder name.
     pub(super) fn new(
         label: &str,
         nodes: &[Node],
@@ -38,6 +36,7 @@ impl TestIndex {
             files,
         };
         writer.write_batch(&batch).expect("write the rows");
+        writer.fill_search_counts().expect("fill search counts");
         writer.close().expect("close the writer");
         let graph = StoreGraph::open(&path).expect("open the reader");
         TestIndex { graph, dir }

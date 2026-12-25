@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use ::shared::NodeKind;
 use ::search::search::rank::search_nodes_on_catalog;
 use ::search::search::rank::SearchLimit;
@@ -15,13 +14,13 @@ impl IndexedProject {
         unknown_kind: bool,
         limit: SearchLimit,
     ) -> Result<Vec<SearchResult>, String> {
-        let view = self.base.is_some().then(|| self.layer_view()).transpose()?;
+        let view = self.layer_view()?;
         let options = SearchOptions {
             kinds: kinds.to_vec(),
             unknown_kind,
             deprioritized: self.deprioritized_paths(),
-            layer_node_ids: view.as_ref().map(|v| Arc::clone(&v.ids)),
-            view_totals: view.and_then(|v| v.totals),
+            layer_node_ids: Some(view.ids),
+            view_totals: view.totals,
             ..self.search_options.clone()
         };
         let store = self.graph.store();

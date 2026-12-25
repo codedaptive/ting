@@ -1,4 +1,5 @@
 use super::search_options::SearchOptions;
+use super::ViewTotals;
 
 impl Default for SearchOptions {
     fn default() -> SearchOptions {
@@ -11,7 +12,7 @@ impl Default for SearchOptions {
             project_name_tokens: None,
             deprioritized: None,
             layer_node_ids: None,
-            view_totals: None,
+            view_totals: ViewTotals::Store,
         }
     }
 }

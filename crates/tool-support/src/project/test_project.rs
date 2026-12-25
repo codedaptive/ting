@@ -66,6 +66,7 @@ impl TestProject {
         writer
             .finish_index_job(&batch, &[], 1_000)
             .expect("write the rows as a finished job");
+        writer.fill_search_counts().expect("fill search counts");
         writer.close().expect("close the writer");
         if sidecar {
             let mut search = SearchWriter::open(&db).expect("open the sidecar");

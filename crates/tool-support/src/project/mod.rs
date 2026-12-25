@@ -38,14 +38,13 @@ mod indexed_project_has_base;
 mod indexed_project_layer_ids;
 mod indexed_project_layer_view;
 mod layer_view;
-mod view_totals;
 mod indexed_project_open;
 mod indexed_project_open_at;
 mod indexed_project_open_in;
 mod indexed_project_open_overlay;
 mod indexed_project_open_overlay_at;
 #[cfg(test)]
-mod indexed_project_open_overlay_at_tests;
+mod integration;
 mod indexed_project_open_overlay_in;
 mod indexed_project_project_name_tokens;
 mod indexed_project_read_state;

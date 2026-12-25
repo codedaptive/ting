@@ -1,9 +1,11 @@
 use std::collections::BTreeSet;
 
+use super::answer_key::answer_key;
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
 use super::Fts5CorpusStats;
+use super::ViewTotals;
 use ::shared::Node;
 use ::store::Store;
 use crate::search::corpus::SearchReader;
@@ -21,11 +23,14 @@ pub(crate) fn fts_candidate_page(
     reader: &mut SearchReader,
     text: &str,
     layer_ids: &[String],
-    view_totals: Option<Fts5CorpusStats>,
+    view_totals: ViewTotals,
     filters: &CandidateFilters,
     take: impl FnOnce() -> Option<usize>,
     offset: usize,
 ) -> Result<Vec<Candidate>, String> {
+    let Some(corpus) = corpus(store, view_totals)? else {
+        return Ok(Vec::new());
+    };
     let phrases: Vec<Vec<FtsToken>> = fts_phrases(text)
         .iter()
         .map(|term| fts_tokens(term))
@@ -62,15 +67,11 @@ pub(crate) fn fts_candidate_page(
             matched.iter().filter(in_row).count() as i64
         })
         .collect();
-    let corpus = match view_totals {
-        Some(totals) => totals,
-        None => reader.corpus_stats()?,
-    };
-    let mut scored: Vec<(f64, i64, String)> = Vec::new();
+    let mut scored: Vec<(f64, Node)> = Vec::new();
     for (node, instances, tokens) in matched {
-        let Some(&at) = catalog.by_id.get(&node.id) else {
+        if !catalog.by_id.contains_key(&node.id) {
             continue;
-        };
+        }
         if !filters.admits(node.kind, node.language, &node.name, &node.file_path) {
             continue;
         }
@@ -83,9 +84,12 @@ pub(crate) fn fts_candidate_page(
             })
             .collect();
         let bm25 = fts5_bm25(&corpus, &in_row, tokens, &FORK_BM25_WEIGHTS);
-        scored.push((bm25, catalog.rows[at].row_id, node.id));
+        scored.push((bm25, node));
     }
-    scored.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    scored.sort_by(|a, b| {
+        a.0.total_cmp(&b.0)
+            .then_with(|| answer_key(&a.1).cmp(&answer_key(&b.1)))
+    });
     let Some(take) = take() else {
         return Ok(Vec::new());
     };
@@ -93,9 +97,17 @@ pub(crate) fn fts_candidate_page(
         .into_iter()
         .skip(offset)
         .take(take)
-        .map(|(bm25, _, id)| Candidate {
-            id,
+        .map(|(bm25, node)| Candidate {
+            id: node.id,
             score: bm25.abs(),
         })
         .collect())
+}
+
+fn corpus(store: &Store, view_totals: ViewTotals) -> Result<Option<Fts5CorpusStats>, String> {
+    match view_totals {
+        ViewTotals::Store => super::view_corpus_stats(store),
+        ViewTotals::Read(totals) => Ok(Some(totals)),
+        ViewTotals::Unread => Ok(None),
+    }
 }

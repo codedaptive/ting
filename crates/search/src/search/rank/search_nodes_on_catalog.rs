@@ -1,4 +1,5 @@
 use super::candidate_page::candidate_page;
+use super::keep_best_hits::keep_best_hits;
 use super::search_budgets::SearchBudgets;
 use super::{
     exact_name_supplement, field_filters_can_match, Candidate, CandidateFilters, NodeCatalog,
@@ -37,6 +38,11 @@ pub fn search_nodes_on_catalog(
         .layer_node_ids
         .as_deref()
         .map_or(&[][..], Vec::as_slice);
+    let nodes_of = |ids: &[&str]| {
+        store
+            .nodes_by_ids(ids)
+            .map_err(|err| format!("search: reading tied candidates: {err}"))
+    };
     let mut candidates = candidate_page(
         store,
         catalog,
@@ -47,9 +53,10 @@ pub fn search_nodes_on_catalog(
         &filters,
         &budgets,
         options.offset,
+        &nodes_of,
     )?;
     if !query.is_empty() {
-        exact_name_supplement(catalog, query, &filters, &mut candidates);
+        exact_name_supplement(catalog, query, &filters, &mut candidates, &nodes_of)?;
     }
     let mut results = with_nodes(store, candidates)?;
     if let Some(fields) = &filters.fields {
@@ -73,8 +80,8 @@ pub fn search_nodes_on_catalog(
             deprioritized,
         );
     }
-    results.sort_by(|a, b| b.score.total_cmp(&a.score));
-    results.truncate(budgets.kept(results.len()));
+    let kept = budgets.kept(results.len());
+    keep_best_hits(&mut results, kept);
     Ok(results)
 }
 

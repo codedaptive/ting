@@ -63,6 +63,7 @@ fn an_older_format_sidecar_is_read_and_vouches_for_no_revision() {
             .unwrap()
             .unwrap();
         assert_eq!(reader.store_revision(), None, "{label}");
-        assert_eq!(reader.corpus_stats().unwrap().rows, 2, "{label}");
+        reader.refresh().unwrap();
+        assert_eq!(reader.view.unwrap().meta.documents, 2, "{label}");
     }
 }
