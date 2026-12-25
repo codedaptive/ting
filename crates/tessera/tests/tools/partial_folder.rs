@@ -543,13 +543,15 @@ fn handler_index_answer(case: &str) {
     assert!(!result.is_error, "{case}: {:?}", result.content);
     assert!(result.content.iter().all(|item| item.text != PARTIAL_INDEX_SIGN), "{case}: {:?}", result.content);
     let text = &result.content[0].text;
-    let (_, block) = text.split_once(&format!("\n\n{PARTIAL_INDEX_SIGN}\n\nIndex: "))
+    let (_, tail) = text.split_once(&format!("\n\n{PARTIAL_INDEX_SIGN}\n\n"))
         .unwrap_or_else(|| panic!("{case}: {text}"));
-    let block = format!("Index: {block}");
-    assert!(block.lines().all(|line| {
+    let mut lines = tail.lines()
+        .skip_while(|line| line.starts_with("Stale: ") || line.starts_with("Folder: "))
+        .peekable();
+    assert!(lines.peek().is_some() && lines.all(|line| {
         line.starts_with("Index: ") && line.rsplit_once(" write ")
             .is_some_and(|(_, digits)| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
-    }), "{case}: {block}");
+    }), "{case}: {tail}");
 }
 cases!(handler_index_answer;
     partial_folder_explore_index_last: "explore",
