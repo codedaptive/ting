@@ -1,12 +1,7 @@
-use std::collections::{BTreeMap, HashSet};
-
-use persistence_kit::TypedValue;
-
-use super::delete_rows_with_ids::delete_rows_with_ids;
 use super::layered_store::LayeredStore;
 use super::override_rows::OverrideRows;
+use super::replace_held_paths::replace_held_paths;
 use super::retarget_own_edges::retarget_own_edges;
-use super::tombstone_path::tombstone_path;
 use crate::database::base::write_layers_below::write_layers_below;
 use crate::database::writes::delete_edge_rows_by_key::delete_edge_rows_by_key;
 use crate::layer_file::{
@@ -21,29 +16,7 @@ impl LayerFileWrites for LayeredStore {
         held: &[HeldPath],
         tombstones: &[&str],
     ) -> Result<(), StoreError> {
-        self.layer_transaction(|rows| {
-            delete_rows_with_ids(rows, &[("layer_held_paths", "path"), ("path_tombstones", "path")], paths)?;
-            let held_paths: HashSet<_> = held.iter().map(|entry| entry.path.as_str()).collect();
-            for &path in paths {
-                if held_paths.contains(path) {
-                    continue;
-                }
-                let base = self.base.nodes_by_file(path)?;
-                let ids: Vec<_> = base.iter().map(|node| node.id.as_str()).collect();
-                delete_rows_with_ids(rows, &[("layer_node_pairs", "base_node_id")], &ids)?;
-            }
-            for entry in held {
-                let values = BTreeMap::from([
-                    ("path".into(), TypedValue::Text(entry.path.clone())),
-                    ("blob_id".into(), entry.blob_id.clone().map_or(TypedValue::Null, TypedValue::Text)),
-                ]);
-                rows.upsert("layer_held_paths", values, &["path".into()]).map_err(StoreError::Kit)?;
-            }
-            for path in tombstones {
-                tombstone_path(rows, path)?;
-            }
-            Ok(())
-        })
+        replace_held_paths(self, paths, held, tombstones)
     }
 
     fn replace_node_pairs(&self, path: &str, pairs: &[NodePair]) -> Result<usize, StoreError> {
