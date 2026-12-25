@@ -104,6 +104,7 @@ macro_rules! queued_rows {
                 assert!(jobs.all().iter().any(|line| line.contains(&format!(" job end {} {root_text} failed:", $kind)) && line.contains("lineage levels")), "{:?}", jobs.all());
                 let wire = RefCell::new(&mut wire);
                 assert!(wait_for(|| wire.borrow_mut().request("queueEmpty", json!({}))["result"]["empty"] == true));
+                assert!(!jobs.all().iter().any(|line| line.contains(&format!(" job start cold-build {root_text}"))), "{:?}", jobs.all());
                 assert_eq!(writer_pid(&root), None);
                 assert!(!database_path(&root).exists());
                 assert_ne!(wire.borrow_mut().request("ensure", json!({"projectPath": root_text}))["result"]["kind"], "ready");
