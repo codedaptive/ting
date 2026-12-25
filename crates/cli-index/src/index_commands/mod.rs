@@ -20,6 +20,10 @@ mod print_sync_result;
 use print_sync_result::print_sync_result;
 mod run_uninit;
 use run_uninit::run_uninit;
+mod uninit_target;
+pub(crate) use uninit_target::UninitTarget;
+mod uninit_target_of;
+pub(crate) use uninit_target_of::uninit_target_of;
 #[cfg(test)]
 mod init_data_dir_notice_tests;
 #[cfg(test)]

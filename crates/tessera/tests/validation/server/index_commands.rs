@@ -247,6 +247,135 @@ fn validation_uninit_only_removes_the_selected_index() {
     }
 }
 
+fn index_snapshot(dir: &Path) -> Vec<(std::ffi::OsString, Vec<u8>)> {
+    let mut entries: Vec<_> = std::fs::read_dir(dir).unwrap().map(|entry| {
+        let entry = entry.unwrap();
+        (entry.file_name(), std::fs::read(entry.path()).unwrap())
+    }).collect();
+    entries.sort();
+    entries
+}
+
+fn uninit_foreign_case(case: &str) {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    #[cfg(unix)]
+    let _server = ServerGuard::new(&p);
+    let db = database_path(&p.0);
+    let dir = db.parent().unwrap();
+    std::fs::create_dir_all(dir).unwrap();
+    match case {
+        "sqlite_zero" | "sqlite_seven" => {
+            let conn = rusqlite::Connection::open(&db).unwrap();
+            conn.execute_batch(if case == "sqlite_zero" {
+                "CREATE TABLE foreign_table(x); PRAGMA user_version=0;"
+            } else {
+                "CREATE TABLE foreign_table(x); PRAGMA user_version=7;"
+            }).unwrap();
+        }
+        "journal" | "wal" => {
+            std::fs::write(&db, vec![b'x'; 512]).unwrap();
+            std::fs::write(dir.join(format!("{DATABASE_FILENAME}-{case}")), b"pending sidecar").unwrap();
+        }
+        _ => unreachable!(),
+    }
+    let before = index_snapshot(dir);
+    let output = run_output(&p.0, &p.0.join("state"), &[("CCTING_NO_WATCH", "1")], &["uninit", "--force"]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(0), "{case}: {stdout} {}", String::from_utf8_lossy(&output.stderr));
+    if case.starts_with("sqlite_") {
+        assert!(stdout.contains(&format!("Ting is not initialized in {}", p.0.display())), "{case}: {stdout}");
+        assert!(!p.0.join("state/server.pid").exists(), "{case}");
+    }
+    assert!(stdout.contains(&format!("Kept {} (foreign)", db.display())), "{case}: {stdout}");
+    assert_eq!(index_snapshot(dir), before, "{case}: index folder changed");
+}
+
+macro_rules! uninit_foreign_rows {
+    ($($name:ident => $case:literal),* $(,)?) => { $(
+        #[test]
+        fn $name() { uninit_foreign_case($case); }
+    )* };
+}
+
+uninit_foreign_rows!(
+    validation_uninit_foreign_sqlite_zero => "sqlite_zero",
+    validation_uninit_foreign_sqlite_seven => "sqlite_seven",
+    validation_uninit_foreign_journal => "journal",
+    validation_uninit_foreign_wal => "wal",
+);
+
+fn uninit_live_case(keep: bool) {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    #[cfg(unix)]
+    let _server = ServerGuard::new(&p);
+    let env = [("CCTING_NO_WATCH", "1")];
+    let state = p.0.join("state");
+    p.init_env(&env);
+    let warm = run_env(&p.0, &state, &env, &["sync"]);
+    assert_eq!(warm.0, 0, "{}", warm.1);
+    p.source("updated");
+    let synced = run_env(&p.0, &state, &env, &["sync"]);
+    assert_eq!(synced.0, 0, "{}", synced.1);
+    let dir = p.0.join(DEFAULT_INDEX_DIR);
+    let kept = dir.join("keep.txt");
+    if keep {
+        std::fs::write(&kept, b"keep these bytes").unwrap();
+    }
+    let output = run_output(&p.0, &state, &env, &["uninit", "--force"]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(0), "{stdout} {}", String::from_utf8_lossy(&output.stderr));
+    assert!(stdout.contains(&format!("Removed Ting from {}", p.0.display())), "{stdout}");
+    if keep {
+        assert!(stdout.contains(&format!("Kept {} (foreign)", kept.display())), "{stdout}");
+        assert_eq!(std::fs::read(&kept).unwrap(), b"keep these bytes");
+    } else {
+        assert!(!dir.exists());
+    }
+}
+
+#[test]
+fn validation_uninit_live_index_after_sync() { uninit_live_case(false); }
+
+#[test]
+fn validation_uninit_live_index_keeps_foreign_file() { uninit_live_case(true); }
+
+#[cfg(unix)]
+fn headerless_backup_case(args: &[&str]) {
+    use std::os::unix::fs::PermissionsExt;
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let _server = ServerGuard::new(&p);
+    let db = database_path(&p.0);
+    let dir = db.parent().unwrap();
+    std::fs::create_dir_all(dir).unwrap();
+    let backup = p.0.join(".mootx01-key-backup");
+    std::fs::create_dir(&backup).unwrap();
+    std::fs::set_permissions(&backup, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let path = dir.to_str().unwrap().as_bytes();
+    let hash = path.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x0000_0100_0000_01b3));
+    let mut record = vec![42u8; 32];
+    record.extend_from_slice(path);
+    std::fs::write(backup.join(format!("{hash:016x}")), record).unwrap();
+    std::fs::write(&db, vec![b'x'; 512]).unwrap();
+    assert!(!dir.join("db.key").exists());
+    let output = run_output(&p.0, &p.0.join("state"), &[("HOME", p.0.to_str().unwrap()), ("CCTING_NO_WATCH", "1")], args);
+    if args[0] == "uninit" {
+        assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+        assert_eq!(std::fs::read(&db).unwrap(), vec![b'x'; 512]);
+    }
+    assert!(!dir.join("db.key").exists(), "{}", String::from_utf8_lossy(&output.stderr));
+}
+
+#[cfg(unix)]
+#[test]
+fn validation_uninit_headerless_backup_does_not_restore_key() { headerless_backup_case(&["uninit", "--force"]); }
+
+#[cfg(unix)]
+#[test]
+fn validation_status_headerless_backup_does_not_restore_key() { headerless_backup_case(&["status"]); }
+
 #[test]
 fn validation_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_initialized_message() {
     let _slot = process_slot(false);

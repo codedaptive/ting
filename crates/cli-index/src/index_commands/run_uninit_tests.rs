@@ -1,5 +1,5 @@
 // codechi:test rit
-use super::run_uninit;
+use super::{index_maintenance_command, run_uninit};
 use crate::index_support::IndexOptions;
 use crate::initialized;
 use ::cli_support::ASCII_GLYPHS;
@@ -44,4 +44,62 @@ fn rit_uninitialized_uninit_is_a_successful_no_op_without_reading_confirmation()
         &mut Cursor::new("y\n"), &mut out, &mut Vec::new()).unwrap(), 0);
     assert!(String::from_utf8(out).unwrap().contains("Ting is not initialized in"));
     assert!(!tmp.join(DEFAULT_INDEX_DIR).exists());
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_uninit_classifies_the_own_database_before_requesting_the_server() {
+        let rows = [
+            ("missing", false, false),
+            ("empty", false, false),
+            ("foreign", true, false),
+            ("empty wal", true, false),
+            ("pending wal", false, true),
+            ("directory", true, false),
+            #[cfg(unix)]
+            ("symlink", false, false),
+        ];
+        for (case, kept, request) in rows {
+            let tmp = TempDir::new("cli-uninit-target");
+            let db = tmp.join(DEFAULT_INDEX_DIR).join("ccting.db");
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            match case {
+                "missing" => {},
+                "empty" => std::fs::write(&db, []).unwrap(),
+                "foreign" | "empty wal" | "pending wal" => {
+                    std::fs::write(&db, [b'x'; 512]).unwrap();
+                    if case == "empty wal" { std::fs::write(db.with_file_name("ccting.db-wal"), []).unwrap(); }
+                    if case == "pending wal" { std::fs::write(db.with_file_name("ccting.db-wal"), [1]).unwrap(); }
+                },
+                "directory" => std::fs::create_dir(&db).unwrap(),
+                #[cfg(unix)]
+                "symlink" => {
+                    let target = tmp.join("target.db");
+                    ::store::Store::open_writer(&target).unwrap().close().unwrap();
+                    std::os::unix::fs::symlink(target, &db).unwrap();
+                },
+                _ => unreachable!(),
+            }
+            let env = ServeEnv { state_dir: Some("relative".into()), ..ServeEnv::default() };
+            let (mut out, mut err) = (Vec::new(), Vec::new());
+            let status = index_maintenance_command("uninit", &["--force".into()], &tmp.path, &env, &ASCII_GLYPHS, false,
+                &mut Cursor::new(""), &mut out, &mut err);
+            let out = String::from_utf8(out).unwrap();
+            let err = String::from_utf8(err).unwrap();
+            if request {
+                assert_eq!(status, 1, "{case}: {err}");
+                assert!(!out.contains("Ting is not initialized"), "{case}: {out}");
+                assert!(err.contains("Failed to uninitialize: CCTING_STATE_DIR must be an absolute path"), "{case}: {err}");
+            } else {
+                assert_eq!(status, 0, "{case}: {err}");
+                assert!(out.contains(&format!("Ting is not initialized in {}", tmp.path.display())), "{case}: {out}");
+                assert_eq!(out.contains(&format!("Kept {} (foreign)", db.display())), kept, "{case}: {out}");
+            }
+            if matches!(case, "foreign" | "empty wal" | "pending wal") {
+                assert_eq!(std::fs::read(db).unwrap(), [b'x'; 512], "{case}");
+            }
+        }
+    }
 }
