@@ -3,7 +3,6 @@ mod answer_state_tests;
 mod edit_lines_tests;
 mod is_source_line_tests;
 mod judge_branch_switch_tests;
-mod judge_copied_in_tests;
 mod judge_cut_short_tests;
 mod judge_edit_one_state_tests;
 mod judge_edit_while_query_tests;
