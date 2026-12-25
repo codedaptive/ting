@@ -25,6 +25,9 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Op
     }
     let state_dir = &shared.options.state_dir;
     let root = nearest_root(state_dir, &path, folder);
+    if validate_project_path_with_home(&root, shared.options.home.as_deref()).is_some() {
+        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
+    }
     let key = HoldKey::of(&root, folder);
     if own_layer_folder(&default_vcs(), &root) {
         if shared.lock().building.contains(&key) {
@@ -73,9 +76,6 @@ fn ensure_layer(shared: &ServiceShared, root: &Path, key: HoldKey) -> EnsureOutc
 }
 
 fn ensure_unindexed(shared: &ServiceShared, root: &Path, key: HoldKey) -> EnsureOutcome {
-    if sensitive_root(shared, root) {
-        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
-    }
     if is_rebuild_in_progress_in(root, key.folder.as_deref()) {
         return EnsureOutcome::Building { root: key.root };
     }
@@ -83,15 +83,10 @@ fn ensure_unindexed(shared: &ServiceShared, root: &Path, key: HoldKey) -> Ensure
 }
 
 fn ensure_abandoned(shared: &ServiceShared, path: &Path, root: &Path, key: HoldKey) -> EnsureOutcome {
-    let own = git_worktree_root(&default_vcs(), path).is_some_and(|worktree| root_key(&worktree) == key.root);
-    if !own || sensitive_root(shared, root) {
-        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
+    if git_worktree_root(&default_vcs(), path).is_some_and(|worktree| root_key(&worktree) == key.root) {
+        return seed_or_cold_build(shared, root, key, true);
     }
-    seed_or_cold_build(shared, root, key, true)
-}
-
-fn sensitive_root(shared: &ServiceShared, root: &Path) -> bool {
-    validate_project_path_with_home(root, shared.options.home.as_deref()).is_some()
+    EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
 }
 
 fn seed_or_cold_build(shared: &ServiceShared, root: &Path, key: HoldKey, replace_abandoned: bool) -> EnsureOutcome {

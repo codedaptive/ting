@@ -33,6 +33,9 @@ pub(super) fn queue_at_session_start_with(
     }
     let state_dir = &shared.options.state_dir;
     let root = nearest_root(state_dir, &path, folder);
+    if validate_project_path_with_home(&root, shared.options.home.as_deref()).is_some() {
+        return Nothing;
+    }
     let key = HoldKey::of(&root, folder);
     if own_layer_folder(&default_vcs(), &root)
         || project_layer_of(state_dir, &root).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
@@ -41,7 +44,6 @@ pub(super) fn queue_at_session_start_with(
     }
     if (shared.options.env)("CCTING_NO_AUTO_SEED").as_deref() == Some("1")
         || database_path_in(&root, index_folder(folder).as_deref()).is_file()
-        || validate_project_path_with_home(&root, shared.options.home.as_deref()).is_some()
         || is_rebuild_in_progress_in(&root, key.folder.as_deref())
     {
         return Nothing;

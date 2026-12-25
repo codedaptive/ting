@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use super::current_generation::current_generation;
 use super::hold_key::HoldKey;
 use super::layer_finished::layer_finished;
 use super::own_layer_key::own_layer_key;
@@ -34,13 +35,9 @@ pub(super) fn layer_state_of(
         return Ok(Some(answer));
     }
     if own {
-        let key = own_layer_key(path, key.folder.as_deref());
+        let key = own_layer_key(path, index_folder(key.folder.as_deref()).as_deref());
         let built = shared.registry.read().is_ok_and(|registry| {
-            registry.own_layers.iter().any(|layer| {
-                layer.key == key && layer.generations.iter().any(|generation| {
-                    Some(generation.generation) == layer.current_generation && generation.state == StoreState::Published
-                })
-            })
+            current_generation(&registry, &key).is_some_and(|generation| generation.state == StoreState::Published)
         });
         return Ok(built.then_some(LayerState::Built));
     }
