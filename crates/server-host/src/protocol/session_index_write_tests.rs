@@ -22,6 +22,7 @@ struct FakeBuilder {
     roots: Mutex<Vec<PathBuf>>,
     asked_in: Mutex<Vec<(&'static str, PathBuf, Option<String>)>>,
     write_error: Option<WatchSyncError>,
+    removal: Option<::builder::IndexRemoval>,
     writes: Mutex<Vec<(&'static str, PathBuf, Option<String>, bool)>>,
     projects: OnceLock<Arc<OpenProjects>>,
     probe: Mutex<Option<JoinHandle<()>>>,
@@ -81,7 +82,7 @@ impl ProjectBuilder for FakeBuilder {
     fn index(&self, root: &Path, folder: Option<&str>, quiet: bool) -> Option<Result<BuildAnswer, WatchSyncError>> {
         self.write("index", root, folder, quiet, serde_json::from_value(build_json()).unwrap())
     }
-    fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, WatchSyncError>> {
+    fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<::builder::IndexRemoval, WatchSyncError>> {
         if self.observe_removal {
             let projects = self.projects.get().unwrap();
             *self.removal_state.lock().unwrap() = Some((
@@ -89,7 +90,9 @@ impl ProjectBuilder for FakeBuilder {
                 projects.is_fenced_in(root, folder),
             ));
         }
-        self.write("remove_index", root, folder, false, true)
+        self.write("remove_index", root, folder, false, self.removal.clone().unwrap_or_else(|| ::builder::IndexRemoval {
+            removed: true, kept: vec![], unlinked: vec![],
+        }))
     }
 }
 
@@ -223,24 +226,39 @@ mod integration {
     fn zit_init_index_and_uninit_route_to_their_builder_method_with_folder_and_quiet_and_reply_with_its_answer() {
         let held = || Some(WatchSyncError::LockUnavailable("held".into()));
         let some = |folder: &str| Some(folder.to_string());
+        let kept = || ::builder::KeptIndexEntry {
+            path: "/r/.ccting/keep.txt".into(), reason: ::builder::KeptIndexReason::Foreign,
+        };
         let rows = [
-            ("init in a folder", json!({"root":"/r","op":"init","folder":".cg"}), None,
+            ("init in a folder", json!({"root":"/r","op":"init","folder":".cg"}), None, None,
                 json!({"result":{"routed":true,"result":{"outcome":"alreadyInitialized","root":"/r"}}}), vec![("init", some(".cg"), false)]),
-            ("quiet index in a folder", json!({"root":"/r","op":"index","folder":".cg","quiet":true}), None,
+            ("quiet index in a folder", json!({"root":"/r","op":"index","folder":".cg","quiet":true}), None, None,
                 json!({"result":{"routed":true,"result":build_json()}}), vec![("index", some(".cg"), true)]),
-            ("index, no folder, not quiet", json!({"root":"/r","op":"index"}), None,
+            ("index, no folder, not quiet", json!({"root":"/r","op":"index"}), None, None,
                 json!({"result":{"routed":true,"result":build_json()}}), vec![("index", None, false)]),
-            ("uninit in a folder", json!({"root":"/r","op":"uninit","folder":".cg"}), None,
-                json!({"result":{"routed":true,"result":{"removed":true}}}), vec![("remove_index", some(".cg"), false)]),
-            ("uninit, null folder", json!({"root":"/r","op":"uninit","folder":null}), None,
-                json!({"result":{"routed":true,"result":{"removed":true}}}), vec![("remove_index", None, false)]),
-            ("uninit contention", json!({"root":"/r","op":"uninit"}), held(),
+            ("uninit in a folder", json!({"root":"/r","op":"uninit","folder":".cg"}), None, None,
+                json!({"result":{"routed":true,"result":{"removed":true,"kept":[]}}}), vec![("remove_index", some(".cg"), false)]),
+            ("uninit, null folder", json!({"root":"/r","op":"uninit","folder":null}), None, None,
+                json!({"result":{"routed":true,"result":{"removed":true,"kept":[]}}}), vec![("remove_index", None, false)]),
+            ("uninit kept", json!({"root":"/r","op":"uninit"}), None,
+                Some(::builder::IndexRemoval { removed: false, kept: vec![kept()], unlinked: vec![] }),
+                json!({"result":{"routed":true,"result":{"removed":false,"kept":[{"path":"/r/.ccting/keep.txt","reason":"foreign"}]}}}), vec![("remove_index", None, false)]),
+            ("uninit kept and unlinked", json!({"root":"/r","op":"uninit"}), None,
+                Some(::builder::IndexRemoval { removed: true, kept: vec![kept()], unlinked: vec!["/r/.ccting".into()] }),
+                json!({"result":{"routed":true,"result":{"removed":true,"kept":[{"path":"/r/.ccting/keep.txt","reason":"foreign"}],"unlinked":["/r/.ccting"]}}}), vec![("remove_index", None, false)]),
+            ("uninit contention", json!({"root":"/r","op":"uninit"}), held(), None,
                 json!({"error":{"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}}), vec![("remove_index", None, false)]),
-            ("non-string folder", json!({"root":"/r","op":"index","folder":5}), None,
+            ("uninit stopping", json!({"root":"/r","op":"uninit"}), Some(WatchSyncError::Failed("the index builder is stopping".into())), None,
+                json!({"error":{"code":-32603,"message":"the index builder is stopping","data":{"errorName":"Error"}}}), vec![("remove_index", None, false)]),
+            ("uninit held by pid", json!({"root":"/r","op":"uninit"}), Some(WatchSyncError::LockUnavailable("index held by pid 4242 (ccting serve)".into())), None,
+                json!({"error":{"code":-32603,"message":"index held by pid 4242 (ccting serve)","data":{"errorName":"LockUnavailableError"}}}), vec![("remove_index", None, false)]),
+            ("uninit removal failure", json!({"root":"/r","op":"uninit"}), Some(WatchSyncError::Failed("could not remove the index of /r: /r/.ccting/ccting.db: Permission denied; left: /r/.ccting/ccting.db, /r/.ccting/db.key".into())), None,
+                json!({"error":{"code":-32603,"message":"could not remove the index of /r: /r/.ccting/ccting.db: Permission denied; left: /r/.ccting/ccting.db, /r/.ccting/db.key","data":{"errorName":"Error"}}}), vec![("remove_index", None, false)]),
+            ("non-string folder", json!({"root":"/r","op":"index","folder":5}), None, None,
                 json!({"error":{"code":-32602,"message":"Invalid folder"}}), vec![]),
         ];
-        for (case, params, write_error, expected, asked) in rows {
-            let builder = Arc::new(FakeBuilder { write_error, ..Default::default() });
+        for (case, params, write_error, removal, expected, asked) in rows {
+            let builder = Arc::new(FakeBuilder { write_error, removal, ..Default::default() });
             let answer = reply(&session(Some(builder.clone())), params);
             let key = if expected.get("error").is_some() { "error" } else { "result" };
             assert_eq!(json!({key: answer[key]}), expected, "{case}");
@@ -257,7 +275,7 @@ mod integration {
         drop(engine.projects.open_in(Path::new("/r"), None).unwrap());
         assert_eq!(engine.projects.roots(), [PathBuf::from("/r")]);
         let session = Session::shared(None, &[], engine).with_control_client(true);
-        assert_eq!(reply(&session, json!({"root":"/r","op":"uninit"}))["result"], json!({"routed":true,"result":{"removed":true}}));
+        assert_eq!(reply(&session, json!({"root":"/r","op":"uninit"}))["result"], json!({"routed":true,"result":{"removed":true,"kept":[]}}));
         assert_eq!(*builder.removal_state.lock().unwrap(), Some((false, true)));
     }
 
@@ -303,7 +321,7 @@ mod integration {
             ("init", guidance.clone(), vec![]),
             ("index", guidance.clone(), vec![]),
             ("sync", guidance, vec![]),
-            ("uninit", json!({"routed":true,"result":{"removed":true}}), removed),
+            ("uninit", json!({"routed":true,"result":{"removed":true,"kept":[]}}), removed),
         ] {
             let builder = Arc::new(FakeBuilder::default());
             let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))

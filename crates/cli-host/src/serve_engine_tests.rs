@@ -53,6 +53,18 @@ mod integration {
     use std::path::{Path, PathBuf};
     use std::time::{Duration, Instant};
 
+    #[test]
+    fn index_reader_does_not_open_during_release_fence() {
+        let root = TempDir::new("serve-engine-reader-fence");
+        let state = TempDir::new("serve-engine-reader-state");
+        let engine = serve_engine(ToolRegistry::new(), None, None, &state.path);
+        assert!(matches!(engine.projects.open_index_reader_in(&root.path, None, |_| ()), Some(Err(_))));
+        let fenced = engine.projects.release_fenced_in(&root.path, None, || {
+            engine.projects.open_index_reader_in(&root.path, None, |_| ())
+        });
+        assert!(fenced.is_none());
+    }
+
     fn indexed(root: &Path) -> PathBuf {
         std::fs::write(root.join("main.ts"), "export function main() { return 1; }\n").unwrap();
         let options = IndexOptions { threads: 1, ..IndexOptions::default() };

@@ -84,7 +84,11 @@ pub trait ProjectBuilder: Send + Sync {
         self.index(root, folder, quiet)
     }
 
-    fn remove_index(&self, _root: &Path, _folder: Option<&str>) -> Option<Result<bool, ::watch_sync::WatchSyncError>> {
+    fn remove_index(
+        &self,
+        _root: &Path,
+        _folder: Option<&str>,
+    ) -> Option<Result<::builder::IndexRemoval, ::watch_sync::WatchSyncError>> {
         None
     }
 

@@ -9,6 +9,8 @@ use crate::engine::Engine;
 use ::builder::BuildProgress;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::{lineage_guidance, ErrorCode, QueuePlace, QueuedPlace};
+use ::shared::git::canonical_path;
+use ::store::location::database_path_in;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -42,7 +44,7 @@ impl Session {
         let key = folder_key(root, folder);
         let queue_place = || builder.queue_place_in(root, key.as_deref(), true);
         held_sync(builder.as_ref(), root, key.as_deref(), building, &queue_place, || {
-            ::store::Store::needs_rebuild(&::store::location::database_path_in(root, folder))
+            ::store::Store::needs_rebuild(&database_path_in(root, folder))
         })
     }
 }
@@ -96,10 +98,10 @@ fn builder_write(
         "index" => builder_write_answer(projects.release_fenced_in(root, folder, || {
             builder.index_with_progress(root, folder, quiet, &mut progress)
         }), &queue_place),
-        _ => {
-            let removed = projects.release_fenced_in(root, folder, || builder.remove_index(root, folder));
-            builder_write_answer(removed.map(|r| r.map(|removed| json!({"removed": removed}))), &queue_place)
-        }
+        _ => builder_write_answer(projects.release_fenced_in(root, folder, || {
+            ::repo_state::end_freshness_measurements_of(&database_path_in(&canonical_path(root), folder));
+            builder.remove_index(root, folder)
+        }), &queue_place),
     }
 }
 
