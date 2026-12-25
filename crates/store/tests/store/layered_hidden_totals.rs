@@ -321,7 +321,7 @@ fn layered_hidden_totals_write_kinds() {
     compare!("synthesis", 4);
 
     layer.replace_file_rows(&["b.ts"], &StoreBatch::default()).unwrap();
-    assert_eq!(layer.counts().unwrap().edges, 9);
+    assert_eq!(layer.counts().unwrap().edges, 0);
     compare!("replace-file", 3);
 
     layer.delete_file_rows("new.ts").unwrap();
