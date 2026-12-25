@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 
-use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
 use ::builder::{BuilderRequest, BuilderService};
 use ::repo_state::GitVcs;
 use ::store::location::{database_path, graph_file_path};
@@ -56,11 +55,6 @@ impl Fixture {
         }
         let vcs = GitVcs::default();
         let state = tree.root.join("state");
-        register_project_over(&state, &zone, &RegisterOptions {
-            kind: Some(ProjectKind::Overlay),
-            base: Some(root.to_str().unwrap().into()),
-            ..Default::default()
-        }, &vcs).unwrap();
         let base = Store::open_writer(&database_path(&root)).unwrap();
         let index_options = crate::support::options(&vcs);
         assert!(::index::index_repo(&root, &base, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
@@ -71,14 +65,6 @@ impl Fixture {
         assert!(built.is_some_and(|result| result.success));
         base.close().unwrap();
         Self { _tree: tree, state, zone, requests, root_commit, zone_commit }
-    }
-
-    fn register(&self, path: &Path, base: &Path) {
-        register_project_over(&self.state, path, &RegisterOptions {
-            kind: Some(ProjectKind::Overlay),
-            base: Some(base.to_str().unwrap().into()),
-            ..Default::default()
-        }, &GitVcs::default()).unwrap();
     }
 
     fn move_zone(&self) -> String {
@@ -142,7 +128,6 @@ impl Driver {
     }
 
     fn ensure(&mut self, f: &Fixture, n: usize) {
-        f.register(&f.requests[n], &f.zone);
         let reply = self.request("ensure", json!({"projectPath": f.requests[n]}));
         assert_eq!(reply["result"]["kind"], "building");
     }

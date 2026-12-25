@@ -3,22 +3,15 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
 
-use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
-use ::builder::{read_layer_currency, EnsureOutcome};
-use ::builder_process::LayerReadiness;
 use ::index::overlay::{build_overlay, catch_up_overlay, sync_base, OverlayCurrency, FOLD_IN_KEY, LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use ::index::{index_repo, read_index_build_facts, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
 use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 use ::store::location::{database_path, DEFAULT_INDEX_DIR};
-use ::store::{LayeredStore, Store, StoreBatch};
+use ::store::{LayeredStore, Store};
 
-use crate::builder_process_support::{client_options, wait_for, BUILDER_NO_WATCH};
-use crate::builder_service_support::in_process;
 use crate::support::{git, snapshot, temp_tree, write, TempTree};
-use crate::test_client::TestClient;
 
 fn options(vcs: &GitVcs) -> IndexOptions<'_> {
     IndexOptions { indexed_at: Some(1_000), threads: 1, files_per_batch: 1, resolve: false, git: Some(vcs), ..IndexOptions::default() }
@@ -26,7 +19,6 @@ fn options(vcs: &GitVcs) -> IndexOptions<'_> {
 
 struct Fixture {
     _tree: TempTree,
-    state: PathBuf,
     base_root: PathBuf,
     worktree: PathBuf,
     base: Store,
@@ -75,11 +67,7 @@ impl Fixture {
         }
         let worktree = tree.root.join("worktree");
         git(&base_root, &["worktree", "add", "-q", "--detach", worktree.to_str().unwrap(), "HEAD"]);
-        let state = tree.root.join("state");
-        register_project_over(&state, &worktree, &RegisterOptions {
-            base: Some(base_root.to_str().unwrap().into()), kind: Some(ProjectKind::Overlay), ..RegisterOptions::default()
-        }, &vcs).unwrap();
-        Self { _tree: tree, state, base_root, worktree, base, commit }
+        Self { _tree: tree, base_root, worktree, base, commit }
     }
 
     fn change_worktree(&self) {
@@ -122,20 +110,6 @@ fn land(root: &Path) -> String {
     git(root, &["rev-parse", "HEAD"])
 }
 
-#[test]
-fn zit_overlay_without_own_commit_reads_stale() {
-    let f = Fixture::new("wire-no-own-commit", true);
-    let path = database_path(&f.worktree);
-    let layer = LayeredStore::create(&path, f.base_reader()).unwrap();
-    layer.begin_index_job(1_000).unwrap();
-    layer.write_batch_with_metadata(&StoreBatch::default(), &[
-        (::store::schema::BASE_CONTENT_REVISION_KEY, &f.base.content_revision().unwrap().to_string()),
-    ], 1_000).unwrap();
-    layer.into_store().finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
-    let layer = LayeredStore::open_reader(&path, f.base_reader()).unwrap();
-    assert_eq!(::index::overlay::overlay_currency_of(&layer).unwrap(), OverlayCurrency::Stale);
-    assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Stale));
-}
 
 fn current_over_unsettled(name: &str, incomplete: bool) -> Fixture {
     let f = Fixture::with_index(name, true, incomplete);
@@ -164,12 +138,6 @@ macro_rules! unsettled_base_case {
                 assert_eq!(layer.own_completion().unwrap(), ::store::IndexCompletion::Complete);
                 assert_eq!(layer.completion().unwrap(), $completion);
                 assert_eq!(::index::overlay::overlay_currency_of(&layer).unwrap(), OverlayCurrency::Current);
-            }
-
-            #[test]
-            fn zit_unsettled_read_layer_currency_uses_the_layer_completion() {
-                let f = current_over_unsettled(stringify!($name), $incomplete);
-                assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Current));
             }
 
             #[test]
@@ -233,59 +201,8 @@ fn zit_refresh_over_incomplete_base_builds_and_reports_incomplete() {
     assert_eq!(layer.completion().unwrap(), ::store::IndexCompletion::Incomplete);
 }
 
-#[test]
-fn zit_writer_open_finishes_a_stopped_overlay_build() {
-    let f = Fixture::new("wire-writer", true);
-    f.change_worktree();
-    f.interrupted();
-    let vcs = GitVcs::default();
-    let fresh = LayeredStore::create(&f._tree.root.join("fresh.db"), f.base_reader()).unwrap();
-    let (fresh, result) = build_overlay(fresh, f.base.content_revision().unwrap(), &vcs, &f.worktree,
-        &Revision(f.commit.clone()), &options(&vcs), &mut |_| {}, None).unwrap();
-    assert!(result.success);
-    let (wire, _, serving) = in_process(&f.state);
-    let root = f.worktree.to_str().unwrap();
-    let wire = std::cell::RefCell::new(wire);
-    assert!(wait_for(|| wire.borrow_mut().request("ensure", serde_json::json!({"projectPath": root}))["result"]["kind"] == "ready"), "rule 10: layer did not become ready");
-    let mut wire = wire.into_inner();
-    let layer = LayeredStore::open_reader(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
-    assert!(layer.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
-    assert_eq!(files(&layer), files(&fresh));
-    wire.close();
-    serving.join().unwrap();
-}
 
-#[test]
-fn zit_reader_over_a_marked_overlay_asks_the_builder_then_reads_current() {
-    let f = Fixture::new("wire-reader", true);
-    f.change_worktree();
-    f.interrupted();
-    let mut opts = client_options(&f.state, Duration::from_secs(20));
-    opts.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
-    let guard = TestClient::start(opts);
-    let client = guard.client.as_ref().unwrap();
-    let root = f.worktree.to_str().unwrap();
-    assert!(wait_for(|| client.ensure(root, None) == EnsureOutcome::Ready { root: root.into() }), "rule 10: layer did not become ready");
-    client.caught_up(root);
-    let layer = LayeredStore::open(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
-    layer.set_metadata(OVERLAY_BUILD_KEY, "1", 1_000).unwrap();
-    drop(layer);
-    assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Marked));
-    assert_eq!(client.layer_ready(&f.state, &f.worktree), LayerReadiness::Current);
-    assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Current));
-}
 
-#[test]
-fn zit_reader_with_no_builder_reports_not_current() {
-    let f = Fixture::new("wire-no-builder", true);
-    f.change_worktree();
-    f.interrupted();
-    let guard = TestClient::start(client_options(&f.state, Duration::from_secs(20)));
-    let client = guard.client.as_ref().unwrap();
-    assert!(matches!(client.layer_ready(&f.state, &f.worktree), LayerReadiness::NotCurrent(_)));
-    let layer = LayeredStore::open_reader(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
-    assert_eq!(layer.metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"));
-}
 
 macro_rules! base_sync_case {
     ($name:ident, $git:expr) => {

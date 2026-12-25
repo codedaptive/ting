@@ -47,7 +47,7 @@ fn zit_absent_folder_maintenance_removes_record_and_layer() {
 fn zit_unlisted_directory_is_unregistered() {
     guarded(|| {
         let f = Fixture::new("teardown-unlisted");
-        let rec = f.register(false, None);
+        let rec = f.register();
         f.prune();
         let report = sweep_worktrees(&f.state, &GitVcs::default(), &|_| Ok(()));
         assert_eq!(report.torn, vec![rec.root]);
@@ -58,45 +58,11 @@ fn zit_unlisted_directory_is_unregistered() {
 }
 
 #[test]
-fn zit_matching_seed_is_released_deleted_and_unregistered() {
+fn zit_index_is_left_when_unregistered() {
     guarded(|| {
-        let f = Fixture::new("teardown-matching");
-        let nonce = f.index();
-        let rec = f.register(true, Some(nonce));
-        f.prune();
-        let released = RefCell::new(Vec::new());
-        let report = sweep_worktrees(&f.state, &GitVcs::default(), &|root| {
-            released.borrow_mut().push(root.to_owned());
-            Ok(())
-        });
-        assert_eq!(report.torn, vec![rec.root.clone()]);
-        assert_eq!(*released.borrow(), vec![rec.root]);
-        assert!(!f.root.join(DEFAULT_INDEX_DIR).exists());
-        assert!(f.root.join("app.rs").exists());
-        assert!(registered_project_of(&f.state, &f.root).is_none());
-    });
-}
-
-#[test]
-fn zit_unseeded_index_is_left_when_unregistered() {
-    guarded(|| {
-        let f = Fixture::new("teardown-unseeded");
+        let f = Fixture::new("teardown-index");
         f.index();
-        let rec = f.register(false, None);
-        f.prune();
-        let report = sweep_worktrees(&f.state, &GitVcs::default(), &|_| Ok(()));
-        assert_eq!(report.torn, vec![rec.root]);
-        assert!(database_path(&f.root).is_file());
-        assert!(registered_project_of(&f.state, &f.root).is_none());
-    });
-}
-
-#[test]
-fn zit_different_seed_nonce_leaves_index() {
-    guarded(|| {
-        let f = Fixture::new("teardown-different-nonce");
-        let nonce = f.index();
-        let rec = f.register(true, Some(format!("other-{nonce}")));
+        let rec = f.register();
         f.prune();
         let report = sweep_worktrees(&f.state, &GitVcs::default(), &|_| Ok(()));
         assert_eq!(report.torn, vec![rec.root]);
@@ -118,7 +84,6 @@ fn zit_live_worktree_settles_missing_common_dir() {
         assert_eq!(after.common_dir.as_deref(), f.common.to_str());
         assert_eq!(after.root, rec.root);
         assert_eq!(after.flags, rec.flags);
-        assert_eq!(after.seed_nonce, rec.seed_nonce);
         assert_eq!(after.registered_at, rec.registered_at);
     });
 }
@@ -143,13 +108,11 @@ fn zit_indeterminate_root_is_kept_without_release() {
 fn zit_common_dir_that_is_not_a_repository_is_indeterminate() {
     guarded(|| {
         let f = Fixture::new("teardown-non-repository-common");
-        let nonce = f.index();
+        f.index();
         f.prune();
         let not_git = f.main.join("notgit");
         fs::create_dir(&not_git).unwrap();
         let rec = register_project(&f.state, &f.root, &RegisterOptions {
-            seeded: true,
-            seed_nonce: Some(nonce),
             common_dir: Some(not_git.to_string_lossy().into_owned()),
             ..Default::default()
         }).unwrap();
@@ -195,7 +158,7 @@ fn zit_dangling_git_link_root_is_indeterminate_and_kept() {
 fn zit_same_directory_via_symlink_is_live() {
     guarded(|| {
         let f = Fixture::new("teardown-identity");
-        let mut rec = f.register(false, None);
+        let mut rec = f.register();
         let alias = f.tree.root.join("alias");
         std::os::unix::fs::symlink(&f.root, &alias).unwrap();
         rec.root = alias.to_string_lossy().into_owned();
@@ -208,8 +171,8 @@ fn zit_same_directory_via_symlink_is_live() {
 fn zit_release_failure_keeps_record_and_index() {
     guarded(|| {
         let f = Fixture::new("teardown-release-failure");
-        let nonce = f.index();
-        let rec = f.register(true, Some(nonce));
+        f.index();
+        let rec = f.register();
         f.prune();
         let before = fs::read(record_path(&f.state, &rec.root)).unwrap();
         let error = tear_down_root(&f.state, &GitVcs::default(), &rec, &|_| Err("release failed".into())).unwrap_err();
@@ -223,8 +186,8 @@ fn zit_release_failure_keeps_record_and_index() {
 fn zit_registration_changed_during_release_is_kept() {
     guarded(|| {
         let f = Fixture::new("teardown-reregister");
-        let nonce = f.index();
-        let rec = f.register(true, Some(nonce));
+        f.index();
+        let rec = f.register();
         f.prune();
         let removed = tear_down_root(&f.state, &GitVcs::default(), &rec, &|root| {
             assert_eq!(root, rec.root);
@@ -232,7 +195,7 @@ fn zit_registration_changed_during_release_is_kept() {
             Ok(())
         }).unwrap();
         assert!(!removed);
-        assert_eq!(registered_project_of(&f.state, &f.root).unwrap().flags, 3);
+        assert_eq!(registered_project_of(&f.state, &f.root).unwrap().flags, 1);
         assert!(database_path(&f.root).is_file());
     });
 }
@@ -241,7 +204,7 @@ fn zit_registration_changed_during_release_is_kept() {
 fn zit_worktree_restored_during_release_is_kept() {
     guarded(|| {
         let f = Fixture::new("teardown-restored");
-        let rec = f.register(false, None);
+        let rec = f.register();
         git(&f.main, &["worktree", "remove", "--force", "../wt"]);
         fs::create_dir(&f.root).unwrap();
         let removed = tear_down_root(&f.state, &GitVcs::default(), &rec, &|_| {
@@ -259,7 +222,7 @@ fn zit_worktree_restored_during_release_is_kept() {
 fn zit_pinned_gone_is_removed_and_pinned_live_is_unchanged() {
     guarded(|| {
         let f = Fixture::new("teardown-pinned");
-        f.register(false, None);
+        f.register();
         let gone = pin_project(&f.state, &f.root).unwrap();
         let live = register_project(&f.state, &f.main, &RegisterOptions {
             common_dir: Some(f.common.to_string_lossy().into_owned()), ..Default::default()

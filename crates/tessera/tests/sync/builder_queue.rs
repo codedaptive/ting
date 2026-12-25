@@ -79,29 +79,6 @@ fn a_restart_keeps_the_waiting_jobs_in_their_order() {
 }
 
 #[test]
-fn root_and_seed_source_are_exclusive_within_a_folder() {
-    let tree = temp_tree("queue-root-holds");
-    let a = tree.root.join("a");
-    let b = tree.root.join("b");
-    std::fs::create_dir_all(&a).unwrap();
-    std::fs::create_dir_all(&b).unwrap();
-    let a = std::fs::canonicalize(a).unwrap().to_string_lossy().into_owned();
-    let b = std::fs::canonicalize(b).unwrap().to_string_lossy().into_owned();
-    let mut queue = BuilderQueue::open(&tree.root, clock()).unwrap();
-    let cold = queue.enqueue(JobKind::ColdBuild, &a, None, &[]).unwrap();
-    assert_eq!(queue.lease(&runner(&a)).unwrap().id, cold);
-    let sync = queue.enqueue(JobKind::Sync, &a, None, &[]).unwrap();
-    let seed = queue.enqueue_with_also_roots(JobKind::Seed, &b, None, &[], &[a.clone()]).unwrap();
-    assert!(queue.lease(&runner(&a)).is_none());
-    assert!(queue.lease(&runner(&b)).is_none());
-    queue.complete(&cold).unwrap();
-    assert_eq!(queue.lease(&runner(&a)).unwrap().id, sync);
-    assert!(queue.lease(&runner(&b)).is_none());
-    queue.complete(&sync).unwrap();
-    assert_eq!(queue.lease(&runner(&b)).unwrap().id, seed);
-}
-
-#[test]
 fn maintenance_waits_for_cold_builds_and_syncs() {
     let tree = temp_tree("queue-maintenance-priority");
     let mut queue = BuilderQueue::open(&tree.root, clock()).unwrap();

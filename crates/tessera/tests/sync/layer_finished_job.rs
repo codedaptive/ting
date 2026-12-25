@@ -1,7 +1,6 @@
 // codechi:test zit
 use std::sync::atomic::AtomicBool;
 
-use ::builder::registry::{register_project, ProjectKind, RegisterOptions};
 use ::index::overlay::{build_overlay, catch_up_overlay, finish_overlay, sync_base, OVERLAY_BUILD_KEY};
 use ::index::{index_repo, NoSearchSink};
 use ::repo_state::{GitVcs, Revision};
@@ -29,12 +28,6 @@ fn zit_layer_has_finished_job_reads_the_layers_own_write_count() {
             git(&root, &["commit", "-q", "-m", "base"]);
             let worktree = tree.root.join("worktree");
             git(&root, &["worktree", "add", "-q", "--detach", worktree.to_str().unwrap()]);
-            let state = tree.root.join("state");
-            register_project(&state, &worktree, &RegisterOptions {
-                kind: Some(ProjectKind::Overlay),
-                base: Some(root.to_string_lossy().into_owned()),
-                ..Default::default()
-            }).unwrap();
             let base_db = database_path(&root);
             let layer_db = database_path(&worktree);
             std::fs::create_dir_all(base_db.parent().unwrap()).unwrap();
@@ -105,7 +98,6 @@ fn zit_layer_has_finished_job_reads_the_layers_own_write_count() {
                 ).unwrap(), 1, "{name}");
                 assert!(Store::needs_rebuild(&layer_db), "{name}");
             }
-            assert_eq!(::builder::layer_finished(&state, &worktree, None), expected, "{name}");
             assert_eq!(
                 ::index::overlay::layer_has_finished_job(&layer_db, Some(Box::new(Store::open_reader(&base_db).unwrap()))),
                 expected,

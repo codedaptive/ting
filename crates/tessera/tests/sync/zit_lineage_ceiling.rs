@@ -4,10 +4,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
-use ::repo_state::GitVcs;
 use ::store::location::database_path;
-use ::store::{LayeredStore, Store, StoreError};
+use ::store::Store;
 use serde_json::json;
 
 use crate::builder_process_support::{wait_for, writer_pid};
@@ -64,32 +62,6 @@ macro_rules! ceiling_rows {
                 serving.join().unwrap();
             }
 
-            #[test]
-            fn open_layer_base() {
-                let tree = temp_tree(stringify!($name));
-                let state = tree.root.join("state");
-                let base = tree.root.join("base");
-                lineage(&base, 1);
-                Store::open_writer(&database_path(&base)).unwrap().close().unwrap();
-                let mut previous = base.clone();
-                for n in 1..$levels {
-                    let root = tree.root.join(format!("layer-{n}"));
-                    git(&base, &["worktree", "add", "-q", "--detach", root.to_str().unwrap(), "HEAD"]);
-                    register_project_over(&state, &root, &RegisterOptions {
-                        kind: Some(ProjectKind::Overlay), base: Some(previous.to_str().unwrap().into()),
-                        ..Default::default()
-                    }, &GitVcs::default()).unwrap();
-                    let below = ::builder::open_layer_base(&state, &previous, None).unwrap();
-                    drop(LayeredStore::create(&database_path(&root), below).unwrap());
-                    previous = root;
-                }
-                let opened = ::builder::open_layer_base(&state, &previous, None);
-                if $expected.is_some() {
-                    assert!(matches!(opened, Err(StoreError::Unreadable { .. })));
-                } else {
-                    assert!(opened.is_ok());
-                }
-            }
         }
     )*};
 }
@@ -112,10 +84,6 @@ macro_rules! queued_rows {
                 let store = Store::open_writer(&database_path(&sibling)).unwrap();
                 store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
                 store.close().unwrap();
-                register_project_over(&state, &root, &RegisterOptions {
-                    kind: Some(ProjectKind::Overlay), base: Some(sibling.to_str().unwrap().into()),
-                    ..Default::default()
-                }, &GitVcs::default()).unwrap();
                 let gate = tree.root.join("gate");
                 let gate_for_service = gate.clone();
                 let (mut wire, jobs, serving) = in_process_with(&state, |options| {

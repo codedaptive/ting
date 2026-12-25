@@ -3,12 +3,12 @@
 use std::path::Path;
 
 use ::builder::{EnsureOutcome, InitAnswer};
-use ::builder_process::{BuilderClient, LayerReadiness};
+use ::builder_process::BuilderClient;
 use ::store::location::{database_path, database_path_in, DEFAULT_INDEX_DIR};
 use ::store::Store;
 
 use crate::builder_process_support::{client_options, wait_for, BUILDER_NO_WATCH, LIMIT};
-use crate::support::{git, temp_tree, write};
+use crate::support::{temp_tree, write};
 use crate::test_client::TestClient;
 
 const ALT: Option<&str> = Some("cg-alt");
@@ -163,28 +163,3 @@ fn zit_old_client_forms_use_the_default_folder() {
     assert!(client.freshness_in(root, None).is_none());
 }
 
-#[test]
-fn zit_layer_uses_the_same_folder_for_its_base() {
-    let tree = temp_tree("hold-folder-layer");
-    let base = tree.root.join("base");
-    write(&base, "src/a.rs", "pub fn a() {}\n");
-    git(&base, &["init", "-q"]);
-    git(&base, &["add", "."]);
-    git(&base, &["commit", "-q", "-m", "base"]);
-    git(&base, &["worktree", "add", "-q", "--detach", "../layer", "HEAD"]);
-    let layer = std::fs::canonicalize(tree.root.join("layer")).unwrap();
-    let state = tree.root.join("state");
-    let guard = client(&state, false);
-    let client = guard.client.as_ref().unwrap();
-    init_and_hold(client, base.to_str().unwrap(), None);
-    assert!(!database_path_in(&base, ALT).exists());
-    let root = layer.to_str().unwrap();
-    crate::zit_register_no_wait::set_overlay(&state, &layer, base.to_str().unwrap());
-    assert!(wait_for(|| client.ensure_in(root, None, None) == EnsureOutcome::Ready { root: root.into() }), "rule 10: layer did not become ready");
-    client.caught_up_in(root, None);
-    assert!(matches!(client.layer_ready_in(&state, &layer, None), LayerReadiness::Current));
-    let answer = client.layer_ready_in(&state, &layer, ALT);
-    let LayerReadiness::NotCurrent(reason) = answer else { panic!("expected a missing base: {answer:?}") };
-    assert_eq!(reason, format!("no index at {}", database_path_in(&base, ALT).display()));
-    assert!(!database_path_in(&base, ALT).exists());
-}

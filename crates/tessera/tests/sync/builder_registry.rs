@@ -13,7 +13,7 @@ use crate::support::{git, temp_tree};
 #[test]
 fn zit_judge_root_chooses_the_worktree() {
     let mut failed = Vec::new();
-    for name in ["seeded", "pinned", "dangling-git-file", "linked-git-file"] {
+    for name in ["pinned", "dangling-git-file", "linked-git-file"] {
         let result = std::panic::catch_unwind(|| {
             let tree = temp_tree(&format!("judge-root-{name}"));
             let repo = tree.root.join("repo");
@@ -31,7 +31,6 @@ fn zit_judge_root_chooses_the_worktree() {
                 fs::write(root.join(".git"), "gitdir: /nowhere\n").unwrap();
             }
             let options = RegisterOptions {
-                seeded: name == "seeded",
                 common_dir: (name != "linked-git-file").then_some(common.clone()),
                 ..Default::default()
             };
@@ -45,7 +44,6 @@ fn zit_judge_root_chooses_the_worktree() {
                 assert_eq!(judge_root(&::repo_state::GitVcs::default(), &parent), TeardownVerdict::Live { common_dir: None });
             }
             let expected = match name {
-                "seeded" => TeardownVerdict::Gone,
                 "pinned" => TeardownVerdict::Live { common_dir: None },
                 "dangling-git-file" => TeardownVerdict::Indeterminate,
                 "linked-git-file" => TeardownVerdict::Live { common_dir: Some(common) },
@@ -87,7 +85,6 @@ fn zit_register_pin_unpin_list_and_remove_round_trip() {
     assert_eq!(beta_record.root, root_string(&beta));
     assert_eq!(beta_record.flags, 1);
     assert_eq!(beta_record.common_dir, None);
-    assert_eq!(beta_record.seed_nonce, None);
     assert!(regex::Regex::new(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$").unwrap().is_match(&beta_record.registered_at));
     assert_eq!(list_registered_projects(state).iter().map(|p| p.root.as_str()).collect::<Vec<_>>(),
         [root_string(&alpha), root_string(&beta)]);
@@ -111,38 +108,8 @@ fn zit_reregister_preserves_set_bits_and_registration_time() {
     let again = register_project(&tree.root, &tree.root, &RegisterOptions::default()).unwrap();
     assert_eq!(again.flags, 1);
     assert_eq!(again.registered_at, first.registered_at);
-    let seeded = register_project(&tree.root, &tree.root, &RegisterOptions {
-        seeded: true, ..Default::default()
-    }).unwrap();
-    assert_eq!(seeded.flags, 3);
-    let again = register_project(&tree.root, &tree.root, &RegisterOptions::default()).unwrap();
-    assert_eq!(again.flags, 3);
-    assert_eq!(again.registered_at, first.registered_at);
-    assert_eq!(unpin_project(&tree.root, &tree.root).unwrap().unwrap().flags, 2);
+    assert_eq!(unpin_project(&tree.root, &tree.root).unwrap().unwrap().flags, 0);
     assert_eq!(list_registered_projects(&tree.root).len(), 1);
-}
-
-#[test]
-fn zit_nonce_replacement_and_pin_unpin_preservation() {
-    let tree = temp_tree("registry-nonce");
-    let state = &tree.root;
-    assert_eq!(register_project(state, state, &RegisterOptions::default()).unwrap().seed_nonce, None);
-    let seeded = RegisterOptions { seeded: true, seed_nonce: Some("aaaa".into()), ..Default::default() };
-    assert_eq!(register_project(state, state, &seeded).unwrap().seed_nonce.as_deref(), Some("aaaa"));
-    let common = RegisterOptions { common_dir: Some("/some/common".into()), ..Default::default() };
-    assert_eq!(register_project(state, state, &common).unwrap().seed_nonce.as_deref(), Some("aaaa"));
-    let pinned = pin_project(state, state).unwrap();
-    assert_eq!(pinned.flags, 3);
-    assert_eq!(pinned.common_dir.as_deref(), Some("/some/common"));
-    assert_eq!(pinned.seed_nonce.as_deref(), Some("aaaa"));
-    let unpinned = unpin_project(state, state).unwrap().unwrap();
-    assert_eq!(unpinned.flags, 2);
-    assert_eq!(unpinned.common_dir.as_deref(), Some("/some/common"));
-    assert_eq!(unpinned.seed_nonce.as_deref(), Some("aaaa"));
-    assert_eq!(unpinned.registered_at, pinned.registered_at);
-    let replacement = RegisterOptions { seeded: true, seed_nonce: Some("bbbb".into()), ..Default::default() };
-    assert_eq!(register_project(state, state, &replacement).unwrap().seed_nonce.as_deref(), Some("bbbb"));
-    assert_eq!(registered_project_of(state, state).unwrap().seed_nonce.as_deref(), Some("bbbb"));
 }
 
 #[cfg(unix)]

@@ -4,7 +4,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use ::builder::seed::seed_from_sibling;
 use ::index::index_repo_with_memory;
 use ::index::overlay::{fold_in, sync_base};
 use ::index::project_index::open_hold_search;
@@ -265,32 +264,3 @@ fn zit_a_folded_one_file_catch_up_leaves_the_sidecar_stamped_and_a_reopen_does_n
     );
 }
 
-#[test]
-fn zit_a_seeded_worktrees_first_catch_up_does_not_rebuild_the_sidecar() {
-    let tree = temp_tree("sidecar-seed");
-    let source = tree.root.join("source");
-    let target = tree.root.join("target");
-    indexed_repo(&source);
-    let before = base_files(&source);
-    assert!(!before.is_empty());
-    git(&source, &["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
-    seed_from_sibling(&target, &source, None, None).unwrap();
-    assert!(search_sidecar_path(&database_path(&target)).is_file(), "seed did not copy the sidecar");
-    assert_eq!(base_files(&target), before, "seed did not copy the sidecar base");
-    write(&target, "edit.rs", "pub fn edited() {}\n");
-
-    let root = target.to_str().unwrap();
-    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
-    let reply = wire.request("ensure", json!({ "projectPath": root }));
-    assert_eq!(reply["result"]["kind"], "ready", "{reply}");
-    assert_eq!(wire.request("caughtUp", json!({ "root": root }))["ok"], true);
-    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
-    wire.close();
-    serving.join().unwrap();
-
-    let db = database_path(&target);
-    let store = Store::open_reader(&db).unwrap();
-    assert!(!store.nodes_by_name("edited").unwrap().is_empty());
-    assert_eq!(base_files(&target), before, "first catch-up rebuilt the sidecar");
-    assert_eq!(SearchWriter::open(&db).unwrap().stamped().unwrap(), Some(store.content_revision().unwrap()));
-}
