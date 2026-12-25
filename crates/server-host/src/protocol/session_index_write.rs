@@ -91,20 +91,22 @@ fn builder_write(
     events: &mut dyn FnMut(&str),
 ) -> WriteReply {
     let projects = &engine.projects;
-    let queue_place = || builder.queue_place_in(root, folder_key(root, folder).as_deref(), true);
+    let key = folder_key(root, folder);
+    let key = key.as_deref();
+    let queue_place = || builder.queue_place_in(root, key, true);
     let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
     match op {
-        "seed" => Ok(seed_answer(builder.seed_in(root, folder_key(root, folder).as_deref()))),
-        "init" => builder_write_answer(builder.init_with_progress(root, folder, &mut progress), &queue_place),
+        "seed" => Ok(seed_answer(builder.seed_in(root, key))),
+        "init" => builder_write_answer(builder.init_with_progress(root, key, &mut progress), &queue_place),
         "index" => builder_write_answer(projects.release_fenced_in(root, folder, || {
-            builder.index_with_progress(root, folder, quiet, &mut progress)
+            builder.index_with_progress(root, key, quiet, &mut progress)
         }), &queue_place),
         _ => {
             let database =
-                folder_database_path(&canonical_with_missing_tail(root), folder, server_data_folder().as_deref());
+                folder_database_path(&canonical_with_missing_tail(root), key, server_data_folder().as_deref());
             let removed = projects.release_fenced_in(root, folder, || {
                 let _measurements = ::repo_state::fence_freshness_measurements(&database);
-                builder.remove_index(root, folder)
+                builder.remove_index(root, key)
             });
             builder_write_answer(removed, &queue_place)
         }

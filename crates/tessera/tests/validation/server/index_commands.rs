@@ -396,6 +396,34 @@ fn validation_uninit_failure_names_what_is_left() {
 
 #[cfg(unix)]
 #[test]
+fn validation_uninit_without_a_folder_removes_the_default_folder_when_the_server_names_another() {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let server = ServerGuard::new(&p);
+    let custom = [("CCTING_DIR", ".custom"), ("CCTING_NO_WATCH", "1")];
+    p.init_env(&custom);
+    let default_db = database_path(&p.0);
+    std::fs::create_dir_all(default_db.parent().unwrap()).unwrap();
+    Store::open_writer(&default_db).unwrap().close().unwrap();
+    let custom_dir = p.0.join(".custom");
+    let lasting = |dir: &Path| -> Vec<_> {
+        index_snapshot(dir).into_iter()
+            .map(|(name, bytes)| { let shm = name.to_string_lossy().ends_with("-shm"); (name, if shm { Vec::new() } else { bytes }) })
+            .collect()
+    };
+    let custom_before = lasting(&custom_dir);
+    assert!(custom_before.iter().any(|(name, _)| name == DATABASE_FILENAME), "{custom_before:?}");
+    let projects_before = run_env(&p.0, &server.state, &custom, &["project"]);
+    let result = run_env(&p.0, &server.state, &[("CCTING_NO_WATCH", "1")], &["uninit", "--force"]);
+    assert_eq!(result.0, 0, "{}", result.1);
+    assert!(result.1.contains(&format!("Removed Ting from {}", p.0.display())), "{}", result.1);
+    assert!(!p.0.join(DEFAULT_INDEX_DIR).exists(), "the default folder is removed");
+    assert_eq!(lasting(&custom_dir), custom_before, "the server's own folder is untouched");
+    assert_eq!(run_env(&p.0, &server.state, &custom, &["project"]), projects_before, "the registry record is untouched");
+}
+
+#[cfg(unix)]
+#[test]
 fn validation_uninit_unlinks_a_linked_index_folder() {
     use std::os::unix::fs::symlink;
     let _slot = process_slot(false);

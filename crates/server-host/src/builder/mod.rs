@@ -12,6 +12,8 @@ mod builder_on_demand;
 mod builder_on_demand_new;
 mod builder_on_demand_project_builder;
 mod builder_slot;
+mod builder_stopping;
+pub use builder_stopping::BUILDER_STOPPING;
 mod project_builder;
 mod project_ensure_outcome;
 mod project_ensure_outcome_default;

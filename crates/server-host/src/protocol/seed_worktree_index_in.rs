@@ -2,6 +2,7 @@ use crate::builder::ask_for_queued_job;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
 use super::folder_database_path::folder_database_path;
+use ::server_core::projects::folder_key;
 use super::needs_builder_ensure::needs_builder_ensure;
 use ::shared::git::canonical_path;
 use ::shared::git::git_root_by_stat;
@@ -120,7 +121,7 @@ fn ensure_and_remember(
 ) -> Result<Option<String>, String> {
     let server_folder = ::server_core::anchor::server_data_folder();
     let replacing = selected.is_some_and(|root| {
-        ::store::Store::needs_rebuild(&folder_database_path(root, folder, server_folder.as_deref()))
+        ::store::Store::needs_rebuild(&folder_database_path(root, folder_key(root, folder).as_deref(), server_folder.as_deref()))
     });
     let outcome = builder.ensure_in(project_path, anchor_root, folder);
     if let ProjectEnsureOutcome::Building { root } = &outcome {

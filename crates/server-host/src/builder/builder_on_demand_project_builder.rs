@@ -130,7 +130,10 @@ impl ProjectBuilder for BuilderOnDemand {
         root: &Path,
         folder: Option<&str>,
     ) -> Option<Result<RemoveAnswer, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.remove_index_answer_in(&root.to_string_lossy(), folder))
+        Some(match client(self) {
+            Some(client) => client.remove_index_answer_in(&root.to_string_lossy(), folder),
+            None => Err(::watch_sync::WatchSyncError::Failed(super::BUILDER_STOPPING.into())),
+        })
     }
 
     fn catch_up_start(&self, root: &Path, folder: Option<&str>) -> Option<Result<(), ::watch_sync::WatchSyncError>> {

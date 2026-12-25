@@ -49,18 +49,21 @@ fn register_after_stop_answers_none() {
 }
 
 #[test]
-fn init_index_and_remove_index_after_stop_answer_none() {
+fn init_and_index_after_stop_answer_none_and_remove_index_answers_stopping() {
     let builder = on_demand();
     builder.stop();
     let root = Path::new("/r");
     let rows = [
         ("init", builder.init(root, Some(".cg")).is_none()),
         ("index", builder.index(root, None, true).is_none()),
-        ("remove_index", builder.remove_index(root, Some(".cg")).is_none()),
     ];
     for (case, answered_none) in rows {
         assert!(answered_none, "{case}");
     }
+    assert!(
+        matches!(builder.remove_index(root, Some(".cg")), Some(Err(::watch_sync::WatchSyncError::Failed(m))) if m == "the index builder is stopping"),
+        "remove_index after stop answers that the builder is stopping"
+    );
     assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Stopped));
 }
 

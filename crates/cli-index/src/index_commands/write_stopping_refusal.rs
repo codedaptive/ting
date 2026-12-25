@@ -1,7 +1,6 @@
 use ::cli_support::Glyphs;
+use ::server_host::builder::BUILDER_STOPPING;
 use std::io::{self, Write};
-
-const BUILDER_STOPPING: &str = "the index builder is stopping";
 
 pub(super) fn write_stopping_refusal(message: &str, g: &Glyphs, err: &mut dyn Write) -> io::Result<bool> {
     if message != BUILDER_STOPPING {

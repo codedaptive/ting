@@ -45,7 +45,7 @@ impl CliRoot {
         if ensure && engine.builder.is_none() {
             return Self::Ready(root);
         }
-        let path = folder_database_path(&root, folder, server_folder);
+        let path = folder_database_path(&root, folder_key(&root, folder).as_deref(), server_folder);
         let rebuild = Store::needs_rebuild(&path);
         let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
             return if rebuild { Self::Building(root) } else { Self::Ready(root) };
