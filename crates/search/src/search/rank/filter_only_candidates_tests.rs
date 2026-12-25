@@ -7,7 +7,7 @@ use super::rank_fixture::{catalog, ids, node, of_kind};
 use ::shared::NodeKind;
 
 #[test]
-fn every_admitted_node_by_name_in_byte_order_then_row_order_scored_one() {
+fn every_admitted_node_by_name_then_answer_key_scored_one() {
     let nodes = [
         node("b", "beta", "a.rs"),
         node("A", "Zed", "a.rs"),
@@ -19,10 +19,20 @@ fn every_admitted_node_by_name_in_byte_order_then_row_order_scored_one() {
         kinds: vec![NodeKind::Function],
         ..CandidateFilters::default()
     };
-    let got = filter_only_candidates(&catalog(&nodes), &functions, 10, 0);
-    // `Zed` sorts before lower case; the two `alpha` functions keep row order.
-    assert_eq!(ids(&got, |c| &c.id), ["A", "a2", "a1", "b"]);
+    let got = filter_only_candidates(&catalog(&nodes), &functions, 10, 0, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
+    assert_eq!(ids(&got, |c| &c.id), ["A", "a1", "a2", "b"]);
     assert!(got.iter().all(|c| c.score == 1.0));
-    let page = filter_only_candidates(&catalog(&nodes), &functions, 2, 1);
-    assert_eq!(ids(&page, |c| &c.id), ["a2", "a1"]);
+    let page = filter_only_candidates(&catalog(&nodes), &functions, 2, 1, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
+    assert_eq!(ids(&page, |c| &c.id), ["a1", "a2"]);
+
+    let nodes: Vec<_> = (1..=4).map(|i| ::shared::Node {
+        start_line: i,
+        ..node(&format!("n{i}"), "same", "same.rs")
+    }).collect();
+    for reversed in [false, true] {
+        let mut rows = nodes.clone();
+        if reversed { rows.reverse(); }
+        let page = filter_only_candidates(&catalog(&rows), &functions, 2, 1, &|ids| super::rank_fixture::nodes_of(&nodes, ids)).unwrap();
+        assert_eq!(ids(&page, |c| &c.id), ["n2", "n3"], "reversed {reversed}");
+    }
 }
