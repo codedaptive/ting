@@ -25,7 +25,7 @@ mod integration {
         use ::store::{location::database_path, Store};
 
         let mut failed = Vec::new();
-        for name in ["live-handle", "direct-open", "untracked-handle", "close-failure", "closing-hold", "stopping", "stopping-without-hold", "ours-without-hold", "taken-by-uninit", "stop-during-release"] {
+        for name in ["live-handle", "direct-open", "untracked-handle", "close-failure", "closing-hold", "stopping", "stopping-without-hold", "ours-without-hold", "taken-by-uninit", "stop-during-release", "refused-under-unowned-hold"] {
             let result = std::panic::catch_unwind(|| {
                 let root = indexed_repo(&format!("uninit-{name}"));
                 let key_root = root.canonicalize().unwrap().to_string_lossy().into_owned();
@@ -43,7 +43,7 @@ mod integration {
                         untracked = Some(Arc::clone(&store));
                     }
                     hold.store = Some(store);
-                } else {
+                } else if name != "refused-under-unowned-hold" {
                     hold.closed = true;
                 }
                 {
@@ -215,6 +215,20 @@ mod integration {
                         assert!(database_path(&root).exists(), "{name}: store removed");
                         assert!(!shared.lock().holds.contains_key(&key), "{name}: hold remains");
                         drop(open);
+                    }
+                    "refused-under-unowned-hold" => {
+                        assert!(read_writer_lock_in(&root, None, WRITER_LOCK_FILE).is_none(), "{name}: writer exists before uninit");
+                        let open = crate::folder::LiveHandle::open(&database_path(&root), "a layer catch-up read");
+                        let answer = remove_index_root(&shared, &key_root, None);
+                        assert!(matches!(&answer, Err(WatchSyncError::LockUnavailable(m))
+                            if m.contains(&format!("PID {} (a layer catch-up read mode", std::process::id()))), "{name}: {answer:?}");
+                        assert!(database_path(&root).exists(), "{name}: store removed");
+                        assert!(!read_writer_lock_in(&root, None, WRITER_LOCK_FILE).is_some_and(|writer| writer.mode == "uninit"),
+                            "{name}: uninit writer lock remains after refusal");
+                        drop(open);
+                        let taken = try_acquire_writer_lock(&root, "index", WRITER_LOCK_FILE).unwrap();
+                        assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{name}: {taken:?}");
+                        assert_eq!(read_writer_lock_in(&root, None, WRITER_LOCK_FILE).map(|writer| writer.mode), Some("index".into()), "{name}: index writer mode");
                     }
                     "taken-by-uninit" => {
                         let open = crate::folder::LiveHandle::open(&database_path(&root), "a layer currency read");
