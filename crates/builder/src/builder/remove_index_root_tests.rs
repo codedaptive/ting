@@ -7,6 +7,29 @@ mod integration {
     use super::super::remove_index_root::remove_index_root;
     use ::store::location::database_path;
     use ::watch_sync::WatchSyncError;
+    use std::collections::BTreeMap;
+    use std::path::{Path, PathBuf};
+
+    fn snapshot(folder: &Path, exclude_writer: bool) -> BTreeMap<PathBuf, Option<Vec<u8>>> {
+        fn collect(folder: &Path, prefix: &Path, exclude_writer: bool, entries: &mut BTreeMap<PathBuf, Option<Vec<u8>>>) {
+            for entry in std::fs::read_dir(folder).unwrap() {
+                let entry = entry.unwrap();
+                let relative = prefix.join(entry.file_name());
+                if exclude_writer && relative == Path::new("writer.pid") {
+                    continue;
+                }
+                if entry.file_type().unwrap().is_dir() {
+                    entries.insert(relative.clone(), None);
+                    collect(&entry.path(), &relative, exclude_writer, entries);
+                } else {
+                    entries.insert(relative, Some(std::fs::read(entry.path()).unwrap()));
+                }
+            }
+        }
+        let mut entries = BTreeMap::new();
+        collect(folder, Path::new(""), exclude_writer, &mut entries);
+        entries
+    }
 
     #[test]
     fn zit_uninit_with_another_handle_open_removes_nothing() {
@@ -16,6 +39,10 @@ mod integration {
         assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
         caught_up(&service.shared, &key, None);
         let held = service.shared.lock().holds[&default_key(&key)].store.as_ref().unwrap().clone();
+        let db = database_path(&root);
+        let folder = db.parent().unwrap();
+        assert!(folder.join("writer.pid").exists());
+        let before = snapshot(folder, true);
         match remove_index_root(&service.shared, &key, None) {
             Err(WatchSyncError::LockUnavailable(message)) => {
                 assert!(message.contains(&format!("PID {}", std::process::id())));
@@ -23,7 +50,8 @@ mod integration {
             }
             other => panic!("unexpected result: {other:?}"),
         }
-        assert!(database_path(&root).exists());
+        assert_eq!(snapshot(folder, true), before);
+        assert!(!folder.join("writer.pid").exists());
         drop(held);
     }
 
@@ -51,6 +79,23 @@ mod integration {
         assert!(!database_path(&root).parent().unwrap().exists());
     }
 
+    #[test]
+    fn zit_uninit_removes_a_stale_rebuild_lock() {
+        let root = indexed_repo("uninit-stale-rebuild-lock");
+        let db = database_path(&root);
+        let folder = db.parent().unwrap();
+        std::fs::write(
+            folder.join("rebuild.pid"),
+            format!("{{\"pid\":{},\"mode\":\"rebuild\",\"startedAt\":1}}\n", ::shared::test_pids::dead_pid()),
+        ).unwrap();
+        let (shared, _) = super::super::builder_test_support::idle_shared("uninit-stale-rebuild-lock");
+        assert_eq!(
+            remove_index_root(&shared, &root.to_string_lossy(), None),
+            Ok(crate::IndexRemoval { removed: true, kept: vec![] }),
+        );
+        assert!(!folder.exists());
+    }
+
     #[cfg(windows)]
     #[test]
     fn zit_uninit_windows_open_file_stops_in_order() {
@@ -64,6 +109,7 @@ mod integration {
         for name in ["ccting.db", "ccting.db-wal", "ccting-search.db", "db.key"] {
             fs::write(folder.join(name), "data").unwrap();
         }
+        fs::write(&db, "").unwrap();
         let file = OpenOptions::new().read(true).share_mode(1 | 2).open(&db).unwrap();
         let (shared, _) = idle_shared("uninit-open-file");
         let result = remove_index_root(&shared, &root.to_string_lossy(), None);
@@ -95,7 +141,11 @@ mod integration {
             state.holds.get_mut(&default_key(&key)).unwrap().closed = true;
             state.stopping = true;
         }
+        let db = database_path(&root);
+        let folder = db.parent().unwrap();
+        let before = snapshot(folder, false);
+        assert!(folder.join("writer.pid").exists());
         assert_eq!(remove_index_root(&service.shared, &key, None), Err(WatchSyncError::Failed("the index builder is stopping".into())));
-        assert!(database_path(&root).exists());
+        assert_eq!(snapshot(folder, false), before);
     }
 }

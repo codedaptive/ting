@@ -83,6 +83,8 @@ fn build_beside_keeps_foreign_files_and_refuses_to_replace_directories() {
         fs::create_dir(dir.join("rebuild")).unwrap();
         fs::write(dir.join("rebuild/notes.txt"), "scratch").unwrap();
         if blocked {
+            fs::write(dir.join("ccting.db-wal"), "old-wal").unwrap();
+            fs::write(dir.join("ccting-search-delta.db"), "old-search").unwrap();
             fs::create_dir(dir.join("ccting-search.db")).unwrap();
             fs::write(dir.join("ccting-search.db/part"), "untouched").unwrap();
         }
@@ -93,6 +95,9 @@ fn build_beside_keeps_foreign_files_and_refuses_to_replace_directories() {
         }, |error| error.to_string());
         if blocked {
             assert!(result.unwrap_err().contains("ccting-search.db"));
+            assert_eq!(fs::read_to_string(&db).unwrap(), "old");
+            assert_eq!(fs::read_to_string(dir.join("ccting.db-wal")).unwrap(), "old-wal");
+            assert_eq!(fs::read_to_string(dir.join("ccting-search-delta.db")).unwrap(), "old-search");
             assert_eq!(fs::read_to_string(dir.join("ccting-search.db/part")).unwrap(), "untouched");
         } else {
             assert_eq!(result, Ok(()));

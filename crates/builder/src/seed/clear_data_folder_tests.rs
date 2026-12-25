@@ -7,23 +7,32 @@ mod integration {
 
     #[test]
     fn clear_data_folder_keeps_foreign_and_lock_entries() {
-        for (name, scratch_foreign, expected) in [
-            ("empty-rebuild", false, vec![".gitignore", "notes.txt", "rebuild.pid", "sidecar", "writer.pid"]),
-            ("foreign-rebuild", true, vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
+        for (name, foreign_store, scratch_foreign, expected) in [
+            ("empty-rebuild", false, false, vec![".gitignore", "notes.txt", "rebuild.pid", "sidecar", "writer.pid"]),
+            ("foreign-rebuild", false, true, vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
+            ("foreign-store", true, false, vec![".gitignore", "ccting.db", "ccting.db-journal", "ccting.db-shm", "ccting.db-wal", "db.key", "notes.txt", "rebuild.pid", "sidecar", "writer.pid"]),
         ] {
             let root = temp_dir(name);
-            for file in ["ccting.db", "ccting.db-wal", "ccting-search.db", "db.key", ".gitignore", "writer.pid", "rebuild.pid", "notes.txt"] {
+            for file in ["ccting.db-wal", "ccting.db-shm", "ccting.db-journal", "ccting-search.db", "db.key", ".gitignore", "writer.pid", "rebuild.pid", "notes.txt"] {
                 fs::write(root.join(file), "content").unwrap();
             }
+            fs::write(root.join("ccting.db"), if foreign_store { "not sqlite" } else { "" }).unwrap();
             fs::create_dir(root.join("sidecar")).unwrap();
             fs::write(root.join("sidecar/ccting.db"), "nested").unwrap();
             fs::create_dir(root.join("rebuild")).unwrap();
-            fs::write(root.join("rebuild/ccting.db"), "scratch").unwrap();
+            fs::write(root.join("rebuild/ccting.db"), "").unwrap();
             if scratch_foreign { fs::write(root.join("rebuild/notes.txt"), "scratch notes").unwrap(); }
-            assert!(clear_data_folder(&root), "{name}");
+            let cleared = clear_data_folder(&root);
+            if !foreign_store { assert!(cleared, "{name}"); }
             let actual: BTreeSet<_> = fs::read_dir(&root).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
             let expected: BTreeSet<_> = expected.into_iter().map(str::to_owned).collect();
             assert_eq!(actual, expected, "{name}");
+            if foreign_store {
+                assert_eq!(fs::read_to_string(root.join("ccting.db")).unwrap(), "not sqlite");
+                for file in ["ccting.db-wal", "ccting.db-shm", "ccting.db-journal", "db.key"] {
+                    assert_eq!(fs::read_to_string(root.join(file)).unwrap(), "content", "{name} {file}");
+                }
+            }
             assert_eq!(fs::read_to_string(root.join("sidecar/ccting.db")).unwrap(), "nested");
             if scratch_foreign { assert_eq!(fs::read_to_string(root.join("rebuild/notes.txt")).unwrap(), "scratch notes"); }
         }

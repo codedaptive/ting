@@ -72,7 +72,7 @@ fn zit_uninit_keeps_a_foreign_file_in_rebuild() {
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     index(&repo);
     write(&repo, ".ccting/rebuild/notes.txt", "foreign");
-    write(&repo, ".ccting/rebuild/ccting.db", "temporary index");
+    write(&repo, ".ccting/rebuild/ccting.db", "");
     let notes = std::fs::canonicalize(repo.join(".ccting/rebuild/notes.txt")).unwrap();
     let guard = client(&tree.root.join("state"));
 
@@ -121,10 +121,15 @@ fn zit_uninit_never_deletes_a_foreign_ccting_db() {
 
     let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None);
     assert_eq!(std::fs::read(&db).unwrap(), vec![b'x'; 100]);
-    if let Ok(removal) = answer {
-        assert!(removal.kept.contains(&KeptIndexEntry {
+    match answer {
+        Ok(removal) => assert!(removal.kept.contains(&KeptIndexEntry {
             path: db.to_str().unwrap().into(),
             reason: KeptIndexReason::Foreign,
-        }), "{removal:?}");
+        }), "{removal:?}"),
+        Err(::watch_sync::WatchSyncError::Failed(message)
+            | ::watch_sync::WatchSyncError::LockUnavailable(message)
+            | ::watch_sync::WatchSyncError::NotHeld(message)) => {
+            assert!(message.contains(db.to_str().unwrap()), "{message}");
+        }
     }
 }

@@ -6,25 +6,35 @@ mod integration {
 
     #[test]
     fn clear_rebuild_folder_preserves_foreign_entries() {
-        for (name, foreign, sub, expected) in [
-            ("ting-only", false, false, true),
-            ("foreign", true, false, false),
-            ("subfolder", false, true, false),
+        for (name, foreign, sub, foreign_store, expected) in [
+            ("ting-only", false, false, false, true),
+            ("foreign", true, false, false, false),
+            ("subfolder", false, true, false, false),
+            ("foreign-store", false, false, true, false),
         ] {
             let root = temp_dir(name);
             let folder = root.join("rebuild");
             fs::create_dir(&folder).unwrap();
-            for file in ["ccting.db", "ccting.db-wal", "ccting-search.db"] {
+            for file in ["ccting.db-wal", "ccting.db-shm", "ccting.db-journal", "ccting-search.db"] {
                 fs::write(folder.join(file), "ting").unwrap();
             }
+            fs::write(folder.join("ccting.db"), if foreign_store { "not sqlite" } else { "" }).unwrap();
             if foreign { fs::write(folder.join("notes.txt"), "notes").unwrap(); }
             if sub {
                 fs::create_dir(folder.join("sub")).unwrap();
                 fs::write(folder.join("sub/ccting.db"), "nested").unwrap();
             }
             assert_eq!(clear_rebuild_folder(&folder).unwrap(), expected, "{name}");
-            assert!(!folder.join("ccting.db").exists(), "{name}");
-            assert!(!folder.join("ccting.db-wal").exists(), "{name}");
+            if foreign_store {
+                assert_eq!(fs::read_to_string(folder.join("ccting.db")).unwrap(), "not sqlite");
+                for file in ["ccting.db-wal", "ccting.db-shm", "ccting.db-journal"] {
+                    assert_eq!(fs::read_to_string(folder.join(file)).unwrap(), "ting", "{name} {file}");
+                }
+            } else {
+                for file in ["ccting.db", "ccting.db-wal", "ccting.db-shm", "ccting.db-journal"] {
+                    assert!(!folder.join(file).exists(), "{name} {file}");
+                }
+            }
             assert!(!folder.join("ccting-search.db").exists(), "{name}");
             assert_eq!(folder.exists(), !expected, "{name}");
             if foreign { assert_eq!(fs::read_to_string(folder.join("notes.txt")).unwrap(), "notes"); }
