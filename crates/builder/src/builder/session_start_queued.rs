@@ -4,6 +4,6 @@ use serde::{Deserialize, Serialize};
 #[serde(tag = "kind", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum SessionStartQueued {
     Layer { root: String },
-    Copy { root: String, source: String },
+    ColdBuild { root: String },
     Nothing,
 }

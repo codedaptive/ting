@@ -1,7 +1,6 @@
 // codechi:test rit
-//! Tests of `discard_index_files`: a real data folder in a temp root.
-
-use super::discard_index_files;
+mod integration {
+use super::super::discard_index_files;
 use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use repo_state::git::temp_dir;
 use std::collections::BTreeSet;
@@ -22,8 +21,8 @@ fn discard_index_files_keeps_the_locks_and_gitignore() {
         left: &'static [&'static str],
     }
     let rows = [
-        Row { name: "an index", folder: None, indexed: true, left: &[".gitignore", "rebuild.pid", "writer.pid"] },
-        Row { name: "an index in a named folder", folder: Some("cg-alt"), indexed: true, left: &[".gitignore", "rebuild.pid", "writer.pid"] },
+        Row { name: "an index", folder: None, indexed: true, left: &[".gitignore", "rebuild.pid", "sidecar", "writer.pid"] },
+        Row { name: "an index in a named folder", folder: Some("cg-alt"), indexed: true, left: &[".gitignore", "rebuild.pid", "sidecar", "writer.pid"] },
         Row { name: "no index", folder: None, indexed: false, left: &[".gitignore", "rebuild.pid", "stray", "writer.pid"] },
     ];
     for row in rows {
@@ -36,7 +35,7 @@ fn discard_index_files_keeps_the_locks_and_gitignore() {
         fs::write(data.join(WRITER_LOCK_FILE), "writer record").unwrap();
         fs::write(data.join(REBUILD_LOCK_FILE), "rebuild record").unwrap();
         if row.indexed {
-            fs::write(&db, "index").unwrap();
+            fs::write(&db, "").unwrap();
             fs::write(data.join(format!("{DATABASE_FILENAME}-wal")), "wal").unwrap();
         } else {
             fs::remove_dir_all(data.join("sidecar")).unwrap();
@@ -48,4 +47,5 @@ fn discard_index_files_keeps_the_locks_and_gitignore() {
         assert_eq!(fs::read_to_string(data.join(WRITER_LOCK_FILE)).unwrap(), "writer record", "{}", row.name);
         assert_eq!(fs::read_to_string(data.join(REBUILD_LOCK_FILE)).unwrap(), "rebuild record", "{}", row.name);
     }
+}
 }

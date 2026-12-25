@@ -12,6 +12,8 @@ mod count_plain_changes;
 mod count_recorded_changes;
 mod default_measurement_timeout;
 mod end_freshness_measurements;
+mod fence_freshness_measurements;
+mod freshness_fence;
 mod head_at_recorded;
 mod index_settled;
 mod indexed_dirty_paths;
@@ -23,6 +25,9 @@ mod left_out_paths;
 mod links_into;
 mod load_timeout;
 mod measurement_admission;
+mod measurement_budget_left;
+mod measurement_fence;
+mod measurement_leave;
 mod measurement_pending;
 #[cfg(test)]
 mod measurement_phase;
@@ -31,6 +36,7 @@ mod measurement_root;
 mod measurement_settlement;
 mod measurement_shutdown;
 mod measurement_stop;
+mod measurement_wait;
 mod measurement_worker;
 pub mod merge_candidates;
 pub mod path_change;
@@ -47,6 +53,7 @@ mod scope_digest_key;
 mod scope_verdict;
 mod scope_verdict_of;
 mod set_default_measurement_timeout;
+mod settle_registered;
 mod settled_scope;
 mod settled_scope_of;
 mod stat_says_unchanged;
@@ -63,9 +70,12 @@ pub use count_pending_changes::count_pending_changes;
 use count_plain_changes::count_plain_changes;
 use count_recorded_changes::count_recorded_changes;
 pub use end_freshness_measurements::end_freshness_measurements;
+pub use fence_freshness_measurements::fence_freshness_measurements;
+pub use freshness_fence::FreshnessFence;
 pub use index_settled::index_settled;
 pub use indexed_dirty_paths::indexed_dirty_paths;
 pub use indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
+pub(crate) use is_scope_file::is_scope_file;
 pub use layer_scope::LayerScope;
 pub use layer_scope_digest_key::LAYER_SCOPE_DIGEST_KEY;
 pub use left_out_paths::left_out_paths;
@@ -78,6 +88,7 @@ use read_settled_scope::read_settled_scope;
 pub use root_prefix::root_prefix;
 use route_pending_counts::route_pending_counts;
 pub use scope_digest::scope_digest;
+pub(crate) use scope_digest::scope_digest_reading;
 pub use scope_digest_key::SCOPE_DIGEST_KEY;
 pub use scope_verdict::ScopeVerdict;
 pub use set_default_measurement_timeout::set_default_measurement_timeout;
@@ -117,6 +128,10 @@ mod default_measurement_timeout_tests;
 #[cfg(test)]
 mod end_freshness_measurements_tests;
 #[cfg(test)]
+mod fence_freshness_measurements_tests;
+#[cfg(test)]
+mod freshness_fence_tests;
+#[cfg(test)]
 mod head_at_recorded_tests;
 #[cfg(test)]
 mod indexed_dirty_paths_tests;
@@ -130,6 +145,12 @@ mod links_into_tests;
 mod load_timeout_tests;
 #[cfg(test)]
 mod measurement_admission_tests;
+#[cfg(test)]
+mod measurement_budget_left_tests;
+#[cfg(test)]
+mod measurement_fence_tests;
+#[cfg(test)]
+mod measurement_leave_tests;
 #[cfg(test)]
 mod measurement_pending_tests;
 #[cfg(test)]
@@ -151,6 +172,8 @@ mod measurement_test_support;
 #[cfg(test)]
 mod measurement_test_support_tests;
 #[cfg(test)]
+mod measurement_wait_tests;
+#[cfg(test)]
 mod measurement_worker_tests;
 #[cfg(test)]
 mod merge_candidates_tests;
@@ -164,6 +187,8 @@ mod route_pending_counts_tests;
 mod scope_digest_tests;
 #[cfg(test)]
 mod set_default_measurement_timeout_tests;
+#[cfg(test)]
+mod settle_registered_tests;
 #[cfg(test)]
 mod settled_scope_of_tests;
 #[cfg(test)]

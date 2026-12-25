@@ -1,10 +1,10 @@
-//! Serialize owner/join/reject decisions and sample deadlines only after releasing the registry lock.
-
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, Receiver, SyncSender};
+use std::sync::atomic::Ordering;
+use std::sync::mpsc::{self, SyncSender};
 use std::sync::{Arc, MutexGuard, PoisonError, TryLockError};
 use std::time::{Duration, Instant};
 
+use super::measurement_leave::MeasurementLeave;
 use super::measurement_pending::{Answer, MeasurementPending};
 use super::measurement_registry::{MeasurementRegistry, RegistryState};
 use super::measurement_root::measurement_root;
@@ -12,10 +12,8 @@ use super::measurement_stop::MeasurementStop;
 
 pub(super) enum Admission {
     Unknown,
-    Joined(Arc<MeasurementPending>),
-    Owner {
-        pending: Arc<MeasurementPending>,
-        receive: Receiver<Answer>,
+    Admitted {
+        waiter: MeasurementLeave<'static>,
         start: Instant,
         wall: Instant,
     },
@@ -29,30 +27,35 @@ pub(super) fn measurement_admission(
     clock: &(dyn Fn() -> Instant + Sync),
     work: impl FnOnce(&SyncSender<Answer>, &MeasurementStop) -> Answer + Send + 'static,
 ) -> Admission {
-    let Ok(root) = measurement_root(root) else {
+    let (Ok(root), Ok(fence_key)) = (measurement_root(root), measurement_root(database)) else {
         return Admission::Unknown;
     };
-    let owner = {
+    let admitted = {
         let mut state = lock_for_admission(registry);
-        if state.ending {
+        if state.ending || state.fenced.contains(&fence_key) {
             return Admission::Unknown;
         }
-        if let Some((_, pending)) = state.pending.iter().find(|(key, _)| *key == root) {
-            #[cfg(test)]
-            pending
-                .waiters
-                .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            return Admission::Joined(pending.clone());
+        let joined = state
+            .pending
+            .iter()
+            .find(|(key, _)| *key == root)
+            .map(|(_, pending)| pending.clone());
+        match joined {
+            Some(pending) => {
+                #[cfg(test)]
+                pending.waiters.fetch_add(1, Ordering::SeqCst);
+                pending.waiting.fetch_add(1, Ordering::SeqCst);
+                Some(pending)
+            }
+            None => admit_owner(&mut state, root, database, timeout, work),
         }
-        admit_owner(&mut state, root, database, timeout, work)
     };
-    // Caller clocks can block or re-enter another root, so sampling stays outside the registry lock.
+    let waiter = admitted.map(|pending| MeasurementLeave { registry, pending });
     let wall = Instant::now();
     let start = clock();
-    match owner {
-        Some((pending, receive)) => Admission::Owner {
-            pending,
-            receive,
+    match waiter {
+        Some(waiter) => Admission::Admitted {
+            waiter,
             start,
             wall,
         },
@@ -86,7 +89,7 @@ fn admit_owner(
     database: &Path,
     timeout: Duration,
     work: impl FnOnce(&SyncSender<Answer>, &MeasurementStop) -> Answer + Send + 'static,
-) -> Option<(Arc<MeasurementPending>, Receiver<Answer>)> {
+) -> Option<Arc<MeasurementPending>> {
     if timeout.is_zero() {
         return None;
     }
@@ -99,13 +102,16 @@ fn admit_owner(
             let _ = handle.join();
         }
     }
-    // Timed-out workers still occupy the fork's two slots until their native calls and final delivery exit.
     if state.live.len() >= 2 {
         return None;
     }
     let pending = Arc::new(MeasurementPending::new(database.to_path_buf()));
     let worker_pending = pending.clone();
     let (send, receive) = mpsc::sync_channel(0);
+    *pending
+        .receive
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner) = Some(receive);
     let handle = std::thread::Builder::new()
         .name("index-freshness".into())
         .spawn(move || {
@@ -121,5 +127,5 @@ fn admit_owner(
         .ok()?;
     state.pending.push((root, pending.clone()));
     state.live.push((pending.clone(), Some(handle)));
-    Some((pending, receive))
+    Some(pending)
 }

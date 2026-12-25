@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use super::check_freshness_of::check_freshness_of;
 use super::hold_key::HoldKey;
+use super::queue_branch_moves::queue_branch_moves;
 use super::service_shared::ServiceShared;
 use ::repo_state::{folder_watch_paths, FolderLineage};
 use ::shared::git::default_vcs;
@@ -44,8 +45,10 @@ pub(super) fn start_lineage_watch(
 }
 
 pub(super) fn check_lineage_freshness(shared: &ServiceShared, key: &HoldKey) {
-    match check_freshness_of(shared, key, &default_vcs()) {
+    let vcs = default_vcs();
+    match check_freshness_of(shared, key, &vcs) {
         Ok(_) | Err(WatchSyncError::NotHeld(_)) => {}
         Err(error) => shared.log(&format!("could not check freshness of {}: {}", key.root, error.message())),
     }
+    queue_branch_moves(shared, Path::new(&key.root), &vcs);
 }

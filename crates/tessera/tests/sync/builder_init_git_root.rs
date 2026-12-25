@@ -3,14 +3,14 @@
 use ::builder::{EnsureOutcome, InitAnswer};
 use ::index::INDEXED_AT_COMMIT_KEY;
 use ::store::location::database_path;
-use ::store::{LayeredStore, Store};
+use ::store::Store;
 
 use crate::builder_process_support::{client_options, wait_for, BUILDER_NO_WATCH, LIMIT};
 use crate::support::{git, temp_tree, write};
 use crate::test_client::TestClient;
 
 #[test]
-fn zit_init_and_index_record_git_head_for_worktree_overlay() {
+fn zit_init_and_index_record_git_head() {
     let tree = temp_tree("builder-init-git-root");
     let repo = tree.root.join("repo");
     write(&repo, "a.rs", "pub fn base_marker() {}\n");
@@ -53,10 +53,8 @@ fn zit_init_and_index_record_git_head_for_worktree_overlay() {
     let worktree = std::fs::canonicalize(tree.root.join("worktree")).unwrap();
     write(&worktree, "worktree.rs", "pub fn worktree_only_marker() {}\n");
     let worktree_root = worktree.to_str().unwrap();
-    crate::zit_register_no_wait::set_overlay(&tree.root.join("state"), &worktree, root);
-    assert!(wait_for(|| client.ensure(worktree_root, None) == EnsureOutcome::Ready { root: worktree_root.into() }), "rule 10: layer did not become ready");
+    assert!(wait_for(|| client.ensure(worktree_root, None) == EnsureOutcome::Ready { root: worktree_root.into() }));
     client.caught_up(worktree_root);
-    let base = Store::open_reader(&database_path(&repo)).unwrap();
-    let overlay = LayeredStore::open_reader(&database_path(&worktree), Box::new(base)).unwrap().into_store();
-    assert!(!overlay.nodes_by_name("worktree_only_marker").unwrap().is_empty());
+    let store = Store::open_reader(&database_path(&worktree)).unwrap();
+    assert!(!store.nodes_by_name("worktree_only_marker").unwrap().is_empty());
 }

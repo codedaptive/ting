@@ -42,7 +42,8 @@ mod integration {
         let recorded = recorded("catch-up-retry-follow", LONG);
         let clock = Arc::new(TestClock(AtomicU64::new(1_000)));
         let queue = BuilderQueue::open(&recorded.options.state_dir, clock.clone()).unwrap();
-        let shared = Arc::new(ServiceShared::new(recorded.options.clone(), ServiceState::new(queue)));
+        let registry = ::store::registry::Registry::open_rebuilding(&recorded.options.state_dir, 0).unwrap();
+        let shared = Arc::new(ServiceShared::new(recorded.options.clone(), ServiceState::new(queue), registry));
         let key = root_key(Path::new(&root));
         shared.lock().holds.insert(default_key(&key), Hold { phase: HoldPhase::Held, owner: true, ..Hold::opening(1) });
         let waiter_root = root.clone();

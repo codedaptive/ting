@@ -10,9 +10,10 @@ use ::index::project_index::sync_project_with_store;
 use ::index::{build_project_index, sync_project_index, IndexOptions, IndexPhase, IndexProgress, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use ::repo_state::GitVcs;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
-use ::search::search::corpus::{search_sidecar_path, SearchWriter};
+use ::search::search::corpus::SearchWriter;
 use ::shared::{FileRecord, Language};
 use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
+use ::store::location::search_index_file_path;
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use ::watcher::ChangeSet;
 use serde_json::json;
@@ -130,8 +131,8 @@ fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
     let worktree = tree.root.join("worktree");
     git(&root, &["worktree", "add", "-q", "--detach", worktree.to_str().unwrap(), "HEAD"]);
     write(&worktree, "a.rs", "pub fn changed_in_worktree() {}\n");
-    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), Box::new(Store::open_reader(&db).unwrap()),
-        &vcs, &worktree, false, &options(&vcs), &mut |_| {}, None).unwrap();
+    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), &|| Ok(Box::new(Store::open_reader(&db).unwrap())),
+        &vcs, &worktree, &options(&vcs), &mut |_| {}, None).unwrap();
     let result = result.unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
     assert!(overlay.nodes_by_file("a.rs").unwrap().iter().any(|node| node.name == "changed_in_worktree"));
@@ -140,8 +141,8 @@ fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
     assert!(overlay.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
     drop(overlay);
     write(&worktree, "a.rs", "pub fn changed_again() {}\n");
-    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), Box::new(Store::open_reader(&db).unwrap()),
-        &vcs, &worktree, true, &options(&vcs), &mut |_| {}, None).unwrap();
+    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), &|| Ok(Box::new(Store::open_reader(&db).unwrap())),
+        &vcs, &worktree, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_none());
     let result = sync_current_overlay(&overlay, &vcs, &worktree, None, &options(&vcs), None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
@@ -576,7 +577,7 @@ fn zit_first_reads_on_a_current_index_leave_database_files_alone() {
                 let mtime = if bytes.is_empty() { None } else { Some(std::fs::metadata(path).unwrap().modified().unwrap()) };
                 (bytes, mtime)
             };
-            let db_paths = [data.join(DATABASE_FILENAME), search_sidecar_path(&data.join(DATABASE_FILENAME))];
+            let db_paths = [data.join(DATABASE_FILENAME), search_index_file_path(&data.join(DATABASE_FILENAME))];
             let wal_paths = db_paths.each_ref().map(|path| {
                 let mut wal = path.clone().into_os_string();
                 wal.push("-wal");

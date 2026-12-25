@@ -6,7 +6,7 @@ use super::hold::Hold;
 use super::hold_key::HoldKey;
 use super::job_outcome::JobOutcome;
 use super::maintenance::StepOutcome;
-use crate::{BuilderQueue, JobKind, Runner};
+use crate::{BuilderQueue, GraphKey, JobKind, Runner};
 use ::index::IndexResult;
 
 pub(super) struct ServiceState {
@@ -16,15 +16,16 @@ pub(super) struct ServiceState {
     pub(super) workers: HashMap<String, Box<dyn Fn() + Send>>,
     pub(super) cancellations: HashMap<String, Arc<AtomicBool>>,
     pub(super) holds: HashMap<HoldKey, Hold>,
+    pub(super) store_users: HashMap<HoldKey, Vec<&'static str>>,
+    pub(super) removing: HashSet<HoldKey>,
     pub(super) layer_failures: HashMap<HoldKey, String>,
-    pub(super) base_moving: HashSet<HoldKey>,
-    pub(super) base_requests: HashMap<HoldKey, HoldKey>,
     pub(super) layer_builds_owed: HashSet<HoldKey>,
     pub(super) building: HashSet<HoldKey>,
     pub(super) failed_builds: HashSet<HoldKey>,
+    pub(super) graph_failed: HashSet<GraphKey>,
+    pub(super) graph_waits: HashMap<HoldKey, GraphKey>,
     pub(super) plain_cold_builds: HashSet<HoldKey>,
     pub(super) rebuild_jobs: HashSet<String>,
-    pub(super) seed_fallbacks: HashSet<String>,
     pub(super) explicit_builds: HashSet<HoldKey>,
     pub(super) job_starts: HashMap<String, super::job_start::JobStart>,
     pub(super) builds: HashMap<String, IndexResult>,
@@ -54,7 +55,7 @@ impl ServiceState {
             .running
             .iter()
             .chain(&left.waiting)
-            .filter(|job| job.kind.is_cold() || job.kind == JobKind::Seed)
+            .filter(|job| job.kind == JobKind::ColdBuild)
             .map(|job| HoldKey { root: job.root.clone(), folder: job.folder.clone() })
             .collect();
         ServiceState {
@@ -64,15 +65,16 @@ impl ServiceState {
             workers: HashMap::new(),
             cancellations: HashMap::new(),
             holds: HashMap::new(),
+            store_users: HashMap::new(),
+            removing: HashSet::new(),
             layer_failures: HashMap::new(),
-            base_moving: HashSet::new(),
-            base_requests: HashMap::new(),
             layer_builds_owed: HashSet::new(),
             building,
             failed_builds: HashSet::new(),
+            graph_failed: HashSet::new(),
+            graph_waits: HashMap::new(),
             plain_cold_builds: HashSet::new(),
             rebuild_jobs: HashSet::new(),
-            seed_fallbacks: HashSet::new(),
             explicit_builds: HashSet::new(),
             job_starts: HashMap::new(),
             builds: HashMap::new(),

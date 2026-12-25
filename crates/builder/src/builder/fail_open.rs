@@ -1,6 +1,7 @@
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::service_shared::ServiceShared;
+use super::settle_owed::settle_owed;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn fail_open(
@@ -15,6 +16,7 @@ pub(super) fn fail_open(
         hold.phase = HoldPhase::Failed(message.clone());
         if overlay {
             state.layer_failures.insert(key.clone(), message.clone());
+            settle_owed(&mut state, key);
         }
     }
     drop(state);

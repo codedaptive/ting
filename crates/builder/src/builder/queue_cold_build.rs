@@ -24,7 +24,7 @@ pub(super) fn queue_cold_build(
         Err(e) => {
             drop(state);
             shared.log(e.message());
-            EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
+            EnsureOutcome::NoIndex { unbuilt: None }
         }
     }
 }

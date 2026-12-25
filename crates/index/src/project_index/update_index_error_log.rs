@@ -12,7 +12,7 @@ pub fn update_index_error_log(data_dir: &Path, r: &IndexResult, now_ms: i64) -> 
     if !data_dir.is_dir() || (!r.success && r.files_errored == 0 && r.files_indexed == 0) {
         return Ok(());
     }
-    let log = data_dir.join("errors.log");
+    let log = data_dir.join(::store::location::ERRORS_LOG_FILE);
     if r.files_errored == 0 && !r.errors.iter().any(|e| e.code.as_deref() == Some("salvaged_stripped")) {
         return remove_error_log(&log);
     }

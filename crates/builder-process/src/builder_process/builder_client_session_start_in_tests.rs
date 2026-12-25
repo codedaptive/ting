@@ -9,8 +9,8 @@ mod integration {
     fn session_start_in_sends_the_project_and_folder_and_requires_a_valid_result() {
         for (result, expected) in [
             (
-                r#", "result":{"kind":"copy","root":"/x/r","source":"/x/s"}"#,
-                Some(SessionStartQueued::Copy { root: "/x/r".into(), source: "/x/s".into() }),
+                r#", "result":{"kind":"coldBuild","root":"/x/r"}"#,
+                Some(SessionStartQueued::ColdBuild { root: "/x/r".into() }),
             ),
             (r#", "result":{"kind":"nothing"}"#, Some(SessionStartQueued::Nothing)),
             ("", None),

@@ -23,16 +23,20 @@ mod integration {
         let root = indexed_repo("install-root");
         let key = default_key(root.to_string_lossy());
         let store = Arc::new(Store::open_writer(&database_path(&root)).unwrap());
-        for (case, owed, closed, paths, expected, caught_up) in [
-            ("catch-up", true, false, vec![], Some(JobKind::CatchUp), false),
-            ("buffered", false, false, vec!["a.rs", "b.rs"], Some(JobKind::WatchSync), true),
-            ("idle", false, false, vec![], None, true),
-            ("closed", true, true, vec![], None, false),
+        for (case, owed, closed, paths, expected, caught_up, layer_owed) in [
+            ("catch-up", true, false, vec![], Some(JobKind::CatchUp), false, false),
+            ("buffered", false, false, vec!["a.rs", "b.rs"], Some(JobKind::WatchSync), true, false),
+            ("idle", false, false, vec![], None, true, false),
+            ("closed", true, true, vec![], None, false, false),
+            ("layer-owed", false, false, vec![], None, true, true),
         ] {
             let (shared, _recorded) = idle_shared(case);
             let mut hold = Hold::opening(1);
             hold.closed = closed;
             shared.lock().holds.insert(key.clone(), hold);
+            if layer_owed {
+                shared.lock().layer_builds_owed.insert(key.clone());
+            }
             let buffer = Arc::new(PreInstallBuffer::default());
             if !paths.is_empty() {
                 assert!(buffer.offer(&ChangeSet {
@@ -50,6 +54,7 @@ mod integration {
             install(&shared, &key, 1, store.clone(), owed, early);
             let replay = buffer.wait_settled();
             let state = shared.lock();
+            assert!(!state.layer_builds_owed.contains(&key), "{case}");
             let waiting = &state.queue.state().waiting;
             if closed {
                 assert!(waiting.is_empty());

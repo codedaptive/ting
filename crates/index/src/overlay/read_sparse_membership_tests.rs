@@ -40,3 +40,40 @@ fn read_sparse_membership_reads_entries_only_for_sparse_folders() {
         );
     }
 }
+
+#[test]
+fn holds_checks_patterns_for_checked_out_entries() {
+    for (row, other_left_out, outside, expected) in [
+        ("outside patterns", true, Some(true), Some(false)),
+        ("outside patterns, no skipped entries", false, Some(true), Some(false)),
+        ("inside patterns", false, Some(false), Some(true)),
+        ("no membership answer", false, None, None),
+    ] {
+        let vcs = FakeVcs {
+            is_sparse: Box::new(|_| Ok(true)),
+            working_copy_root: Box::new(|root| Ok(root.to_path_buf())),
+            tracked_entries: Box::new(move |_| {
+                let mut entries = vec![TrackedEntry {
+                    path: "inside/zone.rs".into(),
+                    kind: RevisionEntryKind::File,
+                    state: WorkTreeState::CheckedOut,
+                }];
+                if other_left_out {
+                    entries.push(TrackedEntry {
+                        path: "inside/other.rs".into(),
+                        kind: RevisionEntryKind::File,
+                        state: WorkTreeState::LeftOut,
+                    });
+                }
+                Ok(entries)
+            }),
+            ..FakeVcs::default()
+        };
+        let mut membership = read_sparse_membership(&vcs, Path::new("layer"));
+        membership.sparse_leaves_out = Box::new(move |path| {
+            assert_eq!(path, "inside/zone.rs");
+            outside
+        });
+        assert_eq!(membership.holds("inside/zone.rs"), expected, "{row}");
+    }
+}

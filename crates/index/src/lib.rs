@@ -28,3 +28,5 @@ pub use project_index::*;
 pub use resolve_pool::*;
 pub use search::*;
 pub use status_facts::*;
+pub use ::extract_base::EXTRACTION_VERSION;
+pub use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;

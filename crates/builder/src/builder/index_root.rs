@@ -1,4 +1,3 @@
-
 use std::path::Path;
 
 use super::await_explicit_build::await_explicit_build;
@@ -7,11 +6,11 @@ use super::explicit_build::ExplicitBuild;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use crate::folder::{index_folder, release_writer_lock_in};
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::own_layer_folder;
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::discard_project_index;
 use ::index::IndexResult;
-use ::shared::git::canonical_path;
+use ::shared::git::{canonical_path, default_vcs};
 use ::store::location::{database_path_in, is_initialized_in};
 use ::watch_sync::WatchSyncError;
 
@@ -43,7 +42,7 @@ pub(super) fn index_root(
     };
     match await_explicit_build(shared, &root, key, rebuild_handed, quiet, request)? {
         ExplicitBuild::Built(result) => Ok(result),
-        ExplicitBuild::AlreadyInitialized | ExplicitBuild::Seeded => Err(WatchSyncError::Failed(format!(
+        ExplicitBuild::AlreadyInitialized => Err(WatchSyncError::Failed(format!(
             "the build of {} ended without building", root.display()
         ))),
     }
@@ -52,15 +51,17 @@ pub(super) fn index_root(
 fn reserve(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool, WatchSyncError> {
     let folder = key.folder.as_deref();
     let data_folder = index_folder(folder);
-    let overlay = project_layer_of(&shared.options.state_dir, root)
-        .is_some_and(|layer| layer.kind == ProjectKind::Overlay);
-    if overlay {
+    if own_layer_folder(&default_vcs(), root) {
         super::await_layer_open::await_layer_open(shared, key)?;
-    } else if !is_initialized_in(root, data_folder.as_deref()) {
+        super::retry_failed_graph::retry_failed_graph(&mut shared.lock(), key);
+        close_held_root(shared, root, folder).map_err(WatchSyncError::LockUnavailable)?;
+        return Ok(true);
+    }
+    if !is_initialized_in(root, data_folder.as_deref()) {
         return Err(WatchSyncError::Failed(format!("{} is not initialized", root.display())));
     }
     let db = database_path_in(root, data_folder.as_deref());
-    if !overlay && ::store::Store::needs_rebuild(&db) {
+    if ::store::Store::needs_rebuild(&db) {
         return match super::claim_init_root::claim_init_root(shared, root, key) {
             super::init_claim::InitClaim::Claimed => Ok(false),
             _ => Err(WatchSyncError::LockUnavailable(super::REBUILD_IN_PROGRESS_MESSAGE.into())),

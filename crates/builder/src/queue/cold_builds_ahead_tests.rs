@@ -9,7 +9,7 @@ fn counts_earlier_slot_builds_on_other_builders_for_a_slot_build_only() {
         job("b1", ColdBuild, "/b"),
         job("wal", MaintainTruncateWal, "/a"),
         job("a1", ColdBuild, "/a"),
-        job("c1", Seed, "/c"),
+        job("c1", CatchUp, "/c"),
         job("layer", ColdBuild, "/d"),
         job("sync", Sync, "/a"),
         job("a2", ColdBuild, "/a"),

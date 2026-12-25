@@ -1,4 +1,3 @@
-mod copy_in_applies;
 mod create_private_dir;
 mod invalid_input;
 mod is_absent;
@@ -7,17 +6,16 @@ mod judge_root;
 mod judged_worktree;
 mod layer_path;
 mod layers_dir;
-mod list_project_layers;
 mod list_registered_projects;
 mod merge_layer;
 mod merge_record;
 mod next_pause;
 mod now_iso;
+mod own_layer_folder;
 mod parse_record;
 mod pin_project;
 mod pinned_record;
 mod project_flag_pinned;
-mod project_flag_seeded;
 mod project_kind;
 mod project_kind_to_string;
 mod project_kind_try_from;
@@ -49,20 +47,18 @@ mod unregister_project;
 mod valid_records_by_root;
 mod with_record_lock;
 mod write_record;
-pub use copy_in_applies::copy_in_applies;
 pub(crate) use is_absent::is_absent;
 pub use is_stale_record_lock::is_stale_record_lock;
 pub use judge_root::judge_root;
 pub use layer_path::layer_path;
 pub(crate) use layers_dir::layers_dir;
-pub(crate) use list_project_layers::list_project_layers;
 pub use list_registered_projects::list_registered_projects;
 pub use merge_record::merge_record;
 pub use next_pause::next_pause;
+pub(crate) use own_layer_folder::own_layer_folder;
 pub use parse_record::parse_record;
 pub use pin_project::pin_project;
 pub use project_flag_pinned::PROJECT_FLAG_PINNED;
-pub use project_flag_seeded::PROJECT_FLAG_SEEDED;
 pub use project_kind::ProjectKind;
 pub use project_layer::ProjectLayer;
 pub use project_layer_of::project_layer_of;
@@ -85,6 +81,10 @@ pub use teardown_verdict::TeardownVerdict;
 pub use unpin_project::unpin_project;
 pub use unregister_project::unregister_project;
 pub use with_record_lock::with_record_lock;
+#[cfg(test)]
+mod child_branch;
+#[cfg(test)]
+pub(crate) use child_branch::child_branch;
 #[cfg(test)]
 mod create_private_dir_tests;
 #[cfg(test)]
@@ -115,8 +115,6 @@ mod pin_project_tests;
 mod pinned_record_tests;
 #[cfg(test)]
 mod project_flag_pinned_tests;
-#[cfg(test)]
-mod project_flag_seeded_tests;
 #[cfg(test)]
 mod project_kind_to_string_tests;
 #[cfg(test)]

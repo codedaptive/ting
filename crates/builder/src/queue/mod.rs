@@ -5,18 +5,8 @@ mod ask_first_tests;
 mod builder_queue_ask;
 mod builder_queue_order_asked;
 mod builder_queue_stop_asking;
-mod builder_queue_requeue;
-#[cfg(test)]
-mod builder_queue_requeue_tests;
-mod builder_queue_on_overlay;
-mod builder_queue_start_seed;
-#[cfg(test)]
-mod builder_queue_start_seed_tests;
 mod builder_queue_pending_runners;
 mod builder_queue_has_runner;
-mod base_unfinished;
-#[cfg(test)]
-mod base_unfinished_tests;
 mod slot_build;
 mod runner;
 mod builder_lease;
@@ -28,14 +18,12 @@ mod builder_queue_clean_up;
 mod builder_queue_close;
 mod builder_queue_complete;
 mod builder_queue_enqueue;
-mod builder_queue_enqueue_with_also_roots;
 mod builder_queue_error;
 mod builder_queue_error_display;
 mod builder_queue_fail;
 mod builder_queue_find_queued;
 mod builder_queue_find_waiting;
 mod builder_queue_filename;
-mod builder_queue_hold_also_root;
 mod builder_queue_has_unclaimed;
 mod builder_queue_intake;
 mod builder_queue_is_idle;
@@ -100,14 +88,12 @@ pub(crate) use queue_status::QueueStatus;
 pub(crate) use jobs_ahead::jobs_ahead;
 pub(crate) use cold_builds_ahead::cold_builds_ahead;
 mod builder_queue_record_runners;
-mod builder_queue_bases_to_check;
 mod builder_queue_waiting_layers;
 #[cfg(test)]
 mod builder_queue_waiting_layers_tests;
 mod builder_queue_lease_checked;
 mod classify_jobs;
 pub(crate) use classify_jobs::classify_jobs;
-pub(crate) use base_unfinished::base_unfinished;
 #[cfg(test)]
 mod runner_for_tests;
 #[cfg(test)]
@@ -118,6 +104,34 @@ pub use builder_queue::BuilderQueue;
 pub use builder_queue_error::BuilderQueueError;
 pub use builder_queue_filename::BUILDER_QUEUE_FILENAME;
 pub use job_kind::JobKind;
+mod graph_target;
+mod graph_target_key;
+mod graph_key;
+mod graph_key_of_record;
+mod graph_key_layer;
+mod graph_runner;
+mod builder_queue_enqueue_graph;
+mod builder_queue_graph_branches;
+mod builder_queue_graph_job;
+mod builder_queue_need_graph;
+pub use graph_key::GraphKey;
+pub use graph_target::GraphTarget;
+#[cfg(test)]
+mod graph_target_key_tests;
+#[cfg(test)]
+mod graph_key_of_record_tests;
+#[cfg(test)]
+mod graph_key_layer_tests;
+#[cfg(test)]
+mod graph_runner_tests;
+#[cfg(test)]
+mod builder_queue_enqueue_graph_tests;
+#[cfg(test)]
+mod builder_queue_graph_branches_tests;
+#[cfg(test)]
+mod builder_queue_graph_job_tests;
+#[cfg(test)]
+mod builder_queue_need_graph_tests;
 pub use maintenance_root::MAINTENANCE_ROOT;
 pub use queue_clock::QueueClock;
 pub use queue_state::QueueState;
@@ -142,8 +156,6 @@ mod builder_queue_complete_tests;
 #[cfg(test)]
 mod builder_queue_enqueue_tests;
 #[cfg(test)]
-mod builder_queue_enqueue_with_also_roots_tests;
-#[cfg(test)]
 mod builder_queue_error_display_tests;
 #[cfg(test)]
 mod builder_queue_fail_tests;
@@ -151,8 +163,6 @@ mod builder_queue_fail_tests;
 mod builder_queue_find_queued_tests;
 #[cfg(test)]
 mod builder_queue_find_waiting_tests;
-#[cfg(test)]
-mod builder_queue_hold_also_root_tests;
 #[cfg(test)]
 mod builder_queue_intake_tests;
 #[cfg(test)]
@@ -205,8 +215,6 @@ mod next_stamp_tests;
 mod open_kit_tests;
 #[cfg(test)]
 mod pick_next_tests;
-#[cfg(test)]
-mod queued_job_also_roots_tests;
 #[cfg(test)]
 mod queued_job_folder_tests;
 #[cfg(test)]

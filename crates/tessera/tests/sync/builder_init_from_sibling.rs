@@ -4,12 +4,12 @@ use std::sync::{mpsc, Arc, Mutex};
 use std::time::Instant;
 
 use ::builder::{BuilderRequest, BuilderService, InitAnswer, JobKind};
-use ::store::location::{database_path, index_dir, GITIGNORE_CONTENT};
+use ::store::location::database_path;
 use ::store::{IndexCompletion, Store};
 use serde_json::json;
 
 use crate::builder_process_support::LIMIT;
-use crate::builder_service_support::{in_process, in_process_with, options as service_options, JobLines};
+use crate::builder_service_support::{in_process, options as service_options, JobLines};
 use crate::support::{git, temp_tree, write, TempTree};
 
 fn worktrees(name: &str) -> (TempTree, PathBuf, PathBuf) {
@@ -40,27 +40,6 @@ fn assert_job(jobs: &JobLines, root: &Path, expected: &str, forbidden: &str) {
     let lines = jobs.all();
     assert!(lines.iter().any(|line| line.ends_with(&format!(" job start {expected} {root}"))), "{lines:?}");
     assert!(!lines.iter().any(|line| line.ends_with(&format!(" job start {forbidden} {root}"))), "{lines:?}");
-}
-
-#[test]
-fn zit_init_seeds_finished_sibling_and_waits_for_catch_up() {
-    let (tree, source, target) = worktrees("init-seed-finished");
-    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
-    built(wire.request("init", json!({"root": source.to_str().unwrap()})));
-    assert_eq!(Store::open_reader(&database_path(&source)).unwrap().own_completion().unwrap(), IndexCompletion::Complete);
-    write(&target, "file.rs", "pub fn changed_in_target() {}\n");
-
-    let build = built(wire.request("init", json!({"root": target.to_str().unwrap()})));
-    assert_job(&jobs, &target, "seed", "cold-build");
-    let store = Store::open_reader(&database_path(&target)).unwrap();
-    let counts = store.counts().unwrap();
-    assert_eq!((build.files_indexed, build.nodes_created, build.edges_created), (counts.files, counts.nodes, counts.edges));
-    assert!(!store.nodes_by_name("changed_in_target").unwrap().is_empty());
-    assert!(store.nodes_by_name("original").unwrap().is_empty());
-    assert!(index_dir(&target).is_dir());
-    assert_eq!(std::fs::read_to_string(index_dir(&target).join(".gitignore")).unwrap(), GITIGNORE_CONTENT);
-    wire.close();
-    serving.join().unwrap();
 }
 
 fn cold_init_case(incomplete: bool) {
@@ -159,34 +138,6 @@ fn zit_queued_init_reports_place_before_answer() {
         release.send(()).unwrap();
     });
     service.stop(LIMIT);
-}
-
-#[cfg(unix)]
-#[test]
-fn zit_init_reports_failed_hold_after_seed() {
-    use std::os::unix::fs::PermissionsExt;
-
-    let (tree, source, target) = worktrees("init-seed-failed-hold");
-    let db = database_path(&target);
-    let target_end = format!(" job end seed {} ok", target.display());
-    let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
-        let forward = options.job_log.clone();
-        let db = db.clone();
-        options.job_log = Arc::new(move |line| {
-            forward(line);
-            if line.ends_with(&target_end) {
-                std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o444)).unwrap();
-            }
-        });
-    });
-    built(wire.request("init", json!({"root": source.to_str().unwrap()})));
-    let reply = wire.request("init", json!({"root": target.to_str().unwrap()}));
-    std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o644)).unwrap();
-    wire.close();
-    serving.join().unwrap();
-    assert_job(&jobs, &target, "seed", "cold-build");
-    assert_eq!(reply["ok"], false, "{reply}");
-    assert_eq!(reply["errorName"], "Error", "{reply}");
 }
 
 #[test]

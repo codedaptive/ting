@@ -6,24 +6,33 @@ use ::watcher::ChangeSet;
 pub(super) fn apply_sparse_rule(
     changes: ChangeSet,
     gone: &BTreeSet<String>,
-    membership: &SparseMembership,
+    membership: &SparseMembership<'_>,
     on_disk: &dyn Fn(&str) -> bool,
 ) -> (ChangeSet, BTreeSet<String>) {
-    let (changed, missing): (BTreeSet<String>, BTreeSet<String>) =
-        changes.changed.into_iter().partition(|path| on_disk(path));
+    let mut changed = BTreeSet::new();
+    let mut left_out = BTreeSet::new();
+    let mut missing = changes.removed;
+    for path in changes.changed {
+        match membership.holds(&path) {
+            Some(false) => {
+                left_out.insert(path);
+            }
+            _ if on_disk(&path) => {
+                changed.insert(path);
+            }
+            _ => missing.push(path),
+        }
+    }
     let mut removed = BTreeSet::new();
-    let mut left_out_missing = BTreeSet::new();
-    for path in changes
-        .removed
-        .into_iter()
-        .chain(missing)
-        .filter(|path| !changed.contains(path))
-    {
+    for path in missing {
+        if changed.contains(&path) || left_out.contains(&path) {
+            continue;
+        }
         let held_by_folder = membership.holds(&path);
         if gone.contains(&path) || held_by_folder == Some(true) {
             removed.insert(path);
         } else if held_by_folder == Some(false) {
-            left_out_missing.insert(path);
+            left_out.insert(path);
         }
     }
     let changes = ChangeSet {
@@ -31,5 +40,5 @@ pub(super) fn apply_sparse_rule(
         removed: removed.into_iter().collect(),
         ..changes
     };
-    (changes, left_out_missing)
+    (changes, left_out)
 }

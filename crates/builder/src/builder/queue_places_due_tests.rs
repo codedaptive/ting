@@ -11,9 +11,9 @@ mod integration {
         let (shared, _recorded) = idle_shared("queue-places-due");
         let mut state = shared.lock();
         state.queue.set_layer_jobs(1);
-        let job = state.queue.enqueue(JobKind::Seed, "/seed", None, &[]).unwrap();
+        let job = state.queue.enqueue(JobKind::CatchUp, "/root", None, &[]).unwrap();
         state.progress_requests.insert(job.clone(), vec![8]);
-        let rebuild = state.queue.enqueue(JobKind::ColdBuild, "/seed", Some("alt"), &[]).unwrap();
+        let rebuild = state.queue.enqueue(JobKind::ColdBuild, "/root", Some("alt"), &[]).unwrap();
         state.rebuild_jobs.insert(rebuild.clone());
         state.progress_requests.insert(rebuild.clone(), vec![13]);
         assert!(queue_places_due(&mut state).is_empty());

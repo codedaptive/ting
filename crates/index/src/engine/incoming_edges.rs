@@ -1,5 +1,3 @@
-//! `incoming_edges`: a file's stored nodes and the edges other files point at them with.
-
 use std::collections::{HashMap, HashSet};
 
 use super::incoming_edge::IncomingEdge;
@@ -8,13 +6,6 @@ use ::store::EdgeReads;
 use ::store::NodeReads;
 use ::store::StoreError;
 
-/// The nodes `store` holds for `path`, and every edge into them whose source is a node of another file, with that
-/// node's file and language. Read before the file's rows are deleted: the delete removes these edges with the
-/// nodes, and the sync either moves them to the node that replaces their target or turns them back into
-/// references. Left out: an edge whose source node is not stored (there is nothing to resurrect it from), and an
-/// edge whose source file is in `rewritten`, the files this sync removes or extracts again: their old nodes are
-/// deleted in this sync, possibly in the same transaction as `path`'s, so a moved edge would point from a node that
-/// is gone, and a resurrected reference would hang from one; a re-extracted file's own references bind it afresh.
 pub(super) fn incoming_edges<S: NodeReads + EdgeReads + ?Sized>(
     store: &S,
     path: &str,
@@ -50,7 +41,7 @@ pub(super) fn incoming_edges<S: NodeReads + EdgeReads + ?Sized>(
         .filter_map(|edge| {
             let source = sources.get(&edge.source).filter(|s| !rewritten.contains(&s.file_path))?;
             let (source_file, source_language) = (source.file_path.clone(), source.language);
-            Some(IncomingEdge { edge, source_file, source_language })
+            Some(IncomingEdge { edge, source_file, source_language, below: false })
         })
         .collect();
     Ok((prior, incoming))

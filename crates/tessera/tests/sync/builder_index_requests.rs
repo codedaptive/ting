@@ -110,11 +110,13 @@ fn zit_queued_init_answers_already_initialized_when_index_finishes_before_start(
     let (send, messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
     let mut opts = options(&tree.root.join("state"), send, jobs);
+    let env = opts.env.clone();
+    opts.env = Arc::new(move |name| if name == "CCTING_LAYER_JOBS" { Some("1".into()) } else { env(name) });
     let (entered, started) = mpsc::channel();
     let (release, released) = mpsc::channel::<()>();
     let released = Mutex::new(released);
     let forward = opts.job_log.clone();
-    let start = format!(" job start seed {blocker_root}");
+    let start = format!(" job start cold-build {blocker_root}");
     opts.job_log = Arc::new(move |line| {
         forward(line);
         if line.ends_with(&start) {
@@ -125,7 +127,9 @@ fn zit_queued_init_answers_already_initialized_when_index_finishes_before_start(
     let service = ::builder::BuilderService::start(opts).unwrap();
     let answer = std::thread::scope(|scope| {
         let service_ref = &service;
-        scope.spawn(move || service_ref.seed_worktree(Path::new(&blocker_root)));
+        scope.spawn(move || service_ref.handle(::builder::BuilderRequest::Ensure {
+            id: 2, project_path: blocker_root, anchor_root: None, folder: None,
+        }));
         started.recv_timeout(LIMIT).unwrap();
         std::fs::remove_file(database_path(&repo)).unwrap();
         let service_ref = &service;

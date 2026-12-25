@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::engine_test_support::{call, node};
 use super::incoming_edge::IncomingEdge;
 use super::reattach_edges::reattach_edges;
@@ -11,6 +11,7 @@ fn from_a(target: &str, ref_name: Option<&str>) -> IncomingEdge {
         edge: call("a1", target, ref_name),
         source_file: "a.rs".into(),
         source_language: Language::Rust,
+        below: false,
     }
 }
 
@@ -18,18 +19,25 @@ fn from_a(target: &str, ref_name: Option<&str>) -> IncomingEdge {
 fn a_replaced_target_keeps_its_edge_and_a_vanished_one_becomes_its_reference() {
     let prior = [node("old-keep", "b.rs", "keep", 1), node("old-gone", "b.rs", "gone", 3)];
     let next = [node("new-keep", "b.rs", "keep", 4)];
-    let incoming = vec![
-        from_a("old-keep", Some("keep")),
-        from_a("old-gone", Some("gone")),
-        from_a("old-gone", None),
-    ];
-    let (edges, references) = reattach_edges(incoming, &prior, &next);
-    assert_eq!(edges, [call("a1", "new-keep", Some("keep"))]);
-    assert_eq!(references.len(), 1, "the unstamped edge is dropped");
-    let r = &references[0];
-    assert_eq!((r.from_node_id.as_str(), r.reference_name.as_str()), ("a1", "gone"));
-    assert_eq!(r.reference_kind, ReferenceKind::Edge(EdgeKind::Calls));
-    assert_eq!((r.file_path.as_deref(), r.language), (Some("a.rs"), Some(Language::Rust)));
+    let below = |edge: IncomingEdge| IncomingEdge { below: true, ..edge };
+    let moved = call("a1", "new-keep", Some("keep"));
+    for (message, incoming, moved_edges, resurrected) in [
+        ("a paired target's edge is moved", from_a("old-keep", Some("keep")), vec![moved], vec![]),
+        ("a paired target's below edge needs nothing", below(from_a("old-keep", Some("keep"))), vec![], vec![]),
+        ("an unpaired target's edge is its reference", from_a("old-gone", Some("gone")), vec![], vec!["gone"]),
+        ("so is an unpaired target's below edge", below(from_a("old-gone", Some("gone"))), vec![], vec!["gone"]),
+        ("the unstamped edge is dropped", from_a("old-gone", None), vec![], vec![]),
+    ] {
+        let (edges, references) = reattach_edges(vec![incoming], &prior, &next);
+        assert_eq!(edges, moved_edges, "{message}");
+        let names: Vec<&str> = references.iter().map(|r| r.reference_name.as_str()).collect();
+        assert_eq!(names, resurrected, "{message}");
+        for r in &references {
+            assert_eq!(r.from_node_id, "a1", "{message}");
+            assert_eq!(r.reference_kind, ReferenceKind::Edge(EdgeKind::Calls), "{message}");
+            assert_eq!((r.file_path.as_deref(), r.language), (Some("a.rs"), Some(Language::Rust)), "{message}");
+        }
+    }
 }
 
 #[test]

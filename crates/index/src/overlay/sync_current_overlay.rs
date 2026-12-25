@@ -6,6 +6,7 @@ use ::shared::stop_requested;
 
 use super::absent_own_rows::absent_own_rows;
 use super::apply_sparse_rule::apply_sparse_rule;
+use super::finish_current_layer::finish_current_layer;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::layer_finish_due::layer_finish_due;
@@ -14,14 +15,13 @@ use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
 use super::read_held_paths::read_held_paths;
 use super::read_sparse_membership::read_sparse_membership;
-use super::record_required_chain::record_required_chain;
 use super::refresh_layer::refresh_layer;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
 use super::sync_overlay::sync_overlay;
 use super::take_returning::take_returning;
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
-use crate::engine::classify_path;
+use crate::engine::{classify_path, scope_digest};
 use crate::{
     files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions, NoSearchSink,
     SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
@@ -29,7 +29,7 @@ use crate::{
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{links_into, Revision, Vcs};
 use ::source_files::build_scope_ignore;
-use ::store::{IndexCompletion, StateRead, Store, StoreBatch, StoreError};
+use ::store::{IndexCompletion, StateRead, Store, StoreError};
 use ::watcher::project_index::project_scan_config;
 
 pub fn sync_current_overlay(
@@ -40,19 +40,21 @@ pub fn sync_current_overlay(
     options: &IndexOptions,
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, OverlayError> {
+    let stamp = options.indexed_at.unwrap_or_else(now_ms);
+    let digest = scope_digest(vcs, root);
+    if handle.own_metadata(LAYER_SCOPE_DIGEST_KEY).map_err(OverlayError::Store)?.as_ref() != Some(&digest) {
+        handle.begin_index_job(stamp).map_err(OverlayError::Store)?;
+    }
     if handle.own_completion().map_err(OverlayError::Store)? != IndexCompletion::Complete {
         let base = base_revision(handle)?;
         return sync_overlay(handle, vcs, root, &base, options, &mut |_| {}, cancel, false);
     }
     let held = read_held_paths(handle, root);
-    let recorded = |key| {
-        handle
-            .metadata(key)
-            .map_err(OverlayError::Store)?
-            .ok_or(OverlayError::NoRevision)
-    };
-    let from = Revision(recorded(INDEXED_AT_COMMIT_KEY)?);
-    let digest = recorded(LAYER_SCOPE_DIGEST_KEY)?;
+    let from = handle
+        .metadata(INDEXED_AT_COMMIT_KEY)
+        .map_err(OverlayError::Store)?
+        .map(Revision)
+        .ok_or(OverlayError::NoRevision)?;
     let previous = indexed_dirty_paths(handle, &from.0)
         .map_err(OverlayError::Store)?
         .unwrap_or_default();
@@ -101,8 +103,7 @@ pub fn sync_current_overlay(
     );
     let (changes, gone, head, checkpoint, candidates) = built?;
     let membership = read_sparse_membership(vcs, root);
-    let (mut changes, left_out_missing) = apply_sparse_rule(changes, &gone, &membership, &on_disk);
-    let stamp = options.indexed_at.unwrap_or_else(now_ms);
+    let (mut changes, left_out) = apply_sparse_rule(changes, &gone, &membership, &on_disk);
     let begun = Cell::new(false);
     let begin = || -> Result<(), StoreError> {
         if begun.get() {
@@ -124,7 +125,7 @@ pub fn sync_current_overlay(
     .map_err(OverlayError::Store)?;
     returning.extend(
         left_out_returning(
-            &left_out_missing,
+            &left_out,
             &mut |p| Ok(candidates.contains(p) && handle.file_by_path(p)?.is_some()),
             &mut || {
                 let parent = handle.own_metadata(LAYER_BASE_COMMIT_KEY).ok()??;
@@ -184,16 +185,7 @@ pub fn sync_current_overlay(
             (INDEXED_DIRTY_PATHS_KEY, checkpoint.as_str()),
             (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
         ];
-        if begun.get() {
-            handle
-                .finish_index_job_removing(&StoreBatch::default(), &metadata, &[], stamp)
-                .map_err(OverlayError::Store)?;
-        } else if head != from || recorded(INDEXED_DIRTY_PATHS_KEY)? != checkpoint {
-            handle
-                .write_batch_with_metadata(&StoreBatch::default(), &metadata, stamp)
-                .map_err(OverlayError::Store)?;
-        }
-        record_required_chain(handle, Some(&result), vcs, root)?;
+        finish_current_layer(handle, vcs, root, options, &metadata, begun.get(), stamp)?;
     } else if result.success {
         result.mark_cancelled();
     }
@@ -205,8 +197,7 @@ fn base_revision(handle: &Store) -> Result<Revision, OverlayError> {
         .read_one_state(|_| Ok(()))
         .map_err(OverlayError::Store)?
     {
-        StateRead::Read { states, .. } => states,
-        StateRead::Unsettled { .. } => return Err(OverlayError::BaseMoving),
+        StateRead::Read { states, .. } | StateRead::Unsettled { states } => states,
     };
     states
         .get(1)

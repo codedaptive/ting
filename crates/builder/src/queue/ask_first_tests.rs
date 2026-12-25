@@ -36,7 +36,7 @@ fn an_asked_join_runs_next_on_its_own_layer_beside_137_other_layers() {
     assert_eq!(jobs_ahead(&waiting, &[], &runners, waiting.len(), "join"), Some(0));
     ask(&mut waiting, &mut HashSet::new(), &at, "/join");
     assert_eq!(waiting[0].id, "join");
-    assert_eq!(pick_next(&waiting, &[], &runners, &overlay("/join"), 0, 2, |_| false), Some(0));
+    assert_eq!(pick_next(&waiting, &[], &runners, &overlay("/join"), 0, 2), Some(0));
     for (id, ahead) in [("join", 0), ("layer-0", 0), ("layer-136", 0)] {
         assert_eq!(jobs_ahead(&waiting, &[], &runners, waiting.len(), id), Some(ahead), "{id}");
     }
@@ -85,32 +85,8 @@ fn a_running_job_is_not_preempted() {
     let runners: HashMap<_, _> = waiting.iter().chain(&running).map(|job| (job.id.clone(), overlay(&job.root))).collect();
     ask(&mut waiting, &mut HashSet::new(), &at, "/join");
     assert_eq!(ids(&waiting), ["join-catch-up", "layer-0", "layer-1", "layer-2"]);
-    assert_eq!(pick_next(&waiting, &running, &runners, &overlay("/join"), 0, 2, |_| false), None);
-    assert_eq!(pick_next(&waiting, &running, &runners, &overlay("/layer-0"), 0, 2, |_| false), Some(1));
-}
-
-#[test]
-fn what_an_asked_layer_waits_for_is_asked_too() {
-    let base = Runner { repo: "/repo".into(), lane: Lane::Base, root: "/base".into(), folder: None };
-    let mut waiting = vec![
-        job("sibling", Sync, "/sibling"),
-        QueuedJob { folder: Some("alt".into()), ..job("base-alt", ColdBuild, "/base") },
-        job("base", ColdBuild, "/base"),
-        job("layer", Open, "/layer"),
-    ];
-    let at = stamps(&waiting);
-    let runners: HashMap<_, _> = waiting
-        .iter()
-        .map(|job| (job.id.clone(), if job.id == "layer" {
-            overlay(&job.root)
-        } else {
-            Runner { root: job.root.clone(), folder: job.folder.clone(), ..base.clone() }
-        }))
-        .collect();
-    let bases = HashMap::from([("layer".to_string(), "/base".to_string())]);
-    ask_first(&mut waiting, &mut HashSet::new(), &at, &bases, |job| job.root == "/layer");
-    assert_eq!(ids(&waiting), ["base", "layer", "sibling", "base-alt"]);
-    assert_eq!(pick_next(&waiting, &[], &runners, &base, 0, 2, |_| false).map(|i| waiting[i].id.as_str()), Some("base"));
+    assert_eq!(pick_next(&waiting, &running, &runners, &overlay("/join"), 0, 2), None);
+    assert_eq!(pick_next(&waiting, &running, &runners, &overlay("/layer-0"), 0, 2), Some(1));
 }
 
 #[test]
@@ -120,7 +96,7 @@ fn cold_build_slots_go_to_asked_builds_first() {
     let mut waiting = vec![job("c", ColdBuild, "/c"), job("a", ColdBuild, "/a")];
     let at = stamps(&waiting);
     let runners: HashMap<_, _> = waiting.iter().chain(&running).map(|job| (job.id.clone(), runner(&job.root))).collect();
-    let pick = |waiting: &[QueuedJob], root: &str| pick_next(waiting, &running, &runners, &runner(root), 0, 2, |_| false);
+    let pick = |waiting: &[QueuedJob], root: &str| pick_next(waiting, &running, &runners, &runner(root), 0, 2);
     assert_eq!((pick(&waiting, "/a"), pick(&waiting, "/c")), (None, Some(0)));
     ask(&mut waiting, &mut HashSet::new(), &at, "/a");
     assert_eq!((pick(&waiting, "/a"), pick(&waiting, "/c")), (Some(0), None));
@@ -139,7 +115,7 @@ fn an_answered_ask_outlasts_its_caller_until_the_job_starts_or_is_cancelled() {
     runners.insert("late".into(), overlay("/late"));
     ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
     assert_eq!(ids(&waiting), ["asked", "layer-0", "layer-1", "layer-2", "late"]);
-    assert_eq!(pick_next(&waiting, &[], &runners, &overlay("/asked"), 0, 2, |_| false).map(|i| waiting[i].id.as_str()), Some("asked"));
+    assert_eq!(pick_next(&waiting, &[], &runners, &overlay("/asked"), 0, 2).map(|i| waiting[i].id.as_str()), Some("asked"));
     let started = waiting.remove(0);
     ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
     assert!(asked.is_empty(), "the mark ends when the job starts");
@@ -150,4 +126,26 @@ fn an_answered_ask_outlasts_its_caller_until_the_job_starts_or_is_cancelled() {
     waiting.retain(|job| job.id != "late");
     ask_first(&mut waiting, &mut asked, &at, &HashMap::new(), |_| false);
     assert!(asked.is_empty(), "the mark ends when the job is cancelled");
+}
+
+#[test]
+fn the_graph_an_asked_layer_needs_is_asked_too() {
+    use super::queue_test_support::{graph_job, graph_target};
+    let needed = graph_target("/w", "main", "c1", None);
+    let other = graph_target("/w", "main", "c2", None);
+    for (label, needs, expected) in [
+        ("needed", HashMap::from([("layer".to_string(), needed.key())]), vec!["layer", "graph", "sibling", "other-graph"]),
+        ("no need", HashMap::new(), vec!["layer", "sibling", "graph", "other-graph"]),
+        ("another layer's need", HashMap::from([("sibling".to_string(), needed.key())]), vec!["layer", "sibling", "graph", "other-graph"]),
+    ] {
+        let mut waiting = vec![
+            job("sibling", Sync, "/sibling"),
+            job("layer", Open, "/layer"),
+            graph_job("graph", PrepareGraph, needed.clone()),
+            graph_job("other-graph", PrepareGraph, other.clone()),
+        ];
+        let at = stamps(&waiting);
+        ask_first(&mut waiting, &mut HashSet::new(), &at, &needs, |job| job.root == "/layer");
+        assert_eq!(ids(&waiting), expected, "{label}");
+    }
 }

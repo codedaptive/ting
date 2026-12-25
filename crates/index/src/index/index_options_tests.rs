@@ -1,7 +1,4 @@
-// codechi:test rit
-//! Tests of `IndexOptions`. The clone case is a unit test: it builds the options by hand. The default case is an
-//! integration test, in `mod integration`: `IndexOptions::default()` reads CCTING_NO_PARALLEL_RESOLVE and
-//! CCTING_RESOLVE_WORKERS from the environment.
+// codechi:test zut
 
 use super::IndexOptions;
 use ::source_files::ScanConfig;
@@ -26,6 +23,8 @@ fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity(
         scope_digest: Some("digest".into()),
         time_left: None,
         cold_reservations: None,
+        identity: None,
+        required_chain: None,
     };
     let snapshot = IndexOptions {
         scan: Some(ScanConfig {
@@ -49,25 +48,4 @@ fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity(
     let mut cloned = snapshot.clone();
     cloned.scan.as_mut().unwrap().exclude.clear();
     assert_eq!(snapshot.scan.as_ref().unwrap().exclude, ["generated/"]);
-}
-
-mod integration {
-    use super::super::IndexOptions;
-
-    #[test]
-    fn zit_the_default_leaves_scan_policy_to_the_entry_point_with_resolution() {
-        let options = IndexOptions::default();
-        assert_eq!(options.scan, None);
-        assert_eq!(
-            (
-                options.threads,
-                options.window,
-                options.files_per_batch,
-                options.resolve_batch
-            ),
-            (0, 0, 0, 0)
-        );
-        assert_eq!(options.indexed_at, None);
-        assert!(options.resolve && options.git.is_none() && !options.job_step && options.scope_digest.is_none());
-    }
 }

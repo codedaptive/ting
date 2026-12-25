@@ -4,10 +4,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
-use ::repo_state::GitVcs;
 use ::store::location::database_path;
-use ::store::{LayeredStore, Store, StoreError};
+use ::store::Store;
 use serde_json::json;
 
 use crate::builder_process_support::{wait_for, writer_pid};
@@ -64,32 +62,6 @@ macro_rules! ceiling_rows {
                 serving.join().unwrap();
             }
 
-            #[test]
-            fn open_layer_base() {
-                let tree = temp_tree(stringify!($name));
-                let state = tree.root.join("state");
-                let base = tree.root.join("base");
-                lineage(&base, 1);
-                Store::open_writer(&database_path(&base)).unwrap().close().unwrap();
-                let mut previous = base.clone();
-                for n in 1..$levels {
-                    let root = tree.root.join(format!("layer-{n}"));
-                    git(&base, &["worktree", "add", "-q", "--detach", root.to_str().unwrap(), "HEAD"]);
-                    register_project_over(&state, &root, &RegisterOptions {
-                        kind: Some(ProjectKind::Overlay), base: Some(previous.to_str().unwrap().into()),
-                        ..Default::default()
-                    }, &GitVcs::default()).unwrap();
-                    let below = ::builder::open_layer_base(&state, &previous, None).unwrap();
-                    drop(LayeredStore::create(&database_path(&root), below).unwrap());
-                    previous = root;
-                }
-                let opened = ::builder::open_layer_base(&state, &previous, None);
-                if $expected.is_some() {
-                    assert!(matches!(opened, Err(StoreError::Unreadable { .. })));
-                } else {
-                    assert!(opened.is_ok());
-                }
-            }
         }
     )*};
 }
@@ -112,12 +84,6 @@ macro_rules! queued_rows {
                 let store = Store::open_writer(&database_path(&sibling)).unwrap();
                 store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
                 store.close().unwrap();
-                if $kind == "open" {
-                    register_project_over(&state, &root, &RegisterOptions {
-                        kind: Some(ProjectKind::Overlay), base: Some(sibling.to_str().unwrap().into()),
-                        ..Default::default()
-                    }, &GitVcs::default()).unwrap();
-                }
                 let gate = tree.root.join("gate");
                 let gate_for_service = gate.clone();
                 let (mut wire, jobs, serving) = in_process_with(&state, |options| {
@@ -129,7 +95,7 @@ macro_rules! queued_rows {
                 let root_text = root.to_str().unwrap();
                 let reply = wire.request("ensure", json!({"projectPath": root_text}));
                 assert_eq!(reply["result"]["kind"], "building", "{reply}");
-                assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&format!(" job start {} {root_text}", $kind)))), "{:?}", jobs.all());
+                assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(" job start build-root-graph "))), "{:?}", jobs.all());
                 git(&root, &["branch", "extra", "main"]);
                 git(&root, &["config", "branch.extra.ccvcslibparent", "main"]);
                 git(&root, &["config", "branch.b1.ccvcslibparent", "extra"]);
@@ -138,6 +104,7 @@ macro_rules! queued_rows {
                 assert!(jobs.all().iter().any(|line| line.contains(&format!(" job end {} {root_text} failed:", $kind)) && line.contains("lineage levels")), "{:?}", jobs.all());
                 let wire = RefCell::new(&mut wire);
                 assert!(wait_for(|| wire.borrow_mut().request("queueEmpty", json!({}))["result"]["empty"] == true));
+                assert!(!jobs.all().iter().any(|line| line.contains(&format!(" job start cold-build {root_text}"))), "{:?}", jobs.all());
                 assert_eq!(writer_pid(&root), None);
                 assert!(!database_path(&root).exists());
                 assert_ne!(wire.borrow_mut().request("ensure", json!({"projectPath": root_text}))["result"]["kind"], "ready");
@@ -148,41 +115,9 @@ macro_rules! queued_rows {
     )*};
 }
 
-queued_rows!(open: "open", seed: "seed");
+queued_rows!(open: "open");
 
 struct ReleaseGate(PathBuf);
 impl Drop for ReleaseGate {
     fn drop(&mut self) { let _ = std::fs::write(&self.0, ""); }
-}
-
-#[test]
-fn queued_job_is_dropped_after_lineage_deepens() {
-    let tree = temp_tree("ceiling-deepening");
-    let root = tree.root.join("repo");
-    lineage(&root, 8);
-    let root_text = root.to_str().unwrap();
-    let gate = tree.root.join("gate");
-    let gate_for_service = gate.clone();
-    let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
-        options.timing.open_wait = Duration::ZERO;
-        options.env = Arc::new(move |name| (name == "CCTING_BUILDER_PROCESS_TEST_JOB_GATE")
-            .then(|| gate_for_service.to_string_lossy().into_owned()));
-    });
-    let _release = ReleaseGate(gate.clone());
-    let reply = wire.request("ensure", json!({"projectPath": root_text}));
-    assert_eq!(reply["result"]["kind"], "building", "{reply}");
-    assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&format!(" job start cold-build {root_text}")))), "{:?}", jobs.all());
-    assert_eq!(wire.request("queueEmpty", json!({}))["result"]["empty"], false);
-    git(&root, &["branch", "extra", "main"]);
-    git(&root, &["config", "branch.extra.ccvcslibparent", "main"]);
-    git(&root, &["config", "branch.b1.ccvcslibparent", "extra"]);
-    std::fs::write(&gate, "").unwrap();
-    assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(&format!(" job end cold-build {root_text} ")))), "{:?}", jobs.all());
-    assert!(jobs.all().iter().any(|line| line.contains(&format!(" job end cold-build {root_text} failed:")) && line.contains("lineage levels")), "{:?}", jobs.all());
-    let wire = RefCell::new(&mut wire);
-    assert!(wait_for(|| wire.borrow_mut().request("queueEmpty", json!({}))["result"]["empty"] == true));
-    assert_eq!(writer_pid(&root), None);
-    assert!(!database_path(&root).exists());
-    wire.borrow_mut().close();
-    serving.join().unwrap();
 }

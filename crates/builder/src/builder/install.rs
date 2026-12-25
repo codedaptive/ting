@@ -6,6 +6,7 @@ use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::pre_install_replay::PreInstallReplay;
 use super::service_shared::ServiceShared;
+use super::settle_owed::settle_owed;
 use super::start_lineage_watch::check_lineage_freshness;
 use super::stop_watch::stop_watch;
 use crate::folder::mark_writer_ready_in;
@@ -26,6 +27,9 @@ pub(super) fn install(
     let mut state = shared.lock();
     let stopping = state.stopping;
     let open = state.hold_mut(key, generation).is_some_and(|hold| !hold.closed) && !stopping;
+    if open {
+        settle_owed(&mut state, key);
+    }
     let catch_up = open && catch_up_owed;
     let queued = if catch_up { state.queue.enqueue(JobKind::CatchUp, &key.root, folder, &[]).map(Some) } else { Ok(None) };
     if open && queued.is_ok() {

@@ -9,20 +9,19 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::state_guard::StateGuard;
 use crate::folder::is_rebuild_in_progress_in;
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::own_layer_folder;
+use ::shared::git::default_vcs;
 
 pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) -> HoldResult {
     let key = HoldKey::of(root, folder);
-    let path = Path::new(&key.root);
-    let dir = &shared.options.state_dir;
-    let overlay = project_layer_of(dir, path).is_some_and(|layer| layer.kind == ProjectKind::Overlay);
+    let layered = own_layer_folder(&default_vcs(), Path::new(&key.root));
     let deadline = Instant::now() + shared.options.timing.open_wait;
     let mut state = shared.lock();
     let generation = loop {
         match state.holds.get(&key) {
-            Some(hold) if hold.closed && overlay => return HoldResult::Opening,
+            Some(hold) if hold.closed && layered => return HoldResult::Opening,
             Some(hold) if hold.closed => {}
-            Some(hold) if !overlay && hold.waiters == 0 && matches!(hold.phase, HoldPhase::Failed(_)) => {
+            Some(hold) if !layered && hold.waiters == 0 && matches!(hold.phase, HoldPhase::Failed(_)) => {
                 state.holds.remove(&key);
                 continue;
             }
@@ -45,7 +44,7 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str
         }
         state = shared.wait(state, deadline - now);
     };
-    await_open(shared, state, &key, generation, (!overlay).then_some(deadline))
+    await_open(shared, state, &key, generation, (!layered).then_some(deadline))
 }
 
 fn await_open<'a>(

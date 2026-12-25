@@ -49,7 +49,7 @@ mod integration {
                 index_left: true,
             },
             Row {
-                name: "a first index layer on an unseeded record",
+                name: "a first index layer",
                 kind: ProjectKind::Index,
                 registered_before: false,
                 hold_writer: false,
@@ -81,12 +81,12 @@ mod integration {
             };
             let db = database_path(&root);
             fs::create_dir_all(db.parent().unwrap()).unwrap();
-            fs::write(&db, "index").unwrap();
+            fs::write(&db, "").unwrap();
             if row.registered_before {
                 register_project_with(&state, &root, &opts, &|root| crate::seed::discard_replaced_index(root, None))
                     .unwrap();
                 fs::create_dir_all(db.parent().unwrap()).unwrap();
-                fs::write(&db, "index").unwrap();
+                fs::write(&db, "").unwrap();
             }
             if row.hold_writer {
                 let taken = try_acquire_writer_lock(&root, "test", WRITER_LOCK_FILE).unwrap();

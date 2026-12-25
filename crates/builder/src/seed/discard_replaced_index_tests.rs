@@ -30,7 +30,7 @@ mod integration {
             let root = temp_dir("discard-replaced-index");
             let db = database_path(&root);
             fs::create_dir_all(db.parent().unwrap()).unwrap();
-            fs::write(&db, "index").unwrap();
+            fs::write(&db, "").unwrap();
             let held = row.own.map(|file| {
                 let taken = try_acquire_writer_lock(&root, "test", file).unwrap();
                 assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{}: own lock taken", row.name);

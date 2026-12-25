@@ -4,7 +4,7 @@ use crate::JobKind;
 
 pub(super) fn job_deadline(kind: JobKind, timings: &BuilderTimings) -> JobDeadline {
     match kind {
-        JobKind::ColdBuild => JobDeadline {
+        JobKind::ColdBuild | JobKind::BuildRootGraph => JobDeadline {
             limit: timings.cold_build_deadline,
             setting: "CCTING_COLD_BUILD_DEADLINE_MS",
         },

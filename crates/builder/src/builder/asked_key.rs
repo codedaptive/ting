@@ -17,7 +17,6 @@ pub(super) fn asked_key(
         BuilderRequest::QueuePlace { root, folder, ask: true, .. }
         | BuilderRequest::LayerState { root, folder, ask: true, .. } => Some(key_of(root, folder.as_deref())),
         BuilderRequest::SessionStart { .. }
-        | BuilderRequest::SeedWorktree { .. }
         | BuilderRequest::CaughtUp { .. }
         | BuilderRequest::CatchUpStart { .. }
         | BuilderRequest::LayerState { ask: false, .. }

@@ -145,7 +145,7 @@ fn zit_catch_up_records_the_required_chain_in_the_own_layer() {
     git(&root, &["config", "branch.feature.ccvcslibparent", "main"]);
     let first = commit(&worktree, "f1");
     let db = tree.root.join("layer.db");
-    let (layer, result) = catch_up_overlay(&db, Box::new(Store::open_reader(base.path()).unwrap()), &vcs, &worktree, false, &options(&vcs), &mut |_| {}, None).unwrap();
+    let (layer, result) = catch_up_overlay(&db, &|| Ok(Box::new(Store::open_reader(base.path()).unwrap())), &vcs, &worktree, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.unwrap().success);
     let record = layer.own_metadata(REQUIRED_CHAIN_KEY).unwrap().unwrap();
     assert_eq!(RequiredChain::from_record(&record), Some(layers(first, "feature", vec![("main", base_commit.clone())])));

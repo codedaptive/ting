@@ -1,6 +1,5 @@
 // codechi:test zit
 
-use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
 use ::builder::EnsureOutcome;
 use ::index::{index_repo, NoSearchSink, INDEXED_AT_COMMIT_KEY, SCOPE_DIGEST_KEY};
 use ::repo_state::GitVcs;
@@ -13,7 +12,6 @@ use crate::test_client::TestClient;
 #[derive(Clone, Copy)]
 enum Case {
     Plain,
-    Overlay,
     OldScope,
     Incomplete,
 }
@@ -33,15 +31,6 @@ fn zit_sync_root_behind_head_records_head(name: &str, case: Case) {
     let store = Store::open_writer(&db).unwrap();
     assert!(index_repo(&root, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success, "{name}");
     store.close().unwrap();
-    if matches!(case, Case::Overlay | Case::OldScope) {
-        let layer = tree.root.join("layer");
-        git(&root, &["worktree", "add", "-q", "--detach", layer.to_str().unwrap(), "HEAD"]);
-        register_project_over(&state, &layer, &RegisterOptions {
-            base: Some(root.to_str().unwrap().into()),
-            kind: Some(ProjectKind::Overlay),
-            ..Default::default()
-        }, &vcs).unwrap();
-    }
     let mut client_opts = client_options(&state, LIMIT);
     client_opts.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
     let guard = TestClient::start(client_opts);
@@ -85,11 +74,6 @@ fn zit_sync_root_behind_head_records_head(name: &str, case: Case) {
 #[test]
 fn zit_sync_root_behind_plain() {
     zit_sync_root_behind_head_records_head("zit_sync_root_behind_plain", Case::Plain);
-}
-
-#[test]
-fn zit_sync_root_behind_overlay() {
-    zit_sync_root_behind_head_records_head("zit_sync_root_behind_overlay", Case::Overlay);
 }
 
 #[test]

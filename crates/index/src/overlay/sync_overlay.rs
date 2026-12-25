@@ -6,6 +6,7 @@ use ::shared::stop_requested;
 use super::base_changed_paths::base_changed_paths;
 use super::disk_content_hash::disk_content_hash;
 use super::files_still_to_do::files_still_to_do;
+use super::finish_layer::finish_layer;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::layer_base_from::layer_base_from;
@@ -32,7 +33,7 @@ use crate::{
 use crate::{indexed_dirty_paths, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{Revision, Vcs};
 use ::source_files::{build_scope_ignore, scan_directory_with_options, ScanSkipStats};
-use ::store::{Store, StoreBatch};
+use ::store::Store;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn sync_overlay(
@@ -144,9 +145,7 @@ pub(super) fn sync_overlay(
             (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
         ];
         metadata.extend(counts.iter().map(|(key, value)| (*key, value.as_str())));
-        handle
-            .finish_index_job_removing(&StoreBatch::default(), &metadata, removed, stamp)
-            .map_err(OverlayError::Store)?;
+        finish_layer(handle, options, &metadata, removed, stamp)?;
     } else if result.success {
         result.mark_cancelled();
     }

@@ -1,0 +1,35 @@
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+
+use super::open_pinned_chain::open_pinned_chain;
+use super::own_generation_failure::own_generation_failure;
+use super::sync_own_edits::sync_own_edits;
+use ::index::overlay::OverlayError;
+use ::index::{IndexOptions, SyncResult};
+use ::repo_state::{Vcs, VcsError};
+use ::store::{LayeredStore, Store, StoreError};
+use ::watch_sync::{classify_store_error, WatchSyncError};
+
+pub(super) fn sync_own_generation(
+    state_dir: &Path,
+    vcs: &dyn Vcs,
+    root: &Path,
+    file: &Path,
+    pins: &[(String, String)],
+    options: &IndexOptions,
+    cancel: Option<&AtomicBool>,
+) -> Result<Option<(Store, SyncResult)>, WatchSyncError> {
+    let base = open_pinned_chain(state_dir, pins).map_err(|e| classify_store_error(&e))?;
+    let store = match LayeredStore::open(file, base) {
+        Ok(layer) => layer.into_store(),
+        Err(StoreError::NoIndex { .. } | StoreError::SchemaVersion { .. } | StoreError::IncompatibleStore { .. }) => {
+            return Ok(None);
+        }
+        Err(error) => return Err(classify_store_error(&error)),
+    };
+    match sync_own_edits(&store, vcs, root, None, options, cancel) {
+        Ok(synced) => Ok(Some((store, synced))),
+        Err(OverlayError::NoRevision | OverlayError::Vcs(VcsError::Failed(_))) => Ok(None),
+        Err(error) => Err(own_generation_failure(root, error)),
+    }
+}

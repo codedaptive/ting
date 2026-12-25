@@ -1,31 +1,31 @@
-// codechi:test zut
+// codechi:test zit
 use super::build_finished::build_finished;
-use crate::registry::{register_project, ProjectKind, RegisterOptions};
+use crate::registry::child_branch;
 use ::repo_state::git::temp_dir;
 use ::store::location::database_path;
+use ::store::Store;
 
 #[test]
-fn build_finished_is_false_without_a_finished_index_of_either_kind() {
-    for (name, overlay, file) in [
-        ("plain-no-index", false, None),
-        ("plain-not-a-store", false, Some("not sqlite")),
-        ("overlay-no-layer", true, None),
-        ("overlay-not-a-store", true, Some("not sqlite")),
+fn build_finished_reads_a_plain_index_and_never_a_layered_folders_ccting_db() {
+    for (name, layered, stray, finished, expected) in [
+        ("plain-no-index", false, false, false, false),
+        ("plain-not-a-store", false, true, false, false),
+        ("plain-finished", false, false, true, true),
+        ("layered-beside-a-finished-index", true, false, true, false),
     ] {
         let state = temp_dir("build-finished-state");
         let root = temp_dir(name);
-        if overlay {
-            let opts = RegisterOptions {
-                kind: Some(ProjectKind::Overlay),
-                base: Some(temp_dir("build-finished-base").to_string_lossy().into_owned()),
-                ..Default::default()
-            };
-            register_project(&state, &root, &opts).unwrap();
+        let db = database_path(&root);
+        if layered {
+            child_branch(&root);
         }
-        if let Some(bytes) = file {
-            std::fs::create_dir_all(database_path(&root).parent().unwrap()).unwrap();
-            std::fs::write(database_path(&root), bytes).unwrap();
+        if stray {
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            std::fs::write(&db, "not sqlite").unwrap();
         }
-        assert!(!build_finished(&state, &root, None), "{name}");
+        if finished {
+            Store::open_writer(&db).unwrap().finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
+        }
+        assert_eq!(build_finished(&state, &root, None), expected, "{name}");
     }
 }

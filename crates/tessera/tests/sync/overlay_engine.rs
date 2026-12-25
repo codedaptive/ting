@@ -101,8 +101,8 @@ fn zit_layer_build_writes_only_the_differing_files_in_one_batch() {
     let opts = IndexOptions { indexed_at: Some(1_000), threads: 1, git: Some(&vcs), ..IndexOptions::default() };
     let mut stores = 0;
     let (handle, result) = catch_up_overlay(
-        &tree.root.join("overlay.db"), Box::new(Store::open_reader(base.path()).unwrap()), &vcs, &worktree,
-        false, &opts, &mut |p| { if matches!(p.phase, IndexPhase::Storing) { stores += 1; } }, None,
+        &tree.root.join("overlay.db"), &|| Ok(Box::new(Store::open_reader(base.path()).unwrap())), &vcs, &worktree,
+        &opts, &mut |p| { if matches!(p.phase, IndexPhase::Storing) { stores += 1; } }, None,
     ).unwrap();
     let result = result.unwrap();
     assert!(result.success, "{result:?}");
@@ -135,8 +135,8 @@ fn zit_layer_sync_batches_removals_and_changes_once_each() {
         ..options(&vcs)
     };
     let (layer, result) = catch_up_overlay(
-        &tree.root.join("overlay.db"), Box::new(Store::open_reader(base.path()).unwrap()), &vcs, &worktree,
-        false, &opts, &mut |_| {}, None,
+        &tree.root.join("overlay.db"), &|| Ok(Box::new(Store::open_reader(base.path()).unwrap())), &vcs, &worktree,
+        &opts, &mut |_| {}, None,
     ).unwrap();
     assert!(result.unwrap().success);
     let revision = layer.content_revision().unwrap();
@@ -172,8 +172,8 @@ fn zit_layer_does_not_owe_synthesis_the_base_left_pending() {
     write(&worktree, "edit.rs", "pub fn edit() { let x = 1; }\n");
     let opts = IndexOptions { resolve: false, ..options(&vcs) };
     let (handle, result) = catch_up_overlay(
-        &tree.root.join("overlay.db"), Box::new(Store::open_reader(base.path()).unwrap()), &vcs, &worktree,
-        false, &opts, &mut |_| {}, None,
+        &tree.root.join("overlay.db"), &|| Ok(Box::new(Store::open_reader(base.path()).unwrap())), &vcs, &worktree,
+        &opts, &mut |_| {}, None,
     ).unwrap();
     let result = result.unwrap();
     assert!(result.success, "{result:?}");
@@ -297,7 +297,12 @@ fn zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_ma
     assert_eq!(base.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(built), "the last finished revision, kept mid-fold");
     assert_eq!(base.completion().unwrap(), ::store::IndexCompletion::Incomplete);
     assert!(!base.metadata(FOLD_IN_KEY).unwrap().unwrap_or_default().is_empty());
-    assert!(matches!(::index::overlay::base_claim(&base), Err(::index::overlay::OverlayError::BaseMoving)));
+    let answer = catch_up_overlay(&tree.root.join("during-fold.db"), &|| Ok(Box::new(Store::open_reader(base.path()).unwrap())),
+        &vcs, &root, &options(&vcs), &mut |_| {}, None);
+    assert!(answer.is_ok(), "catch-up must not wait for the base fold");
+    let (during_fold, result) = answer.unwrap();
+    assert!(result.is_some_and(|result| result.success));
+    assert_eq!(during_fold.completion().unwrap(), ::store::IndexCompletion::Incomplete);
     assert!(matches!(layer.file_by_path("keep.rs"), Err(StoreError::StaleLayer { .. })));
     let completed = fold_in(&root, &base, &vcs, &options(&vcs), &mut None, &mut |_| {}, None).unwrap().unwrap();
     assert!(completed.success && !completed.cancelled, "{completed:?}");

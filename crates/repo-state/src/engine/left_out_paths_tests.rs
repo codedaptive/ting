@@ -44,3 +44,38 @@ fn left_out_paths_keeps_only_excluded_entries_under_the_index_root() {
         );
     }
 }
+
+#[test]
+fn left_out_paths_checks_patterns_only_for_dirty_checked_out_entries_in_sparse_folders() {
+    for (row, sparse, dirty, excluded, expected) in [
+        ("dirty outside", true, true, true, vec!["zone.rs"]),
+        ("clean outside", true, false, true, vec![]),
+        ("dirty inside", true, true, false, vec![]),
+        ("whole folder", false, true, true, vec![]),
+    ] {
+        let vcs = FakeVcs {
+            working_copy_root: Box::new(|_| Ok("repo".into())),
+            is_sparse: Box::new(move |_| Ok(sparse)),
+            dirty_paths: Box::new(move |_| Ok(if dirty { vec!["zone.rs".into()] } else { vec![] })),
+            tracked_entries: Box::new(|_| {
+                Ok(vec![TrackedEntry {
+                    path: "inside/zone.rs".into(),
+                    kind: RevisionEntryKind::File,
+                    state: CheckedOut,
+                }])
+            }),
+            sparse_leaves_out: Box::new(move |top, path| {
+                assert!(sparse && dirty, "{row}");
+                assert!(top.ends_with("repo"), "{row}");
+                assert_eq!(path, "inside/zone.rs", "{row}");
+                Ok(excluded)
+            }),
+            ..Default::default()
+        };
+        assert_eq!(
+            left_out_paths(&vcs, Path::new("repo/inside")),
+            expected.into_iter().map(String::from).collect::<HashSet<_>>(),
+            "{row}"
+        );
+    }
+}

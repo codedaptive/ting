@@ -3,13 +3,12 @@ use super::RegisteredProject;
 use serde_json::json;
 
 #[test]
-fn serialization_writes_null_common_dir_and_omits_absent_nonce() {
+fn serialization_writes_null_common_dir() {
     let project = RegisteredProject {
         root: "/x/r".into(),
         common_dir: None,
         flags: 0,
         registered_at: "2026-11-12T10:20:30.000Z".into(),
-        seed_nonce: None,
     };
     assert_eq!(
         serde_json::to_value(project).unwrap(),
@@ -23,13 +22,12 @@ fn serialization_writes_null_common_dir_and_omits_absent_nonce() {
 }
 
 #[test]
-fn serialization_writes_present_nonce_and_common_dir_with_fork_names() {
+fn serialization_writes_common_dir_with_fork_names() {
     let project = RegisteredProject {
         root: "/x/r".into(),
         common_dir: Some("/x/common".into()),
         flags: 2,
         registered_at: "2026-11-12T10:20:30.000Z".into(),
-        seed_nonce: Some("seed-1".into()),
     };
     assert_eq!(
         serde_json::to_value(project).unwrap(),
@@ -37,8 +35,7 @@ fn serialization_writes_present_nonce_and_common_dir_with_fork_names() {
             "root": "/x/r",
             "commonDir": "/x/common",
             "flags": 2,
-            "registeredAt": "2026-11-12T10:20:30.000Z",
-            "seedNonce": "seed-1"
+            "registeredAt": "2026-11-12T10:20:30.000Z"
         })
     );
 }
@@ -46,7 +43,7 @@ fn serialization_writes_present_nonce_and_common_dir_with_fork_names() {
 #[test]
 fn deserialization_accepts_fork_written_record() {
     let project: RegisteredProject = serde_json::from_str(
-        r#"{"root":"/x/r","commonDir":"/x/common","flags":2,"registeredAt":"2026-11-12T10:20:30.000Z","seedNonce":"seed-1"}"#,
+        r#"{"root":"/x/r","commonDir":"/x/common","flags":2,"registeredAt":"2026-11-12T10:20:30.000Z"}"#,
     ).unwrap();
     assert_eq!(
         project,
@@ -55,13 +52,12 @@ fn deserialization_accepts_fork_written_record() {
             common_dir: Some("/x/common".into()),
             flags: 2,
             registered_at: "2026-11-12T10:20:30.000Z".into(),
-            seed_nonce: Some("seed-1".into()),
         }
     );
 }
 
 #[test]
-fn deserialization_accepts_null_common_dir_and_omitted_nonce() {
+fn deserialization_accepts_null_common_dir() {
     let project: RegisteredProject = serde_json::from_str(
         r#"{"root":"/x/r","commonDir":null,"flags":0,"registeredAt":"2026-11-12T10:20:30.000Z"}"#,
     ).unwrap();
@@ -72,7 +68,6 @@ fn deserialization_accepts_null_common_dir_and_omitted_nonce() {
             common_dir: None,
             flags: 0,
             registered_at: "2026-11-12T10:20:30.000Z".into(),
-            seed_nonce: None,
         }
     );
 }

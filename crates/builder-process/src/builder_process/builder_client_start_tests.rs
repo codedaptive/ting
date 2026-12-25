@@ -28,7 +28,7 @@ mod integration {
         let client = BuilderClient::start(options);
         assert_eq!(client.pid(), None);
         assert!(logged.wait_for("could not start the index builder", 2), "tried again after the backoff");
-        assert_eq!(client.ensure("/x/r", None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
+        assert_eq!(client.ensure("/x/r", None), EnsureOutcome::NoIndex { unbuilt: None });
         assert!(logged.wait_for("ensure of /x/r failed: the index builder is not running", 1));
         assert_eq!(client.sync_result("/x/r"), Err(WatchSyncError::Failed("the index builder is not running".into())));
         client.caught_up("/x/r");

@@ -30,11 +30,9 @@ mod integration {
 
     #[test]
     fn zit_a_refused_discard_answers_building_none_or_the_hold() {
-        // (row, the root's key in `building`, `rebuild.pid` removed so the index is no longer abandoned, the answer
-        // for the key, `open` jobs queued). Every row keeps the index.
         let rows: [(&str, bool, bool, fn(String) -> EnsureOutcome, usize); 3] = [
             ("building", true, false, |root| EnsureOutcome::Building { root }, 0),
-            ("still abandoned", false, false, |_| EnsureOutcome::NoIndex { worktree: None, unbuilt: None }, 0),
+            ("still abandoned", false, false, |_| EnsureOutcome::NoIndex { unbuilt: None }, 0),
             ("no longer abandoned", false, true, |root| EnsureOutcome::Ready { root }, 1),
         ];
         let mut failed = Vec::new();

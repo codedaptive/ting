@@ -2,6 +2,7 @@ use queuekit::{ObservationStatus, QueueBackend};
 
 use super::builder_stream::builder_stream;
 use super::coalesce_target::coalesce_target;
+use super::graph_runner::graph_runner;
 use super::merged_paths::merged_paths;
 use super::queued_job_from_kit::queued_job_from_kit;
 use super::{BuilderQueue, BuilderQueueError, JobKind, QueuedJob};
@@ -28,13 +29,23 @@ impl BuilderQueue {
     }
 
     fn claim_job(&mut self, job: QueuedJob, stamp: (i64, i32)) -> Result<(), BuilderQueueError> {
-        let Some(target) = coalesce_target(&self.waiting, &job) else {
+        let target = coalesce_target(&self.waiting, &job)
+            .or_else(|| job.graph.as_ref().and_then(|_| coalesce_target(&self.running, &job)));
+        let Some(target) = target else {
             self.queued_at.insert(job.id.clone(), stamp);
+            if let Some(graph) = &job.graph {
+                self.runners.insert(job.id.clone(), graph_runner(graph));
+            }
             self.waiting.push(job);
             return Ok(());
         };
         let id = target.id.clone();
         self.absorbed_by.insert(job.id.clone(), id.clone());
+        if let Some(graph) = &job.graph {
+            self.joined_branches.entry(id.clone()).or_default().push(graph.branch.clone());
+            self.joined.entry(id).or_default().push(job.id);
+            return Ok(());
+        }
         if let Some(waiting) = self.waiting.iter_mut().find(|item| item.id == id) {
             waiting.not_before_ms = waiting.not_before_ms.max(job.not_before_ms);
             waiting.attempt = waiting.attempt.max(job.attempt);

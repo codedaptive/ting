@@ -166,6 +166,8 @@ mod flush_bundles_tests;
 #[cfg(test)]
 mod index_options_tests;
 #[cfg(test)]
+mod index_options_default_tests;
+#[cfg(test)]
 mod index_phase_label_tests;
 #[cfg(test)]
 mod index_phase_progress_name_tests;

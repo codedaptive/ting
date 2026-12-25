@@ -16,9 +16,11 @@ impl StatusView {
                 return Some(place);
             }
         }
-        let build = queue.running.iter().chain(&queue.waiting).find(|job| {
-            matches!(job.kind, JobKind::Seed | JobKind::ColdBuild) && matches_key(job)
-        })?;
+        let build = queue
+            .running
+            .iter()
+            .chain(&queue.waiting)
+            .find(|job| job.kind == JobKind::ColdBuild && matches_key(job))?;
         if self.rebuild_jobs.contains(&build.id) {
             return Some(QueuePlace::NotQueued);
         }

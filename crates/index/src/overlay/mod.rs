@@ -16,13 +16,18 @@ mod base_owes_layer_synthesis;
 #[cfg(test)]
 mod base_owes_layer_synthesis_tests;
 mod build_overlay;
+mod can_reuse;
 mod catch_up_base_moved;
 mod catch_up_overlay;
+mod catch_up_prepared;
 mod claimed_base;
 mod disk_content_hash;
+mod failure;
 mod files_still_to_do;
 #[cfg(test)]
 mod files_still_to_do_tests;
+mod finish_current_layer;
+mod finish_layer;
 mod finish_overlay;
 mod fold_in;
 mod fold_in_key;
@@ -30,6 +35,7 @@ mod fold_is_idle;
 mod fold_plan;
 mod fold_stamp;
 mod fold_start;
+mod graph_copy;
 mod folder_is_sparse;
 #[cfg(test)]
 mod folder_is_sparse_tests;
@@ -40,6 +46,9 @@ mod held_edges_to_reopen_tests;
 mod held_or_recorded;
 #[cfg(test)]
 mod held_or_recorded_tests;
+mod identity_is_recorded;
+#[cfg(test)]
+mod identity_is_recorded_tests;
 mod layer_base_chain_key;
 mod layer_base_commit_key;
 mod layer_base_from;
@@ -68,6 +77,7 @@ mod layer_path_after_tests;
 mod left_out_returning;
 #[cfg(test)]
 mod left_out_returning_tests;
+mod move_below;
 mod named_path_changes;
 #[cfg(test)]
 mod named_path_changes_tests;
@@ -109,6 +119,7 @@ mod scope_changes_tests;
 mod sparse_membership;
 #[cfg(test)]
 mod sparse_membership_tests;
+mod switch_prepared;
 mod sync_base;
 mod sync_current_overlay;
 mod sync_overlay;
@@ -116,17 +127,24 @@ mod take_returning;
 #[cfg(test)]
 mod take_returning_tests;
 mod union_paths;
+mod unreached_move;
 #[cfg(test)]
 mod union_paths_tests;
 mod write_fold_mark;
 pub(crate) use base_chain::base_chain;
 pub use base_claim::base_claim;
 pub use build_overlay::build_overlay;
+pub use can_reuse::can_reuse;
+pub use catch_up_prepared::catch_up_prepared;
 pub use catch_up_overlay::catch_up_overlay;
 pub use claimed_base::ClaimedBase;
 pub use finish_overlay::finish_overlay;
 pub use fold_in::fold_in;
 pub use fold_in_key::FOLD_IN_KEY;
+pub use folder_is_sparse::folder_is_sparse;
+pub use folder_sparseness::FolderSparseness;
+pub use return_to_base::return_to_base;
+pub use graph_copy::{catch_up_graph_copy, GraphCatchUp, GraphMove};
 pub use ::repo_state::LAYER_SCOPE_DIGEST_KEY;
 pub(crate) use layer_base_moved::layer_base_moved;
 pub(crate) use layer_commit_moved::layer_commit_moved;

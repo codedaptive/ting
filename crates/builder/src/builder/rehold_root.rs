@@ -7,18 +7,19 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::EnsureOutcome;
 use crate::folder::{index_folder, release_writer_lock_in};
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::own_layer_folder;
 use crate::JobKind;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::shared::git::default_vcs;
 use ::store::location::database_path_in;
 
 pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) {
     let key = HoldKey::of(root, folder);
     let folder = key.folder.as_deref();
-    let overlay = project_layer_of(&shared.options.state_dir, root).is_some_and(|l| l.kind == ProjectKind::Overlay);
+    let layered = own_layer_folder(&default_vcs(), root);
     let no_seed = (shared.options.env)("CCTING_NO_AUTO_SEED").as_deref() == Some("1");
-    if (!overlay || no_seed) && !database_path_in(root, index_folder(folder).as_deref()).is_file() {
+    if !layered && !database_path_in(root, index_folder(folder).as_deref()).is_file() {
         let building =
             matches!(cold_build_dropped_root(shared, root, key.clone(), no_seed), EnsureOutcome::Building { .. });
         let queued = building && cold_build_queued(&shared.lock(), &key);
@@ -56,15 +57,9 @@ fn leave_building(shared: &ServiceShared, key: &HoldKey) {
     shared.notify();
 }
 
-/// The cold build of `root` (its key `key`) with no index file, an index layer or (only with `no_seed`) an overlay
-/// layer, while the caller holds `key` in `building`: with `no_seed` (`CCTING_NO_AUTO_SEED` set to `1` in the
-/// service's `env`) nothing is built and it answers `none`, and like `ensure_root` it never holds an indexed ancestor
-/// (`rehold_root` then frees both pid files and takes the root out of `building`, unheld); else `cold_build_root` for
-/// the root's own key, never an indexed ancestor's. No seed: the root has a layer file, so a copy from a sibling never
-/// applies.
 fn cold_build_dropped_root(shared: &ServiceShared, root: &Path, key: HoldKey, no_seed: bool) -> EnsureOutcome {
     if no_seed {
-        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
+        return EnsureOutcome::NoIndex { unbuilt: None };
     }
-    cold_build_root(shared, root, key, false, true)
+    cold_build_root(shared, root, key, false, true, false)
 }

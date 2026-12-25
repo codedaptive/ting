@@ -19,6 +19,7 @@ pub(super) struct RegistryState {
     pub(super) pending: Vec<(PathBuf, Arc<MeasurementPending>)>,
     pub(super) live: Vec<(Arc<MeasurementPending>, Option<JoinHandle<()>>)>,
     pub(super) ending: bool,
+    pub(super) fenced: Vec<PathBuf>,
 }
 
 impl MeasurementRegistry {
@@ -28,6 +29,7 @@ impl MeasurementRegistry {
                 pending: Vec::new(),
                 live: Vec::new(),
                 ending: false,
+                fenced: Vec::new(),
             }),
             ending: Mutex::new(()),
             #[cfg(test)]

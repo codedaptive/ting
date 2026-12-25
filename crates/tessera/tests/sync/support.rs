@@ -1,3 +1,6 @@
+#[path = "support/layer_script.rs"]
+pub mod layer_script;
+
 use std::collections::{BTreeMap, HashMap};
 use std::ffi::OsString;
 use std::fs;
@@ -51,7 +54,7 @@ impl Fixture {
 
     pub fn catch_up(&self, vcs: &GitVcs) -> Store {
         let (layer, result) = catch_up_overlay(&self.tree.root.join("layer.db"),
-            Box::new(Store::open_reader(self.base.path()).unwrap()), vcs, &self.folder, false,
+            &|| Ok(Box::new(Store::open_reader(self.base.path()).unwrap())), vcs, &self.folder,
             &options(vcs), &mut |_| {}, None).unwrap();
         assert!(result.is_some_and(|r| r.success));
         layer

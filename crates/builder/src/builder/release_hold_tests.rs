@@ -4,6 +4,7 @@ use super::caught_up::caught_up;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::release_hold::release_hold;
+use super::release_end::ReleaseEnd;
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 
@@ -45,7 +46,7 @@ mod integration {
                     state.queue.enqueue(crate::JobKind::Open, &key.root, None, &[]).unwrap();
                 }
             }
-            assert!(release_hold(&shared, &key, !sync));
+            assert_eq!(release_hold(&shared, &key, !sync), ReleaseEnd::Closed);
             let state = shared.lock();
             assert!(!state.layer_builds_owed.contains(&key));
             assert_eq!(state.holds[&key].phase, HoldPhase::Opening);
@@ -68,8 +69,22 @@ mod integration {
             state.holds.insert(key.clone(), hold);
             state.stopping = true;
         }
-        assert!(!release_hold(&shared, &key, true));
+        assert_eq!(release_hold(&shared, &key, true), ReleaseEnd::Stopping);
         assert!(shared.lock().holds.contains_key(&key), "the other release still owns the hold");
+    }
+
+    #[test]
+    fn release_reports_closed_without_a_hold_and_still_open_with_another_store_handle() {
+        let (shared, _recorded) = idle_shared("release-missing");
+        assert_eq!(release_hold(&shared, &default_key("/r"), true), ReleaseEnd::Closed);
+        let root = indexed_repo("release-still-open");
+        let (service, _) = service("release-still-open");
+        let key = root.to_string_lossy().into_owned();
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
+        caught_up(&service.shared, &key, None);
+        let held = service.shared.lock().holds[&default_key(&key)].store.as_ref().unwrap().clone();
+        assert_eq!(release_hold(&service.shared, &default_key(&key), true), ReleaseEnd::StillOpen);
+        drop(held);
     }
 
     #[test]
@@ -80,7 +95,7 @@ mod integration {
             let key = root.to_string_lossy().into_owned();
             assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
             caught_up(&service.shared, &key, None);
-            assert!(release_hold(&service.shared, &default_key(&key), free_writer), "free_writer {free_writer}: the index is closed");
+            assert_eq!(release_hold(&service.shared, &default_key(&key), free_writer), ReleaseEnd::Closed, "free_writer {free_writer}: the index is closed");
             assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), writer, "free_writer {free_writer}");
             assert!(service.shared.lock().holds.is_empty(), "free_writer {free_writer}");
         }

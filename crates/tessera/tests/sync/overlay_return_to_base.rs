@@ -34,10 +34,9 @@ fn zit_a_path_reverted_to_base_content_leaves_the_layer_and_its_referrer_binds_t
     write(&worktree, "r.rs", "use crate::p::target;\npub fn caller() { target(); }\n");
     let (handle, _) = catch_up_overlay(
         &database_path(&worktree),
-        Box::new(Store::open_reader(base.path()).unwrap()),
+        &|| Ok(Box::new(Store::open_reader(base.path()).unwrap())),
         &vcs,
         &worktree,
-        false,
         &opts,
         &mut |_| {},
         None,

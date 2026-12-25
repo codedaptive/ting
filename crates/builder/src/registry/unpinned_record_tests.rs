@@ -10,7 +10,6 @@ fn record(flags: u32) -> RegisteredProject {
         common_dir: Some("/repo.git".into()),
         flags,
         registered_at: "2001-02-03T04:05:06Z".into(),
-        seed_nonce: Some("seed-a".into()),
     }
 }
 
@@ -24,7 +23,6 @@ fn zut_pinned_record_loses_only_the_pin_and_is_written() {
             common_dir: Some("/repo.git".into()),
             flags: 2,
             registered_at: "2001-02-03T04:05:06Z".into(),
-            seed_nonce: Some("seed-a".into()),
         }
     );
     assert!(write);
@@ -40,7 +38,6 @@ fn zut_unpinned_record_is_unchanged_and_not_written() {
             common_dir: Some("/repo.git".into()),
             flags: 2,
             registered_at: "2001-02-03T04:05:06Z".into(),
-            seed_nonce: Some("seed-a".into()),
         }
     );
     assert!(!write);

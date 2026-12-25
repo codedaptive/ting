@@ -2,6 +2,7 @@
 use std::collections::HashSet;
 use std::time::Instant;
 
+use super::edit_scope::EditScope;
 use super::engine_test_support::{built, empty_sync_result, put};
 use super::reextract::reextract;
 use super::sync_run::SyncRun;
@@ -25,10 +26,11 @@ mod integration {
             SyncRun { root: &root, store: &store, options: &options, indexed_at: 5, cancel: None, started: Instant::now() };
         let paths = ["b.rs".to_string(), "broken.rs".to_string()];
         let rewritten: HashSet<String> = paths.iter().cloned().collect();
+        let edits = EditScope::new(&store, &rewritten).unwrap();
         let mut result = empty_sync_result(2);
         let mut reports: Vec<IndexProgress> = Vec::new();
         let mut report = |p: &IndexProgress| reports.push(p.clone());
-        let written = reextract(&run, &paths, &rewritten, &mut result, &mut report, &[], &mut false).unwrap();
+        let written = reextract(&run, &paths, &edits, &mut result, &mut report, &[], &mut false).unwrap();
         assert_eq!(written, paths);
         assert!(result.failed.is_empty());
         assert_eq!((result.extraction.files_indexed, result.extraction.files_errored), (2, 0));
@@ -56,6 +58,7 @@ mod integration {
             SyncRun { root: &root, store: &store, options: &options, indexed_at: 5, cancel: None, started: Instant::now() };
         let paths = ["a.rs".to_string(), "b.rs".to_string()];
         let rewritten: HashSet<String> = paths.iter().cloned().collect();
+        let edits = EditScope::new(&store, &rewritten).unwrap();
         let mut result = empty_sync_result(2);
         let mut absent = Vec::new();
         let mut look = |p: &IndexProgress| {
@@ -63,7 +66,7 @@ mod integration {
             let missing = paths.iter().filter(|path| !seen.iter().any(|(s, _)| s == *path));
             absent.extend(missing.map(|path| (p.phase, p.current, path.clone())));
         };
-        reextract(&run, &paths, &rewritten, &mut result, &mut look, &[], &mut false).unwrap();
+        reextract(&run, &paths, &edits, &mut result, &mut look, &[], &mut false).unwrap();
         assert!(absent.is_empty(), "a reader saw a file absent mid-replace: {absent:?}");
         let ids: Vec<String> = paths.iter().flat_map(|p| store.nodes_by_file(p).unwrap()).map(|n| n.id).collect();
         let id_refs: Vec<&str> = ids.iter().map(String::as_str).collect();
@@ -84,8 +87,9 @@ mod integration {
             SyncRun { root: &root, store: &store, options: &options, indexed_at: 5, cancel: None, started: Instant::now() };
         let paths = ["b.rs".to_string()];
         let rewritten: HashSet<String> = paths.iter().cloned().collect();
+        let edits = EditScope::new(&store, &rewritten).unwrap();
         let mut result = empty_sync_result(1);
-        let written = reextract(&run, &paths, &rewritten, &mut result, &mut |_| {}, &[], &mut false).unwrap();
+        let written = reextract(&run, &paths, &edits, &mut result, &mut |_| {}, &[], &mut false).unwrap();
         assert_eq!(written, paths);
         assert!(!store.nodes_by_name("b2").unwrap().is_empty(), "the zero-config reextract ignores the root's exclude");
         assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, ::shared::Language::Rust);
@@ -99,8 +103,9 @@ mod integration {
         let run = SyncRun { root: &root, store: &store, options: &options, indexed_at: 5, cancel: None, started: Instant::now() };
         let paths = ["broken.go".to_string()];
         let rewritten = paths.iter().cloned().collect();
+        let edits = EditScope::new(&store, &rewritten).unwrap();
         let mut result = empty_sync_result(1);
-        reextract(&run, &paths, &rewritten, &mut result, &mut |_| {}, &[], &mut false).unwrap();
+        reextract(&run, &paths, &edits, &mut result, &mut |_| {}, &[], &mut false).unwrap();
         assert_eq!(result.failed, ["broken.go"]);
         assert_eq!((result.extraction.files_indexed, result.extraction.files_errored), (0, 1));
         assert_eq!(result.extraction.errors[0].code.as_deref(), Some("kernel_defer"));
@@ -123,8 +128,9 @@ mod integration {
         };
         let paths = ["a.rs".to_string()];
         let rewritten = paths.iter().cloned().collect();
+        let edits = EditScope::new(&store, &rewritten).unwrap();
         let mut result = empty_sync_result(1);
-        reextract(&run, &paths, &rewritten, &mut result, &mut |_| {}, &[], &mut false).unwrap();
+        reextract(&run, &paths, &edits, &mut result, &mut |_| {}, &[], &mut false).unwrap();
         assert_eq!(result.failed, ["a.rs"]);
         let record = store.file_by_path("a.rs").unwrap().unwrap();
         let codes: Vec<Option<&str>> = record.errors.iter().flatten().map(|e| e.code.as_deref()).collect();

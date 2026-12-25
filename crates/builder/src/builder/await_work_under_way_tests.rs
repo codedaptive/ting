@@ -11,7 +11,6 @@ mod integration {
     #[test]
     fn zit_await_work_under_way_answers_how_the_work_ended() {
         let key = default_key("/r");
-        // (name, `key` in `building`, the service stopping, a seed of `key` queued with its outcome recorded)
         for (name, building, stopping, queued) in [
             ("idle", false, false, false),
             ("stopping", true, true, false),
@@ -24,8 +23,8 @@ mod integration {
             }
             state.stopping = stopping;
             let queued_id = queued.then(|| {
-                let id = state.queue.enqueue(JobKind::Seed, &key.root, None, &[]).unwrap();
-                state.outcomes.insert(id.clone(), Err(WatchSyncError::Failed("seed failed".into())));
+                let id = state.queue.enqueue(JobKind::ColdBuild, &key.root, None, &[]).unwrap();
+                state.outcomes.insert(id.clone(), Err(WatchSyncError::Failed("build failed".into())));
                 id
             });
 
@@ -34,7 +33,7 @@ mod integration {
                 ("idle", UnderWayEnd::NothingQueued) | ("stopping", UnderWayEnd::Stopping) => {}
                 ("job-ended", UnderWayEnd::JobEnded { state, id, outcome }) => {
                     assert_eq!(Some(id), queued_id, "{name}: the queued job's id");
-                    assert_eq!(outcome, Err(WatchSyncError::Failed("seed failed".into())), "{name}");
+                    assert_eq!(outcome, Err(WatchSyncError::Failed("build failed".into())), "{name}");
                     assert!(state.waiters.is_empty(), "{name}: the waiter left: {:?}", state.waiters);
                 }
                 _ => panic!("{name}: the wait ended the wrong way"),

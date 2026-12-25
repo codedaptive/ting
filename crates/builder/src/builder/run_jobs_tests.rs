@@ -4,8 +4,140 @@ use crate::JobKind;
 
 mod integration {
     use super::*;
-    use super::super::builder_test_support::service_with;
-    use std::sync::{mpsc, Arc};
+    use super::super::builder_test_support::{layered_repo, service_with};
+    use super::super::hold::Hold;
+    use super::super::hold_key::HoldKey;
+    use super::super::hold_phase::HoldPhase;
+    use super::super::layer_state_of::layer_state_of;
+    use super::super::service_shared::ServiceShared;
+    use super::super::service_state::ServiceState;
+    use crate::LayerState;
+    use super::super::poll_deadlines::poll_deadlines;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{mpsc, Arc, OnceLock, Weak};
+    use std::time::{Duration, Instant};
+
+    fn await_state(shared: &ServiceShared, done: impl Fn(&ServiceState) -> bool) -> bool {
+        let deadline = Instant::now() + LONG;
+        let mut state = shared.lock();
+        while !done(&*state) {
+            let left = deadline.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return false;
+            }
+            state = shared.wait(state, left);
+        }
+        true
+    }
+
+    #[test]
+    fn a_layer_job_stopped_at_its_deadline_shows_the_stop_as_the_layers_failure() {
+        let open = "open job stopped at its deadline of 50 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
+        for (kind, held, stop, start) in [
+            (JobKind::Open, false, open, " job start open "),
+            (JobKind::Open, true, open, " job start open "),
+            (
+                JobKind::ColdBuild,
+                false,
+                "cold-build job stopped at its deadline of 50 ms (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work",
+                " job start cold-build ",
+            ),
+        ] {
+            let root = layered_repo("deadline-layer-root");
+            let (release, released) = mpsc::channel::<()>();
+            let released = std::sync::Mutex::new(released);
+            let reach: Arc<OnceLock<Weak<ServiceShared>>> = Arc::new(OnceLock::new());
+            let hook = reach.clone();
+            let (service, _) = service_with("deadline-layer", |options| {
+                options.job_log = Arc::new(move |line| {
+                    let starting = line.contains(start);
+                    let Some(shared) = hook.get().and_then(Weak::upgrade).filter(|_| starting) else { return };
+                    for clock in shared.lock().job_clocks.values_mut().filter(|clock| clock.kind == kind) {
+                        clock.deadline.limit = Duration::from_millis(50);
+                    }
+                    let _ = released.lock().unwrap().recv_timeout(LONG);
+                });
+            });
+            assert!(reach.set(Arc::downgrade(&service.shared)).is_ok(), "{kind:?} {held}");
+            let key = HoldKey::of(&root, None);
+            let id = {
+                let mut state = service.shared.lock();
+                if held {
+                    let mut hold = Hold::opening(1);
+                    hold.phase = HoldPhase::Held;
+                    state.holds.insert(key.clone(), hold);
+                }
+                state.layer_builds_owed.insert(key.clone());
+                state.queue.enqueue(kind, &key.root, None, &[]).unwrap()
+            };
+            service.shared.notify();
+            let stopped = await_state(&service.shared, |state| state.cancelled(&id));
+            release.send(()).unwrap();
+            let ended = await_state(&service.shared, |state| state.queue.state().running.is_empty());
+            assert!(stopped && ended, "{kind:?} {held}");
+            assert_eq!(
+                layer_state_of(&service.shared, &key.root, None),
+                Ok(Some(LayerState::Failed { message: stop.into() })),
+                "{kind:?} {held}"
+            );
+            assert!(!service.shared.lock().layer_builds_owed.contains(&key), "{kind:?} {held}");
+        }
+    }
+
+    #[test]
+    fn an_own_layer_open_stopped_inside_its_own_work_installs_nothing_and_shows_the_stop_as_the_layers_failure() {
+        let stop = "open job stopped at its deadline of 10 minutes (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
+        for (case, flagged) in [("stop and flag", true), ("stop after the flag check", false)] {
+            let root = layered_repo("open-stop-root");
+            let reach: Arc<OnceLock<Weak<ServiceShared>>> = Arc::new(OnceLock::new());
+            let hook = reach.clone();
+            let fired = AtomicBool::new(false);
+            let (service, _) = service_with("open-stop", |options| {
+                options.timing.catch_up_deadline = Duration::from_secs(600);
+                options.timing.poll = LONG;
+                let inner = options.log.clone();
+                options.log = Arc::new(move |line: &str| {
+                    inner(line);
+                    let watching = line.starts_with("File watcher active for");
+                    let Some(shared) = hook.get().and_then(Weak::upgrade).filter(|_| watching) else { return };
+                    if fired.swap(true, Ordering::AcqRel) {
+                        return;
+                    }
+                    for clock in shared.lock().job_clocks.values_mut() {
+                        if flagged {
+                            clock.started_ms = 0;
+                        } else {
+                            clock.stop = Some(stop.into());
+                        }
+                    }
+                    if flagged {
+                        poll_deadlines(&shared);
+                    }
+                });
+            });
+            assert!(reach.set(Arc::downgrade(&service.shared)).is_ok(), "{case}");
+            let key = HoldKey::of(&root, None);
+            {
+                let mut state = service.shared.lock();
+                state.holds.insert(key.clone(), Hold::opening(1));
+                state.layer_builds_owed.insert(key.clone());
+                state.queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
+            }
+            service.shared.notify();
+            let ended = await_state(&service.shared, |state| {
+                state.queue.state().running.is_empty() && !state.layer_builds_owed.contains(&key)
+            });
+            assert!(ended, "{case}");
+            assert_eq!(
+                layer_state_of(&service.shared, &key.root, None),
+                Ok(Some(LayerState::Failed { message: stop.into() })),
+                "{case}"
+            );
+            let state = service.shared.lock();
+            let hold = &state.holds[&key];
+            assert!(hold.store.is_none() && hold.phase != HoldPhase::Held, "{case}: {:?}", hold.phase);
+        }
+    }
 
     #[test]
     fn a_panicking_start_log_retires_the_runner() {
