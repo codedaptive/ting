@@ -30,7 +30,8 @@ pub fn judge_store_file(path: &Path) -> StoreFileVerdict {
 }
 
 fn has_pending_side(path: &Path) -> bool {
-    ["-journal", "-wal"]
-        .iter()
-        .any(|side| std::fs::symlink_metadata(sidecar_path(path, side)).is_ok_and(|metadata| metadata.len() > 0))
+    ["-journal", "-wal"].iter().any(|side| match std::fs::symlink_metadata(sidecar_path(path, side)) {
+        Ok(metadata) => !metadata.is_file() || metadata.len() > 0,
+        Err(error) => error.kind() != ErrorKind::NotFound,
+    })
 }
