@@ -9,6 +9,7 @@ mod open_projects_ask_pin_check;
 mod open_projects_close_all;
 mod open_projects_close_idle;
 mod open_projects_folder_key;
+mod open_projects_held_folders;
 mod open_projects_idle_timeout;
 mod open_projects_new;
 mod open_projects_next_due;
@@ -95,6 +96,8 @@ mod open_projects_close_all_tests;
 mod open_projects_close_idle_tests;
 #[cfg(test)]
 mod open_projects_folder_key_tests;
+#[cfg(test)]
+mod open_projects_held_folders_tests;
 #[cfg(test)]
 mod open_projects_idle_timeout_tests;
 #[cfg(test)]
