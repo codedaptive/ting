@@ -2,14 +2,10 @@
 //! prints.
 
 use super::answer_word::answer_word;
-use super::xiu_state_lines::xiu_state_lines;
+use super::merge_stale_files::merge_stale_files;
+use ::tool_support::completeness::state_end_lines;
 use serde_json::Value;
 
-/// The answer's lines, then `xiu_state_lines`. An `unsupported` answer is its words, and a `not_found` miss its
-/// words. Otherwise `<file>`, `hash <hash>` and the `not_indexed` words when present. A stale file prints no
-/// statements and is a `Stale:` line. Otherwise each statement is `<line>  <text>` (the text as written, its line
-/// breaks kept), `    from <from>` with `from` as JSON (`"a"`, `""` or `null`) and `    names <names joined ", ">`;
-/// with no statements, and the file indexed, the line is `No import statements found in <file>`.
 pub(crate) fn render_imports_text(answer: &Value) -> String {
     let file = answer_word(answer, "file");
     let mut stale = Vec::new();
@@ -30,7 +26,7 @@ pub(crate) fn render_imports_text(answer: &Value) -> String {
         }
         text
     };
-    text + &xiu_state_lines(&stale, answer)
+    text + &state_end_lines(&merge_stale_files(&stale, answer))
 }
 
 /// One statement's three lines.

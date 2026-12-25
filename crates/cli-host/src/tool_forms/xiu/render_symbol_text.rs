@@ -3,21 +3,16 @@
 use super::answer_span::answer_span;
 use super::answer_word::answer_word;
 use super::lookup_miss_text::lookup_miss_text;
-use super::xiu_state_lines::xiu_state_lines;
+use super::merge_stale_files::merge_stale_files;
+use ::tool_support::completeness::state_end_lines;
 use serde_json::Value;
 
-/// The answer's lines, then `xiu_state_lines`. A `candidates` list is `lookup_miss_text`'s lines. Otherwise one
-/// symbol (an object with a `name`) is `<id>`, `<kind> <name>  <file>:<start>-<end>  bytes <start>-<end>` and
-/// `hash <hash>`, then a blank line and its source as the file's lines when it has one; an id the index does not
-/// cover is `<id>`, `<file>: <not_indexed>` and `hash <hash>`; a stale id with nothing positional is `<id>` and
-/// `hash <hash>`. A place or byte span is left out when the answer has none. A stale symbol's or candidate's file is
-/// a `Stale:` line.
 pub(crate) fn render_symbol_text(answer: &Value) -> String {
     let (body, mut stale) = lookup_miss_text(answer).unwrap_or_else(|| (symbol_text(answer), Vec::new()));
     if answer["stale"] == true {
         stale.push(answer_word(answer, "file").to_string());
     }
-    body + &xiu_state_lines(&stale, answer)
+    body + &state_end_lines(&merge_stale_files(&stale, answer))
 }
 
 fn symbol_text(answer: &Value) -> String {
