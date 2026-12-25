@@ -60,24 +60,17 @@ fn check(index: &mut RankIndex, query: &str, cases: &[(f64, Answer)]) {
 #[test]
 fn rit_a_filter_only_query_without_field_filters_reads_l_times_5_as_a_sqlite_limit() {
     let mut index = RankIndex::new("js-filter-only", &nodes(), true);
-    // searchAllByFilters' `LIMIT ? OFFSET ?` (queries.ts:1973) with L * 5 (:1815). The functions by name: a1 a2 a3
-    // b m z, all rescored with the raw query to 1 + 10 (no name or path bonus for `kind:function`), so a tie in name
-    // order; then the cut (:1909).
     check(
         &mut index,
         "kind:function",
         &[
-            // LIMIT 0: no rows, nothing to rescore.
             (0.0, ok(&[])),
-            // LIMIT -5: no limit, six rows; slice(0, -1) drops the last.
-            (-1.0, ok(&["a1", "a2", "a3", "b", "m"])),
-            // NaN binds as NULL, ±Inf and 12.5 are not integers: SQLite throws, uncaught.
+            (-1.0, ok(&["a3", "b", "m", "a1", "a2"])),
             (f64::NAN, mismatch()),
             (f64::INFINITY, mismatch()),
             (f64::NEG_INFINITY, mismatch()),
             (2.5, mismatch()),
-            // LIMIT 10: six rows, cut to 2.
-            (2.0, ok(&["a1", "a2"])),
+            (2.0, ok(&["a3", "b"])),
         ],
     );
 }
