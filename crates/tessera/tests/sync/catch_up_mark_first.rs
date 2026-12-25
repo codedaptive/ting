@@ -10,18 +10,18 @@ use crate::support::{git, options, temp_tree, write};
 #[test]
 fn zit_catch_up_repin_writes_the_incomplete_mark_in_the_same_write() {
     let mut failed = Vec::new();
-    for (name, trigger, error) in [
-        ("cut-at-mark", "CREATE TRIGGER test_cut_mark BEFORE INSERT ON project_metadata WHEN NEW.key = 'index_incomplete' BEGIN SELECT RAISE(FAIL, 'cut at mark'); END;", "cut at mark"),
-        ("cut-at-first-row", "CREATE TRIGGER test_cut_row BEFORE INSERT ON nodes BEGIN SELECT RAISE(FAIL, 'cut at first row'); END;", "cut at first row"),
+    for (name, moved_base, trigger, error) in [
+        ("cut-at-mark", "pub fn changed() {}\n", "CREATE TRIGGER test_cut_mark BEFORE INSERT ON project_metadata WHEN NEW.key = 'index_incomplete' BEGIN SELECT RAISE(FAIL, 'cut at mark'); END;", "cut at mark"),
+        ("cut-at-first-row", "pub fn own_before() {}\n", "CREATE TRIGGER test_cut_row BEFORE DELETE ON nodes BEGIN SELECT RAISE(FAIL, 'cut at first row'); END;", "cut at first row"),
     ] {
-        if std::panic::catch_unwind(|| catch_up_cut(name, trigger, error)).is_err() {
+        if std::panic::catch_unwind(|| catch_up_cut(name, moved_base, trigger, error)).is_err() {
             failed.push(name);
         }
     }
     assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
 
-fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
+fn catch_up_cut(name: &str, moved_base: &str, trigger: &str, expected_error: &str) {
     let tree = temp_tree(name);
     let root = tree.root.join("base");
     write(&root, "file.rs", "pub fn original() {}\n");
@@ -47,7 +47,7 @@ fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
     assert!(layer.own_metadata(LAYER_SCOPE_DIGEST_KEY).unwrap().is_some_and(|digest| !digest.is_empty()));
     drop(layer);
 
-    write(&root, "file.rs", "pub fn changed() {}\n");
+    write(&root, "file.rs", moved_base);
     git(&root, &["add", "file.rs"]);
     git(&root, &["commit", "-q", "-m", "move base"]);
     assert!(sync_base(&root, &base, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap().success);
