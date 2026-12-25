@@ -7,6 +7,7 @@ use super::removal_refusal::removal_refusal;
 use super::remove_index_entries::remove_index_entries;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
+use super::non_ting_store_beside::non_ting_store_beside;
 use super::ting_store_absent::ting_store_absent;
 use super::REBUILD_IN_PROGRESS_MESSAGE;
 use crate::folder::{read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
@@ -31,6 +32,12 @@ pub(super) fn remove_under_locks(
     }
     if let Some(report) = ting_store_absent(index_dir) {
         return Ok((false, report));
+    }
+    if let Some(path) = non_ting_store_beside(index_dir) {
+        return Err(WatchSyncError::Failed(format!(
+            "{} is not Ting's index file and sits beside Ting's index; uninit removed nothing",
+            path.display()
+        )));
     }
     let gitignore = index_dir.join(GITIGNORE_FILENAME);
     let had_gitignore = std::fs::symlink_metadata(&gitignore).is_ok();
