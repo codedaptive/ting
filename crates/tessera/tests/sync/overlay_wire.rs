@@ -441,6 +441,62 @@ fn zit_overlay_unresolved_references_match_a_fresh_index() {
 }
 
 #[test]
+fn zit_a_layer_edit_that_moves_a_node_pairs_it_and_shows_no_base_edge_into_the_old_id() {
+    let f = Fixture::with_calls("wire-moved-target", true, true, true);
+    let base_id = f.base.nodes_by_file("dirty.rs").unwrap().into_iter()
+        .find(|node| node.name == "dirty").unwrap().id;
+    let vcs = GitVcs::default();
+    let opts = IndexOptions { resolve: true, ..options(&vcs) };
+    let mut previous_id: Option<String> = None;
+
+    for (pass, body) in [(1, "\npub fn dirty() {}\n"), (2, "\n\n\npub fn dirty() {}\n")] {
+        write(&f.worktree, "dirty.rs", body);
+        let (layer, success) = if pass == 1 {
+            let (layer, result) = catch_up_overlay(&database_path(&f.worktree), f.base_reader(), &vcs, &f.worktree,
+                false, &opts, &mut |_| {}, None).unwrap();
+            (layer, result.is_some_and(|result| result.success))
+        } else {
+            let layer = LayeredStore::open(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
+            let changes = ::watcher::ChangeSet { changed: vec!["dirty.rs".into()], ..Default::default() };
+            let result = ::index::sync_paths(&f.worktree, &layer, &changes, &opts, None, &mut NoSearchSink,
+                &mut |_| {}, None).unwrap();
+            (layer, result.success)
+        };
+        assert!(success, "pass {pass}: layer sync did not succeed");
+        let full = Store::open_writer(&f._tree.root.join(format!("full-{pass}.db"))).unwrap();
+        assert!(index_repo(&f.worktree, &full, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap().success,
+            "pass {pass}: fresh index did not succeed");
+        let fresh_id = full.nodes_by_file("dirty.rs").unwrap().into_iter()
+            .find(|node| node.name == "dirty").unwrap().id;
+        let layer_id = layer.nodes_by_file("dirty.rs").unwrap().into_iter()
+            .find(|node| node.name == "dirty").unwrap().id;
+        let keep_id = full.nodes_by_file("keep.rs").unwrap().into_iter()
+            .find(|node| node.name == "keep").unwrap().id;
+        assert_eq!(layer_id, fresh_id, "pass {pass}: moved node id");
+        assert_eq!(::store::layer_file::LayerFileReads::pairs_of_base_nodes(&layer, &[&base_id]).unwrap(),
+            [::store::NodePair { base_node_id: base_id.clone(), layer_node_id: fresh_id.clone() }],
+            "pass {pass}: base-to-layer pair");
+        assert!(layer.edges_into(&[&base_id], &[]).unwrap().is_empty(), "pass {pass}: edges into base id");
+        if let Some(previous_id) = &previous_id {
+            assert!(layer.edges_into(&[previous_id], &[]).unwrap().is_empty(), "pass {pass}: edges into previous layer id");
+        }
+        let layer_edges = layer.edges_into(&[&fresh_id], &[]).unwrap();
+        assert!(!layer_edges.is_empty(), "pass {pass}: no edges into moved node");
+        assert!(layer_edges.iter().any(|edge| edge.kind == EdgeKind::Calls && edge.source == keep_id),
+            "pass {pass}: no call from keep into moved node");
+        let mut layer_edges: Vec<_> = layer_edges.iter().map(|edge| format!("{edge:?}")).collect();
+        let mut full_edges: Vec<_> = full.edges_into(&[&fresh_id], &[]).unwrap().iter()
+            .map(|edge| format!("{edge:?}")).collect();
+        layer_edges.sort();
+        full_edges.sort();
+        assert_eq!(layer_edges, full_edges, "pass {pass}: incoming edges");
+        assert_eq!(layer.counts().unwrap().edges, full.counts().unwrap().edges, "pass {pass}: edge count");
+        assert_eq!(graph_rows(&layer).1, graph_rows(&full).1, "pass {pass}: graph edges");
+        previous_id = Some(fresh_id);
+    }
+}
+
+#[test]
 fn zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes() {
     let f = Fixture::with_calls("wire-equivalence", true, true, true);
     f.change_worktree();
