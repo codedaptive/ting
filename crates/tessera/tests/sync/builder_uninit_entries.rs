@@ -132,3 +132,58 @@ fn zit_uninit_never_deletes_a_foreign_ccting_db() {
         reason: KeptIndexReason::Foreign,
     }), "{removal:?}");
 }
+
+#[cfg(unix)]
+#[test]
+fn zit_uninit_write_job_removes_a_restored_key_that_does_not_read_the_file() {
+    use std::io::Write;
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+
+    let tree = temp_tree("uninit-wrong-restored-key");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    let db = database_path(&repo);
+    let folder = db.parent().unwrap();
+    std::fs::create_dir_all(folder).unwrap();
+    {
+        let connection = rusqlite::Connection::open(&db).unwrap();
+        connection.execute_batch(&format!(
+            "PRAGMA key = \"x'{}'\"; CREATE TABLE foreign_data (value TEXT); INSERT INTO foreign_data VALUES ('foreign');",
+            "01".repeat(32),
+        )).unwrap();
+    }
+    let before = std::fs::read(&db).unwrap();
+    assert!(before.len() >= 100);
+    assert_ne!(&before[..16], b"SQLite format 3\0");
+    assert!(!folder.join("db.key").exists());
+
+    let home = tree.root.join("home");
+    let backup = home.join(".mootx01-key-backup");
+    std::fs::create_dir_all(&backup).unwrap();
+    std::fs::set_permissions(&backup, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let directory = folder.to_str().unwrap();
+    let mut hash = 0xcbf29ce484222325u64;
+    for byte in directory.bytes() {
+        hash = (hash ^ u64::from(byte)).wrapping_mul(0x100000001b3);
+    }
+    let mut record = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600)
+        .open(backup.join(format!("{hash:016x}"))).unwrap();
+    record.write_all(&[2u8; 32]).unwrap();
+    record.write_all(directory.as_bytes()).unwrap();
+    drop(record);
+
+    let mut options = client_options(&tree.root.join("state"), LIMIT);
+    options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
+    options.envs.push(("HOME".into(), home.into_os_string()));
+    let guard = TestClient::start(options);
+    match guard.client.as_ref().unwrap().init(repo.to_str().unwrap()) {
+        Err(::watch_sync::WatchSyncError::Failed(message)
+            | ::watch_sync::WatchSyncError::LockUnavailable(message)
+            | ::watch_sync::WatchSyncError::NotHeld(message)) => {
+            assert!(message.contains(db.to_str().unwrap()), "{message}");
+        }
+        other => panic!("expected a foreign-file refusal, got {other:?}"),
+    }
+    assert_eq!(std::fs::read(&db).unwrap(), before);
+    assert!(!folder.join("db.key").exists());
+}
