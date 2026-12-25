@@ -5,15 +5,24 @@ use std::path::Path;
 use ::store::location::{ting_entry_of, TingEntry};
 
 use super::clear_rebuild_folder;
+use super::foreign_store_names::foreign_store_names;
 
 pub(super) fn clear_data_folder(dir: &Path) -> bool {
+    let Ok(foreign) = foreign_store_names(dir) else {
+        return false;
+    };
     let Ok(entries) = fs::read_dir(dir).and_then(|entries| entries.collect::<io::Result<Vec<_>>>()) else {
         return false;
     };
     let mut removals: Vec<_> = entries
         .iter()
         .filter_map(|entry| {
-            let kind = ting_entry_of(&entry.file_name())?;
+            let name = entry.file_name();
+            let kind = ting_entry_of(&name)?;
+            let kept = foreign.contains(&name) || (kind == TingEntry::Key && !foreign.is_empty());
+            if kept {
+                return None;
+            }
             Some((removal_turn(kind)?, kind, entry))
         })
         .collect();

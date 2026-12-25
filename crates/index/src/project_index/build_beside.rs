@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::ffi::OsString;
 use std::fs;
 use std::io;
@@ -15,23 +16,32 @@ where
 {
     let beside = db.with_file_name(REBUILD_FOLDER);
     let beside_db = beside.join(db.file_name().unwrap_or_default());
-    prepare_folder(&beside).map_err(&fail)?;
+    let kept = prepare_folder(&beside, &beside_db).map_err(&fail)?;
     let outcome =
-        build(&beside_db).and_then(|result| install(db, &beside, &beside_db).map(|()| result).map_err(fail));
+        build(&beside_db).and_then(|result| install(db, &beside, &beside_db, &kept).map(|()| result).map_err(fail));
+    let _ = remove_file(&beside_db);
     let _ = clear_rebuild_folder(&beside);
     outcome
 }
 
-fn prepare_folder(beside: &Path) -> io::Result<()> {
+fn prepare_folder(beside: &Path, beside_db: &Path) -> io::Result<HashSet<OsString>> {
     clear_rebuild_folder(beside)?;
     let created = fs::create_dir_all(beside);
     match fs::symlink_metadata(beside) {
-        Ok(found) if !found.is_dir() => Err(io::Error::other(format!("{} is not a folder", beside.display()))),
-        _ => created,
+        Ok(found) if !found.is_dir() => {
+            return Err(io::Error::other(format!("{} is not a folder", beside.display())));
+        }
+        _ => created?,
     }
+    let kept: HashSet<OsString> =
+        fs::read_dir(beside)?.map(|entry| entry.map(|entry| entry.file_name())).collect::<io::Result<_>>()?;
+    if beside_db.file_name().is_some_and(|name| kept.contains(name)) {
+        return Err(io::Error::other(format!("{} is not an index file", beside_db.display())));
+    }
+    Ok(kept)
 }
 
-fn install(db: &Path, beside: &Path, beside_db: &Path) -> io::Result<()> {
+fn install(db: &Path, beside: &Path, beside_db: &Path, kept: &HashSet<OsString>) -> io::Result<()> {
     let wal = with_suffix(beside_db, "-wal");
     if fs::metadata(&wal).is_ok_and(|log| log.len() > 0) {
         return Err(io::Error::other(format!("{} still holds a write-ahead log", beside_db.display())));
@@ -42,7 +52,8 @@ fn install(db: &Path, beside: &Path, beside_db: &Path) -> io::Result<()> {
     for entry in fs::read_dir(beside)? {
         let entry = entry?;
         let name = entry.file_name();
-        if entry.path() == beside_db || !rebuild_entry_of(&name) || !entry.file_type()?.is_file() {
+        let foreign = kept.contains(&name) || !rebuild_entry_of(&name) || !entry.file_type()?.is_file();
+        if foreign || entry.path() == beside_db {
             continue;
         }
         let to = db.with_file_name(name);

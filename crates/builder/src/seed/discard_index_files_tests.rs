@@ -35,7 +35,7 @@ fn discard_index_files_keeps_the_locks_and_gitignore() {
         fs::write(data.join(WRITER_LOCK_FILE), "writer record").unwrap();
         fs::write(data.join(REBUILD_LOCK_FILE), "rebuild record").unwrap();
         if row.indexed {
-            fs::write(&db, "index").unwrap();
+            fs::write(&db, "").unwrap();
             fs::write(data.join(format!("{DATABASE_FILENAME}-wal")), "wal").unwrap();
         } else {
             fs::remove_dir_all(data.join("sidecar")).unwrap();

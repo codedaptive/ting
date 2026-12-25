@@ -3,6 +3,7 @@ mod clear_rebuild_folder;
 mod discard_abandoned_index;
 mod discard_index_files;
 mod discard_replaced_index;
+mod foreign_store_names;
 mod is_abandoned_index;
 mod is_finished_index;
 mod is_unfinished_index;
