@@ -12,7 +12,7 @@ impl<'scope> ResolverPool<'scope> {
         open: O,
         root: &Path,
         workers: usize,
-    ) -> Option<Self>
+    ) -> Result<Self, String>
     where
         O: Fn() -> Result<S, StoreError> + Send + Sync + Clone + 'scope,
         S: ContextReads,

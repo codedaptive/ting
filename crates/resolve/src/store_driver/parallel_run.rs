@@ -2,6 +2,7 @@ use std::ops::ControlFlow;
 use std::time::Duration;
 
 use super::parallel_resolve::ParallelResolve;
+use super::pool_start::PoolStart;
 use super::resolver_pool::ResolverPool;
 use super::StoreResolution;
 use crate::driver::ReferenceResolver;
@@ -15,9 +16,9 @@ pub(super) struct ParallelRun<'r, 'scope> {
     pub(super) options: ParallelResolve,
     pub(super) fan_out_from: usize,
     pub(super) total: usize,
-    pub(super) start: &'r mut dyn FnMut(usize) -> Option<ResolverPool<'scope>>,
+    pub(super) start: &'r mut dyn FnMut(usize) -> Result<ResolverPool<'scope>, String>,
+    pub(super) pool_start: PoolStart,
     pub(super) pool: Option<ResolverPool<'scope>>,
-    pub(super) engage_tried: bool,
     pub(super) sequential_time: Duration,
     pub(super) sequential_refs: usize,
     pub(super) batches_since_idle: usize,

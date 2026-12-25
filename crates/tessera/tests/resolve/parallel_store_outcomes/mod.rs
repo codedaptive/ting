@@ -4,6 +4,7 @@
 mod fallback;
 mod fold_wal;
 mod hierarchy;
+mod layer;
 mod matrix;
 mod phases;
 mod transactions;

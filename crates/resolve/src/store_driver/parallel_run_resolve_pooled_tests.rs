@@ -22,9 +22,13 @@ fn resolve_pooled<'scope>(
     batch: &[UnresolvedReference],
     begun: Option<BatchInFlight>,
 ) -> (Option<ChunkOut>, bool, Vec<usize>) {
+    let pool_start = match &pool {
+        Some(pool) => super::PoolStart::Started { workers: pool.workers() },
+        None => super::PoolStart::NotTried,
+    };
     let ctx = StoreContext::new(&t.store, t.root());
     let resolver = ReferenceResolver::new(&ctx);
-    let mut start = |_: usize| -> Option<ResolverPool<'scope>> { None };
+    let mut start = |_: usize| Err("unused starter".into());
     let mut reports = Vec::new();
     let mut progress = |n| {
         reports.push(n);
@@ -41,7 +45,7 @@ fn resolve_pooled<'scope>(
         total: before + batch.len(),
         start: &mut start,
         pool,
-        engage_tried: true,
+        pool_start,
         sequential_time: Duration::ZERO,
         sequential_refs: 0,
         batches_since_idle: 0,

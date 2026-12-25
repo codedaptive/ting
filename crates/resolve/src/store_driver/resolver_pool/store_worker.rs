@@ -30,10 +30,13 @@ pub(crate) fn store_worker<S, O>(
             return;
         }
     };
-    let _tests = match ::store::FileReads::declared_test_paths(&store).map(::shared::DeclaredTests::enter) {
-        Ok(scope) => scope,
+    let _tests = match ::store::FileReads::test_scope(&store) {
+        Ok(tests) => tests,
         Err(err) => {
-            let _ = outbox.send(FromWorker::OpenFailed { worker, reason: err.to_string() });
+            let _ = outbox.send(FromWorker::OpenFailed {
+                worker,
+                reason: err.to_string(),
+            });
             return;
         }
     };
