@@ -79,7 +79,7 @@ fn zit_uninit_keeps_a_foreign_file_in_rebuild() {
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     index(&repo);
     write(&repo, ".ccting/rebuild/notes.txt", "foreign");
-    write(&repo, ".ccting/rebuild/ccting.db", "");
+    write(&repo, ".ccting/rebuild/ccting.db", "not a ting store");
     let notes = std::fs::canonicalize(repo.join(".ccting/rebuild/notes.txt")).unwrap();
     let scratch_db = std::fs::canonicalize(repo.join(".ccting/rebuild/ccting.db")).unwrap();
     let guard = client(&tree.root.join("state"));
@@ -94,7 +94,29 @@ fn zit_uninit_keeps_a_foreign_file_in_rebuild() {
         unlinked: vec![],
     });
     assert_eq!(std::fs::read_to_string(notes).unwrap(), "foreign");
-    assert!(std::fs::read(scratch_db).unwrap().is_empty());
+    assert_eq!(std::fs::read(scratch_db).unwrap(), b"not a ting store");
+    assert!(repo.join(".ccting/rebuild").is_dir());
+}
+
+#[test]
+fn zit_uninit_removes_an_empty_ting_named_file_in_rebuild() {
+    let tree = temp_tree("uninit-empty-rebuild-store");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    index(&repo);
+    write(&repo, ".ccting/rebuild/notes.txt", "foreign");
+    write(&repo, ".ccting/rebuild/ccting.db", "");
+    let notes = std::fs::canonicalize(repo.join(".ccting/rebuild/notes.txt")).unwrap();
+    let guard = client(&tree.root.join("state"));
+
+    let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
+    assert_eq!(answer, IndexRemoval {
+        removed: true,
+        kept: vec![KeptIndexEntry { path: notes.to_str().unwrap().into(), reason: KeptIndexReason::Foreign }],
+        unlinked: vec![],
+    });
+    assert!(!repo.join(".ccting/rebuild/ccting.db").exists());
+    assert_eq!(std::fs::read_to_string(notes).unwrap(), "foreign");
     assert!(repo.join(".ccting/rebuild").is_dir());
 }
 
