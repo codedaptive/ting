@@ -1,52 +1,81 @@
-// codechi:test zit
-use std::path::Path;
+// codechi:test zut
+use std::path::{Path, PathBuf};
 
-use super::{scan_directory_with, ScanConfig};
-use ccvcslib::GitVcs;
+use ccvcslib::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 use shared::test_support::{FileSourceFixture, MemoryFileSource};
 
-#[test]
-#[ignore = "real git process"]
-fn scan_directory_with_applies_rules_in_the_supplied_tree() {
-    let root = Path::new("/nonexistent-tessera-discover/root");
-    let fixture = FileSourceFixture {
-        files: vec![
-            (".gitignore".into(), b"skip.rs\n".to_vec()),
-            ("skip.rs".into(), vec![]),
-            ("keep.rs".into(), vec![]),
-            ("notes.unknown".into(), vec![]),
-            ("nested/.gitignore".into(), b"keep.rs\n".to_vec()),
-            ("nested/keep.rs".into(), vec![]),
-            ("nested/other.rs".into(), vec![]),
-        ],
-        links: vec![],
-        dirs: vec![],
-        others: vec![],
-        unnamed: vec![],
-        unnamed_links: vec![],
-    };
-    let files = MemoryFileSource::from_fixture(root, &fixture, None, true);
-    for (exclude, expected) in [
-        (vec![], vec!["keep.rs", "nested/other.rs"]),
-        (vec!["nested/".into()], vec!["keep.rs"]),
-    ] {
-        let config = ScanConfig { exclude, ..ScanConfig::default() };
-        assert_eq!(scan_directory_with(&GitVcs::default(), &files, root, &config, None, None), expected, "{config:?}");
+use super::{scan_directory_with, ScanConfig, ScanSkipStats};
+
+struct ListedFiles(PathBuf);
+
+impl Vcs for ListedFiles {
+    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> {
+        Ok(self.0.clone())
+    }
+    fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> {
+        Ok(WorkingCopyFiles {
+            tracked: vec!["keep.rs".into(), "script".into(), "missing".into(), "notes.txt".into()],
+            ..WorkingCopyFiles::default()
+        })
+    }
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+        Ok(vec!["hidden/".into()])
+    }
+    fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
+        Ok(vec![])
+    }
+    fn revision(&self, _: &Path) -> Result<Revision, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+    fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+    fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+    fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+    fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+    fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+    fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> {
+        Err(VcsError::Unavailable)
     }
 }
 
 #[test]
-#[ignore = "real git process"]
-fn scan_directory_with_follows_a_directory_link_once() {
-    let root = Path::new("/nonexistent-tessera-discover/root");
-    let fixture = FileSourceFixture {
-        files: vec![("target/main.rs".into(), vec![])],
-        links: vec![("alias".into(), "target".into())],
-        dirs: vec![],
-        others: vec![],
-        unnamed: vec![],
-        unnamed_links: vec![],
-    };
-    let files = MemoryFileSource::from_fixture(root, &fixture, None, true);
-    assert_eq!(scan_directory_with(&GitVcs::default(), &files, root, &ScanConfig::default(), None, None), ["alias/main.rs"]);
+fn scan_directory_with_uses_the_supplied_listing_and_source() {
+    let root = Path::new("/nonexistent-tessera-discover/supplied-vcs");
+    let vcs = ListedFiles(root.to_path_buf());
+    for (script, dirs, expected, ignored) in [
+        (true, vec!["hidden".into()], vec!["keep.rs", "script"], 1),
+        (false, vec![], vec!["keep.rs"], 0),
+    ] {
+        let mut entries = vec![("keep.rs".into(), vec![]), ("notes.txt".into(), vec![])];
+        if script {
+            entries.push(("script".into(), b"#!/usr/bin/env python3\n".to_vec()));
+        }
+        let fixture = FileSourceFixture {
+            files: entries,
+            links: vec![],
+            dirs,
+            others: vec![],
+            unnamed: vec![],
+            unnamed_links: vec![],
+        };
+        let files = MemoryFileSource::from_fixture(root, &fixture, None, true);
+        let mut stats = ScanSkipStats::default();
+        assert_eq!(scan_directory_with(&vcs, &files, root, &ScanConfig::default(), None, Some(&mut stats)), expected);
+        assert_eq!((stats.ignored_paths, stats.ignored_data), (ignored, ignored));
+    }
 }

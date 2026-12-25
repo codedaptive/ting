@@ -5,12 +5,13 @@ use std::fs;
 use std::io;
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::OpenOptionsExt;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
 
 use super::{open_source, read_bounded_with, MAX_SOURCE_FILE_SIZE_BYTES};
+use crate::test_support::make_fifo;
 
 const NOT_REGULAR: &str = "Source path is not a regular file";
 
@@ -18,12 +19,6 @@ fn fresh_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("tessera-bounded-with-{}-{name}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     dir
-}
-
-fn make_fifo(path: &Path) {
-    let c_path = std::ffi::CString::new(path.as_os_str().as_encoded_bytes()).unwrap();
-    // SAFETY: c_path is a valid NUL-terminated string that outlives the call.
-    assert_eq!(unsafe { libc::mkfifo(c_path.as_ptr(), 0o600) }, 0, "mkfifo {}", path.display());
 }
 
 #[test]

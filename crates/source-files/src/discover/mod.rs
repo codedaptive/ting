@@ -88,6 +88,4 @@ mod tally_skip_tests;
 #[cfg(test)]
 mod scan_directory_with_tests;
 #[cfg(test)]
-mod scan_directory_with_listing_tests;
-#[cfg(test)]
 mod would_index_all_with_tests;
