@@ -37,6 +37,10 @@ fn remove_ting_entries_in() {
         ("empty", "empty", &[], false),
         ("ting-entries", "ting", &[], false),
         ("ting-empty-wal", "ting-empty-wal", &[], false),
+        ("ting-empty-journal", "ting-empty-journal", &[], false),
+        ("ting-journal", "ting-journal", &[("ccting.db", Foreign), ("ccting.db-journal", Foreign)], true),
+        ("ting-wal", "ting-wal", &[("ccting.db", Foreign), ("ccting.db-wal", Foreign)], true),
+        ("empty-store-empty-journal", "empty-store-empty-journal", &[], false),
         ("foreign-own-stores", "foreign-own-stores", &[("ccting-own-2.db", Foreign), ("ccting-own-3.db", Foreign)], true),
         ("empty-store", "empty-store", &[], false),
         ("foreign-store", "foreign-store", &[("ccting.db", Foreign), ("ccting.db-shm", Foreign), ("ccting.db-wal", Foreign), ("db.key", Foreign)], true),
@@ -105,10 +109,29 @@ fn remove_ting_entries_in() {
                         fs::write(index.join("rebuild").join(name), if name == "ccting.db" || name == "ccting-own-3.db" { &b""[..] } else { &b"staging"[..] }).unwrap();
                     }
                 }
-                "ting-empty-wal" => {
+                "ting-empty-wal" | "ting-empty-journal" | "ting-journal" | "ting-wal" => {
                     drop(store::Store::open_writer(&index.join("ccting.db")).unwrap());
                     assert!(!index.join("ccting.db-wal").exists(), "{label}");
-                    fs::write(index.join("ccting.db-wal"), b"").unwrap();
+                    assert!(!index.join("ccting.db-journal").exists(), "{label}");
+                    let side = if matches!(setup, "ting-empty-wal" | "ting-wal") {
+                        "ccting.db-wal"
+                    } else {
+                        "ccting.db-journal"
+                    };
+                    let bytes = match setup {
+                        "ting-wal" => b"wal bytes".to_vec(),
+                        "ting-journal" => {
+                            let mut journal = vec![0; 512];
+                            journal[..8].copy_from_slice(&[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7]);
+                            journal
+                        }
+                        _ => vec![],
+                    };
+                    fs::write(index.join(side), bytes).unwrap();
+                }
+                "empty-store-empty-journal" => {
+                    fs::write(index.join("ccting.db"), b"").unwrap();
+                    fs::write(index.join("ccting.db-journal"), b"").unwrap();
                 }
                 "foreign-own-stores" => {
                     drop(store::Store::open_writer(&index.join("ccting.db")).unwrap());
@@ -230,7 +253,17 @@ fn remove_ting_entries_in() {
         } else {
             None
         };
+        let ting_side_before = if matches!(setup, "ting-journal" | "ting-wal") {
+            let side = if setup == "ting-journal" { "ccting.db-journal" } else { "ccting.db-wal" };
+            Some((side, fs::read(index.join("ccting.db")).unwrap(), fs::read(index.join(side)).unwrap()))
+        } else {
+            None
+        };
         let report = remove(&DiskEntryRemoval, &root, Some("idx"));
+        if let Some((side, store_before, side_before)) = ting_side_before {
+            assert_eq!(fs::read(index.join("ccting.db")).unwrap(), store_before, "{label}");
+            assert_eq!(fs::read(index.join(side)).unwrap(), side_before, "{label}");
+        }
         if let Some(before) = own_before {
             assert_eq!(fs::read(index.join("ccting-own-2.db")).unwrap(), before, "{label}");
             assert_eq!(fs::read(index.join("ccting-own-3.db")).unwrap(), vec![b'x'; 4096], "{label}");
