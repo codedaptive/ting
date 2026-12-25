@@ -420,7 +420,6 @@ mod sync_answer;
 mod sync_answer_from;
 mod take_writer_in;
 mod admit_without_key_restore;
-mod kept_entry_message;
 mod ting_store_absent;
 mod unbuilt_directory;
 mod index_result_from;

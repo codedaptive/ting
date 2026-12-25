@@ -6,6 +6,7 @@ mod build_beside_tests;
 mod clear_rebuild_folder;
 #[cfg(test)]
 mod clear_rebuild_folder_tests;
+mod kept_entry_message;
 mod kept_rebuild_store_names;
 mod kept_rebuild_stores;
 mod build_project_index;
