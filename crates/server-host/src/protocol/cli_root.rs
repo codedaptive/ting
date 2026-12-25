@@ -1,11 +1,9 @@
 use super::first_build_root::first_build_root;
 use super::first_call_own_layer::first_call_own_layer;
-use super::folder_database_path::folder_database_path;
 use super::unfinished_index_root::unfinished_index_root;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
 use ::server_core::anchor::nearest_index_root_in;
-use ::server_core::anchor::server_data_folder;
 use ::server_core::projects::folder_key;
 use ::shared::git::canonical_path;
 use ::store::location::is_initialized_in;
@@ -47,12 +45,11 @@ impl CliRoot {
         root: PathBuf,
         folder: Option<&str>,
         ensure: bool,
-        server_folder: Option<&str>,
     ) -> Self {
         if ensure && engine.builder.is_none() {
             return Self::Ready(root);
         }
-        let path = folder_database_path(&root, folder, server_folder);
+        let path = ::store::location::database_path_in(&root, folder);
         let rebuild = Store::needs_rebuild(&path);
         let count0 = || matches!(Store::open_reader(&path).and_then(|store| store.write_count()), Ok(0));
         let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
@@ -87,7 +84,7 @@ impl CliRoot {
             nearest_index_root_in(start, folder)
         };
         if let Some(root) = disk {
-            return Self::disk_root(engine, root, folder, ensure, server_data_folder().as_deref());
+            return Self::disk_root(engine, root, folder, ensure);
         }
         if engine.state_dir.is_none() || (ensure && engine.builder.is_none()) {
             return Self::Missing;

@@ -256,6 +256,66 @@ fn index_snapshot(dir: &Path) -> Vec<(std::ffi::OsString, Vec<u8>)> {
     entries
 }
 
+#[cfg(unix)]
+fn index_tree_snapshot(root: &Path) -> Vec<(PathBuf, Option<Vec<u8>>)> {
+    fn visit(root: &Path, dir: &Path, entries: &mut Vec<(PathBuf, Option<Vec<u8>>)>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let entry = entry.unwrap();
+            let path = entry.path();
+            let name = path.strip_prefix(root).unwrap().to_path_buf();
+            if entry.file_type().unwrap().is_dir() {
+                entries.push((name, None));
+                visit(root, &path, entries);
+            } else {
+                entries.push((name, Some(std::fs::read(path).unwrap())));
+            }
+        }
+    }
+    let mut entries = Vec::new();
+    visit(root, root, &mut entries);
+    entries.sort();
+    entries
+}
+
+#[cfg(unix)]
+#[test]
+fn validation_unset_cli_folder_never_writes_or_removes_server_custom_index() {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let _server = ServerGuard::new(&p);
+    let state = p.0.join("state");
+    let custom_env = [("CCTING_DIR", ".custom"), ("CCTING_NO_WATCH", "1")];
+    p.init_env(&custom_env);
+    assert!(state.join("server.pid").is_file());
+    let custom = p.0.join(".custom");
+    assert!(custom.join(DATABASE_FILENAME).is_file());
+    let before = index_tree_snapshot(&custom);
+
+    let default = p.0.join(DEFAULT_INDEX_DIR);
+    std::fs::create_dir_all(&default).unwrap();
+    Store::open_writer(&default.join(DATABASE_FILENAME)).unwrap().close().unwrap();
+    let env = [("CCTING_NO_WATCH", "1")];
+    let indexed = run_env(&p.0, &state, &env, &["index"]);
+    assert_eq!(indexed.0, 0, "{}", indexed.1);
+    assert!(default.join(DATABASE_FILENAME).is_file());
+    assert!(names_at(&default.join(DATABASE_FILENAME)).iter().any(|name| name == "alpha"));
+    assert_eq!(index_tree_snapshot(&custom), before);
+
+    let synced = run_env(&p.0, &state, &env, &["sync"]);
+    assert_eq!(synced.0, 0, "{}", synced.1);
+    assert_eq!(index_tree_snapshot(&custom), before);
+    let registry = state.join("ccting-graphs.db");
+    let registry_before = std::fs::read(&registry).ok();
+    let removed = run_env(&p.0, &state, &env, &["uninit", "--force"]);
+    assert_eq!(removed.0, 0, "{}", removed.1);
+    assert!(removed.1.contains(&format!("Removed Ting from {}", p.0.display())), "{}", removed.1);
+    assert!(!default.exists());
+    assert_eq!(index_tree_snapshot(&custom), before);
+    if let Some(bytes) = registry_before {
+        assert_eq!(std::fs::read(registry).unwrap(), bytes);
+    }
+}
+
 fn uninit_foreign_case(case: &str) {
     let _slot = process_slot(false);
     let p = Project::new();

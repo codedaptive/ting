@@ -94,15 +94,15 @@ impl ProjectBuilder for Running {
 }
 
 #[test]
-fn disk_root_reads_the_server_folder_index_when_the_request_names_none() {
-    for (server_folder, building) in [(Some(".srv"), true), (None, false)] {
+fn disk_root_reads_the_default_folder_and_never_another_when_the_request_names_none() {
+    for (written, building) in [(Some(".srv"), false), (None, true)] {
         let tmp = TempDir::new("cli-root-server-folder");
-        let path = store::location::database_path_in(&tmp.path, Some(".srv"));
+        let path = store::location::database_path_in(&tmp.path, written);
         store::Store::open_writer(&path).unwrap().close().unwrap();
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(Arc::new(Running));
-        let picked = CliRoot::disk_root(&engine, tmp.path.clone(), None, true, server_folder);
-        assert_eq!(matches!(picked, CliRoot::Building(_)), building, "{server_folder:?}");
+        let picked = CliRoot::disk_root(&engine, tmp.path.clone(), None, true);
+        assert_eq!(matches!(picked, CliRoot::Building(_)), building, "{written:?}");
     }
 }
 
