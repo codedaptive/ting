@@ -5,9 +5,9 @@ use crate::done::completeness::{judge_completeness, read_done_answer};
 const MCP_TEXT: &str = "call\tcallers/q.mcp-text\tcallers\t{}";
 const CLI_JSON: &str = "cli\tcallers/q.cli-json\tcallers\tq\t-j";
 const QUIET: &str = "cli\taffected/q.cli-quiet\taffected\tf\t-q";
-const MCP_TEXT_OWNER: &str = "tools crates/tool-support/src/handlers/one_state_text_with_folder.rs:42";
+const MCP_TEXT_OWNER: &str = "tools crates/tool-support/src/handlers/one_state_text_with_folder.rs:41";
 const CLI_JSON_OWNER: &str = "server crates/cli-nav/src/nav_commands/graph/state_members.rs:17";
-const QUIET_OWNER: &str = "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:110";
+const QUIET_OWNER: &str = "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:91";
 
 #[test]
 fn zut_judge_completeness() {
