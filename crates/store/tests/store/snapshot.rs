@@ -1,6 +1,6 @@
 // codechi:test zit
 use store::identity::{GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs, RecordedIdentity};
-use store::{LayerOrigin, LayeredStore, StateRead, Store, StoreBatch, StoreError};
+use store::{LayerOrigin, LayeredStore, StateRead, Store, StoreBatch};
 use crate::{rows::node, seal::{read_fixture, write_fixture}, temp_dir::TempDir};
 
 fn fields(commit: &str) -> GraphIdentityFields {
@@ -57,15 +57,13 @@ fn snapshot_graph() {
     let dest_search = dir.join("copy/preparing.search.db");
     std::fs::create_dir_all(dest.parent().unwrap()).unwrap();
     let store = Store::open_writer(&source).unwrap();
-    rusqlite::Connection::open(&source_search).unwrap().execute("CREATE TABLE fixture (value TEXT)", []).unwrap();
-    let existing = rusqlite::Connection::open(&dest_search).unwrap();
-    existing.execute("CREATE TABLE fixture (value TEXT)", []).unwrap();
-    existing.execute("INSERT INTO fixture VALUES ('existing search')", []).unwrap();
-    drop(existing);
-    assert!(matches!(store.snapshot_graph(&dest), Err(StoreError::LayerExists { path }) if path == dest_search), "existing search target");
-    assert!(!dest.exists(), "existing search target leaves destination absent");
-    let value: String = rusqlite::Connection::open(&dest_search).unwrap().query_row("SELECT value FROM fixture", [], |row| row.get(0)).unwrap();
-    assert_eq!(value, "existing search", "existing search target unchanged");
+    write_fixture(&source_search, "source search");
+    write_fixture(&dest_search, "existing search");
+    let result = store.snapshot_graph(&dest);
+    assert!(result.is_ok(), "existing search target: {result:?}");
+    assert!(dest.is_file(), "existing search target: graph copied");
+    assert_eq!(read_fixture(&dest_search), "source search", "existing search target: leftover replaced");
+    assert_eq!(read_fixture(&source_search), "source search", "existing search target: source retained");
 }
 
 #[test]
