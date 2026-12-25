@@ -1,8 +1,10 @@
 // codechi:test zit
 use super::*;
 use ::resolve::store_driver::{
-    resolve_store_references_in_files_parallel, resolve_store_references_in_files_with_progress,
+    resolve_store_references_in_files_parallel_over, resolve_store_references_in_files_with_progress,
+    PoolStart,
 };
+use ::store::Store;
 
 fn scoped_seed(label: &str) -> TempStore {
     let mut references: Vec<_> = (1..=1_000)
@@ -38,8 +40,10 @@ fn zit_scoped_parallel_gives_the_same_graph_as_sequential() {
     assert_eq!(untouched.len(), 4);
 
     let mut reports = Vec::new();
-    let actual = resolve_store_references_in_files_parallel(
+    let db = parallel.store.path();
+    let result = resolve_store_references_in_files_parallel_over(
         &parallel.store,
+        move || Store::open_reader(db),
         &parallel.root(),
         &files,
         ParallelResolve {
@@ -58,6 +62,8 @@ fn zit_scoped_parallel_gives_the_same_graph_as_sequential() {
         },
     )
     .unwrap();
+    assert_eq!(result.pool, PoolStart::Started { workers: 2 });
+    let actual = result.run;
     let ctx = StoreContext::new(&sequential.store, sequential.root());
     let imports = JsImportResolver::new();
     let expected = resolve_store_references_in_files_with_progress(
