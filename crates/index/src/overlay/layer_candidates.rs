@@ -7,7 +7,7 @@ pub(super) fn layer_candidates(
     changes: ChangeSet,
     base_dirty: Vec<String>,
     scoped: Vec<String>,
-    membership: &SparseMembership,
+    membership: &SparseMembership<'_>,
     on_disk: &dyn Fn(&str) -> bool,
 ) -> ChangeSet {
     let mut changed: BTreeSet<String> = changes

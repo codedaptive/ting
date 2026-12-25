@@ -6,7 +6,7 @@ use ::watcher::ChangeSet;
 pub(super) fn apply_sparse_rule(
     changes: ChangeSet,
     gone: &BTreeSet<String>,
-    membership: &SparseMembership,
+    membership: &SparseMembership<'_>,
     on_disk: &dyn Fn(&str) -> bool,
 ) -> (ChangeSet, BTreeSet<String>) {
     let mut changed = BTreeSet::new();

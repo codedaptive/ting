@@ -19,7 +19,11 @@ fn layer_candidates_include_base_edits_once_and_remove_absent_recorded_paths_ins
             changes,
             vec!["both.rs".into(), "edit.rs".into(), "added.rs".into(), "outside.rs".into()],
             vec!["scope.rs".into()],
-            &SparseMembership { sparseness: folder, left_out: ["outside.rs".into()].into() },
+            &SparseMembership {
+                sparseness: folder,
+                left_out: ["outside.rs".into()].into(),
+                sparse_leaves_out: Box::new(|_| None),
+            },
             &|path| !matches!(path, "added.rs" | "outside.rs"),
         );
         assert_eq!(result.changed, ["both.rs", "commit.rs", "edit.rs", "scope.rs"], "{folder:?}");
@@ -36,6 +40,7 @@ fn layer_candidates_ignore_left_out_files_on_disk_from_every_source() {
         let membership = SparseMembership {
             sparseness: folder,
             left_out: ["dirty.rs".into(), "scope.rs".into(), "snapshot.rs".into()].into(),
+            sparse_leaves_out: Box::new(|_| None),
         };
         let result = layer_candidates(
             ChangeSet { changed: vec!["snapshot.rs".into()], ..ChangeSet::default() },
