@@ -1,4 +1,5 @@
 use super::candidate_page::candidate_page;
+use super::keep_best_hits::keep_best_hits;
 use super::search_budgets::SearchBudgets;
 use super::{
     exact_name_supplement, field_filters_can_match, Candidate, CandidateFilters, NodeCatalog,
@@ -73,8 +74,8 @@ pub fn search_nodes_on_catalog(
             deprioritized,
         );
     }
-    results.sort_by(|a, b| b.score.total_cmp(&a.score));
-    results.truncate(budgets.kept(results.len()));
+    let kept = budgets.kept(results.len());
+    keep_best_hits(&mut results, kept);
     Ok(results)
 }
 

@@ -36,6 +36,7 @@ pub mod phrase_column_instances;
 pub mod search_nodes;
 pub mod search_nodes_core;
 pub mod search_nodes_on_catalog;
+mod keep_best_hits;
 mod search_nodes_js_limit;
 mod search_limit;
 mod sqlite_limit;
@@ -147,6 +148,8 @@ mod like_gate_rejects_tests;
 mod search_nodes_core_tests;
 #[cfg(test)]
 mod search_nodes_on_catalog_tests;
+#[cfg(test)]
+mod keep_best_hits_tests;
 #[cfg(test)]
 mod search_nodes_usize_max_tests;
 #[cfg(test)]
