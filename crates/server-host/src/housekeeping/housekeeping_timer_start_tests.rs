@@ -37,7 +37,7 @@ fn zut_the_timer_runs_its_next_pass_after_a_pass_whose_hook_panicked() {
     let hooks = AtomicUsize::new(0);
     let projects = OpenProjects::new(open_fake_project(), None);
     let timer = HousekeepingTimer::start(Some(Duration::from_millis(1)), Arc::new(move || {
-        run_housekeeping_pass(&projects, Some(&|| {
+        run_housekeeping_pass(&projects, None, Some(&|| {
             if hooks.fetch_add(1, Ordering::SeqCst) == 0 {
                 panic!("first after_pass fails");
             }
