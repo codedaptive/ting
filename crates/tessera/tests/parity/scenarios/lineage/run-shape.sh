@@ -8,6 +8,8 @@ SIDE=tessera
 . "$PARITY_DIR/bin/lib.sh"
 . "$PARITY_DIR/scenarios/lineage/cases.sh"
 . "$PARITY_DIR/scenarios/lineage/rss.sh"
+. "$PARITY_DIR/scenarios/lineage/level_compare.sh"
+. "$PARITY_DIR/scenarios/lineage/storage.sh"
 corpus=$1; shape=$2; run_dir=$3; out="$4/$1-$2"
 facts="$out/facts.tsv"
 clone="$run_dir/clone"; expected="$run_dir/expected"
@@ -66,23 +68,8 @@ sparse() {
   [ "$layout" = plain ] || git -C "$1" sparse-checkout set --cone "$narrow" parity-lineage
 }
 
-attach_level() {
-  if [ -z "$attach" ]; then
-    answer=$(tool cli "$1" project register "$1" --base "$2") || return 1
-    case "$answer" in
-      *'chain comes from version control'*) attach=vcs-parent ;;
-      *) attach=register-base ;;
-    esac
-    fact "$facts" attach "$attach"
-    [ "$attach" = vcs-parent ] || return 0
-  fi
-  case "$attach" in
-    vcs-parent) git -C "$clone" config "branch.lineage-$3.ccvcslibParent" "lineage-$4" ;;
-    *) tool cli "$1" project register "$1" --base "$2" ;;
-  esac
-}
-
 ready() {
+  storage_sample
   mkdir -p "$out/depth" || broke 'depth folder'
   capture "$out/depth/ready-level-$1.txt" tool cli "$deep" query "parityLineage$1" -j
   rc=$?
@@ -137,17 +124,20 @@ ready_record() {
 make_levels() {
   parent=$clone; branch=$1; shift
   k=0; ninth=; bound=${PARITY_LINEAGE_READY_S:-900}
+  git -C "$clone" config ccvcslib.trunk "lineage-$branch" || broke 'set trunk'
+  fact "$facts" trunk "$(git -C "$clone" config --get ccvcslib.trunk)"
+  fact "$facts" commit_level_1 "$(git -C "$clone" rev-parse HEAD)"
   for name do
     k=$((k + 1)); deep="$run_dir/levels/$k-$name"
     stage=level_$k
     git -C "$clone" worktree add -q -b "lineage-$name" "$deep" "lineage-$branch" || broke 'worktree add'
     sparse "$deep" || broke 'sparse checkout'
     add_symbol "$deep" "$k" "parityLineage$((k - 1))() + 1" || broke 'commit symbol'
+    fact "$facts" "commit_level_$((k + 1))" "$(git -C "$deep" rev-parse HEAD)"
     rss_start "$((k + 1))"
     since=$(date +%s)
-    attach_level "$deep" "$parent" "$name" "$branch" || broke 'attach'
-    [ "$attach" != vcs-parent ] ||
-      fact "$facts" "parent_level_$((k + 1))" "$(git -C "$clone" config --get "branch.lineage-$name.ccvcslibParent")"
+    git -C "$clone" config "branch.lineage-$name.ccvcslibParent" "lineage-$branch" || broke 'set parent'
+    fact "$facts" "parent_level_$((k + 1))" "$(git -C "$clone" config --get "branch.lineage-$name.ccvcslibParent")"
     first_seen=; first_ready=; status_seen=; record=yes
     [ "$((k + 1))" -le 8 ] || { record=; ninth=yes; ninth_listing "$out/ninth/before.tsv"; }
     wait_until "$bound" ready "$k" || {
@@ -158,6 +148,7 @@ make_levels() {
     [ -z "$record" ] || ready_record "$k"
     [ "$((k + 1))" -gt 8 ] || read_depth "$((k + 1))" "$deep"
     rss_stop "$((k + 1))"
+    storage_step "checkout-$((k + 1))"
     [ "$label" -lt 4 ] || [ "$((k + 1))" -ne "$(( label > 8 ? 8 : label ))" ] || parent_moves "$deep" "$parent" "$branch"
     parent=$deep; branch=$name
   done
@@ -168,6 +159,7 @@ make_levels() {
 probe() {
   target=$1; shift
   capture "$target" tool "$@"
+  storage_sample
   [ -s "$target" ] || broke "capture $target"
 }
 
@@ -190,6 +182,8 @@ compare() {
   sparse "$expected" || broke 'sparse checkout'
   git -C "$expected" checkout -q --detach "$head" || broke 'checkout'
   time_stage expected_index tool index "$expected"
+  storage_sample
+  storage_step expected-view
   since=$(date +%s)
   edit
   untracked
@@ -246,10 +240,10 @@ size() {
 
 run() {
   stage=setup
-  attach=
+  case $(uname) in Darwin) stat_flag=-f; stat_fmt=%z ;; *) stat_flag=-c; stat_fmt=%s ;; esac
   side_env "$run_dir"
   require_tool
-  own_run "$run_dir" clone levels expected
+  own_run "$run_dir" clone levels expected views
   make_side_dirs || broke 'side directories'
   export CCTING_WATCH=vcs
   fact "$facts" watch "$CCTING_WATCH"
@@ -261,10 +255,13 @@ run() {
     rc=$?; [ "$rc" != 2 ] || exit 2; broke "exit $rc"; }
   fact "$facts" seconds_prepare_cache "$(( $(date +%s) - since ))"
   time_stage clone make_clone
+  storage_sample
   rss_start 1
   time_stage develop_index tool index "$clone"
+  storage_sample
   read_depth 1 "$clone"
   rss_stop 1
+  storage_step first-checkout
   make_levels "$@"
   if [ "$label" -gt 8 ]; then
     fact "$facts" depth_read refused
@@ -272,15 +269,16 @@ run() {
     ninth_after
   else
     fact "$facts" depth_read index-state; fact "$facts" levels "$depth"
+    compare_levels
     compare
   fi
   stage=sizes
-  case $(uname) in Darwin) stat_flag=-f; stat_fmt=%z ;; *) stat_flag=-c; stat_fmt=%s ;; esac
   size clone "$clone"
   size levels "$run_dir/levels"
   if [ -d "$expected" ]; then size expected "$expected"; else fact "$facts" kb_expected 0; fi
   size index "$run_dir" -path '*/.ccting/*'
   size state "$PARITY_STATE"
+  storage_removed
   fact "$facts" seconds_total "$(( $(date +%s) - start ))"
 }
 
