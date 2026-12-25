@@ -40,7 +40,6 @@ mod integration {
         for (kind, held, stop) in [
             (JobKind::Open, false, open),
             (JobKind::Open, true, open),
-            (JobKind::Seed, false, "seed job stopped at its deadline of 50 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work"),
             (
                 JobKind::ColdBuild,
                 false,

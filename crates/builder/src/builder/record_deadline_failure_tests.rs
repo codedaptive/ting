@@ -19,7 +19,6 @@ fn a_deadline_stop_records_the_layer_failure_and_fails_a_lone_open() {
         ("re-open waits", JobKind::Open, true, HoldPhase::Opening, Some(Some(STOP)), true, HoldPhase::Opening, None),
         ("installed open", JobKind::Open, false, HoldPhase::Held, Some(Some(STOP)), false, HoldPhase::Held, None),
         ("handed-off open", JobKind::Open, false, foreign.clone(), Some(None), true, foreign, None),
-        ("seed", JobKind::Seed, false, HoldPhase::Opening, Some(Some(STOP)), false, HoldPhase::Opening, None),
         ("cold build", JobKind::ColdBuild, false, HoldPhase::Opening, Some(Some(STOP)), false, HoldPhase::Opening, None),
         ("catch-up", JobKind::CatchUp, false, HoldPhase::Opening, Some(None), true, HoldPhase::Opening, None),
     ] {
@@ -39,9 +38,9 @@ fn a_deadline_stop_records_the_layer_failure_and_fails_a_lone_open() {
             root: "/r".into(),
             folder: None,
             paths: vec![],
-            also_roots: vec![],
             attempt: 0,
             not_before_ms: 0,
+            graph: None,
         };
         assert_eq!(record_deadline_failure(&mut state, &job, STOP).as_deref(), note, "{case}");
         if let Some(failure) = failure {

@@ -19,10 +19,10 @@ fn ending_a_job_clock_voids_its_stop_only_for_a_committed_job_and_no_later_deadl
             let mut state = shared.lock();
             for id in ["ended", "other"] {
                 state.job_clocks.insert(id.into(), JobClock {
-                    kind: JobKind::Seed,
+                    kind: JobKind::ColdBuild,
                     root: "/r".into(),
                     started_ms: 0,
-                    deadline: job_deadline(JobKind::Seed, &shared.options.timing),
+                    deadline: job_deadline(JobKind::ColdBuild, &shared.options.timing),
                     ended: false,
                     stopped_ms: None,
                     stop: stamped.map(str::to_owned),

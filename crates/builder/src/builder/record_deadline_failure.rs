@@ -15,7 +15,7 @@ pub(super) fn record_deadline_failure(
             .holds
             .get(&key)
             .is_some_and(|hold| matches!(hold.phase, HoldPhase::Foreign { .. }));
-    if handed_off || !matches!(job.kind, JobKind::Open | JobKind::Seed | JobKind::ColdBuild) {
+    if handed_off || !matches!(job.kind, JobKind::Open | JobKind::ColdBuild) {
         return None;
     }
     state.layer_failures.insert(key.clone(), text.to_owned());
