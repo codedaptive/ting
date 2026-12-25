@@ -286,15 +286,15 @@ fn zit_zone_graph_drops_a_path_a_nested_gitignore_added_by_the_move_excludes() {
     }
     wait_graph(&f.state, &f.zone_commit);
     let root = wait_graph(&f.state, &f.root_commit);
-    let parent = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap();
+    let parent = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap();
     assert!(parent.nodes_by_file("sub/hidden.rs").unwrap().iter().any(|node| node.name == "hidden_marker"));
     write(&f.zone, "sub/.gitignore", "hidden.rs\n");
     git(&f.zone, &["add", "sub/.gitignore"]);
     git(&f.zone, &["commit", "-q", "-m", "exclude hidden"]);
     let moved = git(&f.zone, &["rev-parse", "HEAD"]);
     let zone = wait_graph(&f.state, &moved);
-    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap()).unwrap());
-    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap(), "main").unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(!has("sub/hidden.rs", "hidden_marker"));
     assert!(has("root.rs", "root_marker"));
@@ -315,8 +315,8 @@ fn zit_zone_graph_leaves_out_a_changed_path_a_nested_gitignore_at_the_parent_alr
     git(&f.zone, &["commit", "-q", "-m", "change excluded file"]);
     let moved = git(&f.zone, &["rev-parse", "HEAD"]);
     let zone = wait_graph(&f.state, &moved);
-    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap()).unwrap());
-    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap(), "main").unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(!has("skip/skipped.rs", "skipped_marker"));
     assert!(!has("skip/skipped.rs", "skipped_after_move"));
@@ -332,7 +332,7 @@ fn zit_root_graph_drops_a_path_a_nested_gitignore_added_on_trunk_excludes() {
         wait_layer(&driver, &f, &f.requests[n]);
     }
     let root = wait_graph(&f.state, &f.root_commit);
-    let old = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap();
+    let old = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap();
     assert!(old.nodes_by_file("sub/hidden.rs").unwrap().iter().any(|node| node.name == "hidden_marker"));
     let trunk = f.zone.with_file_name("root");
     write(&trunk, "sub/.gitignore", "hidden.rs\n");
@@ -340,7 +340,7 @@ fn zit_root_graph_drops_a_path_a_nested_gitignore_added_on_trunk_excludes() {
     git(&trunk, &["commit", "-q", "-m", "exclude hidden on trunk"]);
     let moved = git(&trunk, &["rev-parse", "HEAD"]);
     let root = wait_graph(&f.state, &moved);
-    let graph = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap();
+    let graph = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap();
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(!has("sub/hidden.rs", "hidden_marker"));
     assert!(has("root.rs", "root_marker"));
@@ -359,8 +359,8 @@ fn zit_zone_graph_hides_a_parent_path_the_zone_deletes() {
     git(&f.zone, &["commit", "-q", "-m", "delete parent path"]);
     let moved = git(&f.zone, &["rev-parse", "HEAD"]);
     let zone = wait_graph(&f.state, &moved);
-    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap()).unwrap());
-    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap(), "main").unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(!has("root.rs", "root_marker"));
     assert!(has("zone.rs", "zone_marker"));
@@ -406,9 +406,9 @@ fn zit_zone_graph_over_a_moved_trunk_leaves_out_a_changed_path_a_nested_gitignor
     let moved = git(&f.zone, &["rev-parse", "HEAD"]);
     let zone = wait_graph(&f.state, &moved);
     let root = wait_graph(&f.state, &trunk_commit);
-    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap());
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap());
     assert!(below.nodes_by_file("root.rs").unwrap().iter().any(|node| node.name == "root_after_move"));
-    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(!has("skip/skipped.rs", "skipped_marker"));
     assert!(!has("skip/skipped.rs", "skipped_on_trunk"));
@@ -431,8 +431,8 @@ fn zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph() 
     let root = wait_graph(&f.state, &trunk);
     assert_ne!(zone.identity, old.identity);
     assert_eq!(zone.parent, root.identity);
-    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap());
-    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(has("root.rs", "root_after_move") && !has("root.rs", "root_marker"));
     assert!(has("zone.rs", "zone_marker") && !has("request.rs", "request_marker"));
