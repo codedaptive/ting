@@ -2,7 +2,7 @@
 use super::session_builder_support_tests::assert_no_data_dir_env;
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
-use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuildProgress, InitAnswer, RemoveAnswer, SeedOutcome, SyncAnswer};
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::shared::test_repo::TempDir;
@@ -89,8 +89,13 @@ impl ProjectBuilder for FakeBuilder {
     fn index(&self, root: &Path, folder: Option<&str>, quiet: bool) -> Option<Result<BuildAnswer, WatchSyncError>> {
         self.write("index", root, folder, quiet, serde_json::from_value(build_json()).unwrap())
     }
-    fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, WatchSyncError>> {
-        self.write("remove_index", root, folder, false, true)
+    fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<RemoveAnswer, WatchSyncError>> {
+        self.write("remove_index", root, folder, false, RemoveAnswer {
+            removed: true,
+            kept: vec!["other.db".into()],
+            kept_reasons: [("other.db".into(), "foreign".into())].into_iter().collect(),
+            unlinked: vec!["linked.db".into()],
+        })
     }
 }
 
@@ -237,11 +242,15 @@ mod integration {
             ("index, no folder, not quiet", json!({"root":"/r","op":"index"}), None,
                 json!({"result":{"routed":true,"result":build_json()}}), vec![("index", None, false)]),
             ("uninit in a folder", json!({"root":"/r","op":"uninit","folder":".cg"}), None,
-                json!({"result":{"routed":true,"result":{"removed":true}}}), vec![("remove_index", some(".cg"), false)]),
+                json!({"result":{"routed":true,"result":{"removed":true,"kept":["other.db"],"keptReasons":{"other.db":"foreign"},"unlinked":["linked.db"]}}}), vec![("remove_index", some(".cg"), false)]),
             ("uninit, null folder", json!({"root":"/r","op":"uninit","folder":null}), None,
-                json!({"result":{"routed":true,"result":{"removed":true}}}), vec![("remove_index", None, false)]),
+                json!({"result":{"routed":true,"result":{"removed":true,"kept":["other.db"],"keptReasons":{"other.db":"foreign"},"unlinked":["linked.db"]}}}), vec![("remove_index", None, false)]),
             ("uninit contention", json!({"root":"/r","op":"uninit"}), held(),
                 json!({"error":{"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}}), vec![("remove_index", None, false)]),
+            ("uninit stopping", json!({"root":"/r","op":"uninit"}), Some(WatchSyncError::Failed("the index builder is stopping".into())),
+                json!({"error":{"code":-32603,"message":"the index builder is stopping","data":{"errorName":"Error"}}}), vec![("remove_index", None, false)]),
+            ("uninit removal failure", json!({"root":"/r","op":"uninit"}), Some(WatchSyncError::Failed("could not remove the index of /r: permission denied: ccting.db; not removed: ccting.db".into())),
+                json!({"error":{"code":-32603,"message":"could not remove the index of /r: permission denied: ccting.db; not removed: ccting.db","data":{"errorName":"Error"}}}), vec![("remove_index", None, false)]),
             ("non-string folder", json!({"root":"/r","op":"index","folder":5}), None,
                 json!({"error":{"code":-32602,"message":"Invalid folder"}}), vec![]),
         ];
@@ -334,18 +343,21 @@ mod integration {
     #[test]
     fn zit_contention_is_a_named_error() {
         let builder = builder(Some(Err(WatchSyncError::LockUnavailable("held".into()))));
-        assert_eq!(reply(&session(Some(builder)), json!({"root":live().path,"op":"sync"}))["error"], json!({"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}));
+        let tmp = live();
+        assert_eq!(reply(&session(Some(builder)), json!({"root":tmp.path,"op":"sync"}))["error"], json!({"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}));
     }
 
     #[test]
     fn zit_failure_is_a_named_error() {
         let builder = builder(Some(Err(WatchSyncError::Failed("x".into()))));
-        assert_eq!(reply(&session(Some(builder)), json!({"root":live().path,"op":"sync"}))["error"], json!({"code":-32603,"message":"x","data":{"errorName":"Error"}}));
+        let tmp = live();
+        assert_eq!(reply(&session(Some(builder)), json!({"root":tmp.path,"op":"sync"}))["error"], json!({"code":-32603,"message":"x","data":{"errorName":"Error"}}));
     }
 
     #[test]
     fn zit_stopped_builder_is_not_routed() {
-        assert_eq!(reply(&session(Some(builder(None))), json!({"root":live().path,"op":"sync"}))["result"], json!({"routed":false,"reason":"the index builder is not running"}));
+        let tmp = live();
+        assert_eq!(reply(&session(Some(builder(None))), json!({"root":tmp.path,"op":"sync"}))["result"], json!({"routed":false,"reason":"the index builder is not running"}));
     }
 
     #[test]
@@ -417,7 +429,8 @@ mod integration {
                 queue_place,
                 ..Default::default()
             });
-            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":live().path,"op":"sync"}))["result"], expected, "{case}");
+            let tmp = live();
+            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":tmp.path,"op":"sync"}))["result"], expected, "{case}");
             assert_eq!(*builder.queue_asks.lock().unwrap(), [true]);
         }
     }

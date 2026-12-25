@@ -20,6 +20,7 @@ mod print_sync_result;
 use print_sync_result::print_sync_result;
 mod run_uninit;
 use run_uninit::run_uninit;
+mod write_removal;
 #[cfg(test)]
 mod init_data_dir_notice_tests;
 #[cfg(test)]
@@ -40,6 +41,11 @@ mod answer_sync_reply_tests;
 mod print_sync_result_tests;
 #[cfg(test)]
 mod run_uninit_tests;
+#[cfg(test)]
+mod write_removal_tests;
+mod write_stopping_refusal;
+#[cfg(test)]
+mod write_stopping_refusal_tests;
 mod index_command_help;
 use index_command_help::index_command_help;
 #[cfg(test)]

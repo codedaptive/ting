@@ -2,7 +2,8 @@ use super::building_place::building_place;
 use super::control_request::control_request;
 use super::routed_write_result::routed_write_result;
 use super::{ControlFailure, WriteAnswer};
-use serde_json::{json, Value};
+use ::builder::RemoveAnswer;
+use serde_json::json;
 use ::host_lock::fault_log::FaultLog;
 use std::path::Path;
 
@@ -12,7 +13,7 @@ pub fn request_project_uninit(
     root: &Path,
     folder: Option<&str>,
     print_notices: bool,
-) -> Result<WriteAnswer<bool>, String> {
+) -> Result<WriteAnswer<RemoveAnswer>, String> {
     let mut params = json!({"op": "uninit", "root": root});
     if let Some(folder) = folder {
         params["folder"] = json!(folder);
@@ -22,11 +23,9 @@ pub fn request_project_uninit(
             if let Some(place) = building_place(&reply) {
                 return Ok(WriteAnswer::Building(place));
             }
-            routed_write_result(reply, "uninit")?
-                .get("removed")
-                .and_then(Value::as_bool)
+            serde_json::from_value(routed_write_result(reply, "uninit")?)
                 .map(WriteAnswer::Done)
-                .ok_or_else(|| ControlFailure::Failed("the Ting server's uninit reply is not a removal answer".to_string()))
+                .map_err(|_| ControlFailure::Failed("the Ting server's uninit reply is not a removal answer".to_string()))
         })
         .map_err(|failure| match failure {
             ControlFailure::Failed(message) => message,

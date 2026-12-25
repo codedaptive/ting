@@ -169,7 +169,7 @@ mod without_builder {
         fn register(&self, _: &Path, _: &str, _: ProjectKind, _: Option<&str>) -> Reply<RegisteredProject> { self.wait() }
         fn init(&self, _: &Path, _: Option<&str>) -> Reply<InitAnswer> { self.wait() }
         fn index(&self, _: &Path, _: Option<&str>, _: bool) -> Reply<BuildAnswer> { self.wait() }
-        fn remove_index(&self, _: &Path, _: Option<&str>) -> Reply<bool> { self.wait() }
+        fn remove_index(&self, _: &Path, _: Option<&str>) -> Reply<::builder::RemoveAnswer> { self.wait() }
         fn catch_up_start(&self, _: &Path, _: Option<&str>) -> Reply<()> { self.wait() }
         fn release(&self, _: &Path) { self.wait() }
         fn release_in(&self, _: &Path, _: Option<&str>) { self.wait() }

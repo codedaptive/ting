@@ -1,5 +1,6 @@
 use super::builder_write_answer::builder_write_answer;
 use super::building_write_reply::building_write_reply;
+use super::folder_database_path::folder_database_path;
 use super::index_write_event_line::index_write_event_line;
 use super::sync_answer::sync_answer;
 use super::cli_root::CliRoot;
@@ -7,8 +8,10 @@ use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
 use ::builder::{BuildProgress, SeedOutcome};
+use ::server_core::anchor::server_data_folder;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::{ErrorCode, QueuePlace, QueuedPlace};
+use ::shared::git::canonical_with_missing_tail;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -97,8 +100,13 @@ fn builder_write(
             builder.index_with_progress(root, folder, quiet, &mut progress)
         }), &queue_place),
         _ => {
-            let removed = projects.release_fenced_in(root, folder, || builder.remove_index(root, folder));
-            builder_write_answer(removed.map(|r| r.map(|removed| json!({"removed": removed}))), &queue_place)
+            let database =
+                folder_database_path(&canonical_with_missing_tail(root), folder, server_data_folder().as_deref());
+            let removed = projects.release_fenced_in(root, folder, || {
+                let _measurements = ::repo_state::fence_freshness_measurements(&database);
+                builder.remove_index(root, folder)
+            });
+            builder_write_answer(removed, &queue_place)
         }
     }
 }

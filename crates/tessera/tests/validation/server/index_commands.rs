@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use ::shared::PROGRAM_NAME;
 use ::shared::UNATTENDED_PROGRAM_NAME;
-use ::store::location::{database_path, DATABASE_FILENAME, DEFAULT_INDEX_DIR};
+use ::store::location::{database_path, DATABASE_FILENAME, DEFAULT_INDEX_DIR, SEARCH_INDEX_FILENAME};
 use ::store::Store;
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -319,7 +319,14 @@ fn uninit_foreign_case(name: &str) {
     }
     let stdout = String::from_utf8_lossy(&result.stdout);
     if matches!(name, "foreign_journal" | "foreign_wal" | "ting_store_hot_journal" | "ting_store_wal") {
-        assert!(!stdout.contains("Ting is not initialized in"), "{name}: {stdout}");
+        assert_eq!(result.status.code(), Some(0), "{name}: {}", String::from_utf8_lossy(&result.stderr));
+        assert!(stdout.contains("Kept ccting.db (foreign)"), "{name}: {stdout}");
+        let side = if name.ends_with("journal") { "ccting.db-journal" } else { "ccting.db-wal" };
+        assert!(stdout.contains(&format!("Kept {side} (foreign)")), "{name}: {stdout}");
+        let summary = format!("Removed Ting's files from {}; the kept entries stay", p.0.display());
+        assert!(stdout.contains(&summary), "{name}: {stdout}");
+        assert!(stdout.find("Kept ccting.db (foreign)") < stdout.find(&summary), "{name}: {stdout}");
+        assert!(stdout.find(&format!("Kept {side} (foreign)")) < stdout.find(&summary), "{name}: {stdout}");
     } else {
         assert_eq!(result.status.code(), Some(0), "{name}: {}", String::from_utf8_lossy(&result.stderr));
         assert_eq!(stdout, format!("⚠ Ting is not initialized in {}\n", p.0.display()), "{name}");
@@ -345,6 +352,73 @@ uninit_foreign_rows!(
 
 #[cfg(unix)]
 uninit_foreign_rows!(validation_uninit_unknown_unreadable, validation_uninit_headerless_key_in_backup);
+
+#[cfg(unix)]
+#[test]
+fn validation_uninit_refuses_a_live_holder() {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let server = ServerGuard::new(&p);
+    p.init();
+    let dir = p.0.join(DEFAULT_INDEX_DIR);
+    let record = "{\"pid\":1,\"mode\":\"builder\",\"startedAt\":1}\n";
+    std::fs::write(dir.join("writer.pid"), record).unwrap();
+    let result = run_output(&p.0, &server.state, &[], &["uninit", "--force"]);
+    let stderr = String::from_utf8_lossy(&result.stderr);
+    assert_eq!(result.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("Failed to uninitialize:"), "{stderr}");
+    assert!(stderr.contains("writer lock held by PID 1"), "{stderr}");
+    assert!(dir.is_dir());
+    assert_eq!(std::fs::read_to_string(dir.join("writer.pid")).unwrap(), record);
+}
+
+#[cfg(unix)]
+#[test]
+fn validation_uninit_failure_names_what_is_left() {
+    use std::os::unix::fs::PermissionsExt;
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let server = ServerGuard::new(&p);
+    p.init();
+    let db = database_path(&p.0);
+    let rebuild = db.parent().unwrap().join("rebuild");
+    std::fs::create_dir(&rebuild).unwrap();
+    std::fs::write(rebuild.join(SEARCH_INDEX_FILENAME), b"search index").unwrap();
+    std::fs::set_permissions(&rebuild, std::fs::Permissions::from_mode(0o500)).unwrap();
+    let result = run_output(&p.0, &server.state, &[], &["uninit", "--force"]);
+    std::fs::set_permissions(&rebuild, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let stderr = String::from_utf8_lossy(&result.stderr);
+    assert_eq!(result.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("Failed to uninitialize:"), "{stderr}");
+    assert!(stderr.contains("not removed:"), "{stderr}");
+    assert!(db.is_file());
+}
+
+#[cfg(unix)]
+#[test]
+fn validation_uninit_unlinks_a_linked_index_folder() {
+    use std::os::unix::fs::symlink;
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let server = ServerGuard::new(&p);
+    let target = p.0.join("target-index");
+    std::fs::create_dir(&target).unwrap();
+    Store::open_writer(&target.join(DATABASE_FILENAME)).unwrap().close().unwrap();
+    let before = index_snapshot(&target);
+    let link = p.0.join(DEFAULT_INDEX_DIR);
+    symlink(&target, &link).unwrap();
+    let result = run_output(&p.0, &server.state, &[], &["uninit", "--force"]);
+    let stdout = String::from_utf8_lossy(&result.stdout);
+    assert_eq!(result.status.code(), Some(0), "{}", String::from_utf8_lossy(&result.stderr));
+    assert!(std::fs::symlink_metadata(&link).is_err());
+    assert!(target.is_dir());
+    assert!(index_snapshot(&target) == before, "linked index target changed");
+    let unlinked = format!("Removed the link {DEFAULT_INDEX_DIR}; its target was left in place");
+    let summary = format!("Removed Ting from {}", p.0.display());
+    assert!(stdout.contains(&unlinked), "{stdout}");
+    assert!(stdout.contains(&summary), "{stdout}");
+    assert!(stdout.find(&unlinked) < stdout.find(&summary), "{stdout}");
+}
 
 #[test]
 fn validation_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_initialized_message() {

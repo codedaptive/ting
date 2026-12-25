@@ -3,7 +3,7 @@ use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
 use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, InitAnswer, PathsSync, RemoveAnswer, SeedOutcome, SyncAnswer};
 use ::server_core::protocol::{LayerState, QueuePlace};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
@@ -125,10 +125,12 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.index_in_with_progress(&root, folder, quiet, &mut |p| progress(&BuildProgress::from(p))))
     }
 
-    /// Starts the client if needed, then asks the builder to let go of `root` in `folder` and delete that index, and
-    /// waits for its answer, with no timeout (`BuilderClient::remove_index_in`). After `stop`, answers `None`.
-    fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.remove_index_in(&root.to_string_lossy(), folder))
+    fn remove_index(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+    ) -> Option<Result<RemoveAnswer, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.remove_index_answer_in(&root.to_string_lossy(), folder))
     }
 
     fn catch_up_start(&self, root: &Path, folder: Option<&str>) -> Option<Result<(), ::watch_sync::WatchSyncError>> {
