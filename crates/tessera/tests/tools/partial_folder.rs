@@ -535,7 +535,9 @@ fn handler_index_answer(case: &str) {
         answer: handle_files,
         worktree_notice: false,
     };
-    let result = tool.call_with_answer(&call, false, |project, args, mismatch| match case {
+    let result = if case == "suspects" {
+        tool_registry().get("suspects").unwrap().call(&call)
+    } else { tool.call_with_answer(&call, false, |project, args, mismatch| match case {
         "explore" => handle_explore(project, args, mismatch),
         "node" => ::tool_node::handlers::node::handle_node(project, args, mismatch),
         "blast" => ::tool_blast::handlers::blast::handle_blast(project, args, mismatch),
@@ -544,12 +546,11 @@ fn handler_index_answer(case: &str) {
         "files" => handle_files(project, args, mismatch),
         "search" => ::tool_nav::handlers::search::handle_search(project, args, mismatch),
         "impact" => handle_impact(project, args, mismatch),
-        "suspects" => ::tool_suspects::handlers::suspects::handle_suspects(project, args, mismatch),
         "status" => ::tool_status::handlers::status::handle_status(project, args, mismatch),
         "callers" => handle_callers(project, args, mismatch),
         "callees" => ::tool_nav::handlers::callees::handle_callees(project, args, mismatch),
         _ => unreachable!(),
-    }).unwrap();
+    }) }.unwrap();
     assert!(!result.is_error, "{case}: {:?}", result.content);
     assert!(result.content.iter().all(|item| item.text != PARTIAL_INDEX_SIGN), "{case}: {:?}", result.content);
     let text = &result.content[0].text;
