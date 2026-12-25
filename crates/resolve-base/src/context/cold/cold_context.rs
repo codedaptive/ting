@@ -17,6 +17,8 @@ pub struct ColdContext {
     pub(super) file_exists_cache: ShardedCache<bool>,
     pub(super) is_directory_cache: ShardedCache<bool>,
     pub(super) list_directories_cache: ShardedCache<Vec<String>>,
+    pub(super) import_sources: HashMap<String, Vec<String>>,
+    pub(super) failed_import_files: HashMap<String, Vec<String>>,
     pub(super) supertype_edges: RwLock<HashMap<String, Vec<Edge>>>,
     pub(super) unresolved_supertype_refs: RwLock<HashMap<String, Vec<(i64, String)>>>,
     pub(super) supertype_generation: AtomicU64,

@@ -38,6 +38,14 @@ impl ResolutionContext for ScopedResolutionContext<'_> {
         self.inner.get_node_by_id(id)
     }
 
+    fn files_importing(&self, file: &str) -> Vec<String> {
+        self.inner.files_importing(file)
+    }
+
+    fn files_with_failed_imports(&self, tails: &[&str]) -> Vec<String> {
+        self.inner.files_with_failed_imports(tails)
+    }
+
     fn get_all_files(&self) -> Vec<String> {
         self.files.clone()
     }

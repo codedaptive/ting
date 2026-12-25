@@ -43,6 +43,14 @@ impl<S: ContextReads> ResolutionContext for StoreContext<'_, S> {
         })
     }
 
+    fn files_importing(&self, file: &str) -> Vec<String> {
+        self.stored_files_importing(file)
+    }
+
+    fn files_with_failed_imports(&self, tails: &[&str]) -> Vec<String> {
+        self.stored_files_with_failed_imports(tails)
+    }
+
     fn get_all_files(&self) -> Vec<String> {
         self.stored_all_files()
     }

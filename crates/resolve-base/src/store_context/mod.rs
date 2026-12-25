@@ -16,6 +16,8 @@ mod store_context_disk_read_file;
 mod store_context_disk_read_lines;
 mod store_context_file_reads;
 mod store_context_files_by_stem;
+mod store_context_files_importing;
+mod store_context_files_with_failed_imports;
 mod store_context_forget_supertypes;
 mod store_context_indexed_or_on_disk;
 mod store_context_keep;

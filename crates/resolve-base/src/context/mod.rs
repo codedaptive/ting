@@ -4,6 +4,7 @@ mod file_reads;
 mod memory_context;
 mod memory_context_add_disk_file;
 mod memory_context_add_file;
+mod memory_context_add_import;
 mod memory_context_add_node;
 mod memory_context_record_supertype;
 mod memory_context_record_unresolved_supertype;
@@ -18,6 +19,8 @@ pub use memory_context::MemoryContext;
 pub use resolution_context::ResolutionContext;
 #[cfg(test)]
 mod file_lines_tests;
+#[cfg(test)]
+mod memory_context_add_import_tests;
 #[cfg(test)]
 mod memory_context_record_supertype_tests;
 #[cfg(test)]
