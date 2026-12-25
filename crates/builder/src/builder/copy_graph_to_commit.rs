@@ -4,6 +4,7 @@ use std::sync::atomic::AtomicBool;
 
 use super::bring_layer_over_parent::bring_layer_over_parent;
 use super::bring_root_to_commit::bring_root_to_commit;
+use super::graph_scope_paths::graph_scope_paths;
 use super::open_preparing_graph::open_preparing_graph;
 use super::parent_graph::parent_graph;
 use super::snapshot_graph_source::snapshot_graph_source;
@@ -33,7 +34,17 @@ pub(super) fn copy_graph_to_commit(
     snapshot_graph_source(state_dir, registry, source, preparing).map_err(store_error)?;
     let store = open_preparing_graph(state_dir, registry, target.parent.as_deref(), preparing, false).map_err(store_error)?;
     if let Some(parent) = target.parent.as_deref() {
-        bring_layer_over_parent(vcs, parent_graph(registry, parent)?, target, files, &store, tree, options, cancel)?;
+        bring_layer_over_parent(
+            vcs,
+            parent_graph(registry, parent)?,
+            target,
+            files,
+            &graph_scope_paths(vcs, dir, tree)?,
+            &store,
+            tree,
+            options,
+            cancel,
+        )?;
         return Ok(Some(store));
     }
     if bring_root_to_commit(vcs, dir, &source.commit, &target.commit, &store, tree, options, cancel)? {

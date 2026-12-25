@@ -304,6 +304,7 @@ mod scope_file_changed;
 #[cfg(test)]
 mod scope_file_changed_tests;
 mod graph_rule_files;
+mod graph_scope_paths;
 mod retire;
 #[cfg(test)]
 mod request_layer_build_tests;

@@ -36,7 +36,7 @@ pub fn catch_up_graph_copy(
     copy.begin_index_job(stamp)?;
     let mut views = MoveViews::read(copy, graph_move, moved)?;
     let held = held_edges(copy, &views.held)?;
-    if !write_moved_rows(copy, graph_move.tree, views.rows_to_write(graph_move), options, cancel)? {
+    if !write_moved_rows(copy, graph_move.tree, graph_move.in_scope, views.rows_to_write(graph_move), options, cancel)? {
         return Ok(GraphCatchUp::Stopped);
     }
     views.read_after(copy, graph_move)?;

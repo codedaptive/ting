@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use ::store::layer_file::LayerBelow;
@@ -13,4 +13,5 @@ pub struct GraphMove<'a> {
     pub blobs_now: &'a BTreeMap<String, String>,
     pub blobs_own: &'a BTreeMap<String, String>,
     pub tree: &'a Path,
+    pub in_scope: &'a BTreeSet<String>,
 }
