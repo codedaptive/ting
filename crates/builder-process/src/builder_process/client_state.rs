@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 
 use super::build_ask::BuildAsk;
@@ -18,6 +18,7 @@ pub(super) struct ClientState {
     pub(super) restart_at: Option<Instant>,
     pub(super) next_id: u64,
     pub(super) pending: HashMap<u64, Answer>,
+    pub(super) resend_once: HashSet<u64>,
     pub(super) held: HashMap<(String, Option<String>), (String, Option<String>)>,
     pub(super) building: Vec<((String, Option<String>), BuildAsk)>,
     pub(super) fresh: HashMap<(String, Option<String>), BuilderFreshness>,
@@ -35,6 +36,7 @@ impl ClientState {
             restart_at: None,
             next_id: 1,
             pending: HashMap::new(),
+            resend_once: HashSet::new(),
             held: HashMap::new(),
             building: Vec::new(),
             fresh: HashMap::new(),

@@ -1,5 +1,12 @@
+mod client_rpc_resent_once;
+mod resend_once;
+mod resend_once_give_up;
+#[cfg(test)]
+mod resend_once_give_up_tests;
 mod resend_request;
 
+pub(super) use self::client_rpc_resent_once::client_rpc_resent_once;
+use self::resend_once::ResendOnce;
 use self::resend_request::resend_request;
 use std::io::Write;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -22,6 +29,7 @@ struct Request {
     line: String,
     generation: u64,
     deadline: Option<(Instant, Duration)>,
+    once: Option<ResendOnce>,
 }
 
 pub(super) fn client_rpc_with_progress(
@@ -29,6 +37,16 @@ pub(super) fn client_rpc_with_progress(
     make: impl FnOnce(u64) -> BuilderRequest,
     timeout: Option<Duration>,
     progress: Option<&mut dyn FnMut(&BuildEvent)>,
+) -> Answered {
+    rpc(shared, make, timeout, progress, None)
+}
+
+fn rpc(
+    shared: &ClientShared,
+    make: impl FnOnce(u64) -> BuilderRequest,
+    timeout: Option<Duration>,
+    progress: Option<&mut dyn FnMut(&BuildEvent)>,
+    once: Option<ResendOnce>,
 ) -> Answered {
     let deadline = timeout.map(|limit| (Instant::now() + limit, limit));
     let state = shared.lock();
@@ -42,13 +60,17 @@ pub(super) fn client_rpc_with_progress(
     if progress.is_some() {
         state.progress.insert(id, Vec::new());
     }
+    if once.is_some() {
+        state.resend_once.insert(id);
+    }
     drop(state);
 
     let mut line = serde_json::to_string(&make(id)).unwrap_or_default();
     line.push('\n');
     send(shared, stdin, &line);
-    let request = Request { id, line, generation, deadline };
+    let request = Request { id, line, generation, deadline, once };
     let (mut state, answer) = wait_for_answer(shared, request, progress);
+    state.resend_once.remove(&id);
     state.pending.remove(&id);
     state.progress.remove(&id);
     answer
@@ -101,6 +123,11 @@ fn wait_for_answer<'a>(
             Some(Some(answer)) => return (state, answer),
             Some(None) => {}
             None => return (state, Err(not_running())),
+        }
+        let up_wait = shared.options.timings.up_wait;
+        let generation = request.generation;
+        if let Some(lost) = request.once.as_mut().and_then(|once| once.give_up(&state, generation, up_wait, Instant::now())) {
+            return (state, Err(lost));
         }
         let wait = match remaining(request.deadline) {
             Ok(wait) => wait,

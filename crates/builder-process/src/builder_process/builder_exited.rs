@@ -22,7 +22,8 @@ pub(super) fn builder_exited(
         state.restart_at = (!state.stopping && state.pending.values().any(Option::is_none)).then_some(now);
         return true;
     }
-    for answer in state.pending.values_mut().filter(|answer| answer.is_none()) {
+    let resent = &state.resend_once;
+    for (_, answer) in state.pending.iter_mut().filter(|(id, answer)| answer.is_none() && !resent.contains(*id)) {
         *answer = Some(Err(WatchSyncError::Failed("the index builder exited".into())));
     }
     schedule_restart(state, Some(now.saturating_duration_since(child.started_at)), now, timings);
