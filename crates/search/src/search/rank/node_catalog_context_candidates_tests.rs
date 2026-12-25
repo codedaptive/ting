@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use super::rank_fixture::{catalog, ids, node, nodes_of};
 
 #[test]
