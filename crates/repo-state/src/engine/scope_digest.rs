@@ -5,23 +5,38 @@ use crate::{IgnoreRole, IgnoreRuleFile, Vcs};
 use ::source_files::{hash_content, PROJECT_CONFIG_FILENAME};
 
 pub fn scope_digest(vcs: &dyn Vcs, root: &Path) -> String {
+    scope_digest_reading(vcs, root, &|name| std::fs::read(root.join(name)).ok(), None)
+}
+
+pub(crate) fn scope_digest_reading(
+    vcs: &dyn Vcs,
+    root: &Path,
+    scope_file: &dyn Fn(&str) -> Option<Vec<u8>>,
+    repository_exclude: Option<&Path>,
+) -> String {
     let mut framed = String::new();
-    frame(&mut framed, PROJECT_CONFIG_FILENAME, &root.join(PROJECT_CONFIG_FILENAME));
-    frame(&mut framed, ".gitignore", &root.join(".gitignore"));
+    frame(&mut framed, PROJECT_CONFIG_FILENAME, scope_file(PROJECT_CONFIG_FILENAME));
+    frame(&mut framed, ".gitignore", scope_file(".gitignore"));
     match vcs.ignore_rule_files(root) {
         Ok(rules) => {
-            rules.iter().for_each(|rule| frame(&mut framed, "rule", rule));
+            rules.iter().for_each(|rule| frame(&mut framed, "rule", std::fs::read(rule).ok()));
             let roles = vcs.ignore_rule_files_by_role(root).unwrap_or_default();
             let own = role_path(&roles, IgnoreRole::WorkingCopyExclude)
                 .or_else(|| role_path(&roles, IgnoreRole::RepositoryExclude))
                 .and_then(|own| std::fs::read(own).ok());
-            if let Some(common) = common_exclude(vcs, root, &roles).filter(|common| {
+            let common = common_exclude(vcs, root, &roles).or_else(|| repository_exclude.map(Path::to_path_buf));
+            if let Some(common) = common.filter(|common| {
                 !rules.iter().any(|rule| same_file(rule, common)) && std::fs::read(common).ok() != own
             }) {
-                frame(&mut framed, "common-exclude", &common);
+                frame(&mut framed, "common-exclude", std::fs::read(&common).ok());
             }
         }
-        Err(_) => framed.push_str("rules\0unknown\0"),
+        Err(_) => {
+            framed.push_str("rules\0unknown\0");
+            if let Some(exclude) = repository_exclude {
+                frame(&mut framed, "common-exclude", std::fs::read(exclude).ok());
+            }
+        }
     }
     hash_content(&framed)
 }
@@ -41,16 +56,16 @@ fn common_exclude(vcs: &dyn Vcs, root: &Path, roles: &[IgnoreRuleFile]) -> Optio
     )
 }
 
-fn frame(framed: &mut String, label: &str, path: &Path) {
-    let _ = match std::fs::read(path) {
-        Ok(bytes) => match std::str::from_utf8(&bytes) {
+fn frame(framed: &mut String, label: &str, bytes: Option<Vec<u8>>) {
+    let _ = match bytes {
+        Some(bytes) => match std::str::from_utf8(&bytes) {
             Ok(text) => write!(framed, "{label}\0{}\0{text}", text.len()),
             Err(_) => {
                 let _ = write!(framed, "{label}\0hex\0");
                 bytes.iter().try_for_each(|byte| write!(framed, "{byte:02x}"))
             }
         },
-        Err(_) => write!(framed, "{label}\0absent\0"),
+        None => write!(framed, "{label}\0absent\0"),
     };
 }
 

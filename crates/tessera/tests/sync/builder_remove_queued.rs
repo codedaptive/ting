@@ -17,7 +17,6 @@ fn zit_a_root_whose_build_waits_in_the_queue_is_not_held() {
     git(&base, &["add", "."]);
     git(&base, &["commit", "-q", "-m", "base"]);
     git(&base, &["worktree", "add", "-q", "--detach", "../cold", "HEAD"]);
-    git(&base, &["worktree", "add", "-q", "--detach", "../layer", "HEAD"]);
     let base = base.to_str().unwrap().to_owned();
     let (send, messages) = mpsc::channel();
     let mut opts = options(&tree.root.join("state"), send, Arc::new(JobLines::default()));
@@ -32,12 +31,9 @@ fn zit_a_root_whose_build_waits_in_the_queue_is_not_held() {
     });
     assert_eq!(building["result"]["kind"], "building", "{building}");
     assert_eq!(starts.recv_timeout(EVENT_HANG_GUARD).unwrap(), 0);
-    for (name, kind) in [("cold", JobKind::ColdBuild), ("layer", JobKind::Open)] {
+    for (name, kind) in [("cold", JobKind::ColdBuild)] {
         let repo = tree.root.join(name);
         let root = repo.to_str().unwrap().to_owned();
-        if kind == JobKind::Open {
-            crate::zit_register_no_wait::set_overlay(&tree.root.join("state"), &repo, &base);
-        }
         let queued = ask(BuilderRequest::Ensure {
             id: 3, project_path: root.clone(), anchor_root: None, folder: None,
         });
@@ -52,5 +48,5 @@ fn zit_a_root_whose_build_waits_in_the_queue_is_not_held() {
     }
     releases[0].send(()).unwrap();
     service.stop(EVENT_HANG_GUARD);
-    assert_eq!(service.await_teardown(EVENT_HANG_GUARD), Some(3));
+    assert_eq!(service.await_teardown(EVENT_HANG_GUARD), Some(2));
 }

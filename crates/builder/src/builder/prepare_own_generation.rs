@@ -1,0 +1,103 @@
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+
+use super::build_own_generation::build_own_generation;
+use super::end_registry_job::end_registry_job;
+use super::generation_continues::generation_continues;
+use super::own_generation_opened::OwnGenerationOpened;
+use super::own_generation_progress::own_generation_progress;
+use super::own_generation_record::own_generation_record;
+use super::own_generation_target::OwnGenerationTarget;
+use super::publish_own_generation::publish_own_generation;
+use super::service_shared::ServiceShared;
+use super::stopped_open_message::stopped_open_message;
+use ::index::IndexOptions;
+use ::repo_state::Vcs;
+use ::store::identity::OwnGenerationInputs;
+use ::store::location::own_generation_file_path;
+use ::store::registry::{GenerationRecord, GraphRecord, JobTarget, RegistryState, RegistryStore, StoreState};
+use ::store::StoreError;
+use ::watch_sync::{classify_store_error, WatchSyncError};
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn prepare_own_generation(
+    shared: &ServiceShared,
+    vcs: &dyn Vcs,
+    root: &Path,
+    folder: Option<&str>,
+    registry: &RegistryState,
+    target: &OwnGenerationTarget,
+    from_nothing: bool,
+    source: Option<&GenerationRecord>,
+    inputs: OwnGenerationInputs,
+    pins: &[(&str, &GraphRecord)],
+    options: &IndexOptions,
+    cancel: Option<&AtomicBool>,
+) -> Result<OwnGenerationOpened, WatchSyncError> {
+    let store_error = |e: StoreError| classify_store_error(&e);
+    let job_target = JobTarget::Folder { key: target.key.clone(), chain: target.nearest.clone() };
+    let job_id = shared.registry.queue_job(&job_target, &target.nearest).map_err(store_error)?;
+    let stopped = stopped_generation(shared, registry, target, from_nothing);
+    let prepared = match stopped {
+        Some(generation) => Ok(generation),
+        None => shared.registry.prepare_own_generation(&target.key, &target.nearest),
+    };
+    let opened = prepared.map_err(store_error).and_then(|generation| {
+        let index_dir = Path::new(&target.key.folder).join(&target.key.index_folder);
+        let file = own_generation_file_path(&index_dir, generation);
+        let record = own_generation_record(&target.key, generation, inputs, pins);
+        let source = source.filter(|_| stopped.is_none());
+        let mut progress = own_generation_progress(shared, generation, cancel);
+        let state_dir = shared.options.state_dir.as_path();
+        let built = build_own_generation(
+            state_dir, vcs, root, target, source, &record, &file, options, &mut progress, cancel,
+        )
+        .and_then(|synced| {
+            let Some(synced) = synced else { return Ok(None) };
+            let store = publish_own_generation(shared, vcs, root, folder, target, generation, &file)?;
+            Ok(Some(store.map_or(OwnGenerationOpened::Waiting, |store| {
+                OwnGenerationOpened::Opened(store, Some(synced))
+            })))
+        });
+        match built {
+            Ok(Some(opened)) => Ok(opened),
+            Ok(None) => Err(WatchSyncError::Failed(stopped_open_message(&root.to_string_lossy()))),
+            Err(error) => {
+                discard_generation(shared, target, generation);
+                Err(error)
+            }
+        }
+    });
+    end_registry_job(shared, job_id);
+    opened
+}
+
+fn stopped_generation(
+    shared: &ServiceShared,
+    registry: &RegistryState,
+    target: &OwnGenerationTarget,
+    from_nothing: bool,
+) -> Option<u64> {
+    let preparing: Vec<&GenerationRecord> = registry
+        .own_layers
+        .iter()
+        .filter(|layer| layer.key == target.key)
+        .flat_map(|layer| &layer.generations)
+        .filter(|generation| generation.state == StoreState::Preparing)
+        .collect();
+    let stopped = preparing
+        .iter()
+        .find(|generation| !from_nothing && generation_continues(&shared.options.state_dir, generation, target))
+        .map(|generation| generation.generation);
+    for left in preparing.iter().filter(|generation| Some(generation.generation) != stopped) {
+        discard_generation(shared, target, left.generation);
+    }
+    stopped
+}
+
+fn discard_generation(shared: &ServiceShared, target: &OwnGenerationTarget, generation: u64) {
+    let store = RegistryStore::Generation { key: target.key.clone(), generation };
+    if let Err(error) = shared.registry.discard_store(&store) {
+        shared.log(&format!("could not discard own generation {generation} of {}: {error}", target.key.folder));
+    }
+}

@@ -1,0 +1,537 @@
+// codechi:test zit
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{mpsc, Arc, Mutex};
+
+use ::builder::{BuilderRequest, BuilderService};
+use ::repo_state::GitVcs;
+use ::store::location::{database_path, graph_file_path};
+use ::store::registry::{GraphRecord, JobTarget, Registry, RegistryState, StoreState};
+use ::store::{FileReads, LayeredStore, NodeReads, OverlayBase, Store};
+use serde_json::{json, Value};
+
+use crate::builder_process_support::{wait_for, LIMIT};
+use crate::builder_service_support::{options, JobLines, EVENT_HANG_GUARD};
+use crate::support::{git, temp_tree, write, TempTree};
+
+struct Fixture {
+    _tree: TempTree,
+    state: PathBuf,
+    zone: PathBuf,
+    requests: [PathBuf; 2],
+    root_commit: String,
+    zone_commit: String,
+}
+
+impl Fixture {
+    fn new(name: &str) -> Self {
+        let tree = temp_tree(name);
+        let root = tree.root.join("root");
+        write(&root, "root.rs", "pub fn root_marker() {}\n");
+        write(&root, "sub/hidden.rs", "pub fn hidden_marker() {}\n");
+        write(&root, "skip/.gitignore", "skipped.rs\n");
+        write(&root, "skip/skipped.rs", "pub fn skipped_marker() {}\n");
+        git(&root, &["init", "-q", "-b", "main"]);
+        git(&root, &["config", "ccvcslib.trunk", "main"]);
+        git(&root, &["add", "."]);
+        git(&root, &["add", "-f", "skip/skipped.rs"]);
+        git(&root, &["commit", "-q", "-m", "root"]);
+        let root_commit = git(&root, &["rev-parse", "HEAD"]);
+        let zone = tree.root.join("zone");
+        git(&root, &["worktree", "add", "-q", "-b", "zone", zone.to_str().unwrap()]);
+        git(&root, &["config", "branch.zone.ccvcslibparent", "main"]);
+        write(&zone, "zone.rs", "pub fn zone_marker() {}\n");
+        git(&zone, &["add", "zone.rs"]);
+        git(&zone, &["commit", "-q", "-m", "zone"]);
+        let zone_commit = git(&zone, &["rev-parse", "HEAD"]);
+        let requests = [tree.root.join("request-one"), tree.root.join("request-two")];
+        for (branch, path) in ["request-one", "request-two"].into_iter().zip(&requests) {
+            git(&zone, &["worktree", "add", "-q", "-b", branch, path.to_str().unwrap(), "zone"]);
+            git(&root, &["config", &format!("branch.{branch}.ccvcslibparent"), "zone"]);
+            write(path, "request.rs", "pub fn request_marker() {}\n");
+            git(path, &["add", "request.rs"]);
+            git(path, &["commit", "-q", "-m", branch]);
+        }
+        let vcs = GitVcs::default();
+        let state = tree.root.join("state");
+        let base = Store::open_writer(&database_path(&root)).unwrap();
+        let index_options = crate::support::options(&vcs);
+        assert!(::index::index_repo(&root, &base, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
+        let (_, built) = ::index::overlay::catch_up_overlay(
+            &database_path(&zone), &|| Ok(Box::new(Store::open_reader(&database_path(&root)).unwrap())),
+            &vcs, &zone, &index_options, &mut |_| {}, None,
+        ).unwrap();
+        assert!(built.is_some_and(|result| result.success));
+        base.close().unwrap();
+        Self { _tree: tree, state, zone, requests, root_commit, zone_commit }
+    }
+
+    fn move_zone(&self) -> String {
+        write(&self.zone, "zone.rs", "pub fn zone_after_move() {}\n");
+        git(&self.zone, &["add", "zone.rs"]);
+        git(&self.zone, &["commit", "-q", "-m", "move zone"]);
+        git(&self.zone, &["rev-parse", "HEAD"])
+    }
+
+    fn move_trunk(&self) -> String {
+        let root = self.zone.with_file_name("root");
+        write(&root, "root.rs", "pub fn root_after_move() {}\n");
+        git(&root, &["add", "root.rs"]);
+        git(&root, &["commit", "-q", "-m", "move trunk"]);
+        git(&root, &["rev-parse", "HEAD"])
+    }
+}
+
+struct Driver {
+    service: BuilderService,
+    messages: mpsc::Receiver<String>,
+    jobs: Arc<JobLines>,
+    count: Arc<AtomicUsize>,
+    entered: mpsc::Receiver<usize>,
+    release: Option<mpsc::Sender<()>>,
+    next_id: u64,
+}
+
+impl Driver {
+    fn start(f: &Fixture, block_at: usize) -> Self {
+        let (send, messages) = mpsc::channel();
+        let jobs = Arc::new(JobLines::default());
+        let service = BuilderService::start(options(&f.state, send, jobs.clone())).unwrap();
+        let (enter, entered) = mpsc::channel();
+        let (release, released) = mpsc::channel();
+        let released = Mutex::new(released);
+        let count = Arc::new(AtomicUsize::new(0));
+        let calls = count.clone();
+        service.on_graph_before_publish(Arc::new(move || {
+            let n = calls.fetch_add(1, Ordering::SeqCst) + 1;
+            let _ = enter.send(n);
+            if n == block_at {
+                let _ = released.lock().unwrap().recv_timeout(EVENT_HANG_GUARD);
+            }
+        }));
+        Self { service, messages, jobs, count, entered, release: Some(release), next_id: 0 }
+    }
+
+    fn request(&mut self, op: &str, fields: Value) -> Value {
+        self.next_id += 1;
+        let mut request = json!({"id": self.next_id, "op": op});
+        request.as_object_mut().unwrap().extend(fields.as_object().unwrap().clone());
+        self.service.handle(serde_json::from_value::<BuilderRequest>(request).unwrap());
+        loop {
+            let reply: Value = serde_json::from_str(&self.messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
+            if reply["id"] == self.next_id {
+                assert_eq!(reply["ok"], true, "{reply}");
+                return reply;
+            }
+        }
+    }
+
+    fn ensure(&mut self, f: &Fixture, n: usize) {
+        let reply = self.request("ensure", json!({"projectPath": f.requests[n]}));
+        assert_eq!(reply["result"]["kind"], "building");
+    }
+
+    fn unblock(&mut self) {
+        self.release.take().unwrap().send(()).unwrap();
+    }
+}
+
+impl Drop for Driver {
+    fn drop(&mut self) {
+        self.release.take();
+        self.service.stop(LIMIT);
+    }
+}
+
+fn read(state: &Path) -> RegistryState {
+    Registry::open(state).unwrap().read().unwrap()
+}
+
+fn published(state: &RegistryState, commit: &str) -> Option<GraphRecord> {
+    state.graphs.iter().find(|graph| graph.commit == commit && graph.state == StoreState::Published).cloned()
+}
+
+fn wait_graph(state: &Path, commit: &str) -> GraphRecord {
+    let found = std::cell::RefCell::new(None);
+    assert!(wait_for(|| {
+        *found.borrow_mut() = Registry::open(state).and_then(|registry| registry.read()).ok()
+            .and_then(|registry| published(&registry, commit));
+        found.borrow().is_some()
+    }), "graph for {commit} did not publish");
+    found.into_inner().unwrap()
+}
+
+fn wait_layer(driver: &Driver, f: &Fixture, path: &Path) {
+    assert!(driver.jobs.wait_ended_ok("open", path.to_str().unwrap()), "{:?}", driver.jobs.all());
+    assert!(wait_for(|| Registry::open(&f.state).and_then(|registry| registry.read())
+        .is_ok_and(|registry| registry.jobs.is_empty())));
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_graph_file_rows_match_flat_index_for_oversize_and_symlink() {
+    let f = Fixture::new("graph-oversize-symlink");
+    let mut driver = Driver::start(&f, 0);
+    driver.ensure(&f, 0);
+    wait_layer(&driver, &f, &f.requests[0]);
+    let root = f.zone.with_file_name("root");
+    let large = std::fs::File::create(root.join("large.rs")).unwrap();
+    large.set_len(::index::MAX_SOURCE_FILE_SIZE_BYTES + 1).unwrap();
+    drop(large);
+    std::os::unix::fs::symlink("root.rs", root.join("link.rs")).unwrap();
+    git(&root, &["add", "large.rs", "link.rs"]);
+    git(&root, &["commit", "-q", "-m", "add large file and link"]);
+    let commit = git(&root, &["rev-parse", "HEAD"]);
+    let graph_record = wait_graph(&f.state, &commit);
+    let graph = Store::open_graph_reader(&f.state, graph_record.identity.as_deref().unwrap(), "main").unwrap();
+    let flat = Store::open_writer(&f._tree.root.join("flat.db")).unwrap();
+    let vcs = GitVcs::default();
+    let options = crate::support::options(&vcs);
+    assert!(::index::index_repo(&root, &flat, &options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
+    let large = flat.file_by_path("large.rs").unwrap().unwrap();
+    assert_eq!(large.size, ::index::MAX_SOURCE_FILE_SIZE_BYTES + 1);
+    assert!(large.errors.as_ref().unwrap().iter().any(|error| error.code.as_deref() == Some("size_exceeded")));
+    let mut mismatches = Vec::new();
+    for path in ["large.rs", "link.rs"] {
+        let mut expected = flat.file_by_path(path).unwrap().unwrap();
+        expected.modified_at = 0;
+        expected.indexed_at = 0;
+        let actual = graph.file_by_path(path).unwrap().map(|mut record| {
+            record.modified_at = 0;
+            record.indexed_at = 0;
+            record
+        });
+        if actual.as_ref() != Some(&expected) {
+            mismatches.push((path, expected, actual));
+        }
+    }
+    assert!(mismatches.is_empty(), "file row mismatches: {mismatches:?}");
+}
+
+#[test]
+fn zit_graph_seal_collision_discards_preparation_and_search_files() {
+    use ::store::location::{preparing_graph_file_path, search_delta_path, search_index_file_path, search_index_files, sidecar_path};
+
+    let f = Fixture::new("graph-seal-collision");
+    let mut driver = Driver::start(&f, 0);
+    let state = f.state.clone();
+    let (entered, at_seal) = mpsc::channel();
+    let (release, released) = mpsc::channel();
+    let released = Mutex::new(released);
+    let first = std::sync::atomic::AtomicBool::new(true);
+    driver.service.on_graph_before_seal(Arc::new(move |graph_id: i64, job_id: i64, identity: &str| {
+        if first.swap(false, Ordering::SeqCst) {
+            std::fs::write(graph_file_path(&state, identity), b"occupied").unwrap();
+            entered.send((graph_id, job_id, identity.to_owned())).unwrap();
+            released.lock().unwrap().recv_timeout(EVENT_HANG_GUARD).unwrap();
+        }
+    }));
+    driver.ensure(&f, 0);
+    let (graph_id, job_id, identity) = at_seal.recv_timeout(EVENT_HANG_GUARD).unwrap();
+    let newest_before = read(&f.state).branches;
+    let preparing = preparing_graph_file_path(&f.state, graph_id);
+    let search = search_index_file_path(&preparing);
+    assert!(search.is_file());
+    let mut files = vec![preparing.clone(), search.clone(), search_delta_path(&search)];
+    files.extend(search_index_files(&search).unwrap());
+    release.send(()).unwrap();
+    assert!(wait_for(|| Registry::open(&f.state).and_then(|registry| registry.read())
+        .is_ok_and(|registry| registry.jobs.iter().all(|job| job.job_id != job_id))));
+    let publishing = read(&f.state).graphs.iter().any(|graph| graph.graph_id == graph_id && graph.state == StoreState::Publishing);
+    files.extend(search_index_files(&search).unwrap());
+    let mut leftovers = Vec::new();
+    for file in files {
+        for path in [file.clone(), sidecar_path(&file, "-wal"), sidecar_path(&file, "-shm")] {
+            if path.exists() {
+                leftovers.push(path);
+            }
+        }
+    }
+    assert!(!publishing && leftovers.is_empty(), "publishing={publishing}, leftovers={leftovers:?}");
+    assert_eq!(std::fs::read(graph_file_path(&f.state, &identity)).unwrap(), b"occupied");
+    let after = read(&f.state);
+    assert!(after.graphs.iter().all(|graph| graph.graph_id != graph_id), "the lost seal's graph row is dropped");
+    assert_eq!(after.branches, newest_before);
+}
+
+#[test]
+fn zit_published_graph_carries_its_own_search_index() {
+    let f = Fixture::new("graph-search-index");
+    let mut driver = Driver::start(&f, 0);
+    driver.ensure(&f, 0);
+    wait_layer(&driver, &f, &f.requests[0]);
+    let root = wait_graph(&f.state, &f.root_commit);
+    assert!(::store::location::search_index_file_path(&root.file).is_file());
+    assert!(!root.file.with_file_name("ccting-search.db").exists());
+    assert!(!f.state.join("graphs").join("ccting-search.db").exists());
+    let graph = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap();
+    let mut reader = ::search::search::corpus::SearchReader::open(&root.file).unwrap().unwrap();
+    let matches = reader.phrase_matches(&["root".into(), "marker".into()], false).unwrap().ids;
+    let nodes = graph.nodes_by_name("root_marker").unwrap();
+    assert!(nodes.iter().any(|node| matches.contains(&node.id)), "search did not find root_marker");
+}
+
+#[test]
+fn zit_graph_search_fill_failure_still_publishes_rows_without_search() {
+    let f = Fixture::new("graph-search-fill-failure");
+    let mut driver = Driver::start(&f, 0);
+    driver.service.on_graph_search_fill(Arc::new(|store: &Store| {
+        let mut writer = ::search::search::corpus::SearchWriter::open(store.path()).unwrap();
+        writer.rebuild(&store.nodes_by_name("root_marker").unwrap()).unwrap();
+        Err("injected search fill failure".into())
+    }));
+    driver.ensure(&f, 0);
+    let graph = wait_graph(&f.state, &f.root_commit);
+    let store = Store::open_graph_reader(&f.state, graph.identity.as_deref().unwrap(), "main").unwrap();
+    assert!(store.nodes_by_name("root_marker").unwrap().iter().any(|node| node.name == "root_marker"));
+    let search = ::search::search::corpus::SearchReader::open(&graph.file).unwrap();
+    if let Some(mut reader) = search {
+        assert!(!reader.is_current(&store).unwrap(), "an unstamped search file is never read beside the graph");
+    }
+}
+
+#[test]
+fn zit_graph_is_published_once_and_reused_by_a_second_folder() {
+    let f = Fixture::new("graph-reuse");
+    let mut driver = Driver::start(&f, 0);
+    driver.ensure(&f, 0);
+    wait_layer(&driver, &f, &f.requests[0]);
+    let root = wait_graph(&f.state, &f.root_commit);
+    let identity = root.identity.as_ref().unwrap();
+    assert_eq!(root.parent, None);
+    assert_eq!(root.file, graph_file_path(&f.state, identity));
+    assert!(root.file.is_file());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&root.file).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o400, "mode {mode:o}");
+    }
+    let before = driver.count.load(Ordering::SeqCst);
+    let log_before = driver.jobs.all().len();
+    driver.ensure(&f, 1);
+    wait_layer(&driver, &f, &f.requests[1]);
+    let state = read(&f.state);
+    let again = published(&state, &f.root_commit).unwrap();
+    assert_eq!((again.graph_id, again.identity), (root.graph_id, root.identity));
+    let mut keys = HashSet::new();
+    for graph in &state.graphs {
+        assert!(keys.insert((&graph.repository, &graph.commit, &graph.parent, &graph.scope_digest)));
+    }
+    assert_eq!(driver.count.load(Ordering::SeqCst), before);
+    assert!(!driver.jobs.all()[log_before..].iter().any(|line|
+        line.contains(" job start prepare-graph ") || line.contains(" job start build-root-graph ")));
+    assert!(state.jobs.is_empty());
+}
+
+#[test]
+fn zit_layer_waits_for_an_unpublished_graph_then_finishes_without_another_call() {
+    let f = Fixture::new("graph-wait");
+    let mut driver = Driver::start(&f, 1);
+    driver.ensure(&f, 0);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 1);
+    let state = read(&f.state);
+    assert!(state.graphs.iter().any(|graph| graph.commit == f.root_commit && graph.state != StoreState::Published));
+    assert!(state.jobs.iter().any(|job| matches!(&job.target, JobTarget::Branch { commit, .. } if commit == &f.root_commit)));
+    let answer = driver.request("layerState", json!({"root": f.requests[0], "ask": false}));
+    assert_eq!(answer["result"]["state"], "queued", "{answer}");
+    assert!(!driver.jobs.ended_ok("open", f.requests[0].to_str().unwrap()));
+    driver.unblock();
+    wait_graph(&f.state, &f.root_commit);
+    wait_layer(&driver, &f, &f.requests[0]);
+    assert!(read(&f.state).jobs.is_empty());
+}
+
+#[test]
+fn zit_branch_move_publishes_beside_the_old_graph_without_folder_jobs() {
+    let f = Fixture::new("graph-branch-move");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    let old = wait_graph(&f.state, &f.zone_commit);
+    let old_id = old.identity.as_ref().unwrap().clone();
+    let before = driver.jobs.all().len();
+    let new_commit = f.move_zone();
+    let new = wait_graph(&f.state, &new_commit);
+    let new_id = new.identity.as_ref().unwrap();
+    assert_ne!(&old_id, new_id);
+    assert!(graph_file_path(&f.state, &old_id).is_file());
+    assert!(graph_file_path(&f.state, new_id).is_file());
+    assert!(wait_for(|| {
+        let state = read(&f.state);
+        published(&state, &f.zone_commit).is_some_and(|graph| graph.identity.as_deref() == Some(old_id.as_str()))
+            && state.branches.iter().any(|branch| branch.repository == new.repository && branch.branch == "zone"
+                && branch.parent == new.parent && branch.scope_digest == new.scope_digest && branch.identity == *new_id)
+            && state.jobs.is_empty()
+    }));
+    for path in &f.requests {
+        let place = driver.request("queuePlace", json!({"root": path, "ask": false}));
+        assert_eq!(place["result"]["place"], "notQueued", "{place}");
+        assert!(!driver.jobs.all()[before..].iter().any(|line| line.contains(" job start ") && line.ends_with(path.to_str().unwrap())));
+    }
+}
+
+#[test]
+fn zit_zone_graph_drops_a_path_a_nested_gitignore_added_by_the_move_excludes() {
+    let f = Fixture::new("graph-nested-gitignore-move");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    wait_graph(&f.state, &f.zone_commit);
+    let root = wait_graph(&f.state, &f.root_commit);
+    let parent = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap();
+    assert!(parent.nodes_by_file("sub/hidden.rs").unwrap().iter().any(|node| node.name == "hidden_marker"));
+    write(&f.zone, "sub/.gitignore", "hidden.rs\n");
+    git(&f.zone, &["add", "sub/.gitignore"]);
+    git(&f.zone, &["commit", "-q", "-m", "exclude hidden"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap(), "main").unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("sub/hidden.rs", "hidden_marker"));
+    assert!(has("root.rs", "root_marker"));
+    assert!(has("zone.rs", "zone_marker"));
+}
+
+#[test]
+fn zit_zone_graph_leaves_out_a_changed_path_a_nested_gitignore_at_the_parent_already_excludes() {
+    let f = Fixture::new("graph-parent-nested-gitignore");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    wait_graph(&f.state, &f.zone_commit);
+    write(&f.zone, "skip/skipped.rs", "pub fn skipped_after_move() {}\n");
+    git(&f.zone, &["add", "skip/skipped.rs"]);
+    git(&f.zone, &["commit", "-q", "-m", "change excluded file"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap(), "main").unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("skip/skipped.rs", "skipped_marker"));
+    assert!(!has("skip/skipped.rs", "skipped_after_move"));
+    assert!(has("zone.rs", "zone_marker"));
+}
+
+#[test]
+fn zit_root_graph_drops_a_path_a_nested_gitignore_added_on_trunk_excludes() {
+    let f = Fixture::new("graph-trunk-nested-gitignore");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    let root = wait_graph(&f.state, &f.root_commit);
+    let old = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap();
+    assert!(old.nodes_by_file("sub/hidden.rs").unwrap().iter().any(|node| node.name == "hidden_marker"));
+    let trunk = f.zone.with_file_name("root");
+    write(&trunk, "sub/.gitignore", "hidden.rs\n");
+    git(&trunk, &["add", "sub/.gitignore"]);
+    git(&trunk, &["commit", "-q", "-m", "exclude hidden on trunk"]);
+    let moved = git(&trunk, &["rev-parse", "HEAD"]);
+    let root = wait_graph(&f.state, &moved);
+    let graph = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("sub/hidden.rs", "hidden_marker"));
+    assert!(has("root.rs", "root_marker"));
+}
+
+#[test]
+fn zit_zone_graph_hides_a_parent_path_the_zone_deletes() {
+    let f = Fixture::new("graph-zone-deletes-parent-path");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    wait_graph(&f.state, &f.zone_commit);
+    git(&f.zone, &["rm", "-q", "root.rs"]);
+    git(&f.zone, &["commit", "-q", "-m", "delete parent path"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap(), "main").unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("root.rs", "root_marker"));
+    assert!(has("zone.rs", "zone_marker"));
+}
+
+#[test]
+fn zit_graph_whose_branch_moved_before_publication_is_kept_without_pointer() {
+    let f = Fixture::new("graph-moved-before-publication");
+    let mut driver = Driver::start(&f, 2);
+    driver.ensure(&f, 0);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 1);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 2);
+    let state = read(&f.state);
+    let preparing = state.graphs.iter().find(|graph| graph.commit == f.zone_commit).unwrap();
+    assert_eq!(preparing.state, StoreState::Publishing);
+    let identity = preparing.identity.as_ref().unwrap().clone();
+    let moved = f.move_zone();
+    assert_ne!(moved, f.zone_commit);
+    driver.unblock();
+    let graph = wait_graph(&f.state, &f.zone_commit);
+    assert_eq!(graph.identity.as_deref(), Some(identity.as_str()));
+    assert!(graph_file_path(&f.state, &identity).is_file());
+    assert!(!read(&f.state).branches.iter().any(|branch| branch.repository == graph.repository
+        && branch.branch == "zone" && branch.identity == identity));
+}
+
+#[test]
+fn zit_zone_graph_over_a_moved_trunk_leaves_out_a_changed_path_a_nested_gitignore_excludes() {
+    let f = Fixture::new("graph-moved-trunk-nested-gitignore");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    wait_graph(&f.state, &f.zone_commit);
+    let trunk = f.zone.with_file_name("root");
+    write(&trunk, "skip/skipped.rs", "pub fn skipped_on_trunk() {}\n");
+    write(&trunk, "root.rs", "pub fn root_after_move() {}\n");
+    git(&trunk, &["add", "skip/skipped.rs", "root.rs"]);
+    git(&trunk, &["commit", "-q", "-m", "move trunk"]);
+    let trunk_commit = git(&trunk, &["rev-parse", "HEAD"]);
+    git(&f.zone, &["rebase", "-q", "main"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let root = wait_graph(&f.state, &trunk_commit);
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap());
+    assert!(below.nodes_by_file("root.rs").unwrap().iter().any(|node| node.name == "root_after_move"));
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(!has("skip/skipped.rs", "skipped_marker"));
+    assert!(!has("skip/skipped.rs", "skipped_on_trunk"));
+    assert!(has("zone.rs", "zone_marker"));
+}
+
+#[test]
+fn zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph() {
+    let f = Fixture::new("graph-parent-moved");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    let old = wait_graph(&f.state, &f.zone_commit);
+    let trunk = f.move_trunk();
+    git(&f.zone, &["rebase", "-q", "main"]);
+    let moved = git(&f.zone, &["rev-parse", "HEAD"]);
+    let zone = wait_graph(&f.state, &moved);
+    let root = wait_graph(&f.state, &trunk);
+    assert_ne!(zone.identity, old.identity);
+    assert_eq!(zone.parent, root.identity);
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap(), "main").unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
+    let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
+    assert!(has("root.rs", "root_after_move") && !has("root.rs", "root_marker"));
+    assert!(has("zone.rs", "zone_marker") && !has("request.rs", "request_marker"));
+}

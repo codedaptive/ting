@@ -5,7 +5,6 @@ impl BuilderRequest {
         match self {
             BuilderRequest::Ensure { id, .. }
             | BuilderRequest::SessionStart { id, .. }
-            | BuilderRequest::SeedWorktree { id, .. }
             | BuilderRequest::CaughtUp { id, .. }
             | BuilderRequest::CheckFreshness { id, .. }
             | BuilderRequest::Sync { id, .. }

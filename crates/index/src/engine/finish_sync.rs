@@ -54,10 +54,6 @@ pub(super) fn finish_sync(
     write_finish(run, &pairs, removed, marked)
 }
 
-/// Writes `pairs` as the sync's finish: advisory for a job step, one `Store::finish_index_job_removing` that also
-/// removes `removed` when `marked`, else one `Store::record_caught_up` of the pairs not stored yet, which also clears
-/// the copied-in mark and removes nothing; with none differing it writes nothing unless the copied-in mark is set, when
-/// it clears the mark alone.
 fn write_finish(run: &SyncRun, pairs: &[(&str, String)], removed: &[&str], marked: bool) -> Result<(), StoreError> {
     if run.options.job_step {
         advisory(run, pairs);
@@ -69,19 +65,10 @@ fn write_finish(run: &SyncRun, pairs: &[(&str, String)], removed: &[&str], marke
         return Ok(());
     }
     let changed = unstored(run.store, pairs)?;
-    if changed.is_empty() && !copied_in(run.store)? {
+    if changed.is_empty() {
         return Ok(());
     }
     run.store.record_caught_up(&changed, run.indexed_at)
-}
-
-/// Whether `store`'s own copied-in mark is set. An overlay write handle whose pin no longer matches
-/// (`StoreError::StaleLayer`) reads as not marked: a seed marks only a plain store, never an overlay.
-fn copied_in(store: &Store) -> Result<bool, StoreError> {
-    match store.copied_in() {
-        Err(StoreError::StaleLayer { .. }) => Ok(false),
-        read => read,
-    }
 }
 
 /// The pairs whose stored value is not the one in the pair; an absent key differs from every value, "" included.

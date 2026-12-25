@@ -18,8 +18,7 @@ use ::repo_state::PendingChangeCounts;
 
 use crate::support::{git, temp_tree, write};
 
-/// Both tests end the process's freshness measurements, which would stop the other's measurement in flight.
-static MEASUREMENTS: Mutex<()> = Mutex::new(());
+pub(crate) static MEASUREMENTS: Mutex<()> = Mutex::new(());
 
 #[test]
 fn rit_a_reader_counts_disk_changes_without_updating_the_index_and_returns_unknown_at_the_bound() {

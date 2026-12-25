@@ -17,7 +17,6 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path;
 use ::store::Store;
 use crate::JobKind;
-use ::repo_state::git::temp_dir;
 use super::builder_test_support::default_key;
 
 #[test]
@@ -32,39 +31,6 @@ fn releasing_one_folder_leaves_the_roots_hold_in_another_folder() {
 
 mod integration {
     use super::*;
-
-    #[test]
-    fn rit_a_release_of_a_seed_source_waits_out_the_seed_job_running_on_another_root() {
-        let source = temp_dir("release-root-seed-source");
-        let source = std::fs::canonicalize(&*source).unwrap().to_string_lossy().into_owned();
-        let (shared, _) = idle_shared("release-root-seed-source");
-        let mut hold = Hold::opening(1);
-        hold.phase = HoldPhase::Held;
-
-        hold.owner = true;
-        let job = {
-            let mut state = shared.lock();
-            state.holds.insert(default_key(&source), hold);
-            state.queue.enqueue_with_also_roots(JobKind::Seed, "/seed-target", None, &[], &[source.clone()]).unwrap();
-            state.queue.lease_next().unwrap()
-        };
-        let releasing = {
-            let (shared, source) = (shared.clone(), source.clone());
-            std::thread::spawn(move || release_root(&shared, &source, None))
-        };
-        let mut state = shared.lock();
-        while !state.holds[&default_key(&source)].closed {
-            state = shared.wait(state, LIMIT);
-        }
-
-        assert!(!releasing.is_finished());
-        assert!(state.holds[&default_key(&source)].owner, "the hold keeps what it holds until the seed ends");
-        let _ = finish_job(&mut state, &job, Ok(None), None);
-        drop(state);
-        shared.notify();
-        releasing.join().unwrap();
-        assert!(shared.lock().holds.is_empty());
-    }
 
     #[test]
     fn rit_release_frees_the_writer_slot_and_the_hold_and_a_hold_after_it_works_again() {

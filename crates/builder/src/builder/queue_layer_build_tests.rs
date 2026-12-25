@@ -7,23 +7,15 @@ use super::hold::Hold;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::queue_layer_build::queue_layer_build;
-use crate::registry::{register_project, ProjectKind, RegisterOptions};
 use crate::JobKind;
 use ::repo_state::git::temp_dir;
 
 #[test]
 fn queue_layer_build_requests_one_open_unless_stopping() {
-    let base = temp_dir("layer-base");
     for (name, jobs, errors) in [("missing", 1, 0), ("waiting", 1, 0), ("stopping", 0, 1)] {
         let (shared, recorded) = idle_shared(name);
         let root = temp_dir(name);
         let key = HoldKey::of(&root, None);
-        let opts = RegisterOptions {
-            kind: Some(ProjectKind::Overlay),
-            base: Some(base.display().to_string()),
-            ..Default::default()
-        };
-        register_project(&shared.options.state_dir, &root, &opts).unwrap();
         if name == "waiting" {
             shared.lock().queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
         }
@@ -41,7 +33,6 @@ fn queue_layer_build_requests_one_open_unless_stopping() {
 
 #[test]
 fn queue_layer_build_counts_a_catch_up_or_sync_on_a_live_owned_hold() {
-    let base = temp_dir("layer-base");
     for (name, kind, owner, cancelled, failed, opens, owed) in [
         ("catch-up on an owned hold", JobKind::CatchUp, Some(true), false, false, 0, true),
         ("catch-up on an opening owned hold", JobKind::CatchUp, Some(true), false, false, 0, true),
@@ -56,12 +47,6 @@ fn queue_layer_build_counts_a_catch_up_or_sync_on_a_live_owned_hold() {
         let (shared, _recorded) = idle_shared("catch-up");
         let root = temp_dir("catch-up");
         let key = HoldKey::of(&root, None);
-        let opts = RegisterOptions {
-            kind: Some(ProjectKind::Overlay),
-            base: Some(base.display().to_string()),
-            ..Default::default()
-        };
-        register_project(&shared.options.state_dir, &root, &opts).unwrap();
         let mut state = shared.lock();
         if let Some(owner) = owner {
             let mut hold = Hold::opening(1);

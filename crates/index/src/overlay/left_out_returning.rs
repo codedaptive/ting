@@ -4,11 +4,11 @@ use super::absent_own_rows::absent_own_rows;
 use ::store::StoreError;
 
 pub(super) fn left_out_returning(
-    left_out_missing: &BTreeSet<String>,
+    left_out: &BTreeSet<String>,
     has_row: &mut dyn FnMut(&str) -> Result<bool, StoreError>,
     changed_since_parent: &mut dyn FnMut() -> Option<BTreeSet<String>>,
 ) -> Result<Vec<String>, StoreError> {
-    let mut returning = absent_own_rows(left_out_missing, &|_| false, has_row)?;
+    let mut returning = absent_own_rows(left_out, &|_| false, has_row)?;
     if returning.is_empty() {
         return Ok(returning);
     }

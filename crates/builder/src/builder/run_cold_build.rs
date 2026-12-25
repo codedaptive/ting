@@ -1,4 +1,3 @@
-
 use std::ops::ControlFlow;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
@@ -6,6 +5,8 @@ use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
 use super::build_outcome::build_outcome;
+use super::clear_layer_failure::clear_layer_failure;
+use super::hold_key::HoldKey;
 use super::job_cold_reservation::JobColdReservation;
 use super::job_start::JobStart;
 use super::panic_message::panic_message;
@@ -41,7 +42,10 @@ where
         -> Result<IndexResult, BuildFailure>,
 {
     match try_acquire_writer_lock_in(root, folder, "cold-build", REBUILD_LOCK_FILE) {
-        Ok(WriterAcquire::Acquired { .. }) => {}
+        Ok(WriterAcquire::Acquired { .. }) => clear_layer_failure(
+            shared,
+            &HoldKey { root: root.to_string_lossy().into_owned(), folder: folder.map(str::to_owned) },
+        ),
         Ok(WriterAcquire::Taken { .. }) => {
             return Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into()));
         }
@@ -56,7 +60,7 @@ where
     let cancel = shared.lock().cancellations.get(id).cloned();
     if cancel.as_ref().is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
         release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
-        return Ok(None);
+        return Err(WatchSyncError::Failed(format!("the cold build of {} was stopped before it began", root.display())));
     }
     let db_path = database_path_in(root, index_folder(folder).as_deref());
     let vcs = default_vcs();
@@ -81,9 +85,7 @@ where
             super::take_writer_in::take_writer_in(root, folder, "index")?;
             acquired = true;
         }
-        let built = match super::rebuild_old_index::rebuild_old_index(
-            shared, id, root, folder, rebuild.then_some(db_path.as_path()),
-        )? {
+        let built = match super::rebuild_own_layer::rebuild_own_layer(shared, id, root, folder)? {
             ControlFlow::Break(next) => return Ok(ControlFlow::Break(next)),
             ControlFlow::Continue(Some(result)) => Ok(result),
             ControlFlow::Continue(None) if rebuild => super::rebuild_beside::rebuild_beside(&db_path, |at| {

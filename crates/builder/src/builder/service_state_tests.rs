@@ -46,18 +46,3 @@ fn a_hold_is_live_only_for_its_own_generation_while_open_and_owned() {
     state.holds.insert(alt.clone(), Hold { owner: true, ..Hold::opening(3) });
     assert!(state.is_live(&alt, 3), "one root's holds in two folders are two holds");
 }
-
-mod integration {
-    use super::*;
-
-    #[test]
-    fn zit_a_seed_a_previous_builder_left_waiting_counts_as_building() {
-        let dir = temp_dir("service-state-left-seed");
-        {
-            let mut queue = BuilderQueue::open(&dir, Arc::new(SystemClock)).unwrap();
-            queue.enqueue_with_also_roots(JobKind::Seed, "/seeded", None, &[], &["/source".to_string()]).unwrap();
-        }
-        let state = ServiceState::new(BuilderQueue::open(&dir, Arc::new(SystemClock)).unwrap());
-        assert_eq!(state.building.iter().collect::<Vec<_>>(), [&default_key("/seeded")]);
-    }
-}

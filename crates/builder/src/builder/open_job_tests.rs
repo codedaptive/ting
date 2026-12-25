@@ -22,7 +22,7 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
     let mut hold = Hold::opening(1);
     hold.closed = true;
     shared.lock().holds.insert(default_key(&key), hold);
-    assert_eq!(open_job(&shared, &key, None, None, None), Ok(()));
+    assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()));
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
     assert!(shared.lock().holds[&default_key(&key)].store.is_none());
 }
@@ -30,28 +30,20 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
 mod integration {
     use super::*;
     use super::super::builder_test_support::repo;
-    use crate::registry::{register_project, ProjectKind, RegisterOptions};
 
     #[test]
-    fn a_gone_overlay_fails_without_recreating_its_folder_or_queueing_its_base() {
+    fn a_gone_folder_fails_without_being_made_again() {
         let (shared, _) = idle_shared("open-gone");
-        let base = indexed_repo("open-gone-base");
-        let root = repo("open-gone-overlay");
+        let root = repo("open-gone-root");
         let key = default_key(root.to_string_lossy());
-        let opts = RegisterOptions {
-            kind: Some(ProjectKind::Overlay),
-            base: Some(base.to_string_lossy().into_owned()),
-            ..Default::default()
-        };
-        register_project(&shared.options.state_dir, &root, &opts).unwrap();
         shared.lock().holds.insert(key.clone(), Hold::opening(1));
         drop(root);
 
         let message = format!("{} is gone", key.root);
-        assert_eq!(open_job(&shared, &key.root, None, None, None), Err(WatchSyncError::Failed(message.clone())));
+        assert_eq!(open_job(&shared, "open", &key.root, None, None, None), Err(WatchSyncError::Failed(message.clone())));
         assert!(!std::path::Path::new(&key.root).exists());
         let state = shared.lock();
-        assert_eq!(state.layer_failures[&key], message);
+        assert_eq!(state.holds[&key].phase, HoldPhase::Failed(message));
         assert!(state.queue.state().waiting.is_empty());
     }
 
@@ -65,7 +57,7 @@ mod integration {
         let key = root.to_string_lossy().into_owned();
         shared.lock().holds.insert(default_key(&key), Hold::opening(1));
         let before = Instant::now();
-        assert_eq!(open_job(&shared, &key, None, None, None), Ok(()), "not a failure");
+        assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()), "not a failure");
         let after = Instant::now();
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is not taken");
         let state = shared.lock();
@@ -85,7 +77,7 @@ mod integration {
         let (shared, recorded) = idle_shared("open-job");
         let key = root.to_string_lossy().into_owned();
         shared.lock().holds.insert(default_key(&key), Hold::opening(1));
-        assert_eq!(open_job(&shared, &key, None, None, None), Ok(()));
+        assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()));
         let watch = {
             let mut state = shared.lock();
             let hold = state.holds.get_mut(&default_key(&key)).unwrap();
@@ -109,7 +101,7 @@ mod integration {
         other.holds(&root, WRITER_LOCK_FILE);
         let key = root.to_string_lossy().into_owned();
         shared.lock().holds.insert(default_key(&key), Hold::opening(1));
-        assert_eq!(open_job(&shared, &key, None, None, None), Ok(()));
+        assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()));
         let state = shared.lock();
         let hold = &state.holds[&default_key(&key)];
         assert!(matches!(hold.phase, HoldPhase::Foreign { .. }), "{:?}", hold.phase);
@@ -128,7 +120,7 @@ mod integration {
             state.holds.insert(default_key(&key), Hold::opening(1));
             state.stopping = true;
         }
-        assert_eq!(open_job(&shared, &key, None, None, None), Ok(()));
+        assert_eq!(open_job(&shared, "open", &key, None, None, None), Ok(()));
         let state = shared.lock();
         let hold = &state.holds[&default_key(&key)];
         assert!(hold.owner && hold.store.is_some() && hold.watch.is_none(), "released by the stop, which owns it now");
@@ -144,7 +136,7 @@ mod integration {
         let other = rusqlite::Connection::open(database_path(&root)).unwrap();
         other.execute_batch("BEGIN IMMEDIATE").unwrap();
         let _ = take_opened_with();
-        let outcome = open_job(&shared, &key, None, None, None);
+        let outcome = open_job(&shared, "open", &key, None, None, None);
         let timeouts = take_opened_with();
         other.execute_batch("ROLLBACK").unwrap();
         assert!(matches!(outcome, Err(WatchSyncError::Failed(_))), "{outcome:?}");

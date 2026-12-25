@@ -19,7 +19,7 @@ pub(super) fn request(service: &BuilderService, messages: &mpsc::Receiver<String
 
 fn stop_and_join(service: &BuilderService) {
     service.stop(EVENT_HANG_GUARD);
-    assert_eq!(service.await_teardown(EVENT_HANG_GUARD), Some(3));
+    assert_eq!(service.await_teardown(EVENT_HANG_GUARD), Some(2));
 }
 
 #[test]

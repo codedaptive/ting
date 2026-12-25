@@ -71,10 +71,10 @@ mod integration {
     }
 
     #[test]
-    fn zit_discard_hands_lock_to_seed_queue() {
-        let root = temp_dir("discard-seed-handoff");
+    fn zit_discard_hands_its_lock_to_the_cold_build_queue() {
+        let root = temp_dir("discard-build-handoff");
         killed_build(&root);
-        let (shared, _recorded) = idle_shared("discard-seed-handoff");
+        let (shared, _recorded) = idle_shared("discard-build-handoff");
         let key = root_key(&root);
         let mut guard = discard_abandoned_root(&shared, &root, None).expect("discard succeeds");
         assert!(!guard.building.contains(&default_key(&key)));
@@ -90,9 +90,9 @@ mod integration {
         });
         assert!(attempt.recv().unwrap(), "the returned guard must keep the service locked");
         assert!(matches!(acquisition.try_recv(), Err(std::sync::mpsc::TryRecvError::Empty)));
-        super::super::queue_seed::queue_seed(&shared, &mut guard, &default_key(&key), &root).unwrap();
+        super::super::queue_cold_build::enqueue_cold_build(&mut guard, &default_key(&key), false).unwrap();
         drop(guard);
-        assert!(acquisition.recv().unwrap(), "the waiting caller must see the seed queued");
+        assert!(acquisition.recv().unwrap(), "the waiting caller must see the build queued");
         waiter.join().unwrap();
         assert!(shared.lock().building.contains(&default_key(&key)));
     }

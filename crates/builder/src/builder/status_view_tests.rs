@@ -32,37 +32,22 @@ fn status_view_matches_locked_readers() {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
 
-    use super::builder_test_support::{idle_shared, repo};
+    use super::builder_test_support::{idle_shared, layered_repo};
     use super::hold_key::HoldKey;
     use super::layer_state_of::layer_state_of;
     use super::queue_place_of::queue_place_of;
-    use crate::registry::{register_project, ProjectKind, RegisterOptions};
     use crate::{JobKind, LayerState, QueuePlace};
 
-    use ::index::{index_repo, IndexOptions, NoSearchSink};
-    use ::store::{location::database_path_in, Store};
-
-    let base = repo("view-base");
     let folder = Some("cg-alt");
-    let store = Store::open_writer(&database_path_in(&base, folder)).unwrap();
-    index_repo(&base, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
-    store.close().unwrap();
-    let opts = RegisterOptions {
-        kind: Some(ProjectKind::Overlay),
-        base: Some(base.to_string_lossy().into_owned()),
-        ..Default::default()
-    };
     let first = QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 0 };
     for (name, kind, running, layer, place) in [
-        ("open", JobKind::Open, false, LayerState::Queued, first.clone()),
+        ("open", JobKind::Open, false, LayerState::Queued, first),
         ("opening", JobKind::Open, true, LayerState::Running, QueuePlace::NotQueued),
-        ("seed", JobKind::Seed, false, LayerState::Queued, first),
         ("cold", JobKind::ColdBuild, true, LayerState::Queued, QueuePlace::Running),
         ("rebuild", JobKind::ColdBuild, false, LayerState::Queued, QueuePlace::NotQueued),
     ] {
         let (shared, _recorded) = idle_shared(&format!("view-{name}"));
-        let root = repo(&format!("view-root-{name}"));
-        register_project(&shared.options.state_dir, &root, &opts).unwrap();
+        let root = layered_repo(&format!("view-root-{name}"));
         let key = HoldKey::of(&root, folder);
         let cancelled = Arc::new(AtomicBool::new(false));
         {

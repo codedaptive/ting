@@ -14,6 +14,7 @@ fn classifies_discovered_and_missing_candidates() {
         ("hidden.rs", Some("fn old() {}"), (0, 0, 1)),
         ("same.rs", Some("fn old() {}"), (0, 0, 0)),
         ("sparse.rs", None, (0, 0, 0)),
+        ("sparse-present.rs", Some("fn dirty() {}"), (0, 0, 0)),
     ] {
         if let Some(text) = text {
             std::fs::write(root.join(path), text).unwrap();
@@ -43,7 +44,7 @@ fn classifies_discovered_and_missing_candidates() {
                 assert_eq!(tracked, path != "new.rs", "{path}");
                 p != "hidden.rs"
             },
-            &|| ["sparse.rs".into()].into(),
+            &|| ["sparse.rs".into(), "sparse-present.rs".into()].into(),
         )
         .unwrap();
         assert_eq!(

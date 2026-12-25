@@ -1,7 +1,8 @@
-//! One pending answer, shared by overlapping callers without requiring StoreError to be Clone.
-
 use std::path::PathBuf;
+use std::sync::atomic::AtomicUsize;
+use std::sync::mpsc::Receiver;
 use std::sync::{Condvar, Mutex, PoisonError};
+use std::time::Duration;
 
 use super::measurement_stop::MeasurementStop;
 use super::PendingChangeCounts;
@@ -17,8 +18,10 @@ struct Settled {
 pub(super) struct MeasurementPending {
     pub(super) stop: MeasurementStop,
     #[cfg(test)]
-    pub(super) waiters: std::sync::atomic::AtomicUsize,
-    database: PathBuf,
+    pub(super) waiters: AtomicUsize,
+    pub(super) waiting: AtomicUsize,
+    pub(super) receive: Mutex<Option<Receiver<Answer>>>,
+    pub(super) database: PathBuf,
     settled: Mutex<Option<Settled>>,
     changed: Condvar,
 }
@@ -28,7 +31,9 @@ impl MeasurementPending {
         Self {
             stop: MeasurementStop::default(),
             #[cfg(test)]
-            waiters: std::sync::atomic::AtomicUsize::new(1),
+            waiters: AtomicUsize::new(1),
+            waiting: AtomicUsize::new(1),
+            receive: Mutex::new(None),
             database,
             settled: Mutex::new(None),
             changed: Condvar::new(),
@@ -36,43 +41,58 @@ impl MeasurementPending {
     }
 
     pub(super) fn settle(&self, answer: Answer) {
-        let mut settled = self.settled.lock().unwrap_or_else(PoisonError::into_inner);
-        if settled.is_some() {
-            return;
+        {
+            let mut settled = self.settled.lock().unwrap_or_else(PoisonError::into_inner);
+            if settled.is_some() {
+                return;
+            }
+            *settled = Some(match answer {
+                Ok(counts) => Settled {
+                    original: None,
+                    repeated: Ok(counts),
+                },
+                Err(error) => Settled {
+                    repeated: Err(error.to_string()),
+                    original: Some(error),
+                },
+            });
+            self.stop.request();
+            self.changed.notify_all();
         }
-        *settled = Some(match answer {
-            Ok(counts) => Settled {
-                original: None,
-                repeated: Ok(counts),
-            },
-            Err(error) => Settled {
-                repeated: Err(error.to_string()),
-                original: Some(error),
-            },
-        });
-        self.stop.request();
-        self.changed.notify_all();
+        drop(
+            self.receive
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .take(),
+        );
     }
 
-    pub(super) fn answer(&self) -> Answer {
+    pub(super) fn settled_answer(&self) -> Option<Answer> {
         let mut settled = self.settled.lock().unwrap_or_else(PoisonError::into_inner);
-        loop {
-            if let Some(answer) = settled.as_mut() {
-                if let Some(error) = answer.original.take() {
-                    return Err(error);
-                }
-                return answer
-                    .repeated
-                    .clone()
-                    .map_err(|reason| StoreError::Unreadable {
-                        path: self.database.clone(),
-                        reason,
-                    });
-            }
-            settled = self
-                .changed
-                .wait(settled)
-                .unwrap_or_else(PoisonError::into_inner);
+        settled.as_mut().map(|answer| self.share(answer))
+    }
+
+    pub(super) fn wait_slice(&self, slice: Duration) {
+        let settled = self.settled.lock().unwrap_or_else(PoisonError::into_inner);
+        if settled.is_none() {
+            drop(
+                self.changed
+                    .wait_timeout(settled, slice)
+                    .unwrap_or_else(PoisonError::into_inner),
+            );
         }
+    }
+
+    fn share(&self, answer: &mut Settled) -> Answer {
+        if let Some(error) = answer.original.take() {
+            return Err(error);
+        }
+        answer
+            .repeated
+            .clone()
+            .map_err(|reason| StoreError::Unreadable {
+                path: self.database.clone(),
+                reason,
+            })
     }
 }

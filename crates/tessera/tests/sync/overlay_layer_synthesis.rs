@@ -33,10 +33,9 @@ fn zit_one_file_overlay_sync_refreshes_held_file_synthesis() {
     write(&worktree, "b.ts", "export const b = 2;\n");
     let (handle, result) = catch_up_overlay(
         &tree.root.join("overlay.db"),
-        Box::new(Store::open_reader(base.path()).unwrap()),
+        &|| Ok(Box::new(Store::open_reader(base.path()).unwrap())),
         &vcs,
         &worktree,
-        false,
         &opts,
         &mut |_| {},
         None,

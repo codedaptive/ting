@@ -7,7 +7,6 @@ use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
 use super::service_shared::ServiceShared;
 use ::host_lock::writer::WRITER_LOCK_FILE;
-use crate::JobKind;
 
 pub(super) fn begin_open(shared: &ServiceShared, key: &HoldKey, overlay: bool) -> Option<u64> {
     let mut state = shared.lock();
@@ -21,15 +20,6 @@ pub(super) fn begin_open(shared: &ServiceShared, key: &HoldKey, overlay: bool) -
         generation = state.next_generation;
         state.next_generation += 1;
         retired = state.holds.insert(key.clone(), Hold::opening(generation));
-    }
-    if overlay {
-        let next = state.queue.find_waiting(|job| {
-            job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
-        });
-        if next.is_none() {
-            state.layer_builds_owed.remove(key);
-        }
-        state.layer_failures.remove(key);
     }
     drop(state);
     if let Some(old) = retired {

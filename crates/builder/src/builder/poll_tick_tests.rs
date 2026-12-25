@@ -67,18 +67,9 @@ fn a_held_root_with_no_database_or_job_is_released() {
 }
 
 #[test]
-fn an_unbuilt_overlay_is_kept_only_while_its_open_is_queued() {
-    use crate::registry::{register_project, ProjectKind, RegisterOptions};
-
-    let (shared, _) = idle_shared("poll-tick-overlay");
-    let base = repo("poll-tick-base");
-    let root = repo("poll-tick-overlay-root");
-    let options = RegisterOptions {
-        base: Some(base.to_str().unwrap().into()),
-        kind: Some(ProjectKind::Overlay),
-        ..Default::default()
-    };
-    register_project(&shared.options.state_dir, &root, &options).unwrap();
+fn an_unbuilt_root_is_kept_only_while_its_open_is_queued() {
+    let (shared, _) = idle_shared("poll-tick-unbuilt");
+    let root = repo("poll-tick-unbuilt-root");
     let key = default_key(root.to_str().unwrap());
     shared.lock().holds.insert(key.clone(), Hold::opening(1));
     shared.lock().queue.enqueue(JobKind::Open, &key.root, Some("other"), &[]).unwrap();
@@ -88,6 +79,22 @@ fn an_unbuilt_overlay_is_kept_only_while_its_open_is_queued() {
     shared.lock().queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
     poll_tick(&shared, Instant::now());
     assert!(shared.lock().holds.contains_key(&key));
+}
+
+#[test]
+fn a_hold_is_kept_while_the_file_it_has_open_exists() {
+    let (shared, _) = idle_shared("poll-tick-open-file");
+    let root = repo("poll-tick-open-file-root");
+    let file = ::store::location::database_path_in(&root, Some("cg-alt"));
+    let store = std::sync::Arc::new(::store::Store::open_writer(&file).unwrap());
+    let key = default_key(root.to_str().unwrap());
+    let hold = Hold { phase: HoldPhase::Held, store: Some(store), ..Hold::opening(1) };
+    shared.lock().holds.insert(key.clone(), hold);
+    poll_tick(&shared, Instant::now());
+    assert!(shared.lock().holds.contains_key(&key));
+    ::store::location::remove_database_files(&file).unwrap();
+    poll_tick(&shared, Instant::now());
+    assert!(!shared.lock().holds.contains_key(&key));
 }
 
 mod integration {

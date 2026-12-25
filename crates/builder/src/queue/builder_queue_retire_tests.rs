@@ -19,7 +19,7 @@ fn retirement_continues_after_a_missing_joined_row() {
 #[test]
 fn finishes_a_claimed_row_once() {
     let (_dir, _clock, mut queue) = open_queue("retire");
-    let id = queue.enqueue(JobKind::Seed, "/r", None, &[]).unwrap();
+    let id = queue.enqueue(JobKind::ColdBuild, "/r", None, &[]).unwrap();
     queue.retire(&id, ObservationStatus::DoneWithConcerns).unwrap();
     assert!(queue.kit.backend().in_flight().unwrap().is_empty());
     assert_eq!(queue.kit.backend().completed(None).unwrap().len(), 1);

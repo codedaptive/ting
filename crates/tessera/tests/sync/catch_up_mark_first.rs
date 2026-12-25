@@ -2,7 +2,7 @@
 use ::index::overlay::{build_overlay, catch_up_overlay, overlay_currency_of, sync_base, OverlayCurrency, OverlayError, LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use ::index::{index_repo, NoSearchSink, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{GitVcs, Revision};
-use ::store::{location::database_path, IndexCompletion, LayeredStore, Store};
+use ::store::{location::database_path, IndexCompletion, LayeredStore, OverlayBase, Store};
 use rusqlite::OptionalExtension;
 
 use crate::support::{git, options, temp_tree, write};
@@ -10,18 +10,18 @@ use crate::support::{git, options, temp_tree, write};
 #[test]
 fn zit_catch_up_repin_writes_the_incomplete_mark_in_the_same_write() {
     let mut failed = Vec::new();
-    for (name, trigger, error) in [
-        ("cut-at-mark", "CREATE TRIGGER test_cut_mark BEFORE INSERT ON project_metadata WHEN NEW.key = 'index_incomplete' BEGIN SELECT RAISE(FAIL, 'cut at mark'); END;", "cut at mark"),
-        ("cut-at-first-row", "CREATE TRIGGER test_cut_row BEFORE INSERT ON nodes BEGIN SELECT RAISE(FAIL, 'cut at first row'); END;", "cut at first row"),
+    for (name, moved_base, trigger, error) in [
+        ("cut-at-mark", "pub fn changed() {}\n", "CREATE TRIGGER test_cut_mark BEFORE INSERT ON project_metadata WHEN NEW.key = 'index_incomplete' BEGIN SELECT RAISE(FAIL, 'cut at mark'); END;", "cut at mark"),
+        ("cut-at-first-row", "pub fn own_before() {}\n", "CREATE TRIGGER test_cut_row BEFORE DELETE ON nodes BEGIN SELECT RAISE(FAIL, 'cut at first row'); END;", "cut at first row"),
     ] {
-        if std::panic::catch_unwind(|| catch_up_cut(name, trigger, error)).is_err() {
+        if std::panic::catch_unwind(|| catch_up_cut(name, moved_base, trigger, error)).is_err() {
             failed.push(name);
         }
     }
     assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
 
-fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
+fn catch_up_cut(name: &str, moved_base: &str, trigger: &str, expected_error: &str) {
     let tree = temp_tree(name);
     let root = tree.root.join("base");
     write(&root, "file.rs", "pub fn original() {}\n");
@@ -40,13 +40,14 @@ fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
     let old_revision = base.content_revision().unwrap();
     let commit = Revision(git(&root, &["rev-parse", "HEAD"]));
     let layer = LayeredStore::create(&layer_db, Box::new(Store::open_reader(&base_db).unwrap())).unwrap();
+    write(&worktree, "file.rs", "pub fn own_before() {}\n");
     let (layer, build) = build_overlay(layer, old_revision, &vcs, &worktree, &commit, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(build.success);
     assert!(layer.own_metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().is_some());
     assert!(layer.own_metadata(LAYER_SCOPE_DIGEST_KEY).unwrap().is_some_and(|digest| !digest.is_empty()));
     drop(layer);
 
-    write(&root, "file.rs", "pub fn changed() {}\n");
+    write(&root, "file.rs", moved_base);
     git(&root, &["add", "file.rs"]);
     git(&root, &["commit", "-q", "-m", "move base"]);
     assert!(sync_base(&root, &base, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap().success);
@@ -58,11 +59,18 @@ fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
     };
     let old_pin = metadata("base_content_revision");
     let old_build = metadata(OVERLAY_BUILD_KEY);
+    let rows = || -> Vec<Vec<rusqlite::types::Value>> {
+        raw.prepare("SELECT * FROM nodes ORDER BY id").unwrap()
+            .query_map([], |row| (0..row.as_ref().column_count()).map(|i| row.get(i)).collect())
+            .unwrap().map(Result::unwrap).collect()
+    };
+    let old_rows = rows();
+    assert_eq!(raw.query_row("SELECT COUNT(*) FROM nodes WHERE name = 'own_before'", [], |row| row.get::<_, i64>(0)).unwrap(), 1);
     assert_eq!(old_pin.as_deref(), Some(old_revision.to_string().as_str()));
     assert_ne!(old_build.as_deref(), Some("1"));
     raw.execute_batch(trigger).unwrap();
 
-    let result = catch_up_overlay(&layer_db, Box::new(Store::open_reader(&base_db).unwrap()), &vcs, &worktree, false, &options(&vcs), &mut |_| {}, None);
+    let result = catch_up_overlay(&layer_db, &|| Ok(Box::new(Store::open_reader(&base_db).unwrap())), &vcs, &worktree, &options(&vcs), &mut |_| {}, None);
     let error = match result {
         Err(OverlayError::Store(error)) => error,
         Err(error) => panic!("{name}: unexpected error: {error:?}"),
@@ -77,9 +85,11 @@ fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
             "{name}"
         );
     } else {
-        assert_eq!(layer.own_metadata("base_content_revision").unwrap(), Some(base.content_revision().unwrap().to_string()), "{name}");
-        assert_eq!(layer.own_completion().unwrap(), IndexCompletion::Incomplete, "{name}");
-        assert_eq!(layer.own_metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"), "{name}");
-        assert_eq!(overlay_currency_of(&layer).unwrap(), OverlayCurrency::Marked, "{name}");
+        assert_eq!(metadata("base_content_revision"), old_pin, "{name}");
+        assert_eq!((&layer as &dyn OverlayBase).layer_stamps().unwrap()[0].1.completion, IndexCompletion::Complete, "{name}");
+        assert_eq!(metadata(OVERLAY_BUILD_KEY), old_build, "{name}");
+        assert_eq!(rows(), old_rows, "{name}");
+        assert_eq!(overlay_currency_of(&layer).unwrap(), OverlayCurrency::Stale, "{name}");
+        assert!(!layer_db.parent().unwrap().join("rebuild").exists(), "{name}");
     }
 }

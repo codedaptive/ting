@@ -5,12 +5,12 @@ use std::time::Duration;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
+use ::store::location::search_index_file_path;
 use ::store::Store;
 use ::index::build_project_index;
 use ::index::sync_project_index;
 use ::index::IndexOptions;
 use ::index::IndexPhase;
-use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
@@ -92,7 +92,7 @@ fn rit_cancellation_and_sidecar_open_warnings_reach_the_caller() {
 
     let blocked = TempDir::new("sync-entry-sync-warning");
     let db = database_path(&blocked.path);
-    std::fs::create_dir_all(search_sidecar_path(&db)).unwrap();
+    std::fs::create_dir_all(search_index_file_path(&db)).unwrap();
     std::fs::write(blocked.join("a.rs"), "pub fn a() {}\n").unwrap();
     let result = sync_project_index(
         &blocked.path,
@@ -123,7 +123,7 @@ fn rit_a_sidecar_whose_check_warns_is_dropped_before_the_sync_writes() {
     let options = IndexOptions::default();
     build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
 
-    let sidecar = rusqlite::Connection::open(search_sidecar_path(&db)).unwrap();
+    let sidecar = rusqlite::Connection::open(search_index_file_path(&db)).unwrap();
     assert_eq!(sidecar.execute("UPDATE search_meta SET store_revision = -1 WHERE id = 1", []).unwrap(), 1);
     drop(sidecar);
     let store = Store::open_reader(&db).unwrap();
@@ -133,7 +133,7 @@ fn rit_a_sidecar_whose_check_warns_is_dropped_before_the_sync_writes() {
     drop(store);
 
     std::fs::write(root.join("b.rs"), "pub fn b() {}\n").unwrap();
-    let sidecar_path = search_sidecar_path(&db);
+    let sidecar_path = search_index_file_path(&db);
     let mut sidecar_seen = Vec::new();
     let result = sync_project_index(
         &root.path,
@@ -192,7 +192,7 @@ fn rit_pinned_target_sidecar_failure_warns_at_the_supplied_database() {
         .close()
         .unwrap();
     // A folder where the sidecar file should be: SQLite cannot open it.
-    std::fs::create_dir_all(search_sidecar_path(&db)).unwrap();
+    std::fs::create_dir_all(search_index_file_path(&db)).unwrap();
     let result = sync_project_index(
         &root.path,
         &db,

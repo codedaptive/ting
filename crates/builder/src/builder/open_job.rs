@@ -1,32 +1,33 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Instant;
 
 use super::begin_open::begin_open;
 use super::early_watch::EarlyWatch;
+use super::end_job_clock::end_job_clock;
 use super::install::install;
 use super::open_catch_up_owed::open_catch_up_owed;
-use super::prior_build::prior_build;
 use super::fail_if_gone::fail_if_gone;
 use super::fail_open::fail_open;
 use super::request_layer_build::request_layer_build;
 use super::hold_key::HoldKey;
-use super::hold_phase::HoldPhase;
-use super::layer_catch_up::layer_catch_up;
 use super::open_index_writer::open_index_writer;
+use super::own_generation_job::own_generation_job;
+use super::own_generation_opened::OwnGenerationOpened;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
-use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in, try_acquire_writer_lock_in};
-use ::host_lock::writer::WriterAcquire;
+use super::take_open_writer::take_open_writer;
+use crate::folder::{index_folder, release_writer_lock_in};
 use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::shared::git::default_vcs;
 use ::store::location::database_path_in;
 use ::watch_sync::classify_store_error;
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::own_layer_folder;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn open_job(
     shared: &Arc<ServiceShared>,
+    id: &str,
     root: &str,
     folder: Option<&str>,
     cancel: Option<&AtomicBool>,
@@ -36,87 +37,82 @@ pub(super) fn open_job(
     let key = HoldKey::of(path, folder);
     let folder = key.folder.as_deref();
     let db_path = database_path_in(path, index_folder(folder).as_deref());
-    let dir = &shared.options.state_dir;
-    let layer = project_layer_of(dir, path);
-    let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
-    let overlay = layer.is_some();
-    let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
-    shared.lock().base_moving.remove(&key);
-    fail_if_gone(shared, &key, generation, overlay, root)?;
-    if let Some(over) = lineage_refusal(path) {
-        return fail_open(shared, &key, generation, overlay, over.message());
-    }
-    let waiting = || layer.as_ref().is_some_and(|layer| {
-        super::unfinished_base::unfinished_base(dir, &(layer.base.clone(), key.folder.clone())).is_some()
-    });
-    let defer = || {
-        let mut state = shared.lock();
-        if state.holds.get(&key).is_none_or(|hold| hold.generation == generation) {
-            request_layer_build(&mut state, &key).map_err(WatchSyncError::Failed)?;
-            shared.notify();
-        }
-        Ok(())
+    let layered = own_layer_folder(&default_vcs(), path);
+    let end = || end_job_clock(&mut shared.lock(), id, false);
+    let Some(generation) = begin_open(shared, &key, layered) else {
+        end();
+        return Ok(());
     };
-    if waiting() {
-        return defer();
-    }
+    fail_if_gone(shared, &key, generation, layered, root).inspect_err(|_| {
+        end();
+    })?;
     let fail = |message| {
-        if shared.lock().base_moving.contains(&key) || waiting() {
-            defer()
-        } else {
-            fail_open(shared, &key, generation, overlay, message)
-        }
+        end();
+        fail_open(shared, &key, generation, layered, message)
     };
-    if !overlay && !db_path.is_file() {
-        return fail(format!("{root} has no index"));
-    }
-    let writer = if (overlay && prior_build(shared, &key)) || is_rebuild_in_progress_in(path, folder) {
-        Ok(None)
-    } else {
-        try_acquire_writer_lock_in(path, folder, "builder", WRITER_LOCK_FILE).map(Some)
-    };
-    match writer {
-        Err(e) => return fail(format!("could not take the writer lock of {root}: {e}")),
-        Ok(None | Some(WriterAcquire::Taken { .. })) => {
-            let next_try = Instant::now() + shared.options.timing.own_retry;
-            if let Some(hold) = shared.lock().hold_mut(&key, generation) {
-                hold.phase = HoldPhase::Foreign { next_try };
-                hold.caught_up = true;
-            }
-            shared.notify();
+    if let Some(over) = lineage_refusal(path) {
+        if end() && layered {
             return Ok(());
         }
-        Ok(Some(WriterAcquire::Acquired { .. })) => {}
+        return fail_open(shared, &key, generation, layered, over.message());
     }
-    let early = EarlyWatch::start(shared, &key, generation);
-    let opened = match &layer {
-        Some(layer) => layer_catch_up(shared, path, folder, layer, false, cancel, deadline_ms),
-        None => open_index_writer(&db_path, shared.options.timing.store_busy_timeout)
-            .map(|store| (store, None))
-            .map_err(|e| classify_store_error(&e)),
-    };
-    if overlay && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
-        drop(opened);
+    if !layered && !db_path.is_file() {
+        return fail(format!("{root} has no index"));
+    }
+    match take_open_writer(shared, id, root, &key, generation, layered) {
+        Err(message) => return fail(message),
+        Ok(false) => return Ok(()),
+        Ok(true) => {}
+    }
+    let let_go = |early: EarlyWatch| {
         early.stop(shared);
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
-        return fail(format!("open of {root} stopped at its deadline; the next open resumes the layer"));
+    };
+    let early = EarlyWatch::start(shared, &key, generation);
+    let opened = if layered {
+        own_generation_job(shared, path, folder, false, cancel, deadline_ms)
+    } else {
+        open_index_writer(&db_path, shared.options.timing.store_busy_timeout)
+            .map(|store| OwnGenerationOpened::Opened(store, None))
+            .map_err(|e| classify_store_error(&e))
+    };
+    if layered && opened.is_ok() && cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
+        drop(opened);
+        let_go(early);
+        return Ok(());
     }
     let (store, owed) = match opened {
-        Ok((store, synced)) => {
+        Ok(OwnGenerationOpened::Opened(store, synced)) => {
             let owed = open_catch_up_owed(synced.as_ref(), synced.as_ref().and_then(|_| store.completion().ok()));
             (Arc::new(store), owed)
         }
+        Ok(OwnGenerationOpened::Waiting) => {
+            end();
+            let_go(early);
+            let mut state = shared.lock();
+            if state.holds.get(&key).is_none_or(|hold| hold.generation == generation) {
+                request_layer_build(&mut state, &key).map_err(WatchSyncError::Failed)?;
+                shared.notify();
+            }
+            return Ok(());
+        }
         Err(error) => {
-            early.stop(shared);
-            release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
+            let_go(early);
+            if end() && layered {
+                return Ok(());
+            }
             return fail(error.message().to_string());
         }
     };
+    if end() && layered {
+        drop(store);
+        let_go(early);
+        return Ok(());
+    }
     if let Some(over) = lineage_refusal(path) {
         drop(store);
-        early.stop(shared);
-        release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
-        return fail_open(shared, &key, generation, overlay, over.message());
+        let_go(early);
+        return fail_open(shared, &key, generation, layered, over.message());
     }
     install(shared, &key, generation, store, owed, early);
     Ok(())

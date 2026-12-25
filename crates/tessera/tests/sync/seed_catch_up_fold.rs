@@ -1,10 +1,7 @@
 // codechi:test rit
-//! A seeded worktree catches up by folding the paths that changed (the whole tree when one is a scope file) and answers as a cold build does. A left-over incomplete mark and `index_state` "indexing" end complete.
-
-use ::builder::seed::seed_from_sibling;
 use ::index::overlay::sync_base;
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY, INDEX_STATE_KEY};
-use ::repo_state::{GitVcs, Vcs};
+use ::repo_state::GitVcs;
 use ::store::location::DEFAULT_INDEX_DIR;
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use std::path::Path;
@@ -35,22 +32,15 @@ fn zit_seed_catch_up_syncs_the_uncommitted_edit_at_an_unmoved_head() {
     git(&source, &["commit", "-q", "-m", "fixture"]);
     let head = git(&source, &["rev-parse", "HEAD"]);
     let vcs = GitVcs::default();
-    let source_store = Store::open_writer(&database_path(&source)).unwrap();
-    assert!(index_repo(&source, &source_store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
-    source_store.close().unwrap();
-
     git(&source, &["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
-    seed_from_sibling(&target, &source, None, None).unwrap();
-    match_scope_files(&source, &target, &vcs);
-    write(&target, "edit.rs", "pub fn edited() {}\n");
-
     let store = Store::open_writer(&database_path(&target)).unwrap();
+    assert!(index_repo(&target, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    write(&target, "edit.rs", "pub fn edited() {}\n");
     let result = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.success, "{result:?}");
     assert_eq!(result.modified, ["edit.rs"]);
     assert!(result.added.is_empty());
     assert!(result.removed.is_empty());
-    // HEAD has not moved, so the catch-up is the whole-tree sync: it checks all four files and re-extracts the edit.
     assert_eq!(result.files_checked, 4, "files_checked={}, re-extracted={}", result.files_checked, result.extraction.files_discovered);
     assert_eq!(result.extraction.files_discovered, 1);
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
@@ -77,27 +67,10 @@ fn seeded_store(root: &Path, vcs: &GitVcs) -> Store {
     write(&source, ".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
     git(&source, &["add", "."]);
     git(&source, &["commit", "-q", "-m", "fixture"]);
-    let source_store = Store::open_writer(&database_path(&source)).unwrap();
-    assert!(index_repo(&source, &source_store, &options(vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
-    source_store.close().unwrap();
     git(&source, &["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
-    seed_from_sibling(&target, &source, None, None).unwrap();
-    match_scope_files(&source, &target, vcs);
-    Store::open_writer(&database_path(&target)).unwrap()
-}
-
-/// Gives the linked worktree `target` the source's ignore-rule contents: its own `info/exclude` sits at another path
-/// and starts absent, so without this its scope digest differs from the seeded one and the first catch-up walks the
-/// whole tree (server spec rule 11) instead of folding.
-fn match_scope_files(source: &Path, target: &Path, vcs: &GitVcs) {
-    let from = vcs.ignore_rule_files(source).unwrap();
-    let to = vcs.ignore_rule_files(target).unwrap();
-    for (from, to) in from.iter().zip(&to).filter(|(from, to)| from != to) {
-        if let Ok(bytes) = std::fs::read(from) {
-            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
-            std::fs::write(to, bytes).unwrap();
-        }
-    }
+    let store = Store::open_writer(&database_path(&target)).unwrap();
+    assert!(index_repo(&target, &store, &options(vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    store
 }
 
 fn assert_cold(root: &Path, store: &Store, vcs: &GitVcs) {
@@ -227,8 +200,6 @@ fn zit_seed_catch_up_a_reverted_edit_syncs_back_to_the_cold_answers() {
     assert_cold(&tree.root, &store, &vcs);
 }
 
-/// Each file record without `modified_at`: the seed copies the sibling's rows, and a fold does not read the files it
-/// leaves, so their stored times stay the sibling checkout's.
 fn files(store: &Store) -> Vec<(String, String, ::shared::Language, u64, u32)> {
     let mut rows: Vec<_> = store.all_files().unwrap().into_iter().map(|f| (f.path, f.content_hash, f.language, f.size, f.node_count)).collect();
     rows.sort_by(|a, b| a.0.cmp(&b.0));

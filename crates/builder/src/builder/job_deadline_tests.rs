@@ -16,9 +16,10 @@ fn every_kind_uses_its_deadline_class() {
     let other = "CCTING_CATCH_UP_DEADLINE_MS";
     for (kind, ms, setting) in [
         (ColdBuild, 91, "CCTING_COLD_BUILD_DEADLINE_MS"),
+        (BuildRootGraph, 91, "CCTING_COLD_BUILD_DEADLINE_MS"),
+        (PrepareGraph, 42, other),
         (Sync, 13, "CCTING_SYNC_DEADLINE_MS"),
         (WatchSync, 13, "CCTING_SYNC_DEADLINE_MS"),
-        (Seed, 42, other),
         (CatchUp, 42, other),
         (Recover, 42, other),
         (Open, 42, other),

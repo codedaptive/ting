@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
@@ -7,20 +7,18 @@ use super::cold_build_delay_wait::wait_cold_build_delay;
 use super::cold_build_knob_wait::cold_build_knob_wait;
 use super::cold_build_refusal::ColdBuildRefusal;
 use super::decide_cold_start::decide_cold_start;
+use super::end_job_clock::end_job_clock;
 use super::finish_build::finish_build;
 use super::hold_key::HoldKey;
-use super::nearest_source::nearest_source;
+use super::job_start::JobStart;
 use super::run_cold_build::run_cold_build;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use super::start_without_build::start_without_build;
 use crate::folder::release_writer_lock_in;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
-use ::shared::git::canonical_path;
-use ::index::build_project_index;
-use ::index::IndexOptions;
-use ::index::IndexProgress;
-use ::index::IndexResult;
+use ::shared::git::{canonical_path, default_vcs};
+use ::index::{build_project_index, IndexOptions, IndexProgress, IndexResult};
 use super::build_failure::BuildFailure;
 use ::watch_sync::WatchSyncError;
 
@@ -50,7 +48,6 @@ pub(super) fn cold_build_job(
             ),
             None => build_project_index(root, db_path, options, timeout, report, cancel).map_err(Into::into),
         },
-        &|path, folder| nearest_source(path, folder),
     )
 }
 
@@ -61,7 +58,6 @@ fn job<L, S, F>(
     lookup: L,
     sleep: S,
     compose: F,
-    find: &dyn Fn(&Path, Option<&str>) -> Option<(PathBuf, PathBuf)>,
 ) -> Result<(), WatchSyncError>
 where
     L: FnOnce(&str) -> Option<String>,
@@ -71,12 +67,11 @@ where
 {
     let path = Path::new(&key.root);
     let folder = key.folder.as_deref();
-    let (plain, explicit, fallback, rebuild) = {
+    let (plain, explicit, rebuild) = {
         let mut state = shared.lock();
         (
             state.plain_cold_builds.remove(&key),
             state.explicit_builds.remove(&key),
-            state.seed_fallbacks.remove(id),
             state.rebuild_jobs.contains(id),
         )
     };
@@ -93,9 +88,9 @@ where
             format!("the cold build was not started: {}", refusal.reason)
         })
         .map(|()| {
-            if !fallback && !rebuild {
-                let decision = decide_cold_start(&shared.options.state_dir, path, folder, find);
-                if let Some(start) = start_without_build(shared, id, &key, explicit, plain, decision)? {
+            if !rebuild {
+                let decision = decide_cold_start(&default_vcs(), path, folder);
+                if let Some(start) = start_without_build(shared, &key, decision)? {
                     return Ok(Some(start));
                 }
             }
@@ -109,20 +104,18 @@ where
                 compose,
             )
         });
+    settle_build(shared, id, key, explicit, outcome)
+}
+
+fn settle_build(
+    shared: &ServiceShared,
+    id: &str,
+    key: HoldKey,
+    explicit: bool,
+    outcome: Result<Result<Option<JobStart>, WatchSyncError>, String>,
+) -> Result<(), WatchSyncError> {
     let mut state = shared.lock();
-    if state.cancelled(id) {
-        return Ok(());
-    }
-    if state.base_moving.contains(&key) {
-        if explicit {
-            state.explicit_builds.insert(key.clone());
-        }
-        if plain {
-            state.plain_cold_builds.insert(key);
-        }
-        if fallback {
-            state.seed_fallbacks.insert(id.to_owned());
-        }
+    if end_job_clock(&mut state, id, matches!(outcome, Ok(Ok(_)))) {
         return Ok(());
     }
     let result = finish_build(&mut state, id, key, explicit, outcome);
@@ -146,5 +139,5 @@ where
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
         -> Result<IndexResult, BuildFailure>,
 {
-    job(shared, id, HoldKey { root: root.to_string(), folder: None }, lookup, sleep, compose, &|_, _| None)
+    job(shared, id, HoldKey { root: root.to_string(), folder: None }, lookup, sleep, compose)
 }

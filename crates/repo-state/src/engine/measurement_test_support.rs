@@ -2,12 +2,14 @@
 //! observed state.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::mpsc::{self, Receiver, Sender, SyncSender};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use super::measurement_pending::{Answer, MeasurementPending};
 use super::measurement_phase::MeasurementPhase;
+use super::measurement_registry::MeasurementRegistry;
 use super::measurement_stop::MeasurementStop;
 use ::store::Store;
 
@@ -32,6 +34,24 @@ pub(super) fn database_of(root: &std::path::Path) -> std::path::PathBuf {
 
 pub(super) fn database_reader(database: &std::path::Path) -> Store {
     Store::open_reader(database).unwrap()
+}
+
+pub(super) fn registered_pending(
+    registry: &MeasurementRegistry,
+    root: &str,
+    waiting: usize,
+) -> (Arc<MeasurementPending>, SyncSender<Answer>) {
+    let pending = Arc::new(MeasurementPending::new("pinned/index.db".into()));
+    let (send, receive) = mpsc::sync_channel(0);
+    *pending.receive.lock().unwrap() = Some(receive);
+    pending.waiting.store(waiting, Ordering::SeqCst);
+    registry
+        .state
+        .lock()
+        .unwrap()
+        .pending
+        .push((root.into(), pending.clone()));
+    (pending, send)
 }
 
 /// A caller clock. Its second sample reports on the receiver that

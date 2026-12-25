@@ -30,7 +30,7 @@ fn a_contended_catch_up_backs_off_one_second_doubling_to_thirty() {
 fn any_other_failure_or_kind_is_final() {
     let failed = WatchSyncError::Failed("corrupt".into());
     assert_eq!(retry_after(&job("c", JobKind::CatchUp, "/r"), &failed), None);
-    for kind in [JobKind::Sync, JobKind::WatchSync, JobKind::ColdBuild, JobKind::Seed, JobKind::Open, JobKind::Recover] {
+    for kind in [JobKind::Sync, JobKind::WatchSync, JobKind::ColdBuild, JobKind::Open, JobKind::Recover] {
         assert_eq!(retry_after(&job("j", kind, "/r"), &locked()), None, "{kind:?}");
     }
 }

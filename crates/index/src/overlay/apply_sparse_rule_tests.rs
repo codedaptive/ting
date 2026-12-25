@@ -21,10 +21,31 @@ fn apply_sparse_rule_removes_missing_held_paths_and_reports_left_out_paths_separ
         let membership = SparseMembership {
             sparseness,
             left_out: paths("outside excluded gone").into_iter().collect(),
+            sparse_leaves_out: Box::new(|_| None),
         };
         let (result, left_out) = apply_sparse_rule(changes.clone(), &gone, &membership, &|p| p == "kept");
         let expected = ChangeSet { changed: paths("kept"), removed: paths(removed), ..ChangeSet::default() };
         assert_eq!(result, expected, "{sparseness:?}");
         assert_eq!(left_out, paths(missing).into_iter().collect(), "{sparseness:?}");
+    }
+}
+
+#[test]
+fn apply_sparse_rule_checks_membership_before_disk_presence() {
+    for (case, sparseness, path, changed, left_out) in [
+        ("left out, file on disk", Sparse, "outside", vec![], vec!["outside"]),
+        ("held, on disk", Sparse, "inside", vec!["inside"], vec![]),
+        ("unknown membership, on disk", Unknown, "outside", vec!["outside"], vec![]),
+    ] {
+        let membership = SparseMembership {
+            sparseness,
+            left_out: ["outside".into()].into(),
+            sparse_leaves_out: Box::new(|_| None),
+        };
+        let changes = ChangeSet { changed: vec![path.into()], ..ChangeSet::default() };
+        let (result, excluded) = apply_sparse_rule(changes, &Default::default(), &membership, &|_| true);
+        assert_eq!(result.changed, changed, "{case}");
+        assert!(result.removed.is_empty(), "{case}");
+        assert_eq!(excluded, left_out.into_iter().map(String::from).collect(), "{case}");
     }
 }

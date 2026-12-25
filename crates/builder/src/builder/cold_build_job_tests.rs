@@ -2,21 +2,26 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
 
 use super::builder_test_support::{has_node, idle_shared, idle_shared_with, node_id, repo, search_ids, write, OtherProcess};
 use super::cold_build_job::{cold_build_job, job_with};
+use super::job_clock::JobClock;
+use super::job_deadline::job_deadline;
+use super::poll_deadlines::poll_deadlines;
+use crate::JobKind;
 use ::index::COLD_BUILD_FILES_PER_BATCH;
 use ::repo_state::git::temp_dir;
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire};
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::store::location::database_path;
+use ::store::location::search_index_file_path;
 use ::store::StoreError;
 use ::index::new_index_result;
 use ::index::ProjectIndexError;
 use ::watch_sync::WatchSyncError;
-use ::search::search::corpus::search_sidecar_path;
 use super::builder_test_support::default_key;
 use super::job_start::JobStart;
 use super::{BuildProgress, BuilderPush, BuilderToServer};
@@ -91,7 +96,7 @@ fn rit_a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
     let (shared, recorded) = idle_shared("cold-build-search");
     let key = root.to_string_lossy().into_owned();
     assert_eq!(cold_build_job(&shared, JOB, &key, None), Ok(()));
-    assert!(search_sidecar_path(&database_path(&root)).is_file());
+    assert!(search_index_file_path(&database_path(&root)).is_file());
     assert_eq!(search_ids(&root, "a").map(|ids| ids.contains(&node_id(&root, "src/a.rs", "a"))), Some(true));
     assert!(recorded.logs.all().iter().all(|line| !line.contains("search sidecar")), "{:?}", recorded.logs.all());
 }
@@ -101,7 +106,7 @@ fn rit_a_sidecar_that_cannot_open_leaves_the_build_done_and_logs_the_warning() {
     let root = repo("cold-build-search-blocked-repo");
     let (shared, recorded) = idle_shared("cold-build-search-blocked");
     // A folder where the sidecar file should be: SQLite cannot open it.
-    std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
+    std::fs::create_dir_all(search_index_file_path(&database_path(&root))).unwrap();
     let key = root.to_string_lossy().into_owned();
     shared.lock().building.insert(default_key(&key));
     assert_eq!(cold_build_job(&shared, JOB, &key, None), Ok(()));
@@ -307,6 +312,45 @@ mod integration {
     use super::*;
 
     #[test]
+    fn a_stop_stamped_during_the_build_is_void_once_the_build_commits_and_stands_when_it_does_not() {
+        let stop = "cold-build job stopped at its deadline of 50 ms (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work";
+        for (case, success, kept) in [("built", true, None), ("not built", false, Some(stop))] {
+            let root = repo(&format!("cold-build-stamp-{case}-repo"));
+            let (shared, _) = idle_shared_with(&format!("cold-build-stamp-{case}"), |options| {
+                options.timing.cold_build_deadline = Duration::from_millis(50);
+            });
+            let key = root.to_string_lossy().into_owned();
+            {
+                let mut state = shared.lock();
+                state.building.insert(default_key(&key));
+                state.cancellations.insert(JOB.into(), Arc::new(AtomicBool::new(false)));
+                state.job_clocks.insert(JOB.into(), JobClock {
+                    kind: JobKind::ColdBuild,
+                    root: key.clone(),
+                    started_ms: 0,
+                    deadline: job_deadline(JobKind::ColdBuild, &shared.options.timing),
+                    ended: false,
+                    stopped_ms: None,
+                    stop: None,
+                });
+            }
+            let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+                poll_deadlines(&shared);
+                let mut result = new_index_result(0, 0.0);
+                result.success = success;
+                Ok(result)
+            });
+            assert_eq!(built, Ok(()), "{case}");
+            let state = shared.lock();
+            assert!(state.cancelled(JOB), "{case}");
+            assert!(state.job_clocks[JOB].ended, "{case}");
+            assert_eq!(state.job_clocks[JOB].stop.as_deref(), kept, "{case}");
+            assert_eq!(state.building.contains(&default_key(&key)), !success, "{case}");
+            assert!(state.failed_builds.is_empty(), "{case}");
+        }
+    }
+
+    #[test]
     fn rit_a_build_another_process_is_running_is_contention_not_a_failed_build() {
         let root = repo("cold-build-busy-repo");
         let other = OtherProcess::start();
@@ -444,5 +488,39 @@ mod integration {
         let state = shared.lock();
         assert!(state.building.is_empty(), "the queued key stops counting as building");
         assert!(state.failed_builds.is_empty(), "a refusal is not a failed build");
+    }
+
+    #[test]
+    fn a_cold_build_clears_the_recorded_layer_failure_only_when_it_takes_rebuild_pid() {
+        for (case, refused, held_elsewhere, kept) in [
+            ("refused", true, false, true),
+            ("rebuild-pid-held", false, true, true),
+            ("built", false, false, false),
+        ] {
+            let root = repo(&format!("cold-build-failure-{case}-repo"));
+            let name = format!("cold-build-failure-{case}");
+            let (shared, _) = if refused {
+                idle_shared_with(&name, |options| {
+                    options.home = Some(root.to_path_buf());
+                    options.env = Arc::new(|_: &str| None);
+                })
+            } else {
+                idle_shared(&name)
+            };
+            let other = held_elsewhere.then(OtherProcess::start);
+            if let Some(other) = &other {
+                other.holds(&root, REBUILD_LOCK_FILE);
+            }
+            let key = root.to_string_lossy().into_owned();
+            shared.lock().layer_failures.insert(default_key(&key), "stopped".into());
+            let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+                let mut result = new_index_result(0, 0.0);
+                result.success = true;
+                Ok(result)
+            });
+            assert_eq!(built.is_ok(), !kept, "{case}");
+            let failure = shared.lock().layer_failures.get(&default_key(&key)).cloned();
+            assert_eq!(failure.as_deref(), kept.then_some("stopped"), "{case}");
+        }
     }
 }

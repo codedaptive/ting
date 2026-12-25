@@ -7,7 +7,6 @@ fn kinds_are_written_by_the_forks_names() {
         JobKind::Sync,
         JobKind::CatchUp,
         JobKind::WatchSync,
-        JobKind::Seed,
         JobKind::ColdBuild,
         JobKind::Recover,
         JobKind::Open,
@@ -19,7 +18,7 @@ fn kinds_are_written_by_the_forks_names() {
     .collect();
     assert_eq!(
         names,
-        ["\"sync\"", "\"catch-up\"", "\"watch-sync\"", "\"seed\"", "\"cold-build\"", "\"recover\"", "\"open\"", "\"teardown\"",
+        ["\"sync\"", "\"catch-up\"", "\"watch-sync\"", "\"cold-build\"", "\"recover\"", "\"open\"", "\"teardown\"",
          "\"housekeeping\""]
     );
     assert_eq!(serde_json::from_str::<JobKind>("\"catch-up\"").unwrap(), JobKind::CatchUp);

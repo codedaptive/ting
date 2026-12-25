@@ -17,7 +17,6 @@ mod integration {
         let rec = unpin_project(&tree, &tree).unwrap().unwrap();
         assert_eq!(rec.flags, 6);
         assert_eq!(rec.common_dir.as_deref(), Some("/repo.git"));
-        assert_eq!(rec.seed_nonce.as_deref(), Some("seed-a"));
         assert_eq!(rec.registered_at, "2001-02-03T04:05:06Z");
         assert_eq!(fs::read(record_path(&tree, &root_string(&tree))).unwrap(), bytes);
     }

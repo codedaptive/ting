@@ -9,7 +9,7 @@ impl BuilderQueue {
             runners: self.runners.clone(),
             pending: self.pending_classification(),
             asked: self.asked.clone(),
-            bases: self.bases.clone(),
+            graph_needs: self.graph_needs.clone(),
             queued_at: self.queued_at.clone(),
         }
     }
@@ -22,8 +22,8 @@ fn light_job(job: &QueuedJob) -> QueuedJob {
         root: job.root.clone(),
         folder: job.folder.clone(),
         paths: Vec::new(),
-        also_roots: Vec::new(),
         attempt: job.attempt,
         not_before_ms: job.not_before_ms,
+        graph: job.graph.clone(),
     }
 }

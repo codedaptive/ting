@@ -2,13 +2,13 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use ::builder::seed::{is_finished_index, seed_from_sibling};
+use ::builder::seed::is_finished_index;
 use ::index::{index_repo, sync_repo, IndexOptions, IndexPhase};
 use ::search::search::corpus::{SearchReader, SearchWriter};
 use ::shared::{Language, Node, NodeKind};
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch, StoreError};
 
-use crate::support::{git, temp_tree, write};
+use crate::support::{temp_tree, write};
 
 #[test]
 fn zit_cold_build_fills_search_counts_before_stamping_sidecar() {
@@ -100,34 +100,3 @@ fn zit_resumed_sync_fills_counts_of_cut_short_build() {
     assert!(SearchReader::open(&db).unwrap().unwrap().is_current(&store).unwrap());
 }
 
-#[test]
-fn zit_seed_fills_pending_sibling_counts_and_restamps_sidecar() {
-    let tree = temp_tree("search-counts-seed");
-    let source = tree.root.join("source");
-    let target = tree.root.join("target");
-    write(&source, "file.rs", "pub fn fixture() {}\n");
-    git(&source, &["init", "-q"]);
-    git(&source, &["add", "."]);
-    git(&source, &["commit", "-q", "-m", "fixture"]);
-    git(&source, &["worktree", "add", "-q", "--detach", "../target"]);
-    let db = database_path(&source);
-    let (store, node) = pending_store(&db);
-    let mut search = SearchWriter::open(&db).unwrap();
-    search.rebuild(&[node]).unwrap();
-    search.stamp_content_revision(store.content_revision().unwrap()).unwrap();
-    drop(search);
-    assert!(matches!(store.search_totals(&[]), Err(StoreError::Unreadable { .. })));
-    assert!(SearchReader::open(&db).unwrap().unwrap().is_current(&store).unwrap());
-    store.close().unwrap();
-    assert!(is_finished_index(&source, None));
-
-    seed_from_sibling(&target, &source, None, None).unwrap();
-    let target_db = database_path(&target);
-    let seeded = Store::open_reader(&target_db).unwrap();
-    let totals = seeded.search_totals(&[]);
-    assert!(totals.is_ok(), "seed has unreadable search counts: {totals:?}");
-    let totals = totals.unwrap();
-    assert_eq!(totals.documents, 1);
-    assert!(totals.tokens > 0);
-    assert!(SearchReader::open(&target_db).unwrap().unwrap().is_current(&seeded).unwrap());
-}

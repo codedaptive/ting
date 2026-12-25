@@ -13,7 +13,6 @@ fn register_root_returns_only_the_canonical_root() {
                 common_dir: None,
                 flags: 0,
                 registered_at: String::new(),
-                seed_nonce: None,
             },
             "{path:?}"
         );

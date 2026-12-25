@@ -19,10 +19,10 @@ pub(super) fn count_candidate_changes(
     let left_out = LazyCell::new(left_out);
     let mut counts = PendingChangeCounts::default();
     for path in candidates {
-        let record = records.get(path.as_str()).copied();
-        if root.join(&path).symlink_metadata().is_err() && left_out.contains(&path) {
+        if left_out.contains(&path) {
             continue;
         }
+        let record = records.get(path.as_str()).copied();
         counts.include(classify_discovered_path(
             root,
             &path,

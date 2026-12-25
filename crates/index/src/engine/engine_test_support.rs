@@ -7,34 +7,24 @@ use std::path::Path;
 #[cfg(test)]
 use std::time::{Duration, UNIX_EPOCH};
 
-#[cfg(test)]
 use ::shared::Edge;
-#[cfg(test)]
 use ::shared::EdgeKind;
 #[cfg(test)]
 use ::shared::FileRecord;
-#[cfg(test)]
 use ::shared::Language;
-#[cfg(test)]
 use ::shared::Node;
-#[cfg(test)]
 use ::shared::NodeKind;
 use ::store::Store;
-#[cfg(test)]
 use ::store::StoreBatch;
 use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 use crate::index_repo;
-#[cfg(test)]
 use crate::new_index_result;
 use crate::IndexOptions;
 use crate::NoSearchSink;
-#[cfg(test)]
 use crate::SyncResult;
 
-/// A Rust function node `name` in `file` at `line`, its id `id`.
-#[cfg(test)]
-pub(super) fn node(id: &str, file: &str, name: &str, line: u32) -> Node {
+pub fn node(id: &str, file: &str, name: &str, line: u32) -> Node {
     Node {
         id: id.into(),
         kind: NodeKind::Function,
@@ -60,10 +50,7 @@ pub(super) fn node(id: &str, file: &str, name: &str, line: u32) -> Node {
     }
 }
 
-/// A `calls` edge from `source` to `target` at line 1, stamped with `ref_name` when given, as resolution stamps
-/// the edges it makes.
-#[cfg(test)]
-pub(super) fn call(source: &str, target: &str, ref_name: Option<&str>) -> Edge {
+pub fn call(source: &str, target: &str, ref_name: Option<&str>) -> Edge {
     let metadata = ref_name.map(|name| {
         let mut map = serde_json::Map::new();
         map.insert("refName".into(), name.into());
@@ -81,10 +68,7 @@ pub(super) fn call(source: &str, target: &str, ref_name: Option<&str>) -> Edge {
     }
 }
 
-/// A fresh store in a temp folder holding exactly `nodes` and `edges` (no file records), finished as one job (write
-/// count 1, `IndexCompletion::Complete`), so a named-path sync of it stays partial as on a built index.
-#[cfg(test)]
-pub(super) fn hand_store(name: &str, nodes: &[Node], edges: &[Edge]) -> (TestDir, Store) {
+pub fn hand_store(name: &str, nodes: &[Node], edges: &[Edge]) -> (TestDir, Store) {
     let dir = temp_dir(name);
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     store.write_batch(&StoreBatch { nodes, edges, ..StoreBatch::default() }).unwrap();
@@ -153,8 +137,7 @@ pub fn built(name: &str, files: &[(&str, &str)]) -> (TestDir, Store) {
     (dir.subdir("project"), store)
 }
 
-#[cfg(test)]
-pub(crate) fn empty_sync_result(files: usize) -> SyncResult {
+pub fn empty_sync_result(files: usize) -> SyncResult {
     SyncResult {
         success: false,
         cancelled: false,
@@ -184,4 +167,27 @@ pub fn snapshot(store: &Store) -> Vec<String> {
     }
     rows.sort();
     rows
+}
+
+#[cfg(feature = "test-support")]
+pub fn remove_for_test(
+    root: &Path,
+    store: &Store,
+    paths: Vec<String>,
+    rewritten: &std::collections::HashSet<String>,
+    cancel: Option<&std::sync::atomic::AtomicBool>,
+) -> SyncResult {
+    let options = IndexOptions::default();
+    let run = super::sync_run::SyncRun {
+        root,
+        store,
+        options: &options,
+        indexed_at: 5,
+        cancel,
+        started: std::time::Instant::now(),
+    };
+    let edits = super::edit_scope::EditScope::new(store, rewritten).unwrap();
+    let mut result = empty_sync_result(0);
+    super::remove_files::remove_files(&run, paths, &edits, &mut result, &mut false).unwrap();
+    result
 }

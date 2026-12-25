@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use super::split_layers::split_layers;
 use super::{read_folder_lineage, FolderLineage, RequiredChain, RequiredStep};
 use crate::{Layer, Revision, Vcs, VcsError};
 
@@ -8,12 +9,11 @@ pub fn choose_required_chain(
     dir: &Path,
     recorded: Option<&RequiredChain>,
 ) -> Result<RequiredChain, VcsError> {
-    let layers = match read_folder_lineage(vcs, dir)? {
-        FolderLineage::Flat => return Ok(RequiredChain::Flat),
-        FolderLineage::Unborn => return Ok(RequiredChain::OwnLayer),
-        FolderLineage::Layers(layers) => layers,
-    };
-    let [lower @ .., parent, own] = layers.as_slice() else {
+    let lineage = read_folder_lineage(vcs, dir)?;
+    if lineage == FolderLineage::Flat {
+        return Ok(RequiredChain::Flat);
+    }
+    let Some((lower, parent, own)) = split_layers(&lineage) else {
         return Ok(RequiredChain::OwnLayer);
     };
     let steps = match recorded {

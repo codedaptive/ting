@@ -6,7 +6,7 @@ use crate::engine::{
 };
 use ::store::{Store, StoreError};
 
-pub(super) fn return_to_base(
+pub fn return_to_base(
     handle: &Store,
     paths: &[String],
     stamp: i64,

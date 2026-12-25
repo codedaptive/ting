@@ -41,7 +41,8 @@ fn release_vanished_roots_rows() {
         }
         let key = default_key(root.to_string_lossy());
         let calls = RefCell::new(Vec::new());
-        let returned = release_vanished_roots(std::slice::from_ref(&key), &|r| calls.borrow_mut().push(r.clone()));
+        let held = [(key.clone(), database_path(&root))];
+        let returned = release_vanished_roots(&held, &|r| calls.borrow_mut().push(r.clone()));
         let want = if row.released { vec![key.clone()] } else { vec![] };
         assert_eq!(returned, want, "{}: returned", row.name);
         assert_eq!(*calls.borrow(), want, "{}: released", row.name);

@@ -17,7 +17,7 @@ pub fn read_layer_currency_in(
     };
     let base = open_layer_base(state_dir, Path::new(&layer.base), folder)?;
     let claim = match base_claim(base.as_ref()) {
-        Err(OverlayError::Store(StoreError::StaleLayer { .. })) | Err(OverlayError::BaseMoving) => {
+        Err(OverlayError::Store(StoreError::StaleLayer { .. })) => {
             return Ok(Some(OverlayCurrency::Stale));
         }
         Err(OverlayError::Store(error)) => return Err(error),

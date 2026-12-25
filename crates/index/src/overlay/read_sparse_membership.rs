@@ -4,16 +4,23 @@ use std::path::Path;
 use super::folder_is_sparse::folder_is_sparse;
 use super::folder_sparseness::FolderSparseness;
 use super::sparse_membership::SparseMembership;
-use ::repo_state::{left_out_paths, Vcs};
+use ::repo_state::{left_out_paths, root_prefix, Vcs};
 
-pub(super) fn read_sparse_membership(vcs: &dyn Vcs, folder: &Path) -> SparseMembership {
-    let sparseness = folder_is_sparse(vcs, folder);
-    let left_out = match sparseness {
-        FolderSparseness::Sparse => left_out_paths(vcs, folder),
-        FolderSparseness::Whole | FolderSparseness::Unknown => HashSet::new(),
+pub(super) fn read_sparse_membership<'a>(vcs: &'a dyn Vcs, folder: &Path) -> SparseMembership<'a> {
+    let mut sparseness = folder_is_sparse(vcs, folder);
+    let (left_out, root) = match sparseness {
+        FolderSparseness::Sparse => (left_out_paths(vcs, folder), root_prefix(vcs, folder)),
+        FolderSparseness::Whole | FolderSparseness::Unknown => (HashSet::new(), None),
     };
     if sparseness == FolderSparseness::Sparse && left_out.is_empty() {
-        return SparseMembership { sparseness: FolderSparseness::Unknown, left_out };
+        sparseness = FolderSparseness::Unknown;
     }
-    SparseMembership { sparseness, left_out }
+    SparseMembership {
+        sparseness,
+        left_out,
+        sparse_leaves_out: Box::new(move |path| {
+            let (top, prefix) = root.as_ref()?;
+            vcs.sparse_leaves_out(top, &format!("{prefix}{path}")).ok()
+        }),
+    }
 }

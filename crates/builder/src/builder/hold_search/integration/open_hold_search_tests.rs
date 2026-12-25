@@ -2,8 +2,8 @@
 use super::super::super::builder_test_support::{indexed_repo, node_id, repo, search_ids};
 use ::index::project_index::open_hold_search;
 use ::store::location::database_path;
+use ::store::location::search_index_file_path;
 use ::store::Store;
-use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
@@ -15,7 +15,7 @@ fn rit_a_root_with_no_sidecar_gets_one_rebuilt_from_its_index() {
     let (writer, warning) = open_hold_search(&store, &db);
     assert!(writer.is_some());
     assert_eq!(warning, None);
-    assert!(search_sidecar_path(&db).is_file());
+    assert!(search_index_file_path(&db).is_file());
     assert!(search_ids(&root, "a").unwrap().contains(&node_id(&root, "src/a.rs", "a")));
 }
 
@@ -67,7 +67,7 @@ fn rit_a_sidecar_that_cannot_open_is_a_sidecar_failure_never_silent() {
     let root = indexed_repo("open-hold-search-blocked");
     let db = database_path(&root);
     // A folder where the sidecar file should be: SQLite cannot open it.
-    std::fs::create_dir_all(search_sidecar_path(&db)).unwrap();
+    std::fs::create_dir_all(search_index_file_path(&db)).unwrap();
     let store = Store::open_writer(&db).unwrap();
     // `SearchWriter::open` keeps no connection and creates nothing, but looks at an existing sidecar read-only: if that
     // refuses the folder, the warning; else the writer meets the folder at its first write, which opens the sidecar.
@@ -78,5 +78,5 @@ fn rit_a_sidecar_that_cannot_open_is_a_sidecar_failure_never_silent() {
         (None, None) => panic!("no writer and no warning"),
     };
     assert!(failure.starts_with("search sidecar:"), "{failure}");
-    assert!(search_sidecar_path(&db).is_dir(), "nothing written in the folder's place");
+    assert!(search_index_file_path(&db).is_dir(), "nothing written in the folder's place");
 }

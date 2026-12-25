@@ -30,7 +30,7 @@ read -r line"#
 fn zit_catch_up_layer_answers_the_builders_outcome_or_failure() {
     let not_outcome =
         || Err(WatchSyncError::Failed("the index builder's catch-up reply is not a catch-up outcome".into()));
-    let rows: [(&str, Result<CatchUpOutcome, WatchSyncError>); 5] = [
+    let rows: [(&str, Result<CatchUpOutcome, WatchSyncError>); 4] = [
         (r#"{"id":1,"ok":true,"result":{"kind":"caughtUp"}}"#, Ok(CatchUpOutcome::CaughtUp)),
         (r#"{"id":1,"ok":true,"result":{"kind":"timedOut"}}"#, Ok(CatchUpOutcome::TimedOut)),
         (
@@ -38,7 +38,6 @@ fn zit_catch_up_layer_answers_the_builders_outcome_or_failure() {
             Err(WatchSyncError::NotHeld("/x/r is not held".into())),
         ),
         (r#"{"id":1,"ok":true}"#, not_outcome()),
-        (r#"{"id":1,"ok":true,"result":{"kind":"seeded","root":"/x/r"}}"#, not_outcome()),
     ];
     for (answer, expected) in rows {
         assert_eq!(answering(answer).catch_up_layer("/x/r", Duration::from_millis(50)), expected, "{answer}");

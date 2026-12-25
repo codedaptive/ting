@@ -8,7 +8,7 @@ use queuekit::{PersistenceKitBackend, QueueKit};
 
 use super::builder_lease::BuilderLease;
 
-use super::{QueueClock, QueuedJob, Runner};
+use super::{GraphKey, QueueClock, QueuedJob, Runner};
 
 pub struct BuilderQueue {
     pub(super) kit: QueueKit<PersistenceKitBackend>,
@@ -16,11 +16,12 @@ pub struct BuilderQueue {
     pub(super) orphans: Vec<Fault>,
     pub(super) path: PathBuf,
     pub(super) clock: Arc<dyn QueueClock>,
-    pub(super) bases: HashMap<String, String>,
     pub(super) repos: HashMap<String, String>,
     pub(super) runners: HashMap<String, Runner>,
     pub(super) layer_jobs: usize,
     pub(super) joined: HashMap<String, Vec<String>>,
+    pub(super) joined_branches: HashMap<String, Vec<String>>,
+    pub(super) graph_needs: HashMap<String, GraphKey>,
     pub(super) absorbed_by: HashMap<String, String>,
     pub(super) waiting: Vec<QueuedJob>,
     pub(super) running: Vec<QueuedJob>,

@@ -1,7 +1,4 @@
 // codechi:test rit
-//! Worktree awareness against real git: the listing with HEADs, common dirs, a borrowed index, a nested clone, and
-//! the nearest indexed sibling by real commit distance.
-
 use std::{fmt::Debug, fs, path::{Path, PathBuf}, sync::Mutex, time::{Duration, Instant}};
 
 use ::repo_state::detect_worktree_index_mismatch;
@@ -9,12 +6,9 @@ use ::repo_state::git_common_dir;
 use ::repo_state::git_worktree_root;
 use ::repo_state::list_git_worktrees;
 use ::repo_state::nested_repository_below;
-use ::repo_state::pick_nearest_indexed_sibling;
 use ::repo_state::ChangedPath;
-use ::repo_state::GitCommitDistance;
 use ::repo_state::GitVcs;
 use ::repo_state::Revision;
-use ::repo_state::SiblingIndex;
 use ::repo_state::SiblingWorkingCopy;
 use ::repo_state::Vcs;
 use ::repo_state::VcsError;
@@ -23,7 +17,7 @@ use ::repo_state::WorkingCopyFiles;
 use crate::support::{git, temp_tree, write};
 
 #[test]
-fn lists_worktrees_and_picks_the_nearest_indexed_sibling() {
+fn lists_worktrees_with_heads_and_common_dirs() {
     let tree = temp_tree("worktree-real");
     let main = tree.root.join("main");
     fs::create_dir_all(&main).unwrap();
@@ -38,19 +32,10 @@ fn lists_worktrees_and_picks_the_nearest_indexed_sibling() {
     git(&main, &["worktree", "add", "-q", "--detach", "../new", "HEAD"]);
     let entries = list_git_worktrees(&GitVcs::default(), &main).unwrap();
     let paths: Vec<_> = entries.iter().map(|e| e.path.clone()).collect();
-    // git lists the main checkout first, then the linked worktrees in its own order (by name).
     assert_eq!(paths, [main.clone(), tree.root.join("far"), tree.root.join("near"), tree.root.join("new")]);
     assert!(entries.iter().all(|e| e.head.as_ref().is_some_and(|h| h.len() == 40)));
     assert_eq!(git_common_dir(&GitVcs::default(), &tree.root.join("new")), Some(main.join(".git")));
     assert_eq!(git_worktree_root(&GitVcs::default(), &tree.root.join("near")), Some(tree.root.join("near")));
-
-    let siblings: Vec<SiblingIndex> = entries
-        .iter()
-        .map(|e| SiblingIndex { worktree: e.path.clone(), commit: e.head.clone(), indexed: e.path != main })
-        .collect();
-    let distance = GitCommitDistance { vcs: &GitVcs::default(), dir: main.clone() };
-    let picked = pick_nearest_indexed_sibling(&tree.root.join("new"), &siblings, &distance);
-    assert_eq!(picked, Some(tree.root.join("near")), "main is nearer still but has no index");
 }
 
 #[test]

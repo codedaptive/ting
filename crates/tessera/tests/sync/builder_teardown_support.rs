@@ -6,8 +6,6 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use ::builder::registry::{register_project, RegisterOptions, RegisteredProject};
-use ::builder::seed::stamp_seed_nonce;
-use ::store::{location::database_path, Store};
 use crate::support::{git, temp_tree, write, TempTree};
 
 pub fn guarded(body: impl FnOnce() + Send + 'static) {
@@ -45,20 +43,15 @@ impl Fixture {
         Self { tree, state, main, root, common }
     }
 
-    pub fn register(&self, seeded: bool, nonce: Option<String>) -> RegisteredProject {
+    pub fn register(&self) -> RegisteredProject {
         register_project(&self.state, &self.root, &RegisterOptions {
-            seeded,
-            seed_nonce: nonce,
             common_dir: Some(self.common.to_string_lossy().into_owned()),
             ..Default::default()
         }).unwrap()
     }
 
-    pub fn index(&self) -> String {
-        let db = database_path(&self.root);
-        let store = Store::open_writer(&db).unwrap();
-        store.close().unwrap();
-        stamp_seed_nonce(&db).unwrap()
+    pub fn index(&self) {
+        crate::builder_process_support::index(&self.root);
     }
 
     pub fn prune(&self) {

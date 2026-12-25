@@ -1,25 +1,21 @@
 // codechi:test rit
-//! Tests of `register_project` and `register_project_over`, layer records, replaced index removal,
-//! `unregister_project`, and `copy_in_applies` on real registry files (zone integration tests).
 
 use ::builder::registry::{
-    copy_in_applies, layer_path, project_layer_of, record_path, register_project,
+    layer_path, project_layer_of, record_path, register_project,
     unregister_project, ProjectKind, RegisterOptions,
 };
 use repo_state::git::temp_dir;
 use std::path::Path;
 
-fn seeded_options() -> RegisterOptions {
+fn first_options() -> RegisterOptions {
     RegisterOptions {
-        seeded: true,
         common_dir: Some("/common/first".into()),
-        seed_nonce: Some("first-nonce".into()),
         ..RegisterOptions::default()
     }
 }
 
 fn first_registration(state: &Path, root: &Path) -> ::builder::registry::RegisteredProject {
-    register_project(state, root, &seeded_options()).unwrap()
+    register_project(state, root, &first_options()).unwrap()
 }
 
 #[test]
@@ -32,9 +28,8 @@ fn zit_s124_first_registration_writes_the_record() {
     )
     .unwrap();
     assert_eq!(stored["root"], root.to_str().unwrap());
-    assert_eq!(stored["flags"], 2);
+    assert_eq!(stored["flags"], 0);
     assert_eq!(stored["commonDir"], "/common/first");
-    assert_eq!(stored["seedNonce"], "first-nonce");
     assert_eq!(stored["registeredAt"], record.registered_at);
     let timestamp = record.registered_at.as_bytes();
     assert_eq!(timestamp.len(), 24);
@@ -57,26 +52,22 @@ fn zit_s124_empty_options_preserve_existing_registration() {
     let first = first_registration(&state, &root);
     let next = register_project(&state, &root, &RegisterOptions::default()).unwrap();
     assert_eq!(next.registered_at, first.registered_at);
-    assert_eq!(next.flags, 2);
-    assert_eq!(next.seed_nonce.as_deref(), Some("first-nonce"));
+    assert_eq!(next.flags, 0);
     assert_eq!(next.common_dir.as_deref(), Some("/common/first"));
 }
 
 #[test]
-fn zit_s124_new_nonce_and_common_dir_replace_existing_values() {
+fn zit_s124_new_common_dir_replaces_the_existing_one() {
     let state = temp_dir("registry-replace-state");
     let root = temp_dir("registry-replace-root");
     let first = first_registration(&state, &root);
     let next = register_project(&state, &root, &RegisterOptions {
-        seeded: false,
         common_dir: Some("/common/second".into()),
-        seed_nonce: Some("second-nonce".into()),
         ..RegisterOptions::default()
     }).unwrap();
     assert_eq!(next.registered_at, first.registered_at);
-    assert_eq!(next.flags, 2);
+    assert_eq!(next.flags, 0);
     assert_eq!(next.common_dir.as_deref(), Some("/common/second"));
-    assert_eq!(next.seed_nonce.as_deref(), Some("second-nonce"));
 }
 
 #[test]
@@ -115,7 +106,6 @@ fn zit_base_and_kind_round_trip() {
     let opts = RegisterOptions {
         base: Some("/a/base/path".into()),
         kind: Some(ProjectKind::Overlay),
-        seed_nonce: Some("nonce".into()),
         ..RegisterOptions::default()
     };
     register_project(&state, &root, &opts).unwrap();
@@ -133,7 +123,7 @@ fn zit_base_and_kind_round_trip() {
         &std::fs::read_to_string(record_path(&state, root_str)).unwrap(),
     ).unwrap();
     let keys: std::collections::BTreeSet<_> = record.as_object().unwrap().keys().map(String::as_str).collect();
-    assert_eq!(keys, ["root", "commonDir", "flags", "registeredAt", "seedNonce"].into_iter().collect());
+    assert_eq!(keys, ["root", "commonDir", "flags", "registeredAt"].into_iter().collect());
 
     register_project(&state, &root, &RegisterOptions::default()).unwrap();
     assert_eq!(project_layer_of(&state, &root).unwrap().base, "/a/base/path");
@@ -223,7 +213,6 @@ macro_rules! unreadable_layer_case {
                     assert!(result.is_ok());
                     assert!(layer_file.exists(), "unreadable layer must be preserved");
                     assert_eq!(std::fs::read_to_string(&layer_file).unwrap(), "not json");
-                    assert!(!copy_in_applies(&state, &root));
                 } else {
                     assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::InvalidInput);
                     assert_eq!(std::fs::read(&record_file).unwrap(), record_before);
@@ -267,50 +256,6 @@ refused_registration_case!(base_without_overlay, RegisterOptions {
     base: Some("/a/base/path".into()),
     ..RegisterOptions::default()
 });
-
-macro_rules! copy_in_case {
-    ($case:ident, $test:ident, $options:expr, $expected:expr $(, $setup:expr)?) => {
-        mod $case {
-            use super::*;
-
-            #[test]
-            fn $test() {
-                let state = temp_dir("registry-copy-in-state");
-                let root = temp_dir("registry-copy-in-root");
-                if let Some(opts) = $options {
-                    register_project(&state, &root, &opts).unwrap();
-                }
-                $(($setup)(&state, &root);)?
-                assert_eq!(copy_in_applies(&state, &root), $expected);
-            }
-        }
-    };
-}
-
-copy_in_case!(unregistered, zit_copy_in_applies_without_a_base, None::<RegisterOptions>, true);
-copy_in_case!(no_base, zit_copy_in_applies_without_a_base, Some(RegisterOptions::default()), true);
-copy_in_case!(
-    overlay,
-    zit_registered_base_refuses_copy_in,
-    Some(RegisterOptions {
-        base: Some("/a/base/path".into()),
-        kind: Some(ProjectKind::Overlay),
-        ..RegisterOptions::default()
-    }),
-    false
-);
-copy_in_case!(
-    unparsable_layer,
-    zit_registered_base_refuses_copy_in,
-    Some(RegisterOptions::default()),
-    false,
-    |state: &Path, root: &Path| {
-        let canonical = std::fs::canonicalize(root).unwrap();
-        let file = layer_path(state, canonical.to_str().unwrap());
-        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-        std::fs::write(file, "not json").unwrap();
-    }
-);
 
 macro_rules! refused_base_case {
     ($case:ident, $scenario:literal, $token:literal) => {
@@ -416,7 +361,6 @@ fn zit_register_project_over_accepts_linked_worktree() {
     let layer = project_layer_of(&state, &wt).unwrap();
     assert_eq!(layer.kind, ProjectKind::Overlay);
     assert_eq!(layer.base, main.to_str().unwrap());
-    assert!(!copy_in_applies(&state, &wt));
     let file = layer_path(&state, wt.to_str().unwrap());
     let before = std::fs::read(&file).unwrap();
     ::builder::registry::register_project_over(&state, &wt, &opts, &vcs).unwrap();
@@ -480,40 +424,7 @@ fn assert_first_layer(state: &Path, wt: &Path, main: &Path, kind: ProjectKind, v
     assert_eq!(layer.kind, kind);
     assert_eq!(layer.base, main.to_str().unwrap());
     assert!(!::store::location::database_path(wt).exists());
-    assert!(!copy_in_applies(state, wt));
 }
-
-fn seeded_first_layer(kind: ProjectKind) {
-    let (tree, main, wt) = registration_worktrees("registry-seeded-first-layer");
-    let state = tree.root.join("state");
-    let vcs = ::repo_state::GitVcs::default();
-    index_base(&main, &vcs);
-    let seeded = ::builder::seed::seed_from_sibling(&wt, &main, None, None).unwrap();
-    assert!(::store::location::database_path(&wt).is_file());
-    register_project(&state, &wt, &RegisterOptions {
-        seeded: true, seed_nonce: Some(seeded.nonce), ..RegisterOptions::default()
-    }).unwrap();
-    let ignore = ::store::location::index_dir(&wt).join(".gitignore");
-    let ignore_before = std::fs::read(&ignore).unwrap();
-    assert_first_layer(&state, &wt, &main, kind, &vcs);
-    assert_eq!(std::fs::read(ignore).unwrap(), ignore_before);
-    if kind == ProjectKind::Overlay {
-        assert_overlay_builds(&main, &wt, &vcs);
-    }
-}
-
-macro_rules! seeded_first_layer_case {
-    ($case:ident, $kind:expr) => {
-        mod $case {
-            #[test]
-            fn zit_seed_then_register_over_base() {
-                super::seeded_first_layer($kind);
-            }
-        }
-    };
-}
-seeded_first_layer_case!(seeded_overlay, super::ProjectKind::Overlay);
-seeded_first_layer_case!(seeded_index, super::ProjectKind::Index);
 
 #[test]
 fn zit_pin_then_register_over_base() {

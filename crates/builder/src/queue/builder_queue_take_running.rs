@@ -11,7 +11,6 @@ impl BuilderQueue {
             JOB_STARTS,
             &StoragePredicate::Eq(Column::new(JOB_STARTS, "id"), TypedValue::Text(id.into())),
         );
-        self.bases.remove(id);
         self.runners.remove(id);
         Ok(self.running.remove(index))
     }

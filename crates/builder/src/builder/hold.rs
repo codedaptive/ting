@@ -19,8 +19,6 @@ pub(super) struct Hold {
     pub(super) closed: bool,
     pub(super) caught_up: bool,
     pub(super) catch_up_owed: bool,
-    pub(super) catch_up_over: Option<String>,
-    pub(super) catch_up_failed_over: Option<String>,
     pub(super) last_pushed: Option<BuilderFreshness>,
     pub(super) waiters: usize,
 }
@@ -39,8 +37,6 @@ impl Hold {
             closed: false,
             caught_up: false,
             catch_up_owed: false,
-            catch_up_over: None,
-            catch_up_failed_over: None,
             last_pushed: None,
             waiters: 0,
         }

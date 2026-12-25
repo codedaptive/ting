@@ -1,13 +1,14 @@
-use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use super::check_synthesis::check_synthesis;
+use super::edit_scope::EditScope;
 use super::layer_batch_size;
 use super::prepare_replacement::prepare_replacement;
 use super::replace_bundles::replace_bundles;
 use super::sync_run::SyncRun;
 use ::extract_base::ExtractCancel;
-use ::store::BatchReport;
+use ::store::layer_file::LayerFileReads;
+use ::store::{BatchReport, EdgeKey};
 use ::store::StoreError;
 use crate::SyncResult;
 use crate::index::{extract_one_with, frameworks_named, with_cancel_mirror};
@@ -24,7 +25,7 @@ use crate::IndexProgress;
 pub(super) fn reextract(
     run: &SyncRun,
     paths: &[String],
-    rewritten: &HashSet<String>,
+    edits: &EditScope,
     result: &mut SyncResult,
     progress: &mut dyn FnMut(&IndexProgress),
     frameworks: &[String],
@@ -46,9 +47,16 @@ pub(super) fn reextract(
         0,
         None,
     );
+    let layer = if run.store.is_layered() {
+        Some((run.store.held_paths()?, LayerFileReads::hides(run.store)?))
+    } else {
+        None
+    };
     let mut nodes_removed = 0;
-    let mut replace = |bundles: &[FileBundle]| -> Result<BatchReport, StoreError> {
-        let report = replace_bundles(run.store, bundles)?;
+    let mut obsolete = Vec::new();
+    let mut replace = |bundles: &[FileBundle], keys: &mut Vec<EdgeKey>| -> Result<BatchReport, StoreError> {
+        let report = replace_bundles(run.store, bundles, keys, edits.layer)?;
+        keys.clear();
         nodes_removed += report.deleted_nodes;
         Ok(report.written)
     };
@@ -82,8 +90,10 @@ pub(super) fn reextract(
             failure = Some(err);
             return false;
         }
-        match prepare_replacement(run.store, &mut bundle, rewritten) {
-            Ok(report) => {
+        let layer = layer.as_ref().map(|(held, hides)| (held, hides));
+        match prepare_replacement(run.store, &mut bundle, edits.rewritten, layer) {
+            Ok((report, keys)) => {
+                obsolete.extend(keys);
                 result.edges_reattached += report.edges_reattached;
                 result.references_resurrected += report.references_resurrected;
             }
@@ -99,7 +109,7 @@ pub(super) fn reextract(
             let timing = run.options.time_left.map(|left| (left, buffer.len(), Instant::now()));
             if let Err(err) = flush_bundles(
                 &mut buffer,
-                &mut replace,
+                &mut |bundles| replace(bundles, &mut obsolete),
                 &mut result.extraction,
                 &mut count,
                 progress,
@@ -120,7 +130,7 @@ pub(super) fn reextract(
     }
     let flushed = flush_bundles(
         &mut buffer,
-        &mut replace,
+        &mut |bundles| replace(bundles, &mut obsolete),
         &mut result.extraction,
         &mut count,
         progress,

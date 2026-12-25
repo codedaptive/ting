@@ -1,7 +1,7 @@
 // codechi:test rit
 use ::index::project_index::settle_search;
 use ::shared::test_support::TempDir;
-use ::search::search::corpus::search_sidecar_path;
+use ::store::location::search_index_file_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
@@ -13,7 +13,7 @@ fn rit_settling_drops_a_failed_writer_but_keeps_a_current_one() {
     assert!(kept.is_some() && warning.is_none());
     let (kept, warning) = settle_search(kept, &db, true);
     assert!(kept.is_none() && warning.is_none());
-    assert!(!search_sidecar_path(&db).exists());
+    assert!(!search_index_file_path(&db).exists());
     let (kept, warning) = settle_search(None, &db, true);
     assert!(kept.is_none() && warning.is_none());
 }

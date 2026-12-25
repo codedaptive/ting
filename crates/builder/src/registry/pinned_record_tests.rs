@@ -4,13 +4,12 @@
 use super::pinned_record::pinned_record;
 use super::RegisteredProject;
 
-fn seeded() -> RegisteredProject {
+fn flagged() -> RegisteredProject {
     RegisteredProject {
         root: "/root".into(),
         common_dir: Some("/repo.git".into()),
         flags: 2,
         registered_at: "2001-02-03T04:05:06Z".into(),
-        seed_nonce: Some("seed-a".into()),
     }
 }
 
@@ -24,15 +23,14 @@ fn zut_no_record_gives_a_new_pinned_record_to_write() {
             common_dir: None,
             flags: 1,
             registered_at: "2026-11-14T00:00:00.000Z".into(),
-            seed_nonce: None,
         }
     );
     assert!(write);
 }
 
 #[test]
-fn zut_seeded_record_gains_the_pin_and_keeps_its_fields() {
-    let (rec, write) = pinned_record(Some(seeded()), "/root", "2026-11-14T00:00:00.000Z");
+fn zut_record_with_another_flag_gains_the_pin_and_keeps_its_fields() {
+    let (rec, write) = pinned_record(Some(flagged()), "/root", "2026-11-14T00:00:00.000Z");
     assert_eq!(
         rec,
         RegisteredProject {
@@ -40,7 +38,6 @@ fn zut_seeded_record_gains_the_pin_and_keeps_its_fields() {
             common_dir: Some("/repo.git".into()),
             flags: 3,
             registered_at: "2001-02-03T04:05:06Z".into(),
-            seed_nonce: Some("seed-a".into()),
         }
     );
     assert!(write);
@@ -48,7 +45,7 @@ fn zut_seeded_record_gains_the_pin_and_keeps_its_fields() {
 
 #[test]
 fn zut_pinned_record_is_unchanged_and_not_written() {
-    let pinned = RegisteredProject { flags: 3, ..seeded() };
+    let pinned = RegisteredProject { flags: 3, ..flagged() };
     let (rec, write) = pinned_record(Some(pinned.clone()), "/root", "2026-11-14T00:00:00.000Z");
     assert_eq!(rec, pinned);
     assert!(!write);

@@ -7,7 +7,7 @@ use ::builder::EnsureOutcome;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn ensure_with(shared: &ClientShared, ask: BuildAsk) -> EnsureOutcome {
-    ensure_checked_with(shared, ask).unwrap_or(EnsureOutcome::NoIndex { worktree: None, unbuilt: None })
+    ensure_checked_with(shared, ask).unwrap_or(EnsureOutcome::NoIndex { unbuilt: None })
 }
 
 pub(super) fn ensure_checked_with(shared: &ClientShared, ask: BuildAsk) -> Result<EnsureOutcome, super::OverCeiling> {
@@ -30,7 +30,7 @@ pub(super) fn ensure_checked_with(shared: &ClientShared, ask: BuildAsk) -> Resul
         }
         Err(e) => {
             shared.log(&format!("ensure of {} failed: {}", ask.project_path, e.message()));
-            ceiling.map_or(Ok(EnsureOutcome::NoIndex { worktree: None, unbuilt: None }), Err)
+            ceiling.map_or(Ok(EnsureOutcome::NoIndex { unbuilt: None }), Err)
         }
     }
 }

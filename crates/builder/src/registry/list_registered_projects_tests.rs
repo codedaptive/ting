@@ -9,21 +9,18 @@ mod integration {
     use super::*;
 
     #[test]
-    fn zit_listing_accepts_absent_nonce_and_skips_invalid_records() {
+    fn zit_listing_skips_invalid_records() {
         let tree = temp_dir("registry-list-invalid");
         let state = &tree;
         let dir = registry_dir(state);
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("valid.json"), r#"{"root":"/valid","commonDir":null,"flags":2,"registeredAt":"2001-02-03T04:05:06Z"}"#).unwrap();
-        fs::write(dir.join("bad-nonce.json"), r#"{"root":"/bad-nonce","commonDir":null,"flags":2,"registeredAt":"2001-02-03T04:05:06Z","seedNonce":42}"#).unwrap();
-        fs::write(dir.join("null-nonce.json"), r#"{"root":"/null-nonce","commonDir":null,"flags":2,"registeredAt":"2001-02-03T04:05:06Z","seedNonce":null}"#).unwrap();
         fs::write(dir.join("missing-common.json"), r#"{"root":"/missing-common","flags":2,"registeredAt":"2001-02-03T04:05:06Z"}"#).unwrap();
         fs::write(dir.join("bad-json.json"), "{").unwrap();
         let records = list_registered_projects(state);
         assert_eq!(records.len(), 1);
         assert_eq!(records[0].root, "/valid");
         assert_eq!(records[0].flags, 2);
-        assert_eq!(records[0].seed_nonce, None);
         assert_eq!(records[0].common_dir, None);
     }
 

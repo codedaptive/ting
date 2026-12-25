@@ -10,8 +10,7 @@ pub(super) fn ceiling_reply(
     use BuilderRequest::*;
     let refusal = match request {
         Ensure { project_path, .. }
-        | SessionStart { project_path, .. }
-        | SeedWorktree { project_path, .. } => over(&canonical_path(Path::new(project_path))),
+        | SessionStart { project_path, .. } => over(&canonical_path(Path::new(project_path))),
         CheckFreshness { root, .. }
         | Sync { root, .. }
         | SyncPaths { root, .. }
