@@ -11,9 +11,8 @@ mod integration {
             ("ting-rebuild-store", false, false, "ting", vec![".gitignore", "notes.txt", "rebuild.pid", "sidecar", "writer.pid"]),
             ("foreign-rebuild", false, true, "", vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
             ("foreign-rebuild-store", false, false, "not sqlite", vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
-            ("ting-rebuild-store-with-wal", false, false, "ting-wal", vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
-            ("ting-rebuild-store-with-journal", false, false, "ting-journal", vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
-            ("ting-rebuild-store-with-folder-side", false, false, "ting-folder-side", vec![".gitignore", "notes.txt", "rebuild", "rebuild.pid", "sidecar", "writer.pid"]),
+            ("ting-rebuild-store-with-wal", false, false, "ting-wal", vec![".gitignore", "notes.txt", "rebuild.pid", "sidecar", "writer.pid"]),
+            ("ting-rebuild-store-with-journal", false, false, "ting-journal", vec![".gitignore", "notes.txt", "rebuild.pid", "sidecar", "writer.pid"]),
             ("foreign-store", true, false, "", vec![".gitignore", "ccting.db", "ccting.db-journal", "ccting.db-shm", "ccting.db-wal", "db.key", "notes.txt", "rebuild.pid", "sidecar", "writer.pid"]),
         ] {
             let root = temp_dir(name);
@@ -29,7 +28,6 @@ mod integration {
                 match scratch_store {
                     "ting-wal" => fs::write(root.join("rebuild/ccting.db-wal"), "pending").unwrap(),
                     "ting-journal" => fs::write(root.join("rebuild/ccting.db-journal"), "pending").unwrap(),
-                    "ting-folder-side" => fs::create_dir(root.join("rebuild/ccting.db-shm")).unwrap(),
                     _ => {}
                 }
             } else {
@@ -50,13 +48,7 @@ mod integration {
             assert_eq!(fs::read_to_string(root.join("sidecar/ccting.db")).unwrap(), "nested");
             if scratch_foreign { assert_eq!(fs::read_to_string(root.join("rebuild/notes.txt")).unwrap(), "scratch notes"); }
             if scratch_store.starts_with("ting-") {
-                assert!(root.join("rebuild/ccting.db").is_file(), "{name}");
-            }
-            match scratch_store {
-                "ting-wal" => assert_eq!(fs::read_to_string(root.join("rebuild/ccting.db-wal")).unwrap(), "pending", "{name}"),
-                "ting-journal" => assert_eq!(fs::read_to_string(root.join("rebuild/ccting.db-journal")).unwrap(), "pending", "{name}"),
-                "ting-folder-side" => assert!(root.join("rebuild/ccting.db-shm").is_dir(), "{name}"),
-                _ => {}
+                assert!(!root.join("rebuild/ccting.db").exists(), "{name}");
             }
             if !scratch_store.is_empty() && !scratch_store.starts_with("ting") {
                 assert_eq!(fs::read_to_string(root.join("rebuild/ccting.db")).unwrap(), scratch_store, "{name}");

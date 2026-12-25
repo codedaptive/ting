@@ -110,15 +110,24 @@ fn build_beside_keeps_foreign_files_and_refuses_to_replace_directories() {
 
 #[test]
 fn build_beside_judges_a_leftover_rebuild_store() {
-    for (name, leftover, builds) in [("foreign", "foreign", false), ("ting", "ting", true), ("zero-byte", "", true)] {
+    for (name, leftover, builds) in
+        [("foreign", "foreign", false), ("ting", "ting", true), ("ting-with-wal", "ting-wal", true), ("zero-byte", "", true)]
+    {
         let dir = temp_dir(&format!("build-beside-leftover-{name}"));
         let db = dir.join("ccting.db");
         fs::write(&db, "old").unwrap();
         fs::create_dir(dir.join("rebuild")).unwrap();
         let left = dir.join("rebuild/ccting.db");
         match leftover {
-            "foreign" => fs::write(&left, vec![b'x'; 100]).unwrap(),
+            "foreign" => {
+                fs::write(&left, vec![b'x'; 100]).unwrap();
+                fs::write(dir.join("rebuild/ccting.db-wal"), "foreign log").unwrap();
+            }
             "ting" => ::store::Store::open_writer(&left).unwrap().close().unwrap(),
+            "ting-wal" => {
+                ::store::Store::open_writer(&left).unwrap().close().unwrap();
+                fs::write(dir.join("rebuild/ccting.db-wal"), "pending").unwrap();
+            }
             _ => fs::write(&left, "").unwrap(),
         }
         let before = fs::read(&left).unwrap();
@@ -134,7 +143,10 @@ fn build_beside_judges_a_leftover_rebuild_store() {
         } else {
             let error = result.unwrap_err();
             assert!(error.contains(&left.display().to_string()), "{name}: {error}");
-            assert!(error.contains("the rebuild does not build over it"), "{name}: {error}");
+            let wal = dir.join("rebuild/ccting.db-wal");
+            assert!(error.contains(&wal.display().to_string()), "{name}: {error}");
+            assert!(error.contains("move or delete"), "{name}: {error}");
+            assert_eq!(fs::read_to_string(&wal).unwrap(), "foreign log", "{name}");
             assert_eq!(fs::read(&left).unwrap(), before, "{name}");
             assert_eq!(fs::read_to_string(&db).unwrap(), "old", "{name}");
         }
