@@ -7,6 +7,7 @@ mod hierarchy;
 mod layer;
 mod matrix;
 mod phases;
+mod scoped;
 mod transactions;
 
 use ::resolve::store_driver::{

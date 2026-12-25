@@ -1,5 +1,3 @@
-//! `ResolutionContext`: the read interface the resolvers call (fork `ResolutionContext` in `types.ts`).
-
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -7,9 +5,6 @@ use super::split_lines::split_lines;
 use super::stem_index::stem_index;
 use ::shared::{FileSource, Language, Node, NodeKind};
 
-/// What the resolvers read from the graph and from disk. The store crate implements it over the database; tests use
-/// `MemoryContext`. Every path but `project_root`'s is project-relative and `/`-separated, with no leading `./`; the project root is `""`.
-/// Nodes come back in the order the index holds them.
 pub trait ResolutionContext {
     /// Every node in a file.
     fn get_nodes_in_file(&self, file_path: &str) -> Vec<Node>;
@@ -41,7 +36,13 @@ pub trait ResolutionContext {
     fn get_nodes_by_qualified_name(&self, qualified_name: &str) -> Vec<Node>;
     /// The node with this id.
     fn get_node_by_id(&self, id: &str) -> Option<Node>;
-    /// The indexed files, sorted.
+    fn files_importing(&self, _file: &str) -> Vec<String> {
+        Vec::new()
+    }
+    fn files_with_failed_imports(&self, _tails: &[&str]) -> Vec<String> {
+        Vec::new()
+    }
+
     fn get_all_files(&self) -> Vec<String>;
     fn get_nodes_by_language_and_kind(&self, language: Language, kind: NodeKind) -> Vec<Node> {
         self.get_all_files()

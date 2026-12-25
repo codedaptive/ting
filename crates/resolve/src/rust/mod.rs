@@ -33,6 +33,12 @@ mod rust_cx;
 mod rust_lines_of;
 mod rust_memo;
 mod rust_memo_clear;
+mod rust_nodes_changed;
+#[cfg(test)]
+mod rust_nodes_changed_tests;
+mod rust_outside_bodies_changed;
+pub(crate) use rust_nodes_changed::rust_nodes_changed;
+pub(crate) use rust_outside_bodies_changed::rust_outside_bodies_changed;
 pub(crate) use rust_cx::RustCx;
 pub(crate) use rust_lines_of::rust_lines_of;
 pub use cargo::rust_files_reached_by_manifests;
@@ -42,3 +48,5 @@ pub use rust_memo::RustMemo;
 mod rust_lines_of_tests;
 #[cfg(test)]
 mod rust_memo_clear_tests;
+#[cfg(test)]
+mod rust_outside_bodies_changed_tests;

@@ -66,6 +66,14 @@ impl ResolutionContext for ColdContext {
         self.nodes.nodes_by_id.get(id).cloned()
     }
 
+    fn files_importing(&self, file: &str) -> Vec<String> {
+        self.cold_files_importing(file)
+    }
+
+    fn files_with_failed_imports(&self, tails: &[&str]) -> Vec<String> {
+        self.cold_files_with_failed_imports(tails)
+    }
+
     fn get_all_files(&self) -> Vec<String> {
         self.files.all_files.clone()
     }

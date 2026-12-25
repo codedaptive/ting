@@ -41,6 +41,10 @@ impl ResolutionContext for MemoryContext {
         self.by_id.get(id).map(|&i| self.nodes[i].clone())
     }
 
+    fn files_importing(&self, file: &str) -> Vec<String> {
+        self.importers.get(file).into_iter().flatten().cloned().collect()
+    }
+
     fn get_all_files(&self) -> Vec<String> {
         self.indexed.iter().cloned().collect()
     }

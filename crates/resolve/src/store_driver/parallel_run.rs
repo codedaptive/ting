@@ -11,6 +11,7 @@ use ::store::Store;
 
 pub(super) struct ParallelRun<'r, 'scope> {
     pub(super) store: &'r Store,
+    pub(super) files: Option<&'r [String]>,
     pub(super) ctx: &'r StoreContext<'r>,
     pub(super) resolver: &'r ReferenceResolver<'r>,
     pub(super) options: ParallelResolve,

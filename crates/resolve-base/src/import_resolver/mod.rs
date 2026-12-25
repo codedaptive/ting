@@ -74,14 +74,17 @@ mod resolve_via_import;
 mod stated_default;
 mod stated_default_export;
 mod unstated_default_guess;
+mod wildcard_chain;
 pub use default_export_binding::default_export_binding;
 pub use export_want::ExportWant;
+pub use exported_nodes::exported_nodes;
 pub use is_cobol_copybook_ref::is_cobol_copybook_ref;
 pub use is_js_path_import_ref::is_js_path_import_ref;
 pub use is_python_from_import_module::is_python_from_import_module;
 pub use is_stated_default_export::is_stated_default_export;
 pub use js_import_resolver::JsImportResolver;
 pub use local_export_aliases::local_export_aliases;
+pub use python_star_allows::python_star_allows;
 pub use reexport_max_depth::REEXPORT_MAX_DEPTH;
 #[cfg(test)]
 mod blank_js_comments_tests;
@@ -153,3 +156,5 @@ mod resolve_via_import_tests;
 mod stated_default_export_tests;
 #[cfg(test)]
 mod test_fixture;
+#[cfg(test)]
+mod wildcard_chain_tests;

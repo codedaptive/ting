@@ -1,6 +1,8 @@
 mod cold_context;
 mod cold_context_declared_test_paths;
 mod cold_context_disk;
+mod cold_context_files_importing;
+mod cold_context_files_with_failed_imports;
 mod cold_context_has_node;
 mod cold_context_new;
 mod cold_context_record_supertype_batch;
@@ -16,6 +18,10 @@ pub use cold_context::ColdContext;
 mod cold_context_declared_test_paths_tests;
 #[cfg(test)]
 mod cold_context_disk_tests;
+#[cfg(test)]
+mod cold_context_files_importing_tests;
+#[cfg(test)]
+mod cold_context_files_with_failed_imports_tests;
 #[cfg(test)]
 mod cold_context_disk_zit_tests;
 #[cfg(test)]
