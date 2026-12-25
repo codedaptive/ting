@@ -41,4 +41,28 @@ read -r line"#);
             assert!(state.held.is_empty() && state.building.is_empty() && state.fresh.is_empty(), "{reply}");
         }
     }
+
+    #[test]
+    fn uninit_sent_to_two_builders_that_both_exit_fails_with_the_run_again_line() {
+        let body = r#"printf '{"op":"ready","pid":1}\n'
+while IFS= read -r line; do
+  case "$line" in
+    *'"op":"removeIndex"'*) exit 1;;
+  esac
+done"#;
+        let (options, logged) = script(body);
+        let client = BuilderClient::start(options);
+        assert!(when_up(&client.shared, client.shared.lock(), LIMIT).1, "the stand-in came up");
+        assert_eq!(
+            client.remove_index_entries_in("/x/r", None),
+            Err(WatchSyncError::Failed(
+                "the index builder stopped before uninit finished, the index of /x/r may be left, run uninit again".into()
+            ))
+        );
+        assert!(logged.wait_for("exited", 2), "the request reached exactly two builders");
+        let state = client.shared.lock();
+        assert!(state.pending.is_empty() && state.building.is_empty() && state.held.is_empty(), "nothing queued");
+        drop(state);
+        assert_eq!(logged.count("exited"), 2, "no third builder was asked");
+    }
 }
