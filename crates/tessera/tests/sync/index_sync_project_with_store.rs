@@ -6,12 +6,12 @@ use ::shared::test_support::TempDir;
 use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
+use ::store::location::search_index_file_path;
 use ::store::Store;
 use ::store::StoreError;
 use ::index::build_project_index;
 use ::watcher::ChangeSet;
 use ::index::IndexOptions;
-use ::search::search::corpus::search_sidecar_path;
 
 #[test]
 fn rit_a_partial_sync_keeps_the_writer_and_the_unmentioned_files_for_a_full_sync() {
@@ -164,7 +164,7 @@ fn rit_a_store_error_discards_the_writer_and_preserves_the_typed_cause() {
     assert!(matches!(error.error, StoreError::ReadOnly));
     assert!(error.warnings.is_empty());
     assert!(search.is_none());
-    assert!(!search_sidecar_path(&db).exists());
+    assert!(!search_index_file_path(&db).exists());
     assert!(reader.file_by_path("a.rs").unwrap().is_some());
 }
 
@@ -189,7 +189,7 @@ fn zit_warned_search_open_is_reported_when_sync_fails() {
     let options = IndexOptions::default();
     let db = database_path(&root.path);
     build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
-    let sidecar = rusqlite::Connection::open(search_sidecar_path(&db)).unwrap();
+    let sidecar = rusqlite::Connection::open(search_index_file_path(&db)).unwrap();
     assert_eq!(sidecar.execute("UPDATE search_meta SET store_revision = -1 WHERE id = 1", []).unwrap(), 1);
     drop(sidecar);
     let reader = Store::open_reader(&db).unwrap();
@@ -228,8 +228,8 @@ fn rit_pinned_target_partial_sync_with_a_retained_writer_stays_on_the_store_pin(
     assert_eq!(partial.modified, ["a.rs"]);
     assert!(partial.warnings.is_empty(), "{:?}", partial.warnings);
     assert!(search.is_some(), "the writer is retained for the caller");
-    assert!(search_sidecar_path(&db).is_file());
-    assert!(!search_sidecar_path(&database_path(&root.path)).exists());
+    assert!(search_index_file_path(&db).is_file());
+    assert!(!search_index_file_path(&database_path(&root.path)).exists());
     assert!(
         !database_path(&root.path).parent().unwrap().exists(),
         "no database is created where a fresh selection would point"
@@ -259,7 +259,7 @@ fn rit_pinned_target_full_sync_on_a_borrowed_store_keeps_the_sidecar_beside_that
     )
     .unwrap();
     assert!(
-        search_sidecar_path(&db).is_file(),
+        search_index_file_path(&db).is_file(),
         "the sidecar is beside the store it borrows"
     );
     assert_eq!(result.added, ["a.rs"]);
@@ -268,7 +268,7 @@ fn rit_pinned_target_full_sync_on_a_borrowed_store_keeps_the_sidecar_beside_that
         search.as_mut().unwrap().stamped().unwrap(),
         Some(store.content_revision().unwrap())
     );
-    assert!(!search_sidecar_path(&database_path(&root.path)).exists());
+    assert!(!search_index_file_path(&database_path(&root.path)).exists());
 }
 
 #[test]
@@ -284,7 +284,7 @@ fn rit_pinned_target_retained_writer_error_discards_the_sidecar_beside_its_store
     let reader = Store::open_reader(&db).unwrap();
     let mut search = open_hold_search(&reader, &db).0;
     assert!(
-        search_sidecar_path(&db).is_file(),
+        search_index_file_path(&db).is_file(),
         "the retained sidecar exists before the error"
     );
     let full = ChangeSet {
@@ -304,8 +304,8 @@ fn rit_pinned_target_retained_writer_error_discards_the_sidecar_beside_its_store
     assert!(matches!(error.error, StoreError::ReadOnly));
     assert!(search.is_none());
     assert!(
-        !search_sidecar_path(&db).exists(),
+        !search_index_file_path(&db).exists(),
         "the sidecar beside the store is discarded after the error"
     );
-    assert!(!search_sidecar_path(&database_path(&root.path)).exists());
+    assert!(!search_index_file_path(&database_path(&root.path)).exists());
 }

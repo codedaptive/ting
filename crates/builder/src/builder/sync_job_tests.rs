@@ -7,11 +7,11 @@ use super::hold_phase::HoldPhase;
 use super::sync_job::sync_job;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::store::location::database_path;
+use ::store::location::search_index_file_path;
 use ::store::Store;
 use crate::JobKind;
 use crate::QueuedJob;
 use ::watch_sync::WatchSyncError;
-use ::search::search::corpus::search_sidecar_path;
 use super::builder_test_support::default_key;
 
 fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
@@ -70,14 +70,14 @@ fn rit_a_sync_that_fails_discards_the_sidecar_so_the_next_open_rebuilds_it() {
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
     assert!(sync_job(&shared, &job(JobKind::Sync, &key, &[])).is_err());
     assert!(shared.lock().holds[&default_key(&key)].search.is_none());
-    assert!(!search_sidecar_path(&database_path(&root)).exists(), "discarded, not kept behind the store");
+    assert!(!search_index_file_path(&database_path(&root)).exists(), "discarded, not kept behind the store");
 }
 
 #[test]
 fn rit_a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
     let (root, shared, key) = held("sync-job-search-blocked");
 
-    std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
+    std::fs::create_dir_all(search_index_file_path(&database_path(&root))).unwrap();
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
     let result = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
     assert_eq!(result.added, ["src/b.rs"]);

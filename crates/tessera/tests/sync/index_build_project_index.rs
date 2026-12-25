@@ -6,13 +6,13 @@ use ::shared::test_support::TempDir;
 use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
+use ::store::location::search_index_file_path;
 use ::store::Store;
 use ::index::build_project_index;
 use ::index::build_project_index_with_memory;
 use ::index::IndexOptions;
 use ::index::IndexPhase;
 use ::index::ResolutionOutcome;
-use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
@@ -119,7 +119,7 @@ fn rit_forwards_cancellation_without_taking_or_releasing_caller_locks() {
     assert!(result.cancelled && !result.success);
     assert_eq!(std::fs::read_to_string(&lock).unwrap(), "caller-owned");
     assert!(
-        search_sidecar_path(&db).is_file(),
+        search_index_file_path(&db).is_file(),
         "cancellation alone is not sidecar failure"
     );
 }
@@ -129,7 +129,7 @@ fn rit_a_sidecar_failure_is_a_warning_not_a_failed_build() {
     let root = TempDir::new("sync-entry-build-warning");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let db = database_path(&root.path);
-    std::fs::create_dir_all(search_sidecar_path(&db)).unwrap();
+    std::fs::create_dir_all(search_index_file_path(&db)).unwrap();
     let result = build_project_index(
         &root.path,
         &db,
@@ -164,7 +164,7 @@ fn rit_a_store_open_failure_does_not_open_a_search_writer() {
     )
     .unwrap_err();
     assert!(error.warnings.is_empty());
-    assert!(!search_sidecar_path(&db).exists());
+    assert!(!search_index_file_path(&db).exists());
 }
 
 #[test]
@@ -192,7 +192,7 @@ fn rit_pinned_target_build_scans_the_project_root_into_the_supplied_database() {
         !database_path(&root.path).parent().unwrap().exists(),
         "no database is created where a fresh selection would point"
     );
-    assert!(!search_sidecar_path(&database_path(&root.path)).exists());
+    assert!(!search_index_file_path(&database_path(&root.path)).exists());
 }
 
 mod integration {

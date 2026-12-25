@@ -10,9 +10,10 @@ use ::index::project_index::sync_project_with_store;
 use ::index::{build_project_index, sync_project_index, IndexOptions, IndexPhase, IndexProgress, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use ::repo_state::GitVcs;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
-use ::search::search::corpus::{search_sidecar_path, SearchWriter};
+use ::search::search::corpus::SearchWriter;
 use ::shared::{FileRecord, Language};
 use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
+use ::store::location::search_index_file_path;
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use ::watcher::ChangeSet;
 use serde_json::json;
@@ -576,7 +577,7 @@ fn zit_first_reads_on_a_current_index_leave_database_files_alone() {
                 let mtime = if bytes.is_empty() { None } else { Some(std::fs::metadata(path).unwrap().modified().unwrap()) };
                 (bytes, mtime)
             };
-            let db_paths = [data.join(DATABASE_FILENAME), search_sidecar_path(&data.join(DATABASE_FILENAME))];
+            let db_paths = [data.join(DATABASE_FILENAME), search_index_file_path(&data.join(DATABASE_FILENAME))];
             let wal_paths = db_paths.each_ref().map(|path| {
                 let mut wal = path.clone().into_os_string();
                 wal.push("-wal");

@@ -4,12 +4,12 @@ use std::time::Duration;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
+use ::store::location::search_index_file_path;
 use ::store::Store;
 use ::index::build_project_index;
 use ::index::discard_project_index;
 use ::index::sync_project_index;
 use ::index::IndexOptions;
-use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
@@ -22,7 +22,7 @@ fn rit_discards_database_wal_and_every_search_tier_before_a_fresh_build() {
     build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
     std::fs::write(root.join("b.rs"), "pub fn b() {}\n").unwrap();
     sync_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
-    assert!(search_sidecar_path(&db).is_file());
+    assert!(search_index_file_path(&db).is_file());
     assert_eq!(discard_project_index(&db).unwrap(), None);
     assert_eq!(std::fs::read_dir(db.parent().unwrap()).unwrap().count(), 0);
     assert!(source.is_file());
@@ -38,7 +38,7 @@ fn rit_a_database_removal_error_does_not_touch_the_sidecar() {
     let root = TempDir::new("sync-entry-discard-store-error");
     let db = database_path(&root.path);
     std::fs::create_dir_all(&db).unwrap();
-    let sidecar = search_sidecar_path(&db);
+    let sidecar = search_index_file_path(&db);
     std::fs::write(&sidecar, "unchanged-sidecar").unwrap();
     assert!(discard_project_index(&db).is_err());
     assert_eq!(
@@ -51,7 +51,7 @@ fn rit_a_database_removal_error_does_not_touch_the_sidecar() {
 fn rit_an_unopenable_sidecar_warns_after_the_database_is_removed() {
     let root = TempDir::new("sync-entry-discard-warning");
     let db = database_path(&root.path);
-    std::fs::create_dir_all(search_sidecar_path(&db)).unwrap();
+    std::fs::create_dir_all(search_index_file_path(&db)).unwrap();
     std::fs::write(&db, "index").unwrap();
     let warning = discard_project_index(&db).unwrap().unwrap();
     assert!(
@@ -59,7 +59,7 @@ fn rit_an_unopenable_sidecar_warns_after_the_database_is_removed() {
         "{warning}"
     );
     assert!(!db.exists());
-    assert!(search_sidecar_path(&db).is_dir());
+    assert!(search_index_file_path(&db).is_dir());
 }
 
 #[test]
@@ -81,13 +81,13 @@ fn rit_pinned_target_discard_removes_the_database_it_was_given() {
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[]).unwrap();
     drop(writer);
-    assert!(search_sidecar_path(&db).is_file());
+    assert!(search_index_file_path(&db).is_file());
     let outcome = discard_project_index(&db);
     assert!(
         !db.exists(),
         "the database at the supplied path is removed: {outcome:?}"
     );
-    assert!(!search_sidecar_path(&db).exists(), "and its sidecar beside it");
+    assert!(!search_index_file_path(&db).exists(), "and its sidecar beside it");
     assert_eq!(outcome.unwrap(), None);
 }
 
@@ -100,9 +100,9 @@ fn rit_pinned_target_discard_then_build_stays_at_the_same_database() {
     std::fs::write(&source, "pub fn a() {}\n").unwrap();
     let options = IndexOptions::default();
     build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
-    assert!(search_sidecar_path(&db).is_file());
+    assert!(search_index_file_path(&db).is_file());
     assert_eq!(discard_project_index(&db).unwrap(), None);
-    assert!(!db.exists() && !search_sidecar_path(&db).exists());
+    assert!(!db.exists() && !search_index_file_path(&db).exists());
     let fresh =
         build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
     assert!(fresh.success && fresh.warnings.is_empty(), "{fresh:?}");
@@ -116,5 +116,5 @@ fn rit_pinned_target_discard_then_build_stays_at_the_same_database() {
         !database_path(&root.path).parent().unwrap().exists(),
         "no database is created where a fresh selection would point"
     );
-    assert!(!search_sidecar_path(&database_path(&root.path)).exists());
+    assert!(!search_index_file_path(&database_path(&root.path)).exists());
 }

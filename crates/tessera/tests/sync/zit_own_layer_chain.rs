@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use ::builder::{EnsureOutcome, LayerState as BuildState};
 use ::builder_process::BuilderClient;
-use ::search::search::corpus::{search_sidecar_path, SearchReader};
+use ::search::search::corpus::SearchReader;
 use ::store::location::{database_path, search_index_file_path};
 use ::store::registry::{GraphRecord, Registry, StoreState};
 use ::store::{LayerOrigin, LayerState, NodeReads, StateRead, Store};
@@ -144,7 +144,6 @@ fn chain_case(sparse: bool, level: usize) {
     let graph = chain.graph(level);
     let search_file = search_index_file_path(&graph.file);
     assert!(search_file.is_file(), "{}", search_file.display());
-    assert_eq!(search_sidecar_path(&graph.file), search_file);
     let mut reader = SearchReader::open(&graph.file).unwrap().unwrap();
     let matches = reader.phrase_matches(&[MARKERS[level].into()], false).unwrap().ids;
     let nodes = view.nodes_by_name(MARKERS[level]).unwrap();

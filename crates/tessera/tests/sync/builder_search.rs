@@ -11,11 +11,11 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 use ::store::location::database_path;
+use ::store::location::search_index_file_path;
 use ::store::Store;
 use ::index::sync_repo;
 use ::index::IndexOptions;
 use ::index::NoSearchSink;
-use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchReader;
 use ::search::search::corpus::SearchWriter;
 
@@ -56,8 +56,8 @@ fn rit_a_built_repository_is_searchable_and_a_sync_of_an_edit_and_a_delete_reach
     assert_eq!(wire.request("ensure", json!({ "projectPath": root }))["result"]["kind"], "building");
     assert!(jobs.wait_ended_ok("cold-build", &root), "the cold build ran: {:?}", jobs.all());
     let db = database_path(&repo);
-    assert_eq!(search_sidecar_path(&db).parent(), db.parent(), "beside the index");
-    assert!(search_sidecar_path(&db).is_file());
+    assert_eq!(search_index_file_path(&db).parent(), db.parent(), "beside the index");
+    assert!(search_index_file_path(&db).is_file());
     assert_eq!(search_ids(&repo, "apple"), Some(vec![node_id(&repo, "src/a.rs", "apple")]));
 
     assert_eq!(wire.request("ensure", json!({ "projectPath": root }))["result"]["kind"], "ready");
@@ -79,7 +79,7 @@ fn rit_a_sidecar_that_cannot_be_opened_leaves_the_build_and_the_sync_done_with_t
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn apple() {}\n");
     // A folder where the sidecar file should be: SQLite cannot open it.
-    std::fs::create_dir_all(search_sidecar_path(&database_path(&repo))).unwrap();
+    std::fs::create_dir_all(search_index_file_path(&database_path(&repo))).unwrap();
     let root = repo.to_string_lossy().into_owned();
     let (mut wire, jobs, logs, serving) = service(&tree.root.join("state"));
 

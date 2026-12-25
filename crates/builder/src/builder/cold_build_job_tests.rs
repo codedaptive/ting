@@ -17,11 +17,11 @@ use ::repo_state::git::temp_dir;
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire};
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::store::location::database_path;
+use ::store::location::search_index_file_path;
 use ::store::StoreError;
 use ::index::new_index_result;
 use ::index::ProjectIndexError;
 use ::watch_sync::WatchSyncError;
-use ::search::search::corpus::search_sidecar_path;
 use super::builder_test_support::default_key;
 use super::job_start::JobStart;
 use super::{BuildProgress, BuilderPush, BuilderToServer};
@@ -96,7 +96,7 @@ fn rit_a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
     let (shared, recorded) = idle_shared("cold-build-search");
     let key = root.to_string_lossy().into_owned();
     assert_eq!(cold_build_job(&shared, JOB, &key, None), Ok(()));
-    assert!(search_sidecar_path(&database_path(&root)).is_file());
+    assert!(search_index_file_path(&database_path(&root)).is_file());
     assert_eq!(search_ids(&root, "a").map(|ids| ids.contains(&node_id(&root, "src/a.rs", "a"))), Some(true));
     assert!(recorded.logs.all().iter().all(|line| !line.contains("search sidecar")), "{:?}", recorded.logs.all());
 }
@@ -106,7 +106,7 @@ fn rit_a_sidecar_that_cannot_open_leaves_the_build_done_and_logs_the_warning() {
     let root = repo("cold-build-search-blocked-repo");
     let (shared, recorded) = idle_shared("cold-build-search-blocked");
     // A folder where the sidecar file should be: SQLite cannot open it.
-    std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
+    std::fs::create_dir_all(search_index_file_path(&database_path(&root))).unwrap();
     let key = root.to_string_lossy().into_owned();
     shared.lock().building.insert(default_key(&key));
     assert_eq!(cold_build_job(&shared, JOB, &key, None), Ok(()));

@@ -9,8 +9,9 @@ use ::index::overlay::{fold_in, sync_base};
 use ::index::project_index::open_hold_search;
 use ::index::{index_repo, sync_repo, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
-use ::search::search::corpus::{search_sidecar_path, SearchReader, SearchWriter};
+use ::search::search::corpus::{SearchReader, SearchWriter};
 use ::store::location::DEFAULT_INDEX_DIR;
+use ::store::location::search_index_file_path;
 use ::store::{location::database_path, IndexCompletion, Store};
 use serde_json::json;
 
@@ -63,7 +64,7 @@ fn checked_search_ids(store: &Store, db: &Path, token: &str) -> Vec<String> {
 
 fn base_files(root: &Path) -> Vec<String> {
     let db = database_path(root);
-    let stem = search_sidecar_path(&db).file_stem().unwrap().to_string_lossy().into_owned();
+    let stem = search_index_file_path(&db).file_stem().unwrap().to_string_lossy().into_owned();
     let prefix = format!("{stem}-base-");
     let mut files: Vec<_> = std::fs::read_dir(db.parent().unwrap()).unwrap().map(|entry| {
         entry.unwrap().file_name().to_string_lossy().into_owned()
