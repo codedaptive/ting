@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::super::move_below::SourcedEdge;
 use super::sourced_edges::sourced_edges;
-use ::store::{EdgeKey, EdgeReads, OverlayBase, StoreError};
+use ::store::{EdgeKey, OverlayBase, StoreError};
 
 pub(super) fn edge_then(below_then: &dyn OverlayBase, tree: &Path, key: &EdgeKey) -> Result<SourcedEdge, StoreError> {
     let edges: Vec<_> = below_then
