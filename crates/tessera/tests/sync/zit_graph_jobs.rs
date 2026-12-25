@@ -9,7 +9,7 @@ use ::builder::{BuilderRequest, BuilderService};
 use ::repo_state::GitVcs;
 use ::store::location::{database_path, graph_file_path};
 use ::store::registry::{GraphRecord, JobTarget, Registry, RegistryState, StoreState};
-use ::store::{LayeredStore, NodeReads, Store};
+use ::store::{LayeredStore, NodeReads, OverlayBase, Store};
 use serde_json::{json, Value};
 
 use crate::builder_process_support::{wait_for, LIMIT};
@@ -298,8 +298,8 @@ fn zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph() 
     let root = wait_graph(&f.state, &trunk);
     assert_ne!(zone.identity, old.identity);
     assert_eq!(zone.parent, root.identity);
-    let below = Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap();
-    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), Arc::new(below)).unwrap();
+    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, root.identity.as_deref().unwrap()).unwrap());
+    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), below).unwrap();
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(has("root.rs", "root_after_move") && !has("root.rs", "root_marker"));
     assert!(has("zone.rs", "zone_marker") && !has("request.rs", "request_marker"));

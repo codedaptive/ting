@@ -37,12 +37,19 @@ pub(super) fn copy_graph_over_moved_parent(
     let commit_now = parent_graph_commit(registry, parent_now)?;
     let blobs_now = commit_files(vcs, dir, &Revision(commit_now.into()), MAX_SOURCE_FILE_SIZE_BYTES)
         .map_err(|e| WatchSyncError::Failed(format!("could not list the parent graph's commit {commit_now}: {e}")))?;
-    let blobs_then = parent_graph_commit(registry, parent_then)
+    let Some(blobs_then) = parent_graph_commit(registry, parent_then)
         .ok()
-        .and_then(|commit| commit_files(vcs, dir, &Revision(commit.into()), MAX_SOURCE_FILE_SIZE_BYTES).ok());
-    let chain_then = graph_chain(&registry.graphs, parent_then)?;
+        .and_then(|commit| commit_files(vcs, dir, &Revision(commit.into()), MAX_SOURCE_FILE_SIZE_BYTES).ok())
+    else {
+        return Ok(None);
+    };
+    let Ok(chain_then) = graph_chain(&registry.graphs, parent_then) else {
+        return Ok(None);
+    };
+    let Ok(below_then) = open_graph_chain(state_dir, registry, parent_then) else {
+        return Ok(None);
+    };
     let chain_now = graph_chain(&registry.graphs, parent_now)?;
-    let below_then = open_graph_chain(state_dir, registry, parent_then).map_err(store_error)?;
     let below_now = open_graph_chain(state_dir, registry, parent_now).map_err(store_error)?;
     snapshot_graph_source(state_dir, registry, source, preparing).map_err(store_error)?;
     let store = LayeredStore::open(preparing, below_now.clone()).map_err(store_error)?.into_store();
@@ -51,7 +58,7 @@ pub(super) fn copy_graph_over_moved_parent(
         below_now: below_now.as_ref(),
         chain_then: &chain_then,
         chain_now: &chain_now,
-        blobs_then: blobs_then.as_ref(),
+        blobs_then: &blobs_then,
         blobs_now: &blobs_now,
         blobs_own: files,
         tree,

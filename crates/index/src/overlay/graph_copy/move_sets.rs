@@ -34,7 +34,6 @@ impl MoveSets {
     pub(super) fn read(
         copy: &Store,
         graph_move: &GraphMove<'_>,
-        blobs_then: &BTreeMap<String, String>,
         views: &MoveViews,
         held_edges: &[SourcedEdge],
     ) -> Result<Self, StoreError> {
@@ -50,7 +49,7 @@ impl MoveSets {
         let config_changed: BTreeSet<String> = configs
             .iter()
             .filter(|path| {
-                let before = views.held.get(*path).cloned().unwrap_or_else(|| blobs_then.get(*path).cloned());
+                let before = views.held.get(*path).cloned().unwrap_or_else(|| graph_move.blobs_then.get(*path).cloned());
                 before.as_ref() != graph_move.blobs_own.get(*path)
             })
             .cloned()

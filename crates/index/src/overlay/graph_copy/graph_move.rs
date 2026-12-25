@@ -9,7 +9,7 @@ pub struct GraphMove<'a> {
     pub below_now: &'a dyn OverlayBase,
     pub chain_then: &'a [LayerBelow],
     pub chain_now: &'a [LayerBelow],
-    pub blobs_then: Option<&'a BTreeMap<String, String>>,
+    pub blobs_then: &'a BTreeMap<String, String>,
     pub blobs_now: &'a BTreeMap<String, String>,
     pub blobs_own: &'a BTreeMap<String, String>,
     pub tree: &'a Path,

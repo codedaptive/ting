@@ -23,10 +23,7 @@ pub fn catch_up_graph_copy(
     options: &IndexOptions,
     cancel: Option<&AtomicBool>,
 ) -> Result<GraphCatchUp, StoreError> {
-    let Some(blobs_then) = graph_move.blobs_then else {
-        return Ok(GraphCatchUp::BuildAgain);
-    };
-    let moved = moved_between(blobs_then, graph_move.blobs_now);
+    let moved = moved_between(graph_move.blobs_then, graph_move.blobs_now);
     let digest_then = graph_move.chain_then.first().map(|below| below.scope_digest.as_str());
     let Some(parent_now) = graph_move.chain_now.first() else {
         return Ok(GraphCatchUp::BuildAgain);
@@ -43,7 +40,7 @@ pub fn catch_up_graph_copy(
         return Ok(GraphCatchUp::Stopped);
     }
     views.read_after(copy, graph_move)?;
-    let sets = MoveSets::read(copy, graph_move, blobs_then, &views, &held)?;
+    let sets = MoveSets::read(copy, graph_move, &views, &held)?;
     let own_blob = |path: &str| graph_move.blobs_own.get(path).cloned();
     let below_blob = |path: &str| graph_move.blobs_now.get(path).cloned();
     let node_file = |id: &str| {
