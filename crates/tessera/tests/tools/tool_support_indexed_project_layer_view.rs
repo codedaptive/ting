@@ -1,9 +1,14 @@
 // codechi:test zit
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+
+use ::search::search::corpus::SearchWriter;
 use ::search::search::rank::SearchResult;
 use ::shared::test_support::TempDir;
 use ::shared::{Language, Node, NodeKind};
 use ::store::location::database_path;
-use ::store::{LayeredStore, Store};
+use ::store::{FileWrites, LayeredStore, Store, StoreBatch};
 use ::tool_explore::explore::context::{find_relevant_context, FindRelevantContextOptions};
 
 use ::tool_support::project::test_project::{file_record, node, TestProject};
@@ -134,4 +139,70 @@ fn zit_an_overlay_totals_read_error_keeps_like_and_is_read_again_once_it_clears(
         assert_eq!(ids, ["a", "b"], "{label} once the error clears");
         assert_eq!(found, search(&fresh, "alphaOne beta").unwrap(), "{label} against a fresh open");
     }
+}
+
+fn add_a_file(base: &Path, overlay: Option<&Path>) {
+    let nodes = [Node { file_path: "src/c.rs".into(), ..named("c", "gamma") }];
+    let files = [file_record("src/c.rs", Language::Rust, 1)];
+    let batch = StoreBatch { nodes: &nodes, files: &files, ..StoreBatch::default() };
+    let db = database_path(base);
+    if let Some(overlay) = overlay {
+        let bottom = Store::open_reader(&db).unwrap();
+        let layer = LayeredStore::open(&database_path(overlay), Box::new(bottom)).unwrap();
+        layer.replace_file_rows(&["src/c.rs"], &batch).unwrap();
+        return;
+    }
+    let writer = Store::open_writer(&db).unwrap();
+    writer.replace_file_rows(&["src/c.rs"], &batch).unwrap();
+    let revision = writer.content_revision().unwrap();
+    writer.close().unwrap();
+    SearchWriter::open(&db).unwrap().stamp_content_revision(revision).unwrap();
+}
+
+#[test]
+fn zit_a_write_between_the_totals_and_the_nodes_is_answered_from_one_state() {
+    let search_nodes: Search = |p, query| p.search_nodes(query, &[], 10);
+    let context_search_nodes: Search = |p, query| p.context_search_nodes(query, &[], 10);
+    let cases = [
+        ("plain search_nodes", false, search_nodes),
+        ("plain context_search_nodes", false, context_search_nodes),
+        ("overlay search_nodes", true, search_nodes),
+        ("overlay context_search_nodes", true, context_search_nodes),
+    ];
+    let mut mixed = Vec::new();
+    for (label, layered, search) in cases {
+        let rows = [named("a", "alphaOne"), named("b", "beta")];
+        let files = [file_record("src/a.rs", Language::Rust, 2)];
+        let base = TestProject::with_rows("layer-view-one-state", &rows, &[], &files, true);
+        let top = TempDir::new("layer-view-one-state-top");
+        if layered {
+            let bottom = Store::open_reader(&database_path(base.root())).unwrap();
+            drop(LayeredStore::create(&database_path(&top.path), Box::new(bottom)).unwrap());
+        }
+        let open = || {
+            if layered {
+                IndexedProject::open_overlay(&top.path, &[base.root().to_path_buf()]).unwrap()
+            } else {
+                base.open()
+            }
+        };
+        let project = open();
+        let before = search(&project, "alphaOne").unwrap();
+        let written = Arc::new(AtomicBool::new(false));
+        let (once, base_root) = (Arc::clone(&written), base.root().to_path_buf());
+        let overlay_root = layered.then(|| top.path.clone());
+        project.set_read_probe(Arc::new(move |_: &Store| {
+            if !once.swap(true, Ordering::SeqCst) {
+                add_a_file(&base_root, overlay_root.as_deref());
+            }
+        }));
+        let found = search(&project, "alphaOne").unwrap();
+        assert!(written.load(Ordering::SeqCst), "{label}: the probe wrote");
+        let after = search(&open(), "alphaOne").unwrap();
+        assert_ne!(before, after, "{label}: the write changes the answer");
+        if found != after {
+            mixed.push((label, found, after));
+        }
+    }
+    assert!(mixed.is_empty(), "(row, found, answer after the write): {mixed:?}");
 }
