@@ -33,27 +33,32 @@ mod integration {
     #[test]
     fn a_layer_job_stopped_at_its_deadline_shows_the_stop_as_the_layers_failure() {
         let open = "open job stopped at its deadline of 50 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
-        for (kind, held, stop) in [
-            (JobKind::Open, false, open),
-            (JobKind::Open, true, open),
+        for (kind, held, stop, start) in [
+            (JobKind::Open, false, open, " job start open "),
+            (JobKind::Open, true, open, " job start open "),
             (
                 JobKind::ColdBuild,
                 false,
                 "cold-build job stopped at its deadline of 50 ms (CCTING_COLD_BUILD_DEADLINE_MS); the next sync finishes its work",
+                " job start cold-build ",
             ),
         ] {
             let root = layered_repo("deadline-layer-root");
             let (release, released) = mpsc::channel::<()>();
             let released = std::sync::Mutex::new(released);
+            let reach: Arc<OnceLock<Weak<ServiceShared>>> = Arc::new(OnceLock::new());
+            let hook = reach.clone();
             let (service, _) = service_with("deadline-layer", |options| {
-                options.timing.catch_up_deadline = Duration::from_millis(50);
-                options.timing.cold_build_deadline = Duration::from_millis(50);
                 options.job_log = Arc::new(move |line| {
-                    if line.contains(" job start ") {
-                        let _ = released.lock().unwrap().recv_timeout(LONG);
+                    let starting = line.contains(start);
+                    let Some(shared) = hook.get().and_then(Weak::upgrade).filter(|_| starting) else { return };
+                    for clock in shared.lock().job_clocks.values_mut().filter(|clock| clock.kind == kind) {
+                        clock.deadline.limit = Duration::from_millis(50);
                     }
+                    let _ = released.lock().unwrap().recv_timeout(LONG);
                 });
             });
+            assert!(reach.set(Arc::downgrade(&service.shared)).is_ok(), "{kind:?} {held}");
             let key = HoldKey::of(&root, None);
             let id = {
                 let mut state = service.shared.lock();
