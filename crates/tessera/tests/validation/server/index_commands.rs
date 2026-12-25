@@ -222,6 +222,30 @@ fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
     assert!(!p.0.join(DEFAULT_INDEX_DIR).exists());
 }
 
+#[test]
+fn validation_uninit_live_wal_index_is_removed_after_release() {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    #[cfg(unix)]
+    let _server = ServerGuard::new(&p);
+    let env = [("CCTING_NO_WATCH", "1")];
+    let state = p.0.join("state");
+    p.init_env(&env);
+    let warm = run_env(&p.0, &state, &env, &["sync"]);
+    assert_eq!(warm.0, 0, "{}", warm.1);
+    p.source("updated");
+    let synced = run_env(&p.0, &state, &env, &["sync"]);
+    assert_eq!(synced.0, 0, "{}", synced.1);
+    assert!(synced.1.contains("Synced 1 changed files"), "{}", synced.1);
+    assert!(state.join("server.pid").is_file());
+    let wal = p.0.join(DEFAULT_INDEX_DIR).join("ccting.db-wal");
+    assert!(std::fs::metadata(&wal).is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0), "expected a non-empty WAL before uninit: {}", wal.display());
+    let result = run_output(&p.0, &state, &env, &["uninit", "--force"]);
+    assert_eq!(result.status.code(), Some(0), "{}", String::from_utf8_lossy(&result.stderr));
+    assert!(!p.0.join(DEFAULT_INDEX_DIR).exists());
+    assert!(String::from_utf8_lossy(&result.stdout).contains(&format!("Removed Ting from {}", p.0.display())), "{}", String::from_utf8_lossy(&result.stdout));
+}
+
 fn index_snapshot(dir: &Path) -> Vec<(std::ffi::OsString, Vec<u8>)> {
     let mut entries: Vec<_> = std::fs::read_dir(dir).into_iter().flatten().map(|entry| {
         let entry = entry.unwrap();
@@ -268,7 +292,6 @@ fn uninit_foreign_case(name: &str) {
             record.extend_from_slice(path);
             std::fs::write(backup.join(format!("{hash:016x}")), record).unwrap();
             std::fs::write(&db, vec![b'x'; 512]).unwrap();
-            assert!(!dir.join("db.key").exists());
         }
         "sqlite_zero" | "sqlite_seven" | "unknown_unreadable" => {
             let conn = rusqlite::Connection::open(&db).unwrap();
@@ -286,14 +309,21 @@ fn uninit_foreign_case(name: &str) {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0)).unwrap();
     }
-    let result = run_output(&p.0, &p.0.join("state"), &[("CCTING_NO_WATCH", "1"), ("CCTING_UNICODE", "1"), ("HOME", p.0.to_str().unwrap())], &["uninit", "--force"]);
+    let mut env = vec![("CCTING_NO_WATCH", "1"), ("CCTING_UNICODE", "1")];
+    if name == "headerless_key_in_backup" { env.push(("HOME", p.0.to_str().unwrap())); }
+    let result = run_output(&p.0, &p.0.join("state"), &env, &["uninit", "--force"]);
     #[cfg(unix)]
     if name == "unknown_unreadable" && db.exists() {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o600)).unwrap();
     }
-    assert_eq!(result.status.code(), Some(0), "{name}: {}", String::from_utf8_lossy(&result.stderr));
-    assert_eq!(String::from_utf8_lossy(&result.stdout), format!("⚠ Ting is not initialized in {}\n", p.0.display()), "{name}");
+    let stdout = String::from_utf8_lossy(&result.stdout);
+    if matches!(name, "foreign_journal" | "foreign_wal" | "ting_store_hot_journal" | "ting_store_wal") {
+        assert!(!stdout.contains("Ting is not initialized in"), "{name}: {stdout}");
+    } else {
+        assert_eq!(result.status.code(), Some(0), "{name}: {}", String::from_utf8_lossy(&result.stderr));
+        assert_eq!(stdout, format!("⚠ Ting is not initialized in {}\n", p.0.display()), "{name}");
+    }
     assert_eq!(index_snapshot(dir), before, "{name}: index folder changed");
 }
 

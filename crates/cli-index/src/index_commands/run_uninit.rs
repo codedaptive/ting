@@ -2,7 +2,7 @@ use crate::index_support::IndexOptions;
 use ::cli_support::{cli_data_folder, write_building_answer, Glyphs};
 use ::cli_support::ServeEnv;
 use ::server_host::control::{request_project_uninit, WriteAnswer};
-use ::store::location::{database_path_in, is_foreign_store_file};
+use ::store::location::{database_path_in, is_foreign_store_file, SQLITE_SIDE_SUFFIXES};
 use ::index::remove_git_sync_hook_vcs;
 use ::repo_state::GitVcs;
 use ::index::DEFAULT_SYNC_HOOKS;
@@ -15,7 +15,7 @@ pub(crate) fn run_uninit(
 ) -> io::Result<i32> {
     let c = &g.colors;
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
-    if !holds_ting_store(root, folder.as_deref()) {
+    if !goes_on_to_removal(root, folder.as_deref()) {
         writeln!(out, "{} Ting is not initialized in {}", c.paint(c.yellow, g.warn), root.display())?;
         return Ok(0);
     }
@@ -45,8 +45,15 @@ pub(crate) fn run_uninit(
     Ok(0)
 }
 
-fn holds_ting_store(root: &Path, folder: Option<&str>) -> bool {
+fn goes_on_to_removal(root: &Path, folder: Option<&str>) -> bool {
     let db = database_path_in(root, folder);
-    std::fs::symlink_metadata(&db).is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0)
-        && !is_foreign_store_file(&db)
+    if !std::fs::symlink_metadata(&db).is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0) {
+        return false;
+    }
+    let side_holds_rows = |suffix: &&str| {
+        let mut side = db.clone().into_os_string();
+        side.push(suffix);
+        std::fs::symlink_metadata(side).is_ok_and(|metadata| !metadata.is_file() || metadata.len() > 0)
+    };
+    SQLITE_SIDE_SUFFIXES.iter().any(side_holds_rows) || !is_foreign_store_file(&db)
 }
