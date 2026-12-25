@@ -1,14 +1,16 @@
 use super::super::support::{answer_stale_layer, js_slice_end, NavArgs};
 use super::{
     graph_json, guidance_answer, not_found_line, print_graph_json,
-    print_graph_text, read_graph_answer, state_member_lines, state_members, suggested_names,
+    print_graph_text, read_graph_answer, state_members, suggested_names,
     unsettled_answer, write_answer_end, GraphAnswer,
 };
 use ::cli_support::{Answered, Glyphs};
 use ::server_core::projects::ProjectHandle;
 use ::shared::FileRecord;
 use ::store::StateRead;
-use ::tool_support::completeness::{stale_files, state_completeness_waiting, used_records};
+use ::tool_support::completeness::{
+    stale_files, state_completeness_waiting, state_end_lines, used_records,
+};
 use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
@@ -63,7 +65,7 @@ pub(super) fn callees_answer(
     } else {
         let mut body = Vec::new();
         print_graph_text(&answer, glyphs, &mut body).map_err(|error| error.to_string())?;
-        let end = state_member_lines(&Value::Object(members));
+        let end = state_end_lines(&Value::Object(members));
         write_answer_end(&String::from_utf8_lossy(&body), &end, out)
     };
     written.map_err(|error| error.to_string())?;
