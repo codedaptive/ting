@@ -11,7 +11,9 @@ impl IndexedProject {
         let store = self.graph.store();
         let candidates = {
             let catalog = self.catalog()?;
-            catalog.context_candidates(names, kinds, limit)
+            catalog.context_candidates(names, kinds, limit, &|ids| {
+                store.nodes_by_ids(ids).map_err(|e| e.to_string())
+            })?
         };
         let ids = candidates.iter().map(|c| c.id.as_str()).collect::<Vec<_>>();
         let nodes = store
