@@ -1,6 +1,9 @@
+mod commit_file;
 mod commit_files;
 #[cfg(test)]
 mod commit_files_tests;
+mod commit_listing;
+mod commit_listing_content_ids;
 mod commit_scope_digest;
 #[cfg(test)]
 mod commit_scope_digest_tests;
@@ -8,6 +11,10 @@ mod commit_scope_digest_tests;
 mod commit_scope_digest_zit_tests;
 mod commit_scope_paths;
 mod is_common_dir;
+mod linked_file;
+#[cfg(test)]
+mod linked_file_tests;
+mod list_commit;
 mod materialize_commit;
 mod outside_inputs_digest;
 #[cfg(test)]
@@ -23,6 +30,8 @@ mod revision_vcs_vcs;
 mod rule_files_vcs;
 mod rule_files_vcs_vcs;
 mod scope_paths;
+mod write_large_file;
+mod write_tree_file;
 
 pub use commit_files::commit_files;
 pub use commit_scope_digest::commit_scope_digest;

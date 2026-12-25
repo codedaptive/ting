@@ -11,7 +11,7 @@ use super::parent_graph_commit::parent_graph_commit;
 use super::snapshot_graph_source::snapshot_graph_source;
 use crate::GraphTarget;
 use ::index::overlay::{catch_up_graph_copy, GraphCatchUp, GraphMove};
-use ::index::{IndexOptions, MAX_SOURCE_FILE_SIZE_BYTES};
+use ::index::IndexOptions;
 use ::repo_state::{commit_files, Revision, Vcs};
 use ::store::location::remove_database_files;
 use ::store::registry::{GraphRecord, RegistryState};
@@ -38,11 +38,11 @@ pub(super) fn copy_graph_over_moved_parent(
     let dir = Path::new(&target.dir);
     let parent = parent_graph(registry, parent_now)?;
     let commit_now = parent.commit.as_str();
-    let blobs_now = commit_files(vcs, dir, &Revision(commit_now.into()), MAX_SOURCE_FILE_SIZE_BYTES)
+    let blobs_now = commit_files(vcs, dir, &Revision(commit_now.into()))
         .map_err(|e| WatchSyncError::Failed(format!("could not list the parent graph's commit {commit_now}: {e}")))?;
     let Some(blobs_then) = parent_graph_commit(registry, parent_then)
         .ok()
-        .and_then(|commit| commit_files(vcs, dir, &Revision(commit.into()), MAX_SOURCE_FILE_SIZE_BYTES).ok())
+        .and_then(|commit| commit_files(vcs, dir, &Revision(commit.into())).ok())
     else {
         return Ok(None);
     };

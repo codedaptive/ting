@@ -47,7 +47,7 @@ pub(super) fn copy_graph_to_commit(
         )?;
         return Ok(Some(store));
     }
-    if bring_root_to_commit(vcs, dir, &source.commit, &target.commit, &store, tree, options, cancel)? {
+    if bring_root_to_commit(vcs, dir, &source.commit, files, &store, tree, options, cancel)? {
         return Ok(Some(store));
     }
     store.close().map_err(store_error)?;

@@ -28,7 +28,7 @@ pub(super) fn bring_layer_over_parent(
     let dir = Path::new(&target.dir);
     let revision = Revision(parent.commit.clone());
     let failed = |e: VcsError| WatchSyncError::Failed(format!("could not read the parent graph's commit {}: {e}", parent.commit));
-    let blobs = commit_files(vcs, dir, &revision, MAX_SOURCE_FILE_SIZE_BYTES).map_err(failed)?;
+    let blobs = commit_files(vcs, dir, &revision).map_err(failed)?;
     if target.scope_digest == parent.scope_digest && !scope_file_changed(&blobs, files) {
         return bring_layer_paths(&blobs, None, files, in_scope, store, tree, options, cancel);
     }
