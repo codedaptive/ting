@@ -6,7 +6,7 @@ use super::remove_linked_index::remove_linked_index;
 use super::remove_missing_index::remove_missing_index;
 use super::remove_under_locks::remove_under_locks;
 use super::service_shared::ServiceShared;
-use super::{IndexRemoval, KeptIndexEntry, QueuePlace, REBUILD_IN_PROGRESS_MESSAGE};
+use super::{IndexRemoval, KeptIndexEntry, QueuePlace, REBUILD_IN_PROGRESS_MESSAGE, UNINIT_STOPPING_MESSAGE};
 use crate::folder::{index_folder, is_rebuild_in_progress_in};
 use ::shared::git::canonical_path;
 use ::store::location::{index_dir_in, RemovalReport};
@@ -25,7 +25,7 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
     {
         let mut state = shared.lock();
         if state.stopping {
-            return Err(WatchSyncError::Failed("the index builder is stopping".into()));
+            return Err(WatchSyncError::Failed(UNINIT_STOPPING_MESSAGE.into()));
         }
         if state.building.contains(&key) {
             return Err(WatchSyncError::LockUnavailable(format!("a build of {name} is under way")));

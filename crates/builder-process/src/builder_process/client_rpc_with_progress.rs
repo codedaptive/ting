@@ -1,6 +1,10 @@
 mod resend_request;
+mod unresent_answer;
+#[cfg(test)]
+mod unresent_answer_tests;
 
 use self::resend_request::resend_request;
+use self::unresent_answer::unresent_answer;
 use std::io::Write;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -22,6 +26,7 @@ struct Request {
     line: String,
     generation: u64,
     deadline: Option<(Instant, Duration)>,
+    unresent: Option<&'static str>,
 }
 
 pub(super) fn client_rpc_with_progress(
@@ -54,10 +59,12 @@ pub(super) fn rpc_with_ceiling(
     }
     drop(state);
 
-    let mut line = serde_json::to_string(&make(id)).unwrap_or_default();
+    let made = make(id);
+    let unresent = unresent_answer(&made);
+    let mut line = serde_json::to_string(&made).unwrap_or_default();
     line.push('\n');
     send(shared, stdin, &line);
-    let request = Request { id, line, generation, deadline };
+    let request = Request { id, line, generation, deadline, unresent };
     let (mut state, answer) = wait_for_answer(shared, request, progress);
     *ceiling = state.ceilings.remove(&id);
     state.pending.remove(&id);
@@ -112,6 +119,10 @@ fn wait_for_answer<'a>(
             Some(Some(answer)) => return (state, answer),
             Some(None) => {}
             None => return (state, Err(not_running())),
+        }
+        let sent_to_gone = state.child.as_ref().map(|child| child.generation) != Some(request.generation);
+        if let (true, Some(answer)) = (sent_to_gone, request.unresent) {
+            return (state, Err(WatchSyncError::Failed(answer.into())));
         }
         let wait = match remaining(request.deadline) {
             Ok(wait) => wait,

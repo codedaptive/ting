@@ -3,6 +3,7 @@ use std::path::Path;
 use super::hold_key::HoldKey;
 use super::release_end::ReleaseEnd;
 use super::service_shared::ServiceShared;
+use super::UNINIT_STOPPING_MESSAGE;
 use crate::folder::lock_path_in;
 use ::host_lock::writer::{writer_lock_held_message, WriterLockInfo, WRITER_LOCK_FILE};
 use ::watch_sync::WatchSyncError;
@@ -15,7 +16,7 @@ pub(super) fn removal_refusal(
 ) -> Option<WatchSyncError> {
     let holders = shared.lock().store_users.get(key).map(|users| users.join(", "));
     match (end, holders) {
-        (ReleaseEnd::Stopping, _) => Some(WatchSyncError::Failed("the index builder is stopping".into())),
+        (ReleaseEnd::Stopping, _) => Some(WatchSyncError::Failed(UNINIT_STOPPING_MESSAGE.into())),
         (ReleaseEnd::CloseFailed(message), _) => Some(WatchSyncError::Failed(format!(
             "could not close the index of {}: {message}; uninit removed nothing",
             key.root

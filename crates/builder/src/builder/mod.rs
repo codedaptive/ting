@@ -230,6 +230,7 @@ mod retry_failed_graph;
 mod discard_older_index;
 mod hold_index_file;
 mod own_layer_built;
+mod uninit_stopping_message;
 mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;
@@ -513,6 +514,7 @@ pub use open_layer_base::open_layer_base;
 pub use open_own_layer::open_own_layer;
 pub use read_layer_currency_in::read_layer_currency_in;
 pub use rebuild_in_progress_message::REBUILD_IN_PROGRESS_MESSAGE;
+pub use uninit_stopping_message::UNINIT_STOPPING_MESSAGE;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;
 pub use maintenance::MaintenanceReport;
@@ -721,6 +723,8 @@ mod rearm_watch_tests;
 #[cfg(test)]
 mod rebuild_in_progress_message_tests;
 #[cfg(test)]
+mod uninit_stopping_message_tests;
+#[cfg(test)]
 mod refused_discard_outcome_tests;
 #[cfg(test)]
 mod rehold_root_tests;
@@ -730,6 +734,8 @@ mod release_every_hold_tests;
 mod release_hold_tests;
 #[cfg(test)]
 mod kept_index_reason_from_tests;
+#[cfg(test)]
+mod removal_refusal_tests;
 #[cfg(test)]
 mod remove_index_root_tests;
 #[cfg(test)]
