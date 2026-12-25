@@ -515,8 +515,10 @@ fn handler_index_answer(case: &str) {
         project_path: fixture.root().to_path_buf(),
         focus: vec![],
         args: match case {
-            "explore" => json!({"query": "alpha"}),
-            "node" => json!({"symbol": "alpha"}),
+            "explore" | "search" => json!({"query": "alpha"}),
+            "grep" => json!({"pattern": "alpha"}),
+            "node" | "impact" | "callers" | "callees" => json!({"symbol": "alpha"}),
+            "files" | "suspects" | "status" => json!({}),
             "blast" | "orphans" => json!({"base": "HEAD"}),
             _ => unreachable!(),
         }.as_object().unwrap().clone(),
@@ -538,13 +540,23 @@ fn handler_index_answer(case: &str) {
         "node" => ::tool_node::handlers::node::handle_node(project, args, mismatch),
         "blast" => ::tool_blast::handlers::blast::handle_blast(project, args, mismatch),
         "orphans" => ::tool_orphans::handlers::orphans::handle_orphans(project, args, mismatch),
+        "grep" => handle_grep(project, args, mismatch),
+        "files" => handle_files(project, args, mismatch),
+        "search" => ::tool_nav::handlers::search::handle_search(project, args, mismatch),
+        "impact" => handle_impact(project, args, mismatch),
+        "suspects" => ::tool_suspects::handlers::suspects::handle_suspects(project, args, mismatch),
+        "status" => ::tool_status::handlers::status::handle_status(project, args, mismatch),
+        "callers" => handle_callers(project, args, mismatch),
+        "callees" => ::tool_nav::handlers::callees::handle_callees(project, args, mismatch),
         _ => unreachable!(),
     }).unwrap();
     assert!(!result.is_error, "{case}: {:?}", result.content);
     assert!(result.content.iter().all(|item| item.text != PARTIAL_INDEX_SIGN), "{case}: {:?}", result.content);
     let text = &result.content[0].text;
-    let (_, tail) = text.split_once(&format!("\n\n{PARTIAL_INDEX_SIGN}\n\n"))
+    let (before, tail) = text.split_once(&format!("\n\n{PARTIAL_INDEX_SIGN}\n\n"))
         .unwrap_or_else(|| panic!("{case}: {text}"));
+    assert!(before.lines().all(|line| !line.starts_with("Stale: ")
+        && !line.starts_with("Folder: ") && !line.starts_with("Index: ")), "{case}: {text}");
     let mut lines = tail.lines()
         .skip_while(|line| line.starts_with("Stale: ") || line.starts_with("Folder: "))
         .peekable();
@@ -558,6 +570,14 @@ cases!(handler_index_answer;
     partial_folder_node_index_last: "node",
     partial_folder_blast_index_last: "blast",
     partial_folder_orphans_index_last: "orphans",
+    partial_folder_grep_index_last: "grep",
+    partial_folder_files_index_last: "files",
+    partial_folder_search_index_last: "search",
+    partial_folder_impact_index_last: "impact",
+    partial_folder_suspects_index_last: "suspects",
+    partial_folder_status_index_last: "status",
+    partial_folder_callers_index_last: "callers",
+    partial_folder_callees_index_last: "callees",
 );
 
 fn file_view(case: &str) {
