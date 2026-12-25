@@ -42,7 +42,7 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
         Some(found) if found.is_symlink() => remove_linked_index(shared, &root, &key).map(|report| (true, report)),
         Some(_) => remove_under_locks(shared, &root, &key, &index_dir),
     };
-    let removal = report.and_then(|(removed, report)| Ok(IndexRemoval { removed, kept: kept_entries(report, name)? }));
+    let removal = report.and_then(|(removed, report)| index_removal(removed, report, name));
     {
         let mut state = shared.lock();
         state.building.remove(&key);
@@ -50,6 +50,11 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
     }
     shared.notify();
     removal
+}
+
+fn index_removal(removed: bool, mut report: RemovalReport, name: &str) -> Result<IndexRemoval, WatchSyncError> {
+    let unlinked = std::mem::take(&mut report.unlinked).iter().map(|path| path.to_string_lossy().into_owned()).collect();
+    Ok(IndexRemoval { removed, kept: kept_entries(report, name)?, unlinked })
 }
 
 fn kept_entries(report: RemovalReport, name: &str) -> Result<Vec<KeptIndexEntry>, WatchSyncError> {

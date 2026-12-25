@@ -7,4 +7,6 @@ use super::KeptIndexEntry;
 pub struct IndexRemoval {
     pub removed: bool,
     pub kept: Vec<KeptIndexEntry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unlinked: Vec<String>,
 }
