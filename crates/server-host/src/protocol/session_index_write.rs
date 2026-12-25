@@ -90,17 +90,19 @@ fn builder_write(
     quiet: bool,
     events: &mut dyn FnMut(&str),
 ) -> WriteReply {
+    let key = folder_key(root, folder);
+    let builder_folder = key.as_deref();
     let projects = &engine.projects;
-    let queue_place = || builder.queue_place_in(root, folder_key(root, folder).as_deref(), true);
+    let queue_place = || builder.queue_place_in(root, builder_folder, true);
     let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
     match op {
-        "init" => builder_write_answer(builder.init_with_progress(root, folder, &mut progress), &queue_place),
+        "init" => builder_write_answer(builder.init_with_progress(root, builder_folder, &mut progress), &queue_place),
         "index" => builder_write_answer(projects.release_fenced_in(root, folder, || {
-            builder.index_with_progress(root, folder, quiet, &mut progress)
+            builder.index_with_progress(root, builder_folder, quiet, &mut progress)
         }), &queue_place),
         _ => builder_write_answer(projects.release_fenced_in(root, folder, || {
-            ::repo_state::end_freshness_measurements_of(&database_path_in(&canonical_path(root), folder));
-            builder.remove_index(root, folder)
+            let _fence = ::repo_state::fence_freshness_measurements(&database_path_in(&canonical_path(root), folder));
+            builder.remove_index(root, builder_folder)
         }), &queue_place),
     }
 }
