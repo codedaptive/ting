@@ -1,0 +1,275 @@
+// codechi:test zit
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{mpsc, Arc, Mutex};
+
+use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
+use ::builder::{BuilderRequest, BuilderService};
+use ::repo_state::GitVcs;
+use ::store::location::{database_path, graph_file_path};
+use ::store::registry::{GraphRecord, JobTarget, Registry, RegistryState, StoreState};
+use ::store::Store;
+use serde_json::{json, Value};
+
+use crate::builder_process_support::{wait_for, LIMIT};
+use crate::builder_service_support::{options, JobLines, EVENT_HANG_GUARD};
+use crate::support::{git, temp_tree, write, TempTree};
+
+struct Fixture {
+    _tree: TempTree,
+    state: PathBuf,
+    zone: PathBuf,
+    requests: [PathBuf; 2],
+    root_commit: String,
+    zone_commit: String,
+}
+
+impl Fixture {
+    fn new(name: &str) -> Self {
+        let tree = temp_tree(name);
+        let root = tree.root.join("root");
+        write(&root, "root.rs", "pub fn root_marker() {}\n");
+        git(&root, &["init", "-q", "-b", "main"]);
+        git(&root, &["config", "ccvcslib.trunk", "main"]);
+        git(&root, &["add", "."]);
+        git(&root, &["commit", "-q", "-m", "root"]);
+        let root_commit = git(&root, &["rev-parse", "HEAD"]);
+        let zone = tree.root.join("zone");
+        git(&root, &["worktree", "add", "-q", "-b", "zone", zone.to_str().unwrap()]);
+        git(&root, &["config", "branch.zone.ccvcslibparent", "main"]);
+        write(&zone, "zone.rs", "pub fn zone_marker() {}\n");
+        git(&zone, &["add", "zone.rs"]);
+        git(&zone, &["commit", "-q", "-m", "zone"]);
+        let zone_commit = git(&zone, &["rev-parse", "HEAD"]);
+        let requests = [tree.root.join("request-one"), tree.root.join("request-two")];
+        for (branch, path) in ["request-one", "request-two"].into_iter().zip(&requests) {
+            git(&zone, &["worktree", "add", "-q", "-b", branch, path.to_str().unwrap(), "zone"]);
+            git(&root, &["config", &format!("branch.{branch}.ccvcslibparent"), "zone"]);
+            write(path, "request.rs", "pub fn request_marker() {}\n");
+            git(path, &["add", "request.rs"]);
+            git(path, &["commit", "-q", "-m", branch]);
+        }
+        let vcs = GitVcs::default();
+        let state = tree.root.join("state");
+        register_project_over(&state, &zone, &RegisterOptions {
+            kind: Some(ProjectKind::Overlay),
+            base: Some(root.to_str().unwrap().into()),
+            ..Default::default()
+        }, &vcs).unwrap();
+        let base = Store::open_writer(&database_path(&root)).unwrap();
+        let index_options = crate::support::options(&vcs);
+        assert!(::index::index_repo(&root, &base, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
+        let (_, built) = ::index::overlay::catch_up_overlay(
+            &database_path(&zone), &|| Ok(Box::new(Store::open_reader(&database_path(&root)).unwrap())),
+            &vcs, &zone, &index_options, &mut |_| {}, None,
+        ).unwrap();
+        assert!(built.is_some_and(|result| result.success));
+        base.close().unwrap();
+        Self { _tree: tree, state, zone, requests, root_commit, zone_commit }
+    }
+
+    fn register(&self, path: &Path, base: &Path) {
+        register_project_over(&self.state, path, &RegisterOptions {
+            kind: Some(ProjectKind::Overlay),
+            base: Some(base.to_str().unwrap().into()),
+            ..Default::default()
+        }, &GitVcs::default()).unwrap();
+    }
+
+    fn move_zone(&self) -> String {
+        write(&self.zone, "zone.rs", "pub fn zone_after_move() {}\n");
+        git(&self.zone, &["add", "zone.rs"]);
+        git(&self.zone, &["commit", "-q", "-m", "move zone"]);
+        git(&self.zone, &["rev-parse", "HEAD"])
+    }
+}
+
+struct Driver {
+    service: BuilderService,
+    messages: mpsc::Receiver<String>,
+    jobs: Arc<JobLines>,
+    count: Arc<AtomicUsize>,
+    entered: mpsc::Receiver<usize>,
+    release: Option<mpsc::Sender<()>>,
+    next_id: u64,
+}
+
+impl Driver {
+    fn start(f: &Fixture, block_at: usize) -> Self {
+        let (send, messages) = mpsc::channel();
+        let jobs = Arc::new(JobLines::default());
+        let service = BuilderService::start(options(&f.state, send, jobs.clone())).unwrap();
+        let (enter, entered) = mpsc::channel();
+        let (release, released) = mpsc::channel();
+        let released = Mutex::new(released);
+        let count = Arc::new(AtomicUsize::new(0));
+        let calls = count.clone();
+        service.on_graph_before_publish(Arc::new(move || {
+            let n = calls.fetch_add(1, Ordering::SeqCst) + 1;
+            let _ = enter.send(n);
+            if n == block_at {
+                let _ = released.lock().unwrap().recv_timeout(EVENT_HANG_GUARD);
+            }
+        }));
+        Self { service, messages, jobs, count, entered, release: Some(release), next_id: 0 }
+    }
+
+    fn request(&mut self, op: &str, fields: Value) -> Value {
+        self.next_id += 1;
+        let mut request = json!({"id": self.next_id, "op": op});
+        request.as_object_mut().unwrap().extend(fields.as_object().unwrap().clone());
+        self.service.handle(serde_json::from_value::<BuilderRequest>(request).unwrap());
+        loop {
+            let reply: Value = serde_json::from_str(&self.messages.recv_timeout(EVENT_HANG_GUARD).unwrap()).unwrap();
+            if reply["id"] == self.next_id {
+                assert_eq!(reply["ok"], true, "{reply}");
+                return reply;
+            }
+        }
+    }
+
+    fn ensure(&mut self, f: &Fixture, n: usize) {
+        f.register(&f.requests[n], &f.zone);
+        let reply = self.request("ensure", json!({"projectPath": f.requests[n]}));
+        assert_eq!(reply["result"]["kind"], "building");
+    }
+
+    fn unblock(&mut self) {
+        self.release.take().unwrap().send(()).unwrap();
+    }
+}
+
+impl Drop for Driver {
+    fn drop(&mut self) {
+        self.release.take();
+        self.service.stop(LIMIT);
+    }
+}
+
+fn read(state: &Path) -> RegistryState {
+    Registry::open(state).unwrap().read().unwrap()
+}
+
+fn published(state: &RegistryState, commit: &str) -> Option<GraphRecord> {
+    state.graphs.iter().find(|graph| graph.commit == commit && graph.state == StoreState::Published).cloned()
+}
+
+fn wait_graph(state: &Path, commit: &str) -> GraphRecord {
+    let found = std::cell::RefCell::new(None);
+    assert!(wait_for(|| {
+        *found.borrow_mut() = Registry::open(state).and_then(|registry| registry.read()).ok()
+            .and_then(|registry| published(&registry, commit));
+        found.borrow().is_some()
+    }), "graph for {commit} did not publish");
+    found.into_inner().unwrap()
+}
+
+fn wait_layer(driver: &Driver, f: &Fixture, path: &Path) {
+    assert!(driver.jobs.wait_ended_ok("open", path.to_str().unwrap()), "{:?}", driver.jobs.all());
+    assert!(wait_for(|| Registry::open(&f.state).and_then(|registry| registry.read())
+        .is_ok_and(|registry| registry.jobs.is_empty())));
+}
+
+#[test]
+fn zit_graph_is_published_once_and_reused_by_a_second_folder() {
+    let f = Fixture::new("graph-reuse");
+    let mut driver = Driver::start(&f, 0);
+    driver.ensure(&f, 0);
+    wait_layer(&driver, &f, &f.requests[0]);
+    let root = wait_graph(&f.state, &f.root_commit);
+    let identity = root.identity.as_ref().unwrap();
+    assert_eq!(root.parent, None);
+    assert_eq!(root.file, graph_file_path(&f.state, identity));
+    assert!(root.file.is_file());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(std::fs::metadata(&root.file).unwrap().permissions().mode() & 0o777, 0o444);
+    }
+    let before = driver.count.load(Ordering::SeqCst);
+    let log_before = driver.jobs.all().len();
+    driver.ensure(&f, 1);
+    wait_layer(&driver, &f, &f.requests[1]);
+    let state = read(&f.state);
+    let again = published(&state, &f.root_commit).unwrap();
+    assert_eq!((again.graph_id, again.identity), (root.graph_id, root.identity));
+    let mut keys = HashSet::new();
+    for graph in &state.graphs {
+        assert!(keys.insert((&graph.repository, &graph.commit, &graph.parent, &graph.scope_digest)));
+    }
+    assert_eq!(driver.count.load(Ordering::SeqCst), before);
+    assert!(!driver.jobs.all()[log_before..].iter().any(|line|
+        line.contains(" job start prepare-graph ") || line.contains(" job start build-root-graph ")));
+    assert!(state.jobs.is_empty());
+}
+
+#[test]
+fn zit_layer_waits_for_an_unpublished_graph_then_finishes_without_another_call() {
+    let f = Fixture::new("graph-wait");
+    let mut driver = Driver::start(&f, 1);
+    driver.ensure(&f, 0);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 1);
+    let state = read(&f.state);
+    assert!(state.graphs.iter().any(|graph| graph.commit == f.root_commit && graph.state != StoreState::Published));
+    assert!(state.jobs.iter().any(|job| matches!(&job.target, JobTarget::Branch { commit, .. } if commit == &f.root_commit)));
+    let answer = driver.request("layerState", json!({"root": f.requests[0], "ask": false}));
+    assert_eq!(answer["result"]["state"], "queued", "{answer}");
+    assert!(!driver.jobs.ended_ok("open", f.requests[0].to_str().unwrap()));
+    driver.unblock();
+    wait_graph(&f.state, &f.root_commit);
+    wait_layer(&driver, &f, &f.requests[0]);
+    assert!(read(&f.state).jobs.is_empty());
+}
+
+#[test]
+fn zit_branch_move_publishes_beside_the_old_graph_without_folder_jobs() {
+    let f = Fixture::new("graph-branch-move");
+    let mut driver = Driver::start(&f, 0);
+    for n in 0..2 {
+        driver.ensure(&f, n);
+        wait_layer(&driver, &f, &f.requests[n]);
+    }
+    let old = wait_graph(&f.state, &f.zone_commit);
+    let old_id = old.identity.as_ref().unwrap().clone();
+    let before = driver.jobs.all().len();
+    let new_commit = f.move_zone();
+    let new = wait_graph(&f.state, &new_commit);
+    let new_id = new.identity.as_ref().unwrap();
+    assert_ne!(&old_id, new_id);
+    assert!(graph_file_path(&f.state, &old_id).is_file());
+    assert!(graph_file_path(&f.state, new_id).is_file());
+    assert!(wait_for(|| {
+        let state = read(&f.state);
+        published(&state, &f.zone_commit).is_some_and(|graph| graph.identity.as_deref() == Some(old_id.as_str()))
+            && state.branches.iter().any(|branch| branch.repository == new.repository && branch.branch == "zone"
+                && branch.parent == new.parent && branch.scope_digest == new.scope_digest && branch.identity == *new_id)
+            && state.jobs.is_empty()
+    }));
+    for path in &f.requests {
+        let place = driver.request("queuePlace", json!({"root": path, "ask": false}));
+        assert_eq!(place["result"]["place"], "notQueued", "{place}");
+        assert!(!driver.jobs.all()[before..].iter().any(|line| line.contains(" job start ") && line.ends_with(path.to_str().unwrap())));
+    }
+}
+
+#[test]
+fn zit_graph_whose_branch_moved_before_publication_is_kept_without_pointer() {
+    let f = Fixture::new("graph-moved-before-publication");
+    let mut driver = Driver::start(&f, 2);
+    driver.ensure(&f, 0);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 1);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 2);
+    let state = read(&f.state);
+    let preparing = state.graphs.iter().find(|graph| graph.commit == f.zone_commit).unwrap();
+    assert_eq!(preparing.state, StoreState::Publishing);
+    let identity = preparing.identity.as_ref().unwrap().clone();
+    let moved = f.move_zone();
+    assert_ne!(moved, f.zone_commit);
+    driver.unblock();
+    let graph = wait_graph(&f.state, &f.zone_commit);
+    assert_eq!(graph.identity.as_deref(), Some(identity.as_str()));
+    assert!(graph_file_path(&f.state, &identity).is_file());
+    assert!(!read(&f.state).branches.iter().any(|branch| branch.repository == graph.repository
+        && branch.branch == "zone" && branch.identity == identity));
+}

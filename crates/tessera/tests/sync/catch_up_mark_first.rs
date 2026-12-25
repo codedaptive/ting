@@ -40,6 +40,7 @@ fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
     let old_revision = base.content_revision().unwrap();
     let commit = Revision(git(&root, &["rev-parse", "HEAD"]));
     let layer = LayeredStore::create(&layer_db, Box::new(Store::open_reader(&base_db).unwrap())).unwrap();
+    write(&worktree, "file.rs", "pub fn own_before() {}\n");
     let (layer, build) = build_overlay(layer, old_revision, &vcs, &worktree, &commit, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(build.success);
     assert!(layer.own_metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().is_some());
@@ -58,6 +59,13 @@ fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
     };
     let old_pin = metadata("base_content_revision");
     let old_build = metadata(OVERLAY_BUILD_KEY);
+    let rows = || -> Vec<Vec<rusqlite::types::Value>> {
+        raw.prepare("SELECT * FROM nodes ORDER BY id").unwrap()
+            .query_map([], |row| (0..row.as_ref().column_count()).map(|i| row.get(i)).collect())
+            .unwrap().map(Result::unwrap).collect()
+    };
+    let old_rows = rows();
+    assert_eq!(raw.query_row("SELECT COUNT(*) FROM nodes WHERE name = 'own_before'", [], |row| row.get::<_, i64>(0)).unwrap(), 1);
     assert_eq!(old_pin.as_deref(), Some(old_revision.to_string().as_str()));
     assert_ne!(old_build.as_deref(), Some("1"));
     raw.execute_batch(trigger).unwrap();
@@ -77,9 +85,11 @@ fn catch_up_cut(name: &str, trigger: &str, expected_error: &str) {
             "{name}"
         );
     } else {
-        assert_eq!(layer.own_metadata("base_content_revision").unwrap(), Some(base.content_revision().unwrap().to_string()), "{name}");
-        assert_eq!(layer.own_completion().unwrap(), IndexCompletion::Incomplete, "{name}");
-        assert_eq!(layer.own_metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"), "{name}");
-        assert_eq!(overlay_currency_of(&layer).unwrap(), OverlayCurrency::Marked, "{name}");
+        assert_eq!(layer.own_metadata("base_content_revision").unwrap(), old_pin, "{name}");
+        assert_eq!(layer.own_completion().unwrap(), IndexCompletion::Complete, "{name}");
+        assert_eq!(layer.own_metadata(OVERLAY_BUILD_KEY).unwrap(), old_build, "{name}");
+        assert_eq!(rows(), old_rows, "{name}");
+        assert_eq!(overlay_currency_of(&layer).unwrap(), OverlayCurrency::Stale, "{name}");
+        assert!(!layer_db.parent().unwrap().join("rebuild").exists(), "{name}");
     }
 }

@@ -148,6 +148,7 @@ mod worker_child;
 mod zit_overrun_ends_only_its_worker;
 mod zit_killed_worker_releases_its_reservation;
 mod zit_fallback_only_not_indexed;
+mod zit_graph_jobs;
 mod zit_builder_process_takeover;
 mod zit_cold_reservation_released;
 mod zit_layers_of_one_repo_run_together;
