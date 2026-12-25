@@ -27,7 +27,7 @@ pub(super) fn seed_worktree_index_in(
     ask: bool,
 ) -> Result<Option<String>, String> {
     let Some(builder) = engine.builder.as_deref() else { return Ok(None) };
-    let mut building_gate = |note: Option<String>, root: &Path| {
+    let building_gate = |note: Option<String>, root: &Path| {
         if note.is_some() {
             if ask {
                 ask_for_queued_job(builder, root, folder);

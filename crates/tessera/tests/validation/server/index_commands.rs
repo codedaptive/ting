@@ -307,7 +307,7 @@ fn uninit_foreign_case(name: &str) {
     #[cfg(unix)]
     if name == "unknown_unreadable" {
         use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0)).unwrap();
+        std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();
     }
     let mut env = vec![("CCTING_NO_WATCH", "1"), ("CCTING_UNICODE", "1")];
     if name == "headerless_key_in_backup" { env.push(("HOME", p.0.to_str().unwrap())); }
