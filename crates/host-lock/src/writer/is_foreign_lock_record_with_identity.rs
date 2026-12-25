@@ -8,22 +8,7 @@ use crate::lockfile::process_start_time;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
-/// Applies the fork's foreign-record rules, checking reused PIDs before copied indexes.
-/// A changed OS start time makes a live PID foreign without needing an index identity.
-/// A copied record needs all of these:
-/// - another non-empty root, compared exactly against the canonical project root (or the supplied path if
-///   canonicalization fails);
-/// - both non-empty recorded identities, each differing from the caller-selected identity;
-/// - a caller-selected identity whose database has exactly one hard link;
-/// - the recorded root's index identity in the caller's `folder`, read now, absent or having a different
-///   database identity;
-/// - the recorded root's `folder` directory, stat'd now, absent or differing from the selected dir_id
-///   (off unix it has no identity, so this always holds).
-/// The probes are the recorded root's index folder and database as the store resolves them for `folder`
-/// (None: the default folder).
-/// These checks exempt a matching root, either matching recorded identity, a multiply linked selected
-/// database, and a recorded root whose current directory or database identity matches the selected identity.
-pub(crate) fn is_foreign_lock_record_with_identity(
+pub fn is_foreign_lock_record_with_identity(
     record: &WriterLockInfo,
     project_root: &Path,
     folder: Option<&str>,

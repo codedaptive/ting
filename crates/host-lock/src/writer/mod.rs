@@ -28,12 +28,10 @@ pub mod is_rebuild_in_progress;
 pub mod mark_writer_ready;
 mod read_index_identity;
 pub mod read_writer_lock;
-mod rebuild_lock_file;
 pub mod release_writer_lock;
 mod set_writer_state_dir;
 pub mod try_acquire_writer_lock;
 mod writer_acquire;
-mod writer_lock_file;
 pub mod writer_lock_held_message;
 mod writer_lock_info;
 mod writer_lock_info_stamped;
@@ -54,7 +52,7 @@ mod rebuild_kind_of_count;
 pub mod with_rebuild_locks_at_database;
 pub mod process_index_folder;
 mod writer_lock_info_stamped_with_identity;
-pub(crate) use is_foreign_lock_record_with_identity::is_foreign_lock_record_with_identity;
+pub use is_foreign_lock_record_with_identity::is_foreign_lock_record_with_identity;
 pub use read_index_identity_at_database::read_index_identity_at_database;
 pub use release_writer_lock_at_path::release_writer_lock_at_path;
 pub use try_acquire_writer_lock_at_path::try_acquire_writer_lock_at_path;
@@ -75,12 +73,11 @@ pub use is_rebuild_in_progress::is_rebuild_in_progress;
 pub use mark_writer_ready::mark_writer_ready;
 pub use read_index_identity::read_index_identity;
 pub use read_writer_lock::read_writer_lock;
-pub use rebuild_lock_file::REBUILD_LOCK_FILE;
 pub use release_writer_lock::release_writer_lock;
 pub use set_writer_state_dir::set_writer_state_dir;
 pub use try_acquire_writer_lock::try_acquire_writer_lock;
 pub use writer_acquire::WriterAcquire;
-pub use writer_lock_file::WRITER_LOCK_FILE;
+pub use ::store::location::{WRITER_LOCK_FILE, REBUILD_LOCK_FILE};
 pub use writer_lock_held_message::writer_lock_held_message;
 pub use writer_lock_info::WriterLockInfo;
 pub use writer_pid_path::writer_pid_path;
@@ -100,8 +97,6 @@ mod read_index_identity_tests;
 #[cfg(test)]
 mod read_writer_lock_tests;
 #[cfg(test)]
-mod rebuild_lock_file_tests;
-#[cfg(test)]
 mod release_writer_lock_tests;
 #[cfg(test)]
 mod set_writer_state_dir_tests;
@@ -113,8 +108,6 @@ mod test_lock_records;
 mod try_acquire_writer_lock_tests;
 #[cfg(test)]
 mod writer_acquire_tests;
-#[cfg(test)]
-mod writer_lock_file_tests;
 #[cfg(test)]
 mod writer_lock_held_message_tests;
 #[cfg(test)]
