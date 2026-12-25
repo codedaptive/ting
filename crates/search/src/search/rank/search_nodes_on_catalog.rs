@@ -38,6 +38,11 @@ pub fn search_nodes_on_catalog(
         .layer_node_ids
         .as_deref()
         .map_or(&[][..], Vec::as_slice);
+    let nodes_of = |ids: &[&str]| {
+        store
+            .nodes_by_ids(ids)
+            .map_err(|err| format!("search: reading tied candidates: {err}"))
+    };
     let mut candidates = candidate_page(
         store,
         catalog,
@@ -48,9 +53,10 @@ pub fn search_nodes_on_catalog(
         &filters,
         &budgets,
         options.offset,
+        &nodes_of,
     )?;
     if !query.is_empty() {
-        exact_name_supplement(catalog, query, &filters, &mut candidates);
+        exact_name_supplement(catalog, query, &filters, &mut candidates, &nodes_of)?;
     }
     let mut results = with_nodes(store, candidates)?;
     if let Some(fields) = &filters.fields {
