@@ -255,7 +255,7 @@ fn create_generation(dir: &TempDir, key: &OwnLayerKey, number: u64, finished: bo
 #[test]
 fn adopt_own_layer_selection() {
     let identity = "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65";
-    for case in ["mixed", "missing pin", "unreadable pin", "mismatched pin"] {
+    for case in ["mixed", "missing pin", "unreadable pin", "mismatched pin", "finished with garbage", "garbage alone"] {
         let dir = TempDir::new("adopt-selection");
         let state = dir.join("state");
         std::fs::create_dir_all(&state).unwrap();
@@ -285,6 +285,26 @@ fn adopt_own_layer_selection() {
             assert!(!folder.join(".ccting/ccting-own-4.db").exists(), "{case} higher unfinished discarded");
             assert!(registry.recovery_findings().unwrap().contains(&RecoveryFinding::Unadopted { path: lower, rebuilt_at: 100 }), "{case}");
             assert_eq!(registry.prepare_own_generation(&key, &[]).unwrap(), 5, "{case} next generation");
+        } else if matches!(case, "finished with garbage" | "garbage alone") {
+            let index = folder.join(".ccting");
+            std::fs::create_dir_all(&index).unwrap();
+            let number = if case == "finished with garbage" {
+                create_generation(&dir, &key, 1, true, &[]);
+                2
+            } else {
+                1
+            };
+            let garbage = index.join(format!("ccting-own-{number}.db"));
+            std::fs::write(&garbage, vec![b'x'; 4096]).unwrap();
+            let finished = if number == 2 { Some(std::fs::read(index.join("ccting-own-1.db")).unwrap()) } else { None };
+            let expected = if number == 2 { Some(1) } else { None };
+            assert_eq!(registry.adopt_own_layer(&key, 200).unwrap(), expected, "{case}");
+            assert_eq!(registry.read().unwrap().own_layers[0].current_generation, expected, "{case}");
+            assert_eq!(std::fs::read(&garbage).unwrap(), vec![b'x'; 4096], "{case}");
+            if let Some(before) = finished {
+                assert_eq!(std::fs::read(index.join("ccting-own-1.db")).unwrap(), before, "{case}");
+            }
+            assert_eq!(registry.prepare_own_generation(&key, &[]).unwrap(), number + 1, "{case} next generation");
         } else {
             if case == "unreadable pin" || case == "mismatched pin" {
                 std::fs::create_dir_all(graph.parent().unwrap()).unwrap();
