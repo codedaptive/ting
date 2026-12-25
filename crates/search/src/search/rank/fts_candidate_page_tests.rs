@@ -70,7 +70,7 @@ mod integration {
         let nodes: Vec<Node> = (1..=4)
             .map(|i| Node {
                 start_line: i,
-                ..node(&format!("n{i}"), "alpha", "same.rs")
+                ..node(&format!("n{}", 5 - i), "alpha", "same.rs")
             })
             .collect();
         for reversed in [false, true] {
@@ -79,7 +79,7 @@ mod integration {
                 rows.reverse();
             }
             let mut index = RankIndex::new("fts-page-tied-key", &rows, true);
-            assert_eq!(ids(&page(&mut index, 2, 1), |c| &c.id), ["n2", "n3"], "reversed {reversed}");
+            assert_eq!(ids(&page(&mut index, 2, 1), |c| &c.id), ["n3", "n2"], "reversed {reversed}");
         }
     }
 

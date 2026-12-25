@@ -56,7 +56,7 @@ fn rit_supplement_follows_an_equal_scoring_source_hit() {
 fn rit_final_limit_preserves_each_sources_tie_order() {
     let nodes: Vec<_> = (1..=6).map(|i| ::shared::Node {
         start_line: i,
-        ..node(&format!("n{i}"), "alpha", "same.rs")
+        ..node(&format!("n{}", 7 - i), "alpha", "same.rs")
     }).collect();
     for (query, sidecar) in [("alpha", true), ("lph", false), ("alpxa", false), ("kind:function", false)] {
         for reversed in [false, true] {
@@ -66,7 +66,7 @@ fn rit_final_limit_preserves_each_sources_tie_order() {
             let mut catalog = NodeCatalog::default();
             catalog.refresh(&index.store).unwrap();
             let got = search_nodes_on_catalog(&index.store, &catalog, &mut index.reader, query, &SearchOptions::default(), SearchLimit::Count(2)).unwrap();
-            assert_eq!(ids(&got, |hit| &hit.node.id), ["n1", "n2"], "query {query}, reversed {reversed}");
+            assert_eq!(ids(&got, |hit| &hit.node.id), ["n6", "n5"], "query {query}, reversed {reversed}");
         }
     }
 }
