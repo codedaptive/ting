@@ -60,6 +60,7 @@ fn config_values(
         Err(FileSourceError::NotADirectory) => {
             Err(cannot_read(io::ErrorKind::InvalidInput, "a parent is not a directory"))
         }
+        Err(FileSourceError::NotALink) => Err(cannot_read(io::ErrorKind::InvalidInput, "not a link")),
         Err(FileSourceError::Io(msg)) => Err(cannot_read(io::ErrorKind::Other, &msg)),
     }
 }
