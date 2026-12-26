@@ -1,6 +1,6 @@
 use super::index_facts_header::index_facts_header;
 use super::index_facts_json::index_facts_json;
-use super::status_part::StatusPart::{self, Changes, Counts, Files, Index};
+use super::status_part::StatusPart::{self, Changes, Counts, Files, Index, Store, Worktree};
 use ::cli_support::Glyphs;
 use serde_json::json;
 use std::io::{self, Write};
@@ -16,7 +16,7 @@ pub(super) fn render_unread_index(
     out: &mut dyn Write,
 ) -> io::Result<()> {
     let parts = facts.is_none().then_some(Index).into_iter()
-        .chain([Counts, Files, Changes])
+        .chain([Counts, Files, Changes, Store, Worktree])
         .chain(stacked.then_some(StatusPart::LayerStates))
         .chain(StatusPart::late_builder(builder_late));
     if json {

@@ -4,7 +4,7 @@ use super::CallReadiness;
 use super::index_gate_note_in::index_gate_note_in;
 use super::session_builder_support_tests::{building_text, ensures, fresh, marker, none, unbuilt_text, Harness};
 use ::server_core::anchor::resolve_repo_anchor;
-use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::{ToolRegistry, ToolResult};
 use crate::builder::ProjectEnsureOutcome;
 use crate::builder::UnbuiltDirectory;
 use crate::engine::Engine;
@@ -35,10 +35,10 @@ mod integration {
         h.outcome(ProjectEnsureOutcome::None {
             unbuilt: Some(UnbuiltDirectory { root: tmp.path.clone(), unsafe_reason: None }),
         });
-        let note = unbuilt_text(&path, &tmp.path, None);
+        let note = ToolResult::text(unbuilt_text(&path, &tmp.path, None));
         assert_eq!(index_gate_note(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Some(note.clone()));
         h.outcome(ProjectEnsureOutcome::Building { root: tmp.path.clone() });
-        assert_eq!(index_gate_note(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Some(building_text(&tmp.path)));
+        assert_eq!(index_gate_note(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Some(ToolResult::text(building_text(&tmp.path))));
         let lock = writer_pid_path(&tmp.path, REBUILD_LOCK_FILE);
         std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
         std::fs::write(lock, json!({"pid": std::process::id(), "mode": "rebuild"}).to_string()).unwrap();
@@ -56,7 +56,7 @@ mod integration {
         h.outcome(ProjectEnsureOutcome::OverCeiling { root: deep.clone(), levels: 10 });
         let message = json!({"message": ::server_core::protocol::lineage_guidance(&deep, 10)}).to_string();
         let note = index_gate_note(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true);
-        assert_eq!(note, Some(message));
+        assert_eq!(note, Some(ToolResult::text(message)));
         let notes = h.engine.builder_guidance.lock().unwrap();
         assert!(notes.unbuilt_directories.is_empty());
     }
@@ -67,11 +67,25 @@ mod integration {
         let path = tmp.join("missing");
         let h = Harness::new(&tmp.path, None);
         h.outcome(ProjectEnsureOutcome::None { unbuilt: Some(UnbuiltDirectory { root: tmp.path.clone(), unsafe_reason: None }) });
-        assert_eq!(index_gate_note(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Some(unbuilt_text(&path, &tmp.path, None)));
+        assert_eq!(index_gate_note(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), Some(ToolResult::text(unbuilt_text(&path, &tmp.path, None))));
         h.outcome(none());
         assert_eq!(index_gate_note(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true), None);
         let notes = h.engine.builder_guidance.lock().unwrap();
         assert!(notes.unbuilt_directories.is_empty());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn zit_an_unbuilt_sensitive_root_answers_the_refusal_as_an_error_result() {
+        let tmp = TempDir::new("seed-gate-sensitive");
+        let path = tmp.join("missing");
+        let h = Harness::new(&tmp.path, None);
+        h.outcome(ProjectEnsureOutcome::None {
+            unbuilt: Some(UnbuiltDirectory { root: std::path::PathBuf::from("/etc"), unsafe_reason: None }),
+        });
+        let note = index_gate_note(&h.engine, &path, &resolve_repo_anchor(&tmp.path), &mut CallReadiness::Ready, true);
+        let refusal = "Error: Refusing to operate on sensitive system directory: /etc";
+        assert_eq!(note, Some(ToolResult { is_error: true, ..ToolResult::text(refusal) }));
     }
 
     #[test]

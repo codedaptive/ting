@@ -7,7 +7,7 @@ use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::server_core::protocol::ToolRegistry;
 use super::open_project_over_chain::open_project_over_chain;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -57,9 +57,12 @@ pub(super) fn serve_engine(
         }));
     let state = state_dir.to_path_buf();
     projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&state, root)));
+    let vcs_root: Arc<dyn Fn(&Path) -> Option<PathBuf> + Send + Sync> =
+        Arc::new(|p| ::shared::git::working_copy_root(&::shared::git::default_vcs(), p));
     let Some(builder) = builder else {
         return Engine::new(registry, projects)
             .with_lineage_check(over.clone())
+            .with_vcs_root(vcs_root)
             .with_savings_dir(state_dir.to_path_buf());
     };
     let releaser = builder.clone();
@@ -68,6 +71,7 @@ pub(super) fn serve_engine(
     }));
     Engine::new(registry, projects)
         .with_lineage_check(over.clone())
+        .with_vcs_root(vcs_root)
         .with_savings_dir(state_dir.to_path_buf())
         .with_builder(builder)
 }

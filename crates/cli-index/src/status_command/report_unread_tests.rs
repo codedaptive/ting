@@ -17,7 +17,7 @@ mod integration {
             env: Default::default(), stdin: None,
         };
         for (layer_state, available, first, last) in [
-            (None, false, StatusPart::Index, "pendingChanges"),
+            (None, false, StatusPart::Index, "worktreeMismatch"),
             (Some(LayerState::Built), false, StatusPart::Index, "indexState"),
             (Some(LayerState::Built), true, StatusPart::Counts, "indexState"),
         ] {

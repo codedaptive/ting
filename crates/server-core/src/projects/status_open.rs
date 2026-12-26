@@ -8,5 +8,6 @@ pub(super) struct StatusOpen {
     pub(super) handle: Arc<dyn ProjectHandle>,
     pub(super) stamp: Option<String>,
     pub(super) used_at: Instant,
+    pub(super) opened_at: Instant,
     pub(super) pinned: bool,
 }

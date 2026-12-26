@@ -23,7 +23,7 @@ pub(crate) fn layered(root: &Path, publish_in: Option<&Path>) {
     publish(state, BuilderRequest::Init { id: 1, root: root.to_str().unwrap().into(), folder: None });
 }
 
-fn publish(state: &Path, request: BuilderRequest) {
+pub(crate) fn publish(state: &Path, request: BuilderRequest) {
     let mut options = BuilderProcessOptions::new(state).service;
     options.home = Some(state.to_path_buf());
     let watch_options = options.watch_options;

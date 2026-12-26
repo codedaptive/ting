@@ -16,6 +16,12 @@ mod engine_vcs_root_tests;
 mod engine_own_layer_built;
 #[cfg(test)]
 mod engine_own_layer_built_tests;
+mod engine_own_layer_built_for_status;
+#[cfg(test)]
+mod engine_own_layer_built_for_status_tests;
+mod engine_own_layer_open;
+#[cfg(test)]
+mod engine_own_layer_open_tests;
 mod engine_overlay_updating;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;

@@ -28,6 +28,12 @@ mod open_projects_open_status_in;
 mod open_projects_open_status_in_tests;
 #[cfg(test)]
 mod open_projects_open_status_in_zit_tests;
+mod open_projects_open_status_with;
+#[cfg(test)]
+mod open_projects_open_status_with_tests;
+mod open_projects_opened_status_since;
+#[cfg(test)]
+mod open_projects_opened_status_since_tests;
 mod open_projects_open_index_reader_in;
 #[cfg(test)]
 mod open_projects_open_index_reader_in_tests;
@@ -65,9 +71,11 @@ mod status_project_handle;
 mod status_open_is_idle_and_unused;
 mod status_opener;
 mod status_project;
+mod status_project_over;
 pub use open_status_project::open_status_project;
 pub use status_opener::StatusOpener;
 pub use status_project::StatusProject;
+pub use status_project_over::status_project_over;
 mod status_open;
 pub mod spawn_idle_closer;
 pub use built_check::BuiltCheck;

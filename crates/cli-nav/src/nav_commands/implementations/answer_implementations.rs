@@ -17,7 +17,7 @@ use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{
     stale_files, state_completeness_waiting, state_end_lines, used_records,
 };
-use ::tool_support::folder::is_outside_folder;
+use ::tool_support::folder::is_outside_index;
 use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
@@ -88,7 +88,7 @@ pub(in crate::nav_commands) fn answer_implementations(
         filtered_out,
         note: file
             .filter(|_| filtered_out)
-            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
+            .map(|file| file_miss_note_text(symbol, file, is_outside_index(project, file))),
         collected,
     };
     let written = if json {

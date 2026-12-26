@@ -7,14 +7,14 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
 
-struct Opening<'a> {
-    projects: &'a OpenProjects,
-    id: &'a ProjectId,
-    finished: bool,
+pub(super) struct Opening<'a> {
+    pub(super) projects: &'a OpenProjects,
+    pub(super) id: &'a ProjectId,
+    pub(super) finished: bool,
 }
 
 impl Opening<'_> {
-    fn finish(&mut self, table: &mut ProjectTable) {
+    pub(super) fn finish(&mut self, table: &mut ProjectTable) {
         table.status_opening.remove(self.id);
         self.finished = true;
         self.projects.changed.notify_all();
@@ -30,7 +30,7 @@ impl Drop for Opening<'_> {
     }
 }
 
-fn available(table: &ProjectTable, id: &ProjectId) -> Result<bool, String> {
+pub(super) fn available(table: &ProjectTable, id: &ProjectId) -> Result<bool, String> {
     if table.closed {
         return Err(SHUTTING_DOWN.to_string());
     }
@@ -96,6 +96,7 @@ fn open_uncached(
         handle: handle.clone(),
         stamp,
         used_at: Instant::now(),
+        opened_at: Instant::now(),
         pinned: false,
     });
     Ok(Some(handle))

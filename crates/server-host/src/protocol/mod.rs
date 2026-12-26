@@ -18,6 +18,13 @@ mod building_write_reply;
 mod building_write_reply_tests;
 mod updating_answer;
 mod updating_guidance;
+mod built_memo;
+mod built_memo_built;
+#[cfg(test)]
+mod built_memo_built_tests;
+mod built_memo_own_layer_built;
+#[cfg(test)]
+mod built_memo_own_layer_built_tests;
 mod cli_root;
 mod first_call_own_layer;
 #[cfg(test)]
@@ -57,6 +64,9 @@ pub mod serve_lines;
 mod session;
 mod session_cli_command;
 mod status_builder_reads;
+mod status_root;
+#[cfg(test)]
+mod status_root_tests;
 mod system_clock;
 #[cfg(test)]
 mod status_builder_reads_tests;

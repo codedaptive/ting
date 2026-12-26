@@ -13,7 +13,7 @@ use ::tool_support::completeness::{
     stale_files, state_completeness_waiting, state_end_lines, unsettled_json_waiting,
     unsettled_text_waiting,
 };
-use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
+use ::tool_support::folder::{is_outside_index, is_partial_index, outside_folder_text};
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 use std::io::Write;
@@ -97,7 +97,7 @@ fn write_answer(
     );
     let guidance = match (listed, filter) {
         (None, _) => Some(format!("No files indexed. Run \"{PROGRAM_NAME} index\" first.")),
-        (Some([]), Some(filter)) if is_outside_folder(project.root(), filter) => Some(outside_folder_text(filter)),
+        (Some([]), Some(filter)) if is_outside_index(project, filter) => Some(outside_folder_text(filter)),
         (Some([]), _) if !json => Some("No files found matching the criteria.".to_string()),
         _ => None,
     };

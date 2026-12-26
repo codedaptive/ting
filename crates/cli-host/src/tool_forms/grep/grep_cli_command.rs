@@ -8,7 +8,7 @@ use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::tool_grep::grep::grep_index;
 use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{stale_files, used_records};
-use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
+use ::tool_support::folder::{is_outside_index, is_partial_index, outside_folder_text};
 use ::tool_support::handlers::{one_state_json_with_folder, one_state_text_with_folder, stale_layer_read, OneStateAnswer};
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use ::tool_support::text_search::{GrepError, GrepOptions};
@@ -57,7 +57,7 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
     };
     let read = project.read_state_counted(|p| {
         let answer = match (grep_index(p, &parsed.pattern, &options), options.in_prefix.as_deref()) {
-            (Err(GrepError::Scope(_)), Some(prefix)) if is_outside_folder(p.root(), prefix) => {
+            (Err(GrepError::Scope(_)), Some(prefix)) if is_outside_index(p, prefix) => {
                 Err(GrepError::Scope(outside_folder_text(prefix)))
             }
             (answer, _) => answer,

@@ -104,9 +104,13 @@ pub(super) fn report(
     let path = root.clone();
     let name = call.request.folder.clone();
     let building = layer.is_some();
+    let since = std::time::Instant::now().checked_sub(call.deadline.elapsed());
     let project = spawn_read(move || {
         let folder = name.as_deref();
-        if building && !projects.index_built_in(&path, folder) {
+        if building
+            && !since.is_some_and(|since| projects.opened_status_since(&path, folder, since))
+            && !projects.index_built_in(&path, folder)
+        {
             return Err(OpenFailure::Building);
         }
         let handle = match projects.open_status_in(&path, folder) {

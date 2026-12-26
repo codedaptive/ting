@@ -18,12 +18,13 @@ fn status_deadline_unread_index() {
                 "notReadInTime": ["index", "fileCount", "nodeCount", "edgeCount", "nodesByKind",
                     "languages", "filesByLanguage", "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs",
                     "reindexRecommended", "frameworksChangedSinceIndex", "filesNeedingReindex", "filesWithParseErrors",
-                    "pendingChanges", "layerBuild", "indexSync"]
+                    "pendingChanges", "lastIndexed", "dbSizeBytes", "walSizeBytes", "backend", "journalMode",
+                    "rebuildInProgress", "worktreeMismatch", "layerBuild", "indexSync"]
             }));
         } else {
             assert_eq!(String::from_utf8(out).unwrap(), concat!(
                 "\nTing Status\n\nProject: /repo\n",
-                "Not read in time: index format and state, counts, file health, changes on disk, layer build, index sync\n"
+                "Not read in time: index format and state, counts, file health, changes on disk, index file, worktree check, layer build, index sync\n"
             ));
         }
     }
@@ -50,7 +51,8 @@ fn status_deadline_unread_index() {
                     "notReadInTime": ["fileCount", "nodeCount", "edgeCount", "nodesByKind",
                         "languages", "filesByLanguage", "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs",
                         "reindexRecommended", "frameworksChangedSinceIndex", "filesNeedingReindex", "filesWithParseErrors",
-                        "pendingChanges"]
+                        "pendingChanges", "lastIndexed", "dbSizeBytes", "walSizeBytes", "backend", "journalMode",
+                        "rebuildInProgress", "worktreeMismatch"]
                 });
                 let late = expected["notReadInTime"].as_array_mut().unwrap();
                 if stacked {
@@ -61,7 +63,7 @@ fn status_deadline_unread_index() {
             } else {
                 let layers = if stacked { ", layer states" } else { "" };
                 assert_eq!(String::from_utf8(out).unwrap(), format!(
-                    "\nTing Status\n\nProject: /repo\n{expected_text}\nNot read in time: counts, file health, changes on disk{layers}, layer build, index sync\n"
+                    "\nTing Status\n\nProject: /repo\n{expected_text}\nNot read in time: counts, file health, changes on disk, index file, worktree check{layers}, layer build, index sync\n"
                 ));
             }
         }

@@ -31,7 +31,8 @@ pub fn serve_through_server(
     install_ppid_watchdog(env);
     let state = env.state_dir_for_serve(errors).map_err(std::io::Error::other)?;
     let tools = env.tools.clone().unwrap_or_default();
-    let engine = Engine::new(registry, OpenProjects::new(Arc::new(opens_nothing), None));
+    let engine = Engine::new(registry, OpenProjects::new(Arc::new(opens_nothing), None))
+        .with_vcs_root(Arc::new(|p| ::shared::git::working_copy_root(&::shared::git::default_vcs(), p)));
     let local = Session::shared(Some(resolve_repo_anchor(launch_dir)), focus, Arc::new(engine))
         .with_allowlist(ToolAllowlist::told(&tools));
     let host = parse_host_ppid(env.host_ppid.as_deref());

@@ -59,6 +59,9 @@ mod serve_mcp_ping_without_server;
 mod serve_real_tools;
 mod server_core_nearest_index_root;
 mod session_side_by_side;
+mod status_queued_first_build;
+mod status_cut_short;
+mod status_stacked_level_deadline;
 mod stop_signal_at_publish;
 mod worker_answers_as_in_thread;
 

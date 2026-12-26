@@ -9,10 +9,11 @@ use ::server_core::anchor::RepoAnchor;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
 use ::server_core::protocol::unbuilt_directory_note::unbuilt_directory_note;
-use ::server_core::protocol::{lineage_guidance, queued_building_note};
+use ::server_core::protocol::{lineage_guidance, queued_building_note, ToolResult};
 use ::shared::git::canonical_path;
 use ::shared::git::git_root_by_stat;
 use ::shared::sensitive_path::sensitive_directory_refusal;
+use ::tool_support::handlers::error_result;
 use ::tool_support::registry::refuse_sensitive_path;
 use serde_json::json;
 use std::path::Path;
@@ -25,9 +26,9 @@ pub(super) fn index_gate_note_in(
     folder: Option<&str>,
     readiness: &mut CallReadiness,
     ask: bool,
-) -> Option<String> {
+) -> Option<ToolResult> {
     if let Some(levels) = engine.lineage_over(project_path) {
-        return Some(json!({"message": lineage_guidance(project_path, levels)}).to_string());
+        return Some(ToolResult::text(json!({"message": lineage_guidance(project_path, levels)}).to_string()));
     }
     let builder = engine.builder.as_deref()?;
     if let Some(root) = cli_index_root {
@@ -60,11 +61,11 @@ pub(super) fn index_gate_note_in(
     let guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
     let unbuilt = guidance.unbuilt_directories.get(project_path)?;
     sensitive_refusal(project_path, &unbuilt.root)
-        .or_else(|| Some(unbuilt_directory_note(project_path, &unbuilt.root, unbuilt.unsafe_reason.as_deref())))
+        .or_else(|| Some(ToolResult::text(unbuilt_directory_note(project_path, &unbuilt.root, unbuilt.unsafe_reason.as_deref()))))
 }
 
-fn sensitive_refusal(project_path: &Path, root: &Path) -> Option<String> {
-    refuse_sensitive_path(project_path, Some(root), sensitive_directory_refusal)
+fn sensitive_refusal(project_path: &Path, root: &Path) -> Option<ToolResult> {
+    refuse_sensitive_path(project_path, Some(root), sensitive_directory_refusal).map(|message| error_result(&message))
 }
 
 fn ensure_cli_root(engine: &Engine, builder: &dyn ProjectBuilder, root: &Path, anchor: &RepoAnchor, folder: Option<&str>) {
@@ -81,7 +82,7 @@ fn ensure_and_remember(
     folder: Option<&str>,
     selected: Option<&Path>,
     building_gate: impl FnOnce(&Path, bool) -> String,
-) -> Option<String> {
+) -> Option<ToolResult> {
     let server_folder = ::server_core::anchor::server_data_folder();
     let server_folder = server_folder.as_deref();
     let replacing = selected.is_some_and(|root| {
@@ -91,17 +92,17 @@ fn ensure_and_remember(
         ProjectEnsureOutcome::Building { root } => {
             let lock = ::builder::read_writer_lock_in(&root, folder, REBUILD_LOCK_FILE);
             if replacing || lock.as_ref().is_some_and(|lock| lock.mode == "cold-build") {
-                return Some(building_gate(&root, false));
+                return Some(ToolResult::text(building_gate(&root, false)));
             }
             if engine.projects.select_built_root(project_path, true, server_folder).is_some_and(|selected| canonical_path(&selected) == canonical_path(&root))
                 || lock.is_some_and(|lock| lock.mode == "rebuild")
             {
                 return None;
             }
-            return Some(building_gate(&root, false));
+            return Some(ToolResult::text(building_gate(&root, false)));
         }
         ProjectEnsureOutcome::OverCeiling { root, levels } => {
-            return Some(json!({"message": lineage_guidance(&root, levels)}).to_string());
+            return Some(ToolResult::text(json!({"message": lineage_guidance(&root, levels)}).to_string()));
         }
         ProjectEnsureOutcome::None { unbuilt: Some(unbuilt) } => {
             let mut guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
@@ -114,5 +115,5 @@ fn ensure_and_remember(
     engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner()).unbuilt_directories.remove(project_path);
     git_root
         .filter(|_| engine.projects.select_built_root(project_path, true, server_folder).is_none())
-        .map(|root| sensitive_refusal(project_path, &root).unwrap_or_else(|| building_gate(&root, true)))
+        .map(|root| sensitive_refusal(project_path, &root).unwrap_or_else(|| ToolResult::text(building_gate(&root, true))))
 }

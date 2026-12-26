@@ -6,7 +6,7 @@ use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::{QueuePlace, ToolRegistry};
+use ::server_core::protocol::{QueuePlace, ToolRegistry, ToolResult};
 use ::shared::test_repo::{init_repo, TempDir};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -62,7 +62,7 @@ mod integration {
             let anchor = resolve_repo_anchor(&tmp.path);
             for (ask, expected) in [(false, vec![]), (true, vec![(building.clone(), None, true)])] {
                 let note = index_gate_note_in(&h.engine, &building, &anchor, None, None, &mut CallReadiness::Ready, ask);
-                assert_eq!(note, Some(building_text(&building)), "{case}, ask={ask}");
+                assert_eq!(note, Some(ToolResult::text(building_text(&building))), "{case}, ask={ask}");
                 assert_eq!(*h.builder.queue_reads.lock().unwrap(), expected, "{case}, ask={ask}");
             }
             let notes = h.engine.builder_guidance.lock().unwrap();
@@ -103,7 +103,7 @@ fn zit_a_worktree_with_no_index_answers_the_building_note_with_its_queue_place()
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
         let mut readiness = CallReadiness::Ready;
         let note = index_gate_note_in(&engine, &path, &resolve_repo_anchor(&tmp.path), None, None, &mut readiness, ask);
-        assert_eq!(note, Some(format!("{}{tail}", building_text(&worktree))), "{case}");
+        assert_eq!(note, Some(ToolResult::text(format!("{}{tail}", building_text(&worktree)))), "{case}");
         assert_eq!(readiness, CallReadiness::Building(worktree.clone()), "{case}");
         let reads = if ask { vec![(worktree, true)] } else { vec![] };
         assert_eq!(*builder.reads.lock().unwrap(), reads, "{case}");
@@ -127,7 +127,7 @@ fn zut_a_folder_over_the_ceiling_gets_the_lineage_message_before_the_builder() {
         }
         let mut readiness = CallReadiness::Ready;
         let note = index_gate_note_in(&engine, path, &anchor, cli_root, None, &mut readiness, true);
-        assert_eq!(note.as_deref(), Some(message.as_str()), "{case}");
+        assert_eq!(note, Some(ToolResult::text(message.as_str())), "{case}");
         assert_eq!((builder.asked(), readiness), (Vec::<String>::new(), CallReadiness::Ready), "{case}");
     }
 }

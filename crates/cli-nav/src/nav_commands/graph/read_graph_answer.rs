@@ -7,16 +7,11 @@ use ::graph::graph::symbol_lookup::group_definitions;
 use ::graph::graph::symbol_lookup::lookup_symbol_nodes;
 use ::shared::Node;
 use ::store::StoreError;
-use ::tool_support::folder::is_outside_folder;
+use ::tool_support::folder::is_outside_index;
 use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::project::IndexedProject;
 use std::path::Path;
 
-/// Looks up the symbol (the first positional) once, grouped by definition and narrowed by `--file`, collects
-/// `command`'s call sites, and returns the answer with the definitions the symbol named; `None` when it named none.
-/// `number` is `--limit`, 20 when absent or empty as in the fork. A `--file` hint that matched no definition gives the
-/// note `file_miss_note_text` words, told whether the hint lies outside the partial folder at `root`. A store error the
-/// lookup or the collection met is returned.
 pub(super) fn read_graph_answer<'a>(
     project: &IndexedProject,
     root: &Path,
@@ -44,10 +39,9 @@ pub(super) fn read_graph_answer<'a>(
         symbol,
         file,
         filtered_out: grouped.filtered_out,
-        // Asked only on a miss, because `is_outside_folder` may run git.
         note: file
             .filter(|_| grouped.filtered_out)
-            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
+            .map(|file| file_miss_note_text(symbol, file, is_outside_index(project, file))),
         collected,
         union,
         number: js_parse_int(limit.unwrap_or("20")),

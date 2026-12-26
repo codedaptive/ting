@@ -64,7 +64,7 @@ impl Session {
                     None => index_gate_note(&self.engine, &project_path, anchor, readiness, asks),
                 };
                 if let Some(note) = note {
-                    ToolResult::text(note)
+                    note
                 } else {
                     let call = ToolCall {
                         project_path,

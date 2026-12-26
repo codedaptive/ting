@@ -1,4 +1,5 @@
 // codechi:test zit
+use super::built_memo::BuiltMemo;
 use super::cli_root::CliRoot;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
@@ -13,7 +14,7 @@ fn status_picks_a_fenced_root_after_its_index_disappears() {
     let tmp = TempDir::new("status-uninit");
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
     engine.projects.release_fenced_in(&tmp.path, None, || {
-        let picked = CliRoot::pick_without_builder(&engine, &tmp.path, true, None);
+        let picked = CliRoot::pick_without_builder(&engine, &tmp.path, true, None, &BuiltMemo::default());
         assert!(matches!(picked, CliRoot::Ready(root) if root == tmp.path));
     });
 }
@@ -89,7 +90,7 @@ fn base_unfinished_index_reads_the_queue_then_ensures() {
         let picked = if command {
             CliRoot::pick(&engine, &tmp.path, true, folder)
         } else {
-            CliRoot::pick_without_builder(&engine, &tmp.path, true, folder)
+            CliRoot::pick_without_builder(&engine, &tmp.path, true, folder, &BuiltMemo::default())
         };
         match picked {
             CliRoot::Building(_) => assert!(building, "{case}"),
@@ -136,7 +137,7 @@ fn zut_pick_answers_over_ceiling_before_any_other_work() {
         .with_lineage_check(Arc::new(|_| Some(9)));
     for (case, picked) in [
         ("pick", CliRoot::pick(&engine, start, false, None)),
-        ("pick_without_builder", CliRoot::pick_without_builder(&engine, start, true, None)),
+        ("pick_without_builder", CliRoot::pick_without_builder(&engine, start, true, None, &BuiltMemo::default())),
     ] {
         assert!(matches!(picked, CliRoot::OverCeiling(root, 9) if root == start), "{case}");
     }

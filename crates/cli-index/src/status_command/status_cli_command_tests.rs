@@ -85,7 +85,7 @@ fn status_deadline_fence_and_late_open() {
         } else if held {
             assert!(result.stdout.contains("Index is being rebuilt or removed"));
         } else {
-            assert!(result.stdout.ends_with("Not read in time: index format and state, counts, file health, changes on disk\n"));
+            assert!(result.stdout.ends_with("Not read in time: index format and state, counts, file health, changes on disk, index file, worktree check\n"));
         }
     }
 }
@@ -182,7 +182,7 @@ fn check_late_open(available: bool, built: bool, stacked: bool) {
                     assert!(text.contains("Index:   unknown, built with 1.1.3 (extraction 12)"));
                     assert!(!text.contains("May be missing edges"));
                     assert!(!text.contains("incomplete-index"));
-                    assert!(text.ends_with("Not read in time: counts, file health, changes on disk, layer states\n"));
+                    assert!(text.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check, layer states\n"));
                 } else {
                     assert!(text.contains("Index:   complete, built with 1.1.3 (extraction 12)"));
                 }

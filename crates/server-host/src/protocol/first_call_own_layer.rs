@@ -13,7 +13,7 @@ pub(super) fn first_call_own_layer(
     folder: Option<&str>,
     ensure: bool,
 ) -> CliRoot {
-    let Some(builder) = engine.builder.as_deref() else {
+    let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
         return CliRoot::Missing;
     };
     let vcs_root = engine.vcs_root(start);
@@ -21,11 +21,10 @@ pub(super) fn first_call_own_layer(
         return CliRoot::Missing;
     }
     let key = folder_key(start, folder);
-    if let Some(QueuePlace::Queued { .. } | QueuePlace::Running) = builder.queue_place_in(start, key.as_deref(), ensure) {
+    if let Some(QueuePlace::Queued { .. } | QueuePlace::Running) = builder.queue_place_in(start, key.as_deref(), true) {
         return CliRoot::Building(start.to_path_buf());
     }
-    if !ensure
-        || vcs_root.is_none()
+    if vcs_root.is_none()
         || (database_path_in(start, folder).exists() && !has_schemaless_db_in(start, folder))
     {
         return CliRoot::Missing;

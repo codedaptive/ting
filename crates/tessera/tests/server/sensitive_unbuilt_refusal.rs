@@ -44,7 +44,7 @@ fn zit_a_tool_call_on_an_unbuilt_sensitive_git_folder_answers_the_refusal() {
     }
     let reply: Value = serde_json::from_str(&answer.expect("MCP reply").expect("read reply")).unwrap();
     assert_eq!(reply["id"], json!(1), "{reply}");
-    assert!(reply["result"]["isError"].is_null(), "{reply}");
+    assert_eq!(reply["result"]["isError"], json!(true), "{reply}");
     assert_eq!(reply["result"]["content"][0]["text"],
-        format!("Refusing to operate on sensitive directory: {}", dotfiles.display()), "{reply}");
+        format!("Error: Refusing to operate on sensitive directory: {}", dotfiles.display()), "{reply}");
 }

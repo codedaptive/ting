@@ -1,3 +1,4 @@
+use super::built_memo::BuiltMemo;
 use super::first_build_root::first_build_root;
 use super::first_call_own_layer::first_call_own_layer;
 use super::unfinished_index_root::unfinished_index_root;
@@ -21,10 +22,18 @@ impl CliRoot {
         if let Some(levels) = engine.lineage_over(start) {
             return Self::OverCeiling(start.to_path_buf(), levels);
         }
-        Self::pick_with(engine, start, exact, folder, true)
+        Self::pick_with(engine, start, exact, folder, true, &|dir| engine.projects.index_built_in(dir, folder), &|dir| {
+            engine.own_layer_built(dir, folder_key(dir, folder).as_deref())
+        })
     }
 
-    pub(super) fn pick_without_builder(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Self {
+    pub(super) fn pick_without_builder(
+        engine: &Engine,
+        start: &Path,
+        exact: bool,
+        folder: Option<&str>,
+        memo: &BuiltMemo,
+    ) -> Self {
         if let Some(levels) = engine.lineage_over(start) {
             return Self::OverCeiling(start.to_path_buf(), levels);
         }
@@ -32,11 +41,13 @@ impl CliRoot {
             if engine.projects.is_fenced_in(root, folder) {
                 return Self::Ready(root.to_path_buf());
             }
-            if engine.projects.index_built_in(root, folder) {
+            if memo.built(engine, root, folder) {
                 break;
             }
         }
-        Self::pick_with(engine, start, exact, folder, false)
+        Self::pick_with(engine, start, exact, folder, false, &|dir| memo.built(engine, dir, folder), &|dir| {
+            memo.own_layer_built(engine, dir, folder)
+        })
     }
 
     pub(super) fn disk_root(
@@ -73,18 +84,25 @@ impl CliRoot {
         }
     }
 
-    fn pick_with(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>, ensure: bool) -> Self {
-        let built = |dir: &Path| engine.projects.index_built_in(dir, folder);
-        if let Some(root) = first_build_root(start, exact, folder, &built) {
+    fn pick_with(
+        engine: &Engine,
+        start: &Path,
+        exact: bool,
+        folder: Option<&str>,
+        ensure: bool,
+        built: &dyn Fn(&Path) -> bool,
+        own_layer_built: &dyn Fn(&Path) -> Option<bool>,
+    ) -> Self {
+        if let Some(root) = first_build_root(start, exact, folder, built) {
             return Self::Building(root);
         }
         let disk = if exact {
             built(start).then(|| start.to_path_buf())
         } else {
-            nearest_built_root(start, &built)
+            nearest_built_root(start, built)
         };
         if let Some(root) = disk {
-            if own_layer_is_built(engine, &root, folder) {
+            if own_layer_built(&root) == Some(true) {
                 return Self::Ready(root);
             }
             return Self::disk_root(engine, root, folder, ensure);
@@ -92,18 +110,19 @@ impl CliRoot {
         if engine.state_dir.is_none() || (ensure && engine.builder.is_none()) {
             return Self::Missing;
         }
-        if let Some(root) = published_own_layer(engine, start, exact, folder) {
+        if let Some(root) = published_own_layer(engine, start, exact, own_layer_built) {
             return Self::Ready(root);
         }
         first_call_own_layer(engine, start, folder, ensure)
     }
 }
 
-fn published_own_layer(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Option<PathBuf> {
+fn published_own_layer(
+    engine: &Engine,
+    start: &Path,
+    exact: bool,
+    own_layer_built: &dyn Fn(&Path) -> Option<bool>,
+) -> Option<PathBuf> {
     let root = engine.vcs_root(start).filter(|root| !exact || canonical_path(root) == canonical_path(start))?;
-    own_layer_is_built(engine, &root, folder).then_some(root)
-}
-
-fn own_layer_is_built(engine: &Engine, root: &Path, folder: Option<&str>) -> bool {
-    engine.own_layer_built(root, folder_key(root, folder).as_deref()) == Some(true)
+    (own_layer_built(&root) == Some(true)).then_some(root)
 }

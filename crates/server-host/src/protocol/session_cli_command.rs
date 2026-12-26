@@ -6,7 +6,7 @@ use super::lineage_command_answer::lineage_command_answer;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::index_gate_note_in::index_gate_note_in;
-use super::status_builder_reads::status_builder_reads;
+use super::status_root::status_root;
 use super::system_clock::SystemClock;
 use super::updating_answer::updating_answer;
 use ::server_core::protocol::AnswerKind;
@@ -16,7 +16,6 @@ use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::deadline::{resolve_status_deadline, Deadline, STATUS_DEADLINE_ENV};
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::is_older_format;
 use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState, QueuePlace};
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
@@ -67,7 +66,12 @@ impl Session {
             }
             (root, BuilderReads::default())
         } else {
-            let (picked, reads) = pick_root(&self.engine, &request, no_wait.then_some(&deadline));
+            let (picked, reads) = if no_wait {
+                status_root(&self.engine, &request, &deadline)
+            } else {
+                let picked = CliRoot::pick(&self.engine, &request.start, request.start_is_root, request.folder.as_deref());
+                (picked, BuilderReads::default())
+            };
             match picked {
                 CliRoot::Ready(root) => (Some(root), reads),
                 CliRoot::Building(root) => {
@@ -93,7 +97,8 @@ impl Session {
             not_read_in_time,
             layer_state,
             queue_place,
-            rebuild_in_progress: !self.engine.projects.is_fenced_in(&index_root, request.folder.as_deref())
+            rebuild_in_progress: !no_wait
+                && !self.engine.projects.is_fenced_in(&index_root, request.folder.as_deref())
                 && rebuild_over_finished_index(&index_root, request.folder.as_deref(), || {
                     self.engine.projects.index_built_in(&index_root, request.folder.as_deref())
                 }),
@@ -129,49 +134,6 @@ fn serialize(answer: ::server_core::protocol::CliCommandAnswer)
 }
 
 pub(super) type BuilderReads = (Option<LayerState>, Option<QueuePlace>, Vec<&'static str>);
-
-fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Deadline>) -> (CliRoot, BuilderReads) {
-    let folder = request.folder.as_deref();
-    let Some(deadline) = deadline else {
-        return (CliRoot::pick(engine, &request.start, request.start_is_root, folder), BuilderReads::default());
-    };
-    let picked = CliRoot::pick_without_builder(engine, &request.start, request.start_is_root, folder);
-    let root = match &picked {
-        CliRoot::Ready(root) | CliRoot::Building(root) => root,
-        CliRoot::OverCeiling(..) | CliRoot::Missing => return (picked, BuilderReads::default()),
-    };
-    let key = folder_key(root, folder);
-    let (state, place, mut late) = status_builder_reads(engine.builder.clone(), root, key.as_deref(), deadline);
-    if state.is_none() {
-        match engine.own_layer_built(root, key.as_deref()) {
-            Some(_) if engine.overlay_updating(root, key.as_deref()) => {
-                late.retain(|part| *part != "layerBuild");
-                return (CliRoot::Ready(root.clone()), (None, place, late));
-            }
-            Some(true) => {
-                late.retain(|part| *part != "layerBuild");
-                return (picked, (Some(LayerState::Built), place, late));
-            }
-            Some(false) => {
-                let layer = super::queued_layer_state::queued_layer_state(place.as_ref());
-                if layer.is_some() {
-                    late.retain(|part| *part != "layerBuild");
-                } else if late.is_empty() {
-                    return (CliRoot::Building(root.clone()), (None, place, late));
-                }
-                return (CliRoot::Ready(root.clone()), (layer, place, late));
-            }
-            None => {}
-        }
-    }
-    let reads = (state, place, late);
-    let report_layer = matches!(reads.0, Some(LayerState::Queued | LayerState::Running | LayerState::Failed { .. }));
-    match picked {
-        CliRoot::Building(root) if report_layer || !reads.2.is_empty() => (CliRoot::Ready(root), reads),
-        CliRoot::Building(root) if is_older_format(reads.0.as_ref(), reads.1.as_ref()) => (CliRoot::Ready(root), reads),
-        other => (other, reads),
-    }
-}
 
 fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
     index_gate_note_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder, &mut CallReadiness::Ready, false);
