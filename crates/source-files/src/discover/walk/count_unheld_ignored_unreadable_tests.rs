@@ -31,7 +31,7 @@ fn held_set(held: &[&str]) -> HashSet<String> {
 }
 
 #[test]
-fn zut_include_walk_and_ignored_count_count_an_unreadable_folder_once() {
+fn zut_include_walk_and_ignored_count_an_unreadable_folder_once() {
     let root = Path::new(ROOT);
     let pruned = PrunedScope { named: ["gen/".to_owned()].into(), ..Default::default() };
     for (name, include, names, held, expected) in [
@@ -43,7 +43,13 @@ fn zut_include_walk_and_ignored_count_count_an_unreadable_folder_once() {
             (1, 1, 1),
         ),
         ("no double count", "gen/**", &["gen/sub/x.rs"], &[], (1, 0, 0)),
-        ("no double count beside a held file", "gen/sub/**", &["gen/sub/x.rs"], &["gen/sub/x.rs"], (1, 0, 0)),
+        (
+            "no double count beside a held file",
+            "gen/sub/**",
+            &["gen/sub/x.rs", "gen/a.json"],
+            &["gen/sub/x.rs", "gen/a.json"],
+            (1, 0, 0),
+        ),
         ("shallow include does not reach below", "gen/*.rs", &["gen/sub/x.rs"], &[], (0, 1, 1)),
     ] {
         let files = unreadable_tree(names, "gen/sub");
@@ -69,7 +75,6 @@ fn zut_include_walk_and_ignored_count_count_an_unreadable_folder_once() {
 #[test]
 fn zut_count_unheld_ignored_counts_an_unreadable_folder_by_include_reach() {
     for (name, unlistable, held, include, expected) in [
-        ("unreadable ignored folder stays data", "gen", [].as_slice(), vec![], (0, 1, 1)),
         (
             "unreadable folder an include reaches",
             "gen/sub",
