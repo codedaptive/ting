@@ -125,6 +125,7 @@ mod zit_cold_reservation_released;
 mod zit_catch_up_deadline_keeps_work;
 mod zit_overlay_status;
 mod zit_own_layer_chain;
+mod zit_own_layer_source;
 mod zit_joined_read_own_deadline;
 mod zit_lineage_ceiling;
 mod zit_required_chain;
