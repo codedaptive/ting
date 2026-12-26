@@ -2,7 +2,7 @@
 use std::io::ErrorKind::{InvalidData, InvalidInput, Other};
 use std::path::Path;
 
-use ::shared::FileSourceError::{Io, NotADirectory, NotAFile, NotFound};
+use ::shared::FileSourceError::{Io, NotADirectory, NotAFile, NotALink, NotFound};
 
 use super::merge_include_ignored_bytes::merge_include_ignored_bytes;
 
@@ -93,6 +93,11 @@ fn merge_include_ignored_bytes_handles_read_results() {
             "not a directory",
             Err(NotADirectory),
             Err((InvalidInput, "cannot read /r/ccting.json: a parent is not a directory")),
+        ),
+        (
+            "not a link",
+            Err(NotALink),
+            Err((InvalidInput, "cannot read /r/ccting.json: not a link")),
         ),
         (
             "io error",

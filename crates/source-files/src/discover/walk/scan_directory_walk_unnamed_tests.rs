@@ -66,7 +66,7 @@ fn zut_scan_directory_walk_unnamed_python_scripts() {
             dirs: vec![],
             others: vec![],
             unnamed: vec![],
-            unnamed_links: vec![(OsString::from_vec(b"root/gen/\xffrun".to_vec()), "target".into())],
+            unnamed_links: vec![(OsString::from_vec(b"root/gen/\xffrun".to_vec()), "../../target".into())],
         };
         let files = FailingFileSource {
             inner: MemoryFileSource::from_fixture(root.parent().unwrap(), &fixture, None, true),
