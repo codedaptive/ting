@@ -16,12 +16,12 @@ pub fn judge_affected_basis(answer: &DoneAnswer) -> Option<RuleVerdict> {
     let (failure, line, owner) = match stdout_json(answer) {
         Some(value) => {
             let failure = (value["basis"] != BASIS).then(|| format!("basis is {}, not \"{BASIS}\"", value["basis"]));
-            (failure, None, "print_affected.rs:78")
+            (failure, None, "print_affected.rs:59")
         }
         None => {
             let first = answer.stdout.first().map(String::as_str).unwrap_or_default();
             let failure = (first != BASIS_LINE).then(|| format!("opens with `{first}`, not the basis line"));
-            (failure, Some(1), "print_affected.rs:91")
+            (failure, Some(1), "print_affected.rs:72")
         }
     };
     Some(RuleVerdict {

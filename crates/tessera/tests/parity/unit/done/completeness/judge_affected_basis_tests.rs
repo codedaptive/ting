@@ -4,8 +4,8 @@ use crate::done::completeness::{judge_affected_basis, read_done_answer};
 
 const TEXT: &str = "cli\taffected/q.cli-text\taffected\tf";
 const JSON: &str = "cli\taffected/q.cli-json\taffected\tf\t-j";
-const TEXT_OWNER: &str = "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:91";
-const JSON_OWNER: &str = "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:78";
+const TEXT_OWNER: &str = "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:72";
+const JSON_OWNER: &str = "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:59";
 
 #[test]
 fn zut_judge_affected_basis() {
