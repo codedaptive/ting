@@ -22,6 +22,7 @@ pub(super) fn with_walk(config: ScanConfig, scope: PrunedScope, check: impl FnOn
         scope: &scope,
         stats: None,
         unnamed_held: &mut Default::default(),
+        held: &mut Default::default(),
         include: optional_rules(&config.include).unwrap(),
         exclude: optional_rules(&config.exclude),
         defaults: defaults_only_ignore(),

@@ -12,6 +12,7 @@ pub(in crate::discover) fn collect_included_files_with(
     config: &ScanConfig,
     scope: &dyn ScopeIgnores,
     unnamed_held: &mut HashSet<(String, usize)>,
+    held: &mut HashSet<String>,
     stats: Option<&mut ScanSkipStats>,
 ) -> Vec<String> {
     let Some(include) = optional_rules(&config.include) else {
@@ -23,6 +24,7 @@ pub(in crate::discover) fn collect_included_files_with(
         config,
         scope,
         unnamed_held,
+        held,
         stats,
         include,
         exclude: optional_rules(&config.exclude),

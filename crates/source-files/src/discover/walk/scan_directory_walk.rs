@@ -51,7 +51,13 @@ pub(in crate::discover) fn scan_directory_walk(
     };
     walk(files, root, &mut base, &mut state);
     let included = collect_included_files_with(
-        files, root, config, &state.pruned, &mut state.unnamed_held, state.stats.as_deref_mut(),
+        files,
+        root,
+        config,
+        &state.pruned,
+        &mut state.unnamed_held,
+        &mut state.files.seen,
+        state.stats.as_deref_mut(),
     );
     for file in included {
         state.files.insert(file);

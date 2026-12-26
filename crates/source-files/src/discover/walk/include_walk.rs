@@ -16,6 +16,7 @@ pub(super) struct IncludeWalk<'a> {
     pub(super) defaults: DefaultIgnore,
     pub(super) visited: HashSet<PathBuf>,
     pub(super) unnamed_held: &'a mut HashSet<(String, usize)>,
+    pub(super) held: &'a mut HashSet<String>,
     pub(super) seen: HashSet<String>,
     pub(super) out: Vec<String>,
 }

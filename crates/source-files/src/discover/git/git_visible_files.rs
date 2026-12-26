@@ -46,7 +46,15 @@ pub(in crate::discover) fn git_visible_files(
     let (kept, dropped): (Vec<String>, Vec<String>) = paths.order.into_iter().partition(|file| !scope.ignores(file));
     let mut visible = UniquePaths::default();
     let mut unnamed_held = HashSet::new();
-    let included = collect_included_files_with(files, root, config, &scope, &mut unnamed_held, ignored.as_deref_mut());
+    let included = collect_included_files_with(
+        files,
+        root,
+        config,
+        &scope,
+        &mut unnamed_held,
+        &mut visible.seen,
+        ignored.as_deref_mut(),
+    );
     for file in kept.into_iter().chain(included) {
         visible.insert(file);
     }

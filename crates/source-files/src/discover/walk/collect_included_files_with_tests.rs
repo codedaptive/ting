@@ -24,7 +24,15 @@ fn collect_included_files_counts_unnamed_entries() {
     ] {
         let files = unnamed_fixture(root, suffix, kind, target);
         let mut stats = ScanSkipStats::default();
-        let listed = collect_included_files_with(&files, root, &config, &scope, &mut HashSet::new(), Some(&mut stats));
+        let listed = collect_included_files_with(
+            &files,
+            root,
+            &config,
+            &scope,
+            &mut HashSet::new(),
+            &mut HashSet::new(),
+            Some(&mut stats),
+        );
         assert_eq!(listed, ["gen/keep.rs"], "{suffix}");
         assert_eq!(counts(stats), expected, "{suffix}");
     }
@@ -53,14 +61,23 @@ fn zut_git_scope_shallow_include_leaves_unnamed_folder_ignored() {
     };
     let mut stats = ScanSkipStats::default();
     let mut unnamed_held = HashSet::new();
-    let listed = collect_included_files_with(&files, root, &config, &scope, &mut unnamed_held, Some(&mut stats));
+    let mut held = HashSet::new();
+    let listed = collect_included_files_with(
+        &files,
+        root,
+        &config,
+        &scope,
+        &mut unnamed_held,
+        &mut held,
+        Some(&mut stats),
+    );
     assert!(listed.is_empty());
     assert!(unnamed_held.is_empty());
     count_unheld_ignored(
         &files,
         root,
         &["gen/".to_owned()].into(),
-        &HashSet::new(),
+        &held,
         &config,
         &mut unnamed_held,
         &mut stats,

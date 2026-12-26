@@ -2,7 +2,8 @@ use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::file_access::{canonical_path, followed_kind};
-use ::shared::{DirEntry, EntryKind, FileSource};
+use ::shared::{DirEntry, EntryKind, FileSource, FileSourceError};
+use super::include_reaches_below::include_reaches_below;
 use super::unnamed_twins::unnamed_twins;
 use crate::discover::{is_index_folder, ScanConfig, ScanSkipStats};
 
@@ -55,8 +56,10 @@ impl Count<'_> {
         if !self.visited.insert(real) {
             return;
         }
-        let Ok(listing) = self.files.list_directory(&dir) else {
-            return;
+        let listing = match self.files.list_directory(&dir) {
+            Ok(listing) => listing,
+            Err(FileSourceError::Io(_)) if !self.held.contains(rel) => return self.unreadable(rel),
+            Err(_) => return,
         };
         for entry in unnamed_twins(self.root, &dir, &listing.unnamed, &[]) {
             if !self.unnamed_held.contains(&entry.key) {
@@ -73,6 +76,15 @@ impl Count<'_> {
             };
             let slash = if kind == EntryKind::Directory { "/" } else { "" };
             self.entry(&format!("{rel}{name}{slash}"));
+        }
+    }
+
+    fn unreadable(&mut self, rel: &str) {
+        if include_reaches_below(&self.config.include, rel) {
+            self.stats.not_indexed_unnamed += 1;
+        } else {
+            self.stats.ignored_paths += 1;
+            self.stats.ignored_data += 1;
         }
     }
 }
