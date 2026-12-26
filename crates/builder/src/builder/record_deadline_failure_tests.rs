@@ -7,9 +7,9 @@ use super::hold_phase::HoldPhase;
 use super::record_deadline_failure::record_deadline_failure;
 use crate::{JobKind, QueuedJob};
 
-const STOP: &str = "open job stopped at its deadline of 100 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
+const STOP: &str = "open job stopped at its deadline of 100 ms (CCTING_CATCH_UP_DEADLINE_MS); the next open continues the layer from its kept work";
 const NOTE: &str =
-    "Could not hold /r: open job stopped at its deadline of 100 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
+    "Could not hold /r: open job stopped at its deadline of 100 ms (CCTING_CATCH_UP_DEADLINE_MS); the next open continues the layer from its kept work";
 
 #[test]
 fn a_deadline_stop_records_the_layer_failure_and_fails_a_lone_open() {
