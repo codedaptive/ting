@@ -426,11 +426,9 @@ fn validation_a_server_that_lost_its_state_dir_exits_on_sigterm() {
     let lock = f.wait_for_lock();
     let pid = lock["pid"].as_i64().unwrap();
     let socket = PathBuf::from(lock["socketPath"].as_str().unwrap());
-    // The server writes into the state dir until it listens; removing the dir earlier races those writes.
     f.wait_until_listening();
     assert_eq!(launcher.finish(), 0);
-    std::fs::remove_dir_all(f.state()).unwrap();
-    // Long temporary paths use a fallback socket outside the state dir; simulate its loss too.
+    std::fs::rename(f.state(), f.r.dir.join("state-lost")).unwrap();
     if socket.exists() {
         std::fs::remove_file(socket).unwrap();
     }

@@ -54,6 +54,7 @@ mod orphans_cli;
 mod own_layer_published;
 mod prompt_hook_first_open;
 mod second_daemon_refused;
+mod sensitive_unbuilt_refusal;
 mod serve_mcp_ping_without_server;
 mod serve_real_tools;
 mod server_core_nearest_index_root;
