@@ -8,7 +8,7 @@ use super::measurement_registry::MeasurementRegistry;
 use super::measurement_settlement::measurement_settlement;
 use super::measurement_test_support::{registered_pending, LIMIT};
 use super::measurement_wait::measurement_wait;
-use super::PendingChangeCounts;
+use super::{PendingChangeCounts, PendingChangeReport};
 
 #[derive(Clone, Copy)]
 enum Past {
@@ -18,10 +18,10 @@ enum Past {
     OnceSettled,
 }
 
-fn counts(added: usize) -> PendingChangeCounts {
-    PendingChangeCounts {
-        added,
-        ..Default::default()
+fn counts(added: usize) -> PendingChangeReport {
+    PendingChangeReport {
+        counts: PendingChangeCounts { added, ..Default::default() },
+        sparse_unread: false,
     }
 }
 

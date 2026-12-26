@@ -1,8 +1,8 @@
-use std::collections::HashSet;
 use std::path::Path;
 
 use super::count_candidate_changes::count_candidate_changes;
 use super::is_scope_file::is_scope_file;
+use super::still_a_recorded_source::still_a_recorded_source;
 use super::{vcs_changes_since, LayerScope, PendingChangeCounts};
 use crate::Vcs;
 use ::shared::FileRecord;
@@ -14,7 +14,7 @@ pub(crate) fn count_layer_changes(
     layer: &LayerScope,
     records_of: &mut dyn FnMut(&[&str]) -> Result<Vec<FileRecord>, StoreError>,
     in_scope: &dyn Fn(&str) -> bool,
-    left_out: &dyn Fn() -> HashSet<String>,
+    held: &dyn Fn(&str) -> bool,
 ) -> Result<Option<PendingChangeCounts>, StoreError> {
     let on_disk = |path: &str| root.join(path).symlink_metadata().is_ok();
     let Ok(changes) = vcs_changes_since(vcs, root, &layer.recorded, &on_disk) else {
@@ -31,8 +31,10 @@ pub(crate) fn count_layer_changes(
         root,
         candidates,
         &records,
-        &|path, has_record| (has_record && !scope_moved) || in_scope(path),
-        left_out,
+        &|path, has_record| {
+            (still_a_recorded_source(root, path, has_record) && !scope_moved) || in_scope(path)
+        },
+        held,
     )
     .map(Some)
 }

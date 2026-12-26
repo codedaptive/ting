@@ -2,7 +2,7 @@ use std::path::Path;
 use std::sync::mpsc::SyncSender;
 
 use super::count_change_core::{count_change_core, CountPhase};
-use super::left_out_paths::left_out_paths;
+use super::{held_in_folder, PendingChangeReport};
 use super::measurement_pending::Answer;
 use super::measurement_stop::MeasurementStop;
 use ::source_files::ScanConfig;
@@ -33,6 +33,7 @@ pub(super) fn measurement_worker(
     stop: &MeasurementStop,
     _hook: MeasurementHook,
 ) -> Answer {
+    let sparse_unread = std::cell::Cell::new(false);
     let count = || -> Result<_, CountError> {
         checkpoint(progress, stop)?;
         #[cfg(test)]
@@ -43,8 +44,9 @@ pub(super) fn measurement_worker(
             return Err(CountError::Stopped);
         }
         let reader = Store::open_reader(database)?;
-        let left_out = left_out_paths(&::shared::git::default_vcs(), root);
-        count_change_core(root, &reader, scan, &left_out, |phase| {
+        let vcs = ::shared::git::default_vcs();
+        let held = super::count_held::count_held(held_in_folder(&vcs, root), &sparse_unread);
+        count_change_core(root, &reader, scan, &held, |phase| {
             #[cfg(test)]
             if matches!(phase, CountPhase::Classified(..)) {
                 super::measurement_phase::observe(phase, stop, &_hook);
@@ -65,7 +67,7 @@ pub(super) fn measurement_worker(
         })
     };
     match count() {
-        Ok(counts) => Ok(Some(counts)),
+        Ok(counts) => Ok(Some(PendingChangeReport { counts, sparse_unread: sparse_unread.get() })),
         Err(CountError::Stopped) => Ok(None),
         Err(CountError::Store(error)) => Err(error),
     }

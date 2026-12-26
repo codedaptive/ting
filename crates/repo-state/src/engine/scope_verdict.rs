@@ -3,4 +3,6 @@ pub enum ScopeVerdict {
     InScope,
     NotIndexable,
     Ignored,
+    LeftOut,
+    SparseUnread,
 }

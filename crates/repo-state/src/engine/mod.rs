@@ -1,11 +1,19 @@
 mod bounded_measurement;
 mod changes_since_index;
+mod changes_since_index_report;
 mod changes_since_index_options;
 mod changes_since_index_options_default;
 mod classify_discovered_path;
 mod count_candidate_changes;
 mod count_change_core;
 mod count_changes_since_index;
+mod count_held;
+#[cfg(test)]
+mod count_held_tests;
+mod count_pending_changes_report;
+mod pending_change_report;
+pub use count_pending_changes_report::count_pending_changes_report;
+pub use pending_change_report::PendingChangeReport;
 mod count_layer_changes;
 mod count_pending_changes;
 mod count_plain_changes;
@@ -14,6 +22,9 @@ mod default_measurement_timeout;
 mod end_freshness_measurements;
 mod fence_freshness_measurements;
 mod freshness_fence;
+mod git_holds;
+#[cfg(test)]
+mod git_holds_tests;
 mod head_at_recorded;
 mod index_settled;
 mod indexed_dirty_paths;
@@ -21,6 +32,22 @@ mod indexed_dirty_paths_key;
 mod is_scope_file;
 mod layer_scope;
 mod layer_scope_digest_key;
+mod tracked_left_out;
+mod held_verdict;
+mod held_verdict_in_working_copy;
+pub use held_verdict::HeldVerdict;
+use held_verdict_in_working_copy::held_verdict_in_working_copy;
+mod held_in_folder;
+#[cfg(test)]
+mod held_in_folder_tests;
+mod held_in_working_copy;
+#[cfg(test)]
+mod held_in_working_copy_tests;
+mod jj_sparse_prefixes;
+#[cfg(test)]
+mod jj_sparse_prefixes_tests;
+pub use held_in_folder::held_in_folder;
+pub use held_in_working_copy::held_in_working_copy;
 mod left_out_paths;
 mod links_into;
 mod load_timeout;
@@ -43,6 +70,9 @@ pub mod path_change;
 mod pending_change_counts;
 mod pending_change_counts_include;
 mod plain_scope;
+mod prefixes_hold;
+#[cfg(test)]
+mod prefixes_hold_tests;
 mod read_layer_scope;
 mod read_plain_scope;
 mod read_settled_scope;
@@ -56,13 +86,24 @@ mod set_default_measurement_timeout;
 mod settle_registered;
 mod settled_scope;
 mod settled_scope_of;
+mod sparse_context;
+#[cfg(test)]
+mod sparse_context_tests;
+#[cfg(test)]
+mod sparse_vcs;
 mod stat_says_unchanged;
+mod still_a_recorded_source;
 mod store_timeout;
 pub mod sync_candidate;
 mod vcs_changes;
 mod vcs_changes_since;
 pub mod whole_tree_candidates;
+mod with_sparse_view;
+#[cfg(test)]
+mod with_sparse_view_tests;
+pub use with_sparse_view::with_sparse_view;
 pub use changes_since_index::changes_since_index;
+pub use changes_since_index_report::changes_since_index_report;
 pub use changes_since_index_options::ChangesSinceIndexOptions;
 pub use count_changes_since_index::count_changes_since_index;
 pub(crate) use count_layer_changes::count_layer_changes;
@@ -186,6 +227,8 @@ mod route_pending_counts_tests;
 #[cfg(test)]
 mod scope_digest_tests;
 #[cfg(test)]
+mod scope_verdict_of_tests;
+#[cfg(test)]
 mod set_default_measurement_timeout_tests;
 #[cfg(test)]
 mod settle_registered_tests;
@@ -193,5 +236,7 @@ mod settle_registered_tests;
 mod settled_scope_of_tests;
 #[cfg(test)]
 mod stat_says_unchanged_tests;
+#[cfg(test)]
+mod still_a_recorded_source_tests;
 #[cfg(test)]
 mod store_timeout_tests;

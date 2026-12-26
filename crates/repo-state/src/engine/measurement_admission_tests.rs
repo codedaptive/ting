@@ -1,6 +1,4 @@
 // codechi:test zit
-//! Admission waits for the registry lock to decide owner, join or rejection, then samples the clock outside it.
-//! Tests cover a slow clock and another-root re-entry without holding up another root's admission.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -10,12 +8,12 @@ use std::time::{Duration, Instant};
 use super::bounded_measurement::bounded_measurement;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_test_support::{wait_until, LIMIT};
-use super::PendingChangeCounts;
+use super::{PendingChangeCounts, PendingChangeReport};
 
-fn counts(added: usize) -> PendingChangeCounts {
-    PendingChangeCounts {
-        added,
-        ..Default::default()
+fn counts(added: usize) -> PendingChangeReport {
+    PendingChangeReport {
+        counts: PendingChangeCounts { added, ..Default::default() },
+        sparse_unread: false,
     }
 }
 

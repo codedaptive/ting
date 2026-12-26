@@ -10,12 +10,11 @@ use super::bounded_measurement::bounded_measurement;
 use super::measurement_pending::Answer;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_test_support::{wait_until, Hold, LIMIT, LONG};
-use super::PendingChangeCounts;
+use super::{PendingChangeCounts, PendingChangeReport};
 
-const COUNTED: PendingChangeCounts = PendingChangeCounts {
-    added: 1,
-    modified: 0,
-    removed: 0,
+const COUNTED: PendingChangeReport = PendingChangeReport {
+    counts: PendingChangeCounts { added: 1, modified: 0, removed: 0 },
+    sparse_unread: false,
 };
 
 struct Held {
@@ -53,7 +52,7 @@ fn held(registry: &'static MeasurementRegistry, database: &'static str, abandone
 fn measured(
     registry: &'static MeasurementRegistry,
     database: &str,
-) -> (Option<PendingChangeCounts>, usize) {
+) -> (Option<PendingChangeReport>, usize) {
     let runs = Arc::new(AtomicUsize::new(0));
     let work_runs = runs.clone();
     let path = Path::new(database);

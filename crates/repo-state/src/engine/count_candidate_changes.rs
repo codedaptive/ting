@@ -1,5 +1,4 @@
-use std::cell::LazyCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::Path;
 
 use super::classify_discovered_path::classify_discovered_path;
@@ -13,13 +12,12 @@ pub(super) fn count_candidate_changes(
     candidates: impl IntoIterator<Item = String>,
     records: &[FileRecord],
     discovered: &dyn Fn(&str, bool) -> bool,
-    left_out: &dyn Fn() -> HashSet<String>,
+    held: &dyn Fn(&str) -> bool,
 ) -> Result<PendingChangeCounts, StoreError> {
     let records: HashMap<&str, &FileRecord> = records.iter().map(|file| (file.path.as_str(), file)).collect();
-    let left_out = LazyCell::new(left_out);
     let mut counts = PendingChangeCounts::default();
     for path in candidates {
-        if left_out.contains(&path) {
+        if !held(&path) {
             continue;
         }
         let record = records.get(path.as_str()).copied();

@@ -1,0 +1,36 @@
+// codechi:test zut
+use super::jj_sparse_prefixes::jj_sparse_prefixes;
+
+#[test]
+fn jj_sparse_prefixes_reads_field_3s_prefixes_and_refuses_malformed_bytes() {
+    let skipped: &[u8] = &[
+        0x12, 0x02, 0xaa, 0xbb, 0x09, 1, 2, 3, 4, 5, 6, 7, 8, 0x25, 1, 2, 3, 4, 0x28, 0x96, 0x01,
+    ];
+    let sparse: &[u8] = &[
+        0x1a, 0x0d, 0x0a, 0x06, b'i', b'n', b's', b'i', b'd', b'e', 0x0a, 0x03, b's', b'r', b'c',
+    ];
+    let rows: [(&str, Vec<u8>, Option<Vec<&str>>); 6] = [
+        (
+            "sparse list",
+            [skipped, sparse].concat(),
+            Some(vec!["inside", "src"]),
+        ),
+        (
+            "full workspace",
+            vec![0x1a, 0x02, 0x0a, 0x00],
+            Some(vec![""]),
+        ),
+        ("no field 3", skipped.to_vec(), None),
+        ("garbage", vec![0xff, 0xff], None),
+        (
+            "truncated field 3",
+            vec![0x1a, 0x0d, 0x0a, 0x06, b'i', b'n'],
+            None,
+        ),
+        ("group wire type", [sparse, &[0x0b]].concat(), None),
+    ];
+    for (name, bytes, expected) in rows {
+        let expected = expected.map(|list| list.into_iter().map(String::from).collect::<Vec<_>>());
+        assert_eq!(jj_sparse_prefixes(&bytes), expected, "{name}");
+    }
+}

@@ -1,8 +1,9 @@
-use std::collections::{BTreeSet, HashSet};
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::count_candidate_changes::count_candidate_changes;
 use super::is_scope_file::is_scope_file;
+use super::still_a_recorded_source::still_a_recorded_source;
 use super::{root_prefix, vcs_changes_since, PendingChangeCounts, PlainScope};
 use crate::Vcs;
 use ::shared::FileRecord;
@@ -14,7 +15,7 @@ pub fn count_plain_changes(
     plain: &PlainScope,
     records_of: &mut dyn FnMut(&[&str]) -> Result<Vec<FileRecord>, StoreError>,
     in_scope: &dyn Fn(&str) -> bool,
-    left_out: &dyn Fn() -> HashSet<String>,
+    held: &dyn Fn(&str) -> bool,
 ) -> Result<Option<PendingChangeCounts>, StoreError> {
     let Some((top, prefix)) = root_prefix(vcs, root) else {
         return Ok(None);
@@ -49,8 +50,10 @@ pub fn count_plain_changes(
         root,
         candidates,
         &records,
-        &|path, has_record| has_record || (on_disk(path) && in_scope(path)),
-        left_out,
+        &|path, has_record| {
+            still_a_recorded_source(root, path, has_record) || (on_disk(path) && in_scope(path))
+        },
+        held,
     )
     .map(Some)
 }

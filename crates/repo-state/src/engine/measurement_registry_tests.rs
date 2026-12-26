@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use super::bounded_measurement::bounded_measurement;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_test_support::wait_until;
-use super::pending_change_counts::PendingChangeCounts;
+use super::{PendingChangeCounts, PendingChangeReport};
 use ::store::StoreError;
 
 impl MeasurementRegistry {
@@ -57,10 +57,10 @@ impl MeasurementRegistry {
 
 const LONG: Duration = Duration::from_secs(60);
 
-fn counts(added: usize) -> PendingChangeCounts {
-    PendingChangeCounts {
-        added,
-        ..Default::default()
+fn counts(added: usize) -> PendingChangeReport {
+    PendingChangeReport {
+        counts: PendingChangeCounts { added, ..Default::default() },
+        sparse_unread: false,
     }
 }
 
