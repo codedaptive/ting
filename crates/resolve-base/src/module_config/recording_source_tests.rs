@@ -60,3 +60,37 @@ fn zut_recording_source_records_files_read() {
     assert_eq!(names, ["b.rs", "sub"]);
     assert!(read.lock().unwrap().is_empty());
 }
+
+#[test]
+fn zut_recording_source_forwards_unnamed_paths() {
+    let root = Path::new("/p");
+    let fixture = FileSourceFixture::unnamed_contract();
+    let memory = MemoryFileSource::from_fixture(root, &fixture, None, false);
+    let read = Arc::new(Mutex::new(BTreeSet::new()));
+    let source = RecordingSource {
+        inner: &memory,
+        root: PathBuf::from("/p"),
+        read: Arc::clone(&read),
+    };
+    let paths = source.unnamed_paths(root).expect("unnamed paths list");
+    assert!(paths.iter().all(|(_, path)| path.parent() == Some(root)));
+    let mut names: Vec<&str> = paths.iter().map(|(e, _)| e.lossy_name.as_str()).collect();
+    names.sort_unstable();
+    let mut expected = [
+        "\u{FFFD}source.rs",
+        "\u{FFFD}\u{FFFD}pair.rs",
+        "\u{FFFD}data.bin",
+        "\u{FFFD}dir",
+        "\u{FFFD}filelink",
+        "\u{FFFD}srclink",
+        "\u{FFFD}datalink.bin",
+        "\u{FFFD}dirlink.d",
+        "\u{FFFD}broken.rs",
+        "\u{FFFD}loop.rs",
+        "\u{FFFD}run",
+        "\u{FFFD}readme",
+    ];
+    expected.sort_unstable();
+    assert_eq!(names, expected);
+    assert!(read.lock().unwrap().is_empty());
+}
