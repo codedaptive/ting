@@ -5,9 +5,8 @@ use std::collections::HashSet;
 use serde_json::{Map, Value};
 
 use ::graph::graph::traversal::Subgraph;
-use ::server_core::projects::ProjectHandle;
 use ::shared::Node;
-use ::tool_support::folder::is_outside_folder;
+use ::tool_support::folder::is_outside_index;
 use ::tool_support::handlers::focus::focus_prefixes_of_call;
 use ::tool_support::handlers::symbols::file_filter_note;
 use ::tool_support::handlers::symbols::line_suffix;
@@ -20,17 +19,6 @@ use super::impact_lookup::ImpactLookup;
 use super::look_up_impact::look_up_impact;
 use super::uncertain_entries;
 
-/// The fork's `handleImpact` answer for `symbol`, as `handle_impact` runs it inside one state of the index, over the
-/// definitions and radii `look_up_impact` reads (`depth` and `file` as it reads them). Each definition's impact
-/// radius merges over its same-file overloads, each node once in the order first met. One definition is one report,
-/// ending with the aggregation note unless `file` narrowed it; several get a report each under the fork's heading.
-/// The full-repo radius is partitioned by session focus only after traversal; a report with no symbol inside the
-/// focus is headed `No impact found in the index for "X"`. An entry that the group's radii reach only through
-/// uncertain edges (`uncertain_entries`) carries `[reached only through uncertain edges]` (SPEC-codegraph-server rule
-/// 49). A found symbol's `body` is the reports, trimmed of trailing newlines, with the lookup's completeness
-/// (`impact_completeness`, rules 45-47) and used files. A symbol not found is the `tail`
-/// `No symbol "X" found in the index` with its note, with `not_found_completeness` and no used files. A failed
-/// read is `Failed` (`tool_failure`), with no further text.
 pub(crate) fn impact_parts(project: &IndexedProject, args: &Map<String, Value>, symbol: &str) -> OneStateAnswer {
     let prefixes = focus_prefixes_of_call(project, args, false);
     let (file, note, grouped, radii, completeness, used) = match look_up_impact(project, args, symbol) {
@@ -43,7 +31,7 @@ pub(crate) fn impact_parts(project: &IndexedProject, args: &Map<String, Value>, 
             (file, note, grouped, radii, completeness, used)
         }
     };
-    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_folder(ProjectHandle::root(project), f));
+    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_index(project, f));
     let filter_note = file_filter_note(symbol, file, grouped.filtered_out, outside);
     let mut first = 0;
     let mut report = |label: &str, group: &[Node]| {

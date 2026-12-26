@@ -7,10 +7,9 @@ use serde_json::{Map, Value};
 
 use ::graph::graph::symbol_lookup::group_definitions;
 use ::graph::graph::traversal::{CallSiteDirection, GraphTraverser};
-use ::server_core::projects::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::tool_support::completeness::{callers_completeness, not_found_completeness, used_records, Completeness};
-use ::tool_support::folder::is_outside_folder;
+use ::tool_support::folder::is_outside_index;
 use ::tool_support::handlers::symbols::{file_miss_note_text, find_all_symbols};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
@@ -18,22 +17,6 @@ use ::tool_support::project::IndexedProject;
 use super::callers_json::callers_json;
 use super::caller_rows::CallerRows;
 
-/// One try of the JSON answer for `symbol` (SPEC-codegraph-server rules 45, 46 and 53), for
-/// `answer_json_in_one_state`: `callers_json` over every definition's call-site rows and their union, pretty-printed
-/// as `body`, never cut, with an empty `tail`. `limit` is the caller's, already read and clamped; `file` is read
-/// from `args` as the text answer reads it; session focus is not applied, as in the CLI. A `file` that matched no
-/// definition gives the CLI's `note`. A symbol not found has no definitions, the `note` `No symbol "X" found in the
-/// index` with its did-you-mean note, the completeness `not_found_completeness` judges, and no used files. A found
-/// symbol's completeness is
-/// `callers_completeness` over every definition, the callers listed anywhere in the answer and every collected edge,
-/// cut at `limit` when a list was cut; its used files, for the stale test, are the definitions' files then the files of the callers
-/// listed anywhere in the answer. A
-/// failed store read is `Failed` (`tool_failure`).
-///
-/// `shown_files` gets the distinct files in the order the object shows them, first seen first, for the tokens-saved
-/// baseline (server spec rule 25): every definition's file, then the files of every caller the object shows (each
-/// definition's callers within `limit`, then the top-level `callers` list within `limit`). A symbol not found and a
-/// failed read add none.
 pub(crate) fn callers_json_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -56,10 +39,9 @@ pub(crate) fn callers_json_answer(
         return answer(body, completeness, Vec::new());
     }
     let grouped = group_definitions(&matches.nodes, file);
-    // Asked only on a miss, because `is_outside_folder` may run git.
     let note = file
         .filter(|_| grouped.filtered_out)
-        .map(|f| file_miss_note_text(symbol, f, is_outside_folder(ProjectHandle::root(project), f)));
+        .map(|f| file_miss_note_text(symbol, f, is_outside_index(project, f)));
     let (collected, union) = collect_callers(project, grouped.groups);
     let take = limit.floor() as usize;
     let mut shown: Vec<&Node> = Vec::new();
