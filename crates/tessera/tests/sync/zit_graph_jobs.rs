@@ -273,22 +273,22 @@ fn zit_published_graph_carries_its_own_search_index() {
 }
 
 #[test]
-fn zit_graph_search_fill_failure_still_publishes_rows_without_search() {
+fn zit_root_graph_search_fill_failure_still_finishes_with_the_cold_build_search() {
     let f = Fixture::new("graph-search-fill-failure");
     let mut driver = Driver::start(&f, 0);
-    driver.service.on_graph_search_fill(Arc::new(|store: &Store| {
-        let mut writer = ::search::search::corpus::SearchWriter::open(store.path()).unwrap();
-        writer.rebuild(&store.nodes_by_name("root_marker").unwrap()).unwrap();
-        Err("injected search fill failure".into())
-    }));
+    driver.service.on_graph_search_fill(Arc::new(|_: &Store| Err("injected search fill failure".into())));
     driver.ensure(&f, 0);
     let graph = wait_graph(&f.state, &f.root_commit);
     let store = Store::open_graph_reader(&f.state, graph.identity.as_deref().unwrap(), "main").unwrap();
-    assert!(store.nodes_by_name("root_marker").unwrap().iter().any(|node| node.name == "root_marker"));
+    let nodes = store.nodes_by_name("root_marker").unwrap();
+    assert!(nodes.iter().any(|node| node.name == "root_marker"));
+    assert_eq!(store.own_completion().unwrap(), ::store::IndexCompletion::Complete);
     let search = ::search::search::corpus::SearchReader::open(&graph.file).unwrap();
-    if let Some(mut reader) = search {
-        assert!(!reader.is_current(&store).unwrap(), "an unstamped search file is never read beside the graph");
-    }
+    assert!(search.is_some(), "cold build search index is missing");
+    let mut reader = search.unwrap();
+    assert!(reader.is_current(&store).unwrap());
+    let matches = reader.phrase_matches(&["root".into(), "marker".into()], false).unwrap().ids;
+    assert!(nodes.iter().any(|node| matches.contains(&node.id)), "search did not find root_marker");
 }
 
 #[test]
@@ -534,4 +534,24 @@ fn zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph() 
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(has("root.rs", "root_after_move") && !has("root.rs", "root_marker"));
     assert!(has("zone.rs", "zone_marker") && !has("request.rs", "request_marker"));
+}
+
+#[test]
+fn zit_root_graph_search_fill_runs_before_the_finish() {
+    let f = Fixture::new("graph-root-search-before-finish");
+    let mut driver = Driver::start(&f, 0);
+    let (observed, completions) = mpsc::channel();
+    driver.service.on_graph_search_fill(Arc::new(move |store: &Store| {
+        let completion = store.own_completion().map_err(|error| error.to_string())?;
+        observed.send((store.path().to_path_buf(), store.is_layered(), completion)).map_err(|error| error.to_string())?;
+        Ok(())
+    }));
+    driver.ensure(&f, 0);
+    wait_layer(&driver, &f, &f.requests[0]);
+    let completions: Vec<_> = completions.try_iter().filter(|(_, layered, _)| !*layered).collect();
+    assert!(!completions.is_empty(), "search fill hook was not called on a root graph");
+    let failed: Vec<_> = completions.into_iter()
+        .filter_map(|(path, _, completion)| (completion == ::store::IndexCompletion::Complete).then_some(path))
+        .collect();
+    assert!(failed.is_empty(), "search filled after finish: {failed:?}");
 }
