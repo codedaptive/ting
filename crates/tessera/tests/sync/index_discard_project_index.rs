@@ -34,6 +34,42 @@ fn rit_discards_database_wal_and_every_search_tier_before_a_fresh_build() {
 }
 
 #[test]
+fn rit_discard_refuses_foreign_files_and_removes_an_empty_file() {
+    let cases = [
+        ("junk", b"hello".to_vec(), true),
+        ("key-refused", vec![b'x'; 4096], true),
+        ("empty", Vec::new(), false),
+    ];
+    let mut failed = Vec::new();
+    for (name, bytes, foreign) in cases {
+        let result = std::panic::catch_unwind(|| {
+            let root = TempDir::new(&format!("sync-discard-foreign-{name}"));
+            let db = database_path(&root.path);
+            let sidecar = search_index_file_path(&db);
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            std::fs::write(&db, &bytes).unwrap();
+            std::fs::write(&sidecar, b"unchanged-sidecar").unwrap();
+            let outcome = discard_project_index(&db);
+            if foreign {
+                assert!(outcome.is_err(), "{name}: {outcome:?}");
+                let error = outcome.unwrap_err();
+                assert_eq!(error.kind(), std::io::ErrorKind::InvalidData, "{name}");
+                assert!(error.to_string().contains(&db.display().to_string()), "{name}: {error}");
+                assert_eq!(std::fs::read(&db).unwrap(), bytes, "{name}: database bytes changed");
+                assert_eq!(std::fs::read(&sidecar).unwrap(), b"unchanged-sidecar", "{name}: sidecar changed");
+            } else {
+                assert!(outcome.is_ok(), "{name}: {outcome:?}");
+                assert!(!db.exists(), "{name}: database was not removed");
+            }
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
 fn rit_a_database_removal_error_does_not_touch_the_sidecar() {
     let root = TempDir::new("sync-entry-discard-store-error");
     let db = database_path(&root.path);
@@ -52,7 +88,7 @@ fn rit_an_unopenable_sidecar_warns_after_the_database_is_removed() {
     let root = TempDir::new("sync-entry-discard-warning");
     let db = database_path(&root.path);
     std::fs::create_dir_all(search_index_file_path(&db)).unwrap();
-    std::fs::write(&db, "index").unwrap();
+    std::fs::write(&db, "").unwrap();
     let warning = discard_project_index(&db).unwrap().unwrap();
     assert!(
         warning.starts_with("search sidecar:"),
