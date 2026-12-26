@@ -217,6 +217,25 @@ mod integration {
     }
 
     #[test]
+    fn zit_symlink_metadata_and_read_link() {
+        use EntryKind::{Directory, File, Symlink};
+        use FileSourceError::{NotALink, NotFound};
+        let f = fixture();
+        let source = f.source(false);
+        for (path, metadata, link) in [
+            ("link.txt", Ok((Symlink, 7)), Ok(PathBuf::from("ten.txt"))),
+            ("ten.txt", Ok((File, 10)), Err(NotALink)),
+            ("run.sh", Ok((File, 10)), Err(NotALink)),
+            ("dir", Ok((Directory, 0)), Err(NotALink)),
+            ("missing.txt", Err(NotFound), Err(NotFound)),
+        ] {
+            let actual = source.symlink_metadata(&f.root.join(path)).map(|m| (m.kind, m.size));
+            assert_eq!(actual, metadata, "symlink_metadata {path}");
+            assert_eq!(source.read_link(&f.root.join(path)), link, "read_link {path}");
+        }
+    }
+
+    #[test]
     fn zit_exists() {
         let f = fixture();
         let source = f.source(false);

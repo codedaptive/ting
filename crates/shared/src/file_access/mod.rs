@@ -24,6 +24,12 @@ mod revision_listing_tests;
 mod revision_read;
 #[cfg(test)]
 mod revision_read_tests;
+mod revision_read_link;
+#[cfg(test)]
+mod revision_read_link_tests;
+mod revision_symlink_metadata;
+#[cfg(test)]
+mod revision_symlink_metadata_tests;
 mod revision_file_source;
 #[cfg(test)]
 mod revision_file_source_tests;

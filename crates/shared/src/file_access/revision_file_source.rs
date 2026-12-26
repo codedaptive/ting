@@ -1,11 +1,13 @@
 use std::path::{Path, PathBuf, MAIN_SEPARATOR};
 
 use ccvcslib::{Revision, RevisionEntryKind as Kind, Vcs};
-use crate::{DirEntry, DirListing, EntryKind, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError};
+use crate::{DirEntry, DirListing, EntryKind, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry};
 use super::revision_canonical::revision_canonical;
 use super::revision_kind::revision_kind;
 use super::revision_listing::revision_listing;
 use super::revision_read::revision_read;
+use super::revision_read_link::revision_read_link;
+use super::revision_symlink_metadata::revision_symlink_metadata;
 
 pub struct RevisionFileSource<'a, V: Vcs> {
     pub vcs: &'a V,
@@ -16,10 +18,13 @@ pub struct RevisionFileSource<'a, V: Vcs> {
 }
 
 impl<V: Vcs> RevisionFileSource<'_, V> {
-    fn relative(&self, path: &Path) -> Result<String, FileSourceError> {
-        path.strip_prefix(self.root).ok().and_then(Path::to_str)
-            .map(|rel| rel.replace(MAIN_SEPARATOR, "/"))
-            .ok_or(FileSourceError::NotFound)
+    fn relative(&self, path: &Path) -> Result<Option<String>, FileSourceError> {
+        let Ok(rel) = path.strip_prefix(self.root) else { return Ok(None) };
+        rel.to_str().map(|rel| Some(rel.replace(MAIN_SEPARATOR, "/"))).ok_or(FileSourceError::NotFound)
+    }
+
+    fn left_out(&self, path: &Path) -> Result<Option<String>, FileSourceError> {
+        Ok(self.relative(path)?.filter(|rel| !(self.is_held)(rel)))
     }
 
     pub(super) fn file_content(&self, revision: &Revision, rel: &str) -> Result<(u64, Vec<u8>), FileSourceError> {
@@ -49,14 +54,14 @@ impl<V: Vcs + Sync> FileSource for RevisionFileSource<'_, V> {
         let mut indices = Vec::new();
         let mut results = Vec::with_capacity(requests.len());
         for request in requests {
-            results.push(match self.relative(&request.path) {
+            results.push(match self.left_out(&request.path) {
                 Err(error) => Err(error),
-                Ok(rel) if (self.is_held)(&rel) => {
+                Ok(None) => {
                     indices.push(results.len());
                     held.push(request.clone());
                     Err(FileSourceError::NotFound)
                 }
-                Ok(rel) => revision_read(self, request, &rel, limit),
+                Ok(Some(rel)) => revision_read(self, request, &rel, limit),
             });
         }
         if !held.is_empty() {
@@ -68,7 +73,7 @@ impl<V: Vcs + Sync> FileSource for RevisionFileSource<'_, V> {
     }
 
     fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> {
-        let rel = self.relative(path)?;
+        let Some(rel) = self.relative(path)? else { return self.held.list_directory(path) };
         let held = (self.is_held)(&rel);
         let (mut listing, children) = if held {
             (self.held.list_directory(path)?, self.children(&rel, true)?)
@@ -87,26 +92,18 @@ impl<V: Vcs + Sync> FileSource for RevisionFileSource<'_, V> {
     }
 
     fn is_dir(&self, path: &Path) -> bool {
-        let Ok(rel) = self.relative(path) else { return false };
-        if (self.is_held)(&rel) {
-            return self.held.is_dir(path);
-        }
+        let Ok(rel) = self.left_out(path) else { return false };
+        let Some(rel) = rel else { return self.held.is_dir(path) };
         self.revision.is_some_and(|rev| matches!(revision_kind(self.vcs, self.root, rev, &rel), Ok(Some(Kind::Folder))))
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
-        let rel = self.relative(path)?;
-        if (self.is_held)(&rel) {
-            return self.held.canonicalize(path);
-        }
+        let Some(rel) = self.left_out(path)? else { return self.held.canonicalize(path) };
         revision_canonical(self.vcs, self.root, self.revision.ok_or(FileSourceError::NotFound)?, &rel)
     }
 
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
-        let rel = self.relative(path)?;
-        if (self.is_held)(&rel) {
-            return self.held.metadata(path);
-        }
+        let Some(rel) = self.left_out(path)? else { return self.held.metadata(path) };
         let revision = self.revision.ok_or(FileSourceError::NotFound)?;
         let (kind, size) = match revision_kind(self.vcs, self.root, revision, &rel)? {
             None => return Err(FileSourceError::NotFound),
@@ -118,4 +115,25 @@ impl<V: Vcs + Sync> FileSource for RevisionFileSource<'_, V> {
         };
         Ok(FileMetadata { kind, size, modified_at: None, identity: None })
     }
+
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        let Some(rel) = self.left_out(path)? else { return self.held.symlink_metadata(path) };
+        revision_symlink_metadata(self, &rel, ends_in_separator(path))
+    }
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        let Some(rel) = self.left_out(path)? else { return self.held.read_link(path) };
+        revision_read_link(self, &rel, ends_in_separator(path))
+    }
+
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+        if self.list_directory(path)?.unnamed.is_empty() {
+            return Ok(Vec::new());
+        }
+        self.held.unnamed_paths(path)
+    }
+}
+
+fn ends_in_separator(path: &Path) -> bool {
+    path.as_os_str().as_encoded_bytes().last().is_some_and(|&byte| std::path::is_separator(char::from(byte)))
 }

@@ -1,9 +1,9 @@
 // codechi:test zut
 use std::path::Path;
 
-use ccvcslib::{Revision, RevisionEntryKind::File};
+use ccvcslib::{Revision, RevisionEntryKind::{File, Link}};
 use crate::test_support::{FileSourceFixture, MemoryFileSource, TreeVcs};
-use crate::{EntryKind, FileRequest, FileSource, FileSourceError::NotFound, RevisionFileSource};
+use crate::{EntryKind, FileRequest, FileSource, FileSourceError::{NotALink, NotFound}, RevisionFileSource};
 
 struct Fixture {
     vcs: TreeVcs,
@@ -21,7 +21,7 @@ impl Fixture {
         Self {
             vcs: TreeVcs::new(&[
                 (b"edited", File, b"old"), (b"deleted", File, b"old"),
-                (b"dir/run", File, b"test"), (b"big", File, b"large"),
+                (b"dir/run", File, b"test"), (b"big", File, b"large"), (b"lnk", Link, b"dir/run"),
             ]),
             held: MemoryFileSource::from_fixture(Path::new("/repo"), &fixture, Some(7), false),
             tip: Revision("tip".into()),
@@ -96,10 +96,58 @@ fn canonicalize() {
 fn list_directory() {
     let f = Fixture::new();
     for (path, expected) in [
-        ("/repo", vec!["alias", "big", "dir", "edited", "local"]),
+        ("/repo", vec!["alias", "big", "dir", "edited", "lnk", "local"]),
         ("/repo/dir", vec!["local", "run"]),
     ] {
         let listing = f.source().list_directory(Path::new(path)).unwrap();
         assert_eq!(listing.entries.iter().map(|e| &e.name).collect::<Vec<_>>(), expected, "{path}");
     }
+}
+
+#[test]
+fn symlink_metadata_and_read_link() {
+    let f = Fixture::new();
+    for (path, metadata, link) in [
+        ("/repo/alias", Ok((EntryKind::Symlink, 6)), Ok("edited".into())),
+        ("/repo/lnk", Ok((EntryKind::Symlink, 7)), Ok("dir/run".into())),
+        ("/repo/edited", Ok((EntryKind::File, 3)), Err(NotALink)),
+        ("/repo/dir/run", Ok((EntryKind::File, 4)), Err(NotALink)),
+        ("/repo/deleted", Err(NotFound), Err(NotFound)),
+    ] {
+        let actual = f.source().symlink_metadata(Path::new(path)).map(|m| (m.kind, m.size));
+        assert_eq!(actual, metadata, "symlink_metadata {path}");
+        assert_eq!(f.source().read_link(Path::new(path)), link, "read_link {path}");
+    }
+    let dir = f.source().symlink_metadata(Path::new("/repo/dir/")).map(|m| m.kind);
+    assert_eq!(dir, Ok(EntryKind::Directory), "trailing slash on a left-out folder");
+}
+
+#[test]
+fn paths_outside_the_root_read_from_held() {
+    let f = Fixture::new();
+    let source = RevisionFileSource { root: Path::new("/repo/dir"), ..f.source() };
+    let read = source.read_file(Path::new("/repo/edited"), 4).map(|r| r.bytes);
+    assert_eq!(read, Ok(Some(b"new".to_vec())), "read_file");
+    assert_eq!(source.metadata(Path::new("/repo/edited")).map(|m| m.size), Ok(3), "metadata");
+    assert_eq!(source.canonicalize(Path::new("/repo/alias")), Ok("/repo/edited".into()), "canonicalize");
+    assert!(source.is_dir(Path::new("/repo/local")), "is_dir");
+    let names = source.list_directory(Path::new("/repo")).map(|l| l.entries.into_iter().map(|e| e.name).collect());
+    assert_eq!(names, Ok(vec!["alias".to_string(), "dir".into(), "edited".into(), "local".into()]), "list_directory");
+    assert_eq!(source.symlink_metadata(Path::new("/repo/alias")).map(|m| m.kind), Ok(EntryKind::Symlink), "symlink_metadata");
+    assert_eq!(source.read_link(Path::new("/repo/alias")), Ok("edited".into()), "read_link");
+    assert!(f.vcs.calls.lock().unwrap().is_empty(), "no revision lookup outside the root");
+}
+
+#[test]
+fn unnamed_paths() {
+    let root = Path::new("/repo");
+    let vcs = TreeVcs::new(&[(b"src/x", File, b"x")]);
+    let tip = Revision("tip".into());
+    let held = MemoryFileSource::from_fixture(root, &FileSourceFixture::unnamed_contract(), None, false);
+    let source = RevisionFileSource { root, vcs: &vcs, revision: Some(&tip), held: &held, is_held: &|p| p.is_empty() };
+    let paths = source.unnamed_paths(root).unwrap();
+    assert_eq!(paths.len(), 12, "the held reader's unnamed entries at the root");
+    assert!(paths.iter().all(|(_, path)| path.parent() == Some(root)), "raw paths under the root");
+    assert_eq!(source.unnamed_paths(&root.join("src")), Ok(vec![]), "left-out folder");
+    assert_eq!(source.unnamed_paths(&root.join("missing")), Err(NotFound), "missing folder");
 }
