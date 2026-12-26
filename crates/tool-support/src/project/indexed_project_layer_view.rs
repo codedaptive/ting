@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError};
 
+use ::graph::graph::store_reader::StoreGraph;
 use ::store::OverlayBase;
 use ::store::StateRead;
 use ::store::Store;
@@ -8,6 +9,7 @@ use ::store::StoreError;
 
 use super::indexed_project::IndexedProject;
 use super::layer_view::LayerView;
+use super::store_bracket_mark::StoreBracketMark;
 use ::search::search::rank::view_corpus_stats;
 use ::search::search::rank::ViewTotals;
 
@@ -47,15 +49,30 @@ impl IndexedProject {
 }
 
 pub(super) fn search_in_one_state<T>(
-    store: &Store,
+    graph: &StoreGraph,
     mut read: impl FnMut(&Store) -> Result<T, String>,
 ) -> Result<T, String> {
-    match store.read_one_state(|view| Ok(read(view))).map_err(|e| e.to_string())? {
+    if StoreBracketMark::is_open(graph) {
+        return read(graph.store());
+    }
+    #[cfg(test)]
+    OWN_SEARCH_BRACKETS.set(OWN_SEARCH_BRACKETS.get() + 1);
+    match graph.store().read_one_state(|view| Ok(read(view))).map_err(|e| e.to_string())? {
         StateRead::Read { value, .. } => value,
         StateRead::Unsettled { .. } => {
             Err("search: the layers kept changing while the view was read".to_string())
         }
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    static OWN_SEARCH_BRACKETS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(test)]
+pub(super) fn own_search_brackets() -> usize {
+    OWN_SEARCH_BRACKETS.get()
 }
 
 fn read_totals(view: &Store) -> Result<ViewTotals, String> {
