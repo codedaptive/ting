@@ -35,7 +35,6 @@ mod indexed_project_deprioritized_paths;
 mod indexed_project_deprioritized_paths_tests;
 mod indexed_project_graph;
 mod indexed_project_has_base;
-mod indexed_project_layer_ids;
 mod indexed_project_layer_view;
 mod layer_view;
 mod indexed_project_open;

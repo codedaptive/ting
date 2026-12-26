@@ -12,10 +12,6 @@ use ::search::search::rank::view_corpus_stats;
 use ::search::search::rank::ViewTotals;
 
 impl IndexedProject {
-    pub(crate) fn layer_view(&self) -> Result<LayerView, String> {
-        search_in_one_state(self.graph.store(), |view| self.layer_view_in(view))
-    }
-
     pub(crate) fn layer_view_in(&self, view: &Store) -> Result<LayerView, String> {
         let base = self.base.as_deref();
         let revision = view.revision().map_err(|e| e.to_string())?;
