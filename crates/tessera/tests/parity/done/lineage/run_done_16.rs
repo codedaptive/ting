@@ -40,7 +40,7 @@ mod entry {
             fs::write(&path, report).unwrap_or_else(|e| panic!("{path}: {e}"));
         }
         if let Ok(dir) = std::env::var("PARITY_LINEAGE_REPORTS") {
-            for layout in ["plain", "sparse"] {
+            for layout in ["plain", "sparse", "given"] {
                 if runs.iter().any(|run| run.fact("layout") == layout) {
                     let path = Path::new(&dir).join(format!("REPORT-lineage-{layout}.md"));
                     let mut text = render_lineage_report(layout, &runs, &verdicts);

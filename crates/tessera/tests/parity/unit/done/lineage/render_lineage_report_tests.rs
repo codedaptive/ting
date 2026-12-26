@@ -111,6 +111,7 @@ fn zut_render_lineage_report() {
         verdicts.push(verdict(shape, outcome));
         verdicts
     };
+    let given = [run("given-4", &FOUR)];
     let not_ready = NotRun("NOT READY: sparse-not-ready (sync's open defect) at level_3 after 900 seconds; not rerun".into());
     for (case, layout, runs, verdicts, tokens, want) in [
         (
@@ -217,6 +218,32 @@ fn zut_render_lineage_report() {
             ],
             "FAIL",
         ),
+        (
+            "given passes with no missing shapes",
+            "given",
+            &given[..],
+            with("given-4", Pass),
+            vec![
+                "# Lineage depth record: Wuji given folders\n",
+                "## ting-given-4\n",
+                "| 4 | no answer | no answer | no answer | no answer | no answer | no answer | no answer | no answer | no answer |\n\
+                 | 4 cases | no answer | no answer | no answer | no answer | no answer | no answer | no answer | no answer | no answer |\n",
+                "| level | git config | sparse-checkout patterns | inheritance |\n|---|---|---|---|\n",
+                "Run verdict: PASS",
+            ],
+            "PASS",
+        ),
+        ("a given run fails", "given", &given[..], with("given-4", Fail("x".into())), vec!["Run verdict: FAIL"], "FAIL"),
+        (
+            "a given run not ready",
+            "given",
+            &given[..],
+            with("given-4", NotRun("NOT READY: level_2 after 900 seconds".into())),
+            vec!["Run verdict: NOT READY"],
+            "NOT READY",
+        ),
+        ("a given run not run", "given", &given[..], with("given-4", NotRun("x".into())), vec!["Run verdict: NOT RUN"], "NOT RUN"),
+        ("no given run", "given", &all[..], with("plain-4", Pass), vec!["Wuji given folders"], "INCOMPLETE: no given run"),
     ] {
         let report = render_lineage_report(layout, runs, &verdicts);
         for token in tokens {
@@ -224,6 +251,7 @@ fn zut_render_lineage_report() {
         }
         let other = if layout == "plain" { "ting-sparse-4" } else { "ting-plain" };
         assert!(!report.contains(other), "{case}: {other} in\n{report}");
+        assert_eq!(report.contains("Levels 1 to k-1"), layout != "given", "{case}: {report}");
         assert!(report.ends_with(&format!("## Verdict\n\n{want}\n")), "{case}: want {want} in\n{report}");
     }
     let unmoved = render_lineage_report("plain", &all, &with("plain-4", Pass));

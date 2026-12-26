@@ -9,14 +9,21 @@ pub fn level_tool_table(run: &LineageRun, verdicts: &[RuleVerdict]) -> String {
     };
     let rule = "---|".repeat(LEVEL_QUERIES.len() + 1);
     let mut text = format!("\n| level | {} |\n|{rule}\n", LEVEL_QUERIES.join(" | "));
+    let given = run.fact("layout") == "given";
     for n in 1..=k {
         let cells = LEVEL_QUERIES.map(|tool| {
-            let cell = if n < k { compared_cell(run, verdicts, n, tool) } else { top_cell(run, verdicts, tool) };
-            cell.replace('|', "\\|")
+            if given || n < k { compared_cell(run, verdicts, n, tool) } else { top_cell(run, verdicts, tool) }
         });
-        text.push_str(&format!("| {n} | {} |\n", cells.join(" | ")));
+        text.push_str(&table_row(&n.to_string(), cells));
+    }
+    if given {
+        text.push_str(&table_row(&format!("{k} cases"), LEVEL_QUERIES.map(|tool| top_cell(run, verdicts, tool))));
     }
     text
+}
+
+fn table_row(label: &str, cells: [String; LEVEL_QUERIES.len()]) -> String {
+    format!("| {label} | {} |\n", cells.map(|cell| cell.replace('|', "\\|")).join(" | "))
 }
 
 fn compared_cell(run: &LineageRun, verdicts: &[RuleVerdict], n: usize, tool: &str) -> String {

@@ -32,4 +32,19 @@ fn zut_level_tool_table() {
     ] {
         assert_eq!(level_tool_table(&run(levels), &rows), expected, "{case}");
     }
+    let given = LineageRun {
+        facts: vec![("shape_levels".into(), "2".into()), ("layout".into(), "given".into())],
+        steps: ["r/level-2/head-fresh/query", "r/outside-cone/committed/query", "r/outside-cone/committed/node"]
+            .map(|id| (id.to_owned(), String::new(), String::new())).into(),
+        ..run("2")
+    };
+    let rows = [
+        verdict("r/level-1/head-fresh/query", Pass),
+        verdict("r/level-1/head-fresh/callers-root", Fail("line 2 | changed".into())),
+        verdict("r/level-2/head-fresh/query", Fail("line 7".into())),
+        verdict("r/level-2/head-fresh/node", Pass),
+        verdict("r/outside-cone/committed/query", Pass),
+        verdict("r/outside-cone/committed/node", Fail("line 4 | different".into())),
+    ];
+    assert_eq!(level_tool_table(&given, &rows), "\n| level | query | callers-root | callers-callee | explore | node | callees | impact | files | status |\n|---|---|---|---|---|---|---|---|---|---|\n| 1 | match | line 2 \\| changed | no answer | no answer | no answer | no answer | no answer | no answer | no answer |\n| 2 | line 7 | no answer | no answer | no answer | match | no answer | no answer | no answer | no answer |\n| 2 cases | match | no answer | no answer | no answer | outside-cone/committed: line 4 \\| different | no answer | no answer | no answer | no answer |\n", "given");
 }
