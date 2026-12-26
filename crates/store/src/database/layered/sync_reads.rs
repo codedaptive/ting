@@ -3,7 +3,7 @@ use ::shared::UnresolvedReference;
 use crate::database::base::store_error::StoreError;
 use crate::row::RowError;
 
-pub(in crate::database) const PENDING_COUNT_PAGE: usize = 1000;
+const PENDING_COUNT_PAGE: usize = 1000;
 
 pub trait SyncReads {
     fn metadata(&self, key: &str) -> Result<Option<String>, StoreError>;
