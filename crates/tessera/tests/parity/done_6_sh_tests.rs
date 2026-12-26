@@ -75,7 +75,12 @@ case "$1" in
       *) echo '{"layerBuild":{"state":"built"},"indexState":[{"folder":"/w","revision":"a","writes":1,"generation":1},{"folder":"main","revision":"b","writes":1,"graph":"g1"}]}' ;;
     esac
     ;;
-  *) echo '{}' ;;
+  *)
+    if [ "$#" -eq 3 ] && [ "$1" = query ] && [ "$2" = added ] && [ "$3" = -j ]; then
+      pwd >>"$FAKE_DIR/added-cwd"
+    fi
+    echo '{}'
+    ;;
 esac
 "##).unwrap();
     fs::set_permissions(&bin, fs::Permissions::from_mode(0o755)).unwrap();
@@ -99,4 +104,15 @@ esac
         .unwrap_or_else(|error| panic!("{error}: {diag}"));
     assert_eq!(status["indexState"].as_array().map(Vec::len), Some(2), "{diag}");
     assert_eq!(status["layerBuild"]["state"].as_str(), Some("built"), "{diag}");
+    let added_cwd = read(root.path.join("added-cwd"));
+    let lines: Vec<_> = added_cwd.lines().collect();
+    assert_eq!(lines.len(), 3, "{diag}");
+    for (line, suffix) in lines.iter().zip(["/repos/wt", "/repos/base", "/repos/fresh"]) {
+        assert!(line.ends_with(suffix), "{line} does not end with {suffix}: {diag}");
+    }
+    assert!(dir.join("evidence/base-added.txt").exists(), "{diag}");
+    let head = read(dir.join("evidence/worktree-head.txt"));
+    let head = head.trim();
+    assert_eq!(head.len(), 40, "{diag}");
+    assert!(head.bytes().all(|byte| byte.is_ascii_hexdigit()), "{diag}");
 }
