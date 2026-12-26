@@ -25,7 +25,8 @@ pub fn text_state(raw: &RawAnswer) -> Result<NamedState, String> {
         .enumerate()
         .map(|(at, line)| index_layer(line).ok_or(format!("line {}: not `Index: <revision> write <count>`", first + index + at)))
         .collect::<Result<Vec<_>, _>>()?;
-    let stale_at = back_over(lines, index, |line| line.starts_with("Stale: "));
+    let stale_end = index - usize::from(index > 0 && lines[index - 1].starts_with("Folder: "));
+    let stale_at = back_over(lines, stale_end, |line| line.starts_with("Stale: "));
     let completeness = stale_at
         .checked_sub(1)
         .map(|at| lines[at].as_str())
@@ -37,7 +38,7 @@ pub fn text_state(raw: &RawAnswer) -> Result<NamedState, String> {
     let said = completeness.unwrap_or_default();
     Ok(NamedState {
         layers,
-        stale: lines[stale_at..index].iter().map(|line| line["Stale: ".len()..].to_string()).collect(),
+        stale: lines[stale_at..stale_end].iter().map(|line| line["Stale: ".len()..].to_string()).collect(),
         line: first + index,
         incomplete: said.split_once(INCOMPLETE).is_some_and(|(_, rest)| rest.contains(FINISHING)),
         unsettled: said.contains(UNSETTLED),
