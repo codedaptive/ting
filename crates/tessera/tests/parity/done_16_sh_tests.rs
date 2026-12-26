@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShRun};
-use crate::done::lineage::{judge_parent_moves, read_lineage_run};
+use crate::done::lineage::{judge_lineage_run, judge_parent_moves, level_tool_table, read_lineage_run, render_lineage_report};
 use crate::done::RuleOutcome;
 use crate::test_dir::TestDir;
 
@@ -122,6 +122,8 @@ case "$1" in
     fi
     rm -f .ccting/building ;;
 esac
+mismatch=
+case "$PWD" in */views/*|*/expected) ;; *) [ "${FAKE_MISMATCH:-}" != "$1" ] || mismatch=',"different":true' ;; esac
 case "$1" in
   prompt-hook) : ;;
   botlink)
@@ -134,7 +136,7 @@ case "$1" in
     if [ "$count" -gt 8 ]; then
       echo '{"message":"ceiling 8"}'
     else
-      echo "$state_json"
+      echo "{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":$index_state,\"indexPath\":\"$PWD/.ccting\",\"lastIndexed\":\"$PWD\",\"dbSizeBytes\":${#PWD},\"walSizeBytes\":${#PWD}$mismatch}"
     fi ;;
   query)
     if [ "$count" -gt 8 ]; then
@@ -155,14 +157,21 @@ case "$1" in
     if [ "$2" = parityLineageParentMoved ] && ! git grep -q "$2" HEAD; then
       echo '{"results":[]}'
     else
-      echo "{\"results\":[{\"node\":{\"name\":\"$2\"}}],\"indexState\":$index_state}"
+      echo "{\"results\":[{\"node\":{\"name\":\"$2\"}}],\"indexState\":$index_state$mismatch}"
     fi ;;
   callers|explore)
     if [ "$count" -gt 8 ]; then
       echo '{"message":"ceiling 8"}'
       exit 1
     fi
-    echo "$state_json" ;;
+    if [ -n "$mismatch" ]; then echo "${state_json%\}}$mismatch}"; else echo "$state_json"; fi ;;
+  node)
+    printf 'node %s\n' "$2"
+    i=1; while [ "$i" -le "$count" ]; do printf 'Index: g%s write 1\n' "$i"; i=$((i + 1)); done
+    [ -z "$mismatch" ] || echo different ;;
+  callees) echo "{\"callees\":[{\"name\":\"$2\"}],\"indexState\":$index_state$mismatch}" ;;
+  impact) echo "{\"impact\":{\"name\":\"$2\"},\"indexState\":$index_state$mismatch}" ;;
+  files) echo "{\"files\":[\"parity-lineage\"],\"indexState\":$index_state$mismatch}" ;;
   *) echo '{}' ;;
 esac
 "##).unwrap();
@@ -260,7 +269,7 @@ fn check_head_and_scope(facts: &Facts, failures: &mut Vec<String>) {
 fn check_level_evidence(shape: &ShapeRun, failures: &mut Vec<String>) {
     let run_dir = shape._root.path.join("run16");
     for level in 1..=2 {
-        for query in ["query", "callers-root", "callers-callee", "explore"] {
+        for query in ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"] {
             for side in ["ting", "expected"] {
                 let file = format!("level-{level}/head-fresh/{query}.{side}.txt");
                 if !shape.answer.join(&file).is_file() {
@@ -382,7 +391,7 @@ fn check_judged(shape: &ShapeRun, failures: &mut Vec<String>) {
             let rows = judge_lineage_run(&run);
             let mut expected: Vec<_> = (1..=3).map(|level| format!("moot-sparse-3/parent/level-{level}")).collect();
             for level in 1..=2 {
-                for query in ["query", "callers-root", "callers-callee", "explore"] {
+                for query in ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"] {
                     expected.push(format!("moot-sparse-3/level-{level}/head-fresh/{query}"));
                 }
             }
@@ -617,4 +626,74 @@ fn done_16_sh_run_shape_runs_large_isolated_and_sampled() {
     }
     assert!(files > 0, "large cache holds no object files");
     assert!(linked.is_empty(), "large cache objects hardlinked: {linked:?}");
+}
+
+#[test]
+fn done_16_sh_run_shape_compares_four_levels() {
+    let shape = run_shape("sparse-4", &[], false, true);
+    let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
+    assert_eq!(shape.out.code, 0, "{diag}");
+    let run = read_lineage_run(&shape.answer).unwrap();
+    let rows = judge_lineage_run(&run);
+    let tools = ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"];
+    for level in 1..=3 {
+        for tool in tools {
+            let id = format!("moot-sparse-4/level-{level}/head-fresh/{tool}");
+            assert!(rows.iter().any(|row| row.answer == id && row.outcome == RuleOutcome::Pass), "{id}: {rows:?}");
+        }
+    }
+    for (id, _, _) in &run.steps {
+        if !id.contains("/level-") {
+            assert!(rows.iter().any(|row| row.answer == *id && !matches!(row.outcome, RuleOutcome::Fail(_))), "{id}: {rows:?}");
+        }
+    }
+    for stage in ["committed", "committed-fresh"] {
+        for tool in tools {
+            for side in ["ting", "expected"] {
+                let file = shape.answer.join(format!("outside-cone/{stage}/{tool}.{side}.txt"));
+                assert!(file.is_file(), "missing {}", file.display());
+            }
+        }
+    }
+    let facts: BTreeMap<_, _> = run.facts.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+    assert_eq!(facts.get("outside_cone_file"), Some(&"parity-outside/Outside.swift"));
+    assert!(!facts.contains_key("sparse_config_level_1"));
+    assert!(!facts.contains_key("sparse_patterns_level_1"));
+    for level in 2..=4 {
+        let config = format!("sparse_config_level_{level}");
+        let patterns = format!("sparse_patterns_level_{level}");
+        assert_eq!(facts.get(config.as_str()), Some(&"core.sparseCheckout=true core.sparseCheckoutCone=true"));
+        let value = facts.get(patterns.as_str()).copied().unwrap_or("");
+        assert!(value.starts_with("/* !/*/"), "{patterns}: {value}");
+        assert!(value.split_whitespace().any(|p| p == "/parity-lineage/"), "{patterns}: {value}");
+        assert!(value.split_whitespace().any(|p| p == "/apps/mootx01/Sources/MootInstallerCore/"), "{patterns}: {value}");
+    }
+    let clone = shape._root.path.join("run16/clone");
+    let tree = git_output(&clone, &["ls-tree", "lineage-request", "parity-outside/Outside.swift"]).unwrap();
+    assert!(tree.ends_with("\tparity-outside/Outside.swift"), "{tree}");
+    let expected = Path::new(facts["expected_root"]);
+    assert!(expected.join("parity-lineage").is_dir(), "{}", expected.display());
+    assert!(!expected.join("parity-outside/Outside.swift").exists());
+    let report = render_lineage_report("sparse", &[run], &rows);
+    assert!(report.contains("| 1 | match | match | match | match | match | match | match | match | match |"), "{report}");
+}
+
+#[test]
+fn done_16_sh_run_shape_finds_a_tool_mismatch() {
+    let shape = run_shape("plain-4", &[("FAKE_MISMATCH", "callees")], false, false);
+    assert_eq!(shape.out.code, 0, "stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
+    let run = read_lineage_run(&shape.answer).unwrap();
+    let rows = judge_lineage_run(&run);
+    for tool in ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"] {
+        let id = format!("moot-plain-4/level-1/head-fresh/{tool}");
+        let row = rows.iter().find(|row| row.answer == id).unwrap_or_else(|| panic!("missing {id}"));
+        if tool == "callees" {
+            assert!(matches!(&row.outcome, RuleOutcome::Fail(why) if why.starts_with("line ")), "{row:?}");
+        } else {
+            assert_eq!(row.outcome, RuleOutcome::Pass, "{id}");
+        }
+    }
+    let table = level_tool_table(&run, &rows);
+    let first = table.lines().find(|line| line.starts_with("| 1 | ")).unwrap();
+    assert_ne!(first.split('|').nth(7).unwrap().trim(), "match", "{first}");
 }
