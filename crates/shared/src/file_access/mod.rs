@@ -12,9 +12,23 @@ mod file_source_error;
 mod read_text;
 #[cfg(test)]
 mod read_text_tests;
+mod revision_canonical;
+#[cfg(test)]
+mod revision_canonical_tests;
+mod revision_kind;
+#[cfg(test)]
+mod revision_kind_tests;
+mod revision_listing;
+#[cfg(test)]
+mod revision_listing_tests;
+mod revision_read;
+#[cfg(test)]
+mod revision_read_tests;
 mod revision_file_source;
 #[cfg(test)]
 mod revision_file_source_tests;
+#[cfg(test)]
+mod revision_file_source_git_tests;
 
 pub use dir_entry::DirEntry;
 pub use dir_listing::DirListing;

@@ -28,3 +28,7 @@ pub use memory_file_source::MemoryFileSource;
 pub use temp_dir::TempDir;
 #[cfg(test)]
 mod temp_dir_tests;
+#[cfg(test)]
+mod tree_vcs;
+#[cfg(test)]
+pub use tree_vcs::TreeVcs;
