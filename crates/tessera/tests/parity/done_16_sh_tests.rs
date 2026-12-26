@@ -87,6 +87,7 @@ while [ -n "$branch" ]; do
     printf '2026-01-01T00:00:00Z job start sync %s\n' "$parent_path" >>"$CCTING_STATE_DIR/builder.log"
   fi
 done
+[ "$count" -gt 1 ] || index_state="[{\"folder\":\"$PWD\",\"revision\":$(git log -1 --format="\"%H\"" 2>/dev/null || echo null),\"writes\":1}"
 if [ -n "$own_branch" ] && [ "$count" -le 8 ]; then
   mkdir -p "$CCTING_STATE_DIR/tips"
   [ -e "$CCTING_STATE_DIR/tips/$own_branch" ] || : >"$CCTING_STATE_DIR/tips/$own_branch"
