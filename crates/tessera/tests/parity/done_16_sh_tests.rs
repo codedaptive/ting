@@ -17,6 +17,15 @@ struct ShapeRun {
     out: ShRun,
     answer: PathBuf,
     work: PathBuf,
+    given: Option<Given>,
+}
+
+struct Given {
+    clone: PathBuf,
+    levels: Vec<PathBuf>,
+    heads: Vec<String>,
+    clone_head: String,
+    clone_branch: String,
 }
 
 fn git_output(dir: &Path, args: &[&str]) -> Result<String, String> {
@@ -27,6 +36,49 @@ fn git_output(dir: &Path, args: &[&str]) -> Result<String, String> {
         return Err(format!("git {args:?} in {}: {}", dir.display(), String::from_utf8_lossy(&out.stderr)));
     }
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
+}
+
+fn given_fixture(root: &Path, cache: &Path, commit: &str) -> Given {
+    let dir = root.join("given");
+    fs::create_dir_all(&dir).unwrap();
+    let clone = dir.join("clone");
+    git_output(cache, &["clone", "-q", cache.to_str().unwrap(), clone.to_str().unwrap()]).unwrap();
+    git_output(&clone, &["checkout", "-q", "-b", "given-clone", commit]).unwrap();
+    git_output(&clone, &["branch", "zone/z", commit]).unwrap();
+    for (key, value) in [
+        ("ccvcslib.trunk", "zone/z"),
+        ("branch.req/z/r2.ccvcslibParent", "zone/z"),
+        ("branch.req/z/r3.ccvcslibParent", "req/z/r2"),
+        ("branch.req/z/r4.ccvcslibParent", "req/z/r3"),
+    ] {
+        git_output(&clone, &["config", key, value]).unwrap();
+    }
+    let mut levels = Vec::new();
+    let mut heads = Vec::new();
+    for level in 1..=4 {
+        let folder = dir.join(format!("L{level}"));
+        let path = folder.to_str().unwrap();
+        if level == 1 {
+            git_output(&clone, &["worktree", "add", "-q", path, "zone/z"]).unwrap();
+        } else {
+            git_output(&clone, &["worktree", "add", "-q", "-b", &format!("req/z/r{level}"), path, "zone/z"]).unwrap();
+        }
+        git_output(&folder, &["sparse-checkout", "set", "--cone", "apps/mootx01/Sources/MootInstallerCore", "parity-lineage"]).unwrap();
+        fs::create_dir_all(folder.join("parity-lineage")).unwrap();
+        let first = if level == 1 { 0 } else { 1 };
+        for n in first..level {
+            let body = if n == 0 { "0".to_owned() } else { format!("parityLineage{}() + 1", n - 1) };
+            fs::write(folder.join(format!("parity-lineage/Level{n}.swift")), format!("func parityLineage{n}() -> Int {{ {body} }}\n")).unwrap();
+        }
+        git_output(&folder, &["add", "parity-lineage"]).unwrap();
+        git_output(&folder, &["-c", "user.name=parity", "-c", "user.email=parity@localhost", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "given level"]).unwrap();
+        heads.push(git_output(&folder, &["rev-parse", "HEAD"]).unwrap());
+        git_output(&clone, &["worktree", "lock", "--reason", "ccwuji folder", path]).unwrap();
+        levels.push(folder);
+    }
+    let clone_head = git_output(&clone, &["rev-parse", "HEAD"]).unwrap();
+    let clone_branch = git_output(&clone, &["symbolic-ref", "--short", "HEAD"]).unwrap();
+    Given { clone, levels, heads, clone_head, clone_branch }
 }
 
 fn run_shape(shape: &str, extra: &[(&str, &str)], fresh_cache: bool, wide_fixture: bool) -> ShapeRun {
@@ -53,9 +105,9 @@ fn run_corpus_shape(corpus: &str, shape: &str, extra: &[(&str, &str)], fresh_cac
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let sandbox = root.path.join("crates/tessera/tests/parity");
     fs::create_dir_all(sandbox.join("scenarios/lineage")).unwrap();
-    for file in ["run-shape.sh", "cases.sh", "rss.sh", "level_compare.sh", "storage.sh", "shapes.tsv"] {
-        let file = Path::new("scenarios/lineage").join(file);
-        fs::copy(source.join(&file), sandbox.join(&file)).unwrap();
+    for entry in fs::read_dir(source.join("scenarios/lineage")).unwrap() {
+        let entry = entry.unwrap();
+        fs::copy(entry.path(), sandbox.join("scenarios/lineage").join(entry.file_name())).unwrap();
     }
     for entry in fs::read_dir(source.join("tool")).unwrap() {
         let entry = entry.unwrap();
@@ -75,6 +127,7 @@ while [ -n "$branch" ]; do
   mkdir -p "$CCTING_STATE_DIR/tips"
   tip=$(git rev-parse "$branch")
   tip_file="$CCTING_STATE_DIR/tips/$branch"
+  mkdir -p "$(dirname "$tip_file")"
   previous_tip=
   [ ! -s "$tip_file" ] || previous_tip=$(cat "$tip_file")
   printf '%s\n' "$tip" >"$tip_file"
@@ -89,7 +142,7 @@ while [ -n "$branch" ]; do
 done
 [ "$count" -gt 1 ] || index_state="[{\"folder\":\"$PWD\",\"revision\":$(git log -1 --format="\"%H\"" 2>/dev/null || echo null),\"writes\":1}"
 if [ -n "$own_branch" ] && [ "$count" -le 8 ]; then
-  mkdir -p "$CCTING_STATE_DIR/tips"
+  mkdir -p "$(dirname "$CCTING_STATE_DIR/tips/$own_branch")"
   [ -e "$CCTING_STATE_DIR/tips/$own_branch" ] || : >"$CCTING_STATE_DIR/tips/$own_branch"
 fi
 index_state="$index_state]"
@@ -185,6 +238,12 @@ esac
     for (key, value) in extra {
         set_var(&mut env, key, value);
     }
+    let given = (shape == "given-4").then(|| given_fixture(&root.path, &cache, &commit));
+    if let Some(given) = &given {
+        set_var(&mut env, "PARITY_GIVEN_CLONE", given.clone.to_str().unwrap());
+        let levels = given.levels.iter().map(|path| path.to_str().unwrap()).collect::<Vec<_>>().join(" ");
+        set_var(&mut env, "PARITY_GIVEN_LEVELS", &levels);
+    }
     if sampled {
         let ps = root.path.join("fake-ps");
         fs::write(&ps, r#"#!/bin/sh
@@ -203,7 +262,7 @@ echo "999999 1 999999 2048 00:01 $TESSERA_BIN serve"
         &env,
         &root.path,
     );
-    ShapeRun { _root: root, out, answer: answers.join(format!("{corpus}-{shape}")), work }
+    ShapeRun { _root: root, out, answer: answers.join(format!("{corpus}-{shape}")), work, given }
 }
 
 type Facts = BTreeMap<String, String>;
@@ -411,6 +470,169 @@ fn check_judged(shape: &ShapeRun, failures: &mut Vec<String>) {
         }
         Err(error) => failures.push(format!("read lineage run: {error}")),
     }
+}
+
+#[test]
+fn done_16_sh_run_shape_runs_given_folders() {
+    let shape = run_shape("given-4", &[], false, false);
+    let given = shape.given.as_ref().unwrap();
+    let mut failures = Vec::new();
+    if shape.out.code != 0 {
+        failures.push(format!("exit: expected 0, got {}", shape.out.code));
+    }
+    let text = read_evidence(&shape.answer.join("facts.tsv"), &mut failures);
+    let facts: Facts = text.lines().filter_map(|line| line.split_once('\t'))
+        .map(|(key, value)| (key.to_owned(), value.to_owned())).collect();
+    let mut expected = vec![
+        ("layout".to_owned(), "given".to_owned()),
+        ("corpus".to_owned(), "moot".to_owned()),
+        ("shape".to_owned(), "given-4".to_owned()),
+        ("trunk".to_owned(), "zone/z".to_owned()),
+        ("branches".to_owned(), "zone/z req/z/r2 req/z/r3 req/z/r4".to_owned()),
+        ("parent_level_2".to_owned(), "zone/z".to_owned()),
+        ("parent_level_3".to_owned(), "req/z/r2".to_owned()),
+        ("parent_level_4".to_owned(), "req/z/r3".to_owned()),
+        ("sparse_reference".to_owned(), "full".to_owned()),
+        ("parent_moves_branch".to_owned(), "req/z/r3".to_owned()),
+        ("parent_moves_parent".to_owned(), given.levels[2].display().to_string()),
+        ("parent_moves_child".to_owned(), given.levels[3].display().to_string()),
+    ];
+    let tools = ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"];
+    for (index, folder) in given.levels.iter().enumerate() {
+        let level = index + 1;
+        expected.extend([
+            (format!("commit_level_{level}"), given.heads[index].clone()),
+            (format!("ting_root_level_{level}"), folder.display().to_string()),
+            (format!("scope_level_{level}"), "full".to_owned()),
+            (format!("depth_level_{level}"), level.to_string()),
+            (format!("sparse_config_level_{level}"), "core.sparseCheckout=true core.sparseCheckoutCone=true".to_owned()),
+        ]);
+        let key = format!("expected_root_level_{level}");
+        if !facts.get(&key).is_some_and(|value| Path::new(value).ends_with(format!("views/level-{level}"))) {
+            failures.push(format!("{key}: unexpected {:?}", facts.get(&key)));
+        }
+        for tool in tools {
+            for side in ["ting", "expected"] {
+                let file = format!("level-{level}/head-fresh/{tool}.{side}.txt");
+                if !shape.answer.join(&file).is_file() {
+                    failures.push(format!("missing {file}"));
+                }
+            }
+        }
+        let head = if level <= 2 { "HEAD" } else { "HEAD^" };
+        let actual = git_output(folder, &["rev-parse", head]);
+        if actual.as_ref().ok() != Some(&given.heads[index]) {
+            failures.push(format!("level {level} {head}: {actual:?}, expected {}", given.heads[index]));
+        }
+        let status = git_output(folder, &["status", "--porcelain", "--untracked-files=no"]);
+        if status.as_deref() != Ok("") {
+            failures.push(format!("level {level} tracked status: {status:?}"));
+        }
+        if !folder.is_dir() {
+            failures.push(format!("missing given folder {}", folder.display()));
+        }
+    }
+    for (key, value) in expected {
+        if facts.get(&key) != Some(&value) {
+            failures.push(format!("{key}: expected {value:?}, got {:?}", facts.get(&key)));
+        }
+    }
+    for (key, value, prefix) in [
+        ("sparse_patterns_level_1", "/parity-lineage/", false),
+        ("inheritance_level_1", "trunk: own layer only", true),
+        ("inheritance_level_2", "from the parent layer alone: parity-lineage/Level0.swift", false),
+        ("inheritance_level_3", "content equal, inheritance not separable", true),
+        ("inheritance_level_4", "content equal, inheritance not separable", true),
+    ] {
+        if !facts.get(key).is_some_and(|actual| if prefix { actual.starts_with(value) } else { actual.contains(value) }) {
+            failures.push(format!("{key}: expected {value:?}, got {:?}", facts.get(key)));
+        }
+    }
+    if !facts.get("outside_cone_tree").is_some_and(|value| value.ends_with("\tparity-outside/Outside.swift")) {
+        failures.push(format!("outside_cone_tree: {:?}", facts.get("outside_cone_tree")));
+    }
+    for folder in ["edit", "untracked", "missed-watch", "sparse-set", "commit-head"] {
+        if shape.answer.join(folder).exists() {
+            failures.push(format!("unexpected answer folder {folder}"));
+        }
+    }
+    for (args, expected) in [
+        (vec!["rev-parse", "HEAD"], given.clone_head.as_str()),
+        (vec!["symbolic-ref", "--short", "HEAD"], given.clone_branch.as_str()),
+        (vec!["config", "--get", "ccvcslib.trunk"], "zone/z"),
+        (vec!["config", "--get", "branch.req/z/r2.ccvcslibParent"], "zone/z"),
+        (vec!["config", "--get", "branch.req/z/r3.ccvcslibParent"], "req/z/r2"),
+        (vec!["config", "--get", "branch.req/z/r4.ccvcslibParent"], "req/z/r3"),
+    ] {
+        let actual = git_output(&given.clone, &args);
+        if actual.as_deref() != Ok(expected) {
+            failures.push(format!("clone {args:?}: expected {expected:?}, got {actual:?}"));
+        }
+    }
+    let listing = git_output(&given.clone, &["worktree", "list", "--porcelain"]);
+    for folder in &given.levels {
+        let entry = format!("worktree {}\n", folder.display());
+        if !listing.as_ref().ok().is_some_and(|text| text.split("\n\n").any(|block| block.starts_with(&entry) && block.lines().any(|line| line == "locked ccwuji folder"))) {
+            failures.push(format!("missing locked worktree {}: {listing:?}", folder.display()));
+        }
+    }
+    let sparse = git_output(&given.levels[3], &["sparse-checkout", "list"]);
+    if !sparse.as_ref().ok().is_some_and(|text| text.lines().collect::<BTreeSet<_>>() == BTreeSet::from(["apps/mootx01/Sources/MootInstallerCore", "parity-lineage"])) {
+        failures.push(format!("level 4 sparse checkout: {sparse:?}"));
+    }
+    let storage = shape.answer.join("storage");
+    let steps: Vec<_> = match fs::read_dir(&storage) {
+        Ok(entries) => entries.filter_map(|entry| entry.ok().map(|entry| entry.path())).filter(|path| path.is_dir()).collect(),
+        Err(error) => { failures.push(format!("{}: {error}", storage.display())); Vec::new() }
+    };
+    for (label, count) in [("first-checkout", 1), ("checkout-4", 4), ("pre-removed", 0), ("removed", 0)] {
+        let matching: Vec<_> = steps.iter().filter(|path| {
+            path.file_name().unwrap_or_default().to_string_lossy().strip_suffix(&format!("-{label}"))
+                .is_some_and(|prefix| prefix.len() == 2 && prefix.bytes().all(|byte| byte.is_ascii_digit()))
+        }).collect();
+        let wanted = usize::from(count != 0);
+        if matching.len() != wanted {
+            failures.push(format!("storage {label}: expected {wanted} steps, got {}", matching.len()));
+        }
+        for step in matching {
+            let folders = read_evidence(&step.join("folders.tsv"), &mut failures);
+            let expected_rows: BTreeSet<_> = (1..=count).map(|n| format!("{n}\tgiven/level-{n}")).collect();
+            let actual_rows: BTreeSet<_> = folders.lines().map(str::to_owned).collect();
+            if actual_rows != expected_rows || folders.lines().count() != count {
+                failures.push(format!("{}: unexpected rows {folders:?}", step.display()));
+            }
+            if label == "first-checkout" {
+                let files = read_evidence(&step.join("files.tsv"), &mut failures);
+                if !has_storage_row(&files, "given/level-1/.ccting", "ccting.db", 0) {
+                    failures.push(format!("{}: missing level 1 database row", step.display()));
+                }
+            }
+        }
+    }
+    match read_lineage_run(&shape.answer) {
+        Ok(run) => {
+            let rows = judge_lineage_run(&run);
+            for level in 1..=4 {
+                for tool in tools {
+                    let id = format!("moot-given-4/level-{level}/head-fresh/{tool}");
+                    if !rows.iter().any(|row| row.answer == id && row.outcome == RuleOutcome::Pass) {
+                        failures.push(format!("missing Pass for {id}"));
+                    }
+                }
+            }
+            for row in &rows {
+                if row.answer.starts_with("moot-given-4/level-") && matches!(&row.outcome, RuleOutcome::Fail(_)) {
+                    failures.push(format!("unexpected Fail: {row:?}"));
+                }
+            }
+            let inheritance = facts.get("inheritance_level_2").map(String::as_str).unwrap_or("");
+            if inheritance.is_empty() || !render_lineage_report("given", &[run], &rows).contains(inheritance) {
+                failures.push(format!("report missing inheritance_level_2: {inheritance:?}"));
+            }
+        }
+        Err(error) => failures.push(format!("read lineage run: {error}")),
+    }
+    assert!(failures.is_empty(), "{}\nstdout: {}\nstderr: {}", failures.join("\n"), shape.out.stdout, shape.out.stderr);
 }
 
 #[test]
