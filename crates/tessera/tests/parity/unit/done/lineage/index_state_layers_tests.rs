@@ -60,6 +60,13 @@ fn zut_index_state_layers() {
             2,
             Err("indexState entry 2 is an own layer, want only the first"),
         ),
+        ("json one plain layer at level 1", "{\"indexState\":[{\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---", 1, Ok(())),
+        (
+            "json one graph layer at level 1",
+            "{\"indexState\":[{\"revision\":\"abc\",\"graph\":\"g\"}]}\n--- exit 0 ---",
+            1,
+            Err("indexState entry 1 is not the own layer"),
+        ),
         ("text two lines", "result\nComplete.\nIndex: abc write 3\nIndex: no revision write 0\n--- exit 0 ---", 2, Ok(())),
         ("text one line", "result\nComplete.\nIndex: abc write 3\n--- exit 0 ---", 2, Err("1 Index lines, want 2")),
         ("text lines on stderr", "--- stderr ---\nIndex: abc write 3\nIndex: def write 1\n--- exit 0 ---", 2, Ok(())),

@@ -22,7 +22,8 @@ fn json_layers(answer: &Value, levels: usize) -> Result<(), String> {
         return plain_entry(&entries[0]);
     }
     let own = |entry: &Value| entry.get("generation").is_some();
-    if entries.first().is_some_and(|first| !own(first)) {
+    let plain = |entry: &Value| levels == 1 && entry.get("graph").is_none();
+    if entries.first().is_some_and(|first| !own(first) && !plain(first)) {
         return Err("indexState entry 1 is not the own layer".into());
     }
     match entries.iter().skip(1).position(own) {
