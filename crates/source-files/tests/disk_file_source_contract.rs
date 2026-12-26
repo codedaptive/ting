@@ -2,18 +2,18 @@
 #![cfg(unix)]
 
 use std::fs;
+use std::os::unix::fs::OpenOptionsExt;
 
-use super::DiskFileSource;
+use source_files::DiskFileSource;
 use ::shared::EntryKind;
 use ::shared::test_support::{file_source_contract, make_fifo, ContractSubject, FileSourceFixture, TempDir};
 
 #[test]
-#[ignore = "real temp dir"]
 fn disk_matches_file_source_contract() {
     file_source_contract(|fixture| {
         let subject = build(fixture);
         for name in ["ten.txt", "big.txt", "dir/b.rs", "dir", "fifo"] {
-            crate::limits::open_source(&subject.root.join(name)).unwrap().set_modified(std::time::UNIX_EPOCH).unwrap();
+            std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NONBLOCK).open(subject.root.join(name)).unwrap().set_modified(std::time::UNIX_EPOCH).unwrap();
         }
         subject
     });
@@ -21,7 +21,6 @@ fn disk_matches_file_source_contract() {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 #[test]
-#[ignore = "real temp dir"]
 fn disk_matches_file_source_unnamed_contract() {
     ::shared::test_support::file_source_unnamed_contract(build);
 }
