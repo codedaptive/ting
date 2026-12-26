@@ -10,9 +10,7 @@ mod outside_folder_text;
 mod partial_index_sign;
 mod paths_outside_prefixes;
 mod place_partial_index_sign;
-mod revision_file_source;
-#[cfg(test)]
-mod revision_file_source_tests;
+mod prefixes_hold;
 mod unheld_path_counts;
 mod view_file_bytes;
 pub use is_outside_folder::is_outside_folder;
@@ -24,7 +22,7 @@ pub use outside_folder_text::outside_folder_text;
 pub use partial_index_sign::PARTIAL_INDEX_SIGN;
 pub(crate) use paths_outside_prefixes::paths_outside_prefixes;
 pub(crate) use place_partial_index_sign::place_partial_index_sign;
-use revision_file_source::RevisionFileSource;
+pub(crate) use prefixes_hold::prefixes_hold;
 pub use unheld_path_counts::unheld_path_counts;
 pub use view_file_bytes::view_file_bytes;
 #[cfg(test)]
@@ -39,5 +37,7 @@ mod partial_index_sign_tests;
 mod paths_outside_prefixes_tests;
 #[cfg(test)]
 mod place_partial_index_sign_tests;
+#[cfg(test)]
+mod prefixes_hold_tests;
 #[cfg(test)]
 mod view_file_bytes_tests;
