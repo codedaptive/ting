@@ -138,7 +138,7 @@ fn zut_render_lineage_report() {
         ),
         ("a plain run fails", "plain", &all[..], with("plain-8", Fail("x".into())), vec!["Run verdict: FAIL"], "FAIL"),
         ("a plain run not ready", "plain", &all[..], with("plain-9", not_ready), vec!["Run verdict: NOT READY"], "NOT READY"),
-        ("no plain-8 run", "plain", &no_eight[..], with("plain-4", Pass), vec!["## ting-plain-9\n"], "INCOMPLETE: no run of ting-plain-8"),
+        ("no plain-8 run", "plain", &no_eight[..], with("plain-4", Pass), vec!["## ting-plain-9\n"], "INCOMPLETE: not run in this run: ting-plain-8"),
         (
             "first-call cells",
             "plain",
@@ -151,7 +151,7 @@ fn zut_render_lineage_report() {
                  no building status (build done first); ready |",
                 "| exit 75; builder line; status exit 1, want 75; ready |",
             ],
-            "INCOMPLETE: no run of ting-plain-8, ting-plain-9",
+            "INCOMPLETE: not run in this run: ting-plain-8, ting-plain-9",
         ),
         (
             "a sampled large run never stands in for ting",
@@ -169,7 +169,7 @@ fn zut_render_lineage_report() {
                  | level | branch | parent link | depth | first call | compare |\n|---|---|---|---|---|---|\n\
                  | 1 | lineage-develop | - | 1 (shape 1) | - | not run |\n",
             ],
-            "INCOMPLETE: no run of moot-plain-4, moot-plain-8, moot-plain-9, ting-plain-8, ting-plain-9",
+            "INCOMPLETE: not run in this run: moot-plain-4, moot-plain-8, moot-plain-9, ting-plain-8, ting-plain-9",
         ),
         (
             "large runs alone never stand in for moot and ting",
@@ -177,7 +177,7 @@ fn zut_render_lineage_report() {
             &large[1..],
             with("sparse-4", Fail("x".into())),
             vec!["## large-plain-8\n", "## large-plain-9\n"],
-            "INCOMPLETE: no run of moot-plain-4, moot-plain-8, moot-plain-9, ting-plain-4, ting-plain-8, ting-plain-9",
+            "INCOMPLETE: not run in this run: moot-plain-4, moot-plain-8, moot-plain-9, ting-plain-4, ting-plain-8, ting-plain-9",
         ),
         (
             "parent moves line",
@@ -185,7 +185,7 @@ fn zut_render_lineage_report() {
             &moved[..],
             with("sparse-4", Fail("x".into())),
             vec!["|\n\nParent moves: abc123 on lineage-sub-zone; level k 3-request asked after it.\n"],
-            "INCOMPLETE: no run of ting-plain-8, ting-plain-9",
+            "INCOMPLETE: not run in this run: ting-plain-8, ting-plain-9",
         ),
         (
             "compare cells",
@@ -206,10 +206,12 @@ fn zut_render_lineage_report() {
             &all[..],
             with("sparse-4", Fail("x".into())),
             vec![
-                "# Lineage depth record: sparse Wuji",
+                "# Lineage depth record: Git sparse (cone)",
                 "`git config branch.<branch>.ccvcslibParent`",
                 "`git config ccvcslib.trunk`",
                 "## ting-sparse-4\n",
+                "| level | query | callers-root | callers-callee | explore | node | callees | impact | files | status |",
+                "Sparse layout (how each level was made):",
                 "Run verdict: FAIL",
             ],
             "FAIL",
@@ -225,4 +227,6 @@ fn zut_render_lineage_report() {
     }
     let unmoved = render_lineage_report("plain", &all, &with("plain-4", Pass));
     assert!(!unmoved.contains("Parent moves:"), "{unmoved}");
+    assert!(!unmoved.contains("Sparse layout (how each level was made):"), "{unmoved}");
+    assert!(unmoved.contains("| level | query | callers-root | callers-callee | explore | node | callees | impact | files | status |"), "{unmoved}");
 }
