@@ -22,13 +22,15 @@ use super::refresh_layer::refresh_layer;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
 use super::scope_changes::scope_changes;
+use super::search_before_finish::search_before_finish;
+use super::sync_layer_paths::sync_layer_paths;
 use super::take_returning::take_returning;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::engine::{classify_path, scope_digest};
 use ::repo_state::engine::path_change::PathChange;
 use crate::{
-    files_per_batch_or_cold, now_ms, sync_paths, IndexOptions, IndexProgress, NoSearchSink,
-    SyncResult, INDEXED_AT_COMMIT_KEY,
+    files_per_batch_or_cold, now_ms, IndexOptions, IndexProgress, SyncResult,
+    INDEXED_AT_COMMIT_KEY,
 };
 use crate::{indexed_dirty_paths, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{Revision, Vcs};
@@ -109,17 +111,15 @@ pub(super) fn sync_overlay(
         base,
     )
     .map_err(OverlayError::Vcs)?;
-    let mut result = sync_paths(
+    let (mut result, mut search) = sync_layer_paths(
         folder,
         handle,
         &changes,
         &sync_options,
-        Some(&scope),
-        &mut NoSearchSink,
+        &scope,
         progress,
         cancel,
-    )
-    .map_err(OverlayError::Store)?;
+    )?;
     if layer_finish_due(&result, cancel) {
         let base_changed: BTreeSet<String> = base_changed.into_iter().chain(returning).collect();
         if refresh_layer(
@@ -136,6 +136,7 @@ pub(super) fn sync_overlay(
             result.mark_cancelled();
             return Ok(result);
         }
+        search_before_finish(handle, &mut search, resume, &mut result.warnings);
         let (counts, removed) = layer_count_changes(membership.sparseness, &stats);
         let mut metadata = vec![
             (OVERLAY_BUILD_KEY, ""),

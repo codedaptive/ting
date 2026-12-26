@@ -35,6 +35,8 @@ impl LayerScript {
         git(&tree.root, &["clone", "-q", root.to_str().unwrap(), zone.to_str().unwrap()]);
         let request = tree.root.join("request");
         git(&tree.root, &["clone", "-q", zone.to_str().unwrap(), request.to_str().unwrap()]);
+        std::fs::create_dir_all(tree.root.join("zone-index")).unwrap();
+        std::fs::create_dir_all(tree.root.join("request-index")).unwrap();
         Self { tree, root, zone, request, base, vcs }
     }
 
@@ -90,19 +92,23 @@ impl LayerScript {
         git(folder, &["rebase", "-q", "origin/main"]);
     }
 
+    pub fn zone_db(&self) -> PathBuf {
+        self.tree.root.join("zone-index").join(::store::location::DATABASE_FILENAME)
+    }
+
     pub fn zone(&self) -> (Store, Option<SyncResult>) {
         self.zone_at(&self.zone)
     }
 
     pub fn zone_at(&self, folder: &Path) -> (Store, Option<SyncResult>) {
-        catch_up_overlay(&self.tree.root.join("zone.db"), &|| Ok(Box::new(Store::open_reader(self.base.path()).unwrap())),
+        catch_up_overlay(&self.zone_db(), &|| Ok(Box::new(Store::open_reader(self.base.path()).unwrap())),
             &self.vcs, folder, &Self::options(&self.vcs), &mut |_| {}, None).unwrap()
     }
 
     pub fn request(&self) -> (Store, Option<SyncResult>) {
-        let zone = || LayeredStore::open_reader(&self.tree.root.join("zone.db"),
+        let zone = || LayeredStore::open_reader(&self.zone_db(),
             Box::new(Store::open_reader(self.base.path()).unwrap())).unwrap();
-        catch_up_overlay(&self.tree.root.join("request.db"), &|| Ok(Box::new(zone())), &self.vcs, &self.request,
+        catch_up_overlay(&self.tree.root.join("request-index").join(::store::location::DATABASE_FILENAME), &|| Ok(Box::new(zone())), &self.vcs, &self.request,
             &Self::options(&self.vcs), &mut |_| {}, None).unwrap()
     }
 

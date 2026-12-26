@@ -19,11 +19,13 @@ use super::refresh_layer::refresh_layer;
 use super::reopen_held_edges::reopen_held_edges;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
+use super::search_before_finish::search_before_finish;
+use super::sync_layer_paths::sync_layer_paths;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::engine::{classify_path, scope_digest};
 use crate::{
-    files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions,
-    IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
+    files_per_batch_or_cold, indexed_dirty_paths, now_ms, IndexOptions, IndexProgress,
+    SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
 };
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{Revision, Vcs};
@@ -109,17 +111,15 @@ pub(super) fn catch_up_base_moved(
         files_per_batch: files_per_batch_or_cold(options.files_per_batch),
         ..options.clone()
     };
-    let mut result = sync_paths(
+    let (mut result, mut search) = sync_layer_paths(
         folder,
         handle,
         &changes,
         &sync_options,
-        Some(&scope),
-        &mut NoSearchSink,
+        &scope,
         progress,
         cancel,
-    )
-    .map_err(OverlayError::Store)?;
+    )?;
     if layer_finish_due(&result, cancel) {
         let base_changed: BTreeSet<String> =
             plan.base_changed.into_iter().chain(plan.returning).collect();
@@ -137,6 +137,7 @@ pub(super) fn catch_up_base_moved(
             result.mark_cancelled();
             return Ok(result);
         }
+        search_before_finish(handle, &mut search, false, &mut result.warnings);
         let digest = scope_digest(vcs, folder);
         let metadata = [
             (OVERLAY_BUILD_KEY, ""),

@@ -193,6 +193,51 @@ fn zit_init_leaves_a_database_that_is_not_an_index_untouched() {
 }
 
 #[test]
+fn zit_index_refuses_foreign_files_on_plain_and_overlay_roots() {
+    let cases = [("junk", b"hello".to_vec()), ("key-refused", vec![b'x'; 4096])];
+    let mut failed = Vec::new();
+    for (name, bytes) in cases {
+        for overlay in [false, true] {
+            let result = std::panic::catch_unwind(|| {
+                let tree = temp_tree(&format!("index-foreign-{name}-{overlay}"));
+                let state = tree.root.join("state");
+                let repo = tree.root.join("repo");
+                let guard = client(&state);
+                if overlay {
+                    let base = tree.root.join("base");
+                    write(&base, "a.rs", "fn a() {}\n");
+                    crate::support::git(&base, &["init", "-q"]);
+                    crate::support::git(&base, &["add", "."]);
+                    crate::support::git(&base, &["commit", "-q", "-m", "fixture"]);
+                    crate::support::git(&base, &["worktree", "add", "-q", "--detach", repo.to_str().unwrap(), "HEAD"]);
+                    ::builder::registry::register_project_over(&state, &repo, &::builder::registry::RegisterOptions {
+                        base: Some(base.to_str().unwrap().into()),
+                        kind: Some(::builder::registry::ProjectKind::Overlay),
+                        ..Default::default()
+                    }, &::repo_state::GitVcs::default()).unwrap();
+                } else {
+                    std::fs::create_dir_all(&repo).unwrap();
+                }
+                let path = database_path(&repo);
+                let folder = path.parent().unwrap();
+                std::fs::create_dir_all(folder).unwrap();
+                std::fs::write(&path, &bytes).unwrap();
+                let before = index_folder_content(folder);
+                let answer = guard.client.as_ref().unwrap().index(repo.to_str().unwrap(), false);
+                assert_eq!(index_folder_content(folder), before, "{name}, overlay={overlay}");
+                assert_eq!(std::fs::read(&path).unwrap(), bytes, "{name}, overlay={overlay}");
+                assert!(matches!(&answer, Err(WatchSyncError::Failed(msg)) if msg.contains(&path.display().to_string())),
+                    "{name}, overlay={overlay}: {answer:?}");
+            });
+            if result.is_err() {
+                failed.push((name, overlay));
+            }
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
 fn zit_init_rebuilds_a_database_left_without_its_schema() {
     let tree = temp_tree("builder-init-schemaless");
     let repo = tree.root.join("repo");

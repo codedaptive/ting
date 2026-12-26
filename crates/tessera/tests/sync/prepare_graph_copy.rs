@@ -21,7 +21,7 @@ macro_rules! copy_case {
             let db = rusqlite::Connection::open(s.base.path()).unwrap();
             db.execute("VACUUM INTO ?1", [old_base.to_str().unwrap()]).unwrap();
             drop(db);
-            let path = s.tree.root.join("zone.db");
+            let path = s.zone_db();
             let old = LayeredStore::open_reader(&path, Box::new(Store::open_reader(&old_base).unwrap()))
                 .unwrap().into_store();
             assert_eq!(old.nodes_by_name("own_old").unwrap().len(), 1);
@@ -39,7 +39,7 @@ macro_rules! copy_case {
                 &s.vcs, &s.zone, &LayerScript::options(&s.vcs), &mut progress, Some(&cancelled));
             assert!(result.is_ok(), "catch-up over a move below must complete or report cancellation");
             let (new, result) = result.unwrap();
-            assert!(!s.tree.root.join("rebuild").exists());
+            assert!(!path.with_file_name("rebuild").exists());
             if $cancel {
                 assert!(cancelled.load(Ordering::SeqCst));
                 assert!(result.is_some_and(|result| result.cancelled));

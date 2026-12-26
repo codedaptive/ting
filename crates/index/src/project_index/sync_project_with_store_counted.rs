@@ -1,9 +1,8 @@
-//! `sync_project_with_store_counted`: `sync_project_with_store`, with the not-indexed counts of a whole-tree walk.
-
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use super::{compact_search, open_hold_search, settle_search, ProjectIndexError};
+use ::source_files::ScopeIgnore;
 use ::store::Store;
 use crate::engine::scope_digest;
 use crate::is_sink_warning;
@@ -16,18 +15,14 @@ use ::search::SearchSink;
 use crate::SyncResult;
 use ::search::search::corpus::SearchWriter;
 
-/// `sync_project_with_store`, which has the full contract, also handing back the not-indexed counts of a whole-tree
-/// walk (`sync_paths_counted`): `Some` when the sync walked the whole tree, `None` for named paths (server spec rule
-/// 46). A writer opened here whose check warned is discarded and dropped before the sync (`open_checked`), and an
-/// open that failed leaves no writer, so either way the sync runs without search; when the discard fails too, its
-/// warning follows the check's. The open's or check's warning comes first in the warnings, of the result or of the
-/// error when the sync fails.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn sync_project_with_store_counted(
     root: &Path,
     store: &Store,
     search: &mut Option<SearchWriter>,
     changes: &ChangeSet,
     options: &IndexOptions<'_>,
+    scope: Option<&ScopeIgnore>,
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<(SyncResult, Option<[(&'static str, String); 3]>), ProjectIndexError> {
@@ -48,11 +43,10 @@ pub(crate) fn sync_project_with_store_counted(
         scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
         ..options.clone()
     };
-    let synced = sync_paths_counted(root, store, changes, &options, None, sink, progress, cancel);
+    let synced = sync_paths_counted(root, store, changes, &options, scope, sink, progress, cancel);
     let (mut result, not_indexed) = match synced {
         Ok(synced) => synced,
         Err(error) => {
-            // Store commits may have succeeded without their sidecar batches; the next open must rebuild.
             let (_, discarded) = settle_search(writer, db_path, true);
             return Err(ProjectIndexError {
                 error,
@@ -82,9 +76,6 @@ pub(crate) fn sync_project_with_store_counted(
     Ok((result, not_indexed))
 }
 
-/// The writer `open_hold_search` opens, or none when its open or check warned: such a writer is discarded
-/// (`settle_search`) and dropped, as `take_hold_search` drops one. The warnings are the check's, then the discard's
-/// when the discard failed.
 fn open_checked(store: &Store, db_path: &Path) -> (Option<SearchWriter>, Vec<String>) {
     match open_hold_search(store, db_path) {
         (writer, None) => (writer, Vec::new()),

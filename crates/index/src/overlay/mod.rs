@@ -15,6 +15,7 @@ mod base_move_plan;
 mod base_owes_layer_synthesis;
 #[cfg(test)]
 mod base_owes_layer_synthesis_tests;
+mod base_revision;
 mod build_overlay;
 mod can_reuse;
 mod catch_up_base_moved;
@@ -116,12 +117,14 @@ mod returning_paths_tests;
 mod scope_changes;
 #[cfg(test)]
 mod scope_changes_tests;
+mod search_before_finish;
 mod sparse_membership;
 #[cfg(test)]
 mod sparse_membership_tests;
 mod switch_prepared;
 mod sync_base;
 mod sync_current_overlay;
+mod sync_layer_paths;
 mod sync_overlay;
 mod take_returning;
 #[cfg(test)]

@@ -29,7 +29,7 @@ fn zit_pruned_recorded_parent_rebuilds_layer() {
     rusqlite::Connection::open(s.base.path()).unwrap()
         .execute("VACUUM INTO ?1", [old_base.to_str().unwrap()]).unwrap();
     let old = ::store::LayeredStore::open_reader(
-        &s.tree.root.join("zone.db"), Box::new(::store::Store::open_reader(&old_base).unwrap()),
+        &s.zone_db(), Box::new(::store::Store::open_reader(&old_base).unwrap()),
     ).unwrap().into_store();
     assert_eq!(old.nodes_by_name("local").unwrap().len(), 1);
     write(&s.zone, "local.ts", "export function replacement() {}\n");

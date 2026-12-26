@@ -6,6 +6,7 @@ use ::shared::stop_requested;
 
 use super::absent_own_rows::absent_own_rows;
 use super::apply_sparse_rule::apply_sparse_rule;
+use super::base_revision::base_revision;
 use super::finish_current_layer::finish_current_layer;
 use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
@@ -18,18 +19,20 @@ use super::read_sparse_membership::read_sparse_membership;
 use super::refresh_layer::refresh_layer;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
+use super::search_before_finish::search_before_finish;
+use super::sync_layer_paths::sync_layer_paths;
 use super::sync_overlay::sync_overlay;
 use super::take_returning::take_returning;
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
 use crate::engine::{classify_path, scope_digest};
 use crate::{
-    files_per_batch_or_cold, indexed_dirty_paths, now_ms, sync_paths, IndexOptions, NoSearchSink,
-    SyncResult, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
+    files_per_batch_or_cold, indexed_dirty_paths, now_ms, IndexOptions, SyncResult,
+    INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
 };
 use ::repo_state::engine::path_change::PathChange;
 use ::repo_state::{links_into, Revision, Vcs};
 use ::source_files::build_scope_ignore;
-use ::store::{IndexCompletion, StateRead, Store, StoreError};
+use ::store::{IndexCompletion, Store, StoreError};
 use ::watcher::project_index::project_scan_config;
 
 pub fn sync_current_overlay(
@@ -153,17 +156,15 @@ pub fn sync_current_overlay(
         files_per_batch: files_per_batch_or_cold(options.files_per_batch),
         ..options.clone()
     };
-    let mut result = sync_paths(
+    let (mut result, mut search) = sync_layer_paths(
         root,
         handle,
         &changes,
         &sync_options,
-        Some(&scope),
-        &mut NoSearchSink,
+        &scope,
         &mut |_| {},
         cancel,
-    )
-    .map_err(OverlayError::Store)?;
+    )?;
     if layer_finish_due(&result, cancel) {
         let base_changed = returning.into_iter().collect();
         if refresh_layer(
@@ -180,6 +181,7 @@ pub fn sync_current_overlay(
             result.mark_cancelled();
             return Ok(result);
         }
+        search_before_finish(handle, &mut search, false, &mut result.warnings);
         let metadata = [
             (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
             (INDEXED_DIRTY_PATHS_KEY, checkpoint.as_str()),
@@ -190,19 +192,4 @@ pub fn sync_current_overlay(
         result.mark_cancelled();
     }
     Ok(result)
-}
-
-fn base_revision(handle: &Store) -> Result<Revision, OverlayError> {
-    let states = match handle
-        .read_one_state(|_| Ok(()))
-        .map_err(OverlayError::Store)?
-    {
-        StateRead::Read { states, .. } | StateRead::Unsettled { states } => states,
-    };
-    states
-        .get(1)
-        .and_then(|base| base.recorded_revision.clone())
-        .filter(|revision| !revision.is_empty())
-        .map(Revision)
-        .ok_or(OverlayError::NoRevision)
 }

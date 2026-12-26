@@ -5,7 +5,7 @@ use super::close_held_root::close_held_root;
 use super::explicit_build::ExplicitBuild;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
-use crate::folder::{index_folder, release_writer_lock_in};
+use crate::folder::{foreign_index_refusal, index_folder, release_writer_lock_in};
 use crate::registry::own_layer_folder;
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::discard_project_index;
@@ -51,6 +51,9 @@ pub(super) fn index_root(
 fn reserve(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool, WatchSyncError> {
     let folder = key.folder.as_deref();
     let data_folder = index_folder(folder);
+    if let Some(message) = foreign_index_refusal(root, data_folder.as_deref(), "index") {
+        return Err(WatchSyncError::Failed(message));
+    }
     if own_layer_folder(&default_vcs(), root) {
         super::await_layer_open::await_layer_open(shared, key)?;
         super::retry_failed_graph::retry_failed_graph(&mut shared.lock(), key);

@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 mod integration {
 use super::super::discard_index_files;
 use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};

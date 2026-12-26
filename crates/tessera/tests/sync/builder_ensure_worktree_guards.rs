@@ -67,7 +67,9 @@ fn zit_sensitive_root_with_sibling_keeps_schema_index() {
         });
         let reply = wire.request(op, json!({ "projectPath": target.to_str().unwrap() }));
         assert_eq!(reply["ok"], true, "{op}");
-        assert_eq!(reply["result"], json!({ "kind": "none" }), "{op}");
+        let root = std::fs::canonicalize(&target).unwrap().to_string_lossy().into_owned();
+        let refusal = format!("Refusing to operate on sensitive directory: {root}");
+        assert_eq!(reply["result"], json!({ "kind": "none", "unbuilt": { "root": root, "unsafe": refusal } }), "{op}");
         assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"), "{op}");
         wire.close();
         serving.join().unwrap();
@@ -329,7 +331,10 @@ fn zit_poll_releases_hold_and_writer_when_database_disappears() {
     let service = BuilderService::start(options(&tree.root.join("state"), send, jobs.clone())).unwrap();
     let root = target.to_str().unwrap();
     service.handle(BuilderRequest::Ensure { id: 1, project_path: root.into(), anchor_root: None, folder: None });
-    let reply: serde_json::Value = serde_json::from_str(&messages.recv_timeout(Duration::from_secs(60)).unwrap()).unwrap();
+    let reply = std::iter::from_fn(|| messages.recv_timeout(Duration::from_secs(60)).ok())
+        .map(|line| serde_json::from_str::<serde_json::Value>(&line).unwrap())
+        .find(|message| message["id"] == 1)
+        .unwrap();
     assert_eq!(reply["result"], json!({ "kind": "ready", "root": root }));
     assert!(service.freshness(&target).is_some());
     assert_eq!(writer_pid(&target), Some(std::process::id()));

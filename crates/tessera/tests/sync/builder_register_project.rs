@@ -427,6 +427,35 @@ fn assert_first_layer(state: &Path, wt: &Path, main: &Path, kind: ProjectKind, v
 }
 
 #[test]
+fn zit_register_project_over_refuses_foreign_index() {
+    let cases = [("junk", b"hello".to_vec()), ("key-refused", vec![b'x'; 4096])];
+    let mut failed = Vec::new();
+    for (name, bytes) in cases {
+        let result = std::panic::catch_unwind(|| {
+            let (tree, main, wt) = registration_worktrees(&format!("registry-foreign-{name}"));
+            let state = tree.root.join("state");
+            let path = ::store::location::database_path(&wt);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, &bytes).unwrap();
+            let opts = RegisterOptions {
+                kind: Some(ProjectKind::Overlay),
+                base: Some(main.to_str().unwrap().into()),
+                ..RegisterOptions::default()
+            };
+            let answer = ::builder::registry::register_project_over(&state, &wt, &opts, &::repo_state::GitVcs::default());
+            assert!(matches!(&answer, Err(error) if error.to_string().contains(&path.display().to_string())), "{name}: {answer:?}");
+            assert_eq!(std::fs::read(&path).unwrap(), bytes, "{name}");
+            assert!(!layer_path(&state, wt.to_str().unwrap()).exists(), "{name}");
+            assert!(!record_path(&state, wt.to_str().unwrap()).exists(), "{name}");
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
 fn zit_pin_then_register_over_base() {
     let (tree, main, wt) = registration_worktrees("registry-pinned-first-layer");
     let state = tree.root.join("state");

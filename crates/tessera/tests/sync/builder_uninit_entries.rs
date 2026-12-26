@@ -181,6 +181,17 @@ fn zit_uninit_beside_build_keeps_a_foreign_rebuild_file() {
 }
 
 #[test]
+fn zit_uninit_never_names_an_empty_store_at_the_index_path_foreign() {
+    let tree = temp_tree("uninit-empty-store");
+    let repo = tree.root.join("repo");
+    write(&repo, ".ccting/ccting.db", "");
+    let guard = client(&tree.root.join("state"));
+
+    let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None);
+    assert!(matches!(&answer, Ok(removal) if removal.kept.is_empty()), "{answer:?}");
+}
+
+#[test]
 fn zit_uninit_never_deletes_a_foreign_ccting_db() {
     let tree = temp_tree("uninit-foreign-db");
     let repo = tree.root.join("repo");

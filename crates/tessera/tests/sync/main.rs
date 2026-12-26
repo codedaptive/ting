@@ -63,6 +63,7 @@ mod layer_edit_hides_edges_below;
 mod layer_finished_job;
 mod layer_not_indexed_counts;
 mod layer_scope_catch_up;
+mod layer_search_index;
 mod locate_repository;
 mod module_config_nested;
 mod not_indexed_counts;

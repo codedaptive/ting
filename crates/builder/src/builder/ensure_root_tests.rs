@@ -32,9 +32,15 @@ mod integration {
         let path = key(&std::fs::canonicalize(&sensitive).unwrap());
         let other = OtherProcess::start();
         other.holds(Path::new(&path), REBUILD_LOCK_FILE);
-        let outcome = ensure_root(&shared, &path, None);
+        let refusal = format!("Refusing to operate on sensitive directory: {path}");
+        let unbuilt = UnbuiltDirectory { root: path.clone(), unsafe_reason: Some(refusal) };
+        assert_eq!(ensure_root(&shared, &path, None), EnsureOutcome::NoIndex { unbuilt: Some(unbuilt) });
+        std::fs::write(sensitive.join("id_rsa"), "key").unwrap();
+        let file = format!("{path}/id_rsa");
+        let refusal = format!("Refusing to operate on sensitive directory: {file}");
+        let unbuilt = UnbuiltDirectory { root: file.clone(), unsafe_reason: Some(refusal) };
+        assert_eq!(ensure_root(&shared, &file, None), EnsureOutcome::NoIndex { unbuilt: Some(unbuilt) });
         let state = shared.lock();
-        assert_eq!(outcome, EnsureOutcome::NoIndex { unbuilt: None });
         assert!(recorded.jobs.all().is_empty(), "nothing started");
         assert!(state.queue.state().waiting.is_empty(), "nothing queued");
         assert!(state.queue.state().running.is_empty(), "nothing running");
