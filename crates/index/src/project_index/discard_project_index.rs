@@ -1,22 +1,18 @@
-//! `discard_project_index`: discard a project's database and search sidecar before rebuilding.
-
 use std::io;
 use std::path::Path;
 
-use ::store::location::remove_database_files;
+use ::store::location::{database_path_in, has_foreign_db_file_in, remove_database_files, REBUILD_FOLDER};
 use crate::discard_index;
 use crate::sink_warning;
 use ::search::search::corpus::SearchWriter;
 
-/// Removes the database file at `db_path`, attempts WAL/SHM cleanup, then discards its search sidecar, delta and
-/// base tiers through `discard_index`. `db_path` is the caller-selected database file, not a project root; no
-/// location is selected here. Reuse this path for the build: deletion can change the next location selection.
-/// The caller owns the writer/rebuild locks and must release any writers it holds beforehand. A missing index
-/// is already discarded. Main database removal errors are returned before touching search.
-///
-/// A failed search open or discard is `Ok(Some(warning))`, as for `discard_index`; the store is still gone. An
-/// unopenable sidecar can therefore remain with a warning, rather than promising its unconditional removal.
 pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>> {
+    if foreign_index_path(db_path) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("{} is not a Ting index; discard left it untouched", db_path.display()),
+        ));
+    }
     remove_database_files(db_path)?;
     if !db_path.parent().is_some_and(Path::is_dir) {
         return Ok(None);
@@ -25,7 +21,17 @@ pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>> {
         Ok(writer) => writer,
         Err(error) => return Ok(Some(sink_warning("open", &error))),
     };
-    // Opening search may create files, so the main deletion must precede it. `discard_index` repeats the
-    // idempotent deletion of the now-missing database and owns the sidecar's warning policy.
     discard_index(db_path, &mut search)
+}
+
+fn foreign_index_path(db_path: &Path) -> bool {
+    let Some(dir) = db_path.parent() else {
+        return false;
+    };
+    let (Some(root), Some(folder)) = (dir.parent(), dir.file_name().and_then(|name| name.to_str())) else {
+        return false;
+    };
+    folder != REBUILD_FOLDER
+        && database_path_in(root, Some(folder)) == db_path
+        && has_foreign_db_file_in(root, Some(folder))
 }
