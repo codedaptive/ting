@@ -53,9 +53,9 @@ fn zut_recording_source_records_files_read() {
 
 #[test]
 fn zut_recording_source_lists_without_reading() {
-    for (root, fixture, unnamed) in [
-        ("/p/root", FileSourceFixture::contract(), false),
-        ("/p", FileSourceFixture::unnamed_contract(), true),
+    for (root, fixture, unnamed, link) in [
+        ("/p/root", FileSourceFixture::contract(), false, Some("c.rs")),
+        ("/p", FileSourceFixture::unnamed_contract(), true, None),
     ] {
         let inner = NoReads(MemoryFileSource::from_fixture(
             Path::new(root),
@@ -63,16 +63,28 @@ fn zut_recording_source_lists_without_reading() {
             None,
             false,
         ));
+        let read = Arc::new(Mutex::new(BTreeSet::new()));
         let source = RecordingSource {
             inner: &inner,
             root: PathBuf::from(root),
-            read: Arc::new(Mutex::new(BTreeSet::new())),
+            read: Arc::clone(&read),
         };
         let entries = source
             .unnamed_paths(Path::new(root))
             .expect("unnamed paths list");
         assert_eq!(!entries.is_empty(), unnamed, "unnamed entries under {root}");
         source.list_directory(Path::new(root)).expect("root lists");
+        let clink = Path::new(root).join("dir/sub/clink");
+        let _ = source.symlink_metadata(&clink);
+        assert_eq!(
+            source.read_link(&clink).ok(),
+            link.map(PathBuf::from),
+            "read_link under {root}"
+        );
+        assert!(
+            read.lock().unwrap().is_empty(),
+            "link reads and listing record nothing under {root}"
+        );
     }
 }
 
@@ -101,6 +113,14 @@ impl FileSource for NoReads {
 
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
         self.0.metadata(path)
+    }
+
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        self.0.symlink_metadata(path)
+    }
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        self.0.read_link(path)
     }
 
     fn exists(&self, path: &Path) -> bool {
