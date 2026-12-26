@@ -1,7 +1,6 @@
 use super::is_publishing_duplicate::is_publishing_duplicate;
-use super::remove_store_files::remove_store_files;
+use super::remove_preparing_files::remove_preparing_files;
 use super::Registry;
-use crate::location::{preparing_graph_file_path, search_index_file_path};
 use crate::StoreError;
 
 impl Registry {
@@ -12,8 +11,7 @@ impl Registry {
         }) {
             return Err(StoreError::NotInRegistry { what: format!("publishing duplicate graph {graph_id}") });
         }
-        let file = preparing_graph_file_path(&self.state_dir, graph_id);
-        remove_store_files(&file, &search_index_file_path(&file))?;
+        remove_preparing_files(&self.state_dir, graph_id)?;
         self.drop_unpublished_graph(graph_id)
     }
 }

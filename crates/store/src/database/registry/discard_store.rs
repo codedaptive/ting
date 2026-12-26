@@ -8,12 +8,12 @@ use super::generation_pins_match::generation_pins_match;
 use super::graph_identity::graph_identity;
 use super::id_eq::id_eq;
 use super::layer_matches::layer_matches;
+use super::remove_preparing_files::remove_preparing_files;
 use super::remove_store_files::remove_store_files;
 use super::require_generation::require_generation;
 use super::{Registry, RegistryStore, StoreState};
 use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_eq::text_eq;
-use crate::location::{preparing_graph_file_path, search_index_file_path};
 use crate::row::read::text;
 use crate::StoreError;
 
@@ -22,8 +22,7 @@ impl Registry {
         let (file, search) = self.transaction(|rows| retire(rows, store))?;
         remove_store_files(&file, &search)?;
         if let RegistryStore::Graph(id) = store {
-            let preparing = preparing_graph_file_path(&self.state_dir, *id);
-            remove_store_files(&preparing, &search_index_file_path(&preparing))?;
+            remove_preparing_files(&self.state_dir, *id)?;
         }
         self.transaction(|rows| forget(rows, store))
     }
