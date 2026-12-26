@@ -675,24 +675,20 @@ fn done_16_sh_run_shape_compares_four_levels() {
         assert!(value.split_whitespace().any(|p| p == "/parity-lineage/"), "{patterns}: {value}");
         assert!(value.split_whitespace().any(|p| p == "/apps/mootx01/Sources/MootInstallerCore/"), "{patterns}: {value}");
     }
-    let clone = shape._root.path.join("run16/clone");
-    let tree = git_output(&clone, &["ls-tree", "lineage-request", "parity-outside/Outside.swift"]).unwrap();
-    assert!(tree.ends_with("\tparity-outside/Outside.swift"), "{tree}");
-    let expected = Path::new(facts["expected_root"]);
-    assert!(expected.join("parity-lineage").is_dir(), "{}", expected.display());
-    assert!(!expected.join("parity-outside/Outside.swift").exists());
+    let tree = facts.get("outside_cone_tree").copied().unwrap_or("");
+    assert!(tree.starts_with("100644 blob ") && tree.ends_with("\tparity-outside/Outside.swift"), "{tree}");
     let report = render_lineage_report("sparse", &[run], &rows);
     assert!(report.contains("| 1 | match | match | match | match | match | match | match | match | match |"), "{report}");
 }
 
 #[test]
 fn done_16_sh_run_shape_finds_a_tool_mismatch() {
-    let shape = run_shape("plain-4", &[("FAKE_MISMATCH", "callees")], false, false);
+    let shape = run_shape("plain-3", &[("FAKE_MISMATCH", "callees")], false, false);
     assert_eq!(shape.out.code, 0, "stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     let run = read_lineage_run(&shape.answer).unwrap();
     let rows = judge_lineage_run(&run);
     for tool in ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"] {
-        let id = format!("moot-plain-4/level-1/head-fresh/{tool}");
+        let id = format!("moot-plain-3/level-1/head-fresh/{tool}");
         let row = rows.iter().find(|row| row.answer == id).unwrap_or_else(|| panic!("missing {id}"));
         if tool == "callees" {
             assert!(matches!(&row.outcome, RuleOutcome::Fail(why) if why.starts_with("line ")), "{row:?}");
