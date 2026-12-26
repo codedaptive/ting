@@ -22,6 +22,9 @@ fn zut_strip_index_state() {
         ("stale", text_one, stale, false),
         ("nested key", nested, nested_only, true),
         ("stderr and exit", stderr, stderr_expected, true),
+        ("status metadata", "{\"fileCount\":4,\"indexPath\":\"/a\",\"lastIndexed\":\"a\",\"dbSizeBytes\":1,\"walSizeBytes\":2}\n--- exit 0 ---\n", "{\"fileCount\":4,\"indexPath\":\"/b\",\"lastIndexed\":\"b\",\"dbSizeBytes\":3,\"walSizeBytes\":4}\n--- exit 0 ---\n", true),
+        ("file count", "{\"fileCount\":4}", "{\"fileCount\":5}", false),
+        ("nested index path", "{\"index\":{\"indexPath\":\"/a\"},\"indexPath\":\"/x\"}", "{\"index\":{\"indexPath\":\"/b\"},\"indexPath\":\"/x\"}", false),
     ] {
         if std::panic::catch_unwind(|| {
             assert_eq!(strip_index_state(left) == strip_index_state(right), equal, "{case}");
