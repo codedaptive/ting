@@ -7,6 +7,8 @@
   transaction, the lookups other lanes need, deleting a file's rows for a sync, parking failed references, counts;
 - where the index file is (`<project>/.ccting/ccting.db`, `CCTING_DIR`, the WSL rule) and how it is
   discarded;
+- graph identity (SPEC rule 77), the identity-named graph and own-generation files, and the graph registry
+  (`<state>/ccting-graphs.db`) that prepares, publishes, recovers and adopts them;
 - the mapping between `crate::shared` types and column values, and the tails failed references are parked under.
 
 Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (with the measurement).
@@ -20,12 +22,17 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Public surface
 - `store::Store`:
-  - `open_writer(path)`: creates the file and its folder if missing, runs the Kit's `open` (tables, indexes,
-    migrations, version); waits up to 30 s for SQLite's lock. A new file (no store version recorded) gets its BM25
-    counts flagged pending, with no revision moved (S-630).
+  - `open_writer(path)`: creates the file and its folder if missing, runs the Kit's `open` (tables, indexes and
+    version in one DDL step from nothing, `fresh_store_ddl`); waits up to 30 s for SQLite's lock. A new file (no
+    store version recorded) gets its BM25 counts flagged pending, with no revision moved (S-630).
+  - Format 15 (`STORE_SCHEMA_VERSION`, SPEC rule 56): the store writes format 15 and never migrates. A writer open
+    of any file at an older or newer version (plain store, overlay or identity-named file) is `SchemaVersion`,
+    refused before the Kit's `open` and left on disk; no store open deletes a file. An older plain store still
+    answers `needs_rebuild` true; its delete is rule 80's own step (the replacement built beside it, the old file
+    deleted once no lease holds it). A reader refuses every version but 15 (`SchemaVersion`).
   - `fill_search_counts()`: writer only; in one write transaction, deletes every count row, writes every stored
     node's counts and clears the pending flag; an error rolls all of it back and keeps the flag. Its caller is
-    milestone 2's builder step; until then a new or version-3-migrated index keeps its counts pending.
+    milestone 2's builder step; until then a new index keeps its counts pending.
   - `open_writer_with_busy_timeout(path, Duration)`: the same with a busy timeout of the caller's choosing, for a
     sync that retries with its own backoff; the connection a failed `COMMIT` reopens (`reconnect`) keeps it.
   - `open_reader(path)`: `open_layer_reader(path, false)`. A missing file is `NoIndex`; never calls the Kit's `open`;
@@ -146,11 +153,23 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     last rows, its metadata set (and, for `_removing`, each key of `removed` deleted; a key with no row is skipped),
     the write count raised by one and the incomplete and copied-in marks cleared, in one write transaction: all of
     it or, on an error, none. Returns the batch's report and the new count. `finish_index_job` is `_removing` with
-    nothing removed. Before anything is written, a key of `removed` that is reserved (`base_content_revision`,
-    `indexed_at_commit`, `write_count`, `index_incomplete`, `copied_in`, `layer_kind`, `revision`,
-    `content_revision`, `search_counts_pending`: nine keys) is `StoreError::ReservedMetadataKey { key }`, and a key both set and removed is
+    nothing removed. Before anything is written, a key of `removed` that is reserved (`base_content_epoch`,
+    `content_epoch`, `base_content_revision`, `indexed_at_commit`, `write_count`, `index_incomplete`, `copied_in`,
+    `layer_kind`, `revision`, `content_revision`, `search_counts_pending`: eleven keys) is
+    `StoreError::ReservedMetadataKey { key }`, and a key both set and removed is
     `StoreError::MetadataSetAndRemoved { key }`; the reserved check comes first. A reader is `ReadOnly`. The revision
     moves once; the content revision moves only when the batch changes index content.
+  - `finish_index_job_recording(&StoreBatch, metadata, removed, &IdentityRecord, updated_at) -> (BatchReport, u64)`,
+    on `Store` and `LayeredStore` (on the overlay handle, in the layer's transaction): `finish_index_job_removing`
+    plus the file's identity record in the same transaction. `IdentityRecord::Graph(GraphIdentityFields)` writes
+    the `graph_identity` row (the same identity again is left as it is; a `store_format` other than 15 is
+    `SchemaVersion`); `IdentityRecord::Own { generation, inputs, layers_below }` writes the `own_generation` row
+    (one row per key, inputs replaced) and replaces the file's layers below. Another identity already recorded is
+    `IncompatibleStore { path, expected: <recorded>, found: Some(<new>) }` and nothing is written. The record is not
+    checked against the file's name, so a preparing file takes it and publication names the file later.
+  - `indexed_at_commit` (`INDEXED_AT_COMMIT_KEY`) is the generation's HEAD and `indexed_dirty_paths` its dirty set
+    (designer #32531); both ride the finish's `metadata`. `indexed_dirty_paths` is sync's key
+    (`repo_state::INDEXED_DIRTY_PATHS_KEY`): store neither defines nor reserves it.
   - Copied-in mark (rule 55): `COPIED_IN_KEY` (`"copied_in"`) marks an index copied in from a sibling whose catch-up
     has not finished. `Store::mark_copied_in(updated_at)` sets it in its own commit, moving neither revision; on an
     overlay handle it writes the overlay's own; a reader is `ReadOnly`. `Store::copied_in() -> Result<bool,
@@ -224,6 +243,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `references_from(node_id, kinds)` and `references_from_nodes(ids, kinds)`: references of any status from one node
     or many, ordered by (node id,) reference name, row id; no kinds read nothing;
   - `file_by_path`, `all_files`, `file_hashes`;
+  - `file_paths() -> Result<Vec<String>, StoreError>`: every indexed file path, ascending by byte, read from `files.path`
+    alone (no language column, so no row is refused); a read-only handle keeps it by content revision; a
+    `LayeredStore` answers the base's paths the overlay does not shadow plus the overlay's; resolve-base reads it
+    beside `file_language_counts`;
   - `failed_parse_count() -> usize`: how many files the fork's getIndexHealth lists, as needing a re-index or as having
     parse errors (`shared::missing_symbols`; tools' count of the "failed to parse" files in rule 46's `not-indexed`
     reason). Store decodes only rows with no nodes or with errors (a clean file stores no errors). On a `LayeredStore`
@@ -304,8 +327,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   written into an overlay.
 - The overlay (R-24 S3), re-exported from the crate root: `LayeredStore` with `create(overlay_path, Box<dyn
   OverlayBase>)` and `open(overlay_path, Box<dyn OverlayBase>)` (the overlay opened as writer over its base),
-  `open_reader(overlay_path, Box<dyn OverlayBase>)` (read-only, as `Store::open_reader`: no Kit `open`, so no
-  migration; a missing file is `NoIndex`, a file not marked as an overlay `NotAnOverlay`, another schema version
+  `open_reader(overlay_path, Box<dyn OverlayBase>)` (read-only, as `Store::open_reader`: no Kit `open`; a missing
+  file is `NoIndex`, a file not marked as an overlay `NotAnOverlay`, another schema version
   `SchemaVersion`, contention past the busy timeout the retryable `StoreError::Kit`; every write is `ReadOnly`,
   refused before any base read), `base_pin`, `clear_overlay_removing(removed: &[&str])` (clears and unpins in one
   transaction, and deletes the overlay's metadata row for each key of `removed`; a reserved key is
@@ -338,6 +361,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   (`failed_references_named`, `failed_references_with_full_name`) take and hand out layered row ids.
   `write_batch_with_metadata` writes a batch and metadata in one overlay transaction; `write_batch_pinned` writes a
   batch and the pin in one.
+  `store::layer_file::LayerFileReads` and `LayerFileWrites` are the traits sync's catch-up reads and writes the layer
+  records through (below), on the layer handle and on `LayeredStore`; on a `Store` with no layer each call is
+  `NotAnOverlay`. Reads: `layer_identity`, `layers_below_nearest_first`, `search_totals`, `held_paths`,
+  `tombstones`, `pairs_of_layer_nodes`, `pairs_of_base_nodes`, `edge_overrides`, `reference_overrides`, `hides`.
+  Writes, each one layer transaction: `replace_held_paths`, `replace_node_pairs`, `replace_edge_overrides`,
+  `replace_reference_overrides`, `drop_own_edges`, `retarget_own_edges`, `drop_edge_overrides`,
+  `drop_reference_overrides`, `retarget_edge_overrides`, `retarget_reference_overrides`, `drop_override_causes`,
+  `replace_layers_below` (a pin move under the incomplete mark), `write_search_totals`.
   An overlay's copy of a base reference carries `unresolved_refs.copy_ordinal`, the base row's index among the base's
   `references_from` rows of its key. A copy answers under the id of the base row at its ordinal. A row without one is
   the overlay's own and keeps its layered id. Deleting a copy hides its base row and moves no other. The ordinal is not
@@ -354,11 +385,66 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `replace_file_rows` with no content row for it) is tombstoned and stays content-shadowed even when a same-hash row
   follows. The stat refresh (`refresh_stats`) writes back every merged candidate; over the handle each unchanged one is
   a stat record.
+- Graph identity and the layer file (format 15, SPEC rules 56 and 77):
+  - `store::identity::graph_identity(&GraphIdentityFields) -> String`: the SHA-256, lowercase hex, of rule 77's
+    fields (`store_format`, `extraction_version`, `repository`, `commit`, `scope_digest`, `parent` (empty for a
+    root), `outside_inputs_digest`), each preceded by its UTF-8 length as 8 bytes big-endian. Also
+    `IdentityRecord`, `RecordedIdentity`, `OwnGeneration { folder, index_folder, generation }` and
+    `OwnGenerationInputs { scope_digest, outside_inputs_digest, sparse_membership }`.
+  - A graph's file is `<state>/graphs/<identity>.db`; an own generation's is `<index folder>/ccting-own-<n>.db`,
+    `<n>` canonical decimal. Each file records its identity (`graph_identity` or `own_generation` table), and every
+    open of an identity-named file checks the record against the name: a mismatch, or no record, is
+    `StoreError::IncompatibleStore { path, expected, found }`. The `Store` opens never pick a generation number: the
+    path names it (the registry's `prepare_own_generation` hands out the next one).
+  - `Store::open_graph_reader(state_dir, identity)` and `LayeredStore::open_graph_reader(state_dir, identity, base)`
+    open `graphs/<identity>.db` for reading: no file is `NoIndex`, another recorded identity `IncompatibleStore`.
+  - A layer records its node pairs (`layer_node_pairs`: layer node, base node), held paths with their blob
+    (`HeldPath { path, blob_id }`), the layers below (`LayerBelow { depth, identity, commit, scope_digest }`) and
+    its edge and reference overrides with their causes (`OverrideCause::{Name, ModuleConfigurationFile,
+    UnpairedNode}`). An edge below into a paired node reads as an edge into the layer's node. An override is
+    dropped with its last cause (`drop_override_causes`).
+  - Publication files: `Store::seal_graph_file(self, named)` and `LayeredStore::seal_graph_file(self, named)` consume
+    the writer: TRUNCATE checkpoint, close, `-wal` empty (else `StoreError::NotCheckpointed { path }`), sync, rename
+    the file and its search index file to `named` and `search_index_file_path(named)`, sync both folders (Unix),
+    both read-only; a reader is `ReadOnly`, an existing target `LayerExists`, refused before anything is written.
+    `LayeredStore::seal_generation_file(&self)` checkpoints and syncs an own generation in place, left writable.
+    `snapshot_graph(&self, dest)` (`Store`, `LayeredStore`) copies a checkpointed graph and its search index file
+    to `dest` (a writer under SQLite's write lock, a sealed reader without one; an existing `dest` is
+    `LayerExists`); the copy is writable, its identity cleared for a preparing path and rewritten for a
+    `ccting-own-<n>.db` one.
+- `store::registry` (SPEC rules 77 and 80): `Registry` (Send + Sync) over `<state>/ccting-graphs.db`, kit
+  `tessera.registry`, registry version 1. Each write is one transaction that advances a revision counter.
+  - `Registry::open(state_dir)` never creates: a missing, zero-byte or unversioned file is `NoIndex`, another
+    version `SchemaVersion`. `Registry::open_rebuilding(state_dir, now)` is the builder's: a registry that cannot be
+    read is made again (removed first when present), recording `RegistryState.rebuilt_at`. A registry file removed
+    or replaced while open is `StoreError::RegistryReplaced { path }` on every later call.
+  - `read() -> RegistryState { graphs, branches, own_layers, jobs, rebuilt_at }`, with no transaction and no lock:
+    revision, tables, revision again; three tries that all moved are `StoreError::RegistryUnsettled { tries }`.
+  - Graphs: `prepare_graph(&PreparingGraph) -> (graph_id, preparing path)` (ids never reused),
+    `add_graph_branch`, `set_graph_state(graph_id, StoreState, Option<identity>)` (an identity names the file
+    `graphs/<identity>.db`; another recorded identity is `IncompatibleStore`), `set_branch_newest(&BranchNewest)`.
+  - Own layers: `prepare_own_generation(&OwnLayerKey, pins) -> n` (the next number for the key, from 1, never
+    reused), `set_generation_state`, `set_current_generation`.
+  - Jobs and use: `queue_job(&JobTarget, needs) -> job_id`, `end_job`; `record_use(&StoreRef, at)`,
+    `record_unreferenced(&StoreRef, since)`. An unknown graph, own layer, generation or job is
+    `StoreError::NotInRegistry { what }`, with nothing written.
+  - `publish(&Publication) -> PublishOutcome`, one transaction: a graph becomes published and each branch whose tip
+    is at its commit gets its newest moved (`Published`), else `KeptWithoutPointer`; a generation whose chain
+    matches its pins becomes published and current (`Published`), else it is discarded (`Discarded`). A store not
+    in `publishing` is `NotInRegistry`. `discard_store(&RegistryStore)`: to `retiring`, the files removed, then the
+    row.
+  - Recovery (rule 80): `recovery_findings() -> Vec<RecoveryFinding>` (`Preparing`, `PublishingFinished`,
+    `PublishingUnfinished`, `Retiring`, `MissingFile`, `UnnamedFile`, `Unadopted`), read-only;
+    `remove_unnamed_file(path) -> bool`. After a rebuild: `adopt_graph(file, now) -> graph_id` records a graph file
+    by its own record; `adopt_own_layer(&OwnLayerKey, now) -> Option<u64>` records one folder's generations and
+    makes the highest finished one whose pins are adopted current.
+  - Records: `GraphRecord`, `OwnLayerRecord`, `GenerationRecord`, `JobRecord`, `BranchNewest`, `BranchTip`,
+    `StoreState` (`Preparing`, `Publishing`, `Published`, `Retiring`).
 - BM25 counts (S-90, S-94), `StatsReads`: `search_totals(shadowed) -> SearchTotals { documents, tokens }`,
   `term_document_counts(terms, shadowed)` and `prefix_document_counts(prefixes, shadowed)` (maps keyed by each
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
   one layer's live nodes outside the `shadowed` files, so layers add up. Phrase document frequency is search's (S-94).
-  While the counts are pending (a new index from its writer open, a migrated one from its version-3 step, until
+  While the counts are pending (a new index, from its writer open until
   `fill_search_counts` commits) they return `StoreError::Unreadable`. `store::node_search_tokens(&Node)` gives
   the FTS5 `unicode61` tokens (from `fts-tokens`) the counts are built from; search's writer uses it too (charter
   rule 6).
@@ -366,10 +452,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `edge_kind_counts`, `file_language_counts`, `parsed_file_counts() -> Vec<(Language, files, parsed)>` (a file is
   parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`);
   `failed_parse_count() -> usize`, `no_extractor_count() -> usize` and `fallback_only_count() -> usize` (the file
-  reads above).
+  reads above). `node_kind_counts`, `edge_kind_counts` and `file_language_counts`, plain and layered, answer
+  `StoreError::Row(RowError::UnknownValue { column, value })` when a row holds enum text the enum does not know, as
+  `all_files` does, and never drop the row; on a clean index this costs one `COUNT(*)` beside the per-value counts.
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly, OverlayNeedsBase { path },
   StaleLayer { layer: LayerId, pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }, PinBySetMetadata,
-  ReservedMetadataKey { key }, MetadataSetAndRemoved { key }}`, `StoreBatch`, `BatchReport`,
+  ReservedMetadataKey { key }, MetadataSetAndRemoved { key }, IncompatibleStore { path, expected, found },
+  NotCheckpointed { path }, NotInRegistry { what }, RegistryUnsettled { tries }, RegistryReplaced { path }}`,
+  `StoreBatch`, `BatchReport`,
   `ReplaceReport`, `ResolveBatchReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge,
   source_file_path, source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
   `NameSubstringOptions { kinds: Vec<NodeKind>, languages: Vec<Language>, limit: i64, exclude_prefix: bool }`,
@@ -378,13 +468,16 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; the Kit has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (9), and the overlay's
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (15), and the overlay's
   `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
   `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`;
   `write_batch_pinned` and `write_batch_with_metadata` rewrite the pin in an overlay write transaction, and
   `set_metadata` on a `LayeredStore` or its `into_store` handle refuses it with `StoreError::PinBySetMetadata`).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`ccting.db`),
-  `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
+  `remove_database_files(db_path)`, `sidecar_path(db_path, suffix) -> PathBuf`: the database path with `suffix` added
+  to its file name (`ccting.db` and `-wal` give `ccting.db-wal`); `remove_database_files` names the `-wal` and `-shm`
+  files with it, and it is public for sync, which has no call to it yet; the fork's `directory.ts` helpers
+  (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
   `has_schemaless_db(project_root) -> bool`, `has_foreign_db_file(project_root) -> bool`,
   `has_key_refused_db_file(project_root) -> bool` (store-foreign-db-key-refused, S-635): whether the index file is a
@@ -410,6 +503,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   validated, else `.ccting`), so a project whose own directory has that name is not returned.
   `find_indexed_subproject_roots` is that form called with `CCTING_DIR`. `looks_like_project_root(dir) -> bool`: whether any of the fork's workspace manifests
   exists in `dir`. It is the caller's gate, as in the fork's planFrontload; the scan does not apply it.
+  Graph files (rule 77): `registry_file_path(state_dir)` (`<state>/ccting-graphs.db`),
+  `graph_file_path(state_dir, identity)` (`<state>/graphs/<identity>.db`), `preparing_graph_file_path(state_dir,
+  graph_id)` (`<state>/graphs/preparing/<graph_id>.db`, never name-checked at open),
+  `own_generation_file_path(index_dir, n)` (`<index_dir>/ccting-own-<n>.db`), `own_generation_numbers(index_dir) ->
+  io::Result<Vec<u64>>` (the numbers of the canonical `ccting-own-<n>.db` files there, ascending; a missing folder
+  gives none), `search_index_file_path(store_file)` (`<folder>/<stem>.search.db`; store renames, copies and removes
+  it beside its store file when present, and writes none itself yet).
 - `store::wsl`: `WslSharedIndexError`.
 - `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`;
   `import_path_keys(path)` takes the last two raw slash-separated segments (folder then file), raw name then stem,
@@ -447,14 +547,15 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - Known differences from the fork: `journal_size_limit` is the Kit's own 64 MiB on every connection (Kit issue 18), the store sets none, and the fork test for it is not ported; no PASSIVE fold (the Kit's TRUNCATE folds); the WAL size is frame-derived (header-only reads 0, a torn frame is floored, exact to 2^32-1 frames); the disk-capacity precondition has no fork counterpart.
 
 ## Internal map
-- `schema/`: one file per table, `store_indices.rs`, `bulk_window_indexes.rs`, `store_schema.rs`, the kit id, the version and the migrations
-  (`synthesis_inputs_migration.rs`, version 1 to 2; `search_counts_migration.rs`, 2 to 3, with the
-  `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
-  `edge_overrides` and `reference_overrides` tables; `segment_vocab_migration.rs`, 4 to 5, with the
-  `name_segment_vocab` table, `name_segment_vocab_table.rs`; `search_terms_file_index_migration.rs`, 5 to 6, which
-  drops `idx_search_terms_file`; `node_row_id_migration.rs`, 6 to 7, which adds `nodes.row_id`;
-  `index_layout_migration.rs`, 7 to 8, which drops nine indexes; `reference_copy_ordinal_migration.rs`, 8 to 9, which
-  adds `unresolved_refs.copy_ordinal`).
+- `schema/`: one file per table, `store_indices.rs`, `bulk_window_indexes.rs`, `cold_write_indexes.rs`,
+  `store_schema.rs`, the kit id, the version (15) and `fresh_store_ddl.rs`, the one DDL step from nothing to 15
+  (no migration ladder; `is_older_store_version` picks the older files a writer open refuses). The format 15 layer tables:
+  `graph_identity`, `own_generation`, `layers_below`, `layer_node_pairs`, `layer_held_paths`,
+  `edge_override_causes`, `reference_override_causes`, `hidden_totals`, `layer_search_totals`, beside
+  `path_tombstones`, `edge_overrides` and `reference_overrides`. The registry's schema (`registry_schema`, kit
+  `tessera.registry`, version 1) and its `registry_*_table.rs` files sit here too, crate-private.
+- `identity/`: `graph_identity` and its field, record and generation types. `layer_file/`: the layer record types
+  and the `LayerFileReads` / `LayerFileWrites` traits.
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -523,6 +624,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `has_synthesized_edges_touching_file`; helpers `is_synthesized`, `synthesized_edges`;
   - `query/`: helpers shared by reads and writes: `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`,
     `reference_kinds_in`, `ascending`, `projected`, `text_column`;
+  - `registry/`: `Registry` and its records, one file per call (re-exported as `store::registry`);
+  - `publication/`: `seal_graph_file`, `seal_generation_file` and `snapshot_graph` on `Store` and `LayeredStore`;
   - `test_store.rs` and `test_references.rs`, test-only fixtures, at the top of `database/`.
 - `location/`, `wsl/`: ported from the fork's `src/db/index.ts`, `src/directory.ts`, `src/db/wsl-shared-index.ts`.
 - `reference_tail/`, `row/` (`read/`, `write/`: one column convention per file).
@@ -540,9 +643,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     (no permission, a corrupt first page, a symlinked path) are `Unreadable`;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
   - it reads the version with `current_schema_version_for`: a version other than `STORE_SCHEMA_VERSION` is
-    `SchemaVersion` (0: no store version could be read). Its message names the remedy for an older index only:
-    "run `ccting sync` to upgrade the index"; a newer index's message has no remedy, and 0's keeps its explanation
-    (`crates/store/src/database/base/store_error.rs:87-99`).
+    `SchemaVersion` (0: no store version could be read). Its message names the version found and the version this
+    Ting reads, with no remedy; 0's adds its explanation (`crates/store/src/database/base/store_error.rs`).
 - **The location probe** (`probe_schema`, behind `is_initialized`, `has_schemaless_db`, `has_foreign_db_file`) opens
   the same Kit connection with the same 5 s timeout: a path that is not a regular file is unknown; a file SQLite
   refuses as not a database, or a readable nonempty file the EE Kit refuses over an estate key, is foreign; any other Kit error is unknown and counts as initialized; store version 0 is
@@ -603,7 +705,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   the orders agree; a stored id written again without a delete is where they differ.
   The catalog reads the declared `row_id`, because the EE Kit refuses to project a column the declaration does not
   name and `rowid` is not declared (S-190); `crates/store/tests/store/row_id_migration.rs` pins that `row_id` equals
-  the rowid after the migration and after later writes.
+  the rowid on a fresh store and after later writes.
 - **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). The Kit at the pin
   rolls the level back itself when `COMMIT` fails, so its depth matches the connection (`nest_commit`, Kit
   `sqlite.rs:1212-1254`). The store still replaces the writer's connection after a failed commit
@@ -616,8 +718,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     file path is skipped.
   - Edges: a duplicate of `(source, target, kind, line, col)` is skipped and the first kept. An absent line or column
     is stored as -1 (`ABSENT_COORDINATE`) so the unique constraint folds coordinate-less edges.
-  - Delete by file: explicit deletes replace `ON DELETE CASCADE`, except `synthesis_inputs`, whose migration keeps the
-    fork's `REFERENCES files(path) ON DELETE CASCADE`.
+  - Delete by file: explicit deletes replace `ON DELETE CASCADE`, except `synthesis_inputs`, whose DDL step
+    (`fresh_store_ddl`) keeps the fork's `REFERENCES files(path) ON DELETE CASCADE`.
   - Store-written columns replace expression and partial indexes: `name_lower`, `member_tail`, `module_parked`.
   - `IN` lists are chunked at 30,000, under SQLite's 32,766-parameter limit.
 - **Row conventions:**
@@ -775,30 +877,11 @@ index (EXPLAIN).
   connection, the fork's values) and wraps the bulk-write bracket as `Store::with_cold_build`, which every cold build runs
   inside (`crates/index/src/project_index/build_project_index.rs:69-70`). Inside it, the unscoped resolve step should run inside `Store::with_bulk_index_window` (sync's call). The writer's connection is still replaced after a failed commit, which the Kit now rolls back. Whether the larger
   page cache cuts the delete's `COMMIT` (Measurements) is not yet measured.
-- Name search and the synthesis metadata columns come as Kit migrations when a lane asks for them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
-  count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
-  id) came in version 3 (store-bm25-counts). Its migration flags an index that holds nodes; no open builds the counts:
-  they stay pending, and the count reads refuse, until `Store::fill_search_counts` builds them and clears the flag
-  (store-cold-build-defer-counts, S-630; a writer open no longer backfills). Readers
-  never migrate, as in the fork; the builder's writer open does, so a reader refuses a version 2 file until a writer
-  has opened it once. Version 4 (store-overlay-schema, R-24) adds the overlay tables `path_tombstones` (path),
-  `edge_overrides` (source, target, kind, line, col) and `reference_overrides` (from_node_id, reference_name,
-  reference_kind, line, col), each keyed by those columns with no rowid; existing rows are untouched, and a reader
-  refuses a version 3 file until a writer has opened it once. Version 5 (store-segment-vocab, S-162) adds the
-  `name_segment_vocab` table (a normal table, same columns and key as the fork's: the Kit has no WITHOUT ROWID);
-  a writer open adds it empty with no backfill (`heal_segment_vocab_if_empty_before` fills it), and a reader refuses a
-  version 4 file until a writer has opened it once. Version 6 (store-search-terms-bulk) drops `idx_search_terms_file`:
-  its one reader was `delete_rows_of_file`, which now deletes a file's `search_terms` rows by its node ids through
-  the `(node_id, term)` key; rows are untouched, and a reader refuses a version 5 file until a writer has opened it
-  once. Version 7 (store-ee-migration, S-190) adds the nullable `nodes.row_id`, fills it with each row's rowid and
-  indexes it unique (`idx_nodes_row_id`, created by the migration, not declared in `store_indices`); `insert_nodes`
-  keeps it equal to the rowid, the catalog reads it in place of `rowid`, and a reader refuses a version 6 file until a
-  writer has opened it once. Version 8 (`index_layout_migration`) drops the composite `unresolved_refs` indexes the
-  partial indexes over pending and failed rows replace, and the two `edges` indexes no read's plan uses
-  (`idx_edges_source_kind`, `idx_edges_provenance`). Version 9 (`reference_copy_ordinal_migration`) adds the nullable
-  `unresolved_refs.copy_ordinal`. In the same transaction, an overlay that holds a reference override has its overlay
-  tables emptied and its pin removed, so it answers `StaleLayer` until rebuilt. Other files only gain the column. Not
-  ported: the Go `contains` retag and
-  `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
-  synthesized edge.
+- The store keeps no migrations (rule 56; the format 15 DDL is `fresh_store_ddl`): a plain store, overlay or
+  identity-named file at an older version is refused at every open (`SchemaVersion`) and left on disk; its
+  replacement and delete are rule 80's own step, and no store open deletes it. The format 15 tables carry what versions 2 to 9 added
+  (`synthesis_inputs`, the BM25 count tables, the overlay tables, `name_segment_vocab`, `nodes.row_id` with
+  `idx_nodes_row_id`, `unresolved_refs.copy_ordinal`) plus the identity and layer tables. Not ported: the Go
+  `contains` retag and `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file`
+  scans every synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.
