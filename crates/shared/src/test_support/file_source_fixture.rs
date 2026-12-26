@@ -38,6 +38,7 @@ impl FileSourceFixture {
             links: vec![
                 ("link.txt".into(), "ten.txt".into()),
                 ("dirlink".into(), "dir".into()),
+                ("dir/sub/clink".into(), "c.rs".into()),
                 ("broken".into(), "nowhere".into()),
                 ("biglink".into(), "big.txt".into()),
                 ("loop".into(), "loop".into()),

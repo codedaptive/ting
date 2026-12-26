@@ -60,16 +60,18 @@ impl FileSource for MemoryFileSource {
     }
 
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
-        let (resolved, entry) = self.resolve(path)?;
-        if matches!(entry, MemoryEntry::Other) {
-            return Err(FileSourceError::NotAFile);
+        self.entry_metadata(self.resolve(path)?)
+    }
+
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        self.entry_metadata(self.entry_at(path)?)
+    }
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        match self.entry_at(path)?.1 {
+            MemoryEntry::Link(target) => Ok(target.clone()),
+            _ => Err(FileSourceError::NotALink),
         }
-        Ok(FileMetadata {
-            kind: entry.kind(),
-            size: entry.size()?,
-            identity: self.identities.get(&resolved).copied(),
-            modified_at: self.modified_at,
-        })
     }
 }
 

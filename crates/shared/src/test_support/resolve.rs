@@ -20,10 +20,11 @@ impl MemoryFileSource {
                 resolved.push(component);
                 match self.entries.get(&resolved).ok_or(FileSourceError::NotFound)? {
                     MemoryEntry::Link(target) => {
-                        pending = target.join(components.as_path());
+                        let parent = resolved.parent().ok_or(FileSourceError::NotFound)?;
+                        pending = parent.join(target).join(components.as_path());
                         continue 'resolve;
                     }
-                    MemoryEntry::File(_) if !components.as_path().as_os_str().is_empty() => {
+                    MemoryEntry::File(_) | MemoryEntry::Other if !components.as_path().as_os_str().is_empty() => {
                         return Err(FileSourceError::NotADirectory);
                     }
                     _ => {}

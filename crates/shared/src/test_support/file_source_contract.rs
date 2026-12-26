@@ -7,6 +7,7 @@ pub fn file_source_contract(build: impl FnOnce(&FileSourceFixture) -> ContractSu
     check_reads(&subject);
     check_directories(&subject);
     check_paths(&subject);
+    super::file_source_link_contract::check_links(&subject);
 }
 
 fn check_reads(subject: &ContractSubject) {

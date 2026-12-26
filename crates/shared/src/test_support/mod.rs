@@ -1,6 +1,9 @@
 mod contract_subject;
+mod entry_at;
+mod entry_metadata;
 mod file_source_contract;
 mod file_source_fixture;
+mod file_source_link_contract;
 mod file_source_for_memory;
 mod file_source_unnamed_contract;
 mod from_fixture;

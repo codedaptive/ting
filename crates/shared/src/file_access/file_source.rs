@@ -27,6 +27,10 @@ pub trait FileSource: Send + Sync {
 
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError>;
 
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError>;
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError>;
+
     fn exists(&self, path: &Path) -> bool {
         matches!(self.metadata(path), Ok(_) | Err(FileSourceError::NotAFile))
     }
