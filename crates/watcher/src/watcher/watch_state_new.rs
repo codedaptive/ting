@@ -1,5 +1,3 @@
-//! `WatchState::new`: the state for a root, before any watch is installed.
-
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -12,17 +10,12 @@ use super::watch_state::WatchState;
 use super::{ChangeSet, WatchOptions};
 
 impl WatchState {
-    /// `root` must be canonical. Builds the scope (the same rules as discovery) and publishes it to `shared`, and
-    /// reads `CCTING_MAX_DIR_WATCHES`; the strategy follows the platform, where `notify` has a native recursive
-    /// stream.
     pub(super) fn new(
         root: &Path,
         options: &WatchOptions,
         on_change: Box<dyn FnMut(ChangeSet) + Send>,
         shared: Arc<SharedStatus>,
     ) -> WatchState {
-        // Bind the loader to this root, not its first result, so scope rebuilds can pick up config edits.
-        // An injected source stays authoritative and live; it does not configure the builder's sync jobs.
         let source = options.scan_config.clone().unwrap_or_else(|| {
             let root = root.to_path_buf();
             Arc::new(move || crate::project_index::project_scan_config(&root, None))
@@ -49,6 +42,7 @@ impl WatchState {
             on_degraded: options.on_degraded.clone(),
             on_seen: options.on_seen.clone(),
             is_unchanged: options.is_unchanged.clone(),
+            is_recorded: options.is_recorded.clone(),
             shared,
             stopped: false,
         }
