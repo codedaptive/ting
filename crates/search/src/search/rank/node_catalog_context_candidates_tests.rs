@@ -16,7 +16,7 @@ fn context_candidates_choose_answer_key_windows_and_propagate_reader_errors() {
             _ => {
                 let nodes = (1..=20).rev().map(|i| ::shared::Node {
                     start_line: i,
-                    ..node(&format!("n{i:02}"), "run", "same.rs")
+                    ..node(&format!("n{:02}", 21 - i), "run", "same.rs")
                 }).collect();
                 (nodes, vec!["run".into()], 8)
             }
@@ -34,7 +34,7 @@ fn context_candidates_choose_answer_key_windows_and_propagate_reader_errors() {
             assert!(hits.iter().any(|h| h.id == "rare"), "{case}");
             assert!(hits.iter().any(|h| h.id == "wanted" && h.score == 21.0), "{case}");
         } else {
-            assert_eq!(ids(&hits, |h| &h.id), ["n01", "n02", "n03", "n04", "n05", "n06", "n07", "n08"], "{case}");
+            assert_eq!(ids(&hits, |h| &h.id), ["n20", "n19", "n18", "n17", "n16", "n15", "n14", "n13"], "{case}");
         }
     }
 }
