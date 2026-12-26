@@ -88,7 +88,10 @@ fn project(partial: bool) -> TestProject {
 }
 
 fn layered_sparse() -> (TestProject, TempDir) {
-    let base = project(false);
+    layered_sparse_over(project(false))
+}
+
+fn layered_sparse_over(base: TestProject) -> (TestProject, TempDir) {
     let top = TempDir::new("layered-sparse");
     init_git(&top.path);
     git(&top.path, &["sparse-checkout", "set", "inside"]);
@@ -635,6 +638,41 @@ cases!(zit_partial_index_layered_sparse_no_sign;
     zit_partial_index_layered_sparse_no_sign_explore: "explore",
     zit_partial_index_layered_sparse_no_sign_node: "node",
 );
+
+#[test]
+fn zit_layered_sparse_node_code_of_left_out_path_comes_from_head() {
+    let nodes = [symbol("beta", NodeKind::Function, "beta", "outside/b.rs", 1)];
+    let files = [file_record("outside/b.rs", Language::Rust, 1)];
+    let base = TestProject::with_rows("layered-sparse-node", &nodes, &[], &files, true);
+    init_git(base.root());
+    let (base, top) = layered_sparse_over(base);
+    assert!(!top.path.join("outside/b.rs").exists());
+    let base_root = base.root().to_path_buf();
+    let opener: ProjectOpener = Arc::new(move |root: &Path| {
+        open_indexed_project_over(root, &[base_root.clone()])
+    });
+    let call = ToolCall {
+        project_path: top.path.clone(),
+        focus: vec![],
+        args: json!({"symbol": "beta", "includeCode": true}).as_object().unwrap().clone(),
+        anchor: RepoAnchor {
+            launch_dir: top.path.clone(),
+            root: top.path.clone(),
+            common_dir: None,
+        },
+        projects: Arc::new(OpenProjects::new(opener, None)),
+    };
+    let tool = ProjectTool {
+        name: "files",
+        definition: files_definition,
+        answer: handle_files,
+        worktree_notice: false,
+    };
+    let result = tool.call_with_answer(&call, false, ::tool_node::handlers::node::handle_node).unwrap();
+    assert!(!result.is_error, "{:?}", result.content);
+    let text = &result.content[0].text;
+    assert!(text.contains("pub fn beta() {}"), "{text}");
+}
 
 #[test]
 fn zit_outside_layered_sparse_not_outside() {
