@@ -55,6 +55,7 @@ pub(super) fn finish_graph_file(
     if let Some(error) = stopped() {
         return Err(error);
     }
+    fill_graph_search(shared, &store);
     let fields = graph_identity_fields_of(&target.key(), outside_inputs_digest);
     let identity = graph_identity(&fields);
     store
@@ -66,7 +67,6 @@ pub(super) fn finish_graph_file(
             now_ms(),
         )
         .map_err(|e| classify_store_error(&e))?;
-    fill_graph_search(shared, &store);
     if let Some(error) = stopped() {
         return Err(error);
     }
