@@ -3,7 +3,9 @@ use ::shared::test_support::{
     file_source_contract, file_source_unnamed_contract, ContractSubject, FileSourceFixture,
     MemoryFileSource,
 };
-use ::shared::{DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError};
+use ::shared::{
+    DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
+};
 use std::path::{Path, PathBuf};
 
 struct ReversedListing(MemoryFileSource);
@@ -21,6 +23,10 @@ impl FileSource for ReversedListing {
         let mut listing = self.0.list_directory(path)?;
         listing.entries.reverse();
         Ok(listing)
+    }
+
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+        self.0.unnamed_paths(path)
     }
 
     fn is_dir(&self, path: &Path) -> bool {
