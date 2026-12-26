@@ -17,7 +17,7 @@ fn counts_only_files_and_folders_with_or_without_a_held_file() {
             true,
             vec![],
             vec!["gen/pipe.ts".into()],
-            vec![("gen/link.ts".into(), "gen/pipe.ts".into())],
+            vec![("gen/link.ts".into(), "pipe.ts".into())],
             (0, 0),
         ),
         ("file", true, vec![("gen/a.json".into(), vec![])], vec![], vec![], (1, 1)),

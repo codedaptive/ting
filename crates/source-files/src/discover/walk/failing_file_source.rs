@@ -39,4 +39,12 @@ impl FileSource for FailingFileSource {
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
         self.inner.metadata(path)
     }
+
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        self.inner.symlink_metadata(path)
+    }
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        self.inner.read_link(path)
+    }
 }
