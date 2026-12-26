@@ -64,6 +64,7 @@ fn zut_render_lineage_report() {
             ("ready_exit_1", "0"),
             ("builder_line_1", "2026-12-24T10:00:00Z job start index /w/ting-plain-4/levels/1-zone"),
             ("first_call_exit_2", "0"),
+            ("not_read_in_time_level_3", "2"),
             ("status_building_2", "not taken: ready at first call"),
             ("ready_exit_2", "0"),
             ("builder_line_2", ""),
@@ -147,7 +148,7 @@ fn zut_render_lineage_report() {
             vec![
                 "| 2 | lineage-zone | lineage-develop | 2 (shape 2) | exit 75; builder line; \
                  status while building; ready |",
-                "| 3 | lineage-sub-zone | lineage-zone | 3 (shape 3) | exit 0; no builder line; \
+                "| 3 | lineage-sub-zone | lineage-zone | 3 (shape 3); notReadInTime 2 | exit 0; no builder line; \
                  no building status (build done first); ready |",
                 "| exit 75; builder line; status exit 1, want 75; ready |",
             ],
