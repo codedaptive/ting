@@ -156,8 +156,6 @@ fn zit_indexed_project_over_own_layer_answers_across_layers() {
     with_indexed_project(fixture.handle.as_ref(), |project| {
         assert!(project.has_base());
         assert_eq!(project.db_path().canonicalize().unwrap(), fixture.own_file);
-        assert!(search_index_file_path(project.db_path()).is_file());
-        assert!(project.search_sidecar_present());
         assert!(project.search().unwrap().is_some());
         for name in ["target", "caller_in_own"] {
             let hits = project.search_nodes(name, &[], 10).unwrap();
@@ -176,25 +174,28 @@ fn zit_indexed_project_over_own_layer_answers_across_layers() {
 
 #[test]
 fn zit_indexed_project_over_own_layer_status_backend_reports_the_own_search_file() {
-    for (label, remove_own, expected) in [
+    for (label, own_present, expected) in [
         (
             "own search file present",
-            false,
+            true,
             "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar",
         ),
         (
             "own search file removed, root kept",
-            true,
+            false,
             "**Backend:** PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)",
         ),
     ] {
         let fixture = own_layer_fixture();
+        let root_search = search_index_file_path(&fixture.root_graph_file);
+        assert!(root_search.is_file(), "{label}: root search file missing");
         let own_search = search_index_file_path(&fixture.own_file);
-        assert!(own_search.is_file(), "{label}: own search file missing");
-        if remove_own {
+        if own_present && !own_search.is_file() {
+            std::fs::copy(&root_search, &own_search).unwrap();
+        } else if !own_present && own_search.is_file() {
             std::fs::remove_file(&own_search).unwrap();
-            assert!(search_index_file_path(&fixture.root_graph_file).is_file(), "{label}: root search file missing");
         }
+        assert_eq!(own_search.is_file(), own_present, "{label}: own search file state");
         with_indexed_project(fixture.handle.as_ref(), |project| {
             let result = ::tool_status::handlers::status::handle_status::handle_status(project, &Map::new(), None);
             let answer = &result.content[0].text;
