@@ -154,7 +154,7 @@ fn zit_queued_init_answers_already_initialized_when_index_finishes_before_start(
 
 #[test]
 fn zit_ensure_refuses_a_foreign_file_without_changing_the_index_folder() {
-    let cases = [("junk", b"hello".to_vec())];
+    let cases = [("junk", b"hello".to_vec()), ("key-refused", vec![b'x'; 4096])];
     let mut failed = Vec::new();
     for (name, bytes) in cases {
         let result = std::panic::catch_unwind(|| {
@@ -195,7 +195,7 @@ fn zit_ensure_refuses_a_foreign_file_without_changing_the_index_folder() {
 
 #[test]
 fn zit_a_queued_cold_build_refuses_a_foreign_file_that_appears_while_it_waits() {
-    let cases = [("junk", b"hello".to_vec())];
+    let cases = [("junk", b"hello".to_vec()), ("key-refused", vec![b'x'; 4096])];
     let mut failed = Vec::new();
     for (name, bytes) in cases {
         let result = std::panic::catch_unwind(|| {
