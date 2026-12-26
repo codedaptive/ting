@@ -1,5 +1,5 @@
 // codechi:test zit
-use store::registry::{BranchNewest, BranchTip, OwnLayerKey, PreparingGraph, Publication, PublishOutcome, Registry, RegistryStore, StoreState};
+use store::registry::{BranchNewest, BranchTip, JobTarget, OwnLayerKey, PreparingGraph, Publication, PublishOutcome, Registry, RegistryStore, StoreState};
 use store::StoreError;
 use crate::temp_dir::TempDir;
 
@@ -71,6 +71,77 @@ fn zit_drop_unpublished_graph_removes_only_the_losing_row() {
         assert_eq!(published.branches, ["main", "next"], "{case}: winner branches");
         assert_eq!(after.branches, [BranchNewest { repository: "repo".into(), branch: "main".into(), parent: None, scope_digest: "scope".into(), identity: "identity".into() }], "{case}: newest pointer");
         assert_eq!(std::fs::read(&file).unwrap(), b"winner graph", "{case}: winner file");
+    }
+}
+
+#[test]
+fn zit_discard_unpublished_graph_removes_its_preparing_files_and_row() {
+    for case in ["publishing loser", "preparing", "published", "unknown", "held by job"] {
+        let dir = TempDir::new("discard-unpublished-graph");
+        let state = dir.join("state");
+        let registry = Registry::open_rebuilding(&state, 100).unwrap();
+        let winner = registry.prepare_graph(&graph()).unwrap().0;
+        registry.add_graph_branch(winner, "next").unwrap();
+        registry.set_graph_state(winner, StoreState::Publishing, Some("identity")).unwrap();
+        let named = store::location::graph_file_path(&state, "identity");
+        std::fs::create_dir_all(named.parent().unwrap()).unwrap();
+        let named_files = [named.clone(), named.with_extension("search.db"), named.with_extension("search-delta.db")];
+        for path in &named_files { std::fs::write(path, b"winner file").unwrap(); }
+        assert_eq!(registry.publish(&Publication::Graph { graph_id: winner, branch_tips: vec![BranchTip { branch: "main".into(), commit: "commit".into() }] }).unwrap(), PublishOutcome::Published, "{case}");
+        let loser = registry.prepare_graph(&graph()).unwrap().0;
+        registry.add_graph_branch(loser, "next").unwrap();
+        if case != "preparing" { registry.set_graph_state(loser, StoreState::Publishing, Some("identity")).unwrap(); }
+        let preparing = store::location::preparing_graph_file_path(&state, loser);
+        std::fs::create_dir_all(preparing.parent().unwrap()).unwrap();
+        let mut wal = preparing.as_os_str().to_os_string();
+        wal.push("-wal");
+        let mut shm = preparing.as_os_str().to_os_string();
+        shm.push("-shm");
+        let files = [preparing.clone(), wal.into(), shm.into(), preparing.with_extension("search.db"), preparing.with_extension("search-delta.db")];
+        for path in &files { std::fs::write(path, b"preparing file").unwrap(); }
+        let mut other_files = Vec::new();
+        for id in [winner, 999] {
+            let path = store::location::preparing_graph_file_path(&state, id);
+            let mut wal = path.as_os_str().to_os_string();
+            wal.push("-wal");
+            let mut shm = path.as_os_str().to_os_string();
+            shm.push("-shm");
+            other_files.extend([path.clone(), wal.into(), shm.into(), path.with_extension("search.db"), path.with_extension("search-delta.db")]);
+        }
+        for path in &other_files { std::fs::write(path, b"other file").unwrap(); }
+        let target = match case { "published" => winner, "unknown" => 999, _ => loser };
+        if case == "held by job" {
+            let job_id = registry.queue_job(&JobTarget::Branch { repository: "repo".into(), branch: "main".into(), commit: "commit".into() }, &["identity".into()]).unwrap();
+            let before = registry.read().unwrap();
+            assert!(matches!(registry.discard_unpublished_graph(target), Err(StoreError::HeldByJob { graph_id, job_id: held_job }) if graph_id == loser && held_job == job_id), "{case}");
+            assert_eq!(registry.read().unwrap(), before, "{case}: registry unchanged");
+            for path in &files { assert_eq!(std::fs::read(path).unwrap(), b"preparing file", "{case}: {}", path.display()); }
+            registry.end_job(job_id).unwrap();
+        }
+        let before = registry.read().unwrap();
+        assert_eq!(before.graphs.iter().find(|g| g.graph_id == loser).unwrap().branches, ["main", "next"], "{case}: loser branches before");
+        let result = registry.discard_unpublished_graph(target);
+        if case == "published" || case == "unknown" {
+            assert!(matches!(result, Err(StoreError::NotInRegistry { .. })), "{case}: {result:?}");
+            assert_eq!(registry.read().unwrap(), before, "{case}: registry unchanged");
+            for path in &files { assert_eq!(std::fs::read(path).unwrap(), b"preparing file", "{case}: {}", path.display()); }
+        } else {
+            assert!(result.is_ok(), "{case}: {result:?}");
+            let after = registry.read().unwrap();
+            assert_eq!(after.graphs, before.graphs.into_iter().filter(|g| g.graph_id != loser).collect::<Vec<_>>(), "{case}: only loser removed");
+            assert_eq!(after.branches, before.branches, "{case}: newest unchanged");
+            let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+            let count: i64 = connection.query_row("SELECT COUNT(*) FROM registry_graph_branches WHERE graph_id = ?1", [loser], |row| row.get(0)).unwrap();
+            assert_eq!(count, 0, "{case}: loser branches removed");
+            for path in &files { assert!(!path.exists(), "{case}: {}", path.display()); }
+        }
+        let after = registry.read().unwrap();
+        let published = after.graphs.iter().find(|g| g.graph_id == winner).unwrap();
+        assert_eq!(published.state, StoreState::Published, "{case}: winner state");
+        assert_eq!(published.branches, ["main", "next"], "{case}: winner branches");
+        assert_eq!(after.branches, [BranchNewest { repository: "repo".into(), branch: "main".into(), parent: None, scope_digest: "scope".into(), identity: "identity".into() }], "{case}: newest pointer");
+        for path in &named_files { assert_eq!(std::fs::read(path).unwrap(), b"winner file", "{case}: {}", path.display()); }
+        for path in &other_files { assert_eq!(std::fs::read(path).unwrap(), b"other file", "{case}: {}", path.display()); }
     }
 }
 
