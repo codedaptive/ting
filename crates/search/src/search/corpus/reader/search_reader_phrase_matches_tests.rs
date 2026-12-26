@@ -2,10 +2,9 @@
 use super::phrase_matches::PhraseMatches;
 use super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::corpus_test_support::padded_legacy_sidecar;
-use crate::search::corpus::search_sidecar_path;
 use crate::search::corpus::SearchWriter;
 
 /// The phrase answers a padded format-1 or format-2 sidecar must give (`padded_legacy_sidecar`): real node ids only.
@@ -28,7 +27,7 @@ fn assert_padded_answers(reader: &mut SearchReader) {
 fn a_padded_format_two_sidecar_matches_real_nodes_only_before_and_after_migration() {
     let dir = TempDir::new("reader-phrase-padded");
     let db = dir.join(DATABASE_FILENAME);
-    padded_legacy_sidecar(&search_sidecar_path(&db), 2);
+    padded_legacy_sidecar(&search_index_file_path(&db), 2);
     assert_padded_answers(&mut SearchReader::open(&db).unwrap().unwrap());
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.begin().unwrap();
