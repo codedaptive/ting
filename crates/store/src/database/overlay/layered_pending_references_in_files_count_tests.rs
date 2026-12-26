@@ -6,20 +6,22 @@ mod integration {
 
     #[test]
     fn zit_layered_pending_references_in_files_count() {
-        let cases: &[(&[&str], usize)] = &[
-            (&["b.ts"], 2),
-            (&["a.ts"], 1),
-            (&["a.ts", "b.ts"], 3),
-            (&["d.ts"], 0),
-            (&["a.ts", "a.ts", "b.ts"], 3),
-            (&[], 0),
+        let cases: &[(&[&str], usize, usize)] = &[
+            (&["b.ts"], 1, 2),
+            (&["a.ts"], 1, 1),
+            (&["a.ts", "b.ts"], 2, 3),
+            (&["d.ts"], 0, 0),
+            (&["a.ts", "a.ts", "b.ts"], 2, 3),
+            (&[], 0, 0),
         ];
-        for &(files, expected) in cases {
+        for &(files, expected_layer, expected_oracle) in cases {
             let f = fixture("layered-pending-files-count");
             let files: Vec<String> = files.iter().map(|file| (*file).into()).collect();
-            assert_eq!(f.layer.pending_references_in_files_count(&files).unwrap(), expected, "layer {files:?}");
-            assert_eq!(f.oracle.pending_references_in_files_count(&files).unwrap(), expected, "oracle {files:?}");
-            assert_eq!(f.layer.into_store().pending_references_in_files_count(&files).unwrap(), expected, "handle {files:?}");
+            let count = f.layer.pending_references_in_files_count(&files).unwrap();
+            assert_eq!(count, expected_layer, "layer {files:?}");
+            assert_eq!(count, f.layer.pending_references_in_files_after(&files, 0, 1000, None).unwrap().len(), "read {files:?}");
+            assert_eq!(f.oracle.pending_references_in_files_count(&files).unwrap(), expected_oracle, "oracle {files:?}");
+            assert_eq!(f.layer.into_store().pending_references_in_files_count(&files).unwrap(), expected_layer, "handle {files:?}");
         }
     }
 
