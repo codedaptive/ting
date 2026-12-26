@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 
 use super::is_unnamed_source_with::is_unnamed_source_with;
 use super::pruned_scope::PrunedScope;
+use super::read_unnamed_twins::read_unnamed_twins;
 use super::scoped::Scoped;
-use super::unnamed_twins::unnamed_twins;
 use crate::discover::{
     build_default_ignore_with, collect_included_files_with, count_unheld_ignored, is_index_folder, optional_rules,
     read_gitignore_patterns, relative_path, tally_skip, ScanConfig, ScanSkipStats, UniquePaths,
@@ -110,8 +110,7 @@ fn walk_unnamed(
     let Some(stats) = state.stats.as_deref_mut().filter(|_| !entries.is_empty()) else {
         return;
     };
-    let raw = files.unnamed_paths(dir).unwrap_or_default();
-    for item in unnamed_twins(state.root, dir, entries, &raw) {
+    for item in read_unnamed_twins(files, state.root, dir, entries) {
         let directory = item.kind == EntryKind::Directory;
         if Scoped::is_ignored(&item.path, directory, active) {
             state.pruned.unnamed.insert(item.key);

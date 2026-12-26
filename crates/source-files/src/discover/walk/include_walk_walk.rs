@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use super::unnamed_twins::unnamed_twins;
+use super::read_unnamed_twins::read_unnamed_twins;
 use crate::discover::is_index_folder;
 use crate::file_access::{canonical_path, followed_kind};
 use ::shared::{DirEntry, EntryKind};
@@ -16,8 +16,7 @@ impl IncludeWalk<'_> {
             return;
         };
         if self.stats.is_some() && !listing.unnamed.is_empty() {
-            let raw = self.files.unnamed_paths(dir).unwrap_or_default();
-            for entry in unnamed_twins(self.root, dir, &listing.unnamed, &raw) {
+            for entry in read_unnamed_twins(self.files, self.root, dir, &listing.unnamed) {
                 self.visit(&entry.path, entry.kind == EntryKind::Directory, Some(&entry));
             }
         }
