@@ -8,7 +8,7 @@ use ::graph::disk::path_within_root;
 use ::graph::graph::reader::GraphReader;
 use ::tool_support::completeness::used_records;
 use ::tool_support::file_symbol_nodes;
-use ::tool_support::folder::{is_outside_folder, outside_folder_text};
+use ::tool_support::folder::{is_outside_index, outside_folder_text};
 use ::tool_support::handlers::node::is_config_language::is_config_language;
 use ::tool_support::handlers::tool_failure;
 use ::tool_support::handlers::OneStateAnswer;
@@ -108,10 +108,6 @@ fn symbol_map_body(head: String, heading: &str, nodes: &[Node], symbols_only: bo
     out.join("\n")
 }
 
-/// The answer (body, tail) when `file_arg` names no one indexed file: with no `files` indexed, to run
-/// `<PROGRAM_NAME> index` (the fork names `codegraph`); with several candidates, up to 25 of them as the body;
-/// otherwise, when the argument less its line suffix lies outside a partial folder (`is_outside_folder`),
-/// `outside_folder_text`, else the fork's no-match sentence.
 fn unmatched(project: &IndexedProject, no_files: bool, lookup: &FileLookup, file_arg: &str) -> (String, String) {
     if no_files {
         return (String::new(), format!("No files indexed. Run `{PROGRAM_NAME} index` first."));
@@ -127,7 +123,7 @@ fn unmatched(project: &IndexedProject, no_files: bool, lookup: &FileLookup, file
     let path = line_suffix(file_arg)
         .and_then(|(suffix, _, _)| file_arg.get(..file_arg.len() - suffix))
         .unwrap_or(file_arg);
-    if is_outside_folder(project.root(), path) {
+    if is_outside_index(project, path) {
         return (String::new(), outside_folder_text(path));
     }
     (

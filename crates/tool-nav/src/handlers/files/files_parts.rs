@@ -3,10 +3,9 @@
 //! (crates/tessera/tests/tools/tool_index_state_all.rs) and crates/tessera/tests/tools/tool_nav_handle_files.rs
 //! prove it.
 
-use ::server_core::projects::ProjectHandle;
 use ::shared::FileRecord;
 use ::shared::PROGRAM_NAME;
-use ::tool_support::folder::{is_outside_folder, outside_folder_text};
+use ::tool_support::folder::{is_outside_index, outside_folder_text};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 
@@ -18,13 +17,6 @@ use super::format_files_tree::format_files_tree;
 use super::glob_matches::glob_matches;
 use super::normalize_path_filter::normalize_path_filter;
 
-/// The fork's `handleFiles` answer, as `handle_files` runs it inside one state: every file record of `project` (by
-/// path), kept when it is the `path` filter's directory or below it (`normalize_path_filter`) and matches the
-/// `pattern` glob (`glob_matches`), laid out in the call's format as the `body`, which may be cut. No file indexed,
-/// and no file left after the filters, are the `tail` with an empty body: the fork's own sentences, except that no
-/// file left under a `path` filter outside a partial folder (`is_outside_folder`) gives `outside_folder_text` for the
-/// path as given. A failed store read is `Failed` (`tool_failure`). The answer has no completeness line of its own, and its used
-/// files are none: a listing shows no file's content, so no listed file's staleness changes what it shows.
 pub(crate) fn files_parts(project: &IndexedProject, args: &FilesArgs) -> OneStateAnswer {
     let all = match project.graph().store().all_files() {
         Ok(all) => all,
@@ -47,7 +39,7 @@ pub(crate) fn files_parts(project: &IndexedProject, args: &FilesArgs) -> OneStat
         .collect();
     if files.is_empty() {
         let tail = match args.path.as_deref() {
-            Some(path) if is_outside_folder(ProjectHandle::root(project), path) => outside_folder_text(path),
+            Some(path) if is_outside_index(project, path) => outside_folder_text(path),
             _ => "No files found matching the criteria.".to_string(),
         };
         return answer(String::new(), tail);

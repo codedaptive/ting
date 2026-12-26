@@ -8,10 +8,9 @@ use crate::grep::format::zero_hit_note;
 use crate::grep::grep_index;
 use crate::grep::result::GrepResult;
 use super::pattern_refusal::pattern_refusal;
-use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
 use ::tool_support::completeness::used_records;
-use ::tool_support::folder::{is_outside_folder, outside_folder_text};
+use ::tool_support::folder::{is_outside_index, outside_folder_text};
 use ::tool_support::handlers::error_result;
 use ::tool_support::handlers::focus::focus_prefixes_of_call;
 use ::tool_support::handlers::focus::nothing_in_focus_text;
@@ -26,15 +25,6 @@ enum Found {
     Note(String),
 }
 
-/// Port of grep-mcp.ts `handleGrepTool`'s answer for `pattern`, as `handle_grep` runs it: the grouped hits are the
-/// `body` and their files are the used files (`used_records`). As text the body may be cut; when `json` is true it is
-/// the hits object (`grep_result_json`), even with no hit, which is never cut and gains `indexState` and `staleFiles`.
-/// No hit in a text answer is the `tail` with an empty body: the focus fallback (`nothing_in_focus_text`) when hits
-/// exist only outside the focus, else `zero_hit_note`. An `in` prefix with nothing indexed under it is a `tail` too: `outside_folder_text`
-/// when it lies outside a partial folder (`is_outside_folder`), else how to pass a prefix; with `json` that `tail` is
-/// answered as the object `message` (`one_state_json`). `handle_grep` checks the pattern before the read; a pattern
-/// the search's regex compile still refuses is `Failed` with `pattern_refusal`'s success-shaped text, which names no
-/// state. A failed search is `Failed` (`error_result`). The answer has no completeness line of its own.
 pub(crate) fn grep_parts(project: &IndexedProject, args: &Map<String, Value>, pattern: &str) -> OneStateAnswer {
     let answer = |body: String, tail: String, used| OneStateAnswer::Answer { body, tail, completeness: None, used };
     match search(project, args, pattern) {
@@ -51,7 +41,7 @@ pub(crate) fn grep_parts(project: &IndexedProject, args: &Map<String, Value>, pa
         Err(GrepError::Pattern(message)) => OneStateAnswer::Failed(ToolResult::text(pattern_refusal(pattern, &message))),
         Err(GrepError::Scope(message)) => {
             let tail = match args.get("in").and_then(Value::as_str) {
-                Some(scope) if is_outside_folder(ProjectHandle::root(project), scope) => outside_folder_text(scope),
+                Some(scope) if is_outside_index(project, scope) => outside_folder_text(scope),
                 _ => format!("{message}. Pass a repo-relative path prefix that holds indexed files, or omit `in`."),
             };
             answer(String::new(), tail, Vec::new())
