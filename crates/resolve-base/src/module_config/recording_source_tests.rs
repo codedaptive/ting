@@ -53,17 +53,26 @@ fn zut_recording_source_records_files_read() {
         root: PathBuf::from("/p/root"),
         read: Arc::clone(&read),
     };
-    let names: Vec<String> = source
-        .list_directory(Path::new("/p/root/dir"))
-        .expect("dir lists")
-        .entries
-        .into_iter()
-        .map(|entry| entry.name)
-        .collect();
-    assert_eq!(names, ["b.rs", "sub"]);
     source
-        .unnamed_paths(Path::new("/p/root"))
+        .list_directory(Path::new("/p/root/dir"))
+        .expect("dir lists");
+    assert!(read.lock().unwrap().is_empty());
+    let unnamed = MemoryFileSource::from_fixture(
+        Path::new("/p"),
+        &FileSourceFixture::unnamed_contract(),
+        None,
+        false,
+    );
+    let read = Arc::new(Mutex::new(BTreeSet::new()));
+    let source = RecordingSource {
+        inner: &unnamed,
+        root: PathBuf::from("/p"),
+        read: Arc::clone(&read),
+    };
+    let entries = source
+        .unnamed_paths(Path::new("/p"))
         .expect("unnamed paths list");
+    assert!(!entries.is_empty());
     assert!(read.lock().unwrap().is_empty());
 }
 
