@@ -1,12 +1,13 @@
 // codechi:test zit
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use ::builder::{BuilderRequest, BuilderService, BuilderServiceOptions, BuilderTimings, BuilderToServer, SystemClock, UnboundedReservations};
 use ::host_lock::fault_log::{Fault, FaultLog};
+use ::server_core::projects::ProjectHandle;
 use ::shared::test_support::TempDir;
 use ::store::location::search_index_file_path;
 use ::store::registry::{Registry, StoreState};
@@ -14,7 +15,7 @@ use ::tool_support::project::open_indexed_project_over_own_layer::open_indexed_p
 use ::tool_support::project::with_indexed_project::with_indexed_project;
 use ::watch_sync::WatchSyncOptions;
 use ::watcher::{WatchOptions, WatchProbe};
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 use crate::blast_repo::BlastRepo;
 
@@ -102,8 +103,16 @@ impl Drop for Service {
     }
 }
 
-#[test]
-fn zit_indexed_project_over_own_layer_answers_across_layers() {
+struct OwnLayerFixture {
+    handle: Arc<dyn ProjectHandle>,
+    own_file: PathBuf,
+    root_graph_file: PathBuf,
+    _service: Service,
+    _tree: TempDir,
+    _repo: BlastRepo,
+}
+
+fn own_layer_fixture() -> OwnLayerFixture {
     let repo = BlastRepo::new("indexed-project-own-layer");
     repo.write("src/lib.rs", "pub fn target() {}\n");
     repo.git(&["config", "ccvcslib.trunk", "main"]);
@@ -131,9 +140,23 @@ fn zit_indexed_project_over_own_layer_answers_across_layers() {
     let handle = open_indexed_project_over_own_layer(
         &child, opened.view, opened.root_graph, &opened.root_graph_file,
     ).unwrap();
-    with_indexed_project(handle.as_ref(), |project| {
+    OwnLayerFixture {
+        handle,
+        own_file,
+        root_graph_file: opened.root_graph_file,
+        _service: service,
+        _tree: tree,
+        _repo: repo,
+    }
+}
+
+#[test]
+fn zit_indexed_project_over_own_layer_answers_across_layers() {
+    let fixture = own_layer_fixture();
+    with_indexed_project(fixture.handle.as_ref(), |project| {
         assert!(project.has_base());
-        assert_eq!(project.db_path().canonicalize().unwrap(), own_file);
+        assert_eq!(project.db_path().canonicalize().unwrap(), fixture.own_file);
+        assert!(search_index_file_path(project.db_path()).is_file());
         assert!(project.search_sidecar_present());
         assert!(project.search().unwrap().is_some());
         for name in ["target", "caller_in_own"] {
@@ -149,4 +172,35 @@ fn zit_indexed_project_over_own_layer_answers_across_layers() {
         let value: Value = serde_json::from_str(answer).unwrap();
         assert!(value["callers"].as_array().unwrap().iter().any(|caller| caller["name"] == "caller_in_own"), "{answer}");
     }).unwrap();
+}
+
+#[test]
+fn zit_indexed_project_over_own_layer_status_backend_reports_the_own_search_file() {
+    for (label, remove_own, expected) in [
+        (
+            "own search file present",
+            false,
+            "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar",
+        ),
+        (
+            "own search file removed, root kept",
+            true,
+            "**Backend:** PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)",
+        ),
+    ] {
+        let fixture = own_layer_fixture();
+        let own_search = search_index_file_path(&fixture.own_file);
+        assert!(own_search.is_file(), "{label}: own search file missing");
+        if remove_own {
+            std::fs::remove_file(&own_search).unwrap();
+            assert!(search_index_file_path(&fixture.root_graph_file).is_file(), "{label}: root search file missing");
+        }
+        with_indexed_project(fixture.handle.as_ref(), |project| {
+            let result = ::tool_status::handlers::status::handle_status::handle_status(project, &Map::new(), None);
+            let answer = &result.content[0].text;
+            assert!(!result.is_error, "{label}: {answer}");
+            let backend = answer.lines().find(|line| line.starts_with("**Backend:**"));
+            assert_eq!(backend, Some(expected), "{label}: {answer}");
+        }).unwrap();
+    }
 }
