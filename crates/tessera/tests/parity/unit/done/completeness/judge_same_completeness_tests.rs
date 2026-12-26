@@ -1,8 +1,8 @@
-// codechi:test zit
+// codechi:test zut
 use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_same_completeness, read_done_answer, DoneAnswer};
 
-const CLI_TEXT_OWNER: &str = "server crates/cli-nav/src/nav_commands/graph/state_member_lines.rs:38";
+const CLI_TEXT_OWNER: &str = "tools crates/tool-support/src/completeness/state_end_lines.rs:23";
 const CLI_JSON_OWNER: &str = "server crates/cli-nav/src/nav_commands/graph/state_members.rs:17";
 
 fn answer(route: &str, id: &str, body: &str) -> DoneAnswer {

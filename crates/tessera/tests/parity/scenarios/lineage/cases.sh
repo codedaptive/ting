@@ -1,19 +1,25 @@
 ask() {
   stage="$1/$2"
+  fact "$facts" "edited $stage" "$5"
   tool sync "$expected" >/dev/null || broke 'expected sync'
-  queries "$3" "$4" "$5"
+  queries "$deep" "$expected" "$3" "$4" "$5"
   stage=$stage-fresh
   tool call "$deep" status "{\"projectPath\":\"$deep\",\"fresh\":true}" >/dev/null || broke 'fresh status'
-  queries "$3" "$4" "$5"
+  queries "$deep" "$expected" "$3" "$4" "$5"
 }
 
 queries() {
   for side in ting expected; do
-    dir=$deep; [ "$side" = ting ] || dir=$expected
-    probe "$out/$stage/query.$side.txt" cli "$dir" query "$1" -j
+    dir=$1; [ "$side" = ting ] || dir=$2
+    probe "$out/$stage/query.$side.txt" cli "$dir" query "$3" -j
     probe "$out/$stage/callers-root.$side.txt" cli "$dir" callers parityLineage0 -j
-    probe "$out/$stage/callers-callee.$side.txt" cli "$dir" callers "$2" -j
-    probe "$out/$stage/explore.$side.txt" cli "$dir" explore "$3"
+    probe "$out/$stage/callers-callee.$side.txt" cli "$dir" callers "$4" -j
+    probe "$out/$stage/explore.$side.txt" cli "$dir" explore "$5"
+    probe "$out/$stage/node.$side.txt" cli "$dir" node "$3"
+    probe "$out/$stage/callees.$side.txt" cli "$dir" callees "$3" -j
+    probe "$out/$stage/impact.$side.txt" cli "$dir" impact "$4" -j
+    probe "$out/$stage/files.$side.txt" cli "$dir" files -j
+    probe "$out/$stage/status.$side.txt" cli "$dir" status -j
   done
 }
 
@@ -23,6 +29,7 @@ edit() {
     echo 'func parityLineageEdit() -> Int { parityLineage1() }' >>"$dir/$file" || broke 'append'
   done
   ask edit edited parityLineageEdit parityLineage1 "$file"
+  storage_step edit
   for dir in "$deep" "$expected"; do git -C "$dir" checkout -- "$file" || broke 'revert'; done
   ask edit reverted parityLineageEdit parityLineage1 "$file"
 }
@@ -49,10 +56,12 @@ missed_watch() {
 
 sparse_set() {
   stage=sparse-set
-  for dir in "$deep" "$expected"; do git -C "$dir" sparse-checkout add "$wide" || broke 'widen'; done
+  set -- "$deep"
+  if cone_expected; then set -- "$@" "$expected"; fi
+  for dir do git -C "$dir" sparse-checkout add "$wide" || broke 'widen'; done
   git -C "$deep" ls-files -- "$wide" >"$PARITY_HOME/tracked" || broke 'ls-files'
   while IFS= read -r file; do
-    case "$file" in *.rs|*.swift) ;; *) continue ;; esac
+    case "$file" in "$narrow"/*) continue ;; *.rs|*.swift) ;; *) continue ;; esac
     sym=$(awk 'match($0, /(func|fn) [A-Za-z_][A-Za-z0-9_]*/) {
       s=substr($0,RSTART,RLENGTH); sub(/^(func|fn) /,"",s); print s; exit
     }' "$deep/$file")
@@ -70,4 +79,56 @@ commit_head() {
     commit "$dir" commit || broke 'commit'
   done
   ask commit-head committed parityLineageCommit "parityLineage$last" "$file"
+}
+
+commit_without_checkout() {
+  blob=$(echo "$outside_content" | git -C "$1" hash-object -w --stdin) &&
+    git -C "$1" update-index --add --cacheinfo "100644,$blob,$file" &&
+    git -C "$1" update-index --skip-worktree "$file" &&
+    commit "$1" 'outside cone' || broke 'commit outside the cone'
+  [ ! -e "$1/$file" ] || broke 'outside file checked out'
+}
+
+outside_cone() {
+  stage=outside-cone; file=parity-outside/Outside.swift
+  outside_content='func parityLineageOutside() -> Int { parityLineage0() }'
+  commit_without_checkout "$deep"
+  if cone_expected; then
+    commit_without_checkout "$expected"
+  else
+    mkdir -p "$expected/${file%/*}" && echo "$outside_content" >"$expected/$file" &&
+      git -C "$expected" add "$file" && commit "$expected" 'outside cone' || broke 'commit outside the cone'
+  fi
+  outside_tree=$(git -C "$deep" ls-tree HEAD -- "$file") && [ -n "$outside_tree" ] || broke 'outside file not committed'
+  fact "$facts" outside_cone_file "$file"
+  fact "$facts" outside_cone_tree "$outside_tree"
+  ask outside-cone committed parityLineageOutside parityLineage0 "$file"
+}
+
+parent_moves() {
+  stage=parent-moves; moved_dir="$out/parent-moves"; moved_file=parity-lineage/ParentMoves.swift
+  mkdir -p "$moved_dir" || broke 'parent-moves folder'
+  capture "$moved_dir/pins-before.txt" tool cli "$1" status -j || broke 'status before'
+  moved_log="$PARITY_STATE/builder.log"; moved_from=0
+  [ ! -f "$moved_log" ] || moved_from=$(wc -l <"$moved_log" | tr -d ' ')
+  echo 'func parityLineageParentMoved() -> Int { 0 }' >"$2/$moved_file" &&
+    git -C "$2" add "$moved_file" && commit "$2" 'parent moves' || broke 'commit'
+  moved_commit=$(git -C "$2" rev-parse HEAD) || broke 'read commit'
+  fact "$facts" parent_moves_child "$1"; fact "$facts" parent_moves_parent "$2"
+  fact "$facts" parent_moves_branch "$3"; fact "$facts" parent_moves_commit "$moved_commit"
+  fact "$facts" parent_moves_symbol parityLineageParentMoved
+  capture "$moved_dir/answer-first.txt" tool cli "$1" query parityLineageParentMoved -j
+  wait_until "${PARITY_LINEAGE_MOVE_S:-120}" moved_graph_job "$moved_from" ||
+    fact "$facts" parent_moves_wait "no prepare-graph job end after ${PARITY_LINEAGE_MOVE_S:-120} seconds"
+  capture "$moved_dir/pins-after.txt" tool cli "$1" status -j || broke 'status after'
+  capture "$moved_dir/answer.txt" tool cli "$1" query parityLineageParentMoved -j
+  if [ -f "$moved_log" ]; then
+    tail -n "+$((moved_from + 1))" "$moved_log" >"$moved_dir/builder.log"
+  else
+    : >"$moved_dir/builder.log"
+  fi || broke 'copy builder.log'
+}
+
+moved_graph_job() {
+  [ -f "$moved_log" ] && tail -n "+$(( $1 + 1 ))" "$moved_log" | grep -q ' job end prepare-graph '
 }

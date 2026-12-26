@@ -13,23 +13,37 @@ pub fn read_lineage_run(dir: &Path) -> Result<LineageRun, String> {
         .collect();
     let mut pairs = BTreeMap::new();
     let mut guidance = Vec::new();
+    let mut ninth = Vec::new();
+    let mut parent_moves = Vec::new();
     for case in entries(dir)?.into_iter().filter(|path| path.is_dir()) {
-        if case.ends_with("guidance") {
-            for path in entries(&case)? {
-                if let Some(command) = file_name(&path).strip_suffix(".txt") {
-                    guidance.push((command.to_owned(), read(&path)?));
+        match file_name(&case).as_str() {
+            "guidance" => guidance.extend(read_files(&case, ".txt")?),
+            "ninth" => ninth.extend(read_files(&case, "")?),
+            "parent-moves" => parent_moves.extend(read_files(&case, "")?),
+            "depth" => {}
+            case_name => {
+                for step in entries(&case)?.into_iter().filter(|path| path.is_dir()) {
+                    let prefix = format!("{name}/{case_name}/{}", file_name(&step));
+                    read_pairs(&step, &prefix, &mut pairs)?;
                 }
             }
-            continue;
-        }
-        for step in entries(&case)?.into_iter().filter(|path| path.is_dir()) {
-            let prefix = format!("{name}/{}/{}", file_name(&case), file_name(&step));
-            read_pairs(&step, &prefix, &mut pairs)?;
         }
     }
     guidance.sort();
+    ninth.sort();
+    parent_moves.sort();
     let steps = pairs.into_iter().map(|(id, (ting, expected))| (id, ting, expected)).collect();
-    Ok(LineageRun { name, facts, steps, guidance })
+    Ok(LineageRun { name, facts, steps, guidance, ninth, parent_moves })
+}
+
+fn read_files(dir: &Path, suffix: &str) -> Result<Vec<(String, String)>, String> {
+    let mut files = Vec::new();
+    for path in entries(dir)? {
+        if let Some(key) = file_name(&path).strip_suffix(suffix) {
+            files.push((key.to_owned(), read(&path)?));
+        }
+    }
+    Ok(files)
 }
 
 fn read_pairs(dir: &Path, prefix: &str, pairs: &mut BTreeMap<String, (String, String)>) -> Result<(), String> {

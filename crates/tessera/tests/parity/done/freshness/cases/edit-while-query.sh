@@ -18,14 +18,14 @@ SIDE=tessera
 . "$PARITY_DIR/done/freshness/cases/case_lib.sh"
 case_start "$1" "$2" edit-while-query repo
 file=apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift
-fact file "$file"; fact fn parityEditProbe; fact callee removeState; fact marker parity-edit-marker
+fact "$facts" file "$file"; fact "$facts" fn parityEditProbe; fact "$facts" callee removeState; fact "$facts" marker parity-edit-marker
 capture "$1/index.txt" tool index "$repo" || { echo "edit-while-query: index failed: $1/index.txt" >&2; exit 1; }
 
 capture "$out/during-explore.txt" tool query "$repo" explore "parityEditProbe removeState" --max-files 1 &
 capture "$out/during-node.txt" tool query "$repo" node parityEditProbe &
 printf '\nfunc parityEditProbe(home: URL) -> String {\n    CodexMemoryStore.removeState(sessionID: "parity", homeDirectory: home)\n    return "parity-edit-marker"\n}\n' \
   >>"$repo/$file"
-if [ -e "$out/during-explore.txt" ] || [ -e "$out/during-node.txt" ]; then fact edited-first no; else fact edited-first yes; fi
+if [ -e "$out/during-explore.txt" ] || [ -e "$out/during-node.txt" ]; then fact "$facts" edited-first no; else fact "$facts" edited-first yes; fi
 # Both answers are background jobs of this shell, so wait returns once each has written its file.
 wait
 

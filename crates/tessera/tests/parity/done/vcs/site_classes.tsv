@@ -16,9 +16,9 @@
 crates/resolve-base/src/cargo_manifest/expand_rust_members.rs	"node_modules", ".git", "dist"	name-filter	SKIP_DIRS, the Cargo member glob walk's skip list, holds ".git"
 crates/resolve-base/src/workspace_packages/collect_path_deps.rs	".git",	name-filter	SKIP_DIRS, the path-dependency walk's skip list, holds ".git"
 crates/source-files/src/discover/git/find_nested_git_repos.rs	name == ".git"	name-filter	the nested-repository walk does not descend into a folder called .git
-crates/source-files/src/discover/walk/collect_included_files.rs	name == ".git"	name-filter	the file walk skips an entry called .git
 crates/source-files/src/discover/walk/count_unheld_ignored.rs	name == ".git"	name-filter	the ignored-file count skips an entry called .git
 crates/source-files/src/discover/walk/has_git_or_index_part.rs	part == ".git"	name-filter	a listed path with a part called .git lies in .git, which discovery never enters
+crates/source-files/src/discover/walk/include_walk_walk.rs	name == ".git"	name-filter	the file walk skips an entry called .git
 crates/source-files/src/discover/walk/scan_directory_walk.rs	name == ".git"	name-filter	the directory scan skips an entry called .git
 crates/store/src/location/find_indexed_subproject_roots_in.rs	"node_modules", ".git", ".svn"	name-filter	SUBPROJECT_SCAN_SKIP, the subproject walk's skip list, holds ".git"
 crates/watcher/src/watcher/is_always_ignored.rs	part == ".git"	name-filter	an event path with a segment called .git is ignored

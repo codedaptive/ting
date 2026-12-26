@@ -1,30 +1,81 @@
 use crate::done::{RuleOutcome, RuleVerdict};
 
-use super::{judge_guidance, judge_step, LineageRun, SYNC_OWNER};
+use super::{
+    compare_level, judge_broke, judge_depth, judge_first_call, judge_guidance, judge_ninth, judge_parent_link,
+    judge_parent_moves, judge_step, step_stage, LineageRun, StepFacts, LEVEL_QUERIES, SYNC_OWNER,
+};
 
-pub fn judge_lineage_run(run: &LineageRun, table: &str) -> Vec<RuleVerdict> {
-    let fail = |why: &str| RuleVerdict {
-        rule: 11,
-        answer: format!("{}/run", run.name),
-        line: None,
-        outcome: RuleOutcome::Fail(why.into()),
-        owner: SYNC_OWNER.into(),
-    };
-    let fact = |key: &str| run.facts.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str()).unwrap_or_default();
-    let mut verdicts: Vec<_> = run.facts.iter().filter(|(k, _)| k == "broke").map(|(_, why)| fail(why)).collect();
-    if !run.guidance.is_empty() || fact("levels").parse::<usize>().is_ok_and(|n| n > 8) {
-        verdicts.extend(judge_guidance(&run.name, &run.guidance, fact("ting_version"), table));
+const LEVEL_OWNER: &str = "parity crates/tessera/tests/parity/scenarios/lineage/level_compare.sh";
+
+pub fn judge_lineage_run(run: &LineageRun) -> Vec<RuleVerdict> {
+    let fail = |why: &str| failed(format!("{}/run", run.name), why.into(), SYNC_OWNER);
+    let over_ceiling = run.fact("shape_levels").parse::<usize>().is_ok_and(|n| n > 8);
+    let mut verdicts = judge_broke(run);
+    let broke = !verdicts.is_empty();
+    if !broke && run.fact("seconds_total").is_empty() {
+        verdicts.push(fail("missing seconds_total"));
+    }
+    if !run.guidance.is_empty() || (over_ceiling && !broke) {
+        let branches: Vec<&str> = run.fact("branches").split_whitespace().collect();
+        if branches.is_empty() {
+            verdicts.push(fail("missing branches"));
+        }
+        verdicts.extend(judge_guidance(&run.name, &run.guidance, &branches));
     } else if run.steps.is_empty() {
-        if verdicts.is_empty() {
+        if !broke {
             verdicts.push(fail("no answers"));
         }
-    } else if let Some(key) = ["ting_root", "expected_root"].into_iter().find(|key| fact(key).is_empty()) {
+    } else if let Some(key) =
+        ["ting_root", "expected_root", "watch", "levels"].into_iter().find(|key| run.fact(key).is_empty())
+    {
         verdicts.push(fail(&format!("missing {key}")));
     } else {
-        let (ting_root, expected_root) = (fact("ting_root"), fact("expected_root"));
-        for (answer, ting, expected) in &run.steps {
-            verdicts.push(judge_step(answer, ting, expected, ting_root, expected_root));
+        verdicts.extend(judge_levels(run));
+    }
+    verdicts.extend(judge_depth(run));
+    verdicts.extend(judge_parent_link(run));
+    verdicts.extend(judge_ninth(run));
+    verdicts.extend(judge_first_call(run));
+    verdicts.extend(judge_parent_moves(run));
+    verdicts
+}
+
+fn judge_levels(run: &LineageRun) -> Vec<RuleVerdict> {
+    let levels: usize = run.fact("levels").parse().unwrap_or(0);
+    let mut verdicts: Vec<RuleVerdict> = run.steps.iter().map(|step| judge_level_step(run, step, levels)).collect();
+    for n in 1..levels {
+        for query in LEVEL_QUERIES {
+            let answer = format!("{}/level-{n}/head-fresh/{query}", run.name);
+            if !run.steps.iter().any(|(id, _, _)| *id == answer) {
+                verdicts.push(failed(answer, "no answer".into(), LEVEL_OWNER));
+            }
         }
     }
     verdicts
+}
+
+fn judge_level_step(
+    run: &LineageRun,
+    (answer, ting, expected): &(String, String, String),
+    levels: usize,
+) -> RuleVerdict {
+    let level = compare_level(answer);
+    let suffix = level.map_or(String::new(), |n| format!("_level_{n}"));
+    let [ting_root, expected_root] = ["ting_root", "expected_root"].map(|key| format!("{key}{suffix}"));
+    if let Some(key) = [&ting_root, &expected_root].into_iter().find(|key| run.fact(key).is_empty()) {
+        return failed(answer.clone(), format!("missing {key}"), LEVEL_OWNER);
+    }
+    let edited = step_stage(answer).map(|(stage, _)| format!("edited {stage}"));
+    let facts = StepFacts {
+        ting_root: run.fact(&ting_root),
+        expected_root: run.fact(&expected_root),
+        watch: run.fact("watch"),
+        levels: level.unwrap_or(levels),
+        edited_file: edited.as_deref().map_or("", |key| run.fact(key)),
+    };
+    judge_step(answer, ting, expected, &facts)
+}
+
+fn failed(answer: String, why: String, owner: &str) -> RuleVerdict {
+    RuleVerdict { rule: 11, answer, line: None, outcome: RuleOutcome::Fail(why), owner: owner.into() }
 }

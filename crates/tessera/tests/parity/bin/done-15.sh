@@ -15,8 +15,6 @@
 #   done/freshness/queries.sh: the clone indexed once and left alone, then every row of queries.tsv asked as
 #     bin/run-harness.sh asks it, the JSON form of each CLI command queries.tsv asks only in text, the CLI's grep with
 #     hits and with none, and callers of a missing symbol (guidance), text and JSON;
-#   done/freshness/cases/edit-while-query.sh, branch-switch.sh, copied-in.sh, cut-short.sh: the four cases (each
-#     script's header says what it does).
 # Then harness_done_15, once, through bin/rust-step.sh (`ccjin run --live tessera-parity-done-15`, a receipt under
 # validation/jin/): one line per rule verdict,
 # `rule <n> <answer>: PASS|FAIL: <why>|NOT RUN: <why> ([line <l>; ]<zone> <file>:<line>)`, then
@@ -69,7 +67,7 @@ mkdir -p "$answers" "$(dirname "$out")" || exit 1
 step_rc=0
 echo "done-15: queries, run folder $run/queries"
 sh "$PARITY_DIR/done/freshness/queries.sh" "$run/queries" "$answers" || step_rc=1
-for c in edit-while-query branch-switch copied-in cut-short; do
+for c in edit-while-query branch-switch cut-short; do
   echo "done-15: case $c, run folder $run/case-$c"
   sh "$PARITY_DIR/done/freshness/cases/$c.sh" "$run/case-$c" "$answers" || step_rc=1
 done

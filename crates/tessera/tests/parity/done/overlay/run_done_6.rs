@@ -1,36 +1,23 @@
-//! Done 6's Rust step (the overlay index): bin/done-6.sh runs it once as
-//! `ccjin run --live tessera-parity-done-6` (jin.toml) on the evidence its drive gathered.
-//!
-//! Ignored so the plain test run never needs a drive's evidence. `PARITY_DONE_6_EVIDENCE` names the evidence folder
-//! (bin/done-6.sh's header lists its files). It judges 6a1 and 6a2 (no copy of the base's index; the overlay bounded
-//! to the changed paths), 6a3 (the base's files rows unchanged from init to just before the landing), 6b1 and 6b2
-//! (the worktree answers, equal to a fresh index's), and 6c1 to 6c3 (the landing's write touched the landed files
-//! only), prints render_assertions("done-6", ..) and writes the same text to `PARITY_DONE_6_VERDICT` when that is
-//! set; its last line, `done-6: judged 8 assertions, <f> failed`, is the line the script takes as proof the step ran.
-//! It panics on an input error before the summary; after writing and printing, it fails when any assertion FAILed.
-
 #[cfg(test)]
 mod entry {
     use std::fs;
     use std::path::{Path, PathBuf};
 
     use crate::done::overlay::{
-        judge_answers, judge_base_untouched, judge_fold, judge_no_copy, judge_overlay_bound, read_file_stamps, read_meta,
-        read_state_listing,
+        judge_answers, judge_base_untouched, judge_fold, judge_no_copy, judge_overlay_bound, read_file_stamps,
+        read_index_state, read_meta, read_state_listing, LayerEntry,
     };
-    use crate::done::{fail_judged, render_assertions};
+    use crate::done::{fail_judged, render_assertions, Assertion};
 
     fn read(ev: &Path, name: &str) -> String {
         let path = ev.join(name);
         fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
     }
 
-    /// The non-blank lines of an evidence file.
     fn lines(ev: &Path, name: &str) -> Vec<String> {
         read(ev, name).lines().filter(|line| !line.trim().is_empty()).map(String::from).collect()
     }
 
-    /// The value after `<key> ` on the line of `name` that starts with it.
     fn keyed(ev: &Path, name: &str, key: &str) -> String {
         let prefix = format!("{key} ");
         lines(ev, name)
@@ -39,7 +26,6 @@ mod entry {
             .unwrap_or_else(|| panic!("{name}: no `{key}` line"))
     }
 
-    /// EV/changed.txt: `<A|M|D>\t<path>` lines.
     fn changed(ev: &Path) -> Vec<(char, String)> {
         lines(ev, "changed.txt")
             .iter()
@@ -50,12 +36,40 @@ mod entry {
             .collect()
     }
 
-    fn bytes(ev: &Path, side: &str) -> u64 {
-        let value = keyed(ev, "pages.txt", side);
-        value.parse().unwrap_or_else(|_| panic!("pages.txt: {side} {value:?} is not a number"))
+    fn number(name: &str, value: &str) -> u64 {
+        value.trim().parse().unwrap_or_else(|_| panic!("{name}: {value:?} is not a number"))
     }
 
-    /// Every answers/worktree/<q>.txt in name order, with answers/fresh/<q>.txt.
+    fn read_layers(ev: &Path) -> Vec<LayerEntry> {
+        read_index_state(&read(ev, "status.json")).unwrap_or_else(|e| {
+            eprintln!("status.json: {e}");
+            Vec::new()
+        })
+    }
+
+    fn own_bound(ev: &Path, changed: &[(char, String)], generation: Option<u64>) -> Assertion {
+        let Some(dir) = generation.map(|g| format!("own/ccting-own-{g}.db")).filter(|dir| ev.join(dir).is_dir()) else {
+            return Assertion {
+                id: "6a2".into(),
+                pass: false,
+                evidence: format!(
+                    "no own generation store in the evidence (generation {})",
+                    generation.map_or_else(|| "none".to_string(), |g| g.to_string())
+                ),
+                owner: "sync".into(),
+                site: "crates/index/src/overlay/build_overlay.rs:35".into(),
+            };
+        };
+        let bytes = format!("{dir}/bytes.txt");
+        judge_overlay_bound(
+            changed,
+            &lines(ev, &format!("{dir}/files.txt")),
+            &lines(ev, &format!("{dir}/tombstones.txt")),
+            number("pages.txt", &keyed(ev, "pages.txt", "base")),
+            number(&bytes, &read(ev, &bytes)),
+        )
+    }
+
     fn answers(ev: &Path) -> Vec<(String, String, String)> {
         let dir = ev.join("answers/worktree");
         let entries = fs::read_dir(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
@@ -85,15 +99,16 @@ mod entry {
         let ev = ev.as_path();
         let listing = |name: &str| read_state_listing(&read(ev, name)).unwrap_or_else(|e| panic!("{name}: {e}"));
         let stamps = |name: &str| read_file_stamps(&read(ev, name)).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let layers = read_layers(ev);
         let mut assertions = vec![
-            judge_no_copy(&listing("base-state.tsv"), &listing("overlay-state.tsv"), read(ev, "overlay-kind.txt").trim()),
-            judge_overlay_bound(
-                &changed(ev),
-                &lines(ev, "overlay-files.txt"),
-                &lines(ev, "overlay-tombstones.txt"),
-                bytes(ev, "base"),
-                bytes(ev, "overlay"),
+            judge_no_copy(
+                &layers,
+                read(ev, "base-commit.txt").trim(),
+                &listing("base-state.tsv"),
+                &listing("own-state.tsv"),
+                &listing("state.tsv"),
             ),
+            own_bound(ev, &changed(ev), layers.first().and_then(|layer| layer.generation)),
             judge_base_untouched(&stamps("stamps-init.txt"), &stamps("stamps-before.txt")),
         ];
         let (worktree_root, fresh_root) = (keyed(ev, "roots.txt", "worktree"), keyed(ev, "roots.txt", "fresh"));

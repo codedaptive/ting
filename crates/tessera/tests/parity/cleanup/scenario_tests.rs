@@ -69,16 +69,6 @@ fn cleanup_builder_queue_removes_its_x_y_and_z_repos_after_success() {
 }
 
 #[test]
-fn cleanup_worktree_copy_removes_its_repo_and_its_worktree_after_success() {
-    let root = TestDir::new("cleanup-wt-ok");
-    let commit = build_sandbox(&root.path, &["worktree-copy"]);
-    let env = scenario_env(&root.path, &commit, "worktree-copy");
-    let (run, dir) = run_scenario(&root.path, "worktree-copy", &env);
-    assert_eq!(run.code, 0, "the scenario failed: {}", run.stderr);
-    assert_removed(&dir, &["repo", "wt"]);
-}
-
-#[test]
 fn cleanup_idle_close_removes_its_repo_after_success() {
     let root = TestDir::new("cleanup-idle-ok");
     let commit = build_sandbox(&root.path, &["idle-close"]);

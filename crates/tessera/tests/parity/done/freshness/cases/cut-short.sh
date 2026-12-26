@@ -16,7 +16,7 @@ SIDE=tessera
 . "$PARITY_DIR/bin/lib.sh"
 . "$PARITY_DIR/done/freshness/cases/case_lib.sh"
 case_start "$1" "$2" cut-short repo
-fact head "$(git -C "$repo" rev-parse HEAD)"
+fact "$facts" head "$(git -C "$repo" rev-parse HEAD)"
 db="$repo/$(tool index-folder)/$(tool db-name)"
 # writing: the database exists and is past 1 MiB, so the build has begun writing rows.
 writing() { [ -f "$db" ] && [ "$(wc -c <"$db")" -gt 1048576 ]; }
@@ -26,14 +26,14 @@ capture "$out/index.txt" tool index "$repo" &
 build=$!
 pids=
 if ! wait_until "${PARITY_READY_TIMEOUT_S:-1200}" writing; then
-  fact killed no; fact why "the index database never passed 1 MiB"
+  fact "$facts" killed no; fact "$facts" why "the index database never passed 1 MiB"
 elif pids=$(run_pids) && [ -n "$pids" ]; then
   # shellcheck disable=SC2086 # one pid per word
   kill -KILL $pids
-  if wait_until 20 none_alive; then fact killed yes; else fact killed no; fact why "a killed pid did not exit"; fi
-  fact pids "$(echo $pids)"
+  if wait_until 20 none_alive; then fact "$facts" killed yes; else fact "$facts" killed no; fact "$facts" why "a killed pid did not exit"; fi
+  fact "$facts" pids "$(echo $pids)"
 else
-  fact killed no; fact why "no process of this run was found writing; the build may have finished first"
+  fact "$facts" killed no; fact "$facts" why "no process of this run was found writing; the build may have finished first"
 fi
 wait "$build"
 

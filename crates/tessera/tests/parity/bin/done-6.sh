@@ -1,7 +1,4 @@
 #!/bin/sh
-# The Done 6 check, the overlay index (done/overlay/): a registered worktree that changed a few files
-# over a base is answered from a small index of those files read over the base's index, nothing is copied, and when
-# the work lands the base index is updated for the landed files only.
 #
 #   crates/tessera/tests/parity/bin/done-6.sh [--drive-only] [--work DIR]
 #
@@ -22,28 +19,13 @@
 #   2. A git worktree DIR/repos/wt on branch work: src/m1.rs rewritten, src/added.rs added, src/m3.rs deleted, all
 #      committed; then src/m5.rs rewritten and left uncommitted. No .gitignore, ccting.json or info/exclude is
 #      touched: a scope-file change widens the landing's fold to a full rescan. EV/changed.txt: `<A|M|D>\t<path>`.
-#   3. `ccting project register <wt> --base <base>` (EV/register.txt): the layer record only, no index yet.
-#   4. One MCP call in wt (`botlink call status`, status_call below, EV/ensure.txt) makes the server build the
-#      overlay; then wait (120 s) until the overlay db reads layer_kind overlay, no build under way and a recorded commit
-#      (EV/overlay-wait.txt says what was read on a timeout).
 #   5. The queries (QUERIES below) in wt, and in DIR/repos/fresh, a one-commit repo of wt's files as they are now
 #      (tracked and untracked, but not wt's .ccting/) with its own full index: EV/answers/<worktree|fresh>/<name>.txt
 #      in lib.sh's capture form; EV/roots.txt.
-#   6. `ccting daemon --stop` (the writer checkpoints), then EV/base-state.tsv and EV/overlay-state.tsv (each file under
-#      the root's .ccting/: `name\tsize\tsha256`), EV/overlay-kind.txt, EV/overlay-files.txt,
-#      EV/overlay-tombstones.txt, EV/pages.txt (`base <bytes>`, `overlay <bytes>`) and EV/stamps-before.txt (the base
-#      db's files rows `path|indexed_at|content_hash`). Kept for tracing a count difference, and not judged:
-#      EV/overlay.db (a copy of the overlay db, when it exists) and EV/base-unresolved.txt, EV/overlay-unresolved.txt
-#      and EV/fresh-unresolved.txt (each db's unresolved_refs, one row per reference).
 #   7. The landing: src/m5.rs committed in wt, then base fast-forwarded to work: EV/landed.txt (the paths the landing
 #      changed) and EV/landed-head.txt.
 #   8. `ccting sync <base>` (EV/sync-base.txt), `ccting checkpoint <base>` (EV/checkpoint-base.txt), the daemon stopped;
 #      EV/stamps-after.txt and EV/base-meta-after.txt (the base db's project_metadata, `key|value`).
-#   9. The copy-in (server spec rule 11, first bullet), for done-9's process trace and not judged here: a detached git
-#      worktree DIR/repos/copy of the landed base, with no registration and no index; one MCP call in it
-#      (`botlink call status`, EV/copy-in-ensure.txt) makes the server copy a sibling worktree's index in; then wait
-#      (120 s) until its .ccting/<db> exists, <db> being the adapter's db-name (EV/copy-in-wait.txt on a timeout),
-#      `query f10 -j` there (EV/copy-in-query.txt), `ccting daemon --stop` (EV/stop-3.txt) and EV/copy-in-state.tsv.
 #  10. Unless --drive-only: the Rust step, harness_done_6, once through bin/rust-step.sh (`ccjin run --live
 #      tessera-parity-done-6`, a receipt under validation/jin/), logged to DIR/step.log; it judges 8 assertions,
 #      writes DIR/VERDICT-done-6.txt and prints `done-6: judged 8 assertions, <f> failed`, which rust-step.sh prints
@@ -114,12 +96,6 @@ trap 'exit 143' TERM
 mkdir "$ev" "$dir/home" "$dir/state" "$dir/repos" "$base" "$base/src" && ccting_config "$dir/home" ||
   fail "cannot make $dir"
 
-# live_meta <db> <key>: one project_metadata value of a db the server has open, read only (empty when the db or the
-# key is absent).
-live_meta() {
-  [ -f "$1" ] || return 0
-  sqlite3 -readonly "$1" "select value from project_metadata where key = '$2'" 2>/dev/null
-}
 # rows <db> <sql>: the query's rows in sqlite3's default form, from a db whose server has stopped (nothing when the db
 # is absent). Opened immutable: a WAL db opened read only needs its -shm file, which the stopped writer removed with
 # its checkpoint, and with no writer left the file as it is on disk is the whole index.
@@ -127,24 +103,17 @@ rows() {
   [ -f "$1" ] || return 0
   sqlite3 "file:$1?immutable=1" "$2"
 }
-# state_listing <root>: each file under <root>/.ccting, `name\tsize\tsha256`, sorted by name.
-state_listing() {
-  [ -d "$1/.ccting" ] || return 0
-  (cd "$1/.ccting" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r _n; do
-    printf '%s\t%s\t%s\n' "$_n" "$(wc -c <"$_n" | tr -d ' ')" "$(shasum -a 256 "$_n" | cut -d ' ' -f 1)"
-  done)
-}
 # db_bytes <db>: page_count * page_size (0 when the db is absent).
 db_bytes() {
   if [ -f "$1" ]; then rows "$1" 'select page_count * page_size from pragma_page_count(), pragma_page_size()'
   else echo 0; fi
 }
-wt_db="$wt/.ccting/$db_name"
 base_db="$base/.ccting/$db_name"
 fresh_db="$fresh/.ccting/$db_name"
-overlay_ready() {
-  [ "$(live_meta "$wt_db" layer_kind)" = overlay ] && [ -z "$(live_meta "$wt_db" overlay_build_under_way)" ] &&
-    [ -n "$(live_meta "$wt_db" indexed_at_commit)" ]
+layer_ready() {
+  in_dir "$wt" ct status -j >"$ev/status.json" 2>/dev/null
+  [ "$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$ev/status.json")" = 2 ] &&
+    node -e 'try{process.exit(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).layerBuild?.state==="built"?0:1)}catch{process.exit(1)}' "$ev/status.json"
 }
 
 # QUERIES: one `<name>|<ccting arguments>` per line, asked in each root.
@@ -174,12 +143,15 @@ while [ "$i" -le 200 ]; do
 done
 g -C "$base" init -q -b main && g -C "$base" add -A && g -C "$base" commit -q -m base || fail "cannot commit the base"
 base_commit=$(git -C "$base" rev-parse HEAD)
+printf '%s\n' "$base_commit" >"$ev/base-commit.txt"
 capture "$ev/init-base.txt" ct init -y "$base" || fail "the base index failed: $ev/init-base.txt"
 ct daemon --stop >"$ev/stop-0.txt" 2>&1
 rows "$base_db" 'select path, indexed_at, content_hash from files order by path' >"$ev/stamps-init.txt"
 
 # 2. The worktree and its changes.
 g -C "$base" worktree add -q -b work "$wt" || fail "cannot add the worktree"
+git -C "$base" config branch.work.ccvcslibParent main || fail "cannot set the worktree's parent"
+git -C "$base" config ccvcslib.trunk main || fail "cannot set the trunk"
 printf 'pub fn f1() -> u32 { 100 }\npub fn g1() -> u32 { f1() + f2() }\npub fn h1() -> u32 { g1() }\n' >"$wt/src/m1.rs"
 printf 'pub fn added() -> u32 { g7() }\n' >"$wt/src/added.rs"
 g -C "$wt" rm -q src/m3.rs && g -C "$wt" add -A && g -C "$wt" commit -q -m work || fail "cannot commit the work"
@@ -187,12 +159,11 @@ printf 'pub fn f5() -> u32 { 55 }\npub fn dirty5() -> u32 { f5() }\n' >"$wt/src/
 { git -C "$wt" diff --no-renames --name-status "$base_commit"
   git -C "$wt" ls-files -o --exclude-standard | sed 's/^/A	/'; } | LC_ALL=C sort -t '	' -k 2 >"$ev/changed.txt"
 
-# 3 and 4. The overlay: registered, then built by the server on the first call that names it.
-capture "$ev/register.txt" ct project register "$wt" --base "$base"
 capture "$ev/ensure.txt" in_dir "$wt" status_call "$wt"
-wait_until 120 overlay_ready || printf 'timeout after 120 s: db %s, layer_kind "%s", overlay_build_under_way "%s", indexed_at_commit "%s"\n' \
-  "$([ -f "$wt_db" ] && echo present || echo absent)" "$(live_meta "$wt_db" layer_kind)" \
-  "$(live_meta "$wt_db" overlay_build_under_way)" "$(live_meta "$wt_db" indexed_at_commit)" >"$ev/overlay-wait.txt"
+wait_until 120 layer_ready || printf 'timeout after 120 s: status -j indexState %s, layerBuild %s\n' \
+  "$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$ev/status.json" 2>/dev/null || echo none)" \
+  "$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).layerBuild?.state??"none")}catch{console.log("none")}' "$ev/status.json")" \
+  >"$ev/layer-wait.txt"
 
 # 5. The answers: the worktree's, and a fresh full index's of the same files.
 ask_all worktree "$wt"
@@ -206,21 +177,25 @@ capture "$ev/init-fresh.txt" ct init -y "$fresh" || fail "the fresh index failed
 ask_all fresh "$fresh"
 printf 'worktree %s\nfresh %s\n' "$wt" "$fresh" >"$ev/roots.txt"
 
-# 6. The state, with the server stopped so each db is checkpointed.
 ct daemon --stop >"$ev/stop-1.txt" 2>&1
-# Kept for tracing, not judged: a failed copy leaves the dumps below and fails no step.
-[ ! -f "$wt_db" ] || cp -p "$wt_db" "$ev/overlay.db"
 unresolved='select file_path, line, col, reference_name, reference_kind, from_node_id, status, candidates
   from unresolved_refs order by file_path, line, col, reference_name'
 rows "$base_db" "$unresolved" >"$ev/base-unresolved.txt"
-rows "$wt_db" "$unresolved" >"$ev/overlay-unresolved.txt"
 rows "$fresh_db" "$unresolved" >"$ev/fresh-unresolved.txt"
-state_listing "$base" >"$ev/base-state.tsv"
-state_listing "$wt" >"$ev/overlay-state.tsv"
-rows "$wt_db" "select value from project_metadata where key = 'layer_kind'" >"$ev/overlay-kind.txt"
-rows "$wt_db" 'select path from files order by path' >"$ev/overlay-files.txt"
-rows "$wt_db" 'select path from path_tombstones order by path' >"$ev/overlay-tombstones.txt"
-printf 'base %s\noverlay %s\n' "$(db_bytes "$base_db")" "$(db_bytes "$wt_db")" >"$ev/pages.txt"
+state_listing "$base/.ccting" >"$ev/base-state.tsv"
+state_listing "$wt/.ccting" >"$ev/own-state.tsv"
+state_listing "$dir/state" >"$ev/state.tsv"
+for own_db in "$wt"/.ccting/ccting-own-*.db; do
+  [ -f "$own_db" ] || continue
+  case "$own_db" in *.search.db) continue ;; esac
+  own="$ev/own/$(basename "$own_db")"
+  mkdir -p "$own" || continue
+  rows "$own_db" 'select path from files order by path' >"$own/files.txt"
+  rows "$own_db" 'select path from path_tombstones order by path' >"$own/tombstones.txt"
+  db_bytes "$own_db" >"$own/bytes.txt"
+  rows "$own_db" "$unresolved" >"$own/unresolved.txt"
+done
+printf 'base %s\n' "$(db_bytes "$base_db")" >"$ev/pages.txt"
 rows "$base_db" 'select path, indexed_at, content_hash from files order by path' >"$ev/stamps-before.txt"
 
 # 7. The landing.
@@ -237,16 +212,6 @@ capture "$ev/checkpoint-base.txt" ct checkpoint "$base"
 ct daemon --stop >"$ev/stop-2.txt" 2>&1
 rows "$base_db" 'select path, indexed_at, content_hash from files order by path' >"$ev/stamps-after.txt"
 rows "$base_db" 'select key, value from project_metadata order by key' >"$ev/base-meta-after.txt"
-
-# 9. The copy-in: a worktree the server has never seen gets a copy of a sibling's index on its first call.
-copy="$dir/repos/copy"
-g -C "$base" worktree add -q --detach "$copy" || fail "cannot add the copy-in worktree"
-capture "$ev/copy-in-ensure.txt" in_dir "$copy" status_call "$copy"
-wait_until 120 test -f "$copy/.ccting/$db_name" ||
-  echo "timeout after 120 s: no $copy/.ccting/$db_name" >"$ev/copy-in-wait.txt"
-capture "$ev/copy-in-query.txt" in_dir "$copy" ct query f10 -j
-ct daemon --stop >"$ev/stop-3.txt" 2>&1
-state_listing "$copy" >"$ev/copy-in-state.tsv"
 echo "done-6: evidence in $ev"
 [ "$drive_only" = 0 ] || exit 0
 

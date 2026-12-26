@@ -61,6 +61,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 . "$PARITY_DIR/bin/lib.sh"
+. "$PARITY_DIR/bin/done_7_routing.sh"
 require_release_bin done-7 || exit $?
 [ -n "$dir" ] || dir="$PARITY_WORK/runs/done-7"
 case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac
@@ -136,8 +137,7 @@ ask() {
     set -- "$@" "$_a"
     _n=$((_n - 1))
   done
-  side "$_aside" "$_aroot" "$_word" "$@" <"$_in" >"$_out.out" 2>"$_out.err"
-  echo "$?" >"$_out.code"
+  run_row "$dir/state" "$dir/tmp/held" "$_out" "$_in" "$_aroot" "$_word" side "$_aside" "$_aroot" "$_word" "$@"
 }
 # fresh_root <id> <side> <word>: a copy of the template for one side of a fresh row, indexed plainly unless the word
 # is init; prints its path.

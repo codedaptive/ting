@@ -29,8 +29,10 @@ capture() {
   return $_rc
 }
 
+fact() { printf '%s\t%s\n' "$2" "$3" >>"$1"; }
+
 clone_pinned() {
-  mkdir "$3" && git clone --quiet --no-checkout "$1" "$3" &&
+  mkdir "$3" && git clone --quiet --no-checkout ${4:+"$4"} "$1" "$3" &&
     git -C "$3" checkout --quiet --detach "$2"
 }
 
@@ -85,4 +87,11 @@ require_release_bin() {
   fi
   echo "$1: a counted run needs a release TESSERA_BIN (make bin-release builds target/release/ccting); ${_rb_bin:-unset}: $_rb_why" >&2
   return 3
+}
+
+state_listing() {
+  [ -d "$1" ] || return 0
+  (cd "$1" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r _n; do
+    printf '%s\t%s\t%s\n' "$_n" "$(wc -c <"$_n" | tr -d ' ')" "$(shasum -a 256 "$_n" | cut -d ' ' -f 1)"
+  done)
 }
