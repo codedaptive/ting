@@ -1,5 +1,4 @@
 // codechi:test rit
-//! Status over a read-only overlay compared with a cold index of the same worktree.
 
 use std::path::Path;
 use std::sync::mpsc;
@@ -7,7 +6,7 @@ use std::time::Duration;
 
 use ::index::overlay::build_overlay;
 use ::index::{index_repo, read_index_build_facts, read_index_status_facts, IndexOptions, IndexState, NoSearchSink};
-use ::repo_state::{count_changes_since_index, ChangesSinceIndexOptions, GitVcs, PendingChangeCounts, Revision};
+use ::repo_state::{count_pending_changes_report, ChangesSinceIndexOptions, GitVcs, PendingChangeCounts, PendingChangeReport, Revision};
 use ::store::{LayeredStore, Store};
 
 use crate::support::{git, temp_tree, write};
@@ -73,9 +72,9 @@ fn zit_overlay_status_equals_a_full_index() {
         assert_eq!(build_facts, read_index_build_facts(&cold).unwrap());
         assert_eq!(build_facts.state, Some(IndexState::Complete));
         let scan = ChangesSinceIndexOptions::default().scan;
-        let changes = count_changes_since_index(&worktree, &reader, &scan).unwrap();
-        assert_eq!(changes, count_changes_since_index(&worktree, &cold, &scan).unwrap());
-        assert_eq!(changes, PendingChangeCounts::default());
+        let changes = count_pending_changes_report(&worktree, &reader, &scan, None).unwrap();
+        assert_eq!(changes, count_pending_changes_report(&worktree, &cold, &scan, None).unwrap());
+        assert_eq!(changes, PendingChangeReport { counts: PendingChangeCounts::default(), sparse_unread: false });
         send.send(()).unwrap();
     });
     receive.recv_timeout(Duration::from_secs(120)).expect("overlay status test failed or hung");

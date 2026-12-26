@@ -1,20 +1,19 @@
 // codechi:test rit
-//! A status probe of a cold-built index after disk changes, through the public read-only surface.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use ::store::Store;
-use ::repo_state::changes_since_index;
-use ::repo_state::count_changes_since_index;
+use ::repo_state::changes_since_index_report;
+use ::repo_state::count_pending_changes_report;
 use ::repo_state::end_freshness_measurements;
 use ::index::index_repo;
 use ::repo_state::set_default_measurement_timeout;
 use ::repo_state::ChangesSinceIndexOptions;
 use ::index::IndexOptions;
 use ::index::NoSearchSink;
-use ::repo_state::PendingChangeCounts;
+use ::repo_state::{PendingChangeCounts, PendingChangeReport};
 
 use crate::support::{git, temp_tree, write};
 
@@ -53,12 +52,12 @@ fn rit_a_reader_counts_disk_changes_without_updating_the_index_and_returns_unkno
     };
     end_freshness_measurements();
     assert_eq!(
-        changes_since_index(&root, &reader, &options).unwrap(),
-        Some(PendingChangeCounts::default())
+        changes_since_index_report(&root, &reader, &options).unwrap(),
+        Some(PendingChangeReport { counts: PendingChangeCounts::default(), sparse_unread: false })
     );
     assert_eq!(
-        count_changes_since_index(&root, &reader, &options.scan).unwrap(),
-        PendingChangeCounts::default()
+        count_pending_changes_report(&root, &reader, &options.scan, None).unwrap(),
+        PendingChangeReport { counts: PendingChangeCounts::default(), sparse_unread: false }
     );
 
     write(
@@ -75,26 +74,18 @@ fn rit_a_reader_counts_disk_changes_without_updating_the_index_and_returns_unkno
     );
     std::fs::remove_file(root.join("gone.rs")).unwrap();
     assert_eq!(
-        changes_since_index(&root, &reader, &options).unwrap(),
-        Some(PendingChangeCounts {
-            added: 1,
-            modified: 1,
-            removed: 1
-        })
+        changes_since_index_report(&root, &reader, &options).unwrap(),
+        Some(PendingChangeReport { counts: PendingChangeCounts { added: 1, modified: 1, removed: 1 }, sparse_unread: false })
     );
     assert_eq!(
-        count_changes_since_index(&root, &reader, &options.scan).unwrap(),
-        PendingChangeCounts {
-            added: 1,
-            modified: 1,
-            removed: 1
-        }
+        count_pending_changes_report(&root, &reader, &options.scan, None).unwrap(),
+        PendingChangeReport { counts: PendingChangeCounts { added: 1, modified: 1, removed: 1 }, sparse_unread: false }
     );
     let zero = ChangesSinceIndexOptions {
         timeout: Duration::ZERO,
         ..Default::default()
     };
-    assert_eq!(changes_since_index(&root, &reader, &zero).unwrap(), None);
+    assert_eq!(changes_since_index_report(&root, &reader, &zero).unwrap(), None);
     let start = Instant::now();
     let reads = AtomicU64::new(0);
     let clock = || start + Duration::from_millis(reads.fetch_add(1, Ordering::SeqCst));
@@ -103,7 +94,7 @@ fn rit_a_reader_counts_disk_changes_without_updating_the_index_and_returns_unkno
         clock: &clock,
         ..Default::default()
     };
-    assert_eq!(changes_since_index(&root, &reader, &tiny).unwrap(), None);
+    assert_eq!(changes_since_index_report(&root, &reader, &tiny).unwrap(), None);
     end_freshness_measurements();
     assert_eq!(
         (
@@ -138,8 +129,8 @@ fn rit_unstaged_deletion_of_a_git_tracked_file_is_counted_as_removed() {
     std::fs::remove_file(root.join("gone.rs")).unwrap();
     let options = ChangesSinceIndexOptions::default();
     assert_eq!(
-        count_changes_since_index(&root, &reader, &options.scan).unwrap(),
-        PendingChangeCounts { added: 0, modified: 0, removed: 1 }
+        count_pending_changes_report(&root, &reader, &options.scan, None).unwrap(),
+        PendingChangeReport { counts: PendingChangeCounts { added: 0, modified: 0, removed: 1 }, sparse_unread: false }
     );
 }
 
@@ -166,18 +157,14 @@ fn rit_the_set_default_bound_reaches_later_default_options_and_earlier_ones_keep
     set_default_measurement_timeout(Duration::from_secs(90));
     assert_eq!(ChangesSinceIndexOptions::default().timeout, Duration::from_secs(90));
     assert_eq!(
-        changes_since_index(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap(),
-        Some(PendingChangeCounts {
-            added: 1,
-            modified: 0,
-            removed: 0
-        })
+        changes_since_index_report(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap(),
+        Some(PendingChangeReport { counts: PendingChangeCounts { added: 1, modified: 0, removed: 0 }, sparse_unread: false })
     );
 
     let early = ChangesSinceIndexOptions::default();
     set_default_measurement_timeout(Duration::ZERO);
     assert_eq!(
-        changes_since_index(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap(),
+        changes_since_index_report(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap(),
         None
     );
     assert_eq!(early.timeout, Duration::from_secs(90));
