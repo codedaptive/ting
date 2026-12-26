@@ -56,7 +56,9 @@ missed_watch() {
 
 sparse_set() {
   stage=sparse-set
-  for dir in "$deep" "$expected"; do git -C "$dir" sparse-checkout add "$wide" || broke 'widen'; done
+  set -- "$deep"
+  if cone_expected; then set -- "$@" "$expected"; fi
+  for dir do git -C "$dir" sparse-checkout add "$wide" || broke 'widen'; done
   git -C "$deep" ls-files -- "$wide" >"$PARITY_HOME/tracked" || broke 'ls-files'
   while IFS= read -r file; do
     case "$file" in "$narrow"/*) continue ;; *.rs|*.swift) ;; *) continue ;; esac
@@ -79,15 +81,24 @@ commit_head() {
   ask commit-head committed parityLineageCommit "parityLineage$last" "$file"
 }
 
+commit_without_checkout() {
+  blob=$(echo "$outside_content" | git -C "$1" hash-object -w --stdin) &&
+    git -C "$1" update-index --add --cacheinfo "100644,$blob,$file" &&
+    git -C "$1" update-index --skip-worktree "$file" &&
+    commit "$1" 'outside cone' || broke 'commit outside the cone'
+  [ ! -e "$1/$file" ] || broke 'outside file checked out'
+}
+
 outside_cone() {
   stage=outside-cone; file=parity-outside/Outside.swift
-  for dir in "$deep" "$expected"; do
-    blob=$(echo 'func parityLineageOutside() -> Int { parityLineage0() }' | git -C "$dir" hash-object -w --stdin) &&
-      git -C "$dir" update-index --add --cacheinfo "100644,$blob,$file" &&
-      git -C "$dir" update-index --skip-worktree "$file" &&
-      commit "$dir" 'outside cone' || broke 'commit outside the cone'
-    [ ! -e "$dir/$file" ] || broke 'outside file checked out'
-  done
+  outside_content='func parityLineageOutside() -> Int { parityLineage0() }'
+  commit_without_checkout "$deep"
+  if cone_expected; then
+    commit_without_checkout "$expected"
+  else
+    mkdir -p "$expected/${file%/*}" && echo "$outside_content" >"$expected/$file" &&
+      git -C "$expected" add "$file" && commit "$expected" 'outside cone' || broke 'commit outside the cone'
+  fi
   outside_tree=$(git -C "$deep" ls-tree HEAD -- "$file") && [ -n "$outside_tree" ] || broke 'outside file not committed'
   fact "$facts" outside_cone_file "$file"
   fact "$facts" outside_cone_tree "$outside_tree"
