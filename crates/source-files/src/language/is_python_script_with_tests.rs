@@ -4,7 +4,7 @@ use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 use super::is_python_script_with;
 
 #[test]
-fn reads_only_the_first_line_of_bounded_extensionless_files() {
+fn reads_only_the_first_line_of_extensionless_files() {
     let root = Path::new("/nonexistent-tessera-fixture");
     let fixture = FileSourceFixture {
         files: vec![

@@ -5,6 +5,7 @@ use std::path::Path;
 
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 
+use super::failing_file_source::FailingFileSource;
 use super::unnamed_fixture::{counts, unnamed_fixture, unnamed_tree};
 use crate::discover::{scan_directory_walk, ScanConfig, ScanSkipStats};
 use crate::test_support::NoRepository;
@@ -46,14 +47,15 @@ fn zut_scan_directory_walk_unnamed_python_scripts() {
     let mut oversized = script.clone();
     oversized.resize(1_048_577, b'x');
     let rows = [
-        ("script", script.clone(), false, (1, 0, 0, 0, 0)),
-        ("plain", b"plain text\n".to_vec(), false, (0, 0, 0, 0, 0)),
-        ("oversized", oversized, false, (0, 0, 0, 0, 0)),
-        ("included script", script, true, (1, 0, 0, 0, 0)),
-        ("included plain", b"plain text\n".to_vec(), true, (0, 0, 0, 1, 1)),
+        ("script", script.clone(), false, false, (1, 0, 0, 0, 0)),
+        ("plain", b"plain text\n".to_vec(), false, false, (0, 0, 0, 0, 0)),
+        ("oversized", oversized, false, false, (0, 0, 0, 0, 0)),
+        ("failed unnamed read", script.clone(), false, true, (0, 0, 0, 0, 0)),
+        ("included script", script, true, false, (1, 0, 0, 0, 0)),
+        ("included plain", b"plain text\n".to_vec(), true, false, (0, 0, 0, 1, 1)),
     ];
     let mut outcomes = Vec::new();
-    for (name, body, ignored, expected) in rows {
+    for (name, body, ignored, fails, expected) in rows {
         let mut named = vec![("target".into(), body), ("root/gen/keep.rs".into(), vec![])];
         if ignored {
             named.push(("root/.gitignore".into(), b"gen/\n".to_vec()));
@@ -66,7 +68,11 @@ fn zut_scan_directory_walk_unnamed_python_scripts() {
             unnamed: vec![],
             unnamed_links: vec![(OsString::from_vec(b"root/gen/\xffrun".to_vec()), "target".into())],
         };
-        let files = MemoryFileSource::from_fixture(root.parent().unwrap(), &fixture, None, true);
+        let files = FailingFileSource {
+            inner: MemoryFileSource::from_fixture(root.parent().unwrap(), &fixture, None, true),
+            unlistable: vec![],
+            unnamed_fails: fails,
+        };
         let config = ScanConfig {
             include: if ignored { vec!["gen/**".into()] } else { vec![] },
             ..Default::default()

@@ -2,7 +2,7 @@ use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::file_access::{canonical_path, followed_kind};
-use ::shared::{DirEntry, EntryKind, FileSource};
+use ::shared::{DirEntry, EntryKind, FileSource, FileSourceError};
 use super::unnamed_twins::unnamed_twins;
 use crate::discover::{is_index_folder, ScanConfig, ScanSkipStats};
 
@@ -30,15 +30,15 @@ pub(in crate::discover) fn count_unheld_ignored(
     }
 }
 
-struct Count<'a> {
-    files: &'a dyn FileSource,
-    root: &'a Path,
-    held: &'a HashSet<String>,
-    leading: HashSet<&'a str>,
-    config: &'a ScanConfig,
-    visited: HashSet<PathBuf>,
-    unnamed_held: &'a HashSet<(String, usize)>,
-    stats: &'a mut ScanSkipStats,
+pub(super) struct Count<'a> {
+    pub(super) files: &'a dyn FileSource,
+    pub(super) root: &'a Path,
+    pub(super) held: &'a HashSet<String>,
+    pub(super) leading: HashSet<&'a str>,
+    pub(super) config: &'a ScanConfig,
+    pub(super) visited: HashSet<PathBuf>,
+    pub(super) unnamed_held: &'a HashSet<(String, usize)>,
+    pub(super) stats: &'a mut ScanSkipStats,
 }
 
 impl Count<'_> {
@@ -55,8 +55,10 @@ impl Count<'_> {
         if !self.visited.insert(real) {
             return;
         }
-        let Ok(listing) = self.files.list_directory(&dir) else {
-            return;
+        let listing = match self.files.list_directory(&dir) {
+            Ok(listing) => listing,
+            Err(FileSourceError::Io(_)) if !self.held.contains(rel) => return self.unreadable(rel),
+            Err(_) => return,
         };
         for entry in unnamed_twins(self.root, &dir, &listing.unnamed, &[]) {
             if !self.unnamed_held.contains(&entry.key) {

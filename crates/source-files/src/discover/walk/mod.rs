@@ -1,5 +1,6 @@
 mod collect_included_files_with;
 mod count_unheld_ignored;
+mod count_unheld_ignored_unreadable;
 mod unnamed_match;
 mod unnamed_twin;
 mod unnamed_twins;
@@ -13,6 +14,7 @@ mod include_walk_excluded;
 mod include_walk_included_source;
 mod include_walk_visit;
 mod include_walk_walk;
+mod include_walk_count_unreadable;
 mod pruned_scope_ignores_folder;
 pub(in crate::discover) use scope_ignores::ScopeIgnores;
 mod include_static_roots;
@@ -44,6 +46,10 @@ pub(in crate::discover) use unique_paths::UniquePaths;
 mod count_unheld_ignored_tests;
 #[cfg(test)]
 mod count_unheld_ignored_entry_kinds_tests;
+#[cfg(test)]
+mod count_unheld_ignored_unreadable_tests;
+#[cfg(test)]
+mod failing_file_source;
 #[cfg(all(test, unix))]
 mod unnamed_fixture;
 #[cfg(all(test, unix))]
