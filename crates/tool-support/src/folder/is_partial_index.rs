@@ -17,14 +17,10 @@ type Answers = Mutex<HashMap<PathBuf, (Vec<LayerState>, bool)>>;
 
 static ANSWERS: OnceLock<Answers> = OnceLock::new();
 
-/// Whether the project's root is a partial folder (`is_partial_folder`), answered again only when the index's state
-/// moves: its layers' recorded revisions, write counts or completion (SPEC-codegraph-server rule 52; completion is
-/// rule 56's mark), read by the store's `read_one_state`, which leaves the graph's error slot alone, so a store error
-/// a read of the answer met is still there for the answer. A git working copy's answer costs one read of its index
-/// (`is_partial_folder`), so at an unchanged state the stored answer is given with no read; a sparse-checkout change
-/// that leaves the index's state as it was is seen at the next index write. When the state cannot be read, the answer
-/// is computed and not stored. The lock is not held while the folder is read.
 pub fn is_partial_index(project: &IndexedProject) -> bool {
+    if project.has_base() {
+        return false;
+    }
     let root = ProjectHandle::root(project);
     let states = match project.graph().store().read_one_state(|_| Ok(())) {
         Ok(StateRead::Read { states, .. } | StateRead::Unsettled { states }) => states,
