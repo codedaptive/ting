@@ -12,6 +12,9 @@ mod file_source_error;
 mod read_text;
 #[cfg(test)]
 mod read_text_tests;
+mod revision_cannot_follow;
+#[cfg(test)]
+mod revision_cannot_follow_tests;
 mod revision_canonical;
 #[cfg(test)]
 mod revision_canonical_tests;

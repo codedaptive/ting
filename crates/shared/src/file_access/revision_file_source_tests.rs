@@ -141,7 +141,7 @@ fn paths_outside_the_root_read_from_held() {
 #[test]
 fn unnamed_paths() {
     let root = Path::new("/repo");
-    let vcs = TreeVcs::new(&[(b"src/x", File, b"x")]);
+    let vcs = TreeVcs::new(&[(b"src/x", File, b"x"), (b"dir/x", File, b"x")]);
     let tip = Revision("tip".into());
     let held = MemoryFileSource::from_fixture(root, &FileSourceFixture::unnamed_contract(), None, false);
     let source = RevisionFileSource { root, vcs: &vcs, revision: Some(&tip), held: &held, is_held: &|p| p.is_empty() };
@@ -149,5 +149,7 @@ fn unnamed_paths() {
     assert_eq!(paths.len(), 12, "the held reader's unnamed entries at the root");
     assert!(paths.iter().all(|(_, path)| path.parent() == Some(root)), "raw paths under the root");
     assert_eq!(source.unnamed_paths(&root.join("src")), Ok(vec![]), "left-out folder");
+    assert_eq!(source.unnamed_paths(&root.join("dir")), Ok(vec![]), "left-out folder with an unnamed entry on disk");
+    assert_eq!(source.list_directory(&root.join("dir")).map(|l| l.unnamed), Ok(vec![]), "its listing agrees");
     assert_eq!(source.unnamed_paths(&root.join("missing")), Err(NotFound), "missing folder");
 }

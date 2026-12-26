@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use ccvcslib::{RevisionEntryKind as Kind, Vcs};
 use crate::{FileSourceError, RevisionFileSource};
+use super::revision_cannot_follow::revision_cannot_follow;
 use super::revision_kind::revision_kind;
 
 pub(crate) fn revision_read_link(
@@ -10,7 +11,7 @@ pub(crate) fn revision_read_link(
     let revision = source.revision.ok_or(FileSourceError::NotFound)?;
     match revision_kind(source.vcs, source.root, revision, rel)? {
         None => Err(FileSourceError::NotFound),
-        Some(Kind::Link) if follow => Err(FileSourceError::Io(format!("cannot follow the link {rel} at the revision"))),
+        Some(Kind::Link) if follow => Err(revision_cannot_follow(rel)),
         Some(Kind::File | Kind::ExecutableFile) if follow => Err(FileSourceError::NotADirectory),
         Some(Kind::Link) => link_target(source.file_content(revision, rel)?.1),
         Some(_) => Err(FileSourceError::NotALink),

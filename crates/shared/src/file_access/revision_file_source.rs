@@ -79,7 +79,8 @@ impl<V: Vcs + Sync> FileSource for RevisionFileSource<'_, V> {
             (self.held.list_directory(path)?, self.children(&rel, true)?)
         } else {
             let children = self.children(&rel, false)?;
-            (self.held.list_directory(path).unwrap_or_default(), children)
+            let entries = self.held.list_directory(path).map(|listing| listing.entries).unwrap_or_default();
+            (DirListing { entries, unnamed: Vec::new() }, children)
         };
         let child_held = |entry: &DirEntry| {
             if rel.is_empty() { (self.is_held)(&entry.name) }
@@ -127,10 +128,8 @@ impl<V: Vcs + Sync> FileSource for RevisionFileSource<'_, V> {
     }
 
     fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
-        if self.list_directory(path)?.unnamed.is_empty() {
-            return Ok(Vec::new());
-        }
-        self.held.unnamed_paths(path)
+        let Some(rel) = self.left_out(path)? else { return self.held.unnamed_paths(path) };
+        self.children(&rel, false).map(|_| Vec::new())
     }
 }
 

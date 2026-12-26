@@ -1,7 +1,8 @@
 use std::path::{Path, PathBuf};
 
 use ccvcslib::{Revision, RevisionEntryKind, Vcs};
-use crate::FileSourceError::{self, Io, NotFound};
+use crate::FileSourceError::{self, NotFound};
+use super::revision_cannot_follow::revision_cannot_follow;
 use super::revision_kind::revision_kind;
 
 pub(crate) fn revision_canonical(
@@ -11,7 +12,7 @@ pub(crate) fn revision_canonical(
     for end in ends {
         let prefix = &rel[..end];
         match revision_kind(vcs, root, revision, prefix)?.ok_or(NotFound)? {
-            RevisionEntryKind::Link => return Err(Io(format!("cannot follow the link {prefix} at the revision"))),
+            RevisionEntryKind::Link => return Err(revision_cannot_follow(prefix)),
             RevisionEntryKind::Folder => (),
             _ if end < rel.len() => return Err(NotFound),
             _ => (),
