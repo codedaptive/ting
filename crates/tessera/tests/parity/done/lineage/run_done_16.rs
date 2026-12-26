@@ -6,7 +6,9 @@ mod entry {
     use crate::done::lineage::storage::{
         judge_storage, read_storage, render_storage_report, search_files_of, storage_record,
     };
-    use crate::done::lineage::{judge_lineage_runs, read_lineage_run, render_lineage_report};
+    use crate::done::lineage::{
+        judge_lineage_runs, lineage_report_layouts, read_lineage_run, render_lineage_report,
+    };
     use crate::done::{fail_judged, render_verdicts, RuleOutcome};
 
     #[test]
@@ -40,13 +42,11 @@ mod entry {
             fs::write(&path, report).unwrap_or_else(|e| panic!("{path}: {e}"));
         }
         if let Ok(dir) = std::env::var("PARITY_LINEAGE_REPORTS") {
-            for layout in ["plain", "sparse", "given"] {
-                if runs.iter().any(|run| run.fact("layout") == layout) {
-                    let path = Path::new(&dir).join(format!("REPORT-lineage-{layout}.md"));
-                    let mut text = render_lineage_report(layout, &runs, &verdicts);
-                    text.push_str(&render_storage_report(layout, &pairs));
-                    fs::write(&path, text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-                }
+            for layout in lineage_report_layouts(&runs) {
+                let path = Path::new(&dir).join(format!("REPORT-lineage-{layout}.md"));
+                let mut text = render_lineage_report(layout, &runs, &verdicts);
+                text.push_str(&render_storage_report(layout, &pairs));
+                fs::write(&path, text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
             }
         }
         fail_judged("done-16", verdicts.iter().filter(|v| matches!(v.outcome, RuleOutcome::Fail(_))).count());

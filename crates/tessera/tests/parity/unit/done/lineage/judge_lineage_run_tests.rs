@@ -200,17 +200,38 @@ fn zut_judge_lineage_run() {
         "r/level-3/head-fresh/files",
         "r/level-3/head-fresh/status",
     ];
-    for (case, no_fact, no_steps, bad, why) in [
-        ("every level by its own roots and depth", "", &level_2[..0], &level_2[..0], ""),
-        ("no ting root", "ting_root_level_2", &level_2[..0], &level_2[..], "missing ting_root_level_2"),
-        ("no expected root", "expected_root_level_3", &level_2[..0], &level_3[..], "missing expected_root_level_3"),
-        ("missing node", "", &level_2[4..5], &level_2[4..5], "no answer"),
-        ("missing status", "", &level_2[8..9], &level_2[8..9], "no answer"),
-        ("no level 2 answers", "", &level_2[..], &level_2[..], "no answer"),
+    let level_4 = [
+        "r/level-4/head-fresh/query",
+        "r/level-4/head-fresh/callers-root",
+        "r/level-4/head-fresh/callers-callee",
+        "r/level-4/head-fresh/explore",
+        "r/level-4/head-fresh/node",
+        "r/level-4/head-fresh/callees",
+        "r/level-4/head-fresh/impact",
+        "r/level-4/head-fresh/files",
+        "r/level-4/head-fresh/status",
+    ];
+    for (case, layout, no_fact, no_steps, bad, why, total) in [
+        ("every level by its own roots and depth", "", "", &level_2[..0], &level_2[..0], "", 28),
+        ("no ting root", "", "ting_root_level_2", &level_2[..0], &level_2[..], "missing ting_root_level_2", 28),
+        (
+            "no expected root",
+            "",
+            "expected_root_level_3",
+            &level_2[..0],
+            &level_3[..],
+            "missing expected_root_level_3",
+            28,
+        ),
+        ("missing node", "", "", &level_2[4..5], &level_2[4..5], "no answer", 28),
+        ("missing status", "", "", &level_2[8..9], &level_2[8..9], "no answer", 28),
+        ("no level 2 answers", "", "", &level_2[..], &level_2[..], "no answer", 28),
+        ("given with no level k answers", "given", "", &level_2[..0], &level_4[..], "no answer", 37),
     ] {
         let mut run = LineageRun {
             name: "r".into(),
             facts: pairs(&[
+                ("layout", layout),
                 ("seconds_total", "60"),
                 ("watch", "vcs"),
                 ("levels", "4"),
@@ -244,7 +265,7 @@ fn zut_judge_lineage_run() {
         run.facts.retain(|(key, _)| key != no_fact);
         run.steps.retain(|(id, _, _)| !no_steps.contains(&id.as_str()));
         let judged = judge_lineage_run(&run);
-        assert_eq!(judged.len(), 28, "{case}: {judged:#?}");
+        assert_eq!(judged.len(), total, "{case}: {judged:#?}");
         let failed: Vec<_> = judged.iter().filter(|v| v.outcome != Pass).collect();
         assert_eq!(failed.iter().map(|v| v.answer.as_str()).collect::<Vec<_>>(), bad, "{case}: {judged:#?}");
         for v in failed {

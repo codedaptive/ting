@@ -41,6 +41,19 @@ fn zut_lists_stale() {
             FILE,
             false,
         ),
+        (
+            "text lists a file the asked one is a prefix of",
+            "May be missing edges: x\nStale: parity-lineage/Level0.swift\nIndex: abc write 1\n--- exit 0 ---".to_owned(),
+            "parity-lineage/Level0",
+            false,
+        ),
+        (
+            "text body line between Stale and Index",
+            "May be missing edges: x\nStale: parity-lineage/Level0.swift\nbody line\nIndex: abc write 1\n--- exit 0 ---"
+                .to_owned(),
+            FILE,
+            false,
+        ),
         ("empty file", format!("{stale}\n--- exit 0 ---"), "", false),
     ] {
         assert_eq!(lists_stale(&raw, file), expected, "{case}");

@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_completeness, read_done_answer};
 

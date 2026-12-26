@@ -5,7 +5,10 @@ use crate::done::RuleOutcome::{self, Fail, NotRun};
 #[test]
 fn zut_judge_broke() {
     let timeout = "level_3: not ready after 900 seconds";
-    let not_ready = "NOT READY: sparse-not-ready (sync's open defect) at level_3 after 900 seconds; not rerun";
+    let sparse =
+        "NOT READY: sparse-not-ready (sync's open defect) at level_3 of layout sparse after 900 seconds; not rerun";
+    let given =
+        "NOT READY: sparse-not-ready (sync's open defect) at level_3 of layout given after 900 seconds; not rerun";
     let mut failed = Vec::new();
     for (row, facts, want) in [
         (
@@ -16,12 +19,17 @@ fn zut_judge_broke() {
         (
             "sparse timeout is NOT READY",
             vec![("layout", "sparse"), ("not_ready", "level_3 900"), ("broke", timeout)],
-            vec![NotRun(not_ready.into())],
+            vec![NotRun(sparse.into())],
+        ),
+        (
+            "given timeout is NOT READY",
+            vec![("layout", "given"), ("not_ready", "level_3 900"), ("broke", timeout)],
+            vec![NotRun(given.into())],
         ),
         (
             "sparse other level stays FAIL",
             vec![("layout", "sparse"), ("not_ready", "level_3 900"), ("broke", timeout), ("broke", "level_31: attach")],
-            vec![NotRun(not_ready.into()), Fail("level_31: attach".into())],
+            vec![NotRun(sparse.into()), Fail("level_31: attach".into())],
         ),
     ] {
         let run = LineageRun {

@@ -1,8 +1,7 @@
-//! Rule 47 on one answer: an empty answer says what was searched, never what exists.
 use regex::Regex;
 
-use super::{completeness_line_details, stdout_json, DoneAnswer};
-use crate::done::{RuleOutcome, RuleVerdict};
+use super::{completeness_line_details, DoneAnswer};
+use crate::done::{stdout_json, RuleOutcome, RuleVerdict};
 
 /// Words that say what exists rather than what the search found (SPEC-ting-server rule 47: never that a symbol
 /// has no callers, is unused or is dead; orphans' entries are symbols with no callers found, never orphaned). Saying
@@ -20,17 +19,10 @@ const QUOTED: &str = r#""[^"]*"|`[^`]*`| — did you mean: .*$"#;
 /// The heading orphans gives its entries (rule 47).
 const ORPHANS_HEADING: &str = "symbols with no callers found";
 
-/// Rule 47's verdict on a text (not JSON, not `--quiet`) answer that has no entries (an `<tool>/absent.*` id, asked
-/// about a name the corpus does not hold) and on every orphans text answer; None for the rest. Only the answer's own
-/// prose is read: lines not indented (entries and evidence are), not the completeness, `Stale:` or `Index:` lines,
-/// with quoted names and suggestions cut out, so an entry named `unusedFoo` is no claim. The prose must make no claim
-/// of what exists (`CLAIMS`), must say what was searched (an answer with no entries: a line naming what was searched,
-/// `found in the index` or `reached through the code graph from the changed files`; orphans: its `symbols with no
-/// callers found` heading), and that line must come before the completeness line.
 pub fn judge_empty_answer(answer: &DoneAnswer) -> Option<RuleVerdict> {
     let orphans = answer.tool == "orphans";
     let looks = (answer.id.contains("/absent.") || orphans) && !answer.quiet;
-    if !looks || stdout_json(answer).is_some() {
+    if !looks || stdout_json(&answer.stdout).is_some() {
         return None;
     }
     let (claims, searched, quoted) = (Regex::new(CLAIMS).ok()?, Regex::new(SEARCHED).ok()?, Regex::new(QUOTED).ok()?);
@@ -60,9 +52,9 @@ pub fn judge_empty_answer(answer: &DoneAnswer) -> Option<RuleVerdict> {
 fn empty_owner(answer: &DoneAnswer) -> &'static str {
     match (answer.tool.as_str(), answer.cli) {
         ("orphans", _) => "tools crates/tool-orphans/src/render/text_report.rs:18",
-        ("affected", _) => "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:123",
+        ("affected", _) => "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:104",
         (_, true) => "server crates/cli-nav/src/nav_commands/graph/not_found_line.rs:16",
-        ("impact", false) => "tools crates/tool-nav/src/handlers/impact/impact_parts.rs:39",
-        _ => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:57",
+        ("impact", false) => "tools crates/tool-nav/src/handlers/impact/format_focused_impact.rs:21",
+        _ => "tools crates/tool-support/src/handlers/symbols/single_definition_listing.rs:27",
     }
 }

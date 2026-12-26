@@ -1,9 +1,10 @@
-//! Done 6, the overlay index: judges the evidence `bin/done-6.sh` gathered.
 mod judge_answers;
+mod judge_base_isolated;
 mod judge_base_untouched;
 mod judge_fold;
 mod judge_no_copy;
 mod judge_overlay_bound;
+mod judge_own_commit;
 mod layer_entry;
 mod normalise_answer;
 mod read_file_stamps;
@@ -16,10 +17,12 @@ mod state_file;
 mod strip_index_state;
 
 pub use judge_answers::judge_answers;
+pub use judge_base_isolated::judge_base_isolated;
 pub use judge_base_untouched::judge_base_untouched;
 pub use judge_fold::judge_fold;
 pub use judge_no_copy::judge_no_copy;
 pub use judge_overlay_bound::judge_overlay_bound;
+pub use judge_own_commit::judge_own_commit;
 pub use layer_entry::LayerEntry;
 pub use normalise_answer::normalise_answer;
 pub use read_file_stamps::read_file_stamps;

@@ -1,1 +1,1 @@
-pub(crate) const CEILING_OWNER: &str = "server crates/server-host/src/overlay/layer_bases.rs:4";
+pub(crate) const CEILING_OWNER: &str = "store crates/shared/src/lineage/lineage_level_ceiling.rs:1";

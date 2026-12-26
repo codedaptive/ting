@@ -1,6 +1,6 @@
 // codechi:test zut
 use crate::done::lineage::{render_lineage_report, LineageRun};
-use crate::done::RuleOutcome::{self, Fail, NotRun, Pass};
+use crate::done::RuleOutcome::{self, Fail, Pass};
 use crate::done::RuleVerdict;
 
 const FOUR: [&str; 4] = ["develop", "zone", "sub-zone", "request"];
@@ -55,7 +55,6 @@ fn zut_render_lineage_report() {
         ]
         .map(|(key, value)| (key.to_owned(), value.to_owned())),
     );
-    let no_eight = [run("plain-4", &FOUR), run("plain-9", &NINE)];
     let mut called = [run("plain-4", &FOUR)];
     called[0].facts.extend(
         [
@@ -112,7 +111,6 @@ fn zut_render_lineage_report() {
         verdicts
     };
     let given = [run("given-4", &FOUR)];
-    let not_ready = NotRun("NOT READY: sparse-not-ready (sync's open defect) at level_3 after 900 seconds; not rerun".into());
     for (case, layout, runs, verdicts, tokens, want) in [
         (
             "plain passes, the sparse run left out",
@@ -123,7 +121,9 @@ fn zut_render_lineage_report() {
                 "# Lineage depth record: plain Git",
                 "`git config branch.<branch>.ccvcslibParent`",
                 "`git config ccvcslib.trunk`",
+                "full checkout",
                 "## ting-plain-4\n",
+                "## ting-plain-9\n",
                 "run R-plain-4 · corpus ting · shape plain-4 · trunk lineage-develop",
                 "| level | branch | parent link | depth | first call | compare |\n|---|---|---|---|---|---|\n",
                 "| 1 | lineage-develop | - | 1 (shape 1) | - | not run |",
@@ -138,9 +138,6 @@ fn zut_render_lineage_report() {
             ],
             "PASS",
         ),
-        ("a plain run fails", "plain", &all[..], with("plain-8", Fail("x".into())), vec!["Run verdict: FAIL"], "FAIL"),
-        ("a plain run not ready", "plain", &all[..], with("plain-9", not_ready), vec!["Run verdict: NOT READY"], "NOT READY"),
-        ("no plain-8 run", "plain", &no_eight[..], with("plain-4", Pass), vec!["## ting-plain-9\n"], "INCOMPLETE: not run in this run: ting-plain-8"),
         (
             "first-call cells",
             "plain",
@@ -161,6 +158,8 @@ fn zut_render_lineage_report() {
             &large[..],
             with("sparse-4", Fail("x".into())),
             vec![
+                "## large-plain-8\n",
+                "## large-plain-9\n",
                 "## large-plain-4\n\nrun R-plain-4 · corpus large · shape plain-4 · trunk lineage-develop\n\n\
                  | level | branch | parent link | depth | first call | compare | peak RSS |\n|---|---|---|---|---|---|---|\n\
                  | 1 | lineage-develop | - | 1 (shape 1) | - | not run | 2 MB |\n\
@@ -172,14 +171,6 @@ fn zut_render_lineage_report() {
                  | 1 | lineage-develop | - | 1 (shape 1) | - | not run |\n",
             ],
             "INCOMPLETE: not run in this run: moot-plain-4, moot-plain-8, moot-plain-9, ting-plain-8, ting-plain-9",
-        ),
-        (
-            "large runs alone never stand in for moot and ting",
-            "plain",
-            &large[1..],
-            with("sparse-4", Fail("x".into())),
-            vec!["## large-plain-8\n", "## large-plain-9\n"],
-            "INCOMPLETE: not run in this run: moot-plain-4, moot-plain-8, moot-plain-9, ting-plain-4, ting-plain-8, ting-plain-9",
         ),
         (
             "parent moves line",
@@ -211,6 +202,8 @@ fn zut_render_lineage_report() {
                 "# Lineage depth record: Git sparse (cone)",
                 "`git config branch.<branch>.ccvcslibParent`",
                 "`git config ccvcslib.trunk`",
+                "full checkout",
+                "HEAD",
                 "## ting-sparse-4\n",
                 "| level | query | callers-root | callers-callee | explore | node | callees | impact | files | status |",
                 "Sparse layout (how each level was made):",
@@ -233,17 +226,6 @@ fn zut_render_lineage_report() {
             ],
             "PASS",
         ),
-        ("a given run fails", "given", &given[..], with("given-4", Fail("x".into())), vec!["Run verdict: FAIL"], "FAIL"),
-        (
-            "a given run not ready",
-            "given",
-            &given[..],
-            with("given-4", NotRun("NOT READY: level_2 after 900 seconds".into())),
-            vec!["Run verdict: NOT READY"],
-            "NOT READY",
-        ),
-        ("a given run not run", "given", &given[..], with("given-4", NotRun("x".into())), vec!["Run verdict: NOT RUN"], "NOT RUN"),
-        ("no given run", "given", &all[..], with("plain-4", Pass), vec!["Wuji given folders"], "INCOMPLETE: no given run"),
     ] {
         let report = render_lineage_report(layout, runs, &verdicts);
         for token in tokens {
@@ -251,6 +233,12 @@ fn zut_render_lineage_report() {
         }
         let other = if layout == "plain" { "ting-sparse-4" } else { "ting-plain" };
         assert!(!report.contains(other), "{case}: {other} in\n{report}");
+        assert!(!report.contains("HEAD and scope"), "{case}: {report}");
+        assert_eq!(
+            report.contains("PARITY_SPARSE_REFERENCE=cone"),
+            layout == "sparse",
+            "{case}: {report}"
+        );
         assert_eq!(report.contains("Levels 1 to k-1"), layout != "given", "{case}: {report}");
         assert!(report.ends_with(&format!("## Verdict\n\n{want}\n")), "{case}: want {want} in\n{report}");
     }

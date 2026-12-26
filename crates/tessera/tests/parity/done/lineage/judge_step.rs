@@ -2,12 +2,12 @@ use serde_json::Value;
 
 use crate::done::freshness::split_raw;
 use crate::done::overlay::{normalise_answer, strip_index_state};
-use crate::done::{RuleOutcome, RuleVerdict};
+use crate::done::{exit_code, stdout_json, RuleOutcome, RuleVerdict};
 
-use super::{compare_hits, exit_code, index_state_layers, lists_stale, step_stage, StepFacts, SYNC_OWNER};
+use super::{compare_hits, index_state_layers, lists_stale, step_stage, StepFacts, SYNC_OWNER};
 
-const SEARCH_OWNER: &str = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:76";
-const SCORE_OWNER: &str = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:68 and :76";
+const SEARCH_OWNER: &str = "tools crates/search/src/search/rank/keep_best_hits.rs:4";
+const SCORE_OWNER: &str = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:68 and :75";
 
 pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -> RuleVerdict {
     let verdict = |rule: u8, line: Option<usize>, outcome: RuleOutcome, owner: String| RuleVerdict {
@@ -28,7 +28,7 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
         let why = "at-once probe not run under the filesystem watch";
         return verdict(11, None, RuleOutcome::NotRun(why.into()), SYNC_OWNER.into());
     }
-    let (outcome, line, owner) = compare_content(ting, expected, facts);
+    let (outcome, line, owner) = compare_content(ting, expected, facts, answer.ends_with("/status"));
     if at_once && matches!(outcome, RuleOutcome::Fail(_)) && lists_stale(ting, facts.edited_file) {
         return verdict(11, None, RuleOutcome::Pass, format!("not reconciled in time: {SYNC_OWNER}"));
     }
@@ -44,9 +44,14 @@ fn exit_failure(ting: &str, expected: &str) -> Option<RuleOutcome> {
     })
 }
 
-fn compare_content(ting: &str, expected: &str, facts: &StepFacts) -> (RuleOutcome, Option<usize>, &'static str) {
-    let ting = normalise_answer(&content(ting), facts.ting_root);
-    let expected = normalise_answer(&content(expected), facts.expected_root);
+fn compare_content(
+    ting: &str,
+    expected: &str,
+    facts: &StepFacts,
+    is_status: bool,
+) -> (RuleOutcome, Option<usize>, &'static str) {
+    let ting = normalise_answer(&content(ting, is_status), facts.ting_root);
+    let expected = normalise_answer(&content(expected, is_status), facts.expected_root);
     if ting == expected {
         return (RuleOutcome::Pass, None, SYNC_OWNER);
     }
@@ -65,11 +70,11 @@ fn compare_content(ting: &str, expected: &str, facts: &StepFacts) -> (RuleOutcom
     }
 }
 
-fn content(raw: &str) -> String {
-    let stripped = strip_index_state(raw);
+fn content(raw: &str, is_status: bool) -> String {
+    let stripped = strip_index_state(raw, is_status);
     let Some(code) = exit_code(&stripped) else { return stripped };
     let parts = split_raw(&stripped);
-    let Ok(Value::Object(mut object)) = serde_json::from_str(&parts.stdout.join("\n")) else { return stripped };
+    let Some(Value::Object(mut object)) = stdout_json(&parts.stdout) else { return stripped };
     object.remove("saved");
     let stderr =
         if parts.stderr.is_empty() { String::new() } else { format!("--- stderr ---\n{}\n", parts.stderr.join("\n")) };

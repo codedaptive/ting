@@ -52,6 +52,18 @@ fn zut_judge_answers() {
         ("roots normalised", answers(&[("callers-f2", "g2 /w/wt/src/m2.rs\n--- exit 0 ---\n", "g2 /w/fresh/src/m2.rs\n--- exit 0 ---\n")], &[]), [pass1, pass2]),
         ("footer only", answers(&[("callers-f2", two, one)], &[]), [pass1, pass2]),
         ("missing edge", answers(&[("callers-f2", two, edge)], &[]), [pass1, differs]),
+        (
+            "callers compares indexPath",
+            answers(
+                &[(
+                    "callers-f2",
+                    "{\"indexPath\":\"a\"}\n--- exit 0 ---\n",
+                    "{\"indexPath\":\"b\"}\n--- exit 0 ---\n",
+                )],
+                &[],
+            ),
+            [pass1, differs],
+        ),
         ("completeness differs", answers(&[("callers-f2", complete, incomplete)], &[]), [pass1, differs]),
         ("first failure site", answers(&[("callers-f2", "[1]\n--- exit 0 ---\n", "[2]\n--- exit 0 ---\n"),
             ("impact-f1", OK, failing), ("query-h1", overlay_refused.as_str(), OK)], &[]),

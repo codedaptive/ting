@@ -63,6 +63,18 @@ fn zut_index_state_layers() {
         ("text two lines", "result\nComplete.\nIndex: abc write 3\nIndex: no revision write 0\n--- exit 0 ---", 2, Ok(())),
         ("text one line", "result\nComplete.\nIndex: abc write 3\n--- exit 0 ---", 2, Err("1 Index lines, want 2")),
         ("text lines on stderr", "--- stderr ---\nIndex: abc write 3\nIndex: def write 1\n--- exit 0 ---", 2, Ok(())),
+        (
+            "text state with an Index line on stderr",
+            "result\nComplete.\nIndex: abc write 3\n--- stderr ---\nIndex: def write 1\n--- exit 0 ---",
+            1,
+            Err("Index line on stderr beside the stdout state: Index: def write 1"),
+        ),
+        (
+            "json state with an Index line on stderr",
+            "{\"indexState\":[{\"folder\":\"repo\",\"revision\":\"abc\",\"writes\":3}]}\n--- stderr ---\nIndex: def write 1\n--- exit 0 ---",
+            1,
+            Err("Index line on stderr beside the stdout state: Index: def write 1"),
+        ),
     ] {
         assert_eq!(index_state_layers(raw, levels), expected.map_err(str::to_owned), "{case}");
     }

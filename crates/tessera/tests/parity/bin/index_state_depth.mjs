@@ -1,9 +1,17 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 
 function fail(why) {
   process.stderr.write(`index_state_depth: ${why}\n`);
   process.exit(1);
+}
+
+function resolved(path) {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
 }
 
 const args = process.argv.slice(2);
@@ -20,7 +28,7 @@ try {
 }
 if (root !== undefined) {
   if (status?.initialized !== true) fail(`initialized ${status?.initialized}`);
-  if (status?.projectPath !== root) fail(`projectPath ${status?.projectPath}`);
+  if (resolved(status?.projectPath) !== resolved(root)) fail(`projectPath ${status?.projectPath}`);
 }
 if (!Array.isArray(status?.indexState)) fail(`${file} has no indexState list`);
 process.stdout.write(`${status.indexState.length}\n`);

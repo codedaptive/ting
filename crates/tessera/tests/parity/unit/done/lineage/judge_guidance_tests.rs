@@ -25,7 +25,7 @@ fn zut_judge_guidance() {
     ] {
         let verdict = got.iter().find(|v| v.answer == answer).unwrap();
         assert_eq!(verdict.rule, 81, "{answer}");
-        assert_eq!(verdict.owner, "server crates/server-host/src/overlay/layer_bases.rs:4");
+        assert_eq!(verdict.owner, "store crates/shared/src/lineage/lineage_level_ceiling.rs:1");
         assert_eq!(verdict.outcome, outcome, "{answer}");
     }
 }

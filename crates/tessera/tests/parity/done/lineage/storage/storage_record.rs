@@ -18,7 +18,7 @@ pub fn storage_record(step: &StorageStep) -> String {
     }
     text.push_str("; pins ");
     if step.pins.is_empty() {
-        text.push_str("unknown");
+        text.push_str(if step.unread.is_empty() { "none" } else { "unknown" });
     } else {
         let pins: Vec<_> = step.pins.iter()
             .map(|(id, folders)| format!("{id}: {}", folders.join(", ")))

@@ -27,8 +27,8 @@
 #   8. `ccting sync <base>` (EV/sync-base.txt), `ccting checkpoint <base>` (EV/checkpoint-base.txt), the daemon stopped;
 #      EV/stamps-after.txt and EV/base-meta-after.txt (the base db's project_metadata, `key|value`).
 #  10. Unless --drive-only: the Rust step, harness_done_6, once through bin/rust-step.sh (`ccjin run --live
-#      tessera-parity-done-6`, a receipt under validation/jin/), logged to DIR/step.log; it judges 8 assertions,
-#      writes DIR/VERDICT-done-6.txt and prints `done-6: judged 8 assertions, <f> failed`, which rust-step.sh prints
+#      tessera-parity-done-6`, a receipt under validation/jin/), logged to DIR/step.log; it judges 10 assertions,
+#      writes DIR/VERDICT-done-6.txt and prints `done-6: judged 10 assertions, <f> failed`, which rust-step.sh prints
 #      and maps to this script's exit; then the verdict is printed.
 # On any exit the daemon is stopped once and DIR/repos, DIR/state and DIR/home are removed; DIR/evidence, the log and
 # the verdict stay.
@@ -166,7 +166,9 @@ wait_until 120 layer_ready || printf 'timeout after 120 s: status -j indexState 
   >"$ev/layer-wait.txt"
 
 # 5. The answers: the worktree's, and a fresh full index's of the same files.
+git -C "$wt" rev-parse HEAD >"$ev/worktree-head.txt" || fail "cannot read the worktree's HEAD"
 ask_all worktree "$wt"
+capture "$ev/answers/base/query-added.txt" in_dir "$base" ct query added -j
 mkdir "$fresh" || fail "cannot make $fresh"
 # The overlay's .ccting/ holds no .gitignore of its own, so git lists the index there as untracked: not copied.
 git -C "$wt" ls-files -co --exclude-standard | grep -v '^\.ccting/' | while IFS= read -r p; do

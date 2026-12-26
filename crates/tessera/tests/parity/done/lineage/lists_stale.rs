@@ -1,21 +1,20 @@
-use serde_json::Value;
-
 use crate::done::freshness::{split_raw, text_state, RawAnswer};
+use crate::done::stdout_json;
 
 pub fn lists_stale(raw: &str, file: &str) -> bool {
     if file.is_empty() {
         return false;
     }
     let parts = split_raw(raw);
-    match serde_json::from_str::<Value>(&parts.stdout.join("\n")) {
-        Ok(answer) if answer.is_object() => {
+    match stdout_json(&parts.stdout) {
+        Some(answer) => {
             let listed = answer["staleFiles"].as_array().is_some_and(|files| files.iter().any(|f| f == file));
             listed
                 && answer["completeness"]["reasons"]
                     .as_array()
                     .is_some_and(|reasons| reasons.iter().any(|reason| reason["kind"] == "stale"))
         }
-        _ => text_lists_stale(&parts, file),
+        None => text_lists_stale(&parts, file),
     }
 }
 

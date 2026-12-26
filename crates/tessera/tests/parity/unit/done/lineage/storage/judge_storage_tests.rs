@@ -2,8 +2,7 @@
 use crate::done::lineage::storage::judge_storage;
 use crate::done::RuleOutcome::Fail;
 use crate::done::RuleVerdict;
-
-use super::{run, step};
+use crate::lineage_storage_fixtures::{run, step};
 
 #[test]
 fn zut_judge_storage() {

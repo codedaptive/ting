@@ -28,19 +28,6 @@ const PLAIN_OPEN: Site = ("crates/tool-support/src/project/indexed_project_open.
 /// resolve), which decide what the overlay holds: answers that differ from the fresh index's start here.
 const MERGED_VIEW: Site = ("crates/index/src/overlay/sync_overlay.rs:87", "sync");
 
-/// Judges `answers`, each row (query name, the worktree's answer, the fresh index's answer) in lib.sh's capture form
-/// (stdout, then `--- stderr ---` and stderr when any, then `--- exit <code> ---`). Both assertions FAIL when a
-/// query of QUERIES has no row (`missing`) or a row names another query (`unexpected`).
-/// "6b1": PASS when every worktree answer ends `--- exit 0 ---`; the evidence names each other query with its exit
-/// line and its first stderr line, the worktree root written `<root>`. Site: the opener.
-/// "6b2": PASS when every row's worktree and fresh answers both exit 0 and are equal once each has its state footer
-/// stripped (strip_index_state: rule 53's `indexState` and `Index:` lines, which name two layers on the overlay and
-/// one on the fresh index) and is normalised (normalise_answer: each root written `<root>`, each value that changes
-/// from run to run, such as a node's `updatedAt`, a token). The completeness claim and the rest of each answer are
-/// still compared. The evidence names each failing query with its reason and site; the assertion's site is the
-/// first failure's (the opener when only the names fail).
-/// Each assertion's owner is the lane of its site: tools for the opener and the plain open, sync for the overlay
-/// sync.
 pub fn judge_answers(answers: &[(String, String, String)], worktree_root: &str, fresh_root: &str) -> Vec<Assertion> {
     let names: BTreeSet<&str> = answers.iter().map(|(name, _, _)| name.as_str()).collect();
     let missing: Vec<&str> = QUERIES.into_iter().filter(|query| !names.contains(query)).collect();
@@ -79,7 +66,6 @@ pub fn judge_answers(answers: &[(String, String, String)], worktree_root: &str, 
     ]
 }
 
-/// One row's 6b2 failure, `<name> (<reason>: <site>)`, with its site; None when both exit 0 and are equal.
 fn answer_failure(
     (name, worktree, fresh): &(String, String, String),
     worktree_root: &str,
@@ -89,8 +75,8 @@ fn answer_failure(
         ("worktree exit is not 0", OPENER)
     } else if !exits_0(fresh) {
         ("fresh exit is not 0", PLAIN_OPEN)
-    } else if normalise_answer(&strip_index_state(worktree), worktree_root)
-        != normalise_answer(&strip_index_state(fresh), fresh_root)
+    } else if normalise_answer(&strip_index_state(worktree, false), worktree_root)
+        != normalise_answer(&strip_index_state(fresh, false), fresh_root)
     {
         ("answers differ", MERGED_VIEW)
     } else {

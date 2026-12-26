@@ -4,8 +4,8 @@ mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::done::overlay::{
-        judge_answers, judge_base_untouched, judge_fold, judge_no_copy, judge_overlay_bound, read_file_stamps,
-        read_index_state, read_meta, read_state_listing, LayerEntry,
+        judge_answers, judge_base_isolated, judge_base_untouched, judge_fold, judge_no_copy, judge_overlay_bound,
+        judge_own_commit, read_file_stamps, read_index_state, read_meta, read_state_listing, LayerEntry,
     };
     use crate::done::{fail_judged, render_assertions, Assertion};
 
@@ -113,6 +113,8 @@ mod entry {
         ];
         let (worktree_root, fresh_root) = (keyed(ev, "roots.txt", "worktree"), keyed(ev, "roots.txt", "fresh"));
         assertions.extend(judge_answers(&answers(ev), &worktree_root, &fresh_root));
+        assertions.push(judge_own_commit(&answers(ev), read(ev, "worktree-head.txt").trim()));
+        assertions.push(judge_base_isolated(&read(ev, "answers/base/query-added.txt")));
         assertions.extend(judge_fold(
             &stamps("stamps-before.txt"),
             &stamps("stamps-after.txt"),

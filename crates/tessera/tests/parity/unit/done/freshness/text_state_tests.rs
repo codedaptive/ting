@@ -62,7 +62,17 @@ fn zut_text_state() {
             "May be missing edges: cut short by the index changing during all 3 reads\nIndex: 1111111 write 4\n--- exit 0 ---\n",
             Ok(state(vec![layer(Some("1111111"), 4)], &[], 2, false, true)),
         ),
-        ("no Index line", "entry\n\nComplete.\n--- exit 0 ---\n", Err("no `Index: <revision> write <count>` line ends its stdout")),
+        (
+            "spec rule 55: a Folder line after the Stale lines, before the Index line",
+            "entry\n\nMay be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution\nStale: a.rs\nStale: b.rs\nFolder: 2222222\nIndex: 1111111 write 2\n--- exit 0 ---\n",
+            Ok(state(vec![layer(Some("1111111"), 2)], &["a.rs", "b.rs"], 7, true, false)),
+        ),
+        (
+            "spec rule 55: a Folder line at no revision, no Stale lines",
+            "entry\n\nMay be missing edges: cut short by the index changing during all 3 reads\nFolder: no revision\nIndex: 1111111 write 2\n--- exit 0 ---\n",
+            Ok(state(vec![layer(Some("1111111"), 2)], &[], 5, false, true)),
+        ),
+        ("no Index line","entry\n\nComplete.\n--- exit 0 ---\n", Err("no `Index: <revision> write <count>` line ends its stdout")),
         (
             "an Index line with no count",
             "entry\nIndex: 1111111\n--- exit 0 ---\n",

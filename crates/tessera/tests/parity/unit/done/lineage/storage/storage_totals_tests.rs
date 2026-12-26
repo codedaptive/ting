@@ -1,8 +1,7 @@
 // codechi:test zut
 use crate::done::lineage::storage::storage_totals;
 use crate::done::lineage::storage::StorageKind::{Generation, Graph, Other, Search};
-
-use super::{file, step};
+use crate::lineage_storage_fixtures::{file, step};
 
 #[test]
 fn zut_storage_totals() {

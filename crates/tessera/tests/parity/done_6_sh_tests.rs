@@ -91,7 +91,14 @@ esac
     let diag = format!("stdout: {}\nstderr: {}", out.stdout, out.stderr);
     assert_eq!(out.code, 0, "{diag}");
     let read = |path| fs::read_to_string(path).unwrap_or_else(|error| panic!("{error}: {diag}"));
-    assert!(!read(root.path.join("calls")).lines().any(|line| line.starts_with("project")), "{diag}");
+    let calls = read(root.path.join("calls"));
+    assert!(!calls.lines().any(|line| line.starts_with("project")), "{diag}");
+    assert_eq!(calls.lines().filter(|line| *line == "query added -j").count(), 3, "{diag}");
+    let head = read(dir.join("evidence/worktree-head.txt"));
+    let lines: Vec<_> = head.lines().collect();
+    assert!(lines.len() == 1 && lines[0].len() == 40 && lines[0].bytes().all(|byte| byte.is_ascii_hexdigit()), "worktree HEAD: {head:?}; {diag}");
+    let base_answer = read(dir.join("evidence/answers/base/query-added.txt"));
+    assert!(base_answer.trim_end().ends_with("--- exit 0 ---"), "base answer: {base_answer:?}; {diag}");
     assert_eq!(read(root.path.join("parents")).lines().next(), Some("parent=main"), "{diag}");
     assert_eq!(read(root.path.join("status-count")).trim(), "3", "{diag}");
     assert!(!dir.join("evidence/layer-wait.txt").exists(), "{diag}");

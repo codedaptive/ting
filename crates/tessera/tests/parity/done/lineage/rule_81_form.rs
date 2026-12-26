@@ -1,25 +1,23 @@
 use serde_json::Value;
 
+use crate::done::exit_code;
 use crate::done::freshness::split_raw;
-
-use super::exit_code;
+use crate::done::stdout_json;
 
 const TEXT_ONLY: [&str; 1] = ["explore"];
 const STATE_LINES: [&str; 3] = ["Index: ", "Folder: ", "Stale: "];
+const CEILING: &str = "8";
 const CEILING_TOKENS: [&str; 4] =
-    ["8", "ccvcslibParent", "LINEAGE_LEVEL_CEILING", "crates/shared/src/lineage/lineage_level_ceiling.rs"];
+    [CEILING, "ccvcslibParent", "LINEAGE_LEVEL_CEILING", "crates/shared/src/lineage/lineage_level_ceiling.rs"];
 
 pub fn rule_81_form(command: &str, raw: &str, branches: &[&str]) -> Result<(), String> {
     let want = match command {
-        "call-status" | "call-search" => None,
-        "status" | "prompt-hook" => Some("0"),
-        _ => Some("1"),
+        "status" | "call-status" | "prompt-hook" => "0",
+        _ => "1",
     };
-    if let Some(want) = want {
-        let code = exit_code(raw).ok_or("no exit line")?;
-        if code != want {
-            return Err(format!("exit {code}, want {want}"));
-        }
+    let code = exit_code(raw).ok_or("no exit line")?;
+    if code != want {
+        return Err(format!("exit {code}, want {want}"));
     }
     let stdout = split_raw(raw).stdout;
     if command == "prompt-hook" {
@@ -32,12 +30,10 @@ pub fn rule_81_form(command: &str, raw: &str, branches: &[&str]) -> Result<(), S
 }
 
 fn holds(message: &str, token: &str) -> bool {
-    if !token.bytes().all(|b| b.is_ascii_digit()) {
+    if token != CEILING {
         return message.contains(token);
     }
-    let bytes = message.as_bytes();
-    let digit_at = |at: Option<usize>| at.and_then(|at| bytes.get(at)).is_some_and(u8::is_ascii_digit);
-    message.match_indices(token).any(|(at, _)| !digit_at(at.checked_sub(1)) && !digit_at(Some(at + token.len())))
+    message.split(|c: char| !c.is_ascii_alphanumeric()).any(|word| word == CEILING || word == "eight")
 }
 
 fn text_message(stdout: &[String]) -> Result<String, String> {
@@ -51,7 +47,7 @@ fn text_message(stdout: &[String]) -> Result<String, String> {
 }
 
 fn json_message(stdout: &[String]) -> Result<String, String> {
-    let Ok(Value::Object(object)) = serde_json::from_str(&stdout.join("\n")) else {
+    let Some(Value::Object(object)) = stdout_json(stdout) else {
         return Err("stdout is not one JSON object".into());
     };
     if object.len() != 1 || !object.contains_key("message") {

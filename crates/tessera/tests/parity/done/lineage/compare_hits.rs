@@ -2,9 +2,7 @@ use serde_json::Value;
 use std::fmt::Write;
 
 use crate::done::freshness::split_raw;
-use crate::done::RuleOutcome;
-
-use super::exit_code;
+use crate::done::{exit_code, stdout_json, RuleOutcome};
 
 struct Hit {
     name: String,
@@ -16,7 +14,7 @@ type Trailer = (Vec<String>, Option<String>);
 
 fn parse(answer: &str) -> Option<(Trailer, String, Vec<Hit>)> {
     let raw = split_raw(answer);
-    let mut object: Value = serde_json::from_str(&raw.stdout.join("\n")).ok()?;
+    let mut object = stdout_json(&raw.stdout)?;
     let Value::Array(results) = object.get_mut("results")?.take() else {
         return None;
     };

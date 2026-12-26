@@ -1,9 +1,8 @@
 // codechi:test zit
 //! The usage errors of the scripts whose harness.conf variable has no default.
 use std::fs;
-use std::path::Path;
 
-use crate::cleanup::{base_env, build_sandbox, run_sh, set_var};
+use crate::cleanup::{base_env, build_sandbox, copy_lineage, run_sh, set_var};
 use crate::test_dir::TestDir;
 
 const RUN_SHAPE: &str = "scenarios/lineage/run-shape.sh";
@@ -33,23 +32,20 @@ fn each_unset_variable_is_a_usage_error_naming_it() {
 
 #[test]
 fn each_empty_large_setting_is_a_usage_error_naming_it() {
-    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let cases = [
         ("bin/prepare-corpus.sh", &["large"][..], &[("LARGE_CORPUS_COMMIT", "")][..], &[][..], "LARGE_CORPUS_COMMIT"),
         ("bin/prepare-corpus.sh", &["large"][..], &[][..], &["LARGE_CORPUS_SOURCE"][..], "LARGE_CORPUS_SOURCE"),
         (RUN_SHAPE, &["large", "plain-4"][..], &[("LARGE_NARROW", "")][..], &[][..], "LARGE_NARROW"),
         (RUN_SHAPE, &["large", "plain-4"][..], &[("LARGE_WIDE", "")][..], &[][..], "LARGE_WIDE"),
+        (RUN_SHAPE, &["large", "plain-4"][..], &[][..], &["LARGE_NARROW"][..], "LARGE_NARROW"),
+        (RUN_SHAPE, &["large", "plain-4"][..], &[][..], &["LARGE_WIDE"][..], "LARGE_WIDE"),
     ];
     let mut failed = Vec::new();
     for (script, args, set, removed, var) in cases {
         let root = TestDir::new("harness-conf-large");
         let commit = build_sandbox(&root.path, &[]);
         let parity = root.path.join("crates/tessera/tests/parity");
-        fs::create_dir_all(parity.join("scenarios/lineage")).unwrap();
-        for file in ["run-shape.sh", "cases.sh", "rss.sh", "level_compare.sh", "storage.sh", "given.sh", "shapes.tsv"] {
-            let file = Path::new("scenarios/lineage").join(file);
-            fs::copy(source.join(&file), parity.join(&file)).unwrap();
-        }
+        copy_lineage(&root.path);
         let work = root.path.join("empty-work");
         fs::create_dir_all(&work).unwrap();
         let mut env = base_env(&root.path, &commit);

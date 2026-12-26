@@ -16,7 +16,7 @@ fn zut_judge_affected_json() {
     ] {
         let verdict = judge_affected_json("affected/q-json", &format!("{body}\n--- exit 0 ---\n"));
         assert_eq!((verdict.rule, verdict.answer.as_str()), (49, "affected/q-json"), "{case}");
-        assert_eq!(verdict.owner, "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:31");
+        assert_eq!(verdict.owner, "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:57");
         match want {
             None => assert_eq!(verdict.outcome, RuleOutcome::Pass, "{case}"),
             Some(part) => assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.contains(part)), "{case}: {verdict:?}"),

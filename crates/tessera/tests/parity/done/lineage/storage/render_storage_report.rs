@@ -9,7 +9,7 @@ pub fn render_storage_report(layout: &str, runs: &[(&LineageRun, &[StorageStep])
     for &(run, steps) in runs.iter().filter(|(run, _)| run.fact("layout") == layout) {
         text.push_str(&format!("\n## Storage: {}\n\n", run.name));
         text.push_str("Logical file sizes in bytes, not disk use.\n\n");
-        let rows: Vec<_> = storage_expected_steps(run.fact("shape_levels").parse().unwrap_or(0))
+        let rows: Vec<_> = storage_expected_steps(layout, run.fact("shape_levels").parse().unwrap_or(0))
             .into_iter()
             .map(|label| {
                 let step = steps.iter().find(|step| step.step.split_once('-').is_some_and(|(_, name)| name == label));
@@ -29,8 +29,6 @@ fn render_sizes(text: &mut String, rows: &[Row<'_>]) {
     text.push_str("| step | graph | generation | search | other | total | change | peak |\n");
     text.push_str("|---|---|---|---|---|---|---|---|\n");
     let mut stages = String::new();
-    let mut edit = None;
-    let mut freed = None;
     let mut previous = Some(0);
     for (label, step) in rows {
         let (total, delta) = render_row(text, label, *step, previous);
@@ -39,16 +37,17 @@ fn render_sizes(text: &mut String, rows: &[Row<'_>]) {
             name if name.starts_with("checkout-") => stages.push_str(&format!(
                 "- successive checkout sharing a parent ({name}): {}\n", observed(delta)
             )),
-            "edit" => edit = delta,
-            "removed" => freed = delta.map(|n| -n),
+            "edit" => stages.push_str(&format!("- one small edit: {}\n", observed(delta))),
+            "removed" => stages.push_str(&format!(
+                "- freed at once after one folder is removed: {}\n\
+                 - freed after leases and retention: unknown (not observed)\n",
+                observed(delta.map(|n| -n))
+            )),
             _ => {}
         }
         previous = total;
     }
     text.push_str(&stages);
-    text.push_str(&format!("- one small edit: {}\n", observed(edit)));
-    text.push_str(&format!("- freed at once after one folder is removed: {}\n", observed(freed)));
-    text.push_str("- freed after leases and retention: unknown (not observed)\n");
 }
 
 fn render_row(

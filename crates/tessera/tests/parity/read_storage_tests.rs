@@ -3,9 +3,8 @@ use std::path::{Path, PathBuf};
 
 use crate::done::lineage::storage::read_storage;
 use crate::done::lineage::storage::StorageKind::{Generation, Graph, Other, Search};
+use crate::lineage_storage_fixtures::{file, step};
 use crate::test_dir::TestDir;
-
-use super::{file, step};
 
 fn search_files(index: &Path) -> Result<Vec<PathBuf>, String> {
     if index.ends_with("mirror/state/graphs/z.search.db") {

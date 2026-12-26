@@ -38,13 +38,11 @@ clone_pinned() {
 
 clone_corpus() { clone_pinned "$PARITY_WORK/corpus" "$CORPUS_COMMIT" "$1"; }
 
-# wait_until <seconds> <command...>: runs the command every 0.2 s until it succeeds (returns 0) or <seconds> pass
-# (returns 1). A scenario waits on the event it needs, never a fixed sleep.
 wait_until() {
   _end=$(( $(date +%s) + $1 )); shift
   until "$@" >/dev/null 2>&1; do
-    [ "$(date +%s)" -lt "$_end" ] || return 1
     sleep 0.2
+    [ "$(date +%s)" -lt "$_end" ] || return 1
   done
 }
 

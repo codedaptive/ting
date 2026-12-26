@@ -1,10 +1,10 @@
 use serde_json::Value;
 
 use crate::done::freshness::split_raw;
+use crate::done::stdout_json;
 
 pub fn index_state_pins(raw: &str) -> Result<Vec<String>, String> {
-    let answer: Value = serde_json::from_str(&split_raw(raw).stdout.join("\n"))
-        .map_err(|_| "status answer is not JSON".to_owned())?;
+    let answer = stdout_json(&split_raw(raw).stdout).ok_or("status answer is not JSON")?;
     let entries = answer["indexState"]
         .as_array()
         .filter(|entries| !entries.is_empty())

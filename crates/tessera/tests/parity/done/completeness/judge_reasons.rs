@@ -1,8 +1,7 @@
-//! Rule 46 on one answer: each reason it may be missing edges is one of the closed list, in its words.
 use regex::Regex;
 
-use super::{completeness_line_details, completeness_stream, reason_kind_of, stdout_json, DoneAnswer};
-use crate::done::{RuleOutcome, RuleVerdict};
+use super::{completeness_line_details, completeness_stream, reason_kind_of, DoneAnswer};
+use crate::done::{stdout_json, RuleOutcome, RuleVerdict};
 
 const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_details.rs:7";
 const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/completeness_json.rs:10";
@@ -12,13 +11,8 @@ const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ((100|[1-9][0-9]?)
 /// One reason as the answer gives it: its JSON `kind` (None in text, which prints only the words) and its words.
 type Reason = (Option<String>, String);
 
-/// Rule 46's verdict on `answer`, or None when it gives no completeness to judge (rule 45's verdict says so) and was
-/// not cut short. Each reason must be the words `reason_kind_of` knows, with what they apply to, and in JSON its
-/// `kind` must be the kind of those words, so every kind is in the closed list. An answer cut short (a JSON object with
-/// `"truncated": true`, or a text answer with a cut line, `cut_line`) must give the `cut-short` reason; when it does
-/// not (and no reason is wrong), a text answer's verdict line is the cut line's.
 pub fn judge_reasons(answer: &DoneAnswer) -> Option<RuleVerdict> {
-    let json = stdout_json(answer);
+    let json = stdout_json(&answer.stdout);
     let (reasons, line, cut) = match &json {
         Some(value) => (json_reasons(&value["completeness"]), None, (value["truncated"] == true).then_some(None)),
         None => {

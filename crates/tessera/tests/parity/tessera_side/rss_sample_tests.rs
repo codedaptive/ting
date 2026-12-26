@@ -1,7 +1,4 @@
 // codechi:test rit
-//! tool/rss_sample.mjs driven through `node` with a fake ps (PARITY_PS): call 1 prints rows A (sessions running),
-//! later calls print rows B (sessions gone, daemons settled). With `--run-ms 0` the run phase holds only the first
-//! sample, so the peak is A and the settled reading is B. Expected figures are summed by hand from the rows below.
 use std::fs::{self, File};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -17,6 +14,7 @@ const FAKE_PS: &str = r#"#!/bin/sh
 d='@DIR@'
 n=$(( $(cat "$d/count" 2>/dev/null || echo 0) + 1 ))
 echo "$n" > "$d/count"
+case "$1" in *E*) cat "$d/rows.env"; exit ;; esac
 if [ "$n" = 1 ]; then cat "$d/rows.a"; else cat "$d/rows.b"; fi
 "#;
 
@@ -42,6 +40,16 @@ const ROWS_B: &str = "\
  9001     1  9001  99999 02:02 node /elsewhere/x.js
 ";
 
+const ROWS_ENV: &str = "\
+ 4242     1  4242  50000 00:12 sh /R/run-shape.sh PATH=/bin
+ 8001     1  8001 100000 01:02 /R/bin/ccting serve --mcp PATH=/bin CCTING_STATE_DIR=/S/state TOKEN=hidden
+ 8002  8001  8001  20000 00:30 /R/bin/ccting builder TOKEN=hidden CCTING_STATE_DIR=/S/state
+ 8003     1  8003 300000 01:02 /R/bin/ccting serve --mcp CCTING_STATE_DIR=/S/other PATH=/bin
+ 8004     1  8004 400000 01:02 /R/bin/ccting serve --mcp CCTING_STATE_DIR=/S/state2 PATH=/bin
+ 8005     1  8005 500000 01:02 /R/bin/ccting serve --mcp
+ 8006  4242  4242 600000 00:01 node /R/tool/tessera_run.mjs TESSERA_BIN=/R/bin/ccting CCTING_STATE_DIR=/S/state
+";
+
 const MATCH: &str = "--match /R/fork --match /R/bin/ccting --match /R/up";
 
 struct Run {
@@ -53,6 +61,7 @@ struct Run {
 fn fake_ps(dir: &TestDir) -> PathBuf {
     dir.write("ps/rows.a", ROWS_A);
     dir.write("ps/rows.b", ROWS_B);
+    dir.write("ps/rows.env", ROWS_ENV);
     let bin = dir.path.join("ps/ps");
     fs::write(
         &bin,
@@ -63,7 +72,6 @@ fn fake_ps(dir: &TestDir) -> PathBuf {
     bin
 }
 
-/// Runs `node tool/rss_sample.mjs <args>` (split on whitespace) with PARITY_PS set to the fake, under a 60 s hang guard.
 fn rss_sample(dir: &TestDir, args: &str) -> Run {
     let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/tool/rss_sample.mjs");
     let (out, err) = (dir.path.join("stdout"), dir.path.join("stderr"));
@@ -180,6 +188,34 @@ fn records_interval_and_settled_time() {
 }
 
 #[test]
+fn stop_file_mode_writes_the_samples_and_prints_the_peak() {
+    let cases = [
+        ("every process of the binary", "", "1251000\n", &[5001, 5002, 5003, 6001, 6002, 7001, 8001, 8002][..]),
+        ("only the run's state dir", "--state-dir /S/state", "120000\n", &[8001, 8002][..]),
+    ];
+    for (name, extra, printed, pids) in cases {
+        let dir = TestDir::new("rss-stop-file");
+        dir.write("stop", "");
+        let args = format!("{MATCH} {extra} --driver-pid 4242 --interval-ms 10 --stop stop --out out.json");
+        let run = rss_sample(&dir, &args);
+        assert_eq!(run.code, 0, "{name}: {}", run.stderr);
+        assert_eq!(run.stdout, printed, "{name}");
+        let text = dir.read("out.json");
+        assert!(!text.contains("hidden"), "{name}: the environment is written: {text}");
+        let out: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(out["intervalMs"], 10, "{name}");
+        assert_eq!(out["samples"].as_array().unwrap().len(), 2, "{name}: one sample at start, one at stop");
+        let counted: Vec<u64> = out["summary"]["peak"]["processes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["pid"].as_u64().unwrap())
+            .collect();
+        assert_eq!(counted, pids, "{name}");
+    }
+}
+
+#[test]
 fn usage_errors_exit_2() {
     let cases = [
         (
@@ -198,10 +234,18 @@ fn usage_errors_exit_2() {
             "unknown option",
             "--match /R --driver-pid 4242 --interval-ms 10 --run-ms 0 --settle-ms 0 --bogus",
         ),
+        ("no mode", "--match /R --driver-pid 4242 --interval-ms 10"),
+        (
+            "both modes",
+            "--match /R --driver-pid 4242 --interval-ms 10 --run-ms 0 --settle-ms 0 --stop s --out o",
+        ),
+        ("stop without out", "--match /R --driver-pid 4242 --interval-ms 10 --stop s"),
+        ("run without settle", "--match /R --driver-pid 4242 --interval-ms 10 --run-ms 0"),
     ];
     for (name, args) in cases {
         let run = rss_sample(&TestDir::new("rss-usage"), args);
         assert_eq!(run.code, 2, "{name}: {}", run.stderr);
+        assert!(run.stderr.contains("usage: rss_sample.mjs"), "{name}: {}", run.stderr);
     }
 }
 

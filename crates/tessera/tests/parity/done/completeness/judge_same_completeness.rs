@@ -1,11 +1,6 @@
-//! Rule 45 across forms: the CLI command and the MCP tool give the same completeness for the same query.
-use super::{completeness_line_details, completeness_owner, completeness_stream, stdout_json, DoneAnswer};
-use crate::done::{RuleOutcome, RuleVerdict};
+use super::{completeness_line_details, completeness_owner, completeness_stream, DoneAnswer};
+use crate::done::{stdout_json, RuleOutcome, RuleVerdict};
 
-/// One rule 45 verdict per CLI answer `<stem>.cli-<form>` whose MCP answer `<stem>.mcp-<form>` is in `answers`, on
-/// the CLI answer: PASS when both give the same reasons' words in the same order (text: its completeness line; JSON:
-/// its `completeness.reasons` details), so the same line and the same object. A pair where either gives no
-/// completeness is left to the single-answer verdict.
 pub fn judge_same_completeness(answers: &[DoneAnswer]) -> Vec<RuleVerdict> {
     answers
         .iter()
@@ -22,16 +17,14 @@ pub fn judge_same_completeness(answers: &[DoneAnswer]) -> Vec<RuleVerdict> {
                 answer: cli.id.clone(),
                 line: None,
                 outcome: failure.map_or(RuleOutcome::Pass, RuleOutcome::Fail),
-                owner: completeness_owner(cli, stdout_json(cli).is_some()).to_string(),
+                owner: completeness_owner(cli, stdout_json(&cli.stdout).is_some()).to_string(),
             })
         })
         .collect()
 }
 
-/// The words of each reason the answer gives, in order: its JSON object's details, or its first text completeness
-/// line's; None when it gives no completeness.
 fn details(answer: &DoneAnswer) -> Option<Vec<String>> {
-    if let Some(value) = stdout_json(answer) {
+    if let Some(value) = stdout_json(&answer.stdout) {
         let reasons = value["completeness"]["reasons"].as_array()?;
         return Some(reasons.iter().map(|r| r["detail"].as_str().unwrap_or_default().to_string()).collect());
     }

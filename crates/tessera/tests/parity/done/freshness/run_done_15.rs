@@ -16,8 +16,8 @@ mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::done::freshness::{
-        judge_branch_switch, judge_cut_short, judge_edit_one_state, judge_edit_while_query, judge_query_answer,
-        read_case_files, CaseFiles,
+        judge_branch_switch, judge_cut_short, judge_edit_one_state, judge_edit_while_query,
+        judge_query_answer, read_case_files, CaseFiles,
     };
     use crate::done::{fail_judged, render_verdicts, RuleOutcome, RuleVerdict};
 

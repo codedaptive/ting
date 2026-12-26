@@ -1,8 +1,8 @@
 use serde_json::Value;
 
-const STATE_KEYS: [&str; 5] = ["indexState", "indexPath", "lastIndexed", "dbSizeBytes", "walSizeBytes"];
+const STATUS_KEYS: [&str; 4] = ["indexPath", "lastIndexed", "dbSizeBytes", "walSizeBytes"];
 
-pub fn strip_index_state(answer: &str) -> String {
+pub fn strip_index_state(answer: &str, is_status: bool) -> String {
     let lines: Vec<&str> = answer.split_inclusive('\n').collect();
     let trailer = lines
         .iter()
@@ -12,7 +12,9 @@ pub fn strip_index_state(answer: &str) -> String {
     let stdout = lines[..trailer].concat();
     let stdout = match serde_json::from_str::<Value>(&stdout) {
         Ok(Value::Object(mut object)) => {
-            object.retain(|key, _| !STATE_KEYS.contains(&key.as_str()));
+            object.retain(|key, _| {
+                key != "indexState" && !(is_status && STATUS_KEYS.contains(&key.as_str()))
+            });
             format!("{:#}\n", Value::Object(object))
         }
         _ => without_footer(&lines[..trailer]),

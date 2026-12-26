@@ -1,6 +1,6 @@
 //! The judge of Done 15's cut-short case (SPEC-ting-server rule 56).
 use super::{case_verdict, same_revision, step_state, CaseFiles};
-use crate::done::{RuleOutcome, RuleVerdict};
+use crate::done::{exit_code, RuleOutcome, RuleVerdict};
 
 /// Where an answer's state adds `incomplete-index`: a layer whose last job did not finish, or has no record of one.
 const OWNER: &str = "tools crates/tool-support/src/completeness/completeness_add_state.rs:14";
@@ -47,15 +47,13 @@ pub fn judge_cut_short(case: &CaseFiles) -> Vec<RuleVerdict> {
         .collect()
 }
 
-/// The clone's `head` when the case happened as scripted, else the step to report and why it was not.
 fn happened(case: &CaseFiles) -> Result<&str, (&'static str, String)> {
     if case.facts.get("killed").map(String::as_str) != Some("yes") {
         let why = case.facts.get("why").map_or("the case did not run", String::as_str);
         return Err(("index", format!("the build could not be cut short: {why}")));
     }
     let raw = case.steps.get("index").ok_or(("index", "the case wrote no `index` answer".to_string()))?;
-    let exit = raw.lines().rev().find_map(|line| line.strip_prefix("--- exit ")?.strip_suffix(" ---"));
-    match exit {
+    match exit_code(raw) {
         Some("0") => return Err(("index", "the build finished before the kill: it exited 0".to_string())),
         Some("2") if raw.contains(KILLED) => {}
         Some(code) => {

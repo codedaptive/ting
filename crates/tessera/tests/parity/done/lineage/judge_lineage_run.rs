@@ -1,8 +1,8 @@
 use crate::done::{RuleOutcome, RuleVerdict};
 
 use super::{
-    compare_level, judge_broke, judge_depth, judge_first_call, judge_guidance, judge_ninth, judge_parent_link,
-    judge_parent_moves, judge_step, step_stage, LineageRun, StepFacts, LEVEL_QUERIES, SYNC_OWNER,
+    compare_level, judge_broke, judge_depth, judge_first_call, judge_fresh_worktree, judge_guidance, judge_ninth,
+    judge_parent_link, judge_parent_moves, judge_step, step_stage, LineageRun, StepFacts, LEVEL_QUERIES, SYNC_OWNER,
 };
 
 const LEVEL_OWNER: &str = "parity crates/tessera/tests/parity/scenarios/lineage/level_compare.sh";
@@ -37,13 +37,14 @@ pub fn judge_lineage_run(run: &LineageRun) -> Vec<RuleVerdict> {
     verdicts.extend(judge_ninth(run));
     verdicts.extend(judge_first_call(run));
     verdicts.extend(judge_parent_moves(run));
+    verdicts.extend(judge_fresh_worktree(run));
     verdicts
 }
 
 fn judge_levels(run: &LineageRun) -> Vec<RuleVerdict> {
     let levels: usize = run.fact("levels").parse().unwrap_or(0);
     let mut verdicts: Vec<RuleVerdict> = run.steps.iter().map(|step| judge_level_step(run, step, levels)).collect();
-    for n in 1..levels {
+    for n in 1..levels + usize::from(run.fact("layout") == "given") {
         for query in LEVEL_QUERIES {
             let answer = format!("{}/level-{n}/head-fresh/{query}", run.name);
             if !run.steps.iter().any(|(id, _, _)| *id == answer) {

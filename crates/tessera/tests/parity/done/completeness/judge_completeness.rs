@@ -1,8 +1,7 @@
-//! Rule 45 on one answer: it says whether it is complete, in its form's shape and place.
 use serde_json::Value;
 
-use super::{completeness_line_details, completeness_owner, completeness_stream, stdout_json, DoneAnswer};
-use crate::done::{RuleOutcome, RuleVerdict};
+use super::{completeness_line_details, completeness_owner, completeness_stream, DoneAnswer};
+use crate::done::{stdout_json, RuleOutcome, RuleVerdict};
 
 /// The index lines a completeness line comes before (SPEC-ting-server rules 45 and 53).
 fn is_state_line(line: &str) -> bool {
@@ -15,13 +14,8 @@ fn may_follow(line: &str) -> bool {
     line.is_empty() || is_state_line(line) || line.starts_with("Checkpoint: ")
 }
 
-/// Rule 45's verdict on `answer`. JSON (its stdout is one object): a top-level `completeness` of a bool `complete`
-/// and a `reasons` list of `{kind, detail}` strings, `complete` true exactly when `reasons` is empty. Text: exactly one
-/// completeness line (`Complete.` or `May be missing edges: ...`), after the entries and notes and before every
-/// `Stale:` and `Index:` line, so only those, blank lines and a `Checkpoint:` line follow it. A `--quiet` form: that
-/// line on stderr, and stdout holds the entries alone, with no completeness, `Stale:` or `Index:` line.
 pub fn judge_completeness(answer: &DoneAnswer) -> RuleVerdict {
-    let json = stdout_json(answer);
+    let json = stdout_json(&answer.stdout);
     let (failure, line) = match &json {
         Some(value) => (object_failure(&value["completeness"]), None),
         None => text_failure(answer),

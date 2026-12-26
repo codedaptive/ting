@@ -20,7 +20,8 @@ fn zut_compare_cell() {
         ("a not run outranks a pass", "3", 1, vec![(steps[1], not_run), (steps[2], Pass)], "NOT RUN 1 of 2"),
         ("a case with no answer", "3", 2, vec![("r/level-2/head-fresh/explore", fail.clone()), (steps[3], Pass)], "FAIL 1 of 2"),
         ("other verdicts only", "3", 2, vec![("r/run", fail.clone()), ("r/depth/level-2", Pass), (steps[2], Pass)], "not run"),
-        ("level k takes the other cases", "3", 3, vec![(steps[0], Pass), (steps[2], fail)], "PASS 1"),
+        ("level k takes the other cases", "3", 3, vec![(steps[0], Pass), (steps[2], fail.clone())], "PASS 1"),
+        ("level k takes its own head-fresh answers", "3", 3, vec![("r/level-3/head-fresh/query", fail), (steps[0], Pass)], "FAIL 1 of 2"),
     ] {
         let run = LineageRun {
             name: "r".into(),

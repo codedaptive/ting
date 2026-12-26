@@ -1,12 +1,17 @@
 use serde_json::Value;
 
 use crate::done::freshness::{split_raw, text_state};
+use crate::done::stdout_json;
 
 pub fn index_state_layers(raw: &str, levels: usize) -> Result<(), String> {
     let parts = split_raw(raw);
-    match serde_json::from_str::<Value>(&parts.stdout.join("\n")) {
-        Ok(answer) if answer.is_object() => json_layers(&answer, levels),
-        _ => {
+    let on_stdout = parts.stdout.iter().any(|line| !line.trim().is_empty());
+    if let Some(line) = parts.stderr.iter().find(|line| on_stdout && line.starts_with("Index: ")) {
+        return Err(format!("Index line on stderr beside the stdout state: {line}"));
+    }
+    match stdout_json(&parts.stdout) {
+        Some(answer) => json_layers(&answer, levels),
+        None => {
             let n = text_state(&parts)?.layers.len();
             if n == levels { Ok(()) } else { Err(format!("{n} Index lines, want {levels}")) }
         }

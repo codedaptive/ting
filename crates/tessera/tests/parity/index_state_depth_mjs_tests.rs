@@ -51,4 +51,26 @@ fn zit_index_state_depth_mjs() {
         assert_eq!(output.stdout, stdout.as_bytes(), "{name}");
         assert!(stderr.contains(why), "{name}: {stderr}");
     }
+    let linked = [
+        ("root links to the project", "real", "link", 0, "1\n"),
+        ("project links to the root", "link", "real", 0, "1\n"),
+        ("root links to another project", "other", "link", 1, ""),
+    ];
+    for (name, project, root, code, stdout) in linked {
+        let dir = TestDir::new("index-state-depth-link");
+        for folder in ["real", "other"] {
+            std::fs::create_dir(dir.path.join(folder)).unwrap();
+        }
+        std::os::unix::fs::symlink(dir.path.join("real"), dir.path.join("link")).unwrap();
+        let status = serde_json::json!({"initialized": true, "projectPath": dir.path.join(project), "indexState": [{}]});
+        dir.write("status.json", &status.to_string());
+        let output = Command::new("node")
+            .arg(&script)
+            .arg(dir.path.join("status.json"))
+            .arg(dir.path.join(root))
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(code), "{name}: {}", String::from_utf8_lossy(&output.stderr));
+        assert_eq!(output.stdout, stdout.as_bytes(), "{name}");
+    }
 }

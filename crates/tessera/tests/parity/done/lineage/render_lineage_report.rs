@@ -1,7 +1,8 @@
-use crate::done::RuleOutcome::{Fail, NotRun};
 use crate::done::{render_verdicts, RuleVerdict};
 
-use super::{compare_cell, level_tool_table, sparse_layout, LineageRun};
+use super::{
+    compare_cell, fresh_worktree_line, level_tool_table, mode_verdict, run_verdict, sparse_layout, LineageRun,
+};
 
 const PLAIN: &str = "Level 1 is the run's clone; every level above it is a full git worktree of that clone \
     (`git worktree add`), its parent set with `git config branch.<branch>.ccvcslibParent` and the clone's \
@@ -13,15 +14,18 @@ const SPARSE: &str = "Level 1 is the run's clone; every level above it is a git 
     the sparse set through ccvcslib from `<git dir>/info/sparse-checkout`.";
 const GIVEN: &str = "Each level is a folder made by ccwuji outside the run; level 1 is the trunk. The run made no \
     clone, set no git config and changed no sparse set: each level's branch, `ccvcslibParent`, git config, patterns \
-    and inheritance are read from the folders. Every level answers the read-only cases against a full-tree expected \
-    view at its HEAD; level k then answers the outside-cone case.";
-const COMPARED: &str = "Levels 1 to k-1 each answer the read-only cases against an expected view built at that \
-    level's HEAD and scope, and level k answers every case.";
+    and inheritance are read from the folders. Level 1 answers the read-only cases against a cone view of its own \
+    sparse set, and every level above it against a full-tree expected view at its HEAD; level k then answers the \
+    outside-cone case.";
+const COMPARED: &str = "Levels 1 to k-1 each answer the read-only cases, and level k answers every case. \
+    The expected view for each level is a full checkout at that level's HEAD.";
+const CONE: &str = "Only `PARITY_SPARSE_REFERENCE=cone` changes the expected view for sparse levels \
+    to a cone sparse checkout.";
 
 pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[RuleVerdict]) -> String {
     let (mode, made) = match layout {
         "plain" => ("plain Git", format!("{PLAIN} {COMPARED}")),
-        "sparse" => ("Git sparse (cone)", format!("{SPARSE} {COMPARED}")),
+        "sparse" => ("Git sparse (cone)", format!("{SPARSE} {COMPARED} {CONE}")),
         "given" => ("Wuji given folders", GIVEN.into()),
         other => (other, COMPARED.into()),
     };
@@ -82,6 +86,7 @@ fn run_section(run: &LineageRun, own: &[RuleVerdict]) -> String {
         let branch = run.fact("parent_moves_branch");
         text.push_str(&format!("\nParent moves: {commit} on {branch}; level k {child} asked after it.\n"));
     }
+    text.push_str(&fresh_worktree_line(run));
     text
 }
 
@@ -114,52 +119,4 @@ fn first_call_cell(run: &LineageRun, n: usize) -> String {
     };
     let ready = if run.fact(&format!("ready_exit_{k}")) == "0" { "ready" } else { "not ready" };
     format!("exit {exit}; {builder}; {status}; {ready}")
-}
-
-fn run_verdict(verdicts: &[RuleVerdict]) -> &'static str {
-    if verdicts.iter().any(|v| matches!(v.outcome, Fail(_))) {
-        return "FAIL";
-    }
-    if verdicts.iter().any(|v| matches!(&v.outcome, NotRun(why) if why.starts_with("NOT READY"))) {
-        return "NOT READY";
-    }
-    if verdicts.is_empty() || verdicts.iter().any(|v| matches!(v.outcome, NotRun(_))) {
-        return "NOT RUN";
-    }
-    "PASS"
-}
-
-fn mode_verdict(layout: &str, shapes: &[(&str, &str)], run_verdicts: &[&str]) -> String {
-    if let Some(worst) = ["FAIL", "NOT READY"].into_iter().find(|v| run_verdicts.contains(v)) {
-        return worst.into();
-    }
-    if shapes.is_empty() {
-        return format!("INCOMPLETE: no {layout} run");
-    }
-    let missing = if layout == "given" { Vec::new() } else { missing_shapes(layout, shapes) };
-    if !missing.is_empty() {
-        return format!("INCOMPLETE: not run in this run: {}", missing.join(", "));
-    }
-    if run_verdicts.contains(&"NOT RUN") {
-        return "NOT RUN".into();
-    }
-    "PASS".into()
-}
-
-fn missing_shapes(layout: &str, shapes: &[(&str, &str)]) -> Vec<String> {
-    let mut corpora: Vec<&str> = Vec::new();
-    if shapes.iter().any(|&(corpus, _)| corpus != "moot" && corpus != "ting") {
-        corpora.extend(["moot", "ting"]);
-    }
-    for &(corpus, _) in shapes {
-        if !corpora.contains(&corpus) {
-            corpora.push(corpus);
-        }
-    }
-    corpora
-        .into_iter()
-        .flat_map(|corpus| ["4", "8", "9"].map(|n| (corpus, format!("{layout}-{n}"))))
-        .filter(|(corpus, shape)| !shapes.iter().any(|&(c, s)| c == *corpus && s == shape.as_str()))
-        .map(|(corpus, shape)| format!("{corpus}-{shape}"))
-        .collect()
 }

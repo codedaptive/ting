@@ -1,8 +1,7 @@
 // codechi:test zut
 use crate::done::lineage::storage::storage_record;
 use crate::done::lineage::storage::StorageKind::{Generation, Graph, Other, Search};
-
-use super::{file, step};
+use crate::lineage_storage_fixtures::{file, step};
 
 #[test]
 fn zut_storage_record() {
@@ -24,6 +23,10 @@ fn zut_storage_record() {
     for (record, expected) in [
         (first, "graph 9 B, generation 5 B, search 7 B, other 3 B, peak 31 B; \
             pins z: levels/1-zone, clone; a: clone"),
+        (
+            step("01-trunk", vec![], None),
+            "graph 0 B, generation 0 B, search 0 B, other 0 B, peak unknown; pins none",
+        ),
         (edit, "graph 0 B, generation 0 B, search 0 B, other 0 B, peak unknown; absent \
             clone/.ccting/ccting-own-3.db, state/graphs/y.db; status unknown for clone, levels/1-zone; \
             pins unknown"),

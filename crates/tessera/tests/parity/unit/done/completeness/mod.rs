@@ -1,4 +1,3 @@
-//! Unit tests of the Done 13 completeness checks (rules 45 to 48).
 mod completeness_line_details_tests;
 mod completeness_owner_tests;
 mod completeness_stream_tests;
@@ -10,4 +9,3 @@ mod judge_reasons_tests;
 mod judge_same_completeness_tests;
 mod read_done_answer_tests;
 mod reason_kind_of_tests;
-mod stdout_json_tests;

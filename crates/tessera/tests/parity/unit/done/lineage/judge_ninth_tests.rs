@@ -55,7 +55,7 @@ fn zut_judge_ninth() {
         assert_eq!(answers, ["r/ninth/listing", "r/ninth/builder-log", "r/ninth/depth"], "{case}");
         for (verdict, outcome) in got.iter().zip(want) {
             assert_eq!(verdict.rule, 81, "{case}");
-            assert_eq!(verdict.owner, "server crates/server-host/src/overlay/layer_bases.rs:4", "{case}");
+            assert_eq!(verdict.owner, "store crates/shared/src/lineage/lineage_level_ceiling.rs:1", "{case}");
             assert_eq!(verdict.outcome, outcome, "{case} {}", verdict.answer);
         }
     }

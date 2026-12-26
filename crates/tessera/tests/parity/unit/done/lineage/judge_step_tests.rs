@@ -7,8 +7,8 @@ fn zut_judge_step() {
     let ok = "--- exit 0 ---\n";
     let ok_ting = "Index: abc write 1\n--- exit 0 ---\n";
     let sync = "sync crates/index/src/overlay/sync_overlay.rs:87";
-    let search = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:76";
-    let score = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:68 and :76";
+    let search = "tools crates/search/src/search/rank/keep_best_hits.rs:4";
+    let score = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:68 and :75";
     let late = "not reconciled in time: sync crates/index/src/overlay/sync_overlay.rs:87";
     let fresh = "run/edit/edited-fresh/query";
     let at_once = "run/edit/edited/query";
@@ -20,7 +20,32 @@ fn zut_judge_step() {
         \"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
     let old_line = "line 2: ting   \"path\": \"<root>/old.rs\" / expected   \"path\": \"<root>/new.rs\"";
     let stale_line = "line 2: ting   \"path\": \"<root>/old.rs\", / expected   \"path\": \"<root>/new.rs\"";
+    let indexed = "{\"indexPath\":\"a\",\"indexState\":[{\"folder\":\"/deep\",\
+        \"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
+    let reference = "{\"indexPath\":\"b\"}\n--- exit 0 ---\n";
     for (case, key, watch, ting, expected, rule, line, outcome, owner) in [
+        (
+            "status ignores the index path",
+            "run/level-1/head-fresh/status",
+            "vcs",
+            indexed,
+            reference,
+            11,
+            None,
+            Pass,
+            sync,
+        ),
+        (
+            "query compares the index path",
+            fresh,
+            "vcs",
+            indexed,
+            reference,
+            11,
+            Some(2),
+            Fail("line 2: ting   \"indexPath\": \"a\" / expected   \"indexPath\": \"b\"".into()),
+            sync,
+        ),
         (
             "only root, state and stamp differ",
             fresh,
