@@ -8,7 +8,7 @@ use ::tool_support::handlers::test_graph::symbol;
 use super::node_code::node_code;
 
 #[test]
-fn the_lines_of_the_node_are_read_from_disk() {
+fn the_lines_of_a_folder_without_a_chain_are_read_from_disk() {
     let node = Node {
         end_line: 3,
         ..symbol("a", NodeKind::Function, "area", "src/lib.rs", 2)
