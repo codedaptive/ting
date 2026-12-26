@@ -555,3 +555,50 @@ fn zit_root_graph_search_fill_runs_before_the_finish() {
         .collect();
     assert!(failed.is_empty(), "search filled after finish: {failed:?}");
 }
+
+#[test]
+fn zit_pinned_branch_without_newest_moves_and_queues_one_preparation_with_pins_unchanged() {
+    let f = Fixture::new("pinned-branch-without-newest-moves");
+    let mut driver = Driver::start(&f, 2);
+    driver.ensure(&f, 0);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 1);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 2);
+    let moved = f.move_zone();
+    assert_ne!(moved, f.zone_commit);
+    driver.unblock();
+    let old = wait_graph(&f.state, &f.zone_commit);
+    let old_id = old.identity.as_ref().unwrap().clone();
+    assert!(!read(&f.state).branches.iter().any(|branch| branch.repository == old.repository && branch.branch == "zone"));
+    wait_layer(&driver, &f, &f.requests[0]);
+    let layer_snapshot = || {
+        let state = read(&f.state);
+        let layer = state.own_layers.iter().find(|layer| layer.key.folder == f.requests[0].to_str().unwrap()).unwrap();
+        let generation = layer.current_generation.unwrap();
+        let pins = layer.generations.iter().find(|record| record.generation == generation).unwrap().pins.clone();
+        (generation, pins)
+    };
+    let before_layer = layer_snapshot();
+    assert!(before_layer.1.contains(&old_id));
+    let before_jobs = driver.jobs.all().len();
+    write(&f.zone, "zone.rs", "pub fn zone_after_second_move() {}\n");
+    git(&f.zone, &["add", "zone.rs"]);
+    git(&f.zone, &["commit", "-q", "-m", "move zone again"]);
+    let new_commit = git(&f.zone, &["rev-parse", "HEAD"]);
+    let new = wait_graph(&f.state, &new_commit);
+    let new_id = new.identity.as_ref().unwrap();
+    assert_ne!(&old_id, new_id);
+    assert!(wait_for(|| {
+        let state = read(&f.state);
+        state.branches.iter().any(|branch| branch.repository == new.repository && branch.branch == "zone"
+            && branch.identity == *new_id) && state.jobs.is_empty()
+    }));
+    assert!(driver.jobs.wait_for(|lines| lines[before_jobs..].iter().any(|line| line.contains(" job end prepare-graph "))));
+    assert!(graph_file_path(&f.state, &old_id).is_file());
+    assert_eq!(layer_snapshot(), before_layer);
+    let lines = driver.jobs.all();
+    let after = &lines[before_jobs..];
+    assert_eq!(after.iter().filter(|line| line.contains(" job start prepare-graph ")).count(), 1, "{after:?}");
+    for path in &f.requests {
+        assert!(!after.iter().any(|line| line.ends_with(path.to_str().unwrap())), "{after:?}");
+    }
+}
