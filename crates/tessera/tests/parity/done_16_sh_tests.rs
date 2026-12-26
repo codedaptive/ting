@@ -427,6 +427,32 @@ fn done_16_sh_run_shape_compares_every_level() {
 }
 
 #[test]
+fn done_16_sh_run_shape_compares_sparse_against_the_full_tree() {
+    let shape = run_shape("sparse-3", &[("PARITY_SPARSE_REFERENCE", "full")], false, true);
+    let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
+    assert_eq!(shape.out.code, 0, "{diag}");
+    let run = read_lineage_run(&shape.answer).unwrap();
+    for (key, value) in [
+        ("sparse_reference", "full"),
+        ("scope_level_1", "full"),
+        ("scope_level_2", "full"),
+        ("sparse_config_level_2", "core.sparseCheckout=true core.sparseCheckoutCone=true"),
+    ] {
+        assert_eq!(run.fact(key), value, "{key}: {diag}");
+    }
+    assert!(run.fact("outside_cone_tree").ends_with("\tparity-outside/Outside.swift"), "{diag}");
+    let rows = judge_lineage_run(&run);
+    for level in 1..=2 {
+        let prefix = format!("moot-sparse-3/level-{level}/head-fresh/");
+        assert!(!rows.iter().any(|row| row.answer.starts_with(&prefix) && matches!(&row.outcome, RuleOutcome::Fail(_))), "{prefix}: {rows:?}");
+        for tool in ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"] {
+            let id = format!("{prefix}{tool}");
+            assert!(rows.iter().any(|row| row.answer == id), "missing {id}: {rows:?}");
+        }
+    }
+}
+
+#[test]
 fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     let shape = run_shape("plain-9", &[], true, false);
     let (out, answer) = (&shape.out, &shape.answer);
@@ -637,6 +663,7 @@ fn done_16_sh_run_shape_compares_four_levels() {
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 0, "{diag}");
     let run = read_lineage_run(&shape.answer).unwrap();
+    assert_eq!(run.fact("sparse_reference"), "cone", "{diag}");
     assert_eq!(run.fact("depth_level_3"), "3", "{diag}");
     assert_eq!(run.fact("not_read_in_time_level_3"), "1", "{diag}");
     assert!(shape.answer.join("depth/level-3-not-read-1.json").is_file(), "{diag}");

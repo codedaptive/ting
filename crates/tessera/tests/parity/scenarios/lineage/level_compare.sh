@@ -42,7 +42,7 @@ level_root() {
 
 make_view() {
   git clone -q --no-checkout "$clone" "$lv_view" || broke 'clone'
-  if lv_scope=$(git -C "$lv_root" sparse-checkout list 2>/dev/null) && [ -n "$lv_scope" ]; then
+  if cone_expected && lv_scope=$(git -C "$lv_root" sparse-checkout list 2>/dev/null) && [ -n "$lv_scope" ]; then
     printf '%s\n' "$lv_scope" | git -C "$lv_view" sparse-checkout set --cone --stdin || broke 'sparse checkout'
   fi
   git -C "$lv_view" checkout -q --detach "$lv_head" || broke 'checkout'
