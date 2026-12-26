@@ -2,11 +2,10 @@ use crate::done::{RuleOutcome, RuleVerdict};
 
 use super::{
     compare_level, judge_broke, judge_depth, judge_first_call, judge_guidance, judge_ninth, judge_parent_link,
-    judge_parent_moves, judge_step, step_stage, LineageRun, StepFacts, SYNC_OWNER,
+    judge_parent_moves, judge_step, step_stage, LineageRun, StepFacts, LEVEL_QUERIES, SYNC_OWNER,
 };
 
 const LEVEL_OWNER: &str = "parity crates/tessera/tests/parity/scenarios/lineage/level_compare.sh";
-const LEVEL_QUERIES: [&str; 4] = ["query", "callers-root", "callers-callee", "explore"];
 
 pub fn judge_lineage_run(run: &LineageRun) -> Vec<RuleVerdict> {
     let fail = |why: &str| failed(format!("{}/run", run.name), why.into(), SYNC_OWNER);
