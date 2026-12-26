@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use super::{DirListing, FileMetadata, FileRead, FileRequest, FileSourceError};
+use super::{DirListing, FileMetadata, FileRead, FileRequest, FileSourceError, UnnamedEntry};
 
 pub trait FileSource: Send + Sync {
     fn read_files(&self, requests: &[FileRequest], limit: u64) -> Vec<Result<FileRead, FileSourceError>>;
@@ -16,6 +16,10 @@ pub trait FileSource: Send + Sync {
     }
 
     fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError>;
+
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+        self.list_directory(path).map(|_| Vec::new())
+    }
 
     fn is_dir(&self, path: &Path) -> bool;
 

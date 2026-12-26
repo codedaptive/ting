@@ -33,19 +33,22 @@ impl FileSource for MemoryFileSource {
     }
 
     fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> {
-        let (directory, entry) = self.resolve(path)?;
-        if !matches!(entry, MemoryEntry::Dir) {
-            return Err(FileSourceError::NotADirectory);
-        }
         let mut listing = DirListing::default();
-        for (child, entry) in self.entries.iter().filter(|(child, _)| child.parent() == Some(&directory)) {
-            let name = child.file_name().ok_or(FileSourceError::NotFound)?;
-            match name.to_str() {
-                Some(name) => listing.entries.push(DirEntry { name: name.to_owned(), kind: entry.kind() }),
-                None => listing.unnamed.push(unnamed_entry(self, child, name, entry)),
-            }
-        }
+        visit_children(self, path, |child, name, entry| match name.to_str() {
+            Some(name) => listing.entries.push(DirEntry { name: name.to_owned(), kind: entry.kind() }),
+            None => listing.unnamed.push(unnamed_entry(self, child, name, entry)),
+        })?;
         Ok(listing)
+    }
+
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+        let mut paths = Vec::new();
+        visit_children(self, path, |child, name, entry| {
+            if name.to_str().is_none() {
+                paths.push((unnamed_entry(self, child, name, entry), child.clone()));
+            }
+        })?;
+        Ok(paths)
     }
 
     fn is_dir(&self, path: &Path) -> bool {
@@ -68,6 +71,21 @@ impl FileSource for MemoryFileSource {
             modified_at: self.modified_at,
         })
     }
+}
+
+fn visit_children(
+    source: &MemoryFileSource,
+    path: &Path,
+    mut visit: impl FnMut(&PathBuf, &OsStr, &MemoryEntry),
+) -> Result<(), FileSourceError> {
+    let (directory, entry) = source.resolve(path)?;
+    if !matches!(entry, MemoryEntry::Dir) {
+        return Err(FileSourceError::NotADirectory);
+    }
+    for (child, entry) in source.entries.iter().filter(|(child, _)| child.parent() == Some(&directory)) {
+        visit(child, child.file_name().ok_or(FileSourceError::NotFound)?, entry);
+    }
+    Ok(())
 }
 
 fn unnamed_entry(source: &MemoryFileSource, child: &Path, name: &OsStr, entry: &MemoryEntry) -> UnnamedEntry {

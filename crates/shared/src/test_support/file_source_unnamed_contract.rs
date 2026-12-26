@@ -1,6 +1,6 @@
 use crate::EntryKind::{Directory, File, Symlink};
 use crate::LinkTarget::{Broken, CannotFollow, Followed};
-use crate::{DirEntry, DirListing, UnnamedEntry};
+use crate::{DirEntry, DirListing, FileRead, FileRequest, UnnamedEntry};
 
 use super::{sorted_listing::sorted_listing, ContractSubject, FileSourceFixture};
 
@@ -17,6 +17,8 @@ pub fn file_source_unnamed_contract(build: impl FnOnce(&FileSourceFixture) -> Co
             DirEntry { name: "dir".into(), kind: Directory },
             DirEntry { name: "target.txt".into(), kind: File },
             DirEntry { name: "main.rs".into(), kind: File },
+            DirEntry { name: "script".into(), kind: File },
+            DirEntry { name: "notes".into(), kind: File },
             DirEntry { name: "cycle".into(), kind: Symlink },
         ],
         unnamed: vec![
@@ -30,14 +32,64 @@ pub fn file_source_unnamed_contract(build: impl FnOnce(&FileSourceFixture) -> Co
             unnamed(Symlink, Some(b"d".to_vec()), Some(Followed(Directory)), "\u{FFFD}dirlink.d"),
             unnamed(Symlink, Some(b"rs".to_vec()), Some(Broken), "\u{FFFD}broken.rs"),
             unnamed(Symlink, Some(b"rs".to_vec()), Some(CannotFollow), "\u{FFFD}loop.rs"),
+            unnamed(Symlink, None, Some(Followed(File)), "\u{FFFD}run"),
+            unnamed(Symlink, None, Some(Followed(File)), "\u{FFFD}readme"),
         ],
     };
     let nested = DirListing {
         entries: vec![],
         unnamed: vec![unnamed(File, Some(b"rs".to_vec()), None, "\u{FFFD}nested.rs")],
     };
+    check_unnamed_paths(&subject, &top, &nested);
     for (path, expected) in [(&subject.root, top), (&subject.root.join("dir"), nested)] {
         let actual = subject.source.list_directory(path);
         assert_eq!(actual.map(sorted_listing), Ok(sorted_listing(expected)), "list_directory: {path:?}");
     }
+}
+
+fn check_unnamed_paths(subject: &ContractSubject, top: &DirListing, nested: &DirListing) {
+    let root = &subject.root;
+    let source = &subject.source;
+    let paths = source.unnamed_paths(root).expect("unnamed_paths: root");
+    let nested_root = root.join("dir");
+    let nested_paths = source.unnamed_paths(&nested_root).expect("unnamed_paths: nested");
+    for (name, dir, actual, expected) in [
+        ("root", root, &paths, top),
+        ("nested", &nested_root, &nested_paths, nested),
+    ] {
+        let mut entries: Vec<_> = actual.iter().map(|(entry, _)| entry.clone()).collect();
+        entries.sort();
+        let mut expected_entries = expected.unnamed.clone();
+        expected_entries.sort();
+        assert_eq!(entries, expected_entries, "unnamed_paths entries: {name}");
+        for (entry, path) in actual {
+            assert_eq!(path.parent(), Some(dir.as_path()), "unnamed_paths parent: {name}: {entry:?}");
+            let file_name = path.file_name().expect("unnamed_paths filename");
+            assert_eq!(file_name.to_str(), None, "unnamed_paths raw name: {name}: {entry:?}");
+            assert_eq!(file_name.to_string_lossy(), entry.lossy_name, "unnamed_paths lossy name: {name}");
+        }
+    }
+    let path = |name: &str| {
+        paths.iter().find(|(entry, _)| entry.lossy_name == name)
+            .unwrap_or_else(|| panic!("unnamed_paths missing: {name}"))
+            .1.clone()
+    };
+    for (name, lossy, size, bytes) in [
+        ("shebang", "\u{FFFD}run", 35, b"#!/usr/bin/env python3\nprint('hi')\n".as_slice()),
+        ("no shebang", "\u{FFFD}readme", 12, b"plain words\n".as_slice()),
+        ("plain file", "\u{FFFD}source.rs", 0, b"".as_slice()),
+    ] {
+        let path = path(lossy);
+        let mut actual = source.read_file(&path, 64);
+        if let Ok(read) = &mut actual {
+            assert_eq!(read.modified_at.take(), subject.modified_at, "read_file modified_at: {name}");
+        }
+        assert_eq!(actual, Ok(FileRead { path, size, modified_at: None, bytes: Some(bytes.to_vec()) }), "read_file: {name}");
+    }
+    let path = path("\u{FFFD}data.bin");
+    assert_eq!(
+        source.read_files(&[FileRequest { path: path.clone(), size: Some(1000) }], 64),
+        vec![Ok(FileRead { path, size: 1000, modified_at: None, bytes: None })],
+        "read_files: over limit, known size"
+    );
 }
