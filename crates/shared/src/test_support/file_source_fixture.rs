@@ -66,6 +66,7 @@ impl FileSourceFixture {
                 (os_name("", 1, "data.bin"), EntryKind::File),
                 (os_name("", 1, "dir"), EntryKind::Directory),
                 (os_name("dir/", 1, "nested.rs"), EntryKind::File),
+                (os_name("dir/", 1, "alpha.rs"), EntryKind::File),
             ],
             unnamed_links: vec![
                 (os_name("", 1, "filelink"), "target.txt".into()),

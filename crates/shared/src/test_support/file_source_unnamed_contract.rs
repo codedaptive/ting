@@ -38,7 +38,10 @@ pub fn file_source_unnamed_contract(build: impl FnOnce(&FileSourceFixture) -> Co
     };
     let nested = DirListing {
         entries: vec![],
-        unnamed: vec![unnamed(File, Some(b"rs".to_vec()), None, "\u{FFFD}nested.rs")],
+        unnamed: vec![
+            unnamed(File, Some(b"rs".to_vec()), None, "\u{FFFD}nested.rs"),
+            unnamed(File, Some(b"rs".to_vec()), None, "\u{FFFD}alpha.rs"),
+        ],
     };
     check_unnamed_paths(&subject, &top, &nested);
     for (path, expected) in [(&subject.root, top), (&subject.root.join("dir"), nested)] {
