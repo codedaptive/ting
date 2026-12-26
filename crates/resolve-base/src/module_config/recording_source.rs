@@ -2,7 +2,9 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use ::shared::{DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError};
+use ::shared::{
+    DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
+};
 
 pub(super) struct RecordingSource<'a> {
     pub(super) inner: &'a dyn FileSource,
@@ -28,6 +30,10 @@ impl FileSource for RecordingSource<'_> {
 
     fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> {
         self.inner.list_directory(path)
+    }
+
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+        self.inner.unnamed_paths(path)
     }
 
     fn is_dir(&self, path: &Path) -> bool {
