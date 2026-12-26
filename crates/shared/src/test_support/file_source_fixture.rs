@@ -54,6 +54,8 @@ impl FileSourceFixture {
             files: vec![
                 ("target.txt".into(), b"t".to_vec()),
                 ("main.rs".into(), b"fn main() {}".to_vec()),
+                ("script".into(), b"#!/usr/bin/env python3\nprint('hi')\n".to_vec()),
+                ("notes".into(), b"plain words\n".to_vec()),
             ],
             links: vec![("cycle".into(), "cycle".into())],
             dirs: vec![],
@@ -72,6 +74,8 @@ impl FileSourceFixture {
                 (os_name("", 1, "dirlink.d"), "dir".into()),
                 (os_name("", 1, "broken.rs"), "nowhere".into()),
                 (os_name("", 1, "loop.rs"), "cycle".into()),
+                (os_name("", 1, "run"), "script".into()),
+                (os_name("", 1, "readme"), "notes".into()),
             ],
         }
     }
