@@ -1,5 +1,9 @@
 // codechi:test zut
+use std::ffi::OsString;
+use std::os::unix::ffi::OsStringExt;
 use std::path::Path;
+
+use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 
 use super::unnamed_fixture::{counts, unnamed_fixture, unnamed_tree};
 use crate::discover::{scan_directory_walk, ScanConfig, ScanSkipStats};
@@ -33,6 +37,47 @@ fn zut_scan_directory_walk_counts_unnamed_entries_without_listing_them() {
         }
         assert_eq!(stats.map(counts), expected, "{suffix}");
     }
+}
+
+#[test]
+fn zut_scan_directory_walk_unnamed_python_scripts() {
+    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let script = b"#!/usr/bin/env python3\nprint('hi')\n".to_vec();
+    let mut oversized = script.clone();
+    oversized.resize(1_048_577, b'x');
+    let rows = [
+        ("script", script.clone(), false, (1, 0, 0, 0, 0)),
+        ("plain", b"plain text\n".to_vec(), false, (0, 0, 0, 0, 0)),
+        ("oversized", oversized, false, (0, 0, 0, 0, 0)),
+        ("included script", script, true, (1, 0, 0, 0, 0)),
+        ("included plain", b"plain text\n".to_vec(), true, (0, 0, 0, 1, 1)),
+    ];
+    let mut outcomes = Vec::new();
+    for (name, body, ignored, expected) in rows {
+        let mut named = vec![("target".into(), body), ("root/gen/keep.rs".into(), vec![])];
+        if ignored {
+            named.push(("root/.gitignore".into(), b"gen/\n".to_vec()));
+        }
+        let fixture = FileSourceFixture {
+            files: named,
+            links: vec![],
+            dirs: vec![],
+            others: vec![],
+            unnamed: vec![],
+            unnamed_links: vec![(OsString::from_vec(b"root/gen/\xffrun".to_vec()), "target".into())],
+        };
+        let files = MemoryFileSource::from_fixture(root.parent().unwrap(), &fixture, None, true);
+        let config = ScanConfig {
+            include: if ignored { vec!["gen/**".into()] } else { vec![] },
+            ..Default::default()
+        };
+        let mut stats = ScanSkipStats::default();
+        let listing = scan_directory_walk(&NoRepository, &files, root, &config, None, Some(&mut stats));
+        assert_eq!(listing, ["gen/keep.rs"], "{name}");
+        outcomes.push((name, counts(stats), expected));
+    }
+    let failures: Vec<_> = outcomes.into_iter().filter(|(_, actual, expected)| actual != expected).collect();
+    assert!(failures.is_empty(), "{failures:?}");
 }
 
 #[test]

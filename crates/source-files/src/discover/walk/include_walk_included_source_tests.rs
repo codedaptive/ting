@@ -9,6 +9,7 @@ fn inclusion_requires_a_source_classification() {
     with_walk(config, Default::default(), |walk| {
         let unnamed = UnnamedMatch {
             path: walk.root.join("gen/x.ts"),
+            raw: None,
             kind: ::shared::EntryKind::Symlink,
             classification: None,
             key: ("gen/".into(), 0),
