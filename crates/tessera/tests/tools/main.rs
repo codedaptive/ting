@@ -86,6 +86,7 @@ mod tool_explore_skeleton;
 mod tool_explore_text;
 mod tool_fresh;
 mod tool_grep;
+mod tool_grep_call_root;
 mod tool_grep_in_degree;
 mod tool_grep_root;
 mod tool_grep_saved_for;
