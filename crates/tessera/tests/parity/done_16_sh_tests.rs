@@ -415,7 +415,7 @@ fn check_judged(shape: &ShapeRun, failures: &mut Vec<String>) {
 
 #[test]
 fn done_16_sh_run_shape_compares_every_level() {
-    let shape = run_shape("sparse-3", &[], false, true);
+    let shape = run_shape("sparse-3", &[("PARITY_SPARSE_REFERENCE", "cone")], false, true);
     let mut failures = Vec::new();
     let facts = check_facts(&shape, &mut failures);
     check_head_and_scope(&facts, &mut failures);
@@ -428,7 +428,7 @@ fn done_16_sh_run_shape_compares_every_level() {
 
 #[test]
 fn done_16_sh_run_shape_compares_sparse_against_the_full_tree() {
-    let shape = run_shape("sparse-3", &[("PARITY_SPARSE_REFERENCE", "full")], false, true);
+    let shape = run_shape("sparse-3", &[], false, true);
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 0, "{diag}");
     let run = read_lineage_run(&shape.answer).unwrap();
@@ -663,7 +663,7 @@ fn done_16_sh_run_shape_compares_four_levels() {
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 0, "{diag}");
     let run = read_lineage_run(&shape.answer).unwrap();
-    assert_eq!(run.fact("sparse_reference"), "cone", "{diag}");
+    assert_eq!(run.fact("sparse_reference"), "full", "{diag}");
     assert_eq!(run.fact("depth_level_3"), "3", "{diag}");
     assert_eq!(run.fact("not_read_in_time_level_3"), "1", "{diag}");
     assert!(shape.answer.join("depth/level-3-not-read-1.json").is_file(), "{diag}");

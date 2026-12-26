@@ -13,7 +13,7 @@ SIDE=tessera
 corpus=$1; shape=$2; run_dir=$3; out="$4/$1-$2"
 facts="$out/facts.tsv"
 clone="$run_dir/clone"; expected="$run_dir/expected"
-sparse_reference=${PARITY_SPARSE_REFERENCE:-cone}
+sparse_reference=${PARITY_SPARSE_REFERENCE:-full}
 case "$sparse_reference" in
   cone|full) ;;
   *) echo "run-shape: PARITY_SPARSE_REFERENCE must be cone or full" >&2; exit 2 ;;
