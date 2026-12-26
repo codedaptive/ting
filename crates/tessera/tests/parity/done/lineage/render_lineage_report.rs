@@ -11,16 +11,21 @@ const SPARSE: &str = "Level 1 is the run's clone; every level above it is a git 
     folders; each level's git config and patterns are in its Sparse layout table), its parent set with \
     `git config branch.<branch>.ccvcslibParent` and the clone's trunk with `git config ccvcslib.trunk`. Ting reads \
     the sparse set through ccvcslib from `<git dir>/info/sparse-checkout`.";
+const GIVEN: &str = "Each level is a folder made by ccwuji outside the run; level 1 is the trunk. The run made no \
+    clone, set no git config and changed no sparse set: each level's branch, `ccvcslibParent`, git config, patterns \
+    and inheritance are read from the folders. Every level answers the read-only cases against a full-tree expected \
+    view at its HEAD; level k then answers the outside-cone case.";
 const COMPARED: &str = "Levels 1 to k-1 each answer the read-only cases against an expected view built at that \
     level's HEAD and scope, and level k answers every case.";
 
 pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[RuleVerdict]) -> String {
     let (mode, made) = match layout {
-        "plain" => ("plain Git", PLAIN),
-        "sparse" => ("Git sparse (cone)", SPARSE),
-        other => (other, ""),
+        "plain" => ("plain Git", format!("{PLAIN} {COMPARED}")),
+        "sparse" => ("Git sparse (cone)", format!("{SPARSE} {COMPARED}")),
+        "given" => ("Wuji given folders", GIVEN.into()),
+        other => (other, COMPARED.into()),
     };
-    let mut text = format!("# Lineage depth record: {mode}\n\n{made} {COMPARED}\n");
+    let mut text = format!("# Lineage depth record: {mode}\n\n{made}\n");
     let (mut shapes, mut run_verdicts) = (Vec::new(), Vec::new());
     for run in runs.iter().filter(|run| run.fact("layout") == layout) {
         let prefix = format!("{}/", run.name);
@@ -131,6 +136,17 @@ fn mode_verdict(layout: &str, shapes: &[(&str, &str)], run_verdicts: &[&str]) ->
     if shapes.is_empty() {
         return format!("INCOMPLETE: no {layout} run");
     }
+    let missing = if layout == "given" { Vec::new() } else { missing_shapes(layout, shapes) };
+    if !missing.is_empty() {
+        return format!("INCOMPLETE: not run in this run: {}", missing.join(", "));
+    }
+    if run_verdicts.contains(&"NOT RUN") {
+        return "NOT RUN".into();
+    }
+    "PASS".into()
+}
+
+fn missing_shapes(layout: &str, shapes: &[(&str, &str)]) -> Vec<String> {
     let mut corpora: Vec<&str> = Vec::new();
     if shapes.iter().any(|&(corpus, _)| corpus != "moot" && corpus != "ting") {
         corpora.extend(["moot", "ting"]);
@@ -140,17 +156,10 @@ fn mode_verdict(layout: &str, shapes: &[(&str, &str)], run_verdicts: &[&str]) ->
             corpora.push(corpus);
         }
     }
-    let missing: Vec<String> = corpora
+    corpora
         .into_iter()
         .flat_map(|corpus| ["4", "8", "9"].map(|n| (corpus, format!("{layout}-{n}"))))
         .filter(|(corpus, shape)| !shapes.iter().any(|&(c, s)| c == *corpus && s == shape.as_str()))
         .map(|(corpus, shape)| format!("{corpus}-{shape}"))
-        .collect();
-    if !missing.is_empty() {
-        return format!("INCOMPLETE: not run in this run: {}", missing.join(", "));
-    }
-    if run_verdicts.contains(&"NOT RUN") {
-        return "NOT RUN".into();
-    }
-    "PASS".into()
+        .collect()
 }
