@@ -12,6 +12,9 @@ mod file_source_error;
 mod read_text;
 #[cfg(test)]
 mod read_text_tests;
+mod revision_file_source;
+#[cfg(test)]
+mod revision_file_source_tests;
 
 pub use dir_entry::DirEntry;
 pub use dir_listing::DirListing;
@@ -25,3 +28,4 @@ pub use file_request::FileRequest;
 pub use file_source::FileSource;
 pub use file_source_error::FileSourceError;
 pub use read_text::read_text;
+pub use revision_file_source::RevisionFileSource;
