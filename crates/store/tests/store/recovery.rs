@@ -122,6 +122,68 @@ fn recovery_findings_search_tiers() {
 }
 
 #[test]
+fn recovery_drops_a_publishing_duplicate_of_a_published_graph() {
+    for case in ["duplicate", "published", "lone publishing"] {
+        let dir = TempDir::new(case);
+        let state = dir.join("state");
+        let registry = Registry::open_rebuilding(&state, 100).unwrap();
+        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+        let identity = store::identity::graph_identity(&fields);
+        let named = store::location::graph_file_path(&state, &identity);
+        let named_search = named.with_extension("search.db");
+        let named_tier = named.with_extension("search-delta.db");
+        let lone = case == "lone publishing";
+        for id in 1..=if lone { 1 } else { 2 } {
+            assert_eq!(registry.prepare_graph(&graph()).unwrap().0, id, "{case}");
+            let path = store::location::preparing_graph_file_path(&state, id);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let store = Store::open_writer(&path).unwrap();
+            store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields.clone()), 1).unwrap();
+            drop(store);
+            if id == 1 && !lone {
+                std::fs::rename(&path, &named).unwrap();
+                for file in [&named_search, &named_tier] { std::fs::write(file, b"published search").unwrap(); }
+                registry.set_graph_state(id, StoreState::Published, Some(&identity)).unwrap();
+                registry.set_branch_newest(&store::registry::BranchNewest { repository: "repo".into(), branch: "main".into(), parent: Some("parent".into()), scope_digest: "scope".into(), identity: identity.clone() }).unwrap();
+            } else {
+                for file in [path.with_extension("search.db"), path.with_extension("search-delta.db")] { std::fs::write(file, b"preparing search").unwrap(); }
+                registry.set_graph_state(id, StoreState::Publishing, Some(&identity)).unwrap();
+            }
+        }
+        let target = if lone { 1 } else { 2 };
+        let prepared = store::location::preparing_graph_file_path(&state, target);
+        let preparing_files = [prepared.clone(), prepared.with_extension("search.db"), prepared.with_extension("search-delta.db")];
+        let preparing_bytes = preparing_files.iter().map(|file| std::fs::read(file).unwrap()).collect::<Vec<_>>();
+        let named_files = [&named, &named_search, &named_tier];
+        let named_bytes = if lone { vec![] } else { named_files.iter().map(|file| std::fs::read(file).unwrap()).collect::<Vec<_>>() };
+        let before = registry.read().unwrap();
+        if case == "duplicate" {
+            assert_eq!(registry.recovery_findings().unwrap(), vec![RecoveryFinding::PublishingDuplicate { store: RegistryStore::Graph(2) }], "{case}");
+            assert!(registry.drop_publishing_duplicate(2).is_ok(), "{case}");
+            let after = registry.read().unwrap();
+            assert_eq!(after.graphs.len(), 1, "{case}");
+            assert_eq!(after.graphs[0], before.graphs[0], "{case}: published graph unchanged");
+            assert_eq!(after.graphs[0].graph_id, 1, "{case}");
+            assert_eq!(after.graphs[0].identity.as_deref(), Some(identity.as_str()), "{case}");
+            assert_eq!(after.graphs[0].state, StoreState::Published, "{case}");
+            assert_eq!(after.branches, before.branches, "{case}: newest pointer unchanged");
+            assert!(registry.recovery_findings().unwrap().is_empty(), "{case}");
+            for file in &preparing_files { assert!(!file.exists(), "{case}: {}", file.display()); }
+            let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+            let branches: i64 = connection.query_row("SELECT COUNT(*) FROM registry_graph_branches WHERE graph_id = 2", [], |row| row.get(0)).unwrap();
+            assert_eq!(branches, 0, "{case}: duplicate branches removed");
+        } else {
+            assert!(matches!(registry.drop_publishing_duplicate(1), Err(store::StoreError::NotInRegistry { .. })), "{case}");
+            assert_eq!(registry.read().unwrap(), before, "{case}: registry unchanged");
+            for (file, bytes) in preparing_files.iter().zip(&preparing_bytes) { assert_eq!(&std::fs::read(file).unwrap(), bytes, "{case}: {}", file.display()); }
+        }
+        if !lone {
+            for (file, bytes) in named_files.iter().zip(&named_bytes) { assert_eq!(&std::fs::read(file).unwrap(), bytes, "{case}: {}", file.display()); }
+        }
+    }
+}
+
+#[test]
 fn remove_unnamed_file() {
     let dir = TempDir::new("remove-unnamed");
     let state = dir.join("state");
