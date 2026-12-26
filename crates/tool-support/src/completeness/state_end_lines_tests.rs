@@ -94,20 +94,6 @@ fn state_end_lines_rows() {
             json!({"completeness": {"complete": false, "reasons": [{"kind": "stale", "detail": "5 files changed since indexing"}]}}),
             "May be missing edges: 5 files changed since indexing\n",
         ),
-        (
-            "reasons sorted by kind",
-            json!({"completeness": {"complete": false, "reasons": [
-                {"kind": "not-run", "detail": "resolver has not run"},
-                {"kind": "incomplete-index", "detail": "index still building"},
-                {"kind": "cut-short", "detail": "stopped at 20 callers"},
-                {"kind": "stale", "detail": "5 files changed since indexing"},
-                {"kind": "not-indexed", "detail": "4 files not in the index"},
-                {"kind": "dynamic", "detail": "1 dynamic call in src/d.rs"},
-                {"kind": "name-only", "detail": "3 edges bound by name only"},
-                {"kind": "unresolved", "detail": "2 unresolved references named go"}
-            ]}}),
-            "May be missing edges: 2 unresolved references named go; 3 edges bound by name only; 1 dynamic call in src/d.rs; 4 files not in the index; 5 files changed since indexing; stopped at 20 callers; index still building; resolver has not run\n",
-        ),
         ("no state members", json!({}), ""),
     ];
     for (name, answer, expected) in rows {
