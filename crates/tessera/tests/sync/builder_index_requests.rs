@@ -10,11 +10,12 @@ use std::os::unix::fs::PermissionsExt;
 
 use ::builder::{EnsureOutcome, InitAnswer};
 use ::builder_process::BuilderClient;
+use ::host_lock::writer::{read_writer_lock, REBUILD_LOCK_FILE};
 use ::store::location::{DEFAULT_INDEX_DIR, GITIGNORE_CONTENT};
 use ::store::{location::database_path, Store};
 use ::watch_sync::WatchSyncError;
 
-use crate::builder_process_support::{client_options, index, writer_pid, BUILDER_NO_WATCH, LIMIT};
+use crate::builder_process_support::{builder_log, client_options, index, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
 use crate::builder_service_support::{options, JobLines};
 use crate::support::{index_folder_content, temp_tree, write};
 use crate::test_client::TestClient;
@@ -149,6 +150,84 @@ fn zit_queued_init_answers_already_initialized_when_index_finishes_before_start(
     let answer: InitAnswer = serde_json::from_value(answer["result"].clone()).unwrap();
     assert_eq!(answer, InitAnswer::AlreadyInitialized { root });
     assert_eq!(Store::open_reader(&database_path(&repo)).unwrap().metadata("init_test_marker").unwrap().as_deref(), Some("preserved"));
+}
+
+#[test]
+fn zit_ensure_refuses_a_foreign_file_without_changing_the_index_folder() {
+    let cases = [("junk", b"hello".to_vec())];
+    let mut failed = Vec::new();
+    for (name, bytes) in cases {
+        let result = std::panic::catch_unwind(|| {
+            let tree = temp_tree(&format!("builder-ensure-foreign-{name}"));
+            let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let db = database_path(&repo);
+            let folder = db.parent().unwrap();
+            std::fs::create_dir_all(folder).unwrap();
+            std::fs::write(&db, &bytes).unwrap();
+            let entries = || {
+                let mut names: Vec<_> = std::fs::read_dir(folder).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+                names.sort();
+                names
+            };
+            let before_entries = entries();
+            let before = index_folder_content(folder);
+            let guard = client(&state);
+            let root = repo.to_string_lossy().into_owned();
+            guard.client.as_ref().unwrap().ensure(&root, None);
+            let end = format!(" job end open {root} ");
+            assert!(wait_until(|| builder_log(&state).iter().any(|line| line.contains(&end))),
+                "{name}: {:?}", builder_log(&state));
+            let log = builder_log(&state);
+            let failure = format!("{end}failed:");
+            assert!(log.iter().any(|line| line.contains(&failure) && line.contains(&db.display().to_string())),
+                "{name}: {log:?}");
+            assert_eq!(std::fs::read(&db).unwrap(), bytes, "{name}: database bytes changed");
+            assert_eq!(entries(), before_entries, "{name}: directory entries changed");
+            assert_eq!(index_folder_content(folder), before, "{name}: directory contents changed");
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
+fn zit_a_queued_cold_build_refuses_a_foreign_file_that_appears_while_it_waits() {
+    let cases = [("junk", b"hello".to_vec())];
+    let mut failed = Vec::new();
+    for (name, bytes) in cases {
+        let result = std::panic::catch_unwind(|| {
+            let tree = temp_tree(&format!("builder-cold-foreign-{name}"));
+            let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let root = repo.to_string_lossy().into_owned();
+            let mut options = client_options(&state, LIMIT);
+            options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
+            options.envs.push(("CCTING_BUILDER_COLD_BUILD_DELAY_MS".into(), "3600000".into()));
+            let guard = TestClient::start(options);
+            let client = guard.client.as_ref().unwrap();
+            assert_eq!(client.ensure(&root, None), EnsureOutcome::Building { root: root.clone() });
+            let pid = client.pid().unwrap();
+            assert!(wait_until(|| read_writer_lock(&repo, REBUILD_LOCK_FILE)
+                .is_some_and(|lock| lock.pid == pid && lock.mode == "cold-build")),
+                "{name}: {:?}", builder_log(&state));
+            let db = database_path(&repo);
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            std::fs::write(&db, &bytes).unwrap();
+            client.stop();
+            let log = builder_log(&state);
+            let failure = format!(" job end cold-build {root} failed:");
+            assert!(log.iter().any(|line| line.contains(&failure) && line.contains(&db.display().to_string())),
+                "{name}: {log:?}");
+            assert_eq!(std::fs::read(&db).unwrap(), bytes, "{name}: database bytes changed");
+        });
+        if result.is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
 
 #[test]
