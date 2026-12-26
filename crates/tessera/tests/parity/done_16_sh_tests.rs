@@ -18,6 +18,9 @@ struct ShapeRun {
     answer: PathBuf,
     work: PathBuf,
     given: Option<Given>,
+    script: PathBuf,
+    args: Vec<String>,
+    env: Vec<(String, String)>,
 }
 
 struct Given {
@@ -256,13 +259,10 @@ echo "999999 1 999999 2048 00:01 $TESSERA_BIN serve"
     }
     let run = root.path.join("run16");
     let answers = root.path.join("answers16");
-    let out = run_sh_in(
-        &sandbox.join("scenarios/lineage/run-shape.sh"),
-        &[corpus, shape, run.to_str().unwrap(), answers.to_str().unwrap()],
-        &env,
-        &root.path,
-    );
-    ShapeRun { _root: root, out, answer: answers.join(format!("{corpus}-{shape}")), work, given }
+    let script = sandbox.join("scenarios/lineage/run-shape.sh");
+    let args = vec![corpus.to_owned(), shape.to_owned(), run.display().to_string(), answers.display().to_string()];
+    let out = run_sh_in(&script, &args.iter().map(String::as_str).collect::<Vec<_>>(), &env, &root.path);
+    ShapeRun { _root: root, out, answer: answers.join(format!("{corpus}-{shape}")), work, given, script, args, env }
 }
 
 type Facts = BTreeMap<String, String>;
@@ -492,10 +492,32 @@ fn done_16_sh_run_shape_runs_given_folders() {
         ("parent_level_2".to_owned(), "zone/z".to_owned()),
         ("parent_level_3".to_owned(), "req/z/r2".to_owned()),
         ("parent_level_4".to_owned(), "req/z/r3".to_owned()),
-        ("sparse_reference".to_owned(), "full".to_owned()),
+        ("sparse_reference".to_owned(), "level-1-cone".to_owned()),
+        ("sparse_patterns_level_1".to_owned(), concat!(
+            "/* !/*/ /apps/ !/apps/*/ /apps/mootx01/ !/apps/mootx01/*/ ",
+            "/apps/mootx01/Sources/ !/apps/mootx01/Sources/*/ ",
+            "/apps/mootx01/Sources/MootInstallerCore/ /parity-lineage/",
+        ).to_owned()),
+        ("inheritance_level_1".to_owned(), "trunk: own layer only; holds parity-lineage/Level0.swift".to_owned()),
+        ("inheritance_level_2".to_owned(), "own commits: parity-lineage/Level1.swift; from the parent layer alone: parity-lineage/Level0.swift".to_owned()),
+        ("inheritance_level_3".to_owned(), format!(concat!(
+            "parent req/z/r2 ({}) is not an ancestor of HEAD; pinned at the merge base {}; ",
+            "own commits since it: parity-lineage/Level1.swift parity-lineage/Level2.swift; ",
+            "from the parent layer at the merge base alone: parity-lineage/Level0.swift; ",
+            "the parent's tip holds: parity-lineage/Level0.swift parity-lineage/Level1.swift",
+        ), &given.heads[1][..12], &given.heads[0][..12])),
+        ("inheritance_level_4".to_owned(), format!(concat!(
+            "parent req/z/r3 ({}) is not an ancestor of HEAD; pinned at the merge base {}; ",
+            "own commits since it: parity-lineage/Level1.swift parity-lineage/Level2.swift parity-lineage/Level3.swift; ",
+            "from the parent layer at the merge base alone: parity-lineage/Level0.swift; ",
+            "the parent's tip holds: parity-lineage/Level0.swift parity-lineage/Level1.swift parity-lineage/Level2.swift",
+        ), &given.heads[2][..12], &given.heads[0][..12])),
         ("parent_moves_branch".to_owned(), "req/z/r3".to_owned()),
         ("parent_moves_parent".to_owned(), given.levels[2].display().to_string()),
         ("parent_moves_child".to_owned(), given.levels[3].display().to_string()),
+        ("parent_moves_commit".to_owned(), git_output(&given.levels[2], &["rev-parse", "HEAD"]).unwrap()),
+        ("parent_moves_symbol".to_owned(), "parityLineageParentMoved".to_owned()),
+        ("parent_moves_recorded".to_owned(), "yes".to_owned()),
     ];
     let tools = ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"];
     for (index, folder) in given.levels.iter().enumerate() {
@@ -503,7 +525,7 @@ fn done_16_sh_run_shape_runs_given_folders() {
         expected.extend([
             (format!("commit_level_{level}"), given.heads[index].clone()),
             (format!("ting_root_level_{level}"), folder.display().to_string()),
-            (format!("scope_level_{level}"), "full".to_owned()),
+            (format!("scope_level_{level}"), if level == 1 { "apps/mootx01/Sources/MootInstallerCore parity-lineage" } else { "full" }.to_owned()),
             (format!("depth_level_{level}"), level.to_string()),
             (format!("sparse_config_level_{level}"), "core.sparseCheckout=true core.sparseCheckoutCone=true".to_owned()),
         ]);
@@ -532,20 +554,15 @@ fn done_16_sh_run_shape_runs_given_folders() {
             failures.push(format!("missing given folder {}", folder.display()));
         }
     }
+    for (index, file) in [(2, "parity-lineage/ParentMoves.swift"), (3, "parity-outside/Outside.swift")] {
+        let actual = git_output(&given.levels[index], &["show", "--name-only", "--format=", "HEAD"]);
+        if actual.as_deref() != Ok(file) {
+            failures.push(format!("level {} commit files: expected {file:?}, got {actual:?}", index + 1));
+        }
+    }
     for (key, value) in expected {
         if facts.get(&key) != Some(&value) {
             failures.push(format!("{key}: expected {value:?}, got {:?}", facts.get(&key)));
-        }
-    }
-    for (key, value, prefix) in [
-        ("sparse_patterns_level_1", "/parity-lineage/", false),
-        ("inheritance_level_1", "trunk: own layer only", true),
-        ("inheritance_level_2", "from the parent layer alone: parity-lineage/Level0.swift", false),
-        ("inheritance_level_3", "content equal, inheritance not separable", true),
-        ("inheritance_level_4", "content equal, inheritance not separable", true),
-    ] {
-        if !facts.get(key).is_some_and(|actual| if prefix { actual.starts_with(value) } else { actual.contains(value) }) {
-            failures.push(format!("{key}: expected {value:?}, got {:?}", facts.get(key)));
         }
     }
     if !facts.get("outside_cone_tree").is_some_and(|value| value.ends_with("\tparity-outside/Outside.swift")) {
@@ -620,8 +637,22 @@ fn done_16_sh_run_shape_runs_given_folders() {
                     }
                 }
             }
+            let mut required = Vec::new();
+            for suffix in ["pins", "not-seen", "builder-log", "parent-sync"] {
+                required.push(format!("moot-given-4/parent-moves/{suffix}"));
+            }
+            for case in ["committed", "committed-fresh"] {
+                for tool in tools {
+                    required.push(format!("moot-given-4/outside-cone/{case}/{tool}"));
+                }
+            }
+            for id in required {
+                if !rows.iter().any(|row| row.answer == id && row.outcome == RuleOutcome::Pass) {
+                    failures.push(format!("missing Pass for {id}"));
+                }
+            }
             for row in &rows {
-                if row.answer.starts_with("moot-given-4/level-") && matches!(&row.outcome, RuleOutcome::Fail(_)) {
+                if row.answer.starts_with("moot-given-4/") && matches!(&row.outcome, RuleOutcome::Fail(_)) {
                     failures.push(format!("unexpected Fail: {row:?}"));
                 }
             }
@@ -633,6 +664,19 @@ fn done_16_sh_run_shape_runs_given_folders() {
         Err(error) => failures.push(format!("read lineage run: {error}")),
     }
     assert!(failures.is_empty(), "{}\nstdout: {}\nstderr: {}", failures.join("\n"), shape.out.stdout, shape.out.stderr);
+
+    let folder = &given.levels[1];
+    let file = folder.join("parity-lineage/Level1.swift");
+    let head = git_output(folder, &["rev-parse", "HEAD"]).unwrap();
+    fs::write(&file, format!("{}\n", fs::read_to_string(&file).unwrap())).unwrap();
+    let answers = shape._root.path.join("answers16-dirty");
+    let mut args = shape.args.clone();
+    args[3] = answers.display().to_string();
+    let out = run_sh_in(&shape.script, &args.iter().map(String::as_str).collect::<Vec<_>>(), &shape.env, &shape._root.path);
+    assert_eq!(out.code, 2, "stdout: {}\nstderr: {}", out.stdout, out.stderr);
+    assert!(out.stderr.contains("dirty") && out.stderr.contains(folder.to_str().unwrap()), "stderr: {}", out.stderr);
+    assert!(!answers.exists(), "dirty run wrote {}", answers.display());
+    assert_eq!(git_output(folder, &["rev-parse", "HEAD"]).unwrap(), head);
 }
 
 #[test]
@@ -686,6 +730,7 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     }
     assert_eq!(facts.get("parent_moves_branch").copied(), Some("lineage-l6"), "{text}");
     assert_eq!(facts.get("parent_moves_symbol").copied(), Some("parityLineageParentMoved"), "{text}");
+    assert_eq!(facts.get("parent_moves_recorded").copied(), Some("yes"), "{text}");
     assert!(facts.get("parent_moves_commit").is_some_and(|value| {
         value.len() == 40 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
     }), "{text}");
