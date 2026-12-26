@@ -13,11 +13,11 @@ fn zut_judge_step() {
     let fresh = "run/edit/edited-fresh/query";
     let at_once = "run/edit/edited/query";
     let new = "{\"path\":\"/plain/new.rs\"}\n--- exit 0 ---\n";
-    let new_ting = "{\"path\":\"/deep/new.rs\",\"indexState\":[{\"folder\":\"/deep\",\"generation\":1}]}\n--- exit 0 ---\n";
-    let old_ting = "{\"path\":\"/deep/old.rs\",\"indexState\":[{\"folder\":\"/deep\",\"generation\":1}]}\n--- exit 0 ---\n";
+    let new_ting = "{\"path\":\"/deep/new.rs\",\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
+    let old_ting = "{\"path\":\"/deep/old.rs\",\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
     let stale_ting = "{\"path\":\"/deep/old.rs\",\"staleFiles\":[\"parity-lineage/Level0.swift\"],\
         \"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"stale\",\"detail\":\"not reconciled in time\"}]},\
-        \"indexState\":[{\"folder\":\"/deep\",\"generation\":1}]}\n--- exit 0 ---\n";
+        \"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
     let old_line = "line 2: ting   \"path\": \"<root>/old.rs\" / expected   \"path\": \"<root>/new.rs\"";
     let stale_line = "line 2: ting   \"path\": \"<root>/old.rs\", / expected   \"path\": \"<root>/new.rs\"";
     for (case, key, watch, ting, expected, rule, line, outcome, owner) in [
@@ -25,9 +25,9 @@ fn zut_judge_step() {
             "only root, state and stamp differ",
             fresh,
             "vcs",
-            "{\"path\":\"/deep/a.rs\",\"indexState\":[{\"folder\":\"/deep\",\"generation\":1}],\
+            "{\"path\":\"/deep/a.rs\",\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}],\
                 \"updatedAt\":1796678308895}\n--- exit 0 ---\n",
-            "{\"path\":\"/plain/a.rs\",\"indexState\":[{\"folder\":\"/plain\",\"generation\":3}],\
+            "{\"path\":\"/plain/a.rs\",\"indexState\":[{\"folder\":\"/plain\",\"revision\":\"abc\",\"writes\":3}],\
                 \"updatedAt\":1796678309901}\n--- exit 0 ---\n",
             11,
             None,
@@ -39,7 +39,7 @@ fn zut_judge_step() {
             fresh,
             "vcs",
             "{\"saved\":{\"output_chars\":900},\"results\":[{\"name\":\"a\",\"score\":0.3001}],\
-                \"indexState\":[{\"folder\":\"/deep\",\"generation\":1}]}\n--- exit 0 ---\n",
+                \"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n",
             "{\"saved\":{\"output_chars\":700},\"results\":[{\"name\":\"a\",\"score\":0.3001}]}\n--- exit 0 ---\n",
             11,
             None,
@@ -50,7 +50,7 @@ fn zut_judge_step() {
             "nested score differs",
             fresh,
             "vcs",
-            "{\"results\":[{\"score\":0.3001}],\"indexState\":[{\"folder\":\"/deep\",\"generation\":1}]}\n--- exit 0 ---\n",
+            "{\"results\":[{\"score\":0.3001}],\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n",
             "{\"results\":[{\"score\":0.3002}]}\n--- exit 0 ---\n",
             11,
             Some(4),
@@ -62,7 +62,7 @@ fn zut_judge_step() {
             fresh,
             "vcs",
             "{\"results\":[{\"node\":{\"name\":\"A\"},\"score\":5},{\"node\":{\"name\":\"B\"},\"score\":4}],\
-                \"indexState\":[{\"folder\":\"/deep\",\"generation\":1}]}\n--- exit 0 ---\n",
+                \"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n",
             "{\"results\":[{\"node\":{\"name\":\"B\"},\"score\":4},{\"node\":{\"name\":\"A\"},\"score\":5}]}\n--- exit 0 ---\n",
             11,
             Some(5),
