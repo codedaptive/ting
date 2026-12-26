@@ -40,6 +40,9 @@ use held_verdict_in_working_copy::held_verdict_in_working_copy;
 mod held_in_folder;
 #[cfg(test)]
 mod held_in_folder_tests;
+mod own_layer_file_source;
+#[cfg(test)]
+mod own_layer_file_source_tests;
 mod held_in_working_copy;
 #[cfg(test)]
 mod held_in_working_copy_tests;
@@ -47,6 +50,7 @@ mod jj_sparse_prefixes;
 #[cfg(test)]
 mod jj_sparse_prefixes_tests;
 pub use held_in_folder::held_in_folder;
+pub use own_layer_file_source::OwnLayerFileSource;
 pub use held_in_working_copy::held_in_working_copy;
 mod left_out_paths;
 mod links_into;
