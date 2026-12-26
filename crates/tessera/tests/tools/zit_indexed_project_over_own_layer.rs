@@ -135,6 +135,7 @@ fn own_layer_fixture() -> OwnLayerFixture {
     let generation = record.generations.iter().find(|generation| generation.generation == current).unwrap();
     assert_eq!(generation.state, StoreState::Published);
     let own_file = generation.file.canonicalize().unwrap();
+    assert!(search_index_file_path(&own_file).is_file(), "own layer search index missing");
     let opened = ::builder::open_own_view_with_root_graph(&state, &child, None).unwrap().unwrap();
     assert!(search_index_file_path(&opened.root_graph_file).is_file(), "root graph search index missing");
     let handle = open_indexed_project_over_own_layer(
@@ -190,9 +191,7 @@ fn zit_indexed_project_over_own_layer_status_backend_reports_the_own_search_file
         let root_search = search_index_file_path(&fixture.root_graph_file);
         assert!(root_search.is_file(), "{label}: root search file missing");
         let own_search = search_index_file_path(&fixture.own_file);
-        if own_present && !own_search.is_file() {
-            std::fs::copy(&root_search, &own_search).unwrap();
-        } else if !own_present && own_search.is_file() {
+        if !own_present {
             std::fs::remove_file(&own_search).unwrap();
         }
         assert_eq!(own_search.is_file(), own_present, "{label}: own search file state");
