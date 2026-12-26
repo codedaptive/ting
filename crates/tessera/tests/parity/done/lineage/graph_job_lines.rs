@@ -1,5 +1,5 @@
 const PREPARE_GRAPH: &str = "prepare-graph";
-const FOLDER_KINDS: [&str; 6] = ["sync", "watch-sync", "catch-up", "seed", "cold-build", "open"];
+const FOLDER_KINDS: [&str; 5] = ["sync", "watch-sync", "catch-up", "cold-build", "open"];
 
 pub fn graph_job_lines(log: &str, parent_root: &str) -> (Vec<String>, Vec<String>, Vec<String>) {
     let parent = last_two(parent_root);

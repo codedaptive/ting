@@ -30,7 +30,7 @@ fn jobs_and_open_dbs_answer_from_the_state_dir() {
         "2026-11-12T10:00:00.000Z job start cold-build /r/x\n\
          2026-11-12T10:00:01.000Z job end cold-build /r/x ok\n\
          2026-11-12T10:00:03.000Z builder up\n\
-         2026-11-12T10:00:04.000Z job end seed /r/wt failed: disk full\n",
+         2026-11-12T10:00:04.000Z job end catch-up /r/wt failed: disk full\n",
     );
     let held: Vec<String> = ["ccting.db", "tessera.db", "other.db", "tessera.db-wal"]
         .iter()
@@ -45,7 +45,7 @@ fn jobs_and_open_dbs_answer_from_the_state_dir() {
     let env = env_with(&dir.path, &[]);
 
     let jobs = run_adapter(&dir.path, &["jobs"], &env);
-    let expected_jobs = "start cold-build /r/x\nend cold-build /r/x ok\nend seed /r/wt failed: disk full\n";
+    let expected_jobs = "start cold-build /r/x\nend cold-build /r/x ok\nend catch-up /r/wt failed: disk full\n";
     assert_eq!((jobs.code, jobs.stdout.as_str()), (0, expected_jobs), "{jobs:?}");
 
     let dbs = run_adapter(&dir.path, &["open-dbs"], &env);
