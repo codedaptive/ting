@@ -88,7 +88,9 @@ outside_cone() {
       commit "$dir" 'outside cone' || broke 'commit outside the cone'
     [ ! -e "$dir/$file" ] || broke 'outside file checked out'
   done
+  outside_tree=$(git -C "$deep" ls-tree HEAD -- "$file") && [ -n "$outside_tree" ] || broke 'outside file not committed'
   fact "$facts" outside_cone_file "$file"
+  fact "$facts" outside_cone_tree "$outside_tree"
   ask outside-cone committed parityLineageOutside parityLineage0 "$file"
 }
 
