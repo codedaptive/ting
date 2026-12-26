@@ -74,6 +74,8 @@ mod put_newest;
 mod remove_store_files;
 mod discard_store;
 mod drop_unpublished_graph;
+mod is_publishing_duplicate;
+mod drop_publishing_duplicate;
 mod named_files;
 mod unnamed_files;
 mod remove_unnamed_file;
