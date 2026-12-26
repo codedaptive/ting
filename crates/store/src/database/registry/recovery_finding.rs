@@ -7,6 +7,7 @@ pub enum RecoveryFinding {
     Preparing { store: RegistryStore },
     PublishingFinished { store: RegistryStore },
     PublishingUnfinished { store: RegistryStore },
+    PublishingDuplicate { store: RegistryStore },
     Retiring { store: RegistryStore },
     UnnamedFile { path: PathBuf },
     Unadopted { path: PathBuf, rebuilt_at: i64 },

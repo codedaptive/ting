@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use super::finished::finished;
+use super::is_publishing_duplicate::is_publishing_duplicate;
 use super::matches_generation::matches_generation;
 use super::unnamed_files::unnamed_files;
 use super::{OwnLayerKey, RecoveryFinding, Registry, RegistryState, RegistryStore, StoreState};
@@ -15,6 +16,10 @@ impl Registry {
         let mut findings = Vec::new();
         for graph in &state.graphs {
             let store = RegistryStore::Graph(graph.graph_id);
+            if is_publishing_duplicate(&state, graph) {
+                findings.push(RecoveryFinding::PublishingDuplicate { store });
+                continue;
+            }
             let identity = graph.identity.as_deref();
             findings.extend(finding(&graph.state, store, || {
                 identity.is_some_and(|id| {
