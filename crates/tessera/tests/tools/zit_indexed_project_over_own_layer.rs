@@ -9,7 +9,6 @@ use ::builder::{BuilderRequest, BuilderService, BuilderServiceOptions, BuilderTi
 use ::host_lock::fault_log::{Fault, FaultLog};
 use ::shared::test_support::TempDir;
 use ::store::location::search_index_file_path;
-use ::store::Store;
 use ::store::registry::{Registry, StoreState};
 use ::tool_support::project::open_indexed_project_over_own_layer::open_indexed_project_over_own_layer;
 use ::tool_support::project::with_indexed_project::with_indexed_project;
@@ -127,13 +126,11 @@ fn zit_indexed_project_over_own_layer_answers_across_layers() {
     let generation = record.generations.iter().find(|generation| generation.generation == current).unwrap();
     assert_eq!(generation.state, StoreState::Published);
     let own_file = generation.file.canonicalize().unwrap();
-    let root_graph = registry.graphs.iter()
-        .find(|graph| graph.parent.is_none() && graph.identity.as_ref().is_some_and(|id| generation.pins.contains(id)))
-        .unwrap();
-    assert!(search_index_file_path(&root_graph.file).is_file(), "root graph search index missing");
-    let reader = Store::open_graph_reader(&state, root_graph.identity.as_deref().unwrap(), "main").unwrap();
-    let own = ::builder::open_own_layer(&state, &child, None).unwrap().unwrap();
-    let handle = open_indexed_project_over_own_layer(&child, own, Box::new(reader), &root_graph.file).unwrap();
+    let opened = ::builder::open_own_view_with_root_graph(&state, &child, None).unwrap().unwrap();
+    assert!(search_index_file_path(&opened.root_graph_file).is_file(), "root graph search index missing");
+    let handle = open_indexed_project_over_own_layer(
+        &child, opened.view, opened.root_graph, &opened.root_graph_file,
+    ).unwrap();
     with_indexed_project(handle.as_ref(), |project| {
         assert!(project.has_base());
         assert_eq!(project.db_path().canonicalize().unwrap(), own_file);
