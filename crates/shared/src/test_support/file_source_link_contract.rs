@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use crate::{EntryKind, FileSourceError};
 
-use super::{ContractSubject, FileSourceFixture};
+use super::ContractSubject;
 
 #[derive(Clone, Copy)]
 enum Applies {
@@ -15,10 +15,6 @@ impl Applies {
     fn runs_on(self, is_commit: bool) -> bool {
         !is_commit || matches!(self, Applies::Everywhere)
     }
-}
-
-pub fn file_source_commit_link_contract(build: impl FnOnce(&FileSourceFixture) -> ContractSubject) {
-    check_links(&build(&FileSourceFixture::contract()), true);
 }
 
 pub(super) fn check_links(subject: &ContractSubject, is_commit: bool) {
