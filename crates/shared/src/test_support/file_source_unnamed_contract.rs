@@ -57,7 +57,10 @@ fn check_unnamed_paths(subject: &ContractSubject, top: &DirListing, nested: &Dir
         ("root", root, &paths, top),
         ("nested", &nested_root, &nested_paths, nested),
     ] {
-        let mut entries: Vec<_> = actual.iter().map(|(entry, _)| entry.clone()).collect();
+        let entries: Vec<_> = actual.iter().map(|(entry, _)| entry.clone()).collect();
+        let listed = source.list_directory(dir).expect("list_directory").unnamed;
+        assert_eq!(entries, listed, "unnamed_paths order matches list_directory: {name}");
+        let mut entries = entries;
         entries.sort();
         let mut expected_entries = expected.unnamed.clone();
         expected_entries.sort();
