@@ -43,7 +43,7 @@ pub fn judge_lineage_run(run: &LineageRun) -> Vec<RuleVerdict> {
 fn judge_levels(run: &LineageRun) -> Vec<RuleVerdict> {
     let levels: usize = run.fact("levels").parse().unwrap_or(0);
     let mut verdicts: Vec<RuleVerdict> = run.steps.iter().map(|step| judge_level_step(run, step, levels)).collect();
-    for n in 1..levels {
+    for n in 1..levels + usize::from(run.fact("layout") == "given") {
         for query in LEVEL_QUERIES {
             let answer = format!("{}/level-{n}/head-fresh/{query}", run.name);
             if !run.steps.iter().any(|(id, _, _)| *id == answer) {

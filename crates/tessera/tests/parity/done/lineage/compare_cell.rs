@@ -10,11 +10,9 @@ pub fn compare_cell(run: &LineageRun, verdicts: &[RuleVerdict], n: usize) -> Str
     }
     let matching: Vec<&RuleVerdict> = verdicts
         .iter()
-        .filter(|v| {
-            if n < k {
-                return compare_level(&v.answer) == Some(n);
-            }
-            run.steps.iter().any(|(id, _, _)| *id == v.answer && compare_level(id).is_none())
+        .filter(|v| match compare_level(&v.answer) {
+            Some(level) => level == n,
+            None => n == k && run.steps.iter().any(|(id, _, _)| *id == v.answer),
         })
         .collect();
     let total = matching.len();

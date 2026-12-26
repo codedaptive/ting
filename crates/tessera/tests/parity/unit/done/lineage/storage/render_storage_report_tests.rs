@@ -38,6 +38,13 @@ fn zut_render_storage_report() {
     ];
     let runs = [(&plain, &steps[..]), (&sparse, &partial[..])];
     let empty = [(&sparse, &[][..])];
+    let given = run("g", &[("layout", "given"), ("shape_levels", "4")]);
+    let measured = [
+        steps[0].clone(),
+        step("08-compare-level-4", vec![file("state", "graphs/a.db", Some(40), Graph)], None),
+        step("09-expected-view", vec![file("state", "graphs/a.db", Some(41), Graph)], None),
+    ];
+    let given_runs = [(&given, &measured[..])];
     assert_eq!(render_storage_report("other", &runs), "");
     for (layout, input, present, absent, listings) in [
         ("plain", &runs[..], vec![
@@ -90,6 +97,11 @@ fn zut_render_storage_report() {
             "freed at once after one folder is removed: unknown",
             "| graph | pinned by |\n|---|---|\n| unknown | unknown |",
         ], vec!["0 B"], 0),
+        ("given", &given_runs[..], vec![
+            "first checkout: 10 B",
+            "| 08-compare-level-4 | 40 | 0 | 0 | 0 | 40 | unknown | unknown |\n\
+             | 09-expected-view | 41 | 0 | 0 | 0 | 41 | +1 | unknown |",
+        ], vec!["| edit |", "| pre-removed |", "| removed |", "one small edit", "freed"], 3),
     ] {
         let text = render_storage_report(layout, input);
         for token in present {

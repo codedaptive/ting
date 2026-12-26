@@ -13,8 +13,9 @@ const SPARSE: &str = "Level 1 is the run's clone; every level above it is a git 
     the sparse set through ccvcslib from `<git dir>/info/sparse-checkout`.";
 const GIVEN: &str = "Each level is a folder made by ccwuji outside the run; level 1 is the trunk. The run made no \
     clone, set no git config and changed no sparse set: each level's branch, `ccvcslibParent`, git config, patterns \
-    and inheritance are read from the folders. Every level answers the read-only cases against a full-tree expected \
-    view at its HEAD; level k then answers the outside-cone case.";
+    and inheritance are read from the folders. Level 1 answers the read-only cases against a cone view of its own \
+    sparse set, and every level above it against a full-tree expected view at its HEAD; level k then answers the \
+    outside-cone case.";
 const COMPARED: &str = "Levels 1 to k-1 each answer the read-only cases against an expected view built at that \
     level's HEAD and scope, and level k answers every case.";
 

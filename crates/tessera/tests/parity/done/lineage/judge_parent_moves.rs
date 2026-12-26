@@ -88,11 +88,13 @@ fn builder_log(run: &LineageRun) -> (RuleOutcome, bool) {
     }
     let (prepare, own_syncs, faults) = graph_job_lines(log, parent);
     let wait = run.fact("parent_moves_wait");
-    let outcome = match (faults.first(), prepare.len()) {
-        _ if !wait.is_empty() => Fail(format!("no prepare-graph job end within the bound: {wait}")),
-        (Some(line), _) => Fail(format!("folder job after the parent commit: {line}")),
-        (None, 1) => Pass,
-        (None, n) => Fail(format!("{n} prepare-graph jobs after the parent commit, want 1")),
+    let outcome = match (run.fact("parent_moves_recorded"), faults.first(), prepare.len()) {
+        ("yes", _, _) if !wait.is_empty() => Fail(format!("no prepare-graph job end within the bound: {wait}")),
+        ("yes" | "no", Some(line), _) => Fail(format!("folder job after the parent commit: {line}")),
+        ("yes", None, 1) | ("no", None, 0) => Pass,
+        ("yes", None, n) => Fail(format!("{n} prepare-graph jobs after the parent commit, want 1")),
+        ("no", None, n) => Fail(format!("{n} prepare-graph jobs after the parent commit, want 0")),
+        _ => Fail("missing parent_moves_recorded".into()),
     };
     (outcome, !own_syncs.is_empty())
 }

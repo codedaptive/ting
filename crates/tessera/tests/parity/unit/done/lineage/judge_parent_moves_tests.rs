@@ -24,6 +24,10 @@ const RECORDED: &str = "recorded: level k-1's own folder synced after its own HE
 type Row = (&'static str, RuleOutcome, &'static str);
 
 fn recorded(shape: &'static str) -> Vec<(&'static str, &'static str)> {
+    [moved(shape), vec![("parent_moves_recorded", "yes")]].concat()
+}
+
+fn moved(shape: &'static str) -> Vec<(&'static str, &'static str)> {
     vec![
         ("shape_levels", shape),
         ("parent_moves_commit", "abc123"),
@@ -154,6 +158,30 @@ fn judge_parent_moves_rows() {
             recorded("4"),
             files(PINS, PINS, UNSEEN, &format!("{PREPARE}{PARENT_SYNC}\n")),
             parent_sync,
+        ),
+        (
+            "no recorded branch moved, no job",
+            [moved("4"), vec![("parent_moves_recorded", "no")]].concat(),
+            files(PINS, PINS, UNSEEN, ""),
+            rows(Pass, Pass, Pass),
+        ),
+        (
+            "no recorded branch moved, the wait does not apply",
+            [moved("4"), vec![("parent_moves_recorded", "no"), ("parent_moves_wait", "no job end")]].concat(),
+            files(PINS, PINS, UNSEEN, ""),
+            rows(Pass, Pass, Pass),
+        ),
+        (
+            "no recorded branch moved, one prepare-graph job",
+            [moved("4"), vec![("parent_moves_recorded", "no")]].concat(),
+            files(PINS, PINS, UNSEEN, PREPARE),
+            rows(Pass, Pass, Fail("1 prepare-graph jobs after the parent commit, want 0".into())),
+        ),
+        (
+            "not said whether a recorded branch moved",
+            moved("4"),
+            files(PINS, PINS, UNSEEN, PREPARE),
+            rows(Pass, Pass, Fail("missing parent_moves_recorded".into())),
         ),
     ] {
         let run = LineageRun {
