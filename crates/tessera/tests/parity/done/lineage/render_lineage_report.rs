@@ -1,13 +1,14 @@
 use crate::done::RuleOutcome::{Fail, NotRun};
 use crate::done::{render_verdicts, RuleVerdict};
 
-use super::{compare_cell, LineageRun};
+use super::{compare_cell, level_tool_table, sparse_layout, LineageRun};
 
 const PLAIN: &str = "Level 1 is the run's clone; every level above it is a full git worktree of that clone \
     (`git worktree add`), its parent set with `git config branch.<branch>.ccvcslibParent` and the clone's \
     trunk with `git config ccvcslib.trunk`.";
 const SPARSE: &str = "Level 1 is the run's clone; every level above it is a git worktree of that clone with cone \
-    sparse-checkout (`git sparse-checkout set --cone`), the layout a ccwuji folder has, its parent set with \
+    sparse-checkout (`git sparse-checkout set --cone`), the pattern shape a ccwuji folder has (root files plus named \
+    folders; each level's git config and patterns are in its Sparse layout table), its parent set with \
     `git config branch.<branch>.ccvcslibParent` and the clone's trunk with `git config ccvcslib.trunk`. Ting reads \
     the sparse set through ccvcslib from `<git dir>/info/sparse-checkout`.";
 const COMPARED: &str = "Levels 1 to k-1 each answer the read-only cases against an expected view built at that \
@@ -16,7 +17,7 @@ const COMPARED: &str = "Levels 1 to k-1 each answer the read-only cases against 
 pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[RuleVerdict]) -> String {
     let (mode, made) = match layout {
         "plain" => ("plain Git", PLAIN),
-        "sparse" => ("sparse Wuji", SPARSE),
+        "sparse" => ("Git sparse (cone)", SPARSE),
         other => (other, ""),
     };
     let mut text = format!("# Lineage depth record: {mode}\n\n{made} {COMPARED}\n");
@@ -26,6 +27,8 @@ pub fn render_lineage_report(layout: &str, runs: &[LineageRun], verdicts: &[Rule
         let own: Vec<RuleVerdict> = verdicts.iter().filter(|v| v.answer.starts_with(&prefix)).cloned().collect();
         let verdict = run_verdict(&own);
         text.push_str(&run_section(run, &own));
+        text.push_str(&level_tool_table(run, &own));
+        text.push_str(&sparse_layout(run));
         text.push_str(&format!("\n```text\n{}```\n\nRun verdict: {verdict}\n", render_verdicts(16, &own)));
         shapes.push((run.fact("corpus"), run.fact("shape")));
         run_verdicts.push(verdict);
@@ -140,7 +143,7 @@ fn mode_verdict(layout: &str, shapes: &[(&str, &str)], run_verdicts: &[&str]) ->
         .map(|(corpus, shape)| format!("{corpus}-{shape}"))
         .collect();
     if !missing.is_empty() {
-        return format!("INCOMPLETE: no run of {}", missing.join(", "));
+        return format!("INCOMPLETE: not run in this run: {}", missing.join(", "));
     }
     if run_verdicts.contains(&"NOT RUN") {
         return "NOT RUN".into();
