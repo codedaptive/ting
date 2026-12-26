@@ -10,6 +10,7 @@ mod is_counted_source;
 mod is_erlang_app_file;
 mod is_mpeg_transport_stream;
 mod is_play_routes_file;
+mod is_python_script_at;
 mod is_python_script_with;
 mod is_shopify_liquid_json;
 mod is_shopify_liquid_json_with;
@@ -36,6 +37,7 @@ pub use is_counted_source::is_counted_source;
 pub use is_erlang_app_file::is_erlang_app_file;
 pub use is_mpeg_transport_stream::is_mpeg_transport_stream;
 pub use is_play_routes_file::is_play_routes_file;
+pub(crate) use is_python_script_at::is_python_script_at;
 pub(crate) use is_python_script_with::is_python_script_with;
 pub use is_shopify_liquid_json::is_shopify_liquid_json;
 pub use is_shopify_liquid_json_with::is_shopify_liquid_json_with;
@@ -66,6 +68,8 @@ mod is_erlang_app_file_tests;
 mod is_mpeg_transport_stream_tests;
 #[cfg(test)]
 mod is_play_routes_file_tests;
+#[cfg(test)]
+mod is_python_script_at_tests;
 #[cfg(test)]
 mod is_python_script_with_tests;
 #[cfg(test)]

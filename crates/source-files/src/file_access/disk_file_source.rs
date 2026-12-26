@@ -23,19 +23,14 @@ impl ::shared::FileSource for DiskFileSource {
 
     fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> {
         let mut listing = DirListing::default();
-        for entry in fs::read_dir(path).map_err(directory_error)?.flatten() {
-            let Ok(file_type) = entry.file_type() else {
-                continue;
-            };
-            let kind = entry_kind(file_type);
-            match entry.file_name().into_string() {
-                Ok(name) => listing.entries.push(DirEntry { name, kind }),
-                Err(name) => listing.unnamed.push(unnamed_entry(path.join(&name), kind, name.to_string_lossy().into_owned())),
-            }
-        }
+        let unnamed = read_directory(path, |entry| listing.entries.push(entry))?;
         listing.entries.sort();
-        listing.unnamed.sort();
+        listing.unnamed = unnamed.into_iter().map(|(entry, _)| entry).collect();
         Ok(listing)
+    }
+
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+        read_directory(path, |_| {})
     }
 
     fn is_dir(&self, path: &Path) -> bool {
@@ -65,6 +60,28 @@ impl ::shared::FileSource for DiskFileSource {
             identity: None,
         })
     }
+}
+
+fn read_directory(
+    path: &Path,
+    mut named: impl FnMut(DirEntry),
+) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+    let mut unnamed = Vec::new();
+    for entry in fs::read_dir(path).map_err(directory_error)?.flatten() {
+        let Ok(file_type) = entry.file_type() else {
+            continue;
+        };
+        let kind = entry_kind(file_type);
+        match entry.file_name().into_string() {
+            Ok(name) => named(DirEntry { name, kind }),
+            Err(name) => {
+                let raw = path.join(&name);
+                unnamed.push((unnamed_entry(raw.clone(), kind, name.to_string_lossy().into_owned()), raw));
+            }
+        }
+    }
+    unnamed.sort();
+    Ok(unnamed)
 }
 
 fn unnamed_entry(mut path: PathBuf, kind: EntryKind, lossy_name: String) -> UnnamedEntry {

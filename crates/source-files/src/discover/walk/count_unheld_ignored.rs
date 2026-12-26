@@ -58,7 +58,7 @@ impl Count<'_> {
         let Ok(listing) = self.files.list_directory(&dir) else {
             return;
         };
-        for entry in unnamed_twins(self.root, &dir, &listing.unnamed) {
+        for entry in unnamed_twins(self.root, &dir, &listing.unnamed, &[]) {
             if !self.unnamed_held.contains(&entry.key) {
                 self.stats.ignored_paths += 1;
                 self.stats.ignored_data += 1;

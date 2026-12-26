@@ -11,7 +11,7 @@ use crate::discover::{
 };
 use crate::file_access::{canonical_path, followed_kind};
 use crate::is_source_file_with;
-use ::shared::{EntryKind, FileSource, GitignoreRules};
+use ::shared::{EntryKind, FileSource, GitignoreRules, UnnamedEntry};
 use ccvcslib::Vcs;
 
 struct Walk<'a, 'progress, 'stats> {
@@ -87,23 +87,7 @@ fn walk_listing(files: &dyn FileSource, dir: &Path, active: &mut Vec<Scoped>, st
     let Ok(listing) = files.list_directory(dir) else {
         return;
     };
-    if let Some(stats) = state.stats.as_deref_mut().filter(|_| !listing.unnamed.is_empty()) {
-        for item in unnamed_twins(state.root, dir, &listing.unnamed) {
-            let directory = item.kind == EntryKind::Directory;
-            if Scoped::is_ignored(&item.path, directory, active) {
-                state.pruned.unnamed.insert(item.key);
-                continue;
-            }
-            match item.classification.as_deref() {
-                None if !directory => stats.passed_over_data += 1,
-                Some(path) if !directory && !is_unnamed_source_with(files, path, Some(&state.config.overrides), Some(state.root)) => {
-                    tally_skip(Some(stats), path);
-                }
-                _ if state.unnamed_held.insert(item.key) => stats.not_indexed_unnamed += 1,
-                _ => {}
-            }
-        }
-    }
+    walk_unnamed(files, dir, active, state, &listing.unnamed);
     for entry in listing.entries {
         let name = entry.name;
         if name == ".git" || is_index_folder(&name, &state.config.index_folder) {
@@ -112,6 +96,36 @@ fn walk_listing(files: &dyn FileSource, dir: &Path, active: &mut Vec<Scoped>, st
         let path = dir.join(name);
         if let Some(kind) = followed_kind(files, &path, entry.kind) {
             walk_entry(files, &path, kind, active, state);
+        }
+    }
+}
+
+fn walk_unnamed(
+    files: &dyn FileSource,
+    dir: &Path,
+    active: &[Scoped],
+    state: &mut Walk<'_, '_, '_>,
+    entries: &[UnnamedEntry],
+) {
+    let Some(stats) = state.stats.as_deref_mut().filter(|_| !entries.is_empty()) else {
+        return;
+    };
+    let raw = files.unnamed_paths(dir).unwrap_or_default();
+    for item in unnamed_twins(state.root, dir, entries, &raw) {
+        let directory = item.kind == EntryKind::Directory;
+        if Scoped::is_ignored(&item.path, directory, active) {
+            state.pruned.unnamed.insert(item.key);
+            continue;
+        }
+        match item.classification.as_deref() {
+            None if !directory => stats.passed_over_data += 1,
+            Some(path) if !directory && !is_unnamed_source_with(
+                files, path, item.raw.as_deref(), Some(&state.config.overrides), Some(state.root),
+            ) => {
+                tally_skip(Some(stats), path);
+            }
+            _ if state.unnamed_held.insert(item.key) => stats.not_indexed_unnamed += 1,
+            _ => {}
         }
     }
 }

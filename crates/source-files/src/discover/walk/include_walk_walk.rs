@@ -16,7 +16,8 @@ impl IncludeWalk<'_> {
             return;
         };
         if self.stats.is_some() && !listing.unnamed.is_empty() {
-            for entry in unnamed_twins(self.root, dir, &listing.unnamed) {
+            let raw = self.files.unnamed_paths(dir).unwrap_or_default();
+            for entry in unnamed_twins(self.root, dir, &listing.unnamed, &raw) {
                 self.visit(&entry.path, entry.kind == EntryKind::Directory, Some(&entry));
             }
         }

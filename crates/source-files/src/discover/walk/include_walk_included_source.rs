@@ -11,7 +11,7 @@ impl IncludeWalk<'_> {
         let overrides = Some(&self.config.overrides);
         match unnamed {
             Some(item) => item.classification.as_deref().is_some_and(|path| {
-                is_unnamed_source_with(self.files, path, overrides, Some(self.root))
+                is_unnamed_source_with(self.files, path, item.raw.as_deref(), overrides, Some(self.root))
             }),
             None => is_source_file_with(self.files, rel, overrides, Some(self.root)),
         }

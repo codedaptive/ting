@@ -63,7 +63,7 @@ mod include_static_roots_tests;
 mod is_index_folder_tests;
 #[cfg(test)]
 mod is_plain_folder_name_tests;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod is_unnamed_source_with_tests;
 #[cfg(test)]
 mod normalize_path_tests;
