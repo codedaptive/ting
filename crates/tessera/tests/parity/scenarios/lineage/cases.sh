@@ -15,6 +15,11 @@ queries() {
     probe "$out/$stage/callers-root.$side.txt" cli "$dir" callers parityLineage0 -j
     probe "$out/$stage/callers-callee.$side.txt" cli "$dir" callers "$4" -j
     probe "$out/$stage/explore.$side.txt" cli "$dir" explore "$5"
+    probe "$out/$stage/node.$side.txt" cli "$dir" node "$3"
+    probe "$out/$stage/callees.$side.txt" cli "$dir" callees "$3" -j
+    probe "$out/$stage/impact.$side.txt" cli "$dir" impact "$4" -j
+    probe "$out/$stage/files.$side.txt" cli "$dir" files -j
+    probe "$out/$stage/status.$side.txt" cli "$dir" status -j
   done
 }
 
@@ -72,6 +77,19 @@ commit_head() {
     commit "$dir" commit || broke 'commit'
   done
   ask commit-head committed parityLineageCommit "parityLineage$last" "$file"
+}
+
+outside_cone() {
+  stage=outside-cone; file=parity-outside/Outside.swift
+  for dir in "$deep" "$expected"; do
+    blob=$(echo 'func parityLineageOutside() -> Int { parityLineage0() }' | git -C "$dir" hash-object -w --stdin) &&
+      git -C "$dir" update-index --add --cacheinfo "100644,$blob,$file" &&
+      git -C "$dir" update-index --skip-worktree "$file" &&
+      commit "$dir" 'outside cone' || broke 'commit outside the cone'
+    [ ! -e "$dir/$file" ] || broke 'outside file checked out'
+  done
+  fact "$facts" outside_cone_file "$file"
+  ask outside-cone committed parityLineageOutside parityLineage0 "$file"
 }
 
 parent_moves() {

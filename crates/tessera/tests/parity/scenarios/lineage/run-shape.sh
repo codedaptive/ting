@@ -68,6 +68,14 @@ sparse() {
   [ "$layout" = plain ] || git -C "$1" sparse-checkout set --cone "$narrow" parity-lineage
 }
 
+sparse_facts() {
+  fact "$facts" "sparse_config_level_$1" "core.sparseCheckout=$(git -C "$deep" config --get core.sparseCheckout) core.sparseCheckoutCone=$(git -C "$deep" config --get core.sparseCheckoutCone)"
+  patterns=$(git -C "$deep" rev-parse --git-path info/sparse-checkout) || broke 'find the sparse-checkout file'
+  case "$patterns" in /*) ;; *) patterns="$deep/$patterns" ;; esac
+  patterns=$(paste -s -d ' ' - <"$patterns") || broke 'read the sparse-checkout file'
+  fact "$facts" "sparse_patterns_level_$1" "$patterns"
+}
+
 ready() {
   storage_sample
   mkdir -p "$out/depth" || broke 'depth folder'
@@ -132,6 +140,7 @@ make_levels() {
     stage=level_$k
     git -C "$clone" worktree add -q -b "lineage-$name" "$deep" "lineage-$branch" || broke 'worktree add'
     sparse "$deep" || broke 'sparse checkout'
+    [ "$layout" = plain ] || sparse_facts "$((k + 1))"
     add_symbol "$deep" "$k" "parityLineage$((k - 1))() + 1" || broke 'commit symbol'
     fact "$facts" "commit_level_$((k + 1))" "$(git -C "$deep" rev-parse HEAD)"
     rss_start "$((k + 1))"
@@ -190,6 +199,7 @@ compare() {
   missed_watch
   [ "$layout" = plain ] || sparse_set
   commit_head
+  [ "$layout" = plain ] || outside_cone
   fact "$facts" seconds_cases "$(( $(date +%s) - since ))"
 }
 
