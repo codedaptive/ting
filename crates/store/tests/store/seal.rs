@@ -138,6 +138,34 @@ fn seal_graph_file_carries_search_tiers() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn seal_graph_file_leaves_owner_read_only() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = TempDir::new("seal-graph-owner-read-only");
+    let state = dir.join("state");
+    let number = 1;
+    let prepared = preparing_graph_file_path(&state, number);
+    std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
+    let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+    let identity = graph_identity(&fields);
+    let named = graph_file_path(&state, &identity);
+    let store = Store::open_writer(&prepared).unwrap();
+    store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields), 1).unwrap();
+    let tiers = [".search.db", ".search-delta.db", ".search-base-2.db"];
+    for tier in tiers {
+        write_fixture(&prepared.with_file_name(format!("{number}{tier}")), tier);
+    }
+    for path in std::iter::once(prepared.clone()).chain(tiers.map(|tier| prepared.with_file_name(format!("{number}{tier}")))) {
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+    }
+    store.seal_graph_file(&named).unwrap();
+    for path in std::iter::once(named).chain(tiers.map(|tier| state.join("graphs").join(format!("{identity}{tier}")))) {
+        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o400, "{}", path.display());
+    }
+}
+
 #[test]
 fn seal_generation_file() {
     let dir = TempDir::new("seal-generation");
