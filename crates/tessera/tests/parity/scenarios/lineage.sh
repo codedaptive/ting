@@ -11,7 +11,7 @@ shapes="$PARITY_DIR/scenarios/lineage/shapes.tsv"
 selection=${PARITY_LINEAGE:-}
 if [ -z "$selection" ]; then
   for corpus in moot ting; do
-    for shape in $(awk '!/^#/ {print $1}' "$shapes"); do
+    for shape in $(awk '!/^#/ && $2 != "given" {print $1}' "$shapes"); do
       selection=${selection:+$selection,}$corpus:$shape
     done
   done

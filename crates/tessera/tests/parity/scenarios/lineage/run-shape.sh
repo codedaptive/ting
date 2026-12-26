@@ -1,5 +1,4 @@
 #!/bin/sh
-# run-shape.sh <moot|ting> <shape> <run-dir> <answers-dir>: 0 captured, 1 broken, 2 usage.
 set -u
 [ "$#" = 4 ] || exit 2
 start=$(date +%s)
@@ -10,6 +9,7 @@ SIDE=tessera
 . "$PARITY_DIR/scenarios/lineage/rss.sh"
 . "$PARITY_DIR/scenarios/lineage/level_compare.sh"
 . "$PARITY_DIR/scenarios/lineage/storage.sh"
+. "$PARITY_DIR/scenarios/lineage/given.sh"
 corpus=$1; shape=$2; run_dir=$3; out="$4/$1-$2"
 facts="$out/facts.tsv"
 clone="$run_dir/clone"; expected="$run_dir/expected"
@@ -33,10 +33,17 @@ row=$(awk -F '\t' -v shape="$shape" '!/^#/ && $1 == shape {print $2, $3}' "$PARI
 set -- $row
 layout=$1; shift
 label=$#; last=$((label - 1))
-mkdir -p "$(dirname "$out")" && mkdir "$out" || exit 1
-fact "$facts" corpus "$corpus"; fact "$facts" shape "$shape"; fact "$facts" layout "$layout"; fact "$facts" shape_levels "$label"
-[ "$layout" = plain ] || fact "$facts" sparse_reference "$sparse_reference"
-fact "$facts" run_id "$(date -u +%Y%m%dT%H%M%SZ)-$corpus-$shape"
+answers_not_made=73
+
+make_answers() {
+  mkdir -p "$(dirname "$out")" && mkdir "$out" || exit "$answers_not_made"
+  fact "$facts" corpus "$corpus"; fact "$facts" shape "$shape"; fact "$facts" layout "$layout"; fact "$facts" shape_levels "$label"
+  case "$layout" in
+    sparse) fact "$facts" sparse_reference "$sparse_reference" ;;
+    given) fact "$facts" sparse_reference full ;;
+  esac
+  fact "$facts" run_id "$(date -u +%Y%m%dT%H%M%SZ)-$corpus-$shape"
+}
 
 broke() {
   fact "$facts" broke "$stage: $1"
@@ -75,7 +82,7 @@ sparse() {
 }
 
 cone_expected() {
-  [ "$layout" != plain ] && [ "$sparse_reference" = cone ]
+  [ "$layout" = sparse ] && [ "$sparse_reference" = cone ]
 }
 
 sparse_facts() {
@@ -139,9 +146,34 @@ ready_record() {
   fact "$facts" "builder_line_$1" "$(head -n 1 "$job_lines")" || broke "write builder_line_$1"
 }
 
+level_ready() {
+  ninth=; bound=${PARITY_LINEAGE_READY_S:-900}
+  first_seen=; first_ready=; status_seen=; record=yes
+  [ "$(($1 + 1))" -le 8 ] || { record=; ninth=yes; ninth_listing "$out/ninth/before.tsv"; }
+  wait_until "$bound" ready "$1" || {
+    fact "$facts" not_ready "level_$1 $(( $(date +%s) - since ))"
+    broke "not ready after $bound seconds"
+  }
+  fact "$facts" "seconds_$stage" "$(( $(date +%s) - since ))"
+  [ -z "$record" ] || ready_record "$1"
+  [ "$(($1 + 1))" -gt 8 ] || read_depth "$(($1 + 1))" "$deep"
+  rss_stop "$(($1 + 1))"
+  storage_step "checkout-$(($1 + 1))"
+}
+
+first_index() {
+  storage_sample
+  rss_start 1
+  time_stage develop_index tool index "$1"
+  storage_sample
+  read_depth 1 "$1"
+  rss_stop 1
+  storage_step first-checkout
+}
+
 make_levels() {
   parent=$clone; branch=$1; shift
-  k=0; ninth=; bound=${PARITY_LINEAGE_READY_S:-900}
+  k=0
   git -C "$clone" config ccvcslib.trunk "lineage-$branch" || broke 'set trunk'
   fact "$facts" trunk "$(git -C "$clone" config --get ccvcslib.trunk)"
   fact "$facts" commit_level_1 "$(git -C "$clone" rev-parse HEAD)"
@@ -157,22 +189,10 @@ make_levels() {
     since=$(date +%s)
     git -C "$clone" config "branch.lineage-$name.ccvcslibParent" "lineage-$branch" || broke 'set parent'
     fact "$facts" "parent_level_$((k + 1))" "$(git -C "$clone" config --get "branch.lineage-$name.ccvcslibParent")"
-    first_seen=; first_ready=; status_seen=; record=yes
-    [ "$((k + 1))" -le 8 ] || { record=; ninth=yes; ninth_listing "$out/ninth/before.tsv"; }
-    wait_until "$bound" ready "$k" || {
-      fact "$facts" not_ready "level_$k $(( $(date +%s) - since ))"
-      broke "not ready after $bound seconds"
-    }
-    fact "$facts" "seconds_$stage" "$(( $(date +%s) - since ))"
-    [ -z "$record" ] || ready_record "$k"
-    [ "$((k + 1))" -gt 8 ] || read_depth "$((k + 1))" "$deep"
-    rss_stop "$((k + 1))"
-    storage_step "checkout-$((k + 1))"
-    [ "$label" -lt 4 ] || [ "$((k + 1))" -ne "$(( label > 8 ? 8 : label ))" ] || parent_moves "$deep" "$parent" "$branch"
+    level_ready "$k"
+    [ "$label" -lt 4 ] || [ "$((k + 1))" -ne "$(( label > 8 ? 8 : label ))" ] || parent_moves "$deep" "$parent" "lineage-$branch"
     parent=$deep; branch=$name
   done
-  fact "$facts" seconds_first_answer "$(( $(date +%s) - start ))"
-  fact "$facts" ting_root "$deep"; fact "$facts" expected_root "$expected"
 }
 
 probe() {
@@ -204,11 +224,13 @@ compare() {
   storage_sample
   storage_step expected-view
   since=$(date +%s)
-  edit
-  untracked
-  missed_watch
-  [ "$layout" = plain ] || sparse_set
-  commit_head
+  if [ "$layout" != given ]; then
+    edit
+    untracked
+    missed_watch
+    [ "$layout" = plain ] || sparse_set
+    commit_head
+  fi
   [ "$layout" = plain ] || outside_cone
   fact "$facts" seconds_cases "$(( $(date +%s) - since ))"
 }
@@ -276,7 +298,33 @@ size() {
   fact "$facts" "kb_$key" "$(awk '{n+=$1} END {print int((n+1023)/1024)}' "$run_dir/home/bytes")"
 }
 
+git_levels() {
+  stage=prepare_cache; since=$(date +%s)
+  sh "$PARITY_DIR/bin/prepare-corpus.sh" "$corpus" || {
+    rc=$?; [ "$rc" != 2 ] || exit 2; broke "exit $rc"; }
+  fact "$facts" seconds_prepare_cache "$(( $(date +%s) - since ))"
+  time_stage clone make_clone
+  first_index "$clone"
+  make_levels "$@"
+}
+
+sizes() {
+  stage=sizes
+  if [ "$layout" = given ]; then
+    size levels $given_levels
+    size index $given_levels -path '*/.ccting/*'
+  else
+    size clone "$clone"
+    size levels "$run_dir/levels"
+    size index "$run_dir" -path '*/.ccting/*'
+  fi
+  if [ -d "$expected" ]; then size expected "$expected"; else fact "$facts" kb_expected 0; fi
+  size state "$PARITY_STATE"
+}
+
 run() {
+  [ "$layout" != given ] || given_setup
+  make_answers
   stage=setup
   case $(uname) in Darwin) stat_flag=-f; stat_fmt=%z ;; *) stat_flag=-c; stat_fmt=%s ;; esac
   side_env "$run_dir"
@@ -285,22 +333,22 @@ run() {
   make_side_dirs || broke 'side directories'
   export CCTING_WATCH=vcs
   fact "$facts" watch "$CCTING_WATCH"
-  fact "$facts" branches "$(printf 'lineage-%s ' "$@")"
+  if [ "$layout" = given ]; then
+    branches=$(given_branches) || broke 'read the branches'
+  else
+    branches=$(printf 'lineage-%s ' "$@")
+  fi
+  fact "$facts" branches "$branches"
   version=$("$TESSERA_BIN" version) || broke 'version'
   fact "$facts" ting_version "$(printf '%s\n' "$version" | head -n 1)"
-  stage=prepare_cache; since=$(date +%s)
-  sh "$PARITY_DIR/bin/prepare-corpus.sh" "$corpus" || {
-    rc=$?; [ "$rc" != 2 ] || exit 2; broke "exit $rc"; }
-  fact "$facts" seconds_prepare_cache "$(( $(date +%s) - since ))"
-  time_stage clone make_clone
-  storage_sample
-  rss_start 1
-  time_stage develop_index tool index "$clone"
-  storage_sample
-  read_depth 1 "$clone"
-  rss_stop 1
-  storage_step first-checkout
-  make_levels "$@"
+  if [ "$layout" = given ]; then
+    given_first_level
+    given_levels
+  else
+    git_levels "$@"
+  fi
+  fact "$facts" seconds_first_answer "$(( $(date +%s) - start ))"
+  fact "$facts" ting_root "$deep"; fact "$facts" expected_root "$expected"
   if [ "$label" -gt 8 ]; then
     fact "$facts" depth_read refused
     guidance
@@ -310,19 +358,14 @@ run() {
     compare_levels
     compare
   fi
-  stage=sizes
-  size clone "$clone"
-  size levels "$run_dir/levels"
-  if [ -d "$expected" ]; then size expected "$expected"; else fact "$facts" kb_expected 0; fi
-  size index "$run_dir" -path '*/.ccting/*'
-  size state "$PARITY_STATE"
-  storage_removed
+  sizes
+  [ "$layout" = given ] || storage_removed
   fact "$facts" seconds_total "$(( $(date +%s) - start ))"
 }
 
 (run "$@")
 rc=$?
-case "$rc" in 0|2) exit "$rc" ;; esac
+case "$rc" in 0|2) exit "$rc" ;; "$answers_not_made") exit 1 ;; esac
 stage=run
 grep -q '^broke[[:space:]]' "$out/facts.tsv" || broke "setup or cleanup exit $rc"
 exit 1

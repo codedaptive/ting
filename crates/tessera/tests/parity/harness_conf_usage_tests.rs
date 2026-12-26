@@ -46,7 +46,7 @@ fn each_empty_large_setting_is_a_usage_error_naming_it() {
         let commit = build_sandbox(&root.path, &[]);
         let parity = root.path.join("crates/tessera/tests/parity");
         fs::create_dir_all(parity.join("scenarios/lineage")).unwrap();
-        for file in ["run-shape.sh", "cases.sh", "rss.sh", "level_compare.sh", "storage.sh", "shapes.tsv"] {
+        for file in ["run-shape.sh", "cases.sh", "rss.sh", "level_compare.sh", "storage.sh", "given.sh", "shapes.tsv"] {
             let file = Path::new("scenarios/lineage").join(file);
             fs::copy(source.join(&file), parity.join(&file)).unwrap();
         }

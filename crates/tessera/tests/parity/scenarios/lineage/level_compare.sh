@@ -1,7 +1,8 @@
 compare_levels() {
   mkdir -p "$run_dir/views" || broke 'views folder'
-  lv_n=1
-  while [ "$lv_n" -lt "$label" ]; do
+  lv_n=1; lv_last=$last
+  [ "$layout" != given ] || lv_last=$label
+  while [ "$lv_n" -le "$lv_last" ]; do
     compare_level "$lv_n"
     lv_n=$((lv_n + 1))
   done
@@ -31,6 +32,10 @@ compare_level() {
 }
 
 level_root() {
+  if [ "$layout" = given ]; then
+    lv_root=$(given_folder "$1")
+    return
+  fi
   lv_root=$clone
   [ "$1" -gt 1 ] || return 0
   set +f

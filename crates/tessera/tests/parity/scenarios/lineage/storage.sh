@@ -4,6 +4,14 @@ st_samples=0
 st_tab=$(printf '\t')
 
 storage_folders() {
+  if [ "$layout" = given ]; then
+    st_level=1
+    while [ "$st_level" -le "$given_reached" ]; do
+      printf '%s\tgiven/level-%s\n' "$st_level" "$st_level"
+      st_level=$((st_level + 1))
+    done
+    return
+  fi
   printf '1\tclone\n'
   set +f
   for st_folder in "$run_dir"/levels/*; do
@@ -12,6 +20,13 @@ storage_folders() {
     printf '%s\tlevels/%s\n' "$((${st_name%%-*} + 1))" "$st_name"
   done
   set -f
+}
+
+storage_dir() {
+  case "$1" in
+    given/level-*) given_folder "${1#given/level-}" ;;
+    *) printf '%s\n' "$run_dir/$1" ;;
+  esac
 }
 
 storage_rows() {
@@ -24,7 +39,7 @@ storage_rows() {
 storage_files() {
   storage_rows state graphs/ "$PARITY_STATE/graphs"
   storage_folders | while IFS="$st_tab" read -r st_level st_area; do
-    storage_rows "$st_area/.ccting" '' "$run_dir/$st_area/.ccting"
+    storage_rows "$st_area/.ccting" '' "$(storage_dir "$st_area")/.ccting"
   done
 }
 
@@ -48,7 +63,7 @@ storage_step() {
   storage_folders >"$st_dir/folders.tsv" || broke "write $st_dir/folders.tsv"
   while IFS="$st_tab" read -r st_level st_area; do
     touch "$st_dir/status/$st_level.json" || broke "write status/$st_level.json"
-    tool cli "$run_dir/$st_area" status -j </dev/null >"$st_dir/status/$st_level.json" 2>"$st_dir/status/$st_level.err"
+    tool cli "$(storage_dir "$st_area")" status -j </dev/null >"$st_dir/status/$st_level.json" 2>"$st_dir/status/$st_level.err"
     printf '%s\n' "$?" >"$st_dir/status/$st_level.exit" || broke "write status/$st_level.exit"
   done <"$st_dir/folders.tsv"
   while IFS="$st_tab" read -r st_area st_name st_bytes; do
