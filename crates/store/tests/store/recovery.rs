@@ -173,6 +173,9 @@ fn recovery_drops_a_publishing_duplicate_of_a_published_graph() {
             let branches: i64 = connection.query_row("SELECT COUNT(*) FROM registry_graph_branches WHERE graph_id = 2", [], |row| row.get(0)).unwrap();
             assert_eq!(branches, 0, "{case}: duplicate branches removed");
         } else {
+            if lone {
+                assert_eq!(registry.recovery_findings().unwrap(), vec![RecoveryFinding::PublishingUnfinished { store: RegistryStore::Graph(1) }], "{case}");
+            }
             assert!(matches!(registry.drop_publishing_duplicate(1), Err(store::StoreError::NotInRegistry { .. })), "{case}");
             assert_eq!(registry.read().unwrap(), before, "{case}: registry unchanged");
             for (file, bytes) in preparing_files.iter().zip(&preparing_bytes) { assert_eq!(&std::fs::read(file).unwrap(), bytes, "{case}: {}", file.display()); }

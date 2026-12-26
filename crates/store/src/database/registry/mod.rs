@@ -41,6 +41,8 @@ mod store_state;
 mod transaction;
 #[cfg(test)]
 mod store_state_tests;
+#[cfg(test)]
+mod is_publishing_duplicate_tests;
 
 pub use branch_newest::BranchNewest;
 pub use generation_record::GenerationRecord;
