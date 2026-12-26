@@ -6,7 +6,9 @@ use ::shared::test_support::{
     file_source_contract, file_source_unnamed_contract, ContractSubject, FileSourceFixture,
     MemoryFileSource,
 };
-use ::shared::FileSource;
+use ::shared::{
+    DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
+};
 
 use super::recording_source::RecordingSource;
 
@@ -47,33 +49,63 @@ fn zut_recording_source_records_files_read() {
         let expected: BTreeSet<String> = recorded.into_iter().map(String::from).collect();
         assert_eq!(*read.lock().unwrap(), expected, "recorded {path}");
     }
-    let read = Arc::new(Mutex::new(BTreeSet::new()));
-    let source = RecordingSource {
-        inner: &memory,
-        root: PathBuf::from("/p/root"),
-        read: Arc::clone(&read),
-    };
-    source
-        .list_directory(Path::new("/p/root/dir"))
-        .expect("dir lists");
-    assert!(read.lock().unwrap().is_empty());
-    let unnamed = MemoryFileSource::from_fixture(
-        Path::new("/p"),
-        &FileSourceFixture::unnamed_contract(),
-        None,
-        false,
-    );
-    let read = Arc::new(Mutex::new(BTreeSet::new()));
-    let source = RecordingSource {
-        inner: &unnamed,
-        root: PathBuf::from("/p"),
-        read: Arc::clone(&read),
-    };
-    let entries = source
-        .unnamed_paths(Path::new("/p"))
-        .expect("unnamed paths list");
-    assert!(!entries.is_empty());
-    assert!(read.lock().unwrap().is_empty());
+}
+
+#[test]
+fn zut_recording_source_lists_without_reading() {
+    for (root, fixture, unnamed) in [
+        ("/p/root", FileSourceFixture::contract(), false),
+        ("/p", FileSourceFixture::unnamed_contract(), true),
+    ] {
+        let inner = NoReads(MemoryFileSource::from_fixture(
+            Path::new(root),
+            &fixture,
+            None,
+            false,
+        ));
+        let source = RecordingSource {
+            inner: &inner,
+            root: PathBuf::from(root),
+            read: Arc::new(Mutex::new(BTreeSet::new())),
+        };
+        let entries = source
+            .unnamed_paths(Path::new(root))
+            .expect("unnamed paths list");
+        assert_eq!(!entries.is_empty(), unnamed, "unnamed entries under {root}");
+        source.list_directory(Path::new(root)).expect("root lists");
+    }
+}
+
+struct NoReads(MemoryFileSource);
+
+impl FileSource for NoReads {
+    fn read_files(&self, _: &[FileRequest], _: u64) -> Vec<Result<FileRead, FileSourceError>> {
+        panic!("read_files called while listing")
+    }
+
+    fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> {
+        self.0.list_directory(path)
+    }
+
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+        self.0.unnamed_paths(path)
+    }
+
+    fn is_dir(&self, path: &Path) -> bool {
+        self.0.is_dir(path)
+    }
+
+    fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        self.0.canonicalize(path)
+    }
+
+    fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        self.0.metadata(path)
+    }
+
+    fn exists(&self, path: &Path) -> bool {
+        self.0.exists(path)
+    }
 }
 
 #[test]
