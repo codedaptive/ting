@@ -1,5 +1,4 @@
 use super::is_publishing_duplicate::is_publishing_duplicate;
-use super::remove_preparing_files::remove_preparing_files;
 use super::Registry;
 use crate::StoreError;
 
@@ -11,7 +10,6 @@ impl Registry {
         }) {
             return Err(StoreError::NotInRegistry { what: format!("publishing duplicate graph {graph_id}") });
         }
-        remove_preparing_files(&self.state_dir, graph_id)?;
-        self.drop_unpublished_graph(graph_id)
+        self.discard_unpublished_graph(graph_id)
     }
 }
