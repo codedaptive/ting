@@ -13,7 +13,7 @@ use super::panic_message::panic_message;
 use super::progress_thinning::ProgressThinning;
 use super::push_build_progress::push_build_progress;
 use super::service_shared::ServiceShared;
-use crate::folder::{index_folder, release_writer_lock_in, try_acquire_writer_lock_in};
+use crate::folder::{foreign_index_refusal, index_folder, release_writer_lock_in, try_acquire_writer_lock_in};
 use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::shared::git::{canonical_path, default_vcs};
@@ -61,6 +61,10 @@ where
     if cancel.as_ref().is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
         release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
         return Err(WatchSyncError::Failed(format!("the cold build of {} was stopped before it began", root.display())));
+    }
+    if let Some(message) = foreign_index_refusal(root, index_folder(folder).as_deref(), "the cold build") {
+        release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+        return Err(WatchSyncError::Failed(message));
     }
     let db_path = database_path_in(root, index_folder(folder).as_deref());
     let vcs = default_vcs();
