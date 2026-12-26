@@ -15,7 +15,7 @@ impl IndexedProject {
         unknown_kind: bool,
         limit: SearchLimit,
     ) -> Result<Vec<SearchResult>, String> {
-        search_in_one_state(self.graph.store(), |store| {
+        search_in_one_state(&self.graph, |store| {
             let catalog = self.catalog()?;
             let view = self.layer_view_in(store)?;
             let options = SearchOptions {

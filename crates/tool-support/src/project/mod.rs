@@ -6,9 +6,6 @@ mod indexed_project_context_segment_seeds;
 mod indexed_project_segment_matches;
 mod segment_match;
 pub use segment_match::SegmentMatch;
-mod indexed_project_context_search_nodes;
-#[cfg(test)]
-mod indexed_project_context_search_nodes_tests;
 mod indexed_project_indexed_word_matches;
 mod indexed_project_unseen_explore_names;
 mod indexed_project_explore_miss_diagnostics;
@@ -24,6 +21,7 @@ mod search_lease_deref;
 mod search_lease_deref_mut;
 mod search_lease_drop;
 mod shared_search_pool;
+mod store_bracket_mark;
 pub use search_lease::SearchLease;
 mod indexed_project_close;
 mod indexed_project_context_exact_matches;
@@ -35,7 +33,6 @@ mod indexed_project_deprioritized_paths;
 mod indexed_project_deprioritized_paths_tests;
 mod indexed_project_graph;
 mod indexed_project_has_base;
-mod indexed_project_layer_ids;
 mod indexed_project_layer_view;
 mod layer_view;
 mod indexed_project_open;
@@ -108,3 +105,5 @@ mod indexed_project_segment_matches_tests;
 mod indexed_project_search_nodes_js_limit_tests;
 #[cfg(test)]
 mod indexed_project_search_nodes_limited_tests;
+#[cfg(test)]
+mod store_bracket_mark_tests;

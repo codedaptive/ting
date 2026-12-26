@@ -27,7 +27,7 @@ impl IndexedProject {
             };
             matches.ids
         };
-        offered.extend(self.layer_ids()?.iter().cloned());
+        offered.extend(self.layer_view_in(self.graph.store())?.ids.iter().cloned());
         let ordered = {
             let catalog = self.catalog()?;
             catalog.ordered_live_ids(offered)

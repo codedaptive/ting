@@ -1,5 +1,4 @@
 // codechi:test rit
-//! The grep adapter reopens the nearest index after ordinary worktree admission.
 use serde_json::json;
 use std::fs;
 use std::path::Path;
@@ -43,8 +42,8 @@ fn index(root: &Path) {
 }
 
 #[test]
-fn rit_nested_subproject_uses_nearest_index_in_bare_and_session_calls() {
-    let tmp = TempDir::new("grep-nearest-index");
+fn rit_nested_subproject_answers_from_the_admitted_root_in_bare_and_session_calls() {
+    let tmp = TempDir::new("grep-admitted-root");
     let root = tmp.join("repo");
     fs::create_dir_all(root.join("sub")).unwrap();
     assert!(Command::new("git")
@@ -98,9 +97,6 @@ fn rit_nested_subproject_uses_nearest_index_in_bare_and_session_calls() {
         .unwrap();
         assert!(!result.is_error, "{}", result.content[0].text);
         let answer = &result.content[0].text;
-        assert!(
-            answer.contains("inner.ts") && !answer.contains("root.ts"),
-            "{builder:?}: {answer}"
-        );
+        assert!(answer.contains("root.ts"), "{builder:?}: {answer}");
     }
 }

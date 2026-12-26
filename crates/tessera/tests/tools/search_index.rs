@@ -191,8 +191,8 @@ fn quartz_stack(root: &Path, with_middle: bool) -> (LayeredStore, Vec<PathBuf>, 
 
 fn assert_quartz_scores(view: &IndexedProject, synced: &Path, label: &str) {
     let oracle = IndexedProject::open(synced).unwrap();
-    let actual = view.context_search_nodes("quartz", &[], 10).unwrap();
-    let expected = oracle.context_search_nodes("quartz", &[], 10).unwrap();
+    let actual = view.search_nodes("quartz", &[], 10).unwrap();
+    let expected = oracle.search_nodes("quartz", &[], 10).unwrap();
     assert_eq!(expected.len(), 2, "{label}");
     assert_eq!(
         actual.iter().map(|hit| &hit.node.id).collect::<Vec<_>>(),
@@ -249,7 +249,6 @@ fn rit_a_merged_search_scores_bit_for_bit_as_one_index() {
         let oracle = IndexedProject::open(&synced).unwrap();
         for (method, actual, expected) in [
             ("search_nodes", view.search_nodes("quartz", &[], 10).unwrap(), oracle.search_nodes("quartz", &[], 10).unwrap()),
-            ("context_search_nodes", view.context_search_nodes("quartz", &[], 10).unwrap(), oracle.context_search_nodes("quartz", &[], 10).unwrap()),
         ] {
             let actual_ids = actual.iter().map(|hit| hit.node.id.as_str()).collect::<Vec<_>>();
             let expected_ids = expected.iter().map(|hit| hit.node.id.as_str()).collect::<Vec<_>>();
