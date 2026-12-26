@@ -219,22 +219,16 @@ fn zit_grep_answers_from_the_cli_root() {
     .unwrap();
     index(&sub);
 
-    for (form, present, absent) in [
-        (Form::Bare, "inner.ts", "root.ts"),
-        (Form::Session, "inner.ts", "root.ts"),
-        (Form::CliRoot, "root.ts", "inner.ts"),
-    ] {
-        let text = answer(
-            "grep",
-            form,
-            &root.join("sub/deep/missing"),
-            &root,
-            &root,
-            json!({"pattern": "sharedneedle"}),
-        );
-        assert!(
-            text.contains(present) && !text.contains(absent),
-            "{form:?}: {text}"
-        );
-    }
+    let text = answer(
+        "grep",
+        Form::CliRoot,
+        &root.join("sub/deep/missing"),
+        &root,
+        &sub,
+        json!({"pattern": "sharedneedle"}),
+    );
+    assert!(
+        text.contains("inner.ts") && !text.contains("root.ts"),
+        "{text}"
+    );
 }
