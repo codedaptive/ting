@@ -2,7 +2,10 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
+use ::shared::test_support::{
+    file_source_contract, file_source_unnamed_contract, ContractSubject, FileSourceFixture,
+    MemoryFileSource,
+};
 use ::shared::FileSource;
 
 use super::recording_source::RecordingSource;
@@ -50,47 +53,53 @@ fn zut_recording_source_records_files_read() {
         root: PathBuf::from("/p/root"),
         read: Arc::clone(&read),
     };
-    let names: Vec<String> = source
+    source
         .list_directory(Path::new("/p/root/dir"))
-        .expect("dir lists")
-        .entries
-        .into_iter()
-        .map(|entry| entry.name)
-        .collect();
-    assert_eq!(names, ["b.rs", "sub"]);
+        .expect("dir lists");
+    assert!(read.lock().unwrap().is_empty());
+    let unnamed = MemoryFileSource::from_fixture(
+        Path::new("/p"),
+        &FileSourceFixture::unnamed_contract(),
+        None,
+        false,
+    );
+    let read = Arc::new(Mutex::new(BTreeSet::new()));
+    let source = RecordingSource {
+        inner: &unnamed,
+        root: PathBuf::from("/p"),
+        read: Arc::clone(&read),
+    };
+    let entries = source
+        .unnamed_paths(Path::new("/p"))
+        .expect("unnamed paths list");
+    assert!(!entries.is_empty());
     assert!(read.lock().unwrap().is_empty());
 }
 
 #[test]
-fn zut_recording_source_forwards_unnamed_paths() {
-    let root = Path::new("/p");
-    let fixture = FileSourceFixture::unnamed_contract();
-    let memory = MemoryFileSource::from_fixture(root, &fixture, None, false);
-    let read = Arc::new(Mutex::new(BTreeSet::new()));
-    let source = RecordingSource {
-        inner: &memory,
-        root: PathBuf::from("/p"),
-        read: Arc::clone(&read),
-    };
-    let paths = source.unnamed_paths(root).expect("unnamed paths list");
-    assert!(paths.iter().all(|(_, path)| path.parent() == Some(root)));
-    let mut names: Vec<&str> = paths.iter().map(|(e, _)| e.lossy_name.as_str()).collect();
-    names.sort_unstable();
-    let mut expected = [
-        "\u{FFFD}source.rs",
-        "\u{FFFD}\u{FFFD}pair.rs",
-        "\u{FFFD}data.bin",
-        "\u{FFFD}dir",
-        "\u{FFFD}filelink",
-        "\u{FFFD}srclink",
-        "\u{FFFD}datalink.bin",
-        "\u{FFFD}dirlink.d",
-        "\u{FFFD}broken.rs",
-        "\u{FFFD}loop.rs",
-        "\u{FFFD}run",
-        "\u{FFFD}readme",
-    ];
-    expected.sort_unstable();
-    assert_eq!(names, expected);
-    assert!(read.lock().unwrap().is_empty());
+fn recording_source_meets_the_file_source_contract() {
+    file_source_contract(recording);
+}
+
+#[test]
+fn recording_source_meets_the_file_source_unnamed_contract() {
+    file_source_unnamed_contract(recording);
+}
+
+fn recording(fixture: &FileSourceFixture) -> ContractSubject {
+    let root = PathBuf::from("/mem");
+    let inner: &'static MemoryFileSource = Box::leak(Box::new(MemoryFileSource::from_fixture(
+        &root, fixture, None, false,
+    )));
+    ContractSubject {
+        source: Box::new(RecordingSource {
+            inner,
+            root: root.clone(),
+            read: Arc::new(Mutex::new(BTreeSet::new())),
+        }),
+        root,
+        modified_at: None,
+        has_identity: false,
+        keep: Box::new(()),
+    }
 }
