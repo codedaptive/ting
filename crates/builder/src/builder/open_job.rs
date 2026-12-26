@@ -17,7 +17,7 @@ use super::own_generation_opened::OwnGenerationOpened;
 use super::lineage_refusal::lineage_refusal;
 use super::service_shared::ServiceShared;
 use super::take_open_writer::take_open_writer;
-use crate::folder::{index_folder, release_writer_lock_in};
+use crate::folder::{foreign_index_refusal, index_folder, release_writer_lock_in};
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::shared::git::default_vcs;
 use ::store::location::database_path_in;
@@ -55,6 +55,11 @@ pub(super) fn open_job(
             return Ok(());
         }
         return fail_open(shared, &key, generation, layered, over.message());
+    }
+    if !layered {
+        if let Some(message) = foreign_index_refusal(path, index_folder(folder).as_deref(), "the open") {
+            return fail(message);
+        }
     }
     if !layered && !db_path.is_file() {
         return fail(format!("{root} has no index"));
