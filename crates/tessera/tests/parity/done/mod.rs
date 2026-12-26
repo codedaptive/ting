@@ -19,6 +19,7 @@ pub mod vcs;
 pub(crate) mod xiu;
 
 mod assertion;
+mod exit_code;
 mod fail_judged;
 mod render_assertions;
 mod render_verdicts;
@@ -26,6 +27,7 @@ mod rule_outcome;
 mod rule_verdict;
 
 pub use assertion::Assertion;
+pub(crate) use exit_code::exit_code;
 pub use fail_judged::fail_judged;
 pub use render_assertions::render_assertions;
 pub use render_verdicts::render_verdicts;

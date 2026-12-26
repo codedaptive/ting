@@ -2,9 +2,9 @@ use serde_json::Value;
 
 use crate::done::freshness::split_raw;
 use crate::done::overlay::{normalise_answer, strip_index_state};
-use crate::done::{RuleOutcome, RuleVerdict};
+use crate::done::{exit_code, RuleOutcome, RuleVerdict};
 
-use super::{compare_hits, exit_code, index_state_layers, lists_stale, step_stage, StepFacts, SYNC_OWNER};
+use super::{compare_hits,index_state_layers, lists_stale, step_stage, StepFacts, SYNC_OWNER};
 
 const SEARCH_OWNER: &str = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:76";
 const SCORE_OWNER: &str = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:68 and :76";

@@ -1,7 +1,6 @@
 mod compare_cell_tests;
 mod compare_hits_tests;
 mod compare_level_tests;
-mod exit_code_tests;
 mod graph_job_lines_tests;
 mod index_state_layers_tests;
 mod index_state_pins_tests;

@@ -2,9 +2,7 @@ use serde_json::Value;
 use std::fmt::Write;
 
 use crate::done::freshness::split_raw;
-use crate::done::RuleOutcome;
-
-use super::exit_code;
+use crate::done::{exit_code, RuleOutcome};
 
 struct Hit {
     name: String,
