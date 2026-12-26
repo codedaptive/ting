@@ -65,7 +65,7 @@ pub use extraction_error::ExtractionError;
 pub use extraction_result::ExtractionResult;
 pub use file_access::{
     read_text, DirEntry, DirListing, EntryKind, FileIdentity, FileMetadata, FileRead, FileRequest, FileSource,
-    FileSourceError, LinkTarget, UnnamedEntry,
+    FileSourceError, LinkTarget, RevisionFileSource, UnnamedEntry,
 };
 pub use file_identity::file_identity;
 pub use file_level_languages::FILE_LEVEL_LANGUAGES;
