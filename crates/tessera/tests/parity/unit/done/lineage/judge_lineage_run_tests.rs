@@ -67,14 +67,14 @@ fn zut_judge_lineage_run() {
         run.facts.push((key.into(), value.into()));
     }
     let steps = judge_lineage_run(&run);
-    assert_eq!(steps.len(), 29, "{steps:#?}");
+    assert_eq!(steps.len(), 64, "{steps:#?}");
     assert_eq!(steps[0].answer, "r/edit/add/query");
     assert_eq!(steps[0].outcome, Pass);
     run.facts.push(("edited edit/add".into(), "parity-lineage/Level0.swift".into()));
     run.steps[0].1 =
         format!("/deep/old\nMay be missing edges: stale\nStale: parity-lineage/Level0.swift\n{layers}--- exit 0 ---\n");
     let stale = judge_lineage_run(&run);
-    assert_eq!(stale.len(), 29, "{stale:#?}");
+    assert_eq!(stale.len(), 64, "{stale:#?}");
     assert_eq!(stale[0].outcome, Pass);
     assert_eq!(stale[0].owner, "not reconciled in time: sync crates/index/src/overlay/sync_overlay.rs:87");
     run.facts.push(("branches".into(), "lineage-develop lineage-zone".into()));
@@ -183,18 +183,29 @@ fn zut_judge_lineage_run() {
         "r/level-2/head-fresh/callers-root",
         "r/level-2/head-fresh/callers-callee",
         "r/level-2/head-fresh/explore",
+        "r/level-2/head-fresh/node",
+        "r/level-2/head-fresh/callees",
+        "r/level-2/head-fresh/impact",
+        "r/level-2/head-fresh/files",
+        "r/level-2/head-fresh/status",
     ];
     let level_3 = [
         "r/level-3/head-fresh/query",
         "r/level-3/head-fresh/callers-root",
         "r/level-3/head-fresh/callers-callee",
         "r/level-3/head-fresh/explore",
+        "r/level-3/head-fresh/node",
+        "r/level-3/head-fresh/callees",
+        "r/level-3/head-fresh/impact",
+        "r/level-3/head-fresh/files",
+        "r/level-3/head-fresh/status",
     ];
     for (case, no_fact, no_steps, bad, why) in [
         ("every level by its own roots and depth", "", &level_2[..0], &level_2[..0], ""),
         ("no ting root", "ting_root_level_2", &level_2[..0], &level_2[..], "missing ting_root_level_2"),
         ("no expected root", "expected_root_level_3", &level_2[..0], &level_3[..], "missing expected_root_level_3"),
-        ("three of level 2's four cases", "", &level_2[2..3], &level_2[2..3], "no answer"),
+        ("missing node", "", &level_2[4..5], &level_2[4..5], "no answer"),
+        ("missing status", "", &level_2[8..9], &level_2[8..9], "no answer"),
         ("no level 2 answers", "", &level_2[..], &level_2[..], "no answer"),
     ] {
         let mut run = LineageRun {
@@ -218,6 +229,11 @@ fn zut_judge_lineage_run() {
                 answer("r/level-1/head-fresh/callers-root", "one", 1),
                 answer("r/level-1/head-fresh/callers-callee", "one", 1),
                 answer("r/level-1/head-fresh/explore", "one", 1),
+                answer("r/level-1/head-fresh/node", "one", 1),
+                answer("r/level-1/head-fresh/callees", "one", 1),
+                answer("r/level-1/head-fresh/impact", "one", 1),
+                answer("r/level-1/head-fresh/files", "one", 1),
+                answer("r/level-1/head-fresh/status", "one", 1),
             ],
             guidance: vec![],
             ninth: vec![],
@@ -228,7 +244,7 @@ fn zut_judge_lineage_run() {
         run.facts.retain(|(key, _)| key != no_fact);
         run.steps.retain(|(id, _, _)| !no_steps.contains(&id.as_str()));
         let judged = judge_lineage_run(&run);
-        assert_eq!(judged.len(), 13, "{case}: {judged:#?}");
+        assert_eq!(judged.len(), 28, "{case}: {judged:#?}");
         let failed: Vec<_> = judged.iter().filter(|v| v.outcome != Pass).collect();
         assert_eq!(failed.iter().map(|v| v.answer.as_str()).collect::<Vec<_>>(), bad, "{case}: {judged:#?}");
         for v in failed {
