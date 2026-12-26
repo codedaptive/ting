@@ -2,7 +2,9 @@
 use std::path::Path;
 
 use ccvcslib::{Revision, RevisionEntryKind::{File, Link}};
-use crate::test_support::{FileSourceFixture, MemoryFileSource, TreeVcs};
+use crate::test_support::{
+    file_source_commit_link_contract, ContractSubject, FileSourceFixture, MemoryFileSource, TreeVcs,
+};
 use crate::{EntryKind, FileRequest, FileSource, FileSourceError::{NotALink, NotFound}, RevisionFileSource};
 
 struct Fixture {
@@ -120,6 +122,33 @@ fn symlink_metadata_and_read_link() {
     }
     let dir = f.source().symlink_metadata(Path::new("/repo/dir/")).map(|m| m.kind);
     assert_eq!(dir, Ok(EntryKind::Directory), "trailing slash on a left-out folder");
+}
+
+#[test]
+fn link_contract() {
+    file_source_commit_link_contract(|fixture| {
+        let root = Path::new("/repo");
+        let leak = |bytes: &[u8]| -> &'static [u8] { bytes.to_vec().leak() };
+        let files = fixture.files.iter().map(|(path, bytes)| (leak(path.as_bytes()), File, leak(bytes)));
+        let links = fixture.links.iter().map(|(path, target)| (leak(path.as_bytes()), Link, leak(target.as_bytes())));
+        let rows: Vec<_> = files.chain(links).collect();
+        let nothing = FileSourceFixture {
+            files: vec![], links: vec![], dirs: vec![], others: vec![], unnamed: vec![], unnamed_links: vec![],
+        };
+        ContractSubject {
+            source: Box::new(RevisionFileSource {
+                root,
+                vcs: Box::leak(Box::new(TreeVcs::new(&rows))),
+                revision: Some(Box::leak(Box::new(Revision("tip".into())))),
+                held: Box::leak(Box::new(MemoryFileSource::from_fixture(root, &nothing, None, false))),
+                is_held: &|_| false,
+            }),
+            root: root.into(),
+            modified_at: None,
+            has_identity: false,
+            keep: Box::new(()),
+        }
+    });
 }
 
 #[test]
