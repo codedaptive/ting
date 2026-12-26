@@ -11,7 +11,7 @@ use super::store_files_in::store_files_in;
 pub(super) fn foreign_store_names(folder: &Path) -> io::Result<HashSet<OsString>> {
     let mut names = HashSet::new();
     for path in store_files_in(folder)? {
-        if shown_ting_store(&path) {
+        if shown_ting_store(&path) || std::fs::metadata(&path).is_ok_and(|found| found.len() == 0) {
             continue;
         }
         let Some(name) = path.file_name() else { continue };
