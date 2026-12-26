@@ -22,6 +22,7 @@ mod is_index_folder;
 mod is_plain_folder_name;
 mod is_unnamed_source_with;
 mod normalize_path;
+mod read_unnamed_twins;
 mod relative_path;
 mod root_relative_path;
 mod scan_directory_walk;
@@ -67,6 +68,8 @@ mod is_plain_folder_name_tests;
 mod is_unnamed_source_with_tests;
 #[cfg(test)]
 mod normalize_path_tests;
+#[cfg(all(test, unix))]
+mod read_unnamed_twins_tests;
 #[cfg(test)]
 mod relative_path_tests;
 #[cfg(test)]
