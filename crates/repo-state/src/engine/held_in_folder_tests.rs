@@ -26,6 +26,11 @@ fn sparse_set_applies_to_folder_relative_untracked_paths() {
         ("src", "local", true),
         ("src", "", true),
     ] {
-        assert_eq!(held_in_folder(&vcs, &top.join(folder))(path) == super::HeldVerdict::Held, expected, "{folder}/{path}");
+        let held = shareable(held_in_folder(&vcs, &top.join(folder)));
+        assert_eq!(held(path) == super::HeldVerdict::Held, expected, "{folder}/{path}");
     }
+}
+
+fn shareable<F: Fn(&str) -> super::HeldVerdict + Send + Sync>(held: F) -> F {
+    held
 }
