@@ -40,7 +40,7 @@ pub(super) fn context_prefix_matches(
         }
         let lower = title.to_lowercase();
         let mut matches = project
-            .context_search_nodes(&title, &kinds, 30)?
+            .search_nodes(&title, &kinds, 30)?
             .into_iter()
             .filter(|r| r.node.name.to_lowercase().starts_with(&lower))
             .collect::<Vec<_>>();
