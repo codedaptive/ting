@@ -115,7 +115,7 @@ parent_moves() {
     git -C "$2" add "$moved_file" && commit "$2" 'parent moves' || broke 'commit'
   moved_commit=$(git -C "$2" rev-parse HEAD) || broke 'read commit'
   fact "$facts" parent_moves_child "$1"; fact "$facts" parent_moves_parent "$2"
-  fact "$facts" parent_moves_branch "lineage-$3"; fact "$facts" parent_moves_commit "$moved_commit"
+  fact "$facts" parent_moves_branch "$3"; fact "$facts" parent_moves_commit "$moved_commit"
   fact "$facts" parent_moves_symbol parityLineageParentMoved
   capture "$moved_dir/answer-first.txt" tool cli "$1" query parityLineageParentMoved -j
   wait_until "${PARITY_LINEAGE_MOVE_S:-120}" moved_graph_job "$moved_from" ||
