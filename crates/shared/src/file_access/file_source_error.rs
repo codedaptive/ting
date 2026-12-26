@@ -2,6 +2,7 @@
 pub enum FileSourceError {
     NotFound,
     NotAFile,
+    NotALink,
     NotADirectory,
     Io(String),
 }

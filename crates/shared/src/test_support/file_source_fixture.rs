@@ -38,6 +38,7 @@ impl FileSourceFixture {
             links: vec![
                 ("link.txt".into(), "ten.txt".into()),
                 ("dirlink".into(), "dir".into()),
+                ("dir/sub/clink".into(), "c.rs".into()),
                 ("broken".into(), "nowhere".into()),
                 ("biglink".into(), "big.txt".into()),
                 ("loop".into(), "loop".into()),
@@ -66,6 +67,7 @@ impl FileSourceFixture {
                 (os_name("", 1, "data.bin"), EntryKind::File),
                 (os_name("", 1, "dir"), EntryKind::Directory),
                 (os_name("dir/", 1, "nested.rs"), EntryKind::File),
+                (os_name("dir/", 1, "alpha.rs"), EntryKind::File),
             ],
             unnamed_links: vec![
                 (os_name("", 1, "filelink"), "target.txt".into()),

@@ -13,6 +13,7 @@ pub enum StoreError {
     Row(RowError),
     Wsl(WslSharedIndexError),
     NotInRegistry { what: String },
+    HeldByJob { graph_id: i64, job_id: i64 },
     RegistryUnsettled { tries: usize },
     RegistryReplaced { path: PathBuf },
     NoIndex {
@@ -66,6 +67,7 @@ impl fmt::Display for StoreError {
             StoreError::Row(err) => write!(f, "index row: {err}"),
             StoreError::Wsl(err) => write!(f, "{err}"),
             StoreError::NotInRegistry { what } => write!(f, "the graph registry records no {what}"),
+            StoreError::HeldByJob { graph_id, job_id } => write!(f, "graph {graph_id} is held by job {job_id}"),
             StoreError::RegistryReplaced { path } => {
                 write!(f, "the graph registry at {} was removed or replaced while open", path.display())
             }

@@ -41,6 +41,8 @@ mod store_state;
 mod transaction;
 #[cfg(test)]
 mod store_state_tests;
+#[cfg(test)]
+mod is_publishing_duplicate_tests;
 
 pub use branch_newest::BranchNewest;
 pub use generation_record::GenerationRecord;
@@ -71,9 +73,14 @@ mod publish_graph;
 mod generation_pins_match;
 mod publish_generation;
 mod put_newest;
+mod remove_preparing_files;
 mod remove_store_files;
 mod discard_store;
+mod discard_unpublished_graph;
 mod drop_unpublished_graph;
+mod drop_unpublished_rows;
+mod is_publishing_duplicate;
+mod drop_publishing_duplicate;
 mod named_files;
 mod unnamed_files;
 mod remove_unnamed_file;
