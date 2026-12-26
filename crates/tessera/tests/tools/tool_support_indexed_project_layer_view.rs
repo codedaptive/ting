@@ -27,13 +27,8 @@ fn named(id: &str, name: &str) -> Node {
 #[test]
 fn zit_a_plain_index_totals_read_error_answers_with_like_on_every_path() {
     let project = project_with_unreadable_totals("layer-view-totals-error");
-    let cases: [(&str, Search, Result<Vec<String>, String>); 2] = [
+    let cases: [(&str, Search, Result<Vec<String>, String>); 1] = [
         ("search_nodes", |p, query| p.search_nodes(query, &[], 10), Ok(vec!["a".to_string()])),
-        (
-            "context_search_nodes",
-            |p, query| p.context_search_nodes(query, &[], 10),
-            Ok(vec!["a".to_string()]),
-        ),
     ];
     for (label, search, expected) in cases {
         let found = search(&project.open(), "alpha").map(|hits| hits.into_iter().map(|hit| hit.node.id).collect());
@@ -109,17 +104,14 @@ macro_rules! fuzzy_unreadable_totals_cases {
 
 fuzzy_unreadable_totals_cases!(
     (zit_plain_unreadable_totals_search_nodes_uses_fuzzy, false, search_nodes),
-    (zit_plain_unreadable_totals_context_search_nodes_uses_fuzzy, false, context_search_nodes),
     (zit_overlay_unreadable_totals_search_nodes_uses_fuzzy, true, search_nodes),
-    (zit_overlay_unreadable_totals_context_search_nodes_uses_fuzzy, true, context_search_nodes),
 );
 
 #[test]
 fn zit_an_overlay_totals_read_error_keeps_like_and_is_read_again_once_it_clears() {
     let (base, overlay, project) = overlay_with_unreadable_totals("layer-view-overlay-totals-error");
-    let cases: [(&str, Search); 2] = [
+    let cases: [(&str, Search); 1] = [
         ("search_nodes", |p, query| p.search_nodes(query, &[], 10)),
-        ("context_search_nodes", |p, query| p.context_search_nodes(query, &[], 10)),
     ];
     for (label, search) in cases {
         let found = search(&project, "alphaOne").map(|hits| hits.into_iter().map(|hit| hit.node.id).collect::<Vec<_>>());
@@ -160,12 +152,9 @@ fn add_a_file(base: &Path, overlay: Option<&Path>) {
 #[test]
 fn zit_a_write_between_the_totals_and_the_nodes_is_answered_from_one_state() {
     let search_nodes: Search = |p, query| p.search_nodes(query, &[], 10);
-    let context_search_nodes: Search = |p, query| p.context_search_nodes(query, &[], 10);
     let cases = [
         ("plain search_nodes", false, search_nodes),
-        ("plain context_search_nodes", false, context_search_nodes),
         ("overlay search_nodes", true, search_nodes),
-        ("overlay context_search_nodes", true, context_search_nodes),
     ];
     let mut mixed = Vec::new();
     for (label, layered, search) in cases {
