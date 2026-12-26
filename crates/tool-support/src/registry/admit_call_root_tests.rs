@@ -43,7 +43,7 @@ fn admit_call_root_picks_and_refuses_in_fork_order() {
     fs::create_dir(&sub).unwrap();
     Store::open_writer(&database_path_in(&sub, Some("cli-data"))).unwrap().close().unwrap();
     // (row, projectPath, anchor, args, cli_index_root, no_index_root, expected)
-    let rows: [(&str, &Path, &Path, &serde_json::Value, Option<&Path>, Option<&Path>, Result<Option<PathBuf>, ToolResult>); 10] = [
+    let rows: [(&str, &Path, &Path, &serde_json::Value, Option<&Path>, Option<&Path>, Result<Option<PathBuf>, ToolResult>); 11] = [
         ("a cli root inside anchor", &project, &project, &ordinary, Some(&project), None, Ok(Some(project.clone()))),
         ("b cli root outside anchor", &project, &project, &ordinary, Some(&other), None, Err(outside(&project, &other))),
         ("c no index, no fallback", &project, &project, &ordinary, None, None, Ok(None)),
@@ -53,6 +53,7 @@ fn admit_call_root_picks_and_refuses_in_fork_order() {
         ("g admission beats path argument", &project, &project, &bad_path, Some(&other), None, Err(outside(&project, &other))),
         ("h missing projectPath with fallback is admitted", &missing, &home.path, &ordinary, None, Some(&missing), Ok(Some(missing.clone()))),
         ("i sensitive projectPath with fallback", &ssh, &ssh, &ordinary, None, Some(&ssh), Err(error_result(&sensitive))),
+        ("j sensitive cli root inside anchor is refused", &project, &home.path, &ordinary, Some(&ssh), None, Err(error_result(&sensitive))),
         ("k no cli root picks in the server's folder", &sub, &indexed, &ordinary, None, None, Ok(Some(indexed.clone()))),
     ];
     let projects = open_table();
