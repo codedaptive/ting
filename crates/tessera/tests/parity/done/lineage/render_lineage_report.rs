@@ -63,6 +63,10 @@ fn run_section(run: &LineageRun, own: &[RuleVerdict]) -> String {
             "" => "not read".to_owned(),
             got => format!("{got} (shape {n})"),
         };
+        let depth = match run.fact(&format!("not_read_in_time_level_{n}")) {
+            "" => depth,
+            late => format!("{depth}; notReadInTime {late}"),
+        };
         let (first_call, compare) = (first_call_cell(run, n), compare_cell(run, own, n));
         let peak = peak_rss_cell(run, n, sampled);
         text.push_str(&format!("| {n} | {branch} | {parent} | {depth} | {first_call} | {compare} |{peak}\n"));

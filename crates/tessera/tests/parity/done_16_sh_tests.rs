@@ -105,6 +105,9 @@ if [ "$1" = status ] && [ -f .ccting/building ]; then
   echo "$building"
   exit 75
 fi
+if [ "$1" = status ] && [ -n "${FAKE_STATUS_LATE:-}" ] && [ ! -f "$CCTING_STATE_DIR/status-late" ]; then
+  case "$PWD" in *"/$FAKE_STATUS_LATE") : > "$CCTING_STATE_DIR/status-late"; echo "{\"notReadInTime\":[\"fileCount\",\"indexState\"],\"initialized\":true,\"projectPath\":\"$PWD\"}"; exit 0 ;; esac
+fi
 prebuilt=
 [ -z "${FAKE_PREBUILT:-}" ] || case "$PWD" in *"/$FAKE_PREBUILT") prebuilt=yes ;; esac
 case "$1" in
@@ -630,10 +633,14 @@ fn done_16_sh_run_shape_runs_large_isolated_and_sampled() {
 
 #[test]
 fn done_16_sh_run_shape_compares_four_levels() {
-    let shape = run_shape("sparse-4", &[], false, true);
+    let shape = run_shape("sparse-4", &[("FAKE_STATUS_LATE", "levels/2-sub-zone")], false, true);
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 0, "{diag}");
     let run = read_lineage_run(&shape.answer).unwrap();
+    assert_eq!(run.fact("depth_level_3"), "3", "{diag}");
+    assert_eq!(run.fact("not_read_in_time_level_3"), "1", "{diag}");
+    assert!(shape.answer.join("depth/level-3-not-read-1.json").is_file(), "{diag}");
+    assert!(render_lineage_report("sparse", std::slice::from_ref(&run), &[]).contains("| 3 (shape 3); notReadInTime 1 |"), "{diag}");
     let rows = judge_lineage_run(&run);
     let tools = ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"];
     for level in 1..=3 {
