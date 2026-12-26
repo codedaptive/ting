@@ -3,7 +3,6 @@ use std::path::{Path, PathBuf};
 
 use crate::file_access::{canonical_path, followed_kind};
 use ::shared::{DirEntry, EntryKind, FileSource, FileSourceError};
-use super::include_reaches_below::include_reaches_below;
 use super::unnamed_twins::unnamed_twins;
 use crate::discover::{is_index_folder, ScanConfig, ScanSkipStats};
 
@@ -31,15 +30,15 @@ pub(in crate::discover) fn count_unheld_ignored(
     }
 }
 
-struct Count<'a> {
-    files: &'a dyn FileSource,
-    root: &'a Path,
-    held: &'a HashSet<String>,
-    leading: HashSet<&'a str>,
-    config: &'a ScanConfig,
-    visited: HashSet<PathBuf>,
-    unnamed_held: &'a HashSet<(String, usize)>,
-    stats: &'a mut ScanSkipStats,
+pub(super) struct Count<'a> {
+    pub(super) files: &'a dyn FileSource,
+    pub(super) root: &'a Path,
+    pub(super) held: &'a HashSet<String>,
+    pub(super) leading: HashSet<&'a str>,
+    pub(super) config: &'a ScanConfig,
+    pub(super) visited: HashSet<PathBuf>,
+    pub(super) unnamed_held: &'a HashSet<(String, usize)>,
+    pub(super) stats: &'a mut ScanSkipStats,
 }
 
 impl Count<'_> {
@@ -76,15 +75,6 @@ impl Count<'_> {
             };
             let slash = if kind == EntryKind::Directory { "/" } else { "" };
             self.entry(&format!("{rel}{name}{slash}"));
-        }
-    }
-
-    fn unreadable(&mut self, rel: &str) {
-        if include_reaches_below(&self.config.include, rel) {
-            self.stats.not_indexed_unnamed += 1;
-        } else {
-            self.stats.ignored_paths += 1;
-            self.stats.ignored_data += 1;
         }
     }
 }
