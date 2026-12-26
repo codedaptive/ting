@@ -9,8 +9,12 @@ pub(super) fn stop_message(kind: JobKind, deadline: &JobDeadline) -> String {
     } else {
         format!("{ms} ms")
     };
+    let next = match kind {
+        JobKind::Open => "the next open continues the layer from its kept work",
+        _ => "the next sync finishes its work",
+    };
     format!(
-        "{} job stopped at its deadline of {limit} ({}); the next sync finishes its work",
+        "{} job stopped at its deadline of {limit} ({}); {next}",
         kind_name(kind), deadline.setting
     )
 }

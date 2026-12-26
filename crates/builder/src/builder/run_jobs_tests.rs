@@ -32,7 +32,7 @@ mod integration {
 
     #[test]
     fn a_layer_job_stopped_at_its_deadline_shows_the_stop_as_the_layers_failure() {
-        let open = "open job stopped at its deadline of 50 ms (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
+        let open = "open job stopped at its deadline of 50 ms (CCTING_CATCH_UP_DEADLINE_MS); the next open continues the layer from its kept work";
         for (kind, held, stop, start) in [
             (JobKind::Open, false, open, " job start open "),
             (JobKind::Open, true, open, " job start open "),
@@ -86,7 +86,7 @@ mod integration {
 
     #[test]
     fn an_own_layer_open_stopped_inside_its_own_work_installs_nothing_and_shows_the_stop_as_the_layers_failure() {
-        let stop = "open job stopped at its deadline of 10 minutes (CCTING_CATCH_UP_DEADLINE_MS); the next sync finishes its work";
+        let stop = "open job stopped at its deadline of 10 minutes (CCTING_CATCH_UP_DEADLINE_MS); the next open continues the layer from its kept work";
         for (case, flagged) in [("stop and flag", true), ("stop after the flag check", false)] {
             let root = layered_repo("open-stop-root");
             let reach: Arc<OnceLock<Weak<ServiceShared>>> = Arc::new(OnceLock::new());
