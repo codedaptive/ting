@@ -76,7 +76,7 @@ commit_head() {
   stage=commit-head; file="parity-lineage/Level$last.swift"
   for dir in "$deep" "$expected"; do
     echo "func parityLineageCommit() -> Int { parityLineage$last() }" >>"$dir/$file" || broke 'append'
-    commit "$dir" commit || broke 'commit'
+    git -C "$dir" add "$file" && commit "$dir" commit || broke 'commit'
   done
   ask commit-head committed parityLineageCommit "parityLineage$last" "$file"
 }
@@ -117,8 +117,11 @@ parent_moves() {
   fact "$facts" parent_moves_child "$1"; fact "$facts" parent_moves_parent "$2"
   fact "$facts" parent_moves_branch "$3"; fact "$facts" parent_moves_commit "$moved_commit"
   fact "$facts" parent_moves_symbol parityLineageParentMoved
+  moved_recorded=no
+  ! recorded_branch "$3" || moved_recorded=yes
+  fact "$facts" parent_moves_recorded "$moved_recorded"
   capture "$moved_dir/answer-first.txt" tool cli "$1" query parityLineageParentMoved -j
-  wait_until "${PARITY_LINEAGE_MOVE_S:-120}" moved_graph_job "$moved_from" ||
+  wait_until "${PARITY_LINEAGE_MOVE_S:-120}" moved_graph_job "$moved_from" || [ "$moved_recorded" = no ] ||
     fact "$facts" parent_moves_wait "no prepare-graph job end after ${PARITY_LINEAGE_MOVE_S:-120} seconds"
   capture "$moved_dir/pins-after.txt" tool cli "$1" status -j || broke 'status after'
   capture "$moved_dir/answer.txt" tool cli "$1" query parityLineageParentMoved -j
@@ -127,6 +130,12 @@ parent_moves() {
   else
     : >"$moved_dir/builder.log"
   fi || broke 'copy builder.log'
+}
+
+recorded_branch() {
+  [ "$(git -C "$clone" config --get ccvcslib.trunk)" = "$1" ] ||
+    git -C "$clone" config --get-regexp '^branch\..*\.ccvcslibparent$' |
+      awk -v branch="$1" '$2 == branch { found = 1 } END { exit !found }'
 }
 
 moved_graph_job() {

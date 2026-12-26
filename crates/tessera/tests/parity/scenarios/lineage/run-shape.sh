@@ -45,7 +45,7 @@ make_answers() {
   fact "$facts" corpus "$corpus"; fact "$facts" shape "$shape"; fact "$facts" layout "$layout"; fact "$facts" shape_levels "$label"
   case "$layout" in
     sparse) fact "$facts" sparse_reference "$sparse_reference" ;;
-    given) fact "$facts" sparse_reference full ;;
+    given) fact "$facts" sparse_reference level-1-cone ;;
   esac
   [ -z "$lineage_stop" ] || fact "$facts" lineage_stop "$lineage_stop"
   fact "$facts" run_id "$(date -u +%Y%m%dT%H%M%SZ)-$corpus-$shape"
@@ -65,7 +65,7 @@ time_stage() {
 }
 
 commit() {
-  git -C "$1" -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false commit -q -am "$2"
+  git -C "$1" -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false commit -q -m "$2"
 }
 
 add_symbol() {

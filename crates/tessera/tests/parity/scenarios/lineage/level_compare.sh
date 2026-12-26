@@ -15,7 +15,7 @@ compare_level() {
   lv_view="$run_dir/views/level-$1"
   level_root "$1"
   lv_head=$(git -C "$lv_root" rev-parse HEAD) || broke 'read HEAD'
-  make_view
+  make_view "$1"
   fact "$facts" "ting_root_level_$1" "$lv_root"
   fact "$facts" "expected_root_level_$1" "$lv_view"
   fact "$facts" "head_level_$1" "$(git -C "$lv_view" rev-parse HEAD)"
@@ -47,7 +47,8 @@ level_root() {
 
 make_view() {
   git clone -q --no-checkout "$clone" "$lv_view" || broke 'clone'
-  if cone_expected && lv_scope=$(git -C "$lv_root" sparse-checkout list 2>/dev/null) && [ -n "$lv_scope" ]; then
+  if { cone_expected || [ "$layout-$1" = given-1 ]; } &&
+    lv_scope=$(git -C "$lv_root" sparse-checkout list 2>/dev/null) && [ -n "$lv_scope" ]; then
     printf '%s\n' "$lv_scope" | git -C "$lv_view" sparse-checkout set --cone --stdin || broke 'sparse checkout'
   fi
   git -C "$lv_view" checkout -q --detach "$lv_head" || broke 'checkout'

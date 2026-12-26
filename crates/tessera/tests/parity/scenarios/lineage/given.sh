@@ -7,6 +7,8 @@ given_setup() {
   given_git=$(given_common_dir "$clone") || given_usage "PARITY_GIVEN_CLONE is not a git clone: $clone"
   for given_dir do
     [ "$(given_common_dir "$given_dir")" = "$given_git" ] || given_usage "not a worktree of $clone: $given_dir"
+    given_dirty=$(git -C "$given_dir" status --porcelain --untracked-files=no) && [ -z "$given_dirty" ] ||
+      given_usage "dirty folder: $given_dir"
   done
 }
 
@@ -99,7 +101,8 @@ given_inheritance() {
     fact "$facts" "inheritance_level_$1" "own commits: $(given_words "$given_changed"); from the parent layer alone: $(given_words "$(given_only "$given_held" "$given_changed")")"
     return
   fi
-  given_fork=$(git -C "$2" merge-base "$given_tip" HEAD) || broke "no fork point with $3"
-  given_changed=$(given_diff "$2" "$given_fork") || exit 1
-  fact "$facts" "inheritance_level_$1" "content equal, inheritance not separable: parent $3 ($(printf %.12s "$given_tip")) is not an ancestor of HEAD; own commits since the fork point $(printf %.12s "$given_fork"): $(given_words "$given_changed"); the parent layer also holds: $(given_words "$given_held")"
+  given_base=$(git -C "$2" merge-base "$given_tip" HEAD) || broke "no merge base with $3"
+  given_changed=$(given_diff "$2" "$given_base") || exit 1
+  given_pinned=$(given_tree "$2" "$given_base") || exit 1
+  fact "$facts" "inheritance_level_$1" "parent $3 ($(printf %.12s "$given_tip")) is not an ancestor of HEAD; pinned at the merge base $(printf %.12s "$given_base"); own commits since it: $(given_words "$given_changed"); from the parent layer at the merge base alone: $(given_words "$(given_only "$given_pinned" "$given_changed")"); the parent's tip holds: $(given_words "$given_held")"
 }
