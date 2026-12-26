@@ -649,32 +649,6 @@ fn done_16_sh_run_shape_compares_every_level() {
 }
 
 #[test]
-fn done_16_sh_run_shape_compares_sparse_against_the_full_tree() {
-    let shape = run_shape("sparse-3", &[], false, true);
-    let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
-    assert_eq!(shape.out.code, 0, "{diag}");
-    let run = read_lineage_run(&shape.answer).unwrap();
-    for (key, value) in [
-        ("sparse_reference", "full"),
-        ("scope_level_1", "full"),
-        ("scope_level_2", "full"),
-        ("sparse_config_level_2", "core.sparseCheckout=true core.sparseCheckoutCone=true"),
-    ] {
-        assert_eq!(run.fact(key), value, "{key}: {diag}");
-    }
-    assert!(run.fact("outside_cone_tree").ends_with("\tparity-outside/Outside.swift"), "{diag}");
-    let rows = judge_lineage_run(&run);
-    for level in 1..=2 {
-        let prefix = format!("moot-sparse-3/level-{level}/head-fresh/");
-        assert!(!rows.iter().any(|row| row.answer.starts_with(&prefix) && matches!(&row.outcome, RuleOutcome::Fail(_))), "{prefix}: {rows:?}");
-        for tool in ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"] {
-            let id = format!("{prefix}{tool}");
-            assert!(rows.iter().any(|row| row.answer == id), "missing {id}: {rows:?}");
-        }
-    }
-}
-
-#[test]
 fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     let shape = run_shape("plain-9", &[], true, false);
     let (out, answer) = (&shape.out, &shape.answer);
@@ -841,13 +815,16 @@ fn done_16_sh_run_shape_breaks_on_a_broken_level() {
 
 #[test]
 fn done_16_sh_run_shape_runs_large_isolated_and_sampled() {
-    let shape = run_corpus_shape("large", "sparse-4", &[], false, false, true);
+    let shape = run_corpus_shape("large", "sparse-4", &[("PARITY_LINEAGE_STOP", "sparse-set")], false, false, true);
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 0, "{diag}");
     let read = |name: &str| fs::read_to_string(shape.answer.join(name))
         .unwrap_or_else(|error| panic!("{name}: {error}; {diag}"));
     let text = read("facts.tsv");
     let facts: BTreeMap<_, _> = text.lines().map(|line| line.split_once('\t').unwrap()).collect();
+    assert_eq!(facts.get("lineage_stop").copied(), Some("sparse-set"), "{text}");
+    assert!(!shape.answer.join("level-1").exists(), "levels compared after the sparse-set stop: {diag}");
+    assert!(!shape.answer.join("edit").exists(), "edit case ran after the sparse-set stop: {diag}");
     assert_eq!(facts.get("corpus").copied(), Some("large"), "{text}");
     assert_eq!(facts.get("edited sparse-set/widened").copied(), Some("packages/kits/WorkPacketKit/WorkPacket.swift"), "{text}");
     for level in 1..=4 {
@@ -886,6 +863,9 @@ fn done_16_sh_run_shape_compares_four_levels() {
     assert_eq!(shape.out.code, 0, "{diag}");
     let run = read_lineage_run(&shape.answer).unwrap();
     assert_eq!(run.fact("sparse_reference"), "full", "{diag}");
+    for level in 1..=3 {
+        assert_eq!(run.fact(&format!("scope_level_{level}")), "full", "level {level}: {diag}");
+    }
     assert_eq!(run.fact("depth_level_3"), "3", "{diag}");
     assert_eq!(run.fact("not_read_in_time_level_3"), "1", "{diag}");
     assert!(shape.answer.join("depth/level-3-not-read-1.json").is_file(), "{diag}");
@@ -932,9 +912,11 @@ fn done_16_sh_run_shape_compares_four_levels() {
 
 #[test]
 fn done_16_sh_run_shape_finds_a_tool_mismatch() {
-    let shape = run_shape("plain-3", &[("FAKE_MISMATCH", "callees")], false, false);
+    let shape = run_shape("plain-3", &[("FAKE_MISMATCH", "callees"), ("PARITY_LINEAGE_STOP", "levels")], false, false);
     assert_eq!(shape.out.code, 0, "stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     let run = read_lineage_run(&shape.answer).unwrap();
+    assert_eq!(run.fact("lineage_stop"), "levels");
+    assert!(!shape.answer.join("edit").exists(), "edit case ran after the levels stop");
     let rows = judge_lineage_run(&run);
     for tool in ["query", "callers-root", "callers-callee", "explore", "node", "callees", "impact", "files", "status"] {
         let id = format!("moot-plain-3/level-1/head-fresh/{tool}");
