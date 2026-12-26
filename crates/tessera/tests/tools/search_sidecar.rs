@@ -10,7 +10,7 @@ use ::shared::test_support::TempDir;
 use ::shared::Node;
 use ::shared::NodeKind as K;
 use ::search::SearchSink;
-use ::search::search::corpus::search_sidecar_path;
+use ::store::location::search_index_file_path;
 use ::search::search::corpus::PhraseMatches;
 use ::search::search::corpus::SearchReader;
 use ::search::search::corpus::SearchWriter;
@@ -83,7 +83,7 @@ fn a_missing_sidecar_is_no_sidecar() {
     let dir = TempDir::new("sidecar-missing");
     let db = dir.join(::store::location::DATABASE_FILENAME);
     assert!(SearchReader::open(&db).unwrap().is_none());
-    assert!(!search_sidecar_path(&db).exists());
+    assert!(!search_index_file_path(&db).exists());
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn rit_a_rebuild_replaces_the_base_a_reader_has_open() {
     let (dir, mut writer, mut reader) = sidecar_with("sidecar-replace", &dir_nodes);
     assert_eq!(ids(&mut reader, "first"), ["n1"]);
     writer.rebuild(&[func("n2", "second", "b.rs")]).unwrap();
-    let sidecar = search_sidecar_path(&dir.join(::store::location::DATABASE_FILENAME));
+    let sidecar = search_index_file_path(&dir.join(::store::location::DATABASE_FILENAME));
     let stem = sidecar.file_stem().unwrap().to_str().unwrap();
     assert!(!sidecar.with_file_name(format!("{stem}-base-1.db")).exists());
     assert!(ids(&mut reader, "first").is_empty());

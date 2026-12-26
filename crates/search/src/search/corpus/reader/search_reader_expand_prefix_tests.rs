@@ -1,17 +1,16 @@
 // codechi:test rit
 use super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
-use ::store::location::DATABASE_FILENAME;
+use ::store::location::{search_index_file_path, DATABASE_FILENAME};
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::corpus_test_support::padded_legacy_sidecar;
-use crate::search::corpus::search_sidecar_path;
 use crate::search::corpus::SearchWriter;
 
 #[test]
 fn a_padded_format_two_sidecar_expands_to_its_real_terms_only_before_and_after_migration() {
     let dir = TempDir::new("reader-expand-padded");
     let db = dir.join(DATABASE_FILENAME);
-    padded_legacy_sidecar(&search_sidecar_path(&db), 2);
+    padded_legacy_sidecar(&search_index_file_path(&db), 2);
     let real = ["alpha", "alphabet", "beta", "gamma"];
     let mut reader = SearchReader::open(&db).unwrap().unwrap();
     assert_eq!(reader.expand_prefix("").unwrap(), real);
