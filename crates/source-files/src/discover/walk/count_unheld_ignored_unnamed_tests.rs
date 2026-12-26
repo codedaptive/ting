@@ -46,13 +46,23 @@ fn included_and_pruned_folder_counts_unnamed_source_once() {
     let files = unnamed_fixture(root, "x.rs", EntryKind::File, None);
     let mut stats = ScanSkipStats::default();
     let mut unnamed_held = HashSet::new();
-    let included = collect_included_files_with(&files, root, &config, &pruned, &mut unnamed_held, Some(&mut stats));
+    let mut held = HashSet::new();
+    let included = collect_included_files_with(
+        &files,
+        root,
+        &config,
+        &pruned,
+        &mut unnamed_held,
+        &mut held,
+        Some(&mut stats),
+    );
     assert_eq!(included, ["gen/keep.rs"]);
+    held.extend(included);
     count_unheld_ignored(
         &files,
         root,
         &pruned.named,
-        &included.into_iter().collect(),
+        &held,
         &config,
         &mut unnamed_held,
         &mut stats,
@@ -79,9 +89,18 @@ fn zut_unnamed_folder_in_ignored_parent_counts_by_include_reach() {
         );
         let mut stats = ScanSkipStats::default();
         let mut unnamed_held = HashSet::new();
-        let listed = collect_included_files_with(&files, root, &config, &pruned, &mut unnamed_held, Some(&mut stats));
+        let mut held = HashSet::new();
+        let listed = collect_included_files_with(
+            &files,
+            root,
+            &config,
+            &pruned,
+            &mut unnamed_held,
+            &mut held,
+            Some(&mut stats),
+        );
         assert!(listed.is_empty(), "{include}");
-        count_unheld_ignored(&files, root, &pruned.named, &HashSet::new(), &config, &mut unnamed_held, &mut stats);
+        count_unheld_ignored(&files, root, &pruned.named, &held, &config, &mut unnamed_held, &mut stats);
         assert_eq!(counts(stats), expected, "{include}");
     }
 }
@@ -104,13 +123,23 @@ fn zut_ignored_parent_counts_unnamed_source_beside_included_subfolder() {
         );
         let mut stats = ScanSkipStats::default();
         let mut unnamed_held = HashSet::new();
-        let listed = collect_included_files_with(&files, root, &config, &pruned, &mut unnamed_held, Some(&mut stats));
+        let mut held = HashSet::new();
+        let listed = collect_included_files_with(
+            &files,
+            root,
+            &config,
+            &pruned,
+            &mut unnamed_held,
+            &mut held,
+            Some(&mut stats),
+        );
         assert_eq!(listed, ["gen/sub/keep.rs"], "{name:?} {kind:?}");
+        held.extend(listed);
         count_unheld_ignored(
             &files,
             root,
             &pruned.named,
-            &listed.into_iter().collect(),
+            &held,
             &config,
             &mut unnamed_held,
             &mut stats,
@@ -129,13 +158,22 @@ fn zut_unignored_unnamed_folder_counts_without_include_reach() {
     let scope = build_scope_ignore_with(&NoRepository, &files, root, &config, Some(&[]));
     let mut stats = ScanSkipStats::default();
     let mut unnamed_held = HashSet::new();
-    let listed = collect_included_files_with(&files, root, &config, &scope, &mut unnamed_held, Some(&mut stats));
+    let mut held = HashSet::new();
+    let listed = collect_included_files_with(
+        &files,
+        root,
+        &config,
+        &scope,
+        &mut unnamed_held,
+        &mut held,
+        Some(&mut stats),
+    );
     assert!(listed.is_empty());
     count_unheld_ignored(
         &files,
         root,
         &Default::default(),
-        &HashSet::new(),
+        &held,
         &config,
         &mut unnamed_held,
         &mut stats,

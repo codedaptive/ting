@@ -83,7 +83,15 @@ fn zut_include_matches_link_name_and_reaches_below_lossy_folder() {
         let files = unnamed_fixture(root, suffix, kind, target);
         let config = ScanConfig { include: vec![include.into()], ..Default::default() };
         let mut stats = ScanSkipStats::default();
-        let listed = collect_included_files_with(&files, root, &config, &scope, &mut HashSet::new(), Some(&mut stats));
+        let listed = collect_included_files_with(
+            &files,
+            root,
+            &config,
+            &scope,
+            &mut HashSet::new(),
+            &mut HashSet::new(),
+            Some(&mut stats),
+        );
         assert!(listed.is_empty());
         assert_eq!(counts(stats), expected, "{include}");
     }

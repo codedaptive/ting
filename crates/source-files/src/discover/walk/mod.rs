@@ -44,6 +44,10 @@ pub(in crate::discover) use unique_paths::UniquePaths;
 mod count_unheld_ignored_tests;
 #[cfg(test)]
 mod count_unheld_ignored_entry_kinds_tests;
+#[cfg(test)]
+mod count_unheld_ignored_unreadable_tests;
+#[cfg(test)]
+mod failing_file_source;
 #[cfg(all(test, unix))]
 mod unnamed_fixture;
 #[cfg(all(test, unix))]
