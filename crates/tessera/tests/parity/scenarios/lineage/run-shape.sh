@@ -18,6 +18,11 @@ case "$sparse_reference" in
   cone|full) ;;
   *) echo "run-shape: PARITY_SPARSE_REFERENCE must be cone or full" >&2; exit 2 ;;
 esac
+lineage_stop=${PARITY_LINEAGE_STOP:-}
+case "$lineage_stop" in
+  ''|sparse-set|levels) ;;
+  *) echo "run-shape: PARITY_LINEAGE_STOP must be empty, sparse-set or levels" >&2; exit 2 ;;
+esac
 case "$corpus" in
   moot) narrow=apps/mootx01/Sources/MootInstallerCore; wide=apps/mootx01/Sources/mootx01 ;;
   ting) narrow=crates/name-segments; wide=crates/fts-tokens ;;
@@ -42,6 +47,7 @@ make_answers() {
     sparse) fact "$facts" sparse_reference "$sparse_reference" ;;
     given) fact "$facts" sparse_reference full ;;
   esac
+  [ -z "$lineage_stop" ] || fact "$facts" lineage_stop "$lineage_stop"
   fact "$facts" run_id "$(date -u +%Y%m%dT%H%M%SZ)-$corpus-$shape"
 }
 
@@ -221,6 +227,10 @@ compare() {
   if cone_expected; then sparse "$expected" || broke 'sparse checkout'; fi
   git -C "$expected" checkout -q --detach "$head" || broke 'checkout'
   time_stage expected_index tool index "$expected"
+  if [ "$lineage_stop" = sparse-set ]; then
+    [ "$layout" != sparse ] || sparse_set
+    return
+  fi
   storage_sample
   storage_step expected-view
   since=$(date +%s)
@@ -355,8 +365,8 @@ run() {
     ninth_after
   else
     fact "$facts" depth_read index-state; fact "$facts" levels "$depth"
-    compare_levels
-    compare
+    [ "$lineage_stop" = sparse-set ] || compare_levels
+    [ "$lineage_stop" = levels ] || compare
   fi
   sizes
   [ "$layout" = given ] || storage_removed
