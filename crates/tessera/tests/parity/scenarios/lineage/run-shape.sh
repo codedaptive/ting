@@ -13,6 +13,11 @@ SIDE=tessera
 corpus=$1; shape=$2; run_dir=$3; out="$4/$1-$2"
 facts="$out/facts.tsv"
 clone="$run_dir/clone"; expected="$run_dir/expected"
+sparse_reference=${PARITY_SPARSE_REFERENCE:-cone}
+case "$sparse_reference" in
+  cone|full) ;;
+  *) echo "run-shape: PARITY_SPARSE_REFERENCE must be cone or full" >&2; exit 2 ;;
+esac
 case "$corpus" in
   moot) narrow=apps/mootx01/Sources/MootInstallerCore; wide=apps/mootx01/Sources/mootx01 ;;
   ting) narrow=crates/name-segments; wide=crates/fts-tokens ;;
@@ -30,6 +35,7 @@ layout=$1; shift
 label=$#; last=$((label - 1))
 mkdir -p "$(dirname "$out")" && mkdir "$out" || exit 1
 fact "$facts" corpus "$corpus"; fact "$facts" shape "$shape"; fact "$facts" layout "$layout"; fact "$facts" shape_levels "$label"
+[ "$layout" = plain ] || fact "$facts" sparse_reference "$sparse_reference"
 fact "$facts" run_id "$(date -u +%Y%m%dT%H%M%SZ)-$corpus-$shape"
 
 broke() {
@@ -66,6 +72,10 @@ make_clone() {
 
 sparse() {
   [ "$layout" = plain ] || git -C "$1" sparse-checkout set --cone "$narrow" parity-lineage
+}
+
+cone_expected() {
+  [ "$layout" != plain ] && [ "$sparse_reference" = cone ]
 }
 
 sparse_facts() {
@@ -188,7 +198,7 @@ compare() {
   stage=expected
   head=$(git -C "$deep" rev-parse HEAD) || broke 'read HEAD'
   git clone -q --no-checkout "$clone" "$expected" || broke 'clone'
-  sparse "$expected" || broke 'sparse checkout'
+  if cone_expected; then sparse "$expected" || broke 'sparse checkout'; fi
   git -C "$expected" checkout -q --detach "$head" || broke 'checkout'
   time_stage expected_index tool index "$expected"
   storage_sample
