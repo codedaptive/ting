@@ -49,17 +49,24 @@ pub(super) fn prepare_own_generation(
         let source = source.filter(|_| stopped.is_none());
         let mut progress = own_generation_progress(shared, generation, cancel);
         let state_dir = shared.options.state_dir.as_path();
-        let built = build_own_generation(
+        let built = match build_own_generation(
             state_dir, vcs, root, target, source, &record, &file, options, &mut progress, cancel,
-        )
-        .and_then(|synced| {
+        ) {
+            Err(error) if ::shared::stop_requested(cancel) => {
+                let folder = &target.key.folder;
+                shared.log(&format!("kept own generation {generation} of {folder} at its stop: {}", error.message()));
+                Ok(None)
+            }
+            built => built,
+        };
+        let opened = built.and_then(|synced| {
             let Some(synced) = synced else { return Ok(None) };
             let store = publish_own_generation(shared, vcs, root, folder, target, generation, &file)?;
             Ok(Some(store.map_or(OwnGenerationOpened::Waiting, |store| {
                 OwnGenerationOpened::Opened(store, Some(synced))
             })))
         });
-        match built {
+        match opened {
             Ok(Some(opened)) => Ok(opened),
             Ok(None) => Err(WatchSyncError::Failed(stopped_open_message(&root.to_string_lossy()))),
             Err(error) => {
