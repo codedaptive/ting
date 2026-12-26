@@ -121,6 +121,7 @@ mod zit_failed_root_requeue;
 mod zit_graph_jobs;
 mod zit_builder_process_takeover;
 mod zit_cold_reservation_released;
+mod zit_catch_up_deadline_keeps_work;
 mod zit_overlay_status;
 mod zit_own_layer_chain;
 mod zit_joined_read_own_deadline;
