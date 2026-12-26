@@ -26,23 +26,12 @@ fn named(id: &str, name: &str) -> Node {
 
 #[test]
 fn zit_a_plain_index_totals_read_error_answers_with_like_on_every_path() {
-    let rows = [named("a", "alphaOne"), named("b", "beta")];
-    let files = [file_record("src/a.rs", Language::Rust, 2)];
-    let project = TestProject::with_rows("layer-view-totals-error", &rows, &[], &files, true);
-    rusqlite::Connection::open(database_path(project.root()))
-        .unwrap()
-        .execute("UPDATE search_lengths SET length = 'not a number'", [])
-        .unwrap();
-    let cases: [(&str, Search, Result<Vec<String>, String>); 2] = [
+    let project = project_with_unreadable_totals("layer-view-totals-error");
+    let cases: [(&str, Search, Result<Vec<String>, String>); 1] = [
         ("search_nodes", |p, query| p.search_nodes(query, &[], 10), Ok(vec!["a".to_string()])),
-        (
-            "context_search_nodes",
-            |p, query| p.context_search_nodes(query, &[], 10),
-            Ok(vec!["a".to_string()]),
-        ),
     ];
     for (label, search, expected) in cases {
-        let found = search(&project.open(), "alphaOne").map(|hits| hits.into_iter().map(|hit| hit.node.id).collect());
+        let found = search(&project.open(), "alpha").map(|hits| hits.into_iter().map(|hit| hit.node.id).collect());
         assert_eq!(found, expected, "{label}");
     }
 }
@@ -58,9 +47,16 @@ fn project_with_unreadable_totals(label: &str) -> TestProject {
     project
 }
 
-#[test]
-fn zit_explore_finds_context_with_unreadable_plain_index_totals() {
-    let base = project_with_unreadable_totals("explore-unreadable-totals");
+fn overlay_with_unreadable_totals(label: &str) -> (TestProject, TempDir, IndexedProject) {
+    let base = project_with_unreadable_totals(label);
+    let overlay = TempDir::new(label);
+    let bottom = Store::open_reader(&database_path(base.root())).unwrap();
+    drop(LayeredStore::create(&database_path(&overlay.path), Box::new(bottom)).unwrap());
+    let project = IndexedProject::open_overlay(&overlay.path, &[base.root().to_path_buf()]).unwrap();
+    (base, overlay, project)
+}
+
+fn explore_finds_alpha_one(project: &IndexedProject) -> Result<bool, String> {
     let options = FindRelevantContextOptions {
         search_limit: 8,
         traversal_depth: 3,
@@ -69,9 +65,20 @@ fn zit_explore_finds_context_with_unreadable_plain_index_totals() {
         node_kinds: Some(vec![NodeKind::Function]),
         ..Default::default()
     };
-    let found = find_relevant_context(&base.open(), "alphaOne", &options)
-        .map(|context| context.subgraph.nodes().iter().any(|node| node.id == "a"));
-    assert_eq!(found, Ok(true), "explore context");
+    find_relevant_context(project, "alphaOne", &options)
+        .map(|context| context.subgraph.nodes().iter().any(|node| node.id == "a"))
+}
+
+#[test]
+fn zit_explore_finds_context_with_unreadable_plain_index_totals() {
+    let base = project_with_unreadable_totals("explore-unreadable-totals");
+    assert_eq!(explore_finds_alpha_one(&base.open()), Ok(true), "explore context");
+}
+
+#[test]
+fn zit_explore_finds_context_through_an_overlay_with_unreadable_totals() {
+    let (_base, _overlay, project) = overlay_with_unreadable_totals("explore-overlay-unreadable-totals");
+    assert_eq!(explore_finds_alpha_one(&project), Ok(true), "explore context through the overlay");
 }
 
 macro_rules! fuzzy_unreadable_totals_cases {
@@ -79,17 +86,13 @@ macro_rules! fuzzy_unreadable_totals_cases {
         $(
             #[test]
             fn $test() {
-                let base = project_with_unreadable_totals(stringify!($test));
-                let overlay = TempDir::new(stringify!($test));
-                let project = if $overlay {
-                    let db = database_path(base.root());
-                    drop(LayeredStore::create(
-                        &database_path(&overlay.path),
-                        Box::new(Store::open_reader(&db).unwrap()),
-                    ).unwrap());
-                    IndexedProject::open_overlay(&overlay.path, &[base.root().to_path_buf()]).unwrap()
+                let (_base, _overlay, project) = if $overlay {
+                    let (base, overlay, project) = overlay_with_unreadable_totals(stringify!($test));
+                    (base, Some(overlay), project)
                 } else {
-                    base.open()
+                    let base = project_with_unreadable_totals(stringify!($test));
+                    let project = base.open();
+                    (base, None, project)
                 };
                 let found = project.$method("alphaOme", &[], 10)
                     .map(|hits| hits.into_iter().map(|hit| hit.node.id).collect::<Vec<_>>());
@@ -101,33 +104,20 @@ macro_rules! fuzzy_unreadable_totals_cases {
 
 fuzzy_unreadable_totals_cases!(
     (zit_plain_unreadable_totals_search_nodes_uses_fuzzy, false, search_nodes),
-    (zit_plain_unreadable_totals_context_search_nodes_uses_fuzzy, false, context_search_nodes),
     (zit_overlay_unreadable_totals_search_nodes_uses_fuzzy, true, search_nodes),
-    (zit_overlay_unreadable_totals_context_search_nodes_uses_fuzzy, true, context_search_nodes),
 );
 
 #[test]
 fn zit_an_overlay_totals_read_error_keeps_like_and_is_read_again_once_it_clears() {
-    let rows = [named("a", "alphaOne"), named("b", "beta")];
-    let files = [file_record("src/a.rs", Language::Rust, 2)];
-    let base = TestProject::with_rows("layer-view-overlay-totals-error", &rows, &[], &files, true);
-    let db = database_path(base.root());
-    rusqlite::Connection::open(&db)
-        .unwrap()
-        .execute("UPDATE search_lengths SET length = 'not a number'", [])
-        .unwrap();
-    let overlay = TempDir::new("layer-view-overlay-totals-error-top");
-    drop(LayeredStore::create(&database_path(&overlay.path), Box::new(Store::open_reader(&db).unwrap())).unwrap());
-    let project = IndexedProject::open_overlay(&overlay.path, &[base.root().to_path_buf()]).unwrap();
-    let cases: [(&str, Search); 2] = [
+    let (base, overlay, project) = overlay_with_unreadable_totals("layer-view-overlay-totals-error");
+    let cases: [(&str, Search); 1] = [
         ("search_nodes", |p, query| p.search_nodes(query, &[], 10)),
-        ("context_search_nodes", |p, query| p.context_search_nodes(query, &[], 10)),
     ];
     for (label, search) in cases {
         let found = search(&project, "alphaOne").map(|hits| hits.into_iter().map(|hit| hit.node.id).collect::<Vec<_>>());
         assert_eq!(found, Ok(vec!["a".to_string()]), "{label}");
     }
-    rusqlite::Connection::open(&db)
+    rusqlite::Connection::open(database_path(base.root()))
         .unwrap()
         .execute("UPDATE search_lengths SET length = 3", [])
         .unwrap();
@@ -162,12 +152,9 @@ fn add_a_file(base: &Path, overlay: Option<&Path>) {
 #[test]
 fn zit_a_write_between_the_totals_and_the_nodes_is_answered_from_one_state() {
     let search_nodes: Search = |p, query| p.search_nodes(query, &[], 10);
-    let context_search_nodes: Search = |p, query| p.context_search_nodes(query, &[], 10);
     let cases = [
         ("plain search_nodes", false, search_nodes),
-        ("plain context_search_nodes", false, context_search_nodes),
         ("overlay search_nodes", true, search_nodes),
-        ("overlay context_search_nodes", true, context_search_nodes),
     ];
     let mut mixed = Vec::new();
     for (label, layered, search) in cases {

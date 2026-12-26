@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::state_end_lines;
 use serde_json::json;
 
@@ -62,6 +63,50 @@ fn state_end_lines_rows() {
                 ]
             }),
             "May be missing edges: 1 unresolved reference named run; 1 file not in the index\nStale: a.rs\nStale: b.rs\nFolder: rev\nIndex: no revision write 3\nIndex: no revision write 7\n",
+        ),
+        (
+            "name-only reason",
+            json!({"completeness": {"complete": false, "reasons": [{"kind": "name-only", "detail": "3 edges bound by name only"}]}}),
+            "May be missing edges: 3 edges bound by name only\n",
+        ),
+        (
+            "dynamic reason",
+            json!({"completeness": {"complete": false, "reasons": [{"kind": "dynamic", "detail": "1 dynamic call in src/d.rs"}]}}),
+            "May be missing edges: 1 dynamic call in src/d.rs\n",
+        ),
+        (
+            "cut-short reason",
+            json!({"completeness": {"complete": false, "reasons": [{"kind": "cut-short", "detail": "stopped at 20 callers"}]}}),
+            "May be missing edges: stopped at 20 callers\n",
+        ),
+        (
+            "incomplete-index reason",
+            json!({"completeness": {"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "index still building"}]}}),
+            "May be missing edges: index still building\n",
+        ),
+        (
+            "not-run reason",
+            json!({"completeness": {"complete": false, "reasons": [{"kind": "not-run", "detail": "resolver has not run"}]}}),
+            "May be missing edges: resolver has not run\n",
+        ),
+        (
+            "stale reason",
+            json!({"completeness": {"complete": false, "reasons": [{"kind": "stale", "detail": "5 files changed since indexing"}]}}),
+            "May be missing edges: 5 files changed since indexing\n",
+        ),
+        (
+            "reasons sorted by kind",
+            json!({"completeness": {"complete": false, "reasons": [
+                {"kind": "not-run", "detail": "resolver has not run"},
+                {"kind": "incomplete-index", "detail": "index still building"},
+                {"kind": "cut-short", "detail": "stopped at 20 callers"},
+                {"kind": "stale", "detail": "5 files changed since indexing"},
+                {"kind": "not-indexed", "detail": "4 files not in the index"},
+                {"kind": "dynamic", "detail": "1 dynamic call in src/d.rs"},
+                {"kind": "name-only", "detail": "3 edges bound by name only"},
+                {"kind": "unresolved", "detail": "2 unresolved references named go"}
+            ]}}),
+            "May be missing edges: 2 unresolved references named go; 3 edges bound by name only; 1 dynamic call in src/d.rs; 4 files not in the index; 5 files changed since indexing; stopped at 20 callers; index still building; resolver has not run\n",
         ),
         ("no state members", json!({}), ""),
     ];

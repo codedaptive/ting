@@ -16,7 +16,7 @@ pub(super) fn context_text_matches(
         .filter(|t| !members.contains(&t.to_uppercase()))
         .take(128)
     {
-        for r in project.context_search_nodes(
+        for r in project.search_nodes(
             &term,
             opts.text_node_kinds(),
             opts.search_limit.saturating_mul(2),

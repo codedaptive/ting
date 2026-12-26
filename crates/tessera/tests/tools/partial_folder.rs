@@ -11,7 +11,7 @@ use ::server_core::protocol::{ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
 use ::shared::{Language, NodeKind};
 use ::store::location::database_path;
-use ::store::{Store, StoreBatch};
+use ::store::{LayeredStore, Store, StoreBatch};
 use ::tool_explore::handlers::explore::handle_explore;
 use ::tool_grep::handlers::grep::handle_grep;
 use ::tool_nav::handlers::callers::handle_callers::handle_callers;
@@ -24,7 +24,7 @@ use ::tool_support::folder::{
 };
 use ::tool_support::completeness::{stale_files, NotIndexedCounts};
 use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::open_indexed_project;
+use ::tool_support::project::{open_indexed_project, open_indexed_project_over, IndexedProject};
 use ::tool_support::project::test_project::{file_record, TestProject};
 use ::tool_support::registry::project_tool::ProjectTool;
 use serde_json::json;
@@ -85,6 +85,19 @@ fn project(partial: bool) -> TestProject {
     }
     std::fs::write(project.root().join("inside/notes.md"), "not indexed\n").unwrap();
     project
+}
+
+fn layered_sparse() -> (TestProject, TempDir) {
+    let base = project(false);
+    let top = TempDir::new("layered-sparse");
+    init_git(&top.path);
+    git(&top.path, &["sparse-checkout", "set", "inside"]);
+    let layer = LayeredStore::create(
+        &database_path(&top.path),
+        Box::new(Store::open_reader(&database_path(base.root())).unwrap()),
+    ).unwrap();
+    drop(layer);
+    (base, top)
 }
 
 fn jj_field(field: u8, bytes: &[u8]) -> Vec<u8> {
@@ -580,6 +593,59 @@ cases!(handler_index_answer;
     partial_folder_callers_index_last: "callers",
     partial_folder_callees_index_last: "callees",
 );
+
+fn zit_partial_index_layered_sparse_no_sign(case: &str) {
+    let (base, top) = layered_sparse();
+    let base_root = base.root().to_path_buf();
+    let opener: ProjectOpener = Arc::new(move |root: &Path| {
+        open_indexed_project_over(root, &[base_root.clone()])
+    });
+    let call = ToolCall {
+        project_path: top.path.clone(),
+        focus: vec![],
+        args: match case {
+            "explore" => json!({"query": "alpha"}),
+            "node" => json!({"symbol": "alpha"}),
+            _ => unreachable!(),
+        }.as_object().unwrap().clone(),
+        anchor: RepoAnchor {
+            launch_dir: top.path.clone(),
+            root: top.path.clone(),
+            common_dir: None,
+        },
+        projects: Arc::new(OpenProjects::new(opener, None)),
+    };
+    let tool = ProjectTool {
+        name: "files",
+        definition: files_definition,
+        answer: handle_files,
+        worktree_notice: false,
+    };
+    let result = tool.call_with_answer(&call, false, |project, args, mismatch| match case {
+        "explore" => handle_explore(project, args, mismatch),
+        "node" => ::tool_node::handlers::node::handle_node(project, args, mismatch),
+        _ => unreachable!(),
+    }).unwrap();
+    assert!(!result.is_error, "{case}: {:?}", result.content);
+    assert!(result.content[0].text.contains("alpha"), "{case}: {:?}", result.content);
+    assert!(result.content.iter().all(|item| item.text != PARTIAL_INDEX_SIGN), "{case}: {:?}", result.content);
+    assert!(!result.content[0].text.contains(PARTIAL_INDEX_SIGN), "{case}: {:?}", result.content);
+}
+cases!(zit_partial_index_layered_sparse_no_sign;
+    zit_partial_index_layered_sparse_no_sign_explore: "explore",
+    zit_partial_index_layered_sparse_no_sign_node: "node",
+);
+
+#[test]
+fn zit_outside_layered_sparse_not_outside() {
+    let (base, top) = layered_sparse();
+    let project = IndexedProject::open_overlay(&top.path, &[base.root().to_path_buf()]).unwrap();
+    let result = handle_file_view(&project, "outside/b.rs", None, None, false);
+    assert!(!result.is_error, "{:?}", result.content);
+    let text = &result.content[0].text;
+    assert!(text.starts_with("No indexed file matches \"outside/b.rs\". Ting indexes source files; configs/docs it doesn't parse won't appear — Read those directly."), "{text}");
+    assert!(!text.contains(&outside_folder_text("outside/b.rs")), "{text}");
+}
 
 fn file_view(case: &str) {
     let fixture = project(case != "full");

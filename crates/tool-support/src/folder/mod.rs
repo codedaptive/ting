@@ -2,6 +2,7 @@
 //! does not hold, and the texts that say so.
 
 mod is_outside_folder;
+mod is_outside_index;
 mod is_partial_folder;
 mod is_partial_index;
 mod jj_sparse_prefixes;
@@ -14,6 +15,7 @@ mod revision_file_source;
 mod revision_file_source_tests;
 mod unheld_path_counts;
 pub use is_outside_folder::is_outside_folder;
+pub use is_outside_index::is_outside_index;
 pub use is_partial_folder::is_partial_folder;
 pub use is_partial_index::is_partial_index;
 pub(crate) use jj_sparse_prefixes::jj_sparse_prefixes;

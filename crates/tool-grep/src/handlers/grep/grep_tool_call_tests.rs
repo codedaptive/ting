@@ -1,7 +1,6 @@
 // codechi:test rit
 use super::grep_definition::grep_definition;
 use super::grep_tool::GrepTool;
-use super::grep_tool_call::answer_from_nearest;
 use super::handle_grep::handle_grep;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
@@ -43,63 +42,37 @@ fn grep_definition_includes_answer_checkpoint_properties() {
 }
 
 #[test]
-fn rit_nearest_sensitive_root_returns_unprefixed_error() {
-    let tmp = TempDir::new("grep-sensitive-nearest");
-    let outer = tmp.join("outer");
-    let nearest = outer.join("nested");
-    std::fs::create_dir_all(&nearest).unwrap();
-    for root in [&outer, &nearest] {
-        Store::open_writer(&database_path(root))
-            .unwrap()
-            .close()
-            .unwrap();
-    }
-    let project = ::tool_support::project::IndexedProject::open(&outer).unwrap();
-    let opener: ProjectOpener = Arc::new(open_indexed_project);
-    let call = ToolCall {
-        project_path: nearest.join("missing"),
-        focus: vec![],
-        args: json!({"pattern": "needle"}).as_object().unwrap().clone(),
-        anchor: RepoAnchor {
-            launch_dir: outer.clone(),
-            root: outer,
-            common_dir: None,
-        },
-        projects: Arc::new(OpenProjects::new(opener, None)),
-    };
-    let result = answer_from_nearest(&call, &project, &call.args, None, None, None, |path| {
-        (path == nearest).then(|| "chosen nearest root is sensitive".to_string())
-    });
-    assert!(result.is_error, "{}", result.content[0].text);
-    assert_eq!(result.content[0].text, "chosen nearest root is sensitive");
-}
-
-#[test]
-fn answer_from_nearest_picks_and_opens_in_the_calls_data_folder() {
+fn grep_answers_from_the_admitted_root_and_opens_nothing_else() {
     assert!(
         std::env::var_os("CCTING_DIR").is_none(),
         "run with CCTING_DIR unset: the server's own data folder is read from it"
     );
     let tmp = TempDir::new("grep-call-folder");
-    // `outer` holds an index in the default folder, `outer/nested` one only in the folder named `cli-data`, and
-    // the passed project is a third root, so each row's open of the nearest root is recorded.
-    let outer = tmp.join("outer");
+    let outer = init_repo(&tmp.join("outer"));
     let nested = outer.join("nested");
-    let passed = tmp.join("passed");
-    for dir in [&nested, &passed] {
-        std::fs::create_dir_all(dir).unwrap();
-    }
-    for db in [database_path_in(&outer, None), database_path_in(&passed, None), database_path_in(&nested, Some("cli-data"))] {
+    std::fs::create_dir(&nested).unwrap();
+    for db in [
+        database_path_in(&outer, None),
+        database_path_in(&nested, None),
+        database_path_in(&nested, Some("cli-data")),
+    ] {
         Store::open_writer(&db).unwrap().close().unwrap();
     }
-    let project = ::tool_support::project::IndexedProject::open_in(&passed, None).unwrap();
-    // (row, cli_index_root, cli_folder, the opens recorded as "opener root[ folder]").
-    let rows: [(&str, Option<&Path>, Option<&str>, &[&str]); 2] = [
-        ("folder without a cli root", None, Some("cli-data"), &["default outer"]),
-        ("cli root with a named folder", Some(&nested), Some("cli-data"), &["in outer/nested cli-data"]),
+    let tool = GrepTool {
+        project: ProjectTool {
+            name: "grep",
+            definition: grep_definition,
+            answer: handle_grep,
+            worktree_notice: true,
+        },
+    };
+    let rows: [(&str, bool, Option<&Path>, Option<&str>, &str); 3] = [
+        ("bare call", false, None, None, "default outer"),
+        ("session, folder without a cli root", true, None, Some("cli-data"), "default outer"),
+        ("cli root with a named folder", true, Some(&nested), Some("cli-data"), "in outer/nested cli-data"),
     ];
     let mut failures = Vec::new();
-    for (row, cli_root, cli_folder, expected) in rows {
+    for (row, in_session, cli_root, cli_folder, expected) in rows {
         let opens = Arc::new(Mutex::new(Vec::<String>::new()));
         let (log, log_in, base, base_in) = (opens.clone(), opens.clone(), tmp.path.clone(), tmp.path.clone());
         let opener: ProjectOpener = Arc::new(move |root| {
@@ -117,10 +90,17 @@ fn answer_from_nearest_picks_and_opens_in_the_calls_data_folder() {
             anchor: RepoAnchor { launch_dir: outer.clone(), root: outer.clone(), common_dir: None },
             projects: Arc::new(OpenProjects::new(opener, None).with_opener_in(opener_in)),
         };
-        let result = answer_from_nearest(&call, &project, &call.args, None, cli_root, cli_folder, |_| None);
+        let slot = Mutex::new(None);
+        let allowlist = ToolAllowlist::default();
+        let mut session = SessionCall::new(&slot, false, &allowlist).with_cli_folder(cli_folder);
+        if let Some(root) = cli_root {
+            session = session.with_cli_index_root(root);
+        }
+        let answered = if in_session { tool.call_in_session(&call, &session) } else { tool.call(&call) };
         let recorded = opens.lock().unwrap().clone();
-        if result.is_error || recorded != expected {
-            failures.push(format!("{row}: expected opens {expected:?}, got {recorded:?} answering {:?}", result.content[0].text));
+        match answered {
+            Ok(result) if !result.is_error && recorded == [expected] => {}
+            other => failures.push(format!("{row}: expected opens [{expected:?}], got {recorded:?} answering {other:?}")),
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));

@@ -2,11 +2,11 @@
 use std::fs;
 use std::path::Path;
 
-use ::server_core::anchor::select_index_root_for_call;
+use ::server_core::anchor::server_data_folder;
 use ::shared::sensitive_path::validate_project_path_with_home;
 use ::shared::test_support::TempDir;
 
-use super::index_root_fixture_tests::index_at;
+use super::index_root_fixture_tests::{index_at, open_table};
 use crate::registry::refuse_sensitive_path;
 
 #[cfg(unix)]
@@ -33,7 +33,8 @@ fn missing_path_refuses_the_selected_sensitive_index_root() {
     let root = home.join(".config");
     index_at(&root, &["nvim.rs"]);
     let missing = root.join("no-such-dir");
-    let selected = select_index_root_for_call(&missing, false);
+    let projects = open_table();
+    let selected = projects.select_built_root(&missing, false, server_data_folder().as_deref());
     assert_eq!(selected.as_deref(), Some(root.as_path()));
     assert_eq!(refuse_sensitive_path(&missing, selected.as_deref(), |p| {
         validate_project_path_with_home(p, Some(&home.path))
@@ -58,7 +59,8 @@ fn ordinary_indexed_root_is_allowed() {
     let home = TempDir::new("refuse-normal-home");
     let project = home.join("project");
     index_at(&project, &["main.rs"]);
-    let root = select_index_root_for_call(&project, false);
+    let projects = open_table();
+    let root = projects.select_built_root(&project, false, server_data_folder().as_deref());
     assert_eq!(root.as_deref(), Some(project.as_path()));
     assert_eq!(refuse_sensitive_path(&project, root.as_deref(), |p| {
         validate_project_path_with_home(p, Some(&home.path))
@@ -69,7 +71,8 @@ fn ordinary_indexed_root_is_allowed() {
 fn missing_path_without_index_is_allowed() {
     let home = TempDir::new("refuse-missing-home");
     let missing = home.join("no-such-dir");
-    let root = select_index_root_for_call(&missing, false);
+    let projects = open_table();
+    let root = projects.select_built_root(&missing, false, server_data_folder().as_deref());
     assert_eq!(root, None);
     assert_eq!(refuse_sensitive_path(&missing, root.as_deref(), |p| {
         validate_project_path_with_home(p, Some(&home.path))
