@@ -12,6 +12,8 @@ use ::server_core::protocol::unbuilt_directory_note::unbuilt_directory_note;
 use ::server_core::protocol::{lineage_guidance, queued_building_note};
 use ::shared::git::canonical_path;
 use ::shared::git::git_root_by_stat;
+use ::shared::sensitive_path::sensitive_directory_refusal;
+use ::tool_support::registry::refuse_sensitive_path;
 use serde_json::json;
 use std::path::Path;
 
@@ -57,7 +59,12 @@ pub(super) fn index_gate_note_in(
     }
     let guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
     let unbuilt = guidance.unbuilt_directories.get(project_path)?;
-    Some(unbuilt_directory_note(project_path, &unbuilt.root, unbuilt.unsafe_reason.as_deref()))
+    sensitive_refusal(project_path, &unbuilt.root)
+        .or_else(|| Some(unbuilt_directory_note(project_path, &unbuilt.root, unbuilt.unsafe_reason.as_deref())))
+}
+
+fn sensitive_refusal(project_path: &Path, root: &Path) -> Option<String> {
+    refuse_sensitive_path(project_path, Some(root), sensitive_directory_refusal)
 }
 
 fn ensure_cli_root(engine: &Engine, builder: &dyn ProjectBuilder, root: &Path, anchor: &RepoAnchor, folder: Option<&str>) {
@@ -107,5 +114,5 @@ fn ensure_and_remember(
     engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner()).unbuilt_directories.remove(project_path);
     git_root
         .filter(|_| engine.projects.select_built_root(project_path, true, server_folder).is_none())
-        .map(|root| building_gate(&root, true))
+        .map(|root| sensitive_refusal(project_path, &root).unwrap_or_else(|| building_gate(&root, true)))
 }
