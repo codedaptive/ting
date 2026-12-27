@@ -1,28 +1,10 @@
-// codechi:test rit
+// codechi:test zit
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::discover::git_visible_files;
 use crate::discover::ScanConfig;
 use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
-
-#[test]
-#[ignore = "real temp dir"]
-fn applies_the_defaults_to_tracked_files_and_steps_aside_for_an_ignored_root() {
-    let root = std::env::temp_dir().join(format!("tessera-visible-{}", std::process::id()));
-    for rel in ["app.ts", "dist/out.ts", "child/src/a.ts"] {
-        fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
-        fs::write(root.join(rel), "x").unwrap();
-    }
-    fs::write(root.join(".gitignore"), "/child/\n").unwrap();
-    shared::test_repo::git(&root, &["init", "-q"]);
-    shared::test_repo::git(&root, &["add", "-f", "app.ts", "dist/out.ts"]);
-    let mut files = git_visible_files(&GitVcs::default(), &crate::DiskFileSource, &root, &ScanConfig::default(), None).unwrap();
-    files.sort();
-    assert_eq!(files, [".gitignore", "app.ts"]);
-    assert!(git_visible_files(&GitVcs::default(), &crate::DiskFileSource, &root.join("child"), &ScanConfig::default(), None).is_none());
-    fs::remove_dir_all(&root).unwrap();
-}
 
 /// A `Vcs` that takes its folder for a working copy root tracking one file, `a.ts`.
 struct TracksOneFile(PathBuf);
@@ -73,7 +55,23 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "real temp dir"]
+    fn applies_the_defaults_to_tracked_files_and_steps_aside_for_an_ignored_root() {
+        let root = std::env::temp_dir().join(format!("tessera-visible-{}", std::process::id()));
+        for rel in ["app.ts", "dist/out.ts", "child/src/a.ts"] {
+            fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
+            fs::write(root.join(rel), "x").unwrap();
+        }
+        fs::write(root.join(".gitignore"), "/child/\n").unwrap();
+        shared::test_repo::git(&root, &["init", "-q"]);
+        shared::test_repo::git(&root, &["add", "-f", "app.ts", "dist/out.ts"]);
+        let mut files = git_visible_files(&GitVcs::default(), &crate::DiskFileSource, &root, &ScanConfig::default(), None).unwrap();
+        files.sort();
+        assert_eq!(files, [".gitignore", "app.ts"]);
+        assert!(git_visible_files(&GitVcs::default(), &crate::DiskFileSource, &root.join("child"), &ScanConfig::default(), None).is_none());
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
     fn git_visible_files_counts_every_ignored_path_as_data() {
         let tree = shared::test_repo::TempDir::new("git-ignored-data");
         for rel in ["node_modules/x.js", "gen/a.rs", "gen/b.rs", "secret.rs", "src/main.rs"] {
@@ -88,7 +86,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "real temp dir"]
     fn git_visible_files_asks_the_vcs_it_is_given() {
         let root = std::env::temp_dir().join(format!("tessera-visible-fake-{}", std::process::id()));
         fs::create_dir_all(&root).unwrap();

@@ -1,25 +1,10 @@
-// codechi:test rit
+// codechi:test zit
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::discover::scan_directory_walk;
 use crate::discover::ScanConfig;
 use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
-
-#[test]
-#[ignore = "real temp dir"]
-fn applies_each_folders_gitignore_to_its_own_subtree() {
-    let root = std::env::temp_dir().join(format!("tessera-walk-{}", std::process::id()));
-    for rel in ["app/src/keep.ts", "app/src/skip.ts", "other/src/skip.ts", ".git/objects/pack.ts", "dist/x.ts", "README"] {
-        fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
-        fs::write(root.join(rel), "x").unwrap();
-    }
-    fs::write(root.join("app/.gitignore"), "src/skip.ts\n").unwrap();
-    let mut files = scan_directory_walk(&GitVcs::default(), &crate::DiskFileSource, &root, &ScanConfig::default(), None, None);
-    files.sort();
-    assert_eq!(files, ["app/src/keep.ts", "other/src/skip.ts"]);
-    fs::remove_dir_all(&root).unwrap();
-}
 
 /// A `Vcs` that knows no repository but names one rule file for every folder.
 struct NamesRuleFile(PathBuf);
@@ -70,7 +55,20 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "real temp dir"]
+    fn applies_each_folders_gitignore_to_its_own_subtree() {
+        let root = std::env::temp_dir().join(format!("tessera-walk-{}", std::process::id()));
+        for rel in ["app/src/keep.ts", "app/src/skip.ts", "other/src/skip.ts", ".git/objects/pack.ts", "dist/x.ts", "README"] {
+            fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
+            fs::write(root.join(rel), "x").unwrap();
+        }
+        fs::write(root.join("app/.gitignore"), "src/skip.ts\n").unwrap();
+        let mut files = scan_directory_walk(&GitVcs::default(), &crate::DiskFileSource, &root, &ScanConfig::default(), None, None);
+        files.sort();
+        assert_eq!(files, ["app/src/keep.ts", "other/src/skip.ts"]);
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
     fn scan_directory_walk_counts_every_ignored_path_as_data() {
         let tree = shared::test_repo::TempDir::new("walk-ignored-data");
         for rel in ["node_modules/x.js", "gen/a.rs", "gen/b.rs", "secret.rs", "src/main.rs"] {
@@ -84,7 +82,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "real temp dir"]
     fn scan_directory_walk_asks_the_vcs_it_is_given() {
         let base = std::env::temp_dir().join(format!("tessera-walk-fake-{}", std::process::id()));
         for rel in ["tree/skip/a.ts", "tree/keep/a.ts"] {
