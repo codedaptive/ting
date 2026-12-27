@@ -241,7 +241,7 @@ dependencies = [
 [[package]]
 name = "ccvcslib"
 version = "1.5.0"
-source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.5.0#d200396ecb24e0e1e8906fcf0b23d09160e867bd"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f#8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f"
 dependencies = [
  "ccvcslib-api",
  "ccvcslib-data",
@@ -255,7 +255,7 @@ dependencies = [
 [[package]]
 name = "ccvcslib-api"
 version = "1.5.0"
-source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.5.0#d200396ecb24e0e1e8906fcf0b23d09160e867bd"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f#8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f"
 dependencies = [
  "ccvcslib-data",
 ]
@@ -263,12 +263,12 @@ dependencies = [
 [[package]]
 name = "ccvcslib-data"
 version = "1.5.0"
-source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.5.0#d200396ecb24e0e1e8906fcf0b23d09160e867bd"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f#8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f"
 
 [[package]]
 name = "ccvcslib-git-run"
 version = "1.5.0"
-source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.5.0#d200396ecb24e0e1e8906fcf0b23d09160e867bd"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f#8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f"
 dependencies = [
  "ccvcslib-data",
  "ccvcslib-run-api",
@@ -279,7 +279,7 @@ dependencies = [
 [[package]]
 name = "ccvcslib-questions"
 version = "1.5.0"
-source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.5.0#d200396ecb24e0e1e8906fcf0b23d09160e867bd"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f#8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f"
 dependencies = [
  "ccvcslib-data",
  "ccvcslib-run-api",
@@ -289,7 +289,7 @@ dependencies = [
 [[package]]
 name = "ccvcslib-run-api"
 version = "1.5.0"
-source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.5.0#d200396ecb24e0e1e8906fcf0b23d09160e867bd"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f#8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f"
 dependencies = [
  "ccvcslib-data",
 ]
@@ -297,7 +297,7 @@ dependencies = [
 [[package]]
 name = "ccvcslib-text"
 version = "1.5.0"
-source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.5.0#d200396ecb24e0e1e8906fcf0b23d09160e867bd"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f#8f1654869ef43a0adf1d0dbba1a93a1d7ecc6c7f"
 dependencies = [
  "ccvcslib-data",
 ]

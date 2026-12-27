@@ -64,6 +64,10 @@ case "$arch" in
   x86_64|amd64)  arch="x86_64" ;;
   *) echo "ccting: unsupported architecture '$arch'." >&2; exit 1 ;;
 esac
+if [ "$os" = "macos" ] && [ "$arch" != "arm64" ]; then
+  echo "ccting: Intel Macs are not supported; ccting for macOS runs on Apple Silicon (arm64) only." >&2
+  exit 1
+fi
 target="${os}-${arch}"
 
 # Calculate and verify release checksums before extracting downloaded archives.
