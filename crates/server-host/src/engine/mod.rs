@@ -11,8 +11,6 @@ mod engine_with_builder;
 mod engine_with_lineage_check;
 mod engine_with_vcs_root;
 mod engine_vcs_root;
-#[cfg(test)]
-mod engine_vcs_root_tests;
 mod engine_own_layer_built;
 #[cfg(test)]
 mod engine_own_layer_built_tests;

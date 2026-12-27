@@ -19,12 +19,33 @@ pub(super) enum CliRoot {
 
 impl CliRoot {
     pub(super) fn pick(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Self {
+        Self::pick_with_builder(engine, start, exact, folder, true)
+    }
+
+    pub(super) fn pick_for_sync(engine: &Engine, start: &Path, folder: Option<&str>) -> Self {
+        Self::pick_with_builder(engine, start, true, folder, false)
+    }
+
+    fn pick_with_builder(
+        engine: &Engine,
+        start: &Path,
+        exact: bool,
+        folder: Option<&str>,
+        first_call: bool,
+    ) -> Self {
         if let Some(levels) = engine.lineage_over(start) {
             return Self::OverCeiling(start.to_path_buf(), levels);
         }
-        Self::pick_with(engine, start, exact, folder, true, &|dir| engine.projects.index_built_in(dir, folder), &|dir| {
-            engine.own_layer_built(dir, folder_key(dir, folder).as_deref())
-        })
+        Self::pick_with(
+            engine,
+            start,
+            exact,
+            folder,
+            true,
+            first_call,
+            &|dir| engine.projects.index_built_in(dir, folder),
+            &|dir| engine.own_layer_built(dir, folder_key(dir, folder).as_deref()),
+        )
     }
 
     pub(super) fn pick_without_builder(
@@ -45,9 +66,16 @@ impl CliRoot {
                 break;
             }
         }
-        Self::pick_with(engine, start, exact, folder, false, &|dir| memo.built(engine, dir, folder), &|dir| {
-            memo.own_layer_built(engine, dir, folder)
-        })
+        Self::pick_with(
+            engine,
+            start,
+            exact,
+            folder,
+            false,
+            false,
+            &|dir| memo.built(engine, dir, folder),
+            &|dir| memo.own_layer_built(engine, dir, folder),
+        )
     }
 
     pub(super) fn disk_root(
@@ -90,6 +118,7 @@ impl CliRoot {
         exact: bool,
         folder: Option<&str>,
         ensure: bool,
+        first_call: bool,
         built: &dyn Fn(&Path) -> bool,
         own_layer_built: &dyn Fn(&Path) -> Option<bool>,
     ) -> Self {
@@ -113,7 +142,7 @@ impl CliRoot {
         if let Some(root) = published_own_layer(engine, start, exact, own_layer_built) {
             return Self::Ready(root);
         }
-        first_call_own_layer(engine, start, folder, ensure)
+        first_call_own_layer(engine, start, folder, ensure && first_call)
     }
 }
 

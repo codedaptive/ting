@@ -167,13 +167,40 @@ pub(super) fn layered_index_with_stale_overlay(root: &Path, state: &Path) {
     assert_eq!(::server_core::anchor::own_layer_built_in(state, root, None), Some(true));
 }
 
+fn owned_files(root: &Path) -> Arc<dyn ::shared::FileSource> {
+    use ::source_files::DiskFileSource;
+
+    let vcs = Arc::new(::repo_state::GitVcs::default());
+    assert!(matches!(::repo_state::has_no_chain(&*vcs, root), Ok(false)), "{}", root.display());
+    let git = vcs.clone();
+    let commit_root = root.to_path_buf();
+    let commit = Arc::new(
+        move |head: Option<&::repo_state::Revision>, read: &mut dyn FnMut(&dyn ::shared::FileSource)| {
+            read(&::shared::RevisionFileSource {
+                vcs: &*git,
+                root: &commit_root,
+                revision: head,
+                held: &DiskFileSource,
+                is_held: &|_: &str| false,
+            });
+        },
+    );
+    Arc::new(::repo_state::OwnedLayerFileSource::new(vcs, root.to_path_buf(), Arc::new(DiskFileSource), commit))
+}
+
 pub(super) fn layered_engine(registry: ToolRegistry, state: &Path) -> Engine {
     let opened = state.to_path_buf();
     let projects = OpenProjects::new(Arc::new(move |root| {
         let own = ::builder::open_own_view_with_root_graph(&opened, root, None)
             .ok_or_else(|| "missing own layer".to_string())?
             .map_err(|error| error.to_string())?;
-        ::tool_support::project::open_indexed_project_over_own_layer(root, own.view, own.root_graph, &own.root_graph_file)
+        ::tool_support::project::open_indexed_project_over_own_layer(
+            root,
+            own.view,
+            own.root_graph,
+            &own.root_graph_file,
+            owned_files(root),
+        )
     }), None);
     let mut engine = Engine::new(registry, projects)
         .with_builder(Arc::new(RecordingBuilder::default()))

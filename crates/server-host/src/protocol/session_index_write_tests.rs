@@ -367,7 +367,11 @@ mod integration {
         ];
         for (case, holds, expected) in rows {
             let builder = Arc::new(HoldingBuilder { holds, sync: serde_json::from_value(sync.clone()).unwrap(), ensured: Mutex::new(Vec::new()) });
-            let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+            let state = ::shared::test_repo::TempDir::new("sync-ensure-once");
+            let mut engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
+                .with_builder(builder.clone())
+                .with_vcs_root(Arc::new(|_| Some(PathBuf::from("/r"))));
+            engine.state_dir = Some(state.path.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
             assert_eq!(reply(&session, json!({"root":"/r","op":"sync"}))["result"], expected, "{case}");
             assert_eq!(*builder.ensured.lock().unwrap(), vec![(PathBuf::from("/r"), PathBuf::from("/r"))], "{case}");

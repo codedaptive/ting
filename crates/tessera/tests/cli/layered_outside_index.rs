@@ -21,7 +21,7 @@ fn git(root: &Path, args: &[&str]) {
     assert!(output.status.success(), "git {args:?}: {output:?}");
 }
 
-fn outside(command: &str, args: &[&str]) {
+fn outside(command: &str, args: &[&str], expected: fn(&str, &str)) {
     let _slot = process_slot(false);
     let temp = TempDir::new("cli-layered-outside");
     let root = std::fs::canonicalize(&temp.path).unwrap();
@@ -52,7 +52,7 @@ fn outside(command: &str, args: &[&str]) {
     let layers = status["indexState"].as_array().unwrap();
     assert!(layers.iter().any(|layer| layer.get("generation").is_some()), "{status}");
     assert!(layers.iter().any(|layer| layer["folder"] == "main" && layer.get("graph").is_some()), "{status}");
-    assert_eq!(status["fileCount"], 1, "{status}");
+    assert_eq!(status["fileCount"], 2, "{status}");
 
     let result = server.command(&root).arg(command).args(args).args(["-p", root_arg]).output().unwrap();
     let out = String::from_utf8(result.stdout).unwrap();
@@ -60,25 +60,39 @@ fn outside(command: &str, args: &[&str]) {
     let answer = format!("exit {:?}, stdout {out:?}, stderr {err:?}", result.status.code());
     assert!(!out.contains(&outside_folder_text("outside")) && !err.contains(&outside_folder_text("outside")), "{answer}");
     assert!(!out.contains(PARTIAL_INDEX_SIGN) && !err.contains(PARTIAL_INDEX_SIGN), "{answer}");
-    match command {
-        "files" => {
-            assert_eq!(result.status.code(), Some(0), "{answer}");
-            assert!(out.contains("No files found matching the criteria."), "{answer}");
-        }
-        _ => {
-            assert_eq!(result.status.code(), Some(1), "{answer}");
-            assert!(out.is_empty() && err.contains("outside"), "{answer}");
-        }
-    }
+    assert_eq!(result.status.code(), Some(0), "{answer}");
+    expected(&out, &answer);
 }
 
 macro_rules! cases {
-    ($($name:ident: ($command:expr, $args:expr)),+ $(,)?) => {
-        $(#[test] fn $name() { outside($command, $args); })+
+    ($($name:ident: ($command:expr, $args:expr, $expected:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { outside($command, $args, $expected); })+
     };
 }
 
 cases! {
-    zit_cli_layered_outside_index_files: ("files", &["--filter", "outside"]),
-    zit_cli_layered_outside_index_grep: ("grep", &["alpha", "--in", "outside"]),
+    zit_cli_layered_outside_index_files: ("files", &["--filter", "outside", "--format", "flat"], files_names_b),
+    zit_cli_layered_outside_index_grep: ("grep", &["beta", "--in", "outside"], grep_names_b_line_one),
+}
+
+fn files_names_b(out: &str, answer: &str) {
+    assert!(out.contains("outside/b.rs"), "{answer}");
+}
+
+fn names_b(line: &str) -> bool {
+    line.match_indices("outside/b.rs").any(|(start, path)| {
+        let before = line[..start].chars().next_back();
+        let after = line[start + path.len()..].chars().next();
+        before.is_none_or(|c| !c.is_ascii_alphanumeric() && !"/._-".contains(c))
+            && after.is_none_or(|c| c == ':' || c.is_whitespace())
+    })
+}
+
+fn grep_names_b_line_one(out: &str, answer: &str) {
+    let lines: Vec<&str> = out.lines().collect();
+    let file = lines.iter().position(|line| names_b(line));
+    assert!(file.is_some(), "{answer}");
+    let hit = lines.get(file.unwrap() + 1).copied().unwrap_or("");
+    assert!(hit.trim_start().starts_with("L1:") && hit.contains("beta"), "{answer}");
+    assert!(!out.contains("changed since indexed"), "{answer}");
 }

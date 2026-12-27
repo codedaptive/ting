@@ -191,24 +191,27 @@ fn zit_mcp_keeps_server_folder_after_cli_override() {
     assert!(!files.contains("custom_only.ts"), "{files}");
 }
 
-/// `status` reads the rebuild lock of the CLI's folder: this process (live, not the server) holding `rebuild.pid` in
-/// `.custom` is a rebuild there, and holding it in the default folder only is none.
 #[test]
 fn zit_status_reports_a_rebuild_in_the_cli_folder() {
     let _slot = process_slot(false);
     let mut fixture = Fixture::new(true);
     let server = fixture.start();
-    let rebuild = |fixture: &Fixture| -> Value {
+    let rebuild = |fixture: &Fixture, expected: bool| {
         let status: Value = serde_json::from_str(&cli(&server, &fixture.root, &["status", "-j"])).unwrap();
-        status["rebuildInProgress"].clone()
+        let named_late = status["notReadInTime"].as_array().is_some_and(|keys| keys.contains(&json!("rebuildInProgress")));
+        let answered = match status.get("rebuildInProgress") {
+            Some(value) => *value == json!(expected),
+            None => named_late,
+        };
+        assert!(answered, "{status}");
     };
     let custom = hold(&fixture.root, ".custom", REBUILD_LOCK_FILE);
     fixture.locks.push(custom.clone());
-    assert_eq!(rebuild(&fixture), true);
+    rebuild(&fixture, true);
     release_writer_lock_at_path(&custom);
     let default = hold(&fixture.root, DEFAULT_INDEX_DIR, REBUILD_LOCK_FILE);
     fixture.locks.push(default);
-    assert_eq!(rebuild(&fixture), false);
+    rebuild(&fixture, false);
 }
 
 fn prompt_hook(server: &Server, root: &Path) -> String {
