@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use std::path::{Path, PathBuf};
 
 use super::classify_git_dir::git_dir_kind_of;
@@ -96,7 +96,6 @@ mod integration {
     use ccvcslib::GitVcs;
 
     #[test]
-    #[ignore = "real temp dir"]
     fn classify_git_dir_follows_the_vcs_answer_on_disk() {
         let root = std::env::temp_dir().join(format!("tessera-classify-vcs-{}", std::process::id()));
         for dir in ["clone/.git", "plain", "wt"] {

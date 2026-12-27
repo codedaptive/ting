@@ -1,26 +1,9 @@
-// codechi:test rit
+// codechi:test zut
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::discover::list_git_ignored_directories;
 use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
-
-#[test]
-#[ignore = "real temp dir"]
-fn lists_ignored_folders_relative_to_a_subfolder_root_without_the_self_entry() {
-    let root = std::env::temp_dir().join(format!("tessera-ignored-dirs-{}", std::process::id()));
-    fs::create_dir_all(root.join("app/pkg/build")).unwrap();
-    fs::create_dir_all(root.join("child/src")).unwrap();
-    fs::write(root.join("app/pkg/build/out.ts"), "x").unwrap();
-    // A file git lists keeps `pkg/` from collapsing into one ignored entry.
-    fs::write(root.join("app/pkg/app.ts"), "x").unwrap();
-    fs::write(root.join("child/src/a.ts"), "x").unwrap();
-    fs::write(root.join(".gitignore"), "build/\n/child/\n").unwrap();
-    shared::test_repo::git(&root, &["init", "-q"]);
-    assert_eq!(list_git_ignored_directories(&GitVcs::default(), &root.join("app")), ["pkg/build/"]);
-    assert!(list_git_ignored_directories(&GitVcs::default(), &root.join("child")).is_empty());
-    fs::remove_dir_all(&root).unwrap();
-}
 
 /// A `Vcs` that knows no repository but lists `x` and `y/` as ignored anywhere.
 struct ListsIgnoredEntries;
@@ -71,4 +54,24 @@ impl Vcs for ListsIgnoredEntries {
 fn list_git_ignored_directories_asks_the_vcs_it_is_given() {
     let absent = std::env::temp_dir().join(format!("tessera-ignored-dirs-absent-{}", std::process::id()));
     assert_eq!(list_git_ignored_directories(&ListsIgnoredEntries, &absent), ["x/", "y/"]);
+}
+
+#[cfg(test)]
+mod integration {
+    use super::*;
+
+    #[test]
+    fn lists_ignored_folders_relative_to_a_subfolder_root_without_the_self_entry() {
+        let root = std::env::temp_dir().join(format!("tessera-ignored-dirs-{}", std::process::id()));
+        fs::create_dir_all(root.join("app/pkg/build")).unwrap();
+        fs::create_dir_all(root.join("child/src")).unwrap();
+        fs::write(root.join("app/pkg/build/out.ts"), "x").unwrap();
+        fs::write(root.join("app/pkg/app.ts"), "x").unwrap();
+        fs::write(root.join("child/src/a.ts"), "x").unwrap();
+        fs::write(root.join(".gitignore"), "build/\n/child/\n").unwrap();
+        shared::test_repo::git(&root, &["init", "-q"]);
+        assert_eq!(list_git_ignored_directories(&GitVcs::default(), &root.join("app")), ["pkg/build/"]);
+        assert!(list_git_ignored_directories(&GitVcs::default(), &root.join("child")).is_empty());
+        fs::remove_dir_all(&root).unwrap();
+    }
 }

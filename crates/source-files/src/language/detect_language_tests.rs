@@ -114,17 +114,6 @@ fn lets_an_override_win_and_never_second_guesses_an_inc_mapping() {
     assert_eq!(detect_language("lib/a.JSM", None, Some(&custom), None), Language::Javascript);
 }
 
-#[test]
-#[ignore = "real temp dir"]
-fn reads_a_theme_json_template_as_liquid_only_inside_a_theme() {
-    let root = std::env::temp_dir().join(format!("tessera-detect-shopify-{}", std::process::id()));
-    std::fs::create_dir_all(root.join("layout")).unwrap();
-    std::fs::write(root.join("layout/theme.liquid"), "").unwrap();
-    assert_eq!(detect_language("templates/product.json", None, None, Some(&root)), Language::Liquid);
-    assert_eq!(detect_language("templates/product.json", None, None, None), Language::Unknown);
-    std::fs::remove_dir_all(&root).unwrap();
-}
-
 /// Fork __tests__/extraction.test.ts:12063-12067: COBOL sources and copybooks, in either case.
 #[test]
 fn zut_detects_cobol_sources_and_copybooks() {
@@ -138,5 +127,20 @@ fn zut_detects_cobol_sources_and_copybooks() {
 fn zut_detects_vb_as_vbnet() {
     for path in ["Service.vb", "app/Forms/MainForm.vb"] {
         assert_eq!(path_only(path), Language::Vbnet, "{path}");
+    }
+}
+
+#[cfg(test)]
+mod integration {
+    use super::*;
+
+    #[test]
+    fn reads_a_theme_json_template_as_liquid_only_inside_a_theme() {
+        let root = std::env::temp_dir().join(format!("tessera-detect-shopify-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("layout")).unwrap();
+        std::fs::write(root.join("layout/theme.liquid"), "").unwrap();
+        assert_eq!(detect_language("templates/product.json", None, None, Some(&root)), Language::Liquid);
+        assert_eq!(detect_language("templates/product.json", None, None, None), Language::Unknown);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }
