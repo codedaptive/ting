@@ -8,8 +8,8 @@ fn counts_entries_only_within_the_project_root() {
         files: vec![("root/file".into(), vec![]), ("x".into(), vec![])],
         dirs: vec!["root/dir".into()],
         links: vec![
-            ("root/link".into(), "root/file".into()),
-            ("root/broken".into(), "root/nowhere".into()),
+            ("root/link".into(), "file".into()),
+            ("root/broken".into(), "nowhere".into()),
         ],
         others: vec![],
         unnamed: vec![],

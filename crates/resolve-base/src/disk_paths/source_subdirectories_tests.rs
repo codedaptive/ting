@@ -40,6 +40,14 @@ impl FileSource for ReversedListing {
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
         self.0.metadata(path)
     }
+
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        self.0.symlink_metadata(path)
+    }
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        self.0.read_link(path)
+    }
 }
 
 #[test]
