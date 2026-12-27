@@ -8,7 +8,7 @@ use crate::done::uncertainty::judge_help_note;
 fn zut_judge_help_note() {
     let help = |note: &str| format!("Usage: ccting impact [options] <symbol>\n\nAnalyze what code is affected\n{note}\n--- exit 0 ---\n");
     let note = "Confidence ranks how an edge was bound; it is not a probability.";
-    let explore = "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:20";
+    let explore = "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:18";
     let impact = "server crates/cli-nav/src/nav_commands/support/nav_command_help.rs:48";
     let affected = "server crates/cli-nav/src/explore_commands/affected/parse_affected_command.rs:23";
     let suspects = "server crates/cli-host/src/tool_forms/suspects/suspects_command.rs:17";

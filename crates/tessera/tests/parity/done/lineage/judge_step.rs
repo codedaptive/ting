@@ -7,16 +7,18 @@ use crate::done::{exit_code, stdout_json, RuleOutcome, RuleVerdict};
 use super::{compare_hits, index_state_layers, lists_stale, step_stage, StepFacts, SYNC_OWNER};
 
 const SEARCH_OWNER: &str = "tools crates/search/src/search/rank/keep_best_hits.rs:4";
-const SCORE_OWNER: &str = "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:68 and :75";
+const SCORE_OWNER: &str =
+    "tools crates/search/src/search/rank/search_nodes_on_catalog.rs:68 and :75";
 
 pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -> RuleVerdict {
-    let verdict = |rule: u8, line: Option<usize>, outcome: RuleOutcome, owner: String| RuleVerdict {
-        rule,
-        answer: answer.to_owned(),
-        line,
-        outcome,
-        owner,
-    };
+    let verdict =
+        |rule: u8, line: Option<usize>, outcome: RuleOutcome, owner: String| RuleVerdict {
+            rule,
+            answer: answer.to_owned(),
+            line,
+            outcome,
+            owner,
+        };
     if let Some(outcome) = exit_failure(ting, expected) {
         return verdict(11, None, outcome, SYNC_OWNER.into());
     }
@@ -28,20 +30,28 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
         let why = "at-once probe not run under the filesystem watch";
         return verdict(11, None, RuleOutcome::NotRun(why.into()), SYNC_OWNER.into());
     }
-    let (outcome, line, owner) = compare_content(ting, expected, facts, answer.ends_with("/status"));
+    let (outcome, line, owner) =
+        compare_content(ting, expected, facts, answer.ends_with("/status"));
     if at_once && matches!(outcome, RuleOutcome::Fail(_)) && lists_stale(ting, facts.edited_file) {
-        return verdict(11, None, RuleOutcome::Pass, format!("not reconciled in time: {SYNC_OWNER}"));
+        return verdict(
+            11,
+            None,
+            RuleOutcome::Pass,
+            format!("not reconciled in time: {SYNC_OWNER}"),
+        );
     }
     verdict(11, line, outcome, owner.into())
 }
 
 fn exit_failure(ting: &str, expected: &str) -> Option<RuleOutcome> {
-    [("ting", ting), ("expected", expected)].into_iter().find_map(|(side, raw)| match exit_code(raw) {
-        Some("0") => None,
-        Some(code) => Some(RuleOutcome::Fail(format!("{side} exit {code}"))),
-        None if raw.is_empty() => Some(RuleOutcome::Fail(format!("no {side} answer"))),
-        None => Some(RuleOutcome::Fail(format!("{side} has no exit line"))),
-    })
+    [("ting", ting), ("expected", expected)]
+        .into_iter()
+        .find_map(|(side, raw)| match exit_code(raw) {
+            Some("0") => None,
+            Some(code) => Some(RuleOutcome::Fail(format!("{side} exit {code}"))),
+            None if raw.is_empty() => Some(RuleOutcome::Fail(format!("no {side} answer"))),
+            None => Some(RuleOutcome::Fail(format!("{side} has no exit line"))),
+        })
 }
 
 fn compare_content(
@@ -55,16 +65,36 @@ fn compare_content(
     if ting == expected {
         return (RuleOutcome::Pass, None, SYNC_OWNER);
     }
-    let i = ting.lines().zip(expected.lines()).take_while(|(a, b)| a == b).count();
+    let i = ting
+        .lines()
+        .zip(expected.lines())
+        .take_while(|(a, b)| a == b)
+        .count();
     match compare_hits(&ting, &expected) {
         Some(RuleOutcome::Fail(why)) => {
-            let owner = if why.starts_with("hit order matches") { SCORE_OWNER } else { SEARCH_OWNER };
+            let owner = if why.starts_with("hit order matches") {
+                SCORE_OWNER
+            } else {
+                SEARCH_OWNER
+            };
             (RuleOutcome::Fail(why), Some(i + 1), owner)
         }
         Some(outcome) => (outcome, None, SEARCH_OWNER),
         None => {
-            let quote = |text: &str| text.lines().nth(i).unwrap_or("<end>").chars().take(160).collect::<String>();
-            let why = format!("line {}: ting {} / expected {}", i + 1, quote(&ting), quote(&expected));
+            let quote = |text: &str| {
+                text.lines()
+                    .nth(i)
+                    .unwrap_or("<end>")
+                    .chars()
+                    .take(160)
+                    .collect::<String>()
+            };
+            let why = format!(
+                "line {}: ting {} / expected {}",
+                i + 1,
+                quote(&ting),
+                quote(&expected)
+            );
             (RuleOutcome::Fail(why), Some(i + 1), SYNC_OWNER)
         }
     }
@@ -72,11 +102,18 @@ fn compare_content(
 
 fn content(raw: &str, is_status: bool) -> String {
     let stripped = strip_index_state(raw, is_status);
-    let Some(code) = exit_code(&stripped) else { return stripped };
+    let Some(code) = exit_code(&stripped) else {
+        return stripped;
+    };
     let parts = split_raw(&stripped);
-    let Some(Value::Object(mut object)) = stdout_json(&parts.stdout) else { return stripped };
+    let Some(Value::Object(mut object)) = stdout_json(&parts.stdout) else {
+        return stripped;
+    };
     object.remove("saved");
-    let stderr =
-        if parts.stderr.is_empty() { String::new() } else { format!("--- stderr ---\n{}\n", parts.stderr.join("\n")) };
+    let stderr = if parts.stderr.is_empty() {
+        String::new()
+    } else {
+        format!("--- stderr ---\n{}\n", parts.stderr.join("\n"))
+    };
     format!("{:#}\n{stderr}--- exit {code} ---\n", Value::Object(object))
 }

@@ -38,6 +38,9 @@ fn render_sizes(text: &mut String, rows: &[Row<'_>]) {
                 "- successive checkout sharing a parent ({name}): {}\n", observed(delta)
             )),
             "edit" => stages.push_str(&format!("- one small edit: {}\n", observed(delta))),
+            "pre-removed" if rows.iter().all(|(name, _)| name != "edit") => {
+                stages.push_str("- one small edit: unknown\n");
+            }
             "removed" => stages.push_str(&format!(
                 "- freed at once after one folder is removed: {}\n\
                  - freed after leases and retention: unknown (not observed)\n",

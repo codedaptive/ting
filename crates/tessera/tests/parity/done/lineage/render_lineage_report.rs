@@ -12,11 +12,15 @@ const SPARSE: &str = "Level 1 is the run's clone; every level above it is a git 
     folders; each level's git config and patterns are in its Sparse layout table), its parent set with \
     `git config branch.<branch>.ccvcslibParent` and the clone's trunk with `git config ccvcslib.trunk`. Ting reads \
     the sparse set through ccvcslib from `<git dir>/info/sparse-checkout`.";
-const GIVEN: &str = "Each level is a folder made by ccwuji outside the run; level 1 is the trunk. The run made no \
-    clone, set no git config and changed no sparse set: each level's branch, `ccvcslibParent`, git config, patterns \
-    and inheritance are read from the folders. Level 1 answers the read-only cases against a cone view of its own \
-    sparse set, and every level above it against a full-tree expected view at its HEAD; level k then answers the \
-    outside-cone case.";
+const GIVEN: &str = "Each level is a folder made by ccwuji outside the run; level 1 is the trunk. The run made none \
+    of these folders and changed no level's git config or sparse set: each level's branch, `ccvcslibParent`, git \
+    config, patterns and inheritance are read from the folders. It cut a fresh worktree from level k in the given \
+    clone: branch `lineage-fresh`, with its own sparse set, one commit and \
+    `git config branch.lineage-fresh.ccvcslibParent`, all removed after its answers. Its cases leave commits in \
+    the folders: the outside-cone commit on level k, and from 4 levels the parent-moves commit on level k-1. \
+    Each level answers the read-only cases against a view at its HEAD. Level 1 uses its own cone sparse set when \
+    it has one and the full tree otherwise (`sparse_reference` records which). Every higher level uses the full \
+    tree. Level k then answers the outside-cone case.";
 const COMPARED: &str = "Levels 1 to k-1 each answer the read-only cases, and level k answers every case. \
     The expected view for each level is a full checkout at that level's HEAD.";
 const CONE: &str = "Only `PARITY_SPARSE_REFERENCE=cone` changes the expected view for sparse levels \

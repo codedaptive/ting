@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use super::BUILD_OVERLAY_SITE;
 use crate::done::freshness::split_raw;
 use crate::done::Assertion;
 
@@ -14,7 +15,7 @@ pub fn judge_base_isolated(answer: &str) -> Assertion {
         pass,
         evidence,
         owner: "sync".into(),
-        site: "crates/index/src/overlay/build_overlay.rs:35".into(),
+        site: BUILD_OVERLAY_SITE.into(),
     }
 }
 
@@ -25,6 +26,10 @@ fn names_added(answer: &str) -> Result<bool, String> {
     }
     let doc: Value = serde_json::from_str(&split_raw(answer).stdout.join("\n"))
         .map_err(|error| format!("stdout is not JSON: {error}"))?;
-    let hits = doc.get("results").unwrap_or(&doc).as_array();
-    Ok(hits.is_some_and(|hits| hits.iter().any(|hit| hit["node"]["name"] == "added")))
+    let hits = match doc.get("results") {
+        Some(results) => results.as_array(),
+        None => doc.as_array(),
+    }
+    .ok_or("stdout has no `results` array")?;
+    Ok(hits.iter().any(|hit| hit["node"]["name"] == "added"))
 }

@@ -37,6 +37,8 @@ fn zut_render_storage_report() {
     ];
     let runs = [(&plain, &steps[..]), (&sparse, &partial[..])];
     let empty = [(&sparse, &[][..])];
+    let nine = run("p9", &[("layout", "plain"), ("shape_levels", "9")]);
+    let nine_runs = [(&nine, &[][..])];
     let given = run("g", &[("layout", "given"), ("shape_levels", "4")]);
     let measured = [
         steps[0].clone(),
@@ -96,6 +98,10 @@ fn zut_render_storage_report() {
             "freed at once after one folder is removed: unknown",
             "| graph | pinned by |\n|---|---|\n| unknown | unknown |",
         ], vec!["0 B"], 0),
+        ("plain", &nine_runs[..], vec![
+            "(checkout-9): unknown",
+            "- one small edit: unknown\n- freed at once after one folder is removed: unknown",
+        ], vec!["| edit |", "| expected-view |"], 0),
         ("given", &given_runs[..], vec![
             "first checkout: 10 B",
             "| 08-compare-level-4 | 40 | 0 | 0 | 0 | 40 | unknown | unknown |\n\
@@ -110,5 +116,6 @@ fn zut_render_storage_report() {
             assert!(!text.contains(token), "unexpected {token} in {text}");
         }
         assert_eq!(text.matches("| file | kind | bytes |").count(), listings, "{layout}");
+        assert!(text.matches("one small edit").count() <= 1, "{layout}: {text}");
     }
 }

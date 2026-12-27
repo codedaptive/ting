@@ -3,12 +3,8 @@ use super::probability_claim;
 use crate::done::{RuleOutcome, RuleVerdict};
 use crate::transcript_body::transcript_body;
 
-/// Each helped command, whether its answers show the confidence number, and where its help text is written
-/// (develop 7e76bcbf). explore shows `[low confidence <n>]` and impact's JSON `confidence` (rule 49); suspects' JSON
-/// edges carry `confidence`; affected's answers mark entries only, never with the number. suspects has a help of
-/// its own, `SUSPECTS_HELP`.
 const HELPS: [(&str, bool, &str); 4] = [
-    ("explore", true, "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:20"),
+    ("explore", true, "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:18"),
     ("impact", true, "server crates/cli-nav/src/nav_commands/support/nav_command_help.rs:48"),
     ("affected", false, "server crates/cli-nav/src/explore_commands/affected/parse_affected_command.rs:23"),
     ("suspects", true, "server crates/cli-host/src/tool_forms/suspects/suspects_command.rs:17"),

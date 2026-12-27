@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::done::lineage::run_verdict;
 use crate::done::RuleOutcome::{Fail, NotRun, Pass};
 use crate::done::RuleVerdict;

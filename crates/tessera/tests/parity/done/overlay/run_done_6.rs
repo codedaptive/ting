@@ -6,6 +6,7 @@ mod entry {
     use crate::done::overlay::{
         judge_answers, judge_base_isolated, judge_base_untouched, judge_fold, judge_no_copy, judge_overlay_bound,
         judge_own_commit, read_file_stamps, read_index_state, read_meta, read_state_listing, LayerEntry,
+        BUILD_OVERLAY_SITE,
     };
     use crate::done::{fail_judged, render_assertions, Assertion};
 
@@ -57,7 +58,7 @@ mod entry {
                     generation.map_or_else(|| "none".to_string(), |g| g.to_string())
                 ),
                 owner: "sync".into(),
-                site: "crates/index/src/overlay/build_overlay.rs:35".into(),
+                site: BUILD_OVERLAY_SITE.into(),
             };
         };
         let bytes = format!("{dir}/bytes.txt");

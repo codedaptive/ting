@@ -1,3 +1,5 @@
+fresh_cut=
+
 fresh_worktree() {
   fresh_level=$((label + 1))
   if [ "$label" -ge 8 ]; then
@@ -9,18 +11,25 @@ fresh_worktree() {
   fresh_out="$out/fresh-worktree"
   fresh_parent=$(git -C "$deep" symbolic-ref --short HEAD) || broke 'read parent branch'
   git -C "$clone" worktree add -q -b lineage-fresh "$fresh_root" "$fresh_parent" || broke 'worktree add'
-  st_seq=$(
-    fresh_compare >&2 || exit "$?"
-    printf '%s\n' "$st_seq"
-  )
-  fresh_result=$?
+  fresh_cut=yes
+  fresh_compare
+  stage=fresh_worktree
   git -C "$clone" worktree remove --force "$fresh_root" || broke 'remove fresh worktree'
-  if [ "$fresh_result" = 0 ] || git -C "$clone" config --get branch.lineage-fresh.ccvcslibParent >/dev/null; then
-    git -C "$clone" config --unset branch.lineage-fresh.ccvcslibParent || broke 'unset fresh parent'
-  fi
+  git -C "$clone" config --unset branch.lineage-fresh.ccvcslibParent || broke 'unset fresh parent'
   git -C "$clone" branch -q -D lineage-fresh || broke 'remove fresh branch'
+  fresh_cut=
   fact "$facts" fresh_removed yes
-  [ "$fresh_result" = 0 ] || exit "$fresh_result"
+}
+
+fresh_abandon() {
+  [ -n "$fresh_cut" ] || return 0
+  fresh_cut=
+  git -C "$clone" worktree remove --force "$fresh_root" 2>/dev/null || [ ! -e "$fresh_root" ] ||
+    echo "fresh worktree not removed: $fresh_root" >&2
+  ! git -C "$clone" config --get branch.lineage-fresh.ccvcslibParent >/dev/null ||
+    git -C "$clone" config --unset branch.lineage-fresh.ccvcslibParent || :
+  ! git -C "$clone" show-ref -q --verify refs/heads/lineage-fresh ||
+    git -C "$clone" branch -q -D lineage-fresh || :
 }
 
 fresh_compare() {

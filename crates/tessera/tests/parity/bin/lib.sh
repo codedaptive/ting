@@ -42,7 +42,7 @@ wait_until() {
   _end=$(( $(date +%s) + $1 )); shift
   until "$@" >/dev/null 2>&1; do
     sleep 0.2
-    [ "$(date +%s)" -lt "$_end" ] || return 1
+    [ "$(date +%s)" -le "$_end" ] || return 1
   done
 }
 

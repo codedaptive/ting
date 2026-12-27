@@ -1,4 +1,4 @@
-use super::LineageRun;
+use super::{fresh_job_lines, LineageRun};
 
 pub fn fresh_worktree_line(run: &LineageRun) -> String {
     let state = run.fact("fresh_worktree");
@@ -27,10 +27,8 @@ pub fn fresh_worktree_line(run: &LineageRun) -> String {
 }
 
 fn first_job<'a>(run: &'a LineageRun, fresh_root: &str) -> Option<&'a str> {
-    run.facts
-        .iter()
-        .filter(|(key, _)| key == "fresh_job")
-        .filter_map(|(_, line)| line.split_once(" job start ")?.1.split_once(' '))
-        .find(|(_, root)| root.trim_end_matches('/') == fresh_root)
-        .map(|(kind, _)| kind)
+    fresh_job_lines(run)
+        .into_iter()
+        .find(|(_, root, _)| *root == fresh_root)
+        .map(|(kind, _, _)| kind)
 }

@@ -54,7 +54,10 @@ fn empty_owner(answer: &DoneAnswer) -> &'static str {
         ("orphans", _) => "tools crates/tool-orphans/src/render/text_report.rs:18",
         ("affected", _) => "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:104",
         (_, true) => "server crates/cli-nav/src/nav_commands/graph/not_found_line.rs:16",
-        ("impact", false) => "tools crates/tool-nav/src/handlers/impact/format_focused_impact.rs:21",
-        _ => "tools crates/tool-support/src/handlers/symbols/single_definition_listing.rs:27",
+        ("impact", false) => "tools crates/tool-nav/src/handlers/impact/impact_parts.rs:27",
+        _ if answer.stdout.iter().any(|line| line.to_lowercase().contains("no callers")) => {
+            "tools crates/tool-support/src/handlers/symbols/single_definition_listing.rs:33"
+        }
+        _ => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:39",
     }
 }
