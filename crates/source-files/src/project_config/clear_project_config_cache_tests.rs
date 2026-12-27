@@ -6,31 +6,33 @@ use super::project_config_test_support::{cache_lock, config_path, mtime, set_mti
 use crate::clear_project_config_cache;
 use crate::load_include_patterns;
 
-#[test]
-#[ignore = "real temp dir"]
-fn clearing_rereads_a_config_rewritten_at_the_same_mtime() {
-    let _guard = cache_lock();
-    let dir = TempDir::new("clear-same-mtime");
-    write_config(&dir.path, r#"{"include": ["A/"]}"#);
-    let pinned = mtime(&config_path(&dir.path));
-    assert_eq!(load_include_patterns(&dir.path), strings(&["A/"]));
+mod integration {
+    use super::*;
 
-    write_config(&dir.path, r#"{"include": ["B/"]}"#);
-    set_mtime(&config_path(&dir.path), pinned);
-    assert_eq!(load_include_patterns(&dir.path), strings(&["A/"]));
+    #[test]
+    fn clearing_rereads_a_config_rewritten_at_the_same_mtime() {
+        let _guard = cache_lock();
+        let dir = TempDir::new("clear-same-mtime");
+        write_config(&dir.path, r#"{"include": ["A/"]}"#);
+        let pinned = mtime(&config_path(&dir.path));
+        assert_eq!(load_include_patterns(&dir.path), strings(&["A/"]));
 
-    clear_project_config_cache();
-    assert_eq!(load_include_patterns(&dir.path), strings(&["B/"]));
-}
+        write_config(&dir.path, r#"{"include": ["B/"]}"#);
+        set_mtime(&config_path(&dir.path), pinned);
+        assert_eq!(load_include_patterns(&dir.path), strings(&["A/"]));
 
-#[test]
-#[ignore = "real temp dir"]
-fn clearing_an_empty_cache_is_a_no_op() {
-    let _guard = cache_lock();
-    clear_project_config_cache();
-    clear_project_config_cache();
-    let dir = TempDir::new("clear-empty");
-    write_config(&dir.path, r#"{"include": ["A/"]}"#);
-    set_mtime(&config_path(&dir.path), SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000));
-    assert_eq!(load_include_patterns(&dir.path), strings(&["A/"]));
+        clear_project_config_cache();
+        assert_eq!(load_include_patterns(&dir.path), strings(&["B/"]));
+    }
+
+    #[test]
+    fn clearing_an_empty_cache_is_a_no_op() {
+        let _guard = cache_lock();
+        clear_project_config_cache();
+        clear_project_config_cache();
+        let dir = TempDir::new("clear-empty");
+        write_config(&dir.path, r#"{"include": ["A/"]}"#);
+        set_mtime(&config_path(&dir.path), SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000));
+        assert_eq!(load_include_patterns(&dir.path), strings(&["A/"]));
+    }
 }
