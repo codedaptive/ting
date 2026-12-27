@@ -2,6 +2,7 @@ use std::path::Path;
 
 use super::own_text::own_text;
 use super::recorded_text::recorded_text;
+use super::same_folder::same_folder;
 use super::StoreError;
 use crate::identity::{graph_identity, OwnGeneration, RecordedIdentity};
 use crate::location::IdentityName;
@@ -29,10 +30,7 @@ pub(in crate::database) fn check_recorded_name(
 }
 
 fn same_own(a: &OwnGeneration, b: &OwnGeneration) -> bool {
-    use shared::sensitive_path::strip_win32_namespace_prefix;
-
     a.generation == b.generation
         && a.index_folder == b.index_folder
-        && strip_win32_namespace_prefix(Path::new(&a.folder)).as_os_str()
-            == strip_win32_namespace_prefix(Path::new(&b.folder)).as_os_str()
+        && same_folder(&a.folder, &b.folder)
 }

@@ -122,6 +122,62 @@ fn recovery_findings_search_tiers() {
 }
 
 #[test]
+fn recovery_after_end_stale_jobs_discards_a_dead_jobs_graph() {
+    for case in ["duplicate", "unpublished", "kept"] {
+        let dir = TempDir::new(case);
+        let state = dir.join("state");
+        let registry = Registry::open_rebuilding(&state, 100).unwrap();
+        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+        let identity = store::identity::graph_identity(&fields);
+        if case == "duplicate" {
+            assert_eq!(registry.prepare_graph(&graph()).unwrap().0, 1);
+            let path = store::location::preparing_graph_file_path(&state, 1);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let store = Store::open_writer(&path).unwrap();
+            store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields), 1).unwrap();
+            drop(store);
+            std::fs::rename(&path, store::location::graph_file_path(&state, &identity)).unwrap();
+            registry.set_graph_state(1, StoreState::Published, Some(&identity)).unwrap();
+        }
+        let graph_id = registry.prepare_graph(&graph()).unwrap().0;
+        if case == "duplicate" {
+            assert_eq!(graph_id, 2);
+            registry.set_graph_state(graph_id, StoreState::Publishing, Some(&identity)).unwrap();
+        }
+        let path = store::location::preparing_graph_file_path(&state, graph_id);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let files = [path.clone(), path.with_extension("search.db"), path.with_extension("search-delta.db")];
+        for file in &files { std::fs::write(file, b"preparing").unwrap(); }
+        let target = JobTarget::Branch { repository: "repo".into(), branch: "main".into(), commit: "commit".into() };
+        let dead = registry.queue_job(&target, &["dead-need".into()]).unwrap();
+        registry.hold_graph(dead, graph_id).unwrap();
+        let kept = if case == "kept" {
+            let job = registry.queue_job(&target, &["kept-need".into()]).unwrap();
+            registry.hold_graph(job, graph_id).unwrap();
+            Some(job)
+        } else { None };
+        drop(registry);
+        let registry = Registry::open(&state).unwrap();
+        assert_eq!(registry.end_stale_jobs(&kept.into_iter().collect::<Vec<_>>()).unwrap(), 1, "{case}");
+        let jobs = registry.read().unwrap().jobs;
+        assert_eq!(jobs.iter().map(|job| job.job_id).collect::<Vec<_>>(), kept.into_iter().collect::<Vec<_>>(), "{case}");
+        let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+        for table in ["registry_jobs", "registry_job_needs", "registry_job_graphs"] {
+            let sql = format!("SELECT job_id FROM {table} ORDER BY job_id");
+            let mut query = connection.prepare(&sql).unwrap();
+            let ids = query.query_map([], |row| row.get::<_, i64>(0)).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+            assert_eq!(ids, kept.into_iter().collect::<Vec<_>>(), "{case}: {table}");
+        }
+        if case != "kept" {
+            if case == "duplicate" { registry.drop_publishing_duplicate(graph_id).unwrap(); }
+            else { registry.discard_unpublished_graph(graph_id, None).unwrap(); }
+            assert!(registry.read().unwrap().graphs.iter().all(|graph| graph.graph_id != graph_id), "{case}");
+            for file in &files { assert!(!file.exists(), "{case}: {}", file.display()); }
+        }
+    }
+}
+
+#[test]
 fn recovery_drops_a_publishing_duplicate_of_a_published_graph() {
     for case in ["duplicate", "published", "lone publishing", "held duplicate"] {
         let dir = TempDir::new(case);

@@ -55,6 +55,7 @@ pub(super) mod reconnect;
 pub(super) mod require_layer_kind;
 pub(super) mod require_writer;
 pub(super) mod rows;
+pub(super) mod same_folder;
 pub(super) mod schema_version;
 pub(super) mod storage;
 pub(super) mod store;
@@ -129,6 +130,8 @@ mod reader_busy_timeout_secs_tests;
 mod reconnect_tests;
 #[cfg(test)]
 mod require_layer_kind_tests;
+#[cfg(test)]
+mod same_folder_tests;
 #[cfg(test)]
 mod schema_version_tests;
 #[cfg(test)]

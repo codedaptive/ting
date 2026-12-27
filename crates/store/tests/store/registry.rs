@@ -119,6 +119,34 @@ fn set_branch_newest() {
 }
 
 #[test]
+fn own_layer_folder_compares_match_the_win32_namespace_spelling() {
+    for case in ["prepare", "remove", "discard"] {
+        let dir = TempDir::new(case);
+        let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+        let prefixed = OwnLayerKey { folder: r"\\?\C:\repo".into(), index_folder: "index".into() };
+        let standard = OwnLayerKey { folder: r"C:\repo".into(), index_folder: "index".into() };
+        assert_eq!(registry.prepare_own_generation(&prefixed, &[]).unwrap(), 1, "{case}");
+        match case {
+            "prepare" => {
+                assert_eq!(registry.prepare_own_generation(&standard, &[]).unwrap(), 2, "{case}");
+                assert_eq!(registry.read().unwrap().own_layers.len(), 1, "{case}");
+            }
+            "remove" => {
+                let file = std::path::Path::new(r"\\?\C:\repo").join("index").join("ccting-own-1.db");
+                assert_eq!(registry.remove_own_layer(&standard).unwrap(), vec![file], "{case}");
+                assert!(registry.read().unwrap().own_layers.is_empty(), "{case}");
+            }
+            "discard" => {
+                let store = store::registry::RegistryStore::Generation { key: standard, generation: 1 };
+                registry.discard_store(&store).unwrap();
+                assert!(registry.read().unwrap().own_layers[0].generations.is_empty(), "{case}");
+            }
+            _ => unreachable!(),
+        }
+    }
+}
+
+#[test]
 fn prepare_own_generation() {
     let dir = TempDir::new("registry-generation");
     let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();

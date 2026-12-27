@@ -35,7 +35,7 @@ fn retire(rows: &dyn RowStore, store: &RegistryStore) -> Result<(PathBuf, PathBu
             let (number, predicate) = require_generation(rows, key, *generation)?;
             let layers = "registry_own_layers";
             let current = StoragePredicate::And(vec![
-                layer_matches(layers, key), id_eq(layers, "current_generation", number),
+                layer_matches(rows, layers, key)?, id_eq(layers, "current_generation", number),
             ]);
             let values = BTreeMap::from([("current_generation".into(), Null)]);
             rows.update(layers, values, &current).map_err(StoreError::Kit)?;
@@ -69,7 +69,7 @@ fn forget(rows: &dyn RowStore, store: &RegistryStore) -> Result<(), StoreError> 
         }
         RegistryStore::Generation { key, generation } => {
             let (number, predicate) = require_generation(rows, key, *generation)?;
-            delete("registry_generation_pins", generation_pins_match(key, number))?;
+            delete("registry_generation_pins", generation_pins_match(rows, key, number)?)?;
             delete("registry_own_generations", predicate)?;
         }
     }

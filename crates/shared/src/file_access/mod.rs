@@ -34,7 +34,13 @@ mod revision_read_link_tests;
 mod revision_symlink_metadata;
 #[cfg(test)]
 mod revision_symlink_metadata_tests;
+mod revision_ends_in_separator;
+#[cfg(test)]
+mod revision_ends_in_separator_tests;
 mod revision_file_source;
+mod revision_file_source_impl;
+mod revision_file_source_paths;
+mod revision_file_source_reads;
 #[cfg(test)]
 mod revision_file_source_tests;
 #[cfg(test)]

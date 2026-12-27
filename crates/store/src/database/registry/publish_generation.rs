@@ -32,7 +32,7 @@ pub(super) fn publish_generation(
         return Err(missing());
     }
     let pins = "registry_generation_pins";
-    let recorded = query_mapped(rows, pins, Some(&generation_pins_match(key, number)),
+    let recorded = query_mapped(rows, pins, Some(&generation_pins_match(rows, key, number)?),
         &ascending(pins, &["depth"]), None, |row| text(row, "identity"))?;
     let (state, outcome) = if recorded == chain {
         let values = BTreeMap::from([("current_generation".into(), Int(number))]);

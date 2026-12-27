@@ -46,8 +46,11 @@ impl Registry {
         let choice = current_after_rebuild(&candidates);
         self.transaction(|rows| {
             let layers = "registry_own_layers";
-            let recorded = query_mapped(rows, layers, Some(&layer_matches(layers, key)), &[], None,
-                |row| integer::<i64, _>(row, "next_generation"))?.pop().unwrap_or(1);
+            let (folder, recorded) = query_mapped(
+                rows, layers, Some(&layer_matches(rows, layers, key)?), &[], None,
+                |row| Ok((text(row, "folder")?, integer::<i64, _>(row, "next_generation")?)),
+            )?.pop().unwrap_or_else(|| (key.folder.clone(), 1));
+            let key = OwnLayerKey { folder, index_folder: key.index_folder.clone() };
             let current = choice.current.map(registry_number).transpose()?.map_or(Null, Int);
             let values = BTreeMap::from([
                 ("folder".into(), Text(key.folder.clone())),
@@ -58,11 +61,11 @@ impl Registry {
             ]);
             rows.upsert(layers, values, &["folder".into(), "index_folder".into()]).map_err(StoreError::Kit)?;
             let table = "registry_own_generations";
-            let existing: HashSet<_> = query_mapped(rows, table, Some(&layer_matches(table, key)),
+            let existing: HashSet<_> = query_mapped(rows, table, Some(&layer_matches(rows, table, &key)?),
                 &[], None, |row| integer::<u64, _>(row, "generation"))?.into_iter().collect();
             for (generation, pins) in finished {
                 if !existing.contains(&generation) {
-                    insert_generation(rows, key, registry_number(generation)?, generation, &pins, StoreState::Published)?;
+                    insert_generation(rows, &key, registry_number(generation)?, generation, &pins, StoreState::Published)?;
                 }
             }
             Ok(())

@@ -1,7 +1,9 @@
 mod add_graph_branch;
 mod as_str;
 mod branch_newest;
+mod discard_graph_rows;
 mod end_job;
+mod end_stale_jobs;
 mod generation_record;
 mod graph_identity;
 mod graph_record;
@@ -102,4 +104,6 @@ mod registry_metadata;
 mod storage_slot;
 mod finished;
 mod matches_generation;
+#[cfg(test)]
+mod matches_generation_tests;
 mod remove_own_layer;

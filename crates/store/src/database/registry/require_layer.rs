@@ -6,7 +6,7 @@ use crate::StoreError;
 
 pub(super) fn require_layer(rows: &dyn RowStore, key: &OwnLayerKey) -> Result<StoragePredicate, StoreError> {
     let table = "registry_own_layers";
-    let predicate = layer_matches(table, key);
+    let predicate = layer_matches(rows, table, key)?;
     if rows.count(table, Some(&predicate)).map_err(StoreError::Kit)? == 0 {
         return Err(StoreError::NotInRegistry {
             what: format!("own layer {}/{}", key.folder, key.index_folder),

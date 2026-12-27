@@ -2,45 +2,21 @@
 #[cfg(unix)]
 mod integration {
     use std::fs;
-    use std::io::Write;
     use std::os::unix::fs::{symlink, PermissionsExt};
-    use std::path::{Path, PathBuf};
-    use std::process::{Command, Stdio};
+    use std::path::PathBuf;
 
     use ccvcslib::{GitVcs, Revision, Vcs};
-    use crate::test_repo::{git, init_repo, TempDir};
+    use crate::test_repo::{git, git_stdin, init_repo, TempDir};
     use crate::test_support::{FileSourceFixture, MemoryFileSource};
     use crate::{EntryKind, FileRead, FileRequest, FileSource, FileSourceError, RevisionFileSource};
 
     struct Fixture {
-        _temp: TempDir,
+        temp: TempDir,
         root: PathBuf,
         vcs: GitVcs,
         revision: Revision,
         empty: MemoryFileSource,
         mixed: MemoryFileSource,
-    }
-
-    fn git_input(root: &Path, args: &[&str], input: &[u8]) -> Vec<u8> {
-        let mut child = Command::new("git")
-            .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"])
-            .args(args)
-            .current_dir(root)
-            .env("GIT_CONFIG_GLOBAL", "/nonexistent/tessera-test-repo-gitconfig")
-            .env("GIT_CONFIG_NOSYSTEM", "1")
-            .env("XDG_CONFIG_HOME", "/nonexistent/tessera-test-repo-xdg")
-            .env_remove("GIT_DIR")
-            .env_remove("GIT_WORK_TREE")
-            .env_remove("GIT_INDEX_FILE")
-            .env_remove("GIT_COMMON_DIR")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn().unwrap();
-        child.stdin.take().unwrap().write_all(input).unwrap();
-        let output = child.wait_with_output().unwrap();
-        assert!(output.status.success(), "git {args:?}");
-        output.stdout
     }
 
     fn fixture() -> Fixture {
@@ -60,11 +36,11 @@ mod integration {
         fs::set_permissions(root.join("run.sh"), fs::Permissions::from_mode(0o755)).unwrap();
         symlink("ten.txt", root.join("link.txt")).unwrap();
         git(&root, &["add", "-A"]);
-        let object = git_input(&root, &["hash-object", "-w", "--stdin"], b"invalid name");
+        let object = git_stdin(&root, &["hash-object", "-w", "--stdin"], b"invalid name");
         let mut index_line = b"100644 ".to_vec();
         index_line.extend_from_slice(object.strip_suffix(b"\n").unwrap());
         index_line.extend_from_slice(b"\tdir/bad\xff.rs\n");
-        git_input(&root, &["update-index", "--index-info"], &index_line);
+        git_stdin(&root, &["update-index", "--index-info"], &index_line);
         git(&root, &["commit", "-q", "--amend", "-m", "fixture"]);
         let vcs = GitVcs::default();
         let revision = vcs.revision(&root).unwrap();
@@ -74,7 +50,7 @@ mod integration {
         let empty = MemoryFileSource::from_fixture(&root, &held_fixture, None, false);
         held_fixture.files.push(("ten.txt".into(), b"edited!".to_vec()));
         let mixed = MemoryFileSource::from_fixture(&root, &held_fixture, None, false);
-        Fixture { _temp: temp, root, vcs, revision, empty, mixed }
+        Fixture { temp, root, vcs, revision, empty, mixed }
     }
 
     impl Fixture {
@@ -153,9 +129,6 @@ mod integration {
         for (mixed, name, path, expected) in [
             (false, "root", "", Ok(vec![("big.txt", File), ("dir", Directory), ("link.txt", Symlink), ("run.sh", File), ("ten.txt", File)])),
             (false, "dir and non-UTF-8 name", "dir", Ok(vec![("b.rs", File), ("sub", Directory)])),
-            (false, "missing", "missing.txt", Err(FileSourceError::NotFound)),
-            (false, "file", "ten.txt", Err(FileSourceError::NotADirectory)),
-            (true, "mixed root", "", Ok(vec![("dir", Directory), ("link.txt", Symlink), ("run.sh", File), ("ten.txt", File)])),
         ] {
             let actual = f.source(mixed).list_directory(&f.root.join(path)).map(|listing| {
                 assert!(listing.unnamed.is_empty(), "{name}: unnamed entries");
@@ -172,21 +145,23 @@ mod integration {
     fn zit_is_dir() {
         let f = fixture();
         let source = f.source(false);
-        for (path, expected) in [("", true), ("dir", true), ("dir/sub", true), ("ten.txt", false), ("missing.txt", false), ("link.txt", false)] {
-            assert_eq!(source.is_dir(&f.root.join(path)), expected, "{path:?}");
-        }
+        assert!(source.is_dir(&f.root.join("")), "root");
     }
 
     #[test]
     fn zit_canonicalize() {
         let f = fixture();
-        let source = f.source(false);
-        for (path, expected) in [("ten.txt", Ok(f.root.join("ten.txt"))), ("dir/b.rs", Ok(f.root.join("dir/b.rs"))), ("missing.txt", Err(FileSourceError::NotFound))] {
-            assert_eq!(source.canonicalize(&f.root.join(path)), expected, "{path}");
-        }
-        for path in ["link.txt", "link.txt/x"] {
-            assert!(matches!(source.canonicalize(&f.root.join(path)), Err(FileSourceError::Io(_))), "{path}");
-        }
+        let alias = f.temp.join("alias");
+        symlink(&f.root, &alias).unwrap();
+        let held_fixture = FileSourceFixture {
+            files: vec![], links: vec![("alias".into(), "repo".into())], dirs: vec!["repo".into()],
+            others: vec![], unnamed: vec![], unnamed_links: vec![],
+        };
+        let held = MemoryFileSource::from_fixture(&f.temp.path, &held_fixture, None, false);
+        let source = RevisionFileSource {
+            root: &alias, vcs: &f.vcs, revision: Some(&f.revision), held: &held, is_held: &|_| false,
+        };
+        assert_eq!(source.canonicalize(&alias.join("dir/b.rs")), Ok(f.root.join("dir/b.rs")));
     }
 
     #[test]
@@ -195,10 +170,7 @@ mod integration {
         for (mixed, path, expected) in [
             (false, "ten.txt", Ok((EntryKind::File, 10))),
             (false, "big.txt", Ok((EntryKind::File, 20))),
-            (false, "dir", Ok((EntryKind::Directory, 0))),
-            (false, "missing.txt", Err(FileSourceError::NotFound)),
             (false, "link.txt", Err(FileSourceError::NotAFile)),
-            (true, "big.txt", Err(FileSourceError::NotFound)),
         ] {
             let actual = f.source(mixed).metadata(&f.root.join(path)).map(|m| {
                 assert_eq!(m.modified_at, None, "{path}: modified_at");

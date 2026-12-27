@@ -241,6 +241,34 @@ fn adopt_own_layer() {
     }
 }
 
+#[cfg(windows)]
+#[test]
+fn adopt_own_layer_matches_the_win32_namespace_spelling() {
+    for stored_prefixed in [true, false] {
+        let dir = TempDir::new("adopt-own-namespace");
+        let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+        let folder = dir.join("folder");
+        std::fs::create_dir_all(&folder).unwrap();
+        let canonical = std::fs::canonicalize(&folder).unwrap();
+        let text = canonical.to_str().unwrap();
+        let standard = text.strip_prefix(r"\\?\").unwrap_or(text);
+        let prefixed = format!(r"\\?\{standard}");
+        let (stored, adopted) = if stored_prefixed {
+            (prefixed.as_str(), standard)
+        } else {
+            (standard, prefixed.as_str())
+        };
+        let stored_key = OwnLayerKey { folder: stored.into(), index_folder: ".ccting".into() };
+        let adopted_key = OwnLayerKey { folder: adopted.into(), index_folder: ".ccting".into() };
+        assert_eq!(registry.prepare_own_generation(&stored_key, &[]).unwrap(), 1);
+        create_generation(&dir, &stored_key, 1, true, &[]);
+        assert_eq!(registry.adopt_own_layer(&adopted_key, 200).unwrap(), Some(1), "stored prefixed: {stored_prefixed}");
+        let read = registry.read().unwrap();
+        assert_eq!(read.own_layers.len(), 1, "stored prefixed: {stored_prefixed}");
+        assert_eq!(read.own_layers[0].key.folder, stored, "stored prefixed: {stored_prefixed}");
+    }
+}
+
 fn create_generation(dir: &TempDir, key: &OwnLayerKey, number: u64, finished: bool, pins: &[(&str, &str)]) {
     let index = std::path::Path::new(&key.folder).join(&key.index_folder);
     std::fs::create_dir_all(&index).unwrap();

@@ -14,7 +14,7 @@ pub(super) fn require_generation(
     let number = i64::try_from(generation).map_err(|_| missing())?;
     let table = "registry_own_generations";
     let predicate = StoragePredicate::And(vec![
-        layer_matches(table, key), id_eq(table, "generation", number),
+        layer_matches(rows, table, key)?, id_eq(table, "generation", number),
     ]);
     if rows.count(table, Some(&predicate)).map_err(StoreError::Kit)? == 0 {
         return Err(missing());

@@ -5,7 +5,7 @@ use ccvcslib::{Revision, RevisionEntryKind::{File, Link}};
 use crate::test_support::{
     file_source_commit_link_contract, ContractSubject, FileSourceFixture, MemoryFileSource, TreeVcs,
 };
-use crate::{EntryKind, FileRequest, FileSource, FileSourceError::{NotALink, NotFound}, RevisionFileSource};
+use crate::{EntryKind, FileRequest, FileSource, FileSourceError::{NotADirectory, NotALink, NotFound}, RevisionFileSource};
 
 struct Fixture {
     vcs: TreeVcs,
@@ -69,7 +69,9 @@ fn reads_relative_paths_at_revision_with_size_limit() {
 #[test]
 fn is_dir() {
     let f = Fixture::new();
-    for (path, expected) in [("/repo/local", true), ("/repo/dir", true), ("/other", false)] {
+    for (path, expected) in [
+        ("/repo/local", true), ("/repo/dir", true), ("/other", false), ("/repo/dir/run", false), ("/repo/missing", false),
+    ] {
         assert_eq!(f.source().is_dir(Path::new(path)), expected, "{path}");
     }
 }
@@ -89,6 +91,9 @@ fn metadata() {
         ("tree_entry", "dir/run".into()), ("stored_file_size", "dir/run".into()),
         ("tree_entry", "dir".into()),
     ]);
+    for path in ["/repo/missing", "/repo/deleted"] {
+        assert_eq!(f.source().metadata(Path::new(path)).map(|m| m.kind), Err(NotFound), "{path}");
+    }
 }
 
 #[test]
@@ -119,6 +124,9 @@ fn list_directory() {
     ] {
         let listing = f.source().list_directory(Path::new(path)).unwrap();
         assert_eq!(listing.entries.iter().map(|e| &e.name).collect::<Vec<_>>(), expected, "{path}");
+    }
+    for (path, expected) in [("/repo/missing", NotFound), ("/repo/dir/run", NotADirectory)] {
+        assert_eq!(f.source().list_directory(Path::new(path)).map(|l| l.entries.len()), Err(expected), "{path}");
     }
 }
 
@@ -181,6 +189,22 @@ fn paths_outside_the_root_read_from_held() {
     assert_eq!(source.symlink_metadata(Path::new("/repo/alias")).map(|m| m.kind), Ok(EntryKind::Symlink), "symlink_metadata");
     assert_eq!(source.read_link(Path::new("/repo/alias")), Ok("edited".into()), "read_link");
     assert!(f.vcs.calls.lock().unwrap().is_empty(), "no revision lookup outside the root");
+}
+
+#[test]
+fn alias_form_paths_read_from_held() {
+    let f = Fixture::new();
+    let fixture = FileSourceFixture {
+        files: vec![("repo/edited".into(), b"new".to_vec())],
+        links: vec![("alias-root".into(), "/repo".into())],
+        dirs: vec![], others: vec![], unnamed: vec![], unnamed_links: vec![],
+    };
+    let held = MemoryFileSource::from_fixture(Path::new("/"), &fixture, None, false);
+    let source = RevisionFileSource { held: &held, ..f.source() };
+    let path = Path::new("/alias-root/edited");
+    assert_eq!(source.read_file(path, 4).map(|r| r.bytes), Ok(Some(b"new".to_vec())));
+    assert_eq!(source.canonicalize(path), Ok("/repo/edited".into()));
+    assert!(f.vcs.calls.lock().unwrap().is_empty());
 }
 
 #[test]
