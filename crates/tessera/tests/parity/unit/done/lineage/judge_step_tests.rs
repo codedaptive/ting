@@ -23,11 +23,16 @@ fn zut_judge_step() {
     let indexed = "{\"indexPath\":\"a\",\"indexState\":[{\"folder\":\"/deep\",\
         \"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
     let reference = "{\"indexPath\":\"b\"}\n--- exit 0 ---\n";
-    for (case, key, watch, ting, expected, rule, line, outcome, owner) in [
+    let single = ("/deep", "/plain", 1);
+    let pending = r#""pendingChanges":{"added":0,"modified":1,"removed":0}"#;
+    let clear = r#""pendingChanges":{"added":0,"modified":0,"removed":0}"#;
+    for (case, key, watch, at_once_status, (ting_root, expected_root, levels), ting, expected, rule, line, outcome, owner) in [
         (
             "status ignores the index path",
             "run/level-1/head-fresh/status",
             "vcs",
+            "",
+            single,
             indexed,
             reference,
             11,
@@ -39,6 +44,8 @@ fn zut_judge_step() {
             "query compares the index path",
             fresh,
             "vcs",
+            "",
+            single,
             indexed,
             reference,
             11,
@@ -50,6 +57,8 @@ fn zut_judge_step() {
             "only root, state and stamp differ",
             fresh,
             "vcs",
+            "",
+            single,
             "{\"path\":\"/deep/a.rs\",\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}],\
                 \"updatedAt\":1796678308895}\n--- exit 0 ---\n",
             "{\"path\":\"/plain/a.rs\",\"indexState\":[{\"folder\":\"/plain\",\"revision\":\"abc\",\"writes\":3}],\
@@ -63,6 +72,8 @@ fn zut_judge_step() {
             "only saved output size differs",
             fresh,
             "vcs",
+            "",
+            single,
             "{\"saved\":{\"output_chars\":900},\"results\":[{\"name\":\"a\",\"score\":0.3001}],\
                 \"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n",
             "{\"saved\":{\"output_chars\":700},\"results\":[{\"name\":\"a\",\"score\":0.3001}]}\n--- exit 0 ---\n",
@@ -75,6 +86,8 @@ fn zut_judge_step() {
             "nested score differs",
             fresh,
             "vcs",
+            "",
+            single,
             "{\"results\":[{\"score\":0.3001}],\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n",
             "{\"results\":[{\"score\":0.3002}]}\n--- exit 0 ---\n",
             11,
@@ -86,6 +99,8 @@ fn zut_judge_step() {
             "hits in another order",
             fresh,
             "vcs",
+            "",
+            single,
             "{\"results\":[{\"node\":{\"name\":\"A\"},\"score\":5},{\"node\":{\"name\":\"B\"},\"score\":4}],\
                 \"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n",
             "{\"results\":[{\"node\":{\"name\":\"B\"},\"score\":4},{\"node\":{\"name\":\"A\"},\"score\":5}]}\n--- exit 0 ---\n",
@@ -98,6 +113,8 @@ fn zut_judge_step() {
             "first different line",
             fresh,
             "vcs",
+            "",
+            single,
             "same\n/deep/a.rs\nleft\nIndex: abc write 1\n--- exit 0 ---\n",
             "same\n/plain/b.rs\nright\n--- exit 0 ---\n",
             11,
@@ -105,14 +122,16 @@ fn zut_judge_step() {
             Fail("line 2: ting <root>/a.rs / expected <root>/b.rs".into()),
             sync,
         ),
-        ("missing deep", fresh, "vcs", "", ok, 11, None, Fail("no ting answer".into()), sync),
-        ("missing plain", fresh, "vcs", ok_ting, "", 11, None, Fail("no expected answer".into()), sync),
-        ("queued", fresh, "vcs", "--- exit 75 ---\n", ok, 11, None, Fail("ting exit 75".into()), sync),
-        ("plain failed", fresh, "vcs", ok_ting, "--- exit 1 ---\n", 11, None, Fail("expected exit 1".into()), sync),
+        ("missing deep", fresh, "vcs", "", single, "", ok, 11, None, Fail("no ting answer".into()), sync),
+        ("missing plain", fresh, "vcs", "", single, ok_ting, "", 11, None, Fail("no expected answer".into()), sync),
+        ("queued", fresh, "vcs", "", single, "--- exit 75 ---\n", ok, 11, None, Fail("ting exit 75".into()), sync),
+        ("plain failed", fresh, "vcs", "", single, ok_ting, "--- exit 1 ---\n", 11, None, Fail("expected exit 1".into()), sync),
         (
             "two Index lines for one level",
             fresh,
             "vcs",
+            "",
+            single,
             "same\nIndex: abc write 1\nIndex: abc write 2\n--- exit 0 ---\n",
             "same\n--- exit 0 ---\n",
             53,
@@ -120,14 +139,16 @@ fn zut_judge_step() {
             Fail("2 Index lines, want 1".into()),
             sync,
         ),
-        ("at once, edited state", at_once, "vcs", new_ting, new, 11, None, Pass, sync),
-        ("at once, old answer lists the edit stale", at_once, "vcs", stale_ting, new, 11, None, Pass, late),
-        ("at once, old answer not listed stale", at_once, "vcs", old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
-        ("fresh, old answer lists the edit stale", fresh, "vcs", stale_ting, new, 11, Some(2), Fail(stale_line.into()), sync),
+        ("at once, edited state", at_once, "vcs", "", single, new_ting, new, 11, None, Pass, sync),
+        ("at once, old answer lists the edit stale", at_once, "vcs", "", single, stale_ting, new, 11, None, Pass, late),
+        ("at once, old answer not listed stale", at_once, "vcs", "", single, old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
+        ("fresh, old answer lists the edit stale", fresh, "vcs", "", single, stale_ting, new, 11, Some(2), Fail(stale_line.into()), sync),
         (
             "at once under the filesystem watch",
             at_once,
             "filesystem",
+            "",
+            single,
             old_ting,
             new,
             11,
@@ -135,12 +156,59 @@ fn zut_judge_step() {
             NotRun("at-once probe not run under the filesystem watch".into()),
             sync,
         ),
+        ("at once, old answer, level status pending", at_once, "vcs", pending, single, old_ting, new, 11, None, Pass, late),
+        ("at once, old answer, level status fresh", at_once, "vcs", clear, single, old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
+        ("at once, equal answer, level status fresh", at_once, "vcs", clear, single, new_ting, new, 11, None, Pass, sync),
+        ("fresh, old answer, level status pending", fresh, "vcs", pending, single, old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
+        (
+            "edited status with layerBuild",
+            "plain/edit/edited-fresh/status",
+            "vcs",
+            "",
+            (
+                "/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/p/run/levels/3-request",
+                "/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/p/run/expected",
+                4,
+            ),
+            r#"{"initialized":true,"version":"1.1.4","projectPath":"/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/p/run/levels/3-request","indexPath":"/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/p/run/levels/3-request/.ccting","lastIndexed":"2026-12-27T10:36:16.023Z","fileCount":2857,"nodeCount":71912,"edgeCount":276326,"dbSizeBytes":339968,"walSizeBytes":247232,"backend":"PersistenceKit (SQLite) — full WAL + search sidecar","journalMode":"wal","nodesByKind":{"class":936,"constant":2484,"enum":1340,"enum_member":4258,"field":7833,"file":2844,"function":11273,"import":11727,"interface":91,"method":22414,"property":969,"struct":4038,"trait":46,"type_alias":182,"variable":1477},"languages":["c","cpp","javascript","python","ruby","rust","swift","xml","yaml"],"filesByLanguage":{"c":2,"cpp":1,"javascript":6,"python":27,"ruby":1,"rust":869,"swift":1938,"xml":1,"yaml":12},"parsedFilesByLanguage":{"c":1,"cpp":1,"javascript":6,"python":27,"ruby":1,"rust":862,"swift":1936},"unparsedLanguages":[],"pendingChanges":{"added":0,"modified":0,"removed":0},"worktreeMismatch":null,"rebuildInProgress":false,"index":{"builtWithVersion":"1.1.4","builtWithExtractionVersion":28,"currentExtractionVersion":28,"reindexRecommended":false,"frameworksChangedSinceIndex":null,"state":"complete","pendingRefs":0,"filesNeedingReindex":0,"filesWithParseErrors":0},"indexState":[{"folder":"/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/p/run/levels/3-request","revision":"0f0ceb63bf3214f910b60d4ef07b86b32aaee413","writes":2,"generation":1},{"folder":"lineage-sub-zone","revision":"72476dba78a54288d1f8bfe5fd9c7954cc0c6bde","writes":1,"graph":"fa4b4610f999a52b271665b9406cd228855bba1f179d4f063a681f782b615a2b"},{"folder":"lineage-zone","revision":"b9a04698e7c3c4d51b8ee01812264d8830c9cfeb","writes":1,"graph":"02714b72097c5f21cb3aa84eae3387749bceb8227426b35b9ab815607f5fae41"},{"folder":"lineage-develop","revision":"929fb0b20d941f6b26761d4e46f985c62f1ede46","writes":1,"graph":"754f69dd85f1b6ba3026019a0b473b6892423eecbc44a1d281bf78c035c28254"}],"layerBuild":{"state":"built"}}
+--- exit 0 ---
+"#,
+            r#"{"initialized":true,"version":"1.1.4","projectPath":"/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/p/run/expected","indexPath":"/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/p/run/expected/.ccting","lastIndexed":"2026-12-27T10:36:01.919Z","fileCount":2857,"nodeCount":71912,"edgeCount":276326,"dbSizeBytes":568217600,"walSizeBytes":679832,"backend":"PersistenceKit (SQLite) — full WAL + search sidecar","journalMode":"wal","nodesByKind":{"class":936,"constant":2484,"enum":1340,"enum_member":4258,"field":7833,"file":2844,"function":11273,"import":11727,"interface":91,"method":22414,"property":969,"struct":4038,"trait":46,"type_alias":182,"variable":1477},"languages":["c","cpp","javascript","python","ruby","rust","swift","xml","yaml"],"filesByLanguage":{"c":2,"cpp":1,"javascript":6,"python":27,"ruby":1,"rust":869,"swift":1938,"xml":1,"yaml":12},"parsedFilesByLanguage":{"c":1,"cpp":1,"javascript":6,"python":27,"ruby":1,"rust":862,"swift":1936},"unparsedLanguages":[],"pendingChanges":{"added":0,"modified":0,"removed":0},"worktreeMismatch":null,"rebuildInProgress":false,"index":{"builtWithVersion":"1.1.4","builtWithExtractionVersion":28,"currentExtractionVersion":28,"reindexRecommended":false,"frameworksChangedSinceIndex":null,"state":"complete","pendingRefs":0,"filesNeedingReindex":0,"filesWithParseErrors":0},"indexState":[{"folder":"/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/p/run/expected","revision":"0f0ceb63bf3214f910b60d4ef07b86b32aaee413","writes":2}]}
+--- exit 0 ---
+"#,
+            11,
+            None,
+            Pass,
+            sync,
+        ),
+        (
+            "level status with expected notReadInTime",
+            "given/level-2/head-fresh/status",
+            "vcs",
+            "",
+            (
+                "/Users/bob/devlop/team-ting/creator/wuji-parity-1226/L2",
+                "/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/g/run/views/level-2",
+                2,
+            ),
+            r#"{"initialized":true,"version":"1.1.4","projectPath":"/Users/bob/devlop/team-ting/creator/wuji-parity-1226/L2","indexPath":"/Users/bob/devlop/team-ting/creator/wuji-parity-1226/L2/.ccting","lastIndexed":"2026-12-27T10:59:42.393Z","fileCount":2855,"nodeCount":71907,"edgeCount":276320,"dbSizeBytes":339968,"walSizeBytes":0,"backend":"PersistenceKit (SQLite) — full WAL + search sidecar","journalMode":"wal","nodesByKind":{"class":936,"constant":2484,"enum":1340,"enum_member":4258,"field":7833,"file":2842,"function":11270,"import":11727,"interface":91,"method":22414,"property":969,"struct":4038,"trait":46,"type_alias":182,"variable":1477},"languages":["c","cpp","javascript","python","ruby","rust","swift","xml","yaml"],"filesByLanguage":{"c":2,"cpp":1,"javascript":6,"python":27,"ruby":1,"rust":869,"swift":1936,"xml":1,"yaml":12},"parsedFilesByLanguage":{"c":1,"cpp":1,"javascript":6,"python":27,"ruby":1,"rust":862,"swift":1934},"unparsedLanguages":[],"pendingChanges":{"added":0,"modified":0,"removed":0},"worktreeMismatch":null,"rebuildInProgress":false,"index":{"builtWithVersion":"1.1.4","builtWithExtractionVersion":28,"currentExtractionVersion":28,"reindexRecommended":true,"frameworksChangedSinceIndex":{"added":[],"removed":["swiftui","uikit"]},"state":"complete","pendingRefs":0,"filesNeedingReindex":0,"filesWithParseErrors":0},"indexState":[{"folder":"/Users/bob/devlop/team-ting/creator/wuji-parity-1226/L2","revision":"36f4cbe11c2b68ba5ca782886419735fc2034ede","writes":1,"generation":1},{"folder":"zone/z","revision":"4cb153095ab441c825093cc7a0e286a9d685e49a","writes":1,"graph":"e506110dd3903eb72740343b8f6d219addd19c60d902604f0075d116f3f39503"}],"layerBuild":{"state":"built"}}
+--- exit 0 ---
+"#,
+            r#"{"initialized":true,"version":"1.1.4","projectPath":"/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/g/run/views/level-2","indexPath":"/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/g/run/views/level-2/.ccting","lastIndexed":"2026-12-27T11:06:31.540Z","fileCount":2855,"nodeCount":71907,"edgeCount":276320,"dbSizeBytes":568344576,"walSizeBytes":0,"backend":"PersistenceKit (SQLite) — full WAL + search sidecar","journalMode":"wal","nodesByKind":{"class":936,"constant":2484,"enum":1340,"enum_member":4258,"field":7833,"file":2842,"function":11270,"import":11727,"interface":91,"method":22414,"property":969,"struct":4038,"trait":46,"type_alias":182,"variable":1477},"languages":["c","cpp","javascript","python","ruby","rust","swift","xml","yaml"],"filesByLanguage":{"c":2,"cpp":1,"javascript":6,"python":27,"ruby":1,"rust":869,"swift":1936,"xml":1,"yaml":12},"parsedFilesByLanguage":{"c":1,"cpp":1,"javascript":6,"python":27,"ruby":1,"rust":862,"swift":1934},"unparsedLanguages":[],"pendingChanges":{"added":0,"modified":0,"removed":0},"worktreeMismatch":null,"rebuildInProgress":false,"index":{"builtWithVersion":"1.1.4","builtWithExtractionVersion":28,"currentExtractionVersion":28,"state":"complete","pendingRefs":0},"notReadInTime":["reindexRecommended","frameworksChangedSinceIndex","filesNeedingReindex","filesWithParseErrors"],"indexState":[{"folder":"/Users/bob/devlop/team-ting/wo/parity/parity-moved-branch-runs/g/run/views/level-2","revision":"36f4cbe11c2b68ba5ca782886419735fc2034ede","writes":1}]}
+--- exit 0 ---
+"#,
+            11,
+            None,
+            Pass,
+            sync,
+        ),
     ] {
         let facts = StepFacts {
-            ting_root: "/deep",
-            expected_root: "/plain",
+            ting_root,
+            expected_root,
             watch,
-            levels: 1,
+            levels,
+            at_once_status,
             edited_file: "parity-lineage/Level0.swift",
         };
         let got = judge_step(key, ting, expected, &facts);

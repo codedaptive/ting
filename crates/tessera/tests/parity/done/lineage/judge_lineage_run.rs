@@ -66,13 +66,17 @@ fn judge_level_step(
     if let Some(key) = [&ting_root, &expected_root].into_iter().find(|key| run.fact(key).is_empty()) {
         return failed(answer.clone(), format!("missing {key}"), LEVEL_OWNER);
     }
-    let edited = step_stage(answer).map(|(stage, _)| format!("edited {stage}"));
+    let stage = step_stage(answer);
+    let stage_fact = |name: &str| {
+        stage.as_ref().map_or("", |(stage, _)| run.fact(&format!("{name} {stage}")))
+    };
     let facts = StepFacts {
         ting_root: run.fact(&ting_root),
         expected_root: run.fact(&expected_root),
         watch: run.fact("watch"),
         levels: level.unwrap_or(levels),
-        edited_file: edited.as_deref().map_or("", |key| run.fact(key)),
+        edited_file: stage_fact("edited"),
+        at_once_status: stage_fact("at-once"),
     };
     judge_step(answer, ting, expected, &facts)
 }

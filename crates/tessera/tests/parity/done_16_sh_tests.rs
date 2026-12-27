@@ -1633,7 +1633,10 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
         }),
         "{text}"
     );
-    assert!(!facts.contains_key("parent_moves_wait"), "{text}");
+    assert!(
+        facts.get("parent_moves_wait").is_some_and(|value| value.starts_with("waited ")),
+        "{text}"
+    );
     for file in [
         "pins-before.txt",
         "pins-after.txt",

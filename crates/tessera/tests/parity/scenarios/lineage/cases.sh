@@ -2,6 +2,8 @@ ask() {
   stage="$1/$2"
   fact "$facts" "edited $stage" "$5"
   tool sync "$expected" >/dev/null || broke 'expected sync'
+  capture "$out/$stage/at-once-status.txt" tool cli "$deep" status -j || :
+  fact "$facts" "at-once $stage" "$(tr -d ' \n' <"$out/$stage/at-once-status.txt" | grep -o '"pendingChanges":{[^}]*}' || :)"
   queries "$deep" "$expected" "$3" "$4" "$5"
   stage=$stage-fresh
   tool call "$deep" status "{\"projectPath\":\"$deep\",\"fresh\":true}" >/dev/null || broke 'fresh status'
@@ -122,8 +124,12 @@ parent_moves() {
     broke 'status before is not JSON, answer in parent-moves/pins-before.txt'
   fact "$facts" parent_moves_recorded "$moved_recorded"
   moved_bound=${PARITY_LINEAGE_MOVE_S:-120}
-  wait_until "$moved_bound" job_since end prepare-graph "$moved_root" "$moved_mark" || [ "$moved_recorded" = no ] ||
+  moved_start=$(date +%s)
+  if wait_until "$moved_bound" job_since end prepare-graph "$moved_root" "$moved_mark"; then
+    fact "$facts" parent_moves_wait "waited $(( $(date +%s) - moved_start )) seconds"
+  elif [ "$moved_recorded" != no ]; then
     fact "$facts" parent_moves_wait "not run in time: no prepare-graph job end for $moved_root within $moved_bound seconds"
+  fi
   capture "$moved_dir/answer-first.txt" tool cli "$1" query parityLineageParentMoved -j
   capture "$moved_dir/pins-after.txt" tool cli "$1" status -j || broke 'status after'
   capture "$moved_dir/answer.txt" tool cli "$1" query parityLineageParentMoved -j

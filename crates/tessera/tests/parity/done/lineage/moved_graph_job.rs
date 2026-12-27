@@ -16,7 +16,9 @@ pub fn moved_graph_job(log: &str, root: &str, wait: &str) -> (RuleOutcome, RuleO
         )),
     };
     let ended_ok = match status.as_deref() {
-        _ if !wait.is_empty() => Fail(format!("not within the bound: {wait}")),
+        _ if !wait.is_empty() && !wait.starts_with("waited ") => {
+            Fail(format!("not within the bound: {wait}"))
+        }
         _ if starts == 0 => Fail(format!("no prepare-graph job start on {root} to end")),
         None => Fail(format!("no prepare-graph job end on {root} after its start")),
         Some("ok") => Pass,

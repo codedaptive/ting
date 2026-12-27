@@ -5,4 +5,5 @@ pub struct StepFacts<'a> {
     pub watch: &'a str,
     pub levels: usize,
     pub edited_file: &'a str,
+    pub at_once_status: &'a str,
 }

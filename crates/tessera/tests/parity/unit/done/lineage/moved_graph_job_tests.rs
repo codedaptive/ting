@@ -18,6 +18,7 @@ fn moved_graph_job_rows() {
         ("no end", start.into(), "/r/.git", "", (Pass, Fail("no prepare-graph job end on /r/.git after its start".into()))),
         ("end before start", format!("{end}{start}"), "/r/.git", "", (Pass, Fail("no prepare-graph job end on /r/.git after its start".into()))),
         ("wait set", format!("{start}{end}"), "/r/.git", "not run in time", (Pass, Fail("not within the bound: not run in time".into()))),
+        ("waited on success", format!("{start}{end}"), "/r/.git", "waited 3 seconds", (Pass, Pass)),
     ] {
         let got = moved_graph_job(&log, root, wait);
         if got != want {

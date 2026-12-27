@@ -2,24 +2,47 @@ use serde_json::Value;
 
 const STATUS_KEYS: [&str; 4] = ["indexPath", "lastIndexed", "dbSizeBytes", "walSizeBytes"];
 
-pub fn strip_index_state(answer: &str, is_status: bool) -> String {
-    let lines: Vec<&str> = answer.split_inclusive('\n').collect();
+pub fn strip_index_state(answer: &str, other: &str, is_status: bool) -> String {
+    let (stdout, trailer) = split_answer(answer);
+    let stdout = match serde_json::from_str::<Value>(&stdout.concat()) {
+        Ok(Value::Object(mut object)) => {
+            let peer = serde_json::from_str::<Value>(&split_answer(other).0.concat()).unwrap_or_default();
+            let unread: std::collections::BTreeSet<String> = [object.get("notReadInTime"), peer.get("notReadInTime")]
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_array)
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect();
+            let marked = !unread.is_empty();
+            object.retain(|key, _| {
+                key != "indexState"
+                    && key != "layerBuild"
+                    && !(is_status && STATUS_KEYS.contains(&key.as_str()))
+                    && !(marked && (key == "notReadInTime" || unread.contains(key)))
+            });
+            if marked {
+                if let Some(Value::Object(index)) = object.get_mut("index") {
+                    index.retain(|key, _| !unread.contains(key));
+                }
+            }
+            format!("{:#}\n", Value::Object(object))
+        }
+        _ => without_footer(&stdout),
+    };
+    stdout + &without_footer(&trailer)
+}
+
+fn split_answer(answer: &str) -> (Vec<&str>, Vec<&str>) {
+    let mut lines: Vec<&str> = answer.split_inclusive('\n').collect();
     let trailer = lines
         .iter()
         .position(|line| line.trim_end_matches('\n') == "--- stderr ---")
         .or_else(|| lines.iter().rposition(|line| is_exit(line)))
         .unwrap_or(lines.len());
-    let stdout = lines[..trailer].concat();
-    let stdout = match serde_json::from_str::<Value>(&stdout) {
-        Ok(Value::Object(mut object)) => {
-            object.retain(|key, _| {
-                key != "indexState" && !(is_status && STATUS_KEYS.contains(&key.as_str()))
-            });
-            format!("{:#}\n", Value::Object(object))
-        }
-        _ => without_footer(&lines[..trailer]),
-    };
-    stdout + &without_footer(&lines[trailer..])
+    let trailer = lines.split_off(trailer);
+    (lines, trailer)
 }
 
 fn without_footer(lines: &[&str]) -> String {

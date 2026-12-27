@@ -26,10 +26,40 @@ fn zut_strip_index_state() {
         ("file count", true, "{\"fileCount\":4}", "{\"fileCount\":5}", false),
         ("nested index path", true, "{\"index\":{\"indexPath\":\"/a\"},\"indexPath\":\"/x\"}", "{\"index\":{\"indexPath\":\"/b\"},\"indexPath\":\"/x\"}", false),
         ("non-status size", false, r#"{"dbSizeBytes":1}"#, r#"{"dbSizeBytes":2}"#, false),
+        ("layer build", true, r#"{"layerBuild":{"state":"built"}}"#, "{}", true),
+        ("key order kept", true, r#"{"layerBuild":{},"a":1,"b":2}"#, r#"{"a":1,"b":2,"indexState":[]}"#, true),
+        (
+            "not read in time, index key",
+            true,
+            r#"{"index":{"reindexRecommended":true,"state":"complete"}}"#,
+            r#"{"index":{"state":"complete"},"notReadInTime":["reindexRecommended"]}"#,
+            true,
+        ),
+        (
+            "not read in time, top-level key",
+            true,
+            r#"{"pendingChanges":{"added":1,"modified":0,"removed":0}}"#,
+            r#"{"notReadInTime":["pendingChanges"]}"#,
+            true,
+        ),
+        (
+            "reindex recommended without a marker",
+            true,
+            r#"{"index":{"reindexRecommended":true}}"#,
+            r#"{"index":{"reindexRecommended":false}}"#,
+            false,
+        ),
+        (
+            "unlisted key still compared",
+            true,
+            r#"{"index":{"reindexRecommended":true,"pendingRefs":1}}"#,
+            r#"{"index":{"pendingRefs":2},"notReadInTime":["reindexRecommended"]}"#,
+            false,
+        ),
     ] {
         if std::panic::catch_unwind(|| {
-            let stripped = strip_index_state(left, is_status);
-            assert_eq!(stripped == strip_index_state(right, is_status), equal, "{case}");
+            let stripped = strip_index_state(left, right, is_status);
+            assert_eq!(stripped == strip_index_state(right, left, is_status), equal, "{case}");
             if case == "JSON layers" { assert!(!stripped.contains("indexState")); }
             if case == "nested key" { assert!(stripped.contains("indexState")); }
             if case == "stderr and exit" { assert!(stripped.ends_with("--- stderr ---\nResults truncated at 10; pass --limit to widen.\n--- exit 0 ---\n")); }

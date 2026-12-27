@@ -213,6 +213,11 @@ fn parent_moves_records_registry_and_waits_for_new_canonical_job() {
                         wait.is_some_and(|value| value.contains("not run in time")),
                         "{name}: {facts}"
                     );
+                } else if recorded == "yes" {
+                    assert!(
+                        wait.is_some_and(|value| value.starts_with("waited ") && value.ends_with(" seconds")),
+                        "{name}: {facts}"
+                    );
                 } else {
                     assert_eq!(wait, None, "{name}: {facts}");
                 }
@@ -223,6 +228,95 @@ fn parent_moves_records_registry_and_waits_for_new_canonical_job() {
                         "{name}"
                     );
                 }
+            });
+            (name, handle)
+        });
+        handles
+            .into_iter()
+            .filter_map(|(name, handle)| handle.join().is_err().then_some(name))
+            .collect::<Vec<_>>()
+    });
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
+fn ask_records_the_level_status_at_the_at_once_ask() {
+    const ASK_SCRIPT: &str = r#"
+set -e
+. "$PARITY_DIR/bin/lib.sh" || exit 9
+for source in "$PARITY_DIR"/scenarios/lineage/*.sh; do
+  [ "${source##*/}" = run-shape.sh ] || . "$source"
+done
+deep="$ROOT/deep"; expected="$ROOT/expected"; out="$ROOT/out"; facts="$ROOT/facts"
+: >"$facts"
+: >"$ROOT/calls"
+broke() { echo "broke: $*" >&2; exit 1; }
+probe() { target=$1; shift; capture "$target" tool "$@"; }
+tool() {
+  printf '%s\n' "$*" >>"$ROOT/calls"
+  case "$1:$3" in
+    cli:status) printf '%s\n' "$STATUS" ;;
+    cli:*) printf '%s\n' '{}' ;;
+    sync:*|call:*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+ask edit edited parityLineageEdit parityLineage1 parity-lineage/Level0.swift
+"#;
+    let rows = [
+        (
+            "pending, pretty-printed",
+            "{\n  \"pendingChanges\": {\n    \"added\": 0,\n    \"modified\": 1,\n    \"removed\": 0\n  }\n}",
+            r#""pendingChanges":{"added":0,"modified":1,"removed":0}"#,
+        ),
+        (
+            "fresh, compact",
+            r#"{"pendingChanges":{"added":0,"modified":0,"removed":0}}"#,
+            r#""pendingChanges":{"added":0,"modified":0,"removed":0}"#,
+        ),
+    ];
+    let failed = std::thread::scope(|scope| {
+        let handles = rows.map(|(name, status, expected)| {
+            let handle = scope.spawn(move || {
+                let dir = TestDir::new("ask-at-once");
+                let output = Command::new("sh")
+                    .args(["-c", ASK_SCRIPT])
+                    .env_clear()
+                    .env("PATH", std::env::var("PATH").unwrap_or_default())
+                    .env("HOME", &dir.path)
+                    .env("ROOT", &dir.path)
+                    .env("STATUS", status)
+                    .env(
+                        "PARITY_DIR",
+                        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity"),
+                    )
+                    .output()
+                    .unwrap();
+                assert!(
+                    output.status.success(),
+                    "{name}: {}",
+                    String::from_utf8_lossy(&output.stderr)
+                );
+                let facts = dir.read("facts");
+                assert_eq!(
+                    facts.lines().find_map(|line| line.strip_prefix("at-once edit/edited\t")),
+                    Some(expected),
+                    "{name}: {facts}"
+                );
+                assert!(
+                    !facts.lines().any(|line| line.starts_with("at-once edit/edited-fresh\t")),
+                    "{name}: {facts}"
+                );
+                assert!(dir.path.join("out/edit/edited/at-once-status.txt").is_file(), "{name}");
+                let calls = dir.read("calls");
+                let status_call = format!("cli {} status -j", dir.path.join("deep").display());
+                let query_call = format!("cli {} query ", dir.path.join("deep").display());
+                let status_pos = calls.lines().position(|line| line == status_call);
+                let query_pos = calls.lines().position(|line| line.starts_with(&query_call));
+                assert!(
+                    matches!((status_pos, query_pos), (Some(status), Some(query)) if status < query),
+                    "{name}: {calls}"
+                );
             });
             (name, handle)
         });

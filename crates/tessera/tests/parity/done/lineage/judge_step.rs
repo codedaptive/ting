@@ -32,7 +32,10 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
     }
     let (outcome, line, owner) =
         compare_content(ting, expected, facts, answer.ends_with("/status"));
-    if at_once && matches!(outcome, RuleOutcome::Fail(_)) && lists_stale(ting, facts.edited_file) {
+    if at_once
+        && matches!(outcome, RuleOutcome::Fail(_))
+        && (lists_stale(ting, facts.edited_file) || pending_writes(facts.at_once_status))
+    {
         return verdict(
             11,
             None,
@@ -41,6 +44,15 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
         );
     }
     verdict(11, line, outcome, owner.into())
+}
+
+fn pending_writes(status: &str) -> bool {
+    let Some(counts) = status.strip_prefix(r#""pendingChanges":"#) else {
+        return false;
+    };
+    serde_json::from_str::<serde_json::Map<String, Value>>(counts).is_ok_and(|changes| {
+        changes.values().filter_map(Value::as_f64).any(|n| n > 0.0)
+    })
 }
 
 fn exit_failure(ting: &str, expected: &str) -> Option<RuleOutcome> {
@@ -60,8 +72,10 @@ fn compare_content(
     facts: &StepFacts,
     is_status: bool,
 ) -> (RuleOutcome, Option<usize>, &'static str) {
-    let ting = normalise_answer(&content(ting, is_status), facts.ting_root);
-    let expected = normalise_answer(&content(expected, is_status), facts.expected_root);
+    let (ting, expected) = (
+        normalise_answer(&content(ting, expected, is_status), facts.ting_root),
+        normalise_answer(&content(expected, ting, is_status), facts.expected_root),
+    );
     if ting == expected {
         return (RuleOutcome::Pass, None, SYNC_OWNER);
     }
@@ -100,8 +114,8 @@ fn compare_content(
     }
 }
 
-fn content(raw: &str, is_status: bool) -> String {
-    let stripped = strip_index_state(raw, is_status);
+fn content(raw: &str, other: &str, is_status: bool) -> String {
+    let stripped = strip_index_state(raw, other, is_status);
     let Some(code) = exit_code(&stripped) else {
         return stripped;
     };
