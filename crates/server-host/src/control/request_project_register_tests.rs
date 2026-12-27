@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 #![cfg(unix)]
 
 use ::host_lock::fault_log::RecordingFaultLog;

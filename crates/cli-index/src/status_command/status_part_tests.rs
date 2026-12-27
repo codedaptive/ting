@@ -7,8 +7,7 @@ fn status_part_text_name() {
         (StatusPart::Counts, "counts"), (StatusPart::Files, "file health"),
         (StatusPart::Changes, "changes on disk"), (StatusPart::Store, "index file"),
         (StatusPart::Worktree, "worktree check"), (StatusPart::LayerBuild, "layer build"),
-        (StatusPart::IndexSync, "index sync"), (StatusPart::LayerStates, "layer states"),
-    ] { assert_eq!(part.text_name(), text, "{text}"); }
+        (StatusPart::IndexSync, "index sync"),    ] { assert_eq!(part.text_name(), text, "{text}"); }
 }
 
 #[test]
@@ -24,6 +23,5 @@ fn status_part_json_keys() {
         (StatusPart::Worktree, &["worktreeMismatch"][..]),
         (StatusPart::LayerBuild, &["layerBuild"][..]),
         (StatusPart::IndexSync, &["indexSync"][..]),
-        (StatusPart::LayerStates, &["indexState"][..]),
     ] { assert_eq!(part.json_keys(), keys, "{keys:?}"); }
 }

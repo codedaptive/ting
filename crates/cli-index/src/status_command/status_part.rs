@@ -5,7 +5,6 @@ pub(crate) enum StatusPart {
     Files,
     Changes,
     Store,
-    LayerStates,
     Worktree,
     LayerBuild,
     IndexSync,
@@ -23,7 +22,6 @@ impl StatusPart {
             Self::Files => "file health",
             Self::Changes => "changes on disk",
             Self::Store => "index file",
-            Self::LayerStates => "layer states",
             Self::Worktree => "worktree check",
             Self::LayerBuild => "layer build",
             Self::IndexSync => "index sync",
@@ -44,7 +42,6 @@ impl StatusPart {
             Self::Store => &[
                 "lastIndexed", "dbSizeBytes", "walSizeBytes", "backend", "journalMode", "rebuildInProgress",
             ],
-            Self::LayerStates => &["indexState"],
             Self::Worktree => &["worktreeMismatch"],
             Self::LayerBuild => &["layerBuild"],
             Self::IndexSync => &["indexSync"],

@@ -1,7 +1,6 @@
 // codechi:test rit
 mod integration {
     use super::super::report_unread::report_unread;
-    use super::super::status_part::StatusPart;
     use cli_support::ASCII_GLYPHS;
     use index::{IndexBuildFacts, IndexState};
     use server_core::deadline::Deadline;
@@ -16,15 +15,15 @@ mod integration {
             start_is_root: false, folder: None, glyphs: serde_json::Value::Null,
             env: Default::default(), stdin: None,
         };
-        for (layer_state, available, first, last) in [
-            (None, false, StatusPart::Index, "worktreeMismatch"),
-            (Some(LayerState::Built), false, StatusPart::Index, "indexState"),
-            (Some(LayerState::Built), true, StatusPart::Counts, "indexState"),
+        for (layer_state, available, last) in [
+            (None, false, "worktreeMismatch"),
+            (Some(LayerState::Built), false, "worktreeMismatch"),
+            (Some(LayerState::Built), true, "worktreeMismatch"),
         ] {
             let call = CliCommandCall {
                 request: &request, index_root: "/repo".into(),
                 projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
-                layer_state, queue_place: None, rebuild_in_progress: false, fresh_sync: None,
+                layer_state, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None,
                 savings: None, deadline: Deadline::unbounded(), not_read_in_time: vec![],
             };
             let facts = available.then_some(IndexBuildFacts {
@@ -32,9 +31,15 @@ mod integration {
                 built_with_extraction_version: None, stale: false,
             });
             let mut out = Vec::new();
-            assert_eq!(report_unread(&call, facts, true, &ASCII_GLYPHS, &mut out).unwrap(), [first]);
+            report_unread(&call, facts, true, &ASCII_GLYPHS, &mut out).unwrap();
             let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
-            assert_eq!(value["notReadInTime"].as_array().unwrap().last().unwrap(), last);
+            let late = value["notReadInTime"].as_array().unwrap();
+            assert_eq!(late.last().unwrap(), last);
+            assert!(!late.iter().any(|part| part == "index" || part == "indexState"));
+            assert!(value["index"].is_object());
+            if !available {
+                assert!(value["index"]["state"].is_null());
+            }
             assert!(value.get("completeness").is_none());
         }
     }

@@ -22,7 +22,6 @@ mod engine_own_layer_built_for_status_tests;
 mod engine_own_layer_open;
 #[cfg(test)]
 mod engine_own_layer_open_tests;
-mod engine_overlay_updating;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
 #[cfg(all(unix, any(test, feature = "test-support")))]

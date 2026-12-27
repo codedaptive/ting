@@ -16,7 +16,7 @@ fn env_for(state: &std::path::Path) -> ServeEnv {
 fn run(env: &ServeEnv) -> (i32, SharedOut, String) {
     let out = SharedOut::default();
     let mut err = Vec::new();
-    let code = builder_command(env, Cursor::new(Vec::new()), out.clone(), &mut err);
+    let code = builder_command(&[], env, Cursor::new(Vec::new()), out.clone(), &mut err);
     (code, out, String::from_utf8(err).unwrap())
 }
 

@@ -12,7 +12,7 @@ pub(super) fn collect_deferred_parts(
     facts: &mut StatusFacts,
     counts: Receiver<Result<StateRead<StatusFacts>, String>>,
     files: Receiver<Result<StateRead<IndexStatusFacts>, String>>,
-    changes: Receiver<Result<StateRead<PendingChangeCounts>, String>>,
+    changes: Receiver<Result<StateRead<Option<PendingChangeCounts>>, String>>,
     worktree: Receiver<Option<WorktreeIndexMismatch>>,
     builder_late: &[&str],
 ) -> Result<(), String> {
@@ -22,8 +22,10 @@ pub(super) fn collect_deferred_parts(
     if let Some(index) = collect(deadline, facts, StatusPart::Files, files)? {
         *facts = with_index_facts(std::mem::take(facts), index);
     }
-    if let Some(value) = collect(deadline, facts, StatusPart::Changes, changes)? {
-        facts.changes = value;
+    match collect(deadline, facts, StatusPart::Changes, changes)? {
+        Some(Some(counts)) => facts.changes = counts,
+        Some(None) => facts.not_read_in_time.push(StatusPart::Changes),
+        None => {}
     }
     facts.mismatch = match deadline.wait_for(&worktree) {
         Some(mismatch) => mismatch,

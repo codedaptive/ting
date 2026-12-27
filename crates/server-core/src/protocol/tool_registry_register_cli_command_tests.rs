@@ -33,6 +33,7 @@ pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
         projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
         layer_state: None,
         queue_place: None,
+        index_built: None,
         rebuild_in_progress: false,
         fresh_sync: None,
         savings: None,

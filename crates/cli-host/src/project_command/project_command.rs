@@ -20,7 +20,10 @@ pub fn project_command(
         ProjectArgs::Help(text) => emit(out, &text, 0),
         ProjectArgs::Fail(text) => emit(err, &text, 1),
         ProjectArgs::List { json } => in_state_dir(env, err, |dir, _| run_project_list(dir, json, glyphs, out)),
-        ProjectArgs::Register => in_state_dir(env, err, |dir, err| run_project_register(dir, glyphs, out, err)),
+        ProjectArgs::Register => {
+            let dir = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()).ok();
+            run_project_register(dir.as_deref(), glyphs, out)
+        }
         ProjectArgs::Remove(path) => {
             in_state_dir(env, err, |dir, err| run_project_remove(dir, cwd, &path, glyphs, out, err))
         }

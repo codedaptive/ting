@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use super::parse_project_args::parse_project_args;
 use super::project_args::ProjectArgs;
 use ::shared::PROGRAM_NAME;
@@ -105,29 +105,20 @@ fn zut_list_options_are_consumed_even_after_an_unknown_and_short_options_split()
 fn zut_register_arguments() {
     let register_help = format!("Usage: {PROGRAM_NAME} project register [options] <folder>\n\nRecords nothing: a folder's chain comes from version control\n\nOptions:\n  --base <base>  the working copy the folder is registered over\n  --kind <kind>  overlay or index (default: overlay)\n  -h, --help     display help for command\n");
     let cases: Vec<(Vec<&str>, ProjectArgs)> = vec![
+        (vec!["register"], ProjectArgs::Register),
+        (vec!["register", "F"], ProjectArgs::Register),
         (vec!["register", "F", "--base", "B"], ProjectArgs::Register),
-        (vec!["register", "F", "--base", "B", "--kind", "index"], ProjectArgs::Register),
-        (vec!["register", "F", "--base", "B", "--kind", "overlay"], ProjectArgs::Register),
-        (vec!["register", "F", "--base=B", "--kind=index"], ProjectArgs::Register),
-        (vec!["register", "--base", "B", "F"], ProjectArgs::Register),
-        (vec!["register", "F", "--base", "A", "--base", "B", "--kind", "overlay", "--kind", "index"], ProjectArgs::Register),
-        (vec!["register", "F", "--base", "-x"], ProjectArgs::Register),
+        (vec!["register", "--base", "B"], ProjectArgs::Register),
+        (vec!["register", "F", "--base"], ProjectArgs::Register),
+        (vec!["register", "F", "--base", "B", "--kind", "bogus"], ProjectArgs::Register),
+        (vec!["register", "F", "G", "--base", "B"], ProjectArgs::Register),
+        (vec!["register", "F", "G", "--bad"], ProjectArgs::Register),
+        (vec!["register", "F", "--", "-x"], ProjectArgs::Register),
         (vec!["register", "--help"], ProjectArgs::Help(register_help.clone())),
         (vec!["register", "F", "-h"], ProjectArgs::Help(register_help.clone())),
         (vec!["help", "register"], ProjectArgs::Help(register_help.clone())),
         (vec!["register", "F", "G", "--bad", "--kind", "bogus", "--help"], ProjectArgs::Help(register_help.clone())),
         (vec!["register", "F", "--base", "--help"], ProjectArgs::Help(register_help)),
-        (vec!["register", "F", "--base"], ProjectArgs::Fail("error: option '--base <base>' argument missing\n".into())),
-        (vec!["register", "F", "--kind"], ProjectArgs::Fail("error: option '--kind <kind>' argument missing\n".into())),
-        (vec!["register", "F", "--base", "B", "--kind", "bogus"], ProjectArgs::Fail("error: option '--kind <kind>' argument 'bogus' is invalid. Allowed choices are overlay, index.\n".into())),
-        (vec!["register", "F", "--bad", "--kind", "bogus", "--base"], ProjectArgs::Fail("error: option '--kind <kind>' argument 'bogus' is invalid. Allowed choices are overlay, index.\n".into())),
-        (vec!["register", "F", "--bad", "--kind", "index", "--base"], ProjectArgs::Fail("error: option '--base <base>' argument missing\n".into())),
-        (vec!["register", "F", "--base", "B", "--bad"], ProjectArgs::Fail("error: unknown option '--bad'\n".into())),
-        (vec!["register", "F", "G", "--bad"], ProjectArgs::Fail("error: unknown option '--bad'\n".into())),
-        (vec!["register", "--base", "B"], ProjectArgs::Fail("error: missing required argument 'folder'\n".into())),
-        (vec!["register", "F", "G", "--base", "B"], ProjectArgs::Fail("error: too many arguments for 'register'. Expected 1 argument but got 2.\n".into())),
-        (vec!["register", "F", "G"], ProjectArgs::Fail("error: too many arguments for 'register'. Expected 1 argument but got 2.\n".into())),
-        (vec!["register", "F"], ProjectArgs::Fail("error: required option '--base <base>' not specified\n".into())),
     ];
     for (args, expected) in cases {
         assert_eq!(parse(&args), expected, "{args:?}");

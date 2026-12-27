@@ -58,6 +58,7 @@ fn status_deadline_fence_and_late_open() {
             projects: projects.clone(),
             layer_state: held.then_some(LayerState::Running),
             queue_place: None,
+            index_built: None,
             rebuild_in_progress: false,
             fresh_sync: None,
             savings: None,
@@ -80,12 +81,15 @@ fn status_deadline_fence_and_late_open() {
             if held {
                 assert_eq!(value["indexJob"], "rebuildingOrRemoving");
             } else {
-                assert_eq!(value["notReadInTime"][0], "index");
+                assert!(value["index"].is_object());
+                assert!(value["index"]["state"].is_null());
+                assert!(!value["notReadInTime"].as_array().unwrap().iter().any(|part| part == "index" || part == "indexState"));
             }
         } else if held {
             assert!(result.stdout.contains("Index is being rebuilt or removed"));
         } else {
-            assert!(result.stdout.ends_with("Not read in time: index format and state, counts, file health, changes on disk, index file, worktree check\n"));
+            assert!(result.stdout.contains("Index:   unknown, built with unknown (extraction unknown)"));
+            assert!(result.stdout.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check\n"));
         }
     }
 }
@@ -146,7 +150,7 @@ fn check_late_open(available: bool, built: bool, stacked: bool) {
         let call = CliCommandCall {
             request: &request, index_root: "/repo".into(), projects: Arc::new(projects),
             layer_state: built.then_some(server_core::protocol::LayerState::Built),
-            queue_place: None, rebuild_in_progress: false, fresh_sync: None,
+            queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None,
             savings: None,
             deadline: Deadline::since(Arc::new(clock), start, Duration::from_millis(250)), not_read_in_time: vec![],
         };
@@ -165,7 +169,7 @@ fn check_late_open(available: bool, built: bool, stacked: bool) {
                     assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null));
                     assert!(value.get("completeness").is_none());
                     assert!(value.get("indexState").is_none());
-                    assert!(late.iter().any(|key| key == "indexState"));
+                    assert!(!late.iter().any(|key| key == "indexState"));
                 } else {
                     assert_eq!(value["index"]["state"], "complete");
                 }
@@ -173,7 +177,9 @@ fn check_late_open(available: bool, built: bool, stacked: bool) {
                 assert!(!late.iter().any(|key| key == "index"));
                 assert!(late.iter().any(|key| key == "fileCount"));
             } else {
-                assert_eq!(late[0], "index");
+                assert!(value["index"].is_object());
+                assert!(value["index"]["state"].is_null());
+                assert!(!late.iter().any(|key| key == "index" || key == "indexState"));
             }
         } else {
             let text = String::from_utf8(out).unwrap();
@@ -182,14 +188,17 @@ fn check_late_open(available: bool, built: bool, stacked: bool) {
                     assert!(text.contains("Index:   unknown, built with 1.1.3 (extraction 12)"));
                     assert!(!text.contains("May be missing edges"));
                     assert!(!text.contains("incomplete-index"));
-                    assert!(text.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check, layer states\n"));
+                    assert!(text.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check\n"));
                 } else {
                     assert!(text.contains("Index:   complete, built with 1.1.3 (extraction 12)"));
                 }
                 assert!(text.contains("Not read in time: counts"));
                 assert!(!text.contains("index format and state"));
             } else {
-                assert!(text.contains("Not read in time: index format and state"));
+                assert!(text.contains("Index:   unknown, built with unknown (extraction unknown)"));
+                assert!(text.contains("Not read in time: counts"));
+                assert!(!text.contains("index format and state"));
+                assert!(!text.contains("layer states"));
             }
         }
     }
@@ -294,6 +303,7 @@ mod integration {
             projects: projects.clone(),
             layer_state,
             queue_place,
+            index_built: None,
             rebuild_in_progress: false,
             fresh_sync: None,
             savings: None,
@@ -303,6 +313,63 @@ mod integration {
         let answer = if fenced { projects.release_fenced_in(root, folder, answer) } else { answer() };
         assert_eq!(hooks.load(Ordering::SeqCst), 0);
         answer
+    }
+
+    #[test]
+    fn status_uses_the_picks_built_answer_while_the_layer_builds() {
+        let dir = indexed();
+        let checks = Arc::new(AtomicUsize::new(0));
+        let recorded = checks.clone();
+        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None)
+            .with_built_check(Arc::new(move |_, _| {
+                recorded.fetch_add(1, Ordering::SeqCst);
+                false
+            })));
+        let request = status_request(&dir.path, &["-j"], None);
+        let answer = StatusCliCommand.answer(&CliCommandCall {
+            request: &request, index_root: dir.path.clone(), projects,
+            layer_state: Some(LayerState::Running), queue_place: None,
+            index_built: Some(true), rebuild_in_progress: false,
+            fresh_sync: None, savings: None, deadline: server_core::deadline::Deadline::unbounded(),
+            not_read_in_time: vec![],
+        });
+        assert_eq!(answer.exit_code, 0, "{answer:?}");
+        let report: serde_json::Value = serde_json::from_str(&answer.stdout).unwrap();
+        assert_eq!(report["fileCount"], 1, "{report}");
+        assert_eq!(checks.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn status_opened_in_this_call_skips_the_built_check() {
+        use server_core::deadline::{Clock, Deadline};
+        use std::time::{Duration, Instant};
+
+        struct RealClock;
+        impl Clock for RealClock {
+            fn now(&self) -> Instant { Instant::now() }
+        }
+
+        let dir = indexed();
+        let checks = Arc::new(AtomicUsize::new(0));
+        let recorded = checks.clone();
+        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None)
+            .with_built_check(Arc::new(move |_, _| {
+                recorded.fetch_add(1, Ordering::SeqCst);
+                false
+            })));
+        let deadline = Deadline::since(Arc::new(RealClock), Instant::now() - Duration::from_secs(1), Duration::from_secs(3600));
+        projects.open_status_in(&dir.path, None).unwrap().unwrap();
+        let request = status_request(&dir.path, &["-j"], None);
+        let answer = StatusCliCommand.answer(&CliCommandCall {
+            request: &request, index_root: dir.path.clone(), projects,
+            layer_state: Some(LayerState::Running), queue_place: None,
+            index_built: None, rebuild_in_progress: false,
+            fresh_sync: None, savings: None, deadline, not_read_in_time: vec![],
+        });
+        assert_eq!(answer.exit_code, 0, "{answer:?}");
+        let report: serde_json::Value = serde_json::from_str(&answer.stdout).unwrap();
+        assert_eq!(report["fileCount"], 1, "{report}");
+        assert_eq!(checks.load(Ordering::SeqCst), 0);
     }
 
     #[test]
@@ -340,6 +407,7 @@ mod integration {
                 projects: projects.clone(),
                 layer_state: None,
                 queue_place: None,
+                index_built: None,
                 rebuild_in_progress: false,
                 fresh_sync: None,
                 savings: None,

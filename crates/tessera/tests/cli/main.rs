@@ -2,6 +2,7 @@
 
 mod affected_held_build;
 mod affected_route;
+mod builder_help;
 mod catch_up_ends;
 mod cli_same_answer;
 mod cli_server;
@@ -28,7 +29,6 @@ mod partial_answer_sign;
 mod process_slot;
 mod process_slot_tests;
 mod prompt_hook_quiet;
-mod project_register_base_check;
 mod project_register_command;
 mod repo;
 mod routed_tool_commands;

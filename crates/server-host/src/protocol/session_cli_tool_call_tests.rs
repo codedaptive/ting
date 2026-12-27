@@ -133,6 +133,51 @@ fn named(at: &Path) -> Value {
 
 mod integration {
     use super::*;
+    use super::super::session_cli_command_tests::{flat_index_with_stale_overlay, layered_index_with_stale_overlay, layered_engine};
+
+    #[test]
+    fn zit_cli_tool_call_layered_index_ignores_stale_overlay_record() {
+        assert_no_data_dir_env();
+        let index = TempDir::new("cli-tool-layered-overlay");
+        let state = TempDir::new("cli-tool-layered-state");
+        layered_index_with_stale_overlay(&index.path, &state.path);
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(RootProbe { calls: calls.clone() }));
+        let engine = layered_engine(registry, &state.path);
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let params = json!({"name": "explore", "arguments": {}, "start": index.path});
+        let mut readiness = super::super::CallReadiness::Ready;
+        let answer = session.cli_tool_call(Some(&params), &|_| {}, &mut readiness).unwrap();
+        assert_eq!(answer["indexRoot"], json!(index.path));
+        let seen: Value = serde_json::from_str(answer["content"][0]["text"].as_str().unwrap()).unwrap();
+        assert_eq!(seen, json!({"anchorRoot": index.path, "projectPath": index.path, "cliIndexRoot": index.path}));
+        assert_eq!(readiness, super::super::CallReadiness::Ready);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn zit_cli_tool_call_flat_index_ignores_stale_overlay_record() {
+        assert_no_data_dir_env();
+        let index = TempDir::new("cli-tool-flat-overlay");
+        let state = TempDir::new("cli-tool-flat-state");
+        flat_index_with_stale_overlay(&index.path, &state.path);
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(RootProbe { calls: calls.clone() }));
+        let projects = OpenProjects::new(Arc::new(::tool_support::project::open_indexed_project), None);
+        let mut engine = Engine::new(registry, projects).with_builder(Arc::new(RecordingBuilder::default()));
+        engine.state_dir = Some(state.path.clone());
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let params = json!({"name": "explore", "arguments": {}, "start": index.path});
+        let mut readiness = super::super::CallReadiness::Ready;
+        let answer = session.cli_tool_call(Some(&params), &|_| {}, &mut readiness).unwrap();
+        assert_eq!(answer["indexRoot"], json!(index.path));
+        let seen: Value = serde_json::from_str(answer["content"][0]["text"].as_str().unwrap()).unwrap();
+        assert_eq!(seen, json!({"anchorRoot": index.path, "projectPath": index.path, "cliIndexRoot": index.path}));
+        assert_eq!(readiness, super::super::CallReadiness::Ready);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
 
     #[test]
     fn zit_cli_tool_call_over_the_ceiling_answers_the_lineage_guidance_without_the_tool() {

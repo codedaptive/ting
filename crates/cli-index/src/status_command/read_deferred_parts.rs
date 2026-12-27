@@ -3,7 +3,7 @@ use super::count_changes_part::count_changes_part;
 use super::read_status_facts::read_status_facts;
 use super::status_facts::StatusFacts;
 use ::index::read_index_status_facts;
-use ::repo_state::{count_pending_changes, detect_worktree_index_mismatch, index_settled};
+use ::repo_state::{count_pending_changes_report, detect_worktree_index_mismatch, index_settled};
 use ::shared::git::default_vcs;
 use ::server_core::deadline::spawn_read;
 use ::server_core::projects::{project_as_any, ProjectHandle, StatusProject};
@@ -44,7 +44,7 @@ pub(super) fn read_deferred_parts(
             root,
             recorded.as_deref(),
             || Ok(index_settled(store, &vcs, root, &scan).unwrap_or(false)),
-            |watched| count_pending_changes(root, store, &scan, watched),
+            |watched| count_pending_changes_report(root, store, &scan, watched),
         )
     });
     collect_deferred_parts(&call.deadline, facts, counts, files, changes, worktree, &call.not_read_in_time)

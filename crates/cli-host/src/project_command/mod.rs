@@ -19,4 +19,6 @@ mod project_help_tests;
 #[cfg(test)]
 mod run_project_list_tests;
 #[cfg(test)]
+mod run_project_register_tests;
+#[cfg(test)]
 mod run_project_remove_tests;

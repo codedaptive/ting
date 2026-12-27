@@ -65,7 +65,7 @@ fn zit_status_over_an_incomplete_base_never_says_complete() {
         };
         let answer = StatusCliCommand::default().answer(&CliCommandCall {
             request: &request, index_root: root.clone(), projects: projects.clone(), layer_state: None,
-            queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
+            queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
             deadline: Deadline::after(Arc::new(RealClock), Duration::from_secs(2)), not_read_in_time: vec![],
         });
         assert_eq!(answer.exit_code, 0, "json={json}: {answer:?}");

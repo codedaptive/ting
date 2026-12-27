@@ -10,6 +10,7 @@ pub struct CliCommandCall<'a> {
     pub index_root: PathBuf,
     pub layer_state: Option<LayerState>,
     pub queue_place: Option<QueuePlace>,
+    pub index_built: Option<bool>,
     pub rebuild_in_progress: bool,
     pub projects: Arc<OpenProjects>,
     pub fresh_sync: Option<Arc<dyn FreshSync>>,

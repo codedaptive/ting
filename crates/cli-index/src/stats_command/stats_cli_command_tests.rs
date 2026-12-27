@@ -34,6 +34,7 @@ fn stats_reads_both_logs_without_an_index() {
             index_root: tmp.path.clone(),
             layer_state: None,
             queue_place: None,
+            index_built: None,
             rebuild_in_progress: false,
             projects,
             fresh_sync: None,

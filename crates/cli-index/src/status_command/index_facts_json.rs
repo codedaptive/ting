@@ -11,12 +11,10 @@ pub(super) fn index_facts_json(
     report["version"] = json!(env!("CARGO_PKG_VERSION"));
     report["projectPath"] = json!(root.display().to_string());
     report["indexPath"] = json!(index_path.display().to_string());
-    if let Some(facts) = facts {
-        report["index"] = json!({
-            "builtWithVersion": facts.built_with_version,
-            "builtWithExtractionVersion": facts.built_with_extraction_version,
-            "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION,
-            "state": facts.state.map(::index::index_state_value),
-        });
-    }
+    report["index"] = json!({
+        "builtWithVersion": facts.and_then(|f| f.built_with_version.as_deref()),
+        "builtWithExtractionVersion": facts.and_then(|f| f.built_with_extraction_version),
+        "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION,
+        "state": facts.and_then(|f| f.state).map(::index::index_state_value),
+    });
 }

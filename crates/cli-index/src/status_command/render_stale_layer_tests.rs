@@ -53,8 +53,11 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
                 assert_eq!(report["index"]["state"], "complete");
                 assert_eq!(report.get("notReadInTime"), None);
             } else {
-                assert_eq!(report.get("index"), None);
-                assert_eq!(report["notReadInTime"], serde_json::json!(["index"]));
+                assert_eq!(report["index"], serde_json::json!({
+                    "builtWithVersion": null, "builtWithExtractionVersion": null,
+                    "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION, "state": null
+                }));
+                assert_eq!(report.get("notReadInTime"), None);
             }
         } else {
             let text = String::from_utf8(out).unwrap();
@@ -67,7 +70,7 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
             } else if read {
                 (index, unread)
             } else {
-                (unread, index)
+                ("Index:   unknown, built with unknown (extraction unknown)", unread)
             };
             for expected in ["Project: /repo", shown, tail] {
                 assert!(text.lines().any(|line| line == expected), "{text}");

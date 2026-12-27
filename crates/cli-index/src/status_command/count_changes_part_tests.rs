@@ -1,7 +1,7 @@
 // codechi:test zut
 use super::count_changes_part::count_changes_part;
 use ::repo_state::fake_vcs::FakeVcs;
-use ::repo_state::{PendingChangeCounts, Revision, VcsError};
+use ::repo_state::{PendingChangeCounts, PendingChangeReport, Revision, VcsError};
 use ::server_core::protocol::{FreshSync, FreshSyncError};
 use std::path::Path;
 
@@ -60,16 +60,49 @@ fn count_changes_part_uses_the_watch_only_at_the_recorded_commit() {
             },
             |watched| {
                 call = Some(watched.map(<[String]>::to_vec));
-                Ok(counted)
+                Ok(PendingChangeReport { counts: counted, sparse_unread: false })
             },
         ).unwrap();
         assert_eq!(call, expected_call, "{case}");
-        assert_eq!(counts, expected_counts, "{case}");
+        assert_eq!(counts, Some(expected_counts), "{case}");
+    }
+}
+
+#[test]
+fn count_changes_part_names_a_sparse_unread_count_unread() {
+    for (case, report, expected) in [
+        (
+            "sparse unread",
+            PendingChangeReport {
+                counts: PendingChangeCounts { added: 2, modified: 3, removed: 4 },
+                sparse_unread: true,
+            },
+            None,
+        ),
+        (
+            "whole count",
+            PendingChangeReport {
+                counts: PendingChangeCounts { added: 2, modified: 3, removed: 4 },
+                sparse_unread: false,
+            },
+            Some(PendingChangeCounts { added: 2, modified: 3, removed: 4 }),
+        ),
+    ] {
+        let counts = count_changes_part(
+            None,
+            Path::new("/index"),
+            &FakeVcs::default(),
+            Path::new("/repo"),
+            None,
+            || Ok(true),
+            |_| Ok(report),
+        ).unwrap();
+        assert_eq!(counts, expected, "{case}");
     }
 }
 
 mod integration {
-    use super::{count_changes_part, PendingChangeCounts, Watch};
+    use super::{count_changes_part, PendingChangeCounts, PendingChangeReport, Watch};
     use ::index::{index_repo, IndexOptions, NoSearchSink};
     use ::repo_state::{index_settled, SCOPE_DIGEST_KEY};
     use ::shared::git::default_vcs;
@@ -109,18 +142,18 @@ mod integration {
                 || index_settled(&store, &vcs, &root, &scan),
                 |watched| {
                     call = Some(watched.map(<[String]>::to_vec));
-                    Ok(counted)
+                    Ok(PendingChangeReport { counts: counted, sparse_unread: false })
                 },
             )
             .unwrap();
             (call, counts)
         };
 
-        assert_eq!(run(), (None, PendingChangeCounts::default()), "settled");
+        assert_eq!(run(), (None, Some(PendingChangeCounts::default())), "settled");
         store.begin_index_job(1).unwrap();
-        assert_eq!(run(), (Some(None), counted), "incomplete");
+        assert_eq!(run(), (Some(None), Some(counted)), "incomplete");
         store.finish_index_job(&Default::default(), &[], 2).unwrap();
         store.set_metadata(SCOPE_DIGEST_KEY, "changed", 3).unwrap();
-        assert_eq!(run(), (Some(None), counted), "changed scope");
+        assert_eq!(run(), (Some(None), Some(counted)), "changed scope");
     }
 }

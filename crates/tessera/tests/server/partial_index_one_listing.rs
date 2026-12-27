@@ -79,6 +79,7 @@ fn zit_partial_index_two_answers_share_one_read() {
             projects: Arc::clone(&projects),
             layer_state: None,
             queue_place: None,
+            index_built: None,
             rebuild_in_progress: false,
             fresh_sync: None,
             savings: None,

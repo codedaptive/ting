@@ -1,5 +1,5 @@
 use super::skips_change_count::skips_change_count;
-use ::repo_state::{PendingChangeCounts, Vcs};
+use ::repo_state::{PendingChangeCounts, PendingChangeReport, Vcs};
 use ::server_core::protocol::FreshSync;
 use ::store::StoreError;
 use std::path::Path;
@@ -11,14 +11,15 @@ pub(super) fn count_changes_part(
     root: &Path,
     recorded: Option<&str>,
     settled: impl FnOnce() -> Result<bool, StoreError>,
-    count: impl FnOnce(Option<&[String]>) -> Result<PendingChangeCounts, StoreError>,
-) -> Result<PendingChangeCounts, StoreError> {
+    count: impl FnOnce(Option<&[String]>) -> Result<PendingChangeReport, StoreError>,
+) -> Result<Option<PendingChangeCounts>, StoreError> {
     let head_at_recorded = skips_change_count(true, vcs, root, recorded);
     let nothing_pending = sync.is_some_and(|s| s.nothing_pending(index_root));
     let watched = sync.and_then(|s| s.pending_files(index_root));
     let narrows = head_at_recorded && (nothing_pending || watched.is_some()) && settled()?;
     if narrows && nothing_pending {
-        return Ok(PendingChangeCounts::default());
+        return Ok(Some(PendingChangeCounts::default()));
     }
-    count(watched.filter(|_| narrows).as_deref())
+    let report = count(watched.filter(|_| narrows).as_deref())?;
+    Ok((!report.sparse_unread).then_some(report.counts))
 }

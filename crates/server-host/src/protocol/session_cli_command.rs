@@ -8,7 +8,6 @@ use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::index_gate_note_in::index_gate_note_in;
 use super::status_root::status_root;
 use super::system_clock::SystemClock;
-use super::updating_answer::updating_answer;
 use ::server_core::protocol::AnswerKind;
 use super::{CallReadiness, Session};
 use crate::builder::{ask_for_queued_job, BuilderFreshSync};
@@ -45,11 +44,6 @@ impl Session {
         let own = command.picks_its_own_index();
         let no_wait = !own && command.answers_without_builder();
         let json = || asks_for_json(&request.command, &request.args) || command.asks_for_json(&request);
-        let updating = |root: &std::path::Path| {
-            let answer = updating_answer(&self.engine, root, request.folder.as_deref(), command.gives_completeness(&request), json())
-                .map_err(|message| (ErrorCode::InternalError, message, None))?;
-            serialize(answer)
-        };
         let deadline = if no_wait {
             Deadline::since(
                 Arc::new(SystemClock),
@@ -59,21 +53,22 @@ impl Session {
         } else {
             Deadline::unbounded()
         };
-        let (picked, (layer_state, queue_place, not_read_in_time)) = if own {
+        let (picked, (layer_state, queue_place, not_read_in_time), index_built) = if own {
             let root = command.own_index_root(&request, &self.engine.projects);
             if root.as_deref().and_then(|root| self.engine.lineage_over(root)).is_some() {
                 return serialize(::server_core::protocol::CliCommandAnswer::default());
             }
-            (root, BuilderReads::default())
+            (root, BuilderReads::default(), None)
         } else {
-            let (picked, reads) = if no_wait {
-                status_root(&self.engine, &request, &deadline)
+            let (picked, reads, built) = if no_wait {
+                let pick = status_root(&self.engine, &request, &deadline);
+                (pick.root, pick.reads, pick.built)
             } else {
                 let picked = CliRoot::pick(&self.engine, &request.start, request.start_is_root, request.folder.as_deref());
-                (picked, BuilderReads::default())
+                (picked, BuilderReads::default(), None)
             };
             match picked {
-                CliRoot::Ready(root) => (Some(root), reads),
+                CliRoot::Ready(root) => (Some(root), reads, built),
                 CliRoot::Building(root) => {
                     *readiness = CallReadiness::Building(root.clone());
                     return first_build_answer(&self.engine, &request, &root, no_wait.then_some(reads), json());
@@ -97,6 +92,7 @@ impl Session {
             not_read_in_time,
             layer_state,
             queue_place,
+            index_built,
             rebuild_in_progress: !no_wait
                 && !self.engine.projects.is_fenced_in(&index_root, request.folder.as_deref())
                 && rebuild_over_finished_index(&index_root, request.folder.as_deref(), || {
@@ -113,15 +109,11 @@ impl Session {
             )),
         };
         let answer = command.answer_with_fault_log(&call, self.engine.fault_log.as_deref());
-        let changed = !own && !no_wait && self.engine.overlay_updating(&call.index_root, key.as_deref());
-        if changed || answer.kind == AnswerKind::StaleLayerGuidance {
+        if answer.kind == AnswerKind::StaleLayerGuidance {
             if let Some(builder) = self.engine.builder.as_deref().filter(|_| !no_wait) {
                 ask_for_queued_job(builder, &call.index_root, key.as_deref());
             }
             *readiness = CallReadiness::CatchingUp(call.index_root.clone());
-            if changed {
-                return updating(&call.index_root);
-            }
         }
         serialize(answer)
     }

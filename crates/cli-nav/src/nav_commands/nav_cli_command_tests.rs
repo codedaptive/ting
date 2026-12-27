@@ -1,26 +1,4 @@
 // codechi:test rit
-#[test]
-fn nav_cli_command_gives_completeness() {
-    use ::server_core::protocol::CliCommand;
-
-    for (command, expected) in [
-        ("callers", true),
-        ("impact", true),
-        ("callees", false),
-        ("implementations", false),
-        ("cycles", false),
-        ("node", false),
-        ("files", false),
-        ("tests", false),
-        ("query", false),
-    ] {
-        let request = serde_json::from_value(serde_json::json!({
-            "command": command, "args": [], "launchDir": "/repo", "start": "/repo"
-        })).unwrap();
-        assert_eq!(super::NavCliCommand.gives_completeness(&request), expected, "{command}");
-    }
-}
-
 pub(in crate::nav_commands) mod integration {
     use super::super::NavCliCommand;
     use ::cli_support::{GlyphChoice, UNICODE_GLYPHS};
@@ -58,7 +36,7 @@ pub(in crate::nav_commands) mod integration {
             env: Default::default(),
             stdin: None,
         };
-        let answer = NavCliCommand.answer(&CliCommandCall { deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
+        let answer = NavCliCommand.answer(&CliCommandCall { deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 

@@ -1,17 +1,4 @@
 // codechi:test rit
-#[test]
-fn affected_cli_command_gives_completeness() {
-    use super::affected_cli_command::AffectedCliCommand;
-    use ::server_core::protocol::CliCommand;
-
-    for (command, expected) in [("affected", true)] {
-        let request = serde_json::from_value(serde_json::json!({
-            "command": command, "args": [], "launchDir": "/repo", "start": "/repo"
-        })).unwrap();
-        assert_eq!(AffectedCliCommand.gives_completeness(&request), expected, "{command}");
-    }
-}
-
 mod integration {
     use super::super::affected_cli_command::AffectedCliCommand;
     use ::cli_support::{GlyphChoice, ASCII_GLYPHS};
@@ -38,7 +25,7 @@ mod integration {
             stdin: Some(input.to_string()),
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = AffectedCliCommand.answer(&CliCommandCall { deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
+        let answer = AffectedCliCommand.answer(&CliCommandCall { deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 

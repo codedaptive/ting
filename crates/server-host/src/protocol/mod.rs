@@ -16,8 +16,6 @@ mod building_queue_place;
 mod building_write_reply;
 #[cfg(test)]
 mod building_write_reply_tests;
-mod updating_answer;
-mod updating_guidance;
 mod built_memo;
 mod built_memo_built;
 #[cfg(test)]
@@ -64,6 +62,7 @@ pub mod serve_lines;
 mod session;
 mod session_cli_command;
 mod status_builder_reads;
+mod status_pick;
 mod status_root;
 #[cfg(test)]
 mod status_root_tests;

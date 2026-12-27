@@ -15,7 +15,9 @@ fn status_deadline_unread_index() {
             assert_eq!(serde_json::from_slice::<Value>(&out).unwrap(), json!({
                 "initialized": true, "version": env!("CARGO_PKG_VERSION"),
                 "projectPath": "/repo", "indexPath": "/repo/.data",
-                "notReadInTime": ["index", "fileCount", "nodeCount", "edgeCount", "nodesByKind",
+                "index": {"builtWithVersion": null, "builtWithExtractionVersion": null,
+                    "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION, "state": null},
+                "notReadInTime": ["fileCount", "nodeCount", "edgeCount", "nodesByKind",
                     "languages", "filesByLanguage", "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs",
                     "reindexRecommended", "frameworksChangedSinceIndex", "filesNeedingReindex", "filesWithParseErrors",
                     "pendingChanges", "lastIndexed", "dbSizeBytes", "walSizeBytes", "backend", "journalMode",
@@ -24,7 +26,8 @@ fn status_deadline_unread_index() {
         } else {
             assert_eq!(String::from_utf8(out).unwrap(), concat!(
                 "\nTing Status\n\nProject: /repo\n",
-                "Not read in time: index format and state, counts, file health, changes on disk, index file, worktree check, layer build, index sync\n"
+                "Index:   unknown, built with unknown (extraction unknown)\n",
+                "Not read in time: counts, file health, changes on disk, index file, worktree check, layer build, index sync\n"
             ));
         }
     }
@@ -55,15 +58,11 @@ fn status_deadline_unread_index() {
                         "rebuildInProgress", "worktreeMismatch"]
                 });
                 let late = expected["notReadInTime"].as_array_mut().unwrap();
-                if stacked {
-                    late.push(json!("indexState"));
-                }
                 late.extend([json!("layerBuild"), json!("indexSync")]);
                 assert_eq!(serde_json::from_slice::<Value>(&out).unwrap(), expected);
             } else {
-                let layers = if stacked { ", layer states" } else { "" };
                 assert_eq!(String::from_utf8(out).unwrap(), format!(
-                    "\nTing Status\n\nProject: /repo\n{expected_text}\nNot read in time: counts, file health, changes on disk, index file, worktree check{layers}, layer build, index sync\n"
+                    "\nTing Status\n\nProject: /repo\n{expected_text}\nNot read in time: counts, file health, changes on disk, index file, worktree check, layer build, index sync\n"
                 ));
             }
         }

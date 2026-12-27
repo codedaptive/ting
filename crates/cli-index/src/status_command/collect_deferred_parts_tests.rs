@@ -35,30 +35,39 @@ fn collect_deferred_parts() {
     let deadline = Deadline::after(clock.clone(), Duration::from_millis(250));
     *clock.0.lock().unwrap() += Duration::from_millis(300);
     let glyphs = Glyphs { colors: PLAIN_COLORS, ..ASCII_GLYPHS };
-    for (held, unsettled, builder, late, counts, errors, added, names, keys, current) in [
-        (vec![], false, vec![], vec![], (9, 10, 11), 1, 0, None, None, true),
-        (vec![Counts], false, vec![], vec![Counts], (2, 3, 4), 1, 0,
+    #[derive(Debug)]
+    enum ChangeRead {
+        Whole,
+        SparseUnread,
+        Unsettled,
+    }
+    use ChangeRead::{SparseUnread, Unsettled, Whole};
+    for (held, changes, builder, late, counts, errors, added, names, keys, current) in [
+        (vec![], Whole, vec![], vec![], (9, 10, 11), 1, 0, None, None, true),
+        (vec![Counts], Whole, vec![], vec![Counts], (2, 3, 4), 1, 0,
             Some("counts"), Some(json!(COUNT_KEYS)), false),
-        (vec![Files], false, vec![], vec![Files], (9, 10, 11), 0, 0,
+        (vec![Files], Whole, vec![], vec![Files], (9, 10, 11), 0, 0,
             Some("file health"), Some(json!(FILE_KEYS)), true),
-        (vec![Changes], false, vec![], vec![Changes], (9, 10, 11), 1, 1,
+        (vec![Changes], Whole, vec![], vec![Changes], (9, 10, 11), 1, 1,
             Some("changes on disk"), Some(json!(["pendingChanges"])), false),
-        (vec![Counts, Files, Changes], false, vec![], vec![Counts, Files, Changes], (2, 3, 4), 0, 1,
+        (vec![Counts, Files, Changes], Whole, vec![], vec![Counts, Files, Changes], (2, 3, 4), 0, 1,
             Some("counts, file health, changes on disk"),
             Some(json!([COUNT_KEYS, FILE_KEYS, &["pendingChanges"]].concat())), false),
-        (vec![Worktree], false, vec![], vec![Worktree], (9, 10, 11), 1, 0,
+        (vec![Worktree], Whole, vec![], vec![Worktree], (9, 10, 11), 1, 0,
             Some("worktree check"), Some(json!(["worktreeMismatch"])), true),
-        (vec![], true, vec![], vec![Changes], (9, 10, 11), 1, 0,
+        (vec![], SparseUnread, vec![], vec![Changes], (9, 10, 11), 1, 0,
             Some("changes on disk"), Some(json!(["pendingChanges"])), false),
-        (vec![], false, vec!["layerBuild", "indexSync"], vec![LayerBuild, IndexSync], (9, 10, 11), 1, 0,
+        (vec![], Unsettled, vec![], vec![Changes], (9, 10, 11), 1, 0,
+            Some("changes on disk"), Some(json!(["pendingChanges"])), false),
+        (vec![], Whole, vec!["layerBuild", "indexSync"], vec![LayerBuild, IndexSync], (9, 10, 11), 1, 0,
             Some("layer build, index sync"), Some(json!(["layerBuild", "indexSync"])), true),
     ] {
-        let case = format!("held={held:?}, unsettled={unsettled}, builder={builder:?}");
+        let case = format!("held={held:?}, changes={changes:?}, builder={builder:?}");
         let mut status = facts();
         status.index_state = Some(IndexState::Complete);
         status.built_with_version = Some("1.6.2".into());
         status.built_with_extraction_version = Some(28);
-        if !unsettled {
+        if matches!(changes, Whole) {
             status.changes.added = 1;
         }
         let (worktree_tx, worktree_rx) = channel();
@@ -88,13 +97,13 @@ fn collect_deferred_parts() {
                 states: vec![],
             })).unwrap();
         }
-        if unsettled {
-            change_tx.send(Ok(StateRead::Unsettled { states: vec![] })).unwrap();
-        } else if !held.contains(&Changes) {
-            change_tx.send(Ok(StateRead::Read {
-                value: PendingChangeCounts::default(),
-                states: vec![],
-            })).unwrap();
+        if !held.contains(&Changes) {
+            let value = match changes {
+                Whole => StateRead::Read { value: Some(PendingChangeCounts::default()), states: vec![] },
+                SparseUnread => StateRead::Read { value: None, states: vec![] },
+                Unsettled => StateRead::Unsettled { states: vec![] },
+            };
+            change_tx.send(Ok(value)).unwrap();
         }
         super::collect_deferred_parts::collect_deferred_parts(
             &deadline, &mut status, count_rx, file_rx, change_rx, worktree_rx, &builder,
@@ -103,6 +112,9 @@ fn collect_deferred_parts() {
         assert_eq!((status.files, status.nodes, status.edges), counts, "{case}");
         assert_eq!(status.health.parse_errors.len(), errors, "{case}");
         assert_eq!(status.changes.added, added, "{case}");
+        if matches!(changes, SparseUnread) {
+            assert_eq!(status.changes, PendingChangeCounts::default(), "{case}");
+        }
         assert_eq!(status.project_path, std::path::Path::new("/repo"), "{case}");
         assert_eq!(status.built_with_version.as_deref(), Some("1.6.2"), "{case}");
         assert_eq!(status.built_with_extraction_version, Some(28), "{case}");

@@ -1,8 +1,6 @@
 use super::Session;
-use ::server_core::protocol::ErrorCode;
+use ::server_core::protocol::{ErrorCode, PROJECT_REGISTER_MESSAGE};
 use serde_json::{json, Value};
-
-const MESSAGE: &str = "Registration is no longer needed, because a folder's chain comes from version control.";
 
 impl Session {
     pub(super) fn project_register(
@@ -13,6 +11,6 @@ impl Session {
             let message = "ccting/projectRegister is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
         }
-        Ok(json!({"message": MESSAGE}))
+        Ok(json!({"message": PROJECT_REGISTER_MESSAGE}))
     }
 }

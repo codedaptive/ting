@@ -1,4 +1,5 @@
-// codechi:test rit
+// codechi:test zit
+use crate::cli_server::Server;
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use ::builder::registry::{list_registered_projects, register_project, registered_project_of, RegisterOptions};
@@ -54,14 +55,16 @@ impl Drop for RunningServer {
 fn zit_project_register_command() {
     let _slot = process_slot(false);
     let mut failures = Vec::new();
-    for case in ["over a working copy", "relative base", "recorded common dir", "missing folder", "missing base"] {
+    let cases = ["over a working copy", "relative base", "recorded common dir", "missing folder", "missing base", "a chain that loops back"];
+    for case in cases {
         let result = std::panic::catch_unwind(|| {
             let (repo, wt) = worktree(&format!("register-over-{}", case.replace(' ', "-")));
             let state = repo.dir.join("state");
-            let folder = if case == "missing folder" { repo.dir.join("missing-folder") } else { wt };
+            let folder = if case == "missing folder" { repo.dir.join("missing-folder") } else { wt.clone() };
             let base = match case {
-                "missing base" => repo.dir.join("missing-base"),
-                _ => repo.repo(),
+                "missing base" => repo.dir.join("missing-base").display().to_string(),
+                "relative base" => "repo".into(),
+                _ => repo.repo().display().to_string(),
             };
             if case == "recorded common dir" {
                 register_project(&state, &folder, &RegisterOptions {
@@ -70,17 +73,21 @@ fn zit_project_register_command() {
                 }).unwrap();
             }
             let _server = RunningServer::start(&state);
-            let args = vec!["register".into(), folder.display().to_string(), "--base".into(),
-                if case == "relative base" { "repo".into() } else { base.display().to_string() }];
-            let (mut out, mut err) = (Vec::new(), Vec::new());
-            let code = ::cli_host::project_command(
-                &args, &repo.dir,
-                &ServeEnv { state_dir: Some(state.to_str().unwrap().into()), ..ServeEnv::default() },
-                &ASCII_GLYPHS, &mut out, &mut err,
-            );
-            let actual = (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
+            let register = |folder: &Path, base: &str| {
+                let args = vec!["register".into(), folder.display().to_string(), "--base".into(), base.into()];
+                let (mut out, mut err) = (Vec::new(), Vec::new());
+                let code = ::cli_host::project_command(
+                    &args, &repo.dir,
+                    &ServeEnv { state_dir: Some(state.to_str().unwrap().into()), ..ServeEnv::default() },
+                    &ASCII_GLYPHS, &mut out, &mut err,
+                );
+                (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
+            };
             let message = "[OK] Registration is no longer needed, because a folder's chain comes from version control.\n";
-            assert_eq!(actual, (0, message.to_string(), String::new()), "{case}");
+            if case == "a chain that loops back" {
+                assert_eq!(register(&repo.repo(), &wt.display().to_string()), (0, message.to_string(), String::new()), "{case}: setup");
+            }
+            assert_eq!(register(&folder, &base), (0, message.to_string(), String::new()), "{case}");
             if case == "recorded common dir" {
                 assert_eq!(registered_project_of(&state, &folder).unwrap().common_dir, Some("/recorded/.git".into()), "{case}");
             } else {
@@ -92,4 +99,24 @@ fn zit_project_register_command() {
         }
     }
     assert!(failures.is_empty(), "failed rows: {failures:?}");
+}
+
+#[test]
+fn zit_project_register_without_a_server_answers_alone() {
+    let _slot = process_slot(false);
+    let home = Repo::new("register-no-server-state");
+    let afile = home.dir.join("afile");
+    std::fs::write(&afile, "not a directory").unwrap();
+    let state = afile.join("state");
+    let (fixture, wt) = worktree("register-no-server");
+    let output = Server::new(state.clone())
+        .command(&fixture.dir)
+        .env("CCTING_ASCII", "1")
+        .env("NO_COLOR", "1")
+        .arg("project").arg("register").arg(&wt).arg("--base").arg(fixture.repo())
+        .output().unwrap();
+    let actual = (output.status.code(), String::from_utf8(output.stdout).unwrap(), String::from_utf8(output.stderr).unwrap());
+    let message = "[OK] Registration is no longer needed, because a folder's chain comes from version control.\n";
+    assert_eq!(actual, (Some(0), message.to_string(), String::new()));
+    assert!(!state.exists());
 }

@@ -59,7 +59,7 @@ fn zit_status_on_a_stale_layer_answers_the_catch_up_line() {
         };
         let answer = StatusCliCommand::default().answer(&CliCommandCall {
             request: &request, index_root: root.clone(), projects: projects.clone(), layer_state: None,
-            queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
+            queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
             deadline: Deadline::after(Arc::new(RealClock), Duration::from_secs(2)), not_read_in_time: vec![],
         });
         assert_eq!(answer.exit_code, 0, "json={json}: {answer:?}");
@@ -67,8 +67,13 @@ fn zit_status_on_a_stale_layer_answers_the_catch_up_line() {
             let value: serde_json::Value = serde_json::from_str(&answer.stdout).unwrap();
             assert_eq!(value["message"], guidance);
             assert_eq!(value["projectPath"], root.to_str().unwrap());
+            assert!(value["index"].is_object(), "{value}");
+            for key in ["fileCount", "pendingChanges", "notReadInTime"] {
+                assert!(value.get(key).is_none(), "{key}: {value}");
+            }
         } else {
             assert!(answer.stdout.lines().any(|line| line == guidance), "{answer:?}");
+            assert!(!answer.stdout.contains("Not read in time"), "{answer:?}");
         }
     }
 }
