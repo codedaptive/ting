@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use ::repo_state::{GitVcs, OwnLayerFileSource, Vcs};
+use ::repo_state::{has_no_chain, GitVcs, OwnLayerFileSource, Vcs};
 use ::shared::{FileSource, RevisionFileSource};
 use ::source_files::DiskFileSource;
 
@@ -29,28 +29,40 @@ fn assert_reads(source: &dyn FileSource, root: &Path, cases: &[(&str, &[u8])]) {
 #[test]
 fn zit_git_sparse_checkout_reads_left_out_paths_from_head() {
     let (_tree, root) = fixture("own-source-plain");
+    git(&root, &["config", "ccvcslib.trunk", "main"]);
+    git(&root, &["checkout", "-q", "-b", "feature"]);
+    git(&root, &["config", "branch.feature.ccvcslibparent", "main"]);
+    write(&root, "outside/new.rs", "pub fn feature_new() {}\n");
+    write(&root, "outside/b.rs", "pub fn feature_outside() {}\n");
+    git(&root, &["add", "outside/new.rs", "outside/b.rs"]);
+    git(&root, &["commit", "-q", "-m", "feature outside"]);
     git(&root, &["sparse-checkout", "set", "--cone", "inside"]);
     write(&root, "inside/a.rs", "pub fn dirty_inside() {}\n");
     assert!(!root.join("outside/b.rs").exists());
+    assert!(!root.join("outside/new.rs").exists());
 
     let vcs = GitVcs::default();
-    let head = vcs.revision(&root).unwrap();
-    let commit = RevisionFileSource {
-        vcs: &vcs, root: &root, revision: Some(&head), held: &DiskFileSource, is_held: &|_: &str| false,
-    };
-    let source = OwnLayerFileSource::new(&vcs, &root, Arc::new(DiskFileSource), Arc::new(commit));
-    assert_reads(&source, &root, &[
-        ("inside/a.rs", b"pub fn dirty_inside() {}\n"),
-        ("outside/b.rs", b"pub fn main_outside() {}\n"),
-    ]);
-    let entries = source.list_directory(&root).unwrap().entries;
-    for name in ["inside", "outside"] {
-        assert!(entries.iter().any(|entry| entry.name == name), "missing {name}");
+    assert_eq!(has_no_chain(&vcs, &root).unwrap(), false);
+    for _ in 0..2 {
+        let head = vcs.revision(&root).unwrap();
+        let commit = RevisionFileSource {
+            vcs: &vcs, root: &root, revision: Some(&head), held: &DiskFileSource, is_held: &|_: &str| false,
+        };
+        let source = OwnLayerFileSource::new(&vcs, &root, Arc::new(DiskFileSource), Arc::new(commit));
+        assert_reads(&source, &root, &[
+            ("inside/a.rs", b"pub fn dirty_inside() {}\n"),
+            ("outside/b.rs", b"pub fn feature_outside() {}\n"),
+            ("outside/new.rs", b"pub fn feature_new() {}\n"),
+        ]);
+        let entries = source.list_directory(&root).unwrap().entries;
+        for name in ["inside", "outside"] {
+            assert!(entries.iter().any(|entry| entry.name == name), "missing {name}");
+        }
+        let outside = root.join("outside");
+        assert!(source.is_dir(&outside));
+        assert!(source.exists(&outside.join("b.rs")));
+        assert!(source.list_directory(&outside).unwrap().entries.iter().any(|entry| entry.name == "new.rs"));
     }
-    let outside = root.join("outside");
-    assert!(source.is_dir(&outside));
-    assert!(source.exists(&outside.join("b.rs")));
-    assert!(source.list_directory(&outside).unwrap().entries.iter().any(|entry| entry.name == "b.rs"));
 }
 
 #[test]
@@ -72,6 +84,7 @@ fn zit_wuji_folder_reads_a_file_committed_outside_the_cone_at_its_head() {
     write(&root, "inside/a.rs", "pub fn layer_dirty_inside() {}\n");
 
     let vcs = GitVcs::default();
+    assert_eq!(has_no_chain(&vcs, &root).unwrap(), false);
     for _ in 0..2 {
         let head = vcs.revision(&root).unwrap();
         let commit = RevisionFileSource {
