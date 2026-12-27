@@ -1,20 +1,18 @@
 // codechi:test zut
-use super::paths_outside_prefixes::paths_outside_prefixes;
+use super::paths_outside_prefixes;
 
 #[test]
-fn counts_the_paths_no_prefix_holds() {
+fn returns_the_paths_no_prefix_holds_in_input_order() {
     let paths = ["inside", "inside/a.rs", "inside/deep/b.rs", "insider/a.rs", "outside/c.rs", "top.rs"];
-    let rows: [(&str, &[&str], usize); 7] = [
-        ("the whole repository", &[""], 0),
-        ("no prefixes", &[], 6),
-        ("a folder by whole components", &["inside"], 3),
-        ("a file prefix", &["top.rs"], 5),
-        ("two folders", &["inside", "outside"], 2),
-        ("nested prefixes", &["inside", "inside/deep"], 3),
-        ("only the nested one", &["inside/deep"], 5),
-    ];
-    for (case, prefixes, expected) in rows {
-        let prefixes: Vec<String> = prefixes.iter().map(|prefix| prefix.to_string()).collect();
-        assert_eq!(paths_outside_prefixes(paths, &prefixes), expected, "{case}");
+    for (prefixes, expected) in [
+        (vec!["".into()], vec![]),
+        (vec![], vec!["inside", "inside/a.rs", "inside/deep/b.rs", "insider/a.rs", "outside/c.rs", "top.rs"]),
+        (vec!["inside".into()], vec!["insider/a.rs", "outside/c.rs", "top.rs"]),
+        (vec!["top.rs".into()], vec!["inside", "inside/a.rs", "inside/deep/b.rs", "insider/a.rs", "outside/c.rs"]),
+        (vec!["inside".into(), "outside".into()], vec!["insider/a.rs", "top.rs"]),
+        (vec!["inside".into(), "inside/deep".into()], vec!["insider/a.rs", "outside/c.rs", "top.rs"]),
+        (vec!["inside/deep".into()], vec!["inside", "inside/a.rs", "insider/a.rs", "outside/c.rs", "top.rs"]),
+    ] {
+        assert_eq!(paths_outside_prefixes(paths, &prefixes), expected, "{prefixes:?}");
     }
 }
