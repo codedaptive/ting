@@ -35,6 +35,8 @@ pub(in crate::discover) use list_ignored_dirs::list_ignored_dirs;
 #[cfg(test)]
 mod classify_git_dir_tests;
 #[cfg(test)]
+mod classify_git_dir_integration_tests;
+#[cfg(test)]
 mod collapse_ignored_listing_tests;
 #[cfg(test)]
 mod collect_git_files_tests;
@@ -61,6 +63,12 @@ mod include_ignored_pattern_for_tests;
 #[cfg(test)]
 mod is_ignored_by_enclosing_repo_tests;
 #[cfg(test)]
+mod is_ignored_by_enclosing_repo_integration_tests;
+#[cfg(test)]
 mod list_git_ignored_directories_tests;
 #[cfg(test)]
+mod list_git_ignored_directories_integration_tests;
+#[cfg(test)]
 mod list_ignored_dirs_tests;
+#[cfg(test)]
+mod list_ignored_dirs_integration_tests;

@@ -1,9 +1,8 @@
 // codechi:test zut
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::discover::is_ignored_by_enclosing_repo;
-use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use ccvcslib::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
 /// A `Vcs` that knows no repository but answers every `is_ignored` question yes.
 struct IgnoresEverything;
@@ -54,21 +53,4 @@ impl Vcs for IgnoresEverything {
 fn is_ignored_by_enclosing_repo_asks_the_vcs_it_is_given() {
     let absent = std::env::temp_dir().join(format!("tessera-enclosing-absent-{}", std::process::id()));
     assert!(is_ignored_by_enclosing_repo(&IgnoresEverything, &absent));
-}
-
-#[cfg(test)]
-mod integration {
-    use super::*;
-
-    #[test]
-    fn is_true_only_for_a_folder_its_repo_ignores() {
-        let root = std::env::temp_dir().join(format!("tessera-enclosing-{}", std::process::id()));
-        fs::create_dir_all(root.join("child")).unwrap();
-        fs::create_dir_all(root.join("kept")).unwrap();
-        fs::write(root.join(".gitignore"), "/child/\n").unwrap();
-        shared::test_repo::git(&root, &["init", "-q"]);
-        assert!(is_ignored_by_enclosing_repo(&GitVcs::default(), &root.join("child")));
-        assert!(!is_ignored_by_enclosing_repo(&GitVcs::default(), &root.join("kept")));
-        fs::remove_dir_all(&root).unwrap();
-    }
 }

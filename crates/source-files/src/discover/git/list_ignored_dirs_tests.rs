@@ -1,9 +1,8 @@
 // codechi:test zut
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::discover::list_ignored_dirs;
-use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use ccvcslib::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
 /// A `Vcs` that knows no repository but lists `a/`, `b.txt` and `c/` as ignored anywhere.
 struct ListsIgnoredEntries;
@@ -54,20 +53,4 @@ impl Vcs for ListsIgnoredEntries {
 fn list_ignored_dirs_asks_the_vcs_it_is_given() {
     let absent = std::env::temp_dir().join(format!("tessera-list-ignored-absent-{}", std::process::id()));
     assert_eq!(list_ignored_dirs(&ListsIgnoredEntries, &absent), ["a/", "c/"]);
-}
-
-#[cfg(test)]
-mod integration {
-    use super::*;
-
-    #[test]
-    fn lists_the_repos_ignored_folders_and_nothing_outside_git() {
-        let root = std::env::temp_dir().join(format!("tessera-list-ignored-{}", std::process::id()));
-        fs::create_dir_all(root.join("repo/repos/a")).unwrap();
-        fs::write(root.join("repo/repos/a/a.ts"), "x").unwrap();
-        fs::write(root.join("repo/.gitignore"), "/repos/\n").unwrap();
-        shared::test_repo::git(&root.join("repo"), &["init", "-q"]);
-        assert_eq!(list_ignored_dirs(&GitVcs::default(), &root.join("repo")), ["repos/"]);
-        fs::remove_dir_all(&root).unwrap();
-    }
 }

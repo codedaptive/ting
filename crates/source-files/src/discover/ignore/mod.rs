@@ -60,6 +60,8 @@ mod read_git_exclude_extra_patterns_tests;
 #[cfg(test)]
 mod read_gitignore_patterns_tests;
 #[cfg(test)]
+mod read_gitignore_patterns_integration_tests;
+#[cfg(test)]
 mod read_rule_file_patterns_tests;
 #[cfg(test)]
 mod scope_ignore_tests;

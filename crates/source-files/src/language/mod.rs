@@ -49,6 +49,8 @@ pub use shopify_theme_root::shopify_theme_root;
 #[cfg(test)]
 mod detect_language_tests;
 #[cfg(test)]
+mod detect_language_integration_tests;
+#[cfg(test)]
 mod detect_language_with_tests;
 #[cfg(test)]
 mod detect_language_inc_tests;
@@ -81,9 +83,13 @@ mod is_code_file_tests;
 #[cfg(test)]
 mod is_counted_source_tests;
 #[cfg(test)]
+mod is_counted_source_integration_tests;
+#[cfg(test)]
 mod linguist_programming_extensions_tests;
 #[cfg(test)]
 mod is_source_file_tests;
+#[cfg(test)]
+mod is_source_file_integration_tests;
 #[cfg(test)]
 mod is_source_file_with_tests;
 #[cfg(test)]

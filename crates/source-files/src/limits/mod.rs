@@ -7,6 +7,7 @@ mod oversize_stamp;
 mod parse_timeout_message;
 mod parse_timeout_ms;
 mod parse_timeout_result;
+mod parse_until_stopped;
 mod parse_within_budget;
 mod read_bounded_source;
 mod read_bounded_source_with;
@@ -27,6 +28,7 @@ pub use oversize_stamp::oversize_stamp;
 pub use parse_timeout_message::parse_timeout_message;
 pub use parse_timeout_ms::parse_timeout_ms;
 pub use parse_timeout_result::parse_timeout_result;
+pub(crate) use parse_until_stopped::parse_until_stopped;
 pub use parse_within_budget::parse_within_budget;
 pub use read_bounded_source::read_bounded_source;
 pub use read_bounded_source_with::read_bounded_source_with;
@@ -55,9 +57,13 @@ mod parse_timeout_message_tests;
 #[cfg(test)]
 mod parse_timeout_result_tests;
 #[cfg(test)]
+mod parse_until_stopped_tests;
+#[cfg(test)]
 mod parse_within_budget_tests;
 #[cfg(test)]
 mod read_bounded_source_tests;
+#[cfg(test)]
+mod read_bounded_source_integration_tests;
 #[cfg(test)]
 mod read_bounded_source_with_tests;
 #[cfg(test)]
