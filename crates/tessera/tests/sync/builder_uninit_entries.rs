@@ -180,16 +180,40 @@ fn zit_uninit_beside_build_keeps_a_foreign_rebuild_file() {
     assert!(store.file_by_path("src/a.rs").unwrap().is_some());
 }
 
-#[test]
-fn zit_uninit_never_names_an_empty_store_at_the_index_path_foreign() {
-    let tree = temp_tree("uninit-empty-store");
-    let repo = tree.root.join("repo");
-    write(&repo, ".ccting/ccting.db", "");
-    let guard = client(&tree.root.join("state"));
+macro_rules! empty_store_removal_case {
+    ($name:ident, $foreign:expr) => {
+        mod $name {
+            use super::*;
 
-    let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None);
-    assert!(matches!(&answer, Ok(removal) if removal.kept.is_empty()), "{answer:?}");
+            #[test]
+            fn zit_uninit_removes_an_empty_store_at_the_index_path() {
+                let tree = temp_tree(&format!("uninit-empty-store-{}", stringify!($name)));
+                let repo = tree.root.join("repo");
+                write(&repo, ".ccting/ccting.db", "");
+                let foreign = repo.join(".ccting/ccting-own-3.db");
+                let kept = if $foreign {
+                    std::fs::write(&foreign, vec![b'x'; 100]).unwrap();
+                    let path = std::fs::canonicalize(&foreign).unwrap();
+                    vec![KeptIndexEntry { path: path.to_str().unwrap().into(), reason: KeptIndexReason::Foreign }]
+                } else {
+                    vec![]
+                };
+                let guard = client(&tree.root.join("state"));
+                let answer = guard.client.as_ref().unwrap().remove_index_entries_in(repo.to_str().unwrap(), None).unwrap();
+                assert_eq!(answer, IndexRemoval { removed: true, kept, unlinked: vec![] });
+                assert!(!database_path(&repo).exists());
+                if $foreign {
+                    assert_eq!(std::fs::read(&foreign).unwrap(), vec![b'x'; 100]);
+                    assert!(repo.join(".ccting").is_dir());
+                } else {
+                    assert!(!repo.join(".ccting").exists());
+                }
+            }
+        }
+    };
 }
+empty_store_removal_case!(alone, false);
+empty_store_removal_case!(beside_a_foreign_store, true);
 
 #[test]
 fn zit_uninit_never_deletes_a_foreign_ccting_db() {

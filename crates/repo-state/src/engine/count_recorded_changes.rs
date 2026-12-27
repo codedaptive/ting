@@ -1,8 +1,8 @@
-use std::collections::HashSet;
 use std::path::Path;
 
 use super::count_candidate_changes::count_candidate_changes;
 use super::is_scope_file::is_scope_file;
+use super::still_a_recorded_source::still_a_recorded_source;
 use super::PendingChangeCounts;
 use ::shared::FileRecord;
 use ::store::StoreError;
@@ -12,7 +12,7 @@ pub fn count_recorded_changes(
     pending: &[String],
     records_of: &mut dyn FnMut(&[&str]) -> Result<Vec<FileRecord>, StoreError>,
     in_scope: &dyn Fn(&str) -> bool,
-    left_out: &dyn Fn() -> HashSet<String>,
+    held: &dyn Fn(&str) -> bool,
 ) -> Result<Option<PendingChangeCounts>, StoreError> {
     let mut candidates = pending.to_vec();
     candidates.sort_unstable();
@@ -30,9 +30,10 @@ pub fn count_recorded_changes(
         candidates,
         &records,
         &|path, has_record| {
-            has_record || (root.join(path).symlink_metadata().is_ok() && in_scope(path))
+            still_a_recorded_source(root, path, has_record)
+                || (root.join(path).symlink_metadata().is_ok() && in_scope(path))
         },
-        left_out,
+        held,
     )
     .map(Some)
 }

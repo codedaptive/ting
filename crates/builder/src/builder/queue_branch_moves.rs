@@ -5,6 +5,7 @@ use super::branch_tips_now::branch_tips_now;
 use super::chain_branches::chain_branches;
 use super::moved_branch_parent::{moved_branch_parent, MovedBranchParent};
 use super::parent_graph::parent_graph;
+use super::pinned_branch_moves::pinned_branch_moves;
 use super::published_graph::published_graph;
 use super::root_from_nothing::root_from_nothing;
 use super::service_shared::ServiceShared;
@@ -33,7 +34,9 @@ pub(super) fn queue_branch_moves(shared: &ServiceShared, folder: &Path, vcs: &dy
         .branches
         .iter()
         .filter(|newest| newest.repository == repository)
-        .map(|newest| newest.branch.clone())
+        .map(|newest| &newest.branch)
+        .chain(registry.graphs.iter().filter(|graph| graph.repository == repository).flat_map(|graph| &graph.branches))
+        .cloned()
         .collect();
     branches.sort();
     branches.dedup();
@@ -49,11 +52,16 @@ pub(super) fn queue_branch_moves(shared: &ServiceShared, folder: &Path, vcs: &dy
         outside: &outside,
         lineage: chain_branches(vcs, folder).unwrap_or_default(),
     };
+    let pinned = pinned_branch_moves(&registry, &tips)
+        .into_iter()
+        .map(|(graph, branch, commit)| (branch, commit, graph.parent.as_deref()));
     let targets: Vec<(GraphTarget, bool)> = branch_move_targets(&registry, &tips)
         .into_iter()
-        .filter_map(|(newest, commit)| {
-            first_target(&pass, &newest.branch, &commit, newest.parent.as_deref())
-                .map_err(|error| shared.log(&format!("could not prepare the graph of {} at {commit}: {error}", newest.branch)))
+        .map(|(newest, commit)| (newest.branch.as_str(), commit, newest.parent.as_deref()))
+        .chain(pinned)
+        .filter_map(|(branch, commit, parent)| {
+            first_target(&pass, branch, &commit, parent)
+                .map_err(|error| shared.log(&format!("could not prepare the graph of {branch} at {commit}: {error}")))
                 .ok()
         })
         .filter(|target| published_graph(&registry, &target.key(), &outside).is_none())

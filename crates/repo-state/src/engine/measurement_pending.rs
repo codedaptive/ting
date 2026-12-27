@@ -5,14 +5,14 @@ use std::sync::{Condvar, Mutex, PoisonError};
 use std::time::Duration;
 
 use super::measurement_stop::MeasurementStop;
-use super::PendingChangeCounts;
+use super::PendingChangeReport;
 use ::store::StoreError;
 
-pub(super) type Answer = Result<Option<PendingChangeCounts>, StoreError>;
+pub(super) type Answer = Result<Option<PendingChangeReport>, StoreError>;
 
 struct Settled {
     original: Option<StoreError>,
-    repeated: Result<Option<PendingChangeCounts>, String>,
+    repeated: Result<Option<PendingChangeReport>, String>,
 }
 
 pub(super) struct MeasurementPending {

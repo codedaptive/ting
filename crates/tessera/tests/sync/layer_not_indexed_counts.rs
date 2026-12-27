@@ -97,6 +97,7 @@ fn zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base() {
     let layer = f.catch_up(&vcs);
     counts(&layer, "2", "3", "2");
     layer.set_metadata(NOT_INDEXED_IGNORED_PATHS_KEY, "9", 1).unwrap();
+    let writes = layer.write_count().unwrap();
     drop(layer);
     let assert_full_counts = || {
         let own = LayeredStore::open_reader(&f.tree.root.join("layer.db"),
@@ -117,6 +118,8 @@ fn zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base() {
         &|| Ok(Box::new(Store::open_reader(f.base.path()).unwrap())), &vcs, &f.folder,
         &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_none());
+    assert_eq!(layer.write_count().unwrap(), writes);
+    assert_full_counts();
     let result = sync_current_overlay(&layer, &vcs, &f.folder, None, &options(&vcs), None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
     layer.set_metadata(OVERLAY_BUILD_KEY, "1", 1).unwrap();

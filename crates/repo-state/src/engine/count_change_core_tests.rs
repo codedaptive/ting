@@ -1,8 +1,7 @@
 // codechi:test rit
-use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 
-use super::changes_since_index::changes_since_index_with_phases;
+use super::changes_since_index_report::changes_since_index_with_phases;
 use super::count_change_core::{count_change_core, CountPhase};
 use super::count_changes_since_index::count_changes_since_index_with_phases;
 use ::index::engine::engine_test_support::built;
@@ -11,7 +10,7 @@ use super::measurement_phase::{MeasurementPhase, PhaseHook};
 use super::measurement_stop::MeasurementStop;
 use super::measurement_test_lock::probe;
 use super::measurement_test_support::{database_of, database_reader, LONG};
-use super::{ChangesSinceIndexOptions, PendingChangeCounts};
+use super::{ChangesSinceIndexOptions, PendingChangeCounts, PendingChangeReport};
 use ::source_files::hash_content;
 use ::source_files::ScanConfig;
 use ::store::StoreBatch;
@@ -22,13 +21,13 @@ fn rit_absent_tracked_path_counts_as_removed_unless_left_out() {
     let (root, _writer) = built("count-left-out", &[("gone.rs", "pub fn gone() {}\n")]);
     std::fs::remove_file(root.join("gone.rs")).unwrap();
     let reader = database_reader(&database_of(&root));
-    for (left_out, removed) in [(HashSet::new(), 1), (HashSet::from(["gone.rs".to_owned()]), 0)] {
+    for (held, removed) in [(true, 1), (false, 0)] {
         let mut candidates = Vec::new();
         let counts = count_change_core(
             &root,
             &reader,
             &ScanConfig::default(),
-            &left_out,
+            &|path| held || path != "gone.rs",
             |phase| -> Result<(), StoreError> {
                 if let CountPhase::Candidate(path) = phase {
                     candidates.push(path.to_owned());
@@ -37,8 +36,8 @@ fn rit_absent_tracked_path_counts_as_removed_unless_left_out() {
             },
         )
         .unwrap();
-        assert_eq!(counts.removed, removed, "{left_out:?}");
-        assert_eq!(candidates.len(), removed, "{left_out:?}");
+        assert_eq!(counts.removed, removed, "held={held}");
+        assert_eq!(candidates.len(), removed, "held={held}");
     }
 }
 
@@ -53,7 +52,7 @@ fn rit_classified_observes_applied_results_before_the_next_candidate() {
         &root,
         &database_reader(&database_of(&root)),
         &ScanConfig::default(),
-        &HashSet::new(),
+        &|_| true,
         |phase| -> Result<(), StoreError> {
             match phase {
                 CountPhase::Candidate("a.rs") => {
@@ -123,15 +122,12 @@ fn rit_inline_and_worker_load_tracked_hashes_before_discovery() {
         crate::end_freshness_measurements();
         assert_eq!(
             counts,
-            PendingChangeCounts {
-                modified: 1,
-                ..Default::default()
-            },
+            PendingChangeReport { counts: PendingChangeCounts { modified: 1, ..Default::default() }, sparse_unread: false },
             "the pre-discovery hash was used"
         );
         assert_eq!(
-            crate::count_changes_since_index(&root, &reader, &ScanConfig::default()).unwrap(),
-            PendingChangeCounts::default(),
+            crate::count_pending_changes_report(&root, &reader, &ScanConfig::default(), None).unwrap(),
+            PendingChangeReport { counts: PendingChangeCounts::default(), sparse_unread: false },
             "the writer's later hash is visible only to the next count"
         );
     }

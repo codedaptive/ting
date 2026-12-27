@@ -269,6 +269,7 @@ macro_rules! cancelled_catch_up_case {
                 f.change_worktree();
                 let path = database_path(&f.worktree);
                 let vcs = GitVcs::default();
+                let mut built_writes = None;
                 match $kind {
                     "missing" => assert!(!path.exists()),
                     "marked" => f.interrupted(),
@@ -277,6 +278,7 @@ macro_rules! cancelled_catch_up_case {
                         let (handle, result) = build_overlay(layer, f.base.content_revision().unwrap(), &vcs,
                             &f.worktree, &Revision(f.commit.clone()), &options(&vcs), &mut |_| {}, None).unwrap();
                         assert!(result.success);
+                        built_writes = Some(handle.write_count().unwrap());
                         match $kind {
                             "stale" => handle.set_metadata(INDEXED_AT_COMMIT_KEY, "", 1_000).unwrap(),
                             "scope" => handle.set_metadata(LAYER_SCOPE_DIGEST_KEY, "", 1_000).unwrap(),
@@ -309,6 +311,7 @@ macro_rules! cancelled_catch_up_case {
                     &options(&vcs), &mut progress, Some(&cancel)).unwrap();
                 if $kind == "refresh" {
                     assert!(result.is_none());
+                    assert_eq!(Some(handle.write_count().unwrap()), built_writes);
                     assert!(!cancel.load(Ordering::SeqCst));
                     assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
                     assert!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
@@ -448,6 +451,7 @@ fn zit_a_layer_edit_that_moves_a_node_pairs_it_and_shows_no_base_edge_into_the_o
     let vcs = GitVcs::default();
     let opts = IndexOptions { resolve: true, ..options(&vcs) };
     let mut previous_id: Option<String> = None;
+    let mut previous_writes = None;
 
     for (pass, body) in [(1, "\npub fn dirty() {}\n"), (2, "\n\n\npub fn dirty() {}\n")] {
         write(&f.worktree, "dirty.rs", body);
@@ -457,7 +461,12 @@ fn zit_a_layer_edit_that_moves_a_node_pairs_it_and_shows_no_base_edge_into_the_o
                 &f.worktree, &opts, &mut |_| {}, None).unwrap();
             (layer, result.is_some_and(|result| result.success))
         } else {
-            let layer = LayeredStore::open(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
+            let (layer, result) = catch_up_overlay(&database_path(&f.worktree), &|| Ok(f.base_reader()), &vcs,
+                &f.worktree, &opts, &mut |_| {}, None).unwrap();
+            assert!(result.is_none());
+            assert_eq!(Some(layer.write_count().unwrap()), previous_writes);
+            let dirty = layer.nodes_by_file("dirty.rs").unwrap().into_iter().find(|node| node.name == "dirty").unwrap();
+            assert_eq!(dirty.start_line, 2);
             let changes = ::watcher::ChangeSet { changed: vec!["dirty.rs".into()], ..Default::default() };
             let result = ::index::sync_paths(&f.worktree, &layer, &changes, &opts, None, &mut NoSearchSink,
                 &mut |_| {}, None).unwrap();
@@ -494,6 +503,7 @@ fn zit_a_layer_edit_that_moves_a_node_pairs_it_and_shows_no_base_edge_into_the_o
         assert_eq!(layer.counts().unwrap().edges, full.counts().unwrap().edges, "pass {pass}: edge count");
         assert_eq!(graph_rows(&layer).1, graph_rows(&full).1, "pass {pass}: graph edges");
         previous_id = Some(fresh_id);
+        previous_writes = Some(layer.write_count().unwrap());
     }
 }
 

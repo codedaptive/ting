@@ -44,7 +44,7 @@ fn classifies_discovered_and_missing_candidates() {
                 assert_eq!(tracked, path != "new.rs", "{path}");
                 p != "hidden.rs"
             },
-            &|| ["sparse.rs".into(), "sparse-present.rs".into()].into(),
+            &|p| p != "sparse.rs" && p != "sparse-present.rs",
         )
         .unwrap();
         assert_eq!(

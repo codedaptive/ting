@@ -93,4 +93,50 @@ fn zit_layer_catch_up_after_base_moves_updates_its_search_index() {
     write(&f.folder, "layer.rs", "pub fn layermovedmarker() {}\n");
     let layer = f.catch_up(&vcs);
     assert_layer_search(&f.db(), &layer, "layer.rs", "layermovedmarker");
+    let mut reader = SearchReader::open(&f.db()).unwrap().unwrap();
+    assert!(reader.phrase_matches(&["layeraddedmarker".into()], false).unwrap().ids.is_empty(),
+        "the layer sidecar must not retain the old layer symbol");
+}
+
+#[test]
+fn zit_layer_return_to_base_drops_its_search_rows() {
+    let mut failed = Vec::new();
+    for (case, incomplete) in [("complete", false), ("incomplete", true)] {
+        let result = std::panic::catch_unwind(|| {
+            let vcs = GitVcs::default();
+            let f = Fixture::new(&format!("layer-search-return-{case}"), &vcs);
+            let layer = f.catch_up(&vcs);
+            write(&f.folder, "base.rs", "pub fn baseonlymarker() {}\npub fn layerreturnmarker() {}\n");
+            let result = sync_current_overlay(&layer, &vcs, &f.folder, None, &options(&vcs), None).unwrap();
+            assert!(result.success, "{case}: initial sync failed: {result:?}");
+            assert!(layer.held_paths().unwrap().contains("base.rs"), "{case}: base.rs must be held");
+            let old_ids: Vec<_> = layer.nodes_by_file("base.rs").unwrap().into_iter().map(|node| node.id).collect();
+            let mut reader = SearchReader::open(&f.db()).unwrap().unwrap();
+            let ids = reader.phrase_matches(&["layerreturnmarker".into()], false).unwrap().ids;
+            assert!(old_ids.iter().any(|id| ids.contains(id)), "{case}: layer search must find the held node");
+            drop(reader);
+
+            git(&f.folder, &["checkout", "--", "base.rs"]);
+            if incomplete {
+                layer.begin_index_job(123).unwrap();
+            }
+            let result = sync_current_overlay(&layer, &vcs, &f.folder, None, &options(&vcs), None).unwrap();
+            assert!(result.success, "{case}: return sync failed: {result:?}");
+            assert!(!layer.held_paths().unwrap().contains("base.rs"), "{case}: base.rs must return to base");
+            let mut reader = SearchReader::open(&f.db()).unwrap().unwrap();
+            for name in ["layerreturnmarker", "baseonlymarker"] {
+                let ids = reader.phrase_matches(&[name.into()], false).unwrap().ids;
+                if name == "layerreturnmarker" {
+                    assert!(ids.is_empty(), "{case}: returned marker remains in layer search: {ids:?}");
+                }
+                assert!(old_ids.iter().all(|id| !ids.contains(id)),
+                    "{case}: old layer nodes remain in search for {name}: {ids:?}");
+            }
+            assert_eq!(reader.store_revision(), Some(layer.content_revision().unwrap()), "{case}: layer search stamp");
+        });
+        if result.is_err() {
+            failed.push(case);
+        }
+    }
+    assert!(failed.is_empty(), "failed cases: {failed:?}");
 }

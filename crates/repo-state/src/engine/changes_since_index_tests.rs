@@ -4,8 +4,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use super::changes_since_index::{
-    changes_since_index, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
+use super::changes_since_index_report::{
+    changes_since_index_report, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
 };
 use super::changes_since_index_options::ChangesSinceIndexOptions;
 use ::index::engine::engine_test_support::built;
@@ -16,7 +16,7 @@ use super::measurement_test_lock::probe;
 use super::measurement_test_support::{
     database_of, database_reader, wait_until, Hold, PhaseHook, LIMIT, LONG,
 };
-use super::pending_change_counts::PendingChangeCounts;
+use super::{PendingChangeCounts, PendingChangeReport};
 use ::source_files::ScanConfig;
 use ::store::Store;
 use ::store::StoreError;
@@ -41,15 +41,13 @@ fn reader(root: &Path) -> Store {
     Store::open_reader(&root.parent().unwrap().join("index.db")).unwrap()
 }
 
-fn counts(added: usize, modified: usize, removed: usize) -> PendingChangeCounts {
-    PendingChangeCounts {
-        added,
-        modified,
-        removed,
+fn counts(added: usize, modified: usize, removed: usize) -> PendingChangeReport {
+    PendingChangeReport {
+        counts: PendingChangeCounts { added, modified, removed },
+        sparse_unread: false,
     }
 }
 
-/// Accept the original NoIndex failure, or its shared Unreadable form with the pinned index path and original Display.
 fn is_shared_failure(error: &StoreError, database: &Path, original: &str) -> bool {
     match error {
         StoreError::NoIndex { path } => path.as_path() == database,
@@ -72,7 +70,7 @@ fn rit_an_edit_an_add_and_a_delete_are_counted_against_the_index() {
         ..ChangesSinceIndexOptions::default()
     };
     assert_eq!(
-        changes_since_index(&root, &store, &options).unwrap(),
+        changes_since_index_report(&root, &store, &options).unwrap(),
         Some(counts(0, 0, 0))
     );
     put(&root, "a.rs", "pub fn a() {}\npub fn a2() {}\n");
@@ -80,7 +78,7 @@ fn rit_an_edit_an_add_and_a_delete_are_counted_against_the_index() {
     put(&root, "e.rs", "pub fn e() {}\n");
     put(&root, "f.rs", "pub fn f() {}\n");
     assert_eq!(
-        changes_since_index(&root, &store, &options).unwrap(),
+        changes_since_index_report(&root, &store, &options).unwrap(),
         Some(counts(2, 1, 1))
     );
 }
@@ -125,11 +123,11 @@ fn rit_discovery_settings_decide_what_is_removed_and_an_unreadable_file_is_not_c
     };
     // Discovery keeps the regular unreadable file; only the excluded `keep/d.rs` is removed.
     assert_eq!(
-        changes_since_index(&root, &store, &options).unwrap(),
+        changes_since_index_report(&root, &store, &options).unwrap(),
         Some(counts(0, 0, 1))
     );
     assert_eq!(
-        crate::count_changes_since_index(&root, &store, &options.scan).unwrap(),
+        crate::count_pending_changes_report(&root, &store, &options.scan, None).unwrap(),
         counts(0, 0, 1)
     );
     crate::end_freshness_measurements();
@@ -153,7 +151,7 @@ fn rit_a_tracked_file_replaced_by_a_directory_is_removed_by_discovery() {
         ..ChangesSinceIndexOptions::default()
     };
     assert_eq!(
-        changes_since_index(&root, &store, &options).unwrap(),
+        changes_since_index_report(&root, &store, &options).unwrap(),
         Some(counts(0, 0, 2))
     );
 }
@@ -179,7 +177,7 @@ fn a_zero_bound_answers_unknown() {
         clock: &clock,
         ..Default::default()
     };
-    assert_eq!(changes_since_index(&root, &store, &options).unwrap(), None);
+    assert_eq!(changes_since_index_report(&root, &store, &options).unwrap(), None);
     assert_eq!(reads.load(Ordering::SeqCst), 1);
 }
 
@@ -224,7 +222,7 @@ fn rit_a_bound_passed_mid_count_answers_unknown_and_one_not_reached_answers_the_
         ..Default::default()
     };
     assert_eq!(
-        changes_since_index(&root, &store, &long).unwrap(),
+        changes_since_index_report(&root, &store, &long).unwrap(),
         Some(counts(1, 0, 0))
     );
 }
@@ -262,7 +260,7 @@ fn rit_discovered_file_gone_before_read_is_removed_on_the_first_count() {
         Some(counts(0, 0, 1)),
         "a discovered tracked file lost before its read is removed immediately"
     );
-    let next = changes_since_index(
+    let next = changes_since_index_report(
         &root,
         &store,
         &ChangesSinceIndexOptions {
@@ -292,7 +290,7 @@ fn rit_counting_leaves_the_store_untouched() {
         writer.file_hashes().unwrap(),
         writer.counts().unwrap(),
     );
-    changes_since_index(
+    changes_since_index_report(
         &root,
         &store,
         &ChangesSinceIndexOptions {
@@ -335,12 +333,12 @@ fn rit_shared_measurement_second_caller_joins_root_in_flight() {
     let (owner, joiner) = std::thread::scope(|scope| {
         let release = release;
         let owner =
-            scope.spawn(|| changes_since_index(&root, &database_reader(&database), &owner_options));
+            scope.spawn(|| changes_since_index_report(&root, &database_reader(&database), &owner_options));
         parked
             .recv_timeout(LIMIT)
             .expect("the owner parks at its first checkpoint");
         let joiner = scope
-            .spawn(|| changes_since_index(&root, &database_reader(&database), &joiner_options));
+            .spawn(|| changes_since_index_report(&root, &database_reader(&database), &joiner_options));
         assert!(
             wait_until(|| ACTIVE_MEASUREMENTS.waiters(&root) == 2),
             "the joiner is registered"
@@ -381,12 +379,12 @@ fn rit_shared_measurement_spelling_joins_root_in_flight() {
     let (owner, joiner) = std::thread::scope(|scope| {
         let release = release;
         let owner =
-            scope.spawn(|| changes_since_index(&root, &database_reader(&database), &owner_options));
+            scope.spawn(|| changes_since_index_report(&root, &database_reader(&database), &owner_options));
         parked
             .recv_timeout(LIMIT)
             .expect("the owner parks at its first checkpoint");
         let joiner = scope
-            .spawn(|| changes_since_index(&spelled, &database_reader(&database), &joiner_options));
+            .spawn(|| changes_since_index_report(&spelled, &database_reader(&database), &joiner_options));
         assert!(
             wait_until(|| ACTIVE_MEASUREMENTS.waiters(&root) == 2),
             "the spelling joins the registered owner"
@@ -438,12 +436,12 @@ fn rit_shared_measurement_joins_root_in_flight_with_both_slots_held() {
         let release = release;
         let other_release = other_release;
         let owner =
-            scope.spawn(|| changes_since_index(&root, &database_reader(&database), &owner_options));
+            scope.spawn(|| changes_since_index_report(&root, &database_reader(&database), &owner_options));
         parked
             .recv_timeout(LIMIT)
             .expect("the owner parks at its first checkpoint");
         let other_call = scope.spawn(|| {
-            changes_since_index(
+            changes_since_index_report(
                 &other_root,
                 &database_reader(&other_database),
                 &other_options,
@@ -453,7 +451,7 @@ fn rit_shared_measurement_joins_root_in_flight_with_both_slots_held() {
             .recv_timeout(LIMIT)
             .expect("the other root takes the spare slot and parks");
         let joiner = scope
-            .spawn(|| changes_since_index(&root, &database_reader(&database), &joiner_options));
+            .spawn(|| changes_since_index_report(&root, &database_reader(&database), &joiner_options));
         assert!(
             wait_until(|| ACTIVE_MEASUREMENTS.waiters(&root) == 2),
             "the joiner is registered with both slots held"
@@ -503,12 +501,12 @@ fn rit_shared_measurement_other_root_uses_the_spare_slot() {
     let (owner, other_answer) = std::thread::scope(|scope| {
         let release = release;
         let owner =
-            scope.spawn(|| changes_since_index(&root, &database_reader(&database), &owner_options));
+            scope.spawn(|| changes_since_index_report(&root, &database_reader(&database), &owner_options));
         parked
             .recv_timeout(LIMIT)
             .expect("the owner parks at its first checkpoint");
         let other_answer =
-            changes_since_index(&other_root, &database_reader(&other_database), &default);
+            changes_since_index_report(&other_root, &database_reader(&other_database), &default);
         drop(release);
         (owner.join().unwrap(), other_answer)
     });
@@ -546,12 +544,12 @@ fn rit_shared_measurement_store_error_reaches_every_caller() {
         let release = release;
         let joiner_release = joiner_release;
         let owner =
-            scope.spawn(|| changes_since_index(&root, &database_reader(&database), &owner_options));
+            scope.spawn(|| changes_since_index_report(&root, &database_reader(&database), &owner_options));
         parked
             .recv_timeout(LIMIT)
             .expect("the owner parks at its first checkpoint");
         let joiner = scope
-            .spawn(|| changes_since_index(&root, &database_reader(&database), &joiner_options));
+            .spawn(|| changes_since_index_report(&root, &database_reader(&database), &joiner_options));
         joiner_parked
             .recv_timeout(LIMIT)
             .expect("the joiner parks at its first checkpoint");

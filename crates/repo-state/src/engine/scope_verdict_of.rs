@@ -3,11 +3,11 @@ use std::path::Path;
 
 use super::scope_verdict::ScopeVerdict;
 use ::shared::Language;
-use ::source_files::is_source_file;
-use ::source_files::ScopeIgnore;
+use ::source_files::{is_source_file_with, ScopeIgnore};
 
 impl ScopeVerdict {
     pub fn of(
+        files: &dyn ::shared::FileSource,
         path: &str,
         root: &Path,
         overrides: Option<&HashMap<String, Language>>,
@@ -15,7 +15,7 @@ impl ScopeVerdict {
     ) -> ScopeVerdict {
         if scope.ignores(path) {
             ScopeVerdict::Ignored
-        } else if !is_source_file(path, overrides, Some(root)) {
+        } else if !is_source_file_with(files, path, overrides, Some(root)) {
             ScopeVerdict::NotIndexable
         } else {
             ScopeVerdict::InScope

@@ -3,8 +3,8 @@ use std::path::Path;
 #[cfg(test)]
 use super::count_change_core::count_change_core;
 #[cfg(test)]
-use super::left_out_paths::left_out_paths;
-use super::{count_pending_changes, PendingChangeCounts};
+use super::held_in_folder;
+use super::{count_pending_changes_report, PendingChangeCounts};
 use ::source_files::ScanConfig;
 #[cfg(test)]
 use ::store::IndexRead;
@@ -17,7 +17,7 @@ pub fn count_changes_since_index(
     reader: &::store::Store,
     scan: &ScanConfig,
 ) -> Result<PendingChangeCounts, StoreError> {
-    count_pending_changes(root, reader, scan, None)
+    Ok(count_pending_changes_report(root, reader, scan, None)?.counts)
 }
 
 #[cfg(test)]
@@ -26,11 +26,14 @@ pub(super) fn count_changes_since_index_with_phases<R: IndexRead + SyncReads + ?
     reader: &R,
     scan: &ScanConfig,
     hook: super::measurement_phase::PhaseHook,
-) -> Result<PendingChangeCounts, StoreError> {
+) -> Result<super::PendingChangeReport, StoreError> {
     let stop = super::measurement_stop::MeasurementStop::default();
-    let left_out = left_out_paths(&::shared::git::default_vcs(), root);
-    count_change_core(root, reader, scan, &left_out, |phase| {
+    let vcs = ::shared::git::default_vcs();
+    let sparse_unread = std::cell::Cell::new(false);
+    let held = super::count_held::count_held(held_in_folder(&vcs, root), &sparse_unread);
+    let counts = count_change_core(root, reader, scan, &held, |phase| {
         super::measurement_phase::observe(phase, &stop, &Some(hook.clone()));
         Ok(())
-    })
+    })?;
+    Ok(super::PendingChangeReport { counts, sparse_unread: sparse_unread.get() })
 }

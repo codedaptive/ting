@@ -6,7 +6,7 @@ use super::parent_place::ParentPlace;
 use super::paths_to_bring::paths_to_bring;
 use super::sync_tree_paths::sync_tree_paths;
 use ::index::overlay::return_to_base;
-use ::index::{now_ms, IndexOptions};
+use ::index::{now_ms, IndexOptions, NoSearchSink};
 use ::store::layer_file::{HeldPath, LayerFileReads, LayerFileWrites};
 use ::store::{Store, StoreError};
 use ::watch_sync::{classify_store_error, WatchSyncError};
@@ -32,7 +32,7 @@ pub(super) fn bring_layer_paths(
         store.begin_index_job(stamp).map_err(store_error)?;
         return_to_base(store, &returning.iter().cloned().collect::<Vec<_>>(), stamp).map_err(store_error)?;
     }
-    sync_tree_paths(store, tree, &synced, in_scope, options, cancel)?;
+    sync_tree_paths(store, tree, &synced, in_scope, options, &mut NoSearchSink, cancel)?;
     let held_before = |path: &str| match parent_place {
         Some(place) => Ok(parent.contains_key(path) && (place.in_scope)(path)),
         None => store.base_file_hash(path).map(|hash| hash.is_some()),

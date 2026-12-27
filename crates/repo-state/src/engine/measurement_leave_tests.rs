@@ -5,13 +5,13 @@ use super::measurement_leave::MeasurementLeave;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_settlement::measurement_settlement;
 use super::measurement_test_support::registered_pending;
-use super::PendingChangeCounts;
+use super::{PendingChangeCounts, PendingChangeReport};
 
 #[test]
 fn a_leave_settles_the_measurement_unknown_only_when_the_last_waiter_leaves_it_unsettled() {
-    let counts = PendingChangeCounts {
-        added: 4,
-        ..Default::default()
+    let counts = PendingChangeReport {
+        counts: PendingChangeCounts { added: 4, ..Default::default() },
+        sparse_unread: false,
     };
     let rows = [
         ("another waiter remains", 2, None, 1, 2, None),

@@ -21,5 +21,6 @@ pub fn sync_paths_judged(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, StoreError> {
-    sync_paths_judged_counted(root, store, changes, options, in_scope, search, progress, cancel).map(|(result, _)| result)
+    let judge = |path: &str, _: bool| Some(in_scope(path));
+    sync_paths_judged_counted(root, store, changes, options, &judge, search, progress, cancel).map(|(result, _)| result)
 }

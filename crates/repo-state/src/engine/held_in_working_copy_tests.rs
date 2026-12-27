@@ -1,0 +1,101 @@
+// codechi:test zit
+use super::held_in_working_copy;
+use super::sparse_vcs::SparseVcs;
+use crate::temp_dir;
+use ::shared::git::default_vcs;
+use std::fs;
+
+#[test]
+fn held_in_working_copy_uses_the_injected_sparse_set() {
+    let root = temp_dir("injected-sparse");
+    let vcs = SparseVcs {
+        top: root.to_path_buf(),
+        leaves_out: |_, path| Ok(path == "hidden.py"),
+    };
+    let held = held_in_working_copy(&vcs, &root);
+    for (path, expected) in [("hidden.py", false), ("visible.py", true)] {
+        assert_eq!(held(path), expected, "{path}");
+    }
+}
+
+#[test]
+fn git_sparse_set_applies_to_untracked_files_and_folders() {
+    let vcs = default_vcs();
+    let root = temp_dir("git-held");
+    assert!(std::process::Command::new("git").args(["init", "-q"]).current_dir(&root).status().unwrap().success());
+    fs::create_dir(root.join("docs")).unwrap();
+    fs::write(root.join("docs/local"), "#!/usr/bin/python3").unwrap();
+    fs::write(root.join("docs/tracked"), "tracked").unwrap();
+    assert!(std::process::Command::new("git").args(["add", "docs/tracked"]).current_dir(&root).status().unwrap().success());
+    fs::write(root.join(".git/info/sparse-checkout"), "/*\n!/*/\n/src/\n").unwrap();
+    assert!(held_in_working_copy(&vcs, &root)("docs/local"));
+    assert!(std::process::Command::new("git")
+        .args(["update-index", "--skip-worktree", "docs/tracked"])
+        .current_dir(&root)
+        .status()
+        .unwrap()
+        .success());
+    let held = held_in_working_copy(&vcs, &root);
+    for (path, expected) in [
+        ("docs/local", false),
+        ("src/a.rs", true),
+        ("src/", true),
+        ("docs", false),
+        ("docs/", false),
+        ("top.rs", true),
+    ] {
+        assert_eq!(held(path), expected, "{path}");
+    }
+}
+
+#[test]
+fn jj_sparse_set_holds_only_matching_components() {
+    let vcs = default_vcs();
+    let root = temp_dir("jj-held");
+    fs::create_dir_all(root.join(".jj/working_copy")).unwrap();
+    fs::write(root.join(".jj/working_copy/tree_state"), b"\x1a\x06\x0a\x04src/").unwrap();
+    let held = held_in_working_copy(&vcs, &root);
+    for (path, expected) in [("", false), ("src/a.rs", true), ("src", true), ("docs/x", false), ("docs", false)] {
+        assert_eq!(held(path), expected, "{path}");
+    }
+}
+
+#[test]
+fn counts_the_paths_no_prefix_holds() {
+    let paths = ["inside", "inside/a.rs", "inside/deep/b.rs", "insider/a.rs", "outside/c.rs", "top.rs"];
+    let rows: [(&str, &[&str], usize); 7] = [
+        ("the whole repository", &[""], 0),
+        ("no prefixes", &[], 6),
+        ("a folder by whole components", &["inside"], 3),
+        ("a file prefix", &["top.rs"], 5),
+        ("two folders", &["inside", "outside"], 2),
+        ("nested prefixes", &["inside", "inside/deep"], 3),
+        ("only the nested one", &["inside/deep"], 5),
+    ];
+    let vcs = default_vcs();
+    let root = temp_dir("jj-prefixes");
+    fs::create_dir_all(root.join(".jj/working_copy")).unwrap();
+    for (case, prefixes, expected) in rows {
+        let mut bytes = vec![0x1a, 0];
+        for prefix in prefixes {
+            bytes.extend([0x0a, u8::try_from(prefix.len()).unwrap()]);
+            bytes.extend(prefix.as_bytes());
+        }
+        bytes[1] = u8::try_from(bytes.len() - 2).unwrap();
+        fs::write(root.join(".jj/working_copy/tree_state"), bytes).unwrap();
+        let held = held_in_working_copy(&vcs, &root);
+        assert_eq!(paths.iter().filter(|path| !held(path)).count(), expected, "{case}");
+    }
+}
+
+#[test]
+fn a_folder_with_no_repository_of_its_own_holds_every_path() {
+    let vcs = default_vcs();
+    let root = temp_dir("held-plain-folder");
+    fs::create_dir_all(root.join("docs")).unwrap();
+    fs::write(root.join("docs/local.py"), "#!/usr/bin/env python3\n").unwrap();
+    let held = held_in_working_copy(&vcs, &root);
+    for path in ["", "docs", "docs/local.py", "top.rs"] {
+        assert!(held(path), "{path}");
+    }
+}
