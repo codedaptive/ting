@@ -75,6 +75,7 @@ mod layer_has_finished_job;
 mod layer_path_after;
 #[cfg(test)]
 mod layer_path_after_tests;
+mod left_out_changes;
 mod left_out_returning;
 #[cfg(test)]
 mod left_out_returning_tests;
@@ -95,6 +96,7 @@ mod overlay_snapshot_tests;
 mod plan_base_move;
 #[cfg(test)]
 mod plan_base_move_tests;
+mod plan_current_overlay;
 mod read_held_paths;
 mod read_sparse_membership;
 #[cfg(test)]
@@ -103,6 +105,7 @@ mod record_base_chain;
 mod record_commit_only_move;
 mod record_required_chain;
 mod refresh_layer;
+mod reopen_after_move;
 mod reopen_held_edges;
 #[cfg(test)]
 mod reopen_held_edges_tests;
@@ -125,6 +128,7 @@ mod switch_prepared;
 mod sync_base;
 mod sync_current_overlay;
 mod sync_layer_paths;
+mod previous_base_changes;
 mod sync_overlay;
 mod take_returning;
 #[cfg(test)]

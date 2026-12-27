@@ -9,6 +9,7 @@ use super::record_base_chain::record_base_chain;
 use super::record_commit_only_move::record_commit_only_move;
 use super::record_required_chain::record_required_chain;
 use super::switch_prepared::switch_prepared;
+use super::sync_current_overlay::sync_current_overlay;
 use super::{base_claim, build_overlay, finish_overlay, layer_currency_over, OverlayCurrency, OverlayError};
 use crate::{discard_project_index, IndexOptions, IndexProgress, SyncResult};
 use ::repo_state::{Revision, Vcs};
@@ -49,7 +50,15 @@ pub fn catch_up_overlay(
             return Ok((handle, result));
         }
         OverlayCurrency::Current if can_reuse(&layer, vcs, folder)? => {
-            return Ok((layer.into_store(), None));
+            let handle = layer.into_store();
+            if vcs.is_sparse(folder).unwrap_or(false) {
+                let recorded = handle.own_metadata(crate::INDEXED_AT_COMMIT_KEY).map_err(OverlayError::Store)?;
+                if recorded != Some(vcs.revision(folder).map_err(OverlayError::Vcs)?.0) {
+                    let result = sync_current_overlay(&handle, vcs, folder, None, options, cancel)?;
+                    return Ok((handle, Some(result)));
+                }
+            }
+            return Ok((handle, None));
         }
         OverlayCurrency::Stale
             if overlay_currency_of(&layer).map_err(OverlayError::Store)? == OverlayCurrency::Current

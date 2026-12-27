@@ -1,10 +1,16 @@
 use std::time::UNIX_EPOCH;
 
 use super::{memoized_framework_names, FrameworkMemo};
+use crate::index::MarkerStamp;
 
 #[test]
 fn reuses_names_only_for_matching_files_and_markers() {
-    let markers = |size| vec![("z.swift".to_string(), Some((UNIX_EPOCH, size))), ("a.json".to_string(), None)];
+    let markers = |size| {
+        vec![
+            ("z.swift".to_string(), MarkerStamp::Stat(Some((UNIX_EPOCH, size)))),
+            ("a.json".to_string(), MarkerStamp::Stat(None)),
+        ]
+    };
     let cached = FrameworkMemo {
         files_key: 7,
         names: vec!["swiftui".to_string()],

@@ -1,19 +1,17 @@
-use std::io::ErrorKind;
 use std::path::Path;
 
-use ::repo_state::{Revision, Vcs};
+use ::repo_state::{root_prefix, Revision, Vcs};
 
 pub(super) fn layer_path_after(
     vcs: &dyn Vcs,
     folder: &Path,
-    base: &Revision,
+    head: &Revision,
     path: &str,
+    left_out: bool,
 ) -> Option<String> {
-    match std::fs::read_to_string(folder.join(path)) {
-        Ok(text) => Some(text),
-        Err(error) if error.kind() == ErrorKind::NotFound => {
-            vcs.file_at_revision(folder, base, path).ok().flatten()
-        }
-        Err(_) => None,
+    if !left_out {
+        return std::fs::read_to_string(folder.join(path)).ok();
     }
+    let (top, prefix) = root_prefix(vcs, folder).unwrap_or_else(|| (folder.to_owned(), String::new()));
+    vcs.file_at_revision(&top, head, &format!("{prefix}{path}")).ok().flatten()
 }

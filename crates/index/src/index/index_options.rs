@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use ::shared::FileSource;
 use ::source_files::ScanConfig;
 use ::repo_state::{RequiredChain, Vcs};
 use ::store::identity::IdentityRecord;
@@ -9,6 +10,7 @@ use super::{parallel_resolve_from_env, resolve_workers_from_env, ColdReservation
 
 #[derive(Clone)]
 pub struct IndexOptions<'a> {
+    pub files: Option<&'a dyn FileSource>,
     pub scan: Option<ScanConfig>,
     pub threads: usize,
     pub window: usize,
@@ -31,6 +33,7 @@ pub struct IndexOptions<'a> {
 impl Default for IndexOptions<'_> {
     fn default() -> Self {
         IndexOptions {
+            files: None,
             scan: None,
             threads: 0,
             window: 0,

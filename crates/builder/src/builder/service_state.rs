@@ -6,6 +6,7 @@ use super::hold::Hold;
 use super::hold_key::HoldKey;
 use super::job_outcome::JobOutcome;
 use super::maintenance::StepOutcome;
+use super::registry_watch_set::RegistryWatchSet;
 use crate::{BuilderQueue, GraphKey, JobKind, Runner};
 use ::index::IndexResult;
 
@@ -16,6 +17,7 @@ pub(super) struct ServiceState {
     pub(super) workers: HashMap<String, Box<dyn Fn() + Send>>,
     pub(super) cancellations: HashMap<String, Arc<AtomicBool>>,
     pub(super) holds: HashMap<HoldKey, Hold>,
+    pub(super) registry_watches: RegistryWatchSet,
     pub(super) store_users: HashMap<HoldKey, Vec<&'static str>>,
     pub(super) removing: HashSet<HoldKey>,
     pub(super) layer_failures: HashMap<HoldKey, String>,
@@ -65,6 +67,7 @@ impl ServiceState {
             workers: HashMap::new(),
             cancellations: HashMap::new(),
             holds: HashMap::new(),
+            registry_watches: RegistryWatchSet::default(),
             store_users: HashMap::new(),
             removing: HashSet::new(),
             layer_failures: HashMap::new(),

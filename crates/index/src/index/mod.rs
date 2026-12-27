@@ -33,6 +33,7 @@ mod fill_pending_search_counts;
 mod finish_index_build;
 mod flush_bundles;
 mod framework_reference;
+mod framework_view;
 mod frameworks_named;
 mod index_options;
 mod index_phase;
@@ -56,6 +57,7 @@ mod link_after_write;
 mod link_and_prune;
 mod link_cold_in_memory;
 mod link_extraction;
+mod marker_stamp;
 mod new_index_result;
 mod not_indexed_pairs;
 mod not_indexed_removed_keys;
@@ -95,6 +97,7 @@ mod watched;
 mod with_bundle_batch;
 mod with_cancel_mirror;
 mod with_cancel_mirror_waiting;
+mod with_framework_view;
 mod write_bundles;
 mod write_bundles_for;
 #[cfg(any(test, feature = "test-support"))]
@@ -114,7 +117,7 @@ pub(crate) use index_repo_seamed::index_repo_seamed;
 pub(crate) use index_seams::IndexSeams;
 pub(crate) use {
     count_bundle::count_bundle, detect_framework_names_stamped::detect_framework_names_stamped,
-    elapsed_ms::elapsed_ms, stat_markers::stat_markers,
+    elapsed_ms::elapsed_ms, framework_view::FrameworkView, marker_stamp::MarkerStamp, stat_markers::stat_markers,
     extract_one_with::extract_one_with, flush_bundles::flush_bundles,
     frameworks_named::frameworks_named, not_indexed_pairs::not_indexed_pairs,
     not_indexed_removed_keys::NOT_INDEXED_REMOVED_KEYS, pool_shape::pool_shape,
@@ -126,6 +129,7 @@ pub(crate) use {
     stamp_module_config_snapshot::stamp_module_config_snapshot,
     watched::{run_watched_pool, PoolClock, PoolEvents, SystemClock}, with_bundle_batch::with_bundle_batch,
     with_cancel_mirror::with_cancel_mirror, with_cancel_mirror_waiting::with_cancel_mirror_waiting,
+    with_framework_view::with_framework_view,
 };
 #[cfg(not(feature = "test-support"))]
 pub(crate) use detection_context::DetectionContext;
@@ -231,6 +235,10 @@ mod summarize_scan_skips_tests;
 mod with_cancel_mirror_tests;
 #[cfg(test)]
 mod with_cancel_mirror_waiting_tests;
+#[cfg(test)]
+mod with_framework_view_tests;
+#[cfg(test)]
+mod marker_stamp_tests;
 #[cfg(test)]
 mod with_bundle_batch_tests;
 #[cfg(test)]

@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use ::repo_state::{has_no_chain, GitVcs, OwnLayerFileSource, Vcs};
+use ::repo_state::{has_no_chain, GitVcs, OwnLayerFileSource, OwnedLayerFileSource, Revision, Vcs};
 use ::shared::{FileSource, RevisionFileSource};
 use ::source_files::DiskFileSource;
 
@@ -64,6 +64,54 @@ fn zit_git_sparse_checkout_reads_left_out_paths_from_head() {
         let names: Vec<String> = source.list_directory(&outside).unwrap().entries.into_iter().map(|entry| entry.name).collect();
         assert_eq!(names, ["b.rs", "new.rs"]);
     }
+}
+
+#[test]
+fn zit_owned_source_reads_the_new_head_after_a_commit_outside_the_cone() {
+    let (_tree, root) = fixture("owned-source-head");
+    git(&root, &["config", "ccvcslib.trunk", "main"]);
+    git(&root, &["checkout", "-q", "-b", "feature"]);
+    git(&root, &["config", "branch.feature.ccvcslibparent", "main"]);
+    write(&root, "outside/b.rs", "pub fn feature_outside() {}\n");
+    git(&root, &["add", "outside/b.rs"]);
+    git(&root, &["commit", "-q", "-m", "feature outside"]);
+    git(&root, &["sparse-checkout", "set", "--cone", "inside"]);
+    write(&root, "inside/a.rs", "pub fn dirty_inside() {}\n");
+    assert!(!root.join("outside/b.rs").exists());
+
+    let vcs = Arc::new(GitVcs::default());
+    assert_eq!(has_no_chain(&*vcs, &root).unwrap(), false);
+    let commit_git = vcs.clone();
+    let commit_root = root.clone();
+    let commit = move |head: Option<&Revision>, read: &mut dyn FnMut(&dyn FileSource)| {
+        read(&RevisionFileSource {
+            vcs: &*commit_git, root: &commit_root, revision: head,
+            held: &DiskFileSource, is_held: &|_: &str| false,
+        });
+    };
+    let source = OwnedLayerFileSource::new(vcs.clone(), root.clone(), Arc::new(DiskFileSource), Arc::new(commit));
+    fn needs_send_sync<T: Send + Sync + 'static>() {}
+    needs_send_sync::<OwnedLayerFileSource>();
+    assert_reads(&source, &root, &[
+        ("outside/b.rs", b"pub fn feature_outside() {}\n"),
+        ("inside/a.rs", b"pub fn dirty_inside() {}\n"),
+    ]);
+
+    write(&root, "outside/b.rs", "pub fn updated_outside() {}\n");
+    write(&root, "outside/added.rs", "pub fn added_outside() {}\n");
+    git(&root, &["add", "--sparse", "outside/b.rs", "outside/added.rs"]);
+    git(&root, &["commit", "-q", "-m", "update outside"]);
+    git(&root, &["sparse-checkout", "reapply"]);
+    assert!(!root.join("outside/b.rs").exists());
+    assert!(!root.join("outside/added.rs").exists());
+    assert_reads(&source, &root, &[
+        ("outside/b.rs", b"pub fn updated_outside() {}\n"),
+        ("outside/added.rs", b"pub fn added_outside() {}\n"),
+        ("inside/a.rs", b"pub fn dirty_inside() {}\n"),
+    ]);
+    let names: Vec<String> = source.list_directory(&root.join("outside")).unwrap().entries
+        .into_iter().map(|entry| entry.name).collect();
+    assert_eq!(names, ["added.rs", "b.rs"]);
 }
 
 #[test]

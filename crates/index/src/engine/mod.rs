@@ -22,6 +22,8 @@ mod mark_below_rows;
 mod module_config_stamp_step;
 mod module_config_step;
 mod never_parsed;
+mod new_sync_result;
+mod open_sync_git_state;
 mod open_synthesis;
 mod owned_index_state;
 mod plan_rebind;
@@ -40,6 +42,7 @@ mod remove_tracked;
 mod replace_bundles;
 mod replace_with_overrides;
 mod replacement_report;
+mod resolve_sync;
 mod resurrect_stale_resolution_edges;
 mod run_sync;
 #[cfg(test)]

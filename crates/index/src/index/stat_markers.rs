@@ -1,19 +1,20 @@
-//! `stat_markers`: the modification time and size of each framework marker path.
+use super::framework_view::FrameworkView;
+use super::marker_stamp::MarkerStamp;
 
-use std::path::Path;
-use std::time::SystemTime;
-
-/// Each of `paths` (root-relative) with the modification time and size `std::fs::metadata` gives for it under `root`,
-/// in the order given; `None` when the path is absent or its metadata cannot be read. Two equal answers for the same
-/// paths mean none of them changed in between, as far as a stat can tell.
-pub(crate) fn stat_markers(root: &Path, paths: &[String]) -> Vec<(String, Option<(SystemTime, u64)>)> {
+pub(crate) fn stat_markers(view: &FrameworkView<'_>, paths: &[String]) -> Vec<(String, MarkerStamp)> {
     paths
         .iter()
         .map(|path| {
-            let stat = std::fs::metadata(root.join(path))
-                .ok()
-                .and_then(|meta| Some((meta.modified().ok()?, meta.len())));
-            (path.clone(), stat)
+            let stamp = if (view.is_left_out)(path) {
+                MarkerStamp::Revision(view.head.clone())
+            } else {
+                MarkerStamp::Stat(
+                    std::fs::metadata(view.folder.join(path))
+                        .ok()
+                        .and_then(|meta| Some((meta.modified().ok()?, meta.len()))),
+                )
+            };
+            (path.clone(), stamp)
         })
         .collect()
 }

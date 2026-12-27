@@ -19,6 +19,7 @@ watcher = { path = "../watcher" }
 
 [dev-dependencies]
 repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }
 
 [features]
 test-support = ["repo-state/test-support"]

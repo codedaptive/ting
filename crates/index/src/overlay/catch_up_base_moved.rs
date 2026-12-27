@@ -10,13 +10,14 @@ use super::held_or_recorded::held_or_recorded;
 use super::layer_base_commit_key::LAYER_BASE_COMMIT_KEY;
 use super::layer_finish_due::layer_finish_due;
 use super::layer_path_after::layer_path_after;
+use super::left_out_changes::left_out_changes;
 use super::overlay_error::OverlayError;
 use super::overlay_snapshot::overlay_snapshot;
 use super::plan_base_move::plan_base_move;
 use super::read_held_paths::read_held_paths;
 use super::read_sparse_membership::read_sparse_membership;
 use super::refresh_layer::refresh_layer;
-use super::reopen_held_edges::reopen_held_edges;
+use super::reopen_after_move::reopen_after_move;
 use super::return_to_base::return_to_base;
 use super::run_beside::run_beside;
 use super::search_before_finish::search_before_finish;
@@ -66,6 +67,8 @@ pub(super) fn catch_up_base_moved(
         .chain(snapshot.removed)
         .chain(held_or_recorded(previous, &held, &on_disk))
         .collect();
+    let membership = read_sparse_membership(vcs, folder);
+    let committed = left_out_changes(vcs, folder, Some(&base.0), &head, &membership)?;
     let plan = plan_base_move(
         &own,
         &held,
@@ -75,32 +78,21 @@ pub(super) fn catch_up_base_moved(
         &mut |p| handle.file_by_path(p),
         &mut |p| handle.base_file_hash(p),
         &|p, hash, stat| {
-            classify_path(folder, p, Some(hash), stat, false, true) == PathChange::Unchanged
+            !committed.contains(p)
+                && classify_path(&::source_files::DiskFileSource, folder, p, Some(hash), stat, false, true)
+                    == PathChange::Unchanged
         },
-        &|p| disk_content_hash(folder, p),
+        &|p| disk_content_hash(folder, p).filter(|_| !committed.contains(p)),
     )?;
     if !plan.returning.is_empty() {
         return_to_base(handle, &plan.returning, stamp).map_err(OverlayError::Store)?;
     }
-    let still_held: BTreeSet<String> = held
-        .into_iter()
-        .filter(|p| plan.returning.binary_search(p).is_err())
-        .collect();
-    let read_again: BTreeSet<String> = plan.reread.iter().cloned().collect();
-    reopen_held_edges(
-        &still_held,
-        &read_again,
-        &plan.base_changed,
-        &mut |path| handle.nodes_by_file(path),
-        &mut |ids| handle.edges_out_of(ids, &[]),
-        &mut |ids| handle.nodes_by_ids(ids),
-        &mut |keys, references| handle.replace_edges_by_key_with_references(keys, references),
-    )
-    .map_err(OverlayError::Store)?;
+    reopen_after_move(handle, held, &plan)?;
     let changes = apply_sparse_rule(
         ChangeSet { added: Vec::new(), changed: plan.reread, removed: Vec::new(), full_rescan: false },
         &gone,
-        &read_sparse_membership(vcs, folder),
+        &committed,
+        &membership,
         &on_disk,
     )
     .0;
@@ -112,6 +104,8 @@ pub(super) fn catch_up_base_moved(
         ..options.clone()
     };
     let (mut result, mut search) = sync_layer_paths(
+        vcs,
+        &committed,
         folder,
         handle,
         &changes,
@@ -128,7 +122,7 @@ pub(super) fn catch_up_base_moved(
             folder,
             stamp,
             &base_changed,
-            &|p| layer_path_after(vcs, folder, base, p),
+            &|p| layer_path_after(vcs, folder, &head, p, membership.holds(p) == Some(false)),
             &|| Ok(()),
             &|| stop_requested(cancel),
         )

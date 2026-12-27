@@ -23,6 +23,7 @@ use super::scan_index_paths::scan_index_paths;
 use super::scanned_bytes::scanned_bytes;
 use super::summarize_scan_skips::summarize_scan_skips;
 use super::with_cancel_mirror::with_cancel_mirror;
+use super::with_framework_view::with_framework_view;
 use super::write_bundles_for::write_bundles_for;
 use super::{
     elapsed_ms, flush_bundles, frameworks_named, index_state_value, pool_shape, run_watched_pool,
@@ -76,7 +77,7 @@ pub(crate) fn index_repo_with(
     );
     let git_state = git_state?;
     paths.sort();
-    let (frameworks, markers) = detect_framework_names_stamped(root, &paths);
+    let (frameworks, markers) = with_framework_view(root, |view| detect_framework_names_stamped(view, &paths));
     let total = paths.len();
     let eligible = fresh && options.resolve && store.supports_cold_resolved_write().unwrap_or(false);
     let available = if fresh { (seams.memory)() } else { 0 };

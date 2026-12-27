@@ -19,6 +19,7 @@ fn layer_candidates_include_base_edits_once_and_remove_absent_recorded_paths_ins
             changes,
             vec!["both.rs".into(), "edit.rs".into(), "added.rs".into(), "outside.rs".into()],
             vec!["scope.rs".into()],
+            &Default::default(),
             &SparseMembership {
                 sparseness: folder,
                 left_out: ["outside.rs".into()].into(),
@@ -32,10 +33,11 @@ fn layer_candidates_include_base_edits_once_and_remove_absent_recorded_paths_ins
 }
 
 #[test]
-fn layer_candidates_ignore_left_out_files_on_disk_from_every_source() {
-    for (folder, changed) in [
-        (FolderSparseness::Sparse, vec![]),
-        (FolderSparseness::Unknown, vec!["dirty.rs", "scope.rs", "snapshot.rs"]),
+fn layer_candidates_keep_only_committed_left_out_paths() {
+    for (folder, committed, changed) in [
+        (FolderSparseness::Sparse, vec![], vec![]),
+        (FolderSparseness::Sparse, vec!["snapshot.rs"], vec!["snapshot.rs"]),
+        (FolderSparseness::Unknown, vec![], vec!["dirty.rs", "scope.rs", "snapshot.rs"]),
     ] {
         let membership = SparseMembership {
             sparseness: folder,
@@ -46,6 +48,7 @@ fn layer_candidates_ignore_left_out_files_on_disk_from_every_source() {
             ChangeSet { changed: vec!["snapshot.rs".into()], ..ChangeSet::default() },
             vec!["dirty.rs".into()],
             vec!["scope.rs".into()],
+            &committed.into_iter().map(String::from).collect(),
             &membership,
             &|_| true,
         );

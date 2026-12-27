@@ -3,13 +3,14 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use super::{with_root_memo, FrameworkMemo};
+use crate::index::MarkerStamp;
 
 #[test]
 fn with_root_memo_cases() {
     let memo = |files_key| FrameworkMemo {
         files_key,
         names: vec![],
-        markers: vec![("a".into(), None), ("b".into(), None)],
+        markers: vec![("a".into(), MarkerStamp::Stat(None)), ("b".into(), MarkerStamp::Stat(None))],
     };
     let root = Path::new("root");
     let other = Path::new("other");

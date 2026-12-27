@@ -157,9 +157,11 @@ mod integration {
             state = service.shared.wait_for_change(state);
         }
         assert!(database_path(&root).exists());
-        let hold = state.holds.remove(&key).unwrap();
+        let hold = state.holds.get_mut(&key).unwrap();
+        let handles = (hold.watch.take(), hold.lineage.take(), hold.search.take(), hold.store.take());
         drop(state);
-        drop(hold);
+        drop(handles);
+        service.shared.lock().holds.remove(&key).unwrap();
         service.shared.notify();
         assert_eq!(worker.join().unwrap(), Ok(crate::IndexRemoval { removed: true, kept: vec![], unlinked: vec![] }));
         assert!(!database_path(&root).parent().unwrap().exists());

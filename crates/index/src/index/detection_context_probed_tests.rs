@@ -2,6 +2,7 @@
 mod integration {
     use ::repo_state::git::temp_dir;
     use ::resolve_base::context::ResolutionContext;
+    use ::source_files::DiskFileSource;
 
     use super::super::index_test_support::write;
     use super::super::DetectionContext;
@@ -12,7 +13,7 @@ mod integration {
         write(&root, "b.txt", "b\n");
         write(&root, "dir/sub/x.txt", "x\n");
         let files = vec!["b.txt".to_string(), "unprobed.txt".to_string()];
-        let context = DetectionContext::new(&root, &files);
+        let context = DetectionContext::new(&root, &files, &DiskFileSource);
         assert!(context.probed().is_empty(), "a new context has probed nothing");
         context.read_file("b.txt");
         context.read_file("b.txt");

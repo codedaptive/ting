@@ -1,6 +1,6 @@
 use std::path::Path;
-use std::time::SystemTime;
 
+use super::marker_stamp::MarkerStamp;
 use super::stamp_frameworks::stamp_frameworks;
 use super::{stamp_index_build, stamp_index_state, stamp_module_config_snapshot, IndexResult};
 use crate::{finish_git_index_state, GitIndexSnapshot, NOT_INDEXED_REMOVED_KEYS, SCOPE_DIGEST_KEY};
@@ -15,7 +15,7 @@ pub(crate) fn finish_index_build(
     scope_digest: Option<&str>,
     scanned: &[String],
     frameworks: &[String],
-    markers: &[(String, Option<(SystemTime, u64)>)],
+    markers: &[(String, MarkerStamp)],
     result: &IndexResult,
     not_indexed: &[(&str, String)],
     indexed_at: i64,

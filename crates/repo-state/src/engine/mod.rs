@@ -40,9 +40,15 @@ use held_verdict_in_working_copy::held_verdict_in_working_copy;
 mod held_in_folder;
 #[cfg(test)]
 mod held_in_folder_tests;
+mod layer_reader;
+#[cfg(test)]
+mod layer_reader_tests;
 mod own_layer_file_source;
 #[cfg(test)]
 mod own_layer_file_source_tests;
+mod owned_layer_file_source;
+#[cfg(test)]
+mod owned_layer_file_source_tests;
 mod held_in_working_copy;
 #[cfg(test)]
 mod held_in_working_copy_tests;
@@ -51,6 +57,7 @@ mod jj_sparse_prefixes;
 mod jj_sparse_prefixes_tests;
 pub use held_in_folder::held_in_folder;
 pub use own_layer_file_source::OwnLayerFileSource;
+pub use owned_layer_file_source::OwnedLayerFileSource;
 pub use held_in_working_copy::held_in_working_copy;
 mod left_out_paths;
 mod links_into;
@@ -102,6 +109,10 @@ pub mod sync_candidate;
 mod vcs_changes;
 mod vcs_changes_since;
 pub mod whole_tree_candidates;
+mod with_head_left_out_view;
+#[cfg(test)]
+mod with_head_left_out_view_tests;
+pub use with_head_left_out_view::with_head_left_out_view;
 mod with_sparse_view;
 #[cfg(test)]
 mod with_sparse_view_tests;

@@ -7,7 +7,9 @@ use ::repo_state::git::fake_vcs::FakeVcs;
 #[test]
 fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity() {
     let git = FakeVcs::default();
+    let files = ::source_files::DiskFileSource;
     let options = IndexOptions {
+        files: Some(&files),
         scan: None,
         threads: 2,
         window: 3,
@@ -43,6 +45,7 @@ fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity(
     assert_eq!(snapshot.resolve_workers, Some(3));
     assert!(snapshot.job_step);
     assert_eq!(snapshot.scope_digest.as_deref(), Some("digest"));
+    assert!(std::ptr::addr_eq(snapshot.files.unwrap(), options.files.unwrap()));
     assert!(std::ptr::addr_eq(snapshot.git.unwrap(), options.git.unwrap()));
     assert!(options.scan.is_none(), "materializing a snapshot does not replace caller intent");
     let mut cloned = snapshot.clone();

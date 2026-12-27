@@ -1,16 +1,14 @@
-//! `extract_one`: read, hash and extract one file of a cold build into a `FileBundle`.
-
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 
 use super::extract_one_with::extract_one_with;
 use super::FileBundle;
+use ::source_files::DiskFileSource;
 use ::extract_base::ExtractCancel;
 use ::resolve::frameworks::FrameworkResolver;
 use ::shared::Language;
 
-/// `extract_one_with` with a token nothing sets: the file's extraction is never cancelled.
 pub fn extract_one(
     root: &Path,
     file_path: &str,
@@ -18,5 +16,5 @@ pub fn extract_one(
     indexed_at: i64,
     frameworks: &[Arc<dyn FrameworkResolver>],
 ) -> FileBundle {
-    extract_one_with(root, file_path, overrides, indexed_at, frameworks, &ExtractCancel::new())
+    extract_one_with(&DiskFileSource, root, file_path, overrides, indexed_at, frameworks, &ExtractCancel::new())
 }

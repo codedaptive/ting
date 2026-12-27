@@ -23,7 +23,7 @@ fn apply_sparse_rule_removes_missing_held_paths_and_reports_left_out_paths_separ
             left_out: paths("outside excluded gone").into_iter().collect(),
             sparse_leaves_out: Box::new(|_| None),
         };
-        let (result, left_out) = apply_sparse_rule(changes.clone(), &gone, &membership, &|p| p == "kept");
+        let (result, left_out) = apply_sparse_rule(changes.clone(), &gone, &Default::default(), &membership, &|p| p == "kept");
         let expected = ChangeSet { changed: paths("kept"), removed: paths(removed), ..ChangeSet::default() };
         assert_eq!(result, expected, "{sparseness:?}");
         assert_eq!(left_out, paths(missing).into_iter().collect(), "{sparseness:?}");
@@ -32,10 +32,11 @@ fn apply_sparse_rule_removes_missing_held_paths_and_reports_left_out_paths_separ
 
 #[test]
 fn apply_sparse_rule_checks_membership_before_disk_presence() {
-    for (case, sparseness, path, changed, left_out) in [
-        ("left out, file on disk", Sparse, "outside", vec![], vec!["outside"]),
-        ("held, on disk", Sparse, "inside", vec!["inside"], vec![]),
-        ("unknown membership, on disk", Unknown, "outside", vec!["outside"], vec![]),
+    for (case, sparseness, path, committed, changed, left_out) in [
+        ("left out, file on disk", Sparse, "outside", false, vec![], vec!["outside"]),
+        ("left out, changed at HEAD", Sparse, "outside", true, vec!["outside"], vec![]),
+        ("held, on disk", Sparse, "inside", false, vec!["inside"], vec![]),
+        ("unknown membership, on disk", Unknown, "outside", false, vec!["outside"], vec![]),
     ] {
         let membership = SparseMembership {
             sparseness,
@@ -43,7 +44,8 @@ fn apply_sparse_rule_checks_membership_before_disk_presence() {
             sparse_leaves_out: Box::new(|_| None),
         };
         let changes = ChangeSet { changed: vec![path.into()], ..ChangeSet::default() };
-        let (result, excluded) = apply_sparse_rule(changes, &Default::default(), &membership, &|_| true);
+        let diff = committed.then(|| path.to_owned()).into_iter().collect();
+        let (result, excluded) = apply_sparse_rule(changes, &Default::default(), &diff, &membership, &|_| !committed);
         assert_eq!(result.changed, changed, "{case}");
         assert!(result.removed.is_empty(), "{case}");
         assert_eq!(excluded, left_out.into_iter().map(String::from).collect(), "{case}");

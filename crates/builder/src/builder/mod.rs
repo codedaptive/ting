@@ -162,6 +162,9 @@ mod open_pinned_chain;
 mod chain_branches;
 mod current_generation;
 mod recorded_required_chain;
+mod recorded_lineage_folders;
+#[cfg(test)]
+mod recorded_lineage_folders_tests;
 mod own_layer_fresh;
 mod paths_to_reconcile;
 #[cfg(test)]
@@ -240,6 +243,8 @@ mod uninit_stopping_message;
 mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;
+mod refresh_registry_watches;
+mod registry_watch_set;
 mod register_root;
 #[cfg(test)]
 mod register_root_tests;

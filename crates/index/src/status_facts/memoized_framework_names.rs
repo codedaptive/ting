@@ -1,8 +1,7 @@
-use std::time::SystemTime;
-
 use super::FrameworkMemo;
+use crate::index::MarkerStamp;
 
-type Markers = Vec<(String, Option<(SystemTime, u64)>)>;
+type Markers = Vec<(String, MarkerStamp)>;
 
 pub(crate) fn memoized_framework_names(
     memo: &mut Option<FrameworkMemo>,

@@ -6,6 +6,7 @@ use super::layer_batch_size;
 use super::prepare_replacement::prepare_replacement;
 use super::replace_bundles::replace_bundles;
 use super::sync_run::SyncRun;
+use ::source_files::DiskFileSource;
 use ::extract_base::ExtractCancel;
 use ::store::layer_file::LayerFileReads;
 use ::store::{BatchReport, EdgeKey};
@@ -61,10 +62,11 @@ pub(super) fn reextract(
         Ok(report.written)
     };
     let token = ExtractCancel::new();
+    let files = run.options.files.unwrap_or(&DiskFileSource);
     let extract = |i: usize| {
         let began = Instant::now();
         (
-            extract_one_with(root, &paths[i], overrides, indexed_at, &frameworks_named(frameworks), &token),
+            extract_one_with(files, root, &paths[i], overrides, indexed_at, &frameworks_named(frameworks), &token),
             began.elapsed(),
         )
     };

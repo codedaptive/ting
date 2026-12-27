@@ -6,13 +6,15 @@ use ::watcher::ChangeSet;
 pub(super) fn apply_sparse_rule(
     changes: ChangeSet,
     gone: &BTreeSet<String>,
+    committed: &BTreeSet<String>,
     membership: &SparseMembership<'_>,
     on_disk: &dyn Fn(&str) -> bool,
 ) -> (ChangeSet, BTreeSet<String>) {
-    let mut changed = BTreeSet::new();
+    let mut changed: BTreeSet<String> = changes.changed.iter().chain(&changes.removed)
+        .filter(|p| committed.contains(*p)).cloned().collect();
     let mut left_out = BTreeSet::new();
     let mut missing = changes.removed;
-    for path in changes.changed {
+    for path in changes.changed.into_iter().filter(|p| !committed.contains(p)) {
         match membership.holds(&path) {
             Some(false) => {
                 left_out.insert(path);

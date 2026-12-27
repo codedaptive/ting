@@ -8,6 +8,7 @@ use super::{
     FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
 };
 use crate::git_state::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
+use crate::index::with_framework_view;
 
 pub fn read_index_status_facts<R: FileReads + IndexLayer + SyncReads + ?Sized>(
     reader: &R,
@@ -29,7 +30,7 @@ pub fn read_index_status_facts<R: FileReads + IndexLayer + SyncReads + ?Sized>(
     };
     let mut path_error = None;
     let facts = assemble_index_status_facts(inputs, EXTRACTION_VERSION, || match reader.file_paths() {
-        Ok(paths) => frameworks_detected_now(root, &paths),
+        Ok(paths) => with_framework_view(root, |view| frameworks_detected_now(view, &paths)),
         Err(error) => {
             path_error = Some(error);
             Vec::new()

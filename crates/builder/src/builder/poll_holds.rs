@@ -8,6 +8,7 @@ use super::{BuilderPush, BuilderToServer};
 pub(super) fn poll_holds(shared: Arc<ServiceShared>) {
     let poll = shared.options.timing.poll;
     loop {
+        super::refresh_registry_watches::refresh_registry_watches(&shared);
         super::poll_deadlines::poll_deadlines(&shared);
         let now = Instant::now();
         for (state, folder) in poll_tick(&shared, now) {

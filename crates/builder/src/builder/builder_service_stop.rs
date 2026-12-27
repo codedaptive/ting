@@ -44,6 +44,7 @@ impl BuilderService {
             drop(hold.lineage.take());
             hold.watch.take()
         }).collect();
+        let registry_watches = std::mem::take(&mut state.registry_watches);
         let runner_done = state.runner_done;
         let runner_threads = std::mem::take(&mut state.runner_threads);
         drop(state);
@@ -51,6 +52,7 @@ impl BuilderService {
         let shared = self.shared.clone();
         let (finished, done) = mpsc::channel();
         let teardown = std::thread::spawn(move || {
+            drop(registry_watches.watches);
             for key in busy {
                 shared.log(&format!("{} is left held: its job is still running", key.root));
             }

@@ -1,6 +1,7 @@
 // codechi:test rit
 use super::engine_test_support::put;
 use super::reconcile::reconcile;
+use ::source_files::DiskFileSource;
 use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_plan::SyncPlan;
 use ::source_files::{hash_content, stat_of, SourceStat};
@@ -26,7 +27,7 @@ fn rit_verdicts_are_gathered_in_candidate_order_on_several_threads() {
         candidate("e.rs", stale.clone(), true),
         candidate("gone.rs", stale, true),
     ];
-    let plan = reconcile(&root, &candidates, 3, 2);
+    let plan = reconcile(&DiskFileSource, &root, &candidates, 3, 2);
     let unreadable = plan.unreadable.iter().map(|(p, _)| p.as_str()).collect::<Vec<_>>();
     assert_eq!(unreadable, ["e.rs"]);
     let expected = SyncPlan {
@@ -66,7 +67,7 @@ fn rit_same_bytes_under_a_new_stat_are_unchanged_and_listed_for_a_stat_refresh()
             in_scope: true,
         },
     ];
-    let plan = reconcile(&root, &candidates, 2, 2);
+    let plan = reconcile(&DiskFileSource, &root, &candidates, 2, 2);
     assert_eq!(plan.restat, vec![("a.rs".to_string(), on_disk("a.rs"))]);
     assert_eq!(plan.unchanged, 2, "a restat counts as unchanged");
     assert!(plan.added.is_empty() && plan.modified.is_empty() && plan.removed.is_empty());
