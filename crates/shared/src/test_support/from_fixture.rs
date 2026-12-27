@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::{memory_entry::MemoryEntry, FileSourceFixture, MemoryFileSource};
 use crate::{EntryKind, FileIdentity};
@@ -10,7 +10,7 @@ impl MemoryFileSource {
         let files = fixture.files.iter().map(|(name, bytes)| (root.join(name), MemoryEntry::File(bytes.clone())));
         let links = fixture.links.iter().map(|(name, target)| (root.join(name), target))
             .chain(fixture.unnamed_links.iter().map(|(name, target)| (root.join(name), target)))
-            .map(|(path, target)| (path, MemoryEntry::Link(root.join(target))));
+            .map(|(path, target)| (path, MemoryEntry::Link(PathBuf::from(target))));
         let dirs = fixture.dirs.iter().map(|name| (root.join(name), MemoryEntry::Dir));
         let others = fixture.others.iter().map(|name| (root.join(name), MemoryEntry::Other));
         let unnamed = fixture.unnamed.iter().map(|(name, kind)| {
@@ -19,7 +19,7 @@ impl MemoryFileSource {
                 EntryKind::File => MemoryEntry::File(Vec::new()),
                 EntryKind::Directory => MemoryEntry::Dir,
                 EntryKind::Other => MemoryEntry::Other,
-                EntryKind::Symlink => MemoryEntry::Link(path.clone()),
+                EntryKind::Symlink => MemoryEntry::Link(PathBuf::from(name)),
             };
             (path, entry)
         });

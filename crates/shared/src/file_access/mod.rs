@@ -12,6 +12,30 @@ mod file_source_error;
 mod read_text;
 #[cfg(test)]
 mod read_text_tests;
+mod revision_cannot_follow;
+mod revision_canonical;
+#[cfg(test)]
+mod revision_canonical_tests;
+mod revision_kind;
+#[cfg(test)]
+mod revision_kind_tests;
+mod revision_listing;
+#[cfg(test)]
+mod revision_listing_tests;
+mod revision_read;
+#[cfg(test)]
+mod revision_read_tests;
+mod revision_read_link;
+#[cfg(test)]
+mod revision_read_link_tests;
+mod revision_symlink_metadata;
+#[cfg(test)]
+mod revision_symlink_metadata_tests;
+mod revision_file_source;
+#[cfg(test)]
+mod revision_file_source_tests;
+#[cfg(test)]
+mod revision_file_source_git_tests;
 
 pub use dir_entry::DirEntry;
 pub use dir_listing::DirListing;
@@ -25,3 +49,4 @@ pub use file_request::FileRequest;
 pub use file_source::FileSource;
 pub use file_source_error::FileSourceError;
 pub use read_text::read_text;
+pub use revision_file_source::RevisionFileSource;

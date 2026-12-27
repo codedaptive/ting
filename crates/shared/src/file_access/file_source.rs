@@ -17,15 +17,17 @@ pub trait FileSource: Send + Sync {
 
     fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError>;
 
-    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
-        self.list_directory(path).map(|_| Vec::new())
-    }
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError>;
 
     fn is_dir(&self, path: &Path) -> bool;
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError>;
 
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError>;
+
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError>;
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError>;
 
     fn exists(&self, path: &Path) -> bool {
         matches!(self.metadata(path), Ok(_) | Err(FileSourceError::NotAFile))

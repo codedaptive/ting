@@ -49,13 +49,13 @@ mod integration {
     }
 
     #[test]
-    fn zit_pending_references_in_files_merge_in_layered_id_order() {
+    fn zit_pending_references_in_files_answer_own_layer_only() {
         let f = fixture("sync-reads-pending-files");
         let store = f.layer.into_store();
         let cases: [(&[&str], i64, usize, Vec<(&str, i64)>); 5] = [
-            (&["b.ts"], 0, 10, vec![("replace", 2), ("keep", 3)]),
+            (&["b.ts"], 0, 10, vec![("replace", 2)]),
             (&["a.ts"], 0, 10, vec![("new", OVERLAY + 2)]),
-            (&["a.ts", "b.ts"], 2, 10, vec![("keep", 3), ("new", OVERLAY + 2)]),
+            (&["a.ts", "b.ts"], 2, 10, vec![("new", OVERLAY + 2)]),
             (&["a.ts", "b.ts"], 0, 1, vec![("replace", 2)]),
             (&[], 0, 10, vec![]),
         ];

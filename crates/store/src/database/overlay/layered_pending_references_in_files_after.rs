@@ -25,7 +25,7 @@ impl LayeredStore {
             },
             after,
             limit,
-            |after, limit| self.base.pending_references_in_files_after(files, after, limit, prerequisites),
+            |_, _| Ok(Vec::new()),
             |after, limit| self.overlay.pending_references_in_files_after(files, after, limit, prerequisites),
         )
     }

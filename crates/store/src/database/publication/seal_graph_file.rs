@@ -40,6 +40,12 @@ impl Store {
 
 fn make_read_only(path: &Path) -> std::io::Result<()> {
     let mut permissions = fs::metadata(path)?.permissions();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        permissions.set_mode(0o400);
+    }
+    #[cfg(not(unix))]
     permissions.set_readonly(true);
     fs::set_permissions(path, permissions)
 }
