@@ -31,6 +31,7 @@ mod reader_view;
 mod publish;
 mod recovery;
 mod registry;
+mod registry_leases;
 mod registry_rebuild;
 mod remove_empty_index_dir_in;
 mod remove_ting_entries_in;

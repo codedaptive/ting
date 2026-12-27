@@ -102,6 +102,7 @@ mod registry_job_needs_table;
 mod registry_job_graphs_table;
 mod registry_jobs_table;
 mod registry_kit_id;
+mod registry_leases_table;
 mod registry_own_generations_table;
 mod registry_own_layers_table;
 mod registry_rebuilds_table;

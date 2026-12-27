@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
-use persistence_kit::Storage;
+use persistence_kit::{RowStore, Storage};
 use persistence_kit::TypedValue::{Int, Null, Text};
 
 use super::current_after_rebuild::current_after_rebuild;
@@ -10,8 +10,9 @@ use super::finished::finished;
 use super::insert_generation::insert_generation;
 use super::matches_generation::matches_generation;
 use super::layer_matches::layer_matches;
+use super::leased::leased;
 use super::remove_store_files::remove_store_files;
-use super::{OwnLayerKey, Registry, StoreState};
+use super::{LeasedStore, OwnLayerKey, Registry, StoreState};
 use crate::database::base::file_error::file_error;
 use crate::database::base::read_store_file::read_store_file;
 use crate::database::query::query_mapped::query_mapped;
@@ -44,7 +45,7 @@ impl Registry {
             });
         }
         let choice = current_after_rebuild(&candidates);
-        self.transaction(|rows| {
+        let discard = self.transaction(|rows| {
             let layers = "registry_own_layers";
             let (folder, recorded) = query_mapped(
                 rows, layers, Some(&layer_matches(rows, layers, key)?), &[], None,
@@ -68,9 +69,9 @@ impl Registry {
                     insert_generation(rows, &key, registry_number(generation)?, generation, &pins, StoreState::Published)?;
                 }
             }
-            Ok(())
+            unleased(rows, &key, &choice.discard)
         })?;
-        for generation in choice.discard {
+        for generation in discard {
             let file = own_generation_file_path(&dir, generation);
             remove_store_files(&file, &search_index_file_path(&file))?;
         }
@@ -84,6 +85,16 @@ fn finished_pins(file: &Path, key: &OwnLayerKey, number: u64) -> Result<Option<V
         return Ok(None);
     }
     Ok(Some(record.layers_below.into_iter().map(|layer| layer.identity).collect()))
+}
+
+fn unleased(rows: &dyn RowStore, key: &OwnLayerKey, generations: &[u64]) -> Result<Vec<u64>, StoreError> {
+    let mut unleased = Vec::new();
+    for &generation in generations {
+        if !leased(rows, &LeasedStore::Generation { key: key.clone(), generation })? {
+            unleased.push(generation);
+        }
+    }
+    Ok(unleased)
 }
 
 fn adopt_pin(registry: &Registry, pin: &str, now: i64) -> Result<bool, StoreError> {

@@ -26,9 +26,9 @@ fn open() {
     assert!(state.join("ccting-graphs.db").is_file());
     assert_eq!(Registry::open(&state).unwrap().read().unwrap().graphs[0].branches, ["main"]);
     let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
-    assert_eq!(connection.execute("UPDATE _storagekit_migrations SET version = 2 WHERE kit_id = 'tessera.registry'", []).unwrap(), 1);
+    assert_eq!(connection.execute("UPDATE _storagekit_migrations SET version = 1 WHERE kit_id = 'tessera.registry'", []).unwrap(), 1);
     drop(connection);
-    assert!(matches!(Registry::open(&state), Err(StoreError::SchemaVersion { found: 2, expected: 1 })));
+    assert!(matches!(Registry::open(&state), Err(StoreError::SchemaVersion { found: 1, expected: 2 })));
 }
 
 #[test]

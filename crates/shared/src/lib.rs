@@ -30,6 +30,7 @@ pub mod is_test_path;
 pub mod iso_utc;
 pub mod js_number_string;
 pub mod language;
+mod language_default;
 mod lineage;
 pub mod locale_compare;
 mod missing_symbols;
@@ -65,7 +66,7 @@ pub use extraction_error::ExtractionError;
 pub use extraction_result::ExtractionResult;
 pub use file_access::{
     read_text, DirEntry, DirListing, EntryKind, FileIdentity, FileMetadata, FileRead, FileRequest, FileSource,
-    FileSourceError, LinkTarget, RevisionFileSource, UnnamedEntry,
+    FileSourceError, HeldPaths, LinkTarget, RevisionFileSource, UnnamedEntry,
 };
 pub use file_identity::file_identity;
 pub use file_level_languages::FILE_LEVEL_LANGUAGES;
@@ -150,6 +151,8 @@ mod is_test_path_tests;
 mod iso_utc_tests;
 #[cfg(test)]
 mod js_number_string_tests;
+#[cfg(test)]
+mod language_default_tests;
 #[cfg(test)]
 mod language_tests;
 #[cfg(test)]

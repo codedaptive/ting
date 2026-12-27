@@ -1,19 +1,17 @@
 // codechi:test zut
-use std::path::Path;
-use ccvcslib::{Revision, RevisionEntryKind::*};
-use crate::test_support::{FileSourceFixture, MemoryFileSource, TreeVcs};
-use crate::{EntryKind, FileSourceError::*, RevisionFileSource};
+use ccvcslib::{RevisionEntry, RevisionEntryKind::*};
+use crate::{EntryKind, FileSourceError::*};
+use super::revision_entries::RevisionEntries;
 use super::revision_symlink_metadata::revision_symlink_metadata;
 
 #[test]
 fn describes_without_following() {
-    let vcs = TreeVcs::new(&[
-        (b"d/l", Link, b"../t.txt"), (b"d/f", File, b"abc"), (b"run", ExecutableFile, b"go"), (b"sub", NestedRepository, b""),
-    ]);
-    let root = Path::new("/repo");
-    let tip = Revision("tip".into());
-    let held = MemoryFileSource::from_fixture(root, &FileSourceFixture::contract(), None, false);
-    let source = RevisionFileSource { root, vcs: &vcs, revision: Some(&tip), is_held: &|_| false, held: &held };
+    let entries: RevisionEntries = [
+        (b"d/l".to_vec(), RevisionEntry::new(Link, "a", "d/l").with_size(Some(8))),
+        (b"d/f".to_vec(), RevisionEntry::new(File, "b", "d/f").with_size(Some(3))),
+        (b"run".to_vec(), RevisionEntry::new(ExecutableFile, "c", "run").with_size(Some(2))),
+        (b"sub".to_vec(), RevisionEntry::new(NestedRepository, "d", "sub")),
+    ].into_iter().collect();
     let link = "cannot follow the link d/l at the revision";
     for (rel, follow, expected) in [
         ("d/l", false, Ok((EntryKind::Symlink, 8))),
@@ -26,18 +24,25 @@ fn describes_without_following() {
         ("d/l", true, Err(Io(link.into()))),
         ("d/f", true, Err(NotADirectory)),
     ] {
-        vcs.calls.lock().unwrap().clear();
-        let actual = revision_symlink_metadata(&source, rel, follow).map(|m| {
+        let actual = revision_symlink_metadata(&entries, rel.as_bytes(), follow).map(|m| {
             assert_eq!((m.modified_at, m.identity), (None, None), "{rel}: no time or identity at a revision");
             (m.kind, m.size)
         });
         assert_eq!(actual, expected, "{rel} follow={follow}");
-        if !follow && matches!(rel, "d/l" | "d/f" | "run") {
-            assert_eq!(*vcs.calls.lock().unwrap(), [
-                ("tree_entry", rel.into()), ("stored_file_size", rel.into()),
-            ], "{rel}");
-        }
     }
-    let absent = RevisionFileSource { revision: None, ..source };
-    assert_eq!(revision_symlink_metadata(&absent, "d/l", false), Err(NotFound), "no revision");
+}
+
+#[test]
+fn uses_tree_sizes_without_reading_contents() {
+    use std::path::Path;
+    use crate::{FileSource, RevisionFileSource, test_support::TreeVcs};
+
+    let root = Path::new("/repo");
+    let vcs = TreeVcs::new(&[(b"d/l", Link, b"abcdefgh"), (b"d/f", File, b"abc"), (b"run", ExecutableFile, b"go")]);
+    let tip = ccvcslib::Revision("tip".into());
+    let source = RevisionFileSource::new(&vcs, root, Some(&tip), None);
+    for (rel, size) in [("d/l", 8), ("d/f", 3), ("run", 2)] {
+        assert_eq!(source.symlink_metadata(&root.join(rel)).map(|m| m.size), Ok(size), "{rel}");
+        assert_eq!(*vcs.calls.lock().unwrap(), [("files_at_revision", String::new())], "{rel}");
+    }
 }

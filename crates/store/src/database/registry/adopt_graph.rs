@@ -10,31 +10,28 @@ use crate::database::base::read_store_file::read_store_file;
 use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_eq::text_eq;
 use crate::identity::{graph_identity, RecordedIdentity};
-use crate::location::{graph_file_path, search_index_file_path, IdentityName};
+use crate::location::{graph_file_path, search_index_file_path};
 use crate::row::read::integer;
 use crate::StoreError;
 
 impl Registry {
     pub fn adopt_graph(&self, file: &Path, now: i64) -> Result<i64, StoreError> {
-        let incompatible = |digest: Option<String>, found| {
-            let expected = match IdentityName::of(file) {
-                Some(IdentityName::Graph(name)) => name,
-                _ => digest.unwrap_or_default(),
-            };
-            StoreError::IncompatibleStore { path: file.to_owned(), expected, found }
+        let incompatible = |found| StoreError::IncompatibleStore {
+            path: file.to_owned(),
+            expected: file.file_stem().map(|stem| stem.to_string_lossy().into_owned()).unwrap_or_default(),
+            found,
         };
         let record = match read_store_file(file) {
             Ok(record) => record,
             Err(error @ StoreError::NoIndex { .. }) => return Err(error),
-            Err(StoreError::IncompatibleStore { found, .. }) => return Err(incompatible(None, found)),
-            Err(_) => return Err(incompatible(None, None)),
+            Err(StoreError::IncompatibleStore { found, .. }) => return Err(incompatible(found)),
+            Err(_) => return Err(incompatible(None)),
         };
         let Some(RecordedIdentity::Graph { identity, fields }) = record.recorded else {
-            return Err(incompatible(None, None));
+            return Err(incompatible(None));
         };
-        let digest = graph_identity(&fields);
-        if digest != identity || graph_file_path(&self.state_dir, &identity) != file {
-            return Err(incompatible(Some(digest), Some(identity)));
+        if graph_identity(&fields) != identity || graph_file_path(&self.state_dir, &identity) != file {
+            return Err(incompatible(Some(identity)));
         }
         self.transaction(|rows| {
             let table = "registry_graphs";

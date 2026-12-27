@@ -1,20 +1,20 @@
-use ccvcslib::{RevisionEntryKind as Kind, Vcs};
-use crate::{EntryKind, FileMetadata, FileSourceError, RevisionFileSource};
+use ccvcslib::RevisionEntryKind as Kind;
+use crate::{EntryKind, FileMetadata, FileSourceError};
 use super::revision_cannot_follow::revision_cannot_follow;
+use super::revision_entries::RevisionEntries;
 use super::revision_kind::revision_kind;
+use super::revision_size::revision_size;
 
 pub(crate) fn revision_symlink_metadata(
-    source: &RevisionFileSource<'_, impl Vcs + ?Sized>, rel: &str, follow: bool,
+    entries: &RevisionEntries, rel: &[u8], follow: bool,
 ) -> Result<FileMetadata, FileSourceError> {
-    let revision = source.revision.ok_or(FileSourceError::NotFound)?;
-    let (kind, size) = match revision_kind(source.vcs, source.root, revision, rel)? {
-        None => return Err(FileSourceError::NotFound),
-        Some(Kind::Folder) => (EntryKind::Directory, 0),
-        Some(Kind::Link) if follow => return Err(revision_cannot_follow(rel)),
-        Some(Kind::File | Kind::ExecutableFile) if follow => return Err(FileSourceError::NotADirectory),
-        Some(Kind::Link) => (EntryKind::Symlink, source.file_size(revision, rel)?),
-        Some(Kind::File | Kind::ExecutableFile) => (EntryKind::File, source.file_size(revision, rel)?),
-        Some(Kind::NestedRepository) => return Err(FileSourceError::NotAFile),
+    let (kind, size) = match revision_kind(entries, rel).ok_or(FileSourceError::NotFound)? {
+        Kind::Folder => (EntryKind::Directory, 0),
+        Kind::Link if follow => return Err(revision_cannot_follow(rel)),
+        Kind::File | Kind::ExecutableFile if follow => return Err(FileSourceError::NotADirectory),
+        Kind::Link => (EntryKind::Symlink, revision_size(entries, rel)?),
+        Kind::File | Kind::ExecutableFile => (EntryKind::File, revision_size(entries, rel)?),
+        Kind::NestedRepository => return Err(FileSourceError::NotAFile),
     };
     Ok(FileMetadata { kind, size, modified_at: None, identity: None })
 }

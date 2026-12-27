@@ -5,8 +5,7 @@ use serde::{Deserialize, Serialize};
 use super::extraction_error::ExtractionError;
 use super::language::Language;
 
-/// Metadata about a tracked file. Times are milliseconds since the epoch.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FileRecord {
     /// File path relative to the project root.

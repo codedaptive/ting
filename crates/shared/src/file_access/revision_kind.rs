@@ -1,15 +1,14 @@
-use std::path::Path;
+use ccvcslib::RevisionEntryKind;
+use super::revision_entries::RevisionEntries;
 
-use ccvcslib::{Revision, RevisionEntryKind, Vcs};
-use crate::FileSourceError;
-
-pub(crate) fn revision_kind(
-    vcs: &(impl Vcs + ?Sized), root: &Path, revision: &Revision, rel: &str,
-) -> Result<Option<RevisionEntryKind>, FileSourceError> {
+pub(crate) fn revision_kind(entries: &RevisionEntries, rel: &[u8]) -> Option<RevisionEntryKind> {
     if rel.is_empty() {
-        return Ok(Some(RevisionEntryKind::Folder));
+        return Some(RevisionEntryKind::Folder);
     }
-    vcs.tree_entry(root, revision, Path::new(rel))
-        .map(|entry| entry.map(|e| e.kind))
-        .map_err(|error| FileSourceError::Io(format!("{error:?}")))
+    if let Some(entry) = entries.get(rel) {
+        return Some(entry.kind());
+    }
+    let prefix = [rel, b"/"].concat();
+    let (first, _) = entries.range(prefix.clone()..).next()?;
+    first.starts_with(&prefix).then_some(RevisionEntryKind::Folder)
 }

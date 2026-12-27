@@ -27,7 +27,11 @@ fn open_rebuilding() {
                 registry.prepare_graph(&PreparingGraph { repository: "repo".into(), branch: "main".into(), commit: "commit".into(), parent: None, scope_digest: "scope".into() }).unwrap();
             }
             drop(registry);
-            if case == "version" { rusqlite::Connection::open(&file).unwrap().execute("UPDATE _storagekit_migrations SET version = 2 WHERE kit_id = 'tessera.registry'", []).unwrap(); }
+            if case == "version" {
+                let connection = rusqlite::Connection::open(&file).unwrap();
+                connection.execute("UPDATE _storagekit_migrations SET version = 1 WHERE kit_id = 'tessera.registry'", []).unwrap();
+                connection.execute("DROP TABLE registry_leases", []).unwrap();
+            }
         }
         let key = OwnLayerKey { folder: dir.join("folder").to_str().unwrap().into(), index_folder: ".ccting".into() };
         if case == "missing with own generation" { create_generation(&dir, &key, 1, true, &[]); }
@@ -36,6 +40,7 @@ fn open_rebuilding() {
         assert_eq!(read.rebuilt_at, rebuilt_at, "{case}");
         assert_eq!(read.graphs.len(), graph_count, "{case}");
         assert!(read.own_layers.is_empty(), "{case}");
+        assert!(read.leases.is_empty(), "{case}");
         if case == "good" {
             assert_eq!(read.graphs[0].graph_id, 1, "{case}");
             assert_eq!(read.graphs[0].branches, ["main"], "{case}");
@@ -99,6 +104,7 @@ fn open_missing_registry() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn registry_file_removed_or_replaced() {
     for case in ["removed", "replaced", "removed then rebuilt"] {
@@ -148,6 +154,26 @@ fn registry_file_removed_or_replaced() {
     }
 }
 
+#[cfg(windows)]
+#[test]
+fn registry_replace_refused_under_live_handle() {
+    let dir = TempDir::new("registry-replaced");
+    let state = dir.join("state");
+    let file = state.join("ccting-graphs.db");
+    let registry = Registry::open_rebuilding(&state, 100).unwrap();
+    registry.prepare_graph(&PreparingGraph { repository: "original".into(), branch: "old".into(), commit: "commit".into(), parent: None, scope_digest: "scope".into() }).unwrap();
+    let replacement_file = dir.join("replacement/ccting-graphs.db");
+    let replacement = Registry::open_rebuilding(&dir.join("replacement"), 200).unwrap();
+    replacement.prepare_graph(&PreparingGraph { repository: "replacement".into(), branch: "kept".into(), commit: "other".into(), parent: None, scope_digest: "scope".into() }).unwrap();
+    drop(replacement);
+    let before = std::fs::read(&file).unwrap();
+    assert!(std::fs::rename(&replacement_file, &file).is_err(), "rename refused");
+    assert_eq!(std::fs::read(&file).unwrap(), before, "registry bytes unchanged");
+    let state = registry.read().unwrap();
+    assert_eq!(state.graphs.len(), 1, "live handle graph count");
+    assert_eq!(state.graphs[0].repository, "original", "live handle still reads");
+}
+
 #[cfg(unix)]
 #[test]
 fn registry_read_when_folder_is_inaccessible() {
@@ -192,7 +218,7 @@ fn adopt_graph() {
     assert_eq!(graph.last_used_at, Some(202));
     for (case, name, expected) in [
         ("identity-shaped wrong name", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.db", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
-        ("non-identity name", "wrong.db", "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65"),
+        ("non-identity name", "wrong.db", "wrong"),
     ] {
         let wrong = state.join("graphs").join(name);
         std::fs::copy(&file, &wrong).unwrap();

@@ -16,15 +16,33 @@ mod read_text;
 #[cfg(test)]
 mod read_text_tests;
 mod revision_cannot_follow;
+mod held_children;
+#[cfg(test)]
+mod held_children_tests;
+mod held_paths;
+mod raw_path;
+#[cfg(test)]
+mod raw_path_tests;
 mod revision_canonical;
 #[cfg(test)]
 mod revision_canonical_tests;
+mod revision_children;
+#[cfg(all(test, unix))]
+mod revision_children_tests;
+mod revision_entries;
+mod load_revision_entries;
+#[cfg(test)]
+mod load_revision_entries_tests;
 mod revision_kind;
 #[cfg(test)]
 mod revision_kind_tests;
 mod revision_listing;
 #[cfg(test)]
 mod revision_listing_tests;
+mod revision_no_contents;
+#[cfg(test)]
+mod revision_no_contents_tests;
+mod revision_place;
 mod revision_read;
 #[cfg(test)]
 mod revision_read_tests;
@@ -37,10 +55,21 @@ mod revision_symlink_metadata_tests;
 mod revision_ends_in_separator;
 #[cfg(test)]
 mod revision_ends_in_separator_tests;
+mod revision_size;
+#[cfg(test)]
+mod revision_size_tests;
+mod revision_sized_entry;
+#[cfg(test)]
+mod revision_sized_entry_tests;
+mod revision_unnamed;
+#[cfg(test)]
+mod revision_unnamed_tests;
+mod revision_vcs_error;
+#[cfg(test)]
+mod revision_vcs_error_tests;
 mod revision_file_source;
 mod revision_file_source_impl;
 mod revision_file_source_paths;
-mod revision_file_source_reads;
 #[cfg(test)]
 mod revision_file_source_tests;
 #[cfg(test)]
@@ -57,5 +86,6 @@ pub use file_read::FileRead;
 pub use file_request::FileRequest;
 pub use file_source::FileSource;
 pub use file_source_error::FileSourceError;
+pub use held_paths::HeldPaths;
 pub use read_text::read_text;
 pub use revision_file_source::RevisionFileSource;

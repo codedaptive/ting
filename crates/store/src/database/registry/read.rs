@@ -1,11 +1,12 @@
 use persistence_kit::{RowStore, Storage};
 
 use super::counter_value::counter_value;
-
 use super::grouped::grouped;
 use super::optional_number::optional_number;
 use super::ordered::ordered;
+use super::read_leases::read_leases;
 use super::read_own_layers::read_own_layers;
+use super::read_settled::read_settled;
 use super::{BranchNewest, GraphRecord, JobRecord, JobTarget, OwnLayerKey, Registry, RegistryState, StoreState};
 use crate::row::read::{integer, optional_text, text};
 use crate::row::{KitRow, RowError};
@@ -15,14 +16,9 @@ impl Registry {
     pub fn read(&self) -> Result<RegistryState, StoreError> {
         self.with_storage(|storage, _| {
             let rows = storage.row_store();
-            for _ in 0..STATE_READ_TRIES {
-                let before = counter_value(rows.as_ref(), "revision")?;
-                let state = read_state(rows.as_ref())?;
-                if before == counter_value(rows.as_ref(), "revision")? {
-                    return Ok(state);
-                }
-            }
-            Err(StoreError::RegistryUnsettled { tries: STATE_READ_TRIES })
+            read_settled(STATE_READ_TRIES, || counter_value(rows.as_ref(), "revision"), || {
+                read_state(rows.as_ref())
+            })
         })
     }
 }
@@ -37,6 +33,7 @@ pub(super) fn read_state(rows: &dyn RowStore) -> Result<RegistryState, StoreErro
         rebuilt_at: ordered(rows, "registry_rebuilds", &["rebuilt_at"], |row| {
             integer(row, "rebuilt_at")
         })?.pop(),
+        leases: read_leases(rows)?,
     })
 }
 

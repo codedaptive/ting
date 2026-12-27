@@ -1,16 +1,20 @@
 // codechi:test zut
-use std::path::Path;
-use ccvcslib::{Revision, RevisionEntryKind::*};
-use crate::test_support::TreeVcs;
+use ccvcslib::{RevisionEntry, RevisionEntryKind::*};
+use super::revision_entries::RevisionEntries;
 use super::revision_kind::revision_kind;
 
 #[test]
 fn kinds() {
-    let vcs = TreeVcs::new(&[(b"d/l", Link, b"x"), (b"repo", NestedRepository, b"")]);
-    let kind = |rel| revision_kind(&vcs, Path::new("/repo"), &Revision("tip".into()), rel);
-    assert_eq!(kind(""), Ok(Some(Folder)), "root");
-    assert!(vcs.calls.lock().unwrap().is_empty(), "root needs no lookup");
-    for (rel, expected) in [("d", Some(Folder)), ("d/l", Some(Link)), ("repo", Some(NestedRepository)), ("x", None)] {
-        assert_eq!(kind(rel), Ok(expected), "{rel}");
+    let entries: RevisionEntries = [
+        (b"dx/y".to_vec(), RevisionEntry::new(File, "a", "dx/y")),
+        (b"dir/link".to_vec(), RevisionEntry::new(Link, "b", "dir/link")),
+        (b"sub".to_vec(), RevisionEntry::new(NestedRepository, "c", "sub")),
+    ].into_iter().collect();
+    for (label, rel, expected) in [
+        ("root", &b""[..], Some(Folder)), ("implicit folder", &b"dir"[..], Some(Folder)),
+        ("link", &b"dir/link"[..], Some(Link)), ("nested repository", &b"sub"[..], Some(NestedRepository)),
+        ("partial component", &b"d"[..], None), ("missing", &b"missing"[..], None),
+    ] {
+        assert_eq!(revision_kind(&entries, rel), expected, "{label}");
     }
 }

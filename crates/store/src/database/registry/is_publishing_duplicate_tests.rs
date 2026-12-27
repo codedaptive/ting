@@ -60,6 +60,7 @@ fn publishing_duplicate() {
             own_layers: vec![],
             jobs: vec![],
             rebuilt_at: None,
+            leases: vec![],
         };
         assert_eq!(is_publishing_duplicate(&state, &state.graphs[target]), expected, "{case}");
     }

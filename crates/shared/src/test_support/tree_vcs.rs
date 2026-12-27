@@ -1,13 +1,14 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use ccvcslib::{ChangedPath, Revision, RevisionEntryKind as Kind, SiblingWorkingCopy, TreeEntry, Vcs, VcsError, WorkingCopyFiles};
+use ccvcslib::{ChangedPath, Revision, RevisionEntry, RevisionEntryKind as Kind, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
 #[derive(Default)]
 pub struct TreeVcs {
     pub entries: BTreeMap<&'static [u8], (Kind, &'static [u8])>,
     pub calls: Mutex<Vec<(&'static str, String)>>,
+    pub short_reads: bool,
 }
 
 impl TreeVcs {
@@ -15,15 +16,8 @@ impl TreeVcs {
         Self {
             entries: rows.iter().map(|&(path, kind, bytes)| (path, (kind, bytes))).collect(),
             calls: Mutex::default(),
+            short_reads: false,
         }
-    }
-
-    fn children(&self, path: &str) -> BTreeSet<&[u8]> {
-        let prefix = if path.is_empty() { String::new() } else { format!("{path}/") };
-        self.entries.keys().filter_map(|key| {
-            let child = key.strip_prefix(prefix.as_bytes())?;
-            child.split_inclusive(|&b| b == b'/').next()
-        }).collect()
     }
 }
 
@@ -33,40 +27,28 @@ impl Vcs for TreeVcs {
         Ok(Revision("a".repeat(40)))
     }
 
-    fn tree_entry(&self, _: &Path, _: &Revision, path: &Path) -> Result<Option<TreeEntry>, VcsError> {
-        let rel = path.to_str().unwrap();
-        self.calls.lock().unwrap().push(("tree_entry", rel.into()));
-        let kind = self.entries.get(rel.as_bytes()).map(|e| e.0)
-            .or_else(|| (!self.children(rel).is_empty()).then_some(Kind::Folder));
-        Ok(kind.map(|kind| TreeEntry { kind, id: Revision("b".repeat(40)) }))
+    fn files_at_revision(&self, _: &Path, _: &Revision) -> Result<Vec<RevisionEntry>, VcsError> {
+        self.calls.lock().unwrap().push(("files_at_revision", String::new()));
+        Ok(self.entries.iter().map(|(path, (kind, bytes))| {
+            let name = String::from_utf8_lossy(path).into_owned();
+            let size = matches!(kind, Kind::File | Kind::ExecutableFile | Kind::Link)
+                .then(|| u64::try_from(bytes.len()).unwrap());
+            RevisionEntry::new(*kind, name.clone(), name).with_path_bytes(path.to_vec()).with_size(size)
+        }).collect())
     }
 
-    fn stored_file_size(&self, _: &Path, _: &Revision, path: &Path) -> Result<Option<u64>, VcsError> {
-        let rel = path.to_str().unwrap();
-        self.calls.lock().unwrap().push(("stored_file_size", rel.into()));
-        match self.entries.get(rel.as_bytes()) {
-            Some((Kind::File | Kind::ExecutableFile | Kind::Link, bytes)) => Ok(Some(bytes.len() as u64)),
-            Some((Kind::Folder | Kind::NestedRepository, _)) => Err(VcsError::Failed("not a file".into())),
-            None if rel.is_empty() || !self.children(rel).is_empty() => Err(VcsError::Failed("not a file".into())),
-            None => Ok(None),
+    fn stored_contents_up_to(&self, _: &Path, ids: &[String], max_bytes: u64) -> Result<Vec<Vec<u8>>, VcsError> {
+        self.calls.lock().unwrap().push(("stored_contents_up_to", format!("{}@{max_bytes}", ids.join(","))));
+        let mut contents: Vec<_> = ids.iter().map(|id| {
+            let bytes = self.entries.iter().find(|(path, _)| String::from_utf8_lossy(path) == id.as_str())
+                .map(|(_, (_, bytes))| *bytes).ok_or(VcsError::Unavailable)?;
+            let len = usize::try_from(max_bytes).unwrap_or(usize::MAX).min(bytes.len());
+            Ok(bytes[..len].to_vec())
+        }).collect::<Result<_, VcsError>>()?;
+        if self.short_reads {
+            contents.pop();
         }
-    }
-
-    fn file_bytes_at_revision(&self, _: &Path, _: &Revision, path: &str) -> Result<Option<Vec<u8>>, VcsError> {
-        self.calls.lock().unwrap().push(("file_bytes_at_revision", path.into()));
-        if let Some((kind, bytes)) = self.entries.get(path.as_bytes()) {
-            return Ok(matches!(kind, Kind::File | Kind::ExecutableFile | Kind::Link).then(|| bytes.to_vec()));
-        }
-        let children = self.children(path);
-        if children.is_empty() && !path.is_empty() {
-            return Ok(None);
-        }
-        let mut bytes = b"tree x\n\n".to_vec();
-        for name in children {
-            bytes.extend_from_slice(name);
-            bytes.push(b'\n');
-        }
-        Ok(Some(bytes))
+        Ok(contents)
     }
 
     fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> { unimplemented!() }

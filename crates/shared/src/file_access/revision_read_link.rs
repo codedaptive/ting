@@ -1,21 +1,27 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use ccvcslib::{RevisionEntryKind as Kind, Vcs};
-use crate::{FileSourceError, RevisionFileSource};
+use crate::FileSourceError;
 use super::revision_cannot_follow::revision_cannot_follow;
+use super::revision_entries::RevisionEntries;
 use super::revision_kind::revision_kind;
+use super::revision_no_contents::revision_no_contents;
+use super::revision_sized_entry::revision_sized_entry;
+use super::revision_vcs_error::revision_vcs_error;
 
 pub(crate) fn revision_read_link(
-    source: &RevisionFileSource<'_, impl Vcs + ?Sized>, rel: &str, follow: bool,
+    vcs: &(impl Vcs + ?Sized), root: &Path, entries: &RevisionEntries, rel: &[u8], follow: bool,
 ) -> Result<PathBuf, FileSourceError> {
-    let revision = source.revision.ok_or(FileSourceError::NotFound)?;
-    match revision_kind(source.vcs, source.root, revision, rel)? {
-        None => Err(FileSourceError::NotFound),
-        Some(Kind::Link) if follow => Err(revision_cannot_follow(rel)),
-        Some(Kind::File | Kind::ExecutableFile) if follow => Err(FileSourceError::NotADirectory),
-        Some(Kind::Link) => link_target(source.file_content(revision, rel)?),
-        Some(_) => Err(FileSourceError::NotALink),
+    match revision_kind(entries, rel).ok_or(FileSourceError::NotFound)? {
+        Kind::Link if follow => return Err(revision_cannot_follow(rel)),
+        Kind::File | Kind::ExecutableFile if follow => return Err(FileSourceError::NotADirectory),
+        Kind::Link => (),
+        _ => return Err(FileSourceError::NotALink),
     }
+    let (entry, size) = revision_sized_entry(entries, rel)?;
+    let contents = vcs.stored_contents_up_to(root, &[entry.id.clone()], size.saturating_add(1))
+        .map_err(revision_vcs_error)?;
+    link_target(contents.into_iter().next().ok_or_else(|| revision_no_contents(rel))?)
 }
 
 #[cfg(unix)]
