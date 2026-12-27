@@ -9,6 +9,7 @@ mod build_corpus;
 mod build_sandbox;
 mod clean_command;
 mod commit_tree;
+mod copy_dir;
 mod copy_harness;
 mod copy_lineage;
 mod fake_log;
@@ -84,6 +85,7 @@ pub use base_env::base_env;
 pub use build_sandbox::build_sandbox;
 pub use clean_command::clean_command;
 pub use commit_tree::commit_tree;
+pub use copy_dir::copy_dir;
 pub use copy_lineage::copy_lineage;
 pub use fake_log::fake_log;
 pub use fork_commit::FORK_COMMIT;
@@ -145,6 +147,8 @@ pub use term_group::term_group;
 pub use trace_wrappers::trace_wrappers;
 pub use wait_until::wait_until;
 
+#[cfg(test)]
+mod copy_dir_tests;
 #[cfg(test)]
 mod copy_harness_tests;
 #[cfg(test)]

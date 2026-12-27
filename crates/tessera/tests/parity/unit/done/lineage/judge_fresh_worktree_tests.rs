@@ -35,7 +35,9 @@ const PARENT_SYNC: &str = "2026-12-24T10:00:00Z job start sync /w/run/levels/2-r
 const SYNC: &str = "2026-12-24T10:00:00Z job start sync /w/run/levels/3-fresh";
 const COLD: &str = "2026-12-24T10:00:02Z job start cold-build /w/run/levels/3-fresh";
 const ROOT_GRAPH: &str = "2026-12-24T10:00:03Z job start build-root-graph /w/run/clone";
-const PREPARE: &str = "2026-12-24T10:00:04Z job start prepare-graph /w/state/graphs/x";
+const PREPARE: &str = "2026-12-24T10:00:04Z job start prepare-graph /w/run/clone/.git";
+const PREPARE_AGAIN: &str = "2026-12-24T10:00:05Z job start prepare-graph /w/run/clone/.git";
+const PREPARE_FOLDER: &str = "2026-12-24T10:00:05Z job start prepare-graph /w/run/levels/3-fresh";
 const QUERIES: &str = "query callers-root callers-callee explore node callees impact files status";
 const EVERY_PART: &str = "first-call status ready open-job no-full-build answers own-commit";
 const OWN: &str = concat!(
@@ -152,7 +154,31 @@ fn zut_judge_fresh_worktree() {
             vec![("fresh_job", COLD), ("fresh_job", ROOT_GRAPH), ("fresh_job", PREPARE)],
             ("", OWN),
             "",
-            vec![("no-full-build", Fail(format!("full build jobs: {COLD}, {ROOT_GRAPH}, {PREPARE}")), JOB)],
+            vec![("no-full-build", Fail(format!("full build jobs: {COLD}, {ROOT_GRAPH}")), JOB)],
+        ),
+        (
+            "the parent's graph prepared once",
+            "",
+            vec![("fresh_job", PREPARE)],
+            ("", OWN),
+            "",
+            vec![],
+        ),
+        (
+            "a second graph prepared",
+            "",
+            vec![("fresh_job", PREPARE), ("fresh_job", PREPARE_AGAIN)],
+            ("", OWN),
+            "",
+            vec![("no-full-build", Fail(format!("full build jobs: {PREPARE_AGAIN}")), JOB)],
+        ),
+        (
+            "a graph prepared at the folder",
+            "",
+            vec![("fresh_job", PREPARE_FOLDER)],
+            ("", OWN),
+            "",
+            vec![("no-full-build", Fail(format!("full build jobs: {PREPARE_FOLDER}")), JOB)],
         ),
         (
             "two answers missing",

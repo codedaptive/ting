@@ -16,12 +16,14 @@ fn zut_judge_base_isolated() {
             "names the worktree's `added`"),
         ("non-0 exit", "{\"results\":[]}\n--- stderr ---\nboom\n--- exit 75 ---\n", false, "--- exit 75 ---"),
         ("not JSON", "No results\n--- exit 0 ---\n", false, "stdout is not JSON"),
+        ("an object with no results array", "{\"message\": \"x\"}\n--- exit 0 ---\n", false,
+            "has no `results` array"),
     ] {
         if std::panic::catch_unwind(|| {
             let got = judge_base_isolated(answer);
             assert_eq!(
                 (got.id.as_str(), got.pass, got.owner.as_str(), got.site.as_str()),
-                ("6b4", pass, "sync", "crates/index/src/overlay/build_overlay.rs:35"),
+                ("6b4", pass, "sync", "crates/index/src/overlay/build_overlay.rs:42"),
                 "{case}"
             );
             assert!(got.evidence.contains(evidence), "{case}: {}", got.evidence);

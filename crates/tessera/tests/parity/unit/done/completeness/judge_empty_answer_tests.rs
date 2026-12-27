@@ -6,7 +6,10 @@ const CALLERS_MCP: &str = "call\tcallers/absent.mcp-text\tcallers\t{}";
 const CALLERS_CLI: &str = "cli\tcallers/absent.cli-text\tcallers\tq";
 const AFFECTED: &str = "cli\taffected/absent.cli-text\taffected\tf";
 const ORPHANS: &str = "query\torphans/base\torphans\t-b\tx";
-const CALLERS_MCP_OWNER: &str = "tools crates/tool-support/src/handlers/symbols/single_definition_listing.rs:27";
+const IMPACT_MCP: &str = "call\timpact/absent.mcp-text\timpact\t{}";
+const CALLERS_MCP_OWNER: &str = "tools crates/tool-support/src/handlers/symbols/single_definition_listing.rs:33";
+const ABSENT_MCP_OWNER: &str = "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:39";
+const IMPACT_MCP_OWNER: &str = "tools crates/tool-nav/src/handlers/impact/impact_parts.rs:27";
 const CALLERS_CLI_OWNER: &str = "server crates/cli-nav/src/nav_commands/graph/not_found_line.rs:16";
 const AFFECTED_OWNER: &str = "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:104";
 const ORPHANS_OWNER: &str = "tools crates/tool-orphans/src/render/text_report.rs:18";
@@ -17,10 +20,11 @@ fn zut_judge_empty_answer() {
     let mut failed = Vec::new();
     for (case, row, text, expected) in [
         ("rule 47's example", CALLERS_MCP, "No callers found in the index for \"parse\"\n\nMay be missing edges: 3 unresolved references named parse\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_MCP_OWNER))),
-        ("no symbol found in the index", CALLERS_MCP, "No symbol \"zz\" found in the index\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_MCP_OWNER))),
-        ("not found in the codebase", CALLERS_MCP, "Symbol \"zz\" not found in the codebase\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((Some("`Symbol  not found in the codebase` says what exists"), Some(1), CALLERS_MCP_OWNER))),
+        ("no symbol found in the index", CALLERS_MCP, "No symbol \"zz\" found in the index\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((None, Some(1), ABSENT_MCP_OWNER))),
+        ("impact: no symbol found in the index", IMPACT_MCP, "No symbol \"zz\" found in the index\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((None, Some(1), IMPACT_MCP_OWNER))),
+        ("not found in the codebase", CALLERS_MCP, "Symbol \"zz\" not found in the codebase\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((Some("`Symbol  not found in the codebase` says what exists"), Some(1), ABSENT_MCP_OWNER))),
         ("does not exist", CALLERS_MCP, "parse does not exist\nNo callers found in the index for \"parse\"\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`parse does not exist` says what exists"), Some(1), CALLERS_MCP_OWNER))),
-        ("no thing exists", CALLERS_MCP, "No symbols exist named parse\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`No symbols exist named parse` says what exists"), Some(1), CALLERS_MCP_OWNER))),
+        ("no thing exists", CALLERS_MCP, "No symbols exist named parse\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`No symbols exist named parse` says what exists"), Some(1), ABSENT_MCP_OWNER))),
         ("not found, the index not named", CALLERS_CLI, "ℹ Symbol \"zz\" not found\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("no line says what was searched"), None, CALLERS_CLI_OWNER))),
         ("a quoted name is no claim", CALLERS_CLI, "ℹ No callers found in the index for \"unusedFoo\" — did you mean: deadBar, dead?\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_CLI_OWNER))),
         ("a name inside a word is no claim", CALLERS_CLI, "No callers found in the index for unusedFoo\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_CLI_OWNER))),

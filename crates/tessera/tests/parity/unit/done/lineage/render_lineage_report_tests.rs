@@ -218,6 +218,8 @@ fn zut_render_lineage_report() {
             with("given-4", Pass),
             vec![
                 "# Lineage depth record: Wuji given folders\n",
+                "`lineage-fresh`",
+                "`git config branch.lineage-fresh.ccvcslibParent`",
                 "## ting-given-4\n",
                 "| 4 | no answer | no answer | no answer | no answer | no answer | no answer | no answer | no answer | no answer |\n\
                  | 4 cases | no answer | no answer | no answer | no answer | no answer | no answer | no answer | no answer | no answer |\n",

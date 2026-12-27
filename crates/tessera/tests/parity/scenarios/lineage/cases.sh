@@ -111,18 +111,20 @@ parent_moves() {
   capture "$moved_dir/pins-before.txt" tool cli "$1" status -j || broke 'status before'
   moved_log="$PARITY_STATE/builder.log"; moved_from=0
   [ ! -f "$moved_log" ] || moved_from=$(wc -l <"$moved_log" | tr -d ' ')
+  moved_root=$(given_common_dir "$2") || broke 'find the git common dir'
+  moved_jobs=$(tool jobs | wc -l | tr -d ' ')
   echo 'func parityLineageParentMoved() -> Int { 0 }' >"$2/$moved_file" &&
     git -C "$2" add "$moved_file" && commit "$2" 'parent moves' || broke 'commit'
   moved_commit=$(git -C "$2" rev-parse HEAD) || broke 'read commit'
   fact "$facts" parent_moves_child "$1"; fact "$facts" parent_moves_parent "$2"
   fact "$facts" parent_moves_branch "$3"; fact "$facts" parent_moves_commit "$moved_commit"
   fact "$facts" parent_moves_symbol parityLineageParentMoved
-  moved_recorded=no
-  ! recorded_branch "$3" || moved_recorded=yes
+  moved_recorded=$(recorded_branch "$3") || broke 'status before is not JSON, answer in parent-moves/pins-before.txt'
   fact "$facts" parent_moves_recorded "$moved_recorded"
   capture "$moved_dir/answer-first.txt" tool cli "$1" query parityLineageParentMoved -j
-  wait_until "${PARITY_LINEAGE_MOVE_S:-120}" moved_graph_job "$moved_from" || [ "$moved_recorded" = no ] ||
-    fact "$facts" parent_moves_wait "no prepare-graph job end after ${PARITY_LINEAGE_MOVE_S:-120} seconds"
+  moved_bound=${PARITY_LINEAGE_MOVE_S:-120}
+  wait_until "$moved_bound" job_line end prepare-graph "$moved_root" "$moved_jobs" || [ "$moved_recorded" = no ] ||
+    fact "$facts" parent_moves_wait "not run in time: no prepare-graph job end for $moved_root within $moved_bound seconds"
   capture "$moved_dir/pins-after.txt" tool cli "$1" status -j || broke 'status after'
   capture "$moved_dir/answer.txt" tool cli "$1" query parityLineageParentMoved -j
   if [ -f "$moved_log" ]; then
@@ -133,11 +135,10 @@ parent_moves() {
 }
 
 recorded_branch() {
-  [ "$(git -C "$clone" config --get ccvcslib.trunk)" = "$1" ] ||
-    git -C "$clone" config --get-regexp '^branch\..*\.ccvcslibparent$' |
-      awk -v branch="$1" '$2 == branch { found = 1 } END { exit !found }'
-}
-
-moved_graph_job() {
-  [ -f "$moved_log" ] && tail -n "+$(( $1 + 1 ))" "$moved_log" | grep -q ' job end prepare-graph '
+  node -e '
+    const [file, branch] = process.argv.slice(1);
+    const [stdout] = require("node:fs").readFileSync(file, "utf8").split(/^--- (?:stderr|exit \d+) ---$/m);
+    const layers = JSON.parse(stdout).indexState ?? [];
+    console.log(layers.some((layer) => layer.folder === branch && "graph" in layer) ? "yes" : "no");
+  ' "$moved_dir/pins-before.txt" "$1"
 }

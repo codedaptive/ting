@@ -72,7 +72,11 @@ fn zut_text_state() {
             "entry\n\nMay be missing edges: cut short by the index changing during all 3 reads\nFolder: no revision\nIndex: 1111111 write 2\n--- exit 0 ---\n",
             Ok(state(vec![layer(Some("1111111"), 2)], &[], 5, false, true)),
         ),
-        ("no Index line","entry\n\nComplete.\n--- exit 0 ---\n", Err("no `Index: <revision> write <count>` line ends its stdout")),
+        (
+            "no Index line",
+            "entry\n\nComplete.\n--- exit 0 ---\n",
+            Err("no `Index: <revision> write <count>` line ends its stdout"),
+        ),
         (
             "an Index line with no count",
             "entry\nIndex: 1111111\n--- exit 0 ---\n",

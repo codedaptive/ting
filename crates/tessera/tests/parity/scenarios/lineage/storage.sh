@@ -82,3 +82,23 @@ storage_removed() {
   storage_sample
   storage_step removed
 }
+
+size() {
+  key=$1; shift
+  find "$@" -type f -exec stat "$stat_flag" "$stat_fmt" {} + >"$run_dir/home/bytes" || broke "size $key"
+  fact "$facts" "kb_$key" "$(awk '{n+=$1} END {print int((n+1023)/1024)}' "$run_dir/home/bytes")"
+}
+
+sizes() {
+  stage=sizes
+  if [ "$layout" = given ]; then
+    size levels $given_levels
+    size index $given_levels -path '*/.ccting/*'
+  else
+    size clone "$clone"
+    size levels "$run_dir/levels"
+    size index "$run_dir" -path '*/.ccting/*'
+  fi
+  if [ -d "$expected" ]; then size expected "$expected"; else fact "$facts" kb_expected 0; fi
+  size state "$PARITY_STATE"
+}

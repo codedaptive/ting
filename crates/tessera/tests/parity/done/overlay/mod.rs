@@ -1,3 +1,4 @@
+mod build_overlay_site;
 mod judge_answers;
 mod judge_base_isolated;
 mod judge_base_untouched;
@@ -16,6 +17,7 @@ mod run_done_6;
 mod state_file;
 mod strip_index_state;
 
+pub use build_overlay_site::BUILD_OVERLAY_SITE;
 pub use judge_answers::judge_answers;
 pub use judge_base_isolated::judge_base_isolated;
 pub use judge_base_untouched::judge_base_untouched;

@@ -23,7 +23,7 @@ fn zut_judge_base_untouched() {
         let got = judge_base_untouched(&init, &before);
         assert_eq!(
             (got.id.as_str(), got.pass, got.evidence.as_str(), got.owner.as_str(), got.site.as_str()),
-            ("6a3", pass, evidence, "sync", "crates/index/src/overlay/build_overlay.rs:35"),
+            ("6a3", pass, evidence, "sync", "crates/index/src/overlay/build_overlay.rs:42"),
             "{case}"
         );
     }

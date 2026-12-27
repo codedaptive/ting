@@ -21,6 +21,10 @@ compare_level() {
   fact "$facts" "head_level_$1" "$(git -C "$lv_view" rev-parse HEAD)"
   lv_scope=$(git -C "$lv_view" sparse-checkout list 2>/dev/null | paste -s -d ' ' -)
   fact "$facts" "scope_level_$1" "${lv_scope:-full}"
+  case "$layout-$1-$lv_scope" in
+    given-1-) fact "$facts" sparse_reference full ;;
+    given-1-*) fact "$facts" sparse_reference level-1-cone ;;
+  esac
   time_stage "expected_index_level_$1" tool index "$lv_view"
   stage="level-$1/head-fresh"
   tool call "$lv_root" status "{\"projectPath\":\"$lv_root\",\"fresh\":true}" >/dev/null || broke 'fresh status'

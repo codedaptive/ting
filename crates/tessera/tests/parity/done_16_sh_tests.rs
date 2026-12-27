@@ -7,7 +7,7 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::cleanup::{base_env, build_sandbox, copy_lineage, run_sh_in, set_var, ShRun};
+use crate::cleanup::{base_env, build_sandbox, copy_dir, copy_lineage, run_sh_in, set_var, ShRun};
 use crate::done::lineage::{
     judge_lineage_run, judge_parent_moves, level_tool_table, read_lineage_run,
     render_lineage_report,
@@ -52,7 +52,7 @@ fn git_output(dir: &Path, args: &[&str]) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
 }
 
-fn given_fixture(root: &Path, cache: &Path, commit: &str) -> Given {
+fn given_fixture(root: &Path, cache: &Path, commit: &str, full_trunk: bool) -> Given {
     let dir = root.join("given");
     fs::create_dir_all(&dir).unwrap();
     let clone = dir.join("clone");
@@ -148,6 +148,9 @@ fn given_fixture(root: &Path, cache: &Path, commit: &str) -> Given {
         .unwrap();
         levels.push(folder);
     }
+    if full_trunk {
+        git_output(&levels[0], &["sparse-checkout", "disable"]).unwrap();
+    }
     let clone_head = git_output(&clone, &["rev-parse", "HEAD"]).unwrap();
     let clone_branch = git_output(&clone, &["symbolic-ref", "--short", "HEAD"]).unwrap();
     Given {
@@ -210,10 +213,7 @@ fn run_corpus_shape(
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let sandbox = root.path.join("crates/tessera/tests/parity");
     copy_lineage(&root.path);
-    for entry in fs::read_dir(source.join("tool")).unwrap() {
-        let entry = entry.unwrap();
-        fs::copy(entry.path(), sandbox.join("tool").join(entry.file_name())).unwrap();
-    }
+    copy_dir(&source.join("tool"), &sandbox.join("tool"));
     let bin = root.path.join("fake-tessera");
     fs::write(&bin, r##"#!/bin/sh
 branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || :)
@@ -239,8 +239,9 @@ while [ -n "$branch" ]; do
     parent_path=$(git worktree list --porcelain | awk -v ref="refs/heads/$branch" '
       /^worktree / { path=substr($0, 10) }
       $0 == "branch " ref { print path; exit }')
-    printf '2026-01-01T00:00:00Z job start prepare-graph %s/graphs/%s\n' "$CCTING_STATE_DIR" "$branch" >>"$CCTING_STATE_DIR/builder.log"
-    printf '2026-01-01T00:00:00Z job end prepare-graph %s/graphs/%s ok\n' "$CCTING_STATE_DIR" "$branch" >>"$CCTING_STATE_DIR/builder.log"
+    common_dir=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
+    printf '2026-01-01T00:00:00Z job start prepare-graph %s\n' "$common_dir" >>"$CCTING_STATE_DIR/builder.log"
+    printf '2026-01-01T00:00:00Z job end prepare-graph %s ok\n' "$common_dir" >>"$CCTING_STATE_DIR/builder.log"
     printf '2026-01-01T00:00:00Z job start sync %s\n' "$parent_path" >>"$CCTING_STATE_DIR/builder.log"
   fi
 done
@@ -366,7 +367,14 @@ esac
     for (key, value) in extra {
         set_var(&mut env, key, value);
     }
-    let given = (shape == "given-4").then(|| given_fixture(&root.path, &cache, &commit));
+    let given = (shape == "given-4").then(|| {
+        given_fixture(
+            &root.path,
+            &cache,
+            &commit,
+            extra.contains(&("FAKE_FULL_TRUNK", "1")),
+        )
+    });
     if let Some(given) = &given {
         set_var(
             &mut env,
@@ -1018,8 +1026,6 @@ fn done_16_sh_run_shape_runs_given_folders() {
         ("layout".to_owned(), "given".to_owned()),
         ("corpus".to_owned(), "moot".to_owned()),
         ("shape".to_owned(), "given-4".to_owned()),
-        ("fresh_worktree".to_owned(), "cut".to_owned()),
-        ("fresh_parent".to_owned(), "req/z/r4".to_owned()),
         ("trunk".to_owned(), "zone/z".to_owned()),
         (
             "branches".to_owned(),
@@ -1238,18 +1244,7 @@ fn done_16_sh_run_shape_runs_given_folders() {
             ));
         }
     }
-    check_fresh_cleanup(
-        &given.clone,
-        &shape._root.path.join("run16/levels/4-fresh"),
-        &mut failures,
-    );
     let listing = git_output(&given.clone, &["worktree", "list", "--porcelain"]);
-    if listing.as_ref().ok().is_some_and(|text| {
-        text.lines()
-            .any(|line| line.starts_with("worktree ") && line.ends_with("/4-fresh"))
-    }) {
-        failures.push(format!("fresh worktree still listed: {listing:?}"));
-    }
     for folder in &given.levels {
         let entry = format!("worktree {}\n", folder.display());
         if !listing.as_ref().ok().is_some_and(|text| {
@@ -1327,21 +1322,6 @@ fn done_16_sh_run_shape_runs_given_folders() {
     match read_lineage_run(&shape.answer) {
         Ok(run) => {
             let rows = judge_lineage_run(&run);
-            for part in [
-                "first-call",
-                "open-job",
-                "no-full-build",
-                "answers",
-                "own-commit",
-            ] {
-                let id = format!("moot-given-4/fresh-worktree/{part}");
-                if !rows
-                    .iter()
-                    .any(|row| row.answer == id && row.outcome == RuleOutcome::Pass)
-                {
-                    failures.push(format!("missing Pass for {id}"));
-                }
-            }
             for level in 1..=4 {
                 for tool in tools {
                     let id = format!("moot-given-4/level-{level}/head-fresh/{tool}");
@@ -1430,26 +1410,62 @@ fn done_16_sh_run_shape_runs_given_folders() {
 fn done_16_sh_run_shape_stops_given_folders_before_comparing() {
     let shape = run_shape(
         "given-4",
-        &[("PARITY_LINEAGE_STOP", "sparse-set")],
+        &[("PARITY_LINEAGE_STOP", "levels"), ("FAKE_FULL_TRUNK", "1")],
         false,
         false,
     );
     let diag = format!("stdout: {}\nstderr: {}", shape.out.stdout, shape.out.stderr);
     assert_eq!(shape.out.code, 0, "{diag}");
-    let text = fs::read_to_string(shape.answer.join("facts.tsv"))
-        .unwrap_or_else(|error| panic!("facts.tsv: {error}; {diag}"));
-    for line in ["layout\tgiven", "levels\t4", "lineage_stop\tsparse-set"] {
-        assert!(
-            text.lines().any(|actual| actual == line),
-            "missing {line:?}: {text}"
-        );
+    let run = read_lineage_run(&shape.answer).unwrap_or_else(|error| panic!("{error}; {diag}"));
+    let mut failures = Vec::new();
+    for (key, expected) in [
+        ("layout", "given"),
+        ("levels", "4"),
+        ("lineage_stop", "levels"),
+        ("fresh_worktree", "cut"),
+        ("fresh_parent", "req/z/r4"),
+        ("fresh_removed", "yes"),
+        ("sparse_reference", "full"),
+        ("scope_level_1", "full"),
+    ] {
+        let actual = run.fact(key);
+        if actual != expected {
+            failures.push(format!("{key}: expected {expected:?}, got {actual:?}"));
+        }
     }
-    for folder in ["level-1", "outside-cone"] {
-        assert!(
-            !shape.answer.join(folder).exists(),
-            "unexpected answer folder {folder}: {diag}"
-        );
+    let given = shape.given.as_ref().unwrap();
+    check_fresh_cleanup(
+        &given.clone,
+        &shape._root.path.join("run16/levels/4-fresh"),
+        &mut failures,
+    );
+    let listing = git_output(&given.clone, &["worktree", "list", "--porcelain"]).unwrap();
+    if listing
+        .lines()
+        .any(|line| line.starts_with("worktree ") && line.ends_with("/4-fresh"))
+    {
+        failures.push(format!("fresh worktree still listed: {listing:?}"));
     }
+    let rows = judge_lineage_run(&run);
+    for part in [
+        "first-call",
+        "open-job",
+        "no-full-build",
+        "answers",
+        "own-commit",
+    ] {
+        let id = format!("moot-given-4/fresh-worktree/{part}");
+        if !rows
+            .iter()
+            .any(|row| row.answer == id && row.outcome == RuleOutcome::Pass)
+        {
+            failures.push(format!("missing Pass for {id}"));
+        }
+    }
+    if shape.answer.join("outside-cone").exists() {
+        failures.push("unexpected answer folder outside-cone".to_owned());
+    }
+    assert!(failures.is_empty(), "{}\n{diag}", failures.join("\n"));
 }
 
 #[test]

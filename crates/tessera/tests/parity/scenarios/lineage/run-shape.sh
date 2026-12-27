@@ -5,7 +5,9 @@ start=$(date +%s)
 PARITY_DIR=$(cd "$(dirname "$0")/../.." && pwd)
 SIDE=tessera
 . "$PARITY_DIR/bin/lib.sh"
+. "$PARITY_DIR/scenarios/lineage/clone.sh"
 . "$PARITY_DIR/scenarios/lineage/cases.sh"
+. "$PARITY_DIR/scenarios/lineage/head_cases.sh"
 . "$PARITY_DIR/scenarios/lineage/rss.sh"
 . "$PARITY_DIR/scenarios/lineage/level_compare.sh"
 . "$PARITY_DIR/scenarios/lineage/storage.sh"
@@ -47,10 +49,7 @@ answers_not_made=73
 make_answers() {
   mkdir -p "$(dirname "$out")" && mkdir "$out" || exit "$answers_not_made"
   fact "$facts" corpus "$corpus"; fact "$facts" shape "$shape"; fact "$facts" layout "$layout"; fact "$facts" shape_levels "$label"
-  case "$layout" in
-    sparse) fact "$facts" sparse_reference "$sparse_reference" ;;
-    given) fact "$facts" sparse_reference level-1-cone ;;
-  esac
+  [ "$layout" != sparse ] || fact "$facts" sparse_reference "$sparse_reference"
   [ -z "$lineage_stop" ] || fact "$facts" lineage_stop "$lineage_stop"
   fact "$facts" run_id "$(date -u +%Y%m%dT%H%M%SZ)-$corpus-$shape"
 }
@@ -59,6 +58,7 @@ broke() {
   fact "$facts" broke "$stage: $1"
   echo "$stage: $1" >&2
   rss_abandon
+  fresh_abandon
   exit 1
 }
 
@@ -69,103 +69,11 @@ time_stage() {
   fact "$facts" "seconds_$stage" "$(( $(date +%s) - since ))"
 }
 
-commit() {
-  git -C "$1" -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false commit -q -m "$2"
-}
-
-add_symbol() {
-  file="parity-lineage/Level$2.swift"
-  printf 'func parityLineage%s() -> Int { %s }\n' "$2" "$3" >"$1/$file" &&
-    git -C "$1" add "$file" && commit "$1" "level $2"
-}
-
-make_clone() {
-  case "$corpus" in
-    moot) clone_corpus "$clone" ;;
-    ting) clone_pinned "$PARITY_WORK/corpus-ting" "$TING_CORPUS_COMMIT" "$clone" ;;
-    large) clone_pinned "$PARITY_WORK/corpus-large" "$LARGE_CORPUS_COMMIT" "$clone" --no-hardlinks ;;
-  esac || return 1
-  git -C "$clone" checkout -q -b lineage-develop && mkdir "$clone/parity-lineage" && add_symbol "$clone" 0 0
-}
-
-sparse() {
-  [ "$layout" = plain ] || git -C "$1" sparse-checkout set --cone "$narrow" parity-lineage
-}
-
-cone_expected() {
-  [ "$layout" = sparse ] && [ "$sparse_reference" = cone ]
-}
-
-sparse_facts() {
-  fact "$facts" "sparse_config_level_$1" "core.sparseCheckout=$(git -C "$deep" config --get core.sparseCheckout) core.sparseCheckoutCone=$(git -C "$deep" config --get core.sparseCheckoutCone)"
-  patterns=$(git -C "$deep" rev-parse --git-path info/sparse-checkout) || broke 'find the sparse-checkout file'
-  case "$patterns" in /*) ;; *) patterns="$deep/$patterns" ;; esac
-  patterns=$(paste -s -d ' ' - <"$patterns") || broke 'read the sparse-checkout file'
-  fact "$facts" "sparse_patterns_level_$1" "$patterns"
-}
-
 probe() {
   target=$1; shift
   capture "$target" tool "$@"
   storage_sample
   [ -s "$target" ] || broke "capture $target"
-}
-
-guidance() {
-  stage=guidance
-  wait_until 900 ready 0 || broke 'root not ready after 900 seconds'
-  probe "$out/guidance/query.txt" cli "$deep" query parityLineage0 -j
-  probe "$out/guidance/callers.txt" cli "$deep" callers parityLineage0 -j
-  probe "$out/guidance/explore.txt" cli "$deep" explore parity-lineage/Level0.swift
-  probe "$out/guidance/status.txt" cli "$deep" status -j
-  probe "$out/guidance/prompt-hook.txt" cli "$deep" prompt-hook
-  probe "$out/guidance/call-status.txt" call "$deep" status "{\"projectPath\":\"$deep\"}"
-  probe "$out/guidance/call-search.txt" call "$deep" search "{\"query\":\"parityLineage0\",\"projectPath\":\"$deep\"}"
-}
-
-compare() {
-  stage=expected
-  head=$(git -C "$deep" rev-parse HEAD) || broke 'read HEAD'
-  git clone -q --no-checkout "$clone" "$expected" || broke 'clone'
-  if cone_expected; then sparse "$expected" || broke 'sparse checkout'; fi
-  git -C "$expected" checkout -q --detach "$head" || broke 'checkout'
-  time_stage expected_index tool index "$expected"
-  if [ "$lineage_stop" = sparse-set ]; then
-    [ "$layout" != sparse ] || sparse_set
-    return
-  fi
-  storage_sample
-  storage_step expected-view
-  since=$(date +%s)
-  if [ "$layout" != given ]; then
-    edit
-    untracked
-    missed_watch
-    [ "$layout" = plain ] || sparse_set
-    commit_head
-  fi
-  [ "$layout" = plain ] || outside_cone
-  fact "$facts" seconds_cases "$(( $(date +%s) - since ))"
-}
-
-size() {
-  key=$1; shift
-  find "$@" -type f -exec stat "$stat_flag" "$stat_fmt" {} + >"$run_dir/home/bytes" || broke "size $key"
-  fact "$facts" "kb_$key" "$(awk '{n+=$1} END {print int((n+1023)/1024)}' "$run_dir/home/bytes")"
-}
-
-sizes() {
-  stage=sizes
-  if [ "$layout" = given ]; then
-    size levels $given_levels
-    size index $given_levels -path '*/.ccting/*'
-  else
-    size clone "$clone"
-    size levels "$run_dir/levels"
-    size index "$run_dir" -path '*/.ccting/*'
-  fi
-  if [ -d "$expected" ]; then size expected "$expected"; else fact "$facts" kb_expected 0; fi
-  size state "$PARITY_STATE"
 }
 
 run() {

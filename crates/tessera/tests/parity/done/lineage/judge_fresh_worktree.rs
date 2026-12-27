@@ -1,10 +1,11 @@
 use serde_json::Value;
 
 use crate::done::freshness::split_raw;
+use crate::done::stdout_json;
 use crate::done::RuleOutcome::{self, Fail, Pass};
 use crate::done::RuleVerdict;
 
-use super::{LineageRun, LEVEL_QUERIES};
+use super::{fresh_job_lines, LineageRun, LEVEL_QUERIES};
 
 const CALL_OWNER: &str = "server crates/server-host/src/protocol/cli_root.rs:127";
 const NO_QUEUED_OWNER: &str = "recorded: no queued answer came before the folder was ready";
@@ -75,15 +76,7 @@ fn ready(run: &LineageRun) -> Judged {
 }
 
 fn fresh_jobs(run: &LineageRun) -> Result<Vec<(&str, &str, &str)>, String> {
-    let jobs: Vec<(&str, &str, &str)> = run
-        .facts
-        .iter()
-        .filter(|(key, _)| key == "fresh_job")
-        .filter_map(|(_, line)| {
-            let (kind, root) = line.split_once(" job start ")?.1.split_once(' ')?;
-            Some((kind, root.trim_end_matches('/'), line.as_str()))
-        })
-        .collect();
+    let jobs = fresh_job_lines(run);
     if jobs.is_empty() {
         return Err("missing fresh_job".into());
     }
@@ -100,10 +93,14 @@ fn open_job(run: &LineageRun) -> Judged {
 }
 
 fn no_full_build(run: &LineageRun) -> Judged {
-    let full: Vec<&str> = fresh_jobs(run)?
+    let (jobs, fresh_root) = (fresh_jobs(run)?, known(run, "fresh_root")?);
+    let parent_graph =
+        jobs.iter().position(|(kind, root, _)| *kind == "prepare-graph" && *root != fresh_root);
+    let full: Vec<&str> = jobs
         .into_iter()
-        .filter(|(kind, _, _)| FULL_BUILDS.contains(kind))
-        .map(|(_, _, line)| line)
+        .enumerate()
+        .filter(|(at, (kind, _, _))| FULL_BUILDS.contains(kind) && Some(*at) != parent_graph)
+        .map(|(_, (_, _, line))| line)
         .collect();
     Ok(if full.is_empty() { Pass } else { Fail(format!("full build jobs: {}", full.join(", "))) })
 }
@@ -134,7 +131,7 @@ fn own_commit(run: &LineageRun) -> Judged {
     let mut wrong = Vec::new();
     for (step, ting, _) in &run.steps {
         let Some(query) = step.strip_prefix(prefix.as_str()) else { continue };
-        let answer: Value = serde_json::from_str(&split_raw(ting).stdout.join("\n")).unwrap_or(Value::Null);
+        let answer = stdout_json(&split_raw(ting).stdout).unwrap_or(Value::Null);
         if !answer["indexState"].is_array() {
             continue;
         }
