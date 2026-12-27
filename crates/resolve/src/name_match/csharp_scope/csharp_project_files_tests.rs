@@ -14,7 +14,7 @@ fn csharp_project_files_from_source() {
             ("src/App.csproj".into(), b"nested".to_vec()),
             ("src/x.cs".into(), b"ignored".to_vec()),
         ],
-        links: vec![("src/B.props".into(), "missing".into())],
+        links: vec![("src/B.props".into(), "../missing".into())],
         dirs: vec![],
         others: vec![],
         unnamed: vec![],
