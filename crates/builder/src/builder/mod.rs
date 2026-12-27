@@ -273,6 +273,9 @@ mod root_from_nothing;
 mod branch_move_targets;
 #[cfg(test)]
 mod branch_move_targets_tests;
+mod pinned_branch_moves;
+#[cfg(test)]
+mod pinned_branch_moves_tests;
 mod queue_branch_moves;
 mod moved_branch_parent;
 #[cfg(test)]

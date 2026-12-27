@@ -1,13 +1,11 @@
 // codechi:test rit
-//! `count_changes_since_index`: the status count run inline on the caller's thread and reader. It takes no slot,
-//! deadline or worker, and counts through the same core as the bounded measurement.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::thread::ThreadId;
 
-use super::changes_since_index::{
-    changes_since_index, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
+use super::changes_since_index_report::{
+    changes_since_index_report, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
 };
 use super::changes_since_index_options::ChangesSinceIndexOptions;
 use super::count_changes_since_index::count_changes_since_index_with_phases;
@@ -20,10 +18,10 @@ use super::measurement_test_lock::probe;
 use super::measurement_test_support::{
     database_of, database_reader, HeldCaller, PhaseHook, LIMIT, LONG,
 };
-use super::pending_change_counts::PendingChangeCounts;
+use super::{PendingChangeCounts, PendingChangeReport};
 use ::source_files::ScanConfig;
 use ::store::StoreError;
-use crate::count_changes_since_index;
+use crate::count_pending_changes_report;
 
 const FILES: [(&str, &str); 4] = [
     ("a.rs", "pub fn a() {}\n"),
@@ -32,13 +30,12 @@ const FILES: [(&str, &str); 4] = [
     ("keep/d.rs", "pub fn d() {}\n"),
 ];
 
-type Answer = Result<Option<PendingChangeCounts>, StoreError>;
+type Answer = Result<Option<PendingChangeReport>, StoreError>;
 
-fn counts(added: usize, modified: usize, removed: usize) -> PendingChangeCounts {
-    PendingChangeCounts {
-        added,
-        modified,
-        removed,
+fn counts(added: usize, modified: usize, removed: usize) -> PendingChangeReport {
+    PendingChangeReport {
+        counts: PendingChangeCounts { added, modified, removed },
+        sparse_unread: false,
     }
 }
 
@@ -46,11 +43,10 @@ fn candidate(path: &str) -> MeasurementPhase {
     MeasurementPhase::Candidate(path.into())
 }
 
-fn count_now(root: &Path, database: &Path) -> Result<PendingChangeCounts, StoreError> {
-    count_changes_since_index(root, &database_reader(database), &ScanConfig::default())
+fn count_now(root: &Path, database: &Path) -> Result<PendingChangeReport, StoreError> {
+    count_pending_changes_report(root, &database_reader(database), &ScanConfig::default(), None)
 }
 
-/// A measurement of `root` with budget `LONG`, whose worker is held at `hold` until released.
 fn held_bounded(root: PathBuf, hold: MeasurementPhase) -> HeldCaller<Answer> {
     let database = database_of(&root);
     HeldCaller::start(hold, move |hook| {
@@ -146,7 +142,7 @@ fn rit_inline_count_matches_the_bounded_count_on_the_same_tree() {
     put(&project, "c.rs", "");
     let root = project.to_path_buf();
     let database = database_of(&root);
-    let bounded = changes_since_index(
+    let bounded = changes_since_index_report(
         &root,
         &database_reader(&database),
         &ChangesSinceIndexOptions {
@@ -182,7 +178,7 @@ fn rit_a_store_error_comes_back_as_the_callers_own_error() {
             .unwrap();
     }
     let original = reader.file_hashes().unwrap_err();
-    let counted = count_changes_since_index(&root, &reader, &ScanConfig::default()).unwrap_err();
+    let counted = count_pending_changes_report(&root, &reader, &ScanConfig::default(), None).unwrap_err();
     assert_eq!(std::mem::discriminant(&counted), std::mem::discriminant(&original));
     assert_eq!(
         counted.to_string(),
@@ -201,7 +197,7 @@ fn rit_reads_through_the_callers_connection_after_the_database_path_is_removed()
     let database = database_of(&root);
     let reader = database_reader(&database);
     std::fs::remove_file(&database).unwrap();
-    let counted = count_changes_since_index(&root, &reader, &ScanConfig::default());
+    let counted = count_pending_changes_report(&root, &reader, &ScanConfig::default(), None);
     assert_eq!(
         counted.unwrap(),
         counts(1, 0, 0),
@@ -314,7 +310,7 @@ fn rit_a_tracked_file_the_discovery_settings_exclude_is_counted_as_removed() {
         exclude: vec!["keep/d.rs".into()],
         ..ScanConfig::default()
     };
-    let counted = count_changes_since_index(&root, &database_reader(&database_of(&root)), &scan);
+    let counted = count_pending_changes_report(&root, &database_reader(&database_of(&root)), &scan, None);
     assert_eq!(counted.unwrap(), counts(0, 0, 1));
 }
 
@@ -338,7 +334,7 @@ fn rit_file_lost_after_discovery_is_removed_on_the_first_count() {
         counts(0, 0, 1),
         "the discovered tracked file lost before its read is removed immediately"
     );
-    let after = count_changes_since_index(&root, &reader, &ScanConfig::default());
+    let after = count_pending_changes_report(&root, &reader, &ScanConfig::default(), None);
     assert_eq!(
         after.unwrap(),
         counts(0, 0, 1),

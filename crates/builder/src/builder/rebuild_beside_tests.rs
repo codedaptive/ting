@@ -18,7 +18,7 @@ fn a_failed_rebuild_beside_discards_the_old_index() {
     for (row, build) in [("failure", Build::Fails), ("log-left-beside", Build::LeavesLog)] {
         let dir = temp_dir(&format!("rebuild-beside-{row}"));
         let db = dir.join("ccting.db");
-        fs::write(&db, "old").unwrap();
+        fs::write(&db, "").unwrap();
         for name in ["ccting.db-wal", "ccting.db-shm", "ccting-search-delta.db"] {
             fs::write(dir.join(name), "old").unwrap();
         }

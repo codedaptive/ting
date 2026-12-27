@@ -144,6 +144,10 @@ fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
     let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), &|| Ok(Box::new(Store::open_reader(&db).unwrap())),
         &vcs, &worktree, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_none());
+    assert_eq!(overlay.write_count().unwrap(), 1);
+    let nodes = overlay.nodes_by_file("a.rs").unwrap();
+    assert!(nodes.iter().any(|node| node.name == "changed_in_worktree"));
+    assert!(!nodes.iter().any(|node| node.name == "changed_again"));
     let result = sync_current_overlay(&overlay, &vcs, &worktree, None, &options(&vcs), None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
     assert!(overlay.nodes_by_file("a.rs").unwrap().iter().any(|node| node.name == "changed_again"));

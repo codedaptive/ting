@@ -5,6 +5,7 @@ use super::driver_watch_options::driver_watch_options;
 use super::watch_sync_test_support::state;
 use super::WatchSyncOptions;
 use ::repo_state::git::temp_dir;
+use ::shared::{FileRecord, Language};
 
 #[test]
 fn on_seen_marks_the_file_pending() {
@@ -31,12 +32,33 @@ fn the_watchers_own_degrade_clears_the_pending_files_and_is_passed_on() {
 }
 
 #[test]
-fn the_guard_needs_both_the_switch_and_a_record_lookup() {
+fn only_the_metadata_guard_depends_on_the_switch_when_a_lookup_is_present() {
     let root = temp_dir("driver-options-guard");
     let shared = Arc::new(Mutex::new(state()));
-    let lookup = Some(Arc::new(|_: &str| None) as Arc<dyn Fn(&str) -> _ + Send + Sync>);
-    let on = |metadata_guard, indexed_record| WatchSyncOptions { metadata_guard, indexed_record, ..WatchSyncOptions::default() };
-    assert!(driver_watch_options(&root, &on(true, lookup.clone()), &shared).is_unchanged.is_some());
-    assert!(driver_watch_options(&root, &on(false, lookup), &shared).is_unchanged.is_none());
-    assert!(driver_watch_options(&root, &on(true, None), &shared).is_unchanged.is_none());
+    let mut given = WatchSyncOptions { metadata_guard: true, ..WatchSyncOptions::default() };
+    let without_lookup = driver_watch_options(&root, &given, &shared);
+    assert!(without_lookup.is_unchanged.is_none());
+    assert!(without_lookup.is_recorded.is_none());
+    given.indexed_record = Some(Arc::new(|rel| {
+        (rel == "tool").then(|| FileRecord {
+            path: "tool".into(),
+            content_hash: "h".into(),
+            language: Language::Python,
+            size: 20,
+            modified_at: 1,
+            indexed_at: 1,
+            node_count: 0,
+            errors: None,
+            test_level: None,
+            generated: Some(false),
+        })
+    }));
+    for (enabled, guarded) in [(true, true), (false, false)] {
+        given.metadata_guard = enabled;
+        let options = driver_watch_options(&root, &given, &shared);
+        assert_eq!(options.is_unchanged.is_some(), guarded, "guard enabled: {enabled}");
+        let recorded = options.is_recorded.unwrap();
+        assert!(recorded("tool"), "guard enabled: {enabled}");
+        assert!(!recorded("Makefile"), "guard enabled: {enabled}");
+    }
 }

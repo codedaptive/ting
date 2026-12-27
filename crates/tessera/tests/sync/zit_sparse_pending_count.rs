@@ -1,7 +1,7 @@
 // codechi:test zit
 
 use ::index::{index_repo, sync_paths, NoSearchSink};
-use ::repo_state::{count_changes_since_index, ChangesSinceIndexOptions, GitVcs, PendingChangeCounts};
+use ::repo_state::{count_pending_changes_report, ChangesSinceIndexOptions, GitVcs, PendingChangeCounts, PendingChangeReport};
 use ::store::{LayeredStore, Store};
 use ::watcher::ChangeSet;
 
@@ -22,13 +22,18 @@ fn sparse_overlay_excludes_left_out_files_from_pending_counts() {
     .into_store();
     let scan = ChangesSinceIndexOptions::default().scan;
     assert_eq!(
-        count_changes_since_index(&f.folder, &reader, &scan).unwrap(),
-        PendingChangeCounts { added: 0, modified: 0, removed: 0 }
+        count_pending_changes_report(&f.folder, &reader, &scan, None).unwrap(),
+        PendingChangeReport { counts: PendingChangeCounts { added: 0, modified: 0, removed: 0 }, sparse_unread: false }
+    );
+    write(&f.folder, "outside/local.rs", "pub fn local() {}\n");
+    assert_eq!(
+        count_pending_changes_report(&f.folder, &reader, &scan, None).unwrap(),
+        PendingChangeReport { counts: PendingChangeCounts { added: 0, modified: 0, removed: 0 }, sparse_unread: false }
     );
     write(&f.folder, "inside/a.rs", "pub fn unsynced_overlay_change() {}\n");
     assert_eq!(
-        count_changes_since_index(&f.folder, &reader, &scan).unwrap(),
-        PendingChangeCounts { added: 0, modified: 1, removed: 0 }
+        count_pending_changes_report(&f.folder, &reader, &scan, None).unwrap(),
+        PendingChangeReport { counts: PendingChangeCounts { added: 0, modified: 1, removed: 0 }, sparse_unread: false }
     );
 }
 
@@ -47,12 +52,12 @@ fn sparse_plain_index_excludes_left_out_files_from_pending_counts() {
     let reader = Store::open_reader(store.path()).unwrap();
     let scan = ChangesSinceIndexOptions::default().scan;
     assert_eq!(
-        count_changes_since_index(&f.folder, &reader, &scan).unwrap(),
-        PendingChangeCounts { added: 0, modified: 0, removed: 0 }
+        count_pending_changes_report(&f.folder, &reader, &scan, None).unwrap(),
+        PendingChangeReport { counts: PendingChangeCounts { added: 0, modified: 0, removed: 0 }, sparse_unread: false }
     );
     write(&f.folder, "inside/a.rs", "pub fn unsynced_plain_change() {}\n");
     assert_eq!(
-        count_changes_since_index(&f.folder, &reader, &scan).unwrap(),
-        PendingChangeCounts { added: 0, modified: 1, removed: 0 }
+        count_pending_changes_report(&f.folder, &reader, &scan, None).unwrap(),
+        PendingChangeReport { counts: PendingChangeCounts { added: 0, modified: 1, removed: 0 }, sparse_unread: false }
     );
 }

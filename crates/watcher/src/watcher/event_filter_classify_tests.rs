@@ -23,7 +23,16 @@ fn source_files_in_scope_and_everything_else_by_its_rule() {
     assert_eq!(f.classify("gen/a.rs"), PathVerdict::Ignored);
     assert_eq!(f.classify("node_modules/x/index.js"), PathVerdict::Ignored);
     assert_eq!(f.classify(".git/HEAD"), PathVerdict::Ignored);
-    // CodeGraph's folder is skipped whatever folder the default settings name.
+    let root = temp_dir("filter-classify-script");
+    let scripts = EventFilter::build(&root, Arc::new(ScanConfig::default));
+    for (rel, contents, expected) in [
+        ("tool", "print(1)\n", PathVerdict::NonSource),
+        ("run", "#!/usr/bin/env python3\n", PathVerdict::Source),
+        ("notes.txt", "", PathVerdict::NonSource),
+    ] {
+        std::fs::write(root.join(rel), contents).unwrap();
+        assert_eq!(scripts.classify(rel), expected, "{rel}");
+    }
     assert_eq!(f.classify(".codegraph/codegraph.db"), PathVerdict::Ignored);
     assert_eq!(f.classify("sub/.codegraph-win/x.rs"), PathVerdict::Ignored);
 }

@@ -28,7 +28,7 @@ pub(super) fn sync_paths_judged_counted(
     store: &Store,
     changes: &ChangeSet,
     options: &IndexOptions,
-    in_scope: &dyn Fn(&str) -> bool,
+    judge: &dyn Fn(&str, bool) -> Option<bool>,
     search: &mut dyn SearchSink,
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
@@ -47,7 +47,11 @@ pub(super) fn sync_paths_judged_counted(
     let building_layer = options.job_step && store.metadata(crate::overlay::OVERLAY_BUILD_KEY)?.as_deref() == Some("1");
     let mut candidates = Vec::with_capacity(named.len());
     for path in &named {
-        let (tracked_hash, tracked_stat, never_parsed) = match store.file_by_path(path)? {
+        let record = store.file_by_path(path)?;
+        let Some(in_scope) = judge(path, record.is_some()) else {
+            continue;
+        };
+        let (tracked_hash, tracked_stat, never_parsed) = match record {
             Some(record) => {
                 let never_parsed = never_parsed(&record);
                 let stat = SourceStat { size: record.size, modified_at: record.modified_at };
@@ -60,7 +64,7 @@ pub(super) fn sync_paths_judged_counted(
             tracked_hash,
             tracked_stat,
             never_parsed,
-            in_scope: in_scope(path),
+            in_scope,
         });
     }
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
@@ -77,8 +81,8 @@ pub(super) fn sync_paths_judged_counted(
         started,
     };
     let scope = SyncScope {
+        files_checked: candidates.len(),
         candidates,
-        files_checked: named.len(),
         scanned: None,
         full: false,
         not_indexed: None,

@@ -12,7 +12,7 @@ pub(crate) fn store_files_in(folder: &Path) -> io::Result<Vec<PathBuf>> {
             continue;
         }
         let found = entry.metadata()?;
-        if found.is_file() && found.len() > 0 {
+        if found.is_file() {
             files.push(entry.path());
         }
     }

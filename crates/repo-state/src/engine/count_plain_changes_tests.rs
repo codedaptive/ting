@@ -1,6 +1,5 @@
 // codechi:test zut
 use std::cell::RefCell;
-use std::collections::HashSet;
 
 use super::{count_plain_changes, PlainScope};
 use crate::fake_vcs::FakeVcs;
@@ -15,6 +14,7 @@ fn counts_plain_candidates_or_defers_to_the_tree() {
     for path in [
         "edit.rs",
         "new.rs",
+        "left-out.rs",
         "outside.rs",
         "reverted.rs",
         "committed.rs",
@@ -23,12 +23,15 @@ fn counts_plain_candidates_or_defers_to_the_tree() {
     ] {
         std::fs::write(root.join(path), "fn current() {}").unwrap();
     }
+    std::fs::write(root.join("script"), "print('hi')\n").unwrap();
     std::fs::create_dir(root.join("embedded")).unwrap();
     #[cfg(unix)]
     std::os::unix::fs::symlink("subroot.rs", root.join("link.rs")).unwrap();
     for (path, expected) in [
+        ("script", Some((0, 0, 1))),
         ("edit.rs", Some((0, 1, 0))),
         ("new.rs", Some((1, 0, 0))),
+        ("left-out.rs", Some((0, 0, 0))),
         ("outside.rs", Some((0, 0, 0))),
         ("deleted.rs", Some((0, 0, 1))),
         ("reverted.rs", Some((0, 1, 0))),
@@ -99,7 +102,7 @@ fn counts_plain_candidates_or_defers_to_the_tree() {
                 reads.borrow_mut().push(batch.iter().map(|p| p.to_string()).collect::<Vec<_>>());
                 Ok(batch
                     .iter()
-                    .filter(|p| !matches!(**p, "new.rs" | "outside.rs" | "gone/.gitignore"))
+                    .filter(|p| !matches!(**p, "new.rs" | "left-out.rs" | "outside.rs" | "gone/.gitignore"))
                     .map(|p| FileRecord {
                         path: p.to_string(),
                         content_hash: hash_content("fn indexed() {}"),
@@ -114,8 +117,8 @@ fn counts_plain_candidates_or_defers_to_the_tree() {
                     })
                     .collect())
             },
-            &|p| p == "new.rs",
-            &HashSet::new,
+            &|p| matches!(p, "new.rs" | "left-out.rs"),
+            &|p| p != "left-out.rs",
         )
         .unwrap();
         assert_eq!(

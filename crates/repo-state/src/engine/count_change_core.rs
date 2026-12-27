@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::Path;
 
 use super::classify_discovered_path::classify_discovered_path;
@@ -22,7 +22,7 @@ pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<Store
     root: &Path,
     reader: &R,
     scan: &ScanConfig,
-    left_out: &HashSet<String>,
+    held: &dyn Fn(&str) -> bool,
     mut checkpoint: impl FnMut(CountPhase<'_>) -> Result<(), E>,
 ) -> Result<PendingChangeCounts, E> {
     checkpoint(CountPhase::Hashes)?;
@@ -39,7 +39,7 @@ pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<Store
     checkpoint(CountPhase::Discovered)?;
     let mut counts = PendingChangeCounts::default();
     for candidate in &candidates {
-        if left_out.contains(&candidate.path) {
+        if !held(&candidate.path) {
             continue;
         }
         checkpoint(CountPhase::Candidate(&candidate.path))?;

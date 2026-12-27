@@ -2,7 +2,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-use super::changes_since_index::changes_since_index_with_phases;
+use super::changes_since_index_report::changes_since_index_with_phases;
 use super::measurement_phase::{MeasurementPhase, PhaseHook};
 use super::measurement_test_lock::probe;
 use super::measurement_test_support::{database_of, database_reader, EndMeasurements, LONG};
@@ -30,7 +30,7 @@ fn zit_a_fenced_index_is_measured_by_no_reader_until_the_fence_drops() {
         };
         let answer =
             changes_since_index_with_phases(&root, &database_reader(&database), &options, hook);
-        (answer.unwrap(), readers.load(Ordering::SeqCst))
+        (answer.unwrap().map(|report| report.counts), readers.load(Ordering::SeqCst))
     };
     let fence = crate::fence_freshness_measurements(&database);
     assert_eq!(measure(), (None, 0));

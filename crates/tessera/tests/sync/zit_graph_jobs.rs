@@ -273,22 +273,22 @@ fn zit_published_graph_carries_its_own_search_index() {
 }
 
 #[test]
-fn zit_graph_search_fill_failure_still_publishes_rows_without_search() {
+fn zit_root_graph_search_fill_failure_still_finishes_with_the_cold_build_search() {
     let f = Fixture::new("graph-search-fill-failure");
     let mut driver = Driver::start(&f, 0);
-    driver.service.on_graph_search_fill(Arc::new(|store: &Store| {
-        let mut writer = ::search::search::corpus::SearchWriter::open(store.path()).unwrap();
-        writer.rebuild(&store.nodes_by_name("root_marker").unwrap()).unwrap();
-        Err("injected search fill failure".into())
-    }));
+    driver.service.on_graph_search_fill(Arc::new(|_: &Store| Err("injected search fill failure".into())));
     driver.ensure(&f, 0);
     let graph = wait_graph(&f.state, &f.root_commit);
     let store = Store::open_graph_reader(&f.state, graph.identity.as_deref().unwrap(), "main").unwrap();
-    assert!(store.nodes_by_name("root_marker").unwrap().iter().any(|node| node.name == "root_marker"));
+    let nodes = store.nodes_by_name("root_marker").unwrap();
+    assert!(nodes.iter().any(|node| node.name == "root_marker"));
+    assert_eq!(store.own_completion().unwrap(), ::store::IndexCompletion::Complete);
     let search = ::search::search::corpus::SearchReader::open(&graph.file).unwrap();
-    if let Some(mut reader) = search {
-        assert!(!reader.is_current(&store).unwrap(), "an unstamped search file is never read beside the graph");
-    }
+    assert!(search.is_some(), "cold build search index is missing");
+    let mut reader = search.unwrap();
+    assert!(reader.is_current(&store).unwrap());
+    let matches = reader.phrase_matches(&["root".into(), "marker".into()], false).unwrap().ids;
+    assert!(nodes.iter().any(|node| matches.contains(&node.id)), "search did not find root_marker");
 }
 
 #[test]
@@ -534,4 +534,71 @@ fn zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph() 
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(has("root.rs", "root_after_move") && !has("root.rs", "root_marker"));
     assert!(has("zone.rs", "zone_marker") && !has("request.rs", "request_marker"));
+}
+
+#[test]
+fn zit_root_graph_search_fill_runs_before_the_finish() {
+    let f = Fixture::new("graph-root-search-before-finish");
+    let mut driver = Driver::start(&f, 0);
+    let (observed, completions) = mpsc::channel();
+    driver.service.on_graph_search_fill(Arc::new(move |store: &Store| {
+        let completion = store.own_completion().map_err(|error| error.to_string())?;
+        observed.send((store.path().to_path_buf(), store.is_layered(), completion)).map_err(|error| error.to_string())?;
+        Ok(())
+    }));
+    driver.ensure(&f, 0);
+    wait_layer(&driver, &f, &f.requests[0]);
+    let completions: Vec<_> = completions.try_iter().filter(|(_, layered, _)| !*layered).collect();
+    assert!(!completions.is_empty(), "search fill hook was not called on a root graph");
+    let failed: Vec<_> = completions.into_iter()
+        .filter_map(|(path, _, completion)| (completion == ::store::IndexCompletion::Complete).then_some(path))
+        .collect();
+    assert!(failed.is_empty(), "search filled after finish: {failed:?}");
+}
+
+#[test]
+fn zit_pinned_branch_without_newest_moves_and_queues_one_preparation_with_pins_unchanged() {
+    let f = Fixture::new("pinned-branch-without-newest-moves");
+    let mut driver = Driver::start(&f, 2);
+    driver.ensure(&f, 0);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 1);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 2);
+    let moved = f.move_zone();
+    assert_ne!(moved, f.zone_commit);
+    driver.unblock();
+    let old = wait_graph(&f.state, &f.zone_commit);
+    let old_id = old.identity.as_ref().unwrap().clone();
+    assert!(!read(&f.state).branches.iter().any(|branch| branch.repository == old.repository && branch.branch == "zone"));
+    wait_layer(&driver, &f, &f.requests[0]);
+    let layer_snapshot = || {
+        let state = read(&f.state);
+        let layer = state.own_layers.iter().find(|layer| layer.key.folder == f.requests[0].to_str().unwrap()).unwrap();
+        let generation = layer.current_generation.unwrap();
+        let pins = layer.generations.iter().find(|record| record.generation == generation).unwrap().pins.clone();
+        (generation, pins)
+    };
+    let before_layer = layer_snapshot();
+    assert!(before_layer.1.contains(&old_id));
+    let before_jobs = driver.jobs.all().len();
+    write(&f.zone, "zone.rs", "pub fn zone_after_second_move() {}\n");
+    git(&f.zone, &["add", "zone.rs"]);
+    git(&f.zone, &["commit", "-q", "-m", "move zone again"]);
+    let new_commit = git(&f.zone, &["rev-parse", "HEAD"]);
+    let new = wait_graph(&f.state, &new_commit);
+    let new_id = new.identity.as_ref().unwrap();
+    assert_ne!(&old_id, new_id);
+    assert!(wait_for(|| {
+        let state = read(&f.state);
+        state.branches.iter().any(|branch| branch.repository == new.repository && branch.branch == "zone"
+            && branch.identity == *new_id) && state.jobs.is_empty()
+    }));
+    assert!(driver.jobs.wait_for(|lines| lines[before_jobs..].iter().any(|line| line.contains(" job end prepare-graph "))));
+    assert!(graph_file_path(&f.state, &old_id).is_file());
+    assert_eq!(layer_snapshot(), before_layer);
+    let lines = driver.jobs.all();
+    let after = &lines[before_jobs..];
+    assert_eq!(after.iter().filter(|line| line.contains(" job start prepare-graph ")).count(), 1, "{after:?}");
+    for path in &f.requests {
+        assert!(!after.iter().any(|line| line.ends_with(path.to_str().unwrap())), "{after:?}");
+    }
 }

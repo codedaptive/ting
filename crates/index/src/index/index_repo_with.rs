@@ -138,7 +138,9 @@ pub(crate) fn index_repo_with(
         let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
         let digest = options.scope_digest.as_deref();
         let not_indexed = &not_indexed_pairs(&stats);
-        finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed, indexed_at)?;
+        finish_index_build(
+            store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed, indexed_at, options.job_step,
+        )?;
     } else {
         stamp_index_state(&result, &mut |key, value| {
             let _ = store.set_metadata(key, value, indexed_at);

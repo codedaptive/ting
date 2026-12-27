@@ -4,7 +4,7 @@ use std::sync::atomic::AtomicBool;
 
 use super::graph_scope_paths::graph_scope_paths;
 use super::sync_tree_paths::sync_tree_paths;
-use ::index::IndexOptions;
+use ::index::{IndexOptions, NoSearchSink};
 use ::repo_state::{commit_files, Revision, Vcs};
 use ::store::location::DEFAULT_INDEX_DIR;
 use ::store::Store;
@@ -32,6 +32,6 @@ pub(super) fn bring_root_to_commit(
         let indexed = BTreeSet::from_iter(store.file_paths().map_err(|e| classify_store_error(&e))?);
         paths.extend(in_scope.symmetric_difference(&indexed).cloned());
     }
-    sync_tree_paths(store, tree, &paths, &in_scope, options, cancel)?;
+    sync_tree_paths(store, tree, &paths, &in_scope, options, &mut NoSearchSink, cancel)?;
     Ok(true)
 }
