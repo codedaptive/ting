@@ -30,6 +30,7 @@ fn zut_judge_routing() {
     let changed = "def456  .ccting/index.db\n";
     let (ready41, ready42) = ("{\"op\":\"ready\",\"pid\":41}\n", "{\"op\":\"ready\",\"pid\":42}\n");
     let (lock41, lock42) = (Some("{\"pid\":41}\n"), Some("{\"pid\":42}\n"));
+    let unrouted = || SideRun { code: 1, stdout: String::new(), stderr: "error: unknown command 'worker'\nusage\n".into() };
     let mut failed = Vec::new();
     for (case, word, plain, sandboxed, want) in [
         ("builder pass", "builder",
@@ -37,6 +38,9 @@ fn zut_judge_routing() {
             RuleOutcome::Pass),
         ("worker pass with no lock", "worker",
             (run(0, ""), evidence(hashes, hashes, None)), (run(0, ""), evidence(hashes, hashes, None)), RuleOutcome::Pass),
+        ("worker unrouted on both sides", "worker",
+            (unrouted(), evidence(hashes, hashes, None)), (unrouted(), evidence(hashes, hashes, None)),
+            fail("the plain worker exited 1, so the run did not route it: error: unknown command 'worker'")),
         ("worker hash changed on plain", "worker",
             (run(0, ""), evidence(hashes, changed, None)), (run(0, ""), evidence(hashes, hashes, None)),
             fail("the fixture's index files hash differently after the plain worker run: it opened the index itself")),

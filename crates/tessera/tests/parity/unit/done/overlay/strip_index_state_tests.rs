@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use crate::done::overlay::strip_index_state;
 
 #[test]
@@ -27,6 +27,7 @@ fn zut_strip_index_state() {
         ("nested index path", true, "{\"index\":{\"indexPath\":\"/a\"},\"indexPath\":\"/x\"}", "{\"index\":{\"indexPath\":\"/b\"},\"indexPath\":\"/x\"}", false),
         ("non-status size", false, r#"{"dbSizeBytes":1}"#, r#"{"dbSizeBytes":2}"#, false),
         ("layer build", true, r#"{"layerBuild":{"state":"built"}}"#, "{}", true),
+        ("layer build, not a status answer", false, r#"{"layerBuild":{"state":"built"}}"#, "{}", false),
         ("key order kept", true, r#"{"layerBuild":{},"a":1,"b":2}"#, r#"{"a":1,"b":2,"indexState":[]}"#, true),
         (
             "not read in time, index key",

@@ -27,10 +27,17 @@ fn side_failure(word: &str, side: &str, (run, evidence): (&SideRun, &RoutingEvid
             "the fixture's index files hash differently after the {side} {word} run: it opened the index itself"
         ));
     }
-    if word != "builder" {
-        return None;
+    match word {
+        "builder" => builder_failure(side, run, evidence.lock.as_deref()),
+        "worker" => worker_failure(side, run),
+        _ => None,
     }
-    builder_failure(side, run, evidence.lock.as_deref())
+}
+
+fn worker_failure(side: &str, run: &SideRun) -> Option<String> {
+    let first = run.stderr.lines().next().unwrap_or("");
+    (run.code != 0)
+        .then(|| format!("the {side} worker exited {}, so the run did not route it: {first}", run.code))
 }
 
 fn builder_failure(side: &str, run: &SideRun, lock: Option<&str>) -> Option<String> {

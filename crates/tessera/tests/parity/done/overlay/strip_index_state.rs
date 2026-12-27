@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-const STATUS_KEYS: [&str; 4] = ["indexPath", "lastIndexed", "dbSizeBytes", "walSizeBytes"];
+const STATUS_KEYS: [&str; 5] = ["indexPath", "lastIndexed", "dbSizeBytes", "walSizeBytes", "layerBuild"];
 
 pub fn strip_index_state(answer: &str, other: &str, is_status: bool) -> String {
     let (stdout, trailer) = split_answer(answer);
@@ -18,7 +18,6 @@ pub fn strip_index_state(answer: &str, other: &str, is_status: bool) -> String {
             let marked = !unread.is_empty();
             object.retain(|key, _| {
                 key != "indexState"
-                    && key != "layerBuild"
                     && !(is_status && STATUS_KEYS.contains(&key.as_str()))
                     && !(marked && (key == "notReadInTime" || unread.contains(key)))
             });
