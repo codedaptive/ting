@@ -61,7 +61,8 @@ fn zit_git_sparse_checkout_reads_left_out_paths_from_head() {
         let outside = root.join("outside");
         assert!(source.is_dir(&outside));
         assert!(source.exists(&outside.join("b.rs")));
-        assert!(source.list_directory(&outside).unwrap().entries.iter().any(|entry| entry.name == "new.rs"));
+        let names: Vec<String> = source.list_directory(&outside).unwrap().entries.into_iter().map(|entry| entry.name).collect();
+        assert_eq!(names, ["b.rs", "new.rs"]);
     }
 }
 
