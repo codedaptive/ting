@@ -39,7 +39,6 @@ impl<'a> OwnLayerFileSource<'a> {
         match (self.held)(rel) {
             HeldVerdict::NotHeld => true,
             HeldVerdict::Held => false,
-            // Chose: HeldVerdict::Unknown reads disk: what the folder holds; nothing is invented from the commit (Coord pick).
             HeldVerdict::Unknown => false,
         }
     }
