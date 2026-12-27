@@ -12,7 +12,7 @@ use ::tool_support::handlers::{
 };
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub fn answer_symbol(
     project: &IndexedProject,
@@ -60,10 +60,6 @@ fn symbol_read(project: &IndexedProject, query: &str) -> (Value, Vec<FileRecord>
     (body, used_records(project, paths))
 }
 
-/// The lookup's answer and the symbols it answered. The nodes whose file is on disk are each answered from one read
-/// of their file (`answer_of`): one answers its JSON, with source when its file is fresh and `stale: true` with no
-/// lines, bytes or source when not (rule 36); several answer their candidates without source, so the caller picks
-/// one by id; none answers `unanswered`.
 fn looked_up(
     project: &IndexedProject,
     query: &str,
@@ -83,9 +79,6 @@ fn looked_up(
     (body, answers)
 }
 
-/// The rule 35 answer for an id whose file is on disk with no record and is rejected by `indexes_path`: the id, the
-/// file, its disk hash and the not-indexed words. A file that cannot be read has no hash and answers the
-/// `not_found` miss. None for any other query, which goes on to the lookup.
 fn not_indexed(
     project: &IndexedProject,
     query: &str,
@@ -95,19 +88,20 @@ fn not_indexed(
         return None;
     };
     let recorded = matches!(project.graph().store().file_by_path(&id.file), Ok(Some(_)));
-    if recorded || indexes_path(project.root(), &id.file) {
+    if recorded || indexes_path(project.file_source(), project.root(), &id.file) {
         return None;
     }
-    Some(match std::fs::read(path) {
-        Ok(bytes) => {
-            json!({"id": query, "file": id.file, "hash": bytes_hash(&bytes), "not_indexed": NOT_INDEXED})
-        }
-        Err(_) => not_found(query, ""),
+    Some(match read_hash(project, path) {
+        Some(hash) => json!({"id": query, "file": id.file, "hash": hash, "not_indexed": NOT_INDEXED}),
+        None => not_found(query, ""),
     })
 }
 
-/// The answer when no node is left: for an id whose file is on disk and still stale, the id, file, disk hash and
-/// `stale: true` (rule 36: no lines, bytes or source); otherwise the `not_found` miss with the name lookup's note.
+fn read_hash(project: &IndexedProject, path: &Path) -> Option<String> {
+    let bytes = project.file_source().read_file(path, u64::MAX).ok()?.bytes?;
+    Some(bytes_hash(&bytes))
+}
+
 fn unanswered(
     project: &IndexedProject,
     query: &str,
@@ -116,8 +110,8 @@ fn unanswered(
 ) -> Value {
     if let Some((id, Some(path))) = id_file {
         if file_stale(project, &id.file, path) {
-            if let Ok(bytes) = std::fs::read(path) {
-                return json!({"id": query, "file": id.file, "hash": bytes_hash(&bytes), "stale": true});
+            if let Some(hash) = read_hash(project, path) {
+                return json!({"id": query, "file": id.file, "hash": hash, "stale": true});
             }
         }
     }

@@ -1,31 +1,15 @@
-//! `read_inline_check`: C3's answer for one found symbol, read in one state of the index (server spec rules 57 and
-//! 64).
-//!
-//! It reads the index and files on disk, so it has no unit test: crates/tessera/tests/tools/xiu_inline_check.rs
-//! (`zit_xiu_inline_check_non_function`, `zit_xiu_inline_check_unsupported_language`,
-//! `zit_xiu_inline_check_python_false` and the rest) proves it.
-
 use super::facts_answer::facts_answer;
 use ::extract::{inline_facts, FunctionPosition, InlineFactsAnswer};
-use ::graph::disk::path_within_root;
+use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
-use ::shared::{Language, Node, NodeKind};
+use ::shared::{FileSource, FileSourceError, Language, Node, NodeKind};
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::xiu::{bytes_hash, file_stale, SymbolId};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};
+use std::path::Path;
 
-/// Rule 64's answer for `target`. A symbol that is not a function or method answers `{"id", "unsupported"}` in
-/// plain words (rule 64). A function or method in a language other than Rust or Python answers only
-/// `{"unsupported": "not supported for <language> yet"}`, with no id (rule 57). A target whose own file is still
-/// stale on disk (`file_stale`) answers `{"id", "file", "hash", "stale": true}` with the disk bytes' `bytes_hash` and
-/// nothing more (rule 36). Otherwise its file's disk content gives `inline_facts` at the target's start: a function
-/// or method with facts, a body-less one included, answers `facts_answer` (with its call sites and completeness),
-/// `NoFunction` (no function or method starts at the target's line) answers `{"id", "unsupported"}`, and
-/// `Unsupported` answers the language answer. The `unsupported` and stale answers carry no completeness of their
-/// own, since they list no call sites; `used` holds the target file's record. A file that cannot be read is the
-/// `tool_failure` answer.
 pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneStateAnswer {
     let id = SymbolId { file: target.file_path.clone(), qualified_name: target.qualified_name.clone() }.to_string();
     if !matches!(target.kind, NodeKind::Function | NodeKind::Method) {
@@ -36,14 +20,15 @@ pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneS
         return plain(project, target, unsupported_language(target.language));
     }
     let file = target.file_path.as_str();
-    let Some(path) = path_within_root(project.root(), file) else {
+    let files = project.file_source();
+    let Some(path) = path_within_root_in(files, project.root(), file) else {
         return OneStateAnswer::Failed(tool_failure(&format!("{file} is not under the project root")));
     };
     if file_stale(project, file, &path) {
-        let hash = std::fs::read(&path).ok().map(|bytes| bytes_hash(&bytes));
+        let hash = files.read_file(&path, u64::MAX).ok().and_then(|read| read.bytes).map(|bytes| bytes_hash(&bytes));
         return plain(project, target, json!({"id": id, "file": file, "hash": hash, "stale": true}));
     }
-    let content = match std::fs::read_to_string(&path) {
+    let content = match inline_content(files, &path) {
         Ok(content) => content,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&format!("cannot read {file}: {error}"))),
     };
@@ -56,6 +41,14 @@ pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneS
         }
         InlineFactsAnswer::Unsupported => plain(project, target, unsupported_language(target.language)),
     }
+}
+
+fn inline_content(files: &dyn FileSource, path: &Path) -> Result<String, String> {
+    let read = files.read_file(path, u64::MAX).map_err(|error| match error {
+        FileSourceError::Io(message) => message,
+        other => format!("{other:?}"),
+    })?;
+    String::from_utf8(read.bytes.ok_or("not read whole")?).map_err(|error| error.to_string())
 }
 
 /// Rule 57's answer for a language inline-check does not read, with Tessera's name for it; the rule's answer has

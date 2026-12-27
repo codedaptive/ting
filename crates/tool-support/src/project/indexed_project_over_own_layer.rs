@@ -6,6 +6,7 @@ use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
 use ::search::search::scoring::derive_project_name_tokens;
 use ::shared::git::canonical_path;
+use ::shared::FileSource;
 use ::store::{LayeredStore, OverlayBase};
 
 use super::indexed_project::IndexedProject;
@@ -18,6 +19,7 @@ impl IndexedProject {
         own: LayeredStore,
         root_graph: Box<dyn OverlayBase>,
         root_graph_file: &Path,
+        files: Arc<dyn FileSource>,
     ) -> IndexedProject {
         let root = canonical_path(root);
         let base: Arc<dyn OverlayBase> = Arc::from(root_graph);
@@ -36,6 +38,7 @@ impl IndexedProject {
             search_path,
             db_path,
             graph,
+            files,
             base: Some(base),
             layer_ids: Mutex::new(None),
             catalog: Mutex::new(Arc::new(NodeCatalog::default())),

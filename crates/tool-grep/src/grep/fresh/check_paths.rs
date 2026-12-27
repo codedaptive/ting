@@ -6,11 +6,11 @@ use ::tool_support::text_search::RawHit;
 use std::collections::HashSet;
 use std::path::Path;
 
-/// Port of grep-core.ts `checkPaths`: one row lookup and freshness check per distinct retained path.
 pub(crate) fn check_paths(
     store: &Store,
     root: &Path,
     kept: &[RawHit],
+    held: &dyn Fn(&str) -> bool,
 ) -> Result<PathChecks, GrepError> {
     let mut seen = HashSet::new();
     let mut checks = PathChecks::default();
@@ -30,7 +30,7 @@ pub(crate) fn check_paths(
             }
             None => false,
         };
-        if !same {
+        if !same && held(&hit.path) {
             checks.changed.insert(hit.path.clone());
         }
     }

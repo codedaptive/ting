@@ -6,6 +6,7 @@ use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
 use ::search::search::scoring::derive_project_name_tokens;
 use ::shared::git::canonical_path;
+use ::source_files::DiskFileSource;
 use ::store::{open_shared_base_reader, open_shared_layer_reader, LayeredStore, STORE_READERS};
 
 use super::database_open_error::database_open_error;
@@ -53,6 +54,7 @@ impl IndexedProject {
             search: shared_search_pool(&search_path),
             search_path,
             graph,
+            files: Arc::new(DiskFileSource),
             base: Some(base),
             layer_ids: Mutex::new(None),
             catalog: Mutex::new(Arc::new(NodeCatalog::default())),

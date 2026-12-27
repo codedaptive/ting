@@ -83,7 +83,7 @@ mod project_path_property_tests;
 #[cfg(test)]
 mod read_only_annotations_tests;
 #[cfg(test)]
-mod read_caught_up_tests;
+pub(crate) mod read_caught_up_tests;
 #[cfg(test)]
 mod required_string_tests;
 #[cfg(test)]

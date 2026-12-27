@@ -9,11 +9,9 @@ use std::sync::Mutex;
 
 const INDEXED: &str = "fn a() {}\n";
 
-/// Counts the syncs it is asked for; with `catches_up`, each writes the indexed text back to `src/a.rs`, so the file
-/// is level with the index again.
-struct RecordingSync {
-    syncs: Mutex<usize>,
-    catches_up: bool,
+pub(crate) struct RecordingSync {
+    pub(crate) syncs: Mutex<usize>,
+    pub(crate) catches_up: bool,
 }
 
 impl FreshSync for RecordingSync {

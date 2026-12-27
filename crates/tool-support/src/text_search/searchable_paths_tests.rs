@@ -4,6 +4,8 @@ use super::searchable_paths::searchable_paths;
 #[cfg(unix)]
 use ::shared::test_support::TempDir;
 #[cfg(unix)]
+use ::source_files::DiskFileSource;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
 
 #[cfg(unix)]
@@ -25,7 +27,7 @@ fn accepts_internal_regular_files_and_links_but_not_external_or_missing_paths() 
         "../secret",
     ]
     .map(str::to_string);
-    let result = searchable_paths(&root.path, &files);
+    let result = searchable_paths(&DiskFileSource, &root.path, &files);
     assert_eq!(result.paths, ["inside", "link"]);
     assert_eq!(result.skipped, 4);
 }

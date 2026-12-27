@@ -1,5 +1,4 @@
 // codechi:test rit
-// Real files and a real store: integration.
 mod integration {
     use ::tool_orphans::freshness::check_index_currency;
     use ::server_core::projects::ProjectHandle;
@@ -28,7 +27,7 @@ mod integration {
         writer.write_batch(&StoreBatch { nodes: &[], edges: &[], references: &[], files: records }).unwrap();
         writer.close().unwrap();
         let project = IndexedProject::open(&root.path).unwrap();
-        check_index_currency(project.graph().store(), project.root(), files).unwrap()
+        check_index_currency(project.graph().store(), project.file_source(), project.root(), files).unwrap()
     }
 
     #[test]

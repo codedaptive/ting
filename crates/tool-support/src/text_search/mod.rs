@@ -82,6 +82,8 @@ mod search_index_text_tests;
 #[cfg(test)]
 mod search_stage_tests;
 #[cfg(test)]
+mod searchable_paths_memory_tests;
+#[cfg(test)]
 mod searchable_paths_tests;
 #[cfg(test)]
 mod text_bytes_tests;

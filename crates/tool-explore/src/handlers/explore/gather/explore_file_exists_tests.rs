@@ -2,6 +2,23 @@
 use super::*;
 use ::tool_support::project::test_project::TestProject;
 #[test]
+fn explore_file_exists_uses_the_project_file_source() {
+    use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
+    use std::sync::Arc;
+
+    let fixture = TestProject::with_rows("explore-exists-memory", &[], &[], &[], false);
+    let files = FileSourceFixture {
+        files: vec![("src/memory.ts".into(), b"memory".to_vec())],
+        links: vec![], dirs: vec![], others: vec![], unnamed: vec![], unnamed_links: vec![],
+    };
+    let source = MemoryFileSource::from_fixture(fixture.root(), &files, Some(1_000), false);
+    let project = fixture.open().with_file_source(Arc::new(source));
+    for (path, expected) in [("src/memory.ts", true), ("src", false), ("missing.ts", false)] {
+        assert_eq!(explore_file_exists(&project, path).unwrap(), expected, "{path}");
+    }
+}
+
+#[test]
 fn directories_missing_leaves_and_escaping_paths_are_not_source_pins() {
     let fixture = TestProject::with_rows("exists", &[], &[], &[], false);
     let project = fixture.open();

@@ -6,7 +6,7 @@ use ::store::StateRead;
 use super::one_state_answer::OneStateAnswer;
 use super::stale_layer_read::stale_layer_read;
 use super::tool_failure::tool_failure;
-use crate::completeness::stale_files;
+use crate::completeness::stale_files_with;
 use crate::project::IndexedProject;
 
 pub(crate) fn read_one_state_marked(
@@ -32,7 +32,7 @@ pub(crate) fn read_one_state_marked(
 }
 
 pub(super) fn merged_stale(project: &IndexedProject, used: &[FileRecord], marked: Vec<String>) -> Vec<String> {
-    let mut stale = stale_files(project.root(), used);
+    let mut stale = stale_files_with(project.file_source(), project.root(), used);
     for path in marked {
         if !stale.contains(&path) {
             stale.push(path);

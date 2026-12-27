@@ -18,7 +18,7 @@ fn file(old_path: Option<&str>) -> ChangedFile {
 #[test]
 fn pre_image_reads_rename_from_old_path_at_merge_base() {
     let vcs = FakeVcs { calls: RefCell::new(vec![]), answer: Ok(Some("old text".into())) };
-    let io = OrphansIoOver { vcs: &vcs, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) };
+    let io = OrphansIoOver { vcs: &vcs, files: &::source_files::DiskFileSource, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) };
     assert_eq!(io.pre_image(&file(Some("old/file.rs"))), Some("old text".into()));
     assert_eq!(*vcs.calls.borrow(), [(PathBuf::from("/fixture"), "abc123".into(), "old/file.rs".into())]);
 }
@@ -26,7 +26,7 @@ fn pre_image_reads_rename_from_old_path_at_merge_base() {
 #[test]
 fn pre_image_reads_non_rename_from_current_path_at_merge_base() {
     let vcs = FakeVcs { calls: RefCell::new(vec![]), answer: Ok(Some("content".into())) };
-    let io = OrphansIoOver { vcs: &vcs, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) };
+    let io = OrphansIoOver { vcs: &vcs, files: &::source_files::DiskFileSource, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) };
     assert_eq!(io.pre_image(&file(None)), Some("content".into()));
     assert_eq!(*vcs.calls.borrow(), [(PathBuf::from("/fixture"), "abc123".into(), "new/file.rs".into())]);
 }
@@ -35,7 +35,7 @@ fn pre_image_reads_non_rename_from_current_path_at_merge_base() {
 fn pre_image_missing_or_error_is_none() {
     for answer in [Ok(None), Err(VcsError::Unavailable)] {
         let vcs = FakeVcs { calls: RefCell::new(vec![]), answer };
-        let io = OrphansIoOver { vcs: &vcs, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) };
+        let io = OrphansIoOver { vcs: &vcs, files: &::source_files::DiskFileSource, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) };
         assert_eq!(io.pre_image(&file(None)), None);
         assert_eq!(vcs.calls.borrow().len(), 1);
     }
@@ -49,7 +49,7 @@ fn search_forwards_pattern_and_limit_and_returns_success() {
         Ok(SearchHits { hits: vec![TextHit { path: "a.rs".into(), line: 7, text: "match".into() }], truncated: true, unread: 2 })
     };
     let vcs = FakeVcs { calls: RefCell::new(vec![]), answer: Ok(None) };
-    let io = OrphansIoOver { vcs: &vcs, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &search };
+    let io = OrphansIoOver { vcs: &vcs, files: &::source_files::DiskFileSource, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &search };
     assert_eq!(io.search("a.*b", 37), Ok(SearchHits { hits: vec![TextHit { path: "a.rs".into(), line: 7, text: "match".into() }], truncated: true, unread: 2 }));
     assert_eq!(*calls.borrow(), [("a.*b".into(), 37)]);
 }
@@ -59,12 +59,24 @@ fn search_forwards_pattern_and_limit_and_returns_error() {
     let calls = RefCell::new(vec![]);
     let search = |pattern: &str, max_hits| { calls.borrow_mut().push((pattern.to_owned(), max_hits)); Err("search failed".into()) };
     let vcs = FakeVcs { calls: RefCell::new(vec![]), answer: Ok(None) };
-    let io = OrphansIoOver { vcs: &vcs, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &search };
+    let io = OrphansIoOver { vcs: &vcs, files: &::source_files::DiskFileSource, root: Path::new("/fixture"), merge_base: Revision("abc123".into()), search: &search };
     assert_eq!(io.search("x+", 19), Err("search failed".into()));
     assert_eq!(*calls.borrow(), [("x+".into(), 19)]);
 }
 
-// Real files on disk: integration.
+#[test]
+fn source_reads_memory_file() {
+    let root = Path::new("/orphans-io-memory");
+    let mut fixture = ::shared::test_support::FileSourceFixture::contract();
+    fixture.files = vec![("src/a.rs".into(), b"fn memory() {}\n".to_vec())];
+    let files = ::shared::test_support::MemoryFileSource::from_fixture(root, &fixture, None, false);
+    let vcs = FakeVcs { calls: RefCell::new(vec![]), answer: Ok(None) };
+    let io = OrphansIoOver { vcs: &vcs, root, files: &files, merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) };
+    for (path, expected) in [("src/a.rs", Some("fn memory() {}\n"))] {
+        assert_eq!(io.source(path).as_deref(), expected, "{path}");
+    }
+}
+
 mod integration {
     use super::*;
     use ::shared::test_support::TempDir;
@@ -73,7 +85,7 @@ mod integration {
 
     fn source_at(root: &Path, path: &str) -> Option<String> {
         let vcs = FakeVcs { calls: RefCell::new(vec![]), answer: Ok(None) };
-        OrphansIoOver { vcs: &vcs, root, merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) }.source(path)
+        OrphansIoOver { vcs: &vcs, root, files: &::source_files::DiskFileSource, merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) }.source(path)
     }
 
     #[test]

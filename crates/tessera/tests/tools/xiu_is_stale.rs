@@ -1,6 +1,6 @@
 // codechi:test rit
 use ::shared::{test_support::TempDir, FileRecord, Language};
-use ::source_files::{hash_content, indexed_hash_input, stat_of, MAX_SOURCE_FILE_SIZE_BYTES};
+use ::source_files::{hash_content, indexed_hash_input, stat_of, DiskFileSource, MAX_SOURCE_FILE_SIZE_BYTES};
 use ::tool_support::handlers::xiu::is_stale;
 
 struct StaleCase {
@@ -50,6 +50,7 @@ fn stale_case(name: &str, case: StaleCase) {
     let path = match case.path_kind {
         "gone" => dir.join("absent"),
         "not-directory" => path.join("child"),
+        #[cfg(unix)]
         "dangling" => {
             let link = dir.join("link");
             std::os::unix::fs::symlink(dir.join("absent"), &link).unwrap();
@@ -58,7 +59,7 @@ fn stale_case(name: &str, case: StaleCase) {
         _ => path,
     };
     assert_eq!(
-        is_stale(case.has_record.then_some(&record), &path),
+        is_stale(&DiskFileSource, case.has_record.then_some(&record), &path),
         case.expected,
         "{name}"
     );
@@ -113,6 +114,7 @@ stale_test!(
         expected: true,
     }
 );
+#[cfg(unix)]
 stale_test!(
     zit_is_stale_dangling_symlink,
     StaleCase {
