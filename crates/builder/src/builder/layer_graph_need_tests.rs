@@ -102,7 +102,7 @@ fn layer_graph_need_prepares_the_first_step_with_no_published_graph_root_first()
     ];
     let steps = [("main".to_owned(), "c1".to_owned(), "s1".to_owned()), ("zone".to_owned(), "c2".to_owned(), "s2".to_owned())];
     for (name, graphs, branches, want) in rows {
-        let state = RegistryState { graphs, branches, own_layers: Vec::new(), jobs: Vec::new(), rebuilt_at: None };
+        let state = RegistryState { graphs, branches, own_layers: Vec::new(), jobs: Vec::new(), rebuilt_at: None, leases: vec![] };
         assert_eq!(layer_graph_need(&state, REPO, REPO, "o", &steps), want, "{name}");
     }
 }

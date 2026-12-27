@@ -3,6 +3,7 @@
 use std::io::{BufRead, BufReader, Write};
 
 use ::builder_process::stop_stale_builder;
+use ::store::registry::{JobTarget, PreparingGraph, Registry};
 use serde_json::json;
 
 use crate::builder_process_support::{spawn_builder, wait_until};
@@ -29,6 +30,30 @@ fn zit_new_builder_process_stops_an_old_one_on_its_state_folder() {
     writeln!(second.0.stdin.as_mut().unwrap(), "{}", json!({"id": 1, "op": "ensure", "projectPath": repo})).unwrap();
     assert!(lines.any(|line| line.contains("\"id\":1") && line.contains("\"ok\":true")), "rule 9: replacement did not answer");
     assert_ne!(first_pid, second_pid);
+}
+
+#[test]
+fn zit_hold_left_by_a_killed_builder_is_cleared_at_the_next_takeover() {
+    let tree = temp_tree("builder-process-stale-hold");
+    let state = tree.root.join("state");
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis().try_into().unwrap();
+    let registry = Registry::open_rebuilding(&state, now).unwrap();
+    let job_id = registry.queue_job(&JobTarget::Branch {
+        repository: "repository".into(), branch: "main".into(), commit: "commit".into(),
+    }, &[]).unwrap();
+    let (graph_id, _) = registry.prepare_graph(&PreparingGraph {
+        repository: "repository".into(), branch: "main".into(), commit: "commit".into(),
+        parent: None, scope_digest: "scope".into(),
+    }).unwrap();
+    registry.hold_graph(job_id, graph_id).unwrap();
+    drop(registry);
+
+    let mut builder = spawn_builder(&state, None, &[]);
+    let mut lines = BufReader::new(builder.0.stdout.take().unwrap()).lines().map_while(Result::ok);
+    assert!(lines.any(|line| line.contains("\"op\":\"ready\"")), "replacement did not start");
+    let registry = Registry::open(&state).unwrap();
+    assert!(registry.read().unwrap().jobs.is_empty());
+    assert!(registry.discard_unpublished_graph(graph_id, None).is_ok());
 }
 
 #[test]

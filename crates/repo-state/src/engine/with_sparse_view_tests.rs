@@ -26,7 +26,7 @@ fn with_sparse_view_routes_only_left_out_files_and_their_folders_to_head() {
             ("src/bin/tools/other", true),
             ("src2/bin/tools/run", true),
         ] {
-            assert_eq!((files.is_held)(path), held, "{path}");
+            assert_eq!((files.held.unwrap().is_held)(path), held, "{path}");
         }
     });
 }

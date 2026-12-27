@@ -30,6 +30,7 @@ fn pinned_graphs_gives_each_pin_its_graph_in_pin_order_and_refuses_an_unknown_pi
         own_layers: vec![],
         jobs: vec![],
         rebuilt_at: None,
+        leases: vec![],
     };
     let rows: [(&str, &[&str], Option<&[(&str, i64)]>); 3] = [
         ("nearest first", &["zone", "main"], Some(&[("zone", 3), ("main", 1)])),
