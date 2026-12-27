@@ -72,3 +72,53 @@ fn wait_until_gives_up_no_sooner_than_its_bound() {
     }
     assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
+
+#[test]
+fn job_end_any_rows() {
+    let rows = [
+        ("failed", "start cold-build /y\nend cold-build /y failed: boom\n", "", 0, "end cold-build /y failed: boom\n"),
+        ("ok", "start cold-build /y\nend cold-build /y ok\n", "", 0, "end cold-build /y ok\n"),
+        ("no end", "start cold-build /y\nend cold-build /x ok\n", "", 1, ""),
+        ("after", "end cold-build /y ok\nstart cold-build /y\nend cold-build /y failed: later\n", "1", 0, "end cold-build /y failed: later\n"),
+    ];
+    let mut failed = Vec::new();
+    for (name, jobs, after, code, expected) in rows {
+        if std::panic::catch_unwind(|| {
+            let dir = TestDir::new("job-end-any");
+            dir.write("jobs", jobs);
+            let script = r#"
+. "$PARITY_DIR/bin/lib.sh" || exit 9
+tool() { cat "$FAKE_DIR/jobs"; }
+if [ "$1" = failed ]; then
+  job_line end cold-build /y >/dev/null
+  [ "$?" = 1 ] || exit 8
+  wait_until 2 job_end_any cold-build /y || exit 7
+fi
+if [ -n "$2" ]; then
+  job_end_any cold-build /y "$2"
+else
+  job_end_any cold-build /y
+fi
+"#;
+            let out = Command::new("sh")
+                .args(["-c", script, "sh", name, after])
+                .env_clear()
+                .env("PATH", std::env::var("PATH").unwrap_or_default())
+                .env("FAKE_DIR", &dir.path)
+                .env("PARITY_WORK", dir.path.join("work"))
+                .env(
+                    "PARITY_DIR",
+                    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity"),
+                )
+                .output()
+                .unwrap();
+            assert_eq!(out.status.code(), Some(code), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+            assert_eq!(String::from_utf8_lossy(&out.stdout), expected, "{name}");
+        })
+        .is_err()
+        {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}

@@ -221,6 +221,8 @@ mod judged_tree_sh_tests;
 #[cfg(test)]
 mod lineage_cases_sh_tests;
 #[cfg(test)]
+mod lineage_depth_sh_tests;
+#[cfg(test)]
 mod lineage_fresh_sh_tests;
 #[cfg(test)]
 mod lineage_read_run_tests;

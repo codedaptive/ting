@@ -19,6 +19,7 @@ const OTHER_FOLDER: &str = "2026-12-24T10:00:01.000Z job start cold-build /r/lev
 const PINS_OWNER: &str = "tools crates/tool-support/src/completeness/index_state_json.rs:18";
 const MOVE_OWNER: &str = "sync crates/builder/src/builder/queue_branch_moves.rs:24";
 const END_OWNER: &str = "sync crates/builder/src/builder/prepare_graph_job.rs";
+const RUN_JOBS_OWNER: &str = "sync crates/builder/src/builder/run_jobs.rs:86";
 const SEEN_OWNER: &str = "sync crates/index/src/overlay/layer_base_moved.rs";
 const RECORDED: &str = "recorded: level k-1's own folder synced after its own HEAD moved (SPEC rule 79)";
 
@@ -52,15 +53,15 @@ fn base_rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome) -> Vec<Row>
     ]
 }
 
-fn job_rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome, taken: RuleOutcome, ended: RuleOutcome) -> Vec<Row> {
+fn job_rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome, taken: RuleOutcome, ended: RuleOutcome, ended_owner: &'static str) -> Vec<Row> {
     let mut rows = base_rows(pins, seen, log);
     rows.push(("r/parent-moves/taken", taken, MOVE_OWNER));
-    rows.push(("r/parent-moves/ended-ok", ended, END_OWNER));
+    rows.push(("r/parent-moves/ended-ok", ended, ended_owner));
     rows
 }
 
 fn rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome) -> Vec<Row> {
-    job_rows(pins, seen, log, Pass, Pass)
+    job_rows(pins, seen, log, Pass, Pass, END_OWNER)
 }
 
 #[test]
@@ -88,7 +89,7 @@ fn judge_parent_moves_rows() {
             "graph job ends failed",
             recorded("4"),
             files(PINS, PINS, UNSEEN, "2026-12-24T10:00:00.000Z job start prepare-graph /r/.git\n2026-12-24T10:00:01.000Z job end prepare-graph /r/.git failed: boom\n"),
-            job_rows(Pass, Pass, Pass, Pass, Fail("prepare-graph job end on /r/.git: failed: boom".into())),
+            job_rows(Pass, Pass, Pass, Pass, Fail("prepare-graph job end on /r/.git: failed: boom".into()), END_OWNER),
         ),
         (
             "missing builder log",
@@ -145,13 +146,19 @@ fn judge_parent_moves_rows() {
             "no prepare-graph job",
             recorded("4"),
             files(PINS, PINS, UNSEEN, ""),
-            job_rows(Pass, Pass, Pass, Fail("no prepare-graph job start on /r/.git after the parent commit".into()), Fail("no prepare-graph job start on /r/.git to end".into())),
+            job_rows(Pass, Pass, Pass, Fail("no prepare-graph job start on /r/.git after the parent commit".into()), Fail("no prepare-graph job start on /r/.git to end".into()), RUN_JOBS_OWNER),
+        ),
+        (
+            "the graph job never ends",
+            recorded("4"),
+            files(PINS, PINS, UNSEEN, "2026-12-24T10:00:00.000Z job start prepare-graph /r/.git\n"),
+            job_rows(Pass, Pass, Pass, Pass, Fail("no prepare-graph job end on /r/.git after its start".into()), RUN_JOBS_OWNER),
         ),
         (
             "two prepare-graph jobs",
             recorded("4"),
             files(PINS, PINS, UNSEEN, &format!("{PREPARE}{PREPARE_AGAIN}")),
-            job_rows(Pass, Pass, Pass, Fail("2 prepare-graph job starts on /r/.git after the parent commit, want 1".into()), Pass),
+            job_rows(Pass, Pass, Pass, Fail("2 prepare-graph job starts on /r/.git after the parent commit, want 1".into()), Pass, END_OWNER),
         ),
         (
             "a job in another folder",
@@ -170,7 +177,7 @@ fn judge_parent_moves_rows() {
             "the graph job did not end in the bound",
             [recorded("4"), vec![("parent_moves_wait", "no prepare-graph job end after 120 seconds")]].concat(),
             files(PINS, PINS, UNSEEN, PREPARE),
-            job_rows(Pass, Pass, Pass, Pass, Fail("not within the bound: no prepare-graph job end after 120 seconds".into())),
+            job_rows(Pass, Pass, Pass, Pass, Fail("not within the bound: no prepare-graph job end after 120 seconds".into()), RUN_JOBS_OWNER),
         ),
         (
             "level k-1 syncs its own folder",

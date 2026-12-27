@@ -9,6 +9,7 @@ use super::{graph_job_lines, index_state_pins, moved_graph_job, LineageRun};
 const PINS_OWNER: &str = "tools crates/tool-support/src/completeness/index_state_json.rs:18";
 const MOVE_OWNER: &str = "sync crates/builder/src/builder/queue_branch_moves.rs:24";
 const END_OWNER: &str = "sync crates/builder/src/builder/prepare_graph_job.rs";
+const RUN_JOBS_OWNER: &str = "sync crates/builder/src/builder/run_jobs.rs:86";
 const SEEN_OWNER: &str = "sync crates/index/src/overlay/layer_base_moved.rs";
 const PARENT_SYNC_OWNER: &str =
     "recorded: level k-1's own folder synced after its own HEAD moved (SPEC rule 79)";
@@ -53,7 +54,11 @@ pub fn judge_parent_moves(run: &LineageRun) -> Vec<RuleVerdict> {
             run.fact("parent_moves_wait"),
         );
         verdicts.push(verdict("/taken", taken, MOVE_OWNER));
-        verdicts.push(verdict("/ended-ok", ended_ok, END_OWNER));
+        let owner = match &ended_ok {
+            Fail(message) if !message.starts_with("prepare-graph job end on ") => RUN_JOBS_OWNER,
+            _ => END_OWNER,
+        };
+        verdicts.push(verdict("/ended-ok", ended_ok, owner));
     }
     if parent_synced {
         verdicts.push(verdict("/parent-sync", Pass, PARENT_SYNC_OWNER));

@@ -49,7 +49,12 @@ echo "X still running when the sync is sent: $(yes_no x_running)"
 answer_exit -q tool call "$z" status "{\"projectPath\":\"$z\",\"fresh\":true}"
 
 step "wait for every job to end"
-echo "cold build Y ended: $(yes_no wait_until 120 job_line end cold-build "$y" "$xs")"
+wait_until 120 job_end_any cold-build "$y" "$xs"
+y_ok=$(yes_no job_line end cold-build "$y" "$xs")
+echo "cold build Y ended: $y_ok"
+if [ "$y_ok" = no ]; then
+  printf 'cold build Y end line: %s\n' "$(job_end_any cold-build "$y" "$xs" || echo none)"
+fi
 xe=$(job_line end cold-build "$x" "$xs") || xe=""
 ys=$(job_line start cold-build "$y" "$xs") || ys=""
 zs=$(tool jobs | awk -v r="$z" -v a="$xs" 'NR > a && $1 == "start" && ($2 == "sync" || $2 == "watch-sync") && $3 == r { print NR; exit }')

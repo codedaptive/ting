@@ -71,8 +71,13 @@ log_since() {
 }
 
 job_pick() {
-  awk -v e="$1" -v k="$2" -v r="$3" -v a="$4" '
-    NR > a && $1 == e && $2 == k && $3 == r && (e != "end" || $4 == "ok") { print NR; found = 1; exit }
+  awk -v e="$1" -v k="$2" -v r="$3" -v a="$4" -v mode="${5:-}" '
+    NR > a && $1 == e && $2 == k && $3 == r {
+      if (e == "end" && mode != "any" && $4 != "ok") next
+      print (mode == "any" ? $0 : NR)
+      found = 1
+      exit
+    }
     END { exit !found }'
 }
 
@@ -82,6 +87,10 @@ job_line() {
 
 job_since() {
   log_since "$4" | sed -nE 's/^[^ ]+ job (start|end) /\1 /p' | job_pick "$1" "$2" "$3" 0
+}
+
+job_end_any() {
+  tool jobs | job_pick end "$1" "$2" "${3:-0}" any
 }
 
 # yes_no <command...>: "yes" when the command succeeds, else "no".

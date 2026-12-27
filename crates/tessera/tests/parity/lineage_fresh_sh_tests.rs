@@ -99,3 +99,58 @@ fn fresh_worktree_cleans_up_and_preserves_caller_state() {
     }
     assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
+
+#[test]
+fn fresh_wait_reads_jobs_across_a_rotation() {
+    let rows = ["rotated log", "new log"];
+    let mut failed = Vec::new();
+    for name in rows {
+        if std::panic::catch_unwind(|| {
+            let dir = TestDir::new("lineage-fresh-rotation");
+            dir.write("state/builder.log", "2026-12-24T09:59:58.000Z job start sync /old/one\n2026-12-24T09:59:59.000Z job start sync /old/two\n");
+            dir.write("fresh/probe.txt", "ready\n");
+            dir.write("facts", "");
+            let script = r#"
+set -e
+. "$PARITY_DIR/bin/lib.sh"
+for source in "$PARITY_DIR"/scenarios/lineage/*.sh; do
+  [ "${source##*/}" = run-shape.sh ] || . "$source"
+done
+facts="$ROOT/facts"; fresh_out="$ROOT/fresh"
+broke() { echo "$*" >&2; exit 1; }
+fresh_ready() {
+  mv "$PARITY_STATE/builder.log" "$PARITY_STATE/builder.log.1"
+  if [ "$MODE" = 'rotated log' ]; then target="$PARITY_STATE/builder.log.1"
+  else target="$PARITY_STATE/builder.log"
+  fi
+  printf '%s\n' '2026-12-24T10:00:05.000Z job start sync /r/levels/3-fresh' >>"$target"
+}
+fresh_wait
+"#;
+            let out = Command::new("sh")
+                .args(["-c", script])
+                .env_clear()
+                .env("PATH", std::env::var("PATH").unwrap_or_default())
+                .env("ROOT", &dir.path)
+                .env("MODE", name)
+                .env("PARITY_STATE", dir.path.join("state"))
+                .env("PARITY_WORK", dir.path.join("work"))
+                .env(
+                    "PARITY_DIR",
+                    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity"),
+                )
+                .output()
+                .unwrap();
+            assert_eq!(out.status.code(), Some(0), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+            assert_eq!(dir.read("fresh/builder.log"), "2026-12-24T10:00:05.000Z job start sync /r/levels/3-fresh\n", "{name}");
+            let facts = dir.read("facts");
+            let jobs: Vec<_> = facts.lines().filter(|line| line.starts_with("fresh_job\t")).collect();
+            assert_eq!(jobs, ["fresh_job\t2026-12-24T10:00:05.000Z job start sync /r/levels/3-fresh"], "{name}");
+        })
+        .is_err()
+        {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}

@@ -48,9 +48,5 @@ ninth_listing() {
 ninth_after() {
   stage=ninth
   ninth_listing "$out/ninth/after.tsv"
-  if [ -f "$PARITY_STATE/builder.log" ]; then
-    cp "$PARITY_STATE/builder.log" "$out/ninth/builder.log"
-  else
-    : >"$out/ninth/builder.log"
-  fi || broke 'copy builder.log'
+  builder_log >"$out/ninth/builder.log" || broke 'copy builder.log'
 }
