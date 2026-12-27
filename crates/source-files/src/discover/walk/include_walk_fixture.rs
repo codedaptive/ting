@@ -9,7 +9,7 @@ pub(super) fn with_walk(config: ScanConfig, scope: PrunedScope, check: impl FnOn
     let fixture = FileSourceFixture {
         files: ["gen/sub/x.ts", "gen/.git/x.ts", "gen/.ccting/x.ts"]
             .map(|name| (name.into(), vec![])).into(),
-        links: vec![("gen/alias".into(), "gen/sub".into()), ("gen/link.ts".into(), "gen/pipe.ts".into())],
+        links: vec![("gen/alias".into(), "sub".into()), ("gen/link.ts".into(), "pipe.ts".into())],
         others: vec!["gen/pipe.ts".into()],
         dirs: vec![],
         unnamed: vec![],

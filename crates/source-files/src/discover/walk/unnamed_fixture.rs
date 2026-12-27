@@ -46,7 +46,7 @@ pub(super) fn unnamed_fixture(root: &Path, suffix: &str, kind: EntryKind, target
         fixture.unnamed.push((Path::new(&name).join("inside.rs").into_os_string(), EntryKind::File));
     }
     match target {
-        Some(target) => fixture.unnamed_links.push((name, target.into())),
+        Some(target) => fixture.unnamed_links.push((name, format!("../../{target}"))),
         None => fixture.unnamed.push((name, kind)),
     }
     MemoryFileSource::from_fixture(root.parent().unwrap(), &fixture, None, true)

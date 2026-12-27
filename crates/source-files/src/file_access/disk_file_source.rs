@@ -2,7 +2,9 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use crate::limits::{modified_millis, open_source, read_bounded_with};
+use super::disk_metadata::disk_metadata;
+use super::link_error::link_error;
+use crate::limits::{open_source, read_bounded_with};
 use ::shared::{DirEntry, DirListing, EntryKind, FileMetadata, FileRead, FileRequest, FileSourceError, LinkTarget, UnnamedEntry};
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -38,26 +40,24 @@ impl ::shared::FileSource for DiskFileSource {
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
-        fs::canonicalize(path).map_err(path_error)
+        fs::canonicalize(path).map_err(directory_error)
     }
 
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
-        let metadata = fs::metadata(path).map_err(path_error)?;
-        let kind = entry_kind(metadata.file_type());
-        if kind == EntryKind::Other {
-            return Err(FileSourceError::NotAFile);
+        disk_metadata(fs::metadata(path).map_err(path_error)?)
+    }
+
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        let mut metadata = disk_metadata(fs::symlink_metadata(path).map_err(directory_error)?)?;
+        if metadata.kind == EntryKind::Symlink {
+            metadata.size = fs::read_link(path).map_err(directory_error)?.as_os_str().len() as u64;
         }
-        Ok(FileMetadata {
-            kind,
-            size: metadata.len(),
-            modified_at: modified_millis(&metadata),
-            #[cfg(unix)]
-            identity: {
-                use std::os::unix::fs::MetadataExt;
-                Some(::shared::FileIdentity { device: metadata.dev(), inode: metadata.ino() })
-            },
-            #[cfg(not(unix))]
-            identity: None,
+        Ok(metadata)
+    }
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        fs::read_link(path).map_err(|error| {
+            link_error(error, || fs::symlink_metadata(path).is_ok_and(|m| !m.file_type().is_symlink()))
         })
     }
 }
@@ -108,7 +108,7 @@ fn unnamed_entry(mut path: PathBuf, kind: EntryKind, lossy_name: String) -> Unna
     }
 }
 
-fn entry_kind(kind: fs::FileType) -> EntryKind {
+pub(super) fn entry_kind(kind: fs::FileType) -> EntryKind {
     if kind.is_symlink() {
         EntryKind::Symlink
     } else if kind.is_dir() {
@@ -127,7 +127,7 @@ fn path_error(error: io::Error) -> FileSourceError {
     }
 }
 
-fn directory_error(error: io::Error) -> FileSourceError {
+pub(super) fn directory_error(error: io::Error) -> FileSourceError {
     match error.kind() {
         io::ErrorKind::NotADirectory => FileSourceError::NotADirectory,
         _ => path_error(error),
