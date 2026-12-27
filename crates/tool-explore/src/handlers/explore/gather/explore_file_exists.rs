@@ -1,11 +1,13 @@
-//! Missing path pins are ordinary misses; failed filesystem probes are not.
+use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
-use ::graph::disk::path_within_root;
+use ::shared::{EntryKind, FileSourceError};
 use ::tool_support::project::IndexedProject;
 pub(crate) fn explore_file_exists(project: &IndexedProject, path: &str) -> Result<bool, String> {
-    match std::fs::metadata(project.root().join(path)) {
-        Ok(meta) => Ok(meta.is_file() && path_within_root(project.root(), path).is_some()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
-        Err(error) => Err(format!("checking source `{path}`: {error}")),
+    let files = project.file_source();
+    match files.metadata(&project.root().join(path)) {
+        Ok(meta) => Ok(meta.kind == EntryKind::File && path_within_root_in(files, project.root(), path).is_some()),
+        Err(FileSourceError::NotFound | FileSourceError::NotAFile) => Ok(false),
+        Err(FileSourceError::Io(error)) => Err(format!("checking source `{path}`: {error}")),
+        Err(error) => Err(format!("checking source `{path}`: {error:?}")),
     }
 }

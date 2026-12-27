@@ -8,6 +8,36 @@ use ::store::StoreBatch;
 use ::tool_support::project::test_project::file_record;
 use ::tool_support::project::test_project::TestProject;
 #[test]
+fn flow_branch_label_compares_project_file_source_size_and_mtime() {
+    use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
+    use std::sync::Arc;
+
+    let text = "function alpha() {\n if (ready) {\n  run();\n }\n}";
+    for (size_delta, modified_at, expected) in [
+        (0, 1_000, "ready"),
+        (1, 1_000, ""),
+        (0, 1_001, ""),
+    ] {
+        let caller = sym("alpha", 1, 4);
+        let mut record = file_record("a.ts", Language::Typescript, 1);
+        record.size = u64::try_from(text.len()).unwrap() + size_delta;
+        record.modified_at = 1_000;
+        record.content_hash = ::source_files::hash_content(text);
+        let fixture = TestProject::with_rows("branch-memory", &[caller.clone()], &[], &[record], false);
+        let files = FileSourceFixture {
+            files: vec![("a.ts".into(), text.as_bytes().to_vec())],
+            links: vec![], dirs: vec![], others: vec![], unnamed: vec![], unnamed_links: vec![],
+        };
+        let source = MemoryFileSource::from_fixture(fixture.root(), &files, Some(modified_at), false);
+        let project = fixture.open().with_file_source(Arc::new(source));
+        let mut call = edge("alpha", "run", EdgeKind::Calls);
+        call.line = Some(3);
+        call.column = Some(2);
+        assert_eq!(flow_branch_label(&project, &caller, &call).unwrap(), expected);
+    }
+}
+
+#[test]
 fn rit_real_native_grammar_labels_only_unchanged_indexed_source_and_errors_do_not_become_unconditional()
 {
     let caller = sym("alpha", 1, 4);

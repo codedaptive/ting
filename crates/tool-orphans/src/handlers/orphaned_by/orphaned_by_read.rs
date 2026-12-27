@@ -1,8 +1,3 @@
-//! `orphaned_by_read`: one orphaned-by answer read in one state of the index (server spec rules 57 and 61).
-//!
-//! It reads the index and the files on disk, so it has no unit test. The integration tests in
-//! crates/tessera/tests/tools/xiu_orphaned_by.rs prove it.
-
 use super::set_candidates::set_candidates;
 use crate::io::{search_project, ProjectIo};
 use crate::orphans::orphaned_by::find_orphaned_by;
@@ -16,19 +11,13 @@ use ::tool_support::handlers::{tool_failure, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};
 
-/// The answer for the looked-up set `looked_up`, each member read again in this state (kept as looked up when it is
-/// gone): `ids`, the members' ids in argument order; `orphaned`, `find_orphaned_by` over the set's candidates
-/// (`set_candidates`), each `{id, name, kind, file, start_line, end_line}`; and `files`, the members' and orphaned
-/// symbols' files (`files_json`). Its completeness is `nodes_completeness` over the members and the orphaned
-/// symbols, with the not-run reason when the text search could not run; its used files are the same files. A
-/// failed store read is the `tool_failure` answer.
 pub(super) fn orphaned_by_read(project: &IndexedProject, looked_up: &[Node]) -> OneStateAnswer {
     let graph = project.graph();
     let ids: Vec<String> = looked_up.iter().map(|n| n.id.clone()).collect();
     let current = graph.nodes_by_ids(&ids);
     let set: Vec<Node> = looked_up.iter().map(|n| current.get(&n.id).unwrap_or(n).clone()).collect();
     let search = |pattern: &str, max_hits: usize| search_project(project, pattern, max_hits);
-    let io = ProjectIo { root: project.root(), search: &search };
+    let io = ProjectIo { root: project.root(), files: project.file_source(), search: &search };
     let step = match find_orphaned_by(&orphans_store_over(graph.store()), &io, &ids, &set_candidates(graph, &set)) {
         Ok(step) => step,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&error.to_string())),
@@ -36,7 +25,6 @@ pub(super) fn orphaned_by_read(project: &IndexedProject, looked_up: &[Node]) -> 
     let found: Vec<String> = step.orphaned.into_iter().map(|n| n.id).collect();
     let by_id = graph.nodes_by_ids(&found);
     let mut orphaned: Vec<&Node> = found.iter().filter_map(|id| by_id.get(id)).collect();
-    // Ordered by file, first line, then id: the tools lane's pick, as rule 61 names no order.
     orphaned.sort_by_cached_key(|n| (n.file_path.clone(), n.start_line, symbol_id(n)));
     let named: Vec<&Node> = set.iter().chain(orphaned.iter().copied()).collect();
     let paths: Vec<&str> = named.iter().map(|n| n.file_path.as_str()).collect();
@@ -50,7 +38,6 @@ pub(super) fn orphaned_by_read(project: &IndexedProject, looked_up: &[Node]) -> 
         "files": files_json(project, &paths),
     });
     OneStateAnswer::Answer {
-        // Serializing a `Value` cannot fail: every key is a string.
         body: serde_json::to_string_pretty(&body).unwrap_or_default(),
         tail: String::new(),
         completeness: Some(completeness),

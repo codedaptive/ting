@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use ::graph::graph::store_reader::StoreGraph;
 use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
+use ::shared::FileSource;
 use ::store::OverlayBase;
 #[cfg(any(test, feature = "test-support"))]
 use ::store::Store;
@@ -17,6 +18,7 @@ pub struct IndexedProject {
     pub(super) db_path: PathBuf,
     pub(super) search_path: PathBuf,
     pub(super) graph: StoreGraph,
+    pub(super) files: Arc<dyn FileSource>,
     pub(super) base: Option<Arc<dyn OverlayBase>>,
     pub(super) layer_ids: Mutex<Option<([u64; 2], LayerView)>>,
     pub(super) search: SearchPool,

@@ -1,25 +1,52 @@
 use std::path::Path;
 
-use ::ccvcslib::Vcs;
-use ::graph::disk::path_within_root;
+use ::ccvcslib::{Vcs, VcsError};
+use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
-use ::shared::git::default_vcs;
+use ::shared::git::{canonical_path, default_vcs};
+use ::shared::{FileSource, RevisionFileSource};
 
 use crate::project::IndexedProject;
 
 pub fn view_file_bytes(project: &IndexedProject, path: &str) -> Option<Vec<u8>> {
-    view_file_bytes_with(&default_vcs(), ProjectHandle::root(project), project.has_base(), path)
+    view_file_bytes_with(&default_vcs(), project.root(), project.file_source(), path)
 }
 
-pub(crate) fn view_file_bytes_with(vcs: &impl Vcs, root: &Path, layered: bool, path: &str) -> Option<Vec<u8>> {
-    let left_out = || {
-        ::repo_state::root_prefix(vcs, root).is_some_and(|(top, prefix)| {
-            matches!(vcs.sparse_leaves_out(&top, &format!("{prefix}{path}")), Ok(true))
-        })
+pub(crate) fn view_file_bytes_with(
+    vcs: &(impl Vcs + Sync),
+    root: &Path,
+    files: &dyn FileSource,
+    path: &str,
+) -> Option<Vec<u8>> {
+    let held = || {
+        files
+            .read_file(&path_within_root_in(files, root, path)?, u64::MAX)
+            .ok()?
+            .bytes
     };
-    if layered && left_out() {
-        let revision = vcs.revision(root).ok()?;
-        return vcs.file_bytes_at_revision(root, &revision, path).ok().flatten();
+    let top = match vcs.working_copy_root(root) {
+        Ok(top) => canonical_path(&top),
+        Err(VcsError::NotAWorkingCopy) => return held(),
+        Err(_) => return None,
+    };
+    let canonical_root = canonical_path(root);
+    let Ok(below) = canonical_root.strip_prefix(&top) else {
+        return held();
+    };
+    let prefix: String = below
+        .components()
+        .map(|part| format!("{}/", part.as_os_str().to_string_lossy()))
+        .collect();
+    if Path::new(path).is_absolute() || !vcs.sparse_leaves_out(&top, &format!("{prefix}{path}")).ok()? {
+        return held();
     }
-    std::fs::read(path_within_root(root, path)?).ok()
+    let revision = vcs.revision(root).ok()?;
+    let head = RevisionFileSource {
+        vcs,
+        root,
+        revision: Some(&revision),
+        held: files,
+        is_held: &|_| false,
+    };
+    head.read_file(&root.join(path), u64::MAX).ok()?.bytes
 }

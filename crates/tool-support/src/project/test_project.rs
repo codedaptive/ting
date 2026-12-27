@@ -107,6 +107,31 @@ impl TestProject {
     pub fn open(&self) -> IndexedProject {
         IndexedProject::open(self.root()).expect("open the project")
     }
+
+    pub fn sparse_checkout(&self, files: &[(&str, &str)], cone: &str) {
+        for (path, content) in files {
+            let file = self.root().join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, content).unwrap();
+        }
+        self.git(&["init", "-q"]);
+        let mut add = vec!["add"];
+        add.extend(files.iter().map(|(path, _)| *path));
+        self.git(&add);
+        self.git(&["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"]);
+        self.git(&["sparse-checkout", "set", cone]);
+    }
+
+    pub fn git(&self, args: &[&str]) {
+        let output = std::process::Command::new("git")
+            .current_dir(self.root())
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
+    }
 }
 
 /// The record of a file indexed at time 1,000 with `node_count` symbols.

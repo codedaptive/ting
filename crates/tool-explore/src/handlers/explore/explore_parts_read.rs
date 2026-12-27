@@ -3,7 +3,7 @@ use super::explore_parts::ExploreRead;
 use crate::explore::session::ExploreProjectState;
 use ::server_core::projects::ProjectHandle;
 use ::store::{StateRead, StoreError};
-use ::tool_support::completeness::{stale_files, used_records};
+use ::tool_support::completeness::{stale_files_with, used_records};
 use ::tool_support::handlers::xiu::folder_revision_moved;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
@@ -23,7 +23,7 @@ pub(super) fn read_explore(
     })?;
     let (stale, moved) = match &outcome {
         StateRead::Read { value: Ok((_, used)), states } => {
-            (stale_files(project.root(), used), folder_revision_moved(project.root(), states))
+            (stale_files_with(project.file_source(), project.root(), used), folder_revision_moved(project.root(), states))
         }
         StateRead::Read { value: Err(_), .. } => (Vec::new(), None),
         StateRead::Unsettled { states } => (Vec::new(), folder_revision_moved(project.root(), states)),

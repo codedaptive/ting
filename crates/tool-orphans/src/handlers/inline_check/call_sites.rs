@@ -1,22 +1,12 @@
-//! `call_sites`: each call site of inline-check paired with whether it passes an argument with side effects (server
-//! spec rule 64, reason 5).
-//!
-//! It reads files on disk and the index's store, so it has no unit test: crates/tessera/tests/tools/
-//! xiu_inline_check.rs (`zit_xiu_inline_check_rust`, `zit_xiu_inline_check_python`,
-//! `zit_xiu_inline_check_side_effect`) proves it.
-
 use super::call_site_side_effects::call_site_side_effects;
 use crate::orphans::references::Place;
 use ::extract::{arg_side_effects, CallPosition};
-use ::graph::disk::path_within_root;
+use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
-use ::shared::Language;
+use ::shared::{read_text, Language};
 use ::tool_support::project::IndexedProject;
 use std::collections::HashMap;
 
-/// Each of `places` with its `side_effects`: `call_site_side_effects` of `arg_side_effects` over its file's disk
-/// content, in the language the index records for that file. Each file is read once. A file that cannot be read or
-/// has no record has arguments that cannot be read, so its call sites count as having side effects.
 pub(super) fn call_sites<'p>(project: &IndexedProject, places: &[&'p Place]) -> Vec<(&'p Place, bool)> {
     let mut sources: HashMap<&str, Option<(String, Language)>> = HashMap::new();
     places
@@ -32,9 +22,10 @@ pub(super) fn call_sites<'p>(project: &IndexedProject, places: &[&'p Place]) -> 
         .collect()
 }
 
-/// The disk content of `file` and the language its index record gives, or None when either cannot be read.
 fn file_source(project: &IndexedProject, file: &str) -> Option<(String, Language)> {
-    let content = std::fs::read_to_string(path_within_root(project.root(), file)?).ok()?;
+    let files = project.file_source();
+    let path = path_within_root_in(files, project.root(), file)?;
+    let content = read_text(files, &path, u64::MAX)?;
     let record = project.graph().store().file_by_path(file).ok().flatten()?;
     Some((content, record.language))
 }

@@ -31,6 +31,7 @@ mod indexed_project_db_path;
 mod indexed_project_deprioritized_paths;
 #[cfg(test)]
 mod indexed_project_deprioritized_paths_tests;
+mod indexed_project_file_source;
 mod indexed_project_graph;
 mod indexed_project_has_base;
 mod indexed_project_layer_view;
@@ -81,6 +82,8 @@ pub use with_indexed_project::with_indexed_project;
 pub mod test_project;
 #[cfg(any(test, feature = "test-support"))]
 mod indexed_project_pooled_search_readers;
+#[cfg(any(test, feature = "test-support"))]
+mod indexed_project_with_file_source;
 #[cfg(test)]
 mod indexed_project_db_path_tests;
 #[cfg(test)]
@@ -89,6 +92,8 @@ mod indexed_project_open_tests;
 mod indexed_project_opened_stat_tests;
 #[cfg(test)]
 mod indexed_project_root_tests;
+#[cfg(test)]
+mod indexed_project_file_source_tests;
 #[cfg(test)]
 mod indexed_project_search_nodes_tests;
 #[cfg(test)]

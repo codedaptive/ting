@@ -6,12 +6,10 @@ use super::{
 };
 use crate::handlers::focus::in_focus;
 use crate::project::IndexedProject;
+use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
 use std::collections::HashMap;
 
-/// Port of grep-core.ts `searchStage` with `withIndexDb`'s pattern check on an already-open project.
-/// The searchable files are read from disk and searched in process, one after another; the cap
-/// retains hits by their ranked order.
 pub fn search_stage(
     project: &IndexedProject,
     pattern: &str,
@@ -43,15 +41,17 @@ pub fn search_stage(
         .collect();
     let ranks = rank_paths(&files);
     let mut capped = CappedHits::new(ranks.clone(), opts.max_hits);
-    let searchable = searchable_paths(project.root(), &files);
+    let source = project.file_source();
+    let searchable = searchable_paths(source, project.root(), &files);
     let mut unreadable = searchable.skipped;
-    // With no file to search the pattern is never compiled, so none is refused.
     if !searchable.paths.is_empty() {
         let regex = line_regex(pattern, opts.fixed, opts.ignore_case)?;
         for path in &searchable.paths {
-            match std::fs::read(project.root().join(path)) {
-                Ok(raw) => line_hits(path, &text_bytes(&raw), &regex, |hit| capped.add(hit)),
-                Err(_) => unreadable += 1,
+            let raw = path_within_root_in(source, project.root(), path)
+                .and_then(|absolute| source.read_file(&absolute, u64::MAX).ok()?.bytes);
+            match raw {
+                Some(raw) => line_hits(path, &text_bytes(&raw), &regex, |hit| capped.add(hit)),
+                None => unreadable += 1,
             }
         }
     }

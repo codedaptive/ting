@@ -1,6 +1,3 @@
-//! `node`: one symbol's place, source and trail, every definition of an ambiguous name, or a file read
-//! like the Read tool, as the fork's `handleNode` and `handleFileView` print them.
-
 mod container_kinds;
 mod container_outline;
 pub mod dependents_summary;
@@ -60,6 +57,8 @@ pub use test_file_label::test_file_label;
 mod dependents_summary_tests;
 #[cfg(test)]
 mod file_symbol_map_tests;
+#[cfg(test)]
+mod file_view_parts_tests;
 #[cfg(test)]
 mod format_node_details_tests;
 #[cfg(test)]

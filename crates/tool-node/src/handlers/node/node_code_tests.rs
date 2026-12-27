@@ -41,6 +41,24 @@ fn the_lines_of_a_folder_without_a_chain_are_read_from_disk() {
 }
 
 #[test]
+fn node_code_reads_the_project_file_source() {
+    use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
+    use std::sync::Arc;
+
+    for (text, expected) in [("use x;\nfn area() {\n}\n", "fn area() {\n}")] {
+        let node = Node { end_line: 3, ..symbol("a", NodeKind::Function, "area", "src/lib.rs", 2) };
+        let fixture = graph_project("node-code-memory", std::slice::from_ref(&node), &[]);
+        let files = FileSourceFixture {
+            files: vec![("src/lib.rs".into(), text.as_bytes().to_vec())],
+            links: vec![], dirs: vec![], others: vec![], unnamed: vec![], unnamed_links: vec![],
+        };
+        let source = MemoryFileSource::from_fixture(fixture.root(), &files, Some(1_000), false);
+        let project = fixture.open().with_file_source(Arc::new(source));
+        assert_eq!(node_code(&project, &node).as_deref(), Some(expected));
+    }
+}
+
+#[test]
 fn a_configuration_key_is_its_key_and_never_its_value() {
     let key = Node {
         language: Language::Yaml,

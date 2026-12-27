@@ -1,11 +1,10 @@
-//! `run_orphans`: one orphans call from its arguments to its answer, unrendered (fork index.ts `runOrphans`).
-
 use super::orphans_completeness::orphans_completeness;
 use super::{base_required, find_orphans, OrphansAnswer, OrphansError, OrphansIo, OrphansStore};
 use crate::freshness::{check_index_currency, currency_failure};
 use crate::handlers::orphans::OrphansArgs;
 use crate::report::OrphansOutput;
-use source_files::load_scan_config;
+use shared::FileSource;
+use source_files::load_scan_config_with;
 use std::path::Path;
 use store::{FileReads, StoreError, SyncReads};
 use tool_support::completeness::NotIndexedCounts;
@@ -13,24 +12,12 @@ use tool_support::handlers::format_refusal;
 use tool_support::queries_shared::{changed_files, ref_exists, ChangeStatus, ChangedSet};
 use vcs::{Revision, Vcs};
 
-/// The fork's `runOrphans`: the checks before the index is read (`checked`), each failure answered with its
-/// `Guidance` text; then index currency, whose failure is `ReadGuidance` with the unsynced paths as `used` and why its
-/// query did not run (the index has not caught up with that many files); then `find_orphans`, its completeness
-/// (`orphans_completeness`), and the report with its format (`json` for the format `json`), its `index_state` and
-/// `stale_files` left empty for the caller that knows the state it was read from and the files that differ on disk.
-/// `metadata` serves the last whole-tree walk's counts, and `unheld` the paths a sparse folder with no base does not
-/// hold, by class; both are added to the `not-indexed` reason and the `DataFiles` count, the stored files classed
-/// with the custom extensions of `root`'s scan config (`load_scan_config`); `root` also classes the stored over-size
-/// files, which add to the `not-indexed` reason.
-/// A search that cannot run or a name the text-mention check cannot settle is `ReadGuidance` (`✗ <message>`) with no
-/// used paths and why its query did not run. Only a failed store read is an `Err`.
-/// `io` builds the file reads and search from the merge base (the pre-image is read there): it is called once, with
-/// the trimmed merge-base id, after every check has passed, and never when one fails.
 pub fn run_orphans<'a>(
     vcs: &dyn Vcs,
     store: &dyn OrphansStore,
-    files: &dyn FileReads,
+    reads: &dyn FileReads,
     metadata: &dyn SyncReads,
+    files: &dyn FileSource,
     io: &dyn Fn(&Revision) -> Box<dyn OrphansIo + 'a>,
     root: &Path,
     args: &OrphansArgs,
@@ -40,7 +27,7 @@ pub fn run_orphans<'a>(
         Ok(passed) => passed,
         Err(guidance) => return Ok(guidance),
     };
-    let unsynced = check_index_currency(files, root, &diff.files)?;
+    let unsynced = check_index_currency(reads, files, root, &diff.files)?;
     if let Some(text) = currency_failure(&unsynced) {
         let noun = if unsynced.len() == 1 { "file" } else { "files" };
         let why = format!("the index has not caught up with {} {noun}", unsynced.len());
@@ -54,8 +41,15 @@ pub fn run_orphans<'a>(
             return Ok(not_run(&msg, "the text-mention check could not settle a name".into()))
         }
     };
-    let overrides = load_scan_config(root).overrides;
-    let completeness = orphans_completeness(&report, store, files, metadata, Some(&overrides), root, unheld)?;
+    let completeness = orphans_completeness(
+        &report,
+        store,
+        reads,
+        metadata,
+        Some(&load_scan_config_with(files, root).overrides),
+        root,
+        unheld,
+    )?;
     let output = OrphansOutput {
         basis: diff.basis,
         merge_base,

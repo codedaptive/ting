@@ -1,10 +1,6 @@
-//! `file_view_parts`: the parts of a `node` file answer, read in one state.
-//! No sibling test: it reads a real store. The node file rows of crates/tessera/tests/tools/tool_index_state_all.rs
-//! (`node_file_view` in three groups) and crates/tessera/tests/tools/tool_node_handle_file_view.rs prove it.
-
 use ::server_core::projects::ProjectHandle;
 use ::shared::{Node, PROGRAM_NAME};
-use ::graph::disk::path_within_root;
+use ::graph::disk::path_within_root_in;
 use ::graph::graph::reader::GraphReader;
 use ::tool_support::completeness::used_records;
 use ::tool_support::file_symbol_nodes;
@@ -22,17 +18,6 @@ use super::numbered_file_text::numbered_file_text;
 use super::resolve_indexed_file::{line_suffix, resolve_indexed_file};
 use super::test_file_label::test_file_label;
 
-/// The fork's `handleFileView`, as `handle_file_view` runs it inside one state of the index: `file_arg` resolved
-/// to one indexed file (`resolve_indexed_file`); none or several are `unmatched`'s answer. The file's symbols (no
-/// file, import or export nodes) and dependents (`dependents_summary`) come from the state. `symbols_only` gives the
-/// symbol map; a configuration file its keys only (fork #383); a file that still differs on disk from its index
-/// record or is gone from disk (`is_file_stale_on_disk`) its symbol map with a notice that its source is left out (SPEC-codegraph-server
-/// rule 55's fallback, used when the answer-level catch-up in `node_answer` did not bring the file level); a file that cannot be read its symbol map; otherwise the bytes on disk, numbered like Read
-/// (`numbered_file_text`) from `offset`, else from a line suffix on the argument, for `limit` lines, else the
-/// suffix's range. A found file is the answer's used file (`used_records`). The symbol map is the answer's `body`,
-/// which may be cut; its closing note is the `tail`. The numbered source is bounded by its own budget, so it is the
-/// `tail`, kept whole. A store read that failed is `Failed` (`tool_failure`). Every header carries
-/// `test_file_label` after the path.
 pub(crate) fn file_view_parts(
     project: &IndexedProject,
     file_arg: &str,
@@ -79,8 +64,8 @@ pub(crate) fn file_view_parts(
             format!("> ⚠ `{path}` changed on disk since this index, so its source is left out and the file is listed as stale at the end. Read `{path}` directly for its current content."),
         )
     } else {
-        let content = path_within_root(project.root(), path)
-            .and_then(|abs| std::fs::read(abs).ok())
+        let content = path_within_root_in(project.file_source(), project.root(), path)
+            .and_then(|abs| project.file_source().read_file(&abs, u64::MAX).ok()?.bytes)
             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
         if let Some(content) = content {
             let tail = numbered_file_text(path, &content, count, &deps, offset, limit);

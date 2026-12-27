@@ -5,6 +5,7 @@ use ::graph::graph::store_reader::StoreGraph;
 use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
 use ::search::search::scoring::derive_project_name_tokens;
+use ::source_files::DiskFileSource;
 use ::store::{Store, STORE_READERS};
 
 use super::database_open_error::database_open_error;
@@ -33,6 +34,7 @@ impl IndexedProject {
             search_path: db_path.clone(),
             db_path,
             graph,
+            files: Arc::new(DiskFileSource),
             base: None,
             layer_ids: Mutex::new(None),
             catalog: Mutex::new(Arc::new(NodeCatalog::default())),

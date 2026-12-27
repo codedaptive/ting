@@ -23,4 +23,5 @@ tree-sitter.workspace = true
 vcs = { path = "../vcs" }
 
 [dev-dependencies]
+tool-support = { path = "../tool-support", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

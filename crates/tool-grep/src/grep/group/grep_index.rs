@@ -7,7 +7,6 @@ use ::tool_support::text_search::GrepError;
 use ::tool_support::text_search::GrepOptions;
 use ::tool_support::project::IndexedProject;
 
-/// Port of grep-core.ts `grepIndex`: search, check freshness, group, rank, then assign display ids.
 pub fn grep_index(
     project: &IndexedProject,
     pattern: &str,
@@ -15,10 +14,20 @@ pub fn grep_index(
 ) -> Result<GrepResult, GrepError> {
     let (raw, ranks) = search_stage(project, pattern, opts)?;
     let store = project.graph().store();
-    let checks = check_paths(store, project.root(), &raw.hits)?;
+    let vcs = ::shared::git::default_vcs();
+    let sparse = std::cell::OnceCell::new();
+    let held = |rel: &str| {
+        ::tool_support::handlers::xiu::held_by_sparse(
+            &vcs,
+            sparse
+                .get_or_init(|| ::repo_state::root_prefix(&vcs, project.root()))
+                .as_ref(),
+            rel,
+        )
+    };
+    let checks = check_paths(store, project.root(), &raw.hits, &held)?;
     let mut groups = group_hits(store, &raw.hits, opts.strict, &checks)
         .map_err(|error| GrepError::Failed(error.to_string()))?;
-    // Stable sorting keeps hit order when both the degree and locale path rank tie.
     groups.sort_by(|a, b| {
         b.in_degree.cmp(&a.in_degree).then_with(|| {
             ranks

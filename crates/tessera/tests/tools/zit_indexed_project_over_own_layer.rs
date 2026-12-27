@@ -9,6 +9,7 @@ use ::builder::{BuilderRequest, BuilderService, BuilderServiceOptions, BuilderTi
 use ::host_lock::fault_log::{Fault, FaultLog};
 use ::server_core::projects::ProjectHandle;
 use ::shared::test_support::TempDir;
+use ::source_files::DiskFileSource;
 use ::store::location::search_index_file_path;
 use ::store::registry::{Registry, StoreState};
 use ::tool_support::project::open_indexed_project_over_own_layer::open_indexed_project_over_own_layer;
@@ -139,7 +140,7 @@ fn own_layer_fixture() -> OwnLayerFixture {
     let opened = ::builder::open_own_view_with_root_graph(&state, &child, None).unwrap().unwrap();
     assert!(search_index_file_path(&opened.root_graph_file).is_file(), "root graph search index missing");
     let handle = open_indexed_project_over_own_layer(
-        &child, opened.view, opened.root_graph, &opened.root_graph_file,
+        &child, opened.view, opened.root_graph, &opened.root_graph_file, Arc::new(DiskFileSource),
     ).unwrap();
     OwnLayerFixture {
         handle,

@@ -1,6 +1,7 @@
 // codechi:test rit
 //! Which calls reach the session's history: a failed call (missing or invalid query, a source that cannot be read) and
 //! a call refused by index admission record nothing, while a completed answer counts even when it is empty.
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 
 use serde_json::json;
@@ -8,8 +9,12 @@ use ::shared::test_support::TempDir;
 use ::search::search::js_length;
 
 use super::indexed_repo::IndexedRepo;
-use super::tool_explore_session_fixture::{ask, engine, explore, index_at, session, snapshot, ALPHA, BETA, BOTH};
-use super::tool_explore_session_read::{call_count, project_of};
+use super::tool_explore_session_fixture::{ask, engine, explore, index_at, session, snapshot, ALPHA};
+#[cfg(unix)]
+use super::tool_explore_session_fixture::{BETA, BOTH};
+use super::tool_explore_session_read::project_of;
+#[cfg(unix)]
+use super::tool_explore_session_read::call_count;
 
 #[test]
 fn rit_a_call_without_a_query_is_an_error_and_records_nothing() {
@@ -33,6 +38,7 @@ fn rit_an_empty_or_non_text_query_is_an_error_and_records_nothing() {
     assert!(project_of(&snapshot(&s, root), root).is_none());
 }
 
+#[cfg(unix)]
 #[test]
 fn rit_a_build_that_cannot_read_its_source_is_an_error_and_the_next_completed_call_is_the_first() {
     let repo = IndexedRepo::new("explore-session-unreadable", &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)]);
