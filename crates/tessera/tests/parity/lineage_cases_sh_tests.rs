@@ -46,103 +46,32 @@ parent_moves "$ROOT/child" "$clone" parent
 fn parent_moves_records_registry_and_waits_for_new_canonical_job() {
     let graph = r#"{"indexState":[{"folder":"parent","graph":"g1"}]}"#;
     let no_graph = r#"{"indexState":[{"folder":"parent"}]}"#;
-    let end = "2026-12-26T10:00:01.000Z job end prepare-graph ROOT ok\n";
+    let end = "2026-12-26T10:00:02.000Z job end prepare-graph ROOT ok\n";
+    let start_end = concat!(
+        "2026-12-26T10:00:01.000Z job start prepare-graph ROOT\n",
+        "2026-12-26T10:00:02.000Z job end prepare-graph ROOT ok\n",
+    );
     let before = "2026-12-26T10:00:00.000Z job start cold-build /x\n";
     let old = "2026-12-25T10:00:00.000Z job start open /old\n";
     let rows = [
-        (
-            "new end", graph, "", "", end, "", "none", "yes", false, None,
-        ),
-        ("missing", graph, "", "", "", "", "none", "yes", true, None),
-        ("old end", graph, "", end, "", "", "none", "yes", true, None),
-        (
-            "other root",
-            graph,
-            "",
-            "",
-            "2026-12-26T10:00:01.000Z job end prepare-graph /elsewhere/.git ok\n",
-            "",
-            "none",
-            "yes",
-            true,
-            None,
-        ),
-        (
-            "start only",
-            graph,
-            "",
-            "",
-            "2026-12-26T10:00:01.000Z job start prepare-graph ROOT\n",
-            "",
-            "none",
-            "yes",
-            true,
-            None,
-        ),
-        (
-            "config only",
-            no_graph,
-            "",
-            "",
-            "",
-            "",
-            "none",
-            "no",
-            false,
-            None,
-        ),
-        (
-            "failed end",
-            graph,
-            "",
-            "",
-            "2026-12-26T10:00:01.000Z job end prepare-graph ROOT failed: disk full\n",
-            "",
-            "none",
-            "yes",
-            true,
-            None,
-        ),
-        (
-            "asked folder's own end",
-            graph,
-            "",
-            "",
-            "",
-            end,
-            "none",
-            "yes",
-            true,
-            None,
-        ),
-        (
-            "rotated after the end",
-            graph,
-            old,
-            before,
-            end,
-            "",
-            "after",
-            "yes",
-            false,
-            Some("2026-12-26T10:00:01.000Z job end prepare-graph ROOT ok\n"),
-        ),
-        (
-            "rotated before the end",
-            graph,
-            old,
-            before,
-            end,
-            "",
-            "before",
-            "yes",
-            false,
-            Some("2026-12-26T10:00:01.000Z job end prepare-graph ROOT ok\n"),
-        ),
+        ("start then end", graph, "", "", start_end, "", "none", "yes", false, None, "2026-12-26T10:00:02.000Z ok"),
+        ("missing", graph, "", "", "", "", "none", "yes", true, None, "none"),
+        ("old end", graph, "", end, "", "", "none", "yes", true, None, "none"),
+        ("other root", graph, "", "", "2026-12-26T10:00:01.000Z job start prepare-graph /elsewhere/.git\n2026-12-26T10:00:02.000Z job end prepare-graph /elsewhere/.git ok\n", "", "none", "yes", true, None, "none"),
+        ("start only", graph, "", "", "2026-12-26T10:00:01.000Z job start prepare-graph ROOT\n", "", "none", "yes", true, None, "none"),
+        ("config only", no_graph, "", "", "", "", "none", "no", false, None, "none"),
+        ("failed end", graph, "", "", "2026-12-26T10:00:01.000Z job end prepare-graph ROOT failed: disk full\n", "", "none", "yes", true, None, "none"),
+        ("asked folder's own end", graph, "", "", "", end, "none", "yes", true, None, "none"),
+        ("end only", graph, "", "", end, "", "none", "yes", true, None, "none"),
+        ("earlier job ends, then the move's job", graph, "", "2026-12-26T10:00:00.000Z job start prepare-graph ROOT\n", "2026-12-26T10:00:01.000Z job end prepare-graph ROOT ok\n2026-12-26T10:00:02.000Z job start prepare-graph ROOT\n2026-12-26T10:00:03.000Z job end prepare-graph ROOT ok\n", "", "none", "yes", false, None, "2026-12-26T10:00:03.000Z ok"),
+        ("start then failed end", graph, "", "", "2026-12-26T10:00:01.000Z job start prepare-graph ROOT\n2026-12-26T10:00:02.000Z job end prepare-graph ROOT failed: disk full\n", "", "none", "yes", false, None, "2026-12-26T10:00:02.000Z failed: disk full"),
+        ("later end after the timeout", graph, "", "", "", start_end, "none", "yes", true, None, "2026-12-26T10:00:02.000Z ok"),
+        ("rotated after the end", graph, old, before, start_end, "", "after", "yes", false, Some(start_end), "2026-12-26T10:00:02.000Z ok"),
+        ("rotated before the end", graph, old, before, start_end, "", "before", "yes", false, Some(start_end), "2026-12-26T10:00:02.000Z ok"),
     ];
     let failed = std::thread::scope(|scope| {
         let handles = rows.map(|row| {
-            let (name, status, old, before, after, query_end, rotate, recorded, waiting, evidence) =
+            let (name, status, old, before, after, query_end, rotate, recorded, waiting, evidence, expected_end) =
                 row;
             let handle = scope.spawn(move || {
                 let dir = TestDir::new("parent-moves");
@@ -210,7 +139,7 @@ fn parent_moves_records_registry_and_waits_for_new_canonical_job() {
                     .find_map(|line| line.strip_prefix("parent_moves_wait\t"));
                 if waiting {
                     assert!(
-                        wait.is_some_and(|value| value.contains("not run in time")),
+                        wait == Some(format!("not run in time: no prepare-graph job end for {} within 0 seconds", root.display()).as_str()),
                         "{name}: {facts}"
                     );
                 } else if recorded == "yes" {
@@ -221,6 +150,10 @@ fn parent_moves_records_registry_and_waits_for_new_canonical_job() {
                 } else {
                     assert_eq!(wait, None, "{name}: {facts}");
                 }
+                let end_actual = facts
+                    .lines()
+                    .find_map(|line| line.strip_prefix("parent_moves_end\t"));
+                assert_eq!(end_actual, Some(expected_end), "{name}: {facts}");
                 if let Some(expected) = evidence {
                     assert_eq!(
                         dir.read("out/parent-moves/builder.log"),

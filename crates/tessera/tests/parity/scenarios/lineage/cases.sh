@@ -123,9 +123,9 @@ parent_moves() {
   moved_recorded=$(node "$PARITY_DIR/bin/recorded_branch.mjs" "$moved_dir/pins-before.txt" "$3") ||
     broke 'status before is not JSON, answer in parent-moves/pins-before.txt'
   fact "$facts" parent_moves_recorded "$moved_recorded"
-  moved_bound=${PARITY_LINEAGE_MOVE_S:-120}
+  moved_bound=${PARITY_LINEAGE_MOVE_S:-1200}
   moved_start=$(date +%s)
-  if wait_until "$moved_bound" job_since end prepare-graph "$moved_root" "$moved_mark"; then
+  if wait_until "$moved_bound" job_since prepare-graph "$moved_root" "$moved_mark"; then
     fact "$facts" parent_moves_wait "waited $(( $(date +%s) - moved_start )) seconds"
   elif [ "$moved_recorded" != no ]; then
     fact "$facts" parent_moves_wait "not run in time: no prepare-graph job end for $moved_root within $moved_bound seconds"
@@ -134,4 +134,6 @@ parent_moves() {
   capture "$moved_dir/pins-after.txt" tool cli "$1" status -j || broke 'status after'
   capture "$moved_dir/answer.txt" tool cli "$1" query parityLineageParentMoved -j
   log_since "$moved_mark" >"$moved_dir/builder.log" || broke 'copy builder.log'
+  moved_end=$(job_end_after_start prepare-graph "$moved_root" <"$moved_dir/builder.log") || moved_end=none
+  fact "$facts" parent_moves_end "$moved_end"
 }

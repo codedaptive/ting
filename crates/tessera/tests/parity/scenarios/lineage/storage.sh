@@ -85,7 +85,21 @@ storage_removed() {
 
 size() {
   key=$1; shift
-  find "$@" -type f -exec stat "$stat_flag" "$stat_fmt" {} + >"$run_dir/home/bytes" || broke "size $key"
+  find "$@" -type f -exec sh -c '
+    flag=$1; fmt=$2; shift 2
+    if bytes=$(stat "$flag" "$fmt" "$@" 2>/dev/null); then
+      printf "%s\n" "$bytes"
+      exit $?
+    fi
+    for file do
+      if result=$(stat "$flag" "$fmt" "$file" 2>&1); then
+        printf "%s\n" "$result" || exit 1
+      elif [ -e "$file" ]; then
+        printf "%s\n" "$result" >&2
+        exit 1
+      fi
+    done
+  ' size "$stat_flag" "$stat_fmt" {} + >"$run_dir/home/bytes" || broke "size $key"
   fact "$facts" "kb_$key" "$(awk '{n+=$1} END {print int((n+1023)/1024)}' "$run_dir/home/bytes")"
 }
 

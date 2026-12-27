@@ -289,7 +289,9 @@ its parent's branch and the level is asked about it. It passes when the level's 
 graph's folder and graph) are unchanged, the answer taken after the graph job lacks the new symbol, and `builder.log`
 since the commit has exactly one `prepare-graph` job line and no folder job (sync, catch-up, watch-sync, seed,
 cold-build, open), except level k-1's own sync or watch-sync (SPEC :744), where level k is the one asked. No
-`prepare-graph` job end within `PARITY_LINEAGE_MOVE_S` seconds (default 120) fails. The evidence is in
+`prepare-graph` job that starts after the commit and then ends within `PARITY_LINEAGE_MOVE_S` seconds (default
+1200, SPEC :77's 20 minutes for a graph's preparation) fails. The fact `parent_moves_end` records that job's end
+time and status from the copied `builder.log`, or `none` when no end appeared. The evidence is in
 `parent-moves/`: `pins-before.txt`, `answer-first.txt`, `pins-after.txt`, `answer.txt` and `builder.log`.
 
 `PARITY_RSS=1` (off by default) samples each level's resident memory into `rss/level-<n>.json` and the fact

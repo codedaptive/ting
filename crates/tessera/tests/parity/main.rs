@@ -227,6 +227,8 @@ mod lineage_read_run_tests;
 #[cfg(test)]
 mod lineage_ready_sh_tests;
 #[cfg(test)]
+mod lineage_storage_sh_tests;
+#[cfg(test)]
 mod lineage_storage_fixtures;
 #[cfg(test)]
 mod query_hit_mjs_tests;

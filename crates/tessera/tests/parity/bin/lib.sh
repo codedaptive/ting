@@ -85,8 +85,22 @@ job_line() {
   tool jobs | job_pick "$1" "$2" "$3" "${4:-0}"
 }
 
+job_end_after_start() {
+  awk -v kind="$1" -v root="$2" '
+    $2 != "job" || $4 != kind || $5 != root { next }
+    $3 == "start" { started = 1 }
+    started && $3 == "end" {
+      status = $6
+      for (i = 7; i <= NF; i++) status = status " " $i
+      print $1, status
+      found = 1
+      exit
+    }
+    END { exit !found }'
+}
+
 job_since() {
-  log_since "$4" | sed -nE 's/^[^ ]+ job (start|end) /\1 /p' | job_pick "$1" "$2" "$3" 0
+  log_since "$3" | job_end_after_start "$1" "$2"
 }
 
 job_end_any() {
