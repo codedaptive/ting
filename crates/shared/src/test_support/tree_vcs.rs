@@ -41,6 +41,17 @@ impl Vcs for TreeVcs {
         Ok(kind.map(|kind| TreeEntry { kind, id: Revision("b".repeat(40)) }))
     }
 
+    fn stored_file_size(&self, _: &Path, _: &Revision, path: &Path) -> Result<Option<u64>, VcsError> {
+        let rel = path.to_str().unwrap();
+        self.calls.lock().unwrap().push(("stored_file_size", rel.into()));
+        match self.entries.get(rel.as_bytes()) {
+            Some((Kind::File | Kind::ExecutableFile | Kind::Link, bytes)) => Ok(Some(bytes.len() as u64)),
+            Some((Kind::Folder | Kind::NestedRepository, _)) => Err(VcsError::Failed("not a file".into())),
+            None if rel.is_empty() || !self.children(rel).is_empty() => Err(VcsError::Failed("not a file".into())),
+            None => Ok(None),
+        }
+    }
+
     fn file_bytes_at_revision(&self, _: &Path, _: &Revision, path: &str) -> Result<Option<Vec<u8>>, VcsError> {
         self.calls.lock().unwrap().push(("file_bytes_at_revision", path.into()));
         if let Some((kind, bytes)) = self.entries.get(path.as_bytes()) {

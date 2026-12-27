@@ -20,4 +20,16 @@ fn reads_only_regular_files() {
         let request = FileRequest { path: root.join(rel), size: None };
         assert_eq!(revision_read(&source, &request, rel, 2).map(|r| r.bytes), expected, "{rel}");
     }
+    for (name, given_size, limit, expected, calls) in [
+        ("over limit", None, 1, (2, None), vec![("tree_entry", "d/run"), ("stored_file_size", "d/run")]),
+        ("within limit", None, 2, (2, Some(b"go".to_vec())), vec![("tree_entry", "d/run"), ("stored_file_size", "d/run"), ("file_bytes_at_revision", "d/run")]),
+        ("known over limit", Some(3), 2, (3, None), vec![]),
+    ] {
+        vcs.calls.lock().unwrap().clear();
+        let request = FileRequest { path: root.join("d/run"), size: given_size };
+        assert_eq!(revision_read(&source, &request, "d/run", limit).map(|r| (r.size, r.bytes)), Ok(expected), "{name}");
+        let actual = vcs.calls.lock().unwrap();
+        let actual: Vec<_> = actual.iter().map(|(method, path)| (*method, path.as_str())).collect();
+        assert_eq!(actual, calls, "{name}");
+    }
 }

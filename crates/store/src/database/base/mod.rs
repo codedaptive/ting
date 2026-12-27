@@ -84,6 +84,8 @@ mod change_counting_rows_restore_tests;
 #[cfg(test)]
 mod change_counting_rows_tests;
 #[cfg(test)]
+mod check_recorded_name_tests;
+#[cfg(test)]
 mod close_tests;
 #[cfg(test)]
 mod in_transaction_tests;

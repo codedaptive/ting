@@ -193,9 +193,9 @@ mod integration {
     fn zit_metadata() {
         let f = fixture();
         for (mixed, path, expected) in [
-            (false, "ten.txt", Ok((EntryKind::File, Some(10)))),
-            (false, "big.txt", Ok((EntryKind::File, Some(20)))),
-            (false, "dir", Ok((EntryKind::Directory, None))),
+            (false, "ten.txt", Ok((EntryKind::File, 10))),
+            (false, "big.txt", Ok((EntryKind::File, 20))),
+            (false, "dir", Ok((EntryKind::Directory, 0))),
             (false, "missing.txt", Err(FileSourceError::NotFound)),
             (false, "link.txt", Err(FileSourceError::NotAFile)),
             (true, "big.txt", Err(FileSourceError::NotFound)),
@@ -205,14 +205,7 @@ mod integration {
                 assert_eq!(m.identity, None, "{path}: identity");
                 (m.kind, m.size)
             });
-            match expected {
-                Ok((kind, size)) => {
-                    let (actual_kind, actual_size) = actual.unwrap_or_else(|e| panic!("{path}: {e:?}"));
-                    assert_eq!(actual_kind, kind, "{path}: kind");
-                    if let Some(size) = size { assert_eq!(actual_size, size, "{path}: size"); }
-                }
-                Err(error) => assert_eq!(actual, Err(error), "{path}"),
-            }
+            assert_eq!(actual, expected, "{path}");
         }
     }
 

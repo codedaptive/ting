@@ -1,7 +1,7 @@
 // codechi:test zit
 use store::identity::{GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs};
 use store::layer_file::LayerBelow;
-use store::registry::{OwnLayerKey, PreparingGraph, RecoveryFinding, Registry, RegistryStore, StoreState};
+use store::registry::{JobTarget, OwnLayerKey, PreparingGraph, RecoveryFinding, Registry, RegistryStore, StoreState};
 use store::{IndexCompletion, LayeredStore, Store, StoreBatch};
 use crate::temp_dir::TempDir;
 
@@ -123,7 +123,7 @@ fn recovery_findings_search_tiers() {
 
 #[test]
 fn recovery_drops_a_publishing_duplicate_of_a_published_graph() {
-    for case in ["duplicate", "published", "lone publishing"] {
+    for case in ["duplicate", "published", "lone publishing", "held duplicate"] {
         let dir = TempDir::new(case);
         let state = dir.join("state");
         let registry = Registry::open_rebuilding(&state, 100).unwrap();
@@ -156,6 +156,11 @@ fn recovery_drops_a_publishing_duplicate_of_a_published_graph() {
         let preparing_bytes = preparing_files.iter().map(|file| std::fs::read(file).unwrap()).collect::<Vec<_>>();
         let named_files = [&named, &named_search, &named_tier];
         let named_bytes = if lone { vec![] } else { named_files.iter().map(|file| std::fs::read(file).unwrap()).collect::<Vec<_>>() };
+        let held_job = if case == "held duplicate" {
+            let job = registry.queue_job(&JobTarget::Branch { repository: "repo".into(), branch: "main".into(), commit: "commit".into() }, &[]).unwrap();
+            registry.hold_graph(job, 2).unwrap();
+            Some(job)
+        } else { None };
         let before = registry.read().unwrap();
         if case == "duplicate" {
             assert_eq!(registry.recovery_findings().unwrap(), vec![RecoveryFinding::PublishingDuplicate { store: RegistryStore::Graph(2) }], "{case}");
@@ -176,7 +181,14 @@ fn recovery_drops_a_publishing_duplicate_of_a_published_graph() {
             if lone {
                 assert_eq!(registry.recovery_findings().unwrap(), vec![RecoveryFinding::PublishingUnfinished { store: RegistryStore::Graph(1) }], "{case}");
             }
-            assert!(matches!(registry.drop_publishing_duplicate(1), Err(store::StoreError::NotInRegistry { .. })), "{case}");
+            if let Some(job) = held_job {
+                assert!(matches!(registry.drop_publishing_duplicate(2), Err(store::StoreError::HeldByJob { graph_id: 2, job_id }) if job_id == job), "{case}");
+                let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+                let count: i64 = connection.query_row("SELECT COUNT(*) FROM registry_job_graphs WHERE job_id = ?1 AND graph_id = 2", [job], |row| row.get(0)).unwrap();
+                assert_eq!(count, 1, "{case}: hold unchanged");
+            } else {
+                assert!(matches!(registry.drop_publishing_duplicate(1), Err(store::StoreError::NotInRegistry { .. })), "{case}");
+            }
             assert_eq!(registry.read().unwrap(), before, "{case}: registry unchanged");
             for (file, bytes) in preparing_files.iter().zip(&preparing_bytes) { assert_eq!(&std::fs::read(file).unwrap(), bytes, "{case}: {}", file.display()); }
         }

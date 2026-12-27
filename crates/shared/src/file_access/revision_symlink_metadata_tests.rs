@@ -26,11 +26,17 @@ fn describes_without_following() {
         ("d/l", true, Err(Io(link.into()))),
         ("d/f", true, Err(NotADirectory)),
     ] {
+        vcs.calls.lock().unwrap().clear();
         let actual = revision_symlink_metadata(&source, rel, follow).map(|m| {
             assert_eq!((m.modified_at, m.identity), (None, None), "{rel}: no time or identity at a revision");
             (m.kind, m.size)
         });
         assert_eq!(actual, expected, "{rel} follow={follow}");
+        if !follow && matches!(rel, "d/l" | "d/f" | "run") {
+            assert_eq!(*vcs.calls.lock().unwrap(), [
+                ("tree_entry", rel.into()), ("stored_file_size", rel.into()),
+            ], "{rel}");
+        }
     }
     let absent = RevisionFileSource { revision: None, ..source };
     assert_eq!(revision_symlink_metadata(&absent, "d/l", false), Err(NotFound), "no revision");

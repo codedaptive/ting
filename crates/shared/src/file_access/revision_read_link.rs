@@ -6,14 +6,14 @@ use super::revision_cannot_follow::revision_cannot_follow;
 use super::revision_kind::revision_kind;
 
 pub(crate) fn revision_read_link(
-    source: &RevisionFileSource<'_, impl Vcs>, rel: &str, follow: bool,
+    source: &RevisionFileSource<'_, impl Vcs + ?Sized>, rel: &str, follow: bool,
 ) -> Result<PathBuf, FileSourceError> {
     let revision = source.revision.ok_or(FileSourceError::NotFound)?;
     match revision_kind(source.vcs, source.root, revision, rel)? {
         None => Err(FileSourceError::NotFound),
         Some(Kind::Link) if follow => Err(revision_cannot_follow(rel)),
         Some(Kind::File | Kind::ExecutableFile) if follow => Err(FileSourceError::NotADirectory),
-        Some(Kind::Link) => link_target(source.file_content(revision, rel)?.1),
+        Some(Kind::Link) => link_target(source.file_content(revision, rel)?),
         Some(_) => Err(FileSourceError::NotALink),
     }
 }

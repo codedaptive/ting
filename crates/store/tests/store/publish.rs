@@ -76,7 +76,7 @@ fn zit_drop_unpublished_graph_removes_only_the_losing_row() {
 
 #[test]
 fn zit_discard_unpublished_graph_removes_its_preparing_files_and_row() {
-    for case in ["publishing loser", "preparing", "published", "unknown", "held by job"] {
+    for case in ["publishing loser", "preparing", "published", "unknown", "held by job", "held by other job", "held by own job", "needed by own job"] {
         let dir = TempDir::new("discard-unpublished-graph");
         let state = dir.join("state");
         let registry = Registry::open_rebuilding(&state, 100).unwrap();
@@ -90,7 +90,7 @@ fn zit_discard_unpublished_graph_removes_its_preparing_files_and_row() {
         assert_eq!(registry.publish(&Publication::Graph { graph_id: winner, branch_tips: vec![BranchTip { branch: "main".into(), commit: "commit".into() }] }).unwrap(), PublishOutcome::Published, "{case}");
         let loser = registry.prepare_graph(&graph()).unwrap().0;
         registry.add_graph_branch(loser, "next").unwrap();
-        if case != "preparing" { registry.set_graph_state(loser, StoreState::Publishing, Some("identity")).unwrap(); }
+        if !["preparing", "held by other job", "held by own job"].contains(&case) { registry.set_graph_state(loser, StoreState::Publishing, Some("identity")).unwrap(); }
         let preparing = store::location::preparing_graph_file_path(&state, loser);
         std::fs::create_dir_all(preparing.parent().unwrap()).unwrap();
         let mut wal = preparing.as_os_str().to_os_string();
@@ -110,17 +110,31 @@ fn zit_discard_unpublished_graph_removes_its_preparing_files_and_row() {
         }
         for path in &other_files { std::fs::write(path, b"other file").unwrap(); }
         let target = match case { "published" => winner, "unknown" => 999, _ => loser };
-        if case == "held by job" {
-            let job_id = registry.queue_job(&JobTarget::Branch { repository: "repo".into(), branch: "main".into(), commit: "commit".into() }, &["identity".into()]).unwrap();
-            let before = registry.read().unwrap();
-            assert!(matches!(registry.discard_unpublished_graph(target), Err(StoreError::HeldByJob { graph_id, job_id: held_job }) if graph_id == loser && held_job == job_id), "{case}");
-            assert_eq!(registry.read().unwrap(), before, "{case}: registry unchanged");
-            for path in &files { assert_eq!(std::fs::read(path).unwrap(), b"preparing file", "{case}: {}", path.display()); }
-            registry.end_job(job_id).unwrap();
+        let mut own_job = None;
+        if ["held by job", "held by other job", "held by own job", "needed by own job"].contains(&case) {
+            let needs = if ["held by job", "needed by own job"].contains(&case) { vec!["identity".into()] } else { vec![] };
+            let job_id = registry.queue_job(&JobTarget::Branch { repository: "repo".into(), branch: "main".into(), commit: "commit".into() }, &needs).unwrap();
+            if ["held by other job", "held by own job"].contains(&case) { registry.hold_graph(job_id, loser).unwrap(); }
+            if ["held by own job", "needed by own job"].contains(&case) { own_job = Some(job_id); }
+            if ["held by job", "held by other job"].contains(&case) {
+                let other = if case == "held by other job" { Some(registry.queue_job(&JobTarget::Branch { repository: "repo".into(), branch: "other".into(), commit: "commit".into() }, &[]).unwrap()) } else { None };
+                let before = registry.read().unwrap();
+                for owner in [None, other] {
+                    assert!(matches!(registry.discard_unpublished_graph(target, owner), Err(StoreError::HeldByJob { graph_id, job_id: held_job }) if graph_id == loser && held_job == job_id), "{case}: {owner:?}");
+                    assert_eq!(registry.read().unwrap(), before, "{case}: registry unchanged");
+                    for path in &files { assert_eq!(std::fs::read(path).unwrap(), b"preparing file", "{case}: {}", path.display()); }
+                    if case == "held by other job" {
+                        let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+                        let count: i64 = connection.query_row("SELECT COUNT(*) FROM registry_job_graphs WHERE job_id = ?1 AND graph_id = ?2", [job_id, loser], |row| row.get(0)).unwrap();
+                        assert_eq!(count, 1, "{case}: hold unchanged");
+                    }
+                }
+                registry.end_job(job_id).unwrap();
+            }
         }
         let before = registry.read().unwrap();
         assert_eq!(before.graphs.iter().find(|g| g.graph_id == loser).unwrap().branches, ["main", "next"], "{case}: loser branches before");
-        let result = registry.discard_unpublished_graph(target);
+        let result = registry.discard_unpublished_graph(target, own_job);
         if case == "published" || case == "unknown" {
             assert!(matches!(result, Err(StoreError::NotInRegistry { .. })), "{case}: {result:?}");
             assert_eq!(registry.read().unwrap(), before, "{case}: registry unchanged");
@@ -133,6 +147,8 @@ fn zit_discard_unpublished_graph_removes_its_preparing_files_and_row() {
             let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
             let count: i64 = connection.query_row("SELECT COUNT(*) FROM registry_graph_branches WHERE graph_id = ?1", [loser], |row| row.get(0)).unwrap();
             assert_eq!(count, 0, "{case}: loser branches removed");
+            let holds: i64 = connection.query_row("SELECT COUNT(*) FROM registry_job_graphs WHERE graph_id = ?1", [loser], |row| row.get(0)).unwrap();
+            assert_eq!(holds, 0, "{case}: loser holds removed");
             for path in &files { assert!(!path.exists(), "{case}: {}", path.display()); }
         }
         let after = registry.read().unwrap();
@@ -143,6 +159,26 @@ fn zit_discard_unpublished_graph_removes_its_preparing_files_and_row() {
         for path in &named_files { assert_eq!(std::fs::read(path).unwrap(), b"winner file", "{case}: {}", path.display()); }
         for path in &other_files { assert_eq!(std::fs::read(path).unwrap(), b"other file", "{case}: {}", path.display()); }
     }
+}
+
+#[test]
+fn zit_discard_unpublished_graph_drops_rows_before_files() {
+    let dir = TempDir::new("discard-unpublished-graph-removal-fails");
+    let state = dir.join("state");
+    let registry = Registry::open_rebuilding(&state, 100).unwrap();
+    let loser = registry.prepare_graph(&graph()).unwrap().0;
+    registry.add_graph_branch(loser, "next").unwrap();
+    assert_eq!(registry.read().unwrap().graphs[0].branches, ["main", "next"]);
+    let preparing = store::location::preparing_graph_file_path(&state, loser);
+    std::fs::create_dir_all(&preparing).unwrap();
+    std::fs::write(preparing.join("occupied"), b"file").unwrap();
+
+    assert!(matches!(registry.discard_unpublished_graph(loser, None), Err(StoreError::Unreadable { path, .. }) if path == preparing));
+    assert!(!registry.read().unwrap().graphs.iter().any(|graph| graph.graph_id == loser));
+    let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+    let count: i64 = connection.query_row("SELECT COUNT(*) FROM registry_graph_branches WHERE graph_id = ?1", [loser], |row| row.get(0)).unwrap();
+    assert_eq!(count, 0);
+    assert!(preparing.is_dir());
 }
 
 #[test]

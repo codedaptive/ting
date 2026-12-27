@@ -9,6 +9,9 @@ mod file_read;
 mod file_request;
 mod file_source;
 mod file_source_error;
+mod file_source_error_display;
+#[cfg(test)]
+mod file_source_error_display_tests;
 mod read_text;
 #[cfg(test)]
 mod read_text_tests;

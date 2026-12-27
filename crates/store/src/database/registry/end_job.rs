@@ -10,6 +10,7 @@ impl Registry {
                 return Err(StoreError::NotInRegistry { what: format!("job {job_id}") });
             }
             remove("registry_job_needs")?;
+            remove("registry_job_graphs")?;
             Ok(())
         })
     }

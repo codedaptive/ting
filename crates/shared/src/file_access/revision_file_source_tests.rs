@@ -57,8 +57,9 @@ fn reads_relative_paths_at_revision_with_size_limit() {
         assert_eq!(result.map(|r| (r.size, r.bytes, r.modified_at)), expected, "{path}");
     }
     assert_eq!(*f.vcs.calls.lock().unwrap(), [
-        ("tree_entry", "dir/run".into()), ("file_bytes_at_revision", "dir/run".into()),
-        ("tree_entry", "big".into()), ("file_bytes_at_revision", "big".into()),
+        ("tree_entry", "dir/run".into()), ("stored_file_size", "dir/run".into()),
+        ("file_bytes_at_revision", "dir/run".into()),
+        ("tree_entry", "big".into()), ("stored_file_size", "big".into()),
         ("tree_entry", "missing".into()),
     ], "only left-out, not known oversize");
     let absent = RevisionFileSource { revision: None, ..f.source() };
@@ -84,6 +85,21 @@ fn metadata() {
         let result = f.source().metadata(Path::new(path));
         assert_eq!(result.map(|m| (m.kind, m.size, m.modified_at)), Ok(expected), "{path}");
     }
+    assert_eq!(*f.vcs.calls.lock().unwrap(), [
+        ("tree_entry", "dir/run".into()), ("stored_file_size", "dir/run".into()),
+        ("tree_entry", "dir".into()),
+    ]);
+}
+
+#[test]
+fn reads_and_describes_through_dyn_vcs() {
+    let f = Fixture::new();
+    let source: RevisionFileSource<'_, dyn ccvcslib::Vcs + Sync> = RevisionFileSource {
+        vcs: &f.vcs, root: Path::new("/repo"), revision: Some(&f.tip), held: &f.held, is_held: &|_| false,
+    };
+    let path = Path::new("/repo/dir/run");
+    assert_eq!(source.read_file(path, 4).map(|r| (r.size, r.bytes)), Ok((4, Some(b"test".to_vec()))));
+    assert_eq!(source.metadata(path).map(|m| (m.kind, m.size)), Ok((EntryKind::File, 4)));
 }
 
 #[test]

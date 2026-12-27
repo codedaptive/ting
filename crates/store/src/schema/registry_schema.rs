@@ -8,6 +8,7 @@ use super::registry_own_generations_table::registry_own_generations_table;
 use super::registry_generation_pins_table::registry_generation_pins_table;
 use super::registry_jobs_table::registry_jobs_table;
 use super::registry_job_needs_table::registry_job_needs_table;
+use super::registry_job_graphs_table::registry_job_graphs_table;
 use super::registry_counters_table::registry_counters_table;
 use super::registry_rebuilds_table::registry_rebuilds_table;
 use super::{REGISTRY_KIT_ID, REGISTRY_SCHEMA_VERSION};
@@ -25,6 +26,7 @@ pub(crate) fn registry_schema() -> SchemaDeclaration {
             registry_generation_pins_table(),
             registry_jobs_table(),
             registry_job_needs_table(),
+            registry_job_graphs_table(),
             registry_counters_table(),
             registry_rebuilds_table(),
         ],

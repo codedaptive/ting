@@ -21,3 +21,18 @@ fn only_identity_names_require_a_record() {
         Some(IdentityName::Own(own)) if own.generation == 3 && own.index_folder == "index"
     ));
 }
+
+#[cfg(windows)]
+#[test]
+fn identity_name_uses_standard_windows_folder() {
+    let dir = crate::test_dir::TestDir::new("identity-name-standard-windows-folder");
+    let repo = dir.join("repo");
+    std::fs::create_dir_all(repo.join("index")).unwrap();
+    let expected_path = repo.to_str().unwrap();
+    let expected = expected_path.strip_prefix(r"\\?\").unwrap();
+    let Some(IdentityName::Own(own)) = IdentityName::of(&repo.join("index").join("ccting-own-3.db")) else {
+        panic!("expected an Own identity");
+    };
+    assert!(!own.folder.starts_with(r"\\?\"), "{}", own.folder);
+    assert_eq!(own.folder, expected);
+}

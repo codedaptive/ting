@@ -99,6 +99,7 @@ mod registry_generation_pins_table;
 mod registry_graph_branches_table;
 mod registry_graphs_table;
 mod registry_job_needs_table;
+mod registry_job_graphs_table;
 mod registry_jobs_table;
 mod registry_kit_id;
 mod registry_own_generations_table;

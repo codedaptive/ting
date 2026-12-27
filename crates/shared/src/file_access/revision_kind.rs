@@ -4,7 +4,7 @@ use ccvcslib::{Revision, RevisionEntryKind, Vcs};
 use crate::FileSourceError;
 
 pub(crate) fn revision_kind(
-    vcs: &impl Vcs, root: &Path, revision: &Revision, rel: &str,
+    vcs: &(impl Vcs + ?Sized), root: &Path, revision: &Revision, rel: &str,
 ) -> Result<Option<RevisionEntryKind>, FileSourceError> {
     if rel.is_empty() {
         return Ok(Some(RevisionEntryKind::Folder));

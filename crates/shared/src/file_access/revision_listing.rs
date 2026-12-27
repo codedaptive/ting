@@ -6,7 +6,7 @@ use crate::{DirEntry, EntryKind, FileSourceError};
 use super::revision_kind::revision_kind;
 
 pub(crate) fn revision_listing(
-    vcs: &impl Vcs, root: &Path, revision: &Revision, rel: &str,
+    vcs: &(impl Vcs + ?Sized), root: &Path, revision: &Revision, rel: &str,
 ) -> Result<Vec<DirEntry>, FileSourceError> {
     let bytes = vcs.file_bytes_at_revision(root, revision, rel)
         .map_err(|error| FileSourceError::Io(format!("{error:?}")))?

@@ -6,6 +6,7 @@ mod generation_record;
 mod graph_identity;
 mod graph_record;
 mod grouped;
+mod hold_graph;
 mod id_eq;
 mod job_record;
 mod job_target;

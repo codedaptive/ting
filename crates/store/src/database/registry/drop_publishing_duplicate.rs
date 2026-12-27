@@ -10,6 +10,6 @@ impl Registry {
         }) {
             return Err(StoreError::NotInRegistry { what: format!("publishing duplicate graph {graph_id}") });
         }
-        self.discard_unpublished_graph(graph_id)
+        self.discard_unpublished_graph(graph_id, None)
     }
 }

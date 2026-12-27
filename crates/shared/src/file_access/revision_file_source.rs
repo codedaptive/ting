@@ -9,7 +9,7 @@ use super::revision_read::revision_read;
 use super::revision_read_link::revision_read_link;
 use super::revision_symlink_metadata::revision_symlink_metadata;
 
-pub struct RevisionFileSource<'a, V: Vcs> {
+pub struct RevisionFileSource<'a, V: Vcs + ?Sized> {
     pub vcs: &'a V,
     pub root: &'a Path,
     pub revision: Option<&'a Revision>,
@@ -17,7 +17,7 @@ pub struct RevisionFileSource<'a, V: Vcs> {
     pub is_held: &'a (dyn Fn(&str) -> bool + Sync),
 }
 
-impl<V: Vcs> RevisionFileSource<'_, V> {
+impl<V: Vcs + ?Sized> RevisionFileSource<'_, V> {
     fn relative(&self, path: &Path) -> Result<Option<String>, FileSourceError> {
         let Ok(rel) = path.strip_prefix(self.root) else { return Ok(None) };
         rel.to_str().map(|rel| Some(rel.replace(MAIN_SEPARATOR, "/"))).ok_or(FileSourceError::NotFound)
@@ -27,12 +27,16 @@ impl<V: Vcs> RevisionFileSource<'_, V> {
         Ok(self.relative(path)?.filter(|rel| !(self.is_held)(rel)))
     }
 
-    pub(super) fn file_content(&self, revision: &Revision, rel: &str) -> Result<(u64, Vec<u8>), FileSourceError> {
-        let bytes = self.vcs.file_bytes_at_revision(self.root, revision, rel)
+    pub(super) fn file_size(&self, revision: &Revision, rel: &str) -> Result<u64, FileSourceError> {
+        self.vcs.stored_file_size(self.root, revision, Path::new(rel))
             .map_err(|error| FileSourceError::Io(format!("{error:?}")))?
-            .ok_or(FileSourceError::NotFound)?;
-        let size = u64::try_from(bytes.len()).map_err(|error| FileSourceError::Io(error.to_string()))?;
-        Ok((size, bytes))
+            .ok_or(FileSourceError::NotFound)
+    }
+
+    pub(super) fn file_content(&self, revision: &Revision, rel: &str) -> Result<Vec<u8>, FileSourceError> {
+        self.vcs.file_bytes_at_revision(self.root, revision, rel)
+            .map_err(|error| FileSourceError::Io(format!("{error:?}")))?
+            .ok_or(FileSourceError::NotFound)
     }
 
     fn children(&self, rel: &str, held: bool) -> Result<Vec<DirEntry>, FileSourceError> {
@@ -48,7 +52,7 @@ impl<V: Vcs> RevisionFileSource<'_, V> {
     }
 }
 
-impl<V: Vcs + Sync> FileSource for RevisionFileSource<'_, V> {
+impl<V: Vcs + Sync + ?Sized> FileSource for RevisionFileSource<'_, V> {
     fn read_files(&self, requests: &[FileRequest], limit: u64) -> Vec<Result<FileRead, FileSourceError>> {
         let mut held = Vec::new();
         let mut indices = Vec::new();
@@ -110,7 +114,7 @@ impl<V: Vcs + Sync> FileSource for RevisionFileSource<'_, V> {
             None => return Err(FileSourceError::NotFound),
             Some(Kind::Folder) => (EntryKind::Directory, 0),
             Some(Kind::File | Kind::ExecutableFile) => {
-                (EntryKind::File, self.file_content(revision, &rel)?.0)
+                (EntryKind::File, self.file_size(revision, &rel)?)
             }
             _ => return Err(FileSourceError::NotAFile),
         };

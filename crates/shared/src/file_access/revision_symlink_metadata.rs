@@ -4,7 +4,7 @@ use super::revision_cannot_follow::revision_cannot_follow;
 use super::revision_kind::revision_kind;
 
 pub(crate) fn revision_symlink_metadata(
-    source: &RevisionFileSource<'_, impl Vcs>, rel: &str, follow: bool,
+    source: &RevisionFileSource<'_, impl Vcs + ?Sized>, rel: &str, follow: bool,
 ) -> Result<FileMetadata, FileSourceError> {
     let revision = source.revision.ok_or(FileSourceError::NotFound)?;
     let (kind, size) = match revision_kind(source.vcs, source.root, revision, rel)? {
@@ -12,8 +12,8 @@ pub(crate) fn revision_symlink_metadata(
         Some(Kind::Folder) => (EntryKind::Directory, 0),
         Some(Kind::Link) if follow => return Err(revision_cannot_follow(rel)),
         Some(Kind::File | Kind::ExecutableFile) if follow => return Err(FileSourceError::NotADirectory),
-        Some(Kind::Link) => (EntryKind::Symlink, source.file_content(revision, rel)?.0),
-        Some(Kind::File | Kind::ExecutableFile) => (EntryKind::File, source.file_content(revision, rel)?.0),
+        Some(Kind::Link) => (EntryKind::Symlink, source.file_size(revision, rel)?),
+        Some(Kind::File | Kind::ExecutableFile) => (EntryKind::File, source.file_size(revision, rel)?),
         Some(Kind::NestedRepository) => return Err(FileSourceError::NotAFile),
     };
     Ok(FileMetadata { kind, size, modified_at: None, identity: None })

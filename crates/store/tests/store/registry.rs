@@ -221,16 +221,63 @@ fn queue_job() {
 }
 
 #[test]
+fn hold_graph() {
+    for (case, job, graph_id, error) in [
+        ("hold", 1, 1, None),
+        ("unknown job", 7, 1, Some("job 7")),
+        ("unknown graph", 1, 7, Some("graph 7")),
+        ("reopen old registry", 1, 1, None),
+    ] {
+        let dir = TempDir::new(case);
+        let state = dir.join("state");
+        let registry = Registry::open_rebuilding(&state, 100).unwrap();
+        registry.prepare_graph(&graph("main")).unwrap();
+        registry.queue_job(&target(), &[]).unwrap();
+        if case == "reopen old registry" {
+            drop(registry);
+            let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+            connection.execute("DROP TABLE registry_job_graphs", []).unwrap();
+            drop(connection);
+            let registry = Registry::open(&state).unwrap();
+            assert_eq!(registry.read().unwrap().graphs[0].branches, ["main"], "{case}");
+            registry.hold_graph(job, graph_id).unwrap();
+            let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+            let count: i64 = connection.query_row("SELECT COUNT(*) FROM registry_job_graphs WHERE job_id = 1 AND graph_id = 1", [], |row| row.get(0)).unwrap();
+            assert_eq!(count, 1, "{case}");
+            continue;
+        }
+        let before = registry.read().unwrap();
+        let result = registry.hold_graph(job, graph_id);
+        if let Some(expected) = error {
+            assert!(matches!(result, Err(StoreError::NotInRegistry { what }) if what == expected), "{case}");
+            assert_eq!(registry.read().unwrap(), before, "{case}");
+        } else {
+            result.unwrap();
+            registry.hold_graph(job, graph_id).unwrap();
+        }
+        let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
+        let rows: Vec<(i64, i64)> = connection.prepare("SELECT job_id, graph_id FROM registry_job_graphs").unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?))).unwrap().map(Result::unwrap).collect();
+        assert_eq!(rows, if error.is_some() { vec![] } else { vec![(1, 1)] }, "{case}");
+    }
+}
+
+#[test]
 fn end_job() {
     let dir = TempDir::new("registry-end");
     let state = dir.join("state");
     let registry = Registry::open_rebuilding(&state, 100).unwrap();
     registry.queue_job(&target(), &["needed".into()]).unwrap();
+    let graph_id = registry.prepare_graph(&graph("main")).unwrap().0;
+    registry.hold_graph(1, graph_id).unwrap();
     let connection = rusqlite::Connection::open(state.join("ccting-graphs.db")).unwrap();
     let count = || connection.query_row("SELECT COUNT(*) FROM registry_job_needs WHERE job_id = 1", [], |row| row.get::<_, i64>(0)).unwrap();
+    let graph_count = || connection.query_row("SELECT COUNT(*) FROM registry_job_graphs WHERE job_id = 1", [], |row| row.get::<_, i64>(0)).unwrap();
     assert_eq!(count(), 1);
+    assert_eq!(graph_count(), 1);
     registry.end_job(1).unwrap();
     assert_eq!(count(), 0);
+    assert_eq!(graph_count(), 0);
     let before = registry.read().unwrap();
     assert!(before.jobs.is_empty());
     assert!(matches!(registry.end_job(4), Err(StoreError::NotInRegistry { what }) if what == "job 4"));

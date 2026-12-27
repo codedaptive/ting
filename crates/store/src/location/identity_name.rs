@@ -25,7 +25,12 @@ impl IdentityName {
         let folder = dir.parent()?;
         let root = if folder.as_os_str().is_empty() { Path::new(".") } else { folder };
         Some(Self::Own(OwnGeneration {
-            folder: root.canonicalize().unwrap_or_else(|_| folder.into()).display().to_string(),
+            folder: root
+                .canonicalize()
+                .map(|real| shared::sensitive_path::strip_win32_namespace_prefix(&real))
+                .unwrap_or_else(|_| folder.into())
+                .display()
+                .to_string(),
             index_folder,
             generation,
         }))
