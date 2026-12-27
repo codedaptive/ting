@@ -3,7 +3,7 @@ use std::path::Path;
 
 use ::ccvcslib::{OwnRepository, Vcs};
 use ::shared::git::default_vcs;
-use ::shared::{FileSource, Language, RevisionFileSource};
+use ::shared::{FileSource, HeldPaths, Language, RevisionFileSource};
 use ::source_files::{is_code_file, is_source_file_with, load_scan_config, DiskFileSource};
 
 use super::{jj_sparse_prefixes, paths_outside_prefixes, prefixes_hold};
@@ -23,13 +23,13 @@ pub fn unheld_path_counts(root: &Path) -> NotIndexedCounts {
             .iter()
             .flat_map(|path| path.match_indices('/').map(move |(end, _)| &path[..end]))
             .collect();
-        let files = RevisionFileSource {
-            vcs: &vcs,
+        let is_held = |rel: &str| git_holds(&vcs, root, &left_out, &left_out_folders, rel);
+        let files = RevisionFileSource::new(
+            &vcs,
             root,
-            revision: revision.as_ref(),
-            held: &DiskFileSource,
-            is_held: &|rel| git_holds(&vcs, root, &left_out, &left_out_folders, rel),
-        };
+            revision.as_ref(),
+            Some(HeldPaths { source: &DiskFileSource, is_held: &is_held }),
+        );
         let (code, data) = split(left_out.iter().map(String::as_str), &overrides, &files);
         return NotIndexedCounts { code: code.len(), data: data.len() };
     }
@@ -45,13 +45,13 @@ pub fn unheld_path_counts(root: &Path) -> NotIndexedCounts {
     let Ok(entries) = vcs.files_at_revision(root, &revision) else {
         return NotIndexedCounts::default();
     };
-    let files = RevisionFileSource {
-        vcs: &vcs,
+    let is_held = |rel: &str| prefixes_hold(&prefixes, rel);
+    let files = RevisionFileSource::new(
+        &vcs,
         root,
-        revision: Some(&revision),
-        held: &DiskFileSource,
-        is_held: &|rel| prefixes_hold(&prefixes, rel),
-    };
+        Some(&revision),
+        Some(HeldPaths { source: &DiskFileSource, is_held: &is_held }),
+    );
     let (code, data) = split(
         paths_outside_prefixes(entries.iter().map(|entry| entry.path.as_str()), &prefixes).into_iter(),
         &overrides,

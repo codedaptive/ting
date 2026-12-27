@@ -1,7 +1,9 @@
 // codechi:test zut
 use std::path::{Path, PathBuf};
 
-use ::ccvcslib::{ChangedPath, Revision, RevisionEntryKind, SiblingWorkingCopy, TreeEntry, Vcs, VcsError, WorkingCopyFiles};
+use ::ccvcslib::{
+    ChangedPath, Revision, RevisionEntry, RevisionEntryKind, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles,
+};
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource, TempDir};
 
 use super::view_file_bytes::view_file_bytes_with;
@@ -13,14 +15,14 @@ impl Vcs for SparseHead {
         Ok(Revision("tip".into()))
     }
 
-    fn file_bytes_at_revision(&self, _: &Path, revision: &Revision, path: &str) -> Result<Option<Vec<u8>>, VcsError> {
+    fn files_at_revision(&self, _: &Path, revision: &Revision) -> Result<Vec<RevisionEntry>, VcsError> {
         assert_eq!(revision.0, "tip");
-        Ok((path != "left/gone.rs").then(|| b"head".to_vec()))
+        Ok(vec![RevisionEntry::new(RevisionEntryKind::File, "head-blob", "sub/left/a.rs").with_size(Some(4))])
     }
 
-    fn stored_file_size(&self, _: &Path, revision: &Revision, path: &Path) -> Result<Option<u64>, VcsError> {
-        assert_eq!(revision.0, "tip");
-        Ok((path != Path::new("left/gone.rs")).then_some(4))
+    fn stored_contents_up_to(&self, _: &Path, ids: &[String], _: u64) -> Result<Vec<Vec<u8>>, VcsError> {
+        assert_eq!(ids, ["head-blob"]);
+        Ok(vec![b"head".to_vec()])
     }
 
     fn sparse_leaves_out(&self, _: &Path, path: &str) -> Result<bool, VcsError> {
@@ -28,15 +30,6 @@ impl Vcs for SparseHead {
             return Err(VcsError::Unavailable);
         }
         Ok(path.starts_with("sub/left/"))
-    }
-
-    fn tree_entry(&self, _: &Path, _: &Revision, path: &Path) -> Result<Option<TreeEntry>, VcsError> {
-        let kind = match path.to_str().unwrap() {
-            "left/a.rs" => Some(RevisionEntryKind::File),
-            "left" => Some(RevisionEntryKind::Folder),
-            _ => None,
-        };
-        Ok(kind.map(|kind| TreeEntry { kind, id: Revision("blob".into()) }))
     }
 
     fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> { unimplemented!() }
