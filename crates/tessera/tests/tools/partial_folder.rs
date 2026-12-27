@@ -88,7 +88,10 @@ fn project(partial: bool) -> TestProject {
 }
 
 fn layered_sparse() -> (TestProject, TempDir) {
-    let base = project(false);
+    layered_sparse_over(project(false))
+}
+
+fn layered_sparse_over(base: TestProject) -> (TestProject, TempDir) {
     let top = TempDir::new("layered-sparse");
     init_git(&top.path);
     git(&top.path, &["sparse-checkout", "set", "inside"]);
@@ -140,18 +143,46 @@ fn unheld_count((case, expected): (&str, NotIndexedCounts)) {
             std::fs::write(dir.path.join(path), content).unwrap();
             git(&dir.path, &["add", path]);
         }
+        if case.contains("-theme") {
+            for (path, content) in [("templates/index.json", "{}\n"), ("layout/theme.liquid", "{{ content_for_layout }}\n")] {
+                if case.ends_with("-untracked") && path == "layout/theme.liquid" {
+                    continue;
+                }
+                let file = dir.path.join(path);
+                std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+                std::fs::write(file, content).unwrap();
+                git(&dir.path, &["add", path]);
+            }
+        }
         git(&dir.path, &["add", "outside/notes.md"]);
         git(&dir.path, &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "add notes"]);
         if case.starts_with("jj-sparse-") {
-            std::fs::remove_file(dir.path.join(extra.unwrap().0)).unwrap();
+            if let Some((path, _)) = extra {
+                std::fs::remove_file(dir.path.join(path)).unwrap();
+            }
+            if case.contains("-theme") {
+                std::fs::remove_file(dir.path.join("templates/index.json")).unwrap();
+                if !case.ends_with("-untracked") {
+                    std::fs::remove_file(dir.path.join("layout/theme.liquid")).unwrap();
+                }
+            }
         }
     }
     match case {
-        "git-sparse" | "git-sparse-shebang" | "git-sparse-plain" => git(&dir.path, &["sparse-checkout", "set", "inside"]),
+        "git-sparse" | "git-sparse-shebang" | "git-sparse-plain" | "git-sparse-theme" | "git-sparse-theme-untracked" => git(&dir.path, &["sparse-checkout", "set", "inside"]),
+        "git-sparse-theme-held-deleted" => {
+            git(&dir.path, &["sparse-checkout", "set", "inside", "layout"]);
+            std::fs::remove_file(dir.path.join("layout/theme.liquid")).unwrap();
+        }
         "git-all" => git(&dir.path, &["sparse-checkout", "set", "inside", "outside"]),
-        "jj-sparse" | "jj-sparse-shebang" | "jj-sparse-plain" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b"inside"))),
+        "jj-sparse" | "jj-sparse-shebang" | "jj-sparse-plain" | "jj-sparse-theme" | "jj-sparse-theme-untracked" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b"inside"))),
+        "jj-sparse-theme-held-deleted" => tree_state(&dir.path, &jj_field(3, &[jj_field(1, b"inside"), jj_field(1, b"layout")].concat())),
         "jj-all" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b""))),
         _ => {}
+    }
+    if case.ends_with("-untracked") {
+        std::fs::create_dir_all(dir.path.join("layout")).unwrap();
+        std::fs::write(dir.path.join("layout/theme.liquid"), "{{ content_for_layout }}\n").unwrap();
     }
     assert_eq!(unheld_path_counts(&dir.path), expected, "{case}");
 }
@@ -159,11 +190,17 @@ cases!(unheld_count;
     zit_unheld_git_sparse: ("git-sparse", NotIndexedCounts { code: 1, data: 1 }),
     zit_unheld_git_sparse_shebang: ("git-sparse-shebang", NotIndexedCounts { code: 2, data: 1 }),
     zit_unheld_git_sparse_plain: ("git-sparse-plain", NotIndexedCounts { code: 1, data: 1 }),
+    zit_unheld_git_sparse_theme: ("git-sparse-theme", NotIndexedCounts { code: 3, data: 1 }),
+    zit_unheld_git_sparse_theme_untracked: ("git-sparse-theme-untracked", NotIndexedCounts { code: 1, data: 2 }),
+    zit_unheld_git_sparse_theme_held_deleted: ("git-sparse-theme-held-deleted", NotIndexedCounts { code: 1, data: 2 }),
     zit_unheld_git_all: ("git-all", NotIndexedCounts { code: 0, data: 0 }),
     zit_unheld_git_full: ("git-full", NotIndexedCounts { code: 0, data: 0 }),
     zit_unheld_jj_sparse: ("jj-sparse", NotIndexedCounts { code: 1, data: 1 }),
     zit_unheld_jj_sparse_shebang: ("jj-sparse-shebang", NotIndexedCounts { code: 2, data: 1 }),
     zit_unheld_jj_sparse_plain: ("jj-sparse-plain", NotIndexedCounts { code: 1, data: 1 }),
+    zit_unheld_jj_sparse_theme: ("jj-sparse-theme", NotIndexedCounts { code: 3, data: 1 }),
+    zit_unheld_jj_sparse_theme_untracked: ("jj-sparse-theme-untracked", NotIndexedCounts { code: 1, data: 2 }),
+    zit_unheld_jj_sparse_theme_held_deleted: ("jj-sparse-theme-held-deleted", NotIndexedCounts { code: 1, data: 2 }),
     zit_unheld_jj_all: ("jj-all", NotIndexedCounts { code: 0, data: 0 }),
     zit_unheld_no_repo: ("none", NotIndexedCounts { code: 0, data: 0 }),
 );
@@ -635,6 +672,41 @@ cases!(zit_partial_index_layered_sparse_no_sign;
     zit_partial_index_layered_sparse_no_sign_explore: "explore",
     zit_partial_index_layered_sparse_no_sign_node: "node",
 );
+
+#[test]
+fn zit_layered_sparse_node_code_of_left_out_path_comes_from_head() {
+    let nodes = [symbol("beta", NodeKind::Function, "beta", "outside/b.rs", 1)];
+    let files = [file_record("outside/b.rs", Language::Rust, 1)];
+    let base = TestProject::with_rows("layered-sparse-node", &nodes, &[], &files, true);
+    init_git(base.root());
+    let (base, top) = layered_sparse_over(base);
+    assert!(!top.path.join("outside/b.rs").exists());
+    let base_root = base.root().to_path_buf();
+    let opener: ProjectOpener = Arc::new(move |root: &Path| {
+        open_indexed_project_over(root, &[base_root.clone()])
+    });
+    let call = ToolCall {
+        project_path: top.path.clone(),
+        focus: vec![],
+        args: json!({"symbol": "beta", "includeCode": true}).as_object().unwrap().clone(),
+        anchor: RepoAnchor {
+            launch_dir: top.path.clone(),
+            root: top.path.clone(),
+            common_dir: None,
+        },
+        projects: Arc::new(OpenProjects::new(opener, None)),
+    };
+    let tool = ProjectTool {
+        name: "files",
+        definition: files_definition,
+        answer: handle_files,
+        worktree_notice: false,
+    };
+    let result = tool.call_with_answer(&call, false, ::tool_node::handlers::node::handle_node).unwrap();
+    assert!(!result.is_error, "{:?}", result.content);
+    let text = &result.content[0].text;
+    assert!(text.contains("pub fn beta() {}"), "{text}");
+}
 
 #[test]
 fn zit_outside_layered_sparse_not_outside() {

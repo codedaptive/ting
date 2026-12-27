@@ -5,10 +5,9 @@ use std::time::{Duration, SystemTime};
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 use ::search::search::rank::SearchResult;
-use ::store::location::database_path;
+use ::store::location::{database_path, search_index_file_path};
 
 use super::indexed_project_deprioritized_paths_tests::deprioritized_loss;
 use super::test_project::{file_record, node, TestProject};
@@ -52,7 +51,7 @@ fn rit_without_a_readable_sidecar_the_search_still_answers_by_name() {
     let files = [file_record("src/a.rs", Language::Rust, 3)];
     let project = TestProject::with_rows("search-nodes-bad", &rows(), &[], &files, false);
     std::fs::write(
-        search_sidecar_path(
+        search_index_file_path(
             &project
                 .root()
                 .join(::store::location::DEFAULT_INDEX_DIR)
@@ -161,7 +160,7 @@ macro_rules! sidecar_read_error_cases {
                     write_config(dir.root(), r#"{"deprioritize": ["src/"]}"#, 1_900_000_201);
                 }
                 let project = dir.open();
-                rusqlite::Connection::open(search_sidecar_path(&database_path(dir.root())))
+                rusqlite::Connection::open(search_index_file_path(&database_path(dir.root())))
                     .unwrap()
                     .execute("DROP TABLE search_meta", [])
                     .unwrap();
