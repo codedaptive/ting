@@ -56,7 +56,7 @@ pub(in crate::discover) fn scan_directory_walk(
         config,
         &state.pruned,
         &mut state.unnamed_held,
-        &mut state.files.seen,
+        &mut state.files.held,
         state.stats.as_deref_mut(),
     );
     for file in included {
@@ -66,7 +66,7 @@ pub(in crate::discover) fn scan_directory_walk(
         let ignored = state.pruned.unnamed.difference(&state.unnamed_held).count();
         stats.ignored_paths += ignored;
         stats.ignored_data += ignored;
-        count_unheld_ignored(files, root, &state.pruned.named, &state.files.seen, config, &mut state.unnamed_held, stats);
+        count_unheld_ignored(files, root, &state.pruned.named, &state.files.held, config, &mut state.unnamed_held, stats);
     }
     state.files.order
 }

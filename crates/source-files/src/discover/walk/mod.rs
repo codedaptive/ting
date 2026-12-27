@@ -95,6 +95,8 @@ mod include_walk_fixture;
 #[cfg(test)]
 mod include_walk_claim_folder_tests;
 #[cfg(test)]
+mod include_walk_count_unreadable_tests;
+#[cfg(test)]
 mod include_walk_excluded_tests;
 #[cfg(test)]
 mod include_walk_included_source_tests;

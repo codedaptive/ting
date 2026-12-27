@@ -47,18 +47,22 @@ fn disk_file_source_link_reads() {
     }
 }
 
-fn create_link(target: &Path, link: &Path, directory: bool) {
-    #[cfg(unix)]
-    let result = {
-        let _ = directory;
-        std::os::unix::fs::symlink(target, link)
-    };
-    #[cfg(windows)]
-    let result = if directory {
+#[cfg(unix)]
+fn symlink(target: &Path, link: &Path, _: bool) -> std::io::Result<()> {
+    std::os::unix::fs::symlink(target, link)
+}
+
+#[cfg(windows)]
+fn symlink(target: &Path, link: &Path, directory: bool) -> std::io::Result<()> {
+    if directory {
         std::os::windows::fs::symlink_dir(target, link)
     } else {
         std::os::windows::fs::symlink_file(target, link)
-    };
+    }
+}
+
+fn create_link(target: &Path, link: &Path, directory: bool) {
+    let result = symlink(target, link, directory);
 
     if let Err(error) = result {
         if error.kind() == ErrorKind::PermissionDenied || error.raw_os_error() == Some(1314) {

@@ -52,7 +52,7 @@ pub(in crate::discover) fn git_visible_files(
         config,
         &scope,
         &mut unnamed_held,
-        &mut visible.seen,
+        &mut visible.held,
         ignored.as_deref_mut(),
     );
     for file in kept.into_iter().chain(included) {
@@ -60,7 +60,7 @@ pub(in crate::discover) fn git_visible_files(
     }
     if let Some(stats) = ignored {
         let pruned = pruned_paths(vcs, files, root, &scope, &embedded_roots, &dropped, folder);
-        count_unheld_ignored(files, root, &pruned, &visible.seen, config, &mut unnamed_held, stats);
+        count_unheld_ignored(files, root, &pruned, &visible.held, config, &mut unnamed_held, stats);
     }
     Some(visible.order)
 }

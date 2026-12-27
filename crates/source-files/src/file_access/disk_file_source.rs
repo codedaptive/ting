@@ -2,8 +2,11 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use super::directory_error::directory_error;
 use super::disk_metadata::disk_metadata;
+use super::file_type_kind::file_type_kind;
 use super::link_error::link_error;
+use super::path_error::path_error;
 use crate::limits::{open_source, read_bounded_with};
 use ::shared::{DirEntry, DirListing, EntryKind, FileMetadata, FileRead, FileRequest, FileSourceError, LinkTarget, UnnamedEntry};
 
@@ -71,7 +74,7 @@ fn read_directory(
         let Ok(file_type) = entry.file_type() else {
             continue;
         };
-        let kind = entry_kind(file_type);
+        let kind = file_type_kind(file_type);
         match entry.file_name().into_string() {
             Ok(name) => named(DirEntry { name, kind }),
             Err(name) => {
@@ -90,7 +93,7 @@ fn unnamed_entry(mut path: PathBuf, kind: EntryKind, lossy_name: String) -> Unna
             if metadata.is_file() {
                 path = fs::canonicalize(&path)?;
             }
-            Ok(entry_kind(metadata.file_type()))
+            Ok(file_type_kind(metadata.file_type()))
         });
         match followed {
             Ok(kind) => LinkTarget::Followed(kind),
@@ -105,31 +108,5 @@ fn unnamed_entry(mut path: PathBuf, kind: EntryKind, lossy_name: String) -> Unna
         kind,
         extension: path.extension().map(|ext| ext.as_encoded_bytes().to_vec()),
         target,
-    }
-}
-
-pub(super) fn entry_kind(kind: fs::FileType) -> EntryKind {
-    if kind.is_symlink() {
-        EntryKind::Symlink
-    } else if kind.is_dir() {
-        EntryKind::Directory
-    } else if kind.is_file() {
-        EntryKind::File
-    } else {
-        EntryKind::Other
-    }
-}
-
-fn path_error(error: io::Error) -> FileSourceError {
-    match error.kind() {
-        io::ErrorKind::NotFound => FileSourceError::NotFound,
-        _ => FileSourceError::Io(error.to_string()),
-    }
-}
-
-pub(super) fn directory_error(error: io::Error) -> FileSourceError {
-    match error.kind() {
-        io::ErrorKind::NotADirectory => FileSourceError::NotADirectory,
-        _ => path_error(error),
     }
 }

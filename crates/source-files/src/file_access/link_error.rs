@@ -1,6 +1,6 @@
 use std::io;
 
-use super::disk_file_source::directory_error;
+use super::directory_error::directory_error;
 use ::shared::FileSourceError;
 
 pub(super) fn link_error(error: io::Error, not_a_link: impl FnOnce() -> bool) -> FileSourceError {

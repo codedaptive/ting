@@ -10,7 +10,7 @@ impl IncludeWalk<'_> {
             return;
         };
         let rel = format!("{rel}/");
-        if self.scope.ignores_folder(&rel, &(rel.clone(), usize::MAX))
+        if self.scope.ignores_named_folder(&rel)
             && include_reaches_below(&self.config.include, &rel)
             && self.held.insert(rel)
         {
