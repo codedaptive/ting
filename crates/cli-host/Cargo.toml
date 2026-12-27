@@ -18,6 +18,7 @@ serde_json.workspace = true
 server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
 shared = { path = "../shared" }
+source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-blast = { path = "../tool-blast" }
 tool-explore = { path = "../tool-explore" }

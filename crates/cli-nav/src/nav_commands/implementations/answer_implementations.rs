@@ -12,7 +12,7 @@ use ::graph::graph::go_package::GoPackageReader;
 use ::graph::graph::symbol_lookup::{group_definitions, lookup_symbol_nodes};
 use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
 use ::server_core::projects::ProjectHandle;
-use ::shared::{FileRecord, Node};
+use ::shared::{read_text, FileRecord, Node};
 use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{
     stale_files, state_completeness_waiting, state_end_lines, used_records,
@@ -130,7 +130,7 @@ fn read_implementations(
         grouped.groups,
         depth,
         &mut |focus| build_type_hierarchy(project.graph(), focus, false),
-        &mut |path| std::fs::read_to_string(root.join(path)).ok(),
+        &mut |path| read_text(project.file_source(), &root.join(path), u64::MAX),
     );
     let shown = collected
         .iter()

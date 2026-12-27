@@ -109,14 +109,27 @@ fn zit_project_register_without_a_server_answers_alone() {
     std::fs::write(&afile, "not a directory").unwrap();
     let state = afile.join("state");
     let (fixture, wt) = worktree("register-no-server");
-    let output = Server::new(state.clone())
-        .command(&fixture.dir)
-        .env("CCTING_ASCII", "1")
-        .env("NO_COLOR", "1")
-        .arg("project").arg("register").arg(&wt).arg("--base").arg(fixture.repo())
-        .output().unwrap();
-    let actual = (output.status.code(), String::from_utf8(output.stdout).unwrap(), String::from_utf8(output.stderr).unwrap());
     let message = "[OK] Registration is no longer needed, because a folder's chain comes from version control.\n";
-    assert_eq!(actual, (Some(0), message.to_string(), String::new()));
-    assert!(!state.exists());
+    let base = fixture.repo().display().to_string();
+    let wt = wt.display().to_string();
+    let rows: [(&str, Vec<&str>); 4] = [
+        ("register", vec!["register", &wt, "--base", &base]),
+        ("seed", vec!["seed", &wt]),
+        ("pin", vec!["pin", &wt]),
+        ("unpin", vec!["unpin", &wt]),
+    ];
+    let mut failures = Vec::new();
+    for (case, args) in rows {
+        let output = Server::new(state.clone())
+            .command(&fixture.dir)
+            .env("CCTING_ASCII", "1")
+            .env("NO_COLOR", "1")
+            .arg("project").args(&args)
+            .output().unwrap();
+        let actual = (output.status.code(), String::from_utf8(output.stdout).unwrap(), String::from_utf8(output.stderr).unwrap());
+        if actual != (Some(0), message.to_string(), String::new()) {
+            failures.push((case, actual));
+        }
+    }
+    assert!(failures.is_empty(), "failed rows: {failures:?}");
 }

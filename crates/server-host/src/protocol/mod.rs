@@ -24,6 +24,9 @@ mod built_memo_own_layer_built;
 #[cfg(test)]
 mod built_memo_own_layer_built_tests;
 mod cli_root;
+mod cli_root_from_ensure;
+#[cfg(test)]
+mod cli_root_from_ensure_tests;
 mod first_call_own_layer;
 #[cfg(test)]
 mod first_call_own_layer_tests;

@@ -52,6 +52,7 @@ mod machine_server;
 mod never_queue_status;
 mod orphans_cli;
 mod own_layer_published;
+mod own_layer_source_live;
 mod prompt_hook_first_open;
 mod second_daemon_refused;
 mod sensitive_unbuilt_refusal;

@@ -34,6 +34,7 @@ host-lock = { path = "../host-lock", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 server-core = { path = "../server-core", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
+source-files = { path = "../source-files" }
 store = { path = "../store" }
 
 [features]

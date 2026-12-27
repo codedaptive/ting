@@ -1,5 +1,4 @@
 // codechi:test zit
-#[cfg(unix)]
 #[test]
 fn zit_a_tool_call_on_an_unbuilt_sensitive_git_folder_answers_the_refusal() {
     use crate::cli_server::Server;
@@ -7,14 +6,14 @@ fn zit_a_tool_call_on_an_unbuilt_sensitive_git_folder_answers_the_refusal() {
     use serde_json::{json, Value};
     use std::io::{BufRead, BufReader, Write};
     use std::process::Stdio;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     let home = TempDir::new("sensitive-unbuilt-home");
     let dotfiles = init_repo(&home.path.join(".config"));
     let server = Server::outside_root();
     let mut child = server.command(&dotfiles)
         .args(["serve", "--mcp"])
-        .env("HOME", &home.path)
+        .env(if cfg!(windows) { "USERPROFILE" } else { "HOME" }, &home.path)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -33,15 +32,11 @@ fn zit_a_tool_call_on_an_unbuilt_sensitive_git_folder_answers_the_refusal() {
     writeln!(stdin, "{request}").unwrap();
     let answer = receive.recv_timeout(Duration::from_secs(120));
     drop(stdin);
-    let deadline = Instant::now() + Duration::from_secs(120);
-    while child.try_wait().unwrap().is_none() {
-        if Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
-            panic!("serve --mcp did not exit");
-        }
-        std::thread::sleep(Duration::from_millis(25));
-    }
+    let (send, receive) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = send.send(child.wait());
+    });
+    receive.recv_timeout(Duration::from_secs(120)).expect("serve --mcp did not exit").expect("wait for serve --mcp");
     let reply: Value = serde_json::from_str(&answer.expect("MCP reply").expect("read reply")).unwrap();
     assert_eq!(reply["id"], json!(1), "{reply}");
     assert_eq!(reply["result"]["isError"], json!(true), "{reply}");

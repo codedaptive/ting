@@ -1,5 +1,4 @@
 use super::cli_root::CliRoot;
-use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::QueuePlace;
@@ -29,9 +28,5 @@ pub(super) fn first_call_own_layer(
     {
         return CliRoot::Missing;
     }
-    match builder.ensure_in(start, start, key.as_deref()) {
-        ProjectEnsureOutcome::Building { root } | ProjectEnsureOutcome::Ready { root } => CliRoot::Building(root),
-        ProjectEnsureOutcome::OverCeiling { root, levels } => CliRoot::OverCeiling(root, levels),
-        ProjectEnsureOutcome::None { .. } => CliRoot::Missing,
-    }
+    CliRoot::from_ensure(builder.ensure_in(start, start, key.as_deref()), CliRoot::Missing)
 }
