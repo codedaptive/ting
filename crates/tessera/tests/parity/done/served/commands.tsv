@@ -1,4 +1,4 @@
-# Done 7's command list: every command word the product dispatches, one row each (unit test
+# Done 7's command list: every command word the product dispatches, one row each (test
 # commands_tsv_names_every_dispatched_word checks it against program_help.rs's COMMANDS and the routing sources).
 # bin/done-7.sh runs the rows in this order; run_done_7.rs judges them. Lines starting # and blank lines are skipped.
 # Eight tab-separated cells, `-` for an empty one:

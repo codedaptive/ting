@@ -40,7 +40,7 @@ fn zut_judge_routing() {
             (run(0, ""), evidence(hashes, hashes, None)), (run(0, ""), evidence(hashes, hashes, None)), RuleOutcome::Pass),
         ("worker unrouted on both sides", "worker",
             (unrouted(), evidence(hashes, hashes, None)), (unrouted(), evidence(hashes, hashes, None)),
-            fail("the plain worker exited 1, so the run did not route it: error: unknown command 'worker'")),
+            fail("the plain worker exited 1, where a routed worker exits 0 on an empty stdin: error: unknown command 'worker'")),
         ("worker hash changed on plain", "worker",
             (run(0, ""), evidence(hashes, changed, None)), (run(0, ""), evidence(hashes, hashes, None)),
             fail("the fixture's index files hash differently after the plain worker run: it opened the index itself")),

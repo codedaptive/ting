@@ -4,6 +4,7 @@
 mod command_class;
 mod command_row;
 mod command_words;
+mod command_words_tests;
 mod judge_command;
 mod judge_control;
 mod judge_routing;

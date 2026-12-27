@@ -37,7 +37,7 @@ fn side_failure(word: &str, side: &str, (run, evidence): (&SideRun, &RoutingEvid
 fn worker_failure(side: &str, run: &SideRun) -> Option<String> {
     let first = run.stderr.lines().next().unwrap_or("");
     (run.code != 0)
-        .then(|| format!("the {side} worker exited {}, so the run did not route it: {first}", run.code))
+        .then(|| format!("the {side} worker exited {}, where a routed worker exits 0 on an empty stdin: {first}", run.code))
 }
 
 fn builder_failure(side: &str, run: &SideRun, lock: Option<&str>) -> Option<String> {
