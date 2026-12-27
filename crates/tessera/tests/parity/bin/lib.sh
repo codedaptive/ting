@@ -85,6 +85,19 @@ job_line() {
   tool jobs | job_pick "$1" "$2" "$3" "${4:-0}"
 }
 
+log_epoch() {
+  case $(uname) in
+    Darwin) date -j -u -f '%Y-%m-%dT%H:%M:%S' "${1%.*}" +%s ;;
+    *) date -u -d "$1" +%s ;;
+  esac
+}
+
+job_start_since() {
+  job_start_time=$(log_since "$3" | awk -v kind="$1" -v root="$2" '
+    $2 == "job" && $3 == "start" && $4 == kind && $5 == root { print $1; exit }')
+  [ -n "$job_start_time" ]
+}
+
 job_end_after_start() {
   awk -v kind="$1" -v root="$2" '
     $2 != "job" || $4 != kind || $5 != root { next }

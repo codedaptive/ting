@@ -107,11 +107,32 @@ outside_cone() {
   ask outside-cone committed parityLineageOutside parityLineage0 "$file"
 }
 
+wait_for_moved_job() {
+  moved_start=$(log_epoch "$job_start_time") || broke 'read prepare-graph start time'
+  fact "$facts" parent_moves_queue "$((moved_start - moved_mark_epoch)) seconds"
+  moved_bound=${PARITY_LINEAGE_MOVE_S:-1200}
+  until moved_end=$(job_since prepare-graph "$moved_root" "$moved_mark"); do
+    if [ "$(date -u +%s)" -gt "$((moved_start + moved_bound))" ]; then
+      [ "$moved_recorded" = no ] || fact "$facts" parent_moves_wait "not run in time: no prepare-graph job end for $moved_root within $moved_bound seconds"
+      return
+    fi
+    sleep 0.2
+  done
+  moved_finish=$(log_epoch "${moved_end%% *}") || broke 'read prepare-graph end time'
+  moved_run=$((moved_finish - moved_start))
+  if [ "$moved_run" -le "$moved_bound" ]; then
+    fact "$facts" parent_moves_wait "waited $moved_run seconds"
+  elif [ "$moved_recorded" != no ]; then
+    fact "$facts" parent_moves_wait "not run in time: prepare-graph job on $moved_root ran $moved_run seconds, over the $moved_bound seconds deadline"
+  fi
+}
+
 parent_moves() {
   stage=parent-moves; moved_dir="$out/parent-moves"; moved_file=parity-lineage/ParentMoves.swift
   mkdir -p "$moved_dir" || broke 'parent-moves folder'
   capture "$moved_dir/pins-before.txt" tool cli "$1" status -j || broke 'status before'
   moved_mark=$(log_mark) || broke 'read builder.log'
+  moved_mark_epoch=$(date -u +%s)
   moved_root=$(given_common_dir "$2") || broke 'find the git common dir'
   echo 'func parityLineageParentMoved() -> Int { 0 }' >"$2/$moved_file" &&
     git -C "$2" add "$moved_file" && commit "$2" 'parent moves' || broke 'commit'
@@ -123,12 +144,11 @@ parent_moves() {
   moved_recorded=$(node "$PARITY_DIR/bin/recorded_branch.mjs" "$moved_dir/pins-before.txt" "$3") ||
     broke 'status before is not JSON, answer in parent-moves/pins-before.txt'
   fact "$facts" parent_moves_recorded "$moved_recorded"
-  moved_bound=${PARITY_LINEAGE_MOVE_S:-1200}
-  moved_start=$(date +%s)
-  if wait_until "$moved_bound" job_since prepare-graph "$moved_root" "$moved_mark"; then
-    fact "$facts" parent_moves_wait "waited $(( $(date +%s) - moved_start )) seconds"
+  moved_start_bound=${PARITY_LINEAGE_START_S:-1200}
+  if wait_until "$moved_start_bound" job_start_since prepare-graph "$moved_root" "$moved_mark"; then
+    wait_for_moved_job
   elif [ "$moved_recorded" != no ]; then
-    fact "$facts" parent_moves_wait "not run in time: no prepare-graph job end for $moved_root within $moved_bound seconds"
+    fact "$facts" parent_moves_wait "not run in time: no prepare-graph job start for $moved_root within $moved_start_bound seconds"
   fi
   capture "$moved_dir/answer-first.txt" tool cli "$1" query parityLineageParentMoved -j
   capture "$moved_dir/pins-after.txt" tool cli "$1" status -j || broke 'status after'
