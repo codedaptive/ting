@@ -15,11 +15,9 @@ function read(path) {
   }
 }
 
-// builder.log job lines (crates/builder/src/builder/format_job_line.rs) without the stamp and the `job ` word,
-// in file order, as fork.sh's sed prints them.
 function jobs() {
-  const log = read(`${process.env.PARITY_STATE}/builder.log`) ?? '';
-  const lines = log.split('\n').flatMap((line) => {
+  const log = `${process.env.PARITY_STATE}/builder.log`;
+  const lines = [read(`${log}.1`), read(log)].join('\n').split('\n').flatMap((line) => {
     const match = /^\S+ job ((?:start|end) .*)$/.exec(line);
     return match ? [match[1]] : [];
   });

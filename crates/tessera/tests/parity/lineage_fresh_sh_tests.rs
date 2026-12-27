@@ -1,7 +1,7 @@
 // codechi:test zit
+use crate::test_dir::TestDir;
 use std::path::Path;
 use std::process::Command;
-use crate::test_dir::TestDir;
 
 const SCRIPT: &str = r#"
 set -e
@@ -32,33 +32,70 @@ esac
 
 #[test]
 fn fresh_worktree_cleans_up_and_preserves_caller_state() {
-    let rows = [("success", 0, "4 7 3\n", "fresh_removed\tyes\n"), ("broken", 1, "", ""), ("none", 1, "", "")];
+    let rows = [
+        ("success", 0, "4 7 3\n", "fresh_removed\tyes\n"),
+        ("broken", 1, "", ""),
+        ("none", 1, "", ""),
+    ];
     let mut failed = Vec::new();
     for (mode, code, stdout, facts) in rows {
         if std::panic::catch_unwind(|| {
             let dir = TestDir::new("lineage-fresh");
-            let out = Command::new("sh").args(["-c", SCRIPT, "sh", mode])
-                .env_clear().env("PATH", std::env::var("PATH").unwrap_or_default())
-                .env("HOME", &dir.path).env("ROOT", &dir.path).env("MODE", mode)
-                .env("PARITY_DIR", Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity"))
-                .env("PARITY_WORK", dir.path.join("work")).output().unwrap();
+            let out = Command::new("sh")
+                .args(["-c", SCRIPT, "sh", mode])
+                .env_clear()
+                .env("PATH", std::env::var("PATH").unwrap_or_default())
+                .env("HOME", &dir.path)
+                .env("ROOT", &dir.path)
+                .env("MODE", mode)
+                .env(
+                    "PARITY_DIR",
+                    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity"),
+                )
+                .env("PARITY_WORK", dir.path.join("work"))
+                .output()
+                .unwrap();
             let diag = String::from_utf8_lossy(&out.stderr);
             assert_eq!(out.status.code(), Some(code), "{mode}: {diag}");
-            assert_eq!(String::from_utf8_lossy(&out.stdout), stdout, "{mode}: {diag}");
+            assert_eq!(
+                String::from_utf8_lossy(&out.stdout),
+                stdout,
+                "{mode}: {diag}"
+            );
             assert_eq!(dir.read("facts"), facts, "{mode}");
-            let git = |args: &[&str]| Command::new("git").arg("-C").arg(dir.path.join("clone"))
-                .args(args).env_clear().env("PATH", std::env::var("PATH").unwrap_or_default())
-                .env("HOME", &dir.path).output().unwrap();
+            let git = |args: &[&str]| {
+                Command::new("git")
+                    .arg("-C")
+                    .arg(dir.path.join("clone"))
+                    .args(args)
+                    .env_clear()
+                    .env("PATH", std::env::var("PATH").unwrap_or_default())
+                    .env("HOME", &dir.path)
+                    .output()
+                    .unwrap()
+            };
             let branches = git(&["branch", "--list"]);
             assert!(branches.status.success(), "{mode}");
-            assert_eq!(String::from_utf8_lossy(&branches.stdout), dir.read("branches-before"), "{mode}");
+            assert_eq!(
+                String::from_utf8_lossy(&branches.stdout),
+                dir.read("branches-before"),
+                "{mode}"
+            );
             let worktrees = git(&["worktree", "list", "--porcelain"]);
             assert!(worktrees.status.success(), "{mode}");
-            assert_eq!(String::from_utf8_lossy(&worktrees.stdout), dir.read("worktrees-before"), "{mode}");
+            assert_eq!(
+                String::from_utf8_lossy(&worktrees.stdout),
+                dir.read("worktrees-before"),
+                "{mode}"
+            );
             let config = git(&["config", "--get", "branch.lineage-fresh.ccvcslibParent"]);
             assert_eq!(config.status.code(), Some(1), "{mode}");
             assert!(!dir.path.join("run/levels/3-fresh").exists(), "{mode}");
-        }).is_err() { failed.push(mode); }
+        })
+        .is_err()
+        {
+            failed.push(mode);
+        }
     }
     assert!(failed.is_empty(), "failed rows: {failed:?}");
 }

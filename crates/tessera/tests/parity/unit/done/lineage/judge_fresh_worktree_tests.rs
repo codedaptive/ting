@@ -17,10 +17,11 @@ const PASSING: [(&str, u8, &str); 7] = [
     ("answers", 11, ANSWERS),
     ("own-commit", 53, STATE),
 ];
-const FACTS: [(&str, &str); 11] = [
+const FACTS: [(&str, &str); 12] = [
     ("shape_levels", "3"),
     ("fresh_worktree", "cut"),
     ("fresh_root", "/w/run/levels/3-fresh"),
+    ("fresh_common_dir", "/w/run/clone/.git"),
     ("fresh_parent", "lineage-request"),
     ("fresh_commit", "c0ffee"),
     ("fresh_first_call_exit", "75"),
@@ -38,6 +39,7 @@ const ROOT_GRAPH: &str = "2026-12-24T10:00:03Z job start build-root-graph /w/run
 const PREPARE: &str = "2026-12-24T10:00:04Z job start prepare-graph /w/run/clone/.git";
 const PREPARE_AGAIN: &str = "2026-12-24T10:00:05Z job start prepare-graph /w/run/clone/.git";
 const PREPARE_FOLDER: &str = "2026-12-24T10:00:05Z job start prepare-graph /w/run/levels/3-fresh";
+const PREPARE_OTHER: &str = "2026-12-24T10:00:05Z job start prepare-graph /w/other/.git";
 const QUERIES: &str = "query callers-root callers-callee explore node callees impact files status";
 const EVERY_PART: &str = "first-call status ready open-job no-full-build answers own-commit";
 const OWN: &str = concat!(
@@ -75,7 +77,10 @@ fn zut_judge_fresh_worktree() {
         (
             "first call answered at once",
             "fresh_first_call_exit fresh_first_call_note",
-            vec![("fresh_first_call_exit", "0"), ("fresh_first_call_note", "none")],
+            vec![
+                ("fresh_first_call_exit", "0"),
+                ("fresh_first_call_note", "none"),
+            ],
             ("", OWN),
             "",
             vec![(
@@ -102,7 +107,11 @@ fn zut_judge_fresh_worktree() {
             vec![("fresh_status", "taken exit 1")],
             ("", OWN),
             "",
-            vec![("status", Fail("status taken exit 1, want taken exit 75".into()), CALL)],
+            vec![(
+                "status",
+                Fail("status taken exit 1, want taken exit 75".into()),
+                CALL,
+            )],
         ),
         (
             "status not taken",
@@ -128,17 +137,28 @@ fn zut_judge_fresh_worktree() {
             "",
             vec![(
                 "ready",
-                Fail("ready exit 0 after soon seconds, want exit 0 after a whole number of seconds".into()),
+                Fail(
+                    "ready exit 0 after soon seconds, want exit 0 after a whole number of seconds"
+                        .into(),
+                ),
                 CALL,
             )],
         ),
         (
             "the folder's first job is a sync",
             "fresh_job",
-            vec![("fresh_job", PARENT_SYNC), ("fresh_job", SYNC), ("fresh_job", OPEN)],
+            vec![
+                ("fresh_job", PARENT_SYNC),
+                ("fresh_job", SYNC),
+                ("fresh_job", OPEN),
+            ],
             ("", OWN),
             "",
-            vec![("open-job", Fail(format!("the folder's first job is not open: {SYNC}")), JOB)],
+            vec![(
+                "open-job",
+                Fail(format!("the folder's first job is not open: {SYNC}")),
+                JOB,
+            )],
         ),
         (
             "no job for the folder",
@@ -146,15 +166,27 @@ fn zut_judge_fresh_worktree() {
             vec![("fresh_job", PARENT_SYNC)],
             ("", OWN),
             "",
-            vec![("open-job", Fail("no job start line for /w/run/levels/3-fresh".into()), JOB)],
+            vec![(
+                "open-job",
+                Fail("no job start line for /w/run/levels/3-fresh".into()),
+                JOB,
+            )],
         ),
         (
             "full builds after the open",
             "",
-            vec![("fresh_job", COLD), ("fresh_job", ROOT_GRAPH), ("fresh_job", PREPARE)],
+            vec![
+                ("fresh_job", COLD),
+                ("fresh_job", ROOT_GRAPH),
+                ("fresh_job", PREPARE),
+            ],
             ("", OWN),
             "",
-            vec![("no-full-build", Fail(format!("full build jobs: {COLD}, {ROOT_GRAPH}")), JOB)],
+            vec![(
+                "no-full-build",
+                Fail(format!("full build jobs: {COLD}, {ROOT_GRAPH}")),
+                JOB,
+            )],
         ),
         (
             "the parent's graph prepared once",
@@ -170,7 +202,11 @@ fn zut_judge_fresh_worktree() {
             vec![("fresh_job", PREPARE), ("fresh_job", PREPARE_AGAIN)],
             ("", OWN),
             "",
-            vec![("no-full-build", Fail(format!("full build jobs: {PREPARE_AGAIN}")), JOB)],
+            vec![(
+                "no-full-build",
+                Fail(format!("full build jobs: {PREPARE_AGAIN}")),
+                JOB,
+            )],
         ),
         (
             "a graph prepared at the folder",
@@ -178,7 +214,35 @@ fn zut_judge_fresh_worktree() {
             vec![("fresh_job", PREPARE_FOLDER)],
             ("", OWN),
             "",
-            vec![("no-full-build", Fail(format!("full build jobs: {PREPARE_FOLDER}")), JOB)],
+            vec![(
+                "no-full-build",
+                Fail(format!("full build jobs: {PREPARE_FOLDER}")),
+                JOB,
+            )],
+        ),
+        (
+            "a graph prepared at another repository",
+            "",
+            vec![("fresh_job", PREPARE_OTHER)],
+            ("", OWN),
+            "",
+            vec![(
+                "no-full-build",
+                Fail(format!("full build jobs: {PREPARE_OTHER}")),
+                JOB,
+            )],
+        ),
+        (
+            "no common dir fact",
+            "fresh_common_dir",
+            vec![],
+            ("", OWN),
+            "",
+            vec![(
+                "no-full-build",
+                Fail("missing fresh_common_dir".into()),
+                JOB,
+            )],
         ),
         (
             "two answers missing",
@@ -186,7 +250,11 @@ fn zut_judge_fresh_worktree() {
             vec![],
             ("node files", OWN),
             "",
-            vec![("answers", Fail("no answer: r/level-4/head-fresh/node, r/level-4/head-fresh/files".into()), ANSWERS)],
+            vec![(
+                "answers",
+                Fail("no answer: r/level-4/head-fresh/node, r/level-4/head-fresh/files".into()),
+                ANSWERS,
+            )],
         ),
         (
             "the parent's commit",
@@ -194,7 +262,11 @@ fn zut_judge_fresh_worktree() {
             vec![],
             ("", PARENTS),
             "",
-            vec![("own-commit", Fail("query: folder /w/run/levels/3-fresh revision beef".into()), STATE)],
+            vec![(
+                "own-commit",
+                Fail("query: folder /w/run/levels/3-fresh revision beef".into()),
+                STATE,
+            )],
         ),
         (
             "another folder's layer",
@@ -202,7 +274,11 @@ fn zut_judge_fresh_worktree() {
             vec![],
             ("", OTHER_FOLDER),
             "",
-            vec![("own-commit", Fail("query: folder /w/run/levels/2-request revision c0ffee".into()), STATE)],
+            vec![(
+                "own-commit",
+                Fail("query: folder /w/run/levels/2-request revision c0ffee".into()),
+                STATE,
+            )],
         ),
         (
             "no answer names its state",
@@ -210,7 +286,11 @@ fn zut_judge_fresh_worktree() {
             vec![],
             ("", TEXT),
             "",
-            vec![("own-commit", Fail("no answer names its state".into()), STATE)],
+            vec![(
+                "own-commit",
+                Fail("no answer names its state".into()),
+                STATE,
+            )],
         ),
         (
             "a broke run leaves out what it did not record",
@@ -223,12 +303,22 @@ fn zut_judge_fresh_worktree() {
         (
             "not run",
             "fresh_worktree",
-            vec![("fresh_worktree", "not run: level 9 is past the depth ceiling of 8")],
+            vec![(
+                "fresh_worktree",
+                "not run: level 9 is past the depth ceiling of 8",
+            )],
             ("", OWN),
             EVERY_PART,
             vec![],
         ),
-        ("no fresh worktree fact", "fresh_worktree", vec![], ("", OWN), EVERY_PART, vec![]),
+        (
+            "no fresh worktree fact",
+            "fresh_worktree",
+            vec![],
+            ("", OWN),
+            EVERY_PART,
+            vec![],
+        ),
     ] {
         let run = LineageRun {
             name: "r".into(),
@@ -243,7 +333,11 @@ fn zut_judge_fresh_worktree() {
                 .filter(|query| !listed(unanswered, query))
                 .map(|query| {
                     let ting = if query == "query" { query_answer } else { TEXT };
-                    (format!("r/level-4/head-fresh/{query}"), ting.into(), TEXT.into())
+                    (
+                        format!("r/level-4/head-fresh/{query}"),
+                        ting.into(),
+                        TEXT.into(),
+                    )
                 })
                 .collect(),
             guidance: vec![],
@@ -257,7 +351,9 @@ fn zut_judge_fresh_worktree() {
                 let (outcome, owner) = changed
                     .iter()
                     .find(|(name, _, _)| *name == part)
-                    .map_or((Pass, owner), |(_, outcome, owner)| (outcome.clone(), *owner));
+                    .map_or((Pass, owner), |(_, outcome, owner)| {
+                        (outcome.clone(), *owner)
+                    });
                 RuleVerdict {
                     rule,
                     answer: format!("r/fresh-worktree/{part}"),
@@ -267,7 +363,9 @@ fn zut_judge_fresh_worktree() {
                 }
             })
             .collect();
-        if std::panic::catch_unwind(|| assert_eq!(judge_fresh_worktree(&run), want, "{case}")).is_err() {
+        if std::panic::catch_unwind(|| assert_eq!(judge_fresh_worktree(&run), want, "{case}"))
+            .is_err()
+        {
             failed.push(case);
         }
     }

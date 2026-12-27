@@ -39,6 +39,8 @@ fresh_compare() {
   fresh_commit=$(git -C "$fresh_root" rev-parse HEAD) || broke 'read fresh HEAD'
   fact "$facts" fresh_worktree cut
   fact "$facts" fresh_root "$fresh_root"
+  fresh_common=$(given_common_dir "$fresh_root") || broke 'find the git common dir'
+  fact "$facts" fresh_common_dir "$fresh_common"
   fact "$facts" fresh_parent "$fresh_parent"
   fact "$facts" fresh_commit "$fresh_commit"
   fresh_wait
@@ -46,9 +48,7 @@ fresh_compare() {
 }
 
 fresh_wait() {
-  fresh_log="$PARITY_STATE/builder.log"
-  fresh_offset=0
-  [ ! -f "$fresh_log" ] || fresh_offset=$(wc -l <"$fresh_log") || broke 'read builder.log'
+  fresh_mark=$(log_mark) || broke 'read builder.log'
   fresh_first=yes; fresh_status_seen=no
   fresh_bound=${PARITY_LINEAGE_READY_S:-900}
   since=$(date +%s)
@@ -105,11 +105,7 @@ fresh_first_call() {
 }
 
 fresh_jobs() {
-  if [ -f "$fresh_log" ]; then
-    tail -n "+$((fresh_offset + 1))" "$fresh_log" >"$fresh_out/builder.log"
-  else
-    : >"$fresh_out/builder.log"
-  fi || broke 'copy builder.log'
+  log_since "$fresh_mark" >"$fresh_out/builder.log" || broke 'copy builder.log'
   while IFS= read -r fresh_line; do
     case "$fresh_line" in
       *' job start '*) fact "$facts" fresh_job "$fresh_line" ;;

@@ -43,13 +43,9 @@ ready_record() {
   else untaken='not taken: no building answer before ready'; fi
   [ -n "$status_seen" ] || fact "$facts" "status_building_$1" "$untaken" || broke "write status_building_$1"
   job_lines="$out/first-call/level-$1-builder.txt"
-  if [ -f "$PARITY_STATE/builder.log" ]; then
-    deep_real=$(cd "$deep" && pwd -P) &&
-      awk -v root="$deep" -v real="$deep_real" '$2 == "job" && $3 == "start" && ($5 == root || $5 == real)' \
-        "$PARITY_STATE/builder.log" >"$job_lines"
-  else
-    : >"$job_lines"
-  fi || broke "write $job_lines"
+  deep_real=$(cd "$deep" && pwd -P) &&
+    builder_log | awk -v root="$deep" -v real="$deep_real" \
+      '$2 == "job" && $3 == "start" && ($5 == root || $5 == real)' >"$job_lines" || broke "write $job_lines"
   fact "$facts" "builder_line_$1" "$(head -n 1 "$job_lines")" || broke "write builder_line_$1"
 }
 

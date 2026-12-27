@@ -11,13 +11,14 @@ const NO_GRAPH: &str = "{\"indexState\":[{\"folder\":\"/r/levels/3-request\",\"g
 const UNSEEN: &str = "{\"results\":[]}\n--- exit 0 ---\n";
 const SEEN: &str = "{\"results\":[{\"node\":{\"name\":\"parityLineageParentMoved\"}}]}\n--- exit 0 ---\n";
 const NO_RESULTS: &str = "{\"error\":\"not ready\"}\n--- exit 0 ---\n";
-const PREPARE: &str = "2026-12-24T10:00:00.000Z job start prepare-graph /s/graphs/x\n";
-const PREPARE_AGAIN: &str = "2026-12-24T10:00:01.000Z job start prepare-graph /s/graphs/y\n";
+const PREPARE: &str = "2026-12-24T10:00:00.000Z job start prepare-graph /r/.git\n2026-12-24T10:00:01.000Z job end prepare-graph /r/.git ok\n";
+const PREPARE_AGAIN: &str = "2026-12-24T10:00:02.000Z job start prepare-graph /r/.git\n";
 const CHILD_SYNC: &str = "2026-12-24T10:00:01.000Z job start sync /r/levels/3-request";
 const PARENT_SYNC: &str = "2026-12-24T10:00:01.000Z job start sync /r/levels/2-sub-zone";
 const OTHER_FOLDER: &str = "2026-12-24T10:00:01.000Z job start cold-build /r/levels/1-zone";
 const PINS_OWNER: &str = "tools crates/tool-support/src/completeness/index_state_json.rs:18";
-const MOVE_OWNER: &str = "sync crates/builder/src/builder/run_job.rs";
+const MOVE_OWNER: &str = "sync crates/builder/src/builder/queue_branch_moves.rs:24";
+const END_OWNER: &str = "sync crates/builder/src/builder/prepare_graph_job.rs";
 const SEEN_OWNER: &str = "sync crates/index/src/overlay/layer_base_moved.rs";
 const RECORDED: &str = "recorded: level k-1's own folder synced after its own HEAD moved (SPEC rule 79)";
 
@@ -33,6 +34,7 @@ fn moved(shape: &'static str) -> Vec<(&'static str, &'static str)> {
         ("parent_moves_commit", "abc123"),
         ("parent_moves_symbol", "parityLineageParentMoved"),
         ("parent_moves_parent", "/r/levels/2-sub-zone"),
+        ("parent_moves_root", "/r/.git"),
     ]
 }
 
@@ -42,12 +44,23 @@ fn files(before: &str, after: &str, answer: &str, log: &str) -> Vec<(String, Str
         .into()
 }
 
-fn rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome) -> Vec<Row> {
+fn base_rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome) -> Vec<Row> {
     vec![
         ("r/parent-moves/pins", pins, PINS_OWNER),
         ("r/parent-moves/not-seen", seen, SEEN_OWNER),
         ("r/parent-moves/builder-log", log, MOVE_OWNER),
     ]
+}
+
+fn job_rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome, taken: RuleOutcome, ended: RuleOutcome) -> Vec<Row> {
+    let mut rows = base_rows(pins, seen, log);
+    rows.push(("r/parent-moves/taken", taken, MOVE_OWNER));
+    rows.push(("r/parent-moves/ended-ok", ended, END_OWNER));
+    rows
+}
+
+fn rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome) -> Vec<Row> {
+    job_rows(pins, seen, log, Pass, Pass)
 }
 
 #[test]
@@ -71,6 +84,18 @@ fn judge_parent_moves_rows() {
             vec![("r/parent-moves", Fail("no parent-moves record".into()), MOVE_OWNER)],
         ),
         ("all pass", recorded("4"), clean, rows(Pass, Pass, Pass)),
+        (
+            "graph job ends failed",
+            recorded("4"),
+            files(PINS, PINS, UNSEEN, "2026-12-24T10:00:00.000Z job start prepare-graph /r/.git\n2026-12-24T10:00:01.000Z job end prepare-graph /r/.git failed: boom\n"),
+            job_rows(Pass, Pass, Pass, Pass, Fail("prepare-graph job end on /r/.git: failed: boom".into())),
+        ),
+        (
+            "missing builder log",
+            recorded("4"),
+            files(PINS, PINS, UNSEEN, PREPARE).into_iter().filter(|(name, _)| name != "builder.log").collect(),
+            base_rows(Pass, Pass, Fail("no parent-moves/builder.log copy".into())),
+        ),
         (
             "pins moved",
             recorded("8"),
@@ -120,13 +145,13 @@ fn judge_parent_moves_rows() {
             "no prepare-graph job",
             recorded("4"),
             files(PINS, PINS, UNSEEN, ""),
-            rows(Pass, Pass, Fail("0 prepare-graph jobs after the parent commit, want 1".into())),
+            job_rows(Pass, Pass, Pass, Fail("no prepare-graph job start on /r/.git after the parent commit".into()), Fail("no prepare-graph job start on /r/.git to end".into())),
         ),
         (
             "two prepare-graph jobs",
             recorded("4"),
             files(PINS, PINS, UNSEEN, &format!("{PREPARE}{PREPARE_AGAIN}")),
-            rows(Pass, Pass, Fail("2 prepare-graph jobs after the parent commit, want 1".into())),
+            job_rows(Pass, Pass, Pass, Fail("2 prepare-graph job starts on /r/.git after the parent commit, want 1".into()), Pass),
         ),
         (
             "a job in another folder",
@@ -145,13 +170,7 @@ fn judge_parent_moves_rows() {
             "the graph job did not end in the bound",
             [recorded("4"), vec![("parent_moves_wait", "no prepare-graph job end after 120 seconds")]].concat(),
             files(PINS, PINS, UNSEEN, PREPARE),
-            rows(
-                Pass,
-                Pass,
-                Fail(
-                    "no prepare-graph job end within the bound: no prepare-graph job end after 120 seconds".into(),
-                ),
-            ),
+            job_rows(Pass, Pass, Pass, Pass, Fail("not within the bound: no prepare-graph job end after 120 seconds".into())),
         ),
         (
             "level k-1 syncs its own folder",
@@ -163,25 +182,25 @@ fn judge_parent_moves_rows() {
             "no recorded branch moved, no job",
             [moved("4"), vec![("parent_moves_recorded", "no")]].concat(),
             files(PINS, PINS, UNSEEN, ""),
-            rows(Pass, Pass, Pass),
+            base_rows(Pass, Pass, Pass),
         ),
         (
             "no recorded branch moved, the wait does not apply",
             [moved("4"), vec![("parent_moves_recorded", "no"), ("parent_moves_wait", "no job end")]].concat(),
             files(PINS, PINS, UNSEEN, ""),
-            rows(Pass, Pass, Pass),
+            base_rows(Pass, Pass, Pass),
         ),
         (
             "no recorded branch moved, one prepare-graph job",
             [moved("4"), vec![("parent_moves_recorded", "no")]].concat(),
             files(PINS, PINS, UNSEEN, PREPARE),
-            rows(Pass, Pass, Fail("1 prepare-graph jobs after the parent commit, want 0".into())),
+            base_rows(Pass, Pass, Fail("1 prepare-graph jobs after the parent commit, want 0".into())),
         ),
         (
             "not said whether a recorded branch moved",
             moved("4"),
             files(PINS, PINS, UNSEEN, PREPARE),
-            rows(Pass, Pass, Fail("missing parent_moves_recorded".into())),
+            base_rows(Pass, Pass, Fail("missing parent_moves_recorded".into())),
         ),
     ] {
         let run = LineageRun {

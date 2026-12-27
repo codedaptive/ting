@@ -23,6 +23,7 @@ mod lineage_run_fact_tests;
 mod listing_change_tests;
 mod lists_stale_tests;
 mod mode_verdict_tests;
+mod moved_graph_job_tests;
 mod ninth_job_lines_tests;
 mod render_lineage_report_tests;
 mod rule_81_form_tests;

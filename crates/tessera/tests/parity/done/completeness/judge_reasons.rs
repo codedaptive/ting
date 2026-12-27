@@ -33,7 +33,7 @@ pub fn judge_reasons(answer: &DoneAnswer) -> Option<RuleVerdict> {
         (Some((Some(kind), words)), _) => (RuleOutcome::Fail(format!("reason {kind}: `{words}` is not its kind's words")), KIND_OWNER, line),
         (Some((None, words)), _) => (RuleOutcome::Fail(format!("`{words}` is no rule 46 reason with what it applies to")), WORDS_OWNER, line),
         (None, Some(at)) if !given_cut => {
-            let owner = cut_owner(answer, at.as_ref().map(|(_, shown)| shown.as_str()));
+            let owner = cut_owner(answer, json.is_some(), at.as_ref().map(|(_, shown)| shown.as_str()));
             (RuleOutcome::Fail("cut short, but no cut-short reason".into()), owner, at.map(|(at, _)| at))
         }
         (None, _) => (RuleOutcome::Pass, WORDS_OWNER, line),
@@ -72,13 +72,14 @@ fn cut_line(answer: &DoneAnswer) -> Option<(usize, String)> {
     })
 }
 
-fn cut_owner(answer: &DoneAnswer, shown: Option<&str>) -> &'static str {
+fn cut_owner(answer: &DoneAnswer, json: bool, shown: Option<&str>) -> &'static str {
     let list = shown.is_some_and(|line| line.starts_with("- "));
     let most = shown.is_some_and(|line| line.contains("for the most"));
-    match (answer.tool.as_str(), answer.cli, shown.is_some()) {
+    match (answer.tool.as_str(), answer.cli, json) {
         ("impact", _, _) => "tools crates/tool-nav/src/handlers/impact/impact_completeness.rs:24",
-        (_, true, true) => "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs:144",
-        ("callers", true, false) => "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98",
+        ("callers" | "callees", true, true) => "server crates/cli-nav/src/nav_commands/graph/graph_json.rs:94",
+        (_, true, false) if shown.is_some() => "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs:144",
+        ("callers", false, true) => "tools crates/tool-nav/src/handlers/callers/callers_json.rs:86",
         ("callers" | "callees", false, _) if list => "tools crates/tool-support/src/handlers/symbols/neighbour_sections.rs:67",
         ("callers", false, _) if most => "tools crates/tool-support/src/handlers/symbols/neighbour_cut_line.rs:9",
         ("callers", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_cut_line.rs:6",

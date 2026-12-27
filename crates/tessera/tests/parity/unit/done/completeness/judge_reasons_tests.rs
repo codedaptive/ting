@@ -9,6 +9,8 @@ const CALLEES_MCP: &str = "call\tcallees/q.mcp-text\tcallees\t{}";
 const CALLERS_CLI: &str = "cli\tcallers/q.cli-text\tcallers\tq";
 const CALLEES_CLI: &str = "cli\tcallees/q.cli-text\tcallees\tq";
 const CLI_JSON: &str = "cli\tcallers/q.cli-json\tcallers\tq\t-j";
+const CALLEES_CLI_JSON: &str = "cli\tcallees/q.cli-json\tcallees\tq\t-j";
+const MCP_JSON: &str = "call\tcallers/q.mcp-json\tcallers\t{}";
 const WORDS: &str = "tools crates/tool-support/src/completeness/reason_details.rs:7";
 const KIND: &str = "tools crates/tool-support/src/completeness/completeness_json.rs:10";
 const CALLERS_MCP_CUT: &str = "tools crates/tool-support/src/handlers/symbols/neighbour_cut_line.rs:6";
@@ -25,6 +27,7 @@ fn json(complete: bool, reasons: &str, truncated: bool) -> String {
 fn zut_judge_reasons() {
     let unresolved = r#"{"kind": "unresolved", "detail": "3 unresolved references named parse"}"#;
     let cut = r#"{"kind": "cut-short", "detail": "cut short by the limit of 5"}"#;
+    let mut failed = Vec::new();
     for (case, row, text, expected) in [
         ("text: rule 45's example and a limit", MCP_TEXT, "a\n\nMay be missing edges: 3 unresolved references named parse; cut short by depth 2\n--- exit 0 ---\n".to_string(), Some((None, Some(3), WORDS))),
         ("text: complete", MCP_TEXT, "a\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(3), WORDS))),
@@ -55,16 +58,23 @@ fn zut_judge_reasons() {
         ("JSON: kinds match their words", CLI_JSON, json(false, &format!("{unresolved}, {cut}"), true), Some((None, None, WORDS))),
         ("JSON: a kind outside the list", CLI_JSON, json(false, r#"{"kind": "missing", "detail": "3 unresolved references named parse"}"#, false), Some((Some("reason missing: `3 unresolved references named parse` is not its kind's words"), None, KIND))),
         ("JSON: a kind with another kind's words", CLI_JSON, json(false, r#"{"kind": "stale", "detail": "3 unresolved references named parse"}"#, false), Some((Some("reason stale: `3 unresolved references named parse` is not its kind's words"), None, KIND))),
-        ("JSON: truncated with no cut-short", CLI_JSON, json(true, "", true), Some((Some("cut short, but no cut-short reason"), None, "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98"))),
+        ("JSON: truncated with no cut-short", CLI_JSON, json(true, "", true), Some((Some("cut short, but no cut-short reason"), None, "server crates/cli-nav/src/nav_commands/graph/graph_json.rs:94"))),
+        ("JSON: CLI callees truncated with no cut-short", CALLEES_CLI_JSON, json(true, "", true), Some((Some("cut short, but no cut-short reason"), None, "server crates/cli-nav/src/nav_commands/graph/graph_json.rs:94"))),
+        ("JSON: MCP callers truncated with no cut-short", MCP_JSON, json(true, "", true), Some((Some("cut short, but no cut-short reason"), None, "tools crates/tool-nav/src/handlers/callers/callers_json.rs:86"))),
         ("JSON: not truncated, complete", CLI_JSON, json(true, "", false), Some((None, None, WORDS))),
     ] {
-        let answer = read_done_answer(row, &text).unwrap();
-        let id = row.split('\t').nth(1).unwrap();
-        let got = judge_reasons(&answer).map(|v| {
-            assert_eq!((v.rule, v.answer.as_str()), (46, id), "{case}");
-            (v.outcome, v.line, v.owner)
-        });
-        let expected = expected.map(|(failure, line, owner)| (failure.map_or(RuleOutcome::Pass, |why| RuleOutcome::Fail(why.into())), line, owner.to_string()));
-        assert_eq!(got, expected, "{case}");
+        if std::panic::catch_unwind(|| {
+            let answer = read_done_answer(row, &text).unwrap();
+            let id = row.split('\t').nth(1).unwrap();
+            let got = judge_reasons(&answer).map(|v| {
+                assert_eq!((v.rule, v.answer.as_str()), (46, id), "{case}");
+                (v.outcome, v.line, v.owner)
+            });
+            let expected = expected.map(|(failure, line, owner)| (failure.map_or(RuleOutcome::Pass, |why| RuleOutcome::Fail(why.into())), line, owner.to_string()));
+            assert_eq!(got, expected, "{case}");
+        }).is_err() {
+            failed.push(case);
+        }
     }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }

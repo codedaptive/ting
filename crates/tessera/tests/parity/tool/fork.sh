@@ -59,9 +59,11 @@ case "$verb" in
     # The neutral name is the fork's MCP tool codegraph_<name>, as fork_mcp_query.mjs names it.
     fork_env node "$here/mcp-call.mjs" "$1" "codegraph_$2" "$3" node "$bin" ;;
   jobs)
-    # builder.log job lines without their timestamp: "<start|end> <kind> <root>[ ok|failed[: msg]]".
-    log="$PARITY_STATE/builder.log"
-    [ -f "$log" ] && sed -nE 's/^[^ ]+ job (start|end) /\1 /p' "$log" ;;
+    for log in "$PARITY_STATE/builder.log.1" "$PARITY_STATE/builder.log"; do
+      if [ -f "$log" ]; then
+        sed -nE 's/^[^ ]+ job (start|end) /\1 /p' "$log" || exit 1
+      fi
+    done ;;
   open-dbs)
     # The index databases the machine server (no argument, or `server`) or the builder holds open, sorted.
     case "${1:-server}" in

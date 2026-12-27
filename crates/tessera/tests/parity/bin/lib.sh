@@ -46,11 +46,42 @@ wait_until() {
   done
 }
 
-# job_line <edge> <kind> <root> [after-line]: the 1-based line number in `tool jobs` of the first such job after
-# line [after-line] (default 0); fails when there is none yet.
+builder_log() {
+  for _log in "$PARITY_STATE/builder.log.1" "$PARITY_STATE/builder.log"; do
+    [ ! -f "$_log" ] || cat "$_log" || return 1
+  done
+}
+
+log_mark() {
+  _log="$PARITY_STATE/builder.log"
+  _count=0; _first=
+  [ ! -f "$_log" ] || _count=$(awk 'END { print NR }' "$_log") || return 1
+  [ ! -f "$_log.1" ] || _first=$(head -n 1 "$_log.1") || return 1
+  printf '%s %s\n' "$_count" "$_first"
+}
+
+log_since() {
+  _log="$PARITY_STATE/builder.log"
+  _count=${1%% *}; _first=${1#* }
+  if [ -f "$_log.1" ] && [ "$(head -n 1 "$_log.1")" != "$_first" ]; then
+    tail -n "+$((_count + 1))" "$_log.1" || return 1
+    _count=0
+  fi
+  [ ! -f "$_log" ] || tail -n "+$((_count + 1))" "$_log"
+}
+
+job_pick() {
+  awk -v e="$1" -v k="$2" -v r="$3" -v a="$4" '
+    NR > a && $1 == e && $2 == k && $3 == r && (e != "end" || $4 == "ok") { print NR; found = 1; exit }
+    END { exit !found }'
+}
+
 job_line() {
-  tool jobs | awk -v e="$1" -v k="$2" -v r="$3" -v a="${4:-0}" \
-    'NR > a && $1 == e && $2 == k && $3 == r { print NR; found = 1; exit } END { exit !found }'
+  tool jobs | job_pick "$1" "$2" "$3" "${4:-0}"
+}
+
+job_since() {
+  log_since "$4" | sed -nE 's/^[^ ]+ job (start|end) /\1 /p' | job_pick "$1" "$2" "$3" 0
 }
 
 # yes_no <command...>: "yes" when the command succeeds, else "no".

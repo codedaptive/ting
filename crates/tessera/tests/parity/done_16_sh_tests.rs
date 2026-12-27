@@ -228,21 +228,36 @@ while [ -n "$branch" ]; do
   [ -n "$branch" ] || break
   count=$((count + 1))
   index_state="$index_state,{\"folder\":\"$branch\",\"graph\":\"g-$branch\"}"
-  mkdir -p "$CCTING_STATE_DIR/tips"
-  tip=$(git rev-parse "$branch")
   tip_file="$CCTING_STATE_DIR/tips/$branch"
+  [ ! -s "$tip_file" ] || continue
   mkdir -p "$(dirname "$tip_file")"
-  previous_tip=
-  [ ! -s "$tip_file" ] || previous_tip=$(cat "$tip_file")
-  printf '%s\n' "$tip" >"$tip_file"
-  if [ -n "$previous_tip" ] && [ "$previous_tip" != "$tip" ]; then
-    parent_path=$(git worktree list --porcelain | awk -v ref="refs/heads/$branch" '
-      /^worktree / { path=substr($0, 10) }
-      $0 == "branch " ref { print path; exit }')
-    common_dir=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
-    printf '2026-01-01T00:00:00Z job start prepare-graph %s\n' "$common_dir" >>"$CCTING_STATE_DIR/builder.log"
-    printf '2026-01-01T00:00:00Z job end prepare-graph %s ok\n' "$common_dir" >>"$CCTING_STATE_DIR/builder.log"
-    printf '2026-01-01T00:00:00Z job start sync %s\n' "$parent_path" >>"$CCTING_STATE_DIR/builder.log"
+  git rev-parse "$branch" >"$tip_file"
+  hooks="$CCTING_STATE_DIR/hooks"
+  if [ ! -x "$hooks/post-commit" ]; then
+    mkdir -p "$hooks"
+    {
+      printf '#!/bin/sh\nset -- %s\n' "$(git rev-parse --sq-quote "$CCTING_STATE_DIR")"
+      cat <<'HOOK'
+state=$1
+branch=$(git symbolic-ref --quiet --short HEAD) || exit 0
+tip_file="$state/tips/$branch"
+[ -s "$tip_file" ] || exit 0
+tip=$(git rev-parse HEAD)
+[ "$(cat "$tip_file")" != "$tip" ] || exit 0
+printf '%s\n' "$tip" >"$tip_file"
+parent_path=$(git worktree list --porcelain | awk -v ref="refs/heads/$branch" '
+  /^worktree / { path=substr($0, 10) }
+  $0 == "branch " ref { print path; exit }')
+common_dir=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
+{
+  printf '2026-01-01T00:00:00Z job start prepare-graph %s\n' "$common_dir"
+  printf '2026-01-01T00:00:00Z job end prepare-graph %s ok\n' "$common_dir"
+  printf '2026-01-01T00:00:00Z job start sync %s\n' "$parent_path"
+} >>"$state/builder.log"
+HOOK
+    } >"$hooks/post-commit"
+    chmod +x "$hooks/post-commit"
+    git config --local core.hooksPath "$hooks"
   fi
 done
 [ "$count" -gt 1 ] || index_state="[{\"folder\":\"$PWD\",\"revision\":$(git log -1 --format="\"%H\"" 2>/dev/null || echo null),\"writes\":1}"
@@ -822,6 +837,13 @@ fn done_16_sh_run_shape_cuts_a_fresh_worktree() {
         .filter_map(|line| line.split_once('\t'))
         .map(|(key, value)| (key.to_owned(), value.to_owned()))
         .collect();
+    let common_dir = shape._root.path.join("run16/clone/.git");
+    if facts.get("fresh_common_dir").map(Path::new) != Some(common_dir.as_path()) {
+        failures.push(format!(
+            "fresh_common_dir: expected {common_dir:?}, got {:?}",
+            facts.get("fresh_common_dir")
+        ));
+    }
     for (key, value) in [
         ("fresh_worktree", "cut"),
         ("fresh_parent", "lineage-request"),
@@ -1334,7 +1356,7 @@ fn done_16_sh_run_shape_runs_given_folders() {
                 }
             }
             let mut required = Vec::new();
-            for suffix in ["pins", "not-seen", "builder-log", "parent-sync"] {
+            for suffix in ["pins", "not-seen", "builder-log", "taken", "ended-ok", "parent-sync"] {
                 required.push(format!("moot-given-4/parent-moves/{suffix}"));
             }
             for case in ["committed", "committed-fresh"] {
@@ -1633,7 +1655,7 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     }
     let run = read_lineage_run(answer).unwrap();
     let rows = judge_parent_moves(&run);
-    for suffix in ["pins", "not-seen", "builder-log", "parent-sync"] {
+    for suffix in ["pins", "not-seen", "builder-log", "taken", "ended-ok", "parent-sync"] {
         let id = format!("moot-plain-9/parent-moves/{suffix}");
         assert!(
             rows.iter()
