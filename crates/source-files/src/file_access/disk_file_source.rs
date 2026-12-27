@@ -8,6 +8,7 @@ use super::file_type_kind::file_type_kind;
 use super::link_error::link_error;
 use super::path_error::path_error;
 use crate::limits::{open_source, read_bounded_with};
+use ::shared::sensitive_path::strip_win32_namespace_prefix;
 use ::shared::{DirEntry, DirListing, EntryKind, FileMetadata, FileRead, FileRequest, FileSourceError, LinkTarget, UnnamedEntry};
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -43,7 +44,7 @@ impl ::shared::FileSource for DiskFileSource {
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
-        fs::canonicalize(path).map_err(directory_error)
+        fs::canonicalize(path).map(|canonical| strip_win32_namespace_prefix(&canonical)).map_err(directory_error)
     }
 
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
@@ -91,7 +92,7 @@ fn unnamed_entry(mut path: PathBuf, kind: EntryKind, lossy_name: String) -> Unna
     let target = (kind == EntryKind::Symlink).then(|| {
         let followed = fs::metadata(&path).and_then(|metadata| {
             if metadata.is_file() {
-                path = fs::canonicalize(&path)?;
+                path = strip_win32_namespace_prefix(&fs::canonicalize(&path)?);
             }
             Ok(file_type_kind(metadata.file_type()))
         });
