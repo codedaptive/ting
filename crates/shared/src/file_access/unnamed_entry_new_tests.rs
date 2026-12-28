@@ -18,6 +18,14 @@ fn new() {
         (Path::new("/repo/link.rs"), Symlink, "alias", Some(LinkTarget::Followed(File)), rs),
         #[cfg(unix)]
         (Path::new(OsStr::from_bytes(b"\xffsrc.rs")), File, "\u{fffd}src.rs", None, rs),
+        #[cfg(unix)]
+        (Path::new(OsStr::from_bytes(b"\xff")), File, "\u{fffd}", None, None),
+        #[cfg(unix)]
+        (Path::new(OsStr::from_bytes(b".\xff")), File, ".\u{fffd}", None, None),
+        #[cfg(unix)]
+        (Path::new(OsStr::from_bytes(b"\xff\xfepair.rs")), File, "\u{fffd}\u{fffd}pair.rs", None, rs),
+        #[cfg(unix)]
+        (Path::new(OsStr::from_bytes(b"\xfflink.rs")), Symlink, "\u{fffd}link.rs", None, rs),
     ] {
         let entry = UnnamedEntry::new(path, kind, name.into(), target);
         assert_eq!(entry.extension.as_deref(), extension, "{path:?}");
