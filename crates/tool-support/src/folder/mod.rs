@@ -11,8 +11,12 @@ mod partial_index_sign;
 mod paths_outside_prefixes;
 mod place_partial_index_sign;
 mod prefixes_hold;
+#[cfg(test)]
+pub(crate) mod sparse_head_test_support;
 mod sparse_hold;
 mod sparse_hold_of;
+mod sparse_top;
+mod sparse_top_of;
 mod unheld_path_counts;
 mod view_file_bytes;
 pub use is_outside_folder::is_outside_folder;
@@ -27,6 +31,8 @@ pub(crate) use place_partial_index_sign::place_partial_index_sign;
 pub(crate) use prefixes_hold::prefixes_hold;
 pub(crate) use sparse_hold::SparseHold;
 pub(crate) use sparse_hold_of::sparse_hold_of;
+pub(crate) use sparse_top::SparseTop;
+pub(crate) use sparse_top_of::sparse_top_of;
 pub use unheld_path_counts::unheld_path_counts;
 pub use view_file_bytes::view_file_bytes;
 #[cfg(test)]
@@ -45,5 +51,7 @@ mod place_partial_index_sign_tests;
 mod prefixes_hold_tests;
 #[cfg(test)]
 mod sparse_hold_of_tests;
+#[cfg(test)]
+mod sparse_top_of_tests;
 #[cfg(test)]
 mod view_file_bytes_tests;

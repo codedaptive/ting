@@ -1,0 +1,23 @@
+use std::path::Path;
+
+use ::ccvcslib::{Vcs, VcsError};
+use ::shared::git::canonical_path;
+
+use super::SparseTop;
+
+pub(crate) fn sparse_top_of(vcs: &(impl Vcs + ?Sized), root: &Path) -> SparseTop {
+    let top = match vcs.working_copy_root(root) {
+        Ok(top) => canonical_path(&top),
+        Err(VcsError::NotAWorkingCopy) => return SparseTop::Held,
+        Err(_) => return SparseTop::Unknown,
+    };
+    let canonical_root = canonical_path(root);
+    let Ok(below) = canonical_root.strip_prefix(&top) else {
+        return SparseTop::Held;
+    };
+    let prefix = below
+        .components()
+        .map(|part| format!("{}/", part.as_os_str().to_string_lossy()))
+        .collect();
+    SparseTop::Under { top, prefix }
+}
