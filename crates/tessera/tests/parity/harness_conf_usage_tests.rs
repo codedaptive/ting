@@ -197,3 +197,189 @@ fn ccting_ancestor_checks_normalise_run_and_given_folders() {
     }
     assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
+
+#[cfg(unix)]
+#[test]
+fn ccting_ancestor_checks_follow_symlinks_physically() {
+    let rows = [
+        ("symlinked cwd parent traversal", "real/work", "link/work", "link/work", "../run", false),
+        ("absolute run folder through a symlink", "real/sub", "alias", ".", "alias/run", true),
+    ];
+    let mut failed = Vec::new();
+    for (name, target, link, cwd, run_arg, absolute) in rows {
+        if std::panic::catch_unwind(|| {
+            let root = TestDir::new("harness-symlink-ccting");
+            let commit = build_sandbox(&root.path, &[]);
+            copy_lineage(&root.path);
+            copy_dir(
+                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/tool"),
+                &root.path.join("crates/tessera/tests/parity/tool"),
+            );
+            let test_root = fs::canonicalize(&root.path).unwrap();
+            let target = test_root.join(target);
+            let link = test_root.join(link);
+            let cwd = test_root.join(cwd);
+            let foreign = test_root.join("real/.ccting");
+            fs::create_dir_all(&target).unwrap();
+            fs::create_dir_all(link.parent().unwrap()).unwrap();
+            fs::create_dir_all(&foreign).unwrap();
+            std::os::unix::fs::symlink(&target, &link).unwrap();
+            let mut env = base_env(&root.path, &commit);
+            env.retain(|(key, _)| key != "TESSERA_BIN");
+            set_var(&mut env, "PWD", &cwd.display().to_string());
+            let answers = test_root.join("answers");
+            let run_arg = if absolute { test_root.join(run_arg).display().to_string() } else { run_arg.to_string() };
+            let out = run_sh_in(
+                &test_root.join("crates/tessera/tests/parity").join(RUN_SHAPE),
+                &["ting", "plain-4", &run_arg, &answers.display().to_string()],
+                &env,
+                &cwd,
+            );
+            assert_eq!(out.code, 2, "{name}: {}", out.stderr);
+            assert!(out.stderr.contains(&foreign.display().to_string()), "{name}: {}", out.stderr);
+            assert!(!answers.exists(), "{name}");
+            assert!(foreign.is_dir(), "{name}");
+        }).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[cfg(unix)]
+struct LockedFolder(std::path::PathBuf);
+
+#[cfg(unix)]
+impl Drop for LockedFolder {
+    fn drop(&mut self) {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o755));
+    }
+}
+
+#[cfg(unix)]
+struct BoundedChild(std::process::Child);
+
+#[cfg(unix)]
+impl Drop for BoundedChild {
+    fn drop(&mut self) {
+        if matches!(self.0.try_wait(), Ok(None)) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+}
+
+#[cfg(unix)]
+fn run_sh_bounded(
+    script: &std::path::Path,
+    args: &[&str],
+    env: &[(String, String)],
+    cwd: &std::path::Path,
+) -> crate::cleanup::ShRun {
+    use std::io::Read;
+    use std::process::Stdio;
+    use std::time::{Duration, Instant};
+
+    let mut child = BoundedChild(
+        crate::cleanup::clean_command("sh", env)
+            .arg(script)
+            .args(args)
+            .current_dir(cwd)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("sh runs"),
+    );
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let status = loop {
+        if let Some(status) = child.0.try_wait().expect("sh status is readable") {
+            break status;
+        }
+        assert!(Instant::now() < deadline, "script ran past the 20 second bound (hung)");
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    let mut stdout = String::new();
+    let mut stderr = String::new();
+    child.0.stdout.take().unwrap().read_to_string(&mut stdout).unwrap();
+    child.0.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
+    crate::cleanup::ShRun {
+        code: status.code().unwrap_or(-1),
+        stdout,
+        stderr,
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn an_unenterable_folder_on_a_path_is_a_usage_error_naming_it() {
+    use std::os::unix::fs::PermissionsExt;
+
+    if unsafe { libc::geteuid() } == 0 {
+        eprintln!("skipped as root: folder permissions cannot deny access");
+        return;
+    }
+    let mut failed = Vec::new();
+    for (name, target) in [
+        ("run folder", "run"),
+        ("empty run folder", ""),
+        ("given clone", "clone"),
+        ("given level", "level"),
+    ] {
+        if std::panic::catch_unwind(|| {
+            let root = TestDir::new("harness-unenterable-folder");
+            let commit = build_sandbox(&root.path, &[]);
+            copy_lineage(&root.path);
+            copy_dir(
+                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/tool"),
+                &root.path.join("crates/tessera/tests/parity/tool"),
+            );
+            let test_root = fs::canonicalize(&root.path).unwrap();
+            let locked = test_root.join("locked");
+            let _restore = LockedFolder(locked.clone());
+            let inaccessible = locked.join(target);
+            let run = test_root.join("outer/run");
+            let ok = test_root.join("g/clone");
+            for folder in [&inaccessible, &run, &ok] {
+                fs::create_dir_all(folder).unwrap();
+            }
+            let mut env = base_env(&root.path, &commit);
+            env.retain(|(key, _)| key != "TESSERA_BIN");
+            let path = if target.is_empty() { String::new() } else { inaccessible.display().to_string() };
+            if name == "given clone" {
+                set_var(&mut env, "PARITY_GIVEN_CLONE", &path);
+            } else if name == "given level" {
+                set_var(
+                    &mut env,
+                    "PARITY_GIVEN_LEVELS",
+                    &format!("{0} {1} {0} {0}", ok.display(), path),
+                );
+            }
+            let run_arg = if name == "run folder" || name == "empty run folder" {
+                path.clone()
+            } else {
+                run.display().to_string()
+            };
+            let answers = test_root.join("answers");
+            fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+            let out = run_sh_bounded(
+                &test_root.join("crates/tessera/tests/parity").join(RUN_SHAPE),
+                &[
+                    "ting",
+                    "plain-4",
+                    &run_arg,
+                    &answers.display().to_string(),
+                ],
+                &env,
+                &test_root,
+            );
+            assert_eq!(out.code, 2, "{name}: {}{}", out.stdout, out.stderr);
+            assert!(out.stderr.contains(&path), "{name}: {}", out.stderr);
+            assert!(!answers.exists(), "{name}");
+        }).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}

@@ -16,6 +16,7 @@ SIDE=tessera
 . "$PARITY_DIR/scenarios/lineage/ready.sh"
 . "$PARITY_DIR/scenarios/lineage/depth.sh"
 . "$PARITY_DIR/scenarios/lineage/index_levels.sh"
+. "$PARITY_DIR/scenarios/lineage/absolute_folder.sh"
 . "$PARITY_DIR/scenarios/lineage/run_folders.sh"
 corpus=$1; shape=$2; run_dir=$3; out="$4/$1-$2"
 facts="$out/facts.tsv"
@@ -45,7 +46,8 @@ set -- $row
 layout=$1; shift
 label=$#; last=$((label - 1))
 
-run_dir=$(absolute_folder "$run_dir")
+run_folder=$(absolute_folder "$run_dir") || cannot_resolve_folder "$run_dir"
+run_dir=$run_folder
 clone="$run_dir/clone"; expected="$run_dir/expected"
 check_run_folders "$run_dir"
 answers_not_made=73

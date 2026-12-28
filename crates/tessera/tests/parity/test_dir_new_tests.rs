@@ -9,7 +9,9 @@ use crate::test_dir::TestDir;
 fn new_returns_a_canonical_path() {
     let dir = TestDir::new("canonical");
     assert_eq!(dir.path, dir.path.canonicalize().unwrap());
-    assert!(dir.path.starts_with(std::env::temp_dir().canonicalize().unwrap()));
+    assert!(dir
+        .path
+        .starts_with(std::env::temp_dir().canonicalize().unwrap()));
 }
 
 /// Hands out `candidates` in order. Running out fails the test instead of letting the allocator loop.
@@ -30,8 +32,7 @@ fn occupied_directory_candidate_is_skipped_and_kept() {
     fs::create_dir(&occupied).expect("make the occupied folder");
     fs::write(occupied.join("keep.txt"), "user data").expect("write the occupied folder's file");
 
-    let made =
-        super::test_dir_new::create_with_candidates(candidate_script(vec![
+    let made = super::test_dir_new::create_with_candidates(candidate_script(vec![
         occupied.clone(),
         fresh.clone(),
     ]));
