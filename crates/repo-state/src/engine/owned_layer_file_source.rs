@@ -1,9 +1,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use super::jj_tree_state_path::jj_tree_state_path;
 use super::layer_reader::LayerReader;
 use super::sparse_context::sparse_context;
-use super::{held_in_folder, HeldVerdict};
+use super::{held_in_folder, held_prefixes_in_folder, HeldVerdict};
 use crate::{Revision, Vcs};
 use ::shared::{
     DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
@@ -24,6 +25,7 @@ struct Memo {
     head: Option<Revision>,
     stamp: Vec<Option<FileMetadata>>,
     held: Arc<dyn Fn(&str) -> HeldVerdict + Send + Sync>,
+    held_prefixes: Arc<dyn Fn(&str) -> Option<Vec<String>> + Send + Sync>,
 }
 
 fn sparse_patterns_stamp(vcs: &dyn Vcs, root: &Path) -> Vec<Option<FileMetadata>> {
@@ -32,7 +34,7 @@ fn sparse_patterns_stamp(vcs: &dyn Vcs, root: &Path) -> Vec<Option<FileMetadata>
         .unwrap_or_default()
         .into_iter()
         .filter(|path| path.file_name().is_none_or(|name| name != "index"))
-        .chain([top.join(".jj/working_copy/tree_state")])
+        .chain([jj_tree_state_path(&top)])
         .map(|path| DiskFileSource.metadata(&path).ok())
         .collect()
 }
@@ -54,19 +56,18 @@ impl OwnedLayerFileSource {
     fn with_reader<T>(&self, read: impl FnOnce(&LayerReader<'_>) -> T) -> Option<T> {
         let head = self.vcs.revision(&self.root).ok();
         let stamp = sparse_patterns_stamp(&*self.vcs, &self.root);
-        let held = {
+        let (held, held_prefixes) = {
             let mut memo = self.memo.lock().unwrap_or_else(|e| e.into_inner());
-            match memo.as_ref() {
-                Some(saved) if saved.head == head && saved.stamp == stamp => saved.held.clone(),
-                _ => memo
-                    .insert(Memo {
-                        head: head.clone(),
-                        stamp,
-                        held: Arc::new(held_in_folder(self.vcs.clone(), &self.root)),
-                    })
-                    .held
-                    .clone(),
+            if memo.as_ref().is_none_or(|saved| saved.head != head || saved.stamp != stamp) {
+                *memo = None;
             }
+            let saved = memo.get_or_insert_with(|| Memo {
+                head: head.clone(),
+                stamp,
+                held: Arc::new(held_in_folder(self.vcs.clone(), &self.root)),
+                held_prefixes: Arc::new(held_prefixes_in_folder(self.vcs.clone(), &self.root)),
+            });
+            (saved.held.clone(), saved.held_prefixes.clone())
         };
         let mut read = Some(read);
         let mut answer = None;
@@ -77,6 +78,7 @@ impl OwnedLayerFileSource {
                     commit,
                     root: &self.root,
                     held: &*held,
+                    held_prefixes: &*held_prefixes,
                 }));
             }
         });
