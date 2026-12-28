@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use super::layer_reader::LayerReader;
-use super::{held_in_folder, HeldVerdict};
+use super::{held_in_folder, held_prefixes_in_folder, HeldVerdict};
 use crate::Vcs;
 use ::shared::{
     DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
@@ -13,6 +13,7 @@ pub struct OwnLayerFileSource<'a> {
     commit: Arc<dyn FileSource + 'a>,
     root: PathBuf,
     held: Box<dyn Fn(&str) -> HeldVerdict + Send + Sync + 'a>,
+    held_prefixes: Box<dyn Fn(&str) -> Option<Vec<String>> + Send + Sync + 'a>,
 }
 
 impl<'a> OwnLayerFileSource<'a> {
@@ -27,6 +28,7 @@ impl<'a> OwnLayerFileSource<'a> {
             commit,
             root: root.to_path_buf(),
             held: Box::new(held_in_folder(vcs, root)),
+            held_prefixes: Box::new(held_prefixes_in_folder(vcs, root)),
         }
     }
 
@@ -36,6 +38,7 @@ impl<'a> OwnLayerFileSource<'a> {
             commit: self.commit.as_ref(),
             root: &self.root,
             held: self.held.as_ref(),
+            held_prefixes: self.held_prefixes.as_ref(),
         }
     }
 }

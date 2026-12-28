@@ -1,0 +1,27 @@
+// codechi:test zut
+use std::path::Path;
+use std::sync::Mutex;
+use ::shared::{DirEntry, EntryKind};
+use super::layer_reader::LayerReader;
+use super::layer_reader_held_descendant_tests::RecordingSource;
+use super::layer_reader_tests::memory;
+use super::HeldVerdict;
+
+#[test]
+fn merge_reachable_keeps_only_reachable_or_committed_children() {
+    let root = ::shared::git::canonical_path(Path::new("/merge-reachable/top"));
+    let inner = memory(&root, &[("top/out/child/present", "x")]);
+    for (prefix, commit, expected) in [
+        (Some("out/child/present"), vec![], vec![EntryKind::Directory]),
+        (None, vec![], vec![]),
+        (Some("out/child/present"), vec![EntryKind::File], vec![EntryKind::File]),
+    ] {
+        let disk = RecordingSource { inner: &inner, calls: Mutex::new(vec![]), fail: None, fail_list: false };
+        let prefixes = |_: &str| prefix.map(|p| vec![p.to_owned()]);
+        let reader = LayerReader { disk: &disk, commit: &inner, root: &root, held: &|_| HeldVerdict::NotHeld, held_prefixes: &prefixes };
+        let entry = |kind| DirEntry { name: "child".into(), kind };
+        let result = reader.merge_reachable(&root.join("out"), "out", vec![entry(EntryKind::Directory)], commit.into_iter().map(entry).collect());
+        assert_eq!(result, expected.into_iter().map(entry).collect::<Vec<_>>());
+        assert!(disk.calls.lock().unwrap().iter().all(|(op, _)| *op != "list" && *op != "unnamed"));
+    }
+}

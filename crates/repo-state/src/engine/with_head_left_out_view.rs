@@ -43,6 +43,7 @@ pub fn with_head_left_out_view<R>(
                 HeldVerdict::Held
             }
         },
+        held_prefixes: &|_| None,
     })
 }
 

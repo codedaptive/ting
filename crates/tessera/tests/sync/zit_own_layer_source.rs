@@ -40,6 +40,14 @@ fn zit_git_sparse_checkout_reads_left_out_paths_from_head() {
     write(&root, "inside/a.rs", "pub fn dirty_inside() {}\n");
     assert!(!root.join("outside/b.rs").exists());
     assert!(!root.join("outside/new.rs").exists());
+    write(&root, "outside/stray.rs", "unheld stray\n");
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        use std::os::unix::ffi::OsStringExt;
+        let name = std::ffi::OsString::from_vec(b"\xffstray.rs".to_vec());
+        std::fs::write(root.join("outside").join(&name), b"unheld stray").unwrap();
+        std::fs::write(root.join("inside").join(&name), b"held stray").unwrap();
+    }
 
     let vcs = GitVcs::default();
     assert_eq!(has_no_chain(&vcs, &root).unwrap(), false);
@@ -61,8 +69,23 @@ fn zit_git_sparse_checkout_reads_left_out_paths_from_head() {
         let outside = root.join("outside");
         assert!(source.is_dir(&outside));
         assert!(source.exists(&outside.join("b.rs")));
-        let names: Vec<String> = source.list_directory(&outside).unwrap().entries.into_iter().map(|entry| entry.name).collect();
+        let listing = source.list_directory(&outside).unwrap();
+        let names: Vec<String> = listing.entries.into_iter().map(|entry| entry.name).collect();
         assert_eq!(names, ["b.rs", "new.rs"]);
+        assert!(listing.unnamed.is_empty());
+        assert!(source.unnamed_paths(&outside).unwrap().is_empty());
+        #[cfg(all(unix, not(target_os = "macos")))]
+        {
+            use std::os::unix::ffi::OsStringExt;
+            let inside = root.join("inside");
+            let unnamed = source.list_directory(&inside).unwrap().unnamed;
+            assert_eq!(unnamed.len(), 1);
+            assert_eq!(unnamed[0].lossy_name, "�stray.rs");
+            let paths = source.unnamed_paths(&inside).unwrap();
+            assert_eq!(paths.len(), 1);
+            assert_eq!(paths[0].0.lossy_name, "�stray.rs");
+            assert_eq!(paths[0].1, inside.join(std::ffi::OsString::from_vec(b"\xffstray.rs".to_vec())));
+        }
     }
 }
 

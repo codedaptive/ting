@@ -47,6 +47,7 @@ fn with_reader(test: impl FnOnce(LayerReader<'_>)) {
         commit: &commit,
         root: &top,
         held: &held,
+        held_prefixes: &|_| None,
     });
 }
 
@@ -62,7 +63,7 @@ fn held(path: &str) -> HeldVerdict {
 
 #[cfg(unix)]
 #[test]
-fn list_directory_and_unnamed_paths_take_left_out_children_from_the_commit() {
+fn list_directory_and_unnamed_paths_merge_left_out_children() {
     use std::ffi::OsString;
     use std::os::unix::ffi::OsStringExt;
     use ::shared::EntryKind::{Directory, File, Symlink};
@@ -74,44 +75,73 @@ fn list_directory_and_unnamed_paths_take_left_out_children_from_the_commit() {
 
     let base = canonical_path(Path::new("/own-layer-zut"));
     let top = base.join("top");
-    let source = |files: &[&str], unnamed: &[&[u8]], links| {
+    let source = |files: &[&str], unnamed: &[(&[u8], ::shared::EntryKind)], links| {
         let fixture = FileSourceFixture {
             files: files.iter().map(|name| (name.to_string(), vec![])).collect(),
             links,
             dirs: vec![],
             others: vec![],
-            unnamed: unnamed.iter().map(|name| (raw(name), File)).collect(),
+            unnamed: unnamed.iter().map(|(name, kind)| (raw(name), *kind)).collect(),
             unnamed_links: vec![],
         };
         MemoryFileSource::from_fixture(&base, &fixture, None, false)
     };
     let disk = source(
-        &["top/out/b.rs", "top/out_gone/disk.rs", "top/outfile/x.rs", "top/local/a.rs"],
-        &[b"top/out/\xffdisk.rs", b"top/in\xff.rs", b"top/out\xffstale.rs", b"top/local/\xffb"],
+        &[
+            "top/out/b.rs", "top/out/disk.held", "top/out_gone/disk.rs", "top/outfile/x.rs",
+            "top/out_new/child.held", "top/out_named/child.held", "top/out_loop/child.held", "top/local/a.rs",
+            "top/out_deep/deep/child.held",
+        ],
+        &[
+            (b"top/out/\xffdisk.held", File), (b"top/out_new/\xffchild.held", File), (b"top/in\xff.rs", File),
+            (b"top/out\xffstale.rs", File), (b"top/local/\xffb", File),
+            (b"top/out/\xffdir.held", Directory), (b"top/out/\xffleftout", Directory),
+        ],
         vec![],
     );
     let commit = source(
-        &["top/out/b.rs", "top/outfile"],
-        &[b"top/out/\xffa", b"top/out/\xffz.rs", b"top/out\xffnew.rs", b"top/in\xffcommit.rs"],
-        vec![("top/out_loop".into(), "out_loop".into())],
+        &["top/out/b.rs", "top/out_nodisk/commit.rs", "top/outfile", "top/in_gone/x.rs"],
+        &[(b"top/out/\xffa", File), (b"top/out/\xffz.rs", File), (b"top/out\xffnew.rs", File), (b"top/in\xffcommit.rs", File)],
+        vec![("top/out_loop".into(), "out_loop".into()), ("top/out/disk.held".into(), "b.rs".into())],
     );
-    let reader = LayerReader { disk: &disk, commit: &commit, root: &top, held: &held };
+    let held_child = |path: &str| {
+        if path.trim_end_matches('/').ends_with(".held") { HeldVerdict::Held } else { held(path) }
+    };
+    let prefixes = |rel: &str| {
+        Some(["out/disk.held", "out_new/child.held", "out_named/child.held", "out_loop/child.held", "out_deep/deep/child.held"]
+            .into_iter().filter(|p| rel.is_empty() || p.strip_prefix(rel).is_some_and(|s| s.starts_with('/')))
+            .map(str::to_owned).collect())
+    };
+    let reader = LayerReader { disk: &disk, commit: &commit, root: &top, held: &held_child, held_prefixes: &prefixes };
     let rows = [
         (
             "out/",
             Ok((
-                vec![("b.rs", File)],
-                vec!["\u{FFFD}a", "\u{FFFD}z.rs"],
-                vec![raw(b"out/\xffa"), raw(b"out/\xffz.rs")],
+                vec![("b.rs", File), ("disk.held", File)],
+                vec!["\u{FFFD}a", "\u{FFFD}disk.held", "\u{FFFD}z.rs", "\u{FFFD}dir.held"],
+                vec![raw(b"out/\xffa"), raw(b"out/\xffdisk.held"), raw(b"out/\xffz.rs"), raw(b"out/\xffdir.held")],
             )),
         ),
+        (
+            "out_new/",
+            Ok((vec![("child.held", File)], vec!["\u{FFFD}child.held"], vec![raw(b"out_new/\xffchild.held")])),
+        ),
+        ("out_nodisk/", Ok((vec![("commit.rs", File)], vec![], vec![]))),
+        ("out_named/", Ok((vec![("child.held", File)], vec![], vec![]))),
+        ("out_deep/", Ok((vec![("deep", Directory)], vec![], vec![]))),
+        ("out_deep/deep/", Ok((vec![("child.held", File)], vec![], vec![]))),
+        ("in_gone/", Err(FileSourceError::NotFound)),
+        ("out_missing/", Err(FileSourceError::NotFound)),
         ("out_gone/", Err(FileSourceError::NotFound)),
         ("outfile/", Err(FileSourceError::NotADirectory)),
         ("local/", Ok((vec![("a.rs", File)], vec!["\u{FFFD}b"], vec![raw(b"local/\xffb")]))),
         (
             "",
             Ok((
-                vec![("local", Directory), ("out", Directory), ("out_loop", Symlink), ("outfile", File)],
+                vec![
+                    ("local", Directory), ("out", Directory), ("out_deep", Directory), ("out_loop", Symlink),
+                    ("out_named", Directory), ("out_new", Directory), ("out_nodisk", Directory), ("outfile", File),
+                ],
                 vec!["in\u{FFFD}.rs", "out\u{FFFD}new.rs"],
                 vec![raw(b"in\xff.rs"), raw(b"out\xffnew.rs")],
             )),
@@ -129,6 +159,8 @@ fn list_directory_and_unnamed_paths_take_left_out_children_from_the_commit() {
                 continue;
             }
         };
+        assert!(listing.is_ok(), "{path:?}: listing should succeed");
+        assert!(children.is_ok(), "{path:?}: unnamed paths should succeed");
         let listing = listing.unwrap();
         let children = children.unwrap();
         let entries: Vec<_> = listing.entries.iter().map(|e| (e.name.as_str(), e.kind)).collect();
@@ -184,6 +216,7 @@ fn alias_root_routes_canonical_requests_to_the_commit() {
         commit: &commit,
         root: &alias,
         held: &|path| if path.starts_with("out/") { HeldVerdict::NotHeld } else { HeldVerdict::Held },
+        held_prefixes: &|_| None,
     };
     let file = base.join("top/out/b.rs");
     let request = FileRequest { path: file.clone(), size: None };
@@ -207,6 +240,38 @@ fn alias_root_routes_canonical_requests_to_the_commit() {
     for (label, matches) in rows {
         assert!(matches, "{label}");
     }
+}
+
+#[test]
+fn held_parent_lists_when_left_out_child_probe_errors() {
+    use std::sync::Mutex;
+    use super::layer_reader_held_descendant_tests::RecordingSource;
+    let root = canonical_path(Path::new("/probe-error/top"));
+    let inner = memory(&root, &[("top/in/out/keep", "x"), ("top/in/visible", "x")]);
+    let commit = memory(&root, &[]);
+    let disk = RecordingSource { inner: &inner, calls: Mutex::new(vec![]), fail: Some(root.join("in/out/keep")), fail_list: false };
+    let reader = LayerReader { disk: &disk, commit: &commit, root: &root,
+        held: &|p| if p.starts_with("in/out") { HeldVerdict::NotHeld } else { HeldVerdict::Held },
+        held_prefixes: &|_| Some(vec!["in/out/keep".into()]) };
+    let listing = reader.list_directory(&root.join("in")).unwrap();
+    assert_eq!(listing.entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), vec!["visible"]);
+}
+
+#[test]
+fn unnamed_paths_returns_commit_not_found_when_fallback_listing_fails() {
+    use std::sync::Mutex;
+    use super::layer_reader_held_descendant_tests::RecordingSource;
+    use ::shared::FileSourceError;
+
+    let root = canonical_path(Path::new("/unnamed-list-error/top"));
+    let inner = memory(&root, &[("top/out/child", "x")]);
+    let commit = memory(&root, &[]);
+    let disk = RecordingSource { inner: &inner, calls: Mutex::new(vec![]), fail: None, fail_list: true };
+    let reader = LayerReader { disk: &disk, commit: &commit, root: &root,
+        held: &|_| HeldVerdict::NotHeld, held_prefixes: &|_| None };
+    let path = root.join("out");
+    assert_eq!(reader.unnamed_paths(&path), Err(FileSourceError::NotFound));
+    assert_eq!(*disk.calls.lock().unwrap(), vec![("unnamed", path.clone()), ("list", path)]);
 }
 
 #[test]

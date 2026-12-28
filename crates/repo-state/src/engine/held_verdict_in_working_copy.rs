@@ -3,7 +3,7 @@ use std::ops::Deref;
 use std::path::Path;
 
 use super::git_holds::git_holds;
-use super::jj_sparse_prefixes::jj_sparse_prefixes;
+use super::jj_working_copy_prefixes::jj_working_copy_prefixes;
 use super::prefixes_hold::prefixes_hold;
 use super::tracked_left_out::tracked_left_out;
 use super::HeldVerdict::{self, Held, NotHeld};
@@ -17,9 +17,7 @@ where
     V: Vcs + ?Sized + 'a,
     D: Deref<Target = V> + 'a,
 {
-    let prefixes = std::fs::read(root.join(".jj/working_copy/tree_state"))
-        .ok()
-        .and_then(|bytes| jj_sparse_prefixes(&bytes));
+    let prefixes = jj_working_copy_prefixes(root);
     let sparse = match &prefixes {
         Some(_) => Ok(false),
         None => match Vcs::own_repository(&*vcs, root) {

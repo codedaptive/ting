@@ -1,0 +1,128 @@
+use std::path::{Path, PathBuf};
+
+use super::layer_reader::LayerReader;
+use super::merge_layer_children::merge_layer_children;
+use ::shared::{
+    DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
+};
+
+impl FileSource for LayerReader<'_> {
+    fn read_files(
+        &self,
+        requests: &[FileRequest],
+        limit: u64,
+    ) -> Vec<Result<FileRead, FileSourceError>> {
+        let mut disk = Vec::new();
+        let mut commit = Vec::new();
+        let mut routes = Vec::with_capacity(requests.len());
+        for request in requests {
+            if let Some(rel) = self.commit_relative(&request.path) {
+                commit.push(FileRequest { path: self.commit_path(&rel, &request.path), size: request.size });
+                routes.push(Some(&request.path));
+            } else {
+                disk.push(request.clone());
+                routes.push(None);
+            }
+        }
+        let mut disk = self.disk.read_files(&disk, limit).into_iter();
+        let mut commit = self.commit.read_files(&commit, limit).into_iter();
+        routes
+            .into_iter()
+            .map(|original| {
+                let results = if original.is_some() { &mut commit } else { &mut disk };
+                let mut read = results.next().ok_or_else(|| {
+                    FileSourceError::Io("read_files returned too few results".into())
+                })??;
+                if let Some(path) = original {
+                    read.path.clone_from(path);
+                }
+                Ok(read)
+            })
+            .collect()
+    }
+
+    fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> {
+        let Some(rel) = self.relative(path) else {
+            return self.disk.list_directory(path);
+        };
+        let (mut listing, disk) = self.read_layers(
+            path,
+            &rel,
+            self.commit.list_directory(&self.commit_path(&rel, path)),
+            || self.disk.list_directory(path),
+            |disk| {
+                disk.entries.iter().any(|e| self.holds_child(&rel, &e.name, e.kind))
+                    || disk.unnamed.iter().any(|u| self.holds_child(&rel, &u.lossy_name, u.kind))
+            },
+        )?;
+        listing.entries = self.merge_reachable(path, &rel, disk.entries, listing.entries);
+        listing.unnamed = merge_layer_children(
+            &rel,
+            disk.unnamed,
+            listing.unnamed,
+            |u| (&u.lossy_name, u.kind),
+            |child| !self.left_out(child),
+        );
+        listing.unnamed.sort();
+        listing.entries.sort();
+        listing.entries.dedup();
+        Ok(listing)
+    }
+
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+        let Some(rel) = self.relative(path) else {
+            return self.disk.unnamed_paths(path);
+        };
+        let folder = self.commit_path(&rel, path);
+        let (mut entries, disk) = self.read_layers(
+            path,
+            &rel,
+            self.commit.unnamed_paths(&folder),
+            || self.disk.unnamed_paths(path),
+            |disk| {
+                disk.iter().any(|(u, _)| self.holds_child(&rel, &u.lossy_name, u.kind))
+                    || self.disk.list_directory(path).is_ok_and(|listing| {
+                        listing.entries.iter().any(|e| self.holds_child(&rel, &e.name, e.kind))
+                    })
+            },
+        )?;
+        for (_, child) in &mut entries {
+            if let Ok(suffix) = child.strip_prefix(&folder) {
+                *child = path.join(suffix);
+            }
+        }
+        entries = merge_layer_children(
+            &rel,
+            disk,
+            entries,
+            |(u, _)| (&u.lossy_name, u.kind),
+            |child| !self.left_out(child),
+        );
+        entries.sort();
+        Ok(entries)
+    }
+
+    fn is_dir(&self, path: &Path) -> bool {
+        self.with_source(path, |source, path| source.is_dir(path))
+    }
+
+    fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        let Some(rel) = self.commit_relative(path) else {
+            return self.disk.canonicalize(path);
+        };
+        self.commit.canonicalize(&self.commit_path(&rel, path))?;
+        Ok(self.disk.canonicalize(self.root)?.join(rel))
+    }
+
+    fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        self.with_source(path, |source, path| source.metadata(path))
+    }
+
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        self.with_source(path, |source, path| source.symlink_metadata(path))
+    }
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        self.with_source(path, |source, path| source.read_link(path))
+    }
+}

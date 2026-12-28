@@ -40,7 +40,30 @@ use held_verdict_in_working_copy::held_verdict_in_working_copy;
 mod held_in_folder;
 #[cfg(test)]
 mod held_in_folder_tests;
+mod cone_prefixes;
+#[cfg(test)]
+mod cone_prefixes_tests;
+mod held_prefixes_in_folder;
+#[cfg(test)]
+mod held_prefixes_in_folder_tests;
+use held_prefixes_in_folder::held_prefixes_in_folder;
 mod layer_reader;
+mod layer_reader_child_relative;
+#[cfg(test)]
+mod layer_reader_child_relative_tests;
+mod layer_reader_held_descendant;
+#[cfg(test)]
+mod layer_reader_held_descendant_tests;
+mod layer_reader_holds_child;
+#[cfg(test)]
+mod layer_reader_holds_child_tests;
+mod layer_reader_impl;
+mod layer_reader_merge_reachable;
+#[cfg(test)]
+mod layer_reader_merge_reachable_tests;
+mod layer_reader_read_layers;
+#[cfg(test)]
+mod layer_reader_read_layers_tests;
 #[cfg(test)]
 mod layer_reader_tests;
 mod merge_layer_children;
@@ -58,6 +81,12 @@ mod held_in_working_copy_tests;
 mod jj_sparse_prefixes;
 #[cfg(test)]
 mod jj_sparse_prefixes_tests;
+mod jj_tree_state_path;
+#[cfg(test)]
+mod jj_tree_state_path_tests;
+mod jj_working_copy_prefixes;
+#[cfg(test)]
+mod jj_working_copy_prefixes_tests;
 pub use held_in_folder::held_in_folder;
 pub use own_layer_file_source::OwnLayerFileSource;
 pub use owned_layer_file_source::OwnedLayerFileSource;
@@ -91,6 +120,8 @@ mod read_layer_scope;
 mod read_plain_scope;
 mod read_settled_scope;
 mod root_prefix;
+mod root_top;
+mod root_top_of;
 mod route_pending_counts;
 mod scope_digest;
 mod scope_digest_key;
@@ -145,6 +176,8 @@ pub use read_layer_scope::read_layer_scope;
 use read_plain_scope::read_plain_scope;
 use read_settled_scope::read_settled_scope;
 pub use root_prefix::root_prefix;
+pub use root_top::RootTop;
+pub use root_top_of::root_top_of;
 use route_pending_counts::route_pending_counts;
 pub use scope_digest::scope_digest;
 pub(crate) use scope_digest::scope_digest_reading;
@@ -240,6 +273,8 @@ mod merge_candidates_tests;
 mod pending_change_counts_tests;
 #[cfg(test)]
 mod root_prefix_tests;
+#[cfg(test)]
+mod root_top_of_tests;
 #[cfg(test)]
 mod route_pending_counts_tests;
 #[cfg(test)]

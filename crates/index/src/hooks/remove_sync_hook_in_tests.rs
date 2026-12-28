@@ -1,5 +1,6 @@
 // codechi:test rit
 use super::hooks_test_support::{read, repo_vcs};
+use super::root_key::root_key;
 use super::{install_sync_hook_in, remove_sync_hook_in, GitHookName, DEFAULT_SYNC_HOOKS};
 use ::repo_state::git::temp_dir;
 use ::repo_state::git::fake_vcs::FakeVcs;
@@ -30,8 +31,8 @@ fn keeps_user_content_when_the_hook_is_shared() {
 
     for (input, expected) in [
         (
-            format!("#!/bin/sh\n# >>> ccting sync hook >>>\nccting sync\n# <<< ccting sync hook <<<\n\n# >>> codegraph sync hook >>>\n# codegraph-root: {}\ncodegraph sync\n# <<< codegraph sync hook <<<\n", root.display()),
-            format!("#!/bin/sh\n# >>> codegraph sync hook >>>\n# codegraph-root: {}\ncodegraph sync\n# <<< codegraph sync hook <<<\n", root.display()),
+            format!("#!/bin/sh\n# >>> ccting sync hook >>>\nccting sync\n# <<< ccting sync hook <<<\n\n# >>> codegraph sync hook >>>\n# codegraph-root: {}\ncodegraph sync\n# <<< codegraph sync hook <<<\n", root_key(&root)),
+            format!("#!/bin/sh\n# >>> codegraph sync hook >>>\n# codegraph-root: {}\ncodegraph sync\n# <<< codegraph sync hook <<<\n", root_key(&root)),
         ),
         (
             "#!/bin/sh\n# >>> ccting sync hook >>>\nccting sync\n# <<< ccting sync hook <<<\n\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\n".to_string(),
@@ -74,8 +75,8 @@ fn removes_only_its_own_roots_block() {
     assert_eq!(result.installed, vec![GitHookName::PostCommit]);
     let text = read(&file);
     assert_eq!(text.matches("# >>> ccting sync hook >>>").count(), 1);
-    assert!(text.contains(&format!("# ccting-root: {}\n", top.display())));
-    assert!(!text.contains(&format!("# ccting-root: {}\n", app.display())));
+    assert!(text.contains(&format!("# ccting-root: {}\n", root_key(&top))));
+    assert!(!text.contains(&format!("# ccting-root: {}\n", root_key(&app))));
 }
 
 #[test]
