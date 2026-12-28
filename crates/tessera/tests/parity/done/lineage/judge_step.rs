@@ -1,7 +1,9 @@
+use std::collections::BTreeSet;
+
 use serde_json::Value;
 
 use crate::done::freshness::split_raw;
-use crate::done::overlay::{normalise_answer, strip_index_state};
+use crate::done::overlay::{normalise_answer, null_paths, strip_index_state, unread_in_time};
 use crate::done::{exit_code, stdout_json, RuleOutcome, RuleVerdict};
 
 use super::{compare_hits, index_state_layers, lists_stale, step_stage, StepFacts, SYNC_OWNER};
@@ -30,7 +32,7 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
         let why = "at-once probe not run under the filesystem watch";
         return verdict(11, None, RuleOutcome::NotRun(why.into()), SYNC_OWNER.into());
     }
-    let (outcome, line, owner) =
+    let (outcome, line, owner, parts) =
         compare_content(ting, expected, facts, answer.ends_with("/status"));
     if at_once
         && matches!(outcome, RuleOutcome::Fail(_))
@@ -40,10 +42,10 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
             11,
             None,
             RuleOutcome::Pass,
-            format!("not reconciled in time: {SYNC_OWNER}"),
+            with_parts(&format!("not reconciled in time: {SYNC_OWNER}"), parts),
         );
     }
-    verdict(11, line, outcome, owner.into())
+    verdict(11, line, outcome, with_parts(owner, parts))
 }
 
 fn pending_writes(status: &str) -> bool {
@@ -71,11 +73,34 @@ fn compare_content(
     expected: &str,
     facts: &StepFacts,
     is_status: bool,
-) -> (RuleOutcome, Option<usize>, &'static str) {
-    let (ting, expected) = (
-        normalise_answer(&content(ting, expected, is_status), facts.ting_root),
-        normalise_answer(&content(expected, ting, is_status), facts.expected_root),
+) -> (RuleOutcome, Option<usize>, &'static str, BTreeSet<String>) {
+    let [actual, reference] =
+        [ting, expected].map(|raw| stdout_json(&split_raw(raw).stdout).unwrap_or_default());
+    let mut parts = unread_in_time([actual.get("notReadInTime"), reference.get("notReadInTime")]);
+    let paths = if reference["notReadInTime"].is_array() {
+        null_paths(&actual, &reference)
+    } else {
+        Vec::new()
+    };
+    parts.extend(paths.iter().map(|path| path.join(".")));
+    let (outcome, line, owner) = compare_lines(
+        &normalise_answer(&content(ting, expected, is_status, &paths), facts.ting_root),
+        &normalise_answer(&content(expected, ting, is_status, &[]), facts.expected_root),
     );
+    (outcome, line, owner, parts)
+}
+
+fn with_parts(owner: &str, parts: BTreeSet<String>) -> String {
+    if parts.is_empty() {
+        return owner.to_owned();
+    }
+    format!(
+        "not judged: {}; {owner}",
+        parts.into_iter().collect::<Vec<_>>().join(", ")
+    )
+}
+
+fn compare_lines(ting: &str, expected: &str) -> (RuleOutcome, Option<usize>, &'static str) {
     if ting == expected {
         return (RuleOutcome::Pass, None, SYNC_OWNER);
     }
@@ -84,7 +109,7 @@ fn compare_content(
         .zip(expected.lines())
         .take_while(|(a, b)| a == b)
         .count();
-    match compare_hits(&ting, &expected) {
+    match compare_hits(ting, expected) {
         Some(RuleOutcome::Fail(why)) => {
             let owner = if why.starts_with("hit order matches") {
                 SCORE_OWNER
@@ -106,15 +131,15 @@ fn compare_content(
             let why = format!(
                 "line {}: ting {} / expected {}",
                 i + 1,
-                quote(&ting),
-                quote(&expected)
+                quote(ting),
+                quote(expected)
             );
             (RuleOutcome::Fail(why), Some(i + 1), SYNC_OWNER)
         }
     }
 }
 
-fn content(raw: &str, other: &str, is_status: bool) -> String {
+fn content(raw: &str, other: &str, is_status: bool, paths: &[Vec<String>]) -> String {
     let stripped = strip_index_state(raw, other, is_status);
     let Some(code) = exit_code(&stripped) else {
         return stripped;
@@ -124,10 +149,22 @@ fn content(raw: &str, other: &str, is_status: bool) -> String {
         return stripped;
     };
     object.remove("saved");
+    let mut stdout = Value::Object(object);
+    for path in paths {
+        if let Some(field) = path.iter().try_fold(&mut stdout, |node, key| {
+            if node.is_array() {
+                node.get_mut(key.parse::<usize>().ok()?)
+            } else {
+                node.get_mut(key)
+            }
+        }) {
+            *field = Value::Null;
+        }
+    }
     let stderr = if parts.stderr.is_empty() {
         String::new()
     } else {
         format!("--- stderr ---\n{}\n", parts.stderr.join("\n"))
     };
-    format!("{:#}\n{stderr}--- exit {code} ---\n", Value::Object(object))
+    format!("{stdout:#}\n{stderr}--- exit {code} ---\n")
 }

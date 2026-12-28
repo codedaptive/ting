@@ -279,7 +279,10 @@ Done 16 judges, beside the answers:
   is claimed;
 - answers: each step's `indexState` layers are checked. A differing answer asked at once passes as
   `not reconciled in time` when it lists the edited file as stale. In the guidance probe, `status` and `prompt-hook`
-  exit 0, the other CLI commands exit 1, and the two tool calls are judged on their text only;
+  exit 0, the other CLI commands exit 1, and the two tool calls are judged on their text only. A status answer is
+  judged without the parts either side names in `notReadInTime`. When the reference answer carries `notReadInTime`,
+  a field the reference left null while Tessera has a value is not judged either. A null on Tessera's side is always
+  judged. The verdict names every part it did not judge: `(not judged: <parts>; <owner>)`;
 - a run missing its branches or another needed fact fails.
 
 A sparse shape whose level is not ready in time is one NOT READY row and is not rerun.
