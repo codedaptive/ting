@@ -104,10 +104,5 @@ fn unnamed_entry(mut path: PathBuf, kind: EntryKind, lossy_name: String) -> Unna
             },
         }
     });
-    UnnamedEntry {
-        lossy_name,
-        kind,
-        extension: path.extension().map(|ext| ext.as_encoded_bytes().to_vec()),
-        target,
-    }
+    UnnamedEntry::new(&path, kind, lossy_name, target)
 }
