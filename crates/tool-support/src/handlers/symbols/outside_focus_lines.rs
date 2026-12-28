@@ -1,4 +1,4 @@
-use super::limit_hint;
+use super::more_line;
 use super::node_list_line;
 use ::shared::Node;
 use std::collections::HashMap;
@@ -19,7 +19,7 @@ pub(crate) fn outside_focus_lines(
         ));
     }
     if nodes.len() > shown {
-        lines.push(format!("- … +{} more; {}", nodes.len() - shown, limit_hint(nodes.len())));
+        lines.push(more_line(shown, nodes.len()));
     }
     lines.join("\n")
 }

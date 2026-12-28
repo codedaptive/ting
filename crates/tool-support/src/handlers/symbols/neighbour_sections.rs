@@ -1,6 +1,6 @@
 use super::definition_heading::definition_heading;
 use super::keep_shown;
-use super::limit_hint;
+use super::more_line;
 use super::neighbour_nodes;
 use super::neighbour_side::NeighbourSide;
 use super::node_list_line::node_list_line;
@@ -54,7 +54,7 @@ pub(crate) fn neighbour_sections(
         }
         if inside.len() > take {
             cut_short = true;
-            lines.push(format!("- … +{} more; {}", inside.len() - take, limit_hint(inside.len())));
+            lines.push(more_line(take, inside.len()));
         }
         if !outside.is_empty() {
             lines.push(String::new());
