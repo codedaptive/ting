@@ -46,16 +46,85 @@ fn with_reader(test: impl FnOnce(LayerReader<'_>)) {
         disk: &disk,
         commit: &commit,
         root: &top,
-        held: &|path| {
-            if path.starts_with("unknown") {
-                HeldVerdict::Unknown
-            } else if path.starts_with("out") {
-                HeldVerdict::NotHeld
-            } else {
-                HeldVerdict::Held
-            }
-        },
+        held: &held,
     });
+}
+
+fn held(path: &str) -> HeldVerdict {
+    if path.starts_with("unknown") {
+        HeldVerdict::Unknown
+    } else if path.starts_with("out") {
+        HeldVerdict::NotHeld
+    } else {
+        HeldVerdict::Held
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn list_directory_and_unnamed_paths_take_left_out_children_from_the_commit() {
+    use std::ffi::OsString;
+    use std::os::unix::ffi::OsStringExt;
+    use ::shared::{EntryKind, FileSourceError};
+
+    fn raw(bytes: &[u8]) -> OsString {
+        OsString::from_vec(bytes.to_vec())
+    }
+
+    let base = canonical_path(Path::new("/own-layer-zut"));
+    let top = base.join("top");
+    let source = |files: &[&str], unnamed: &[&[u8]], links| {
+        let fixture = FileSourceFixture {
+            files: files.iter().map(|name| (name.to_string(), vec![])).collect(),
+            links,
+            dirs: vec![],
+            others: vec![],
+            unnamed: unnamed.iter().map(|name| (raw(name), EntryKind::File)).collect(),
+            unnamed_links: vec![],
+        };
+        MemoryFileSource::from_fixture(&base, &fixture, None, false)
+    };
+    let disk = source(
+        &["top/out/b.rs", "top/out_gone/disk.rs"],
+        &[b"top/out/\xffdisk.rs", b"top/in\xff.rs", b"top/out\xffstale.rs"],
+        vec![],
+    );
+    let commit = source(
+        &["top/out/b.rs"],
+        &[b"top/out/\xffa", b"top/out/\xffz.rs", b"top/out\xffnew.rs", b"top/in\xffcommit.rs"],
+        vec![("top/out_loop".into(), "out_loop".into())],
+    );
+    let reader = LayerReader { disk: &disk, commit: &commit, root: &top, held: &held };
+    let rows = [
+        (
+            "out/",
+            vec!["b.rs"],
+            vec!["\u{FFFD}a", "\u{FFFD}z.rs"],
+            vec![raw(b"out/\xffa"), raw(b"out/\xffz.rs")],
+        ),
+        ("out_gone/", vec![], vec![], vec![]),
+        (
+            "",
+            vec!["out", "out_loop"],
+            vec!["in\u{FFFD}.rs", "out\u{FFFD}new.rs"],
+            vec![raw(b"in\xff.rs"), raw(b"out\xffnew.rs")],
+        ),
+    ];
+    for (folder, names, unnamed, paths) in rows {
+        let path = top.join(folder);
+        let listing = reader.list_directory(&path).unwrap();
+        let children = reader.unnamed_paths(&path).unwrap();
+        let entries: Vec<_> = listing.entries.into_iter().map(|e| e.name).collect();
+        let listed: Vec<_> = listing.unnamed.into_iter().map(|u| u.lossy_name).collect();
+        let (lossy, actual): (Vec<_>, Vec<_>) = children.into_iter().map(|(u, p)| (u.lossy_name, p)).unzip();
+        assert_eq!(entries, names, "{path:?}");
+        assert_eq!(listed, unnamed, "{path:?}");
+        assert_eq!(lossy, unnamed, "{path:?}");
+        assert_eq!(actual, paths.iter().map(|p| top.join(p)).collect::<Vec<_>>(), "{path:?}");
+    }
+    let cycle = top.join("out_loop");
+    assert!(matches!(reader.list_directory(&cycle), Err(FileSourceError::Io(_))));
+    assert!(matches!(reader.unnamed_paths(&cycle), Err(FileSourceError::Io(_))));
 }
 
 #[test]
