@@ -6,7 +6,7 @@ use crate::done::{stdout_json, RuleOutcome, RuleVerdict};
 const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_details.rs:7";
 const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/completeness_json.rs:10";
 
-const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.)$";
+const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.|- … \+[0-9]+ more; pass --limit [0-9]+ to show all\.)$";
 
 /// One reason as the answer gives it: its JSON `kind` (None in text, which prints only the words) and its words.
 type Reason = (Option<String>, String);
@@ -78,12 +78,12 @@ fn cut_owner(answer: &DoneAnswer, json: bool, shown: Option<&str>) -> &'static s
     match (answer.tool.as_str(), answer.cli, json) {
         ("impact", _, _) => "tools crates/tool-nav/src/handlers/impact/impact_completeness.rs:24",
         ("callers" | "callees", true, true) => "server crates/cli-nav/src/nav_commands/graph/graph_json.rs:94",
+        (_, true, false) if list => "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs",
         (_, true, false) if shown.is_some() => "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs:144",
         ("callers", false, true) => "tools crates/tool-nav/src/handlers/callers/callers_json.rs:86",
-        ("callers" | "callees", false, _) if list => "tools crates/tool-support/src/handlers/symbols/neighbour_sections.rs:67",
-        ("callers", false, _) if most => "tools crates/tool-support/src/handlers/symbols/neighbour_cut_line.rs:9",
-        ("callers", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_cut_line.rs:6",
-        ("callees", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_cut_line.rs:12",
+        ("callers" | "callees", false, _) if list => "tools crates/tool-support/src/handlers/symbols/neighbour_sections.rs:57",
+        ("callers" | "callees", false, _) if most => "tools crates/tool-support/src/handlers/symbols/limit_hint.rs:5",
+        ("callers" | "callees", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_cut_line.rs:10",
         _ => "tools crates/tool-support/src/completeness/reason_details.rs:18",
     }
 }
