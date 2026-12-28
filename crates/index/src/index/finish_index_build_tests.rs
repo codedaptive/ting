@@ -50,6 +50,7 @@ mod integration {
             let content = store.content_revision().unwrap();
             finish_index_build(
                 &store, &dir.join("project"), git, digest, &[], &["vapor".into()], &[], &result, &not_indexed, 9, job_step,
+                false,
             )
             .unwrap();
             let retired = store.metadata(NOT_INDEXED_IGNORED_PATHS_KEY).unwrap();
@@ -72,7 +73,7 @@ mod integration {
         let path = writer.path().to_path_buf();
         drop(writer);
         let reader = Store::open_reader(&path).unwrap();
-        let refused = finish_index_build(&reader, &dir.join("project"), None, None, &[], &[], &[], &result, &not_indexed, 9, false);
+        let refused = finish_index_build(&reader, &dir.join("project"), None, None, &[], &[], &[], &result, &not_indexed, 9, false, false);
         assert!(refused.is_err(), "a reader cannot finish: {refused:?}");
         assert_eq!(reader.metadata(INDEX_STATE_KEY).unwrap(), None, "a refused finish writes none of the pairs");
     }

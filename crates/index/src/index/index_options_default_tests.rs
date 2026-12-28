@@ -17,4 +17,5 @@ fn zit_the_default_leaves_scan_policy_to_the_entry_point_with_resolution() {
     );
     assert_eq!(options.indexed_at, None);
     assert!(options.resolve && options.git.is_none() && !options.job_step && options.scope_digest.is_none());
+    assert!(!options.commit_tree);
 }

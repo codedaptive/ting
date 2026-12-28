@@ -20,11 +20,12 @@ pub(crate) fn finish_index_build(
     not_indexed: &[(&str, String)],
     indexed_at: i64,
     job_step: bool,
+    commit_tree: bool,
 ) -> Result<(), StoreError> {
     let mut pairs: Vec<(String, String)> = Vec::new();
     let mut push = |key: &str, value: &str| pairs.push((key.to_string(), value.to_string()));
     stamp_module_config_snapshot(store, root, &mut push);
-    stamp_frameworks(store, root, scanned, frameworks, markers, &mut push);
+    stamp_frameworks(store, root, commit_tree, scanned, frameworks, markers, &mut push);
     if let Some((vcs, snapshot)) = git {
         for (key, value) in finish_git_index_state(vcs, root, snapshot, true, &[]) {
             push(key, &value);

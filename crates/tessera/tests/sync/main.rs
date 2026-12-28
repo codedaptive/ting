@@ -138,6 +138,7 @@ mod zit_status_while_builder_starts;
 mod zit_sparse_pending_count;
 mod zit_sparse_left_out_paths;
 mod zit_sparse_frameworks_from_view;
+mod zit_layered_frameworks_match;
 mod zit_sparse_held_rows;
 mod zit_manifest_scoped_requeue;
 mod zit_format_rebuild_beside;

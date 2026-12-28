@@ -77,7 +77,8 @@ pub(crate) fn index_repo_with(
     );
     let git_state = git_state?;
     paths.sort();
-    let (frameworks, markers) = with_framework_view(root, |view| detect_framework_names_stamped(view, &paths));
+    let (frameworks, markers) =
+        with_framework_view(root, options.commit_tree, |view| detect_framework_names_stamped(view, &paths));
     let total = paths.len();
     let eligible = fresh && options.resolve && store.supports_cold_resolved_write().unwrap_or(false);
     let available = if fresh { (seams.memory)() } else { 0 };
@@ -141,6 +142,7 @@ pub(crate) fn index_repo_with(
         let not_indexed = &not_indexed_pairs(&stats);
         finish_index_build(
             store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed, indexed_at, options.job_step,
+            options.commit_tree,
         )?;
     } else {
         stamp_index_state(&result, &mut |key, value| {

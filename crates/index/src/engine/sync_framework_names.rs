@@ -21,7 +21,7 @@ pub(super) fn sync_framework_names(
             files
         }
     };
-    Ok(Some(with_framework_view(run.root, |view| {
+    Ok(Some(with_framework_view(run.root, run.options.commit_tree, |view| {
         DetectionContext::new(view.folder, &files, view.files).framework_names()
     })))
 }

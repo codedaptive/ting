@@ -28,6 +28,7 @@ pub struct IndexOptions<'a> {
     pub time_left: Option<&'a dyn Fn() -> Duration>,
     pub identity: Option<IdentityRecord>,
     pub required_chain: Option<RequiredChain>,
+    pub commit_tree: bool,
 }
 
 impl Default for IndexOptions<'_> {
@@ -51,6 +52,7 @@ impl Default for IndexOptions<'_> {
             time_left: None,
             identity: None,
             required_chain: None,
+            commit_tree: false,
         }
     }
 }

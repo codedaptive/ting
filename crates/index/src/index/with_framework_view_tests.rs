@@ -6,6 +6,7 @@ use super::with_framework_view::with_framework_view;
 use ::repo_state::git::temp_dir;
 use ::shared::git::{default_vcs, Vcs};
 use ::shared::test_repo::git;
+use ::shared::FileSourceError;
 
 #[test]
 fn zit_with_framework_view_reads_left_out_files_from_head_and_the_rest_from_disk() {
@@ -24,17 +25,25 @@ fn zit_with_framework_view_reads_left_out_files_from_head_and_the_rest_from_disk
     let committed = default_vcs().revision(&sparse).unwrap().0;
     let head = Some(committed.as_str());
 
-    let rows: [(&str, &Path, &str, bool, Option<&str>, &str); 3] = [
-        ("no repository", &plain, "outside/App.swift", false, None, "import UIKit\n"),
-        ("held", &sparse, "inside/App.swift", false, head, "import Edited\n"),
-        ("left out", &sparse, "outside/App.swift", true, head, "import SwiftUI\n"),
+    let tree = sparse.join("scratch/tree");
+    write(&tree, "App.swift", "import SwiftUI\n");
+
+    type Text = Result<Option<&'static str>, FileSourceError>;
+    let missing = Err(FileSourceError::NotFound);
+    #[rustfmt::skip]
+    let rows: [(&str, &Path, bool, &str, bool, Option<&str>, Text); 5] = [
+        ("no repository", &plain, false, "outside/App.swift", false, None, Ok(Some("import UIKit\n"))),
+        ("held", &sparse, false, "inside/App.swift", false, head, Ok(Some("import Edited\n"))),
+        ("left out", &sparse, false, "outside/App.swift", true, head, Ok(Some("import SwiftUI\n"))),
+        ("untracked root in sparse copy, commit tree", &tree, true, "App.swift", false, None, Ok(Some("import SwiftUI\n"))),
+        ("untracked root in sparse copy, working copy", &tree, false, "App.swift", true, head, missing),
     ];
-    for (row, root, path, left_out, head, text) in rows {
-        with_framework_view(root, |view| {
+    for (row, root, commit_tree, path, left_out, head, text) in rows {
+        with_framework_view(root, commit_tree, |view| {
             assert_eq!((view.is_left_out)(path), left_out, "{row}");
             assert_eq!(view.head.as_deref(), head, "{row}");
-            let read = view.files.read_file(&view.folder.join(path), 1024).unwrap();
-            assert_eq!(read.bytes.as_deref(), Some(text.as_bytes()), "{row}");
+            let read = view.files.read_file(&view.folder.join(path), 1024).map(|read| read.bytes);
+            assert_eq!(read, text.map(|text| text.map(|text| text.as_bytes().to_vec())), "{row}");
         });
     }
 }

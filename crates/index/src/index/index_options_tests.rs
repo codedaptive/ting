@@ -27,6 +27,7 @@ fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity(
         cold_reservations: None,
         identity: None,
         required_chain: None,
+        commit_tree: true,
     };
     let snapshot = IndexOptions {
         scan: Some(ScanConfig {
@@ -44,6 +45,7 @@ fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity(
     assert!(!snapshot.parallel_resolve);
     assert_eq!(snapshot.resolve_workers, Some(3));
     assert!(snapshot.job_step);
+    assert!(snapshot.commit_tree);
     assert_eq!(snapshot.scope_digest.as_deref(), Some("digest"));
     assert!(std::ptr::addr_eq(snapshot.files.unwrap(), options.files.unwrap()));
     assert!(std::ptr::addr_eq(snapshot.git.unwrap(), options.git.unwrap()));

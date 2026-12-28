@@ -9,6 +9,7 @@ use ::store::Store;
 pub(crate) fn stamp_frameworks(
     store: &Store,
     root: &Path,
+    commit_tree: bool,
     scanned: &[String],
     frameworks: &[String],
     markers: &[(String, MarkerStamp)],
@@ -16,7 +17,7 @@ pub(crate) fn stamp_frameworks(
 ) {
     let Ok(stored) = store.file_paths() else { return };
     let probed: Vec<String> = markers.iter().map(|(path, _)| path.clone()).collect();
-    let detected = with_framework_view(root, |view| {
+    let detected = with_framework_view(root, commit_tree, |view| {
         let unchanged = stored == scanned && stat_markers(view, &probed) == markers;
         (!unchanged).then(|| DetectionContext::new(view.folder, &stored, view.files).framework_names())
     });

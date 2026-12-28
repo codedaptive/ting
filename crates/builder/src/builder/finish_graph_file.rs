@@ -49,6 +49,7 @@ pub(super) fn finish_graph_file(
         scan: Some(project_scan_config(tree, None)),
         scope_digest: Some(target.scope_digest.clone()),
         time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
+        commit_tree: true,
         ..IndexOptions::default()
     };
     let store = build_graph_file(

@@ -42,7 +42,7 @@ mod integration {
         ];
         for (row, scanned, markers, resolver) in rows {
             let mut pairs = Vec::new();
-            stamp_frameworks(&store, &root, scanned, &passed, markers, &mut |key, value| {
+            stamp_frameworks(&store, &root, false, scanned, &passed, markers, &mut |key, value| {
                 pairs.push((key.to_string(), value.to_string()));
             });
             let expected = [

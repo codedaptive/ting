@@ -30,7 +30,7 @@ pub fn read_index_status_facts<R: FileReads + IndexLayer + SyncReads + ?Sized>(
     };
     let mut path_error = None;
     let facts = assemble_index_status_facts(inputs, EXTRACTION_VERSION, || match reader.file_paths() {
-        Ok(paths) => with_framework_view(root, |view| frameworks_detected_now(view, &paths)),
+        Ok(paths) => with_framework_view(root, false, |view| frameworks_detected_now(view, &paths)),
         Err(error) => {
             path_error = Some(error);
             Vec::new()
