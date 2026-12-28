@@ -4,11 +4,11 @@
 //! probe proves request routing by its "Unknown tool" answer without triggering indexing.
 #![cfg(unix)]
 
-use crate::bounded_output::{bounded_output, bounded_wait, LIMIT};
+use crate::bounded_output::{bounded_output, bounded_wait, bounded_wait_stderr, LIMIT};
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::cell::RefCell;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::rc::Rc;
@@ -80,7 +80,7 @@ impl Launcher {
     fn finish_with_stderr(mut self) -> (i32, String) {
         drop(self.stdin.take());
         let mut child = self.child.borrow_mut();
-        let status = bounded_wait(
+        let (status, stderr) = bounded_wait_stderr(
             &mut child,
             LAUNCHER_COMMAND,
             &self.folder,
@@ -88,8 +88,6 @@ impl Launcher {
             self.since,
             LIMIT,
         );
-        let mut stderr = String::new();
-        child.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
         (status.code().unwrap_or(-1), stderr)
     }
 
@@ -381,7 +379,10 @@ fn validation_a_launcher_replaces_a_server_of_an_older_release() {
     let listener = UnixListener::bind(&socket).unwrap();
     let mut old = Command::new("sleep").arg("30").spawn().unwrap();
     let old_pid = old.id();
-    let reaped = std::thread::spawn(move || old.wait().unwrap());
+    let (reaped, exited) = channel();
+    std::thread::spawn(move || {
+        let _ = reaped.send(old.wait());
+    });
     std::thread::spawn(move || {
         for stream in listener.incoming() {
             let Ok(mut stream) = stream else { return };
@@ -403,8 +404,12 @@ fn validation_a_launcher_replaces_a_server_of_an_older_release() {
 
     let mut client = Launcher::start(&f, &[]);
     assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
-    // The old one was signalled and exited; one from this install holds the lock now.
-    assert!(!reaped.join().unwrap().success());
+    let status = exited.recv_timeout(HANG_GUARD).unwrap_or_else(|error| {
+        // SAFETY: kill takes no pointers; the old server is this test's own child, not yet reaped.
+        unsafe { libc::kill(old_pid as libc::pid_t, libc::SIGKILL) };
+        panic!("the old server (`sleep 30`, pid {old_pid}) did not exit within {HANG_GUARD:?}: {error}")
+    });
+    assert!(!status.unwrap().success());
     let new = wait_until(|| f.server_lock().filter(|l| l["pid"] != json!(old_pid)))
         .expect("a server from this install takes the lock");
     assert_eq!(new["version"], json!(env!("CARGO_PKG_VERSION")));

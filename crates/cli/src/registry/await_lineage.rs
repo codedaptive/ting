@@ -1,7 +1,7 @@
 use ::cli_index::status_lineage_of;
 use ::server_core::deadline::Deadline;
 use ::server_core::projects::StatusLineageRead;
-use ::tool_support::project::StatusLineage;
+use ::tool_status::handlers::status::StatusLineage;
 use std::sync::mpsc::Receiver;
 
 pub(super) fn await_lineage(read: &Receiver<StatusLineageRead>, deadline: &Deadline) -> Option<StatusLineage> {

@@ -1,12 +1,12 @@
 use super::built_memo::BuiltMemo;
 use super::first_build_root::first_build_root;
 use super::first_call_own_layer::first_call_own_layer;
+use super::levels_in_layered_checkout::levels_in_layered_checkout;
+use super::published_own_layer::published_own_layer;
 use super::unfinished_index_root::unfinished_index_root;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
-use ::server_core::anchor::nearest_built_root;
 use ::server_core::projects::folder_key;
-use ::shared::git::canonical_path;
 use ::store::Store;
 use std::path::{Path, PathBuf};
 
@@ -58,7 +58,7 @@ impl CliRoot {
         if let Some(levels) = engine.lineage_over(start) {
             return Self::OverCeiling(start.to_path_buf(), levels);
         }
-        for root in start.ancestors().take(if exact { 1 } else { usize::MAX }) {
+        for root in start.ancestors().take(if exact { 1 } else { levels_in_layered_checkout(start) }) {
             if engine.projects.is_fenced_in(root, folder) {
                 return Self::Ready(root.to_path_buf());
             }
@@ -128,7 +128,7 @@ impl CliRoot {
         let disk = if exact {
             built(start).then(|| start.to_path_buf())
         } else {
-            nearest_built_root(start, built)
+            start.ancestors().take(levels_in_layered_checkout(start)).find(|dir| built(dir)).map(Path::to_path_buf)
         };
         if let Some(root) = disk {
             if own_layer_built(&root) == Some(true) {
@@ -144,14 +144,4 @@ impl CliRoot {
         }
         first_call_own_layer(engine, start, folder, ensure && first_call)
     }
-}
-
-fn published_own_layer(
-    engine: &Engine,
-    start: &Path,
-    exact: bool,
-    own_layer_built: &dyn Fn(&Path) -> Option<bool>,
-) -> Option<PathBuf> {
-    let root = engine.vcs_root(start).filter(|root| !exact || canonical_path(root) == canonical_path(start))?;
-    (own_layer_built(&root) == Some(true)).then_some(root)
 }

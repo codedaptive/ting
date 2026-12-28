@@ -7,8 +7,6 @@
 
 mod botlink;
 pub(crate) mod bounded_output;
-#[cfg(unix)]
-mod bounded_output_tests;
 mod index_commands;
 mod nav;
 mod server_process;

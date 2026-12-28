@@ -6,8 +6,10 @@
 //! `sync` holds the sync lane's measurements of cold builds, syncs and watch-driven syncs, ignored and run by hand,
 //! and tests too large for the sync integration target.
 //! `tools` holds the tools lane's tests that run a real binary or process, or time a traversal.
-//! `process_slot`, `hold_slot`, `repo` and `echo` are tests/cli's, included by path so this binary holds its own lock.
+//! `process_slot`, `hold_slot`, `repo`, `echo` and `bounded_child` are tests/cli's, included by path so this binary holds its own lock.
 
+#[path = "../cli/bounded_child/mod.rs"]
+mod bounded_child;
 #[path = "../cli/echo.rs"]
 mod echo;
 #[path = "../cli/hold_slot.rs"]

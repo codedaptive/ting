@@ -23,6 +23,7 @@ use ::store::schema::STORE_KIT_ID;
 use ::store::schema::STORE_SCHEMA_VERSION;
 use ::tool_status::handlers::status::handle_status_with_measure;
 use ::tool_status::handlers::status::status_definition;
+use ::tool_status::handlers::status::StatusLineage;
 use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::test_project::TestProject;
 
@@ -102,9 +103,8 @@ mod integration {
         let project = TestProject::new("tool-call", &[("src/a.rs", Language::Rust, 2)], false);
         let projects = indexed();
         let inside = project.root().join("src");
-        // The status measurement is injected: the owner is not reached, and the admission is the table's.
         let status_answer: ProjectAnswer = |project, args, mismatch| {
-            handle_status_with_measure(project, args, mismatch, |_, _, _| Ok(None))
+            handle_status_with_measure(project, args, mismatch, StatusLineage::NotRead, |_, _, _| Ok(None))
         };
         let status = ProjectTool {
             name: "status",

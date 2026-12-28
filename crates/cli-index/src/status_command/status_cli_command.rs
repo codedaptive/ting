@@ -14,9 +14,9 @@ use super::status_part::StatusPart;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::server_core::deadline::spawn_read;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
-use ::server_core::anchor::status_lineage_read_of;
+use ::server_core::anchor::{status_lineage_read_of, status_store_path_of};
 use ::shared::git::default_vcs;
-use ::store::location::{database_path_in, index_dir_in};
+use ::store::location::index_dir_in;
 use ::store::{StateRead, Store};
 use std::io::Write;
 use std::sync::Arc;
@@ -110,7 +110,7 @@ pub(super) fn report(
     });
     let project = spawn_status_open(call, layer.is_some());
     let opened = call.deadline.wait_for(&project);
-    let store_format = Store::recorded_format(&database_path_in(root, folder));
+    let store_format = Store::recorded_format(&status_store_path_of(call.status_registry.as_deref(), root, folder));
     let guidance = match opened {
         Some(Ok((handle, StateRead::Read { value, states }))) => {
             let read = StateRead::Read { value: StatusFacts { store_format, ..value }, states };

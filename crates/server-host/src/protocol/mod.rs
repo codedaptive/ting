@@ -36,6 +36,10 @@ mod unfinished_index_root_tests;
 mod late_pick;
 #[cfg(test)]
 mod late_pick_tests;
+mod levels_in_layered_checkout;
+#[cfg(test)]
+mod levels_in_layered_checkout_tests;
+mod published_own_layer;
 mod lineage_command_answer;
 #[cfg(test)]
 mod lineage_command_answer_tests;

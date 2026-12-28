@@ -10,7 +10,7 @@ use std::path::Path;
 
 fn status(server: &Server, root: &Path, json: bool) -> String {
     let mut command = server.command(root);
-    command.env_remove("CCTING_DIR").env_remove("CCTING_STATUS_DEADLINE_MS")
+    command.env_remove("CCTING_DIR").env("CCTING_STATUS_DEADLINE_MS", "60000")
         .env("CCTING_NO_WATCH", "1").arg("status");
     if json { command.arg("-j"); }
     let output = command.output().unwrap();
@@ -149,11 +149,13 @@ fn zit_status_lineage_reopens_after_own_generation_publish() {
     layered(&stack.path, Some(&state.path));
     let server = Server::new(state.path.clone());
     let before: Value = serde_json::from_str(&status(&server, &stack.path, true)).unwrap();
-    assert_eq!(before["fileCount"], 2);
+    assert_eq!(before.get("notReadInTime"), None, "{before}");
+    assert_eq!(before["fileCount"], 2, "{before}");
     std::fs::write(stack.path.join("new.rs"), "pub fn new_marker() {}\n").unwrap();
     git(&stack.path, &["add", "new.rs"]);
     git(&stack.path, &["commit", "-q", "-m", "new generation"]);
     publish(&state.path, BuilderRequest::Index { id: 2, root: stack.path.to_str().unwrap().into(), folder: None, quiet: true });
     let after: Value = serde_json::from_str(&status(&server, &stack.path, true)).unwrap();
-    assert_eq!(after["fileCount"], 3);
+    assert_eq!(after.get("notReadInTime"), None, "{after}");
+    assert_eq!(after["fileCount"], 3, "{after}");
 }

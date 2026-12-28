@@ -65,6 +65,10 @@ mod status_stamp_of;
 pub use status_stamp_of::status_stamp_of;
 #[cfg(test)]
 mod status_stamp_of_tests;
+mod status_store_path_of;
+pub use status_store_path_of::status_store_path_of;
+#[cfg(test)]
+mod status_store_path_of_tests;
 mod status_lineage_read_of;
 pub use status_lineage_read_of::status_lineage_read_of;
 #[cfg(test)]
