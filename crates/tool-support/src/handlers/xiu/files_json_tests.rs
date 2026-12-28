@@ -24,32 +24,3 @@ fn files_json_uses_memory_for_hash_and_staleness() {
         "stale": false
     }]));
 }
-
-#[test]
-fn files_json_leaves_a_left_out_path_out_of_a_flat_sparse_folder() {
-    let mut record = file_record("outside/b.rs", Language::Rust, 1);
-    record.content_hash = hash_content("fn old() {}\n");
-    let fixture = TestProject::with_rows("files-json-sparse", &[], &[], &[record], false);
-    for (path, content) in [("inside/a.rs", "fn a() {}\n"), ("outside/b.rs", "fn old() {}\n")] {
-        let file = fixture.root().join(path);
-        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-        std::fs::write(file, content).unwrap();
-    }
-    for args in [
-        &["init", "-q"][..],
-        &["add", "inside/a.rs", "outside/b.rs"],
-        &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"],
-        &["sparse-checkout", "set", "inside"],
-    ] {
-        let output = std::process::Command::new("git").current_dir(fixture.root()).env("GIT_CONFIG_NOSYSTEM", "1").env("GIT_CONFIG_GLOBAL", "/dev/null").args(args).output().unwrap();
-        assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
-    }
-    assert!(!fixture.root().join("outside/b.rs").exists());
-    let mut source = FileSourceFixture::contract();
-    source.files.push(("outside/b.rs".into(), b"fn a() {}\n".to_vec()));
-    let files = MemoryFileSource::from_fixture(fixture.root(), &source, None, false);
-    let project = fixture.open().with_file_source(Arc::new(files));
-    for (path, hash, stale) in [("outside/b.rs", serde_json::Value::Null, false)] {
-        assert_eq!(files_json(&project, &[path]), json!([{"file": path, "hash": hash, "stale": stale}]));
-    }
-}

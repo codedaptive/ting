@@ -4,7 +4,7 @@ use ::server_core::projects::ProjectHandle;
 use ::shared::Edge;
 use ::shared::FileSourceError;
 use ::shared::Node;
-use ::tool_support::handlers::xiu::left_out_flat;
+use ::tool_support::handlers::xiu::unread;
 use ::tool_support::project::IndexedProject;
 pub(crate) fn flow_branch_label(
     project: &IndexedProject,
@@ -29,7 +29,7 @@ pub(crate) fn flow_branch_label(
     let Some(record) = record else {
         return Ok(String::new());
     };
-    if left_out_flat(project, &caller.file_path) {
+    if unread(project, &caller.file_path).is_some() {
         return Ok(String::new());
     }
     let snapshot = read_explore_file(project, &caller.file_path)?;

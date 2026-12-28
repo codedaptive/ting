@@ -12,6 +12,7 @@ use ::repo_state::WorktreeIndexMismatch;
 use ::tool_support::project::test_project::TestProject;
 
 use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
+use ::tool_status::handlers::status::StatusLineage;
 
 const UNKNOWN_LINE: &str = "**Changes since index:** unknown (measurement timed out or failed; do not assume the index is current)";
 
@@ -46,7 +47,7 @@ fn rit_tools_status_handler_renders_the_injected_counts_line_once() {
         false,
     );
     let calls = Cell::new(0);
-    let result = handle_status_with_measure(&project.open(), &Map::new(), None, |_, _, _| {
+    let result = handle_status_with_measure(&project.open(), &Map::new(), None, StatusLineage::NotRead, |_, _, _| {
         calls.set(calls.get() + 1);
         measured(2, 1, 3)
     });
@@ -66,8 +67,8 @@ fn rit_tools_status_handler_renders_the_unknown_line_for_no_answer_and_for_a_fai
         &[("a.rs", Language::Rust, 1)],
         false,
     );
-    let none = handle_status_with_measure(&project.open(), &Map::new(), None, |_, _, _| Ok(None));
-    let failed = handle_status_with_measure(&project.open(), &Map::new(), None, |_, _, _| {
+    let none = handle_status_with_measure(&project.open(), &Map::new(), None, StatusLineage::NotRead, |_, _, _| Ok(None));
+    let failed = handle_status_with_measure(&project.open(), &Map::new(), None, StatusLineage::NotRead, |_, _, _| {
         Err(unreadable())
     });
     for result in [&none, &failed] {
@@ -92,7 +93,7 @@ fn rit_tools_status_handler_names_a_borrowed_index_through_the_mismatch() {
         index_root: PathBuf::from("/repo/main"),
     };
     let result =
-        handle_status_with_measure(&project.open(), &Map::new(), Some(&mismatch), |_, _, _| {
+        handle_status_with_measure(&project.open(), &Map::new(), Some(&mismatch), StatusLineage::NotRead, |_, _, _| {
             Ok(None)
         });
     assert!(!result.is_error, "{}", text(&result));
@@ -112,7 +113,7 @@ fn rit_tools_status_handler_ignores_the_call_arguments() {
     args.insert("projectPath".into(), json!("/elsewhere"));
     args.insert("path".into(), json!(5));
     args.insert("pattern".into(), json!([]));
-    let with_args = handle_status_with_measure(&project.open(), &args, None, |_, _, _| Ok(None));
-    let bare = handle_status_with_measure(&project.open(), &Map::new(), None, |_, _, _| Ok(None));
+    let with_args = handle_status_with_measure(&project.open(), &args, None, StatusLineage::NotRead, |_, _, _| Ok(None));
+    let bare = handle_status_with_measure(&project.open(), &Map::new(), None, StatusLineage::NotRead, |_, _, _| Ok(None));
     assert_eq!(with_args, bare);
 }

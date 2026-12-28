@@ -1,5 +1,4 @@
 // codechi:test rit
-//! Partial-folder answers over a real sparse working copy and a real index.
 use std::path::Path;
 use std::process::Command;
 use std::sync::Arc;
@@ -18,6 +17,7 @@ use ::tool_nav::handlers::callers::handle_callers::handle_callers;
 use ::tool_nav::handlers::files::{files_definition, handle_files};
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;
 use ::tool_node::handlers::node::handle_file_view;
+use ::tool_status::handlers::status::{handle_status, StatusLineage};
 use ::tool_support::folder::{
     is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_counts,
     PARTIAL_INDEX_SIGN,
@@ -101,6 +101,31 @@ pub(crate) fn layered_sparse_over(base: TestProject) -> (TestProject, TempDir) {
     ).unwrap();
     drop(layer);
     (base, top)
+}
+
+pub(crate) fn head_file_source(root: &Path) -> Arc<dyn ::shared::FileSource> {
+    let vcs = Arc::new(::repo_state::GitVcs::default());
+    let git = vcs.clone();
+    let commit_root = root.to_path_buf();
+    let commit = Arc::new(
+        move |head: Option<&::repo_state::Revision>, read: &mut dyn FnMut(&dyn ::shared::FileSource)| {
+            read(&::shared::RevisionFileSource::new(
+                &*git,
+                &commit_root,
+                head,
+                Some(::shared::HeldPaths {
+                    source: &::source_files::DiskFileSource,
+                    is_held: &|_: &str| false,
+                }),
+            ));
+        },
+    );
+    Arc::new(::repo_state::OwnedLayerFileSource::new(
+        vcs,
+        root.to_path_buf(),
+        Arc::new(::source_files::DiskFileSource),
+        commit,
+    ))
 }
 
 fn jj_field(field: u8, bytes: &[u8]) -> Vec<u8> {
@@ -204,6 +229,140 @@ cases!(unheld_count;
     zit_unheld_jj_all: ("jj-all", NotIndexedCounts { code: 0, data: 0 }),
     zit_unheld_no_repo: ("none", NotIndexedCounts { code: 0, data: 0 }),
 );
+
+fn zit_flat_sparse_grep_leaves_out_a_left_out_path(present: bool) {
+    let nodes = [
+        symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1),
+        symbol("beta", NodeKind::Function, "beta", "outside/b.rs", 1),
+    ];
+    let files = [
+        file_record("inside/a.rs", Language::Rust, 1),
+        file_record("outside/b.rs", Language::Rust, 1),
+    ];
+    let fixture = TestProject::with_rows("left-out-grep", &nodes, &[], &files, true);
+    init_git(fixture.root());
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    let outside = fixture.root().join("outside/b.rs");
+    assert!(!outside.exists());
+    if present {
+        std::fs::create_dir_all(outside.parent().unwrap()).unwrap();
+        std::fs::write(&outside, "pub fn beta() {}\n").unwrap();
+    }
+    let project = fixture.open();
+    let args = json!({"pattern": "beta"}).as_object().unwrap().clone();
+    let result = handle_grep(&project, &args, None);
+    let text = &result.content[0].text;
+    assert!(!result.is_error, "{text}");
+    assert!(!text.contains("outside/b.rs"), "{text}");
+    assert!(!text.contains("could not be read"), "{text}");
+    let args = json!({"pattern": "alpha"}).as_object().unwrap().clone();
+    let text = &handle_grep(&project, &args, None).content[0].text;
+    assert!(text.contains("inside/a.rs"), "{text}");
+}
+
+cases!(zit_flat_sparse_grep_leaves_out_a_left_out_path;
+    zit_flat_sparse_grep_leaves_out_a_left_out_path_absent: false,
+    zit_flat_sparse_grep_leaves_out_a_left_out_path_present_on_disk: true,
+);
+
+fn zit_flat_grep_sparse_state(case: &str) {
+    let nodes = [
+        symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1),
+        symbol("beta", NodeKind::Function, "beta", "outside/b.rs", 1),
+    ];
+    let files = [
+        file_record("inside/a.rs", Language::Rust, 1),
+        file_record("outside/b.rs", Language::Rust, 1),
+    ];
+    let fixture = TestProject::with_rows("flat-grep-sparse-state", &nodes, &[], &files, true);
+    init_git(fixture.root());
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    let (pattern, path, listed) = match case {
+        "disabled" => {
+            git(fixture.root(), &["sparse-checkout", "disable"]);
+            ("beta", "outside/b.rs", true)
+        }
+        "vcs-error" => {
+            let patterns = fixture.root().join(".git/info/sparse-checkout");
+            std::fs::remove_file(&patterns).unwrap();
+            std::fs::create_dir(&patterns).unwrap();
+            ("alpha", "inside/a.rs", false)
+        }
+        _ => unreachable!(),
+    };
+    let args = json!({"pattern": pattern}).as_object().unwrap().clone();
+    let result = handle_grep(&fixture.open(), &args, None);
+    let text = &result.content[0].text;
+    assert!(!result.is_error, "{case}: {text}");
+    assert_eq!(text.contains(path), listed, "{case}: {text}");
+}
+cases!(zit_flat_grep_sparse_state;
+    zit_flat_grep_disabled_sparse_checkout_keeps_the_path_the_patterns_leave_out: "disabled",
+    zit_flat_grep_version_control_error_keeps_the_path_out_of_hits: "vcs-error",
+);
+
+#[test]
+fn zit_flat_grep_nested_in_a_sparse_repository_leaves_out_a_left_out_path() {
+    let repo = TempDir::new("nested-sparse-grep");
+    for (path, content) in [
+        ("sub/inside/a.rs", "pub fn alpha() {}\n"),
+        ("sub/outside/b.rs", "pub fn beta() {}\n"),
+    ] {
+        let file = repo.path.join(path);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, content).unwrap();
+    }
+    git(&repo.path, &["init", "-q"]);
+    git(&repo.path, &["add", "sub/inside/a.rs", "sub/outside/b.rs"]);
+    git(
+        &repo.path,
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "fixture",
+        ],
+    );
+    git(&repo.path, &["sparse-checkout", "set", "sub/inside"]);
+    let outside = repo.path.join("sub/outside/b.rs");
+    assert!(!outside.exists());
+    std::fs::create_dir_all(outside.parent().unwrap()).unwrap();
+    std::fs::write(&outside, "pub fn beta() {}\n").unwrap();
+
+    let sub = repo.path.join("sub");
+    let nodes = [
+        symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1),
+        symbol("beta", NodeKind::Function, "beta", "outside/b.rs", 1),
+    ];
+    let files = [
+        file_record("inside/a.rs", Language::Rust, 1),
+        file_record("outside/b.rs", Language::Rust, 1),
+    ];
+    let writer = Store::open_writer(&database_path(&sub)).unwrap();
+    let batch = StoreBatch {
+        nodes: &nodes,
+        edges: &[],
+        references: &[],
+        files: &files,
+    };
+    writer.finish_index_job(&batch, &[], 1_000).unwrap();
+    writer.fill_search_counts().unwrap();
+    writer.close().unwrap();
+
+    let project = IndexedProject::open(&sub).unwrap();
+    let args = json!({"pattern": "beta"}).as_object().unwrap().clone();
+    let result = handle_grep(&project, &args, None);
+    let text = &result.content[0].text;
+    assert!(!result.is_error, "{text}");
+    assert!(!text.contains("outside/b.rs"), "{text}");
+    assert!(!text.contains("could not be read"), "{text}");
+    let args = json!({"pattern": "alpha"}).as_object().unwrap().clone();
+    let text = &handle_grep(&project, &args, None).content[0].text;
+    assert!(text.contains("inside/a.rs"), "{text}");
+}
 
 #[test]
 fn zit_stale_files_skips_left_out_paths() {
@@ -596,7 +755,7 @@ fn handler_index_answer(case: &str) {
         "files" => handle_files(project, args, mismatch),
         "search" => ::tool_nav::handlers::search::handle_search(project, args, mismatch),
         "impact" => handle_impact(project, args, mismatch),
-        "status" => ::tool_status::handlers::status::handle_status(project, args, mismatch, None),
+        "status" => handle_status(project, args, mismatch, StatusLineage::NotRead),
         "callers" => handle_callers(project, args, mismatch),
         "callees" => ::tool_nav::handlers::callees::handle_callees(project, args, mismatch),
         _ => unreachable!(),

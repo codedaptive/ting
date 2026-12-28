@@ -1,6 +1,4 @@
-use ::tool_support::project::{
-    StatusLineage, StatusLineageGraph, StatusLineagePin, StatusLineageStep,
-};
+use crate::handlers::status::{StatusLineage, StatusLineageGraph, StatusLineageStep};
 
 use super::lineage_section::lineage_section;
 
@@ -11,12 +9,11 @@ fn zut_lineage_section_lines_per_shape() {
         commit: commit.into(),
         state: state.into(),
     };
-    let pin = |id, commit: &str| StatusLineagePin {
-        id,
-        commit: commit.into(),
-    };
+    let pin = |id, commit: &str| graph(id, commit, "retiring");
     let step = |branch: &str, newest, in_progress, pinned| StatusLineageStep {
         branch: branch.into(),
+        parent: (branch == "feature").then(|| "main".into()),
+        scope_digest: "scope-digest".into(),
         newest,
         in_progress,
         pinned,

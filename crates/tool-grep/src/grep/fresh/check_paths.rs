@@ -8,6 +8,7 @@ use std::path::Path;
 
 pub(crate) fn check_paths(
     store: &Store,
+    source: &dyn ::shared::FileSource,
     root: &Path,
     kept: &[RawHit],
     held: &dyn Fn(&str) -> bool,
@@ -21,16 +22,15 @@ pub(crate) fn check_paths(
         let row = store
             .file_by_path(&hit.path)
             .map_err(|error| GrepError::Failed(error.to_string()))?;
-        let same = match row {
-            Some(row) => {
-                if is_line_only_language(row.language) {
-                    checks.line_only.insert(hit.path.clone());
-                }
-                file_matches_row(&root.join(&hit.path), &row).unwrap_or(false)
-            }
-            None => false,
-        };
-        if !same && held(&hit.path) {
+        if row.as_ref().is_some_and(|row| is_line_only_language(row.language)) {
+            checks.line_only.insert(hit.path.clone());
+        }
+        if !held(&hit.path) {
+            continue;
+        }
+        if !row.is_some_and(|row| {
+            file_matches_row(source, &root.join(&hit.path), &row).unwrap_or(false)
+        }) {
             checks.changed.insert(hit.path.clone());
         }
     }

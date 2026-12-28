@@ -4,7 +4,7 @@ use ::ccvcslib::Vcs;
 
 use super::{SparseHold, SparseTop};
 
-pub(crate) fn sparse_hold_of(vcs: &(impl Vcs + ?Sized), top: &SparseTop, path: &str) -> SparseHold {
+pub fn sparse_hold_of(vcs: &(impl Vcs + ?Sized), top: &SparseTop, path: &str) -> SparseHold {
     let (top, prefix) = match top {
         SparseTop::Held => return SparseHold::Held,
         SparseTop::Unknown => return SparseHold::Unknown,

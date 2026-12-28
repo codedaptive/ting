@@ -5,8 +5,8 @@ use ::shared::{FileRecord, FileSource};
 use ::tool_support::completeness::used_records;
 use ::tool_support::file_symbol_nodes;
 use ::tool_support::handlers::xiu::{
-    bytes_hash, catch_up, indexes_path, left_out_flat, root_relative, stale_unless_left_out,
-    symbol_answer_of, SymbolsInAnswer, NOT_INDEXED,
+    bytes_hash, catch_up, indexes_path, root_relative, stale_unless_left_out, symbol_answer_of,
+    unread, SymbolsInAnswer, NOT_INDEXED,
 };
 use ::tool_support::handlers::{answer_json_in_one_state_marked, error_result};
 use ::tool_support::project::IndexedProject;
@@ -27,6 +27,13 @@ pub fn answer_symbols_in(
     };
     let root = project.root();
     let files = project.file_source();
+    if let Some((rel, kind)) = lexical_relative(files, root, file)
+        .and_then(|rel| unread(project, &rel).map(|kind| (rel, kind)))
+    {
+        return answer_json_in_one_state_marked(project, |_| {
+            (json!({"file": rel, "hash": null, "not_indexed": kind.reason(), "symbols": []}), Vec::new())
+        });
+    }
     if let (Some(fresh_sync), Some((path, rel, _))) = (fresh_sync, on_disk(files, root, file)) {
         let record = project.graph().store().file_by_path(&rel).ok().flatten();
         if (record.is_some() || indexes_path(files, root, &rel))
@@ -41,12 +48,6 @@ pub fn answer_symbols_in(
 fn symbols_in_read(project: &IndexedProject, file: &str) -> (Value, Vec<FileRecord>) {
     let root = project.root();
     let files = project.file_source();
-    if let Some(rel) = lexical_relative(files, root, file).filter(|rel| left_out_flat(project, rel)) {
-        return (
-            json!({"file": rel, "hash": null, "not_indexed": NOT_INDEXED, "symbols": []}),
-            Vec::new(),
-        );
-    }
     let Some((path, rel)) = located(files, root, file) else {
         return (no_file(file, root), Vec::new());
     };

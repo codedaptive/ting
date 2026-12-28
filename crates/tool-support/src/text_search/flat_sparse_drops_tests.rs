@@ -1,15 +1,22 @@
 // codechi:test zut
+use super::flat_sparse_drops;
+use ::ccvcslib::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 use std::path::{Path, PathBuf};
 
-use ::ccvcslib::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
-use ::shared::test_support::TempDir;
-use super::left_out_flat::left_out_flat_with;
+struct Sparse(Result<bool, VcsError>);
 
-struct SparseHead(PathBuf);
+impl Vcs for Sparse {
+    fn is_sparse(&self, _: &Path) -> Result<bool, VcsError> {
+        match &self.0 {
+            Ok(sparse) => Ok(*sparse),
+            Err(VcsError::NotAWorkingCopy) => Err(VcsError::NotAWorkingCopy),
+            Err(VcsError::Unavailable) => Err(VcsError::Unavailable),
+            Err(VcsError::Failed(message)) => Err(VcsError::Failed(message.clone())),
+            Err(_) => unreachable!(),
+        }
+    }
 
-impl Vcs for SparseHead {
-    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { Ok(self.0.clone()) }
-    fn sparse_leaves_out(&self, _: &Path, path: &str) -> Result<bool, VcsError> { Ok(path.starts_with("left/")) }
+    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { unimplemented!() }
     fn revision(&self, _: &Path) -> Result<Revision, VcsError> { unimplemented!() }
     fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> { unimplemented!() }
     fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
@@ -25,20 +32,14 @@ impl Vcs for SparseHead {
 }
 
 #[test]
-fn only_flat_sparse_folders_exclude_left_out_paths() {
-    let dir = TempDir::new("left-out-flat");
-    let vcs = SparseHead(dir.path.clone());
-    let sparse = ::repo_state::root_prefix(&vcs, &dir.path);
-    for (has_base, path, prefix, expected) in [
-        (false, "left/b.rs", sparse.as_ref(), true),
-        (false, "held/a.rs", sparse.as_ref(), false),
-        (true, "left/b.rs", sparse.as_ref(), false),
-        (false, "left/b.rs", None, false),
+fn flat_sparse_drops_answers_from_is_sparse() {
+    for (label, answer, expected) in [
+        ("sparse", Ok(true), true),
+        ("not sparse", Ok(false), false),
+        ("not a working copy", Err(VcsError::NotAWorkingCopy), false),
+        ("unavailable", Err(VcsError::Unavailable), true),
+        ("failed", Err(VcsError::Failed("x".into())), true),
     ] {
-        assert_eq!(
-            left_out_flat_with(&vcs, has_base, prefix, path),
-            expected,
-            "{path}: has_base={has_base}, prefix={prefix:?}"
-        );
+        assert_eq!(flat_sparse_drops(&Sparse(answer), Path::new("/repo")), expected, "{label}");
     }
 }

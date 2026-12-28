@@ -8,10 +8,11 @@ use ::tool_support::project::stat_index;
 use ::tool_support::project::IndexedProject;
 
 use super::read_status_changes::read_status_changes;
-use super::status_facts::StatusFacts;
+use super::{StatusFacts, StatusLineage};
 
 pub(super) fn read_status_facts_with_measure(
     project: &IndexedProject,
+    lineage: &StatusLineage,
     measure: impl FnMut(
         &Path,
         &Store,
@@ -52,7 +53,7 @@ pub(super) fn read_status_facts_with_measure(
             built_with_version: build.built_with_version,
             built_with_extraction_version: build.built_with_extraction_version,
             reindex_recommended: build.stale,
-            lineage: None,
+            lineage: lineage.clone(),
         })
     };
     read().map_err(|err| err.to_string())

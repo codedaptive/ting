@@ -4,7 +4,7 @@ use ::graph::disk::path_within_root_in;
 use ::shared::FileSourceError;
 use crate::explore::dedup::file_fingerprint;
 use ::tool_support::completeness::stale_files_with;
-use ::tool_support::handlers::xiu::{left_out_flat, stale_unless_left_out};
+use ::tool_support::handlers::xiu::{stale_unless_left_out, unread};
 use ::tool_support::project::IndexedProject;
 
 pub(crate) fn read_explore_file(
@@ -17,7 +17,7 @@ pub(crate) fn read_explore_file(
         .store()
         .file_by_path(path)
         .map_err(|e| e.to_string())?;
-    if left_out_flat(project, path) {
+    if unread(project, path).is_some() {
         return Ok(FileSnapshot {
             text: String::new(),
             fingerprint: file_fingerprint(""),

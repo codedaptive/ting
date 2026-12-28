@@ -1,5 +1,6 @@
-use super::{bytes_hash, indexes_path, left_out_flat, stale_unless_left_out};
+use super::{bytes_hash, indexes_path, stale_unless_left_out, unread};
 use crate::completeness::stale_files_with;
+use crate::folder::view_file_bytes;
 use crate::project::IndexedProject;
 use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
@@ -13,17 +14,15 @@ pub fn files_json(project: &IndexedProject, paths: &[&str]) -> Value {
     let entries: Vec<Value> = distinct
         .into_iter()
         .map(|file| {
-            if left_out_flat(project, file) {
+            if unread(project, file).is_some() {
                 return json!({"file": file, "hash": null, "stale": false});
             }
-            match path_within_root_in(files, project.root(), file) {
-                Some(path) => json!({
-                    "file": file,
-                    "hash": files.read_file(&path, u64::MAX).ok().and_then(|read| read.bytes).map(|bytes| bytes_hash(&bytes)),
-                    "stale": disk_stale(project, file, &path),
-                }),
-                None => json!({"file": file, "hash": null, "stale": gone_stale(project, file)}),
-            }
+            let hash = view_file_bytes(project, file).map(|bytes| bytes_hash(&bytes));
+            let stale = match path_within_root_in(files, project.root(), file) {
+                Some(path) => disk_stale(project, file, &path),
+                None => hash.is_none() && gone_stale(project, file),
+            };
+            json!({"file": file, "hash": hash, "stale": stale})
         })
         .collect();
     Value::Array(entries)

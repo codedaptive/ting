@@ -29,10 +29,10 @@ pub use partial_index_sign::PARTIAL_INDEX_SIGN;
 pub(crate) use paths_outside_prefixes::paths_outside_prefixes;
 pub(crate) use place_partial_index_sign::place_partial_index_sign;
 pub(crate) use prefixes_hold::prefixes_hold;
-pub(crate) use sparse_hold::SparseHold;
-pub(crate) use sparse_hold_of::sparse_hold_of;
-pub(crate) use sparse_top::SparseTop;
-pub(crate) use sparse_top_of::sparse_top_of;
+pub use sparse_hold::SparseHold;
+pub use sparse_hold_of::sparse_hold_of;
+pub use sparse_top::SparseTop;
+pub use sparse_top_of::sparse_top_of;
 pub use unheld_path_counts::unheld_path_counts;
 pub use view_file_bytes::view_file_bytes;
 #[cfg(test)]

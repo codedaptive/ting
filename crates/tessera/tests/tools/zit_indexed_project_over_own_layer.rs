@@ -12,6 +12,7 @@ use ::shared::test_support::TempDir;
 use ::source_files::DiskFileSource;
 use ::store::location::search_index_file_path;
 use ::store::registry::{Registry, StoreState};
+use ::tool_status::handlers::status::{handle_status, StatusLineage};
 use ::tool_support::project::open_indexed_project_over_own_layer::open_indexed_project_over_own_layer;
 use ::tool_support::project::with_indexed_project::with_indexed_project;
 use ::watch_sync::WatchSyncOptions;
@@ -197,7 +198,7 @@ fn zit_indexed_project_over_own_layer_status_backend_reports_the_own_search_file
         }
         assert_eq!(own_search.is_file(), own_present, "{label}: own search file state");
         with_indexed_project(fixture.handle.as_ref(), |project| {
-            let result = ::tool_status::handlers::status::handle_status::handle_status(project, &Map::new(), None, None);
+            let result = handle_status(project, &Map::new(), None, StatusLineage::NotRead);
             let answer = &result.content[0].text;
             assert!(!result.is_error, "{label}: {answer}");
             let backend = answer.lines().find(|line| line.starts_with("**Backend:**"));

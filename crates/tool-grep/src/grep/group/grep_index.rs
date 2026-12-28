@@ -2,6 +2,7 @@ use super::{assign_ids::assign_ids, group_hits::group_hits, saved_for::saved_for
 use ::server_core::projects::ProjectHandle;
 use crate::grep::fresh::check_paths;
 use crate::grep::result::GrepResult;
+use ::tool_support::folder::{sparse_hold_of, sparse_top_of, SparseHold};
 use ::tool_support::text_search::search_stage;
 use ::tool_support::text_search::GrepError;
 use ::tool_support::text_search::GrepOptions;
@@ -17,15 +18,10 @@ pub fn grep_index(
     let vcs = ::shared::git::default_vcs();
     let sparse = std::cell::OnceCell::new();
     let held = |rel: &str| {
-        ::tool_support::handlers::xiu::held_by_sparse(
-            &vcs,
-            sparse
-                .get_or_init(|| ::repo_state::root_prefix(&vcs, project.root()))
-                .as_ref(),
-            rel,
-        )
+        let top = sparse.get_or_init(|| sparse_top_of(&vcs, project.root()));
+        matches!(sparse_hold_of(&vcs, top, rel), SparseHold::Held)
     };
-    let checks = check_paths(store, project.root(), &raw.hits, &held)?;
+    let checks = check_paths(store, project.file_source(), project.root(), &raw.hits, &held)?;
     let mut groups = group_hits(store, &raw.hits, opts.strict, &checks)
         .map_err(|error| GrepError::Failed(error.to_string()))?;
     groups.sort_by(|a, b| {

@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) enum SparseHold {
+pub enum SparseHold {
     Held,
     LeftOut(PathBuf),
     Unknown,

@@ -2,7 +2,8 @@
 use super::moved_files::moved_files;
 use super::revision_moved_tests::FakeVcs;
 use crate::project::test_project::{file_record, TestProject};
-use ::ccvcslib::{ChangeKind, ChangedPath, ChangesSince, Revision, Vcs};
+use ::ccvcslib::{ChangeKind, ChangedPath, ChangesSince, Revision, Vcs, VcsError};
+use crate::folder::sparse_head_test_support::SparseHead;
 use ::shared::git::default_vcs;
 use ::shared::Language;
 use std::cell::RefCell;
@@ -43,6 +44,24 @@ fn moved_files_lists_the_used_files_changed_since_the_recorded_revision() {
         if asks == 1 {
             assert_eq!(asked[0], ChangesSince::Revision(Revision(recorded.into())), "{name}");
         }
+    }
+}
+
+#[test]
+fn moved_files_omits_unknown_sparse_membership() {
+    let root = Path::new("/repo");
+    for (name, error, path) in [
+        ("unavailable root", Some(VcsError::Unavailable), "src/a.rs"),
+        ("faulty sparse query", None, "faulty/a.rs"),
+    ] {
+        let vcs = SparseHead {
+            root: root.to_path_buf(),
+            error,
+            changed: Some(vec![changed(path, ChangeKind::Changed)]),
+            ..Default::default()
+        };
+        let used = [file_record(path, Language::Rust, 1)];
+        assert_eq!(moved_files(&vcs, root, "abc", &used), Vec::<String>::new(), "{name}");
     }
 }
 

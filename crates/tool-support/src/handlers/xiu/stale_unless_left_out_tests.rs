@@ -24,7 +24,7 @@ fn left_out_paths_are_never_stale_and_held_paths_are_judged_by_the_source() {
         ("held/a.rs", "changed", false),
         ("held/gone.rs", "indexed", true),
     ] {
-        let vcs = SparseHead(dir.path.clone(), None);
+        let vcs = SparseHead { root: dir.path.clone(), ..Default::default() };
         let mut record = file_record(path, Language::Rust, 1);
         record.content_hash = hash_content(indexed);
         assert_eq!(
@@ -59,7 +59,7 @@ fn unknown_sparse_membership_is_not_stale_but_plain_folders_use_the_file_source(
         ("plain folder, changed", Some(VcsError::NotAWorkingCopy), "held/a.rs", "indexed", true),
         ("plain folder, unchanged", Some(VcsError::NotAWorkingCopy), "held/a.rs", "changed", false),
     ] {
-        let vcs = SparseHead(dir.path.clone(), error);
+        let vcs = SparseHead { root: dir.path.clone(), error, ..Default::default() };
         let mut record = file_record(path, Language::Rust, 1);
         record.content_hash = hash_content(indexed);
         let actual = stale_unless_left_out_with(

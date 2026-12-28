@@ -8,8 +8,6 @@ use ::store::{IndexCompletion, LayerId, LayerState};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-/// A `Vcs` answering `revision` with `head` (`None`: unavailable) and `changes` with `changed` (`None`: nothing could
-/// be read), recording each `changes` starting point it is asked for. `moved_files_tests.rs` uses it too.
 pub(super) struct FakeVcs {
     pub head: Option<&'static str>,
     pub changed: Option<Vec<ChangedPath>>,
@@ -37,7 +35,7 @@ impl Vcs for FakeVcs {
     fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
     fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> { unimplemented!() }
     fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> { unimplemented!() }
-    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { Err(VcsError::Unavailable) }
+    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { Err(VcsError::NotAWorkingCopy) }
     fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> { unimplemented!() }
 }
 

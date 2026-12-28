@@ -1,6 +1,4 @@
-use ::tool_support::project::StatusLineage;
-
-use super::change_counts::ChangeCounts;
+use super::{ChangeCounts, StatusLineage};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StatusFacts {
@@ -20,5 +18,5 @@ pub struct StatusFacts {
     pub built_with_version: Option<String>,
     pub built_with_extraction_version: Option<i64>,
     pub reindex_recommended: bool,
-    pub lineage: Option<StatusLineage>,
+    pub lineage: StatusLineage,
 }

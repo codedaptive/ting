@@ -1,6 +1,7 @@
 // codechi:test zit
 use std::sync::Arc;
 
+use ::repo_state::Vcs;
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 use ::shared::Language;
 use ::tool_support::handlers::OneStateAnswer;
@@ -58,6 +59,25 @@ fn file_view_parts_treats_a_flat_sparse_left_out_record_as_outside_below_repo_to
     );
     assert!(!root.join("outside/b.rs").exists());
     assert_outside_view(&IndexedProject::open(&root).unwrap());
+}
+
+#[test]
+fn file_view_parts_does_not_read_a_recorded_unknown_path() {
+    let record = file_record("a.rs", Language::Rust, 1);
+    let fixture = TestProject::with_rows("file-view-unknown", &[], &[], &[record], false);
+    fixture.git(&["init", "-q"]);
+    std::fs::write(fixture.root().join("a.rs"), "fn changed() {}\n").unwrap();
+    let project = fixture.open();
+    std::fs::write(fixture.root().join(".git/config"), "[broken\n").unwrap();
+    let result = ::shared::git::default_vcs().working_copy_root(fixture.root());
+    assert!(matches!(result, Err(::repo_state::VcsError::Failed(_)) | Err(::repo_state::VcsError::Unavailable)), "{result:?}");
+    match file_view_parts(&project, "a.rs", None, None, false) {
+        OneStateAnswer::Answer { body, tail, .. } => {
+            assert!(body.is_empty(), "{body}");
+            assert_eq!(tail, "a.rs: not read: version control did not answer whether the sparse folder holds this path.");
+        }
+        _ => panic!("expected a file view"),
+    }
 }
 
 fn assert_outside_view(project: &IndexedProject) {

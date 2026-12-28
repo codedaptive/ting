@@ -1,11 +1,4 @@
 // codechi:test rit
-//! The "Changes since index" line of `status` over real repositories: `index_repo` indexes populated or empty
-//! roots (`IndexedRepo`), and tests leave them unchanged or edit them. The count tests answer through
-//! `handle_status_with_measure` with repo-state's inline count (`count_changes_since_index`), measured on disk on the
-//! test's own thread: no measurement worker, deadline or shared slot. The registered status `Tool` answers the tests of
-//! what a call can and cannot change (a nested project path, forged arguments), measured from the index's root whatever
-//! path the call names; those share the `status_calls` lock through measurement cleanup. A failed measurement is
-//! unknown, while a failed store read is still the tool's failure.
 
 use std::path::Path;
 
@@ -17,7 +10,7 @@ use ::server_core::protocol::ToolResult;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::cli::registry::tool_registry;
-use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
+use ::tool_status::handlers::status::{handle_status_with_measure, StatusLineage};
 
 use super::indexed_repo::IndexedRepo;
 
@@ -34,8 +27,6 @@ fn write(root: &Path, path: &str, text: &str) {
     std::fs::write(full, text).unwrap();
 }
 
-/// The status answer for a call whose `projectPath` is `project_path`, from `repo`'s session with `args` as the wire
-/// arguments.
 fn status_from(repo: &IndexedRepo, project_path: &Path, args: Value) -> ToolResult {
     let Value::Object(args) = args else {
         panic!("not an object")
@@ -54,14 +45,16 @@ fn status_from(repo: &IndexedRepo, project_path: &Path, args: Value) -> ToolResu
     tool_registry().get("status").unwrap().call(&call).unwrap()
 }
 
-/// The status answer for `repo` with its changes counted inline from the project's root, reader and scan.
 fn status_counted(repo: &IndexedRepo) -> ToolResult {
-    handle_status_with_measure(&repo.project(), &Map::new(), None, |root, store, options| {
-        ::repo_state::count_changes_since_index(root, store, &options.scan).map(Some)
-    })
+    handle_status_with_measure(
+        &repo.project(),
+        &Map::new(),
+        None,
+        StatusLineage::NotRead,
+        |root, store, options| ::repo_state::count_changes_since_index(root, store, &options.scan).map(Some),
+    )
 }
 
-/// The text of a successful `status_counted` answer.
 fn status_counted_text(repo: &IndexedRepo) -> String {
     let result = status_counted(repo);
     assert!(!result.is_error, "{}", result.content[0].text);

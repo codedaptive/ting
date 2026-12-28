@@ -1,7 +1,6 @@
 // codechi:test zut
 use super::status_tool::StatusTool;
-use crate::handlers::status::handle_status;
-use crate::handlers::status::status_definition;
+use crate::handlers::status::{handle_status, status_definition, StatusLineage};
 use ::server_core::protocol::Tool;
 use ::tool_support::registry::project_tool::ProjectTool;
 
@@ -11,7 +10,7 @@ fn the_status_tool_never_asks_for_a_queued_job() {
         project: ProjectTool {
             name: "status",
             definition: status_definition,
-            answer: |project, args, mismatch| handle_status(project, args, mismatch, None),
+            answer: |project, args, mismatch| handle_status(project, args, mismatch, StatusLineage::NotRead),
             worktree_notice: false,
         },
     };

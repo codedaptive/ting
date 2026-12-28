@@ -20,8 +20,6 @@ pub(crate) use unsupported_json::unsupported_json;
 #[cfg(test)]
 mod answer_module_path_tests;
 #[cfg(test)]
-mod answer_module_path_integration_tests;
-#[cfg(test)]
 mod module_path_definition_tests;
 #[cfg(test)]
 mod module_path_json_tests;

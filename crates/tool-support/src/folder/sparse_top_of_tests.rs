@@ -19,7 +19,7 @@ fn sparse_top_resolves_working_copy_prefix_or_fallback() {
         ("outside top", &top.join("../other"), None, Held),
         ("at top", &top, None, Under { top: top.clone(), prefix: "".into() }),
     ] {
-        let vcs = SparseHead(sub.join(".."), error);
+        let vcs = SparseHead { root: sub.join(".."), error, ..Default::default() };
         assert_eq!(sparse_top_of(&vcs, root), expected, "{name}");
     }
 }

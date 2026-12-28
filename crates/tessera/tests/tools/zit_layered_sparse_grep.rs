@@ -6,7 +6,7 @@ use ::tool_support::project::test_project::{file_record, TestProject};
 use ::tool_support::project::IndexedProject;
 use serde_json::json;
 
-use crate::partial_folder::{init_git, layered_sparse_over};
+use crate::partial_folder::{head_file_source, init_git, layered_sparse_over};
 
 fn layered_sparse_grep(held: bool) {
     let nodes = [
@@ -20,13 +20,13 @@ fn layered_sparse_grep(held: bool) {
     let base = TestProject::with_rows("layered-sparse-grep", &nodes, &[], &files, true);
     init_git(base.root());
     let (base, top) = layered_sparse_over(base);
-    if !held {
-        std::fs::create_dir_all(top.path.join("outside")).unwrap();
-        std::fs::write(top.path.join("outside/b.rs"), "pub fn beta() {}\n").unwrap();
-    } else {
+    if held {
         std::fs::write(top.path.join("inside/a.rs"), "pub fn alpha() -> u8 { 1 }\n").unwrap();
     }
-    let project = IndexedProject::open_overlay(&top.path, &[base.root().to_path_buf()]).unwrap();
+    assert!(!top.path.join("outside/b.rs").exists());
+    let project = IndexedProject::open_overlay(&top.path, &[base.root().to_path_buf()])
+        .unwrap()
+        .with_file_source(head_file_source(&top.path));
     let args = json!({"pattern": if held { "alpha" } else { "beta" }})
         .as_object()
         .unwrap()

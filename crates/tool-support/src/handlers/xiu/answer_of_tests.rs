@@ -6,6 +6,9 @@ use ::shared::{Language, NodeKind};
 use ::source_files::hash_content;
 use crate::project::test_project::{file_record, node, TestProject};
 use super::answer_of;
+use crate::folder::sparse_top_of;
+use ::server_core::projects::ProjectHandle;
+use ::shared::git::default_vcs;
 
 #[test]
 fn answer_uses_memory_for_hash_and_source() {
@@ -18,7 +21,7 @@ fn answer_uses_memory_for_hash_and_source() {
     fixture.files.push(("a.rs".into(), b"fn a() {}\n".to_vec()));
     let files = MemoryFileSource::from_fixture(project.root(), &fixture, None, false);
     let opened = project.open().with_file_source(Arc::new(files));
-    let answer = answer_of(&opened, &symbol, true).unwrap();
+    let answer = answer_of(&opened, &sparse_top_of(&default_vcs(), opened.root()), &symbol, true).unwrap();
     assert_eq!(answer.hash, "509a0a5b5ce4e59f5039e30a39324342d7a161296bb8eba761983faaeebf6efd");
     assert_eq!(answer.source.as_deref(), Some("fn a() {}\n"));
     assert!(!answer.stale);
@@ -50,7 +53,7 @@ fn answer_of_reads_left_out_source_as_fresh() {
     let files = MemoryFileSource::from_fixture(fixture.root(), &source, None, false);
     let project = fixture.open().with_file_source(Arc::new(files));
     for (expected_source, expected_stale) in [(Some("fn a() {}\n"), false)] {
-        let answer = answer_of(&project, &symbol, true).unwrap();
+        let answer = answer_of(&project, &sparse_top_of(&default_vcs(), project.root()), &symbol, true).unwrap();
         assert_eq!(answer.source.as_deref(), expected_source);
         assert_eq!(answer.stale, expected_stale);
     }

@@ -5,7 +5,7 @@ use super::{sparse_hold_of, SparseTop};
 
 #[test]
 fn sparse_hold_distinguishes_omitted_paths_from_unknown_membership() {
-    let vcs = SparseHead("repo".into(), None);
+    let vcs = SparseHead { root: "repo".into(), ..Default::default() };
     let under = SparseTop::Under { top: "repo".into(), prefix: "sub/".into() };
     let left = SparseTop::Under { top: "repo".into(), prefix: "left/".into() };
     for (name, top, path, expected) in [

@@ -1,4 +1,4 @@
-use super::held_by_sparse;
+use crate::folder::{sparse_hold_of, sparse_top_of, SparseHold};
 use ::ccvcslib::{ChangeKind, ChangesSince, Revision, Vcs};
 use ::shared::FileRecord;
 use std::collections::HashSet;
@@ -26,9 +26,9 @@ pub fn moved_files(vcs: &dyn Vcs, root: &Path, recorded: &str, used: &[FileRecor
     if matched.peek().is_none() {
         return Vec::new();
     }
-    let sparse = ::repo_state::root_prefix(vcs, root);
+    let top = sparse_top_of(vcs, root);
     matched
-        .filter(|record| held_by_sparse(vcs, sparse.as_ref(), &record.path))
+        .filter(|record| matches!(sparse_hold_of(vcs, &top, &record.path), SparseHold::Held))
         .map(|record| record.path.clone())
         .collect()
 }

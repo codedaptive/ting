@@ -1,4 +1,4 @@
-use ::tool_support::project::{StatusLineage, StatusLineageGraph};
+use super::{StatusLineage, StatusLineageGraph};
 
 pub fn lineage_section(lineage: &StatusLineage) -> String {
     let StatusLineage::Read(steps) = lineage else {

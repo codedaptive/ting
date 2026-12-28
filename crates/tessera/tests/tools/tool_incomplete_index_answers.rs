@@ -1,7 +1,4 @@
 // codechi:test rit
-//! Answers without their own completeness report an interrupted index job; empty and not-found answers are rows too,
-//! and an empty blast answer has its own test. Module-path and imports rows live in
-//! `tool-parse-check`'s `xiu_incomplete_index_answers.rs`; changed rows live in `tool-changed`'s `xiu_changed.rs`.
 
 use std::sync::Arc;
 
@@ -17,7 +14,7 @@ use ::tool_nav::handlers::callees::handle_callees::handle_callees;
 use ::tool_nav::handlers::files::handle_files::handle_files;
 use ::tool_nav::handlers::search::handle_search::handle_search;
 use ::tool_node::handlers::node::handle_node::handle_node;
-use ::tool_status::handlers::status::handle_status::handle_status;
+use ::tool_status::handlers::status::{handle_status, StatusLineage};
 use ::tool_support::project::{open_indexed_project, IndexedProject};
 
 use crate::blast_repo::BlastRepo;
@@ -32,7 +29,7 @@ const SOURCE: &str = "pub fn target() { let marker = 7; }\npub fn caller() { tar
 fn text_answer(project: &IndexedProject, name: &str, args: &Value) -> ToolResult {
     let args = args.as_object().unwrap();
     match name {
-        "status" => handle_status(project, args, None, None),
+        "status" => handle_status(project, args, None, StatusLineage::NotRead),
         "files" => handle_files(project, args, None),
         "search" => handle_search(project, args, None),
         "grep" => handle_grep(project, args, None),

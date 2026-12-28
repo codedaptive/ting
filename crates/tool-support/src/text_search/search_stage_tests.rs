@@ -36,3 +36,18 @@ fn search_stage_finds_a_hit_in_memory_bytes() {
     assert_eq!(result.hits[0].text, "memory needle here");
     assert_eq!(result.hits[0].line, 1);
 }
+
+#[test]
+fn search_stage_reads_a_path_only_the_file_source_holds() {
+    let project = TestProject::new("grep-memory-only", &[("outside/b.rs", Language::Rust, 1)], false);
+    assert!(!project.root().join("outside/b.rs").exists());
+    let mut fixture = FileSourceFixture::contract();
+    fixture.files.push(("outside/b.rs".into(), b"pub fn beta() {}\n".to_vec()));
+    let files = MemoryFileSource::from_fixture(project.root(), &fixture, None, false);
+    let opened = project.open().with_file_source(Arc::new(files));
+    let (result, _) = search_stage(&opened, "beta", &GrepOptions::default()).unwrap();
+    assert_eq!(result.hits.len(), 1);
+    assert_eq!(result.hits[0].path, "outside/b.rs");
+    assert_eq!(result.hits[0].line, 1);
+    assert_eq!(result.truncated.files, 0);
+}

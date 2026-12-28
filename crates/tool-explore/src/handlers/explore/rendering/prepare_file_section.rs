@@ -1,4 +1,3 @@
-//! Every render path uses one snapshot and one proof-gated source-accounting step.
 use super::super::rank::ExploreFileGroup;
 use super::{
     build_adaptive_section, build_cluster_section, build_whole_source, finish_file_section,
@@ -7,13 +6,13 @@ use super::{
 use crate::explore::dedup::served_ranges_for_file;
 use crate::explore::source::file_section_header;
 use crate::explore::source::SourceView;
-use ::tool_support::handlers::xiu::left_out_flat;
+use ::tool_support::handlers::xiu::unread;
 pub(crate) fn prepare_file_section(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,
     budget: &FileBudget,
 ) -> Result<Option<FileSection>, String> {
-    if left_out_flat(ctx.project, &group.path) {
+    if unread(ctx.project, &group.path).is_some() {
         return Ok(None);
     }
     let snapshot = read_explore_file(ctx.project, &group.path)?;

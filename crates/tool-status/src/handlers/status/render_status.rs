@@ -73,7 +73,8 @@ pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatc
         let parsed = facts.parsed_by_language.iter().find(|(name, _)| name == language).map(|(_, p)| *p);
         lines.push(language_line(language, *n, parsed));
     }
-    if let Some(section) = facts.lineage.as_ref().map(lineage_section).filter(|s| !s.is_empty()) {
+    let section = lineage_section(&facts.lineage);
+    if !section.is_empty() {
         lines.push(String::new());
         lines.push(section);
     }

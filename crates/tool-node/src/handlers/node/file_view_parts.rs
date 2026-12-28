@@ -7,7 +7,7 @@ use ::tool_support::file_symbol_nodes;
 use ::tool_support::folder::{is_outside_index, outside_folder_text};
 use ::tool_support::handlers::node::is_config_language::is_config_language;
 use ::tool_support::handlers::tool_failure;
-use ::tool_support::handlers::xiu::left_out_flat;
+use ::tool_support::handlers::xiu::{unread, Unread};
 use ::tool_support::handlers::OneStateAnswer;
 use ::tool_support::project::IndexedProject;
 
@@ -35,10 +35,14 @@ pub(crate) fn file_view_parts(
         let (body, tail) = unmatched(project, files.is_empty(), &lookup, file_arg);
         return OneStateAnswer::Answer { body, tail, completeness: None, used: Vec::new() };
     };
-    if left_out_flat(project, &record.path) {
+    if let Some(kind) = unread(project, &record.path) {
+        let tail = match kind {
+            Unread::Unknown => format!("{}: {}.", record.path, kind.reason()),
+            Unread::LeftOut => outside_folder_text(&record.path),
+        };
         return OneStateAnswer::Answer {
             body: String::new(),
-            tail: outside_folder_text(&record.path),
+            tail,
             completeness: None,
             used: Vec::new(),
         };

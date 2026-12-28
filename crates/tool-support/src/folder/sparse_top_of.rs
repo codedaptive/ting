@@ -5,7 +5,7 @@ use ::shared::git::canonical_path;
 
 use super::SparseTop;
 
-pub(crate) fn sparse_top_of(vcs: &(impl Vcs + ?Sized), root: &Path) -> SparseTop {
+pub fn sparse_top_of(vcs: &(impl Vcs + ?Sized), root: &Path) -> SparseTop {
     let top = match vcs.working_copy_root(root) {
         Ok(top) => canonical_path(&top),
         Err(VcsError::NotAWorkingCopy) => return SparseTop::Held,

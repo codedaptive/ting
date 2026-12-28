@@ -1,17 +1,20 @@
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
+use ::shared::git::default_vcs;
 use ::shared::FileRecord;
 use ::tool_support::completeness::used_records;
+use ::tool_support::folder::sparse_top_of;
 use ::tool_support::handlers::symbols::SymbolMatches;
 use ::tool_support::handlers::xiu::{
     answer_of, behind, bytes_hash, candidates_json, catch_up, file_stale, id_file, indexes_path,
-    not_found, symbol_lookup, SymbolAnswer, SymbolId, NOT_INDEXED,
+    not_found, symbol_lookup, unread, SymbolAnswer, SymbolId, Unread, NOT_INDEXED, NOT_READ,
 };
 use ::tool_support::handlers::{
     answer_json_in_one_state_with_folder_marked, error_result, read_moved_caught_up, OneStateAnswer,
 };
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
+use std::cell::LazyCell;
 use std::path::{Path, PathBuf};
 
 pub fn answer_symbol(
@@ -66,10 +69,11 @@ fn looked_up(
     id_file: Option<&(SymbolId, Option<PathBuf>)>,
 ) -> (Value, Vec<SymbolAnswer>) {
     let matches = symbol_lookup(project, query, id_file.map(|(id, _)| id));
+    let top = LazyCell::new(|| sparse_top_of(&default_vcs(), project.root()));
     let answers: Vec<SymbolAnswer> = matches
         .nodes
         .iter()
-        .filter_map(|node| answer_of(project, node, true))
+        .filter_map(|node| answer_of(project, &top, node, true))
         .collect();
     let body = match answers.as_slice() {
         [] => unanswered(project, query, id_file, &matches),
@@ -84,9 +88,11 @@ fn not_indexed(
     query: &str,
     id_file: Option<&(SymbolId, Option<PathBuf>)>,
 ) -> Option<Value> {
-    let (id, Some(path)) = id_file? else {
-        return None;
-    };
+    let (id, path) = id_file?;
+    if unread(project, &id.file) == Some(Unread::Unknown) {
+        return Some(json!({"id": query, "file": id.file, "hash": null, "not_indexed": NOT_READ}));
+    }
+    let path = path.as_ref()?;
     let recorded = matches!(project.graph().store().file_by_path(&id.file), Ok(Some(_)));
     if recorded || indexes_path(project.file_source(), project.root(), &id.file) {
         return None;

@@ -1,10 +1,11 @@
 use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
 use ::shared::{EntryKind, FileSourceError};
-use ::tool_support::handlers::xiu::left_out_flat;
+use ::tool_support::handlers::xiu::unread;
 use ::tool_support::project::IndexedProject;
+
 pub(crate) fn explore_file_exists(project: &IndexedProject, path: &str) -> Result<bool, String> {
-    if left_out_flat(project, path) {
+    if unread(project, path).is_some() {
         return Ok(false);
     }
     let files = project.file_source();

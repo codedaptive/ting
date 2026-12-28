@@ -1,3 +1,5 @@
+use crate::folder::{sparse_hold_of, sparse_top_of, SparseHold};
+use ::ccvcslib::Vcs;
 use ::shared::git::default_vcs;
 use ::shared::{EntryKind, FileSource, GitignoreRules};
 use ::source_files::{
@@ -10,13 +12,20 @@ pub const NOT_INDEXED: &str =
     "Ting does not index this file: it is ignored, excluded, or not in a language Ting parses.";
 
 pub fn indexes_path(files: &dyn FileSource, root: &Path, rel: &str) -> bool {
+    indexes_path_with(&default_vcs(), files, root, rel)
+}
+
+pub(crate) fn indexes_path_with(vcs: &dyn Vcs, files: &dyn FileSource, root: &Path, rel: &str) -> bool {
+    if matches!(sparse_hold_of(vcs, &sparse_top_of(vcs, root), rel), SparseHold::Unknown) {
+        return false;
+    }
     let config = load_scan_config_with(files, root);
     if !files.metadata(&root.join(rel)).is_ok_and(|metadata| metadata.kind == EntryKind::File) {
         return is_source_file_with(files, rel, Some(&config.overrides), Some(root))
-            && !build_scope_ignore_with(&default_vcs(), files, root, &config, None).ignores(rel)
+            && !build_scope_ignore_with(vcs, files, root, &config, None).ignores(rel)
             && !nested_ignore(files, root, rel, &config.include);
     }
-    would_index_all_with(&default_vcs(), files, root, &[rel], &config) == [IndexAnswer::Indexed]
+    would_index_all_with(vcs, files, root, &[rel], &config) == [IndexAnswer::Indexed]
 }
 
 fn nested_ignore(files: &dyn FileSource, root: &Path, rel: &str, include: &[String]) -> bool {
