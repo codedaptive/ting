@@ -50,7 +50,7 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: xcode-27
+            runner: macos-latest
             target: aarch64-apple-darwin
             smoke: true
     steps:
@@ -70,7 +70,7 @@ jobs:
       - name: Fetch dependencies
         run: cargo fetch --locked
 
-      # xcode-27 is a macOS 27 host; the target is pinned so the binary declares a minimum of macOS 11.0, not
+      # The target is pinned so the binary declares a minimum of macOS 11.0, not
       # only the host's version.
       - name: Build release binary
         env:
@@ -518,39 +518,11 @@ jobs:
           rm -f "${MINISIGN_KEY_FILE}"
           echo "checksums.txt.minisig produced."
 
-      # A release for the tag may already exist, for example with hand-written notes. In that case only the
-      # assets are uploaded (--clobber replaces same-named ones) and its notes are left alone. Otherwise the
-      # release is created with the annotated tag's message as notes, or generated notes for a lightweight tag.
-      # A qualifier in the tag makes a pre-release, which keeps /releases/latest on the current stable release.
-      - name: Create release and upload assets
+      - name: Publish verified five-platform draft
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          files=(assets/flat/* assets/checksums.txt)
-          if [ -f assets/checksums.txt.minisig ]; then
-            files+=(assets/checksums.txt.minisig)
-          fi
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Release $RELEASE_TAG exists; uploading assets and keeping its notes."
-            gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
-            exit 0
-          fi
-          args=(--verify-tag --title "$RELEASE_TAG")
-          case "$RELEASE_TAG" in
-            *-*) args+=(--prerelease) ;;
-          esac
-          if [ "$(git cat-file -t "refs/tags/$RELEASE_TAG" 2>/dev/null)" = "tag" ]; then
-            args+=(--notes-from-tag)
-          else
-            args+=(--generate-notes)
-          fi
-          gh release create "$RELEASE_TAG" "${args[@]}" "${files[@]}"
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/publish.py ccting
 
-      # Fires a repository_dispatch to the Homebrew tap so it re-runs its formula update for this tag. The
-      # tap also runs on a daily schedule as a safety net, so a failed dispatch heals itself. A pre-release
-      # (a qualifier in the tag) never reaches the tap. A missing token skips the dispatch with a warning that
-      # names it; the release itself is already published.
       - name: Notify Homebrew tap
         env:
           HOMEBREW_TAP_PAT: ${{ secrets.HOMEBREW_TAP_PAT }}
