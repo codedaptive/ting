@@ -2,7 +2,7 @@ use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
 use super::current_generation_match::current_generation_match;
 use super::graph_holder::graph_holder;
-use super::layer_matches::layer_matches;
+use super::layer_has_job::layer_has_job;
 use super::leased::leased;
 use super::leased_store_of::leased_store_of;
 use super::{LeasedStore, OwnLayerKey, RegistryStore, RetireOutcome, StoreState};
@@ -26,9 +26,7 @@ pub(super) fn keeper(rows: &dyn RowStore, store: &RegistryStore) -> Result<Optio
             if is_current(rows, key, number)? {
                 return Ok(Some(RetireOutcome::Current));
             }
-            let jobs = "registry_jobs";
-            let running = rows.count(jobs, Some(&layer_matches(rows, jobs, key)?)).map_err(StoreError::Kit)? > 0;
-            Ok(running.then_some(RetireOutcome::NeededByJob))
+            Ok(layer_has_job(rows, key)?.then_some(RetireOutcome::NeededByJob))
         }
     }
 }

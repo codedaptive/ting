@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 
+use super::layer_has_job::layer_has_job;
 use super::layer_matches::layer_matches;
 use super::{OwnLayerKey, Registry, RetireOutcome};
 use crate::database::query::ascending::ascending;
@@ -13,13 +14,12 @@ impl Registry {
         key: &OwnLayerKey,
     ) -> Result<Result<Vec<PathBuf>, RetireOutcome>, StoreError> {
         self.transaction(|rows| {
-            for (table, outcome) in [
-                ("registry_leases", RetireOutcome::Leased),
-                ("registry_jobs", RetireOutcome::NeededByJob),
-            ] {
-                if rows.count(table, Some(&layer_matches(rows, table, key)?)).map_err(StoreError::Kit)? > 0 {
-                    return Ok(Err(outcome));
-                }
+            let leases = "registry_leases";
+            if rows.count(leases, Some(&layer_matches(rows, leases, key)?)).map_err(StoreError::Kit)? > 0 {
+                return Ok(Err(RetireOutcome::Leased));
+            }
+            if layer_has_job(rows, key)? {
+                return Ok(Err(RetireOutcome::NeededByJob));
             }
             let generations = "registry_own_generations";
             let generation_match = layer_matches(rows, generations, key)?;
