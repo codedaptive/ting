@@ -11,7 +11,7 @@ fn the_status_tool_never_asks_for_a_queued_job() {
         project: ProjectTool {
             name: "status",
             definition: status_definition,
-            answer: handle_status,
+            answer: |project, args, mismatch| handle_status(project, args, mismatch, None),
             worktree_notice: false,
         },
     };

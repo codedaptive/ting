@@ -115,7 +115,6 @@ impl Indexed {
 
 #[test]
 fn rit_status_is_the_forks_heading_counts_and_sections() {
-    // The query of golden status/text.txt (`status .`).
     let repo = indexed("status");
     let _status = status_calls();
     let text = repo.text("status", json!({}));
@@ -169,7 +168,14 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
     assert_eq!(names, sorted);
     assert_eq!(
         lines[languages + 1..],
-        ["- python: 1", "- rust: 3", "", "Index: no revision write 1"]
+        [
+            "- python: 1",
+            "- rust: 3",
+            "",
+            "**Lineage:** not read (no registry, another format, or busy)",
+            "",
+            "Index: no revision write 1",
+        ]
     );
 }
 

@@ -32,7 +32,7 @@ const SOURCE: &str = "pub fn target() { let marker = 7; }\npub fn caller() { tar
 fn text_answer(project: &IndexedProject, name: &str, args: &Value) -> ToolResult {
     let args = args.as_object().unwrap();
     match name {
-        "status" => handle_status(project, args, None),
+        "status" => handle_status(project, args, None, None),
         "files" => handle_files(project, args, None),
         "search" => handle_search(project, args, None),
         "grep" => handle_grep(project, args, None),
