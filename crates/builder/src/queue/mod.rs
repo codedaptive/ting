@@ -108,6 +108,7 @@ mod graph_target;
 mod graph_target_key;
 mod graph_key;
 mod graph_key_of_record;
+mod recorded_pinned_graph;
 mod graph_key_layer;
 mod graph_runner;
 mod builder_queue_enqueue_graph;
@@ -115,11 +116,14 @@ mod builder_queue_graph_branches;
 mod builder_queue_graph_job;
 mod builder_queue_need_graph;
 pub use graph_key::GraphKey;
+pub use recorded_pinned_graph::recorded_pinned_graph;
 pub use graph_target::GraphTarget;
 #[cfg(test)]
 mod graph_target_key_tests;
 #[cfg(test)]
 mod graph_key_of_record_tests;
+#[cfg(test)]
+mod recorded_pinned_graph_tests;
 #[cfg(test)]
 mod graph_key_layer_tests;
 #[cfg(test)]
