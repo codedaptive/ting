@@ -215,15 +215,7 @@ fn zit_builder_idle_exits_after_losing_a_held_database() {
     assert!(crate::builder_process_support::wait_for(|| job_ended_ok(&state, "catch-up", repo.to_str().unwrap())));
     assert_eq!(writer_pid(&repo), Some(child.0.id()));
     std::fs::remove_file(::store::location::database_path(&repo)).unwrap();
-    let code = exit_within(&mut child, LIMIT).and_then(|status| status.code());
-    if code != Some(3) {
-        eprintln!("DIAG builder.log:\n{}", builder_log(&state).join("\n"));
-        eprintln!("DIAG db exists: {}", ::store::location::database_path(&repo).exists());
-        let db_dir = ::store::location::database_path(&repo).parent().unwrap().to_path_buf();
-        eprintln!("DIAG db dir: {:?}", std::fs::read_dir(&db_dir).map(|d| d.map(|e| e.unwrap().path()).collect::<Vec<_>>()));
-        eprintln!("DIAG repo dir: {:?}", std::fs::read_dir(&repo).unwrap().map(|e| e.unwrap().path()).collect::<Vec<_>>());
-    }
-    assert_eq!(code, Some(3), "rule 9: idle exit");
+    assert_eq!(exit_within(&mut child, LIMIT).and_then(|status| status.code()), Some(3), "rule 9: idle exit");
     assert_eq!(builder_pid_file(&state), None);
 }
 
