@@ -53,11 +53,12 @@ pub(crate) fn try_bounded_output(
 pub(crate) fn bounded_wait(
     child: &mut Child,
     command_line: &str,
+    folder: &Path,
     state: Option<&Path>,
     since: SystemTime,
     limit: Duration,
 ) -> ExitStatus {
-    Run::new(None, false)
+    Run::new(Some(folder), false)
         .wait(child, command_line, state, since, limit)
         .unwrap_or_else(|evidence| panic!("{evidence}"))
 }

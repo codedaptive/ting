@@ -22,6 +22,7 @@ struct Launcher {
     child: Rc<RefCell<Child>>,
     stdin: Option<ChildStdin>,
     lines: Receiver<String>,
+    folder: PathBuf,
     state: PathBuf,
     since: SystemTime,
 }
@@ -32,11 +33,12 @@ impl Launcher {
     }
 
     fn start_inner(fixture: &Fixture, extra: &[(&str, &str)], capture_stderr: bool) -> Launcher {
+        let folder = fixture.repo();
         let state = fixture.state();
         let since = SystemTime::now();
         let mut child = Command::new(env!("CARGO_BIN_EXE_ccting"))
             .args(["serve", "--mcp"])
-            .current_dir(fixture.repo())
+            .current_dir(&folder)
             .env("CCTING_STATE_DIR", &state)
             .env_remove("CCTING_NO_DAEMON")
             .env_remove("CCTING_MCP_TOOLS")
@@ -60,6 +62,7 @@ impl Launcher {
             child,
             stdin,
             lines,
+            folder,
             state,
             since,
         }
@@ -80,6 +83,7 @@ impl Launcher {
         let status = bounded_wait(
             &mut child,
             LAUNCHER_COMMAND,
+            &self.folder,
             Some(&self.state),
             self.since,
             LIMIT,
@@ -95,6 +99,7 @@ impl Launcher {
         let status = bounded_wait(
             &mut child,
             LAUNCHER_COMMAND,
+            &self.folder,
             Some(&self.state),
             self.since,
             LIMIT,

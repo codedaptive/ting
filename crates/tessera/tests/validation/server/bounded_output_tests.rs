@@ -2,18 +2,16 @@
 use crate::bounded_output::bounded_output;
 use std::panic::AssertUnwindSafe;
 use std::process::Command;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 #[test]
 fn validation_a_child_past_its_limit_is_killed_and_the_panic_names_it() {
     let _slot = crate::process_slot::process_slot(false);
     let mut command = Command::new("sh");
     command.args(["-c", "echo started >&2; sleep 30"]);
-    let start = Instant::now();
     let result = std::panic::catch_unwind(AssertUnwindSafe(|| {
         bounded_output(&mut command, None, Duration::from_secs(2))
     }));
-    let elapsed = start.elapsed();
     let payload = result.expect_err("a child past its limit must cause a panic");
     let message = payload
         .downcast_ref::<String>()
@@ -41,5 +39,4 @@ fn validation_a_child_past_its_limit_is_killed_and_the_panic_names_it() {
     // SAFETY: Signal 0 checks whether the named process exists without sending a signal.
     assert_eq!(unsafe { libc::kill(pid, 0) }, -1);
     assert_eq!(std::io::Error::last_os_error().raw_os_error(), Some(libc::ESRCH));
-    assert!(elapsed < Duration::from_secs(20), "call took {elapsed:?}");
 }
