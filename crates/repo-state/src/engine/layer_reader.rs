@@ -1,9 +1,10 @@
 use std::path::{is_separator, Path, PathBuf, MAIN_SEPARATOR, MAIN_SEPARATOR_STR};
 
+use super::merge_layer_children::merge_layer_children;
 use super::HeldVerdict;
 use ::shared::{
-    empty_if_missing, held_children, DirListing, EntryKind, FileMetadata, FileRead, FileRequest,
-    FileSource, FileSourceError, UnnamedEntry,
+    empty_if_missing, DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError,
+    UnnamedEntry,
 };
 
 pub(super) struct LayerReader<'r> {
@@ -31,35 +32,6 @@ impl LayerReader<'_> {
 
     fn folder_left_out(&self, rel: &str) -> bool {
         if rel.is_empty() { self.left_out("") } else { self.left_out(&format!("{rel}/")) }
-    }
-
-    fn merge<T>(
-        &self,
-        rel: &str,
-        disk: Vec<T>,
-        commit: Vec<T>,
-        name: impl Fn(&T) -> (&str, EntryKind),
-    ) -> Vec<T> {
-        let keyed = |items: Vec<T>| {
-            items.into_iter().map(|item| {
-                let (name, kind) = name(&item);
-                let mut key = name.to_owned();
-                if kind == EntryKind::Directory {
-                    key.push('/');
-                }
-                (key, item)
-            }).collect()
-        };
-        held_children(
-            rel.as_bytes(),
-            keyed(disk),
-            keyed(commit),
-            |(key, _): &(String, T)| key.as_bytes(),
-            |child| !self.left_out(&String::from_utf8_lossy(child)),
-        )
-        .into_iter()
-        .map(|(_, item)| item)
-        .collect()
     }
 
     fn commit_relative(&self, path: &Path) -> Option<String> {
@@ -124,11 +96,18 @@ impl FileSource for LayerReader<'_> {
         let Some(rel) = self.relative(path) else {
             return self.disk.list_directory(path);
         };
-        let disk = if self.folder_left_out(&rel) { None } else { Some(self.disk.list_directory(path)?) };
-        let mut listing = empty_if_missing(self.commit.list_directory(&self.commit_path(&rel, path)))?;
-        if let Some(disk) = disk {
-            listing.entries = self.merge(&rel, disk.entries, listing.entries, |e| (&e.name, e.kind));
-            listing.unnamed = self.merge(&rel, disk.unnamed, listing.unnamed, |u| (&u.lossy_name, u.kind));
+        let commit = self.commit.list_directory(&self.commit_path(&rel, path));
+        let left_out = self.folder_left_out(&rel);
+        let mut listing = if left_out { commit? } else { empty_if_missing(commit)? };
+        if !left_out {
+            let disk = self.disk.list_directory(path)?;
+            let held = |child: &str| !self.left_out(child);
+            listing.entries = merge_layer_children(
+                &rel, disk.entries, listing.entries, |e| (&e.name, e.kind), held,
+            );
+            listing.unnamed = merge_layer_children(
+                &rel, disk.unnamed, listing.unnamed, |u| (&u.lossy_name, u.kind), held,
+            );
             listing.unnamed.sort();
         }
         listing.entries.sort();
@@ -140,16 +119,23 @@ impl FileSource for LayerReader<'_> {
         let Some(rel) = self.relative(path) else {
             return self.disk.unnamed_paths(path);
         };
-        let disk = if self.folder_left_out(&rel) { None } else { Some(self.disk.unnamed_paths(path)?) };
         let folder = self.commit_path(&rel, path);
-        let mut entries = empty_if_missing(self.commit.unnamed_paths(&folder))?;
+        let commit = self.commit.unnamed_paths(&folder);
+        let left_out = self.folder_left_out(&rel);
+        let mut entries = if left_out { commit? } else { empty_if_missing(commit)? };
         for (_, child) in &mut entries {
             if let Ok(suffix) = child.strip_prefix(&folder) {
                 *child = path.join(suffix);
             }
         }
-        if let Some(disk) = disk {
-            entries = self.merge(&rel, disk, entries, |(u, _)| (&u.lossy_name, u.kind));
+        if !left_out {
+            entries = merge_layer_children(
+                &rel,
+                self.disk.unnamed_paths(path)?,
+                entries,
+                |(u, _)| (&u.lossy_name, u.kind),
+                |child| !self.left_out(child),
+            );
             entries.sort();
         }
         Ok(entries)

@@ -65,7 +65,8 @@ fn held(path: &str) -> HeldVerdict {
 fn list_directory_and_unnamed_paths_take_left_out_children_from_the_commit() {
     use std::ffi::OsString;
     use std::os::unix::ffi::OsStringExt;
-    use ::shared::{EntryKind, FileSourceError};
+    use ::shared::EntryKind::{Directory, File, Symlink};
+    use ::shared::FileSourceError;
 
     fn raw(bytes: &[u8]) -> OsString {
         OsString::from_vec(bytes.to_vec())
@@ -79,18 +80,18 @@ fn list_directory_and_unnamed_paths_take_left_out_children_from_the_commit() {
             links,
             dirs: vec![],
             others: vec![],
-            unnamed: unnamed.iter().map(|name| (raw(name), EntryKind::File)).collect(),
+            unnamed: unnamed.iter().map(|name| (raw(name), File)).collect(),
             unnamed_links: vec![],
         };
         MemoryFileSource::from_fixture(&base, &fixture, None, false)
     };
     let disk = source(
-        &["top/out/b.rs", "top/out_gone/disk.rs"],
-        &[b"top/out/\xffdisk.rs", b"top/in\xff.rs", b"top/out\xffstale.rs"],
+        &["top/out/b.rs", "top/out_gone/disk.rs", "top/outfile/x.rs", "top/local/a.rs"],
+        &[b"top/out/\xffdisk.rs", b"top/in\xff.rs", b"top/out\xffstale.rs", b"top/local/\xffb"],
         vec![],
     );
     let commit = source(
-        &["top/out/b.rs"],
+        &["top/out/b.rs", "top/outfile"],
         &[b"top/out/\xffa", b"top/out/\xffz.rs", b"top/out\xffnew.rs", b"top/in\xffcommit.rs"],
         vec![("top/out_loop".into(), "out_loop".into())],
     );
@@ -98,23 +99,39 @@ fn list_directory_and_unnamed_paths_take_left_out_children_from_the_commit() {
     let rows = [
         (
             "out/",
-            vec!["b.rs"],
-            vec!["\u{FFFD}a", "\u{FFFD}z.rs"],
-            vec![raw(b"out/\xffa"), raw(b"out/\xffz.rs")],
+            Ok((
+                vec![("b.rs", File)],
+                vec!["\u{FFFD}a", "\u{FFFD}z.rs"],
+                vec![raw(b"out/\xffa"), raw(b"out/\xffz.rs")],
+            )),
         ),
-        ("out_gone/", vec![], vec![], vec![]),
+        ("out_gone/", Err(FileSourceError::NotFound)),
+        ("outfile/", Err(FileSourceError::NotADirectory)),
+        ("local/", Ok((vec![("a.rs", File)], vec!["\u{FFFD}b"], vec![raw(b"local/\xffb")]))),
         (
             "",
-            vec!["out", "out_loop"],
-            vec!["in\u{FFFD}.rs", "out\u{FFFD}new.rs"],
-            vec![raw(b"in\xff.rs"), raw(b"out\xffnew.rs")],
+            Ok((
+                vec![("local", Directory), ("out", Directory), ("out_loop", Symlink), ("outfile", File)],
+                vec!["in\u{FFFD}.rs", "out\u{FFFD}new.rs"],
+                vec![raw(b"in\xff.rs"), raw(b"out\xffnew.rs")],
+            )),
         ),
     ];
-    for (folder, names, unnamed, paths) in rows {
+    for (folder, expected) in rows {
         let path = top.join(folder);
-        let listing = reader.list_directory(&path).unwrap();
-        let children = reader.unnamed_paths(&path).unwrap();
-        let entries: Vec<_> = listing.entries.into_iter().map(|e| e.name).collect();
+        let listing = reader.list_directory(&path);
+        let children = reader.unnamed_paths(&path);
+        let (names, unnamed, paths) = match expected {
+            Ok(values) => values,
+            Err(error) => {
+                assert_eq!(listing.unwrap_err(), error, "{path:?}");
+                assert_eq!(children.unwrap_err(), error, "{path:?}");
+                continue;
+            }
+        };
+        let listing = listing.unwrap();
+        let children = children.unwrap();
+        let entries: Vec<_> = listing.entries.iter().map(|e| (e.name.as_str(), e.kind)).collect();
         let listed: Vec<_> = listing.unnamed.into_iter().map(|u| u.lossy_name).collect();
         let (lossy, actual): (Vec<_>, Vec<_>) = children.into_iter().map(|(u, p)| (u.lossy_name, p)).unzip();
         assert_eq!(entries, names, "{path:?}");
