@@ -82,15 +82,18 @@ fn status_view_matches_locked_readers() {
 
 #[test]
 fn status_view_counts_unclassified_cold_builds_on_other_roots() {
+    use std::path::Path;
+
     use super::builder_test_support::idle_shared;
     use super::queue_place_of::queue_place_of;
+    use super::root_key::root_key;
     use crate::{JobKind, QueuePlace};
 
     let (shared, _recorded) = idle_shared("busy-cold-builds");
     {
         let mut state = shared.lock();
         for root in ["/one", "/two"] {
-            state.queue.enqueue(JobKind::ColdBuild, root, None, &[]).unwrap();
+            state.queue.enqueue(JobKind::ColdBuild, &root_key(Path::new(root)), None, &[]).unwrap();
         }
     }
     let read = || queue_place_of(&shared, "/two", None);

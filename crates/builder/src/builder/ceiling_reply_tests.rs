@@ -1,5 +1,6 @@
 // codechi:test zut
 use std::cell::Cell;
+use std::path::Path;
 
 use super::ceiling_reply::ceiling_reply;
 use super::{BuilderRequest, OverCeiling};
@@ -17,9 +18,9 @@ fn ceiling_reply_checks_only_requests_for_work() {
     let release = BuilderRequest::Release { id: 4, root: "/released".into(), folder: None };
     let freshness = BuilderRequest::CheckFreshness { id: 5, root: "/fresh".into(), folder: None };
     for (request, over, calls, expected) in [
-        (ensure(1), true, 1, Some((1, "/project"))),
-        (index, true, 1, Some((2, "/index"))),
-        (freshness, true, 1, Some((5, "/fresh"))),
+        (ensure(1), true, 1, Some((1, ::shared::git::canonical_path(Path::new("/project")).display().to_string()))),
+        (index, true, 1, Some((2, "/index".into()))),
+        (freshness, true, 1, Some((5, "/fresh".into()))),
         (ensure(3), false, 1, None),
         (release, true, 0, None),
     ] {
