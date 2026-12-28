@@ -7,7 +7,7 @@ use std::sync::{mpsc, Arc, Mutex};
 use ::builder::{BuilderRequest, BuilderService};
 use ::repo_state::GitVcs;
 use ::store::location::{database_path, graph_file_path};
-use ::store::registry::{GraphRecord, JobTarget, Registry, RegistryState, RegistryStore, RetireOutcome, StoreState};
+use ::store::registry::{GraphRecord, JobTarget, OwnLayerKey, Registry, RegistryState, RegistryStore, RetireOutcome, StoreState};
 use ::store::{FileReads, LayeredStore, NodeReads, OverlayBase, Store};
 use serde_json::{json, Value};
 
@@ -296,15 +296,26 @@ fn zit_graph_job_holds_its_copy_source_until_the_job_ends() {
     let state = f.state.clone();
     let (send, outcome) = mpsc::channel();
     let first = std::sync::atomic::AtomicBool::new(true);
-    driver.service.on_graph_before_seal(Arc::new(move |_: i64, _: i64, _: &str| {
+    driver.service.on_graph_before_seal(Arc::new(move |_: i64, job_id: i64, _: &str| {
         if first.swap(false, Ordering::SeqCst) {
             let result = Registry::open(&state).unwrap()
                 .retire_store(&RegistryStore::Graph(old.graph_id), i64::MAX, 0).unwrap();
-            send.send(result).unwrap();
+            send.send((result, job_id)).unwrap();
         }
     }));
     f.move_zone();
-    assert_eq!(outcome.recv_timeout(EVENT_HANG_GUARD).unwrap(), RetireOutcome::NeededByJob);
+    let (outcome, job_id) = outcome.recv_timeout(EVENT_HANG_GUARD).unwrap();
+    assert_eq!(outcome, RetireOutcome::NeededByJob);
+    assert!(wait_for(|| Registry::open(&f.state).and_then(|registry| registry.read())
+        .is_ok_and(|registry| registry.jobs.iter().all(|job| job.job_id != job_id))));
+    assert_eq!(
+        Registry::open(&f.state).unwrap().retire_store(&RegistryStore::Graph(old.graph_id), i64::MAX, 0).unwrap(),
+        RetireOutcome::PinnedBy(OwnLayerKey {
+            folder: f.requests[0].to_string_lossy().into_owned(),
+            index_folder: ".ccting".into(),
+        }),
+    );
+    assert!(read(&f.state).graphs.iter().any(|graph| graph.graph_id == old.graph_id));
 }
 
 #[test]
