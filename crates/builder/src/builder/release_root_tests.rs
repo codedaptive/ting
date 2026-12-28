@@ -1,7 +1,9 @@
 // codechi:test rit
+use std::path::Path;
 use std::sync::Arc;
+use std::time::Instant;
 
-use super::builder_test_support::{idle_shared, indexed_repo, service, LIMIT};
+use super::builder_test_support::{idle_shared, indexed_repo, service, LIMIT, LONG};
 use super::caught_up::caught_up;
 use super::finish_job::finish_job;
 use super::hold::Hold;
@@ -10,6 +12,7 @@ use super::hold_phase::HoldPhase;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::release_root::release_root;
+use super::root_key::root_key;
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::try_acquire_writer_lock;
 use ::host_lock::writer::WriterAcquire;
@@ -22,11 +25,12 @@ use super::builder_test_support::default_key;
 #[test]
 fn releasing_one_folder_leaves_the_roots_hold_in_another_folder() {
     let (shared, _) = idle_shared("release-root-folder");
-    let alt = HoldKey { root: "/r".into(), folder: Some("cg-alt".into()) };
-    shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
+    let key = root_key(Path::new("/r"));
+    let alt = HoldKey { root: key.clone(), folder: Some("cg-alt".into()) };
+    shared.lock().holds.insert(default_key(&key), Hold::opening(1));
     shared.lock().holds.insert(alt, Hold::opening(2));
     release_root(&shared, "/r", Some("cg-alt"));
-    assert_eq!(shared.lock().holds.keys().cloned().collect::<Vec<_>>(), [default_key("/r")]);
+    assert_eq!(shared.lock().holds.keys().cloned().collect::<Vec<_>>(), [default_key(&key)]);
 }
 
 mod integration {
@@ -69,7 +73,9 @@ mod integration {
             std::thread::spawn(move || release_root(&shared, &key, None))
         };
         let mut state = shared.lock();
-        while !state.holds[&default_key(&key)].closed {
+        let deadline = Instant::now() + LONG;
+        while !state.holds.get(&default_key(&key)).is_some_and(|hold| hold.closed) {
+            assert!(Instant::now() < deadline, "hang guard: release did not mark the hold closed");
             state = shared.wait(state, LIMIT);
         }
 
@@ -87,8 +93,7 @@ mod integration {
     #[test]
     fn rit_a_release_frees_writer_pid_while_the_hold_is_still_in_the_map() {
         use std::sync::{mpsc, Mutex};
-        use std::time::Instant;
-        use super::super::builder_test_support::{idle_shared_with, LONG};
+        use super::super::builder_test_support::idle_shared_with;
 
         let root = indexed_repo("release-root-order-repo");
         let key = root.to_string_lossy().into_owned();

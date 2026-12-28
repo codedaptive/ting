@@ -1,5 +1,6 @@
 // codechi:test zit
 use std::sync::{mpsc, Arc, Mutex, Weak};
+use std::time::Instant;
 
 use super::super::builder_test_support::{indexed_repo, recorded, LIMIT, LONG};
 use super::super::hold_root::hold_root;
@@ -13,8 +14,6 @@ mod integration {
 
     #[test]
     fn rit_teardown_waits_for_a_running_jobs_end_before_removing_its_tree_on_success_and_unwind() {
-        // Residual limit: a job running 60 s after stop returns (Drop's own stop grants grace first) fails and may outlive its
-        // tree. This job waits on the stop condition itself, so its end is deterministic, with no sleep or timeout delay.
         for panics in [false, true] {
             let (send, take) = mpsc::channel();
             let outcome = std::panic::catch_unwind(move || {
@@ -31,11 +30,11 @@ mod integration {
                         began.send(()).unwrap();
                         let shared = for_job.lock().unwrap().as_ref().unwrap().upgrade().unwrap();
                         let mut state = shared.lock();
+                        let deadline = Instant::now() + LONG;
                         while !state.stopping {
+                            assert!(Instant::now() < deadline, "hang guard: the service did not start stopping");
                             state = shared.wait(state, LIMIT);
                         }
-                        // The end callback is the final write under test; discard the fixture's hold so the job need not
-                        // rebuild a search sidecar. Drop it outside the state lock because it owns a watcher.
                         let hold = state.holds.remove(&default_key(&key));
                         drop(state);
                         drop(hold);

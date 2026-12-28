@@ -9,6 +9,7 @@ use super::builder_test_support::{default_key, idle_shared, indexed_repo, servic
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::handle_request::{handle_request, reply};
+use super::root_key::root_key;
 use super::{BuilderReply, BuilderRequest, BuilderToServer, MaintenanceReport, StepOutcome, SyncAnswer};
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
@@ -66,10 +67,11 @@ fn an_asking_queue_place_moves_its_job_and_pushes_fresh_places_while_a_plain_one
     use super::BuilderPush;
     let (shared, recorded) = idle_shared("handle-request-ask");
     let mut state = shared.lock();
-    state.queue.enqueue(JobKind::ColdBuild, "/one", None, &[]).unwrap();
+    let key = |root: &str| root_key(Path::new(root));
+    state.queue.enqueue(JobKind::ColdBuild, &key("/one"), None, &[]).unwrap();
     state.queue.lease_next().unwrap();
-    let two = state.queue.enqueue(JobKind::ColdBuild, "/two", None, &[]).unwrap();
-    let three = state.queue.enqueue(JobKind::ColdBuild, "/three", None, &[]).unwrap();
+    let two = state.queue.enqueue(JobKind::ColdBuild, &key("/two"), None, &[]).unwrap();
+    let three = state.queue.enqueue(JobKind::ColdBuild, &key("/three"), None, &[]).unwrap();
     let jobs = state.queue.unclassified();
     drop(state);
     let classified = crate::queue::classify_jobs(&shared.options.state_dir, jobs);
@@ -104,7 +106,7 @@ fn a_requests_folder_names_the_hold_it_reaches() {
     let (shared, recorded) = idle_shared("handle-request-folder");
     let mut foreign = Hold::opening(1);
     foreign.phase = HoldPhase::Foreign { next_try: std::time::Instant::now() };
-    shared.lock().holds.insert(default_key("/r"), foreign);
+    shared.lock().holds.insert(default_key(root_key(Path::new("/r"))), foreign);
 
     let rows: [(Option<&str>, bool, Option<&str>); 2] =
         [(None, false, Some("LockUnavailableError")), (Some("cg-alt"), false, Some("NotHeldError"))];
@@ -119,7 +121,7 @@ fn a_requests_folder_names_the_hold_it_reaches() {
 #[test]
 fn catch_up_start_replies_without_a_result_for_the_requested_folder() {
     let (shared, recorded) = idle_shared("handle-request-start");
-    shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
+    shared.lock().holds.insert(default_key(root_key(Path::new("/r"))), Hold::opening(1));
     for (id, folder, ok) in [(1, None, true), (2, Some("cg-alt"), false)] {
         handle_request(&shared, BuilderRequest::CatchUpStart {
             id,
