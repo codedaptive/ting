@@ -1,4 +1,4 @@
-pub(crate) fn held_children<T>(
+pub fn held_children<T>(
     rel: &[u8], held: Vec<T>, left_out: Vec<T>, name: impl Fn(&T) -> &[u8], is_held: impl Fn(&[u8]) -> bool,
 ) -> Vec<T> {
     let child_is_held = |item: &T| {
