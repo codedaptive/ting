@@ -16,7 +16,6 @@ sha2.workspace = true
 shared = { path = "../shared" }
 
 [dev-dependencies]
-persistence-kit = { workspace = true, features = ["test-support"] }
 rusqlite.workspace = true
 store = { path = ".", features = ["test-support"] }
 
