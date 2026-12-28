@@ -1,10 +1,12 @@
 // codechi:test zit
 use crate::test_dir::TestDir;
 
+use super::adapter::adapter;
 use super::failed_at_the_ps_cap::failed_at_the_ps_cap;
-use super::fork_stop_tests::{adapter, fork_setup, start};
+use super::fork_setup::fork_setup;
 use super::inspection_hang_bounds::HANG_LAST_RESORT;
 use super::inspection_started::inspection_started;
+use super::start::start;
 use super::{
     install_ps_shim, is_alive, ps_shim_running, read_shim_trace, run_sh, shim_reservations,
     wait_until, Reaper, ShimEvidence,

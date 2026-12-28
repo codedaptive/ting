@@ -1,7 +1,7 @@
 use serde_json::Value;
 
-use crate::done::freshness::split_raw;
-use crate::done::stdout_json;
+use super::super::freshness::split_raw;
+use super::super::stdout_json;
 
 pub fn index_state_pins(raw: &str) -> Result<Vec<String>, String> {
     let answer = stdout_json(&split_raw(raw).stdout).ok_or("status answer is not JSON")?;

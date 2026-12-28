@@ -1,11 +1,12 @@
 // codechi:test zit
 use std::time::{Duration, Instant};
 
-use crate::test_dir::TestDir;
+use super::super::test_dir::TestDir;
 
+use super::adapter::adapter;
 use super::assert_never_terminated::assert_never_terminated;
 use super::failed_at_the_ps_cap::failed_at_the_ps_cap;
-use super::fork_stop_tests::{adapter, fork_setup};
+use super::fork_setup::fork_setup;
 use super::inspection_hang_bounds::HANG_LAST_RESORT;
 use super::inspection_started::inspection_started;
 use super::snapshot_diag_stall::StalledStop;
@@ -16,7 +17,8 @@ const STALL: Duration = Duration::from_secs(21);
 
 #[test]
 #[ignore = "validation: a real 21 s SIGSTOP stall against the stop's real 20 s budget, the point of the test"]
-fn cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget() {
+fn cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget(
+) {
     let root = TestDir::new("cleanup-inspection-stall-clock");
     let _evidence = ShimEvidence {
         root: root.path.clone(),

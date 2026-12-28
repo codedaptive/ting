@@ -1,5 +1,5 @@
-use crate::done::RuleOutcome::{Fail, NotRun, Pass};
-use crate::done::{RuleOutcome, RuleVerdict};
+use super::super::RuleOutcome::{Fail, NotRun, Pass};
+use super::super::{RuleOutcome, RuleVerdict};
 
 use super::{compare_level, LineageRun, LEVEL_QUERIES};
 

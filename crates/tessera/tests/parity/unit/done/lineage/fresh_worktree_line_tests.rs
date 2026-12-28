@@ -41,6 +41,33 @@ fn zut_fresh_worktree_line() {
             ],
             "\nFresh worktree: 3-fresh cut from lineage-request at c0ffee; first call exit 75 (building); ready in 12 s; no job.\n",
         ),
+        (
+            "ready exit 0",
+            vec![
+                ("fresh_worktree", "cut"),
+                ("fresh_root", "/w/run/levels/3-fresh"),
+                ("fresh_parent", "lineage-request"),
+                ("fresh_commit", "c0ffee"),
+                ("fresh_first_call_exit", "75"),
+                ("fresh_first_call_note", "queued"),
+                ("fresh_ready_exit", "0"),
+                ("seconds_fresh_ready", "4"),
+            ],
+            "\nFresh worktree: 3-fresh cut from lineage-request at c0ffee; first call exit 75 (queued); ready in 4 s; no job.\n",
+        ),
+        (
+            "query failed",
+            vec![
+                ("fresh_worktree", "cut"),
+                ("fresh_root", "/w/run/levels/3-fresh"),
+                ("fresh_parent", "lineage-request"),
+                ("fresh_commit", "c0ffee"),
+                ("fresh_first_call_exit", "1"),
+                ("fresh_first_call_note", "none"),
+                ("fresh_ready_exit", "1"),
+            ],
+            "\nFresh worktree: 3-fresh cut from lineage-request at c0ffee; first call exit 1 (none); query exit 1, answer in fresh-worktree/probe.txt; no job.\n",
+        ),
     ] {
         let run = LineageRun {
             name: "r".into(),

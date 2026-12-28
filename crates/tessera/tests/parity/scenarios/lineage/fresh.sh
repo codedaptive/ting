@@ -49,44 +49,46 @@ fresh_compare() {
 
 fresh_wait() {
   fresh_mark=$(log_mark) || broke 'read builder.log'
-  fresh_first=yes; fresh_status_seen=no
+  fresh_first=yes; fresh_status_seen=no; fresh_fail=
   fresh_bound=${PARITY_LINEAGE_READY_S:-900}
   since=$(date +%s)
   wait_until "$fresh_bound" fresh_ready || {
     fact "$facts" not_ready "fresh $(( $(date +%s) - since ))"
     broke "not ready after $fresh_bound seconds"
   }
-  fact "$facts" seconds_fresh_ready "$(( $(date +%s) - since ))"
-  cp "$fresh_out/probe.txt" "$fresh_out/ready.txt" || broke 'write fresh-worktree/ready.txt'
-  fact "$facts" fresh_ready_exit 0
-  [ "$fresh_status_seen" = yes ] || fact "$facts" fresh_status 'not taken: no queued answer before ready'
+  if [ -n "$fresh_fail" ]; then
+    fact "$facts" fresh_ready_exit "$fresh_fail"
+    [ "$fresh_status_seen" = yes ] || fact "$facts" fresh_status "not taken: query exit $fresh_fail"
+  else
+    fact "$facts" seconds_fresh_ready "$(( $(date +%s) - since ))"
+    cp "$fresh_out/probe.txt" "$fresh_out/ready.txt" || broke 'write fresh-worktree/ready.txt'
+    fact "$facts" fresh_ready_exit 0
+    [ "$fresh_status_seen" = yes ] || fact "$facts" fresh_status 'not taken: no queued answer before ready'
+  fi
   fresh_jobs
 }
 
 fresh_ready() {
   capture "$fresh_out/probe.txt" tool cli "$fresh_root" query "parityLineage$label" -j
-  fresh_rc=$?
-  fresh_exit=$fresh_rc
-  if [ "$fresh_rc" = 0 ]; then
+  fresh_exit=$?
+  if [ "$fresh_exit" = 0 ]; then
     node "$PARITY_DIR/bin/query_hit.mjs" "$fresh_out/probe.txt" "parityLineage$label"
     case "$?" in
       0) ;;
       1) fresh_exit="0 without parityLineage$label" ;;
-      *) broke 'query answer not JSON, answer in fresh-worktree/probe.txt' ;;
+      *) fresh_exit='0 not JSON'; fresh_fail=$fresh_exit ;;
     esac
+  elif [ "$fresh_exit" != 75 ]; then
+    fresh_fail=$fresh_exit
   fi
   [ "$fresh_first" = no ] || fresh_first_call
-  case "$fresh_rc" in
-    0) [ "$fresh_exit" = 0 ] ;;
-    75)
-      if [ "$fresh_status_seen" = no ]; then
-        fresh_status_seen=yes
-        tool cli "$fresh_root" status -j >"$fresh_out/status-queued.json"
-        fact "$facts" fresh_status "taken exit $?"
-      fi
-      return 1 ;;
-    *) broke "query exit $fresh_rc, answer in fresh-worktree/probe.txt" ;;
-  esac
+  [ -z "$fresh_fail" ] || return 0
+  if [ "$fresh_exit" = 75 ] && [ "$fresh_status_seen" = no ]; then
+    fresh_status_seen=yes
+    tool cli "$fresh_root" status -j >"$fresh_out/status-queued.json"
+    fact "$facts" fresh_status "taken exit $?"
+  fi
+  [ "$fresh_exit" = 0 ]
 }
 
 fresh_first_call() {

@@ -1,7 +1,7 @@
 //! `TestDir::write`.
 use std::fs;
 
-use crate::test_dir::TestDir;
+use super::test_dir::TestDir;
 
 impl TestDir {
     /// Writes `text` at `rel` below the folder, creating its folders.

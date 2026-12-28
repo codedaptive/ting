@@ -5,81 +5,20 @@
 //! Live-pid stops use a test-only ps cap through --test-clock; snapshot_diagnostics_tests.rs pins production limits.
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::test_dir::TestDir;
 
+use super::adapter::adapter;
+use super::fork_setup::fork_setup;
+use super::start::start;
+use super::test_clock_stop_args::test_clock_stop_args;
 use super::{
-    install_fake_fork, is_alive, pid_absent, run_sh, spawn_detached, spawn_detached_reaped, wait_until,
-    Reaper,
+    is_alive, pid_absent, run_sh, spawn_detached, spawn_detached_reaped, wait_until, Reaper,
 };
-
-/// The fork adapter, as the harness runs it.
-pub(super) fn adapter() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/tool/tool.sh")
-}
 
 /// Allow real ps calls and stand-ins time to spawn under load without changing the production cap.
 pub(super) const TEST_PS_CAP_MS: u64 = 10000;
-
-/// Absolute path to a stop test-clock module shared by process-stop and snapshot-diagnostics tests.
-pub(super) fn clock(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/parity/cleanup/fixtures")
-        .join(name)
-}
-
-/// Stop arguments with the stall-tolerant clock and test-only ps cap for live-pid identity lookups.
-pub(super) fn test_clock_stop_args() -> [String; 4] {
-    [
-        "fork".to_string(),
-        "stop".to_string(),
-        "--test-clock".to_string(),
-        clock("snapshot_diag_clock.mjs").display().to_string(),
-    ]
-}
-
-/// A fake fork with its state and home folders under `root`, and the environment a fork adapter runs in.
-pub(super) fn fork_setup(root: &Path) -> (PathBuf, PathBuf, Vec<(String, String)>) {
-    let fork = root.join("fork");
-    let state = root.join("state");
-    let home = root.join("home");
-    install_fake_fork(&fork);
-    fs::create_dir_all(&state).unwrap();
-    fs::create_dir_all(&home).unwrap();
-    let env = vec![
-        (
-            "PATH".to_string(),
-            std::env::var("PATH").unwrap_or_default(),
-        ),
-        (
-            "TMPDIR".to_string(),
-            std::env::temp_dir().display().to_string(),
-        ),
-        ("PARITY_FORK".to_string(), fork.display().to_string()),
-        ("PARITY_STATE".to_string(), state.display().to_string()),
-        ("PARITY_HOME".to_string(), home.display().to_string()),
-    ];
-    (fork, state, env)
-}
-
-/// Starts one fake fork process under `role` (`respond` exits on TERM, `ignore` does not) and returns its pid.
-pub(super) fn start(
-    root: &Path,
-    fork: &Path,
-    state: &Path,
-    role: &str,
-    mode: &str,
-    env: &[(String, String)],
-) -> u32 {
-    let bin = fork.join("dist/bin/codegraph.js").display().to_string();
-    let state = state.display().to_string();
-    spawn_detached(
-        root,
-        &["node", bin.as_str(), "hold", role, state.as_str(), mode],
-        env,
-    )
-}
 
 fn start_reaped(
     root: &Path,

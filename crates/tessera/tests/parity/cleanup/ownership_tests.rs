@@ -10,15 +10,13 @@ use std::path::{Path, PathBuf};
 
 use crate::test_dir::TestDir;
 
+use super::adapter::adapter;
+use super::fork_setup::fork_setup;
 use super::git::git;
 use super::{
-    base_env, build_sandbox, commit_tree, install_fake_fork, is_alive, run_sh, set_var,
-    spawn_detached, wait_until, Reaper, ShRun, FORK_COMMIT,
+    base_env, build_sandbox, commit_tree, is_alive, run_sh, set_var, spawn_detached, wait_until,
+    Reaper, ShRun, FORK_COMMIT,
 };
-
-fn adapter() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/tool/tool.sh")
-}
 
 fn harness(root: &Path, args: &[&str], env: &[(String, String)]) -> ShRun {
     run_sh(&root.join("crates/tessera/tests/parity/bin/run-harness.sh"), args, env)
@@ -231,30 +229,6 @@ fn cleanup_ownership_a_failed_child_stop_keeps_the_child_repo_and_the_parent_rem
         !parent_repo.exists(),
         "the parent kept its own repo although its own stop was proven"
     );
-}
-
-/// A fake fork with its state folder under `root`, and the environment its fork adapter runs in.
-fn fork_setup(root: &Path) -> (PathBuf, PathBuf, Vec<(String, String)>) {
-    let fork = root.join("fork");
-    let state = root.join("state");
-    let home = root.join("home");
-    install_fake_fork(&fork);
-    fs::create_dir_all(&state).unwrap();
-    fs::create_dir_all(&home).unwrap();
-    let env = vec![
-        (
-            "PATH".to_string(),
-            std::env::var("PATH").unwrap_or_default(),
-        ),
-        (
-            "TMPDIR".to_string(),
-            std::env::temp_dir().display().to_string(),
-        ),
-        ("PARITY_FORK".to_string(), fork.display().to_string()),
-        ("PARITY_STATE".to_string(), state.display().to_string()),
-        ("PARITY_HOME".to_string(), home.display().to_string()),
-    ];
-    (fork, state, env)
 }
 
 /// Starts a fake builder that holds until TERM, and waits until its pid file parses as JSON with a numeric pid.

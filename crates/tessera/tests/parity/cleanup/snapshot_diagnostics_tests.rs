@@ -24,7 +24,9 @@ mod snapshot_diag_trace;
 #[path = "snapshot_diag_cap_tests.rs"]
 mod snapshot_diag_cap_tests;
 
-use crate::cleanup::fork_stop_tests::{adapter, clock, TEST_PS_CAP_MS};
+use crate::cleanup::adapter::adapter;
+use crate::cleanup::clock::clock;
+use crate::cleanup::fork_stop_tests::TEST_PS_CAP_MS;
 use crate::cleanup::{is_alive, run_sh, set_var, Reaper};
 use crate::test_dir::TestDir;
 

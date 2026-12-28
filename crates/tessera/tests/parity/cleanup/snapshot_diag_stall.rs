@@ -7,7 +7,7 @@ use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::cleanup::{clean_command, ShRun};
+use super::{clean_command, ShRun};
 
 pub(super) struct StalledStop {
     child: Child,

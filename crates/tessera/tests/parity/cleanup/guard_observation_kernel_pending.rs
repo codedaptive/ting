@@ -17,7 +17,3 @@ pub fn guard_observation_kernel_pending(
     script.current = None;
     script.steps.push_front(step);
 }
-
-#[cfg(test)]
-#[path = "guard_observation_kernel_pending_tests.rs"]
-mod guard_regressions;

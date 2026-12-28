@@ -7,7 +7,8 @@ use std::fs;
 use crate::tessera_side::{detached_holder, Leftovers};
 use crate::test_dir::TestDir;
 
-use super::fork_stop_tests::{adapter, fork_setup};
+use super::adapter::adapter;
+use super::fork_setup::fork_setup;
 use super::run_sh;
 
 #[test]

@@ -1,5 +1,5 @@
-use crate::done::RuleOutcome::{Fail, NotRun};
-use crate::done::RuleVerdict;
+use super::super::RuleOutcome::{Fail, NotRun};
+use super::super::RuleVerdict;
 
 pub(crate) fn run_verdict(verdicts: &[RuleVerdict]) -> &'static str {
     if verdicts.iter().any(|v| matches!(v.outcome, Fail(_))) {

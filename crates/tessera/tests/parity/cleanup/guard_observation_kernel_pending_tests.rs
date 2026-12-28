@@ -6,7 +6,7 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use super::super::{
+use super::{
     guard_observation_expired, guard_observation_kernel_pending, guard_observation_script,
     GuardObservationClock, GuardObservationController, GuardObservationProbe, GuardObservationStep,
     GuardProbeFact,

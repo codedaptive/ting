@@ -1,8 +1,8 @@
 use serde_json::Value;
 
-use crate::done::exit_code;
-use crate::done::freshness::split_raw;
-use crate::done::stdout_json;
+use super::super::exit_code;
+use super::super::freshness::split_raw;
+use super::super::stdout_json;
 
 const TEXT_ONLY: [&str; 1] = ["explore"];
 const STATE_LINES: [&str; 3] = ["Index: ", "Folder: ", "Stale: "];

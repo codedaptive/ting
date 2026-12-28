@@ -1,5 +1,5 @@
-use crate::done::freshness::{split_raw, text_state, RawAnswer};
-use crate::done::stdout_json;
+use super::super::freshness::{split_raw, text_state, RawAnswer};
+use super::super::stdout_json;
 
 pub fn lists_stale(raw: &str, file: &str) -> bool {
     if file.is_empty() {

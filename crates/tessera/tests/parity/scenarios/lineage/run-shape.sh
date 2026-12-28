@@ -16,9 +16,9 @@ SIDE=tessera
 . "$PARITY_DIR/scenarios/lineage/ready.sh"
 . "$PARITY_DIR/scenarios/lineage/depth.sh"
 . "$PARITY_DIR/scenarios/lineage/index_levels.sh"
+. "$PARITY_DIR/scenarios/lineage/run_folders.sh"
 corpus=$1; shape=$2; run_dir=$3; out="$4/$1-$2"
 facts="$out/facts.tsv"
-clone="$run_dir/clone"; expected="$run_dir/expected"
 sparse_reference=${PARITY_SPARSE_REFERENCE:-full}
 case "$sparse_reference" in
   cone|full) ;;
@@ -44,6 +44,10 @@ row=$(awk -F '\t' -v shape="$shape" '!/^#/ && $1 == shape {print $2, $3}' "$PARI
 set -- $row
 layout=$1; shift
 label=$#; last=$((label - 1))
+
+run_dir=$(absolute_folder "$run_dir")
+clone="$run_dir/clone"; expected="$run_dir/expected"
+check_run_folders "$run_dir"
 answers_not_made=73
 
 make_answers() {

@@ -3,7 +3,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use crate::test_dir::TestDir;
+use super::test_dir::TestDir;
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -17,12 +17,9 @@ impl TestDir {
     }
 }
 
-// Inject candidates so collision tests exercise this allocator without depending on the shared NEXT counter's scheduling.
-fn create_with_candidates(mut next: impl FnMut() -> PathBuf) -> TestDir {
+pub(crate) fn create_with_candidates(mut next: impl FnMut() -> PathBuf) -> TestDir {
     loop {
         let path = next();
-        // A reused process id can leave a prior run's folder or link here. Only an exclusive
-        // create grants this guard ownership; Drop must never inherit somebody else's data.
         match fs::create_dir(&path) {
             Ok(()) => return TestDir { path },
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
@@ -30,7 +27,3 @@ fn create_with_candidates(mut next: impl FnMut() -> PathBuf) -> TestDir {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "test_dir_new_tests.rs"]
-mod test_dir_new_tests;

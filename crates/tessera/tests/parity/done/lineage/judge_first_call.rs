@@ -1,5 +1,5 @@
-use crate::done::RuleOutcome::{self, Fail, Pass};
-use crate::done::RuleVerdict;
+use super::super::RuleOutcome::{self, Fail, Pass};
+use super::super::RuleVerdict;
 
 use super::LineageRun;
 

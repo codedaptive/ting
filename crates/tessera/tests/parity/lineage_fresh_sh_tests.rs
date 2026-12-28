@@ -101,6 +101,106 @@ fn fresh_worktree_cleans_up_and_preserves_caller_state() {
 }
 
 #[test]
+fn fresh_query_failure_is_recorded_and_the_level_runs() {
+    let rows = [("query exit 1", "1"), ("answer not JSON", "0 not JSON")];
+    let mut failed = Vec::new();
+    for (name, exit) in rows {
+        if std::panic::catch_unwind(|| {
+            let dir = TestDir::new("lineage-fresh-query-failure");
+            dir.write("state/builder.log", "");
+            dir.write("facts", "");
+            let script = r#"
+. "$PARITY_DIR/bin/lib.sh"
+for source in "$PARITY_DIR"/scenarios/lineage/*.sh; do
+  [ "${source##*/}" = run-shape.sh ] || . "$source"
+done
+facts="$ROOT/facts"; fresh_out="$ROOT/fresh"; fresh_root="$ROOT/tree"; label=3; fresh_level=4
+broke() { fact "$facts" broke "$*"; exit 1; }
+tool() {
+  if [ "$MODE" = 'query exit 1' ]; then echo 'query failed' >&2; return 1; fi
+  echo 'not JSON'
+}
+compare_level() { echo "compare_level $1" >"$ROOT/compared"; }
+fresh_wait
+compare_level "$fresh_level"
+"#;
+            let out = Command::new("sh")
+                .args(["-c", script])
+                .env_clear()
+                .env("PATH", std::env::var("PATH").unwrap_or_default())
+                .env("ROOT", &dir.path)
+                .env("MODE", name)
+                .env("PARITY_STATE", dir.path.join("state"))
+                .env("PARITY_WORK", dir.path.join("work"))
+                .env("PARITY_LINEAGE_READY_S", "5")
+                .env("PARITY_DIR", Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity"))
+                .output().unwrap();
+            assert_eq!(out.status.code(), Some(0), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+            let facts = dir.read("facts");
+            for line in [format!("fresh_first_call_exit\t{exit}"), format!("fresh_ready_exit\t{exit}"), format!("fresh_status\tnot taken: query exit {exit}")] {
+                assert!(facts.lines().any(|actual| actual == line), "{name}: missing {line}: {facts}");
+            }
+            assert!(!facts.lines().any(|line| line.starts_with("seconds_fresh_ready\t") || line.starts_with("broke\t")), "{name}: {facts}");
+            assert!(!dir.path.join("fresh/ready.txt").exists(), "{name}");
+            assert!(dir.path.join("fresh/probe.txt").is_file(), "{name}");
+            assert_eq!(dir.read("compared"), "compare_level 4\n", "{name}");
+        }).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
+fn head_fresh_status_failure_is_recorded_and_queries_run() {
+    let rows = ["status exit 1"];
+    let mut failed = Vec::new();
+    for name in rows {
+        if std::panic::catch_unwind(|| {
+            let dir = TestDir::new("lineage-head-status-failure");
+            dir.write("facts", "");
+            let script = r#"
+set -e
+. "$PARITY_DIR/bin/lib.sh"
+. "$PARITY_DIR/scenarios/lineage/level_compare.sh"
+run_dir="$ROOT/run"; out="$ROOT/out"; facts="$ROOT/facts"; layout=plain
+mkdir -p "$ROOT/repo" "$run_dir/views" "$out"
+git -C "$ROOT/repo" init -q
+git -C "$ROOT/repo" -c user.name=test -c user.email=test@localhost -c commit.gpgsign=false commit -q --allow-empty -m initial
+git clone -q "$ROOT/repo" "$run_dir/views/level-4"
+broke() { fact "$facts" broke "$*"; exit 1; }
+level_root() { lv_root="$ROOT/repo"; }
+make_view() { :; }
+time_stage() { :; }
+queries() { echo queries >"$ROOT/queries"; }
+storage_step() { :; }
+size() { :; }
+tool() { [ "$1" != call ]; }
+compare_level 4
+"#;
+            let out = Command::new("sh")
+                .args(["-c", script])
+                .env_clear()
+                .env("PATH", std::env::var("PATH").unwrap_or_default())
+                .env("HOME", &dir.path)
+                .env("ROOT", &dir.path)
+                .env("PARITY_WORK", dir.path.join("work"))
+                .env("PARITY_DIR", Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity"))
+                .output().unwrap();
+            assert_eq!(out.status.code(), Some(0), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+            let facts = dir.read("facts");
+            assert!(facts.lines().any(|line| line == "head_status_level_4\texit 1, answer in level-4/fresh-status.txt"), "{name}: {facts}");
+            assert!(!facts.lines().any(|line| line.starts_with("broke\t")), "{name}: {facts}");
+            assert!(dir.path.join("out/level-4/fresh-status.txt").is_file(), "{name}");
+            assert_eq!(dir.read("queries"), "queries\n", "{name}");
+        }).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
 fn fresh_wait_reads_jobs_across_a_rotation() {
     let rows = ["rotated log", "new log"];
     let mut failed = Vec::new();

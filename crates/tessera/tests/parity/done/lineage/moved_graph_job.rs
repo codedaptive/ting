@@ -1,4 +1,4 @@
-use crate::done::RuleOutcome::{self, Fail, Pass};
+use super::super::RuleOutcome::{self, Fail, Pass};
 
 pub fn moved_graph_job(log: &str, root: &str, wait: &str) -> (RuleOutcome, RuleOutcome) {
     if root.is_empty() {

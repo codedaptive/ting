@@ -174,6 +174,30 @@ fn zut_judge_lineage_run() {
         );
     }
 
+    let status_failed = LineageRun {
+        name: "r".into(),
+        facts: pairs(&[
+            ("seconds_total", "60"),
+            ("head_status_level_4", "exit 1, answer in level-4/fresh-status.txt"),
+        ]),
+        steps: vec![],
+        guidance: vec![],
+        ninth: vec![],
+        parent_moves: vec![],
+    };
+    let mut head_status = judge_lineage_run(&status_failed);
+    head_status.retain(|v| v.answer.starts_with("r/level-4/"));
+    assert_eq!(
+        head_status,
+        [RuleVerdict {
+            rule: 11,
+            answer: "r/level-4/head-fresh/fresh-status".into(),
+            line: None,
+            outcome: Fail("exit 1, answer in level-4/fresh-status.txt".into()),
+            owner: "sync crates/index/src/overlay/sync_overlay.rs:87".into(),
+        }]
+    );
+
     let answer = |id: &str, folder: &str, levels: usize| {
         let layers = "Index: abc write 1\n".repeat(levels);
         (id.to_owned(), format!("/w/{folder}/a\n{layers}--- exit 0 ---\n"), format!("/v/{folder}/a\n--- exit 0 ---\n"))

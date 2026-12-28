@@ -7,13 +7,13 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::cleanup::{base_env, build_sandbox, copy_dir, copy_lineage, run_sh_in, set_var, ShRun};
-use crate::done::lineage::{
+use super::cleanup::{base_env, build_sandbox, copy_dir, copy_lineage, run_sh_in, set_var, ShRun};
+use super::done::lineage::{
     judge_lineage_run, judge_parent_moves, level_tool_table, read_lineage_run,
     render_lineage_report,
 };
-use crate::done::RuleOutcome;
-use crate::test_dir::TestDir;
+use super::done::RuleOutcome;
+use super::test_dir::TestDir;
 
 struct ShapeRun {
     _root: TestDir,
@@ -714,7 +714,7 @@ fn no_search(_: &Path) -> Result<Vec<PathBuf>, String> {
 }
 
 fn check_storage_read(shape: &ShapeRun, failures: &mut Vec<String>) {
-    use crate::done::lineage::storage::{read_storage, StorageKind};
+    use super::done::lineage::storage::{read_storage, StorageKind};
 
     match read_storage(&shape.answer.join("storage"), no_search) {
         Ok(steps) => {
@@ -747,7 +747,7 @@ fn check_storage_read(shape: &ShapeRun, failures: &mut Vec<String>) {
 }
 
 fn check_judged(shape: &ShapeRun, failures: &mut Vec<String>) {
-    use crate::done::lineage::judge_lineage_run;
+    use super::done::lineage::judge_lineage_run;
 
     match read_lineage_run(&shape.answer) {
         Ok(run) => {
@@ -1356,7 +1356,14 @@ fn done_16_sh_run_shape_runs_given_folders() {
                 }
             }
             let mut required = Vec::new();
-            for suffix in ["pins", "not-seen", "builder-log", "taken", "ended-ok", "parent-sync"] {
+            for suffix in [
+                "pins",
+                "not-seen",
+                "builder-log",
+                "taken",
+                "ended-ok",
+                "parent-sync",
+            ] {
                 required.push(format!("moot-given-4/parent-moves/{suffix}"));
             }
             for case in ["committed", "committed-fresh"] {
@@ -1634,7 +1641,9 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
         "{text}"
     );
     assert!(
-        facts.get("parent_moves_wait").is_some_and(|value| value.starts_with("waited ")),
+        facts
+            .get("parent_moves_wait")
+            .is_some_and(|value| value.starts_with("waited ")),
         "{text}"
     );
     for file in [
@@ -1658,7 +1667,14 @@ fn done_16_sh_run_shape_writes_depth_and_ninth_evidence() {
     }
     let run = read_lineage_run(answer).unwrap();
     let rows = judge_parent_moves(&run);
-    for suffix in ["pins", "not-seen", "builder-log", "taken", "ended-ok", "parent-sync"] {
+    for suffix in [
+        "pins",
+        "not-seen",
+        "builder-log",
+        "taken",
+        "ended-ok",
+        "parent-sync",
+    ] {
         let id = format!("moot-plain-9/parent-moves/{suffix}");
         assert!(
             rows.iter()

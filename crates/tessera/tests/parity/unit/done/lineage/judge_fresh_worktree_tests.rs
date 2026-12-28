@@ -145,6 +145,66 @@ fn zut_judge_fresh_worktree() {
             )],
         ),
         (
+            "query failed",
+            "seconds_fresh_ready fresh_ready_exit fresh_status fresh_first_call_exit fresh_first_call_note",
+            vec![
+                ("fresh_first_call_exit", "1"),
+                ("fresh_first_call_note", "none"),
+                ("fresh_ready_exit", "1"),
+                ("fresh_status", "not taken: query exit 1"),
+            ],
+            ("", TEXT),
+            "",
+            vec![
+                (
+                    "first-call",
+                    Fail("first call exit 1 with note none, want 75 with queued or building".into()),
+                    CALL,
+                ),
+                ("status", Fail("status not taken: query exit 1".into()), CALL),
+                (
+                    "ready",
+                    Fail("ready exit 1, want 0; answer in r/fresh-worktree/probe.txt".into()),
+                    CALL,
+                ),
+                (
+                    "own-commit",
+                    Fail("no answer names its state".into()),
+                    STATE,
+                ),
+            ],
+        ),
+        (
+            "ready answer not JSON",
+            "fresh_ready_exit",
+            vec![("fresh_ready_exit", "0 not JSON")],
+            ("", OWN),
+            "",
+            vec![(
+                "ready",
+                Fail(
+                    "ready answer not JSON, want a parityLineage hit; answer in r/fresh-worktree/probe.txt"
+                        .into(),
+                ),
+                CALL,
+            )],
+        ),
+        (
+            "ready answer without the symbol",
+            "fresh_ready_exit",
+            vec![("fresh_ready_exit", "0 without parityLineage4")],
+            ("", OWN),
+            "",
+            vec![(
+                "ready",
+                Fail(
+                    "ready answer without parityLineage4, want a parityLineage hit; answer in r/fresh-worktree/probe.txt"
+                        .into(),
+                ),
+                CALL,
+            )],
+        ),
+        (
             "the folder's first job is a sync",
             "fresh_job",
             vec![

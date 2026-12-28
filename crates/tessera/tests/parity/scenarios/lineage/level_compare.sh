@@ -27,7 +27,8 @@ compare_level() {
   esac
   time_stage "expected_index_level_$1" tool index "$lv_view"
   stage="level-$1/head-fresh"
-  tool call "$lv_root" status "{\"projectPath\":\"$lv_root\",\"fresh\":true}" >/dev/null || broke 'fresh status'
+  capture "$out/level-$1/fresh-status.txt" tool call "$lv_root" status "{\"projectPath\":\"$lv_root\",\"fresh\":true}" ||
+    fact "$facts" "head_status_level_$1" "exit $?, answer in level-$1/fresh-status.txt"
   queries "$lv_root" "$lv_view" "parityLineage$lv_symbol" "parityLineage$lv_callee" "parity-lineage/Level$lv_symbol.swift"
   storage_step "compare-level-$1"
   size "view_level_$1" "$lv_view"

@@ -13,9 +13,10 @@ pub fn fresh_worktree_line(run: &LineageRun) -> String {
         ("", _) => "first call not recorded".to_owned(),
         (exit, note) => format!("first call exit {exit} ({note})"),
     };
-    let ready = match run.fact("seconds_fresh_ready") {
-        "" => "not ready".to_owned(),
-        seconds => format!("ready in {seconds} s"),
+    let ready = match (run.fact("fresh_ready_exit"), run.fact("seconds_fresh_ready")) {
+        ("" | "0", "") => "not ready".to_owned(),
+        ("" | "0", seconds) => format!("ready in {seconds} s"),
+        (exit, _) => format!("query exit {exit}, answer in fresh-worktree/probe.txt"),
     };
     format!(
         "\nFresh worktree: {} cut from {} at {}; {first_call}; {ready}; {}.\n",

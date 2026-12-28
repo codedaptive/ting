@@ -148,7 +148,11 @@ pub use trace_wrappers::trace_wrappers;
 pub use wait_until::wait_until;
 
 #[cfg(test)]
+mod adapter;
+#[cfg(test)]
 mod assert_never_terminated;
+#[cfg(test)]
+mod clock;
 #[cfg(test)]
 mod copy_dir_tests;
 #[cfg(test)]
@@ -160,9 +164,13 @@ mod failed_at_the_ps_cap;
 #[cfg(test)]
 mod fork_open_dbs_tests;
 #[cfg(test)]
+mod fork_setup;
+#[cfg(test)]
 mod fork_stop_tests;
 #[cfg(test)]
 mod git_tests;
+#[cfg(test)]
+mod guard_observation_kernel_pending_tests;
 #[cfg(test)]
 mod guard_reaper_tests;
 #[cfg(test)]
@@ -179,8 +187,6 @@ mod idle_close_tests;
 mod inspection_hang_bounds;
 #[cfg(test)]
 mod inspection_persistent_tests;
-#[cfg(test)]
-mod inspection_stall_tests;
 #[cfg(test)]
 mod inspection_started;
 #[cfg(test)]
@@ -206,6 +212,10 @@ mod snapshot_diagnostics_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod snapshot_revalidation_tests;
 #[cfg(test)]
+mod start;
+#[cfg(test)]
 mod start_recorded;
 #[cfg(all(test, target_os = "macos"))]
 mod stop_poll_tests;
+#[cfg(test)]
+mod test_clock_stop_args;

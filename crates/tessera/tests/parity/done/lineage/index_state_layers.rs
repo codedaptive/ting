@@ -1,7 +1,7 @@
 use serde_json::Value;
 
-use crate::done::freshness::{split_raw, text_state};
-use crate::done::stdout_json;
+use super::super::freshness::{split_raw, text_state};
+use super::super::stdout_json;
 
 pub fn index_state_layers(raw: &str, levels: usize) -> Result<(), String> {
     let parts = split_raw(raw);

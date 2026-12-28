@@ -42,6 +42,8 @@ mod difference;
 mod difference_display;
 mod difference_key;
 mod done;
+#[cfg(test)]
+mod jin_ignored_paths;
 mod json_core_entries;
 mod judge_core_answer;
 mod judge_lang_run;
@@ -177,6 +179,8 @@ mod split_unchecked_correct_tests;
 mod status_text_facts_tests;
 #[cfg(test)]
 mod tally_tools_tests;
+#[cfg(test)]
+mod test_dir_new_tests;
 #[cfg(test)]
 mod unit;
 

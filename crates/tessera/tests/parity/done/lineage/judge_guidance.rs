@@ -1,4 +1,4 @@
-use crate::done::{RuleOutcome, RuleVerdict};
+use super::super::{RuleOutcome, RuleVerdict};
 
 use super::{rule_81_form, CEILING_OWNER};
 

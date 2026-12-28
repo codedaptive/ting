@@ -31,7 +31,10 @@ fn occupied_directory_candidate_is_skipped_and_kept() {
     fs::write(occupied.join("keep.txt"), "user data").expect("write the occupied folder's file");
 
     let made =
-        super::create_with_candidates(candidate_script(vec![occupied.clone(), fresh.clone()]));
+        super::test_dir_new::create_with_candidates(candidate_script(vec![
+        occupied.clone(),
+        fresh.clone(),
+    ]));
 
     assert_eq!(made.path, fresh);
     assert!(made.path.is_dir(), "the allocation creates its folder");
@@ -56,7 +59,10 @@ fn occupied_symlink_candidate_is_skipped_and_kept() {
     fs::write(target.join("keep.txt"), "user data").expect("write the target folder's file");
     symlink(&target, &link).expect("make the occupying link");
 
-    let made = super::create_with_candidates(candidate_script(vec![link.clone(), fresh.clone()]));
+    let made = super::test_dir_new::create_with_candidates(candidate_script(vec![
+        link.clone(),
+        fresh.clone(),
+    ]));
 
     assert_eq!(made.path, fresh);
     assert!(made.path.is_dir(), "the allocation creates its folder");

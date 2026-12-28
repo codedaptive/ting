@@ -1,8 +1,8 @@
 use serde_json::Value;
 use std::fmt::Write;
 
-use crate::done::freshness::split_raw;
-use crate::done::{exit_code, stdout_json, RuleOutcome};
+use super::super::freshness::split_raw;
+use super::super::{exit_code, stdout_json, RuleOutcome};
 
 struct Hit {
     name: String,

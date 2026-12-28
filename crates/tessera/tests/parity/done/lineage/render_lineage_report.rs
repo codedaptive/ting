@@ -1,4 +1,4 @@
-use crate::done::{render_verdicts, RuleVerdict};
+use super::super::{render_verdicts, RuleVerdict};
 
 use super::{
     compare_cell, fresh_worktree_line, level_tool_table, mode_verdict, run_verdict, sparse_layout, LineageRun,

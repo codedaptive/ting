@@ -1,4 +1,4 @@
-use crate::done::{RuleOutcome, RuleVerdict};
+use super::super::{RuleOutcome, RuleVerdict};
 
 use super::{
     compare_level, judge_broke, judge_depth, judge_first_call, judge_fresh_worktree, judge_guidance, judge_ninth,
@@ -32,6 +32,7 @@ pub fn judge_lineage_run(run: &LineageRun) -> Vec<RuleVerdict> {
     } else {
         verdicts.extend(judge_levels(run));
     }
+    verdicts.extend(judge_head_status(run));
     verdicts.extend(judge_depth(run));
     verdicts.extend(judge_parent_link(run));
     verdicts.extend(judge_ninth(run));
@@ -39,6 +40,16 @@ pub fn judge_lineage_run(run: &LineageRun) -> Vec<RuleVerdict> {
     verdicts.extend(judge_parent_moves(run));
     verdicts.extend(judge_fresh_worktree(run));
     verdicts
+}
+
+fn judge_head_status(run: &LineageRun) -> Vec<RuleVerdict> {
+    run.facts
+        .iter()
+        .filter_map(|(key, why)| {
+            let n = key.strip_prefix("head_status_level_")?;
+            Some(failed(format!("{}/level-{n}/head-fresh/fresh-status", run.name), why.clone(), SYNC_OWNER))
+        })
+        .collect()
 }
 
 fn judge_levels(run: &LineageRun) -> Vec<RuleVerdict> {
