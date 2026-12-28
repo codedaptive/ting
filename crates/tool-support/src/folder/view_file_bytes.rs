@@ -6,7 +6,7 @@ use ::server_core::projects::ProjectHandle;
 use ::shared::git::{canonical_path, default_vcs};
 use ::shared::{FileSource, HeldPaths, RevisionFileSource};
 
-use super::{sparse_hold_of, SparseHold};
+use super::{sparse_hold_of, sparse_top_of, SparseHold};
 use crate::project::IndexedProject;
 
 pub fn view_file_bytes(project: &IndexedProject, path: &str) -> Option<Vec<u8>> {
@@ -26,7 +26,7 @@ pub(crate) fn view_file_bytes_with(
             .ok()?
             .bytes
     };
-    let top = match sparse_hold_of(vcs, root, path) {
+    let top = match sparse_hold_of(vcs, &sparse_top_of(vcs, root), path) {
         SparseHold::Held => return held(),
         SparseHold::Unknown => return None,
         SparseHold::LeftOut(_) if flat => return None,
