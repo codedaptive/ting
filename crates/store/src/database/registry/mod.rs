@@ -143,6 +143,7 @@ mod rebuild_grace;
 #[cfg(test)]
 mod rebuild_grace_tests;
 mod keeper;
+mod layer_has_job;
 mod retire_checked;
 mod retire_store;
 mod current_generation_match;

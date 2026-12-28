@@ -172,7 +172,6 @@ fn home_cache_is_keyed_by_home() {
     assert_eq!(refusal(&b.home.join(".ssh"), Some(&b.home)), home_message(&b.home.join(".ssh")));
 }
 
-// The `\\?\` strip keeps a lone surrogate, so realpath follows the link (a lossy strip names no file).
 #[cfg(windows)]
 #[test]
 fn prefixed_link_under_a_surrogate_named_folder_is_refused() {
@@ -185,7 +184,8 @@ fn prefixed_link_under_a_surrogate_named_folder_is_refused() {
     let link = folder.join("link");
     std::os::windows::fs::symlink_dir(f.home.join(".ssh"), &link).unwrap();
     f.links.push(link.clone());
-    // TempDir's path is the `\\?\` spelling on Windows, so `link` is the prefixed form.
-    let got = refusal(&link, Some(&f.home));
+    let mut prefixed = OsString::from(r"\\?\");
+    prefixed.push(&link);
+    let got = refusal(Path::new(&prefixed), Some(&f.home));
     assert!(got.is_some_and(|m| m.starts_with("Refusing to operate on sensitive directory: ")));
 }

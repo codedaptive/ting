@@ -1,5 +1,5 @@
 // codechi:test zit
-use store::registry::{BranchNewest, JobTarget, OwnLayerKey, PreparingGraph, Registry, StoreRef, StoreState};
+use store::registry::{BranchNewest, JobTarget, LeaseHolder, OwnLayerKey, PreparingGraph, Registry, RetireOutcome, StoreRef, StoreState, ViewOutcome};
 use store::StoreError;
 
 use crate::temp_dir::TempDir;
@@ -144,7 +144,7 @@ fn own_layer_folder_compares_match_the_win32_namespace_spelling() {
             }
             "remove" => {
                 let file = std::path::Path::new(r"\\?\C:\repo").join("index").join("ccting-own-1.db");
-                assert_eq!(registry.remove_own_layer(&standard).unwrap(), vec![file], "{case}");
+                assert_eq!(registry.remove_own_layer(&standard).unwrap(), Ok(vec![file]), "{case}");
                 assert!(registry.read().unwrap().own_layers.is_empty(), "{case}");
             }
             "discard" => {
@@ -192,7 +192,7 @@ fn remove_own_layer() {
     std::fs::write(graph_file, b"graph contents").unwrap();
     assert_eq!(
         registry.remove_own_layer(&key("/a")).unwrap(),
-        [std::path::PathBuf::from("/a/.ccting/ccting-own-1.db"), std::path::PathBuf::from("/a/.ccting/ccting-own-2.db")],
+        Ok(vec![std::path::PathBuf::from("/a/.ccting/ccting-own-1.db"), std::path::PathBuf::from("/a/.ccting/ccting-own-2.db")]),
     );
     let after = registry.read().unwrap();
     assert_eq!(after.graphs, before.graphs);
@@ -202,7 +202,7 @@ fn remove_own_layer() {
     assert_eq!(after.own_layers[0].generations.len(), 1);
     assert_eq!(after.own_layers[0].generations[0].pins, ["near"]);
     assert_eq!(std::fs::read(graph_file).unwrap(), b"graph contents");
-    assert!(registry.remove_own_layer(&key("/zzz")).unwrap().is_empty());
+    assert_eq!(registry.remove_own_layer(&key("/zzz")).unwrap(), Ok(vec![]));
     assert_eq!(registry.read().unwrap(), after);
     registry.prepare_own_generation(&key("/a"), &["fresh".into()]).unwrap();
     let renewed = registry.read().unwrap();
@@ -215,8 +215,64 @@ fn remove_own_layer() {
     let generation_file = local_index.join("ccting-own-1.db");
     std::fs::write(&generation_file, b"generation contents").unwrap();
     registry.prepare_own_generation(&local_key, &[]).unwrap();
-    assert_eq!(registry.remove_own_layer(&local_key).unwrap(), [generation_file.clone()]);
+    assert_eq!(registry.remove_own_layer(&local_key).unwrap(), Ok(vec![generation_file.clone()]));
     assert_eq!(std::fs::read(generation_file).unwrap(), b"generation contents");
+}
+
+#[test]
+fn remove_own_layer_protection() {
+    for (case, lease, folder_job, branch_job, expected) in [
+        ("lease", true, false, false, Some(RetireOutcome::Leased)),
+        ("folder job", false, true, false, Some(RetireOutcome::NeededByJob)),
+        ("branch job", false, false, true, None),
+        ("lease and folder job", true, true, false, Some(RetireOutcome::Leased)),
+    ] {
+        let dir = TempDir::new(case);
+        let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+        let key = key("/a");
+        let holder = LeaseHolder { pid: 12, started_at: 34 };
+        registry.prepare_own_generation(&key, &[]).unwrap();
+        registry.set_generation_state(&key, 1, StoreState::Published).unwrap();
+        registry.set_current_generation(&key, Some(1)).unwrap();
+        let view = if lease {
+            match registry.take_view(&key, &holder).unwrap() {
+                ViewOutcome::Taken(view) => Some(view.view_id),
+                other => panic!("{case}: {other:?}"),
+            }
+        } else {
+            None
+        };
+        registry.prepare_own_generation(&key, &[]).unwrap();
+        registry.set_generation_state(&key, 2, StoreState::Published).unwrap();
+        registry.set_current_generation(&key, Some(2)).unwrap();
+        let job = if folder_job {
+            Some(registry.queue_job(&JobTarget::Folder { key: key.clone(), chain: vec![] }, &[]).unwrap())
+        } else if branch_job {
+            Some(registry.queue_job(&target(), &[]).unwrap())
+        } else {
+            None
+        };
+        if let Some(expected) = expected {
+            let before = registry.read().unwrap();
+            assert_eq!(registry.remove_own_layer(&key).unwrap(), Err(expected), "{case}");
+            assert_eq!(registry.read().unwrap(), before, "{case}");
+        }
+        if let Some(view_id) = view {
+            registry.end_view(&holder, view_id).unwrap();
+            if folder_job {
+                let before = registry.read().unwrap();
+                assert_eq!(registry.remove_own_layer(&key).unwrap(), Err(RetireOutcome::NeededByJob), "{case}");
+                assert_eq!(registry.read().unwrap(), before, "{case}");
+            }
+        }
+        if folder_job {
+            registry.end_job(job.unwrap()).unwrap();
+        }
+        assert_eq!(registry.remove_own_layer(&key).unwrap(), Ok(vec![
+            std::path::PathBuf::from("/a/.ccting/ccting-own-1.db"),
+            std::path::PathBuf::from("/a/.ccting/ccting-own-2.db"),
+        ]), "{case}");
+    }
 }
 
 #[test]

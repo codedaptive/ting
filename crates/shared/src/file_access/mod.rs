@@ -1,5 +1,8 @@
 mod dir_entry;
 mod dir_listing;
+mod empty_if_missing;
+#[cfg(test)]
+mod empty_if_missing_tests;
 mod entry_kind;
 mod link_target;
 mod unnamed_entry;
@@ -80,6 +83,7 @@ mod revision_file_source_git_tests;
 
 pub use dir_entry::DirEntry;
 pub use dir_listing::DirListing;
+pub use empty_if_missing::empty_if_missing;
 pub use entry_kind::EntryKind;
 pub use link_target::LinkTarget;
 pub use unnamed_entry::UnnamedEntry;
@@ -89,6 +93,7 @@ pub use file_read::FileRead;
 pub use file_request::FileRequest;
 pub use file_source::FileSource;
 pub use file_source_error::FileSourceError;
+pub use held_children::held_children;
 pub use held_paths::HeldPaths;
 pub use read_text::read_text;
 pub use revision_file_source::RevisionFileSource;

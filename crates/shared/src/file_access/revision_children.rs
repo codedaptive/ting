@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 
 use ccvcslib::{RevisionEntryKind as Kind, Vcs};
 use crate::{DirEntry, FileSource, FileSourceError, RevisionFileSource, UnnamedEntry};
+use super::empty_if_missing::empty_if_missing;
 use super::held_children::held_children;
 use super::revision_kind::revision_kind;
 use super::revision_listing::revision_listing;
@@ -34,13 +35,6 @@ pub(crate) fn revision_children(
     entries.sort();
     unnamed.sort();
     Ok((entries, unnamed))
-}
-
-fn empty_if_missing<T: Default>(result: Result<T, FileSourceError>) -> Result<T, FileSourceError> {
-    match result {
-        Err(FileSourceError::NotFound | FileSourceError::NotADirectory) => Ok(T::default()),
-        other => other,
-    }
 }
 
 fn tree_children(
