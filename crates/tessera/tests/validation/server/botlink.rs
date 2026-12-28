@@ -5,6 +5,7 @@
 //! touched; one test has the binary start its own server, which serves the tools lane's tools. Stdout
 //! must be exactly one JSON line (or nothing), whatever the outcome.
 
+use crate::bounded_output::{bounded_output, LIMIT};
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -29,8 +30,6 @@ fn start_server(state: &Path) -> Daemon {
     Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap()
 }
 
-/// Runs `program` (the binary, or a link to it) with `args` from `cwd`, the state dir `state` and the extra
-/// environment `extra`; returns the exit code and stdout's one JSON value (None when stdout is empty).
 fn run(
     program: &Path,
     args: &[&str],
@@ -38,16 +37,17 @@ fn run(
     state: &Path,
     extra: &[(&str, &str)],
 ) -> (i32, Option<Value>) {
-    let out = Command::new(program)
-        .args(args)
-        .current_dir(cwd)
-        .env("CCTING_STATE_DIR", state)
-        .env_remove("CCTING_MCP_TOOLS")
-        .envs(extra.iter().copied())
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .output()
-        .expect("run ccting");
+    let out = bounded_output(
+        Command::new(program)
+            .args(args)
+            .current_dir(cwd)
+            .env("CCTING_STATE_DIR", state)
+            .env_remove("CCTING_MCP_TOOLS")
+            .envs(extra.iter().copied())
+            .stdin(Stdio::null()),
+        None,
+        LIMIT,
+    );
     let text = String::from_utf8(out.stdout).unwrap();
     let code = out.status.code().unwrap_or(-1);
     if text.is_empty() {

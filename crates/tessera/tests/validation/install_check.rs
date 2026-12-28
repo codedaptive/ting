@@ -2,15 +2,13 @@
 //! The machine server's install check, end to end on the shipped binary (rule 11: a run of the built binary is
 //! validation, which runs on the quiet machine): a copy of the binary serves with
 //! `CCTING_DAEMON_INSTALL_CHECK_MS` at 50, its executable is removed or replaced, and the server must notice, say
-//! why on stderr, exit 0 and remove its lock and socket. `HANG_GUARD` bounds each wait so a server that never answers
-//! fails the test instead of hanging it; it is not a timing claim, and no assertion measures how fast.
+//! why on stderr, exit 0 and remove its lock and socket.
 
 use std::io::Read;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-/// How long a wait may run before the test fails rather than hangs.
 const HANG_GUARD: Duration = Duration::from_secs(60);
 
 /// A temporary directory removed on drop.

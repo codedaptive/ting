@@ -1,30 +1,21 @@
 // codechi:test rit
 //! `<program> worktree-hook` as Claude Code runs it: the binary in a child process, the payload on stdin.
 
+use crate::bounded_output::{bounded_output, LIMIT};
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
-use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
-/// Runs the hook binary from `cwd` with `payload` on stdin and `env` added; returns (exit code, stdout).
 fn hook(payload: &str, cwd: &Path, env: &[(&str, &str)]) -> (i32, String) {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_ccting"))
-        .arg("worktree-hook")
-        .current_dir(cwd)
-        .envs(env.iter().copied())
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .expect("spawn ccting");
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(payload.as_bytes())
-        .unwrap();
-    let out = child.wait_with_output().expect("hook exits");
+    let out = bounded_output(
+        Command::new(env!("CARGO_BIN_EXE_ccting"))
+            .arg("worktree-hook")
+            .current_dir(cwd)
+            .envs(env.iter().copied()),
+        Some(payload.as_bytes()),
+        LIMIT,
+    );
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8(out.stdout).unwrap(),

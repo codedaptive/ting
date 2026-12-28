@@ -1,6 +1,7 @@
 //! The navigation commands' harness: the binary run as a user runs it, a project indexed through the binary's
 //! `init`, and what the owners answer for the same index (the store's file records, `handle_node`).
 
+use crate::bounded_output::{bounded_output, try_bounded_output, LIMIT};
 use serde_json::Value;
 use std::collections::hash_map::DefaultHasher;
 use std::collections::HashMap;
@@ -135,12 +136,18 @@ pub struct ServerStop(pub PathBuf);
 impl Drop for ServerStop {
     fn drop(&mut self) {
         if self.0.exists() {
-            let _ = Command::new(env!("CARGO_BIN_EXE_ccting"))
-                .args(["daemon", "--stop"])
-                .current_dir(std::env::temp_dir())
-                .stdin(Stdio::null())
-                .env("CCTING_STATE_DIR", &self.0)
-                .output();
+            let stopped = try_bounded_output(
+                Command::new(env!("CARGO_BIN_EXE_ccting"))
+                    .args(["daemon", "--stop"])
+                    .current_dir(std::env::temp_dir())
+                    .stdin(Stdio::null())
+                    .env("CCTING_STATE_DIR", &self.0),
+                None,
+                LIMIT,
+            );
+            if let Err(evidence) = stopped {
+                eprintln!("{evidence}");
+            }
         }
     }
 }
@@ -178,27 +185,29 @@ pub fn with_state(answer: &str) -> String {
 }
 
 pub fn ccting(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> Outcome {
-    let output = Command::new(env!("CARGO_BIN_EXE_ccting"))
-        .args(args)
-        .current_dir(cwd)
-        .stdin(Stdio::null())
-        .env("CCTING_STATE_DIR", state)
-        .env_remove("CODETEAM_SESSION")
-        .env_remove("CCTING_TOKENS_SAVED")
-        .env("XDG_CONFIG_HOME", state.join("config"))
-        .env_remove("CCTING_NO_DAEMON")
-        .env("CCTING_NO_WATCHDOG", "1")
-        .env("CCTING_PPID_POLL_MS", "0")
-        .env("CCTING_NO_WATCH", "1")
-        .env("CCTING_UNICODE", "1")
-        .env_remove("CCTING_ASCII")
-        .env_remove("CCTING_DIR")
-        .env_remove("NO_COLOR")
-        .env_remove("FORCE_COLOR")
-        .env_remove("CI")
-        .envs(env.iter().copied())
-        .output()
-        .unwrap();
+    let output = bounded_output(
+        Command::new(env!("CARGO_BIN_EXE_ccting"))
+            .args(args)
+            .current_dir(cwd)
+            .stdin(Stdio::null())
+            .env("CCTING_STATE_DIR", state)
+            .env_remove("CODETEAM_SESSION")
+            .env_remove("CCTING_TOKENS_SAVED")
+            .env("XDG_CONFIG_HOME", state.join("config"))
+            .env_remove("CCTING_NO_DAEMON")
+            .env("CCTING_NO_WATCHDOG", "1")
+            .env("CCTING_PPID_POLL_MS", "0")
+            .env("CCTING_NO_WATCH", "1")
+            .env("CCTING_UNICODE", "1")
+            .env_remove("CCTING_ASCII")
+            .env_remove("CCTING_DIR")
+            .env_remove("NO_COLOR")
+            .env_remove("FORCE_COLOR")
+            .env_remove("CI")
+            .envs(env.iter().copied()),
+        None,
+        LIMIT,
+    );
     Outcome {
         code: output.status.code().unwrap_or(-1),
         out: String::from_utf8(output.stdout).unwrap(),
