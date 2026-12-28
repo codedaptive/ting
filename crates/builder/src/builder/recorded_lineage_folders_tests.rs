@@ -66,6 +66,7 @@ fn recorded_lineage_folders_names_own_layer_folders_and_layered_projects_once() 
             own_layers,
             jobs: Vec::new(),
             rebuilt_at: None,
+            leases: vec![],
         };
         let projects: Vec<String> = projects.into_iter().map(str::to_owned).collect();
         let got: Vec<String> = recorded_lineage_folders(&state, &projects).into_iter().collect();

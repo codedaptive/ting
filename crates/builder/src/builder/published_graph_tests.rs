@@ -38,7 +38,7 @@ fn graph(graph_id: i64, commit: &str, parent: Option<&str>, scope: &str, outside
 }
 
 fn registry(graphs: Vec<GraphRecord>) -> RegistryState {
-    RegistryState { graphs, branches: vec![], own_layers: vec![], jobs: vec![], rebuilt_at: None }
+    RegistryState { graphs, branches: vec![], own_layers: vec![], jobs: vec![], rebuilt_at: None, leases: vec![] }
 }
 
 #[test]

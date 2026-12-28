@@ -63,6 +63,10 @@ where
             return EXIT_NO_START;
         }
     };
+    let now = i64::try_from(options.service.clock.now_ms()).unwrap_or(i64::MAX);
+    if let Err(e) = ::builder::end_stale_registry_jobs(&state_dir, now) {
+        log(&format!("could not end the stale jobs in {}: {e}", state_dir.display()));
+    }
     let mut service_options = options.service;
     service_options.send = line_sender(stdout, events.clone());
     let send = service_options.send.clone();

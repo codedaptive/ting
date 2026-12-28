@@ -103,7 +103,7 @@ fn pinned_branch_moves_names_moved_branches_without_newest_for_current_pins() {
         ),
     ];
     for (name, own_layers, branches, tips, want) in rows {
-        let state = RegistryState { graphs: graphs.clone(), branches, own_layers, jobs: Vec::new(), rebuilt_at: None };
+        let state = RegistryState { graphs: graphs.clone(), branches, own_layers, jobs: Vec::new(), rebuilt_at: None, leases: vec![] };
         let got: Vec<_> = pinned_branch_moves(&state, &tips).into_iter()
             .map(|(graph, branch, commit)| (graph.identity.as_deref().unwrap(), branch, commit))
             .collect();

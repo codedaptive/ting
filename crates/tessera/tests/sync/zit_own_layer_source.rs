@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use ::repo_state::{has_no_chain, GitVcs, OwnLayerFileSource, OwnedLayerFileSource, Revision, Vcs};
-use ::shared::{FileSource, RevisionFileSource};
+use ::shared::{FileSource, HeldPaths, RevisionFileSource};
 use ::source_files::DiskFileSource;
 
 use crate::support::{git, temp_tree, write, TempTree};
@@ -45,9 +45,9 @@ fn zit_git_sparse_checkout_reads_left_out_paths_from_head() {
     assert_eq!(has_no_chain(&vcs, &root).unwrap(), false);
     for _ in 0..2 {
         let head = vcs.revision(&root).unwrap();
-        let commit = RevisionFileSource {
-            vcs: &vcs, root: &root, revision: Some(&head), held: &DiskFileSource, is_held: &|_: &str| false,
-        };
+        let commit = RevisionFileSource::new(
+            &vcs, &root, Some(&head), Some(HeldPaths { source: &DiskFileSource, is_held: &|_: &str| false }),
+        );
         let source = OwnLayerFileSource::new(&vcs, &root, Arc::new(DiskFileSource), Arc::new(commit));
         assert_reads(&source, &root, &[
             ("inside/a.rs", b"pub fn dirty_inside() {}\n"),
@@ -84,10 +84,10 @@ fn zit_owned_source_reads_the_new_head_after_a_commit_outside_the_cone() {
     let commit_git = vcs.clone();
     let commit_root = root.clone();
     let commit = move |head: Option<&Revision>, read: &mut dyn FnMut(&dyn FileSource)| {
-        read(&RevisionFileSource {
-            vcs: &*commit_git, root: &commit_root, revision: head,
-            held: &DiskFileSource, is_held: &|_: &str| false,
-        });
+        read(&RevisionFileSource::new(
+            &*commit_git, &commit_root, head,
+            Some(HeldPaths { source: &DiskFileSource, is_held: &|_: &str| false }),
+        ));
     };
     let source = OwnedLayerFileSource::new(vcs.clone(), root.clone(), Arc::new(DiskFileSource), Arc::new(commit));
     fn needs_send_sync<T: Send + Sync + 'static>() {}
@@ -136,9 +136,9 @@ fn zit_wuji_folder_reads_a_file_committed_outside_the_cone_at_its_head() {
     assert_eq!(has_no_chain(&vcs, &root).unwrap(), false);
     for _ in 0..2 {
         let head = vcs.revision(&root).unwrap();
-        let commit = RevisionFileSource {
-            vcs: &vcs, root: &root, revision: Some(&head), held: &DiskFileSource, is_held: &|_: &str| false,
-        };
+        let commit = RevisionFileSource::new(
+            &vcs, &root, Some(&head), Some(HeldPaths { source: &DiskFileSource, is_held: &|_: &str| false }),
+        );
         let source = OwnLayerFileSource::new(&vcs, &root, Arc::new(DiskFileSource), Arc::new(commit));
         assert_reads(&source, &root, &[
             ("outside/new.rs", b"pub fn layer_new() {}\n"),

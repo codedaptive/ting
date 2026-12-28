@@ -58,7 +58,7 @@ fn newest_graph_source_answers_the_branch_newest_published_graph_same_parent_fir
         ("the newest names a graph that is not published", vec![newest(REPO, "zone", "p", "s", 3)], None),
     ];
     for (row, branches, expected) in rows {
-        let state = RegistryState { graphs: graphs.clone(), branches, own_layers: vec![], jobs: vec![], rebuilt_at: None };
+        let state = RegistryState { graphs: graphs.clone(), branches, own_layers: vec![], jobs: vec![], rebuilt_at: None, leases: vec![] };
         assert_eq!(newest_graph_source(&state, &target).map(|graph| graph.graph_id), expected, "{row}");
     }
 }

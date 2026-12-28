@@ -7,9 +7,7 @@ use super::graph_prepared::GraphPrepared;
 use super::service_shared::ServiceShared;
 use crate::GraphTarget;
 use ::repo_state::Vcs;
-use ::store::location::{
-    graph_file_path, preparing_graph_file_path, remove_database_files, search_index_file_path, search_index_files,
-};
+use ::store::location::graph_file_path;
 use ::store::registry::{Publication, PublishOutcome, StoreState};
 use ::store::{Store, StoreError};
 use ::watch_sync::{classify_store_error, WatchSyncError};
@@ -63,9 +61,8 @@ fn seal_and_publish(
     before_seal(shared, graph_id, job_id, identity);
     match store.seal_graph_file(named) {
         Err(StoreError::LayerExists { .. }) => {
-            remove_preparing_files(shared, graph_id);
-            if let Err(error) = shared.registry.drop_unpublished_graph(graph_id) {
-                shared.log(&format!("could not drop the unpublished graph {graph_id}: {error}"));
+            if let Err(error) = shared.registry.discard_unpublished_graph(graph_id, Some(job_id)) {
+                shared.log(&format!("could not discard the unpublished graph {graph_id}: {error}"));
             }
             return Ok(GraphPrepared::AlreadyPublished { identity: identity.into() });
         }
@@ -77,20 +74,6 @@ fn seal_and_publish(
         PublishOutcome::Published => Ok(GraphPrepared::Published { identity: identity.into() }),
         PublishOutcome::KeptWithoutPointer => Ok(GraphPrepared::KeptWithoutPointer { identity: identity.into() }),
         PublishOutcome::Discarded => Err(WatchSyncError::Failed(format!("graph {identity} was discarded at publication"))),
-    }
-}
-
-fn remove_preparing_files(shared: &ServiceShared, graph_id: i64) {
-    let preparing = preparing_graph_file_path(&shared.options.state_dir, graph_id);
-    let search = search_index_file_path(&preparing);
-    let tiers = search_index_files(&search).unwrap_or_else(|error| {
-        shared.log(&format!("could not list the search files of {}: {error}", preparing.display()));
-        Vec::new()
-    });
-    for file in [preparing, search].into_iter().chain(tiers) {
-        if let Err(error) = remove_database_files(&file) {
-            shared.log(&format!("could not remove {}: {error}", file.display()));
-        }
     }
 }
 

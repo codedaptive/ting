@@ -52,6 +52,10 @@ pub(super) fn prepare_graph_job(
             return Err(store_error(error));
         }
     };
+    if let Err(error) = shared.registry.hold_graph(job_id, graph_id) {
+        discard_graph(shared, graph_id, job_id);
+        return Err(store_error(error));
+    }
     let tree = graph_preparing_tree(&preparing);
     let finished = finish_graph_file(
         shared, id, &vcs, target, root_from_nothing, &registry, &preparing, &tree, &outside, cancel, deadline_ms,

@@ -63,7 +63,7 @@ fn branch_move_targets_names_each_newest_graph_whose_branch_points_elsewhere() {
         ("a newest graph the registry no longer lists", vec![lost], vec![tip(REPO, "lost", "l2")], vec![]),
     ];
     for (name, branches, tips, want) in rows {
-        let state = RegistryState { graphs: graphs.clone(), branches, own_layers: Vec::new(), jobs: Vec::new(), rebuilt_at: None };
+        let state = RegistryState { graphs: graphs.clone(), branches, own_layers: Vec::new(), jobs: Vec::new(), rebuilt_at: None, leases: vec![] };
         let got: Vec<(BranchNewest, String)> =
             branch_move_targets(&state, &tips).into_iter().map(|(newest, commit)| (newest.clone(), commit)).collect();
         assert_eq!(got, want, "{name}");

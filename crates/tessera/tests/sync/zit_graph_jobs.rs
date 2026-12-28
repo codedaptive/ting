@@ -256,6 +256,37 @@ fn zit_graph_seal_collision_discards_preparation_and_search_files() {
 }
 
 #[test]
+fn zit_running_graph_job_holds_its_graph_until_its_own_job_discards_it() {
+    let f = Fixture::new("graph-job-hold");
+    let mut driver = Driver::start(&f, 0);
+    let state = f.state.clone();
+    let (entered, at_seal) = mpsc::channel();
+    let (release, released) = mpsc::channel();
+    let released = Mutex::new(released);
+    let first = std::sync::atomic::AtomicBool::new(true);
+    driver.service.on_graph_before_seal(Arc::new(move |graph_id: i64, job_id: i64, identity: &str| {
+        if first.swap(false, Ordering::SeqCst) {
+            std::fs::write(graph_file_path(&state, identity), b"occupied").unwrap();
+            entered.send((graph_id, job_id)).unwrap();
+            released.lock().unwrap().recv_timeout(EVENT_HANG_GUARD).unwrap();
+        }
+    }));
+    driver.ensure(&f, 0);
+    let (graph_id, job_id) = at_seal.recv_timeout(EVENT_HANG_GUARD).unwrap();
+    let registry = Registry::open(&f.state).unwrap();
+    for own_job in [None, Some(job_id + 1000)] {
+        assert!(matches!(registry.discard_unpublished_graph(graph_id, own_job),
+            Err(::store::StoreError::HeldByJob { graph_id: held_graph, job_id: holder })
+                if held_graph == graph_id && holder == job_id));
+    }
+    assert!(read(&f.state).graphs.iter().any(|graph| graph.graph_id == graph_id));
+    release.send(()).unwrap();
+    assert!(wait_for(|| Registry::open(&f.state).and_then(|registry| registry.read())
+        .is_ok_and(|registry| registry.jobs.iter().all(|job| job.job_id != job_id))));
+    assert!(read(&f.state).graphs.iter().all(|graph| graph.graph_id != graph_id));
+}
+
+#[test]
 fn zit_published_graph_carries_its_own_search_index() {
     let f = Fixture::new("graph-search-index");
     let mut driver = Driver::start(&f, 0);

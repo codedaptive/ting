@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf, MAIN_SEPARATOR};
 use std::sync::Arc;
 
 use ::repo_state::{held_in_folder, GitVcs, HeldVerdict, OwnedLayerFileSource, Revision, Vcs};
-use ::shared::{EntryKind, FileSource, FileSourceError, RevisionFileSource};
+use ::shared::{EntryKind, FileSource, FileSourceError, HeldPaths, RevisionFileSource};
 use ::source_files::DiskFileSource;
 
 use crate::support::{git, temp_tree, write, TempTree};
@@ -40,18 +40,17 @@ fn check_rows(name: &str, tree: &TempTree, folder: &Path, expected: &[u8]) {
         let commit_git = vcs.clone();
         let commit_root = root.to_path_buf();
         let commit = move |head: Option<&Revision>, read: &mut dyn FnMut(&dyn FileSource)| {
-            read(&RevisionFileSource {
-                vcs: &*commit_git, root: &commit_root, revision: head,
-                held: &DiskFileSource, is_held: &|_: &str| false,
-            });
+            read(&RevisionFileSource::new(
+                &*commit_git, &commit_root, head,
+                Some(HeldPaths { source: &DiskFileSource, is_held: &|_: &str| false }),
+            ));
         };
         let source = OwnedLayerFileSource::new(
             vcs.clone(), root.to_path_buf(), Arc::new(DiskFileSource), Arc::new(commit),
         );
-        let direct = RevisionFileSource {
-            vcs: &*vcs, root, revision: Some(&head), held: &DiskFileSource,
-            is_held: &|_: &str| false,
-        };
+        let direct = RevisionFileSource::new(
+            &*vcs, root, Some(&head), Some(HeldPaths { source: &DiskFileSource, is_held: &|_: &str| false }),
+        );
         let path = path_root.join("outside/b.rs");
         macro_rules! check {
             ($path:expr, $operation:expr, $actual:expr, $reference:expr, $valid:expr) => {{
