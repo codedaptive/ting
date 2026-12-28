@@ -5,6 +5,7 @@
 //! :225); and `index -v` reads `-v` as the subcommand's verbose flag, not the version (test lines 58-79). The
 //! fork's `--help` and `help` cases (test lines 41-56) belong to another work order.
 
+use crate::bounded_output::{bounded_output, LIMIT};
 use crate::process_slot::process_slot;
 use std::path::PathBuf;
 use std::process::{Command, Output, Stdio};
@@ -33,28 +34,27 @@ impl Drop for TempDir {
     }
 }
 
-/// Runs the binary with `args`, its state dir inside `dir`, `CCTING_NO_DAEMON` unset (set, it adds a stderr
-/// line, server spec rule 42) and no colour.
 fn run(dir: &TempDir, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ccting"))
-        .args(args)
-        .current_dir(&dir.0)
-        .stdin(Stdio::null())
-        .env("HOME", &dir.0)
-        .env("XDG_STATE_HOME", dir.0.join("xdg-state"))
-        .env("XDG_CONFIG_HOME", dir.0.join("xdg-config"))
-        .env("XDG_CACHE_HOME", dir.0.join("xdg-cache"))
-        .env("XDG_DATA_HOME", dir.0.join("xdg-data"))
-        .env("XDG_RUNTIME_DIR", dir.0.join("xdg-runtime"))
-        .env("CCTING_STATE_DIR", dir.0.join("state"))
-        .env_remove("CCTING_NO_DAEMON")
-        .env("NO_COLOR", "1")
-        .env_remove("CCTING_DIR")
-        .output()
-        .unwrap()
+    bounded_output(
+        Command::new(env!("CARGO_BIN_EXE_ccting"))
+            .args(args)
+            .current_dir(&dir.0)
+            .stdin(Stdio::null())
+            .env("HOME", &dir.0)
+            .env("XDG_STATE_HOME", dir.0.join("xdg-state"))
+            .env("XDG_CONFIG_HOME", dir.0.join("xdg-config"))
+            .env("XDG_CACHE_HOME", dir.0.join("xdg-cache"))
+            .env("XDG_DATA_HOME", dir.0.join("xdg-data"))
+            .env("XDG_RUNTIME_DIR", dir.0.join("xdg-runtime"))
+            .env("CCTING_STATE_DIR", dir.0.join("state"))
+            .env_remove("CCTING_NO_DAEMON")
+            .env("NO_COLOR", "1")
+            .env_remove("CCTING_DIR"),
+        None,
+        LIMIT,
+    )
 }
 
-/// Asserts the version and build commit, an empty stderr, and exit 0.
 fn assert_prints_version(dir: &TempDir, args: &[&str]) {
     let out = run(dir, args);
     let stdout = String::from_utf8(out.stdout).unwrap();
@@ -62,19 +62,20 @@ fn assert_prints_version(dir: &TempDir, args: &[&str]) {
     assert!(stdout.starts_with(&prefix) && stdout.ends_with(")\n"), "{args:?}: {stdout:?}");
     let commit = &stdout[prefix.len()..stdout.len() - 2];
     assert!(commit == "unknown" || (commit.len() == 12 && commit.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))), "{args:?}: {commit}");
-    // The binary is built from this checkout, so its commit must be HEAD's; a git that cannot say fails the test
-    // rather than letting a build stamped `unknown` pass.
-    let git = Command::new("git")
-        .args(["rev-parse", "--short=12", "HEAD"])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .env("HOME", &dir.0)
-        .env("XDG_CONFIG_HOME", dir.0.join("xdg-config"))
-        .env("XDG_CACHE_HOME", dir.0.join("xdg-cache"))
-        .env("XDG_DATA_HOME", dir.0.join("xdg-data"))
-        .env("XDG_RUNTIME_DIR", dir.0.join("xdg-runtime"))
-        .env("XDG_STATE_HOME", dir.0.join("xdg-state"))
-        .output()
-        .expect("git rev-parse could not be run");
+    let git = bounded_output(
+        Command::new("git")
+            .args(["rev-parse", "--short=12", "HEAD"])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .stdin(Stdio::null())
+            .env("HOME", &dir.0)
+            .env("XDG_CONFIG_HOME", dir.0.join("xdg-config"))
+            .env("XDG_CACHE_HOME", dir.0.join("xdg-cache"))
+            .env("XDG_DATA_HOME", dir.0.join("xdg-data"))
+            .env("XDG_RUNTIME_DIR", dir.0.join("xdg-runtime"))
+            .env("XDG_STATE_HOME", dir.0.join("xdg-state")),
+        None,
+        LIMIT,
+    );
     assert!(git.status.success(), "git rev-parse --short=12 HEAD failed: {}", String::from_utf8_lossy(&git.stderr));
     assert_eq!(commit, String::from_utf8(git.stdout).unwrap().trim(), "{args:?}");
     assert_eq!(String::from_utf8_lossy(&out.stderr), "", "{args:?}: stderr");

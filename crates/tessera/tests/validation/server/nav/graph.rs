@@ -8,7 +8,7 @@
 //! the `callers` and `impact` answers and change no entry: each answer is checked to carry them in their shape
 //! (`end_block`, `fork_json`), and the rest is compared with the fork's.
 
-use super::support::{ccting, Outcome, Project};
+use super::support::{ccting, Outcome, Project, ServerStop};
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -1159,6 +1159,7 @@ fn validation_a_nan_impact_depth_walks_the_default_depth_of_two() {
 fn validation_each_command_needs_its_symbol_and_an_index() {
     let _slot = process_slot(false);
     let tmp = TempDir::new("cli-nav-graph-uninit");
+    let _server = ServerStop(tmp.join("state"));
     let path = tmp.path.to_str().unwrap();
     for command in COMMANDS {
         let missing = ccting(&tmp.path, &tmp.join("state"), &[], &[command, "-p", path]);

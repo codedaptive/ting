@@ -4,6 +4,7 @@
 //! probe proves request routing by its "Unknown tool" answer without triggering indexing.
 #![cfg(unix)]
 
+use crate::bounded_output::{bounded_output, bounded_wait, LIMIT};
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::cell::RefCell;
@@ -14,14 +15,16 @@ use std::rc::Rc;
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant, SystemTime};
 
-// A hang guard under machine load, not a bound under test.
 const HANG_GUARD: Duration = Duration::from_secs(60);
+const LAUNCHER_COMMAND: &str = concat!(env!("CARGO_BIN_EXE_ccting"), " serve --mcp");
 
-/// One `serve --mcp` process: its stdin, and its stdout lines as they arrive.
 struct Launcher {
     child: Rc<RefCell<Child>>,
     stdin: Option<ChildStdin>,
     lines: Receiver<String>,
+    folder: PathBuf,
+    state: PathBuf,
+    since: SystemTime,
 }
 
 impl Launcher {
@@ -30,10 +33,13 @@ impl Launcher {
     }
 
     fn start_inner(fixture: &Fixture, extra: &[(&str, &str)], capture_stderr: bool) -> Launcher {
+        let folder = fixture.repo();
+        let state = fixture.state();
+        let since = SystemTime::now();
         let mut child = Command::new(env!("CARGO_BIN_EXE_ccting"))
             .args(["serve", "--mcp"])
-            .current_dir(fixture.repo())
-            .env("CCTING_STATE_DIR", fixture.state())
+            .current_dir(&folder)
+            .env("CCTING_STATE_DIR", &state)
             .env_remove("CCTING_NO_DAEMON")
             .env_remove("CCTING_MCP_TOOLS")
             .envs(extra.iter().copied())
@@ -56,6 +62,9 @@ impl Launcher {
             child,
             stdin,
             lines,
+            folder,
+            state,
+            since,
         }
     }
 
@@ -71,16 +80,31 @@ impl Launcher {
     fn finish_with_stderr(mut self) -> (i32, String) {
         drop(self.stdin.take());
         let mut child = self.child.borrow_mut();
-        let code = child.wait().unwrap().code().unwrap_or(-1);
+        let status = bounded_wait(
+            &mut child,
+            LAUNCHER_COMMAND,
+            &self.folder,
+            Some(&self.state),
+            self.since,
+            LIMIT,
+        );
         let mut stderr = String::new();
         child.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
-        (code, stderr)
+        (status.code().unwrap_or(-1), stderr)
     }
 
-    /// Closes stdin, as a host that exits does, and returns the exit code.
     fn finish(mut self) -> i32 {
         drop(self.stdin.take());
-        self.child.borrow_mut().wait().unwrap().code().unwrap_or(-1)
+        let mut child = self.child.borrow_mut();
+        let status = bounded_wait(
+            &mut child,
+            LAUNCHER_COMMAND,
+            &self.folder,
+            Some(&self.state),
+            self.since,
+            LIMIT,
+        );
+        status.code().unwrap_or(-1)
     }
 }
 
@@ -91,7 +115,6 @@ impl Drop for Launcher {
 }
 
 fn stop_launcher(child: &mut Child) {
-    // Child remembers a reaped exit, so finish() and repeated cleanup cannot signal a reused pid.
     let _ = child.kill();
     let _ = child.wait();
 }
@@ -293,15 +316,16 @@ fn validation_a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one(
     assert_eq!(client.finish(), 0);
 }
 
-/// Runs `<program> daemon <args>` against `state`; the exit code and stdout.
 fn daemon(state: &Path, args: &[&str]) -> (i32, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_ccting"))
-        .arg("daemon")
-        .args(args)
-        .env("CCTING_STATE_DIR", state)
-        .stderr(Stdio::null())
-        .output()
-        .expect("run ccting daemon");
+    let out = bounded_output(
+        Command::new(env!("CARGO_BIN_EXE_ccting"))
+            .arg("daemon")
+            .args(args)
+            .stdin(Stdio::null())
+            .env("CCTING_STATE_DIR", state),
+        None,
+        LIMIT,
+    );
     let stdout = String::from_utf8(out.stdout).unwrap();
     (out.status.code().unwrap_or(-1), stdout)
 }

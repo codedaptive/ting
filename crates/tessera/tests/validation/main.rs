@@ -24,6 +24,7 @@ mod process_slot;
 mod repo;
 mod resolve;
 mod server;
+pub(crate) use server::bounded_output;
 mod store_perf;
 mod sync;
 mod tools;

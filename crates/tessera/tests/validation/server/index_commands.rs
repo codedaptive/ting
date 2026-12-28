@@ -1,6 +1,7 @@
 // codechi:test rit
 //! Pinned fork init/index path, schema-less repair, and maintenance command contracts.
 
+use crate::bounded_output::{bounded_output, LIMIT};
 use crate::process_slot::process_slot;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -43,34 +44,27 @@ fn run_env(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> (i3
     (r.status.code().unwrap_or(-1), format!("{}{}", String::from_utf8_lossy(&r.stdout), String::from_utf8_lossy(&r.stderr)))
 }
 fn run_output(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
+    bounded_output(Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
         .stdin(Stdio::null()).env("CCTING_STATE_DIR", state).env_remove("CCTING_NO_DAEMON")
         .env("CCTING_NO_WATCHDOG", "1").env("CCTING_PPID_POLL_MS", "0")
         .env("CCTING_NO_WATCH", "0").env("NO_COLOR", "1")
         .env_remove("CCTING_DIR")
-        .envs(env.iter().copied()).output().unwrap()
+        .envs(env.iter().copied()), None, LIMIT)
 }
 
 fn run_answering_yes(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> std::process::Output {
-    use std::io::Write;
-    let mut child = Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
-        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+    bounded_output(Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
         .env("CCTING_STATE_DIR", state).env_remove("CCTING_NO_DAEMON")
         .env("CCTING_NO_WATCHDOG", "1").env("CCTING_PPID_POLL_MS", "0")
         .env("CCTING_NO_WATCH", "0").env("NO_COLOR", "1")
-        .env_remove("CCTING_DIR").envs(env.iter().copied()).spawn().unwrap();
-    if let Err(error) = child.stdin.take().unwrap().write_all(b"y\n") {
-        assert_eq!(error.kind(), std::io::ErrorKind::BrokenPipe);
-    }
-    child.wait_with_output().unwrap()
+        .env_remove("CCTING_DIR").envs(env.iter().copied()), Some(b"y\n"), LIMIT)
 }
 
 fn color_output(p: &Project, args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(&p.0)
+    bounded_output(Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(&p.0)
         .stdin(Stdio::null()).env("CCTING_STATE_DIR", p.0.join("state"))
         .env_remove("CCTING_NO_DAEMON").env("CCTING_UNICODE", "1").env_remove("CCTING_ASCII")
-        .env_remove("CCTING_DIR").env_remove("CI").env_remove("FORCE_COLOR").env_remove("NO_COLOR")
-        .output().unwrap()
+        .env_remove("CCTING_DIR").env_remove("CI").env_remove("FORCE_COLOR").env_remove("NO_COLOR"), None, LIMIT)
 }
 
 #[test]
@@ -454,14 +448,14 @@ fn validation_init_offers_disabled_watch_hooks_on_both_paths_and_uninit_removes_
     let _slot = process_slot(false);
     for already_initialized in [false, true] {
         let p = Project::new(); p.source("alpha");
-        assert!(Command::new("git").args(["init", "-q"]).current_dir(&p.0).env_remove("GIT_DIR").env_remove("GIT_WORK_TREE").status().unwrap().success());
+        assert!(bounded_output(Command::new("git").args(["init", "-q"]).current_dir(&p.0).env_remove("GIT_DIR").env_remove("GIT_WORK_TREE"), None, LIMIT).status.success());
         let hook = p.0.join(".git/hooks/post-commit");
         std::fs::write(&hook, "#!/bin/sh\n# user hook\necho user\n").unwrap();
         if already_initialized { p.init(); }
-        let output = Command::new(env!("CARGO_BIN_EXE_ccting")).args(["init", "--yes"]).current_dir(&p.0)
+        let output = bounded_output(Command::new(env!("CARGO_BIN_EXE_ccting")).args(["init", "--yes"]).current_dir(&p.0)
             .env("CCTING_STATE_DIR", p.0.join("state"))
             .env("CCTING_NO_WATCH", "1")
-            .env("CCTING_NO_WATCHDOG", "1").env("CCTING_PPID_POLL_MS", "0").stdin(Stdio::null()).output().unwrap();
+            .env("CCTING_NO_WATCHDOG", "1").env("CCTING_PPID_POLL_MS", "0").stdin(Stdio::null()), None, LIMIT);
         let text = format!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
         assert!(output.status.success(), "{text}");
         assert!(text.contains("Installed git post-commit, post-merge, post-checkout hooks"), "{text}");
