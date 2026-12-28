@@ -28,7 +28,6 @@ impl OpenProjects {
         drop(table);
 
         let mut opening = Opening { projects: self, id: &id, finished: false };
-        let stamp = self.stamp_of(&id);
         let (value, handle) = open();
         let mut table = self.table.lock().unwrap_or_else(|e| e.into_inner());
         if available(&table, &id) == Ok(true) && !table.status_opening[&id] {
@@ -37,7 +36,7 @@ impl OpenProjects {
                 table.status.push(StatusOpen {
                     id: id.clone(),
                     handle,
-                    stamp,
+                    stamp: None,
                     used_at: now,
                     opened_at: now,
                     pinned: false,

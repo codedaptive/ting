@@ -52,3 +52,26 @@ mod same_data_folder_tests;
 mod session_call_guard_tests;
 #[cfg(test)]
 mod select_index_root_with_git_tests;
+mod own_layer_key_in;
+pub use own_layer_key_in::own_layer_key_in;
+#[cfg(test)]
+mod own_layer_key_in_tests;
+mod current_generation;
+mod own_layer_published_in;
+pub use own_layer_published_in::own_layer_published_in;
+#[cfg(test)]
+mod own_layer_published_in_tests;
+mod status_stamp_of;
+pub use status_stamp_of::status_stamp_of;
+#[cfg(test)]
+mod status_stamp_of_tests;
+mod status_lineage_read_of;
+pub use status_lineage_read_of::status_lineage_read_of;
+#[cfg(test)]
+mod status_lineage_read_of_tests;
+mod status_lineage_rows;
+pub use status_lineage_rows::status_lineage_rows;
+#[cfg(test)]
+mod status_lineage_rows_tests;
+#[cfg(test)]
+mod status_fixture;

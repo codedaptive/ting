@@ -1,20 +1,27 @@
 use super::render_unread_index::render_unread_index;
 use cli_support::{Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
 use serde_json::{json, Value};
-use std::path::Path;
+use super::status_facts::StatusFacts;
+use super::status_part::StatusPart::{Changes, Counts, Files, IndexSync, LayerBuild, Store, Worktree};
+use server_core::projects::StatusLineageRead;
 
 #[test]
 fn status_deadline_unread_index() {
     let glyphs = Glyphs { colors: PLAIN_COLORS, ..ASCII_GLYPHS };
+    let status = StatusFacts {
+        project_path: "/repo".into(),
+        index_path: "/repo/.data".into(),
+        lineage: Some(StatusLineageRead::NotRead),
+        not_read_in_time: vec![Counts, Files, Changes, Store, Worktree, LayerBuild, IndexSync],
+        ..Default::default()
+    };
     for json in [false, true] {
         let mut out = Vec::new();
-        render_unread_index(
-            Path::new("/repo"), Path::new("/repo/.data"), None, &["indexSync", "layerBuild"], json, &glyphs, &mut out,
-        ).unwrap();
+        render_unread_index(&status, None, None, json, &glyphs, &mut out).unwrap();
         if json {
             assert_eq!(serde_json::from_slice::<Value>(&out).unwrap(), json!({
                 "initialized": true, "version": env!("CARGO_PKG_VERSION"),
-                "projectPath": "/repo", "indexPath": "/repo/.data",
+                "projectPath": "/repo", "indexPath": "/repo/.data", "lineage": null,
                 "index": {"builtWithVersion": null, "builtWithExtractionVersion": null,
                     "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION, "state": null,
                     "storeFormat": null, "currentStoreFormat": 15},
@@ -29,6 +36,7 @@ fn status_deadline_unread_index() {
                 "\nTing Status\n\nProject: /repo\n",
                 "Index:   unknown, built with unknown (extraction unknown)\n",
                 "Format:  unknown\n",
+                "**Lineage:** not read (no registry, another format, or busy)\n",
                 "Not read in time: counts, file health, changes on disk, index file, worktree check, layer build, index sync\n"
             ));
         }
@@ -44,13 +52,11 @@ fn status_deadline_unread_index() {
         };
         for json in [false, true] {
             let mut out = Vec::new();
-            render_unread_index(
-                Path::new("/repo"), Path::new("/repo/.data"), Some(&facts), &["indexSync", "layerBuild"], json, &glyphs, &mut out,
-            ).unwrap();
+            render_unread_index(&status, Some(&facts), None, json, &glyphs, &mut out).unwrap();
             if json {
                 let mut expected = json!({
                     "initialized": true, "version": env!("CARGO_PKG_VERSION"),
-                    "projectPath": "/repo", "indexPath": "/repo/.data",
+                    "projectPath": "/repo", "indexPath": "/repo/.data", "lineage": null,
                     "index": {"builtWithVersion": version, "builtWithExtractionVersion": extraction,
                         "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION, "state": expected_state,
                         "storeFormat": null, "currentStoreFormat": 15},
@@ -65,7 +71,7 @@ fn status_deadline_unread_index() {
                 assert_eq!(serde_json::from_slice::<Value>(&out).unwrap(), expected);
             } else {
                 assert_eq!(String::from_utf8(out).unwrap(), format!(
-                    "\nTing Status\n\nProject: /repo\n{expected_text}\nFormat:  unknown\nNot read in time: counts, file health, changes on disk, index file, worktree check, layer build, index sync\n"
+                    "\nTing Status\n\nProject: /repo\n{expected_text}\nFormat:  unknown\n**Lineage:** not read (no registry, another format, or busy)\nNot read in time: counts, file health, changes on disk, index file, worktree check, layer build, index sync\n"
                 ));
             }
         }

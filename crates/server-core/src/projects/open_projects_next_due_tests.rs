@@ -89,7 +89,7 @@ fn the_oldest_status_open_can_be_due_before_a_tool_row() {
     let projects = OpenProjects::new(counting_opener(Arc::default()), Some(idle))
         .with_status_opener(counting_status_opener(Arc::default()));
     let root = std::path::Path::new("/status");
-    drop(projects.open_status_in(root, None).unwrap());
+    drop(projects.open_status_in(root, None, None).unwrap());
     drop(projects.open_in(root, None).unwrap());
     let mut table = projects.table.lock().unwrap();
     let used = Instant::now();
@@ -104,7 +104,7 @@ fn a_pinned_status_open_is_not_due() {
     let projects = OpenProjects::new(counting_opener(Arc::default()), Some(idle))
         .with_status_opener(counting_status_opener(Arc::default()));
     let root = std::path::Path::new("/status");
-    drop(projects.open_status_in(root, None).unwrap());
+    drop(projects.open_status_in(root, None, None).unwrap());
     drop(projects.open_in(root, None).unwrap());
     let mut table = projects.table.lock().unwrap();
     let used = Instant::now();

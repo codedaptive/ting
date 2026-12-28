@@ -56,6 +56,10 @@ pub(super) fn serve_engine(
             Ok(Arc::new(open_status_over_chain(&state, root, folder)?))
         }));
     let state = state_dir.to_path_buf();
+    let projects = projects.with_status_registry(Arc::new(move || {
+        ::store::registry::Registry::read_only_state(&state).ok().flatten()
+    }));
+    let state = state_dir.to_path_buf();
     projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&state, root)));
     let vcs_root: Arc<dyn Fn(&Path) -> Option<PathBuf> + Send + Sync> =
         Arc::new(|p| ::shared::git::working_copy_root(&::shared::git::default_vcs(), p));

@@ -1,18 +1,18 @@
-use super::stack_index_state::stack_index_state;
 use super::index_facts_header::index_facts_header;
 use super::index_facts_json::index_facts_json;
+use super::stack_index_state::stack_index_state;
+use super::status_facts::StatusFacts;
 use ::cli_support::Glyphs;
 use ::server_core::protocol::ToolResult;
 use ::store::StateRead;
 use ::tool_support::handlers::{one_state_json_with_folder, one_state_text_with_folder, OneStateAnswer};
 use serde_json::Value;
 use std::io::{self, Write};
-use std::path::Path;
 
 pub(super) fn render_stale_layer(
-    root: &Path,
-    index_path: &Path,
+    status: &StatusFacts,
     facts: Option<&::index::IndexBuildFacts>,
+    store_format: Option<i32>,
     guidance: StateRead<OneStateAnswer>,
     json: bool,
     g: &Glyphs,
@@ -27,10 +27,15 @@ pub(super) fn render_stale_layer(
     });
     if json {
         let mut report: Value = serde_json::from_str(&text_of(one_state_json_with_folder(guidance, &[], None, 0)))?;
-        index_facts_json(&mut report, root, index_path, facts.as_ref());
+        index_facts_json(&mut report, &status.project_path, &status.index_path, facts.as_ref(), store_format);
+        status.add_read_parts(&mut report);
         return writeln!(out, "{report}");
     }
-    index_facts_header(root, facts.as_ref(), g, out)?;
+    index_facts_header(&status.project_path, facts.as_ref(), store_format, g, out)?;
+    status.write_lineage(out)?;
+    if let Some(message) = status.unread_message() {
+        writeln!(out, "{message}")?;
+    }
     writeln!(out, "{}", text_of(one_state_text_with_folder(guidance, &[], None, 0)))
 }
 

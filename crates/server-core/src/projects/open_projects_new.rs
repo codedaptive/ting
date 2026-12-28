@@ -8,6 +8,7 @@ impl OpenProjects {
             opener,
             opener_in: None,
             stamp: None,
+            status_registry: None,
             status_opener: None,
             status_read_bound: crate::deadline::resolve_status_deadline(None),
             index_reader: None,

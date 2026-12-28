@@ -428,6 +428,7 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "tool-status",
  "tool-support",
  "watcher",
 ]

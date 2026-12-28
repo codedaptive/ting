@@ -53,6 +53,7 @@ fn status_deadline_fence_and_late_open() {
         let deadline = Deadline::after(clock.clone(), Duration::from_millis(250));
         *clock.0.lock().unwrap() += Duration::from_millis(300);
         let answer = || StatusCliCommand::default().answer(&CliCommandCall {
+            status_registry: None,
             request: &request,
             index_root: root.into(),
             projects: projects.clone(),
@@ -89,7 +90,97 @@ fn status_deadline_fence_and_late_open() {
             assert!(result.stdout.contains("Index is being rebuilt or removed"));
         } else {
             assert!(result.stdout.contains("Index:   unknown, built with unknown (extraction unknown)"));
-            assert!(result.stdout.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check\n"));
+            assert!(
+                result.stdout.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check\n")
+                    || result.stdout.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check, index format and state\n"),
+                "expected stdout to end with either {:?} or {:?}; got {:?}",
+                "Not read in time: counts, file health, changes on disk, index file, worktree check\n",
+                "Not read in time: counts, file health, changes on disk, index file, worktree check, index format and state\n",
+                result.stdout
+            );
+        }
+    }
+}
+
+#[test]
+fn status_deadline_distinguishes_late_index_facts_from_absent_facts() {
+    use super::status_metadata_read::StatusMetadataRead;
+    use cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
+    use index::IndexBuildFacts;
+    use server_core::deadline::{Clock, Deadline};
+    use server_core::projects::{open_fake_project, OpenProjects};
+    use server_core::protocol::{CliCommandCall, CliCommandRequest};
+    use std::path::Path;
+    use std::sync::{mpsc, Arc, Mutex};
+    use std::time::{Duration, Instant};
+
+    struct FakeClock(Instant, Option<Mutex<mpsc::Receiver<()>>>);
+    impl Clock for FakeClock {
+        fn now(&self) -> Instant {
+            if let Some(done) = &self.1 { let _ = done.lock().unwrap().recv(); }
+            self.0
+        }
+    }
+    struct StandIn {
+        wait: Option<Mutex<mpsc::Receiver<()>>>,
+        done: mpsc::Sender<()>,
+    }
+    impl StatusMetadataRead for StandIn {
+        fn read_build_facts(&self, _: &Path, _: Option<&str>) -> Option<IndexBuildFacts> {
+            if let Some(wait) = &self.wait { let _ = wait.lock().unwrap().recv(); }
+            thread_local! {
+                static UNTIL_RESULT_SENT: std::cell::OnceCell<mpsc::Sender<()>> = const { std::cell::OnceCell::new() };
+            }
+            UNTIL_RESULT_SENT.with(|slot| slot.set(self.done.clone()).unwrap());
+            None
+        }
+    }
+
+    for (late, json) in [(true, true), (true, false), (false, true), (false, false)] {
+        let glyphs = Glyphs { colors: PLAIN_COLORS, ..ASCII_GLYPHS };
+        let request = CliCommandRequest {
+            command: "status".into(), args: vec![], launch_dir: "/repo".into(), start: "/repo".into(),
+            start_is_root: false, folder: Some(".custom".into()), glyphs: serde_json::json!(GlyphChoice::of(&glyphs)),
+            env: Default::default(), stdin: None,
+        };
+        let (open_gate, open_wait) = mpsc::channel::<()>();
+        let open_wait = Mutex::new(open_wait);
+        let projects = OpenProjects::new(open_fake_project(), None).with_status_opener(Arc::new(move |path, _| {
+            let _ = open_wait.lock().unwrap().recv();
+            open_fake_project()(path)
+        }));
+        let (metadata_gate, metadata_wait) = mpsc::channel();
+        let (done, finished) = mpsc::channel();
+        let start = Instant::now();
+        let call = CliCommandCall {
+            status_registry: None, request: &request, index_root: "/repo".into(), projects: Arc::new(projects),
+            layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None,
+            savings: None,
+            deadline: Deadline::since(Arc::new(FakeClock(start + Duration::from_millis(300), (!late).then(|| Mutex::new(finished)))), start, Duration::from_millis(250)),
+            not_read_in_time: vec![],
+        };
+        let metadata = StandIn { wait: late.then(|| Mutex::new(metadata_wait)), done };
+        let mut out = Vec::new();
+        super::status_cli_command::report(&call, Arc::new(metadata), json, &glyphs, &mut out).unwrap();
+        drop(metadata_gate);
+        drop(open_gate);
+        if json {
+            let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
+            let unread = value["notReadInTime"].as_array().unwrap();
+            for key in ["builtWithVersion", "builtWithExtractionVersion", "state"] {
+                assert_eq!(unread.iter().any(|part| part == key), late, "{key}: {value}");
+                if late {
+                    assert!(value["index"].get(key).is_none(), "{key}: {value}");
+                } else {
+                    assert_eq!(value["index"].get(key), Some(&serde_json::Value::Null), "{key}: {value}");
+                }
+            }
+            assert!(value["index"].get("currentExtractionVersion").is_some(), "{value}");
+            assert!(value["index"].get("currentStoreFormat").is_some(), "{value}");
+        } else {
+            let text = String::from_utf8(out).unwrap();
+            let line = text.lines().find(|line| line.starts_with("Not read in time:")).unwrap();
+            assert_eq!(line.contains("index format and state"), late, "{text}");
         }
     }
 }
@@ -148,6 +239,7 @@ fn check_late_open(available: bool, built: bool, stacked: bool) {
         let start = Instant::now();
         let clock = FakeClock(start + Duration::from_millis(300), Mutex::new(finished));
         let call = CliCommandCall {
+            status_registry: None,
             request: &request, index_root: "/repo".into(), projects: Arc::new(projects),
             layer_state: built.then_some(server_core::protocol::LayerState::Built),
             queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None,
@@ -298,6 +390,7 @@ mod integration {
             .with_open_hook(Arc::new(move |_, _| { recorded.fetch_add(1, Ordering::SeqCst); }));
         let projects = Arc::new(projects);
         let answer = || StatusCliCommand::default().answer(&CliCommandCall {
+            status_registry: None,
             request: &request,
             index_root: root.to_path_buf(),
             projects: projects.clone(),
@@ -327,6 +420,7 @@ mod integration {
             })));
         let request = status_request(&dir.path, &["-j"], None);
         let answer = StatusCliCommand.answer(&CliCommandCall {
+            status_registry: None,
             request: &request, index_root: dir.path.clone(), projects,
             layer_state: Some(LayerState::Running), queue_place: None,
             index_built: Some(true), rebuild_in_progress: false,
@@ -358,9 +452,10 @@ mod integration {
                 false
             })));
         let deadline = Deadline::since(Arc::new(RealClock), Instant::now() - Duration::from_secs(1), Duration::from_secs(3600));
-        projects.open_status_in(&dir.path, None).unwrap().unwrap();
+        projects.open_status_in(&dir.path, None, None).unwrap().unwrap();
         let request = status_request(&dir.path, &["-j"], None);
         let answer = StatusCliCommand.answer(&CliCommandCall {
+            status_registry: None,
             request: &request, index_root: dir.path.clone(), projects,
             layer_state: Some(LayerState::Running), queue_place: None,
             index_built: None, rebuild_in_progress: false,
@@ -402,6 +497,7 @@ mod integration {
             scope.spawn(|| projects.open_in(root, None).unwrap());
             ready.recv_timeout(std::time::Duration::from_secs(30)).unwrap();
             let answer = StatusCliCommand.answer(&CliCommandCall {
+                status_registry: None,
                 request: &status_request(root, &[], None),
                 index_root: root.to_path_buf(),
                 projects: projects.clone(),

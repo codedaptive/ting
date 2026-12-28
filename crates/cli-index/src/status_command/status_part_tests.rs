@@ -4,11 +4,13 @@ use super::status_part::StatusPart;
 #[test]
 fn status_part_text_name() {
     for (part, text) in [
+        (StatusPart::Index, "index format and state"),
         (StatusPart::Counts, "counts"),
         (StatusPart::Files, "file health"),
         (StatusPart::Changes, "changes on disk"),
         (StatusPart::Store, "index file"),
         (StatusPart::Worktree, "worktree check"),
+        (StatusPart::Lineage, "lineage"),
         (StatusPart::LayerBuild, "layer build"),
         (StatusPart::IndexSync, "index sync"),
     ] {
@@ -19,6 +21,7 @@ fn status_part_text_name() {
 #[test]
 fn status_part_json_keys() {
     for (part, keys) in [
+        (StatusPart::Index, &["builtWithVersion", "builtWithExtractionVersion", "state"][..]),
         (StatusPart::Counts, &[
             "fileCount", "nodeCount", "edgeCount", "nodesByKind", "languages", "filesByLanguage",
             "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs",
@@ -27,6 +30,7 @@ fn status_part_json_keys() {
         (StatusPart::Changes, &["pendingChanges"][..]),
         (StatusPart::Store, &["lastIndexed", "dbSizeBytes", "walSizeBytes", "backend", "journalMode", "rebuildInProgress"][..]),
         (StatusPart::Worktree, &["worktreeMismatch"][..]),
+        (StatusPart::Lineage, &["lineage"][..]),
         (StatusPart::LayerBuild, &["layerBuild"][..]),
         (StatusPart::IndexSync, &["indexSync"][..]),
     ] { assert_eq!(part.json_keys(), keys, "{keys:?}"); }

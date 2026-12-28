@@ -1,31 +1,28 @@
 use super::deadline_index_facts::deadline_index_facts;
 use super::render_unread_index::render_unread_index;
-use super::status_part::StatusPart;
+use super::status_facts::StatusFacts;
+use super::status_part::StatusPart::{self, Changes, Counts, Files, Store, Worktree};
 use ::cli_support::Glyphs;
 use ::index::IndexBuildFacts;
+use ::server_core::projects::StatusLineageRead;
 use ::server_core::protocol::CliCommandCall;
-use ::store::location::index_dir_in;
 use std::io::Write;
+use std::sync::mpsc::Receiver;
 
 pub(super) fn report_unread(
     call: &CliCommandCall<'_>,
-    facts: Option<IndexBuildFacts>,
+    facts: Option<Option<IndexBuildFacts>>,
+    store_format: Option<i32>,
+    lineage: Option<Receiver<StatusLineageRead>>,
     json: bool,
     g: &Glyphs,
     out: &mut dyn Write,
 ) -> Result<Vec<StatusPart>, String> {
-    let root = &call.index_root;
-    let stacked = call.layer_state.is_some();
-    let facts = deadline_index_facts(facts, stacked);
-    render_unread_index(
-        root,
-        &index_dir_in(root, call.request.folder.as_deref()),
-        facts.as_ref(),
-        &call.not_read_in_time,
-        json,
-        g,
-        out,
-    )
-    .map_err(|e| e.to_string())?;
-    Ok(vec![if facts.is_some() { StatusPart::Counts } else { StatusPart::Index }])
+    let mut status = StatusFacts::partial(call, lineage, vec![Counts, Files, Changes, Store, Worktree]);
+    if facts.is_none() {
+        status.not_read_in_time.push(StatusPart::Index);
+    }
+    let facts = deadline_index_facts(facts.flatten(), call.layer_state.is_some());
+    render_unread_index(&status, facts.as_ref(), store_format, json, g, out).map_err(|e| e.to_string())?;
+    Ok(status.not_read_in_time)
 }

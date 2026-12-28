@@ -11,7 +11,7 @@ mod integration {
             .with_status_opener(counting_status_opener(counts.clone()))
             .with_status_read_bound(std::time::Duration::from_secs(3600));
         let root = std::path::Path::new("/release");
-        let reader = projects.open_status_in(root, None).unwrap().unwrap();
+        let reader = projects.open_status_in(root, None, None).unwrap().unwrap();
         std::thread::scope(|scope| {
             let work = scope.spawn(|| projects.release_fenced_in(root, None, || counts.get()));
             wait_for_release(&projects, root, &work);
@@ -43,11 +43,11 @@ mod integration {
             .with_status_opener(counting_status_opener(counts.clone()))
             .with_status_read_bound(std::time::Duration::from_secs(3600));
         let root = std::path::Path::new("/release");
-        let reader = projects.open_status_in(root, None).unwrap().unwrap();
+        let reader = projects.open_status_in(root, None, None).unwrap().unwrap();
         std::thread::scope(|scope| {
             let work = scope.spawn(|| projects.release_in(root, None));
             wait_for_release(&projects, root, &work);
-            assert!(projects.open_status_in(root, None).unwrap().is_none());
+            assert!(projects.open_status_in(root, None, None).unwrap().is_none());
             assert_eq!(counts.get(), (1, 0));
             drop(reader);
             assert!(!work.join().unwrap());

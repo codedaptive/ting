@@ -2,10 +2,11 @@ use super::report_unread::report_unread;
 use super::open_failure::OpenFailure;
 use super::finish_report::finish_report;
 use super::report_stale_layer::report_stale_layer;
-use super::read_facts::read_facts;
+use super::spawn_status_open::spawn_status_open;
 use super::status_fault::status_fault;
 use ::host_lock::fault_log::FaultLog;
 use super::status_asks_for_json::status_asks_for_json;
+use super::status_facts::StatusFacts;
 use super::parse_status_args::parse_status_args;
 use super::render_pending_index::render_pending_index;
 use ::server_core::protocol::{is_older_format, LayerState};
@@ -13,8 +14,10 @@ use super::status_part::StatusPart;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::server_core::deadline::spawn_read;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
-use ::store::location::index_dir_in;
-use ::server_core::projects::{project_as_any, StatusProject};
+use ::server_core::anchor::status_lineage_read_of;
+use ::shared::git::default_vcs;
+use ::store::location::{database_path_in, index_dir_in};
+use ::store::{StateRead, Store};
 use std::io::Write;
 use std::sync::Arc;
 use super::status_metadata_read::StatusMetadataRead;
@@ -100,46 +103,31 @@ pub(super) fn report(
     let meta_path = root.clone();
     let meta_folder = call.request.folder.clone();
     let index_facts = spawn_read(move || metadata.read_build_facts(&meta_path, meta_folder.as_deref()));
-    let projects = call.projects.clone();
-    let path = root.clone();
-    let name = call.request.folder.clone();
-    let (building, index_built) = (layer.is_some(), call.index_built);
-    let since = std::time::Instant::now().checked_sub(call.deadline.elapsed());
-    let project = spawn_read(move || {
-        let folder = name.as_deref();
-        if building
-            && !since.is_some_and(|since| projects.opened_status_since(&path, folder, since))
-            && !index_built.unwrap_or_else(|| projects.index_built_in(&path, folder))
-        {
-            return Err(OpenFailure::Building);
-        }
-        let handle = match projects.open_status_in(&path, folder) {
-            Ok(Some(handle)) => handle,
-            Ok(None) => return Err(OpenFailure::Fenced),
-            Err(_) if building => return Err(OpenFailure::Building),
-            Err(error) => return Err(OpenFailure::Error(error)),
-        };
-        let read = project_as_any(handle.as_ref()).downcast_ref::<StatusProject>()
-            .ok_or_else(|| format!("the project at {} is not an indexed project", path.display()))
-            .map_err(OpenFailure::Error)
-            .and_then(|project| read_facts(project, &path, folder))?;
-        Ok((handle, read))
+    let lineage = call.status_registry.clone().map(|registry| {
+        let root = root.clone();
+        let name = call.request.folder.clone();
+        spawn_read(move || status_lineage_read_of(&default_vcs(), Some(&registry), &root, name.as_deref()))
     });
-    let (handle, read) = match call.deadline.wait_for(&project) {
-        Some(Ok(opened)) => opened,
+    let project = spawn_status_open(call, layer.is_some());
+    let opened = call.deadline.wait_for(&project);
+    let store_format = Store::recorded_format(&database_path_in(root, folder));
+    let guidance = match opened {
+        Some(Ok((handle, StateRead::Read { value, states }))) => {
+            let read = StateRead::Read { value: StatusFacts { store_format, ..value }, states };
+            return finish_report(call, handle, read, lineage, json, g, out);
+        }
+        Some(Ok((_, StateRead::Unsettled { states }))) => Some(StateRead::Unsettled { states }),
         Some(Err(OpenFailure::Fenced)) => return pending(None),
         Some(Err(OpenFailure::Error(error))) => return Err(error),
         Some(Err(OpenFailure::Building)) => return pending(layer.map(|state| (state, place))),
-        Some(Err(OpenFailure::StaleLayer(guidance))) => {
-            let facts = call.deadline.wait_for(&index_facts).flatten();
-            return report_stale_layer(call, facts.as_ref(), guidance, json, g, out);
-        }
-        None => {
-            let facts = call.deadline.wait_for(&index_facts).flatten();
-            return report_unread(call, facts, json, g, out);
-        }
+        Some(Err(OpenFailure::StaleLayer(guidance))) => Some(guidance),
+        None => None,
     };
-    finish_report(call, handle, read, json, g, out)
+    let facts = call.deadline.wait_for(&index_facts);
+    match guidance {
+        Some(guidance) => report_stale_layer(call, facts, store_format, lineage, guidance, json, g, out),
+        None => report_unread(call, facts, store_format, lineage, json, g, out),
+    }
 }
 
 fn failed(g: &Glyphs, err: &mut dyn Write, message: &str) -> i32 {

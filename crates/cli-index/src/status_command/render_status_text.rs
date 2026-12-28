@@ -3,6 +3,7 @@ use super::log_message::log_message;
 use super::status_facts::StatusFacts;
 use super::waiting_count::waiting_count;
 use super::status_part::StatusPart;
+use super::write_format_line::write_format_line;
 use ::tool_support::text::comma_count;
 use ::cli_support::Glyphs;
 use ::repo_state::worktree_mismatch_warning;
@@ -32,10 +33,11 @@ pub(crate) fn render_status_text(facts: &StatusFacts, syncing: bool, g: &Glyphs,
     if completeness.is_some() || !facts.rebuild_in_progress {
         writeln!(out)?;
     }
-    if !facts.not_read_in_time.is_empty() {
-        let names = facts.not_read_in_time.iter().map(|part| part.text_name()).collect::<Vec<_>>().join(", ");
-        log_message(out, g, c.yellow, g.warn, &format!("Not read in time: {names}"))?;
+    facts.write_lineage(out)?;
+    if let Some(message) = facts.unread_message() {
+        log_message(out, g, c.yellow, g.warn, &message)?;
     }
+    write_format_line(facts.store_format, g, out)?;
     writeln!(out, "{}", index_state_line(&facts.layer_states))
 }
 

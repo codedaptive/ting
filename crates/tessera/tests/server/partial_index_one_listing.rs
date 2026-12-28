@@ -72,6 +72,7 @@ fn zit_partial_index_two_answers_share_one_read() {
             stdin: None,
         };
         let answer = handler.answer(&CliCommandCall {
+            status_registry: None,
             deadline: server_core::deadline::Deadline::unbounded(),
             not_read_in_time: Vec::new(),
             request: &request,

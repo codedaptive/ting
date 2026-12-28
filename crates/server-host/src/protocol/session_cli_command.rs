@@ -7,13 +7,12 @@ use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::index_gate_note_in::index_gate_note_in;
 use super::status_root::status_root;
-use super::system_clock::SystemClock;
 use ::server_core::protocol::AnswerKind;
 use super::{CallReadiness, Session};
 use crate::builder::{ask_for_queued_job, BuilderFreshSync};
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
-use ::server_core::deadline::{resolve_status_deadline, Deadline, STATUS_DEADLINE_ENV};
+use ::server_core::deadline::{resolve_status_deadline, Deadline, SystemClock, STATUS_DEADLINE_ENV};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState, QueuePlace};
 use ::server_core::savings::HostSavings;
@@ -53,6 +52,7 @@ impl Session {
         } else {
             Deadline::unbounded()
         };
+        let mut status_registry = None;
         let (picked, (layer_state, queue_place, not_read_in_time), index_built) = if own {
             let root = command.own_index_root(&request, &self.engine.projects);
             if root.as_deref().and_then(|root| self.engine.lineage_over(root)).is_some() {
@@ -62,6 +62,7 @@ impl Session {
         } else {
             let (picked, reads, built) = if no_wait {
                 let pick = status_root(&self.engine, &request, &deadline);
+                status_registry = pick.registry;
                 (pick.root, pick.reads, pick.built)
             } else {
                 let picked = CliRoot::pick(&self.engine, &request.start, request.start_is_root, request.folder.as_deref());
@@ -93,6 +94,7 @@ impl Session {
             layer_state,
             queue_place,
             index_built,
+            status_registry,
             rebuild_in_progress: !no_wait
                 && !self.engine.projects.is_fenced_in(&index_root, request.folder.as_deref())
                 && rebuild_over_finished_index(&index_root, request.folder.as_deref(), || {

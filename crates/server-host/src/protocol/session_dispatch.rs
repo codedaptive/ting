@@ -1,7 +1,6 @@
 use super::not_ready_fault::not_ready_fault;
-use super::system_clock::SystemClock;
 use super::{log_call_step, CallReadiness, Session};
-use ::server_core::deadline::Clock;
+use ::server_core::deadline::{Clock, SystemClock};
 use std::time::Instant;
 use crate::maintenance::wall_clock_ms;
 use ::server_core::instructions::SERVER_INSTRUCTIONS;

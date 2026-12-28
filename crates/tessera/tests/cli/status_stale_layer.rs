@@ -58,6 +58,7 @@ fn zit_status_on_a_stale_layer_answers_the_catch_up_line() {
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)), env: Default::default(), stdin: None,
         };
         let answer = StatusCliCommand::default().answer(&CliCommandCall {
+            status_registry: None,
             request: &request, index_root: root.clone(), projects: projects.clone(), layer_state: None,
             queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
             deadline: Deadline::after(Arc::new(RealClock), Duration::from_secs(2)), not_read_in_time: vec![],
@@ -68,11 +69,20 @@ fn zit_status_on_a_stale_layer_answers_the_catch_up_line() {
             assert_eq!(value["message"], guidance);
             assert_eq!(value["projectPath"], root.to_str().unwrap());
             assert!(value["index"].is_object(), "{value}");
+            assert_eq!(value["index"]["storeFormat"], store::schema::STORE_SCHEMA_VERSION, "{value}");
+            assert_eq!(value.get("lineage"), Some(&serde_json::Value::Null), "{value}");
+            if let Some(unread) = value.get("notReadInTime").and_then(|v| v.as_array()) {
+                for part in ["lineage", "index", "storeFormat"] {
+                    assert!(!unread.iter().any(|v| v == part), "{value}");
+                }
+            }
             for key in ["fileCount", "pendingChanges", "notReadInTime"] {
                 assert!(value.get(key).is_none(), "{key}: {value}");
             }
         } else {
             assert!(answer.stdout.lines().any(|line| line == guidance), "{answer:?}");
+            assert!(answer.stdout.lines().any(|line| line == "**Lineage:** not read (no registry, another format, or busy)"), "{answer:?}");
+            assert!(answer.stdout.lines().any(|line| line == format!("Format:  {}", store::schema::STORE_SCHEMA_VERSION)), "{answer:?}");
             assert!(!answer.stdout.contains("Not read in time"), "{answer:?}");
         }
     }

@@ -42,6 +42,7 @@ impl OpenProjects {
         &self,
         root: &Path,
         folder: Option<&str>,
+        stamp: Option<String>,
     ) -> Result<Option<Arc<dyn ProjectHandle>>, String> {
         let root = canonical_with_missing_tail(root);
         let key = folder_key(&root, folder);
@@ -61,15 +62,14 @@ impl OpenProjects {
                 break;
             };
             entry.used_at = Instant::now();
-            let handle = entry.handle.clone();
-            let stamp = entry.stamp.clone();
-            drop(table);
-            if self.stamp_of(&id) == stamp {
-                return Ok(Some(handle));
+            if stamp.is_some() && entry.stamp == stamp {
+                return Ok(Some(entry.handle.clone()));
             }
+            let handle = entry.handle.clone();
+            drop(table);
             self.retire_status(&id, &handle);
         }
-        open_uncached(self, &id, folder)
+        open_uncached(self, &id, folder, stamp)
     }
 }
 
@@ -77,9 +77,9 @@ fn open_uncached(
     projects: &OpenProjects,
     id: &ProjectId,
     folder: Option<&str>,
+    stamp: Option<String>,
 ) -> Result<Option<Arc<dyn ProjectHandle>>, String> {
     let mut opening = Opening { projects, id, finished: false };
-    let stamp = projects.stamp_of(id);
     let opened: Result<Arc<dyn ProjectHandle>, String> = match &projects.status_opener {
         Some(open) => open(&id.0, folder),
         None => super::open_status_project(&id.0, &[], folder, None)

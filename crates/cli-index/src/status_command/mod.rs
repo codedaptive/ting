@@ -9,7 +9,18 @@ mod stack_index_state;
 mod stack_index_state_tests;
 mod open_failure;
 mod index_facts_header;
+#[cfg(test)]
+mod index_facts_header_tests;
 mod index_facts_json;
+#[cfg(test)]
+mod index_facts_json_tests;
+mod lineage_json;
+#[cfg(test)]
+mod lineage_json_tests;
+mod spawn_status_open;
+mod status_lineage_of;
+#[cfg(test)]
+mod status_lineage_of_tests;
 mod render_stale_layer;
 mod report_stale_layer;
 mod report_unread;
@@ -20,6 +31,9 @@ mod waiting_count;
 mod waiting_count_tests;
 mod finish_report;
 mod write_build_line;
+mod write_format_line;
+#[cfg(test)]
+mod write_format_line_tests;
 #[cfg(test)]
 mod render_stale_layer_tests;
 mod write_answer;
@@ -46,6 +60,21 @@ mod with_sidecar_presence;
 mod with_sidecar_presence_tests;
 mod status_args;
 mod status_facts;
+mod status_facts_add_read_parts;
+#[cfg(test)]
+mod status_facts_add_read_parts_tests;
+mod status_facts_collect_lineage;
+#[cfg(test)]
+mod status_facts_collect_lineage_tests;
+mod status_facts_partial;
+#[cfg(test)]
+mod status_facts_partial_tests;
+mod status_facts_unread_message;
+#[cfg(test)]
+mod status_facts_unread_message_tests;
+mod status_facts_write_lineage;
+#[cfg(test)]
+mod status_facts_write_lineage_tests;
 mod parse_status_args;
 mod read_status_facts;
 mod with_index_facts;
@@ -76,6 +105,7 @@ mod backend_label;
 
 pub use status_cli_command::StatusCliCommand;
 pub use status_command::status_command;
+pub use status_lineage_of::status_lineage_of;
 
 #[cfg(test)]
 mod log_message_tests;

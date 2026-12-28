@@ -72,7 +72,6 @@ mod status_pick;
 mod status_root;
 #[cfg(test)]
 mod status_root_tests;
-mod system_clock;
 #[cfg(test)]
 mod status_builder_reads_tests;
 mod session_cli_tool_call;

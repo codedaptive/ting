@@ -90,12 +90,14 @@ pub fn tool_registry() -> ToolRegistry {
             worktree_notice: true,
         },
     }));
-    registry.register(Box::new(::tool_status::registry::StatusTool {
-        project: ProjectTool {
-            name: "status",
-            definition: status_definition,
-            answer: handle_status,
-            worktree_notice: false,
+    registry.register(Box::new(super::status_lineage_tool::StatusLineageTool {
+        status: ::tool_status::registry::StatusTool {
+            project: ProjectTool {
+                name: "status",
+                definition: status_definition,
+                answer: |project, args, mismatch| handle_status(project, args, mismatch, None),
+                worktree_notice: false,
+            },
         },
     }));
     registry.register(Box::new(ProjectTool {

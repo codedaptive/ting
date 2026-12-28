@@ -6,7 +6,7 @@ use ::index::read_index_status_facts;
 use ::repo_state::{count_pending_changes_report, detect_worktree_index_mismatch, index_settled};
 use ::shared::git::default_vcs;
 use ::server_core::deadline::spawn_read;
-use ::server_core::projects::{project_as_any, ProjectHandle, StatusProject};
+use ::server_core::projects::{project_as_any, ProjectHandle, StatusLineageRead, StatusProject};
 use ::server_core::protocol::CliCommandCall;
 use ::store::schema::INDEXED_AT_COMMIT_KEY;
 use ::store::{StateRead, StoreError};
@@ -17,6 +17,7 @@ pub(super) fn read_deferred_parts(
     call: &CliCommandCall<'_>,
     handle: Arc<dyn ProjectHandle>,
     facts: &mut StatusFacts,
+    lineage: Option<Receiver<StatusLineageRead>>,
 ) -> Result<(), String> {
     let start_path = call.request.start.clone();
     let root = call.index_root.clone();
@@ -47,7 +48,7 @@ pub(super) fn read_deferred_parts(
             |watched| count_pending_changes_report(root, store, &scan, watched),
         )
     });
-    collect_deferred_parts(&call.deadline, facts, counts, files, changes, worktree, &call.not_read_in_time)
+    collect_deferred_parts(&call.deadline, facts, counts, files, changes, worktree, lineage, &call.not_read_in_time)
 }
 
 
