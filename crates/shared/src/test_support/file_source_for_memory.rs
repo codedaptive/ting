@@ -102,6 +102,10 @@ fn unnamed_entry(source: &MemoryFileSource, child: &Path, name: &OsStr, entry: &
         Err(FileSourceError::NotFound | FileSourceError::NotADirectory) => LinkTarget::Broken,
         Err(_) => LinkTarget::CannotFollow,
     });
-    let path = linked_file.as_deref().unwrap_or(child);
-    UnnamedEntry::new(path, entry.kind(), name.to_string_lossy().into_owned(), target)
+    UnnamedEntry::new(
+        linked_file.as_deref().unwrap_or(child),
+        entry.kind(),
+        name.to_string_lossy().into_owned(),
+        target,
+    )
 }
