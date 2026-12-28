@@ -25,6 +25,10 @@ pub use engine::Engine;
 #[cfg(test)]
 pub(crate) mod held_measurement_end;
 #[cfg(test)]
+mod held_measurement_end_assert_stop_waits;
+#[cfg(test)]
+mod held_measurement_end_new;
+#[cfg(test)]
 mod engine_is_pinned_open_tests;
 #[cfg(test)]
 mod engine_new_tests;

@@ -1,10 +1,9 @@
-// codechi:test rit
+// codechi:test zit
+#![cfg(unix)]
 use super::daemon_start_tests::engine;
 use super::{Daemon, ServerPaths};
 use ::shared::test_repo::TempDir;
-#[cfg(unix)]
 use std::io::{BufRead, BufReader, Read};
-#[cfg(unix)]
 use std::os::unix::net::UnixStream;
 
 #[test]
@@ -36,7 +35,6 @@ fn stop_abandons_blocked_maintenance_without_recording_after_release() {
     assert_eq!(std::fs::read(path).unwrap(), prior);
 }
 
-#[cfg(unix)]
 #[test]
 fn closes_its_clients_and_removes_its_lock_and_socket() {
     let _measurements = ::repo_state::measurement_test_lock();
@@ -58,7 +56,7 @@ fn closes_its_clients_and_removes_its_lock_and_socket() {
 }
 
 #[test]
-fn daemon_stop_ends_measurements_and_waits_for_them() {
+fn daemon_stop_calls_measurement_end_and_waits_for_it() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-stop-measurement");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
