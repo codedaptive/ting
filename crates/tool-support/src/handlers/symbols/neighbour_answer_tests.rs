@@ -68,6 +68,38 @@ fn rit_the_limit_cut_is_said() {
     );
 }
 
+macro_rules! outside_focus_cut_rows {
+    ($($name:ident: $multiple:expr),+ $(,)?) => {$ (
+        #[test]
+        fn $name() {
+            let mut nodes = vec![
+                symbol("a", NodeKind::Function, "target", "src/a.rs", 1),
+                symbol("inside", NodeKind::Function, "inside", "src/inside.rs", 2),
+                symbol("one", NodeKind::Function, "one", "lib/one.rs", 3),
+                symbol("two", NodeKind::Function, "two", "lib/two.rs", 4),
+            ];
+            if $multiple {
+                nodes.push(symbol("b", NodeKind::Function, "target", "src/b.rs", 5));
+            }
+            let edges = [edge("inside", "a", EdgeKind::Calls), edge("one", "a", EdgeKind::Calls), edge("two", "a", EdgeKind::Calls)];
+            let project = graph_project(stringify!($name), &nodes, &edges);
+            let text = answer(&project, NeighbourSide::Callers, json!({"symbol":"target", "limit":1, "__cgSessionFocus":["src"]}));
+            if $multiple {
+                assert!(text.contains("2 distinct definitions"), "{text}");
+            }
+            assert!(text.contains("## Outside focus (2)"), "{text}");
+            assert!(text.contains("- … +1 more; pass limit: 2 to show all."), "{text}");
+            assert!(!text.contains("> Showing"), "{text}");
+            assert!(text.ends_with("\n\nMay be missing edges: cut short by the limit of 1\nIndex: no revision write 1"), "{text}");
+        }
+    )+};
+}
+
+outside_focus_cut_rows!(
+    rit_outside_focus_cut_single_definition: false,
+    rit_outside_focus_cut_multiple_definitions: true,
+);
+
 #[test]
 fn rit_none_found_and_not_found_answers() {
     let project = project("neighbours-none");

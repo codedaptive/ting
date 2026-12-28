@@ -35,8 +35,9 @@ pub(crate) fn single_definition_listing(
     let note = if narrowed { "" } else { matches.note.as_str() };
     let (inside, outside) = split_by_focus(&found.nodes, prefixes);
     keep_shown(&found, &inside, &outside, take, shown);
-    let cut_short = inside.len() as f64 > limit;
-    let cut = if cut_short {
+    let inside_cut = inside.len() as f64 > limit;
+    let cut_short = inside_cut || outside.len() > take;
+    let cut = if inside_cut {
         neighbour_cut_line(side, limit, inside.len())
     } else {
         String::new()

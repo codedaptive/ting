@@ -80,6 +80,7 @@ fn callers_completeness() {
         ("missing unresolved", json!({"symbol":"never_defined"}), "No symbol \"never_defined\" found in the index", "May be missing edges: 1 unresolved reference named never_defined"),
         ("missing qualified unresolved", json!({"symbol":"LiteralStrategy::never_defined"}), "No symbol \"LiteralStrategy::never_defined\" found in the index", "May be missing edges: 1 unresolved reference named LiteralStrategy::never_defined"),
         ("limit", json!({"symbol":"target", "limit":1}), "", "May be missing edges: cut short by the limit of 1"),
+        ("outside focus limit", json!({"symbol":"target", "limit":1, "__cgSessionFocus":["a.ts"]}), "", "May be missing edges: cut short by the limit of 1"),
         ("name-only", json!({"symbol":"crossTarget"}), "", "May be missing edges: 1 edge bound by name only"),
         ("name-only cut", json!({"symbol":"crossTarget", "limit":1}), "", "May be missing edges: cut short by the limit of 1"),
     ] {
@@ -87,6 +88,9 @@ fn callers_completeness() {
         let text = &result.content[0].text;
         if label == "name-only cut" && (!text.contains("localCaller") || text.contains("crossCaller")) {
             failures.push(format!("{label}: expected only localCaller shown; got {text:?}"));
+        }
+        if label == "outside focus limit" && (!text.contains("## Outside focus (2)") || !text.contains("- … +1 more; pass limit: 2 to show all.") || text.contains("> Showing")) {
+            failures.push(format!("{label}: expected only the outside list cut; got {text:?}"));
         }
         if result.is_error || !text.starts_with(prefix) || !text.ends_with(&format!("\n\n{line}\nIndex: no revision write 1")) {
             failures.push(format!("{label}: expected prefix {prefix:?}, completeness {line:?} and index state; got {text:?}"));

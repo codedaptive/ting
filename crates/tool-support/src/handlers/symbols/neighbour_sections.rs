@@ -57,6 +57,7 @@ pub(crate) fn neighbour_sections(
             lines.push(more_line(take, inside.len()));
         }
         if !outside.is_empty() {
+            cut_short |= outside.len() > take;
             lines.push(String::new());
             lines.push(outside_focus_lines(&outside, &found.labels, limit));
         }

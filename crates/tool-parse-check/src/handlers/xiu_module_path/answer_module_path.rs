@@ -1,5 +1,4 @@
-use super::{inside_root, module_path_json, unsupported};
-use ::graph::disk::path_within_root_in;
+use super::{in_one_state, inside_root, module_path_json, unsupported};
 use ::resolve::module_path;
 use ::resolve_base::store_context::{MemoBounds, StoreContext};
 use ::server_core::projects::ProjectHandle;
@@ -7,8 +6,9 @@ use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::{EntryKind, FileRecord, Language};
 use ::source_files::detect_language_with;
 use ::tool_support::completeness::used_records;
+use ::tool_support::folder::view_file_bytes;
 use ::tool_support::handlers::xiu::{
-    bytes_hash, catch_up, files_json, indexes_path, stale_unless_left_out, NOT_INDEXED,
+    bytes_hash, catch_up, files_json, indexes_path, left_out_flat, stale_unless_left_out, NOT_INDEXED,
 };
 use ::tool_support::handlers::{answer_json_in_one_state_marked, required_string};
 use ::tool_support::project::IndexedProject;
@@ -40,6 +40,12 @@ pub fn answer_module_path(
             .to_string(),
         );
     };
+    if left_out_flat(project, &rel) {
+        return in_one_state(
+            project,
+            json!({"file": rel, "hash": null, "language": language, "module_path": null, "not_indexed": NOT_INDEXED}),
+        );
+    }
     let indexable = OnceCell::new();
     let indexes = || *indexable.get_or_init(|| indexes_path(files, root, &rel));
     if let Some(fresh_sync) = fresh_sync {
@@ -48,10 +54,7 @@ pub fn answer_module_path(
             catch_up(project, fresh_sync);
         }
     }
-    let hash = path_within_root_in(files, root, file)
-        .and_then(|path| files.read_file(&path, u64::MAX).ok())
-        .and_then(|read| read.bytes)
-        .map(|bytes| bytes_hash(&bytes));
+    let hash = view_file_bytes(project, &rel).map(|bytes| bytes_hash(&bytes));
     answer_json_in_one_state_marked(project, |project| {
         let used = used_records(project, [rel.as_str()]);
         let value = read_module_path(project, &rel, language, hash.as_deref(), used.first(), indexes);
