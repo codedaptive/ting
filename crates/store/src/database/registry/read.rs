@@ -14,13 +14,12 @@ use crate::{StoreError, STATE_READ_TRIES};
 
 impl Registry {
     pub fn read(&self) -> Result<RegistryState, StoreError> {
-        self.with_storage(|storage, _| {
-            let rows = storage.row_store();
-            read_settled(STATE_READ_TRIES, || counter_value(rows.as_ref(), "revision"), || {
-                read_state(rows.as_ref())
-            })
-        })
+        self.with_storage(|storage, _| read_settled_state(storage.row_store().as_ref()))
     }
+}
+
+pub(super) fn read_settled_state(rows: &dyn RowStore) -> Result<RegistryState, StoreError> {
+    read_settled(STATE_READ_TRIES, || counter_value(rows, "revision"), || read_state(rows))
 }
 
 pub(super) fn read_state(rows: &dyn RowStore) -> Result<RegistryState, StoreError> {

@@ -2,8 +2,8 @@ use std::path::Path;
 
 use persistence_kit::{SqliteStorage, Storage};
 
+use super::admitted_registry::admitted_registry;
 use super::record_rebuild::record_rebuild;
-use super::require_version::require_version;
 use super::write_transaction::write_transaction;
 use crate::database::base::file_error::file_error;
 use crate::database::base::kit_error::kit_error;
@@ -21,7 +21,7 @@ pub(super) fn open_storage(
     if rebuilt_at.is_some() {
         shared::create_owner_only_dir_all(state_dir).map_err(|error| file_error(state_dir, error))?;
     } else {
-        require_version(&path)?;
+        admitted_registry(&path, WRITER_BUSY_TIMEOUT_SECS)?;
     }
     let storage = kit_storage(&path, WRITER_BUSY_TIMEOUT_SECS)?;
     let open = || storage.open(&registry_schema()).map_err(|err| kit_error(err, &path));
