@@ -1,15 +1,26 @@
 use std::path::PathBuf;
 
 use super::layer_matches::layer_matches;
-use super::{OwnLayerKey, Registry};
+use super::{OwnLayerKey, Registry, RetireOutcome};
 use crate::database::query::ascending::ascending;
 use crate::database::query::query_mapped::query_mapped;
 use crate::row::read::text;
 use crate::StoreError;
 
 impl Registry {
-    pub fn remove_own_layer(&self, key: &OwnLayerKey) -> Result<Vec<PathBuf>, StoreError> {
+    pub fn remove_own_layer(
+        &self,
+        key: &OwnLayerKey,
+    ) -> Result<Result<Vec<PathBuf>, RetireOutcome>, StoreError> {
         self.transaction(|rows| {
+            for (table, outcome) in [
+                ("registry_leases", RetireOutcome::Leased),
+                ("registry_jobs", RetireOutcome::NeededByJob),
+            ] {
+                if rows.count(table, Some(&layer_matches(rows, table, key)?)).map_err(StoreError::Kit)? > 0 {
+                    return Ok(Err(outcome));
+                }
+            }
             let generations = "registry_own_generations";
             let generation_match = layer_matches(rows, generations, key)?;
             let files = query_mapped(
@@ -29,7 +40,7 @@ impl Registry {
             ] {
                 rows.delete(table, &predicate).map_err(StoreError::Kit)?;
             }
-            Ok(files)
+            Ok(Ok(files))
         })
     }
 }
