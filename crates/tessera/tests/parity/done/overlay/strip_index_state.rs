@@ -1,5 +1,7 @@
 use serde_json::Value;
 
+use super::unread_in_time;
+
 const STATUS_KEYS: [&str; 5] = ["indexPath", "lastIndexed", "dbSizeBytes", "walSizeBytes", "layerBuild"];
 
 pub fn strip_index_state(answer: &str, other: &str, is_status: bool) -> String {
@@ -7,14 +9,7 @@ pub fn strip_index_state(answer: &str, other: &str, is_status: bool) -> String {
     let stdout = match serde_json::from_str::<Value>(&stdout.concat()) {
         Ok(Value::Object(mut object)) => {
             let peer = serde_json::from_str::<Value>(&split_answer(other).0.concat()).unwrap_or_default();
-            let unread: std::collections::BTreeSet<String> = [object.get("notReadInTime"), peer.get("notReadInTime")]
-                .into_iter()
-                .flatten()
-                .filter_map(Value::as_array)
-                .flatten()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect();
+            let unread = unread_in_time([object.get("notReadInTime"), peer.get("notReadInTime")]);
             let marked = !unread.is_empty();
             object.retain(|key, _| {
                 key != "indexState"
