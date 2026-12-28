@@ -142,6 +142,20 @@ fn unnamed_paths() {
         use std::os::unix::ffi::{OsStrExt, OsStringExt};
         use crate::UnnamedEntry;
 
+        let nested = RevisionFileSource::new(&vcs, root, Some(&tip), Some(HeldPaths {
+            source: &held,
+            is_held: &|p| p == "dir/\u{fffd}nested.rs",
+        }));
+        let dir = Path::new("/repo/dir");
+        let expected = UnnamedEntry {
+            kind: EntryKind::File, extension: Some(b"rs".to_vec()), target: None,
+            lossy_name: "\u{fffd}nested.rs".into(),
+        };
+        assert_eq!(nested.unnamed_paths(dir).unwrap(), vec![(expected.clone(), dir.join(OsStr::from_bytes(b"\xffnested.rs")))]);
+        let listing = nested.list_directory(dir).unwrap();
+        assert_eq!(listing.unnamed, vec![expected]);
+        assert_eq!(listing.entries.iter().map(|e| (e.name.as_str(), e.kind)).collect::<Vec<_>>(), [("x", EntryKind::File)]);
+
         let vcs = TreeVcs::new(&[(b"dir/\xffleft.rs", File, b"left"), (b"\xffstale.rs", File, b"stale")]);
         let fixture = FileSourceFixture {
             files: vec![], links: vec![], dirs: vec![], others: vec![],

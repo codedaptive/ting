@@ -103,6 +103,17 @@ fn set_graph_state() {
     assert!(matches!(registry.set_graph_state(1, StoreState::Retiring, Some("different")), Err(StoreError::IncompatibleStore { path, expected, found: Some(found) }) if path == state.join("ccting-graphs.db") && expected == "abc" && found == "different"));
     assert!(matches!(registry.set_graph_state(7, StoreState::Retiring, None), Err(StoreError::NotInRegistry { what }) if what == "graph 7"));
     assert_eq!(registry.read().unwrap(), before);
+
+    let job = registry.queue_job(&target(), &[]).unwrap();
+    registry.hold_graph(job, 1).unwrap();
+    let before = registry.read().unwrap();
+    assert!(matches!(registry.set_graph_state(1, StoreState::Retiring, None), Err(StoreError::HeldByJob { graph_id: 1, job_id }) if job_id == job));
+    assert_eq!(registry.read().unwrap(), before);
+    registry.set_graph_state(1, StoreState::Publishing, None).unwrap();
+    assert_eq!(registry.read().unwrap().graphs[0].state, StoreState::Publishing);
+    registry.end_job(job).unwrap();
+    registry.set_graph_state(1, StoreState::Retiring, None).unwrap();
+    assert_eq!(registry.read().unwrap().graphs[0].state, StoreState::Retiring);
 }
 
 #[test]

@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use persistence_kit::TypedValue::Text;
 
+use super::graph_holder::graph_holder;
 use super::graph_identity::graph_identity;
 use super::id_eq::id_eq;
 use super::{Registry, StoreState};
@@ -14,6 +15,11 @@ impl Registry {
     ) -> Result<(), StoreError> {
         self.transaction(|rows| {
             let recorded = graph_identity(rows, graph_id)?;
+            if state == StoreState::Retiring {
+                if let Some(job_id) = graph_holder(rows, graph_id, None)? {
+                    return Err(StoreError::HeldByJob { graph_id, job_id });
+                }
+            }
             let mut values = BTreeMap::from([("state".into(), Text(state.as_str().into()))]);
             if let Some(id) = identity {
                 if let Some(expected) = recorded.filter(|old| old != id) {
