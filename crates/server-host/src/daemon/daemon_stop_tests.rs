@@ -57,12 +57,16 @@ fn closes_its_clients_and_removes_its_lock_and_socket() {
     daemon.stop();
 }
 
-#[cfg(unix)]
 #[test]
-fn rit_daemon_stop_settles_live_measurement() {
+fn daemon_stop_ends_measurements_and_waits_for_them() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-stop-measurement");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
-    let daemon = Daemon::start(&paths, engine(), "1", None).unwrap();
-    crate::engine::shutdown_settles_measurement::shutdown_settles_measurement(move || daemon.stop());
+    let (end, held) = crate::engine::held_measurement_end::HeldMeasurementEnd::new();
+    let engine = crate::engine::Engine {
+        end_measurements: end,
+        ..engine()
+    };
+    let daemon = Daemon::start(&paths, engine, "1", None).unwrap();
+    held.assert_stop_waits(move || daemon.stop());
 }

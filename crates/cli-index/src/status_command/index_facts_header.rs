@@ -17,5 +17,6 @@ pub(super) fn index_facts_header(
         facts.and_then(|f| f.built_with_version.as_deref()).unwrap_or("unknown"),
         facts.and_then(|f| f.built_with_extraction_version)
             .map(|n| n.to_string()).as_deref().unwrap_or("unknown"),
-    )
+    )?;
+    writeln!(out, "{}  unknown", c.paint(c.cyan, "Format:"))
 }

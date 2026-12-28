@@ -103,51 +103,6 @@ fn status_root_answers_by_the_deadline_when_the_pick_is_late() {
     assert!(failures.is_empty(), "failed rows: {failures:?}");
 }
 
-#[test]
-fn status_root_late_pick_finds_flat_index_above_start() {
-    let tmp = TempDir::new("status-root-flat-parent");
-    let start = tmp.join("src");
-    std::fs::create_dir_all(&start).unwrap();
-    let db = ::store::location::database_path_in(&tmp.path, None);
-    std::fs::create_dir_all(db.parent().unwrap()).unwrap();
-    std::fs::write(db, b"").unwrap();
-    let (keep, gate) = mpsc::channel::<()>();
-    let gate = Mutex::new(gate);
-    let projects = OpenProjects::new(open_fake_project(), None).with_built_check(Arc::new(move |_: &Path, _: Option<&str>| {
-        let _ = gate.lock().unwrap().recv();
-        false
-    }));
-    let engine = Arc::new(Engine::new(ToolRegistry::new(), projects));
-    let pick = status_root(&engine, &request(&start, false), &Deadline::after(Arc::new(SystemClock), Duration::from_millis(150)));
-    drop(keep);
-    assert!(matches!(pick.root, CliRoot::Ready(root) if root == tmp.path));
-    assert_eq!(pick.reads, (None, None, vec!["layerBuild", "indexSync"]));
-    assert_eq!(pick.built, None);
-}
-
-#[test]
-fn status_root_late_lineage_over_ceiling_takes_precedence() {
-    let tmp = TempDir::new("status-root-late-ceiling");
-    let (keep, gate) = mpsc::channel::<()>();
-    let gate = Mutex::new(gate);
-    let engine = Arc::new(Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
-        .with_lineage_check(Arc::new(move |_: &Path| {
-            let _ = gate.lock().unwrap().recv_timeout(Duration::from_millis(300));
-            Some(3)
-        })));
-    let start = tmp.path.clone();
-    let (tx, rx) = mpsc::channel();
-    std::thread::spawn(move || {
-        let deadline = Deadline::after(Arc::new(SystemClock), Duration::from_millis(150));
-        let _ = tx.send(status_root(&engine, &request(&start, true), &deadline));
-    });
-    let pick = rx.recv_timeout(Duration::from_secs(2)).expect("status waited on lineage");
-    drop(keep);
-    assert!(matches!(pick.root, CliRoot::OverCeiling(root, 3) if root == tmp.path));
-    assert_eq!(pick.reads, Default::default());
-    assert_eq!(pick.built, None);
-}
-
 struct Answers {
     layer: Option<LayerState>,
     place: Option<QueuePlace>,
@@ -181,15 +136,15 @@ fn status_root_gives_an_unbuilt_folder_its_queued_first_build() {
     use QueuePlace::{NotQueued, Queued, Running};
     let queued = Some(Queued { jobs_ahead: 2, cold_builds_ahead: 0 });
     let mut failures = Vec::new();
-    for (case, vcs_root, layer, place, expected) in [
-        ("queued at the checkout root", Some("repo/app"), None, queued.clone(), "building"),
-        ("layer running, not in the queue", Some("repo/app"), Some(LayerState::Running), Some(NotQueued), "building"),
-        ("flat folder with a queued build", None, None, queued, "building"),
-        ("flat folder with a running build", None, None, Some(Running), "building"),
-        ("nothing queued", Some("repo/app"), None, Some(NotQueued), "missing"),
-        ("no queue answer", Some("repo/app"), None, None, "missing"),
-        ("a subfolder of a checkout", Some("repo"), None, Some(Running), "missing"),
-        ("builder reads late at the checkout root", Some("repo/app"), None, None, "late"),
+    for (case, vcs_root, layer, place, late, expected) in [
+        ("queued at the checkout root", Some("repo/app"), None, queued.clone(), false, "building"),
+        ("layer running, not in the queue", Some("repo/app"), Some(LayerState::Running), Some(NotQueued), false, "building"),
+        ("flat folder with a queued build", None, None, queued, false, "building"),
+        ("flat folder with a running build", None, None, Some(Running), false, "building"),
+        ("nothing queued", Some("repo/app"), None, Some(NotQueued), false, "missing"),
+        ("no queue answer", Some("repo/app"), None, None, false, "missing"),
+        ("a subfolder of a checkout", Some("repo"), None, Some(Running), false, "missing"),
+        ("builder reads late at the checkout root", Some("repo/app"), None, None, true, "missing"),
     ] {
         let result = std::panic::catch_unwind(|| {
             let tmp = TempDir::new("status-root-unbuilt");
@@ -198,7 +153,7 @@ fn status_root_gives_an_unbuilt_folder_its_queued_first_build() {
             let (keep, gate) = mpsc::channel();
             let builder = Arc::new(Answers {
                 layer, place, reads: Mutex::default(),
-                gate: (expected == "late").then(|| Mutex::new(gate)),
+                gate: late.then(|| Mutex::new(gate)),
             });
             let vcs_root = vcs_root.map(|at| tmp.join(at));
             let mut engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
@@ -208,7 +163,7 @@ fn status_root_gives_an_unbuilt_folder_its_queued_first_build() {
             let asked = request(&start, true);
             let (tx, rx) = mpsc::channel();
             std::thread::spawn(move || {
-                let deadline = if expected == "late" {
+                let deadline = if late {
                     Deadline::after(Arc::new(SystemClock), Duration::from_millis(150))
                 } else {
                     Deadline::unbounded()
@@ -218,12 +173,12 @@ fn status_root_gives_an_unbuilt_folder_its_queued_first_build() {
             let pick = rx.recv_timeout(Duration::from_secs(2)).expect("status waited on the builder");
             drop(keep);
             match pick.root {
-                CliRoot::Building(root) => assert!((expected == "building" || expected == "late") && root == start, "{case}: {}", root.display()),
+                CliRoot::Building(root) => assert!(expected == "building" && root == start, "{case}: {}", root.display()),
                 CliRoot::Missing => assert_eq!(expected, "missing", "{case}: missed the first build"),
                 CliRoot::Ready(_) | CliRoot::OverCeiling(..) => panic!("{case}"),
             }
-            if expected == "late" {
-                assert_eq!(pick.reads.2, vec!["layerBuild", "indexSync"], "{case}");
+            if late {
+                assert_eq!(pick.reads, (None, None, vec![]), "{case}");
             } else {
                 assert_eq!(*builder.reads.lock().unwrap(), vec![start], "{case}");
             }

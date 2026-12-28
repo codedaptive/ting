@@ -171,7 +171,7 @@ fn zit_cached_open_handle_reads_head_after_commit() {
 fn zit_diagnose_the_owned_source_for_an_outside_cone_path_in_a_git_sparse_folder() {
     use ::repo_state::{held_in_folder, GitVcs, OwnedLayerFileSource, Revision, Vcs};
     use ::server_core::projects::ProjectHandle;
-    use ::shared::{FileSource, RevisionFileSource};
+    use ::shared::{FileSource, HeldPaths, RevisionFileSource};
     use ::source_files::DiskFileSource;
     use std::sync::Arc;
 
@@ -183,15 +183,15 @@ fn zit_diagnose_the_owned_source_for_an_outside_cone_path_in_a_git_sparse_folder
     let git = vcs.clone();
     let commit_root = fixture.root.clone();
     let commit = Arc::new(move |head: Option<&Revision>, read: &mut dyn FnMut(&dyn FileSource)| {
-        read(&RevisionFileSource {
-            vcs: &*git, root: &commit_root, revision: head, held: &DiskFileSource, is_held: &|_: &str| false,
-        });
+        read(&RevisionFileSource::new(
+            &*git, &commit_root, head, Some(HeldPaths { source: &DiskFileSource, is_held: &|_: &str| false }),
+        ));
     });
     let owned = OwnedLayerFileSource::new(vcs.clone(), fixture.root.clone(), Arc::new(DiskFileSource), commit);
     let head = vcs.revision(&fixture.root).unwrap();
-    let revision = RevisionFileSource {
-        vcs: &*vcs, root: &fixture.root, revision: Some(&head), held: &DiskFileSource, is_held: &|_: &str| false,
-    };
+    let revision = RevisionFileSource::new(
+        &*vcs, &fixture.root, Some(&head), Some(HeldPaths { source: &DiskFileSource, is_held: &|_: &str| false }),
+    );
     let held = held_in_folder(vcs.clone(), &fixture.root)("outside/b.rs");
     let owned_metadata = owned.symlink_metadata(&path).map(|metadata| metadata.size);
     let owned_canonical = owned.canonicalize(&path);

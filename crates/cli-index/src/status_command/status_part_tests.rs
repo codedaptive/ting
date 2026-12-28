@@ -4,10 +4,16 @@ use super::status_part::StatusPart;
 #[test]
 fn status_part_text_name() {
     for (part, text) in [
-        (StatusPart::Counts, "counts"), (StatusPart::Files, "file health"),
-        (StatusPart::Changes, "changes on disk"), (StatusPart::Store, "index file"),
-        (StatusPart::Worktree, "worktree check"), (StatusPart::LayerBuild, "layer build"),
-        (StatusPart::IndexSync, "index sync"),    ] { assert_eq!(part.text_name(), text, "{text}"); }
+        (StatusPart::Counts, "counts"),
+        (StatusPart::Files, "file health"),
+        (StatusPart::Changes, "changes on disk"),
+        (StatusPart::Store, "index file"),
+        (StatusPart::Worktree, "worktree check"),
+        (StatusPart::LayerBuild, "layer build"),
+        (StatusPart::IndexSync, "index sync"),
+    ] {
+        assert_eq!(part.text_name(), text, "{text}");
+    }
 }
 
 #[test]

@@ -20,7 +20,7 @@ pub(super) fn report_unread(
     render_unread_index(
         root,
         &index_dir_in(root, call.request.folder.as_deref()),
-        (facts.as_ref(), stacked),
+        facts.as_ref(),
         &call.not_read_in_time,
         json,
         g,

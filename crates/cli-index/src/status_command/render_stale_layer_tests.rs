@@ -45,6 +45,8 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
             let report: serde_json::Value = serde_json::from_slice(&out).unwrap();
             assert_eq!(report["message"], tail);
             assert_eq!(report["projectPath"], "/repo");
+            assert_eq!(report["index"].get("storeFormat"), Some(&serde_json::Value::Null));
+            assert_eq!(report["index"].get("currentStoreFormat"), Some(&serde_json::json!(15)));
             if unfinished {
                 assert_eq!(report["index"].get("state"), Some(&serde_json::Value::Null));
                 assert_eq!(report["completeness"]["reasons"][0]["kind"], "incomplete-index");
@@ -55,7 +57,8 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
             } else {
                 assert_eq!(report["index"], serde_json::json!({
                     "builtWithVersion": null, "builtWithExtractionVersion": null,
-                    "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION, "state": null
+                    "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION, "state": null,
+                    "storeFormat": null, "currentStoreFormat": 15
                 }));
                 assert_eq!(report.get("notReadInTime"), None);
             }
@@ -75,6 +78,7 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
             for expected in ["Project: /repo", shown, tail] {
                 assert!(text.lines().any(|line| line == expected), "{text}");
             }
+            assert!(text.contains(&format!("{shown}\nFormat:  unknown\n")), "{text}");
             assert!(!text.lines().any(|line| line == absent), "{text}");
         }
     }

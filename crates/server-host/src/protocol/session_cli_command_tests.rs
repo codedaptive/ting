@@ -176,13 +176,12 @@ fn owned_files(root: &Path) -> Arc<dyn ::shared::FileSource> {
     let commit_root = root.to_path_buf();
     let commit = Arc::new(
         move |head: Option<&::repo_state::Revision>, read: &mut dyn FnMut(&dyn ::shared::FileSource)| {
-            read(&::shared::RevisionFileSource {
-                vcs: &*git,
-                root: &commit_root,
-                revision: head,
-                held: &DiskFileSource,
-                is_held: &|_: &str| false,
-            });
+            read(&::shared::RevisionFileSource::new(
+                &*git,
+                &commit_root,
+                head,
+                Some(::shared::HeldPaths { source: &DiskFileSource, is_held: &|_: &str| false }),
+            ));
         },
     );
     Arc::new(::repo_state::OwnedLayerFileSource::new(vcs, root.to_path_buf(), Arc::new(DiskFileSource), commit))
