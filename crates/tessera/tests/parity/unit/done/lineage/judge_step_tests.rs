@@ -200,7 +200,54 @@ fn zut_judge_step() {
             11,
             None,
             Pass,
-            sync,
+            "not judged: filesNeedingReindex, filesWithParseErrors, frameworksChangedSinceIndex, reindexRecommended; sync crates/index/src/overlay/sync_overlay.rs:87",
+        ),
+        (
+            "late reference status, null index fields not judged",
+            "moot-plain-4/level-3/head-fresh/status",
+            "vcs",
+            "",
+            (
+                "/Users/bob/devlop/team-ting/wo/parity/parity-lineage-fresh-2cfc/p/run/levels/2-sub-zone",
+                "/Users/bob/devlop/team-ting/wo/parity/parity-lineage-fresh-2cfc/p/run/views/level-3",
+                3,
+            ),
+            r#"{"initialized":true,"version":"1.1.4","projectPath":"/Users/bob/devlop/team-ting/wo/parity/parity-lineage-fresh-2cfc/p/run/levels/2-sub-zone","indexPath":"/Users/bob/devlop/team-ting/wo/parity/parity-lineage-fresh-2cfc/p/run/levels/2-sub-zone/.ccting","fileCount":2857,"pendingChanges":{"added":0,"modified":0,"removed":0},"index":{"builtWithVersion":"1.1.4","builtWithExtractionVersion":28,"currentExtractionVersion":28,"reindexRecommended":true,"state":"complete","pendingRefs":0},"indexState":[{"folder":"/Users/bob/devlop/team-ting/wo/parity/parity-lineage-fresh-2cfc/p/run/levels/2-sub-zone","revision":"f321dd4ff182087014d4baa1c8acfafbe55cccbb","writes":2,"generation":1},{"folder":"lineage-zone","revision":"5cae2d7b75363fb4422a976c20a37ba0ce7286c6","writes":1,"graph":"fdc1014e1751b51c709f5a3cb331bd1141babc2160a5f79c144d6b6a6df656f2"},{"folder":"lineage-develop","revision":"9bb65aa0d931ee5e76dd4a169cdd1fbc41521412","writes":1,"graph":"ed8165dfc9aa49ab4a4e86018135a8705bc3c4696a186a68a935271e184db8e6"}],"layerBuild":{"state":"built"}}
+--- exit 0 ---
+"#,
+            r#"{"notReadInTime":["fileCount","pendingRefs","reindexRecommended","pendingChanges"],"initialized":true,"version":"1.1.4","projectPath":"/Users/bob/devlop/team-ting/wo/parity/parity-lineage-fresh-2cfc/p/run/views/level-3","indexPath":"/Users/bob/devlop/team-ting/wo/parity/parity-lineage-fresh-2cfc/p/run/views/level-3/.ccting","index":{"builtWithVersion":null,"builtWithExtractionVersion":null,"currentExtractionVersion":28,"state":null}}
+--- exit 0 ---
+"#,
+            11,
+            None,
+            Pass,
+            "not judged: fileCount, index.builtWithExtractionVersion, index.builtWithVersion, index.state, pendingChanges, pendingRefs, reindexRecommended; sync crates/index/src/overlay/sync_overlay.rs:87",
+        ),
+        (
+            "part named by ting's notReadInTime not judged",
+            "run/level-1/head-fresh/status",
+            "vcs",
+            "",
+            single,
+            "{\"notReadInTime\":[\"fileCount\"],\"initialized\":true,\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n",
+            "{\"initialized\":true,\"fileCount\":42}\n--- exit 0 ---\n",
+            11,
+            None,
+            Pass,
+            "not judged: fileCount; sync crates/index/src/overlay/sync_overlay.rs:87",
+        ),
+        (
+            "mirror: ting null is judged",
+            "run/level-1/head-fresh/status",
+            "vcs",
+            "",
+            single,
+            "{\"notReadInTime\":[\"fileCount\"],\"index\":{\"builtWithVersion\":null},\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n",
+            "{\"index\":{\"builtWithVersion\":\"1.1.4\"}}\n--- exit 0 ---\n",
+            11,
+            Some(3),
+            Fail("line 3: ting     \"builtWithVersion\": null / expected     \"builtWithVersion\": \"1.1.4\"".into()),
+            "not judged: fileCount; sync crates/index/src/overlay/sync_overlay.rs:87",
         ),
     ] {
         let facts = StepFacts {
