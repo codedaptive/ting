@@ -1,18 +1,18 @@
 use super::built_memo::BuiltMemo;
 use super::cli_root::CliRoot;
+use super::late_pick::late_pick;
 use super::queued_layer_state::queued_layer_state;
 use super::session_cli_command::BuilderReads;
 use super::status_builder_reads::status_builder_reads;
 use super::status_pick::StatusPick;
 use crate::engine::Engine;
-use ::server_core::anchor::nearest_built_root;
 use ::server_core::deadline::{spawn_read, Deadline};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::{is_older_format, CliCommandRequest, LayerState};
 use ::shared::git::canonical_path;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::mpsc::{channel, Sender};
 use std::sync::Arc;
 
 struct Picked {
@@ -71,29 +71,6 @@ pub(super) fn status_root(
     StatusPick { root, reads, built }
 }
 
-fn late_pick(
-    request: &CliCommandRequest,
-    (levels, reads): (Option<usize>, BuilderReads),
-    start_built: Receiver<bool>,
-) -> StatusPick {
-    if let Some(levels) = levels {
-        return StatusPick { root: CliRoot::OverCeiling(request.start.clone(), levels), reads, built: None };
-    }
-    if first_build_shown(&reads) && start_built.try_recv() == Ok(false) {
-        return StatusPick { root: CliRoot::Building(request.start.clone()), reads, built: None };
-    }
-    let root = if request.start_is_root {
-        request.start.clone()
-    } else {
-        nearest_built_root(&request.start, &|dir| {
-            ::store::location::database_path_in(dir, request.folder.as_deref()).is_file()
-        })
-        .unwrap_or_else(|| request.start.clone())
-    };
-    let reads = if root == request.start { reads } else { unread() };
-    StatusPick { root: CliRoot::Ready(root), reads, built: None }
-}
-
 fn pick(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>, report: Sender<bool>) -> Picked {
     let memo = BuiltMemo { start: RefCell::new(Some((canonical_path(start), report))), ..Default::default() };
     let root = CliRoot::pick_without_builder(engine, start, exact, folder, &memo);
@@ -111,17 +88,17 @@ fn pick(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>, report
 }
 
 fn queued_first_build(start: &Path, reads: BuilderReads) -> (CliRoot, BuilderReads) {
-    if first_build_shown(&reads) || !reads.2.is_empty() {
+    if first_build_shown(&reads) {
         return (CliRoot::Building(start.to_path_buf()), reads);
     }
     (CliRoot::Missing, BuilderReads::default())
 }
 
-fn first_build_shown((layer, place, _): &BuilderReads) -> bool {
+pub(super) fn first_build_shown((layer, place, _): &BuilderReads) -> bool {
     matches!(layer, Some(LayerState::Queued | LayerState::Running)) || queued_layer_state(place.as_ref()).is_some()
 }
 
-fn unread() -> BuilderReads {
+pub(super) fn unread() -> BuilderReads {
     (None, None, vec!["layerBuild", "indexSync"])
 }
 

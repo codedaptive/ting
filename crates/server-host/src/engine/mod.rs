@@ -22,8 +22,8 @@ mod engine_own_layer_open;
 mod engine_own_layer_open_tests;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
-#[cfg(all(unix, any(test, feature = "test-support")))]
-pub mod shutdown_settles_measurement;
+#[cfg(test)]
+pub(crate) mod held_measurement_end;
 #[cfg(test)]
 mod engine_is_pinned_open_tests;
 #[cfg(test)]

@@ -61,6 +61,7 @@ mod serve_real_tools;
 mod server_core_nearest_index_root;
 mod session_side_by_side;
 mod status_fresh_worktree_queued;
+mod status_lineage_ceiling_late;
 mod status_queued_first_build;
 mod status_cut_short;
 mod status_stacked_level_deadline;

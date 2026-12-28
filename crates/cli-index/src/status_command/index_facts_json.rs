@@ -15,6 +15,8 @@ pub(super) fn index_facts_json(
         "builtWithVersion": facts.and_then(|f| f.built_with_version.as_deref()),
         "builtWithExtractionVersion": facts.and_then(|f| f.built_with_extraction_version),
         "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION,
+        "storeFormat": null,
+        "currentStoreFormat": ::store::schema::STORE_SCHEMA_VERSION,
         "state": facts.and_then(|f| f.state).map(::index::index_state_value),
     });
 }

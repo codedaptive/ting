@@ -9,7 +9,7 @@ use std::path::Path;
 pub(super) fn render_unread_index(
     root: &Path,
     index_path: &Path,
-    (facts, _): (Option<&::index::IndexBuildFacts>, bool),
+    facts: Option<&::index::IndexBuildFacts>,
     builder_late: &[&str],
     json: bool,
     g: &Glyphs,
