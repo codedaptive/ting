@@ -211,6 +211,7 @@ fn zit_builder_idle_exits_after_losing_a_held_database() {
     let mut stdin = child.0.stdin.take().unwrap();
     let mut lines = BufReader::new(child.0.stdout.take().unwrap()).lines().map_while(Result::ok);
     assert!(lines.by_ref().any(|l| l.contains("\"op\":\"ready\"")));
+    let _drain = std::thread::spawn(move || lines.for_each(drop));
     writeln!(stdin, "{}", serde_json::json!({ "id": 1, "op": "ensure", "projectPath": repo })).unwrap();
     assert!(crate::builder_process_support::wait_for(|| job_ended_ok(&state, "catch-up", repo.to_str().unwrap())));
     assert_eq!(writer_pid(&repo), Some(child.0.id()));

@@ -43,6 +43,9 @@ mod held_in_folder_tests;
 mod layer_reader;
 #[cfg(test)]
 mod layer_reader_tests;
+mod merge_layer_children;
+#[cfg(test)]
+mod merge_layer_children_tests;
 mod own_layer_file_source;
 #[cfg(test)]
 mod own_layer_file_source_tests;

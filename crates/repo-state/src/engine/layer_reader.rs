@@ -1,9 +1,10 @@
 use std::path::{is_separator, Path, PathBuf, MAIN_SEPARATOR, MAIN_SEPARATOR_STR};
 
+use super::merge_layer_children::merge_layer_children;
 use super::HeldVerdict;
 use ::shared::{
-    DirEntry, DirListing, EntryKind, FileMetadata, FileRead, FileRequest, FileSource,
-    FileSourceError, UnnamedEntry,
+    empty_if_missing, DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError,
+    UnnamedEntry,
 };
 
 pub(super) struct LayerReader<'r> {
@@ -27,6 +28,10 @@ impl LayerReader<'_> {
             HeldVerdict::Held => false,
             HeldVerdict::Unknown => false,
         }
+    }
+
+    fn folder_left_out(&self, rel: &str) -> bool {
+        if rel.is_empty() { self.left_out("") } else { self.left_out(&format!("{rel}/")) }
     }
 
     fn commit_relative(&self, path: &Path) -> Option<String> {
@@ -91,46 +96,47 @@ impl FileSource for LayerReader<'_> {
         let Some(rel) = self.relative(path) else {
             return self.disk.list_directory(path);
         };
-        let disk = self.disk.list_directory(path);
         let commit = self.commit.list_directory(&self.commit_path(&rel, path));
-        let folder = if rel.is_empty() { rel.clone() } else { format!("{rel}/") };
-        let (disk, commit, unnamed) = if self.left_out(&folder) {
-            (disk.unwrap_or_default().entries, commit?.entries, Vec::new())
-        } else {
-            let disk = disk?;
-            (disk.entries, commit.unwrap_or_default().entries, disk.unnamed)
-        };
-        let child_left_out = |entry: &DirEntry| {
-            let mut child = if rel.is_empty() {
-                entry.name.clone()
-            } else {
-                format!("{rel}/{}", entry.name)
-            };
-            if entry.kind == EntryKind::Directory {
-                child.push('/');
-            }
-            self.left_out(&child)
-        };
-        let mut entries: Vec<DirEntry> = disk
-            .into_iter()
-            .filter(|entry| !child_left_out(entry))
-            .chain(commit.into_iter().filter(|entry| child_left_out(entry)))
-            .collect();
-        entries.sort();
-        entries.dedup();
-        Ok(DirListing { entries, unnamed })
+        let left_out = self.folder_left_out(&rel);
+        let mut listing = if left_out { commit? } else { empty_if_missing(commit)? };
+        if !left_out {
+            let disk = self.disk.list_directory(path)?;
+            let held = |child: &str| !self.left_out(child);
+            listing.entries = merge_layer_children(
+                &rel, disk.entries, listing.entries, |e| (&e.name, e.kind), held,
+            );
+            listing.unnamed = merge_layer_children(
+                &rel, disk.unnamed, listing.unnamed, |u| (&u.lossy_name, u.kind), held,
+            );
+            listing.unnamed.sort();
+        }
+        listing.entries.sort();
+        listing.entries.dedup();
+        Ok(listing)
     }
 
     fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
-        let Some(rel) = self.commit_relative(path) else {
+        let Some(rel) = self.relative(path) else {
             return self.disk.unnamed_paths(path);
         };
         let folder = self.commit_path(&rel, path);
-        let mut entries = self.commit.unnamed_paths(&folder)?;
+        let commit = self.commit.unnamed_paths(&folder);
+        let left_out = self.folder_left_out(&rel);
+        let mut entries = if left_out { commit? } else { empty_if_missing(commit)? };
         for (_, child) in &mut entries {
             if let Ok(suffix) = child.strip_prefix(&folder) {
                 *child = path.join(suffix);
             }
+        }
+        if !left_out {
+            entries = merge_layer_children(
+                &rel,
+                self.disk.unnamed_paths(path)?,
+                entries,
+                |(u, _)| (&u.lossy_name, u.kind),
+                |child| !self.left_out(child),
+            );
+            entries.sort();
         }
         Ok(entries)
     }
