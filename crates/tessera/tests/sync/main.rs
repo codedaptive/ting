@@ -119,6 +119,7 @@ mod zit_killed_worker_releases_its_reservation;
 mod zit_extensionless_shebang;
 mod zit_fallback_only_not_indexed;
 mod zit_failed_root_requeue;
+mod zit_graph_discard_holds;
 mod zit_graph_jobs;
 mod zit_builder_process_takeover;
 mod zit_cold_reservation_released;

@@ -58,7 +58,7 @@ pub(super) fn prepare_graph_job(
     }
     let tree = graph_preparing_tree(&preparing);
     let finished = finish_graph_file(
-        shared, id, &vcs, target, root_from_nothing, &registry, &preparing, &tree, &outside, cancel, deadline_ms,
+        shared, id, job_id, &vcs, target, root_from_nothing, &registry, &preparing, &tree, &outside, cancel, deadline_ms,
     );
     remove_tree(shared, &tree);
     match finished {
