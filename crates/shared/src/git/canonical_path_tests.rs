@@ -40,7 +40,6 @@ fn a_name_with_a_lone_surrogate_keeps_every_unit() {
     use std::os::windows::ffi::{OsStrExt, OsStringExt};
     let tmp = TempDir::new("canon-wide");
     let name = [vec![u16::from(b'a'), 0xD800], "b".encode_utf16().collect()].concat();
-    // TempDir's path is the `\\?\` spelling on Windows, so this is the prefixed form.
     let dir = tmp.path.join(OsString::from_wide(&name));
     std::fs::create_dir(&dir).unwrap();
     let got = canonical_path(&dir);
@@ -78,8 +77,8 @@ mod integration {
     #[test]
     fn zit_a_verbatim_input_returns_the_plain_path() {
         let tmp = TempDir::new("canon-verbatim");
-        let plain = tmp.path.to_str().unwrap().strip_prefix(r"\\?\").unwrap();
-        let verbatim = format!(r"\\?\{plain}");
-        assert_eq!(canonical_path(verbatim.as_ref()), std::path::Path::new(plain));
+        let mut verbatim = std::ffi::OsString::from(r"\\?\");
+        verbatim.push(&tmp.path);
+        assert_eq!(canonical_path(std::path::Path::new(&verbatim)), tmp.path);
     }
 }
