@@ -234,3 +234,38 @@ fn rit_neighbour_multi_definition_sections_show_call_sites() {
     assert!(text.contains("- caller (function) - src/c.ts:5"), "{text}");
     assert!(text.contains("- caller (function) - src/c.ts:6"), "{text}");
 }
+
+#[test]
+fn rit_neighbour_multi_definition_section_cut_says_how_to_show_all() {
+    let nodes = [
+        symbol("a", NodeKind::Function, "target", "src/a.ts", 1),
+        symbol("b", NodeKind::Function, "target", "src/b.ts", 2),
+        symbol("one", NodeKind::Function, "one", "src/one.ts", 3),
+        symbol("two", NodeKind::Function, "two", "src/two.ts", 4),
+    ];
+    let edges = [edge("one", "a", EdgeKind::Calls), edge("two", "a", EdgeKind::Calls)];
+    let project = graph_project("neighbour-multi-cut", &nodes, &edges);
+    let text = answer(&project, NeighbourSide::Callers, json!({"symbol":"target", "limit":1}));
+    assert_eq!(text.matches("\n- … +1 more; pass limit: 2 to show all.").count(), 1, "{text}");
+}
+
+#[test]
+fn rit_neighbour_multi_definition_section_cut_over_100_points_at_the_cli() {
+    let mut nodes = vec![
+        symbol("a", NodeKind::Function, "target", "src/a.ts", 1),
+        symbol("b", NodeKind::Function, "target", "src/b.ts", 2),
+    ];
+    let mut edges = Vec::new();
+    for n in 0..101 {
+        let id = format!("c{n}");
+        nodes.push(symbol(&id, NodeKind::Function, &id, &format!("src/{id}.ts"), 3));
+        edges.push(edge(&id, "a", EdgeKind::Calls));
+    }
+    let project = graph_project("neighbour-multi-cut-cli", &nodes, &edges);
+    let text = answer(&project, NeighbourSide::Callers, json!({"symbol":"target", "limit":1}));
+    assert_eq!(
+        text.matches("\n- … +100 more; pass limit: 100 for the most (the CLI --limit 101 shows all).").count(),
+        1,
+        "{text}"
+    );
+}

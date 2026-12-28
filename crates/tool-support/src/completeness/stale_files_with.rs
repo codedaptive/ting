@@ -3,6 +3,7 @@ use std::path::{Component, Path};
 use ::shared::git::default_vcs;
 use ::shared::{FileRecord, FileSource};
 
+use crate::folder::sparse_top_of;
 use crate::handlers::xiu::stale_unless_left_out_with;
 
 pub fn stale_files_with(files: &dyn FileSource, root: &Path, records: &[FileRecord]) -> Vec<String> {
@@ -10,7 +11,7 @@ pub fn stale_files_with(files: &dyn FileSource, root: &Path, records: &[FileReco
         return Vec::new();
     }
     let vcs = default_vcs();
-    let sparse = ::repo_state::root_prefix(&vcs, root);
+    let top = sparse_top_of(&vcs, root);
     records
         .iter()
         .filter(|record| {
@@ -18,7 +19,7 @@ pub fn stale_files_with(files: &dyn FileSource, root: &Path, records: &[FileReco
                 && stale_unless_left_out_with(
                     &vcs,
                     files,
-                    sparse.as_ref(),
+                    &top,
                     &record.path,
                     Some(record),
                     &root.join(&record.path),

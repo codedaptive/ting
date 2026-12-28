@@ -246,7 +246,7 @@ fn rit_callers_and_impact_keep_outside_results_while_node_and_callees_ignore_foc
 }
 
 #[test]
-fn rit_fractional_neighbour_limit_retains_the_number_in_the_notice() {
+fn rit_fractional_neighbour_limit_shows_a_whole_count_in_the_notice() {
     let repo = repo("rework-fraction");
     let answer = repo.text("callers", json!({"symbol":"leaf", "limit":1.5}));
     assert!(
@@ -254,7 +254,7 @@ fn rit_fractional_neighbour_limit_retains_the_number_in_the_notice() {
         "{answer}"
     );
     assert!(
-        answer.ends_with("\n\n> Showing 1.5 of 2 callers; pass limit: 2 to show all.\n\nMay be missing edges: cut short by the limit of 1.5\nIndex: no revision write 1"),
+        answer.ends_with("\n\n> Showing 1 of 2 callers; pass limit: 2 to show all.\n\nMay be missing edges: cut short by the limit of 1.5\nIndex: no revision write 1"),
         "{answer}"
     );
     let callees = repo.text("callees", json!({"symbol":"first", "limit":1.5}));
