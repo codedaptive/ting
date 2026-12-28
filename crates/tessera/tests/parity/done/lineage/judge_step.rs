@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use serde_json::Value;
 
 use crate::done::freshness::split_raw;
-use crate::done::overlay::{normalise_answer, strip_index_state};
+use crate::done::overlay::{normalise_answer, null_paths, strip_index_state, unread_in_time};
 use crate::done::{exit_code, stdout_json, RuleOutcome, RuleVerdict};
 
 use super::{compare_hits, index_state_layers, lists_stale, step_stage, StepFacts, SYNC_OWNER};
@@ -32,7 +32,7 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
         let why = "at-once probe not run under the filesystem watch";
         return verdict(11, None, RuleOutcome::NotRun(why.into()), SYNC_OWNER.into());
     }
-    let (outcome, line, owner) =
+    let (outcome, line, owner, parts) =
         compare_content(ting, expected, facts, answer.ends_with("/status"));
     if at_once
         && matches!(outcome, RuleOutcome::Fail(_))
@@ -42,10 +42,10 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
             11,
             None,
             RuleOutcome::Pass,
-            format!("not reconciled in time: {SYNC_OWNER}"),
+            with_parts(&format!("not reconciled in time: {SYNC_OWNER}"), parts),
         );
     }
-    verdict(11, line, outcome, owner)
+    verdict(11, line, outcome, with_parts(owner, parts))
 }
 
 fn pending_writes(status: &str) -> bool {
@@ -73,43 +73,31 @@ fn compare_content(
     expected: &str,
     facts: &StepFacts,
     is_status: bool,
-) -> (RuleOutcome, Option<usize>, String) {
-    let [actual, reference] = [ting, expected].map(|raw| stdout_json(&split_raw(raw).stdout).unwrap_or_default());
-    let mut parts = BTreeSet::new();
-    for answer in [&actual, &reference] {
-        if let Some(names) = answer["notReadInTime"].as_array() {
-            parts.extend(names.iter().filter_map(Value::as_str).map(str::to_owned));
-        }
-    }
-    let mut paths = Vec::new();
-    if reference["notReadInTime"].is_array() {
-        null_paths(&actual, &reference, &mut Vec::new(), &mut paths);
-        parts.extend(paths.iter().map(|path| path.join(".")));
-    }
+) -> (RuleOutcome, Option<usize>, &'static str, BTreeSet<String>) {
+    let [actual, reference] =
+        [ting, expected].map(|raw| stdout_json(&split_raw(raw).stdout).unwrap_or_default());
+    let mut parts = unread_in_time([actual.get("notReadInTime"), reference.get("notReadInTime")]);
+    let paths = if reference["notReadInTime"].is_array() {
+        null_paths(&actual, &reference)
+    } else {
+        Vec::new()
+    };
+    parts.extend(paths.iter().map(|path| path.join(".")));
     let (outcome, line, owner) = compare_lines(
         &normalise_answer(&content(ting, expected, is_status, &paths), facts.ting_root),
         &normalise_answer(&content(expected, ting, is_status, &[]), facts.expected_root),
     );
-    let owner = if parts.is_empty() {
-        owner.to_owned()
-    } else {
-        format!("not judged: {}; {owner}", parts.into_iter().collect::<Vec<_>>().join(", "))
-    };
-    (outcome, line, owner)
+    (outcome, line, owner, parts)
 }
 
-fn null_paths<'a>(ting: &Value, expected: &'a Value, path: &mut Vec<&'a str>, paths: &mut Vec<Vec<&'a str>>) {
-    if expected.is_null() && !ting.is_null() {
-        paths.push(path.clone());
+fn with_parts(owner: &str, parts: BTreeSet<String>) -> String {
+    if parts.is_empty() {
+        return owner.to_owned();
     }
-    let Some(fields) = expected.as_object() else { return };
-    for (key, value) in fields {
-        if let Some(peer) = ting.get(key) {
-            path.push(key);
-            null_paths(peer, value, path, paths);
-            path.pop();
-        }
-    }
+    format!(
+        "not judged: {}; {owner}",
+        parts.into_iter().collect::<Vec<_>>().join(", ")
+    )
 }
 
 fn compare_lines(ting: &str, expected: &str) -> (RuleOutcome, Option<usize>, &'static str) {
@@ -151,7 +139,7 @@ fn compare_lines(ting: &str, expected: &str) -> (RuleOutcome, Option<usize>, &'s
     }
 }
 
-fn content(raw: &str, other: &str, is_status: bool, paths: &[Vec<&str>]) -> String {
+fn content(raw: &str, other: &str, is_status: bool, paths: &[Vec<String>]) -> String {
     let stripped = strip_index_state(raw, other, is_status);
     let Some(code) = exit_code(&stripped) else {
         return stripped;
@@ -163,7 +151,13 @@ fn content(raw: &str, other: &str, is_status: bool, paths: &[Vec<&str>]) -> Stri
     object.remove("saved");
     let mut stdout = Value::Object(object);
     for path in paths {
-        if let Some(field) = path.iter().try_fold(&mut stdout, |node, key| node.get_mut(*key)) {
+        if let Some(field) = path.iter().try_fold(&mut stdout, |node, key| {
+            if node.is_array() {
+                node.get_mut(key.parse::<usize>().ok()?)
+            } else {
+                node.get_mut(key)
+            }
+        }) {
             *field = Value::Null;
         }
     }
