@@ -21,7 +21,7 @@ level  = "integration"
 # them. Each is named exactly, so the harness's ignored steps (harness_*) never run here.
 [[check]]
 id     = "tessera-parity-validation"
-run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact cleanup::inspection_stall_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget"
 covers = "package"
 level  = "validation"
 
