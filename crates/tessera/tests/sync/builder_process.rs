@@ -215,7 +215,21 @@ fn zit_builder_idle_exits_after_losing_a_held_database() {
     assert!(crate::builder_process_support::wait_for(|| job_ended_ok(&state, "catch-up", repo.to_str().unwrap())));
     assert_eq!(writer_pid(&repo), Some(child.0.id()));
     std::fs::remove_file(::store::location::database_path(&repo)).unwrap();
-    assert_eq!(exit_within(&mut child, LIMIT).and_then(|status| status.code()), Some(3), "rule 9: idle exit");
+    let code = exit_within(&mut child, LIMIT).and_then(|status| status.code());
+    if code != Some(3) {
+        let db = ::store::location::database_path(&repo);
+        eprintln!("DIAG builder.log:\n{}", builder_log(&state).join("\n"));
+        eprintln!("DIAG db exists: {} ({})", db.exists(), db.display());
+        eprintln!("DIAG db dir: {:?}", std::fs::read_dir(db.parent().unwrap()).map(|d| d.map(|e| e.unwrap().path()).collect::<Vec<_>>()));
+        eprintln!("DIAG state dir: {:?}", std::fs::read_dir(&state).map(|d| d.map(|e| e.unwrap().path()).collect::<Vec<_>>()));
+        let dump = Command::new("sqlite3").arg("-readonly").arg(state.join(BUILDER_QUEUE_FILENAME)).arg(".dump").output();
+        eprintln!("DIAG queue dump: {:?}", dump.map(|o| String::from_utf8_lossy(&o.stdout).into_owned()));
+        let out = tree.root.join("sample.txt");
+        let ran = Command::new("sample").arg(child.0.id().to_string()).arg("2").arg("-file").arg(&out).output();
+        eprintln!("DIAG sample ran: {:?}", ran.map(|o| o.status));
+        eprintln!("DIAG sample:\n{}", std::fs::read_to_string(&out).unwrap_or_default());
+    }
+    assert_eq!(code, Some(3), "rule 9: idle exit");
     assert_eq!(builder_pid_file(&state), None);
 }
 
