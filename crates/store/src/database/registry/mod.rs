@@ -51,8 +51,6 @@ mod set_generation_state;
 mod set_graph_state;
 mod status_state;
 mod status_storage;
-#[cfg(test)]
-mod status_storage_tests;
 mod store_ref;
 mod store_state;
 mod transaction;
