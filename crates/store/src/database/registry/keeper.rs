@@ -1,7 +1,8 @@
 use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
 use super::current_generation_match::current_generation_match;
-use super::id_eq::id_eq;
+use super::graph_holder::graph_holder;
+use super::layer_matches::layer_matches;
 use super::leased::leased;
 use super::leased_store_of::leased_store_of;
 use super::{LeasedStore, OwnLayerKey, RegistryStore, RetireOutcome, StoreState};
@@ -22,14 +23,18 @@ pub(super) fn keeper(rows: &dyn RowStore, store: &RegistryStore) -> Result<Optio
         RegistryStore::Graph(id) => graph_keeper(rows, *id, held),
         RegistryStore::Generation { key, generation } => {
             let Ok(number) = i64::try_from(*generation) else { return Ok(None) };
-            Ok(is_current(rows, key, number)?.then_some(RetireOutcome::Current))
+            if is_current(rows, key, number)? {
+                return Ok(Some(RetireOutcome::Current));
+            }
+            let jobs = "registry_jobs";
+            let running = rows.count(jobs, Some(&layer_matches(rows, jobs, key)?)).map_err(StoreError::Kit)? > 0;
+            Ok(running.then_some(RetireOutcome::NeededByJob))
         }
     }
 }
 
 fn graph_keeper(rows: &dyn RowStore, id: i64, held: Option<LeasedStore>) -> Result<Option<RetireOutcome>, StoreError> {
-    let holds = "registry_job_graphs";
-    if rows.count(holds, Some(&id_eq(holds, "graph_id", id))).map_err(StoreError::Kit)? > 0 {
+    if graph_holder(rows, id, None)?.is_some() {
         return Ok(Some(RetireOutcome::NeededByJob));
     }
     let Some(LeasedStore::Graph(identity)) = &held else { return Ok(None) };

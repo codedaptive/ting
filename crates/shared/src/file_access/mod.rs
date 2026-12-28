@@ -3,6 +3,9 @@ mod dir_listing;
 mod entry_kind;
 mod link_target;
 mod unnamed_entry;
+mod unnamed_entry_new;
+#[cfg(test)]
+mod unnamed_entry_new_tests;
 mod file_identity;
 mod file_metadata;
 mod file_read;

@@ -108,20 +108,25 @@ fn take_view() {
 
 #[test]
 fn retire_store() {
-    for case in ["leased", "pinned", "parent", "branch", "job", "held", "current", "grace"] {
+    for case in ["leased", "pinned", "parent", "branch", "job", "held", "current", "grace", "own-job"] {
         let dir = TempDir::new(case);
         let state = dir.join("state");
         let registry = Registry::open_rebuilding(&state, 1000).unwrap();
         let key = key(&dir);
         let id = graph(&registry, "subject", None);
-        let store = if case == "current" {
+        let store = if case == "current" || case == "own-job" {
             generation(&registry, &key, &[]);
+            if case == "own-job" {
+                generation(&registry, &key, &[]);
+                generation_file(&dir, &key, 1, true);
+            }
             RegistryStore::Generation { key: key.clone(), generation: 1 }
         } else { RegistryStore::Graph(id) };
         let file = state.join("graphs/subject.db");
         let search = state.join("graphs/subject.search.db");
         let mut view = None;
         let mut held_job = None;
+        let mut own_job = None;
         let expected = match case {
             "leased" => {
                 std::fs::create_dir_all(file.parent().unwrap()).unwrap();
@@ -149,6 +154,10 @@ fn retire_store() {
                 RetireOutcome::NeededByJob
             }
             "current" => RetireOutcome::Current,
+            "own-job" => {
+                own_job = Some(registry.queue_job(&JobTarget::Folder { key: key.clone(), chain: vec![] }, &[]).unwrap());
+                RetireOutcome::NeededByJob
+            }
             _ => RetireOutcome::RebuildGrace { until: 2000 },
         };
         let now = if case == "grace" { 1500 } else { 2000 };
@@ -165,6 +174,12 @@ fn retire_store() {
             registry.end_job(job_id).unwrap();
             assert_eq!(registry.retire_store(&store, 2000, 1000).unwrap(), RetireOutcome::Retired, "{case}: after end");
             assert!(registry.read().unwrap().graphs.is_empty(), "{case}: row removed");
+        }
+        if let Some(job_id) = own_job {
+            assert_eq!(registry.read().unwrap().own_layers[0].generations.iter().map(|g| g.generation).collect::<Vec<_>>(), vec![1, 2], "{case}: rows kept");
+            assert!(dir.join("folder/.ccting/ccting-own-1.db").is_file(), "{case}: file kept");
+            registry.end_job(job_id).unwrap();
+            assert_eq!(registry.retire_store(&store, 2000, 1000).unwrap(), RetireOutcome::Retired, "{case}: after end");
         }
         if case == "grace" {
             assert_eq!(registry.retire_store(&store, 2000, 1000).unwrap(), RetireOutcome::Retired, "{case}: boundary");
@@ -189,6 +204,26 @@ fn discard_store() {
     assert_eq!(registry.discard_store(&store).unwrap(), RetireOutcome::Retired, "after release");
     assert_eq!(registry.read().unwrap().own_layers[0].generations.iter().map(|g| g.generation).collect::<Vec<_>>(), vec![2], "generation removed");
     assert_eq!(registry.end_view(&holder, view.view_id).unwrap(), 0, "already released");
+
+    let state = dir.join("state");
+    let id = graph(&registry, "subject", None);
+    let file = state.join("graphs/subject.db");
+    let search = state.join("graphs/subject.search.db");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, b"graph").unwrap();
+    std::fs::write(&search, b"search").unwrap();
+    let job = registry.queue_job(&JobTarget::Branch { repository: "repo".into(), branch: "main".into(), commit: "commit".into() }, &[]).unwrap();
+    registry.hold_graph(job, id).unwrap();
+    let before = registry.read().unwrap().graphs;
+    let store = RegistryStore::Graph(id);
+    assert_eq!(registry.discard_store(&store).unwrap(), RetireOutcome::NeededByJob, "held graph");
+    assert_eq!(registry.read().unwrap().graphs, before, "held graph rows unchanged");
+    assert_eq!(std::fs::read(&file).unwrap(), b"graph");
+    assert_eq!(std::fs::read(&search).unwrap(), b"search");
+    registry.end_job(job).unwrap();
+    assert_eq!(registry.discard_store(&store).unwrap(), RetireOutcome::Retired, "after end job");
+    assert!(registry.read().unwrap().graphs.is_empty());
+    assert!(!file.exists() && !search.exists());
 }
 
 #[test]
