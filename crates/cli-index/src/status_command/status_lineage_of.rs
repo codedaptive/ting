@@ -1,6 +1,6 @@
 use ::server_core::projects::StatusLineageRead;
 use ::store::registry::LineageGraph;
-use ::tool_support::project::{StatusLineage, StatusLineageGraph, StatusLineagePin, StatusLineageStep};
+use ::tool_status::handlers::status::{StatusLineage, StatusLineageGraph, StatusLineageStep};
 
 pub fn status_lineage_of(read: &StatusLineageRead) -> StatusLineage {
     let StatusLineageRead::Read(rows) = read else {
@@ -8,12 +8,11 @@ pub fn status_lineage_of(read: &StatusLineageRead) -> StatusLineage {
     };
     StatusLineage::Read(rows.iter().map(|row| StatusLineageStep {
         branch: row.step.branch.clone(),
+        parent: row.step.parent.clone(),
+        scope_digest: row.step.scope_digest.clone(),
         newest: row.graphs.newest.as_ref().map(graph),
         in_progress: row.graphs.in_progress.as_ref().map(graph),
-        pinned: row.graphs.pinned.as_ref().map(|pin| StatusLineagePin {
-            id: pin.graph_id,
-            commit: pin.commit.clone(),
-        }),
+        pinned: row.graphs.pinned.as_ref().map(graph),
     }).collect())
 }
 

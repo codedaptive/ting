@@ -4,10 +4,10 @@
 //! `CCTING_DAEMON_INSTALL_CHECK_MS` at 50, its executable is removed or replaced, and the server must notice, say
 //! why on stderr, exit 0 and remove its lock and socket.
 
-use std::io::Read;
+use crate::bounded_output::bounded_wait_stderr;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 const HANG_GUARD: Duration = Duration::from_secs(60);
 
@@ -36,7 +36,8 @@ struct Server {
     exe: PathBuf,
     state: PathBuf,
     socket: PathBuf,
-    _tmp: Scratch,
+    since: SystemTime,
+    tmp: Scratch,
 }
 
 impl Server {
@@ -45,6 +46,7 @@ impl Server {
         let exe = tmp.dir.join(shared::PROGRAM_NAME);
         let state = tmp.dir.join("state");
         std::fs::copy(env!("CARGO_BIN_EXE_ccting"), &exe).unwrap();
+        let since = SystemTime::now();
         let child = Command::new(&exe)
             .args(["serve", "--mcp"])
             .env("CCTING_DAEMON_INTERNAL", "1")
@@ -55,7 +57,7 @@ impl Server {
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
             .spawn().unwrap();
-        let mut server = Self { child, exe, state, socket: PathBuf::new(), _tmp: tmp };
+        let mut server = Self { child, exe, state, socket: PathBuf::new(), since, tmp };
         let deadline = Instant::now() + HANG_GUARD;
         loop {
             if let Ok(raw) = std::fs::read_to_string(server.state.join("server.pid")) {
@@ -74,14 +76,14 @@ impl Server {
     }
 
     fn finish(&mut self) -> String {
-        let deadline = Instant::now() + HANG_GUARD;
-        let status = loop {
-            if let Some(status) = self.child.try_wait().unwrap() { break status; }
-            assert!(Instant::now() < deadline, "server did not exit after install changed");
-            std::thread::sleep(Duration::from_millis(10));
-        };
-        let mut stderr = String::new();
-        self.child.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
+        let (status, stderr) = bounded_wait_stderr(
+            &mut self.child,
+            &format!("{} serve --mcp", self.exe.display()),
+            &self.tmp.dir,
+            Some(&self.state),
+            self.since,
+            HANG_GUARD,
+        );
         assert_eq!(status.code(), Some(0), "{stderr}");
         assert!(!self.state.join("server.pid").exists());
         assert!(!self.socket.exists());

@@ -1,10 +1,9 @@
-//! `Repo`, the one-commit git repository fixture of tests/cli's serve tests; tests/validation includes this file by
-//! path for its server tests.
-
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::Command;
+use std::time::Duration;
 
-/// A canonical temp dir holding a one-commit git repository at `repo/`, removed on drop.
+const GIT_LIMIT: Duration = Duration::from_secs(60);
+
 pub(crate) struct Repo {
     pub(crate) dir: PathBuf,
 }
@@ -16,12 +15,13 @@ impl Repo {
         std::fs::create_dir_all(raw.join("repo/src/app")).unwrap();
         let dir = std::fs::canonicalize(&raw).unwrap();
         std::fs::write(dir.join("repo/src/app/a.ts"), "export const a = 1;\n").unwrap();
-        for a in [
+        for args in [
             &["init", "-q"][..],
             &["add", "-A"],
             &["commit", "-q", "-m", "init"],
         ] {
-            let ok = Command::new("git")
+            let mut command = Command::new("git");
+            command
                 .args([
                     "-c",
                     "user.name=t",
@@ -30,19 +30,22 @@ impl Repo {
                     "-c",
                     "commit.gpgsign=false",
                 ])
-                .args(a)
+                .args(args)
                 .current_dir(dir.join("repo"))
                 .env_remove("GIT_DIR")
-                .env_remove("GIT_WORK_TREE")
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status()
-                .unwrap()
-                .success();
-            assert!(ok);
+                .env_remove("GIT_WORK_TREE");
+            let output =
+                crate::bounded_child::bounded_run(&mut command, None, GIT_LIMIT, &mut String::new)
+                    .unwrap_or_else(|evidence| panic!("{evidence}"));
+            assert!(
+                output.status.success(),
+                "git {args:?}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
         }
         Repo { dir }
     }
+
     pub(crate) fn repo(&self) -> PathBuf {
         self.dir.join("repo")
     }

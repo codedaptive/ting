@@ -6,9 +6,9 @@ use ::server_core::deadline::{spawn_read, Deadline, SystemClock};
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::shared::git::default_vcs;
-use ::tool_status::handlers::status::handle_status;
+use ::tool_status::handlers::status::{handle_status, StatusLineage};
 use ::tool_status::registry::StatusTool;
-use ::tool_support::project::{IndexedProject, StatusLineage};
+use ::tool_support::project::IndexedProject;
 use ::tool_support::registry::call_data_folder;
 use std::sync::Arc;
 

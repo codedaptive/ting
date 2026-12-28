@@ -1,10 +1,12 @@
 use super::cli_root::CliRoot;
+use super::levels_in_layered_checkout::levels_in_layered_checkout;
 use super::session_cli_command::BuilderReads;
 use super::status_pick::StatusPick;
 use super::status_root::{first_build_shown, unread};
-use ::server_core::anchor::{nearest_built_root, own_layer_published_in};
+use ::server_core::anchor::own_layer_published_in;
 use ::server_core::protocol::CliCommandRequest;
 use ::store::registry::RegistryState;
+use std::path::Path;
 use std::sync::mpsc::Receiver;
 use std::sync::Arc;
 
@@ -24,11 +26,14 @@ pub(super) fn late_pick(
     let root = if request.start_is_root {
         request.start.clone()
     } else {
-        nearest_built_root(&request.start, &|dir| {
-            ::store::location::database_path_in(dir, folder).is_file()
-                || registry.as_deref().is_some_and(|state| own_layer_published_in(state, dir, folder))
-        })
-        .unwrap_or_else(|| request.start.clone())
+        request.start.ancestors()
+            .take(levels_in_layered_checkout(&request.start))
+            .find(|dir| {
+                ::store::location::database_path_in(dir, folder).is_file()
+                    || registry.as_deref().is_some_and(|state| own_layer_published_in(state, dir, folder))
+            })
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| request.start.clone())
     };
     let reads = if root == request.start { reads } else { unread() };
     StatusPick { root: CliRoot::Ready(root), reads, built: None, registry }

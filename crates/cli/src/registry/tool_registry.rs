@@ -33,6 +33,7 @@ use ::tool_nav::handlers::search::handle_search;
 use ::tool_nav::handlers::search::search_definition;
 use ::tool_status::handlers::status::handle_status;
 use ::tool_status::handlers::status::status_definition;
+use ::tool_status::handlers::status::StatusLineage;
 use ::tool_suspects::handlers::suspects::handle_suspects;
 use ::tool_suspects::handlers::suspects::suspects_definition;
 use ::tool_suspects::handlers::suspects::SuspectsTool;
@@ -95,7 +96,7 @@ pub fn tool_registry() -> ToolRegistry {
             project: ProjectTool {
                 name: "status",
                 definition: status_definition,
-                answer: |project, args, mismatch| handle_status(project, args, mismatch, None),
+                answer: |project, args, mismatch| handle_status(project, args, mismatch, StatusLineage::NotRead),
                 worktree_notice: false,
             },
         },

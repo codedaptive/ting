@@ -2,8 +2,14 @@
 
 mod affected_held_build;
 mod affected_route;
+mod bounded_child;
+#[cfg(unix)]
+mod bounded_child_wait_tests;
+#[cfg(unix)]
+mod bounded_run_tests;
 mod builder_help;
 mod catch_up_ends;
+mod cli_root_stays_in_repo;
 mod cli_same_answer;
 mod cli_server;
 mod cli_support_resolve_project_path;
