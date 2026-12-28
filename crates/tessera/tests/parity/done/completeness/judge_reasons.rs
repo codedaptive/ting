@@ -6,7 +6,7 @@ use crate::done::{stdout_json, RuleOutcome, RuleVerdict};
 const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_details.rs:7";
 const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/completeness_json.rs:10";
 
-const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.|- … \+[0-9]+ more; pass --limit [0-9]+ to show all\.)$";
+const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|> Showing [0-9]+ of [0-9]+ (callers|callees); pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.|- … \+[0-9]+ more; pass --limit [0-9]+ to show all\.)$";
 
 /// One reason as the answer gives it: its JSON `kind` (None in text, which prints only the words) and its words.
 type Reason = (Option<String>, String);
@@ -14,10 +14,11 @@ type Reason = (Option<String>, String);
 pub fn judge_reasons(answer: &DoneAnswer) -> Option<RuleVerdict> {
     let json = stdout_json(&answer.stdout);
     let (reasons, line, cut) = match &json {
-        Some(value) => (json_reasons(&value["completeness"]), None, (value["truncated"] == true).then_some(None)),
+        Some(value) => (json_reasons(&value["completeness"]), None, (value["truncated"] == true).then_some((None, None, false))),
         None => {
             let (reasons, line) = text_reasons(answer);
-            (reasons, line, cut_line(answer).map(Some))
+            let cut = cut_line(answer).map(|(at, shown, outside)| (Some(at), Some(shown), outside));
+            (reasons, line, cut)
         }
     };
     if reasons.is_none() && cut.is_none() {
@@ -32,9 +33,9 @@ pub fn judge_reasons(answer: &DoneAnswer) -> Option<RuleVerdict> {
     let (outcome, owner, line) = match (bad, cut) {
         (Some((Some(kind), words)), _) => (RuleOutcome::Fail(format!("reason {kind}: `{words}` is not its kind's words")), KIND_OWNER, line),
         (Some((None, words)), _) => (RuleOutcome::Fail(format!("`{words}` is no rule 46 reason with what it applies to")), WORDS_OWNER, line),
-        (None, Some(at)) if !given_cut => {
-            let owner = cut_owner(answer, json.is_some(), at.as_ref().map(|(_, shown)| shown.as_str()));
-            (RuleOutcome::Fail("cut short, but no cut-short reason".into()), owner, at.map(|(at, _)| at))
+        (None, Some((at, shown, outside))) if !given_cut => {
+            let owner = cut_owner(answer, json.is_some(), shown.as_deref(), outside);
+            (RuleOutcome::Fail("cut short, but no cut-short reason".into()), owner, at)
         }
         (None, _) => (RuleOutcome::Pass, WORDS_OWNER, line),
     };
@@ -62,17 +63,22 @@ fn text_reasons(answer: &DoneAnswer) -> (Option<Vec<Reason>>, Option<usize>) {
         .unwrap_or((None, None))
 }
 
-fn cut_line(answer: &DoneAnswer) -> Option<(usize, String)> {
+fn cut_line(answer: &DoneAnswer) -> Option<(usize, String, bool)> {
     let colour = Regex::new(r"\x1b\[[0-9;]*m").ok()?;
     let shape = Regex::new(CUT_SHAPES).ok()?;
     let (lines, offset) = completeness_stream(answer);
-    lines.iter().enumerate().find_map(|(at, line)| {
-        let shown = colour.replace_all(line, "").trim().to_string();
-        shape.is_match(&shown).then(|| (offset + at + 1, shown))
-    })
+    let clean = |line: &String| colour.replace_all(line, "").trim().to_string();
+    let (at, shown) = lines.iter().map(clean).enumerate().find(|(_, line)| shape.is_match(line))?;
+    let outside = lines[..at]
+        .iter()
+        .rev()
+        .map(clean)
+        .find(|line| line.starts_with("## ") || line.starts_with("**"))
+        .is_some_and(|heading| heading.starts_with("## Outside focus ("));
+    Some((offset + at + 1, shown, outside))
 }
 
-fn cut_owner(answer: &DoneAnswer, json: bool, shown: Option<&str>) -> &'static str {
+fn cut_owner(answer: &DoneAnswer, json: bool, shown: Option<&str>, outside: bool) -> &'static str {
     let list = shown.is_some_and(|line| line.starts_with("- "));
     let most = shown.is_some_and(|line| line.contains("for the most"));
     match (answer.tool.as_str(), answer.cli, json) {
@@ -81,6 +87,7 @@ fn cut_owner(answer: &DoneAnswer, json: bool, shown: Option<&str>) -> &'static s
         (_, true, false) if list => "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs",
         (_, true, false) if shown.is_some() => "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs:144",
         ("callers", false, true) => "tools crates/tool-nav/src/handlers/callers/callers_json.rs:86",
+        ("callers" | "callees", false, false) if outside => "tools crates/tool-support/src/handlers/symbols/outside_focus_lines.rs:22",
         ("callers" | "callees", false, _) if list => "tools crates/tool-support/src/handlers/symbols/neighbour_sections.rs:57",
         ("callers" | "callees", false, _) if most => "tools crates/tool-support/src/handlers/symbols/limit_hint.rs:5",
         ("callers" | "callees", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_cut_line.rs:10",
