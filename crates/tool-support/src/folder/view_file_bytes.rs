@@ -4,7 +4,7 @@ use ::ccvcslib::{Vcs, VcsError};
 use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
 use ::shared::git::{canonical_path, default_vcs};
-use ::shared::{FileSource, RevisionFileSource};
+use ::shared::{FileSource, HeldPaths, RevisionFileSource};
 
 use crate::project::IndexedProject;
 
@@ -41,12 +41,11 @@ pub(crate) fn view_file_bytes_with(
         return held();
     }
     let revision = vcs.revision(root).ok()?;
-    let head = RevisionFileSource {
+    let head = RevisionFileSource::new(
         vcs,
-        root,
-        revision: Some(&revision),
-        held: files,
-        is_held: &|_| false,
-    };
-    head.read_file(&root.join(path), u64::MAX).ok()?.bytes
+        &top,
+        Some(&revision),
+        Some(HeldPaths { source: files, is_held: &|_| false }),
+    );
+    head.read_file(&canonical_root.join(path), u64::MAX).ok()?.bytes
 }
