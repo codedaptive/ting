@@ -10,7 +10,6 @@ pub fn stale_files_with(files: &dyn FileSource, root: &Path, records: &[FileReco
         return Vec::new();
     }
     let vcs = default_vcs();
-    let sparse = ::repo_state::root_prefix(&vcs, root);
     records
         .iter()
         .filter(|record| {
@@ -18,7 +17,7 @@ pub fn stale_files_with(files: &dyn FileSource, root: &Path, records: &[FileReco
                 && stale_unless_left_out_with(
                     &vcs,
                     files,
-                    sparse.as_ref(),
+                    root,
                     &record.path,
                     Some(record),
                     &root.join(&record.path),

@@ -50,7 +50,6 @@ fn left_out_paths_are_never_stale_and_held_paths_are_judged_by_the_source() {
     ]);
     let files = MemoryFileSource::from_fixture(&dir.path, &fixture, None, false);
     let vcs = SparseHead(dir.path.clone(), None);
-    let sparse = ::repo_state::root_prefix(&vcs, &dir.path);
     for (path, indexed, expected) in [
         ("left/b.rs", "indexed", false),
         ("held/a.rs", "indexed", true),
@@ -60,7 +59,7 @@ fn left_out_paths_are_never_stale_and_held_paths_are_judged_by_the_source() {
         let mut record = file_record(path, Language::Rust, 1);
         record.content_hash = hash_content(indexed);
         assert_eq!(
-            stale_unless_left_out_with(&vcs, &files, sparse.as_ref(), path, Some(&record), &dir.join(path)),
+            stale_unless_left_out_with(&vcs, &files, &dir.path, path, Some(&record), &dir.join(path)),
             expected,
             "{path}: {indexed}"
         );
@@ -85,10 +84,9 @@ fn unknown_sparse_membership_is_not_stale_but_plain_folders_use_the_file_source(
         ("plain folder, unchanged", Some(VcsError::NotAWorkingCopy), "held/a.rs", "changed", false),
     ] {
         let vcs = SparseHead(dir.path.clone(), error);
-        let sparse = ::repo_state::root_prefix(&vcs, &dir.path);
         let mut record = file_record(path, Language::Rust, 1);
         record.content_hash = hash_content(indexed);
-        let actual = stale_unless_left_out_with(&vcs, &files, sparse.as_ref(), path, Some(&record), &dir.join(path));
+        let actual = stale_unless_left_out_with(&vcs, &files, &dir.path, path, Some(&record), &dir.join(path));
         if actual != expected {
             failures.push((name, actual, expected));
         }
