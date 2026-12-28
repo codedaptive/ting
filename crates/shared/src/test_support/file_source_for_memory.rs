@@ -91,24 +91,17 @@ fn visit_children(
 }
 
 fn unnamed_entry(source: &MemoryFileSource, child: &Path, name: &OsStr, entry: &MemoryEntry) -> UnnamedEntry {
-    let extension = |path: &Path| path.extension().map(|e| e.as_encoded_bytes().to_vec());
-    let mut result = UnnamedEntry {
-        kind: entry.kind(),
-        extension: extension(child),
-        target: None,
-        lossy_name: name.to_string_lossy().into_owned(),
-    };
-    if matches!(entry, MemoryEntry::Link(_)) {
-        result.target = Some(match source.resolve(child) {
-            Ok((path, target)) => {
-                if matches!(target, MemoryEntry::File(_)) {
-                    result.extension = extension(&path);
-                }
-                LinkTarget::Followed(target.kind())
+    let mut linked_file = None;
+    let target = matches!(entry, MemoryEntry::Link(_)).then(|| match source.resolve(child) {
+        Ok((path, target)) => {
+            if matches!(target, MemoryEntry::File(_)) {
+                linked_file = Some(path);
             }
-            Err(FileSourceError::NotFound | FileSourceError::NotADirectory) => LinkTarget::Broken,
-            Err(_) => LinkTarget::CannotFollow,
-        });
-    }
-    result
+            LinkTarget::Followed(target.kind())
+        }
+        Err(FileSourceError::NotFound | FileSourceError::NotADirectory) => LinkTarget::Broken,
+        Err(_) => LinkTarget::CannotFollow,
+    });
+    let path = linked_file.as_deref().unwrap_or(child);
+    UnnamedEntry::new(path, entry.kind(), name.to_string_lossy().into_owned(), target)
 }
