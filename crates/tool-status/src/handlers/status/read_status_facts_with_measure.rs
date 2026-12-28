@@ -1,5 +1,3 @@
-//! `read_status_facts_with_measure`: read status facts with a supplied changes measurement.
-
 use std::path::Path;
 
 use ::repo_state::ChangesSinceIndexOptions;
@@ -12,12 +10,6 @@ use ::tool_support::project::IndexedProject;
 use super::read_status_changes::read_status_changes;
 use super::status_facts::StatusFacts;
 
-/// Read counts, named groups, files with symbols per language, database size, latest indexing time and sidecar
-/// availability from `project`, with the running binary's package version and extraction version, and the index build
-/// stamps (the version and extraction version it was built with, and whether a re-index is recommended).
-/// The measurement receives the open project's root, reader, the project's ccting.json scan and the default bound
-/// and clock through `read_status_changes`, at most once per call (`FnMut`, so a retried one-state read can call it
-/// again); its errors mean unknown changes, while other store errors keep their text.
 pub(super) fn read_status_facts_with_measure(
     project: &IndexedProject,
     measure: impl FnMut(
@@ -41,10 +33,7 @@ pub(super) fn read_status_facts_with_measure(
             .map(|(language, n)| (language.as_str().to_string(), n))
             .collect();
         files_by_language.sort();
-        // Project only the latest timestamp: status must not scan or decode whole file records for this value.
         let last_indexed_ms = store.last_indexed_at()?;
-        // The light read: the index's metadata stamps and its last-indexed time, no file records, as the fork's MCP
-        // status reads `getIndexBuildInfo` and `isIndexStale` (`4fdda779`, `src/mcp/tools.ts`:9532-9533).
         let build = ::index::read_index_build_facts(store)?;
         Ok(StatusFacts {
             files: counts.files,
@@ -63,6 +52,7 @@ pub(super) fn read_status_facts_with_measure(
             built_with_version: build.built_with_version,
             built_with_extraction_version: build.built_with_extraction_version,
             reindex_recommended: build.stale,
+            lineage: None,
         })
     };
     read().map_err(|err| err.to_string())

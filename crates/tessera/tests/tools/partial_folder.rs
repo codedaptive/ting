@@ -596,7 +596,7 @@ fn handler_index_answer(case: &str) {
         "files" => handle_files(project, args, mismatch),
         "search" => ::tool_nav::handlers::search::handle_search(project, args, mismatch),
         "impact" => handle_impact(project, args, mismatch),
-        "status" => ::tool_status::handlers::status::handle_status(project, args, mismatch),
+        "status" => ::tool_status::handlers::status::handle_status(project, args, mismatch, None),
         "callers" => handle_callers(project, args, mismatch),
         "callees" => ::tool_nav::handlers::callees::handle_callees(project, args, mismatch),
         _ => unreachable!(),

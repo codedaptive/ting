@@ -197,7 +197,7 @@ fn zit_indexed_project_over_own_layer_status_backend_reports_the_own_search_file
         }
         assert_eq!(own_search.is_file(), own_present, "{label}: own search file state");
         with_indexed_project(fixture.handle.as_ref(), |project| {
-            let result = ::tool_status::handlers::status::handle_status::handle_status(project, &Map::new(), None);
+            let result = ::tool_status::handlers::status::handle_status::handle_status(project, &Map::new(), None, None);
             let answer = &result.content[0].text;
             assert!(!result.is_error, "{label}: {answer}");
             let backend = answer.lines().find(|line| line.starts_with("**Backend:**"));
