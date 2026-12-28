@@ -9,13 +9,14 @@ use ::shared::{FileSource, HeldPaths, RevisionFileSource};
 use crate::project::IndexedProject;
 
 pub fn view_file_bytes(project: &IndexedProject, path: &str) -> Option<Vec<u8>> {
-    view_file_bytes_with(&default_vcs(), project.root(), project.file_source(), path)
+    view_file_bytes_with(&default_vcs(), project.root(), project.file_source(), !project.has_base(), path)
 }
 
 pub(crate) fn view_file_bytes_with(
     vcs: &(impl Vcs + Sync),
     root: &Path,
     files: &dyn FileSource,
+    flat: bool,
     path: &str,
 ) -> Option<Vec<u8>> {
     let held = || {
@@ -39,6 +40,9 @@ pub(crate) fn view_file_bytes_with(
         .collect();
     if Path::new(path).is_absolute() || !vcs.sparse_leaves_out(&top, &format!("{prefix}{path}")).ok()? {
         return held();
+    }
+    if flat {
+        return None;
     }
     let revision = vcs.revision(root).ok()?;
     let head = RevisionFileSource::new(

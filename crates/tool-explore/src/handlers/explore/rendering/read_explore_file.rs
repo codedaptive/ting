@@ -4,7 +4,7 @@ use ::graph::disk::path_within_root_in;
 use ::shared::FileSourceError;
 use crate::explore::dedup::file_fingerprint;
 use ::tool_support::completeness::stale_files_with;
-use ::tool_support::handlers::xiu::stale_unless_left_out;
+use ::tool_support::handlers::xiu::{left_out_flat, stale_unless_left_out};
 use ::tool_support::project::IndexedProject;
 
 pub(crate) fn read_explore_file(
@@ -17,6 +17,13 @@ pub(crate) fn read_explore_file(
         .store()
         .file_by_path(path)
         .map_err(|e| e.to_string())?;
+    if left_out_flat(project, path) {
+        return Ok(FileSnapshot {
+            text: String::new(),
+            fingerprint: file_fingerprint(""),
+            stale: false,
+        });
+    }
     let Some(full) = path_within_root_in(files, project.root(), path) else {
         return match record {
             Some(record) if !stale_files_with(files, project.root(), std::slice::from_ref(&record)).is_empty() => {

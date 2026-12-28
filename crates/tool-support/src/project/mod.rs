@@ -32,6 +32,7 @@ mod indexed_project_deprioritized_paths;
 #[cfg(test)]
 mod indexed_project_deprioritized_paths_tests;
 mod indexed_project_file_source;
+mod indexed_project_file_source_arc;
 mod indexed_project_graph;
 mod indexed_project_has_base;
 mod indexed_project_layer_view;
@@ -94,6 +95,8 @@ mod indexed_project_opened_stat_tests;
 mod indexed_project_root_tests;
 #[cfg(test)]
 mod indexed_project_file_source_tests;
+#[cfg(test)]
+mod indexed_project_file_source_arc_tests;
 #[cfg(test)]
 mod indexed_project_search_nodes_tests;
 #[cfg(test)]

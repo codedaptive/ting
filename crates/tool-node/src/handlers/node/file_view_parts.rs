@@ -7,6 +7,7 @@ use ::tool_support::file_symbol_nodes;
 use ::tool_support::folder::{is_outside_index, outside_folder_text};
 use ::tool_support::handlers::node::is_config_language::is_config_language;
 use ::tool_support::handlers::tool_failure;
+use ::tool_support::handlers::xiu::left_out_flat;
 use ::tool_support::handlers::OneStateAnswer;
 use ::tool_support::project::IndexedProject;
 
@@ -34,6 +35,14 @@ pub(crate) fn file_view_parts(
         let (body, tail) = unmatched(project, files.is_empty(), &lookup, file_arg);
         return OneStateAnswer::Answer { body, tail, completeness: None, used: Vec::new() };
     };
+    if left_out_flat(project, &record.path) {
+        return OneStateAnswer::Answer {
+            body: String::new(),
+            tail: outside_folder_text(&record.path),
+            completeness: None,
+            used: Vec::new(),
+        };
+    }
     let (offset, limit) = (offset.or(lookup.start), limit.or(lookup.count));
     let path = record.path.as_str();
     let label = test_file_label(path);
@@ -108,11 +117,12 @@ fn unmatched(project: &IndexedProject, no_files: bool, lookup: &FileLookup, file
     let path = line_suffix(file_arg)
         .and_then(|(suffix, _, _)| file_arg.get(..file_arg.len() - suffix))
         .unwrap_or(file_arg);
+    (String::new(), absent_file_tail(project, path, file_arg))
+}
+
+fn absent_file_tail(project: &IndexedProject, path: &str, file_arg: &str) -> String {
     if is_outside_index(project, path) {
-        return (String::new(), outside_folder_text(path));
+        return outside_folder_text(path);
     }
-    (
-        String::new(),
-        format!("No indexed file matches \"{file_arg}\". Ting indexes source files; configs/docs it doesn't parse won't appear — Read those directly."),
-    )
+    format!("No indexed file matches \"{file_arg}\". Ting indexes source files; configs/docs it doesn't parse won't appear — Read those directly.")
 }

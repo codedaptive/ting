@@ -1,6 +1,6 @@
 use super::answer_missing::answer_missing;
 use super::imports_json;
-use crate::handlers::xiu_module_path::{inside_root, unsupported_json};
+use crate::handlers::xiu_module_path::{in_one_state, inside_root, unsupported_json};
 use ::extract::xiu_reads::{imports, ImportsAnswer};
 use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
@@ -9,7 +9,7 @@ use ::shared::{FileRecord, FileSource, Language};
 use ::source_files::detect_language_with;
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::xiu::{
-    bytes_hash, catch_up, files_json, indexes_path, root_relative, stale_unless_left_out,
+    bytes_hash, catch_up, files_json, indexes_path, left_out_flat, root_relative, stale_unless_left_out,
     NOT_INDEXED,
 };
 use ::tool_support::handlers::{answer_json_in_one_state_marked, required_string};
@@ -33,6 +33,9 @@ pub fn answer_imports(
     let Some(rel) = inside_root(root, file) else {
         return no_file(file, root);
     };
+    if left_out_flat(project, &rel) {
+        return in_one_state(project, imports_json(&rel, None, false, Some(NOT_INDEXED), &[]));
+    }
     let Some(mut on_file) = on_disk(files, root, file) else {
         return miss(project, file, &rel, fresh_sync);
     };

@@ -109,6 +109,8 @@ mod collect_synth_links_tests;
 #[cfg(test)]
 mod container_of_tests;
 #[cfg(test)]
+mod flow_branch_label_integration_tests;
+#[cfg(test)]
 mod flow_branch_label_tests;
 #[cfg(test)]
 mod flow_edge_marks_tests;

@@ -5,13 +5,13 @@ use ::shared::{FileRecord, FileSource};
 use ::tool_support::completeness::used_records;
 use ::tool_support::file_symbol_nodes;
 use ::tool_support::handlers::xiu::{
-    bytes_hash, catch_up, indexes_path, root_relative, stale_unless_left_out,
+    bytes_hash, catch_up, indexes_path, left_out_flat, root_relative, stale_unless_left_out,
     symbol_answer_of, SymbolsInAnswer, NOT_INDEXED,
 };
 use ::tool_support::handlers::{answer_json_in_one_state_marked, error_result};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 pub fn answer_symbols_in(
     project: &IndexedProject,
@@ -41,7 +41,16 @@ pub fn answer_symbols_in(
 fn symbols_in_read(project: &IndexedProject, file: &str) -> (Value, Vec<FileRecord>) {
     let root = project.root();
     let files = project.file_source();
-    let Some((path, rel, bytes)) = on_disk(files, root, file) else {
+    if let Some(rel) = lexical_relative(files, root, file).filter(|rel| left_out_flat(project, rel)) {
+        return (
+            json!({"file": rel, "hash": null, "not_indexed": NOT_INDEXED, "symbols": []}),
+            Vec::new(),
+        );
+    }
+    let Some((path, rel)) = located(files, root, file) else {
+        return (no_file(file, root), Vec::new());
+    };
+    let Some(bytes) = file_bytes(files, &path) else {
         return (no_file(file, root), Vec::new());
     };
     let record = project.graph().store().file_by_path(&rel).ok().flatten();
@@ -67,10 +76,40 @@ fn symbols_in_read(project: &IndexedProject, file: &str) -> (Value, Vec<FileReco
     (answer.to_json(), used)
 }
 
-pub(super) fn on_disk(files: &dyn FileSource, root: &Path, file: &str) -> Option<(PathBuf, String, Vec<u8>)> {
+fn lexical_relative(files: &dyn FileSource, root: &Path, file: &str) -> Option<String> {
+    let path = Path::new(file);
+    let relative = if path.is_absolute() {
+        path.strip_prefix(root)
+            .ok()
+            .or_else(|| path.strip_prefix(files.canonicalize(root).ok()?).ok())?
+    } else {
+        path
+    };
+    let mut normalized = PathBuf::new();
+    for part in relative.components() {
+        match part {
+            Component::Normal(name) => normalized.push(name),
+            Component::CurDir => {}
+            Component::ParentDir if normalized.pop() => {}
+            _ => return None,
+        }
+    }
+    root_relative(root, &root.join(normalized)).filter(|rel| !rel.is_empty())
+}
+
+fn located(files: &dyn FileSource, root: &Path, file: &str) -> Option<(PathBuf, String)> {
     let path = path_within_root_in(files, root, file)?;
     let rel = root_relative(&files.canonicalize(root).ok()?, &path)?;
-    let bytes = files.read_file(&path, u64::MAX).ok()?.bytes?;
+    Some((path, rel))
+}
+
+fn file_bytes(files: &dyn FileSource, path: &Path) -> Option<Vec<u8>> {
+    files.read_file(path, u64::MAX).ok()?.bytes
+}
+
+pub(super) fn on_disk(files: &dyn FileSource, root: &Path, file: &str) -> Option<(PathBuf, String, Vec<u8>)> {
+    let (path, rel) = located(files, root, file)?;
+    let bytes = file_bytes(files, &path)?;
     Some((path, rel, bytes))
 }
 

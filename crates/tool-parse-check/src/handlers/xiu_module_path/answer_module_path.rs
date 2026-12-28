@@ -1,7 +1,7 @@
 use super::{inside_root, module_path_json, unsupported};
 use ::graph::disk::path_within_root_in;
 use ::resolve::module_path;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base::store_context::{MemoBounds, StoreContext};
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::{EntryKind, FileRecord, Language};
@@ -92,7 +92,12 @@ fn read_module_path(
             value
         }
         None => {
-            let context = StoreContext::new(project.graph().store(), project.root());
+            let context = StoreContext::with_source(
+                project.graph().store(),
+                project.root(),
+                MemoBounds::default(),
+                project.file_source_arc(),
+            );
             module_path_json(rel, hash, language, module_path(&context, rel, language).as_ref())
         }
     };

@@ -44,7 +44,7 @@ fn git(root: &Path, args: &[&str]) {
     );
 }
 
-fn init_git(root: &Path) {
+pub(crate) fn init_git(root: &Path) {
     git(root, &["init", "-q"]);
     for (path, content) in [
         ("inside/a.rs", "pub fn alpha() {}\n"),
@@ -91,7 +91,7 @@ fn layered_sparse() -> (TestProject, TempDir) {
     layered_sparse_over(project(false))
 }
 
-fn layered_sparse_over(base: TestProject) -> (TestProject, TempDir) {
+pub(crate) fn layered_sparse_over(base: TestProject) -> (TestProject, TempDir) {
     let top = TempDir::new("layered-sparse");
     init_git(&top.path);
     git(&top.path, &["sparse-checkout", "set", "inside"]);

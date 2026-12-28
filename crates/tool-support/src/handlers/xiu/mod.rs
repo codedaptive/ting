@@ -12,6 +12,7 @@ mod held_by_sparse;
 pub mod id_file;
 pub mod indexes_path;
 pub mod is_stale;
+mod left_out_flat;
 pub mod lookup_target;
 pub mod marked_stale;
 pub mod moved_files;
@@ -43,6 +44,7 @@ pub use held_by_sparse::held_by_sparse;
 pub use id_file::id_file;
 pub use indexes_path::{indexes_path, NOT_INDEXED};
 pub use is_stale::is_stale;
+pub use left_out_flat::left_out_flat;
 pub use lookup_target::lookup_target;
 pub use marked_stale::marked_stale;
 pub use moved_files::moved_files;
@@ -75,6 +77,8 @@ mod id_file_tests;
 mod indexes_path_tests;
 #[cfg(test)]
 mod is_stale_tests;
+#[cfg(test)]
+mod left_out_flat_tests;
 #[cfg(test)]
 mod bytes_hash_tests;
 #[cfg(test)]

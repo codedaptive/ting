@@ -40,9 +40,28 @@ fn answer_module_path_does_not_sync_left_out_files() {
     assert!(!fixture.root().join("outside/b.rs").exists());
     let mut source = FileSourceFixture::contract();
     source.files.push(("outside/b.rs".into(), b"fn a() {}\n".to_vec()));
+    source.files.push(("inside/a.rs".into(), b"fn a() {}\n".to_vec()));
     let files = MemoryFileSource::from_fixture(fixture.root(), &source, None, false);
     let project = fixture.open().with_file_source(Arc::new(files));
-    for (path, expected_syncs) in [("outside/b.rs", 0)] {
+    for (path, expected_syncs) in [("outside/b.rs", 0), ("inside/a.rs", 1)] {
+        let sync = CountingSync(AtomicUsize::new(0));
+        let args = json!({"file": path, "language": "rust"});
+        answer_module_path(&project, args.as_object().unwrap(), Some(&sync));
+        assert_eq!(sync.0.load(Ordering::SeqCst), expected_syncs, "{path}");
+    }
+}
+
+#[test]
+fn answer_module_path_does_not_sync_unrecorded_left_out_files() {
+    let fixture = TestProject::with_rows("module-path-sparse-unrecorded", &[], &[], &[], false);
+    fixture.sparse_checkout(&[("inside/a.rs", "fn a() {}\n")], "inside");
+    std::fs::create_dir_all(fixture.root().join("outside")).unwrap();
+    std::fs::write(fixture.root().join("outside/c.rs"), "fn c() {}\n").unwrap();
+    let mut source = FileSourceFixture::contract();
+    source.files.push(("outside/c.rs".into(), b"fn c() {}\n".to_vec()));
+    let files = MemoryFileSource::from_fixture(fixture.root(), &source, None, false);
+    let project = fixture.open().with_file_source(Arc::new(files));
+    for (path, expected_syncs) in [("outside/c.rs", 0)] {
         let sync = CountingSync(AtomicUsize::new(0));
         let args = json!({"file": path, "language": "rust"});
         answer_module_path(&project, args.as_object().unwrap(), Some(&sync));

@@ -26,7 +26,7 @@ fn files_json_uses_memory_for_hash_and_staleness() {
 }
 
 #[test]
-fn files_json_reads_left_out_source_without_marking_it_stale() {
+fn files_json_leaves_a_left_out_path_out_of_a_flat_sparse_folder() {
     let mut record = file_record("outside/b.rs", Language::Rust, 1);
     record.content_hash = hash_content("fn old() {}\n");
     let fixture = TestProject::with_rows("files-json-sparse", &[], &[], &[record], false);
@@ -49,7 +49,7 @@ fn files_json_reads_left_out_source_without_marking_it_stale() {
     source.files.push(("outside/b.rs".into(), b"fn a() {}\n".to_vec()));
     let files = MemoryFileSource::from_fixture(fixture.root(), &source, None, false);
     let project = fixture.open().with_file_source(Arc::new(files));
-    for (path, hash, stale) in [("outside/b.rs", "509a0a5b5ce4e59f5039e30a39324342d7a161296bb8eba761983faaeebf6efd", false)] {
+    for (path, hash, stale) in [("outside/b.rs", serde_json::Value::Null, false)] {
         assert_eq!(files_json(&project, &[path]), json!([{"file": path, "hash": hash, "stale": stale}]));
     }
 }

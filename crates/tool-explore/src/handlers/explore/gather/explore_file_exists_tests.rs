@@ -1,11 +1,10 @@
 // codechi:test rit
 use super::*;
+use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
+use std::sync::Arc;
 use ::tool_support::project::test_project::TestProject;
 #[test]
 fn explore_file_exists_uses_the_project_file_source() {
-    use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
-    use std::sync::Arc;
-
     let fixture = TestProject::with_rows("explore-exists-memory", &[], &[], &[], false);
     let files = FileSourceFixture {
         files: vec![("src/memory.ts".into(), b"memory".to_vec())],

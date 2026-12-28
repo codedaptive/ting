@@ -6,6 +6,8 @@ mod explore_file_exists;
 use explore_file_exists::explore_file_exists;
 #[cfg(test)]
 mod explore_file_exists_tests;
+#[cfg(test)]
+mod explore_file_exists_integration_tests;
 mod explore_gather;
 pub(crate) use explore_gather::ExploreGather;
 mod explore_query_tokens;

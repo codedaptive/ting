@@ -21,7 +21,7 @@ fn zit_on_disk_keys_a_file_under_a_symlinked_root() {
 }
 
 #[test]
-fn answer_symbols_in_reads_left_out_source_without_marking_it_stale() {
+fn answer_symbols_in_leaves_the_path_out_in_a_flat_sparse_folder() {
     use super::super::answer_symbols_in;
     use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
     use ::shared::Language;
@@ -32,25 +32,17 @@ fn answer_symbols_in_reads_left_out_source_without_marking_it_stale() {
     let mut record = file_record("outside/b.rs", Language::Rust, 1);
     record.content_hash = ::source_files::hash_content("fn old() {}\n");
     let fixture = TestProject::with_rows("symbols-sparse-source", &[], &[], &[record], false);
-    for (path, content) in [("inside/a.rs", "fn a() {}\n"), ("outside/b.rs", "fn old() {}\n")] {
-        let file = fixture.root().join(path);
-        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-        std::fs::write(file, content).unwrap();
-    }
-    for args in [
-        &["init", "-q"][..],
-        &["add", "inside/a.rs", "outside/b.rs"],
-        &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"],
-        &["sparse-checkout", "set", "inside"],
-    ] {
-        let output = std::process::Command::new("git").current_dir(fixture.root()).env("GIT_CONFIG_NOSYSTEM", "1").env("GIT_CONFIG_GLOBAL", "/dev/null").args(args).output().unwrap();
-        assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
-    }
+    fixture.sparse_checkout(
+        &[("inside/a.rs", "fn a() {}\n"), ("outside/b.rs", "fn old() {}\n")],
+        "inside",
+    );
     assert!(!fixture.root().join("outside/b.rs").exists());
     let mut source = FileSourceFixture::contract();
     source.files.push(("outside/b.rs".into(), b"fn a() {}\n".to_vec()));
     let files = MemoryFileSource::from_fixture(fixture.root(), &source, None, false);
-    let project = fixture.open().with_file_source(Arc::new(files));
+    let memory = fixture.open().with_file_source(Arc::new(files));
+    let disk = fixture.open();
+    let absolute = std::fs::canonicalize(fixture.root()).unwrap().join("outside/b.rs");
     struct CountingSync(std::sync::atomic::AtomicUsize);
     impl ::server_core::protocol::FreshSync for CountingSync {
         fn sync_now(&self, _: &std::path::Path) -> Result<usize, ::server_core::protocol::FreshSyncError> {
@@ -58,12 +50,20 @@ fn answer_symbols_in_reads_left_out_source_without_marking_it_stale() {
             Ok(0)
         }
     }
-    for (path, expected_stale, expected_syncs) in [("outside/b.rs", None::<&Value>, 0)] {
+    for (case, project, file) in [
+        ("memory copy", &memory, "outside/b.rs"),
+        ("absent, no memory copy", &disk, "outside/b.rs"),
+        ("absent, canonical absolute path", &disk, absolute.to_str().unwrap()),
+    ] {
         let sync = CountingSync(std::sync::atomic::AtomicUsize::new(0));
-        let args = json!({"file": path});
-        let response = answer_symbols_in(&project, args.as_object().unwrap(), Some(&sync));
-        let answer: Value = serde_json::from_str(&response.content[0].text).unwrap();
-        assert_eq!(sync.0.load(std::sync::atomic::Ordering::SeqCst), expected_syncs, "{path}");
-        assert_eq!(answer.get("stale"), expected_stale, "{path}: {answer}");
+        let args = json!({"file": file});
+        let response = answer_symbols_in(project, args.as_object().unwrap(), Some(&sync));
+        let answer: Value = serde_json::from_str(&response.content[0].text).expect(case);
+        assert_eq!(sync.0.load(std::sync::atomic::Ordering::SeqCst), 0, "{case}");
+        assert_eq!(answer["file"], "outside/b.rs", "{case}: {answer}");
+        assert_eq!(answer.get("hash"), Some(&Value::Null), "{case}: {answer}");
+        assert_eq!(answer.get("stale"), None, "{case}: {answer}");
+        assert_eq!(answer["not_indexed"], ::tool_support::handlers::xiu::NOT_INDEXED, "{case}: {answer}");
+        assert_eq!(answer["symbols"], json!([]), "{case}: {answer}");
     }
 }

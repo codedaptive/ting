@@ -21,7 +21,7 @@ fn zit_on_disk_keys_a_file_under_a_symlinked_root() {
 }
 
 #[test]
-fn answer_imports_reads_left_out_source_without_marking_it_stale() {
+fn answer_imports_leaves_the_path_out_in_a_flat_sparse_folder() {
     use super::super::answer_imports;
     use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
     use ::shared::Language;
@@ -58,18 +58,16 @@ fn answer_imports_reads_left_out_source_without_marking_it_stale() {
             Ok(0)
         }
     }
-    for (path, expected, expected_syncs) in [("outside/b.rs", false, 0)] {
+    for (case, project) in [("present", project), ("absent", fixture.open())] {
         let sync = CountingSync(std::sync::atomic::AtomicUsize::new(0));
-        let args = json!({"file": path});
+        let args = json!({"file": "outside/b.rs"});
         let response = answer_imports(&project, args.as_object().unwrap(), Some(&sync));
         let answer: Value = serde_json::from_str(&response.content[0].text).unwrap();
-        assert_eq!(sync.0.load(std::sync::atomic::Ordering::SeqCst), expected_syncs, "{path}");
-        assert_eq!(answer["stale"], expected, "{path}: {answer}");
+        assert_eq!(sync.0.load(std::sync::atomic::Ordering::SeqCst), 0, "{case}");
+        assert_eq!(answer["file"], "outside/b.rs", "{case}");
+        assert_eq!(answer.get("hash"), Some(&Value::Null), "{case}");
+        assert_eq!(answer["stale"], false, "{case}");
+        assert_eq!(answer["not_indexed"], ::tool_support::handlers::xiu::NOT_INDEXED, "{case}");
+        assert_eq!(answer["imports"], json!([]), "{case}");
     }
-    let absent = fixture.open();
-    let sync = CountingSync(std::sync::atomic::AtomicUsize::new(0));
-    let response = answer_imports(&absent, json!({"file": "outside/b.rs"}).as_object().unwrap(), Some(&sync));
-    let answer: Value = serde_json::from_str(&response.content[0].text).unwrap();
-    assert_eq!(sync.0.load(std::sync::atomic::Ordering::SeqCst), 0, "absent left-out path");
-    assert_eq!(answer["stale"], false, "absent left-out path: {answer}");
 }

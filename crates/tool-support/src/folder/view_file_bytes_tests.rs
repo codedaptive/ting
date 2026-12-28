@@ -55,7 +55,7 @@ impl Vcs for SparseHead {
 }
 
 #[test]
-fn flat_sparse_folder_reads_held_files_from_memory_left_out_from_head_and_sparse_errors_as_none() {
+fn sparse_folders_read_held_files_from_memory_and_only_layered_folders_read_left_out_files_from_head() {
     let dir = TempDir::new("view-file-bytes");
     let root = dir.join("sub");
     std::fs::create_dir_all(&root).unwrap();
@@ -68,14 +68,20 @@ fn flat_sparse_folder_reads_held_files_from_memory_left_out_from_head_and_sparse
     ]);
     let files = MemoryFileSource::from_fixture(&root, &fixture, None, false);
     let vcs = SparseHead(dir.path.clone(), None);
-    for (path, expected) in [
-        ("held/a.rs", Some("memory")),
-        ("left/a.rs", Some("head")),
-        ("left/gone.rs", None),
-        ("faulty/a.rs", None),
-        ("../escape.rs", None),
+    for (path, flat, expected) in [
+        ("held/a.rs", true, Some("memory")),
+        ("left/a.rs", true, None),
+        ("left/gone.rs", true, None),
+        ("faulty/a.rs", true, None),
+        ("../escape.rs", true, None),
+        ("left/a.rs", false, Some("head")),
+        ("held/a.rs", false, Some("memory")),
     ] {
-        assert_eq!(view_file_bytes_with(&vcs, &root, &files, path).as_deref(), expected.map(str::as_bytes), "{path}");
+        assert_eq!(
+            view_file_bytes_with(&vcs, &root, &files, flat, path).as_deref(),
+            expected.map(str::as_bytes),
+            "{path}: flat={flat}"
+        );
     }
 }
 
@@ -92,6 +98,6 @@ fn working_copy_root_errors_only_fall_back_for_non_repositories() {
     ] {
         let case = format!("{error:?}");
         let vcs = SparseHead(dir.path.clone(), Some(error));
-        assert_eq!(view_file_bytes_with(&vcs, &dir.path, &files, "held/a.rs").as_deref(), expected.map(str::as_bytes), "{case}");
+        assert_eq!(view_file_bytes_with(&vcs, &dir.path, &files, true, "held/a.rs").as_deref(), expected.map(str::as_bytes), "{case}");
     }
 }
