@@ -1,7 +1,14 @@
 // codechi:test zut
-//! `TempDir` exists while held and is gone after.
 
 use super::TempDir;
+
+#[test]
+fn path_is_the_canonical_root() {
+    let dir = TempDir::new("canonical-root");
+    assert_eq!(dir.path, crate::git::canonical_path(&dir.path));
+    #[cfg(windows)]
+    assert!(!dir.path.to_string_lossy().starts_with(r"\\?\"));
+}
 
 #[test]
 fn the_folder_exists_while_held_and_is_removed_on_drop() {
