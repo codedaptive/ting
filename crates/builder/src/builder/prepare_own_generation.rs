@@ -15,7 +15,9 @@ use ::index::IndexOptions;
 use ::repo_state::Vcs;
 use ::store::identity::OwnGenerationInputs;
 use ::store::location::own_generation_file_path;
-use ::store::registry::{GenerationRecord, GraphRecord, JobTarget, RegistryState, RegistryStore, StoreState};
+use ::store::registry::{
+    GenerationRecord, GraphRecord, JobTarget, RegistryState, RegistryStore, RetireOutcome, StoreState,
+};
 use ::store::StoreError;
 use ::watch_sync::{classify_store_error, WatchSyncError};
 
@@ -104,7 +106,10 @@ fn stopped_generation(
 
 fn discard_generation(shared: &ServiceShared, target: &OwnGenerationTarget, generation: u64) {
     let store = RegistryStore::Generation { key: target.key.clone(), generation };
-    if let Err(error) = shared.registry.discard_store(&store) {
-        shared.log(&format!("could not discard own generation {generation} of {}: {error}", target.key.folder));
+    let folder = &target.key.folder;
+    match shared.registry.discard_store(&store) {
+        Ok(RetireOutcome::Retired) => {}
+        Ok(kept) => shared.log(&format!("kept own generation {generation} of {folder}: {kept:?}")),
+        Err(error) => shared.log(&format!("could not discard own generation {generation} of {folder}: {error}")),
     }
 }

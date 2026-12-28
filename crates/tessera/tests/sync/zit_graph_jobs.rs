@@ -7,7 +7,7 @@ use std::sync::{mpsc, Arc, Mutex};
 use ::builder::{BuilderRequest, BuilderService};
 use ::repo_state::GitVcs;
 use ::store::location::{database_path, graph_file_path};
-use ::store::registry::{GraphRecord, JobTarget, Registry, RegistryState, StoreState};
+use ::store::registry::{GraphRecord, JobTarget, Registry, RegistryState, RegistryStore, RetireOutcome, StoreState};
 use ::store::{FileReads, LayeredStore, NodeReads, OverlayBase, Store};
 use serde_json::{json, Value};
 
@@ -284,6 +284,27 @@ fn zit_running_graph_job_holds_its_graph_until_its_own_job_discards_it() {
     assert!(wait_for(|| Registry::open(&f.state).and_then(|registry| registry.read())
         .is_ok_and(|registry| registry.jobs.iter().all(|job| job.job_id != job_id))));
     assert!(read(&f.state).graphs.iter().all(|graph| graph.graph_id != graph_id));
+}
+
+#[test]
+fn zit_graph_job_holds_its_copy_source_until_the_job_ends() {
+    let f = Fixture::new("graph-job-copy-source-hold");
+    let mut driver = Driver::start(&f, 0);
+    driver.ensure(&f, 0);
+    wait_layer(&driver, &f, &f.requests[0]);
+    let old = wait_graph(&f.state, &f.zone_commit);
+    let state = f.state.clone();
+    let (send, outcome) = mpsc::channel();
+    let first = std::sync::atomic::AtomicBool::new(true);
+    driver.service.on_graph_before_seal(Arc::new(move |_: i64, _: i64, _: &str| {
+        if first.swap(false, Ordering::SeqCst) {
+            let result = Registry::open(&state).unwrap()
+                .retire_store(&RegistryStore::Graph(old.graph_id), i64::MAX, 0).unwrap();
+            send.send(result).unwrap();
+        }
+    }));
+    f.move_zone();
+    assert_eq!(outcome.recv_timeout(EVENT_HANG_GUARD).unwrap(), RetireOutcome::NeededByJob);
 }
 
 #[test]

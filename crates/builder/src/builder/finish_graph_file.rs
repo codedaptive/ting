@@ -20,6 +20,7 @@ use ::watcher::project_index::project_scan_config;
 pub(super) fn finish_graph_file(
     shared: &ServiceShared,
     id: &str,
+    job_id: i64,
     vcs: &dyn Vcs,
     target: &GraphTarget,
     root_from_nothing: bool,
@@ -50,8 +51,9 @@ pub(super) fn finish_graph_file(
         time_left: left.as_ref().map(|f| f as &dyn Fn() -> Duration),
         ..IndexOptions::default()
     };
-    let store =
-        build_graph_file(shared, id, vcs, target, root_from_nothing, registry, preparing, tree, &files, &options, cancel)?;
+    let store = build_graph_file(
+        shared, id, job_id, vcs, target, root_from_nothing, registry, preparing, tree, &files, &options, cancel,
+    )?;
     if let Some(error) = stopped() {
         return Err(error);
     }
