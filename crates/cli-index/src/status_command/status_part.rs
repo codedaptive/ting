@@ -6,6 +6,7 @@ pub(crate) enum StatusPart {
     Changes,
     Store,
     Worktree,
+    Lineage,
     LayerBuild,
     IndexSync,
 }
@@ -23,6 +24,7 @@ impl StatusPart {
             Self::Changes => "changes on disk",
             Self::Store => "index file",
             Self::Worktree => "worktree check",
+            Self::Lineage => "lineage",
             Self::LayerBuild => "layer build",
             Self::IndexSync => "index sync",
         }
@@ -30,7 +32,7 @@ impl StatusPart {
 
     pub(crate) fn json_keys(self) -> &'static [&'static str] {
         match self {
-            Self::Index => &["index"],
+            Self::Index => &["builtWithVersion", "builtWithExtractionVersion", "state"],
             Self::Counts => &[
                 "fileCount", "nodeCount", "edgeCount", "nodesByKind", "languages", "filesByLanguage",
                 "parsedFilesByLanguage", "unparsedLanguages", "pendingRefs",
@@ -43,6 +45,7 @@ impl StatusPart {
                 "lastIndexed", "dbSizeBytes", "walSizeBytes", "backend", "journalMode", "rebuildInProgress",
             ],
             Self::Worktree => &["worktreeMismatch"],
+            Self::Lineage => &["lineage"],
             Self::LayerBuild => &["layerBuild"],
             Self::IndexSync => &["indexSync"],
         }

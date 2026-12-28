@@ -7,6 +7,7 @@ pub struct OpenProjects {
     pub(super) opener: ProjectOpener,
     pub(super) opener_in: Option<ProjectOpenerIn>,
     pub(super) stamp: Option<ProjectStamp>,
+    pub(super) status_registry: Option<super::StatusRegistryState>,
     pub(super) status_opener: Option<StatusOpener>,
     pub(super) status_read_bound: Duration,
     pub(super) index_reader: Option<IndexReaderOpener>,

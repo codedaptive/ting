@@ -6,6 +6,7 @@ pub(super) fn index_facts_json(
     root: &Path,
     index_path: &Path,
     facts: Option<&::index::IndexBuildFacts>,
+    store_format: Option<i32>,
 ) {
     report["initialized"] = json!(true);
     report["version"] = json!(env!("CARGO_PKG_VERSION"));
@@ -15,7 +16,7 @@ pub(super) fn index_facts_json(
         "builtWithVersion": facts.and_then(|f| f.built_with_version.as_deref()),
         "builtWithExtractionVersion": facts.and_then(|f| f.built_with_extraction_version),
         "currentExtractionVersion": ::extract_base::EXTRACTION_VERSION,
-        "storeFormat": null,
+        "storeFormat": store_format,
         "currentStoreFormat": ::store::schema::STORE_SCHEMA_VERSION,
         "state": facts.and_then(|f| f.state).map(::index::index_state_value),
     });

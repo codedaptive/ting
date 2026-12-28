@@ -174,7 +174,7 @@ fn idle_status_closes_only_after_its_reader_leaves_without_releasing_a_root() {
     let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::ZERO))
         .with_status_opener(counting_status_opener(counts.clone()))
         .with_release_hook_in(Arc::new(|_, _| panic!()));
-    let reader = table.open_status_in(std::path::Path::new("/status"), None).unwrap();
+    let reader = table.open_status_in(std::path::Path::new("/status"), None, None).unwrap();
     assert!(table.close_idle(Instant::now()).is_empty());
     drop(reader);
     assert_eq!(counts.get(), (1, 0));
@@ -195,7 +195,7 @@ fn idle_status_without_a_tool_row_respects_the_root_pin() {
         assert!(root.ends_with("status"));
         check.load(Ordering::SeqCst)
     })));
-    drop(table.open_status_in(std::path::Path::new("/status"), None).unwrap());
+    drop(table.open_status_in(std::path::Path::new("/status"), None, None).unwrap());
     table.close_idle(Instant::now());
     assert_eq!(counts.get(), (1, 0));
     pinned.store(false, Ordering::SeqCst);

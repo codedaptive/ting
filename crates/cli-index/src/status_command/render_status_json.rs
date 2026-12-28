@@ -44,6 +44,8 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
             "builtWithVersion": facts.built_with_version,
             "builtWithExtractionVersion": facts.built_with_extraction_version,
             "currentExtractionVersion": facts.current_extraction_version,
+            "storeFormat": facts.store_format,
+            "currentStoreFormat": ::store::schema::STORE_SCHEMA_VERSION,
             "reindexRecommended": facts.reindex_recommended,
             "frameworksChangedSinceIndex": frameworks,
             "state": stack_index_state(facts.index_state, &facts.layer_states).map(::index::index_state_value),
@@ -55,19 +57,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     if let Some(completeness) = state_completeness_waiting(&facts.layer_states, waiting_count(facts)) {
         value["completeness"] = completeness_json(&completeness);
     }
-    if !facts.not_read_in_time.is_empty() {
-        let keys: Vec<_> = facts.not_read_in_time.iter().flat_map(|part| part.json_keys()).copied().collect();
-        for object in [None, Some("index")] {
-            let target = match object {
-                None => &mut value,
-                Some(key) => &mut value[key],
-            };
-            if let Some(fields) = target.as_object_mut() {
-                fields.retain(|key, _| !keys.contains(&key.as_str()));
-            }
-        }
-        value["notReadInTime"] = json!(keys);
-    }
+    facts.add_read_parts(&mut value);
     value["indexState"] = index_state_json(&facts.layer_states);
     value.to_string()
 }

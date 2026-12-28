@@ -11,7 +11,7 @@ fn validation_status_json_reports_the_real_index_facts() {
     let index = value["index"].as_object().unwrap();
     assert_eq!(index.keys().map(String::as_str).collect::<Vec<_>>(), vec![
         "builtWithVersion", "builtWithExtractionVersion", "currentExtractionVersion",
-        "reindexRecommended", "frameworksChangedSinceIndex", "state", "pendingRefs",
+        "storeFormat", "currentStoreFormat", "reindexRecommended", "frameworksChangedSinceIndex", "state", "pendingRefs",
         "filesNeedingReindex", "filesWithParseErrors",
     ]);
     assert_eq!(value["version"], env!("CARGO_PKG_VERSION"));

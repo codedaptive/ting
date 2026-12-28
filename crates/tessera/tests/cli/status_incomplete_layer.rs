@@ -64,6 +64,7 @@ fn zit_status_over_an_incomplete_base_never_says_complete() {
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)), env: Default::default(), stdin: None,
         };
         let answer = StatusCliCommand::default().answer(&CliCommandCall {
+            status_registry: None,
             request: &request, index_root: root.clone(), projects: projects.clone(), layer_state: None,
             queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
             deadline: Deadline::after(Arc::new(RealClock), Duration::from_secs(2)), not_read_in_time: vec![],
@@ -71,6 +72,10 @@ fn zit_status_over_an_incomplete_base_never_says_complete() {
         assert_eq!(answer.exit_code, 0, "json={json}: {answer:?}");
         if json {
             let value: serde_json::Value = serde_json::from_str(&answer.stdout).unwrap();
+            assert_eq!(value.get("lineage"), Some(&serde_json::Value::Null), "{value}");
+            if let Some(unread) = value.get("notReadInTime").and_then(|v| v.as_array()) {
+                assert!(!unread.iter().any(|v| v == "lineage"), "{value}");
+            }
             assert_eq!(value["index"]["state"], serde_json::Value::Null, "{value}");
             assert!(value["completeness"]["reasons"].as_array().unwrap().iter()
                 .any(|reason| reason["kind"] == "incomplete-index"), "{value}");
@@ -79,6 +84,7 @@ fn zit_status_over_an_incomplete_base_never_says_complete() {
                     && reason["detail"].as_str().unwrap().contains(&format!(" in {}", base_folder.display()))
             }), "{value}");
         } else {
+            assert!(answer.stdout.lines().any(|line| line == "**Lineage:** not read (no registry, another format, or busy)"), "{answer:?}");
             assert!(answer.stdout.lines().any(|line| {
                 line.contains("May be missing edges:") && line.contains(&format!(" in {}", base_folder.display()))
             }), "{answer:?}");

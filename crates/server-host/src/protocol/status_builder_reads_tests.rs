@@ -1,7 +1,7 @@
 // codechi:test zit
 use super::status_builder_reads::status_builder_reads as read_builder;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
-use server_core::deadline::Deadline;
+use server_core::deadline::{Deadline, SystemClock};
 use server_core::protocol::{LayerState, QueuePlace};
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
@@ -61,7 +61,7 @@ fn status_builder_reads() {
 #[test]
 fn status_builder_reads_share_call_deadline() {
     let builder = Arc::new(Builder::default());
-    let deadline = Deadline::after(Arc::new(super::system_clock::SystemClock), Duration::from_secs(5));
+    let deadline = Deadline::after(Arc::new(SystemClock), Duration::from_secs(5));
     read_builder(Some(builder.clone()), Path::new("/repo"), None, &deadline);
     assert_eq!(builder.layer_ask.get(), None);
     assert_eq!(builder.queue_ask.get(), None);

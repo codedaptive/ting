@@ -14,4 +14,4 @@ mod status_command;
 pub use index_commands::index_maintenance_command;
 pub use small_commands::{unlock_command, version_command};
 pub use stats_command::{stats_command, StatsCliCommand};
-pub use status_command::{status_command, StatusCliCommand};
+pub use status_command::{status_command, status_lineage_of, StatusCliCommand};

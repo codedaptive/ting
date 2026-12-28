@@ -17,9 +17,10 @@ fn open_status_with_keeps_only_a_free_uncancelled_open() {
     let handle = open_handle(held).unwrap();
     let value = projects.open_status_with(held, None, || (1, Some(handle.clone())));
     assert_eq!(value, 1, "free");
-    let opened = projects.open_status_in(held, None).unwrap().unwrap();
-    assert!(Arc::ptr_eq(&handle, &opened));
-    assert_eq!(opens.get(), (0, 0));
+    assert_eq!(Arc::strong_count(&handle), 2);
+    let opened = projects.open_status_in(held, None, None).unwrap().unwrap();
+    assert!(!Arc::ptr_eq(&handle, &opened));
+    assert_eq!(opens.get(), (1, 0));
 
     let value = projects.open_status_with(held, None, || (2, Some(open_handle(held).unwrap())));
     assert_eq!(value, 2, "already held");
@@ -41,6 +42,6 @@ fn open_status_with_keeps_only_a_free_uncancelled_open() {
     });
     assert_eq!(value, 3, "released during the open");
     assert_eq!(handles.get(), (3, 2), "the cancelled handle closed");
-    let _fresh = projects.open_status_in(root, None).unwrap().unwrap();
-    assert_eq!(opens.get(), (1, 0), "status opens anew");
+    let _fresh = projects.open_status_in(root, None, None).unwrap().unwrap();
+    assert_eq!(opens.get(), (2, 0), "status opens anew");
 }

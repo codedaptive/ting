@@ -28,6 +28,7 @@ fn stats_reads_both_logs_without_an_index() {
         assert!(StatsCliCommand.picks_its_own_index());
         assert_eq!(StatsCliCommand.own_index_root(&request, &projects), None);
         StatsCliCommand.answer(&CliCommandCall {
+            status_registry: None,
             deadline: server_core::deadline::Deadline::unbounded(),
             not_read_in_time: Vec::new(),
             request: &request,

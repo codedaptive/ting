@@ -27,7 +27,7 @@ pub(super) fn facts() -> StatusFacts {
         files_by_language: vec![("rust".into(), 2)],
         changes: PendingChangeCounts::default(), search_sidecar_present: true,
         rebuild_in_progress: false, mismatch: None, current_extraction_version: 28,
-        version: "1.6.2".into(),
+        version: "1.6.2".into(), store_format: Some(15),
         layer_states: vec![layer("/repo/.ccting/ccting.db", Some("abc"), 4)],
         ..Default::default()
     }
@@ -38,6 +38,40 @@ fn render(f: &StatusFacts) -> String {
     let g = Glyphs { colors: PLAIN_COLORS, ..UNICODE_GLYPHS };
     render_status_text(f, false, &g, &mut out).unwrap();
     String::from_utf8(out).unwrap()
+}
+
+#[test]
+fn zut_status_lineage_text() {
+    use super::status_lineage_of_tests::moving_pin;
+    use ::server_core::projects::StatusLineageRead;
+
+    for (lineage, late, expected, unread) in [
+        (Some(moving_pin()), vec![], Some("Graph main: newest 8 at aaaaaaa published; in progress 9 at bbbbbbb publishing; pinned 6 at ccccccc"), None),
+        (Some(StatusLineageRead::NotRead), vec![], Some("**Lineage:** not read (no registry, another format, or busy)"), None),
+        (Some(StatusLineageRead::Read(vec![])), vec![], None, None),
+        (None, vec![StatusPart::Lineage], None, Some("lineage")),
+    ] {
+        let mut f = facts();
+        f.lineage = lineage;
+        f.not_read_in_time = late;
+        let text = render(&f);
+        let section = text.lines().find(|line| line.starts_with("Graph ") || line.starts_with("**Lineage:**"));
+        assert_eq!(section, expected, "{text}");
+        let missing = text.lines().find_map(|line| line.split_once("Not read in time: ").map(|(_, names)| names));
+        assert_eq!(missing, unread, "{text}");
+    }
+}
+
+#[test]
+fn zut_status_text_prints_the_store_format_above_the_index_line() {
+    for (recorded, expected) in [
+        (Some(15), "Format:  15"),
+        (Some(12), "Format:  12 (this binary 15)"),
+        (None, "Format:  unknown"),
+    ] {
+        let text = render(&StatusFacts { store_format: recorded, ..facts() });
+        assert!(text.ends_with(&format!("\n\n{expected}\nIndex: abc write 4\n")), "{recorded:?}: {text}");
+    }
 }
 
 #[test]
@@ -92,7 +126,7 @@ fn rit_golden_statistics_have_literal_fork_lines() {
         "Files by Language:\n  swift           1,934\n  rust            869\n",
         "  python          27\n  yaml            12\n  javascript      6\n  c               2\n",
         "  cpp             1\n  ruby            1\n  xml             1\n\n✓ Index is up to date\n\n",
-        "Index: abc write 4\n"
+        "Format:  15\nIndex: abc write 4\n"
     ));
 }
 
@@ -147,7 +181,7 @@ fn rit_rebuild_suppresses_wal_and_pending_reference_warnings_and_stops_after_lan
     assert!(out.contains("  WAL Size:  3.00 MB\n"));
     assert!(!out.contains("write-ahead log is larger"));
     assert!(!out.contains("references from an interrupted run"));
-    assert!(out.ends_with("Files by Language:\n  rust            2\n\nIndex: abc write 4\n"), "{out}");
+    assert!(out.ends_with("Files by Language:\n  rust            2\n\nFormat:  15\nIndex: abc write 4\n"), "{out}");
     assert!(!out.contains("Pending Changes:"));
     assert!(!out.contains("Index is up to date"));
 }
@@ -166,7 +200,7 @@ fn pending_references_at_rest_are_reported() {
 fn pending_changes_show_nonzero_unformatted_counts_and_sync_advice() {
     let mut f = facts(); f.changes = PendingChangeCounts { added: 1234, modified: 0, removed: 2 };
     let out = render(&f);
-    assert!(out.ends_with(&format!("Pending Changes:\n  Added:     1234 files\n  Removed:   2 files\nℹ Run \"{PROGRAM_NAME} sync\" to update the index\n\nIndex: abc write 4\n")), "{out}");
+    assert!(out.ends_with(&format!("Pending Changes:\n  Added:     1234 files\n  Removed:   2 files\nℹ Run \"{PROGRAM_NAME} sync\" to update the index\n\nFormat:  15\nIndex: abc write 4\n")), "{out}");
     assert!(!out.contains("Modified:"));
     assert!(!out.contains("Index is up to date"));
 }
@@ -174,14 +208,14 @@ fn pending_changes_show_nonzero_unformatted_counts_and_sync_advice() {
 #[test]
 fn zero_changes_show_up_to_date_and_the_index_lines_end_the_report() {
     for (name, states, end) in [
-        ("one layer", vec![layer("/repo/.ccting/ccting.db", Some("abc"), 4)], "\n\nIndex: abc write 4\n"),
+        ("one layer", vec![layer("/repo/.ccting/ccting.db", Some("abc"), 4)], "\n\nFormat:  15\nIndex: abc write 4\n"),
         (
             "two layers, top first",
             vec![layer("/wt/.ccting/ccting.db", Some("def"), 2), layer("/repo/.ccting/ccting.db", Some("abc"), 7)],
-            "\n\nIndex: def write 2\nIndex: abc write 7\n",
+            "\n\nFormat:  15\nIndex: def write 2\nIndex: abc write 7\n",
         ),
-        ("empty revision", vec![layer("/repo/.ccting/ccting.db", Some(""), 0)], "\n\nIndex: no revision write 0\n"),
-        ("no revision", vec![layer("/repo/.ccting/ccting.db", None, 3)], "\n\nIndex: no revision write 3\n"),
+        ("empty revision", vec![layer("/repo/.ccting/ccting.db", Some(""), 0)], "\n\nFormat:  15\nIndex: no revision write 0\n"),
+        ("no revision", vec![layer("/repo/.ccting/ccting.db", None, 3)], "\n\nFormat:  15\nIndex: no revision write 3\n"),
     ] {
         let mut f = facts();
         f.layer_states = states;
@@ -224,14 +258,14 @@ fn unfinished_layers_print_the_completeness_line_in_place_of_up_to_date() {
     let incomplete_line = "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it\n";
     let pending = format!("Pending Changes:\n  Added:     3 files\nℹ Run \"{PROGRAM_NAME} sync\" to update the index\n");
     for (name, completion, waiting, pending_refs, added, rebuild, end) in [
-        ("incomplete, no changes", IndexCompletion::Incomplete, 0, 0, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
-        ("unrecorded, no changes", IndexCompletion::Unrecorded, 0, 0, 0, false, format!("{incomplete_line}\nIndex: abc write 4\n")),
-        ("incomplete, two waiting", IndexCompletion::Incomplete, 2, 0, 0, false, "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it: 2 references wait for resolution\n\nIndex: abc write 4\n".to_string()),
+        ("incomplete, no changes", IndexCompletion::Incomplete, 0, 0, 0, false, format!("{incomplete_line}\nFormat:  15\nIndex: abc write 4\n")),
+        ("unrecorded, no changes", IndexCompletion::Unrecorded, 0, 0, 0, false, format!("{incomplete_line}\nFormat:  15\nIndex: abc write 4\n")),
+        ("incomplete, two waiting", IndexCompletion::Incomplete, 2, 0, 0, false, "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it: 2 references wait for resolution\n\nFormat:  15\nIndex: abc write 4\n".to_string()),
         ("incomplete, pending refs", IndexCompletion::Incomplete, 2, 2, 0, false,
-            "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it: 2 references wait for resolution\n\nIndex: abc write 4\n".to_string()),
+            "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it: 2 references wait for resolution\n\nFormat:  15\nIndex: abc write 4\n".to_string()),
         ("complete top, unfinished base", IndexCompletion::Complete, 0, 5, 0, false,
-            "⚠ May be missing edges: the index's last build or sync did not finish in /base, and a sync is finishing it: 5 references wait for resolution\n\nIndex: abc write 4\nIndex: def write 2\n".to_string()),
-        ("incomplete, pending changes", IndexCompletion::Incomplete, 0, 0, 3, false, format!("{incomplete_line}{pending}\nIndex: abc write 4\n")),
+            "⚠ May be missing edges: the index's last build or sync did not finish in /base, and a sync is finishing it: 5 references wait for resolution\n\nFormat:  15\nIndex: abc write 4\nIndex: def write 2\n".to_string()),
+        ("incomplete, pending changes", IndexCompletion::Incomplete, 0, 0, 3, false, format!("{incomplete_line}{pending}\nFormat:  15\nIndex: abc write 4\n")),
         (
             "incomplete, rebuild in progress",
             IndexCompletion::Incomplete,
@@ -239,7 +273,7 @@ fn unfinished_layers_print_the_completeness_line_in_place_of_up_to_date() {
             0,
             3,
             true,
-            "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it\n\nIndex: abc write 4\n".to_string(),
+            "⚠ May be missing edges: the index's last build or sync did not finish in /repo, and a sync is finishing it\n\nFormat:  15\nIndex: abc write 4\n".to_string(),
         ),
     ] {
         let mut f = facts();

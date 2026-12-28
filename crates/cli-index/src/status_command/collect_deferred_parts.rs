@@ -4,6 +4,7 @@ use super::with_index_facts::with_index_facts;
 use ::index::IndexStatusFacts;
 use ::repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
 use ::server_core::deadline::Deadline;
+use ::server_core::projects::StatusLineageRead;
 use ::store::StateRead;
 use std::sync::mpsc::Receiver;
 
@@ -14,6 +15,7 @@ pub(super) fn collect_deferred_parts(
     files: Receiver<Result<StateRead<IndexStatusFacts>, String>>,
     changes: Receiver<Result<StateRead<Option<PendingChangeCounts>>, String>>,
     worktree: Receiver<Option<WorktreeIndexMismatch>>,
+    lineage: Option<Receiver<StatusLineageRead>>,
     builder_late: &[&str],
 ) -> Result<(), String> {
     if let Some(value) = collect(deadline, facts, StatusPart::Counts, counts)? {
@@ -34,7 +36,7 @@ pub(super) fn collect_deferred_parts(
             None
         }
     };
-    facts.not_read_in_time.extend(StatusPart::late_builder(builder_late));
+    facts.collect_lineage(deadline, lineage, builder_late);
     Ok(())
 }
 

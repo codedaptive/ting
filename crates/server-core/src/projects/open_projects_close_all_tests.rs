@@ -22,9 +22,9 @@ fn shutdown_drops_status_and_refuses_another_read() {
     let projects = OpenProjects::new(counting_opener(counts.clone()), None)
         .with_status_opener(counting_status_opener(counts.clone()));
     let root = std::path::Path::new("/status");
-    drop(projects.open_status_in(root, None).unwrap());
+    drop(projects.open_status_in(root, None, None).unwrap());
     assert_eq!(counts.get(), (1, 0));
     projects.close_all();
     assert_eq!(counts.get(), (1, 1));
-    assert!(projects.open_status_in(root, None).is_err());
+    assert!(projects.open_status_in(root, None, None).is_err());
 }

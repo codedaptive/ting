@@ -38,7 +38,7 @@ mod integration {
             let table = &projects;
             scope.spawn(move || {
                 for root in [a, Path::new("/b")] {
-                    let reader = table.open_status_in(root, None).unwrap().unwrap();
+                    let reader = table.open_status_in(root, None, None).unwrap().unwrap();
                     send.send(reader.root().to_path_buf()).unwrap();
                 }
             });
@@ -54,7 +54,7 @@ mod integration {
         let (projects, ready, release) = blocked_first_open(counts.clone());
         let root = Path::new("/a");
         std::thread::scope(|scope| {
-            let opening = scope.spawn(|| projects.open_status_in(root, None));
+            let opening = scope.spawn(|| projects.open_status_in(root, None, None));
             ready.recv_timeout(std::time::Duration::from_secs(30)).unwrap();
             let (lift, wait) = mpsc::channel::<()>();
             let table = &projects;
@@ -62,7 +62,7 @@ mod integration {
             let work = scope.spawn(move || {
                 table.release_fenced_in(root, None, || {
                     let at_start = counts.get();
-                    let rejected = table.open_status_in(root, None).unwrap().is_none();
+                    let rejected = table.open_status_in(root, None, None).unwrap().is_none();
                     let _ = wait.recv();
                     (at_start, rejected)
                 })
@@ -79,7 +79,7 @@ mod integration {
             assert!(opening.join().unwrap().unwrap().is_none());
             drop(lift);
             assert_eq!(work.join().unwrap(), ((1, 1), true));
-            assert!(projects.open_status_in(root, None).unwrap().is_some());
+            assert!(projects.open_status_in(root, None, None).unwrap().is_some());
             assert_eq!(counts.get(), (2, 1));
         });
     }

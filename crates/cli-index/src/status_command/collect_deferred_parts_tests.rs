@@ -3,7 +3,8 @@ use super::render_status_json::render_status_json;
 use super::render_status_text::render_status_text;
 use super::render_status_text_tests::{facts, layer};
 use super::status_facts::StatusFacts;
-use super::status_part::StatusPart::{Changes, Counts, Files, IndexSync, LayerBuild, Worktree};
+use super::status_lineage_of_tests::moving_pin;
+use super::status_part::StatusPart::{Changes, Counts, Files, IndexSync, LayerBuild, Lineage, Worktree};
 use ::cli_support::{Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
 use ::index::{IndexState, IndexStatusFacts};
 use ::repo_state::PendingChangeCounts;
@@ -55,6 +56,8 @@ fn collect_deferred_parts() {
             Some(json!([COUNT_KEYS, FILE_KEYS, &["pendingChanges"]].concat())), false),
         (vec![Worktree], Whole, vec![], vec![Worktree], (9, 10, 11), 1, 0,
             Some("worktree check"), Some(json!(["worktreeMismatch"])), true),
+        (vec![Lineage], Whole, vec![], vec![Lineage], (9, 10, 11), 1, 0,
+            Some("lineage"), Some(json!(["lineage"])), true),
         (vec![], SparseUnread, vec![], vec![Changes], (9, 10, 11), 1, 0,
             Some("changes on disk"), Some(json!(["pendingChanges"])), false),
         (vec![], Unsettled, vec![], vec![Changes], (9, 10, 11), 1, 0,
@@ -105,10 +108,19 @@ fn collect_deferred_parts() {
             };
             change_tx.send(Ok(value)).unwrap();
         }
+        let (lineage_tx, lineage_rx) = channel();
+        if !held.contains(&Lineage) {
+            lineage_tx.send(moving_pin()).unwrap();
+        }
         super::collect_deferred_parts::collect_deferred_parts(
-            &deadline, &mut status, count_rx, file_rx, change_rx, worktree_rx, &builder,
+            &deadline, &mut status, count_rx, file_rx, change_rx, worktree_rx, Some(lineage_rx), &builder,
         ).unwrap();
         assert_eq!(status.not_read_in_time, late, "{case}");
+        if held.contains(&Lineage) {
+            assert_eq!(status.lineage, None, "{case}");
+        } else {
+            assert_eq!(status.lineage, Some(moving_pin()), "{case}");
+        }
         assert_eq!((status.files, status.nodes, status.edges), counts, "{case}");
         assert_eq!(status.health.parse_errors.len(), errors, "{case}");
         assert_eq!(status.changes.added, added, "{case}");

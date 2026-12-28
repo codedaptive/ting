@@ -1,10 +1,12 @@
 use super::status_part::StatusPart;
 use ::repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
+use ::server_core::projects::StatusLineageRead;
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct StatusFacts {
     pub not_read_in_time: Vec<StatusPart>,
+    pub lineage: Option<StatusLineageRead>,
     pub project_path: PathBuf,
     pub index_path: PathBuf,
     pub files: usize,
@@ -26,6 +28,7 @@ pub(crate) struct StatusFacts {
     pub version: String,
     pub built_with_version: Option<String>,
     pub built_with_extraction_version: Option<i64>,
+    pub store_format: Option<i32>,
     pub reindex_recommended: bool,
     pub frameworks_changed: Option<::index::FrameworkChanges>,
     pub index_state: Option<::index::IndexState>,

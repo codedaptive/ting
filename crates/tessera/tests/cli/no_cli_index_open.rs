@@ -31,15 +31,13 @@ const SEPARATELY_CHECKED_COMMAND: &str = "status";
 /// Tools whose command name is not the tool name.
 const TOOL_ALIASES: &[(&str, &str)] = &[("search", "query")];
 
-/// The fixture holds `Repo`'s `src/app/a.ts` (one exported constant) and `src/a.rs`: two file nodes, five Rust
-/// functions, one trait, one struct and the constant make 10 nodes, with 13 edges.
 const STATUS_TEXT: &str = concat!(
     "\nTing Status\n\nProject: <path>\n\nIndex Statistics:\n",
     "  Files:     2\n  Nodes:     10\n  Edges:     13\n  DB Size:   <N> MB\n",
     "  Backend:   PersistenceKit (SQLite) — full WAL + search sidecar\n  Journal:   wal\n\n",
     "Nodes by Kind:\n  <kinds>\n\nFiles by Language:\n  rust            1\n  typescript      1\n\n",
     "[OK] Index is up to date\n\n",
-    "Index: <head> write <N>\n",
+    "Format:  15\nIndex: <head> write <N>\n",
 );
 /// The text's kind rows, largest count first and ties in name order; the TypeScript `const` is a `constant`.
 const KIND_ROWS: &[&str] = &[
@@ -49,7 +47,6 @@ const KIND_ROWS: &[&str] = &[
     "  struct          1",
     "  trait           1",
 ];
-/// Every per-language and per-kind object is in name order, as the store and `read_status_facts` sort them.
 const STATUS_JSON: &str = concat!(
     r#"{"initialized":true,"version":"<version>","projectPath":"<path>","indexPath":"<path>","lastIndexed":"<ts>","#,
     r#""fileCount":2,"nodeCount":10,"edgeCount":13,"dbSizeBytes":"<N>","walSizeBytes":"<N>","#,
@@ -59,9 +56,9 @@ const STATUS_JSON: &str = concat!(
     r#""parsedFilesByLanguage":{"rust":1,"typescript":1},"unparsedLanguages":[],"#,
     r#""pendingChanges":{"added":0,"modified":0,"removed":0},"worktreeMismatch":null,"rebuildInProgress":false,"#,
     r#""index":{"builtWithVersion":"<version>","builtWithExtractionVersion":"<extraction>","#,
-    r#""currentExtractionVersion":"<extraction>","reindexRecommended":false,"frameworksChangedSinceIndex":null,"#,
+    r#""currentExtractionVersion":"<extraction>","storeFormat":15,"currentStoreFormat":15,"reindexRecommended":false,"frameworksChangedSinceIndex":null,"#,
     r#""state":"complete","pendingRefs":0,"filesNeedingReindex":0,"filesWithParseErrors":0},"#,
-    r#""indexState":[{"folder":"<path>","revision":"<head>","writes":"<N>"}]}"#,
+    r#""lineage":[],"indexState":[{"folder":"<path>","revision":"<head>","writes":"<N>"}]}"#,
 );
 
 /// The first commit the test adds, to `src/a.rs` beside `Repo`'s `a.ts`: a call (`alpha` -> `beta`), a trait with

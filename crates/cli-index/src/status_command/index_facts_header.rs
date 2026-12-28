@@ -1,3 +1,4 @@
+use super::write_format_line::write_format_line;
 use ::cli_support::Glyphs;
 use std::io::{self, Write};
 use std::path::Path;
@@ -5,6 +6,7 @@ use std::path::Path;
 pub(super) fn index_facts_header(
     root: &Path,
     facts: Option<&::index::IndexBuildFacts>,
+    store_format: Option<i32>,
     g: &Glyphs,
     out: &mut dyn Write,
 ) -> io::Result<()> {
@@ -18,5 +20,5 @@ pub(super) fn index_facts_header(
         facts.and_then(|f| f.built_with_extraction_version)
             .map(|n| n.to_string()).as_deref().unwrap_or("unknown"),
     )?;
-    writeln!(out, "{}  unknown", c.paint(c.cyan, "Format:"))
+    write_format_line(store_format, g, out)
 }

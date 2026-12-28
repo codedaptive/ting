@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 pub struct CliCommandCall<'a> {
+    pub status_registry: Option<Arc<::store::registry::RegistryState>>,
     pub request: &'a CliCommandRequest,
     pub deadline: crate::deadline::Deadline,
     pub not_read_in_time: Vec<&'static str>,

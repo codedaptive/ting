@@ -27,6 +27,7 @@ pub(super) fn status_root(
     request: &CliCommandRequest,
     deadline: &Deadline,
 ) -> StatusPick {
+    let registry = engine.projects.status_registry_state();
     let (report, start_built) = channel();
     let pending = {
         let (engine, start, folder) = (engine.clone(), request.start.clone(), request.folder.clone());
@@ -46,13 +47,13 @@ pub(super) fn status_root(
     };
     let receive = || start_reads.recv().unwrap_or_else(|_| (None, unread()));
     let Some(picked) = deadline.wait_for(&pending) else {
-        return late_pick(request, receive(), start_built);
+        return late_pick(request, receive(), start_built, registry);
     };
     let root = match &picked.root {
         CliRoot::Ready(root) | CliRoot::Building(root) => root,
         CliRoot::Missing if picked.may_be_queued => &request.start,
         CliRoot::OverCeiling(..) | CliRoot::Missing => {
-            return StatusPick { root: picked.root, reads: BuilderReads::default(), built: None };
+            return StatusPick { root: picked.root, reads: BuilderReads::default(), built: None, registry };
         }
     };
     let reads = if *root == request.start {
@@ -68,7 +69,7 @@ pub(super) fn status_root(
         let root = root.clone();
         settle(picked, root, reads)
     };
-    StatusPick { root, reads, built }
+    StatusPick { root, reads, built, registry }
 }
 
 fn pick(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>, report: Sender<bool>) -> Picked {

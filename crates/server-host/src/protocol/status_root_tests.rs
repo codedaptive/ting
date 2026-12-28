@@ -1,15 +1,16 @@
 // codechi:test zit
 use super::cli_root::CliRoot;
 use super::status_root::status_root;
-use super::system_clock::SystemClock;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
-use ::server_core::deadline::Deadline;
+use ::server_core::deadline::{Deadline, SystemClock};
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliCommandRequest, LayerState, QueuePlace, ToolRegistry};
 use ::shared::test_repo::TempDir;
+use ::store::registry::RegistryState;
 use serde_json::json;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
@@ -41,6 +42,39 @@ fn status_root_checks_each_folder_once() {
         assert_eq!(pick.reads, (None, None, vec![]), "{case}");
         assert_eq!(pick.built, Some(true), "{case}");
         assert_eq!(*checked.lock().unwrap(), expected, "{case}");
+    }
+}
+
+#[test]
+fn status_root_reads_the_registry_once() {
+    let tmp = TempDir::new("status-root-registry");
+    for (case, built, late) in [("built", true, false), ("missing", false, false), ("late", false, true)] {
+        let (keep, gate) = mpsc::channel::<()>();
+        let gate = Mutex::new(gate);
+        let calls = Arc::new(AtomicI64::new(0));
+        let reads = calls.clone();
+        let projects = OpenProjects::new(open_fake_project(), None)
+            .with_status_registry(Arc::new(move || Some(RegistryState {
+                graphs: vec![], branches: vec![], own_layers: vec![], jobs: vec![], leases: vec![],
+                rebuilt_at: Some(reads.fetch_add(1, Ordering::SeqCst) + 41),
+            })))
+            .with_built_check(Arc::new(move |_: &Path, _: Option<&str>| {
+                if late {
+                    let _ = gate.lock().unwrap().recv();
+                }
+                built
+            }));
+        let engine = Arc::new(Engine::new(ToolRegistry::new(), projects));
+        let deadline = if late {
+            Deadline::after(Arc::new(SystemClock), Duration::from_millis(150))
+        } else {
+            Deadline::unbounded()
+        };
+        let pick = status_root(&engine, &request(&tmp.path, true), &deadline);
+        drop(keep);
+        assert_eq!(matches!(pick.root, CliRoot::Missing), case == "missing", "{case}");
+        assert_eq!(pick.registry.and_then(|state| state.rebuilt_at), Some(41), "{case}");
+        assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
     }
 }
 

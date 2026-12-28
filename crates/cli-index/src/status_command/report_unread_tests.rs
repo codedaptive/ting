@@ -21,6 +21,7 @@ mod integration {
             (Some(LayerState::Built), true, "worktreeMismatch"),
         ] {
             let call = CliCommandCall {
+                status_registry: None,
                 request: &request, index_root: "/repo".into(),
                 projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
                 layer_state, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None,
@@ -31,14 +32,16 @@ mod integration {
                 built_with_extraction_version: None, stale: false,
             });
             let mut out = Vec::new();
-            report_unread(&call, facts, true, &ASCII_GLYPHS, &mut out).unwrap();
+            report_unread(&call, Some(facts), Some(15), None, true, &ASCII_GLYPHS, &mut out).unwrap();
             let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
+            assert_eq!(value.get("lineage"), Some(&serde_json::Value::Null));
+            assert_eq!(value["index"]["storeFormat"], 15);
             let late = value["notReadInTime"].as_array().unwrap();
             assert_eq!(late.last().unwrap(), last);
             assert!(!late.iter().any(|part| part == "index" || part == "indexState"));
             assert!(value["index"].is_object());
             if !available {
-                assert!(value["index"]["state"].is_null());
+                assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null));
             }
             assert!(value.get("completeness").is_none());
         }

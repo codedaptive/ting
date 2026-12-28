@@ -1,6 +1,7 @@
 use super::render_stale_layer::render_stale_layer;
 use cli_support::{Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
-use std::path::Path;
+use super::status_facts::StatusFacts;
+use server_core::projects::StatusLineageRead;
 use store::{IndexCompletion, LayerId, LayerState};
 use tool_support::handlers::stale_layer_answer;
 
@@ -12,6 +13,12 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
         built_with_version: Some("1.1.3".into()),
         built_with_extraction_version: Some(12),
         stale: false,
+    };
+    let status = StatusFacts {
+        project_path: "/repo".into(),
+        index_path: "/repo/.data".into(),
+        lineage: Some(StatusLineageRead::NotRead),
+        ..Default::default()
     };
     let layer = LayerId::new("/repo/.data/index.db");
     let tail = concat!(
@@ -38,7 +45,7 @@ fn stale_layer_keeps_project_and_index_metadata_with_guidance() {
         }
         let mut out = Vec::new();
         render_stale_layer(
-            Path::new("/repo"), Path::new("/repo/.data"), read.then_some(&facts),
+            &status, read.then_some(&facts), None,
             stale_layer_answer(&layer, states, false), json, &glyphs, &mut out,
         ).unwrap();
         if json {
