@@ -43,29 +43,35 @@ fn collect_deferred_parts() {
         Unsettled,
     }
     use ChangeRead::{SparseUnread, Unsettled, Whole};
-    for (held, changes, builder, late, counts, errors, added, names, keys, current) in [
-        (vec![], Whole, vec![], vec![], (9, 10, 11), 1, 0, None, None, true),
+    for (held, changes, builder, late, counts, errors, added, names, keys, current, busy) in [
+        (vec![], Whole, vec![], vec![], (9, 10, 11), 1, 0, None, None, true, None),
         (vec![Counts], Whole, vec![], vec![Counts], (2, 3, 4), 1, 0,
-            Some("counts"), Some(json!(COUNT_KEYS)), false),
+            Some("counts"), Some(json!(COUNT_KEYS)), false, None),
         (vec![Files], Whole, vec![], vec![Files], (9, 10, 11), 0, 0,
-            Some("file health"), Some(json!(FILE_KEYS)), true),
+            Some("file health"), Some(json!(FILE_KEYS)), true, None),
         (vec![Changes], Whole, vec![], vec![Changes], (9, 10, 11), 1, 1,
-            Some("changes on disk"), Some(json!(["pendingChanges"])), false),
+            Some("changes on disk"), Some(json!(["pendingChanges"])), false, None),
         (vec![Counts, Files, Changes], Whole, vec![], vec![Counts, Files, Changes], (2, 3, 4), 0, 1,
             Some("counts, file health, changes on disk"),
-            Some(json!([COUNT_KEYS, FILE_KEYS, &["pendingChanges"]].concat())), false),
+            Some(json!([COUNT_KEYS, FILE_KEYS, &["pendingChanges"]].concat())), false, None),
         (vec![Worktree], Whole, vec![], vec![Worktree], (9, 10, 11), 1, 0,
-            Some("worktree check"), Some(json!(["worktreeMismatch"])), true),
+            Some("worktree check"), Some(json!(["worktreeMismatch"])), true, None),
         (vec![Lineage], Whole, vec![], vec![Lineage], (9, 10, 11), 1, 0,
-            Some("lineage"), Some(json!(["lineage"])), true),
+            Some("lineage"), Some(json!(["lineage"])), true, None),
         (vec![], SparseUnread, vec![], vec![Changes], (9, 10, 11), 1, 0,
-            Some("changes on disk"), Some(json!(["pendingChanges"])), false),
+            Some("changes on disk"), Some(json!(["pendingChanges"])), false, None),
         (vec![], Unsettled, vec![], vec![Changes], (9, 10, 11), 1, 0,
-            Some("changes on disk"), Some(json!(["pendingChanges"])), false),
+            Some("changes on disk"), Some(json!(["pendingChanges"])), false, None),
         (vec![], Whole, vec!["layerBuild", "indexSync"], vec![LayerBuild, IndexSync], (9, 10, 11), 1, 0,
-            Some("layer build, index sync"), Some(json!(["layerBuild", "indexSync"])), true),
+            Some("layer build, index sync"), Some(json!(["layerBuild", "indexSync"])), true, None),
+        (vec![], Whole, vec![], vec![Counts], (2, 3, 4), 1, 0,
+            Some("counts"), Some(json!(COUNT_KEYS)), false, Some(Counts)),
+        (vec![], Whole, vec![], vec![Files], (9, 10, 11), 0, 0,
+            Some("file health"), Some(json!(FILE_KEYS)), true, Some(Files)),
+        (vec![], Whole, vec![], vec![Changes], (9, 10, 11), 1, 1,
+            Some("changes on disk"), Some(json!(["pendingChanges"])), false, Some(Changes)),
     ] {
-        let case = format!("held={held:?}, changes={changes:?}, builder={builder:?}");
+        let case = format!("held={held:?}, changes={changes:?}, builder={builder:?}, busy={busy:?}");
         let mut status = facts();
         status.index_state = Some(IndexState::Complete);
         status.built_with_version = Some("1.6.2".into());
@@ -81,13 +87,13 @@ fn collect_deferred_parts() {
         let (file_tx, file_rx) = channel();
         let (change_tx, change_rx) = channel();
         if !held.contains(&Counts) {
-            count_tx.send(Ok(StateRead::Read {
+            count_tx.send(Ok(if busy == Some(Counts) { None } else { Some(StateRead::Read {
                 value: StatusFacts { files: 9, nodes: 10, edges: 11, ..status.clone() },
                 states: vec![],
-            })).unwrap();
+            }) })).unwrap();
         }
         if !held.contains(&Files) {
-            file_tx.send(Ok(StateRead::Read {
+            file_tx.send(Ok(if busy == Some(Files) { None } else { Some(StateRead::Read {
                 value: IndexStatusFacts {
                     state: Some(IndexState::Complete),
                     built_with_version: Some("1.6.2".into()),
@@ -98,7 +104,7 @@ fn collect_deferred_parts() {
                     health: IndexHealth { needs_reindex: vec![], parse_errors: vec!["a.rs".into()] },
                 },
                 states: vec![],
-            })).unwrap();
+            }) })).unwrap();
         }
         if !held.contains(&Changes) {
             let value = match changes {
@@ -106,7 +112,7 @@ fn collect_deferred_parts() {
                 SparseUnread => StateRead::Read { value: None, states: vec![] },
                 Unsettled => StateRead::Unsettled { states: vec![] },
             };
-            change_tx.send(Ok(value)).unwrap();
+            change_tx.send(Ok(if busy == Some(Changes) { None } else { Some(value) })).unwrap();
         }
         let (lineage_tx, lineage_rx) = channel();
         if !held.contains(&Lineage) {

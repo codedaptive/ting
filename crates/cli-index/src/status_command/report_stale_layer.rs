@@ -19,12 +19,14 @@ pub(super) fn report_stale_layer(
     g: &Glyphs,
     out: &mut Vec<u8>,
 ) -> Result<Vec<StatusPart>, String> {
-    let mut status = StatusFacts::partial(call, lineage, Vec::new());
-    if facts.is_none() {
-        status.not_read_in_time.push(StatusPart::Index);
-    }
+    let status = StatusFacts::partial(call, lineage, Vec::new());
+    let index_late = facts.is_none();
     render_stale_layer(&status, facts.flatten().as_ref(), store_format, guidance, json, g, out)
         .map_err(|e| e.to_string())?;
     write_build_line(call, json, g, out)?;
-    Ok(status.not_read_in_time)
+    let mut fault_parts = status.not_read_in_time;
+    if index_late {
+        fault_parts.push(StatusPart::Index);
+    }
+    Ok(fault_parts)
 }

@@ -1,1 +1,2 @@
 mod exit_when_idle_every;
+mod stop_closes_clients_and_removes_lock_and_socket;

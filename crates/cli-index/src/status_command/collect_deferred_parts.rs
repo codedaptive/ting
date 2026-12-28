@@ -8,12 +8,14 @@ use ::server_core::projects::StatusLineageRead;
 use ::store::StateRead;
 use std::sync::mpsc::Receiver;
 
+type PartReceiver<T> = Receiver<Result<Option<StateRead<T>>, String>>;
+
 pub(super) fn collect_deferred_parts(
     deadline: &Deadline,
     facts: &mut StatusFacts,
-    counts: Receiver<Result<StateRead<StatusFacts>, String>>,
-    files: Receiver<Result<StateRead<IndexStatusFacts>, String>>,
-    changes: Receiver<Result<StateRead<Option<PendingChangeCounts>>, String>>,
+    counts: PartReceiver<StatusFacts>,
+    files: PartReceiver<IndexStatusFacts>,
+    changes: PartReceiver<Option<PendingChangeCounts>>,
     worktree: Receiver<Option<WorktreeIndexMismatch>>,
     lineage: Option<Receiver<StatusLineageRead>>,
     builder_late: &[&str],
@@ -44,9 +46,9 @@ fn collect<T>(
     deadline: &Deadline,
     facts: &mut StatusFacts,
     part: StatusPart,
-    result: Receiver<Result<StateRead<T>, String>>,
+    result: PartReceiver<T>,
 ) -> Result<Option<T>, String> {
-    match deadline.wait_for(&result).transpose()? {
+    match deadline.wait_for(&result).transpose()?.flatten() {
         Some(StateRead::Read { value, .. }) => Ok(Some(value)),
         Some(StateRead::Unsettled { .. }) | None => {
             facts.not_read_in_time.push(part);

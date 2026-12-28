@@ -41,6 +41,9 @@ pub(super) fn read_facts(
         Ok(with_build_facts(facts, read_index_build_facts(store)?, store.last_indexed_at()?))
     };
     let (outcome, waiting) = read_one_state_counted(&project.store, |_| read(project)).map_err(|error| {
+        if error.is_busy() {
+            return OpenFailure::Busy;
+        }
         if let (StoreError::StaleLayer { .. }, Err(StoreError::StaleLayer { layer, .. })) =
             (&error, project.store.revision())
         {

@@ -2,6 +2,7 @@ use super::collect_deferred_parts::collect_deferred_parts;
 use super::count_changes_part::count_changes_part;
 use super::read_status_facts::read_status_facts;
 use super::status_facts::StatusFacts;
+use super::unread_if_busy::unread_if_busy;
 use ::index::read_index_status_facts;
 use ::repo_state::{count_pending_changes_report, detect_worktree_index_mismatch, index_settled};
 use ::shared::git::default_vcs;
@@ -51,16 +52,14 @@ pub(super) fn read_deferred_parts(
     collect_deferred_parts(&call.deadline, facts, counts, files, changes, worktree, lineage, &call.not_read_in_time)
 }
 
-
 fn start<T: Send + 'static>(
     handle: &Arc<dyn ProjectHandle>,
     mut read: impl FnMut(&StatusProject) -> Result<T, StoreError> + Send + 'static,
-) -> Receiver<Result<StateRead<T>, String>> {
+) -> Receiver<Result<Option<StateRead<T>>, String>> {
     let handle = handle.clone();
     spawn_read(move || {
         let project = project_as_any(handle.as_ref()).downcast_ref::<StatusProject>()
             .ok_or_else(|| format!("the project at {} is not an indexed project", handle.root().display()))?;
-        project.store.read_one_state(|_| read(project))
-            .map_err(|error| error.to_string())
+        unread_if_busy(project.store.read_one_state(|_| read(project)), StoreError::is_busy)
     })
 }

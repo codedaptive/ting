@@ -1,6 +1,7 @@
 // codechi:test rit
 mod integration {
     use super::super::report_unread::report_unread;
+    use super::super::status_part::StatusPart;
     use cli_support::ASCII_GLYPHS;
     use index::{IndexBuildFacts, IndexState};
     use server_core::deadline::Deadline;
@@ -15,10 +16,13 @@ mod integration {
             start_is_root: false, folder: None, glyphs: serde_json::Value::Null,
             env: Default::default(), stdin: None,
         };
-        for (layer_state, available, last) in [
-            (None, false, "worktreeMismatch"),
-            (Some(LayerState::Built), false, "worktreeMismatch"),
-            (Some(LayerState::Built), true, "worktreeMismatch"),
+        for (layer_state, available, late_facts, json) in [
+            (None, false, false, true),
+            (Some(LayerState::Built), false, false, true),
+            (Some(LayerState::Built), true, false, true),
+            (None, false, true, true),
+            (None, false, true, false),
+            (None, false, false, false),
         ] {
             let call = CliCommandCall {
                 status_registry: None,
@@ -32,18 +36,29 @@ mod integration {
                 built_with_extraction_version: None, stale: false,
             });
             let mut out = Vec::new();
-            report_unread(&call, Some(facts), Some(15), None, true, &ASCII_GLYPHS, &mut out).unwrap();
-            let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
-            assert_eq!(value.get("lineage"), Some(&serde_json::Value::Null));
-            assert_eq!(value["index"]["storeFormat"], 15);
-            let late = value["notReadInTime"].as_array().unwrap();
-            assert_eq!(late.last().unwrap(), last);
-            assert!(!late.iter().any(|part| part == "index" || part == "indexState"));
-            assert!(value["index"].is_object());
-            if !available {
-                assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null));
+            let parts = report_unread(&call, if late_facts { None } else { Some(facts) }, Some(15), None, json, &ASCII_GLYPHS, &mut out).unwrap();
+            assert_eq!(parts.contains(&StatusPart::Index), late_facts);
+            if json {
+                let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
+                assert_eq!(value.get("lineage"), Some(&serde_json::Value::Null));
+                assert_eq!(value["index"]["storeFormat"], 15);
+                let late = value["notReadInTime"].as_array().unwrap();
+                for key in ["index", "indexState", "builtWithVersion", "builtWithExtractionVersion", "state"] {
+                    assert!(!late.iter().any(|part| part == key), "{key}: {value}");
+                }
+                assert!(value["index"].is_object());
+                if !available {
+                    for key in ["builtWithVersion", "builtWithExtractionVersion", "state"] {
+                        assert_eq!(value["index"].get(key), Some(&serde_json::Value::Null), "{key}: {value}");
+                    }
+                }
+                assert!(value.get("completeness").is_none());
+            } else {
+                let text = String::from_utf8(out).unwrap();
+                assert!(text.contains("Index:   unknown, built with unknown (extraction unknown)"), "{text}");
+                let line = text.lines().find(|line| line.starts_with("Not read in time:")).unwrap();
+                assert!(!line.contains("index format and state"), "{text}");
             }
-            assert!(value.get("completeness").is_none());
         }
     }
 }

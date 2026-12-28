@@ -17,12 +17,20 @@ mod index_facts_json_tests;
 mod lineage_json;
 #[cfg(test)]
 mod lineage_json_tests;
+mod retry_while_busy;
+#[cfg(test)]
+mod retry_while_busy_tests;
 mod spawn_status_open;
 mod status_lineage_of;
 #[cfg(test)]
 mod status_lineage_of_tests;
 mod render_stale_layer;
 mod report_stale_layer;
+#[cfg(test)]
+mod report_stale_layer_tests;
+mod unread_if_busy;
+#[cfg(test)]
+mod unread_if_busy_tests;
 mod report_unread;
 #[cfg(test)]
 mod report_unread_tests;

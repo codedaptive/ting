@@ -91,12 +91,8 @@ fn status_deadline_fence_and_late_open() {
         } else {
             assert!(result.stdout.contains("Index:   unknown, built with unknown (extraction unknown)"));
             assert!(
-                result.stdout.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check\n")
-                    || result.stdout.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check, index format and state\n"),
-                "expected stdout to end with either {:?} or {:?}; got {:?}",
-                "Not read in time: counts, file health, changes on disk, index file, worktree check\n",
-                "Not read in time: counts, file health, changes on disk, index file, worktree check, index format and state\n",
-                result.stdout
+                result.stdout.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check\n"),
+                "{}", result.stdout
             );
         }
     }
@@ -168,19 +164,15 @@ fn status_deadline_distinguishes_late_index_facts_from_absent_facts() {
             let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
             let unread = value["notReadInTime"].as_array().unwrap();
             for key in ["builtWithVersion", "builtWithExtractionVersion", "state"] {
-                assert_eq!(unread.iter().any(|part| part == key), late, "{key}: {value}");
-                if late {
-                    assert!(value["index"].get(key).is_none(), "{key}: {value}");
-                } else {
-                    assert_eq!(value["index"].get(key), Some(&serde_json::Value::Null), "{key}: {value}");
-                }
+                assert!(!unread.iter().any(|part| part == key), "late={late}, {key}: {value}");
+                assert_eq!(value["index"].get(key), Some(&serde_json::Value::Null), "late={late}, {key}: {value}");
             }
             assert!(value["index"].get("currentExtractionVersion").is_some(), "{value}");
             assert!(value["index"].get("currentStoreFormat").is_some(), "{value}");
         } else {
             let text = String::from_utf8(out).unwrap();
             let line = text.lines().find(|line| line.starts_with("Not read in time:")).unwrap();
-            assert_eq!(line.contains("index format and state"), late, "{text}");
+            assert!(!line.contains("index format and state"), "late={late}: {text}");
         }
     }
 }
@@ -309,6 +301,66 @@ mod integration {
     use store::location::{database_path, database_path_in};
     use store::Store;
     use tool_support::project::{open_indexed_project, open_indexed_project_in};
+
+    #[test]
+    fn status_open_busy_until_the_deadline_answers_the_unread_parts() {
+        use cli_support::{GlyphChoice, ASCII_GLYPHS};
+        use server_core::deadline::{Clock, Deadline};
+        use server_core::projects::{open_fake_project, OpenProjects};
+        use server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
+        use std::path::Path;
+        use std::sync::{Arc, Mutex};
+        use std::time::{Duration, Instant};
+        use store::location::database_path_in;
+
+        struct FakeClock(Mutex<Instant>);
+        impl Clock for FakeClock {
+            fn now(&self) -> Instant {
+                let mut now = self.0.lock().unwrap();
+                let current = *now;
+                *now += Duration::from_secs(1);
+                current
+            }
+        }
+
+        let root = Path::new("/repo");
+        for json in [false, true] {
+            let request = CliCommandRequest {
+                command: "status".into(),
+                args: if json { vec!["-j".into()] } else { vec![] },
+                launch_dir: root.into(), start: root.into(), start_is_root: false,
+                folder: Some(".custom".into()), glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
+                env: Default::default(), stdin: None,
+            };
+            let projects = OpenProjects::new(open_fake_project(), None).with_status_opener(Arc::new(move |path, folder| {
+                Err(format!("Could not open the Ting database at {}: index database: backend error: admission: classify: database is locked.", database_path_in(path, folder).display()))
+            }));
+            let deadline = Deadline::after(Arc::new(FakeClock(Mutex::new(Instant::now()))), Duration::from_secs(5));
+            let result = StatusCliCommand::default().answer(&CliCommandCall {
+                status_registry: None, request: &request, index_root: root.into(), projects: Arc::new(projects),
+                layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false,
+                fresh_sync: None, savings: None, deadline, not_read_in_time: vec![],
+            });
+            assert_eq!(result.exit_code, 0, "json={json}: {result:?}");
+            assert!(!result.stderr.contains("Failed to get status"), "json={json}: {result:?}");
+            if json {
+                let value: serde_json::Value = serde_json::from_str(&result.stdout).unwrap();
+                let unread = value["notReadInTime"].as_array().unwrap();
+                assert!(!unread.is_empty(), "{value}");
+                assert!(unread.iter().any(|part| part == "fileCount"), "{value}");
+                assert!(value["index"].is_object(), "{value}");
+                assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null), "{value}");
+                for key in ["index", "indexState", "builtWithVersion", "builtWithExtractionVersion", "state"] {
+                    assert!(!unread.iter().any(|part| part == key), "{key}: {value}");
+                }
+            } else {
+                assert!(result.stdout.contains("Index:   unknown, built with unknown (extraction unknown)"), "{}", result.stdout);
+                assert!(result.stdout.lines().any(|line| line.starts_with("Format:")), "{}", result.stdout);
+                let line = result.stdout.lines().find(|line| line.starts_with("Not read in time:")).unwrap();
+                assert!(!line.contains("index format and state"), "{}", result.stdout);
+            }
+        }
+    }
 
     #[test]
     fn status_opens_a_plain_index_and_reports_a_missing_one() {

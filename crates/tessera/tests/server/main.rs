@@ -63,6 +63,7 @@ mod session_side_by_side;
 mod status_fresh_worktree_queued;
 mod status_lineage;
 mod status_lineage_ceiling_late;
+mod status_locked_db;
 mod status_queued_first_build;
 mod status_cut_short;
 mod status_stacked_level_deadline;

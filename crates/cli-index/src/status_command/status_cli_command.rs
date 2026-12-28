@@ -121,7 +121,7 @@ pub(super) fn report(
         Some(Err(OpenFailure::Error(error))) => return Err(error),
         Some(Err(OpenFailure::Building)) => return pending(layer.map(|state| (state, place))),
         Some(Err(OpenFailure::StaleLayer(guidance))) => Some(guidance),
-        None => None,
+        Some(Err(OpenFailure::Busy)) | None => None,
     };
     let facts = call.deadline.wait_for(&index_facts);
     match guidance {
