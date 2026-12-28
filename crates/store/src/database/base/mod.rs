@@ -1,3 +1,4 @@
+pub(super) mod admitted_version;
 pub(super) mod backend_error;
 pub(super) mod bracket_error;
 pub(super) mod change_counting_rows;
@@ -120,6 +121,8 @@ mod open_connection_tests;
 mod open_layer_writer_tests;
 #[cfg(test)]
 mod open_reader_tests;
+#[cfg(test)]
+mod open_status_layer_tests;
 #[cfg(test)]
 mod open_writer_tests;
 #[cfg(test)]

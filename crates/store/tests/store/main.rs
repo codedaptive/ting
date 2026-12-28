@@ -29,6 +29,7 @@ mod override_reach_causes;
 mod reader_lock;
 mod reader_view;
 mod publish;
+mod recorded_format;
 mod recovery;
 mod registry;
 mod registry_leases;

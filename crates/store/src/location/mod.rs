@@ -29,6 +29,7 @@ pub mod is_initialized;
 pub mod is_initialized_in;
 pub mod looks_like_project_root;
 mod probe_schema;
+mod recorded_format;
 pub mod remove_database_files;
 pub mod remove_directory_in;
 mod schema_memo;

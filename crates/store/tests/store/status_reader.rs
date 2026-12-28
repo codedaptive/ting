@@ -70,6 +70,37 @@ fn status_reader_opens_and_answers_the_committed_state_while_a_writer_holds_an_o
 }
 
 #[test]
+fn status_readers_report_busy_for_an_exclusive_writer() {
+    for case in ["store", "layered"] {
+        let dir = TempDir::new("status-exclusive");
+        let base_path = dir.index();
+        let overlay_path = dir.join("overlay.db");
+        let base = Store::open_writer(&base_path).unwrap();
+        write_file(&base, "base");
+        if case == "layered" {
+            let overlay = LayeredStore::create(&overlay_path, Box::new(base)).unwrap();
+            write_file(&overlay, "overlay");
+            drop(overlay);
+        } else {
+            drop(base);
+        }
+        let base = if case == "layered" {
+            Some(Store::open_status_reader(&base_path).unwrap())
+        } else {
+            None
+        };
+        let path = if case == "layered" { &overlay_path } else { &base_path };
+        let writer = Connection::open(path).unwrap();
+        writer.execute_batch("PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE").unwrap();
+        let error = match base {
+            Some(base) => LayeredStore::open_status_reader(path, Box::new(base)).err().unwrap(),
+            None => Store::open_status_reader(path).err().unwrap(),
+        };
+        assert!(error.is_busy(), "{case}: {error:?}");
+    }
+}
+
+#[test]
 fn status_reader_never_switches_the_journal_mode() {
     let dir = TempDir::new("status-rollback");
     let path = dir.index();

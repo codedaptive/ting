@@ -1,5 +1,8 @@
 // codechi:test zit
-use store::registry::{BranchNewest, JobTarget, LeaseHolder, OwnLayerKey, PreparingGraph, Registry, RetireOutcome, StoreRef, StoreState, ViewOutcome};
+use store::registry::{
+    lineage_read, BranchNewest, JobTarget, LeaseHolder, LineageGraph, LineageNewest, LineageStep, OwnLayerKey, PreparingGraph, Registry,
+    RetireOutcome, StoreRef, StoreState, ViewOutcome,
+};
 use store::StoreError;
 
 use crate::temp_dir::TempDir;
@@ -56,6 +59,118 @@ fn read() {
     assert_eq!(read.jobs.iter().map(|j| j.job_id).collect::<Vec<_>>(), [1, 2]);
     assert_eq!(read.jobs[0].needs, ["a", "z"]);
     assert_eq!(read.jobs[1].target, JobTarget::Folder { key: key("/a"), chain: vec!["near".into(), "far".into()] });
+}
+
+#[test]
+fn read_only_state() {
+    for case in ["write-free", "missing", "newer format", "busy"] {
+        let dir = TempDir::new("registry-read-only");
+        let state = dir.join("state");
+        let path = state.join("ccting-graphs.db");
+        match case {
+            "write-free" => {
+                let writer = Registry::open_rebuilding(&state, 100).unwrap();
+                writer.prepare_graph(&graph("main")).unwrap();
+                writer.set_graph_state(1, StoreState::Published, Some("id")).unwrap();
+                writer.set_branch_newest(&BranchNewest {
+                    repository: "repo".into(), branch: "main".into(), parent: None,
+                    scope_digest: "scope".into(), identity: "id".into(),
+                }).unwrap();
+                writer.prepare_graph(&graph("main")).unwrap();
+                let expected_state = writer.read().unwrap();
+                let files = ["ccting-graphs.db", "ccting-graphs.db-wal", "ccting-graphs.db-shm"];
+                let snapshot = || files.map(|name| {
+                    let file = state.join(name);
+                    std::fs::metadata(&file).ok().map(|metadata| {
+                        (std::fs::read(&file).unwrap(), metadata.modified().unwrap())
+                    })
+                });
+                let before = snapshot();
+                assert!(before.iter().all(Option::is_some), "{case}: expected database, WAL and SHM");
+                let read = Registry::read_only_state(&state).unwrap().unwrap();
+                assert_eq!(read, expected_state, "{case}: registry state");
+                assert_eq!(lineage_read(&read, None, &[LineageStep {
+                    repository: "repo".into(), branch: "main".into(), parent: None, scope_digest: "scope".into(),
+                }]), vec![LineageNewest {
+                    newest: Some(LineageGraph { graph_id: 1, commit: "commit".into(), state: StoreState::Published }),
+                    in_progress: Some(LineageGraph { graph_id: 2, commit: "commit".into(), state: StoreState::Preparing }),
+                    pinned: None,
+                }], "{case}: lineage");
+                assert_eq!(snapshot(), before, "{case}: database files changed");
+                drop(writer);
+            }
+            "missing" => {
+                assert_eq!(Registry::read_only_state(&state).unwrap(), None, "{case}");
+                assert!(!path.exists(), "{case}: database created");
+            }
+            "newer format" => {
+                drop(Registry::open_rebuilding(&state, 100).unwrap());
+                let connection = rusqlite::Connection::open(&path).unwrap();
+                assert_eq!(connection.execute("UPDATE _storagekit_migrations SET version = 3 WHERE kit_id = 'tessera.registry'", []).unwrap(), 1, "{case}");
+                drop(connection);
+                let before = std::fs::read(&path).unwrap();
+                assert_eq!(Registry::read_only_state(&state).unwrap(), None, "{case}");
+                assert_eq!(std::fs::read(&path).unwrap(), before, "{case}: database changed");
+            }
+            "busy" => {
+                drop(Registry::open_rebuilding(&state, 100).unwrap());
+                let connection = rusqlite::Connection::open(&path).unwrap();
+                connection.execute_batch("PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE").unwrap();
+                let before = std::fs::read(&path).unwrap();
+                assert_eq!(Registry::read_only_state(&state).unwrap(), None, "{case}");
+                assert_eq!(std::fs::read(&path).unwrap(), before, "{case}: database changed");
+                drop(connection);
+            }
+            _ => unreachable!(),
+        }
+    }
+}
+
+#[test]
+fn status_state() {
+    for case in ["state", "missing", "newer format", "busy"] {
+        let dir = TempDir::new("registry-status-state");
+        let state = dir.join("state");
+        let path = state.join("ccting-graphs.db");
+        match case {
+            "state" => {
+                let writer = Registry::open_rebuilding(&state, 100).unwrap();
+                writer.prepare_graph(&graph("main")).unwrap();
+                writer.set_graph_state(1, StoreState::Published, Some("id")).unwrap();
+                writer.set_branch_newest(&BranchNewest {
+                    repository: "repo".into(), branch: "main".into(), parent: None,
+                    scope_digest: "scope".into(), identity: "id".into(),
+                }).unwrap();
+                writer.prepare_graph(&graph("main")).unwrap();
+                let expected = writer.read().unwrap();
+                assert_eq!(Registry::status_state(&state).unwrap(), expected, "{case}");
+            }
+            "missing" => {
+                assert!(matches!(Registry::status_state(&state), Err(StoreError::NoIndex { path: missing }) if missing == path), "{case}");
+                assert!(!path.exists(), "{case}: database created");
+                assert!(!state.exists(), "{case}: state directory created");
+            }
+            "newer format" => {
+                drop(Registry::open_rebuilding(&state, 100).unwrap());
+                let connection = rusqlite::Connection::open(&path).unwrap();
+                assert_eq!(connection.execute("UPDATE _storagekit_migrations SET version = 3 WHERE kit_id = 'tessera.registry'", []).unwrap(), 1, "{case}");
+                drop(connection);
+                let before = std::fs::read(&path).unwrap();
+                assert!(matches!(Registry::status_state(&state), Err(StoreError::SchemaVersion { found: 3, expected: 2 })), "{case}");
+                assert_eq!(std::fs::read(&path).unwrap(), before, "{case}: database changed");
+            }
+            "busy" => {
+                drop(Registry::open_rebuilding(&state, 100).unwrap());
+                let connection = rusqlite::Connection::open(&path).unwrap();
+                connection.execute_batch("PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE").unwrap();
+                let before = std::fs::read(&path).unwrap();
+                let error = Registry::status_state(&state).err().unwrap();
+                assert!(error.is_busy(), "{case}: {error:?}");
+                assert_eq!(std::fs::read(&path).unwrap(), before, "{case}: database changed");
+            }
+            _ => unreachable!(),
+        }
+    }
 }
 
 #[test]
