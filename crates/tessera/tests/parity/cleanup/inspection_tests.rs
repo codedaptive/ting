@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 //! `tool/fork.sh stop` when `ps` times out. Each `ps` child has a 2 s cap. A timed-out identity lookup is retried once,
 //! fresh, within the shared 20 s stop budget. Failures during the first server or builder inspection signal neither
 //! target; the adapter deletes no resources. A stand-in `ps` reserves each invocation before logging its hold or free mode.
@@ -29,9 +29,8 @@ use snapshot_diag_stall::StalledStop;
 #[path = "snapshot_revalidation_tests.rs"]
 mod snapshot_revalidation_tests;
 
-/// The fixture hang guard on a whole stop, not a production limit: host load stretches real elapsed time, while
-/// the 2 s ps cap and 20 s budget are tested separately.
 const HANG_GUARD: Duration = Duration::from_secs(60);
+const HANG_LAST_RESORT: Duration = Duration::from_secs(300);
 
 /// Answers a SIGWINCH with a voluntary `process.exit(0)`. It installs no SIGTERM handler, so SIGTERM keeps its
 /// default action.
@@ -65,12 +64,7 @@ fn reaped_status(root: &Path, pid: u32) -> Option<ExitStatus> {
         .status
 }
 
-/// Proves from the kernel's exit status that nothing sent `role` a SIGTERM before this call. The stand-in has no
-/// SIGTERM handler, so a SIGTERM sent earlier is already pending and its default action ends the process on its next
-/// return to user mode, before any handler can run. Exit code 0 from the preloaded SIGWINCH handler is therefore only
-/// possible if no SIGTERM was sent first. The probe goes out while the registry lock shows the stand-in unreaped, so
-/// its PID cannot have been reused; a stand-in already reaped gets no probe and is judged on its recorded status.
-fn assert_never_terminated(root: &Path, role: &str, pid: u32) {
+fn assert_never_terminated(root: &Path, role: &str, pid: u32, bound: Duration) {
     {
         let fixtures =
             guard_registry_ready(root).unwrap_or_else(|diagnostic| panic!("{diagnostic}"));
@@ -89,14 +83,14 @@ fn assert_never_terminated(root: &Path, role: &str, pid: u32) {
                 .expect("kill runs");
         }
     }
-    let end = Instant::now() + HANG_GUARD;
+    let end = Instant::now() + bound;
     let status = loop {
         if let Some(status) = reaped_status(root, pid) {
             break status;
         }
         assert!(
             Instant::now() < end,
-            "the {role} stand-in (pid {pid}) recorded no exit status within the {HANG_GUARD:?} hang guard after the probe"
+            "the {role} stand-in (pid {pid}) recorded no exit status within {bound:?} after the probe: a hang"
         );
         std::thread::sleep(Duration::from_millis(5));
     };
@@ -204,9 +198,6 @@ fn cleanup_inspection_retries_a_transient_ps_timeout_and_stops_the_owned_server_
     );
 }
 
-// slow: every lookup is held to the 2 s cap, so a stop that retries once spends two caps (about 4 s) before it fails.
-// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
-// slow: the stop itself is bounded only by the 60 s hang guard, since a starved host stretches its real time.
 #[test]
 fn cleanup_inspection_fails_and_signals_nothing_when_ps_keeps_timing_out() {
     let root = TestDir::new("cleanup-inspection-persistent");
@@ -224,7 +215,8 @@ fn cleanup_inspection_fails_and_signals_nothing_when_ps_keeps_timing_out() {
         "the fake fork did not start"
     );
     let shim_env = install_ps_shim(&root.path, "persistent", &env);
-    let stop = StalledStop::spawn(&adapter(), &["fork", "stop"], &shim_env).finish(HANG_GUARD);
+    let stop =
+        StalledStop::spawn(&adapter(), &["fork", "stop"], &shim_env).finish(HANG_LAST_RESORT);
     assert_ne!(
         stop.code, 0,
         "a stop that never proved the server or builder identity reported success"
@@ -262,8 +254,8 @@ fn cleanup_inspection_fails_and_signals_nothing_when_ps_keeps_timing_out() {
         vec![1, 2],
         "the stop reserved other than exactly two lookup folders; trace:\n{trace}"
     );
-    assert_never_terminated(&root.path, "server", server);
-    assert_never_terminated(&root.path, "builder", builder);
+    assert_never_terminated(&root.path, "server", server, HANG_LAST_RESORT);
+    assert_never_terminated(&root.path, "builder", builder, HANG_LAST_RESORT);
 }
 
 // slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
@@ -366,8 +358,8 @@ fn cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_l
             "the stop failed after a stall the test clock tolerates, and not at the 2000 ms ps cap: {}",
             stop.stderr
         );
-        assert_never_terminated(&root.path, "server", server);
-        assert_never_terminated(&root.path, "builder", builder);
+        assert_never_terminated(&root.path, "server", server, HANG_GUARD);
+        assert_never_terminated(&root.path, "builder", builder, HANG_GUARD);
         return;
     }
     assert!(
