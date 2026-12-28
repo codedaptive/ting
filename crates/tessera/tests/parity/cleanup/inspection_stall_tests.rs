@@ -5,8 +5,9 @@ use crate::test_dir::TestDir;
 
 use super::assert_never_terminated::assert_never_terminated;
 use super::failed_at_the_ps_cap::failed_at_the_ps_cap;
-use super::fork_stop_tests::{adapter, fork_setup, started};
-use super::inspection_hang_bounds::{HANG_GUARD, HANG_LAST_RESORT};
+use super::fork_stop_tests::{adapter, fork_setup};
+use super::inspection_hang_bounds::HANG_LAST_RESORT;
+use super::inspection_started::inspection_started;
 use super::snapshot_diag_stall::StalledStop;
 use super::start_recorded::start_recorded;
 use super::{install_ps_shim, is_alive, read_shim_trace, Reaper, ShimEvidence};
@@ -27,7 +28,7 @@ fn cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_l
         root: root.path.clone(),
     };
     assert!(
-        started(&state, "server") && started(&state, "builder"),
+        inspection_started(&state, "server") && inspection_started(&state, "builder"),
         "the fake fork did not start"
     );
     let shim_env = install_ps_shim(&root.path, "free", &env);
@@ -56,7 +57,7 @@ fn cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_l
         stop.stall(STALL),
         "the stop's Node process was not seen stopped, so the stall never happened"
     );
-    let stop = stop.finish(HANG_GUARD);
+    let stop = stop.finish(HANG_LAST_RESORT);
     assert!(
         !stop.stderr.contains("kind=deadline"),
         "the {STALL:?} stall exhausted the stop budget on the real clock (--test-clock unused): {}",
@@ -68,8 +69,8 @@ fn cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_l
             "the stop failed after a stall the test clock tolerates, and not at the 2000 ms ps cap: {}",
             stop.stderr
         );
-        assert_never_terminated(&root.path, "server", server, HANG_GUARD);
-        assert_never_terminated(&root.path, "builder", builder, HANG_GUARD);
+        assert_never_terminated(&root.path, "server", server, HANG_LAST_RESORT);
+        assert_never_terminated(&root.path, "builder", builder, HANG_LAST_RESORT);
         return;
     }
     assert!(

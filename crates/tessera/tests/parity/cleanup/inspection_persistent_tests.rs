@@ -3,8 +3,9 @@ use crate::test_dir::TestDir;
 
 use super::assert_never_terminated::assert_never_terminated;
 use super::failed_at_the_ps_cap::failed_at_the_ps_cap;
-use super::fork_stop_tests::{adapter, fork_setup, start, started};
+use super::fork_stop_tests::{adapter, fork_setup, start};
 use super::inspection_hang_bounds::HANG_LAST_RESORT;
+use super::inspection_started::inspection_started;
 use super::snapshot_diag_stall::StalledStop;
 use super::start_recorded::start_recorded;
 use super::{
@@ -25,7 +26,7 @@ fn cleanup_inspection_fails_and_signals_nothing_when_ps_keeps_timing_out() {
         root: root.path.clone(),
     };
     assert!(
-        started(&state, "server") && started(&state, "builder"),
+        inspection_started(&state, "server") && inspection_started(&state, "builder"),
         "the fake fork did not start"
     );
     let shim_env = install_ps_shim(&root.path, "persistent", &env);
@@ -84,7 +85,7 @@ fn cleanup_inspection_signals_nothing_when_the_identity_changes_between_attempts
     let _reaped = Reaper {
         root: root.path.clone(),
     };
-    assert!(started(&state, "server"), "the fake server did not start");
+    assert!(inspection_started(&state, "server"), "the fake server did not start");
     let mut shim_env = install_ps_shim(&root.path, "swap", &env);
     set_var(&mut shim_env, "PS_SHIM_SWAP_FROM", &server.to_string());
     set_var(&mut shim_env, "PS_SHIM_SWAP_TO", &unrelated.to_string());

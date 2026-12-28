@@ -182,6 +182,8 @@ mod inspection_persistent_tests;
 #[cfg(test)]
 mod inspection_stall_tests;
 #[cfg(test)]
+mod inspection_started;
+#[cfg(test)]
 mod inspection_transient_tests;
 #[cfg(test)]
 mod lang_harness_tests;

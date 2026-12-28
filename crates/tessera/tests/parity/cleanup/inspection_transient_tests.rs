@@ -2,8 +2,9 @@
 use crate::test_dir::TestDir;
 
 use super::failed_at_the_ps_cap::failed_at_the_ps_cap;
-use super::fork_stop_tests::{adapter, fork_setup, start, started};
+use super::fork_stop_tests::{adapter, fork_setup, start};
 use super::inspection_hang_bounds::HANG_LAST_RESORT;
+use super::inspection_started::inspection_started;
 use super::{
     install_ps_shim, is_alive, ps_shim_running, read_shim_trace, run_sh, shim_reservations,
     wait_until, Reaper, ShimEvidence,
@@ -22,7 +23,7 @@ fn cleanup_inspection_retries_a_transient_ps_timeout_and_stops_the_owned_server_
         root: root.path.clone(),
     };
     assert!(
-        started(&state, "server") && started(&state, "builder"),
+        inspection_started(&state, "server") && inspection_started(&state, "builder"),
         "the fake fork did not start"
     );
     let shim_env = install_ps_shim(&root.path, "transient", &env);
