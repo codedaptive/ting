@@ -6,6 +6,22 @@ use ::shared::git::default_vcs;
 use std::fs;
 
 #[test]
+fn unread_tracked_entries_make_the_working_copy_verdict_unknown() {
+    let vcs = default_vcs();
+    let root = temp_dir("held-unread-tracked-entries");
+    assert!(std::process::Command::new("git").args(["init", "-q"]).current_dir(&root).status().unwrap().success());
+    fs::write(root.join(".git/info/sparse-checkout"), "/*\n").unwrap();
+    fs::write(root.join(".git/index"), b"invalid index").unwrap();
+    assert!(matches!(crate::Vcs::is_sparse(&vcs, &root), Ok(true)));
+    assert!(crate::Vcs::tracked_entries(&vcs, &root).is_err());
+    assert!(matches!(crate::Vcs::sparse_leaves_out(&vcs, &root, "tracked.rs"), Ok(false)));
+    let held = super::held_verdict_in_working_copy(&vcs, &root);
+    for path in ["tracked.rs", "folder/file.rs"] {
+        assert_eq!(held(path), super::HeldVerdict::Unknown, "{path}");
+    }
+}
+
+#[test]
 fn held_in_working_copy_uses_the_injected_sparse_set() {
     let root = temp_dir("injected-sparse");
     let vcs = SparseVcs {
