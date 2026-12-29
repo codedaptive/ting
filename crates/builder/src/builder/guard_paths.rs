@@ -22,9 +22,8 @@ pub(super) fn guard_paths(root: &Path, paths: &[String], folder: Option<&str>) -
         let reason = match normal {
             None => Some(RefusalReason::OutsideRoot),
             Some(normal) => match verdicts.next().expect("path_scope_in answers one verdict per path") {
-                ScopeVerdict::Ignored | ScopeVerdict::LeftOut | ScopeVerdict::SparseUnread => {
-                    Some(RefusalReason::Ignored)
-                }
+                ScopeVerdict::Ignored | ScopeVerdict::LeftOut => Some(RefusalReason::Ignored),
+                ScopeVerdict::SparseUnread => Some(RefusalReason::NotRead),
                 ScopeVerdict::NotIndexable => Some(RefusalReason::NotIndexable),
                 ScopeVerdict::InScope => {
                     accepted.push(normal);
