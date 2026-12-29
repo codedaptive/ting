@@ -6,8 +6,8 @@ use super::DetectionContext;
 pub(crate) fn detect_framework_names_stamped(
     view: &FrameworkView<'_>,
     files: &[String],
-) -> (Vec<String>, Vec<(String, MarkerStamp)>) {
+) -> Option<(Vec<String>, Vec<(String, MarkerStamp)>)> {
     let context = DetectionContext::new(view.folder, files, view.files);
-    let names = context.framework_names();
-    (names, stat_markers(view, &context.probed()))
+    let (names, unread) = context.framework_names();
+    (!unread).then(|| (names, stat_markers(view, &context.probed())))
 }
