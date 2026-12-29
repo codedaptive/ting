@@ -3,7 +3,7 @@ use crate::GraphKey;
 use ::store::identity::graph_identity;
 use ::store::registry::{GraphRecord, RegistryState, StoreState};
 
-pub(super) fn published_graph<'a>(
+pub fn published_graph<'a>(
     state: &'a RegistryState,
     key: &GraphKey,
     outside_inputs_digest: &str,

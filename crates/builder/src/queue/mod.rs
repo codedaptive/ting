@@ -109,6 +109,8 @@ mod graph_target_key;
 mod graph_key;
 mod graph_key_of_record;
 mod recorded_pinned_graph;
+mod published_graph;
+mod graph_identity_fields_of;
 mod graph_key_layer;
 mod graph_runner;
 mod builder_queue_enqueue_graph;
@@ -117,6 +119,8 @@ mod builder_queue_graph_job;
 mod builder_queue_need_graph;
 pub use graph_key::GraphKey;
 pub use recorded_pinned_graph::recorded_pinned_graph;
+pub use published_graph::published_graph;
+pub(crate) use graph_identity_fields_of::graph_identity_fields_of;
 pub use graph_target::GraphTarget;
 #[cfg(test)]
 mod graph_target_key_tests;
@@ -124,6 +128,10 @@ mod graph_target_key_tests;
 mod graph_key_of_record_tests;
 #[cfg(test)]
 mod recorded_pinned_graph_tests;
+#[cfg(test)]
+mod published_graph_tests;
+#[cfg(test)]
+mod graph_identity_fields_of_tests;
 #[cfg(test)]
 mod graph_key_layer_tests;
 #[cfg(test)]

@@ -4,9 +4,9 @@ use std::time::Duration;
 
 use super::build_graph_file::build_graph_file;
 use super::fill_graph_search::fill_graph_search;
-use super::graph_identity_fields_of::graph_identity_fields_of;
 use super::job_time_left::job_time_left;
 use super::service_shared::ServiceShared;
+use crate::queue::graph_identity_fields_of;
 use crate::GraphTarget;
 use ::index::{now_ms, IndexOptions, INDEXED_AT_COMMIT_KEY, MAX_SOURCE_FILE_SIZE_BYTES};
 use ::repo_state::{materialize_commit, Revision, Vcs};

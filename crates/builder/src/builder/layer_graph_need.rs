@@ -1,6 +1,6 @@
 use super::graph_need::GraphNeed;
-use super::published_graph::published_graph;
 use super::root_from_nothing::root_from_nothing;
+use crate::queue::published_graph;
 use crate::{GraphKey, GraphTarget};
 use ::store::registry::RegistryState;
 

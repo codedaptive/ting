@@ -150,7 +150,11 @@ mod buffered_answer;
 mod fail_open;
 mod fail_if_gone;
 mod open_layer_base;
+mod layer_open_mode;
 mod open_own_layer;
+mod open_status_own_layer;
+#[cfg(test)]
+mod open_status_own_layer_tests;
 mod open_own_layer_with;
 mod open_own_view;
 mod open_own_view_pinned;
@@ -311,9 +315,6 @@ mod end_registry_job;
 mod end_stale_registry_jobs;
 mod fill_graph_search;
 mod finish_graph_file;
-mod graph_identity_fields_of;
-#[cfg(test)]
-mod graph_identity_fields_of_tests;
 mod graph_prepared;
 mod graph_preparing_tree;
 #[cfg(test)]
@@ -325,9 +326,6 @@ mod open_graph_chain;
 mod open_preparing_graph;
 mod prepare_graph_job;
 mod publish_graph_file;
-mod published_graph;
-#[cfg(test)]
-mod published_graph_tests;
 mod snapshot_graph_source;
 mod bring_root_to_commit;
 mod copy_graph_over_moved_parent;
@@ -543,6 +541,7 @@ pub use build_finished::build_finished;
 pub use layer_finished::layer_finished;
 pub use open_layer_base::open_layer_base;
 pub use open_own_layer::open_own_layer;
+pub use open_status_own_layer::open_status_own_layer;
 pub use open_own_view_with_root_graph::open_own_view_with_root_graph;
 pub use own_view_with_root_graph::OwnViewWithRootGraph;
 pub use read_layer_currency_in::read_layer_currency_in;
