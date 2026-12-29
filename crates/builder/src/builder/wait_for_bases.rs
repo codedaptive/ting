@@ -38,7 +38,11 @@ pub(super) fn wait_for_bases<'a>(
         return (state, false);
     }
     for (key, need) in keys.iter().zip(needs) {
-        match wait_on_graph(&mut state, key, need) {
+        let (wait, released) = wait_on_graph(&mut state, key, need);
+        if released {
+            shared.notify();
+        }
+        match wait {
             Ok(Wait::Ready) => {}
             Ok(Wait::Queued) => {
                 shared.notify();
@@ -46,10 +50,9 @@ pub(super) fn wait_for_bases<'a>(
             }
             Ok(Wait::Blocked) => return (wait_for_jobs(shared, state), false),
             Err(error) => {
-                shared.notify();
                 drop(state);
                 shared.log(&error);
-                return (shared.lock(), false);
+                return (wait_for_jobs(shared, shared.lock()), false);
             }
         }
     }

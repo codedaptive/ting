@@ -117,6 +117,7 @@ mod worker_child;
 mod zit_overrun_ends_only_its_worker;
 mod zit_killed_worker_releases_its_reservation;
 mod zit_extensionless_shebang;
+mod zit_explicit_graph_wait;
 mod zit_fallback_only_not_indexed;
 mod zit_failed_root_requeue;
 mod zit_graph_discard_holds;

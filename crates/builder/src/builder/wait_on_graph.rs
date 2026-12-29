@@ -1,10 +1,30 @@
+use std::path::Path;
+
 use super::base_wait::Wait;
 use super::graph_need::GraphNeed;
 use super::hold_key::HoldKey;
 use super::service_state::ServiceState;
+use crate::folder::release_writer_lock_in;
 use crate::JobKind;
+use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ::watch_sync::WatchSyncError;
 
-pub(super) fn wait_on_graph(state: &mut ServiceState, key: &HoldKey, need: Option<GraphNeed>) -> Result<Wait, String> {
+pub(super) fn wait_on_graph(
+    state: &mut ServiceState,
+    key: &HoldKey,
+    need: Option<GraphNeed>,
+) -> (Result<Wait, String>, bool) {
+    let problem = current_problem(state, key, need.as_ref());
+    let wait = queue_graph(state, key, need);
+    let problem = match &wait {
+        Err(error) => Some(format!("could not queue the preparation of its graph: {error}")),
+        Ok(_) => problem,
+    };
+    let released = problem.is_some_and(|problem| release_build_callers(state, key, &problem));
+    (wait, released)
+}
+
+fn queue_graph(state: &mut ServiceState, key: &HoldKey, need: Option<GraphNeed>) -> Result<Wait, String> {
     let need = match need {
         None | Some(GraphNeed::Unread(_)) => return Ok(Wait::Blocked),
         Some(need) => need,
@@ -33,3 +53,58 @@ pub(super) fn wait_on_graph(state: &mut ServiceState, key: &HoldKey, need: Optio
     state.graph_waits.insert(key.clone(), graph);
     Ok(if queue { Wait::Queued } else { Wait::Blocked })
 }
+
+fn current_problem(state: &ServiceState, key: &HoldKey, need: Option<&GraphNeed>) -> Option<String> {
+    let graph = match need {
+        Some(GraphNeed::Prepare(target, _)) => Some(target.key()),
+        _ => state.graph_waits.get(key).cloned(),
+    };
+    let failed = graph.as_ref().is_some_and(|graph| state.graph_failed.contains(graph));
+    let active = graph.as_ref().is_some_and(|graph| state.queue.graph_job(graph).is_some());
+    graph_problem(need, failed, active)
+}
+
+fn graph_problem(need: Option<&GraphNeed>, failed: bool, active: bool) -> Option<String> {
+    match need {
+        Some(GraphNeed::Unread(reason)) => Some(reason.clone()),
+        None | Some(GraphNeed::Prepare(..)) if failed && !active => {
+            Some("the preparation of its graph failed".into())
+        }
+        _ => None,
+    }
+}
+
+fn release_build_callers(state: &mut ServiceState, key: &HoldKey, problem: &str) -> bool {
+    let ids: Vec<String> = state
+        .queue
+        .state()
+        .waiting
+        .into_iter()
+        .filter(|job| {
+            job.root == key.root && job.folder == key.folder && matches!(job.kind, JobKind::Open | JobKind::ColdBuild)
+        })
+        .map(|job| job.id)
+        .filter(|id| state.waiters.contains_key(id))
+        .collect();
+    if ids.is_empty() {
+        return false;
+    }
+    if state.explicit_builds.remove(key) {
+        let root = Path::new(&key.root);
+        if ids.iter().any(|id| state.rebuild_jobs.contains(id)) {
+            release_writer_lock_in(root, key.folder.as_deref(), REBUILD_LOCK_FILE);
+        }
+        release_writer_lock_in(root, key.folder.as_deref(), WRITER_LOCK_FILE);
+    }
+    let message = format!("the build of {} is queued and waits on its graph: {problem}", key.root);
+    let failure = WatchSyncError::Failed(message);
+    let mut released = false;
+    for id in ids {
+        released |= state.outcomes.insert(id, Err(failure.clone())).is_none();
+    }
+    released
+}
+
+#[cfg(test)]
+#[path = "wait_on_graph_tests.rs"]
+mod tests;
