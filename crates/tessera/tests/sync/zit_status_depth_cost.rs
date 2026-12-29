@@ -8,7 +8,8 @@ mod integration {
         commit_scope_digest_with_facts, commit_scope_rules, read_folder_lineage, RequiredChain,
         RequiredStep, Revision, Vcs,
     };
-    use ::store::NodeReads;
+    use ::store::registry::{Registry, StoreState};
+    use ::store::{LayerOrigin, NodeReads, StateRead};
     use serde_json::json;
 
     use crate::builder_service_support::in_process_with;
@@ -41,6 +42,10 @@ mod integration {
             branches.push(branch);
         }
 
+        for n in 1..=2 {
+            git(&roots[0], &["branch", &format!("alias{n}"), &branches[n]]);
+        }
+
         let state = tree.root.join("state");
         let (mut wire, jobs, serving) = in_process_with(&state, |options| {
             options.timing.open_wait = Duration::ZERO;
@@ -62,6 +67,21 @@ mod integration {
                 std::thread::sleep(Duration::from_millis(20));
             }
             assert!(jobs.ended_ok("open", root.to_str().unwrap()), "{:?}", jobs.all());
+            let registry = Registry::open(&state).unwrap();
+            let graphs = registry.read().unwrap().graphs;
+            let identities: Vec<_> = (0..depth - 1).map(|n| {
+                let graph = graphs.iter().find(|graph| graph.commit == commits[n].0 && graph.state == StoreState::Published).unwrap();
+                if n == 1 || n == 2 {
+                    registry.add_graph_branch(graph.graph_id, &format!("alias{n}")).unwrap();
+                }
+                graph.identity.clone().unwrap()
+            }).collect();
+            let graphs = registry.read().unwrap().graphs;
+            for n in 1..identities.len().min(3) {
+                let graph = graphs.iter().find(|graph| graph.identity.as_ref() == Some(&identities[n])).unwrap();
+                assert!(graph.branches.contains(&branches[n]));
+                assert!(graph.branches.contains(&format!("alias{n}")));
+            }
             let fixture = RecordingVcs::default();
             let common = fixture.shared_store(root).unwrap();
             let expected = RequiredChain::Layers {
@@ -129,6 +149,19 @@ mod integration {
                 &|| { chain_opens.fetch_add(1, Ordering::SeqCst); },
             ).unwrap().unwrap();
             assert_eq!(chain_opens.load(Ordering::SeqCst), 1, "depth {depth}");
+            let waiting = ::builder::open_own_view_with_root_graph(&state, root, None).unwrap().unwrap();
+            for (mode, opened) in [("status", &view), ("waiting", &waiting.view)] {
+                let StateRead::Read { states, .. } = opened.read_one_state(|_| Ok(())).unwrap() else {
+                    panic!("unsettled {mode} depth {depth}");
+                };
+                assert_eq!(states.len(), depth, "{mode} depth {depth}");
+                assert!(matches!(states[0].origin, Some(LayerOrigin::Own { .. })), "{mode} depth {depth}");
+                for (state, n) in states[1..].iter().zip((0..depth - 1).rev()) {
+                    assert_eq!(state.origin, Some(LayerOrigin::Graph {
+                        branch: branches[n].clone(), identity: identities[n].clone(),
+                    }), "{mode} depth {depth}");
+                }
+            }
             for branch in &branches[..depth] {
                 let file = format!("{branch}.rs");
                 let marker = format!("{branch}_marker");
