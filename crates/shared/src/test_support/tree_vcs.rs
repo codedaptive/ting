@@ -9,6 +9,7 @@ pub struct TreeVcs {
     pub entries: BTreeMap<&'static [u8], (Kind, &'static [u8])>,
     pub calls: Mutex<Vec<(&'static str, String)>>,
     pub short_reads: bool,
+    pub fail_files: bool,
 }
 
 impl TreeVcs {
@@ -17,6 +18,7 @@ impl TreeVcs {
             entries: rows.iter().map(|&(path, kind, bytes)| (path, (kind, bytes))).collect(),
             calls: Mutex::default(),
             short_reads: false,
+            fail_files: false,
         }
     }
 }
@@ -29,6 +31,9 @@ impl Vcs for TreeVcs {
 
     fn files_at_revision(&self, _: &Path, _: &Revision) -> Result<Vec<RevisionEntry>, VcsError> {
         self.calls.lock().unwrap().push(("files_at_revision", String::new()));
+        if self.fail_files {
+            return Err(VcsError::Unavailable);
+        }
         Ok(self.entries.iter().map(|(path, (kind, bytes))| {
             let name = String::from_utf8_lossy(path).into_owned();
             let size = matches!(kind, Kind::File | Kind::ExecutableFile | Kind::Link)

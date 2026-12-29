@@ -80,6 +80,10 @@ mod revision_file_source_paths;
 #[cfg(test)]
 mod revision_file_source_tests;
 #[cfg(test)]
+mod revision_file_source_dir_state_tests;
+#[cfg(test)]
+mod revision_file_source_held_dir_state_tests;
+#[cfg(test)]
 mod revision_file_source_git_tests;
 
 pub use dir_entry::DirEntry;

@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use ccvcslib::{RevisionEntryKind as Kind, Vcs};
-use crate::{DirListing, EntryKind, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry};
+use crate::{DirListing, DirState, EntryKind, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry};
 use super::held_paths::HeldPaths;
 use super::revision_canonical::revision_canonical;
 use super::revision_children::revision_children;
@@ -72,6 +72,18 @@ impl<V: Vcs + Sync + ?Sized> FileSource for RevisionFileSource<'_, V> {
             Ok(LeftOut(rel)) => {
                 self.entries().is_ok_and(|entries| revision_kind(entries, &rel) == Some(Kind::Folder))
             }
+        }
+    }
+
+    fn dir_state(&self, path: &Path) -> DirState {
+        match self.place(path) {
+            Err(_) => DirState::NotDir,
+            Ok(Outside(source) | Held(source, _)) => source.dir_state(path),
+            Ok(LeftOut(rel)) => match self.entries() {
+                Err(_) => DirState::NotRead,
+                Ok(entries) if revision_kind(entries, &rel) == Some(Kind::Folder) => DirState::Dir,
+                Ok(_) => DirState::NotDir,
+            },
         }
     }
 
