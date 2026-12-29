@@ -1,6 +1,7 @@
 use super::ColdContext;
 use crate::context::ResolutionContext;
-use ::shared::{DirState, FileSource, Language, Node, NodeKind};
+use crate::disk_paths::{is_known_path, source_entry_exists};
+use ::shared::{DirState, FileSource, FileSourceError, Language, Node, NodeKind};
 use std::path::PathBuf;
 use std::sync::{atomic::Ordering, Arc, PoisonError};
 
@@ -109,6 +110,12 @@ impl ResolutionContext for ColdContext {
     }
     fn file_exists(&self, path: &str) -> bool {
         self.indexed_or_on_disk(path)
+    }
+    fn try_file_exists(&self, path: &str) -> Result<bool, FileSourceError> {
+        if is_known_path(&self.files.indexed_files, path) {
+            return Ok(true);
+        }
+        source_entry_exists(self.source.as_ref(), &self.root, path)
     }
     fn is_directory(&self, path: &str) -> bool {
         self.disk_is_directory(path)

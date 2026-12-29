@@ -36,7 +36,7 @@ impl ColdContext {
     pub(super) fn indexed_or_on_disk(&self, path: &str) -> bool {
         is_known_path(&self.files.indexed_files, path)
             || self.file_exists_cache.cached(path, || {
-                source_entry_exists(self.source.as_ref(), &self.root, path)
+                source_entry_exists(self.source.as_ref(), &self.root, path) == Ok(true)
             })
     }
 

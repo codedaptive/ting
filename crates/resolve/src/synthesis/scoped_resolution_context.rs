@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use ::resolve_base::context::{FileReads, ResolutionContext};
-use ::shared::Node;
+use ::shared::{FileSourceError, Node};
 
 pub(crate) struct ScopedResolutionContext<'a> {
     pub(super) inner: &'a dyn ResolutionContext,
@@ -80,6 +80,10 @@ impl ResolutionContext for ScopedResolutionContext<'_> {
 
     fn file_exists(&self, path: &str) -> bool {
         self.inner.file_exists(path)
+    }
+
+    fn try_file_exists(&self, path: &str) -> Result<bool, FileSourceError> {
+        self.inner.try_file_exists(path)
     }
 
     fn is_directory(&self, path: &str) -> bool {
