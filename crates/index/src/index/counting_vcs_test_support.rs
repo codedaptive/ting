@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use ::repo_state::git::{ChangedPath, GitVcs, OwnRepository, Revision, RevisionEntry, SiblingWorkingCopy, TrackedEntry, Vcs, VcsError, WorkingCopyFiles};
+use ::repo_state::git::{ChangedPath, ConfigSetting, GitVcs, OwnRepository, Revision, RevisionEntry, SiblingWorkingCopy, TrackedEntry, Vcs, VcsError, WorkingCopyFiles};
 
 #[derive(Default)]
 pub(super) struct CountingVcs {
@@ -14,6 +14,7 @@ impl Vcs for CountingVcs {
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError> { self.inner.working_copy_root(dir) }
     fn own_repository(&self, dir: &Path) -> Result<OwnRepository, VcsError> { self.inner.own_repository(dir) }
     fn is_sparse(&self, dir: &Path) -> Result<bool, VcsError> { self.inner.is_sparse(dir) }
+    fn config_origin(&self, dir: &Path, key: &str) -> Result<Option<ConfigSetting>, VcsError> { self.inner.config_origin(dir, key) }
     fn sparse_leaves_out(&self, dir: &Path, path: &str) -> Result<bool, VcsError> { self.inner.sparse_leaves_out(dir, path) }
     fn tracked_entries(&self, dir: &Path) -> Result<Vec<TrackedEntry>, VcsError> { self.inner.tracked_entries(dir) }
     fn files_at_revision(&self, dir: &Path, revision: &Revision) -> Result<Vec<RevisionEntry>, VcsError> { self.inner.files_at_revision(dir, revision) }

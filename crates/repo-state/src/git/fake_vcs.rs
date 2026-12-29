@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
 use super::{ChangedPath, Lineage, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
-use ::vcs::{RevisionEntry, TrackedEntry};
+use ::vcs::{ConfigSetting, RevisionEntry, TrackedEntry};
 
 #[allow(clippy::type_complexity)]
 pub struct FakeVcs {
@@ -21,6 +21,7 @@ pub struct FakeVcs {
     pub sparse_leaves_out: Box<dyn Fn(&Path, &str) -> Result<bool, VcsError>>,
     pub revision_distance: Box<dyn Fn(&Path, &Revision, &Revision) -> Result<u64, VcsError>>,
     pub lineage: Box<dyn Fn(&Path) -> Result<Lineage, VcsError>>,
+    pub config_origin: Box<dyn Fn(&Path, &str) -> Result<Option<ConfigSetting>, VcsError>>,
     pub calls: RefCell<Vec<(&'static str, PathBuf)>>,
 }
 

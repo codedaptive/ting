@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use super::fake_vcs::FakeVcs;
 use super::{Lineage, Revision, SiblingWorkingCopy, Vcs, VcsError};
-use ::vcs::{ChangedPath, RevisionEntry, TrackedEntry, WorkingCopyFiles};
+use ::vcs::{ChangedPath, ConfigSetting, RevisionEntry, TrackedEntry, WorkingCopyFiles};
 
 fn record(fake: &FakeVcs, method: &'static str, dir: &Path) {
     fake.calls.borrow_mut().push((method, dir.to_path_buf()));
@@ -116,5 +116,10 @@ impl Vcs for FakeVcs {
     fn lineage(&self, dir: &Path) -> Result<Lineage, VcsError> {
         record(self, "lineage", dir);
         (self.lineage)(dir)
+    }
+
+    fn config_origin(&self, dir: &Path, key: &str) -> Result<Option<ConfigSetting>, VcsError> {
+        record(self, "config_origin", dir);
+        (self.config_origin)(dir, key)
     }
 }

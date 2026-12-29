@@ -4,6 +4,10 @@ pub use ::vcs::{
     WorkTreeState, WorkingCopyFiles, WorktreeLink,
 };
 #[cfg(any(test, feature = "test-support"))]
+pub use ::vcs::{ConfigScope, ConfigSetting};
+mod sparse_checkout_on;
+pub use sparse_checkout_on::sparse_checkout_on;
+#[cfg(any(test, feature = "test-support"))]
 pub mod fake_vcs;
 #[cfg(any(test, feature = "test-support"))]
 mod fake_vcs_default;
@@ -25,6 +29,8 @@ mod test_dir_as_ref;
 mod test_dir_subdir;
 #[cfg(test)]
 mod fake_vcs_vcs_tests;
+#[cfg(test)]
+mod sparse_checkout_on_tests;
 #[cfg(test)]
 mod test_dir_tests;
 #[cfg(test)]

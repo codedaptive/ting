@@ -10,7 +10,7 @@ pub fn read_left_out_paths(vcs: &dyn Vcs, root: &Path) -> Option<HashSet<String>
         RootTop::Held => return Some(HashSet::new()),
         RootTop::Unknown => return None,
     };
-    let dirty: HashSet<PathBuf> = match vcs.is_sparse(root) {
+    let dirty: HashSet<PathBuf> = match crate::sparse_checkout_on(vcs, root) {
         Ok(true) => vcs.dirty_paths(root).ok()?.into_iter().map(PathBuf::from).collect(),
         Ok(false) | Err(VcsError::NotAWorkingCopy) => HashSet::new(),
         Err(_) => return None,

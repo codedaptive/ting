@@ -149,3 +149,4 @@ mod zit_old_format_index_rebuild;
 mod zit_search_counts_fill;
 mod zit_failed_hold_retry;
 mod zit_sync_root_behind;
+mod zit_tree_sync_held_check;

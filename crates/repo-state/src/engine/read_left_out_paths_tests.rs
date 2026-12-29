@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::read_left_out_paths::read_left_out_paths;
 use crate::fake_vcs::FakeVcs;
-use ::vcs::{RevisionEntryKind, TrackedEntry, VcsError, WorkTreeState};
+use ::vcs::{ConfigScope, ConfigSetting, RevisionEntryKind, TrackedEntry, VcsError, WorkTreeState};
 
 #[test]
 fn read_left_out_paths_reads_entries_only_under_a_known_top() {
@@ -37,10 +37,36 @@ fn read_left_out_paths_reads_entries_only_under_a_known_top() {
         );
     }
 
-    for row in ["tracked entries", "dirty paths", "sparse leaves out"] {
+    for (row, config, expected) in [
+        ("covering checkout", Some("true"), HashSet::from(["outside.rs".to_owned()])),
+        ("disabled with leftover patterns", Some("false"), HashSet::new()),
+        ("plain checkout", None, HashSet::new()),
+    ] {
         let vcs = FakeVcs {
             working_copy_root: Box::new(|_| Ok("repo".into())),
-            is_sparse: Box::new(|_| Ok(true)),
+            is_sparse: Box::new(|_| Ok(false)),
+            config_origin: Box::new(move |_, _| Ok(config.map(|value| ConfigSetting {
+                value: value.into(),
+                scope: ConfigScope::Local,
+                origin: "/repo/.git/config".into(),
+            }))),
+            tracked_entries: Box::new(|_| Ok(vec![TrackedEntry {
+                path: "outside.rs".into(),
+                kind: RevisionEntryKind::File,
+                state: WorkTreeState::CheckedOut,
+            }])),
+            dirty_paths: Box::new(|_| Ok(vec!["outside.rs".into()])),
+            sparse_leaves_out: Box::new(|_, path| Ok(path == "outside.rs")),
+            ..Default::default()
+        };
+        assert_eq!(read_left_out_paths(&vcs, Path::new("repo")), Some(expected), "{row}");
+    }
+
+    for row in ["tracked entries", "dirty paths", "sparse leaves out", "config"] {
+        let vcs = FakeVcs {
+            working_copy_root: Box::new(|_| Ok("repo".into())),
+            is_sparse: Box::new(move |_| Ok(row != "config")),
+            config_origin: Box::new(|_, _| Err(VcsError::Failed("config failed".into()))),
             tracked_entries: Box::new(move |_| {
                 if row == "tracked entries" {
                     Err(VcsError::Failed("tracked entries failed".into()))
@@ -63,5 +89,12 @@ fn read_left_out_paths_reads_entries_only_under_a_known_top() {
             ..Default::default()
         };
         assert_eq!(read_left_out_paths(&vcs, Path::new("repo")), None, "{row}");
+        if row == "config" {
+            assert_eq!(
+                vcs.calls.borrow().iter().map(|(name, _)| *name).collect::<Vec<_>>(),
+                vec!["working_copy_root", "is_sparse", "config_origin"],
+                "{row}"
+            );
+        }
     }
 }

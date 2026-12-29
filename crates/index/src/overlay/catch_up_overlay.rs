@@ -51,7 +51,7 @@ pub fn catch_up_overlay(
         }
         OverlayCurrency::Current if can_reuse(&layer, vcs, folder)? => {
             let handle = layer.into_store();
-            let sparse = match vcs.is_sparse(folder) {
+            let sparse = match ::repo_state::sparse_checkout_on(vcs, folder) {
                 Ok(sparse) => sparse,
                 Err(VcsError::NotAWorkingCopy) => false,
                 Err(error) => return Err(OverlayError::Vcs(error)),
