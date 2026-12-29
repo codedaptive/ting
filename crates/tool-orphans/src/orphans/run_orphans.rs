@@ -8,7 +8,9 @@ use source_files::load_scan_config_with;
 use std::path::Path;
 use store::{FileReads, StoreError, SyncReads};
 use tool_support::completeness::NotIndexedCounts;
+use tool_support::folder::sparse_top_of;
 use tool_support::handlers::format_refusal;
+use tool_support::handlers::xiu::NOT_READ;
 use tool_support::queries_shared::{changed_files, ref_exists, ChangeStatus, ChangedSet};
 use vcs::{Revision, Vcs};
 
@@ -27,11 +29,10 @@ pub fn run_orphans<'a>(
         Ok(passed) => passed,
         Err(guidance) => return Ok(guidance),
     };
-    let unsynced = check_index_currency(reads, files, root, &diff.files)?;
-    if let Some(text) = currency_failure(&unsynced) {
-        let noun = if unsynced.len() == 1 { "file" } else { "files" };
-        let why = format!("the index has not caught up with {} {noun}", unsynced.len());
-        return Ok(OrphansAnswer::ReadGuidance { text, why, used: unsynced });
+    let top = sparse_top_of(vcs, root);
+    let (unsynced, unread) = check_index_currency(reads, files, root, &diff.files, vcs, &top)?;
+    if let Some(guidance) = currency_guidance(unsynced, &unread) {
+        return Ok(guidance);
     }
     let report = match find_orphans(store, &diff.files, io(&Revision(merge_base.clone())).as_ref()) {
         Ok(report) => report,
@@ -59,6 +60,28 @@ pub fn run_orphans<'a>(
         stale_files: Vec::new(),
     };
     Ok(OrphansAnswer::Report { output, json })
+}
+
+fn currency_guidance(unsynced: Vec<String>, unread: &[String]) -> Option<OrphansAnswer> {
+    let mut messages = Vec::new();
+    let mut reasons = Vec::new();
+    if let Some(text) = currency_failure(&unsynced) {
+        let noun = if unsynced.len() == 1 { "file" } else { "files" };
+        messages.push(text);
+        reasons.push(format!("the index has not caught up with {} {noun}", unsynced.len()));
+    }
+    if !unread.is_empty() {
+        messages.push(format!("✗ {NOT_READ}: {}", unread.join(", ")));
+        reasons.push(NOT_READ.into());
+    }
+    if messages.is_empty() {
+        return None;
+    }
+    Some(OrphansAnswer::ReadGuidance {
+        text: messages.join("\n"),
+        why: reasons.join("; "),
+        used: unsynced,
+    })
 }
 
 /// The checks before the index is read, in order: base given, format (`format_refusal`), base ref known, merge base,

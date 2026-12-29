@@ -6,6 +6,7 @@ mod integration {
     use ::shared::{FileRecord, Language};
     use ::store::location::database_path;
     use ::store::{Store, StoreBatch};
+    use ::tool_support::folder::SparseTop;
     use ::tool_support::project::IndexedProject;
     use ::tool_support::queries_shared::{ChangeStatus, ChangedFile};
     #[cfg(unix)]
@@ -27,7 +28,9 @@ mod integration {
         writer.write_batch(&StoreBatch { nodes: &[], edges: &[], references: &[], files: records }).unwrap();
         writer.close().unwrap();
         let project = IndexedProject::open(&root.path).unwrap();
-        check_index_currency(project.graph().store(), project.file_source(), project.root(), files).unwrap()
+        let (unsynced, unread) = check_index_currency(project.graph().store(), project.file_source(), project.root(), files, &::shared::git::default_vcs(), &SparseTop::Held).unwrap();
+        assert_eq!(unread, Vec::<String>::new());
+        unsynced
     }
 
     #[test]

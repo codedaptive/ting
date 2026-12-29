@@ -11,7 +11,7 @@ use super::fake_file_reads_tests::FakeFileReads;
 use super::fake_orphans_io_tests::FakeIo;
 use super::fake_orphans_store_tests::{node, FakeStore};
 use super::fake_vcs_tests::FakeVcs;
-use vcs::{ChangedPath, ChangeKind, Changes};
+use vcs::{ChangedPath, ChangeKind, Changes, VcsError};
 
 struct BorrowedIo<'a>(&'a FakeIo);
 
@@ -100,6 +100,44 @@ fn unread_ranges_in_modified_and_renamed_files_are_refused() {
         let vcs = FakeVcs { changes: Some(Changes { paths: vec![ChangedPath { path: "a.ts".into(), kind }], patch: None }), ..Default::default() };
         assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("base"), None), OrphansAnswer::Guidance("✗ git could not read the changed lines of the diff (a very large diff can exceed the buffer the read allows), so no added symbol was checked; narrow the diff and run again".into()));
     }
+}
+
+#[test]
+fn run_orphans_names_changed_paths_not_read_when_sparse_membership_is_unknown() {
+    use shared::test_support::{FileSourceFixture, MemoryFileSource};
+
+    let root = Path::new("/fixture");
+    let files = MemoryFileSource::from_fixture(root, &FileSourceFixture::contract(), None, false);
+    let vcs = FakeVcs {
+        root_error: VcsError::Unavailable,
+        changes: Some(Changes {
+            paths: vec![
+                ChangedPath { path: "src/a.ts".into(), kind: ChangeKind::Added },
+                ChangedPath { path: "src/b.ts".into(), kind: ChangeKind::Added },
+            ],
+            patch: Some(String::new()),
+        }),
+        ..Default::default()
+    };
+    let io = FakeIo::default();
+    let answer = run_orphans(
+        &vcs,
+        &FakeStore::default(),
+        &FakeFileReads,
+        &FakeFileReads,
+        &files,
+        &|_| Box::new(BorrowedIo(&io)),
+        root,
+        &OrphansArgs { base: Some("base".into()), format: None },
+        NotIndexedCounts::default(),
+    ).unwrap();
+    assert!(matches!(
+        &answer,
+        OrphansAnswer::ReadGuidance { text, why, used }
+            if text.contains("not read") && text.contains("src/a.ts") && text.contains("src/b.ts")
+                && why.contains("not read") && used.is_empty()
+    ), "{answer:?}");
+    assert_eq!(vcs.root_calls.get(), 1);
 }
 
 #[test]
