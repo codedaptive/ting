@@ -2,14 +2,64 @@
 use ::repo_state::Vcs;
 use ::server_core::protocol::{FreshSync, FreshSyncError};
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
-use ::shared::Language;
+use ::shared::{
+    DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, Language,
+    UnnamedEntry,
+};
 use ::tool_parse_check::handlers::xiu_module_path::answer_module_path;
 use ::tool_support::checkpoint::{BudgetedSync, FreshBudget};
 use ::tool_support::project::test_project::{file_record, TestProject};
 use serde_json::{json, Value};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+
+struct RefusingSource {
+    inner: MemoryFileSource,
+    refused: Option<PathBuf>,
+}
+
+impl FileSource for RefusingSource {
+    fn read_files(&self, requests: &[FileRequest], limit: u64) -> Vec<Result<FileRead, FileSourceError>> {
+        self.inner.read_files(requests, limit)
+    }
+
+    fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> {
+        self.inner.list_directory(path)
+    }
+
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
+        self.inner.unnamed_paths(path)
+    }
+
+    fn is_dir(&self, path: &Path) -> bool {
+        self.inner.is_dir(path)
+    }
+
+    fn dir_state(&self, path: &Path) -> DirState {
+        self.inner.dir_state(path)
+    }
+
+    fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        self.inner.canonicalize(path)
+    }
+
+    fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        if self.refused.as_deref() == Some(path) {
+            Err(FileSourceError::Io("permission denied".into()))
+        } else {
+            self.inner.metadata(path)
+        }
+    }
+
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        self.inner.symlink_metadata(path)
+    }
+
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
+        self.inner.read_link(path)
+    }
+}
 
 struct CountingSync(AtomicUsize);
 
@@ -17,6 +67,65 @@ impl FreshSync for CountingSync {
     fn sync_now(&self, _: &Path) -> Result<usize, FreshSyncError> {
         self.0.fetch_add(1, Ordering::SeqCst);
         Ok(0)
+    }
+}
+
+#[test]
+fn answer_module_path_reports_refused_target_and_owner_as_unread() {
+    let target = "src/net/http.rs";
+    let contents = [
+        ("Cargo.toml", "[package]\nname = \"my-app\"\n"),
+        ("src/lib.rs", "pub mod net;\n"),
+        ("src/net.rs", "pub mod http;\n"),
+        (target, "pub fn request() {}\n"),
+    ];
+    let records: Vec<_> = contents[1..]
+        .iter()
+        .map(|(path, text)| {
+            let mut record = file_record(path, Language::Rust, 1);
+            record.content_hash = ::source_files::hash_content(text);
+            record
+        })
+        .collect();
+    let fixture = TestProject::with_rows("module-path-refused", &[], &[], &records, false);
+    let mut source = FileSourceFixture::contract();
+    source.files = contents
+        .iter()
+        .map(|(path, text)| ((*path).into(), text.as_bytes().to_vec()))
+        .collect();
+    let mut answers = Vec::new();
+    for refused in [Some(target), Some("src/net.rs"), None] {
+        let files = RefusingSource {
+            inner: MemoryFileSource::from_fixture(fixture.root(), &source, None, false),
+            refused: refused.map(|path| fixture.root().join(path)),
+        };
+        let project = fixture.open().with_file_source(Arc::new(files));
+        let sync = CountingSync(AtomicUsize::new(0));
+        let args = json!({"file": target, "language": "rust"});
+        let response = answer_module_path(
+            &project,
+            args.as_object().unwrap(),
+            Some(BudgetedSync {
+                sync: &sync,
+                budget: FreshBudget::start(30_000),
+            }),
+        );
+        let answer: Value = serde_json::from_str(&response.content[0].text).unwrap();
+        answers.push((refused, answer, sync.0.load(Ordering::SeqCst)));
+    }
+    for (refused, answer, syncs) in answers {
+        assert_eq!(answer["file"], target, "{refused:?}: {answer}");
+        assert_eq!(answer["language"], "rust", "{refused:?}: {answer}");
+        if refused.is_some() {
+            assert_eq!(syncs, 0, "{refused:?}: {answer}");
+            assert_eq!(answer.get("hash"), Some(&Value::Null), "{refused:?}: {answer}");
+            assert_eq!(answer.get("module_path"), Some(&Value::Null), "{refused:?}: {answer}");
+            assert_eq!(answer["not_indexed"], ::tool_support::handlers::xiu::NOT_READ, "{refused:?}: {answer}");
+            assert_eq!(answer.get("not_found"), None, "{refused:?}: {answer}");
+            assert_eq!(answer.get("files"), None, "{refused:?}: {answer}");
+        } else {
+            assert_eq!(answer["module_path"], "crate::net::http", "{answer}");
+        }
     }
 }
 
