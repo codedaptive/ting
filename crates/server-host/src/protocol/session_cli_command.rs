@@ -2,7 +2,10 @@ use super::first_build_answer::first_build_answer;
 use super::absolute_param::absolute_param;
 use super::asks_for_json::asks_for_json;
 use super::cli_root::CliRoot;
+use super::fresh_call_bound::fresh_call_bound;
+use super::head_sync_wait::head_sync_wait;
 use super::lineage_command_answer::lineage_command_answer;
+use super::mark_head_stale::mark_head_stale;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::index_gate_note_in::index_gate_note_in;
@@ -86,6 +89,9 @@ impl Session {
             Some(root) => root,
             None => request.start.clone(),
         };
+        let behind = self.engine.builder.as_ref().filter(|_| !own && !no_wait).and_then(|builder| {
+            head_sync_wait(builder, &index_root, key.as_deref(), fresh_call_bound())
+        });
         let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key.clone()));
         let call = CliCommandCall {
             request: &request,
@@ -110,12 +116,14 @@ impl Session {
                 &mut std::io::sink(),
             )),
         };
-        let answer = command.answer_with_fault_log(&call, self.engine.fault_log.as_deref());
+        let mut answer = command.answer_with_fault_log(&call, self.engine.fault_log.as_deref());
         if answer.kind == AnswerKind::StaleLayerGuidance {
             if let Some(builder) = self.engine.builder.as_deref().filter(|_| !no_wait) {
                 ask_for_queued_job(builder, &call.index_root, key.as_deref());
             }
             *readiness = CallReadiness::CatchingUp(call.index_root.clone());
+        } else if let Some(detail) = behind.filter(|_| answer.exit_code == 0) {
+            mark_head_stale(&mut answer.stdout, detail);
         }
         serialize(answer)
     }

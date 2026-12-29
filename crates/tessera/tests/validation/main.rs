@@ -24,6 +24,7 @@ mod support;
 mod process_slot;
 #[path = "../cli/repo.rs"]
 mod repo;
+mod parity;
 mod resolve;
 mod server;
 pub(crate) use server::bounded_output;

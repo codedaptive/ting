@@ -1,5 +1,8 @@
+use super::fresh_call_bound::fresh_call_bound;
+use super::head_sync_wait::head_sync_wait;
 use super::index_gate_note::index_gate_note;
 use super::index_gate_note_in::index_gate_note_in;
+use super::mark_head_stale::mark_head_stale;
 use ::server_core::protocol::ErrorCode;
 use ::server_core::protocol::AnswerKind;
 use super::{CallReadiness, Session};
@@ -66,6 +69,19 @@ impl Session {
                 if let Some(note) = note {
                     note
                 } else {
+                    let selected_root = |path: &Path| {
+                        cli_index_root.map(Path::to_owned).or_else(|| {
+                            self.engine.projects.select_built_root(
+                                path,
+                                self.engine.builder.is_some(),
+                                ::server_core::anchor::server_data_folder().as_deref(),
+                            )
+                        })
+                    };
+                    let behind = self.engine.builder.as_ref().filter(|_| asks).and_then(|builder| {
+                        let root = selected_root(&project_path)?;
+                        head_sync_wait(builder, &root, hold_folder, fresh_call_bound())
+                    });
                     let call = ToolCall {
                         project_path,
                         focus: self.focus.clone(),
@@ -88,20 +104,18 @@ impl Session {
                         Some(root) => session.with_cli_index_root(root).with_cli_folder(cli_folder),
                         None => session,
                     };
-                    let answer = tool.call_in_session(&call, &session)
+                    let mut answer = tool.call_in_session(&call, &session)
                         .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?;
                     if answer.kind == AnswerKind::StaleLayerGuidance {
-                        let root = cli_index_root.map(Path::to_owned).or_else(|| {
-                            self.engine.projects.select_built_root(
-                                &call.project_path,
-                                self.engine.builder.is_some(),
-                                ::server_core::anchor::server_data_folder().as_deref(),
-                            )
-                        }).unwrap_or(call.project_path);
+                        let root = selected_root(&call.project_path).unwrap_or(call.project_path);
                         if let Some(builder) = self.engine.builder.as_deref().filter(|_| asks) {
                             ask_for_queued_job(builder, &root, hold_folder);
                         }
                         *readiness = CallReadiness::CatchingUp(root);
+                    } else if let Some(detail) = behind.filter(|_| !answer.is_error) {
+                        if let [item] = answer.content.as_mut_slice() {
+                            mark_head_stale(&mut item.text, detail);
+                        }
                     }
                     answer
                 }

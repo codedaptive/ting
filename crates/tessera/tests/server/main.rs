@@ -36,6 +36,7 @@ mod barrier_tool;
 mod botlink_no_stderr;
 mod botlink_starts_server;
 mod builder_fresh_sync_paths;
+mod call_waits_for_head_sync;
 mod checkpoint_cli;
 mod cli_command_first_open_sync;
 mod cli_index_dir;

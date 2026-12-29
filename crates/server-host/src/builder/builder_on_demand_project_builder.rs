@@ -143,10 +143,16 @@ impl ProjectBuilder for BuilderOnDemand {
         self.freshness_in(root, None)
     }
 
-    /// Reads a running client's pushed state for `root` in `folder` only (`BuilderClient::freshness_in`): no client
-    /// start and no builder round trip.
     fn freshness_in(&self, root: &Path, folder: Option<&str>) -> Option<BuilderFreshness> {
         running(self)?.freshness_in(&root.to_string_lossy(), folder)
+    }
+
+    fn check_freshness_in(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+    ) -> Option<Result<::builder::FreshnessCheck, ::watch_sync::WatchSyncError>> {
+        running(self).map(|client| client.check_freshness_in(&root.to_string_lossy(), folder))
     }
 
     /// `release_in` in the server's own folder.

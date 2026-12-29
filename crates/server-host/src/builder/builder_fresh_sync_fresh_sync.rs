@@ -9,6 +9,8 @@ use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+const SYNC_UNFINISHED: &str = "the sync did not finish";
+
 impl FreshSync for BuilderFreshSync {
     fn hold(&self, root: &Path) {
         self.builder.ensure_in(root, root, self.folder.as_deref());
@@ -76,6 +78,9 @@ fn translated_sync(
         _ => None,
     };
     let synced = answer.ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)?;
+    if !synced.success || synced.cancelled {
+        return Err(FreshSyncError::Failed(SYNC_UNFINISHED.into()));
+    }
     Ok(sync_files_changed(&synced))
 }
 

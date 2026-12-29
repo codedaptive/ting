@@ -17,7 +17,7 @@ use std::rc::Rc;
 #[derive(Default)]
 struct Calls { rebuild: RefCell<Vec<bool>>, events: RefCell<Vec<String>> }
 #[derive(Clone)]
-struct Index { calls: Rc<Calls>, has_symbol: bool, answer: HookAnswer, vocab_usable: bool, matches: Vec<SegmentMatch> }
+struct Index { calls: Rc<Calls>, has_symbol: bool, answer: HookAnswer, vocab_usable: bool, matches: Vec<SegmentMatch>, moved: bool }
 struct Engine { open: bool, index: Index }
 impl HookEngine for Engine {
     fn rebuild_in_progress(&self, _: &Path) -> bool {
@@ -34,13 +34,14 @@ impl HookIndex for Index {
     fn explore(&self, query: &str, _: &Path) -> HookAnswer { self.calls.events.borrow_mut().push(format!("explore:{query}")); self.answer.clone() }
     fn segment_vocab_usable(&self) -> bool { self.calls.events.borrow_mut().push("vocab_usable".into()); self.vocab_usable }
     fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> { self.calls.events.borrow_mut().push(format!("segments:{}", words.join(" "))); self.matches.clone() }
+    fn head_moved(&self) -> bool { self.moved }
     fn close(self: Box<Self>) { self.calls.events.borrow_mut().push("close".into()); }
 }
 
 fn engine() -> Engine {
     Engine { open: true, index: Index {
         calls: Rc::default(), has_symbol: false, answer: HookAnswer { is_error: false, text: "result".into() },
-        vocab_usable: false, matches: vec![],
+        vocab_usable: false, matches: vec![], moved: false,
     } }
 }
 fn order_state_machine() -> SegmentMatch {
@@ -168,4 +169,34 @@ fn zut_rebuild_after_open_warns_and_still_answers() {
     *e.index.calls.rebuild.borrow_mut() = vec![false, true];
     let warning = format!("[!] An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n");
     assert_eq!(load(&e, &keyworded(), &plan(false, &[])), (Some(STRUCTURAL.into()), warning, strings(&["open", "explore:how does login work?", "close"])));
+}
+
+#[test]
+fn zut_front_load_marks_only_an_injected_block_from_an_index_behind_head() {
+    const MARK: &str = "Stale: the index is behind HEAD; this answer is from the last indexed revision, and a sync to HEAD has not run.\n\n";
+    const SEGMENT: &str = concat!(
+        "<ccting_context note=\"Ting found indexed symbols matching this prompt — query the graph before searching files.\">\n",
+        "This project's Ting index contains symbols matching this request:\n",
+        "  - OrderStateMachine (class — orders.ts:2)\n",
+        "Call explore ONCE with the relevant names in one query (e.g. \"OrderStateMachine\") ",
+        "to get their source, call paths, and blast radius — cheaper and more complete than Read/Grep.\n",
+        "</ccting_context>\n",
+    );
+    let found = || vec![order_state_machine()];
+    let rows = [
+        ("moved, explore answer", true, keyworded(), "result", vec![], Some(format!("{MARK}{STRUCTURAL}"))),
+        ("moved, segment matches", true, prose(), "result", found(), Some(format!("{MARK}{SEGMENT}"))),
+        ("not moved, explore answer", false, keyworded(), "result", vec![], Some(STRUCTURAL.to_string())),
+        ("not moved, segment matches", false, prose(), "result", found(), Some(SEGMENT.to_string())),
+        ("moved, blank explore answer", true, keyworded(), " \n ", vec![], None),
+        ("moved, no segment match", true, prose(), "result", vec![], None),
+    ];
+    for (row, moved, gate, text, matches, expected) in rows {
+        let mut e = engine();
+        e.index.moved = moved;
+        e.index.answer.text = text.into();
+        e.index.vocab_usable = true;
+        e.index.matches = matches;
+        assert_eq!(load(&e, &gate, &plan(false, &[])).0, expected, "{row}");
+    }
 }

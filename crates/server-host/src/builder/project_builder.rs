@@ -113,6 +113,14 @@ pub trait ProjectBuilder: Send + Sync {
         folder.is_none().then(|| self.freshness(root)).flatten()
     }
 
+    fn check_freshness_in(
+        &self,
+        _root: &Path,
+        _folder: Option<&str>,
+    ) -> Option<Result<::builder::FreshnessCheck, ::watch_sync::WatchSyncError>> {
+        None
+    }
+
     fn sync_in(
         &self,
         root: &Path,

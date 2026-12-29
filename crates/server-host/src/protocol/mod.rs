@@ -57,6 +57,11 @@ mod first_build_result_tests;
 mod cli_root_tests;
 mod first_build_root;
 mod folder_database_path;
+mod fresh_call_bound;
+mod head_sync_wait;
+mod mark_head_stale;
+#[cfg(test)]
+mod mark_head_stale_tests;
 mod index_gate_note;
 mod index_gate_note_in;
 mod index_write_event_line;

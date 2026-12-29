@@ -82,13 +82,15 @@ fn zut_hold_asks_the_builder_to_ensure_the_root_anchored_at_itself() {
 
 #[test]
 fn zut_sync_now_counts_the_files_the_sync_added_modified_or_removed() {
-    let rows: [(&str, SyncAnswer, usize); 2] = [
-        ("2 added, 1 modified, 1 removed", synced(2), 4),
-        ("no changes", super::synced(&[], &[], &[]), 0),
-    ];
-    for (case, answer, expected) in rows {
+    let failed = Err(FreshSyncError::Failed("the sync did not finish".into()));
+    for (case, answer, expected) in [
+        ("2 added, 1 modified, 1 removed", synced(2), Ok(4)),
+        ("no changes", super::synced(&[], &[], &[]), Ok(0)),
+        ("unfinished", SyncAnswer { success: false, ..synced(2) }, failed.clone()),
+        ("cancelled", SyncAnswer { cancelled: true, ..synced(2) }, failed),
+    ] {
         let handle = BuilderFreshSync::new(builder(Some(Ok(answer))));
-        assert_eq!(handle.sync_now(Path::new("/fresh/root")), Ok(expected), "{case}");
+        assert_eq!(handle.sync_now(Path::new("/fresh/root")), expected, "{case}");
     }
 }
 
