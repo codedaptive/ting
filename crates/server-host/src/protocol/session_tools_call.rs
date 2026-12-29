@@ -29,6 +29,7 @@ impl Session {
         hold_folder: Option<&str>,
         readiness: &mut CallReadiness,
         savings: &dyn SavingsSession,
+        id: &Value,
     ) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
         let name = match params.and_then(|p| p.get("name")).and_then(Value::as_str) {
@@ -87,6 +88,7 @@ impl Session {
                             &root,
                             hold_folder,
                             fresh_call_bound(),
+                            id,
                         )
                     });
                     let call = ToolCall {

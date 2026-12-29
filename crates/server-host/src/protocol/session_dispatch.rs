@@ -73,6 +73,7 @@ impl Session {
                 None,
                 readiness,
                 &self.savings(&|name| std::env::var(name).ok()),
+                &id,
             ) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
@@ -93,8 +94,8 @@ impl Session {
         readiness: &mut CallReadiness,
     ) -> Value {
         let result = match method {
-            "ccting/cliToolCall" => self.cli_tool_call(params, log, readiness),
-            "ccting/cliCommand" => return command_reply(id, self.cli_command(params, received, readiness)),
+            "ccting/cliToolCall" => self.cli_tool_call(params, log, readiness, &id),
+            "ccting/cliCommand" => return command_reply(self.cli_command(params, received, readiness, &id), id),
             "ccting/releaseProject" => self
                 .release_project(params)
                 .map_err(|(code, message)| (code, message, None)),
@@ -119,7 +120,7 @@ impl Session {
     }
 }
 
-fn command_reply(id: Value, result: Result<Value, (ErrorCode, String, Option<Value>)>) -> Value {
+fn command_reply(result: Result<Value, (ErrorCode, String, Option<Value>)>, id: Value) -> Value {
     match result {
         Ok(value) => result_reply(id, value),
         Err((code, message, data)) => {

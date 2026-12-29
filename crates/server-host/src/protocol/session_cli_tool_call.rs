@@ -20,6 +20,7 @@ impl Session {
         params: Option<&Value>,
         log: &dyn Fn(&str),
         readiness: &mut CallReadiness,
+        id: &Value,
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
         if !self.control_client {
             let message = "ccting/cliToolCall is only for the ccting CLI".to_string();
@@ -60,7 +61,7 @@ impl Session {
         );
         log("ensure");
         let mut result = self
-            .tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref(), readiness, &savings)
+            .tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref(), readiness, &savings, id)
             .map_err(unnamed)?;
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));
