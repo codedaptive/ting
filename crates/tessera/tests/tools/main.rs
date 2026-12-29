@@ -40,6 +40,7 @@ mod indexed_project_concurrent_reads;
 mod indexed_project_overlay;
 mod indexed_project_pooled_reads;
 mod indexed_repo;
+mod node_layered_file_view;
 mod partial_folder;
 mod project;
 mod search_index;
