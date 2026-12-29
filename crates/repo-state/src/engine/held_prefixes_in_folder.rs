@@ -23,7 +23,7 @@ where
                 return None;
             }
             let sparse = Vcs::sparse_patterns(&*vcs, &top).ok().filter(|sparse| sparse.cone)?;
-            Vcs::is_sparse(&*vcs, &top).ok()?.then(|| cone_prefixes(&sparse.patterns))
+            crate::sparse_checkout_on(&*vcs, &top).ok()?.then(|| cone_prefixes(&sparse.patterns))
         })?;
         Some((prefix, prefixes))
     });

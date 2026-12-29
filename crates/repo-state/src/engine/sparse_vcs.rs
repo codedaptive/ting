@@ -1,13 +1,16 @@
 use std::path::{Path, PathBuf};
 
-use ::vcs::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, TrackedEntry, Vcs, VcsError, WorkingCopyFiles};
+use ::vcs::{ChangedPath, ConfigScope, ConfigSetting, OwnRepository, Revision, SiblingWorkingCopy, TrackedEntry, Vcs, VcsError, WorkingCopyFiles};
 
-pub(super) struct SparseVcs {
+pub(super) type SparseVcs = SparseVcsMode<false>;
+pub(super) type ConfigOnlyVcs = SparseVcsMode<true>;
+
+pub(super) struct SparseVcsMode<const CONFIG_ONLY: bool> {
     pub top: PathBuf,
     pub leaves_out: fn(&Path, &str) -> Result<bool, VcsError>,
 }
 
-impl Vcs for SparseVcs {
+impl<const CONFIG_ONLY: bool> Vcs for SparseVcsMode<CONFIG_ONLY> {
     fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> {
         Ok(self.top.clone())
     }
@@ -25,7 +28,15 @@ impl Vcs for SparseVcs {
     }
 
     fn is_sparse(&self, _: &Path) -> Result<bool, VcsError> {
-        Ok(true)
+        Ok(!CONFIG_ONLY)
+    }
+
+    fn config_origin(&self, _: &Path, key: &str) -> Result<Option<ConfigSetting>, VcsError> {
+        Ok((CONFIG_ONLY && key == "core.sparseCheckout").then(|| ConfigSetting {
+            value: "true".into(),
+            scope: ConfigScope::Local,
+            origin: self.top.join(".git/config"),
+        }))
     }
 
     fn tracked_entries(&self, _: &Path) -> Result<Vec<TrackedEntry>, VcsError> {

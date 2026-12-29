@@ -137,7 +137,7 @@ pub(super) fn sync_overlay(
             return Ok(result);
         }
         search_before_finish(handle, &mut search, resume, &mut result.warnings);
-        let (counts, removed) = layer_count_changes(membership.sparseness, &stats);
+        let (counts, removed) = layer_count_changes(membership.count_sparseness(), &stats);
         let mut metadata = vec![
             (OVERLAY_BUILD_KEY, ""),
             (LAYER_BASE_COMMIT_KEY, base.0.as_str()),

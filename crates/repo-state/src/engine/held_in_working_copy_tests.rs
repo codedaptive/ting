@@ -1,6 +1,6 @@
 // codechi:test zit
 use super::held_in_working_copy;
-use super::sparse_vcs::SparseVcs;
+use super::sparse_vcs::{ConfigOnlyVcs, SparseVcs};
 use crate::temp_dir;
 use ::shared::git::default_vcs;
 use std::fs;
@@ -44,6 +44,22 @@ fn held_in_working_copy_uses_the_injected_sparse_set() {
     };
     let held = held_in_working_copy(&vcs, &root);
     for (path, expected) in [("hidden.py", false), ("visible.py", true)] {
+        assert_eq!(held(path), expected, "{path}");
+    }
+}
+
+#[test]
+fn config_only_sparse_checkout_gives_held_verdicts() {
+    let root = temp_dir("git-config-only-held");
+    let vcs = ConfigOnlyVcs {
+        top: root.to_path_buf(),
+        leaves_out: |_, path| Ok(path.starts_with("docs/")),
+    };
+    let held = super::held_verdict_in_working_copy(&vcs, &root);
+    for (path, expected) in [
+        ("docs/file.rs", super::HeldVerdict::NotHeld),
+        ("src/file.rs", super::HeldVerdict::Held),
+    ] {
         assert_eq!(held(path), expected, "{path}");
     }
 }

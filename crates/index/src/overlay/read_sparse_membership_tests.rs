@@ -9,12 +9,13 @@ use ::repo_state::{RevisionEntryKind, TrackedEntry, VcsError, WorkTreeState};
 
 #[test]
 fn read_sparse_membership_reads_entries_only_for_sparse_folders() {
-    for (row, answer, top_fails, entries_fail, expected, paths, reads_entries) in [
-        ("whole", Some(false), false, false, Whole, HashSet::new(), false),
-        ("sparse", Some(true), false, false, Sparse, HashSet::from(["outside.rs".to_owned()]), true),
-        ("sparse, entries unreadable", Some(true), false, true, Unknown, HashSet::new(), true),
-        ("sparse, top unreadable", Some(true), true, false, Unknown, HashSet::new(), false),
-        ("unknown", None, false, false, Unknown, HashSet::new(), false),
+    for (row, answer, top_fails, entries_fail, empty, expected, paths, reads_entries) in [
+        ("whole", Some(false), false, false, false, Whole, HashSet::new(), false),
+        ("sparse", Some(true), false, false, false, Sparse, HashSet::from(["outside.rs".to_owned()]), true),
+        ("sparse, no left out entries", Some(true), false, false, true, Whole, HashSet::new(), true),
+        ("sparse, entries unreadable", Some(true), false, true, false, Unknown, HashSet::new(), true),
+        ("sparse, top unreadable", Some(true), true, false, false, Unknown, HashSet::new(), false),
+        ("unknown", None, false, false, false, Unknown, HashSet::new(), false),
     ] {
         let vcs = FakeVcs {
             is_sparse: Box::new(move |_| answer.ok_or(VcsError::Unavailable)),
@@ -29,16 +30,20 @@ fn read_sparse_membership_reads_entries_only_for_sparse_folders() {
                 if entries_fail {
                     return Err(VcsError::Unavailable);
                 }
-                Ok(vec![TrackedEntry {
-                    path: "outside.rs".into(),
-                    kind: RevisionEntryKind::File,
-                    state: WorkTreeState::LeftOut,
-                }])
+                Ok(if empty {
+                    vec![]
+                } else {
+                    vec![TrackedEntry {
+                        path: "outside.rs".into(),
+                        kind: RevisionEntryKind::File,
+                        state: WorkTreeState::LeftOut,
+                    }]
+                })
             }),
             ..FakeVcs::default()
         };
         let membership = read_sparse_membership(&vcs, Path::new("layer"));
-        assert_eq!(membership.sparseness, expected, "{row}");
+        assert_eq!(membership.count_sparseness(), expected, "{row}");
         assert_eq!(membership.left_out, paths, "{row}");
         assert_eq!(
             vcs.calls.borrow().iter().any(|(name, _)| *name == "tracked_entries"),

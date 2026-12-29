@@ -68,6 +68,9 @@ fn held_prefixes_use_only_successful_git_cone_patterns() {
     let non_cone = temp_dir("held-prefixes-non-cone");
     let disabled = temp_dir("held-prefixes-disabled");
     let plain = temp_dir("held-prefixes-plain");
+    let config_only = temp_dir("held-prefixes-config-only");
+    git(&config_only, &["init", "-q"]);
+    git(&config_only, &["sparse-checkout", "set", "--cone", "a/b"]);
     for top in [&cone, &non_cone, &disabled] {
         git(top, &["init", "-q"]);
         fs::create_dir_all(top.join("c")).unwrap();
@@ -80,7 +83,11 @@ fn held_prefixes_use_only_successful_git_cone_patterns() {
     git(&disabled, &["sparse-checkout", "set", "--cone", "a/b"]);
     git(&disabled, &["sparse-checkout", "disable"]);
     let vcs = default_vcs();
+    assert!(matches!(vcs.is_sparse(&config_only), Ok(false)));
+    assert_eq!(vcs.config_origin(&config_only, "core.sparseCheckout").unwrap().unwrap().value, "true");
     for (label, top, rel, expected) in [
+        ("config-only cone root", &config_only, "", Some(vec!["a", "a/b"])),
+        ("config-only cone a", &config_only, "a", Some(vec!["a/b"])),
         ("cone root", &cone, "", Some(vec!["a", "a/b"])),
         ("cone a", &cone, "a", Some(vec!["a/b"])),
         ("non-cone", &non_cone, "", None),

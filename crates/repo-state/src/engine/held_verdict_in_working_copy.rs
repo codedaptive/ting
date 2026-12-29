@@ -22,9 +22,10 @@ where
         Some(_) => Ok(false),
         None => match Vcs::own_repository(&*vcs, root) {
             Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy) => {
-                Vcs::is_sparse(&*vcs, root)
+                crate::sparse_checkout_on(&*vcs, root)
             }
-            _ => Ok(false),
+            Ok(OwnRepository::None) | Err(crate::VcsError::NotAWorkingCopy) => Ok(false),
+            Err(error) => Err(error),
         },
     };
     let git = match sparse {

@@ -9,6 +9,13 @@ pub(super) struct SparseMembership<'a> {
 }
 
 impl SparseMembership<'_> {
+    pub(super) fn count_sparseness(&self) -> FolderSparseness {
+        match self.sparseness {
+            FolderSparseness::Sparse if self.left_out.is_empty() => FolderSparseness::Whole,
+            sparseness => sparseness,
+        }
+    }
+
     pub(super) fn holds(&self, path: &str) -> Option<bool> {
         match self.sparseness {
             FolderSparseness::Whole => Some(true),
