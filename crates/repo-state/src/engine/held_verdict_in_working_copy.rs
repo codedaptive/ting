@@ -6,7 +6,7 @@ use super::git_holds::git_holds;
 use super::jj_working_copy_prefixes::jj_working_copy_prefixes;
 use super::prefixes_hold::prefixes_hold;
 use super::tracked_left_out::tracked_left_out;
-use super::HeldVerdict::{self, Held, NotHeld};
+use super::HeldVerdict::{self, Held, NotHeld, Unknown};
 use crate::{OwnRepository, Vcs};
 
 pub(super) fn held_verdict_in_working_copy<'a, V, D>(
@@ -27,16 +27,18 @@ where
             _ => Ok(false),
         },
     };
-    let left_out = match sparse {
+    let git = match sparse {
         Ok(true) => tracked_left_out(&*vcs, root),
-        _ => HashSet::new(),
-    };
-    let git = git_holds(root.to_owned(), sparse, left_out, move |root, asked| {
-        vcs.sparse_leaves_out(root, asked)
+        _ => Some(HashSet::new()),
+    }
+    .map(|left_out| {
+        git_holds(root.to_owned(), sparse, left_out, move |root, asked| {
+            vcs.sparse_leaves_out(root, asked)
+        })
     });
     move |path| match &prefixes {
         Some(prefixes) if prefixes_hold(prefixes, path) => Held,
         Some(_) => NotHeld,
-        None => git(path),
+        None => git.as_ref().map_or(Unknown, |git| git(path)),
     }
 }
