@@ -246,6 +246,7 @@ mod merged_value_counts;
 mod open;
 mod open_graph_reader;
 mod open_reader;
+mod open_status_graph_reader;
 mod overlay_base;
 mod overlay_node_pairs;
 mod overlay_overrides;

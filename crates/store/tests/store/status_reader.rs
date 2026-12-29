@@ -5,7 +5,10 @@ use std::time::Duration;
 
 use rusqlite::Connection;
 use shared::{Language, NodeKind};
-use store::{CountReads, FileWrites, GraphCounts, LayeredStore, StateRead, Store, StoreBatch, StoreError};
+use store::identity::{graph_identity, GraphIdentityFields, IdentityRecord, RecordedIdentity};
+use store::layer_file::LayerFileReads;
+use store::location::{graph_file_path, is_initialized_in, status_is_initialized_in};
+use store::{CountReads, FileWrites, GraphCounts, LayerOrigin, LayeredStore, StateRead, Store, StoreBatch, StoreError};
 
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;
@@ -98,6 +101,114 @@ fn status_readers_report_busy_for_an_exclusive_writer() {
         };
         assert!(error.is_busy(), "{case}: {error:?}");
     }
+}
+
+#[test]
+fn status_is_initialized_in_reports_busy_even_with_a_warm_memo() {
+    for warm in [false, true] {
+        let dir = TempDir::new("status-initialized");
+        let root = dir.join("project");
+        let path = root.join("custom").join("ccting.db");
+        drop(Store::open_writer(&path).unwrap());
+        let writer = Connection::open(&path).unwrap();
+        writer.execute_batch("PRAGMA journal_mode=DELETE").unwrap();
+        if warm {
+            assert!(is_initialized_in(&root, Some("custom")));
+            assert!(status_is_initialized_in(&root, Some("custom")).unwrap());
+        }
+        writer.execute_batch("BEGIN EXCLUSIVE").unwrap();
+        let error = status_is_initialized_in(&root, Some("custom")).unwrap_err();
+        assert!(error.is_busy(), "warm={warm}: {error:?}");
+        writer.execute_batch("ROLLBACK").unwrap();
+        assert!(status_is_initialized_in(&root, Some("custom")).unwrap(), "warm={warm}");
+        assert!(!status_is_initialized_in(&root, Some("absent")).unwrap(), "warm={warm}");
+    }
+}
+
+#[test]
+fn status_needs_rebuild_reports_busy_and_the_free_version() {
+    for (version, expected) in [(11, true), (15, false)] {
+        let dir = TempDir::new("status-rebuild");
+        let path = dir.index();
+        drop(Store::open_writer(&path).unwrap());
+        let writer = Connection::open(&path).unwrap();
+        writer.execute_batch("PRAGMA journal_mode=DELETE").unwrap();
+        assert_eq!(writer.execute(
+            "UPDATE _storagekit_migrations SET version = ?1 WHERE kit_id = 'tessera.store'",
+            [version],
+        ).unwrap(), 1);
+        assert_eq!(Store::status_needs_rebuild(&path).unwrap(), expected, "version={version}");
+        writer.execute_batch("BEGIN EXCLUSIVE").unwrap();
+        let error = Store::status_needs_rebuild(&path).unwrap_err();
+        assert!(error.is_busy(), "version={version}: {error:?}");
+        writer.execute_batch("ROLLBACK").unwrap();
+        assert_eq!(Store::status_needs_rebuild(&path).unwrap(), expected, "version={version}");
+    }
+}
+
+fn prepared_status_graph(dir: &TempDir, layered: bool) -> (String, GraphIdentityFields) {
+    let fields = GraphIdentityFields {
+        store_format: 15,
+        extraction_version: 28,
+        repository: "repo".into(),
+        commit: "commit".into(),
+        scope_digest: "scope".into(),
+        parent: Some("parent".into()),
+        outside_inputs_digest: "outside".into(),
+    };
+    let id = graph_identity(&fields);
+    let path = graph_file_path(&dir.join("state"), &id);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    if layered {
+        let base = Store::open_writer(&dir.index()).unwrap();
+        write_file(&base, "base");
+        let graph = LayeredStore::create(&path, Box::new(base)).unwrap();
+        write_file(&graph, "overlay");
+        graph.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields.clone()), 1).unwrap();
+    } else {
+        let graph = Store::open_writer(&path).unwrap();
+        write_file(&graph, "graph");
+        graph.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields.clone()), 1).unwrap();
+    }
+    (id, fields)
+}
+
+#[test]
+fn status_graph_reader_reports_busy_and_reads_the_graph_when_free() {
+    let dir = TempDir::new("status-graph");
+    let state = dir.join("state");
+    let (id, fields) = prepared_status_graph(&dir, false);
+    let path = graph_file_path(&state, &id);
+    let writer = Connection::open(&path).unwrap();
+    writer.execute_batch("PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE").unwrap();
+    let error = Store::open_status_graph_reader(&state, &id, "main").err().unwrap();
+    assert!(error.is_busy(), "{error:?}");
+    writer.execute_batch("ROLLBACK").unwrap();
+    let reader = Store::open_status_graph_reader(&state, &id, "main").unwrap();
+    assert_eq!(reader.counts().unwrap().nodes, 2);
+    assert_eq!(reader.recorded_identity().unwrap(), Some(RecordedIdentity::Graph { identity: id.clone(), fields }));
+    let StateRead::Read { states, .. } = reader.read_one_state(|_| Ok(())).unwrap() else { panic!("unsettled graph") };
+    assert_eq!(states[0].origin, Some(LayerOrigin::Graph { branch: "main".into(), identity: id }));
+}
+
+#[test]
+fn layered_status_graph_reader_reports_busy_and_reads_the_stack_when_free() {
+    let dir = TempDir::new("status-layered-graph");
+    let state = dir.join("state");
+    let (id, fields) = prepared_status_graph(&dir, true);
+    let path = graph_file_path(&state, &id);
+    let base = Store::open_status_reader(&dir.index()).unwrap();
+    let writer = Connection::open(&path).unwrap();
+    writer.execute_batch("PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE").unwrap();
+    let error = LayeredStore::open_status_graph_reader(&state, &id, "main", Box::new(base)).err().unwrap();
+    assert!(error.is_busy(), "{error:?}");
+    writer.execute_batch("ROLLBACK").unwrap();
+    let base = Store::open_status_reader(&dir.index()).unwrap();
+    let reader = LayeredStore::open_status_graph_reader(&state, &id, "main", Box::new(base)).unwrap();
+    assert_eq!(reader.counts().unwrap().nodes, 4);
+    assert_eq!(LayerFileReads::layer_identity(&reader).unwrap().recorded, Some(RecordedIdentity::Graph { identity: id.clone(), fields }));
+    let StateRead::Read { states, .. } = reader.read_one_state(|_| Ok(())).unwrap() else { panic!("unsettled graph") };
+    assert_eq!(states[0].origin, Some(LayerOrigin::Graph { branch: "main".into(), identity: id }));
 }
 
 #[test]

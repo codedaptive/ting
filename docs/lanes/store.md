@@ -566,8 +566,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   (`pub(in crate::database)`), no further; other folders reach them by module path. `kit_storage`,
   `READER_BUSY_TIMEOUT_SECS` and `StoreError::is_not_a_database` are `pub(crate)`, visible to the whole store crate,
   because `location/probe_schema.rs` opens the index through the same Kit connection.
-  `STATUS_BUSY_TIMEOUT_SECS` (`status_busy_timeout.rs`, at the `database/` root) is `pub(in crate::database)`: the
-  one zero busy timeout that both `base/open_status_layer` and `registry/status_storage` open with.
+  `STATUS_BUSY_TIMEOUT_SECS` (`status_busy_timeout.rs`, at the `database/` root) is `pub(crate)`: the one zero
+  busy timeout that `base/open_status_layer`, `registry/status_storage` and `location/status_probe_schema` open
+  with. Status reads never wait: `location::status_is_initialized_in` and `Store::status_needs_rebuild` answer
+  `Result<bool, StoreError>` and report a busy file as `Err` (`is_busy()`) without caching it in the schema memo;
+  `Store::open_status_graph_reader` and `LayeredStore::open_status_graph_reader` open pinned graphs the same way,
+  keeping the graph identity checks and branch naming of `open_graph_reader`. The registry's status read is
+  `Registry::status_state` (`read_only_state` turns busy into `Ok(None)`).
   - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit
     storage, shared as an `Arc`, and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
     `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `open_layer_reader`, `close`, `path`, `schema_version`, `with_cold_build`, `with_bulk_index_window`,
