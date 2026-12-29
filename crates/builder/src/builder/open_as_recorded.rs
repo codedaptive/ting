@@ -30,8 +30,8 @@ impl LayerOpenMode {
         }
         let view = self.open_over(state_dir, current, &used, on_chain_open)?;
         let recorded = recorded_branches(current, view.own_metadata(REQUIRED_CHAIN_KEY)?.as_deref())?;
-        if matches!(self, Self::Waiting) && recorded != used {
-            return Ok((self.open_over(state_dir, current, &recorded, on_chain_open)?, recorded));
+        if recorded != used {
+            return Ok((view.relabel(recorded.clone())?, recorded));
         }
         Ok((view, recorded))
     }
