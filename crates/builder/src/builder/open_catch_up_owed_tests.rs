@@ -13,6 +13,7 @@ fn synced(success: bool, cancelled: bool) -> SyncResult {
         removed: Vec::new(),
         unchanged: 2,
         failed: Vec::new(),
+        not_read: Vec::new(),
         nodes_removed: 0,
         edges_reattached: 0,
         references_resurrected: 0,

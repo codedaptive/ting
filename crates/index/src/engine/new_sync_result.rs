@@ -20,6 +20,7 @@ pub(super) fn new_sync_result(
             .iter()
             .map(|(path, _)| path.clone())
             .collect(),
+        not_read: Vec::new(),
         nodes_removed: 0,
         edges_reattached: 0,
         references_resurrected: 0,

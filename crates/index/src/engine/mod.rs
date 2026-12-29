@@ -37,6 +37,7 @@ mod reextract;
 mod refresh_stats;
 mod refresh_step;
 mod remove_each;
+mod path_judgment;
 mod remove_files;
 mod remove_tracked;
 mod replace_bundles;

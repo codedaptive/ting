@@ -6,6 +6,7 @@ use std::time::Instant;
 
 use super::job_mark::JobMark;
 use super::never_parsed::never_parsed;
+use super::path_judgment::PathJudgment;
 use super::run_sync::run_sync;
 use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_framework_names::sync_framework_names;
@@ -29,7 +30,7 @@ pub(super) fn sync_paths_judged_counted(
     store: &Store,
     changes: &ChangeSet,
     options: &IndexOptions,
-    judge: &dyn Fn(&str, bool) -> Option<bool>,
+    judge: &dyn Fn(&str, bool) -> Option<PathJudgment>,
     search: &mut dyn SearchSink,
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
@@ -47,10 +48,16 @@ pub(super) fn sync_paths_judged_counted(
         .collect();
     let building_layer = options.job_step && store.metadata(crate::overlay::OVERLAY_BUILD_KEY)?.as_deref() == Some("1");
     let mut candidates = Vec::with_capacity(named.len());
+    let mut not_read = Vec::new();
     for path in &named {
         let record = store.file_by_path(path)?;
-        let Some(in_scope) = judge(path, record.is_some()) else {
-            continue;
+        let in_scope = match judge(path, record.is_some()) {
+            Some(PathJudgment::InScope(in_scope)) => in_scope,
+            Some(PathJudgment::LeftAlone) => continue,
+            None => {
+                not_read.push(path.to_string());
+                continue;
+            }
         };
         let (tracked_hash, tracked_stat, never_parsed) = match record {
             Some(record) => {
@@ -88,5 +95,6 @@ pub(super) fn sync_paths_judged_counted(
         full: false,
         not_indexed: None,
     };
-    run_sync(&run, scope, mark, search, progress, sync_framework_names).map(|result| (result, None))
+    run_sync(&run, scope, mark, search, progress, sync_framework_names)
+        .map(|result| (SyncResult { not_read, ..result }, None))
 }
