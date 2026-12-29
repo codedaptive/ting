@@ -8,7 +8,8 @@ use ::tool_support::folder::{sparse_top_of, SparseTop};
 use ::tool_support::handlers::symbols::SymbolMatches;
 use ::tool_support::handlers::xiu::{
     answer_of, behind, bytes_hash, candidates_json, catch_up, file_stale, id_file, indexes_path,
-    not_found, path_read, symbol_lookup, PathRead, SymbolAnswer, SymbolId, NOT_INDEXED,
+    not_found, path_read, symbol_lookup, unread_id_answer, PathRead, SymbolAnswer, SymbolId,
+    NOT_INDEXED,
 };
 use ::tool_support::handlers::{
     answer_json_in_one_state_with_folder_marked, error_result, read_moved_caught_up, OneStateAnswer,
@@ -105,11 +106,7 @@ fn not_indexed(
 ) -> Option<Value> {
     let (id, path) = id_file?;
     match path_read(project, top, &id.file) {
-        PathRead::Unread(kind) => {
-            return Some(
-                json!({"id": query, "file": id.file, "hash": null, "not_indexed": kind.reason()}),
-            );
-        }
+        PathRead::Unread(kind) => return Some(unread_id_answer(query, &id.file, kind)),
         PathRead::View(_) => return None,
         PathRead::Folder => {}
     }
