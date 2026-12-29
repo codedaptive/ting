@@ -144,7 +144,7 @@ fn zit_status_lineage_vcs_calls_do_not_grow_with_stack_depth() {
             StatusLineageRead::Read(rows) => assert_eq!(rows.len(), rows_expected, "depth {depth}, counts {counts:?}"),
             other => panic!("depth {depth}: expected Read, got {other:?}, counts {counts:?}"),
         }
-        assert!(counts.get("file_bytes_at_revision").copied().unwrap_or(0) <= bytes_limit, "depth {depth}, counts {counts:?}");
+        assert_eq!(counts.get("file_bytes_at_revision").copied().unwrap_or(0), bytes_limit, "depth {depth}, counts {counts:?}");
         assert_eq!(counts.get("merge_base").copied().unwrap_or(0), bases_expected, "depth {depth}, counts {counts:?}");
         counts.remove("file_bytes_at_revision");
         counts.remove("merge_base");
