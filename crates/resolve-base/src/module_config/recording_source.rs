@@ -40,6 +40,10 @@ impl FileSource for RecordingSource<'_> {
         self.inner.is_dir(path)
     }
 
+    fn dir_state(&self, path: &Path) -> ::shared::DirState {
+        self.inner.dir_state(path)
+    }
+
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
         self.inner.canonicalize(path)
     }

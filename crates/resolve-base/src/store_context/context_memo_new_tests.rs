@@ -2,6 +2,7 @@
 
 use super::context_memo::ContextMemo;
 use super::MemoBounds;
+use ::shared::DirState;
 
 #[test]
 fn each_memo_takes_its_bound() {
@@ -15,7 +16,7 @@ fn each_memo_takes_its_bound() {
         supertypes: 7,
         all_files: false,
     };
-    let memo = ContextMemo::new(&bounds);
+    let mut memo = ContextMemo::new(&bounds);
     assert_eq!(memo.nodes_by_name.capacity, 1);
     assert_eq!(memo.nodes_by_lower_name.capacity, 1);
     assert_eq!(memo.nodes_in_file.capacity, 2);
@@ -25,6 +26,9 @@ fn each_memo_takes_its_bound() {
     assert_eq!(memo.file_lines.capacity, 5);
     let probes = [&memo.file_exists.capacity, &memo.is_directory.capacity, &memo.list_directories.capacity];
     assert!(probes.iter().all(|&&c| c == 6));
+    assert_eq!(memo.is_directory.get("unread"), None);
+    memo.is_directory.insert("unread", Some(DirState::NotRead));
+    assert_eq!(memo.is_directory.get("unread"), Some(Some(DirState::NotRead)));
     assert_eq!(memo.supertype_nodes.capacity, 7);
     assert_eq!(memo.supertype_names.capacity, 7);
     assert!(!memo.keep_files);

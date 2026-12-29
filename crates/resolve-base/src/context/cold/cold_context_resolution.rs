@@ -1,6 +1,6 @@
 use super::ColdContext;
 use crate::context::ResolutionContext;
-use ::shared::{FileSource, Language, Node, NodeKind};
+use ::shared::{DirState, FileSource, Language, Node, NodeKind};
 use std::path::PathBuf;
 use std::sync::{atomic::Ordering, Arc, PoisonError};
 
@@ -112,6 +112,9 @@ impl ResolutionContext for ColdContext {
     }
     fn is_directory(&self, path: &str) -> bool {
         self.disk_is_directory(path)
+    }
+    fn dir_state(&self, path: &str) -> DirState {
+        self.disk_dir_state(path)
     }
     fn list_directories(&self, path: &str) -> Vec<String> {
         self.disk_list_directories(path)

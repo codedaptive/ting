@@ -96,6 +96,10 @@ impl ResolutionContext for OldFileView<'_> {
         self.inner.is_directory(path)
     }
 
+    fn dir_state(&self, path: &str) -> ::shared::DirState {
+        self.inner.dir_state(path)
+    }
+
     fn list_directories(&self, path: &str) -> Vec<String> {
         self.inner.list_directories(path)
     }

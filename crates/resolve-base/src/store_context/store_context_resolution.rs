@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use super::{ContextReads, StoreContext};
 use crate::context::ResolutionContext;
+use ::shared::DirState;
 use ::shared::FileSource;
 use ::shared::Language;
 use ::shared::Node;
@@ -98,7 +99,11 @@ impl<S: ContextReads> ResolutionContext for StoreContext<'_, S> {
     }
 
     fn is_directory(&self, path: &str) -> bool {
-        self.disk_is_directory(path)
+        self.dir_state(path) == DirState::Dir
+    }
+
+    fn dir_state(&self, path: &str) -> DirState {
+        self.disk_dir_state(path)
     }
 
     fn list_directories(&self, path: &str) -> Vec<String> {

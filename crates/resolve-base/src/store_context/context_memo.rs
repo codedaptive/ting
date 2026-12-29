@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use crate::lru_memo::LruMemo;
-use ::shared::Node;
+use ::shared::{DirState, Node};
 
 #[derive(Debug)]
 pub(super) struct ContextMemo {
@@ -14,7 +14,7 @@ pub(super) struct ContextMemo {
     pub(super) file_text: LruMemo<Option<String>>,
     pub(super) file_lines: LruMemo<Option<Arc<[String]>>>,
     pub(super) file_exists: LruMemo<bool>,
-    pub(super) is_directory: LruMemo<bool>,
+    pub(super) is_directory: LruMemo<Option<DirState>>,
     pub(super) list_directories: LruMemo<Vec<String>>,
     pub(super) supertype_nodes: LruMemo<Vec<Node>>,
     pub(super) supertype_names: LruMemo<Vec<String>>,

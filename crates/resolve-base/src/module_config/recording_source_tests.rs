@@ -7,7 +7,7 @@ use ::shared::test_support::{
     MemoryFileSource,
 };
 use ::shared::{
-    DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
+    DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
 };
 
 use super::recording_source::RecordingSource;
@@ -88,7 +88,7 @@ fn zut_recording_source_lists_without_reading() {
     }
 }
 
-struct NoReads(MemoryFileSource);
+pub(super) struct NoReads(pub(super) MemoryFileSource);
 
 impl FileSource for NoReads {
     fn read_files(&self, _: &[FileRequest], _: u64) -> Vec<Result<FileRead, FileSourceError>> {
@@ -105,6 +105,10 @@ impl FileSource for NoReads {
 
     fn is_dir(&self, path: &Path) -> bool {
         self.0.is_dir(path)
+    }
+
+    fn dir_state(&self, path: &Path) -> DirState {
+        if path.ends_with("unread") { DirState::NotRead } else { self.0.dir_state(path) }
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
@@ -125,6 +129,18 @@ impl FileSource for NoReads {
 
     fn exists(&self, path: &Path) -> bool {
         self.0.exists(path)
+    }
+}
+
+#[test]
+fn zut_recording_source_preserves_directory_states_without_recording_reads() {
+    let root = Path::new("/p/root");
+    let inner = NoReads(MemoryFileSource::from_fixture(root, &FileSourceFixture::contract(), None, false));
+    let read = Arc::new(Mutex::new(BTreeSet::new()));
+    let source = RecordingSource { inner: &inner, root: root.to_path_buf(), read: Arc::clone(&read) };
+    for (path, state) in [("dir", DirState::Dir), ("missing", DirState::NotDir), ("unread", DirState::NotRead)] {
+        assert_eq!(source.dir_state(&root.join(path)), state, "{path}");
+        assert!(read.lock().unwrap().is_empty(), "{path}");
     }
 }
 

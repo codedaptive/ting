@@ -57,6 +57,8 @@ mod memo_bounds_none_tests;
 #[cfg(test)]
 mod store_context_add_counts_tests;
 #[cfg(test)]
+mod store_context_disk_is_directory_tests;
+#[cfg(test)]
 mod store_context_disk_path_tests;
 #[cfg(test)]
 mod store_context_file_reads_tests;
