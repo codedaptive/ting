@@ -34,6 +34,7 @@ mod symbols_in_answer_to_json;
 mod membership;
 mod not_read;
 mod path_read;
+mod unread_id_answer;
 mod unread_reason;
 use answer_at::answer_at;
 pub use answer_of::answer_of;
@@ -69,6 +70,7 @@ pub use membership::path_read;
 pub use not_read::NOT_READ;
 pub use path_read::PathRead;
 pub use crate::folder::Unread;
+pub use unread_id_answer::unread_id_answer;
 #[cfg(test)]
 mod behind_tests;
 #[cfg(test)]
@@ -115,5 +117,7 @@ mod symbol_id_display_tests;
 mod symbol_id_parse_tests;
 #[cfg(test)]
 mod symbols_in_answer_to_json_tests;
+#[cfg(test)]
+mod unread_id_answer_tests;
 #[cfg(test)]
 mod unread_reason_tests;
