@@ -30,6 +30,17 @@ fn a_failure_is_one_bounded_line() {
     assert!(format_job_line(&end(Some(" \n")), 0).ends_with(" /p failed: "), "an empty message stays empty");
 }
 
+#[test]
+fn a_call_wait_is_one_unstamped_line() {
+    for (queued, job, line) in [
+        (true, Some("j-7"), "call-wait call=- folder=/repo cause=graph-queued job=j-7 waited_ms=42"),
+        (false, None, "call-wait call=- folder=/repo cause=graph-blocked job=- waited_ms=42"),
+    ] {
+        let event = JobEvent::CallWait { root: "/repo".into(), queued, job: job.map(str::to_string), waited_ms: 42 };
+        assert_eq!(format_job_line(&event, 1_793_491_200_123), line);
+    }
+}
+
 fn start_at(ms: u64) -> String {
     format_job_line(&JobEvent::Start { kind: JobKind::ColdBuild, root: "/repo".into() }, ms)
 }
