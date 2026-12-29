@@ -1,9 +1,9 @@
 use super::{head_sync_wait, wait_for_head};
 use crate::builder::{synced, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{FreshnessCheck, SyncAnswer};
-use ::repo_state::{fake_vcs::FakeVcs, Revision, VcsError};
 use ::watch_sync::WatchSyncError;
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -76,27 +76,39 @@ fn zut_head_sync_wait_syncs_only_a_queued_root_in_its_folder() {
     let unanswered = Some("the index may be behind HEAD: the check of HEAD did not answer within the call's time bound");
     let pending = Some("the index is behind HEAD: a sync to HEAD is in progress and did not finish within the call's time bound");
     let failed = Some("the index is behind HEAD: its sync to HEAD failed");
-    let tracked = Some("abc");
-    for (case, revision, expected, calls) in [
-        (Case::Absent, tracked, None, checked),
-        (Case::Current, tracked, None, checked),
-        (Case::CheckFailed, tracked, unanswered, checked),
-        (Case::CheckFailed, None, None, checked),
-        (Case::CheckBlocked, tracked, unanswered, checked),
-        (Case::CheckBlocked, None, None, checked),
-        (Case::NotHeld, tracked, unanswered, checked),
-        (Case::NotHeld, None, None, checked),
-        (Case::NotHeld, Some(""), None, checked),
-        (Case::Synced, tracked, None, queued),
-        (Case::SyncBlocked, tracked, pending, queued),
-        (Case::SyncFailed, tracked, failed, queued),
-        (Case::SyncUnfinished, tracked, failed, queued),
-        (Case::SyncCancelled, tracked, failed, queued),
+    #[derive(Debug, Clone, Copy)]
+    enum Evidence {
+        Recorded,
+        None,
+        Blocked,
+    }
+    for (case, evidence, expected, calls, reads) in [
+        (Case::Absent, Evidence::Recorded, None, checked, Some(0)),
+        (Case::Current, Evidence::Recorded, None, checked, Some(0)),
+        (Case::CheckFailed, Evidence::Recorded, unanswered, checked, Some(1)),
+        (Case::CheckFailed, Evidence::None, None, checked, Some(1)),
+        (Case::CheckBlocked, Evidence::Recorded, unanswered, checked, Some(0)),
+        (Case::CheckBlocked, Evidence::None, unanswered, checked, Some(0)),
+        (Case::NotHeld, Evidence::Recorded, unanswered, checked, Some(1)),
+        (Case::NotHeld, Evidence::None, None, checked, Some(1)),
+        (Case::NotHeld, Evidence::Blocked, unanswered, checked, None),
+        (Case::Synced, Evidence::Recorded, None, queued, Some(0)),
+        (Case::SyncBlocked, Evidence::Recorded, pending, queued, Some(0)),
+        (Case::SyncFailed, Evidence::Recorded, failed, queued, Some(0)),
+        (Case::SyncUnfinished, Evidence::Recorded, failed, queued, Some(0)),
+        (Case::SyncCancelled, Evidence::Recorded, failed, queued, Some(0)),
     ] {
-        let vcs = FakeVcs {
-            revision: Box::new(move |_| revision.map(|text| Revision(text.into())).ok_or(VcsError::NotAWorkingCopy)),
-            ..FakeVcs::default()
-        };
+        let (release_read, blocked_read) = mpsc::channel::<()>();
+        let read_count = Arc::new(AtomicUsize::new(0));
+        let count = Arc::clone(&read_count);
+        let revision_recorded = Box::new(move || {
+            count.fetch_add(1, Ordering::Relaxed);
+            match evidence {
+                Evidence::Recorded => true,
+                Evidence::None => false,
+                Evidence::Blocked => blocked_read.recv().is_ok(),
+            }
+        });
         let (release, blocked) = mpsc::channel();
         let (record, recorded) = mpsc::channel();
         let builder: Arc<dyn ProjectBuilder> = Arc::new(HeadBuilder {
@@ -106,24 +118,23 @@ fn zut_head_sync_wait_syncs_only_a_queued_root_in_its_folder() {
         });
         let root = Path::new("/repo");
         let folder = Some(".custom");
-        let detail = match case {
-            Case::CheckBlocked => head_sync_wait(&builder, &vcs, root, folder, Duration::ZERO),
-            Case::SyncBlocked => {
+        let detail = match (case, evidence) {
+            (Case::CheckBlocked, _) => head_sync_wait(&builder, revision_recorded, root, folder, Duration::ZERO),
+            (Case::SyncBlocked, _) | (Case::NotHeld, Evidence::Blocked) => {
                 let (send, check) = mpsc::channel();
                 send.send(builder.check_freshness_in(root, folder)).unwrap();
-                wait_for_head(&builder, &vcs, root, folder, check, Instant::now() + Duration::ZERO)
+                let bound = if case == Case::SyncBlocked { Duration::ZERO } else { Duration::from_millis(50) };
+                wait_for_head(&builder, revision_recorded, root, folder, check, Instant::now() + bound)
             }
-            _ => head_sync_wait(&builder, &vcs, root, folder, Duration::from_secs(30)),
+            _ => head_sync_wait(&builder, revision_recorded, root, folder, Duration::from_secs(30)),
         };
-        assert_eq!(detail, expected, "{case:?} {revision:?}");
+        assert_eq!(detail, expected, "{case:?} {evidence:?}");
+        if let Some(reads) = reads {
+            assert_eq!(read_count.load(Ordering::Relaxed), reads, "{case:?} {evidence:?}");
+        }
+        drop(release_read);
         drop(release);
         drop(builder);
-        assert_eq!(recorded.into_iter().collect::<Vec<_>>(), calls, "{case:?} {revision:?}");
-        match case {
-            Case::CheckFailed | Case::CheckBlocked | Case::NotHeld => {
-                assert_eq!(vcs.calls.into_inner(), [("revision", root.to_owned())], "{case:?} {revision:?}");
-            }
-            _ => assert!(vcs.calls.borrow().is_empty(), "{case:?} {revision:?}"),
-        }
+        assert_eq!(recorded.into_iter().collect::<Vec<_>>(), calls, "{case:?} {evidence:?}");
     }
 }

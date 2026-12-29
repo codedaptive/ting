@@ -6,7 +6,7 @@ use crate::engine::Engine;
 use ::server_core::deadline::{Deadline, SystemClock};
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliCommandRequest, LayerState, QueuePlace, ToolRegistry};
-use ::shared::test_repo::TempDir;
+use ::shared::test_repo::{git, TempDir};
 use ::store::registry::RegistryState;
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -129,6 +129,59 @@ fn status_root_answers_by_the_deadline_when_the_pick_is_late() {
             if has_builder {
                 assert_eq!(*builder.reads.lock().unwrap(), vec![start], "{case}");
             }
+        });
+        if result.is_err() {
+            failures.push(case);
+        }
+    }
+    assert!(failures.is_empty(), "failed rows: {failures:?}");
+}
+
+#[test]
+fn status_root_never_waits_on_the_layered_bound() {
+    let mut failures = Vec::new();
+    for (case, late) in [("late pick, lineage slow", true), ("in time, lineage slow", false)] {
+        let result = std::panic::catch_unwind(|| {
+            let tmp = TempDir::new("status-root-lineage-slow");
+            let repo = tmp.join("repo");
+            let nested = repo.join("src");
+            std::fs::create_dir_all(&nested).unwrap();
+            git(&repo, &["init", "-q"]);
+            let db = ::store::location::database_path_in(&tmp.path, None);
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            std::fs::write(db, b"").unwrap();
+            let start = if late { nested } else { tmp.path.clone() };
+            let (keep_lineage, lineage_gate) = mpsc::channel::<()>();
+            let lineage_gate = Mutex::new(lineage_gate);
+            let (keep_built, built_gate) = mpsc::channel::<()>();
+            let built_gate = Mutex::new(built_gate);
+            let root = tmp.path.clone();
+            let projects = OpenProjects::new(open_fake_project(), None).with_built_check(Arc::new(move |dir: &Path, _: Option<&str>| {
+                if late {
+                    let _ = built_gate.lock().unwrap().recv();
+                }
+                dir == root
+            }));
+            let engine = Engine::new(ToolRegistry::new(), projects).with_layered_levels(Arc::new(move |_: &Path| {
+                let _ = lineage_gate.lock().unwrap().recv();
+                1
+            }));
+            let asked = request(&start, !late);
+            let (tx, rx) = mpsc::channel();
+            std::thread::spawn(move || {
+                let deadline = if late {
+                    Deadline::after(Arc::new(SystemClock), Duration::from_millis(150))
+                } else {
+                    Deadline::unbounded()
+                };
+                let _ = tx.send(status_root(&Arc::new(engine), &asked, &deadline));
+            });
+            let answer = rx.recv_timeout(Duration::from_secs(2));
+            drop(keep_lineage);
+            drop(keep_built);
+            let pick = answer.expect("status waited on the layered bound");
+            assert!(matches!(pick.root, CliRoot::Ready(root) if root == start), "{case}");
+            assert_eq!(pick.reads.2.contains(&"lineage"), late, "{case}");
         });
         if result.is_err() {
             failures.push(case);

@@ -40,6 +40,9 @@ pub(super) struct StatusVcs(pub(super) Result<Lineage, VcsError>);
 impl Vcs for StatusVcs {
     fn lineage(&self, _: &Path) -> Result<Lineage, VcsError> { self.0.clone() }
     fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> { Ok("required-common".into()) }
+    fn merge_base(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Option<Revision>, VcsError> {
+        Ok(Some(Revision("fork".into())))
+    }
     fn file_bytes_at_revision(&self, _: &Path, _: &Revision, _: &str) -> Result<Option<Vec<u8>>, VcsError> {
         Ok(None)
     }

@@ -70,6 +70,9 @@ mod queued_layer_state;
 mod queued_layer_state_tests;
 mod rebuild_kind_in_progress;
 mod rebuild_over_finished_index;
+mod revision_recorded;
+#[cfg(test)]
+mod revision_recorded_tests;
 pub mod serve_lines;
 mod session;
 mod session_cli_command;

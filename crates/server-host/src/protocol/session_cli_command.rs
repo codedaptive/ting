@@ -8,6 +8,7 @@ use super::lineage_command_answer::lineage_command_answer;
 use super::mark_head_stale::mark_head_stale;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
+use super::revision_recorded::revision_recorded;
 use super::index_gate_note_in::index_gate_note_in;
 use super::status_root::status_root;
 use ::server_core::protocol::AnswerKind;
@@ -90,7 +91,13 @@ impl Session {
             None => request.start.clone(),
         };
         let behind = self.engine.builder.as_ref().filter(|_| !own && !no_wait).and_then(|builder| {
-            head_sync_wait(builder, &::shared::git::default_vcs(), &index_root, key.as_deref(), fresh_call_bound())
+            head_sync_wait(
+                builder,
+                revision_recorded(&self.engine, &index_root, request.folder.as_deref()),
+                &index_root,
+                key.as_deref(),
+                fresh_call_bound(),
+            )
         });
         let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key.clone()));
         let call = CliCommandCall {

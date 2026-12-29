@@ -6,6 +6,10 @@ pub mod index_root_admission;
 mod select_index_root_with_git;
 mod index_built_in;
 mod is_inside_anchor;
+mod levels_below_root;
+pub use levels_below_root::levels_below_root;
+#[cfg(test)]
+mod levels_below_root_tests;
 mod levels_in_layered_checkout;
 pub use levels_in_layered_checkout::levels_in_layered_checkout;
 #[cfg(test)]

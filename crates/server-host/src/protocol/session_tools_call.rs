@@ -3,6 +3,7 @@ use super::head_sync_wait::head_sync_wait;
 use super::index_gate_note::index_gate_note;
 use super::index_gate_note_in::index_gate_note_in;
 use super::mark_head_stale::mark_head_stale;
+use super::revision_recorded::revision_recorded;
 use ::server_core::protocol::ErrorCode;
 use ::server_core::protocol::AnswerKind;
 use super::{CallReadiness, Session};
@@ -80,7 +81,13 @@ impl Session {
                     };
                     let behind = self.engine.builder.as_ref().filter(|_| asks).and_then(|builder| {
                         let root = selected_root(&project_path)?;
-                        head_sync_wait(builder, &::shared::git::default_vcs(), &root, hold_folder, fresh_call_bound())
+                        head_sync_wait(
+                            builder,
+                            revision_recorded(&self.engine, &root, cli_folder),
+                            &root,
+                            hold_folder,
+                            fresh_call_bound(),
+                        )
                     });
                     let call = ToolCall {
                         project_path,

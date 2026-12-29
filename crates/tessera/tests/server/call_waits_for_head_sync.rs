@@ -150,7 +150,7 @@ fn zit_tool_call_waits_for_moved_head() {
 }
 
 #[test]
-fn zit_cli_command_marks_moved_head_stale_past_bound() {
+fn zit_cli_command_answers_indexed_results_marked_stale_past_bound() {
     let _slot = process_slot(false);
     let mut failures = Vec::new();
     for (case, bound, detail, lock_sync) in [
@@ -166,7 +166,7 @@ fn zit_cli_command_marks_moved_head_stale_past_bound() {
             db.execute_batch("BEGIN IMMEDIATE").unwrap();
             db
         });
-        let params = command(&fixture.repo, "query", &["added_middle", "--json"]);
+        let params = command(&fixture.repo, "query", &["existing_entry", "--json"]);
         let reply = request(&mut fixture, "ccting/cliCommand", params);
         if let Some(db) = lock {
             db.execute_batch("ROLLBACK").unwrap();
@@ -178,8 +178,10 @@ fn zit_cli_command_marks_moved_head_stale_past_bound() {
                     reason["kind"] == "stale" && reason["detail"].as_str().is_some_and(|text| text.contains(detail))
                 }))
         });
-        if reply["result"]["exitCode"] != 0 || !stale {
-            failures.push(format!("{case}: expected stale reason containing {detail:?}, reply: {reply}"));
+        let found = answer.as_ref().is_some_and(|answer| answer["results"].as_array()
+            .is_some_and(|rows| rows.iter().any(|row| row["node"]["name"] == "existing_entry")));
+        if reply["result"]["exitCode"] != 0 || !stale || !found {
+            failures.push(format!("{case}: expected existing_entry and stale reason containing {detail:?}, reply: {reply}"));
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));

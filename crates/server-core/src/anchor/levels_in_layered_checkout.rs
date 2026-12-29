@@ -1,5 +1,6 @@
+use super::levels_below_root;
 use ::repo_state::lineage_has_layers;
-use ::shared::git::{canonical_with_missing_tail, default_vcs, git_root_by_stat};
+use ::shared::git::{default_vcs, git_root_by_stat};
 use std::path::Path;
 
 pub fn levels_in_layered_checkout(start: &Path) -> usize {
@@ -7,8 +8,5 @@ pub fn levels_in_layered_checkout(start: &Path) -> usize {
     else {
         return usize::MAX;
     };
-    start
-        .ancestors()
-        .take_while(|dir| canonical_with_missing_tail(dir).starts_with(&root))
-        .count()
+    levels_below_root(start, &root)
 }

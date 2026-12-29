@@ -98,6 +98,45 @@ fn zit_status_lineage_published_branch_move_keeps_old_pin() {
 }
 
 #[test]
+fn zit_status_lineage_lists_levels_above_an_unpinned_parent() {
+    let _slot = process_slot(false);
+    let stack = TempDir::new("lineage-unpinned-parent");
+    let state = TempDir::new("lineage-unpinned-parent-state");
+    layered(&stack.path, Some(&state.path));
+    let registry = Registry::open(&state.path).unwrap();
+    let before = registry.read().unwrap();
+    let main = before.graphs.iter().find(|g| g.branches.iter().any(|b| b == "main") && g.state == StoreState::Published).unwrap();
+    git(&stack.path, &["checkout", "-q", "-b", "b2"]);
+    git(&stack.path, &["config", "branch.b2.ccvcslibparent", "b1"]);
+    std::fs::write(stack.path.join("leaf.rs"), "pub fn leaf() {}\n").unwrap();
+    git(&stack.path, &["add", "leaf.rs"]);
+    git(&stack.path, &["commit", "-q", "-m", "leaf"]);
+    git(&stack.path, &["checkout", "-q", "-b", "b3"]);
+    git(&stack.path, &["config", "branch.b3.ccvcslibparent", "b2"]);
+    std::fs::write(stack.path.join("own.rs"), "pub fn own() {}\n").unwrap();
+    git(&stack.path, &["add", "own.rs"]);
+    git(&stack.path, &["commit", "-q", "-m", "own"]);
+    let server = Server::new(state.path.clone());
+    let answer: Value = serde_json::from_str(&status(&server, &stack.path, true)).unwrap();
+    assert_eq!(answer["lineage"], json!([
+        {
+            "branch": "main", "parent": null, "scopeDigest": main.scope_digest,
+            "newest": {"id": main.graph_id, "commit": main.commit, "state": "published"},
+            "inProgress": null,
+            "pinned": {"id": main.graph_id, "commit": main.commit, "state": "published"}
+        },
+        {
+            "branch": "b1", "parent": main.identity, "scopeDigest": main.scope_digest,
+            "newest": null, "inProgress": null, "pinned": null
+        },
+        {
+            "branch": "b2", "parent": null, "scopeDigest": main.scope_digest,
+            "newest": null, "inProgress": null, "pinned": null
+        }
+    ]));
+}
+
+#[test]
 fn zit_status_lineage_preparing_graph_beside_pin() {
     let _slot = process_slot(false);
     let stack = TempDir::new("lineage-preparing");

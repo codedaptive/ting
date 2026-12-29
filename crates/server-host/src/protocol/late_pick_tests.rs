@@ -4,7 +4,7 @@ mod integration {
     use super::super::late_pick::late_pick;
     use ::server_core::anchor::own_layer_key_in;
     use ::server_core::protocol::{CliCommandRequest, LayerState};
-    use ::shared::test_repo::TempDir;
+    use ::shared::test_repo::{git, TempDir};
     use ::store::registry::{GenerationRecord, OwnLayerRecord, RegistryState, StoreState};
     use serde_json::json;
     use std::path::{Path, PathBuf};
@@ -37,26 +37,43 @@ mod integration {
         let db = ::store::location::database_path_in(&tmp.path, None);
         std::fs::create_dir_all(db.parent().unwrap()).unwrap();
         std::fs::write(db, b"").unwrap();
+        let repo = tmp.join("repo");
+        let repo_start = repo.join("src");
+        std::fs::create_dir_all(&repo_start).unwrap();
+        git(&repo, &["init", "-q"]);
+        let repo_db = ::store::location::database_path_in(&repo, None);
+        std::fs::create_dir_all(repo_db.parent().unwrap()).unwrap();
+        std::fs::write(repo_db, b"").unwrap();
+        let no_index_repo = tmp.join("no-index-repo");
+        let no_index_start = no_index_repo.join("src");
+        std::fs::create_dir_all(&no_index_start).unwrap();
+        git(&no_index_repo, &["init", "-q"]);
         let mut failures = Vec::new();
         for (case, start, registry, exact, levels, bound, built, layer, expected, reads) in [
-            ("lineage before queue", &start, None, true, Some(3), usize::MAX, Some(false), Queued,
+            ("lineage before queue", &start, None, true, Some(3), Some(usize::MAX), Some(false), Queued,
                 CliRoot::OverCeiling(start.clone(), 3), (Some(Queued), None, vec![])),
-            ("first build running", &start, None, true, None, usize::MAX, Some(false), Running,
+            ("first build running", &start, None, true, None, Some(usize::MAX), Some(false), Running,
                 CliRoot::Building(start.clone()), (Some(Running), None, vec![])),
-            ("built unknown", &start, None, true, None, usize::MAX, None, Running,
+            ("built unknown", &start, None, true, None, Some(usize::MAX), None, Running,
                 CliRoot::Ready(start.clone()), (Some(Running), None, vec![])),
-            ("flat parent", &start, None, false, None, usize::MAX, None, Running,
+            ("flat parent", &start, None, false, None, Some(usize::MAX), None, Running,
                 CliRoot::Ready(tmp.path.clone()), unread()),
-            ("layered bound excludes flat parent", &start, None, false, None, 1, None, Running,
+            ("layered bound excludes flat parent", &start, None, false, None, Some(1), None, Running,
                 CliRoot::Ready(start.clone()), (Some(Running), None, vec![])),
-            ("exact despite flat parent", &start, None, true, None, usize::MAX, Some(true), Running,
+            ("exact despite flat parent", &start, None, true, None, Some(usize::MAX), Some(true), Running,
                 CliRoot::Ready(start.clone()), (Some(Running), None, vec![])),
             ("own layer published above start", &below, own_layer_at(&layered, StoreState::Published),
-                false, None, usize::MAX, None, Running, CliRoot::Ready(layered.clone()), unread()),
+                false, None, Some(usize::MAX), None, Running, CliRoot::Ready(layered.clone()), unread()),
             ("own layer still publishing", &below, own_layer_at(&layered, StoreState::Publishing),
-                false, None, usize::MAX, None, Running, CliRoot::Ready(tmp.path.clone()), unread()),
+                false, None, Some(usize::MAX), None, Running, CliRoot::Ready(tmp.path.clone()), unread()),
             ("no registry read", &below, None,
-                false, None, usize::MAX, None, Running, CliRoot::Ready(tmp.path.clone()), unread()),
+                false, None, Some(usize::MAX), None, Running, CliRoot::Ready(tmp.path.clone()), unread()),
+            ("unread bound excludes index above git root", &no_index_start, None, false, None, None, None, Running,
+                CliRoot::Ready(no_index_start.clone()), (Some(Running), None, vec!["lineage"])),
+            ("unread bound finds index inside git root", &repo_start, None, false, None, None, None, Running,
+                CliRoot::Ready(repo.clone()), (None, None, vec!["layerBuild", "indexSync", "lineage"])),
+            ("exact start ignores unread bound", &start, None, true, None, None, None, Running,
+                CliRoot::Ready(start.clone()), (Some(Running), None, vec![])),
         ] {
             let result = std::panic::catch_unwind(|| {
                 let request: CliCommandRequest = serde_json::from_value(json!({
@@ -67,7 +84,7 @@ mod integration {
                     report.send(value).unwrap();
                 }
                 drop(report);
-                let pick = late_pick(&request, (levels, bound, (Some(layer), None, vec![])), start_built, registry);
+                let pick = late_pick(&request, (levels, (Some(layer), None, vec![])), bound, start_built, registry);
                 match (pick.root, expected) {
                     (CliRoot::OverCeiling(root, n), CliRoot::OverCeiling(path, limit)) => {
                         assert_eq!((root, n), (path, limit), "{case}");

@@ -1,6 +1,7 @@
 mod builder_guidance;
 mod engine;
 mod engine_is_pinned_open;
+mod engine_layered_levels;
 mod engine_lineage_over;
 #[cfg(test)]
 mod engine_lineage_over_tests;
@@ -8,6 +9,7 @@ mod engine_new;
 mod engine_open_pinned;
 mod engine_stop;
 mod engine_with_builder;
+mod engine_with_layered_levels;
 mod engine_with_lineage_check;
 mod engine_with_vcs_root;
 mod engine_vcs_root;
@@ -20,6 +22,9 @@ mod engine_own_layer_built_for_status_tests;
 mod engine_own_layer_open;
 #[cfg(test)]
 mod engine_own_layer_open_tests;
+mod engine_index_has_revision;
+#[cfg(test)]
+mod engine_index_has_revision_tests;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
 #[cfg(test)]

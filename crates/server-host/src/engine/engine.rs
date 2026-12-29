@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 
 pub struct Engine {
     pub(crate) end_measurements: Arc<dyn Fn() + Send + Sync>,
+    pub(crate) layered_levels: Arc<dyn Fn(&Path) -> usize + Send + Sync>,
     pub(crate) lineage_over: Option<Arc<dyn Fn(&Path) -> Option<usize> + Send + Sync>>,
     pub(crate) state_dir: Option<std::path::PathBuf>,
     pub registry: Arc<ToolRegistry>,

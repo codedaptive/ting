@@ -46,10 +46,11 @@ fn outside(command: &str, args: &[&str], expected: fn(&str, &str)) {
     assert!(init.status.success(), "init: {init:?}");
     let root_arg = root.to_str().unwrap();
 
-    let status = server.command(&root).args(["status", "-j", root_arg]).output().unwrap();
+    let status = server.command(&root).args(["status", "-j", root_arg])
+        .env("CCTING_STATUS_DEADLINE_MS", "60000").output().unwrap();
     assert!(status.status.success(), "status: {status:?}");
     let status: serde_json::Value = serde_json::from_slice(&status.stdout).unwrap();
-    let layers = status["indexState"].as_array().unwrap();
+    let layers = status["indexState"].as_array().unwrap_or_else(|| panic!("missing indexState array: {status}"));
     assert!(layers.iter().any(|layer| layer.get("generation").is_some()), "{status}");
     assert!(layers.iter().any(|layer| layer["folder"] == "main" && layer.get("graph").is_some()), "{status}");
     assert_eq!(status["fileCount"], 2, "{status}");

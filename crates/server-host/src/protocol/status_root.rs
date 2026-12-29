@@ -6,7 +6,6 @@ use super::session_cli_command::BuilderReads;
 use super::status_builder_reads::status_builder_reads;
 use super::status_pick::StatusPick;
 use crate::engine::Engine;
-use ::server_core::anchor::levels_in_layered_checkout;
 use ::server_core::deadline::{spawn_read, Deadline};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::{is_older_format, CliCommandRequest, LayerState};
@@ -35,24 +34,24 @@ pub(super) fn status_root(
         let exact = request.start_is_root;
         spawn_read(move || pick(&engine, &start, exact, folder.as_deref(), report))
     };
+    let bound = {
+        let (engine, start) = (engine.clone(), request.start.clone());
+        spawn_read(move || engine.layered_levels(&start))
+    };
     let start_reads = {
         let (engine, start, folder) = (engine.clone(), request.start.clone(), request.folder.clone());
         let deadline = deadline.clone();
         spawn_read(move || {
             if let Some(levels) = engine.lineage_over(&start) {
-                return (Some(levels), usize::MAX, BuilderReads::default());
+                return (Some(levels), BuilderReads::default());
             }
             let key = folder_key(&start, folder.as_deref());
-            (
-                None,
-                levels_in_layered_checkout(&start),
-                status_builder_reads(engine.builder.clone(), &start, key.as_deref(), &deadline),
-            )
+            (None, status_builder_reads(engine.builder.clone(), &start, key.as_deref(), &deadline))
         })
     };
-    let receive = || start_reads.recv().unwrap_or_else(|_| (None, 1, unread()));
+    let receive = || start_reads.recv().unwrap_or_else(|_| (None, unread()));
     let Some(picked) = deadline.wait_for(&pending) else {
-        return late_pick(request, receive(), start_built, registry);
+        return late_pick(request, receive(), deadline.wait_for(&bound), start_built, registry);
     };
     let root = match &picked.root {
         CliRoot::Ready(root) | CliRoot::Building(root) => root,
@@ -62,7 +61,7 @@ pub(super) fn status_root(
         }
     };
     let reads = if *root == request.start {
-        receive().2
+        receive().1
     } else {
         let key = folder_key(root, request.folder.as_deref());
         status_builder_reads(engine.builder.clone(), root, key.as_deref(), deadline)
