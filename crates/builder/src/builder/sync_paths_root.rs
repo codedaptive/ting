@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::path::Path;
 
 use super::await_sync_work::await_sync_work;
@@ -6,7 +7,7 @@ use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::sync_hold::SyncHold;
 use super::wait_for_opening::wait_for_opening;
-use super::PathsSync;
+use super::{PathsSync, RefusalReason, RefusedPath};
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 
@@ -53,13 +54,39 @@ pub(super) fn sync_paths_root(
         .enqueue(JobKind::WatchSync, &key.root, key.folder.as_deref(), &accepted)
         .map_err(|e| WatchSyncError::Failed(e.to_string()))?;
     shared.notify();
-    let (_state, outcome) =
+    let (state, outcome) =
         await_sync_work(shared, state, &key, &id, JobKind::WatchSync, &accepted, None);
+    drop(state);
     let result = outcome?
         .ok_or_else(|| WatchSyncError::Failed("the watch-sync job gave no result".into()))?;
-    Ok(PathsSync {
+    Ok(finish_paths(
         accepted,
         refused,
-        changed: result.added.len() + result.modified.len() + result.removed.len(),
-    })
+        &result.not_read,
+        result.added.len() + result.modified.len() + result.removed.len(),
+    ))
+}
+
+pub(super) fn finish_paths(
+    accepted: Vec<String>,
+    mut refused: Vec<RefusedPath>,
+    not_read: &[String],
+    changed: usize,
+) -> PathsSync {
+    if not_read.is_empty() {
+        return PathsSync { accepted, refused, changed };
+    }
+    let unread: HashSet<&str> = not_read.iter().map(String::as_str).collect();
+    let accepted = accepted
+        .into_iter()
+        .filter_map(|path| {
+            if unread.contains(path.as_str()) {
+                refused.push(RefusedPath { path, reason: RefusalReason::NotRead });
+                None
+            } else {
+                Some(path)
+            }
+        })
+        .collect();
+    PathsSync { accepted, refused, changed }
 }
