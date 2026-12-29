@@ -33,15 +33,27 @@ fn reuses_names_only_for_matching_files_and_markers() {
             },
             || {
                 calls.1 += 1;
-                (vec!["vapor".to_string()], markers(11))
+                Some((vec!["vapor".to_string()], markers(11)))
             },
         );
         assert_eq!(calls, (restats, detects), "{row}");
-        assert_eq!(names, [expected], "{row}");
+        assert_eq!(names, Some(vec![expected.to_string()]), "{row}");
         assert_eq!(memo, Some(FrameworkMemo {
             files_key: key,
             names: vec![expected.to_string()],
             markers: markers(size),
         }), "{row}");
     }
+}
+
+#[test]
+fn unread_detection_is_not_memoized() {
+    let mut memo = None;
+    let result = memoized_framework_names(&mut memo, 7, |_| unreachable!(), || None);
+    assert_eq!(result, None);
+    assert_eq!(memo, None);
+    let result = memoized_framework_names(&mut memo, 7, |_| unreachable!(), || {
+        Some((vec!["vapor".to_string()], Vec::new()))
+    });
+    assert_eq!(result, Some(vec!["vapor".to_string()]));
 }

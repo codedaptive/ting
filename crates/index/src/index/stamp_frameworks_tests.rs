@@ -42,7 +42,7 @@ mod integration {
             write_bundles(&store, &[extract_one(&root, path, &HashMap::new(), 7, &[])]).unwrap();
         }
         let view = FrameworkView { files: &DiskFileSource, folder: &root, is_left_out: &|_| false, head: None };
-        let (_, markers) = detect_framework_names_stamped(&view, &stored);
+        let (_, markers) = detect_framework_names_stamped(&view, &stored).unwrap();
         let grown: Vec<_> = markers
             .iter()
             .map(|(path, stamp)| match stamp {
@@ -77,5 +77,26 @@ mod integration {
             .map(|(key, value)| (key.to_string(), value.to_string()));
             assert_eq!(pairs, expected, "{row}");
         }
+    }
+}
+
+mod unit {
+    use super::super::stamp_frameworks::stamp_result;
+    use crate::{FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY};
+
+    #[test]
+    fn zut_stamp_result_leaves_resolver_metadata_untouched_when_unread() {
+        let frameworks = ["vue".to_string(), "react".to_string()];
+        let mut writes = Vec::new();
+        stamp_result(&frameworks, None, &mut |key, value| {
+            writes.push((key.to_string(), value.to_string()));
+        });
+        assert_eq!(
+            writes,
+            [
+                (FRAMEWORKS_AT_INDEX_KEY.to_string(), r#"["react","vue"]"#.to_string()),
+                (FRAMEWORKS_SINCE_INDEX_KEY.to_string(), "".to_string()),
+            ]
+        );
     }
 }

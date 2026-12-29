@@ -73,7 +73,7 @@ fn zit_with_framework_view_batches_left_out_framework_reads() {
             DetectionContext::new(view.folder, &paths, view.files).framework_names()
         })
         .unwrap();
-        assert_eq!(names, vec!["swiftui".to_string()], "{row}");
+        assert_eq!(names, (vec!["swiftui".to_string()], false), "{row}");
         assert_eq!(vcs.reads.load(Ordering::Relaxed), 1, "{row}");
     }
 }

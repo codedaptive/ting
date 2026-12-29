@@ -30,7 +30,10 @@ pub(super) fn sync_framework_names_with<V: Vcs + Sync>(
         run.root,
         run.options.commit_tree,
         &files,
-        |view| DetectionContext::new(view.folder, &files, view.files).framework_names(),
+        |view| {
+            let (names, unread) = DetectionContext::new(view.folder, &files, view.files).framework_names();
+            (!unread).then_some(names)
+        },
         std::convert::identity,
     )?;
     Ok(if recorded {

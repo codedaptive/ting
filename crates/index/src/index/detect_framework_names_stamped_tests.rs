@@ -15,7 +15,7 @@ mod integration {
         write(&root, "Sources/App/main.swift", "func main() {}\n");
         let files = vec!["Package.swift".to_string(), "Sources/App/main.swift".to_string()];
         let view = FrameworkView { files: &DiskFileSource, folder: &root, is_left_out: &|_| false, head: None };
-        let (names, markers) = detect_framework_names_stamped(&view, &files);
+        let (names, markers) = detect_framework_names_stamped(&view, &files).unwrap();
         assert_eq!(names, ["vapor"]);
         let package = markers.iter().find(|(path, _)| path == "Package.swift");
         assert!(matches!(package, Some((_, MarkerStamp::Stat(Some((_, 21)))))), "{markers:?}");

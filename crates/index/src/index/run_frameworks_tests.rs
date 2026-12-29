@@ -37,10 +37,12 @@ impl Vcs for Top {
 #[test]
 fn zit_run_frameworks_uses_the_recorded_set_only_when_the_top_is_unread() {
     let react = Some(r#"["react"]"#);
-    for (row, vcs, metadata, expected) in [
-        ("unread-recorded", Top::Unread, react, Some(("react", true))),
-        ("unread-missing", Top::Unread, None, None),
-        ("plain-folder", Top::Plain, react, Some(("vue", false))),
+    for (row, vcs, metadata, detected, expected) in [
+        ("unread-recorded", Top::Unread, react, true, Some(("react", true))),
+        ("unread-missing", Top::Unread, None, true, None),
+        ("plain-folder", Top::Plain, react, true, Some(("vue", false))),
+        ("detection-unread-recorded", Top::Plain, react, false, Some(("react", true))),
+        ("detection-unread-missing", Top::Plain, None, false, None),
     ] {
         let (root, store) = store_in(row);
         if let Some(value) = metadata {
@@ -52,7 +54,7 @@ fn zit_run_frameworks_uses_the_recorded_set_only_when_the_top_is_unread() {
             &root,
             false,
             &["app.js".to_string()],
-            |_| vec!["vue".to_string()],
+            |_| detected.then(|| vec!["vue".to_string()]),
             std::convert::identity,
         );
         match (answer, expected) {

@@ -34,7 +34,8 @@ pub fn read_index_status_facts<R: FileReads + IndexLayer + SyncReads + ?Sized>(
         Ok(paths) => with_framework_view(&default_vcs(), root, false, &paths, |view| {
             frameworks_detected_now(view, &paths)
         })
-        .ok(),
+        .ok()
+        .flatten(),
         Err(error) => {
             path_error = Some(error);
             Some(Vec::new())

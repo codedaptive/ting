@@ -13,12 +13,12 @@ pub(crate) fn run_frameworks<V: Vcs + Sync, R>(
     root: &Path,
     commit_tree: bool,
     paths: &[String],
-    detect: impl FnOnce(&FrameworkView<'_>) -> R,
+    detect: impl FnOnce(&FrameworkView<'_>) -> Option<R>,
     recorded: impl FnOnce(Vec<String>) -> R,
 ) -> Result<(R, bool), StoreError> {
     match with_framework_view(vcs, root, commit_tree, paths, detect) {
-        Ok(result) => Ok((result, false)),
-        Err(SparseNotRead) => {
+        Ok(Some(result)) => Ok((result, false)),
+        Ok(None) | Err(SparseNotRead) => {
             let names = recorded_frameworks(store.metadata(FRAMEWORKS_AT_INDEX_KEY)?.as_deref(), root)?;
             Ok((recorded(names), true))
         }
