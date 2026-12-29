@@ -3,7 +3,7 @@ use std::path::{Component, Path, PathBuf};
 use super::DetectionContext;
 use ::source_files::read_bounded_source_with;
 use ::resolve_base::context::ResolutionContext;
-use ::shared::{EntryKind, FileSource, Node};
+use ::shared::{DirState, EntryKind, FileSource, Node};
 
 impl ResolutionContext for DetectionContext<'_> {
     fn get_nodes_in_file(&self, _file_path: &str) -> Vec<Node> {
@@ -43,6 +43,10 @@ impl ResolutionContext for DetectionContext<'_> {
 
     fn is_directory(&self, path: &str) -> bool {
         probe(self, path).is_some_and(|path| self.source.is_dir(&path))
+    }
+
+    fn dir_state(&self, path: &str) -> DirState {
+        probe(self, path).map_or(DirState::NotDir, |path| self.source.dir_state(&path))
     }
 
     fn list_directories(&self, path: &str) -> Vec<String> {
