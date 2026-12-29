@@ -70,21 +70,19 @@ fn reread(project: &IndexedProject, fresh: BudgetedSync<'_>, asked: &[Asked]) ->
             let body = changed_json(&sync.accepted, &refused, sync.changed);
             answer_in_state(project, body, &sync.accepted)
         }
+        PathsSyncRace::Done(Err(_)) | PathsSyncRace::StillRunning(_) if sent.is_empty() => {
+            let refused = refusals(asked, |_| None);
+            answer_in_state(project, changed_json(&[], &refused, 0), &[])
+        }
         PathsSyncRace::Done(Err(FreshSyncError::LockContended(_))) => {
-            let refused: Vec<_> = asked.iter().map(|(path, _)| (path.as_str(), CONTENDED)).collect();
+            let refused = refusals(asked, |_| Some(CONTENDED));
             answer_in_state(project, changed_json(&[], &refused, 0), &[])
         }
         PathsSyncRace::Done(Err(FreshSyncError::NoBuilder)) => ToolResult::text(NO_BUILDER),
         PathsSyncRace::Done(Err(FreshSyncError::Failed(message))) => ToolResult::text(format!(
             "The builder could not re-read these paths ({message}); nothing was accepted. Ask again."
         )),
-        PathsSyncRace::StillRunning(_) => {
-            let refused = refusals(asked, |_| None);
-            if sent.is_empty() {
-                return answer_in_state(project, changed_json(&[], &refused, 0), &[]);
-            }
-            still_running(project, sent, &refused)
-        }
+        PathsSyncRace::StillRunning(_) => still_running(project, sent, &refusals(asked, |_| None)),
     }
 }
 

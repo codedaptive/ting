@@ -237,17 +237,29 @@ fn zit_changed_json_answers() {
             vec![],
             Err(FreshSyncError::LockContended("held".into())),
             json!({"accepted": [], "refused": [
-                {"path": "../outside.rs", "reason": "Another process is writing this index; ask again."},
-                {"path": "image.png", "reason": "Another process is writing this index; ask again."}
+                {"path": "../outside.rs", "reason": "This path is outside the project's folder."},
+                {"path": "image.png", "reason": "Ting does not index this kind of file."}
+            ], "changed": 0, "indexState": state.clone()}),
+        ),
+        (
+            "all paths refused with builder failure",
+            vec!["../outside.rs", "image.png"],
+            vec![],
+            Err(FreshSyncError::Failed("builder failed".into())),
+            json!({"accepted": [], "refused": [
+                {"path": "../outside.rs", "reason": "This path is outside the project's folder."},
+                {"path": "image.png", "reason": "Ting does not index this kind of file."}
             ], "changed": 0, "indexState": state.clone()}),
         ),
         (
             "lock contended",
-            vec!["src/b.rs", "src/a.rs"],
+            vec!["../outside.rs", "src/b.rs", "image.png", "src/a.rs"],
             vec!["src/b.rs", "src/a.rs"],
             Err(FreshSyncError::LockContended("held".into())),
             json!({"accepted": [], "refused": [
+                {"path": "../outside.rs", "reason": "This path is outside the project's folder."},
                 {"path": "src/b.rs", "reason": "Another process is writing this index; ask again."},
+                {"path": "image.png", "reason": "Ting does not index this kind of file."},
                 {"path": "src/a.rs", "reason": "Another process is writing this index; ask again."}
             ], "changed": 0, "indexState": state.clone()}),
         ),
