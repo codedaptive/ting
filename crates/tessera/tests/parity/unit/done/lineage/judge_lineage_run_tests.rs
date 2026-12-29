@@ -94,6 +94,32 @@ fn zut_judge_lineage_run() {
     let unbranched = without_first_calls(judge_lineage_run(&run));
     assert_eq!(unbranched.len(), 29, "{unbranched:#?}");
     assert!(unbranched.iter().any(|v| v.answer == "r/run" && v.outcome == Fail("missing branches".into())));
+    run.facts = pairs(&[("levels", "2"), ("branches", "zone/z req/z/r2")]);
+    let status = r#"{"initialized":true,"lineage":[
+{"branch":"zone/z","parent":null,"scopeDigest":"s","newest":{"id":1,"commit":"c1","state":"published"},"inProgress":null,"pinned":{"id":1,"commit":"c1","state":"published"}}
+],"indexState":[{"folder":"/w/L2","writes":1,"generation":1},{"folder":"zone/z","writes":1,"graph":"gz"}]}"#;
+    for (stdout, outcome) in [
+        (status.to_owned(), Pass),
+        (
+            status.replace(r#""parent":null"#, r#""parent":"x""#),
+            Fail("level 2 entry 1 parent: x, want null (trunk)".into()),
+        ),
+    ] {
+        run.steps =
+            vec![("r/level-2/head-fresh/status".into(), format!("{stdout}\n--- exit 0 ---\n"), String::new())];
+        let mut lineage = judge_lineage_run(&run);
+        lineage.retain(|v| v.rule == 10);
+        assert_eq!(
+            lineage,
+            [RuleVerdict {
+                rule: 10,
+                answer: "r/lineage/level-2/head-fresh".into(),
+                line: None,
+                outcome,
+                owner: "server crates/cli-index/src/status_command/lineage_json.rs:4".into(),
+            }]
+        );
+    }
 
     let names = ["develop", "l1", "l2", "l3", "l4", "l5", "l6", "l7", "request"];
     let mut facts = pairs(&[

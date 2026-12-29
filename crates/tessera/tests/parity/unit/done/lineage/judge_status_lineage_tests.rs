@@ -48,6 +48,36 @@ fn zut_judge_status_lineage() {
             RIGHT.replace(r#""inProgress":{"id":4"#, r#""inProgress":{"id":2"#),
             Some((row, Fail("level 3 entry 2 pinned: is the inProgress graph 2".into()))),
         ),
+        (
+            "trunk has a parent",
+            level_3,
+            RIGHT.replace(r#""parent":null"#, r#""parent":"x""#),
+            Some((row, Fail("level 3 entry 1 parent: x, want null (trunk)".into()))),
+        ),
+        (
+            "newest has no commit",
+            level_3,
+            RIGHT.replace(r#""commit":"c3""#, r#""commit":"""#),
+            Some((row, Fail("level 3 entry 2 newest: no commit".into()))),
+        ),
+        (
+            "pinned publishing",
+            level_3,
+            RIGHT.replace(r#""commit":"c2","state":"published""#, r#""commit":"c2","state":"publishing""#),
+            Some((row, Fail("level 3 entry 2 pinned state: publishing, want published".into()))),
+        ),
+        (
+            "newest has no id",
+            level_3,
+            RIGHT.replace(r#""newest":{"id":3,"#, r#""newest":{"#),
+            Some((row, Fail("level 3 entry 2 newest: no id".into()))),
+        ),
+        (
+            "pinned id malformed",
+            level_3,
+            RIGHT.replace(r#""pinned":{"id":2,"#, r#""pinned":{"id":"g2","#),
+            Some((row, Fail("level 3 entry 2 pinned id: g2, want a positive integer".into()))),
+        ),
         ("level 1", "r/level-1/head-fresh/status", RIGHT.to_owned(), None),
         (
             "registry not read",

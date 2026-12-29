@@ -112,6 +112,11 @@ fn check_parent(answer: &Value, parent: &Value, path: &[&str]) -> Result<(), Str
 }
 
 fn check_graph(graph: &Value) -> Result<(), String> {
+    match graph.get("id") {
+        None | Some(Value::Null) => return Err(": no id".into()),
+        Some(id) if id.as_u64().is_some_and(|n| n > 0) => {}
+        Some(id) => return Err(format!(" id: {}, want a positive integer", text(id))),
+    }
     if graph["commit"].as_str().is_none_or(str::is_empty) {
         return Err(": no commit".into());
     }

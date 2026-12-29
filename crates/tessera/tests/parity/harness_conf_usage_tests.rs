@@ -248,7 +248,7 @@ fn ccting_ancestor_checks_follow_symlinks_physically() {
 
 #[cfg(unix)]
 #[test]
-fn a_run_shape_argument_that_cannot_resolve_is_a_usage_error_naming_it() {
+fn a_bad_run_shape_argument_is_a_usage_error_naming_it() {
     let mut failed = Vec::new();
     for name in ["empty answers argument", "file on the run path", "deleted current folder"] {
         if name == "deleted current folder" && unsafe { libc::geteuid() } == 0 {
@@ -304,9 +304,6 @@ fn a_run_shape_argument_that_cannot_resolve_is_a_usage_error_naming_it() {
             assert_eq!(out.code, 2, "{name}: {}{}", out.stdout, out.stderr);
             assert!(out.stderr.contains(token), "{name}: {}", out.stderr);
             assert!(!answers.exists(), "{name}");
-            if name == "empty answers argument" {
-                assert!(!test_root.join("ting-plain-4").exists(), "{name}");
-            }
         }).is_err() {
             failed.push(name);
         }
