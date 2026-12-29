@@ -44,13 +44,21 @@ fn lineage_outcome(
     }
     match answer.get("lineage") {
         Some(Value::Null) => RuleOutcome::NotRun("lineage not read (registry)".into()),
-        Some(Value::Array(entries)) => check_entries(entries, level, branches)
-            .map_or_else(RuleOutcome::Fail, |()| RuleOutcome::Pass),
+        Some(Value::Array(entries)) => {
+            let layers = answer["indexState"].as_array().map_or(&[][..], Vec::as_slice);
+            check_entries(entries, layers, level, branches)
+                .map_or_else(RuleOutcome::Fail, |()| RuleOutcome::Pass)
+        }
         _ => RuleOutcome::Fail(format!("level {level}: no lineage array")),
     }
 }
 
-fn check_entries(entries: &[Value], level: usize, branches: &[&str]) -> Result<(), String> {
+fn check_entries(
+    entries: &[Value],
+    layers: &[Value],
+    level: usize,
+    branches: &[&str],
+) -> Result<(), String> {
     let want = level - 1;
     let expected = branches
         .get(..want)
@@ -63,16 +71,21 @@ fn check_entries(entries: &[Value], level: usize, branches: &[&str]) -> Result<(
         ));
     }
     entries.iter().zip(expected).enumerate().try_for_each(|(at, (entry, branch))| {
-        check_entry(entry, branch, at == 0)
+        let above = at.checked_sub(1).map(|up| {
+            let name = expected[up];
+            let layer = layers.iter().find(|layer| layer["folder"] == name);
+            (name, layer.and_then(|layer| layer.get("graph")))
+        });
+        check_entry(entry, branch, above)
             .map_err(|why| format!("level {level} entry {} {why}", at + 1))
     })
 }
 
-fn check_entry(entry: &Value, want: &str, trunk: bool) -> Result<(), String> {
+fn check_entry(entry: &Value, want: &str, above: Option<(&str, Option<&Value>)>) -> Result<(), String> {
     if entry["branch"] != want {
         return Err(format!("branch: {}, want {want}", text(&entry["branch"])));
     }
-    check_parent(&entry["parent"], trunk)?;
+    check_parent(&entry["parent"], above)?;
     for field in ["newest", "inProgress", "pinned"] {
         check_graph(&entry[field], field)
             .map_err(|why| format!("{field}{why}"))?;
@@ -85,14 +98,17 @@ fn check_entry(entry: &Value, want: &str, trunk: bool) -> Result<(), String> {
     }
 }
 
-fn check_parent(parent: &Value, trunk: bool) -> Result<(), String> {
-    match (trunk, parent) {
-        (_, Value::Null) => Ok(()),
-        (true, _) => Err(format!("parent: {}, want null (trunk)", text(parent))),
-        (false, _) if is_identity(parent) => Ok(()),
-        (false, _) => {
-            Err(format!("parent: {}, want null or a 64-hex graph identity", text(parent)))
-        }
+fn check_parent(parent: &Value, above: Option<(&str, Option<&Value>)>) -> Result<(), String> {
+    match above {
+        None if parent.is_null() => Ok(()),
+        None => Err(format!("parent: {}, want null (trunk)", text(parent))),
+        Some((branch, Some(graph))) if parent != graph => Err(format!(
+            "parent: {}, want {} (graph of {branch})",
+            text(parent),
+            text(graph)
+        )),
+        Some(_) if parent.is_null() || is_identity(parent) => Ok(()),
+        Some(_) => Err(format!("parent: {}, want null or a 64-hex graph identity", text(parent))),
     }
 }
 

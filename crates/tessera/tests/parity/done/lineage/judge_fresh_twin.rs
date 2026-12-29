@@ -1,6 +1,6 @@
-use super::super::{answer_value, RuleOutcome};
+use super::super::RuleOutcome;
 
-use super::{step_stage, SYNC_OWNER};
+use super::{answer_value, step_stage, SYNC_OWNER};
 
 const HEAD_UNCHECKED: &str = "the check of HEAD did not answer within the call's time bound";
 

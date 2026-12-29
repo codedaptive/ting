@@ -4,9 +4,9 @@ use serde_json::Value;
 
 use super::super::freshness::split_raw;
 use super::super::overlay::{normalise_answer, null_paths, strip_index_state, unread_in_time};
-use super::super::{answer_value, exit_code, stdout_json, RuleOutcome};
+use super::super::{exit_code, stdout_json, RuleOutcome};
 
-use super::{compare_hits, StepFacts, SYNC_OWNER};
+use super::{answer_value, compare_hits, StepFacts, SYNC_OWNER};
 
 const SEARCH_OWNER: &str = "tools crates/search/src/search/rank/keep_best_hits.rs:4";
 const SCORE_OWNER: &str =

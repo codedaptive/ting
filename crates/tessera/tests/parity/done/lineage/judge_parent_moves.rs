@@ -1,12 +1,14 @@
 use serde_json::Value;
 
 use super::super::freshness::split_raw;
-use super::super::RuleOutcome::{self, Fail, Pass};
+use super::super::RuleOutcome::{self, Fail, NotRun, Pass};
 use super::super::{stdout_json, RuleVerdict};
 
-use super::{graph_job_lines, index_state_pins, moved_graph_job, LineageRun};
+use super::{graph_job_lines, index_state_pins, index_state_unread, moved_graph_job, LineageRun};
 
 const PINS_OWNER: &str = "tools crates/tool-support/src/completeness/index_state_json.rs:18";
+const STATUS_DEADLINE_OWNER: &str =
+    "server crates/server-host/src/protocol/session_cli_command.rs:50";
 const MOVE_OWNER: &str = "sync crates/builder/src/builder/queue_branch_moves.rs:24";
 const END_OWNER: &str = "sync crates/builder/src/builder/prepare_graph_job.rs";
 const RUN_JOBS_OWNER: &str = "sync crates/builder/src/builder/run_jobs.rs:86";
@@ -42,8 +44,13 @@ pub fn judge_parent_moves(run: &LineageRun) -> Vec<RuleVerdict> {
     let log = file(run, "builder.log");
     let recorded = run.fact("parent_moves_recorded");
     let (outcome, parent_synced) = builder_log(log, run.fact("parent_moves_parent"), recorded);
+    let pins = pins(run);
+    let pins_owner = match pins {
+        NotRun(_) => STATUS_DEADLINE_OWNER,
+        _ => PINS_OWNER,
+    };
     let mut verdicts = vec![
-        verdict("/pins", pins(run), PINS_OWNER),
+        verdict("/pins", pins, pins_owner),
         verdict("/not-seen", not_seen(run), SEEN_OWNER),
         verdict("/builder-log", outcome, MOVE_OWNER),
     ];
@@ -74,16 +81,18 @@ fn file<'a>(run: &'a LineageRun, name: &str) -> Option<&'a str> {
 }
 
 fn pins(run: &LineageRun) -> RuleOutcome {
+    let read = |raw: &str| (!index_state_unread(raw, "indexState")).then(|| index_state_pins(raw));
     let (before, after) = match (file(run, "pins-before.txt"), file(run, "pins-after.txt")) {
-        (Some(before), Some(after)) => (index_state_pins(before), index_state_pins(after)),
+        (Some(before), Some(after)) => (read(before), read(after)),
         (None, _) => return Fail("no pins-before.txt".into()),
         (_, None) => return Fail("no pins-after.txt".into()),
     };
     match (before, after) {
-        (Err(e), _) => Fail(format!("before: {e}")),
-        (_, Err(e)) => Fail(format!("after: {e}")),
-        (Ok(before), Ok(after)) if before == after => Pass,
-        (Ok(before), Ok(after)) => Fail(format!(
+        (Some(Err(e)), _) => Fail(format!("before: {e}")),
+        (_, Some(Err(e))) => Fail(format!("after: {e}")),
+        (None, _) | (_, None) => NotRun("indexState not read in time".into()),
+        (Some(Ok(before)), Some(Ok(after))) if before == after => Pass,
+        (Some(Ok(before)), Some(Ok(after))) => Fail(format!(
             "pins moved: before {} / after {}",
             before.join(", "),
             after.join(", ")

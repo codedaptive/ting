@@ -1,6 +1,6 @@
 // codechi:test zut
 use crate::done::lineage::{judge_parent_moves, LineageRun};
-use crate::done::RuleOutcome::{self, Fail, Pass};
+use crate::done::RuleOutcome::{self, Fail, NotRun, Pass};
 
 const PINS: &str = "{\"indexState\":[{\"folder\":\"/r/levels/3-request\",\"generation\":1},\
     {\"folder\":\"lineage-sub-zone\",\"graph\":\"g2\"}]}\n--- exit 0 ---\n";
@@ -8,6 +8,8 @@ const MOVED: &str = "{\"indexState\":[{\"folder\":\"/r/levels/3-request\",\"gene
     {\"folder\":\"lineage-sub-zone\",\"graph\":\"g3\"}]}\n--- exit 0 ---\n";
 const NO_GRAPH: &str = "{\"indexState\":[{\"folder\":\"/r/levels/3-request\",\"generation\":1},\
     {\"folder\":\"lineage-sub-zone\"}]}\n--- exit 0 ---\n";
+const LATE: &str = "{\"notReadInTime\":[\"lineage\",\"indexState\"]}\n--- exit 0 ---\n";
+const ABSENT: &str = "{\"notReadInTime\":[\"lineage\"]}\n--- exit 0 ---\n";
 const UNSEEN: &str = "{\"results\":[]}\n--- exit 0 ---\n";
 const SEEN: &str = "{\"results\":[{\"node\":{\"name\":\"parityLineageParentMoved\"}}]}\n--- exit 0 ---\n";
 const NO_RESULTS: &str = "{\"error\":\"not ready\"}\n--- exit 0 ---\n";
@@ -17,6 +19,7 @@ const CHILD_SYNC: &str = "2026-12-24T10:00:01.000Z job start sync /r/levels/3-re
 const PARENT_SYNC: &str = "2026-12-24T10:00:01.000Z job start sync /r/levels/2-sub-zone";
 const OTHER_FOLDER: &str = "2026-12-24T10:00:01.000Z job start cold-build /r/levels/1-zone";
 const PINS_OWNER: &str = "tools crates/tool-support/src/completeness/index_state_json.rs:18";
+const STATUS_DEADLINE_OWNER: &str = "server crates/server-host/src/protocol/session_cli_command.rs:50";
 const MOVE_OWNER: &str = "sync crates/builder/src/builder/queue_branch_moves.rs:24";
 const END_OWNER: &str = "sync crates/builder/src/builder/prepare_graph_job.rs";
 const RUN_JOBS_OWNER: &str = "sync crates/builder/src/builder/run_jobs.rs:86";
@@ -67,6 +70,11 @@ fn rows(pins: RuleOutcome, seen: RuleOutcome, log: RuleOutcome) -> Vec<Row> {
 #[test]
 fn judge_parent_moves_rows() {
     let clean = files(PINS, PINS, UNSEEN, PREPARE);
+    let late_rows = || {
+        let mut result = rows(NotRun("indexState not read in time".into()), Pass, Pass);
+        result[0].2 = STATUS_DEADLINE_OWNER;
+        result
+    };
     let mut parent_sync = rows(Pass, Pass, Pass);
     parent_sync.push(("r/parent-moves/parent-sync", Pass, RECORDED));
     let mut failed = Vec::new();
@@ -85,6 +93,33 @@ fn judge_parent_moves_rows() {
             vec![("r/parent-moves", Fail("no parent-moves record".into()), MOVE_OWNER)],
         ),
         ("all pass", recorded("4"), clean, rows(Pass, Pass, Pass)),
+        ("pins before late", recorded("4"), files(LATE, PINS, UNSEEN, PREPARE), late_rows()),
+        ("pins after late", recorded("4"), files(PINS, LATE, UNSEEN, PREPARE), late_rows()),
+        ("both pins late", recorded("4"), files(LATE, LATE, UNSEEN, PREPARE), late_rows()),
+        (
+            "before invalid and after late",
+            recorded("4"),
+            files(NO_GRAPH, LATE, UNSEEN, PREPARE),
+            rows(Fail("before: indexState entry 2 has no graph".into()), Pass, Pass),
+        ),
+        (
+            "before late and after invalid",
+            recorded("4"),
+            files(LATE, NO_GRAPH, UNSEEN, PREPARE),
+            rows(Fail("after: indexState entry 2 has no graph".into()), Pass, Pass),
+        ),
+        (
+            "before absent and unlisted",
+            recorded("4"),
+            files(ABSENT, PINS, UNSEEN, PREPARE),
+            rows(Fail("before: no indexState list".into()), Pass, Pass),
+        ),
+        (
+            "after absent and unlisted",
+            recorded("4"),
+            files(PINS, ABSENT, UNSEEN, PREPARE),
+            rows(Fail("after: no indexState list".into()), Pass, Pass),
+        ),
         (
             "graph job ends failed",
             recorded("4"),

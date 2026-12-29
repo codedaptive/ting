@@ -19,6 +19,7 @@ const ONE_ENTRY: &str = r#"{"initialized":true,"lineage":[
 fn zut_judge_status_lineage() {
     let expand = |json: &str| json.replace("$G1", G1).replace("$G2", G2).replace("$G3", G3).replace("$G4", G4);
     let right = expand(RIGHT);
+    let absent_graph = right.replace(&format!(r#",{{"folder":"zone/z","writes":1,"graph":"{G1}"}}"#), "");
     let short_digest = &G2[..63];
     let non_hex_digest = G2.replacen('2', "g", 1);
     let level_3 = "r/level-3/head-fresh/status";
@@ -42,7 +43,7 @@ fn zut_judge_status_lineage() {
             "parent differs from the indexState graph above",
             level_3,
             right.replace(&format!(r#""parent":"{G1}""#), &format!(r#""parent":"{G2}""#)),
-            Some((row, Pass)),
+            Some((row, Fail(format!("level 3 entry 2 parent: {G2}, want {G1} (graph of zone/z)")))),
         ),
         (
             "newest not published",
@@ -154,13 +155,31 @@ fn zut_judge_status_lineage() {
             "entry 2 parent null",
             level_3,
             right.replace(&format!(r#""parent":"{G1}""#), r#""parent":null"#),
+            Some((row, Fail(format!("level 3 entry 2 parent: null, want {G1} (graph of zone/z)")))),
+        ),
+        (
+            "entry 2 parent null without graph above",
+            level_3,
+            absent_graph.replace(&format!(r#""parent":"{G1}""#), r#""parent":null"#),
             Some((row, Pass)),
+        ),
+        (
+            "entry 2 parent distinct without graph above",
+            level_3,
+            absent_graph.replace(&format!(r#""parent":"{G1}""#), &format!(r#""parent":"{G2}""#)),
+            Some((row, Pass)),
+        ),
+        (
+            "entry 2 parent malformed without graph above",
+            level_3,
+            absent_graph.replace(&format!(r#""parent":"{G1}""#), r#""parent":"gz""#),
+            Some((row, Fail("level 3 entry 2 parent: gz, want null or a 64-hex graph identity".into()))),
         ),
         (
             "entry 2 parent malformed",
             level_3,
             right.replace(&format!(r#""parent":"{G1}""#), r#""parent":"gz""#),
-            Some((row, Fail("level 3 entry 2 parent: gz, want null or a 64-hex graph identity".into()))),
+            Some((row, Fail(format!("level 3 entry 2 parent: gz, want {G1} (graph of zone/z)")))),
         ),
         (
             "unpinned middle step",
@@ -170,7 +189,7 @@ fn zut_judge_status_lineage() {
 {"branch":"req/z/r2","parent":"$G1","scopeDigest":"s","newest":null,"inProgress":null,"pinned":null},
 {"branch":"req/z/r3","parent":null,"scopeDigest":"s","newest":{"id":"$G3","commit":"c3","state":"published"},"inProgress":null,"pinned":{"id":"$G3","commit":"c3","state":"published"}}
 ],"indexState":[{"folder":"zone/z","graph":"$G1"},{"folder":"req/z/r2","graph":"$G2"}]}"#),
-            Some(("r/lineage/level-4/head-fresh", Pass)),
+            Some(("r/lineage/level-4/head-fresh", Fail(format!("level 4 entry 3 parent: null, want {G2} (graph of req/z/r2)")))),
         ),
         ("level 1", "r/level-1/head-fresh/status", right.clone(), None),
         (

@@ -6,6 +6,7 @@ mod fresh_worktree_line_tests;
 mod graph_job_lines_tests;
 mod index_state_layers_tests;
 mod index_state_pins_tests;
+mod index_state_unread_tests;
 mod judge_broke_tests;
 mod judge_depth_tests;
 mod judge_first_call_tests;

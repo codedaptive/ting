@@ -409,7 +409,7 @@ fn zut_judge_step() {
             edited_expected,
             11,
             Some(2),
-            Fail(String::new()),
+            Fail("line 2: ting   \"results\": [], / expected   \"results\": [".into()),
             sync,
         ),
         (
@@ -423,7 +423,7 @@ fn zut_judge_step() {
             restart_expected,
             11,
             Some(2),
-            Fail(String::new()),
+            Fail("line 2: ting   \"results\": [], / expected   \"results\": [".into()),
             sync,
         ),
         (
@@ -437,7 +437,7 @@ fn zut_judge_step() {
             restart_expected,
             11,
             Some(2),
-            Fail(String::new()),
+            Fail("line 2: ting   \"results\": [], / expected   \"results\": [".into()),
             sync,
         ),
         (
@@ -494,7 +494,7 @@ fn zut_judge_step() {
         };
         let got = judge_step(key, ting, expected, &facts);
         if got.rule != rule || got.owner != owner || got.answer != key || got.line != line
-            || (got.outcome != outcome && !matches!((&outcome, &got.outcome), (Fail(expected), Fail(_)) if expected.is_empty()))
+            || got.outcome != outcome
         {
             failures.push(format!(
                 "{case}: expected ({rule:?}, {owner:?}, {key:?}, {line:?}, {outcome:?}), got ({:?}, {:?}, {:?}, {:?}, {:?})",
