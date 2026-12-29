@@ -4,6 +4,7 @@ use super::base_wait::Wait;
 use super::graph_need::GraphNeed;
 use super::hold_key::HoldKey;
 use super::layer_graph_wait::layer_graph_wait;
+use super::needed_graph::needed_graph;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::state_guard::StateGuard;
@@ -24,13 +25,16 @@ pub(super) fn wait_for_bases<'a>(
     let keys: Vec<HoldKey> =
         layers.iter().map(|(root, folder)| HoldKey { root: root.clone(), folder: folder.clone() }).collect();
     let waiting: Vec<bool> = keys.iter().map(|key| waiting_on_graph(&state, key)).collect();
+    let depth = state.queue.depth.clone();
     drop(state);
     let needs: Vec<Option<GraphNeed>> = keys
         .iter()
         .zip(waiting)
         .map(|(key, waiting)| {
-            (!waiting)
-                .then(|| layer_graph_wait(shared, &default_vcs(), Path::new(&key.root), key.folder.as_deref()))
+            let root = Path::new(&key.root);
+            needed_graph(depth(root), waiting, || {
+                layer_graph_wait(shared, &default_vcs(), root, key.folder.as_deref())
+            })
         })
         .collect();
     let mut state = shared.lock();

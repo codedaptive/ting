@@ -24,7 +24,7 @@ impl BuilderService {
                     let mut state = shared.lock();
                     let id = state
                         .queue
-                        .enqueue_graph(&target, from_nothing)
+                        .enqueue_graph(&target, from_nothing, &key.root)
                         .map_err(|error| WatchSyncError::Failed(error.to_string()))?;
                     shared.notify();
                     let (_state, outcome) = await_job(shared, state, &id, &|_| None);

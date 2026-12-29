@@ -76,13 +76,14 @@ pub(super) fn queue_branch_moves(shared: &ServiceShared, folder: &Path, vcs: &dy
     if targets.is_empty() {
         return;
     }
+    let folder_root = folder.to_string_lossy();
     let mut refused = Vec::new();
     let mut state = shared.lock();
     for (target, from_nothing) in &targets {
         if state.graph_failed.contains(&target.key()) {
             continue;
         }
-        if let Err(error) = state.queue.enqueue_graph(target, *from_nothing) {
+        if let Err(error) = state.queue.enqueue_graph(target, *from_nothing, &folder_root) {
             refused.push(format!("could not queue the graph of {} at {}: {error}", target.branch, target.commit));
         }
     }

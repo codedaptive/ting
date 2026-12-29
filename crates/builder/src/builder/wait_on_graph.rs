@@ -45,7 +45,7 @@ fn queue_graph(state: &mut ServiceState, key: &HoldKey, need: Option<GraphNeed>)
     let graph = target.key();
     let queue = !state.graph_failed.contains(&graph) && state.queue.graph_job(&graph).is_none();
     if queue {
-        state.queue.enqueue_graph(&target, from_nothing).map_err(|error| error.to_string())?;
+        state.queue.enqueue_graph(&target, from_nothing, &key.root).map_err(|error| error.to_string())?;
     }
     if let Some(id) = &layer_job {
         state.queue.need_graph(id, graph.clone());

@@ -1,5 +1,5 @@
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use ::host_lock::fault_log::Fault;
@@ -32,6 +32,7 @@ pub struct BuilderQueue {
     pub(super) unclaimed: bool,
     pub(super) last_stamp: (i64, i32),
     pub(super) _lease: BuilderLease,
+    pub(crate) depth: Arc<dyn Fn(&Path) -> Option<usize> + Send + Sync>,
     #[cfg(test)]
     pub(crate) clean_ups: usize,
     #[cfg(test)]

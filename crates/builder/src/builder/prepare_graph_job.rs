@@ -24,13 +24,14 @@ pub(super) fn prepare_graph_job(
     root_from_nothing: bool,
     cancel: Option<&AtomicBool>,
     deadline_ms: Option<u64>,
-) -> Result<GraphPrepared, WatchSyncError> {
+    depth: impl FnOnce() -> Option<usize>,
+) -> Result<Option<GraphPrepared>, WatchSyncError> {
     let store_error = |e: StoreError| classify_store_error(&e);
     let vcs = default_vcs();
     let outside = outside_inputs_digest(&vcs, Path::new(&target.dir));
     let registry = shared.registry.read().map_err(store_error)?;
     if let Some(identity) = published_graph(&registry, &target.key(), &outside).and_then(|graph| graph.identity.clone()) {
-        return Ok(GraphPrepared::AlreadyPublished { identity });
+        return Ok(Some(GraphPrepared::AlreadyPublished { identity }));
     }
     let job_target = JobTarget::Branch {
         repository: target.repository.clone(),
@@ -61,13 +62,21 @@ pub(super) fn prepare_graph_job(
         shared, id, job_id, &vcs, target, root_from_nothing, &registry, &preparing, &tree, &outside, cancel, deadline_ms,
     );
     remove_tree(shared, &tree);
-    match finished {
-        Ok((store, identity)) => publish_graph_file(shared, id, &vcs, target, graph_id, job_id, store, identity),
-        Err(error) => {
-            discard_graph(shared, graph_id, job_id);
-            Err(error)
-        }
+    ready_to_publish(finished, depth, || discard_graph(shared, graph_id, job_id))?
+        .map(|(store, identity)| publish_graph_file(shared, id, &vcs, target, graph_id, job_id, store, identity))
+        .transpose()
+}
+
+fn ready_to_publish<T>(
+    finished: Result<T, WatchSyncError>,
+    depth: impl FnOnce() -> Option<usize>,
+    discard: impl FnOnce(),
+) -> Result<Option<T>, WatchSyncError> {
+    let ready = finished.map(|graph| depth().is_none().then_some(graph));
+    if !matches!(ready, Ok(Some(_))) {
+        discard();
     }
+    ready
 }
 
 fn remove_tree(shared: &ServiceShared, tree: &Path) {
@@ -78,3 +87,7 @@ fn remove_tree(shared: &ServiceShared, tree: &Path) {
         _ => {}
     }
 }
+
+#[cfg(test)]
+#[path = "prepare_graph_job_tests.rs"]
+mod prepare_graph_job_tests;

@@ -62,6 +62,7 @@ impl BuilderQueue {
             unclaimed: false,
             last_stamp: (0, 0),
             _lease: lease,
+            depth: Arc::new(|path| ::repo_state::lineage_over_ceiling(&::shared::git::default_vcs(), path)),
             #[cfg(test)]
             clean_ups: 0,
             #[cfg(test)]

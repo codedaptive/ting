@@ -11,7 +11,7 @@ fn an_asked_layer_asks_the_graph_it_needs_until_the_need_is_dropped() {
         let (_dir, _clock, mut queue) = open_queue(&format!("need-graph-{drop_before_ask}"));
         let target = graph_target("/w", "main", "c1", None);
         let sibling = queue.enqueue(JobKind::Sync, "/sibling", None, &[]).unwrap();
-        let graph = queue.enqueue_graph(&target, false).unwrap();
+        let graph = queue.enqueue_graph(&target, false, "/w").unwrap();
         let layer = queue.enqueue(JobKind::Open, "/layer", None, &[]).unwrap();
         queue.need_graph(&layer, target.key());
         if drop_before_ask {

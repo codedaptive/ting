@@ -1,5 +1,7 @@
 // codechi:test zit
 use queuekit::QueueBackend;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 use super::queue_test_support::open_queue;
 use super::{BuilderQueueError, JobKind};
@@ -86,4 +88,37 @@ fn a_closed_queue_does_not_write_a_retry() {
     assert!(queue.kit.backend().in_flight().unwrap().is_empty());
     let completed: Vec<String> = queue.kit.backend().completed(None).unwrap().into_iter().map(|job| job.id.0).collect();
     assert_eq!(completed, [catch_up], "only the original row is finished");
+}
+
+mod integration {
+    use super::*;
+
+    macro_rules! rows {
+        ($($name:ident: $over:expr),* $(,)?) => {$ (
+            mod $name {
+                use super::*;
+
+                #[test]
+                fn fail_rechecks_lineage_before_retry() {
+                    let (_dir, _, mut queue) = open_queue(stringify!($name));
+                    let over = Arc::new(AtomicBool::new(false));
+                    let depth = over.clone();
+                    queue.depth = Arc::new(move |path| {
+                        (path == std::path::Path::new("/p") && depth.load(Ordering::SeqCst)).then_some(9)
+                    });
+                    let id = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
+                    assert_eq!(queue.lease_next().unwrap().id, id);
+                    over.store($over, Ordering::SeqCst);
+                    let retry = queue.fail(&id, &locked()).unwrap();
+                    assert_eq!(retry.is_some(), !$over);
+                    assert_eq!(queue.state().waiting.len(), usize::from(!$over));
+                    assert_eq!(queue.kit.backend().in_flight().unwrap().len(), usize::from(!$over));
+                    let finished: Vec<String> = queue.kit.backend().completed(None).unwrap().into_iter().map(|j| j.id.0).collect();
+                    assert_eq!(finished, [id]);
+                }
+            }
+        )*};
+    }
+
+    rows!(over_ceiling: true, unknown_depth: false);
 }

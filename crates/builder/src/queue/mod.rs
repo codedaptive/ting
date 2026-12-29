@@ -14,6 +14,9 @@ mod builder_lease_drop;
 mod builder_lease_take;
 mod builder_lease_ttl;
 mod builder_queue;
+mod builder_queue_admit;
+#[cfg(test)]
+mod builder_queue_admit_tests;
 mod builder_queue_clean_up;
 mod builder_queue_close;
 mod builder_queue_complete;

@@ -274,6 +274,9 @@ mod wait_for_bases_tests;
 mod base_wait;
 mod wait_on_graph;
 mod graph_need;
+mod needed_graph;
+#[cfg(test)]
+mod needed_graph_tests;
 mod layer_graph_need;
 #[cfg(test)]
 mod layer_graph_need_tests;
@@ -754,6 +757,8 @@ mod queue_watch_sync_tests;
 mod queue_branch_moves_tests;
 #[cfg(test)]
 mod rearm_lineage_watch_tests;
+#[cfg(test)]
+mod run_graph_job_tests;
 #[cfg(test)]
 mod rearm_watch_tests;
 #[cfg(test)]

@@ -15,18 +15,22 @@ pub(super) fn rearm_lineage_watch(
 ) {
     let next = match event {
         LineageEvent::Same => return,
-        LineageEvent::Moved(paths) => arm_lineage_watch(shared, key, generation, arm + 1, paths),
+        LineageEvent::Moved(paths) => {
+            Some(arm_lineage_watch(shared, key, generation, arm + 1, paths))
+        }
         LineageEvent::Unreadable => None,
     };
     let mut state = shared.lock();
     let live = state.is_live(key, generation);
     let unused = match state.holds.get_mut(key).filter(|hold| live && hold.lineage_arm == arm) {
         Some(hold) => {
-            hold.lineage_arm = arm + 1;
             hold.head_moved.store(true, Ordering::SeqCst);
-            std::mem::replace(&mut hold.lineage, next)
+            next.and_then(|watch| {
+                hold.lineage_arm = arm + 1;
+                std::mem::replace(&mut hold.lineage, watch)
+            })
         }
-        None => next,
+        None => next.flatten(),
     };
     drop(state);
     drop(unused);

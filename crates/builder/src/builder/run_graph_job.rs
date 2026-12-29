@@ -15,12 +15,31 @@ pub(super) fn run_graph_job(shared: &ServiceShared, job: &QueuedJob) -> JobOutco
     let Some(target) = &job.graph else {
         return Err(WatchSyncError::Failed(format!("the {} job {} names no graph", kind_name(job.kind), job.id)));
     };
-    let deadline_ms = job_deadline_at(&shared.lock().job_clocks, &job.id);
-    let cancel = shared.lock().cancellations.get(&job.id).cloned();
-    let root_from_nothing = job.kind == JobKind::BuildRootGraph;
-    let prepared = prepare_graph_job(shared, &job.id, target, root_from_nothing, cancel.as_deref(), deadline_ms)?;
-    if !matches!(prepared, GraphPrepared::AlreadyPublished { .. }) {
-        queue_branch_moves(shared, Path::new(&target.dir), &default_vcs());
+    let Some(folder) = job.folder.as_deref().map(Path::new) else {
+        return Ok(None);
+    };
+    let (depth, deadline_ms, cancel) = {
+        let state = shared.lock();
+        (
+            state.queue.depth.clone(),
+            job_deadline_at(&state.job_clocks, &job.id),
+            state.cancellations.get(&job.id).cloned(),
+        )
+    };
+    if depth(folder).is_some() {
+        return Ok(None);
+    }
+    let prepared = prepare_graph_job(
+        shared,
+        &job.id,
+        target,
+        job.kind == JobKind::BuildRootGraph,
+        cancel.as_deref(),
+        deadline_ms,
+        || depth(folder),
+    )?;
+    if matches!(prepared, Some(GraphPrepared::Published { .. } | GraphPrepared::KeptWithoutPointer { .. })) {
+        queue_branch_moves(shared, folder, &default_vcs());
     }
     Ok(None)
 }
