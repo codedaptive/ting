@@ -5,6 +5,7 @@ mod finish_index_job;
 mod finish_index_job_recording;
 mod finish_index_job_removing;
 mod index_completion;
+mod layer_branches;
 mod layer_origin;
 mod layer_origin_recorded;
 mod layer_stamps;

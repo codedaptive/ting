@@ -4,6 +4,7 @@ use super::counts_at::CountsAt;
 use super::failed_parse_count_at::FailedParseCountAt;
 use super::failed_references_base::FailedReferencesBase;
 use super::latest_indexed_outside::LatestIndexedOutside;
+use super::layer_branches::LayerBranches;
 use super::layer_depth::LayerDepth;
 use super::layer_pending_references::LayerPendingReferences;
 use super::layer_stamps::LayerStamps;
@@ -24,6 +25,7 @@ pub trait OverlayBase:
     + LayerPendingReferences
     + ContentChain
     + LayerStamps
+    + LayerBranches
     + TopLevelSignatureNodes
     + CountsAt
     + FailedParseCountAt

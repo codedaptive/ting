@@ -6,11 +6,101 @@ use store::{LayerOrigin, LayeredStore, StateRead, Store, StoreBatch, StoreError}
 
 use crate::temp_dir::TempDir;
 
+pub(super) fn relabel_fixture(
+    dir: &TempDir,
+    pinned: usize,
+    graph_root: bool,
+) -> (Vec<String>, Vec<std::path::PathBuf>, Vec<std::sync::Arc<dyn store::OverlayBase>>, LayeredStore) {
+    use std::sync::Arc;
+
+    let state = dir.join("state");
+    std::fs::create_dir_all(state.join("graphs")).unwrap();
+    let mut ids = Vec::new();
+    let mut paths = Vec::new();
+    let mut writer: Option<Arc<dyn store::OverlayBase>> = None;
+    for index in 0..=pinned {
+        let f = GraphIdentityFields { commit: format!("commit-{index}"), ..fields() };
+        let id = graph_identity(&f);
+        let path = graph_file_path(&state, &id);
+        let record = IdentityRecord::Graph(f);
+        writer = Some(match writer {
+            None => {
+                let graph = Store::open_writer(&path).unwrap();
+                graph.finish_index_job_recording(&StoreBatch::default(), &[], &[], &record, 1).unwrap();
+                Arc::new(graph)
+            }
+            Some(base) => {
+                let graph = LayeredStore::create(&path, base).unwrap();
+                graph.finish_index_job_recording(&StoreBatch::default(), &[], &[], &record, 1).unwrap();
+                Arc::new(graph)
+            }
+        });
+        ids.push(id);
+        paths.push(path);
+    }
+    drop(writer);
+    for path in &paths {
+        rusqlite::Connection::open(path).unwrap().execute_batch("PRAGMA journal_mode=DELETE").unwrap();
+    }
+    let root = if graph_root {
+        Store::open_status_graph_reader(&state, &ids[0], "old-0").unwrap()
+    } else {
+        Store::open_status_reader(&paths[0]).unwrap()
+    };
+    let mut layers: Vec<Arc<dyn store::OverlayBase>> = vec![Arc::new(root)];
+    for index in 1..pinned {
+        layers.push(Arc::new(LayeredStore::open_status_graph_reader(
+            &state, &ids[index], &format!("old-{index}"), Arc::clone(&layers[index - 1]),
+        ).unwrap()));
+    }
+    let own = LayeredStore::open_status_graph_reader(
+        &state, &ids[pinned], "own", Arc::clone(&layers[pinned - 1]),
+    ).unwrap();
+    (ids, paths, layers, own)
+}
+
+pub(super) fn relabel_origins(view: &LayeredStore) -> Vec<Option<LayerOrigin>> {
+    let StateRead::Read { states, .. } = view.read_one_state(|_| Ok(())).unwrap() else { panic!("unsettled stack") };
+    states.into_iter().map(|state| state.origin).collect()
+}
+
 fn fields() -> GraphIdentityFields {
     GraphIdentityFields {
         store_format: 15, extraction_version: 28, repository: "repo".into(),
         commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()),
         outside_inputs_digest: "outside".into(),
+    }
+}
+
+#[test]
+fn relabel_updates_pinned_origins_and_rejects_wrong_lengths() {
+    for (pinned, supplied, graph_root) in [(2, 2, true), (3, 3, true), (2, 1, true), (2, 3, true), (3, 2, true), (3, 4, true), (3, 3, false)] {
+        let dir = TempDir::new("relabel-chain");
+        let (ids, paths, layers, view) = relabel_fixture(&dir, pinned, graph_root);
+        let observer = LayeredStore::open_status_graph_reader(
+            &dir.join("state"), &ids[pinned], "own", std::sync::Arc::clone(&layers[pinned - 1]),
+        ).unwrap();
+        let branches: Vec<String> = (0..supplied).map(|i| format!("new-{i}")).collect();
+        let expected = |changed: bool| -> Vec<_> {
+            (0..=pinned).rev().map(|i| {
+                if i == 0 && !graph_root { return None; }
+                Some(LayerOrigin::Graph {
+                    branch: if i == pinned { "own".into() } else if changed { format!("new-{i}") } else { format!("old-{i}") },
+                    identity: ids[i].clone(),
+                })
+            }).collect()
+        };
+        assert_eq!(relabel_origins(&observer), expected(false), "pinned={pinned}, supplied={supplied}");
+        if supplied == pinned {
+            let relabeled = view.relabel(branches).unwrap();
+            assert_eq!(relabel_origins(&relabeled), expected(true), "pinned={pinned}");
+            assert_eq!(relabel_origins(&observer), expected(true), "shared pinned={pinned}");
+        } else {
+            assert!(matches!(view.relabel(branches), Err(StoreError::Unreadable { path, reason })
+                if path == paths[pinned] && reason == format!("{supplied} branches for {pinned} pinned layers")),
+                "pinned={pinned}, supplied={supplied}");
+            assert_eq!(relabel_origins(&observer), expected(false), "pinned={pinned}, supplied={supplied}");
+        }
     }
 }
 

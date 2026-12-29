@@ -14,6 +14,7 @@ mod shared_reader_failed_references_base;
 mod shared_reader_file_reads;
 mod shared_reader_index_layer;
 mod shared_reader_latest_indexed_outside;
+mod shared_reader_layer_branches;
 mod shared_reader_layer_depth;
 mod shared_reader_layer_pending_references;
 mod shared_reader_layer_stamps;

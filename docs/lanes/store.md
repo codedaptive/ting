@@ -334,8 +334,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   transaction, and deletes the overlay's metadata row for each key of `removed`; a reserved key is
   `ReservedMetadataKey` before anything is deleted; the layer kind and other metadata stay), `write_batch_with_metadata` (a batch and metadata in one overlay transaction), `write_batch_pinned` (a batch
   and the pin in one), `own_metadata(key)` (the overlay's own value for the key, `None` when the overlay has none, never the
-  base's; pin checked, `StoreError::StaleLayer`) and `into_store` (below). `OverlayBase` (`IndexRead + SegmentVocabReads + SyncReads`), sealed by
-  `LayerDepth` and `LayeredRowIds`, implemented by `Store` and `LayeredStore`. `SyncReads` (`metadata`,
+  base's; pin checked, `StoreError::StaleLayer`), `relabel(branches: Vec<String>)` (consumes the view and replaces
+  the branch names of its pinned graph layers in memory, root first; identities and the own layer stay; opens no file
+  and makes no SQLite call; a non-graph layer consumes its position unchanged; a count other than the pinned depth is
+  `StoreError::Unreadable` with the view's own path and the reason `<n> branches for <depth> pinned layers`, before
+  any label changes; on a shared base every holder sees the new labels) and `into_store` (below). `OverlayBase`
+  (`IndexRead + SegmentVocabReads + SyncReads`), sealed by `LayerDepth`, `LayeredRowIds` and `LayerBranches` (the
+  relabel step down the chain), implemented by `Store` and `LayeredStore`. `SyncReads` (`metadata`,
   `distinct_node_names`, `pending_references_in_files_after`, `has_synthesized_edges_touching_file`,
   `was_synthesis_input`) is the reads a sync makes beyond `IndexRead`; `Store` calls its inherent methods and
   `LayeredStore` answers the merged view (`metadata`: the overlay's key, else the base's); `LayeredStore::own_metadata`
@@ -571,7 +576,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   with. Status reads never wait: `location::status_is_initialized_in` and `Store::status_needs_rebuild` answer
   `Result<bool, StoreError>` and report a busy file as `Err` (`is_busy()`) without caching it in the schema memo;
   `Store::open_status_graph_reader` and `LayeredStore::open_status_graph_reader` open pinned graphs the same way,
-  keeping the graph identity checks and branch naming of `open_graph_reader`. The registry's status read is
+  keeping the graph identity checks and branch naming of `open_graph_reader`. `LayeredStore::relabel` renames the
+  pinned branches of an open status view in memory, so the status path never reopens the chain to relabel it, even
+  while its files are locked. The registry's status read is
   `Registry::status_state` (`read_only_state` turns busy into `Ok(None)`).
   - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit
     storage, shared as an `Arc`, and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
@@ -627,7 +634,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `store_index_layer.rs`), `LayerId`, and `SegmentVocabReads` (`segment_vocab_reads.rs`,
     `store_segment_vocab_reads.rs`);
   - `overlay/`: `LayeredStore` (`layered_store.rs`) and its lifecycle (`create`, `open`, `open_reader`, `base_pin`,
-    `write_batch_pinned`, `clear_overlay_removing`), `OverlayBase`, `ShadowedReads` (what the
+    `write_batch_pinned`, `clear_overlay_removing`, `relabel`), `OverlayBase` and its sealed `LayerBranches`, `ShadowedReads` (what the
     overlay hides), the merged reads and writes
     (`layered_*_reads.rs`, among them `layered_segment_vocab_reads.rs`, `layered_*_writes.rs`, `merged_*.rs`) and the layered row ids (`encode`, `decode`);
   - `keys/`: `EdgeKey` and `ReferenceKey`, each with its `From` conversion;

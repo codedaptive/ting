@@ -32,6 +32,36 @@ fn uncommitted_delete(path: &Path) -> Connection {
 }
 
 #[test]
+fn relabel_status_view_while_every_file_is_exclusively_locked() {
+    let dir = TempDir::new("status-relabel-locked");
+    let (ids, paths, layers, view) = crate::graph_identity::relabel_fixture(&dir, 3, true);
+    let writers: Vec<_> = paths.iter().map(|path| {
+        let writer = Connection::open(path).unwrap();
+        writer.execute_batch("PRAGMA journal_mode=DELETE").unwrap();
+        writer
+    }).collect();
+    for (index, writer) in writers.iter().enumerate() {
+        writer.execute_batch("BEGIN EXCLUSIVE").unwrap();
+        let error = if index == 3 { view.counts().unwrap_err() } else { layers[index].counts().unwrap_err() };
+        assert!(error.is_busy(), "file {index}: {error:?}");
+        writer.execute_batch("ROLLBACK").unwrap();
+    }
+    for writer in &writers {
+        writer.execute_batch("BEGIN EXCLUSIVE").unwrap();
+    }
+    let view = view.relabel(vec!["root-new".into(), "middle-new".into(), "near-new".into()]).unwrap();
+    for writer in &writers {
+        writer.execute_batch("ROLLBACK").unwrap();
+    }
+    assert_eq!(crate::graph_identity::relabel_origins(&view), vec![
+        Some(LayerOrigin::Graph { branch: "own".into(), identity: ids[3].clone() }),
+        Some(LayerOrigin::Graph { branch: "near-new".into(), identity: ids[2].clone() }),
+        Some(LayerOrigin::Graph { branch: "middle-new".into(), identity: ids[1].clone() }),
+        Some(LayerOrigin::Graph { branch: "root-new".into(), identity: ids[0].clone() }),
+    ]);
+}
+
+#[test]
 fn status_reader_opens_and_answers_the_committed_state_while_a_writer_holds_an_open_write_transaction() {
     let dir = TempDir::new("status-committed");
     let path = dir.index();
