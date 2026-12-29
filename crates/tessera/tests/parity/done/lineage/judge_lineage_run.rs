@@ -90,8 +90,19 @@ fn judge_level_step(
         levels: level.unwrap_or(levels),
         edited_file: stage_fact("edited"),
         at_once_status: stage_fact("at-once"),
+        fresh_answer: fresh_answer(run, answer),
     };
     judge_step(answer, ting, expected, &facts)
+}
+
+fn fresh_answer<'a>(run: &'a LineageRun, answer: &str) -> &'a str {
+    let parts: Vec<&str> = answer.split('/').collect();
+    let &[name, case, step, query] = parts.as_slice() else { return "" };
+    if step_stage(answer).is_some_and(|(_, fresh)| fresh) {
+        return "";
+    }
+    let id = format!("{name}/{case}/{step}-fresh/{query}");
+    run.steps.iter().find(|(other, _, _)| *other == id).map_or("", |(_, ting, _)| ting)
 }
 
 fn failed(answer: String, why: String, owner: &str) -> RuleVerdict {

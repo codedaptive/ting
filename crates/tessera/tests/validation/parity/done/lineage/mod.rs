@@ -28,6 +28,8 @@ mod judge_broke;
 mod judge_depth;
 #[path = "../../../../parity/done/lineage/judge_first_call.rs"]
 mod judge_first_call;
+#[path = "../../../../parity/done/lineage/judge_fresh_twin.rs"]
+mod judge_fresh_twin;
 #[path = "../../../../parity/done/lineage/judge_fresh_worktree.rs"]
 mod judge_fresh_worktree;
 #[path = "../../../../parity/done/lineage/judge_guidance.rs"]
@@ -95,6 +97,7 @@ pub use index_state_pins::index_state_pins;
 pub use judge_broke::judge_broke;
 pub use judge_depth::judge_depth;
 pub use judge_first_call::judge_first_call;
+pub(crate) use judge_fresh_twin::judge_fresh_twin;
 pub use judge_fresh_worktree::judge_fresh_worktree;
 pub use judge_guidance::judge_guidance;
 pub use judge_lineage_run::judge_lineage_run;

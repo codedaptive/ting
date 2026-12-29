@@ -26,9 +26,17 @@ fn zut_judge_step() {
     let single = ("/deep", "/plain", 1);
     let pending = r#""pendingChanges":{"added":0,"modified":1,"removed":0}"#;
     let clear = r#""pendingChanges":{"added":0,"modified":0,"removed":0}"#;
-    for (case, key, watch, at_once_status, (ting_root, expected_root, levels), ting, expected, rule, line, outcome, owner) in [
+    let restart = "run/missed-watch/after-restart/query";
+    let restart_stale = "{\"results\":[],\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"stale\",\"detail\":\"the index may be behind HEAD: the check of HEAD did not answer within the call's time bound\"}]},\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
+    let restart_empty = "{\"results\":[],\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
+    let restart_expected = "{\"results\":[{\"node\":{\"name\":\"parityLineageMissed\"},\"score\":1}]}\n--- exit 0 ---\n";
+    let restart_found = "{\"results\":[{\"node\":{\"name\":\"parityLineageMissed\"},\"score\":1}],\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":2}]}\n--- exit 0 ---\n";
+    let restart_missing = "{\"results\":[],\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":2}]}\n--- exit 0 ---\n";
+    let mut failures = Vec::new();
+    for (case, fresh_answer, key, watch, at_once_status, (ting_root, expected_root, levels), ting, expected, rule, line, outcome, owner) in [
         (
             "status ignores the index path",
+            "",
             "run/level-1/head-fresh/status",
             "vcs",
             "",
@@ -42,6 +50,7 @@ fn zut_judge_step() {
         ),
         (
             "query compares the index path",
+            "",
             fresh,
             "vcs",
             "",
@@ -55,6 +64,7 @@ fn zut_judge_step() {
         ),
         (
             "only root, state and stamp differ",
+            "",
             fresh,
             "vcs",
             "",
@@ -70,6 +80,7 @@ fn zut_judge_step() {
         ),
         (
             "only saved output size differs",
+            "",
             fresh,
             "vcs",
             "",
@@ -84,6 +95,7 @@ fn zut_judge_step() {
         ),
         (
             "nested score differs",
+            "",
             fresh,
             "vcs",
             "",
@@ -97,6 +109,7 @@ fn zut_judge_step() {
         ),
         (
             "hits in another order",
+            "",
             fresh,
             "vcs",
             "",
@@ -111,6 +124,7 @@ fn zut_judge_step() {
         ),
         (
             "first different line",
+            "",
             fresh,
             "vcs",
             "",
@@ -122,12 +136,13 @@ fn zut_judge_step() {
             Fail("line 2: ting <root>/a.rs / expected <root>/b.rs".into()),
             sync,
         ),
-        ("missing deep", fresh, "vcs", "", single, "", ok, 11, None, Fail("no ting answer".into()), sync),
-        ("missing plain", fresh, "vcs", "", single, ok_ting, "", 11, None, Fail("no expected answer".into()), sync),
-        ("queued", fresh, "vcs", "", single, "--- exit 75 ---\n", ok, 11, None, Fail("ting exit 75".into()), sync),
-        ("plain failed", fresh, "vcs", "", single, ok_ting, "--- exit 1 ---\n", 11, None, Fail("expected exit 1".into()), sync),
+        ("missing deep", "", fresh, "vcs", "", single, "", ok, 11, None, Fail("no ting answer".into()), sync),
+        ("missing plain", "", fresh, "vcs", "", single, ok_ting, "", 11, None, Fail("no expected answer".into()), sync),
+        ("queued", "", fresh, "vcs", "", single, "--- exit 75 ---\n", ok, 11, None, Fail("ting exit 75".into()), sync),
+        ("plain failed", "", fresh, "vcs", "", single, ok_ting, "--- exit 1 ---\n", 11, None, Fail("expected exit 1".into()), sync),
         (
             "two Index lines for one level",
+            "",
             fresh,
             "vcs",
             "",
@@ -139,12 +154,13 @@ fn zut_judge_step() {
             Fail("2 Index lines, want 1".into()),
             sync,
         ),
-        ("at once, edited state", at_once, "vcs", "", single, new_ting, new, 11, None, Pass, sync),
-        ("at once, old answer lists the edit stale", at_once, "vcs", "", single, stale_ting, new, 11, None, Pass, late),
-        ("at once, old answer not listed stale", at_once, "vcs", "", single, old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
-        ("fresh, old answer lists the edit stale", fresh, "vcs", "", single, stale_ting, new, 11, Some(2), Fail(stale_line.into()), sync),
+        ("at once, edited state", "", at_once, "vcs", "", single, new_ting, new, 11, None, Pass, sync),
+        ("at once, old answer lists the edit stale", "", at_once, "vcs", "", single, stale_ting, new, 11, None, Pass, late),
+        ("at once, old answer not listed stale", "", at_once, "vcs", "", single, old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
+        ("fresh, old answer lists the edit stale", "", fresh, "vcs", "", single, stale_ting, new, 11, Some(2), Fail(stale_line.into()), sync),
         (
             "at once under the filesystem watch",
+            "",
             at_once,
             "filesystem",
             "",
@@ -156,12 +172,13 @@ fn zut_judge_step() {
             NotRun("at-once probe not run under the filesystem watch".into()),
             sync,
         ),
-        ("at once, old answer, level status pending", at_once, "vcs", pending, single, old_ting, new, 11, None, Pass, late),
-        ("at once, old answer, level status fresh", at_once, "vcs", clear, single, old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
-        ("at once, equal answer, level status fresh", at_once, "vcs", clear, single, new_ting, new, 11, None, Pass, sync),
-        ("fresh, old answer, level status pending", fresh, "vcs", pending, single, old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
+        ("at once, old answer, level status pending", "", at_once, "vcs", pending, single, old_ting, new, 11, None, Pass, late),
+        ("at once, old answer, level status fresh", "", at_once, "vcs", clear, single, old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
+        ("at once, equal answer, level status fresh", "", at_once, "vcs", clear, single, new_ting, new, 11, None, Pass, sync),
+        ("fresh, old answer, level status pending", "", fresh, "vcs", pending, single, old_ting, new, 11, Some(2), Fail(old_line.into()), sync),
         (
             "edited status with layerBuild",
+            "",
             "plain/edit/edited-fresh/status",
             "vcs",
             "",
@@ -183,6 +200,7 @@ fn zut_judge_step() {
         ),
         (
             "level status with expected notReadInTime",
+            "",
             "given/level-2/head-fresh/status",
             "vcs",
             "",
@@ -204,6 +222,7 @@ fn zut_judge_step() {
         ),
         (
             "late reference status, null index fields not judged",
+            "",
             "moot-plain-4/level-3/head-fresh/status",
             "vcs",
             "",
@@ -225,6 +244,7 @@ fn zut_judge_step() {
         ),
         (
             "part named by ting's notReadInTime not judged",
+            "",
             "run/level-1/head-fresh/status",
             "vcs",
             "",
@@ -238,6 +258,7 @@ fn zut_judge_step() {
         ),
         (
             "mirror: ting null is judged",
+            "",
             "run/level-1/head-fresh/status",
             "vcs",
             "",
@@ -251,6 +272,7 @@ fn zut_judge_step() {
         ),
         (
             "Rust null judged when the reference carries notReadInTime",
+            "",
             "run/level-1/head-fresh/status",
             "vcs",
             "",
@@ -264,6 +286,7 @@ fn zut_judge_step() {
         ),
         (
             "at once, late status names the parts not judged",
+            "",
             "run/edit/edited/status",
             "vcs",
             pending,
@@ -277,6 +300,7 @@ fn zut_judge_step() {
         ),
         (
             "reference null judged when the reference carries no notReadInTime",
+            "",
             "run/level-1/head-fresh/status",
             "vcs",
             "",
@@ -290,6 +314,7 @@ fn zut_judge_step() {
         ),
         (
             "reference null inside an array element not judged",
+            "",
             "run/level-1/head-fresh/status",
             "vcs",
             "",
@@ -303,6 +328,7 @@ fn zut_judge_step() {
         ),
         (
             "layered status leaves lineage out",
+            "",
             "run/level-3/head-fresh/status",
             "vcs",
             "",
@@ -316,6 +342,7 @@ fn zut_judge_step() {
         ),
         (
             "flat status compares lineage",
+            "",
             "run/level-1/head-fresh/status",
             "vcs",
             "",
@@ -327,6 +354,76 @@ fn zut_judge_step() {
             Fail("line 3: ting   \"lineage\": [ / expected   \"lineage\": null".into()),
             sync,
         ),
+        (
+            "late indexState is not run",
+            "",
+            "run/level-3/head-fresh/status",
+            "vcs",
+            "",
+            ("/deep", "/plain", 3),
+            "{\"notReadInTime\":[\"indexState\"],\"initialized\":true}\n--- exit 0 ---\n",
+            "{\"initialized\":true}\n--- exit 0 ---\n",
+            53,
+            None,
+            NotRun("indexState not read in time".into()),
+            sync,
+        ),
+        (
+            "missing indexState without a late mark still fails",
+            "",
+            "run/level-3/head-fresh/status",
+            "vcs",
+            "",
+            ("/deep", "/plain", 3),
+            "{\"initialized\":true}\n--- exit 0 ---\n",
+            "{\"initialized\":true}\n--- exit 0 ---\n",
+            53,
+            None,
+            Fail("indexState has 0 layers, want 3".into()),
+            sync,
+        ),
+        (
+            "after restart, marked stale, fresh finds the symbol",
+            restart_found,
+            restart,
+            "vcs",
+            "",
+            single,
+            restart_stale,
+            restart_expected,
+            11,
+            None,
+            Pass,
+            "head not checked in time: sync crates/index/src/overlay/sync_overlay.rs:87",
+        ),
+        (
+            "after restart, marked stale, fresh lacks the symbol",
+            restart_missing,
+            restart,
+            "vcs",
+            "",
+            single,
+            restart_stale,
+            restart_expected,
+            11,
+            None,
+            Fail("stale first answer; the -fresh answer lacks parityLineageMissed".into()),
+            sync,
+        ),
+        (
+            "after restart, unmarked empty answer fails",
+            restart_found,
+            restart,
+            "vcs",
+            "",
+            single,
+            restart_empty,
+            restart_expected,
+            11,
+            Some(2),
+            Fail("line 2: ting   \"results\": [] / expected   \"results\": [".into()),
+            sync,
+        ),
     ] {
         let facts = StepFacts {
             ting_root,
@@ -335,11 +432,15 @@ fn zut_judge_step() {
             levels,
             at_once_status,
             edited_file: "parity-lineage/Level0.swift",
+            fresh_answer,
         };
         let got = judge_step(key, ting, expected, &facts);
-        assert_eq!(got.rule, rule, "{case}");
-        assert_eq!(got.owner, owner, "{case}");
-        assert_eq!(got.answer, key, "{case}");
-        assert_eq!((got.line, got.outcome), (line, outcome), "{case}");
+        if got.rule != rule || got.owner != owner || got.answer != key || got.line != line || got.outcome != outcome {
+            failures.push(format!(
+                "{case}: expected ({rule:?}, {owner:?}, {key:?}, {line:?}, {outcome:?}), got ({:?}, {:?}, {:?}, {:?}, {:?})",
+                got.rule, got.owner, got.answer, got.line, got.outcome,
+            ));
+        }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

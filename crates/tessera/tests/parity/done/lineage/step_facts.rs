@@ -6,4 +6,5 @@ pub struct StepFacts<'a> {
     pub levels: usize,
     pub edited_file: &'a str,
     pub at_once_status: &'a str,
+    pub fresh_answer: &'a str,
 }

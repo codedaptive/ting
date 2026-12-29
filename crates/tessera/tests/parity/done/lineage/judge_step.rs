@@ -6,7 +6,10 @@ use super::super::freshness::split_raw;
 use super::super::overlay::{normalise_answer, null_paths, strip_index_state, unread_in_time};
 use super::super::{exit_code, stdout_json, RuleOutcome, RuleVerdict};
 
-use super::{compare_hits, index_state_layers, lists_stale, step_stage, StepFacts, SYNC_OWNER};
+use super::{
+    compare_hits, index_state_layers, judge_fresh_twin, lists_stale, step_stage, StepFacts,
+    SYNC_OWNER,
+};
 
 const SEARCH_OWNER: &str = "tools crates/search/src/search/rank/keep_best_hits.rs:4";
 const SCORE_OWNER: &str =
@@ -24,8 +27,8 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
     if let Some(outcome) = exit_failure(ting, expected) {
         return verdict(11, None, outcome, SYNC_OWNER.into());
     }
-    if let Err(why) = index_state_layers(ting, facts.levels) {
-        return verdict(53, None, RuleOutcome::Fail(why), SYNC_OWNER.into());
+    if let Some(outcome) = state_failure(ting, facts.levels) {
+        return verdict(53, None, outcome, SYNC_OWNER.into());
     }
     let at_once = step_stage(answer).is_some_and(|(_, fresh)| !fresh);
     if at_once && facts.watch == "filesystem" {
@@ -34,8 +37,13 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
     }
     let (outcome, line, owner, parts) =
         compare_content(ting, expected, facts, answer.ends_with("/status"));
+    let failed = matches!(outcome, RuleOutcome::Fail(_));
+    let twin = || judge_fresh_twin(answer, ting, expected, facts.fresh_answer);
+    if let Some((outcome, owner)) = failed.then(twin).flatten() {
+        return verdict(11, None, outcome, with_parts(&owner, parts));
+    }
     if at_once
-        && matches!(outcome, RuleOutcome::Fail(_))
+        && failed
         && (lists_stale(ting, facts.edited_file) || pending_writes(facts.at_once_status))
     {
         return verdict(
@@ -46,6 +54,20 @@ pub fn judge_step(answer: &str, ting: &str, expected: &str, facts: &StepFacts) -
         );
     }
     verdict(11, line, outcome, with_parts(owner, parts))
+}
+
+fn answer_json(raw: &str) -> Value {
+    stdout_json(&split_raw(raw).stdout).unwrap_or_default()
+}
+
+fn state_failure(ting: &str, levels: usize) -> Option<RuleOutcome> {
+    if answer_json(ting)["notReadInTime"]
+        .as_array()
+        .is_some_and(|parts| parts.iter().any(|part| part == "indexState"))
+    {
+        return Some(RuleOutcome::NotRun("indexState not read in time".into()));
+    }
+    index_state_layers(ting, levels).err().map(RuleOutcome::Fail)
 }
 
 fn pending_writes(status: &str) -> bool {
@@ -74,8 +96,7 @@ fn compare_content(
     facts: &StepFacts,
     is_status: bool,
 ) -> (RuleOutcome, Option<usize>, &'static str, BTreeSet<String>) {
-    let [actual, reference] =
-        [ting, expected].map(|raw| stdout_json(&split_raw(raw).stdout).unwrap_or_default());
+    let [actual, reference] = [ting, expected].map(answer_json);
     let mut parts = unread_in_time([actual.get("notReadInTime"), reference.get("notReadInTime")]);
     let paths = if reference["notReadInTime"].is_array() {
         null_paths(&actual, &reference)
