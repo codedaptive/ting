@@ -11,7 +11,7 @@ use ::store::registry::{GraphRecord, JobTarget, OwnLayerKey, Registry, RegistryS
 use ::store::{FileReads, LayeredStore, NodeReads, OverlayBase, Store};
 use serde_json::{json, Value};
 
-use crate::builder_process_support::{wait_for, LIMIT};
+use crate::builder_process_support::{builder_log, process_options, wait_for, LIMIT};
 use crate::builder_service_support::{options, JobLines, EVENT_HANG_GUARD};
 use crate::support::{git, temp_tree, write, TempTree};
 
@@ -95,9 +95,22 @@ struct Driver {
 
 impl Driver {
     fn start(f: &Fixture, block_at: usize) -> Self {
+        Self::start_with_log(f, block_at, false)
+    }
+
+    fn start_with_log(f: &Fixture, block_at: usize, file_log: bool) -> Self {
         let (send, messages) = mpsc::channel();
         let jobs = Arc::new(JobLines::default());
-        let service = BuilderService::start(options(&f.state, send, jobs.clone())).unwrap();
+        let mut options = options(&f.state, send, jobs.clone());
+        if file_log {
+            let memory = options.job_log.clone();
+            let file = process_options(&f.state).service.job_log;
+            options.job_log = Arc::new(move |line| {
+                file(line);
+                memory(line);
+            });
+        }
+        let service = BuilderService::start(options).unwrap();
         let (enter, entered) = mpsc::channel();
         let (release, released) = mpsc::channel();
         let released = Mutex::new(released);
@@ -404,6 +417,36 @@ fn zit_layer_waits_for_an_unpublished_graph_then_finishes_without_another_call()
     wait_graph(&f.state, &f.root_commit);
     wait_layer(&driver, &f, &f.requests[0]);
     assert!(read(&f.state).jobs.is_empty());
+}
+
+#[test]
+fn zit_builder_log_records_only_the_call_that_waited_for_a_graph() {
+    let f = Fixture::new("graph-call-wait-log");
+    let root = f.zone.with_file_name("root");
+    for branch in ["request-one", "request-two"] {
+        git(&root, &["config", &format!("branch.{branch}.ccvcslibparent"), "main"]);
+    }
+    let mut driver = Driver::start_with_log(&f, 1, true);
+    driver.ensure(&f, 0);
+    assert_eq!(driver.entered.recv_timeout(EVENT_HANG_GUARD).unwrap(), 1);
+    let answer = driver.request("layerState", json!({"root": f.requests[0], "ask": false}));
+    assert_eq!(answer["result"]["state"], "queued", "{answer}");
+    driver.unblock();
+    wait_layer(&driver, &f, &f.requests[0]);
+    driver.ensure(&f, 1);
+    wait_layer(&driver, &f, &f.requests[1]);
+    driver.service.stop(LIMIT);
+
+    let lines = builder_log(&f.state);
+    let waits: Vec<_> = lines.iter().filter(|line| line.contains("call-wait")).collect();
+    assert_eq!(waits.len(), 1, "{lines:?}");
+    let fields: Vec<_> = waits[0].split_once("call-wait ").unwrap().1.split_whitespace().collect();
+    assert_eq!(fields.len(), 5, "{:?}", waits[0]);
+    assert_eq!(fields[0], "call=-");
+    assert_eq!(fields[1], format!("folder={}", f.requests[0].display()));
+    assert_eq!(fields[2], "cause=graph-queued");
+    assert!(fields[3].strip_prefix("job=").is_some_and(|id| !id.is_empty()));
+    assert!(fields[4].strip_prefix("waited_ms=").is_some_and(|ms| ms.parse::<u64>().is_ok()));
 }
 
 #[test]
