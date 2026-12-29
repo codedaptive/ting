@@ -4,6 +4,7 @@ use super::base_wait::Wait;
 use super::graph_need::GraphNeed;
 use super::hold_key::HoldKey;
 use super::service_state::ServiceState;
+use super::JobEvent;
 use crate::folder::release_writer_lock_in;
 use crate::JobKind;
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
@@ -13,7 +14,9 @@ pub(super) fn wait_on_graph(
     state: &mut ServiceState,
     key: &HoldKey,
     need: Option<GraphNeed>,
-) -> (Result<Wait, String>, bool) {
+    now_ms: u64,
+) -> (Result<Wait, String>, bool, Option<JobEvent>) {
+    let preparing = matches!(need, Some(GraphNeed::Prepare(..)));
     let problem = current_problem(state, key, need.as_ref());
     let wait = queue_graph(state, key, need);
     let problem = match &wait {
@@ -21,7 +24,21 @@ pub(super) fn wait_on_graph(
         Ok(_) => problem,
     };
     let released = problem.is_some_and(|problem| release_build_callers(state, key, &problem));
-    (wait, released)
+    let ended = if released || matches!(wait, Ok(Wait::Ready)) {
+        state.call_waits.remove(key).map(|(started_ms, queued, job)| JobEvent::CallWait {
+            root: key.root.clone(),
+            queued,
+            job,
+            waited_ms: now_ms.saturating_sub(started_ms),
+        })
+    } else {
+        if let (true, Ok(wait)) = (preparing, &wait) {
+            let job = state.graph_waits.get(key).and_then(|graph| state.queue.graph_job(graph));
+            state.call_waits.entry(key.clone()).or_insert((now_ms, matches!(wait, Wait::Queued), job));
+        }
+        None
+    };
+    (wait, released, ended)
 }
 
 fn queue_graph(state: &mut ServiceState, key: &HoldKey, need: Option<GraphNeed>) -> Result<Wait, String> {
