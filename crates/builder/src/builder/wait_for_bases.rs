@@ -49,8 +49,10 @@ pub(super) fn wait_for_bases<'a>(
         if let Some(ended) = ended {
             drop(state);
             shared.job_line(&ended);
-            wait.err().iter().for_each(|error| shared.log(error));
-            return (shared.lock(), false);
+            state = shared.lock();
+            if state.stopping || state.queue.waiting_layers(runner) != layers {
+                return (state, false);
+            }
         }
         match wait {
             Ok(Wait::Ready) => {}
