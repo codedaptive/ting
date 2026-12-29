@@ -46,8 +46,12 @@ mod integration {
                 if !late_facts {
                     assert_eq!(late.last().unwrap(), "worktreeMismatch", "{value}");
                 }
-                for key in ["index", "indexState", "builtWithVersion", "builtWithExtractionVersion", "state"] {
+                for key in ["index", "builtWithVersion", "builtWithExtractionVersion", "state"] {
                     assert!(!late.iter().any(|part| part == key), "{key}: {value}");
+                }
+                assert_eq!(late.iter().any(|part| part == "indexState"), late_facts, "{value}");
+                if late_facts {
+                    assert!(value.get("indexState").is_none(), "{value}");
                 }
                 assert!(value["index"].is_object());
                 if !available {
@@ -61,6 +65,11 @@ mod integration {
                 assert!(text.contains("Index:   unknown, built with unknown (extraction unknown)"), "{text}");
                 let line = text.lines().find(|line| line.starts_with("Not read in time:")).unwrap();
                 assert!(!line.contains("index format and state"), "{text}");
+                if late_facts {
+                    assert!(line.ends_with(", index state"), "{text}");
+                } else {
+                    assert!(!line.contains("index state"), "{text}");
+                }
             }
         }
     }

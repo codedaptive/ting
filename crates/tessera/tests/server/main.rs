@@ -68,6 +68,7 @@ mod status_lineage_ceiling_late;
 mod status_locked_db;
 mod status_queued_first_build;
 mod status_cut_short;
+mod status_json_names_index_state;
 mod status_stacked_level_deadline;
 mod stop_signal_at_publish;
 mod worker_answers_as_in_thread;
