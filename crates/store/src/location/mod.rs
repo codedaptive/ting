@@ -27,6 +27,7 @@ pub mod index_dir_name;
 mod index_dir_name_for;
 pub mod is_initialized;
 pub mod is_initialized_in;
+mod is_sqlite_sized;
 pub mod looks_like_project_root;
 mod probe_schema;
 mod recorded_format;
@@ -117,6 +118,8 @@ mod index_dir_tests;
 mod is_initialized_in_tests;
 #[cfg(test)]
 mod is_initialized_tests;
+#[cfg(test)]
+mod is_sqlite_sized_tests;
 #[cfg(test)]
 mod looks_like_project_root_tests;
 #[cfg(test)]

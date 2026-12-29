@@ -2,7 +2,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use super::layered_store::LayeredStore;
-use super::open_graph_reader::open_graph_reader_with;
+use super::open_graph_reader_with::open_graph_reader_with;
 use super::overlay_base::OverlayBase;
 use crate::database::base::StoreError;
 
