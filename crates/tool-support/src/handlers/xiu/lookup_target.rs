@@ -1,9 +1,11 @@
 use super::{
-    answer_at, answer_path, behind, candidates_json, catch_up, id_file, not_found, symbol_lookup,
+    answer_at, answer_path, behind, candidates_json, catch_up, id_file, not_found, path_read,
+    symbol_lookup, unread_id_answer, AnswerSource, PathRead,
 };
 use crate::checkpoint::BudgetedSync;
 use crate::folder::sparse_top_of;
 use crate::project::IndexedProject;
+use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
 use ::shared::git::default_vcs;
 use ::shared::Node;
@@ -27,6 +29,15 @@ pub fn lookup_target(
         }
     }
     let mut paths = HashMap::new();
+    if let Some((id, _)) = id_file {
+        let source = match path_read(project, &top, &id.file) {
+            PathRead::Unread(kind) => return Err(unread_id_answer(query, &id.file, kind)),
+            PathRead::View(bytes) => bytes.map(AnswerSource::Bytes),
+            PathRead::Folder => path_within_root_in(project.file_source(), project.root(), &id.file)
+                .map(AnswerSource::Path),
+        };
+        paths.insert(id.file, source);
+    }
     matches.nodes.retain(|node| {
         paths
             .entry(node.file_path.clone())
