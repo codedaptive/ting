@@ -2,7 +2,7 @@ use super::{current_generation::current_generation, own_layer_key_in};
 use crate::projects::{StatusLineageRow, StatusLineageRowGraph};
 use ::repo_state::{choose_required_chain, commit_scope_digest, git_common_dir, read_folder_lineage};
 use ::repo_state::{FolderLineage, RequiredChain, RequiredStep, Revision, Vcs};
-use ::store::registry::{lineage_read, LineageGraph, LineageStep, RegistryState, StoreState};
+use ::store::registry::{lineage_read, LineageGraph, LineageStep, RegistryState};
 use std::cell::LazyCell;
 use std::path::{Path, PathBuf};
 
@@ -77,21 +77,20 @@ fn unpinned_key(
 ) -> (String, Option<String>, Option<String>) {
     let repository = common.to_string_lossy().into_owned();
     let scope_digest = commit.map(|commit| commit_scope_digest(vcs, common, commit));
-    let identity = commit.zip(scope_digest.as_deref()).and_then(|(commit, scope_digest)| {
-        state
-            .graphs
-            .iter()
-            .filter(|graph| {
-                graph.state == StoreState::Published
-                    && graph.repository == repository
-                    && graph.commit == commit.0
-                    && graph.parent.as_deref() == parent
-                    && graph.scope_digest == scope_digest
-            })
-            .max_by_key(|graph| graph.graph_id)?
-            .identity
-            .clone()
-    });
+    let identity = commit
+        .zip(scope_digest.as_deref())
+        .and_then(|(commit, scope_digest)| {
+            let key = ::builder::GraphKey {
+                repository: repository.clone(),
+                commit: commit.0.clone(),
+                parent: parent.map(str::to_owned),
+                scope_digest: scope_digest.to_owned(),
+            };
+            let outside = ::repo_state::outside_inputs_digest(vcs, common);
+            ::builder::published_graph(state, &key, &outside)?
+                .identity
+                .clone()
+        });
     (repository, scope_digest, identity)
 }
 
