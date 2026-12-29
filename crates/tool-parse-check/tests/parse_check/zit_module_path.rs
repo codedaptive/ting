@@ -79,7 +79,7 @@ fn answer_module_path_reports_refused_target_and_owner_as_unread() {
         ("src/net.rs", "pub mod http;\n"),
         (target, "pub fn request() {}\n"),
     ];
-    let records: Vec<_> = contents[1..]
+    let records: Vec<_> = contents[1..2]
         .iter()
         .map(|(path, text)| {
             let mut record = file_record(path, Language::Rust, 1);
