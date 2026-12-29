@@ -20,6 +20,7 @@ fn zut_judge_status_lineage() {
     let expand = |json: &str| json.replace("$G1", G1).replace("$G2", G2).replace("$G3", G3).replace("$G4", G4);
     let right = expand(RIGHT);
     let absent_graph = right.replace(&format!(r#",{{"folder":"zone/z","writes":1,"graph":"{G1}"}}"#), "");
+    let late_index = format!(r#"{},"notReadInTime":["indexState"]}}"#, right.split_once(",\"indexState\":").unwrap().0);
     let short_digest = &G2[..63];
     let non_hex_digest = G2.replacen('2', "g", 1);
     let level_3 = "r/level-3/head-fresh/status";
@@ -173,6 +174,18 @@ fn zut_judge_status_lineage() {
             "entry 2 parent malformed without graph above",
             level_3,
             absent_graph.replace(&format!(r#""parent":"{G1}""#), r#""parent":"gz""#),
+            Some((row, Fail("level 3 entry 2 parent: gz, want null or a 64-hex graph identity".into()))),
+        ),
+        (
+            "entry 2 parent valid with late indexState",
+            level_3,
+            late_index.clone(),
+            Some((row, NotRun("indexState not read in time".into()))),
+        ),
+        (
+            "entry 2 parent malformed with late indexState",
+            level_3,
+            late_index.replace(&format!(r#""parent":"{G1}""#), r#""parent":"gz""#),
             Some((row, Fail("level 3 entry 2 parent: gz, want null or a 64-hex graph identity".into()))),
         ),
         (
