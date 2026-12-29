@@ -438,7 +438,7 @@ fn zit_builder_log_records_only_the_call_that_waited_for_a_graph() {
     driver.service.stop(LIMIT);
 
     let lines = builder_log(&f.state);
-    let waits: Vec<_> = lines.iter().filter(|line| line.contains("call-wait")).collect();
+    let waits: Vec<_> = lines.iter().filter(|line| line.starts_with("call-wait ")).collect();
     assert_eq!(waits.len(), 1, "{lines:?}");
     let fields: Vec<_> = waits[0].split_once("call-wait ").unwrap().1.split_whitespace().collect();
     assert_eq!(fields.len(), 5, "{:?}", waits[0]);
