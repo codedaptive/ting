@@ -228,10 +228,11 @@ while [ -n "$branch" ]; do
   branch=$(git config --get "branch.$branch.ccvcslibParent" || :)
   [ -n "$branch" ] || break
   count=$((count + 1))
-  index_state="$index_state,{\"folder\":\"$branch\",\"graph\":\"g-$branch\"}"
+  identity=$(printf %s "$branch" | shasum -a 256 | cut -c1-64)
+  index_state="$index_state,{\"folder\":\"$branch\",\"graph\":\"$identity\"}"
   above=$(git config --get "branch.$branch.ccvcslibParent" || :)
-  if [ -n "$above" ]; then above="\"g-$above\""; else above=null; fi
-  graph="{\"id\":$count,\"commit\":\"$(git rev-parse "$branch")\",\"state\":\"published\"}"
+  if [ -n "$above" ]; then above="\"$(printf %s "$above" | shasum -a 256 | cut -c1-64)\""; else above=null; fi
+  graph="{\"id\":\"$identity\",\"commit\":\"$(git rev-parse "$branch")\",\"state\":\"published\"}"
   entry="{\"branch\":\"$branch\",\"parent\":$above,\"scopeDigest\":\"s\",\"newest\":$graph,\"inProgress\":null,\"pinned\":$graph}"
   lineage="$entry${lineage:+,$lineage}"
   tip_file="$CCTING_STATE_DIR/tips/$branch"
@@ -741,7 +742,8 @@ fn check_storage_read(shape: &ShapeRun, failures: &mut Vec<String>) {
             if !step.is_some_and(|step| {
                 step.files.iter().any(|file| {
                     file.area == "state"
-                        && file.name == "graphs/g-lineage-develop.db"
+                        && file.name
+                            == "graphs/c7831706f5c8ee3723c6f75e0be46d35b0e01428d9d72b3309a9a728b3552ef7.db"
                         && file.kind == StorageKind::Graph
                         && file.bytes.is_none()
                 })
