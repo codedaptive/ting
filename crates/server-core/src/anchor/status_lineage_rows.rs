@@ -1,8 +1,9 @@
 use super::{current_generation::current_generation, own_layer_key_in};
 use crate::projects::{StatusLineageRow, StatusLineageRowGraph};
-use ::repo_state::{choose_required_chain, commit_scope_digest, git_common_dir, read_folder_lineage};
+use ::repo_state::{choose_required_chain, commit_scope_digest_with_facts, commit_scope_rules};
+use ::repo_state::{git_common_dir, read_folder_lineage};
 use ::repo_state::{FolderLineage, RequiredChain, RequiredStep, Revision, Vcs};
-use ::store::registry::{lineage_read, LineageGraph, LineageStep, RegistryState, StoreState};
+use ::store::registry::{lineage_read, LineageGraph, LineageStep, RegistryState};
 use std::cell::LazyCell;
 use std::path::{Path, PathBuf};
 
@@ -32,9 +33,9 @@ pub fn status_lineage_rows(
                 graph.identity.clone(),
             ),
             None => match &*required {
-                Some((common, steps)) => {
+                Some((common, rules, outside, steps)) => {
                     let commit = steps.get(position).map(|step| &step.commit);
-                    unpinned_key(vcs, state, common, commit, parent.as_deref())
+                    unpinned_key(vcs, state, common, rules, outside, commit, parent.as_deref())
                 }
                 None => (String::new(), None, None),
             },
@@ -59,39 +60,45 @@ pub fn status_lineage_rows(
     Some(rows)
 }
 
-fn required_steps(vcs: &dyn Vcs, root: &Path) -> Option<(PathBuf, Vec<RequiredStep>)> {
+fn required_steps(vcs: &dyn Vcs, root: &Path) -> Option<(PathBuf, String, String, Vec<RequiredStep>)> {
     let common = git_common_dir(vcs, root)?;
+    let rules = commit_scope_rules(vcs, &common);
+    let outside = ::repo_state::outside_inputs_digest(vcs, &common);
     let steps = match choose_required_chain(vcs, root, None) {
         Ok(RequiredChain::Layers { steps, .. }) => steps,
         _ => Vec::new(),
     };
-    Some((common, steps))
+    Some((common, rules, outside, steps))
 }
 
 fn unpinned_key(
     vcs: &dyn Vcs,
     state: &RegistryState,
     common: &Path,
+    rules: &str,
+    outside: &str,
     commit: Option<&Revision>,
     parent: Option<&str>,
 ) -> (String, Option<String>, Option<String>) {
     let repository = common.to_string_lossy().into_owned();
-    let scope_digest = commit.map(|commit| commit_scope_digest(vcs, common, commit));
-    let identity = commit.zip(scope_digest.as_deref()).and_then(|(commit, scope_digest)| {
-        state
-            .graphs
-            .iter()
-            .filter(|graph| {
-                graph.state == StoreState::Published
-                    && graph.repository == repository
-                    && graph.commit == commit.0
-                    && graph.parent.as_deref() == parent
-                    && graph.scope_digest == scope_digest
-            })
-            .max_by_key(|graph| graph.graph_id)?
-            .identity
-            .clone()
+    let scope_digest = commit.map(|commit| {
+        commit_scope_digest_with_facts(rules, |name| {
+            vcs.file_bytes_at_revision(common, commit, name).ok().flatten()
+        })
     });
+    let identity = commit
+        .zip(scope_digest.as_deref())
+        .and_then(|(commit, scope_digest)| {
+            let key = ::builder::GraphKey {
+                repository: repository.clone(),
+                commit: commit.0.clone(),
+                parent: parent.map(str::to_owned),
+                scope_digest: scope_digest.to_owned(),
+            };
+            ::builder::published_graph(state, &key, outside)?
+                .identity
+                .clone()
+        });
     (repository, scope_digest, identity)
 }
 

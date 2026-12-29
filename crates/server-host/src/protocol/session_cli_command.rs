@@ -30,6 +30,7 @@ impl Session {
         params: Option<&Value>,
         received: std::time::Instant,
         readiness: &mut CallReadiness,
+        id: &Value,
     ) -> Result<Value, (ErrorCode, String, Option<Value>)> {
         if !self.control_client {
             let message = "ccting/cliCommand is only for the ccting CLI".to_string();
@@ -97,6 +98,7 @@ impl Session {
                 &index_root,
                 key.as_deref(),
                 fresh_call_bound(),
+                id,
             )
         });
         let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key.clone()));

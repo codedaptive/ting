@@ -148,7 +148,7 @@ mod integration {
         let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
         let params = json!({"name": "explore", "arguments": {}, "start": index.path});
         let mut readiness = super::super::CallReadiness::Ready;
-        let answer = session.cli_tool_call(Some(&params), &|_| {}, &mut readiness).unwrap();
+        let answer = session.cli_tool_call(Some(&params), &|_| {}, &mut readiness, &json!("cliToolCall")).unwrap();
         assert_eq!(answer["indexRoot"], json!(index.path));
         let seen: Value = serde_json::from_str(answer["content"][0]["text"].as_str().unwrap()).unwrap();
         assert_eq!(seen, json!({"anchorRoot": index.path, "projectPath": index.path, "cliIndexRoot": index.path}));
@@ -171,7 +171,7 @@ mod integration {
         let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
         let params = json!({"name": "explore", "arguments": {}, "start": index.path});
         let mut readiness = super::super::CallReadiness::Ready;
-        let answer = session.cli_tool_call(Some(&params), &|_| {}, &mut readiness).unwrap();
+        let answer = session.cli_tool_call(Some(&params), &|_| {}, &mut readiness, &json!("cliToolCall")).unwrap();
         assert_eq!(answer["indexRoot"], json!(index.path));
         let seen: Value = serde_json::from_str(answer["content"][0]["text"].as_str().unwrap()).unwrap();
         assert_eq!(seen, json!({"anchorRoot": index.path, "projectPath": index.path, "cliIndexRoot": index.path}));

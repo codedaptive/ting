@@ -2,7 +2,7 @@
 use super::test_builder::RecordingBuilder;
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{BuildAnswer, PathsSync, RefusalReason, RefusedPath, SyncAnswer};
-use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace, QueuePlace};
+use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace, PathsSyncRace, QueuePlace};
 use ::watch_sync::WatchSyncError;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex};
@@ -158,6 +158,26 @@ impl ProjectBuilder for BlockingBuilder {
     fn stop(&self) {}
 }
 
+struct BlockingPathsBuilder {
+    blocked: Mutex<mpsc::Receiver<()>>,
+    asked: Mutex<Vec<(PathBuf, Vec<String>)>>,
+}
+
+impl ProjectBuilder for BlockingPathsBuilder {
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
+        ProjectEnsureOutcome::default()
+    }
+
+    fn sync_paths(&self, root: &Path, paths: &[String]) -> Option<Result<PathsSync, WatchSyncError>> {
+        self.asked.lock().unwrap().push((root.to_path_buf(), paths.to_vec()));
+        let _ = self.blocked.lock().unwrap().recv();
+        Some(Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 }))
+    }
+
+    fn release(&self, _: &Path) {}
+    fn stop(&self) {}
+}
+
 struct PanickingBuilder;
 
 impl ProjectBuilder for PanickingBuilder {
@@ -265,6 +285,47 @@ mod integration {
         };
         release.send(()).unwrap();
         assert_eq!(settled.recv(), Ok(Ok(2)));
+    }
+
+    #[test]
+    fn zit_sync_paths_racing_hands_back_the_still_running_sync() {
+        let (release, blocked) = mpsc::channel();
+        let builder = Arc::new(BlockingPathsBuilder { blocked: Mutex::new(blocked), asked: Mutex::new(Vec::new()) });
+        let handle = BuilderFreshSync::new(builder.clone());
+        let (returned, outcome) = mpsc::channel();
+        std::thread::spawn(move || {
+            let race = handle.sync_paths_racing(Path::new("/fresh/root"), &["src/a.rs".into()], Duration::from_millis(20));
+            let _ = returned.send(race);
+        });
+
+        let PathsSyncRace::StillRunning(settled) = outcome.recv_timeout(Duration::from_secs(5)).unwrap() else {
+            panic!("the builder has not answered by the bound");
+        };
+        release.send(()).unwrap();
+        assert_eq!(
+            settled.recv_timeout(Duration::from_secs(5)),
+            Ok(Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 }))
+        );
+        assert_eq!(*builder.asked.lock().unwrap(), [(PathBuf::from("/fresh/root"), vec!["src/a.rs".to_string()])]);
+    }
+
+    #[test]
+    fn zit_sync_paths_racing_answers_done_when_builder_finishes_in_time() {
+        let builder = Arc::new(PathsBuilder {
+            answer: Some(Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 })),
+            asked: Mutex::new(Vec::new()),
+        });
+        let handle = BuilderFreshSync::new(builder.clone());
+        let (returned, outcome) = mpsc::channel();
+        std::thread::spawn(move || {
+            let race = handle.sync_paths_racing(Path::new("/fresh/root"), &["src/a.rs".into()], Duration::from_secs(30));
+            let _ = returned.send(race);
+        });
+        let PathsSyncRace::Done(answer) = outcome.recv_timeout(Duration::from_secs(35)).unwrap() else {
+            panic!("the builder answered within the bound");
+        };
+        assert_eq!(answer, Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 }));
+        assert_eq!(*builder.asked.lock().unwrap(), [(PathBuf::from("/fresh/root"), vec!["src/a.rs".to_string()])]);
     }
 }
 

@@ -1,5 +1,8 @@
 mod absolute_param;
 mod call_readiness;
+mod call_wait_record;
+#[cfg(test)]
+mod call_wait_record_tests;
 mod not_ready_fault;
 use call_readiness::CallReadiness;
 #[cfg(test)]

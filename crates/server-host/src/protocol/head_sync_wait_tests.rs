@@ -118,15 +118,21 @@ fn zut_head_sync_wait_syncs_only_a_queued_root_in_its_folder() {
         });
         let root = Path::new("/repo");
         let folder = Some(".custom");
+        let id = serde_json::json!(7);
         let detail = match (case, evidence) {
-            (Case::CheckBlocked, _) => head_sync_wait(&builder, revision_recorded, root, folder, Duration::ZERO),
+            (Case::CheckBlocked, _) => {
+                head_sync_wait(&builder, revision_recorded, root, folder, Duration::ZERO, &id)
+            }
             (Case::SyncBlocked, _) | (Case::NotHeld, Evidence::Blocked) => {
                 let (send, check) = mpsc::channel();
                 send.send(builder.check_freshness_in(root, folder)).unwrap();
                 let bound = if case == Case::SyncBlocked { Duration::ZERO } else { Duration::from_millis(50) };
-                wait_for_head(&builder, revision_recorded, root, folder, check, Instant::now() + bound)
+                let (detail, waited) =
+                    wait_for_head(&builder, revision_recorded, root, folder, check, Instant::now(), bound);
+                assert_eq!(waited.is_some(), case == Case::SyncBlocked, "{case:?}");
+                detail
             }
-            _ => head_sync_wait(&builder, revision_recorded, root, folder, Duration::from_secs(30)),
+            _ => head_sync_wait(&builder, revision_recorded, root, folder, Duration::from_secs(30), &id),
         };
         assert_eq!(detail, expected, "{case:?} {evidence:?}");
         if let Some(reads) = reads {
@@ -136,5 +142,37 @@ fn zut_head_sync_wait_syncs_only_a_queued_root_in_its_folder() {
         drop(release);
         drop(builder);
         assert_eq!(recorded.into_iter().collect::<Vec<_>>(), calls, "{case:?} {evidence:?}");
+    }
+}
+
+#[test]
+fn zut_head_sync_wait_records_queued_syncs_and_unanswered_checks_only() {
+    let root = Path::new("/repo");
+    let bound = Duration::from_secs(30);
+    for (case, limit, expected_detail, expected_wait) in [
+        (Case::Absent, bound, false, false),
+        (Case::Current, bound, false, false),
+        (Case::CheckFailed, bound, false, false),
+        (Case::CheckBlocked, Duration::ZERO, true, true),
+        (Case::CheckBlocked, bound, false, true),
+        (Case::Synced, bound, false, true),
+        (Case::SyncFailed, bound, true, true),
+    ] {
+        let (calls, _recorded) = mpsc::channel();
+        let builder: Arc<dyn ProjectBuilder> = Arc::new(HeadBuilder {
+            case,
+            calls,
+            release: Mutex::new(mpsc::channel().1),
+        });
+        let (send, check) = mpsc::channel();
+        match case {
+            Case::CheckBlocked if limit.is_zero() => {}
+            Case::CheckBlocked => drop(send),
+            _ => send.send(builder.check_freshness_in(root, None)).unwrap(),
+        }
+        let (detail, waited) =
+            wait_for_head(&builder, Box::new(|| false), root, None, check, Instant::now(), limit);
+        assert_eq!(detail.is_some(), expected_detail, "{case:?} {limit:?}");
+        assert_eq!(waited.is_some(), expected_wait, "{case:?} {limit:?}");
     }
 }
