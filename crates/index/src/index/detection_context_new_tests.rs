@@ -24,7 +24,7 @@ fn a_context_lists_the_scanned_files_and_answers_every_probe_from_its_source() {
     let context = DetectionContext::new(root, &files, &source);
 
     assert_eq!(context.get_all_files(), ["Sources/App/main.swift", "Package.swift"]);
-    assert_eq!(context.framework_names(), ["vapor"]);
+    assert_eq!(context.framework_names(), (vec!["vapor".to_string()], false));
     let rows: [(&str, bool, Option<&str>, bool, bool, &[&str]); 4] = [
         ("Package.swift", true, Some("// dependency: vapor\n"), true, false, &[]),
         ("Sources", false, None, true, true, &["App", "Empty"]),

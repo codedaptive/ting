@@ -14,12 +14,23 @@ mod integration {
         write(&root, "Sources/App.swift", "import SwiftUI\n");
         let files = vec!["Cargo.toml".into(), "Package.swift".into(), "Sources/App.swift".into()];
         let context = DetectionContext::new(&root, &files, &DiskFileSource);
-        assert_eq!(context.framework_names(), ["rust", "swiftui", "vapor"]);
+        assert_eq!(context.framework_names(), (vec!["rust".to_string(), "swiftui".to_string(), "vapor".to_string()], false));
     }
 
     #[test]
     fn zit_empty_project_detects_no_frameworks() {
         let root = temp_dir("detect-frameworks-empty");
-        assert!(DetectionContext::new(&root, &[], &DiskFileSource).framework_names().is_empty());
+        assert_eq!(DetectionContext::new(&root, &[], &DiskFileSource).framework_names(), (Vec::new(), false));
+    }
+}
+
+mod unit {
+    use super::super::detection_context_framework_names::reported_names;
+
+    #[test]
+    fn zut_reported_names_preserves_unread_for_empty_results() {
+        for unread in [true, false] {
+            assert_eq!(reported_names((vec![], unread)), (Vec::<String>::new(), unread), "unread={unread}");
+        }
     }
 }
