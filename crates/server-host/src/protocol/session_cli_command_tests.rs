@@ -67,7 +67,7 @@ fn cli_command_readiness_follows_answer_kind() {
         registry.register_cli_command("callers", Box::new(Probe(kind)));
         let session = Session::new(None, &[], registry).with_control_client(true);
         let mut readiness = CallReadiness::Ready;
-        session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness).unwrap();
+        session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness, &json!("cliCommand")).unwrap();
         assert_eq!(readiness, expected, "{kind:?}");
     }
 }
@@ -316,7 +316,14 @@ mod without_builder {
                 params["env"] = json!({"CCTING_STATUS_DEADLINE_MS": "0"});
             }
             let (tx, rx) = mpsc::channel();
-            std::thread::spawn(move || tx.send(session.cli_command(Some(&params), std::time::Instant::now(), &mut crate::protocol::CallReadiness::Ready)).unwrap());
+            std::thread::spawn(move || {
+                tx.send(session.cli_command(
+                    Some(&params),
+                    std::time::Instant::now(),
+                    &mut crate::protocol::CallReadiness::Ready,
+                    &json!("cliCommand"),
+                )).unwrap();
+            });
             let result = rx.recv_timeout(Duration::from_secs(1)).expect("status waited on the builder").unwrap();
             assert_eq!(builder.calls.load(Ordering::SeqCst), 0);
             assert_eq!(result["stdout"], format!("{} {expected}", index.path.display()));
@@ -341,7 +348,7 @@ mod integration {
         let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
         let params = json!({"command": "callers", "args": [], "launchDir": index.path, "start": index.path});
         let mut readiness = super::super::CallReadiness::Ready;
-        let answer = session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness).unwrap();
+        let answer = session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness, &json!("cliCommand")).unwrap();
         assert_eq!(answer["stdout"], format!("callers [] {}\n", index.path.display()));
         assert_eq!(readiness, super::super::CallReadiness::Ready);
         assert_eq!(calls.load(Ordering::SeqCst), 1);
@@ -367,7 +374,7 @@ mod integration {
         let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
         let params = json!({"command": "status", "args": [], "launchDir": index.path, "start": index.path});
         let mut readiness = super::super::CallReadiness::Ready;
-        let answer = session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness).unwrap();
+        let answer = session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness, &json!("cliCommand")).unwrap();
         assert_eq!(answer["stdout"], "Some(Built)");
         assert_eq!(readiness, super::super::CallReadiness::Ready);
     }
@@ -387,7 +394,7 @@ mod integration {
         let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
         let params = json!({"command": "callers", "args": [], "launchDir": index.path, "start": index.path});
         let mut readiness = super::super::CallReadiness::Ready;
-        let answer = session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness).unwrap();
+        let answer = session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness, &json!("cliCommand")).unwrap();
         assert_eq!(answer["stdout"], format!("callers [] {}\n", index.path.display()));
         assert_eq!(readiness, super::super::CallReadiness::Ready);
         assert_eq!(calls.load(Ordering::SeqCst), 1);

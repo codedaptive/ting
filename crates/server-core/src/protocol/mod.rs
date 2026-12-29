@@ -40,6 +40,9 @@ mod fresh_sync_error;
 mod fresh_sync_race;
 pub mod insert_bounded;
 mod not_initialized;
+mod paths_sync_race;
+#[cfg(test)]
+mod paths_sync_race_tests;
 mod project_register_message;
 pub mod unbuilt_directory_note;
 mod protocol_version;
@@ -87,6 +90,7 @@ pub use project_register_message::PROJECT_REGISTER_MESSAGE;
 pub use fresh_sync::FreshSync;
 pub use fresh_sync_error::FreshSyncError;
 pub use fresh_sync_race::FreshSyncRace;
+pub use paths_sync_race::PathsSyncRace;
 pub use protocol_version::PROTOCOL_VERSION;
 pub use server_info::server_info;
 pub use session_call::SessionCall;

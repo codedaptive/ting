@@ -6,6 +6,7 @@ use crate::own_layer_published::{layered, publish};
 use crate::process_slot::process_slot;
 use ::builder::BuilderRequest;
 use serde_json::{json, Value};
+use server_host::daemon::ServerPaths;
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
@@ -122,6 +123,19 @@ fn zit_cli_command_waits_for_moved_head() {
         if reply["id"] != 1 || reply["result"]["exitCode"] != 0 || !found {
             failures.push(format!("{case}: expected {expected}, reply: {reply}"));
         }
+        let log_path = ServerPaths::for_state_dir(&fixture.state).unwrap().log_file;
+        let log = std::fs::read_to_string(&log_path).unwrap();
+        let waits: Vec<_> = log.lines().filter(|line| line.starts_with("call-wait")).collect();
+        assert_eq!(waits.len(), 1, "{case}: {log}");
+        let prefix = format!("call-wait call={} folder={} cause=head-sync job=- waited_ms=", reply["id"], fixture.repo.display());
+        assert!(waits[0].strip_prefix(&prefix).is_some_and(|ms| !ms.is_empty() && ms.bytes().all(|b| b.is_ascii_digit())), "{case}: {log}");
+
+        let params = command(&fixture.repo, name, &[operand, "--json"]);
+        let no_move = request(&mut fixture, "ccting/cliCommand", params);
+        assert_eq!(no_move["id"], 1, "{case}: {no_move}");
+        assert_eq!(no_move["result"]["exitCode"], 0, "{case}: {no_move}");
+        let log = std::fs::read_to_string(&log_path).unwrap();
+        assert_eq!(log.lines().filter(|line| line.starts_with("call-wait")).count(), 1, "{case}: {log}");
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

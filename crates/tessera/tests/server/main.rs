@@ -65,6 +65,7 @@ mod status_fresh_worktree_queued;
 mod status_lineage;
 mod status_layered_store_format;
 mod status_lineage_ceiling_late;
+mod status_lineage_depth_cost;
 mod status_locked_db;
 mod status_queued_first_build;
 mod status_cut_short;
