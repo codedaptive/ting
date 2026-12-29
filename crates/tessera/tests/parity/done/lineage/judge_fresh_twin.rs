@@ -1,7 +1,4 @@
-use serde_json::Value;
-
-use super::super::freshness::split_raw;
-use super::super::{stdout_json, RuleOutcome};
+use super::super::{answer_value, RuleOutcome};
 
 use super::{step_stage, SYNC_OWNER};
 
@@ -15,7 +12,7 @@ pub fn judge_fresh_twin(
 ) -> Option<(RuleOutcome, String)> {
     let after_restart = step_stage(answer)
         .is_some_and(|(step, fresh)| !fresh && step == "missed-watch/after-restart");
-    let head_unchecked = answer_json(ting)["completeness"]["reasons"]
+    let head_unchecked = answer_value(ting)["completeness"]["reasons"]
         .as_array()
         .is_some_and(|reasons| {
             reasons.iter().any(|reason| {
@@ -27,7 +24,7 @@ pub fn judge_fresh_twin(
         return None;
     }
     let names = |raw: &str| -> Vec<String> {
-        answer_json(raw)["results"]
+        answer_value(raw)["results"]
             .as_array()
             .into_iter()
             .flatten()
@@ -46,8 +43,4 @@ pub fn judge_fresh_twin(
         let why = format!("stale first answer; the -fresh answer lacks {}", missing.join(", "));
         (RuleOutcome::Fail(why), SYNC_OWNER.to_owned())
     })
-}
-
-fn answer_json(raw: &str) -> Value {
-    stdout_json(&split_raw(raw).stdout).unwrap_or_default()
 }

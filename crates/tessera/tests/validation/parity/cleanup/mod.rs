@@ -112,6 +112,7 @@ mod shim_evidence;
 mod shim_evidence_drop;
 #[path = "../../../parity/cleanup/snapshot_diag_stall.rs"]
 mod snapshot_diag_stall;
+mod snapshot_diag_stall_hold;
 #[path = "../../../parity/cleanup/spawn_detached_reaped.rs"]
 mod spawn_detached_reaped;
 #[path = "../../../parity/cleanup/start_recorded.rs"]

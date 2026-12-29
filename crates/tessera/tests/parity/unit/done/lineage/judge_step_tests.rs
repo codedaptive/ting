@@ -29,6 +29,8 @@ fn zut_judge_step() {
     let restart = "run/missed-watch/after-restart/query";
     let restart_stale = "{\"results\":[],\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"stale\",\"detail\":\"the index may be behind HEAD: the check of HEAD did not answer within the call's time bound\"}]},\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
     let restart_empty = "{\"results\":[],\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":1}]}\n--- exit 0 ---\n";
+    let edited_expected = "{\"results\":[{\"node\":{\"name\":\"parityLineageEdited\"},\"score\":1}]}\n--- exit 0 ---\n";
+    let edited_missing = "{\"results\":[],\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":2}]}\n--- exit 0 ---\n";
     let restart_expected = "{\"results\":[{\"node\":{\"name\":\"parityLineageMissed\"},\"score\":1}]}\n--- exit 0 ---\n";
     let restart_found = "{\"results\":[{\"node\":{\"name\":\"parityLineageMissed\"},\"score\":1}],\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":2}]}\n--- exit 0 ---\n";
     let restart_missing = "{\"results\":[],\"indexState\":[{\"folder\":\"/deep\",\"revision\":\"abc\",\"writes\":2}]}\n--- exit 0 ---\n";
@@ -369,6 +371,20 @@ fn zut_judge_step() {
             sync,
         ),
         (
+            "non-status late indexState still fails",
+            "",
+            "run/level-3/head-fresh/query",
+            "vcs",
+            "",
+            ("/deep", "/plain", 3),
+            "{\"notReadInTime\":[\"indexState\"],\"initialized\":true}\n--- exit 0 ---\n",
+            "{\"initialized\":true}\n--- exit 0 ---\n",
+            53,
+            None,
+            Fail("indexState has 0 layers, want 3".into()),
+            sync,
+        ),
+        (
             "missing indexState without a late mark still fails",
             "",
             "run/level-3/head-fresh/status",
@@ -380,6 +396,48 @@ fn zut_judge_step() {
             53,
             None,
             Fail("indexState has 0 layers, want 3".into()),
+            sync,
+        ),
+        (
+            "edited query marked stale is compared normally",
+            edited_missing,
+            at_once,
+            "vcs",
+            "",
+            single,
+            restart_stale,
+            edited_expected,
+            11,
+            Some(2),
+            Fail(String::new()),
+            sync,
+        ),
+        (
+            "after restart fresh query marked stale is compared normally",
+            "",
+            "run/missed-watch/after-restart-fresh/query",
+            "vcs",
+            "",
+            single,
+            restart_stale,
+            restart_expected,
+            11,
+            Some(2),
+            Fail(String::new()),
+            sync,
+        ),
+        (
+            "after restart graph marked stale is compared normally",
+            restart_missing,
+            "run/missed-watch/after-restart/graph",
+            "vcs",
+            "",
+            single,
+            restart_stale,
+            restart_expected,
+            11,
+            Some(2),
+            Fail(String::new()),
             sync,
         ),
         (
@@ -435,7 +493,9 @@ fn zut_judge_step() {
             fresh_answer,
         };
         let got = judge_step(key, ting, expected, &facts);
-        if got.rule != rule || got.owner != owner || got.answer != key || got.line != line || got.outcome != outcome {
+        if got.rule != rule || got.owner != owner || got.answer != key || got.line != line
+            || (got.outcome != outcome && !matches!((&outcome, &got.outcome), (Fail(expected), Fail(_)) if expected.is_empty()))
+        {
             failures.push(format!(
                 "{case}: expected ({rule:?}, {owner:?}, {key:?}, {line:?}, {outcome:?}), got ({:?}, {:?}, {:?}, {:?}, {:?})",
                 got.rule, got.owner, got.answer, got.line, got.outcome,

@@ -8,6 +8,7 @@ pub mod uncertainty;
 pub mod vcs;
 pub(crate) mod xiu;
 
+mod answer_value;
 mod assertion;
 mod exit_code;
 mod fail_judged;
@@ -17,6 +18,7 @@ mod rule_outcome;
 mod rule_verdict;
 mod stdout_json;
 
+pub(crate) use answer_value::answer_value;
 pub use assertion::Assertion;
 pub(crate) use exit_code::exit_code;
 pub use fail_judged::fail_judged;

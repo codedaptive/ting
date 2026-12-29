@@ -4,6 +4,8 @@ pub mod storage;
 mod ceiling_owner;
 #[path = "../../../../parity/done/lineage/compare_cell.rs"]
 mod compare_cell;
+#[path = "../../../../parity/done/lineage/compare_content.rs"]
+mod compare_content;
 #[path = "../../../../parity/done/lineage/compare_hits.rs"]
 mod compare_hits;
 #[path = "../../../../parity/done/lineage/compare_level.rs"]
@@ -76,6 +78,8 @@ mod rule_81_form;
 mod run_verdict;
 #[path = "../../../../parity/done/lineage/sparse_layout.rs"]
 mod sparse_layout;
+#[path = "../../../../parity/done/lineage/state_failure.rs"]
+mod state_failure;
 #[path = "../../../../parity/done/lineage/step_facts.rs"]
 mod step_facts;
 #[path = "../../../../parity/done/lineage/step_stage.rs"]
@@ -85,6 +89,7 @@ mod sync_owner;
 
 pub(crate) use ceiling_owner::CEILING_OWNER;
 pub use compare_cell::compare_cell;
+pub(crate) use compare_content::compare_content;
 pub(crate) use compare_hits::compare_hits;
 pub use compare_level::compare_level;
 pub(crate) use fresh_answer_rows::fresh_answer_rows;
@@ -119,6 +124,7 @@ pub use render_lineage_report::render_lineage_report;
 pub use rule_81_form::rule_81_form;
 pub(crate) use run_verdict::run_verdict;
 pub use sparse_layout::sparse_layout;
+pub(crate) use state_failure::state_failure;
 pub use step_facts::StepFacts;
 pub use step_stage::step_stage;
 pub(crate) use sync_owner::SYNC_OWNER;

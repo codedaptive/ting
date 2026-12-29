@@ -96,8 +96,8 @@ fn zut_judge_lineage_run() {
     assert!(unbranched.iter().any(|v| v.answer == "r/run" && v.outcome == Fail("missing branches".into())));
     run.facts = pairs(&[("levels", "2"), ("branches", "zone/z req/z/r2")]);
     let status = r#"{"initialized":true,"lineage":[
-{"branch":"zone/z","parent":null,"scopeDigest":"s","newest":{"id":1,"commit":"c1","state":"published"},"inProgress":null,"pinned":{"id":1,"commit":"c1","state":"published"}}
-],"indexState":[{"folder":"/w/L2","writes":1,"generation":1},{"folder":"zone/z","writes":1,"graph":"gz"}]}"#;
+{"branch":"zone/z","parent":null,"scopeDigest":"s","newest":{"id":"1111111111111111111111111111111111111111111111111111111111111111","commit":"c1","state":"published"},"inProgress":null,"pinned":{"id":"1111111111111111111111111111111111111111111111111111111111111111","commit":"c1","state":"published"}}
+],"indexState":[{"folder":"/w/L2","writes":1,"generation":1},{"folder":"zone/z","writes":1,"graph":"1111111111111111111111111111111111111111111111111111111111111111"}]}"#;
     for (stdout, outcome) in [
         (status.to_owned(), Pass),
         (

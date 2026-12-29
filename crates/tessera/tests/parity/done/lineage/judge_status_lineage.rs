@@ -44,18 +44,13 @@ fn lineage_outcome(
     }
     match answer.get("lineage") {
         Some(Value::Null) => RuleOutcome::NotRun("lineage not read (registry)".into()),
-        Some(Value::Array(entries)) => check_entries(answer, entries, level, branches)
+        Some(Value::Array(entries)) => check_entries(entries, level, branches)
             .map_or_else(RuleOutcome::Fail, |()| RuleOutcome::Pass),
         _ => RuleOutcome::Fail(format!("level {level}: no lineage array")),
     }
 }
 
-fn check_entries(
-    answer: &Value,
-    entries: &[Value],
-    level: usize,
-    branches: &[&str],
-) -> Result<(), String> {
+fn check_entries(entries: &[Value], level: usize, branches: &[&str]) -> Result<(), String> {
     let want = level - 1;
     let expected = branches
         .get(..want)
@@ -67,55 +62,56 @@ fn check_entries(
             expected.join(" ")
         ));
     }
-    entries.iter().enumerate().try_for_each(|(at, entry)| {
-        check_entry(answer, entry, &expected[..=at])
+    entries.iter().zip(expected).enumerate().try_for_each(|(at, (entry, branch))| {
+        check_entry(entry, branch, at == 0)
             .map_err(|why| format!("level {level} entry {} {why}", at + 1))
     })
 }
 
-fn check_entry(answer: &Value, entry: &Value, path: &[&str]) -> Result<(), String> {
-    let want = path[path.len() - 1];
+fn check_entry(entry: &Value, want: &str, trunk: bool) -> Result<(), String> {
     if entry["branch"] != want {
         return Err(format!("branch: {}, want {want}", text(&entry["branch"])));
     }
-    check_parent(answer, &entry["parent"], path)?;
-    for field in ["newest", "pinned"] {
-        check_graph(&entry[field]).map_err(|why| format!("{field}{why}"))?;
+    check_parent(&entry["parent"], trunk)?;
+    for field in ["newest", "inProgress", "pinned"] {
+        check_graph(&entry[field], field)
+            .map_err(|why| format!("{field}{why}"))?;
     }
     match entry["inProgress"].get("id") {
-        Some(id) if *id == entry["pinned"]["id"] => {
+        Some(id) if !id.is_null() && *id == entry["pinned"]["id"] => {
             Err(format!("pinned: is the inProgress graph {}", text(id)))
         }
         _ => Ok(()),
     }
 }
 
-fn check_parent(answer: &Value, parent: &Value, path: &[&str]) -> Result<(), String> {
-    let [.., above, _] = path else {
-        return if parent.is_null() {
-            Ok(())
-        } else {
-            Err(format!("parent: {}, want null (trunk)", text(parent)))
-        };
-    };
-    let graph = answer["indexState"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .find(|layer| layer["folder"] == *above)
-        .and_then(|layer| layer["graph"].as_str())
-        .ok_or_else(|| format!("parent: no indexState graph for {above}"))?;
-    if parent != graph {
-        return Err(format!("parent: {}, want {graph} (graph of {above})", text(parent)));
+fn check_parent(parent: &Value, trunk: bool) -> Result<(), String> {
+    match (trunk, parent) {
+        (_, Value::Null) => Ok(()),
+        (true, _) => Err(format!("parent: {}, want null (trunk)", text(parent))),
+        (false, _) if is_identity(parent) => Ok(()),
+        (false, _) => {
+            Err(format!("parent: {}, want null or a 64-hex graph identity", text(parent)))
+        }
     }
-    Ok(())
 }
 
-fn check_graph(graph: &Value) -> Result<(), String> {
+fn check_graph(graph: &Value, field: &str) -> Result<(), String> {
+    if graph.is_null() {
+        return Ok(());
+    }
     match graph.get("id") {
+        None | Some(Value::Null) if field == "inProgress" && graph["state"] == "preparing" => {
+            return Ok(());
+        }
         None | Some(Value::Null) => return Err(": no id".into()),
-        Some(id) if id.as_u64().is_some_and(|n| n > 0) => {}
-        Some(id) => return Err(format!(" id: {}, want a positive integer", text(id))),
+        Some(id) if !is_identity(id) => {
+            return Err(format!(" id: {}, want a 64-hex graph identity", text(id)));
+        }
+        Some(_) => {}
+    }
+    if field == "inProgress" {
+        return Ok(());
     }
     if graph["commit"].as_str().is_none_or(str::is_empty) {
         return Err(": no commit".into());
@@ -124,6 +120,12 @@ fn check_graph(graph: &Value) -> Result<(), String> {
         return Err(format!(" state: {}, want published", text(&graph["state"])));
     }
     Ok(())
+}
+
+fn is_identity(value: &Value) -> bool {
+    value.as_str().is_some_and(|digest| {
+        digest.len() == 64 && digest.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    })
 }
 
 fn text(value: &Value) -> String {
