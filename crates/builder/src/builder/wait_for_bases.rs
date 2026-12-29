@@ -42,9 +42,15 @@ pub(super) fn wait_for_bases<'a>(
         return (state, false);
     }
     for (key, need) in keys.iter().zip(needs) {
-        let (wait, released) = wait_on_graph(&mut state, key, need);
+        let (wait, released, ended) = wait_on_graph(&mut state, key, need, shared.options.clock.now_ms());
         if released {
             shared.notify();
+        }
+        if let Some(ended) = ended {
+            drop(state);
+            shared.job_line(&ended);
+            wait.err().iter().for_each(|error| shared.log(error));
+            return (shared.lock(), false);
         }
         match wait {
             Ok(Wait::Ready) => {}
