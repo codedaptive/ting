@@ -540,7 +540,17 @@ asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). `fresh_sync`
 server's own folder for an MCP call (`new`), or over the call's `folder_key` for a CLI call (`new_in`). `FreshSync::sync_now(root)` returns the changed-file count or a
 `FreshSyncError` (`LockContended`, `Failed`, `NoBuilder`). A count of 0 is not proof the root is fresh: it also
 comes back, with nothing synced here, when another writer process holds the root (that process syncs it).
-`sync_paths(root, paths)` returns the builder's `PathsSync` or the same errors.
+`sync_paths(root, paths)` returns the builder's `PathsSync` or the same errors. `sync_paths_racing(root, paths, within)`
+races that sync against the call's remaining budget and returns a `PathsSyncRace`: `Done` with the answer when it comes in
+time, or `StillRunning` with a receiver of the answer. When the budget expires, the builder continues the operation.
+No caller uses `sync_paths_racing` yet: the `changed` tool calls `sync_paths`, which waits without a bound, so rule 38's
+bound (accept at expiry, list in `staleFiles`) is not yet wired to `changed`. The default waits for `sync_paths`. A
+named-path `NotHeld` records no queue place.
+
+The server writes `call-wait call=<id> folder=<path> cause=head-sync job=- waited_ms=<n>` to `server.log` once per queued
+HEAD-sync race or unanswered HEAD check, whatever the outcome. The id is the call's JSON-RPC id as compact JSON, the folder
+is the synced root, and `-` means the server has no job id. A current root, an absent check or a check that answered
+with an error writes no wait record.
 `cli_index_root` is `None` from `SessionCall::new` and is set with `with_cli_index_root`. It is the index root the
 server picks for a `ccting` command's tool call (server spec rule 39: the nearest initialized index at or above its
 start; `blast` and `orphans` also apply their nested-repo check). It is `Some` only on the CLI's control connection,

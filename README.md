@@ -128,7 +128,8 @@ removal commands are under [Remove it](#remove-it).
   over HTTP on `127.0.0.1` at the port in `<state>/http-port`. It refuses a request whose `Host` or
   `Origin` names another host. Ting's HTTP client connects only to loopback. Ting has no telemetry, and the git
   commands it runs read the local repository. The installers download from GitHub.
-- **Local records it keeps,** in the state folder by default: the server's `server.pid`, `server.log` and `http-port`; the
+- **Local records it keeps,** in the state folder by default: the server's `server.pid`, `server.log` (which includes a `call-wait` line for each call
+  that waits for a queued HEAD sync or whose HEAD check misses its time bound) and `http-port`; the
   index builder's `builder.pid`, `builder.log` and build queue (`ccting-builder-queue.db`); the projects the server
   knows (`projects/`); a record of each daily maintenance window (`maintenance.jsonl`); token estimates (`savings.jsonl`), tool faults (`faults.jsonl`) and install's record of what
   it placed (`install.json`), which `ccting uninstall` reads. The details are in [`SECURITY.md`](SECURITY.md).
