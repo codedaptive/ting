@@ -3,7 +3,7 @@ use serde_json::Value;
 use super::super::freshness::split_raw;
 use super::super::{exit_code, stdout_json, RuleOutcome, RuleVerdict};
 
-use super::{compare_level, LineageRun};
+use super::{compare_level, index_state_unread, LineageRun};
 
 const LINEAGE_OWNER: &str = "server crates/cli-index/src/status_command/lineage_json.rs:4";
 
@@ -22,32 +22,31 @@ pub fn judge_status_lineage(run: &LineageRun) -> Vec<RuleVerdict> {
                 rule: 10,
                 answer: format!("{prefix}lineage/{middle}"),
                 line: None,
-                outcome: lineage_outcome(&answer, exit_code(ting), level, &branches),
+                outcome: lineage_outcome(&answer, ting, level, &branches),
                 owner: LINEAGE_OWNER.into(),
             })
         })
         .collect()
 }
 
-fn lineage_outcome(
-    answer: &Value,
-    exit: Option<&str>,
-    level: usize,
-    branches: &[&str],
-) -> RuleOutcome {
+fn lineage_outcome(answer: &Value, raw: &str, level: usize, branches: &[&str]) -> RuleOutcome {
+    let exit = exit_code(raw);
     if exit != Some("0") {
         return RuleOutcome::NotRun(format!("status exit {}", exit.unwrap_or("none")));
     }
-    let unread = answer["notReadInTime"].as_array();
-    if unread.is_some_and(|parts| parts.iter().any(|part| part == "lineage")) {
+    if index_state_unread(raw, "lineage") {
         return RuleOutcome::NotRun("lineage not read in time".into());
     }
     match answer.get("lineage") {
         Some(Value::Null) => RuleOutcome::NotRun("lineage not read (registry)".into()),
         Some(Value::Array(entries)) => {
-            let layers = answer["indexState"].as_array().map_or(&[][..], Vec::as_slice);
-            check_entries(entries, layers, level, branches)
-                .map_or_else(RuleOutcome::Fail, |()| RuleOutcome::Pass)
+            let late = index_state_unread(raw, "indexState");
+            let layers = answer["indexState"].as_array().filter(|_| !late);
+            match check_entries(entries, layers.map_or(&[][..], Vec::as_slice), level, branches) {
+                Err(why) => RuleOutcome::Fail(why),
+                Ok(()) if late => RuleOutcome::NotRun("indexState not read in time".into()),
+                Ok(()) => RuleOutcome::Pass,
+            }
         }
         _ => RuleOutcome::Fail(format!("level {level}: no lineage array")),
     }
