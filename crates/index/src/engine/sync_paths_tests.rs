@@ -12,6 +12,30 @@ fn files() -> [(&'static str, &'static str); 2] {
 }
 
 #[test]
+fn rit_unread_judgments_are_reported_without_indexing_or_removing_paths() {
+    let (root, store) = built("sync-paths-unread", &files());
+    let changes = ChangeSet {
+        added: vec!["new.rs".into()],
+        changed: vec!["a.rs".into(), "new.rs".into()],
+        removed: vec!["b.rs".into()],
+        ..ChangeSet::default()
+    };
+    let (result, _) = super::sync_paths_judged_counted::sync_paths_judged_counted(
+        &root, &store, &changes, &IndexOptions::default(), &|_, _| None,
+        &mut RecordingSearchSink::default(), &mut |_| {}, None,
+    ).unwrap();
+    assert_eq!(result.not_read, ["a.rs", "b.rs", "new.rs"]);
+    assert_eq!(result.files_checked, 0);
+    assert!(result.added.is_empty());
+    assert!(result.modified.is_empty());
+    assert!(result.removed.is_empty());
+    assert_eq!(result.unchanged, 0);
+    assert!(store.file_by_path("a.rs").unwrap().is_some());
+    assert!(store.file_by_path("b.rs").unwrap().is_some());
+    assert!(store.file_by_path("new.rs").unwrap().is_none());
+}
+
+#[test]
 fn rit_never_parsed_sync_paths_retries_a_matching_parser_error() {
     let (root, store) = built("sync-paths-never-parsed", &[("a.rs", "pub fn a() {}\n")]);
     let before = mark_extraction_error(&store, "parser_error");
