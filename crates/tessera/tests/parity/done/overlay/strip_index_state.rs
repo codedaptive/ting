@@ -4,7 +4,7 @@ use super::unread_in_time;
 
 const STATUS_KEYS: [&str; 5] = ["indexPath", "lastIndexed", "dbSizeBytes", "walSizeBytes", "layerBuild"];
 
-pub fn strip_index_state(answer: &str, other: &str, is_status: bool) -> String {
+pub fn strip_index_state(answer: &str, other: &str, is_status: bool, layered: bool) -> String {
     let (stdout, trailer) = split_answer(answer);
     let stdout = match serde_json::from_str::<Value>(&stdout.concat()) {
         Ok(Value::Object(mut object)) => {
@@ -14,6 +14,7 @@ pub fn strip_index_state(answer: &str, other: &str, is_status: bool) -> String {
             object.retain(|key, _| {
                 key != "indexState"
                     && !(is_status && STATUS_KEYS.contains(&key.as_str()))
+                    && !(is_status && layered && key == "lineage")
                     && !(marked && (key == "notReadInTime" || unread.contains(key)))
             });
             if marked {

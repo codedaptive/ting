@@ -1,6 +1,7 @@
 #!/bin/sh
 set -u
 [ "$#" = 4 ] || exit 2
+[ -n "$4" ] || { echo "run-shape: the answers argument is empty" >&2; exit 2; }
 start=$(date +%s)
 PARITY_DIR=$(cd "$(dirname "$0")/../.." && pwd)
 SIDE=tessera

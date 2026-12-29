@@ -75,8 +75,8 @@ fn answer_failure(
         ("worktree exit is not 0", OPENER)
     } else if !exits_0(fresh) {
         ("fresh exit is not 0", PLAIN_OPEN)
-    } else if normalise_answer(&strip_index_state(worktree, fresh, false), worktree_root)
-        != normalise_answer(&strip_index_state(fresh, worktree, false), fresh_root)
+    } else if normalise_answer(&strip_index_state(worktree, fresh, false, false), worktree_root)
+        != normalise_answer(&strip_index_state(fresh, worktree, false, false), fresh_root)
     {
         ("answers differ", MERGED_VIEW)
     } else {

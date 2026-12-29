@@ -223,11 +223,17 @@ index_state="[{\"folder\":\"$PWD\",\"generation\":1}"
 if [ "$own_branch" = lineage-fresh ]; then
   index_state="[{\"folder\":\"$PWD\",\"revision\":\"$(git rev-parse HEAD)\",\"generation\":1}"
 fi
+lineage=
 while [ -n "$branch" ]; do
   branch=$(git config --get "branch.$branch.ccvcslibParent" || :)
   [ -n "$branch" ] || break
   count=$((count + 1))
   index_state="$index_state,{\"folder\":\"$branch\",\"graph\":\"g-$branch\"}"
+  above=$(git config --get "branch.$branch.ccvcslibParent" || :)
+  if [ -n "$above" ]; then above="\"g-$above\""; else above=null; fi
+  graph="{\"id\":$count,\"commit\":\"$(git rev-parse "$branch")\",\"state\":\"published\"}"
+  entry="{\"branch\":\"$branch\",\"parent\":$above,\"scopeDigest\":\"s\",\"newest\":$graph,\"inProgress\":null,\"pinned\":$graph}"
+  lineage="$entry${lineage:+,$lineage}"
   tip_file="$CCTING_STATE_DIR/tips/$branch"
   [ ! -s "$tip_file" ] || continue
   mkdir -p "$(dirname "$tip_file")"
@@ -266,6 +272,7 @@ if [ -n "$own_branch" ] && [ "$count" -le 8 ]; then
   [ -e "$CCTING_STATE_DIR/tips/$own_branch" ] || : >"$CCTING_STATE_DIR/tips/$own_branch"
 fi
 index_state="$index_state]"
+[ -z "$lineage" ] || lineage=",\"lineage\":[$lineage]"
 state_json="{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":$index_state}"
 building="{\"indexBuild\":\"building\",\"root\":\"$PWD\",\"message\":\"building\"}"
 if [ -n "${FAKE_NOT_READY:-}" ]; then
@@ -337,7 +344,7 @@ case "$1" in
     if [ "$count" -gt 8 ]; then
       echo '{"message":"ceiling 8"}'
     else
-      echo "{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":$index_state,\"indexPath\":\"$PWD/.ccting\",\"lastIndexed\":\"$PWD\",\"dbSizeBytes\":${#PWD},\"walSizeBytes\":${#PWD}$mismatch}"
+      echo "{\"initialized\":true,\"projectPath\":\"$PWD\",\"indexState\":$index_state,\"indexPath\":\"$PWD/.ccting\",\"lastIndexed\":\"$PWD\",\"dbSizeBytes\":${#PWD},\"walSizeBytes\":${#PWD}$lineage$mismatch}"
     fi ;;
   query)
     if [ -n "${FAKE_QUERY_FAIL:-}" ]; then

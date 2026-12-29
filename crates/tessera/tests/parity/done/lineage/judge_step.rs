@@ -83,9 +83,10 @@ fn compare_content(
         Vec::new()
     };
     parts.extend(paths.iter().map(|path| path.join(".")));
+    let layered = facts.levels > 1;
     let (outcome, line, owner) = compare_lines(
-        &normalise_answer(&content(ting, expected, is_status, &paths), facts.ting_root),
-        &normalise_answer(&content(expected, ting, is_status, &[]), facts.expected_root),
+        &normalise_answer(&content(ting, expected, is_status, layered, &paths), facts.ting_root),
+        &normalise_answer(&content(expected, ting, is_status, layered, &[]), facts.expected_root),
     );
     (outcome, line, owner, parts)
 }
@@ -139,8 +140,8 @@ fn compare_lines(ting: &str, expected: &str) -> (RuleOutcome, Option<usize>, &'s
     }
 }
 
-fn content(raw: &str, other: &str, is_status: bool, paths: &[Vec<String>]) -> String {
-    let stripped = strip_index_state(raw, other, is_status);
+fn content(raw: &str, other: &str, is_status: bool, layered: bool, paths: &[Vec<String>]) -> String {
+    let stripped = strip_index_state(raw, other, is_status, layered);
     let Some(code) = exit_code(&stripped) else {
         return stripped;
     };

@@ -40,6 +40,8 @@ mod judge_ninth;
 mod judge_parent_link;
 #[path = "../../../../parity/done/lineage/judge_parent_moves.rs"]
 mod judge_parent_moves;
+#[path = "../../../../parity/done/lineage/judge_status_lineage.rs"]
+mod judge_status_lineage;
 #[path = "../../../../parity/done/lineage/judge_step.rs"]
 mod judge_step;
 #[path = "../../../../parity/done/lineage/level_queries.rs"]
@@ -99,6 +101,7 @@ pub use judge_lineage_run::judge_lineage_run;
 pub use judge_ninth::judge_ninth;
 pub use judge_parent_link::judge_parent_link;
 pub use judge_parent_moves::judge_parent_moves;
+pub use judge_status_lineage::judge_status_lineage;
 pub use judge_step::judge_step;
 pub use level_queries::LEVEL_QUERIES;
 pub use level_tool_table::level_tool_table;

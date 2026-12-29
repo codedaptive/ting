@@ -2,7 +2,8 @@ use super::super::{RuleOutcome, RuleVerdict};
 
 use super::{
     compare_level, judge_broke, judge_depth, judge_first_call, judge_fresh_worktree, judge_guidance, judge_ninth,
-    judge_parent_link, judge_parent_moves, judge_step, step_stage, LineageRun, StepFacts, LEVEL_QUERIES, SYNC_OWNER,
+    judge_parent_link, judge_parent_moves, judge_status_lineage, judge_step, step_stage, LineageRun, StepFacts,
+    LEVEL_QUERIES, SYNC_OWNER,
 };
 
 const LEVEL_OWNER: &str = "parity crates/tessera/tests/parity/scenarios/lineage/level_compare.sh";
@@ -35,6 +36,7 @@ pub fn judge_lineage_run(run: &LineageRun) -> Vec<RuleVerdict> {
     verdicts.extend(judge_head_status(run));
     verdicts.extend(judge_depth(run));
     verdicts.extend(judge_parent_link(run));
+    verdicts.extend(judge_status_lineage(run));
     verdicts.extend(judge_ninth(run));
     verdicts.extend(judge_first_call(run));
     verdicts.extend(judge_parent_moves(run));

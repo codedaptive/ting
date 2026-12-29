@@ -16,6 +16,7 @@ mod judge_lineage_runs_tests;
 mod judge_ninth_tests;
 mod judge_parent_link_tests;
 mod judge_parent_moves_tests;
+mod judge_status_lineage_tests;
 mod judge_step_tests;
 mod level_tool_table_tests;
 mod lineage_report_layouts_tests;

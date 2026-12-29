@@ -247,6 +247,74 @@ fn ccting_ancestor_checks_follow_symlinks_physically() {
 }
 
 #[cfg(unix)]
+#[test]
+fn a_run_shape_argument_that_cannot_resolve_is_a_usage_error_naming_it() {
+    let mut failed = Vec::new();
+    for name in ["empty answers argument", "file on the run path", "deleted current folder"] {
+        if name == "deleted current folder" && unsafe { libc::geteuid() } == 0 {
+            eprintln!("skipped deleted current folder as root");
+            continue;
+        }
+        if std::panic::catch_unwind(|| {
+            let root = TestDir::new("harness-unresolvable-argument");
+            let commit = build_sandbox(&root.path, &[]);
+            copy_lineage(&root.path);
+            copy_dir(
+                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/tool"),
+                &root.path.join("crates/tessera/tests/parity/tool"),
+            );
+            let test_root = fs::canonicalize(&root.path).unwrap();
+            let run = test_root.join("outer/run");
+            fs::create_dir_all(&run).unwrap();
+            let answers = test_root.join("answers");
+            let script = test_root.join("crates/tessera/tests/parity").join(RUN_SHAPE);
+            let mut env = base_env(&root.path, &commit);
+            env.retain(|(key, _)| key != "TESSERA_BIN");
+            let run_arg = if name == "file on the run path" {
+                let file = test_root.join("afile");
+                fs::write(&file, "").unwrap();
+                file.join("run").display().to_string()
+            } else if name == "deleted current folder" {
+                "run".to_string()
+            } else {
+                run.display().to_string()
+            };
+            let answers_arg = if name == "empty answers argument" { String::new() } else { answers.display().to_string() };
+            let out = if name == "deleted current folder" {
+                let doomed = test_root.join("doomed");
+                fs::create_dir(&doomed).unwrap();
+                let wrapper = test_root.join("gone-cwd.sh");
+                fs::write(&wrapper, "cd \"$1\" && rmdir \"$1\" && shift && exec sh \"$@\"").unwrap();
+                let out = run_sh_bounded(
+                    &wrapper,
+                    &[&doomed.display().to_string(), &script.display().to_string(), "ting", "plain-4", &run_arg, &answers_arg],
+                    &env,
+                    &test_root,
+                );
+                assert!(!doomed.exists(), "{name}");
+                out
+            } else {
+                run_sh_bounded(&script, &["ting", "plain-4", &run_arg, &answers_arg], &env, &test_root)
+            };
+            let token = match name {
+                "empty answers argument" => "answers argument",
+                "deleted current folder" => "cannot resolve folder: run",
+                _ => &run_arg,
+            };
+            assert_eq!(out.code, 2, "{name}: {}{}", out.stdout, out.stderr);
+            assert!(out.stderr.contains(token), "{name}: {}", out.stderr);
+            assert!(!answers.exists(), "{name}");
+            if name == "empty answers argument" {
+                assert!(!test_root.join("ting-plain-4").exists(), "{name}");
+            }
+        }).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[cfg(unix)]
 struct LockedFolder(std::path::PathBuf);
 
 #[cfg(unix)]
