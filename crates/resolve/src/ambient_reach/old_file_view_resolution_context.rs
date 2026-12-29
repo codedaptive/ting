@@ -1,6 +1,6 @@
 use super::old_file_view::OldFileView;
 use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use ::shared::{FileSourceError, Language, Node, NodeKind};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -86,6 +86,10 @@ impl ResolutionContext for OldFileView<'_> {
 
     fn file_exists(&self, path: &str) -> bool {
         if path == self.path { self.has_old_state() } else { self.inner.file_exists(path) }
+    }
+
+    fn try_file_exists(&self, path: &str) -> Result<bool, FileSourceError> {
+        if path == self.path { Ok(self.has_old_state()) } else { self.inner.try_file_exists(path) }
     }
 
     fn has_cobol_module(&self) -> bool {

@@ -2,7 +2,36 @@
 //! Public module-path and workspace-unit reads over small in-memory projects.
 
 use ::resolve::{module_path, workspace_unit};
-use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::{ColdContext, MemoryContext};
+use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
+use ::shared::{DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+struct RefusingSource {
+    inner: MemoryFileSource,
+    refused: Option<PathBuf>,
+}
+
+impl FileSource for RefusingSource {
+    fn read_files(&self, requests: &[FileRequest], limit: u64) -> Vec<Result<FileRead, FileSourceError>> {
+        self.inner.read_files(requests, limit)
+    }
+    fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> { self.inner.list_directory(path) }
+    fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> { self.inner.unnamed_paths(path) }
+    fn is_dir(&self, path: &Path) -> bool { self.inner.is_dir(path) }
+    fn dir_state(&self, path: &Path) -> DirState { self.inner.dir_state(path) }
+    fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> { self.inner.canonicalize(path) }
+    fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
+        if self.refused.as_deref() == Some(path) {
+            Err(FileSourceError::Io("permission denied".into()))
+        } else {
+            self.inner.metadata(path)
+        }
+    }
+    fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> { self.inner.symlink_metadata(path) }
+    fn read_link(&self, path: &Path) -> Result<PathBuf, FileSourceError> { self.inner.read_link(path) }
+}
 
 type ModuleAnswer<'a> = Option<(&'a str, Option<&'a str>, Option<&'a str>)>;
 
@@ -16,7 +45,7 @@ fn project(files: &[(&str, &str)]) -> MemoryContext {
 
 fn check_paths(ctx: &MemoryContext, rows: &[(&str, &str, ModuleAnswer<'_>)]) {
     for &(file, language, expected) in rows {
-        let result = module_path(ctx, file, language);
+        let result = module_path(ctx, file, language).unwrap();
         assert_eq!(
             result.as_ref().map(|m| (
                 m.module_path.as_str(),
@@ -112,6 +141,40 @@ fn rust_new_files_choose_the_parent_that_would_declare_them() {
         ("src/fresh.rs", "rust", Some(("crate::fresh", Some("my_app"), Some("src/lib.rs")))),
         ("src/store/page.rs", "rust", Some(("crate::store::page", Some("my_app"), Some("src/store/mod.rs")))),
     ]);
+}
+
+#[test]
+fn module_path_preserves_source_refusal_for_target_and_owner() {
+    let root = Path::new("/p");
+    let fixture = FileSourceFixture {
+        files: vec![
+            ("Cargo.toml".into(), b"[package]\nname = \"my-app\"\n".to_vec()),
+            ("src/lib.rs".into(), b"pub mod net;\n".to_vec()),
+        ],
+        dirs: vec![],
+        links: vec![],
+        others: vec![],
+        unnamed: vec![],
+        unnamed_links: vec![],
+    };
+    for refused in [Some("src/net/http.rs"), Some("src/net.rs"), None] {
+        let source = RefusingSource {
+            inner: MemoryFileSource::from_fixture(root, &fixture, None, false),
+            refused: refused.map(|path| root.join(path)),
+        };
+        let ctx = ColdContext::with_source(root, &[], &[], &[], &[], Arc::new(source));
+        match (refused, module_path(&ctx, "src/net/http.rs", "rust")) {
+            (Some(path), Err(error)) => {
+                assert_eq!(error.path, path);
+                assert_eq!(error.source, FileSourceError::Io("permission denied".into()));
+            }
+            (None, Ok(Some(module))) => assert_eq!(
+                (module.module_path.as_str(), module.crate_name.as_deref(), module.parent.as_deref()),
+                ("crate::net::http", Some("my_app"), Some("src/net.rs")),
+            ),
+            (path, _) => panic!("unexpected module path result for {path:?}"),
+        }
+    }
 }
 
 #[test]

@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use super::split_lines::split_lines;
 use super::stem_index::stem_index;
-use ::shared::{FileSource, Language, Node, NodeKind};
+use ::shared::{FileSource, FileSourceError, Language, Node, NodeKind};
 
 pub trait ResolutionContext {
     /// Every node in a file.
@@ -86,10 +86,10 @@ pub trait ResolutionContext {
     fn read_lines(&self, path: &str) -> Option<Arc<[String]>> {
         self.read_file(path).as_deref().map(split_lines)
     }
-    /// Whether a file exists. `StoreContext` also counts a directory, as the fork's `existsSync` does
-    /// (index.ts:1037-1041); `MemoryContext` counts files only. On disk, `StoreContext` answers false for a path that
-    /// leaves the project root lexically and does not resolve symlinks, so an in-root link to an outside file counts.
     fn file_exists(&self, path: &str) -> bool;
+    fn try_file_exists(&self, path: &str) -> Result<bool, FileSourceError> {
+        Ok(self.file_exists(path))
+    }
     fn is_directory(&self, path: &str) -> bool;
     fn dir_state(&self, path: &str) -> ::shared::DirState {
         if self.is_directory(path) {
