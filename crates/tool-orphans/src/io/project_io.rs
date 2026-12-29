@@ -1,9 +1,9 @@
 use crate::orphans::SearchHits;
-use shared::FileSource;
-use std::path::Path;
+use tool_support::folder::SparseTop;
+use tool_support::project::IndexedProject;
 
 pub struct ProjectIo<'a> {
-    pub root: &'a Path,
-    pub files: &'a dyn FileSource,
+    pub project: &'a IndexedProject,
+    pub top: &'a SparseTop,
     pub search: &'a dyn Fn(&str, usize) -> Result<SearchHits, String>,
 }

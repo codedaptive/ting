@@ -1,7 +1,3 @@
-//! `Tool` methods: shared admission, then `search`'s answer on the project it opened.
-//! No sibling test: it needs a real indexed project. The search rows of
-//! crates/tessera/tests/tools/tool_tokens_saved_*.rs (session calls) prove it.
-
 use super::{handle_search_noting::handle_search_noting, search_tool::SearchTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
@@ -25,9 +21,11 @@ impl Tool for SearchTool {
         call: &ToolCall,
         session: &SessionCall<'_>,
     ) -> Result<ToolResult, String> {
-        self.project
-            .call_with_saved_answer(call, session, false, |project, args, _mismatch, files| {
-                handle_search_noting(project, args, files)
-            })
+        self.project.call_with_saved_answer(
+            call,
+            session,
+            false,
+            |project, args, _mismatch, files, _| handle_search_noting(project, args, files),
+        )
     }
 }

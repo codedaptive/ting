@@ -1,8 +1,8 @@
 //! Real indexed files shared by the Xiu Part B tests.
 
-use serde_json::{Map, Value};
 use ::server_core::protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
+use serde_json::{Map, Value};
 
 use crate::indexed_repo::IndexedRepo;
 
@@ -22,7 +22,11 @@ pub fn repo() -> IndexedRepo {
     IndexedRepo::new("xiu-b", FILES)
 }
 
-pub type Answer = fn(&IndexedProject, &Map<String, Value>, Option<&dyn ::server_core::protocol::FreshSync>) -> ToolResult;
+pub type Answer = fn(
+    &IndexedProject,
+    &Map<String, Value>,
+    Option<::tool_support::checkpoint::BudgetedSync<'_>>,
+) -> ToolResult;
 
 pub fn answer(repo: &IndexedRepo, handler: Answer, args: Value) -> Value {
     let project = repo.project();
@@ -39,7 +43,9 @@ pub fn assert_files(answer: &Value, paths: &[&str]) {
         assert_eq!(file["stale"], false);
         let hash = file["hash"].as_str().unwrap();
         assert_eq!(hash.len(), 64);
-        assert!(hash.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+        assert!(hash
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
     }
     assert!(answer["completeness"].is_object());
     assert!(answer["indexState"].is_array());

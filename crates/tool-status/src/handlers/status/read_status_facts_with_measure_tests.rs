@@ -311,6 +311,10 @@ fn rit_tools_status_changes_an_undecodable_file_hash_leaves_the_count_unknown_an
     );
 }
 
+const G41: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const G42: &str = "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae";
+const G43: &str = "fcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9";
+
 #[test]
 fn rit_tools_status_facts_preserve_the_lineage_given() {
     let project = TestProject::new("status-facts-lineage", &[], false);
@@ -321,17 +325,17 @@ fn rit_tools_status_facts_preserve_the_lineage_given() {
             parent: Some("main".into()),
             scope_digest: "scope-digest".into(),
             newest: Some(StatusLineageGraph {
-                id: 42,
+                id: G42.into(),
                 commit: "a1b2c3d4".into(),
                 state: "published".into(),
             }),
             in_progress: Some(StatusLineageGraph {
-                id: 43,
+                id: G43.into(),
                 commit: "c1d2e3f4".into(),
                 state: "preparing".into(),
             }),
             pinned: Some(StatusLineageGraph {
-                id: 41,
+                id: G41.into(),
                 commit: "b1c2d3e4".into(),
                 state: "retiring".into(),
             }),

@@ -4,55 +4,50 @@ use ::shared::test_support::{FileSourceFixture, MemoryFileSource, TempDir};
 
 use super::sparse_head_test_support::SparseHead;
 use super::view_file_bytes::view_file_bytes_with;
+use super::{sparse_top_of, ViewFailed};
 
 #[test]
-fn sparse_folders_read_held_files_from_memory_and_only_layered_folders_read_left_out_files_from_head() {
+fn view_file_bytes_with_sparse_membership() {
     let dir = TempDir::new("view-file-bytes");
     let root = dir.join("sub");
     std::fs::create_dir_all(&root).unwrap();
     let mut fixture = FileSourceFixture::contract();
-    fixture.files.extend([
-        ("held/a.rs".into(), b"memory".to_vec()),
-        ("left/a.rs".into(), b"wrong memory".to_vec()),
-        ("left/gone.rs".into(), b"wrong memory".to_vec()),
-        ("faulty/a.rs".into(), b"wrong memory".to_vec()),
-    ]);
-    let files = MemoryFileSource::from_fixture(&root, &fixture, None, false);
-    let vcs = SparseHead {
-        root: dir.path.clone(),
-        blob: Some(("sub/left/a.rs", b"head")),
-        ..Default::default()
-    };
-    for (path, flat, expected) in [
-        ("held/a.rs", true, Some("memory")),
-        ("left/a.rs", true, None),
-        ("left/gone.rs", true, None),
-        ("faulty/a.rs", true, None),
-        ("../escape.rs", true, None),
-        ("left/a.rs", false, Some("head")),
-        ("held/a.rs", false, Some("memory")),
-    ] {
-        assert_eq!(
-            view_file_bytes_with(&vcs, &root, &files, flat, path).as_deref(),
-            expected.map(str::as_bytes),
-            "{path}: flat={flat}"
-        );
+    for path in ["held/a.rs", "left/a.rs", "left/gone.rs", "faulty/a.rs"] {
+        fixture.files.push((path.into(), b"memory".to_vec()));
     }
-}
-
-#[test]
-fn working_copy_root_errors_only_fall_back_for_non_repositories() {
-    let dir = TempDir::new("view-file-bytes-root-errors");
-    let mut fixture = FileSourceFixture::contract();
-    fixture.files.push(("held/a.rs".into(), b"memory".to_vec()));
-    let files = MemoryFileSource::from_fixture(&dir.path, &fixture, None, false);
-    for (error, expected) in [
-        (VcsError::NotAWorkingCopy, Some("memory")),
-        (VcsError::Unavailable, None),
-        (VcsError::Failed("denied".into()), None),
+    let files = MemoryFileSource::from_fixture(&root, &fixture, None, false);
+    for (name, path, flat, error, revision_error, blob, expected) in [
+        ("held flat", "held/a.rs", true, None, false, "sub/held/a.rs", Ok(Some(&b"memory"[..]))),
+        ("left flat", "left/a.rs", true, None, false, "sub/left/a.rs", Ok(None)),
+        ("left absent flat", "left/gone.rs", true, None, false, "sub/left/a.rs", Ok(None)),
+        ("faulty flat", "faulty/a.rs", true, None, false, "sub/faulty/a.rs", Err(ViewFailed)),
+        ("escape flat", "../escape.rs", true, None, false, "sub/left/a.rs", Ok(None)),
+        ("left layered", "left/a.rs", false, None, false, "sub/left/a.rs", Ok(Some(&b"head"[..]))),
+        ("held layered", "held/a.rs", false, None, false, "sub/held/a.rs", Ok(Some(&b"memory"[..]))),
+        ("faulty layered", "faulty/a.rs", false, None, false, "sub/faulty/a.rs", Ok(Some(&b"head"[..]))),
+        ("unknown top layered", "held/a.rs", false, Some(VcsError::Unavailable), false, "held/a.rs", Err(ViewFailed)),
+        ("faulty revision failure", "faulty/a.rs", false, None, true, "sub/faulty/a.rs", Err(ViewFailed)),
+        ("left absent layered", "left/gone.rs", false, None, false, "sub/left/a.rs", Ok(None)),
+        ("not a repository", "held/a.rs", true, Some(VcsError::NotAWorkingCopy), false, "held/a.rs", Ok(Some(&b"memory"[..]))),
+        ("unavailable flat", "held/a.rs", true, Some(VcsError::Unavailable), false, "held/a.rs", Err(ViewFailed)),
+        ("failed flat", "held/a.rs", true, Some(VcsError::Failed("denied".into())), false, "held/a.rs", Err(ViewFailed)),
     ] {
-        let case = format!("{error:?}");
-        let vcs = SparseHead { root: dir.path.clone(), error: Some(error), ..Default::default() };
-        assert_eq!(view_file_bytes_with(&vcs, &dir.path, &files, true, "held/a.rs").as_deref(), expected.map(str::as_bytes), "{case}");
+        let vcs = SparseHead { root: dir.path.clone(), error, revision_error, blob: Some((blob, b"head")), ..Default::default() };
+        let top = sparse_top_of(&vcs, &root);
+        let counts = (vcs.root_calls.load(std::sync::atomic::Ordering::Relaxed), vcs.sparse_calls.load(std::sync::atomic::Ordering::Relaxed));
+        assert_eq!(view_file_bytes_with(&vcs, &root, &files, flat, &top, path), expected.map(|bytes| bytes.map(<[u8]>::to_vec)), "{name}");
+        assert_eq!((vcs.root_calls.load(std::sync::atomic::Ordering::Relaxed), vcs.sparse_calls.load(std::sync::atomic::Ordering::Relaxed)), counts, "{name}");
+    }
+    for (name, checkout_off, sparse_error, expected) in [
+        ("disabled left path", true, None, Ok(Some(b"memory".to_vec()))),
+        ("unknown checkout does not read disk", false, Some(VcsError::Unavailable), Err(ViewFailed)),
+    ] {
+        let vcs = SparseHead { root: dir.path.clone(), checkout_off, sparse_error, ..Default::default() };
+        let top = sparse_top_of(&vcs, &root);
+        let counts = (vcs.root_calls.load(std::sync::atomic::Ordering::Relaxed), vcs.sparse_calls.load(std::sync::atomic::Ordering::Relaxed));
+        for path in ["left/a.rs", "left/gone.rs"] {
+            assert_eq!(view_file_bytes_with(&vcs, &root, &files, true, &top, path), expected, "{name}: {path}");
+        }
+        assert_eq!((vcs.root_calls.load(std::sync::atomic::Ordering::Relaxed), vcs.sparse_calls.load(std::sync::atomic::Ordering::Relaxed)), counts, "{name}");
     }
 }

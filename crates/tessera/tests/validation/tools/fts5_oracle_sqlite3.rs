@@ -1,41 +1,22 @@
-//! The SQLite the FTS5 oracle runs on: the system `sqlite3` shell, a process outside the workspace. The SQLite the
-//! crates link is built without FTS5, so the oracle cannot use it. Values cross the process boundary as hex, so text
-//! and scores come back bit-exact.
+use crate::bounded_output::{try_bounded_output, LIMIT};
+use std::process::Command;
 
-use std::io::Write;
-use std::process::{Command, Stdio};
-
-/// The oracle's sqlite3 shell. It must have FTS5 and the shell's `ieee754_to_blob`.
 pub const SQLITE3: &str = "/usr/bin/sqlite3";
 
-/// Run `script` on the database file `db` through `SQLITE3` (`-bail`, list mode, `|` between fields) and return its
-/// output lines, or the error text it printed on a non-zero exit.
 pub fn run_sqlite3(db: &str, script: &str) -> Result<Vec<String>, String> {
-    let mut child = Command::new(SQLITE3)
-        .args([
-            "-bail",
-            "-batch",
-            "-noheader",
-            "-list",
-            "-separator",
-            "|",
-            db,
-        ])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap_or_else(|e| {
-            panic!(
-                "cannot run {SQLITE3} ({e}): the FTS5 oracle needs an FTS5-capable sqlite3 there"
-            )
-        });
-    let mut stdin = child.stdin.take().expect("sqlite3 stdin");
-    // With -bail the shell exits at the first error and may close stdin before the script is all written; its stderr
-    // then says why, so a failed write is not the error to report.
-    let _ = stdin.write_all(script.as_bytes());
-    drop(stdin);
-    let out = child.wait_with_output().expect("wait for sqlite3");
+    let mut command = Command::new(SQLITE3);
+    command.args([
+        "-bail",
+        "-batch",
+        "-noheader",
+        "-list",
+        "-separator",
+        "|",
+        db,
+    ]);
+    let out = try_bounded_output(&mut command, Some(script.as_bytes()), LIMIT).unwrap_or_else(|e| {
+        panic!("cannot run {SQLITE3} ({e}): the FTS5 oracle needs an FTS5-capable sqlite3 there")
+    });
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
     }

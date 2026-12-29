@@ -7,7 +7,7 @@ fn single_token_and_empty_narrative_exits_still_propagate_pending_errors() {
     let fixture = TestProject::with_rows("narrative-error", &[], &[], &[], false);
     let project = fixture.open();
     project.graph().record_error(StoreError::ReadOnly);
-    assert!(build_flow_narrative(&project, &mut ExploreFlow::default(), None, false).is_err());
+    assert!(build_flow_narrative(&project, &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), fixture.root()), &mut ExploreFlow::default(), None, false).is_err());
     project.graph().record_error(StoreError::ReadOnly);
     assert!(resolve_named_flow(&project, "alpha", None).is_err());
 }
@@ -26,8 +26,8 @@ fn rit_the_narrative_forwards_the_trusted_capability_to_runtime_boundaries() {
         named: vec![node.clone()],
         ..Default::default()
     };
-    let unlisted = build_flow_narrative(&project, &mut flow(), None, false).unwrap();
-    let listed = build_flow_narrative(&project, &mut flow(), None, true).unwrap();
+    let unlisted = build_flow_narrative(&project, &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), fixture.root()), &mut flow(), None, false).unwrap();
+    let listed = build_flow_narrative(&project, &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), fixture.root()), &mut flow(), None, true).unwrap();
     assert!(unlisted.contains("**Dynamic boundaries"));
     assert!(!unlisted.contains("or node"));
     assert!(listed.contains("explore or node on a candidate;"));

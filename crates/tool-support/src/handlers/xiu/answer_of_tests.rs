@@ -28,7 +28,7 @@ fn answer_uses_memory_for_hash_and_source() {
 }
 
 #[test]
-fn answer_of_reads_left_out_source_as_fresh() {
+fn answer_of_leaves_a_flat_left_out_path_out() {
     let mut record = file_record("outside/b.rs", Language::Rust, 1);
     record.content_hash = hash_content("fn old() {}\n");
     let symbol = node("a", NodeKind::Function, "outside/b.rs", Language::Rust);
@@ -52,9 +52,6 @@ fn answer_of_reads_left_out_source_as_fresh() {
     source.files.push(("outside/b.rs".into(), b"fn a() {}\n".to_vec()));
     let files = MemoryFileSource::from_fixture(fixture.root(), &source, None, false);
     let project = fixture.open().with_file_source(Arc::new(files));
-    for (expected_source, expected_stale) in [(Some("fn a() {}\n"), false)] {
-        let answer = answer_of(&project, &sparse_top_of(&default_vcs(), project.root()), &symbol, true).unwrap();
-        assert_eq!(answer.source.as_deref(), expected_source);
-        assert_eq!(answer.stale, expected_stale);
-    }
+    let answer = answer_of(&project, &sparse_top_of(&default_vcs(), project.root()), &symbol, true);
+    assert!(answer.is_none());
 }

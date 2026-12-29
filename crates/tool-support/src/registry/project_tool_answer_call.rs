@@ -1,6 +1,10 @@
-use super::{admit_call_root, call_data_folder, not_indexed_text::not_indexed_text, project_tool::ProjectTool};
+use super::{
+    admit_call_root, call_data_folder, not_indexed_text::not_indexed_text,
+    project_tool::ProjectTool,
+};
 use crate::checkpoint::{
     append_checkpoint_footer, fresh_asked, fresh_checkpoint, measure_pending, read_checkpoint,
+    resolve_fresh_timeout_ms, BudgetedSync, FreshBudget,
 };
 use crate::folder::{is_partial_index, place_partial_index_sign};
 use crate::handlers::error_result;
@@ -32,8 +36,12 @@ impl ProjectTool {
             &IndexedProject,
             &Map<String, Value>,
             Option<&WorktreeIndexMismatch>,
+            Option<BudgetedSync<'_>>,
         ) -> ToolResult,
     ) -> Result<ToolResult, String> {
+        let budget = FreshBudget::start(resolve_fresh_timeout_ms(
+            std::env::var("CCTING_FRESH_TIMEOUT_MS").ok().as_deref(),
+        ));
         let root = match admit_call_root(
             call,
             has_builder,
@@ -48,17 +56,24 @@ impl ProjectTool {
         let Some(root) = root else {
             return Ok(ToolResult::text(not_indexed_text(&call.project_path)));
         };
-        let handle = match call.projects.open_in(&root, call_data_folder(cli_index_root, cli_folder).as_deref()) {
+        let handle = match call.projects.open_in(
+            &root,
+            call_data_folder(cli_index_root, cli_folder).as_deref(),
+        ) {
             Ok(handle) => handle,
             Err(message) => return Ok(error_result(&format!("{message}{OPEN_FAILURE_GUIDANCE}"))),
         };
         let mismatch = detect_worktree_index_mismatch(&default_vcs(), &call.project_path, &root);
-        // Even an empty trusted focus overwrites any client-provided internal key.
         let mut args = call.args.clone();
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
         let answered = with_indexed_project(handle.as_ref(), |project| {
-            let fresh = fresh_asked(&args).then(|| fresh_checkpoint(project, fresh_sync));
-            let reply = answer(project, &args, mismatch.as_ref());
+            let fresh = fresh_asked(&args).then(|| fresh_checkpoint(project, fresh_sync, budget));
+            let reply = answer(
+                project,
+                &args,
+                mismatch.as_ref(),
+                fresh_sync.map(|sync| BudgetedSync { sync, budget }),
+            );
             let partial = !reply.is_error && is_partial_index(project);
             append_checkpoint_footer(
                 place_partial_index_sign(reply, partial),

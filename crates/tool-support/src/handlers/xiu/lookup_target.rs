@@ -1,8 +1,10 @@
-use super::{answer_at, answer_path, behind, candidates_json, catch_up, id_file, not_found, symbol_lookup};
+use super::{
+    answer_at, answer_path, behind, candidates_json, catch_up, id_file, not_found, symbol_lookup,
+};
+use crate::checkpoint::BudgetedSync;
 use crate::folder::sparse_top_of;
 use crate::project::IndexedProject;
 use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::FreshSync;
 use ::shared::git::default_vcs;
 use ::shared::Node;
 use serde_json::Value;
@@ -12,18 +14,18 @@ use std::collections::HashMap;
 pub fn lookup_target(
     project: &IndexedProject,
     query: &str,
-    fresh_sync: Option<&dyn FreshSync>,
+    fresh_sync: Option<BudgetedSync<'_>>,
 ) -> Result<Node, Value> {
     let id_file = id_file(project, query);
     let id = id_file.as_ref().map(|(id, _)| id);
     let mut matches = symbol_lookup(project, query, id);
+    let top = LazyCell::new(|| sparse_top_of(&default_vcs(), project.root()));
     if let Some(fresh_sync) = fresh_sync {
-        if behind(project, &matches.nodes, id_file.as_ref()) {
+        if behind(project, &top, &matches.nodes, id_file.as_ref()) {
             catch_up(project, fresh_sync);
             matches = symbol_lookup(project, query, id);
         }
     }
-    let top = LazyCell::new(|| sparse_top_of(&default_vcs(), project.root()));
     let mut paths = HashMap::new();
     matches.nodes.retain(|node| {
         paths
@@ -39,7 +41,13 @@ pub fn lookup_target(
                 .nodes
                 .iter()
                 .filter_map(|node| {
-                    answer_at(project, &top, node, paths.get(&node.file_path)?.as_deref()?, false)
+                    answer_at(
+                        project,
+                        &top,
+                        node,
+                        paths.get(&node.file_path)?.as_ref()?,
+                        false,
+                    )
                 })
                 .collect();
             Err(candidates_json(&answers))

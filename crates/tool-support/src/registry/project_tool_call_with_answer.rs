@@ -1,15 +1,10 @@
-//! `ProjectTool::call_with_answer`: the shared project path for a caller with no fresh-sync handle.
 use super::project_tool::ProjectTool;
 use crate::project::IndexedProject;
 use ::repo_state::WorktreeIndexMismatch;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::server_core::protocol::{ToolCall, ToolResult};
 use serde_json::{Map, Value};
 
 impl ProjectTool {
-    /// `answer_call` with no sync handle: a `fresh: true` wait only measures, as the fork's without a
-    /// builder, and reports the index read-only when files are pending. `has_builder` still selects the
-    /// index root. Session adapters with a handle use `call_with_session_answer`.
     pub fn call_with_answer(
         &self,
         call: &ToolCall,
@@ -20,6 +15,8 @@ impl ProjectTool {
             Option<&WorktreeIndexMismatch>,
         ) -> ToolResult,
     ) -> Result<ToolResult, String> {
-        self.answer_call(call, has_builder, None, None, None, answer)
+        self.answer_call(call, has_builder, None, None, None, |p, a, m, _| {
+            answer(p, a, m)
+        })
     }
 }

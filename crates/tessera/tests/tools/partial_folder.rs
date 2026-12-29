@@ -22,14 +22,14 @@ use ::tool_support::folder::{
     is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_counts,
     PARTIAL_INDEX_SIGN,
 };
-use ::tool_support::completeness::{stale_files, NotIndexedCounts};
+use ::tool_support::completeness::{stale_files_with, NotIndexedCounts};
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::{open_indexed_project, open_indexed_project_over, IndexedProject};
 use ::tool_support::project::test_project::{file_record, TestProject};
 use ::tool_support::registry::project_tool::ProjectTool;
 use serde_json::json;
 
-fn git(root: &Path, args: &[&str]) {
+pub(crate) fn git(root: &Path, args: &[&str]) {
     let output = Command::new("git")
         .current_dir(root)
         .env("GIT_CONFIG_NOSYSTEM", "1")
@@ -374,7 +374,7 @@ fn zit_stale_files_skips_left_out_paths() {
     init_git(fixture.root());
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
     assert!(!fixture.root().join("outside/b.rs").exists());
-    assert_eq!(stale_files(fixture.root(), &files), vec!["inside/a.rs".to_string()]);
+    assert_eq!(stale_files_with(fixture.open().file_source(), fixture.root(), &files), vec!["inside/a.rs".to_string()]);
 }
 
 fn callers_unheld(partial: bool) {
@@ -480,7 +480,7 @@ fn detection(case: &str) {
         "git-sparse-all" => {
             init_git(&dir.path);
             git(&dir.path, &["sparse-checkout", "set", "inside", "outside"]);
-            false
+            true
         }
         "git-disabled" => {
             init_git(&dir.path);
@@ -569,7 +569,29 @@ fn partial_folder_answer_leaves_no_pending_error() {
 }
 
 fn outside_path(case: &str) {
-    let project = project(case != "full");
+    let no_patterns = matches!(case, "skip_worktree_no_patterns" | "deleted_no_patterns");
+    let project = project(case != "full" && !no_patterns);
+    if no_patterns {
+        git(project.root(), &["update-index", "--skip-worktree", "outside/b.rs"]);
+        assert!(!project.root().join(".git/info/sparse-checkout").exists());
+        assert!(is_partial_folder(project.root()));
+        let deleted = if case == "skip_worktree_no_patterns" {
+            "outside/b.rs"
+        } else {
+            "inside/a.rs"
+        };
+        std::fs::remove_file(project.root().join(deleted)).unwrap();
+    }
+    if matches!(case, "deleted_held_covering" | "skip_worktree_patterns_hold") {
+        git(project.root(), &["sparse-checkout", "set", "inside", "outside"]);
+    }
+    if case == "skip_worktree_patterns_hold" {
+        git(project.root(), &["update-index", "--skip-worktree", "outside/b.rs"]);
+        std::fs::remove_file(project.root().join("outside/b.rs")).unwrap();
+    }
+    if matches!(case, "deleted_held" | "deleted_held_covering") {
+        std::fs::remove_file(project.root().join("inside/a.rs")).unwrap();
+    }
     let path = match case {
         "absolute" => project
             .root()
@@ -586,6 +608,7 @@ fn outside_path(case: &str) {
         "untracked" => "outside/c.rs".into(),
         "partial_component" => "outs".into(),
         "present" => "inside/notes.md".into(),
+        "deleted_held" | "deleted_held_covering" | "deleted_no_patterns" => "inside/a.rs".into(),
         "nowhere" => "nowhere/x.rs".into(),
         _ => "outside/b.rs".into(),
     };
@@ -594,6 +617,8 @@ fn outside_path(case: &str) {
         !matches!(
             case,
             "present" | "full" | "nowhere" | "untracked" | "partial_component" | "dot_dot"
+                | "deleted_held" | "deleted_held_covering" | "deleted_no_patterns"
+                | "skip_worktree_patterns_hold"
         ),
         "{case}"
     );
@@ -611,9 +636,40 @@ cases!(outside_path;
     partial_folder_outside_untracked: "untracked",
     partial_folder_outside_partial_component: "partial_component",
     partial_folder_outside_present: "present",
+    partial_folder_outside_deleted_held: "deleted_held",
+    partial_folder_outside_deleted_held_covering: "deleted_held_covering",
+    partial_folder_outside_skip_worktree_no_patterns: "skip_worktree_no_patterns",
+    partial_folder_outside_skip_worktree_patterns_hold: "skip_worktree_patterns_hold",
+    partial_folder_outside_deleted_no_patterns: "deleted_no_patterns",
     partial_folder_outside_full: "full",
     partial_folder_outside_nowhere: "nowhere",
 );
+
+fn colocated_jj_outside_path((path, expected): (&str, bool)) {
+    let dir = TempDir::new("colocated-jj-outside");
+    init_git(&dir.path);
+    tree_state(&dir.path, &jj_field(3, &jj_field(1, b"inside")));
+    std::fs::remove_file(dir.path.join(path)).unwrap();
+    assert_eq!(is_outside_folder(&dir.path, path), expected, "{path}");
+}
+
+cases!(colocated_jj_outside_path;
+    partial_folder_colocated_jj_outside_deleted: ("outside/b.rs", true),
+    partial_folder_colocated_jj_held_deleted: ("inside/a.rs", false),
+);
+
+#[test]
+fn partial_folder_colocated_jj_held_prefix_ancestor_deleted() {
+    let dir = TempDir::new("colocated-jj-held-ancestor");
+    init_git(&dir.path);
+    std::fs::create_dir_all(dir.path.join("nest/deep")).unwrap();
+    std::fs::write(dir.path.join("nest/deep/c.rs"), "pub fn gamma() {}\n").unwrap();
+    git(&dir.path, &["add", "nest/deep/c.rs"]);
+    git(&dir.path, &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "nested fixture"]);
+    tree_state(&dir.path, &jj_field(3, &jj_field(1, b"nest/deep")));
+    std::fs::remove_dir_all(dir.path.join("nest")).unwrap();
+    assert!(!is_outside_folder(&dir.path, "nest"));
+}
 
 // A folder with no repository entry of its own (jj-only, or nested in a git repository) calls nothing outside: git
 // would answer from the enclosing repository, whose paths are not the folder's.

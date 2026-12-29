@@ -1,15 +1,9 @@
-use super::file_stale_with;
-use crate::folder::sparse_top_of;
+use super::stale_unless_left_out;
+use crate::folder::SparseTop;
 use crate::project::IndexedProject;
-use ::server_core::projects::ProjectHandle;
-use ::shared::git::default_vcs;
 use std::path::Path;
 
-pub fn file_stale(project: &IndexedProject, rel: &str, path: &Path) -> bool {
-    file_stale_with(
-        project,
-        &sparse_top_of(&default_vcs(), project.root()),
-        rel,
-        path,
-    )
+pub fn file_stale(project: &IndexedProject, top: &SparseTop, rel: &str, path: &Path) -> bool {
+    let record = project.graph().store().file_by_path(rel).ok().flatten();
+    stale_unless_left_out(project, top, rel, record.as_ref(), path)
 }

@@ -5,6 +5,7 @@ use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 use ::shared::Language;
 use ::source_files::hash_content;
 use serde_json::json;
+use crate::folder::SparseTop;
 use crate::project::test_project::{file_record, TestProject};
 use super::files_json;
 
@@ -18,7 +19,7 @@ fn files_json_uses_memory_for_hash_and_staleness() {
     fixture.files.push(("a.rs".into(), b"fn a() {}\n".to_vec()));
     let files = MemoryFileSource::from_fixture(project.root(), &fixture, None, false);
     let opened = project.open().with_file_source(Arc::new(files));
-    assert_eq!(files_json(&opened, &["a.rs"]), json!([{
+    assert_eq!(files_json(&opened, &SparseTop::Held, &["a.rs"]), json!([{
         "file": "a.rs",
         "hash": "509a0a5b5ce4e59f5039e30a39324342d7a161296bb8eba761983faaeebf6efd",
         "stale": false

@@ -14,7 +14,7 @@ pub fn lineage_section(lineage: &StatusLineage) -> String {
         }
         line.push_str("; pinned ");
         match &step.pinned {
-            Some(pin) => line.push_str(&revision(pin.id, &pin.commit)),
+            Some(pin) => line.push_str(&revision(&pin.id, &pin.commit)),
             None => line.push_str("none"),
         }
         lines.push(line);
@@ -23,9 +23,9 @@ pub fn lineage_section(lineage: &StatusLineage) -> String {
 }
 
 fn graph_label(graph: &StatusLineageGraph) -> String {
-    format!("{} {}", revision(graph.id, &graph.commit), graph.state)
+    format!("{} {}", revision(&graph.id, &graph.commit), graph.state)
 }
 
-fn revision(id: i64, commit: &str) -> String {
+fn revision(id: &str, commit: &str) -> String {
     format!("{id} at {}", commit.chars().take(7).collect::<String>())
 }

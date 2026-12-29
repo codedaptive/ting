@@ -14,9 +14,6 @@ source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
 
-[target.'cfg(unix)'.dependencies]
-libc.workspace = true
-
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }

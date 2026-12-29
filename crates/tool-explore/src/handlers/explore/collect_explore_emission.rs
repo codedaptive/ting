@@ -1,14 +1,15 @@
-//! Build delivery proof from exact disk spans in surviving fences; pointers and byte-altered signatures prove nothing.
 use super::rendering::{read_explore_file, FileSection};
 use ::server_core::projects::ProjectHandle;
 use crate::explore::dedup::merge_ranges;
 use crate::explore::session::ExploreEmission;
 use crate::explore::session::ExploreFileEmission;
 use crate::explore::source::SourceView;
+use ::tool_support::folder::SparseTop;
 use ::tool_support::project::IndexedProject;
 use ::search::search::js_length;
 pub(crate) fn collect_explore_emission(
     project: &IndexedProject,
+    top: &SparseTop,
     query: &str,
     sections: &[FileSection],
     text: &str,
@@ -24,8 +25,9 @@ pub(crate) fn collect_explore_emission(
         if !text.contains(&section.header) || !text.contains(&fence) {
             continue;
         }
-        let snapshot = read_explore_file(project, &section.path)?;
-        // A concurrent disk change cannot prove the snapshot this answer sent. Re-serve it next time.
+        let Some(snapshot) = read_explore_file(project, top, &section.path)? else {
+            continue;
+        };
         if snapshot.fingerprint != section.fingerprint {
             continue;
         }

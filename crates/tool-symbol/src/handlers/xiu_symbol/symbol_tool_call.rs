@@ -1,5 +1,3 @@
-//! `Tool` methods: shared admission, then `answer_symbol` on the project it opened.
-
 use super::{answer_symbol, handle_symbol, symbol_tool::SymbolTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
@@ -24,8 +22,8 @@ impl Tool for SymbolTool {
         session: &SessionCall<'_>,
     ) -> Result<ToolResult, String> {
         self.project
-            .call_with_session_answer(call, session, |project, args, _| {
-                answer_symbol(project, args, session.fresh_sync)
+            .call_with_budgeted_answer(call, session, |project, args, _, lent| {
+                answer_symbol(project, args, lent)
             })
     }
 }

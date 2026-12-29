@@ -13,14 +13,11 @@ pub fn grep_index(
     pattern: &str,
     opts: &GrepOptions,
 ) -> Result<GrepResult, GrepError> {
-    let (raw, ranks) = search_stage(project, pattern, opts)?;
-    let store = project.graph().store();
     let vcs = ::shared::git::default_vcs();
-    let sparse = std::cell::OnceCell::new();
-    let held = |rel: &str| {
-        let top = sparse.get_or_init(|| sparse_top_of(&vcs, project.root()));
-        matches!(sparse_hold_of(&vcs, top, rel), SparseHold::Held)
-    };
+    let top = sparse_top_of(&vcs, project.root());
+    let (raw, ranks) = search_stage(project, &top, pattern, opts)?;
+    let store = project.graph().store();
+    let held = |rel: &str| matches!(sparse_hold_of(&vcs, &top, rel), SparseHold::Held);
     let checks = check_paths(store, project.file_source(), project.root(), &raw.hits, &held)?;
     let mut groups = group_hits(store, &raw.hits, opts.strict, &checks)
         .map_err(|error| GrepError::Failed(error.to_string()))?;

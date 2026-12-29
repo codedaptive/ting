@@ -9,5 +9,11 @@ pub fn answer_of(
     node: &Node,
     with_source: bool,
 ) -> Option<SymbolAnswer> {
-    answer_at(project, top, node, &answer_path(project, top, &node.file_path)?, with_source)
+    answer_at(
+        project,
+        top,
+        node,
+        &answer_path(project, top, &node.file_path)?,
+        with_source,
+    )
 }

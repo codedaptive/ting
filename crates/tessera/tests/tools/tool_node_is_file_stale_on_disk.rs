@@ -4,6 +4,7 @@ use std::time::{Duration, UNIX_EPOCH};
 use ::source_files::hash_content;
 use ::shared::FileRecord;
 use ::shared::Language;
+use ::tool_support::folder::SparseTop;
 use ::tool_support::project::test_project::file_record;
 use ::tool_support::project::test_project::TestProject;
 
@@ -33,15 +34,15 @@ fn project(label: &str, size: u64, modified_at: i64, now: &str) -> TestProject {
 #[test]
 fn rit_the_same_size_and_mtime_with_other_content_is_stale() {
     let project = project("stale-stat", 10, 5_000, "fn z() {}\n");
-    assert!(is_file_stale_on_disk(&project.open(), "src/a.rs"));
+    assert!(is_file_stale_on_disk(&project.open(), &SparseTop::Held, "src/a.rs"));
 }
 
 #[test]
 fn rit_a_new_stat_is_stale_only_when_the_content_changed() {
     let changed = project("stale-changed", 1, 1, "fn b() {}\nfn c() {}\n");
-    assert!(is_file_stale_on_disk(&changed.open(), "src/a.rs"));
+    assert!(is_file_stale_on_disk(&changed.open(), &SparseTop::Held, "src/a.rs"));
     let rewritten = project("stale-rewritten", 1, 1, INDEXED);
-    assert!(!is_file_stale_on_disk(&rewritten.open(), "src/a.rs"));
+    assert!(!is_file_stale_on_disk(&rewritten.open(), &SparseTop::Held, "src/a.rs"));
 }
 
 #[test]
@@ -49,6 +50,6 @@ fn rit_no_record_is_not_stale_but_recorded_gone_file_is_stale() {
     let project = project("stale-none", 1, 1, "fn b() {}\n");
     std::fs::remove_file(project.root().join("src/a.rs")).unwrap();
     for (path, expected) in [("src/b.rs", false), ("src/a.rs", true)] {
-        assert_eq!(is_file_stale_on_disk(&project.open(), path), expected, "{path}");
+        assert_eq!(is_file_stale_on_disk(&project.open(), &SparseTop::Held, path), expected, "{path}");
     }
 }

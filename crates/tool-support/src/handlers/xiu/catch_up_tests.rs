@@ -1,20 +1,28 @@
 // codechi:test rit
 use super::catch_up;
+use crate::checkpoint::{BudgetedSync, FreshBudget};
 use crate::project::test_project::TestProject;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, FreshSyncError};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
-/// Records each root it is asked to sync and answers `fails`' way: an error, or one file synced.
 struct RecordingSync {
-    roots: Mutex<Vec<PathBuf>>,
+    calls: Mutex<Vec<(PathBuf, Duration)>>,
     fails: bool,
 }
 
 impl FreshSync for RecordingSync {
-    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-        self.roots.lock().unwrap().push(root.to_path_buf());
+    fn sync_now(&self, _root: &Path) -> Result<usize, FreshSyncError> {
+        panic!("catch_up must use sync_within")
+    }
+
+    fn sync_within(&self, root: &Path, within: Duration) -> Result<usize, FreshSyncError> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push((root.to_path_buf(), within));
         if self.fails {
             Err(FreshSyncError::NoBuilder)
         } else {
@@ -27,9 +35,42 @@ impl FreshSync for RecordingSync {
 fn catch_up_syncs_the_root_once_and_swallows_a_sync_error() {
     let test_project = TestProject::new("catch-up", &[], false);
     let project = test_project.open();
-    for (name, fails) in [("sync succeeds", false), ("sync error swallowed", true)] {
-        let sync = RecordingSync { roots: Mutex::new(Vec::new()), fails };
-        catch_up(&project, &sync);
-        assert_eq!(*sync.roots.lock().unwrap(), vec![project.root().to_path_buf()], "{name}");
+    let cases = [
+        ("sync succeeds", false, FreshBudget::start(30_000), true),
+        (
+            "sync error swallowed",
+            true,
+            FreshBudget::start(30_000),
+            true,
+        ),
+        (
+            "budget spent",
+            false,
+            FreshBudget {
+                started: Instant::now().checked_sub(Duration::from_secs(2)).unwrap(),
+                total_ms: 1_000,
+            },
+            false,
+        ),
+    ];
+    for (name, fails, budget, should_sync) in cases {
+        let sync = RecordingSync {
+            calls: Mutex::new(Vec::new()),
+            fails,
+        };
+        catch_up(
+            &project,
+            BudgetedSync {
+                sync: &sync,
+                budget,
+            },
+        );
+        let calls = sync.calls.lock().unwrap();
+        assert_eq!(calls.len(), usize::from(should_sync), "{name}");
+        if should_sync {
+            assert_eq!(calls[0].0.as_path(), project.root(), "{name}");
+            assert!(calls[0].1 > Duration::ZERO, "{name}");
+            assert!(calls[0].1 <= Duration::from_millis(30_000), "{name}");
+        }
     }
 }

@@ -1,8 +1,8 @@
 // codechi:test rit
 use super::handle_explore_in_session::handle_explore_in_session;
+use crate::explore::session::{ExploreEmission, ExploreSessionState};
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::protocol::SessionCall;
-use crate::explore::session::{ExploreEmission, ExploreSessionState};
 use ::shared::{Language, NodeKind};
 use ::tool_support::project::test_project::{file_record, node, TestProject};
 use serde_json::{json, Map};
@@ -14,7 +14,12 @@ use std::sync::{Arc, Mutex, Once};
 fn build_releases_the_slot_and_records_on_the_live_state() {
     let fixture = TestProject::with_rows(
         "session-live-record",
-        &[node("findWidget", NodeKind::Function, "widget.rs", Language::Rust)],
+        &[node(
+            "findWidget",
+            NodeKind::Function,
+            "widget.rs",
+            Language::Rust,
+        )],
         &[],
         &[file_record("widget.rs", Language::Rust, 1)],
         true,
@@ -51,6 +56,7 @@ fn build_releases_the_slot_and_records_on_the_live_state() {
         None,
         &session,
         false,
+        None,
         &RefCell::default(),
     );
     assert!(unlocked.load(Ordering::Relaxed));
@@ -79,6 +85,7 @@ fn rit_completed_empty_calls_record_and_release_the_slot_before_returning() {
             None,
             &session,
             false,
+            None,
             &RefCell::default(),
         );
         assert!(!answer.is_error, "{}", answer.content[0].text);
@@ -105,7 +112,15 @@ fn invalid_queries_leave_the_initialized_state_empty_and_unlocked() {
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, false, &allowlist);
-    let answer = handle_explore_in_session(&fixture.open(), &Map::new(), None, &session, true, &RefCell::default());
+    let answer = handle_explore_in_session(
+        &fixture.open(),
+        &Map::new(),
+        None,
+        &session,
+        true,
+        None,
+        &RefCell::default(),
+    );
     assert!(answer.is_error);
     assert_eq!(
         answer.content[0].text,

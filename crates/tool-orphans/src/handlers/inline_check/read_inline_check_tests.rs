@@ -22,3 +22,22 @@ fn read_inline_check_reads_memory_bytes() {
         assert_eq!(answer["stale"], true, "{file}: {answer}");
     }
 }
+
+#[test]
+fn read_inline_check_leaves_the_path_out_in_a_flat_sparse_folder() {
+    let target = node("b", NodeKind::Function, "outside/b.rs", Language::Rust);
+    let fixture_project = TestProject::with_rows("inline-flat-sparse", &[target.clone()], &[], &[file_record("outside/b.rs", Language::Rust, 1)], false);
+    fixture_project.sparse_checkout(&[("inside/a.rs", "fn a() {}\n"), ("outside/b.rs", "fn b() {}\n")], "inside");
+    let mut fixture = FileSourceFixture::contract();
+    fixture.files = vec![("outside/b.rs".into(), b"fn b() {}\n".to_vec())];
+    let files = MemoryFileSource::from_fixture(fixture_project.root(), &fixture, None, false);
+    let project = fixture_project.open().with_file_source(Arc::new(files));
+    let OneStateAnswer::Answer { body, .. } = read_inline_check(&project, &target) else { panic!("expected answer") };
+    let answer: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(answer, serde_json::json!({
+        "id": "outside/b.rs::b",
+        "file": "outside/b.rs",
+        "hash": null,
+        "not_indexed": "Ting does not index this file: it is ignored, excluded, or not in a language Ting parses.",
+    }));
+}

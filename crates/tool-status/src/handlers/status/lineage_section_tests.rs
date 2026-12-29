@@ -2,14 +2,21 @@ use crate::handlers::status::{StatusLineage, StatusLineageGraph, StatusLineageSt
 
 use super::lineage_section::lineage_section;
 
+const G11: &str = "60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752";
+const G12: &str = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
+const G40: &str = "baa5a0964d3320fbc0c6a922140453c8513ea24ab8fd0577034804a967248096";
+const G41: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const G42: &str = "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae";
+const G43: &str = "fcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9";
+
 #[test]
 fn zut_lineage_section_lines_per_shape() {
-    let graph = |id, commit: &str, state: &str| StatusLineageGraph {
-        id,
+    let graph = |id: &str, commit: &str, state: &str| StatusLineageGraph {
+        id: id.into(),
         commit: commit.into(),
         state: state.into(),
     };
-    let pin = |id, commit: &str| graph(id, commit, "retiring");
+    let pin = |id: &str, commit: &str| graph(id, commit, "retiring");
     let step = |branch: &str, newest, in_progress, pinned| StatusLineageStep {
         branch: branch.into(),
         parent: (branch == "feature").then(|| "main".into()),
@@ -24,60 +31,60 @@ fn zut_lineage_section_lines_per_shape() {
         (
             "published newest and pinned, in order",
             StatusLineage::Read(vec![
-                step("main", Some(graph(42, a, "published")), None, Some(pin(41, b))),
-                step("feature", Some(graph(12, b, "published")), None, Some(pin(11, a))),
+                step("main", Some(graph(G42, a, "published")), None, Some(pin(G41, b))),
+                step("feature", Some(graph(G12, b, "published")), None, Some(pin(G11, a))),
             ]),
-            "Graph main: newest 42 at a1b2c3d published; pinned 41 at b1c2d3e\nGraph feature: newest 12 at b1c2d3e published; pinned 11 at a1b2c3d",
+            format!("Graph main: newest {G42} at a1b2c3d published; pinned {G41} at b1c2d3e\nGraph feature: newest {G12} at b1c2d3e published; pinned {G11} at a1b2c3d"),
         ),
         (
             "preparing newest",
             StatusLineage::Read(vec![step(
-                "main", Some(graph(43, a, "preparing")), None, Some(pin(41, b)),
+                "main", Some(graph(G43, a, "preparing")), None, Some(pin(G41, b)),
             )]),
-            "Graph main: newest 43 at a1b2c3d preparing; pinned 41 at b1c2d3e",
+            format!("Graph main: newest {G43} at a1b2c3d preparing; pinned {G41} at b1c2d3e"),
         ),
         (
             "retiring newest with short commit",
             StatusLineage::Read(vec![step(
-                "main", Some(graph(40, "abc", "retiring")), None, Some(pin(41, b)),
+                "main", Some(graph(G40, "abc", "retiring")), None, Some(pin(G41, b)),
             )]),
-            "Graph main: newest 40 at abc retiring; pinned 41 at b1c2d3e",
+            format!("Graph main: newest {G40} at abc retiring; pinned {G41} at b1c2d3e"),
         ),
         (
             "null newest",
-            StatusLineage::Read(vec![step("main", None, None, Some(pin(41, b)))]),
-            "Graph main: newest none; pinned 41 at b1c2d3e",
+            StatusLineage::Read(vec![step("main", None, None, Some(pin(G41, b)))]),
+            format!("Graph main: newest none; pinned {G41} at b1c2d3e"),
         ),
         (
             "in progress present",
             StatusLineage::Read(vec![step(
                 "main",
-                Some(graph(42, a, "published")),
-                Some(graph(43, b, "preparing")),
-                Some(pin(41, b)),
+                Some(graph(G42, a, "published")),
+                Some(graph(G43, b, "preparing")),
+                Some(pin(G41, b)),
             )]),
-            "Graph main: newest 42 at a1b2c3d published; in progress 43 at b1c2d3e preparing; pinned 41 at b1c2d3e",
+            format!("Graph main: newest {G42} at a1b2c3d published; in progress {G43} at b1c2d3e preparing; pinned {G41} at b1c2d3e"),
         ),
         (
             "in progress null",
             StatusLineage::Read(vec![step(
-                "main", Some(graph(42, a, "published")), None, Some(pin(41, b)),
+                "main", Some(graph(G42, a, "published")), None, Some(pin(G41, b)),
             )]),
-            "Graph main: newest 42 at a1b2c3d published; pinned 41 at b1c2d3e",
+            format!("Graph main: newest {G42} at a1b2c3d published; pinned {G41} at b1c2d3e"),
         ),
         (
             "null pinned",
             StatusLineage::Read(vec![step(
-                "main", Some(graph(42, a, "published")), None, None,
+                "main", Some(graph(G42, a, "published")), None, None,
             )]),
-            "Graph main: newest 42 at a1b2c3d published; pinned none",
+            format!("Graph main: newest {G42} at a1b2c3d published; pinned none"),
         ),
         (
             "not read",
             StatusLineage::NotRead,
-            "**Lineage:** not read (no registry, another format, or busy)",
+            "**Lineage:** not read (no registry, another format, or busy)".to_string(),
         ),
-        ("read with no steps", StatusLineage::Read(vec![]), ""),
+        ("read with no steps", StatusLineage::Read(vec![]), String::new()),
     ];
     let mut failures = Vec::new();
     for (name, lineage, expected) in cases {

@@ -1,8 +1,3 @@
-//! `Tool` methods: shared admission, then `answer_references` on the project it opened.
-//!
-//! No sibling test: it only hands the opened project to `handle_references` or `answer_references`, and the integration
-//! tests call `answer_references` directly.
-
 use super::{answer_references, handle_references, references_tool::ReferencesTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
@@ -18,12 +13,18 @@ impl Tool for ReferencesTool {
     }
 
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
-        self.project.call_with_answer(call, false, handle_references)
+        self.project
+            .call_with_answer(call, false, handle_references)
     }
 
-    fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
-        self.project.call_with_session_answer(call, session, |project, args, _| {
-            answer_references(project, args, session.fresh_sync)
-        })
+    fn call_in_session(
+        &self,
+        call: &ToolCall,
+        session: &SessionCall<'_>,
+    ) -> Result<ToolResult, String> {
+        self.project
+            .call_with_budgeted_answer(call, session, |project, args, _, lent| {
+                answer_references(project, args, lent)
+            })
     }
 }

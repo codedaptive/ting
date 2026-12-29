@@ -4,8 +4,10 @@ use crate::orphans::orphaned_by::find_orphaned_by;
 use crate::store::orphans_store_over;
 use ::graph::graph::reader::GraphReader;
 use ::server_core::projects::ProjectHandle;
+use ::shared::git::default_vcs;
 use ::shared::Node;
 use ::tool_support::completeness::{nodes_completeness, reason_details, used_records, ReasonKind};
+use ::tool_support::folder::sparse_top_of;
 use ::tool_support::handlers::xiu::{files_json, SymbolId};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
@@ -17,7 +19,8 @@ pub(super) fn orphaned_by_read(project: &IndexedProject, looked_up: &[Node]) -> 
     let current = graph.nodes_by_ids(&ids);
     let set: Vec<Node> = looked_up.iter().map(|n| current.get(&n.id).unwrap_or(n).clone()).collect();
     let search = |pattern: &str, max_hits: usize| search_project(project, pattern, max_hits);
-    let io = ProjectIo { root: project.root(), files: project.file_source(), search: &search };
+    let top = sparse_top_of(&default_vcs(), project.root());
+    let io = ProjectIo { project, top: &top, search: &search };
     let step = match find_orphaned_by(&orphans_store_over(graph.store()), &io, &ids, &set_candidates(graph, &set)) {
         Ok(step) => step,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&error.to_string())),
@@ -35,7 +38,7 @@ pub(super) fn orphaned_by_read(project: &IndexedProject, looked_up: &[Node]) -> 
     let body = json!({
         "ids": set.iter().map(symbol_id).collect::<Vec<_>>(),
         "orphaned": orphaned.iter().map(|n| entry(n)).collect::<Vec<_>>(),
-        "files": files_json(project, &paths),
+        "files": files_json(project, &top, &paths),
     });
     OneStateAnswer::Answer {
         body: serde_json::to_string_pretty(&body).unwrap_or_default(),

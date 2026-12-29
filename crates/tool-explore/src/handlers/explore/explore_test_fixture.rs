@@ -5,6 +5,7 @@ use super::{
     rank::{ExploreFileGroup, RankedExplore},
     rendering::{FileSection, RenderContext, RenderLedger},
 };
+use ::server_core::projects::ProjectHandle;
 use ::shared::FileRecord;
 use ::shared::Language;
 use ::source_files::hash_content;
@@ -105,6 +106,7 @@ pub fn context<'a>(
 ) -> RenderContext<'a> {
     RenderContext {
         project,
+        top: ::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), project.root()),
         gather,
         flow,
         budget: get_explore_output_budget(1),

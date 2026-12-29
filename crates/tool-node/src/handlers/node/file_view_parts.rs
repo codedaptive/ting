@@ -4,10 +4,11 @@ use ::graph::disk::path_within_root_in;
 use ::graph::graph::reader::GraphReader;
 use ::tool_support::completeness::used_records;
 use ::tool_support::file_symbol_nodes;
-use ::tool_support::folder::{is_outside_index, outside_folder_text};
+use ::shared::git::default_vcs;
+use ::tool_support::folder::{is_outside_index, outside_folder_text, sparse_top_of};
 use ::tool_support::handlers::node::is_config_language::is_config_language;
 use ::tool_support::handlers::tool_failure;
-use ::tool_support::handlers::xiu::{unread, Unread};
+use ::tool_support::handlers::xiu::{path_read, PathRead, Unread};
 use ::tool_support::handlers::OneStateAnswer;
 use ::tool_support::project::IndexedProject;
 
@@ -35,18 +36,13 @@ pub(crate) fn file_view_parts(
         let (body, tail) = unmatched(project, files.is_empty(), &lookup, file_arg);
         return OneStateAnswer::Answer { body, tail, completeness: None, used: Vec::new() };
     };
-    if let Some(kind) = unread(project, &record.path) {
-        let tail = match kind {
-            Unread::Unknown => format!("{}: {}.", record.path, kind.reason()),
-            Unread::LeftOut => outside_folder_text(&record.path),
-        };
-        return OneStateAnswer::Answer {
-            body: String::new(),
-            tail,
-            completeness: None,
-            used: Vec::new(),
-        };
-    }
+    let top = sparse_top_of(&default_vcs(), project.root());
+    let view = match path_read(project, &top, &record.path) {
+        PathRead::Unread(kind) => return unread_answer(&record.path, &kind),
+        PathRead::View(bytes) => Some(bytes),
+        PathRead::Folder => None,
+    };
+    let from_view = view.is_some();
     let (offset, limit) = (offset.or(lookup.start), limit.or(lookup.count));
     let path = record.path.as_str();
     let label = test_file_label(path);
@@ -70,28 +66,50 @@ pub(crate) fn file_view_parts(
             "**Keys (values withheld for safety)**",
             "> Values may be secrets, so Ting indexes keys only. Read the file directly if you need a value.".to_string(),
         )
-    } else if is_file_stale_on_disk(project, path) {
+    } else if !from_view && is_file_stale_on_disk(project, &top, path) {
         (
             format!("**{path}**{label} — changed on disk since this index. {deps}"),
             "**Symbols**",
             format!("> ⚠ `{path}` changed on disk since this index, so its source is left out and the file is listed as stale at the end. Read `{path}` directly for its current content."),
         )
     } else {
-        let content = path_within_root_in(project.file_source(), project.root(), path)
-            .and_then(|abs| project.file_source().read_file(&abs, u64::MAX).ok()?.bytes)
-            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
-        if let Some(content) = content {
+        if let Some(bytes) = view.unwrap_or_else(|| folder_bytes(project, path)) {
+            let content = String::from_utf8_lossy(&bytes);
             let tail = numbered_file_text(path, &content, count, &deps, offset, limit);
             return OneStateAnswer::Answer { body: String::new(), tail, completeness: None, used };
         }
+        let reason = if from_view {
+            "not in the committed view"
+        } else {
+            "could not read from disk (it may have moved since indexing)"
+        };
         (
-            format!("**{path}**{label} — could not read from disk (it may have moved since indexing). {deps}"),
+            format!("**{path}**{label} — {reason}. {deps}"),
             "**Symbols**",
             format!("> Read `{path}` directly for its current content."),
         )
     };
     let body = symbol_map_body(head, heading, &nodes, symbols_only);
     OneStateAnswer::Answer { body, tail: format!("\n\n{footer}"), completeness: None, used }
+}
+
+fn unread_answer(path: &str, kind: &Unread) -> OneStateAnswer {
+    let tail = match kind {
+        Unread::Unknown => format!("{path}: {}.", kind.reason()),
+        Unread::LeftOut => outside_folder_text(path),
+    };
+    OneStateAnswer::Answer {
+        body: String::new(),
+        tail,
+        completeness: None,
+        used: Vec::new(),
+    }
+}
+
+fn folder_bytes(project: &IndexedProject, path: &str) -> Option<Vec<u8>> {
+    let files = project.file_source();
+    let full = path_within_root_in(files, project.root(), path)?;
+    files.read_file(&full, u64::MAX).ok()?.bytes
 }
 
 /// The header and the symbol map under `heading`; with no symbols, nothing under the header, except in the

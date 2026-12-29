@@ -1,4 +1,5 @@
 use super::{file_stale, SymbolId};
+use crate::folder::SparseTop;
 use crate::project::IndexedProject;
 use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
@@ -7,13 +8,14 @@ use std::path::PathBuf;
 
 pub fn behind(
     project: &IndexedProject,
+    top: &SparseTop,
     nodes: &[Node],
     id_file: Option<&(SymbolId, Option<PathBuf>)>,
 ) -> bool {
     let gone_or_stale = |rel: &str, path: Option<&PathBuf>| {
         match path {
-            Some(path) => file_stale(project, rel, path),
-            None => file_stale(project, rel, &project.root().join(rel)),
+            Some(path) => file_stale(project, top, rel, path),
+            None => file_stale(project, top, rel, &project.root().join(rel)),
         }
     };
     nodes.iter().any(|node| {

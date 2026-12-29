@@ -1,23 +1,12 @@
-//! `is_outside_folder`: whether a path argument lies outside a partial folder.
-
 use std::path::Path;
 
-use ::ccvcslib::{OwnRepository, Vcs};
+use ::ccvcslib::{OwnRepository, Vcs, WorkTreeState};
 use ::shared::git::default_vcs;
 
-use super::is_partial_folder;
+use super::{
+    is_partial_folder, jj_folder_prefixes, prefixes_hold, sparse_hold_of, sparse_top_of, SparseHold,
+};
 
-/// Whether `path`, a tool's path argument, lies outside the partial folder at `root`: it is not on disk under
-/// `root`, the folder is partial, `root` holds a repository entry of its own (`Vcs::own_repository` is `Embedded` or
-/// `OtherWorkingCopy`), and its index tracks the path itself or a path under it as a folder (`Vcs::tracks_path`,
-/// paths from the working copy's top, which is `root`, whole parts only), so a typo or a path that exists nowhere is
-/// not called outside. A folder with no repository entry of its own (jj-only, or nested in another repository) calls
-/// nothing outside: git would answer from the enclosing repository, whose paths are not `root`'s. The path is read
-/// the way users write it: `\` as `/`, an absolute path under `root` (as given or canonicalized) made relative, then
-/// leading `./` and `/` dropped. It is then normalised for the index (`index_path`), because `tracks_path` refuses a
-/// path with an empty, `.` or `..` part. An empty path is never outside. The checks run cheapest first: a path present
-/// in the folder costs one stat; a miss in a partial git folder costs the `is_partial_folder` read and one bounded
-/// `git ls-files` of the one path.
 pub fn is_outside_folder(root: &Path, path: &str) -> bool {
     let forward = path.replace('\\', "/");
     let relative = relative_to(root, &forward);
@@ -28,7 +17,43 @@ pub fn is_outside_folder(root: &Path, path: &str) -> bool {
     matches!(
         vcs.own_repository(root),
         Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy)
-    ) && index_path(relative).is_some_and(|normalised| vcs.tracks_path(root, &normalised).unwrap_or(false))
+    ) && index_path(relative).is_some_and(|normalised| {
+        vcs.tracks_path(root, &normalised).unwrap_or(false)
+            && sparse_set_leaves_out(&vcs, root, &normalised)
+    })
+}
+
+fn sparse_set_leaves_out(vcs: &(impl Vcs + ?Sized), root: &Path, path: &str) -> bool {
+    if let Some(prefixes) = jj_folder_prefixes(root) {
+        return !prefixes_hold(&prefixes, path)
+            && !prefixes.iter().any(|prefix| Path::new(prefix).starts_with(path));
+    }
+    let top = sparse_top_of(vcs, root);
+    let leaves_out =
+        |asked: &str| matches!(sparse_hold_of(vcs, &top, asked), SparseHold::LeftOut(_));
+    leaves_out(path)
+        || leaves_out(&format!("{path}/")) && tracks_folder(vcs, root, path)
+        || skip_worktree_leaves_out(vcs, root, path)
+}
+
+fn skip_worktree_leaves_out(vcs: &(impl Vcs + ?Sized), root: &Path, path: &str) -> bool {
+    vcs.sparse_watch_paths(root).is_ok_and(|watched| {
+        watched
+            .first()
+            .is_some_and(|patterns| !patterns.ends_with("info/sparse-checkout"))
+    }) && vcs.tracked_entries(root).is_ok_and(|entries| {
+        entries.iter().any(|entry| {
+            entry.state == WorkTreeState::LeftOut && entry.path == Path::new(path)
+        })
+    })
+}
+
+fn tracks_folder(vcs: &(impl Vcs + ?Sized), root: &Path, path: &str) -> bool {
+    vcs.index_entries(root).is_ok_and(|entries| {
+        entries
+            .iter()
+            .any(|entry| entry.path != Path::new(path) && entry.path.starts_with(path))
+    })
 }
 
 /// `relative` as an index path: its `/`-separated parts with empty and `.` parts dropped, joined with `/`. None when

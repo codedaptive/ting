@@ -1,4 +1,4 @@
-use crate::folder::{sparse_hold_of, sparse_top_of, SparseHold};
+use crate::folder::{sparse_hold_of, SparseHold, SparseTop};
 use ::ccvcslib::Vcs;
 use ::shared::git::default_vcs;
 use ::shared::{EntryKind, FileSource, GitignoreRules};
@@ -11,12 +11,18 @@ use std::path::Path;
 pub const NOT_INDEXED: &str =
     "Ting does not index this file: it is ignored, excluded, or not in a language Ting parses.";
 
-pub fn indexes_path(files: &dyn FileSource, root: &Path, rel: &str) -> bool {
-    indexes_path_with(&default_vcs(), files, root, rel)
+pub fn indexes_path(files: &dyn FileSource, root: &Path, top: &SparseTop, rel: &str) -> bool {
+    indexes_path_with(&default_vcs(), files, root, top, rel)
 }
 
-pub(crate) fn indexes_path_with(vcs: &dyn Vcs, files: &dyn FileSource, root: &Path, rel: &str) -> bool {
-    if matches!(sparse_hold_of(vcs, &sparse_top_of(vcs, root), rel), SparseHold::Unknown) {
+pub(crate) fn indexes_path_with(
+    vcs: &dyn Vcs,
+    files: &dyn FileSource,
+    root: &Path,
+    top: &SparseTop,
+    rel: &str,
+) -> bool {
+    if matches!(sparse_hold_of(vcs, top, rel), SparseHold::Unknown) {
         return false;
     }
     let config = load_scan_config_with(files, root);

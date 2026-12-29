@@ -1,13 +1,13 @@
-//! Narrative is optional; precise named identity survives even when no three-node flow connects. Each hop line
-//! ends with its edge's uncertainty marks (SPEC rule 49).
 use super::{
     build_dynamic_boundaries, build_polymorphic_boundaries, collect_synth_links, flow_edge_marks,
     polymorphic_section, synth_edge_note, ExploreFlow,
 };
+use ::tool_support::folder::SparseTop;
 use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
 pub(crate) fn build_flow_narrative(
     project: &IndexedProject,
+    top: &SparseTop,
     flow: &mut ExploreFlow,
     prefixes: Option<&[String]>,
     node_listed: bool,
@@ -48,7 +48,7 @@ pub(crate) fn build_flow_narrative(
     }
     scans.extend(uncovered);
     let boundaries = if !scans.is_empty() {
-        build_dynamic_boundaries(project, &scans, &flow.named, prefixes, node_listed)?
+        build_dynamic_boundaries(project, top, &scans, &flow.named, prefixes, node_listed)?
     } else {
         String::new()
     };
@@ -74,10 +74,8 @@ pub(crate) fn build_flow_narrative(
         ]);
         for (i, step) in flow.chain.iter().enumerate() {
             if let (Some(edge), true) = (&step.edge, i > 0) {
-                // A step's edge runs from the previous step's node to this one, so only a step after the first
-                // prints a hop line.
                 let from = &flow.chain[i - 1].node;
-                let condition = super::flow_branch_label(project, from, edge)?;
+                let condition = super::flow_branch_label(project, top, from, edge)?;
                 let when = if condition.is_empty() {
                     String::new()
                 } else {

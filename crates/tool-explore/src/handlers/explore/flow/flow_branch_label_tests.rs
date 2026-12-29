@@ -33,7 +33,7 @@ fn flow_branch_label_compares_project_file_source_size_and_mtime() {
         let mut call = edge("alpha", "run", EdgeKind::Calls);
         call.line = Some(3);
         call.column = Some(2);
-        assert_eq!(flow_branch_label(&project, &caller, &call).unwrap(), expected);
+        assert_eq!(flow_branch_label(&project, &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), fixture.root()), &caller, &call).unwrap(), expected);
     }
 }
 
@@ -67,11 +67,11 @@ fn rit_real_native_grammar_labels_only_unchanged_indexed_source_and_errors_do_no
     call.line = Some(3);
     call.column = Some(2);
     assert_eq!(
-        flow_branch_label(&project, &caller, &call).unwrap(),
+        flow_branch_label(&project, &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), fixture.root()), &caller, &call).unwrap(),
         "ready"
     );
     std::fs::write(&path, "changed").unwrap();
-    assert_eq!(flow_branch_label(&project, &caller, &call).unwrap(), "");
+    assert_eq!(flow_branch_label(&project, &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), fixture.root()), &caller, &call).unwrap(), "");
     std::fs::remove_file(&path).unwrap();
-    assert_eq!(flow_branch_label(&project, &caller, &call).unwrap(), "");
+    assert_eq!(flow_branch_label(&project, &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), fixture.root()), &caller, &call).unwrap(), "");
 }

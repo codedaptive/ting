@@ -1,20 +1,5 @@
-//! `ServedSession`: `ccting serve --mcp` (the binary under test) run as a host runs it, out of process, with
-//! the test's own state dir (`CCTING_STATE_DIR`). The launcher is the proxy: it starts that state dir's machine server, which
-//! runs the `ccting` binary under test as its builder, and pipes the session to it. The launcher's stderr goes to
-//! `launcher.stderr` beside the state dir, so it can be read after the calls without a pipe filling. The type, its
-//! calls and its cleanup are one objective, a served session and its cleanup, kept in one file as the tests/tools
-//! fixtures are.
-//!
-//! `start` waits for the server to publish `<state>/server.pid` before the first request, and keeps its pid.
-//! Dropping the session stops the launcher (SIGSTOP), kills each of its children with its process group (the
-//! server leads its own group, and its builders are in it), kills and reaps the launcher, and waits for those
-//! processes and groups to be gone. It uses `unsafe` for POSIX signals (`libc::kill`): std cannot signal a process
-//! it did not spawn, and the server and builder are not this process's children.
-//!
-//! Limit: if the launcher exited on its own before the drop, its children are found only through `server.pid`.
-//!
-//! Builds on macOS and Linux only, gated at its `mod` in `main.rs`: it needs POSIX signals and process groups, and
-//! `COMMAND_NAME_LIMIT` is defined for those two.
+use crate::bounded_child::bounded_child_wait;
+use crate::bounded_output::{try_bounded_output, LIMIT};
 
 use std::fs::File;
 use std::io::{BufRead, BufReader, Write};
@@ -155,7 +140,6 @@ impl Drop for ServedSession {
     fn drop(&mut self) {
         let killed = match (self.launcher.try_wait(), self.launcher_pid()) {
             (Ok(None), Some(launcher)) => kill_children_of_stopped(launcher),
-            // The launcher is gone, and with it the parent link: only server.pid names the server.
             _ => self
                 .server
                 .or_else(|| pid_in(&self.state.join("server.pid")))
@@ -166,9 +150,16 @@ impl Drop for ServedSession {
                 })
                 .unwrap_or_default(),
         };
-        // A stopped process still dies of SIGKILL; a reaped Child is safe to kill again.
         let _ = self.launcher.kill();
-        let _ = self.launcher.wait();
+        if let Ok(None) = self.launcher.try_wait() {
+            let _ = bounded_child_wait(
+                &mut self.launcher,
+                "ccting serve --mcp",
+                &self.state,
+                LIMIT,
+                &mut String::new,
+            );
+        }
         let _ = wait_for(|| (!killed.iter().any(|&pid| alive(pid) || alive(-pid))).then_some(()));
     }
 }
@@ -185,13 +176,12 @@ fn kill_children_of_stopped(launcher: i32) -> Vec<i32> {
     children
 }
 
-/// The pids whose parent is `parent`, from `ps -A -o pid=,ppid=`.
 fn children_of(parent: i32) -> Vec<i32> {
-    let Ok(ps) = Command::new("ps")
-        .args(["-A", "-o", "pid=,ppid="])
-        .stderr(Stdio::null())
-        .output()
-    else {
+    let Ok(ps) = try_bounded_output(
+        Command::new("ps").args(["-A", "-o", "pid=,ppid="]),
+        None,
+        LIMIT,
+    ) else {
         return Vec::new();
     };
     String::from_utf8_lossy(&ps.stdout)
@@ -242,14 +232,12 @@ fn alive(pid: i32) -> bool {
     unsafe { libc::kill(pid, 0) == 0 }
 }
 
-/// Whether `pid` is alive and its command name (`ps -o comm=`, cut to the kernel's limit) is the `ccting` binary
-/// under test's.
 fn runs_ccting_under_test(pid: i32) -> bool {
-    let Ok(ps) = Command::new("ps")
-        .args(["-o", "comm=", "-p", &pid.to_string()])
-        .stderr(Stdio::null())
-        .output()
-    else {
+    let Ok(ps) = try_bounded_output(
+        Command::new("ps").args(["-o", "comm=", "-p", &pid.to_string()]),
+        None,
+        LIMIT,
+    ) else {
         return false;
     };
     let shown = String::from_utf8_lossy(&ps.stdout);

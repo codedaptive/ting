@@ -8,7 +8,8 @@ use ::server_core::projects::ProjectHandle;
 use ::shared::git::default_vcs;
 use ::shared::FileSource;
 use ::store::{EdgeReads, FileReads, NodeReads, ReferenceReads, StateRead, StoreError, SyncReads};
-use ::tool_support::completeness::{stale_files_with, unheld_paths, used_records, NotIndexedCounts};
+use ::tool_support::completeness::{stale_records_with, unheld_paths, used_records, NotIndexedCounts};
+use ::tool_support::folder::{sparse_top_of, view_file_bytes};
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
 use ::tool_support::project::IndexedProject;
 use std::path::Path;
@@ -16,12 +17,15 @@ use vcs::{Revision, Vcs};
 
 pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String, StoreError> {
     let json = args.format.as_deref() == Some("json");
+    let top = sparse_top_of(&default_vcs(), project.root());
     let outcome = project.read_state_counted(|p| {
+        let read = |path: &str| view_file_bytes(p, &top, path).ok().flatten();
         let search = |pattern: &str, max_hits: usize| search_project(p, pattern, max_hits);
         let answer = orphans_text_over(
             &default_vcs(),
             p.graph().store(),
             p.file_source(),
+            &read,
             &search,
             p.root(),
             args,
@@ -40,9 +44,10 @@ pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<Stri
     }
     let (outcome, waiting) = outcome?;
     let (outcome, stale) = match outcome {
-        StateRead::Read { value: (value, used), states } => {
-            (StateRead::Read { value, states }, stale_files_with(project.file_source(), project.root(), &used))
-        }
+        StateRead::Read { value: (value, used), states } => (
+            StateRead::Read { value, states },
+            stale_records_with(project.file_source(), project.root(), &top, &used),
+        ),
         StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new()),
     };
     Ok(render_orphans_answer(outcome, &stale, json, waiting))
@@ -52,13 +57,14 @@ pub(super) fn orphans_text_over<R: NodeReads + EdgeReads + ReferenceReads + File
     vcs: &dyn Vcs,
     reads: &R,
     files: &dyn FileSource,
+    read: &dyn Fn(&str) -> Option<Vec<u8>>,
     search: &dyn Fn(&str, usize) -> Result<SearchHits, String>,
     root: &Path,
     args: &OrphansArgs,
     unheld: NotIndexedCounts,
 ) -> Result<OrphansAnswer, StoreError> {
     let io = |merge_base: &Revision| -> Box<dyn OrphansIo + '_> {
-        Box::new(OrphansIoOver { vcs, root, files, merge_base: merge_base.clone(), search })
+        Box::new(OrphansIoOver { vcs, root, read, merge_base: merge_base.clone(), search })
     };
     run_orphans(vcs, &orphans_store_over(reads), reads, reads, files, &io, root, args, unheld)
 }

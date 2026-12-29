@@ -1,4 +1,4 @@
-use crate::folder::{sparse_hold_of, sparse_top_of, SparseHold};
+use crate::folder::{sparse_read_of, sparse_top_of, SparseRead};
 use ::ccvcslib::{ChangeKind, ChangesSince, Revision, Vcs};
 use ::shared::FileRecord;
 use std::collections::HashSet;
@@ -28,7 +28,7 @@ pub fn moved_files(vcs: &dyn Vcs, root: &Path, recorded: &str, used: &[FileRecor
     }
     let top = sparse_top_of(vcs, root);
     matched
-        .filter(|record| matches!(sparse_hold_of(vcs, &top, &record.path), SparseHold::Held))
+        .filter(|record| sparse_read_of(vcs, &top, &record.path, false) == SparseRead::Disk)
         .map(|record| record.path.clone())
         .collect()
 }

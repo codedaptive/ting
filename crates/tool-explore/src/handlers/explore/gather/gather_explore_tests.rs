@@ -47,7 +47,7 @@ fn project_with_a_file(label: &str) -> TestProject {
 #[test]
 fn rit_a_path_on_disk_is_pinned_when_there_is_no_focus() {
     let store = project_with_a_file("gather-pin");
-    let g = gather_explore(&store.open(), "explain src/a.ts alpha", 5, None).expect("gather");
+    let g = gather_explore(&store.open(), &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), store.root()), "explain src/a.ts alpha", 5, None).expect("gather");
     assert_eq!(g.pinned, ["src/a.ts"]);
     assert!(!g.focus_dropped);
 }
@@ -58,6 +58,7 @@ fn rit_a_pinned_path_outside_the_focus_is_dropped_and_flagged() {
     let prefixes = vec!["src/other".to_string()];
     let g = gather_explore(
         &store.open(),
+        &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), store.root()),
         "explain src/a.ts alpha",
         5,
         Some(prefixes.as_slice()),
@@ -70,13 +71,13 @@ fn rit_a_pinned_path_outside_the_focus_is_dropped_and_flagged() {
 #[test]
 fn rit_a_path_missing_from_disk_is_never_pinned() {
     let store = project_with_a_file("gather-missing");
-    let g = gather_explore(&store.open(), "explain src/missing.ts alpha", 5, None).expect("gather");
+    let g = gather_explore(&store.open(), &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), store.root()), "explain src/missing.ts alpha", 5, None).expect("gather");
     assert!(!g.pinned.iter().any(|p| p == "src/missing.ts"));
 }
 
 #[test]
 fn rit_a_named_symbol_seeds_the_subgraph() {
     let store = project_with_a_file("gather-named");
-    let g = gather_explore(&store.open(), "alpha", 5, None).expect("gather");
+    let g = gather_explore(&store.open(), &::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), store.root()), "alpha", 5, None).expect("gather");
     assert!(g.subgraph.nodes().iter().any(|n| n.name == "alpha"));
 }

@@ -3,8 +3,10 @@ use crate::orphans::references::{find_references, Place};
 use crate::store::orphans_store_over;
 use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
+use ::shared::git::default_vcs;
 use ::shared::Node;
 use ::tool_support::completeness::{nodes_completeness, used_records};
+use ::tool_support::folder::sparse_top_of;
 use ::tool_support::handlers::xiu::{file_stale, files_json, SymbolId};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
@@ -13,7 +15,8 @@ use std::collections::HashSet;
 
 pub(super) fn read_references(project: &IndexedProject, target: &Node) -> OneStateAnswer {
     let search = |pattern: &str, max_hits: usize| search_project(project, pattern, max_hits);
-    let io = ProjectIo { root: project.root(), files: project.file_source(), search: &search };
+    let top = sparse_top_of(&default_vcs(), project.root());
+    let io = ProjectIo { project, top: &top, search: &search };
     let places = match find_references(&orphans_store_over(project.graph().store()), &io, &target.id) {
         Ok(places) => places,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&error.to_string())),
@@ -24,7 +27,8 @@ pub(super) fn read_references(project: &IndexedProject, target: &Node) -> OneSta
         .iter()
         .copied()
         .filter(|file| {
-            path_within_root_in(io.files, io.root, file).is_some_and(|path| file_stale(project, file, &path))
+            path_within_root_in(project.file_source(), project.root(), file)
+                .is_some_and(|path| file_stale(project, &top, file, &path))
         })
         .collect();
     let kept: Vec<&Place> = places.iter().filter(|place| !stale.contains(place.file.as_str())).collect();
@@ -32,7 +36,7 @@ pub(super) fn read_references(project: &IndexedProject, target: &Node) -> OneSta
     let body = json!({
         "id": id.to_string(),
         "places": kept.iter().copied().map(place_json).collect::<Vec<Value>>(),
-        "files": files_json(project, &paths),
+        "files": files_json(project, &top, &paths),
     });
     let name_only = kept.iter().filter(|place| place.name_only).count();
     OneStateAnswer::Answer {

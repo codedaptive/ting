@@ -1,6 +1,6 @@
 use super::{file_matches_row, PathChecks};
-use ::store::Store;
 use crate::grep::lookup::is_line_only_language;
+use ::store::Store;
 use ::tool_support::text_search::GrepError;
 use ::tool_support::text_search::RawHit;
 use std::collections::HashSet;
@@ -22,7 +22,10 @@ pub(crate) fn check_paths(
         let row = store
             .file_by_path(&hit.path)
             .map_err(|error| GrepError::Failed(error.to_string()))?;
-        if row.as_ref().is_some_and(|row| is_line_only_language(row.language)) {
+        if row
+            .as_ref()
+            .is_some_and(|row| is_line_only_language(row.language))
+        {
             checks.line_only.insert(hit.path.clone());
         }
         if !held(&hit.path) {

@@ -1,5 +1,5 @@
 use super::{rank_paths, search_files_with, CappedHits, GrepOptions};
-use crate::folder::sparse_head_test_support::SparseHead;
+use crate::folder::{sparse_head_test_support::SparseHead, sparse_top_of};
 use ::ccvcslib::VcsError;
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 use ::shared::{
@@ -66,7 +66,7 @@ impl FileSource for CountingSource<'_> {
 fn zut_search_files_with_sparse_membership() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("grep-sparse");
     let mut fixture = FileSourceFixture::contract();
-    for path in ["faulty/a.rs", "held/a.rs"] {
+    for path in ["faulty/a.rs", "held/a.rs", "left/a.rs"] {
         fixture.files.push((path.into(), b"fn a() {}".to_vec()));
     }
     let memory = MemoryFileSource::from_fixture(&root, &fixture, None, false);
@@ -122,6 +122,8 @@ fn zut_search_files_with_sparse_membership() {
             &vcs,
             &source,
             &root,
+            false,
+            &sparse_top_of(&vcs, &root),
             &paths,
             "fn",
             &GrepOptions::default(),
@@ -140,6 +142,43 @@ fn zut_search_files_with_sparse_membership() {
                 hits.kept().iter().any(|hit| hit.path == "dir/b.rs"),
                 "{name}"
             );
+        }
+    }
+    for (name, layered, error, revision_error, paths, blob_path, expected_unread, expected_hits) in [
+        ("layered view hit", true, None, false, vec!["faulty/a.rs"], "faulty/a.rs", 0, 1),
+        ("layered view failure", true, None, true, vec!["faulty/a.rs"], "faulty/a.rs", 1, 0),
+        ("flat unknown", false, None, false, vec!["faulty/a.rs"], "faulty/a.rs", 1, 0),
+        ("flat left-out path", false, None, false, vec!["left/a.rs"], "left/a.rs", 1, 0),
+        ("layered unknown top", true, Some(VcsError::Unavailable), false, vec!["faulty/a.rs", "held/a.rs", "missing.rs"], "faulty/a.rs", 3, 0),
+        ("layered left-out view hit", true, None, false, vec!["left/a.rs"], "left/a.rs", 0, 1),
+        ("layered left-out view failure", true, None, true, vec!["left/a.rs"], "left/a.rs", 1, 0),
+    ] {
+        let vcs = SparseHead {
+            root: root.clone(),
+            error,
+            revision_error,
+            blob: Some((blob_path, b"fn view_only() {}")),
+            ..Default::default()
+        };
+        let source = CountingSource { inner: &memory, asked: Mutex::default() };
+        let paths: Vec<String> = paths.into_iter().map(String::from).collect();
+        let mut hits = CappedHits::new(rank_paths(&paths), 2);
+        let unread = search_files_with(
+            &vcs,
+            &source,
+            &root,
+            layered,
+            &sparse_top_of(&vcs, &root),
+            &paths,
+            "view_only",
+            &GrepOptions::default(),
+            &mut hits,
+        )
+        .unwrap();
+        assert_eq!((unread, hits.total), (expected_unread, expected_hits), "{name}");
+        assert!(source.asked.into_inner().unwrap().is_empty(), "{name}");
+        if expected_hits == 1 {
+            assert_eq!(hits.kept()[0].text, "fn view_only() {}", "{name}");
         }
     }
 }

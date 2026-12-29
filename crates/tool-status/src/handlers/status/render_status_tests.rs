@@ -64,6 +64,9 @@ fn zut_prints_the_forks_lines_in_its_order() {
     assert_eq!(render_status(&facts(), None), expected_status());
 }
 
+const G41: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const G42: &str = "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae";
+
 #[test]
 fn zut_lineage_section_ends_the_status_text() {
     let cases = [
@@ -79,19 +82,19 @@ fn zut_lineage_section_ends_the_status_text() {
                 parent: Some("root".into()),
                 scope_digest: "scope-digest".into(),
                 newest: Some(StatusLineageGraph {
-                    id: 42,
+                    id: G42.into(),
                     commit: "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678".into(),
                     state: "published".into(),
                 }),
                 in_progress: None,
                 pinned: Some(StatusLineageGraph {
-                    id: 41,
+                    id: G41.into(),
                     commit: "b1c2d3e4f5061728394a5b6c7d8e9f0123456789".into(),
                     state: "retiring".into(),
                 }),
             }]),
             format!(
-                "{}\n\nGraph main: newest 42 at a1b2c3d published; pinned 41 at b1c2d3e",
+                "{}\n\nGraph main: newest {G42} at a1b2c3d published; pinned {G41} at b1c2d3e",
                 expected_status_without_lineage()
             ),
         ),

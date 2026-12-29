@@ -9,6 +9,8 @@ pub mod completeness_reason;
 pub mod dispatch_reachable;
 pub mod index_state_json;
 pub mod index_state_line;
+mod inside_root;
+pub(crate) use inside_root::inside_root;
 mod layer_folder;
 mod name_list;
 pub mod nodes_completeness;
@@ -22,6 +24,7 @@ pub mod stale_block;
 pub mod stale_file_lines;
 pub mod stale_files;
 pub mod stale_files_with;
+pub mod stale_records_with;
 pub mod state_completeness;
 pub mod stored_not_indexed_counts;
 pub mod unresolved_names;
@@ -50,6 +53,7 @@ pub use stale_block::stale_block;
 pub use stale_file_lines::stale_file_lines;
 pub use stale_files::stale_files;
 pub use stale_files_with::stale_files_with;
+pub use stale_records_with::stale_records_with;
 pub use state_completeness::state_completeness;
 pub use stored_not_indexed_counts::stored_not_indexed_counts;
 pub use unresolved_names::unresolved_names;
@@ -91,6 +95,8 @@ mod stale_block_tests;
 mod stale_file_lines_tests;
 #[cfg(test)]
 mod stale_files_with_tests;
+#[cfg(test)]
+mod stale_records_with_tests;
 #[cfg(test)]
 mod stored_not_indexed_counts_tests;
 #[cfg(test)]

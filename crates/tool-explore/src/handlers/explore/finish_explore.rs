@@ -82,6 +82,7 @@ pub(crate) fn finish_explore(
     }
     let emission = collect_explore_emission(
         ctx.project,
+        &ctx.top,
         &ctx.gather.query,
         &ledger.sections,
         &text,

@@ -1,5 +1,6 @@
 use super::ProjectIo;
 use crate::orphans::{OrphansIo, SearchHits};
+use tool_support::folder::view_file_bytes;
 use tool_support::queries_shared::ChangedFile;
 
 impl OrphansIo for ProjectIo<'_> {
@@ -8,8 +9,7 @@ impl OrphansIo for ProjectIo<'_> {
     }
 
     fn source(&self, path: &str) -> Option<String> {
-        let path = graph::disk::path_within_root_in(self.files, self.root, path)?;
-        let bytes = self.files.read_file(&path, u64::MAX).ok()?.bytes?;
+        let bytes = view_file_bytes(self.project, self.top, path).ok().flatten()?;
         Some(String::from_utf8_lossy(&bytes).into_owned())
     }
 

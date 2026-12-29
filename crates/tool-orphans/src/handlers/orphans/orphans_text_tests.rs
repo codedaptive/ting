@@ -121,6 +121,7 @@ fn fixture_files() -> MemoryFileSource {
 }
 
 fn args() -> OrphansArgs { OrphansArgs { base: Some("base".into()), format: None } }
+fn no_read(_: &str) -> Option<Vec<u8>> { None }
 fn no_search(_: &str, _: usize) -> Result<SearchHits, String> { panic!("unexpected search") }
 fn alpha() -> Node {
     serde_json::from_value(serde_json::json!({"id":"a","name":"alpha","kind":"function","qualifiedName":"alpha","filePath":"a.ts","language":"typescript","startLine":1,"endLine":1,"startColumn":0,"endColumn":20,"updatedAt":0})).unwrap()
@@ -132,21 +133,21 @@ fn changed(kind: ChangeKind) -> Changes {
 #[test]
 fn zut_unknown_ref_uses_given_vcs_and_root() {
     let vcs = FakeVcs { exists: false, ..Default::default() };
-    orphans_text_over(&vcs, &Reads::default(), &fixture_files(), &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    orphans_text_over(&vcs, &Reads::default(), &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(*vcs.resolution_calls.borrow(), [(PathBuf::from("/fake/root"), "base".into())]);
 }
 
 #[test]
 fn zut_missing_merge_base_mentions_given_root() {
     let vcs = FakeVcs { ancestor: None, ..Default::default() };
-    let text = orphans_text_over(&vcs, &Reads::default(), &fixture_files(), &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    let text = orphans_text_over(&vcs, &Reads::default(), &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(text, OrphansAnswer::Guidance("✗ \"base\" and HEAD have no merge base in /fake/root".into()));
 }
 
 #[test]
 fn zut_diff_uses_given_vcs_root_and_merge_base() {
     let vcs = FakeVcs::default();
-    orphans_text_over(&vcs, &Reads::default(), &fixture_files(), &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    orphans_text_over(&vcs, &Reads::default(), &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(*vcs.changes_calls.borrow(), [(PathBuf::from("/fake/root"), ChangesSince::Revision(Revision("0123456789abcdef".into())))]);
 }
 
@@ -154,7 +155,7 @@ fn zut_diff_uses_given_vcs_root_and_merge_base() {
 fn zut_file_read_error_is_returned_unchanged() {
     let vcs = FakeVcs { changes: changed(ChangeKind::Added), ..Default::default() };
     let reads = Reads { fail_file: true, ..Default::default() };
-    let error = orphans_text_over(&vcs, &reads, &fixture_files(), &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap_err();
+    let error = orphans_text_over(&vcs, &reads, &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap_err();
     match error {
         StoreError::Unreadable { path, reason } => {
             assert_eq!(path, PathBuf::from("/fake/index"));
@@ -182,6 +183,7 @@ fn orphans_text_over_reports_changed_memory_source_before_search() {
             &vcs,
             project.graph().store(),
             project.file_source(),
+            &no_read,
             &no_search,
             index.root(),
             &args(),
@@ -201,7 +203,7 @@ fn zut_search_uses_given_reads_and_closure() {
         calls.borrow_mut().push((pattern.to_string(), max_hits));
         Err("search seam failed".into())
     };
-    let text = orphans_text_over(&vcs, &reads, &fixture_files(), &search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    let text = orphans_text_over(&vcs, &reads, &fixture_files(), &no_read, &search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(text, OrphansAnswer::ReadGuidance { text: "✗ search seam failed".into(), why: "search cannot run: search seam failed".into(), used: vec![] });
     assert_eq!(calls.borrow().len(), 1);
     assert!(calls.borrow()[0].0.contains("alpha"));
@@ -211,7 +213,7 @@ fn zut_search_uses_given_reads_and_closure() {
 fn zut_pre_image_uses_given_vcs_root_and_merge_base() {
     let vcs = FakeVcs { changes: changed(ChangeKind::Changed), ..Default::default() };
     let reads = Reads { nodes: vec![alpha()], ..Default::default() };
-    orphans_text_over(&vcs, &reads, &fixture_files(), &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    orphans_text_over(&vcs, &reads, &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(*vcs.pre_image_calls.borrow(), [(PathBuf::from("/fake/root"), "0123456789abcdef".into(), "a.ts".into())]);
 }
 

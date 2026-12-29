@@ -5,19 +5,23 @@ use super::rendering::ExploreAnswer;
 use crate::explore::session::ExploreEmission;
 use crate::explore::session::ExploreProjectState;
 use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::server_core::protocol::ToolResult;
 use ::shared::FileRecord;
 use ::store::StateRead;
+use ::tool_support::checkpoint::BudgetedSync;
 use ::tool_support::handlers::xiu::catch_up;
 use ::tool_support::handlers::xiu::RevisionMove;
 use ::tool_support::handlers::OneStateAnswer;
 use ::tool_support::project::IndexedProject;
 use serde_json::Map;
-use std::cell::RefCell;
 use serde_json::Value;
+use std::cell::RefCell;
 
-pub(super) type ExploreRead =
-    (StateRead<Result<(ExploreAnswer, Vec<FileRecord>), String>>, Vec<String>, Option<RevisionMove>);
+pub(super) type ExploreRead = (
+    StateRead<Result<(ExploreAnswer, Vec<FileRecord>), String>>,
+    Vec<String>,
+    Option<RevisionMove>,
+);
 
 pub(super) enum Settled {
     Explore(ExploreRead),
@@ -30,10 +34,15 @@ pub(crate) fn explore_parts(
     args: &Map<String, Value>,
     prior: Option<&ExploreProjectState>,
     node_listed: bool,
-    fresh_sync: Option<&dyn FreshSync>,
+    fresh_sync: Option<BudgetedSync<'_>>,
     files: &RefCell<Vec<String>>,
 ) -> (ToolResult, Option<ExploreEmission>) {
-    let read = || settled(project, read_explore(project, query, args, prior, node_listed));
+    let read = || {
+        settled(
+            project,
+            read_explore(project, query, args, prior, node_listed),
+        )
+    };
     let first = match read() {
         Ok(first) => first,
         Err(done) => return done,

@@ -6,6 +6,8 @@ use ::shared::{Language, NodeKind};
 
 use crate::project::test_project::{file_record, node, TestProject};
 use super::behind;
+use crate::folder::sparse_top_of;
+use ::shared::git::default_vcs;
 
 #[test]
 fn behind_uses_project_source_for_containment_and_staleness() {
@@ -22,7 +24,8 @@ fn behind_uses_project_source_for_containment_and_staleness() {
         fixture.files.push(("a.rs".into(), contents.as_bytes().to_vec()));
         let files = MemoryFileSource::from_fixture(project.root(), &fixture, None, false);
         let opened = project.open().with_file_source(Arc::new(files));
-        assert_eq!(behind(&opened, &[symbol], None), expected, "source bytes: {contents:?}");
+        let top = sparse_top_of(&default_vcs(), project.root());
+        assert_eq!(behind(&opened, &top, &[symbol], None), expected, "source bytes: {contents:?}");
     }
 }
 
@@ -34,7 +37,8 @@ fn absent_left_out_path_is_not_behind_and_absent_held_path_is() {
     fixture.sparse_checkout(&[("inside/a.rs", "fn a() {}\n"), ("outside/b.rs", "fn b() {}\n")], "inside");
     assert!(!fixture.root().join("outside/b.rs").exists());
     let project = fixture.open();
+    let top = sparse_top_of(&default_vcs(), fixture.root());
     for (symbol, expected) in symbols.into_iter().zip([false, true]) {
-        assert_eq!(behind(&project, std::slice::from_ref(&symbol), None), expected, "{}", symbol.file_path);
+        assert_eq!(behind(&project, &top, std::slice::from_ref(&symbol), None), expected, "{}", symbol.file_path);
     }
 }

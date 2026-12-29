@@ -6,16 +6,14 @@ use super::{
 use crate::explore::dedup::served_ranges_for_file;
 use crate::explore::source::file_section_header;
 use crate::explore::source::SourceView;
-use ::tool_support::handlers::xiu::unread;
 pub(crate) fn prepare_file_section(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,
     budget: &FileBudget,
 ) -> Result<Option<FileSection>, String> {
-    if unread(ctx.project, &group.path).is_some() {
+    let Some(snapshot) = read_explore_file(ctx.project, &ctx.top, &group.path)? else {
         return Ok(None);
-    }
-    let snapshot = read_explore_file(ctx.project, &group.path)?;
+    };
     if snapshot.stale {
         return Ok(Some(stale_omitted_section(group, snapshot.fingerprint)));
     }

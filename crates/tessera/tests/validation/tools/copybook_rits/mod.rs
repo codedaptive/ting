@@ -1,9 +1,7 @@
 // codechi:test rit
-//! Fork 4fdda779 explore-cobol-copybook.test.ts:101-161, joining real extract/index/store,
-//! tools' context retrieval and registered explore handler; the CLI case runs the shipped `ccting` binary.
-
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::explore;
+use crate::bounded_output::{bounded_output, try_bounded_output, LIMIT};
 use ::shared::NodeKind;
 use ::tool_explore::explore::context::{find_relevant_context, FindRelevantContextOptions};
 use serde_json::json;
@@ -82,10 +80,12 @@ impl Binary {
 
 impl Drop for Binary {
     fn drop(&mut self) {
-        let _ = self
-            .command(std::env::temp_dir().as_path())
-            .args(["daemon", "--stop"])
-            .output();
+        let _ = try_bounded_output(
+            self.command(std::env::temp_dir().as_path())
+                .args(["daemon", "--stop"]),
+            None,
+            LIMIT,
+        );
     }
 }
 
@@ -93,15 +93,14 @@ fn context(repo: &IndexedRepo, query: &str) -> String {
     let binary = Binary {
         state: repo.root().join("state"),
     };
-    let output = binary
-        .command(repo.root())
+    let mut command = binary.command(repo.root());
+    command
         .arg("context")
         .arg(query)
         .arg("-p")
         .arg(repo.root())
-        .args(["--format", "markdown"])
-        .output()
-        .unwrap();
+        .args(["--format", "markdown"]);
+    let output = bounded_output(&mut command, None, LIMIT);
     assert_eq!(
         output.status.code(),
         Some(0),

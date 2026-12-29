@@ -3,6 +3,7 @@ use crate::handlers::explore::{explore_parts, handle_explore_with_capabilities};
 use ::repo_state::WorktreeIndexMismatch;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{SessionCall, ToolResult};
+use ::tool_support::checkpoint::BudgetedSync;
 use ::tool_support::handlers::required_string;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
@@ -14,6 +15,7 @@ pub(super) fn handle_explore_in_session(
     mismatch: Option<&WorktreeIndexMismatch>,
     session: &SessionCall<'_>,
     node_listed: bool,
+    fresh_sync: Option<BudgetedSync<'_>>,
     files: &RefCell<Vec<String>>,
 ) -> ToolResult {
     let Some(view) = with_explore_state(session, |state| state.view()) else {
@@ -30,7 +32,7 @@ pub(super) fn handle_explore_in_session(
         args,
         prior.as_ref(),
         node_listed,
-        session.fresh_sync,
+        fresh_sync,
         files,
     );
     if let Some(emission) = emission {

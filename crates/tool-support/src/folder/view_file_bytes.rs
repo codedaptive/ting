@@ -1,16 +1,25 @@
-use std::path::Path;
-
+use super::{revision_bytes, sparse_read_of, SparseRead, SparseTop, Unread, ViewFailed};
+use crate::project::IndexedProject;
 use ::ccvcslib::Vcs;
 use ::graph::disk::path_within_root_in;
 use ::server_core::projects::ProjectHandle;
-use ::shared::git::{canonical_path, default_vcs};
-use ::shared::{FileSource, HeldPaths, RevisionFileSource};
+use ::shared::git::default_vcs;
+use ::shared::FileSource;
+use std::path::Path;
 
-use super::{sparse_hold_of, sparse_top_of, SparseHold};
-use crate::project::IndexedProject;
-
-pub fn view_file_bytes(project: &IndexedProject, path: &str) -> Option<Vec<u8>> {
-    view_file_bytes_with(&default_vcs(), project.root(), project.file_source(), !project.has_base(), path)
+pub fn view_file_bytes(
+    project: &IndexedProject,
+    top: &SparseTop,
+    path: &str,
+) -> Result<Option<Vec<u8>>, ViewFailed> {
+    view_file_bytes_with(
+        &default_vcs(),
+        project.root(),
+        project.file_source(),
+        !project.has_base(),
+        top,
+        path,
+    )
 }
 
 pub(crate) fn view_file_bytes_with(
@@ -18,26 +27,14 @@ pub(crate) fn view_file_bytes_with(
     root: &Path,
     files: &dyn FileSource,
     flat: bool,
+    top: &SparseTop,
     path: &str,
-) -> Option<Vec<u8>> {
-    let held = || {
-        files
-            .read_file(&path_within_root_in(files, root, path)?, u64::MAX)
-            .ok()?
-            .bytes
-    };
-    let top = match sparse_hold_of(vcs, &sparse_top_of(vcs, root), path) {
-        SparseHold::Held => return held(),
-        SparseHold::Unknown => return None,
-        SparseHold::LeftOut(_) if flat => return None,
-        SparseHold::LeftOut(top) => top,
-    };
-    let revision = vcs.revision(root).ok()?;
-    let head = RevisionFileSource::new(
-        vcs,
-        &top,
-        Some(&revision),
-        Some(HeldPaths { source: files, is_held: &|_| false }),
-    );
-    head.read_file(&canonical_path(root).join(path), u64::MAX).ok()?.bytes
+) -> Result<Option<Vec<u8>>, ViewFailed> {
+    match sparse_read_of(vcs, top, path, !flat) {
+        SparseRead::Disk => Ok(path_within_root_in(files, root, path)
+            .and_then(|absolute| files.read_file(&absolute, u64::MAX).ok()?.bytes)),
+        SparseRead::Unread(Unread::LeftOut) => Ok(None),
+        SparseRead::Unread(Unread::Unknown) => Err(ViewFailed),
+        SparseRead::View(_) => revision_bytes(vcs, root, files, top, path),
+    }
 }

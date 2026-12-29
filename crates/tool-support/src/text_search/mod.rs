@@ -5,7 +5,6 @@ mod capped_hits_kept;
 mod capped_hits_new;
 mod capped_hits_peak;
 mod default_max_hits;
-mod flat_sparse_drops;
 mod grep_error;
 mod grep_error_fmt;
 mod grep_options;
@@ -30,7 +29,6 @@ mod searchable_paths_result;
 mod text_bytes;
 pub use capped_hits::CappedHits;
 pub use default_max_hits::DEFAULT_MAX_HITS;
-pub(crate) use flat_sparse_drops::flat_sparse_drops;
 pub use grep_error::GrepError;
 pub use grep_options::GrepOptions;
 pub use grep_truncated::GrepTruncated;
@@ -59,8 +57,6 @@ mod capped_hits_kept_tests;
 mod capped_hits_new_tests;
 #[cfg(test)]
 mod capped_hits_peak_tests;
-#[cfg(test)]
-mod flat_sparse_drops_tests;
 #[cfg(test)]
 mod grep_error_fmt_tests;
 #[cfg(test)]

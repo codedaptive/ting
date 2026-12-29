@@ -1,29 +1,16 @@
-//! `ProjectTool::call_with_saved_answer`: the session path with the answer's tokens-saved estimate.
-//! No sibling test: it answers from a real index. The tests of crates/tessera/tests/tools/tool_tokens_saved_*.rs
-//! prove it.
-
 use std::cell::RefCell;
 use std::path::PathBuf;
 
 use super::project_tool::ProjectTool;
+use crate::checkpoint::BudgetedSync;
 use crate::project::IndexedProject;
 use crate::tokens_saved::with_tokens_saved;
 use ::repo_state::WorktreeIndexMismatch;
 use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::SessionCall;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::server_core::protocol::{SessionCall, ToolCall, ToolResult};
 use serde_json::{Map, Value};
 
 impl ProjectTool {
-    /// `call_with_session_answer` for an answer that replaces reading (server spec rules 24-28): `answer` also gets a
-    /// list to note the files that hold its symbols into, in its rank order, and the result carries its tokens-saved
-    /// estimate (`with_tokens_saved`, verb `name`, from the session's `savings`), recorded once per answer. A `json`
-    /// answer gets `saved` inside the answer step, on the handler's own result, so the Checkpoint footer, worktree
-    /// notice and partial-index sign added after it leave the JSON object whole. A text answer gets its line after
-    /// those, so the line is the answer's first. The folder recorded is the opened project's root, or the call's
-    /// project path for an answer given before a project opened (a refusal or the not-indexed guidance), which notes
-    /// no files. An `Err` (no answer) records nothing.
     pub fn call_with_saved_answer(
         &self,
         call: &ToolCall,
@@ -34,19 +21,28 @@ impl ProjectTool {
             &Map<String, Value>,
             Option<&WorktreeIndexMismatch>,
             &RefCell<Vec<String>>,
+            Option<BudgetedSync<'_>>,
         ) -> ToolResult,
     ) -> Result<ToolResult, String> {
         let files = RefCell::new(Vec::new());
         let root: RefCell<Option<PathBuf>> = RefCell::default();
-        let result = self.call_with_session_answer(call, session, |project, args, mismatch| {
-            let project_root = ProjectHandle::root(project).to_path_buf();
-            let mut result = answer(project, args, mismatch, &files);
-            if json {
-                result = with_tokens_saved(result, &project_root, &files.borrow(), self.name, true, session.savings);
-            }
-            root.replace(Some(project_root));
-            result
-        })?;
+        let result =
+            self.call_with_budgeted_answer(call, session, |project, args, mismatch, fresh| {
+                let project_root = ProjectHandle::root(project).to_path_buf();
+                let mut result = answer(project, args, mismatch, &files, fresh);
+                if json {
+                    result = with_tokens_saved(
+                        result,
+                        &project_root,
+                        &files.borrow(),
+                        self.name,
+                        true,
+                        session.savings,
+                    );
+                }
+                root.replace(Some(project_root));
+                result
+            })?;
         match root.into_inner() {
             Some(_) if json => Ok(result),
             root => Ok(with_tokens_saved(

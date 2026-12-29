@@ -27,11 +27,13 @@ fn left_out_paths_are_never_stale_and_held_paths_are_judged_by_the_source() {
         let vcs = SparseHead { root: dir.path.clone(), ..Default::default() };
         let mut record = file_record(path, Language::Rust, 1);
         record.content_hash = hash_content(indexed);
+        let top = sparse_top_of(&vcs, &dir.path);
+        let counts = (vcs.root_calls.load(std::sync::atomic::Ordering::Relaxed), vcs.sparse_calls.load(std::sync::atomic::Ordering::Relaxed));
         assert_eq!(
             stale_unless_left_out_with(
                 &vcs,
                 &files,
-                &sparse_top_of(&vcs, &dir.path),
+                &top,
                 path,
                 Some(&record),
                 &dir.join(path),
@@ -39,6 +41,8 @@ fn left_out_paths_are_never_stale_and_held_paths_are_judged_by_the_source() {
             expected,
             "{path}: {indexed}"
         );
+        assert!(!stale_unless_left_out_with(&vcs, &files, &top, "left/b.rs", None, &dir.join("left/b.rs")));
+        assert_eq!((vcs.root_calls.load(std::sync::atomic::Ordering::Relaxed), vcs.sparse_calls.load(std::sync::atomic::Ordering::Relaxed)), counts, "{path}");
     }
 }
 

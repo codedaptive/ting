@@ -1,4 +1,3 @@
-//! Call-local explore assembly with a typed, trusted decision for follow-up text, never a wire capability key.
 use super::{
     build_explore_empty_answer,
     build_explore_prefix::build_explore_prefix,
@@ -17,6 +16,8 @@ use crate::explore::session::explore_project_key;
 use crate::explore::session::ExploreProjectState;
 use ::graph::graph::reader::GraphReader;
 use ::tool_support::handlers::focus::focus_prefixes_of_call;
+use ::shared::git::default_vcs;
+use ::tool_support::folder::{sparse_read_of, sparse_top_of, SparseRead, Unread};
 use ::tool_support::project::IndexedProject;
 use ::search::search::js_length;
 use serde_json::{Map, Value};
@@ -38,7 +39,8 @@ pub(crate) fn build_explore_with_capabilities(
         budget.default_max_files,
     )?;
     let prefixes = focus_prefixes_of_call(project, args, true);
-    let mut gather = gather_explore(project, raw_query, limits.pin_cap, prefixes.as_deref())?;
+    let top = sparse_top_of(&default_vcs(), project.root());
+    let mut gather = gather_explore(project, &top, raw_query, limits.pin_cap, prefixes.as_deref())?;
     let root = project.root().to_string_lossy();
     let key = explore_project_key(&root);
     let prior = prior.filter(|p| key.is_some() && explore_project_key(&p.project_root) == key);
@@ -58,10 +60,19 @@ pub(crate) fn build_explore_with_capabilities(
         return build_explore_empty_answer(project, &gather, args, prefixes.as_deref(), &mut diag);
     }
     let mut flow = resolve_named_flow(project, &gather.match_query, prefixes.as_deref())?;
-    let flow_text = build_flow_narrative(project, &mut flow, prefixes.as_deref(), node_listed)?;
-    let ranked = rank_explore_files(project, &mut gather, &flow, prefixes.as_deref())?;
+    let flow_text = build_flow_narrative(project, &top, &mut flow, prefixes.as_deref(), node_listed)?;
+    let mut ranked = rank_explore_files(project, &mut gather, &flow, prefixes.as_deref())?;
+    let held = |path: &str| {
+        !matches!(
+            sparse_read_of(&default_vcs(), &top, path, project.has_base()),
+            SparseRead::Unread(Unread::LeftOut)
+        )
+    };
+    ranked.files.retain(|file| held(&file.path));
+    ranked.peripheral.retain(|file| held(&file.path));
     let ctx = RenderContext {
         project,
+        top,
         gather: &gather,
         flow: &flow,
         budget,

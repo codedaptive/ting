@@ -1,5 +1,7 @@
 // codechi:test zit
 use super::file_stale;
+use crate::folder::sparse_top_of;
+use ::shared::git::default_vcs;
 use crate::project::test_project::{file_record, TestProject};
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 use ::shared::Language;
@@ -35,7 +37,8 @@ fn file_stale_respects_sparse_checkout() {
     }
     let files = MemoryFileSource::from_fixture(fixture.root(), &source, None, false);
     let project = fixture.open().with_file_source(Arc::new(files));
+    let top = sparse_top_of(&default_vcs(), fixture.root());
     for (path, expected) in [("inside/a.rs", true), ("outside/b.rs", false)] {
-        assert_eq!(file_stale(&project, path, &fixture.root().join(path)), expected, "{path}");
+        assert_eq!(file_stale(&project, &top, path, &fixture.root().join(path)), expected, "{path}");
     }
 }
