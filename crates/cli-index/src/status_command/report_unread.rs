@@ -18,8 +18,12 @@ pub(super) fn report_unread(
     g: &Glyphs,
     out: &mut dyn Write,
 ) -> Result<Vec<StatusPart>, String> {
-    let status = StatusFacts::partial(call, lineage, vec![Counts, Files, Changes, Store, Worktree]);
     let index_late = facts.is_none();
+    let mut unread = vec![Counts, Files, Changes, Store, Worktree];
+    if index_late && store_format.is_some() {
+        unread.push(StatusPart::IndexState);
+    }
+    let status = StatusFacts::partial(call, lineage, unread);
     let facts = deadline_index_facts(facts.flatten(), call.layer_state.is_some());
     render_unread_index(&status, facts.as_ref(), store_format, json, g, out).map_err(|e| e.to_string())?;
     let mut fault_parts = status.not_read_in_time;

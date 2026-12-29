@@ -9,6 +9,7 @@ pub(crate) enum StatusPart {
     Lineage,
     LayerBuild,
     IndexSync,
+    IndexState,
 }
 
 impl StatusPart {
@@ -27,6 +28,7 @@ impl StatusPart {
             Self::Lineage => "lineage",
             Self::LayerBuild => "layer build",
             Self::IndexSync => "index sync",
+            Self::IndexState => "index state",
         }
     }
 
@@ -48,6 +50,7 @@ impl StatusPart {
             Self::Lineage => &["lineage"],
             Self::LayerBuild => &["layerBuild"],
             Self::IndexSync => &["indexSync"],
+            Self::IndexState => &["indexState"],
         }
     }
 }

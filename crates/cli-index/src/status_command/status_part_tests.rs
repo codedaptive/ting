@@ -13,6 +13,7 @@ fn status_part_text_name() {
         (StatusPart::Lineage, "lineage"),
         (StatusPart::LayerBuild, "layer build"),
         (StatusPart::IndexSync, "index sync"),
+        (StatusPart::IndexState, "index state"),
     ] {
         assert_eq!(part.text_name(), text, "{text}");
     }
@@ -33,5 +34,6 @@ fn status_part_json_keys() {
         (StatusPart::Lineage, &["lineage"][..]),
         (StatusPart::LayerBuild, &["layerBuild"][..]),
         (StatusPart::IndexSync, &["indexSync"][..]),
+        (StatusPart::IndexState, &["indexState"][..]),
     ] { assert_eq!(part.json_keys(), keys, "{keys:?}"); }
 }
