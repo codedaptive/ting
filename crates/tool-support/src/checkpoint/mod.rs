@@ -6,6 +6,8 @@ mod dirty;
 mod format_checkpoint_text;
 mod fresh_asked;
 mod fresh_budget;
+mod fresh_budget_left;
+mod fresh_budget_start;
 mod fresh_checkpoint;
 mod fresh_wait;
 mod measure_pending;
@@ -47,7 +49,9 @@ mod format_checkpoint_text_tests;
 #[cfg(test)]
 mod fresh_asked_tests;
 #[cfg(test)]
-mod fresh_budget_tests;
+mod fresh_budget_left_tests;
+#[cfg(test)]
+mod fresh_budget_start_tests;
 #[cfg(test)]
 mod measure_pending_with_tests;
 #[cfg(test)]

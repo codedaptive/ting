@@ -37,7 +37,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_fresh_checkpoint_and_catch_up_share_one_budget() {
+    fn rit_fresh_checkpoint_and_catch_up_share_one_budget() {
         let fixture = TestProject::new("fresh-checkpoint-shared-budget", &[], false);
         std::fs::write(fixture.root().join("pending.rs"), "fn pending() {}\n").unwrap();
         let project = fixture.open();
@@ -89,7 +89,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_fresh_checkpoint_incomplete_index_is_not_fresh() {
+    fn rit_fresh_checkpoint_incomplete_index_is_not_fresh() {
         for (name, finish_then_begin) in [("incomplete", true), ("unrecorded", false)] {
             let repo = ::shared::test_support::TempDir::new(&format!("fresh-checkpoint-{name}"));
             std::fs::write(repo.join("indexed.rs"), "fn alpha() {}\n").unwrap();

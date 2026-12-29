@@ -44,6 +44,15 @@ fn catch_up_syncs_the_root_once_and_swallows_a_sync_error() {
             true,
         ),
         (
+            "partly spent",
+            false,
+            FreshBudget {
+                started: Instant::now().checked_sub(Duration::from_secs(10)).unwrap(),
+                total_ms: 30_000,
+            },
+            true,
+        ),
+        (
             "budget spent",
             false,
             FreshBudget {
@@ -58,6 +67,8 @@ fn catch_up_syncs_the_root_once_and_swallows_a_sync_error() {
             calls: Mutex::new(Vec::new()),
             fails,
         };
+        let remaining = (budget.started + Duration::from_millis(budget.total_ms))
+            .saturating_duration_since(Instant::now());
         catch_up(
             &project,
             BudgetedSync {
@@ -70,7 +81,11 @@ fn catch_up_syncs_the_root_once_and_swallows_a_sync_error() {
         if should_sync {
             assert_eq!(calls[0].0.as_path(), project.root(), "{name}");
             assert!(calls[0].1 > Duration::ZERO, "{name}");
-            assert!(calls[0].1 <= Duration::from_millis(30_000), "{name}");
+            assert!(
+                calls[0].1 <= remaining,
+                "{name}: sync bound {:?} exceeds {remaining:?} remaining",
+                calls[0].1
+            );
         }
     }
 }

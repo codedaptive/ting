@@ -42,6 +42,7 @@ mod indexed_project_pooled_reads;
 mod indexed_repo;
 mod partial_folder;
 mod project;
+mod project_tool_answer_call;
 mod search_index;
 mod search_rank;
 mod search_sidecar;
