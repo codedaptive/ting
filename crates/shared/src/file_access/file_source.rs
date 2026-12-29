@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use super::{DirListing, FileMetadata, FileRead, FileRequest, FileSourceError, UnnamedEntry};
+use super::{DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSourceError, UnnamedEntry};
 
 pub trait FileSource: Send + Sync {
     fn read_files(&self, requests: &[FileRequest], limit: u64) -> Vec<Result<FileRead, FileSourceError>>;
@@ -20,6 +20,14 @@ pub trait FileSource: Send + Sync {
     fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError>;
 
     fn is_dir(&self, path: &Path) -> bool;
+
+    fn dir_state(&self, path: &Path) -> DirState {
+        if self.is_dir(path) {
+            DirState::Dir
+        } else {
+            DirState::NotDir
+        }
+    }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError>;
 

@@ -1,4 +1,4 @@
-use crate::{DirEntry, DirListing, EntryKind, FileRead, FileRequest, FileSourceError};
+use crate::{DirEntry, DirListing, DirState, EntryKind, FileRead, FileRequest, FileSourceError};
 
 use super::{sorted_listing::sorted_listing, ContractSubject, FileSourceFixture};
 
@@ -112,6 +112,11 @@ fn check_directories(subject: &ContractSubject) {
         ("", true), ("dir", true), ("dir/sub", true), ("empty", true), ("ten.txt", false), ("missing.txt", false),
     ] {
         assert_eq!(source.is_dir(&root.join(path)), expected, "is_dir: {path}");
+        assert_eq!(
+            source.dir_state(&root.join(path)),
+            if expected { DirState::Dir } else { DirState::NotDir },
+            "dir_state: {path}"
+        );
     }
 }
 

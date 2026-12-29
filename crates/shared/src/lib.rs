@@ -65,8 +65,8 @@ pub use edge_kind::EdgeKind;
 pub use extraction_error::ExtractionError;
 pub use extraction_result::ExtractionResult;
 pub use file_access::{
-    empty_if_missing, held_children, read_text, DirEntry, DirListing, EntryKind, FileIdentity, FileMetadata, FileRead,
-    FileRequest, FileSource, FileSourceError, HeldPaths, LinkTarget, RevisionFileSource, UnnamedEntry,
+    empty_if_missing, held_children, read_text, DirEntry, DirListing, DirState, EntryKind, FileIdentity, FileMetadata,
+    FileRead, FileRequest, FileSource, FileSourceError, HeldPaths, LinkTarget, RevisionFileSource, UnnamedEntry,
 };
 pub use file_identity::file_identity;
 pub use file_level_languages::FILE_LEVEL_LANGUAGES;

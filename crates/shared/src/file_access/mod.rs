@@ -1,5 +1,6 @@
 mod dir_entry;
 mod dir_listing;
+mod dir_state;
 mod empty_if_missing;
 #[cfg(test)]
 mod empty_if_missing_tests;
@@ -83,6 +84,7 @@ mod revision_file_source_git_tests;
 
 pub use dir_entry::DirEntry;
 pub use dir_listing::DirListing;
+pub use dir_state::DirState;
 pub use empty_if_missing::empty_if_missing;
 pub use entry_kind::EntryKind;
 pub use link_target::LinkTarget;
