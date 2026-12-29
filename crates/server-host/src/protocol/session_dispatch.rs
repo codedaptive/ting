@@ -94,7 +94,7 @@ impl Session {
     ) -> Value {
         let result = match method {
             "ccting/cliToolCall" => self.cli_tool_call(params, log, readiness),
-            "ccting/cliCommand" => self.cli_command(params, received, readiness),
+            "ccting/cliCommand" => return command_reply(id, self.cli_command(params, received, readiness)),
             "ccting/releaseProject" => self
                 .release_project(params)
                 .map_err(|(code, message)| (code, message, None)),
@@ -115,6 +115,19 @@ impl Session {
             Ok(value) => result_reply(id, value),
             Err((code, message, Some(name))) => error_reply_named(id, code, &message, name),
             Err((code, message, None)) => error_reply(id, code, &message),
+        }
+    }
+}
+
+fn command_reply(id: Value, result: Result<Value, (ErrorCode, String, Option<Value>)>) -> Value {
+    match result {
+        Ok(value) => result_reply(id, value),
+        Err((code, message, data)) => {
+            let mut reply = error_reply(id, code, &message);
+            if let Some(data) = data {
+                reply["error"]["data"] = data;
+            }
+            reply
         }
     }
 }

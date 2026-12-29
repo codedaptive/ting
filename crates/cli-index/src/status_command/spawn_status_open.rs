@@ -7,12 +7,15 @@ use ::server_core::deadline::spawn_read;
 use ::server_core::projects::{project_as_any, ProjectHandle, StatusProject};
 use ::server_core::protocol::CliCommandCall;
 use ::store::StateRead;
-use std::sync::{mpsc::Receiver, Arc};
+use std::sync::{atomic::AtomicBool, mpsc::Receiver, Arc};
 use std::time::Duration;
 
 type Opened = (Arc<dyn ProjectHandle>, StateRead<StatusFacts>);
 
-pub(super) fn spawn_status_open(call: &CliCommandCall<'_>, building: bool) -> Receiver<Result<Opened, OpenFailure>> {
+pub(super) fn spawn_status_open(
+    call: &CliCommandCall<'_>,
+    building: bool,
+) -> (Receiver<Result<Opened, OpenFailure>>, Arc<AtomicBool>) {
     let projects = call.projects.clone();
     let path = call.index_root.clone();
     let name = call.request.folder.clone();
@@ -20,11 +23,13 @@ pub(super) fn spawn_status_open(call: &CliCommandCall<'_>, building: bool) -> Re
     let registry = call.status_registry.clone();
     let deadline = call.deadline.clone();
     let since = std::time::Instant::now().checked_sub(deadline.elapsed());
-    spawn_read(move || {
+    let seen_busy = Arc::new(AtomicBool::new(false));
+    let worker_busy = Arc::clone(&seen_busy);
+    let project = spawn_read(move || {
         let folder = name.as_deref();
         if building
             && !since.is_some_and(|since| projects.opened_status_since(&path, folder, since))
-            && !index_built.unwrap_or_else(|| projects.index_built_in(&path, folder))
+            && !index_built.unwrap_or_else(|| projects.status_index_built_in(&path, folder).unwrap_or(true))
         {
             return Err(OpenFailure::Building);
         }
@@ -47,7 +52,9 @@ pub(super) fn spawn_status_open(call: &CliCommandCall<'_>, building: bool) -> Re
                 Ok((handle, read))
             },
             |failure| matches!(failure, OpenFailure::Busy),
+            &worker_busy,
         )
         .unwrap_or(Err(OpenFailure::Busy))
-    })
+    });
+    (project, seen_busy)
 }

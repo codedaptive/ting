@@ -13,6 +13,7 @@ pub(super) fn report_unread(
     call: &CliCommandCall<'_>,
     facts: Option<Option<IndexBuildFacts>>,
     store_format: Option<i32>,
+    open_busy: bool,
     lineage: Option<Receiver<StatusLineageRead>>,
     json: bool,
     g: &Glyphs,
@@ -20,7 +21,7 @@ pub(super) fn report_unread(
 ) -> Result<Vec<StatusPart>, String> {
     let index_late = facts.is_none();
     let mut unread = vec![Counts, Files, Changes, Store, Worktree];
-    if index_late && store_format.is_some() {
+    if !open_busy {
         unread.push(StatusPart::IndexState);
     }
     let status = StatusFacts::partial(call, lineage, unread);

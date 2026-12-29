@@ -2,6 +2,8 @@ mod builder_guidance;
 mod engine;
 mod engine_is_pinned_open;
 mod engine_layered_levels;
+#[cfg(test)]
+mod engine_layered_levels_tests;
 mod engine_lineage_over;
 #[cfg(test)]
 mod engine_lineage_over_tests;

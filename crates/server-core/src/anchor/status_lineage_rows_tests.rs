@@ -12,6 +12,16 @@ fn status_lineage_rows_follow_current_pins_root_first_without_the_own_level() {
     beside.own_layers[0].generations[1].pins.push("unpinned".into());
     let mut only = beside.clone();
     only.graphs.retain(|graph| graph.graph_id == 9);
+    let mut preparing = state.clone();
+    let mut pending = preparing.graphs[2].clone();
+    pending.graph_id = 14;
+    pending.identity = None;
+    pending.state = StoreState::Preparing;
+    preparing.graphs.push(pending);
+    preparing.branches.push(::store::registry::BranchNewest {
+        repository: "common".into(), branch: "main".into(), parent: None,
+        scope_digest: "one".into(), identity: "base".into(),
+    });
     let mut required = state.clone();
     required.own_layers[0].generations[1].pins = vec!["base".into(), "top".into()];
     let mut graph = required.graphs[1].clone();
@@ -34,33 +44,36 @@ fn status_lineage_rows_follow_current_pins_root_first_without_the_own_level() {
     let own = Layer { base: Some(Revision("fork".into())), ..layer("own") };
     let stack = Ok(Lineage::Layers(vec![layer("main"), layer("work"), layer("top"), own.clone()]));
     let pair = Ok(Lineage::Layers(vec![layer("main"), own]));
-    let main = ("common", "main", None, Some(("one", 3)));
-    let middle = ("common", "work", Some("base"), Some(("two", 5)));
+    let main = (Some("main"), None, Some("one"), Some("base"), None);
+    let middle = (Some("work"), Some("base"), Some("two"), Some("middle"), None);
+    let required_scope = Some("37bfa24e084234c0577303cc56124d5d3cc2842a05774de098aa06d729e3560b");
     for (name, snapshot, answer, expected) in [
         ("chain", &state, Ok(Lineage::Layers(vec![layer("main"), layer("work"), layer("own")])), Some(vec![main, middle])),
         ("omit own", &state, Ok(Lineage::Layers(vec![layer("main"), layer("work")])), Some(vec![main])),
-        ("wrong parent", &state, Ok(Lineage::Layers(vec![layer("work"), layer("own")])), Some(vec![("required-common", "work", None, None)])),
-        ("unnamed level", &state, Ok(Lineage::Layers(vec![Layer { branch: None, ..layer("main") }, layer("work"), layer("own")])), Some(vec![("required-common", "", None, None), ("required-common", "work", None, None)])),
-        ("required middle exists", &required, stack.clone(), Some(vec![main, ("required-common", "work", Some("base"), None), ("common", "top", Some("required-middle"), Some(("three", 13)))])),
-        ("required middle absent", &absent, stack, Some(vec![main, ("required-common", "work", Some("base"), None), ("common", "top", None, Some(("three", 13)))])),
+        ("wrong parent", &state, Ok(Lineage::Layers(vec![layer("work"), layer("own")])), Some(vec![(Some("work"), None, None, None, None)])),
+        ("unnamed level", &state, Ok(Lineage::Layers(vec![Layer { branch: None, ..layer("main") }, layer("work"), layer("own")])), Some(vec![(None, None, None, None, None), (Some("work"), None, None, None, None)])),
+        ("required middle exists", &required, stack.clone(), Some(vec![main, (Some("work"), Some("base"), required_scope, None, None), (Some("top"), Some("required-middle"), Some("three"), Some("top"), None)])),
+        ("required middle absent", &absent, stack, Some(vec![main, (Some("work"), Some("base"), required_scope, None, None), (Some("top"), None, Some("three"), Some("top"), None)])),
         ("flat", &state, Ok(Lineage::Flat), Some(vec![])),
         ("unborn", &state, Err(VcsError::Failed("no commit".into())), Some(vec![])),
         ("failed", &state, Err(VcsError::Unavailable), None),
-        ("preparing only", &only, pair.clone(), Some(vec![("required-common", "main", None, None)])),
-        ("preparing beside published", &beside, pair, Some(vec![main])),
+        ("preparing only", &only, pair.clone(), Some(vec![(Some("main"), None, required_scope, None, None)])),
+        ("preparing beside published", &beside, pair.clone(), Some(vec![main])),
+        ("preparing without identity", &preparing, pair, Some(vec![(Some("main"), None, Some("one"), Some("base"), Some(None))])),
     ] {
         let rows = status_lineage_rows(&StatusVcs(answer), snapshot, Path::new("repo"), Some(".data"));
         let actual = rows.as_ref().map(|rows| {
             rows.iter().map(|row| (
-                Path::new(&row.step.repository).file_name().unwrap().to_str().unwrap(),
-                row.step.branch.as_str(),
-                row.step.parent.as_deref(),
-                row.graphs.pinned.as_ref().map(|pin| (row.step.scope_digest.as_str(), pin.graph_id)),
+                row.branch.as_deref(),
+                row.parent.as_deref(),
+                row.scope_digest.as_deref(),
+                row.pinned.as_ref().and_then(|pin| pin.identity.as_deref()),
+                row.in_progress.as_ref().map(|graph| graph.identity.as_deref()),
             )).collect::<Vec<_>>()
         });
         assert_eq!(actual, expected, "{name}");
-        if name == "required middle exists" || name == "required middle absent" {
-            assert_eq!(rows.as_ref().unwrap()[1].step.scope_digest, "37bfa24e084234c0577303cc56124d5d3cc2842a05774de098aa06d729e3560b", "{name}");
+        if name == "preparing without identity" {
+            assert_eq!(rows.as_ref().unwrap()[0].newest.as_ref().unwrap().identity.as_deref(), Some("base"));
         }
     }
 }

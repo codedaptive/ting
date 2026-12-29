@@ -14,9 +14,9 @@ fn zut_status_lineage_json_field() {
     for (lineage, late, expected, missing) in [
         (Some(moving_pin()), vec![], Some(json!([{
             "branch": "main", "parent": "base", "scopeDigest": "scope",
-            "newest": {"id": 8, "commit": "aaaaaaa1", "state": "published"},
-            "inProgress": {"id": 9, "commit": "bbbbbbb2", "state": "publishing"},
-            "pinned": {"id": 6, "commit": "ccccccc3", "state": "retiring"}
+            "newest": {"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "commit": "aaaaaaa1", "state": "published"},
+            "inProgress": {"id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "commit": "bbbbbbb2", "state": "publishing"},
+            "pinned": {"id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "commit": "ccccccc3", "state": "retiring"}
         }])), None),
         (Some(StatusLineageRead::Read(vec![])), vec![], Some(json!([])), None),
         (Some(StatusLineageRead::NotRead), vec![], Some(Value::Null), None),

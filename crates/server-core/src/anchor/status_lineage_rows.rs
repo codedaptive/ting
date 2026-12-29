@@ -1,8 +1,8 @@
 use super::{current_generation::current_generation, own_layer_key_in};
-use crate::projects::StatusLineageRow;
+use crate::projects::{StatusLineageRow, StatusLineageRowGraph};
 use ::repo_state::{choose_required_chain, commit_scope_digest, git_common_dir, read_folder_lineage};
 use ::repo_state::{FolderLineage, RequiredChain, RequiredStep, Revision, Vcs};
-use ::store::registry::{lineage_read, LineageStep, RegistryState, StoreState};
+use ::store::registry::{lineage_read, LineageGraph, LineageStep, RegistryState, StoreState};
 use std::cell::LazyCell;
 use std::path::{Path, PathBuf};
 
@@ -25,35 +25,35 @@ pub fn status_lineage_rows(
         let pinned = level.branch.as_deref().and_then(|branch| {
             ::builder::recorded_pinned_graph(state, pins, branch, parent.as_deref())
         });
-        let branch = level.branch.unwrap_or_default();
-        let (step, identity) = match pinned {
+        let (repository, scope_digest, identity) = match pinned {
             Some(graph) => (
-                LineageStep {
-                    repository: graph.repository.clone(),
-                    branch,
-                    parent,
-                    scope_digest: graph.scope_digest.clone(),
-                },
+                graph.repository.clone(),
+                Some(graph.scope_digest.clone()),
                 graph.identity.clone(),
             ),
             None => match &*required {
                 Some((common, steps)) => {
                     let commit = steps.get(position).map(|step| &step.commit);
-                    unpinned_step(vcs, state, common, commit, branch, parent)
+                    unpinned_key(vcs, state, common, commit, parent.as_deref())
                 }
-                None => (
-                    LineageStep {
-                        repository: String::new(),
-                        branch,
-                        parent,
-                        scope_digest: String::new(),
-                    },
-                    None,
-                ),
+                None => (String::new(), None, None),
             },
         };
+        let step = LineageStep {
+            repository,
+            branch: level.branch.clone().unwrap_or_default(),
+            parent,
+            scope_digest: scope_digest.clone().unwrap_or_default(),
+        };
         let graphs = lineage_read(state, Some(&key), std::slice::from_ref(&step)).pop()?;
-        rows.push(StatusLineageRow { step, graphs });
+        rows.push(StatusLineageRow {
+            branch: level.branch,
+            parent: step.parent,
+            scope_digest,
+            newest: graphs.newest.map(|graph| row_graph(state, graph)),
+            in_progress: graphs.in_progress.map(|graph| row_graph(state, graph)),
+            pinned: graphs.pinned.map(|graph| row_graph(state, graph)),
+        });
         parent = identity;
     }
     Some(rows)
@@ -68,36 +68,41 @@ fn required_steps(vcs: &dyn Vcs, root: &Path) -> Option<(PathBuf, Vec<RequiredSt
     Some((common, steps))
 }
 
-fn unpinned_step(
+fn unpinned_key(
     vcs: &dyn Vcs,
     state: &RegistryState,
     common: &Path,
     commit: Option<&Revision>,
-    branch: String,
-    parent: Option<String>,
-) -> (LineageStep, Option<String>) {
-    let step = LineageStep {
-        repository: common.to_string_lossy().into_owned(),
-        branch,
-        parent,
-        scope_digest: commit.map_or_else(String::new, |commit| {
-            commit_scope_digest(vcs, common, commit)
-        }),
-    };
-    let identity = commit.and_then(|commit| {
+    parent: Option<&str>,
+) -> (String, Option<String>, Option<String>) {
+    let repository = common.to_string_lossy().into_owned();
+    let scope_digest = commit.map(|commit| commit_scope_digest(vcs, common, commit));
+    let identity = commit.zip(scope_digest.as_deref()).and_then(|(commit, scope_digest)| {
         state
             .graphs
             .iter()
             .filter(|graph| {
                 graph.state == StoreState::Published
-                    && graph.repository == step.repository
+                    && graph.repository == repository
                     && graph.commit == commit.0
-                    && graph.parent == step.parent
-                    && graph.scope_digest == step.scope_digest
+                    && graph.parent.as_deref() == parent
+                    && graph.scope_digest == scope_digest
             })
             .max_by_key(|graph| graph.graph_id)?
             .identity
             .clone()
     });
-    (step, identity)
+    (repository, scope_digest, identity)
+}
+
+fn row_graph(state: &RegistryState, graph: LineageGraph) -> StatusLineageRowGraph {
+    StatusLineageRowGraph {
+        identity: state
+            .graphs
+            .iter()
+            .find(|record| record.graph_id == graph.graph_id)
+            .and_then(|record| record.identity.clone()),
+        commit: graph.commit,
+        state: graph.state,
+    }
 }

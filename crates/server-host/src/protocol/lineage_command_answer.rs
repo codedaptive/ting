@@ -7,7 +7,7 @@ pub(super) fn lineage_command_answer(
     levels: usize,
     json: bool,
     exits_zero: bool,
-) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+) -> Result<Value, (ErrorCode, String, Option<Value>)> {
     let guidance = lineage_guidance(root, levels);
     let stdout = if json { json!({"message": guidance}).to_string() } else { guidance };
     let answer = CliCommandAnswer { stdout: format!("{stdout}\n"), exit_code: if exits_zero { 0 } else { 1 }, ..Default::default() };

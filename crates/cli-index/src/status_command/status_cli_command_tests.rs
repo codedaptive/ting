@@ -84,14 +84,16 @@ fn status_deadline_fence_and_late_open() {
             } else {
                 assert!(value["index"].is_object());
                 assert!(value["index"]["state"].is_null());
-                assert!(!value["notReadInTime"].as_array().unwrap().iter().any(|part| part == "index" || part == "indexState"));
+                let unread = value["notReadInTime"].as_array().unwrap();
+                assert!(!unread.iter().any(|part| part == "index"));
+                assert!(unread.iter().any(|part| part == "indexState"));
             }
         } else if held {
             assert!(result.stdout.contains("Index is being rebuilt or removed"));
         } else {
             assert!(result.stdout.contains("Index:   unknown, built with unknown (extraction unknown)"));
             assert!(
-                result.stdout.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check\n"),
+                result.stdout.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check, index state\n"),
                 "{}", result.stdout
             );
         }
@@ -248,12 +250,12 @@ fn check_late_open(available: bool, built: bool, stacked: bool) {
         if json {
             let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
             let late = value["notReadInTime"].as_array().unwrap();
+            assert!(value.get("indexState").is_none(), "{value}");
+            assert!(late.iter().any(|key| key == "indexState"), "{value}");
             if available {
                 if stacked {
                     assert_eq!(value["index"].get("state"), Some(&serde_json::Value::Null));
                     assert!(value.get("completeness").is_none());
-                    assert!(value.get("indexState").is_none());
-                    assert!(!late.iter().any(|key| key == "indexState"));
                 } else {
                     assert_eq!(value["index"]["state"], "complete");
                 }
@@ -263,16 +265,17 @@ fn check_late_open(available: bool, built: bool, stacked: bool) {
             } else {
                 assert!(value["index"].is_object());
                 assert!(value["index"]["state"].is_null());
-                assert!(!late.iter().any(|key| key == "index" || key == "indexState"));
+                assert!(!late.iter().any(|key| key == "index"));
             }
         } else {
             let text = String::from_utf8(out).unwrap();
+            assert!(text.lines().find(|line| line.starts_with("Not read in time:")).is_some_and(|line| line.ends_with(", index state")), "{text}");
             if available {
                 if stacked {
                     assert!(text.contains("Index:   unknown, built with 1.1.3 (extraction 12)"));
                     assert!(!text.contains("May be missing edges"));
                     assert!(!text.contains("incomplete-index"));
-                    assert!(text.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check\n"));
+                    assert!(text.ends_with("Not read in time: counts, file health, changes on disk, index file, worktree check, index state\n"));
                 } else {
                     assert!(text.contains("Index:   complete, built with 1.1.3 (extraction 12)"));
                 }
@@ -373,6 +376,7 @@ mod integration {
                 assert!(result.stdout.lines().any(|line| line == "Format:  unknown"), "{}", result.stdout);
                 let line = result.stdout.lines().find(|line| line.starts_with("Not read in time:")).unwrap();
                 assert!(!line.contains("index format and state"), "{}", result.stdout);
+                assert!(!line.contains("index state"), "{}", result.stdout);
             }
         }
     }

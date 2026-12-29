@@ -30,7 +30,7 @@ impl Session {
         params: Option<&Value>,
         received: std::time::Instant,
         readiness: &mut CallReadiness,
-    ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+    ) -> Result<Value, (ErrorCode, String, Option<Value>)> {
         if !self.control_client {
             let message = "ccting/cliCommand is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
@@ -81,7 +81,7 @@ impl Session {
                 CliRoot::OverCeiling(root, levels) => {
                     return lineage_command_answer(&root, levels, json(), command.exits_zero_with_guidance());
                 }
-                CliRoot::Missing => return Err(not_initialized_error(&request.start)),
+                CliRoot::Missing => return Err(missing_error(&request, no_wait, &reads.2)),
             }
         };
         let key = folder_key(picked.as_deref().unwrap_or(&request.start), request.folder.as_deref());
@@ -136,8 +136,17 @@ impl Session {
     }
 }
 
+fn missing_error(request: &CliCommandRequest, no_wait: bool, late: &[&str]) -> (ErrorCode, String, Option<Value>) {
+    let (code, message, name) = not_initialized_error(&request.start);
+    let mut data = serde_json::json!({"errorName": name});
+    if no_wait && late.contains(&"lineage") {
+        data["notReadInTime"] = serde_json::json!(late);
+    }
+    (code, message, Some(data))
+}
+
 fn serialize(answer: ::server_core::protocol::CliCommandAnswer)
-    -> Result<Value, (ErrorCode, String, Option<&'static str>)>
+    -> Result<Value, (ErrorCode, String, Option<Value>)>
 {
     serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
 }

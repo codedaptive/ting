@@ -19,6 +19,12 @@ mod open_projects_index_built_in;
 #[cfg(test)]
 mod open_projects_index_built_in_tests;
 mod open_projects_select_built_root;
+mod status_built_check;
+pub use status_built_check::StatusBuiltCheck;
+mod open_projects_status_index_built_in;
+#[cfg(test)]
+mod open_projects_status_index_built_in_tests;
+mod open_projects_with_status_built_check;
 mod open_projects_new;
 mod open_projects_next_due;
 mod open_projects_open;
@@ -77,6 +83,7 @@ mod project_table;
 mod status_project_handle;
 mod status_open_is_idle_and_unused;
 mod status_lineage_row;
+mod status_lineage_row_graph;
 mod status_lineage_read;
 mod status_registry_state;
 mod status_open_error;
@@ -91,6 +98,7 @@ mod status_project;
 mod status_project_over;
 pub use open_status_project::open_status_project;
 pub use status_lineage_row::StatusLineageRow;
+pub use status_lineage_row_graph::StatusLineageRowGraph;
 pub use status_lineage_read::StatusLineageRead;
 pub use status_registry_state::StatusRegistryState;
 pub use status_open_error::StatusOpenError;

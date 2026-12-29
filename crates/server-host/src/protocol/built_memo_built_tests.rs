@@ -5,6 +5,7 @@ use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
 use ::shared::git::canonical_path;
 use ::shared::test_repo::TempDir;
+use ::store::StoreError;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex};
@@ -27,6 +28,14 @@ fn built_memo_checks_each_folder_once() {
         assert_eq!([memo.built(&engine, dir, None), memo.built(&engine, dir, None)], [built, built], "{case}");
     }
     assert_eq!(*checked.lock().unwrap(), vec![tmp.path.clone(), below]);
+}
+
+#[test]
+fn built_memo_counts_a_folder_whose_status_check_errs_as_built() {
+    let projects = OpenProjects::new(open_fake_project(), None)
+        .with_status_built_check(Arc::new(|_: &Path, _: Option<&str>| Err(StoreError::ReadOnly)));
+    let engine = Engine::new(ToolRegistry::new(), projects);
+    assert!(BuiltMemo::default().built(&engine, Path::new("/nonexistent/built-memo-held"), None));
 }
 
 #[test]

@@ -46,7 +46,7 @@ fn zut_status_lineage_text() {
     use ::server_core::projects::StatusLineageRead;
 
     for (lineage, late, expected, unread) in [
-        (Some(moving_pin()), vec![], Some("Graph main: newest 8 at aaaaaaa published; in progress 9 at bbbbbbb publishing; pinned 6 at ccccccc"), None),
+        (Some(moving_pin()), vec![], Some("Graph main: newest aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa at aaaaaaa published; in progress bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb at bbbbbbb publishing; pinned cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc at ccccccc"), None),
         (Some(StatusLineageRead::NotRead), vec![], Some("**Lineage:** not read (no registry, another format, or busy)"), None),
         (Some(StatusLineageRead::Read(vec![])), vec![], None, None),
         (None, vec![StatusPart::Lineage], None, Some("lineage")),

@@ -1,12 +1,11 @@
 use super::lineage_json::lineage_json;
 use super::status_facts::StatusFacts;
-use super::status_lineage_of;
 use ::serde_json::{json, Value};
 
 impl StatusFacts {
     pub(super) fn add_read_parts(&self, report: &mut Value) {
         if let Some(read) = &self.lineage {
-            report["lineage"] = lineage_json(&status_lineage_of(read));
+            report["lineage"] = lineage_json(read);
         }
         if !self.not_read_in_time.is_empty() {
             let keys: Vec<_> = self.not_read_in_time.iter().flat_map(|part| part.json_keys()).copied().collect();

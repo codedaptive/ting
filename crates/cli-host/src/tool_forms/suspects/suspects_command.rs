@@ -39,7 +39,7 @@ pub fn suspects_command(
         ask_server_tool(&env, "suspects", suspects_handler_args(&parsed)?, &start, err)
             .map(|called| Some((called, parsed.json)))
             .map_err(|failure| match failure {
-                ControlFailure::NotInitialized => no_index,
+                ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage => no_index,
                 ControlFailure::Failed(why) => format!("✗ suspects failed: {why}"),
             })
     });

@@ -1,35 +1,33 @@
 use super::lineage_json::lineage_json;
+use super::status_lineage_of_tests::moving_pin;
 use ::serde_json::json;
-use ::tool_status::handlers::status::{StatusLineage, StatusLineageGraph, StatusLineageStep};
+use ::server_core::projects::{StatusLineageRead, StatusLineageRow, StatusLineageRowGraph};
+use ::store::registry::StoreState;
 
 #[test]
 fn zut_status_lineage_json() {
     for (read, expected) in [
-        (StatusLineage::NotRead, json!(null)),
-        (StatusLineage::Read(vec![]), json!([])),
-        (StatusLineage::Read(vec![StatusLineageStep {
-            branch: "base".into(),
-            parent: None,
-            scope_digest: "all".into(),
-            newest: None,
-            in_progress: None,
-            pinned: None,
+        (StatusLineageRead::NotRead, json!(null)),
+        (StatusLineageRead::Read(vec![]), json!([])),
+        (StatusLineageRead::Read(vec![StatusLineageRow {
+            branch: Some("base".into()), parent: None, scope_digest: Some("all".into()),
+            newest: None, in_progress: None, pinned: None,
         }]), json!([{
             "branch": "base", "parent": null, "scopeDigest": "all",
             "newest": null, "inProgress": null, "pinned": null
         }])),
-        (StatusLineage::Read(vec![StatusLineageStep {
-            branch: "main".into(),
-            parent: Some("base".into()),
-            scope_digest: "scope".into(),
-            newest: Some(StatusLineageGraph { id: 8, commit: "aaaaaaa1".into(), state: "published".into() }),
-            in_progress: Some(StatusLineageGraph { id: 9, commit: "bbbbbbb2".into(), state: "publishing".into() }),
-            pinned: Some(StatusLineageGraph { id: 6, commit: "ccccccc3".into(), state: "retiring".into() }),
+        (StatusLineageRead::Read(vec![StatusLineageRow {
+            branch: None, parent: None, scope_digest: None, newest: None,
+            in_progress: Some(StatusLineageRowGraph { identity: None, commit: "12345678".into(), state: StoreState::Preparing }), pinned: None,
         }]), json!([{
+            "branch": null, "parent": null, "scopeDigest": null, "newest": null,
+            "inProgress": {"id": null, "commit": "12345678", "state": "preparing"}, "pinned": null
+        }])),
+        (moving_pin(), json!([{
             "branch": "main", "parent": "base", "scopeDigest": "scope",
-            "newest": {"id": 8, "commit": "aaaaaaa1", "state": "published"},
-            "inProgress": {"id": 9, "commit": "bbbbbbb2", "state": "publishing"},
-            "pinned": {"id": 6, "commit": "ccccccc3", "state": "retiring"}
+            "newest": {"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "commit": "aaaaaaa1", "state": "published"},
+            "inProgress": {"id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "commit": "bbbbbbb2", "state": "publishing"},
+            "pinned": {"id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "commit": "ccccccc3", "state": "retiring"}
         }])),
     ] {
         assert_eq!(lineage_json(&read), expected, "{read:?}");
