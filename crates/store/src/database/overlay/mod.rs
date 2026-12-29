@@ -245,6 +245,7 @@ mod merged_substring_matches;
 mod merged_value_counts;
 mod open;
 mod open_graph_reader;
+mod open_graph_reader_with;
 mod open_reader;
 mod open_status_graph_reader;
 mod overlay_base;

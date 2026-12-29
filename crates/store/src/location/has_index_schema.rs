@@ -1,14 +1,14 @@
 use std::fs::Metadata;
 use std::path::Path;
 
+use super::is_sqlite_sized::is_sqlite_sized;
 use super::probe_schema::probe_schema;
 use super::schema_memo::{self, MemoKey};
 use super::schema_probe_result::SchemaProbeResult;
 use super::sidecar_path::sidecar_path;
 
-pub(super) const SQLITE_HEADER_SIZE: u64 = 100;
 pub(super) fn has_index_schema(path: &Path, metadata: &Metadata) -> bool {
-    if !metadata.is_file() || metadata.len() < SQLITE_HEADER_SIZE {
+    if !is_sqlite_sized(metadata.is_file(), metadata.len()) {
         return false;
     }
     let inspect = || {
