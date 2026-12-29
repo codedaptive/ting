@@ -191,7 +191,6 @@ pub use root_top::RootTop;
 pub use root_top_of::root_top_of;
 use route_pending_counts::route_pending_counts;
 pub use scope_digest::scope_digest;
-pub(crate) use scope_digest::scope_digest_reading;
 pub use scope_digest_key::SCOPE_DIGEST_KEY;
 pub use scope_verdict::ScopeVerdict;
 pub use set_default_measurement_timeout::set_default_measurement_timeout;

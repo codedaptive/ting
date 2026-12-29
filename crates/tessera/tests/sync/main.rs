@@ -135,6 +135,7 @@ mod zit_lineage_ceiling;
 mod zit_recorded_lineage_watch;
 mod zit_required_chain;
 mod zit_watch_gate;
+mod zit_status_depth_cost;
 mod zit_status_while_builder_starts;
 mod zit_sparse_pending_count;
 mod zit_sparse_left_out_paths;

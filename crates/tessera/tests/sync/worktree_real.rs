@@ -8,6 +8,8 @@ use ::repo_state::list_git_worktrees;
 use ::repo_state::nested_repository_below;
 use ::repo_state::ChangedPath;
 use ::repo_state::GitVcs;
+use ::repo_state::IgnoreRuleFile;
+use ::repo_state::Lineage;
 use ::repo_state::Revision;
 use ::repo_state::SiblingWorkingCopy;
 use ::repo_state::Vcs;
@@ -113,7 +115,7 @@ fn is_numbered(name: &str, prefix: &str) -> bool {
 /// `GitVcs` puts on each git read (10 s without progress, 60 s in all). Records only questions asked through this
 /// wrapper, not fixture setup commands; it asks nothing extra.
 #[derive(Default)]
-struct RecordingVcs {
+pub(crate) struct RecordingVcs {
     phase: Mutex<&'static str>,
     calls: Mutex<Vec<CallRecord>>,
 }
@@ -127,6 +129,19 @@ struct CallRecord {
 }
 
 impl RecordingVcs {
+    pub(crate) fn count(&self) -> usize {
+        self.calls.lock().unwrap().len()
+    }
+
+    pub(crate) fn categories(&self) -> std::collections::BTreeMap<String, usize> {
+        let mut counts = std::collections::BTreeMap::new();
+        for call in self.calls.lock().unwrap().iter() {
+            let name = call.asked.split('(').next().unwrap();
+            *counts.entry(name.to_owned()).or_insert(0) += 1;
+        }
+        counts
+    }
+
     fn enter(&self, phase: &'static str) {
         *self.phase.lock().unwrap() = phase;
     }
@@ -160,6 +175,24 @@ impl RecordingVcs {
 }
 
 impl Vcs for RecordingVcs {
+    fn lineage(&self, dir: &Path) -> Result<Lineage, VcsError> {
+        self.record(dir, "lineage".into(), |vcs| vcs.lineage(dir))
+    }
+
+    fn merge_base(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<Option<Revision>, VcsError> {
+        self.record(dir, format!("merge_base({a:?}, {b:?})"), |vcs| vcs.merge_base(dir, a, b))
+    }
+
+    fn is_ancestor(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<bool, VcsError> {
+        self.record(dir, format!("is_ancestor({a:?}, {b:?})"), |vcs| vcs.is_ancestor(dir, a, b))
+    }
+
+    fn file_bytes_at_revision(&self, dir: &Path, revision: &Revision, path: &str) -> Result<Option<Vec<u8>>, VcsError> {
+        self.record(dir, format!("file_bytes_at_revision({revision:?}, {path:?})"), |vcs| {
+            vcs.file_bytes_at_revision(dir, revision, path)
+        })
+    }
+
     fn revision(&self, dir: &Path) -> Result<Revision, VcsError> {
         self.record(dir, "revision".into(), |vcs| vcs.revision(dir))
     }
@@ -186,6 +219,10 @@ impl Vcs for RecordingVcs {
 
     fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         self.record(dir, "ignore_rule_files".into(), |vcs| vcs.ignore_rule_files(dir))
+    }
+
+    fn ignore_rule_files_by_role(&self, dir: &Path) -> Result<Vec<IgnoreRuleFile>, VcsError> {
+        self.record(dir, "ignore_rule_files_by_role".into(), |vcs| vcs.ignore_rule_files_by_role(dir))
     }
 
     fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> {

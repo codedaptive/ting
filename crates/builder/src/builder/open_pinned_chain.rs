@@ -7,7 +7,7 @@ pub(super) fn open_pinned_chain(
     state_dir: &Path,
     pins: &[(String, String)],
 ) -> Result<Box<dyn OverlayBase>, StoreError> {
-    LayerOpenMode::Waiting.open_pinned_chain(state_dir, pins)
+    LayerOpenMode::Waiting.open_pinned_chain(state_dir, pins, &|| ())
 }
 
 impl LayerOpenMode {
@@ -15,10 +15,12 @@ impl LayerOpenMode {
         self,
         state_dir: &Path,
         pins: &[(String, String)],
+        on_chain_open: &dyn Fn(),
     ) -> Result<Box<dyn OverlayBase>, StoreError> {
         let Some(((identity, branch), above)) = pins.split_first() else {
             return Err(StoreError::NotInRegistry { what: "pins".into() });
         };
+        on_chain_open();
         let bottom = match self {
             Self::Waiting => Store::open_graph_reader(state_dir, identity, branch),
             Self::Status => Store::open_status_graph_reader(state_dir, identity, branch),

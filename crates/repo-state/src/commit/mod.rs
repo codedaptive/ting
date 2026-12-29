@@ -7,9 +7,15 @@ mod commit_listing_content_ids;
 mod commit_scope_digest;
 #[cfg(test)]
 mod commit_scope_digest_tests;
+mod commit_scope_digest_with_facts;
+#[cfg(test)]
+mod commit_scope_digest_with_facts_tests;
 #[cfg(test)]
 mod commit_scope_digest_zit_tests;
 mod commit_scope_paths;
+mod commit_scope_rules;
+#[cfg(test)]
+mod commit_scope_rules_tests;
 mod is_common_dir;
 mod linked_file;
 #[cfg(test)]
@@ -37,7 +43,10 @@ mod write_tree_file;
 
 pub use commit_files::commit_files;
 pub use commit_scope_digest::commit_scope_digest;
+pub use commit_scope_digest_with_facts::commit_scope_digest_with_facts;
 pub use commit_scope_paths::commit_scope_paths;
+pub use commit_scope_rules::commit_scope_rules;
+pub(crate) use commit_scope_rules::scope_rules;
 pub use materialize_commit::materialize_commit;
 pub use outside_inputs_digest::outside_inputs_digest;
 pub use path_stays_inside::path_stays_inside;

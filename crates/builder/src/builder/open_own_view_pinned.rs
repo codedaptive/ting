@@ -29,11 +29,24 @@ impl LayerOpenMode {
         root: &Path,
         index_folder: Option<&str>,
     ) -> Option<Result<(LayeredStore, (String, String)), StoreError>> {
+        let branches = || chain_branches(vcs, root).unwrap_or_default();
+        self.open_current_generation(state_dir, registry, root, index_folder, branches, &|| ())
+    }
+
+    pub(super) fn open_current_generation(
+        self,
+        state_dir: &Path,
+        registry: &RegistryState,
+        root: &Path,
+        index_folder: Option<&str>,
+        lineage: impl FnOnce() -> Vec<String>,
+        on_chain_open: &dyn Fn(),
+    ) -> Option<Result<(LayeredStore, (String, String)), StoreError>> {
         let key = own_layer_key(root, data_folder(index_folder).as_deref());
         let current =
             current_generation(registry, &key).filter(|generation| generation.state == StoreState::Published)?;
-        let lineage = chain_branches(vcs, root).unwrap_or_default();
-        Some(self.open_as_recorded(state_dir, current, lineage).and_then(|(view, branches)| {
+        let opened = self.open_as_recorded(state_dir, registry, current, lineage(), on_chain_open);
+        Some(opened.and_then(|(view, branches)| {
             let root_pin = current.pins.last().cloned().zip(branches.into_iter().next());
             Ok((view, root_pin.ok_or_else(|| StoreError::NotInRegistry { what: "pins".into() })?))
         }))
@@ -42,17 +55,30 @@ impl LayerOpenMode {
     fn open_as_recorded(
         self,
         state_dir: &Path,
+        registry: &RegistryState,
         current: &GenerationRecord,
-        lineage: Vec<String>,
+        mut used: Vec<String>,
+        on_chain_open: &dyn Fn(),
     ) -> Result<(LayeredStore, Vec<String>), StoreError> {
-        let mut used = lineage;
         used.resize(current.pins.len(), String::new());
-        let view = self.open_over(state_dir, current, &used)?;
-        let recorded = recorded_branches(current, view.own_metadata(REQUIRED_CHAIN_KEY)?.as_deref())?;
-        if recorded == used {
-            return Ok((view, used));
+        if matches!(self, Self::Status) {
+            for (identity, branch) in current.pins.iter().rev().zip(&mut used) {
+                let Some(graph) = registry.graphs.iter().find(|graph| graph.identity.as_ref() == Some(identity)) else {
+                    continue;
+                };
+                match graph.branches.as_slice() {
+                    [only] => branch.clone_from(only),
+                    aliases if !aliases.contains(branch) => branch.clear(),
+                    _ => {}
+                }
+            }
         }
-        Ok((self.open_over(state_dir, current, &recorded)?, recorded))
+        let view = self.open_over(state_dir, current, &used, on_chain_open)?;
+        let recorded = recorded_branches(current, view.own_metadata(REQUIRED_CHAIN_KEY)?.as_deref())?;
+        if matches!(self, Self::Waiting) && recorded != used {
+            return Ok((self.open_over(state_dir, current, &recorded, on_chain_open)?, recorded));
+        }
+        Ok((view, recorded))
     }
 
     fn open_over(
@@ -60,9 +86,10 @@ impl LayerOpenMode {
         state_dir: &Path,
         current: &GenerationRecord,
         branches: &[String],
+        on_chain_open: &dyn Fn(),
     ) -> Result<LayeredStore, StoreError> {
         let pins: Vec<(String, String)> = current.pins.iter().rev().cloned().zip(branches.iter().cloned()).collect();
-        let below = self.open_pinned_chain(state_dir, &pins)?;
+        let below = self.open_pinned_chain(state_dir, &pins, on_chain_open)?;
         match self {
             Self::Waiting => LayeredStore::open_reader(&current.file, below),
             Self::Status => LayeredStore::open_status_reader(&current.file, below),

@@ -155,6 +155,9 @@ mod open_own_layer;
 mod open_status_own_layer;
 #[cfg(test)]
 mod open_status_own_layer_tests;
+mod open_status_own_layer_with;
+#[cfg(test)]
+mod open_status_own_layer_with_tests;
 mod open_own_layer_with;
 mod open_own_view;
 mod open_own_view_pinned;
@@ -547,6 +550,7 @@ pub use layer_finished::layer_finished;
 pub use open_layer_base::open_layer_base;
 pub use open_own_layer::open_own_layer;
 pub use open_status_own_layer::open_status_own_layer;
+pub use open_status_own_layer_with::open_status_own_layer_with;
 pub use open_own_view_with_root_graph::open_own_view_with_root_graph;
 pub use own_view_with_root_graph::OwnViewWithRootGraph;
 pub use read_layer_currency_in::read_layer_currency_in;

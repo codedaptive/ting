@@ -1,6 +1,9 @@
 mod choose_required_chain;
 #[cfg(test)]
 mod choose_required_chain_tests;
+mod choose_required_chain_with_facts;
+#[cfg(test)]
+mod choose_required_chain_with_facts_tests;
 mod folder_lineage;
 mod folder_watch_paths;
 #[cfg(test)]
@@ -26,6 +29,7 @@ mod required_step;
 mod split_layers;
 
 pub use choose_required_chain::choose_required_chain;
+pub use choose_required_chain_with_facts::choose_required_chain_with_facts;
 pub use folder_lineage::FolderLineage;
 pub use folder_watch_paths::folder_watch_paths;
 pub use has_no_chain::has_no_chain;
