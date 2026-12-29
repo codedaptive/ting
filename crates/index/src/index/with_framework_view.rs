@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::framework_view::FrameworkView;
 use super::left_out_batch::LeftOutBatch;
-use ::repo_state::{held_in_folder, with_sparse_view, HeldVerdict};
+use ::repo_state::{held_in_folder, with_sparse_view, HeldVerdict, SparseNotRead};
 use ::shared::git::Vcs;
 use ::shared::FileSource;
 use ::source_files::DiskFileSource;
@@ -15,12 +15,15 @@ pub(crate) fn with_framework_view<V: Vcs + Sync, R>(
     commit_tree: bool,
     paths: &[String],
     read: impl FnOnce(&FrameworkView<'_>) -> R,
-) -> R {
+) -> Result<R, SparseNotRead> {
     if commit_tree {
-        return read(&FrameworkView { files: &DiskFileSource, folder: root, is_left_out: &|_| false, head: None });
+        return Ok(read(&FrameworkView { files: &DiskFileSource, folder: root, is_left_out: &|_| false, head: None }));
     }
     let held = held_in_folder(vcs, root);
-    let is_left_out = |path: &str| held(path) != HeldVerdict::Held;
+    if paths.iter().any(|path| held(path) == HeldVerdict::Unknown) {
+        return Err(SparseNotRead);
+    }
+    let is_left_out = |path: &str| held(path) == HeldVerdict::NotHeld;
     with_sparse_view(vcs, root, |files, folder| {
         let left_out = paths
             .iter()

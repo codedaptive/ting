@@ -1,7 +1,7 @@
 use std::path::{is_separator, Path, PathBuf, MAIN_SEPARATOR, MAIN_SEPARATOR_STR};
 
-use super::HeldVerdict;
-use ::shared::FileSource;
+use super::{HeldVerdict, SparseNotRead};
+use ::shared::{FileSource, FileSourceError};
 
 pub(super) struct LayerReader<'r> {
     pub(super) disk: &'r dyn FileSource,
@@ -27,12 +27,31 @@ impl LayerReader<'_> {
         }
     }
 
-    pub(super) fn folder_left_out(&self, rel: &str) -> bool {
-        if rel.is_empty() { self.left_out("") } else { self.left_out(&format!("{rel}/")) }
+    fn folder_verdict(&self, rel: &str) -> HeldVerdict {
+        if rel.is_empty() { (self.held)("") } else { (self.held)(&format!("{rel}/")) }
     }
 
-    pub(super) fn commit_relative(&self, path: &Path) -> Option<String> {
-        self.relative(path).filter(|rel| self.left_out(rel))
+    pub(super) fn folder_left_out(&self, rel: &str) -> bool {
+        self.folder_verdict(rel) == HeldVerdict::NotHeld
+    }
+
+    pub(super) fn listed_folder(&self, path: &Path) -> Result<Option<String>, FileSourceError> {
+        let rel = self.relative(path);
+        if rel.as_deref().is_some_and(|key| self.folder_verdict(key) == HeldVerdict::Unknown) {
+            return Err(SparseNotRead.into());
+        }
+        Ok(rel)
+    }
+
+    pub(super) fn route(&self, path: &Path) -> Result<Option<String>, FileSourceError> {
+        let Some(rel) = self.relative(path) else {
+            return Ok(None);
+        };
+        match (self.held)(&rel) {
+            HeldVerdict::NotHeld => Ok(Some(rel)),
+            HeldVerdict::Held => Ok(None),
+            HeldVerdict::Unknown => Err(SparseNotRead.into()),
+        }
     }
 
     pub(super) fn commit_path(&self, rel: &str, path: &Path) -> PathBuf {
@@ -46,8 +65,12 @@ impl LayerReader<'_> {
         commit
     }
 
-    pub(super) fn with_source<T>(&self, path: &Path, read: impl FnOnce(&dyn FileSource, &Path) -> T) -> T {
-        match self.commit_relative(path) {
+    pub(super) fn with_source<T>(
+        &self,
+        path: &Path,
+        read: impl FnOnce(&dyn FileSource, &Path) -> Result<T, FileSourceError>,
+    ) -> Result<T, FileSourceError> {
+        match self.route(path)? {
             Some(rel) => read(self.commit, &self.commit_path(&rel, path)),
             None => read(self.disk, path),
         }

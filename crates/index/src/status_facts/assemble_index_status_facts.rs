@@ -6,7 +6,7 @@ use super::{
 pub(crate) fn assemble_index_status_facts(
     inputs: StatusFactsInputs<'_>,
     current: u32,
-    detected_now: impl FnOnce() -> Vec<String>,
+    detected_now: impl FnOnce() -> Option<Vec<String>>,
 ) -> IndexStatusFacts {
     let built_with_extraction_version = parse_extraction_version(inputs.indexed_with_extraction_version);
     let stale = is_index_stale(inputs.last_indexed_at, built_with_extraction_version, current);

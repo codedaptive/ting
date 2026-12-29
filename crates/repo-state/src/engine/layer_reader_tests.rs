@@ -2,7 +2,7 @@
 use std::path::Path;
 
 use super::layer_reader::LayerReader;
-use super::HeldVerdict;
+use super::{HeldVerdict, SparseNotRead};
 use ::shared::git::canonical_path;
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 use ::shared::{FileRequest, FileSource};
@@ -181,18 +181,22 @@ fn read_files_takes_each_path_from_its_source_in_request_order() {
     with_reader(|reader| {
         let base = reader.root.parent().unwrap();
         let rows = [
-            ("top/in/a.rs", "disk a"),
-            ("top/out/b.rs", "commit b"),
-            ("top/unknown/c.rs", "disk c"),
-            ("beside/d.rs", "disk d"),
+            ("top/in/a.rs", Some("disk a")),
+            ("top/out/b.rs", Some("commit b")),
+            ("top/unknown/c.rs", None),
+            ("beside/d.rs", Some("disk d")),
         ];
         let requests = rows.map(|(path, _)| FileRequest { path: base.join(path), size: None });
         let results = reader.read_files(&requests, 1024);
         assert_eq!(results.len(), 4);
         for ((path, expected), result) in rows.into_iter().zip(results) {
-            let read = result.unwrap();
-            assert_eq!(read.path, base.join(path));
-            assert_eq!(read.bytes.as_deref(), Some(expected.as_bytes()), "{path}");
+            if let Some(expected) = expected {
+                let read = result.unwrap();
+                assert_eq!(read.path, base.join(path));
+                assert_eq!(read.bytes.as_deref(), Some(expected.as_bytes()), "{path}");
+            } else {
+                assert_eq!(result, Err(::shared::FileSourceError::from(SparseNotRead)), "{path}");
+            }
         }
     });
 }

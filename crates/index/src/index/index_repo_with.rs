@@ -81,7 +81,11 @@ pub(crate) fn index_repo_with(
     let (frameworks, markers) =
         with_framework_view(&default_vcs(), root, options.commit_tree, &paths, |view| {
             detect_framework_names_stamped(view, &paths)
-        });
+        })
+        .map_err(|unread| StoreError::Unreadable {
+            path: root.to_path_buf(),
+            reason: unread.to_string(),
+        })?;
     let total = paths.len();
     let eligible = fresh && options.resolve && store.supports_cold_resolved_write().unwrap_or(false);
     let available = if fresh { (seams.memory)() } else { 0 };

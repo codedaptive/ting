@@ -16,19 +16,30 @@ impl FileSource for LayerReader<'_> {
         let mut commit = Vec::new();
         let mut routes = Vec::with_capacity(requests.len());
         for request in requests {
-            if let Some(rel) = self.commit_relative(&request.path) {
-                commit.push(FileRequest { path: self.commit_path(&rel, &request.path), size: request.size });
-                routes.push(Some(&request.path));
-            } else {
-                disk.push(request.clone());
-                routes.push(None);
+            match self.route(&request.path) {
+                Ok(Some(rel)) => {
+                    commit.push(FileRequest {
+                        path: self.commit_path(&rel, &request.path),
+                        size: request.size,
+                    });
+                    routes.push(Ok(Some(&request.path)));
+                }
+                Ok(None) => {
+                    disk.push(request.clone());
+                    routes.push(Ok(None));
+                }
+                Err(error) => routes.push(Err(error)),
             }
         }
-        let mut disk = self.disk.read_files(&disk, limit).into_iter();
-        let mut commit = self.commit.read_files(&commit, limit).into_iter();
+        let read = |source: &dyn FileSource, batch: &[FileRequest]| {
+            if batch.is_empty() { Vec::new() } else { source.read_files(batch, limit) }
+        };
+        let mut disk = read(self.disk, &disk).into_iter();
+        let mut commit = read(self.commit, &commit).into_iter();
         routes
             .into_iter()
-            .map(|original| {
+            .map(|route| {
+                let original = route?;
                 let results = if original.is_some() { &mut commit } else { &mut disk };
                 let mut read = results.next().ok_or_else(|| {
                     FileSourceError::Io("read_files returned too few results".into())
@@ -42,7 +53,7 @@ impl FileSource for LayerReader<'_> {
     }
 
     fn list_directory(&self, path: &Path) -> Result<DirListing, FileSourceError> {
-        let Some(rel) = self.relative(path) else {
+        let Some(rel) = self.listed_folder(path)? else {
             return self.disk.list_directory(path);
         };
         let (mut listing, disk) = self.read_layers(
@@ -70,7 +81,7 @@ impl FileSource for LayerReader<'_> {
     }
 
     fn unnamed_paths(&self, path: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
-        let Some(rel) = self.relative(path) else {
+        let Some(rel) = self.listed_folder(path)? else {
             return self.disk.unnamed_paths(path);
         };
         let folder = self.commit_path(&rel, path);
@@ -103,11 +114,11 @@ impl FileSource for LayerReader<'_> {
     }
 
     fn is_dir(&self, path: &Path) -> bool {
-        self.with_source(path, |source, path| source.is_dir(path))
+        self.with_source(path, |source, path| Ok(source.is_dir(path))).unwrap_or(false)
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
-        let Some(rel) = self.commit_relative(path) else {
+        let Some(rel) = self.route(path)? else {
             return self.disk.canonicalize(path);
         };
         self.commit.canonicalize(&self.commit_path(&rel, path))?;

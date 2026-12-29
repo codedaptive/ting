@@ -122,7 +122,7 @@ pub(super) fn catch_up_base_moved(
             folder,
             stamp,
             &base_changed,
-            &|p| layer_path_after(vcs, folder, &head, p, membership.holds(p) == Some(false)),
+            &|p| layer_path_after(vcs, folder, &head, p, membership.holds(p)),
             &|| Ok(()),
             &|| stop_requested(cancel),
         )

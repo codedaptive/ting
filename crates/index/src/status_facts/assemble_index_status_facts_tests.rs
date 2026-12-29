@@ -53,7 +53,7 @@ fn zut_framework_change_recommends_reindex_when_stamp_is_current() {
     inputs.last_indexed_at = Some(1);
     inputs.indexed_with_extraction_version = Some("28");
     inputs.resolver_frameworks_at_index = Some(r#"["vue"]"#);
-    let facts = assemble_index_status_facts(inputs, 28, || vec!["react".into()]);
+    let facts = assemble_index_status_facts(inputs, 28, || Some(vec!["react".into()]));
     assert!(!facts.stale);
     assert_eq!(facts.frameworks_changed, Some(FrameworkChanges {
         added: vec!["react".into()], removed: vec!["vue".into()],

@@ -22,6 +22,9 @@ struct MovePass<'a> {
 }
 
 pub(super) fn queue_branch_moves(shared: &ServiceShared, folder: &Path, vcs: &dyn Vcs) {
+    if ::repo_state::lineage_over_ceiling(vcs, folder).is_some() {
+        return;
+    }
     let Some(repository) = git_common_dir(vcs, folder).map(|dir| dir.to_string_lossy().into_owned()) else {
         return;
     };

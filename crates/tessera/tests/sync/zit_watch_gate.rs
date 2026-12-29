@@ -189,6 +189,29 @@ fn zit_vcs_lineage_move_queues_sync_and_records_head() {
 }
 
 #[test]
+fn zit_branch_switch_rearms_the_lineage_watch() {
+    let tree = temp_tree("watch-switch-rearm");
+    let root = tree.root.join("repo");
+    repo(&root, "committed");
+    index(&root);
+    let service = Service::start(&tree.root.join("state"), Some("vcs"), false);
+    service.hold(&root);
+    assert!(wait_for(|| service.service.freshness_in(&root, None).is_some_and(|f| f.watching)));
+    let active = format!("Lineage watch active for {}", root.display());
+    assert!(wait_for(|| service.log.lock().unwrap().iter().filter(|line| line.starts_with(&active)).count() == 1));
+    git(&root, &["switch", "-q", "-c", "other"]);
+    assert!(wait_for(|| service.log.lock().unwrap().iter().filter(|line| line.starts_with(&active)).count() == 2), "{:?}", service.log.lock().unwrap());
+    let mark = service.jobs.all().len();
+    git(&root, &["commit", "--allow-empty", "-q", "-m", "move on other"]);
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let end = format!(" job end sync {} ok", root.display());
+    assert!(wait_for(|| service.jobs.all()[mark..].iter().any(|line| line.ends_with(&end))
+        && indexed_head(&root).as_deref() == Some(head.as_str())), "{:?}", service.jobs.all());
+    assert!(service.jobs.wait_ended_ok("sync", root.to_str().unwrap()));
+    assert_eq!(indexed_head(&root), Some(head));
+}
+
+#[test]
 fn zit_check_freshness_in_follows_a_watched_head_move() {
     let tree = temp_tree("watch-check-freshness-move");
     let root = tree.root.join("repo");

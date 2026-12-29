@@ -17,14 +17,13 @@ use ::watch_sync::WatchSyncError;
 
 #[test]
 fn check_freshness_of_reads_head_only_when_needed() {
-    for (case, watched, stale, moved, fresh, revision, calls, expected, reads, last, moved_after) in [
-        ("watched unchanged", 1, false, false, false, Some("two"), 1, FreshnessCheck::Current, 0, Some("one"), false),
-        ("watched moved", 1, false, true, false, Some("two"), 1, FreshnessCheck::SyncQueued, 1, Some("two"), false),
-        ("flat", 0, false, false, false, Some("one"), 2, FreshnessCheck::Current, 2, Some("one"), false),
-        ("no live watch", 2, false, false, false, Some("one"), 2, FreshnessCheck::Current, 2, Some("one"), false),
-        ("opening", 1, false, true, true, Some("one"), 1, FreshnessCheck::Current, 1, Some("one"), false),
-        ("stale watch", 1, true, false, false, Some("one"), 2, FreshnessCheck::Current, 2, Some("one"), false),
-        ("failed read", 1, false, true, false, None, 1, FreshnessCheck::SyncQueued, 1, None, true),
+    for (case, watched, moved, fresh, revision, calls, expected, reads, last, moved_after) in [
+        ("watched unchanged", 1, false, false, Some("two"), 1, FreshnessCheck::Current, 0, Some("one"), false),
+        ("watched moved", 1, true, false, Some("two"), 1, FreshnessCheck::SyncQueued, 1, Some("two"), false),
+        ("flat", 0, false, false, Some("one"), 2, FreshnessCheck::Current, 2, Some("one"), false),
+        ("no live watch", 2, false, false, Some("one"), 2, FreshnessCheck::Current, 2, Some("one"), false),
+        ("opening", 1, true, true, Some("one"), 1, FreshnessCheck::Current, 1, Some("one"), false),
+        ("failed read", 1, true, false, None, 1, FreshnessCheck::SyncQueued, 1, None, true),
     ] {
         let (shared, _) = idle_shared(case);
         let key = HoldKey { root: "/r".into(), folder: Some("alt".into()) };
@@ -33,7 +32,6 @@ fn check_freshness_of_reads_head_only_when_needed() {
         let mut hold = Hold::opening(1);
         hold.owner = true;
         hold.store = Some(Arc::new(store));
-        hold.watch_stale = stale;
         if watched != 0 {
             let path = if watched == 1 {
                 shared.options.state_dir.clone()

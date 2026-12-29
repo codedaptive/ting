@@ -4,20 +4,26 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use super::layer_reader_tests::memory;
-use super::OwnedLayerFileSource;
+use super::{OwnedLayerFileSource, SparseNotRead};
 use crate::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 use ::shared::git::canonical_path;
-use ::shared::{FileRequest, FileSource};
+use ::shared::{FileRequest, FileSource, FileSourceError};
 
 struct MovingHead {
     top: PathBuf,
     head: Arc<Mutex<String>>,
     builds: AtomicUsize,
+    fail_top: bool,
+    membership_calls: Mutex<Vec<&'static str>>,
 }
 
 impl Vcs for MovingHead {
     fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> {
-        Ok(self.top.clone())
+        if self.fail_top {
+            Err(VcsError::Failed("top failed".into()))
+        } else {
+            Ok(self.top.clone())
+        }
     }
 
     fn revision(&self, _: &Path) -> Result<Revision, VcsError> {
@@ -25,14 +31,17 @@ impl Vcs for MovingHead {
     }
 
     fn own_repository(&self, dir: &Path) -> Result<OwnRepository, VcsError> {
+        self.membership_calls.lock().unwrap().push("own_repository");
         Ok(if dir == self.top { OwnRepository::Embedded } else { OwnRepository::None })
     }
 
     fn sparse_leaves_out(&self, _: &Path, path: &str) -> Result<bool, VcsError> {
+        self.membership_calls.lock().unwrap().push("sparse_leaves_out");
         Ok(path.starts_with("out/"))
     }
 
     fn is_sparse(&self, _: &Path) -> Result<bool, VcsError> {
+        self.membership_calls.lock().unwrap().push("is_sparse");
         self.builds.fetch_add(1, Ordering::Relaxed);
         Ok(true)
     }
@@ -82,6 +91,41 @@ impl Vcs for MovingHead {
     }
 }
 
+fn source_with_failed_top() -> (OwnedLayerFileSource, Arc<MovingHead>, PathBuf) {
+    let top = canonical_path(Path::new("/owned-layer-failed-top/top"));
+    let vcs = Arc::new(MovingHead {
+        top: top.clone(),
+        head: Arc::new(Mutex::new("one".into())),
+        builds: AtomicUsize::new(0),
+        fail_top: true,
+        membership_calls: Mutex::new(vec![]),
+    });
+    let disk = memory(&top, &[("top/in/a.rs", "disk a")]);
+    let commit = memory(&top, &[("top/in/a.rs", "commit a")]);
+    let source = OwnedLayerFileSource::new(
+        vcs.clone(),
+        top.clone(),
+        Arc::new(disk),
+        Arc::new(move |_, read| read(&commit)),
+    );
+    (source, vcs, top)
+}
+
+#[test]
+fn read_files_fails_when_top_read_fails() {
+    let (source, vcs, top) = source_with_failed_top();
+    let requests = [FileRequest { path: top.join("in/a.rs"), size: None }];
+    assert_eq!(source.read_files(&requests, 1024), vec![Err(FileSourceError::from(SparseNotRead))]);
+    assert!(vcs.membership_calls.lock().unwrap().is_empty());
+}
+
+#[test]
+fn metadata_fails_when_top_read_fails() {
+    let (source, vcs, top) = source_with_failed_top();
+    assert_eq!(source.metadata(&top.join("in/a.rs")), Err(FileSourceError::from(SparseNotRead)));
+    assert!(vcs.membership_calls.lock().unwrap().is_empty());
+}
+
 #[test]
 fn read_files_reuses_the_verdict_until_head_moves() {
     fn needs<T: Send + Sync + 'static>() {}
@@ -93,6 +137,8 @@ fn read_files_reuses_the_verdict_until_head_moves() {
         top: top.clone(),
         head: head.clone(),
         builds: AtomicUsize::new(0),
+        fail_top: false,
+        membership_calls: Mutex::new(vec![]),
     });
     let disk = memory(&top, &[("top/in/a.rs", "disk a")]);
     let one = memory(&top, &[("top/out/b.rs", "commit one b")]);

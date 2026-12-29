@@ -114,6 +114,7 @@ impl Vcs for FakeVcs {
     }
 
     fn lineage(&self, dir: &Path) -> Result<Lineage, VcsError> {
+        record(self, "lineage", dir);
         (self.lineage)(dir)
     }
 }

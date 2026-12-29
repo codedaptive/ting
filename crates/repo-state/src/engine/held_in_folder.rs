@@ -11,13 +11,11 @@ where
     V: Vcs + ?Sized + 'a,
     D: Deref<Target = V> + 'a,
 {
-    let (top, prefix) = sparse_context(&*vcs, root);
-    let held = held_verdict_in_working_copy(vcs, &top);
-    move |path| {
-        if prefix.is_empty() {
-            held(path)
-        } else {
-            held(&format!("{prefix}{path}"))
-        }
+    let context = sparse_context(&*vcs, root)
+        .map(|(top, prefix)| (held_verdict_in_working_copy(vcs, &top), prefix));
+    move |path| match &context {
+        None => HeldVerdict::Unknown,
+        Some((held, prefix)) if prefix.is_empty() => held(path),
+        Some((held, prefix)) => held(&format!("{prefix}{path}")),
     }
 }

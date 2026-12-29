@@ -118,7 +118,7 @@ pub(super) fn sync_overlay(
             folder,
             stamp,
             &base_changed,
-            &|p| layer_path_after(vcs, folder, &head, p, membership.holds(p) == Some(false)),
+            &|p| layer_path_after(vcs, folder, &head, p, membership.holds(p)),
             &|| Ok(()),
             &|| stop_requested(cancel),
         )

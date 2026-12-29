@@ -22,11 +22,16 @@ pub(super) fn sync_framework_names(
             files
         }
     };
-    Ok(Some(with_framework_view(
+    with_framework_view(
         &default_vcs(),
         run.root,
         run.options.commit_tree,
         &files,
         |view| DetectionContext::new(view.folder, &files, view.files).framework_names(),
-    )))
+    )
+    .map(Some)
+    .map_err(|unread| StoreError::Unreadable {
+        path: run.root.to_path_buf(),
+        reason: unread.to_string(),
+    })
 }

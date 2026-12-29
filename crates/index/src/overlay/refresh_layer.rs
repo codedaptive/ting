@@ -3,6 +3,7 @@ use std::ops::ControlFlow::{Break, Continue};
 use std::path::Path;
 
 use super::base_owes_layer_synthesis::base_owes_layer_synthesis;
+use ::repo_state::SparseNotRead;
 use ::resolve::synthesis::{
     layer_synthesis_unheld_inputs, refresh_layer_synthesis, SYNTHESIS_PENDING_KEY,
 };
@@ -14,7 +15,7 @@ pub(super) fn refresh_layer(
     root: &Path,
     stamp: i64,
     base_changed: &BTreeSet<String>,
-    read: &dyn Fn(&str) -> Option<String>,
+    read: &dyn Fn(&str) -> Result<Option<String>, SparseNotRead>,
     begin: &dyn Fn() -> Result<(), StoreError>,
     stop: &dyn Fn() -> bool,
 ) -> Result<bool, StoreError> {

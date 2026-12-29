@@ -33,10 +33,11 @@ pub fn read_index_status_facts<R: FileReads + IndexLayer + SyncReads + ?Sized>(
     let facts = assemble_index_status_facts(inputs, EXTRACTION_VERSION, || match reader.file_paths() {
         Ok(paths) => with_framework_view(&default_vcs(), root, false, &paths, |view| {
             frameworks_detected_now(view, &paths)
-        }),
+        })
+        .ok(),
         Err(error) => {
             path_error = Some(error);
-            Vec::new()
+            Some(Vec::new())
         }
     });
     match path_error {

@@ -38,7 +38,7 @@ fn current_head(shared: &ServiceShared, key: &HoldKey, vcs: &dyn Vcs) -> Result<
     {
         let state = shared.lock();
         let hold = state.holds.get(key).ok_or_else(|| not_held(key))?;
-        let watched = !hold.watch_stale && hold.lineage.as_ref().is_some_and(|watch| watch.is_watching());
+        let watched = hold.lineage.as_ref().is_some_and(|watch| watch.is_watching());
         if watched && !hold.head_moved.swap(false, Ordering::SeqCst) {
             return Ok(hold.last_head.clone());
         }

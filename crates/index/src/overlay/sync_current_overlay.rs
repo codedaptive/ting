@@ -107,7 +107,7 @@ pub fn sync_current_overlay(
             root,
             stamp,
             &base_changed,
-            &|p| layer_path_after(vcs, root, &head, p, membership.holds(p) == Some(false)),
+            &|p| layer_path_after(vcs, root, &head, p, membership.holds(p)),
             &begin,
             &|| stop_requested(cancel),
         )

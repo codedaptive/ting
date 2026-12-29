@@ -5,7 +5,7 @@ use std::sync::atomic::AtomicBool;
 use super::overlay_error::OverlayError;
 use crate::project_index::sync_project_with_store_counted;
 use crate::{IndexOptions, IndexProgress, SyncResult};
-use ::repo_state::{with_head_left_out_view, Vcs};
+use ::repo_state::{with_head_left_out_view, Vcs, VcsError};
 use ::search::search::corpus::SearchWriter;
 use ::source_files::ScopeIgnore;
 use ::store::Store;
@@ -38,6 +38,7 @@ pub(super) fn sync_layer_paths(
             cancel,
         )
     })
+    .map_err(|unread| OverlayError::Vcs(VcsError::Failed(unread.to_string().into())))?
     .map_err(|error| OverlayError::Store(error.error))?;
     Ok((result, search))
 }

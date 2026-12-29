@@ -2,6 +2,7 @@
 use std::cell::RefCell;
 
 use super::base_owes_layer_synthesis::base_owes_layer_synthesis;
+use ::repo_state::SparseNotRead;
 
 #[test]
 fn changed_unheld_inputs_or_new_patterns_owe_synthesis() {
@@ -14,15 +15,17 @@ fn changed_unheld_inputs_or_new_patterns_owe_synthesis() {
         (vec![], false, vec![]),
         (vec!["held.ts", "new.ts"], true, vec!["new.ts"]),
         (vec!["held.ts", "used.ts", "new.ts"], true, vec!["new.ts"]),
+        (vec!["unread.ts"], true, vec!["unread.ts"]),
     ] {
         let changed = paths.iter().copied().map(String::from).collect();
         let reads = RefCell::new(Vec::new());
         let owed = base_owes_layer_synthesis(&held, &inputs, &changed, &|path| {
             reads.borrow_mut().push(path.to_owned());
             match path {
-                "used.ts" => None,
-                "other.ts" => Some("run()".into()),
-                _ => Some("class New {}".into()),
+                "used.ts" => Ok(None),
+                "unread.ts" => Err(SparseNotRead),
+                "other.ts" => Ok(Some("run()".into())),
+                _ => Ok(Some("class New {}".into())),
             }
         });
         assert_eq!(owed, expected, "{paths:?}");

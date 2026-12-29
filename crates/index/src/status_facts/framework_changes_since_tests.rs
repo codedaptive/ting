@@ -54,8 +54,7 @@ fn zut_empty_at_index_does_not_detect() {
 
 #[test]
 fn zut_empty_list_at_index_detects() {
-    // fork index.ts:1109-1115: `if (atIndex)` is true for an empty array, so detection runs
-    assert_eq!(framework_changes_since(None, Some("[]"), || vec!["react".into()]),
+    assert_eq!(framework_changes_since(None, Some("[]"), || Some(vec!["react".into()])),
         Some(FrameworkChanges { added: vec!["react".into()], removed: vec![] }));
 }
 
@@ -67,21 +66,28 @@ fn zut_non_string_at_index_does_not_detect() {
 
 #[test]
 fn zut_detects_added_and_removed() {
-    // fork index.ts:1109-1117
-    assert_eq!(framework_changes_since(None, Some(r#"["vue","shared"]"#), || vec!["react".into(), "shared".into()]),
+    assert_eq!(framework_changes_since(None, Some(r#"["vue","shared"]"#), || Some(vec!["react".into(), "shared".into()])),
         Some(FrameworkChanges { added: vec!["react".into()], removed: vec!["vue".into()] }));
 }
 
 #[test]
 fn zut_union_deduplicates_and_sorts() {
-    // fork index.ts:1097-1117
     assert_eq!(framework_changes_since(Some(r#"{"added":["z","a","z"],"removed":["y","b","y"]}"#),
-        Some(r#"["y","c"]"#), || vec!["z".into(), "d".into()]),
+        Some(r#"["y","c"]"#), || Some(vec!["z".into(), "d".into()])),
         Some(FrameworkChanges { added: vec!["a".into(), "d".into(), "z".into()], removed: vec!["b".into(), "c".into(), "y".into()] }));
 }
 
 #[test]
 fn zut_unchanged_frameworks_return_none() {
-    // fork index.ts:1109-1117
-    assert_eq!(framework_changes_since(None, Some(r#"["vue","react"]"#), || vec!["react".into(), "vue".into()]), None);
+    assert_eq!(framework_changes_since(None, Some(r#"["vue","react"]"#), || Some(vec!["react".into(), "vue".into()])), None);
+}
+
+#[test]
+fn zut_frameworks_not_read_are_not_compared() {
+    for (since, expected) in [
+        (None, None),
+        (Some(r#"{"added":["vue"]}"#), Some(FrameworkChanges { added: vec!["vue".into()], removed: vec![] })),
+    ] {
+        assert_eq!(framework_changes_since(since, Some(r#"["react"]"#), || None), expected, "{since:?}");
+    }
 }

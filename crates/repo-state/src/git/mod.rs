@@ -24,6 +24,8 @@ mod test_dir_as_ref;
 #[cfg(any(test, feature = "test-support"))]
 mod test_dir_subdir;
 #[cfg(test)]
+mod fake_vcs_vcs_tests;
+#[cfg(test)]
 mod test_dir_tests;
 #[cfg(test)]
 mod test_dir_as_ref_tests;

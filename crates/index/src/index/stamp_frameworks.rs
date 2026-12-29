@@ -21,6 +21,8 @@ pub(crate) fn stamp_frameworks(
     let detected = with_framework_view(&default_vcs(), root, commit_tree, &stored, |view| {
         let unchanged = stored == scanned && stat_markers(view, &probed) == markers;
         (!unchanged).then(|| DetectionContext::new(view.folder, &stored, view.files).framework_names())
-    });
+    })
+    .ok()
+    .flatten();
     stamp_indexed_frameworks(frameworks, detected.as_deref().unwrap_or(frameworks), write);
 }

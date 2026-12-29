@@ -426,6 +426,9 @@ mod current_watch_paths_tests;
 mod note_lineage_event;
 #[cfg(test)]
 mod note_lineage_event_tests;
+mod lineage_event;
+mod arm_lineage_watch;
+mod rearm_lineage_watch;
 mod stop_watch;
 mod store_close;
 mod store_use;
@@ -748,6 +751,10 @@ mod queue_open_tests;
 mod queue_owed_catch_up_tests;
 #[cfg(test)]
 mod queue_watch_sync_tests;
+#[cfg(test)]
+mod queue_branch_moves_tests;
+#[cfg(test)]
+mod rearm_lineage_watch_tests;
 #[cfg(test)]
 mod rearm_watch_tests;
 #[cfg(test)]

@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use super::layer_reader::LayerReader;
 use super::sparse_context::sparse_context;
-use super::HeldVerdict;
+use super::{HeldVerdict, SparseNotRead};
 use crate::Vcs;
 use ::shared::{
     DirListing, EntryKind, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError,
@@ -16,11 +16,11 @@ pub fn with_head_left_out_view<R>(
     root: &Path,
     paths: &[String],
     read: impl FnOnce(&dyn FileSource) -> R,
-) -> R {
+) -> Result<R, SparseNotRead> {
     if paths.is_empty() {
-        return read(&DiskFileSource);
+        return Ok(read(&DiskFileSource));
     }
-    let (top, prefix) = sparse_context(vcs, root);
+    let (top, prefix) = sparse_context(vcs, root).ok_or(SparseNotRead)?;
     let head = vcs.revision(root).ok();
     let mut entries = HashMap::new();
     for rel in paths {
@@ -32,7 +32,7 @@ pub fn with_head_left_out_view<R>(
         entries.insert(PathBuf::from(rel), bytes);
     }
     let commit = HeadFiles { root, entries };
-    read(&LayerReader {
+    Ok(read(&LayerReader {
         disk: &DiskFileSource,
         commit: &commit,
         root,
@@ -44,7 +44,7 @@ pub fn with_head_left_out_view<R>(
             }
         },
         held_prefixes: &|_| None,
-    })
+    }))
 }
 
 struct HeadFiles<'a> {

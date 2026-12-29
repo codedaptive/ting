@@ -1,15 +1,15 @@
 // codechi:test zut
-use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
-use super::with_head_left_out_view;
+use super::{with_head_left_out_view, SparseNotRead};
 use crate::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 use ::shared::FileSourceError::NotFound;
 
 #[test]
 fn named_paths_read_head_and_unnamed_paths_stay_on_disk() {
-    let vcs = Head(RefCell::default());
     let root = Path::new("/unmaterialized-layer");
+    let vcs = Head { top: Some(root.to_owned()), ..Default::default() };
     let paths = ["outside/edit.rs".into(), "outside/gone.rs".into()];
     with_head_left_out_view(&vcs, root, &paths, |files| {
         for (path, size, content) in [
@@ -22,24 +22,43 @@ fn named_paths_read_head_and_unnamed_paths_stay_on_disk() {
             assert_eq!(files.symlink_metadata(&full).map(|m| m.size), size, "{path}");
             assert_eq!(files.read_file(&full, 4).map(|r| r.bytes), content, "{path}");
         }
-    });
-    assert_eq!(*vcs.0.borrow(), ["outside/edit.rs", "outside/gone.rs"]);
+    })
+    .unwrap();
+    assert_eq!(*vcs.files.lock().unwrap(), ["outside/edit.rs", "outside/gone.rs"]);
 }
 
-struct Head(RefCell<Vec<String>>);
+#[test]
+fn failed_top_blocks_only_views_that_need_head() {
+    let root = Path::new("/failed-top");
+    let vcs = Head::default();
+    for (paths, expected) in [(vec![], Ok(())), (vec!["outside/edit.rs".into()], Err(SparseNotRead))] {
+        let mut read = false;
+        let result = with_head_left_out_view(&vcs, root, &paths, |_| read = true);
+        assert_eq!(result, expected, "{paths:?}");
+        assert_eq!(read, paths.is_empty(), "{paths:?}");
+        assert!(vcs.files.lock().unwrap().is_empty(), "{paths:?}");
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Head {
+    top: Option<PathBuf>,
+    files: Mutex<Vec<String>>,
+}
 
 impl Vcs for Head {
-    fn working_copy_root(&self, root: &Path) -> Result<PathBuf, VcsError> {
-        Ok(root.to_owned())
+    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> {
+        self.top.clone().ok_or_else(|| VcsError::Failed("top failed".into()))
     }
 
     fn revision(&self, _: &Path) -> Result<Revision, VcsError> {
+        assert!(self.top.is_some());
         Ok(Revision("current".into()))
     }
 
     fn file_bytes_at_revision(&self, _: &Path, head: &Revision, path: &str) -> Result<Option<Vec<u8>>, VcsError> {
         assert_eq!(head.0, "current");
-        self.0.borrow_mut().push(path.into());
+        self.files.lock().unwrap().push(path.into());
         Ok((path != "outside/gone.rs").then(|| b"head".to_vec()))
     }
 

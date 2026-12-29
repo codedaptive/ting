@@ -1,9 +1,9 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use super::arm_lineage_watch::arm_lineage_watch;
 use super::check_freshness_of::check_freshness_of;
 use super::hold_key::HoldKey;
-use super::note_lineage_event::note_lineage_event;
 use super::queue_branch_moves::queue_branch_moves;
 use super::service_shared::ServiceShared;
 use ::repo_state::{folder_watch_paths, FolderLineage};
@@ -24,25 +24,7 @@ pub(super) fn start_lineage_watch(
     if paths.is_empty() {
         return None;
     }
-    let weak = Arc::downgrade(shared);
-    let key = key.clone();
-    let started = paths.clone();
-    let on_change = move || {
-        let Some(shared) = weak.upgrade() else { return };
-        if note_lineage_event(&shared, &key, generation, &started, &default_vcs()) {
-            check_lineage_freshness(&shared, &key);
-        }
-    };
-    match LineageWatch::start(&paths, on_change) {
-        Ok(watch) => {
-            shared.log(&format!("Lineage watch active for {root}"));
-            Some(watch)
-        }
-        Err(error) => {
-            shared.log(&format!("could not start lineage watch for {root}: {error:?}"));
-            None
-        }
-    }
+    arm_lineage_watch(shared, key, generation, 0, paths)
 }
 
 pub(super) fn check_lineage_freshness(shared: &ServiceShared, key: &HoldKey) {

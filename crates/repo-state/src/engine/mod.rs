@@ -134,6 +134,10 @@ mod settled_scope_of;
 mod sparse_context;
 #[cfg(test)]
 mod sparse_context_tests;
+pub use sparse_context::sparse_context;
+mod sparse_not_read;
+mod sparse_not_read_file_source_error;
+pub use sparse_not_read::SparseNotRead;
 #[cfg(test)]
 mod sparse_vcs;
 mod stat_says_unchanged;

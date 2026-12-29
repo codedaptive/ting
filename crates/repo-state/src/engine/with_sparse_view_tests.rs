@@ -1,6 +1,9 @@
 // codechi:test zut
-use super::with_sparse_view;
+use std::path::Path;
+
 use super::sparse_vcs::SparseVcs;
+use super::with_head_left_out_view_tests::Head;
+use super::{with_sparse_view, SparseNotRead};
 use crate::temp_dir;
 
 #[test]
@@ -28,5 +31,14 @@ fn with_sparse_view_routes_only_left_out_files_and_their_folders_to_head() {
         ] {
             assert_eq!((files.held.unwrap().is_held)(path), held, "{path}");
         }
-    });
+    })
+    .unwrap();
+}
+
+#[test]
+fn failed_top_skips_the_sparse_view_reader() {
+    let mut read = false;
+    let result = with_sparse_view(&Head::default(), Path::new("/failed-top"), |_, _| read = true);
+    assert_eq!(result, Err(SparseNotRead));
+    assert!(!read);
 }

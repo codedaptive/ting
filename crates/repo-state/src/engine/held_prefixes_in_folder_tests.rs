@@ -42,6 +42,27 @@ fn held_prefixes_are_unavailable_when_sparse_patterns_are_unavailable() {
 }
 
 #[test]
+fn failed_top_read_has_no_prefixes_and_does_not_read_membership() {
+    use crate::git::fake_vcs::FakeVcs;
+    use crate::VcsError;
+
+    let top = temp_dir("held-prefixes-failed-top");
+    fs::create_dir_all(top.join(".jj/working_copy")).unwrap();
+    fs::write(top.join(".jj/working_copy/tree_state"), b"\x1a\x0f\x0a\x07src/lib\x0a\x04docs").unwrap();
+    let vcs = FakeVcs {
+        working_copy_root: Box::new(|_| Err(VcsError::Failed("top failed".into()))),
+        ..FakeVcs::default()
+    };
+    let held = held_prefixes_in_folder(&vcs, &top);
+    for rel in ["", "src"] {
+        assert_eq!(held(rel), None, "{rel:?}");
+        assert!(vcs.calls.borrow().iter().all(|(method, _)| ![
+            "own_repository", "sparse_patterns", "is_sparse"
+        ].contains(method)), "{rel:?}: {:?}", vcs.calls.borrow());
+    }
+}
+
+#[test]
 fn held_prefixes_use_only_successful_git_cone_patterns() {
     let cone = temp_dir("held-prefixes-cone");
     let non_cone = temp_dir("held-prefixes-non-cone");
