@@ -1,5 +1,4 @@
 mod canonical_path;
-mod directory_error;
 mod disk_file_source;
 mod disk_metadata;
 mod entry_kind_of;
@@ -13,8 +12,6 @@ pub(crate) use entry_kind_of::entry_kind_of;
 pub(crate) use followed_kind::followed_kind;
 #[cfg(test)]
 mod canonical_path_tests;
-#[cfg(test)]
-mod directory_error_tests;
 #[cfg(test)]
 mod entry_kind_of_tests;
 #[cfg(test)]
