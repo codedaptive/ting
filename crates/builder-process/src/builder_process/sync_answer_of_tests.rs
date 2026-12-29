@@ -6,7 +6,7 @@ use serde_json::json;
 #[test]
 fn a_sync_reply_answers_its_sync_and_anything_else_is_not_a_sync() {
     let sync = json!({"success":true,"cancelled":false,"filesChecked":4,"added":["src/b.rs"],"modified":[],"removed":[],
-        "unchanged":3,"failed":[],"nodesRemoved":0,"edgesReattached":0,"referencesResurrected":0,
+        "unchanged":3,"failed":[],"notRead":[],"nodesRemoved":0,"edgesReattached":0,"referencesResurrected":0,
         "extraction":{"success":true,"cancelled":false,"filesDiscovered":1,"filesIndexed":1,"filesUnsupported":0,
             "filesSkipped":0,"filesErrored":0,"nodesCreated":2,"edgesCreated":0,"referencesStored":0,"errors":[],
             "resolutionError":null,"totalMs":1.0,"warnings":[]},"warnings":[]});
