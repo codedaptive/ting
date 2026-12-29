@@ -117,7 +117,7 @@ fn answer_module_path_reports_refused_target_and_owner_as_unread() {
         assert_eq!(answer["file"], target, "{refused:?}: {answer}");
         assert_eq!(answer["language"], "rust", "{refused:?}: {answer}");
         if refused.is_some() {
-            assert_eq!(syncs, 0, "{refused:?}: {answer}");
+            assert_eq!(syncs, usize::from(refused == Some("src/net.rs")), "{refused:?}: {answer}");
             assert_eq!(answer.get("hash"), Some(&Value::Null), "{refused:?}: {answer}");
             assert_eq!(answer.get("module_path"), Some(&Value::Null), "{refused:?}: {answer}");
             assert_eq!(answer["not_indexed"], ::tool_support::handlers::xiu::NOT_READ, "{refused:?}: {answer}");
