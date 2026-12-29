@@ -30,11 +30,11 @@ fn zit_open_status_over_chain_names_the_own_index_dir_of_an_unbuilt_layered_fold
         match open_status_over_chain(&state.path, root, None) {
             Ok(_) => failures.push(format!("{case}: an unbuilt folder opened")),
             Err(error) => {
-                let good = error.starts_with("Could not open the Ting database at ")
-                    && error.contains(names.as_str())
-                    && error.contains("ccting.db") == *names_db;
+                let good = error.message.starts_with("Could not open the Ting database at ")
+                    && error.message.contains(names.as_str())
+                    && error.message.contains("ccting.db") == *names_db;
                 if !good {
-                    failures.push(format!("{case}: {error}"));
+                    failures.push(format!("{case}: {}", error.message));
                 }
             }
         }

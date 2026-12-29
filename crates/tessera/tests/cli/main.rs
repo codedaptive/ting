@@ -9,6 +9,7 @@ mod bounded_child_wait_tests;
 mod bounded_run_tests;
 mod builder_help;
 mod catch_up_ends;
+mod cli_layered_project_path;
 mod cli_root_stays_in_repo;
 mod cli_same_answer;
 mod cli_server;

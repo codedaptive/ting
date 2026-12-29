@@ -1,11 +1,11 @@
 use super::built_memo::BuiltMemo;
 use super::first_build_root::first_build_root;
 use super::first_call_own_layer::first_call_own_layer;
-use super::levels_in_layered_checkout::levels_in_layered_checkout;
 use super::published_own_layer::published_own_layer;
 use super::unfinished_index_root::unfinished_index_root;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
+use ::server_core::anchor::levels_in_layered_checkout;
 use ::server_core::projects::folder_key;
 use ::store::Store;
 use std::path::{Path, PathBuf};

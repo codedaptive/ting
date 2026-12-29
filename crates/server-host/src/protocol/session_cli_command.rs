@@ -90,7 +90,7 @@ impl Session {
             None => request.start.clone(),
         };
         let behind = self.engine.builder.as_ref().filter(|_| !own && !no_wait).and_then(|builder| {
-            head_sync_wait(builder, &index_root, key.as_deref(), fresh_call_bound())
+            head_sync_wait(builder, &::shared::git::default_vcs(), &index_root, key.as_deref(), fresh_call_bound())
         });
         let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key.clone()));
         let call = CliCommandCall {

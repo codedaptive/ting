@@ -23,7 +23,7 @@ mod integration {
             open(root)
         });
         let projects = OpenProjects::new(blocked.clone(), None)
-            .with_status_opener(Arc::new(move |root, _| blocked(root)));
+            .with_status_opener(Arc::new(move |root, _| Ok(blocked(root)?)));
         (projects, ready, release)
     }
 

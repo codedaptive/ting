@@ -1,7 +1,7 @@
 use super::open_projects_open_in::SHUTTING_DOWN;
 use super::project_id::ProjectId;
 use super::status_open::StatusOpen;
-use super::{folder_key, OpenProjects, ProjectHandle, ProjectTable};
+use super::{folder_key, OpenProjects, ProjectHandle, ProjectTable, StatusOpenError};
 use ::shared::git::canonical_with_missing_tail;
 use std::path::Path;
 use std::sync::Arc;
@@ -43,7 +43,7 @@ impl OpenProjects {
         root: &Path,
         folder: Option<&str>,
         stamp: Option<String>,
-    ) -> Result<Option<Arc<dyn ProjectHandle>>, String> {
+    ) -> Result<Option<Arc<dyn ProjectHandle>>, StatusOpenError> {
         let root = canonical_with_missing_tail(root);
         let key = folder_key(&root, folder);
         let id = (root, key);
@@ -78,9 +78,9 @@ fn open_uncached(
     id: &ProjectId,
     folder: Option<&str>,
     stamp: Option<String>,
-) -> Result<Option<Arc<dyn ProjectHandle>>, String> {
+) -> Result<Option<Arc<dyn ProjectHandle>>, StatusOpenError> {
     let mut opening = Opening { projects, id, finished: false };
-    let opened: Result<Arc<dyn ProjectHandle>, String> = match &projects.status_opener {
+    let opened: Result<_, StatusOpenError> = match &projects.status_opener {
         Some(open) => open(&id.0, folder),
         None => super::open_status_project(&id.0, &[], folder, None)
             .map(|project| -> Arc<dyn ProjectHandle> { Arc::new(project) }),

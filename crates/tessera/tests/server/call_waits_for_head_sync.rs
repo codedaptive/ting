@@ -15,6 +15,7 @@ struct Fixture {
     _server: Server,
     _temp: TempDir,
     repo: PathBuf,
+    state: PathBuf,
     db_path: PathBuf,
     writer: UnixStream,
     reader: BufReader<UnixStream>,
@@ -68,7 +69,7 @@ fn setup(control: bool, timeout: Option<&str>) -> Fixture {
         json!({"ccting_client": 1, "pid": std::process::id(), "launchDir": repo, "focus": [], "tools": ""})
     };
     writeln!(writer, "{hello}").unwrap();
-    Fixture { _server: server, _temp: temp, repo, db_path, writer, reader }
+    Fixture { _server: server, _temp: temp, repo, state, db_path, writer, reader }
 }
 
 fn move_head(repo: &Path) {
@@ -89,8 +90,12 @@ fn command(repo: &Path, name: &str, args: &[&str]) -> Value {
         "glyphs": {"unicode": false, "colors": false, "clackUnicode": false}})
 }
 
-fn indexed_commit(db_path: &Path) -> Option<String> {
-    ::store::Store::open_reader(db_path).unwrap().metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap()
+fn indexed_commit(state: &Path, repo: &Path) -> Option<String> {
+    ::builder::open_own_layer(state, repo, None)
+        .unwrap()
+        .unwrap()
+        .own_metadata(::index::INDEXED_AT_COMMIT_KEY)
+        .unwrap()
 }
 
 #[test]
@@ -184,7 +189,7 @@ fn zit_cli_command_marks_moved_head_stale_past_bound() {
 fn zit_prompt_hook_does_not_sync_moved_head() {
     let _slot = process_slot(false);
     let mut fixture = setup(true, None);
-    let old_commit = indexed_commit(&fixture.db_path).unwrap();
+    let old_commit = indexed_commit(&fixture.state, &fixture.repo).unwrap();
     let head = std::process::Command::new("git").current_dir(&fixture.repo).args(["rev-parse", "HEAD"]).output().unwrap();
     assert!(head.status.success());
     assert_eq!(old_commit, String::from_utf8(head.stdout).unwrap().trim());
@@ -196,7 +201,7 @@ fn zit_prompt_hook_does_not_sync_moved_head() {
     assert!(reply["result"]["stdout"].as_str().is_some_and(|stdout| stdout.lines().any(|line| {
         line == "Stale: the index is behind HEAD; this answer is from the last indexed revision, and a sync to HEAD has not run."
     })), "{reply}");
-    assert_eq!(indexed_commit(&fixture.db_path).as_deref(), Some(old_commit.as_str()));
+    assert_eq!(indexed_commit(&fixture.state, &fixture.repo).as_deref(), Some(old_commit.as_str()));
     let params = command(&fixture.repo, "query", &["added_middle", "--json"]);
     let reply = request(&mut fixture, "ccting/cliCommand", params);
     assert_eq!(reply["result"]["exitCode"], 0, "{reply}");

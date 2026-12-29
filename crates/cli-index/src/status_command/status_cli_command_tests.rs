@@ -47,7 +47,7 @@ fn status_deadline_fence_and_late_open() {
             .with_status_opener(Arc::new(move |path, _| {
                 named.fetch_add(1, Ordering::SeqCst);
                 let _ = wait.lock().unwrap().recv();
-                open_fake_project()(path)
+                Ok(open_fake_project()(path)?)
             })));
         let clock = Arc::new(FakeClock(Mutex::new(Instant::now())));
         let deadline = Deadline::after(clock.clone(), Duration::from_millis(250));
@@ -99,7 +99,7 @@ fn status_deadline_fence_and_late_open() {
 }
 
 #[test]
-fn status_deadline_distinguishes_late_index_facts_from_absent_facts() {
+fn status_deadline_answers_null_index_facts_unnamed_whether_late_or_absent() {
     use super::status_metadata_read::StatusMetadataRead;
     use cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS, PLAIN_COLORS};
     use index::IndexBuildFacts;
@@ -143,7 +143,7 @@ fn status_deadline_distinguishes_late_index_facts_from_absent_facts() {
         let open_wait = Mutex::new(open_wait);
         let projects = OpenProjects::new(open_fake_project(), None).with_status_opener(Arc::new(move |path, _| {
             let _ = open_wait.lock().unwrap().recv();
-            open_fake_project()(path)
+            Ok(open_fake_project()(path)?)
         }));
         let (metadata_gate, metadata_wait) = mpsc::channel();
         let (done, finished) = mpsc::channel();
@@ -225,7 +225,7 @@ fn check_late_open(available: bool, built: bool, stacked: bool) {
         let wait = Mutex::new(wait);
         let projects = OpenProjects::new(open_fake_project(), None).with_status_opener(Arc::new(move |path, _| {
             let _ = wait.lock().unwrap().recv();
-            open_fake_project()(path)
+            Ok(open_fake_project()(path)?)
         }));
         let (reading, finished) = mpsc::channel();
         let start = Instant::now();
@@ -306,7 +306,7 @@ mod integration {
     fn status_open_busy_until_the_deadline_answers_the_unread_parts() {
         use cli_support::{GlyphChoice, ASCII_GLYPHS};
         use server_core::deadline::{Clock, Deadline};
-        use server_core::projects::{open_fake_project, OpenProjects};
+        use server_core::projects::{open_fake_project, OpenProjects, StatusOpenError};
         use server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
         use std::path::Path;
         use std::sync::{Arc, Mutex};
@@ -332,15 +332,30 @@ mod integration {
                 folder: Some(".custom".into()), glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
                 env: Default::default(), stdin: None,
             };
+            let opens = Arc::new(AtomicUsize::new(0));
+            let attempts = opens.clone();
+            let (retried, retry) = std::sync::mpsc::channel();
             let projects = OpenProjects::new(open_fake_project(), None).with_status_opener(Arc::new(move |path, folder| {
-                Err(format!("Could not open the Ting database at {}: index database: backend error: admission: classify: database is locked.", database_path_in(path, folder).display()))
+                if attempts.fetch_add(1, Ordering::SeqCst) == 1 {
+                    let _ = retried.send(());
+                }
+                Err(StatusOpenError {
+                    message: format!(
+                        "Could not open the Ting database at {}: index database: backend error: admission: classify: database is locked.",
+                        database_path_in(path, folder).display()
+                    ),
+                    busy: true,
+                })
             }));
-            let deadline = Deadline::after(Arc::new(FakeClock(Mutex::new(Instant::now()))), Duration::from_secs(5));
+            let deadline = Deadline::after(Arc::new(FakeClock(Mutex::new(Instant::now()))), Duration::from_secs(30));
             let result = StatusCliCommand::default().answer(&CliCommandCall {
                 status_registry: None, request: &request, index_root: root.into(), projects: Arc::new(projects),
                 layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false,
                 fresh_sync: None, savings: None, deadline, not_read_in_time: vec![],
             });
+            let _ = retry.recv();
+            let opens = opens.load(Ordering::SeqCst);
+            assert!(opens > 1, "json={json}: expected a busy retry, got {opens} opens");
             assert_eq!(result.exit_code, 0, "json={json}: {result:?}");
             assert!(!result.stderr.contains("Failed to get status"), "json={json}: {result:?}");
             if json {
@@ -355,7 +370,7 @@ mod integration {
                 }
             } else {
                 assert!(result.stdout.contains("Index:   unknown, built with unknown (extraction unknown)"), "{}", result.stdout);
-                assert!(result.stdout.lines().any(|line| line.starts_with("Format:")), "{}", result.stdout);
+                assert!(result.stdout.lines().any(|line| line == "Format:  unknown"), "{}", result.stdout);
                 let line = result.stdout.lines().find(|line| line.starts_with("Not read in time:")).unwrap();
                 assert!(!line.contains("index format and state"), "{}", result.stdout);
             }
@@ -371,7 +386,7 @@ mod integration {
         assert!(project.store.write_count().unwrap() > 0);
         let missing = TempDir::new("missing-status-index");
         let error = open_status_project(&missing.path, &[], None, None).err().unwrap();
-        assert!(error.starts_with("Could not open the Ting database at"), "{error}");
+        assert!(error.message.starts_with("Could not open the Ting database at"), "{}", error.message);
     }
 
     #[test]

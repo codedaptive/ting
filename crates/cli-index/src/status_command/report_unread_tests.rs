@@ -43,6 +43,9 @@ mod integration {
                 assert_eq!(value.get("lineage"), Some(&serde_json::Value::Null));
                 assert_eq!(value["index"]["storeFormat"], 15);
                 let late = value["notReadInTime"].as_array().unwrap();
+                if !late_facts {
+                    assert_eq!(late.last().unwrap(), "worktreeMismatch", "{value}");
+                }
                 for key in ["index", "indexState", "builtWithVersion", "builtWithExtractionVersion", "state"] {
                     assert!(!late.iter().any(|part| part == key), "{key}: {value}");
                 }

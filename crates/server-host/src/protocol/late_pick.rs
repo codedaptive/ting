@@ -1,5 +1,4 @@
 use super::cli_root::CliRoot;
-use super::levels_in_layered_checkout::levels_in_layered_checkout;
 use super::session_cli_command::BuilderReads;
 use super::status_pick::StatusPick;
 use super::status_root::{first_build_shown, unread};
@@ -12,7 +11,7 @@ use std::sync::Arc;
 
 pub(super) fn late_pick(
     request: &CliCommandRequest,
-    (levels, reads): (Option<usize>, BuilderReads),
+    (levels, layered, reads): (Option<usize>, usize, BuilderReads),
     start_built: Receiver<bool>,
     registry: Option<Arc<RegistryState>>,
 ) -> StatusPick {
@@ -26,8 +25,10 @@ pub(super) fn late_pick(
     let root = if request.start_is_root {
         request.start.clone()
     } else {
-        request.start.ancestors()
-            .take(levels_in_layered_checkout(&request.start))
+        request
+            .start
+            .ancestors()
+            .take(layered)
             .find(|dir| {
                 ::store::location::database_path_in(dir, folder).is_file()
                     || registry.as_deref().is_some_and(|state| own_layer_published_in(state, dir, folder))

@@ -79,5 +79,5 @@ pub(super) fn stamped_projects(
 
 pub fn counting_status_opener(counts: Arc<Counts>) -> super::StatusOpener {
     let open = counting_opener(counts);
-    Arc::new(move |root, _| open(root))
+    Arc::new(move |root, _| Ok(open(root)?))
 }

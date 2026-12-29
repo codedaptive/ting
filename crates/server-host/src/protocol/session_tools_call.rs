@@ -80,7 +80,7 @@ impl Session {
                     };
                     let behind = self.engine.builder.as_ref().filter(|_| asks).and_then(|builder| {
                         let root = selected_root(&project_path)?;
-                        head_sync_wait(builder, &root, hold_folder, fresh_call_bound())
+                        head_sync_wait(builder, &::shared::git::default_vcs(), &root, hold_folder, fresh_call_bound())
                     });
                     let call = ToolCall {
                         project_path,

@@ -79,6 +79,13 @@ mod status_open_is_idle_and_unused;
 mod status_lineage_row;
 mod status_lineage_read;
 mod status_registry_state;
+mod status_open_error;
+mod status_open_error_from_string;
+#[cfg(test)]
+mod status_open_error_from_string_tests;
+mod status_open_error_of_store;
+#[cfg(test)]
+mod status_open_error_of_store_tests;
 mod status_opener;
 mod status_project;
 mod status_project_over;
@@ -86,6 +93,7 @@ pub use open_status_project::open_status_project;
 pub use status_lineage_row::StatusLineageRow;
 pub use status_lineage_read::StatusLineageRead;
 pub use status_registry_state::StatusRegistryState;
+pub use status_open_error::StatusOpenError;
 pub use status_opener::StatusOpener;
 pub use status_project::StatusProject;
 pub use status_project_over::status_project_over;

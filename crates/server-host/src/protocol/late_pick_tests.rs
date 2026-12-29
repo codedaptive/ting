@@ -38,23 +38,25 @@ mod integration {
         std::fs::create_dir_all(db.parent().unwrap()).unwrap();
         std::fs::write(db, b"").unwrap();
         let mut failures = Vec::new();
-        for (case, start, registry, exact, levels, built, layer, expected, reads) in [
-            ("lineage before queue", &start, None, true, Some(3), Some(false), Queued,
+        for (case, start, registry, exact, levels, bound, built, layer, expected, reads) in [
+            ("lineage before queue", &start, None, true, Some(3), usize::MAX, Some(false), Queued,
                 CliRoot::OverCeiling(start.clone(), 3), (Some(Queued), None, vec![])),
-            ("first build running", &start, None, true, None, Some(false), Running,
+            ("first build running", &start, None, true, None, usize::MAX, Some(false), Running,
                 CliRoot::Building(start.clone()), (Some(Running), None, vec![])),
-            ("built unknown", &start, None, true, None, None, Running,
+            ("built unknown", &start, None, true, None, usize::MAX, None, Running,
                 CliRoot::Ready(start.clone()), (Some(Running), None, vec![])),
-            ("flat parent", &start, None, false, None, None, Running,
+            ("flat parent", &start, None, false, None, usize::MAX, None, Running,
                 CliRoot::Ready(tmp.path.clone()), unread()),
-            ("exact despite flat parent", &start, None, true, None, Some(true), Running,
+            ("layered bound excludes flat parent", &start, None, false, None, 1, None, Running,
+                CliRoot::Ready(start.clone()), (Some(Running), None, vec![])),
+            ("exact despite flat parent", &start, None, true, None, usize::MAX, Some(true), Running,
                 CliRoot::Ready(start.clone()), (Some(Running), None, vec![])),
             ("own layer published above start", &below, own_layer_at(&layered, StoreState::Published),
-                false, None, None, Running, CliRoot::Ready(layered.clone()), unread()),
+                false, None, usize::MAX, None, Running, CliRoot::Ready(layered.clone()), unread()),
             ("own layer still publishing", &below, own_layer_at(&layered, StoreState::Publishing),
-                false, None, None, Running, CliRoot::Ready(tmp.path.clone()), unread()),
+                false, None, usize::MAX, None, Running, CliRoot::Ready(tmp.path.clone()), unread()),
             ("no registry read", &below, None,
-                false, None, None, Running, CliRoot::Ready(tmp.path.clone()), unread()),
+                false, None, usize::MAX, None, Running, CliRoot::Ready(tmp.path.clone()), unread()),
         ] {
             let result = std::panic::catch_unwind(|| {
                 let request: CliCommandRequest = serde_json::from_value(json!({
@@ -65,7 +67,7 @@ mod integration {
                     report.send(value).unwrap();
                 }
                 drop(report);
-                let pick = late_pick(&request, (levels, (Some(layer), None, vec![])), start_built, registry);
+                let pick = late_pick(&request, (levels, bound, (Some(layer), None, vec![])), start_built, registry);
                 match (pick.root, expected) {
                     (CliRoot::OverCeiling(root, n), CliRoot::OverCeiling(path, limit)) => {
                         assert_eq!((root, n), (path, limit), "{case}");

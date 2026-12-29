@@ -10,8 +10,6 @@ use ::store::StateRead;
 use std::sync::{mpsc::Receiver, Arc};
 use std::time::Duration;
 
-const SQLITE_BUSY_MESSAGE: &str = "database is locked";
-
 type Opened = (Arc<dyn ProjectHandle>, StateRead<StatusFacts>);
 
 pub(super) fn spawn_status_open(call: &CliCommandCall<'_>, building: bool) -> Receiver<Result<Opened, OpenFailure>> {
@@ -39,7 +37,8 @@ pub(super) fn spawn_status_open(call: &CliCommandCall<'_>, building: bool) -> Re
                     Ok(Some(handle)) => handle,
                     Ok(None) => return Err(OpenFailure::Fenced),
                     Err(_) if building => return Err(OpenFailure::Building),
-                    Err(error) => return Err(open_failure(error)),
+                    Err(error) if error.busy => return Err(OpenFailure::Busy),
+                    Err(error) => return Err(OpenFailure::Error(error.message)),
                 };
                 let read = project_as_any(handle.as_ref()).downcast_ref::<StatusProject>()
                     .ok_or_else(|| format!("the project at {} is not an indexed project", path.display()))
@@ -51,12 +50,4 @@ pub(super) fn spawn_status_open(call: &CliCommandCall<'_>, building: bool) -> Re
         )
         .unwrap_or(Err(OpenFailure::Busy))
     })
-}
-
-fn open_failure(error: String) -> OpenFailure {
-    if error.contains(SQLITE_BUSY_MESSAGE) {
-        OpenFailure::Busy
-    } else {
-        OpenFailure::Error(error)
-    }
 }
