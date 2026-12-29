@@ -64,11 +64,11 @@ fn zit_status_lineage_published_branch_move_keeps_old_pin() {
     }
     assert_eq!(answer["lineage"], json!([{
         "branch": "main", "parent": old.parent, "scopeDigest": old.scope_digest,
-        "newest": {"id": newest.graph_id, "commit": commit, "state": "published"},
+        "newest": {"id": newest.identity, "commit": commit, "state": "published"},
         "inProgress": null,
-        "pinned": {"id": old.graph_id, "commit": old.commit, "state": "published"}
+        "pinned": {"id": old.identity, "commit": old.commit, "state": "published"}
     }]));
-    let line = format!("Graph main: newest {} at {} published; pinned {} at {}", newest.graph_id, &commit[..7], old.graph_id, &old.commit[..7]);
+    let line = format!("Graph main: newest {} at {} published; pinned {} at {}", newest.identity.as_deref().unwrap(), &commit[..7], old.identity.as_deref().unwrap(), &old.commit[..7]);
     assert!(status(&server, &stack.path, false).lines().any(|s| s == line));
     assert_eq!(registry.read().unwrap().jobs, jobs);
 
@@ -121,9 +121,9 @@ fn zit_status_lineage_lists_levels_above_an_unpinned_parent() {
     assert_eq!(answer["lineage"], json!([
         {
             "branch": "main", "parent": null, "scopeDigest": main.scope_digest,
-            "newest": {"id": main.graph_id, "commit": main.commit, "state": "published"},
+            "newest": {"id": main.identity, "commit": main.commit, "state": "published"},
             "inProgress": null,
-            "pinned": {"id": main.graph_id, "commit": main.commit, "state": "published"}
+            "pinned": {"id": main.identity, "commit": main.commit, "state": "published"}
         },
         {
             "branch": "b1", "parent": main.identity, "scopeDigest": main.scope_digest,
@@ -146,7 +146,7 @@ fn zit_status_lineage_preparing_graph_beside_pin() {
     let before = registry.read().unwrap();
     let old = before.graphs.iter().find(|g| g.branches.iter().any(|b| b == "main") && g.state == StoreState::Published).unwrap();
     let commit = "1234567890123456789012345678901234567890";
-    let (id, _) = registry.prepare_graph(&PreparingGraph {
+    let _ = registry.prepare_graph(&PreparingGraph {
         repository: old.repository.clone(), branch: "main".into(), commit: commit.into(),
         parent: old.parent.clone(), scope_digest: old.scope_digest.clone(),
     }).unwrap();
@@ -154,11 +154,11 @@ fn zit_status_lineage_preparing_graph_beside_pin() {
     let answer: Value = serde_json::from_str(&status(&server, &stack.path, true)).unwrap();
     assert_eq!(answer["lineage"], json!([{
         "branch": "main", "parent": old.parent, "scopeDigest": old.scope_digest,
-        "newest": {"id": old.graph_id, "commit": old.commit, "state": "published"},
-        "inProgress": {"id": id, "commit": commit, "state": "preparing"},
-        "pinned": {"id": old.graph_id, "commit": old.commit, "state": "published"}
+        "newest": {"id": old.identity, "commit": old.commit, "state": "published"},
+        "inProgress": {"id": null, "commit": commit, "state": "preparing"},
+        "pinned": {"id": old.identity, "commit": old.commit, "state": "published"}
     }]));
-    let line = format!("Graph main: newest {} at {} published; in progress {id} at 1234567 preparing; pinned {} at {}", old.graph_id, &old.commit[..7], old.graph_id, &old.commit[..7]);
+    let line = format!("Graph main: newest {} at {} published; in progress none at 1234567 preparing; pinned {} at {}", old.identity.as_deref().unwrap(), &old.commit[..7], old.identity.as_deref().unwrap(), &old.commit[..7]);
     assert!(status(&server, &stack.path, false).lines().any(|s| s == line));
 }
 

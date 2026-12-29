@@ -27,7 +27,9 @@ pub fn stats_command(args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Writ
     let reason = match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
         Ok(code) => return code,
         Err(ControlFailure::Failed(why)) => why,
-        Err(ControlFailure::NotInitialized) => "Ting not initialized".into(),
+        Err(ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage) => {
+            "Ting not initialized".into()
+        }
     };
     let _ = writeln!(err, "{} Failed to get stats: {reason}", g.colors.paint(g.colors.red, g.err));
     1

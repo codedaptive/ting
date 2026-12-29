@@ -36,10 +36,12 @@ impl CliRoot {
         if let Some(levels) = engine.lineage_over(start) {
             return Self::OverCeiling(start.to_path_buf(), levels);
         }
+        let levels = if exact { 1 } else { levels_in_layered_checkout(start) };
         Self::pick_with(
             engine,
             start,
             exact,
+            levels,
             folder,
             true,
             first_call,
@@ -53,12 +55,10 @@ impl CliRoot {
         start: &Path,
         exact: bool,
         folder: Option<&str>,
+        levels: usize,
         memo: &BuiltMemo,
     ) -> Self {
-        if let Some(levels) = engine.lineage_over(start) {
-            return Self::OverCeiling(start.to_path_buf(), levels);
-        }
-        for root in start.ancestors().take(if exact { 1 } else { levels_in_layered_checkout(start) }) {
+        for root in start.ancestors().take(levels) {
             if engine.projects.is_fenced_in(root, folder) {
                 return Self::Ready(root.to_path_buf());
             }
@@ -70,6 +70,7 @@ impl CliRoot {
             engine,
             start,
             exact,
+            levels,
             folder,
             false,
             false,
@@ -88,8 +89,13 @@ impl CliRoot {
             return Self::Ready(root);
         }
         let path = ::store::location::database_path_in(&root, folder);
-        let rebuild = Store::needs_rebuild(&path);
-        let count0 = || matches!(Store::open_reader(&path).and_then(|store| store.write_count()), Ok(0));
+        let rebuild = if ensure {
+            Store::needs_rebuild(&path)
+        } else {
+            Store::status_needs_rebuild(&path).unwrap_or(false)
+        };
+        let open = if ensure { Store::open_reader } else { Store::open_status_reader };
+        let count0 = || matches!(open(&path).and_then(|store| store.write_count()), Ok(0));
         let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
             return if rebuild || count0() { Self::Building(root) } else { Self::Ready(root) };
         };
@@ -116,19 +122,20 @@ impl CliRoot {
         engine: &Engine,
         start: &Path,
         exact: bool,
+        levels: usize,
         folder: Option<&str>,
         ensure: bool,
         first_call: bool,
         built: &dyn Fn(&Path) -> bool,
         own_layer_built: &dyn Fn(&Path) -> Option<bool>,
     ) -> Self {
-        if let Some(root) = first_build_root(start, exact, folder, built) {
+        if let Some(root) = first_build_root(start, levels, folder, built) {
             return Self::Building(root);
         }
         let disk = if exact {
             built(start).then(|| start.to_path_buf())
         } else {
-            start.ancestors().take(levels_in_layered_checkout(start)).find(|dir| built(dir)).map(Path::to_path_buf)
+            start.ancestors().take(levels).find(|dir| built(dir)).map(Path::to_path_buf)
         };
         if let Some(root) = disk {
             if own_layer_built(&root) == Some(true) {

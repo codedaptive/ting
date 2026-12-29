@@ -88,6 +88,7 @@ mod read_status_facts;
 mod with_index_facts;
 mod render_status_text;
 mod render_status_json;
+mod not_initialized_json;
 mod render_not_initialized;
 mod render_pending_index;
 mod render_unread_index;

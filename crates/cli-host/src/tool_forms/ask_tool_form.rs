@@ -14,7 +14,7 @@ pub(crate) fn ask_tool_form(
     arguments.insert("projectPath".to_string(), Value::String(start.to_string_lossy().into_owned()));
     let env = |name: &str| std::env::var(name).ok();
     ask_server_tool(&env, tool, arguments, start, err).map_err(|failure| match failure {
-        ControlFailure::NotInitialized => no_index(),
+        ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage => no_index(),
         ControlFailure::Failed(why) => format!("✗ {why}"),
     })
 }

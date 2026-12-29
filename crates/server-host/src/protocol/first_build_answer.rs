@@ -12,7 +12,7 @@ pub(super) fn first_build_answer(
     root: &Path,
     reads: Option<BuilderReads>,
     json: bool,
-) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+) -> Result<Value, (ErrorCode, String, Option<Value>)> {
     let queue_place = match reads {
         None => building_queue_place(engine, root, request.folder.as_deref()),
         Some((_, Some(QueuePlace::Queued { jobs_ahead, cold_builds_ahead }), _)) => {

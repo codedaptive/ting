@@ -9,16 +9,18 @@ use serde_json::Value;
 const OUTCOME_BOUND_MS: &str = "60000";
 
 #[test]
-fn zit_status_on_the_third_level_of_a_stack_reads_every_part() {
+fn zit_status_on_the_fifth_level_of_a_stack_reads_every_part() {
     let _slot = process_slot(false);
     let stack = TempDir::new("status-three-levels");
     let state = TempDir::new("status-three-levels-state");
     layered(&stack.path, Some(&state.path));
-    git(&stack.path, &["checkout", "-q", "-b", "b2"]);
-    git(&stack.path, &["config", "branch.b2.ccvcslibparent", "b1"]);
-    std::fs::write(stack.path.join("leaf.rs"), "use crate::base::base;\npub fn leaf_only() { base(); }\n").unwrap();
-    git(&stack.path, &["add", "leaf.rs"]);
-    git(&stack.path, &["commit", "-q", "-m", "leaf"]);
+    for (branch, parent) in [("b2", "b1"), ("b3", "b2"), ("b4", "b3")] {
+        git(&stack.path, &["checkout", "-q", "-b", branch]);
+        git(&stack.path, &["config", &format!("branch.{branch}.ccvcslibparent"), parent]);
+        std::fs::write(stack.path.join(format!("{branch}.rs")), format!("pub fn {branch}() {{}}\n")).unwrap();
+        git(&stack.path, &["add", "."]);
+        git(&stack.path, &["commit", "-q", "-m", branch]);
+    }
     publish(&state.path, BuilderRequest::Index {
         id: 2, root: stack.path.to_str().unwrap().into(), folder: None, quiet: true,
     });
@@ -45,15 +47,75 @@ fn zit_status_on_the_third_level_of_a_stack_reads_every_part() {
                 failures.push("index.state is not complete".to_string());
             }
             if !answer["indexState"].as_array().is_some_and(|layers| {
-                layers.len() == 3 && layers[0].get("generation").is_some()
-                    && layers[1].get("graph").is_some() && layers[2].get("graph").is_some()
+                layers.len() == 5 && layers[0].get("generation").is_some()
+                    && layers[1..].iter().zip(["b3", "b2", "b1", "main"])
+                        .all(|(layer, branch)| layer.get("graph").is_some() && layer["folder"] == branch)
             }) {
-                failures.push("indexState is not an own layer followed by two graphs".to_string());
+                failures.push("indexState is not an own layer followed by four graphs".to_string());
             }
         }
         _ => failures.push("stdout is not a JSON object".to_string()),
     }
     assert!(failures.is_empty(), "{}\nstdout: {stdout}\nstderr: {}", failures.join("\n"), String::from_utf8_lossy(&output.stderr));
+}
+
+#[test]
+fn zit_status_on_an_unbuilt_fifth_level_reads_its_lineage() {
+    let _slot = process_slot(false);
+    let stack = TempDir::new("status-unbuilt-fifth-level");
+    let state = TempDir::new("status-unbuilt-fifth-level-state");
+    layered(&stack.path, Some(&state.path));
+    for (branch, parent) in [("b2", "b1"), ("b3", "b2"), ("b4", "b3")] {
+        git(&stack.path, &["checkout", "-q", "-b", branch]);
+        git(&stack.path, &["config", &format!("branch.{branch}.ccvcslibparent"), parent]);
+        std::fs::write(stack.path.join(format!("{branch}.rs")), format!("pub fn {branch}() {{}}\n")).unwrap();
+        git(&stack.path, &["add", "."]);
+        git(&stack.path, &["commit", "-q", "-m", branch]);
+    }
+    let output = Server::new(state.path.clone()).command(&stack.path)
+        .env_remove("CCTING_DIR")
+        .env("CCTING_STATUS_DEADLINE_MS", OUTCOME_BOUND_MS)
+        .env("CCTING_NO_WATCH", "1")
+        .args(["status", "-j"])
+        .output().unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(0), "{stdout}\n{}", String::from_utf8_lossy(&output.stderr));
+    let answer: Value = serde_json::from_str(&stdout).unwrap();
+    assert!(answer.get("notReadInTime").is_none_or(|part| part.as_array().is_some_and(|a| a.is_empty())), "{answer}");
+    let branches: Vec<_> = answer["lineage"].as_array().unwrap().iter()
+        .map(|layer| layer["branch"].as_str().unwrap()).collect();
+    assert_eq!(branches, ["main", "b1", "b2", "b3"], "{answer}");
+}
+
+#[test]
+fn zit_status_on_a_busy_layer_registry_reports_unread_parts() {
+    let _slot = process_slot(false);
+    let stack = TempDir::new("status-busy-layer-registry");
+    let server = Server::outside_root();
+    layered(&stack.path, Some(&server.state));
+    let started = server.command(&server.state)
+        .env_remove("CCTING_DIR")
+        .env("CCTING_NO_WATCH", "1")
+        .args(["status", "-j"])
+        .output().unwrap();
+    assert_eq!(started.status.code(), Some(0), "{}", String::from_utf8_lossy(&started.stderr));
+    let connection = rusqlite::Connection::open(server.state.join("ccting-graphs.db")).unwrap();
+    connection.execute_batch("PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE").unwrap();
+    let output = server.command(&stack.path)
+        .env_remove("CCTING_DIR")
+        .env("CCTING_STATUS_DEADLINE_MS", "3000")
+        .env("CCTING_NO_WATCH", "1")
+        .args(["status", "-j"])
+        .output().unwrap();
+    drop(connection);
+    assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+    let answer: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(answer.is_object(), "{answer}");
+    let unread = answer["notReadInTime"].as_array().expect("notReadInTime must be an array");
+    assert!(unread.iter().any(|part| part == "fileCount"), "{answer}");
+    assert_ne!(answer["layerBuild"]["state"], "built", "{answer}");
+    assert!(unread.iter().any(|part| part == "layerBuild"), "{answer}");
+    assert!(!unread.iter().any(|part| part == "indexState"), "{answer}");
 }
 
 #[test]

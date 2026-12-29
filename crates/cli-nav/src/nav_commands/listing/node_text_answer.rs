@@ -20,7 +20,9 @@ pub(crate) fn node_text_answer(
     let CalledTool { result: reply, rebuild_in_progress, .. } = match ask_server_tool(&|name| std::env::var(name).ok(), "node", arguments, start, err) {
         Ok(CalledTool { guidance: Some(text), .. }) => return write_lineage_guidance(&text, false, out).unwrap_or(1),
         Ok(answered) => answered,
-        Err(ControlFailure::NotInitialized) => return nav_error(glyphs, err, &not_initialized_text("node", start)),
+        Err(ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage) => {
+            return nav_error(glyphs, err, &not_initialized_text("node", start));
+        }
         Err(ControlFailure::Failed(why)) => return nav_error(glyphs, err, &format!("Node lookup failed: {why}")),
     };
     if let Err(error) = warn_rebuild_in_progress(rebuild_in_progress, glyphs, err) {

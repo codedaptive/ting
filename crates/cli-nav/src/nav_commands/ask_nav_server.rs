@@ -32,7 +32,9 @@ pub(in crate::nav_commands) fn ask_nav_server(
     };
     match ask_server_command(&env, &request, out, err) {
         Ok(code) => code,
-        Err(ControlFailure::NotInitialized) => nav_error(glyphs, err, &not_initialized_text(command, start)),
+        Err(ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage) => {
+            nav_error(glyphs, err, &not_initialized_text(command, start))
+        }
         Err(ControlFailure::Failed(why)) => {
             let failure = nav_command_form(command).map_or("", |(_, _, failure)| failure);
             nav_error(glyphs, err, &format!("{failure}: {why}"))

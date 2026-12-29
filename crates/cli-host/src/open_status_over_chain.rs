@@ -10,7 +10,7 @@ pub fn open_status_over_chain(
     root: &Path,
     folder: Option<&str>,
 ) -> Result<StatusProject, StatusOpenError> {
-    let Some(opened) = ::builder::open_own_layer(state_dir, root, folder_key(root, folder).as_deref()) else {
+    let Some(opened) = ::builder::open_status_own_layer(state_dir, root, folder_key(root, folder).as_deref()) else {
         return open_status_project(root, &[], folder, Some(&search_index_file_path));
     };
     let store = opened.map_err(|err| StatusOpenError::of_store(own_layer_open_error(root, &err), &err))?;

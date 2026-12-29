@@ -1,5 +1,4 @@
-use ::server_core::projects::StatusLineageRead;
-use ::store::registry::LineageGraph;
+use ::server_core::projects::{StatusLineageRead, StatusLineageRowGraph};
 use ::tool_status::handlers::status::{StatusLineage, StatusLineageGraph, StatusLineageStep};
 
 pub fn status_lineage_of(read: &StatusLineageRead) -> StatusLineage {
@@ -7,18 +6,18 @@ pub fn status_lineage_of(read: &StatusLineageRead) -> StatusLineage {
         return StatusLineage::NotRead;
     };
     StatusLineage::Read(rows.iter().map(|row| StatusLineageStep {
-        branch: row.step.branch.clone(),
-        parent: row.step.parent.clone(),
-        scope_digest: row.step.scope_digest.clone(),
-        newest: row.graphs.newest.as_ref().map(graph),
-        in_progress: row.graphs.in_progress.as_ref().map(graph),
-        pinned: row.graphs.pinned.as_ref().map(graph),
+        branch: row.branch.as_deref().unwrap_or("none").into(),
+        parent: row.parent.clone(),
+        scope_digest: row.scope_digest.as_deref().unwrap_or("none").into(),
+        newest: row.newest.as_ref().map(graph),
+        in_progress: row.in_progress.as_ref().map(graph),
+        pinned: row.pinned.as_ref().map(graph),
     }).collect())
 }
 
-fn graph(graph: &LineageGraph) -> StatusLineageGraph {
+fn graph(graph: &StatusLineageRowGraph) -> StatusLineageGraph {
     StatusLineageGraph {
-        id: graph.graph_id,
+        id: graph.identity.as_deref().unwrap_or("none").into(),
         commit: graph.commit.clone(),
         state: graph.state.as_str().into(),
     }

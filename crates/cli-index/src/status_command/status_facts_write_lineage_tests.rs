@@ -8,7 +8,7 @@ fn write_lineage() {
         (None, ""),
         (Some(Read(vec![])), ""),
         (Some(NotRead), "**Lineage:** not read (no registry, another format, or busy)\n"),
-        (Some(moving_pin()), "Graph main: newest 8 at aaaaaaa published; in progress 9 at bbbbbbb publishing; pinned 6 at ccccccc\n"),
+        (Some(moving_pin()), "Graph main: newest aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa at aaaaaaa published; in progress bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb at bbbbbbb publishing; pinned cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc at ccccccc\n"),
     ] {
         let facts = StatusFacts { lineage, ..Default::default() };
         let mut out = Vec::new();

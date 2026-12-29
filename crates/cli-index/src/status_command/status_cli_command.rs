@@ -19,7 +19,7 @@ use ::shared::git::default_vcs;
 use ::store::location::index_dir_in;
 use ::store::{StateRead, Store};
 use std::io::Write;
-use std::sync::Arc;
+use std::sync::{atomic::Ordering, Arc};
 use super::status_metadata_read::StatusMetadataRead;
 
 #[derive(Default)]
@@ -108,8 +108,12 @@ pub(super) fn report(
         let name = call.request.folder.clone();
         spawn_read(move || status_lineage_read_of(&default_vcs(), Some(&registry), &root, name.as_deref()))
     });
-    let project = spawn_status_open(call, layer.is_some());
+    let (project, seen_busy) = spawn_status_open(call, layer.is_some());
     let opened = call.deadline.wait_for(&project);
+    let open_busy = match &opened {
+        Some(result) => matches!(result, Err(OpenFailure::Busy)),
+        None => seen_busy.load(Ordering::Relaxed),
+    };
     let store_format = Store::recorded_format(&status_store_path_of(call.status_registry.as_deref(), root, folder));
     let guidance = match opened {
         Some(Ok((handle, StateRead::Read { value, states }))) => {
@@ -126,7 +130,7 @@ pub(super) fn report(
     let facts = call.deadline.wait_for(&index_facts);
     match guidance {
         Some(guidance) => report_stale_layer(call, facts, store_format, lineage, guidance, json, g, out),
-        None => report_unread(call, facts, store_format, lineage, json, g, out),
+        None => report_unread(call, facts, store_format, open_busy, lineage, json, g, out),
     }
 }
 

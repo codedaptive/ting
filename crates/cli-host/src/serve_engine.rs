@@ -43,6 +43,10 @@ pub(super) fn serve_engine(
         ::server_core::anchor::index_built_in(Some(&state), root, folder)
     }));
     let state = state_dir.to_path_buf();
+    let projects = projects.with_status_built_check(Arc::new(move |root, folder| {
+        ::server_core::anchor::status_index_built_in(Some(&state), root, folder)
+    }));
+    let state = state_dir.to_path_buf();
     let check = gate.clone();
     let projects = projects.with_index_reader(Arc::new(move |root: &Path, folder: Option<&str>| {
         check(root)?;

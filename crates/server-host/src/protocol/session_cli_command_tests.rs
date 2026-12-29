@@ -293,7 +293,7 @@ mod without_builder {
         for (state, late, place, expected) in [
             (None, false, QueuePlace::Running, "None Some(Running) []"),
             (failed, false, QueuePlace::NotQueued, "Some(Failed { message: \"boom\" }) Some(NotQueued) []"),
-            (None, true, QueuePlace::Running, r#"None None ["layerBuild", "indexSync"]"#),
+            (None, true, QueuePlace::Running, r#"None None ["layerBuild", "indexSync", "lineage"]"#),
         ] {
             let (_keep, gate) = mpsc::channel();
             let builder = Arc::new(Blocked { late, state, place: Some(place), calls: AtomicUsize::new(0), gate: Mutex::new(gate) });
@@ -301,7 +301,14 @@ mod without_builder {
             let projects = OpenProjects::new(open_fake_project(), None).with_open_hook(Arc::new(move |_, _| hook.wait()));
             let mut registry = ToolRegistry::new();
             registry.register_cli_command("status", Box::new(Probe));
-            let mut engine = Engine::new(registry, projects).with_builder(builder.clone());
+            let (_keep_lineage, lineage_gate) = mpsc::channel::<()>();
+            let lineage_gate = Mutex::new(lineage_gate);
+            let mut engine = Engine::new(registry, projects).with_builder(builder.clone()).with_lineage_check(Arc::new(move |_| {
+                if late {
+                    let _ = lineage_gate.lock().unwrap().recv();
+                }
+                None
+            }));
             engine.state_dir = Some(state_dir.path.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
             let mut params = json!({"command":"status", "args":[], "start":index.path, "launchDir":index.path, "startIsRoot":true});

@@ -6,20 +6,24 @@ use super::session_cli_command::BuilderReads;
 use super::status_builder_reads::status_builder_reads;
 use super::status_pick::StatusPick;
 use crate::engine::Engine;
+use ::server_core::anchor::levels_below_git_root;
 use ::server_core::deadline::{spawn_read, Deadline};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::{is_older_format, CliCommandRequest, LayerState};
 use ::shared::git::canonical_path;
+use ::store::registry::RegistryState;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{channel, Sender};
-use std::sync::Arc;
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::{Arc, OnceLock};
 
 struct Picked {
     root: CliRoot,
     built: Option<bool>,
     own_layer: Option<bool>,
+    layer_busy: bool,
     may_be_queued: bool,
+    bound_unread: bool,
 }
 
 pub(super) fn status_root(
@@ -28,68 +32,112 @@ pub(super) fn status_root(
     deadline: &Deadline,
 ) -> StatusPick {
     let registry = engine.projects.status_registry_state();
+    let layered = Arc::new(OnceLock::new());
+    let bound = {
+        let (engine, start, layered) = (engine.clone(), request.start.clone(), layered.clone());
+        spawn_read(move || *layered.get_or_init(|| engine.layered_levels(&start)))
+    };
     let (report, start_built) = channel();
     let pending = {
         let (engine, start, folder) = (engine.clone(), request.start.clone(), request.folder.clone());
         let exact = request.start_is_root;
-        spawn_read(move || pick(&engine, &start, exact, folder.as_deref(), report))
+        spawn_read(move || pick(&engine, &start, exact, folder.as_deref(), &layered, report))
     };
-    let bound = {
-        let (engine, start) = (engine.clone(), request.start.clone());
-        spawn_read(move || engine.layered_levels(&start))
-    };
+    let (lineage_read, lineage) = channel();
     let start_reads = {
         let (engine, start, folder) = (engine.clone(), request.start.clone(), request.folder.clone());
         let deadline = deadline.clone();
         spawn_read(move || {
-            if let Some(levels) = engine.lineage_over(&start) {
-                return (Some(levels), BuilderReads::default());
+            let over = engine.lineage_over(&start);
+            let _ = lineage_read.send(over);
+            if over.is_some() {
+                return BuilderReads::default();
             }
             let key = folder_key(&start, folder.as_deref());
-            (None, status_builder_reads(engine.builder.clone(), &start, key.as_deref(), &deadline))
+            status_builder_reads(engine.builder.clone(), &start, key.as_deref(), &deadline)
         })
     };
-    let receive = || start_reads.recv().unwrap_or_else(|_| (None, unread()));
-    let Some(picked) = deadline.wait_for(&pending) else {
-        return late_pick(request, receive(), deadline.wait_for(&bound), start_built, registry);
-    };
+    let picked = deadline.wait_for(&pending);
+    let over = deadline.wait_for(&lineage);
+    match (picked, over) {
+        (None, _) => {
+            let reads = deadline.wait_for(&start_reads);
+            late_pick(request, over, reads, deadline.wait_for(&bound), start_built, registry)
+        }
+        (Some(_), Some(Some(levels))) => over_ceiling(request, levels, registry),
+        (Some(picked), _) => {
+            let (built, bound_unread) = (picked.built, picked.bound_unread);
+            let (root, mut reads) = settled_pick(engine, request, picked, &start_reads, deadline);
+            let lineage_unread = match root {
+                CliRoot::Ready(_) | CliRoot::Building(_) => over.is_none() || bound_unread,
+                CliRoot::Missing => over.is_none(),
+                CliRoot::OverCeiling(..) => false,
+            };
+            if lineage_unread {
+                name_lineage(&mut reads);
+            }
+            StatusPick { root, reads, built, registry }
+        }
+    }
+}
+
+fn over_ceiling(request: &CliCommandRequest, levels: usize, registry: Option<Arc<RegistryState>>) -> StatusPick {
+    let root = CliRoot::OverCeiling(request.start.clone(), levels);
+    StatusPick { root, reads: BuilderReads::default(), built: None, registry }
+}
+
+fn settled_pick(
+    engine: &Engine,
+    request: &CliCommandRequest,
+    picked: Picked,
+    start_reads: &Receiver<BuilderReads>,
+    deadline: &Deadline,
+) -> (CliRoot, BuilderReads) {
     let root = match &picked.root {
         CliRoot::Ready(root) | CliRoot::Building(root) => root,
         CliRoot::Missing if picked.may_be_queued => &request.start,
-        CliRoot::OverCeiling(..) | CliRoot::Missing => {
-            return StatusPick { root: picked.root, reads: BuilderReads::default(), built: None, registry };
-        }
+        CliRoot::OverCeiling(..) | CliRoot::Missing => return (picked.root, BuilderReads::default()),
     };
     let reads = if *root == request.start {
-        receive().1
+        deadline.wait_for(start_reads).unwrap_or_else(unread)
     } else {
         let key = folder_key(root, request.folder.as_deref());
         status_builder_reads(engine.builder.clone(), root, key.as_deref(), deadline)
     };
-    let built = picked.built;
-    let (root, reads) = if picked.may_be_queued {
+    if picked.may_be_queued {
         queued_first_build(root, reads)
     } else {
         let root = root.clone();
         settle(picked, root, reads)
-    };
-    StatusPick { root, reads, built, registry }
+    }
 }
 
-fn pick(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>, report: Sender<bool>) -> Picked {
+fn pick(
+    engine: &Engine,
+    start: &Path,
+    exact: bool,
+    folder: Option<&str>,
+    layered: &OnceLock<usize>,
+    report: Sender<bool>,
+) -> Picked {
     let memo = BuiltMemo { start: RefCell::new(Some((canonical_path(start), report))), ..Default::default() };
-    let root = CliRoot::pick_without_builder(engine, start, exact, folder, &memo);
-    let (built, own_layer) = match &root {
-        CliRoot::Ready(root) | CliRoot::Building(root) if !engine.projects.is_fenced_in(root, folder) => {
-            (Some(memo.built(engine, root, folder)), memo.own_layer_built(engine, root, folder))
-        }
-        _ => (None, None),
+    let known = if exact { Some(1) } else { layered.get().copied() };
+    let levels = known.unwrap_or_else(|| levels_below_git_root(start));
+    let bound_unread = known.is_none() && levels != usize::MAX;
+    let root = CliRoot::pick_without_builder(engine, start, exact, folder, levels, &memo);
+    let (built, own_layer, layer_busy) = match &root {
+        CliRoot::Ready(root) | CliRoot::Building(root) if !engine.projects.is_fenced_in(root, folder) => (
+            Some(memo.built(engine, root, folder)),
+            memo.own_layer_built(engine, root, folder),
+            memo.layer_busy.get(),
+        ),
+        _ => (None, None, false),
     };
     let may_be_queued = matches!(root, CliRoot::Missing)
         && engine.state_dir.is_some()
         && engine.builder.is_some()
         && engine.vcs_root(start).is_none_or(|root| canonical_path(&root) == canonical_path(start));
-    Picked { root, built, own_layer, may_be_queued }
+    Picked { root, built, own_layer, layer_busy, may_be_queued, bound_unread }
 }
 
 fn queued_first_build(start: &Path, reads: BuilderReads) -> (CliRoot, BuilderReads) {
@@ -107,9 +155,20 @@ pub(super) fn unread() -> BuilderReads {
     (None, None, vec!["layerBuild", "indexSync"])
 }
 
+pub(super) fn name_lineage(reads: &mut BuilderReads) {
+    if !reads.2.contains(&"lineage") {
+        reads.2.push("lineage");
+    }
+}
+
 fn settle(picked: Picked, root: PathBuf, reads: BuilderReads) -> (CliRoot, BuilderReads) {
     let (state, place, mut late) = reads;
     match (picked.own_layer, &state) {
+        (_, None) if picked.layer_busy => {
+            if !late.contains(&"layerBuild") {
+                late.push("layerBuild");
+            }
+        }
         (Some(true), None) => {
             late.retain(|part| *part != "layerBuild");
             return (picked.root, (Some(LayerState::Built), place, late));

@@ -1,5 +1,7 @@
+use super::not_initialized_json::not_initialized_json;
 use super::parse_status_args::parse_status_args;
 use super::render_not_initialized::render_not_initialized;
+use super::status_part::StatusPart;
 use ::cli_support::{ask_server_command, cli_data_folder, ControlFailure, GlyphChoice, Glyphs};
 use ::server_core::protocol::CliCommandRequest;
 use ::shared::git::resolve_path;
@@ -38,16 +40,31 @@ pub fn status_command(args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Wri
         stdin: None,
     };
     let env = |name: &str| std::env::var(name).ok();
-    let failure = match ask_server_command(&env, &request, out, err) {
-        Ok(code) => return code,
-        Err(ControlFailure::NotInitialized) => {
-            match render_not_initialized(&start, &index_dir_in(&start, cli_data_folder(&env).as_deref()), parsed.json, g, out) {
-                Ok(()) => return 0,
-                Err(error) => error.to_string(),
-            }
-        },
-        Err(ControlFailure::Failed(why)) => why,
-    };
-    let _ = writeln!(err, "{} Failed to get status: {failure}", g.colors.paint(g.colors.red, g.err));
-    1
+    ask_server_command(&env, &request, out, err)
+        .or_else(|failure| {
+            let render = match failure {
+                ControlFailure::NotInitialized => render_not_initialized,
+                ControlFailure::NotInitializedWithUnreadLineage => render_with_late_lineage,
+                ControlFailure::Failed(why) => return Err(why),
+            };
+            render(&start, &index_dir_in(&start, cli_data_folder(&env).as_deref()), parsed.json, g, out)
+                .map(|()| 0)
+                .map_err(|error| error.to_string())
+        })
+        .unwrap_or_else(|failure| {
+            let _ = writeln!(err, "{} Failed to get status: {failure}", g.colors.paint(g.colors.red, g.err));
+            1
+        })
+}
+
+fn render_with_late_lineage(
+    project: &Path, index_path: &Path, json: bool, g: &Glyphs, out: &mut dyn Write,
+) -> std::io::Result<()> {
+    if json {
+        let mut report = not_initialized_json(project, index_path);
+        report["notReadInTime"] = serde_json::json!(StatusPart::Lineage.json_keys());
+        return writeln!(out, "{report}");
+    }
+    render_not_initialized(project, index_path, false, g, out)?;
+    writeln!(out, "Not read in time: {}", StatusPart::Lineage.text_name())
 }

@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 mod integration {
     use super::super::report_unread::report_unread;
     use super::super::status_part::StatusPart;
@@ -16,13 +16,18 @@ mod integration {
             start_is_root: false, folder: None, glyphs: serde_json::Value::Null,
             env: Default::default(), stdin: None,
         };
-        for (layer_state, available, late_facts, json) in [
-            (None, false, false, true),
-            (Some(LayerState::Built), false, false, true),
-            (Some(LayerState::Built), true, false, true),
-            (None, false, true, true),
-            (None, false, true, false),
-            (None, false, false, false),
+        for (layer_state, available, late_facts, store_format, open_busy, json) in [
+            (None, false, false, Some(15), false, true),
+            (Some(LayerState::Built), false, false, Some(15), false, true),
+            (Some(LayerState::Built), true, false, Some(15), false, true),
+            (None, false, true, Some(15), false, true),
+            (None, false, true, Some(15), false, false),
+            (None, false, true, Some(15), true, true),
+            (None, false, true, Some(15), true, false),
+            (None, false, false, None, true, true),
+            (None, false, false, None, true, false),
+            (None, false, false, None, false, true),
+            (None, false, false, None, false, false),
         ] {
             let call = CliCommandCall {
                 status_registry: None,
@@ -36,23 +41,19 @@ mod integration {
                 built_with_extraction_version: None, stale: false,
             });
             let mut out = Vec::new();
-            let parts = report_unread(&call, if late_facts { None } else { Some(facts) }, Some(15), None, json, &ASCII_GLYPHS, &mut out).unwrap();
+            let parts = report_unread(&call, if late_facts { None } else { Some(facts) }, store_format, open_busy, None, json, &ASCII_GLYPHS, &mut out).unwrap();
             assert_eq!(parts.contains(&StatusPart::Index), late_facts);
+            assert_eq!(parts.contains(&StatusPart::IndexState), !open_busy);
             if json {
                 let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
                 assert_eq!(value.get("lineage"), Some(&serde_json::Value::Null));
-                assert_eq!(value["index"]["storeFormat"], 15);
+                assert_eq!(value["index"]["storeFormat"], serde_json::json!(store_format));
                 let late = value["notReadInTime"].as_array().unwrap();
-                if !late_facts {
-                    assert_eq!(late.last().unwrap(), "worktreeMismatch", "{value}");
-                }
                 for key in ["index", "builtWithVersion", "builtWithExtractionVersion", "state"] {
                     assert!(!late.iter().any(|part| part == key), "{key}: {value}");
                 }
-                assert_eq!(late.iter().any(|part| part == "indexState"), late_facts, "{value}");
-                if late_facts {
-                    assert!(value.get("indexState").is_none(), "{value}");
-                }
+                assert_eq!(late.iter().any(|part| part == "indexState"), !open_busy, "{value}");
+                assert!(value.get("indexState").is_none(), "{value}");
                 assert!(value["index"].is_object());
                 if !available {
                     for key in ["builtWithVersion", "builtWithExtractionVersion", "state"] {
@@ -65,10 +66,10 @@ mod integration {
                 assert!(text.contains("Index:   unknown, built with unknown (extraction unknown)"), "{text}");
                 let line = text.lines().find(|line| line.starts_with("Not read in time:")).unwrap();
                 assert!(!line.contains("index format and state"), "{text}");
-                if late_facts {
-                    assert!(line.ends_with(", index state"), "{text}");
-                } else {
+                if open_busy {
                     assert!(!line.contains("index state"), "{text}");
+                } else {
+                    assert!(line.ends_with(", index state"), "{text}");
                 }
             }
         }

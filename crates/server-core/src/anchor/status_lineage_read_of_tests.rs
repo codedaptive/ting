@@ -1,22 +1,18 @@
 use super::status_fixture::{layer, state, StatusVcs};
 use super::status_lineage_read_of;
-use crate::projects::{StatusLineageRead::{NotRead, Read}, StatusLineageRow};
+use crate::projects::{StatusLineageRead::{NotRead, Read}, StatusLineageRow, StatusLineageRowGraph};
 use ::repo_state::{Lineage, VcsError};
-use ::store::registry::{LineageGraph, LineageNewest, LineageStep, StoreState};
+use ::store::registry::StoreState;
 use std::path::Path;
 
 #[test]
 fn status_lineage_read_of_distinguishes_unread_from_flat_and_layered() {
     let state = state();
     let row = StatusLineageRow {
-        step: LineageStep {
-            repository: "common".into(), branch: "main".into(), parent: None, scope_digest: "one".into(),
-        },
-        graphs: LineageNewest {
-            newest: None,
-            in_progress: None,
-            pinned: Some(LineageGraph { graph_id: 3, commit: "commit".into(), state: StoreState::Published }),
-        },
+        branch: Some("main".into()), parent: None, scope_digest: Some("one".into()),
+        newest: None,
+        in_progress: None,
+        pinned: Some(StatusLineageRowGraph { identity: Some("base".into()), commit: "commit".into(), state: StoreState::Published }),
     };
     for (snapshot, answer, expected) in [
         (None, Ok(Lineage::Flat), NotRead),

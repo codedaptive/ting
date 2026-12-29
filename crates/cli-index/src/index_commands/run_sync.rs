@@ -25,7 +25,9 @@ pub(crate) fn run_sync(
     match request_project_sync(&state, faults.as_ref(), root, folder.as_deref(), !options.quiet) {
         Ok(reply) => answer_sync_reply(root, &reply, options, g, out, err),
         Err(ControlFailure::Failed(message)) => Err(io::Error::other(message)),
-        Err(ControlFailure::NotInitialized) => not_initialized(root, options, g, err),
+        Err(ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage) => {
+            not_initialized(root, options, g, err)
+        }
     }
 }
 

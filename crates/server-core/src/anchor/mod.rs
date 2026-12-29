@@ -10,6 +10,10 @@ mod levels_below_root;
 pub use levels_below_root::levels_below_root;
 #[cfg(test)]
 mod levels_below_root_tests;
+mod levels_below_git_root;
+pub use levels_below_git_root::levels_below_git_root;
+#[cfg(test)]
+mod levels_below_git_root_tests;
 mod levels_in_layered_checkout;
 pub use levels_in_layered_checkout::levels_in_layered_checkout;
 #[cfg(test)]
@@ -69,6 +73,10 @@ mod own_layer_published_in;
 pub use own_layer_published_in::own_layer_published_in;
 #[cfg(test)]
 mod own_layer_published_in_tests;
+mod status_index_built_in;
+pub use status_index_built_in::status_index_built_in;
+#[cfg(test)]
+mod status_index_built_in_tests;
 mod status_stamp_of;
 pub use status_stamp_of::status_stamp_of;
 #[cfg(test)]

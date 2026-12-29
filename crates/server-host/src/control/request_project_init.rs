@@ -34,6 +34,8 @@ pub fn request_project_init(
         })
         .map_err(|failure| match failure {
             ControlFailure::Failed(message) => message,
-            ControlFailure::NotInitialized => format!("the Ting server answered that {} is not initialized", root.display()),
+            ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage => {
+                format!("the Ting server answered that {} is not initialized", root.display())
+            }
         })
 }

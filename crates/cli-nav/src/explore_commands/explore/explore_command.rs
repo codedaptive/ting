@@ -71,7 +71,9 @@ pub fn explore_command(
     let CalledTool { result: answer, rebuild_in_progress, .. } = match ask_server_tool(&|name| std::env::var(name).ok(), "explore", arguments, &start, err) {
         Ok(CalledTool { guidance: Some(text), .. }) => return write_lineage_guidance(&text, false, out).unwrap_or(1),
         Ok(answered) => answered,
-        Err(ControlFailure::NotInitialized) => return nav_error(glyphs, err, &not_available),
+        Err(ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage) => {
+            return nav_error(glyphs, err, &not_available);
+        }
         Err(ControlFailure::Failed(why)) => return nav_error(glyphs, err, &format!("{FAILURE}: {why}")),
     };
     if let Err(error) = warn_rebuild_in_progress(rebuild_in_progress, glyphs, err) {
