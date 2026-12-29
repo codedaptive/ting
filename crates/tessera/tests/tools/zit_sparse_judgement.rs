@@ -1,6 +1,8 @@
 use ::repo_state::Vcs;
 use ::shared::{Language, NodeKind};
 use ::tool_orphans::handlers::inline_check::answer_inline_check;
+use ::tool_orphans::handlers::orphaned_by::answer_orphaned_by;
+use ::tool_orphans::handlers::reachable::answer_reachable;
 use ::tool_orphans::handlers::references::answer_references;
 use ::tool_support::folder::is_partial_folder;
 use ::tool_support::handlers::test_graph::symbol;
@@ -52,6 +54,51 @@ fn zit_layered_inline_check_left_out_path_reads_the_view() {
     assert_eq!(answer["inlinable"], true, "{answer}");
     assert_eq!(answer["body"], "42", "{answer}");
 }
+
+fn left_out_id(handler: &str) {
+    let id = "outside/b.rs::beta";
+    let nodes = [symbol(id, NodeKind::Function, "beta", "outside/b.rs", 1)];
+    let files = [file_record("outside/b.rs", Language::Rust, 1)];
+    let fixture = TestProject::with_rows("left-out-id", &nodes, &[], &files, true);
+    init_git(fixture.root());
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    assert!(!fixture.root().join("outside/b.rs").exists());
+    assert!(matches!(::shared::git::default_vcs().sparse_leaves_out(fixture.root(), "outside/b.rs"), Ok(true)));
+    let project = fixture.open();
+    let args = match handler {
+        "orphaned_by" => json!({"symbols": [id]}),
+        _ => json!({"symbol": id}),
+    };
+    let args = args.as_object().unwrap();
+    let result = match handler {
+        "references" => answer_references(&project, args, None),
+        "reachable" => answer_reachable(&project, args, None),
+        "orphaned_by" => answer_orphaned_by(&project, args, None),
+        "inline_check" => answer_inline_check(&project, args, None),
+        _ => unreachable!(),
+    };
+    assert!(!result.is_error, "{handler}: {:?}", result.content);
+    let answer: Value = serde_json::from_str(&result.content[0].text).unwrap();
+    assert_eq!(answer.get("id"), Some(&json!("outside/b.rs::beta")), "{handler}: {answer}");
+    assert_eq!(answer.get("file"), Some(&json!("outside/b.rs")), "{handler}: {answer}");
+    assert_eq!(answer.get("hash"), Some(&Value::Null), "{handler}: {answer}");
+    assert_eq!(answer.get("not_indexed"), Some(&json!("Ting does not index this file: it is ignored, excluded, or not in a language Ting parses.")), "{handler}: {answer}");
+    assert!(answer.get("files").is_none(), "{handler}: {answer}");
+    assert!(answer.get("not_found").is_none(), "{handler}: {answer}");
+}
+
+macro_rules! left_out_id_cases {
+    ($($name:ident: $handler:literal),+ $(,)?) => {
+        $(#[test] fn $name() { left_out_id($handler); })+
+    };
+}
+
+left_out_id_cases!(
+    zit_left_out_id_references: "references",
+    zit_left_out_id_reachable: "reachable",
+    zit_left_out_id_orphaned_by: "orphaned_by",
+    zit_left_out_id_inline_check: "inline_check",
+);
 
 fn partial_folder_sparse_judgement(corrupt: bool, expected: bool) {
     let fixture = TestProject::with_rows("partial-sparse-judgement", &[], &[], &[], true);
