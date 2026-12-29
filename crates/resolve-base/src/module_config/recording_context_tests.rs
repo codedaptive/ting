@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -61,6 +61,23 @@ fn zut_recording_nodes_by_lower_name_pass_through() {
         assert_eq!(ids, ["p"]);
     });
     assert!(read.is_empty());
+}
+
+#[test]
+fn zut_recording_context_preserves_directory_states_without_recording_reads() {
+    use super::recording_source_tests::NoReads;
+    use ::shared::DirState;
+
+    let root = Path::new("/p/root");
+    let source = NoReads(MemoryFileSource::from_fixture(root, &FileSourceFixture::contract(), None, false));
+    let inner = ColdContext::with_source(root, &[], &[], &[], &[], Arc::new(source));
+    for (path, state, is_dir) in [("dir", DirState::Dir, true), ("missing", DirState::NotDir, false), ("unread", DirState::NotRead, false)] {
+        let read = record_reads(&inner, |ctx| {
+            assert_eq!(ctx.dir_state(path), state, "{path}");
+            assert_eq!(ctx.is_directory(path), is_dir, "{path}");
+        });
+        assert!(read.is_empty(), "{path}");
+    }
 }
 
 #[test]

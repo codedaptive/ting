@@ -90,8 +90,14 @@ pub trait ResolutionContext {
     /// (index.ts:1037-1041); `MemoryContext` counts files only. On disk, `StoreContext` answers false for a path that
     /// leaves the project root lexically and does not resolve symlinks, so an in-root link to an outside file counts.
     fn file_exists(&self, path: &str) -> bool;
-    /// Whether a directory exists on disk (`""` is the root).
     fn is_directory(&self, path: &str) -> bool;
+    fn dir_state(&self, path: &str) -> ::shared::DirState {
+        if self.is_directory(path) {
+            ::shared::DirState::Dir
+        } else {
+            ::shared::DirState::NotDir
+        }
+    }
     /// The names of the immediate subdirectories of a directory, sorted; empty when there are none.
     fn list_directories(&self, path: &str) -> Vec<String>;
     /// The nodes the node's resolved `extends` and `implements` edges point at, in edge order (the fork's

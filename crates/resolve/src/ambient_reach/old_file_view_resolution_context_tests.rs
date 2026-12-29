@@ -61,6 +61,37 @@ impl ResolutionContext for ImportReads {
     }
 }
 
+struct DirectorySource;
+
+impl ::shared::FileSource for DirectorySource {
+    fn read_files(&self, _: &[::shared::FileRequest], _: u64) -> Vec<Result<::shared::FileRead, ::shared::FileSourceError>> { unreachable!() }
+    fn list_directory(&self, _: &std::path::Path) -> Result<::shared::DirListing, ::shared::FileSourceError> { unreachable!() }
+    fn unnamed_paths(&self, _: &std::path::Path) -> Result<Vec<(::shared::UnnamedEntry, std::path::PathBuf)>, ::shared::FileSourceError> { unreachable!() }
+    fn is_dir(&self, path: &std::path::Path) -> bool { self.dir_state(path) == ::shared::DirState::Dir }
+    fn dir_state(&self, path: &std::path::Path) -> ::shared::DirState {
+        match path.file_name().and_then(|name| name.to_str()) {
+            Some("dir") => ::shared::DirState::Dir,
+            Some("unread") => ::shared::DirState::NotRead,
+            _ => ::shared::DirState::NotDir,
+        }
+    }
+    fn canonicalize(&self, _: &std::path::Path) -> Result<std::path::PathBuf, ::shared::FileSourceError> { unreachable!() }
+    fn metadata(&self, _: &std::path::Path) -> Result<::shared::FileMetadata, ::shared::FileSourceError> { unreachable!() }
+    fn symlink_metadata(&self, _: &std::path::Path) -> Result<::shared::FileMetadata, ::shared::FileSourceError> { unreachable!() }
+    fn read_link(&self, _: &std::path::Path) -> Result<std::path::PathBuf, ::shared::FileSourceError> { unreachable!() }
+}
+
+#[test]
+fn zut_old_file_view_forwards_directory_states() {
+    use ::resolve_base::context::ColdContext;
+    use ::shared::DirState;
+    let inner = ColdContext::with_source(std::path::Path::new("/project"), &[], &[], &[], &[], std::sync::Arc::new(DirectorySource));
+    let view = OldFileView { inner: &inner, path: "unread", before: &[], text: None };
+    for (path, expected) in [("dir", DirState::Dir), ("missing", DirState::NotDir), ("unread", DirState::NotRead)] {
+        assert_eq!(view.dir_state(path), expected, "{path}");
+    }
+}
+
 #[test]
 fn zut_old_file_view_forwards_import_reads() {
     for swapped in ["a.ts", "z.ts"] {

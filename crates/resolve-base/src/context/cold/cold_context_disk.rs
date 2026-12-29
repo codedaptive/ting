@@ -1,7 +1,7 @@
 use super::ColdContext;
 use crate::context::split_lines::split_lines;
 use crate::disk_paths::{is_known_path, source_entry_exists, source_subdirectories};
-use ::shared::read_text;
+use ::shared::{read_text, DirState};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -40,9 +40,13 @@ impl ColdContext {
             })
     }
 
-    pub(super) fn disk_is_directory(&self, path: &str) -> bool {
+    pub(super) fn disk_dir_state(&self, path: &str) -> DirState {
         self.is_directory_cache
-            .cached(path, || self.source.is_dir(&self.disk_path(path)))
+            .cached(path, || self.source.dir_state(&self.disk_path(path)))
+    }
+
+    pub(super) fn disk_is_directory(&self, path: &str) -> bool {
+        self.disk_dir_state(path) == DirState::Dir
     }
 
     pub(super) fn disk_list_directories(&self, path: &str) -> Vec<String> {
