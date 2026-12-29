@@ -153,14 +153,14 @@ mod open_layer_base;
 mod layer_open_mode;
 mod open_own_layer;
 mod open_status_own_layer;
-#[cfg(test)]
-mod open_status_own_layer_tests;
 mod open_status_own_layer_with;
 #[cfg(test)]
 mod open_status_own_layer_with_tests;
 mod open_own_layer_with;
 mod open_own_view;
 mod open_own_view_pinned;
+mod open_as_recorded;
+mod open_over;
 mod open_own_view_with_root_graph;
 #[cfg(test)]
 mod open_own_view_with_root_graph_tests;

@@ -4,7 +4,7 @@ use std::sync::Mutex;
 use ::shared::{DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry};
 use super::layer_reader::LayerReader;
 use super::layer_reader_tests::memory;
-use super::HeldVerdict;
+use super::{HeldVerdict, SparseNotRead};
 
 pub(super) struct RecordingSource<'a> {
     pub inner: &'a dyn FileSource,
@@ -52,7 +52,22 @@ fn has_held_descendant_probes_only_supplied_prefixes() {
         let disk = RecordingSource { inner: &inner, calls: Mutex::new(vec![]), fail: fail.then(|| root.join("out/present")), fail_list: false };
         let held_prefixes = |_: &str| prefixes.as_ref().map(|v| v.iter().map(|s| (*s).to_owned()).collect());
         let reader = LayerReader { disk: &disk, commit: &inner, root: &root, held: &|_| HeldVerdict::NotHeld, held_prefixes: &held_prefixes };
-        assert_eq!(reader.has_held_descendant(&root.join(rel), rel), expected, "{rel} {calls:?}");
+        assert_eq!(reader.has_held_descendant(&root.join(rel), rel), Ok(expected), "{rel} {calls:?}");
         assert_eq!(*disk.calls.lock().unwrap(), calls.into_iter().map(|p| ("metadata", root.join(p))).collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn has_held_descendant_unknown_disk_never_probes_unknown_membership() {
+    let root = ::shared::git::canonical_path(Path::new("/descendant-unknown/top"));
+    let inner = memory(&root, &[("top/out/present", "x")]);
+    for unknown in ["out/", "out/present"] {
+        let disk = RecordingSource { inner: &inner, calls: Mutex::new(vec![]), fail: None, fail_list: false };
+        let held = |path: &str| if path == unknown { HeldVerdict::Unknown } else { HeldVerdict::NotHeld };
+        let reader = LayerReader { disk: &disk, commit: &inner, root: &root, held: &held,
+            held_prefixes: &|_| Some(vec!["out/present".into()]) };
+        let result = reader.has_held_descendant(&root.join("out"), "out");
+        assert!(disk.calls.lock().unwrap().is_empty(), "{unknown}");
+        assert_eq!(result, Err(SparseNotRead), "{unknown}");
     }
 }

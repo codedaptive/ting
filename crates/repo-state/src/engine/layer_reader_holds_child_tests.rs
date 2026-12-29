@@ -3,7 +3,7 @@ use std::path::Path;
 
 use super::layer_reader::LayerReader;
 use super::layer_reader_tests::memory;
-use super::HeldVerdict;
+use super::{HeldVerdict, SparseNotRead};
 use ::shared::EntryKind;
 
 #[test]
@@ -21,6 +21,17 @@ fn holds_child_uses_file_and_folder_verdicts() {
         ("src", "held", EntryKind::Directory, true),
         ("src", "out", EntryKind::Directory, false),
     ] {
-        assert_eq!(reader.holds_child(rel, name, kind), expected, "{rel}/{name}");
+        assert_eq!(reader.holds_child(rel, name, kind), Ok(expected), "{rel}/{name}");
+    }
+}
+
+#[test]
+fn holds_child_unknown_disk_is_not_read() {
+    let root = Path::new("/holds-child-unknown/top");
+    let source = memory(root, &[]);
+    let reader = LayerReader { disk: &source, commit: &source, root,
+        held: &|_| HeldVerdict::Unknown, held_prefixes: &|_| None };
+    for kind in [EntryKind::File, EntryKind::Directory] {
+        assert_eq!(reader.holds_child("src", "unknown", kind), Err(SparseNotRead), "{kind:?}");
     }
 }

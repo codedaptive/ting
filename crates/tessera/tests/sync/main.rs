@@ -126,6 +126,7 @@ mod zit_builder_process_takeover;
 mod zit_cold_reservation_released;
 mod zit_catch_up_deadline_keeps_work;
 mod zit_overlay_status;
+mod zit_open_status_own_layer;
 mod zit_own_layer_chain;
 mod zit_own_layer_left_out_changes;
 mod zit_own_layer_source;

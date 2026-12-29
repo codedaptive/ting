@@ -107,7 +107,16 @@ pub fn sync_current_overlay(
             root,
             stamp,
             &base_changed,
-            &|p| layer_path_after(vcs, root, &head, p, membership.holds(p)),
+            &|p| {
+                layer_path_after(
+                    vcs,
+                    root,
+                    &head,
+                    p,
+                    membership.holds(p),
+                    options.files.unwrap_or(&::source_files::DiskFileSource),
+                )
+            },
             &begin,
             &|| stop_requested(cancel),
         )

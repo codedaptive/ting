@@ -8,6 +8,7 @@ use super::{OwnedLayerFileSource, SparseNotRead};
 use crate::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 use ::shared::git::canonical_path;
 use ::shared::{FileRequest, FileSource, FileSourceError};
+use ::vcs::TrackedEntry;
 
 struct MovingHead {
     top: PathBuf,
@@ -44,6 +45,11 @@ impl Vcs for MovingHead {
         self.membership_calls.lock().unwrap().push("is_sparse");
         self.builds.fetch_add(1, Ordering::Relaxed);
         Ok(true)
+    }
+
+    fn tracked_entries(&self, _: &Path) -> Result<Vec<TrackedEntry>, VcsError> {
+        self.membership_calls.lock().unwrap().push("tracked_entries");
+        Ok(Vec::new())
     }
 
     fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> {

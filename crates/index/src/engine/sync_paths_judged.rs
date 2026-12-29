@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
+use super::path_judgment::PathJudgment;
 use super::sync_paths_judged_counted::sync_paths_judged_counted;
 use ::store::Store;
 use ::store::StoreError;
@@ -21,6 +22,6 @@ pub fn sync_paths_judged(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, StoreError> {
-    let judge = |path: &str, _: bool| Some(in_scope(path));
+    let judge = |path: &str, _: bool| Some(PathJudgment::InScope(in_scope(path)));
     sync_paths_judged_counted(root, store, changes, options, &judge, search, progress, cancel).map(|(result, _)| result)
 }

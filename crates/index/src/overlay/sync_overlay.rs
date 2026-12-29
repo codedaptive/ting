@@ -118,7 +118,16 @@ pub(super) fn sync_overlay(
             folder,
             stamp,
             &base_changed,
-            &|p| layer_path_after(vcs, folder, &head, p, membership.holds(p)),
+            &|p| {
+                layer_path_after(
+                    vcs,
+                    folder,
+                    &head,
+                    p,
+                    membership.holds(p),
+                    options.files.unwrap_or(&::source_files::DiskFileSource),
+                )
+            },
             &|| Ok(()),
             &|| stop_requested(cancel),
         )

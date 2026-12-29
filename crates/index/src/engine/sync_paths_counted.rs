@@ -2,6 +2,7 @@ use std::cell::{LazyCell, OnceCell};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
+use super::path_judgment::PathJudgment;
 use super::sync_paths_judged_counted::sync_paths_judged_counted;
 use super::ScopeVerdict;
 use ::repo_state::{has_no_chain, held_in_folder, HeldVerdict};
@@ -35,11 +36,16 @@ pub(crate) fn sync_paths_counted(
     let no_chain = LazyCell::new(|| has_no_chain(vcs, root).unwrap_or(false));
     let judge = |path: &str, has_record: bool| match (*held)(path) {
         HeldVerdict::Unknown => None,
-        HeldVerdict::NotHeld if options.files.is_none() => (*no_chain && has_record).then_some(false),
+        HeldVerdict::NotHeld if options.files.is_none() => Some(if *no_chain && has_record {
+            PathJudgment::InScope(false)
+        } else {
+            PathJudgment::LeftAlone
+        }),
         HeldVerdict::Held | HeldVerdict::NotHeld => {
             let files = options.files.unwrap_or(&DiskFileSource);
             let scope = scope.unwrap_or_else(|| built.get_or_init(|| build_scope_ignore(root, &scan, None)));
-            Some(ScopeVerdict::of(files, path, root, Some(&scan.overrides), scope) == ScopeVerdict::InScope)
+            let verdict = ScopeVerdict::of(files, path, root, Some(&scan.overrides), scope);
+            Some(PathJudgment::InScope(verdict == ScopeVerdict::InScope))
         }
     };
     sync_paths_judged_counted(root, store, changes, options, &judge, search, progress, cancel)

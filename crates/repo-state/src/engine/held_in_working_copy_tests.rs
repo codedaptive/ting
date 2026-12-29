@@ -6,6 +6,36 @@ use ::shared::git::default_vcs;
 use std::fs;
 
 #[test]
+fn unread_tracked_entries_make_the_working_copy_verdict_unknown() {
+    let vcs = default_vcs();
+    let root = temp_dir("held-unread-tracked-entries");
+    fs::write(root.join("tracked.rs"), "").unwrap();
+    for args in [
+        &["init", "-q", "--object-format=sha1"][..],
+        &["add", "tracked.rs"],
+        &["update-index", "--skip-worktree", "tracked.rs"],
+    ] {
+        assert!(std::process::Command::new("git").args(args).current_dir(&root).status().unwrap().success());
+    }
+    fs::create_dir_all(root.join(".git/info")).unwrap();
+    fs::write(root.join(".git/info/sparse-checkout"), "/*\n").unwrap();
+    let index_path = root.join(".git/index");
+    let mut index = fs::read(&index_path).unwrap();
+    let sha1_start = index.len() - 20;
+    let unsupported_required_extension = *b"test\0\0\0\0";
+    index.splice(sha1_start..sha1_start, unsupported_required_extension);
+    fs::write(index_path, index).unwrap();
+    assert_eq!(crate::git_worktree_root(&vcs, &root).as_deref(), Some(root.as_path()));
+    assert!(matches!(crate::Vcs::is_sparse(&vcs, &root), Ok(true)));
+    assert!(crate::Vcs::tracked_entries(&vcs, &root).is_err());
+    assert!(matches!(crate::Vcs::sparse_leaves_out(&vcs, &root, "tracked.rs"), Ok(false)));
+    let held = super::held_verdict_in_working_copy(&vcs, &root);
+    for path in ["tracked.rs", "folder/file.rs"] {
+        assert_eq!(held(path), super::HeldVerdict::Unknown, "{path}");
+    }
+}
+
+#[test]
 fn held_in_working_copy_uses_the_injected_sparse_set() {
     let root = temp_dir("injected-sparse");
     let vcs = SparseVcs {

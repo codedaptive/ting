@@ -89,7 +89,6 @@ pub(super) fn failed(message: &str) -> WatchSyncError {
     WatchSyncError::Failed(message.into())
 }
 
-/// A committed sync that did nothing.
 pub(super) fn synced() -> SyncResult {
     SyncResult {
         success: true,
@@ -100,6 +99,7 @@ pub(super) fn synced() -> SyncResult {
         removed: vec![],
         unchanged: 0,
         failed: vec![],
+        not_read: vec![],
         nodes_removed: 0,
         edges_reattached: 0,
         references_resurrected: 0,

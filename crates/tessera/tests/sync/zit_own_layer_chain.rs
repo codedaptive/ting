@@ -21,16 +21,16 @@ use crate::test_client::TestClient;
 const BRANCHES: [&str; 4] = ["main", "zone", "feature", "request"];
 const MARKERS: [&str; 4] = ["mainmarker", "zonemarker", "featuremarker", "requestmarker"];
 
-struct Chain {
+pub(super) struct Chain {
     _tree: TempTree,
-    state: PathBuf,
-    levels: Vec<PathBuf>,
-    commits: Vec<String>,
+    pub(super) state: PathBuf,
+    pub(super) levels: Vec<PathBuf>,
+    pub(super) commits: Vec<String>,
     leaf: PathBuf,
 }
 
 impl Chain {
-    fn new(sparse: bool) -> Self {
+    pub(super) fn new(sparse: bool) -> Self {
         let tree = temp_tree("own-layer-chain");
         let main = tree.root.join("main");
         write(&main, "inside/main.rs", "pub fn mainmarker() {}\n");
@@ -68,13 +68,13 @@ impl Chain {
         Self { _tree: tree, state, levels, commits, leaf }
     }
 
-    fn client(&self) -> TestClient {
+    pub(super) fn client(&self) -> TestClient {
         let mut options = client_options(&self.state, Duration::from_secs(20));
         options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
         TestClient::start(options)
     }
 
-    fn ensure(&self, client: &BuilderClient, folder: &Path, revision: &str, plain: bool) {
+    pub(super) fn ensure(&self, client: &BuilderClient, folder: &Path, revision: &str, plain: bool) {
         let root = folder.to_str().unwrap();
         client.ensure(root, None);
         assert!(wait_for(|| {

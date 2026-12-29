@@ -71,6 +71,7 @@ pub(super) fn unreached_move(
         removed: Vec::new(),
         unchanged: 0,
         failed: Vec::new(),
+        not_read: Vec::new(),
         nodes_removed: 0,
         edges_reattached: 0,
         references_resurrected: 0,

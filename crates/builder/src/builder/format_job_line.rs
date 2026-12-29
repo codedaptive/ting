@@ -18,6 +18,11 @@ pub fn format_job_line(event: &JobEvent, now_ms: u64) -> String {
             };
             format!("{stamp} job end {} {root} {end}", kind_name(*kind))
         }
+        JobEvent::CallWait { root, queued, job, waited_ms } => format!(
+            "call-wait call=- folder={root} cause={} job={} waited_ms={waited_ms}",
+            if *queued { "graph-queued" } else { "graph-blocked" },
+            job.as_deref().unwrap_or("-")
+        ),
     }
 }
 
