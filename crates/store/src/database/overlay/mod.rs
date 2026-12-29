@@ -123,6 +123,7 @@ mod key_complete_batches_tests;
 #[cfg(test)]
 mod keyed_memo_tests;
 pub(in crate::database) mod latest_indexed_outside;
+pub(in crate::database) mod layer_branches;
 pub(in crate::database) mod layer_depth;
 pub(in crate::database) mod layer_pending_references;
 pub(in crate::database) mod layer_stamps;
@@ -160,6 +161,7 @@ mod layered_hidden_file_counts;
 mod layered_hidden_pending_count;
 mod layered_index_layer;
 mod layered_latest_indexed_outside;
+mod layered_layer_branches;
 mod layered_layer_file_reads;
 #[cfg(test)]
 mod layered_layer_file_reads_tests;
@@ -196,6 +198,7 @@ mod layered_reference_by_id;
 mod layered_reference_reads;
 mod layered_references_from_nodes;
 mod layered_reference_writes;
+mod layered_relabel;
 mod layered_requeue_retryable_parked;
 mod retarget_own_edges;
 #[cfg(test)]
