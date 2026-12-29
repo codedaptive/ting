@@ -1,9 +1,46 @@
 // codechi:test zut
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::config_before_context::ConfigBeforeContext;
 use ::repo_state::{fake_vcs::FakeVcs, Revision, RevisionEntry, RevisionEntryKind, Vcs, VcsError};
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
+use ::shared::{DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry};
+use crate::index::DetectionContext;
+
+struct DirectorySource(DirState);
+
+impl FileSource for DirectorySource {
+    fn read_files(&self, requests: &[FileRequest], _: u64) -> Vec<Result<FileRead, FileSourceError>> {
+        requests.iter().map(|_| Err(FileSourceError::NotFound)).collect()
+    }
+    fn list_directory(&self, _: &Path) -> Result<DirListing, FileSourceError> { Err(FileSourceError::NotFound) }
+    fn unnamed_paths(&self, _: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> { Ok(Vec::new()) }
+    fn is_dir(&self, _: &Path) -> bool { self.0 == DirState::Dir }
+    fn dir_state(&self, _: &Path) -> DirState { self.0 }
+    fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> { Ok(path.to_path_buf()) }
+    fn metadata(&self, _: &Path) -> Result<FileMetadata, FileSourceError> { Err(FileSourceError::NotFound) }
+    fn symlink_metadata(&self, _: &Path) -> Result<FileMetadata, FileSourceError> { Err(FileSourceError::NotFound) }
+    fn read_link(&self, _: &Path) -> Result<PathBuf, FileSourceError> { Err(FileSourceError::NotFound) }
+}
+
+#[test]
+fn detection_context_preserves_directory_state() {
+    for state in [DirState::Dir, DirState::NotDir, DirState::NotRead] {
+        let source = DirectorySource(state);
+        let after = DetectionContext::new(Path::new("/repo"), &[], &source);
+        assert_eq!(after.dir_state("members"), state, "{state:?}");
+    }
+}
+
+#[test]
+fn config_before_context_preserves_directory_state() {
+    for state in [DirState::Dir, DirState::NotDir, DirState::NotRead] {
+        let source = DirectorySource(state);
+        let after = DetectionContext::new(Path::new("/repo"), &[], &source);
+        let before = ConfigBeforeContext::new(&after, None, Path::new("/repo"), Revision("old".into()), &[]);
+        assert_eq!(before.dir_state("members"), state, "{state:?}");
+    }
+}
 
 #[test]
 fn reads_changed_configs_and_merges_revision_directories_once() {

@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use super::config_before_context::ConfigBeforeContext;
 use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use ::shared::{DirState, Node};
 
 impl ResolutionContext for ConfigBeforeContext<'_> {
     fn read_file(&self, path: &str) -> Option<String> {
@@ -58,6 +58,10 @@ impl ResolutionContext for ConfigBeforeContext<'_> {
 
     fn is_directory(&self, path: &str) -> bool {
         self.after.is_directory(path)
+    }
+
+    fn dir_state(&self, path: &str) -> DirState {
+        self.after.dir_state(path)
     }
 
     fn get_supertype_nodes(&self, id: &str) -> Vec<Node> {
