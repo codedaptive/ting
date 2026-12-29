@@ -1,14 +1,34 @@
 // codechi:test zit
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use ::index::overlay::catch_up_overlay;
+use ::index::overlay::{catch_up_overlay, OverlayError};
 use ::index::{index_repo, NoSearchSink};
-use ::repo_state::{has_no_chain, GitVcs, Vcs};
+use ::repo_state::{has_no_chain, ChangedPath, GitVcs, IgnoreRuleFile, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 use ::source_files::{hash_content, indexed_text, BoundedSource, SourceStat};
 use ::store::Store;
 
 use crate::support::{git, options, temp_tree, write};
+
+struct SparseFailure(GitVcs);
+
+impl Vcs for SparseFailure {
+    fn is_sparse(&self, _: &Path) -> Result<bool, VcsError> { Err(VcsError::Failed("sparse failed".into())) }
+    fn revision(&self, dir: &Path) -> Result<Revision, VcsError> { self.0.revision(dir) }
+    fn changed_between(&self, dir: &Path, from: &Revision, to: &Revision) -> Result<Vec<ChangedPath>, VcsError> { self.0.changed_between(dir, from, to) }
+    fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError> { self.0.dirty_paths(dir) }
+    fn files(&self, dir: &Path) -> Result<WorkingCopyFiles, VcsError> { self.0.files(dir) }
+    fn is_ignored(&self, dir: &Path, path: &Path) -> Result<bool, VcsError> { self.0.is_ignored(dir, path) }
+    fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> { self.0.ignored_folders(dir) }
+    fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> { self.0.ignore_rule_files(dir) }
+    fn ignore_rule_files_by_role(&self, dir: &Path) -> Result<Vec<IgnoreRuleFile>, VcsError> { self.0.ignore_rule_files_by_role(dir) }
+    fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> { self.0.nested_repositories(dir) }
+    fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> { self.0.untracked_folders(dir) }
+    fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> { self.0.shared_store(dir) }
+    fn sibling_working_copies(&self, dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> { self.0.sibling_working_copies(dir) }
+    fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError> { self.0.working_copy_root(dir) }
+    fn revision_distance(&self, dir: &Path, from: &Revision, to: &Revision) -> Result<u64, VcsError> { self.0.revision_distance(dir, from, to) }
+}
 
 fn head_hash(vcs: &GitVcs, root: &Path) -> String {
     let head = vcs.revision(root).unwrap();
@@ -48,7 +68,7 @@ fn check_rows(layer: &Store, stage: &str, expected_hash: &str, later: bool, fail
     }
 }
 
-fn exercise(linked: bool) {
+fn exercise(linked: bool, sparse_failure: bool) {
     let tree = temp_tree(if linked { "own-left-out-wuji" } else { "own-left-out-git" });
     let main = tree.root.join("main");
     for (path, text) in [
@@ -115,6 +135,12 @@ fn exercise(linked: bool) {
     let second_hash = head_hash(&vcs, &root);
     assert_ne!(second_hash, main_hash, "second HEAD must differ from main");
     assert_ne!(second_hash, first_hash, "catch-up must see a new HEAD");
+    if sparse_failure {
+        let failing_vcs = SparseFailure(GitVcs::default());
+        let result = catch_up_overlay(&layer_path, &open_base, &failing_vcs, &root, &options(&vcs), &mut |_| {}, None);
+        assert!(matches!(result, Err(OverlayError::Vcs(VcsError::Failed(message))) if message == "sparse failed".into()));
+        return;
+    }
     let (layer, caught_up) = catch_up_overlay(&layer_path, &open_base, &vcs, &root, &options(&vcs), &mut |_| {}, None).unwrap();
     if !caught_up.is_some_and(|result| result.success) {
         failures.push("catch-up did not run successfully".into());
@@ -125,10 +151,15 @@ fn exercise(linked: bool) {
 
 #[test]
 fn zit_git_sparse_own_layer_build_and_catch_up_use_head_for_left_out_changes() {
-    exercise(false);
+    exercise(false, false);
 }
 
 #[test]
 fn zit_wuji_own_layer_build_and_catch_up_use_head_for_left_out_changes() {
-    exercise(true);
+    exercise(true, false);
+}
+
+#[test]
+fn zit_catch_up_returns_sparse_failure_for_reusable_current_layer() {
+    exercise(false, true);
 }

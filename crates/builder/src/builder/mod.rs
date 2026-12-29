@@ -194,6 +194,8 @@ mod stopped_open_message;
 mod sync_own_edits;
 mod own_generation_failure;
 mod own_generation_inputs;
+#[cfg(test)]
+mod own_generation_inputs_tests;
 mod held_generation_identity;
 mod pinned_graphs;
 #[cfg(test)]

@@ -1,0 +1,67 @@
+// codechi:test zut
+use std::collections::HashSet;
+use std::path::Path;
+
+use super::read_left_out_paths::read_left_out_paths;
+use crate::fake_vcs::FakeVcs;
+use ::vcs::{RevisionEntryKind, TrackedEntry, VcsError, WorkTreeState};
+
+#[test]
+fn read_left_out_paths_reads_entries_only_under_a_known_top() {
+    for (row, top, sparse, expected, reads) in [
+        ("failed top", Err(VcsError::Failed("top failed".into())), Ok(false), None, false),
+        ("no working copy", Err(VcsError::NotAWorkingCopy), Ok(false), Some(HashSet::new()), false),
+        ("readable top", Ok("repo".into()), Ok(false), Some(HashSet::from(["outside.rs".to_owned()])), true),
+        ("sparse read failed", Ok("repo".into()), Err(VcsError::Failed("sparse failed".into())), None, true),
+        ("plain folder", Ok("repo".into()), Err(VcsError::NotAWorkingCopy), Some(HashSet::from(["outside.rs".to_owned()])), true),
+    ] {
+        let vcs = FakeVcs {
+            working_copy_root: Box::new(move |_| top.clone()),
+            is_sparse: Box::new(move |_| sparse.clone()),
+            tracked_entries: Box::new(|_| {
+                Ok(vec![TrackedEntry {
+                    path: "outside.rs".into(),
+                    kind: RevisionEntryKind::File,
+                    state: WorkTreeState::LeftOut,
+                }])
+            }),
+            ..Default::default()
+        };
+        assert_eq!(read_left_out_paths(&vcs, Path::new("repo")), expected, "{row}");
+        assert_eq!(
+            vcs.calls.borrow().iter().any(|(name, _)| {
+                ["is_sparse", "dirty_paths", "tracked_entries", "sparse_leaves_out"].contains(name)
+            }),
+            reads,
+            "{row}"
+        );
+    }
+
+    for row in ["tracked entries", "dirty paths", "sparse leaves out"] {
+        let vcs = FakeVcs {
+            working_copy_root: Box::new(|_| Ok("repo".into())),
+            is_sparse: Box::new(|_| Ok(true)),
+            tracked_entries: Box::new(move |_| {
+                if row == "tracked entries" {
+                    Err(VcsError::Failed("tracked entries failed".into()))
+                } else {
+                    Ok(vec![TrackedEntry {
+                        path: "outside.rs".into(),
+                        kind: RevisionEntryKind::File,
+                        state: WorkTreeState::CheckedOut,
+                    }])
+                }
+            }),
+            dirty_paths: Box::new(move |_| {
+                if row == "dirty paths" {
+                    Err(VcsError::Failed("dirty paths failed".into()))
+                } else {
+                    Ok(vec!["outside.rs".into()])
+                }
+            }),
+            sparse_leaves_out: Box::new(|_, _| Err(VcsError::Failed("sparse check failed".into()))),
+            ..Default::default()
+        };
+        assert_eq!(read_left_out_paths(&vcs, Path::new("repo")), None, "{row}");
+    }
+}

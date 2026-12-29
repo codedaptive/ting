@@ -17,6 +17,7 @@ fn left_out_paths_keeps_only_excluded_entries_under_the_index_root() {
     ] {
         let vcs = FakeVcs {
             working_copy_root: Box::new(|_| Ok("repo".into())),
+            is_sparse: Box::new(|_| Ok(false)),
             tracked_entries: Box::new(move |_| {
                 if !available {
                     return Err(VcsError::Unavailable);

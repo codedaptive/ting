@@ -27,6 +27,8 @@ fn with_reader(test: impl FnOnce(LayerReader<'_>)) {
             ("top/in/a.rs", "disk a"),
             ("top/out/b.rs", "disk b"),
             ("top/unknown/c.rs", "disk c"),
+            ("top/mixed/in/a.rs", "disk mixed"),
+            ("top/mixed/out_stale.rs", "disk stale"),
             ("top/out_stale.rs", "disk stale"),
             ("beside/d.rs", "disk d"),
         ],
@@ -37,6 +39,7 @@ fn with_reader(test: impl FnOnce(LayerReader<'_>)) {
             ("top/in/a.rs", "commit a"),
             ("top/out/b.rs", "commit b"),
             ("top/unknown/c.rs", "commit c"),
+            ("top/mixed/out_added/committed.rs", "commit mixed"),
             ("top/deleted.rs", "commit deleted"),
             ("top/out_added/new.rs", "commit added"),
             ("beside/d.rs", "commit d"),
@@ -51,10 +54,39 @@ fn with_reader(test: impl FnOnce(LayerReader<'_>)) {
     });
 }
 
+#[test]
+fn dir_state_uses_folder_membership_and_the_selected_layer() {
+    use ::shared::DirState::{Dir, NotDir, NotRead};
+
+    let top = canonical_path(Path::new("/own-layer-zut/top"));
+    let disk = memory(&top, &[("top/in/file", "disk"), ("top/out_stale/child", "stale"), ("top/unknown/child", "disk")]);
+    let commit = memory(&top, &[("top/out_added/child", "commit")]);
+    let reader = LayerReader {
+        disk: &disk,
+        commit: &commit,
+        root: &top,
+        held: &|path| match path {
+            "unknown/" => HeldVerdict::Unknown,
+            path if path.starts_with("out") => HeldVerdict::NotHeld,
+            _ => HeldVerdict::Held,
+        },
+        held_prefixes: &|_| None,
+    };
+    for (path, expected) in [
+        ("in", Dir),
+        ("in/file", NotDir),
+        ("out_added", Dir),
+        ("out_stale", NotDir),
+        ("unknown", NotRead),
+    ] {
+        assert_eq!(reader.dir_state(&top.join(path)), expected, "{path}");
+    }
+}
+
 fn held(path: &str) -> HeldVerdict {
     if path.starts_with("unknown") {
         HeldVerdict::Unknown
-    } else if path.starts_with("out") {
+    } else if path.starts_with("out") || path.starts_with("mixed/out") {
         HeldVerdict::NotHeld
     } else {
         HeldVerdict::Held
@@ -281,8 +313,32 @@ fn unnamed_paths_returns_commit_not_found_when_fallback_listing_fails() {
 #[test]
 fn list_directory_joins_held_disk_names_and_left_out_commit_names() {
     with_reader(|reader| {
-        let listing = reader.list_directory(reader.root).unwrap();
-        let names: Vec<&str> = listing.entries.iter().map(|entry| entry.name.as_str()).collect();
-        assert_eq!(names, ["in", "out", "out_added", "unknown"]);
+        let rows = [
+            ("mixed", Some(vec!["in", "out_added"])),
+            ("", None),
+        ];
+        for (folder, expected) in rows {
+            let listing = reader.list_directory(&reader.root.join(folder));
+            match expected {
+                Some(names) => {
+                    let listing = listing.unwrap();
+                    assert_eq!(listing.entries.iter().map(|entry| entry.name.as_str()).collect::<Vec<_>>(), names, "{folder}");
+                }
+                None => assert!(matches!(listing, Err(error) if error == ::shared::FileSourceError::from(SparseNotRead)), "{folder}"),
+            }
+        }
+    });
+}
+
+#[test]
+fn canonicalize_rejects_unknown_membership() {
+    with_reader(|reader| {
+        for path in ["unknown/c.rs"] {
+            assert_eq!(
+                reader.canonicalize(&reader.root.join(path)),
+                Err(::shared::FileSourceError::from(SparseNotRead)),
+                "{path}"
+            );
+        }
     });
 }

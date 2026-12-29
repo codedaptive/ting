@@ -2,6 +2,7 @@
 mod integration {
     use std::collections::HashMap;
 
+    use ::shared::git::default_vcs;
     use ::source_files::DiskFileSource;
 
     use super::super::detect_framework_names_stamped::detect_framework_names_stamped;
@@ -11,6 +12,24 @@ mod integration {
     use super::super::stamp_frameworks::stamp_frameworks;
     use super::super::{extract_one, write_bundles};
     use crate::{FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
+
+    #[test]
+    fn zit_stamp_frameworks_leaves_the_resolver_key_alone_when_the_top_is_unread() {
+        use super::super::run_frameworks_tests::Top;
+
+        let (root, store) = store_in("stamp-frameworks-unread");
+        let extracted = ["vue".to_string(), "react".to_string()];
+        let mut writes = Vec::new();
+        stamp_frameworks(&Top::Unread, &store, &root, false, &[], &extracted, &[], false, &mut |key, value| {
+            writes.push((key.to_string(), value.to_string()));
+        });
+        let expected = [
+            (FRAMEWORKS_AT_INDEX_KEY, r#"["react","vue"]"#),
+            (FRAMEWORKS_SINCE_INDEX_KEY, ""),
+        ]
+        .map(|(key, value)| (key.to_string(), value.to_string()));
+        assert_eq!(writes, expected);
+    }
 
     #[test]
     fn zit_stamp_frameworks_reuses_the_passed_set_only_for_the_scanned_files_and_unchanged_markers() {
@@ -35,16 +54,21 @@ mod integration {
             .collect();
         assert_ne!(grown, markers, "the fixture's detection probed Package.swift");
         let passed = ["passed-in".to_string()];
-        let rows: [(&str, &[String], &[_], &str); 3] = [
-            ("scanned files, unchanged markers: reused", &stored, &markers, r#"["passed-in"]"#),
-            ("a marker's size changed: detected again", &stored, &grown, r#"["vapor"]"#),
-            ("the store's files differ from the scan: detected again", &stored[..1], &markers, r#"["vapor"]"#),
+        let rows: [(&str, &[String], &[_], bool, Option<&str>); 4] = [
+            ("scanned files, unchanged markers: reused", &stored, &markers, false, Some(r#"["passed-in"]"#)),
+            ("a marker's size changed: detected again", &stored, &grown, false, Some(r#"["vapor"]"#)),
+            ("the store's files differ from the scan: detected again", &stored[..1], &markers, false, Some(r#"["vapor"]"#)),
+            ("extracted with recorded frameworks: no writes", &stored, &[], true, None),
         ];
-        for (row, scanned, markers, resolver) in rows {
+        for (row, scanned, markers, recorded, resolver) in rows {
             let mut pairs = Vec::new();
-            stamp_frameworks(&store, &root, false, scanned, &passed, markers, &mut |key, value| {
+            stamp_frameworks(&default_vcs(), &store, &root, false, scanned, &passed, markers, recorded, &mut |key, value| {
                 pairs.push((key.to_string(), value.to_string()));
             });
+            let Some(resolver) = resolver else {
+                assert!(pairs.is_empty(), "{row}: {pairs:?}");
+                continue;
+            };
             let expected = [
                 (FRAMEWORKS_AT_INDEX_KEY, r#"["passed-in"]"#),
                 (FRAMEWORKS_SINCE_INDEX_KEY, ""),

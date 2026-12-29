@@ -14,6 +14,9 @@ mod count_pending_changes_report;
 mod pending_change_report;
 pub use count_pending_changes_report::count_pending_changes_report;
 pub use pending_change_report::PendingChangeReport;
+mod pending_report_of;
+#[cfg(test)]
+mod pending_report_of_tests;
 mod count_layer_changes;
 mod count_pending_changes;
 mod count_plain_changes;
@@ -40,6 +43,8 @@ use held_verdict_in_working_copy::held_verdict_in_working_copy;
 mod held_in_folder;
 #[cfg(test)]
 mod held_in_folder_tests;
+#[cfg(test)]
+mod held_in_folder_top_unread_tests;
 mod cone_prefixes;
 #[cfg(test)]
 mod cone_prefixes_tests;
@@ -92,6 +97,7 @@ pub use own_layer_file_source::OwnLayerFileSource;
 pub use owned_layer_file_source::OwnedLayerFileSource;
 pub use held_in_working_copy::held_in_working_copy;
 mod left_out_paths;
+mod read_left_out_paths;
 mod links_into;
 mod load_timeout;
 mod measurement_admission;
@@ -173,6 +179,7 @@ pub(crate) use is_scope_file::is_scope_file;
 pub use layer_scope::LayerScope;
 pub use layer_scope_digest_key::LAYER_SCOPE_DIGEST_KEY;
 pub use left_out_paths::left_out_paths;
+pub use read_left_out_paths::read_left_out_paths;
 pub use links_into::links_into;
 pub use pending_change_counts::PendingChangeCounts;
 use plain_scope::PlainScope;
@@ -235,6 +242,8 @@ mod indexed_dirty_paths_tests;
 mod is_scope_file_tests;
 #[cfg(test)]
 mod left_out_paths_tests;
+#[cfg(test)]
+mod read_left_out_paths_tests;
 #[cfg(test)]
 mod links_into_tests;
 #[cfg(test)]

@@ -2,8 +2,10 @@ use std::path::{Path, PathBuf};
 
 use super::layer_reader::LayerReader;
 use super::merge_layer_children::merge_layer_children;
+use super::HeldVerdict;
 use ::shared::{
-    DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
+    DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError,
+    UnnamedEntry,
 };
 
 impl FileSource for LayerReader<'_> {
@@ -66,6 +68,14 @@ impl FileSource for LayerReader<'_> {
                     || disk.unnamed.iter().any(|u| self.holds_child(&rel, &u.lossy_name, u.kind))
             },
         )?;
+        self.children_read(
+            &rel,
+            disk.entries
+                .iter()
+                .chain(&listing.entries)
+                .map(|e| (e.name.as_str(), e.kind))
+                .chain(disk.unnamed.iter().chain(&listing.unnamed).map(|u| (u.lossy_name.as_str(), u.kind))),
+        )?;
         listing.entries = self.merge_reachable(path, &rel, disk.entries, listing.entries);
         listing.unnamed = merge_layer_children(
             &rel,
@@ -97,6 +107,7 @@ impl FileSource for LayerReader<'_> {
                     })
             },
         )?;
+        self.children_read(&rel, disk.iter().chain(&entries).map(|(u, _)| (u.lossy_name.as_str(), u.kind)))?;
         for (_, child) in &mut entries {
             if let Ok(suffix) = child.strip_prefix(&folder) {
                 *child = path.join(suffix);
@@ -115,6 +126,17 @@ impl FileSource for LayerReader<'_> {
 
     fn is_dir(&self, path: &Path) -> bool {
         self.with_source(path, |source, path| Ok(source.is_dir(path))).unwrap_or(false)
+    }
+
+    fn dir_state(&self, path: &Path) -> DirState {
+        let Some(rel) = self.relative(path) else {
+            return self.disk.dir_state(path);
+        };
+        match self.folder_verdict(&rel) {
+            HeldVerdict::Unknown => DirState::NotRead,
+            HeldVerdict::Held => self.disk.dir_state(path),
+            HeldVerdict::NotHeld => self.commit.dir_state(&self.commit_path(&rel, path)),
+        }
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {

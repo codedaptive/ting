@@ -5,7 +5,7 @@ use super::layer_reader::LayerReader;
 use super::{held_in_folder, held_prefixes_in_folder, HeldVerdict};
 use crate::Vcs;
 use ::shared::{
-    DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
+    DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
 };
 
 pub struct OwnLayerFileSource<'a> {
@@ -62,6 +62,10 @@ impl FileSource for OwnLayerFileSource<'_> {
 
     fn is_dir(&self, path: &Path) -> bool {
         self.reader().is_dir(path)
+    }
+
+    fn dir_state(&self, path: &Path) -> DirState {
+        self.reader().dir_state(path)
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {

@@ -50,6 +50,9 @@ mod run_sync_tests;
 mod summed_resolution;
 mod sweep_step;
 mod sync_framework_names;
+mod sync_framework_names_with;
+mod sync_frameworks;
+mod sync_frameworks_warnings;
 mod sync_paths;
 mod sync_paths_counted;
 mod sync_paths_judged;
@@ -162,3 +165,5 @@ mod sync_run_cancelled_tests;
 
 #[cfg(test)]
 mod sync_framework_names_tests;
+#[cfg(test)]
+mod sync_frameworks_warnings_tests;

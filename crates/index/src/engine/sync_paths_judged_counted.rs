@@ -8,6 +8,7 @@ use super::job_mark::JobMark;
 use super::never_parsed::never_parsed;
 use super::run_sync::run_sync;
 use ::repo_state::engine::sync_candidate::SyncCandidate;
+use super::sync_framework_names::sync_framework_names;
 use super::sync_repo_counted::sync_repo_counted;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
@@ -87,5 +88,5 @@ pub(super) fn sync_paths_judged_counted(
         full: false,
         not_indexed: None,
     };
-    run_sync(&run, scope, mark, search, progress).map(|result| (result, None))
+    run_sync(&run, scope, mark, search, progress, sync_framework_names).map(|result| (result, None))
 }

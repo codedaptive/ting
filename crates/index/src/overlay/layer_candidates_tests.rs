@@ -23,7 +23,7 @@ fn layer_candidates_include_base_edits_once_and_remove_absent_recorded_paths_ins
             &SparseMembership {
                 sparseness: folder,
                 left_out: ["outside.rs".into()].into(),
-                sparse_leaves_out: Box::new(|_| None),
+                sparse_leaves_out: Box::new(move |_| (folder == FolderSparseness::Sparse).then_some(false)),
             },
             &|path| !matches!(path, "added.rs" | "outside.rs"),
         );

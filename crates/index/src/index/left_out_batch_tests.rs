@@ -3,10 +3,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use super::left_out_batch::LeftOutBatch;
-use ::shared::{DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry};
+use ::shared::{DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry};
 
 #[derive(Default)]
-struct CountingSource(Mutex<Vec<(Vec<PathBuf>, u64)>>);
+struct CountingSource(Mutex<Vec<(Vec<PathBuf>, u64)>>, Mutex<Vec<PathBuf>>);
 
 impl FileSource for CountingSource {
     fn read_files(&self, requests: &[FileRequest], limit: u64) -> Vec<Result<FileRead, FileSourceError>> {
@@ -19,11 +19,28 @@ impl FileSource for CountingSource {
     }
     fn list_directory(&self, _: &Path) -> Result<DirListing, FileSourceError> { unimplemented!() }
     fn unnamed_paths(&self, _: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> { unimplemented!() }
-    fn is_dir(&self, _: &Path) -> bool { unimplemented!() }
+    fn is_dir(&self, _: &Path) -> bool { false }
+    fn dir_state(&self, path: &Path) -> DirState {
+        self.1.lock().unwrap().push(path.to_path_buf());
+        DirState::NotRead
+    }
     fn canonicalize(&self, _: &Path) -> Result<PathBuf, FileSourceError> { unimplemented!() }
     fn metadata(&self, _: &Path) -> Result<FileMetadata, FileSourceError> { unimplemented!() }
     fn symlink_metadata(&self, _: &Path) -> Result<FileMetadata, FileSourceError> { unimplemented!() }
     fn read_link(&self, _: &Path) -> Result<PathBuf, FileSourceError> { unimplemented!() }
+}
+
+#[test]
+fn dir_state_forwards_unread_path_without_reading_windows() {
+    let inner = CountingSource::default();
+    let path = Path::new("/unread.swift");
+    let batch = LeftOutBatch::new(&inner, vec![path.to_path_buf(), PathBuf::from("/other.swift")], 2);
+
+    let state = batch.dir_state(path);
+
+    assert_eq!(*inner.1.lock().unwrap(), vec![PathBuf::from("/unread.swift")]);
+    assert!(inner.0.lock().unwrap().is_empty());
+    assert_eq!(state, DirState::NotRead);
 }
 
 #[test]

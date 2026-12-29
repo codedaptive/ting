@@ -7,7 +7,7 @@ use super::sparse_context::sparse_context;
 use super::{held_in_folder, held_prefixes_in_folder, HeldVerdict, SparseNotRead};
 use crate::{Revision, Vcs};
 use ::shared::{
-    DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
+    DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
 };
 use ::source_files::DiskFileSource;
 
@@ -112,6 +112,10 @@ impl FileSource for OwnedLayerFileSource {
 
     fn is_dir(&self, path: &Path) -> bool {
         self.with_reader(|reader| reader.is_dir(path)).unwrap_or(false)
+    }
+
+    fn dir_state(&self, path: &Path) -> DirState {
+        self.with_reader(|reader| reader.dir_state(path)).unwrap_or(DirState::NotRead)
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {

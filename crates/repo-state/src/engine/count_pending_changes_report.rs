@@ -7,9 +7,9 @@ use super::count_change_core::count_change_core;
 use super::head_at_recorded::head_at_recorded;
 use super::{
     count_layer_changes, count_plain_changes, count_recorded_changes, held_in_folder,
-    read_settled_scope, route_pending_counts, with_sparse_view, PendingChangeCounts,
-    PendingChangeReport, ScopeVerdict, SparseNotRead,
+    read_settled_scope, route_pending_counts, with_sparse_view, PendingChangeReport, ScopeVerdict,
 };
+use super::pending_report_of::pending_report_of;
 use ::shared::git::default_vcs;
 use ::source_files::{build_scope_ignore, is_source_file_with, ScanConfig};
 use ::store::schema::INDEXED_AT_COMMIT_KEY;
@@ -45,11 +45,5 @@ pub fn count_pending_changes_report(
             || count_change_core(root, reader, scan, &held, |_| Ok(())),
         )
     });
-    match counts {
-        Ok(counts) => Ok(PendingChangeReport { counts: counts?, sparse_unread: sparse_unread.get() }),
-        Err(SparseNotRead) => Ok(PendingChangeReport {
-            counts: PendingChangeCounts::default(),
-            sparse_unread: true,
-        }),
-    }
+    pending_report_of(counts, sparse_unread.get())
 }

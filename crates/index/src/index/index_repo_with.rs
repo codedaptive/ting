@@ -18,25 +18,26 @@ use super::new_index_result::new_index_result;
 use super::not_indexed_pairs::not_indexed_pairs;
 use super::now_ms::now_ms;
 use super::pick_cold_route::pick_cold_route;
+use super::run_frameworks::run_frameworks;
 use super::scan_beside::scan_beside;
 use super::scan_index_paths::scan_index_paths;
 use super::scanned_bytes::scanned_bytes;
 use super::summarize_scan_skips::summarize_scan_skips;
 use super::with_cancel_mirror::with_cancel_mirror;
-use super::with_framework_view::with_framework_view;
 use super::write_bundles_for::write_bundles_for;
 use super::{
-    elapsed_ms, flush_bundles, frameworks_named, index_state_value, pool_shape, run_watched_pool,
-    stamp_index_state, FileBundle, IndexOptions, IndexProgress, IndexResult,
+    elapsed_ms, flush_bundles, framework_warnings, frameworks_named, index_state_value, pool_shape,
+    run_watched_pool, stamp_index_state, FileBundle, IndexOptions, IndexProgress, IndexResult,
 };
 use crate::{begin_git_index_state, clear_git_index_state, IndexState, INDEX_STATE_KEY};
 use ::extract_base::ExtractCancel;
 use ::search::SearchSink;
-use ::shared::git::default_vcs;
+use ::shared::git::Vcs;
 use ::source_files::ScanSkipStats;
 use ::store::{Store, StoreError};
 
-pub(crate) fn index_repo_with(
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn index_repo_with<V: Vcs + Sync>(
     root: &Path,
     store: &Store,
     options: &IndexOptions,
@@ -44,6 +45,7 @@ pub(crate) fn index_repo_with(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
     seams: IndexSeams,
+    framework_vcs: &V,
 ) -> Result<IndexResult, StoreError> {
     let started = Instant::now();
     let phase = Cell::new(None);
@@ -78,14 +80,15 @@ pub(crate) fn index_repo_with(
     );
     let git_state = git_state?;
     paths.sort();
-    let (frameworks, markers) =
-        with_framework_view(&default_vcs(), root, options.commit_tree, &paths, |view| {
-            detect_framework_names_stamped(view, &paths)
-        })
-        .map_err(|unread| StoreError::Unreadable {
-            path: root.to_path_buf(),
-            reason: unread.to_string(),
-        })?;
+    let ((frameworks, markers), recorded) = run_frameworks(
+        framework_vcs,
+        store,
+        root,
+        options.commit_tree,
+        &paths,
+        |view| detect_framework_names_stamped(view, &paths),
+        |names| (names, Vec::new()),
+    )?;
     let total = paths.len();
     let eligible = fresh && options.resolve && store.supports_cold_resolved_write().unwrap_or(false);
     let available = if fresh { (seams.memory)() } else { 0 };
@@ -93,6 +96,7 @@ pub(crate) fn index_repo_with(
     let hold = cold_hold(fresh, total, || scanned_bytes(root, &paths), available, reservations);
     let _reservation = reservations.filter(|_| hold).map(ColdReservationGuard);
     let mut result = new_index_result(total, elapsed_ms(started.elapsed()));
+    result.warnings.extend(framework_warnings(recorded));
     if !cancelled() {
         (result.files_skipped_unsupported, result.top_unsupported_extensions) =
             summarize_scan_skips(&stats);
@@ -148,8 +152,8 @@ pub(crate) fn index_repo_with(
         let digest = options.scope_digest.as_deref();
         let not_indexed = &not_indexed_pairs(&stats);
         finish_index_build(
-            store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed, indexed_at, options.job_step,
-            options.commit_tree,
+            store, root, git, digest, &paths, &frameworks, &markers, recorded, &result, not_indexed, indexed_at,
+            options.job_step, options.commit_tree,
         )?;
     } else {
         stamp_index_state(&result, &mut |key, value| {

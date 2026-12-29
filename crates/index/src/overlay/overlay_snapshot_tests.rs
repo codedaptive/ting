@@ -28,6 +28,7 @@ fn overlay_snapshot_returns_the_changes_the_head_and_the_dirty_checkpoint() {
                 ])
             }),
             dirty_paths: Box::new(move |_| Ok(dirty.clone())),
+            tracked_entries: Box::new(|_| Ok(vec![])),
             ..FakeVcs::default()
         };
         let holds = |path: &str| !matches!(path, "gone.rs" | "elsewhere.rs");

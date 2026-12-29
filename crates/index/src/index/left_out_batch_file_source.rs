@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use super::left_out_batch::LeftOutBatch;
 use ::shared::{
-    DirListing, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
+    DirListing, DirState, FileMetadata, FileRead, FileRequest, FileSource, FileSourceError, UnnamedEntry,
 };
 
 impl FileSource for LeftOutBatch<'_> {
@@ -40,6 +40,10 @@ impl FileSource for LeftOutBatch<'_> {
 
     fn is_dir(&self, path: &Path) -> bool {
         self.inner.is_dir(path)
+    }
+
+    fn dir_state(&self, path: &Path) -> DirState {
+        self.inner.dir_state(path)
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {

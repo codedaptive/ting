@@ -5,6 +5,7 @@ use super::stamp_frameworks::stamp_frameworks;
 use super::{stamp_index_build, stamp_index_state, stamp_module_config_snapshot, IndexResult};
 use crate::{finish_git_index_state, GitIndexSnapshot, NOT_INDEXED_REMOVED_KEYS, SCOPE_DIGEST_KEY};
 use ::repo_state::Vcs;
+use ::shared::git::default_vcs;
 use ::store::{Store, StoreBatch, StoreError};
 
 #[allow(clippy::too_many_arguments)]
@@ -16,6 +17,7 @@ pub(crate) fn finish_index_build(
     scanned: &[String],
     frameworks: &[String],
     markers: &[(String, MarkerStamp)],
+    recorded: bool,
     result: &IndexResult,
     not_indexed: &[(&str, String)],
     indexed_at: i64,
@@ -25,7 +27,7 @@ pub(crate) fn finish_index_build(
     let mut pairs: Vec<(String, String)> = Vec::new();
     let mut push = |key: &str, value: &str| pairs.push((key.to_string(), value.to_string()));
     stamp_module_config_snapshot(store, root, &mut push);
-    stamp_frameworks(store, root, commit_tree, scanned, frameworks, markers, &mut push);
+    stamp_frameworks(&default_vcs(), store, root, commit_tree, scanned, frameworks, markers, recorded, &mut push);
     if let Some((vcs, snapshot)) = git {
         for (key, value) in finish_git_index_state(vcs, root, snapshot, true, &[]) {
             push(key, &value);

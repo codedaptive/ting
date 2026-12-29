@@ -21,7 +21,7 @@ fn apply_sparse_rule_removes_missing_held_paths_and_reports_left_out_paths_separ
         let membership = SparseMembership {
             sparseness,
             left_out: paths("outside excluded gone").into_iter().collect(),
-            sparse_leaves_out: Box::new(|_| None),
+            sparse_leaves_out: Box::new(move |_| (sparseness == Sparse).then_some(false)),
         };
         let (result, left_out) = apply_sparse_rule(changes.clone(), &gone, &Default::default(), &membership, &|p| p == "kept");
         let expected = ChangeSet { changed: paths("kept"), removed: paths(removed), ..ChangeSet::default() };
@@ -41,7 +41,7 @@ fn apply_sparse_rule_checks_membership_before_disk_presence() {
         let membership = SparseMembership {
             sparseness,
             left_out: ["outside".into()].into(),
-            sparse_leaves_out: Box::new(|_| None),
+            sparse_leaves_out: Box::new(move |_| (sparseness == Sparse).then_some(false)),
         };
         let changes = ChangeSet { changed: vec![path.into()], ..ChangeSet::default() };
         let diff = committed.then(|| path.to_owned()).into_iter().collect();

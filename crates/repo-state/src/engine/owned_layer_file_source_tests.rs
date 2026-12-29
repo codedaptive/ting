@@ -120,6 +120,12 @@ fn read_files_fails_when_top_read_fails() {
 }
 
 #[test]
+fn dir_state_is_not_read_when_top_read_fails() {
+    let (source, _, top) = source_with_failed_top();
+    assert_eq!(source.dir_state(&top.join("in")), ::shared::DirState::NotRead);
+}
+
+#[test]
 fn metadata_fails_when_top_read_fails() {
     let (source, vcs, top) = source_with_failed_top();
     assert_eq!(source.metadata(&top.join("in/a.rs")), Err(FileSourceError::from(SparseNotRead)));

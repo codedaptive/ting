@@ -9,6 +9,7 @@ use super::never_parsed::never_parsed;
 use super::scope_digest;
 use ::repo_state::engine::merge_candidates::merge_candidates;
 use super::run_sync::run_sync;
+use super::sync_framework_names::sync_framework_names;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
 use ::source_files::{scan_directory_with_options, ScanSkipStats, SourceStat};
@@ -71,6 +72,6 @@ pub(crate) fn sync_repo_counted(
         full: true,
         not_indexed: Some(not_indexed.clone()),
     };
-    let result = run_sync(&run, scope, mark, search, progress)?;
+    let result = run_sync(&run, scope, mark, search, progress, sync_framework_names)?;
     Ok((result, not_indexed))
 }

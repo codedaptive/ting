@@ -9,7 +9,8 @@ use super::{
     open_sync_git_state::open_sync_git_state, open_synthesis::open_synthesis,
     rebind_step::rebind_step, reconcile::reconcile, reextract::reextract,
     refresh_stats::refresh_stats, refresh_step::refresh_step, remove_files::remove_files,
-    resolve_sync::resolve_sync, sweep_step::sweep_step, sync_framework_names::sync_framework_names,
+    resolve_sync::resolve_sync, sweep_step::sweep_step, sync_frameworks::SyncFrameworks,
+    sync_frameworks_warnings::sync_frameworks_warnings,
     sync_run::SyncRun, sync_scope::SyncScope, sync_synthesis_due::sync_synthesis_due,
 };
 use crate::{
@@ -33,6 +34,7 @@ pub(super) fn run_sync(
     mut mark: JobMark<'_>,
     search: &mut dyn SearchSink,
     progress: &mut dyn FnMut(&IndexProgress),
+    read_frameworks: impl FnOnce(&SyncRun, Option<Vec<String>>, &[String], bool) -> Result<SyncFrameworks, StoreError>,
 ) -> Result<SyncResult, StoreError> {
     progress(&IndexProgress {
         phase: IndexPhase::Scanning,
@@ -65,12 +67,17 @@ pub(super) fn run_sync(
     let edits = EditScope::new(run.store, &rewritten)?;
     mark.mark(!removed.is_empty())?;
     remove_files(run, removed, &edits, &mut result, &mut pending)?;
-    let frameworks = sync_framework_names(run, scope.scanned, &result.added, !changed.is_empty())?;
+    let frameworks = read_frameworks(run, scope.scanned, &result.added, !changed.is_empty())?;
+    let (names, detected): (&[String], Option<&[String]>) = match &frameworks {
+        SyncFrameworks::NotDetected => (&[], None),
+        SyncFrameworks::Detected(names) => (names, Some(names)),
+        SyncFrameworks::Recorded(names) => (names, None),
+    };
+    result.warnings.extend(sync_frameworks_warnings(&frameworks));
     let written = if run.cancelled() {
         Vec::new()
     } else {
         mark.mark(!changed.is_empty())?;
-        let names = frameworks.as_deref().unwrap_or_default();
         reextract(
             run,
             &changed,
@@ -81,7 +88,7 @@ pub(super) fn run_sync(
             &mut pending,
         )?
     };
-    follow_sync_frameworks(run.store, frameworks.as_deref(), run.indexed_at);
+    follow_sync_frameworks(run.store, detected, run.indexed_at);
     let delta = definition_delta(&before, &definition_pairs(run.store, &sampled)?);
     open_synthesis(
         &mut pending,

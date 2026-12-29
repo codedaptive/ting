@@ -13,5 +13,5 @@ pub(super) fn layer_path_after(
         return Ok(std::fs::read_to_string(folder.join(path)).ok());
     }
     let (top, prefix) = sparse_context(vcs, folder).ok_or(SparseNotRead)?;
-    Ok(vcs.file_at_revision(&top, head, &format!("{prefix}{path}")).ok().flatten())
+    vcs.file_at_revision(&top, head, &format!("{prefix}{path}")).map_err(|_| SparseNotRead)
 }

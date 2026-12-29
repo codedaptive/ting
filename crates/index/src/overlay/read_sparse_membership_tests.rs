@@ -9,15 +9,22 @@ use ::repo_state::{RevisionEntryKind, TrackedEntry, VcsError, WorkTreeState};
 
 #[test]
 fn read_sparse_membership_reads_entries_only_for_sparse_folders() {
-    for (row, answer, entries_fail, expected, paths, reads_entries) in [
-        ("whole", Some(false), false, Whole, HashSet::new(), false),
-        ("sparse", Some(true), false, Sparse, HashSet::from(["outside.rs".to_owned()]), true),
-        ("sparse, entries unreadable", Some(true), true, Unknown, HashSet::new(), true),
-        ("unknown", None, false, Unknown, HashSet::new(), false),
+    for (row, answer, top_fails, entries_fail, expected, paths, reads_entries) in [
+        ("whole", Some(false), false, false, Whole, HashSet::new(), false),
+        ("sparse", Some(true), false, false, Sparse, HashSet::from(["outside.rs".to_owned()]), true),
+        ("sparse, entries unreadable", Some(true), false, true, Unknown, HashSet::new(), true),
+        ("sparse, top unreadable", Some(true), true, false, Unknown, HashSet::new(), false),
+        ("unknown", None, false, false, Unknown, HashSet::new(), false),
     ] {
         let vcs = FakeVcs {
             is_sparse: Box::new(move |_| answer.ok_or(VcsError::Unavailable)),
-            working_copy_root: Box::new(|root| Ok(root.to_path_buf())),
+            dirty_paths: Box::new(|_| Ok(vec![])),
+            working_copy_root: Box::new(move |root| {
+                if top_fails {
+                    return Err(VcsError::Failed("top failed".into()));
+                }
+                Ok(root.to_path_buf())
+            }),
             tracked_entries: Box::new(move |_| {
                 if entries_fail {
                     return Err(VcsError::Unavailable);
@@ -38,6 +45,9 @@ fn read_sparse_membership_reads_entries_only_for_sparse_folders() {
             reads_entries,
             "{row}"
         );
+        if top_fails {
+            assert_eq!(membership.holds("x"), None, "{row}");
+        }
     }
 }
 
@@ -51,6 +61,7 @@ fn holds_checks_patterns_for_checked_out_entries() {
     ] {
         let vcs = FakeVcs {
             is_sparse: Box::new(|_| Ok(true)),
+            dirty_paths: Box::new(|_| Ok(vec![])),
             working_copy_root: Box::new(|root| Ok(root.to_path_buf())),
             tracked_entries: Box::new(move |_| {
                 let mut entries = vec![TrackedEntry {

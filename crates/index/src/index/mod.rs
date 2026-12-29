@@ -34,7 +34,9 @@ mod finish_index_build;
 mod flush_bundles;
 mod framework_reference;
 mod framework_view;
+mod framework_warnings;
 mod frameworks_named;
+mod frameworks_not_read;
 mod index_options;
 mod index_phase;
 mod index_phase_label;
@@ -75,12 +77,14 @@ mod read_error_entry;
 mod rebuild_search_beside;
 mod rebuild_search_beside_nodes;
 mod recorded_bundle;
+mod recorded_frameworks;
 mod resolution_outcome;
 mod resolve_scoped_step;
 mod resolve_step;
 mod resolve_workers_from_env;
 mod result_outcome;
 mod run_extraction_pool;
+mod run_frameworks;
 mod scan_beside;
 mod scan_index_paths;
 mod scanned_bytes;
@@ -125,6 +129,7 @@ pub(crate) use {
     not_indexed_removed_keys::NOT_INDEXED_REMOVED_KEYS, pool_shape::pool_shape,
     parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
     parallel_resolve_for::parallel_resolve_for, parallel_resolve_from_env::parallel_resolve_from_env,
+    framework_warnings::framework_warnings, run_frameworks::run_frameworks,
     resolve_workers_from_env::resolve_workers_from_env,
     resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, stamp_index_build::stamp_index_build,
     stamp_index_state::stamp_index_state, stamp_indexed_frameworks::stamp_indexed_frameworks,
@@ -232,6 +237,8 @@ mod result_outcome_tests;
 #[cfg(test)]
 mod run_extraction_pool_tests;
 #[cfg(test)]
+mod run_frameworks_tests;
+#[cfg(test)]
 mod scan_beside_tests;
 #[cfg(test)]
 mod scan_index_paths_tests;
@@ -243,6 +250,8 @@ mod with_cancel_mirror_tests;
 mod with_cancel_mirror_waiting_tests;
 #[cfg(test)]
 mod with_framework_view_tests;
+#[cfg(test)]
+mod with_framework_view_top_unread_tests;
 #[cfg(test)]
 mod marker_stamp_tests;
 #[cfg(test)]
@@ -264,6 +273,8 @@ mod detection_context_probed_tests;
 #[cfg(test)]
 mod detection_context_resolution_context_tests;
 #[cfg(test)]
+mod framework_warnings_tests;
+#[cfg(test)]
 mod frameworks_named_tests;
 #[cfg(test)]
 mod kernel_error_outcome_tests;
@@ -273,6 +284,8 @@ mod read_error_entry_tests;
 mod rebuild_search_beside_tests;
 #[cfg(test)]
 mod recorded_bundle_tests;
+#[cfg(test)]
+mod recorded_frameworks_tests;
 #[cfg(test)]
 mod unrecorded_bundle_tests;
 #[cfg(test)]

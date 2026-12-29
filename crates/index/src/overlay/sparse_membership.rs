@@ -13,8 +13,9 @@ impl SparseMembership<'_> {
         match self.sparseness {
             FolderSparseness::Whole => Some(true),
             FolderSparseness::Sparse if self.left_out.contains(path) => Some(false),
-            FolderSparseness::Sparse => Some((self.sparse_leaves_out)(path) != Some(true)),
-            FolderSparseness::Unknown => (self.sparse_leaves_out)(path).map(|excluded| !excluded),
+            FolderSparseness::Sparse | FolderSparseness::Unknown => {
+                (self.sparse_leaves_out)(path).map(|excluded| !excluded)
+            }
         }
     }
 }
