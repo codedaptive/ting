@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use ::shared::{FileSource, Node};
+use ::shared::{FileSource, FileSourceError, Node};
 
 use super::recording_source::RecordingSource;
 use crate::context::ResolutionContext;
@@ -70,6 +70,10 @@ impl ResolutionContext for RecordingContext<'_> {
 
     fn file_exists(&self, path: &str) -> bool {
         self.inner.file_exists(path)
+    }
+
+    fn try_file_exists(&self, path: &str) -> Result<bool, FileSourceError> {
+        self.inner.try_file_exists(path)
     }
 
     fn is_directory(&self, path: &str) -> bool {

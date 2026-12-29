@@ -6,6 +6,7 @@ use super::{ContextReads, StoreContext};
 use crate::context::ResolutionContext;
 use ::shared::DirState;
 use ::shared::FileSource;
+use ::shared::FileSourceError;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
@@ -94,8 +95,12 @@ impl<S: ContextReads> ResolutionContext for StoreContext<'_, S> {
 
     fn file_exists(&self, path: &str) -> bool {
         self.memoized("file_exists", path, |m| &mut m.file_exists, || {
-            Ok(self.indexed_or_on_disk(path))
+            Ok(self.indexed_or_on_disk(path) == Ok(true))
         })
+    }
+
+    fn try_file_exists(&self, path: &str) -> Result<bool, FileSourceError> {
+        self.indexed_or_on_disk(path)
     }
 
     fn is_directory(&self, path: &str) -> bool {

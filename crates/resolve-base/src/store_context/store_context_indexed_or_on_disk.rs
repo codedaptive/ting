@@ -1,8 +1,9 @@
 use super::{ContextReads, StoreContext};
 use crate::disk_paths::source_entry_exists;
+use ::shared::FileSourceError;
 
 impl<S: ContextReads> StoreContext<'_, S> {
-    pub(super) fn indexed_or_on_disk(&self, path: &str) -> bool {
+    pub(super) fn indexed_or_on_disk(&self, path: &str) -> Result<bool, FileSourceError> {
         let indexed = match self.known_file_if_loaded(path) {
             Some(known) => known,
             None if self.memo.lock().is_ok_and(|memo| memo.keep_files) => {
@@ -14,9 +15,11 @@ impl<S: ContextReads> StoreContext<'_, S> {
             }
             None => false,
         };
-        indexed
-            || self.read("disk:is_file", || {
-                source_entry_exists(self.source.as_ref(), &self.root, path)
-            })
+        if indexed {
+            return Ok(true);
+        }
+        self.read("disk:is_file", || {
+            source_entry_exists(self.source.as_ref(), &self.root, path)
+        })
     }
 }
