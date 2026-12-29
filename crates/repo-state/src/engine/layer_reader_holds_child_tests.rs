@@ -24,3 +24,14 @@ fn holds_child_uses_file_and_folder_verdicts() {
         assert_eq!(reader.holds_child(rel, name, kind), expected, "{rel}/{name}");
     }
 }
+
+#[test]
+fn holds_child_unknown_disk_is_not_held() {
+    let root = Path::new("/holds-child-unknown/top");
+    let source = memory(root, &[]);
+    let reader = LayerReader { disk: &source, commit: &source, root,
+        held: &|_| HeldVerdict::Unknown, held_prefixes: &|_| None };
+    for kind in [EntryKind::File, EntryKind::Directory] {
+        assert!(!reader.holds_child("src", "unknown", kind), "{kind:?}");
+    }
+}

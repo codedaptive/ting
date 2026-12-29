@@ -56,3 +56,18 @@ fn has_held_descendant_probes_only_supplied_prefixes() {
         assert_eq!(*disk.calls.lock().unwrap(), calls.into_iter().map(|p| ("metadata", root.join(p))).collect::<Vec<_>>());
     }
 }
+
+#[test]
+fn has_held_descendant_unknown_disk_never_probes_unknown_membership() {
+    let root = ::shared::git::canonical_path(Path::new("/descendant-unknown/top"));
+    let inner = memory(&root, &[("top/out/present", "x")]);
+    for unknown in ["out/", "out/present"] {
+        let disk = RecordingSource { inner: &inner, calls: Mutex::new(vec![]), fail: None, fail_list: false };
+        let held = |path: &str| if path == unknown { HeldVerdict::Unknown } else { HeldVerdict::NotHeld };
+        let reader = LayerReader { disk: &disk, commit: &inner, root: &root, held: &held,
+            held_prefixes: &|_| Some(vec!["out/present".into()]) };
+        let result = reader.has_held_descendant(&root.join("out"), "out");
+        assert!(disk.calls.lock().unwrap().is_empty(), "{unknown}");
+        assert!(!result, "{unknown}");
+    }
+}

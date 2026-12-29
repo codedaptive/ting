@@ -25,3 +25,15 @@ fn merge_reachable_keeps_only_reachable_or_committed_children() {
         assert!(disk.calls.lock().unwrap().iter().all(|(op, _)| *op != "list" && *op != "unnamed"));
     }
 }
+
+#[test]
+fn merge_reachable_unknown_disk_children_are_not_retained() {
+    let root = ::shared::git::canonical_path(Path::new("/merge-unknown/top"));
+    let source = memory(&root, &[]);
+    let reader = LayerReader { disk: &source, commit: &source, root: &root,
+        held: &|_| HeldVerdict::Unknown, held_prefixes: &|_| None };
+    for kind in [EntryKind::File, EntryKind::Directory] {
+        let entry = DirEntry { name: "unknown".into(), kind };
+        assert_eq!(reader.merge_reachable(&root.join("out"), "out", vec![entry], vec![]), vec![], "{kind:?}");
+    }
+}
