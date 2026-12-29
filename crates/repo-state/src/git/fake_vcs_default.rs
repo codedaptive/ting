@@ -19,6 +19,7 @@ impl Default for FakeVcs {
             is_sparse: Box::new(|_| Err(VcsError::Unavailable)),
             sparse_leaves_out: Box::new(|_, _| Err(VcsError::Unavailable)),
             revision_distance: Box::new(|_, _, _| Err(VcsError::Unavailable)),
+            lineage: Box::new(|_| Err(VcsError::Unavailable)),
             calls: RefCell::new(Vec::new()),
         }
     }

@@ -1,17 +1,12 @@
-use super::client_rpc::client_rpc;
-use super::BuilderClient;
-use ::builder::{BuilderRequest, FreshnessCheck};
+use super::{BuilderClient, FreshnessError};
+use ::builder::FreshnessCheck;
 use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
     pub fn check_freshness_in(&self, root: &str, folder: Option<&str>) -> Result<FreshnessCheck, WatchSyncError> {
-        let request = |id| BuilderRequest::CheckFreshness {
-            id,
-            root: root.to_string(),
-            folder: folder.map(str::to_string),
-        };
-        client_rpc(&self.shared, request, None)?
-            .and_then(|result| serde_json::from_value(result).ok())
-            .ok_or_else(|| WatchSyncError::Failed("the index builder answered checkFreshness without a check".into()))
+        self.check_freshness_checked_in(root, folder).map_err(|error| match error {
+            FreshnessError::OverCeiling(over) => WatchSyncError::Failed(over.message()),
+            FreshnessError::Failed(error) => error,
+        })
     }
 }

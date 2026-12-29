@@ -19,6 +19,8 @@ mod is_in_data_folder;
 mod is_scope_file;
 mod lineage_event_matches;
 mod lineage_watch;
+mod lineage_watch_is_watching;
+mod lineage_watch_run;
 mod lineage_watch_start;
 mod max_dir_watches;
 mod path_verdict;
@@ -98,6 +100,10 @@ mod is_in_data_folder_tests;
 mod is_scope_file_tests;
 #[cfg(test)]
 mod lineage_event_matches_tests;
+#[cfg(test)]
+mod lineage_watch_is_watching_tests;
+#[cfg(test)]
+mod lineage_watch_run_tests;
 #[cfg(test)]
 mod max_dir_watches_tests;
 #[cfg(test)]

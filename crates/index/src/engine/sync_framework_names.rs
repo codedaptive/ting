@@ -1,4 +1,5 @@
 use super::sync_run::SyncRun;
+use ::shared::git::default_vcs;
 use ::store::StoreError;
 use crate::index::{with_framework_view, DetectionContext};
 
@@ -21,7 +22,11 @@ pub(super) fn sync_framework_names(
             files
         }
     };
-    Ok(Some(with_framework_view(run.root, run.options.commit_tree, |view| {
-        DetectionContext::new(view.folder, &files, view.files).framework_names()
-    })))
+    Ok(Some(with_framework_view(
+        &default_vcs(),
+        run.root,
+        run.options.commit_tree,
+        &files,
+        |view| DetectionContext::new(view.folder, &files, view.files).framework_names(),
+    )))
 }

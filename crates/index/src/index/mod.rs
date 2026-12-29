@@ -53,6 +53,8 @@ mod index_state_value;
 mod index_timings;
 mod kernel_error_entry;
 mod kernel_error_outcome;
+mod left_out_batch;
+mod left_out_batch_file_source;
 mod link_after_write;
 mod link_and_prune;
 mod link_cold_in_memory;
@@ -136,6 +138,8 @@ pub(crate) use detection_context::DetectionContext;
 #[cfg(feature = "test-support")]
 pub use detection_context::DetectionContext;
 #[cfg(test)]
+mod counting_vcs_test_support;
+#[cfg(test)]
 mod index_test_support;
 #[cfg(test)]
 mod cold_graph_from_bundles_tests;
@@ -187,6 +191,8 @@ mod index_repo_with_window_tests;
 mod index_seams_default_tests;
 #[cfg(test)]
 mod kernel_error_entry_tests;
+#[cfg(test)]
+mod left_out_batch_tests;
 #[cfg(test)]
 mod link_and_prune_tests;
 #[cfg(test)]

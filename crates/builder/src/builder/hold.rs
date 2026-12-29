@@ -1,3 +1,4 @@
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
 use super::hold_phase::HoldPhase;
@@ -14,6 +15,9 @@ pub(super) struct Hold {
     pub(super) search: Option<SearchWriter>,
     pub(super) watch: Option<Arc<WatchSync>>,
     pub(super) lineage: Option<LineageWatch>,
+    pub(super) watch_stale: bool,
+    pub(super) head_moved: Arc<AtomicBool>,
+    pub(super) last_head: Option<String>,
     pub(super) watch_kind: Option<WatchKind>,
     pub(super) owner: bool,
     pub(super) closed: bool,
@@ -32,6 +36,9 @@ impl Hold {
             search: None,
             watch: None,
             lineage: None,
+            watch_stale: false,
+            head_moved: Arc::new(AtomicBool::new(true)),
+            last_head: None,
             watch_kind: None,
             owner: false,
             closed: false,

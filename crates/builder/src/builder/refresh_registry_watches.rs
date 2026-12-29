@@ -1,13 +1,13 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 
+use super::current_watch_paths::current_watch_paths;
 use super::queue_branch_moves::queue_branch_moves;
 use super::recorded_lineage_folders::recorded_lineage_folders;
 use super::registry_watch_set::RegistryWatchSet;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use crate::registry::{list_registered_projects, project_layer_of};
-use ::repo_state::{folder_watch_paths, read_folder_lineage, VcsError};
 use ::shared::git::default_vcs;
 use ::watcher::{watch_turned_off, LineageWatch};
 
@@ -52,13 +52,8 @@ pub(super) fn refresh_registry_watches(shared: &Arc<ServiceShared>) {
     }
 }
 
-fn recorded_watch_paths(folder: &str) -> Result<Vec<PathBuf>, VcsError> {
-    let vcs = default_vcs();
-    read_folder_lineage(&vcs, Path::new(folder)).and_then(|lineage| folder_watch_paths(&vcs, Path::new(folder), &lineage))
-}
-
 fn start_recorded_watch(shared: &Arc<ServiceShared>, folder: &str) -> Option<LineageWatch> {
-    let paths = recorded_watch_paths(folder)
+    let paths = current_watch_paths(&default_vcs(), Path::new(folder))
         .map_err(|error| shared.log(&format!("could not read the recorded lineage watch paths for {folder}: {error:?}")))
         .ok()?;
     if paths.is_empty() {
@@ -69,7 +64,8 @@ fn start_recorded_watch(shared: &Arc<ServiceShared>, folder: &str) -> Option<Lin
     let started = paths.clone();
     let on_change = move || {
         let Some(shared) = weak.upgrade() else { return };
-        let moved_lineage = recorded_watch_paths(&watched).map_or(true, |now| now != started);
+        let moved_lineage = current_watch_paths(&default_vcs(), Path::new(&watched))
+            .map_or(true, |now| now != started);
         let mut state = shared.lock();
         state.registry_watches.stale |= moved_lineage;
         let skip = state.stopping || held_watch_covers(&state, &watched);

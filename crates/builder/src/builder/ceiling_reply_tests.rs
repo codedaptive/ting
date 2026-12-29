@@ -21,6 +21,7 @@ fn ceiling_reply_checks_only_requests_for_work() {
         (ensure(1), true, 1, Some((1, ::shared::git::canonical_path(Path::new("/project")).display().to_string()))),
         (index, true, 1, Some((2, "/index".into()))),
         (freshness, true, 1, Some((5, "/fresh".into()))),
+        (BuilderRequest::CheckFreshness { id: 6, root: "/fresh".into(), folder: None }, false, 1, None),
         (ensure(3), false, 1, None),
         (release, true, 0, None),
     ] {

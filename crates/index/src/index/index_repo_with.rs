@@ -32,6 +32,7 @@ use super::{
 use crate::{begin_git_index_state, clear_git_index_state, IndexState, INDEX_STATE_KEY};
 use ::extract_base::ExtractCancel;
 use ::search::SearchSink;
+use ::shared::git::default_vcs;
 use ::source_files::ScanSkipStats;
 use ::store::{Store, StoreError};
 
@@ -78,7 +79,9 @@ pub(crate) fn index_repo_with(
     let git_state = git_state?;
     paths.sort();
     let (frameworks, markers) =
-        with_framework_view(root, options.commit_tree, |view| detect_framework_names_stamped(view, &paths));
+        with_framework_view(&default_vcs(), root, options.commit_tree, &paths, |view| {
+            detect_framework_names_stamped(view, &paths)
+        });
     let total = paths.len();
     let eligible = fresh && options.resolve && store.supports_cold_resolved_write().unwrap_or(false);
     let available = if fresh { (seams.memory)() } else { 0 };

@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use super::check_freshness_of::check_freshness_of;
 use super::hold_key::HoldKey;
+use super::note_lineage_event::note_lineage_event;
 use super::queue_branch_moves::queue_branch_moves;
 use super::service_shared::ServiceShared;
 use ::repo_state::{folder_watch_paths, FolderLineage};
@@ -25,12 +26,12 @@ pub(super) fn start_lineage_watch(
     }
     let weak = Arc::downgrade(shared);
     let key = key.clone();
+    let started = paths.clone();
     let on_change = move || {
         let Some(shared) = weak.upgrade() else { return };
-        if !shared.lock().is_live(&key, generation) {
-            return;
+        if note_lineage_event(&shared, &key, generation, &started, &default_vcs()) {
+            check_lineage_freshness(&shared, &key);
         }
-        check_lineage_freshness(&shared, &key);
     };
     match LineageWatch::start(&paths, on_change) {
         Ok(watch) => {

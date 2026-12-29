@@ -7,6 +7,10 @@ mod builder_client_catch_up_layer_in;
 mod builder_client_catch_up_start_in;
 mod builder_client_caught_up;
 mod builder_client_caught_up_in;
+mod builder_client_check_freshness_asked;
+mod builder_client_check_freshness_checked_in;
+#[cfg(test)]
+mod builder_client_check_freshness_checked_in_tests;
 mod builder_client_check_freshness_in;
 mod builder_client_clean_up_queue;
 mod builder_client_drop;
@@ -75,6 +79,7 @@ mod deadline_setting_tests;
 mod exit_grace;
 mod exit_idle;
 mod exit_job_deadline;
+mod freshness_error;
 mod idle_exit;
 #[cfg(test)]
 mod idle_exit_tests;
@@ -131,6 +136,7 @@ pub use builder_client::BuilderClient;
 pub use builder_client_options::BuilderClientOptions;
 pub use builder_client_timings::BuilderClientTimings;
 pub use builder_process_options::BuilderProcessOptions;
+pub use freshness_error::FreshnessError;
 pub use run_builder::run_builder;
 pub use run_worker::run_worker;
 pub use run_worker_with::run_worker_with;

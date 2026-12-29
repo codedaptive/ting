@@ -30,6 +30,10 @@ pub(super) fn answering(answer: &str) -> BuilderClient {
     BuilderClient::start(script(&body).0)
 }
 
+pub(super) fn silent() -> BuilderClient {
+    BuilderClient::start(script(r#"printf '{"op":"ready","pid":1}\n'; read -r line; read -r line"#).0)
+}
+
 /// A builder answering its first request, when it is `op` of `/x/r` with id 1, with three `progress` pushes for
 /// request 1 (`progressed`) and one for request 9 between them, then `answer`; anything else it answers with a
 /// failure.

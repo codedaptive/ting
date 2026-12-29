@@ -420,6 +420,12 @@ mod status_view_queue_place;
 mod status_view_tests;
 mod start_hold_watch;
 mod start_lineage_watch;
+mod current_watch_paths;
+#[cfg(test)]
+mod current_watch_paths_tests;
+mod note_lineage_event;
+#[cfg(test)]
+mod note_lineage_event_tests;
 mod stop_watch;
 mod store_close;
 mod store_use;

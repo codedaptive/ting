@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use super::fake_vcs::FakeVcs;
-use super::{Revision, SiblingWorkingCopy, Vcs, VcsError};
+use super::{Lineage, Revision, SiblingWorkingCopy, Vcs, VcsError};
 use ::vcs::{ChangedPath, RevisionEntry, TrackedEntry, WorkingCopyFiles};
 
 fn record(fake: &FakeVcs, method: &'static str, dir: &Path) {
@@ -111,5 +111,9 @@ impl Vcs for FakeVcs {
     fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError> {
         record(self, "revision_distance", dir);
         (self.revision_distance)(dir, a, b)
+    }
+
+    fn lineage(&self, dir: &Path) -> Result<Lineage, VcsError> {
+        (self.lineage)(dir)
     }
 }

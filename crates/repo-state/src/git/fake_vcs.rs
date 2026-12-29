@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-use super::{ChangedPath, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
+use super::{ChangedPath, Lineage, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
 use ::vcs::{RevisionEntry, TrackedEntry};
 
 #[allow(clippy::type_complexity)]
@@ -20,6 +20,7 @@ pub struct FakeVcs {
     pub is_sparse: Box<dyn Fn(&Path) -> Result<bool, VcsError>>,
     pub sparse_leaves_out: Box<dyn Fn(&Path, &str) -> Result<bool, VcsError>>,
     pub revision_distance: Box<dyn Fn(&Path, &Revision, &Revision) -> Result<u64, VcsError>>,
+    pub lineage: Box<dyn Fn(&Path) -> Result<Lineage, VcsError>>,
     pub calls: RefCell<Vec<(&'static str, PathBuf)>>,
 }
 

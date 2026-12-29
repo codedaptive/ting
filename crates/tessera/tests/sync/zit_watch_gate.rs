@@ -189,6 +189,26 @@ fn zit_vcs_lineage_move_queues_sync_and_records_head() {
 }
 
 #[test]
+fn zit_check_freshness_in_follows_a_watched_head_move() {
+    let tree = temp_tree("watch-check-freshness-move");
+    let root = tree.root.join("repo");
+    let state = tree.root.join("state");
+    repo(&root, "committed");
+    let guard = TestClient::start(client_options(&state, LIMIT));
+    let client = guard.client.as_ref().unwrap();
+    let root_str = root.to_str().unwrap();
+    assert!(matches!(client.init_in(root_str, None).unwrap(), InitAnswer::Built { .. }));
+    assert_eq!(client.ensure_in(root_str, None, None), EnsureOutcome::Ready { root: root_str.into() });
+    client.caught_up_in(root_str, None);
+    assert!(wait_for(|| client.freshness_in(root_str, None).is_some_and(|f| f.watching)));
+    assert_eq!(client.check_freshness_in(root_str, None).unwrap(), FreshnessCheck::Current);
+    git(&root, &["commit", "--allow-empty", "-q", "-m", "move"]);
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    assert!(wait_for(|| job_ended_ok(&state, "sync", root_str) && indexed_head(&root).as_deref() == Some(head.as_str())), "{:?}", builder_log(&state));
+    assert_eq!(client.check_freshness_in(root_str, None).unwrap(), FreshnessCheck::Current);
+}
+
+#[test]
 fn zit_check_freshness_in_queues_sync_for_moved_head() {
     let tree = temp_tree("watch-check-freshness");
     let root = tree.root.join("repo");

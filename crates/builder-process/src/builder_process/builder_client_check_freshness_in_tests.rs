@@ -1,14 +1,13 @@
 // codechi:test zit
 use super::builder_client_test_support::script;
 use super::BuilderClient;
-use ::builder::FreshnessCheck;
 use ::watch_sync::WatchSyncError;
 
 #[test]
 fn check_freshness_in_sends_the_folder_and_decodes_the_reply() {
     for (reply, expected) in [
-        (r#"{"id":1,"ok":true,"result":"syncQueued"}"#, Ok(FreshnessCheck::SyncQueued)),
         (r#"{"id":1,"ok":false,"error":"gone","errorName":"NotHeldError"}"#, Err(WatchSyncError::NotHeld("gone".into()))),
+        (r#"{"id":1,"ok":false,"error":"too deep","errorName":"LineageCeilingError","result":{"root":"/x/r","levels":9}}"#, Err(WatchSyncError::Failed("/x/r has 9 lineage levels".into()))),
     ] {
         let body = format!(
             r#"printf '{{"op":"ready","pid":1}}\n'; read -r line

@@ -4,7 +4,7 @@ use std::sync::mpsc;
 
 use notify::{RecursiveMode, Watcher};
 
-use super::lineage_event_matches::lineage_event_matches;
+use super::lineage_watch_run::lineage_watch_run;
 use super::{real_path, LineageWatch, WatchStartError};
 
 impl LineageWatch {
@@ -33,9 +33,7 @@ impl LineageWatch {
         }
         let (events, inbox) = mpsc::channel();
         let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
-            if let Ok(event) = event {
-                let _ = events.send(event);
-            }
+            let _ = events.send(event);
         })
         .map_err(failed)?;
         for (folder, mode) in folders {
@@ -43,7 +41,7 @@ impl LineageWatch {
         }
         std::thread::Builder::new()
             .name("tessera-lineage-watch".into())
-            .spawn(move || run(inbox, targets, on_change))
+            .spawn(move || lineage_watch_run(inbox, targets, on_change))
             .map_err(failed)?;
         Ok(Self { _watcher: Some(watcher) })
     }
@@ -51,13 +49,4 @@ impl LineageWatch {
 
 fn failed(error: impl std::fmt::Display) -> WatchStartError {
     WatchStartError::Failed(error.to_string())
-}
-
-fn run(inbox: mpsc::Receiver<notify::Event>, targets: Vec<PathBuf>, mut on_change: impl FnMut()) {
-    for event in &inbox {
-        if event.paths.iter().any(|path| lineage_event_matches(&targets, path)) {
-            while inbox.try_recv().is_ok() {}
-            on_change();
-        }
-    }
 }
