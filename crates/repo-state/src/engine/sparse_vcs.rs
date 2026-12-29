@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use ::vcs::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use ::vcs::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, TrackedEntry, Vcs, VcsError, WorkingCopyFiles};
 
 pub(super) struct SparseVcs {
     pub top: PathBuf,
@@ -26,6 +26,10 @@ impl Vcs for SparseVcs {
 
     fn is_sparse(&self, _: &Path) -> Result<bool, VcsError> {
         Ok(true)
+    }
+
+    fn tracked_entries(&self, _: &Path) -> Result<Vec<TrackedEntry>, VcsError> {
+        Ok(Vec::new())
     }
 
     fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> {
