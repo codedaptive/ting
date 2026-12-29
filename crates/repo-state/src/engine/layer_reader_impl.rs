@@ -64,25 +64,23 @@ impl FileSource for LayerReader<'_> {
             self.commit.list_directory(&self.commit_path(&rel, path)),
             || self.disk.list_directory(path),
             |disk| {
-                disk.entries.iter().any(|e| self.holds_child(&rel, &e.name, e.kind))
-                    || disk.unnamed.iter().any(|u| self.holds_child(&rel, &u.lossy_name, u.kind))
+                let children = disk
+                    .entries
+                    .iter()
+                    .map(|e| (e.name.as_str(), e.kind))
+                    .chain(disk.unnamed.iter().map(|u| (u.lossy_name.as_str(), u.kind)));
+                Ok(!self.held_child_keys(&rel, children)?.is_empty())
             },
         )?;
-        self.children_read(
-            &rel,
-            disk.entries
-                .iter()
-                .chain(&listing.entries)
-                .map(|e| (e.name.as_str(), e.kind))
-                .chain(disk.unnamed.iter().chain(&listing.unnamed).map(|u| (u.lossy_name.as_str(), u.kind))),
-        )?;
-        listing.entries = self.merge_reachable(path, &rel, disk.entries, listing.entries);
+        let unnamed = disk.unnamed.iter().chain(&listing.unnamed);
+        let held = self.held_child_keys(&rel, unnamed.map(|u| (u.lossy_name.as_str(), u.kind)))?;
+        listing.entries = self.merge_reachable(path, &rel, disk.entries, listing.entries)?;
         listing.unnamed = merge_layer_children(
             &rel,
             disk.unnamed,
             listing.unnamed,
             |u| (&u.lossy_name, u.kind),
-            |child| !self.left_out(child),
+            |child| held.contains(child),
         );
         listing.unnamed.sort();
         listing.entries.sort();
@@ -101,13 +99,18 @@ impl FileSource for LayerReader<'_> {
             self.commit.unnamed_paths(&folder),
             || self.disk.unnamed_paths(path),
             |disk| {
-                disk.iter().any(|(u, _)| self.holds_child(&rel, &u.lossy_name, u.kind))
-                    || self.disk.list_directory(path).is_ok_and(|listing| {
-                        listing.entries.iter().any(|e| self.holds_child(&rel, &e.name, e.kind))
-                    })
+                let unnamed = disk.iter().map(|(u, _)| (u.lossy_name.as_str(), u.kind));
+                if !self.held_child_keys(&rel, unnamed)?.is_empty() {
+                    return Ok(true);
+                }
+                self.disk.list_directory(path).map_or(Ok(false), |listing| {
+                    let named = listing.entries.iter().map(|e| (e.name.as_str(), e.kind));
+                    Ok(!self.held_child_keys(&rel, named)?.is_empty())
+                })
             },
         )?;
-        self.children_read(&rel, disk.iter().chain(&entries).map(|(u, _)| (u.lossy_name.as_str(), u.kind)))?;
+        let children = disk.iter().chain(&entries).map(|(u, _)| (u.lossy_name.as_str(), u.kind));
+        let held = self.held_child_keys(&rel, children)?;
         for (_, child) in &mut entries {
             if let Ok(suffix) = child.strip_prefix(&folder) {
                 *child = path.join(suffix);
@@ -118,7 +121,7 @@ impl FileSource for LayerReader<'_> {
             disk,
             entries,
             |(u, _)| (&u.lossy_name, u.kind),
-            |child| !self.left_out(child),
+            |child| held.contains(child),
         );
         entries.sort();
         Ok(entries)

@@ -24,7 +24,7 @@ fn read_layers_obeys_folder_and_error_precedence() {
         ("in", Ok(3), Err(NotFound), false, Err(NotFound), true),
     ] {
         let called = Cell::new(false);
-        let result = reader.read_layers(&root.join(rel), rel, commit, || { called.set(true); disk }, |_| held);
+        let result = reader.read_layers(&root.join(rel), rel, commit, || { called.set(true); disk }, |_| Ok(held));
         assert_eq!(result, expected, "{rel}");
         assert_eq!(called.get(), disk_called, "{rel}");
     }
@@ -40,7 +40,7 @@ fn read_layers_unknown_disk_returns_not_read_without_calling_disk() {
     let result = reader.read_layers(&root.join("unknown"), "unknown", Ok(3), || {
         called.set(true);
         Ok(7)
-    }, |_| false);
+    }, |_| Ok(false));
     assert!(!called.get());
     assert_eq!(result, Err(SparseNotRead.into()));
 }

@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::path::{is_separator, Path, PathBuf, MAIN_SEPARATOR, MAIN_SEPARATOR_STR};
 
 use super::{HeldVerdict, SparseNotRead};
@@ -19,37 +20,22 @@ impl LayerReader<'_> {
         Some(rel.to_str()?.replace(MAIN_SEPARATOR, "/"))
     }
 
-    pub(super) fn left_out(&self, rel: &str) -> bool {
-        match (self.held)(rel) {
-            HeldVerdict::NotHeld => true,
-            HeldVerdict::Held => false,
-            HeldVerdict::Unknown => false,
-        }
-    }
-
     pub(super) fn folder_verdict(&self, rel: &str) -> HeldVerdict {
         if rel.is_empty() { (self.held)("") } else { (self.held)(&format!("{rel}/")) }
     }
 
-    pub(super) fn folder_left_out(&self, rel: &str) -> bool {
-        self.folder_verdict(rel) == HeldVerdict::NotHeld
-    }
-
-    pub(super) fn children_read<'c>(
+    pub(super) fn held_child_keys<'c>(
         &self,
         rel: &str,
         children: impl IntoIterator<Item = (&'c str, EntryKind)>,
-    ) -> Result<(), SparseNotRead> {
-        let unread = children.into_iter().any(|(name, kind)| {
-            let child = Self::child_relative(rel, name);
-            let verdict = if kind == EntryKind::Directory {
-                self.folder_verdict(&child)
-            } else {
-                (self.held)(&child)
-            };
-            verdict == HeldVerdict::Unknown
-        });
-        if unread { Err(SparseNotRead) } else { Ok(()) }
+    ) -> Result<HashSet<String>, SparseNotRead> {
+        let mut held = HashSet::new();
+        for (name, kind) in children {
+            if self.holds_child(rel, name, kind)? {
+                held.insert(Self::child_key(rel, name, kind));
+            }
+        }
+        Ok(held)
     }
 
     pub(super) fn listed_folder(&self, path: &Path) -> Result<Option<String>, FileSourceError> {

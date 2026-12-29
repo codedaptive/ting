@@ -311,6 +311,23 @@ fn unnamed_paths_returns_commit_not_found_when_fallback_listing_fails() {
 }
 
 #[test]
+fn unnamed_paths_rejects_unknown_named_child_in_missing_commit_folder() {
+    use std::sync::Mutex;
+    use super::layer_reader_held_descendant_tests::RecordingSource;
+
+    let root = canonical_path(Path::new("/unnamed-unknown-child/top"));
+    let inner = memory(&root, &[("top/out/unknown.rs", "x")]);
+    let commit = memory(&root, &[]);
+    let disk = RecordingSource { inner: &inner, calls: Mutex::new(vec![]), fail: None, fail_list: false };
+    let reader = LayerReader { disk: &disk, commit: &commit, root: &root,
+        held: &|p| if p == "out/unknown.rs" { HeldVerdict::Unknown } else { HeldVerdict::NotHeld },
+        held_prefixes: &|_| None };
+    let path = root.join("out");
+    assert_eq!(reader.unnamed_paths(&path), Err(SparseNotRead.into()));
+    assert_eq!(*disk.calls.lock().unwrap(), vec![("unnamed", path.clone()), ("list", path)]);
+}
+
+#[test]
 fn list_directory_joins_held_disk_names_and_left_out_commit_names() {
     with_reader(|reader| {
         let rows = [
