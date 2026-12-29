@@ -36,7 +36,7 @@ fn zit_open_status_own_layer_reports_busy_own_generation() {
     drop(view);
 
     let connection = rusqlite::Connection::open(&generation.file).unwrap();
-    connection.execute_batch("PRAGMA journal_mode=DELETE").unwrap();
+    connection.execute_batch("PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE").unwrap();
     assert!(
         matches!(::builder::open_status_own_layer(&chain.state, folder, None), Some(Err(error)) if error.is_busy()),
         "expected a busy error opening the own generation"
