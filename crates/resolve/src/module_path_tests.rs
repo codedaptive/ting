@@ -18,7 +18,7 @@ fn language_and_extension_choose_the_reader() {
         ("src/a.rs", "go", None),
     ];
     for &(file, language, expected) in rows {
-        let got = module_path(&ctx, file, language);
+        let got = module_path(&ctx, file, language).unwrap();
         let got = got.as_ref().map(|m| (m.module_path.as_str(), m.crate_name.as_deref(), m.parent.as_deref()));
         assert_eq!(got, expected, "{language}: {file}");
     }
