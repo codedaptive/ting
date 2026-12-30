@@ -79,7 +79,7 @@ fn zit_status_reports_an_unreadable_sparse_set() {
             let log_path = tree.path.join(if json { "json-faults.jsonl" } else { "text-faults.jsonl" });
             let log = FileFaultLog::new(FaultLogTarget::Named(log_path.clone()), "test");
             let answer = StatusCliCommand::default().answer_with_fault_log(&CliCommandCall {
-                request: &request, index_root: root.clone(), projects: projects.clone(), layer_state: None,
+                status_registry: None, index_built: None, request: &request, index_root: root.clone(), projects: projects.clone(), layer_state: None,
                 queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None,
                 deadline: Deadline::after(Arc::new(RealClock), Duration::from_secs(30)), not_read_in_time: vec![],
             }, Some(&log));

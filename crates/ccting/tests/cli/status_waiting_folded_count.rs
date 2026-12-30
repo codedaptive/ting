@@ -50,7 +50,7 @@ fn zit_status_waiting_equals_the_folded_pending_count() {
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)), env: Default::default(), stdin: None,
         };
         let answer = StatusCliCommand::default().answer(&CliCommandCall {
-            request: &request, index_root: root, projects, layer_state: None, queue_place: None,
+            status_registry: None, index_built: None, request: &request, index_root: root, projects, layer_state: None, queue_place: None,
             rebuild_in_progress: false, fresh_sync: None, savings: None,
             deadline: Deadline::after(Arc::new(RealClock), Duration::from_secs(2)), not_read_in_time: vec![],
         });
