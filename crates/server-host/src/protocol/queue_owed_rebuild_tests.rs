@@ -40,7 +40,7 @@ fn queue_owed_rebuild_queues_only_an_owed_root_and_returns_the_outcome_root() {
         let outcome = match outcome {
             "ready" => ProjectEnsureOutcome::Ready { root },
             "building" => ProjectEnsureOutcome::Building { root },
-            _ => ProjectEnsureOutcome::None { worktree: None, unbuilt: None },
+            _ => ProjectEnsureOutcome::None { unbuilt: None },
         };
         let builder = Arc::new(RecordingBuilder { calls: Mutex::new(Vec::new()), outcome });
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));

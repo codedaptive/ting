@@ -94,7 +94,7 @@ fn seal_graph_file_carries_search_tiers() {
     let state = dir.join("state");
     let tiers = [".search.db", ".search-delta.db", ".search-base-2.db"];
     let graphs = [(1, "first"), (2, "second")].map(|(number, commit)| {
-        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: commit.into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+        let fields = GraphIdentityFields { store_format: ::store::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(), commit: commit.into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
         let identity = graph_identity(&fields);
         let prepared = preparing_graph_file_path(&state, number);
         std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
@@ -146,7 +146,7 @@ fn seal_graph_file_cut_short_before_the_store_file() {
     let state = dir.join("state");
     let prepared = preparing_graph_file_path(&state, 1);
     std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
-    let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+    let fields = GraphIdentityFields { store_format: ::store::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
     let identity = graph_identity(&fields);
     let named = graph_file_path(&state, &identity);
     let tiers = [".search.db", ".search-delta.db", ".search-base-2.db"];
@@ -179,7 +179,7 @@ fn seal_graph_file_leaves_owner_read_only() {
     let number = 1;
     let prepared = preparing_graph_file_path(&state, number);
     std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
-    let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+    let fields = GraphIdentityFields { store_format: ::store::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
     let identity = graph_identity(&fields);
     let named = graph_file_path(&state, &identity);
     let store = Store::open_writer(&prepared).unwrap();

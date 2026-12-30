@@ -8,11 +8,11 @@ fn recorded_format() {
     let dir = TempDir::new("recorded-format");
     let mut failures = Vec::new();
     for (name, expected) in [
-        ("current", Some(15)),
-        ("closed WAL", Some(15)),
-        ("current, writer open", Some(15)),
+        ("current", Some(::store::schema::STORE_SCHEMA_VERSION)),
+        ("closed WAL", Some(::store::schema::STORE_SCHEMA_VERSION)),
+        ("current, writer open", Some(::store::schema::STORE_SCHEMA_VERSION)),
         ("older", Some(14)),
-        ("newer", Some(16)),
+        ("newer", Some(::store::schema::STORE_SCHEMA_VERSION + 1)),
         ("missing", None),
         ("empty", None),
         ("not a database", None),

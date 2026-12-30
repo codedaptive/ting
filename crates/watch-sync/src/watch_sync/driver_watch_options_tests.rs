@@ -51,6 +51,7 @@ fn only_the_metadata_guard_depends_on_the_switch_when_a_lookup_is_present() {
             errors: None,
             test_level: None,
             generated: Some(false),
+            reads_env: None,
         })
     }));
     for (enabled, guarded) in [(true, true), (false, false)] {

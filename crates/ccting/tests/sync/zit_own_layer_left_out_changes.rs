@@ -19,11 +19,11 @@ impl Vcs for SparseFailure {
     fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError> { self.0.dirty_paths(dir) }
     fn files(&self, dir: &Path) -> Result<WorkingCopyFiles, VcsError> { self.0.files(dir) }
     fn is_ignored(&self, dir: &Path, path: &Path) -> Result<bool, VcsError> { self.0.is_ignored(dir, path) }
-    fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> { self.0.ignored_folders(dir) }
+    fn ignored_folders(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> { self.0.ignored_folders(dir) }
     fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> { self.0.ignore_rule_files(dir) }
     fn ignore_rule_files_by_role(&self, dir: &Path) -> Result<Vec<IgnoreRuleFile>, VcsError> { self.0.ignore_rule_files_by_role(dir) }
-    fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> { self.0.nested_repositories(dir) }
-    fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> { self.0.untracked_folders(dir) }
+    fn nested_repositories(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> { self.0.nested_repositories(dir) }
+    fn untracked_folders(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> { self.0.untracked_folders(dir) }
     fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> { self.0.shared_store(dir) }
     fn sibling_working_copies(&self, dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> { self.0.sibling_working_copies(dir) }
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError> { self.0.working_copy_root(dir) }

@@ -10,6 +10,7 @@ pub(super) fn up_to_date_sync_answer() -> SyncAnswer {
         removed: vec![],
         unchanged: 0,
         failed: vec![],
+        not_read: vec![],
         nodes_removed: 0,
         edges_reattached: 0,
         references_resurrected: 0,

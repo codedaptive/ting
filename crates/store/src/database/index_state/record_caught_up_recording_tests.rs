@@ -9,7 +9,7 @@ mod integration {
         for case in ["writer", "into_store", "reader", "sealed", "other identity"] {
             let (dir, base) = writer(case);
             let fields = GraphIdentityFields {
-                store_format: 15, extraction_version: 28, repository: "repo".into(),
+                store_format: crate::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(),
                 commit: "commit".into(), scope_digest: "scope".into(),
                 parent: Some("parent".into()), outside_inputs_digest: "outside".into(),
             };

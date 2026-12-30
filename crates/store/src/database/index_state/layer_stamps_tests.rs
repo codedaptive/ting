@@ -119,7 +119,7 @@ mod integration {
 
         let (_graph_dir, store) = writer("layer-stamps-graph-origin");
         let fields = GraphIdentityFields {
-            store_format: 15,
+            store_format: crate::schema::STORE_SCHEMA_VERSION,
             extraction_version: 28,
             repository: "repo".into(),
             commit: "commit".into(),

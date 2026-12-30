@@ -38,11 +38,11 @@ impl Vcs for CountingVcs {
         fn tracked_changes(dir: &Path) -> Result<bool, VcsError>;
         fn files(dir: &Path) -> Result<WorkingCopyFiles, VcsError>;
         fn is_ignored(dir: &Path, path: &Path) -> Result<bool, VcsError>;
-        fn ignored_folders(dir: &Path) -> Result<Vec<String>, VcsError>;
+        fn ignored_folders(dir: &Path) -> Result<Vec<PathBuf>, VcsError>;
         fn ignore_rule_files(dir: &Path) -> Result<Vec<PathBuf>, VcsError>;
-        fn nested_repositories(dir: &Path) -> Result<Vec<String>, VcsError>;
+        fn nested_repositories(dir: &Path) -> Result<Vec<PathBuf>, VcsError>;
         fn own_repository(dir: &Path) -> Result<OwnRepository, VcsError>;
-        fn untracked_folders(dir: &Path) -> Result<Vec<String>, VcsError>;
+        fn untracked_folders(dir: &Path) -> Result<Vec<PathBuf>, VcsError>;
         fn shared_store(dir: &Path) -> Result<PathBuf, VcsError>;
         fn sibling_working_copies(dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError>;
         fn working_copy_root(dir: &Path) -> Result<PathBuf, VcsError>;

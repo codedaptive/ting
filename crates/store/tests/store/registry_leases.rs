@@ -45,7 +45,7 @@ fn graph_file(state: &Path) -> std::path::PathBuf {
     let file = state.join("graphs").join(format!("{IDENTITY}.db"));
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     let store = Store::open_writer(&file).unwrap();
-    let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+    let fields = GraphIdentityFields { store_format: ::store::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
     store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields), 1).unwrap();
     file
 }

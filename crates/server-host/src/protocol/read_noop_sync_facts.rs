@@ -38,7 +38,7 @@ pub(super) fn read_noop_sync_facts(
     let read = spawn_read(move || {
         let vcs = default_vcs();
         let root = ::shared::git::canonical_path(&root);
-        let layer = ::builder::registry::own_layer_folder(&vcs, &root);
+        let layer = ::repo_state::lineage_has_layers(&vcs, &root);
         if layer {
             return Some(NoopSyncFacts { job: job.clone(), layer: true, ..Default::default() });
         }

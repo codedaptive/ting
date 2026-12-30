@@ -84,7 +84,7 @@ fn recovery_findings() {
 
 #[test]
 fn recovery_findings_search_tiers() {
-    let identity = "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65";
+    let identity = "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c";
     let dir = TempDir::new("finding-search-tiers");
     let state = dir.join("state");
     let registry = Registry::open_rebuilding(&state, 100).unwrap();
@@ -94,7 +94,7 @@ fn recovery_findings_search_tiers() {
     registry.set_graph_state(2, StoreState::Published, Some("missing")).unwrap();
     let graphs = state.join("graphs");
     std::fs::create_dir_all(&graphs).unwrap();
-    let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+    let fields = GraphIdentityFields { store_format: ::store::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
     let store = Store::open_writer(&graphs.join(format!("{identity}.db"))).unwrap();
     store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields), 1).unwrap();
     drop(store);
@@ -127,7 +127,7 @@ fn recovery_after_end_stale_jobs_discards_a_dead_jobs_graph() {
         let dir = TempDir::new(case);
         let state = dir.join("state");
         let registry = Registry::open_rebuilding(&state, 100).unwrap();
-        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+        let fields = GraphIdentityFields { store_format: ::store::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
         let identity = store::identity::graph_identity(&fields);
         if case == "duplicate" {
             assert_eq!(registry.prepare_graph(&graph()).unwrap().0, 1);
@@ -183,7 +183,7 @@ fn recovery_drops_a_publishing_duplicate_of_a_published_graph() {
         let dir = TempDir::new(case);
         let state = dir.join("state");
         let registry = Registry::open_rebuilding(&state, 100).unwrap();
-        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+        let fields = GraphIdentityFields { store_format: ::store::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
         let identity = store::identity::graph_identity(&fields);
         let named = store::location::graph_file_path(&state, &identity);
         let named_search = named.with_extension("search.db");

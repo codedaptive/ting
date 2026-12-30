@@ -157,7 +157,7 @@ fn status_is_initialized_in_reports_busy_even_with_a_warm_memo() {
 
 #[test]
 fn status_needs_rebuild_reports_busy_and_the_free_version() {
-    for (version, expected) in [(11, true), (15, false)] {
+    for (version, expected) in [(11, true), (::store::schema::STORE_SCHEMA_VERSION, false)] {
         let dir = TempDir::new("status-rebuild");
         let path = dir.index();
         drop(Store::open_writer(&path).unwrap());
@@ -178,7 +178,7 @@ fn status_needs_rebuild_reports_busy_and_the_free_version() {
 
 fn prepared_status_graph(dir: &TempDir, layered: bool) -> (String, GraphIdentityFields) {
     let fields = GraphIdentityFields {
-        store_format: 15,
+        store_format: ::store::schema::STORE_SCHEMA_VERSION,
         extraction_version: 28,
         repository: "repo".into(),
         commit: "commit".into(),

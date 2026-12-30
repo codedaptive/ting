@@ -13,7 +13,7 @@ use crate::temp_dir::TempDir;
 
 fn fields(commit: &str, parent: Option<String>) -> GraphIdentityFields {
     GraphIdentityFields {
-        store_format: 15, extraction_version: 28, repository: "repo".into(),
+        store_format: ::store::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(),
         commit: commit.into(), scope_digest: "scope".into(), parent,
         outside_inputs_digest: "outside".into(),
     }

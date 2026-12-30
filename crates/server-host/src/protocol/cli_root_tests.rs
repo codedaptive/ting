@@ -116,7 +116,7 @@ impl ProjectBuilder for Owed {
         assert_eq!(folder, Some(".named"));
         self.called.set(root.to_path_buf()).unwrap();
         if self.none {
-            ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+            ProjectEnsureOutcome::None { unbuilt: None }
         } else {
             ProjectEnsureOutcome::Ready { root: root.to_path_buf() }
         }
@@ -134,8 +134,11 @@ fn owed_root_queues_once_only_for_an_ensuring_pick() {
         let builder = Arc::new(Owed { none, ..Owed::default() });
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(builder.clone());
-        let pick = if ensure { CliRoot::pick } else { CliRoot::pick_without_builder };
-        let picked = pick(&engine, &tmp.path, true, Some(".named"));
+        let picked = if ensure {
+            CliRoot::pick(&engine, &tmp.path, true, Some(".named"))
+        } else {
+            CliRoot::pick_without_builder(&engine, &tmp.path, true, Some(".named"), 1, &BuiltMemo::default())
+        };
         assert!(matches!(picked, CliRoot::Building(root) if root == tmp.path), "ensure={ensure}, none={none}");
         assert_eq!(builder.called.get(), ensure.then_some(&tmp.path), "ensure={ensure}, none={none}");
     }

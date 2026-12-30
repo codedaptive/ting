@@ -26,7 +26,6 @@ impl Session {
                 &mut std::io::stderr(),
                 i64::try_from(wall_clock_ms()).unwrap_or(i64::MAX),
                 &id,
-                received,
                 method,
                 step,
             );

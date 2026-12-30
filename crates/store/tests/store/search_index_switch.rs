@@ -155,14 +155,14 @@ fn rebuild_takes_highest_search_generation() {
     for (case, switched, generation) in [("switched with gap", true, 3), ("no switched file", false, 0)] {
         let dir = TempDir::new("rebuild-search");
         let state = dir.join("state");
-        let graph = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.db");
-        let zero = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.search.db");
-        let one = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.search-1.db");
-        let three = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.search-3.db");
+        let graph = state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.db");
+        let zero = state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.search.db");
+        let one = state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.search-1.db");
+        let three = state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.search-3.db");
         assert_eq!(search_generation_path(&graph, 3), three, "{case}: generation path");
         std::fs::create_dir_all(graph.parent().unwrap()).unwrap();
         let store = Store::open_writer(&graph).unwrap();
-        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+        let fields = GraphIdentityFields { store_format: ::store::schema::STORE_SCHEMA_VERSION, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
         store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields), 1).unwrap();
         drop(store);
         if switched { fixture(&one); fixture(&three); }

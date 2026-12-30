@@ -68,10 +68,10 @@ fn rebuild_with_older_format_reader_open() {
     };
     #[cfg(not(windows))]
     let writer = {
-        assert!(matches!(Store::open_writer(&path), Err(::store::StoreError::SchemaVersion { found: 14, expected: 15 })), "{case}: older format refused");
+        assert!(matches!(Store::open_writer(&path), Err(::store::StoreError::SchemaVersion { found: 14, expected: ::store::schema::STORE_SCHEMA_VERSION })), "{case}: older format refused");
         ::store::location::remove_database_files(&path).unwrap();
         let writer = Store::open_writer(&path).unwrap();
-        assert_eq!(writer.schema_version().unwrap(), 16, "{case}: rebuilt version");
+        assert_eq!(writer.schema_version().unwrap(), ::store::schema::STORE_SCHEMA_VERSION, "{case}: rebuilt version");
         #[cfg(unix)]
         {
             use std::os::unix::fs::MetadataExt;
@@ -86,7 +86,7 @@ fn rebuild_with_older_format_reader_open() {
     #[cfg(windows)]
     {
         let before = snapshot(&path);
-        assert!(matches!(Store::open_writer(&path), Err(::store::StoreError::SchemaVersion { found: 14, expected: 15 })), "{case}: older format refused");
+        assert!(matches!(Store::open_writer(&path), Err(::store::StoreError::SchemaVersion { found: 14, expected: ::store::schema::STORE_SCHEMA_VERSION })), "{case}: older format refused");
         let after = snapshot(&path);
         assert_eq!(after.0, before.0, "{case}: folder entries unchanged");
         assert_eq!(after.1, before.1, "{case}: database bytes unchanged");
