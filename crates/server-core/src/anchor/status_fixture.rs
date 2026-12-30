@@ -53,10 +53,10 @@ impl Vcs for StatusVcs {
     fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { unreachable!() }
     fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> { unreachable!() }
     fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> { unreachable!() }
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unreachable!() }
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { unreachable!() }
     fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { Err(VcsError::Unavailable) }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> { unreachable!() }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unreachable!() }
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { unreachable!() }
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { unreachable!() }
     fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> { unreachable!() }
     fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { unreachable!() }
     fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> { unreachable!() }
