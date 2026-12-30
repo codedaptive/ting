@@ -20,27 +20,37 @@ struct Window {
 
 fn prepare_layer(case: &str, fixture: &Repo, overlay: &Path) {
     let base = fixture.repo();
-    let server = Server::new(fixture.dir.join("state"));
-    let init = server.command(&base).args(["init", "-y"]).arg(&base).output().unwrap();
+    use ::shared::test_repo::git;
+    git(&base, &["branch", "-M", "main"]);
+    git(&base, &["config", "ccvcslib.trunk", "main"]);
+    git(overlay, &["checkout", "-q", "-b", "zone"]);
+    git(overlay, &["config", "branch.zone.ccvcslibparent", "main"]);
+    let state = fixture.dir.join("state");
+    let server = Server::new(state.clone());
+    let init = server.command(overlay).args(["init", "-y"]).arg(overlay).output().unwrap();
     assert!(init.status.success(), "{case}: init: {init:?}");
-    let register = server.command(&fixture.dir).args(["project", "register"]).arg(overlay)
-        .arg("--base").arg(&base).output().unwrap();
-    assert!(register.status.success(), "{case}: register: {register:?}");
-    let deadline = Instant::now() + Duration::from_secs(60);
-    loop {
-        let output = server.command(&fixture.dir).args(["checkpoint", "--json"]).arg(overlay).output().unwrap();
-        if output.status.success() { break; }
-        assert_eq!(output.status.code(), Some(75), "{case}: initial layer: {output:?}");
-        assert!(Instant::now() < deadline, "{case}: layer did not finish");
-        std::thread::sleep(Duration::from_millis(20));
-    }
     drop(server);
+    let view = ::store::registry::Registry::open(&state).unwrap().read().unwrap();
+    let own = &view.own_layers[0];
+    let generation = own.generations.iter().find(|g| Some(g.generation) == own.current_generation).unwrap();
+    let graph = view.graphs.iter().find(|g| g.identity.as_ref().is_some_and(|id| generation.pins.contains(id))).unwrap();
+    downgrade(&graph.file);
     if case == "base-old-layer-absent" {
-        std::fs::remove_file(database_path(overlay)).unwrap();
+        std::fs::remove_file(&generation.file).unwrap();
     } else if case.ends_with("layer-old") {
-        let db = rusqlite::Connection::open(database_path(overlay)).unwrap();
-        assert_eq!(db.execute("UPDATE _storagekit_migrations SET version = 10 WHERE kit_id = 'tessera.store'", []).unwrap(), 1);
+        downgrade(&generation.file);
     }
+}
+
+fn downgrade(file: &Path) {
+    // Replace the sealed fixture database with an older-format copy.
+    let copy = file.with_extension("old");
+    std::fs::write(&copy, std::fs::read(file).unwrap()).unwrap();
+    let db = rusqlite::Connection::open(&copy).unwrap();
+    assert_eq!(db.execute("UPDATE _storagekit_migrations SET version = 10 WHERE kit_id = ?1", [::store::schema::STORE_KIT_ID]).unwrap(), 1);
+    drop(db);
+    std::fs::set_permissions(&copy, file.metadata().unwrap().permissions()).unwrap();
+    std::fs::rename(copy, file).unwrap();
 }
 
 fn park_build(server: &Server, parked: &Path, case: &str) {

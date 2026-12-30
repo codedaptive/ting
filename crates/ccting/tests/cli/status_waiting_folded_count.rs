@@ -26,12 +26,13 @@ impl Clock for RealClock {
 fn zit_status_waiting_equals_the_folded_pending_count() {
     for pending in [0, 3] {
         let base = TestProject::new("status-waiting-base", &[], false);
+        // Pin the overlay to the revision containing the pending references.
+        base.leave_unfinished(pending);
         let base_db = database_path(base.root());
         let overlay = TempDir::new("status-waiting-overlay");
         let layer = LayeredStore::create(&database_path(&overlay.path), Box::new(Store::open_reader(&base_db).unwrap())).unwrap();
         layer.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
         drop(layer);
-        base.leave_unfinished(pending);
 
         let root = overlay.path.canonicalize().unwrap();
         let base_root = base.root().to_path_buf();
@@ -56,7 +57,7 @@ fn zit_status_waiting_equals_the_folded_pending_count() {
         });
         assert_eq!(answer.exit_code, 0, "pending={pending}: {answer:?}");
         let value: serde_json::Value = serde_json::from_str(&answer.stdout).unwrap();
-        let folded = value["index"]["pendingRefs"].as_u64().unwrap();
+        let folded = value["index"]["pendingRefs"].as_u64().unwrap_or_else(|| panic!("pending={pending}: {value}"));
         assert_eq!(value["index"]["pendingRefs"], serde_json::json!(waiting), "pending={pending}: {value}");
         if pending == 0 {
             assert_eq!(folded, 0, "{value}");

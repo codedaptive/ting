@@ -37,7 +37,7 @@ const STATUS_TEXT: &str = concat!(
     "  Backend:   PersistenceKit (SQLite) — full WAL + search sidecar\n  Journal:   wal\n\n",
     "Nodes by Kind:\n  <kinds>\n\nFiles by Language:\n  rust            1\n  typescript      1\n\n",
     "[OK] Index is up to date\n\n",
-    "Format:  15\nIndex: <head> write <N>\n",
+    "Format:  <format>\nIndex: <head> write <N>\n",
 );
 /// The text's kind rows, largest count first and ties in name order; the TypeScript `const` is a `constant`.
 const KIND_ROWS: &[&str] = &[
@@ -56,7 +56,7 @@ const STATUS_JSON: &str = concat!(
     r#""parsedFilesByLanguage":{"rust":1,"typescript":1},"unparsedLanguages":[],"#,
     r#""pendingChanges":{"added":0,"modified":0,"removed":0},"worktreeMismatch":null,"rebuildInProgress":false,"#,
     r#""index":{"builtWithVersion":"<version>","builtWithExtractionVersion":"<extraction>","#,
-    r#""currentExtractionVersion":"<extraction>","storeFormat":15,"currentStoreFormat":15,"reindexRecommended":false,"frameworksChangedSinceIndex":null,"#,
+    r#""currentExtractionVersion":"<extraction>","storeFormat":<format>,"currentStoreFormat":<format>,"reindexRecommended":false,"frameworksChangedSinceIndex":null,"#,
     r#""state":"complete","pendingRefs":0,"filesNeedingReindex":0,"filesWithParseErrors":0},"#,
     r#""lineage":[],"indexState":[{"folder":"<path>","revision":"<head>","writes":"<N>"}]}"#,
 );
@@ -229,8 +229,9 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     assert!(String::from_utf8_lossy(&cat.stderr).contains("Operation not permitted"), "{cat:?}");
 
     // Status first: the rows end with `changed`, which has the server re-read the file and moves the index.
-    let expected_text = STATUS_TEXT.replace("<head>", &head);
-    let mut expected_json: serde_json::Value = serde_json::from_str(STATUS_JSON).unwrap();
+    let format = ::store::schema::STORE_SCHEMA_VERSION.to_string();
+    let expected_text = STATUS_TEXT.replace("<head>", &head).replace("<format>", &format);
+    let mut expected_json: serde_json::Value = serde_json::from_str(&STATUS_JSON.replace("<format>", &format)).unwrap();
     expected_json["indexState"][0]["revision"] = head.clone().into();
     let canonical = std::fs::canonicalize(&root).unwrap();
 
