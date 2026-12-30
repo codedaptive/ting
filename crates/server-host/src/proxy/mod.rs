@@ -11,6 +11,7 @@ mod read_server_hello;
 mod retry_held_port;
 pub mod run_proxy;
 mod server_candidates;
+mod server_hello_from;
 pub mod spawn_detached_server;
 
 pub use ccsrv_relay::{
@@ -70,6 +71,8 @@ mod run_proxy_tests;
 mod server_candidates_tests;
 #[cfg(test)]
 mod server_connect_tests;
+#[cfg(test)]
+mod server_hello_from_tests;
 #[cfg(test)]
 mod server_hello_timeout_tests;
 #[cfg(test)]
