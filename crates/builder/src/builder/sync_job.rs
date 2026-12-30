@@ -152,7 +152,7 @@ fn layer_sync(
     let scan = folder.map(|name| project_scan_config_in(path, name));
     let left = deadline_ms.map(|at| move || job_time_left(at, shared.options.clock.now_ms()));
     let vcs = default_vcs();
-    let registry = shared.registry.read().map_err(|e| classify_store_error(&e))?;
+    let registry = shared.registry().read().map_err(|e| classify_store_error(&e))?;
     let key = own_layer_key(path, index_folder(folder).as_deref());
     let current = current_generation(&registry, &key).ok_or_else(|| {
         WatchSyncError::Failed(format!("the graph registry records no own layer of {}", path.display()))

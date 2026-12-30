@@ -52,10 +52,10 @@ mod integration {
                         repository: "/repo/.git".into(), branch: "main".into(), commit: "old".into(),
                         parent: None, scope_digest: "scope".into(),
                     };
-                    let (graph_id, _) = shared.registry.prepare_graph(&graph).unwrap();
-                    shared.registry.set_graph_state(graph_id, StoreState::Publishing, Some("old-graph")).unwrap();
+                    let (graph_id, _) = shared.registry().prepare_graph(&graph).unwrap();
+                    shared.registry().set_graph_state(graph_id, StoreState::Publishing, Some("old-graph")).unwrap();
                     let tips = vec![BranchTip { branch: "main".into(), commit: "old".into() }];
-                    assert_eq!(shared.registry.publish(&Publication::Graph { graph_id, branch_tips: tips }).unwrap(), PublishOutcome::Published);
+                    assert_eq!(shared.registry().publish(&Publication::Graph { graph_id, branch_tips: tips }).unwrap(), PublishOutcome::Published);
                     queue_branch_moves(&shared, Path::new("/repo"), &BranchVcs($levels));
                     let waiting = shared.lock().queue.state().waiting;
                     assert_eq!(waiting.len(), $waiting, "{waiting:?}");

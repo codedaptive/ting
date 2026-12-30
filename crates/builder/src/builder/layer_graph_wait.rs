@@ -14,8 +14,8 @@ pub(super) fn layer_graph_wait(
     folder: &Path,
     index_folder: Option<&str>,
 ) -> GraphNeed {
-    let state = match shared.registry.read() {
-        Ok(state) => state,
+    let state = match shared.read_registry() {
+        Ok((_, state)) => state,
         Err(error) => {
             return GraphNeed::Unread(format!(
                 "could not read the graph registry for {}: {error}",

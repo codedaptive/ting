@@ -40,6 +40,9 @@ mod builder_queue_retire;
 mod builder_queue_state;
 mod builder_queue_submit;
 mod builder_queue_take_running;
+mod builder_queue_withdraw;
+#[cfg(test)]
+mod builder_queue_withdraw_tests;
 mod builder_queue_write;
 mod builder_stream;
 mod coalesce_target;

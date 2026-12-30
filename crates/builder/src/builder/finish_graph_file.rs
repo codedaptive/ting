@@ -11,7 +11,7 @@ use crate::GraphTarget;
 use ::index::{now_ms, IndexOptions, INDEXED_AT_COMMIT_KEY, MAX_SOURCE_FILE_SIZE_BYTES};
 use ::repo_state::{materialize_commit, Revision, Vcs};
 use ::store::identity::{graph_identity, IdentityRecord};
-use ::store::registry::RegistryState;
+use ::store::registry::{Registry, RegistryState};
 use ::store::{Store, StoreBatch};
 use ::watch_sync::{classify_store_error, WatchSyncError};
 use ::watcher::project_index::project_scan_config;
@@ -19,6 +19,7 @@ use ::watcher::project_index::project_scan_config;
 #[allow(clippy::too_many_arguments)]
 pub(super) fn finish_graph_file(
     shared: &ServiceShared,
+    handle: &Registry,
     id: &str,
     job_id: i64,
     vcs: &dyn Vcs,
@@ -53,7 +54,7 @@ pub(super) fn finish_graph_file(
         ..IndexOptions::default()
     };
     let store = build_graph_file(
-        shared, id, job_id, vcs, target, root_from_nothing, registry, preparing, tree, &files, &options, cancel,
+        shared, handle, id, job_id, vcs, target, root_from_nothing, registry, preparing, tree, &files, &options, cancel,
     )?;
     if let Some(error) = stopped() {
         return Err(error);

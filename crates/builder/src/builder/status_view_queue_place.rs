@@ -4,7 +4,8 @@ use super::hold_key::HoldKey;
 use super::status_view::StatusView;
 use super::QueuePlace;
 use crate::queue::{cold_builds_ahead, jobs_ahead, QueueStatus};
-use crate::{JobKind, QueuedJob};
+use crate::{read_writer_lock_in, JobKind, QueuedJob};
+use ::host_lock::writer::WRITER_LOCK_FILE;
 
 impl StatusView {
     pub(super) fn queue_place(&self, key: &HoldKey, overlay: bool, dir: &Path) -> Option<QueuePlace> {
@@ -21,10 +22,18 @@ impl StatusView {
             .iter()
             .chain(&queue.waiting)
             .find(|job| job.kind == JobKind::ColdBuild && matches_key(job))?;
-        if self.rebuild_jobs.contains(&build.id) {
+        let place = queued_place(&queue, &build.id);
+        if !self.rebuild_jobs.contains(&build.id) {
+            return Some(place.unwrap_or(QueuePlace::Running));
+        }
+        if !overlay || self.owed.contains(key) || place.is_none() {
             return Some(QueuePlace::NotQueued);
         }
-        Some(queued_place(&queue, &build.id).unwrap_or(QueuePlace::Running))
+        let writer = read_writer_lock_in(Path::new(&key.root), key.folder.as_deref(), WRITER_LOCK_FILE);
+        if writer.is_some_and(|lock| lock.pid == std::process::id()) {
+            return Some(QueuePlace::NotQueued);
+        }
+        place
     }
 }
 

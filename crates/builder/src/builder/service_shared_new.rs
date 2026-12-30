@@ -18,7 +18,7 @@ impl ServiceShared {
             place_sends: Mutex::new(()),
             gate_named: AtomicBool::new(false),
             changed: Condvar::new(),
-            registry,
+            registry_handle: Mutex::new(Arc::new(registry)),
             #[cfg(any(test, feature = "test-support"))]
             graph_before_publish: Mutex::new(None),
             #[cfg(any(test, feature = "test-support"))]

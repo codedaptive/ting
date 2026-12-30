@@ -16,7 +16,7 @@ use ::repo_state::Vcs;
 use ::store::identity::OwnGenerationInputs;
 use ::store::location::own_generation_file_path;
 use ::store::registry::{
-    GenerationRecord, GraphRecord, JobTarget, RegistryState, RegistryStore, RetireOutcome, StoreState,
+    GenerationRecord, GraphRecord, JobTarget, Registry, RegistryState, RegistryStore, RetireOutcome, StoreState,
 };
 use ::store::StoreError;
 use ::watch_sync::{classify_store_error, WatchSyncError};
@@ -24,6 +24,7 @@ use ::watch_sync::{classify_store_error, WatchSyncError};
 #[allow(clippy::too_many_arguments)]
 pub(super) fn prepare_own_generation(
     shared: &ServiceShared,
+    handle: &Registry,
     vcs: &dyn Vcs,
     root: &Path,
     folder: Option<&str>,
@@ -38,11 +39,11 @@ pub(super) fn prepare_own_generation(
 ) -> Result<OwnGenerationOpened, WatchSyncError> {
     let store_error = |e: StoreError| classify_store_error(&e);
     let job_target = JobTarget::Folder { key: target.key.clone(), chain: target.nearest.clone() };
-    let job_id = shared.registry.queue_job(&job_target, &target.nearest).map_err(store_error)?;
-    let stopped = stopped_generation(shared, registry, target, from_nothing);
+    let job_id = handle.queue_job(&job_target, &target.nearest).map_err(store_error)?;
+    let stopped = stopped_generation(shared, handle, registry, target, from_nothing);
     let prepared = match stopped {
         Some(generation) => Ok(generation),
-        None => shared.registry.prepare_own_generation(&target.key, &target.nearest),
+        None => handle.prepare_own_generation(&target.key, &target.nearest),
     };
     let opened = prepared.map_err(store_error).and_then(|generation| {
         let index_dir = Path::new(&target.key.folder).join(&target.key.index_folder);
@@ -63,7 +64,7 @@ pub(super) fn prepare_own_generation(
         };
         let opened = built.and_then(|synced| {
             let Some(synced) = synced else { return Ok(None) };
-            let store = publish_own_generation(shared, vcs, root, folder, target, generation, &file)?;
+            let store = publish_own_generation(shared, handle, vcs, root, folder, target, generation, &file)?;
             Ok(Some(store.map_or(OwnGenerationOpened::Waiting, |store| {
                 OwnGenerationOpened::Opened(store, Some(synced))
             })))
@@ -72,17 +73,18 @@ pub(super) fn prepare_own_generation(
             Ok(Some(opened)) => Ok(opened),
             Ok(None) => Err(WatchSyncError::Failed(stopped_open_message(&root.to_string_lossy()))),
             Err(error) => {
-                discard_generation(shared, target, generation);
+                discard_generation(shared, handle, target, generation);
                 Err(error)
             }
         }
     });
-    end_registry_job(shared, job_id);
+    end_registry_job(shared, handle, job_id);
     opened
 }
 
 fn stopped_generation(
     shared: &ServiceShared,
+    handle: &Registry,
     registry: &RegistryState,
     target: &OwnGenerationTarget,
     from_nothing: bool,
@@ -99,15 +101,15 @@ fn stopped_generation(
         .find(|generation| !from_nothing && generation_continues(&shared.options.state_dir, generation, target))
         .map(|generation| generation.generation);
     for left in preparing.iter().filter(|generation| Some(generation.generation) != stopped) {
-        discard_generation(shared, target, left.generation);
+        discard_generation(shared, handle, target, left.generation);
     }
     stopped
 }
 
-fn discard_generation(shared: &ServiceShared, target: &OwnGenerationTarget, generation: u64) {
+fn discard_generation(shared: &ServiceShared, handle: &Registry, target: &OwnGenerationTarget, generation: u64) {
     let store = RegistryStore::Generation { key: target.key.clone(), generation };
     let folder = &target.key.folder;
-    match shared.registry.discard_store(&store) {
+    match handle.discard_store(&store) {
         Ok(RetireOutcome::Retired) => {}
         Ok(kept) => shared.log(&format!("kept own generation {generation} of {folder}: {kept:?}")),
         Err(error) => shared.log(&format!("could not discard own generation {generation} of {folder}: {error}")),

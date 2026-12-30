@@ -44,7 +44,7 @@ pub(super) fn own_generation_job(
         GraphNeed::Prepare(..) => return Ok(OwnGenerationOpened::Waiting),
         GraphNeed::Unread(message) => return Err(WatchSyncError::Failed(message)),
     };
-    let registry = shared.registry.read().map_err(store_error)?;
+    let (handle, registry) = shared.read_registry().map_err(store_error)?;
     let recorded = recorded_required_chain(state_dir, &registry, &vcs, root, folder);
     let target = target_of(&vcs, root, key, recorded.as_ref(), identities)?;
     let left = deadline_ms.map(|at| move || job_time_left(at, shared.options.clock.now_ms()));
@@ -71,6 +71,7 @@ pub(super) fn own_generation_job(
     let inputs = own_generation_inputs(&vcs, root)?;
     prepare_own_generation(
         shared,
+        &handle,
         &vcs,
         root,
         folder,
@@ -86,9 +87,9 @@ pub(super) fn own_generation_job(
 }
 
 fn adopt_after_rebuild(shared: &ServiceShared, key: &OwnLayerKey) -> Result<(), StoreError> {
-    let registry = shared.registry.read()?;
+    let (handle, registry) = shared.read_registry()?;
     if registry.rebuilt_at.is_some() && !registry.own_layers.iter().any(|layer| layer.key == *key) {
-        shared.registry.adopt_own_layer(key, now_ms())?;
+        handle.adopt_own_layer(key, now_ms())?;
     }
     Ok(())
 }

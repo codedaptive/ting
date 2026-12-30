@@ -12,7 +12,7 @@ use ::shared::git::default_vcs;
 use ::watcher::{watch_turned_off, LineageWatch};
 
 pub(super) fn refresh_registry_watches(shared: &Arc<ServiceShared>) {
-    let registry = match shared.registry.read() {
+    let registry = match shared.registry().read() {
         Ok(registry) => registry,
         Err(error) => return shared.log(&format!("could not read the graph registry for its lineage watches: {error}")),
     };

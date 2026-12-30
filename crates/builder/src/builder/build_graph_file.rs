@@ -17,6 +17,7 @@ use ::watch_sync::{classify_store_error, WatchSyncError};
 #[allow(clippy::too_many_arguments)]
 pub(super) fn build_graph_file(
     shared: &ServiceShared,
+    handle: &Registry,
     id: &str,
     job_id: i64,
     vcs: &dyn Vcs,
@@ -30,7 +31,7 @@ pub(super) fn build_graph_file(
     cancel: Option<&AtomicBool>,
 ) -> Result<Store, WatchSyncError> {
     let copied = match newest_graph_source(registry, target) {
-        Some(source) if !root_from_nothing && held_source(&shared.registry, job_id, source.graph_id)? => {
+        Some(source) if !root_from_nothing && held_source(handle, job_id, source.graph_id)? => {
             let state_dir = shared.options.state_dir.as_path();
             let copy = if source.parent == target.parent { copy_graph_to_commit } else { copy_graph_over_moved_parent };
             copy(state_dir, vcs, target, registry, source, preparing, tree, files, options, cancel)?

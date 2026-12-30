@@ -88,6 +88,24 @@ mod integration {
         )*};
     }
 
+    #[test]
+    fn graph_work_for_two_checkouts_of_one_repository_is_serialized() {
+        for from_nothing in [false, true] {
+            let (_dir, _, mut queue) = open_queue(&format!("checkout-serialization-{from_nothing}"));
+            let first = graph_target("/common", "main", "c1", None);
+            let second = graph_target("/common", "topic", "c1", None);
+            let id = queue.enqueue_graph(&first, from_nothing, "/checkout-one").unwrap();
+            assert_eq!(queue.lease_next().unwrap().id, id);
+            assert_eq!(queue.enqueue_graph(&second, from_nothing, "/checkout-two").unwrap(), id);
+            assert!(queue.lease_next().is_none());
+            assert_eq!(queue.state().running.len(), 1);
+            assert_eq!(queue.graph_branches(&id), ["main", "topic"]);
+            queue.complete(&id).unwrap();
+            assert!(queue.state().running.is_empty());
+            assert!(queue.state().waiting.is_empty());
+        }
+    }
+
     rows!(
         prepare_deep_folder: "/folder", false, false;
         build_deep_folder: "/folder", true, false;

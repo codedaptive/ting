@@ -8,13 +8,14 @@ use super::service_shared::ServiceShared;
 use crate::GraphTarget;
 use ::repo_state::Vcs;
 use ::store::location::graph_file_path;
-use ::store::registry::{Publication, PublishOutcome, StoreState};
+use ::store::registry::{Publication, PublishOutcome, Registry, StoreState};
 use ::store::{Store, StoreError};
 use ::watch_sync::{classify_store_error, WatchSyncError};
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn publish_graph_file(
     shared: &ServiceShared,
+    handle: &Registry,
     id: &str,
     vcs: &dyn Vcs,
     target: &GraphTarget,
@@ -26,13 +27,13 @@ pub(super) fn publish_graph_file(
     let named = graph_file_path(&shared.options.state_dir, &identity);
     if named.exists() {
         drop(store);
-        discard_graph(shared, graph_id, job_id);
+        discard_graph(shared, handle, graph_id, job_id);
         return Ok(GraphPrepared::AlreadyPublished { identity });
     }
-    let published = seal_and_publish(shared, id, vcs, target, graph_id, job_id, store, &identity, &named);
+    let published = seal_and_publish(shared, handle, id, vcs, target, graph_id, job_id, store, &identity, &named);
     match &published {
-        Err(_) => discard_graph(shared, graph_id, job_id),
-        Ok(_) => end_registry_job(shared, job_id),
+        Err(_) => discard_graph(shared, handle, graph_id, job_id),
+        Ok(_) => end_registry_job(shared, handle, job_id),
     }
     published
 }
@@ -40,6 +41,7 @@ pub(super) fn publish_graph_file(
 #[allow(clippy::too_many_arguments)]
 fn seal_and_publish(
     shared: &ServiceShared,
+    handle: &Registry,
     id: &str,
     vcs: &dyn Vcs,
     target: &GraphTarget,
@@ -55,13 +57,13 @@ fn seal_and_publish(
         branches.push(target.branch.clone());
     }
     for branch in &branches {
-        shared.registry.add_graph_branch(graph_id, branch).map_err(store_error)?;
+        handle.add_graph_branch(graph_id, branch).map_err(store_error)?;
     }
-    shared.registry.set_graph_state(graph_id, StoreState::Publishing, Some(identity)).map_err(store_error)?;
+    handle.set_graph_state(graph_id, StoreState::Publishing, Some(identity)).map_err(store_error)?;
     before_seal(shared, graph_id, job_id, identity);
     match store.seal_graph_file(named) {
         Err(StoreError::LayerExists { .. }) => {
-            if let Err(error) = shared.registry.discard_unpublished_graph(graph_id, Some(job_id)) {
+            if let Err(error) = handle.discard_unpublished_graph(graph_id, Some(job_id)) {
                 shared.log(&format!("could not discard the unpublished graph {graph_id}: {error}"));
             }
             return Ok(GraphPrepared::AlreadyPublished { identity: identity.into() });
@@ -70,7 +72,7 @@ fn seal_and_publish(
     }
     before_publish(shared);
     let tips = branch_tips_now(vcs, Path::new(&target.dir), &branches);
-    match shared.registry.publish(&Publication::Graph { graph_id, branch_tips: tips }).map_err(store_error)? {
+    match handle.publish(&Publication::Graph { graph_id, branch_tips: tips }).map_err(store_error)? {
         PublishOutcome::Published => Ok(GraphPrepared::Published { identity: identity.into() }),
         PublishOutcome::KeptWithoutPointer => Ok(GraphPrepared::KeptWithoutPointer { identity: identity.into() }),
         PublishOutcome::Discarded => Err(WatchSyncError::Failed(format!("graph {identity} was discarded at publication"))),

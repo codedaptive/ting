@@ -28,7 +28,7 @@ pub(super) fn queue_branch_moves(shared: &ServiceShared, folder: &Path, vcs: &dy
     let Some(repository) = git_common_dir(vcs, folder).map(|dir| dir.to_string_lossy().into_owned()) else {
         return;
     };
-    let registry = match shared.registry.read() {
+    let registry = match shared.registry().read() {
         Ok(registry) => registry,
         Err(error) => return shared.log(&format!("could not read the graph registry for {}: {error}", folder.display())),
     };

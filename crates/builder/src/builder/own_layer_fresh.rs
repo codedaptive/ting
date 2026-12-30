@@ -26,7 +26,7 @@ pub(super) fn own_layer_fresh(
     root: &Path,
     index_folder: Option<&str>,
 ) -> bool {
-    let Ok(registry) = shared.registry.read() else {
+    let Ok((_, registry)) = shared.read_registry() else {
         return false;
     };
     let key = own_layer_key(root, data_folder(index_folder).as_deref());

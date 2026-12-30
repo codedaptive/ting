@@ -21,7 +21,7 @@ pub(super) struct ServiceShared {
     pub(super) place_sends: Mutex<()>,
     pub(super) gate_named: AtomicBool,
     pub(super) changed: Condvar,
-    pub(super) registry: Registry,
+    pub(super) registry_handle: Mutex<Arc<Registry>>,
     #[cfg(any(test, feature = "test-support"))]
     pub(super) graph_before_publish: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
     #[cfg(any(test, feature = "test-support"))]

@@ -36,7 +36,9 @@ mod integration {
                     };
                     over.store(true, Ordering::SeqCst);
                     assert!(matches!(run_graph_job(&shared, &job), Ok(None)));
-                    assert!(shared.lock().queue.state().waiting.is_empty());
+                    let registry = ::store::registry::Registry::open(&shared.options.state_dir).unwrap().read().unwrap();
+                    assert!(registry.graphs.is_empty(), "an over-ceiling graph was published");
+                    assert!(registry.branches.is_empty(), "an over-ceiling graph acquired a branch pointer");
                 }
             }
         )*};
