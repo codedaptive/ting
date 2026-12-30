@@ -25,7 +25,7 @@ pub fn resolve_store_references_with_progress(
     let flow = drive_phases(
         batch_size,
         &mut |after, limit, prerequisites| {
-            store.pending_references_after(after, limit, Some(prerequisites))
+            store.own_pending_references_after(after, limit, Some(prerequisites))
         },
         &mut |batch| {
             if persist_batch(store, ctx, &resolver, batch, &mut out, progress)?.is_break() {
@@ -34,7 +34,7 @@ pub fn resolve_store_references_with_progress(
             Ok(progress(out.stats.total))
         },
     )?;
-    out.stopped = flow.is_break() && !store.pending_references_after(0, 1, None)?.is_empty();
+    out.stopped = flow.is_break() && !store.own_pending_references_after(0, 1, None)?.is_empty();
     out.counts = store.counts()?;
     Ok(out)
 }

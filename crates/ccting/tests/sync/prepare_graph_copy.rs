@@ -96,7 +96,7 @@ fn zit_pending_below_is_not_resolved_by_layer_catch_up() {
         &vcs, &zone, &options, &mut |_| {}, None);
     assert!(result.is_ok(), "the layer must not wait for the base job");
     let (layer, result) = result.unwrap();
-    assert!(result.is_some_and(|result| result.success));
+    assert!(result.as_ref().is_some_and(|result| result.success), "{result:?}");
     assert_eq!(layer.completion().unwrap(), IndexCompletion::Incomplete);
     assert_eq!(base.counts().unwrap().pending_references, pending);
     let callers = layer.nodes_by_name("caller").unwrap();

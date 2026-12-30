@@ -86,7 +86,10 @@ macro_rules! queued_rows {
                 store.close().unwrap();
                 let gate = tree.root.join("gate");
                 let gate_for_service = gate.clone();
+                let logs = Arc::new(Mutex::new(Vec::<String>::new()));
+                let captured = logs.clone();
                 let (mut wire, jobs, serving) = in_process_with(&state, |options| {
+                    options.log = Arc::new(move |line| captured.lock().unwrap().push(line.to_owned()));
                     options.timing.open_wait = Duration::ZERO;
                     options.env = Arc::new(move |name| (name == "CCTING_BUILDER_PROCESS_TEST_JOB_GATE")
                         .then(|| gate_for_service.to_string_lossy().into_owned()));
@@ -100,14 +103,20 @@ macro_rules! queued_rows {
                 git(&root, &["config", "branch.extra.ccvcslibparent", "main"]);
                 git(&root, &["config", "branch.b1.ccvcslibparent", "extra"]);
                 std::fs::write(&gate, "").unwrap();
-                assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(&format!(" job end {} {root_text} ", $kind)))), "{:?}", jobs.all());
-                assert!(jobs.all().iter().any(|line| line.contains(&format!(" job end {} {root_text} failed:", $kind)) && line.contains("lineage levels")), "{:?}", jobs.all());
+                // The queued open is withdrawn before it starts. Its refusal goes
+                // to the service log, so there is no job-end event to wait for.
+                let refusal = format!("{root_text} has 9 lineage levels");
+                assert!(wait_for(|| logs.lock().unwrap().iter().any(|line| line.contains(&refusal))),
+                    "{:?}", logs.lock().unwrap());
                 let wire = RefCell::new(&mut wire);
                 assert!(wait_for(|| wire.borrow_mut().request("queueEmpty", json!({}))["result"]["empty"] == true));
                 assert!(!jobs.all().iter().any(|line| line.contains(&format!(" job start cold-build {root_text}"))), "{:?}", jobs.all());
                 assert_eq!(writer_pid(&root), None);
                 assert!(!database_path(&root).exists());
-                assert_ne!(wire.borrow_mut().request("ensure", json!({"projectPath": root_text}))["result"]["kind"], "ready");
+                assert!(!jobs.all().iter().any(|line| line.contains(&format!(" job start {} {root_text}", $kind))), "{:?}", jobs.all());
+                let refused = wire.borrow_mut().request("ensure", json!({"projectPath": root_text}));
+                assert_eq!(refused["errorName"], "LineageCeilingError", "{refused}");
+                assert_eq!(refused["result"]["levels"], 9, "{refused}");
                 wire.borrow_mut().close();
                 serving.join().unwrap();
             }

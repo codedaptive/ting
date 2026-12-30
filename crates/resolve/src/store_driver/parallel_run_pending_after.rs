@@ -16,7 +16,7 @@ impl ParallelRun<'_, '_> {
             }
             None => self
                 .store
-                .pending_references_after(after, limit, prerequisites),
+                .own_pending_references_after(after, limit, prerequisites),
         }
     }
 }

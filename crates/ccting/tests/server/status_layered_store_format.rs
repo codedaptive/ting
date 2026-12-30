@@ -12,6 +12,8 @@ fn zit_status_reports_the_published_own_layer_store_format() {
     let state = TempDir::new("status-layered-store-format-state");
     layered(&stack.path, Some(&state.path));
     let server = Server::new(state.path.clone());
+    let version = ::store::schema::STORE_SCHEMA_VERSION;
+    let expected = format!("Format:  {version}");
     let mut failures = Vec::new();
 
     for (format, args) in [("text", &["status"][..]), ("json", &["status", "-j"][..])] {
@@ -24,14 +26,14 @@ fn zit_status_reports_the_published_own_layer_store_format() {
         assert!(output.status.success(), "{format}: {}", String::from_utf8_lossy(&output.stderr));
         let answer = String::from_utf8(output.stdout).unwrap();
         match format {
-            "text" if !answer.lines().any(|line| line == "Format:  15") => {
-                failures.push(format!("text missing Format:  15: {answer}"));
+            "text" if !answer.lines().any(|line| line == expected) => {
+                failures.push(format!("text missing {expected}: {answer}"));
             }
             "json" => {
                 let value: Value = serde_json::from_str(&answer).unwrap();
                 for key in ["storeFormat", "currentStoreFormat"] {
-                    if value["index"][key] != 15 {
-                        failures.push(format!("json index.{key}: expected 15: {answer}"));
+                    if value["index"][key] != version {
+                        failures.push(format!("json index.{key}: expected {version}: {answer}"));
                     }
                 }
             }
