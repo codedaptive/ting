@@ -1,7 +1,6 @@
 // codechi:test rit
-use super::select_index_root_for_call;
 use super::select_index_root_for_call_fenced;
-use super::select_index_root_for_call_tests::marker;
+use super::select_index_root_with_git_tests::{marker, select};
 use super::FencedSelection;
 use ::shared::test_repo::{init_repo, TempDir};
 use std::cell::RefCell;
@@ -48,7 +47,7 @@ fn select_index_root_for_call_fenced_stops_at_a_fence_and_skips_one_inside_the_r
         }
         if fences.is_empty() {
             assert_eq!(
-                FencedSelection::Selected(select_index_root_for_call(&tmp.join(call), has_builder)),
+                FencedSelection::Selected(select(&tmp.join(call), has_builder)),
                 expected,
                 "{row}"
             );

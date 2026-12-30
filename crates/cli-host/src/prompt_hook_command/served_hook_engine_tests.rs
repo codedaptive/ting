@@ -21,7 +21,7 @@ mod integration {
     fn indexed_in(tag: &str, folder: Option<&str>) -> TempDir {
         let tmp = TempDir::new(tag);
         std::fs::write(tmp.join("orders.ts"), "export class OrderStateMachine {}\n").unwrap();
-        let options = IndexOptions { threads: 1, files: Some(&::repo_state::DiskFileSource), ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         let db = database_path_in(&tmp.path, folder);
         let built = build_project_index(&tmp.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
         assert!(built.success, "{built:?}");

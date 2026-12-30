@@ -67,7 +67,7 @@ mod integration {
 
     fn indexed(root: &Path) -> PathBuf {
         std::fs::write(root.join("main.ts"), "export function main() { return 1; }\n").unwrap();
-        let options = IndexOptions { threads: 1, files: Some(&::repo_state::DiskFileSource), ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         let built = build_project_index(root, &database_path(root), &options, Duration::ZERO, &mut |_| {}, None)
             .unwrap();
         assert!(built.success, "{built:?}");

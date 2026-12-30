@@ -122,7 +122,7 @@ impl ColdIndex {
                 path: path.to_string(), content_hash: format!("{:x}", content.len()), language,
                 size: content.len() as u64, modified_at: 0, indexed_at: 0,
                 node_count: found.nodes.len() as u32, errors: None,
-                test_level: declared.contains(path).then(|| "zit".to_string()), generated: None,
+                test_level: declared.contains(path).then(|| "zit".to_string()), generated: None, reads_env: None,
             });
             nodes.extend(found.nodes);
             edges.extend(found.edges);

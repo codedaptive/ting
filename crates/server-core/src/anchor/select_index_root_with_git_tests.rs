@@ -9,7 +9,7 @@ use ::store::location::database_path;
 use std::path::{Path, PathBuf};
 use super::select_index_root_with_git::select_index_root_with_git;
 
-fn select(path: &Path, has_builder: bool) -> Option<PathBuf> {
+pub(super) fn select(path: &Path, has_builder: bool) -> Option<PathBuf> {
     select_index_root_with_git(&default_vcs(), path, has_builder, &|dir| ::store::location::is_initialized_in(dir, None))
 }
 
@@ -28,7 +28,7 @@ fn rit_a_schema_less_ancestor_is_not_an_initialized_index() {
     assert_eq!(std::fs::metadata(db).unwrap().len(), 0);
 }
 
-fn marker(root: &Path) {
+pub(super) fn marker(root: &Path) {
     let path = database_path(root);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     ::store::Store::open_writer(&path).unwrap().close().unwrap();

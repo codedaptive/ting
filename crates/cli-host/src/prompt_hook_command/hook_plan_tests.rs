@@ -13,7 +13,7 @@ mod integration {
     fn rit_hook_plan_explores_the_indexed_payload_cwd_and_nothing_from_an_unindexed_one() {
         let indexed = TempDir::new("hook-plan-indexed");
         std::fs::write(indexed.join("orders.ts"), "export class OrderStateMachine {}\n").unwrap();
-        let options = IndexOptions { threads: 1, files: Some(&::repo_state::DiskFileSource), ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         let built =
             build_project_index(&indexed.path, &database_path(&indexed.path), &options, Duration::ZERO, &mut |_| {}, None)
                 .unwrap();

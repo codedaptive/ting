@@ -22,6 +22,8 @@ fn status_reports_queued_older_layer_without_opening_it() {
         request: &request,
         index_root: "/repo".into(),
         projects: Arc::new(projects),
+        status_registry: None,
+        index_built: None,
         layer_state: Some(LayerState::OlderFormat),
         queue_place: Some(QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 2 }),
         rebuild_in_progress: false,

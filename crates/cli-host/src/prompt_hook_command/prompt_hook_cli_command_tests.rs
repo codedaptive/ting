@@ -33,7 +33,7 @@ mod integration {
     fn indexed(tag: &str, orders: &str) -> TempDir {
         let tmp = TempDir::new(tag);
         std::fs::write(tmp.join("orders.ts"), orders).unwrap();
-        let options = IndexOptions { threads: 1, files: Some(&::repo_state::DiskFileSource), ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         let built = build_project_index(&tmp.path, &database_path(&tmp.path), &options, Duration::ZERO, &mut |_| {}, None)
             .unwrap();
         assert!(built.success, "{built:?}");

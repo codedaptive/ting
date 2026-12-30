@@ -53,7 +53,7 @@ fn extract_tree(files: &[(&str, &str)]) -> Tree {
         tree.records.push(FileRecord {
             path: path.to_string(), content_hash: format!("{:x}", text.len()), language,
             size: text.len() as u64, modified_at: 0, indexed_at: 0,
-            node_count: found.nodes.len() as u32, errors: None, test_level: None, generated: None,
+            node_count: found.nodes.len() as u32, errors: None, test_level: None, generated: None, reads_env: None,
         });
         tree.nodes.extend(found.nodes);
         tree.edges.extend(found.edges);
