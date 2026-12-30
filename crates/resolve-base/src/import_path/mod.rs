@@ -34,6 +34,7 @@ mod resolve_aliased_import;
 mod resolve_cpp_include_path;
 mod resolve_from_own_config;
 mod resolve_import_path;
+mod resolve_python_loaded_path;
 mod resolve_python_module;
 mod resolve_relative_import;
 mod try_with_extensions;
@@ -45,6 +46,7 @@ pub use lua_require_file::lua_require_file;
 pub use python_dotted_name::python_dotted_name;
 pub use python_module_index::PythonModuleIndex;
 pub use resolve_import_path::resolve_import_path;
+pub(crate) use resolve_python_loaded_path::resolve_python_loaded_path;
 pub use resolve_python_module::resolve_python_module;
 #[cfg(test)]
 mod cpp_contract_tests;
@@ -96,6 +98,8 @@ mod resolve_cpp_include_path_tests;
 mod resolve_from_own_config_tests;
 #[cfg(test)]
 mod resolve_import_path_tests;
+#[cfg(test)]
+mod resolve_python_loaded_path_tests;
 #[cfg(test)]
 mod resolve_python_module_tests;
 #[cfg(test)]

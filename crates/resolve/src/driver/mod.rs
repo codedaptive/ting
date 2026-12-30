@@ -48,6 +48,7 @@ mod resolve_function_value;
 mod resolve_member_chain;
 mod resolve_one;
 mod resolve_one_inner;
+mod resolve_python_runtime_global;
 mod run_scope;
 mod swift_implicit_self_methods;
 mod type_qualified_call_edges;
@@ -174,6 +175,8 @@ mod resolve_one_scoped_fallback_tests;
 mod resolve_one_tests;
 #[cfg(test)]
 mod resolve_one_type_parameter_tests;
+#[cfg(test)]
+mod resolve_python_runtime_global_tests;
 #[cfg(test)]
 mod swift_implicit_self_methods_tests;
 #[cfg(test)]

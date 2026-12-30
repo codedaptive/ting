@@ -9,6 +9,7 @@ mod extract_import_mappings;
 mod extract_java_imports;
 mod extract_js_imports;
 mod extract_python_imports;
+mod extract_python_path_imports;
 mod extract_python_re_exports;
 mod extract_re_exports;
 mod extract_require_mappings;
@@ -44,6 +45,8 @@ mod extract_import_mappings_tests;
 mod extract_java_imports_tests;
 #[cfg(test)]
 mod extract_python_imports_tests;
+#[cfg(test)]
+mod extract_python_path_imports_tests;
 #[cfg(test)]
 mod extract_python_re_exports_tests;
 #[cfg(test)]

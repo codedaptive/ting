@@ -37,6 +37,18 @@ fn python_mapping(
 }
 
 #[test]
+fn zut_rule_70_path_alias_is_a_namespace_distinct_from_a_dotted_import() {
+    let mappings = python_mappings(
+        "import task.py as ordinary\ns = importlib.util.spec_from_file_location('other', 'task.py')\nloaded = importlib.util.module_from_spec(s)\n",
+    );
+    assert_eq!(mappings.len(), 2);
+    assert!(mappings.contains(&python_mapping("ordinary", "*", "task.py", true)));
+    let loaded = mappings.iter().find(|m| m.0 == "loaded").unwrap();
+    assert_ne!(loaded.2, "task.py");
+    assert_eq!((loaded.1.as_str(), loaded.3, loaded.4, &loaded.5), ("*", false, true, &None));
+}
+
+#[test]
 fn zut_python_chase_from_import_binds_its_name() {
     assert_eq!(
         python_mappings("from pkg import foo\n"),
