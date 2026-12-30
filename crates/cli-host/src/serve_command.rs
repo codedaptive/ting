@@ -14,26 +14,13 @@ use ::server_host::supervise::arm_startup_alarm;
 use ::server_host::supervise::startup_handshake_timeout;
 use ::server_host::supervise::HeardInput;
 use ::shared::git::resolve_path;
+use ::shared::FileSource;
 use std::io::{BufRead, Write};
 use std::path::Path;
+use std::sync::Arc;
 
-/// Runs `serve` with `args` (after the command name) and returns the exit code. `cwd` is the working
-/// directory, `registry` the tools to serve, `env` what the process's environment says (`ServeEnv`),
-/// `interactive` whether stdin is a terminal; `input` and `output` are the MCP client's stdio and `errors` is
-/// stderr.
-///
-/// In order: an option error, then a refused `--focus` value (checked before anything starts, so no session
-/// runs with a focus it could not use), print the message and give 1; a refusal or failure of ours starts
-/// with the error glyph, as the fork's `error()` prints it (`glyphs_for_terminal`). Without `--mcp` the info
-/// text is printed and the result is 0. On a terminal the explanation is printed instead of waiting for
-/// JSON-RPC, 0. Otherwise the launch directory (`-p`, resolved against `cwd`, or `cwd`) fixes the repo anchor
-/// and `env.mode` decides who serves: the machine server through this process as its proxy
-/// (`serve_through_server`), or, in the detached server itself, every client (`run_server_process`). A proxy
-/// whose state dir cannot be named prints why, with the error glyph, and gives 1 before serving anything. A
-/// client session that hears no byte within `CCTING_STARTUP_HANDSHAKE_TIMEOUT_MS` is an abandoned launch
-/// and exits 0 (`arm_startup_alarm`). The session ends when `input` closes: 0, or 1
-/// when reading or writing fails.
 pub fn serve_command(
+    files: Arc<dyn FileSource>,
     args: &[String],
     cwd: &Path,
     registry: ToolRegistry,
@@ -64,7 +51,7 @@ pub fn serve_command(
         None => cwd.to_path_buf(),
     };
     let served = match env.mode {
-        ServeMode::Server => return run_server_process(registry, env, errors),
+        ServeMode::Server => return run_server_process(files, registry, env, errors),
         ServeMode::Proxy => {
             let input = armed(input, env);
             serve_through_server(&launch_dir, &focus, registry, env, input, output, errors)

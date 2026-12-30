@@ -21,7 +21,7 @@ fn serve_in(env: &ServeEnv, a: &[&str], interactive: bool, input: &str) -> (i32,
     let out = SharedOut::default();
     let mut err = Vec::new();
     let tmp = std::env::temp_dir();
-    let code = serve_command(
+    let code = serve_command(::std::sync::Arc::new(::source_files::DiskFileSource), 
         &args(a),
         Path::new(&tmp),
         ToolRegistry::new(),

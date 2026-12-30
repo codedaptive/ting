@@ -12,6 +12,7 @@ use ::cli_host::serve_command;
 use ::cli_host::worker_command;
 use ::cli_host::worktree_hook_command;
 use ::server_host::proxy::current_parent_pid;
+use ::shared::FileSource;
 use ::shared::PROGRAM_NAME;
 use crate::cwd_route::cwd_route;
 use crate::help_route::help_route;
@@ -22,8 +23,9 @@ use crate::prompt_hook_in::prompt_hook_in;
 use crate::registry::tool_registry;
 use crate::run_cwd_command::run_cwd_command;
 use std::io::IsTerminal;
+use std::sync::Arc;
 
-pub fn run(args: Vec<String>) -> i32 {
+pub fn run(files: Arc<dyn FileSource>, args: Vec<String>) -> i32 {
     let parent_pid = current_parent_pid();
     let args = botlink_argv(std::env::args().next().as_deref(), strip_color_flags(args));
     let Some(command) = args.first() else {
@@ -39,13 +41,13 @@ botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} build
     }
     let mut env = ServeEnv::from_process(&|name| std::env::var(name).ok(), parent_pid);
     env.builder_program = std::env::current_exe().ok();
-    dispatch_command(command, &args[1..], &env)
+    dispatch_command(&files, command, &args[1..], &env)
 }
 
-fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
+fn dispatch_command(files: &Arc<dyn FileSource>, command: &str, args: &[String], env: &ServeEnv) -> i32 {
     match help_route(command, args) {
         Some(HelpRoute::Program) => return write_program_help(&mut std::io::stdout().lock()),
-        Some(HelpRoute::Command(name)) => return dispatch_command(name, &["--help".to_string()], env),
+        Some(HelpRoute::Command(name)) => return dispatch_command(files, name, &["--help".to_string()], env),
         None => {},
     }
     if let Some(code) = run_in_cwd(command, args) {
@@ -67,7 +69,7 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         "builder" => builder_command(args, env, std::io::stdin(), std::io::stdout(), &mut std::io::stderr()),
         "worker" => worker_command(std::io::stdin(), std::io::stdout()),
         "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
-        "serve" => run_serve(args, env),
+        "serve" => run_serve(Arc::clone(files), args, env),
         "prompt-hook" => run_prompt_hook(args),
         "project" => crate::run_project::run_project(args, env),
         "install" | "uninstall" => crate::run_install::run_install(command, args, &mut std::io::stdout(), &mut std::io::stderr()),
@@ -149,7 +151,7 @@ fn run_maintenance(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         &mut std::io::stdout(), &mut std::io::stderr())
 }
 
-fn run_serve(args: &[String], env: &ServeEnv) -> i32 {
+fn run_serve(files: Arc<dyn FileSource>, args: &[String], env: &ServeEnv) -> i32 {
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
         Err(e) => {
@@ -162,6 +164,7 @@ fn run_serve(args: &[String], env: &ServeEnv) -> i32 {
     let interactive = stdin.is_terminal();
     let mut stderr = std::io::stderr();
     serve_command(
+        files,
         args,
         &cwd,
         tool_registry(),

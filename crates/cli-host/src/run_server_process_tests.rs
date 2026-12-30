@@ -20,7 +20,7 @@ fn a_state_dir_it_cannot_name_exits_one() {
     };
     let mut errors = Vec::new();
     assert_eq!(
-        run_server_process(ToolRegistry::new(), &env, &mut errors),
+        run_server_process(::std::sync::Arc::new(::source_files::DiskFileSource), ToolRegistry::new(), &env, &mut errors),
         1
     );
     assert!(String::from_utf8(errors)
@@ -47,7 +47,7 @@ fn a_second_server_exits_one_naming_the_port() {
     };
     let mut errors = Vec::new();
     assert_eq!(
-        run_server_process(ToolRegistry::new(), &env, &mut errors),
+        run_server_process(::std::sync::Arc::new(::source_files::DiskFileSource), ToolRegistry::new(), &env, &mut errors),
         1
     );
     let errors = String::from_utf8(errors).unwrap();

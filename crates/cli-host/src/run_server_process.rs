@@ -12,14 +12,21 @@ use ::server_host::daemon::{
     state_dir, wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerPaths,
 };
 use ::server_host::http::bind_http_port;
+use ::shared::FileSource;
 use std::io::Write;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const TAKEOVER_ATTEMPTS: usize = 5;
 const TAKEOVER_RETRY: Duration = Duration::from_millis(100);
 const IDLE_CHECK_EVERY: Duration = Duration::from_secs(30);
 
-pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut dyn Write) -> i32 {
+pub fn run_server_process(
+    files: Arc<dyn FileSource>,
+    registry: ToolRegistry,
+    env: &ServeEnv,
+    errors: &mut dyn Write,
+) -> i32 {
     let install = std::env::current_exe()
         .ok()
         .and_then(|exe| InstallStamp::read(&exe).ok().map(|stamp| (exe, stamp)));
@@ -45,7 +52,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     };
     arm_stop_signal();
     let idle = project_idle_timeout(env.project_idle.as_deref());
-    let registry = std::sync::Arc::new(registry);
+    let registry = Arc::new(registry);
     let builder = serve_builder(env);
     let version = env!("CARGO_PKG_VERSION");
     let faults = ::cli_support::process_fault_log(env.fault_log.as_deref(), &paths.state_dir);
@@ -59,7 +66,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             return 0;
         }
         attempts += 1;
-        let mut engine = serve_engine(registry.clone(), idle, builder.clone(), &paths.state_dir);
+        let mut engine = serve_engine(Arc::clone(&files), registry.clone(), idle, builder.clone(), &paths.state_dir);
         engine.fault_log = Some(faults.clone());
         let (existing, contents) = match Daemon::start_on_port(&paths, engine, version, env.tools.clone(), port.clone()) {
             Ok(daemon) => break daemon,

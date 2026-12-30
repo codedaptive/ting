@@ -127,7 +127,7 @@ fn serve_case(args: &[&str], cwd: &Path, tools: Option<&str>, no_daemon: Option<
     let (finished, completion) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
         let mut err = Vec::new();
-        let code = serve_command(
+        let code = serve_command(::std::sync::Arc::new(::source_files::DiskFileSource), 
             &args, &cwd, registry(), &env, false, BufReader::new(input), out, &mut err,
         );
         let _ = finished.send((code, String::from_utf8(err).unwrap()));

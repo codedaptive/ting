@@ -12,7 +12,7 @@ const DATABASE_OPEN_ERROR: &str = "Could not open the Ting database at ";
 #[test]
 fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
     let tmp = TempDir::new("serve-engine-plain");
-    let engine = serve_engine(ToolRegistry::new(), Some(Duration::from_secs(7)), None, &tmp.path.join("state"));
+    let engine = serve_engine(::std::sync::Arc::new(::source_files::DiskFileSource), ToolRegistry::new(), Some(Duration::from_secs(7)), None, &tmp.path.join("state"));
     assert!(engine.builder.is_none());
     assert_eq!(engine.projects.idle_timeout(), Some(Duration::from_secs(7)));
     let Err(refused) = engine.projects.open(&tmp.path) else {
@@ -32,7 +32,7 @@ fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
 fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
     let tmp = TempDir::new("serve-engine-builder");
     let recording = Arc::new(RecordingBuilder::default());
-    let engine = serve_engine(ToolRegistry::new(), None, Some(recording.clone()), &tmp.path.join("state"));
+    let engine = serve_engine(::std::sync::Arc::new(::source_files::DiskFileSource), ToolRegistry::new(), None, Some(recording.clone()), &tmp.path.join("state"));
     let builder = engine.builder.as_ref().expect("the engine's builder");
     builder.ensure(&tmp.path, &tmp.path);
     engine.projects.release(&tmp.path);
@@ -57,7 +57,7 @@ mod integration {
     fn index_reader_does_not_open_during_release_fence() {
         let root = TempDir::new("serve-engine-reader-fence");
         let state = TempDir::new("serve-engine-reader-state");
-        let engine = serve_engine(ToolRegistry::new(), None, None, &state.path);
+        let engine = serve_engine(::std::sync::Arc::new(::source_files::DiskFileSource), ToolRegistry::new(), None, None, &state.path);
         assert!(matches!(engine.projects.open_index_reader_in(&root.path, None, |_| ()), Some(Err(_))));
         let fenced = engine.projects.release_fenced_in(&root.path, None, || {
             engine.projects.open_index_reader_in(&root.path, None, |_| ())
@@ -84,7 +84,7 @@ mod integration {
         register_project(&state.path, &pinned_root, &RegisterOptions::default()).unwrap();
         pin_project(&state.path, &pinned_root).unwrap();
         let idle = Duration::from_secs(60);
-        let engine = serve_engine(ToolRegistry::new(), Some(idle), None, &state.path);
+        let engine = serve_engine(::std::sync::Arc::new(::source_files::DiskFileSource), ToolRegistry::new(), Some(idle), None, &state.path);
         drop(engine.projects.open(&pinned.path).unwrap());
         drop(engine.projects.open(&peer.path).unwrap());
         assert_eq!(engine.projects.close_idle(Instant::now() + idle), [peer_root]);

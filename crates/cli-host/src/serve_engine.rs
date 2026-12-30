@@ -6,12 +6,13 @@ use super::open_status_over_chain::open_status_over_chain;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::server_core::protocol::ToolRegistry;
-use super::open_project_over_chain::open_project_over_chain;
+use super::open_project_over_chain::open_project_over_chain_with_files;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
 pub(super) fn serve_engine(
+    files: Arc<dyn ::shared::FileSource>,
     registry: impl Into<Arc<ToolRegistry>>,
     idle: Option<Duration>,
     builder: Option<Arc<dyn ProjectBuilder>>,
@@ -28,15 +29,16 @@ pub(super) fn serve_engine(
     };
     let state = state_dir.to_path_buf();
     let check = gate.clone();
+    let opener_files = files.clone();
     let opener: ProjectOpener = Arc::new(move |root: &Path| {
         check(root)?;
-        open_project_over_chain(&state, root, None)
+        open_project_over_chain_with_files(opener_files.clone(), &state, root, None)
     });
     let state = state_dir.to_path_buf();
     let check = gate.clone();
     let projects = OpenProjects::new(opener, idle).with_opener_in(Arc::new(move |root: &Path, name: &str| {
         check(root)?;
-        open_project_over_chain(&state, root, Some(name))
+        open_project_over_chain_with_files(files.clone(), &state, root, Some(name))
     }));
     let state = state_dir.to_path_buf();
     let projects = projects.with_built_check(Arc::new(move |root, folder| {

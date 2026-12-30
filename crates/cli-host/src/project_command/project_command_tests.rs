@@ -89,7 +89,7 @@ mod integration {
 
         let f = fixture("registration");
         let paths = ServerPaths::for_state_dir(&f.state.path).unwrap();
-        let engine = crate::serve_engine(ToolRegistry::new(), None, None, &f.state.path);
+        let engine = crate::serve_engine(::std::sync::Arc::new(::source_files::DiskFileSource), ToolRegistry::new(), None, None, &f.state.path);
         let daemon = Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap();
         let root = f.root();
         for args in [

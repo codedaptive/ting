@@ -64,7 +64,7 @@ impl Session {
         let launch_dir = launch_dir.to_path_buf();
         let env = ServeEnv { mode: ServeMode::Proxy, ppid_poll: Some("0".into()), ..env };
         let server = std::thread::spawn(move || {
-            serve_command(&["--mcp".into()], &launch_dir, tool_registry(), &env, false,
+            serve_command(::std::sync::Arc::new(::source_files::DiskFileSource), &["--mcp".into()], &launch_dir, tool_registry(), &env, false,
                 BufReader::new(server_in), server_out, &mut Vec::new())
         });
         Session { to_server: Some(to_server), from_server: BufReader::new(from_server), server: Some(server), daemon }
