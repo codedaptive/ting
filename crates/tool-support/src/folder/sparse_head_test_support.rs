@@ -105,10 +105,10 @@ impl Vcs for SparseHead {
     }
     fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> { unimplemented!() }
     fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> { unimplemented!() }
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<std::path::PathBuf>, VcsError> { unimplemented!() }
     fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { Ok(Vec::new()) }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<std::path::PathBuf>, VcsError> { unimplemented!() }
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<std::path::PathBuf>, VcsError> { unimplemented!() }
     fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> { unimplemented!() }
     fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> { unimplemented!() }
     fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> { unimplemented!() }
