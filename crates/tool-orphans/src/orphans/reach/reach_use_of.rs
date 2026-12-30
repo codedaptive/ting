@@ -1,7 +1,7 @@
 //! `reach_use_of`: one counted use as a `by` entry (server spec rule 60).
 //!
 //! It reads the run's nodes, so it has no unit test: `zit_xiu_reachable_rust_calls` and
-//! `zit_xiu_reachable_python_calls` (crates/tessera/tests/tools/xiu_reachable.rs) prove its call and test entries.
+//! `zit_xiu_reachable_python_calls` (crates/ccting/tests/tools/xiu_reachable.rs) prove its call and test entries.
 
 use super::super::cached_nodes::cached_nodes;
 use super::super::is_test::is_test;

@@ -6,7 +6,7 @@ use ::shared::Language;
 
 #[test]
 fn theme_marker_decides_template_json() {
-    let root = Path::new("/nonexistent-tessera-fixture");
+    let root = Path::new("/nonexistent-ting-fixture");
     for (name, expected) in [("layout/theme.liquid", Language::Liquid), ("other", Language::Unknown)] {
         let fixture = FileSourceFixture {
             files: vec![(name.into(), vec![])],
@@ -23,7 +23,7 @@ fn theme_marker_decides_template_json() {
 
 #[test]
 fn detects_python_from_supplied_text_or_file() {
-    let root = Path::new("/nonexistent-tessera-fixture");
+    let root = Path::new("/nonexistent-ting-fixture");
     let fixture = FileSourceFixture {
         files: vec![("tool".into(), b"#!/usr/bin/python3\n".to_vec())],
         links: vec![],

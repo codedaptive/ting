@@ -94,7 +94,7 @@ fn ignored_paths_produce_nothing() {
     let step = || {
         write(&tree.root, "node_modules/pkg/index.js", "x");
         write(&tree.root, "gen/out.rs", "x");
-        write(&tree.root, ".codegraph/tessera.db", "x");
+        write(&tree.root, ".codegraph/ting.db", "x");
         write(&tree.root, "notes.txt", "x");
         write(&tree.root, "src/s.rs", "fn s() {}");
     };

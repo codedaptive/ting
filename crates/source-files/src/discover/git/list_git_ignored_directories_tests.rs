@@ -50,7 +50,7 @@ impl Vcs for ListsIgnoredEntries {
 
 #[test]
 fn list_git_ignored_directories_asks_the_vcs_it_is_given() {
-    let absent = Path::new("/tessera-ignored-dirs-absent");
+    let absent = Path::new("/ting-ignored-dirs-absent");
     let listed = ListsIgnoredEntries(Ok(vec!["x".into(), "y/".into()]));
     let failed = ListsIgnoredEntries(Err(VcsError::Failed("ignored listing failed".into())));
     assert_eq!(list_git_ignored_directories(&listed, absent).unwrap(), ["x/", "y/"]);

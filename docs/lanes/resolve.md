@@ -1,6 +1,6 @@
 # Lane guide: resolve
 
-Owner: the `resolve` lane (`Coord-resolve`). Walls: the crates `strip-comments`, `resolve-base` and `resolve`, and `crates/tessera/tests/resolve` (`rules/product.md`, R-22). Ports CodeGraph's `src/resolution`
+Owner: the `resolve` lane (`Coord-resolve`). Walls: the crates `strip-comments`, `resolve-base` and `resolve`, and `crates/ccting/tests/resolve` (`rules/product.md`, R-22). Ports CodeGraph's `src/resolution`
 (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92` lines stay true for that
 commit; about 81k lines) to Rust, a feature at a time.
 
@@ -159,7 +159,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
   rewrites the database during sync: a later feature with a store-side query trait), and the fork's cooperative yield
   (progress is counted in references instead, `driver/resolve_all_with_progress.rs`).
 
-## Public surface (`tessera::resolve`)
+## Public surface (`ting::resolve`)
 
 | Module | What it exports |
 |---|---|
@@ -897,7 +897,7 @@ to both products, it brings its guards.
   `expand_workspace_glob`, `read_package_entries`, `read_workspace_globs`, `workspace_glob_matches`,
   `promote_edge_kind`, `load_effective_options`, `read_manifest_scope`, `extract_js_imports`, `find_named_reexports`,
   `find_wildcard_reexports`, `match_es_import`, `parse_import_modifier`) have no sibling of their own; indirect coverage
-  stands in. Plain data types have none either, nor has `resolve_store_references_in_files_with_progress` (it needs a real Store; the integration tests in `crates/tessera/tests/resolve` cover it). A few test files cover a group of small source files together
+  stands in. Plain data types have none either, nor has `resolve_store_references_in_files_with_progress` (it needs a real Store; the integration tests in `crates/ccting/tests/resolve` cover it). A few test files cover a group of small source files together
   (`import_resolver/default_export_tests.rs`, `module_refs_tests.rs`, `file_imports_tests.rs`, `import_path/indexed_target_tests.rs`).
 - `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
@@ -1028,9 +1028,9 @@ fix-forward is owed.
 | Purpose | Command |
 |---|---|
 | Tests of the lane | `make zone-test-one DIR=crates/<crate>` for each of `strip-comments`, `resolve-base`, `resolve` (a module: `DIR=crates/resolve-base/src/import_path`) |
-| Integration tests | `make zone-test-one DIR=crates/tessera/tests/resolve` |
+| Integration tests | `make zone-test-one DIR=crates/ccting/tests/resolve` |
 | Type check | `make check` |
-| Format only this lane | `make fmt-one DIR=crates/<crate>/src/<folder>` or `DIR=crates/tessera/tests/resolve` (never `make fmt`: it formats the whole workspace) |
+| Format only this lane | `make fmt-one DIR=crates/<crate>/src/<folder>` or `DIR=crates/ccting/tests/resolve` (never `make fmt`: it formats the whole workspace) |
 | File length | `make lines DIR=crates/<crate>`: source files over roughly 150 lines of code, counted as R-10 counts them |
 
 ## Next features, in order

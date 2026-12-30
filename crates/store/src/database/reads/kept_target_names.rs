@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, HashSet};
 
 /// The fork's `SQLITE_PARAM_CHUNK_SIZE`: `getResolutionEdgesByTargetName` counts and loads names 500 at a time, and
-/// that chunking, not a sort, decides the order of its result. Tessera's own reads chunk at `IN_CHUNK`.
+/// that chunking, not a sort, decides the order of its result. Ting's own reads chunk at `IN_CHUNK`.
 const FORK_NAME_CHUNK: usize = 500;
 
 /// The names of `names` (first occurrence kept, repeats dropped) whose `counts` entry exists and is at most

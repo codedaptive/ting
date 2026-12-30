@@ -1,5 +1,5 @@
 //! Close a test service's request pipe and join after its end event, at most the teardown ceiling. Mirrors
-//! `TestServiceThread::finish` in crates/tessera/tests/sync/test_service_thread_finish.rs.
+//! `TestServiceThread::finish` in crates/ccting/tests/sync/test_service_thread_finish.rs.
 
 use std::sync::mpsc::RecvTimeoutError;
 

@@ -1,5 +1,5 @@
 //! Repo-relative session focus mapped into one index's file paths.
-//! No sibling test: the tests in crates/tessera/tests/tools/focus_prefixes.rs prove it over real git repositories.
+//! No sibling test: the tests in crates/ccting/tests/tools/focus_prefixes.rs prove it over real git repositories.
 
 use ::server_core::focus::session_focus_entries;
 use ::shared::git::{canonical_with_missing_tail, git_root_by_stat};

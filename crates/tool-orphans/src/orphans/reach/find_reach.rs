@@ -1,8 +1,8 @@
 //! `find_reach`: who reaches one symbol (server spec rule 60), by orphans' own rules.
 //!
 //! It reads the index through its seams, but its rules are orphans' rules already tested over the fakes, and what it
-//! adds is how they combine on a real index. The integration tests `crates/tessera/tests/tools/xiu_reachable.rs` and
-//! `crates/tessera/tests/tools/xiu_reachable_workspace.rs` prove it through `answer_reachable`.
+//! adds is how they combine on a real index. The integration tests `crates/ccting/tests/tools/xiu_reachable.rs` and
+//! `crates/ccting/tests/tools/xiu_reachable_workspace.rs` prove it through `answer_reachable`.
 
 use super::super::counted_uses::counted_uses;
 use super::super::external_by_type::external_by_type;

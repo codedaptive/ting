@@ -1,5 +1,5 @@
 //! `impact_json_answer`: a `impact` call's JSON answer, one try of its one-state read.
-//! No sibling test: it reads a real store. `crates/tessera/tests/tools/tool_impact_json.rs` proves it.
+//! No sibling test: it reads a real store. `crates/ccting/tests/tools/tool_impact_json.rs` proves it.
 
 use serde_json::{Map, Value};
 

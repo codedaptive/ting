@@ -24,7 +24,7 @@ mod integration {
         fn new(base: &str) -> Self {
             static NEXT: AtomicU64 = AtomicU64::new(0);
             let dir = std::env::temp_dir().join(format!(
-                "tessera-alias-reentry-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+                "ting-alias-reentry-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
             ));
             std::fs::create_dir(&dir).unwrap();
             let root = dir.join("repo");

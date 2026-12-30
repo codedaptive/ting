@@ -1,9 +1,9 @@
 //! A builder service driven over a pair of in-memory line channels, for the builder's validation tests. `JobLines`
 //! (here with `wait_for_within`), `Wire` (here with `freshness` and `drain`), which the original does not have,
 //! `options`, `in_process`, `EVENT_HANG_GUARD` and `OPEN_WAIT` mirror the same items in
-//! crates/tessera/tests/sync/builder_service_support.rs (`in_process` there is `in_process_with` and no options edit),
+//! crates/ccting/tests/sync/builder_service_support.rs (`in_process` there is `in_process_with` and no options edit),
 //! except that here the service's `log` lines are recorded too, in a second `JobLines`, so a failed wait can show
-//! them; `END_WAIT` mirrors `LIMIT` in crates/tessera/tests/sync/builder_process_support.rs.
+//! them; `END_WAIT` mirrors `LIMIT` in crates/ccting/tests/sync/builder_process_support.rs.
 
 use std::collections::HashMap;
 use std::path::Path;

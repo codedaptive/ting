@@ -1,5 +1,5 @@
 // codechi:test zut
-//! `unicode61_category`. The full sweep against SQLite is crates/tessera/tests/validation/tools/search_fts5_oracle.rs; these pin the numbering.
+//! `unicode61_category`. The full sweep against SQLite is crates/ccting/tests/validation/tools/search_fts5_oracle.rs; these pin the numbering.
 
 use super::unicode61_category::unicode61_category;
 

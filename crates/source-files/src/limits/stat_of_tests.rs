@@ -9,7 +9,7 @@ mod integration {
     use super::*;
 
     fn source_file(name: &str, bytes: &[u8]) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("tessera-stat-of-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ting-stat-of-{}-{name}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let file = dir.join("source.ts");
         fs::write(&file, bytes).unwrap();

@@ -10,7 +10,7 @@ mod integration {
 
     #[test]
     fn prunes_folders_ignored_only_by_a_nested_gitignore() {
-        let root = std::env::temp_dir().join(format!("tessera-scope-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-scope-{}", std::process::id()));
         fs::create_dir_all(root.join("pkg/build")).unwrap();
         fs::write(root.join("pkg/app.ts"), "x").unwrap();
         fs::write(root.join("pkg/build/out.ts"), "x").unwrap();

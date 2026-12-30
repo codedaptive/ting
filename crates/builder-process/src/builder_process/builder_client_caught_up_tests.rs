@@ -10,7 +10,7 @@ mod integration {
     #[test]
     fn a_root_not_held_returns_at_once_without_asking() {
         let (mut options, _) = script("");
-        options.program = "/nonexistent/tessera".into();
+        options.program = "/nonexistent/ting".into();
         options.timings.up_wait = Duration::from_secs(60);
         let client = BuilderClient::start(options);
         let started = Instant::now();

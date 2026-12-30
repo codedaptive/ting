@@ -64,7 +64,7 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
   import them from `crate::shared`. extract-test-cleanup removed the `is_generated_file` re-export, and grammar-walker
   removed the `is_minified_content` one (K-9); `generated/` re-exports neither.
 
-## Public surface (`tessera::extract`)
+## Public surface (`ting::extract`)
 
 From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub use *`s:
 
@@ -259,7 +259,7 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   #15389); so a bare value call of a user item named `Fn` inside a macro body is not read.
   Ting's own pass, not the fork's (R-5; the D3 Rust edges it adds above the fork are parity known-difference rows
   21, the semver edge total 1,059 against the fork's 951, and 23, the five Rust answers those edges change:
-  `crates/tessera/tests/parity/known-differences.tsv`). It costs
+  `crates/ccting/tests/parity/known-differences.tsv`). It costs
   about 9% of Rust extraction time and about 0.05% of a cold index (ripgrep, Orc #15174). `extract_file` does not run
   it.
 - **The kernel times out:** a kernel message starting `timeout:` (the parse ran past the file's budget) is not a defer:

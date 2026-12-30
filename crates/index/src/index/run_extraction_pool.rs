@@ -39,7 +39,7 @@ where
         for n in 0..threads.max(1).min(count.max(1)) {
             let (state, room, arrived, work) = (&state, &room, &arrived, &work);
             let spawned = std::thread::Builder::new()
-                .name(format!("tessera-extract-{n}"))
+                .name(format!("ting-extract-{n}"))
                 .stack_size(POOL_STACK_BYTES)
                 .spawn_scoped(scope, move || {
                     let _wake = StopOnPanic { state, room, arrived };

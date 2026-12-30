@@ -31,7 +31,6 @@ case "$group" in unit|integration|validation) ;; *) echo "test-one: GROUP must b
 case "$dir" in crates/?*) ;; "") echo "test-one: set DIR"; exit 2 ;; *) echo "test-one: DIR must start with crates/"; exit 2 ;; esac
 
 d=${dir%/}; p=${d#crates/}; p=${p%%/*}; rest=${d#crates/$p}; root=crates/$p
-# The Cargo package can differ from its folder (crates/tessera holds package ccting): read [package] name.
 pkgname=$(sed -n '/^\[package\]/,/^\[/{s/^name *= *"\(.*\)"/\1/p;}' "$root/Cargo.toml" 2>/dev/null | head -1); [ -n "$pkgname" ] && p=$pkgname
 
 # libtest arguments go after one `--`: reuse the caller's when CARGO_TEST_ARGS has one.

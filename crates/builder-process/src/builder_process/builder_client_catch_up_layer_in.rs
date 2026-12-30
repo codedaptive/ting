@@ -9,7 +9,7 @@ use ::builder::{BuilderRequest, CatchUpOutcome};
 use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
-    /// Tessera's own (the fork has no `catchUpLayer` request): sends a `catchUpLayer` request for `root` in the index
+    /// Ting's own (the fork has no `catchUpLayer` request): sends a `catchUpLayer` request for `root` in the index
     /// folder `folder` (None: the default folder; the layer's bases are read in the same folder, SPEC rule 39) with
     /// `timeoutMs` the whole milliseconds of `timeout` (saturated at `u64::MAX`), and answers the builder's
     /// `CatchUpOutcome`: `CaughtUp` when the catch-up finished within the bound, `TimedOut` when it did not. The client

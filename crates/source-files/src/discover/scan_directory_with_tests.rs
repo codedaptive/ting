@@ -55,7 +55,7 @@ impl Vcs for ListedFiles {
 
 #[test]
 fn scan_directory_with_uses_the_supplied_listing_and_source() {
-    let root = Path::new("/nonexistent-tessera-discover/supplied-vcs");
+    let root = Path::new("/nonexistent-ting-discover/supplied-vcs");
     let vcs = ListedFiles(root.to_path_buf());
     for (script, dirs, expected, ignored) in [
         (true, vec!["hidden".into()], vec!["keep.rs", "script"], 1),

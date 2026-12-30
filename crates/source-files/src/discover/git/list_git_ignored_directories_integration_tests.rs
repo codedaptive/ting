@@ -10,7 +10,7 @@ mod integration {
 
     #[test]
     fn lists_ignored_folders_relative_to_a_subfolder_root_without_the_self_entry() {
-        let root = std::env::temp_dir().join(format!("tessera-ignored-dirs-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-ignored-dirs-{}", std::process::id()));
         fs::create_dir_all(root.join("app/pkg/build")).unwrap();
         fs::create_dir_all(root.join("child/src")).unwrap();
         fs::write(root.join("app/pkg/build/out.ts"), "x").unwrap();

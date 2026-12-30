@@ -1,0 +1,42 @@
+# The answers the Done 14 check asks (SPEC-ting-server rules 49 to 51), read by bin/done-14.sh. One per line,
+# tab-separated: <route>	<answer id>	<args...>. The answer is answers/<answer id>.txt, in lib.sh's capture form.
+# route query: <args> is a queries.tsv row's tool and arguments, asked through `tool query` (the queries.tsv routing);
+# route cli: <args> is Ting's own CLI arguments, through `tool cli`;
+# route call: <args> is an MCP tool's neutral name (suspects) and its JSON arguments, through `tool call`; the token
+# <repo> in the JSON is the clone's path.
+# The answer id's first part names the kind the judges read: explore and cli-explore (text), impact and cli-impact
+# (text, or JSON when the answer is a JSON object), affected (text or JSON alike), suspects (JSON, the reference list
+# of rule 50) and help (a tool's CLI --help; one row per command judge_help_note knows: explore, impact and suspects
+# show the confidence number, affected does not). The MCP tools' descriptions are not asked: the adapter has no
+# tools/list verb (`tool cli <repo> botlink list` is read as a tools/call answer).
+# The rows that are not queries.tsv's: the suspect-save rows ask about CodexMemoryStore.save, whose call edges from
+# reenroll and seedSampleCalendarEvents suspects lists (instance-method, 0.65), so marks must appear;
+# explore/flow-codex-save's symbols form a call path, so its answer has a Flow section; each -json row is the JSON
+# form of the text row named without it; suspects asks for every target and edge.
+query	explore/codex-memory-file	explore	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	--max-files	1
+query	explore/outbox-insert	explore	how does the outbox store insert entries	--max-files	3
+query	explore/mcp-client	explore	McpClient DaemonHttp	--max-files	2
+query	explore/codex-memory-file.fresh	explore	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	--max-files	1	--fresh
+query	explore/codex-memory-file.checkpoint	explore	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	--max-files	1	--checkpoint
+query	cli-explore/codex-memory-file	cli-explore	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	--max-files	1
+query	impact/codex-memory-store	impact	CodexMemoryStore
+query	impact/dispatch-depth1	impact	dispatch	-f	apps/mootx01/rust/src/commands/mod.rs	-d	1
+query	impact/codex-memory-store-json	impact	CodexMemoryStore	-j
+query	impact/codex-memory-store.fresh	impact	CodexMemoryStore	--fresh
+query	impact/codex-memory-store.checkpoint	impact	CodexMemoryStore	--checkpoint
+query	explore/suspect-save	explore	reenroll save	--max-files	2
+query	explore/flow-codex-save	explore	run enableCodexMemory save secureWrite	--max-files	3
+query	impact/suspect-save	impact	save	-f	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift
+query	affected/outbox-store-depth1	affected	packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift	-d	1
+cli	cli-impact/codex-memory-store	impact	CodexMemoryStore
+cli	cli-impact/codex-memory-store-json	impact	CodexMemoryStore	-j
+cli	cli-impact/suspect-save	impact	save	-f	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift
+cli	cli-impact/suspect-save-json	impact	save	-f	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	-j
+cli	affected/outbox-store-depth1-json	affected	packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift	-d	1	-j
+cli	affected/codex-memory	affected	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift
+cli	affected/codex-memory-json	affected	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	-j
+call	suspects/all-json	suspects	{"projectPath":"<repo>","limit":100000,"maxEdgesPerTarget":100000,"format":"json"}
+cli	help/explore	explore	--help
+cli	help/impact	impact	--help
+cli	help/affected	affected	--help
+cli	help/suspects	suspects	--help

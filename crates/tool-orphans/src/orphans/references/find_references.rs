@@ -2,7 +2,7 @@
 //!
 //! It reads the index and the files through a run, and its rules are those of its parts, so it has no unit test of
 //! its own: `zit_xiu_references_rust`, `zit_xiu_references_python` and `zit_xiu_references_stale_file_omits_places`
-//! (crates/tessera/tests/tools/xiu_references.rs) prove it.
+//! (crates/ccting/tests/tools/xiu_references.rs) prove it.
 
 use super::super::file_lines::file_lines;
 use super::super::prepare_run::prepare_run;

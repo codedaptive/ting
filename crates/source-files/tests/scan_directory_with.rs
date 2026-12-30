@@ -7,7 +7,7 @@ use source_files::{scan_directory_with, ScanConfig};
 
 #[test]
 fn scan_directory_with_applies_rules_in_the_supplied_tree() {
-    let root = Path::new("/nonexistent-tessera-discover/root");
+    let root = Path::new("/nonexistent-ting-discover/root");
     let fixture = FileSourceFixture {
         files: vec![
             (".gitignore".into(), b"skip.rs\n".to_vec()),
@@ -36,7 +36,7 @@ fn scan_directory_with_applies_rules_in_the_supplied_tree() {
 
 #[test]
 fn scan_directory_with_follows_a_directory_link_once() {
-    let root = Path::new("/nonexistent-tessera-discover/root");
+    let root = Path::new("/nonexistent-ting-discover/root");
     let fixture = FileSourceFixture {
         files: vec![("target/main.rs".into(), vec![])],
         links: vec![("alias".into(), "target".into())],

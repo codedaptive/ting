@@ -1,7 +1,7 @@
 //! The ArkTS branch of the fork's extractCall, fork 4fdda779 tree-sitter.ts:5742-5910: the three build()-DSL shapes
 //! that carry UI-attribute chains. Each attribute is a call ref named with a leading dot (`.width`). The fork routes
 //! dot-prefixed names to a matcher that resolves only to @Extend/@Styles/@AnimatableExtend/@Builder helpers, so
-//! framework attributes never bind to same-named symbols (tree-sitter.ts:5742-5751). Tessera's resolver has no such
+//! framework attributes never bind to same-named symbols (tree-sitter.ts:5742-5751). Ting's resolver has no such
 //! strategy yet, so these refs stay unresolved.
 
 use super::chained_call::chained_call;

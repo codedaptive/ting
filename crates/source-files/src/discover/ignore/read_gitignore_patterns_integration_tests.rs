@@ -8,7 +8,7 @@ mod integration {
     use super::*;
 
     fn temp_file(name: &str, bytes: &[u8]) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("tessera-gi-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ting-gi-{}-{name}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join(".gitignore"), bytes).unwrap();
         dir.join(".gitignore")

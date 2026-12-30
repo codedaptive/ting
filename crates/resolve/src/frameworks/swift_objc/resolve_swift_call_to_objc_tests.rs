@@ -75,7 +75,7 @@ fn a_receiver_prefix_is_stripped_at_the_last_dot() {
 
 #[test]
 fn of_several_candidates_the_first_by_file_is_the_answer() {
-    // swift-objc.ts 193: `candidates[0]`, with the Tessera file-then-line order.
+    // swift-objc.ts 193: `candidates[0]`, with the Ting file-then-line order.
     let in_b = objc("playWithSong:", "Sources/B.m", 1);
     let in_a = objc("play:", "Sources/A.m", 1);
     let got = answer(

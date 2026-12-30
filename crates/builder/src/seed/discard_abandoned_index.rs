@@ -25,7 +25,7 @@ const DISCARD_LOCK_MODE: &str = "seed";
 /// (`discard_abandoned_root`) only for a root it has no hold of, marked `building`, which keeps a hold off until it
 /// returns.
 /// The fork's `discardAbandonedIndex` (`4fdda779 seed.ts:305-341`), which also discards an index with a schema whose
-/// `index_state` is not "complete"; Tessera keeps that one (SPEC rule 56).
+/// `index_state` is not "complete"; Ting keeps that one (SPEC rule 56).
 pub fn discard_abandoned_index(root: &Path, rebuild_held: &dyn Fn(&Path) -> bool, folder: Option<&str>) -> bool {
     let db = database_path_in(root, index_folder(folder).as_deref());
     if !db.exists() {

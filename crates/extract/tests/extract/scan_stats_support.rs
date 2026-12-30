@@ -42,7 +42,7 @@ pub fn tree(name: &str) -> Tree {
         std::env::set_var("GIT_CONFIG_NOSYSTEM", "1");
     });
     let n = NEXT.fetch_add(1, Ordering::SeqCst);
-    let root = std::env::temp_dir().join(format!("tessera-scan-stats-{}-{name}-{n}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("ting-scan-stats-{}-{name}-{n}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     // Canonical, since git prints canonical paths and macOS temp folders sit behind a symlink.

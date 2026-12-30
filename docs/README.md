@@ -60,7 +60,7 @@ them, `tests/`. A crate depends only on crates below it.
 
 | Area | Crates | What they do |
 |---|---|---|
-| The binary | `ccting` (folder `crates/tessera/`), `cli` | `ccting` is `main`; `cli` turns a command line into an exit code and holds the MCP tool registry |
+| The binary | `ccting` (folder `crates/ccting/`), `cli` | `ccting` is `main`; `cli` turns a command line into an exit code and holds the MCP tool registry |
 | Commands | `cli-index`, `cli-nav`, `cli-host`, `cli-botlink`, `cli-support` | Index maintenance, `status`, `unlock` and `version`; navigation, `explore`, `context`, `affected` and `checkpoint`; server startup, hooks, `project` and the `grep`, `blast`, `orphans` and `suspects` commands; `botlink`; help text and terminal output |
 | Server | `server-core`, `server-host`, `host-lock` | The MCP protocol, sessions, the repository anchor, focus and the tool allowlist; the machine server and its proxy; lock files |
 | Tools | `tool-explore`, `tool-nav`, `tool-node`, `tool-grep`, `tool-status`, `tool-blast`, `tool-orphans`, `tool-suspects`, `tool-symbol`, `tool-parse-check`, `tool-changed`, `tool-support` | One crate per MCP tool or tool group, and what they share |
@@ -80,7 +80,7 @@ Outside `crates/`:
 | `kernel-grammars/` | A crate that compiles the vendored grammars as C: the kernel's seven and those of the languages the kernel lacks |
 | `Makefile`, `scripts/` | The build and test entry points ([`CONTRIBUTING.md`](../CONTRIBUTING.md)) |
 
-Integration tests that cross crates live in `crates/tessera/tests/`.
+Integration tests that cross crates live in `crates/ccting/tests/`.
 
 ## Conventions
 

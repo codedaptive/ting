@@ -3,7 +3,7 @@
 use ::tool_support::handlers::read_only_annotations;
 use serde_json::{json, Value};
 
-/// The fork's `orphansTool.definition` (orphans/extension.ts), with the guessed section named as Tessera's report
+/// The fork's `orphansTool.definition` (orphans/extension.ts), with the guessed section named as Ting's report
 /// names it, the closing confidence sentence added, and the read-only annotations.
 pub fn orphans_definition() -> Value {
     json!({

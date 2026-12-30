@@ -7,7 +7,7 @@ use super::pruned_scope::PrunedScope;
 use crate::discover::{collect_included_files_with, count_unheld_ignored, ScanConfig, ScanSkipStats};
 use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 
-const ROOT: &str = "/nonexistent-tessera-unreadable/root";
+const ROOT: &str = "/nonexistent-ting-unreadable/root";
 
 fn unreadable_tree(names: &[&str], unlistable: &str) -> FailingFileSource {
     let root = Path::new(ROOT);

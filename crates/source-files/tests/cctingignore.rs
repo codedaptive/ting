@@ -131,7 +131,7 @@ fn a_fifo_at_cctingignore_gives_no_rules_and_the_scan_returns() {
 
 #[test]
 fn build_default_ignore_with_asks_the_vcs_it_is_given() {
-    let base = std::env::temp_dir().join(format!("tessera-default-ignore-with-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("ting-default-ignore-with-{}", std::process::id()));
     fs::create_dir_all(&base).unwrap();
     fs::write(base.join("rules"), "built/\n").unwrap();
     let ig = build_default_ignore_with(&NamesRuleFile(base.join("rules")), &DiskFileSource, &base.join("absent"));

@@ -1,6 +1,6 @@
 //! `stale_layer_read`: the outcome of a read over an index layer not yet caught up over its base's new revision.
 //! No sibling test: it needs a real overlay whose base has moved. The test `zit_stale_pin_answers_guidance`
-//! (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) proves it.
+//! (crates/ccting/tests/tools/tool_support_open_indexed_project_over.rs) proves it.
 
 use ::store::StateRead;
 

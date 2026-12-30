@@ -7,7 +7,7 @@ use super::{parse_check_with, ParseCheckAnswer, UnsupportedReason};
 
 #[test]
 fn parse_check_with_uses_the_supplied_theme_markers() {
-    let root = Path::new("/nonexistent-tessera-parse-check/theme");
+    let root = Path::new("/nonexistent-ting-parse-check/theme");
     for (markers, expected) in [
         (vec![], ParseCheckAnswer::Unsupported(UnsupportedReason::NotParsed)),
         (

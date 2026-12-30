@@ -13,7 +13,7 @@ use crate::discovery_support::{make_repo, scan, temp_tree, write};
 
 /// Process-specific config path checked for leaks; null-device configuration needs no file here.
 fn gitconfig_file() -> PathBuf {
-    std::env::temp_dir().join(format!("tessera-discovery-gitconfig-{}", std::process::id()))
+    std::env::temp_dir().join(format!("ting-discovery-gitconfig-{}", std::process::id()))
 }
 
 #[test]

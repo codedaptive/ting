@@ -1,6 +1,6 @@
 //! `is_partial_index`: `is_partial_folder` for an open project, kept per state of its index.
 //! No sibling test: it needs a real store whose state moves and a real git sparse checkout. The test
-//! `partial_folder_index_answer_follows_state` (crates/tessera/tests/tools/partial_folder.rs) proves it.
+//! `partial_folder_index_answer_follows_state` (crates/ccting/tests/tools/partial_folder.rs) proves it.
 
 use std::collections::HashMap;
 use std::path::PathBuf;

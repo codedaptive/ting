@@ -62,4 +62,4 @@ Ting's kernel and the pinned fork's kernel are the same code. The TypeScript for
 extraction is the wasm/TypeScript path. Parity records the languages where answers differ because of this.
 
 An answer that differs only because the reference fork extracts through its wasm path is a known difference, not a
-parity failure (MISSION, "Done", item 1). The rows are in `crates/tessera/tests/parity/known-differences.tsv`.
+parity failure (MISSION, "Done", item 1). The rows are in `crates/ccting/tests/parity/known-differences.tsv`.

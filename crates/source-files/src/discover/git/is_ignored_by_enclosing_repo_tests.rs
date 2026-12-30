@@ -51,6 +51,6 @@ impl Vcs for IgnoresEverything {
 
 #[test]
 fn is_ignored_by_enclosing_repo_asks_the_vcs_it_is_given() {
-    let absent = std::env::temp_dir().join(format!("tessera-enclosing-absent-{}", std::process::id()));
+    let absent = std::env::temp_dir().join(format!("ting-enclosing-absent-{}", std::process::id()));
     assert!(is_ignored_by_enclosing_repo(&IgnoresEverything, &absent));
 }

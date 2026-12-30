@@ -1,7 +1,7 @@
 //! `handle_search_noting`: answer `search`, noting the files its settled answer's printed hits show.
 //! No sibling test: it reads a real store. `handle_search_tests.rs` proves the answer through `handle_search`, and
 //! `tokens_saved_baseline_search_caps_distinct_files_in_shown_order` and
-//! `tokens_saved_baseline_search_credits_only_printed_hits` (crates/tessera/tests/tools/tool_tokens_saved_baseline.rs)
+//! `tokens_saved_baseline_search_credits_only_printed_hits` (crates/ccting/tests/tools/tool_tokens_saved_baseline.rs)
 //! prove the files it notes.
 
 use std::cell::RefCell;

@@ -8,7 +8,7 @@ use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
 use crate::search::corpus::sidecar_storage::sidecar_storage;
 
 #[test]
-fn a_recorded_version_up_to_this_tesseras_is_returned_and_a_newer_one_refused() {
+fn a_recorded_version_up_to_this_tings_is_returned_and_a_newer_one_refused() {
     for (recorded, refused) in [
         (SEARCH_SCHEMA_VERSION, false),
         (SEARCH_SCHEMA_VERSION + 1, true),

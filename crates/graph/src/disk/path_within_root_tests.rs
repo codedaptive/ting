@@ -7,7 +7,7 @@ use super::path_within_root::path_within_root;
 
 #[test]
 fn inside_paths_resolve_and_escapes_do_not() {
-    let dir = std::env::temp_dir().join(format!("tessera-path-within-root-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ting-path-within-root-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(dir.join("a")).unwrap();
     fs::write(dir.join("a/x.go"), "package a\n").unwrap();

@@ -25,7 +25,7 @@ macro_rules! default_namesake_case {
 default_namesake_case!(default_does_not_guess_member,
     "export const d = { helper() {} };\ndeclare function memo<T>(c: T): T;\nfunction Card() {}\nexport default memo(Card);\n",
     vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "helper", "m.ts", 1, true), decl(NodeKind::Function, "Card", "m.ts", 3, false)], None);
-// Tessera complement of fork import-object-member-namesake.test.ts:236: the same guess with no member present.
+// Ting complement of fork import-object-member-namesake.test.ts:236: the same guess with no member present.
 default_namesake_case!(default_still_guesses_own_function,
     "export function Card() {}\nexport default memo(Card);\n",
     vec![decl(NodeKind::Function, "Card", "m.ts", 1, true)], Some("Card"));

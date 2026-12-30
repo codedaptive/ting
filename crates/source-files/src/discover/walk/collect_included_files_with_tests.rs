@@ -10,7 +10,7 @@ use ::shared::EntryKind;
 #[test]
 fn collect_included_files_counts_unnamed_entries() {
     let scope = PrunedScope::default();
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let config = ScanConfig { include: vec!["gen/".into()], ..Default::default() };
     for (suffix, kind, target, expected) in [
         ("x.rs", EntryKind::File, None, (1, 0, 0, 0, 0)),
@@ -44,7 +44,7 @@ fn zut_git_scope_shallow_include_leaves_unnamed_folder_ignored() {
     use crate::discover::{count_unheld_ignored, defaults_only_ignore, DefaultIgnore, ScopeIgnore};
     use ::shared::GitignoreRules;
 
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let files = unnamed_tree(root, &[b"gen/\xff"], EntryKind::Directory, vec![]);
     let config = ScanConfig { include: vec!["gen/*.rs".into()], ..Default::default() };
     let scope = ScopeIgnore {

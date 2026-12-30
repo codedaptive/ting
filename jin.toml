@@ -148,7 +148,7 @@ paths = ["crates/strip-comments"]
 
 [[zone]]
 name = "ccting"
-paths = ["crates/tessera"]
+paths = ["crates/ccting"]
 
 [[zone]]
 name = "tool-blast"

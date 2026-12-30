@@ -10,7 +10,7 @@ use ::shared::EntryKind;
 
 #[test]
 fn count_unheld_ignored_counts_unnamed_entries() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let pruned = PrunedScope { named: ["gen/".to_owned()].into(), ..Default::default() };
     let config = ScanConfig { include: vec!["gen/".into()], ..Default::default() };
     for (suffix, kind, target, expected) in [
@@ -40,7 +40,7 @@ fn count_unheld_ignored_counts_unnamed_entries() {
 
 #[test]
 fn included_and_pruned_folder_counts_unnamed_source_once() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let pruned = PrunedScope { named: ["gen/".to_owned()].into(), ..Default::default() };
     let config = ScanConfig { include: vec!["gen/".into()], ..Default::default() };
     let files = unnamed_fixture(root, "x.rs", EntryKind::File, None);
@@ -72,7 +72,7 @@ fn included_and_pruned_folder_counts_unnamed_source_once() {
 
 #[test]
 fn zut_unnamed_folder_in_ignored_parent_counts_by_include_reach() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     for (include, folder, expected) in [
         ("gen/**", b"gen/\xff".as_slice(), (1, 0, 0, 0, 0)),
         ("gen/*.rs", b"gen/\xff", (0, 0, 0, 1, 1)),
@@ -107,7 +107,7 @@ fn zut_unnamed_folder_in_ignored_parent_counts_by_include_reach() {
 
 #[test]
 fn zut_ignored_parent_counts_unnamed_source_beside_included_subfolder() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let pruned = PrunedScope { named: ["gen/".to_owned()].into(), ..Default::default() };
     let config = ScanConfig { include: vec!["gen/sub/**".into()], ..Default::default() };
     for (name, kind, expected) in [
@@ -152,7 +152,7 @@ fn zut_ignored_parent_counts_unnamed_source_beside_included_subfolder() {
 fn zut_unignored_unnamed_folder_counts_without_include_reach() {
     use crate::discover::build_scope_ignore_with;
 
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let files = unnamed_tree(root, &[b"gen/\xff"], EntryKind::Directory, vec![]);
     let config = ScanConfig { include: vec!["gen/*.rs".into()], ..Default::default() };
     let scope = build_scope_ignore_with(&NoRepository, &files, root, &config, Some(&[]));

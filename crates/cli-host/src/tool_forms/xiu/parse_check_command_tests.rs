@@ -1,7 +1,7 @@
 // codechi:test rit
 //! `parse-check`'s refusals and its help through its command function, answered before any server contact: a
 //! missing operand and the help before stdin is read, and a failed stdin read. Its answers through the server are the
-//! integration test `zit_xiu_parse_check_reports_stdin_content` in crates/tessera/tests/cli/xiu_commands.rs.
+//! integration test `zit_xiu_parse_check_reports_stdin_content` in crates/ccting/tests/cli/xiu_commands.rs.
 
 use super::parse_check_command::parse_check_command;
 use cli_support::ASCII_GLYPHS;

@@ -56,7 +56,7 @@ mod integration {
 
     #[test]
     fn applies_each_folders_gitignore_to_its_own_subtree() {
-        let root = std::env::temp_dir().join(format!("tessera-walk-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-walk-{}", std::process::id()));
         for rel in ["app/src/keep.ts", "app/src/skip.ts", "other/src/skip.ts", ".git/objects/pack.ts", "dist/x.ts", "README"] {
             fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
             fs::write(root.join(rel), "x").unwrap();
@@ -83,7 +83,7 @@ mod integration {
 
     #[test]
     fn scan_directory_walk_asks_the_vcs_it_is_given() {
-        let base = std::env::temp_dir().join(format!("tessera-walk-fake-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ting-walk-fake-{}", std::process::id()));
         for rel in ["tree/skip/a.ts", "tree/keep/a.ts"] {
             fs::create_dir_all(base.join(rel).parent().unwrap()).unwrap();
             fs::write(base.join(rel), "x").unwrap();

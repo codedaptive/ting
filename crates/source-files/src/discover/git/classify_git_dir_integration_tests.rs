@@ -9,7 +9,7 @@ mod integration {
 
     #[test]
     fn classify_git_dir_follows_the_vcs_answer_on_disk() {
-        let root = std::env::temp_dir().join(format!("tessera-classify-vcs-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-classify-vcs-{}", std::process::id()));
         for dir in ["clone/.git", "plain", "wt"] {
             fs::create_dir_all(root.join(dir)).unwrap();
         }

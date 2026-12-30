@@ -58,10 +58,10 @@ fn shielded_git(cwd: &Path) -> Command {
         .current_dir(cwd)
         .env(
             "GIT_CONFIG_GLOBAL",
-            "/nonexistent/tessera-test-repo-gitconfig",
+            "/nonexistent/ting-test-repo-gitconfig",
         )
         .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("XDG_CONFIG_HOME", "/nonexistent/tessera-test-repo-xdg")
+        .env("XDG_CONFIG_HOME", "/nonexistent/ting-test-repo-xdg")
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE")
         .env_remove("GIT_INDEX_FILE")

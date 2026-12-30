@@ -5,7 +5,7 @@ use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 
 #[test]
 fn theme_marker_decides_template_json() {
-    let root = Path::new("/nonexistent-tessera-fixture");
+    let root = Path::new("/nonexistent-ting-fixture");
     for (name, expected) in [("layout/theme.liquid", true), ("other", false)] {
         let fixture = FileSourceFixture {
             files: vec![(name.into(), vec![])],

@@ -10,7 +10,7 @@ use super::is_python_script_at::is_python_script_at;
 
 #[test]
 fn zut_is_python_script_at_reads_raw_unnamed_paths() {
-    let root = Path::new("/nonexistent-tessera-python-at");
+    let root = Path::new("/nonexistent-ting-python-at");
     let mut large = b"#!/usr/bin/env python3\n".to_vec();
     large.resize(1_048_577, b'x');
     let fixture = FileSourceFixture {

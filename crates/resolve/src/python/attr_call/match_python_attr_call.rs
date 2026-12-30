@@ -19,7 +19,7 @@ use crate::python::module_scope::{is_python_outside_module_receiver, python_impo
 /// class a capitalized head names (`python_class_named`); or for any other head the class its local type names, as
 /// the caller-supplied `head_type` reads it (where the fork calls `inferLocalReceiverType`, :28810-28815). No owner
 /// leaves the call open; else `python_attr_call_on` answers. An edge read from files other than `r`'s carries them,
-/// sorted, as `metadata.typeFrom` (a JSON array), so a sync that edits one of them can re-open it; nothing in Tessera
+/// sorted, as `metadata.typeFrom` (a JSON array), so a sync that edits one of them can re-open it; nothing in Ting
 /// reads `typeFrom` yet. `Some(None)` decides no edge; `None` leaves the call to the caller's name guess.
 pub(crate) fn match_python_attr_call(
     receiver: &str,

@@ -1,6 +1,6 @@
 //! `judge_root`: whether a registered root is gone, live or cannot be told (fork 4fdda779 teardown.ts
 //! `prepareJudgement`, `verdictFromListing` and `judgeNow`).
-//! Proved by the zit_ tests in crates/tessera/tests/sync/builder_teardown.rs.
+//! Proved by the zit_ tests in crates/ccting/tests/sync/builder_teardown.rs.
 
 use std::path::Path;
 

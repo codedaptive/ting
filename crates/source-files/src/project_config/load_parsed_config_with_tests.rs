@@ -13,7 +13,7 @@ use super::clear_project_config_cache;
 #[test]
 fn sources_with_matching_metadata_are_read_independently() {
     let _guard = cache_lock();
-    let root = Path::new("/nonexistent-tessera-config/timeless");
+    let root = Path::new("/nonexistent-ting-config/timeless");
     lock_config_cache().insert(root.to_path_buf(), CacheEntry {
         mtime: 42,
         size: 18,

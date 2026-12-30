@@ -14,7 +14,7 @@ mod integration {
     use super::*;
 
     fn fresh(name: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("tessera-scan-opts-{}-{name}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-scan-opts-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         strip_win32_namespace_prefix(&fs::canonicalize(&root).unwrap())
@@ -120,7 +120,7 @@ mod integration {
 
     #[test]
     fn a_missing_root_returns_nothing_and_leaves_the_caller_counts_alone() {
-        let root = std::env::temp_dir().join(format!("tessera-scan-opts-{}-missing", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-scan-opts-{}-missing", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let mut stats = ScanSkipStats::default();
         stats.unsupported_by_extension = tally(&[(".move", 3)]);

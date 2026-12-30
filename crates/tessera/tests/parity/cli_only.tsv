@@ -1,8 +1,0 @@
-# The CLI-only rows: tools with no MCP form, compared CLI to CLI. Tab-separated: <row tool> <Tessera CLI
-# command>. Read by tool/tessera_args.mjs (cliOnlyRoute, the Tessera CLI call) and cli_only_tools.rs (the
-# comparer fills these tools' missing fork MCP answers from the fork's CLI goldens).
-cli-explore	explore
-context	context
-affected	affected
-implementations	implementations
-cycles	cycles

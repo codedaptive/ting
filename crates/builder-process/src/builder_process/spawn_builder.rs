@@ -47,7 +47,7 @@ pub(super) fn spawn_builder(shared: &Arc<ClientShared>, state: &mut ClientState)
     let pid = child.id();
     let reader_shared = shared.clone();
     let reader = std::thread::Builder::new()
-        .name("tessera-builder-client".into())
+        .name("ting-builder-client".into())
         .spawn(move || read_builder(reader_shared, child, stdout, generation));
     if let Err(e) = reader {
         shared.log(&format!("could not read the index builder (pid {pid}): {e}"));

@@ -10,7 +10,7 @@ mod integration {
 
     #[test]
     fn lists_the_repos_ignored_folders_and_nothing_outside_git() {
-        let root = std::env::temp_dir().join(format!("tessera-list-ignored-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-list-ignored-{}", std::process::id()));
         fs::create_dir_all(root.join("repo/repos/a")).unwrap();
         fs::write(root.join("repo/repos/a/a.ts"), "x").unwrap();
         fs::write(root.join("repo/.gitignore"), "/repos/\n").unwrap();

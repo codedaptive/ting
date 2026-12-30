@@ -12,7 +12,7 @@ mod integration {
 
     #[test]
     fn open_source_sets_o_nonblock() {
-        let dir = std::env::temp_dir().join(format!("tessera-open-source-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ting-open-source-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
         let path = dir.join("source.ts");
         fs::write(&path, b"source").unwrap();

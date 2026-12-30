@@ -9,7 +9,7 @@ use ::shared::EntryKind::{Directory, File, Symlink};
 
 #[test]
 fn zut_walk_matches_lossy_names_without_listing_them() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     for (name, kind, ignore, expected) in [
         (b"cmake-build-\xff".as_slice(), Directory, "", (0, 0, 0, 1, 1)),
         (b"bazel-\xff", Directory, "", (0, 0, 0, 1, 1)),
@@ -28,7 +28,7 @@ fn zut_walk_matches_lossy_names_without_listing_them() {
 
 #[test]
 fn zut_pruned_lossy_twins_keep_separate_claims() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let files = unnamed_tree(root, &[b"\xff.rs", b"\xfe.rs"], File, vec![(".gitignore".into(), b"*.rs".to_vec())]);
     for (include, expected) in [(vec![], (0, 0, 0, 2, 2)), (vec!["\u{FFFD}.rs".into()], (2, 0, 0, 0, 0))] {
         let config = ScanConfig { include, ..Default::default() };
@@ -41,7 +41,7 @@ fn zut_pruned_lossy_twins_keep_separate_claims() {
 
 #[test]
 fn zut_named_and_unnamed_claims_do_not_hide_each_other() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let name = "gen/\u{FFFD}.rs".to_owned();
     let files = unnamed_tree(root, &[b"gen/\xff.rs"], File, vec![(name.clone(), vec![])]);
     for (held, mut unnamed) in [
@@ -56,7 +56,7 @@ fn zut_named_and_unnamed_claims_do_not_hide_each_other() {
 
 #[test]
 fn zut_link_matches_own_name_but_classifies_target_extension() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let files = unnamed_fixture(root, "datalink.bin", Symlink, Some("main.rs"));
     for (exclude, expected) in [("*datalink.bin", (0, 0, 0, 1, 1)), ("*datalink.rs", (1, 0, 0, 0, 0))] {
         let config = ScanConfig { exclude: vec![exclude.into()], include: vec!["gen/*.bin".into()], ..Default::default() };
@@ -72,7 +72,7 @@ fn zut_include_matches_link_name_and_reaches_below_lossy_folder() {
     use super::pruned_scope::PrunedScope;
     use crate::discover::collect_included_files_with;
 
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let scope = PrunedScope { named: ["gen/".into()].into(), ..Default::default() };
     for (suffix, kind, target, include, expected) in [
         ("datalink.bin", Symlink, Some("main.rs"), "gen/*datalink.bin", (1, 0, 0, 0, 0)),

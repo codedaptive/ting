@@ -1,6 +1,6 @@
 //! `used_records`: the index records of the files an answer used.
 //! No sibling test: it reads a real store. `zit_index_state_stale_callers` and `zit_index_state_stale_impact`
-//! (crates/tessera/tests/tools/tool_index_state.rs) prove it.
+//! (crates/ccting/tests/tools/tool_index_state.rs) prove it.
 
 use ::shared::FileRecord;
 

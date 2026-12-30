@@ -10,7 +10,7 @@ mod integration {
     use super::super::MAX_SOURCE_FILE_SIZE_BYTES;
 
     fn source_file(name: &str, bytes: &[u8]) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("tessera-bounded-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ting-bounded-{}-{name}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let file = dir.join("source.ts");
         fs::write(&file, bytes).unwrap();
@@ -74,7 +74,7 @@ mod integration {
         type Outcome = Result<Option<Vec<u8>>, String>;
 
         fn fresh_dir(name: &str) -> PathBuf {
-            let dir = std::env::temp_dir().join(format!("tessera-bounded-fifo-{}-{name}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("ting-bounded-fifo-{}-{name}", std::process::id()));
             fs::create_dir(&dir).unwrap();
             dir
         }

@@ -14,7 +14,7 @@ use super::fts5_phrase_in_row::Fts5PhraseInRow;
 ///
 /// The arithmetic runs in SQLite's order (weights added one instance at a time, column by column, phrases summed
 /// in order) and fuses the two multiply-adds the C compiler fuses on arm64 (`c_mul_add`), so on arm64 the result
-/// is the double SQLite computes: crates/tessera/tests/validation/tools/search_fts5_oracle.rs compares the bits there, and to 1e-9 elsewhere.
+/// is the double SQLite computes: crates/ccting/tests/validation/tools/search_fts5_oracle.rs compares the bits there, and to 1e-9 elsewhere.
 pub fn fts5_bm25(
     corpus: &Fts5CorpusStats,
     phrases: &[Fts5PhraseInRow],

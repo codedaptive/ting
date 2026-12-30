@@ -44,7 +44,7 @@ fn extraction_matches_between_memory_and_disk_file_sources() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, bytes).unwrap();
     }
-    let memory_root = Path::new("/nonexistent-tessera-parity/root");
+    let memory_root = Path::new("/nonexistent-ting-parity/root");
     let memory = MemoryFileSource::from_fixture(memory_root, &fixture, None, true);
     let disk = DiskFileSource;
     let scan = |vcs: &dyn shared::git::Vcs, files: &dyn FileSource, root: &Path| {

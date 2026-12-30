@@ -1,5 +1,5 @@
 //! `look_up_impact`: the definitions of a `impact` symbol and their impact radii, for either answer form.
-//! No sibling test: it reads a real store. `crates/tessera/tests/tools/tool_nav_handle_impact.rs` and
+//! No sibling test: it reads a real store. `crates/ccting/tests/tools/tool_nav_handle_impact.rs` and
 //! `tool_nav_impact_focus.rs` prove it through the text answer, `tool_impact_json.rs` through the JSON answer.
 
 use serde_json::{Map, Value};

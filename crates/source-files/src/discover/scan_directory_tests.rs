@@ -12,7 +12,7 @@ mod integration {
 
     #[test]
     fn keeps_source_files_and_counts_override_extensions() {
-        let root = std::env::temp_dir().join(format!("tessera-scan-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-scan-{}", std::process::id()));
         for rel in ["src/a.ts", "notes.txt", "lib/x.jsm"] {
             fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
             fs::write(root.join(rel), "x").unwrap();

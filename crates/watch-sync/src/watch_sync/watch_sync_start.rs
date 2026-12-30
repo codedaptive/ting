@@ -21,7 +21,7 @@ impl WatchSync {
         *shared.watcher.lock().unwrap_or_else(|e| e.into_inner()) = Some(watcher);
         let for_driver = shared.clone();
         let driver = std::thread::Builder::new()
-            .name("tessera-watch-sync".into())
+            .name("ting-watch-sync".into())
             .spawn(move || run_driver(for_driver, inbox, runner))
             .map_err(|e| WatchStartError::Failed(e.to_string()))?;
         Ok(WatchSync { shared, driver: Some(driver) })

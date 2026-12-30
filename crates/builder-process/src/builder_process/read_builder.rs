@@ -27,7 +27,7 @@ pub(super) fn read_builder(shared: Arc<ClientShared>, mut child: Child, stdout: 
             let resend = move || {
                 ensure_with(&resending, ask);
             };
-            if let Err(e) = std::thread::Builder::new().name("tessera-builder-resend".into()).spawn(resend) {
+            if let Err(e) = std::thread::Builder::new().name("ting-builder-resend".into()).spawn(resend) {
                 shared.log(&format!("could not send a root to the new index builder: {e}"));
             }
         }

@@ -1,5 +1,5 @@
 //! Writing or removing one root's layer record.
-//! Proved by zit_base_and_kind_round_trip in crates/tessera/tests/sync/builder_register_project.rs.
+//! Proved by zit_base_and_kind_round_trip in crates/ccting/tests/sync/builder_register_project.rs.
 
 use super::{create_private_dir::create_private_dir, layer_path, write_record::write_record, ProjectLayer};
 use std::io;

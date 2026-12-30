@@ -1,6 +1,6 @@
 // codechi:test rit
 //! The read-error write gate of store synthesis (fork 4fdda779:5471-5719). Synthesis and duplicate counts over a
-//! real store are repo integration tests in crates/tessera/tests/resolve/synthesize_store.rs.
+//! real store are repo integration tests in crates/ccting/tests/resolve/synthesize_store.rs.
 
 use super::synthesize_store::synthesize_with;
 use super::{synth_passes, synthesize_callback_edges, StoreSynthesisGraph};

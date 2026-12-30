@@ -15,7 +15,7 @@ impl BuilderClient {
         spawn_builder(&shared, &mut shared.lock());
         let supervising = shared.clone();
         let supervisor = std::thread::Builder::new()
-            .name("tessera-builder-supervisor".into())
+            .name("ting-builder-supervisor".into())
             .spawn(move || supervise(supervising));
         let supervisor = match supervisor {
             Ok(handle) => Some(handle),

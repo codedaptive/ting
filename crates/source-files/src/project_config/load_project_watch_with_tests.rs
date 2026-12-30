@@ -9,7 +9,7 @@ use crate::{load_project_watch_with, ProjectWatch};
 #[test]
 fn watch_setting_comes_from_the_supplied_source() {
     let _guard = cache_lock();
-    let root = Path::new("/nonexistent-tessera-watch/root");
+    let root = Path::new("/nonexistent-ting-watch/root");
     for (text, expected) in [
         (None, ProjectWatch::Absent),
         (Some(r#"{"watch":"auto"}"#), ProjectWatch::Auto),

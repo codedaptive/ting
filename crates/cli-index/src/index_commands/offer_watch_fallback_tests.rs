@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 
 /// Answers the working-copy question from the repository on disk, so these tests run no real git for it: a
 /// folder holding `.git` is its own working-copy root, any other is not a working copy.
-/// The real-git path is proved by crates/tessera/tests/sync/git_hooks_real.rs.
+/// The real-git path is proved by crates/ccting/tests/sync/git_hooks_real.rs.
 fn disk_vcs() -> FakeVcs {
     FakeVcs {
         working_copy_root: Box::new(|cwd| {

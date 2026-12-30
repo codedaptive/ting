@@ -5,7 +5,7 @@ use super::is_python_script_with;
 
 #[test]
 fn reads_only_the_first_line_of_extensionless_files() {
-    let root = Path::new("/nonexistent-tessera-fixture");
+    let root = Path::new("/nonexistent-ting-fixture");
     let fixture = FileSourceFixture {
         files: vec![
             ("run".into(), b"#!/usr/bin/env python3\n\xff".to_vec()),

@@ -2,7 +2,7 @@
 //! `test-name`).
 //!
 //! It reads the run's index and files, so it has no unit test: `zit_xiu_references_rust` and
-//! `zit_xiu_references_python` (crates/tessera/tests/tools/xiu_references.rs) prove it.
+//! `zit_xiu_references_python` (crates/ccting/tests/tools/xiu_references.rs) prove it.
 
 use super::super::is_test::is_test;
 use super::super::member_kinds::MEMBER_KINDS;

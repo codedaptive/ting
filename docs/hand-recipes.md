@@ -44,7 +44,7 @@ Only when Jin is the blocked tool. Run in an orc folder; the output is the hand 
 
 1. `export CCTING_STATE_DIR=<scratch folder>` so no test touches the machine's server.
 2. `make check`
-3. For each target: `make test-one DIR=crates/tessera/tests/<lane> GROUP=integration`, for sync, server, cli and
+3. For each target: `make test-one DIR=crates/ccting/tests/<lane> GROUP=integration`, for sync, server, cli and
    tools, and `make test-one DIR=crates/store/tests GROUP=integration`.
 4. `ccting daemon --stop` with the same `CCTING_STATE_DIR`.
 5. Keep the full logs; quote the `test result:` line of each target.

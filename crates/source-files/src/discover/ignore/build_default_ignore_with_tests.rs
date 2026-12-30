@@ -19,7 +19,7 @@ fn tree(root: &Path, files: &[(&str, &[u8])]) -> MemoryFileSource {
 
 #[test]
 fn build_default_ignore_with_reads_the_root_cctingignore() {
-    let root = Path::new("/nonexistent-tessera-cctingignore/root");
+    let root = Path::new("/nonexistent-ting-cctingignore/root");
     let rows = [
         (
             "a .cctingignore file",

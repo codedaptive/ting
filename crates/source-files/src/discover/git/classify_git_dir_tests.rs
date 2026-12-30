@@ -55,7 +55,7 @@ impl Vcs for EmbeddedEverywhere {
 
 #[test]
 fn classify_git_dir_asks_the_vcs_it_is_given() {
-    let absent = std::env::temp_dir().join(format!("tessera-classify-absent-{}", std::process::id()));
+    let absent = std::env::temp_dir().join(format!("ting-classify-absent-{}", std::process::id()));
     assert_eq!(classify_git_dir(&EmbeddedEverywhere, &absent), GitDirKind::Embedded);
 }
 

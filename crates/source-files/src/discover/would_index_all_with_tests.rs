@@ -11,7 +11,7 @@ mod integration {
 
     #[test]
     fn would_index_all_with_classifies_paths_in_the_supplied_tree() {
-        let root = Path::new("/nonexistent-tessera-discover/root");
+        let root = Path::new("/nonexistent-ting-discover/root");
         let fixture = FileSourceFixture {
             files: vec![
                 (".gitignore".into(), b"ignored.rs\n".to_vec()),

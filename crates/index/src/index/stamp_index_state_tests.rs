@@ -27,7 +27,7 @@ fn zut_success_with_unaccounted_files_is_partial() {
 
 #[test]
 fn zut_success_accounts_for_all_four_file_outcomes() {
-    // 4fdda779 src/index.ts:924-937 (Tessera counts unsupported separately).
+    // 4fdda779 src/index.ts:924-937 (Ting counts unsupported separately).
     let result = IndexResult {
         success: true, files_indexed: 1, files_unsupported: 1, files_skipped: 1, files_errored: 1,
         ..new_index_result(4, 0.0)

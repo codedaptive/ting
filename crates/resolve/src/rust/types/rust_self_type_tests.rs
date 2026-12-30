@@ -66,7 +66,7 @@ fn a_trait_body_names_the_trait_itself() {
 
 /// Enhanced control (no impl or trait above the site): the fork's `rustImplLineAt` looks back for the nearest `impl` or
 /// `trait` header, so a site with none above it names nothing. A function after an impl block still looks back to that
-/// block's header (fork and tessera alike), so this fixture puts the free function first.
+/// block's header (fork and ting alike), so this fixture puts the free function first.
 #[test]
 #[ignore = "wider than a unit test: runs the extract crate"]
 fn a_site_with_no_impl_or_trait_above_it_names_nothing() {

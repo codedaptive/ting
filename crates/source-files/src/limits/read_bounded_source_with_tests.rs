@@ -6,7 +6,7 @@ use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 
 #[test]
 fn maps_source_times_and_bounds_bytes() {
-    let root = Path::new("/nonexistent-tessera-fixture");
+    let root = Path::new("/nonexistent-ting-fixture");
     let mut fixture = FileSourceFixture::contract();
     fixture.files.push(("large".into(), vec![0; 1_048_577]));
     for (name, time, size, modified_at, bytes) in [

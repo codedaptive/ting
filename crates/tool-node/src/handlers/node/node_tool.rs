@@ -1,6 +1,6 @@
 //! `NodeTool`: the server's `node` tool.
 //! No sibling test: it is a data holder whose `Tool` methods need a real indexed project. The node rows of
-//! crates/tessera/tests/tools/tool_stale_catch_up.rs prove it.
+//! crates/ccting/tests/tools/tool_stale_catch_up.rs prove it.
 
 use ::tool_support::registry::ProjectTool;
 

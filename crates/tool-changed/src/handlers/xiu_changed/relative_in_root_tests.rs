@@ -3,14 +3,14 @@ use super::relative_in_root;
 
 #[test]
 fn zut_relative_in_root() {
-    let root = std::env::temp_dir().join("tessera-changed-no-such-root");
+    let root = std::env::temp_dir().join("ting-changed-no-such-root");
     let inside = root.join("src").join("a.rs");
     let at_root = root.join("a.rs");
     let outside = std::env::temp_dir()
-        .join("tessera-changed-elsewhere")
+        .join("ting-changed-elsewhere")
         .join("a.rs");
     let sibling = std::env::temp_dir()
-        .join("tessera-changed-no-such-root2")
+        .join("ting-changed-no-such-root2")
         .join("a.rs");
     let cases: &[(&str, String, &str)] = &[
         (

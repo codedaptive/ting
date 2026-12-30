@@ -14,7 +14,7 @@ use crate::scan_stats_support::{git_init, git_tree, plain_tree, scan, sorted, tr
 
 /// The config file named for this process: it must not exist once the fixtures have dropped.
 fn gitconfig_file() -> PathBuf {
-    std::env::temp_dir().join(format!("tessera-scan-stats-gitconfig-{}", std::process::id()))
+    std::env::temp_dir().join(format!("ting-scan-stats-gitconfig-{}", std::process::id()))
 }
 
 #[test]

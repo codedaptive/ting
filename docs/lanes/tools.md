@@ -1,4 +1,4 @@
-# Tools lane (`crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, `crates/tessera/tests/tools`)
+# Tools lane (`crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, `crates/ccting/tests/tools`)
 
 ## Purpose
 
@@ -16,11 +16,11 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 
 Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `symbol`, `symbols_in` (crate `tool-symbol`), `changed` (crate `tool-changed`) and `parse_check` (crate `tool-parse-check`) are registered by `tool_registry()` (`crates/cli/src/registry/tool_registry.rs`). "Tools served" has the table.
 
-`references`, `reachable`, `orphaned_by` and `inline_check` (tool-orphans; the first three are proven by the `xiu_*` tests in `crates/tessera/tests/tools`, at the level each file declares) and `module_path` and `imports` (tool-parse-check) are registered by `tool_registry()` after `parse_check`, in the order `references`, `reachable`, `orphaned_by`, `module_path`, `imports`, `inline_check`.
+`references`, `reachable`, `orphaned_by` and `inline_check` (tool-orphans; the first three are proven by the `xiu_*` tests in `crates/ccting/tests/tools`, at the level each file declares) and `module_path` and `imports` (tool-parse-check) are registered by `tool_registry()` after `parse_check`, in the order `references`, `reachable`, `orphaned_by`, `module_path`, `imports`, `inline_check`.
 
 ## Boundary
 
-**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-parse-check` (also `handlers/{xiu_parse_check,xiu_module_path,xiu_imports}`), `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans` (also `orphans/{references,reach,orphaned_by}` and `handlers/{references,reachable,orphaned_by,inline_check}`), `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
+**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-parse-check` (also `handlers/{xiu_parse_check,xiu_module_path,xiu_imports}`), `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans` (also `orphans/{references,reach,orphaned_by}` and `handlers/{references,reachable,orphaned_by,inline_check}`), `tool-suspects`, and `crates/ccting/tests/tools/` (`rules/product.md`, R-22).
 
 **Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, not every use reviewed):**
 
@@ -46,7 +46,7 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 - Own transport, daemon, proxy or session code. Those are the server lane's (`docs/lanes/server.md`).
 - Open a writer store or write index data. The server's project handles are read-side only (`docs/lanes/server.md`,
   "Storage seam").
-- Change the `Tool` trait or `ToolCall` without asking the orchestrator (`design/Orc-Tessera/ledger/reports/requests/tools-handlers.md`).
+- Change the `Tool` trait or `ToolCall` without asking the orchestrator (`design/Orc-Ting/ledger/reports/requests/tools-handlers.md`).
 - Copy a helper a second lane needs. The helper moves to the lowest shared level (`docs/CHARTER-small-code-files-2026-10-30.md`,
   "Where a function lives").
 - Read `_cgExploreSession`, `__cgSessionFocus`, `__cgSessionTools` or `has_builder` from wire arguments. Trusted
@@ -594,7 +594,7 @@ Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/z
 
 ```sh
 make zone-test-one DIR=crates/<crate>        # each crate the lane owns: lib and integration tests
-make zone-test-one DIR=crates/tessera/tests/tools
+make zone-test-one DIR=crates/ccting/tests/tools
 make check
 make lines DIR=crates/<crate>
 make fmt-one DIR=crates/<crate>/src/<folder>
@@ -610,7 +610,7 @@ grew past the ceiling, and still counts as a test file. `make fmt-one` formats o
 `src/` or `tests/`. Lanes never run `make fmt`: it also rewrites `kernel/` through `src/lib.rs`'s `#[path]` lines. `zone-test-one` comes from codeteam's
 `zone.mk`, not from this repo's Makefile.
 
-Status tests (tools-status-tests-parallel, K-16): a `crates/tessera/tests/tools` test that calls `status` through the registry (`tool_registry()`) first binds
+Status tests (tools-status-tests-parallel, K-16): a `crates/ccting/tests/tools` test that calls `status` through the registry (`tool_registry()`) first binds
 `let _status = status_calls();` (one process-wide lock; dropping the guard runs
 `crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`). That binding is a
 code convention, not a test, and no test reads source to audit it (Bob's ruling, Designer-Model #6617). It has no

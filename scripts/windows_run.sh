@@ -1,26 +1,8 @@
 #!/bin/sh
-# windows_run.sh: Tessera built and its unit and integration tests run for real on the Windows machine, from this Mac
-# (MISSION "Done" item 10). Copied from Jin's scripts/windows_run.sh, without its ccjin step. Usage:
-# sh scripts/windows_run.sh [<commit>] (default develop), or make windows-run [COMMIT=<commit>]. Below, <short> is the
-# commit's first 12 hex digits. A convenience run when the machine is free: never a gate, not in the build queue.
-#
-# The machine clones from GitHub: the commit is pushed to origin as a throwaway branch, ci/<short>, so a commit on no
-# branch (a request's) can be tested too; the branch is deleted after the run. The machine clones tessera at the
-# commit into <home>\tessera-ci\<short>\, under the home of the user ssh logs in as, and cargo fetches the git
-# dependencies Cargo.lock pins through the git CLI. There it runs
-#   1. cargo check --workspace --all-targets --locked (that Tessera builds on Windows);
-#   2. cargo test --workspace --locked over the unit and integration groups: every crate's library and binaries, and
-#      each test target in a crate's tests/ except `validation`, which measures and runs on the quiet machine.
-# It brings back both outputs and both exit codes into target/windows-run/<short>/out/, prints the failing test names
-# and the first build errors, and deletes the folder on the machine. Nothing else there is touched: cargo's home is
-# inside the folder.
-#
-# Exit 0 when both steps exit 0; 1 when either does not; 2 when the run could not be made (no machine, no push).
-# Settings: WINDOWS_HOST (default gammaAI), TESSERA_REPO (default this checkout).
 set -eu
 
 host=${WINDOWS_HOST:-gammaAI}
-repo=${TESSERA_REPO:-$(git rev-parse --show-toplevel)}
+repo=${CCTING_CHECKOUT:-$(git rev-parse --show-toplevel)}
 sha=$(git -C "$repo" rev-parse --verify "${1:-develop}^{commit}") || exit 2
 short=$(printf '%s' "$sha" | cut -c1-12)
 url=$(git -C "$repo" remote get-url origin) || exit 2
@@ -31,7 +13,7 @@ ssh_opts="-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 -o Ser
 # The folder goes under the home of the user ssh logs in as, which the machine names, so no user name is written here.
 home=$(ssh $ssh_opts "$host" 'Write-Output $env:USERPROFILE' | tr -d '\r') || exit 2
 [ -n "$home" ] || exit 2
-remote="$home\\tessera-ci\\$short"
+remote="$home\\ting-ci\\$short"
 out="$repo/target/windows-run/$short"
 
 # The unit and integration groups: every crate's library and binaries, and each test target in a crate's tests/

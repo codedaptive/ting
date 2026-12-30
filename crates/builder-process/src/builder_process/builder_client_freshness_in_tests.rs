@@ -15,7 +15,7 @@ mod integration {
     #[test]
     fn freshness_in_answers_the_last_push_for_that_folder() {
         let (mut options, _) = script("");
-        options.program = "/nonexistent/tessera".into();
+        options.program = "/nonexistent/ting".into();
         let client = BuilderClient::start(options);
         assert_eq!(client.freshness_in("/x/r", Some("cg-alt")), None);
         for (folder, watching) in [(None, true), (Some("cg-alt"), false)] {

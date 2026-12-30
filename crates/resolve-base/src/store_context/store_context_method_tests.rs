@@ -2,7 +2,7 @@
 //! `StoreContext::method`'s mark (`Outermost`): which calls are outermost and count their time. A mark is `Some`
 //! for an outermost call (it counts its call and its time) and `None` for a nested one (its call and no time). The
 //! keys stand for two contexts' addresses. The profile's counts behind the mark need a real store: they are
-//! crates/tessera/tests/resolve/store_context_profile.rs `zit_a_nested_method_call_adds_no_time`.
+//! crates/ccting/tests/resolve/store_context_profile.rs `zit_a_nested_method_call_adds_no_time`.
 
 use std::panic::catch_unwind;
 use std::thread;

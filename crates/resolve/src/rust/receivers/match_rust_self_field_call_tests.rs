@@ -119,7 +119,7 @@ fn a_generic_self_field_under_trailing_whitespace_in_the_self_type_reaches_the_b
 /// `rustSelfParamBounds` (name-matcher.ts 11120–11154) maps a bound only for an impl argument that is one of the impl's own
 /// parameters (`own.has(arg)`, 11140-11146); `Box<U>` is not, so no bound is mapped. The field then falls back to
 /// `rustFieldTypeName` (26429–26445), which rejects a bare single-letter parameter (26444 `/^[A-Z]$/`): the field `T` is
-/// unread, so `self.inner.get()` gets no answer. Tessera's `rust_field_value` delegates to `rust_self_param_bounds`,
+/// unread, so `self.inner.get()` gets no answer. Ting's `rust_field_value` delegates to `rust_self_param_bounds`,
 /// which reads only an impl parameter's own bounds, so `T` stays unread. No nested substitution is performed.
 #[test]
 #[ignore = "wider than a unit test: runs the extract crate"]

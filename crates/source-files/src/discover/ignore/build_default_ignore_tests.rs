@@ -9,7 +9,7 @@ mod integration {
 
     #[test]
     fn survives_a_bad_gitignore_and_applies_its_valid_rules() {
-        let root = std::env::temp_dir().join(format!("tessera-default-ignore-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-default-ignore-{}", std::process::id()));
         fs::create_dir_all(&root).unwrap();
         fs::write(root.join(".gitignore"), "dist/\n\\\\[\n!vendor/\n").unwrap();
         let ig = build_default_ignore(&root);

@@ -80,7 +80,7 @@ where
         }
     };
     send(&BuilderToServer::Push(BuilderPush::Ready { pid: std::process::id() }));
-    let reader = std::thread::Builder::new().name("tessera-builder-stdin".into()).spawn(move || read_lines(stdin, &events));
+    let reader = std::thread::Builder::new().name("ting-builder-stdin".into()).spawn(move || read_lines(stdin, &events));
     if let Err(e) = reader {
         log(&format!("cannot read the server's requests: {e}"));
         return EXIT_NO_START;

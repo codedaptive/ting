@@ -1,4 +1,4 @@
-# Sync lane (`crates/{builder,builder-process,index,repo-state,vcs,watch-sync,watcher}/src`, `crates/tessera/tests/sync`, `crates/tessera/tests/validation/sync`)
+# Sync lane (`crates/{builder,builder-process,index,repo-state,vcs,watch-sync,watcher}/src`, `crates/ccting/tests/sync`, `crates/ccting/tests/validation/sync`)
 
 ## Purpose
 
@@ -36,7 +36,7 @@ what is not ported against develop 5979393bd, 2026-11-27.
 
 ## Boundary
 
-**Owns:** the crates `repo-state`, `watcher`, `index`, `watch-sync`, `builder`, `builder-process` and `vcs`, `crates/tessera/tests/sync/` and `crates/tessera/tests/validation/sync/` (the team manifest's sync lane; `rules/product.md`, R-22).
+**Owns:** the crates `repo-state`, `watcher`, `index`, `watch-sync`, `builder`, `builder-process` and `vcs`, `crates/ccting/tests/sync/` and `crates/ccting/tests/validation/sync/` (the team manifest's sync lane; `rules/product.md`, R-22).
 
 **Consumes, by import.** Counted with `rg -n "crate::<module>\b" crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src`. The first number counts lines, test files
 included; the bracketed number leaves test files out. These are line counts, not distinct uses.
@@ -125,7 +125,7 @@ Test-only items are not listed.
   (`overlay_build_key.rs`): the overlay's mark of a build under way. A sync of an overlay layer that is cancelled
   partway leaves its marks. A catch-up leaves both the layer's incomplete mark and `OVERLAY_BUILD_KEY`; a direct
   `sync_paths` leaves the incomplete mark only. The next catch-up or sync finishes the work and clears them
-  (`crates/tessera/tests/sync/overlay_wire.rs` cancel rows). A sync stopped during resolution keeps the batches it
+  (`crates/ccting/tests/sync/overlay_wire.rs` cancel rows). A sync stopped during resolution keeps the batches it
   committed and leaves the rest pending, with the incomplete mark set; the next sync resolves them and finishes
   (SPEC rule 56).
   `fold_in` (`fold_in.rs`): folds the paths changed
@@ -587,7 +587,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 2. **`crates/builder/src/builder/builder_test_support.rs` is test support.** CHARTER rule 3 counts it as a test file. At 137
    lines of code by R-10's count it is under the ceiling. The Makefile filter leaves out only `*_tests.rs`, so it
    would be listed if it grew past 150.
-3. **Open worktree_real failure.** `crates/tessera/tests/sync/worktree_real.rs:71` expected a borrowed index and got `None` once, at
+3. **Open worktree_real failure.** `crates/ccting/tests/sync/worktree_real.rs:71` expected a borrowed index and got `None` once, at
    baseline a3421676. Cause unknown. One diagnostic run passed (56 passed, 0 failed, 5 ignored, 17.46 s). The
    investigator recorded no reproduction. `workcrews/sync/ledger/issues.md` keeps it open. Four
    `[worktree_real trace]` lines are in HEAD and stay until final review. Do not fix by retry, timeout raise, ignore
@@ -686,7 +686,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
     `resolve_store_references_in_files_with_progress`, as the fork's `maybeYield`, `index.ts:2561-2564`), not
     through batch size; a 5,000-reference batch with only per-batch reports is what killed init in K-28. The graph
     is the same whatever the batch size (`rit_a_cold_build_of_swift_in_batches_of_100_resolves_the_same_graph_as_one_batch`
-    in `crates/tessera/tests/sync/index_resolution.rs`).
+    in `crates/ccting/tests/sync/index_resolution.rs`).
     Cold-build extraction runs on `run_watched_pool` (`crates/index/src/index/watched/`, crate-internal). It reports
     progress for each file that finishes out of order and once when the file it waits on passes the fork's parse budget
     (10 s + 10 s per 100 KB, cap 20 s; fork parse-pool.ts:73-75, 140-143). It drops that file at 3x the budget and
@@ -713,7 +713,7 @@ Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/z
 
 ```sh
 make zone-test-one DIR=crates/<crate>        # each of the six crates: lib and integration tests
-make zone-test-one DIR=crates/tessera/tests/sync            # not the measurements nor the p3 progress test (crates/tessera/tests/validation/sync)
+make zone-test-one DIR=crates/ccting/tests/sync            # not the measurements nor the p3 progress test (crates/ccting/tests/validation/sync)
 make zone-test-one DIR=crates/watcher GROUP=validation      # live file-event tests (tests/validation)
 make zone-test-one DIR=crates/watch-sync GROUP=validation   # live watcher-to-store tests (tests/validation)
 make zone-test-one DIR=crates/builder GROUP=validation      # builder service tests on real file events (tests/validation)
@@ -728,7 +728,7 @@ make zone-test-status
   counts them (item 2 covers the test-support file).
 - `make fmt-one DIR=crates/<crate>/src/<folder>` formats one folder. Never `make fmt`: it formats the whole workspace
   (`docs/lanes/tools.md`, "Validation commands").
-- The ignored measurement in `crates/tessera/tests/validation/sync/sync_measurement.rs` runs only when briefed, with `--release`. The heal brief
+- The ignored measurement in `crates/ccting/tests/validation/sync/sync_measurement.rs` runs only when briefed, with `--release`. The heal brief
   names the exact command (`handoff.md`).
 
 ## Queue as of 2026-11-03

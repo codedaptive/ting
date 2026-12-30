@@ -1,6 +1,6 @@
 //! `discard_replaced_index`: drop the index a registration over a base replaces.
 //! Proved by zit_seed_then_register_over_base and zit_pin_then_register_over_base in
-//! crates/tessera/tests/sync/builder_register_project.rs, and by discard_replaced_index_refuses_this_process_own_locks
+//! crates/ccting/tests/sync/builder_register_project.rs, and by discard_replaced_index_refuses_this_process_own_locks
 //! in the integration group of discard_replaced_index_tests.rs.
 
 use std::io::{Error, ErrorKind};

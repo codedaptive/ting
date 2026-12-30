@@ -11,7 +11,7 @@ use super::writer_handles::WriterHandles;
 use crate::search::corpus::search_schema::search_schema;
 use crate::search::corpus::sidecar_storage::sidecar_storage;
 
-/// Open the sidecar at `sidecar` for writing, creating it when missing. A sidecar a newer Tessera wrote is refused
+/// Open the sidecar at `sidecar` for writing, creating it when missing. A sidecar a newer Ting wrote is refused
 /// (`check_sidecar_version`) before the Kit's `open` writes this version's tables into it, migrating an older one. The delta tier is not opened here:
 /// the handles start with no delta, and the first `commit` opens (and so creates) it (`WriterHandles::open_delta`),
 /// or a rebuild that finds one opens it to empty.

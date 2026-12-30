@@ -43,7 +43,7 @@ impl FileWatcher {
         state.install()?;
         shared.running.store(true, Ordering::SeqCst);
         let worker = std::thread::Builder::new()
-            .name("tessera-watcher".into())
+            .name("ting-watcher".into())
             .spawn(move || run_worker(state, inbox))
             .map_err(|e| WatchStartError::Failed(e.to_string()))?;
         Ok(FileWatcher { messages, worker: Some(worker), shared })

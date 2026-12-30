@@ -1,0 +1,17 @@
+# The server test target of the ccting package (folder crates/ccting).
+# covers = "package": the ccting package and every crate it reaches by path. Every lane reaches all of
+# them (through cli and resolve) and compiles files of other lanes by #[path], so a narrower cover would
+# let a receipt stand after a change that can break it.
+
+[[check]]
+id     = "ting-server"
+run    = "cargo test --manifest-path ../../Cargo.toml --test server -- --skip unit::"
+covers = "package"
+level  = "integration"
+
+# Its own binary: no other test touches the process-wide partial-index cache.
+[[check]]
+id     = "ting-server-partial-index-listing"
+run    = "cargo test --manifest-path ../../Cargo.toml --test server_partial_index_listing"
+covers = "package"
+level  = "integration"

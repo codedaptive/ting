@@ -20,7 +20,7 @@ use crate::folder::{index_folder, lock_path_in, read_writer_lock_in};
 /// `root` must be a checkout root (a repository entry ccvcslib's `own_repository` sees at the root; a dangling `.git`
 /// link is none): a plain directory's index is never replaced. The fork's `isAbandonedIndex`
 /// (`4fdda779 seed.ts:280-303`) also judges an index with a schema whose `index_state` is not "complete" abandoned;
-/// Tessera holds that one and its catch-up finishes it (SPEC rule 56).
+/// Ting holds that one and its catch-up finishes it (SPEC rule 56).
 pub fn is_abandoned_index(root: &Path, rebuild_held: &dyn Fn(&Path) -> bool, folder: Option<&str>) -> bool {
     if !lock_path_in(root, folder, REBUILD_LOCK_FILE).exists() {
         return false;

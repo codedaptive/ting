@@ -52,7 +52,7 @@ impl Vcs for IgnoresGen {
 
 #[test]
 fn build_scope_ignore_with_asks_the_vcs_it_is_given() {
-    let absent = std::env::temp_dir().join(format!("tessera-scope-with-absent-{}", std::process::id()));
+    let absent = std::env::temp_dir().join(format!("ting-scope-with-absent-{}", std::process::id()));
     let scope = build_scope_ignore_with(&IgnoresGen, &crate::DiskFileSource, &absent, &ScanConfig::default(), None);
     assert!(scope.git_ignored_dirs.contains("gen/"));
     for (path, ignored) in [("gen/x.ts", true), ("src/a.ts", false)] {

@@ -9,7 +9,7 @@ use crate::is_source_file_with;
 
 #[test]
 fn zut_is_unnamed_source_with_uses_the_raw_path_for_extensionless_names() {
-    let root = Path::new("/nonexistent-tessera-fixture");
+    let root = Path::new("/nonexistent-ting-fixture");
     let fixture = FileSourceFixture {
         files: vec![
             ("tool".into(), b"#!/usr/bin/python3\n".to_vec()),

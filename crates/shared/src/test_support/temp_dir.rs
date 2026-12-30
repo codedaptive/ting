@@ -10,7 +10,7 @@ pub struct TempDir {
 impl TempDir {
     pub fn new(tag: &str) -> TempDir {
         let n = NEXT.fetch_add(1, Ordering::SeqCst);
-        let raw = std::env::temp_dir().join(format!("tessera-{tag}-{}-{n}", std::process::id()));
+        let raw = std::env::temp_dir().join(format!("ting-{tag}-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&raw);
         std::fs::create_dir_all(&raw).expect("create temp dir");
         TempDir {

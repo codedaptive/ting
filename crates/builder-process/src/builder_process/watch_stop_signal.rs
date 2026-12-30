@@ -31,7 +31,7 @@ pub(super) fn watch_stop_signal(
     events: Sender<ProcessEvent>,
 ) -> std::io::Result<impl Drop> {
     let (cancel, cancelled) = mpsc::channel();
-    let thread = std::thread::Builder::new().name("tessera-builder-signal".into()).spawn(move || loop {
+    let thread = std::thread::Builder::new().name("ting-builder-signal".into()).spawn(move || loop {
         if source() {
             let _ = events.send(ProcessEvent::Signalled);
             return;

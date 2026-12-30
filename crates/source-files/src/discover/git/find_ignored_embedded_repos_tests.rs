@@ -10,7 +10,7 @@ mod integration {
 
     #[test]
     fn finds_only_opted_in_repos_under_ignored_folders() {
-        let root = std::env::temp_dir().join(format!("tessera-ignored-embedded-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-ignored-embedded-{}", std::process::id()));
         for repo in ["repos/a", "repos/b"] {
             fs::create_dir_all(root.join(repo)).unwrap();
             shared::test_repo::git(&root.join(repo), &["init", "-q"]);

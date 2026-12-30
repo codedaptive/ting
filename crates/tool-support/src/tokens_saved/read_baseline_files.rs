@@ -1,5 +1,5 @@
 //! `read_baseline_files`: the files a tokens-saved baseline may credit, read from disk.
-//! No sibling test: it reads files on disk. The tests of crates/tessera/tests/tools/tool_tokens_saved_baseline.rs and
+//! No sibling test: it reads files on disk. The tests of crates/ccting/tests/tools/tool_tokens_saved_baseline.rs and
 //! tool_tokens_saved_line.rs prove it.
 
 use std::path::Path;

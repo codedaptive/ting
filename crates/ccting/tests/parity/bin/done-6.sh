@@ -1,0 +1,228 @@
+#!/bin/sh
+#
+#   crates/ccting/tests/parity/bin/done-6.sh [--drive-only] [--work DIR]
+#
+# DIR defaults to PARITY_WORK/runs/done-6 (harness.conf) and is refused (exit 2), before anything is made, when it
+# exists or is over 82 bytes: the server's state socket, DIR/state/server.sock (18 bytes past DIR), must fit its
+# 100-byte limit (crates/server-host/src/daemon/server_paths_for_state_dir.rs).
+#
+# Environment: CCTING_BIN, a built release binary (require_release_bin, bin/lib.sh: anything else is refused, exit 3,
+# before anything is made; this script never builds Ting). Every ccting call runs with HOME=DIR/home,
+# XDG_CONFIG_HOME=DIR/home/.config and CCTING_STATE_DIR=DIR/state, so the run's server, registry, indexes and config
+# are its own, and without CODETEAM_SESSION or CCTING_TOKENS_SAVED, which would turn the tokens-saved line on;
+# DIR/home/.config/ccting/config.toml turns the line off (ccting_config, bin/ccting_config.sh);
+# CCTING_BUILDER_EXIT_GRACE_MS=0 lets the builder exit when the server stops.
+#
+# Steps (the evidence, EV = DIR/evidence, is what done/overlay/run_done_6.rs judges):
+#   1. DIR/repos/base: 200 Rust files src/m<i>.rs (f<i>, and g<i> calling it), one commit, `ccting init -y`; then
+#      `ccting daemon --stop` (EV/stop-0.txt) and EV/stamps-init.txt (the base db's files rows, as stamps-before.txt).
+#   2. A git worktree DIR/repos/wt on branch work: src/m1.rs rewritten, src/added.rs added, src/m3.rs deleted, all
+#      committed; then src/m5.rs rewritten and left uncommitted. No .gitignore, ccting.json or info/exclude is
+#      touched: a scope-file change widens the landing's fold to a full rescan. EV/changed.txt: `<A|M|D>\t<path>`.
+#   5. The queries (QUERIES below) in wt, and in DIR/repos/fresh, a one-commit repo of wt's files as they are now
+#      (tracked and untracked, but not wt's .ccting/) with its own full index: EV/answers/<worktree|fresh>/<name>.txt
+#      in lib.sh's capture form; EV/roots.txt.
+#   7. The landing: src/m5.rs committed in wt, then base fast-forwarded to work: EV/landed.txt (the paths the landing
+#      changed) and EV/landed-head.txt.
+#   8. `ccting sync <base>` (EV/sync-base.txt), `ccting checkpoint <base>` (EV/checkpoint-base.txt), the daemon stopped;
+#      EV/stamps-after.txt and EV/base-meta-after.txt (the base db's project_metadata, `key|value`).
+#  10. Unless --drive-only: the Rust step, harness_done_6, once through bin/rust-step.sh (`ccjin run --live
+#      ting-parity-done-6`, a receipt under validation/jin/), logged to DIR/step.log; it judges 10 assertions,
+#      writes DIR/VERDICT-done-6.txt and prints `done-6: judged 10 assertions, <f> failed`, which rust-step.sh prints
+#      and maps to this script's exit; then the verdict is printed.
+# On any exit the daemon is stopped once and DIR/repos, DIR/state and DIR/home are removed; DIR/evidence, the log and
+# the verdict stay.
+#
+# Exit codes (rust-step.sh's rule): 0 every assertion PASS (or --drive-only, after step 9); 1 a step failed (a repo or
+# index set-up, a Rust step that broke or printed no summary line); 2 a usage error, an existing DIR or a DIR over 82
+# bytes; 3 a CCTING_BIN that is not a release build; 4 judged with a FAIL.
+set -u
+PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
+usage='usage: bin/done-6.sh [--drive-only] [--work DIR]'
+drive_only=0
+dir=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --drive-only) drive_only=1 ;;
+    --work) [ $# -ge 2 ] || { echo "$usage" >&2; exit 2; }; dir=$2; shift ;;
+    *) echo "$usage" >&2; exit 2 ;;
+  esac
+  shift
+done
+. "$PARITY_DIR/bin/lib.sh"
+require_release_bin done-6 || exit $?
+# The index db's file name, from the adapter (ccting.db).
+db_name=$(CCTING_BIN="$CCTING_BIN" "$PARITY_DIR/tool/ting.sh" db-name)
+[ -n "$dir" ] || dir="$PARITY_WORK/runs/done-6"
+case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac
+[ ! -e "$dir" ] || { echo "done-6: $dir exists; move it away for a fresh run" >&2; exit 2; }
+dir_bytes=$(printf %s "$dir" | wc -c)
+[ "$dir_bytes" -le 82 ] || {
+  echo "done-6: $dir is $((dir_bytes)) bytes; its state socket $dir/state/server.sock would pass the 100-byte" \
+    "limit: use a run dir of at most 82 bytes" >&2
+  exit 2
+}
+ev="$dir/evidence"
+base="$dir/repos/base"
+wt="$dir/repos/wt"
+fresh="$dir/repos/fresh"
+
+# ct <args...>: ccting in this run's own environment.
+ct() {
+  env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$dir/home" XDG_CONFIG_HOME="$dir/home/.config" \
+    CCTING_STATE_DIR="$dir/state" NO_COLOR=1 CCTING_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 \
+    CCTING_BUILDER_EXIT_GRACE_MS=0 "$CCTING_BIN" "$@"
+}
+# status_call <root>: `botlink call status` for <root>.
+status_call() { ct botlink call status "{\"projectPath\":\"$1\"}"; }
+g() { git -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false "$@"; }
+# in_dir <dir> <command...>: the command with its cwd in <dir>.
+in_dir() ( cd "$1" || exit 1; shift; "$@" )
+fail() { echo "done-6: $*" >&2; exit 1; }
+
+finish() {
+  _rc=$1
+  trap - 0
+  trap '' HUP INT TERM
+  ct daemon --stop >/dev/null 2>&1
+  rm -rf "$dir/repos" "$dir/state" "$dir/home"
+  exit "$_rc"
+}
+mkdir -p "$(dirname "$dir")" && mkdir "$dir" || exit 2
+trap 'finish $?' 0
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+mkdir "$ev" "$dir/home" "$dir/state" "$dir/repos" "$base" "$base/src" && ccting_config "$dir/home" ||
+  fail "cannot make $dir"
+
+# rows <db> <sql>: the query's rows in sqlite3's default form, from a db whose server has stopped (nothing when the db
+# is absent). Opened immutable: a WAL db opened read only needs its -shm file, which the stopped writer removed with
+# its checkpoint, and with no writer left the file as it is on disk is the whole index.
+rows() {
+  [ -f "$1" ] || return 0
+  sqlite3 "file:$1?immutable=1" "$2"
+}
+# db_bytes <db>: page_count * page_size (0 when the db is absent).
+db_bytes() {
+  if [ -f "$1" ]; then rows "$1" 'select page_count * page_size from pragma_page_count(), pragma_page_size()'
+  else echo 0; fi
+}
+base_db="$base/.ccting/$db_name"
+fresh_db="$fresh/.ccting/$db_name"
+layer_ready() {
+  in_dir "$wt" ct status -j >"$ev/status.json" 2>/dev/null
+  [ "$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$ev/status.json")" = 2 ] &&
+    node -e 'try{process.exit(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).layerBuild?.state==="built"?0:1)}catch{process.exit(1)}' "$ev/status.json"
+}
+
+# QUERIES: one `<name>|<ccting arguments>` per line, asked in each root.
+QUERIES='query-h1|query h1 -j
+query-f3|query f3 -j
+query-added|query added -j
+query-dirty5|query dirty5 -j
+callers-f2|callers f2 -j
+callers-g7|callers g7 -j
+callees-g1|callees g1 -j
+impact-f1|impact f1 -d 2 -j
+query-f10|query f10 -j'
+# ask_all <side> <root>: every query in <root>, each answer to EV/answers/<side>/<name>.txt.
+ask_all() {
+  printf '%s\n' "$QUERIES" | while IFS='|' read -r _name _args; do
+    # The arguments are split on spaces on purpose: none holds one.
+    # shellcheck disable=SC2086
+    capture "$ev/answers/$1/$_name.txt" in_dir "$2" ct $_args
+  done
+}
+
+# 1. The base.
+i=1
+while [ "$i" -le 200 ]; do
+  printf 'pub fn f%s() -> u32 { %s }\npub fn g%s() -> u32 { f%s() + 1 }\n' "$i" "$i" "$i" "$i" >"$base/src/m$i.rs"
+  i=$((i + 1))
+done
+g -C "$base" init -q -b main && g -C "$base" add -A && g -C "$base" commit -q -m base || fail "cannot commit the base"
+base_commit=$(git -C "$base" rev-parse HEAD)
+printf '%s\n' "$base_commit" >"$ev/base-commit.txt"
+capture "$ev/init-base.txt" ct init -y "$base" || fail "the base index failed: $ev/init-base.txt"
+ct daemon --stop >"$ev/stop-0.txt" 2>&1
+rows "$base_db" 'select path, indexed_at, content_hash from files order by path' >"$ev/stamps-init.txt"
+
+# 2. The worktree and its changes.
+g -C "$base" worktree add -q -b work "$wt" || fail "cannot add the worktree"
+git -C "$base" config branch.work.ccvcslibParent main || fail "cannot set the worktree's parent"
+git -C "$base" config ccvcslib.trunk main || fail "cannot set the trunk"
+printf 'pub fn f1() -> u32 { 100 }\npub fn g1() -> u32 { f1() + f2() }\npub fn h1() -> u32 { g1() }\n' >"$wt/src/m1.rs"
+printf 'pub fn added() -> u32 { g7() }\n' >"$wt/src/added.rs"
+g -C "$wt" rm -q src/m3.rs && g -C "$wt" add -A && g -C "$wt" commit -q -m work || fail "cannot commit the work"
+printf 'pub fn f5() -> u32 { 55 }\npub fn dirty5() -> u32 { f5() }\n' >"$wt/src/m5.rs"
+{ git -C "$wt" diff --no-renames --name-status "$base_commit"
+  git -C "$wt" ls-files -o --exclude-standard | sed 's/^/A	/'; } | LC_ALL=C sort -t '	' -k 2 >"$ev/changed.txt"
+
+capture "$ev/ensure.txt" in_dir "$wt" status_call "$wt"
+wait_until 120 layer_ready || printf 'timeout after 120 s: status -j indexState %s, layerBuild %s\n' \
+  "$(node "$PARITY_DIR/bin/index_state_depth.mjs" "$ev/status.json" 2>/dev/null || echo none)" \
+  "$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).layerBuild?.state??"none")}catch{console.log("none")}' "$ev/status.json")" \
+  >"$ev/layer-wait.txt"
+
+# 5. The answers: the worktree's, and a fresh full index's of the same files.
+git -C "$wt" rev-parse HEAD >"$ev/worktree-head.txt" || fail "cannot read the worktree's HEAD"
+ask_all worktree "$wt"
+capture "$ev/answers/base/query-added.txt" in_dir "$base" ct query added -j
+mkdir "$fresh" || fail "cannot make $fresh"
+# The overlay's .ccting/ holds no .gitignore of its own, so git lists the index there as untracked: not copied.
+git -C "$wt" ls-files -co --exclude-standard | grep -v '^\.ccting/' | while IFS= read -r p; do
+  mkdir -p "$fresh/$(dirname "$p")" && cp -p "$wt/$p" "$fresh/$p" || exit 1
+done || fail "cannot copy the worktree's files to $fresh"
+g -C "$fresh" init -q -b main && g -C "$fresh" add -A && g -C "$fresh" commit -q -m fresh || fail "cannot commit fresh"
+capture "$ev/init-fresh.txt" ct init -y "$fresh" || fail "the fresh index failed: $ev/init-fresh.txt"
+ask_all fresh "$fresh"
+printf 'worktree %s\nfresh %s\n' "$wt" "$fresh" >"$ev/roots.txt"
+
+ct daemon --stop >"$ev/stop-1.txt" 2>&1
+unresolved='select file_path, line, col, reference_name, reference_kind, from_node_id, status, candidates
+  from unresolved_refs order by file_path, line, col, reference_name'
+rows "$base_db" "$unresolved" >"$ev/base-unresolved.txt"
+rows "$fresh_db" "$unresolved" >"$ev/fresh-unresolved.txt"
+state_listing "$base/.ccting" >"$ev/base-state.tsv"
+state_listing "$wt/.ccting" >"$ev/own-state.tsv"
+state_listing "$dir/state" >"$ev/state.tsv"
+for own_db in "$wt"/.ccting/ccting-own-*.db; do
+  [ -f "$own_db" ] || continue
+  case "$own_db" in *.search.db) continue ;; esac
+  own="$ev/own/$(basename "$own_db")"
+  mkdir -p "$own" || continue
+  rows "$own_db" 'select path from files order by path' >"$own/files.txt"
+  rows "$own_db" 'select path from path_tombstones order by path' >"$own/tombstones.txt"
+  db_bytes "$own_db" >"$own/bytes.txt"
+  rows "$own_db" "$unresolved" >"$own/unresolved.txt"
+done
+printf 'base %s\n' "$(db_bytes "$base_db")" >"$ev/pages.txt"
+rows "$base_db" 'select path, indexed_at, content_hash from files order by path' >"$ev/stamps-before.txt"
+
+# 7. The landing.
+# Only src/m5.rs: an `add -A` would commit the overlay's index too.
+g -C "$wt" commit -q -m dirty src/m5.rs || fail "cannot commit src/m5.rs"
+old=$(git -C "$base" rev-parse HEAD)
+g -C "$base" merge -q --ff-only work || fail "cannot land work on the base"
+git -C "$base" diff --name-only "$old" HEAD >"$ev/landed.txt"
+git -C "$base" rev-parse HEAD >"$ev/landed-head.txt"
+
+# 8. The fold into the base.
+capture "$ev/sync-base.txt" ct sync "$base"
+capture "$ev/checkpoint-base.txt" ct checkpoint "$base"
+ct daemon --stop >"$ev/stop-2.txt" 2>&1
+rows "$base_db" 'select path, indexed_at, content_hash from files order by path' >"$ev/stamps-after.txt"
+rows "$base_db" 'select key, value from project_metadata order by key' >"$ev/base-meta-after.txt"
+echo "done-6: evidence in $ev"
+[ "$drive_only" = 0 ] || exit 0
+
+# 10. The Rust step.
+verdict="$dir/VERDICT-done-6.txt"
+PARITY_DONE_6_EVIDENCE=$ev PARITY_DONE_6_VERDICT=$verdict
+export PARITY_DONE_6_EVIDENCE PARITY_DONE_6_VERDICT
+sh "$PARITY_DIR/bin/rust-step.sh" done-6 ting-parity-done-6 "$dir/step.log"
+rc=$?
+case "$rc" in 0|4|6) ;; *) exit 1 ;; esac
+[ ! -f "$verdict" ] || cat "$verdict"
+exit "$rc"

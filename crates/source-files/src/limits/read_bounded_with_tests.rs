@@ -16,7 +16,7 @@ use ::shared::test_support::make_fifo;
 const NOT_REGULAR: &str = "Source path is not a regular file";
 
 fn fresh_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("tessera-bounded-with-{}-{name}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ting-bounded-with-{}-{name}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     dir
 }

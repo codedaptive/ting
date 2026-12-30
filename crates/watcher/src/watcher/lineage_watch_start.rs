@@ -40,7 +40,7 @@ impl LineageWatch {
             watcher.watch(&folder, mode).map_err(failed)?;
         }
         std::thread::Builder::new()
-            .name("tessera-lineage-watch".into())
+            .name("ting-lineage-watch".into())
             .spawn(move || lineage_watch_run(inbox, targets, on_change))
             .map_err(failed)?;
         Ok(Self { _watcher: Some(watcher) })

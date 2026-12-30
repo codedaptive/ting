@@ -10,7 +10,7 @@ mod integration {
 
     #[test]
     fn names_the_ignored_repos_not_opted_in() {
-        let root = std::env::temp_dir().join(format!("tessera-unindexed-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-unindexed-{}", std::process::id()));
         for repo in ["repos/a", "repos/b", "node_modules/dep"] {
             fs::create_dir_all(root.join(repo)).unwrap();
             shared::test_repo::git(&root.join(repo), &["init", "-q"]);

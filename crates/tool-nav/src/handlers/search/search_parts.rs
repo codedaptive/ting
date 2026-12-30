@@ -1,5 +1,5 @@
 //! `search_parts`: the parts of a `search` answer, read in one state of the index.
-//! No sibling test: it reads a real store. The search rows of crates/tessera/tests/tools/tool_index_state_all.rs and
+//! No sibling test: it reads a real store. The search rows of crates/ccting/tests/tools/tool_index_state_all.rs and
 //! `handle_search_tests.rs` prove it.
 
 use serde_json::{Map, Value};

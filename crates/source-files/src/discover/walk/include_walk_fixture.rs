@@ -14,7 +14,7 @@ pub(super) fn with_walk_lending_stats(
     stats: Option<&mut ScanSkipStats>,
     check: impl FnOnce(&mut IncludeWalk<'_>),
 ) {
-    let root = Path::new("/nonexistent-tessera-include-walk/root");
+    let root = Path::new("/nonexistent-ting-include-walk/root");
     let fixture = FileSourceFixture {
         files: ["gen/sub/x.ts", "gen/.git/x.ts", "gen/.ccting/x.ts"]
             .map(|name| (name.into(), vec![])).into(),

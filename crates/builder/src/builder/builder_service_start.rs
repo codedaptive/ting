@@ -8,7 +8,7 @@ use super::{BuilderService, BuilderServiceOptions};
 use crate::{BuilderQueue, BuilderQueueError};
 use ::store::registry::Registry;
 
-pub(super) const DISPATCHER: &str = "tessera-builder-jobs";
+pub(super) const DISPATCHER: &str = "ting-builder-jobs";
 
 impl BuilderService {
 
@@ -33,7 +33,7 @@ impl BuilderService {
         type Worker = fn(Arc<ServiceShared>);
         let workers: [(&str, Worker); 2] = [
             (DISPATCHER, dispatch_runners),
-            ("tessera-builder-poll", poll_holds),
+            ("ting-builder-poll", poll_holds),
         ];
         for (name, body) in workers {
             match spawn(name, body) {

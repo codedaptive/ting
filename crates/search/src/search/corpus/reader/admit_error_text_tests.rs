@@ -10,19 +10,19 @@ use super::admit_error_text::admit_error_text;
 
 #[test]
 fn zut_admit_error_text_names_the_path_and_the_cause() {
-    let path = Path::new("/tmp/tessera/sidecar.db");
+    let path = Path::new("/tmp/ting/sidecar.db");
     for (case, error, expected) in [
         (
             "not UTF-8",
             AdmitError::NotUtf8,
-            "search sidecar: /tmp/tessera/sidecar.db is not UTF-8",
+            "search sidecar: /tmp/ting/sidecar.db is not UTF-8",
         ),
         (
             "kit error",
             AdmitError::Kit(StorageError::BackendUnavailable {
                 reason: "begin broke".into(),
             }),
-            "search sidecar: opening /tmp/tessera/sidecar.db: backend unavailable: begin broke",
+            "search sidecar: opening /tmp/ting/sidecar.db: backend unavailable: begin broke",
         ),
     ] {
         assert_eq!(admit_error_text(path, error), expected, "{case}");

@@ -10,7 +10,7 @@ use crate::{load_scan_config_with, ScanConfig};
 #[test]
 fn scan_settings_come_from_the_supplied_source() {
     let _guard = cache_lock();
-    let root = Path::new("/nonexistent-tessera-config/root");
+    let root = Path::new("/nonexistent-ting-config/root");
     for (text, expected) in [
         (
             Some(r#"{"include":["src/"],"exclude":["out/"],"includeIgnored":["pkgs/"],"extensions":{"foo":"lua"}}"#),

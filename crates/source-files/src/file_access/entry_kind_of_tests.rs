@@ -7,7 +7,7 @@ use ::shared::{EntryKind, FileSourceError};
 
 #[test]
 fn entry_kind_of_in_memory() {
-    let root = Path::new("/nonexistent-tessera-fixture");
+    let root = Path::new("/nonexistent-ting-fixture");
     let files = MemoryFileSource::from_fixture(root, &FileSourceFixture::contract(), None, true);
     for (name, expected) in [
         ("dir", Ok(EntryKind::Directory)),

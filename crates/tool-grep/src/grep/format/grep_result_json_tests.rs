@@ -311,7 +311,7 @@ fn outbox_json_fork_golden_prefix() {
         files: 11,
         baseline_chars: 274446,
     });
-    let golden = include_str!("../../../../tessera/tests/parity/golden/fork/grep/outbox-json.txt");
+    let golden = include_str!("../../../../ccting/tests/parity/golden/fork/grep/outbox-json.txt");
     let first_group = golden.split("    },\n    {").next().unwrap();
     let expected = format!("{}    }}\n  ],\n  \"truncated\": {{\n    \"files\": 0,\n    \"hits\": 0\n  }},\n  \"saved\": {{\n    \"files\": 11,\n    \"baselineChars\": 274446\n  }}\n}}", first_group.replacen("\"totalHits\": 51", "\"totalHits\": 3", 1));
     assert_eq!(grep_result_json(&r), expected);

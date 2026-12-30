@@ -68,7 +68,7 @@ mod integration {
 
     #[test]
     fn applies_the_defaults_to_tracked_files_and_steps_aside_for_an_ignored_root() {
-        let root = std::env::temp_dir().join(format!("tessera-visible-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-visible-{}", std::process::id()));
         for rel in ["app.ts", "dist/out.ts", "child/src/a.ts"] {
             fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
             fs::write(root.join(rel), "x").unwrap();
@@ -99,7 +99,7 @@ mod integration {
 
     #[test]
     fn git_visible_files_asks_the_vcs_it_is_given() {
-        let root = std::env::temp_dir().join(format!("tessera-visible-fake-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-visible-fake-{}", std::process::id()));
         fs::create_dir_all(&root).unwrap();
         let vcs = TracksOneFile { root: root.clone(), failed_listing: None };
         let files = git_visible_files(&vcs, &crate::DiskFileSource, &root, &ScanConfig::default(), None);

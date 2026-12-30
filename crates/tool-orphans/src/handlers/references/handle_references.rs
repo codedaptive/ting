@@ -1,7 +1,7 @@
 //! `handle_references`: B1's answer for a caller with no fresh-sync handle.
 //!
 //! No sibling test: it only calls `answer_references`, which the integration tests in
-//! crates/tessera/tests/tools/xiu_references.rs prove.
+//! crates/ccting/tests/tools/xiu_references.rs prove.
 
 use super::answer_references;
 use ::repo_state::WorktreeIndexMismatch;

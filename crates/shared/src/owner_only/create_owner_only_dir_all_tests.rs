@@ -11,11 +11,11 @@ mod integration {
     fn zit_created_folders_are_mode_0700_under_umask_022_and_000_and_an_existing_one_keeps_its_mode() {
         use std::os::unix::fs::PermissionsExt;
 
-        if let Some(mask) = std::env::var_os("TESSERA_OWNER_ONLY_TEST_UMASK") {
+        if let Some(mask) = std::env::var_os("CCTING_OWNER_ONLY_TEST_UMASK") {
             let mask = u32::from_str_radix(mask.to_str().unwrap(), 8).unwrap();
             // SAFETY: Only this child process changes its umask.
             unsafe { libc::umask(mask as libc::mode_t) };
-            let path = std::path::PathBuf::from(std::env::var_os("TESSERA_OWNER_ONLY_TEST_PATH").unwrap());
+            let path = std::path::PathBuf::from(std::env::var_os("CCTING_OWNER_ONLY_TEST_PATH").unwrap());
             create_owner_only_dir_all(&path).unwrap();
             create_owner_only_dir_all(&path).unwrap();
             return;
@@ -32,8 +32,8 @@ mod integration {
             std::fs::set_permissions(&existing, std::fs::Permissions::from_mode(0o755)).unwrap();
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", &test, "--nocapture", "--test-threads=1"])
-                .env("TESSERA_OWNER_ONLY_TEST_UMASK", format!("{mask:o}"))
-                .env("TESSERA_OWNER_ONLY_TEST_PATH", tmp.join("a/b/c"))
+                .env("CCTING_OWNER_ONLY_TEST_UMASK", format!("{mask:o}"))
+                .env("CCTING_OWNER_ONLY_TEST_PATH", tmp.join("a/b/c"))
                 .output()
                 .unwrap();
             let stdout = String::from_utf8_lossy(&output.stdout);

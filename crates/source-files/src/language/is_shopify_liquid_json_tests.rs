@@ -9,7 +9,7 @@ mod integration {
 
     #[test]
     fn is_a_templates_or_sections_json_inside_a_theme() {
-        let root = std::env::temp_dir().join(format!("tessera-shopify-json-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-shopify-json-{}", std::process::id()));
         fs::create_dir_all(root.join("shop/layout")).unwrap();
         fs::write(root.join("shop/layout/theme.liquid"), "").unwrap();
         assert!(is_shopify_liquid_json("shop/templates/product.json", Some(&root)));

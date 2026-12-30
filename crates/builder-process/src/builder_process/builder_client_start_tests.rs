@@ -23,7 +23,7 @@ mod integration {
     #[test]
     fn a_builder_that_cannot_start_is_retried_and_requests_answer_as_failed() {
         let (mut options, logged) = script("");
-        options.program = "/nonexistent/tessera".into();
+        options.program = "/nonexistent/ting".into();
         options.timings.up_wait = Duration::from_millis(1);
         let client = BuilderClient::start(options);
         assert_eq!(client.pid(), None);

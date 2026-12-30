@@ -7,7 +7,7 @@ use ::shared::EntryKind;
 
 #[test]
 fn followed_kind_in_memory() {
-    let root = Path::new("/nonexistent-tessera-fixture");
+    let root = Path::new("/nonexistent-ting-fixture");
     let mut fixture = FileSourceFixture::contract();
     fixture.links.push(("fifolink".into(), "fifo".into()));
     let files = MemoryFileSource::from_fixture(root, &fixture, None, true);

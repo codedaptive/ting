@@ -13,7 +13,7 @@ use ::shared::EntryKind;
 
 #[test]
 fn zut_scan_directory_walk_counts_unnamed_entries_without_listing_them() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     for (suffix, kind, target, expected) in [
         ("x.rs", EntryKind::File, None, Some((1, 0, 0, 0, 0))),
         ("x.bin", EntryKind::File, None, Some((0, 0, 1, 0, 0))),
@@ -42,7 +42,7 @@ fn zut_scan_directory_walk_counts_unnamed_entries_without_listing_them() {
 
 #[test]
 fn zut_scan_directory_walk_unnamed_python_scripts() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let script = b"#!/usr/bin/env python3\nprint('hi')\n".to_vec();
     let mut oversized = script.clone();
     oversized.resize(1_048_577, b'x');
@@ -88,7 +88,7 @@ fn zut_scan_directory_walk_unnamed_python_scripts() {
 
 #[test]
 fn zut_unnamed_template_json_depends_on_theme_marker() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     for (named, expected, json) in [
         (vec![("layout/theme.liquid".into(), vec![])], (1, 0, 0, 0, 0), None),
         (vec![], (0, 0, 1, 0, 0), Some(1)),
@@ -104,7 +104,7 @@ fn zut_unnamed_template_json_depends_on_theme_marker() {
 
 #[test]
 fn zut_unnamed_folder_matches_parent_ignore() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let files = unnamed_tree(root, &[b"\xff"], EntryKind::Directory, vec![(".gitignore".into(), b"*/\n".to_vec())]);
     let mut stats = ScanSkipStats::default();
     let listed = scan_directory_walk(&NoRepository, &files, root, &ScanConfig::default(), None, Some(&mut stats));
@@ -114,7 +114,7 @@ fn zut_unnamed_folder_matches_parent_ignore() {
 
 #[test]
 fn zut_walk_and_include_claim_each_unnamed_entry_once() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let config = ScanConfig { include: vec!["gen/**".into()], ..Default::default() };
     for (names, kind, expected) in [
         (vec![b"gen/\xff".as_slice()], EntryKind::Directory, (1, 0, 0, 0, 0)),
@@ -130,7 +130,7 @@ fn zut_walk_and_include_claim_each_unnamed_entry_once() {
 
 #[test]
 fn zut_unnamed_files_follow_named_claims_across_walks() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     for (ignore, include, path, held, expected) in [
         ("*.rs", "gen/**", b"gen/\xff.rs".as_slice(), vec![], (1, 0, 0, 0, 0)),
         ("gen/", "gen/sub/**", b"gen/sub/\xff.bin", vec!["gen/sub/keep.rs"], (0, 0, 0, 1, 1)),
@@ -153,7 +153,7 @@ fn zut_unnamed_files_follow_named_claims_across_walks() {
 
 #[test]
 fn zut_directly_ignored_folder_reached_by_include_counts_not_indexed() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let files = unnamed_tree(
         root,
         &[b"gen/\xff"],
@@ -169,7 +169,7 @@ fn zut_directly_ignored_folder_reached_by_include_counts_not_indexed() {
 
 #[test]
 fn zut_unreadable_extension_counts_data_without_a_shown_key() {
-    let root = Path::new("/nonexistent-tessera-unnamed/root");
+    let root = Path::new("/nonexistent-ting-unnamed/root");
     let files = unnamed_tree(root, &[b"x.\xff"], EntryKind::File, vec![]);
     let mut stats = ScanSkipStats::default();
     let listed = scan_directory_walk(&NoRepository, &files, root, &ScanConfig::default(), None, Some(&mut stats));

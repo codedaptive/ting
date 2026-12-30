@@ -75,7 +75,7 @@ fn inline_content(files: &dyn FileSource, path: &Path) -> Result<String, String>
     String::from_utf8(read.bytes.ok_or("not read whole")?).map_err(|error| error.to_string())
 }
 
-/// Rule 57's answer for a language inline-check does not read, with Tessera's name for it; the rule's answer has
+/// Rule 57's answer for a language inline-check does not read, with Ting's name for it; the rule's answer has
 /// no id.
 fn unsupported_language(language: Language) -> Value {
     json!({"unsupported": format!("not supported for {} yet", language.as_str())})

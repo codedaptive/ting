@@ -1,6 +1,6 @@
 //! `grep_parts`: the parts of a `grep` answer, read in one state of the index.
 //! No sibling test: it reads a real store and the files on disk. The grep rows of
-//! crates/tessera/tests/tools/tool_index_state_all.rs and crates/tessera/tests/tools/tool_grep.rs prove it.
+//! crates/ccting/tests/tools/tool_index_state_all.rs and crates/ccting/tests/tools/tool_grep.rs prove it.
 
 use crate::grep::format::format_grep_result;
 use crate::grep::format::grep_result_json;

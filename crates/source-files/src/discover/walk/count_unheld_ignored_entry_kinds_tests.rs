@@ -7,7 +7,7 @@ use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
 
 #[test]
 fn counts_only_files_and_folders_with_or_without_a_held_file() {
-    let root = Path::new("/nonexistent-tessera-entry-kinds/root");
+    let root = Path::new("/nonexistent-ting-entry-kinds/root");
     let pruned = BTreeSet::from(["gen/".into()]);
     for (name, has_held, extra_files, others, links, expected) in [
         ("fifo", true, vec![], vec!["gen/pipe.ts".into()], vec![], (0, 0)),

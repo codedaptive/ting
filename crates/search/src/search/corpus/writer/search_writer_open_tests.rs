@@ -162,7 +162,7 @@ fn first_write_migrates_format_one_through_both_steps() {
 }
 
 #[test]
-fn a_sidecar_a_newer_tessera_wrote_is_refused() {
+fn a_sidecar_a_newer_ting_wrote_is_refused() {
     let dir = TempDir::new("writer-open-newer");
     let storage = sidecar_storage(&dir.join("ccting-search.db"), 1.0).unwrap();
     let newer = SchemaDeclaration::new(SEARCH_KIT_ID, SEARCH_SCHEMA_VERSION + 1, vec![]);

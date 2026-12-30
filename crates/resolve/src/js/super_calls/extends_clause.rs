@@ -39,7 +39,7 @@ fn top_level_header(rest: &str) -> String {
 /// after the top-level `extends` keyword up to `implements` or the body's `{`, type lists blanked (see
 /// `top_level_header`); empty when the class extends nothing. `None` when `decl` writes no `class` keyword outside a
 /// decorator's arguments. The fork reads a class's superclasses from its resolved `extends` edges
-/// (`getSuperclassNodes`, `resolution/index.ts:1160-1170`); Tessera's supertype nodes carry `implements` targets beside
+/// (`getSuperclassNodes`, `resolution/index.ts:1160-1170`); Ting's supertype nodes carry `implements` targets beside
 /// them with no edge kind to tell the two apart, so the header does.
 pub(super) fn extends_clause(decl: &str) -> Option<String> {
     let (keyword, _) = js_words(decl)

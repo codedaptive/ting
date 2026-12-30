@@ -26,7 +26,7 @@ pub(super) fn dispatch_runners(shared: Arc<ServiceShared>) {
         for runner in queue.pending_runners(live_runners) {
             let worker = shared.clone();
             let key = runner.clone();
-            let name = format!("tessera-builder-{:?}-{:?}", runner.lane, runner.repo);
+            let name = format!("ting-builder-{:?}-{:?}", runner.lane, runner.repo);
             match thread::Builder::new().name(name).spawn(move || run_jobs(worker, key)) {
                 Ok(handle) => {
                     state.runner_threads.retain(|thread| !thread.is_finished());

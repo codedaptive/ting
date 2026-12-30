@@ -7,7 +7,7 @@ mod integration {
 
     #[test]
     fn counts_shopify_json_only_with_a_theme_root() {
-        let root = std::env::temp_dir().join(format!("tessera-counted-shopify-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-counted-shopify-{}", std::process::id()));
         std::fs::create_dir_all(root.join("config")).unwrap();
         std::fs::write(root.join("config/settings_schema.json"), "[]").unwrap();
         assert!(is_counted_source("sections/header-group.json", None, Some(&root)));

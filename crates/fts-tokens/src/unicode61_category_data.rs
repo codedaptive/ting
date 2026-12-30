@@ -1,7 +1,7 @@
 //! `UNICODE61_CATEGORY_DATA`: SQLite's `aFts5UnicodeData` (fts5_unicode2.c), extracted by a script rather than
 //! typed: each run's length (high 11 bits) and category (low 5 bits; 30 means Lu and Ll alternating), for the runs
 //! `UNICODE61_CATEGORY_MAP` starts. The table is the same in SQLite 3.39.4 (inside SQLCipher 4.5.3, the SQLite
-//! Tessera links) and 3.45.0.
+//! Ting links) and 3.45.0.
 
 /// SQLite's `aFts5UnicodeData`, value for value.
 #[rustfmt::skip]

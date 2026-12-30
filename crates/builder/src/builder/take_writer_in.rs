@@ -1,7 +1,7 @@
 //! `take_writer_in`: take a root's `writer.pid` in an index folder for an explicit `init`, `index` or `removeIndex`.
 //! It reads and writes real lock files, so it has no sibling test: proved, through `await_explicit_build` and
 //! `remove_index_root`, by zit_init_holds_named_writer_during_build, zit_index_holds_named_writer_during_build and
-//! zit_remove_refuses_foreign_writer in crates/tessera/tests/sync/builder_index_requests.rs.
+//! zit_remove_refuses_foreign_writer in crates/ccting/tests/sync/builder_index_requests.rs.
 
 use std::path::Path;
 

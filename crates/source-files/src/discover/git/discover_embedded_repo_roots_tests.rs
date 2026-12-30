@@ -10,7 +10,7 @@ mod integration {
 
     #[test]
     fn finds_untracked_clones_and_opted_in_ignored_ones() {
-        let root = std::env::temp_dir().join(format!("tessera-discover-roots-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-discover-roots-{}", std::process::id()));
         for repo in ["vendor-src/lib", "packages/proj-a", "scratch/junk"] {
             fs::create_dir_all(root.join(repo)).unwrap();
             fs::write(root.join(repo).join("a.ts"), "x").unwrap();

@@ -1,6 +1,6 @@
 //! `Place`: one place where a symbol's name is written (server spec rule 59).
 //!
-//! A plain data type, so it has no test; the integration tests in crates/tessera/tests/tools/xiu_references.rs read it
+//! A plain data type, so it has no test; the integration tests in crates/ccting/tests/tools/xiu_references.rs read it
 //! through `answer_references`.
 
 /// A place of `references`: the name's span on one line and what wrote it there.

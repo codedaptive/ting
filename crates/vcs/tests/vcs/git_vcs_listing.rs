@@ -84,9 +84,9 @@ fn ignore_rule_files_are_info_exclude_then_core_excludes_file_with_a_tilde_expan
     let tmp = TempDir::new("vcs-rule-files");
     let repo = init_repo(&tmp.join("repo"));
     let exclude = repo.join(".git/info/exclude");
-    git(&repo, &["config", "core.excludesFile", "~/tessera-it-ignore"]);
+    git(&repo, &["config", "core.excludesFile", "~/ting-it-ignore"]);
     let home = PathBuf::from(std::env::var("HOME").expect("HOME is set"));
-    assert_eq!(GitVcs::default().ignore_rule_files(&repo), Ok(vec![exclude.clone(), home.join("tessera-it-ignore")]));
+    assert_eq!(GitVcs::default().ignore_rule_files(&repo), Ok(vec![exclude.clone(), home.join("ting-it-ignore")]));
     let absolute = tmp.join("rules/ignore");
     git(&repo, &["config", "core.excludesFile", absolute.to_str().unwrap()]);
     assert_eq!(GitVcs::default().ignore_rule_files(&repo), Ok(vec![exclude, absolute]));

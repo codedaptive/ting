@@ -60,7 +60,7 @@ fn rows_of(sidecar: &Path) -> Arc<dyn RowStore> {
     sidecar_storage(sidecar, 1.0).unwrap().row_store()
 }
 
-/// The declaration an older Tessera opened its sidecar with: `search_terms(term)`, `search_docs`, and `search_meta`
+/// The declaration an older Ting opened its sidecar with: `search_terms(term)`, `search_docs`, and `search_meta`
 /// with `delta_pads`, plus the nullable `store_revision` from format 2 on. Written out here rather than derived from
 /// `search_schema`, so it stays what those formats were whatever the current one is.
 fn legacy_schema(version: i32) -> SchemaDeclaration {

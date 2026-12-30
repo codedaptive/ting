@@ -10,7 +10,7 @@ mod integration {
 
     #[test]
     fn read_git_exclude_extra_patterns_asks_the_vcs_it_is_given() {
-        let base = std::env::temp_dir().join(format!("tessera-extra-excludes-fake-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ting-extra-excludes-fake-{}", std::process::id()));
         fs::create_dir_all(&base).unwrap();
         fs::write(base.join("rules"), "built/\n").unwrap();
         let lines = read_git_exclude_extra_patterns(&NamesRuleFile(base.join("rules")), &crate::DiskFileSource, &base.join("absent"));
@@ -20,7 +20,7 @@ mod integration {
 
     #[test]
     fn reads_info_exclude_and_the_configured_excludes_file() {
-        let root = std::env::temp_dir().join(format!("tessera-extra-excludes-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ting-extra-excludes-{}", std::process::id()));
         fs::create_dir_all(root.join("repo")).unwrap();
         let repo = root.join("repo");
         shared::test_repo::git(&repo, &["init", "-q"]);
@@ -43,10 +43,10 @@ mod integration {
         let pointer = fs::read_to_string(worktree.join(".git")).unwrap();
         assert_eq!(pointer.trim(), format!("gitdir: {}", repo.join(".git/worktrees/wt").display()));
         fs::create_dir_all(repo.join(".git/worktrees/wt/info")).unwrap();
-        fs::write(repo.join(".git/worktrees/wt/info/exclude"), "tessera-per-worktree-only/\n").unwrap();
-        fs::write(repo.join(".git/info/exclude"), "tessera-common-only/\n").unwrap();
+        fs::write(repo.join(".git/worktrees/wt/info/exclude"), "ting-per-worktree-only/\n").unwrap();
+        fs::write(repo.join(".git/info/exclude"), "ting-common-only/\n").unwrap();
         let lines = read_git_exclude_extra_patterns(&GitVcs::default(), &crate::DiskFileSource, &worktree);
-        assert!(lines.contains(&"tessera-per-worktree-only/".to_string()), "{lines:?}");
-        assert!(!lines.contains(&"tessera-common-only/".to_string()), "{lines:?}");
+        assert!(lines.contains(&"ting-per-worktree-only/".to_string()), "{lines:?}");
+        assert!(!lines.contains(&"ting-common-only/".to_string()), "{lines:?}");
     }
 }

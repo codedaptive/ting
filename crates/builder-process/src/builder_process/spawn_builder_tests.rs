@@ -47,7 +47,7 @@ mod integration {
     #[test]
     fn a_program_that_cannot_run_schedules_the_next_try() {
         let (mut options, _) = script("");
-        options.program = "/nonexistent/tessera".into();
+        options.program = "/nonexistent/ting".into();
         let shared = Arc::new(ClientShared::new(options));
         let mut state = shared.lock();
         spawn_builder(&shared, &mut state);

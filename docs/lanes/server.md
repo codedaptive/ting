@@ -12,7 +12,7 @@ The product contract is `docs/SPEC-ting-server.md`; the mission is
 
 ## Boundary
 
-- **Owns:** `crates/{host-lock,server-core,server-host}/src/`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/`, `crates/tessera/tests/server/`, `crates/tessera/tests/cli/`; since TS-WALLS (Bob, 2026-11-20) also `crates/cli/`, `crates/tessera/src/`, `crates/tessera/Cargo.toml`, `crates/tessera/tests/validation/main.rs`, `crates/tessera/tests/validation/install_check.rs` and `crates/tessera/tests/validation/server/`.
+- **Owns:** `crates/{host-lock,server-core,server-host}/src/`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/`, `crates/ccting/tests/server/`, `crates/ccting/tests/cli/`; since TS-WALLS (Bob, 2026-11-20) also `crates/cli/`, `crates/ccting/src/`, `crates/ccting/Cargo.toml`, `crates/ccting/tests/validation/main.rs`, `crates/ccting/tests/validation/install_check.rs` and `crates/ccting/tests/validation/server/`.
 - **Tools seam:** `server::protocol::Tool` supplies a descriptor and handler; the tools lane supplies
   the registry and concrete indexed-project handles. Session admission and listing belong here.
 - **Builder seam:** `server::builder::ProjectBuilder` is the server-facing interface; the concrete
@@ -150,7 +150,7 @@ The useful seams are deliberately smaller than the list of implementation files:
   `symbol`, `symbols-in`, `changed`, `references`, `reachable`, `orphaned-by`, `module-path`, `imports`,
   `inline-check`, `implementations`, `cycles`, `explore`, `context`) run on a given directory and streams; `None` for any other word.
   `cli::run` calls it with the process's directory, stdout and stderr. `version` prints `<version> (<commit>)`, the
-  commit from `crates/cli-index/build.rs`: `TESSERA_BUILD_COMMIT`, else the first 12 characters of the checked-out
+  commit from `crates/cli-index/build.rs`: `CCTING_BUILD_COMMIT`, else the first 12 characters of the checked-out
   commit, read through ccvcslib, else `unknown`.
 - `cli_host::{install_command, uninstall_command, InstallEnv, InstallSystem}`: `install` places the binary at
   `~/.local/bin/<PROGRAM_NAME>` and no link, and wires the skills (`skills/ccting/SKILL.md`) and the `ccting` MCP entry
@@ -637,9 +637,9 @@ Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each 
 `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/` holds the command parsers, launch modes, environment and terminal presentation;
 `crates/cli-botlink/src/botlink/` holds the single-operation transports (socket and HTTP) and argument handling.
 Sibling unit-test files are declared in the bridges. Tests that need unix sockets, symlinks, modes or signals are
-gated `#[cfg(unix)]`. `crates/tessera/tests/server/` exercises session policy,
-real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises the commands through a real server;
-`crates/tessera/tests/validation/server/` holds the tests that run the built binary or a real server process (cli-install#17).
+gated `#[cfg(unix)]`. `crates/ccting/tests/server/` exercises session policy,
+real sockets and indexed-tool serving; `crates/ccting/tests/cli/` exercises the commands through a real server;
+`crates/ccting/tests/validation/server/` holds the tests that run the built binary or a real server process (cli-install#17).
 
 ## Fork to Rust mapping (Rust only; there is one port)
 
@@ -728,7 +728,7 @@ These are responsibility mappings, not claims that every fork feature is registe
   client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
   confirm that the slot was released. The external `control::request_project_release` takes its own
   timeout and applies read timeouts to server waits.
-- **Load-bound tests:** `crates/tessera/tests/validation/server/server_process.rs` (each reply and each wait has a 60 s hang guard, `HANG_GUARD`) waits on a real process, so it runs in the validation group, not at landing (rule 11, R-23).
+- **Load-bound tests:** `crates/ccting/tests/validation/server/server_process.rs` (each reply and each wait has a 60 s hang guard, `HANG_GUARD`) waits on a real process, so it runs in the validation group, not at landing (rule 11, R-23).
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry only the tools `crates/cli/src/registry/tool_registry.rs` registers. Focus infrastructure and the spec do
   not imply unregistered tools.
@@ -756,19 +756,19 @@ itself a test receipt. Each completed index-command landing requires the lane's 
 
 ```sh
 make zone-test-one DIR=crates/<crate>        # each of host-lock, server-core, server-host, cli-support, cli-index, cli-nav, cli-host, cli-botlink
-make zone-test-one DIR=crates/tessera/tests/server
-make zone-test-one DIR=crates/tessera/tests/cli
-make zone-test-one DIR=crates/tessera/tests/validation   # the binary-run tests; Stage 6 runs them after landing
+make zone-test-one DIR=crates/ccting/tests/server
+make zone-test-one DIR=crates/ccting/tests/cli
+make zone-test-one DIR=crates/ccting/tests/validation   # the binary-run tests; Stage 6 runs them after landing
 make zone-test-status
 make check
 ```
 
-`crates/tessera/tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
-builder startup/shutdown. `crates/tessera/tests/server/machine_server.rs` covers shared clients, idle/release and
-shutdown over a socket. `crates/tessera/tests/validation/server/index_commands.rs` ports the fork's explicit-index-path,
+`crates/ccting/tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
+builder startup/shutdown. `crates/ccting/tests/server/machine_server.rs` covers shared clients, idle/release and
+shutdown over a socket. `crates/ccting/tests/validation/server/index_commands.rs` ports the fork's explicit-index-path,
 noninteractive init and schema-less CLI/init cases, plus sync/uninit and release/hook lifecycle checks.
 CLI ZITs that compare answers first make a tool-form `suspects` call and wait for the builder's
-`job end catch-up <root> ok` line in `<state>/builder.log` (`crates/tessera/tests/cli/wait_for_catch_up.rs`).
+`job end catch-up <root> ok` line in `<state>/builder.log` (`crates/ccting/tests/cli/wait_for_catch_up.rs`).
 Sibling unit tests cover root safety, result branches, command parsing, locks and scoped watchdogs.
 Their existence is not a receipt. No whole-product suite is run by the server lane.
 
