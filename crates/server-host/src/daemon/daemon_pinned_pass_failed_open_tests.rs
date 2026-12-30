@@ -98,6 +98,13 @@ mod integration {
         (tmp, root, builder, daemon)
     }
 
+    fn record_finished_build(root: &Path) {
+        ::store::Store::open_writer(&::store::location::database_path(root))
+            .unwrap()
+            .finish_index_job(&Default::default(), &[("fixture", "value")], 1)
+            .unwrap();
+    }
+
     #[test]
     fn zit_a_failed_pinned_open_is_not_reopened_by_the_pass_but_a_callers_request_opens_it() {
         let (_tmp, root, builder, daemon) = fixture(false);
@@ -136,6 +143,7 @@ mod integration {
         assert!(!daemon.engine.projects.roots().contains(&root));
 
         builder.held.lock().unwrap().insert(root.clone());
+        record_finished_build(&root);
         daemon.pinned_pass();
         assert_eq!(builder.ensures.load(Ordering::SeqCst), 2);
         assert!(daemon.engine.projects.roots().contains(&root));
@@ -163,6 +171,7 @@ mod integration {
         assert!(!daemon.engine.projects.roots().contains(&root));
 
         builder.held.lock().unwrap().insert(root.clone());
+        record_finished_build(&root);
         daemon.pinned_pass();
         assert_eq!(builder.ensures.load(Ordering::SeqCst), 2);
         assert!(!daemon.engine.projects.roots().contains(&root));
