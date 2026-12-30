@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-use super::is_unnamed_source_with::is_unnamed_source_with;
+use super::count_unnamed;
 use super::pruned_scope::PrunedScope;
 use super::read_unnamed_twins::read_unnamed_twins;
 use super::scoped::Scoped;
@@ -122,16 +122,17 @@ fn walk_unnamed(
             state.pruned.unnamed.insert(item.key);
             continue;
         }
-        match item.classification.as_deref() {
-            None if !directory => stats.passed_over_data += 1,
-            Some(path) if !directory && !is_unnamed_source_with(
-                files, path, item.raw.as_deref(), Some(&state.config.overrides), Some(state.root),
-            ) => {
-                tally_skip(Some(stats), path);
-            }
-            _ if state.unnamed_held.insert(item.key) => stats.not_indexed_unnamed += 1,
-            _ => {}
-        }
+        count_unnamed(
+            files,
+            state.root,
+            state.config,
+            item.key,
+            directory,
+            item.classification.as_deref(),
+            item.raw.as_deref(),
+            &mut state.unnamed_held,
+            stats,
+        );
     }
 }
 

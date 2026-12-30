@@ -15,14 +15,14 @@ pub(in crate::discover) fn find_ignored_embedded_repos(
     include_ignored: Option<&GitignoreRules>,
     prefix: &str,
     folder: &str,
-) -> Vec<String> {
+) -> Option<Vec<String>> {
     let Some(include_ignored) = include_ignored else {
-        return Vec::new();
+        return Some(Vec::new());
     };
     let defaults = defaults_only_ignore();
     let opted_in = |rel: &str| include_ignored.ignores(&normalize_path(&format!("{prefix}{rel}")));
     let mut repos = Vec::new();
-    for dir in list_ignored_dirs(vcs, repo_dir) {
+    for dir in list_ignored_dirs(vcs, repo_dir)? {
         if defaults.ignores(&dir) {
             continue;
         }
@@ -33,5 +33,5 @@ pub(in crate::discover) fn find_ignored_embedded_repos(
             repos.extend(nested.into_iter().filter(|repo| opted_in(repo)));
         }
     }
-    repos
+    Some(repos)
 }

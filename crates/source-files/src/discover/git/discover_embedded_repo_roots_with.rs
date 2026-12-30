@@ -42,14 +42,16 @@ fn visit(
     let mut candidates = Vec::new();
     if let Ok(listing) = vcs.untracked_folders(repo) {
         for entry in &listing {
-            if entry.ends_with('/') && !defaults.ignores(entry) {
-                candidates.extend(find_nested_git_repos(vcs, files, &repo.join(entry), entry, folder));
+            let entry = entry.to_string_lossy();
+            if entry.ends_with('/') && !defaults.ignores(&entry) {
+                candidates.extend(find_nested_git_repos(vcs, files, &repo.join(&*entry), &entry, folder));
             }
         }
     }
     if let Ok(nested) = vcs.nested_repositories(repo) {
         let repo_ignore = build_default_ignore_with(vcs, files, repo);
         for rel in nested {
+            let rel = rel.to_string_lossy().into_owned();
             let rel_dir = if rel.ends_with('/') { rel.clone() } else { format!("{rel}/") };
             if !gitlink_embedded_repo_skipped(&rel_dir, prefix, &defaults, &repo_ignore, include_ignored)
                 && classify_git_dir(vcs, &repo.join(&rel)) == GitDirKind::Embedded
@@ -58,7 +60,7 @@ fn visit(
             }
         }
     }
-    candidates.extend(find_ignored_embedded_repos(vcs, files, repo, include_ignored, prefix, folder));
+    candidates.extend(find_ignored_embedded_repos(vcs, files, repo, include_ignored, prefix, folder).unwrap_or_default());
     for rel in candidates {
         let full = normalize_path(&format!("{prefix}{rel}"));
         out.push(full.clone());

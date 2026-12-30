@@ -28,7 +28,7 @@ impl Vcs for FixtureVcs {
         })
     }
 
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         self.0.as_ref().ok_or(VcsError::NotAWorkingCopy)?;
         Ok(vec!["left/hidden/".into()])
     }
@@ -43,12 +43,12 @@ impl Vcs for FixtureVcs {
         Ok(false)
     }
 
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         self.0.as_ref().ok_or(VcsError::NotAWorkingCopy)?;
         Ok(vec![])
     }
 
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         self.0.as_ref().ok_or(VcsError::NotAWorkingCopy)?;
         Ok(vec![])
     }

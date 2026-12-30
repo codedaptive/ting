@@ -15,7 +15,7 @@ mod integration {
         fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> {
             Ok(dir.join(".git"))
         }
-        fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+        fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
             Ok(vec!["repos/".into()])
         }
         fn own_repository(&self, dir: &Path) -> Result<OwnRepository, VcsError> {
@@ -39,10 +39,10 @@ mod integration {
         fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
             Err(VcsError::Unavailable)
         }
-        fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+        fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
             Err(VcsError::Unavailable)
         }
-        fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+        fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
             Err(VcsError::Unavailable)
         }
         fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> {

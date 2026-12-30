@@ -18,8 +18,8 @@ mod integration {
         fs::write(root.join("child/src/a.ts"), "x").unwrap();
         fs::write(root.join(".gitignore"), "build/\n/child/\n").unwrap();
         shared::test_repo::git(&root, &["init", "-q"]);
-        assert_eq!(list_git_ignored_directories(&GitVcs::default(), &root.join("app")), ["pkg/build/"]);
-        assert!(list_git_ignored_directories(&GitVcs::default(), &root.join("child")).is_empty());
+        assert_eq!(list_git_ignored_directories(&GitVcs::default(), &root.join("app")).unwrap(), ["pkg/build/"]);
+        assert!(list_git_ignored_directories(&GitVcs::default(), &root.join("child")).unwrap().is_empty());
         fs::remove_dir_all(&root).unwrap();
     }
 }

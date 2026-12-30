@@ -18,7 +18,7 @@ impl Vcs for ListedFiles {
             ..WorkingCopyFiles::default()
         })
     }
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Ok(vec!["hidden/".into()])
     }
     fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
@@ -36,10 +36,10 @@ impl Vcs for ListedFiles {
     fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> {
         Err(VcsError::Unavailable)
     }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
     fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> {

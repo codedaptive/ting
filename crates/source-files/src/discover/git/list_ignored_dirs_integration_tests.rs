@@ -15,7 +15,7 @@ mod integration {
         fs::write(root.join("repo/repos/a/a.ts"), "x").unwrap();
         fs::write(root.join("repo/.gitignore"), "/repos/\n").unwrap();
         shared::test_repo::git(&root.join("repo"), &["init", "-q"]);
-        assert_eq!(list_ignored_dirs(&GitVcs::default(), &root.join("repo")), ["repos/"]);
+        assert_eq!(list_ignored_dirs(&GitVcs::default(), &root.join("repo")).unwrap(), ["repos/"]);
         fs::remove_dir_all(&root).unwrap();
     }
 }

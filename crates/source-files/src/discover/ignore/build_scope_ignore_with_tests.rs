@@ -9,7 +9,7 @@ use ccvcslib::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, Working
 struct IgnoresGen;
 
 impl Vcs for IgnoresGen {
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Ok(vec!["gen/".into()])
     }
     fn revision(&self, _: &Path) -> Result<Revision, VcsError> {
@@ -30,10 +30,10 @@ impl Vcs for IgnoresGen {
     fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
     fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> {

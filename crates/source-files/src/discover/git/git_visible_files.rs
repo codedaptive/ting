@@ -4,7 +4,7 @@ use std::path::Path;
 use crate::file_access::{canonical_path, entry_kind_of};
 use ::shared::{EntryKind, FileSource, FileSourceError};
 use crate::discover::collapse_ignored_listing;
-use super::GitFileScan;
+use super::{count_git_unnamed, GitFileScan};
 use crate::discover::collect_git_files;
 use crate::discover::collect_included_files_with;
 use crate::discover::count_unheld_ignored;
@@ -12,7 +12,7 @@ use crate::discover::is_ignored_by_enclosing_repo;
 use crate::discover::list_git_ignored_directories;
 use crate::discover::optional_rules;
 use crate::discover::UniquePaths;
-use crate::discover::build_scope_ignore_with;
+use crate::discover::build_scope_ignore_listed;
 use crate::discover::ScanConfig;
 use crate::discover::ScanSkipStats;
 use crate::discover::ScopeIgnore;
@@ -32,6 +32,7 @@ pub(in crate::discover) fn git_visible_files(
     }
     let include_ignored = optional_rules(&config.include_ignored);
     let (mut paths, mut embedded_roots) = (UniquePaths::default(), Vec::new());
+    let mut unnamed = Vec::new();
     let folder = &config.index_folder;
     let mut scan = GitFileScan {
         vcs,
@@ -39,11 +40,20 @@ pub(in crate::discover) fn git_visible_files(
         include_ignored: include_ignored.as_ref(),
         folder,
         paths: &mut paths,
+        unnamed: &mut unnamed,
         embedded_roots: &mut embedded_roots,
     };
     collect_git_files(&mut scan, root, "")?;
-    let scope = build_scope_ignore_with(vcs, files, root, config, Some(&embedded_roots));
-    let (kept, dropped): (Vec<String>, Vec<String>) = paths.order.into_iter().partition(|file| !scope.ignores(file));
+    let git_ignored_dirs = list_git_ignored_directories(vcs, root)?;
+    let scope = build_scope_ignore_listed(vcs, files, root, config, Some(&embedded_roots), git_ignored_dirs);
+    let mut listed = BTreeSet::new();
+    if ignored.is_some() {
+        listed = collapse_ignored_listing(scope.git_ignored_dirs.iter().map(String::as_str), folder);
+        for rel in &embedded_roots {
+            listed.extend(embedded_listing(vcs, root, rel, folder)?);
+        }
+    }
+    let (kept, mut dropped): (Vec<String>, Vec<String>) = paths.order.into_iter().partition(|file| !scope.ignores(file));
     let mut visible = UniquePaths::default();
     let mut unnamed_held = HashSet::new();
     let included = collect_included_files_with(
@@ -59,25 +69,20 @@ pub(in crate::discover) fn git_visible_files(
         visible.insert(file);
     }
     if let Some(stats) = ignored {
-        let pruned = pruned_paths(vcs, files, root, &scope, &embedded_roots, &dropped, folder);
+        dropped.extend(count_git_unnamed(files, root, config, &scope, &unnamed, &mut unnamed_held, stats));
+        let pruned = pruned_paths(files, root, &scope, &listed, &dropped);
         count_unheld_ignored(files, root, &pruned, &visible.held, config, &mut unnamed_held, stats);
     }
     Some(visible.order)
 }
 
 fn pruned_paths(
-    vcs: &dyn Vcs,
     files: &dyn FileSource,
     root: &Path,
     scope: &ScopeIgnore,
-    embedded_roots: &[String],
+    listed: &BTreeSet<String>,
     dropped: &[String],
-    folder: &str,
 ) -> BTreeSet<String> {
-    let mut listed = collapse_ignored_listing(scope.git_ignored_dirs.iter().map(String::as_str), folder);
-    for rel in embedded_roots {
-        listed.extend(embedded_listing(vcs, root, rel, folder));
-    }
     let tops = dropped.iter().map(|file| {
         file.match_indices('/').map(|(at, _)| &file[..=at]).find(|folder| scope.ignores(folder)).unwrap_or(file)
     });
@@ -101,10 +106,12 @@ fn pruned_paths(
         .collect()
 }
 
-fn embedded_listing(vcs: &dyn Vcs, root: &Path, rel: &str, folder: &str) -> Vec<String> {
-    let entries = list_git_ignored_directories(vcs, &root.join(rel));
-    collapse_ignored_listing(entries.iter().map(String::as_str), folder)
-        .into_iter()
-        .map(|entry| format!("{rel}{entry}"))
-        .collect()
+fn embedded_listing(vcs: &dyn Vcs, root: &Path, rel: &str, folder: &str) -> Option<Vec<String>> {
+    let entries = list_git_ignored_directories(vcs, &root.join(rel))?;
+    Some(
+        collapse_ignored_listing(entries.iter().map(String::as_str), folder)
+            .into_iter()
+            .map(|entry| format!("{rel}{entry}"))
+            .collect(),
+    )
 }

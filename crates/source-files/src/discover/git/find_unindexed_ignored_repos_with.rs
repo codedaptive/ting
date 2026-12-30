@@ -24,7 +24,7 @@ pub(in crate::discover) fn find_unindexed_ignored_repos_with(
     let include_ignored = optional_rules(&config.include_ignored);
     let opted_in = |rel: &str| include_ignored.as_ref().is_some_and(|rules| rules.ignores(&normalize_path(rel)));
     let mut repos = Vec::new();
-    for dir in list_ignored_dirs(vcs, root) {
+    for dir in list_ignored_dirs(vcs, root).unwrap_or_default() {
         if defaults.ignores(&dir) || opted_in(&dir) {
             continue;
         }

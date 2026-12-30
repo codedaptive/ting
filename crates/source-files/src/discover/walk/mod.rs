@@ -1,6 +1,9 @@
 mod collect_included_files_with;
 mod count_unheld_ignored;
 mod count_unheld_ignored_unreadable;
+mod count_unnamed;
+#[cfg(test)]
+mod count_unnamed_tests;
 mod unnamed_match;
 mod unnamed_twin;
 mod unnamed_twins;
@@ -33,6 +36,8 @@ mod unique_paths;
 mod unique_paths_insert;
 pub(in crate::discover) use collect_included_files_with::collect_included_files_with;
 pub(in crate::discover) use count_unheld_ignored::count_unheld_ignored;
+pub(in crate::discover) use count_unnamed::count_unnamed;
+pub(in crate::discover) use unnamed_twin::unnamed_twin;
 pub(in crate::discover) use has_git_or_index_part::has_git_or_index_part;
 pub(in crate::discover) use include_static_roots::include_static_roots;
 pub use is_index_folder::is_index_folder;

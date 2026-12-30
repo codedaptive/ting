@@ -2,7 +2,11 @@ use std::path::{Path, PathBuf};
 
 use ::shared::{EntryKind, LinkTarget, UnnamedEntry};
 
-pub(super) fn unnamed_twin(dir: &Path, index: usize, entry: &UnnamedEntry) -> Option<(Option<PathBuf>, EntryKind)> {
+pub(in crate::discover) fn unnamed_twin(
+    dir: &Path,
+    index: usize,
+    entry: &UnnamedEntry,
+) -> Option<(Option<PathBuf>, EntryKind)> {
     let kind = match entry.target {
         Some(LinkTarget::Followed(kind)) => kind,
         Some(LinkTarget::Broken | LinkTarget::CannotFollow) => return None,
