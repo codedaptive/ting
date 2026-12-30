@@ -128,6 +128,7 @@ pub(in crate::database) mod layer_depth;
 pub(in crate::database) mod layer_pending_references;
 pub(in crate::database) mod layer_stamps;
 mod layered_begin_index_job;
+mod layered_fill_search_counts;
 mod layered_catalog_reads;
 mod layered_completion;
 mod layered_copied_in;
@@ -366,6 +367,8 @@ mod insert_or_ignore_tests;
 mod into_store_tests;
 #[cfg(test)]
 mod layered_begin_index_job_tests;
+#[cfg(test)]
+mod layered_fill_search_counts_tests;
 #[cfg(test)]
 mod layered_catalog_reads_tests;
 #[cfg(test)]

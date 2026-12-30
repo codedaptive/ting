@@ -58,6 +58,9 @@ pub enum StoreError {
     MetadataSetAndRemoved {
         key: String,
     },
+    Unsettled {
+        tries: usize,
+    },
 }
 
 impl fmt::Display for StoreError {
@@ -127,6 +130,9 @@ impl fmt::Display for StoreError {
             }
             StoreError::MetadataSetAndRemoved { key } => {
                 write!(f, "the metadata key `{key}` is named both to set and to remove")
+            }
+            StoreError::Unsettled { tries } => {
+                write!(f, "the index kept changing through {tries} reads; no answer from one state")
             }
         }
     }

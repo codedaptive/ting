@@ -29,6 +29,38 @@ mod integration {
     }
 
     #[test]
+    fn zit_bm25_totals_read_one_state() {
+        for (shadowed, before, after) in [
+            (&[][..], SearchTotals { documents: 3, tokens: 12 }, SearchTotals { documents: 4, tokens: 15 }),
+            (&["b.ts"][..], SearchTotals { documents: 2, tokens: 9 }, SearchTotals { documents: 3, tokens: 12 }),
+        ] {
+            let (_dir, store) = fixture("bm25-totals-one-state");
+            let path = store.path().to_path_buf();
+            crate::database::test_store::commit_after_read(&store, |table, _| table == "search_lengths", 1, move || {
+                let writer = crate::Store::open_writer(&path).unwrap();
+                let mut d = node("d", "delta", "d.ts", 1);
+                d.qualified_name = "delta".into();
+                writer.write_batch(&StoreBatch { nodes: &[d], ..Default::default() }).unwrap();
+            });
+            assert_eq!(store.search_totals(shadowed).unwrap(), before, "shadowed: {shadowed:?}");
+            assert_eq!(store.search_totals(shadowed).unwrap(), after, "shadowed: {shadowed:?}");
+        }
+    }
+
+    #[test]
+    fn zit_bm25_totals_refuse_a_corrupt_length() {
+        for shadowed in [&[][..], &["a.ts"][..]] {
+            let (_dir, store) = fixture("bm25-totals-corrupt-length");
+            let db = rusqlite::Connection::open(store.path()).unwrap();
+            db.execute_batch("UPDATE search_lengths SET length = 'x' WHERE file_path = 'a.ts';").unwrap();
+            match store.search_totals(shadowed) {
+                Err(StoreError::Row(crate::row::RowError::WrongType { column: "length", .. })) => {}
+                other => panic!("shadowed {shadowed:?}: expected a wrong-type length error: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
     fn zit_bm25_totals_refuse_pending_counts() {
         let (_dir, store) = fixture("bm25-totals-pending");
         store.set_metadata("search_counts_pending", "1", 0).unwrap();

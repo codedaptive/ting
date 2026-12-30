@@ -103,4 +103,32 @@ mod integration {
         assert_eq!(term_rows(&raw), expected_terms());
         assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
     }
+
+    #[test]
+    fn zit_fill_search_counts_moves_revision_but_not_content_revision() {
+        for case in ["fill_search_counts", "write_batch nodes", "delete_file_rows"] {
+            let (_dir, store) = writer("fill-search-content-revision");
+            let nodes = [node("a", "alpha", "x.ts", 1), node("b", "beta", "y.ts", 1)];
+            store.finish_index_job(&StoreBatch { nodes: &nodes, ..Default::default() }, &[], 1).unwrap();
+            store.fill_search_counts().unwrap();
+            let before = (store.revision().unwrap(), store.content_revision().unwrap());
+            match case {
+                "fill_search_counts" => store.fill_search_counts().unwrap(),
+                "write_batch nodes" => {
+                    store.write_batch(&StoreBatch { nodes: &[node("c", "gamma", "z.ts", 1)], ..Default::default() }).unwrap();
+                }
+                "delete_file_rows" => {
+                    store.delete_file_rows("x.ts").unwrap();
+                }
+                _ => unreachable!(),
+            }
+            let after = (store.revision().unwrap(), store.content_revision().unwrap());
+            assert_ne!(after.0, before.0, "{case}: revision moves");
+            if case == "fill_search_counts" {
+                assert_eq!(after.1, before.1, "{case}: content revision stays");
+            } else {
+                assert_ne!(after.1, before.1, "{case}: content revision moves");
+            }
+        }
+    }
 }

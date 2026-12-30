@@ -6,8 +6,6 @@ pub(in crate::database) fn is_content_table(table: &str) -> bool {
             | "unresolved_refs"
             | "files"
             | "name_segment_vocab"
-            | "search_lengths"
-            | "search_terms"
             | "path_tombstones"
             | "edge_overrides"
             | "reference_overrides"
