@@ -11,7 +11,7 @@ fn only_stale_held_records_inside_the_root_are_listed() {
     let root = Path::new("/stale-records");
     let files = MemoryFileSource::from_fixture(root, &FileSourceFixture::contract(), None, false);
     let vcs = SparseHead { root: root.to_path_buf(), ..Default::default() };
-    let top = SparseTop::Under { top: root.to_path_buf(), prefix: String::new() };
+    let top = SparseTop::Under { top: root.to_path_buf(), prefix: String::new(), left_out: Some(Default::default()) };
     for (path, expected) in [
         ("held/gone.rs", vec!["held/gone.rs"]),
         ("left/gone.rs", vec![]),

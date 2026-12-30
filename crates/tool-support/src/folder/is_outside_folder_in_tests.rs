@@ -1,5 +1,5 @@
 // codechi:test zut
-use super::is_outside_folder::index_path;
+use super::is_outside_folder_in::index_path;
 
 #[test]
 fn index_path_normalises_or_refuses() {

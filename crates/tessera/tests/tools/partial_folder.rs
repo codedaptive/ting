@@ -19,8 +19,8 @@ use ::tool_nav::handlers::impact::handle_impact::handle_impact;
 use ::tool_node::handlers::node::handle_file_view;
 use ::tool_status::handlers::status::{handle_status, StatusLineage};
 use ::tool_support::folder::{
-    is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_counts,
-    PARTIAL_INDEX_SIGN,
+    is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, sparse_hold_of,
+    sparse_top_of, unheld_path_counts, SparseHold, PARTIAL_INDEX_SIGN,
 };
 use ::tool_support::completeness::{stale_files_with, NotIndexedCounts};
 use ::tool_support::handlers::test_graph::symbol;
@@ -66,6 +66,20 @@ pub(crate) fn init_git(root: &Path) {
             "-qm",
             "fixture",
         ],
+    );
+}
+
+#[test]
+fn zit_sparse_hold_keeps_present_skip_worktree_path_held_by_patterns() {
+    let repo = TempDir::new("present-skip-worktree");
+    init_git(&repo.path);
+    git(&repo.path, &["sparse-checkout", "set", "inside", "outside"]);
+    git(&repo.path, &["update-index", "--skip-worktree", "outside/b.rs"]);
+    assert!(repo.path.join("outside/b.rs").exists());
+    let vcs = ::shared::git::default_vcs();
+    assert_eq!(
+        sparse_hold_of(&vcs, &sparse_top_of(&vcs, &repo.path), "outside/b.rs"),
+        SparseHold::Held,
     );
 }
 
@@ -209,7 +223,7 @@ fn unheld_count((case, expected): (&str, NotIndexedCounts)) {
         std::fs::create_dir_all(dir.path.join("layout")).unwrap();
         std::fs::write(dir.path.join("layout/theme.liquid"), "{{ content_for_layout }}\n").unwrap();
     }
-    assert_eq!(unheld_path_counts(&dir.path), expected, "{case}");
+    assert_eq!(unheld_path_counts(&dir.path), Some(expected), "{case}");
 }
 cases!(unheld_count;
     zit_unheld_git_sparse: ("git-sparse", NotIndexedCounts { code: 1, data: 1 }),
@@ -362,6 +376,18 @@ fn zit_flat_grep_nested_in_a_sparse_repository_leaves_out_a_left_out_path() {
     let args = json!({"pattern": "alpha"}).as_object().unwrap().clone();
     let text = &handle_grep(&project, &args, None).content[0].text;
     assert!(text.contains("inside/a.rs"), "{text}");
+}
+
+#[test]
+fn zit_stale_files_skips_skip_worktree_without_patterns() {
+    let files = [file_record("outside/b.rs", Language::Rust, 1)];
+    let fixture = TestProject::with_rows("skip-worktree-stale", &[], &[], &files, true);
+    init_git(fixture.root());
+    git(fixture.root(), &["update-index", "--skip-worktree", "outside/b.rs"]);
+    std::fs::remove_file(fixture.root().join("outside/b.rs")).unwrap();
+    assert!(!fixture.root().join(".git/info/sparse-checkout").exists());
+    let stale = stale_files_with(fixture.open().file_source(), fixture.root(), &files);
+    assert!(!stale.contains(&"outside/b.rs".to_string()), "{stale:?}");
 }
 
 #[test]
@@ -618,7 +644,6 @@ fn outside_path(case: &str) {
             case,
             "present" | "full" | "nowhere" | "untracked" | "partial_component" | "dot_dot"
                 | "deleted_held" | "deleted_held_covering" | "deleted_no_patterns"
-                | "skip_worktree_patterns_hold"
         ),
         "{case}"
     );

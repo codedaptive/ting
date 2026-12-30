@@ -4,7 +4,7 @@ use crate::explore::context::find_relevant_context;
 use crate::explore::context::FindRelevantContextOptions;
 use ::graph::graph::cobol_copybooks::find_named_copybooks;
 use ::graph::graph::reader::GraphReader;
-use ::tool_support::folder::{is_outside_index, SparseTop};
+use ::tool_support::folder::{is_outside_index_in, SparseTop};
 use ::tool_support::handlers::focus::in_focus;
 use ::tool_support::handlers::symbols::find_all_symbols;
 use ::tool_support::project::IndexedProject;
@@ -69,7 +69,7 @@ pub(crate) fn gather_explore(
     let (outside_paths, unresolved_paths) = pins
         .unresolved_path_spans
         .into_iter()
-        .partition(|p| is_outside_index(project, p));
+        .partition(|p| is_outside_index_in(project, top, p));
     let mut g = ExploreGather {
         query,
         match_query,

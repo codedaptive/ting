@@ -2,7 +2,9 @@
 //! does not hold, and the texts that say so.
 
 mod is_outside_folder;
+mod is_outside_folder_in;
 mod is_outside_index;
+mod is_outside_index_in;
 mod is_partial_folder;
 mod is_partial_index;
 mod jj_folder_prefixes;
@@ -28,7 +30,9 @@ mod unread;
 mod view_failed;
 mod view_file_bytes;
 pub use is_outside_folder::is_outside_folder;
+pub use is_outside_folder_in::is_outside_folder_in;
 pub use is_outside_index::is_outside_index;
+pub use is_outside_index_in::is_outside_index_in;
 pub use is_partial_folder::is_partial_folder;
 pub use is_partial_index::is_partial_index;
 pub(crate) use jj_folder_prefixes::jj_folder_prefixes;
@@ -52,7 +56,7 @@ pub use unread::Unread;
 pub use view_failed::ViewFailed;
 pub use view_file_bytes::view_file_bytes;
 #[cfg(test)]
-mod is_outside_folder_tests;
+mod is_outside_folder_in_tests;
 #[cfg(test)]
 mod jj_sparse_prefixes_tests;
 #[cfg(test)]

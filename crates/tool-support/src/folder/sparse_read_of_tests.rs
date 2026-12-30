@@ -7,7 +7,7 @@ use std::path::PathBuf;
 fn sparse_read_of_maps_membership_and_folder_kind() {
     let root = PathBuf::from("/sparse-read");
     let vcs = SparseHead { root: root.clone(), ..Default::default() };
-    let top = SparseTop::Under { top: root, prefix: String::new() };
+    let top = SparseTop::Under { top: root, prefix: String::new(), left_out: Some(Default::default()) };
     for (name, path, layered, expected) in [
         ("held flat", "held/a.rs", false, SparseRead::Disk),
         ("held layered", "held/a.rs", true, SparseRead::Disk),

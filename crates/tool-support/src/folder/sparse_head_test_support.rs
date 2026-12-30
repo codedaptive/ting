@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use ::ccvcslib::{
     ChangedPath, Changes, ChangesSince, ConfigScope, ConfigSetting, Revision, RevisionEntry,
-    RevisionEntryKind, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles,
+    RevisionEntryKind, SiblingWorkingCopy, TrackedEntry, Vcs, VcsError, WorkingCopyFiles,
 };
 
 #[derive(Default)]
@@ -12,6 +12,8 @@ pub(crate) struct SparseHead {
     pub error: Option<VcsError>,
     pub blob: Option<(&'static str, &'static [u8])>,
     pub changed: Option<Vec<ChangedPath>>,
+    pub tracked: Option<Vec<TrackedEntry>>,
+    pub tracked_error: Option<VcsError>,
     pub revision_error: bool,
     pub sparse_error: Option<VcsError>,
     pub checkout_off: bool,
@@ -94,7 +96,13 @@ impl Vcs for SparseHead {
     }
 
     fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> { unimplemented!() }
-    fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
+    fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { Ok(Vec::new()) }
+    fn tracked_entries(&self, _: &Path) -> Result<Vec<TrackedEntry>, VcsError> {
+        match &self.tracked_error {
+            Some(error) => Err(error.clone()),
+            None => Ok(self.tracked.clone().unwrap_or_default()),
+        }
+    }
     fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> { unimplemented!() }
     fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> { unimplemented!() }
     fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
