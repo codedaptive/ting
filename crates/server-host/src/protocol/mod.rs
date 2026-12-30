@@ -90,6 +90,10 @@ mod revision_recorded;
 #[cfg(test)]
 mod revision_recorded_tests;
 pub mod serve_lines;
+mod serve_lines_with_drain;
+pub(crate) use serve_lines_with_drain::serve_lines_with_drain;
+#[cfg(test)]
+mod serve_lines_with_drain_tests;
 mod session;
 mod session_cli_command;
 mod status_builder_reads;
@@ -104,6 +108,7 @@ mod session_dispatch;
 mod session_handle_line;
 mod session_handle_line_with_events;
 mod session_index_write;
+mod session_line_handler;
 mod session_new;
 mod session_project_register;
 mod session_release_project;

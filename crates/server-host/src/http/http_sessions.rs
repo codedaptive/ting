@@ -1,14 +1,25 @@
-//! The live HTTP sessions of one machine server.
-
 use super::http_session_entry::HttpSessionEntry;
+use super::ting_http::TingHttp;
+use ccsrv_daemon::Drain;
+use ccsrv_ipc::lock_ignoring_poison;
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex, OnceLock, Weak};
+use std::time::Instant;
 
-/// The live HTTP sessions by `Mcp-Session-Id`, each with when a request last used it. A session lives until a
-/// DELETE ends it (`end`), until `HTTP_SESSION_IDLE` passes with no request for it, or until it is the least
-/// recently used when `MAX_HTTP_SESSIONS` are live and one more is opened. `find` and `open` take the time as
-/// `now` so the caller's clock decides expiry.
 #[derive(Default)]
 pub struct HttpSessions {
-    pub(super) live: Mutex<HashMap<String, HttpSessionEntry>>,
+    pub(super) drain: Drain,
+    pub(super) live: Mutex<HashMap<String, Weak<Mutex<Instant>>>>,
+    pub(super) unbound: Mutex<ccsrv_mcp::HttpSessions<HttpSessionEntry>>,
+    pub(super) transport: OnceLock<Arc<ccsrv_mcp::HttpShared<TingHttp>>>,
+}
+
+impl HttpSessions {
+    pub(super) fn with_table<R>(
+        &self,
+        apply: impl FnOnce(&ccsrv_mcp::HttpSessions<HttpSessionEntry>) -> R,
+    ) -> R {
+        let unbound = lock_ignoring_poison(&self.unbound);
+        apply(self.transport.get().map_or(&*unbound, |http| &http.sessions))
+    }
 }
