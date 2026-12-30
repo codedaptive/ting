@@ -1,6 +1,7 @@
+use std::collections::HashSet;
 use std::sync::atomic::AtomicBool;
 
-use super::super::move_below::{catch_up_over_move, must_build_again, MoveInputs, MoveOutcome};
+use super::super::move_below::{catch_up_over_move, must_build_again, MoveInputs, MoveOutcome, SourcedEdge};
 use super::edge_then::edge_then;
 use super::graph_catch_up::GraphCatchUp;
 use super::graph_move::GraphMove;
@@ -35,11 +36,12 @@ pub fn catch_up_graph_copy(
     LayerFileWrites::replace_layers_below(copy, graph_move.chain_then)?;
     copy.begin_index_job(stamp)?;
     let mut views = MoveViews::read(copy, graph_move, moved)?;
-    let held = held_edges(copy, &views.held)?;
+    let mut held = held_edges(copy, graph_move.below_then, &views)?;
     if !write_moved_rows(copy, graph_move.tree, graph_move.in_scope, views.rows_to_write(graph_move), options, cancel)? {
         return Ok(GraphCatchUp::Stopped);
     }
     views.read_after(copy, graph_move)?;
+    let vanished = take_vanished_replacements(&views, &mut held);
     let sets = MoveSets::read(copy, graph_move, &views, &held)?;
     let own_blob = |path: &str| graph_move.blobs_own.get(path).cloned();
     let below_blob = |path: &str| graph_move.blobs_now.get(path).cloned();
@@ -64,7 +66,12 @@ pub fn catch_up_graph_copy(
         layer_nodes_before: &MoveViews::view(&views.before),
         layer_nodes_after: &MoveViews::view(&views.after),
         node_file: &node_file,
-        begin: &|| Ok(()),
+        begin: &|| {
+            if !vanished.is_empty() {
+                LayerFileWrites::drop_own_edges(copy, &vanished)?;
+            }
+            Ok(())
+        },
         held_edges: &held,
         hidden_edge_then: &hidden_edge_then,
         edges_below_now_into: &edges_below_now_into,
@@ -86,11 +93,31 @@ pub fn catch_up_graph_copy(
     };
     match catch_up_over_move(copy, copy, &inputs)? {
         MoveOutcome::BuildAgain => return Ok(GraphCatchUp::BuildAgain),
-        MoveOutcome::Reached(work) => write_graph_move(copy, &work, stamp)?,
+        MoveOutcome::Reached(work) => {
+            write_graph_move(copy, &work, &sets, graph_move.below_then, &held, stamp)?;
+        }
         MoveOutcome::Current | MoveOutcome::Recorded => {}
     }
     if !resolve_pending(copy, graph_move.tree, options, cancel)? {
         return Ok(GraphCatchUp::Stopped);
     }
     Ok(GraphCatchUp::Caught)
+}
+
+fn take_vanished_replacements(views: &MoveViews, held: &mut Vec<SourcedEdge>) -> Vec<EdgeKey> {
+    let live: HashSet<_> = views.moved.iter()
+        .filter(|path| !views.held.contains_key(*path))
+        .filter_map(|path| views.after.get(path))
+        .flatten()
+        .map(|node| node.id.as_str())
+        .collect();
+    let mut vanished = Vec::new();
+    held.retain(|row| {
+        if views.held.contains_key(&row.file) || !views.moved.contains(&row.file) || live.contains(row.edge.source.as_str()) {
+            return true;
+        }
+        vanished.push(EdgeKey::from(&row.edge));
+        false
+    });
+    vanished
 }

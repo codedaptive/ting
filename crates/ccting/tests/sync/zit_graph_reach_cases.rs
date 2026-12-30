@@ -156,3 +156,5 @@ fn zit_override_caller_shifts_below() {
     }
     assert_eq!(moved.overrides, control.overrides, "moved and fresh foo overrides differ");
 }
+
+mod catch_up_rebase;

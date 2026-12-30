@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use super::super::move_below::SourcedEdge;
 use super::config_files::config_files;
@@ -9,9 +9,10 @@ use super::move_views::MoveViews;
 use super::reference_names::reference_names;
 use super::sourced_edges::sourced_edges;
 use ::resolve::{definition_delta, definition_reach, DefinitionReach};
+use ::resolve_base::import_path::is_esm_language;
 use ::resolve_base::store_context::StoreContext;
 use ::shared::{Language, Node};
-use ::store::{EdgeReads, OverlayBase, Store, StoreError};
+use ::store::{EdgeReads, OverlayBase, ReferenceKey, Store, StoreError};
 
 pub(super) struct MoveSets {
     pub delta_below: BTreeSet<String>,
@@ -22,6 +23,8 @@ pub(super) struct MoveSets {
     pub moved_reference_names: BTreeSet<String>,
     pub layer_reference_names: BTreeSet<String>,
     pub reference_languages: BTreeSet<Language>,
+    pub config_definition_names: BTreeSet<String>,
+    pub config_parked: HashSet<ReferenceKey>,
     pub config_languages_moved: BTreeSet<Language>,
     pub layer_view_changed_config_languages: BTreeSet<Language>,
     pub config_languages_before: BTreeSet<Language>,
@@ -54,6 +57,20 @@ impl MoveSets {
             })
             .cloned()
             .collect();
+        let mut reference_languages: BTreeSet<_> = held_edges.iter().map(|row| row.language).collect();
+        let inherited = configs.difference(&config_files_before)
+            .filter(|path| !config_files_after.contains(*path)).cloned().collect();
+        let config_definition_names = inherited_config_names(views, &inherited);
+        let mut config_parked = HashSet::new();
+        if !config_definition_names.is_empty() {
+            let names: Vec<_> = config_definition_names.iter().map(String::as_str).collect();
+            for (reference, node) in graph_move.below_now.failed_references_named(&names)? {
+                if is_esm_language(node.language) && !views.holds_after(graph_move, &node.file_path) {
+                    reference_languages.insert(node.language);
+                    config_parked.insert(ReferenceKey::from(&reference));
+                }
+            }
+        }
         let moved_out = moved_out_edges(graph_move.below_then, &views.moved, &views.then)?
             .into_iter()
             .chain(moved_out_edges(graph_move.below_now, &views.moved, &views.now)?)
@@ -66,7 +83,9 @@ impl MoveSets {
             layer_view_changed_definition_names: delta(&views.before, &views.after),
             moved_reference_names: reference_names(&moved_out),
             layer_reference_names: reference_names(held_edges),
-            reference_languages: held_edges.iter().map(|row| row.language).collect(),
+            reference_languages,
+            config_definition_names,
+            config_parked,
             config_languages_moved: config_languages(&configs),
             layer_view_changed_config_languages: config_languages(&config_changed),
             config_languages_before: config_languages(&config_files_before),
@@ -75,6 +94,16 @@ impl MoveSets {
             config_files_after,
         })
     }
+}
+
+fn inherited_config_names(views: &MoveViews, inherited: &BTreeSet<String>) -> BTreeSet<String> {
+    if !config_languages(inherited).into_iter().any(is_esm_language) {
+        return BTreeSet::new();
+    }
+    let paths = views.held.keys().filter(|path| !views.moved.contains(*path)).cloned().collect();
+    let mut changes = definition_changes(&paths, &MoveViews::view(&views.now), &MoveViews::view(&views.after));
+    changes.retain(|change| change.before.iter().chain(&change.after).any(|node| is_esm_language(node.language)));
+    definition_delta(&changes)
 }
 
 fn moved_out_edges(

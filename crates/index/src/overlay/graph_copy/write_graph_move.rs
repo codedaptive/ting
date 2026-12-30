@@ -1,13 +1,22 @@
 use std::collections::HashSet;
 
-use super::super::move_below::MoveWork;
+use super::super::move_below::{MoveWork, SourcedEdge};
 use super::super::return_to_base::return_to_base;
+use super::move_sets::MoveSets;
+use super::sourced_edges::sourced_edges;
 use crate::engine::{resurrect_stale_resolution_edges, RETRY_PER_MODULE_CEILING, RETRY_PER_NAME_CEILING};
 use ::shared::{resurrect_ref_from_dropped_edge, UnresolvedReference};
 use ::store::layer_file::{EdgeOverride, LayerFileWrites, OverrideCause};
-use ::store::{EdgeKey, Store, StoreBatch, StoreError};
+use ::store::{EdgeKey, OverlayBase, ReferenceKey, Store, StoreBatch, StoreError};
 
-pub(super) fn write_graph_move(copy: &Store, work: &MoveWork, stamp: i64) -> Result<(), StoreError> {
+pub(super) fn write_graph_move(
+    copy: &Store,
+    work: &MoveWork,
+    sets: &MoveSets,
+    below_then: &dyn OverlayBase,
+    held: &[SourcedEdge],
+    stamp: i64,
+) -> Result<(), StoreError> {
     let references: Vec<UnresolvedReference> = work
         .edges_back
         .iter()
@@ -33,7 +42,10 @@ pub(super) fn write_graph_move(copy: &Store, work: &MoveWork, stamp: i64) -> Res
     if !leaving.is_empty() {
         return_to_base(copy, &leaving, stamp)?;
     }
-    let names: Vec<String> = work.resolve_names.iter().cloned().collect();
+    if !sets.config_parked.is_empty() {
+        drop_newly_parked_edges(copy, below_then, &sets.config_parked, held)?;
+    }
+    let names: Vec<String> = work.resolve_names.union(&sets.config_definition_names).cloned().collect();
     if !names.is_empty() {
         resurrect_stale_resolution_edges(copy, &names, &HashSet::new(), None)?;
         copy.requeue_retryable_parked_references(
@@ -43,4 +55,36 @@ pub(super) fn write_graph_move(copy: &Store, work: &MoveWork, stamp: i64) -> Res
         )?;
     }
     LayerFileWrites::replace_layers_below(copy, &work.record_last)
+}
+
+fn drop_newly_parked_edges(
+    copy: &Store,
+    below_then: &dyn OverlayBase,
+    parked: &HashSet<ReferenceKey>,
+    held: &[SourcedEdge],
+) -> Result<(), StoreError> {
+    let key = |row: &SourcedEdge| {
+        resurrect_ref_from_dropped_edge(&row.edge, &row.file, row.language).as_ref().map(ReferenceKey::from)
+    };
+    let sources: Vec<_> = parked.iter().map(|reference| reference.from_node_id.as_str()).collect();
+    let previous = below_then.edges_out_of(&sources, &[])?;
+    let mut changed = HashSet::new();
+    let mut hidden = Vec::new();
+    for row in sourced_edges(below_then, previous)? {
+        if let Some(reference) = key(&row).filter(|reference| parked.contains(reference)) {
+            changed.insert(reference);
+            hidden.push(EdgeKey::from(&row.edge));
+        }
+    }
+    if hidden.is_empty() {
+        return Ok(());
+    }
+    let replacements: Vec<_> = held
+        .iter()
+        .filter(|row| key(row).is_some_and(|reference| changed.contains(&reference)))
+        .map(|row| EdgeKey::from(&row.edge))
+        .collect();
+    LayerFileWrites::drop_own_edges(copy, &replacements)?;
+    LayerFileWrites::drop_edge_overrides(copy, &hidden)?;
+    Ok(())
 }
