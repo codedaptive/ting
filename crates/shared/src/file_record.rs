@@ -34,6 +34,8 @@ pub struct FileRecord {
     /// `Some(true)` or `Some(false)` (a written `None` reads back as `Some(false)`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub generated: Option<bool>,
+    #[serde(default)]
+    pub reads_env: Option<bool>,
 }
 
 impl FileRecord {
