@@ -16,5 +16,8 @@ mod integration {
         handle.write_batch(&StoreBatch { files: &overlay, nodes: &[node("n", "n", "noded.ts", 1)], ..Default::default() }).unwrap();
         handle.delete_file_rows("deleted.ts").unwrap();
         assert_eq!(handle.held_paths().unwrap(), BTreeSet::from(["changed.ts".into(), "deleted.ts".into(), "noded.ts".into()]));
+        handle.write_batch(&StoreBatch { files: &[file("own.ts", "own")], ..Default::default() }).unwrap();
+        handle.delete_file_rows("own.ts").unwrap();
+        assert_eq!(handle.held_paths().unwrap(), BTreeSet::from(["changed.ts".into(), "deleted.ts".into(), "noded.ts".into()]));
     }
 }

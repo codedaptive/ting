@@ -14,7 +14,6 @@ pub(in crate::database) fn drop_merged_file(
     path: &str,
     held: bool,
 ) -> Result<usize, StoreError> {
-    let shadowed = shadow.hides_path(path);
     let below = base.nodes_by_file(path)?;
     let mut ids: Vec<&str> = below.iter().map(|node| node.id.as_str()).collect();
     delete_rows_with_ids(rows, &[("layer_node_pairs", "base_node_id")], &ids)?;
@@ -28,7 +27,7 @@ pub(in crate::database) fn drop_merged_file(
         &ids,
     )?;
     let deleted = delete_rows_of_file(rows, path)? + ids.len();
-    if !held && (shadowed || !ids.is_empty() || base.file_by_path(path)?.is_some()) {
+    if !held && (!below.is_empty() || base.file_by_path(path)?.is_some()) {
         tombstone_path(rows, path)?;
     }
     Ok(deleted)
