@@ -1,3 +1,5 @@
+mod synthesis;
+
 use std::collections::BTreeMap;
 
 use persistence_kit::TypedValue;
@@ -17,5 +19,6 @@ mod override_rows_retarget;
 pub(super) struct OverrideRows {
     table: &'static str,
     causes: &'static str,
+    takes_synthesis: bool,
     key: BTreeMap<String, TypedValue>,
 }

@@ -5,7 +5,9 @@ use crate::StoreError;
 
 impl OverrideRows {
     pub(in crate::database::overlay) fn retarget(&self, rows: &dyn RowStore, to: Self) -> Result<u64, StoreError> {
-        if self.key == to.key || self.remove_key(rows)? == 0 {
+        if self.key == to.key
+            || rows.count(self.table, Some(&self.predicate(self.table))).map_err(StoreError::Kit)? == 0
+        {
             return Ok(0);
         }
         let predicate = self.predicate(self.causes);
@@ -14,8 +16,13 @@ impl OverrideRows {
         for row in causes {
             to.add_cause(rows, row.values["cause"].clone())?;
         }
+        if self.hidden_by_synthesis(rows)? {
+            to.hide_by_synthesis(rows)?;
+        } else {
+            to.hide(rows)?;
+        }
         rows.delete(self.causes, &predicate).map_err(StoreError::Kit)?;
-        to.hide(rows)?;
+        rows.delete(self.table, &self.predicate(self.table)).map_err(StoreError::Kit)?;
         Ok(1)
     }
 }

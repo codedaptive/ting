@@ -7,6 +7,7 @@ mod integration {
     use crate::database::test_store::writer;
     use crate::database::Store;
     use crate::database::StoreBatch;
+    use crate::HideCauses;
 
     #[test]
     fn zit_resurrect_reads_max_edge_id_tracks_live_rows_without_writing() {
@@ -42,9 +43,9 @@ mod integration {
         let revision = store.revision().unwrap();
         assert_eq!(reader.max_edge_id().unwrap(), last);
         assert_eq!(store.revision().unwrap(), revision);
-        store.delete_edges_by_id(&[last]).unwrap();
+        store.delete_edges_by_id(&[last], &HideCauses::new()).unwrap();
         assert_eq!(reader.max_edge_id().unwrap(), first);
-        store.delete_edges_by_id(&[first]).unwrap();
+        store.delete_edges_by_id(&[first], &HideCauses::new()).unwrap();
         assert_eq!(reader.max_edge_id().unwrap(), 0);
     }
 }

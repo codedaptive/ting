@@ -12,6 +12,7 @@ impl OverrideRows {
         Self {
             table: "edge_overrides",
             causes: "edge_override_causes",
+            takes_synthesis: true,
             key: BTreeMap::from([
                 ("source".into(), TypedValue::Text(key.source.clone())),
                 ("target".into(), TypedValue::Text(key.target.clone())),

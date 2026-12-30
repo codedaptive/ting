@@ -9,6 +9,7 @@ mod integration {
     use crate::database::Store;
     use crate::database::StoreBatch;
     use crate::database::StoreError;
+    use crate::HideCauses;
     use crate::schema::STORE_SCHEMA_VERSION;
     use crate::test_dir::TestDir;
 
@@ -212,7 +213,7 @@ mod integration {
             Err(StoreError::ReadOnly)
         ));
         assert!(matches!(
-            reader.park_references(&references),
+            reader.park_references(&references, &HideCauses::new()),
             Err(StoreError::ReadOnly)
         ));
         assert!(matches!(

@@ -1,11 +1,14 @@
 // codechi:test zit
 mod integration {
+    use std::collections::BTreeSet;
+
     use ::shared::UnresolvedReference;
 
     use super::super::failed_references_base::FailedReferencesBase;
     use super::super::layered_failed_references_named_tests::{fixture, orphan_stores};
     use crate::database::test_store::{file, reference};
-    use crate::{LayeredStore, ReferenceKey, ReferenceWrites, StoreBatch, StoreError};
+    use crate::layer_file::OverrideCause;
+    use crate::{HideCauses, LayeredStore, ReferenceKey, ReferenceWrites, StoreBatch, StoreError};
 
     type Read = fn(&LayeredStore, &[&str]) -> Result<Vec<UnresolvedReference>, StoreError>;
 
@@ -44,12 +47,12 @@ mod integration {
             let (dir, base, _, base_id) = orphan_stores(&format!("base-trait-depth-two-{hide}"));
             let middle = LayeredStore::create(&dir.join("middle.db"), Box::new(base)).unwrap();
             if hide {
-                ReferenceWrites::delete_references_by_key(&middle, &[ReferenceKey::from(&reference("ghost", "pkg.orphan", "ghost.ts"))]).unwrap();
+                ReferenceWrites::delete_references_by_key(&middle, &[ReferenceKey::from(&reference("ghost", "pkg.orphan", "ghost.ts"))], &HideCauses::from([(ReferenceKey::from(&reference("ghost", "pkg.orphan", "ghost.ts")), BTreeSet::from([OverrideCause::Name("pkg.orphan".into())]))])).unwrap();
             }
             let top = LayeredStore::create(&dir.join("top.db"), Box::new(middle)).unwrap();
             let fresh = reference("fresh", "pkg.fresh", "fresh.ts");
             top.overlay.write_batch(&StoreBatch { references: &[fresh.clone()], files: &[file("fresh.ts", "fresh")], ..Default::default() }).unwrap();
-            top.overlay.park_references_by_key(&[ReferenceKey::from(&fresh)]).unwrap();
+            top.overlay.park_references_by_key(&[ReferenceKey::from(&fresh)], &HideCauses::new()).unwrap();
             let fresh_rowid = top.overlay.failed_references_by_tail(&["fresh"]).unwrap()[0].row_id.unwrap();
             let mut expected = vec![("pkg.fresh".to_owned(), Some((2 << 40) | fresh_rowid))];
             if !hide {

@@ -1,5 +1,5 @@
 mod integration {
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
 
     use persistence_kit::{RowStore, StoragePredicate, TypedValue};
     use shared::EdgeKind;
@@ -11,6 +11,7 @@ mod integration {
     use crate::database::query::text_eq::text_eq;
     use crate::database::test_store::{edge, file, node, reference, seeded};
     use crate::database::writes::write_rows::write_rows;
+    use crate::layer_file::OverrideCause;
     use crate::StoreBatch;
 
     #[test]
@@ -20,8 +21,9 @@ mod integration {
         let rows = RecordingRows::new(inner.as_ref(), true);
         let key = EdgeKey::from(&edge("a1", "b1", EdgeKind::Calls, Some(2)));
         let reference = ReferenceKey::from(&reference("a1", "store.get", "a.ts"));
-        hide_base_edge(&rows, &key).unwrap();
-        hide_base_reference(&rows, &reference).unwrap();
+        let causes = BTreeSet::from([OverrideCause::Name("get".into())]);
+        hide_base_edge(&rows, &key, &causes).unwrap();
+        hide_base_reference(&rows, &reference, &causes).unwrap();
         write_rows(&rows, &StoreBatch {
             files: &[file("a.ts", "new")],
             nodes: &[node("new", "x", "c.ts", 1)],

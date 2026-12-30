@@ -1,15 +1,14 @@
-//! Test-only: an overlay write handle and a plain index holding the same rows, for the row-id writes' tests.
-
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use shared::{EdgeKind, ReferenceKind};
+use shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 
 use super::layered_row_ids::LayeredRowIds;
 use crate::database::test_store::{edge, file, node, reference, writer};
 use crate::GraphCounts;
 use crate::test_dir::TestDir;
-use crate::{LayeredStore, ReferenceKey, Store, StoreBatch};
+use crate::layer_file::{LayerFileReads, OverrideCause, ReferenceOverride};
+use crate::{HideCauses, LayeredStore, ReferenceKey, Store, StoreBatch};
 
 /// An edge as the merged view shows it, without its row id: (source, target, kind, line).
 pub(super) type EdgeRow = (String, String, String, Option<u32>);
@@ -70,9 +69,39 @@ pub(super) fn pair(label: &str) -> Pair {
                 references: &[reference("n", "own", "n.ts")],
             })
             .unwrap();
-        assert_eq!(store.park_references_by_key(&[ReferenceKey::from(&reference("a", "solo", "a.ts"))]).unwrap(), 1);
+        assert_eq!(store.park_references_by_key(&[ReferenceKey::from(&reference("a", "solo", "a.ts"))], &HideCauses::from([(ReferenceKey::from(&reference("a", "solo", "a.ts")), BTreeSet::from([OverrideCause::Name("solo".into())]))])).unwrap(), 1);
     }
     Pair { _dir: dir, handle, plain, base_path, base_counts }
+}
+
+pub(super) fn check_copy_causes(
+    label: &str,
+    write: impl Fn(&Store, UnresolvedReference, &HideCauses<i64>) -> usize,
+) {
+    for (case, expected) in [
+        ("added", vec!["solo", "next"]),
+        ("empty", vec!["solo"]),
+        ("missing", vec!["solo"]),
+        ("own", vec!["solo"]),
+    ] {
+        let pair = pair(label);
+        let store = &pair.handle;
+        let row = if case == "own" {
+            store.references_from("n", &[ReferenceKind::Edge(EdgeKind::Calls)]).unwrap().remove(0)
+        } else {
+            store.failed_references_with_full_name(&["solo"]).unwrap().remove(0).0
+        };
+        let id = row.row_id.unwrap();
+        let causes = match case {
+            "missing" => HideCauses::new(),
+            "empty" => HideCauses::from([(id, BTreeSet::new())]),
+            _ => HideCauses::from([(id, BTreeSet::from([OverrideCause::Name("next".into())]))]),
+        };
+        assert_eq!(write(store, row, &causes), 1, "{label}: {case}");
+        let hidden = ReferenceKey::from(&reference("a", "solo", "a.ts"));
+        let causes = expected.into_iter().map(|name| OverrideCause::Name(name.into())).collect();
+        assert_eq!(store.reference_overrides().unwrap(), [ReferenceOverride { hidden, causes }], "{label}: {case}");
+    }
 }
 
 /// An id naming the hidden `gone` reference: on the handle its base row 4, which the tombstone hides; on the plain

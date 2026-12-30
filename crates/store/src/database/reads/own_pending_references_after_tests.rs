@@ -3,7 +3,7 @@ mod integration {
     use shared::{EdgeKind, ReferenceKind};
 
     use crate::database::test_store::{reference, writer};
-    use crate::{LayeredStore, ReferenceKey, ReferenceWrites, StoreBatch};
+    use crate::{HideCauses, LayeredStore, ReferenceKey, ReferenceWrites, StoreBatch};
 
     #[test]
     fn zit_own_pending_references_page_only_the_write_layer() {
@@ -11,13 +11,13 @@ mod integration {
         let refs = [reference("a", "base", "a.ts"), reference("a", "copied", "a.ts")];
         base.write_batch(&StoreBatch { references: &refs, ..Default::default() }).unwrap();
         assert_eq!(base.own_pending_references_after(0, 10, None).unwrap(), base.pending_references_after(0, 10, None).unwrap());
-        base.park_references_by_key(&[ReferenceKey::from(&refs[1])]).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&refs[1])], &HideCauses::new()).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         assert!(layer.into_store().own_pending_references_after(0, 10, None).unwrap().is_empty());
 
         let (dir, base) = writer("store-own-pending-copied");
         base.write_batch(&StoreBatch { references: &refs, ..Default::default() }).unwrap();
-        base.park_references_by_key(&[ReferenceKey::from(&refs[1])]).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&refs[1])], &HideCauses::new()).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         assert_eq!(ReferenceWrites::requeue_parked_references(&layer, Some(&["copied"])).unwrap(), 1);
         let handle = layer.into_store();

@@ -5,7 +5,7 @@ use store::{LayerOrigin, LayeredStore, StateRead, Store, StoreBatch};
 use crate::{rows::node, seal::{read_fixture, write_fixture}, temp_dir::TempDir};
 
 fn fields(commit: &str) -> GraphIdentityFields {
-    GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: commit.into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() }
+    GraphIdentityFields { store_format: 16, extraction_version: 28, repository: "repo".into(), commit: commit.into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() }
 }
 
 fn top_origin(read: StateRead<()>) -> Option<LayerOrigin> {
@@ -18,8 +18,8 @@ fn snapshot_graph() {
     for case in ["writer", "sealed reader"] {
         let dir = TempDir::new("snapshot-graph");
         let prepared = dir.join("preparing.db");
-        let source = dir.join("state/graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.db");
-        let source_search = dir.join("state/graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.search.db");
+        let source = dir.join("state/graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.db");
+        let source_search = dir.join("state/graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.search.db");
         let copy = dir.join("copy/preparing.db");
         let copy_search = dir.join("copy/preparing.search.db");
         let store = Store::open_writer(&prepared).unwrap();
@@ -29,7 +29,7 @@ fn snapshot_graph() {
         if case == "sealed reader" {
             store.seal_graph_file(&source).unwrap();
             let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
-            let reader = Store::open_registered_graph_reader(&registry, "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65").unwrap();
+            let reader = Store::open_registered_graph_reader(&registry, "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c").unwrap();
             reader.snapshot_graph(&copy).unwrap();
             assert!(reader.recorded_identity().unwrap().is_some(), "{case}");
             assert!(source_search.is_file(), "{case}");

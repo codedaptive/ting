@@ -6,7 +6,7 @@ mod integration {
     use super::super::counts_at::CountsAt;
     use crate::database::keys::ReferenceKey;
     use crate::database::test_store::{file, node, reference, writer};
-    use crate::StoreBatch;
+    use crate::{HideCauses, StoreBatch};
 
     #[test]
     fn counts_only_distinct_requested_files_by_language() {
@@ -37,7 +37,7 @@ mod integration {
             references: &[a.clone(), b.clone(), b.clone(), sibling, parked.clone()],
             ..Default::default()
         }).unwrap();
-        store.park_references_by_key(&[ReferenceKey::from(&parked)]).unwrap();
+        store.park_references_by_key(&[ReferenceKey::from(&parked)], &HideCauses::new()).unwrap();
         let overrides = HashSet::from([ReferenceKey::from(&a), ReferenceKey::from(&b), ReferenceKey::from(&parked)]);
         assert_eq!(store.pending_count_hidden(&HashSet::from(["a".into()]), &overrides).unwrap(), 3);
     }

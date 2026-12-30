@@ -7,6 +7,6 @@ impl Store {
         if let Some(layer) = self.layer.as_deref() {
             return ReferenceWrites::requeue_parked_references(layer, names);
         }
-        self.write_transaction(|rows| requeue_parked_rows(rows, names))
+        self.write_transaction(|rows| requeue_parked_rows(rows, names, |_| Ok(())))
     }
 }

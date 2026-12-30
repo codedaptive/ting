@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 use ::shared::Edge;
 use ::shared::Node;
 use ::shared::UnresolvedReference;
+use ::store::HideCauses;
 use ::store::Store;
 use ::store::StoreBatch;
 
@@ -153,7 +154,7 @@ fn stale_resolution_edges_go_back_to_pending_references() {
     let ids: Vec<i64> = found.iter().map(|e| e.edge_id).collect();
     assert_eq!(
         store
-            .replace_edges_with_references(&ids, &back)
+            .replace_edges_with_references(&ids, &back, &HideCauses::new())
             .expect("replace"),
         2
     );
@@ -165,7 +166,7 @@ fn stale_resolution_edges_go_back_to_pending_references() {
 fn parked_references_are_reopened_all_or_by_tail_across_files() {
     let (_dir, store) = several_files("sync-writes-requeue");
     let pending = store.pending_references_after(0, 10, None).expect("read");
-    assert_eq!(store.park_references(&pending).expect("park"), 2);
+    assert_eq!(store.park_references(&pending, &HideCauses::new()).expect("park"), 2);
     assert_eq!(
         store
             .requeue_parked_references(Some(&["greet"]))

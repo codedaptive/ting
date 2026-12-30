@@ -1,6 +1,11 @@
 // codechi:test zit
 mod integration {
+    use std::collections::BTreeSet;
+    use std::hash::Hash;
     use std::sync::atomic::Ordering;
+
+    use crate::layer_file::{LayerFileReads, OverrideCause, ReferenceOverride};
+    use crate::HideCauses;
 
     use super::super::super::overlay_fixture_tests::fixture;
     use super::super::super::shadowed_reads::ShadowedReads;
@@ -9,6 +14,10 @@ mod integration {
     use crate::{EdgeKey, EdgeWrites, ReferenceKey, ReferenceWrites, SynthesisWrites};
     use shared::EdgeKind;
     use crate::{LayeredStore, StoreBatch};
+
+    fn causes<K: Eq + Hash>(key: K, name: &str) -> HideCauses<K> {
+        HideCauses::from([(key, BTreeSet::from([OverrideCause::Name(name.into())]))])
+    }
 
     fn assert_same(got: &ShadowedReads, want: &ShadowedReads) {
         assert_eq!(got.paths, want.paths);
@@ -190,7 +199,7 @@ mod integration {
         let held = f.layer.shadowed_reads().unwrap();
         let key = ReferenceKey::from(&reference("b2", "keep", "b.ts"));
         check_write(&f.layer, "park with reader", || {
-            assert_eq!(f.layer.park_references_by_key(std::slice::from_ref(&key)).unwrap(), 1);
+            assert_eq!(f.layer.park_references_by_key(std::slice::from_ref(&key), &causes(key.clone(), "keep")).unwrap(), 1);
         });
         assert!(!held.reference_overrides.contains(&key));
         assert!(f.layer.shadowed_reads().unwrap().reference_overrides.contains(&key));
@@ -216,32 +225,32 @@ mod integration {
         layer.shadowed_reads().unwrap();
         for (row, original) in pending.iter().zip(&edges) {
             check_write(&layer, "park row", || {
-                assert_eq!(layer.layered_park_references(std::slice::from_ref(row)).unwrap(), 1);
+                assert_eq!(layer.layered_park_references(std::slice::from_ref(row), &causes(row.row_id.unwrap(), &row.reference_name)).unwrap(), 1);
             });
             check_write(&layer, "requeue", || {
                 assert_eq!(layer.requeue_parked_references(None).unwrap(), 1);
             });
             check_write(&layer, "delete row", || {
-                assert_eq!(layer.layered_delete_references_by_row_id(&[row.row_id.unwrap()]).unwrap(), 1);
+                assert_eq!(layer.layered_delete_references_by_row_id(&[row.row_id.unwrap()], &causes(row.row_id.unwrap(), &row.reference_name)).unwrap(), 1);
             });
             let resolved = edge("b", "a", EdgeKind::Calls, original.line);
             check_write(&layer, "persist", || {
-                layer.layered_persist_resolve_batch(std::slice::from_ref(&resolved), &[], &[]).unwrap();
+                layer.layered_persist_resolve_batch(std::slice::from_ref(&resolved), &[], &[], &HideCauses::new()).unwrap();
             });
             check_write(&layer, "delete edge", || {
-                assert_eq!(layer.delete_edges_by_key(&[EdgeKey::from(&resolved)]).unwrap(), 1);
+                assert_eq!(layer.delete_edges_by_key(&[EdgeKey::from(&resolved)], &HideCauses::new()).unwrap(), 1);
             });
             let new = reference("b", &row.reference_name, "b.ts");
             check_write(&layer, "replace edge", || {
                 assert_eq!(layer.replace_edges_by_key_with_references(
-                    &[EdgeKey::from(original)], std::slice::from_ref(&new),
+                    &[EdgeKey::from(original)], std::slice::from_ref(&new), &causes(EdgeKey::from(original), &row.reference_name),
                 ).unwrap(), 1);
             });
             check_write(&layer, "park key", || {
-                assert_eq!(layer.park_references_by_key(&[ReferenceKey::from(&new)]).unwrap(), 1);
+                assert_eq!(layer.park_references_by_key(&[ReferenceKey::from(&new)], &HideCauses::new()).unwrap(), 1);
             });
             check_write(&layer, "delete key", || {
-                assert_eq!(layer.delete_references_by_key(&[ReferenceKey::from(&new)]).unwrap(), 1);
+                assert_eq!(layer.delete_references_by_key(&[ReferenceKey::from(&new)], &HideCauses::new()).unwrap(), 1);
             });
             check_write(&layer, "metadata batch", || {
                 let path = format!("{}.ts", row.reference_name);
@@ -274,14 +283,14 @@ mod integration {
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         layer.shadowed_reads().unwrap();
         check_write(&layer, "resolve and park siblings", || {
-            let report = layer.layered_persist_resolve_batch(&[], &[1], &pending[1..2]).unwrap();
+            let report = layer.layered_persist_resolve_batch(&[], &[1], &pending[1..2], &causes(1, "batch")).unwrap();
             assert_eq!((report.deleted, report.parked), (1, 1));
         });
         check_write(&layer, "park uncopied", || {
-            assert_eq!(layer.layered_park_references(&pending[3..4]).unwrap(), 1);
+            assert_eq!(layer.layered_park_references(&pending[3..4], &causes(pending[3].row_id.unwrap(), "park")).unwrap(), 1);
         });
         check_write(&layer, "delete uncopied", || {
-            assert_eq!(layer.layered_delete_references_by_row_id(&[8]).unwrap(), 1);
+            assert_eq!(layer.layered_delete_references_by_row_id(&[8], &causes(8, "delete")).unwrap(), 1);
         });
     }
 
@@ -301,27 +310,27 @@ mod integration {
         layer.shadowed_reads().unwrap();
         check_write(&layer, "replace edge", || {
             assert_eq!(layer.replace_edges_by_key_with_references(
-                &[EdgeKey::from(&edges[0])], &[reference("b", "own", "b.ts")],
+                &[EdgeKey::from(&edges[0])], &[reference("b", "own", "b.ts")], &causes(EdgeKey::from(&edges[0]), "own"),
             ).unwrap(), 1);
         });
         let own = layer.own_pending_references_after(0, 1, None).unwrap()[0].row_id.unwrap();
         check_write(&layer, "park", || {
-            assert_eq!(layer.layered_park_references(&pending).unwrap(), 3);
+            assert_eq!(layer.layered_park_references(&pending, &pending.iter().map(|row| (row.row_id.unwrap(), BTreeSet::from([OverrideCause::Name("copied".into())]))).collect()).unwrap(), 3);
         });
         check_write(&layer, "requeue", || {
             assert_eq!(layer.requeue_parked_references(None).unwrap(), 3);
         });
         for (name, id, remaining) in [("own", own, 3), ("copy", pending[1].row_id.unwrap(), 2)] {
             check_write(&layer, name, || {
-                assert_eq!(layer.layered_persist_resolve_batch(&[], &[id], &[]).unwrap().deleted, 1);
+                assert_eq!(layer.layered_persist_resolve_batch(&[], &[id], &[], &causes(id, name)).unwrap().deleted, 1);
             });
             assert_eq!(layer.shadowed_reads().unwrap().in_place.len(), remaining, "{name}");
         }
         check_write(&layer, "delete copy", || {
-            assert_eq!(layer.layered_delete_references_by_row_id(&[pending[0].row_id.unwrap()]).unwrap(), 1);
+            assert_eq!(layer.layered_delete_references_by_row_id(&[pending[0].row_id.unwrap()], &causes(pending[0].row_id.unwrap(), "copied")).unwrap(), 1);
         });
         check_write(&layer, "delete base edge", || {
-            assert_eq!(layer.delete_edges_by_key(&[EdgeKey::from(&edges[1])]).unwrap(), 1);
+            assert_eq!(layer.delete_edges_by_key(&[EdgeKey::from(&edges[1])], &causes(EdgeKey::from(&edges[1]), "copied")).unwrap(), 1);
         });
         check_write(&layer, "metadata only", || {
             layer.write_batch_with_metadata(&StoreBatch::default(), &[("last", "done")], 1).unwrap();
@@ -345,7 +354,7 @@ mod integration {
             references: &[first.clone(), second.clone(), first.clone()],
             ..Default::default()
         }).unwrap();
-        base.park_references_by_key(&[ReferenceKey::from(&first), ReferenceKey::from(&second)]).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&first), ReferenceKey::from(&second)], &HideCauses::new()).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         layer.shadowed_reads().unwrap();
         for (name, pairs) in [
@@ -353,7 +362,7 @@ mod integration {
             ("second", HashMap::from([(1, 1), (2, 3), (3, 2)])),
         ] {
             let builds = layer.shadow_builds.load(Ordering::Relaxed);
-            assert!(!layer.copy_parked_base_references(|row| row.reference_name == name, None).unwrap());
+            assert!(!layer.copy_parked_base_references(|row| row.reference_name == name, |_| BTreeSet::from([OverrideCause::Name(name.into())]), None).unwrap());
             let got = layer.shadowed_reads().unwrap();
             assert_eq!(layer.shadow_builds.load(Ordering::Relaxed), builds, "{name} rebuilt the shadow");
             assert_eq!(got.in_place, pairs, "{name}");
@@ -378,7 +387,7 @@ mod integration {
             references: &[first.clone(), second.clone()],
             ..Default::default()
         }).unwrap();
-        base.park_references_by_key(&[ReferenceKey::from(&first), ReferenceKey::from(&second)]).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&first), ReferenceKey::from(&second)], &HideCauses::new()).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         layer.shadowed_reads().unwrap();
 
@@ -391,7 +400,7 @@ mod integration {
         drop(shadow);
         let builds = layer.shadow_builds.load(Ordering::Relaxed);
         layer.write_copying_references(|rows| {
-            copy_base_references(rows, &first_rows, |_| true)?;
+            copy_base_references(rows, &first_rows, |_| true, |_| BTreeSet::from([OverrideCause::Name("first".into())]))?;
             Ok(((), HashSet::from([first_key.clone()])))
         }).unwrap();
 
@@ -399,9 +408,52 @@ mod integration {
         assert_eq!(layer.shadow_builds.load(Ordering::Relaxed), builds);
         assert!(got.reference_overrides.contains(&first_key));
         assert!(!got.reference_overrides.contains(&second_key));
+        assert_eq!(layer.reference_overrides().unwrap(), [ReferenceOverride {
+            hidden: first_key,
+            causes: BTreeSet::from([OverrideCause::Name("first".into())]),
+        }]);
+        assert_eq!(got.in_place.len(), 1);
+        assert!(!got.base_groups.contains_key(&second_key));
         let fresh = layer.unpinned_shadow().unwrap();
         assert_eq!(got.base_groups, fresh.base_groups);
         assert_same(&got, &fresh);
+    }
+
+    #[test]
+    fn copying_requeue_stop_keeps_causes_on_completed_batches() {
+        use std::sync::atomic::AtomicBool;
+        use crate::database::query::text_in_chunks::IN_CHUNK;
+
+        let (dir, base) = writer("copying-requeue-stop-causes");
+        let first = reference("a", "first", "a.ts");
+        let second = reference("a", "second", "a.ts");
+        let mut references = vec![first.clone(); IN_CHUNK];
+        references.push(second.clone());
+        base.write_batch(&StoreBatch {
+            nodes: &[node("a", "alpha", "a.ts", 1)],
+            references: &references,
+            ..Default::default()
+        }).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&first), ReferenceKey::from(&second)], &HideCauses::new()).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        let stop = AtomicBool::new(false);
+        let stopped = layer.copy_parked_base_references(
+            |_| true,
+            |key| {
+                stop.store(true, Ordering::SeqCst);
+                BTreeSet::from([OverrideCause::Name(key.reference_name.clone())])
+            },
+            Some(&stop),
+        ).unwrap();
+        assert!(stopped);
+        assert_eq!(layer.reference_overrides().unwrap(), [ReferenceOverride {
+            hidden: ReferenceKey::from(&first),
+            causes: BTreeSet::from([OverrideCause::Name("first".into())]),
+        }]);
+        let shadow = layer.shadowed_reads().unwrap();
+        assert_eq!(shadow.in_place.len(), IN_CHUNK);
+        assert!(!shadow.reference_overrides.contains(&ReferenceKey::from(&second)));
+        assert!(!shadow.base_groups.contains_key(&ReferenceKey::from(&second)));
     }
 
     #[test]
@@ -413,11 +465,11 @@ mod integration {
             references: std::slice::from_ref(&parked),
             ..Default::default()
         }).unwrap();
-        base.park_references_by_key(&[ReferenceKey::from(&parked)]).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&parked)], &HideCauses::new()).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         layer.shadowed_reads().unwrap();
         check_write(&layer, "copy and requeue", || {
-            assert_eq!(layer.requeue_parked_references(None).unwrap(), 1);
+            assert_eq!(layer.requeue_parked_references(Some(&["missing"])).unwrap(), 1);
         });
     }
 }

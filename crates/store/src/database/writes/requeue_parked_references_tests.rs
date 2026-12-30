@@ -6,6 +6,7 @@ mod integration {
     use crate::database::test_store::writer;
     use crate::database::Store;
     use crate::database::StoreBatch;
+    use crate::HideCauses;
     use crate::test_dir::TestDir;
 
     /// A writer with three parked calls, `a -> util.greet` and `b -> other.greet` (tail `greet`) and `a -> render`
@@ -24,7 +25,7 @@ mod integration {
             })
             .expect("write");
         let pending = store.pending_references_after(0, 10, None).expect("read");
-        assert_eq!(store.park_references(&pending).expect("park"), 3);
+        assert_eq!(store.park_references(&pending, &HideCauses::new()).expect("park"), 3);
         store
             .write_batch(&StoreBatch {
                 references: &[reference("c", "greet", "c.ts")],

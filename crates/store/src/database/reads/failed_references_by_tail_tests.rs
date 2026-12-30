@@ -1,6 +1,7 @@
 // codechi:test zit
 use crate::database::test_store::{node, reference, writer};
 use crate::database::StoreBatch;
+use crate::HideCauses;
 
 mod integration {
     use super::*;
@@ -22,7 +23,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let written = store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(store.park_references(&written[..3]).unwrap(), 3);
+        assert_eq!(store.park_references(&written[..3], &HideCauses::new()).unwrap(), 3);
 
         let found = store.failed_references_by_tail(&["zeta", "alpha", "unknown"]).unwrap();
         assert_eq!(

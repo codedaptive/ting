@@ -1,5 +1,6 @@
-use crate::database::keys::ReferenceKey;
+use std::collections::BTreeSet;
 
+use crate::database::keys::ReferenceKey;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RetryableCandidate {
@@ -8,4 +9,5 @@ pub struct RetryableCandidate {
     pub name_tail: String,
     pub member_tail: String,
     pub module_parked: bool,
+    pub matched: BTreeSet<String>,
 }

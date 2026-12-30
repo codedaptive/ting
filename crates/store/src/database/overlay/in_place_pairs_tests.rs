@@ -25,7 +25,7 @@ mod integration {
             .overlay
             .write_transaction(|rows| {
                 rows.insert("unresolved_refs", reference_values(&twin)?).map_err(StoreError::Kit)?;
-                copy_base_references(rows, &visible_base_references(&*layer.base, &shadow, &key)?, |_| false)?;
+                copy_base_references(rows, &visible_base_references(&*layer.base, &shadow, &key)?, |_| false, |_| std::collections::BTreeSet::from([crate::layer_file::OverrideCause::Name("get".into())]))?;
                 let copied = in_place_pairs(rows, &*layer.base, &shadow, &key, &mut HashMap::new())?;
                 let other_pairs =
                     in_place_pairs(rows, &*layer.base, &shadow, &ReferenceKey::from(&other), &mut HashMap::new())?;

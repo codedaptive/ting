@@ -1,7 +1,7 @@
 // codechi:test zit
 use std::sync::atomic::AtomicBool;
 
-use store::{StopOutcome, Store, StoreBatch};
+use store::{HideCauses, StopOutcome, Store, StoreBatch};
 
 use crate::rows::{call, file, node, reference};
 use crate::temp_dir::TempDir;
@@ -26,13 +26,13 @@ fn replace_edges_stop() {
         let before = store.counts().unwrap();
         assert_eq!((before.edges, before.pending_references), (2, 0), "{case}");
         let stop = flag.map(AtomicBool::new);
-        let result = store.replace_edges_with_references_with_stop(&ids, &references, stop.as_ref()).unwrap();
+        let result = store.replace_edges_with_references_with_stop(&ids, &references, &HideCauses::new(), stop.as_ref()).unwrap();
         if flag == Some(true) {
             assert_eq!(result, StopOutcome { value: 0, stopped: true }, "{case}");
             assert_eq!(store.counts().unwrap(), before, "{case}");
             assert_eq!(store.resolution_edges_by_target_name(&["target"], 10, None).unwrap(), found, "{case}");
             assert!(store.pending_references_after(0, 10, None).unwrap().is_empty(), "{case}");
-            let resumed = store.replace_edges_with_references_with_stop(&ids, &references, None).unwrap();
+            let resumed = store.replace_edges_with_references_with_stop(&ids, &references, &HideCauses::new(), None).unwrap();
             assert_eq!(resumed, StopOutcome { value: 2, stopped: false }, "{case}");
         } else {
             assert_eq!(result, StopOutcome { value: 2, stopped: false }, "{case}");

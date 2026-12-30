@@ -12,6 +12,7 @@ fn candidate(row_id: i64, name: &str, tail: &str, member: &str, module: bool) ->
         name_tail: tail.into(),
         member_tail: member.into(),
         module_parked: module,
+        matched: BTreeSet::new(),
     }
 }
 

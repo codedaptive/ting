@@ -1,12 +1,19 @@
 // codechi:test zit
+use std::collections::BTreeSet;
+use std::hash::Hash;
 use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 use shared::Language;
-use store::{CountReads, EdgeKey, EdgeWrites, FileWrites, IndexLayer, LayeredStore, OverlayBase, ReferenceKey, ReferenceReads, ReferenceWrites, Store, StoreBatch};
+use store::layer_file::OverrideCause;
+use store::{CountReads, EdgeKey, EdgeWrites, FileWrites, HideCauses, IndexLayer, LayeredStore, OverlayBase, ReferenceKey, ReferenceReads, ReferenceWrites, Store, StoreBatch};
 
 use crate::rows::{call, file, node, reference};
 use crate::temp_dir::TempDir;
+
+fn causes<K: Eq + Hash>(key: K, name: &str) -> HideCauses<K> {
+    HideCauses::from([(key, BTreeSet::from([OverrideCause::Name(name.into())]))])
+}
 
 macro_rules! answers {
     ($layer:expr) => {{
@@ -110,11 +117,11 @@ fn stacked_hidden_totals_writes_and_chain_catch_up() {
     }
     top.delete_file_rows("base01.rs").unwrap();
     top = check(top, &dir.index(), &paths);
-    assert_eq!(top.delete_edges_by_key(&[EdgeKey::from(&call("b02", "b03", Some(1)))]).unwrap(), 1);
+    assert_eq!(top.delete_edges_by_key(&[EdgeKey::from(&call("b02", "b03", Some(1)))], &causes(EdgeKey::from(&call("b02", "b03", Some(1))), "b03")).unwrap(), 1);
     top = check(top, &dir.index(), &paths);
-    assert_eq!(top.park_references_by_key(&[ReferenceKey::from(&reference("b03", "missing", "base03.rs"))]).unwrap(), 1);
+    assert_eq!(top.park_references_by_key(&[ReferenceKey::from(&reference("b03", "missing", "base03.rs"))], &causes(ReferenceKey::from(&reference("b03", "missing", "base03.rs")), "missing")).unwrap(), 1);
     top = check(top, &dir.index(), &paths);
-    assert_eq!(top.delete_references_by_key(&[ReferenceKey::from(&reference("b04", "missing", "base04.rs"))]).unwrap(), 1);
+    assert_eq!(top.delete_references_by_key(&[ReferenceKey::from(&reference("b04", "missing", "base04.rs"))], &causes(ReferenceKey::from(&reference("b04", "missing", "base04.rs")), "missing")).unwrap(), 1);
     top = check(top, &dir.index(), &paths);
     drop(top);
 

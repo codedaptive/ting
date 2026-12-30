@@ -5,6 +5,7 @@ mod integration {
     use ::shared::{EdgeKind, ReferenceKind};
     use crate::database::test_store::{reference, writer};
     use crate::database::StoreBatch;
+    use crate::HideCauses;
 
     #[test]
     fn zit_returns_only_references_in_the_requested_files() {
@@ -89,7 +90,7 @@ mod integration {
         let references = [reference("a", "parked", "a.ts"), reference("a", "pending", "a.ts")];
         store.write_batch(&StoreBatch { references: &references, ..StoreBatch::default() }).expect("write");
         let pending = store.pending_references_after(0, 10, None).expect("read pending");
-        assert_eq!(store.park_references(&pending[..1]).expect("park"), 1);
+        assert_eq!(store.park_references(&pending[..1], &HideCauses::new()).expect("park"), 1);
         let rows = store.pending_references_in_files_after(&["a.ts".into()], 0, 10, None).expect("read");
         assert_eq!(rows.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["pending"]);
     }

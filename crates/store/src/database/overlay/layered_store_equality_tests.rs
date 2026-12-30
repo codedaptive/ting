@@ -1,9 +1,17 @@
 // codechi:test rit
 mod integration {
+    use std::collections::BTreeSet;
+    use std::hash::Hash;
+
     use shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
     use crate::database::test_store::{edge, file, node, reference, writer};
     use crate::test_dir::TestDir;
-    use crate::{CountReads, EdgeKey, EdgeReads, EdgeWrites, FileWrites, IndexRead, LayeredStore, NameSubstringOptions, NodeReads, ReferenceKey, ReferenceReads, ReferenceWrites, Store, StoreBatch, SynthesisWrites};
+    use crate::layer_file::OverrideCause;
+    use crate::{CountReads, EdgeKey, EdgeReads, EdgeWrites, FileWrites, HideCauses, IndexRead, LayeredStore, NameSubstringOptions, NodeReads, ReferenceKey, ReferenceReads, ReferenceWrites, Store, StoreBatch, SynthesisWrites};
+
+    fn causes<K: Eq + Hash + Clone>(keys: &[K], names: &[&str]) -> HideCauses<K> {
+        keys.iter().cloned().zip(names).map(|(key, name)| (key, BTreeSet::from([OverrideCause::Name((*name).into())]))).collect()
+    }
 
     struct Pair {
         _dir: TestDir,
@@ -24,8 +32,8 @@ mod integration {
         assert_eq!(FileWrites::write_batch(&base, &batch).unwrap(), FileWrites::write_batch(&full, &batch).unwrap());
         // One reference parked, so the failed-reference reads have a row to compare and the pending ones keep one.
         let parked = [ReferenceKey::from(&refs[0])];
-        base.park_references_by_key(&parked).unwrap();
-        full.park_references_by_key(&parked).unwrap();
+        base.park_references_by_key(&parked, &HideCauses::new()).unwrap();
+        full.park_references_by_key(&parked, &HideCauses::new()).unwrap();
         assert_eq!(full.failed_references_from_nodes(&["b"], &[ReferenceKind::Edge(EdgeKind::Calls)]).unwrap().len(), 1);
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         Pair { _dir: dir, full, layer }
@@ -139,7 +147,7 @@ mod integration {
         ];
         assert_eq!(layer.edges_in("a", &[]).unwrap(), incoming);
         let keys = incoming.each_ref().map(EdgeKey::from);
-        assert_eq!(layer.delete_edges_by_key(&keys).unwrap(), 3);
+        assert_eq!(layer.delete_edges_by_key(&keys, &causes(&keys, &["alpha", "alpha", "alpha"])).unwrap(), 3);
     }
 
     fn incoming_hidden_by_the_delete(layer: &LayeredStore) {
@@ -272,7 +280,7 @@ mod integration {
     fn zit_rebinding_and_turning_base_edge_into_reference_match_full_store() {
         let p = pair("equality-rebind");
         let old = EdgeKey::from(&edge("b", "a", EdgeKind::Calls, Some(1)));
-        assert_eq!(EdgeWrites::delete_edges_by_key(&p.layer, &[old.clone()]).unwrap(), EdgeWrites::delete_edges_by_key(&p.full, &[old]).unwrap());
+        assert_eq!(EdgeWrites::delete_edges_by_key(&p.layer, &[old.clone()], &causes(&[old.clone()], &["alpha"])).unwrap(), EdgeWrites::delete_edges_by_key(&p.full, &[old.clone()], &causes(&[old], &["alpha"])).unwrap());
         let nodes = [node("new", "alpha", "new.ts", 1)];
         let files = [file("new.ts", "new")];
         let edges = [edge("b", "new", EdgeKind::Calls, Some(8))];
@@ -280,7 +288,7 @@ mod integration {
         assert_eq!(FileWrites::write_batch(&p.layer, &batch).unwrap(), FileWrites::write_batch(&p.full, &batch).unwrap());
         let other = EdgeKey::from(&edge("c", "a", EdgeKind::Calls, Some(2)));
         let refs = [reference("c", "alpha", "c.ts")];
-        assert_eq!(ReferenceWrites::replace_edges_by_key_with_references(&p.layer, &[other.clone()], &refs).unwrap(), ReferenceWrites::replace_edges_by_key_with_references(&p.full, &[other], &refs).unwrap());
+        assert_eq!(ReferenceWrites::replace_edges_by_key_with_references(&p.layer, &[other.clone()], &refs, &causes(&[other.clone()], &["alpha"])).unwrap(), ReferenceWrites::replace_edges_by_key_with_references(&p.full, &[other.clone()], &refs, &causes(&[other], &["alpha"])).unwrap());
         compare_reads(&p.full, p.layer);
     }
 
@@ -296,11 +304,11 @@ mod integration {
         let batch = StoreBatch { nodes: &nodes, files: &files, references: &refs, ..Default::default() };
         assert_eq!(FileWrites::write_batch(&base, &batch).unwrap(), FileWrites::write_batch(&full, &batch).unwrap());
         let keys = [ReferenceKey::from(&refs[0]), ReferenceKey::from(&refs[1])];
-        assert_eq!(ReferenceWrites::park_references_by_key(&base, &keys).unwrap(), ReferenceWrites::park_references_by_key(&full, &keys).unwrap());
+        assert_eq!(ReferenceWrites::park_references_by_key(&base, &keys, &HideCauses::new()).unwrap(), ReferenceWrites::park_references_by_key(&full, &keys, &HideCauses::new()).unwrap());
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         assert_eq!(FileWrites::delete_file_rows(&layer, "b.ts").unwrap(), FileWrites::delete_file_rows(&full, "b.ts").unwrap());
         assert_eq!(ReferenceWrites::requeue_parked_references(&layer, Some(&["alpha"])).unwrap(), ReferenceWrites::requeue_parked_references(&full, Some(&["alpha"])).unwrap());
-        assert_eq!(ReferenceWrites::requeue_parked_references_by_language(&layer, Language::Typescript, Some(&["beta"])).unwrap(), ReferenceWrites::requeue_parked_references_by_language(&full, Language::Typescript, Some(&["beta"])).unwrap());
+        assert_eq!(ReferenceWrites::requeue_parked_references_by_language(&layer, Language::Typescript, Some(&["beta"]), &BTreeSet::from([OverrideCause::ModuleConfigurationFile("Cargo.toml".into())])).unwrap(), ReferenceWrites::requeue_parked_references_by_language(&full, Language::Typescript, Some(&["beta"]), &BTreeSet::from([OverrideCause::ModuleConfigurationFile("Cargo.toml".into())])).unwrap());
         compare_reads(&full, layer);
     }
 
@@ -350,9 +358,9 @@ mod integration {
         let batch = StoreBatch { edges: &edges, references: &refs, ..Default::default() };
         assert_eq!(FileWrites::write_batch(&p.layer, &batch).unwrap(), FileWrites::write_batch(&p.full, &batch).unwrap());
         let keys = [EdgeKey::from(&edges[0]), EdgeKey::from(&edge("b", "a", EdgeKind::Calls, Some(1)))];
-        assert_eq!(EdgeWrites::delete_edges_by_key(&p.layer, &keys).unwrap(), EdgeWrites::delete_edges_by_key(&p.full, &keys).unwrap());
+        assert_eq!(EdgeWrites::delete_edges_by_key(&p.layer, &keys, &causes(&keys, &["gamma", "alpha"])).unwrap(), EdgeWrites::delete_edges_by_key(&p.full, &keys, &causes(&keys, &["gamma", "alpha"])).unwrap());
         let keys = [ReferenceKey::from(&refs[0]), ReferenceKey::from(&reference("b", "missing.alpha", "b.ts"))];
-        assert_eq!(ReferenceWrites::park_references_by_key(&p.layer, &keys).unwrap(), ReferenceWrites::park_references_by_key(&p.full, &keys).unwrap());
+        assert_eq!(ReferenceWrites::park_references_by_key(&p.layer, &keys, &causes(&keys, &["new.target", "missing.alpha"])).unwrap(), ReferenceWrites::park_references_by_key(&p.full, &keys, &causes(&keys, &["new.target", "missing.alpha"])).unwrap());
         compare_reads(&p.full, p.layer);
     }
 
@@ -362,8 +370,8 @@ mod integration {
         let key = EdgeKey::from(&edge("b", "a", EdgeKind::Calls, Some(1)));
         let reference = ReferenceKey::from(&reference("c", "missing.beta", "c.ts"));
         for _ in 0..2 {
-            assert_eq!(EdgeWrites::delete_edges_by_key(&p.layer, &[key.clone()]).unwrap(), EdgeWrites::delete_edges_by_key(&p.full, &[key.clone()]).unwrap());
-            assert_eq!(ReferenceWrites::park_references_by_key(&p.layer, &[reference.clone()]).unwrap(), ReferenceWrites::park_references_by_key(&p.full, &[reference.clone()]).unwrap());
+            assert_eq!(EdgeWrites::delete_edges_by_key(&p.layer, &[key.clone()], &causes(&[key.clone()], &["alpha"])).unwrap(), EdgeWrites::delete_edges_by_key(&p.full, &[key.clone()], &causes(&[key.clone()], &["alpha"])).unwrap());
+            assert_eq!(ReferenceWrites::park_references_by_key(&p.layer, &[reference.clone()], &causes(&[reference.clone()], &["missing.beta"])).unwrap(), ReferenceWrites::park_references_by_key(&p.full, &[reference.clone()], &causes(&[reference.clone()], &["missing.beta"])).unwrap());
         }
         compare_reads(&p.full, p.layer);
     }

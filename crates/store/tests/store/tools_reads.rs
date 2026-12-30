@@ -7,6 +7,7 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
+use ::store::HideCauses;
 use ::store::Store;
 use ::store::StoreBatch;
 
@@ -124,7 +125,7 @@ fn deleting_by_row_id_leaves_the_rest_for_the_next_read() {
         .map(|r| r.row_id.expect("row id"))
         .collect();
     assert_eq!(
-        writer.delete_references_by_row_id(&apply).expect("delete"),
+        writer.delete_references_by_row_id(&apply, &HideCauses::new()).expect("delete"),
         1
     );
     let left: Vec<(String, String)> = writer

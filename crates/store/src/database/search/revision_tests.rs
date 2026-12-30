@@ -7,6 +7,7 @@ mod integration {
     use crate::database::test_store::writer;
     use crate::database::Store;
     use crate::database::StoreBatch;
+    use crate::HideCauses;
 
     #[test]
     fn zit_a_store_nothing_committed_to_reads_0() {
@@ -28,9 +29,9 @@ mod integration {
             .write_batch(&StoreBatch::default())
             .expect("an empty batch");
         step("an empty write_batch");
-        store.park_references(&[]).expect("park nothing");
+        store.park_references(&[], &HideCauses::new()).expect("park nothing");
         step("park_references");
-        store.delete_references_by_row_id(&[1]).expect("delete");
+        store.delete_references_by_row_id(&[1], &HideCauses::new()).expect("delete");
         step("delete_references_by_row_id");
         store.delete_file_rows("a.ts").expect("delete");
         step("delete_file_rows");

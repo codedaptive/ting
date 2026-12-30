@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::sync::atomic::AtomicBool;
 
 use ::shared::UnresolvedReference;
@@ -11,11 +11,13 @@ use super::visible_base_key_rows::visible_base_key_rows;
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::ReferenceKey;
 use crate::database::query::text_in_chunks::IN_CHUNK;
+use crate::layer_file::OverrideCause;
 
 impl LayeredStore {
     pub(in crate::database) fn copy_listed_parked_base_references(
         &self,
         parked: impl FnOnce(&ShadowedReads) -> Result<Vec<UnresolvedReference>, StoreError>,
+        causes: impl Fn(&ReferenceKey) -> BTreeSet<OverrideCause>,
         stop: Option<&AtomicBool>,
     ) -> Result<bool, StoreError> {
         let shadow = self.write_shadow()?;
@@ -52,9 +54,12 @@ impl LayeredStore {
                 if shared::stop_requested(stop) {
                     return Ok((true, copied_keys));
                 }
-                copy_base_references(rows, batch, |reference| {
-                    reference.row_id.is_some_and(|id| parked_ids.contains(&id))
-                })?;
+                copy_base_references(
+                    rows,
+                    batch,
+                    |reference| reference.row_id.is_some_and(|id| parked_ids.contains(&id)),
+                    &causes,
+                )?;
                 copied_keys.extend(batch.iter().map(ReferenceKey::from));
             }
             Ok((false, copied_keys))

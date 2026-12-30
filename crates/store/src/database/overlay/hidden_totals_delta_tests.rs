@@ -1,6 +1,6 @@
 // codechi:test zit
 mod integration {
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
 
     use persistence_kit::{RowStore, TypedValue};
     use shared::{EdgeKind, Language};
@@ -40,9 +40,9 @@ mod integration {
                     "stat" => { write(StoreBatch { files: std::slice::from_ref(&stat), ..Default::default() }); }
                     "replace id" => { write(StoreBatch { nodes: &[node("b1", "moved", "c.ts", 1)], ..Default::default() }); }
                     "duplicate" => { write(StoreBatch { edges: std::slice::from_ref(&duplicate), ..Default::default() }); }
-                    "override" => { hide_base_edge(&rows, &EdgeKey::from(&edge("a2", "b1", EdgeKind::Calls, Some(6))))?; }
+                    "override" => { hide_base_edge(&rows, &EdgeKey::from(&edge("a2", "b1", EdgeKind::Calls, Some(6))), &BTreeSet::from([OverrideCause::Name("b1".into())]))?; }
                     "reference override" => {
-                        hide_base_reference(&rows, &ReferenceKey::from(&pending))?;
+                        hide_base_reference(&rows, &ReferenceKey::from(&pending), &BTreeSet::from([OverrideCause::Name("get".into())]))?;
                     }
                     "copy" => {
                         write(StoreBatch { references: std::slice::from_ref(&pending), ..Default::default() });
@@ -129,7 +129,7 @@ mod integration {
                     "own duplicate into a paired node" => { write(StoreBatch {
                         edges: &[edge("b1", "l2", EdgeKind::Calls, Some(2))], ..Default::default()
                     }); }
-                    "override" => { hide_base_edge(&rows, &EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, Some(4))))?; }
+                    "override" => { hide_base_edge(&rows, &EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, Some(4))), &BTreeSet::from([OverrideCause::Name("a2".into())]))?; }
                     "unpair" => { remove("layer_node_pairs", "base_node_id", "a1"); }
                     "layer node gone" => {
                         remove("nodes", "id", "l2");

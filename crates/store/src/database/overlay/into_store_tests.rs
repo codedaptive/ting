@@ -3,11 +3,19 @@
 //! of `Store` calls through it and checks the base file.
 
 mod integration {
+    use std::collections::BTreeSet;
+    use std::hash::Hash;
+
     use shared::{Edge, EdgeKind, Language};
 
     use crate::database::test_store::{edge, file, node, reference, writer};
     use crate::test_dir::TestDir;
-    use crate::{IndexCompletion, LayeredStore, Store, StoreBatch};
+    use crate::layer_file::OverrideCause;
+    use crate::{HideCauses, IndexCompletion, LayeredStore, Store, StoreBatch};
+
+    fn causes<K: Eq + Hash>(key: K, name: &str) -> HideCauses<K> {
+        HideCauses::from([(key, BTreeSet::from([OverrideCause::Name(name.into())]))])
+    }
 
     fn base(label: &str) -> (TestDir, Store) {
         let (dir, base) = writer(label);
@@ -170,19 +178,19 @@ mod integration {
         assert_eq!(by_language, by_name);
 
         let requeued = [reference("a1", "beta", "a.ts"), reference("a1", "gamma", "a.ts")];
-        assert_eq!(handle.replace_edges_with_references(&[by_name[0].edge_id], &requeued).unwrap(), 1);
+        assert_eq!(handle.replace_edges_with_references(&[by_name[0].edge_id], &requeued, &causes(by_name[0].edge_id, "beta")).unwrap(), 1);
         let pending = handle.pending_references_after(0, 10, None).unwrap();
         let named = |name: &str| pending.iter().find(|found| found.reference_name == name).unwrap().clone();
-        assert_eq!(handle.park_references(&[named("missing")]).unwrap(), 1);
-        assert_eq!(handle.delete_references_by_row_id(&[named("gamma").row_id.unwrap()]).unwrap(), 1);
+        assert_eq!(handle.park_references(&[named("missing")], &causes(named("missing").row_id.unwrap(), "missing")).unwrap(), 1);
+        assert_eq!(handle.delete_references_by_row_id(&[named("gamma").row_id.unwrap()], &causes(named("gamma").row_id.unwrap(), "gamma")).unwrap(), 1);
 
         let ref_name = serde_json::Map::from_iter([("refName".to_string(), serde_json::Value::from("beta"))]);
         let resolved = Edge { metadata: Some(ref_name), ..base_edge.clone() };
-        let report = handle.persist_resolve_batch(&[resolved.clone()], &[named("beta").row_id.unwrap()], &[]).unwrap();
+        let report = handle.persist_resolve_batch(&[resolved.clone()], &[named("beta").row_id.unwrap()], &[], &causes(named("beta").row_id.unwrap(), "beta")).unwrap();
         assert_eq!((report.written.edges, report.deleted, report.parked), (1, 1, 0));
         let through = handle.resolution_edges_through("a.ts", &["beta"]).unwrap();
         assert_eq!(through.iter().map(|(found, file)| (&found.edge, file.as_str())).collect::<Vec<_>>(), [(&resolved, "a.ts")]);
-        assert_eq!(handle.delete_edges_by_id(&[through[0].0.edge_id]).unwrap(), 1);
+        assert_eq!(handle.delete_edges_by_id(&[through[0].0.edge_id], &causes(through[0].0.edge_id, "beta")).unwrap(), 1);
         drop(handle);
         let base = Store::open_reader(&base_path).unwrap();
         let counts = base.counts().unwrap();

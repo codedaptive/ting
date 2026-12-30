@@ -33,7 +33,7 @@ fn layer_handle_forwards_catch_up_writes_and_reads() {
 fn recorded_graph_handle_forwards_catch_up_steps() {
     for case in ["drop-edge", "drop-reference", "retarget-override", "retarget-reference", "retarget-own", "drop-own", "drop-causes", "tombstones", "hides", "edge-overrides", "reference-overrides", "pairs", "pairs-of-base", "totals"] {
         let dir = TempDir::new(case);
-        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: None, outside_inputs_digest: "outside".into() };
+        let fields = GraphIdentityFields { store_format: 16, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: None, outside_inputs_digest: "outside".into() };
         let path = graph_file_path(&dir.join("state"), &graph_identity(&fields));
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         let base = Store::open_writer(&dir.index()).unwrap();

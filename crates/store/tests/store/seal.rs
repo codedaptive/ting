@@ -26,24 +26,24 @@ fn seal_graph_file() {
         let prepared = state.join("graphs/preparing/1.db");
         let prepared_search = state.join("graphs/preparing/1.search.db");
         let registry = Registry::open_rebuilding(&state, 100).unwrap();
-        let named = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.db");
-        let named_search = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.search.db");
+        let named = state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.db");
+        let named_search = state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.search.db");
         std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
         if search { rusqlite::Connection::open(&prepared_search).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap(); }
-        let record = IdentityRecord::Graph(GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() });
+        let record = IdentityRecord::Graph(GraphIdentityFields { store_format: 16, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() });
         if overlay {
             let base = Store::open_writer(&dir.index()).unwrap();
             let layer = LayeredStore::create(&prepared, Box::new(base)).unwrap();
             layer.finish_index_job_recording(&StoreBatch::default(), &[], &[], &record, 1).unwrap();
             layer.seal_graph_file(&named).unwrap();
             let base: Arc<dyn store::OverlayBase> = Arc::new(Store::open_reader(&dir.index()).unwrap());
-            let reader = LayeredStore::open_registered_graph_reader(&registry, "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65", base).unwrap();
+            let reader = LayeredStore::open_registered_graph_reader(&registry, "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c", base).unwrap();
             assert!(reader.into_store().recorded_identity().unwrap().is_some(), "overlay {overlay} search {search}");
         } else {
             let store = Store::open_writer(&prepared).unwrap();
             store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &record, 1).unwrap();
             store.seal_graph_file(&named).unwrap();
-            let reader = Store::open_registered_graph_reader(&registry, "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65").unwrap();
+            let reader = Store::open_registered_graph_reader(&registry, "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c").unwrap();
             assert!(reader.recorded_identity().unwrap().is_some(), "overlay {overlay} search {search}");
             assert!(matches!(reader.seal_graph_file(&state.join("other.db")), Err(StoreError::ReadOnly)), "reader");
         }

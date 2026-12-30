@@ -42,6 +42,7 @@ pub use index_state::LayerState;
 pub use index_state::StateRead;
 pub use index_state::STATE_READ_TRIES;
 pub use keys::EdgeKey;
+pub use keys::HideCauses;
 pub use keys::ReferenceKey;
 pub use layered::CatalogReads;
 pub use layered::CountReads;

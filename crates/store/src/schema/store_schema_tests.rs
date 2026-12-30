@@ -58,9 +58,9 @@ fn zut_only_fresh_stores_have_a_schema_step() {
 }
 
 #[test]
-fn zut_schema_version_is_fifteen() {
-    assert_eq!(STORE_SCHEMA_VERSION, 15);
-    assert_eq!(store_schema().version, 15);
+fn zut_schema_version_is_sixteen() {
+    assert_eq!(STORE_SCHEMA_VERSION, 16);
+    assert_eq!(store_schema().version, 16);
 }
 
 #[test]

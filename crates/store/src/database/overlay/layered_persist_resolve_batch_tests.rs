@@ -1,18 +1,16 @@
 // codechi:test rit
-//! Longer than its code: the batch runs on the overlay handle and on a plain index built beside it and the two are
-//! compared; the rollback case snapshots the overlay's tables around a refused park.
 
 mod integration {
+    use std::collections::BTreeSet;
+
     use rusqlite::types::Value;
     use shared::{Edge, EdgeKind, ReferenceKind, UnresolvedReference};
 
     use super::super::layered_row_id_writes_fixture_tests::{assert_base_unchanged, named, pair, state};
     use crate::database::test_store::edge;
-    use crate::{ResolveBatchReport, Store};
+    use crate::layer_file::OverrideCause;
+    use crate::{HideCauses, ResolveBatchReport, Store, StoreError};
 
-    /// A resolve batch in `store`'s ids: the new edge `a -> n` and the edge `a -> b` line 1 the stores already hold;
-    /// resolved, `a`'s first `dup` (a base row with an identical sibling) and `own` (an overlay row); failed, `a`'s
-    /// second `dup` (that sibling) and `solo` (an in-place row).
     fn batch(store: &Store) -> (Vec<Edge>, Vec<i64>, Vec<UnresolvedReference>) {
         let kinds = [ReferenceKind::Edge(EdgeKind::Calls)];
         let from_a = store.references_from("a", &kinds).unwrap();
@@ -22,9 +20,18 @@ mod integration {
         (edges, resolved, vec![from_a[1].clone(), from_a[2].clone()])
     }
 
-    fn persist(store: &Store) -> Result<ResolveBatchReport, crate::StoreError> {
+    fn cause(name: &str) -> BTreeSet<OverrideCause> {
+        BTreeSet::from([OverrideCause::Name(name.into())])
+    }
+
+    fn persist(store: &Store) -> Result<ResolveBatchReport, StoreError> {
         let (edges, resolved, failed) = batch(store);
-        store.persist_resolve_batch(&edges, &resolved, &failed)
+        let causes: HideCauses<i64> = if store.layer.is_some() {
+            resolved.iter().copied().chain(failed.iter().filter_map(|row| row.row_id)).map(|id| (id, cause("batch"))).collect()
+        } else {
+            HideCauses::new()
+        };
+        store.persist_resolve_batch(&edges, &resolved, &failed, &causes)
     }
 
     fn snapshot(store: &Store, table: &str) -> Vec<Vec<Value>> {

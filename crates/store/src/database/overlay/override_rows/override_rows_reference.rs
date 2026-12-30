@@ -10,6 +10,7 @@ impl OverrideRows {
         Self {
             table: "reference_overrides",
             causes: "reference_override_causes",
+            takes_synthesis: false,
             key: BTreeMap::from([
                 ("from_node_id".into(), TypedValue::Text(key.from_node_id.clone())),
                 ("reference_name".into(), TypedValue::Text(key.reference_name.clone())),

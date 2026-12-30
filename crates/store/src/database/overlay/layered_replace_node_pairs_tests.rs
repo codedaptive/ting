@@ -1,11 +1,14 @@
 // codechi:test zit
 mod integration {
+    use std::collections::BTreeSet;
+
     use shared::EdgeKind;
 
     use crate::database::overlay::layered_row_ids::LayeredRowIds;
     use crate::database::test_store::{edge, file, node, writer};
     use crate::test_dir::TestDir;
-    use crate::{EdgeKey, EdgeReads, EdgeWrites, FileWrites, IndexLayer, LayeredStore, NodePair, StoreBatch};
+    use crate::layer_file::OverrideCause;
+    use crate::{EdgeKey, EdgeReads, EdgeWrites, FileWrites, HideCauses, IndexLayer, LayeredStore, NodePair, StoreBatch};
 
     fn shifted(label: &str) -> (TestDir, LayeredStore) {
         let (dir, base) = writer(label);
@@ -87,7 +90,7 @@ mod integration {
         let (dir, layer) = shifted("pairs-override");
         layer.replace_node_pairs("a.ts", &[pair("new", "old")]).unwrap();
         let shown = edge("b", "new", EdgeKind::Calls, Some(1));
-        assert_eq!(EdgeWrites::delete_edges_by_key(&layer, &[EdgeKey::from(&shown)]).unwrap(), 1);
+        assert_eq!(EdgeWrites::delete_edges_by_key(&layer, &[EdgeKey::from(&shown)], &HideCauses::from([(EdgeKey::from(&shown), BTreeSet::from([OverrideCause::Name("target".into())]))])).unwrap(), 1);
         let raw = rusqlite::Connection::open(dir.join("overlay.db")).unwrap();
         let key: (String, String, String, i64, i64) = raw.query_row(
             "SELECT source, target, kind, line, col FROM edge_overrides", [],

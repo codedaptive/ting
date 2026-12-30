@@ -29,6 +29,8 @@ mod integration {
         let coordinates: (i64, i64) = raw.query_row("SELECT line,col FROM edge_overrides", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
         assert_eq!(ABSENT_COORDINATE, -1);
         assert_eq!(coordinates, (-1, -1));
+        let synthesized: i64 = raw.query_row("SELECT synthesized FROM edge_overrides", [], |r| r.get(0)).unwrap();
+        assert_eq!(synthesized, 0);
     }
 
     #[test]
@@ -39,6 +41,6 @@ mod integration {
         let raw = Connection::open(&path).unwrap();
         let mut query = raw.prepare("PRAGMA table_info(edge_overrides)").unwrap();
         let columns = query.query_map([], |r| Ok((r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, i64>(3)?, r.get::<_, i64>(5)?))).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
-        assert_eq!(columns, [("source".into(), "TEXT".into(), 1, 1), ("target".into(), "TEXT".into(), 1, 2), ("kind".into(), "TEXT".into(), 1, 3), ("line".into(), "INTEGER".into(), 1, 4), ("col".into(), "INTEGER".into(), 1, 5)]);
+        assert_eq!(columns, [("source".into(), "TEXT".into(), 1, 1), ("target".into(), "TEXT".into(), 1, 2), ("kind".into(), "TEXT".into(), 1, 3), ("line".into(), "INTEGER".into(), 1, 4), ("col".into(), "INTEGER".into(), 1, 5), ("synthesized".into(), "INTEGER".into(), 1, 0)]);
     }
 }

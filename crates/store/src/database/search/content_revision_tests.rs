@@ -7,6 +7,7 @@ mod integration {
 
     use crate::database::test_store::{edge, file, node, reference, writer};
     use crate::database::{Store, StoreBatch, StoreError};
+    use crate::HideCauses;
 
     fn error() -> ExtractionError {
         ExtractionError {
@@ -134,7 +135,7 @@ mod integration {
         store.write_batch(&StoreBatch { references: &[reference("a", "b", "a.ts")], ..Default::default() }).unwrap();
         store.set_metadata("content_revision", "7", 1).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(store.park_references(&pending).unwrap(), 1);
+        assert_eq!(store.park_references(&pending, &HideCauses::new()).unwrap(), 1);
         assert_eq!(store.content_revision().unwrap(), 8);
     }
 

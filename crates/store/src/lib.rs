@@ -24,6 +24,7 @@ pub use database::CatalogReads;
 pub use database::CountReads;
 pub use database::DominantFileResult;
 pub use database::EdgeKey;
+pub use database::HideCauses;
 pub use database::EdgeReads;
 pub use database::EdgeWrites;
 pub use database::FileReads;

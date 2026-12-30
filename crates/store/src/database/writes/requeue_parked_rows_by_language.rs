@@ -16,6 +16,7 @@ pub(in crate::database) fn requeue_parked_rows_by_language(
     language: Language,
     segments: Option<&[&str]>,
     stop: Option<&AtomicBool>,
+    on_match: impl Fn(&StoragePredicate) -> Result<(), StoreError>,
 ) -> Result<StopOutcome<(usize, BTreeSet<String>)>, StoreError> {
     let wanted = segments.map(|parts| parts.iter().copied().collect::<HashSet<_>>());
     if wanted.as_ref().is_some_and(HashSet::is_empty) {
@@ -29,5 +30,5 @@ pub(in crate::database) fn requeue_parked_rows_by_language(
         let name = text_column(row, "reference_name")?;
         Ok(wanted.as_ref().map_or(true, |parts| name.split('.').any(|part| parts.contains(part))))
     })?;
-    requeue_matched_rows(rows, matches, stop)
+    requeue_matched_rows(rows, matches, stop, on_match)
 }

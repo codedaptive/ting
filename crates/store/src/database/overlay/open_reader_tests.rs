@@ -3,8 +3,9 @@ mod integration {
     use super::super::overlay_fixture_tests::fixture;
     use crate::database::test_store::older_overlay;
     use crate::database::test_store::writer;
-    use crate::{EdgeReads, EdgeWrites, FileReads, FileWrites, LayeredStore, MetadataWrites, NodeReads, ReferenceReads, ReferenceWrites, Store, StoreBatch, StoreError, SynthesisWrites};
+    use crate::{EdgeReads, EdgeWrites, FileReads, FileWrites, HideCauses, LayeredStore, MetadataWrites, NodeReads, ReferenceReads, ReferenceWrites, Store, StoreBatch, StoreError, SynthesisWrites};
     use shared::{EdgeKind, Language, ReferenceKind};
+    use std::collections::BTreeSet;
     use std::path::Path;
 
     fn snapshot(store: &Store) -> (u64, u64, Vec<i64>) {
@@ -40,13 +41,13 @@ mod integration {
                 "write_batch" => layer.write_batch(&StoreBatch::default()).map(|_| ()),
                 "replace_file_rows" => layer.replace_file_rows(&["b.ts"], &StoreBatch::default()).map(|_| ()),
                 "delete_file_rows" => layer.delete_file_rows("b.ts").map(|_| ()),
-                "delete_edges_by_key" => layer.delete_edges_by_key(&[]).map(|_| ()),
-                "park_references_by_key" => layer.park_references_by_key(&[]).map(|_| ()),
-                "delete_references_by_key" => layer.delete_references_by_key(&[]).map(|_| ()),
+                "delete_edges_by_key" => layer.delete_edges_by_key(&[], &HideCauses::new()).map(|_| ()),
+                "park_references_by_key" => layer.park_references_by_key(&[], &HideCauses::new()).map(|_| ()),
+                "delete_references_by_key" => layer.delete_references_by_key(&[], &HideCauses::new()).map(|_| ()),
                 "requeue_parked_references" => layer.requeue_parked_references(None).map(|_| ()),
-                "requeue_parked_references_by_language" => layer.requeue_parked_references_by_language(Language::Typescript, None).map(|_| ()),
+                "requeue_parked_references_by_language" => layer.requeue_parked_references_by_language(Language::Typescript, None, &BTreeSet::new()).map(|_| ()),
                 "requeue_retryable_parked_references" => layer.requeue_retryable_parked_references(&["keep"], 10, 10).map(|_| ()),
-                "replace_edges_by_key_with_references" => layer.replace_edges_by_key_with_references(&[], &[]).map(|_| ()),
+                "replace_edges_by_key_with_references" => layer.replace_edges_by_key_with_references(&[], &[], &HideCauses::new()).map(|_| ()),
                 "set_metadata" => layer.set_metadata("key", "value", 1),
                 "replace_synthesized_edges" => layer.replace_synthesized_edges(&[], &[]).map(|_| ()),
                 "write_batch_pinned" => layer.write_batch_pinned(&StoreBatch::default(), 1).map(|_| ()),

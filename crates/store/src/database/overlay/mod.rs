@@ -1,3 +1,7 @@
+mod add_copy_causes;
+mod add_hidden_reference_causes;
+mod add_named_copy_causes;
+mod add_reach_copy_causes;
 mod appended_copies;
 #[cfg(test)]
 mod appended_copies_tests;
@@ -102,6 +106,7 @@ mod layered_store_clear_caches_on_reconnect;
 mod layered_store_clear_caches_on_reconnect_tests;
 #[cfg(test)]
 mod layer_transaction_tests;
+mod hidden_base_edge_keys;
 mod hidden_region;
 mod path_state;
 #[cfg(test)]
@@ -116,6 +121,7 @@ mod hidden_totals_tests;
 mod hide_base_edge;
 mod hide_base_reference;
 mod hide_unpaired_below;
+mod hide_for_causes;
 mod in_place_pairs;
 mod in_place_references;
 mod projected_copy_rows;
@@ -216,6 +222,7 @@ mod retarget_own_edges;
 mod retarget_own_edges_tests;
 pub(super) mod retryable_candidate;
 mod retryable_eligible_ids;
+mod retryable_name_causes;
 mod layered_replace_edges_with_references;
 mod layered_replace_node_pairs;
 mod layered_replace_synthesized;
@@ -354,6 +361,8 @@ mod create_tests;
 #[cfg(test)]
 mod decode_tests;
 #[cfg(test)]
+mod delete_merged_edges_causes_tests;
+#[cfg(test)]
 mod delete_merged_edges_tests;
 #[cfg(test)]
 mod delete_rows_with_ids_tests;
@@ -367,6 +376,8 @@ mod failed_references_base_tests;
 mod hide_base_edge_tests;
 #[cfg(test)]
 mod hide_base_reference_tests;
+#[cfg(test)]
+mod hide_for_causes_tests;
 #[cfg(test)]
 mod in_place_pairs_tests;
 #[cfg(test)]
@@ -390,9 +401,13 @@ mod layered_count_reads_tests;
 #[cfg(test)]
 mod layered_delete_edges_by_id_tests;
 #[cfg(test)]
+mod layered_delete_references_by_row_id_causes_tests;
+#[cfg(test)]
 mod layered_delete_references_by_row_id_tests;
 #[cfg(test)]
 mod layered_edge_by_id_tests;
+#[cfg(test)]
+mod layered_edge_keys_causes_tests;
 #[cfg(test)]
 mod layered_edge_keys_tests;
 #[cfg(test)]
@@ -452,7 +467,11 @@ mod layered_own_completion_tests;
 #[cfg(test)]
 mod layered_page_tests;
 #[cfg(test)]
+mod layered_park_references_causes_tests;
+#[cfg(test)]
 mod layered_park_references_tests;
+#[cfg(test)]
+mod layered_persist_resolve_batch_causes_tests;
 #[cfg(test)]
 mod layered_persist_resolve_batch_tests;
 #[cfg(test)]
@@ -470,11 +489,15 @@ mod layered_references_from_nodes_tests;
 #[cfg(test)]
 mod layered_reference_writes_tests;
 #[cfg(test)]
+mod layered_requeue_retryable_parked_causes_tests;
+#[cfg(test)]
 mod layered_requeue_retryable_parked_tests;
 #[cfg(test)]
 mod retryable_candidate_tests;
 #[cfg(test)]
 mod retryable_eligible_ids_tests;
+#[cfg(test)]
+mod retryable_name_causes_tests;
 #[cfg(test)]
 mod layered_replace_edges_with_references_tests;
 #[cfg(test)]

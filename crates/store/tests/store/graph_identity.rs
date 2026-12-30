@@ -67,7 +67,7 @@ pub(super) fn relabel_origins(view: &LayeredStore) -> Vec<Option<LayerOrigin>> {
 
 fn fields() -> GraphIdentityFields {
     GraphIdentityFields {
-        store_format: 15, extraction_version: 28, repository: "repo".into(),
+        store_format: 16, extraction_version: 28, repository: "repo".into(),
         commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()),
         outside_inputs_digest: "outside".into(),
     }
@@ -109,10 +109,10 @@ fn relabel_updates_pinned_origins_and_rejects_wrong_lengths() {
 fn graph_identity_framing_and_fields() {
     let base = fields();
     let id = graph_identity(&base);
-    assert_eq!(id, "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65");
+    assert_eq!(id, "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c");
     assert_eq!(graph_identity(&base), id);
     let mut cases = Vec::new();
-    let mut v = base.clone(); v.store_format = 16; cases.push(v);
+    let mut v = base.clone(); v.store_format = 17; cases.push(v);
     let mut v = base.clone(); v.extraction_version = 29; cases.push(v);
     let mut v = base.clone(); v.repository = "other".into(); cases.push(v);
     let mut v = base.clone(); v.commit = "other".into(); cases.push(v);
@@ -276,7 +276,7 @@ fn own_generation_records_location_and_refuses_copies() {
 
 #[test]
 fn graph_record_refuses_other_store_formats_without_writing() {
-    for (store_format, overlay) in [(14, false), (14, true), (16, false), (16, true)] {
+    for (store_format, overlay) in [(15, false), (15, true), (17, false), (17, true)] {
         let dir = TempDir::new("graph-format");
         let fields = GraphIdentityFields { store_format, ..fields() };
         let path = graph_file_path(&dir.join("state"), &graph_identity(&fields));
@@ -289,7 +289,7 @@ fn graph_record_refuses_other_store_formats_without_writing() {
         let batch = StoreBatch { nodes: &nodes, ..Default::default() };
         assert!(
             matches!(store.finish_index_job_recording(&batch, &[("not-written", "value")], &[], &IdentityRecord::Graph(fields), 1),
-                Err(StoreError::SchemaVersion { found, expected: 15 }) if found == store_format),
+                Err(StoreError::SchemaVersion { found, expected: 16 }) if found == store_format),
             "format {store_format}"
         );
         assert!(matches!(store.recorded_identity(), Ok(None)), "format {store_format}, overlay {overlay}");

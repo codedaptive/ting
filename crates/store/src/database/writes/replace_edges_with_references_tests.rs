@@ -1,9 +1,8 @@
 // codechi:test zit
-//! `Store::replace_edges_with_references`: the edges go and their references come back pending, together.
-
 mod integration {
     use crate::database::test_store::reference;
     use crate::database::test_store::seeded;
+    use crate::HideCauses;
 
     #[test]
     fn zit_deletes_the_edges_and_stores_the_references_pending() {
@@ -17,7 +16,7 @@ mod integration {
         let back = [reference("b1", "Beta", "b.ts")];
         assert_eq!(
             store
-                .replace_edges_with_references(&ids, &back)
+                .replace_edges_with_references(&ids, &back, &HideCauses::new())
                 .expect("replace"),
             1
         );

@@ -71,7 +71,7 @@ fn rebuild_with_older_format_reader_open() {
         assert!(matches!(Store::open_writer(&path), Err(::store::StoreError::SchemaVersion { found: 14, expected: 15 })), "{case}: older format refused");
         ::store::location::remove_database_files(&path).unwrap();
         let writer = Store::open_writer(&path).unwrap();
-        assert_eq!(writer.schema_version().unwrap(), 15, "{case}: rebuilt version");
+        assert_eq!(writer.schema_version().unwrap(), 16, "{case}: rebuilt version");
         #[cfg(unix)]
         {
             use std::os::unix::fs::MetadataExt;

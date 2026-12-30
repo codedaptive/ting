@@ -1,12 +1,13 @@
 // codechi:test zit
 mod integration {
-    use std::collections::HashMap;
+    use std::collections::{BTreeSet, HashMap};
 
     use shared::EdgeKind;
 
     use super::super::overlay_fixture_tests::fixture;
     use crate::database::test_store::{node, reference, writer};
-    use crate::{LayeredStore, ReferenceKey, ReferenceReads, ReferenceWrites, StoreBatch};
+    use crate::layer_file::OverrideCause;
+    use crate::{HideCauses, LayeredStore, ReferenceKey, ReferenceReads, ReferenceWrites, StoreBatch};
 
     #[test]
     fn zit_pages_pending_copies_in_base_order() {
@@ -23,14 +24,14 @@ mod integration {
         refs[1].reference_kind = shared::ReferenceKind::Edge(EdgeKind::Imports);
         base.write_batch(&StoreBatch { nodes: &nodes, references: &refs, ..Default::default() }).unwrap();
         let keys: Vec<_> = refs.iter().map(ReferenceKey::from).collect();
-        base.park_references_by_key(&keys).unwrap();
+        base.park_references_by_key(&keys, &HideCauses::new()).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         for name in ["last", "next", "parked", "resolved", "lib", "first"] {
             assert_eq!(ReferenceWrites::requeue_parked_references(&layer, Some(&[name])).unwrap(), 1);
         }
         refs[3].row_id = Some(4);
-        assert_eq!(layer.layered_park_references(&refs[3..4]).unwrap(), 1);
-        assert_eq!(layer.layered_delete_references_by_row_id(&[3]).unwrap(), 1);
+        assert_eq!(layer.layered_park_references(&refs[3..4], &HideCauses::from([(4, BTreeSet::from([OverrideCause::Name("parked".into())]))])).unwrap(), 1);
+        assert_eq!(layer.layered_delete_references_by_row_id(&[3], &HideCauses::from([(3, BTreeSet::from([OverrideCause::Name("resolved".into())]))])).unwrap(), 1);
         let shadow = layer.shadowed_reads().unwrap();
         for (after, upper, limit, prerequisites, file, expected) in [
             (1, Some(5), 10, None, None, vec![2, 5]),
@@ -73,7 +74,7 @@ mod integration {
         let refs = [call.clone(), import.clone(), parked.clone()];
         base.write_batch(&StoreBatch { nodes: &nodes, references: &refs, ..Default::default() }).unwrap();
         let keys: Vec<ReferenceKey> = refs.iter().map(ReferenceKey::from).collect();
-        base.park_references_by_key(&keys).unwrap();
+        base.park_references_by_key(&keys, &HideCauses::new()).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         assert_eq!(ReferenceWrites::requeue_parked_references(&layer, Some(&["get", "lib"])).unwrap(), 2);
         let shadow = layer.shadowed_reads().unwrap();

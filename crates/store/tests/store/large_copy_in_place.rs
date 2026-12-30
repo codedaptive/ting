@@ -1,7 +1,8 @@
 use std::collections::BTreeSet;
 
 use shared::{EdgeKind, ReferenceKind, UnresolvedReference};
-use store::{LayeredStore, ReferenceWrites, Store, StoreBatch};
+use store::layer_file::OverrideCause;
+use store::{HideCauses, LayeredStore, ReferenceWrites, Store, StoreBatch};
 
 use crate::rows::{file, node, reference};
 use crate::temp_dir::TempDir;
@@ -64,7 +65,7 @@ fn seed(store: &Store) -> Vec<UnresolvedReference> {
         assert_eq!((&actual.reference_name, actual.line, actual.column), (&input.reference_name, input.line, input.column));
     }
     let failed: Vec<_> = rows.iter().filter(|row| row.reference_name == "pkg.retry").cloned().collect();
-    assert_eq!(store.park_references(&failed).unwrap(), PARKED);
+    assert_eq!(store.park_references(&failed, &HideCauses::new()).unwrap(), PARKED);
     assert_eq!(store.pending_references_count().unwrap(), PENDING);
     rows
 }
@@ -79,8 +80,8 @@ fn large_copy_in_place_requeue_and_resolve_pages() {
     assert_eq!(row_set(&base_rows), row_set(&plain_rows));
 
     let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
-    assert_eq!(plain.requeue_parked_references(None).unwrap(), PARKED);
-    assert_eq!(ReferenceWrites::requeue_parked_references(&layer, None).unwrap(), PARKED);
+    assert_eq!(plain.requeue_parked_references(Some(&["retry"])).unwrap(), PARKED);
+    assert_eq!(ReferenceWrites::requeue_parked_references(&layer, Some(&["retry"])).unwrap(), PARKED);
     let handle = layer.into_store();
 
     for (prerequisites, count) in [(None, 30_600), (Some(true), 15_300), (Some(false), 15_300)] {
@@ -99,7 +100,8 @@ fn large_copy_in_place_requeue_and_resolve_pages() {
         let resolved: Vec<_> = page[..PAGE / 2].iter().map(|row| row.row_id.unwrap()).collect();
         let failed = &page[PAGE / 2..];
         removed.extend(page.iter().map(|row| row.row_id.unwrap()));
-        let report = handle.persist_resolve_batch(&[], &resolved, failed).unwrap();
+        let causes: HideCauses<i64> = page.iter().map(|row| (row.row_id.unwrap(), BTreeSet::from([OverrideCause::Name(row.reference_name.clone())]))).collect();
+        let report = handle.persist_resolve_batch(&[], &resolved, failed, &causes).unwrap();
         assert_eq!((report.deleted, report.parked), (500, 500));
     }
     let expected: BTreeSet<_> = row_set(&base_rows).into_iter().filter(|row| !removed.contains(&row.0)).collect();

@@ -5,7 +5,7 @@ mod integration {
     use shared::{EdgeKind, ReferenceKind};
     use crate::database::test_store::{edge, file, node, reference, writer};
     use crate::layer_file::{EdgeOverride, LayerFileReads, LayerFileWrites, NodePair, OverrideCause, ReferenceOverride};
-    use crate::{EdgeKey, EdgeReads, FileWrites, LayeredStore, ReferenceKey, ReferenceReads, StoreBatch};
+    use crate::{EdgeKey, EdgeReads, FileWrites, HideCauses, LayeredStore, ReferenceKey, ReferenceReads, StoreBatch, SynthesisWrites};
 
     #[test]
     fn zit_return_paths_to_base_restores_rewritten_path_and_keeps_other_held_path() {
@@ -17,7 +17,8 @@ mod integration {
             references: &[reference("bp", "base-ref", "p")],
         }).unwrap();
         let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap().into_store();
-        handle.delete_edges_by_key(&[EdgeKey::from(&edge("br", "bp", EdgeKind::Calls, Some(2)))]).unwrap();
+        let hidden = EdgeKey::from(&edge("br", "bp", EdgeKind::Calls, Some(2)));
+        handle.delete_edges_by_key(std::slice::from_ref(&hidden), &HideCauses::from([(hidden.clone(), BTreeSet::from([OverrideCause::Name("base".into())]))])).unwrap();
         handle.write_batch(&StoreBatch {
             files: &[file("p", "layer-p"), file("q", "layer-q")],
             nodes: &[node("lp", "layer", "p", 1), node("lq", "keep", "q", 1)],
@@ -202,6 +203,50 @@ mod integration {
         assert_eq!(layer.reference_overrides().unwrap(), [ref_entry(new)]);
         assert_eq!(layer.drop_override_causes(&[old]).unwrap(), 0);
         assert_eq!(layer.edge_overrides().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn zit_return_paths_to_base_removes_the_whole_override_and_the_own_edge_at_its_key() {
+        for (label, synthesis, reach) in [
+            ("return-synthesis-claim", true, false),
+            ("return-reach-claim", false, true),
+            ("return-both-claims", true, true),
+        ] {
+            let (dir, base) = writer(label);
+            let synthesized = |source, target, line| shared::Edge {
+                metadata: serde_json::json!({"synthesizedBy": "test"}).as_object().cloned(),
+                ..edge(source, target, EdgeKind::Calls, Some(line))
+            };
+            let edges = [synthesized("bp", "bq", 1), synthesized("bq", "bp", 2)];
+            base.write_batch(&StoreBatch {
+                files: &[file("p", "base-p"), file("q", "base-q")],
+                nodes: &[node("bp", "p", "p", 1), node("bq", "q", "q", 1)],
+                edges: &edges,
+                ..Default::default()
+            }).unwrap();
+            let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+            let cause = OverrideCause::Name("name".into());
+            let entries = edges.iter().map(|edge| EdgeOverride {
+                hidden: EdgeKey::from(edge), causes: BTreeSet::from([cause.clone()]),
+            }).collect::<Vec<_>>();
+            if reach {
+                layer.replace_edge_overrides(&entries).unwrap();
+            }
+            if synthesis {
+                SynthesisWrites::replace_synthesized_edges(&layer, &[], &[]).unwrap();
+            }
+            let own = edge("bq", "bp", EdgeKind::Calls, Some(2));
+            layer.write_batch(&StoreBatch { edges: std::slice::from_ref(&own), ..Default::default() }).unwrap();
+            assert_eq!(layer.edge_overrides().unwrap().len(), 2, "{label}");
+            assert_eq!(layer.edges_into(&["bp"], &[]).unwrap(), std::slice::from_ref(&own), "{label}");
+
+            layer.return_paths_to_base(&["p"]).unwrap();
+
+            assert!(layer.edge_overrides().unwrap().is_empty(), "{label}");
+            assert_eq!(layer.edges_into(&["bp"], &[]).unwrap(), std::slice::from_ref(&edges[1]), "{label}");
+            assert_eq!(layer.edges_out("bp", &[]).unwrap(), std::slice::from_ref(&edges[0]), "{label}");
+            assert_eq!(layer.drop_override_causes(&[cause]).unwrap(), 0, "{label}");
+        }
     }
 
     #[test]

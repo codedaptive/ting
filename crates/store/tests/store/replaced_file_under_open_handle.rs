@@ -77,7 +77,7 @@ fn dropping_stale_handles_preserves_replacement() {
             match &stale {
                 Stale::Registry(registry) => assert_eq!(registry.read().unwrap().graphs.len(), 1, "{case}: stale read"),
                 Stale::Index(reader) => assert!(reader.file_by_path("old.rs").unwrap().is_some(), "{case}: stale read"),
-                Stale::Kit(storage) => assert_eq!(storage.current_schema_version_for(::store::schema::STORE_KIT_ID).unwrap(), 15, "{case}: stale read"),
+                Stale::Kit(storage) => assert_eq!(storage.current_schema_version_for(::store::schema::STORE_KIT_ID).unwrap(), 16, "{case}: stale read"),
             }
         }
         #[cfg(not(windows))]

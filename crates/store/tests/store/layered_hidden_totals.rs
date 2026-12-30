@@ -1,11 +1,18 @@
 // codechi:test zit
+use std::collections::BTreeSet;
+use std::hash::Hash;
 use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
-use store::{CountReads, EdgeKey, EdgeWrites, FileWrites, IndexLayer, LayeredStore, OverlayBase, ReferenceKey, ReferenceWrites, Store, StoreBatch, SynthesisWrites};
+use store::layer_file::OverrideCause;
+use store::{CountReads, EdgeKey, EdgeWrites, FileWrites, HideCauses, IndexLayer, LayeredStore, OverlayBase, ReferenceKey, ReferenceWrites, Store, StoreBatch, SynthesisWrites};
 
 use crate::rows::{call, file, node, reference};
 use crate::temp_dir::TempDir;
+
+fn causes<K: Eq + Hash>(key: K, name: &str) -> HideCauses<K> {
+    HideCauses::from([(key, BTreeSet::from([OverrideCause::Name(name.into())]))])
+}
 
 fn base(dir: &TempDir) -> Store {
     let base = Store::open_writer(&dir.index()).unwrap();
@@ -101,7 +108,7 @@ fn layered_hidden_totals_edge_override() {
     let dir = TempDir::new("hidden-edge-override");
     let paths = [dir.join("overlay.db")];
     let layer = primed(LayeredStore::create(&paths[0], Box::new(base(&dir))).unwrap());
-    layer.delete_edges_by_key(&[EdgeKey::from(&call("a1", "b1", Some(1)))]).unwrap();
+    layer.delete_edges_by_key(&[EdgeKey::from(&call("a1", "b1", Some(1)))], &causes(EdgeKey::from(&call("a1", "b1", Some(1))), "b1")).unwrap();
     assert_eq!(layer.counts().unwrap().edges, 1);
     check(layer, &dir.index(), &paths, 5);
 }
@@ -111,7 +118,7 @@ fn layered_hidden_totals_reference_override() {
     let dir = TempDir::new("hidden-reference");
     let paths = [dir.join("overlay.db")];
     let layer = primed(LayeredStore::create(&paths[0], Box::new(base(&dir))).unwrap());
-    layer.park_references_by_key(&[ReferenceKey::from(&reference("a1", "missing_a", "a.rs"))]).unwrap();
+    layer.park_references_by_key(&[ReferenceKey::from(&reference("a1", "missing_a", "a.rs"))], &causes(ReferenceKey::from(&reference("a1", "missing_a", "a.rs")), "missing_a")).unwrap();
     assert_eq!(layer.counts().unwrap().pending_references, 1);
     check(layer, &dir.index(), &paths, 5);
 }
@@ -124,11 +131,11 @@ fn layered_hidden_totals_retryable_requeue() {
     let failed = [reference("a1", "a.hot", "a.rs"), reference("a2", "a.hot", "a.rs"), reference("b1", "b.rare", "b.rs")];
     base.write_batch(&StoreBatch { references: &failed, ..Default::default() }).unwrap();
     let keys: Vec<_> = failed.iter().map(ReferenceKey::from).collect();
-    assert_eq!(base.park_references_by_key(&keys).unwrap(), 3);
+    assert_eq!(base.park_references_by_key(&keys, &HideCauses::new()).unwrap(), 3);
     let layer = primed(LayeredStore::create(&paths[0], Box::new(base)).unwrap());
     let own = reference("z1", "z.local", "z.rs");
     layer.write_batch(&StoreBatch { references: std::slice::from_ref(&own), ..Default::default() }).unwrap();
-    assert_eq!(layer.park_references_by_key(&[ReferenceKey::from(&own)]).unwrap(), 1);
+    assert_eq!(layer.park_references_by_key(&[ReferenceKey::from(&own)], &HideCauses::new()).unwrap(), 1);
     assert_eq!(layer.counts().unwrap().pending_references, 2);
     assert_eq!(layer.requeue_retryable_parked_references(&["hot", "rare", "local"], 1, 5).unwrap(), 2);
     assert_eq!(layer.counts().unwrap().pending_references, 4);
@@ -267,7 +274,7 @@ fn layered_hidden_totals_write_kinds() {
     let parked = reference("a", "parked", "a.ts");
     references.push(parked.clone());
     base.write_batch(&StoreBatch { nodes: &nodes, files: &files, edges: &edges, references: &references }).unwrap();
-    assert_eq!(base.park_references_by_key(&[ReferenceKey::from(&parked)]).unwrap(), 1);
+    assert_eq!(base.park_references_by_key(&[ReferenceKey::from(&parked)], &HideCauses::new()).unwrap(), 1);
     let mut layer = primed(LayeredStore::create(&paths[0], Box::new(base)).unwrap());
 
     macro_rules! compare {
@@ -279,32 +286,32 @@ fn layered_hidden_totals_write_kinds() {
         }};
     }
 
-    assert_eq!(layer.park_references_by_key(&[ReferenceKey::from(&references[0])]).unwrap(), 1);
+    assert_eq!(layer.park_references_by_key(&[ReferenceKey::from(&references[0])], &causes(ReferenceKey::from(&references[0]), "call0")).unwrap(), 1);
     assert_eq!(layer.counts().unwrap().pending_references, 9);
     compare!("park", 3);
 
-    assert_eq!(layer.requeue_parked_references(None).unwrap(), 2);
+    assert_eq!(layer.requeue_parked_references(Some(&["parked", "call0"])).unwrap(), 2);
     assert_eq!(layer.counts().unwrap().pending_references, 11);
     compare!("requeue", 3);
 
-    assert_eq!(layer.delete_references_by_key(&[ReferenceKey::from(&references[0])]).unwrap(), 1);
+    assert_eq!(layer.delete_references_by_key(&[ReferenceKey::from(&references[0])], &causes(ReferenceKey::from(&references[0]), "call0")).unwrap(), 1);
     assert_eq!(layer.counts().unwrap().pending_references, 10);
     compare!("delete-reference", 3);
 
     let resolved = call("b", "a", Some(11));
     let handle = layer.into_store();
-    handle.persist_resolve_batch(std::slice::from_ref(&resolved), &[], &[]).unwrap();
+    handle.persist_resolve_batch(std::slice::from_ref(&resolved), &[], &[], &HideCauses::new()).unwrap();
     drop(handle);
     layer = open_stack(&dir.index(), &paths);
     assert_eq!(layer.counts().unwrap().edges, 11);
     compare!("persist-resolve", 3);
 
-    assert_eq!(layer.delete_edges_by_key(&[EdgeKey::from(&resolved)]).unwrap(), 1);
+    assert_eq!(layer.delete_edges_by_key(&[EdgeKey::from(&resolved)], &causes(EdgeKey::from(&resolved), "a")).unwrap(), 1);
     assert_eq!(layer.counts().unwrap().edges, 10);
     compare!("delete-edge", 3);
 
     let new_reference = reference("b", "replacement", "b.ts");
-    assert_eq!(layer.replace_edges_by_key_with_references(&[EdgeKey::from(&edges[0])], &[new_reference]).unwrap(), 1);
+    assert_eq!(layer.replace_edges_by_key_with_references(&[EdgeKey::from(&edges[0])], &[new_reference], &causes(EdgeKey::from(&edges[0]), "b")).unwrap(), 1);
     assert_eq!(layer.counts().unwrap().edges, 9);
     compare!("replace-edge", 3);
 

@@ -17,7 +17,7 @@ fn layers_below_are_replaced_and_nearest_first() {
         ("own", vec![far.clone(), near.clone()], vec![near.clone(), far.clone()]),
     ] {
         let dir = TempDir::new(name);
-        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: if name == "graph" { Some("parent-id".into()) } else { None }, outside_inputs_digest: "outside".into() };
+        let fields = GraphIdentityFields { store_format: 16, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: if name == "graph" { Some("parent-id".into()) } else { None }, outside_inputs_digest: "outside".into() };
         let path = if name == "own" { own_generation_file_path(&dir.join("repo").join(".ccting"), 3) } else { graph_file_path(&dir.join("state"), &graph_identity(&fields)) };
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         let base = Store::open_writer(&dir.index()).unwrap();

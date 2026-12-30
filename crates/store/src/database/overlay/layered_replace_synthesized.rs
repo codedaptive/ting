@@ -5,8 +5,8 @@ use ::shared::Edge;
 
 use super::visible_base_edge_keys::visible_base_edge_keys;
 use crate::database::base::store::Store;
-use super::hide_base_edge::hide_base_edge;
 use super::layered_store::LayeredStore;
+use super::override_rows::OverrideRows;
 use super::shadowed_reads::ShadowedReads;
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::EdgeKey;
@@ -31,8 +31,15 @@ impl LayeredStore {
         };
         let mut shown = HashMap::new();
         let mut synthesized = HashSet::new();
-        for edge in base.into_iter().filter(|edge| !shadow.hides_edge(edge)) {
+        let mut overridden = HashSet::new();
+        for edge in base {
             let below = EdgeKey::from(&edge);
+            if shadow.hides_edge(&edge) {
+                if made_by_synthesis(&edge) && shadow.edge_overrides.contains(&below) {
+                    overridden.insert(below);
+                }
+                continue;
+            }
             if made_by_synthesis(&edge) {
                 synthesized.insert(below.clone());
             }
@@ -53,8 +60,8 @@ impl LayeredStore {
         let (inputs, recorded) = merged_inputs(self, &shadow, input_files)?;
         drop(shadow);
         self.write_patching_shadow(Default::default(), Default::default(), |rows, _| {
-            for key in &synthesized {
-                hide_base_edge(rows, key)?;
+            for key in synthesized.iter().chain(&overridden) {
+                OverrideRows::edge(key).hide_by_synthesis(rows)?;
             }
             delete_edge_rows_by_key(rows, &own)?;
             let mut written = BatchReport::default();

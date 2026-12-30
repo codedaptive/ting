@@ -14,6 +14,7 @@ mod integration {
 
     use crate::database::test_store::{self, edge, node, reference};
     use crate::database::{Store, StoreBatch, StoreError};
+    use crate::HideCauses;
     use crate::schema::BULK_WINDOW_INDEXES;
     use crate::test_dir::TestDir;
 
@@ -113,7 +114,7 @@ mod integration {
         let mut pending = store.pending_references_after(0, 20, None).unwrap();
         // This reference was parked while resolving its module, not its member name.
         pending[2].reference_name = "lazy-import:./store".into();
-        assert_eq!(store.park_references(&pending[1..]).unwrap(), 2);
+        assert_eq!(store.park_references(&pending[1..], &HideCauses::new()).unwrap(), 2);
         assert_eq!(store.pending_references_after(0, 20, None).unwrap().len(), 1);
         assert_eq!(store.failed_references_named(&["get"]).unwrap().len(), 1);
         assert_eq!(store.failed_references_named(&["module:store"]).unwrap().len(), 1);

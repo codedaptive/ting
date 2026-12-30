@@ -19,7 +19,7 @@ mod integration {
         use persistence_kit::Storage;
 
         let mut failures = Vec::new();
-        for version in [1, 9, 10, 14] {
+        for version in [1, 9, 10, 14, 15] {
             let result = std::panic::catch_unwind(|| {
                 let dir = TestDir::new(&format!("schema-old-{version}"));
                 let path = dir.join("index.db");
@@ -36,8 +36,8 @@ mod integration {
                     [],
                 ).unwrap();
                 let before = std::fs::read(&path).unwrap();
-                assert!(matches!(Store::open_reader(&path), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version), "version {version}");
-                assert!(matches!(Store::open_writer(&path), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version), "version {version}");
+                assert!(matches!(Store::open_reader(&path), Err(StoreError::SchemaVersion { found, expected: 16 }) if found == version), "version {version}");
+                assert!(matches!(Store::open_writer(&path), Err(StoreError::SchemaVersion { found, expected: 16 }) if found == version), "version {version}");
                 assert_eq!(std::fs::read(&path).unwrap(), before, "version {version}");
                 let kit = crate::database::kit_storage(&path, 1.0).unwrap();
                 assert_eq!(kit.current_schema_version_for(crate::schema::STORE_KIT_ID).unwrap(), version, "version {version}");
@@ -64,7 +64,7 @@ mod integration {
             [LAYER_KIND_KEY, LAYER_KIND_OVERLAY],
         ).unwrap();
         drop(kit);
-        assert!(matches!(Store::open_layer_writer(&path, WAIT, true), Err(StoreError::SchemaVersion { found: 9, expected: 15 })));
+        assert!(matches!(Store::open_layer_writer(&path, WAIT, true), Err(StoreError::SchemaVersion { found: 9, expected: 16 })));
         let kit = crate::database::kit_storage(&path, 1.0).unwrap();
         assert_eq!(kit.current_schema_version_for(crate::schema::STORE_KIT_ID).unwrap(), 9);
     }

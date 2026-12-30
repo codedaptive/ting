@@ -15,11 +15,11 @@ fn set_version(path: &std::path::Path, version: i32) {
 
 #[test]
 fn fresh_format_has_version_and_required_schema() {
-    let dir = TempDir::new("format-15");
+    let dir = TempDir::new("format-16");
     let path = dir.index();
     let store = Store::open_writer(&path).unwrap();
-    assert_eq!(store::schema::STORE_SCHEMA_VERSION, 15);
-    assert_eq!(store.schema_version().unwrap(), 15);
+    assert_eq!(store::schema::STORE_SCHEMA_VERSION, 16);
+    assert_eq!(store.schema_version().unwrap(), 16);
     let db = Connection::open(&path).unwrap();
     let table: i64 = db.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='synthesis_inputs'", [], |r| r.get(0)).unwrap();
     assert_eq!(table, 1);
@@ -33,7 +33,7 @@ fn fresh_format_has_version_and_required_schema() {
 
 #[test]
 fn plain_old_and_new_formats_are_refused_and_left_unchanged() {
-    for version in [12, 14, 16] {
+    for version in [12, 14, 15, 17] {
         let dir = TempDir::new("plain-format");
         let path = dir.index();
         let store = Store::open_writer(&path).unwrap();
@@ -41,23 +41,23 @@ fn plain_old_and_new_formats_are_refused_and_left_unchanged() {
         drop(store);
         set_version(&path, version);
         let before = std::fs::read(&path).unwrap();
-        assert!(matches!(Store::open_writer(&path), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version), "version {version}");
+        assert!(matches!(Store::open_writer(&path), Err(StoreError::SchemaVersion { found, expected: 16 }) if found == version), "version {version}");
         assert_eq!(std::fs::read(&path).unwrap(), before, "version {version}");
     }
 }
 
 #[test]
 fn overlay_old_and_new_formats_are_refused() {
-    for version in [14, 16] {
+    for version in [14, 15, 17] {
         let dir = TempDir::new("overlay-format");
         let path = dir.join("overlay.db");
         let base = Store::open_writer(&dir.index()).unwrap();
         drop(LayeredStore::create(&path, Box::new(base)).unwrap());
         set_version(&path, version);
         let base = Store::open_reader(&dir.index()).unwrap();
-        assert!(matches!(LayeredStore::open(&path, Box::new(base)), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version));
+        assert!(matches!(LayeredStore::open(&path, Box::new(base)), Err(StoreError::SchemaVersion { found, expected: 16 }) if found == version));
         let base = Store::open_reader(&dir.index()).unwrap();
-        assert!(matches!(LayeredStore::open_reader(&path, Box::new(base)), Err(StoreError::SchemaVersion { found, expected: 15 }) if found == version));
+        assert!(matches!(LayeredStore::open_reader(&path, Box::new(base)), Err(StoreError::SchemaVersion { found, expected: 16 }) if found == version));
     }
 }
 

@@ -2,7 +2,7 @@
 mod integration {
     use crate::database::test_store::{reference, writer};
     use crate::database::{Store, StoreBatch, StoreError};
-    use crate::ReferenceKey;
+    use crate::{HideCauses, ReferenceKey};
 
     #[test]
     fn zit_deletes_all_duplicate_rows_but_not_the_sibling_like_row_ids() {
@@ -21,8 +21,8 @@ mod integration {
         let a = by_id.content_revision().unwrap();
         let b = by_key.content_revision().unwrap();
         let key = ReferenceKey::from(&first);
-        assert_eq!(by_id.delete_references_by_row_id(&ids).unwrap(), 2);
-        assert_eq!(by_key.delete_references_by_key(&[key.clone(), key]).unwrap(), 2);
+        assert_eq!(by_id.delete_references_by_row_id(&ids, &HideCauses::new()).unwrap(), 2);
+        assert_eq!(by_key.delete_references_by_key(&[key.clone(), key], &HideCauses::new()).unwrap(), 2);
         let remaining = by_key.pending_references_after(0, 10, None).unwrap();
         assert_eq!(remaining.len(), 1);
         assert_eq!(remaining[0].line, 2);
@@ -47,10 +47,10 @@ mod integration {
         }
         let a = by_id.content_revision().unwrap();
         let b = by_key.content_revision().unwrap();
-        assert_eq!(by_id.delete_references_by_row_id(&[999_999]).unwrap(), 0);
-        assert_eq!(by_key.delete_references_by_key(&[ReferenceKey::from(&reference("a", "unknown", "a.ts"))]).unwrap(), 0);
-        assert_eq!(by_id.delete_references_by_row_id(&[]).unwrap(), 0);
-        assert_eq!(by_key.delete_references_by_key(&[]).unwrap(), 0);
+        assert_eq!(by_id.delete_references_by_row_id(&[999_999], &HideCauses::new()).unwrap(), 0);
+        assert_eq!(by_key.delete_references_by_key(&[ReferenceKey::from(&reference("a", "unknown", "a.ts"))], &HideCauses::new()).unwrap(), 0);
+        assert_eq!(by_id.delete_references_by_row_id(&[], &HideCauses::new()).unwrap(), 0);
+        assert_eq!(by_key.delete_references_by_key(&[], &HideCauses::new()).unwrap(), 0);
         assert_eq!(by_id.content_revision().unwrap(), a);
         assert_eq!(by_key.content_revision().unwrap(), b);
         assert_eq!(by_key.pending_references_after(0, 10, None).unwrap().len(), 1);
@@ -61,6 +61,6 @@ mod integration {
         let (dir, writer) = writer("ref-key-reader");
         writer.close().unwrap();
         let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
-        assert!(matches!(reader.delete_references_by_key(&[ReferenceKey::from(&reference("a", "x", "a.ts"))]), Err(StoreError::ReadOnly)));
+        assert!(matches!(reader.delete_references_by_key(&[ReferenceKey::from(&reference("a", "x", "a.ts"))], &HideCauses::new()), Err(StoreError::ReadOnly)));
     }
 }

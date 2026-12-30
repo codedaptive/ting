@@ -1,11 +1,17 @@
 // codechi:test rit
 mod integration {
-    use std::collections::HashMap;
+    use std::collections::{BTreeSet, HashMap};
+    use std::hash::Hash;
 
     use shared::{EdgeKind, ReferenceKind};
 
     use crate::database::test_store::{node, reference, writer};
-    use crate::{LayeredStore, ReferenceKey, ReferenceWrites, StoreBatch};
+    use crate::layer_file::OverrideCause;
+    use crate::{HideCauses, LayeredStore, ReferenceKey, ReferenceWrites, StoreBatch};
+
+    fn causes<K: Eq + Hash>(key: K, name: &str) -> HideCauses<K> {
+        HideCauses::from([(key, BTreeSet::from([OverrideCause::Name(name.into())]))])
+    }
 
     #[test]
     fn zit_overlay_rows_of_an_overridden_key_pair_with_its_base_rows_in_order() {
@@ -17,8 +23,8 @@ mod integration {
         base.write_batch(&StoreBatch { nodes: &nodes, references: &refs, ..Default::default() }).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         // Parking the twin key copies both base rows into the overlay; deleting the other key copies nothing.
-        assert_eq!(ReferenceWrites::park_references_by_key(&layer, &[ReferenceKey::from(&twin)]).unwrap(), 2);
-        assert_eq!(ReferenceWrites::delete_references_by_key(&layer, &[ReferenceKey::from(&other)]).unwrap(), 1);
+        assert_eq!(ReferenceWrites::park_references_by_key(&layer, &[ReferenceKey::from(&twin)], &causes(ReferenceKey::from(&twin), "util.get")).unwrap(), 2);
+        assert_eq!(ReferenceWrites::delete_references_by_key(&layer, &[ReferenceKey::from(&other)], &causes(ReferenceKey::from(&other), "util.put")).unwrap(), 1);
         let base_ids: Vec<i64> = layer
             .base
             .references_from("a", &[ReferenceKind::Edge(EdgeKind::Calls)])
@@ -65,7 +71,7 @@ mod integration {
         let nodes = [node("a", "alpha", "a.ts", 1)];
         base.write_batch(&StoreBatch { nodes: &nodes, references: &[value.clone()], ..Default::default() }).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
-        ReferenceWrites::delete_references_by_key(&layer, &[ReferenceKey::from(&value)]).unwrap();
+        ReferenceWrites::delete_references_by_key(&layer, &[ReferenceKey::from(&value)], &causes(ReferenceKey::from(&value), "util.get")).unwrap();
         assert!(layer.shadowed_reads().unwrap().in_place.is_empty());
     }
 }

@@ -1,7 +1,9 @@
 // codechi:test zit
+use std::collections::BTreeSet;
 use std::sync::atomic::AtomicBool;
 
-use store::{CountReads, EdgeKey, FileWrites, LayeredStore, ReferenceReads, ReferenceWrites, StopOutcome, Store, StoreBatch};
+use store::layer_file::OverrideCause;
+use store::{CountReads, EdgeKey, FileWrites, HideCauses, LayeredStore, ReferenceReads, ReferenceWrites, StopOutcome, Store, StoreBatch};
 
 use crate::rows::{call, file, node, reference};
 use crate::temp_dir::TempDir;
@@ -22,16 +24,17 @@ fn layered_replace_edges_stop() {
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         layer.write_batch(&StoreBatch { edges: &edges[1..], ..Default::default() }).unwrap();
         let keys = [EdgeKey::from(&edges[0]), EdgeKey::from(&edges[1])];
+        let causes: HideCauses<EdgeKey> = keys.iter().map(|key| (key.clone(), BTreeSet::from([OverrideCause::Name("target".into())]))).collect();
         let references = [reference("a", "first", "a.rs"), reference("a", "second", "a.rs")];
         let before = layer.counts().unwrap();
         assert_eq!((before.edges, before.pending_references), (2, 0), "{case}");
         let stop = flag.map(AtomicBool::new);
-        let result = <LayeredStore as ReferenceWrites>::replace_edges_by_key_with_references_with_stop(&layer, &keys, &references, stop.as_ref()).unwrap();
+        let result = <LayeredStore as ReferenceWrites>::replace_edges_by_key_with_references_with_stop(&layer, &keys, &references, &causes, stop.as_ref()).unwrap();
         if flag == Some(true) {
             assert_eq!(result, StopOutcome { value: 0, stopped: true }, "{case}");
             assert_eq!(layer.counts().unwrap(), before, "{case}");
             assert!(layer.pending_references_after(0, 10, None).unwrap().is_empty(), "{case}");
-            let resumed = <LayeredStore as ReferenceWrites>::replace_edges_by_key_with_references_with_stop(&layer, &keys, &references, None).unwrap();
+            let resumed = <LayeredStore as ReferenceWrites>::replace_edges_by_key_with_references_with_stop(&layer, &keys, &references, &causes, None).unwrap();
             assert_eq!(resumed, StopOutcome { value: 2, stopped: false }, "{case}");
         } else {
             assert_eq!(result, StopOutcome { value: 2, stopped: false }, "{case}");

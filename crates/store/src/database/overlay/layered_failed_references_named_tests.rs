@@ -2,13 +2,14 @@
 //! Longer than its code: its fixture writes a base and an overlay holding in-place copies and a replaced node, by store
 //! writes and a few raw rows.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 use shared::{Node, UnresolvedReference};
 use crate::database::test_store::{file, node, reference, writer};
 use crate::test_dir::TestDir;
-use crate::{LayeredStore, ReferenceKey, ReferenceReads, ReferenceWrites, Store, StoreBatch, StoreError};
+use crate::layer_file::OverrideCause;
+use crate::{HideCauses, LayeredStore, ReferenceKey, ReferenceReads, ReferenceWrites, Store, StoreBatch, StoreError};
 
 pub(super) struct Fixture {
     pub _dir: TestDir,
@@ -29,7 +30,7 @@ pub(super) fn fixture(label: &str) -> Fixture {
     ];
     base.write_batch(&StoreBatch { nodes: &base_nodes, references: &refs, files: &[file("a.ts", "old"), file("b.ts", "base"), file("d.ts", "gone")], ..Default::default() }).unwrap();
     let keys: Vec<_> = [0, 1, 2, 3, 6].iter().map(|&i| ReferenceKey::from(&refs[i])).collect();
-    base.park_references_by_key(&keys).unwrap();
+    base.park_references_by_key(&keys, &HideCauses::new()).unwrap();
     let base_id = base.failed_references_from_nodes(&["b"], &[shared::ReferenceKind::Edge(shared::EdgeKind::Calls)]).unwrap()[0].row_id.unwrap();
     let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
     let mut replacement = refs[3].clone();
@@ -37,8 +38,8 @@ pub(super) fn fixture(label: &str) -> Fixture {
     let overlay_refs = [replacement.clone(), reference("new", "pkg.new", "a.ts")];
     let new_node = node("new", "new", "a.ts", 1);
     layer.overlay.write_batch(&StoreBatch { nodes: &[new_node.clone()], references: &overlay_refs, files: &[file("a.ts", "new")], ..Default::default() }).unwrap();
-    layer.overlay.park_references_by_key(&overlay_refs.iter().map(ReferenceKey::from).collect::<Vec<_>>()).unwrap();
-    ReferenceWrites::park_references_by_key(&layer, &[ReferenceKey::from(&refs[4])]).unwrap();
+    layer.overlay.park_references_by_key(&overlay_refs.iter().map(ReferenceKey::from).collect::<Vec<_>>(), &HideCauses::new()).unwrap();
+    ReferenceWrites::park_references_by_key(&layer, &[ReferenceKey::from(&refs[4])], &HideCauses::from([(ReferenceKey::from(&refs[4]), BTreeSet::from([OverrideCause::Name("pkg.copied".into())]))])).unwrap();
     layer.overlay.write_transaction(|rows| {
         let text = |s: &str| TypedValue::Text(s.to_owned());
         rows.insert("path_tombstones", BTreeMap::from([("path".into(), text("d.ts"))])).map_err(StoreError::Kit)?;
@@ -56,7 +57,7 @@ pub(super) fn fixture(label: &str) -> Fixture {
     let merged_refs = [refs[0].clone(), replacement, refs[4].clone(), refs[5].clone(), refs[6].clone(), overlay_refs[1].clone()];
     oracle.write_batch(&StoreBatch { nodes: &[base_nodes[0].clone(), new_node], references: &merged_refs, files: &[file("b.ts", "base"), file("a.ts", "new")], ..Default::default() }).unwrap();
     let keys: Vec<_> = [0, 1, 2, 4, 5].iter().map(|&i| ReferenceKey::from(&merged_refs[i])).collect();
-    oracle.park_references_by_key(&keys).unwrap();
+    oracle.park_references_by_key(&keys, &HideCauses::new()).unwrap();
     Fixture { _dir: dir, layer, oracle, base_id }
 }
 
@@ -70,10 +71,10 @@ pub(super) fn orphan_stores(label: &str) -> (TestDir, Store, Store, i64) {
     let oracle = Store::open_writer(&dir.join("oracle.db")).unwrap();
     let reference = reference("ghost", "pkg.orphan", "ghost.ts");
     base.write_batch(&StoreBatch { references: &[reference.clone()], files: &[file("ghost.ts", "ghost")], ..Default::default() }).unwrap();
-    base.park_references_by_key(&[ReferenceKey::from(&reference)]).unwrap();
+    base.park_references_by_key(&[ReferenceKey::from(&reference)], &HideCauses::new()).unwrap();
     let base_id = base.failed_references_by_full_name(&["pkg.orphan"]).unwrap()[0].row_id.unwrap();
     oracle.write_batch(&StoreBatch { nodes: &[node("ghost", "ghost", "ghost.ts", 1)], references: &[reference.clone()], files: &[file("ghost.ts", "ghost")], ..Default::default() }).unwrap();
-    oracle.park_references_by_key(&[ReferenceKey::from(&reference)]).unwrap();
+    oracle.park_references_by_key(&[ReferenceKey::from(&reference)], &HideCauses::new()).unwrap();
     (dir, base, oracle, base_id)
 }
 
@@ -101,11 +102,11 @@ mod integration {
         let old = node("same", "old", "base.ts", 1);
         let moved = node("same", "new", "other.ts", 9);
         base.write_batch(&StoreBatch { nodes: &[old], files: &[file("base.ts", "base")], references: &[reference.clone()], ..Default::default() }).unwrap();
-        base.park_references_by_key(&[ReferenceKey::from(&reference)]).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&reference)], &HideCauses::new()).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         layer.overlay.write_batch(&StoreBatch { nodes: &[moved.clone()], ..Default::default() }).unwrap();
         oracle.write_batch(&StoreBatch { nodes: &[moved], files: &[file("base.ts", "base")], references: &[reference.clone()], ..Default::default() }).unwrap();
-        oracle.park_references_by_key(&[ReferenceKey::from(&reference)]).unwrap();
+        oracle.park_references_by_key(&[ReferenceKey::from(&reference)], &HideCauses::new()).unwrap();
         let rows = ReferenceReads::failed_references_named(&layer, &["target"]).unwrap();
         let expected_node = Node {
             id: "same".into(), kind: shared::NodeKind::Function, name: "new".into(),

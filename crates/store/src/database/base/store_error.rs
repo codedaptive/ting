@@ -61,6 +61,9 @@ pub enum StoreError {
     Unsettled {
         tries: usize,
     },
+    HideWithoutCause {
+        key: String,
+    },
 }
 
 impl fmt::Display for StoreError {
@@ -134,6 +137,7 @@ impl fmt::Display for StoreError {
             StoreError::Unsettled { tries } => {
                 write!(f, "the index kept changing through {tries} reads; no answer from one state")
             }
+            StoreError::HideWithoutCause { key } => write!(f, "a hide of {key} below the layer names no cause"),
         }
     }
 }

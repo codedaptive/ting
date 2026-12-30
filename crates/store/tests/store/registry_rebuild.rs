@@ -7,7 +7,7 @@ use store::{IndexCompletion, LayeredStore, Store, StoreBatch, StoreError};
 use crate::temp_dir::TempDir;
 
 fn fields() -> GraphIdentityFields {
-    GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() }
+    GraphIdentityFields { store_format: 16, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() }
 }
 
 #[test]
@@ -58,7 +58,7 @@ fn open_missing_registry() {
     for case in ["lost registry", "missing folder"] {
         let dir = TempDir::new("registry-lost");
         let state = dir.join("state");
-        let graph = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.db");
+        let graph = state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.db");
         if case == "lost registry" {
             std::fs::create_dir_all(graph.parent().unwrap()).unwrap();
             let store = Store::open_writer(&graph).unwrap();
@@ -200,7 +200,7 @@ fn adopt_graph() {
     let dir = TempDir::new("adopt-graph");
     let state = dir.join("state");
     let registry = Registry::open_rebuilding(&state, 100).unwrap();
-    let file = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.db");
+    let file = state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.db");
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     let store = Store::open_writer(&file).unwrap();
     store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields()), 1).unwrap();
@@ -210,10 +210,10 @@ fn adopt_graph() {
     let read = registry.read().unwrap();
     assert_eq!(read.graphs.len(), 1);
     let graph = &read.graphs[0];
-    assert_eq!(graph.identity.as_deref(), Some("6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65"));
+    assert_eq!(graph.identity.as_deref(), Some("3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c"));
     assert_eq!((graph.repository.as_str(), graph.commit.as_str(), graph.parent.as_deref(), graph.scope_digest.as_str()), ("repo", "commit", Some("parent"), "scope"));
     assert_eq!(graph.state, StoreState::Published);
-    assert_eq!(graph.search_index_file, state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.search.db"));
+    assert_eq!(graph.search_index_file, state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.search.db"));
     assert!(graph.branches.is_empty());
     assert_eq!(graph.last_used_at, Some(202));
     for (case, name, expected) in [
@@ -308,7 +308,7 @@ fn create_generation(dir: &TempDir, key: &OwnLayerKey, number: u64, finished: bo
 
 #[test]
 fn adopt_own_layer_selection() {
-    let identity = "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65";
+    let identity = "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c";
     for case in ["mixed", "missing pin", "unreadable pin", "mismatched pin", "finished with garbage", "garbage alone"] {
         let dir = TempDir::new("adopt-selection");
         let state = dir.join("state");
@@ -317,7 +317,7 @@ fn adopt_own_layer_selection() {
         let registry = Registry::open_rebuilding(&state, 100).unwrap();
         let folder = dir.join("folder");
         let key = OwnLayerKey { folder: folder.to_str().unwrap().into(), index_folder: ".ccting".into() };
-        let graph = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.db");
+        let graph = state.join("graphs/3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.db");
         if case == "mixed" {
             std::fs::create_dir_all(graph.parent().unwrap()).unwrap();
             let store = Store::open_writer(&graph).unwrap();
@@ -331,9 +331,9 @@ fn adopt_own_layer_selection() {
             let read = registry.read().unwrap();
             assert_eq!(read.own_layers[0].current_generation, Some(3), "{case}");
             assert_eq!(read.own_layers[0].generations.iter().map(|g| (g.generation, g.state.clone())).collect::<Vec<_>>(), vec![(2, StoreState::Published), (3, StoreState::Published)], "{case}");
-            assert_eq!(read.own_layers[0].generations[1].pins, ["6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65"], "{case}");
+            assert_eq!(read.own_layers[0].generations[1].pins, ["3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c"], "{case}");
             assert_eq!(read.graphs.len(), 1, "{case}");
-            assert_eq!(read.graphs[0].identity.as_deref(), Some("6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65"), "{case}");
+            assert_eq!(read.graphs[0].identity.as_deref(), Some("3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c"), "{case}");
             let lower = folder.join(".ccting/ccting-own-1.db");
             assert!(lower.is_file(), "{case} lower unfinished remains");
             assert!(!folder.join(".ccting/ccting-own-4.db").exists(), "{case} higher unfinished discarded");
@@ -395,7 +395,7 @@ fn adopt_own_layer_after_another_folder() {
     let b = OwnLayerKey { folder: dir.join("b").to_str().unwrap().into(), index_folder: ".ccting".into() };
     let first = GraphIdentityFields { commit: "other".into(), ..fields() };
     let first_identity = graph_identity(&first);
-    let second_identity = "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65";
+    let second_identity = "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c";
     let graphs = state.join("graphs");
     std::fs::create_dir_all(&graphs).unwrap();
     for (identity, record) in [(first_identity.as_str(), first), (second_identity, fields())] {
@@ -408,7 +408,7 @@ fn adopt_own_layer_after_another_folder() {
     let after_a = registry.read().unwrap();
     assert_eq!(after_a.graphs.len(), 1, "folder A");
     assert_eq!(after_a.graphs[0].graph_id, 1, "folder A");
-    let unadopted = graphs.join("6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.db");
+    let unadopted = graphs.join("3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c.db");
     let findings = registry.recovery_findings().unwrap();
     assert!(findings.contains(&RecoveryFinding::Unadopted { path: unadopted.clone(), rebuilt_at: 100 }), "folder B graph held for grace");
     assert!(!findings.contains(&RecoveryFinding::UnnamedFile { path: unadopted }), "folder B graph is not unnamed");
@@ -417,7 +417,7 @@ fn adopt_own_layer_after_another_folder() {
     assert_eq!(after_b.graphs.len(), 2, "folder B");
     assert_eq!(after_b.graphs[0].graph_id, 1, "shared graph row reused");
     assert_eq!(after_b.graphs[1].graph_id, 2, "folder B graph adopted");
-    assert_eq!(after_b.graphs[1].identity.as_deref(), Some("6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65"), "folder B graph");
+    assert_eq!(after_b.graphs[1].identity.as_deref(), Some("3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c"), "folder B graph");
     assert_eq!(after_b.own_layers.iter().map(|layer| layer.current_generation).collect::<Vec<_>>(), [Some(1), Some(1)], "both folders current");
 }
 

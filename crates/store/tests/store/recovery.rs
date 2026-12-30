@@ -11,7 +11,7 @@ fn graph() -> PreparingGraph {
 
 #[test]
 fn recovery_findings() {
-    let identity = "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65";
+    let identity = "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c";
     for (case, place, incomplete, finished) in [("preparing path", "preparing/1.db", false, false), ("named identity", "identity", false, true), ("wrong identity", "other", false, false), ("named incomplete", "identity", true, false)] {
         let dir = TempDir::new("find-publishing");
         let state = dir.join("state");
@@ -20,7 +20,7 @@ fn recovery_findings() {
         registry.set_graph_state(1, StoreState::Publishing, Some(identity)).unwrap();
         let path = if place == "preparing/1.db" { state.join("graphs/preparing/1.db") } else { state.join("graphs").join(format!("{identity}.db")) };
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: if place == "other" { "other" } else { "repo" }.into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+        let fields = GraphIdentityFields { store_format: 16, extraction_version: 28, repository: if place == "other" { "other" } else { "repo" }.into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
         let prepared = state.join("graphs/preparing/1.db");
         std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
         let store = Store::open_writer(&prepared).unwrap();

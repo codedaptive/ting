@@ -2,6 +2,7 @@
 use ::shared::{EdgeKind, Language, ReferenceKind};
 use crate::database::test_store::{node, reference, writer};
 use crate::database::StoreBatch;
+use crate::HideCauses;
 
 mod integration {
     use super::*;
@@ -28,7 +29,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(store.park_references(&pending[..4]).unwrap(), 4);
+        assert_eq!(store.park_references(&pending[..4], &HideCauses::new()).unwrap(), 4);
 
         let found = store.failed_references_named(&["zeta", "alpha", "alpha"]).unwrap();
         assert_eq!(found.iter().map(|(r, n)| (
@@ -53,7 +54,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        store.park_references(&pending).unwrap();
+        store.park_references(&pending, &HideCauses::new()).unwrap();
         let found = store.failed_references_named(&["greet"]).unwrap();
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].0.reference_name, "util.greet");
