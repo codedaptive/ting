@@ -67,6 +67,12 @@ mod index_gate_note_in;
 mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
+mod noop_sync_facts;
+mod noop_sync_proven;
+#[cfg(test)]
+mod noop_sync_proven_tests;
+mod read_noop_sync_facts;
+mod up_to_date_sync_answer;
 mod not_initialized_error;
 mod queued_layer_state;
 mod older_format_on_disk;

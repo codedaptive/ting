@@ -8,6 +8,10 @@ pub trait ProjectBuilder: Send + Sync {
         None
     }
 
+    fn job_place_in(&self, _root: &Path, _folder: Option<&str>) -> Option<QueuePlace> {
+        None
+    }
+
     fn queue_place_in(&self, _root: &Path, _folder: Option<&str>, _ask: bool) -> Option<QueuePlace> {
         None
     }

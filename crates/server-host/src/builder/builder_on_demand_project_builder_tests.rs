@@ -80,6 +80,16 @@ fn an_ensure_after_stop_starts_no_builder() {
 }
 
 #[test]
+fn job_place_in_reads_idle_without_starting_a_client() {
+    let builder = on_demand();
+    let root = Path::new("/r");
+    assert_eq!(builder.job_place_in(root, None), Some(::server_core::protocol::QueuePlace::NotQueued));
+    assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Idle));
+    builder.stop();
+    assert_eq!(builder.job_place_in(root, None), None);
+}
+
+#[test]
 fn status_reads_before_ensure_answer_none_and_leave_the_slot_idle() {
     let rows: [(&str, fn(&BuilderOnDemand, &Path) -> bool); 2] = [
         ("layer_state_in", |b, root| b.layer_state_in(root, None, false).is_none()),

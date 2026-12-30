@@ -130,6 +130,15 @@ impl ProjectBuilder for BuilderOnDemand {
         running(self)?.layer_state_by(&root.to_string_lossy(), folder, by).ok()?.map(layer_state)
     }
 
+    fn job_place_in(&self, root: &Path, folder: Option<&str>) -> Option<QueuePlace> {
+        let client = match &*slot(self) {
+            BuilderSlot::Idle => return Some(QueuePlace::NotQueued),
+            BuilderSlot::Stopped => return None,
+            BuilderSlot::Running(client) => client.clone(),
+        };
+        client.queue_place_in(&root.to_string_lossy(), folder, false).ok().map(queue_place)
+    }
+
     fn queue_place_in(&self, root: &Path, folder: Option<&str>, ask: bool) -> Option<QueuePlace> {
         running(self)?.queue_place_in(&root.to_string_lossy(), folder, ask).ok().map(queue_place)
     }

@@ -53,12 +53,6 @@ mod collect_deferred_parts;
 #[cfg(test)]
 mod collect_deferred_parts_tests;
 mod read_deferred_parts;
-mod count_changes_part;
-#[cfg(test)]
-mod count_changes_part_tests;
-mod skips_change_count;
-#[cfg(test)]
-mod skips_change_count_tests;
 mod status_part;
 mod with_build_facts;
 mod sidecar_presence;

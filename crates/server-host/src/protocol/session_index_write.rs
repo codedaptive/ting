@@ -1,7 +1,11 @@
 use super::builder_write_answer::builder_write_answer;
 use super::building_write_reply::building_write_reply;
 use super::index_write_event_line::index_write_event_line;
+use super::noop_sync_proven::noop_sync_proven;
+use super::read_noop_sync_facts::read_noop_sync_facts;
 use super::sync_answer::sync_answer;
+use super::up_to_date_sync_answer::up_to_date_sync_answer;
+use ::server_core::deadline::{resolve_status_deadline, STATUS_DEADLINE_ENV};
 use super::cli_root::CliRoot;
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
@@ -40,9 +44,13 @@ impl Session {
         if op != "sync" {
             return builder_write(&self.engine, builder.as_ref(), op, root, folder, quiet, events);
         }
-        let building = matches!(CliRoot::pick_for_sync(&self.engine, root, folder), CliRoot::Building(_));
         let key = folder_key(root, folder);
         let queue_place = || builder.queue_place_in(root, key.as_deref(), true);
+        let bound = resolve_status_deadline(std::env::var(STATUS_DEADLINE_ENV).ok().as_deref());
+        if noop_sync_proven(&read_noop_sync_facts(&self.engine, builder, root, folder, key.as_deref(), bound)) {
+            return sync_answer(Some(Ok(up_to_date_sync_answer())), &queue_place);
+        }
+        let building = matches!(CliRoot::pick_for_sync(&self.engine, root, folder), CliRoot::Building(_));
         held_sync(builder.as_ref(), root, key.as_deref(), building, &queue_place, || {
             ::store::Store::needs_rebuild(&database_path_in(root, folder))
         })

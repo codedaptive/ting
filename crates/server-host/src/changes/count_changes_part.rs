@@ -4,7 +4,7 @@ use ::server_core::protocol::FreshSync;
 use ::store::StoreError;
 use std::path::Path;
 
-pub(super) fn count_changes_part(
+pub fn count_changes_part(
     sync: Option<&dyn FreshSync>,
     index_root: &Path,
     vcs: &dyn Vcs,

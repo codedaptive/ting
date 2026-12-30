@@ -1,5 +1,4 @@
 use super::collect_deferred_parts::collect_deferred_parts;
-use super::count_changes_part::count_changes_part;
 use super::read_status_facts::read_status_facts;
 use super::status_facts::StatusFacts;
 use super::unread_if_busy::unread_if_busy;
@@ -12,6 +11,7 @@ use ::shared::git::default_vcs;
 use ::server_core::deadline::spawn_read;
 use ::server_core::projects::{project_as_any, ProjectHandle, StatusLineageRead, StatusProject};
 use ::server_core::protocol::CliCommandCall;
+use ::server_host::changes::count_changes_part;
 use ::store::schema::INDEXED_AT_COMMIT_KEY;
 use ::store::{StateRead, StoreError};
 use ::watcher::project_scan_config_in;

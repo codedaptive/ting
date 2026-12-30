@@ -11,6 +11,7 @@ ccvcslib.workspace = true
 host-lock = { path = "../host-lock" }
 index = { path = "../index" }
 repo-state = { path = "../repo-state" }
+resolve-base = { path = "../resolve-base" }
 serde.workspace = true
 serde_json.workspace = true
 server-core = { path = "../server-core" }
@@ -19,6 +20,7 @@ shared = { path = "../shared" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
 watch-sync = { path = "../watch-sync" }
+watcher = { path = "../watcher" }
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
