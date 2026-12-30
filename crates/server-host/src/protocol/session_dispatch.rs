@@ -26,6 +26,7 @@ impl Session {
                 &mut std::io::stderr(),
                 i64::try_from(wall_clock_ms()).unwrap_or(i64::MAX),
                 &id,
+                received,
                 method,
                 step,
             );
@@ -74,6 +75,7 @@ impl Session {
                 readiness,
                 &self.savings(&|name| std::env::var(name).ok()),
                 &id,
+                received,
             ) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),

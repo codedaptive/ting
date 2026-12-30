@@ -1,7 +1,6 @@
 use super::stack_index_state::stack_index_state;
 use super::backend_label::backend_label;
 use super::status_facts::StatusFacts;
-use super::waiting_count::waiting_count;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
 use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness_waiting};
@@ -54,7 +53,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
             "filesWithParseErrors": facts.health.parse_errors.len(),
         },
     });
-    if let Some(completeness) = state_completeness_waiting(&facts.layer_states, waiting_count(facts)) {
+    if let Some(completeness) = state_completeness_waiting(&facts.layer_states, facts.waiting_references) {
         value["completeness"] = completeness_json(&completeness);
     }
     facts.add_read_parts(&mut value);

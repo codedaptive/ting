@@ -187,3 +187,9 @@ mod session_with_savings_peer_tests;
 mod session_savings;
 #[cfg(test)]
 mod session_savings_tests;
+mod overlay_layer_reads;
+mod status_tool_reads;
+#[cfg(test)]
+mod overlay_layer_reads_tests;
+#[cfg(test)]
+mod status_tool_reads_tests;

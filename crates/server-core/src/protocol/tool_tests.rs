@@ -14,6 +14,11 @@ fn zut_tools_ask_for_the_queued_job_by_default() {
 }
 
 #[test]
+fn zut_tools_use_the_builder_by_default() {
+    assert!(!echo("echo").answers_without_builder());
+}
+
+#[test]
 fn a_tool_is_usable_as_a_shared_trait_object() {
     let tool: Box<dyn Tool> = echo("echo");
     fn assert_send_sync<T: Send + Sync + ?Sized>(_: &T) {}

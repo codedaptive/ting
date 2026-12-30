@@ -300,3 +300,4 @@ fn zit_with_no_server_each_call_is_answered_with_why_and_no_index_is_opened() {
     assert_eq!(replies[3]["result"], json!({}));
     assert!(!repo.repo().join(::store::location::DEFAULT_INDEX_DIR).exists());
 }
+mod status_waiting_folded_count;

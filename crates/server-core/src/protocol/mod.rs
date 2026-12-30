@@ -54,6 +54,8 @@ mod session_call_with_cli_folder;
 mod session_call_with_cli_index_root;
 mod session_call_with_fresh_sync;
 mod session_call_with_savings;
+mod session_call_with_status_reads;
+mod status_reads;
 mod tool;
 mod tool_call;
 mod tool_content;
@@ -94,6 +96,7 @@ pub use paths_sync_race::PathsSyncRace;
 pub use protocol_version::PROTOCOL_VERSION;
 pub use server_info::server_info;
 pub use session_call::SessionCall;
+pub use status_reads::StatusReads;
 pub use tool::Tool;
 pub use tool_call::ToolCall;
 pub use tool_content::ToolContent;
@@ -140,6 +143,8 @@ mod session_call_with_cli_index_root_tests;
 mod session_call_with_fresh_sync_tests;
 #[cfg(test)]
 mod session_call_with_savings_tests;
+#[cfg(test)]
+mod session_call_with_status_reads_tests;
 #[cfg(test)]
 mod insert_bounded_tests;
 #[cfg(test)]

@@ -61,7 +61,7 @@ impl Session {
         );
         log("ensure");
         let mut result = self
-            .tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref(), readiness, &savings, id)
+            .tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref(), readiness, &savings, id, std::time::Instant::now())
             .map_err(unnamed)?;
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));

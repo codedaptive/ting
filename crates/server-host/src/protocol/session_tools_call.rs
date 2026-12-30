@@ -1,3 +1,4 @@
+use super::status_tool_reads::status_tool_reads;
 use super::fresh_call_bound::fresh_call_bound;
 use super::head_sync_wait::head_sync_wait;
 use super::index_gate_note::index_gate_note;
@@ -13,9 +14,11 @@ use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::server_core::anchor::session_call_guard;
 use ::server_core::anchor::{resolve_repo_anchor, RepoAnchor};
+use ::server_core::deadline::{resolve_status_deadline, STATUS_DEADLINE_ENV};
 use ::server_core::savings::SavingsSession;
 use serde_json::{Map, Value};
 use std::path::Path;
+use std::time::Instant;
 
 const SESSION_ARGS: [&str; 3] = ["__cgSessionFocus", "__cgSessionTools", "_cgExploreSession"];
 
@@ -30,6 +33,7 @@ impl Session {
         readiness: &mut CallReadiness,
         savings: &dyn SavingsSession,
         id: &Value,
+        received: Instant,
     ) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
         let name = match params.and_then(|p| p.get("name")).and_then(Value::as_str) {
@@ -61,11 +65,13 @@ impl Session {
                 let spelled = project_path.to_string_lossy().into_owned();
                 args.insert("projectPath".to_string(), Value::String(spelled));
                 let asks = tool.asks_for_queued_job();
+                let status = cli_index_root.is_none() && tool.answers_without_builder();
                 let note = match cli_index_root {
                     Some(root) => {
                         let root_anchor = resolve_repo_anchor(root);
                         index_gate_note_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder, readiness, asks)
                     }
+                    None if status => None,
                     None => index_gate_note(&self.engine, &project_path, anchor, readiness, asks),
                 };
                 if let Some(note) = note {
@@ -91,6 +97,17 @@ impl Session {
                             id,
                         )
                     });
+                    let reads = status.then(|| {
+                        status_tool_reads(
+                            &self.engine,
+                            &project_path,
+                            received,
+                            resolve_status_deadline(std::env::var(STATUS_DEADLINE_ENV).ok().as_deref()),
+                            &|path: &Path, fenced: &dyn Fn(&Path) -> bool| {
+                                ::server_core::anchor::select_index_root_for_call_fenced(path, self.engine.builder.is_some(), fenced)
+                            },
+                        )
+                    });
                     let call = ToolCall {
                         project_path,
                         focus: self.focus.clone(),
@@ -111,6 +128,10 @@ impl Session {
                     };
                     let session = match cli_index_root {
                         Some(root) => session.with_cli_index_root(root).with_cli_folder(cli_folder),
+                        None => session,
+                    };
+                    let session = match &reads {
+                        Some(reads) => session.with_status_reads(reads),
                         None => session,
                     };
                     let mut answer = tool.call_in_session(&call, &session)

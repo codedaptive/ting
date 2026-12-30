@@ -95,3 +95,16 @@ pub use status_lineage_rows::status_lineage_rows;
 mod status_lineage_rows_tests;
 #[cfg(test)]
 mod status_fixture;
+mod admit;
+mod fenced_selection;
+pub use fenced_selection::FencedSelection;
+mod nearest_index_root_probed;
+mod select_index_root_probed;
+pub mod select_index_root_for_call_fenced;
+pub use select_index_root_for_call_fenced::select_index_root_for_call_fenced;
+#[cfg(test)]
+mod nearest_index_root_probed_tests;
+#[cfg(test)]
+mod select_index_root_probed_tests;
+#[cfg(test)]
+mod select_index_root_for_call_fenced_tests;

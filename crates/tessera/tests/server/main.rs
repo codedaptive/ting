@@ -252,3 +252,4 @@ fn a_line_that_is_not_json_gets_a_parse_error_and_the_session_goes_on() {
     assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
     client.close();
 }
+mod mcp_status_deadline;

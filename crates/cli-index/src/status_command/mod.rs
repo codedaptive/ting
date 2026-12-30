@@ -34,9 +34,6 @@ mod unread_if_busy_tests;
 mod report_unread;
 #[cfg(test)]
 mod report_unread_tests;
-mod waiting_count;
-#[cfg(test)]
-mod waiting_count_tests;
 mod finish_report;
 mod write_build_line;
 mod write_format_line;

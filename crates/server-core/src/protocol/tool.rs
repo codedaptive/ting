@@ -10,6 +10,10 @@ pub trait Tool: Send + Sync {
         true
     }
 
+    fn answers_without_builder(&self) -> bool {
+        false
+    }
+
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String>;
 
     fn call_in_session(&self, call: &ToolCall, _session: &SessionCall<'_>) -> Result<ToolResult, String> {

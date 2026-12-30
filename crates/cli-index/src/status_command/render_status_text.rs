@@ -1,7 +1,6 @@
 use super::backend_label::backend_label;
 use super::log_message::log_message;
 use super::status_facts::StatusFacts;
-use super::waiting_count::waiting_count;
 use super::status_part::StatusPart;
 use super::write_format_line::write_format_line;
 use ::tool_support::text::comma_count;
@@ -16,7 +15,7 @@ pub(crate) fn render_status_text(facts: &StatusFacts, syncing: bool, g: &Glyphs,
     let c = &g.colors;
     writeln!(out, "\n{}\n", c.paint(c.bold, "Ting Status"))?;
     writeln!(out, "{} {}", c.paint(c.cyan, "Project:"), facts.project_path.display())?;
-    let completeness = state_completeness_waiting(&facts.layer_states, waiting_count(facts));
+    let completeness = state_completeness_waiting(&facts.layer_states, facts.waiting_references);
     write_project_warnings(facts, completeness.is_none(), g, out)?;
     writeln!(out)?;
     write_statistics(facts, g, out)?;

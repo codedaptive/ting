@@ -52,7 +52,7 @@ fn tools_call_readiness_follows_answer_kind() {
         let savings = session.savings(&|_| None);
         let mut readiness = CallReadiness::Ready;
         session
-            .tools_call(Some(&params), Some(&anchor), None, None, None, &mut readiness, &savings, &json!(5))
+            .tools_call(Some(&params), Some(&anchor), None, None, None, &mut readiness, &savings, &json!(5), std::time::Instant::now())
             .unwrap();
         assert_eq!(readiness, expected, "{kind:?}");
     }
