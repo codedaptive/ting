@@ -61,8 +61,7 @@ macro_rules! ready_reach_case {
     };
 }
 
-reach_case!(zit_rule_69_python_runtime_global,
-    "builder graph-copy evidence f823b88f8e5b (grouped log 354-359): the root call to the runtime-global module function required by SPEC-ting-server.md rule 69 (lines 618-622) is missing; fallback binds only methods (crates/resolve/src/name_match/method_call/method_name_candidates.rs:80-88)",
+ready_reach_case!(zit_rule_69_python_runtime_global,
     &[("caller.py", "host: object\ndef caller():\n    host.land()\n"),
       ("share/land.py", "def land():\n    pass\n")],
     &[("share/land.py", "\ndef land():\n    pass\n")],
