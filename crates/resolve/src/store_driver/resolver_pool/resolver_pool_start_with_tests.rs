@@ -24,7 +24,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_start_rejects_small_pools_and_drop_joins_every_worker() {
         let t = TempStore::new("start-with-caps");
         let (db, root) = (db(&t), t.root());
@@ -47,7 +46,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_failed_open_joins_every_spawned_worker_before_returning_an_error() {
         let t = TempStore::new("start-with-failed-open");
         let (db, missing, root) = (db(&t), t.root().join("missing.db"), t.root());

@@ -69,7 +69,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_without_a_pool_the_run_resolves_the_batch_itself() {
         let t = TempStore::new("pooled-no-pool");
         let (answer, kept, reports) = resolve_pooled(&t, None, 1, 0, &three(), None);
@@ -79,7 +78,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_a_batch_below_fan_out_from_is_left_to_the_run_and_the_pool_kept() {
         let t = TempStore::new("pooled-below-fan-out");
         std::thread::scope(|scope| {
@@ -92,7 +90,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_a_pool_failure_gives_the_batch_back_and_drops_the_pool() {
         let t = TempStore::new("pooled-failure");
         std::thread::scope(|scope| {
@@ -105,7 +102,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_progress_adds_the_runs_count_and_leaves_the_batch_end_unreported() {
         let t = TempStore::new("pooled-progress");
         let batch: Vec<_> = (0..130).map(|i| reference(&format!("r{i}"))).collect();
@@ -119,7 +115,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_a_begun_batch_is_finished_whatever_its_size() {
         let t = TempStore::new("pooled-begun");
         std::thread::scope(|scope| {

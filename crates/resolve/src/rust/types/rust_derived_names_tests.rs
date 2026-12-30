@@ -27,7 +27,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_distinct_owners_and_derive_word_boundaries() {
         let ctx = rust_project(&[("src/lib.rs", "#[notderive(Wrong)] #[derive(Alpha)]\nstruct First;\n#[derive(Beta)]\nstruct Second;\n")]);
         let memo = RustMemo::default();

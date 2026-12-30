@@ -117,19 +117,16 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_super_glob_covers_a_trait_in_a_sibling_file() {
         assert!(super_glob_sees("src/a/y.rs"));
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_super_glob_covers_a_trait_in_the_parent_directory() {
         assert!(super_glob_sees("src/t.rs"));
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_super_glob_does_not_cover_an_unrelated_directory() {
         assert!(!super_glob_sees("src/other/t.rs"));
     }

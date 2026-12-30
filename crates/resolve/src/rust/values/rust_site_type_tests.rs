@@ -205,7 +205,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_pattern_self_variant_bindings_resolve_both_method_calls() {
         use crate::rust::receivers::match_rust_typed_receiver_call;
         use crate::rust::types::RustCallResult;
@@ -246,7 +245,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_pattern_self_variant_uses_enclosing_impl_enum() {
         let ctx = rust_project(&[("src/lib.rs", PATTERN_SOURCE)]);
         let memo = RustMemo::default();

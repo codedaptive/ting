@@ -101,37 +101,31 @@ mod integration {
 
     // Fork rustFieldChainAt, name-matcher.ts:29720-29731.
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_range_is_unread() {
         assert_eq!(receiver("(1..=12).contains(&m)", "contains"), None);
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_multiline_tuple_is_unread() {
         assert_eq!(receiver("(a,\n     b).cmp(&(c, d))", "cmp"), None);
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_bare_local_is_unread() {
         assert_eq!(receiver("(x).len()", "len"), None);
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_field_chain_is_retained() {
         assert_eq!(receiver("(self.inner).get(k)", "get").as_deref(), Some("(self.inner)"));
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_borrowed_field_chain_is_retained() {
         assert_eq!(receiver("(&self.inner).get(k)", "get").as_deref(), Some("(&self.inner)"));
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_struct_literal_is_retained() {
         assert_eq!(receiver("(Foo { x: 1 }).get()", "get").as_deref(), Some("(Foo { x: 1 })"));
     }
@@ -152,7 +146,6 @@ mod integration {
 
     // Fork name-matcher.ts:29720-29731 and 14763-14772.
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_range_call_is_not_decided_by_written_receiver() {
         let ctx = rust_project(&[("src/lib.rs", RANGE_SRC)]);
         let memo = RustMemo::default();
@@ -164,7 +157,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_range_call_falls_back_to_project_contains_by_exact_name() {
         let ctx = rust_project(&[("src/lib.rs", RANGE_SRC)]);
         let target = declared(&ctx, "src/lib.rs", "contains");

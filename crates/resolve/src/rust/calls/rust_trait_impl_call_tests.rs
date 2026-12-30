@@ -66,7 +66,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_outside_trait_wins_over_project_trait_not_in_scope() {
         let owner = "pub struct S;\nimpl External for S {\n fn m(&self) {}\n}\nimpl crate::traits::Project for S {\n fn m(&self) {}\n}\n";
         let caller = "fn f(s: crate::owner::S) { s.m(); }\n";

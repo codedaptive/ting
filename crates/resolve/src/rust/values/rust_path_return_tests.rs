@@ -103,13 +103,11 @@ mod integration {
     // Fork name-matcher.ts:12570-12597 (4fdda779): outside owners only survive constructors;
     // non-self return text from methods in different files is ambiguous.
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_assoc_outside_nonconstructing_function_has_no_value() {
         assert_eq!(value_of("Arc::clone", 0), None);
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_assoc_outside_constructor_names_return_the_owner() {
         for (callee, expected) in [
             ("Arc::new", "Arc"),
@@ -130,13 +128,11 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_assoc_outside_nonconstructor_prefix_is_not_a_constructor() {
         assert_eq!(value_of("Arc::newly", 0), None);
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_assoc_methods_in_different_files_have_no_shared_return_location() {
         let site = "pub struct Thing;\nfn caller() { let _last = 0; }\n";
         let ctx = rust_project(&[

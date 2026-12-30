@@ -38,7 +38,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_absent_name_reads_once_below_the_threshold() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
@@ -49,7 +48,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_present_name_returns_nodes_in_store_order() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
@@ -59,7 +57,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_distinct_names_are_not_read_below_the_threshold() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
@@ -72,7 +69,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_distinct_names_are_read_once_after_2048_misses() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
@@ -89,7 +85,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_absent_lookups_load_the_names_after_the_2048th_miss() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
@@ -104,7 +99,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_no_memo_reads_every_absent_lookup_without_a_name_set() {
         let t = project();
         let ctx = StoreContext::with_memo_bounds(&t.store, t.root(), MemoBounds::none());

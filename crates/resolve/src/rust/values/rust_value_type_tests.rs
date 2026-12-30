@@ -291,7 +291,6 @@ fn run() {
 
     // Fork 4fdda779 name-matcher.ts:12481-12485; unread values reach the receiver-word strategy.
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_literal_receiver_hash_provider_reaches_receiver_word_pick() {
         assert_eq!(
             literal_receiver_match(HASH_PROVIDER, "content_hash.bytes()", "content_hash.bytes"),
@@ -300,7 +299,6 @@ fn run() {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_literal_receiver_string_method_reaches_receiver_word_pick() {
         assert_eq!(
             literal_receiver_match(STRING_BYTES, "content.as_bytes()", "content.as_bytes"),
@@ -315,21 +313,18 @@ fn run() {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_single_parenthesized_value_keeps_its_type() {
         assert_eq!(type_of("(Thing { x: 0 })", 0).as_deref(), Some("Thing"));
     }
 
     // Fork 4fdda779 name-matcher.ts:12533-12542: path values distinguish bindings, constants, None and variants.
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_path_local_binding_including_underscore_uses_declared_type() {
         assert_eq!(type_of("x", 0).as_deref(), Some("Inner"));
         assert_eq!(type_of("_x", 0).as_deref(), Some("Thing"));
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_path_lowercase_last_segment_has_no_type() {
         for path in ["foo::bar", "m::helper", "Type::lower"] {
             assert_eq!(type_of(path, 0), None, "{path}");
@@ -337,7 +332,6 @@ fn run() {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_path_multi_character_screaming_case_has_no_type() {
         for path in ["Foo::ONE", "MAX", "Scalar::ZERO", "m::X1"] {
             assert_eq!(type_of(path, 0), None, "{path}");
@@ -345,20 +339,17 @@ fn run() {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_path_bare_none_is_option() {
         assert_eq!(type_of("None", 0).as_deref(), Some("Option<_>"));
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_path_unit_variant_is_its_enum() {
         assert_eq!(type_of("Mode::Fast", 0).as_deref(), Some("Mode"));
         assert_eq!(type_of("m::Mode::Fast", 0).as_deref(), Some("m::Mode"));
     }
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_path_other_uppercase_path_is_itself() {
         assert_eq!(type_of("m::Thing", 0).as_deref(), Some("m::Thing"));
         assert_eq!(type_of("A", 0).as_deref(), Some("A"));

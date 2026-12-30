@@ -12,7 +12,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_begun_batch_completes_without_finish() {
         let t = TempStore::new("pool-begin-without-finish");
         std::thread::scope(|scope| {
@@ -38,7 +37,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_begin_finish_merges_seven_chunks_in_index_order_like_resolve_batch() {
         let t = TempStore::new("pool-begin-finish-seven");
         std::thread::scope(|scope| {
@@ -67,7 +65,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_two_begun_batches_keep_outputs_and_ticks_separate() {
         let t = TempStore::new("pool-two-begun-batches");
         std::thread::scope(|scope| {
@@ -105,7 +102,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_begin_batch_rejects_a_previously_failed_pool() {
         let t = TempStore::new("pool-begin-after-failure");
         std::thread::scope(|scope| {

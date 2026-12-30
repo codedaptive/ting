@@ -123,7 +123,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_unicode_word_continuation_does_not_create_an_extra_generic() {
         let ctx = rust_project(&[("src/lib.rs", SRC)]);
         let memo = RustMemo::default();

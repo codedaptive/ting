@@ -16,7 +16,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_failed_references_from_nodes_reads_failed_rows_of_the_asked_nodes_and_kinds() {
         use crate::synthesis::SynthesisGraph;
         use ::shared::{EdgeKind, Language, ReferenceKind, UnresolvedReference};

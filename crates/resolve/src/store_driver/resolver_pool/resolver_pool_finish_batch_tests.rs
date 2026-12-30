@@ -10,7 +10,6 @@ mod integration {
     use super::*;
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_finish_delivers_ticks_already_sent_before_it_starts() {
         let t = TempStore::new("pool-finish-ticks-already-sent");
         std::thread::scope(|scope| {
@@ -39,7 +38,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_finish_reports_worker_failure_and_poisons_later_begin() {
         let t = TempStore::new("pool-finish-failure");
         std::thread::scope(|scope| {

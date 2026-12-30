@@ -91,7 +91,6 @@ mod integration {
 
     // Fork 4fdda779 name-matcher.ts:4252-4260, :4259, :3036-3052.
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_claimed_test_file_sees_private_parent_item() {
         let ctx = project();
         let candidate = declared(&ctx, "src/scaling.rs", "private_scale");
@@ -103,7 +102,6 @@ mod integration {
 
     // Fork 4fdda779 name-matcher.ts:4252-4260, :4259, :3036-3052.
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_unclaimed_test_file_cannot_see_private_item() {
         let ctx = project();
         let candidate = declared(&ctx, "src/scaling.rs", "private_scale");
@@ -115,7 +113,6 @@ mod integration {
 
     // Fork 4fdda779 name-matcher.ts:4252-4260, :4259, :3036-3052.
     #[test]
-    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_claimed_test_bare_call_resolves_to_private_parent_item() {
         let ctx = project();
         let r = call(&ctx, TEST_FILE);

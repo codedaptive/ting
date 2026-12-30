@@ -4,7 +4,6 @@ mod integration {
     use crate::test_support::TempStore;
 
     #[test]
-    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_counts_misses_only_while_waiting_to_load_names() {
         let t = TempStore::new("note-name-miss");
         for (state, bounds, initial, names, expected) in [
