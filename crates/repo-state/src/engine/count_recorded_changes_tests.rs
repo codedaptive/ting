@@ -57,6 +57,7 @@ fn counts_only_recorded_paths_when_the_record_is_sufficient() {
                                 errors: None,
                                 test_level: None,
                                 generated: None,
+                                reads_env: None,
                             }
                     })
                     .collect())

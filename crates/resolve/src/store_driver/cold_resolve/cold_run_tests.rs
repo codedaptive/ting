@@ -14,6 +14,7 @@ pub(super) fn file(path: &str) -> FileRecord {
         node_count: 0,
         errors: None,
         generated: None,
+        reads_env: None,
     }
 }
 pub(super) fn reference(row: i64, name: &str, kind: EdgeKind) -> UnresolvedReference {

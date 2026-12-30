@@ -23,6 +23,7 @@ fn zit_go_structural_implements_and_interface_dispatch() {
         errors: None,
         test_level: None,
         generated: None,
+        reads_env: None,
     });
     let mut nodes = Vec::new();
     let mut edges = Vec::new();

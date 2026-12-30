@@ -31,6 +31,7 @@ fn only_held_files_matching_base_content_return() {
                     errors: None,
                     test_level: None,
                     generated: None,
+                    reads_env: None,
                 }))
             },
             &mut |p| Ok(base[p].map(String::from)),

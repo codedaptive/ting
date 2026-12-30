@@ -30,6 +30,7 @@ mod integration {
                     errors: None,
                     test_level: None,
                     generated: None,
+                    reads_env: None,
                 }],
             })
             .expect("write fixture");

@@ -18,6 +18,7 @@ fn record(size: u64, modified_at: i64) -> FileRecord {
         errors: None,
         test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

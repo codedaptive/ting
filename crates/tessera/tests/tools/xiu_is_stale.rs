@@ -46,6 +46,7 @@ fn stale_case(name: &str, case: StaleCase) {
         errors: None,
         test_level: None,
         generated: Some(false),
+        reads_env: None,
     };
     let path = match case.path_kind {
         "gone" => dir.join("absent"),

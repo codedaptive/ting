@@ -15,5 +15,6 @@ pub(crate) fn health_file_from_row(row: &impl ColumnSource) -> Result<FileRecord
         indexed_at: 0,
         generated: None,
         test_level: None,
+        reads_env: None,
     })
 }

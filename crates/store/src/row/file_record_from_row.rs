@@ -20,5 +20,6 @@ pub fn file_record_from_row<R: ColumnSource + ?Sized>(row: &R) -> Result<FileRec
         errors: json(row, "errors"),
         generated: Some(flag(row, "generated")),
         test_level: optional_text(row, "test_level")?,
+        reads_env: None,
     })
 }

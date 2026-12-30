@@ -16,6 +16,7 @@ fn record(path: &str, language: Language, node_count: u32, errors: Option<Vec<Ex
         errors,
         test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

@@ -147,6 +147,7 @@ pub fn file_record(path: &str, language: Language, node_count: u32) -> FileRecor
         errors: None,
         test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

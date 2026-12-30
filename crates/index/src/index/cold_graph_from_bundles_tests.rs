@@ -36,6 +36,7 @@ fn bundle(id: &str, path: Option<&str>) -> FileBundle {
             errors: None,
             test_level: Some("zut".into()),
             generated: None,
+            reads_env: None,
         }),
         errors: vec![],
         text: Some("source".into()),

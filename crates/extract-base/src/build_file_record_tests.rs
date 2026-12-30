@@ -76,3 +76,17 @@ fn decides_generated_from_the_path_or_the_content() {
     let by_content = build_file_record("db/query.go", banner, Language::Go, &stat(), &result, 0);
     assert_eq!(by_content.generated, Some(true));
 }
+
+#[test]
+fn records_whether_the_file_reads_an_environment_variable() {
+    let result = ExtractionResult::default();
+    let cases = [
+        ("src/a.go", "package a\nvar h = os.Getenv(\"HOME\")\n", Language::Go, Some(true)),
+        ("src/a.go", "package a\n", Language::Go, Some(false)),
+        ("src/A.java", "class A { String h = System.getenv(\"HOME\"); }", Language::Java, None),
+    ];
+    for (path, content, language, expected) in cases {
+        let record = build_file_record(path, content, language, &stat(), &result, 0);
+        assert_eq!(record.reads_env, expected, "{path} {language:?}");
+    }
+}

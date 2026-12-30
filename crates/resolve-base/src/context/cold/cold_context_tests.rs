@@ -19,6 +19,7 @@ pub(super) fn file(path: &str, level: Option<&str>) -> FileRecord {
         node_count: 0,
         errors: None,
         generated: None,
+        reads_env: None,
     }
 }
 

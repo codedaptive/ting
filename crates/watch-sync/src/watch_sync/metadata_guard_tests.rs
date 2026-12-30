@@ -21,6 +21,7 @@ fn record_of(path: &std::path::Path) -> FileRecord {
         errors: None,
         test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

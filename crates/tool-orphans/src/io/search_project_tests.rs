@@ -10,7 +10,7 @@ mod integration {
     use ::tool_support::project::IndexedProject;
 
     fn record(path: &str) -> FileRecord {
-        FileRecord { path: path.into(), content_hash: format!("h-{path}"), language: Language::Rust, size: 100, modified_at: 1_000, indexed_at: 1_000, node_count: 0, errors: None, test_level: None, generated: Some(false) }
+        FileRecord { path: path.into(), content_hash: format!("h-{path}"), language: Language::Rust, size: 100, modified_at: 1_000, indexed_at: 1_000, node_count: 0, errors: None, test_level: None, generated: Some(false), reads_env: None }
     }
 
     /// A project indexing `a.rs` (two hits), `b.rs` (one hit) and `gone.rs` (indexed, not on disk); `other.rs` is

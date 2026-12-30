@@ -25,6 +25,7 @@ fn counts_and_classifies_only_layer_candidates_once() {
             errors: None,
             test_level: None,
             generated: None,
+            reads_env: None,
         });
     }
     for path in ["edit.rs", "new.rs", "outside.rs"] {

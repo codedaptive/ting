@@ -33,6 +33,7 @@ fn classifies_discovered_and_missing_candidates() {
                     errors: None,
                     test_level: None,
                     generated: None,
+                    reads_env: None,
                 },
             );
         }

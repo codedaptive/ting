@@ -107,5 +107,6 @@ pub(crate) fn file(path: &str, language: Language) -> FileRecord {
         errors: None,
         test_level: None,
         generated: None,
+        reads_env: None,
     }
 }

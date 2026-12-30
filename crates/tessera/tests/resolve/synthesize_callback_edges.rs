@@ -38,6 +38,7 @@ fn rit_only_passes_enabled_by_the_indexed_file_languages_run() {
                 errors: None,
                 test_level: None,
                 generated: None,
+                reads_env: None,
             }],
             ..StoreBatch::default()
         })

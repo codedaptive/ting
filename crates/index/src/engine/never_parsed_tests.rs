@@ -22,6 +22,7 @@ fn cancelled_kernel_is_never_parsed() {
         }]),
         test_level: None,
         generated: None,
+        reads_env: None,
     };
     assert!(never_parsed(&record));
 }
@@ -39,6 +40,7 @@ fn parser_error_marks_a_record_never_parsed() {
         errors: None,
         test_level: None,
         generated: None,
+        reads_env: None,
     };
     assert!(!never_parsed(&record));
     record.errors = Some(Vec::new());
