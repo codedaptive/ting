@@ -76,7 +76,7 @@ fn zit_moved_call_in_tombstoned_path_has_no_edge() {
 }
 
 #[test]
-#[ignore = "waits on the catch_up_over_move wiring (registry order): step 3 drops overrides whose reference starts in a moved path"]
+#[ignore = "uncovered: a caller deleted below leaves no override or call in the layer; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'moved source' (stand-in store)"]
 fn zit_deleted_below_caller_leaves_no_parked_override() {
     let s = LayerScript::new("deleted-parked-caller", &[
         ("src/caller.ts", "export function caller() { foo(); }\n"),
@@ -136,7 +136,7 @@ fn zit_entering_deleted_path_removes_incoming_call() {
 }
 
 #[test]
-#[ignore = "waits on the catch_up_over_move wiring (registry order): step 3 drops overrides whose reference starts in a moved path"]
+#[ignore = "uncovered: a parent deleting an override caller and target leaves no call in the layer; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'ordered' (stand-in store)"]
 fn zit_parent_deletes_override_caller_and_target() {
     let s = LayerScript::new("deleted-caller-and-target", &[
         ("src/a.ts", "export function foo() {}\n"),
@@ -160,7 +160,7 @@ fn zit_parent_deletes_override_caller_and_target() {
 }
 
 #[test]
-#[ignore = "waits on resolve 9345ea8fe7's definition_reach/definition_delta bodies and the catch_up_over_move wiring (registry order)"]
+#[ignore = "uncovered: a path leaving the layer on rebase keeps its call and binds the parked reference; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'moved parked in reach' (stand-in store)"]
 fn zit_rebase_leaves_path_and_binds_parked_reference() {
     let s = LayerScript::new("leaving-path", &[
         ("src/a.ts", "export function foo() {}\n"),

@@ -150,7 +150,7 @@ fn zit_scope_file_moved_below_rebuilds_layer() {
 }
 
 #[test]
-#[ignore = "it reads an own layer's recorded LayerBelow scope digest, which only an own generation records: order B"]
+#[ignore = "uncovered: a parent-only .git/info/exclude edit rebuilds the own layer; temporarily ignored: LayerScript catch_up_overlay records no LayerBelow scope digest and no builder fixture asserts it; common path only: sync zit_a_catch_up_sees_an_info_exclude_edit_made_while_nothing_watched (plain index, no layer)"]
 fn zit_parent_exclude_only_rebuilds_layer() {
     let s = LayerScript::new("parent-exclude", &[
         ("target.ts", "export function target() {}\n"),
@@ -172,7 +172,7 @@ fn zit_parent_exclude_only_rebuilds_layer() {
 }
 
 #[test]
-#[ignore = "waits on ref-layer commit source: catch_up_overlay currently reads a folder"]
+#[ignore = "uncovered: a ref layer behind its moved parent keeps its own commit; temporarily ignored: catch_up_overlay reads a folder, has no ref-layer commit source, and no builder fixture asserts it; common path only: sync zit_unrebased_zone_and_request_keep_old_tree_after_root_moves (folder layers, not a ref layer)"]
 fn zit_ref_layer_behind_parent_keeps_its_commit() {
     let s = LayerScript::new("behind-ref", &[("a.ts", "export function old() {}\n")]);
     let (zone, _) = s.zone();

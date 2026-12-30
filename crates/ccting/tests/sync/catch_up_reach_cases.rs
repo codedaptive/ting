@@ -41,15 +41,15 @@ fn run_case(name: &str, initial: &[(&str, &str)], own: &[(&str, &str)], below: &
 macro_rules! reach_case {
     ($name:ident, $reason:literal, $initial:expr, $own:expr, $below:expr, $rebase:expr, $caller:expr, $expected:expr) => {
         #[test]
-        #[ignore = "waits on resolve 9345ea8fe7's implementation"]
+        #[ignore = $reason]
         fn $name() { run_case(stringify!($name), $initial, $own, $below, $rebase, $caller, $expected); }
     };
 }
 
 macro_rules! wiring_reach_case {
-    ($name:ident, $initial:expr, $own:expr, $below:expr, $rebase:expr, $caller:expr, $expected:expr) => {
+    ($name:ident, $reason:literal, $initial:expr, $own:expr, $below:expr, $rebase:expr, $caller:expr, $expected:expr) => {
         #[test]
-        #[ignore = "waits on the catch_up_over_move wiring (registry order): steps 3-5 need the parent's old graph readable"]
+        #[ignore = $reason]
         fn $name() { run_case(stringify!($name), $initial, $own, $below, $rebase, $caller, $expected); }
     };
 }
@@ -62,7 +62,7 @@ macro_rules! ready_reach_case {
 }
 
 reach_case!(zit_reexport_through_barrel,
-    "waits on resolve impl: re-export reach must be resolved in the layer view",
+    "uncovered: a call through a TypeScript barrel re-export follows a shifted target; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: resolve zit_definition_reach_covers_cold_binding_changes row 'paired definition moves a line' (cold reach, not catch-up)",
     &[("src/foo.ts", "export function foo() {}\n"),
       ("src/index.ts", "export { foo } from './foo';\n"),
       ("src/caller.ts", "import { foo } from './index';\nexport function caller() { foo(); }\n")],
@@ -71,7 +71,7 @@ reach_case!(zit_reexport_through_barrel,
     true, "caller", &[("src/foo.ts", "foo")]);
 
 reach_case!(zit_rule_69_python_runtime_global,
-    "waits on resolve impl: runtime-global references below need layer reach",
+    "uncovered: a call on a Python runtime global follows a shifted target; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: builder zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph (node rows, no call edges)",
     &[("caller.py", "host: object\ndef caller():\n    host.land()\n"),
       ("share/land.py", "def land():\n    pass\n")],
     &[("share/land.py", "\ndef land():\n    pass\n")],
@@ -79,7 +79,7 @@ reach_case!(zit_rule_69_python_runtime_global,
     true, "caller", &[("share/land.py", "land")]);
 
 reach_case!(zit_rule_70_python_path_import,
-    "waits on resolve impl: path-import callers must be rebound through the layer",
+    "uncovered: a call through a Python spec_from_file_location import follows a shifted target; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: builder zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph (node rows, no call edges)",
     &[("caller.py", "import importlib.util\nspec = importlib.util.spec_from_file_location('task', 'task.py')\ntask = importlib.util.module_from_spec(spec)\ndef caller():\n    task.work()\n"),
       ("task.py", "def work():\n    pass\n")],
     &[("task.py", "\ndef work():\n    pass\n")],
@@ -87,7 +87,7 @@ reach_case!(zit_rule_70_python_path_import,
     true, "caller", &[("task.py", "work")]);
 
 reach_case!(zit_python_init_reexport,
-    "waits on resolve impl: package re-export reach must bind through the layer",
+    "uncovered: a call through a Python package __init__ re-export follows a shifted target; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: resolve zit_definition_reach_covers_cold_binding_changes row 'python init' (cold reach, not catch-up)",
     &[("pkg/__init__.py", "from .impl import foo\n"),
       ("pkg/impl.py", "def foo():\n    pass\n"),
       ("caller.py", "from pkg import foo\ndef caller():\n    foo()\n")],
@@ -110,6 +110,7 @@ ready_reach_case!(zit_parent_line_shift_under_layer_caller,
     true, "caller", &[("src/a.ts", "foo")]);
 
 wiring_reach_case!(zit_move_shifts_paired_node_held_in_layer,
+    "uncovered: a call targets the layer-held node after the parent shifts its paired node; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'held' (stand-in store)",
     &[("src/a.ts", "export function foo() {}\n"),
       ("src/caller.ts", "export function caller() { foo(); }\n")],
     &[("src/a.ts", "\nexport function foo() {}\n")],
@@ -117,7 +118,7 @@ wiring_reach_case!(zit_move_shifts_paired_node_held_in_layer,
     false, "caller", &[("src/a.ts", "foo")]);
 
 reach_case!(zit_below_adds_caller_into_layer_definition,
-    "waits on resolve impl: a moved caller in reach needs an override",
+    "uncovered: a caller added below binds to the layer definition; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: builder zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph (node rows, no call edges)",
     &[("src/a.ts", "export function foo() {}\n"),
       ("src/caller.ts", "export function caller() {}\n")],
     &[("src/a.ts", "\nexport function foo() {}\n")],
@@ -125,7 +126,7 @@ reach_case!(zit_below_adds_caller_into_layer_definition,
     true, "caller", &[("src/a.ts", "foo")]);
 
 reach_case!(zit_parked_below_binds_to_new_layer_definition,
-    "waits on resolve impl: parked references below must resolve through the layer",
+    "uncovered: a parked reference below binds to a definition the layer adds; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'moved parked in reach' (stand-in store)",
     &[("src/caller.ts", "export function caller() { foo(); }\n"),
       ("src/other.ts", "export function other() {}\n")],
     &[("src/a.ts", "export function foo() {}\n")],
@@ -133,7 +134,7 @@ reach_case!(zit_parked_below_binds_to_new_layer_definition,
     true, "caller", &[("src/a.ts", "foo")]);
 
 reach_case!(zit_layer_renames_one_of_two_definitions,
-    "waits on resolve impl: callers below need re-resolution when a name leaves reach",
+    "uncovered: a caller below rebinds when the layer renames one of two definitions; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: builder zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph (node rows, no call edges)",
     &[("src/a.ts", "export function foo() {}\n"),
       ("src/b.ts", "export function foo() {}\n"),
       ("src/caller.ts", "export function caller() { foo(); }\n"),
@@ -143,6 +144,7 @@ reach_case!(zit_layer_renames_one_of_two_definitions,
     true, "caller", &[("src/b.ts", "foo")]);
 
 wiring_reach_case!(zit_override_caller_shifts_below,
+    "uncovered: a layer override follows its caller shifted below; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'moved source' (stand-in store)",
     &[("src/caller.ts", "export function caller() { foo(); }\n"),
       ("src/a.ts", "export function old() {}\n")],
     &[("src/a.ts", "export function foo() {}\n")],
@@ -150,6 +152,7 @@ wiring_reach_case!(zit_override_caller_shifts_below,
     true, "caller", &[("src/a.ts", "foo")]);
 
 wiring_reach_case!(zit_override_target_shifts_below,
+    "uncovered: a layer override stays bound when its hidden target shifts below; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'hidden' (stand-in store)",
     &[("src/caller.ts", "export function caller() { foo(); }\n"),
       ("src/a.ts", "export function foo() {}\n"),
       ("src/b.ts", "export function bar() {}\n")],
@@ -159,7 +162,7 @@ wiring_reach_case!(zit_override_target_shifts_below,
     false, "caller", &[("src/b.ts", "foo")]);
 
 reach_case!(zit_inherited_tsconfig_path_mapping_changes,
-    "waits on resolve impl: changed configuration must resolve references in reach",
+    "uncovered: a tsconfig path mapping changed below rebinds to the layer file; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'unknown config' (stand-in store)",
     &[("tsconfig.json", "{\"compilerOptions\":{\"baseUrl\":\".\",\"paths\":{\"@lib\":[\"v1\"]}}}\n"),
       ("v1.ts", "export function foo() {}\n"),
       ("caller.ts", "import { foo } from '@lib';\nexport function caller() { foo(); }\n")],
@@ -168,7 +171,7 @@ reach_case!(zit_inherited_tsconfig_path_mapping_changes,
     true, "caller", &[("v2.ts", "foo")]);
 
 reach_case!(zit_held_tsconfig_survives_parent_mapping_change,
-    "waits on resolve impl: held configuration overrides must be refreshed without duplicates",
+    "uncovered: the layer tsconfig mapping wins over a parent mapping change; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'unknown config' (stand-in store)",
     &[("tsconfig.json", "{\"compilerOptions\":{\"baseUrl\":\".\",\"paths\":{\"@lib\":[\"v1\"]}}}\n"),
       ("v1.ts", "export function foo() {}\n"),
       ("v2.ts", "export function foo() {}\n"),
@@ -179,7 +182,7 @@ reach_case!(zit_held_tsconfig_survives_parent_mapping_change,
     false, "caller", &[("v2.ts", "foo")]);
 
 #[test]
-#[ignore = "waits on resolve 9345ea8fe7's implementation"]
+#[ignore = "uncovered: a layer Cargo.toml dependency override keeps its call after the parent moves; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'resolution sets' (stand-in store)"]
 fn zit_cargo_config_override_survives_parent_move() {
     let s = LayerScript::new("cargo-override", &[
         ("Cargo.toml", "[workspace]\nmembers = [\"app\", \"libone\", \"libtwo\"]\n"),
@@ -208,7 +211,7 @@ fn zit_cargo_config_override_survives_parent_move() {
 }
 
 reach_case!(zit_new_index_module_binds_layer_importer,
-    "waits on resolve impl: a newly added module path must reach the layer importer",
+    "uncovered: a directory index module added below binds the layer importer; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: resolve zit_definition_reach_covers_cold_binding_changes row 'js index' (cold reach, not catch-up)",
     &[("src/caller.ts", "export function caller() {}\n"),
       ("src/other.ts", "export function other() {}\n")],
     &[("src/caller.ts", "import { foo } from './foo';\nexport function caller() { foo(); }\n")],
@@ -216,7 +219,7 @@ reach_case!(zit_new_index_module_binds_layer_importer,
     true, "caller", &[("src/foo/index.ts", "foo")]);
 
 reach_case!(zit_free_function_becomes_method_with_layer_definition,
-    "waits on resolve impl: an unpaired same-name method changes the definition delta",
+    "uncovered: a caller rebinds to the layer function when the parent function becomes a method; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: resolve zit_definition_reach_covers_cold_binding_changes row 'function becomes method' (cold reach, not catch-up)",
     &[("src/a.ts", "export function foo() {}\n"),
       ("src/caller.ts", "export function caller() { foo(); }\n")],
     &[("src/b.ts", "export function foo() {}\n")],
@@ -224,7 +227,7 @@ reach_case!(zit_free_function_becomes_method_with_layer_definition,
     true, "caller", &[("src/b.ts", "foo")]);
 
 reach_case!(zit_new_free_function_and_method_leave_caller_parked,
-    "waits on resolve impl: unpaired nodes must enter reach even when a name remains",
+    "uncovered: a caller stays parked between two free functions when the original becomes a method; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: resolve zit_definition_reach_covers_cold_binding_changes row 'function becomes method' (cold reach, not catch-up)",
     &[("src/a.ts", "export function foo() {}\n"),
       ("src/caller.ts", "export function caller() { foo(); }\n")],
     &[("src/b.ts", "export function foo() {}\n")],
@@ -241,7 +244,7 @@ ready_reach_case!(zit_layer_caller_keeps_held_node_when_parent_shifts,
     false, "caller", &[("src/a.ts", "foo")]);
 
 reach_case!(zit_layer_definition_replaces_deleted_parent_definition,
-    "waits on resolve impl: references below must follow the layer's definition delta",
+    "uncovered: a caller binds to the layer definition after the parent definition is deleted; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: builder zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph (node rows, no call edges)",
     &[("src/a.ts", "export function foo() {}\n"),
       ("src/caller.ts", "export function caller() { foo(); }\n")],
     &[("src/a.ts", "export function other() {}\n"),
@@ -250,6 +253,7 @@ reach_case!(zit_layer_definition_replaces_deleted_parent_definition,
     false, "caller", &[("src/c.ts", "foo")]);
 
 wiring_reach_case!(zit_override_edge_target_shifts_below,
+    "uncovered: a layer edge override follows its target shifted below; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'hidden' (stand-in store)",
     &[("src/a.ts", "export function foo() {}\n"),
       ("src/b.ts", "export function foo() {}\n"),
       ("src/caller.ts", "export function caller() { foo(); }\n")],
@@ -258,7 +262,7 @@ wiring_reach_case!(zit_override_edge_target_shifts_below,
     true, "caller", &[("src/b.ts", "foo")]);
 
 reach_case!(zit_held_config_without_initial_override,
-    "waits on resolve impl: changed parent config must revisit references even without a prior override",
+    "uncovered: a held tsconfig keeps its mapping when the parent remaps and no override existed; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'unknown config' (stand-in store)",
     &[("tsconfig.json", "{\"compilerOptions\":{\"baseUrl\":\".\",\"paths\":{\"@lib\":[\"v1\"]}}}\n"),
       ("v1.ts", "export function foo() {}\n"),
       ("v3.ts", "export function foo() {}\n"),
@@ -268,7 +272,7 @@ reach_case!(zit_held_config_without_initial_override,
     false, "caller", &[("v1.ts", "foo")]);
 
 reach_case!(zit_unrebased_free_function_survives_parent_method,
-    "waits on resolve impl: an unpaired same-name method must change the reach",
+    "uncovered: an unrebased folder keeps its call when the parent function becomes a method; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: resolve zit_definition_reach_covers_cold_binding_changes row 'function becomes method' (cold reach, not catch-up)",
     &[("src/a.ts", "export function foo() {}\n"),
       ("src/caller.ts", "export function caller() { foo(); }\n")],
     &[],
@@ -276,7 +280,7 @@ reach_case!(zit_unrebased_free_function_survives_parent_method,
     false, "caller", &[("src/a.ts", "foo")]);
 
 reach_case!(zit_inherited_method_moves_to_child,
-    "waits on resolve impl: inheritance changes must resolve callers through the layer view",
+    "uncovered: a Python call rebinds when an inherited method moves to the child in the layer; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: builder zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph (node rows, no call edges)",
     &[("classes.py", "class Base:\n    def run(self):\n        pass\n\nclass Child(Base):\n    pass\n"),
       ("use.py", "from classes import Child\n\ndef invoke():\n    Child().run()\n"),
       ("other.py", "def other():\n    pass\n")],
@@ -285,7 +289,7 @@ reach_case!(zit_inherited_method_moves_to_child,
     true, "invoke", &[("classes.py", "run")]);
 
 reach_case!(zit_python_external_write_to_module_global,
-    "waits on resolve impl: external writes must participate in layer reach",
+    "uncovered: a Python call follows the type the layer writes to a module global; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: builder zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph (node rows, no call edges)",
     &[("pkg/__init__.py", ""),
       ("pkg/settings.py", "conn = None\n\ndef go():\n    return conn.query()\n"),
       ("pkg/db.py", "class Database:\n    def query(self):\n        pass\n"),
@@ -297,7 +301,7 @@ reach_case!(zit_python_external_write_to_module_global,
     true, "go", &[("pkg/other.py", "query")]);
 
 #[test]
-#[ignore = "waits on resolve 9345ea8fe7's implementation"]
+#[ignore = "uncovered: a chained call rebinds when the parent changes the return type; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: builder zit_zone_graph_whose_trunk_moved_under_it_answers_over_the_new_trunk_graph (node rows, no call edges)"]
 fn zit_return_type_change_under_chained_call() {
     let s = LayerScript::new("return-type-chain", &[
         ("factory.py", "class Client:\n    def send(self):\n        pass\n\nclass Other:\n    def send(self):\n        pass\n\ndef make_client() -> Client:\n    return Client()\n"),
