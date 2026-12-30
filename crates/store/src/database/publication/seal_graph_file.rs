@@ -23,7 +23,9 @@ impl Store {
         if let Some(folder) = named.parent() {
             shared::create_owner_only_dir_all(folder).map_err(|e| file_error(folder, e))?;
         }
-        for (file, target) in files.iter().zip(&targets) {
+        let mut tiers = files.iter().zip(&targets);
+        let store = tiers.next();
+        for (file, target) in tiers.chain(store) {
             fs::rename(file, target).map_err(|e| file_error(target, e))?;
         }
         sync_folder(&path)?;

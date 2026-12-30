@@ -140,6 +140,35 @@ fn seal_graph_file_carries_search_tiers() {
     }
 }
 
+#[test]
+fn seal_graph_file_cut_short_before_the_store_file() {
+    let dir = TempDir::new("seal-graph-cut-short");
+    let state = dir.join("state");
+    let prepared = preparing_graph_file_path(&state, 1);
+    std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
+    let fields = GraphIdentityFields { store_format: 15, extraction_version: 28, repository: "repo".into(), commit: "commit".into(), scope_digest: "scope".into(), parent: Some("parent".into()), outside_inputs_digest: "outside".into() };
+    let identity = graph_identity(&fields);
+    let named = graph_file_path(&state, &identity);
+    let tiers = [".search.db", ".search-delta.db", ".search-base-2.db"];
+    let store = Store::open_writer(&prepared).unwrap();
+    store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields), 1).unwrap();
+    for tier in tiers { write_fixture(&prepared.with_file_name(format!("1{tier}")), tier); }
+    let blocked = state.join("graphs").join(format!("{identity}.search-delta.db"));
+    std::fs::create_dir_all(&blocked).unwrap();
+    std::fs::write(blocked.join("blocker"), b"blocker").unwrap();
+
+    assert!(store.seal_graph_file(&named).is_err());
+    assert!(!named.exists());
+    assert!(prepared.is_file());
+    std::fs::remove_dir_all(&blocked).unwrap();
+    assert!(Store::open_writer(&prepared).unwrap().seal_graph_file(&named).is_ok());
+    assert!(named.is_file());
+    for tier in [".search.db", ".search-base-2.db"] {
+        assert!(!state.join("graphs").join(format!("{identity}{tier}")).exists(), "{tier}");
+    }
+    assert_eq!(read_fixture(&blocked), ".search-delta.db");
+}
+
 #[cfg(unix)]
 #[test]
 fn seal_graph_file_leaves_owner_read_only() {

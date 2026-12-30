@@ -13,7 +13,10 @@ pub(super) fn checkpointed_copy(source: &Path, dest: &Path) -> Result<(), StoreE
     if let Some(folder) = dest.parent() {
         shared::create_owner_only_dir_all(folder).map_err(|e| file_error(folder, e))?;
     }
-    for (file, target) in files.iter().zip(&file_targets(&files, dest)?) {
+    let targets = file_targets(&files, dest)?;
+    let mut tiers = files.iter().zip(&targets);
+    let store = tiers.next();
+    for (file, target) in tiers.chain(store) {
         fs::copy(file, target).map_err(|e| file_error(target, e))?;
         make_writable(target).map_err(|e| file_error(target, e))?;
     }

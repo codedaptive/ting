@@ -90,6 +90,28 @@ fn snapshot_graph_carries_search_tiers() {
 }
 
 #[test]
+fn snapshot_graph_cut_short_before_the_store_file() {
+    let dir = TempDir::new("snapshot-graph-cut-short");
+    let tiers = [".search.db", ".search-delta.db", ".search-base-2.db"];
+    let store = Store::open_writer(&dir.join("preparing.db")).unwrap();
+    store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &IdentityRecord::Graph(fields("commit")), 1).unwrap();
+    for tier in tiers { write_fixture(&dir.join(&format!("preparing{tier}")), tier); }
+    let blocked = dir.join("copy/preparing.search-delta.db");
+    std::fs::create_dir_all(&blocked).unwrap();
+    std::fs::write(blocked.join("blocker"), b"blocker").unwrap();
+    let copy = dir.join("copy/preparing.db");
+
+    assert!(store.snapshot_graph(&copy).is_err());
+    assert!(!copy.exists());
+    std::fs::remove_dir_all(&blocked).unwrap();
+    assert!(store.snapshot_graph(&copy).is_ok());
+    assert!(copy.is_file());
+    for tier in tiers {
+        assert_eq!(read_fixture(&dir.join(&format!("copy/preparing{tier}"))), tier, "{tier}");
+    }
+}
+
+#[test]
 fn snapshot_plain_index_carries_search_files() {
     let dir = TempDir::new("snapshot-plain-search");
     let index = dir.index();

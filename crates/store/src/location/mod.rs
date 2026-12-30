@@ -168,7 +168,11 @@ mod search_base_path_tests;
 mod search_delta_path;
 #[cfg(test)]
 mod search_delta_path_tests;
+mod remove_store_file_remnants;
+#[cfg(test)]
+mod remove_store_file_remnants_tests;
 mod search_index_files;
+mod sibling_files;
 mod search_tier_path;
 #[cfg(test)]
 mod search_tier_path_tests;
@@ -178,6 +182,7 @@ mod search_tier_store_file_tests;
 mod search_tier_suffix;
 #[cfg(test)]
 mod search_tier_suffix_tests;
+pub(crate) use remove_store_file_remnants::remove_store_file_remnants;
 pub use search_base_path::search_base_path;
 pub use search_delta_path::search_delta_path;
 pub use search_index_files::search_index_files;

@@ -197,6 +197,7 @@ mod layered_park_references;
 mod layered_parsed_file_counts;
 mod layered_persist_resolve_batch;
 mod layered_read_one_state;
+mod layered_record_caught_up_recording;
 mod layered_prune_name_segment_vocab;
 mod layered_qualified_name_prefix_reads;
 pub(in crate::database) mod layered_row_ids;
@@ -458,6 +459,8 @@ mod layered_persist_resolve_batch_tests;
 mod layered_qualified_name_prefix_reads_tests;
 #[cfg(test)]
 mod layered_read_one_state_tests;
+#[cfg(test)]
+mod layered_record_caught_up_recording_tests;
 #[cfg(test)]
 mod layered_reference_by_id_tests;
 #[cfg(test)]

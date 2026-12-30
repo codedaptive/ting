@@ -16,6 +16,7 @@ mod own_completion;
 mod read_one_state;
 pub(in crate::database) mod read_settled;
 mod record_caught_up;
+mod record_caught_up_recording;
 pub(in crate::database) mod record_finished_job;
 mod refresh_origin;
 mod state_read;
@@ -50,6 +51,8 @@ mod own_completion_tests;
 mod read_one_state_tests;
 #[cfg(test)]
 mod read_settled_tests;
+#[cfg(test)]
+mod record_caught_up_recording_tests;
 #[cfg(test)]
 mod record_caught_up_tests;
 #[cfg(test)]
