@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use super::fake_vcs::FakeVcs;
-use super::{Lineage, Revision, SiblingWorkingCopy, Vcs, VcsError};
+use super::{IgnoreRuleFile, Lineage, Revision, SiblingWorkingCopy, Vcs, VcsError};
 use ::vcs::{ChangedPath, ConfigSetting, RevisionEntry, TrackedEntry, WorkingCopyFiles};
 
 fn record(fake: &FakeVcs, method: &'static str, dir: &Path) {
@@ -70,7 +70,12 @@ impl Vcs for FakeVcs {
 
     fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         record(self, "ignore_rule_files", dir);
-        Err(VcsError::Unavailable)
+        (self.ignore_rule_files)(dir)
+    }
+
+    fn ignore_rule_files_by_role(&self, dir: &Path) -> Result<Vec<IgnoreRuleFile>, VcsError> {
+        record(self, "ignore_rule_files_by_role", dir);
+        (self.ignore_rule_files_by_role)(dir)
     }
 
     fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> {

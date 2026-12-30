@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use super::{indexed_dirty_paths, scope_digest, PlainScope, SCOPE_DIGEST_KEY};
+use super::{indexed_dirty_paths, try_scope_digest, PlainScope, SCOPE_DIGEST_KEY};
 use crate::{Revision, Vcs};
 use ::store::schema::INDEXED_AT_COMMIT_KEY;
 use ::store::{IndexCompletion, StateRead, Store, StoreError};
@@ -31,7 +31,7 @@ pub fn read_plain_scope(
     else {
         return Ok(None);
     };
-    if digest != scope_digest(vcs, root) {
+    if !try_scope_digest(vcs, root).is_ok_and(|current| current == digest) {
         return Ok(None);
     }
     Ok(Some(PlainScope {

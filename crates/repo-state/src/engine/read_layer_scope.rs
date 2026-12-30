@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use super::{
-    indexed_dirty_paths, scope_digest, LayerScope, INDEXED_DIRTY_PATHS_KEY, LAYER_SCOPE_DIGEST_KEY,
+    indexed_dirty_paths, try_scope_digest, LayerScope, INDEXED_DIRTY_PATHS_KEY, LAYER_SCOPE_DIGEST_KEY,
 };
 use crate::{Revision, Vcs};
 use ::store::schema::INDEXED_AT_COMMIT_KEY;
@@ -30,7 +30,7 @@ pub fn read_layer_scope(
     let Some(digest) = store.own_metadata(LAYER_SCOPE_DIGEST_KEY)?.filter(|s| !s.is_empty()) else {
         return Ok(None);
     };
-    if digest != scope_digest(vcs, root) {
+    if !try_scope_digest(vcs, root).is_ok_and(|current| current == digest) {
         return Ok(None);
     }
     Ok(Some(LayerScope {

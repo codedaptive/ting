@@ -4,9 +4,9 @@ mod integration {
     use std::time::{Duration, Instant};
 
     use ::repo_state::{
-        choose_required_chain, choose_required_chain_with_facts, commit_scope_digest,
-        commit_scope_digest_with_facts, commit_scope_rules, read_folder_lineage, RequiredChain,
-        RequiredStep, Revision, Vcs,
+        choose_required_chain, choose_required_chain_with_facts, commit_scope_digest_with_facts,
+        commit_scope_rules, read_folder_lineage, try_commit_scope_digest, RequiredChain, RequiredStep,
+        Revision, Vcs,
     };
     use ::store::registry::{Registry, StoreState};
     use ::store::{LayerOrigin, NodeReads, StateRead};
@@ -95,17 +95,16 @@ mod integration {
             let legacy = RecordingVcs::default();
             assert_eq!(choose_required_chain(&legacy, root, None).unwrap(), expected);
             let legacy_digests: Vec<_> = commits[..depth - 1].iter()
-                .map(|commit| commit_scope_digest(&legacy, &common, commit)).collect();
+                .map(|commit| try_commit_scope_digest(&legacy, &common, commit).unwrap()).collect();
             let legacy_counts = BTreeMap::from([
                 ("lineage".to_owned(), 1),
                 ("merge_base".to_owned(), depth - 2),
                 ("ignore_rule_files".to_owned(), depth - 1),
                 ("ignore_rule_files_by_role".to_owned(), depth - 1),
-                ("working_copy_root".to_owned(), depth - 1),
-                ("file_bytes_at_revision".to_owned(), 2 * (depth - 1)),
+                ("tree_entry".to_owned(), 2 * (depth - 1)),
             ]);
             assert_eq!(legacy.categories(), legacy_counts, "legacy depth {depth}");
-            assert_eq!(legacy.count(), if depth == 3 { 12 } else { 24 });
+            assert_eq!(legacy.count(), if depth == 3 { 10 } else { 20 });
 
             let mut bases = BTreeMap::new();
             for n in 0..depth - 2 {
@@ -124,7 +123,7 @@ mod integration {
 
             let vcs = RecordingVcs::default();
             let lineage = read_folder_lineage(&vcs, root).unwrap();
-            let rules = commit_scope_rules(&vcs, &common);
+            let rules = commit_scope_rules(&vcs, &common).unwrap();
             let chain = choose_required_chain_with_facts(
                 &lineage,
                 None,
@@ -173,7 +172,6 @@ mod integration {
                 ("lineage".to_owned(), 1),
                 ("ignore_rule_files".to_owned(), 1),
                 ("ignore_rule_files_by_role".to_owned(), 1),
-                ("working_copy_root".to_owned(), 1),
             ]), "optimized depth {depth}");
             assert_eq!(fixture.categories(), BTreeMap::from([
                 ("lineage".to_owned(), 1),

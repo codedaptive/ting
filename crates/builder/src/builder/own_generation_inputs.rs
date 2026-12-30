@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use ::index::overlay::{folder_is_sparse, FolderSparseness};
-use ::repo_state::{git_common_dir, outside_inputs_digest, read_left_out_paths, scope_digest, Vcs};
+use ::repo_state::{git_common_dir, outside_inputs_digest, read_left_out_paths, try_scope_digest, Vcs};
 use ::store::identity::OwnGenerationInputs;
 use ::watch_sync::WatchSyncError;
 
@@ -20,7 +20,9 @@ pub(super) fn own_generation_inputs(vcs: &dyn Vcs, root: &Path) -> Result<OwnGen
         FolderSparseness::Unknown => return Err(unread()),
     };
     Ok(OwnGenerationInputs {
-        scope_digest: scope_digest(vcs, root),
+        scope_digest: try_scope_digest(vcs, root).map_err(|error| {
+            WatchSyncError::Failed(format!("could not read the scope of {}: {error}", root.display()))
+        })?,
         outside_inputs_digest: outside_inputs_digest(vcs, &repository),
         sparse_membership,
     })

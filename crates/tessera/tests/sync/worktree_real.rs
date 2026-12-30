@@ -15,6 +15,7 @@ use ::repo_state::SiblingWorkingCopy;
 use ::repo_state::Vcs;
 use ::repo_state::VcsError;
 use ::repo_state::WorkingCopyFiles;
+use ::vcs::TreeEntry;
 
 use crate::support::{git, temp_tree, write};
 
@@ -191,6 +192,14 @@ impl Vcs for RecordingVcs {
         self.record(dir, format!("file_bytes_at_revision({revision:?}, {path:?})"), |vcs| {
             vcs.file_bytes_at_revision(dir, revision, path)
         })
+    }
+
+    fn tree_entry(&self, dir: &Path, tree: &Revision, path: &Path) -> Result<Option<TreeEntry>, VcsError> {
+        self.record(dir, format!("tree_entry({tree:?}, {path:?})"), |vcs| vcs.tree_entry(dir, tree, path))
+    }
+
+    fn stored_contents(&self, dir: &Path, ids: &[String]) -> Result<Vec<Vec<u8>>, VcsError> {
+        self.record(dir, format!("stored_contents({ids:?})"), |vcs| vcs.stored_contents(dir, ids))
     }
 
     fn revision(&self, dir: &Path) -> Result<Revision, VcsError> {

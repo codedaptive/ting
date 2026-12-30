@@ -10,7 +10,7 @@ use super::root_from_nothing::root_from_nothing;
 use super::service_shared::ServiceShared;
 use crate::queue::published_graph;
 use crate::GraphTarget;
-use ::repo_state::{commit_scope_digest, git_common_dir, outside_inputs_digest, Revision, Vcs, VcsError};
+use ::repo_state::{git_common_dir, outside_inputs_digest, try_commit_scope_digest, Revision, Vcs, VcsError};
 use ::store::registry::RegistryState;
 
 struct MovePass<'a> {
@@ -133,7 +133,7 @@ fn first_target(
         branch: branch.to_owned(),
         commit: commit.to_owned(),
         parent,
-        scope_digest: commit_scope_digest(pass.vcs, dir, &revision),
+        scope_digest: try_commit_scope_digest(pass.vcs, dir, &revision).map_err(|error| error.to_string())?,
     })
 }
 

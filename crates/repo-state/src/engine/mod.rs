@@ -150,6 +150,7 @@ mod stat_says_unchanged;
 mod still_a_recorded_source;
 mod store_timeout;
 pub mod sync_candidate;
+mod try_scope_digest;
 mod vcs_changes;
 mod vcs_changes_since;
 pub mod whole_tree_candidates;
@@ -197,6 +198,7 @@ pub use set_default_measurement_timeout::set_default_measurement_timeout;
 use settled_scope::SettledScope;
 use settled_scope_of::settled_scope_of;
 pub use stat_says_unchanged::stat_says_unchanged;
+pub use try_scope_digest::try_scope_digest;
 pub use vcs_changes::VcsChanges;
 pub use vcs_changes_since::vcs_changes_since;
 #[cfg(any(test, feature = "test-support"))]

@@ -16,6 +16,7 @@ fn commits(first: Files, second: Files) -> RevisionVcs {
             let files = if revision.0 == "c1" { first } else { second };
             Ok(files.iter().find(|(name, _)| *name == path).map(|(_, bytes)| bytes.to_vec()))
         }),
+        ignore_rule_files: Box::new(|_| Ok(vec![])),
         ..RevisionVcs::default()
     }
 }

@@ -5,7 +5,7 @@ use super::layer_graph_need::layer_graph_need;
 use super::recorded_required_chain::recorded_required_chain;
 use super::service_shared::ServiceShared;
 use ::repo_state::{
-    choose_required_chain, commit_scope_digest, git_common_dir, outside_inputs_digest, RequiredChain, Vcs, VcsError,
+    choose_required_chain, git_common_dir, outside_inputs_digest, try_commit_scope_digest, RequiredChain, Vcs, VcsError,
 };
 
 pub(super) fn layer_graph_wait(
@@ -37,15 +37,17 @@ pub(super) fn layer_graph_wait(
         return GraphNeed::Unread(format!("could not read the repository of {}", folder.display()));
     };
     let read_through = Path::new(&repository);
-    let Some(steps) = steps
-        .into_iter()
-        .map(|step| {
-            let scope = commit_scope_digest(vcs, read_through, &step.commit);
-            Some((step.branch?, step.commit.0, scope))
-        })
-        .collect::<Option<Vec<_>>>()
-    else {
-        return GraphNeed::Unread(format!("a step of the chain of {} names no branch", folder.display()));
-    };
-    layer_graph_need(&state, &repository, &repository, &outside_inputs_digest(vcs, read_through), &steps)
+    let mut scoped = Vec::with_capacity(steps.len());
+    for step in steps {
+        let Some(branch) = step.branch else {
+            return GraphNeed::Unread(format!("a step of the chain of {} names no branch", folder.display()));
+        };
+        match try_commit_scope_digest(vcs, read_through, &step.commit) {
+            Ok(scope) => scoped.push((branch, step.commit.0, scope)),
+            Err(error) => {
+                return GraphNeed::Unread(format!("could not read the scope of {branch} at {}: {error}", step.commit.0));
+            }
+        }
+    }
+    layer_graph_need(&state, &repository, &repository, &outside_inputs_digest(vcs, read_through), &scoped)
 }

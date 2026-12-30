@@ -1,8 +1,8 @@
 // codechi:test rit
 use std::path::Path;
 
-use super::scope_digest::scope_digest;
-use crate::git::fake_vcs::FakeVcs;
+use super::{scope_digest, try_scope_digest};
+use crate::commit::RevisionVcs;
 use crate::git::temp_dir;
 
 const CONFIG: &str = ::source_files::PROJECT_CONFIG_FILENAME;
@@ -21,9 +21,28 @@ fn lay(root: &Path, files: &[(&str, &[u8])]) {
 mod integration {
     use super::*;
 
+    fn vcs_without_rules() -> RevisionVcs {
+        RevisionVcs {
+            ignore_rule_files: Box::new(|_| Ok(Vec::new())),
+            ..RevisionVcs::default()
+        }
+    }
+
+    #[test]
+    fn try_scope_digest_distinguishes_missing_files_from_disk_errors() {
+        let vcs = vcs_without_rules();
+        for name in [CONFIG, IGNORE] {
+            let dir = temp_dir(&format!("scope-digest-unread-{name}"));
+            assert!(!try_scope_digest(&vcs, &dir).unwrap().is_empty(), "{name}");
+            std::fs::create_dir(dir.join(name)).unwrap();
+            assert!(try_scope_digest(&vcs, &dir).is_err(), "{name}");
+            assert_eq!(scope_digest(&vcs, &dir), "", "{name}");
+        }
+    }
+
     #[test]
     fn scope_digest_changes_exactly_when_a_scope_file_content_changes() {
-        let vcs = FakeVcs::default();
+        let vcs = vcs_without_rules();
         let base: &[(&str, &[u8])] = &[(CONFIG, b"{}"), (IGNORE, b"gen.rs\n")];
         #[rustfmt::skip]
         let rows: [(&str, &[(&str, &[u8])], &[(&str, &[u8])], bool, bool); 7] = [
