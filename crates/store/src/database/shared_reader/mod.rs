@@ -16,6 +16,7 @@ mod shared_reader_index_layer;
 mod shared_reader_latest_indexed_outside;
 mod shared_reader_layer_branches;
 mod shared_reader_layer_depth;
+mod shared_reader_layer_identities;
 mod shared_reader_layer_pending_references;
 mod shared_reader_layer_stamps;
 mod shared_reader_layered_row_ids;

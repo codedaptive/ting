@@ -15,6 +15,14 @@ mod layered_content_chain_tests;
 mod store_content_chain;
 #[cfg(test)]
 mod store_content_chain_tests;
+pub(in crate::database) mod layer_identities;
+mod layered_layer_identities;
+mod layered_store_layer_identities;
+#[cfg(test)]
+mod layered_store_layer_identities_tests;
+mod store_layer_identities;
+#[cfg(test)]
+mod store_layer_identities_tests;
 mod copy_base_key_groups;
 mod copy_base_references;
 mod copy_base_rows;

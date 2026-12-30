@@ -6,6 +6,7 @@ use super::failed_references_base::FailedReferencesBase;
 use super::latest_indexed_outside::LatestIndexedOutside;
 use super::layer_branches::LayerBranches;
 use super::layer_depth::LayerDepth;
+use super::layer_identities::LayerIdentities;
 use super::layer_pending_references::LayerPendingReferences;
 use super::layer_stamps::LayerStamps;
 use super::layered_row_ids::LayeredRowIds;
@@ -27,6 +28,7 @@ pub trait OverlayBase:
     + LayeredRowIds
     + LayerPendingReferences
     + ContentChain
+    + LayerIdentities
     + LayerStamps
     + LayerBranches
     + TopLevelSignatureNodes
