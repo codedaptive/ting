@@ -58,15 +58,15 @@ impl Vcs for RevisionVcs {
         Err(VcsError::Unavailable)
     }
 
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
 
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
 
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
 

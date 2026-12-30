@@ -6,16 +6,14 @@
 //! a nested repository whatever its tag. Each fixture starts from `init_repo` (README.md and src/deep/sub/leaf.ts
 //! committed); expected lists are written out by hand.
 
+use std::path::PathBuf;
+
 use shared::test_repo::{git, init_repo, TempDir};
 use vcs::{GitVcs, Vcs};
 
-use crate::git_fixture::{commit_all, git_out};
+use crate::git_fixture::{bytes, commit_all, git_out, os, strings};
 
-fn strings(items: &[&str]) -> Vec<String> {
-    items.iter().map(|s| s.to_string()).collect()
-}
-
-fn tracked(dir: &std::path::Path) -> Vec<String> {
+fn tracked(dir: &std::path::Path) -> Vec<PathBuf> {
     GitVcs::default().files(dir).expect("files").tracked
 }
 
@@ -25,7 +23,7 @@ fn a_skip_worktree_file_still_on_disk_is_tracked() {
     let repo = init_repo(&tmp.join("repo"));
     git(&repo, &["update-index", "--skip-worktree", "README.md"]);
     assert!(git_out(&repo, &["ls-files", "-t", "README.md"]).starts_with("S "), "git tags it skip-worktree");
-    assert_eq!(tracked(&repo), strings(&["README.md", "src/deep/sub/leaf.ts"]));
+    assert_eq!(bytes(tracked(&repo)), os(&["README.md", "src/deep/sub/leaf.ts"]));
 }
 
 #[test]
@@ -35,7 +33,7 @@ fn a_skip_worktree_file_missing_from_disk_is_left_out() {
     git(&repo, &["update-index", "--skip-worktree", "README.md"]);
     std::fs::remove_file(repo.join("README.md")).unwrap();
     assert_eq!(git_out(&repo, &["ls-files", "README.md"]), "README.md", "git still lists it");
-    assert_eq!(tracked(&repo), strings(&["src/deep/sub/leaf.ts"]));
+    assert_eq!(bytes(tracked(&repo)), os(&["src/deep/sub/leaf.ts"]));
 }
 
 #[test]
@@ -49,8 +47,7 @@ fn a_sparse_checkout_leaves_out_the_files_outside_its_cone() {
     commit_all(&repo, "two folders");
     git(&repo, &["sparse-checkout", "set", "sub"]);
     assert!(!repo.join("other/b.txt").exists() && !repo.join("src").exists(), "the cone left them off disk");
-    // Cone mode keeps the files at the top level.
-    assert_eq!(tracked(&repo), strings(&["README.md", "sub/a.txt"]));
+    assert_eq!(bytes(tracked(&repo)), os(&["README.md", "sub/a.txt"]));
 }
 
 #[test]
@@ -61,10 +58,8 @@ fn asked_from_a_subfolder_the_on_disk_check_is_relative_to_that_folder() {
     commit_all(&repo, "kept");
     git(&repo, &["update-index", "--skip-worktree", "src/kept.ts", "src/deep/sub/leaf.ts"]);
     std::fs::remove_file(repo.join("src/deep/sub/leaf.ts")).unwrap();
-    // `kept.ts` is listed relative to src/; it exists at src/kept.ts and not at the top, so a check against the
-    // working-copy root would drop it.
     assert!(!repo.join("kept.ts").exists());
-    assert_eq!(tracked(&repo.join("src")), strings(&["kept.ts"]));
+    assert_eq!(bytes(tracked(&repo.join("src"))), os(&["kept.ts"]));
 }
 
 #[test]
@@ -77,9 +72,9 @@ fn a_skip_worktree_gitlink_with_no_checkout_is_still_nested() {
     assert!(!repo.join("vendor/lib").exists());
     assert!(git_out(&repo, &["ls-files", "-s", "-t", "vendor/lib"]).starts_with("S 160000 "));
     let files = GitVcs::default().files(&repo).expect("files");
-    assert_eq!(files.nested, strings(&["vendor/lib"]));
-    assert_eq!(files.tracked, strings(&["README.md", "src/deep/sub/leaf.ts"]));
-    assert_eq!(GitVcs::default().nested_repositories(&repo), Ok(strings(&["vendor/lib"])));
+    assert_eq!(bytes(files.nested), os(&["vendor/lib"]));
+    assert_eq!(bytes(files.tracked), os(&["README.md", "src/deep/sub/leaf.ts"]));
+    assert_eq!(GitVcs::default().nested_repositories(&repo).map(bytes), Ok(os(&["vendor/lib"])));
 }
 
 #[test]

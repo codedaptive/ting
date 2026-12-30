@@ -222,7 +222,7 @@ impl Vcs for RecordingVcs {
         self.record(dir, format!("is_ignored({path:?})"), |vcs| vcs.is_ignored(dir, path))
     }
 
-    fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+    fn ignored_folders(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         self.record(dir, "ignored_folders".into(), |vcs| vcs.ignored_folders(dir))
     }
 
@@ -234,11 +234,11 @@ impl Vcs for RecordingVcs {
         self.record(dir, "ignore_rule_files_by_role".into(), |vcs| vcs.ignore_rule_files_by_role(dir))
     }
 
-    fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+    fn nested_repositories(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         self.record(dir, "nested_repositories".into(), |vcs| vcs.nested_repositories(dir))
     }
 
-    fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+    fn untracked_folders(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         self.record(dir, "untracked_folders".into(), |vcs| vcs.untracked_folders(dir))
     }
 

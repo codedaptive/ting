@@ -63,7 +63,7 @@ impl Vcs for FakeVcs {
         Err(VcsError::Unavailable)
     }
 
-    fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+    fn ignored_folders(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         record(self, "ignored_folders", dir);
         Err(VcsError::Unavailable)
     }
@@ -78,12 +78,12 @@ impl Vcs for FakeVcs {
         (self.ignore_rule_files_by_role)(dir)
     }
 
-    fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+    fn nested_repositories(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         record(self, "nested_repositories", dir);
         Err(VcsError::Unavailable)
     }
 
-    fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+    fn untracked_folders(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         record(self, "untracked_folders", dir);
         Err(VcsError::Unavailable)
     }

@@ -97,16 +97,16 @@ impl Vcs for FinishObserver {
     fn is_ignored(&self, dir: &Path, path: &Path) -> Result<bool, VcsError> {
         GitVcs::default().is_ignored(dir, path)
     }
-    fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+    fn ignored_folders(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         GitVcs::default().ignored_folders(dir)
     }
     fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         GitVcs::default().ignore_rule_files(dir)
     }
-    fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+    fn nested_repositories(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         GitVcs::default().nested_repositories(dir)
     }
-    fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+    fn untracked_folders(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         GitVcs::default().untracked_folders(dir)
     }
     fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> {

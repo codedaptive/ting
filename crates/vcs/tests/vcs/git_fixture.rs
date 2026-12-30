@@ -1,7 +1,8 @@
 //! Helpers for the `GitVcs` integration tests: what plain git prints, the oracle the answers are checked against,
 //! and a commit of everything.
 
-use std::path::Path;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use shared::test_repo::git;
@@ -18,4 +19,16 @@ pub fn commit_all(repo: &Path, message: &str) -> String {
     git(repo, &["add", "-A"]);
     git(repo, &["commit", "-q", "-m", message]);
     git_out(repo, &["rev-parse", "HEAD"])
+}
+
+pub fn os(items: &[&str]) -> Vec<OsString> {
+    items.iter().copied().map(OsString::from).collect()
+}
+
+pub fn bytes(paths: Vec<PathBuf>) -> Vec<OsString> {
+    paths.into_iter().map(PathBuf::into_os_string).collect()
+}
+
+pub fn strings(items: &[&str]) -> Vec<String> {
+    items.iter().map(|s| s.to_string()).collect()
 }
