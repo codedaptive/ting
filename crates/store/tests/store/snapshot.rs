@@ -1,5 +1,6 @@
 // codechi:test zit
 use store::identity::{GraphIdentityFields, IdentityRecord, OwnGeneration, OwnGenerationInputs, RecordedIdentity};
+use store::registry::Registry;
 use store::{LayerOrigin, LayeredStore, StateRead, Store, StoreBatch};
 use crate::{rows::node, seal::{read_fixture, write_fixture}, temp_dir::TempDir};
 
@@ -27,7 +28,8 @@ fn snapshot_graph() {
         rusqlite::Connection::open(dir.join("preparing.search.db")).unwrap().execute("CREATE TABLE fixture (value INTEGER)", []).unwrap();
         if case == "sealed reader" {
             store.seal_graph_file(&source).unwrap();
-            let reader = Store::open_graph_reader(&dir.join("state"), "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65", "main").unwrap();
+            let registry = Registry::open_rebuilding(&dir.join("state"), 100).unwrap();
+            let reader = Store::open_registered_graph_reader(&registry, "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65").unwrap();
             reader.snapshot_graph(&copy).unwrap();
             assert!(reader.recorded_identity().unwrap().is_some(), "{case}");
             assert!(source_search.is_file(), "{case}");

@@ -18,3 +18,17 @@ impl LayeredStore {
         })
     }
 }
+
+use crate::database::stack::{open_graph_layer, StackOpen};
+use crate::registry::Registry;
+
+impl LayeredStore {
+    pub fn open_registered_graph_reader(
+        registry: &Registry,
+        identity: &str,
+        base: impl Into<Arc<dyn OverlayBase>>,
+    ) -> Result<LayeredStore, StoreError> {
+        let overlay = open_graph_layer(registry, identity, StackOpen::Reader, true)?;
+        Ok(LayeredStore::new(overlay, base.into()))
+    }
+}

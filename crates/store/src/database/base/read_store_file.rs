@@ -1,15 +1,17 @@
 use std::path::Path;
 
 use super::store_file_record::StoreFileRecord;
-use super::{Store, StoreError};
+use super::StoreError;
 use crate::database::query::ascending::ascending;
 use crate::database::query::query_mapped::query_mapped;
+use crate::database::stack::{open_stack_layer, StackLayer, StackOpen};
 use crate::layer_file::LayerBelow;
 use crate::row::read::{integer, text};
 
 pub(in crate::database) fn read_store_file(path: &Path) -> Result<StoreFileRecord, StoreError> {
-    let store = match Store::open_layer_reader(path, false) {
-        Err(StoreError::OverlayNeedsBase { .. }) => Store::open_layer_reader(path, true)?,
+    let layer = StackLayer::Plain(path.to_path_buf());
+    let store = match open_stack_layer(None, &layer, StackOpen::Reader, false) {
+        Err(StoreError::OverlayNeedsBase { .. }) => open_stack_layer(None, &layer, StackOpen::Reader, true)?,
         result => result?,
     };
     let order = ascending("layers_below", &["depth"]);

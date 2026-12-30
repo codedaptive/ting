@@ -51,6 +51,7 @@ mod set_generation_state;
 mod set_graph_state;
 mod status_state;
 mod status_storage;
+mod state_dir;
 mod store_ref;
 mod store_state;
 mod transaction;

@@ -3,6 +3,7 @@ use std::path::Path;
 use std::sync::Arc;
 use store::identity::{graph_identity, GraphIdentityFields, IdentityRecord};
 use store::location::{graph_file_path, preparing_graph_file_path};
+use store::registry::Registry;
 use store::{LayeredStore, Store, StoreBatch, StoreError};
 use crate::temp_dir::TempDir;
 
@@ -24,6 +25,7 @@ fn seal_graph_file() {
         let state = dir.join("state");
         let prepared = state.join("graphs/preparing/1.db");
         let prepared_search = state.join("graphs/preparing/1.search.db");
+        let registry = Registry::open_rebuilding(&state, 100).unwrap();
         let named = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.db");
         let named_search = state.join("graphs/6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65.search.db");
         std::fs::create_dir_all(prepared.parent().unwrap()).unwrap();
@@ -35,13 +37,13 @@ fn seal_graph_file() {
             layer.finish_index_job_recording(&StoreBatch::default(), &[], &[], &record, 1).unwrap();
             layer.seal_graph_file(&named).unwrap();
             let base: Arc<dyn store::OverlayBase> = Arc::new(Store::open_reader(&dir.index()).unwrap());
-            let reader = LayeredStore::open_graph_reader(&state, "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65", "main", base).unwrap();
+            let reader = LayeredStore::open_registered_graph_reader(&registry, "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65", base).unwrap();
             assert!(reader.into_store().recorded_identity().unwrap().is_some(), "overlay {overlay} search {search}");
         } else {
             let store = Store::open_writer(&prepared).unwrap();
             store.finish_index_job_recording(&StoreBatch::default(), &[], &[], &record, 1).unwrap();
             store.seal_graph_file(&named).unwrap();
-            let reader = Store::open_graph_reader(&state, "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65", "main").unwrap();
+            let reader = Store::open_registered_graph_reader(&registry, "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65").unwrap();
             assert!(reader.recorded_identity().unwrap().is_some(), "overlay {overlay} search {search}");
             assert!(matches!(reader.seal_graph_file(&state.join("other.db")), Err(StoreError::ReadOnly)), "reader");
         }

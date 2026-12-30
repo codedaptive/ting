@@ -6,7 +6,8 @@ use super::shared_key::{shared_key, SharedKey};
 use super::shared_or_open::shared_or_open;
 use super::shared_reader::SharedReader;
 use crate::database::overlay::shadow_cache::ShadowCache;
-use crate::{LayeredStore, OverlayBase, Store, StoreError};
+use crate::database::stack::{open_stack_layer, StackLayer, StackOpen};
+use crate::{LayeredStore, OverlayBase, StoreError};
 
 pub fn open_shared_layer_reader(
     path: &Path,
@@ -18,7 +19,7 @@ pub fn open_shared_layer_reader(
         let cache = Arc::new(ShadowCache::new());
         SharedReader::open(|| {
             Ok(LayeredStore::new_sharing(
-                Store::open_layer_reader(path, true)?,
+                open_stack_layer(None, &StackLayer::Plain(path.to_path_buf()), StackOpen::Reader, true)?,
                 Arc::clone(&below),
                 Arc::clone(&cache),
             ))

@@ -20,6 +20,7 @@ pub(in crate::database) fn reader_store(
     path: &Path,
     overlay: bool,
     busy_timeout_secs: f64,
+    name: Option<&IdentityName>,
 ) -> Result<Store, StoreError> {
     let found = storage
         .current_schema_version_for(STORE_KIT_ID)
@@ -33,11 +34,7 @@ pub(in crate::database) fn reader_store(
             expected: STORE_SCHEMA_VERSION,
         });
     }
-    let record = check_layer_name(
-        storage.row_store().as_ref(),
-        path,
-        IdentityName::of(path).as_ref(),
-    )?;
+    let record = check_layer_name(storage.row_store().as_ref(), path, name)?;
     Ok(Store {
         connection: Mutex::new(Connection::open(storage, path)),
         path: path.to_path_buf(),

@@ -3,16 +3,16 @@ use std::sync::Arc;
 
 use super::layered_store::LayeredStore;
 use super::overlay_base::OverlayBase;
-use crate::database::base::store::Store;
-use crate::database::base::store_error::StoreError;
+use crate::database::stack::{open_stack_layer, StackLayer, StackOpen};
+use crate::database::StoreError;
 
 impl LayeredStore {
     pub fn open_reader(
         overlay_path: &Path,
         base: impl Into<Arc<dyn OverlayBase>>,
     ) -> Result<LayeredStore, StoreError> {
-        let base = base.into();
-        let overlay = Store::open_layer_reader(overlay_path, true)?;
-        Ok(LayeredStore::new(overlay, base))
+        let layer = StackLayer::Plain(overlay_path.to_path_buf());
+        let overlay = open_stack_layer(None, &layer, StackOpen::Reader, true)?;
+        Ok(LayeredStore::new(overlay, base.into()))
     }
 }
