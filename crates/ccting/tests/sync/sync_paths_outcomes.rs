@@ -8,7 +8,7 @@ use std::sync::atomic::AtomicBool;
 
 use ::index::engine::engine_test_support::{built, put, snapshot};
 use ::index::{sync_paths, IndexOptions, RecordingSearchSink, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
-use ::repo_state::git::fake_vcs::FakeVcs;
+use ::repo_state::GitVcs;
 use ::watcher::ChangeSet;
 
 const A: &str = "pub fn a() {}\n";
@@ -54,11 +54,8 @@ fn rit_with_git_a_partial_sync_keeps_the_stamp_and_records_its_paths_and_failure
     store.set_metadata(INDEXED_AT_COMMIT_KEY, "c1", 1).unwrap();
     store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"c1","paths":[]}"#, 1).unwrap();
     std::fs::create_dir_all(root.join("dir.rs")).unwrap();
-    let git = FakeVcs {
-        dirty_paths: Box::new(|_| Ok(vec!["new.rs".into()])),
-        working_copy_root: Box::new(|dir| Ok(dir.to_path_buf())),
-        ..FakeVcs::default()
-    };
+    crate::support::git(&root, &["init", "-q"]);
+    let git = GitVcs::default();
     let options = IndexOptions { git: Some(&git), indexed_at: Some(2), ..IndexOptions::default() };
     let mut changes = changes(&root);
     changes.added.push("dir.rs".into());
