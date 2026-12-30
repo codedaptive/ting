@@ -8,6 +8,8 @@ use ::store::registry::{GraphRecord, StoreState};
 fn a_records_key_is_its_repository_commit_parent_and_scope() {
     for parent in [None, Some("parent-identity")] {
         let record = GraphRecord {
+            search_generation: 0,
+            superseded_search_index_files: Vec::new(),
             graph_id: 7,
             identity: Some("identity".into()),
             repository: "/repo/.git".into(),

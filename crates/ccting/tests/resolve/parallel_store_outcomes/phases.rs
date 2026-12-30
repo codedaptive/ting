@@ -56,7 +56,7 @@ fn rit_run_phase_walks_gapped_keyset_and_an_empty_rerun_writes_nothing() {
     let t = mixed("phase-keyset");
     let original = t.store.pending_references_after(0, 100, None).unwrap();
     t.store
-        .delete_references_by_row_id(&[original[1].row_id.unwrap()])
+        .delete_references_by_row_id(&[original[1].row_id.unwrap()], &::store::HideCauses::new())
         .unwrap();
     let left = t.store.pending_references_after(0, 100, None).unwrap();
     assert_eq!(left.len(), 3);

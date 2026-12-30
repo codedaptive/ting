@@ -7,6 +7,8 @@ pub(super) fn state() -> RegistryState {
         generation, state, pins, file: PathBuf::new(), search_index_file: PathBuf::new(),
     };
     let graph = |graph_id, identity: &str, branch: &str, parent: Option<&str>, digest: &str| GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id, identity: Some(identity.into()), repository: "common".into(), commit: "commit".into(),
         branches: vec![branch.into()], parent: parent.map(String::from), scope_digest: digest.into(),
         file: Default::default(), search_index_file: Default::default(), state: StoreState::Published,

@@ -47,8 +47,8 @@ fn rit_resolve_batch_matches_legacy_three_write_rows_and_counts() {
         refs[1].row_id.unwrap(),
         refs[3].row_id.unwrap(),
     ];
-    let deleted = old.store.delete_references_by_row_id(&ids).unwrap();
-    let parked = old.store.park_references(&refs[2..3]).unwrap();
+    let deleted = old.store.delete_references_by_row_id(&ids, &::store::HideCauses::new()).unwrap();
+    let parked = old.store.park_references(&refs[2..3], &::store::HideCauses::new()).unwrap();
     assert_eq!(
         (written.edges, written.duplicate_edges, deleted, parked),
         (1, 1, 3, 1)

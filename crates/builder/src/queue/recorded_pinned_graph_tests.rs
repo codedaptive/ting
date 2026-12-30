@@ -5,6 +5,8 @@ use ::store::registry::{GraphRecord, RegistryState, StoreState};
 #[test]
 fn newest_pinned_graph_matches_recorded_branch_and_parent() {
     let graph = |graph_id, identity: &str, parent: Option<&str>, scope: &str, state| GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id,
         identity: Some(identity.into()),
         repository: "/repo/.git".into(),

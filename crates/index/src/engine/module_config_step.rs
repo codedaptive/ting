@@ -1,4 +1,5 @@
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
+use ::store::layer_file::OverrideCause;
 
 use super::config_before_context::ConfigBeforeContext;
 use super::open_synthesis::open_synthesis;
@@ -50,7 +51,12 @@ pub(super) fn module_config_step(
             } else {
                 None
             };
-            if requeue(run, language, files.as_deref())? {
+            let reach = changed.iter()
+                .filter(|path| module_config_languages(std::slice::from_ref(*path)).contains(&language))
+                .cloned()
+                .map(OverrideCause::ModuleConfigurationFile)
+                .collect();
+            if requeue(run, language, files.as_deref(), &reach)? {
                 return Ok((true, None));
             }
         }
@@ -86,6 +92,7 @@ fn requeue(
     run: &SyncRun,
     language: Language,
     files: Option<&[String]>,
+    reach: &BTreeSet<OverrideCause>,
 ) -> Result<bool, StoreError> {
     let edges = match files {
         Some([]) => return Ok(run.cancelled()),
@@ -93,10 +100,15 @@ fn requeue(
         None => run.store.resolution_edges_by_source_language(language)?,
     };
     let (ids, references) = plan_rebind(edges, &HashSet::new());
+    let causes = if run.store.is_layered() {
+        ids.iter().map(|&id| (id, reach.clone())).collect()
+    } else {
+        ::store::HideCauses::new()
+    };
     if !references.is_empty()
         && run
             .store
-            .replace_edges_with_references_with_stop(&ids, &references, run.cancel)?
+            .replace_edges_with_references_with_stop(&ids, &references, &causes, run.cancel)?
             .stopped
     {
         return Ok(true);
@@ -107,10 +119,10 @@ fn requeue(
     let requeued = match files {
         Some(files) => run
             .store
-            .requeue_parked_references_in_files(files, run.cancel)?,
+            .requeue_parked_references_in_files(files, reach, run.cancel)?,
         None => run
             .store
-            .requeue_parked_references_by_language_with_stop(language, None, run.cancel)?,
+            .requeue_parked_references_by_language_with_stop(language, None, reach, run.cancel)?,
     };
     Ok(requeued.stopped)
 }

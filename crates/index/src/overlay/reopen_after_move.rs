@@ -22,7 +22,13 @@ pub(super) fn reopen_after_move(
         &mut |path| handle.nodes_by_file(path),
         &mut |ids| handle.edges_out_of(ids, &[]),
         &mut |ids| handle.nodes_by_ids(ids),
-        &mut |keys, references| handle.replace_edges_by_key_with_references(keys, references),
+        &mut |keys, references| {
+            let causes = keys.iter().map(|key| {
+                let cause = ::store::layer_file::OverrideCause::UnpairedNode(key.target.clone());
+                (key.clone(), [cause].into())
+            }).collect();
+            handle.replace_edges_by_key_with_references(keys, references, &causes)
+        },
     )
     .map_err(OverlayError::Store)?;
     Ok(())

@@ -56,7 +56,7 @@ fn drop_conformance(p: &SynthIndex) {
         .map(|r| r.edge_id)
         .collect();
     assert_eq!(ids.len(), 1, "Circle's one conformance edge");
-    assert_eq!(p.store().delete_edges_by_id(&ids).expect("delete"), 1);
+    assert_eq!(p.store().delete_edges_by_id(&ids, &::store::HideCauses::new()).expect("delete"), 1);
 }
 
 #[test]

@@ -9,6 +9,8 @@ const REPO: &str = "/repo/.git";
 
 fn graph(graph_id: i64, parent: &str, state: StoreState) -> GraphRecord {
     GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id,
         identity: Some(format!("identity-{graph_id}")),
         repository: REPO.into(),

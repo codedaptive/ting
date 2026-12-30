@@ -53,7 +53,8 @@ pub(super) fn persist_resolved(
         .filter(|r| r.row_id.is_some_and(|id| failed_ids.contains(&id)))
         .cloned()
         .collect();
-    let report = store.persist_resolve_batch(&edges, &resolved_ids, &failed)?;
+    // Resolve drains only this layer's queue. Requeued copies already carry their hide causes.
+    let report = store.persist_resolve_batch(&edges, &resolved_ids, &failed, &::store::HideCauses::new())?;
     out.edges += report.written.edges;
     out.duplicate_edges += report.written.duplicate_edges;
     out.deleted += report.deleted;

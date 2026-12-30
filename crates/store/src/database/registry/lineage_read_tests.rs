@@ -5,6 +5,8 @@ use super::{
 
 fn graph(id: i64, identity: Option<&str>, branch: &str, state: StoreState) -> GraphRecord {
     GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id: id, identity: identity.map(str::to_owned), repository: "repo".into(),
         commit: format!("commit-{id}"), parent: None, scope_digest: "scope".into(),
         file: "graph.db".into(), search_index_file: "search.db".into(), state,

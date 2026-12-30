@@ -8,6 +8,8 @@ use ::store::registry::{GraphRecord, OwnLayerKey, StoreState};
 
 fn graph(graph_id: i64, identity: &str, commit: &str, scope_digest: &str) -> GraphRecord {
     GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id,
         identity: Some(identity.into()),
         repository: "/repo/.git".into(),

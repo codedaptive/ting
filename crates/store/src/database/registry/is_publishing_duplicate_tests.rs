@@ -3,6 +3,8 @@ use super::{GraphRecord, RegistryState, StoreState};
 
 fn graph(id: i64, identity: Option<&str>, state: StoreState) -> GraphRecord {
     GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id: id,
         identity: identity.map(str::to_owned),
         repository: "repo".into(),

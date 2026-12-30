@@ -46,7 +46,7 @@ mod integration {
             .write_batch(&StoreBatch { references: &references, ..StoreBatch::default() })
             .unwrap();
         let pending = temp.store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(temp.store.park_references(&pending[..5]).unwrap(), 5);
+        assert_eq!(temp.store.park_references(&pending[..5], &::store::HideCauses::new()).unwrap(), 5);
         let graph = StoreSynthesisGraph::new(&temp.store);
 
         let kinds = [ReferenceKind::Edge(EdgeKind::Implements), ReferenceKind::Edge(EdgeKind::Extends)];

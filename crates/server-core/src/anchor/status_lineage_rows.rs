@@ -62,7 +62,7 @@ pub fn status_lineage_rows(
 
 fn required_steps(vcs: &dyn Vcs, root: &Path) -> Option<(PathBuf, String, String, Vec<RequiredStep>)> {
     let common = git_common_dir(vcs, root)?;
-    let rules = commit_scope_rules(vcs, &common);
+    let rules = commit_scope_rules(vcs, &common).ok()?;
     let outside = ::repo_state::outside_inputs_digest(vcs, &common);
     let steps = match choose_required_chain(vcs, root, None) {
         Ok(RequiredChain::Layers { steps, .. }) => steps,

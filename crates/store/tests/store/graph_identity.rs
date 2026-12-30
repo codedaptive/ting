@@ -3,7 +3,7 @@ use store::identity::{graph_identity, GraphIdentityFields, IdentityRecord, OwnGe
 use store::layer_file::{LayerBelow, LayerFileReads};
 use store::location::{graph_file_path, own_generation_file_path, preparing_graph_file_path};
 use store::registry::Registry;
-use store::{LayeredStore, StateRead, Store, StoreBatch, StoreError};
+use store::{LayerOrigin, LayeredStore, StateRead, Store, StoreBatch, StoreError};
 
 use crate::temp_dir::TempDir;
 

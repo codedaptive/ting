@@ -16,6 +16,8 @@ fn own_layer(folder: &str, index_folder: &str) -> OwnLayerRecord {
 
 fn graph() -> GraphRecord {
     GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id: 1,
         identity: Some("id-main".into()),
         repository: "/work/graphed/.git".into(),

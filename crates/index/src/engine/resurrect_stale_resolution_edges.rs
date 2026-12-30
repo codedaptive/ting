@@ -21,10 +21,21 @@ pub(crate) fn resurrect_stale_resolution_edges(
 ) -> Result<Vec<String>, StoreError> {
     let names: Vec<&str> = delta.iter().map(String::as_str).collect();
     let candidates = store.resolution_edges_by_target_name(&names, PER_NAME_CEILING, counted_up_to)?;
+    let mut causes = ::store::HideCauses::new();
+    if store.is_layered() && !candidates.is_empty() {
+        let targets: HashSet<_> = candidates.iter().map(|row| row.edge.target.as_str()).collect();
+        let by_id: std::collections::HashMap<_, _> = store.nodes_by_ids(&targets.into_iter().collect::<Vec<_>>())?
+            .into_iter().map(|node| (node.id, node.name)).collect();
+        for row in &candidates {
+            if let Some(name) = by_id.get(&row.edge.target) {
+                causes.entry(row.edge_id).or_default().insert(::store::layer_file::OverrideCause::Name(name.clone()));
+            }
+        }
+    }
     let (ids, references) = plan_rebind(candidates, changed);
     if references.is_empty() {
         return Ok(Vec::new());
     }
-    store.replace_edges_with_references(&ids, &references)?;
+    store.replace_edges_with_references(&ids, &references, &causes)?;
     Ok(distinct_files(references.into_iter().map(|reference| reference.file_path)))
 }

@@ -77,7 +77,7 @@ impl Go {
         let batch = StoreBatch { nodes: &self.nodes, edges: &self.edges, references: &self.references, ..StoreBatch::default() };
         temp.store.write_batch(&batch).unwrap();
         let pending = temp.store.pending_references_after(0, 100, None).unwrap();
-        temp.store.park_references(&pending).unwrap();
+        temp.store.park_references(&pending, &::store::HideCauses::new()).unwrap();
         f(&StoreSynthesisGraph::new(&temp.store), &self.ctx)
     }
 }

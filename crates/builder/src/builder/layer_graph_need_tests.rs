@@ -23,6 +23,8 @@ fn identity(commit: &str, parent: Option<&str>, scope: &str, outside: &str) -> S
 
 fn graph(id: i64, identity: Option<String>, commit: &str, parent: Option<&str>, scope: &str, state: StoreState) -> GraphRecord {
     GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id: id,
         identity,
         repository: REPO.into(),

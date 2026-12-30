@@ -8,6 +8,8 @@ const REPO: &str = "/work/root/.git";
 
 fn graph(id: i64, identity: &str, commit: &str) -> GraphRecord {
     GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id: id,
         identity: Some(identity.into()),
         repository: REPO.into(),

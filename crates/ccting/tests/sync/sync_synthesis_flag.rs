@@ -81,7 +81,7 @@ fn drop_conformance(store: &Store) {
         .map(|r| r.edge_id)
         .collect();
     assert_eq!(ids.len(), 1, "Circle's one conformance edge");
-    assert_eq!(store.delete_edges_by_id(&ids).unwrap(), 1);
+    assert_eq!(store.delete_edges_by_id(&ids, &::store::HideCauses::new()).unwrap(), 1);
 }
 
 /// (4) A cold build whose synthesis ran and wrote an edge leaves the key at "0" (`synthesis_step`'s settle).

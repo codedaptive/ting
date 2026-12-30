@@ -7,6 +7,8 @@ use ::store::StoreError;
 
 fn graph(graph_id: i64, identity: Option<&str>) -> GraphRecord {
     GraphRecord {
+        search_generation: 0,
+        superseded_search_index_files: Vec::new(),
         graph_id,
         identity: identity.map(Into::into),
         repository: "/repo/.git".into(),
