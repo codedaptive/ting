@@ -5,8 +5,8 @@ use super::checkpoint::checkpoint;
 use super::file_targets::file_targets;
 use super::require_available::require_available;
 use super::sync_files::sync_files;
-use super::sync_folder::sync_folder;
 use crate::database::base::file_error::file_error;
+use crate::database::base::sync_folder::sync_folder;
 use crate::location::remove_database_files;
 use crate::{Store, StoreError};
 

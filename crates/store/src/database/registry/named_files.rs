@@ -12,6 +12,7 @@ pub(super) fn named_files(dir: &Path, state: &RegistryState) -> HashSet<PathBuf>
         files.insert(preparing);
         files.insert(graph.file.clone());
         files.insert(graph.search_index_file.clone());
+        files.extend(graph.superseded_search_index_files.iter().cloned());
     }
     for layer in &state.own_layers {
         for generation in &layer.generations {

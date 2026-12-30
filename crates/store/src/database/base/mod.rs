@@ -12,6 +12,8 @@ mod own_text;
 mod recorded_text;
 pub(super) mod read_identity;
 pub(super) mod file_error;
+pub(super) mod sync_folder;
+pub(super) mod sync_file;
 pub(super) mod read_store_file;
 pub(super) mod store_file_record;
 mod name_graph_branch;

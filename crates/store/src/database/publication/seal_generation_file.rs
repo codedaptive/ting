@@ -1,6 +1,6 @@
 use super::checkpoint::checkpoint;
 use super::sync_files::sync_files;
-use super::sync_folder::sync_folder;
+use crate::database::base::sync_folder::sync_folder;
 use crate::{LayeredStore, StoreError};
 
 impl LayeredStore {

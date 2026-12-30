@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use super::named_files::named_files;
 use super::{RecoveryFinding, RegistryState};
 use crate::database::base::file_error::file_error;
-use crate::location::{search_index_file_path, search_tier_store_file, IdentityName};
+use crate::location::{search_file_owner, search_generation_path, IdentityName};
 use crate::StoreError;
 
 enum Folder {
@@ -54,12 +54,15 @@ fn classify(
     path: &Path, folder: &Folder, named: &HashSet<PathBuf>, rebuilt_at: Option<i64>,
 ) -> Option<RecoveryFinding> {
     path.file_name()?.to_str()?.strip_suffix(".db")?;
-    let store = search_tier_store_file(path);
-    if store.as_ref().is_some_and(|file| {
-        file.is_file() || named.contains(&search_index_file_path(file))
-    }) {
-        return None;
-    }
+    let store = match search_file_owner(path) {
+        Some((store, generation)) => {
+            if store.is_file() || named.contains(&search_generation_path(&store, generation)) {
+                return None;
+            }
+            Some(store)
+        }
+        None => None,
+    };
     let identity = match folder {
         Folder::Graphs => matches!(IdentityName::of(path), Some(IdentityName::Graph(_))),
         Folder::Preparing => false,

@@ -43,6 +43,7 @@ mod replaced_file_under_open_handle;
 mod restored_key_cleanup;
 mod seal;
 mod snapshot;
+mod search_index_switch;
 mod replace_edges_stop;
 mod requeue_by_language_stop;
 mod requeue_in_files;

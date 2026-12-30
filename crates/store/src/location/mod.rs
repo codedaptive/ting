@@ -142,6 +142,16 @@ mod own_generation_file_path;
 pub use graph_file_path::graph_file_path;
 pub(crate) use identity_name::IdentityName;
 pub use own_generation_file_path::own_generation_file_path;
+
+mod search_file_owner;
+#[cfg(test)]
+mod search_file_owner_tests;
+mod search_generation_path;
+#[cfg(test)]
+mod search_generation_path_tests;
+pub(crate) use search_file_owner::search_file_owner;
+pub use search_generation_path::search_generation_path;
+
 #[cfg(test)]
 mod identity_name_tests;
 

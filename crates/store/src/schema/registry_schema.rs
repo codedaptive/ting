@@ -2,6 +2,7 @@ use persistence_kit::SchemaDeclaration;
 
 use super::registry_graphs_table::registry_graphs_table;
 use super::registry_graph_branches_table::registry_graph_branches_table;
+use super::registry_graph_search_files_table::registry_graph_search_files_table;
 use super::registry_branch_newest_table::registry_branch_newest_table;
 use super::registry_own_layers_table::registry_own_layers_table;
 use super::registry_own_generations_table::registry_own_generations_table;
@@ -21,6 +22,7 @@ pub(crate) fn registry_schema() -> SchemaDeclaration {
         vec![
             registry_graphs_table(),
             registry_graph_branches_table(),
+            registry_graph_search_files_table(),
             registry_branch_newest_table(),
             registry_own_layers_table(),
             registry_own_generations_table(),

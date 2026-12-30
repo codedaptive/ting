@@ -1,6 +1,8 @@
 use persistence_kit::{RowStore, Storage};
 
 use super::counter_value::counter_value;
+
+use super::graph_search_files::graph_search_files;
 use super::grouped::grouped;
 use super::optional_number::optional_number;
 use super::ordered::ordered;
@@ -40,6 +42,7 @@ fn graphs(rows: &dyn RowStore) -> Result<Vec<GraphRecord>, StoreError> {
     let mut branches = grouped(ordered(rows, "registry_graph_branches", &["graph_id", "branch"], |row| {
         Ok((integer::<i64, _>(row, "graph_id")?, text(row, "branch")?))
     })?);
+    let mut search_files = graph_search_files(rows)?;
     let mut graphs = ordered(rows, "registry_graphs", &["graph_id"], |row| {
         Ok(GraphRecord {
             graph_id: integer(row, "graph_id")?,
@@ -50,6 +53,8 @@ fn graphs(rows: &dyn RowStore) -> Result<Vec<GraphRecord>, StoreError> {
             scope_digest: text(row, "scope_digest")?,
             file: text(row, "file")?.into(),
             search_index_file: text(row, "search_index_file")?.into(),
+            search_generation: 0,
+            superseded_search_index_files: Vec::new(),
             state: StoreState::parse(&text(row, "state")?)?,
             branches: Vec::new(),
             last_used_at: optional_number(row, "last_used_at")?,
@@ -58,6 +63,14 @@ fn graphs(rows: &dyn RowStore) -> Result<Vec<GraphRecord>, StoreError> {
     })?;
     for graph in &mut graphs {
         graph.branches = branches.remove(&graph.graph_id).unwrap_or_default();
+        for (generation, file, current) in search_files.remove(&graph.graph_id).unwrap_or_default() {
+            if current {
+                graph.search_index_file = file;
+                graph.search_generation = generation;
+            } else {
+                graph.superseded_search_index_files.push(file);
+            }
+        }
     }
     Ok(graphs)
 }

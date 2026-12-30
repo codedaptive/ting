@@ -12,4 +12,3 @@ mod seal_generation_file;
 mod seal_graph_file;
 mod snapshot_graph;
 mod sync_files;
-mod sync_folder;

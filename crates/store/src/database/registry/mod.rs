@@ -164,3 +164,8 @@ mod current_generation_match;
 mod leased_store_of;
 mod holder_matches;
 mod read_holder;
+mod adopt_search_files;
+mod graph_search_files;
+mod put_search_file;
+mod switch_search_index;
+mod switch_search_rows;

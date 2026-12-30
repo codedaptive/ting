@@ -26,11 +26,14 @@ impl Registry {
         store: &RegistryStore,
         check: impl FnOnce(&dyn RowStore) -> Result<Option<RetireOutcome>, StoreError>,
     ) -> Result<RetireOutcome, StoreError> {
-        let (file, search) = match self.transaction(|rows| retire(rows, store, check))? {
+        let (file, search, search_files) = match self.transaction(|rows| retire(rows, store, check))? {
             ControlFlow::Break(kept) => return Ok(kept),
             ControlFlow::Continue(files) => files,
         };
         remove_store_files(&file, &search)?;
+        for path in search_files {
+            remove_store_files(&path, &path)?;
+        }
         if let RegistryStore::Graph(id) = store {
             remove_preparing_files(&self.state_dir, *id)?;
         }
@@ -43,7 +46,7 @@ fn retire(
     rows: &dyn RowStore,
     store: &RegistryStore,
     check: impl FnOnce(&dyn RowStore) -> Result<Option<RetireOutcome>, StoreError>,
-) -> Result<ControlFlow<RetireOutcome, (PathBuf, PathBuf)>, StoreError> {
+) -> Result<ControlFlow<RetireOutcome, (PathBuf, PathBuf, Vec<PathBuf>)>, StoreError> {
     let (table, predicate, current) = match store {
         RegistryStore::Graph(id) => ("registry_graphs", id_eq("registry_graphs", "graph_id", *id), None),
         RegistryStore::Generation { key, generation } => {
@@ -63,7 +66,15 @@ fn retire(
     }
     let values = BTreeMap::from([("state".into(), Text(StoreState::Retiring.as_str().into()))]);
     rows.update(table, values, &predicate).map_err(StoreError::Kit)?;
-    Ok(ControlFlow::Continue(files))
+    let paths = if let RegistryStore::Graph(id) = store {
+            let searches = "registry_graph_search_files";
+            let graph = id_eq(searches, "graph_id", *id);
+            let paths = query_mapped(rows, searches, Some(&graph), &[], None, |row| {
+                Ok(PathBuf::from(text(row, "file")?))
+            })?;
+            paths
+    } else { Vec::new() };
+    Ok(ControlFlow::Continue((files.0, files.1, paths)))
 }
 
 fn missing(store: &RegistryStore) -> StoreError {
@@ -92,7 +103,7 @@ fn forget_graph(rows: &dyn RowStore, id: i64) -> Result<(), StoreError> {
         let newest = "registry_branch_newest";
         rows.delete(newest, &text_eq(newest, "identity", &identity)).map_err(StoreError::Kit)?;
     }
-    for table in ["registry_graph_branches", "registry_graphs"] {
+    for table in ["registry_graph_branches", "registry_graph_search_files", "registry_graphs"] {
         rows.delete(table, &id_eq(table, "graph_id", id)).map_err(StoreError::Kit)?;
     }
     Ok(())

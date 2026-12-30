@@ -97,6 +97,7 @@ mod registry_branch_newest_table;
 mod registry_counters_table;
 mod registry_generation_pins_table;
 mod registry_graph_branches_table;
+mod registry_graph_search_files_table;
 mod registry_graphs_table;
 mod registry_job_needs_table;
 mod registry_job_graphs_table;

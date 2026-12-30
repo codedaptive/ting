@@ -3,6 +3,7 @@ use std::path::Path;
 
 use persistence_kit::TypedValue::{Int, Null, Text};
 
+use super::adopt_search_files::adopt_search_files;
 use super::next_id::next_id;
 use super::record_time::record_time;
 use super::{Registry, StoreRef, StoreState};
@@ -56,6 +57,7 @@ impl Registry {
                 ("last_used_at".into(), Int(now)),
             ]);
             rows.insert(table, values).map_err(StoreError::Kit)?;
+            adopt_search_files(rows, id, file)?;
             Ok(id)
         })
     }
