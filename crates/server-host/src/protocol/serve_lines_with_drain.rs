@@ -1,4 +1,6 @@
 use super::Session;
+use crate::daemon::TING;
+use ::server_core::protocol::{error_reply, ErrorCode};
 use serde_json::Value;
 use std::io::{self, BufRead, Write};
 use std::sync::{Mutex, OnceLock, PoisonError};
@@ -13,26 +15,28 @@ pub(crate) fn serve_lines_with_drain(
     let connection = drain.on_this_connection();
     let writer = Mutex::new(Some(&mut output));
     let error = OnceLock::new();
+    let send = |line: &str| {
+        let mut writer = writer.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(out) = writer.as_mut() else { return };
+        if let Err(failure) = write_line(out, line) {
+            let _ = error.set(failure);
+            *writer = None;
+        }
+    };
     let answer = |bytes: Vec<u8>| {
-        let mut send = |line: &str| {
-            let mut writer = writer.lock().unwrap_or_else(PoisonError::into_inner);
-            let Some(out) = writer.as_mut() else { return };
-            if let Err(failure) = write_line(out, line) {
-                let _ = error.set(failure);
-                *writer = None;
-            }
-        };
         let line = String::from_utf8_lossy(&bytes);
-        if let Some(reply) = session.handle_line_with_events(&line, &mut send) {
+        if let Some(reply) = session.handle_line_with_events(&line, &mut &send) {
             send(&reply);
         }
     };
     thread::scope(|scope| loop {
-        if connection.is_draining() || error.get().is_some() {
-            break;
-        }
         let Some(bytes) = read_line(&mut input, &error) else { break };
-        let Some(guard) = connection.enter() else { break };
+        let Some(guard) = connection.enter() else {
+            if let Some(reply) = draining_reply(&String::from_utf8_lossy(&bytes)) {
+                send(&reply);
+            }
+            break;
+        };
         let parallel = is_parallel_request(&String::from_utf8_lossy(&bytes));
         let respond = move || {
             answer(bytes);
@@ -43,8 +47,19 @@ pub(crate) fn serve_lines_with_drain(
         } else {
             respond();
         }
+        if connection.is_draining() || error.get().is_some() {
+            break;
+        }
     });
     error.into_inner().map_or(Ok(()), Err)
+}
+
+fn draining_reply(line: &str) -> Option<String> {
+    let message: Value = serde_json::from_str(line).unwrap_or_default();
+    let refusal = format!("{} server is draining; call again", TING.name);
+    message
+        .get("id")
+        .map(|id| error_reply(id.clone(), ErrorCode::ServerDraining, &refusal).to_string())
 }
 
 fn read_line(input: &mut impl BufRead, error: &OnceLock<io::Error>) -> Option<Vec<u8>> {
