@@ -29,11 +29,8 @@ fn zit_http_binds_the_recorded_port_loopback_only_and_stops_listening_on_stop() 
         .ok()
         .map(|addr| addr.ip())
         .filter(|ip| !ip.is_loopback() && !ip.is_unspecified());
-    if let Some(ip) = non_loopback {
-        assert!(TcpStream::connect((ip, port)).is_err(), "HTTP listener is reachable at {ip}");
-    } else {
-        eprintln!("No non-loopback address available; skipping non-loopback reachability check");
-    }
+    let ip = non_loopback.expect("no non-loopback address: the loopback-only check (server spec, HTTP binds 127.0.0.1 only) cannot run without a route to 192.0.2.1");
+    assert!(TcpStream::connect((ip, port)).is_err(), "HTTP listener is reachable at {ip}");
     assert_eq!(TcpListener::bind(("127.0.0.1", port)).unwrap_err().kind(), std::io::ErrorKind::AddrInUse);
     server.0.stop();
     let after_stop = TcpStream::connect(("127.0.0.1", port)).err().map(|error| error.kind());

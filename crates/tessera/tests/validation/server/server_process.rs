@@ -246,6 +246,44 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
 }
 
 #[test]
+fn validation_an_idle_server_logs_clients_0_and_exits_on_sigterm() {
+    let _slot = process_slot(true);
+    let f = Fixture::new("idle-sigterm");
+    std::fs::create_dir_all(f.state()).unwrap();
+    let log = std::fs::File::create(f.state().join("server.log")).unwrap();
+    let server = Command::new(env!("CARGO_BIN_EXE_ccting"))
+        .args(["serve", "--mcp"])
+        .current_dir(f.state())
+        .env("CCTING_DAEMON_INTERNAL", "1")
+        .env("CCTING_STATE_DIR", f.state())
+        .env_remove("CCTING_NO_DAEMON")
+        .env_remove("CCTING_MCP_TOOLS")
+        .env_remove("CCTING_HOST_PPID")
+        .env_remove("CCTING_LOGIN_SERVICE")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(log)
+        .spawn()
+        .expect("spawn the server");
+    let server = Rc::new(RefCell::new(server));
+    f.launchers.borrow_mut().push(server.clone());
+    let pid = server.borrow().id();
+    assert_eq!(f.wait_for_lock()["pid"], json!(pid));
+    f.wait_until_listening();
+
+    // SAFETY: signalling the test's own server process.
+    unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) };
+    let status = wait_until(|| server.borrow_mut().try_wait().unwrap());
+    assert_eq!(status.and_then(|status| status.code()), Some(0), "the server exits on SIGTERM; server.log:\n{}", server_log(&f));
+    assert!(
+        server_log(&f).lines().any(|line| line == "[Ting daemon] Shutting down (SIGTERM; clients=0)."),
+        "server.log:\n{}",
+        server_log(&f)
+    );
+    assert!(f.server_lock().is_none(), "the server removes its lock; server.log:\n{}", server_log(&f));
+}
+
+#[test]
 fn validation_no_daemon_is_ignored_and_the_session_goes_through_the_server() {
     let _slot = process_slot(true);
     let f = Fixture::new("ignored-no-daemon");

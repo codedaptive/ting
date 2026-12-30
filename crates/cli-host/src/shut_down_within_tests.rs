@@ -37,7 +37,8 @@ mod integration {
 
     #[test]
     fn repeat_fires_for_a_blocked_stop_without_an_overrun() {
-        let (repeat_tx, repeat_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel::<()>();
+        let (done_tx, done_rx) = mpsc::channel();
         let overruns = Arc::new(AtomicUsize::new(0));
         let repeats = Arc::new(AtomicUsize::new(0));
         let overrun_calls = Arc::clone(&overruns);
@@ -45,18 +46,23 @@ mod integration {
         std::thread::spawn(move || {
             shut_down_within(
                 Duration::from_secs(60),
-                || loop { std::thread::park() },
+                move || {
+                    let _ = release_rx.recv();
+                },
                 || true,
                 move || {
                     overrun_calls.fetch_add(1, Ordering::SeqCst);
                 },
                 move || {
                     repeat_calls.fetch_add(1, Ordering::SeqCst);
-                    repeat_tx.send(()).unwrap();
+                    let _ = release_tx.send(());
                 },
             );
+            let _ = done_tx.send(());
         });
-        repeat_rx.recv_timeout(HANG_GUARD).expect("no repeat");
+        done_rx
+            .recv_timeout(HANG_GUARD)
+            .expect("shutdown hung: the repeat did not release the stop");
         assert_eq!(repeats.load(Ordering::SeqCst), 1);
         assert_eq!(overruns.load(Ordering::SeqCst), 0);
     }
