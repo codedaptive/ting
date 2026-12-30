@@ -1,4 +1,3 @@
-//! Count surviving source sections; when none contain source, fall back to gathered symbols and grouped files.
 use super::{gather::ExploreGather, rank::RankedExplore, rendering::FileSection};
 use ::shared::NodeKind;
 use ::tool_support::folder::outside_folder_text;
@@ -8,6 +7,7 @@ pub(crate) fn explore_summary(
     ranked: &RankedExplore,
     sections: &[FileSection],
     focus_note: &str,
+    held: &dyn Fn(&str) -> bool,
 ) -> String {
     let shown = sections
         .iter()
@@ -15,7 +15,14 @@ pub(crate) fn explore_summary(
         .map(|s| s.path.as_str())
         .collect::<HashSet<_>>();
     let (symbols, files) = if shown.is_empty() {
-        (g.subgraph.nodes().len(), ranked.grouped)
+        (
+            g.subgraph
+                .nodes()
+                .iter()
+                .filter(|n| held(&n.file_path))
+                .count(),
+            ranked.grouped,
+        )
     } else {
         (
             ranked

@@ -10,8 +10,9 @@ pub(crate) fn explore_epilogue_reserve(
     ranked: &RankedExplore,
     allocation: &ExploreAllocation,
     focus_note: &str,
+    held: &dyn Fn(&str) -> bool,
 ) -> usize {
-    let summary_reserve = js_length(&explore_summary(&gather, &ranked, &[], &focus_note))
+    let summary_reserve = js_length(&explore_summary(gather, ranked, &[], focus_note, held))
         + if gather.pinned.is_empty() {
             0
         } else {

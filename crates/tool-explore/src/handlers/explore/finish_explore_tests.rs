@@ -30,6 +30,7 @@ fn rit_final_sections_and_the_delivery_proof_agree() {
         1,
         &mut None,
         false,
+        &|_| true,
     )
     .unwrap();
     assert!(answer.text.contains("Found 1 symbol across 1 file."));
@@ -61,6 +62,7 @@ fn rit_a_prefix_that_exhausts_the_cap_drops_source_and_its_history_together() {
         1,
         &mut None,
         false,
+        &|_| true,
     )
     .unwrap();
     assert!(::search::search::js_length(&answer.text) <= 19_500);
@@ -75,9 +77,13 @@ fn rit_prepended_flow_is_budgeted_and_its_summary_is_filled_at_the_carried_slot(
     let g = gather();
     let flow = ExploreFlow::default();
     let ctx = context(&project, &g, &flow);
-    let prefix =
-        super::build_explore_prefix::build_explore_prefix(&ctx, None, "**Flow**\n\n1. alphaFlow\n")
-            .unwrap();
+    let prefix = super::build_explore_prefix::build_explore_prefix(
+        &ctx,
+        None,
+        "**Flow**\n\n1. alphaFlow\n",
+        &|_| true,
+    )
+    .unwrap();
     let answer = finish_explore(
         &ctx,
         &ranked(),
@@ -88,6 +94,7 @@ fn rit_prepended_flow_is_budgeted_and_its_summary_is_filled_at_the_carried_slot(
         1,
         &mut None,
         false,
+        &|_| true,
     )
     .unwrap();
     assert!(answer.text.starts_with("**Flow**"));

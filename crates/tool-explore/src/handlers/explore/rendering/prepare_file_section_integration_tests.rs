@@ -27,6 +27,11 @@ fn left_out_file_has_no_section_in_a_flat_sparse_folder() {
     let mut group = group(vec![sym("old", 1, 1)]);
     group.path = "outside/b.rs".into();
 
-    let result = prepare_file_section(&context(&project, &gather, &flow), &group, &budget());
+    let result = prepare_file_section(
+        &context(&project, &gather, &flow),
+        &group,
+        &budget(),
+        &|_| false,
+    );
     assert!(matches!(result, Ok(None)));
 }

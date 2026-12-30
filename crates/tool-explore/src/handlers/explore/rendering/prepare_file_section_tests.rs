@@ -16,21 +16,21 @@ fn rit_only_matching_proven_disk_identity_suppresses_and_edits_reserve() {
     let prior_state = matching_prior(&text, 10);
     let mut ctx = context(&project, &g, &flow);
     ctx.prior = Some(&prior_state);
-    let first = prepare_file_section(&ctx, &group, &budget())
+    let first = prepare_file_section(&ctx, &group, &budget(), &|_| false)
         .unwrap()
         .unwrap();
     assert!(first.body.is_empty());
     assert_eq!(first.covered, [ExploreLineRange { start: 1, end: 10 }]);
     let edited = text.replacen("alpha();", "changed();", 1);
     std::fs::write(fixture.root().join("a.ts"), &edited).unwrap();
-    let changed = prepare_file_section(&ctx, &group, &budget())
+    let changed = prepare_file_section(&ctx, &group, &budget(), &|_| false)
         .unwrap()
         .unwrap();
     assert!(!changed.body.is_empty());
     assert!(changed.covered.is_empty());
     let null = prior(&text, None, vec![ExploreLineRange { start: 1, end: 10 }]);
     ctx.prior = Some(&null);
-    let unknown = prepare_file_section(&ctx, &group, &budget())
+    let unknown = prepare_file_section(&ctx, &group, &budget(), &|_| false)
         .unwrap()
         .unwrap();
     assert!(!unknown.body.is_empty());
@@ -47,7 +47,7 @@ fn rit_a_two_line_proven_span_is_reserved_below_the_eight_line_floor() {
     let prior_state = matching_prior(text, 2);
     let mut ctx = context(&project, &g, &flow);
     ctx.prior = Some(&prior_state);
-    let section = prepare_file_section(&ctx, &group, &budget())
+    let section = prepare_file_section(&ctx, &group, &budget(), &|_| false)
         .unwrap()
         .unwrap();
     assert!(!section.body.is_empty());
@@ -59,7 +59,11 @@ fn source_missing_from_disk_is_a_failure_not_an_empty_section() {
     let project = fixture.open();
     let g = gather();
     let flow = ExploreFlow::default();
-    assert!(
-        prepare_file_section(&context(&project, &g, &flow), &group(vec![]), &budget()).is_err()
-    );
+    assert!(prepare_file_section(
+        &context(&project, &g, &flow),
+        &group(vec![]),
+        &budget(),
+        &|_| false,
+    )
+    .is_err());
 }

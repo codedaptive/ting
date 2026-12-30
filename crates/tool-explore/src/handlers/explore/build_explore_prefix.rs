@@ -1,4 +1,3 @@
-//! The MCP sections preceding source, with a summary slot recomputed as the final cap drops sections.
 use super::{
     build_explore_blast::build_explore_blast, build_explore_copybooks::build_explore_copybooks,
     build_explore_relationships::build_explore_relationships, explore_prefix::ExplorePrefix,
@@ -8,9 +7,9 @@ pub(crate) fn build_explore_prefix(
     ctx: &RenderContext<'_>,
     prefixes: Option<&[String]>,
     flow_text: &str,
+    held: &dyn Fn(&str) -> bool,
 ) -> Result<ExplorePrefix, String> {
     let mut lines = Vec::new();
-    // Joining restores the flow's final newline: the fork concatenates flow.text and the remaining lines.
     if !flow_text.is_empty() {
         lines.push(flow_text.strip_suffix('\n').unwrap_or(flow_text).into());
     }
@@ -29,7 +28,7 @@ pub(crate) fn build_explore_prefix(
     }
     for section in [
         build_explore_copybooks(ctx.project, &ctx.gather.match_query, prefixes)?,
-        build_explore_blast(ctx.project, ctx.gather, prefixes)?,
+        build_explore_blast(ctx.project, ctx.gather, prefixes, held)?,
         build_explore_relationships(&ctx.gather.subgraph, ctx.budget),
     ] {
         if !section.is_empty() {

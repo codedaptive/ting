@@ -6,7 +6,7 @@ use super::{
     flow::{build_flow_narrative, resolve_named_flow},
     gather::gather_explore,
     observe_explore_selection,
-    rank::rank_explore_files,
+    rank::{group_explore_files, rank_explore_files},
     rendering::{allocate_explore_budget, render_explore_files, ExploreAnswer, RenderContext},
 };
 use ::server_core::projects::ProjectHandle;
@@ -17,10 +17,12 @@ use crate::explore::session::ExploreProjectState;
 use ::graph::graph::reader::GraphReader;
 use ::tool_support::handlers::focus::focus_prefixes_of_call;
 use ::shared::git::default_vcs;
-use ::tool_support::folder::{sparse_read_of, sparse_top_of, SparseRead, Unread};
+use ::tool_support::folder::{sparse_read_of, sparse_top_of, SparseRead, SparseTop, Unread};
 use ::tool_support::project::IndexedProject;
 use ::search::search::js_length;
 use serde_json::{Map, Value};
+use std::cell::RefCell;
+use std::collections::HashMap;
 
 pub(crate) fn build_explore_with_capabilities(
     project: &IndexedProject,
@@ -40,6 +42,15 @@ pub(crate) fn build_explore_with_capabilities(
     )?;
     let prefixes = focus_prefixes_of_call(project, args, true);
     let top = sparse_top_of(&default_vcs(), project.root());
+    let reads = RefCell::new(HashMap::new());
+    let unread = |top: &SparseTop, path: &str| match reads
+        .borrow_mut()
+        .entry(path.to_string())
+        .or_insert_with(|| sparse_read_of(&default_vcs(), top, path, project.has_base()))
+    {
+        SparseRead::Unread(reason) => Some(matches!(reason, Unread::Unknown)),
+        SparseRead::Disk | SparseRead::View(_) => None,
+    };
     let mut gather = gather_explore(project, &top, raw_query, limits.pin_cap, prefixes.as_deref())?;
     let root = project.root().to_string_lossy();
     let key = explore_project_key(&root);
@@ -60,16 +71,32 @@ pub(crate) fn build_explore_with_capabilities(
         return build_explore_empty_answer(project, &gather, args, prefixes.as_deref(), &mut diag);
     }
     let mut flow = resolve_named_flow(project, &gather.match_query, prefixes.as_deref())?;
-    let flow_text = build_flow_narrative(project, &top, &mut flow, prefixes.as_deref(), node_listed)?;
+    let held = |path: &str| unread(&top, path).is_none();
+    let flow_text = build_flow_narrative(
+        project,
+        &top,
+        &mut flow,
+        prefixes.as_deref(),
+        node_listed,
+        &held,
+    )?;
+    let held_groups = gather
+        .subgraph
+        .nodes()
+        .iter()
+        .any(|node| !held(&node.file_path))
+        .then(|| {
+            group_explore_files(project, &gather)
+                .iter()
+                .filter(|group| held(&group.path))
+                .count()
+        });
     let mut ranked = rank_explore_files(project, &mut gather, &flow, prefixes.as_deref())?;
-    let held = |path: &str| {
-        !matches!(
-            sparse_read_of(&default_vcs(), &top, path, project.has_base()),
-            SparseRead::Unread(Unread::LeftOut)
-        )
-    };
-    ranked.files.retain(|file| held(&file.path));
-    ranked.peripheral.retain(|file| held(&file.path));
+    if let Some(grouped) = held_groups {
+        ranked.grouped = grouped;
+    }
+    ranked.files.retain(|file| unread(&top, &file.path) != Some(false));
+    ranked.peripheral.retain(|file| unread(&top, &file.path) != Some(false));
     let ctx = RenderContext {
         project,
         top,
@@ -86,6 +113,8 @@ pub(crate) fn build_explore_with_capabilities(
             Some("0" | "false")
         ),
     };
+    let held = |path: &str| unread(&ctx.top, path).is_none();
+    let unknown = |path: &str| unread(&ctx.top, path) == Some(true);
     let allocation = allocate_explore_budget(
         &explore_allocation_candidates(&ranked, &gather),
         budget,
@@ -95,8 +124,9 @@ pub(crate) fn build_explore_with_capabilities(
         observe_explore_selection(d, &ranked, &allocation);
     }
     let focus_note = explore_focus_note(args, prefixes.as_deref(), gather.focus_dropped);
-    let prefix = build_explore_prefix(&ctx, prefixes.as_deref(), &flow_text)?;
-    let epilogue_floor = explore_epilogue_reserve(&gather, &ranked, &allocation, &focus_note);
+    let prefix = build_explore_prefix(&ctx, prefixes.as_deref(), &flow_text, &held)?;
+    let epilogue_floor =
+        explore_epilogue_reserve(&gather, &ranked, &allocation, &focus_note, &held);
     let ceiling = (budget.max_output_chars * 3 / 2)
         .min(25_000)
         .saturating_sub(epilogue_floor);
@@ -107,6 +137,7 @@ pub(crate) fn build_explore_with_capabilities(
         js_length(&prefix.lines.join("\n")),
         ceiling,
         &mut diag,
+        &unknown,
     )?;
     finish_explore(
         &ctx,
@@ -118,5 +149,6 @@ pub(crate) fn build_explore_with_capabilities(
         indexed_files,
         &mut diag,
         node_listed,
+        &held,
     )
 }

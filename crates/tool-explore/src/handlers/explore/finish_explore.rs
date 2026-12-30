@@ -1,4 +1,3 @@
-//! Drop whole source sections to meet the hard ceiling; fit the epilogue only when uncapped and collect surviving proof.
 use super::assemble_explore_text;
 use super::{
     build_explore_epilogue::build_explore_epilogue,
@@ -22,15 +21,15 @@ pub(crate) fn finish_explore(
     indexed_files: usize,
     diag: &mut Option<ExploreDiagnostics>,
     node_listed: bool,
+    held: &dyn Fn(&str) -> bool,
 ) -> Result<ExploreAnswer, String> {
     let ceiling = (ctx.budget.max_output_chars * 3 / 2).min(25_000);
     let allocated_chars = ledger.total_chars;
     prefix.lines[prefix.summary_index] =
-        explore_summary(ctx.gather, ranked, &ledger.sections, focus_note);
+        explore_summary(ctx.gather, ranked, &ledger.sections, focus_note, held);
     let mut text = assemble_explore_text(&prefix.lines, &ledger.sections);
     let mut capped = js_length(&text) > ceiling;
     let mut shown = usize::MAX;
-    // Rebuild counts after each drop; when no section contains source, the summary falls back to gathered totals.
     while js_length(&text)
         + (if capped {
             js_length(EXPLORE_FALLBACK_NOTES[2][0])
@@ -47,15 +46,14 @@ pub(crate) fn finish_explore(
         }
         capped = true;
         prefix.lines[prefix.summary_index] =
-            explore_summary(ctx.gather, ranked, &ledger.sections, focus_note);
-        text = assemble_explore_text(&prefix.lines, &ledger.sections);
+            explore_summary(ctx.gather, ranked, &ledger.sections, focus_note, held);
+        text =assemble_explore_text(&prefix.lines, &ledger.sections);
     }
     if capped {
         let trimmed = !super::explore_trimmed_files::explore_trimmed_files(&ledger.sections)
             .is_empty()
             || ledger.sections.iter().any(|s| s.clipped);
         let note = EXPLORE_FALLBACK_NOTES[2][usize::from(trimmed)];
-        // Only metadata remains if the prefix itself overflowed. Never cut a source fence in half.
         if js_length(&text) + js_length(note) > ceiling {
             let mut kept = String::new();
             for line in text.split_inclusive('\n') {
