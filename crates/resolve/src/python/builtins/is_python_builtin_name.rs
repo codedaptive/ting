@@ -16,10 +16,11 @@ const BUILT_INS_BESIDE_TYPES: &str = "
     PythonFinalizationError RecursionError ReferenceError ResourceWarning RuntimeError RuntimeWarning
     StopAsyncIteration StopIteration SyntaxError SyntaxWarning SystemError SystemExit TabError TimeoutError
     TypeError UnboundLocalError UnicodeDecodeError UnicodeEncodeError UnicodeError UnicodeTranslateError
-    UnicodeWarning UserWarning ValueError Warning WindowsError ZeroDivisionError";
+    UnicodeWarning UserWarning ValueError Warning WindowsError ZeroDivisionError
+    __annotations__ __build_class__ __builtins__ __cached__ __class__ __debug__ __doc__ __file__ __import__
+    __loader__ __name__ __package__ __path__ __spec__";
 
 pub(crate) fn is_python_builtin_name(name: &str) -> bool {
-    (name.starts_with("__") && name.ends_with("__"))
-        || PYTHON_BUILT_IN_TYPES.contains(&name)
+    PYTHON_BUILT_IN_TYPES.contains(&name)
         || BUILT_INS_BESIDE_TYPES.split_ascii_whitespace().any(|built_in| built_in == name)
 }

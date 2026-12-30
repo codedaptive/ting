@@ -151,6 +151,7 @@ fn zut_runtime_global_eligibility_by_reference_and_file_bindings() {
     for name in ["self.land", "cls.land", "str.land", "print.land", "__name__.land", "host.json.land", "host().land", "land"] {
         assert_eq!(answer(&ctx, name, calls, Language::Python), None, "{name}");
     }
+    assert_eq!(answer(&ctx, "__host__.land", calls, Language::Python), linked());
     assert_eq!(answer(&ctx, "host.missing", calls, Language::Python), Some(None));
     assert_eq!(answer(&ctx, "host.land", ReferenceKind::FunctionRef, Language::Python), None);
     assert_eq!(answer(&ctx, "host.land", calls, Language::Typescript), None);
