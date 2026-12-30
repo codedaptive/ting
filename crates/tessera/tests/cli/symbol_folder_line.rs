@@ -38,7 +38,7 @@ fn zit_symbol_folder_line() {
     let db = database_path(root);
     let store = Store::open_writer(&db).unwrap();
     let vcs = GitVcs::default();
-    let options = IndexOptions { git: Some(&vcs), threads: 1, ..IndexOptions::default() };
+    let options = IndexOptions { git: Some(&vcs), threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
     let mut search = SearchWriter::open(&db).unwrap();
     assert!(index_repo(root, &store, &options, &mut search, &mut |_| {}, None).unwrap().success);
     store.close().unwrap();
@@ -50,8 +50,6 @@ fn zit_symbol_folder_line() {
     let opener = Arc::new(::tool_support::project::open_indexed_project);
     let engine = Engine::new(::cli::registry::tool_registry(), OpenProjects::new(opener, None));
     let _daemon = crate::RunningDaemon(Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap());
-    // The binary is run with `cli_server::Server::command`'s settings, not through a `Server`: its drop runs
-    // `daemon --stop`, which signals the lock's process, and this daemon's process is the test's own.
     let command = || {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
         command

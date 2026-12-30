@@ -93,7 +93,7 @@ fn hold(root: &Path, folder: &str, file: &str) -> PathBuf {
 }
 
 fn build(root: &Path) {
-    let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+    let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
     let result = build_project_index(root, &database_path(root), &options, Duration::from_secs(30), &mut |_| {}, None).unwrap();
     assert!(result.success, "{result:?}");
 }

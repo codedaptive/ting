@@ -22,7 +22,6 @@ use ::index::IndexOptions;
 use ::cli::registry::tool_registry;
 use ::search::search::corpus::SearchWriter;
 
-/// A committed repository at `dir` holding `src/app/main.ts` and `src/lib.rs`, indexed with its search sidecar.
 fn indexed_repo(dir: &Path) -> PathBuf {
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(
@@ -36,7 +35,7 @@ fn indexed_repo(dir: &Path) -> PathBuf {
     let mut sidecar = SearchWriter::open(&db).unwrap();
     let options = IndexOptions {
         threads: 1,
-        ..IndexOptions::default()
+        files: Some(&::source_files::DiskFileSource), ..IndexOptions::default()
     };
     let result = index_repo(&repo, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap();
     assert!(result.success);

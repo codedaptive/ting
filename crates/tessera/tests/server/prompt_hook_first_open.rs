@@ -21,8 +21,6 @@ use serde_json::{json, Value};
 use super::fixture::{git, init_repo, TempDir};
 use super::index_state_masked::masked;
 
-/// The answer on a project the server has not opened equals the answer once it holds the project, with each
-/// answer's `Index:` state line masked: the job the first open queues may raise the write count between the calls.
 #[test]
 fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_as_once_it_is_held() {
     let temp = TempDir::new("hook");
@@ -31,12 +29,11 @@ fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_as_once_it_i
     std::fs::write(repo.join("orders.ts"), "\nexport class OrderStateMachine {\n  submitOrder() { return this.transition('submitted'); }\n  transition(state: string) { return state.length > 0; }\n}\n").unwrap();
     git(&repo, &["add", "-A"]);
     git(&repo, &["commit", "-q", "-m", "orders"]);
-    // Built with git state, as the builder builds, so the sync a first open queues finds no file to write.
     let vcs = GitVcs::default();
     let built = build_project_index(
         &repo,
         &::store::location::database_path(&repo),
-        &IndexOptions { git: Some(&vcs), threads: 1, ..Default::default() },
+        &IndexOptions { git: Some(&vcs), threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() },
         Duration::ZERO,
         &mut |_| {},
         None,

@@ -53,17 +53,12 @@ fn indexed(tag: &str) -> TempDir {
     indexed_with(tag, None)
 }
 
-/// As `indexed`, with `git` the version control the build records its revision through (`ccting index` passes
-/// `default_vcs()`); `None` records no revision.
 fn indexed_with(tag: &str, git: Option<&dyn ::repo_state::Vcs>) -> TempDir {
     let tmp = TempDir::new(tag);
     let root = init_repo(&tmp.path.join("repo"));
-    // As `init` does: the data directory with its own `.gitignore`. The repository's `.git/info/exclude` also names
-    // the folder, so git shows nothing under it whatever that `.gitignore` says: the index is built at the commit of
-    // a clean tree and leaves the builder nothing to fold.
     ::store::location::create_directory(&root).unwrap();
     std::fs::write(root.join(".git/info/exclude"), format!("/{}/\n", ::store::location::DEFAULT_INDEX_DIR)).unwrap();
-    let options = IndexOptions { threads: 1, git, ..IndexOptions::default() };
+    let options = IndexOptions { threads: 1, git, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
     let built = build_project_index(&root, &database_path(&root), &options, std::time::Duration::from_secs(30), &mut |_| {}, None)
         .unwrap();
     assert!(built.success, "{built:?}");

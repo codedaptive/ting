@@ -368,7 +368,7 @@ mod integration {
         std::fs::create_dir(dir.path.join("src")).unwrap();
         std::fs::write(dir.path.join("src/app.ts"), "export const x = 1;\n").unwrap();
         let store = Store::open_writer(db).unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         assert!(index_repo(&dir.path, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
         store.close().unwrap();
     }

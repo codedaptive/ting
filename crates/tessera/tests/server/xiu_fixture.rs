@@ -1,7 +1,6 @@
 //! Builds the indexed Rust fixture for Xiu's CLI and MCP tests. Only Module-path rows pass a `Cargo.toml` (it reads the
 //! crate name there). Without it every file is Rust, which Ting parses, so none is `not-indexed` (SPEC rule 46).
 
-/// Writes, commits and indexes a Rust repo; `manifest` adds a `Cargo.toml`, which is not in a language Ting parses.
 pub(super) fn fixture(manifest: bool) -> ::shared::test_support::TempDir {
     let dir = ::shared::test_support::TempDir::new("server-xiu-b-c");
     let root = dir.path.as_path();
@@ -23,7 +22,7 @@ pub(super) fn fixture(manifest: bool) -> ::shared::test_support::TempDir {
     ::shared::test_repo::git(root, &["add", "-A"]);
     ::shared::test_repo::git(root, &["commit", "-q", "-m", "base"]);
     let built = ::index::build_project_index(root, &::store::location::database_path(root),
-        &::index::IndexOptions { threads: 1, ..Default::default() }, std::time::Duration::ZERO,
+        &::index::IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..::index::IndexOptions::default() }, std::time::Duration::ZERO,
         &mut |_| {}, None).unwrap();
     assert!(built.success, "{built:?}");
     dir

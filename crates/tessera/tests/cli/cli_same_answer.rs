@@ -102,7 +102,7 @@ fn zit_cli_orphans_gives_the_mcp_orphans_answer() {
     let built = ::index::build_project_index(
         root,
         &::store::location::database_path(root),
-        &::index::IndexOptions { threads: 1, ..Default::default() },
+        &::index::IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..::index::IndexOptions::default() },
         std::time::Duration::ZERO,
         &mut |_| {},
         None,

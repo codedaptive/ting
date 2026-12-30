@@ -74,8 +74,6 @@ fn write(root: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// Fork __tests__/extensions/queries/orphans-extension.test.ts:53-73 at 4fdda779: C1 (tagged) holds `helper` in
-/// src/util.ts, called from src/a.ts; C2 appends the uncalled `lonelyNew` to src/util.ts; then a real index.
 fn fixture(label: &str) -> TempDir {
     let tmp = TempDir::new(label);
     let root = tmp.path.as_path();
@@ -87,7 +85,7 @@ fn fixture(label: &str) -> TempDir {
     git(root, &["tag", "C1"]);
     write(root, "src/util.ts", &format!("{UTIL}\nexport function lonelyNew(): number {{\n  return 5;\n}}\n"));
     git(root, &["commit", "-q", "-am", "C2: add lonelyNew"]);
-    let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+    let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
     let built = build_project_index(root, &database_path(root), &options, Duration::ZERO, &mut |_| {}, None)
         .unwrap();
     assert!(built.success, "{built:?}");

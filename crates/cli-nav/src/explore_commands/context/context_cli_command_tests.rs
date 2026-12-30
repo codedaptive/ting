@@ -53,7 +53,7 @@ mod integration {
         let db = database_path(&dir.path);
         let store = Store::open_writer(&db).unwrap();
         let mut sidecar = SearchWriter::open(&db).unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         assert!(index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap().success);
         store.close().unwrap();
         dir

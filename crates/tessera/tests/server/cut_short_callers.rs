@@ -49,7 +49,7 @@ fn zit_mcp_callers_on_a_cut_short_index_answers_its_state_not_the_building_note(
     let db = database_path(&repo);
     let store = Store::open_writer(&db).unwrap();
     let mut sidecar = SearchWriter::open(&db).unwrap();
-    let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+    let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
     let result = index_repo(&repo, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap();
     assert!(result.success);
     store.begin_index_job(1000).unwrap();

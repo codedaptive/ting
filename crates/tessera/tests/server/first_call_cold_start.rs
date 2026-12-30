@@ -38,7 +38,7 @@ fn zit_a_call_that_cold_starts_the_server_answers_and_server_log_has_its_steps()
     let built = index::build_project_index(
         &repo,
         &store::location::database_path(&repo),
-        &index::IndexOptions { threads: 1, ..Default::default() },
+        &index::IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..::index::IndexOptions::default() },
         Duration::ZERO,
         &mut |_| {},
         None,

@@ -55,7 +55,7 @@ mod integration {
         }
         let db = database_path(&tmp.path);
         std::fs::create_dir_all(db.parent().unwrap()).unwrap();
-        let built = build_project_index(&tmp.path, &db, &IndexOptions::default(), Duration::from_secs(30), &mut |_| {}, None).unwrap();
+        let built = build_project_index(&tmp.path, &db, &IndexOptions { files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() }, Duration::from_secs(30), &mut |_| {}, None).unwrap();
         assert!(built.success, "{built:?}");
         tmp
     }

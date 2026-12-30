@@ -108,7 +108,7 @@ mod integration {
             }
             let db = database_path(&root);
             std::fs::create_dir_all(db.parent().unwrap()).unwrap();
-            build_project_index(&root, &db, &IndexOptions::default(), Duration::from_secs(30), &mut |_| {}, None)
+            build_project_index(&root, &db, &IndexOptions { files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() }, Duration::from_secs(30), &mut |_| {}, None)
                 .unwrap();
             root.to_str().unwrap().to_string()
         })
