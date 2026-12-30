@@ -75,16 +75,13 @@ impl NodeReads for LayeredStore {
     }
 }
 
-/// The base's `base` nodes whose row `shadow` does not hide, then the overlay's `overlay` nodes.
-fn visible(shadow: &ShadowedReads, base: Vec<Node>, overlay: Vec<Node>) -> Vec<Node> {
+pub(super) fn visible(shadow: &ShadowedReads, base: Vec<Node>, overlay: Vec<Node>) -> Vec<Node> {
     let mut nodes: Vec<Node> = base.into_iter().filter(|node| !shadow.hides_node_row(&node.id)).collect();
     nodes.extend(overlay);
     nodes
 }
 
-/// The name, qualified-name, lower-name and kind reads' order: file path, start line, id (stable, so ties keep base
-/// rows first).
-fn by_file_line_id(mut nodes: Vec<Node>) -> Vec<Node> {
+pub(super) fn by_file_line_id(mut nodes: Vec<Node>) -> Vec<Node> {
     nodes.sort_by(|a, b| (&a.file_path, a.start_line, &a.id).cmp(&(&b.file_path, b.start_line, &b.id)));
     nodes
 }

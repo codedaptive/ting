@@ -55,6 +55,7 @@ pub use layered::IndexWrite;
 pub use layered::LayerId;
 pub use layered::MetadataWrites;
 pub use layered::NodeReads;
+pub use layered::QualifiedNamePrefixReads;
 pub use layered::ReferenceReads;
 pub use layered::ReferenceWrites;
 pub use layered::SegmentVocabReads;

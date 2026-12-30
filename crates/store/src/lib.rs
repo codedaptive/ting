@@ -43,6 +43,7 @@ pub use database::NameSubstringMatch;
 pub use database::NameSubstringOptions;
 pub use database::NodeReads;
 pub use database::OverlayBase;
+pub use database::QualifiedNamePrefixReads;
 pub use database::ReferenceKey;
 pub use database::ReferenceReads;
 pub use database::ReferenceWrites;

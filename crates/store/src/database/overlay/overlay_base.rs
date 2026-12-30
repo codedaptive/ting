@@ -10,10 +10,13 @@ use super::layer_pending_references::LayerPendingReferences;
 use super::layer_stamps::LayerStamps;
 use super::layered_row_ids::LayeredRowIds;
 use super::top_level_signature_nodes::TopLevelSignatureNodes;
-use crate::database::layered::{IndexRead, SegmentVocabReads, SyncReads, TopLevelSignatureReads};
+use crate::database::layered::{
+    IndexRead, QualifiedNamePrefixReads, SegmentVocabReads, SyncReads, TopLevelSignatureReads,
+};
 
 pub trait OverlayBase:
     IndexRead
+    + QualifiedNamePrefixReads
     + SegmentVocabReads
     + SyncReads
     + TopLevelSignatureReads

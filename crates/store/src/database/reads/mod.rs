@@ -47,6 +47,7 @@ pub(super) mod nodes_by_lower_name;
 pub(super) mod nodes_by_name;
 pub(super) mod nodes_by_name_prefix;
 pub(super) mod nodes_by_qualified_name;
+pub(super) mod nodes_by_qualified_name_prefix;
 pub(super) mod own_metadata;
 pub(super) mod own_pending_references_after;
 pub(super) mod pending_references_after;
@@ -142,6 +143,8 @@ mod nodes_by_lower_name_tests;
 mod nodes_by_name_prefix_tests;
 #[cfg(test)]
 mod nodes_by_name_tests;
+#[cfg(test)]
+mod nodes_by_qualified_name_prefix_tests;
 #[cfg(test)]
 mod nodes_by_qualified_name_tests;
 #[cfg(test)]

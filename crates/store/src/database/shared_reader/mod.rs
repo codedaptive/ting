@@ -22,6 +22,7 @@ mod shared_reader_layered_row_ids;
 mod shared_reader_node_reads;
 mod shared_reader_overlay_base;
 mod shared_reader_pick;
+mod shared_reader_qualified_name_prefix_reads;
 mod shared_reader_reference_reads;
 mod shared_reader_segment_vocab_reads;
 mod shared_reader_stats_reads;
@@ -38,3 +39,5 @@ pub use store_readers::STORE_READERS;
 mod shared_key_tests;
 #[cfg(test)]
 mod shared_or_open_tests;
+#[cfg(test)]
+mod shared_reader_qualified_name_prefix_reads_tests;

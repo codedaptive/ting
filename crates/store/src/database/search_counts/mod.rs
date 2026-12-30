@@ -13,6 +13,7 @@ pub(super) mod fill_search_counts;
 mod layer_search_totals;
 pub(super) mod mark_search_counts_pending;
 pub(super) mod node_search_tokens;
+pub(super) mod prefix_range;
 pub(super) mod prefix_upper_bound;
 pub(super) mod require_search_counts;
 pub(super) mod search_counts_pending;
@@ -40,6 +41,8 @@ mod fill_search_counts_tests;
 mod mark_search_counts_pending_tests;
 #[cfg(test)]
 mod node_search_tokens_tests;
+#[cfg(test)]
+mod prefix_range_tests;
 #[cfg(test)]
 mod prefix_upper_bound_tests;
 #[cfg(test)]
