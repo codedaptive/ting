@@ -4,7 +4,10 @@ use super::read_status_facts::read_status_facts;
 use super::status_facts::StatusFacts;
 use super::unread_if_busy::unread_if_busy;
 use ::index::read_index_status_facts;
-use ::repo_state::{count_pending_changes_report, detect_worktree_index_mismatch, index_settled};
+use ::repo_state::{
+    count_pending_changes_report, detect_worktree_index_mismatch, held_in_folder, index_settled,
+    HeldVerdict,
+};
 use ::shared::git::default_vcs;
 use ::server_core::deadline::spawn_read;
 use ::server_core::projects::{project_as_any, ProjectHandle, StatusLineageRead, StatusProject};
@@ -37,7 +40,8 @@ pub(super) fn read_deferred_parts(
         let store = &project.store;
         let root = project.root.as_path();
         let recorded = store.metadata(INDEXED_AT_COMMIT_KEY)?;
-        let scan = project_scan_config_in(root, &index_path.file_name().unwrap_or_default().to_string_lossy());
+        let index_name = index_path.file_name().unwrap_or_default().to_string_lossy();
+        let scan = project_scan_config_in(root, &index_name);
         let vcs = default_vcs();
         count_changes_part(
             sync.as_deref(),
@@ -46,8 +50,9 @@ pub(super) fn read_deferred_parts(
             root,
             recorded.as_deref(),
             || Ok(index_settled(store, &vcs, root, &scan).unwrap_or(false)),
+            || held_in_folder(&vcs, root)(&index_name) != HeldVerdict::Unknown,
             |watched| count_pending_changes_report(root, store, &scan, watched),
-        )
+        ).map(|report| (!report.sparse_unread).then_some(report.counts))
     });
     collect_deferred_parts(&call.deadline, facts, counts, files, changes, worktree, lineage, &call.not_read_in_time)
 }

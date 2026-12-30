@@ -43,6 +43,7 @@ mod server_answered_commands;
 mod server_index_walk;
 mod settle_index;
 mod status_incomplete_layer;
+mod status_sparse_unread;
 mod status_stale_layer;
 mod symbol_folder_line;
 mod tool_form_commands;

@@ -30,25 +30,26 @@ fn count_changes_part_uses_the_watch_only_at_the_recorded_commit() {
     let absent = Watch { quiet: false, paths: None };
     let quiet = Watch { quiet: true, paths: Some(vec![]) };
     let counted = PendingChangeCounts { modified: 7, ..Default::default() };
-    let rows: [(&str, Option<&dyn FreshSync>, Option<&'static str>, Option<&str>, bool, Option<Option<Vec<String>>>, PendingChangeCounts); 10] = [
-        ("pending", Some(&pending), Some("abc123"), Some("abc123"), true, Some(Some(vec!["src/a.rs".into()])), counted),
-        ("pending, moved", Some(&pending), Some("def456"), Some("abc123"), true, Some(None), counted),
-        ("no record", Some(&absent), Some("abc123"), Some("abc123"), true, Some(None), counted),
-        ("quiet", Some(&quiet), Some("abc123"), Some("abc123"), true, None, PendingChangeCounts::default()),
-        ("quiet, moved", Some(&quiet), Some("def456"), Some("abc123"), true, Some(None), counted),
-        ("quiet, head unreadable", Some(&quiet), None, Some("abc123"), true, Some(None), counted),
-        ("quiet, no recorded commit", Some(&quiet), Some("abc123"), None, true, Some(None), counted),
-        ("no sync", None, Some("abc123"), Some("abc123"), true, Some(None), counted),
-        ("pending, unsettled", Some(&pending), Some("abc123"), Some("abc123"), false, Some(None), counted),
-        ("quiet, unsettled", Some(&quiet), Some("abc123"), Some("abc123"), false, Some(None), counted),
+    let rows: [(&str, Option<&dyn FreshSync>, Option<&'static str>, Option<&str>, bool, bool, Option<Option<Vec<String>>>, PendingChangeCounts, bool); 11] = [
+        ("pending", Some(&pending), Some("abc123"), Some("abc123"), true, false, Some(Some(vec!["src/a.rs".into()])), counted, true),
+        ("pending, moved", Some(&pending), Some("def456"), Some("abc123"), true, true, Some(None), counted, false),
+        ("no record", Some(&absent), Some("abc123"), Some("abc123"), true, true, Some(None), counted, false),
+        ("quiet", Some(&quiet), Some("abc123"), Some("abc123"), true, true, None, PendingChangeCounts::default(), false),
+        ("quiet, sparse unread", Some(&quiet), Some("abc123"), Some("abc123"), true, false, None, PendingChangeCounts::default(), true),
+        ("quiet, moved", Some(&quiet), Some("def456"), Some("abc123"), true, true, Some(None), counted, false),
+        ("quiet, head unreadable", Some(&quiet), None, Some("abc123"), true, true, Some(None), counted, false),
+        ("quiet, no recorded commit", Some(&quiet), Some("abc123"), None, true, true, Some(None), counted, false),
+        ("no sync", None, Some("abc123"), Some("abc123"), true, true, Some(None), counted, false),
+        ("pending, unsettled", Some(&pending), Some("abc123"), Some("abc123"), false, true, Some(None), counted, false),
+        ("quiet, unsettled", Some(&quiet), Some("abc123"), Some("abc123"), false, true, Some(None), counted, false),
     ];
-    for (case, sync, head, recorded, settled, expected_call, expected_counts) in rows {
+    for (case, sync, head, recorded, settled, readable, expected_call, expected_counts, expected_unread) in rows {
         let vcs = FakeVcs {
             revision: Box::new(move |_| head.map(|h| Revision(h.into())).ok_or(VcsError::Unavailable)),
             ..FakeVcs::default()
         };
         let mut call = None;
-        let counts = count_changes_part(
+        let report = count_changes_part(
             sync,
             Path::new("/index"),
             &vcs,
@@ -58,46 +59,18 @@ fn count_changes_part_uses_the_watch_only_at_the_recorded_commit() {
                 assert!(head.is_some() && head == recorded, "{case}: checked scope off the recorded commit");
                 Ok(settled)
             },
+            || {
+                assert!(expected_call.is_none(), "{case}: probed sparse set before counting");
+                readable
+            },
             |watched| {
                 call = Some(watched.map(<[String]>::to_vec));
-                Ok(PendingChangeReport { counts: counted, sparse_unread: false })
+                Ok(PendingChangeReport { counts: counted, sparse_unread: !readable })
             },
         ).unwrap();
         assert_eq!(call, expected_call, "{case}");
-        assert_eq!(counts, Some(expected_counts), "{case}");
-    }
-}
-
-#[test]
-fn count_changes_part_names_a_sparse_unread_count_unread() {
-    for (case, report, expected) in [
-        (
-            "sparse unread",
-            PendingChangeReport {
-                counts: PendingChangeCounts { added: 2, modified: 3, removed: 4 },
-                sparse_unread: true,
-            },
-            None,
-        ),
-        (
-            "whole count",
-            PendingChangeReport {
-                counts: PendingChangeCounts { added: 2, modified: 3, removed: 4 },
-                sparse_unread: false,
-            },
-            Some(PendingChangeCounts { added: 2, modified: 3, removed: 4 }),
-        ),
-    ] {
-        let counts = count_changes_part(
-            None,
-            Path::new("/index"),
-            &FakeVcs::default(),
-            Path::new("/repo"),
-            None,
-            || Ok(true),
-            |_| Ok(report),
-        ).unwrap();
-        assert_eq!(counts, expected, "{case}");
+        assert_eq!(report.counts, expected_counts, "{case}");
+        assert_eq!(report.sparse_unread, expected_unread, "{case}");
     }
 }
 
@@ -133,27 +106,28 @@ mod integration {
         let counted = PendingChangeCounts { modified: 1, ..Default::default() };
         let run = || {
             let mut call = None;
-            let counts = count_changes_part(
+            let report = count_changes_part(
                 Some(&quiet),
                 &root,
                 &vcs,
                 &root,
                 Some(&recorded),
                 || index_settled(&store, &vcs, &root, &scan),
+                || true,
                 |watched| {
                     call = Some(watched.map(<[String]>::to_vec));
                     Ok(PendingChangeReport { counts: counted, sparse_unread: false })
                 },
             )
             .unwrap();
-            (call, counts)
+            (call, report.counts)
         };
 
-        assert_eq!(run(), (None, Some(PendingChangeCounts::default())), "settled");
+        assert_eq!(run(), (None, PendingChangeCounts::default()), "settled");
         store.begin_index_job(1).unwrap();
-        assert_eq!(run(), (Some(None), Some(counted)), "incomplete");
+        assert_eq!(run(), (Some(None), counted), "incomplete");
         store.finish_index_job(&Default::default(), &[], 2).unwrap();
         store.set_metadata(SCOPE_DIGEST_KEY, "changed", 3).unwrap();
-        assert_eq!(run(), (Some(None), Some(counted)), "changed scope");
+        assert_eq!(run(), (Some(None), counted), "changed scope");
     }
 }
