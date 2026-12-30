@@ -4,7 +4,6 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:1387-1413: a known module-global class yields its method node.
 #[test]
 fn zut_global_receiver_target_returns_method() {
     let mut ctx = MemoryContext::default();
@@ -20,7 +19,10 @@ fn zut_global_receiver_target_returns_method() {
     f.end_line = 5;
     ctx.add_node(f);
     let r = uref("f", "x.m", EdgeKind::Calls.into(), "a.py", Language::Python, 5);
-    assert!(matches!(python_global_receiver_target("x", "m", &r, &ctx, true), GlobalTarget::Node(n) if n.id == "C::m"));
+    assert!(matches!(
+        python_global_receiver_target("x", "m", &r, &ctx, true),
+        GlobalTarget::Node(n, _) if n.id == "C::m"
+    ));
 }
 
 // Fork name-matcher.ts:1387-1413: distinguish not-a-global from a global with an unknown target.

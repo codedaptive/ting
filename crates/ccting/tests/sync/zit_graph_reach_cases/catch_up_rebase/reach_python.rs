@@ -5,6 +5,44 @@ use super::run_case::run_case;
 use crate::support::write;
 
 #[test]
+fn zit_python_external_write_to_module_global() {
+    let invocation = std::cell::Cell::new(0);
+    run_case(
+        "zit_python_external_write_to_module_global",
+        &[
+            ("pkg/__init__.py", ""),
+            ("pkg/settings.py", "conn = None\n\ndef go():\n    return conn.query()\n"),
+            ("pkg/db.py", "class Database:\n    def query(self):\n        pass\n"),
+            ("pkg/other.py", "class Other:\n    def query(self):\n        pass\n"),
+            ("pkg/setup.py", "from pkg import settings\nfrom pkg.db import Database\n\ndef init():\n    settings.conn = Database()\n"),
+            ("extra.py", "def extra():\n    pass\n"),
+        ],
+        &[("pkg/setup.py", "from pkg import settings\nfrom pkg.other import Other\n\ndef init():\n    settings.conn = Other()\n")],
+        |root| write(root, "extra.py", "def extra():\n    return 1\n"),
+        |root, _layer| {
+            let go = node(root, "pkg/settings.py", "go", 3);
+            let database = node(root, "pkg/db.py", "query", 2);
+            let other = node(root, "pkg/other.py", "query", 2);
+            println!("settings.go={} Database.query={} Other.query={}", go.id, database.id, other.id);
+        },
+        |root, layer| {
+            let root_go = node(root, "pkg/settings.py", "go", 3);
+            let database = node(root, "pkg/db.py", "query", 2);
+            assert_calls(root, &root_go, &[(&database, 4)]);
+            let layer_go = node(layer, "pkg/settings.py", "go", 3);
+            let other = node(layer, "pkg/other.py", "query", 2);
+            assert_calls(layer, &layer_go, &[(&other, 4)]);
+            match invocation.get() {
+                0 => println!("row 31 moved layer: settings.go -> Other.query"),
+                1 => println!("row 31 independently fresh layer: settings.go -> Other.query"),
+                _ => unreachable!(),
+            }
+            invocation.set(invocation.get() + 1);
+        },
+    );
+}
+
+#[test]
 fn zit_inherited_method_moves_to_child() {
     let check = |root: &Store, layer: &Store| {
         let invoke = node(root, "use.py", "invoke", 3);

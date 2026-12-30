@@ -1,37 +1,20 @@
-//! The methods a call through a Python module global can reach.
-
 use std::collections::{HashSet, VecDeque};
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Node, NodeKind};
 
-use super::{python_derives_from, python_external_writes, python_global_classes, python_own_global_writes};
+use super::python_derives_from;
 use crate::python::class_members::{python_bases, python_members};
 
-/// Declarations read up the hierarchy before giving up, the fork's bound.
 const MAX_DECLARATIONS: usize = 32;
 
-/// What `member` names through module global `global` at `r` (fork `pythonGlobalMembers`, name-matcher.ts:1421-1447):
-/// `python_members` of every class the global can hold (`python_global_classes`), each node once. Several targets
-/// bind to the nearest declaration every class inherits, whether or not a class overrides it; with no single nearest
-/// one, all of them. Nothing when its own module leaves the type unknown, when `r`'s file is a test writer of it (it
-/// sees its own double), or when the classes are unknown. The test-writer check is kept for parity: writers exclude
-/// the global's own file, and `r` is in that file for the receiver step, so it cannot hold there.
 pub(crate) fn python_global_members(
-    global: &Node,
+    classes: &[Node],
     member: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
 ) -> Vec<Node> {
-    if python_own_global_writes(global, ctx).is_none()
-        || python_external_writes(global, ctx).writers.contains(&r.file_path)
-    {
-        return Vec::new();
-    }
-    let Some(classes) = python_global_classes(global, r, ctx) else {
-        return Vec::new();
-    };
     let mut ids = HashSet::new();
     let targets: Vec<Node> = classes
         .iter()
@@ -41,7 +24,7 @@ pub(crate) fn python_global_members(
     if targets.len() <= 1 {
         return targets;
     }
-    nearest_shared_declaration(&classes, &targets, member, r, ctx).map_or(targets, |decl| vec![decl])
+    nearest_shared_declaration(classes, &targets, member, r, ctx).map_or(targets, |decl| vec![decl])
 }
 
 /// The one nearest declaration of `member` that every class of `classes` inherits (or is): the targets' owners and

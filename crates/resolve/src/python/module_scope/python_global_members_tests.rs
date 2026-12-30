@@ -1,10 +1,9 @@
 // codechi:test rit
-use super::python_global_members;
+use super::{python_global_classes, python_global_members};
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:1421-1446: among overrides choose the nearest declaration all candidate classes inherit.
 #[test]
 fn zut_global_members_choose_shared_base_declaration() {
     let mut ctx = MemoryContext::default();
@@ -16,6 +15,7 @@ fn zut_global_members_choose_shared_base_declaration() {
     }
     let global = node("x", NodeKind::Variable, "x", "x", "a.py", Language::Python, 7);
     let r = uref("run", "x.m", EdgeKind::Calls.into(), "a.py", Language::Python, 9);
-    let targets = python_global_members(&global, "m", &r, &ctx);
+    let (classes, _) = python_global_classes(&global, &r, &ctx).unwrap();
+    let targets = python_global_members(&classes, "m", &r, &ctx);
     assert_eq!(targets.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), vec!["base_m"]);
 }
