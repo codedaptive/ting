@@ -1,16 +1,13 @@
-use super::{
-    accept_connections, acquire_server_lock, bind_first_usable_socket, refresh_server_lock,
-    remove_own_server_lock, Accepting, Daemon, DaemonStartError, LockAcquire, ServerHello,
-    ServerLock, ServerPaths,
-};
+use super::bind_server::bind_server;
 use super::daemon_housekeeping::DaemonHousekeeping;
+use super::ting_connections::TingConnections;
+use super::{Daemon, DaemonStartError, ServerPaths};
 use crate::engine::Engine;
-use crate::http::{bind_http_port, start_http_listener, BoundHttpPort};
+use crate::http::{bind_http_port, start_http_listener_with_drain, BoundHttpPort};
 use crate::housekeeping::{housekeeping_interval, HOUSEKEEPING_INTERVAL_ENV};
 use crate::maintenance::{wall_clock_ms, MaintenanceTimer, MaintenanceWindow};
 use ::server_core::projects::spawn_idle_closer;
-use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicU64};
+use ccsrv_daemon::Drain;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -34,46 +31,7 @@ impl Daemon {
         process_tools: Option<String>,
         port: BoundHttpPort,
     ) -> Result<Daemon, DaemonStartError> {
-        let first = paths.sockets.first().ok_or_else(|| {
-            DaemonStartError::Failed("No socket path for the state dir.".to_string())
-        })?;
-        let mut lock = ServerLock {
-            pid: std::process::id(),
-            version: version.to_string(),
-            socket_path: first.to_string_lossy().into_owned(),
-            started_at: wall_clock_ms(),
-            state_dir: paths.state_dir.to_string_lossy().into_owned(),
-            state_id: paths.state_id.clone(),
-        };
-        let pid_file = paths.pid_file.clone();
-        let acquired = acquire_server_lock(&pid_file, &lock)
-            .map_err(|e| DaemonStartError::Failed(e.to_string()))?;
-        if let LockAcquire::Taken { existing, contents } = acquired {
-            return Err(DaemonStartError::LockHeld { existing, contents });
-        }
-        ::host_lock::writer::set_writer_state_dir(&paths.state_dir);
-        let initial = lock.encode();
-        let (listener, bound) = match bind_first_usable_socket(&paths.sockets) {
-            Ok(bound) => bound,
-            Err(e) => {
-                remove_own_server_lock(&pid_file, lock.pid);
-                return Err(DaemonStartError::Failed(format!(
-                    "Cannot listen on the server socket: {e}"
-                )));
-            }
-        };
-        lock.socket_path = bound.to_string_lossy().into_owned();
-        if let Err(e) = refresh_server_lock(&pid_file, &initial, &lock) {
-            remove_own_server_lock(&pid_file, lock.pid);
-            let _ = std::fs::remove_file(&bound);
-            return Err(DaemonStartError::Failed(e.to_string()));
-        }
-        let hello = ServerHello {
-            ccting: version.to_string(),
-            pid: lock.pid,
-            socket_path: lock.socket_path.clone(),
-            protocol: 1,
-        };
+        let bound = bind_server(paths, version)?;
         engine.state_dir = Some(paths.state_dir.clone());
         let engine = Arc::new(engine);
         let maintenance = engine.builder.as_ref().map(|builder| {
@@ -90,36 +48,32 @@ impl Daemon {
         });
         let every = housekeeping_interval(std::env::var(HOUSEKEEPING_INTERVAL_ENV).ok().as_deref());
         let housekeeping = DaemonHousekeeping::start(&paths.state_dir, &engine, every);
-        let stopping = Arc::new(AtomicBool::new(false));
-        let clients = Arc::new(Mutex::new(HashMap::new()));
-        let activity = Arc::new(AtomicU64::new(0));
-        let shared = Accepting {
+        let drain = Drain::new();
+        let connections = TingConnections {
             engine: engine.clone(),
-            hello_line: serde_json::to_string(&hello).unwrap_or_default(),
             process_tools: process_tools.clone(),
-            stopping: stopping.clone(),
-            activity: activity.clone(),
-            clients: clients.clone(),
+            drain: drain.clone(),
+            activity: Arc::default(),
         };
-        let threads = vec![
-            spawn_idle_closer(engine.projects.clone()),
-            std::thread::spawn(move || accept_connections(listener, shared)),
-        ];
-        let http = start_http_listener(port, engine.clone(), process_tools, stopping.clone());
+        let host = bound.serve(Arc::new(connections), drain.clone());
+        host.adopt_thread(spawn_idle_closer(engine.projects.clone()));
+        let http = start_http_listener_with_drain(
+            port,
+            engine.clone(),
+            process_tools,
+            host.stopping(),
+            drain,
+        );
         Ok(Daemon {
-            socket_path: bound,
-            pid_file,
-            lock,
+            socket_path: host.socket_path.clone(),
+            pid_file: host.pid_file.clone(),
+            lock: host.lock.clone(),
             engine,
             http_port: Some(http.port),
-            stopping,
-            install_change: Arc::new(Mutex::new(None)),
+            host: Arc::new(host),
             idle_exit: Arc::new(Mutex::new(None)),
             maintenance,
             housekeeping,
-            activity,
-            clients,
-            threads: Mutex::new(threads),
             http: Mutex::new(Some(http)),
         })
     }

@@ -44,9 +44,9 @@ fn line(reader: &mut BufReader<UnixStream>) -> String {
     text
 }
 
-struct BlockingTool {
-    entered: std::sync::mpsc::Sender<()>,
-    release: std::sync::Mutex<std::sync::mpsc::Receiver<()>>,
+pub(super) struct BlockingTool {
+    pub(super) entered: std::sync::mpsc::Sender<()>,
+    pub(super) release: std::sync::Mutex<std::sync::mpsc::Receiver<()>>,
 }
 
 impl ::server_core::protocol::Tool for BlockingTool {
