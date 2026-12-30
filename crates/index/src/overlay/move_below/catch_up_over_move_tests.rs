@@ -88,8 +88,8 @@ fn catch_up_selects_the_outcome_and_only_writes_what_it_owes() {
         hidden: SearchTotals { documents, tokens },
     });
     let drop_source = || DropHidden(vec![EdgeKey { source: "old".into(), ..edge("caller") }]);
-    let drop_reference = || DropReferences(vec![ReferenceKey {
-        from_node_id: "old".into(), reference_name: "target".into(),
+    let drop_reference = |name: &str| DropReferences(vec![ReferenceKey {
+        from_node_id: "old".into(), reference_name: name.into(),
         reference_kind: ReferenceKind::Edge(EdgeKind::Calls), line: 1, col: 2,
     }]);
     for (case, revision, scope, paths, held, hidden, expected, log) in [
@@ -115,11 +115,13 @@ fn catch_up_selects_the_outcome_and_only_writes_what_it_owes() {
         ("hidden", 2, "scope", Some(&moved), false, true, "reached",
             vec![Begin, MoveHidden(vec![(edge("old"), edge("new"))]), empty()]),
         ("moved source", 2, "scope", Some(&moved), false, false, "reached",
-            vec![Begin, drop_source(), drop_reference(), empty()]),
-        ("held targets", 2, "scope", Some(&moved), false, false, "reached",
+            vec![Begin, drop_source(), drop_reference("target"), empty()]),
+        ("dropped reference name", 2, "scope", Some(&moved), false, false, "reached",
+            vec![Begin, drop_source(), drop_reference("foo"), empty()]),
+        ("held targets", 2,"scope", Some(&moved), false, false, "reached",
             vec![Begin, MoveOwn(vec![(edge("old"), edge("new"))]), DropOwn(vec![edge("removed")]), empty()]),
         ("ordered", 2, "scope", Some(&moved), false, true, "reached", vec![
-            Begin, drop_source(), drop_reference(),
+            Begin, drop_source(), drop_reference("target"),
             MoveHidden(vec![(edge("old"), edge("new"))]), DropHidden(vec![edge("removed")]),
             MoveOwn(vec![(edge("old"), edge("new"))]), DropOwn(vec![edge("removed")]),
             keep(), pair("new"), totals(2, 6),
@@ -127,17 +129,18 @@ fn catch_up_selects_the_outcome_and_only_writes_what_it_owes() {
     ] {
         let mut hidden_edges = if hidden { vec![edge("old")] } else { vec![] };
         let mut references = vec![];
-        if matches!(case, "moved source" | "ordered") {
+        if matches!(case, "moved source" | "dropped reference name" | "ordered") {
+            let name = if case == "dropped reference name" { "foo" } else { "target" };
             hidden_edges.push(EdgeKey { source: "old".into(), ..edge("caller") });
             references.push(ReferenceOverride {
                 hidden: ReferenceKey {
                     from_node_id: "old".into(),
-                    reference_name: "target".into(),
+                    reference_name: name.into(),
                     reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
                     line: 1,
                     col: 2,
                 },
-                causes: [OverrideCause::Name("target".into())].into(),
+                causes: [OverrideCause::Name(name.into())].into(),
             });
         }
         if case == "ordered" {
@@ -276,7 +279,12 @@ fn catch_up_selects_the_outcome_and_only_writes_what_it_owes() {
                         store::layer_file::OverrideCause::ModuleConfigurationFile("go.mod".into()),
                     ]);
                 } else {
-                    assert_eq!(work.resolve_names, BTreeSet::from(["target".into()]), "{case}");
+                    let names: &[&str] = match case {
+                        "dropped reference name" => &["foo", "target"],
+                        _ => &["target"],
+                    };
+                    let names: BTreeSet<String> = names.iter().map(|name| name.to_string()).collect();
+                    assert_eq!(work.resolve_names, names, "{case}");
                     assert_eq!(work.resolve_languages, BTreeSet::from([Scala]), "{case}");
                 }
                 if matches!(case, "held targets" | "ordered") {

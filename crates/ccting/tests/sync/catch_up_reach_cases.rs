@@ -143,14 +143,6 @@ reach_case!(zit_layer_renames_one_of_two_definitions,
     &[("src/other.ts", "export function other() {}\nexport function more() {}\n")],
     true, "caller", &[("src/b.ts", "foo")]);
 
-wiring_reach_case!(zit_override_caller_shifts_below,
-    "uncovered: a layer override follows its caller shifted below; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'moved source' (stand-in store)",
-    &[("src/caller.ts", "export function caller() { foo(); }\n"),
-      ("src/a.ts", "export function old() {}\n")],
-    &[("src/a.ts", "export function foo() {}\n")],
-    &[("src/caller.ts", "\nexport function caller() { foo(); }\n")],
-    true, "caller", &[("src/a.ts", "foo")]);
-
 wiring_reach_case!(zit_override_target_shifts_below,
     "uncovered: a layer override stays bound when its hidden target shifts below; temporarily ignored: no builder graph-copy fixture asserts it, and this LayerScript fixture runs catch_up_overlay; common path only: index catch_up_selects_the_outcome_and_only_writes_what_it_owes case 'hidden' (stand-in store)",
     &[("src/caller.ts", "export function caller() { foo(); }\n"),

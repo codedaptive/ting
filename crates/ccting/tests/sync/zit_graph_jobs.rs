@@ -15,23 +15,28 @@ use crate::builder_process_support::{builder_log, process_options, wait_for, LIM
 use crate::builder_service_support::{options, JobLines, EVENT_HANG_GUARD};
 use crate::support::{git, temp_tree, write, TempTree};
 
-struct Fixture {
-    _tree: TempTree,
-    state: PathBuf,
-    zone: PathBuf,
-    requests: [PathBuf; 2],
-    root_commit: String,
-    zone_commit: String,
+pub(super) struct Fixture {
+    pub(super) _tree: TempTree,
+    pub(super) state: PathBuf,
+    pub(super) zone: PathBuf,
+    pub(super) requests: [PathBuf; 2],
+    pub(super) root_commit: String,
+    pub(super) zone_commit: String,
 }
 
 impl Fixture {
     fn new(name: &str) -> Self {
+        Self::with_files(name, &[], &[], true)
+    }
+
+    pub(super) fn with_files(name: &str, initial: &[(&str, &str)], own: &[(&str, &str)], seed: bool) -> Self {
         let tree = temp_tree(name);
         let root = tree.root.join("root");
         write(&root, "root.rs", "pub fn root_marker() {}\n");
         write(&root, "sub/hidden.rs", "pub fn hidden_marker() {}\n");
         write(&root, "skip/.gitignore", "skipped.rs\n");
         write(&root, "skip/skipped.rs", "pub fn skipped_marker() {}\n");
+        for (path, body) in initial { write(&root, path, body); }
         git(&root, &["init", "-q", "-b", "main"]);
         git(&root, &["config", "ccvcslib.trunk", "main"]);
         git(&root, &["add", "."]);
@@ -42,7 +47,8 @@ impl Fixture {
         git(&root, &["worktree", "add", "-q", "-b", "zone", zone.to_str().unwrap()]);
         git(&root, &["config", "branch.zone.ccvcslibparent", "main"]);
         write(&zone, "zone.rs", "pub fn zone_marker() {}\n");
-        git(&zone, &["add", "zone.rs"]);
+        for (path, body) in own { write(&zone, path, body); }
+        git(&zone, &["add", "."]);
         git(&zone, &["commit", "-q", "-m", "zone"]);
         let zone_commit = git(&zone, &["rev-parse", "HEAD"]);
         let requests = [tree.root.join("request-one"), tree.root.join("request-two")];
@@ -53,17 +59,19 @@ impl Fixture {
             git(path, &["add", "request.rs"]);
             git(path, &["commit", "-q", "-m", branch]);
         }
-        let vcs = GitVcs::default();
         let state = tree.root.join("state");
-        let base = Store::open_writer(&database_path(&root)).unwrap();
-        let index_options = crate::support::options(&vcs);
-        assert!(::index::index_repo(&root, &base, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
-        let (_, built) = ::index::overlay::catch_up_overlay(
-            &database_path(&zone), &|| Ok(Box::new(Store::open_reader(&database_path(&root)).unwrap())),
-            &vcs, &zone, &index_options, &mut |_| {}, None,
-        ).unwrap();
-        assert!(built.is_some_and(|result| result.success));
-        base.close().unwrap();
+        if seed {
+            let vcs = GitVcs::default();
+            let base = Store::open_writer(&database_path(&root)).unwrap();
+            let index_options = crate::support::options(&vcs);
+            assert!(::index::index_repo(&root, &base, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
+            let (_, built) = ::index::overlay::catch_up_overlay(
+                &database_path(&zone), &|| Ok(Box::new(Store::open_reader(&database_path(&root)).unwrap())),
+                &vcs, &zone, &index_options, &mut |_| {}, None,
+            ).unwrap();
+            assert!(built.is_some_and(|result| result.success));
+            base.close().unwrap();
+        }
         Self { _tree: tree, state, zone, requests, root_commit, zone_commit }
     }
 
@@ -83,7 +91,7 @@ impl Fixture {
     }
 }
 
-struct Driver {
+pub(super) struct Driver {
     service: BuilderService,
     messages: mpsc::Receiver<String>,
     jobs: Arc<JobLines>,
@@ -94,7 +102,7 @@ struct Driver {
 }
 
 impl Driver {
-    fn start(f: &Fixture, block_at: usize) -> Self {
+    pub(super) fn start(f: &Fixture, block_at: usize) -> Self {
         Self::start_with_log(f, block_at, false)
     }
 
@@ -126,7 +134,7 @@ impl Driver {
         Self { service, messages, jobs, count, entered, release: Some(release), next_id: 0 }
     }
 
-    fn request(&mut self, op: &str, fields: Value) -> Value {
+    pub(super) fn request(&mut self, op: &str, fields: Value) -> Value {
         self.next_id += 1;
         let mut request = json!({"id": self.next_id, "op": op});
         request.as_object_mut().unwrap().extend(fields.as_object().unwrap().clone());
@@ -140,7 +148,7 @@ impl Driver {
         }
     }
 
-    fn ensure(&mut self, f: &Fixture, n: usize) {
+    pub(super) fn ensure(&mut self, f: &Fixture, n: usize) {
         let reply = self.request("ensure", json!({"projectPath": f.requests[n]}));
         assert_eq!(reply["result"]["kind"], "building");
     }
@@ -165,7 +173,14 @@ fn published(state: &RegistryState, commit: &str) -> Option<GraphRecord> {
     state.graphs.iter().find(|graph| graph.commit == commit && graph.state == StoreState::Published).cloned()
 }
 
-fn wait_graph(state: &Path, commit: &str) -> GraphRecord {
+pub(super) fn graph(state: &Path, record: &GraphRecord) -> LayeredStore {
+    let below: Arc<dyn OverlayBase> = Arc::new(
+        Store::open_graph_reader(state, record.parent.as_deref().unwrap(), "main").unwrap(),
+    );
+    LayeredStore::open_graph_reader(state, record.identity.as_deref().unwrap(), "zone", below).unwrap()
+}
+
+pub(super) fn wait_graph(state: &Path, commit: &str) -> GraphRecord {
     let found = std::cell::RefCell::new(None);
     assert!(wait_for(|| {
         *found.borrow_mut() = Registry::open(state).and_then(|registry| registry.read()).ok()
@@ -175,7 +190,7 @@ fn wait_graph(state: &Path, commit: &str) -> GraphRecord {
     found.into_inner().unwrap()
 }
 
-fn wait_layer(driver: &Driver, f: &Fixture, path: &Path) {
+pub(super) fn wait_layer(driver: &Driver, f: &Fixture, path: &Path) {
     assert!(driver.jobs.wait_ended_ok("open", path.to_str().unwrap()), "{:?}", driver.jobs.all());
     assert!(wait_for(|| Registry::open(&f.state).and_then(|registry| registry.read())
         .is_ok_and(|registry| registry.jobs.is_empty())));
@@ -497,8 +512,7 @@ fn zit_zone_graph_drops_a_path_a_nested_gitignore_added_by_the_move_excludes() {
     git(&f.zone, &["commit", "-q", "-m", "exclude hidden"]);
     let moved = git(&f.zone, &["rev-parse", "HEAD"]);
     let zone = wait_graph(&f.state, &moved);
-    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap(), "main").unwrap());
-    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
+    let graph = graph(&f.state, &zone);
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(!has("sub/hidden.rs", "hidden_marker"));
     assert!(has("root.rs", "root_marker"));
@@ -519,8 +533,7 @@ fn zit_zone_graph_leaves_out_a_changed_path_a_nested_gitignore_at_the_parent_alr
     git(&f.zone, &["commit", "-q", "-m", "change excluded file"]);
     let moved = git(&f.zone, &["rev-parse", "HEAD"]);
     let zone = wait_graph(&f.state, &moved);
-    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap(), "main").unwrap());
-    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
+    let graph = graph(&f.state, &zone);
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(!has("skip/skipped.rs", "skipped_marker"));
     assert!(!has("skip/skipped.rs", "skipped_after_move"));
@@ -563,8 +576,7 @@ fn zit_zone_graph_hides_a_parent_path_the_zone_deletes() {
     git(&f.zone, &["commit", "-q", "-m", "delete parent path"]);
     let moved = git(&f.zone, &["rev-parse", "HEAD"]);
     let zone = wait_graph(&f.state, &moved);
-    let below: Arc<dyn OverlayBase> = Arc::new(Store::open_graph_reader(&f.state, zone.parent.as_deref().unwrap(), "main").unwrap());
-    let graph = LayeredStore::open_graph_reader(&f.state, zone.identity.as_deref().unwrap(), "zone", below).unwrap();
+    let graph = graph(&f.state, &zone);
     let has = |path: &str, name: &str| graph.nodes_by_file(path).unwrap().iter().any(|node| node.name == name);
     assert!(!has("root.rs", "root_marker"));
     assert!(has("zone.rs", "zone_marker"));

@@ -122,6 +122,7 @@ mod zit_fallback_only_not_indexed;
 mod zit_failed_root_requeue;
 mod zit_graph_discard_holds;
 mod zit_graph_jobs;
+mod zit_graph_reach_cases;
 mod zit_graph_registry_reopen;
 mod zit_builder_process_takeover;
 mod zit_cold_reservation_released;
