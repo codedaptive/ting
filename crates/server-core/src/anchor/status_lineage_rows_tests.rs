@@ -59,6 +59,9 @@ fn status_lineage_rows_follow_current_pins_root_first_without_the_own_level() {
     top.parent = Some(required_identity.clone());
     top.scope_digest = "three".into();
     required.graphs.push(top);
+    let mut preparing_required = required.clone();
+    preparing_required.graphs.iter_mut().find(|graph| graph.graph_id == 12).unwrap().state = StoreState::Preparing;
+    preparing_required.graphs.last_mut().unwrap().parent = None;
     let mut stale_beside = required.clone();
     stale_beside.graphs.push(graph.clone());
     let mut absent = required.clone();
@@ -78,6 +81,7 @@ fn status_lineage_rows_follow_current_pins_root_first_without_the_own_level() {
         ("wrong parent", &state, Ok(Lineage::Layers(vec![layer("work"), layer("own")])), Some(vec![(Some("work"), None, None, None, None)])),
         ("unnamed level", &state, Ok(Lineage::Layers(vec![Layer { branch: None, ..layer("main") }, layer("work"), layer("own")])), Some(vec![(None, None, None, None, None), (Some("work"), None, None, None, None)])),
         ("required middle exists", &required, stack.clone(), Some(vec![main, (Some("work"), Some("base"), required_scope, None, None), (Some("top"), Some(required_identity.as_str()), Some("three"), Some("top"), None)])),
+        ("required middle preparing", &preparing_required, stack.clone(), Some(vec![main, (Some("work"), Some("base"), required_scope, None, Some(Some(required_identity.as_str()))), (Some("top"), None, Some("three"), Some("top"), None)])),
         ("required middle with newer stale outside inputs", &stale_beside, stack.clone(), Some(vec![main, (Some("work"), Some("base"), required_scope, None, None), (Some("top"), Some(required_identity.as_str()), Some("three"), Some("top"), None)])),
         ("required middle with only stale outside inputs", &stale_only, stack.clone(), Some(vec![main, (Some("work"), Some("base"), required_scope, None, None), (Some("top"), None, Some("three"), Some("top"), None)])),
         ("required middle absent", &absent, stack, Some(vec![main, (Some("work"), Some("base"), required_scope, None, None), (Some("top"), None, Some("three"), Some("top"), None)])),

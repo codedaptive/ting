@@ -15,7 +15,10 @@ fn bounded_output(server: &Server, command: &mut Command) -> Output {
     command.stdin(Stdio::null());
     crate::bounded_child::bounded_run(command, None, COMMAND_LIMIT, &mut || {
         let log = std::fs::read_to_string(server.state.join("server.log")).unwrap_or_default();
-        format!("server.log:\n{log}")
+        let builder = std::fs::read_to_string(server.state.join("builder.log")).unwrap_or_default();
+        let lines: Vec<_> = builder.lines().collect();
+        let tail = lines[lines.len().saturating_sub(20)..].join("\n");
+        format!("server.log:\n{log}\nbuilder.log tail:\n{tail}")
     })
     .unwrap_or_else(|evidence| panic!("{evidence}"))
 }

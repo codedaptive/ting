@@ -69,21 +69,33 @@ fn build(root: &Path) {
 #[test]
 fn zit_status_on_a_locked_database_names_the_unread_parts() {
     let _slot = process_slot(false);
-    let fixture = Fixture::new();
-    let server = fixture.start();
-    let exclusive = rusqlite::Connection::open(fixture.root.join(".custom/ccting.db")).unwrap();
-    exclusive.execute_batch("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE;").unwrap();
-    let output = server.command(&fixture.root)
-        .env("CCTING_DIR", ".custom")
-        .args(["status", "-j"])
-        .output().unwrap();
-    drop(exclusive);
-    assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
-    let status: Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert!(status["notReadInTime"].as_array().is_some_and(|keys| keys.contains(&json!("fileCount"))), "{status}");
-    assert!(status["index"].is_object(), "{status}");
-    let unread = status["notReadInTime"].as_array().unwrap();
-    for key in ["index", "indexState", "builtWithVersion", "builtWithExtractionVersion", "state"] {
-        assert!(!unread.iter().any(|part| part == key), "{key}: {status}");
+    for args in [&["status"][..], &["status", "-j"][..]] {
+        let fixture = Fixture::new();
+        let server = fixture.start();
+        let exclusive = rusqlite::Connection::open(fixture.root.join(".custom/ccting.db")).unwrap();
+        exclusive.execute_batch("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE;").unwrap();
+        let output = server.command(&fixture.root)
+            .env("CCTING_DIR", ".custom")
+            .env("CCTING_ASCII", "1")
+            .env("NO_COLOR", "1")
+            .args(args)
+            .output().unwrap();
+        drop(exclusive);
+        assert_eq!(output.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
+        if args.len() == 1 {
+            let text = String::from_utf8(output.stdout).unwrap();
+            assert!(text.contains("Index:   unknown, built with unknown (extraction unknown)"), "{text}");
+            assert!(text.contains("Not read in time: counts"), "{text}");
+            assert!(!text.contains("index format and state"), "{text}");
+            assert!(!text.contains("layer states"), "{text}");
+        } else {
+            let status: Value = serde_json::from_slice(&output.stdout).unwrap();
+            assert!(status["notReadInTime"].as_array().is_some_and(|keys| keys.contains(&json!("fileCount"))), "{status}");
+            assert!(status["index"].is_object(), "{status}");
+            let unread = status["notReadInTime"].as_array().unwrap();
+            for key in ["index", "indexState", "builtWithVersion", "builtWithExtractionVersion", "state"] {
+                assert!(!unread.iter().any(|part| part == key), "{key}: {status}");
+            }
+        }
     }
 }

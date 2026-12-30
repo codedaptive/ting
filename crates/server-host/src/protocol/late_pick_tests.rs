@@ -72,6 +72,8 @@ mod integration {
                 false, Some(None), Some(usize::MAX), None, Some(Running), CliRoot::Ready(tmp.path.clone()), unread()),
             ("unread bound excludes index above git root", &no_index_start, None, false, Some(None), None, None, Some(Running),
                 CliRoot::Missing, (None, None, vec![])),
+            ("unread bound and lineage exclude index above git root", &no_index_start, None, false, None, None, None, Some(Running),
+                CliRoot::Missing, (None, None, vec!["lineage"])),
             ("unread bound finds index inside git root", &repo_start, None, false, Some(None), None, None, Some(Running),
                 CliRoot::Ready(repo.clone()), (None, None, vec!["layerBuild", "indexSync", "lineage"])),
             ("exact start ignores unread bound", &start, None, true, Some(None), None, None, Some(Running),

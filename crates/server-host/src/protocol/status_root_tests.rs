@@ -203,9 +203,7 @@ fn status_root_never_waits_on_the_layered_bound() {
                 CliRoot::Missing if expected == "missing" => {},
                 _ => panic!("{case}: wrong root"),
             }
-            if expected != "missing" {
-                assert_eq!(pick.reads.2.contains(&"lineage"), lineage, "{case}");
-            }
+            assert_eq!(pick.reads.2.contains(&"lineage"), lineage, "{case}");
         });
         if result.is_err() {
             failures.push(case);
@@ -223,6 +221,7 @@ fn status_root_bounds_the_lineage_check_by_the_deadline() {
         ("over the ceiling in time", false, false, true, false),
         ("missing index, over the ceiling in time", false, false, true, true),
         ("missing index, lineage slow", true, false, false, true),
+        ("missing index, lineage read in time", false, false, false, true),
     ] {
         let result = std::panic::catch_unwind(|| {
             let tmp = TempDir::new("status-lineage-deadline");
@@ -241,7 +240,7 @@ fn status_root_bounds_the_lineage_check_by_the_deadline() {
                 if slow {
                     let _ = lineage_gate.lock().unwrap().recv();
                 }
-                Some(9)
+                over.then_some(9)
             }));
             let asked = request(&start, true);
             let (tx, rx) = mpsc::channel();
@@ -264,7 +263,7 @@ fn status_root_bounds_the_lineage_check_by_the_deadline() {
             } else {
                 if missing {
                     assert!(matches!(pick.root, CliRoot::Missing), "{case}");
-                    assert!(pick.reads.2.contains(&"lineage"), "{case}");
+                    assert_eq!(pick.reads.2.contains(&"lineage"), slow, "{case}");
                 } else {
                     assert!(matches!(pick.root, CliRoot::Ready(root) if root == start), "{case}");
                     assert!(pick.reads.2.contains(&"lineage"), "{case}");
@@ -306,61 +305,65 @@ impl ProjectBuilder for Answers {
     fn stop(&self) {}
 }
 
-#[test]
-fn status_root_gives_an_unbuilt_folder_its_queued_first_build() {
-    use QueuePlace::{NotQueued, Queued, Running};
-    let queued = Some(Queued { jobs_ahead: 2, cold_builds_ahead: 0 });
-    let mut failures = Vec::new();
-    for (case, vcs_root, layer, place, late, expected) in [
-        ("queued at the checkout root", Some("repo/app"), None, queued.clone(), false, "building"),
-        ("layer running, not in the queue", Some("repo/app"), Some(LayerState::Running), Some(NotQueued), false, "building"),
-        ("flat folder with a queued build", None, None, queued, false, "building"),
-        ("flat folder with a running build", None, None, Some(Running), false, "building"),
-        ("nothing queued", Some("repo/app"), None, Some(NotQueued), false, "missing"),
-        ("no queue answer", Some("repo/app"), None, None, false, "missing"),
-        ("a subfolder of a checkout", Some("repo"), None, Some(Running), false, "missing"),
-        ("builder reads late at the checkout root", Some("repo/app"), None, None, true, "missing"),
-    ] {
-        let result = std::panic::catch_unwind(|| {
-            let tmp = TempDir::new("status-root-unbuilt");
-            let start = tmp.join("repo/app");
-            std::fs::create_dir_all(&start).unwrap();
-            let (keep, gate) = mpsc::channel();
-            let builder = Arc::new(Answers {
-                layer, place, reads: Mutex::default(),
-                gate: late.then(|| Mutex::new(gate)),
-            });
-            let vcs_root = vcs_root.map(|at| tmp.join(at));
-            let mut engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
-                .with_builder(builder.clone())
-                .with_vcs_root(Arc::new(move |_| vcs_root.clone()));
-            engine.state_dir = Some(tmp.join("state"));
-            let asked = request(&start, true);
-            let (tx, rx) = mpsc::channel();
-            std::thread::spawn(move || {
-                let deadline = if late {
-                    Deadline::after(Arc::new(SystemClock), Duration::from_millis(150))
+mod integration {
+    use super::*;
+
+    #[test]
+    fn status_root_gives_an_unbuilt_folder_its_queued_first_build() {
+        use QueuePlace::{NotQueued, Queued, Running};
+        let queued = Some(Queued { jobs_ahead: 2, cold_builds_ahead: 0 });
+        let mut failures = Vec::new();
+        for (case, vcs_root, layer, place, late, expected) in [
+            ("queued at the checkout root", Some("repo/app"), None, queued.clone(), false, "building"),
+            ("layer running, not in the queue", Some("repo/app"), Some(LayerState::Running), Some(NotQueued), false, "building"),
+            ("flat folder with a queued build", None, None, queued, false, "building"),
+            ("flat folder with a running build", None, None, Some(Running), false, "building"),
+            ("nothing queued", Some("repo/app"), None, Some(NotQueued), false, "missing"),
+            ("no queue answer", Some("repo/app"), None, None, false, "missing"),
+            ("a subfolder of a checkout", Some("repo"), None, Some(Running), false, "missing"),
+            ("builder reads late at the checkout root", Some("repo/app"), None, None, true, "missing"),
+        ] {
+            let result = std::panic::catch_unwind(|| {
+                let tmp = TempDir::new("status-root-unbuilt");
+                let start = tmp.join("repo/app");
+                std::fs::create_dir_all(&start).unwrap();
+                let (keep, gate) = mpsc::channel();
+                let builder = Arc::new(Answers {
+                    layer, place, reads: Mutex::default(),
+                    gate: late.then(|| Mutex::new(gate)),
+                });
+                let vcs_root = vcs_root.map(|at| tmp.join(at));
+                let mut engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
+                    .with_builder(builder.clone())
+                    .with_vcs_root(Arc::new(move |_| vcs_root.clone()));
+                engine.state_dir = Some(tmp.join("state"));
+                let asked = request(&start, true);
+                let (tx, rx) = mpsc::channel();
+                std::thread::spawn(move || {
+                    let deadline = if late {
+                        Deadline::after(Arc::new(SystemClock), Duration::from_millis(150))
+                    } else {
+                        Deadline::unbounded()
+                    };
+                    let _ = tx.send(status_root(&Arc::new(engine), &asked, &deadline));
+                });
+                let pick = rx.recv_timeout(Duration::from_secs(2)).expect("status waited on the builder");
+                drop(keep);
+                match pick.root {
+                    CliRoot::Building(root) => assert!(expected == "building" && root == start, "{case}: {}", root.display()),
+                    CliRoot::Missing => assert_eq!(expected, "missing", "{case}: missed the first build"),
+                    CliRoot::Ready(_) | CliRoot::OverCeiling(..) => panic!("{case}"),
+                }
+                if late {
+                    assert_eq!(pick.reads, (None, None, vec![]), "{case}");
                 } else {
-                    Deadline::unbounded()
-                };
-                let _ = tx.send(status_root(&Arc::new(engine), &asked, &deadline));
+                    assert_eq!(*builder.reads.lock().unwrap(), vec![start], "{case}");
+                }
             });
-            let pick = rx.recv_timeout(Duration::from_secs(2)).expect("status waited on the builder");
-            drop(keep);
-            match pick.root {
-                CliRoot::Building(root) => assert!(expected == "building" && root == start, "{case}: {}", root.display()),
-                CliRoot::Missing => assert_eq!(expected, "missing", "{case}: missed the first build"),
-                CliRoot::Ready(_) | CliRoot::OverCeiling(..) => panic!("{case}"),
+            if result.is_err() {
+                failures.push(case);
             }
-            if late {
-                assert_eq!(pick.reads, (None, None, vec![]), "{case}");
-            } else {
-                assert_eq!(*builder.reads.lock().unwrap(), vec![start], "{case}");
-            }
-        });
-        if result.is_err() {
-            failures.push(case);
         }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
     }
-    assert!(failures.is_empty(), "failed rows: {failures:?}");
 }
