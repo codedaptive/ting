@@ -195,6 +195,263 @@ dependencies = [
 ]
 
 [[package]]
+name = "ccsrv-daemon"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-drain",
+ "ccsrv-hello",
+ "ccsrv-host",
+ "ccsrv-identity",
+ "ccsrv-install",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+ "ccsrv-stop",
+ "ccsrv-supervise",
+]
+
+[[package]]
+name = "ccsrv-drain"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-ready",
+]
+
+[[package]]
+name = "ccsrv-hello"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-local",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-host"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-drain",
+ "ccsrv-hello",
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-process",
+ "ccsrv-ready",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+]
+
+[[package]]
+name = "ccsrv-http"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+
+[[package]]
+name = "ccsrv-http-server"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-drain",
+ "ccsrv-http",
+ "ccsrv-identity",
+ "ccsrv-ready",
+ "ccsrv-sessions",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-identity"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+
+[[package]]
+name = "ccsrv-install"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-identity",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-ipc"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-local",
+ "ccsrv-pipes",
+ "ccsrv-ready",
+]
+
+[[package]]
+name = "ccsrv-link"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-sessions",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-local"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-pipes",
+]
+
+[[package]]
+name = "ccsrv-lock"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-lockfile",
+ "ccsrv-owner-only",
+]
+
+[[package]]
+name = "ccsrv-lockfile"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-owner-only",
+ "ccsrv-process",
+]
+
+[[package]]
+name = "ccsrv-mcp"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-http",
+ "ccsrv-http-server",
+ "ccsrv-sessions",
+]
+
+[[package]]
+name = "ccsrv-owner-only"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-parent"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-process",
+]
+
+[[package]]
+name = "ccsrv-pipes"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-owner-only",
+ "ccsrv-ready",
+ "sha2 0.10.9",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-process"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-reach"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-hello",
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-process",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-ready"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-relay"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-link",
+ "ccsrv-parent",
+ "ccsrv-reach",
+]
+
+[[package]]
+name = "ccsrv-server-lock"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-lockfile",
+ "ccsrv-process",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-sessions"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-ready",
+ "getrandom 0.4.3",
+]
+
+[[package]]
+name = "ccsrv-state"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-owner-only",
+ "ccsrv-pipes",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "ccsrv-stop"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-hello",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-supervise"
+version = "1.1.1"
+source = "git+https://github.com/codedaptive/ccsrvlib?rev=ac7f8adda0ceb5c5ea49a36df24714df7cfa43af#ac7f8adda0ceb5c5ea49a36df24714df7cfa43af"
+dependencies = [
+ "ccsrv-identity",
+ "libc",
+]
+
+[[package]]
 name = "ccting"
 version = "1.2.0"
 dependencies = [
@@ -1133,12 +1390,11 @@ dependencies = [
 name = "host-lock"
 version = "1.2.0"
 dependencies = [
- "libc",
+ "ccsrv-lock",
  "serde",
  "serde_json",
  "shared",
  "store",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2031,6 +2287,10 @@ version = "1.2.0"
 dependencies = [
  "builder",
  "builder-process",
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "ccsrv-mcp",
+ "ccsrv-relay",
  "ccvcslib",
  "host-lock",
  "index",
@@ -2040,14 +2300,12 @@ dependencies = [
  "serde",
  "serde_json",
  "server-core",
- "sha2 0.10.9",
  "shared",
  "source-files",
  "store",
  "tool-support",
  "watch-sync",
  "watcher",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2955,7 +3213,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.48.0",
 ]
 
 [[package]]
