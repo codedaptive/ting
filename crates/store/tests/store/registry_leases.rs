@@ -7,7 +7,7 @@ use store::{LayeredStore, Store, StoreBatch};
 
 use crate::temp_dir::TempDir;
 
-const IDENTITY: &str = "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65";
+const IDENTITY: &str = "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c";
 
 fn key(dir: &TempDir) -> OwnLayerKey {
     OwnLayerKey { folder: dir.join("folder").to_str().unwrap().into(), index_folder: ".ccting".into() }

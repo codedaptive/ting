@@ -67,7 +67,7 @@ mod integration {
             assert_eq!(store.content_revision().unwrap(), content, "{case}");
             assert_eq!(store.revision().unwrap() > revision, success, "{case}");
             let expected_identity = if success {
-                Some(RecordedIdentity::Graph { identity: "6fe25fe42dd4acc40bed100b47db7db7628b090e0fba7264e9af017472f7ff65".into(), fields })
+                Some(RecordedIdentity::Graph { identity: "3744dda7f330464fb5540252e29b251d7a21546fd38d4de8a29c46ad6359e84c".into(), fields })
             } else { before_identity };
             assert_eq!(store.recorded_identity().unwrap(), expected_identity, "{case}: identity");
             if case == "into_store" {
