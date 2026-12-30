@@ -16,7 +16,7 @@ fn guarded_paths(paths: &[String], admissions: Vec<PathAdmission>) -> (Vec<Strin
                 continue;
             }
             PathAdmission::Refused(reason) => reason,
-            PathAdmission::Undecided(_) => RefusalReason::Ignored,
+            PathAdmission::Undecided(_) => RefusalReason::NotRead,
         };
         refused.push(RefusedPath { path: path.clone(), reason });
     }

@@ -9,7 +9,7 @@ const SYNC: &str = r#"{"success":true,"cancelled":false,"filesChecked":4,"added"
     "removed":[],"unchanged":2,"failed":[],"nodesRemoved":1,"edgesReattached":0,"referencesResurrected":0,
     "extraction":{"success":true,"cancelled":false,"filesDiscovered":2,"filesIndexed":2,"filesUnsupported":0,
     "filesSkipped":0,"filesErrored":0,"nodesCreated":7,"edgesCreated":3,"referencesStored":5,"errors":[],
-    "resolutionError":null,"totalMs":12.5,"warnings":[]},"warnings":["owner warning"]}"#;
+    "resolutionError":null,"totalMs":12.5,"warnings":[]},"warnings":["owner warning"],"notRead":[]}"#;
 
 fn answer() -> SyncAnswer {
     SyncAnswer {
@@ -22,6 +22,7 @@ fn answer() -> SyncAnswer {
             errors: vec![], resolution_error: None, total_ms: 12.5, warnings: vec![],
         },
         warnings: vec!["owner warning".into()],
+        not_read: vec![],
     }
 }
 

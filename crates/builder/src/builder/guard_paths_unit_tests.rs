@@ -1,6 +1,6 @@
 use super::guarded_paths;
 use super::PathAdmission::{Admitted, Refused, Undecided};
-use super::RefusalReason::{Ignored, NotIndexable, OutsideRoot};
+use super::RefusalReason::{NotIndexable, NotRead, OutsideRoot};
 use super::RefusedPath;
 use ::index::ScopeVerdict;
 
@@ -21,7 +21,7 @@ fn guarded_paths_sort_and_dedup_admissions_but_keep_refusals_as_requested() {
         refused,
         [
             RefusedPath { path: "z/../x.rs".into(), reason: OutsideRoot },
-            RefusedPath { path: "./sparse.rs".into(), reason: Ignored },
+            RefusedPath { path: "./sparse.rs".into(), reason: NotRead },
             RefusedPath { path: "./a.bin".into(), reason: NotIndexable },
         ]
     );

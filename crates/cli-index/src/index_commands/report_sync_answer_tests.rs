@@ -6,7 +6,7 @@ use ::cli_support::ASCII_GLYPHS;
 
 fn answer(success: bool, added: &[&str], resolution_error: Option<&str>) -> SyncAnswer {
     SyncAnswer { success, cancelled: false, files_checked: 0, added: added.iter().map(|f| (*f).into()).collect(),
-        modified: vec![], removed: vec![], unchanged: 0, failed: vec![], nodes_removed: 0, edges_reattached: 0,
+        modified: vec![], removed: vec![], unchanged: 0, failed: vec![], not_read: vec![], nodes_removed: 0, edges_reattached: 0,
         references_resurrected: 0, warnings: vec![],
         extraction: BuildAnswer { success, cancelled: false, files_discovered: 0, files_indexed: 0,
             files_unsupported: 0, files_skipped: 0, files_errored: 0, nodes_created: 1234, edges_created: 0,

@@ -8,7 +8,6 @@ use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
-/// A sync that added `added` files, modified one and removed one; its other counts are set so a wrong sum shows.
 fn synced(added: usize) -> SyncAnswer {
     SyncAnswer {
         success: true,
@@ -39,6 +38,7 @@ fn synced(added: usize) -> SyncAnswer {
             warnings: vec![],
         },
         warnings: vec![],
+        not_read: vec![],
     }
 }
 

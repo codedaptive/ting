@@ -359,7 +359,8 @@ mod integration {
                 "filesSkipped": 0, "filesErrored": 0, "nodesCreated": 2, "edgesCreated": 1, "referencesStored": 0,
                 "errors": [], "resolutionError": null, "totalMs": 1.5, "warnings": []
             },
-            "warnings": []
+            "warnings": [],
+            "notRead": []
         });
         let rows = [
             ("held once asked", true, json!({"routed":true,"result":{"filesChanged":1,"sync":sync.clone()}})),

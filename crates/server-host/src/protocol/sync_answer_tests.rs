@@ -5,7 +5,6 @@ use ::server_core::protocol::{ErrorCode, QueuePlace};
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 
-/// A sync that added two files, modified one and removed one; its other counts differ so a wrong sum shows.
 fn synced() -> SyncAnswer {
     SyncAnswer {
         success: true,
@@ -36,6 +35,7 @@ fn synced() -> SyncAnswer {
             warnings: vec![],
         },
         warnings: vec!["w".into()],
+        not_read: vec![],
     }
 }
 
@@ -50,7 +50,8 @@ fn zut_sync_answer_replies_for_each_builder_outcome() {
             "filesSkipped": 0, "filesErrored": 0, "nodesCreated": 7, "edgesCreated": 6, "referencesStored": 4,
             "errors": [], "resolutionError": null, "totalMs": 12.5, "warnings": []
         },
-        "warnings": ["w"]
+        "warnings": ["w"],
+        "notRead": []
     });
     let rows: [(&str, Option<Result<SyncAnswer, WatchSyncError>>, Option<QueuePlace>, Result<Value, (ErrorCode, String, Option<&str>)>); 8] = [
         ("no builder", None, None, Ok(json!({"routed": false, "reason": "the index builder is not running"}))),

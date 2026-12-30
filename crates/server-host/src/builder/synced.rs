@@ -31,5 +31,6 @@ pub(crate) fn synced(added: &[&str], modified: &[&str], removed: &[&str]) -> Syn
             warnings: vec![],
         },
         warnings: vec![],
+        not_read: vec![],
     }
 }

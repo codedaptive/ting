@@ -48,7 +48,7 @@ fn a_sync_result_maps_field_for_field_with_its_extraction_as_a_build_answer() {
         removed: strings(&["src/d.rs"]),
         unchanged: 3,
         failed: strings(&["src/e.rs"]),
-        not_read: Vec::new(),
+        not_read: strings(&["src/unread.rs", "src/also-unread.rs"]),
         nodes_removed: 4,
         edges_reattached: 2,
         references_resurrected: 1,
@@ -84,12 +84,14 @@ fn a_sync_result_maps_field_for_field_with_its_extraction_as_a_build_answer() {
                 removed: strings(&["src/d.rs"]),
                 unchanged: 3,
                 failed: strings(&["src/e.rs"]),
+                not_read: strings(&["src/unread.rs", "src/also-unread.rs"]),
                 nodes_removed: 4,
                 edges_reattached: 2,
                 references_resurrected: 1,
                 extraction: build_answer(3, 11, Some("disk full"), 8.0),
                 warnings: strings(&["search sidecar: commit failed"]),
             },
+            serde_json::json!(["src/unread.rs", "src/also-unread.rs"]),
         ),
         (
             "nothing changed",
@@ -103,15 +105,19 @@ fn a_sync_result_maps_field_for_field_with_its_extraction_as_a_build_answer() {
                 removed: Vec::new(),
                 unchanged: 2,
                 failed: Vec::new(),
+                not_read: Vec::new(),
                 nodes_removed: 0,
                 edges_reattached: 0,
                 references_resurrected: 0,
                 extraction: build_answer(0, 0, None, 0.5),
                 warnings: Vec::new(),
             },
+            serde_json::json!([]),
         ),
     ];
-    for (name, result, answer) in rows {
-        assert_eq!(SyncAnswer::from(&result), answer, "{name}");
+    for (name, result, answer, not_read_json) in rows {
+        let actual = SyncAnswer::from(&result);
+        assert_eq!(actual, answer, "{name}");
+        assert_eq!(serde_json::to_value(&actual).unwrap()["notRead"], not_read_json, "{name}");
     }
 }
