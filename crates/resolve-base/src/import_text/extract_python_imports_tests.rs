@@ -44,7 +44,8 @@ fn zut_rule_70_path_alias_is_a_namespace_distinct_from_a_dotted_import() {
     assert_eq!(mappings.len(), 2);
     assert!(mappings.contains(&python_mapping("ordinary", "*", "task.py", true)));
     let loaded = mappings.iter().find(|m| m.0 == "loaded").unwrap();
-    assert_ne!(loaded.2, "task.py");
+    let path = loaded.2.rsplit_once(':').map(|(_, path)| path);
+    assert_eq!((loaded.0.as_str(), path), ("loaded", Some("task.py")));
     assert_eq!((loaded.1.as_str(), loaded.3, loaded.4, &loaded.5), ("*", false, true, &None));
 }
 

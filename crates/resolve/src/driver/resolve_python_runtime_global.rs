@@ -7,25 +7,8 @@ use ::resolve_base::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 
-use crate::python::builtins::PYTHON_BUILT_IN_TYPES;
-
-const BUILT_INS_BESIDE_TYPES: &str = "
-    abs aiter all anext any ascii bin breakpoint callable chr classmethod compile complex delattr dir divmod
-    enumerate eval exec filter format getattr globals hasattr hash help hex id input isinstance issubclass iter
-    len locals map max memoryview min next oct open ord pow print property range repr reversed round setattr
-    slice sorted staticmethod sum type vars zip
-    False None True NotImplemented Ellipsis copyright credits exit license quit
-    ArithmeticError AssertionError AttributeError BaseException BaseExceptionGroup BlockingIOError
-    BrokenPipeError BufferError BytesWarning ChildProcessError ConnectionAbortedError ConnectionError
-    ConnectionRefusedError ConnectionResetError DeprecationWarning EOFError EncodingWarning EnvironmentError
-    Exception ExceptionGroup FileExistsError FileNotFoundError FloatingPointError FutureWarning GeneratorExit
-    IOError ImportError ImportWarning IndentationError IndexError InterruptedError IsADirectoryError KeyError
-    KeyboardInterrupt LookupError MemoryError ModuleNotFoundError NameError NotADirectoryError
-    NotImplementedError OSError OverflowError PendingDeprecationWarning PermissionError ProcessLookupError
-    PythonFinalizationError RecursionError ReferenceError ResourceWarning RuntimeError RuntimeWarning
-    StopAsyncIteration StopIteration SyntaxError SyntaxWarning SystemError SystemExit TabError TimeoutError
-    TypeError UnboundLocalError UnicodeDecodeError UnicodeEncodeError UnicodeError UnicodeTranslateError
-    UnicodeWarning UserWarning ValueError Warning WindowsError ZeroDivisionError";
+use crate::python::builtins::is_python_builtin_name;
+use crate::python::class_members::python_ref_class;
 
 pub(super) fn resolve_python_runtime_global(
     r: &UnresolvedRef,
@@ -36,20 +19,14 @@ pub(super) fn resolve_python_runtime_global(
     }
     let (name, function) = r.reference_name.split_once('.')?;
     let identifier = |text: &str| PYTHON_IDENTIFIER.as_ref().is_some_and(|re| re.is_match(text));
-    if !identifier(name) || !identifier(function) || matches!(name, "self" | "cls") || is_built_in(name) {
+    if !identifier(name) || !identifier(function) || matches!(name, "self" | "cls") || is_python_builtin_name(name) {
         return None;
     }
     ctx.read_file(&r.file_path)?;
-    (!file_binds(name, &r.file_path, ctx)).then(|| every_file_named_function(function, r, ctx))
+    (!file_binds_or_types(name, &r.file_path, ctx)).then(|| every_file_named_function(function, r, ctx))
 }
 
-fn is_built_in(name: &str) -> bool {
-    (name.starts_with("__") && name.ends_with("__"))
-        || PYTHON_BUILT_IN_TYPES.contains(&name)
-        || BUILT_INS_BESIDE_TYPES.split_ascii_whitespace().any(|built_in| built_in == name)
-}
-
-fn file_binds(name: &str, file_path: &str, ctx: &dyn ResolutionContext) -> bool {
+fn file_binds_or_types(name: &str, file_path: &str, ctx: &dyn ResolutionContext) -> bool {
     let declared = ctx.get_nodes_in_file(file_path).iter().any(|n| match n.kind {
         NodeKind::Class => n.name == name,
         NodeKind::Function => n.name == name || takes_parameter(n, name),
@@ -65,7 +42,9 @@ fn file_binds(name: &str, file_path: &str, ctx: &dyn ResolutionContext) -> bool 
         .flat_map(|i| python_line_bindings(&lines, i, &statements, name))
         .any(|binding| match binding {
             PythonBinding::Global => false,
-            PythonBinding::Assign { value, .. } => !value.is_empty(),
+            PythonBinding::Assign { r#type, value, .. } => {
+                !value.is_empty() || r#type.is_some_and(|written| python_ref_class(&written, file_path, ctx).is_some())
+            }
             PythonBinding::Import { .. } | PythonBinding::Other => true,
         })
 }

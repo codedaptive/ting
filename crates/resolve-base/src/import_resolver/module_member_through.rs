@@ -2,7 +2,7 @@ use super::cache_key::cache_key;
 use super::js_import_resolver::JsImportResolver;
 use crate::context::ResolutionContext;
 use crate::import_path::{build_python_module_index, resolve_python_loaded_path};
-use crate::python::python_import_module_path;
+use crate::python::{python_enclosing_functions, python_import_module_path};
 use crate::types::{ImportMapping, UnresolvedRef};
 use ::shared::{EdgeKind, Language, Node, ReferenceKind};
 
@@ -40,7 +40,13 @@ impl JsImportResolver {
         let (start, rest) = load.split_once(':')?;
         let (end, location) = rest.split_once(':')?;
         let line = usize::try_from(r.line).ok()?;
-        if line <= start.parse::<usize>().ok()? || line >= end.parse::<usize>().ok()? {
+        let end = end.parse::<usize>().ok()?;
+        if line >= end {
+            return None;
+        }
+        if line <= start.parse::<usize>().ok()?
+            && (end != usize::MAX || python_enclosing_functions(r, ctx).is_empty())
+        {
             return None;
         }
         let from = if location.starts_with("./") {

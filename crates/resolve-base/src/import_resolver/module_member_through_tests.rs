@@ -61,6 +61,41 @@ dotted.work()
 }
 
 #[test]
+fn zut_rule_70_earlier_function_reads_later_module_load_unless_shadowed() {
+    let source = "def run():\n    m.work()\ndef shadow(m):\n    m.work()\nm.work()\ns = importlib.util.spec_from_file_location('task', 'task.py')\nm = importlib.util.module_from_spec(s)\nrun()\n";
+    let mut run = python_decl(NodeKind::Function, "run", "main.py", 1, "run");
+    run.end_line = 2;
+    let mut shadow = python_decl(NodeKind::Function, "shadow", "main.py", 3, "shadow");
+    shadow.end_line = 4;
+    let ctx = project(
+        &[("main.py", source), ("pkg/task.py", "def work(): pass")],
+        vec![
+            run,
+            shadow,
+            python_decl(NodeKind::Function, "work", "pkg/task.py", 1, "work"),
+        ],
+    );
+    let resolver = JsImportResolver::new();
+    for (line, target) in [(2, Some("work@pkg/task.py:1")), (4, None), (5, None)] {
+        let r = uref(
+            "caller",
+            "m.work",
+            ReferenceKind::Edge(EdgeKind::Calls),
+            "main.py",
+            Language::Python,
+            line,
+        );
+        assert!(resolver.admits(&r, &ctx));
+        let found = resolver.resolve_via_import(&r, &ctx);
+        assert_eq!(
+            found.map(|f| (f.target_node_id, f.resolved_by, f.confidence)),
+            target.map(|id| (id.to_owned(), ResolvedBy::Import, 0.85)),
+            "line {line}"
+        );
+    }
+}
+
+#[test]
 fn zut_rule_70_loaded_alias_respects_binding_order_and_parameter_shadowing() {
     let source = "m.work()\ns = importlib.util.spec_from_file_location('unused', 'task.py')\nm = importlib.util.module_from_spec(s)\ndef f(m):\n    m.work()\nm.work()\nm = other\nm.work()\n";
     let mut shadow = python_decl(NodeKind::Function, "f", "main.py", 4, "f");

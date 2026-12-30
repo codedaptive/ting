@@ -60,6 +60,46 @@ fn zut_runtime_global_batch_route_links_every_file_named_module_function() {
     let metadata = serde_json::json!({"confidence": 0.7, "resolvedBy": "instance-method", "refName": "host.die"});
     assert_eq!(edges, [("a".to_string(), metadata.clone()), ("b".to_string(), metadata)]);
     assert_eq!((result.stats.total, result.stats.resolved, result.stats.unresolved), (1, 1, 0));
+    assert!(result.resolved[0].by_name);
+}
+
+#[test]
+fn zut_runtime_global_annotated_project_class_keeps_typed_target_despite_file_named_decoy() {
+    let at = |id: &str, kind, name: &str, qualified: &str, file: &str, start, end| {
+        let mut n = node(id, kind, name, qualified, file, Language::Python, start);
+        n.end_line = end;
+        n
+    };
+    for (annotation, expected) in [("Database", ("typed", 0.9)), ("object", ("decoy", 0.7))] {
+        let mut ctx = context_of(vec![
+            at("host", NodeKind::Variable, "host", "host", "caller.py", 1, 1),
+            at("caller", NodeKind::Function, "caller", "caller", "caller.py", 2, 3),
+            at("class", NodeKind::Class, "Database", "Database", "caller.py", 5, 7),
+            at("typed", NodeKind::Method, "query", "Database::query", "caller.py", 6, 7),
+            at("decoy", NodeKind::Function, "query", "query", "share/query.py", 1, 2),
+        ]);
+        ctx.add_disk_file(
+            "caller.py",
+            &format!("host: {annotation}\ndef caller():\n    host.query()\n\nclass Database:\n    def query(self):\n        pass\n"),
+        );
+        let refs = [UnresolvedReference {
+            from_node_id: "caller".into(),
+            reference_name: "host.query".into(),
+            reference_kind: EdgeKind::Calls.into(),
+            line: 3,
+            column: 4,
+            file_path: Some("caller.py".into()),
+            language: Some(Language::Python),
+            ..Default::default()
+        }];
+        let ControlFlow::Continue(result) =
+            ReferenceResolver::new(&ctx).resolve_all_with_progress(&refs, &mut |_| ControlFlow::Continue(()))
+        else {
+            panic!("unexpected stop")
+        };
+        let found: Vec<_> = result.resolved.iter().map(|m| (m.target_node_id.as_str(), m.confidence)).collect();
+        assert_eq!(found, [expected], "{annotation}");
+    }
 }
 
 #[test]
@@ -111,6 +151,7 @@ fn zut_runtime_global_eligibility_by_reference_and_file_bindings() {
     for name in ["self.land", "cls.land", "str.land", "print.land", "__name__.land", "host.json.land", "host().land", "land"] {
         assert_eq!(answer(&ctx, name, calls, Language::Python), None, "{name}");
     }
+    assert_eq!(answer(&ctx, "__host__.land", calls, Language::Python), linked());
     assert_eq!(answer(&ctx, "host.missing", calls, Language::Python), Some(None));
     assert_eq!(answer(&ctx, "host.land", ReferenceKind::FunctionRef, Language::Python), None);
     assert_eq!(answer(&ctx, "host.land", calls, Language::Typescript), None);
