@@ -42,7 +42,6 @@ fn registry_case(name: &str) {
 macro_rules! cases {
     ($($name:ident),+ $(,)?) => { $(
         #[test]
-        #[ignore = "waits for server tokens-saved-host-b (nxlmvxwv#9)"]
         fn $name() { registry_case(stringify!($name)); }
     )+ };
 }
