@@ -104,6 +104,43 @@ fn base_unfinished_index_reads_the_queue_then_ensures() {
     }
 }
 
+#[derive(Default)]
+struct Owed {
+    called: std::sync::OnceLock<std::path::PathBuf>,
+    none: bool,
+}
+
+impl ProjectBuilder for Owed {
+    fn ensure_in(&self, root: &Path, anchor: &Path, folder: Option<&str>) -> ProjectEnsureOutcome {
+        assert_eq!(root, anchor);
+        assert_eq!(folder, Some(".named"));
+        self.called.set(root.to_path_buf()).unwrap();
+        if self.none {
+            ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+        } else {
+            ProjectEnsureOutcome::Ready { root: root.to_path_buf() }
+        }
+    }
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { panic!("unexpected ensure") }
+    fn release(&self, _: &Path) {}
+    fn stop(&self) {}
+}
+
+#[test]
+fn owed_root_queues_once_only_for_an_ensuring_pick() {
+    for (ensure, none) in [(true, false), (false, false), (true, true)] {
+        let tmp = TempDir::new("cli-owed");
+        super::owed_rebuild_root_tests::rebuild_lock(&tmp.path, 2_147_483_647);
+        let builder = Arc::new(Owed { none, ..Owed::default() });
+        let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
+            .with_builder(builder.clone());
+        let pick = if ensure { CliRoot::pick } else { CliRoot::pick_without_builder };
+        let picked = pick(&engine, &tmp.path, true, Some(".named"));
+        assert!(matches!(picked, CliRoot::Building(root) if root == tmp.path), "ensure={ensure}, none={none}");
+        assert_eq!(builder.called.get(), ensure.then_some(&tmp.path), "ensure={ensure}, none={none}");
+    }
+}
+
 struct Running;
 
 impl ProjectBuilder for Running {

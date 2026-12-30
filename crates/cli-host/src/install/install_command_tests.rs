@@ -103,7 +103,7 @@ mod integration {
             assert!(!f.home(path).exists(), "unexpected {path}");
         }
         assert!(f.system.lines().is_empty());
-        assert!(out.contains("detected: claude, codex"));
+        assert!(out.lines().any(|line| line == "detected: claude, codex"));
         assert!(out.lines().any(|line| line == "run with -y to wire them"));
     }
 

@@ -143,6 +143,8 @@ impl CliRoot {
             }
             return Self::disk_root(engine, root, folder, ensure);
         }
+        let owed = if ensure { super::queue_owed_rebuild::queue_owed_rebuild(engine, start, exact, folder) } else { super::owed_rebuild_root::owed_rebuild_root(start, exact, folder) };
+        if let Some(root) = owed { return Self::Building(root); }
         if engine.state_dir.is_none() || (ensure && engine.builder.is_none()) {
             return Self::Missing;
         }

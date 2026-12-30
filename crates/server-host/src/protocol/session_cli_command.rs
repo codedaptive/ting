@@ -59,6 +59,7 @@ impl Session {
         };
         let mut status_registry = None;
         let (picked, (layer_state, queue_place, not_read_in_time), index_built) = if own {
+            let _ = super::queue_owed_rebuild::queue_owed_rebuild(&self.engine, &request.start, request.start_is_root, request.folder.as_deref());
             let root = command.own_index_root(&request, &self.engine.projects);
             if root.as_deref().and_then(|root| self.engine.lineage_over(root)).is_some() {
                 return serialize(::server_core::protocol::CliCommandAnswer::default());

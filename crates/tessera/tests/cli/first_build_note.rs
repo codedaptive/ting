@@ -136,7 +136,7 @@ pub(crate) fn is_building_answer(root: &std::path::Path, answer: &serde_json::Va
     }
 }
 
-fn format_ten(root: &std::path::Path) {
+pub(crate) fn format_ten(root: &std::path::Path) {
     let path = ::store::location::database_path(root);
     ::store::Store::open_writer(&path).unwrap().close().unwrap();
     let db = rusqlite::Connection::open(&path).unwrap();

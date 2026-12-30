@@ -37,6 +37,7 @@ mod process_slot;
 mod process_slot_tests;
 mod prompt_hook_quiet;
 mod project_register_command;
+mod rebuild_window_note;
 mod repo;
 mod routed_tool_commands;
 mod server_answered_commands;
@@ -131,18 +132,7 @@ fn serve_case(args: &[&str], cwd: &Path, tools: Option<&str>, no_daemon: Option<
         );
         let _ = finished.send((code, String::from_utf8(err).unwrap()));
     });
-    // The replies are read before `writer` is dropped: the proxy, as the fork's, ends at stdin EOF and drops
-    // the replies it has not written yet. The lines come through a thread so each wait is bounded, and a
-    // reply that never comes fails the test instead of hanging it; a closed output (a refused launch) ends the
-    // reading with the replies so far.
-    let (sent, received) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
-        for line in BufReader::new(output).lines() {
-            if sent.send(line).is_err() {
-                return;
-            }
-        }
-    });
+    let received = reply_lines(output);
     let mut replies: Vec<Value> = Vec::new();
     while replies.len() < requests.len() {
         match received.recv_timeout(REPLY_WAIT) {
@@ -161,6 +151,18 @@ fn serve_case(args: &[&str], cwd: &Path, tools: Option<&str>, no_daemon: Option<
     });
     replies.sort_by_key(|reply| reply["id"].as_u64());
     (code, replies, err)
+}
+
+fn reply_lines(output: impl std::io::Read + Send + 'static) -> std::sync::mpsc::Receiver<std::io::Result<String>> {
+    let (sent, received) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for line in BufReader::new(output).lines() {
+            if sent.send(line).is_err() {
+                return;
+            }
+        }
+    });
+    received
 }
 
 fn call(id: u64, project_path: &str) -> Value {

@@ -69,6 +69,15 @@ pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
 mod queued_layer_state;
+mod older_format_on_disk;
+mod owed_rebuild_root;
+#[cfg(test)]
+mod owed_rebuild_root_tests;
+mod queue_owed_rebuild;
+#[cfg(test)]
+mod queue_owed_rebuild_tests;
+mod queue_open_build;
+pub(crate) use queue_open_build::queue_open_build;
 #[cfg(test)]
 mod queued_layer_state_tests;
 mod rebuild_kind_in_progress;

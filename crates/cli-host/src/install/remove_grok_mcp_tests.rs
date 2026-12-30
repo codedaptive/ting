@@ -13,6 +13,9 @@ mod integration {
             ("gone", r#"[{"name":"other"}]"#, None, Ok(true), "it is gone"),
             ("changed", r#"[{"name":"ccting","command":"other"}]"#, None, Ok(false), "changed since install"),
             ("default", ours, None, Ok(true), "removed"),
+            ("unknown", r#"[{"name":"ccting"}]"#, None, Ok(false), "cannot verify"),
+            ("nested", r#"[{"name":"ccting","args":["/other"]}]"#, None, Ok(false), "changed since install"),
+            ("wrapped", r#"[{"name":"ccting","command":{"args":["/ours"]}}]"#, None, Ok(true), "removed"),
             ("url", r#"[{"name":"ccting","url":"https://example.org"}]"#, None, Ok(false), "changed since install"),
             ("scope", ours, Some("project"), Ok(true), "removed"),
             ("list", ours, None, Err("cannot list Grok Build's MCP servers: failed"), ""),
@@ -24,7 +27,7 @@ mod integration {
                 let grok = f.grok(stdout);
                 calls.push(format!("{grok} mcp list --json"));
                 match case {
-                    "default" | "remove" => calls.push(format!("{grok} mcp remove --scope user ccting")),
+                    "default" | "wrapped" | "remove" => calls.push(format!("{grok} mcp remove --scope user ccting")),
                     "scope" => calls.push(format!("{grok} mcp remove --scope project ccting")),
                     _ => {}
                 }

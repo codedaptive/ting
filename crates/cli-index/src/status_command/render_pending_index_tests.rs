@@ -22,8 +22,8 @@ fn pending_index_has_only_identity_and_job() {
         (Some((&failed, None)), "[ERR] Layer build: failed: boom", json!({"layerBuild":{"state":"failed","message":"boom"}})),
         (Some((&LayerState::OlderFormat, None)), "[!] older format: rebuilt on the next open",
             json!({"indexJob":"olderFormat"})),
-        (Some((&LayerState::OlderFormat, Some(&queued))), "[!] older format: rebuilt on the next open",
-            json!({"indexJob":"olderFormat"})),
+        (Some((&LayerState::OlderFormat, Some(&queued))), "[!] older format: rebuild queued, place 3",
+            json!({"indexJob":"olderFormat", "queuePlace":3})),
     ] {
         let render = |json| {
             let mut out = Vec::new();
