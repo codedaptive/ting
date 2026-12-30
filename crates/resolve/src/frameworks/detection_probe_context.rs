@@ -1,34 +1,38 @@
-use std::cell::Cell;
+use std::cell::OnceCell;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use ::resolve_base::context::{FileReads, ResolutionContext};
 use ::shared::{DirState, FileSource, Language, Node, NodeKind};
 
+use super::detection_probe_source::DetectionProbeSource;
+
 pub(super) struct DetectionProbeContext<'a> {
     inner: &'a dyn ResolutionContext,
-    unread: Cell<bool>,
+    unread: Arc<AtomicBool>,
+    source: OnceCell<Option<DetectionProbeSource<'a>>>,
 }
 
 impl<'a> DetectionProbeContext<'a> {
     pub(super) fn new(inner: &'a dyn ResolutionContext) -> Self {
         Self {
             inner,
-            unread: Cell::new(false),
+            unread: Arc::default(),
+            source: OnceCell::new(),
         }
     }
 
     pub(super) fn unread(&self) -> bool {
-        self.unread.get()
+        self.unread.load(Ordering::Relaxed)
     }
 }
 
 impl ResolutionContext for DetectionProbeContext<'_> {
     fn dir_state(&self, path: &str) -> DirState {
         let state = self.inner.dir_state(path);
-        if state == DirState::NotRead {
-            self.unread.set(true);
-        }
+        self.unread
+            .fetch_or(state == DirState::NotRead, Ordering::Relaxed);
         state
     }
 
@@ -97,7 +101,15 @@ impl ResolutionContext for DetectionProbeContext<'_> {
     }
 
     fn file_source(&self) -> Option<&dyn FileSource> {
-        self.inner.file_source()
+        self.source
+            .get_or_init(|| {
+                self.inner.file_source().map(|inner| DetectionProbeSource {
+                    inner,
+                    unread: Arc::clone(&self.unread),
+                })
+            })
+            .as_ref()
+            .map(|source| source as &dyn FileSource)
     }
 
     fn read_file(&self, path: &str) -> Option<String> {

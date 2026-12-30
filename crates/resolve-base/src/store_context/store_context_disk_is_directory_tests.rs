@@ -1,9 +1,14 @@
-use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+// codechi:test zut
+use std::path::PathBuf;
+use std::sync::Arc;
 
 use super::{MemoBounds, StoreContext};
 use crate::context::ResolutionContext;
-use ::shared::{DirListing, DirState, Edge, EdgeKind, FileMetadata, FileRead, FileRecord, FileRequest, FileSource, FileSourceError, Language, Node, NodeKind, ReferenceKind, UnnamedEntry, UnresolvedReference};
+use crate::test_support::DirectorySource;
+use ::shared::{
+    DirState, Edge, EdgeKind, FileRecord, Language, Node, NodeKind, ReferenceKind,
+    UnresolvedReference,
+};
 use ::store::{CountReads, DominantFileResult, EdgeReads, FileReads, GraphCounts, NameSubstringMatch, NameSubstringOptions, NodeReads, ReferenceReads, StoreError, SyncReads};
 
 struct NoReads;
@@ -57,28 +62,6 @@ impl CountReads for NoReads {
     fn edge_kind_counts(&self) -> Result<Vec<(EdgeKind, usize)>, StoreError> { panic!("unexpected store read") }
     fn file_language_counts(&self) -> Result<Vec<(Language, usize)>, StoreError> { panic!("unexpected store read") }
     fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> { panic!("unexpected store read") }
-}
-
-#[derive(Default)]
-struct DirectorySource { reads: Mutex<Vec<PathBuf>> }
-
-impl FileSource for DirectorySource {
-    fn read_files(&self, _: &[FileRequest], _: u64) -> Vec<Result<FileRead, FileSourceError>> { panic!("unexpected read") }
-    fn list_directory(&self, _: &Path) -> Result<DirListing, FileSourceError> { panic!("unexpected listing") }
-    fn unnamed_paths(&self, _: &Path) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> { panic!("unexpected listing") }
-    fn is_dir(&self, path: &Path) -> bool { self.dir_state(path) == DirState::Dir }
-    fn dir_state(&self, path: &Path) -> DirState {
-        self.reads.lock().unwrap().push(path.to_path_buf());
-        match path.file_name().and_then(|name| name.to_str()) {
-            Some("dir") => DirState::Dir,
-            Some("unread") => DirState::NotRead,
-            _ => DirState::NotDir,
-        }
-    }
-    fn canonicalize(&self, _: &Path) -> Result<PathBuf, FileSourceError> { panic!("unexpected canonicalize") }
-    fn metadata(&self, _: &Path) -> Result<FileMetadata, FileSourceError> { panic!("unexpected metadata") }
-    fn symlink_metadata(&self, _: &Path) -> Result<FileMetadata, FileSourceError> { panic!("unexpected metadata") }
-    fn read_link(&self, _: &Path) -> Result<PathBuf, FileSourceError> { panic!("unexpected link") }
 }
 
 #[test]

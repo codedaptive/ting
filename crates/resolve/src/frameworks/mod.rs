@@ -3,6 +3,7 @@ mod aspnet;
 mod astro;
 mod cics;
 mod detection_probe_context;
+mod detection_probe_source;
 pub mod extract_frameworks;
 mod express;
 mod extract_tail_ident;
@@ -55,6 +56,8 @@ mod applicable_frameworks_tests;
 #[cfg(test)]
 mod detection_probe_context_tests;
 #[cfg(test)]
+mod detection_probe_source_tests;
+#[cfg(test)]
 mod extract_frameworks_tests;
 #[cfg(test)]
 mod extract_tail_ident_tests;
@@ -64,6 +67,8 @@ mod framework_registry_all_tests;
 mod framework_registry_default_tests;
 #[cfg(test)]
 mod framework_registry_detect_tests;
+#[cfg(test)]
+mod framework_registry_detect_report_tests;
 #[cfg(test)]
 mod framework_registry_get_tests;
 #[cfg(test)]
