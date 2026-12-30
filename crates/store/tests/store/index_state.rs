@@ -79,6 +79,55 @@ fn zit_the_overlay_count_moves_without_the_base_count() {
     assert_eq!(Store::open_reader(&dir.index()).unwrap().write_count().unwrap(), 1);
 }
 
+fn overlay_over_one_job(label: &str) -> (TempDir, std::path::PathBuf) {
+    let dir = TempDir::new(label);
+    let base = Store::open_writer(&dir.index()).unwrap();
+    finish_adding(&base, "base").unwrap();
+    let overlay = dir.join("overlay.db");
+    let layer = LayeredStore::create(&overlay, Box::new(base)).unwrap();
+    for _ in 0..2 {
+        layer.begin_index_job(AT).unwrap();
+        layer.finish_index_job(&StoreBatch::default(), &[], AT).unwrap();
+    }
+    (dir, overlay)
+}
+
+#[test]
+fn zit_layer_write_count_answers_an_overlay_whose_base_is_missing() {
+    let (dir, overlay) = overlay_over_one_job("layer-write-count-base-missing");
+    let base = dir.index();
+    for suffix in ["", "-wal", "-shm"] {
+        let file = std::path::PathBuf::from(format!("{}{suffix}", base.display()));
+        if file.exists() {
+            std::fs::remove_file(file).unwrap();
+        }
+    }
+    assert!(!base.exists());
+    let before = std::fs::read(&overlay).unwrap();
+    assert_eq!(Store::layer_write_count(&overlay).unwrap(), 2);
+    assert!(std::fs::read(&overlay).unwrap() == before, "the probe changed the overlay file");
+}
+
+#[test]
+fn zit_layer_write_count_answers_an_overlay_whose_base_is_locked() {
+    let (dir, overlay) = overlay_over_one_job("layer-write-count-base-locked");
+    let lock = rusqlite::Connection::open(dir.index()).unwrap();
+    lock.busy_timeout(std::time::Duration::ZERO).unwrap();
+    lock.execute_batch("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE").unwrap();
+    assert_eq!(Store::layer_write_count(&overlay).unwrap(), 2);
+    lock.execute_batch("COMMIT").unwrap();
+}
+
+#[test]
+fn zit_layer_write_count_answers_a_plain_index() {
+    let dir = TempDir::new("layer-write-count-plain");
+    let store = Store::open_writer(&dir.index()).unwrap();
+    finish_adding(&store, "a").unwrap();
+    finish_adding(&store, "b").unwrap();
+    drop(store);
+    assert_eq!(Store::layer_write_count(&dir.index()).unwrap(), 2);
+}
+
 #[test]
 fn zit_read_one_state_reads_again_after_a_write_on_another_connection() {
     let dir = TempDir::new("index-state-bracket");

@@ -10,6 +10,7 @@ mod layer_origin;
 mod layer_origin_recorded;
 mod layer_stamps;
 mod layer_state;
+mod layer_write_count;
 mod mark_copied_in;
 mod own_completion;
 mod read_one_state;
@@ -39,6 +40,8 @@ mod finish_index_job_tests;
 mod layer_origin_recorded_tests;
 #[cfg(test)]
 mod layer_stamps_tests;
+#[cfg(test)]
+mod layer_write_count_tests;
 #[cfg(test)]
 mod mark_copied_in_tests;
 #[cfg(test)]

@@ -29,15 +29,24 @@ mod integration {
     use rusqlite::Connection;
 
     #[test]
-    fn zit_needs_rebuild_is_true_only_for_an_older_recorded_version() {
+    fn zit_needs_rebuild_is_true_for_any_other_recorded_version() {
         use persistence_kit::Storage;
+
+        const NEWER: i32 = STORE_SCHEMA_VERSION + 1;
 
         let root = TestDir::new("needs-rebuild-versions");
         let mut failures = Vec::new();
-        for (version, expected) in [(9, true), (10, true), (11, true), (12, false), (0, false)] {
+        for (version, expected) in [
+            (9, true),
+            (10, true),
+            (11, true),
+            (12, false),
+            (NEWER, true),
+            (0, false),
+        ] {
             let path = root.join(&format!("{version}.db"));
             match version {
-                9 | 10 | 11 => {
+                9 | 10 | 11 | NEWER => {
                     let kit = crate::database::kit_storage(&path, 1.0).unwrap();
                     let mut schema = crate::schema::store_schema();
                     schema.version = version;

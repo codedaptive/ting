@@ -56,6 +56,7 @@ pub(super) mod reader_open_error;
 pub(super) mod reader_store;
 pub(super) mod reconnect;
 pub(super) mod require_layer_kind;
+pub(super) mod require_store_schema_version;
 pub(super) mod require_writer;
 pub(super) mod rows;
 pub(super) mod same_folder;
@@ -137,6 +138,8 @@ mod reconnect_tests;
 mod require_layer_kind_tests;
 #[cfg(test)]
 mod same_folder_tests;
+#[cfg(test)]
+mod require_store_schema_version_tests;
 #[cfg(test)]
 mod schema_version_tests;
 #[cfg(test)]

@@ -8,6 +8,7 @@ use super::check_layer_name::check_layer_name;
 use crate::location::IdentityName;
 use crate::database::base::connection::Connection;
 use crate::database::base::require_layer_kind::require_layer_kind;
+use crate::database::base::require_store_schema_version::require_store_schema_version;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::index_state::LayerOrigin;
@@ -28,13 +29,12 @@ pub(in crate::database) fn reader_store(
     if found > 0 {
         require_recorded_kind(&storage, path, overlay, found)?;
     }
-    if found != STORE_SCHEMA_VERSION {
-        return Err(StoreError::SchemaVersion {
-            found,
-            expected: STORE_SCHEMA_VERSION,
-        });
-    }
-    let record = check_layer_name(storage.row_store().as_ref(), path, name)?;
+    require_store_schema_version(found)?;
+    let record = check_layer_name(
+        storage.row_store().as_ref(),
+        path,
+        name,
+    )?;
     Ok(Store {
         connection: Mutex::new(Connection::open(storage, path)),
         path: path.to_path_buf(),

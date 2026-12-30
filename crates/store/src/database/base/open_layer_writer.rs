@@ -11,6 +11,7 @@ use crate::database::base::connection::Connection;
 use crate::database::base::kit_error::kit_error;
 use crate::database::base::kit_storage::kit_storage;
 use crate::database::base::require_layer_kind::require_layer_kind;
+use crate::database::base::require_store_schema_version::require_store_schema_version;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::index_state::LayerOrigin;
@@ -18,10 +19,8 @@ use crate::database::search_counts::mark_search_counts_pending::mark_search_coun
 use crate::database::wal::storage_wal_bytes::storage_wal_bytes;
 use crate::database::wal::wal_heal_thread::WalHealThread;
 use crate::database::wal::WAL_HEAL_THRESHOLD_BYTES;
-use crate::schema::is_older_store_version;
 use crate::schema::store_schema;
 use crate::schema::STORE_KIT_ID;
-use crate::schema::STORE_SCHEMA_VERSION;
 
 impl Store {
     pub(in crate::database) fn open_layer_writer(
@@ -37,11 +36,8 @@ impl Store {
                 .map_err(StoreError::Kit)
         };
         let recorded = version()?;
-        if is_older_store_version(recorded) || recorded > STORE_SCHEMA_VERSION {
-            return Err(StoreError::SchemaVersion {
-                found: recorded,
-                expected: STORE_SCHEMA_VERSION,
-            });
+        if recorded > 0 {
+            require_store_schema_version(recorded)?;
         }
         let record = if recorded > 0 {
             check_layer_name(storage.row_store().as_ref(), path, IdentityName::of(path).as_ref())?
@@ -52,13 +48,7 @@ impl Store {
         storage
             .open(&store_schema())
             .map_err(|err| kit_error(err, path))?;
-        let found = version()?;
-        if found != STORE_SCHEMA_VERSION {
-            return Err(StoreError::SchemaVersion {
-                found,
-                expected: STORE_SCHEMA_VERSION,
-            });
-        }
+        require_store_schema_version(version()?)?;
         let mut store = Store {
             connection: Mutex::new(Connection::open(storage, path)),
             path: path.to_path_buf(),

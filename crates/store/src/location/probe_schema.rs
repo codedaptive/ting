@@ -2,7 +2,6 @@ use std::path::Path;
 
 use crate::database::admitted_version;
 use crate::database::READER_BUSY_TIMEOUT_SECS;
-use crate::schema::is_older_store_version;
 use crate::schema::STORE_KIT_ID;
 
 use super::schema_probe_result::SchemaProbeResult;
@@ -24,6 +23,6 @@ impl crate::Store {
         admitted_version(path, STORE_KIT_ID, READER_BUSY_TIMEOUT_SECS)
             .ok()
             .flatten()
-            .is_some_and(|(_, version)| is_older_store_version(version))
+            .is_some_and(|(_, version)| version > 0 && crate::database::require_store_schema_version(version).is_err())
     }
 }

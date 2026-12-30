@@ -27,6 +27,7 @@ pub(crate) use base::kit_refused_foreign_file::kit_refused_foreign_file;
 pub(crate) use base::kit_storage::kit_storage;
 pub(crate) use base::reader_busy_timeout_secs::READER_BUSY_TIMEOUT_SECS;
 pub(crate) use status_busy_timeout::STATUS_BUSY_TIMEOUT_SECS;
+pub(crate) use base::require_store_schema_version::require_store_schema_version;
 #[cfg(any(test, feature = "test-support"))]
 pub use base::open_connections::open_connections;
 pub use base::Store;
