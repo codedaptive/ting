@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 pub(super) struct HttpSessionEntry {
-    pub(super) session: Arc<Session>,
+    pub(super) session: Session,
     pub(super) last_use: Arc<Mutex<Instant>>,
 }
 

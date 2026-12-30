@@ -10,10 +10,7 @@ mod http_listener_stop;
 mod http_session_entry;
 mod http_session_idle;
 mod http_sessions;
-mod http_sessions_end;
-mod http_sessions_find;
 mod http_sessions_live_count;
-mod http_sessions_open;
 mod http_shared;
 mod peers_from_headers;
 mod probe_http_server;
@@ -53,13 +50,9 @@ mod answer_mcp_post_tests;
 #[cfg(test)]
 mod find_header_tests;
 #[cfg(test)]
-mod http_sessions_end_tests;
-#[cfg(test)]
-mod http_sessions_find_tests;
-#[cfg(test)]
 mod http_sessions_live_count_tests;
 #[cfg(test)]
-mod http_sessions_open_tests;
+mod initialize_http_session;
 #[cfg(test)]
 mod http_shared_tests;
 #[cfg(test)]

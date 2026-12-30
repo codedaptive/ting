@@ -28,7 +28,7 @@ impl ccsrv_mcp::HttpApp for TingHttp {
         let mut activity = lock_ignoring_poison(&self.activity);
         activity.retain(|stamp| stamp.strong_count() != 0);
         activity.push(Arc::downgrade(&last_use));
-        HttpSessionEntry { session: Arc::new(session), last_use }
+        HttpSessionEntry { session, last_use }
     }
 
     fn touch(&self) {
