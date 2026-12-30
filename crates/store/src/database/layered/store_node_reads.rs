@@ -1,9 +1,14 @@
-use ::shared::{Node, NodeKind};
+use ::shared::{Language, Node, NodeKind};
+use persistence_kit::StoragePredicate;
 
 use super::node_reads::NodeReads;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::explore::{NameSubstringMatch, NameSubstringOptions};
+use crate::database::query::ascending::ascending;
+use crate::database::query::query_mapped::query_mapped;
+use crate::database::query::text_eq::text_eq;
+use crate::row::node_from_row;
 
 impl NodeReads for Store {
     fn node_by_id(&self, id: &str) -> Result<Option<Node>, StoreError> {
@@ -36,10 +41,25 @@ impl NodeReads for Store {
 
     fn nodes_by_language_and_kind(
         &self,
-        language: ::shared::Language,
+        language: Language,
         kind: NodeKind,
     ) -> Result<Vec<Node>, StoreError> {
-        Store::nodes_by_language_and_kind(self, language, kind)
+        if let Some(layer) = self.layer.as_deref() {
+            return NodeReads::nodes_by_language_and_kind(layer, language, kind);
+        }
+        let predicate = StoragePredicate::And(vec![
+            text_eq("nodes", "language", language.as_str()),
+            text_eq("nodes", "kind", kind.as_str()),
+        ]);
+        let order = ascending("nodes", &["file_path", "start_line", "id"]);
+        query_mapped(
+            self.rows().as_ref(),
+            "nodes",
+            Some(&predicate),
+            &order,
+            None,
+            node_from_row,
+        )
     }
 
     fn nodes_by_name_prefix(&self, prefix: &str, limit: usize) -> Result<Vec<Node>, StoreError> {

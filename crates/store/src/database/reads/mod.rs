@@ -43,7 +43,6 @@ pub(super) mod node_by_id;
 pub(super) mod nodes_by_file;
 pub(super) mod nodes_by_ids;
 pub(super) mod nodes_by_kind;
-pub(super) mod nodes_by_language_and_kind;
 pub(super) mod nodes_by_lower_name;
 pub(super) mod nodes_by_name;
 pub(super) mod nodes_by_name_prefix;
@@ -137,8 +136,6 @@ mod nodes_by_file_tests;
 mod nodes_by_ids_tests;
 #[cfg(test)]
 mod nodes_by_kind_tests;
-#[cfg(test)]
-mod nodes_by_language_and_kind_tests;
 #[cfg(test)]
 mod nodes_by_lower_name_tests;
 #[cfg(test)]
