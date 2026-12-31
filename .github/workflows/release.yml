@@ -440,6 +440,56 @@ jobs:
           retention-days: 1
 
   # ---- Create the GitHub release and notify the tap ----
+  verify-archives:
+    name: Run packaged command on ${{ matrix.platform }}
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+    needs: [build-macos, build-linux, sign-windows]
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: blacksmith-12vcpu-macos-27, platform: macos-arm64, arch: ARM64}
+          - {runner: blacksmith-16vcpu-ubuntu-2204, platform: linux-x86_64, arch: X64}
+          - {runner: blacksmith-16vcpu-ubuntu-2204-arm, platform: linux-arm64, arch: ARM64}
+          - {runner: blacksmith-16vcpu-windows-2025, platform: windows-x64, arch: X64}
+          - {runner: windows-11-arm, platform: windows-arm64, arch: ARM64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: ${{ matrix.platform }}
+          path: package
+      - name: Verify installed version
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = "$ARCH"
+          base="package/ccting-$GITHUB_REF_NAME-$PLATFORM"
+          mkdir unpacked
+          binary=ccting
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            7z x "$base.zip" -ounpacked
+            binary=ccting.exe
+          else
+            tar -xzf "$base.tar.gz" -C unpacked
+          fi
+          cd unpacked
+          if [[ "$RUNNER_OS" == macOS ]]; then codesign --verify --strict "$binary"; fi
+          actual=$("./$binary" --version 2>&1)
+          echo "$actual"
+          python_cmd=python3
+          if [[ "$RUNNER_OS" == Windows ]]; then python_cmd=python; fi
+          "$python_cmd" - "$actual" "${GITHUB_REF_NAME#v}" <<'PYTHON'
+          import re, sys
+          if not re.search(r'(?<![0-9.])' + re.escape(sys.argv[2]) + r'(?![0-9A-Za-z.-])', sys.argv[1]):
+              raise SystemExit("Packaged version differs from the release tag")
+          PYTHON
+
   release:
     name: Create Release
     # Real tag push only. A manual run on a tag ref must not publish.
@@ -448,6 +498,7 @@ jobs:
       - build-macos
       - build-linux
       - sign-windows
+      - verify-archives
     # ubuntu-24.04: the minisign package is in the universe repository from Ubuntu 23.10 on.
     runs-on: ubuntu-24.04
     # The minisign key and the tap token live in the `release` environment, limited to v* tags.
