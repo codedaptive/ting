@@ -5,7 +5,7 @@ use std::fs;
 use std::os::unix::fs::OpenOptionsExt;
 
 use source_files::DiskFileSource;
-use ::shared::EntryKind;
+use ::shared::{EntryKind, FileSource, FileSourceError};
 use ::shared::test_support::{file_source_contract, make_fifo, ContractSubject, FileSourceFixture, TempDir};
 
 #[test]
@@ -17,6 +17,16 @@ fn disk_matches_file_source_contract() {
         }
         subject
     });
+}
+
+#[test]
+fn metadata_reports_not_a_directory_for_child_of_file() {
+    let tmp = TempDir::new("disk-source-not-a-directory");
+    fs::write(tmp.join("file"), b"data").unwrap();
+    assert_eq!(
+        DiskFileSource.metadata(&tmp.join("file/child")),
+        Err(FileSourceError::NotADirectory),
+    );
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]

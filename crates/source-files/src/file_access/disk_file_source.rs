@@ -2,7 +2,6 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use super::directory_error::directory_error;
 use super::disk_metadata::disk_metadata;
 use super::file_type_kind::file_type_kind;
 use super::link_error::link_error;
@@ -44,7 +43,7 @@ impl ::shared::FileSource for DiskFileSource {
     }
 
     fn canonicalize(&self, path: &Path) -> Result<PathBuf, FileSourceError> {
-        fs::canonicalize(path).map(|canonical| strip_win32_namespace_prefix(&canonical)).map_err(directory_error)
+        fs::canonicalize(path).map(|canonical| strip_win32_namespace_prefix(&canonical)).map_err(path_error)
     }
 
     fn metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
@@ -52,9 +51,9 @@ impl ::shared::FileSource for DiskFileSource {
     }
 
     fn symlink_metadata(&self, path: &Path) -> Result<FileMetadata, FileSourceError> {
-        let mut metadata = disk_metadata(fs::symlink_metadata(path).map_err(directory_error)?)?;
+        let mut metadata = disk_metadata(fs::symlink_metadata(path).map_err(path_error)?)?;
         if metadata.kind == EntryKind::Symlink {
-            metadata.size = fs::read_link(path).map_err(directory_error)?.as_os_str().len() as u64;
+            metadata.size = fs::read_link(path).map_err(path_error)?.as_os_str().len() as u64;
         }
         Ok(metadata)
     }
@@ -71,7 +70,7 @@ fn read_directory(
     mut named: impl FnMut(DirEntry),
 ) -> Result<Vec<(UnnamedEntry, PathBuf)>, FileSourceError> {
     let mut unnamed = Vec::new();
-    for entry in fs::read_dir(path).map_err(directory_error)?.flatten() {
+    for entry in fs::read_dir(path).map_err(path_error)?.flatten() {
         let Ok(file_type) = entry.file_type() else {
             continue;
         };
