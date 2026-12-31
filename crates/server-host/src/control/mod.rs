@@ -29,6 +29,12 @@ pub mod request_project_register;
 pub mod request_project_release;
 pub mod request_project_sync;
 pub mod request_project_uninit;
+#[cfg(any(windows, test))]
+mod matches_holder;
+#[cfg(test)]
+mod matches_holder_tests;
+#[cfg(windows)]
+mod request_windows_stop;
 mod routed_write_result;
 mod stop_outcome;
 mod stop_report;

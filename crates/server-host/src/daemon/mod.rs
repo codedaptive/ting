@@ -21,6 +21,7 @@ mod daemon_pinned_pass;
 mod daemon_reap_dead_clients;
 mod daemon_start;
 mod daemon_stop;
+mod daemon_stop_requested;
 mod daemon_sweep_dead_clients_every;
 mod default_state_dir;
 pub mod end_by_repeated_stop_signal;

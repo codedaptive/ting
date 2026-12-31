@@ -1,5 +1,11 @@
 pub mod connect_with_hello;
 pub mod connect_with_hello_line;
+#[cfg(any(windows, test))]
+mod capture_handles;
+#[cfg(test)]
+mod capture_handles_tests;
+#[cfg(windows)]
+mod detach_capture_handles;
 mod held_port;
 mod held_port_clock;
 mod proxy_link;

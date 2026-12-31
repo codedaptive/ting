@@ -3,6 +3,7 @@ use crate::daemon::TING;
 use ::server_core::protocol::{error_reply, ErrorCode};
 use serde_json::Value;
 use std::io::{self, BufRead, Write};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, OnceLock, PoisonError};
 use std::thread;
 
@@ -11,17 +12,13 @@ pub(crate) fn serve_lines_with_drain(
     mut input: impl BufRead,
     mut output: impl Write + Send,
     drain: ccsrv_daemon::Drain,
+    stop: Option<&AtomicBool>,
 ) -> io::Result<()> {
     let connection = drain.on_this_connection();
     let writer = Mutex::new(Some(&mut output));
     let error = OnceLock::new();
     let send = |line: &str| {
-        let mut writer = writer.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some(out) = writer.as_mut() else { return };
-        if let Err(failure) = write_line(out, line) {
-            let _ = error.set(failure);
-            *writer = None;
-        }
+        write_serialized(&writer, &error, |out| Some(write_line(out, line)));
     };
     let answer = |bytes: Vec<u8>| {
         let line = String::from_utf8_lossy(&bytes);
@@ -37,7 +34,17 @@ pub(crate) fn serve_lines_with_drain(
             }
             break;
         };
-        let parallel = is_parallel_request(&String::from_utf8_lossy(&bytes));
+        let line = String::from_utf8_lossy(&bytes);
+        let parallel = is_parallel_request(&line);
+        if parallel
+            && stop.is_some_and(|flag| {
+                write_serialized(&writer, &error, |out| {
+                    ccsrv_daemon::answer_stop_request(&line, out, flag)
+                })
+            })
+        {
+            break;
+        }
         let respond = move || {
             answer(bytes);
             drop(guard);
@@ -81,6 +88,21 @@ fn is_parallel_request(line: &str) -> bool {
     message.get("jsonrpc").is_some_and(|v| v == "2.0")
         && message.contains_key("id")
         && matches!(message.get("method"), Some(Value::String(method)) if method != "initialize")
+}
+
+fn write_serialized<W: Write>(
+    writer: &Mutex<Option<&mut W>>,
+    error: &OnceLock<io::Error>,
+    write: impl FnOnce(&mut W) -> Option<io::Result<()>>,
+) -> bool {
+    let mut writer = writer.lock().unwrap_or_else(PoisonError::into_inner);
+    let Some(out) = writer.as_deref_mut() else { return true };
+    let Some(result) = write(out) else { return false };
+    if let Err(failure) = result {
+        let _ = error.set(failure);
+        *writer = None;
+    }
+    true
 }
 
 fn write_line(output: &mut impl Write, line: &str) -> io::Result<()> {

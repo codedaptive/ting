@@ -109,6 +109,7 @@ pub fn run_server_process(
         daemon
             .install_change()
             .map(|_| "install changed")
+            .or_else(|| daemon.stop_requested().then_some("stop requested"))
             .or_else(|| daemon.idle_exit())
     });
     if let Some(reason) = daemon.install_change().filter(|_| signal == "install changed") {

@@ -16,6 +16,7 @@ pub fn serve_connection(
         engine,
         process_tools: process_tools.map(str::to_owned),
         drain: Drain::new(),
+        stop_requested: None,
         activity: Arc::default(),
     };
     ccsrv_daemon::serve_connection(stream, &handler, hello_line, on_peers, false)

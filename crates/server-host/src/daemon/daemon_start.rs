@@ -8,6 +8,7 @@ use crate::housekeeping::{housekeeping_interval, HOUSEKEEPING_INTERVAL_ENV};
 use crate::maintenance::{wall_clock_ms, MaintenanceTimer, MaintenanceWindow};
 use ::server_core::projects::spawn_idle_closer;
 use ccsrv_daemon::Drain;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -53,6 +54,7 @@ impl Daemon {
             engine: engine.clone(),
             process_tools: process_tools.clone(),
             drain: drain.clone(),
+            stop_requested: cfg!(windows).then(AtomicBool::default),
             activity: Arc::default(),
         };
         let host = bound.serve(Arc::new(connections), drain.clone());

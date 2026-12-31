@@ -7,5 +7,5 @@ pub fn serve_lines(
     input: impl BufRead,
     output: impl Write + Send,
 ) -> io::Result<()> {
-    serve_lines_with_drain(session, input, output, Drain::new())
+    serve_lines_with_drain(session, input, output, Drain::new(), None)
 }
