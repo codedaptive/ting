@@ -2,8 +2,11 @@
 
 All notable changes to Ting (`ccting`) are recorded here, newest first.
 
-## Unreleased
+## 1.2.0 (2026-12-31)
 
+- Child worktrees whose parent branch is configured (`branch.<child>.ccvcslibparent`) build on one shared
+  graph of the parent's commit, and each keeps its own index of its own changes.
+- Release downloads cover macOS on arm64 only, Linux on x86_64 and arm64, and Windows on x64 and arm64.
 - Cold builds run faster by keeping extraction and resolution in memory when each fits its memory budget.
 - Jobs a caller needs run ahead of queued background work. Running jobs finish first.
 - On macOS and Linux, Ting raises its open-file limit at startup to reduce “too many open files” errors.
@@ -94,7 +97,7 @@ longer use CodeGraph.
 
 The first release, as `ccting`: builds for macOS and Linux (`.tar.gz`) and Windows (`.zip`), with `checksums.txt`
 signed with minisign, the curl and Windows installers, and the Homebrew formula `codedaptive/codechi/ccting`.
-Checked against CodeGraph answer for answer ([`docs/SCORECARD.md`](docs/SCORECARD.md)). The original
+Checked against CodeGraph answer for answer ([`docs/SCORECARD.md`](https://github.com/codedaptive/ting/blob/d42683bd/docs/SCORECARD.md)). The original
 index path below applies only to 0.1.0.
 
 ### What is in the source

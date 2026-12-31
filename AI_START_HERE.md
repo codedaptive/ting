@@ -11,38 +11,20 @@ user wants it, verify it, and leave the user knowing what changed. Use this docu
 
 Ting indexes a project's symbols by name, with the calls, imports and inheritance between them, and keeps the
 index current. It answers in one call: callers, callees, impact, a symbol's source, or `explore` by names or a
-question. It matches names and indexed code words, not meaning. Ting 1.1.4 runs on macOS, Linux and Windows.
-The binary is `ccting`. Its default index is `.ccting/ccting.db`. One local server serves all sessions.
+question. It matches names and indexed code words, not meaning. Ting 1.2.0 runs on macOS, Linux and Windows;
+release downloads are the assets on the [release page](https://github.com/codedaptive/ting/releases), and the
+release workflow builds macOS for arm64 only.
+The binary is `ccting`. Its default index is `.ccting/ccting.db`. By default one local server serves all sessions.
 The installed MCP entry uses a stdio relay to reach or start it. Direct HTTP is loopback only.
 
-Its own results, the case the README makes in "Why try it":
-
-- **One call answers.** `explore` takes names or a question and returns the matching symbols' source, what depends
-  on them, and the call path among the names when three or more of them form a call chain.
-- **Fresh.** A background builder keeps the index in sync; `fresh: true` on a tool call, or
-  `ccting checkpoint --fresh`, requests a bounded wait. Check the result. Text answers from the index end with `Index:`; JSON uses `indexState`.
-- **Worktrees.** `ccting project seed <path>` copies an indexed sibling. Exit 3 means none has an index.
-- **Gaps are marked.** Every callers, impact, orphans, affected, references, reachable and orphaned-by answer says
-  `Complete.` or `May be missing edges:` with the reason. Files that hold no code and ignored paths are never
-  counted as missing.
-- **Fast.** A cold index of mootx01-ce (2,852 files, commit `4e076e80`) in 35.1 s and 32.5 s, peak memory 1.89 GB
-  and 1.75 GB, two runs, Ting at commit `7a685228`
-  ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)); sharkdp/fd v10.5.2 (commit `b2a287b3`, 30 files) in 0.33 s, the
-  median of 10 runs, Ting 0.2.0.
-- **Checked.** 68 core answers compared with the CodeGraph fork on mootx01-ce: 0 differ, 3 are known differences and 25 are
-  reported but not judged because their output text is not compared; the 3 are the `files` listing of QueueKit in
-  its flat, grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a Swift
-  `case a, b` (87 symbols in `Job.swift`, the fork 100) ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)); on 12
-  hand-labelled repos it names the reason an answer may be incomplete in 56 of 56 cases
-  ([`docs/SCORECARD.md`](docs/SCORECARD.md#correct-answers)). The CodeGraph compared is CodeGraph 1.6.2-sm.12,
-  Codedaptive's own fork of CodeGraph, not the upstream release.
-
-How it compares with CodeGraph is its own section below ([How it compares](#how-it-compares)).
+A background builder keeps the index in sync; `fresh: true` on a tool call, or `ccting checkpoint --fresh`,
+requests a bounded wait. Check the result. Callers, impact, orphans, affected, references, reachable and
+orphaned-by answers say `Complete.` or `May be missing edges:` with the reason.
 
 The path that works, the same one the README and `llms.txt` give:
 
     brew install codedaptive/codechi/ccting        # or the curl or Windows installer (README, Get it)
-    ccting --version                               # 1.1.4 (<commit>)
+    ccting --version                               # 1.2.0 (<commit>)
     cd <project>
     ccting init -y .                               # build the index into .ccting/
     ccting status                                  # read the index state
@@ -60,7 +42,7 @@ The path that works, the same one the README and `llms.txt` give:
 
 ## What to read, in this order
 
-1. [`README.md`](README.md): what Ting is, who it is for, what it is not, every command and its options.
+1. [`README.md`](README.md): what Ting is, who it is for, what it is not, and every command.
 2. This file: how to decide, build, verify and use it safely.
 3. [`llms.txt`](llms.txt): the index of the documents and of the source files that settle a question.
 4. [`SECURITY.md`](SECURITY.md): what Ting reads, writes and runs on the user's machine.
@@ -93,7 +75,7 @@ never edits code.
 The short version:
 
 - One binary, `ccting`.
-- One server per machine, started on demand. No login service.
+- One shared server by default, started on demand. No login service. Each `CCTING_STATE_DIR` runs its own server.
 - One index per project, in the project's `.ccting/` folder.
 - An MCP server named `ccting`, whose tools a client shows as `mcp__ccting__explore` and the rest.
 - Runs locally. No account, no hosted service.
@@ -119,49 +101,15 @@ The short version:
 If the task is a small edit in a file you already have open, Ting adds little. It earns its place when the
 question spans files.
 
-## How it compares
-
-Ting against CodeGraph, from [`docs/SCORECARD.md`](docs/SCORECARD.md). The CodeGraph measured is CodeGraph
-1.6.2-sm.12, Codedaptive's own fork of CodeGraph (codedaptive/codegraph, commit `4fdda779`), not the upstream
-release; upstream CodeGraph 1.6.7 (colbymchenry/codegraph, commit `1dd70eb2`) is in the 80-session and
-small-repository rows. The speed rows are mootx01-ce
-([codedaptive/mootx01-ce](https://github.com/codedaptive/mootx01-ce)) at commit `4e076e80`, release builds, two
-runs each. Ting was measured at commit `7a685228` for speed, at commit `4ebb4ff4` for
-parity and correct answers, as 0.2.0 at commit `2520c263` for the 80-session rows, and as 0.2.0 for the
-small-repository row (sharkdp/fd v10.5.2, commit `b2a287b3`).
-
-| | Ting | CodeGraph |
-|---|---|---|
-| Cold index of mootx01-ce (2,852 files), two runs | 35.1 s, 32.5 s | 57.2 s, 70.3 s |
-| Peak memory, the same two runs | 1.89 GB, 1.75 GB | 2.49 GB, 2.28 GB |
-| 80 sessions on mootx01-ce, one run each: Node processes, peak memory in all | 0, 4.1 GB | fork 160, 16.1 GB; upstream 1.6.7 240, 17.3 GB |
-| 80 sessions: last full answer after the index was built | 51.0 s | fork 11 s |
-| Parity: core answers compared on mootx01-ce | 68: 0 differ, 3 known differences (QueueKit's `files` listing, flat, grouped and JSON: a Swift `case a, b` gives Ting its first enum member only), 25 reported but not judged (output text not compared) | (the reference) |
-| Definitions found, 12 hand-labelled repos | 76 of 78 | 75 |
-| Callers found | 88 of 110 | 81 |
-| Callees found | 60 of 77 | 54 |
-| Reach entries found | 161 of 225 | 144 |
-| Reason named when an answer may be incomplete | 56 of 56 | 0 |
-| Labelled edges right where the other is wrong (definitions, callers, callees and reach entries together) | 32 | 3 |
-
-Against upstream CodeGraph 1.6.7, a cold index of sharkdp/fd at v10.5.2 (30 files), 10 alternating runs each,
-medians: Ting 0.33 s, 0.31 s of CPU, 98 MB peak; upstream 0.585 s, 0.90 s, 295 MB. On mootx01-ce upstream built its
-index faster than Ting (13.7 s against 15.3 s, one run each). The 80-session rows and their caveats are in
-[`docs/SCORECARD.md`](docs/SCORECARD.md#processes-at-scale).
-
 ## What not to promise
 
 - That a harness is wired before `ccting install` has run for it, or that install replaced an existing `ccting`
   MCP entry: it leaves one it did not write, and says so.
-- That Ting's answers equal CodeGraph's in every case. Parity: 68 core answers compared with the CodeGraph fork on mootx01-ce: 0 differ, 3 are known differences and 25 are
-  reported but not judged because their output text is not compared; the 3 are the `files` listing of QueueKit in
-  its flat, grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a Swift
-  `case a, b` (87 symbols in `Job.swift`, the fork 100) ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)).
+- That Ting's answers equal CodeGraph's in every case.
 - That every call edge is correct. Name-matched edges can be wrong.
 - That it builds or runs on a platform you have not tried. Check before you say so.
 - That it searches by meaning.
-- A speed, memory or process-count figure other than those in [`docs/SCORECARD.md`](docs/SCORECARD.md), with the
-  machine and repository it was measured on.
+- A speed, memory or process-count figure. Measure on the user's repository instead.
 - That direct HTTP can start the server. Use the installed stdio relay for on-demand startup.
 
 ## Safety rules
@@ -198,7 +146,7 @@ step 3. To build instead, from a fresh clone, you need a stable Rust toolchain, 
     git clone https://github.com/codedaptive/ting && cd ting
     cargo build --release --locked -p ccting --bin ccting
 
-The result is `target/release/ccting`. A fresh clone of `main` built this way in under 7 minutes.
+The result is `target/release/ccting`.
 
 The build fetches the Moot Kits in `[workspace.dependencies]` of the root `Cargo.toml` from the public
 `https://github.com/codedaptive/moot-system` and `https://github.com/codedaptive/moot-memory`, so it needs network
@@ -209,7 +157,7 @@ access. If that fetch fails, tell the user; do not rewrite the manifest unless t
     ccting --version
     ccting --help
 
-`--version` prints `1.1.4 (<commit>)`, the build's commit in brackets. If `ccting` is not found, the release folder is not on `PATH`; say so and let the user
+`--version` prints `1.2.0 (<commit>)`, the build's commit in brackets. If `ccting` is not found, the release folder is not on `PATH`; say so and let the user
 choose how to add it.
 
 ### 4. Index a project
@@ -220,7 +168,9 @@ choose how to add it.
 
 `init` builds the first index. `ccting sync` updates it. `ccting index` rebuilds from scratch.
 On a registered overlay, `init` and `index` work on its layer only. `status` can omit slow counts;
-check `notReadInTime` in JSON. To check freshness, use `ccting checkpoint --json`.
+check `notReadInTime` in JSON. `index.state` can be `complete` while references are still being resolved
+(`completeness.complete` is `false`, with `incomplete-index` and `pendingRefs`); judge readiness by
+`completeness`. To check freshness, use `ccting checkpoint --json`.
 Exit 0 means fresh, 3 means not fresh and 75 means the first build is queued or running. Retry later on 75.
 
 ### 5. Try it

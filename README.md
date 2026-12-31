@@ -6,7 +6,7 @@
 
 ### Callers, callees, impact and a symbol's source, in one call.
 
-[code-chi.ai/ting](https://code-chi.ai/ting) · [First run](#first-run) · [What it touches](#what-it-needs-and-what-it-touches) · [Get it](#get-it) · [Commands](#commands) · [For agents](#for-agents) · [Contribute](#contribute)
+[code-chi.ai/ting](https://code-chi.ai/ting) · [First run](#first-run) · [What it touches](#what-it-needs-and-what-it-touches) · [Get it](#get-it) · [For agents](#for-agents) · [Commands](#commands) · [Contribute](#contribute)
 
 [![release](https://img.shields.io/github/v/release/codedaptive/ting?label=release&color=success)](https://github.com/codedaptive/ting/releases)
 ![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-blue)
@@ -23,11 +23,12 @@ you gave form a call chain of three or more, the call path between them. It matc
 
 ## First run
 
-This guide covers Ting **1.1.4**. Run `ccting --version` to see your version and build commit.
+Run `ccting --version` to see your version and build commit; the
+[releases page](https://github.com/codedaptive/ting/releases) lists each release and its downloads.
 You can use the CLI without setting up an agent.
 
 With Homebrew on macOS or Linux (the other installers are under [Get it](#get-it)), on a copy of
-[sharkdp/fd](https://github.com/sharkdp/fd) at v10.5.2, the repository the scorecard times:
+[sharkdp/fd](https://github.com/sharkdp/fd) at v10.5.2:
 
 ```bash
 brew install codedaptive/codechi/ccting
@@ -41,26 +42,9 @@ ccting explore "run build_patterns build_regex_matcher"   # how does run reach b
 including git hooks where live watching is off (see [The index](#the-index)). Omit it to choose.
 Use `ccting sync` for later edits and `ccting index` for a rebuild. You do not need both `init` and `index`.
 
-Here is an earlier run (Ting 0.2.0, path shortened to `/Users/you/fd`). Counts and timings can differ.
+The `explore` answer starts with the call path among the three symbols:
 
 ```text
-$ ccting init -y .
-┌  Initializing Ting
-│
-◆  Initialized in /Users/you/fd
-│
-Scanning files...
-Parsing code...
-Resolving refs...
-Linking dynamic dispatch...
-│
-◆  Indexed 30 files
-│
-●  715 nodes, 2,401 edges in 3.5s
-│
-└  Done
-
-$ ccting explore "run build_patterns build_regex_matcher"
 **Flow (call path among the symbols you queried)**
 
 1. run (src/main.rs:83)
@@ -68,46 +52,26 @@ $ ccting explore "run build_patterns build_regex_matcher"
 2. build_patterns (src/patterns.rs:73)
    ↓ calls
 3. build_regex_matcher (src/patterns.rs:145)
-
-> Full source for these symbols is below — the call flow among them, followed by their bodies.
-**Exploration: run build_patterns build_regex_matcher**
-
-Found 44 symbols across 4 files.
-
-**Blast radius — what depends on these (update/verify before editing)**
-
-- `build_patterns` (src/patterns.rs:73) — 3 callers in `src/patterns.rs`, `src/main.rs`; no tests found within 3 caller hops
-- `build_regex_matcher` (src/patterns.rs:145) — 1 caller in `src/patterns.rs`; no tests found within 3 caller hops
-- `patterns_match_strings_with_leading_dots` (src/patterns.rs:104) — 2 callers in `src/main.rs`; no tests found within 3 caller hops
-- `Patterns` (src/patterns.rs:14) — 5 callers in `src/walk.rs`, `src/patterns.rs`; no tests found within 3 caller hops
-
-**Source Code**
 ```
 
-The answer goes on with the line-numbered source of `src/patterns.rs`, `src/main.rs`, `src/walk.rs` and
-`src/filter/owner.rs`, 353 lines in all, and ends with `Index: b2a287b3993768e0ec52f0852916917f23fb2a38 write 1`:
-fd's commit and the index write it was read from. `[name only]` marks an edge bound by name alone (`ccting suspects`
-lists them). The 3.5 s is that one run; the scorecard's 10 timed cold runs of the same repository have a median of
-0.33 s ([scorecard](docs/SCORECARD.md#processes-at-scale)).
+`[name only]` marks an edge bound by name alone, so check it before you rely on it (`ccting suspects` lists such
+edges). The answer goes on with what depends on these symbols and their line-numbered source.
 
-To remove Ting again:
+**Reading `status`.** An index marked complete can still be resolving references: `ccting status --json` can show
+`index.state: "complete"` while `completeness.complete` is `false`, with `incomplete-index` and a `pendingRefs`
+count. Judge readiness by `completeness`. Readiness is not freshness: `ccting checkpoint` says whether the index
+matches your files. `status` reports what it could read in two seconds by default; if `notReadInTime` appears in
+JSON, do not treat missing counts as zero.
 
-```bash
-ccting uninit -f .       # delete this project's .ccting/
-ccting daemon --stop     # stop the shared server when no one else needs it
-ccting uninstall         # only if you ran `ccting install`
-brew uninstall ccting
-```
-
-Then delete the server's state folder, `~/.local/state/ccting`; nothing else removes it. The other installers'
-removal commands are under [Remove it](#remove-it).
+To remove Ting again, see [Remove it](#remove-it).
 
 **Measure it on your own repository:** give your agent [the test recipe](https://code-chi.ai/try). It works in a scratch clone, never pushes, and reports measured bytes and time against the plain tools.
 
 ## What it needs and what it touches
 
-- **Platforms:** macOS | Linux | Windows. Release builds: macOS (arm64 and x86_64), Linux (x86_64 and arm64)
-  and Windows (x64 and arm64).
+- **Platforms:** macOS | Linux | Windows. The release workflow builds downloads for macOS (arm64 only), Linux
+  (x86_64 and arm64) and Windows (x64 and arm64); there is no Intel Mac download. The assets on the
+  [release page](https://github.com/codedaptive/ting/releases) are what each release holds.
 - **Tools it requires.** At run time, `git` for a project in a git repository, and nothing else: no Node, no other
   runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl installer verifies
   signatures with `minisign` (see [curl](#curl-macos-and-linux)). A build from source needs a stable Rust toolchain, a C compiler, `git` and network access.
@@ -134,46 +98,6 @@ removal commands are under [Remove it](#remove-it).
   knows (`projects/`); a record of each daily maintenance window (`maintenance.jsonl`); token estimates (`savings.jsonl`), tool faults (`faults.jsonl`) and install's record of what
   it placed (`install.json`), which `ccting uninstall` reads. The details are in [`SECURITY.md`](SECURITY.md).
 
-## Why try it
-
-Every figure is from [`docs/SCORECARD.md`](docs/SCORECARD.md), and each names what it compares. Two CodeGraphs
-appear: **the fork**, CodeGraph 1.6.2-sm.12, Codedaptive's own fork (codedaptive/codegraph, commit `4fdda779`), and
-**upstream** CodeGraph 1.6.7 (colbymchenry/codegraph, commit `1dd70eb2`). The main repository is mootx01-ce
-([codedaptive/mootx01-ce](https://github.com/codedaptive/mootx01-ce)) at commit `4e076e80`. Each bullet names the
-Ting commit it was measured at ([the commits](docs/SCORECARD.md#the-commit)).
-
-- **Cold index of mootx01-ce against the fork** (2,852 files; Ting at commit `7a685228`), release builds, default
-  settings, two runs each, back to back on the same clone: Ting 35.1 s and 32.5 s, the fork
-  57.2 s and 70.3 s. Peak memory: Ting 1.89 GB and 1.75 GB, the fork 2.49 GB and 2.28 GB
-  ([speed](docs/SCORECARD.md#speed)).
-- **Parity with the fork** (Ting at commit `4ebb4ff4`). Of 68 core answers compared on mootx01-ce (where a name is
-  defined, what calls it, what it calls, what a change reaches), 0 differ, 3 are known differences and 25 are
-  reported but not judged because their output text is not compared; the 3 are the `files` listing of QueueKit in
-  its flat, grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a Swift
-  `case a, b` (87 symbols in `Job.swift`, the fork 100) ([parity](docs/SCORECARD.md#parity)).
-- **Correct answers on hard code, against the fork** (Ting at commit `4ebb4ff4`). On 12 example repos of ambiguous
-  names, dynamic dispatch, generated code and incomplete checkouts, labelled by hand before either tool ran: Ting
-  finds 88 of 110 callers, 60 of 77 callees and 161 of 225 reach entries; the fork finds 81, 54 and 144. Counting
-  definitions, callers, callees and reach entries together, 32 labelled edges are right in Ting and wrong in the
-  fork, and 3 the other way round ([correct answers](docs/SCORECARD.md#correct-answers)).
-- **It says when an answer may be incomplete, and why.** In those repos Ting names the reason in 56 of 56 cases;
-  the fork in 0.
-- **One server per machine, not one per agent.** Every agent, project and git worktree talks to one Ting server, and
-  a new worktree can copy an indexed sibling. 80 sessions on mootx01-ce, one run each,
-  Ting 0.2.0 measured at commit `2520c263`: Ting peaked at 4.1 GB of memory in all with no Node process, the fork at
-  16.1 GB with 160 Node processes, and upstream CodeGraph 1.6.7 at 17.3 GB with 240. Once the index was built,
-  Ting answered those 80 more slowly than either (its last answer 51 s after its build ended, the fork's 11 s), and
-  upstream built that index faster (13.7 s against 15.3 s) ([processes at scale](docs/SCORECARD.md#processes-at-scale)).
-- **Against upstream CodeGraph 1.6.7 on a small repo.** sharkdp/fd at v10.5.2 (commit `b2a287b3`, 30 files), Ting
-  0.2.0, 10 alternating cold runs each, medians: Ting 0.33 s against 0.585 s, with 0.31 s of CPU against 0.90 s and
-  a peak of 98 MB of memory against 295 MB.
-- **One native program.** No Node, no runtime to install. The same answers come as MCP tools
-  (`mcp__ccting__*`) for agents and as commands (`ccting callers`, `ccting impact`, `ccting affected`) for people
-  and scripts, in a terminal or as JSON.
-
-Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents
-([How it fits Code Chi](#how-it-fits-code-chi)).
-
 ## Get it
 
 ### Homebrew (macOS and Linux)
@@ -196,11 +120,12 @@ The script picks the build for your OS and architecture, checks its SHA-256 sum 
 `~/.local/bin` on your `PATH` if it is not there.
 
 If `minisign` is missing, `install.sh` tries to fetch a temporary copy of minisign 0.12 and checks its
-SHA-256 against a value in the script. On Intel Macs, install `minisign` first. The script never skips verification.
+SHA-256 against a value in the script. The script never skips verification. It stops on an Intel Mac, for which
+there is no release build.
 
 | Variable | Effect |
 |---|---|
-| `CCTING_VERSION` | Release tag to install, for example `v1.1.4` (default: the latest release) |
+| `CCTING_VERSION` | Release tag to install, from the releases page (default: the latest release) |
 | `CCTING_INSTALL_DIR` | Where the binary goes (default `~/.ccting/bin`) |
 | `CCTING_BIN_DIR` | Where the link goes (default `~/.local/bin`) |
 
@@ -221,14 +146,14 @@ It verifies `checksums.txt` and its signature, installs into `%LOCALAPPDATA%\cct
 user `PATH`. Open a new terminal and run `ccting --version`. If `minisign` is missing, `install.ps1` tries
 winget, then a temporary copy verified by SHA-256. Use `-Version` to select a release tag.
 
-Or take the zip by hand: `ccting-v1.1.4-windows-x64.zip` (or `-arm64`) from the
-[releases page](https://github.com/codedaptive/ting/releases) holds `ccting.exe`; check it as below and put it on
-your `PATH`.
+Or take the Windows zip (x64 or arm64) by hand from the
+[releases page](https://github.com/codedaptive/ting/releases). It holds `ccting.exe`; check it as below and put it
+on your `PATH`.
 
 ### Check a download by hand
 
-Every release on the [releases page](https://github.com/codedaptive/ting/releases) has builds for macOS and Linux
-(arm64 and x86_64, `.tar.gz`) and Windows (arm64 and x64, `.zip`), with `checksums.txt` and its minisign signature
+Download the archive for your platform from the [releases page](https://github.com/codedaptive/ting/releases)
+(`.tar.gz` for macOS and Linux, `.zip` for Windows), with `checksums.txt` and its minisign signature
 `checksums.txt.minisig`. In the folder you downloaded them to:
 
 ```bash
@@ -317,8 +242,7 @@ cargo build --release --locked -p ccting --bin ccting    # the binary is target/
 cargo test --locked -p name-segments                     # one crate's tests
 ```
 
-A fresh clone of `main` built this way in 6 min 53 s, and `name-segments` passed its 7
-tests. Every crate is a folder under `crates/` with its own tests; `cargo test -p <crate>` runs them.
+Every crate is a folder under `crates/` with its own tests; `cargo test -p <crate>` runs them.
 
 To send a change: open an issue saying what you saw, then a pull request with the tests that prove the fix.
 [`CONTRIBUTING.md`](CONTRIBUTING.md) says where a fix belongs, how the code is written and the `make` targets the
@@ -367,15 +291,8 @@ already there, such as the curl installer's link; then install uses the binary w
 ccting install -y   # -y takes every default; from a build: target/release/ccting install -y
 ```
 
-| Command or option | What it does |
-|---|---|
-| `ccting install` | Copies the binary to `~/.local/bin/ccting` and offers to wire the agent harnesses it finds |
-| `--target <list>` | Comma-separated list of harnesses to wire (`claude`, `codex`, `grok`) instead of the interactive picker |
-| `--mode skill\|mcp\|both` | Write Ting's skill file, wire its MCP server, or both |
-| `--location local` | Write the skill file into this project instead of the home folder (Claude) |
-| `-y, --yes` | Select every detected harness without prompts. Mode defaults to `both` |
-| `--no-place` | Use the binary where it is instead of copying it; implied when it runs from `/opt/homebrew`, `/usr/local` or `/home/linuxbrew/.linuxbrew` |
-| `ccting uninstall` | Remove exactly what install placed, and nothing else; it asks nothing |
+`ccting install --help` lists the options. `ccting uninstall` removes exactly what install placed, and nothing else;
+it asks nothing.
 
 What install writes for each harness (the entries are under [MCP](#mcp)):
 
@@ -405,105 +322,14 @@ Ruby, Swift, Kotlin, Dart, Svelte, Vue, Astro, Liquid, Pascal, Scala, Lua, Luau,
 YAML, Twig, XML, `.properties` files, CFML (with CFScript and CFQuery), COBOL, VB.NET, Erlang and Terraform. The
 list is in `crates/shared/src/language.rs`.
 
-## Commands
-
-`ccting --help` lists public commands. Use `ccting <command> --help` for options.
-`-p, --path <path>` selects a project where supported. Check each command for its JSON option:
-for example, `status --json`, `context --format json` and `blast --format json`.
-
-### Build and maintain the index
-
-| Command | What it does |
-|---|---|
-| `ccting init [path]` | Create `.ccting/` and build the first index. `-y, --yes` no prompts; `-f, --force` allow a home folder or root; `-v, --verbose` |
-| `ccting index [path]` | Rebuild from scratch (only the layer on an overlay). `-q, --quiet`, `-v, --verbose`, `-f, --force` |
-| `ccting sync [path]` | Bring the index up to date with the files changed since the last index. `-q, --quiet` |
-| `ccting status [path]` | Index state and available counts. `-j, --json` |
-| `ccting checkpoint [path]` | The git state the index reflects (HEAD, a hash of uncommitted changes, files pending). Exit 0 when fresh, 3 when not. `--fresh` requests a sync first. By default it reports after at most 30 seconds, then waits up to 10 minutes for a running sync to finish. `-j, --json` |
-| `ccting unlock [path]` | Remove a stale lock file that is blocking indexing |
-| `ccting uninit [path]` | Delete the project's `.ccting/` folder. `-f, --force` skips the confirmation |
-
-### Ask about the code
-
-| Command | What it answers |
-|---|---|
-| `ccting explore <query...>` | The source of the matching symbols, what depends on them and, when three or more of the names form a call chain, the path among them, in one answer. Takes a question or a list of names. `--max-files <number>` |
-| `ccting context <task...>` | Context for a task: relevant symbols, relationships and code. `-f, --format markdown\|json`, `-n, --max-nodes <number>`, `--no-code` |
-| `ccting query <search>` | Symbols by name. `-l, --limit <number>`, `-k, --kind <kind>` |
-| `ccting node [name]` | One symbol's source with its callers and callees; with `-f, --file <file>`, a file with line numbers and what depends on it (`--offset`, `--limit`, `--symbols-only`) |
-| `ccting callers <symbol>` | What calls it. `-f, --file <path>` narrows to one definition; `-l, --limit <number>` (default 20 per definition) |
-| `ccting callees <symbol>` | What it calls. Same options as `callers` |
-| `ccting impact <symbol>` | What is affected by changing it. `-f, --file <path>`, `-d, --depth <number>` |
-| `ccting implementations <symbol>` | The types that implement or extend a trait, interface or class. `-f, --file <path>`, `-d, --depth <number>` (1 to 6) |
-| `ccting tests` | List indexed tests, their declared levels and how Ting found them. `--level <word>`, `-j, --json` |
-| `ccting affected [files...]` | The test files that changed files reach. `--level <word>` keeps only tests declaring that level. `--stdin` reads the file list from stdin; `-f, --filter <glob>` says which files count as tests; `-d, --depth <number>`; `-q, --quiet` prints paths only |
-| `ccting files` | The project's files, from the index. `--filter <dir>`, `--pattern <glob>`, `--format tree\|flat\|grouped`, `--max-depth <number>`, `--no-metadata` |
-| `ccting cycles [path]` | Circular imports between files. Exits 1 when there are any |
-
-A test file can declare `codechi:test <level>` in a comment before its first line of code.
-Use one word with lowercase letters, digits or hyphens. Without a declaration, Ting checks the path.
-Tests found by path have no level, so a level filter leaves them out.
-
-### Ask about a change
-
-| Command | What it answers |
-|---|---|
-| `ccting grep <pattern>` | Text matches in every indexed file, grouped under the symbol that encloses each and ranked by incoming edges. `--in <path>`, `--fixed`, `-i, --ignore-case`, `--strict`, `--json` |
-| `ccting blast` | The symbols and files that depend on the lines changed since a base ref, grouped by directory. `-b, --base <ref>`, `-d, --depth <n\|all>` (default 2), `-f, --format <text\|json\|markdown>`, `--strict` |
-| `ccting orphans` | The symbols added since the merge base of a base ref and HEAD with no callers found. `-b, --base <ref>` (required), `--json` |
-| `ccting suspects` | List call edges the resolver bound by name only (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence). Edge confidence is a ranking of how the edge was bound, not a probability. `-l, --limit <n\|all>`, `-e, --edges <n>`, `--json` |
-
-### Answers for editing tools
-
-These answer what Code Chi Xiu, the editing tool, needs before it changes code; an agent can use them directly too.
-Each takes `-p, --path <path>` and `--json`; the JSON is the contract (`docs/SPEC-ting-server.md`,
-"Answers for Xiu"), and the text form prints the same facts as lines. A symbol is an id,
-`<path>::<qualified name>` as answers give it (`src/app.rs::Server::start`), or a name; a name that matches several
-symbols answers with the candidates. Every file an answer names carries the SHA-256 of its bytes on disk, and
-`stale: true` when the index is behind the disk. Each is also an MCP tool, the command with `_` for
-`-` (`symbols_in`).
-
-| Command | What it answers |
-|---|---|
-| `ccting symbol <symbol>` | One symbol's source, with its lines, byte range and kind |
-| `ccting symbols-in <file>` | Every symbol in a file, with its lines |
-| `ccting parse-check <file>` | Whether the content on stdin parses as that file's language, with each error's line and column. Writes nothing |
-| `ccting changed <paths...>` | Request a re-read now. Lists accepted and refused paths. Check `staleFiles` for unfinished reads |
-| `ccting references <symbol>` | Every place the symbol is named (definition, use, import or test name), each marked verified or matched by name only |
-| `ccting reachable <symbol>` | What reaches the symbol (calls, references, tests), and whether a caller is outside the repository |
-| `ccting orphaned-by <symbols...>` | Which further symbols nothing would reach once these are deleted |
-| `ccting module-path <file> <language>` | How other files name that file's items (`crate::a::b` in Rust, `pkg.mod` in Python) |
-| `ccting imports <file>` | Each import in the file: its line, text, the names it brings in and where from |
-| `ccting inline-check <symbol>` | Whether a function can be inlined: its one-statement body and parameters, or the reason not, with its call sites |
-
-`module-path`, `imports` and `inline-check` answer for Rust and Python; for any other language they say it is not
-supported yet.
-
-### The server and the rest
-
-| Command | What it does |
-|---|---|
-| `ccting daemon` | Show the running server: pid, version, uptime, socket, HTTP port and state folder. `--stop` stops it. Also `ccting daemons` |
-| `ccting project list` | List registered projects. `-j, --json` |
-| `ccting project seed <path>` | Copy an index from the nearest indexed sibling worktree. Exit 3 if none has one |
-| `ccting project register <folder> --base <base>` | Register over a working copy without pinning. `--kind overlay` (default) replaces the folder's index with a layer. Use `--kind index` for a full index |
-| `ccting project pin <path>` | Keep an idle project open |
-| `ccting project unpin <path>` | Allow idle release again |
-| `ccting project remove <path>` | Unregister without deleting files |
-| `ccting stats` | Sum recorded token savings estimates. `--since 24h` or `--since 7d` (default), `-j, --json` |
-| `ccting version` | Print the version. Also `-V`, `--version` |
-| `ccting help [command]` | Help |
-
-`ccting stats` estimates reading avoided, not billed tokens. Ting records estimates even when it hides
-them. Set `CCTING_TOKENS_SAVED=1` to show them on `query`, `callers`, `node` and `explore`.
-
-The global options `--color` and `--no-color` force or disable ANSI colours; `NO_COLOR` is honoured.
-
 ## For agents
+
+An AI reading this repository starts at [`AI_START_HERE.md`](AI_START_HERE.md), then [`llms.txt`](llms.txt).
 
 ### MCP
 
-**One server per machine.** The first command or `ccting serve --mcp` session starts the server.
+**One shared server by default.** The first command or `ccting serve --mcp` session starts it. Each
+`CCTING_STATE_DIR` runs its own server, and only one server may write a given project's index (the writer lock).
 It exits after 24 hours without activity when no clients are connected and no jobs are queued or running. The server binds the port in
 `<state>/http-port` before opening its socket. If another process holds that port, a second server exits.
 A client that cannot reach the socket uses HTTP when supported or tells you why it started nothing.
@@ -577,6 +403,99 @@ Claude Code can run two hooks: a `PreToolUse` worktree hook for the
 `mcp__ccting__*` tools, and `ccting prompt-hook`, a `UserPromptSubmit` hook that adds code context to prompts about
 code structure. `ccting install` does not set up hooks.
 
+## Commands
+
+`ccting --help` lists public commands. `ccting <command> --help` lists each command's options, including how to
+select a project and get JSON.
+
+### Build and maintain the index
+
+| Command | What it does |
+|---|---|
+| `ccting init [path]` | Create `.ccting/` and build the first index |
+| `ccting index [path]` | Rebuild from scratch (only the layer on an overlay) |
+| `ccting sync [path]` | Bring the index up to date with the files changed since the last index |
+| `ccting status [path]` | Index state and available counts |
+| `ccting checkpoint [path]` | The git state the index reflects (HEAD, a hash of uncommitted changes, files pending). Exit 0 when fresh, 3 when not. `--fresh` requests a sync first. By default it reports after at most 30 seconds, then waits up to 10 minutes for a running sync to finish. |
+| `ccting unlock [path]` | Remove a stale lock file that is blocking indexing |
+| `ccting uninit [path]` | Delete the project's `.ccting/` folder |
+
+### Ask about the code
+
+| Command | What it answers |
+|---|---|
+| `ccting explore <query...>` | The source of the matching symbols, what depends on them and, when three or more of the names form a call chain, the path among them, in one answer. Takes a question or a list of names. |
+| `ccting context <task...>` | Context for a task: relevant symbols, relationships and code |
+| `ccting query <search>` | Symbols by name |
+| `ccting node [name]` | One symbol's source with its callers and callees, or a file with line numbers and what depends on it |
+| `ccting callers <symbol>` | What calls it (20 per definition by default) |
+| `ccting callees <symbol>` | What it calls |
+| `ccting impact <symbol>` | What is affected by changing it |
+| `ccting implementations <symbol>` | The types that implement or extend a trait, interface or class |
+| `ccting tests` | List indexed tests, their declared levels and how Ting found them |
+| `ccting affected [files...]` | The test files that changed files reach |
+| `ccting files` | The project's files, from the index |
+| `ccting cycles [path]` | Circular imports between files. Exits 1 when there are any |
+
+A test file can declare `codechi:test <level>` in a comment before its first line of code.
+Use one word with lowercase letters, digits or hyphens. Without a declaration, Ting checks the path.
+Tests found by path have no level, so a level filter leaves them out.
+
+### Ask about a change
+
+| Command | What it answers |
+|---|---|
+| `ccting grep <pattern>` | Text matches in every indexed file, grouped under the symbol that encloses each and ranked by incoming edges |
+| `ccting blast` | The symbols and files that depend on the lines changed since a base ref, grouped by directory |
+| `ccting orphans` | The symbols added since the merge base of a base ref and HEAD with no callers found (needs a base ref) |
+| `ccting suspects` | List call edges the resolver bound by name only (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence). Edge confidence is a ranking of how the edge was bound, not a probability. |
+
+### Answers for editing tools
+
+These answer what Code Chi Xiu, the editing tool, needs before it changes code; an agent can use them directly too.
+Each takes `-p, --path <path>` and `--json`; the JSON is the contract (`docs/SPEC-ting-server.md`,
+"Answers for Xiu"), and the text form prints the same facts as lines. A symbol is an id,
+`<path>::<qualified name>` as answers give it (`src/app.rs::Server::start`), or a name; a name that matches several
+symbols answers with the candidates. Every file an answer names carries the SHA-256 of its bytes on disk, and
+`stale: true` when the index is behind the disk. Each is also an MCP tool, the command with `_` for
+`-` (`symbols_in`).
+
+| Command | What it answers |
+|---|---|
+| `ccting symbol <symbol>` | One symbol's source, with its lines, byte range and kind |
+| `ccting symbols-in <file>` | Every symbol in a file, with its lines |
+| `ccting parse-check <file>` | Whether the content on stdin parses as that file's language, with each error's line and column. Writes nothing |
+| `ccting changed <paths...>` | Request a re-read now. Lists accepted and refused paths. Check `staleFiles` for unfinished reads |
+| `ccting references <symbol>` | Every place the symbol is named (definition, use, import or test name), each marked verified or matched by name only |
+| `ccting reachable <symbol>` | What reaches the symbol (calls, references, tests), and whether a caller is outside the repository |
+| `ccting orphaned-by <symbols...>` | Which further symbols nothing would reach once these are deleted |
+| `ccting module-path <file> <language>` | How other files name that file's items (`crate::a::b` in Rust, `pkg.mod` in Python) |
+| `ccting imports <file>` | Each import in the file: its line, text, the names it brings in and where from |
+| `ccting inline-check <symbol>` | Whether a function can be inlined: its one-statement body and parameters, or the reason not, with its call sites |
+
+`module-path`, `imports` and `inline-check` answer for Rust and Python; for any other language they say it is not
+supported yet.
+
+### The server and the rest
+
+| Command | What it does |
+|---|---|
+| `ccting daemon` | Show the running server: pid, version, uptime, socket, HTTP port and state folder. `--stop` stops it. Also `ccting daemons` |
+| `ccting project list` | List registered projects |
+| `ccting project seed <path>` | Copy an index from the nearest indexed sibling worktree. Exit 3 if none has one |
+| `ccting project register <folder> --base <base>` | Register over a working copy without pinning. By default a layer replaces the folder's index |
+| `ccting project pin <path>` | Keep an idle project open |
+| `ccting project unpin <path>` | Allow idle release again |
+| `ccting project remove <path>` | Unregister without deleting files |
+| `ccting stats` | Sum recorded token savings estimates |
+| `ccting version` | Print the version. Also `-V`, `--version` |
+| `ccting help [command]` | Help |
+
+`ccting stats` estimates reading avoided, not billed tokens. Ting records estimates even when it hides
+them. Set `CCTING_TOKENS_SAVED=1` to show them on `query`, `callers`, `node` and `explore`.
+
+The global options `--color` and `--no-color` force or disable ANSI colours; `NO_COLOR` is honoured.
+
 ## The index
 
 - **Where.** `<project>/.ccting/`. The main file is `ccting.db`, with its search files beside it. The folder
@@ -601,14 +520,17 @@ code structure. `ccting install` does not set up hooks.
   allows them).
 - **Worktrees.** A git worktree with no index gets one on its first call: copied from an indexed worktree of the
   same repository, or built in the background when there is none.
+- **Shared parent graph.** Two child worktrees whose branches each name the same parent
+  (`branch.<child>.ccvcslibparent`) pin one copy of the parent's graph, and each keeps its own local generations.
+  This is for children configured that way, not for every worktree.
 - **Overlays.** `ccting project register <folder> --base <base>` drops the folder's full index, not its
   source files. Ting builds a layer for differences from the base index. Check `ccting status --json <folder>`
   for `layerBuild`: `queued`, `running`, `failed` or `built`. `init` and `index` build only the layer here.
 - **While building.** A JSON command that gets a first-build notice exits 75. Retry later.
   `indexBuild` is `building` or `queued`. For queued builds, `queuePlace` counts jobs waiting ahead, not
   the running job. Jobs a caller needs run before background work. `status` and `project list` do not change priority.
-- **Reading status.** `status` reports what it could read in two seconds by default. If `notReadInTime`
-  appears in JSON, do not treat missing counts as zero. Reading status does not rebuild an older index.
+- **Status.** Reading status does not rebuild an older index. For readiness and `notReadInTime`, see
+  [First run](#first-run).
 - **Server state.** The server keeps its lock, socket, logs and build queue in `~/.local/state/ccting`
   (`$XDG_STATE_HOME/ccting` when that is set to an absolute path), or in the absolute path `CCTING_STATE_DIR`
   names.
@@ -639,25 +561,6 @@ The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its
 Codedaptive's fork of CodeGraph ([codedaptive/codegraph](https://github.com/codedaptive/codegraph)) at the commit
 [`docs/KERNEL.md`](docs/KERNEL.md) records. A parser fix goes to that fork, and Ting moves its pin.
 
-### Scorecards
-
-Two scorecards, kept apart and never added together. Both compare Ting at commit `4ebb4ff4` with CodeGraph
-1.6.2-sm.12, Codedaptive's own fork of CodeGraph (commit `4fdda779`), not the upstream release, on mootx01-ce at
-commit `4e076e80` and on 12 labelled example repos.
-
-- **Parity with CodeGraph.** Of 68 core answers compared on mootx01-ce (where a name is defined, what calls it,
-  what it calls, what a change reaches), 0 differ, 3 are known differences and 25 are reported but not judged
-  because their output text is not compared; the 3 are the `files` listing of QueueKit in its flat, grouped and
-  JSON forms, where a kernel difference gives Ting only the first enum member of a Swift `case a, b` (87 symbols in
-  `Job.swift`, the fork 100).
-- **Correct answers,** against 12 labelled example repos of hard cases. Ting finds 76 of 78 definitions, 88 of
-  110 callers, 60 of 77 callees and 161 of 225 reach entries; CodeGraph finds 75, 81, 54 and 144. Ting names the
-  reason an answer may be incomplete in 56 of 56 cases, CodeGraph in 0. Counting definitions, callers, callees and
-  reach entries together, 32 labelled edges are right in Ting and wrong in CodeGraph, and 3 the other way round.
-
-[`docs/SCORECARD.md`](docs/SCORECARD.md) has both in full, the commit they were measured at, and where each wrong
-answer went.
-
 ## How it fits Code Chi
 
 [Code Chi](https://code-chi.ai) is a family of small tools for people and coding agents, each with one job, built
@@ -679,7 +582,6 @@ The `ccting` program calls none of the other tools. It reads version control onl
 
 ## Where to go next
 
-- **An AI reading this repository:** [`AI_START_HERE.md`](AI_START_HERE.md), then [`llms.txt`](llms.txt).
 - **The documents:** [`docs/README.md`](docs/README.md).
 - **Changes:** [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -687,10 +589,6 @@ The `ccting` program calls none of the other tools. It reads version control onl
 
 Ting runs locally and reads the code you point it at. What it reads, writes and runs, and how to report a
 problem, are in [`SECURITY.md`](SECURITY.md).
-
-## Contributing
-
-Start at [Contribute](#contribute); the details are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 

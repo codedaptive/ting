@@ -1,6 +1,6 @@
 # Ting Documentation
 
-> These documents describe Ting at version `1.1.4`. Where a document and the code disagree,
+> These documents describe Ting at version `1.2.0`. Where a document and the code disagree,
 > the code is right.
 
 This folder holds the documents behind the product. The top-level files answer the first questions a reader
@@ -20,7 +20,7 @@ Read [`AI_START_HERE.md`](../AI_START_HERE.md), then [`llms.txt`](../llms.txt).
 
 **You want to install it.**
 The README's [Get it](../README.md#get-it) section: Homebrew, the curl and Windows installers, or a release archive,
-and its [First run](../README.md#first-run), which shows one real answer and how to remove Ting. To build from a fresh
+and its [First run](../README.md#first-run), which shows one call path; [Remove it](../README.md#remove-it) removes Ting. To build from a fresh
 clone, see its [Contribute](../README.md#contribute) section.
 [`SPEC-install-2026-11-18.md`](SPEC-install-2026-11-18.md) is the specification of `ccting install` and
 `ccting uninstall`, both built; the README's [Wire it into your agents](../README.md#wire-it-into-your-agents)
@@ -33,7 +33,7 @@ and `ccting affected`. [The index](../README.md#the-index) explains worktrees, o
 
 **You want to know how the server behaves.**
 [`SPEC-ting-server.md`](SPEC-ting-server.md) is the specification the MCP server
-is written to: one server per machine, the required `projectPath`, the repository a session answers for, focus,
+is written to: one shared server per machine by default, the required `projectPath`, the repository a session answers for, focus,
 the builder and its queue, worktree indexes, daily maintenance, and which files count as missing from an answer
 (rule 46).
 
