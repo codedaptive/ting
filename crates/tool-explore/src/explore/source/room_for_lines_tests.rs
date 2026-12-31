@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::*;
 #[test]
 fn line_cost_counts_utf16_and_join_delimiters() {

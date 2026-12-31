@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `visit_class_implementation` needs a walker context, so these run it through the walker (zit_).
 
 mod integration {

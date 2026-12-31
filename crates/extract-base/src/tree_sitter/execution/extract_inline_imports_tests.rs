@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_inline_imports` through native extractions with no import hook (f2b04c92 tree-sitter.ts:4841-4948).
 
 use crate::tree_sitter::extract_tree_sitter;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_dart_body_type_ref` run on every node of a native Dart body from inside a real extraction (f2b04c92
 //! tree-sitter.ts:7614-7631, #2327). The hook runs at the file root and returns true, so the walker adds nothing.
 

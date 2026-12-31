@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U1, alias ownership: the resolved struct, interface and enum aliases of the pinned alias extractor and the
 //! Go and Rust alias reference rules, asserted through the entry point with each language's own grammar.
 

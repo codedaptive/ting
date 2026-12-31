@@ -1,7 +1,9 @@
+// codechi:test rit
 use shared::{EdgeKind, Language, ReferenceKind};
 use crate::database::test_store::{node, reference, writer};
 use crate::database::{Store, StoreBatch};
 use crate::test_dir::TestDir;
+use crate::HideCauses;
 
 fn parked(label: &str, names: &[&str]) -> (TestDir, Store) {
     let (dir, store) = writer(label);
@@ -16,7 +18,7 @@ fn parked(label: &str, names: &[&str]) -> (TestDir, Store) {
         ..Default::default()
     }).unwrap();
     let pending = store.pending_references_after(0, 100, None).unwrap();
-    assert_eq!(store.park_references(&pending).unwrap(), names.len());
+    assert_eq!(store.park_references(&pending, &HideCauses::new()).unwrap(), names.len());
     (dir, store)
 }
 
@@ -59,7 +61,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(store.park_references(&pending).unwrap(), 2);
+        assert_eq!(store.park_references(&pending, &HideCauses::new()).unwrap(), 2);
         let rows = store.failed_references_with_full_name(&["pkg.alpha"]).unwrap();
         assert_eq!(rows.iter().map(|(r, n)| (r.from_node_id.as_str(), n.id.as_str())).collect::<Vec<_>>(), [("a", "a")]);
     }
@@ -85,7 +87,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let refs = store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(store.park_references(&refs[..1]).unwrap(), 1);
+        assert_eq!(store.park_references(&refs[..1], &HideCauses::new()).unwrap(), 1);
         let rows = store.failed_references_with_full_name(&["pkg.alpha"]).unwrap();
         assert_eq!(rows.iter().map(|(r, _)| r.line).collect::<Vec<_>>(), [10]);
     }
@@ -103,7 +105,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(store.park_references(&pending).unwrap(), 2);
+        assert_eq!(store.park_references(&pending, &HideCauses::new()).unwrap(), 2);
         let rows = store.failed_references_with_full_name(&["pkg.alpha"]).unwrap();
         assert_eq!(rows.iter().map(|(r, _)| (r.line, r.language, r.reference_kind)).collect::<Vec<_>>(), [(1, Some(Language::Typescript), ReferenceKind::Edge(EdgeKind::Calls)), (2, Some(Language::Python), ReferenceKind::Edge(EdgeKind::Implements))]);
     }

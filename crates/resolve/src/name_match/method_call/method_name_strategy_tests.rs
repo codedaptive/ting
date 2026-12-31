@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A member call guessed by its method's name.
 
 use crate::name_match::ExactNameMemo;

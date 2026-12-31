@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The impact tool's JSON object read back as the answer the fork's impact text prints.
 
 use super::impact_graph_answer;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7783-7786`: an `extension` line at most three lines above the function, or on it.
 
 use super::is_scala_extension_method::is_scala_extension_method;

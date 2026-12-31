@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `emit_ruby_require_refs` run on a native Ruby `require` from inside a real extraction of
 //! `app/models/user.rb` (f2b04c92 tree-sitter.ts:5122-5159). The hook runs at the file root and returns true, so the
 //! walker adds nothing.

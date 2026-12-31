@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::references_from_nodes`: many nodes' references of the kinds asked, by node, name, then row id.
 
 mod integration {

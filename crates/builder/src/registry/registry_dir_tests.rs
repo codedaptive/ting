@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::registry_dir;
 use std::path::{Path, PathBuf};
 

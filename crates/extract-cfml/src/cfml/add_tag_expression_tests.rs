@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recorded tag expressions: their byte span, file row and UTF-16 column, and scope.
 
 use super::test_support::with_first;

@@ -1,4 +1,3 @@
-//! The entry symbols' compact caller and test coverage summary, confined to trusted focus.
 use super::{
     explore_blast_file_list, explore_blast_more, explore_blast_where, explore_indirect_tests,
     gather::ExploreGather,
@@ -14,6 +13,7 @@ pub(crate) fn build_explore_blast(
     project: &IndexedProject,
     gather: &ExploreGather,
     prefixes: Option<&[String]>,
+    held: &dyn Fn(&str) -> bool,
 ) -> Result<String, String> {
     let graph = project.graph();
     let traverser = GraphTraverser::new(graph);
@@ -51,6 +51,7 @@ pub(crate) fn build_explore_blast(
                     | NodeKind::Field
             )
         })
+        .filter(|n| held(&n.file_path))
         .take(5);
     let mut entries = Vec::new();
     for root in roots {
@@ -60,6 +61,7 @@ pub(crate) fn build_explore_blast(
             .into_iter()
             .map(|c| c.node)
             .filter(|n| in_focus(&n.file_path, prefixes) && seen.insert(n.id.clone()))
+            .filter(|n| held(&n.file_path))
             .collect::<Vec<_>>();
         if callers.is_empty() {
             continue;

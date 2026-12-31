@@ -1,28 +1,22 @@
-//! `fuzzy_candidate_page`: the fork's `searchNodesFuzzy` (queries.ts:1985-2050), over the node catalog.
-
+use super::answer_key_page::answer_key_page;
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
 use crate::search::js_length;
 use crate::search::query::bounded_edit_distance;
 use crate::search::query::passes_name_filters;
+use ::shared::Node;
 
-/// Nodes looked up per surviving name, as the fork's `LIMIT 5`.
 const PER_NAME: usize = 5;
 
-/// The last fallback, when FTS and LIKE found nothing: names within a small edit distance of `text`, lowercased on
-/// both sides (2 for a `text` over 4 UTF-16 units, else 1; `bounded_edit_distance`). The distinct names are tried in
-/// byte order and kept in a stable sort by distance; without field filters only the first `cap()` are
-/// looked up (`cap` is called only then, so a cap that would overflow is never computed with field filters),
-/// with them every one whose name passes `name:`. Each name gives at most 5 of its nodes that pass
-/// `filters`, in row order, scored `1 / (1 + distance)`, until `stop` nodes are found. No offset, as in the fork.
 pub(crate) fn fuzzy_candidate_page(
     catalog: &NodeCatalog,
     text: &str,
     filters: &CandidateFilters,
     cap: impl FnOnce() -> usize,
     stop: usize,
-) -> Vec<Candidate> {
+    nodes_of: &dyn Fn(&[&str]) -> Result<Vec<Node>, String>,
+) -> Result<Vec<Candidate>, String> {
     let lowered = text.to_lowercase();
     let max_dist = if js_length(&lowered) <= 4 { 1 } else { 2 };
     let mut near: Vec<(usize, usize)> = catalog
@@ -50,15 +44,17 @@ pub(crate) fn fuzzy_candidate_page(
             }
         }
         let rows = catalog.by_name.get(name).map(Vec::as_slice).unwrap_or(&[]);
-        let admitted = rows
+        let admitted: Vec<usize> = rows
             .iter()
-            .map(|&r| &catalog.rows[r])
-            .filter(|row| filters.admits(row.kind, row.language, &row.name, &row.file_path))
-            .take(PER_NAME);
-        for row in admitted {
-            // Names are distinct, so a node is never offered twice; the fork's `seen` set never fires.
+            .copied()
+            .filter(|&r| {
+                let row = &catalog.rows[r];
+                filters.admits(row.kind, row.language, &row.name, &row.file_path)
+            })
+            .collect();
+        for r in answer_key_page(catalog, [admitted], 0, PER_NAME, nodes_of)? {
             out.push(Candidate {
-                id: row.id.clone(),
+                id: catalog.rows[r].id.clone(),
                 score: 1.0 / (1.0 + dist as f64),
             });
             if out.len() >= stop {
@@ -66,5 +62,5 @@ pub(crate) fn fuzzy_candidate_page(
             }
         }
     }
-    out
+    Ok(out)
 }

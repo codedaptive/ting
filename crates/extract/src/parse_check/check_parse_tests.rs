@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::check_parse::check_parse;
 use super::{ParseCheckAnswer, ParseError};
 use ::extract_base::tree_sitter::ParseEncoding::{Utf16, Utf8};
@@ -19,6 +20,22 @@ fn check_parse_reports_error_and_missing_nodes() {
             "python",
             "def f(:\n    x = (1,\n",
             ParseCheckAnswer::Errors(vec![error(1, 0, "syntax error"), error(1, 6, "syntax error")]),
+        ),
+        ("swift", "let = 4", ParseCheckAnswer::Errors(vec![error(1, 3, "syntax error")])),
+        (
+            "swift",
+            "let = 4\nfunc f() {\n    let = 5\n}\n",
+            ParseCheckAnswer::Errors(vec![error(1, 3, "syntax error"), error(3, 7, "syntax error")]),
+        ),
+        (
+            "swift",
+            "let = 4\nlet = 5\n",
+            ParseCheckAnswer::Errors(vec![error(1, 3, "syntax error"), error(2, 3, "syntax error")]),
+        ),
+        (
+            "swift",
+            "let x = )\nlet = 4\n",
+            ParseCheckAnswer::Errors(vec![error(1, 6, "syntax error"), error(2, 3, "syntax error")]),
         ),
     ];
     let mut failed = Vec::new();

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_fixture::{pref, project};
 use super::{declared_in_routine, PascalMemo};
 

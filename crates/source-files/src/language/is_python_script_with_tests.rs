@@ -1,0 +1,30 @@
+use std::path::Path;
+
+use ::shared::test_support::{FileSourceFixture, MemoryFileSource};
+use super::is_python_script_with;
+
+#[test]
+fn reads_only_the_first_line_of_extensionless_files() {
+    let root = Path::new("/nonexistent-ting-fixture");
+    let fixture = FileSourceFixture {
+        files: vec![
+            ("run".into(), b"#!/usr/bin/env python3\n\xff".to_vec()),
+            ("deploy".into(), b"#!/bin/sh\n".to_vec()),
+            ("run.txt".into(), b"#!python3".to_vec()),
+        ],
+        links: vec![],
+        dirs: vec![],
+        others: vec![],
+        unnamed: vec![],
+        unnamed_links: vec![],
+    };
+    let files = MemoryFileSource::from_fixture(root, &fixture, None, true);
+    for (name, dir, expected) in [
+        ("run", Some(root), true),
+        ("deploy", Some(root), false),
+        ("run.txt", Some(root), false),
+        ("run", None, false),
+    ] {
+        assert_eq!(is_python_script_with(&files, name, dir), expected, "{name} {dir:?}");
+    }
+}

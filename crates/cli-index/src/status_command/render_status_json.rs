@@ -1,17 +1,10 @@
-//! `render_status_json`: the fork's `status --json` object of an initialized project.
-
+use super::stack_index_state::stack_index_state;
 use super::backend_label::backend_label;
 use super::status_facts::StatusFacts;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
-use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness};
+use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness_waiting};
 
-/// The JSON line, every key of the fork's in its order, without a trailing newline. `nodesByKind` holds the node
-/// counts of the kinds with a count above zero; `languages` the names of the languages with a file; `filesByLanguage`
-/// the file count of every language read; `parsedFilesByLanguage` how many files yielded a symbol, per language
-/// expected to yield symbols; `unparsedLanguages` those of them where no file did. `completeness`, after `index`, is
-/// present only when a layer is not complete (SPEC-ting-server rules 45, 46 and 56: its last job did not finish,
-/// or none is recorded finished); `indexState`, last, names the states the facts were read from (rule 53).
 pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     let languages: Vec<&str> =
         facts.files_by_language.iter().filter(|(_, n)| *n > 0).map(|(name, _)| name.as_str()).collect();
@@ -32,7 +25,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
         "edgeCount": facts.edges,
         "dbSizeBytes": facts.db_bytes,
         "walSizeBytes": facts.wal_bytes,
-        "backend": backend_label(facts.search_sidecar),
+        "backend": backend_label(facts.search_sidecar_present),
         "journalMode": "wal",
         "nodesByKind": counts_object(facts.nodes_by_kind.iter().filter(|(_, n)| *n > 0)),
         "languages": languages,
@@ -50,17 +43,20 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
             "builtWithVersion": facts.built_with_version,
             "builtWithExtractionVersion": facts.built_with_extraction_version,
             "currentExtractionVersion": facts.current_extraction_version,
+            "storeFormat": facts.store_format,
+            "currentStoreFormat": ::store::schema::STORE_SCHEMA_VERSION,
             "reindexRecommended": facts.reindex_recommended,
             "frameworksChangedSinceIndex": frameworks,
-            "state": facts.index_state.map(::index::index_state_value),
+            "state": stack_index_state(facts.index_state, &facts.layer_states).map(::index::index_state_value),
             "pendingRefs": facts.pending_refs,
             "filesNeedingReindex": facts.health.needs_reindex.len(),
             "filesWithParseErrors": facts.health.parse_errors.len(),
         },
     });
-    if let Some(completeness) = state_completeness(&facts.layer_states) {
+    if let Some(completeness) = state_completeness_waiting(&facts.layer_states, facts.waiting_references) {
         value["completeness"] = completeness_json(&completeness);
     }
+    facts.add_read_parts(&mut value);
     value["indexState"] = index_state_json(&facts.layer_states);
     value.to_string()
 }

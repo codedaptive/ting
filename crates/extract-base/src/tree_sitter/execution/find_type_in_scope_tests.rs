@@ -1,3 +1,4 @@
+// codechi:test rit
 // Fork 4fdda779: src/extraction/tree-sitter.ts:8419-8564 and __tests__/rust-impl-review-parity.test.ts:90-291.
 use crate::rust::RustExtractor;
 use crate::tree_sitter::extract_tree_sitter;

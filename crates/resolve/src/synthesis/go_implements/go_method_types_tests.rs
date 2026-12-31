@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork 4fdda779 callback-synthesizer.ts:986-1022 (`goItemTypes`, `goComparableType`, `goMethodTypes`).
 
 use super::go_method_types;

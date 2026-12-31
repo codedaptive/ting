@@ -1,10 +1,33 @@
-//! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
-//! `tools/call`, `ccting/releaseProject`, `ccting/indexWrite`, `ccting/cliToolCall`,
-//! `ccting/cliCommand` and the probes), and the tool registry tool implementations plug into through `Tool`
-//! and CLI-only commands through `CliCommand`.
-
+mod answer_kind;
+pub mod building_answer;
+pub mod building_exit_code;
 pub mod building_note;
 mod cli_command;
+mod is_older_format;
+#[cfg(test)]
+mod is_older_format_tests;
+mod layer_state;
+mod lineage_guidance;
+mod lineage_guidance_over;
+#[cfg(test)]
+mod lineage_guidance_over_tests;
+#[cfg(test)]
+mod lineage_guidance_tests;
+mod queue_place;
+mod queued_building_note;
+mod queued_place;
+mod queued_place_from_json;
+mod queued_place_write_json;
+#[cfg(test)]
+mod queued_place_from_json_tests;
+#[cfg(test)]
+mod queued_place_write_json_tests;
+#[cfg(test)]
+mod queue_place_tests;
+#[cfg(test)]
+mod queued_building_note_tests;
+#[cfg(test)]
+mod cli_command_tests;
 mod cli_command_answer;
 mod cli_command_call;
 mod cli_command_request;
@@ -17,8 +40,11 @@ mod fresh_sync_error;
 mod fresh_sync_race;
 pub mod insert_bounded;
 mod not_initialized;
+mod paths_sync_race;
+#[cfg(test)]
+mod paths_sync_race_tests;
+mod project_register_message;
 pub mod unbuilt_directory_note;
-pub mod unseeded_worktree_note;
 mod protocol_version;
 pub mod result_reply;
 pub mod server_info;
@@ -28,6 +54,8 @@ mod session_call_with_cli_folder;
 mod session_call_with_cli_index_root;
 mod session_call_with_fresh_sync;
 mod session_call_with_savings;
+mod session_call_with_status_reads;
+mod status_reads;
 mod tool;
 mod tool_call;
 mod tool_content;
@@ -45,19 +73,30 @@ mod tool_registry_register_cli_command;
 mod tool_registry_set_cli_index_gate;
 mod tool_result;
 mod tool_result_text;
+pub use answer_kind::AnswerKind;
 pub use cli_command::CliCommand;
+pub use is_older_format::is_older_format;
+pub use layer_state::LayerState;
+pub use lineage_guidance::lineage_guidance;
+pub use lineage_guidance_over::lineage_guidance_over;
+pub use queue_place::QueuePlace;
+pub use queued_place::QueuedPlace;
+pub use queued_building_note::queued_building_note;
 pub use cli_command_answer::CliCommandAnswer;
 pub use cli_command_call::CliCommandCall;
 pub use cli_command_request::CliCommandRequest;
 pub use cli_index_gate::CliIndexGate;
 pub use error_code::ErrorCode;
 pub use not_initialized::NOT_INITIALIZED;
+pub use project_register_message::PROJECT_REGISTER_MESSAGE;
 pub use fresh_sync::FreshSync;
 pub use fresh_sync_error::FreshSyncError;
 pub use fresh_sync_race::FreshSyncRace;
+pub use paths_sync_race::PathsSyncRace;
 pub use protocol_version::PROTOCOL_VERSION;
 pub use server_info::server_info;
 pub use session_call::SessionCall;
+pub use status_reads::StatusReads;
 pub use tool::Tool;
 pub use tool_call::ToolCall;
 pub use tool_content::ToolContent;
@@ -69,6 +108,8 @@ pub use result_reply::result_reply;
 #[cfg(any(test, feature = "test-support"))]
 pub mod fake_tool;
 #[cfg(test)]
+mod building_answer_tests;
+#[cfg(test)]
 mod building_note_tests;
 #[cfg(test)]
 mod cli_command_answer_tests;
@@ -76,8 +117,6 @@ mod cli_command_answer_tests;
 mod cli_command_request_tests;
 #[cfg(test)]
 mod unbuilt_directory_note_tests;
-#[cfg(test)]
-mod unseeded_worktree_note_tests;
 #[cfg(test)]
 mod error_code_tests;
 #[cfg(test)]
@@ -104,6 +143,8 @@ mod session_call_with_cli_index_root_tests;
 mod session_call_with_fresh_sync_tests;
 #[cfg(test)]
 mod session_call_with_savings_tests;
+#[cfg(test)]
+mod session_call_with_status_reads_tests;
 #[cfg(test)]
 mod insert_bounded_tests;
 #[cfg(test)]

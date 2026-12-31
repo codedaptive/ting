@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_one`: a `calls` answer naming a `#define` is dropped by the gate, whatever the caller's language.
 //!
 //! The caller is Objective-C: exact-name matching's C/C++ macro rule (fork `name-matcher.ts:14544-14545,14608`) does

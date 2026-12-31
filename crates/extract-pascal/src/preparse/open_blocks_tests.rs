@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::open_blocks::{open_blocks, Opener};
 
 fn open(s: &str) -> Option<Vec<(usize, Opener)>> {

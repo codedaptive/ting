@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_client_test_support::script;
 use super::BuilderClient;
 use ::builder::registry::{ProjectKind, RegisteredProject};
@@ -33,7 +34,6 @@ mod integration {
             common_dir: Some("/x/.git".into()),
             flags: 1,
             registered_at: "2026-12-01T00:00:00.000Z".into(),
-            seed_nonce: None,
         };
         let no_record = Err(WatchSyncError::Failed("the index builder answered register without a record".into()));
         let rows: [(&str, Result<RegisteredProject, WatchSyncError>); 4] = [

@@ -1,15 +1,10 @@
-//! Indexed-file warnings in the fork's fixed parse, partial, then salvage order.
-
-use super::format_number as number;
+use ::tool_support::text::comma_count;
 use super::{log_line, LogStyle};
 use ::cli_support::{ClackLevel, Glyphs};
 use ::shared::ExtractionError;
 use ::shared::Severity;
 use std::io::{self, Write};
 
-/// Prints parse warnings, all partial messages, then a salvage count and first-three-entry path sample, each at
-/// warn level in `style`. Entries retain input order within each group; only parse messages are severity-filtered,
-/// as in the fork.
 pub(super) fn print_index_warnings(
     errors: &[ExtractionError], style: LogStyle, g: &Glyphs, out: &mut dyn Write,
 ) -> io::Result<()> {
@@ -26,7 +21,7 @@ pub(super) fn print_index_warnings(
         let sample = salvaged.iter().take(3).filter_map(|e| e.file_path.as_deref()).collect::<Vec<_>>().join(", ");
         let more = if salvaged.len() > 3 { ", ..." } else { "" };
         warn(&format!("{} file(s) indexed from comment-stripped source after repeated parse failures {} symbols may be incomplete ({sample}{more})",
-            number(salvaged.len()), g.dash))?;
+            comma_count(salvaged.len()), g.dash))?;
     }
     Ok(())
 }

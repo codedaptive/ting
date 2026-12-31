@@ -1,6 +1,8 @@
+// codechi:test rit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
-use super::{try_acquire_writer_lock, WriterAcquire, WriterLockInfo, WRITER_LOCK_FILE};
+use super::{try_acquire_writer_lock, WriterAcquire, WriterLockInfo};
+use ::store::location::WRITER_LOCK_FILE;
 use ::shared::test_pids::dead_pid;
 
 #[test]
@@ -27,6 +29,7 @@ fn rit_a_live_holder_keeps_it_and_a_dead_or_reused_one_loses_it() {
         pid: 1,
         mode: "builder".into(),
         started_at: 1,
+        state_dir: None,
         ready: None,
         root: None,
         dir_id: None,

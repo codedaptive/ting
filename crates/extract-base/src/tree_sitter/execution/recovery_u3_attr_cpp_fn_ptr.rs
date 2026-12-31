@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only C++ local function-pointer bindings (recovery U3): `auto k = &fn;` and `k = &other;` in a body record the
 //! address-of targets for the enclosing symbol, and a later `k(…)` calls every recorded target instead of `k`. Pin:
 //! f2b04c92 src/extraction/tree-sitter.ts recordCppFnPtrBinding 7285-7312, its callers in visitFunctionBody

@@ -1,5 +1,4 @@
-//! Language requeue matches whole dotted parts; statuses, tails and atomic revision are preserved.
-
+// codechi:test zit
 mod integration {
     use std::collections::BTreeSet;
 
@@ -10,6 +9,7 @@ mod integration {
     use crate::database::StoreBatch;
     use crate::database::StoreError;
     use crate::test_dir::TestDir;
+    use crate::HideCauses;
 
     fn parked(label: &str) -> (TestDir, Store) {
         let (dir, store) = writer(label);
@@ -34,7 +34,7 @@ mod integration {
             })
             .unwrap();
         let pending = store.pending_references_after(0, 100, None).unwrap();
-        store.park_references(&pending).unwrap();
+        store.park_references(&pending, &HideCauses::new()).unwrap();
         store
             .write_batch(&StoreBatch {
                 references: &[reference("p", "a.x", "pending.ts")],
@@ -66,7 +66,7 @@ mod integration {
         let revision = store.revision().unwrap();
         assert_eq!(
             store
-                .requeue_parked_references_by_language(Language::Typescript, None)
+                .requeue_parked_references_by_language(Language::Typescript, None, &BTreeSet::new())
                 .unwrap(),
             (10, files(&["a.ts", "b.ts"]))
         );
@@ -85,7 +85,7 @@ mod integration {
         );
         assert_eq!(
             store
-                .requeue_parked_references_by_language(Language::Typescript, None)
+                .requeue_parked_references_by_language(Language::Typescript, None, &BTreeSet::new())
                 .unwrap(),
             (0, files(&[]))
         );
@@ -98,7 +98,8 @@ mod integration {
             store
                 .requeue_parked_references_by_language(
                     Language::Typescript,
-                    Some(&["x", "x", "absent"])
+                    Some(&["x", "x", "absent"]),
+                    &BTreeSet::new(),
                 )
                 .unwrap(),
             (6, files(&["a.ts", "b.ts"]))
@@ -110,16 +111,15 @@ mod integration {
             .map(|r| r.reference_name)
             .collect();
         assert_eq!(names, ["x", "a.x", "x.b", ".x", "x.", "a.x.b", "a.x"]);
-        // Empty dotted parts are parts too, as String.split('.') in the fork.
         assert_eq!(
             store
-                .requeue_parked_references_by_language(Language::Typescript, Some(&[""]))
+                .requeue_parked_references_by_language(Language::Typescript, Some(&[""]), &BTreeSet::new())
                 .unwrap(),
             (1, files(&["b.ts"]))
         );
         assert_eq!(
             store
-                .requeue_parked_references_by_language(Language::Rust, None)
+                .requeue_parked_references_by_language(Language::Rust, None, &BTreeSet::new())
                 .unwrap(),
             (1, files(&["other.rs"]))
         );
@@ -132,7 +132,7 @@ mod integration {
         let revision = store.revision().unwrap();
         assert_eq!(
             store
-                .requeue_parked_references_by_language(Language::Typescript, Some(&[]))
+                .requeue_parked_references_by_language(Language::Typescript, Some(&[]), &BTreeSet::new())
                 .unwrap(),
             (0, files(&[]))
         );
@@ -141,7 +141,7 @@ mod integration {
         let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         for segments in [None, Some([].as_slice()), Some(["x"].as_slice())] {
             assert!(matches!(
-                reader.requeue_parked_references_by_language(Language::Typescript, segments),
+                reader.requeue_parked_references_by_language(Language::Typescript, segments, &BTreeSet::new()),
                 Err(StoreError::ReadOnly)
             ));
         }
@@ -153,7 +153,7 @@ mod integration {
         let before = rows(&store);
         store.set_metadata("revision", "not-an-integer", 0).unwrap();
         assert!(store
-            .requeue_parked_references_by_language(Language::Typescript, None)
+            .requeue_parked_references_by_language(Language::Typescript, None, &BTreeSet::new())
             .is_err());
         assert_eq!(rows(&store), before);
     }

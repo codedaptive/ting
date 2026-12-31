@@ -1,5 +1,3 @@
-//! `copy_base_key_groups`: move every visible base row of some reference keys into the overlay, status kept.
-
 use std::collections::HashSet;
 
 use persistence_kit::RowStore;
@@ -9,20 +7,14 @@ use super::overlay_base::OverlayBase;
 use super::shadowed_reads::ShadowedReads;
 use super::visible_base_references::visible_base_references;
 use crate::database::base::store_error::StoreError;
-use crate::database::keys::ReferenceKey;
+use crate::database::keys::{HideCauses, ReferenceKey};
 
-/// On `rows` (the caller's overlay transaction), copy each of `keys`' visible base rows (`visible_base_references`,
-/// in the base's order) into the overlay and hide the key (`copy_base_references`): a copy is parked when the base
-/// row is failed (its id is among `base.failed_references_from_nodes` of the key's node and kind) and pending
-/// otherwise, so the merged view shows the same rows, now held by the overlay. Every identical sibling gets its own
-/// copy, recording its ordinal in the key's group, so each copy answers under its own base row's id; a later write to
-/// one copy, deleting it included, leaves the others answering as they did (fork #1269). `keys` must not repeat a key:
-/// `shadow` is what the overlay hid before the copy, so a repeat would copy the group again. Returns the rows copied.
 pub(in crate::database) fn copy_base_key_groups(
     rows: &dyn RowStore,
     base: &dyn OverlayBase,
     shadow: &ShadowedReads,
     keys: &[ReferenceKey],
+    causes: &HideCauses<ReferenceKey>,
 ) -> Result<usize, StoreError> {
     let mut copied = 0;
     for key in keys {
@@ -32,9 +24,12 @@ pub(in crate::database) fn copy_base_key_groups(
             .into_iter()
             .filter_map(|reference| reference.row_id)
             .collect();
-        copied += copy_base_references(rows, &visible, |reference| {
-            reference.row_id.is_some_and(|id| failed.contains(&id))
-        })?;
+        copied += copy_base_references(
+            rows,
+            &visible,
+            |reference| reference.row_id.is_some_and(|id| failed.contains(&id)),
+            |hidden| causes.get(hidden).cloned().unwrap_or_default(),
+        )?;
     }
     Ok(copied)
 }

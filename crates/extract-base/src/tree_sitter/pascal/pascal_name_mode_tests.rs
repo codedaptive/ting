@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_probe_tests_support::{find, with_pascal};
 
 const SOURCE: &str = "program P;\nbegin\n  Before;\n  X := A;\n  OnClick := H;\n  if C then;\n  case D of 1: ; end;\n  \

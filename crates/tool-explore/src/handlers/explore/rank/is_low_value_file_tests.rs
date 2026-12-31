@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::*;
 #[test]
 fn tests_examples_icons_and_i18n_are_not_ordinary_implementation_files() {

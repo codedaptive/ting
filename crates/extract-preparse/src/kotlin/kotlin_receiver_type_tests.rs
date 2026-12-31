@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:476-496 at 4fdda779, getReceiverType.
 
 use super::kotlin_receiver_type::kotlin_receiver_type;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_cfml_component_path`: the relative and dotted forms, the root-component rule, the test-suite skip and ties.
 
 use super::cfml_component_path::resolve_cfml_component_path;

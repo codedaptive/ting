@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::text_report;
 use crate::blast::OutsideFocus;
 use crate::test_support::{hit, module, report};

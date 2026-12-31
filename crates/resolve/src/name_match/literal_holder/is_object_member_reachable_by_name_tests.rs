@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_object_member_reachable_by_name`: a member is named bare only through `this` in one of its object's own
 //! methods, by itself as a named function expression, or by a binding destructured off its object.
 

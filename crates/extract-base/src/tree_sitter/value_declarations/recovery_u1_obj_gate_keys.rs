@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U1, ownership gate and member keys: which files own their object literals' functions, which static key
 //! kinds name an owned member, and how a quoted key's text is stripped (ownsObjectLiterals, ownedMemberFunction,
 //! objectKeyName), asserted through the entry point with each language's own grammar.

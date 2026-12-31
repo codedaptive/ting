@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The component a receiver constructs: `new`, `createObject`, parenthesized or not.
 
 use super::constructed_component;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! VB member-read paths, pinned against the fork's tree-sitter.ts:6946-7069.
 use ::shared::{ExtractionResult, NodeKind};
 use super::vbnet_support::{extract, node};

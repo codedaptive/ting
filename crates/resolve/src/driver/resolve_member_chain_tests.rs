@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_one` for the shapes the import strategy must not link: an untyped member chain and a call on a call result.
 
 use ::resolve_base::driver::ImportStrategy;

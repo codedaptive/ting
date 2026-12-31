@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::unsafe_index_root_reason::unsafe_index_root_reason;
 use crate::test_repo::TempDir;
 #[cfg(unix)]

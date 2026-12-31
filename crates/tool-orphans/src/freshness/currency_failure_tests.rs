@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::freshness::currency_failure;
 use shared::PROGRAM_NAME;
 

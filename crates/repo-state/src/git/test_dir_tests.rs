@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `TestDir` exists while held, reads as its path, and is gone after.
 
 use std::path::Path;
@@ -12,7 +13,7 @@ fn the_folder_exists_while_held_derefs_to_its_path_and_is_removed_on_drop() {
         let as_path: &Path = &dir;
         assert!(as_path.is_dir() && dir.join("a.txt").is_file());
         let name = as_path.file_name().unwrap().to_string_lossy().into_owned();
-        assert!(name.starts_with("tessera-sync-unit-test-dir-"), "{name}");
+        assert!(name.starts_with("ting-sync-unit-test-dir-"), "{name}");
         as_path.to_path_buf()
     };
     // Own this test's path independently so an assertion failure in a leak regression still cleans its fixture.

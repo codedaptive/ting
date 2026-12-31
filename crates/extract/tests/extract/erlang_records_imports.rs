@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extraction.test.ts` "Record and type extraction" (three cases) and "Import extraction" (one case): records as
 //! structs with their fields, `-type`/`-opaque` as aliases with no calls to the type names inside them, `-define` as
 //! constants, and the include and import attributes.

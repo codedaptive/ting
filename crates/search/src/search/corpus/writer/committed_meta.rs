@@ -10,7 +10,7 @@ impl SearchWriter {
     /// The `search_meta` row as last committed, `None` when there is no corpus yet; what an open batch holds is not
     /// read. With the writer's connections open it reads through them; with none open (no write since `open`, or
     /// after `discard` or a failed commit) it reads the sidecar read-only (`admit_writer_sidecar`), creating no sidecar
-    /// and writing nothing but SQLite's own crash recovery, and refuses a sidecar a newer Tessera wrote.
+    /// and writing nothing but SQLite's own crash recovery, and refuses a sidecar a newer Ting wrote.
     pub(super) fn committed_meta(&mut self) -> Result<Option<SearchMeta>, String> {
         match self.handles.as_ref() {
             Some(handles) => read_search_meta(handles.rows.as_ref()),

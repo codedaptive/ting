@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::file_has_digest::file_has_digest;
     use shared::test_support::TempDir;

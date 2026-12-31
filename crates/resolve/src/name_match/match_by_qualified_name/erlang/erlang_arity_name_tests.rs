@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::erlang_arity_name::erlang_arity_name;
 use ::resolve_base::test_support::uref;
 use ::shared::{EdgeKind, Language, ReferenceKind};

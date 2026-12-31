@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `StoreGraph::settle`: a failed read gives the neutral value and keeps the first error for `take_error`.
 
 use ::store::StoreError;

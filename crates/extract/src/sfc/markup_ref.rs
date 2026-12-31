@@ -26,5 +26,6 @@ pub(crate) fn markup_ref(
         language: Some(language),
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }

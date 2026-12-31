@@ -1,3 +1,4 @@
+// codechi:test rit
 //! C# walker fallback for files deferred by the kernel.
 
 mod integration {

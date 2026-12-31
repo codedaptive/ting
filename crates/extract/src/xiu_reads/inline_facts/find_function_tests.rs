@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `find_function`: the function that starts exactly at the position, and whether it has a body, or none.
 
 use super::find_function::find_function;

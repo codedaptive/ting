@@ -1,5 +1,5 @@
 //! Do not detach a service that could keep writing after its test's scratch tree is removed. Mirrors the `Drop` of
-//! `TestServiceThread` in crates/tessera/tests/sync/test_service_thread_drop.rs.
+//! `TestServiceThread` in crates/ccting/tests/sync/test_service_thread_drop.rs.
 
 use crate::test_service_thread::TestServiceThread;
 

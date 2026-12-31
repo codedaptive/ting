@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The module each cfscript import form names, and the forms that name none.
 
 use super::cfscript_import;

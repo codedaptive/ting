@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Suspect calls through a real overlay and its base.
 
 use serde_json::json;
@@ -26,7 +27,9 @@ fn file(path: &str) -> FileRecord {
         indexed_at: 1,
         node_count: 1,
         errors: None,
+        test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

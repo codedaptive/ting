@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::failed::failed;
 use cli_support::{ANSI_COLORS, UNICODE_GLYPHS};
 

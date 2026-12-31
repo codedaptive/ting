@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::skip_go_blanks;
 
 #[test]

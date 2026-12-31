@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::fake_tool::echo;
 use super::{Tool, ToolCall};
 use crate::anchor::RepoAnchor;
@@ -6,6 +7,16 @@ use crate::projects::OpenProjects;
 use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
+
+#[test]
+fn zut_tools_ask_for_the_queued_job_by_default() {
+    assert!(echo("echo").asks_for_queued_job());
+}
+
+#[test]
+fn zut_tools_use_the_builder_by_default() {
+    assert!(!echo("echo").answers_without_builder());
+}
 
 #[test]
 fn a_tool_is_usable_as_a_shared_trait_object() {

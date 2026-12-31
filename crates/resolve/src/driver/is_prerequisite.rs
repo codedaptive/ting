@@ -1,14 +1,8 @@
-//! `is_prerequisite`: the reference kinds resolved before every other.
+use ::shared::{EdgeKind, ReferenceKind};
 
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::ReferenceKind;
-
-/// `imports`, `extends` and `implements` resolve first: a dependent reference (a call) reads the edges they make
-/// (fork `isPrerequisite`).
-pub(super) fn is_prerequisite(r: &UnresolvedRef) -> bool {
+pub(crate) fn is_prerequisite(kind: &ReferenceKind) -> bool {
     matches!(
-        r.reference_kind,
+        kind,
         ReferenceKind::Edge(EdgeKind::Imports | EdgeKind::Extends | EdgeKind::Implements)
     )
 }

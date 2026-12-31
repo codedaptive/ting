@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::Engine;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::server_core::projects::{open_fake_project, OpenProjects};
@@ -10,11 +11,11 @@ struct FakeBuilder { held: bool }
 
 impl ProjectBuilder for FakeBuilder {
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
-        ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+        ProjectEnsureOutcome::None { unbuilt: None }
     }
     fn freshness(&self, root: &Path) -> Option<::builder::BuilderFreshness> {
         self.held.then(|| ::builder::BuilderFreshness {
-            root: root.to_string_lossy().into_owned(), watching: true, degraded_reason: None,
+            root: root.to_string_lossy().into_owned(), watching: true, caught_up: true, degraded_reason: None,
             recovering: false, pending_files: vec![],
         })
     }

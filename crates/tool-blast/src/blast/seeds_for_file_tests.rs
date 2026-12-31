@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::seeds_for_file::seeds_for_file;
 use crate::test_support::{changed, node, FakeStore};
 use tool_support::queries_shared::{ChangedFile, Hunk, HunkLine, LineRange};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
 use super::try_acquire_writer_lock_at_path;
@@ -14,6 +15,7 @@ fn record(pid: u32) -> WriterLockInfo {
         pid,
         mode: "builder".into(),
         started_at: 1,
+        state_dir: None,
         ready: None,
         root: None,
         dir_id: None,

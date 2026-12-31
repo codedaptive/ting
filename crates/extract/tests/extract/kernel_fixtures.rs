@@ -1,3 +1,4 @@
+// codechi:test rit
 //! One test per kernel language: its fixture against its golden; and the C and C++ torture files the `preParse`
 //! blanking opens to the kernel.
 

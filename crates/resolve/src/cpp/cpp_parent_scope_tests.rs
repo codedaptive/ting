@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `cpp_parent_scope`: the text before the last `::`.
 
 use super::cpp_parent_scope::cpp_parent_scope;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than its code: each language's read on the overlay handle is compared with a plain store's, and a three-deep
 //! stack is written layer by layer, beside a plain store, to check ids at each depth.
 
@@ -9,12 +10,8 @@ mod integration {
     use crate::database::test_store::{edge, file, node, writer};
     use crate::{FileWrites, LayeredStore, Store, StoreBatch};
 
-    /// Per language, on the handle and the plain store alike: the edges out of the merged view's nodes of that
-    /// language, `contains` and heuristic edges left out, the tombstoned g.ts's `g -> b` and `b -> g` hidden, and the
-    /// overlay's `b -> n`, out of a base node, found. On the handle base ids are kept and overlay ids are
-    /// `(1 << 40) | local`.
     #[test]
-    fn zit_source_language_read_on_the_handle_equals_the_plain_store() {
+    fn zit_source_language_read_hides_incoming_base_rows_into_a_deleted_node() {
         let (_dir, handle, plain) = handle_and_plain("layered-by-source-language");
         let ts = Language::Typescript;
         let cases = [

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Integration test for the machine reader's database size and parallelism.
 
 mod integration {

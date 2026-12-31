@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::run_init;
     use crate::index_support::IndexOptions;

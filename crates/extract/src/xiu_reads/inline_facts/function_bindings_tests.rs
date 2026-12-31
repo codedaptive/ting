@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `function_bindings`: parameters and locals bind names; types, defaults, paths and attributes do not.
 
 use super::function_bindings::function_bindings;

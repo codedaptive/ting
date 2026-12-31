@@ -1,43 +1,93 @@
-//! `run_jobs`: the job runner thread, one job at a time off the queue.
-
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
 
 use super::catch_job_panic::catch_job_panic;
 use super::finish_job::finish_job;
+use super::job_clock::JobClock;
+use super::job_deadline::job_deadline;
+use super::push_queue_places::push_queue_places;
+use super::record_deadline_failure::record_deadline_failure;
 use super::run_job::run_job;
 use super::service_shared::ServiceShared;
+use super::job_gate_wait::job_gate_wait;
+use super::service_state::ServiceState;
+use super::wait_for_jobs::wait_for_jobs;
 use super::JobEvent;
+use crate::registry::own_layer_folder;
+use ::shared::git::default_vcs;
+use crate::{QueuedJob, Runner};
 
-/// How long the runner sleeps with nothing waiting: a queued job wakes it at once, so this only bounds a missed
-/// wake-up.
-const IDLE_RECHECK: Duration = Duration::from_secs(1);
+fn own_layer_stop<'a>(job: &QueuedJob, stopped: Option<&'a str>) -> Option<&'a str> {
+    stopped.filter(|_| own_layer_folder(&default_vcs(), Path::new(&job.root)))
+}
 
-/// The runner's loop until `stop`: lease the next ready job (SYNC before cold builds before maintenance,
-/// `BuilderQueue::lease`), run it with the lock released (`run_job`), write its start and end into `builder.log`,
-/// then finish it in the queue and wake its waiters (`finish_job`). A job that panics is caught (`catch_job_panic`)
-/// and ends and finishes as `Failed` with the panic's message, and the runner goes on to the next job. With nothing
-/// ready it sleeps until a job is queued or the first retry's backoff has passed (`BuilderQueue::ready_at`). A job
-/// running when `stop` comes gets the stop's grace to end, then is left held.
-pub(super) fn run_jobs(shared: Arc<ServiceShared>) {
+fn still_needed(state: &ServiceState, runner: &Runner) -> bool {
+    state.queue.has_runner(runner) || state.holds.iter().any(|(key, hold)| {
+        !hold.closed && key.root == runner.root && key.folder == runner.folder
+    })
+}
+
+struct RunnerExit<'a> {
+    shared: &'a ServiceShared,
+    runner: &'a Runner,
+}
+
+impl Drop for RunnerExit<'_> {
+    fn drop(&mut self) {
+        let mut state = self.shared.lock();
+        state.live_runners.remove(self.runner);
+        state.runners_left -= 1;
+        state.runner_done = state.runners_left == 0;
+        self.shared.notify();
+    }
+}
+
+pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
+    let _exit = RunnerExit { shared: &shared, runner: &runner };
     let mut state = shared.lock();
     while !state.stopping {
-        let Some(job) = state.queue.lease() else {
-            let now = shared.options.clock.now_ms();
-            let wait = state
-                .queue
-                .ready_at()
-                .map_or(IDLE_RECHECK, |at| Duration::from_millis(at.saturating_sub(now).max(1)));
-            state = shared.wait(state, wait);
+        let (checked, ready) = super::wait_for_bases::wait_for_bases(&shared, state, &runner);
+        state = checked;
+        if !ready {
+            continue;
+        }
+        let Some(job) = state.queue.lease_checked(&runner) else {
+            if !still_needed(&state, &runner) {
+                break;
+            }
+            state = wait_for_jobs(&shared, state);
             continue;
         };
+        let cancel = Arc::new(AtomicBool::new(false));
+        state.cancellations.insert(job.id.clone(), cancel.clone());
+        state.job_clocks.insert(job.id.clone(), JobClock {
+            kind: job.kind,
+            root: job.root.clone(),
+            started_ms: shared.options.clock.now_ms(),
+            deadline: job_deadline(job.kind, &shared.options.timing),
+            ended: false,
+            stopped_ms: None,
+            stop: None,
+        });
         drop(state);
+        push_queue_places(&shared);
         shared.job_line(&JobEvent::Start { kind: job.kind, root: job.root.clone() });
-        let outcome = catch_job_panic(&job, || run_job(&shared, &job));
-        let error = outcome.as_ref().err().map(|e| e.message().to_string());
+        job_gate_wait(&shared, &cancel);
+        let outcome = catch_job_panic(&job, || {
+            if cancel.load(Ordering::Acquire) { Ok(None) } else { run_job(&shared, &job) }
+        });
+        let stopped = shared.lock().job_clocks.remove(&job.id).and_then(|clock| clock.stop);
+        let error = if stopped.is_some() {
+            stopped.clone()
+        } else {
+            outcome.as_ref().err().map(|error| error.message().to_string())
+        };
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
+        let stop = own_layer_stop(&job, stopped.as_deref());
         state = shared.lock();
-        let notes = finish_job(&mut state, &job, outcome);
+        let mut notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
+        notes.extend(stop.and_then(|text| record_deadline_failure(&mut state, &job, text)));
         shared.notify();
         if !notes.is_empty() {
             drop(state);
@@ -45,6 +95,4 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>) {
             state = shared.lock();
         }
     }
-    state.runner_done = true;
-    shared.notify();
 }

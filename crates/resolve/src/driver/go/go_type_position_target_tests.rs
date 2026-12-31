@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::driver::go::{go_type_position_target, GoMemo};
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

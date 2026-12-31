@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:108-143: `declare module 'x'` and `declare global` bodies export, unless
 // the body holds an export declaration; `declare namespace` does not.
 use super::is_ambient_export::is_ambient_export;

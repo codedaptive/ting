@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The decided shapes of a JVM typed-receiver call that the `match_reference` integration tests leave out.
 
 use super::match_jvm_receiver_call::match_jvm_receiver_call;

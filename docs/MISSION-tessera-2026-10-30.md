@@ -97,7 +97,7 @@ The TypeScript fork is the validation test for the core answers: where a name is
 1. **Same core answers:** Ting and the fork index mootx01-ce at a pinned commit, and each core answer matches: the same symbols, files and lines.
    - Better passes. A result is better when the fork misses it or gets it wrong, and a check for correct answers shows it.
    - Output text, and answers outside the core four (status counts, index summary lines, JSON fields), are not compared for Done.
-   - An answer that differs only because Ting's pinned kernel differs from the reference fork's is a known difference, not a failure. Each one is listed (`crates/tessera/tests/parity/known-differences.tsv`).
+   - An answer that differs only because Ting's pinned kernel differs from the reference fork's is a known difference, not a failure. Each one is listed (`crates/ccting/tests/parity/known-differences.tsv`).
    - A difference that no row covers and no check shows better is a failure.
 2. **The core answers stay right on changing code:** sync after edits, worktree copies, idle close and the builder queue are tested with scripted edits and worktrees on a throwaway clone. The same script runs against both tools, and their core answers match, as item 1 judges them.
 3. **Every language:** each language CodeGraph supports indexes a public sample repo with no crash, kill, hang or empty graph, and its core answers match the fork's, as item 1 judges them.

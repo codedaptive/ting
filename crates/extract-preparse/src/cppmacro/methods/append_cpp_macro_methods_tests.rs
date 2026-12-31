@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's extraction-level cases (`__tests__/cpp-macro-defined-methods.test.ts`), through `extract_file`.
 
 use ::extract::extract_file;

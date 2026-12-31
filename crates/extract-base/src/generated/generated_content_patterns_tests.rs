@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::generated_content_patterns::GENERATED_CONTENT_PATTERNS;
 
 #[test]

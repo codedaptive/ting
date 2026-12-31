@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::js_declares::js_declares;
 
 /// Fork name-matcher.ts:14021,14045-14048,14140-14148: a `const`/`let`/`var` of `x`, or a destructuring holding it,

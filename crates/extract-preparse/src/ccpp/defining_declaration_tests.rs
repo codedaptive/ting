@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork c-cpp.ts:189-205 and __tests__/c-cpp-declaration-types.test.ts at 4fdda779.
 
 use super::defining_declaration::defining_declaration;

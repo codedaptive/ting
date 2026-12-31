@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Parse checks admit the root they read, including the no-index fallback.
 
 use std::fs;

@@ -1,7 +1,8 @@
+// codechi:test rit
 mod integration {
     use ::shared::{EdgeKind, ReferenceKind};
     use crate::database::test_store::{node, reference, seeded, writer};
-    use crate::{ReferenceReads, Store, StoreBatch};
+    use crate::{HideCauses, ReferenceReads, Store, StoreBatch};
 
     #[test]
     fn zit_references_from_selects_node_and_kind() {
@@ -42,7 +43,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        store.park_references(&pending).unwrap();
+        store.park_references(&pending, &HideCauses::new()).unwrap();
         let found = <Store as ReferenceReads>::failed_references_named(&store, &["greet"]).unwrap();
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].0.reference_name, "util.greet");
@@ -64,7 +65,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        store.park_references(&pending).unwrap();
+        store.park_references(&pending, &HideCauses::new()).unwrap();
         let found = <Store as ReferenceReads>::failed_references_from_nodes(
             &store, &["a"], &[ReferenceKind::Edge(EdgeKind::Implements)]
         ).unwrap();

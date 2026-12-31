@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::read_http_port;
 use ::shared::test_repo::TempDir;
 use std::io::ErrorKind;

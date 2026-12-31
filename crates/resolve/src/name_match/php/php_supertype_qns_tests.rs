@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A PHP type's used traits, then what it extends (fork `name-matcher.ts:9316-9347`).
 
 use super::php_fixture::{php, project};

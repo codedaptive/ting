@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for exclusion.
 use super::exclusion::exclusion;
 use super::exclusion_kind::Exclusion;

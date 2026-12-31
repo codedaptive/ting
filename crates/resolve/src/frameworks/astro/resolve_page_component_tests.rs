@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_page_component::resolve_page_component;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};

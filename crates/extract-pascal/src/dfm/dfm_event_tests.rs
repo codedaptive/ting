@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Each expected value is what `/^\s*(On\w+)\s*=\s*(\w+)\s*$/` gives in JavaScript.
 
 use super::dfm_event;

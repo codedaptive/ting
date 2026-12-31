@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Liquid through `extract_markup_file`, on the files under `fixtures/markup/liquid/`: the templates and Shopify JSON
 //! templates the fork's `__tests__/extraction.test.ts` (f2b04c92) writes inline, here as files at the paths those
 //! tests give them (a `.json` path is a JSON template), and under `edge/` texts written here for what those tests

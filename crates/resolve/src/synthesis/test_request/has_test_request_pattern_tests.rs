@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `has_test_request_pattern` (4fdda779 tier-synthesizer.ts:940-944).
 
 use super::has_test_request_pattern;

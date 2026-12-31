@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::owned_chunks::owned_chunks;
 use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 
@@ -12,6 +13,7 @@ fn reference(path: &str, name: &str, line: u32) -> UnresolvedReference {
         language: None,
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 

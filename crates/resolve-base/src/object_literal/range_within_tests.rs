@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `range_within`: lines first, then columns on a shared first or last line.
 
 use super::range_within::range_within;

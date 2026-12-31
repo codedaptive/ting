@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `ts_this_subscript_receiver` (f2b04c92 tree-sitter.ts:718-737, tsThisSubscriptReceiver 724) on
 //! native TypeScript receivers.
 

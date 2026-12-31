@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7862-7877`: each `package object`'s supertypes, read from the Scala sources.
 
 use crate::name_match::ExactNameMemo;

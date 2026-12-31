@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_enclosing_classes`: the owner, then each enclosing class up to the first namespace, at most eight.
 
 use super::cpp_enclosing_classes::cpp_enclosing_classes;

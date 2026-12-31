@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::{ExtractionError, Language, Severity};
 use super::is_fallback_only::is_fallback_only;
 use crate::database::test_store::file;

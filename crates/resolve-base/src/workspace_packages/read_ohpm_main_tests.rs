@@ -1,3 +1,4 @@
+// codechi:test zit
 //! An ohpm member's `main`, as a project-relative path that stays in the project.
 
 use super::read_ohpm_main::read_ohpm_main;

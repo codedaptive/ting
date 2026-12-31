@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `group_definitions`: one group per (file, qualified name), and the file hint.
 
 use ::shared::Language;

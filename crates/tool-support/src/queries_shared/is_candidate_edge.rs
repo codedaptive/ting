@@ -2,14 +2,13 @@ use super::DECLARED_INSTANCE_CONFIDENCE;
 use ::shared::EdgeKind;
 use serde_json::{Map, Value};
 
-/// Port of suspects.ts `isCandidateEdge`, including SQLite's JSON confidence coercion.
 pub fn is_candidate_edge(
     kind: EdgeKind,
     metadata: Option<&Map<String, Value>>,
     source_file: Option<&str>,
     target_file: Option<&str>,
 ) -> bool {
-    if kind != EdgeKind::Calls {
+    if matches!(kind, EdgeKind::Contains | EdgeKind::Exports) {
         return false;
     }
     let Some(metadata) = metadata else {
@@ -17,7 +16,10 @@ pub fn is_candidate_edge(
     };
     match metadata.get("resolvedBy").and_then(Value::as_str) {
         Some("fuzzy") => true,
-        Some("exact-match") => !matches!((source_file, target_file), (Some(a), Some(b)) if a == b),
+        Some("exact-match") if kind == EdgeKind::Imports => true,
+        Some("exact-match" | "function-ref") => {
+            !matches!((source_file, target_file), (Some(a), Some(b)) if a == b)
+        }
         Some("instance-method") => {
             let confidence = match metadata.get("confidence") {
                 Some(Value::Number(n)) => n.as_f64().unwrap_or(1.0),

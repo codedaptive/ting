@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::occurrences::occurrences;
 
 fn all(src: &str, name: &str, from: usize, end: usize) -> Vec<usize> {

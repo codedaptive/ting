@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::*;
 #[test] fn exact_line_bytes_survive_the_common_numbering_path() {
     assert_eq!(number_source_lines("  a\t😀\r\n",10),"10\t  a\t😀\r\n11\t");

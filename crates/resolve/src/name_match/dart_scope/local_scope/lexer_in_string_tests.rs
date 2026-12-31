@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Lexer::in_string` advances one string-scanning step.
 
 use super::lexer::Lexer;

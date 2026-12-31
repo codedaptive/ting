@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for file_lines.
 use super::fake_orphans_io_tests::FakeIo;
 use super::fake_orphans_store_tests::FakeStore;

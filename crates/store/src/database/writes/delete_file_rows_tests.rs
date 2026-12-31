@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::delete_file_rows`: the file, its nodes, their edges both ways and their references go; others stay.
 
 mod integration {

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork `dart-libraries.ts:416-439`: `packageOfDir`.
 
 use super::library_test_support::with_files;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_slot::BuilderSlot;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use std::path::Path;
@@ -41,20 +42,6 @@ fn sync_paths_after_stop_answers_none() {
 }
 
 #[test]
-fn register_after_stop_answers_none() {
-    let builder = on_demand();
-    builder.stop();
-    assert!(builder.register(Path::new("/r"), "/b", ::builder::registry::ProjectKind::Overlay).is_none());
-}
-
-#[test]
-fn catch_up_layer_after_stop_answers_none() {
-    let builder = on_demand();
-    builder.stop();
-    assert!(builder.catch_up_layer(Path::new("/r"), std::time::Duration::from_secs(1)).is_none());
-}
-
-#[test]
 fn init_index_and_remove_index_after_stop_answer_none() {
     let builder = on_demand();
     builder.stop();
@@ -83,13 +70,36 @@ fn an_ensure_after_stop_starts_no_builder() {
     builder.stop();
     assert_eq!(
         builder.ensure(Path::new("/r/src"), Path::new("/r")),
-        ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+        ProjectEnsureOutcome::None { unbuilt: None }
     );
     builder.release(Path::new("/r"));
     assert!(matches!(
         *builder.slot.lock().unwrap(),
         BuilderSlot::Stopped
     ));
+}
+
+#[test]
+fn job_place_in_reads_idle_without_starting_a_client() {
+    let builder = on_demand();
+    let root = Path::new("/r");
+    assert_eq!(builder.job_place_in(root, None), Some(::server_core::protocol::QueuePlace::NotQueued));
+    assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Idle));
+    builder.stop();
+    assert_eq!(builder.job_place_in(root, None), None);
+}
+
+#[test]
+fn status_reads_before_ensure_answer_none_and_leave_the_slot_idle() {
+    let rows: [(&str, fn(&BuilderOnDemand, &Path) -> bool); 2] = [
+        ("layer_state_in", |b, root| b.layer_state_in(root, None, false).is_none()),
+        ("queue_place_in", |b, root| b.queue_place_in(root, None, false).is_none()),
+    ];
+    for (case, answers_none) in rows {
+        let builder = on_demand();
+        assert!(answers_none(&builder, Path::new("/r")), "{case}");
+        assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Idle), "{case}");
+    }
 }
 
 #[test]
@@ -115,12 +125,11 @@ fn folder_forms_on_an_idle_slot_read_nothing_and_after_stop_answer_none() {
         (
             "ensure_in",
             builder.ensure_in(Path::new("/r/src"), root, folder)
-                == ProjectEnsureOutcome::None { worktree: None, unbuilt: None },
+                == ProjectEnsureOutcome::None { unbuilt: None },
         ),
         ("freshness_in", builder.freshness_in(root, folder).is_none()),
         ("sync_in", builder.sync_in(root, folder).is_none()),
         ("sync_paths_in", builder.sync_paths_in(root, &["src/a.rs".into()], folder).is_none()),
-        ("seed_in", builder.seed_in(root, folder).is_none()),
     ];
     for (case, answered_none) in rows {
         assert!(answered_none, "{case}");

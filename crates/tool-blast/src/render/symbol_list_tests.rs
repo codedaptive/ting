@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::symbol_list::symbol_list;
 use crate::test_support::{hit, module};
 

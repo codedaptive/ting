@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::begin_index_job`: the mark as its own commit, moving neither revision; a reader is refused.
 
 mod integration {

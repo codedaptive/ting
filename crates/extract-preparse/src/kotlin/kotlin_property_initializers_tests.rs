@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork kotlin.ts:60-89 at 4fdda779, kotlinPropertyInitializers.
 
 use super::kotlin_property_initializers::kotlin_property_initializers;

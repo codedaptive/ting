@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork 4fdda779 callback-synthesizer.ts:3666-3688.
 use super::pascal_form_edges;
 use crate::synthesis::staged_synthesis_graph_tests::Graph;

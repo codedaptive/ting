@@ -112,11 +112,8 @@ Building from source is the other way to know what you run.
 
 ## Advisories that remain in Cargo.lock
 
-- **RUSTSEC-2026-0620 (curve25519-dalek 4.1.3):** the fix is in 5.1.0, but ConvergenceKit (moot-system v1.1.8)
-  depends on ed25519-dalek 2, which requires curve25519-dalek 4, and the affected AVX-512 backend is compiled only by
-  a nightly compiler, while releases are built with stable Rust.
 - **RUSTSEC-2026-0459 (libsqlite3-sys 0.28.0):** the fix is in 0.39.0, but PersistenceKit and EstateEncryption
-  (moot-system v1.1.8, the newest tag) require rusqlite 0.31, and Cargo allows only one libsqlite3-sys in a build,
+  (moot-system v1.1.9, the newest tag) require rusqlite 0.31, and Cargo allows only one libsqlite3-sys in a build,
   so it moves when moot-system moves.
 - **RUSTSEC-2026-0543 (chrono 0.4.45):** chrono is marked unmaintained with no fixed release, and PersistenceKit and
   postgres-types depend on it.

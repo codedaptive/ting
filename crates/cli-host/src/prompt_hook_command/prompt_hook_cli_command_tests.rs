@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The prompt hook's answer in the server, over real indexes opened through a server table.
 
 // The fork's hook tests (`frontload-hook.test.ts` :340-470 at `4fdda779`): the server's answer to the command on a
@@ -32,7 +33,7 @@ mod integration {
     fn indexed(tag: &str, orders: &str) -> TempDir {
         let tmp = TempDir::new(tag);
         std::fs::write(tmp.join("orders.ts"), orders).unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         let built = build_project_index(&tmp.path, &database_path(&tmp.path), &options, Duration::ZERO, &mut |_| {}, None)
             .unwrap();
         assert!(built.success, "{built:?}");
@@ -54,10 +55,9 @@ mod integration {
         }
     }
 
-    /// The server's call for `request`, rooted at its launch dir, with a fresh server table.
     fn call(request: &CliCommandRequest) -> CliCommandCall<'_> {
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        CliCommandCall { request, index_root: request.launch_dir.clone(), projects, fresh_sync: None }
+        CliCommandCall { status_registry: None, deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request, index_root: request.launch_dir.clone(), projects, layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None }
     }
 
     /// The server's answer to `prompt-hook` launched in `dir` with `stdin` and `glyphs`, from a fresh server table.
@@ -255,7 +255,7 @@ mod integration {
             ("gated-out prompt", "yes", None),
         ] {
             let request = request(&tmp.path, payload(&tmp.path, prompt), json!(GlyphChoice::of(&ASCII_GLYPHS)));
-            assert_eq!(PromptHookCliCommand::default().own_index_root(&request), expected, "{case}");
+            assert_eq!(PromptHookCliCommand::default().own_index_root(&request, &call(&request).projects), expected, "{case}");
         }
     }
 
@@ -267,7 +267,6 @@ mod integration {
             std::fs::create_dir_all(db.parent().unwrap()).unwrap();
             drop(store::Store::open_writer(&db).unwrap());
         }
-        // (case, launch dir, the request's folder, the root expected)
         let rows = [
             ("custom index, custom folder", &custom.path, Some(".custom"), Some(custom.path.clone())),
             ("custom index, unset folder", &custom.path, None, None),
@@ -280,7 +279,7 @@ mod integration {
                 folder: folder.map(String::from),
                 ..request(dir, stdin, json!(GlyphChoice::of(&ASCII_GLYPHS)))
             };
-            assert_eq!(PromptHookCliCommand::default().own_index_root(&request), expected, "{case}");
+            assert_eq!(PromptHookCliCommand::default().own_index_root(&request, &call(&request).projects), expected, "{case}");
         }
     }
 
@@ -290,7 +289,14 @@ mod integration {
         let glyphs = json!(GlyphChoice::of(&ASCII_GLYPHS));
         let first = request(&tmp.path, payload(&tmp.path, "how does OrderStateMachine work?"), glyphs.clone());
         let other = request(&tmp.path, payload(&tmp.path, "how does submitOrder work?"), glyphs);
-        let probes = CountingProbes { inner: StoreProbes { home: None, folder: None }, calls: Cell::new(0) };
+        let probes = CountingProbes {
+            inner: StoreProbes {
+                home: None,
+                folder: None,
+                built: Arc::new(|d, f| ::store::location::is_initialized_in(d, f)),
+            },
+            calls: Cell::new(0),
+        };
 
         let command = PromptHookCliCommand::default();
         assert_eq!(command.own_index_root_with(&first, &probes), Some(tmp.path.clone()));
@@ -301,7 +307,6 @@ mod integration {
         assert_eq!(served, PromptHookCliCommand::default().answer(&call(&first)));
         assert!(served.stdout.contains(HIGH), "{}", served.stdout);
 
-        // (case, the request answered after own_index_root planned `first`): each plans afresh.
         let command = PromptHookCliCommand::default();
         command.own_index_root_with(&first, &probes);
         for (case, request) in [("another prompt", &other), ("the same request once the plan was taken", &first)] {
@@ -316,6 +321,6 @@ mod integration {
         let tmp = indexed("hook-bad-glyphs", ORDERS_AMBIGUOUS);
         assert!(hook(&tmp.path, "how does OrderStateMachine work?").contains(HIGH));
         let answer = answer(&tmp.path, payload(&tmp.path, "how does OrderStateMachine work?"), json!("unicode"));
-        assert_eq!(answer, CliCommandAnswer { stdout: String::new(), stderr: String::new(), exit_code: 0 });
+        assert_eq!(answer, CliCommandAnswer { stdout: String::new(), stderr: String::new(), exit_code: 0, ..Default::default() });
     }
 }

@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::collections::HashSet;
 
 use crate::discover::default_ignore_patterns;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::wal_size_bytes`: Kit statistics agree with the store's `-wal` file length after writes.
 
 mod integration {

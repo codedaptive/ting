@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `exported_by_name`: exported declarations, then local export clauses and CommonJS assignments.
 
 use super::exported_by_name::exported_by_name;

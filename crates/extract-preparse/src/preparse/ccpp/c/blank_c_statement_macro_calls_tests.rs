@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::blank_c_statement_macro_calls;
 
 fn run(s: &str) -> String {

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `add_stats`: totals add up and `by_method` merges key by key.
 
 use std::collections::BTreeMap;

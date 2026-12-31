@@ -1,8 +1,3 @@
-//! `Tool` methods: shared admission, then `answer_imports` on the project it opened.
-//!
-//! No sibling test: it only hands the opened project to `handle_imports` or `answer_imports`.
-//! `zit_imports_rust_use_statements` (crates/tessera/tests/server/xiu_part_c.rs) calls `call` through the tool registry.
-
 use super::{answer_imports, handle_imports, imports_tool::ImportsTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
@@ -21,9 +16,14 @@ impl Tool for ImportsTool {
         self.project.call_with_answer(call, false, handle_imports)
     }
 
-    fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
-        self.project.call_with_session_answer(call, session, |project, args, _| {
-            answer_imports(project, args, session.fresh_sync)
-        })
+    fn call_in_session(
+        &self,
+        call: &ToolCall,
+        session: &SessionCall<'_>,
+    ) -> Result<ToolResult, String> {
+        self.project
+            .call_with_budgeted_answer(call, session, |project, args, _, lent| {
+                answer_imports(project, args, lent)
+            })
     }
 }

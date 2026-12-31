@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Type names the project declares no owner of.
 
 use super::is_undeclared_type_name::is_undeclared_type_name;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The calls cfscript names its own way, through the shared walker (so these are zone integration tests).
 
 mod integration {

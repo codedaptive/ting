@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::chunk_runner::ChunkRunner;
     use super::super::pool_test_support::reference;

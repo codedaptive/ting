@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:402-413 at 4fdda779, extractCppQualifiedMethodName.
 
 use super::extract_cpp_qualified_method_name::extract_cpp_qualified_method_name;

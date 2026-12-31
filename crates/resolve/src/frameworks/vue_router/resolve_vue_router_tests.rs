@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{resolve_vue_router::resolve_vue_router, VueRouterFramework};
 use ::resolve_base::{context::MemoryContext, test_support::{node, uref}, types::ResolvedBy};
 use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};

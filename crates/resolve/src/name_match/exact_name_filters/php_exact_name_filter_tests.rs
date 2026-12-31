@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The `$this`/`self`/`static`/`parent` PHP call filter on its own (fork `name-matcher.ts:14573,14605`, its
 //! `phpSelfReceiver` and `isPhpMethodInScope`, `9177-9224`).
 

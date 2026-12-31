@@ -35,7 +35,10 @@ pub fn build_file_record(
         } else {
             (!result.errors.is_empty()).then(|| result.errors.clone())
         },
+        test_level: ::test_declarations::CommentForms::of(language.as_str())
+            .and_then(|forms| ::test_declarations::declared_level(content, &forms)),
         generated: Some(detect_generated_file(file_path, content)),
+        reads_env: crate::reads_env(content, language),
     }
 }
 

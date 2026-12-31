@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
 use ::shared::Node;

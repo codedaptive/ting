@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go call on a receiver the extractor keeps no name for (fork `matchGoChainedCall`, name-matcher.ts:26939-26961).
 
 use super::match_go_chained_call::match_go_chained_call;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `ts_js_receiver_name` (f2b04c92 tree-sitter.ts:6279-6415, the TS/JS rungs of the member-call
 //! receiver ladder) on native TypeScript calls.
 

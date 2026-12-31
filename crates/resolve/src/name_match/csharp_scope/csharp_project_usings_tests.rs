@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `csharpProjectUsings` (`name-matcher.ts:8081-8116`). Project files come from a disk listing under the project
 //! root, which a unit test does not make: with no root there is no project and no project using.
 

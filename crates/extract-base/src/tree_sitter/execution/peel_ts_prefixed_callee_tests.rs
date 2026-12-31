@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `peel_ts_prefixed_callee` (f2b04c92 tree-sitter.ts:641-658, peelTsPrefixedCallee 648) on native
 //! TypeScript parses, where `await f<T>(x)` is a call whose callee is `await f` (#2586).
 

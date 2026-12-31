@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_id_char::is_id_char;
 
 #[test]

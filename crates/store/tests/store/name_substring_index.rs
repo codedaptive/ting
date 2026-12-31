@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Full-row SQLite oracle for accelerated readers, across table and kind-index native scan plans.
 
 use crate::rows::node;

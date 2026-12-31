@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_reference_rows_tests_support::{reference_rows, sorted};
 use super::pascal_test_extractor_tests_support::extract;
 

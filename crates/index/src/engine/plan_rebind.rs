@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::resurrect_ref::resurrect_ref_from_dropped_edge;
+use ::shared::resurrect_ref_from_dropped_edge;
 use ::shared::UnresolvedReference;
 use ::store::ResolutionEdge;
 

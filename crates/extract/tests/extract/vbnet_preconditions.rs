@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Extraction preconditions for the fork's VB.NET resolution cases; values from fork-extract.
 use ::shared::{ExtractionResult, NodeKind};
 use super::vbnet_support::{extract, node};

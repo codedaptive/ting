@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `require_layer_kind`: an index open refuses an overlay, an overlay open refuses anything else.
 
 use std::path::Path;

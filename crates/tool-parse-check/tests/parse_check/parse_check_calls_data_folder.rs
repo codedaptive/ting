@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A parse check reads the CLI root when one is set, and otherwise picks its root in the server's own data folder.
 
 use std::path::Path;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `score_path_relevance`: the pure parts of the fork's `__tests__/context-ranking.test.ts` (per-word scoring,
 //! project-name tokens, #720), `__tests__/deprioritize-config.test.ts` (the two asymmetries, #982) and
 //! `__tests__/explore-long-query.test.ts` (a query prepared once scores every path as re-splitting it would, #2620).

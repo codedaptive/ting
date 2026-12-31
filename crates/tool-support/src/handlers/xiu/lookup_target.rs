@@ -1,47 +1,55 @@
-//! `lookup_target`: the one symbol a Xiu Part B answer's symbol argument names (server spec rule 57).
-//!
-//! It opens the index and reads files on disk, so it has no unit test. The integration tests in
-//! `crates/tessera/tests/tools/xiu_references.rs`, `xiu_reachable.rs` and `xiu_orphaned_by.rs` prove it through
-//! B1-B3.
-
-use super::{answer_of, behind, candidates_json, catch_up, id_file, not_found, symbol_lookup};
+use super::{
+    answer_at, answer_path, behind, candidates_json, catch_up, id_file, not_found, symbol_lookup,
+};
+use crate::checkpoint::BudgetedSync;
+use crate::folder::sparse_top_of;
 use crate::project::IndexedProject;
-use ::graph::disk::path_within_root;
 use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::FreshSync;
+use ::shared::git::default_vcs;
 use ::shared::Node;
 use serde_json::Value;
+use std::cell::LazyCell;
+use std::collections::HashMap;
 
-/// `query`, an id or a name, looked up as `symbol` looks it up (`id_file`, `symbol_lookup`). When `fresh_sync` is
-/// lent and a catch-up may change the answer (`behind`), the root is caught up once and the lookup runs again.
-/// Nodes whose file is not on disk inside the root are dropped. Exactly one node left is the target. Several answer
-/// `candidates_json` of their answers without source; none answers `not_found` with the name lookup's note. An id
-/// of a file on disk that Tessera does not index has no nodes, so it too answers `not_found`: rule 57 gives a symbol
-/// argument only those two answers.
 pub fn lookup_target(
     project: &IndexedProject,
     query: &str,
-    fresh_sync: Option<&dyn FreshSync>,
+    fresh_sync: Option<BudgetedSync<'_>>,
 ) -> Result<Node, Value> {
     let id_file = id_file(project, query);
     let id = id_file.as_ref().map(|(id, _)| id);
     let mut matches = symbol_lookup(project, query, id);
+    let top = LazyCell::new(|| sparse_top_of(&default_vcs(), project.root()));
     if let Some(fresh_sync) = fresh_sync {
-        if behind(project, &matches.nodes, id_file.as_ref()) {
+        if behind(project, &top, &matches.nodes, id_file.as_ref()) {
             catch_up(project, fresh_sync);
             matches = symbol_lookup(project, query, id);
         }
     }
-    let mut nodes: Vec<Node> = matches
-        .nodes
-        .into_iter()
-        .filter(|node| path_within_root(project.root(), &node.file_path).is_some())
-        .collect();
-    match nodes.len() {
+    let mut paths = HashMap::new();
+    matches.nodes.retain(|node| {
+        paths
+            .entry(node.file_path.clone())
+            .or_insert_with(|| answer_path(project, &top, &node.file_path))
+            .is_some()
+    });
+    match matches.nodes.len() {
         0 => Err(not_found(query, &matches.note)),
-        1 => Ok(nodes.remove(0)),
+        1 => Ok(matches.nodes.remove(0)),
         _ => {
-            let answers: Vec<_> = nodes.iter().filter_map(|node| answer_of(project, node, false)).collect();
+            let answers: Vec<_> = matches
+                .nodes
+                .iter()
+                .filter_map(|node| {
+                    answer_at(
+                        project,
+                        &top,
+                        node,
+                        paths.get(&node.file_path)?.as_ref()?,
+                        false,
+                    )
+                })
+                .collect();
             Err(candidates_json(&answers))
         }
     }

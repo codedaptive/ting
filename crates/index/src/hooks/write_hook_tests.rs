@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::write_hook::write_hook;
 use ::repo_state::git::temp_dir;
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::strip_c_style_comments;
 
 fn strip(s: &str, single: bool) -> String {

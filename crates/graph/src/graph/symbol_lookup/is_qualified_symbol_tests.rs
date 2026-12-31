@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_qualified_symbol`.
 
 use crate::graph::symbol_lookup::is_qualified_symbol;

@@ -1,6 +1,4 @@
-//! `end_freshness_measurements`: a cooperative stop of every live measurement worker, joined until each exits.
-//! Pre-operation holds prove cancellation before native work; a post-classification hook proves partial progress.
-//! A held thread-local destructor separately proves shutdown waits for worker exit. No hook runs inside native calls.
+// codechi:test rit
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -10,8 +8,8 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 use std::time::Instant;
 
-use super::changes_since_index::{
-    changes_since_index, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
+use super::changes_since_index_report::{
+    changes_since_index_report, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
 };
 use super::changes_since_index_options::ChangesSinceIndexOptions;
 use ::index::engine::engine_test_support::built;
@@ -20,7 +18,7 @@ use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
 use super::measurement_test_lock::probe;
 use super::measurement_test_support::{database_of, database_reader, wait_until, LIMIT, LONG};
-use super::pending_change_counts::PendingChangeCounts;
+use super::{PendingChangeCounts, PendingChangeReport};
 use ::store::StoreError;
 
 const FILES: [(&str, &str); 4] = [
@@ -33,7 +31,7 @@ const FILES: [(&str, &str); 4] = [
 // How long shutdown is watched for an early return while a phase is held. A correct shutdown never returns in it.
 const WINDOW: Duration = Duration::from_millis(200);
 
-type Answer = Result<Option<PendingChangeCounts>, StoreError>;
+type Answer = Result<Option<PendingChangeReport>, StoreError>;
 
 fn counts(added: usize, modified: usize, removed: usize) -> PendingChangeCounts {
     PendingChangeCounts {
@@ -47,7 +45,6 @@ fn candidate(path: &str) -> MeasurementPhase {
     MeasurementPhase::Candidate(path.into())
 }
 
-/// A measurement whose worker reports each phase and waits at `hold` until `release` is taken or dropped.
 struct HeldCall {
     reached: Receiver<()>,
     release: Option<Sender<()>>,
@@ -161,7 +158,6 @@ impl Drop for HeldCall {
     }
 }
 
-/// A failed assertion releases every artificial block before joining shutdown.
 struct Shutdown {
     done: Receiver<()>,
     thread: Option<JoinHandle<()>>,
@@ -213,7 +209,7 @@ fn rit_ending_with_no_live_measurement_returns_and_a_later_measurement_counts() 
     let started = std::time::Instant::now();
     crate::end_freshness_measurements();
     assert!(started.elapsed() < LIMIT, "an idle shutdown is a no-op");
-    let counted = changes_since_index(
+    let counted = changes_since_index_report(
         &root,
         &database_reader(&database),
         &ChangesSinceIndexOptions {
@@ -223,7 +219,7 @@ fn rit_ending_with_no_live_measurement_returns_and_a_later_measurement_counts() 
     );
     assert_eq!(
         counted.unwrap(),
-        Some(counts(0, 0, 0)),
+        Some(PendingChangeReport { counts: counts(0, 0, 0), sparse_unread: false }),
         "a later measurement counts normally"
     );
 }
@@ -361,7 +357,7 @@ fn rit_ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work() {
     );
     second.wait_reached();
     let default = ChangesSinceIndexOptions::default();
-    let refused = changes_since_index(&third_root, &database_reader(&third_database), &default);
+    let refused = changes_since_index_report(&third_root, &database_reader(&third_database), &default);
     assert_eq!(
         refused.unwrap(),
         None,
@@ -543,7 +539,7 @@ fn rit_a_measurement_after_ending_counts_the_disk_and_joins_nothing_stale() {
         "the stopped measurement answered unknown"
     );
     put(&project, "e.rs", "pub fn e() {}\n");
-    let counted = changes_since_index(
+    let counted = changes_since_index_report(
         &root,
         &database_reader(&database),
         &ChangesSinceIndexOptions {
@@ -553,7 +549,7 @@ fn rit_a_measurement_after_ending_counts_the_disk_and_joins_nothing_stale() {
     );
     assert_eq!(
         counted.unwrap(),
-        Some(counts(1, 0, 0)),
+        Some(PendingChangeReport { counts: counts(1, 0, 0), sparse_unread: false }),
         "no stale in-flight entry: the disk is measured again"
     );
 }

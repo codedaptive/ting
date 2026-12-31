@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Which files are test suites (fork `isTestSuitePath`).
 
 use super::is_test_suite_path::is_test_suite_path;

@@ -1,7 +1,9 @@
+// codechi:test rit
 mod integration {
     use ::shared::{EdgeKind, ReferenceKind};
     use crate::database::test_store::{reference, writer};
     use crate::database::StoreBatch;
+    use crate::HideCauses;
 
     #[test]
     fn zit_failed_references_from_nodes_filters_and_orders_by_node_then_row_id() {
@@ -28,7 +30,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(store.park_references(&pending[..5]).unwrap(), 5);
+        assert_eq!(store.park_references(&pending[..5], &HideCauses::new()).unwrap(), 5);
         let kinds = [ReferenceKind::Edge(EdgeKind::Implements), ReferenceKind::Edge(EdgeKind::Extends)];
 
         let found = store.failed_references_from_nodes(&["b", "a", "a"], &kinds).unwrap();
@@ -54,7 +56,7 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        store.park_references(&pending).unwrap();
+        store.park_references(&pending, &HideCauses::new()).unwrap();
         let kinds = [ReferenceKind::Edge(EdgeKind::Implements)];
         assert!(store.failed_references_from_nodes(&[], &kinds).unwrap().is_empty());
         assert!(store.failed_references_from_nodes(&["a"], &[]).unwrap().is_empty());

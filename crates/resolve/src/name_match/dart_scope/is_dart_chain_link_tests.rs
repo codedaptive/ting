@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:5365-5368`: a Dart call by a plain name, written after a receiver's dot.
 
 use super::is_dart_chain_link::is_dart_chain_link;

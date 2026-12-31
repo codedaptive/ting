@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::es5_prototype_method::es5_prototype_method;
     use ::resolve_base::context::MemoryContext;

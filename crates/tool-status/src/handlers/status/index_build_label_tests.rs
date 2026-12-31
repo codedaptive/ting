@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::index_build_label::index_build_label;
 
 #[test]

@@ -1,7 +1,3 @@
-//! `print_affected`: the affected command's report on stdout, with its non-entry lines on
-//! stderr under `--quiet` (`codegraph.ts:3118-3139` at `4fdda779`, with the lines of
-//! SPEC-ting-server rules 45, 48, 49, 53 and 54).
-
 use super::affected_walk::AffectedWalk;
 use ::cli_support::Glyphs;
 use ::store::{LayerState, StateRead};
@@ -27,6 +23,8 @@ const UNCERTAIN_LINE: &str = "Reached only through uncertain edges: ";
 struct AffectedReport<'a> {
     changed_files: &'a [String],
     affected_tests: &'a [String],
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    test_levels: &'a std::collections::BTreeMap<String, String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     uncertain_tests: Vec<&'a String>,
     total_dependents_traversed: usize,
@@ -37,29 +35,10 @@ struct AffectedReport<'a> {
     stale_files: &'a [String],
 }
 
-/// Writes the answer `read` for `changed`: the walk, its completeness and the used files that
-/// differ on disk, read in one state of the index.
-///
-/// - `json` (it wins over `quiet`): on `out`, the pretty object `{changedFiles, affectedTests,
-///   uncertainTests, totalDependentsTraversed, basis: "graph-reachability", completeness,
-///   indexState, staleFiles}`. `uncertainTests` lists the entries of `affectedTests` reached only
-///   through uncertain edges (rule 49), in their order, and only when any; `staleFiles` only when
-///   any.
-/// - `quiet`: on `out`, one test path per line and nothing else; on `err`, one
-///   `Reached only through uncertain edges: <path>` line per marked entry, then the completeness
-///   line, a `Stale:` line per stale file and the `Index:` lines.
-/// - Otherwise, on `out`: rule 48's opening line, then an info line when there are no tests, else
-///   a bold count heading and each path indented in cyan, a test in `uncertain` followed by a dim
-///   `[reached only through uncertain edges]`; then one blank line, the completeness line, the
-///   `Stale:` lines and the `Index:` lines.
-///
-/// An unsettled read (every try saw a write) gives the `cut-short` completeness line, with
-/// `incomplete-index` added when the last states seen show a layer not complete, and the
-/// `Index:` lines (on `err`, with `out` empty, under `quiet`); in JSON `{basis, completeness,
-/// indexState}`.
 pub(super) fn print_affected(
     changed: &[String],
     read: &StateRead<(AffectedWalk, Completeness, Vec<String>)>,
+    waiting: usize,
     json: bool,
     quiet: bool,
     glyphs: &Glyphs,
@@ -68,12 +47,13 @@ pub(super) fn print_affected(
 ) -> io::Result<()> {
     let (walk, completeness, stale, states) = match read {
         StateRead::Read { value: (walk, completeness, stale), states } => (walk, completeness, stale, states),
-        StateRead::Unsettled { states } => return print_unsettled(states, json, quiet, out, err),
+        StateRead::Unsettled { states } => return print_unsettled(states, waiting, json, quiet, out, err),
     };
     if json {
         let report = AffectedReport {
             changed_files: changed,
             affected_tests: &walk.tests,
+            test_levels: &walk.levels,
             uncertain_tests: marked(walk).collect(),
             total_dependents_traversed: walk.traversed,
             basis: BASIS,
@@ -127,23 +107,22 @@ fn print_tests(walk: &AffectedWalk, glyphs: &Glyphs, out: &mut dyn Write) -> io:
     writeln!(out, "{}", c.paint(c.bold, &heading))?;
     for test in &walk.tests {
         let mark = if walk.uncertain.contains(test) { c.paint(c.dim, UNCERTAIN_MARK) } else { String::new() };
-        writeln!(out, "  {}{mark}", c.paint(c.cyan, test))?;
+        let level = walk.levels.get(test).map(|word| format!(" [{word}]")).unwrap_or_default();
+        writeln!(out, "  {}{level}{mark}", c.paint(c.cyan, test))?;
     }
     Ok(())
 }
 
-/// The answer of a read whose every try saw a write: rule 54's `cut-short` completeness, with
-/// rule 56's `incomplete-index` added from the last states seen, and those states, its lines on
-/// `err` under `quiet`.
 fn print_unsettled(
     states: &[LayerState],
+    waiting: usize,
     json: bool,
     quiet: bool,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> io::Result<()> {
     let mut completeness = unsettled_completeness();
-    completeness.add_state(states, &[]);
+    completeness.add_state_waiting(states, &[], waiting);
     if json {
         let body = json!({
             "basis": BASIS,

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::markdown_report;
 use crate::blast::{Area, AreaTests, OutsideFocus};
 use crate::test_support::{hit, module, report};

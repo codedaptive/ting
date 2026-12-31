@@ -29,7 +29,7 @@ pub(crate) fn with_cancel_mirror_waiting<R>(
     let value = std::thread::scope(|scope| {
         let (done, finished) = mpsc::channel::<()>();
         // A refused thread leaves the checks before and after `run`; `run` goes ahead either way.
-        let _ = std::thread::Builder::new().name("tessera-index-cancel".into()).spawn_scoped(scope, move || loop {
+        let _ = std::thread::Builder::new().name("ting-index-cancel".into()).spawn_scoped(scope, move || loop {
             if flag.load(Ordering::SeqCst) {
                 token.set();
             }

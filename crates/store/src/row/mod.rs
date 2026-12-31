@@ -11,14 +11,16 @@ mod edge_from_row;
 mod edge_to_columns;
 mod file_record_from_row;
 mod file_record_to_columns;
+mod health_file_from_row;
 mod kit_row;
 mod node_from_row;
 mod node_to_columns;
-mod read;
+pub(crate) mod read;
 mod row_error;
 mod sql_row;
 mod sql_value;
 mod storage_values;
+mod typed_value;
 mod unresolved_reference_from_row;
 mod unresolved_reference_to_columns;
 mod write;
@@ -29,6 +31,7 @@ pub use edge_from_row::edge_from_row;
 pub use edge_to_columns::edge_to_columns;
 pub use file_record_from_row::file_record_from_row;
 pub use file_record_to_columns::file_record_to_columns;
+pub(crate) use health_file_from_row::health_file_from_row;
 pub use kit_row::KitRow;
 pub use node_from_row::node_from_row;
 pub use node_to_columns::node_to_columns;
@@ -36,6 +39,7 @@ pub use row_error::RowError;
 pub use sql_row::sql_row;
 pub use sql_value::SqlValue;
 pub use storage_values::storage_values;
+pub use typed_value::typed_value;
 pub use unresolved_reference_from_row::unresolved_reference_from_row;
 pub use unresolved_reference_to_columns::unresolved_reference_to_columns;
 #[cfg(test)]
@@ -64,6 +68,8 @@ mod sql_row_tests;
 mod sql_value_tests;
 #[cfg(test)]
 mod storage_values_tests;
+#[cfg(test)]
+mod typed_value_tests;
 #[cfg(test)]
 mod unresolved_reference_from_row_tests;
 #[cfg(test)]

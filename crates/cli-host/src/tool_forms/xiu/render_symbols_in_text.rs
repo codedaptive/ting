@@ -2,16 +2,13 @@
 
 use super::answer_span::answer_span;
 use super::answer_word::answer_word;
-use super::xiu_state_lines::xiu_state_lines;
+use super::merge_stale_files::merge_stale_files;
+use ::tool_support::completeness::state_end_lines;
 use serde_json::Value;
 
-/// The answer's lines, then `xiu_state_lines`. A `not_found` miss is its words. Otherwise `<file>` and `hash <hash>`,
-/// then the `not_indexed` words for a file the index does not cover; else one line per symbol,
-/// `<start>-<end>  <kind> <name>  <id>  bytes <start>-<end>` (lines or bytes left out when absent), or, for a fresh
-/// file with none, `No symbols found in the index for <file>`. A stale file is a `Stale:` line.
 pub(crate) fn render_symbols_in_text(answer: &Value) -> String {
     if let Some(words) = answer["not_found"].as_str() {
-        return format!("{words}\n") + &xiu_state_lines(&[], answer);
+        return format!("{words}\n") + &state_end_lines(answer);
     }
     let file = answer_word(answer, "file");
     let stale = answer["stale"] == true;
@@ -30,5 +27,5 @@ pub(crate) fn render_symbols_in_text(answer: &Value) -> String {
         text += &format!("{lines}{kind} {name}  {id}{bytes}\n");
     }
     let stale_files = if stale { vec![file.to_string()] } else { Vec::new() };
-    text + &xiu_state_lines(&stale_files, answer)
+    text + &state_end_lines(&merge_stale_files(&stale_files, answer))
 }

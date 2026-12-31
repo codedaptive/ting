@@ -1,12 +1,13 @@
-//! Answer checkpoints: which state of the workspace an answer reflects, the bounded `fresh` wait, and the footer
-//! that reports it (fork 4fdda779 src/extensions/host/fresh/checkpoint.ts).
-
 mod answer_checkpoint;
 mod append_checkpoint_footer;
+mod budgeted_sync;
 mod checkpoint_of_wait;
 mod dirty;
 mod format_checkpoint_text;
 mod fresh_asked;
+mod fresh_budget;
+mod fresh_budget_left;
+mod fresh_budget_start;
 mod fresh_checkpoint;
 mod fresh_wait;
 mod measure_pending;
@@ -21,10 +22,12 @@ mod wait_for_fresh;
 mod with_answer_checkpoint_properties;
 pub use answer_checkpoint::AnswerCheckpoint;
 pub use append_checkpoint_footer::append_checkpoint_footer;
+pub use budgeted_sync::BudgetedSync;
 pub use checkpoint_of_wait::checkpoint_of_wait;
 pub use dirty::Dirty;
 pub use format_checkpoint_text::format_checkpoint_text;
 pub use fresh_asked::fresh_asked;
+pub use fresh_budget::FreshBudget;
 pub use fresh_checkpoint::fresh_checkpoint;
 pub use fresh_wait::FreshWait;
 pub use measure_pending::measure_pending;
@@ -45,6 +48,10 @@ mod dirty_tests;
 mod format_checkpoint_text_tests;
 #[cfg(test)]
 mod fresh_asked_tests;
+#[cfg(test)]
+mod fresh_budget_left_tests;
+#[cfg(test)]
+mod fresh_budget_start_tests;
 #[cfg(test)]
 mod measure_pending_with_tests;
 #[cfg(test)]

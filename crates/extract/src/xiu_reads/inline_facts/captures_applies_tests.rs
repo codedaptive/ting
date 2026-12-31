@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `captures_applies`: reads of any enclosing function's names, beyond the interface rows.
 
 use super::captures_applies::captures_applies;

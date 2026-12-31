@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pending_set::PendingSet;
 use super::ChangeSet;
 use ::repo_state::git::temp_dir;

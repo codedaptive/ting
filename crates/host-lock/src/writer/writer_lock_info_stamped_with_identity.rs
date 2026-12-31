@@ -1,12 +1,9 @@
-//! Stamping a writer record with the identity supplied by its caller.
-
+use super::set_writer_state_dir::writer_state_dir;
 use super::{IndexIdentity, WriterLockInfo};
 use crate::lockfile::process_start_time;
 use std::path::Path;
 
 impl WriterLockInfo {
-    /// Records this process, the canonical project root, and the supplied index identity, not ready yet.
-    /// An unresolved root is kept as written; unavailable identity and process-start fields stay absent.
     pub(crate) fn stamped_with_identity(
         project_root: &Path,
         mode: &str,
@@ -17,6 +14,7 @@ impl WriterLockInfo {
             pid: std::process::id(),
             mode: mode.to_string(),
             started_at,
+            state_dir: writer_state_dir(),
             ready: Some(false),
             root: Some(
                 std::fs::canonicalize(project_root)

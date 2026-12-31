@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::context_retrieval_fixture::context_retrieval_fixture;
 use super::*;
 use ::shared::Language;
@@ -16,40 +17,6 @@ fn rit_text_channel_honors_copybook_term_exclusion() {
     )
     .unwrap();
     assert!(hits.is_empty());
-}
-
-#[test]
-fn rit_text_search_reports_a_reader_failure_even_when_like_would_match() {
-    use ::shared::Language;
-    use ::shared::NodeKind;
-    use ::store::location::database_path;
-    use ::tool_support::project::test_project::node;
-    use ::tool_support::project::test_project::TestProject;
-    use ::search::search::corpus::SearchWriter;
-
-    let dir = TestProject::with_rows(
-        "ctx-text-reader-error",
-        &[node(
-            "AlphaService",
-            NodeKind::Class,
-            "src/a.rs",
-            Language::Rust,
-        )],
-        &[],
-        &[],
-        true,
-    );
-    let project = dir.open();
-    let db = database_path(dir.root());
-    let mut writer = SearchWriter::open(&db).unwrap();
-    writer.discard(&db).unwrap();
-    assert!(context_text_matches(
-        &project,
-        "AlphaService",
-        &Default::default(),
-        &Default::default(),
-    )
-    .is_err());
 }
 
 /// One ordinary definition and three nodes sharing its name prefix: two imports and a parameter.

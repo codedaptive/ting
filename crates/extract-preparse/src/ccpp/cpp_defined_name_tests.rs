@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:391-400 at 4fdda779, cppDefinedName.
 
 use super::cpp_defined_name::cpp_defined_name;

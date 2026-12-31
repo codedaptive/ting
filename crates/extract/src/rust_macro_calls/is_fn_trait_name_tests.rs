@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests for `is_fn_trait_name`.
 
 use super::is_fn_trait_name;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `rust_trait_in_scope`: a project trait's impl is callable where the trait is imported (or in its
 //! own file). With no qualifying glob, a trait the call's file neither imports nor declares is out of scope;
 //! an import under another name still makes the trait's methods callable. A `super` glob also covers trait files in
@@ -36,6 +37,7 @@ fn in_scope(lib: &str) -> bool {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_trait_the_call_site_file_imports_is_in_scope() {
     assert!(in_scope(
         "pub mod shapes;\nuse crate::shapes::Shape;\npub fn run() {\n    area();\n}\n"
@@ -43,6 +45,7 @@ fn a_trait_the_call_site_file_imports_is_in_scope() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_trait_the_call_site_file_does_not_import_is_out_of_scope() {
     assert!(!in_scope(
         "pub mod shapes;\npub fn run() {\n    area();\n}\n"
@@ -52,6 +55,7 @@ fn a_trait_the_call_site_file_does_not_import_is_out_of_scope() {
 /// Guard (renamed import): `use … Shape as S` still brings the trait into scope, so its methods are callable where it is
 /// imported, under whatever name it is bound to.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_trait_imported_under_another_name_is_still_in_scope_for_its_methods() {
     assert!(in_scope(
         "pub mod shapes;\nuse crate::shapes::Shape as S;\npub fn run() {\n    area();\n}\n"
@@ -59,6 +63,7 @@ fn a_trait_imported_under_another_name_is_still_in_scope_for_its_methods() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_trait_declared_in_the_call_site_file_is_in_scope() {
     let lib = "pub trait Shape {\n    fn area(&self) -> u8 {\n        1\n    }\n}\npub fn run() {\n    area();\n}\n";
     let ctx = rust_project(&[("src/lib.rs", lib)]);

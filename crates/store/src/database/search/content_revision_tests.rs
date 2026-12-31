@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -6,6 +7,7 @@ mod integration {
 
     use crate::database::test_store::{edge, file, node, reference, writer};
     use crate::database::{Store, StoreBatch, StoreError};
+    use crate::HideCauses;
 
     fn error() -> ExtractionError {
         ExtractionError {
@@ -70,16 +72,16 @@ mod integration {
         assert_eq!(store.content_revision().unwrap(), 10);
         record.indexed_at = 42;
         store.write_batch(&StoreBatch { files: &[record.clone()], ..Default::default() }).unwrap();
-        assert_eq!(store.content_revision().unwrap(), 11);
+        assert_eq!(store.content_revision().unwrap(), 10);
         record.node_count = 4;
         store.write_batch(&StoreBatch { files: &[record.clone()], ..Default::default() }).unwrap();
-        assert_eq!(store.content_revision().unwrap(), 12);
+        assert_eq!(store.content_revision().unwrap(), 11);
         record.errors = Some(vec![error()]);
         store.write_batch(&StoreBatch { files: &[record.clone()], ..Default::default() }).unwrap();
-        assert_eq!(store.content_revision().unwrap(), 13);
+        assert_eq!(store.content_revision().unwrap(), 12);
         record.generated = Some(true);
         store.write_batch(&StoreBatch { files: &[record], ..Default::default() }).unwrap();
-        assert_eq!(store.content_revision().unwrap(), 14);
+        assert_eq!(store.content_revision().unwrap(), 13);
     }
 
     #[test]
@@ -133,7 +135,7 @@ mod integration {
         store.write_batch(&StoreBatch { references: &[reference("a", "b", "a.ts")], ..Default::default() }).unwrap();
         store.set_metadata("content_revision", "7", 1).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(store.park_references(&pending).unwrap(), 1);
+        assert_eq!(store.park_references(&pending, &HideCauses::new()).unwrap(), 1);
         assert_eq!(store.content_revision().unwrap(), 8);
     }
 

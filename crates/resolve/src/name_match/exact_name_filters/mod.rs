@@ -30,6 +30,7 @@ mod js_name_at;
 mod js_parameter_binds;
 mod js_parameter_parts;
 mod is_objc_declared_type_ref;
+mod is_python_import_alias;
 mod is_python_locally_bound;
 mod is_python_name_imported_from_outside;
 mod is_python_project_module;
@@ -58,6 +59,7 @@ pub(crate) use is_cross_file_reachable::is_cross_file_reachable;
 pub(crate) use is_define_constant::is_define_constant;
 pub(crate) use is_js_locally_bound::is_js_locally_bound;
 pub(crate) use is_objc_declared_type_ref::is_objc_declared_type_ref;
+pub(crate) use is_python_import_alias::is_python_import_alias;
 pub(crate) use is_python_locally_bound::is_python_locally_bound;
 pub(crate) use is_python_name_imported_from_outside::is_python_name_imported_from_outside;
 pub(crate) use is_python_project_module::is_python_project_module;
@@ -148,6 +150,8 @@ mod ref_line_tests;
 mod fits_bare_python_call_tests;
 #[cfg(test)]
 mod is_bare_python_call_tests;
+#[cfg(test)]
+mod is_python_import_alias_tests;
 #[cfg(test)]
 mod is_python_locally_bound_tests;
 #[cfg(test)]

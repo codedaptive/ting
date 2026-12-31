@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::explore_indirect_tests::explore_indirect_tests;
 use ::shared::Edge;
 use ::shared::EdgeKind;

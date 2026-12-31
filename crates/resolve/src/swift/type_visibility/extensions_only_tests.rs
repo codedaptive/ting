@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
 use crate::test_support::node_at;
@@ -13,6 +14,7 @@ extension View3 {
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_name_only_extended_gives_its_extensions_by_path() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();
@@ -24,6 +26,7 @@ fn a_name_only_extended_gives_its_extensions_by_path() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_declared_or_unknown_name_gives_nothing() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();

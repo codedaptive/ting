@@ -18,5 +18,6 @@ pub fn bare_ref(from: &str, name: String, kind: EdgeKind, line: u32, column: u32
         language: None,
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }

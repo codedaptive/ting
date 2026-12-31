@@ -41,7 +41,9 @@ pub fn context_command(
     };
     match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
         Ok(code) => code,
-        Err(ControlFailure::NotInitialized) => nav_error(glyphs, err, &not_initialized_text("context", &start)),
+        Err(ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage) => {
+            nav_error(glyphs, err, &not_initialized_text("context", &start))
+        }
         Err(ControlFailure::Failed(why)) => nav_error(glyphs, err, &format!("{FAILURE}: {why}")),
     }
 }

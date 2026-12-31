@@ -1,41 +1,28 @@
-//! `Session::tools_call`: the one dispatch of a tool call, from MCP `tools/call` or CLI `ccting/cliToolCall`.
-
-use super::seed_worktree_index::seed_worktree_index;
-use super::seed_worktree_index_in::seed_worktree_index_in;
+use super::status_tool_reads::status_tool_reads;
+use super::fresh_call_bound::fresh_call_bound;
+use super::head_sync_wait::head_sync_wait;
+use super::index_gate_note::index_gate_note;
+use super::index_gate_note_in::index_gate_note_in;
+use super::mark_head_stale::mark_head_stale;
+use super::revision_recorded::revision_recorded;
 use ::server_core::protocol::ErrorCode;
-use super::Session;
-use crate::builder::BuilderFreshSync;
+use ::server_core::protocol::AnswerKind;
+use super::{CallReadiness, Session};
+use crate::builder::{ask_for_queued_job, BuilderFreshSync};
 use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::server_core::anchor::session_call_guard;
 use ::server_core::anchor::{resolve_repo_anchor, RepoAnchor};
+use ::server_core::deadline::{resolve_status_deadline, STATUS_DEADLINE_ENV};
+use ::server_core::savings::SavingsSession;
 use serde_json::{Map, Value};
 use std::path::Path;
+use std::time::Instant;
 
-/// The fork's internal session-argument keys. Trusted scope and state travel separately on `ToolCall` and
-/// `SessionCall`; removing these keys prevents a tool from mistaking a wire value for session context.
 const SESSION_ARGS: [&str; 3] = ["__cgSessionFocus", "__cgSessionTools", "_cgExploreSession"];
 
 impl Session {
-    /// The `result` of one tool call, or the JSON-RPC error to reply with: an MCP `tools/call` (`anchor` the
-    /// session's own, `cli_index_root` and `cli_folder` None) or a CLI `ccting/cliToolCall` (`anchor` resolved
-    /// from the request's launch directory, `cli_index_root` the index root the command picked, `cli_folder` the
-    /// data folder the CLI's raw `CCTING_DIR` names, None when it had none). As the fork's
-    /// `dispatchToolCall`, each step before any tool runs: a missing or blank tool name, then a name no
-    /// tool is registered under exactly (`ToolRegistry::get`), are invalid params; then the call guard (required
-    /// `projectPath` inside `anchor`) answers with its success-shaped text when it refuses; then a tool the
-    /// session's allowlist does not let through is answered with its refusal as an error.
-    /// Only then does the engine's builder gate run: for an MCP call in the server's own folder, on the root
-    /// the server selects under `anchor`, where it may need ensure or lifecycle guidance; for a CLI call in the folder `hold_folder` keys (None: the server's own), on
-    /// `cli_index_root` under that root's own repository anchor (spec rule 39), where it only ensures that root or
-    /// steps aside and never answers with guidance;
-    /// eligible cached indexes can avoid IPC after disk, rebuild and repository-boundary checks; a selected
-    /// index the anchor refuses is not ensured, and the tool answers. The tool runs only if the gate has no
-    /// note, with the guard's path, session scope and a borrowed `SessionCall` with opaque state, builder
-    /// presence, this session's allowlist, `cli_index_root` with `cli_folder` when the root is Some and, when the
-    /// engine has a builder, a fresh-sync handle that holds and syncs through it in the server's own folder (MCP)
-    /// or in `hold_folder` (CLI).
     pub(super) fn tools_call(
         &self,
         params: Option<&Value>,
@@ -43,6 +30,10 @@ impl Session {
         cli_index_root: Option<&Path>,
         cli_folder: Option<&str>,
         hold_folder: Option<&str>,
+        readiness: &mut CallReadiness,
+        savings: &dyn SavingsSession,
+        id: &Value,
+        received: Instant,
     ) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
         let name = match params.and_then(|p| p.get("name")).and_then(Value::as_str) {
@@ -60,8 +51,6 @@ impl Session {
         for key in SESSION_ARGS {
             args.remove(key);
         }
-        // The guard gives a path only for a call with an anchor, so `(Ok, None)` does not occur; it is
-        // answered as an internal error rather than left to a panic.
         let answer = match (session_call_guard(&args, anchor), anchor) {
             (Err(text), _) => ToolResult::text(text),
             (Ok(_), None) => {
@@ -75,16 +64,50 @@ impl Session {
             (Ok(project_path), Some(anchor)) => {
                 let spelled = project_path.to_string_lossy().into_owned();
                 args.insert("projectPath".to_string(), Value::String(spelled));
+                let asks = tool.asks_for_queued_job();
+                let status = cli_index_root.is_none() && tool.answers_without_builder();
                 let note = match cli_index_root {
                     Some(root) => {
                         let root_anchor = resolve_repo_anchor(root);
-                        seed_worktree_index_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder)
+                        index_gate_note_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder, readiness, asks)
                     }
-                    None => seed_worktree_index(&self.engine, &project_path, anchor),
+                    None if status => None,
+                    None => index_gate_note(&self.engine, &project_path, anchor, readiness, asks),
                 };
                 if let Some(note) = note {
-                    ToolResult::text(note)
+                    note
                 } else {
+                    let selected_root = |path: &Path| {
+                        cli_index_root.map(Path::to_owned).or_else(|| {
+                            self.engine.projects.select_built_root(
+                                path,
+                                self.engine.builder.is_some(),
+                                ::server_core::anchor::server_data_folder().as_deref(),
+                            )
+                        })
+                    };
+                    let behind = self.engine.builder.as_ref().filter(|_| asks).and_then(|builder| {
+                        let root = selected_root(&project_path)?;
+                        head_sync_wait(
+                            builder,
+                            revision_recorded(&self.engine, &root, cli_folder),
+                            &root,
+                            hold_folder,
+                            fresh_call_bound(),
+                            id,
+                        )
+                    });
+                    let reads = status.then(|| {
+                        status_tool_reads(
+                            &self.engine,
+                            &project_path,
+                            received,
+                            resolve_status_deadline(std::env::var(STATUS_DEADLINE_ENV).ok().as_deref()),
+                            &|path: &Path, fenced: &dyn Fn(&Path) -> bool| {
+                                ::server_core::anchor::select_index_root_for_call_fenced(path, self.engine.builder.is_some(), fenced)
+                            },
+                        )
+                    });
                     let call = ToolCall {
                         project_path,
                         focus: self.focus.clone(),
@@ -93,7 +116,8 @@ impl Session {
                         projects: self.engine.projects.clone(),
                     };
                     let builder = self.engine.builder.clone();
-                    let session = SessionCall::new(&self.session_state, builder.is_some(), &self.allowlist);
+                    let session = SessionCall::new(&self.session_state, builder.is_some(), &self.allowlist)
+                        .with_savings(savings);
                     let fresh_sync = builder.map(|builder| match cli_index_root {
                         Some(_) => BuilderFreshSync::new_in(builder, hold_folder.map(str::to_string)),
                         None => BuilderFreshSync::new(builder),
@@ -106,8 +130,24 @@ impl Session {
                         Some(root) => session.with_cli_index_root(root).with_cli_folder(cli_folder),
                         None => session,
                     };
-                    tool.call_in_session(&call, &session)
-                        .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?
+                    let session = match &reads {
+                        Some(reads) => session.with_status_reads(reads),
+                        None => session,
+                    };
+                    let mut answer = tool.call_in_session(&call, &session)
+                        .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?;
+                    if answer.kind == AnswerKind::StaleLayerGuidance {
+                        let root = selected_root(&call.project_path).unwrap_or(call.project_path);
+                        if let Some(builder) = self.engine.builder.as_deref().filter(|_| asks) {
+                            ask_for_queued_job(builder, &root, hold_folder);
+                        }
+                        *readiness = CallReadiness::CatchingUp(root);
+                    } else if let Some(detail) = behind.filter(|_| !answer.is_error) {
+                        if let [item] = answer.content.as_mut_slice() {
+                            mark_head_stale(&mut item.text, detail);
+                        }
+                    }
+                    answer
                 }
             }
         };

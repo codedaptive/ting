@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_receiver_declaration`: a file caller's local, a parameter, an `auto` local's initializer, the caller class's
 //! data member, a file-level variable, a range-for `auto` and a commented-out declaration.
 

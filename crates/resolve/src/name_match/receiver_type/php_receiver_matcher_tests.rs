@@ -1,3 +1,4 @@
+// codechi:test zut
 //! PHP receiver declarations, before type normalization. Expected values from fork name-matcher.ts:22885-22891.
 
 use super::php_receiver_matcher::php_receiver_matcher;

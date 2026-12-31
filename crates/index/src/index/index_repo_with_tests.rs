@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use std::collections::HashMap;
     use std::path::Path;
@@ -6,17 +7,56 @@ mod integration {
 
     use ::repo_state::git::temp_dir;
     use ::resolve::frameworks::FrameworkResolver;
+    use ::shared::git::{default_vcs, Vcs};
     use ::shared::Language;
-    use ::store::Store;
+    use ::store::{Store, StoreError};
 
     use super::super::index_repo_with::index_repo_with;
     use super::super::index_seams::IndexSeams;
-    use super::super::index_test_support::{timeout_entry, write};
+    use super::super::index_test_support::{store_in, timeout_entry, write};
+    use super::super::run_frameworks_tests::Top;
     use super::super::watched::VirtualClock;
     use super::super::{extract_one, IndexOptions, IndexPhase, IndexProgress};
-    use crate::NoSearchSink;
+    use crate::{NoSearchSink, FRAMEWORKS_AT_INDEX_KEY};
 
     const SLOW_TEXT: &str = "pub fn slow() {}\n";
+
+    #[test]
+    fn rit_index_repo_with_warns_only_when_the_unread_top_requires_recorded_frameworks() {
+        fn check<V: Vcs + Sync>(row: &str, vcs: &V, metadata: Option<&str>, expected_warning: Option<bool>) {
+            const WARNING: &str =
+                "frameworks not read: sparse membership not read; extracted with the frameworks recorded at the last index";
+            let (dir, store) = store_in(row);
+            let root = dir.join("project");
+            write(&root, "src/a.rs", "pub fn a() {}\n");
+            if let Some(value) = metadata {
+                store.set_metadata(FRAMEWORKS_AT_INDEX_KEY, value, 1).unwrap();
+            }
+            let answer = index_repo_with(
+                &root,
+                &store,
+                &IndexOptions::default(),
+                &mut NoSearchSink,
+                &mut |_| {},
+                None,
+                IndexSeams::default(),
+                vcs,
+            );
+            match (answer, expected_warning) {
+                (Ok(result), Some(expected)) => {
+                    assert!(result.success, "{row}: {result:?}");
+                    assert_eq!(result.warnings.iter().any(|w| w == WARNING), expected, "{row}: {:?}", result.warnings);
+                }
+                (Err(StoreError::Unreadable { .. }), None) => {}
+                (answer, expected) => panic!("{row}: {answer:?}, expected warning: {expected:?}"),
+            }
+        }
+
+        let react = Some(r#"["react"]"#);
+        check("index-frameworks-recorded", &Top::Unread, react, Some(true));
+        check("index-frameworks-missing", &Top::Unread, None, None);
+        check("index-frameworks-plain", &default_vcs(), react, Some(false));
+    }
 
     #[test]
     fn rit_a_file_silent_for_three_budgets_is_recorded_timed_out_and_its_late_result_dropped() {
@@ -49,9 +89,8 @@ mod integration {
             ),
             budget: Arc::new(|_: &Path, path: &str| (path == "src/slow.rs").then_some(Duration::from_secs(10))),
             clock: Arc::new(VirtualClock::new()),
+            ..IndexSeams::default()
         };
-        // Sorted, src/slow.rs is the third file: its handover report is the one whose `current` reaches 3. Its late
-        // report names it with `current` 2, and releasing there would race the abandonment.
         let mut release = Some(release);
         let mut progress = |p: &IndexProgress| {
             if p.phase == IndexPhase::Parsing && p.current == 3 && p.current_file.as_deref() == Some("src/slow.rs") {
@@ -61,7 +100,9 @@ mod integration {
             }
         };
         let options = IndexOptions::default();
-        let result = index_repo_with(&root, &store, &options, &mut NoSearchSink, &mut progress, None, seams).unwrap();
+        let result = index_repo_with(
+            &root, &store, &options, &mut NoSearchSink, &mut progress, None, seams, &default_vcs(),
+        ).unwrap();
         assert!(late_nodes.recv().unwrap() > 0, "the late result had nodes");
 
         let row = store.file_by_path("src/slow.rs").unwrap().unwrap();

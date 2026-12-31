@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_outside_type_call`: a std method on a std owner is no project call (the std check comes
 //! first), and a method no project impl declares for the owner is no call either.
 
@@ -11,6 +12,7 @@ use ::shared::ReferenceKind;
 const CALL: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_std_method_on_a_std_owner_is_no_project_call() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -23,6 +25,7 @@ fn a_std_method_on_a_std_owner_is_no_project_call() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_method_no_project_impl_declares_for_the_owner_is_no_call() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

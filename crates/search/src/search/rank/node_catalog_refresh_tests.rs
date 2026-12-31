@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `NodeCatalog::refresh`: loading the catalog from a real index, and again only after a write.
 
 use super::node_catalog::NodeCatalog;

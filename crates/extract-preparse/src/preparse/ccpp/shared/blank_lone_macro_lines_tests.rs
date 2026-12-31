@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::blank_lone_macro_lines;
 use super::LoneMacroRules;
 

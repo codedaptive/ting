@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `bind_locals` binds the locals a block declares.
 
 use std::collections::HashSet;

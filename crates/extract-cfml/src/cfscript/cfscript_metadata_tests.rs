@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Access modifiers and parameter signatures of cfscript functions.
 
 use super::test_support::with_first;

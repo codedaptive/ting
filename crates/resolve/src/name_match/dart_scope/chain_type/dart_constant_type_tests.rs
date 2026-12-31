@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::dart_constant_type;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::test_support::{context_of, node, uref};

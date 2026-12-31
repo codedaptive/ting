@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{is_go_external_qualified, GoMemo};
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;

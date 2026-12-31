@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_function_value`: a `function_ref` keeps the import answer when it targets a function or method (a class
 //! too in Python) and the caller does not shadow it, else takes the function-ref matcher's (only a target declared
 //! inside the calling function when the import is shadowed); a `this.<member>` name takes `this_member_fn_ref`'s

@@ -1,6 +1,6 @@
 //! `stale_with_moved`: an answer's stale files, then the used files that differ since the revision the index records.
 //! No sibling test: it runs the real `Vcs` (`folder_moved_files`). The integration tests
-//! `crates/tessera/tests/tools/tool_explore_revision_moved.rs` and `tool_source_branch_switch.rs` prove it through
+//! `crates/ccting/tests/tools/tool_explore_revision_moved.rs` and `tool_source_branch_switch.rs` prove it through
 //! explore, symbol and node.
 
 use ::shared::FileRecord;

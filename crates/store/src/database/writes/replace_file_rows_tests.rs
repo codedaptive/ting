@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::replace_file_rows`: the old rows go and the new ones land in one transaction, which moves the revision once.
 
 mod integration {

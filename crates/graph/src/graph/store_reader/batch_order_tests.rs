@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `in_id_order`: batch edges grouped by the asked id's first position, each group in the single-id read's order.
 
 use ::shared::Edge;

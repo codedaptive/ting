@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::truncate_output::truncate_output;
 
 #[test]

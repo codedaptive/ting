@@ -1,4 +1,4 @@
-//! `Store::delete_references_by_row_id`: only the rows named go; siblings, unknown ids and readers are handled.
+// codechi:test zit
 
 mod integration {
     use crate::database::test_store::reference;
@@ -7,6 +7,7 @@ mod integration {
     use crate::database::StoreBatch;
     use crate::database::StoreError;
     use crate::test_dir::TestDir;
+    use crate::HideCauses;
 
     /// A writer holding three pending references from `a1` to `get` (lines 1, 2, 3) and one from `a2` to `get` (line 4).
     /// Returns their row ids in that order.
@@ -50,7 +51,7 @@ mod integration {
         let (_dir, store, ids) = three_siblings_and_a_stranger("delete-refs-siblings");
         assert_eq!(
             store
-                .delete_references_by_row_id(&[ids[0], ids[2]])
+                .delete_references_by_row_id(&[ids[0], ids[2]], &HideCauses::new())
                 .expect("delete"),
             2
         );
@@ -66,11 +67,11 @@ mod integration {
         let unknown = ids.iter().max().expect("ids") + 1_000;
         assert_eq!(
             store
-                .delete_references_by_row_id(&[unknown])
+                .delete_references_by_row_id(&[unknown], &HideCauses::new())
                 .expect("delete"),
             0
         );
-        assert_eq!(store.delete_references_by_row_id(&[]).expect("delete"), 0);
+        assert_eq!(store.delete_references_by_row_id(&[], &HideCauses::new()).expect("delete"), 0);
         assert_eq!(remaining_lines(&store).len(), 4);
     }
 
@@ -79,7 +80,7 @@ mod integration {
         let (_dir, store, ids) = three_siblings_and_a_stranger("delete-refs-repeat");
         assert_eq!(
             store
-                .delete_references_by_row_id(&[ids[1], ids[1]])
+                .delete_references_by_row_id(&[ids[1], ids[1]], &HideCauses::new())
                 .expect("delete"),
             1
         );
@@ -88,13 +89,11 @@ mod integration {
 
     #[test]
     fn zit_ids_past_the_first_chunks_are_deleted_in_one_call() {
-        // 60,000 unknown ids fill two 30,000-id chunks; the real ids land in the third. One `IN` of all 60,004 would be
-        // over SQLite's 32,766-parameter limit, so this passes only if the ids are chunked.
         let (_dir, store, ids) = three_siblings_and_a_stranger("delete-refs-chunks");
         let mut row_ids: Vec<i64> = (1_000_000..1_060_000).collect();
         row_ids.extend(&ids);
         assert_eq!(
-            store.delete_references_by_row_id(&row_ids).expect("delete"),
+            store.delete_references_by_row_id(&row_ids, &HideCauses::new()).expect("delete"),
             4
         );
         assert!(remaining_lines(&store).is_empty());
@@ -106,7 +105,7 @@ mod integration {
         writer.close().expect("close");
         let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).expect("reader");
         assert!(matches!(
-            reader.delete_references_by_row_id(&ids),
+            reader.delete_references_by_row_id(&ids, &HideCauses::new()),
             Err(StoreError::ReadOnly)
         ));
     }

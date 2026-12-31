@@ -1,12 +1,9 @@
-//! Framework registry, scoped resolution and extraction for Express, Svelte, SvelteKit navigation, Vue Router, Astro,
-//! Spring, Go, Rust, ASP.NET, Swift and the Swift–Objective-C bridge, CICS transaction hops for COBOL, and scoped
-//! resolution for Terraform, with the href readers and route tables the SvelteKit and Vue Router resolvers and the
-//! SvelteKit synthesizers share.
-
 pub mod applicable_frameworks;
 mod aspnet;
 mod astro;
 mod cics;
+mod detection_probe_context;
+mod detection_probe_source;
 pub mod extract_frameworks;
 mod express;
 mod extract_tail_ident;
@@ -16,6 +13,7 @@ mod framework_registry;
 mod framework_registry_all;
 mod framework_registry_default;
 mod framework_registry_detect;
+mod framework_registry_detect_report;
 mod framework_registry_get;
 mod framework_registry_register;
 mod framework_resolver;
@@ -23,6 +21,7 @@ mod framework_result;
 mod go;
 mod href;
 mod is_name_pick_eligible;
+mod is_name_pick_eligible_with_rust;
 mod is_truthy;
 mod line_at;
 pub(crate) mod now_millis;
@@ -55,6 +54,10 @@ pub(crate) use sveltekit_router::sveltekit_table;
 #[cfg(test)]
 mod applicable_frameworks_tests;
 #[cfg(test)]
+mod detection_probe_context_tests;
+#[cfg(test)]
+mod detection_probe_source_tests;
+#[cfg(test)]
 mod extract_frameworks_tests;
 #[cfg(test)]
 mod extract_tail_ident_tests;
@@ -65,6 +68,8 @@ mod framework_registry_default_tests;
 #[cfg(test)]
 mod framework_registry_detect_tests;
 #[cfg(test)]
+mod framework_registry_detect_report_tests;
+#[cfg(test)]
 mod framework_registry_get_tests;
 #[cfg(test)]
 mod framework_registry_register_tests;
@@ -74,6 +79,8 @@ mod framework_resolver_tests;
 mod framework_result_tests;
 #[cfg(test)]
 mod is_name_pick_eligible_tests;
+#[cfg(test)]
+mod is_name_pick_eligible_with_rust_tests;
 #[cfg(test)]
 mod is_truthy_tests;
 #[cfg(test)]

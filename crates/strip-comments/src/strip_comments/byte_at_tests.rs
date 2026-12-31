@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A byte of the source, NUL past the end.
 
 use super::byte_at::byte_at;

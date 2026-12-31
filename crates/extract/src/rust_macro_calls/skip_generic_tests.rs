@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for `skip_generic`.
 
 use super::{group_rust_tokens, lex_rust_tokens, skip_generic};

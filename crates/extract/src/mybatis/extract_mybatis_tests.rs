@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's `__tests__/mybatis-extractor-robustness.test.ts` (f2b04c92), case for case, and whole results compared
 //! with the fork's own output on the same text.
 

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Retry eligibility uses the three frozen lookup populations and an independent receiver range.
 
 use std::collections::BTreeMap;
@@ -9,6 +10,7 @@ use crate::database::test_store::writer;
 use crate::test_dir::TestDir;
 use crate::Store;
 use crate::StoreBatch;
+use crate::HideCauses;
 
 pub(super) fn parked(label: &str, entries: &[(&str, &str)]) -> (TestDir, Store) {
     let (dir, store) = writer(label);
@@ -31,7 +33,7 @@ pub(super) fn parked(label: &str, entries: &[(&str, &str)]) -> (TestDir, Store) 
     let refs = store
         .pending_references_after(0, entries.len() + 1, None)
         .unwrap();
-    store.park_references(&refs).unwrap();
+    store.park_references(&refs, &HideCauses::new()).unwrap();
     for (r, (_, tail)) in refs.iter().zip(entries) {
         // A resolver can park a binding's unchanged written name under the module it awaits.
         let values = BTreeMap::from([

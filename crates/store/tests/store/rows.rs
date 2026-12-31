@@ -86,6 +86,8 @@ pub fn file(path: &str, hash: &str) -> FileRecord {
         indexed_at: 6,
         node_count: 2,
         errors: None,
+        test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }

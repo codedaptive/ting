@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork c-cpp.ts:1165-1187 at 4fdda779, recoverMangledCppName.
 
 use super::recover_mangled_cpp_name::recover_mangled_cpp_name;

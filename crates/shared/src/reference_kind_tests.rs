@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `ReferenceKind`: an edge kind, or the internal `function_ref`.
 
 use super::{EdgeKind, ReferenceKind};

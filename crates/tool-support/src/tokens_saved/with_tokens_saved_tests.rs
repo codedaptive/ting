@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::{Path, PathBuf};
 
 use ::server_core::protocol::{ToolContent, ToolResult};
@@ -14,6 +15,7 @@ fn result(texts: &[&str]) -> ToolResult {
     ToolResult {
         content: texts.iter().map(|text| ToolContent { kind: "text".into(), text: (*text).into() }).collect(),
         is_error: false,
+        ..Default::default()
     }
 }
 

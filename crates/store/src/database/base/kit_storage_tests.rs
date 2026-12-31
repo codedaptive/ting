@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `kit_storage`: a connection on a path; a non-UTF-8 path is refused.
 
 use crate::database::base::kit_storage::kit_storage;

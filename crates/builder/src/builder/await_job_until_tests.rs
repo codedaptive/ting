@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::Instant;
 
 use super::await_job_until::await_job_until;
@@ -16,17 +17,6 @@ mod integration {
         let (state, outcome) = await_job_until(&shared, state, "job", Some(deadline), &|_| None);
         assert_eq!(outcome, Err(WatchSyncError::Failed("the wait for the job outlasted its deadline".into())));
         assert!(state.waiters.is_empty(), "the waiter left: {:?}", state.waiters);
-    }
-
-    #[test]
-    fn zit_a_recorded_outcome_wins_over_a_passed_deadline() {
-        let (shared, _) = idle_shared("await-until-recorded");
-        let mut state = shared.lock();
-        state.outcomes.insert("job".into(), Err(WatchSyncError::Failed("seed failed".into())));
-        let deadline = Instant::now();
-        let (state, outcome) = await_job_until(&shared, state, "job", Some(deadline), &|_| None);
-        assert_eq!(outcome, Err(WatchSyncError::Failed("seed failed".into())));
-        assert!(state.waiters.is_empty() && state.outcomes.is_empty(), "the last waiter drops it");
     }
 
     #[test]

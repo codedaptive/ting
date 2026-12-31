@@ -1,10 +1,9 @@
-//! `StoreError`: messages and sources.
+// codechi:test zut
 
 use std::error::Error;
 use std::path::PathBuf;
 
 use persistence_kit::StorageError;
-use shared::PROGRAM_NAME;
 
 use crate::database::layered::LayerId;
 use crate::database::StoreError;
@@ -25,6 +24,18 @@ fn not_an_overlay_display_names_the_path() {
 fn layer_exists_display_names_the_path() {
     let error = StoreError::LayerExists { path: PathBuf::from("/p/existing.db") };
     assert!(error.to_string().contains("/p/existing.db"));
+}
+
+#[test]
+fn incompatible_store_names_the_file_and_both_identities() {
+    for (found, text) in [(None, "nothing"), (Some("other".into()), "other")] {
+        let error = StoreError::IncompatibleStore {
+            path: PathBuf::from("/p/layer.db"),
+            expected: "graph".into(),
+            found,
+        };
+        assert_eq!(error.to_string(), format!("incompatible store at /p/layer.db: named graph, records {text}"));
+    }
 }
 
 #[test]
@@ -61,6 +72,14 @@ fn stale_layer_display_names_the_layer_and_both_revisions() {
 
 #[test]
 fn messages_say_what_failed() {
+    let pending = StoreError::NotCheckpointed { path: PathBuf::from("/p/graph.db") };
+    assert_eq!(pending.to_string(), "the write-ahead log of /p/graph.db was not checkpointed");
+    let replaced = StoreError::RegistryReplaced { path: PathBuf::from("/p/ccting-graphs.db") };
+    assert_eq!(replaced.to_string(), "the graph registry at /p/ccting-graphs.db was removed or replaced while open");
+    let unsettled = StoreError::RegistryUnsettled { tries: 3 };
+    assert_eq!(unsettled.to_string(), "the graph registry changed during each of 3 reads");
+    let missing = StoreError::NotInRegistry { what: "graph 7".into() };
+    assert_eq!(missing.to_string(), "the graph registry records no graph 7");
     let none = StoreError::NoIndex {
         path: PathBuf::from("/p/ccting.db"),
     };
@@ -92,29 +111,18 @@ fn an_unreadable_version_explains_zero_and_offers_no_sync() {
 }
 
 #[test]
-fn an_older_index_names_the_sync_remedy() {
-    let message = StoreError::SchemaVersion {
-        found: 2,
-        expected: 3,
+fn an_older_index_names_both_formats_and_no_remedy() {
+    let mut failures = Vec::new();
+    for (found, expected) in [
+        (1, "index format version 1; this Ting reads version 3"),
+        (2, "index format version 2; this Ting reads version 3"),
+    ] {
+        let message = StoreError::SchemaVersion { found, expected: 3 }.to_string();
+        if message != expected || message.contains("sync") {
+            failures.push((found, message));
+        }
     }
-    .to_string();
-    assert_eq!(
-        message,
-        format!("index format version 2; this Ting reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
-    );
-}
-
-#[test]
-fn version_one_also_names_the_sync_remedy() {
-    let message = StoreError::SchemaVersion {
-        found: 1,
-        expected: 3,
-    }
-    .to_string();
-    assert_eq!(
-        message,
-        format!("index format version 1; this Ting reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
-    );
+    assert!(failures.is_empty(), "failed rows: {failures:?}");
 }
 
 #[test]

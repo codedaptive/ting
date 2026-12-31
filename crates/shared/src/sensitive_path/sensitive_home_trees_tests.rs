@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Home trees exist lexically even when the sensitive folders do not.
 
 use super::fold_path_case::fold_path_case;

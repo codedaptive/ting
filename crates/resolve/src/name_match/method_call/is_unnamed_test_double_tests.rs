@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A test double's method nothing at the call names.
 
 use super::is_unnamed_test_double::is_unnamed_test_double;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
@@ -6,7 +7,7 @@ use std::time::{Duration, Instant};
 use super::bounded_measurement::bounded_measurement;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_test_support::{wait_until, LIMIT};
-use super::PendingChangeCounts;
+use super::{PendingChangeCounts, PendingChangeReport};
 use ::store::StoreError;
 
 // Distinct roots: a call on a root already in flight joins that measurement instead of taking a slot.
@@ -30,10 +31,7 @@ fn the_deadline_returns_unknown_while_discovery_is_still_blocked() {
             began.send(()).unwrap();
             // Models discovery or a store read that cannot cooperatively check the deadline.
             let _ = blocked.recv();
-            Ok(Some(PendingChangeCounts {
-                added: 9,
-                ..Default::default()
-            }))
+            Ok(Some(PendingChangeReport { counts: PendingChangeCounts { added: 9, ..Default::default() }, sparse_unread: false }))
         },
     );
     let elapsed = before.elapsed();
@@ -71,7 +69,7 @@ fn timed_out_workers_keep_the_two_slots_until_they_exit() {
                 &Instant::now,
                 move |_, _| {
                     let _ = blocked.recv();
-                    Ok(Some(PendingChangeCounts::default()))
+                    Ok(Some(PendingChangeReport { counts: PendingChangeCounts::default(), sparse_unread: false }))
                 }
             )
             .unwrap(),
@@ -102,10 +100,10 @@ fn timed_out_workers_keep_the_two_slots_until_they_exit() {
             Path::new("index.db"),
             Duration::from_secs(1),
             &Instant::now,
-            |_, _| { Ok(Some(PendingChangeCounts::default())) }
+            |_, _| { Ok(Some(PendingChangeReport { counts: PendingChangeCounts::default(), sparse_unread: false })) }
         )
         .unwrap(),
-        Some(PendingChangeCounts::default()),
+        Some(PendingChangeReport { counts: PendingChangeCounts::default(), sparse_unread: false }),
         "exited workers release their slots"
     );
     ACTIVE.end();
@@ -171,10 +169,7 @@ fn the_slot_is_held_until_the_final_answer_is_received() {
                 &clock,
                 move |_, _| {
                     let _ = ready.send(());
-                    Ok(Some(PendingChangeCounts {
-                        added: 1,
-                        ..Default::default()
-                    }))
+                    Ok(Some(PendingChangeReport { counts: PendingChangeCounts { added: 1, ..Default::default() }, sparse_unread: false }))
                 },
             )
         });
@@ -246,10 +241,7 @@ fn a_same_root_caller_blocked_on_the_registry_lock_joins_the_pending_measurement
             move |_, _| {
                 owner_runs.fetch_add(1, Ordering::SeqCst);
                 let _ = held.recv();
-                Ok(Some(PendingChangeCounts {
-                    added: 7,
-                    ..Default::default()
-                }))
+                Ok(Some(PendingChangeReport { counts: PendingChangeCounts { added: 7, ..Default::default() }, sparse_unread: false }))
             },
         )
     });
@@ -291,10 +283,7 @@ fn a_same_root_caller_blocked_on_the_registry_lock_joins_the_pending_measurement
         "once the lock is released the caller joins the pending measurement"
     );
     drop(release);
-    let expected = Some(PendingChangeCounts {
-        added: 7,
-        ..Default::default()
-    });
+    let expected = Some(PendingChangeReport { counts: PendingChangeCounts { added: 7, ..Default::default() }, sparse_unread: false });
     assert_eq!(owner.join().unwrap().unwrap(), expected);
     assert_eq!(
         answered
@@ -330,17 +319,11 @@ fn a_poisoned_registry_still_admits_an_owner() {
             &Instant::now,
             move |_, _| {
                 work_runs.fetch_add(1, Ordering::SeqCst);
-                Ok(Some(PendingChangeCounts {
-                    added: 3,
-                    ..Default::default()
-                }))
+                Ok(Some(PendingChangeReport { counts: PendingChangeCounts { added: 3, ..Default::default() }, sparse_unread: false }))
             }
         )
         .unwrap(),
-        Some(PendingChangeCounts {
-            added: 3,
-            ..Default::default()
-        }),
+        Some(PendingChangeReport { counts: PendingChangeCounts { added: 3, ..Default::default() }, sparse_unread: false }),
         "the poisoned lock is recovered and the owner is admitted"
     );
     assert_eq!(runs.load(Ordering::SeqCst), 1, "the work runs once");

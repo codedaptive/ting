@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::read_fields;
 
 // Fork object-literal.ts:77-122: only the first occurrence of a key is kept.

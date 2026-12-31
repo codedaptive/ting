@@ -1,3 +1,4 @@
+// codechi:test rit
 // `ServedHookEngine` is the host lock's and the server table's index calls, so its tests run them for real on indexes
 // in temp folders (rit_).
 mod integration {
@@ -20,7 +21,7 @@ mod integration {
     fn indexed_in(tag: &str, folder: Option<&str>) -> TempDir {
         let tmp = TempDir::new(tag);
         std::fs::write(tmp.join("orders.ts"), "export class OrderStateMachine {}\n").unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         let db = database_path_in(&tmp.path, folder);
         let built = build_project_index(&tmp.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
         assert!(built.success, "{built:?}");

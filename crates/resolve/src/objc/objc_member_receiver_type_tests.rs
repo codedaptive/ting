@@ -1,3 +1,4 @@
+// codechi:test rit
 //! An Objective-C receiver's class as a member of the class around the call (fork `objcMemberReceiverType`,
 //! name-matcher.ts:8618-8667).
 

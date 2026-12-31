@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use crate::database::test_store::writer;
     use crate::StoreError;

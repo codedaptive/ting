@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::nodes_by_lower_name`: ASCII case is ignored on both sides.
 
 mod integration {

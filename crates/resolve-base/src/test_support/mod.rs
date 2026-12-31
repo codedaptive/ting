@@ -6,7 +6,13 @@ use ::shared::Node;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use super::types::UnresolvedRef;
+#[cfg(test)]
+mod assert_source_reads;
+#[cfg(test)]
+pub(crate) use assert_source_reads::assert_source_reads;
 pub mod declared;
+mod directory_source;
+pub use directory_source::DirectorySource;
 pub mod source_ref;
 #[cfg(test)]
 pub mod disk_fake;

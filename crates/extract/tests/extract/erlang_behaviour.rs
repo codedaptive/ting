@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extraction.test.ts` "Behaviour extraction" (two cases): `-behaviour` is an `implements` reference from the module,
 //! and `-callback` declarations make no symbols.
 

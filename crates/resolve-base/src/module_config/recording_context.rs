@@ -1,24 +1,16 @@
-//! `RecordingContext`: a context that notes each file read through it.
-
-use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
-use ::shared::Node;
+use ::shared::{FileSource, FileSourceError, Node};
 
+use super::recording_source::RecordingSource;
 use crate::context::ResolutionContext;
 
-/// Answers each call it implements from `inner`, the lowered-name read, `has_cobol_module` and
-/// `indexed_files_by_stem` included; `shared_nodes_by_name`,
-/// `shared_nodes_in_file`, `read_lines` and `supertype_generation` keep the trait defaults, which build on the calls
-/// it forwards (`supertype_generation` is 0). Records in `read` each path whose `read_file` returned text. Run through
-/// `load_project_aliases`, it collects the config files that loading reads, its `extends` chain included, as the fork
-/// fills `moduleConfigFiles` through `loadProjectAliases(root, read)` (fork 4fdda779
-/// src/resolution/path-aliases.ts:198, :283).
 pub(super) struct RecordingContext<'a> {
     pub(super) inner: &'a dyn ResolutionContext,
-    pub(super) read: RefCell<BTreeSet<String>>,
+    pub(super) read: Arc<Mutex<BTreeSet<String>>>,
+    pub(super) source: Option<RecordingSource<'a>>,
 }
 
 impl ResolutionContext for RecordingContext<'_> {
@@ -42,6 +34,14 @@ impl ResolutionContext for RecordingContext<'_> {
         self.inner.get_node_by_id(id)
     }
 
+    fn files_importing(&self, file: &str) -> Vec<String> {
+        self.inner.files_importing(file)
+    }
+
+    fn files_with_failed_imports(&self, tails: &[&str]) -> Vec<String> {
+        self.inner.files_with_failed_imports(tails)
+    }
+
     fn get_all_files(&self) -> Vec<String> {
         self.inner.get_all_files()
     }
@@ -58,9 +58,13 @@ impl ResolutionContext for RecordingContext<'_> {
         self.inner.is_indexed_file(path)
     }
 
+    fn file_source(&self) -> Option<&dyn FileSource> {
+        self.source.as_ref().map(|source| source as &dyn FileSource)
+    }
+
     fn read_file(&self, path: &str) -> Option<String> {
         let text = self.inner.read_file(path)?;
-        self.read.borrow_mut().insert(path.to_string());
+        self.read.lock().unwrap_or_else(PoisonError::into_inner).insert(path.to_string());
         Some(text)
     }
 
@@ -68,8 +72,16 @@ impl ResolutionContext for RecordingContext<'_> {
         self.inner.file_exists(path)
     }
 
+    fn try_file_exists(&self, path: &str) -> Result<bool, FileSourceError> {
+        self.inner.try_file_exists(path)
+    }
+
     fn is_directory(&self, path: &str) -> bool {
         self.inner.is_directory(path)
+    }
+
+    fn dir_state(&self, path: &str) -> ::shared::DirState {
+        self.inner.dir_state(path)
     }
 
     fn list_directories(&self, path: &str) -> Vec<String> {

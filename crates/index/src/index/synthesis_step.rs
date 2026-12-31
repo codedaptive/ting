@@ -15,7 +15,7 @@ use ::store::StoreError;
 /// step 0 up front (`src/resolution/callback-synthesizer.ts`:5503-5518) and its last step only on completion
 /// (`:5718`), and its caller swallows a throw (`src/resolution/index.ts`:3233-3244). `total` is the number of
 /// ported synthesis passes (`synth_passes`). The fork adds 4 fixed steps (`callback-synthesizer.ts`:5458-5460),
-/// goMethodContains, goImplements, dedupe-merge and insertMergedEdges, which Tessera does not count:
+/// goMethodContains, goImplements, dedupe-merge and insertMergedEdges, which Ting does not count:
 /// they run inside `synthesize` with no report of their own.
 ///
 /// The fork synthesizes callback edges right after a cold build's resolution, best-effort, never failing the index
@@ -25,7 +25,7 @@ use ::store::StoreError;
 /// `index.ts`:3242-3244), this adds a warning to `result.warnings`, as it does for a failed edge count, and leaves
 /// the resolution's variant and `success` as they were.
 ///
-/// `settle` is Tessera's choice, not the fork's: the fork's `indexAll` leaves the flag alone and its migration seeds
+/// `settle` is Ting's choice, not the fork's: the fork's `indexAll` leaves the flag alone and its migration seeds
 /// it. A later sync's `refresh_synthesis` reruns synthesis only while the flag is `"1"`, so a cold build that
 /// synthesized clears it; a failed synthesis leaves it as it was, so a sync can retry. A failed `settle` is a
 /// warning and changes nothing else.

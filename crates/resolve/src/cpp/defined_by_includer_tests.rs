@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `defined_by_includer`.
 
 use std::collections::HashSet;

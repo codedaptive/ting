@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `path_stem`.
 
 use super::path_stem::path_stem;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Lexical and source-position tests for macro-body calls.
 
 use super::read_rust_macro_calls;

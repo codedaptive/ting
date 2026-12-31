@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The `include` union and progress match the fork's loop boundaries. Git-side includes enter the acceptance loop
 //! and are reported there. The fallback's final union emits no events and changes no accepted count or skip tally;
 //! a file accepted during the walk still has its walk event. The returned list holds each path once.

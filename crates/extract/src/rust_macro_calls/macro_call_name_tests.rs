@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `macro_call_name`.
 
 use super::{macro_call_name, CallReceiver};

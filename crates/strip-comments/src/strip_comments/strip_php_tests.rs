@@ -1,3 +1,4 @@
+// codechi:test zut
 //! PHP: `//`, `#` and `/* */` comments.
 
 use super::strip_php::strip_php;

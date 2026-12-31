@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_bare_call;
 use super::pascal_fixture::{pref, project};
 use ::resolve_base::types::UnresolvedRef;

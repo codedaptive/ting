@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::discover::default_ignore_patterns;
 use ::shared::GitignoreRules;
 use crate::discover::DefaultIgnore;

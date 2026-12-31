@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LruMemo::insert`: bounded by the capacity, the oldest entry evicted, a key replaced in place.
 
 use super::lru_memo::LruMemo;

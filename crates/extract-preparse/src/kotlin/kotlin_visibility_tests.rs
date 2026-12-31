@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:5-18 at 4fdda779, kotlinVisibility.
 
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};

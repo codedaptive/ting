@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ccting.json` `includeIgnored` (the fork's `include-ignored-config.test.ts`): validated patterns for opting
 //! gitignored folders into embedded-repo discovery, and the explicit opt-in writer. Every writer test takes the cache
 //! lock, because a write clears the process-wide cache.
@@ -9,9 +10,10 @@ use serde_json::{json, Value};
 use ::source_files::add_include_ignored_patterns;
 use ::source_files::load_extension_overrides;
 use ::source_files::load_include_ignored_patterns;
+use ::source_files::test_support::{cache_lock, config_path, set_mtime, strings, write_config};
 
 use crate::discovery_support::temp_tree;
-use crate::project_config_support::{cache_lock, config_path, read_config, set_mtime, strings, write_config, write_json};
+use crate::project_config_support::{read_config, write_json};
 
 #[test]
 fn the_includeignored_loader_is_empty_without_a_config() {
@@ -111,12 +113,14 @@ fn the_writer_is_idempotent() {
 }
 
 #[test]
-fn the_writer_replaces_a_non_array_includeignored_value() {
+fn the_writer_refuses_a_non_array_includeignored_value_and_leaves_it_intact() {
     let _guard = cache_lock();
     let dir = temp_tree("ii-writer-nonarray");
-    write_json(&dir.root, &json!({"includeIgnored": "oops"}));
-    assert_eq!(add_include_ignored_patterns(&dir.root, &strings(&["mtc-a/"])).unwrap(), 1);
-    assert_eq!(load_include_ignored_patterns(&dir.root), strings(&["mtc-a/"]));
+    let text = r#"{"includeIgnored": "oops"}"#;
+    write_config(&dir.root, text);
+    let err = add_include_ignored_patterns(&dir.root, &strings(&["mtc-a/"])).unwrap_err();
+    assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+    assert_eq!(fs::read(config_path(&dir.root)).unwrap(), text.as_bytes());
 }
 
 #[test]

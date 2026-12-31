@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `pattern_regions`.
 
 use super::{group_rust_tokens, lex_rust_tokens, pattern_regions};

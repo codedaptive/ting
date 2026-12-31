@@ -79,7 +79,7 @@ Every dependency is public; Moot's Kits come from Moot's public SDK release by g
 - **Unit** tests sit beside the code they test and run in milliseconds. A unit test is expected to touch no git,
   file system, process, clock or network; one that does belongs in the integration group.
 - **Integration** tests exercise pieces working together: a library's `integration` modules and the test targets
-  in a crate's `tests/` folder. Tests that cross crates live in `crates/tessera/tests/`.
+  in a crate's `tests/` folder. Tests that cross crates live in `crates/ccting/tests/`.
 - **Validation** tests run in release, from a crate's `tests/validation` target.
 
 A test proves that the code produces an outcome. It never measures how fast.

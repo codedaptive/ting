@@ -1,11 +1,8 @@
-//! `ContextMemo::new`.
-
 use super::context_memo::ContextMemo;
 use crate::lru_memo::LruMemo;
 use super::MemoBounds;
 
 impl ContextMemo {
-    /// Empty memos sized by `bounds`.
     pub(super) fn new(bounds: &MemoBounds) -> Self {
         ContextMemo {
             nodes_by_name: LruMemo::new(bounds.nodes_by_name),
@@ -24,6 +21,7 @@ impl ContextMemo {
             files: None,
             file_stems: None,
             keep_names: bounds.nodes_by_name > 0,
+            name_misses: 0,
             names: None,
         }
     }

@@ -2,6 +2,9 @@
 
 mod bounded_ms;
 mod checkpoint_args;
+mod checkpoint_asks_for_json;
+#[cfg(test)]
+mod checkpoint_asks_for_json_tests;
 mod checkpoint_cli_command;
 mod checkpoint_command;
 mod checkpoint_help;

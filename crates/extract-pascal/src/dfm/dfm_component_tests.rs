@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::dfm_component;
 use ::shared::{Language, NodeKind};
 use ::source_files::js::js_view;

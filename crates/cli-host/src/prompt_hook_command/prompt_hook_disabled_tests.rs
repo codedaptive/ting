@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::prompt_hook_disabled::prompt_hook_disabled;
 
 #[test]

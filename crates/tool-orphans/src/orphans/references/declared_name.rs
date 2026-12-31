@@ -1,7 +1,7 @@
 //! `declared_name`: where a node writes its own name in its declaration.
 //!
 //! It reads the run's files, so it has no unit test: `zit_xiu_references_rust` and `zit_xiu_references_python`
-//! (crates/tessera/tests/tools/xiu_references.rs) prove it through its `definition` and `test-name` places.
+//! (crates/ccting/tests/tools/xiu_references.rs) prove it through its `definition` and `test-name` places.
 
 use super::super::file_text::file_text;
 use super::super::run_state::RunState;

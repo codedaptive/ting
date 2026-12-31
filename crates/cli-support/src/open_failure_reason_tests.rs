@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::open_failure_reason::open_failure_reason;
 use ::server_core::protocol::{ToolContent, ToolResult};
 use ::tool_support::handlers::OPEN_FAILURE_GUIDANCE;
@@ -12,6 +13,7 @@ fn answer(texts: &[String], is_error: bool) -> ToolResult {
             })
             .collect(),
         is_error,
+        ..Default::default()
     }
 }
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! ArkUI chained attributes resolve only to a unique decorated function.
 
 use super::ReferenceResolver;

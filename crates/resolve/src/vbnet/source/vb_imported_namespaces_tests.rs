@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::vb_imported_namespaces;
 use ::resolve_base::context::MemoryContext;
 

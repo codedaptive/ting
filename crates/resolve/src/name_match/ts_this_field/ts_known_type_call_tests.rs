@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_known_type_call::ts_known_type_call;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;

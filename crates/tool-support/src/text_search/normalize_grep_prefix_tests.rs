@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::normalize_grep_prefix::normalize_grep_prefix;
 
 #[test]

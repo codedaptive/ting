@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork 4fdda779 callback-synthesizer.ts:869-879 (`isGoEmbedding`).
 
 use super::is_go_embedding;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_rust_impl_item` through a native Rust extraction, at module scope and in a body (f2b04c92
 //! tree-sitter.ts:8201-8276).
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::explore_render_fixture_tests::{context, gather, sym};
 use super::adaptive_fixture_tests::roles;
 use super::*;

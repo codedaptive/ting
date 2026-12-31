@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     extract_frameworks,
     test_support::{reference, target, Stub},

@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::discover::is_index_folder;
 
 #[test]

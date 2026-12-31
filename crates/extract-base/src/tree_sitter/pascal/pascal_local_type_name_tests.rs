@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_probe_tests_support::{find, with_pascal};
 
 const VARS: &str = "program P;\nvar\n  A: TFoo;\n  E: array of Integer;\n  F: procedure of object;\n  G: reference to function: Integer;\nbegin\nend.";

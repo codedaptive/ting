@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:459-562 at 4fdda779, extractCppReturnType.
 
 use super::extract_cpp_return_type::extract_cpp_return_type;

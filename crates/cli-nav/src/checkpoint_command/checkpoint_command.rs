@@ -62,7 +62,7 @@ pub fn checkpoint_command(
     };
     match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
         Ok(code) => code,
-        Err(ControlFailure::NotInitialized) => not_initialized(err),
+        Err(ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage) => not_initialized(err),
         Err(ControlFailure::Failed(why)) => failed(glyphs, err, &why),
     }
 }

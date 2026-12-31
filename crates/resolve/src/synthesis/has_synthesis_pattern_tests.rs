@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::has_synthesis_pattern;
 
 #[test]

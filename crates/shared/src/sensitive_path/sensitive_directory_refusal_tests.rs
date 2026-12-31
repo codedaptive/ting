@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Real-home sensitive-directory refusal without relying on home contents.
 
 use super::sensitive_directory_refusal;

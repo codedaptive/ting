@@ -26,3 +26,9 @@ mod aliased_paths_tests;
 mod has_const_alias_shape_tests;
 #[cfg(test)]
 mod initializer_of_tests;
+
+mod alias_links;
+mod const_alias_reach;
+pub(crate) use const_alias_reach::const_alias_reach;
+#[cfg(test)]
+mod const_alias_reach_tests;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Test-only native controls for aggregates declared inside executable bodies (recovery U3). Each expectation is the
 //! pinned result from f2b04c92 src/extraction/tree-sitter.ts visitFunctionBody 7709-7734: a class-typed node takes
 //! the kind classifyClassNode gives it, configured struct, union, enum and interface kinds take their own path, and

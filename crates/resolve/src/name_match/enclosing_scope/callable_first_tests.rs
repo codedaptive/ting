@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::callable_first::callable_first;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, Node, NodeKind};

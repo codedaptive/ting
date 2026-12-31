@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Store-backed tests for closing an interrupted index state.
 
 mod integration {

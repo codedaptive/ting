@@ -1,20 +1,12 @@
-//! `IndexedProject::segment_matches`: the names the segment vocabulary proposes for prompt words, each verified
-//! against the store's nodes, up to a limit (the fork's `getSegmentMatches`, index.ts:2693-2782, with no path
-//! focus). The verify loop is `verify_segment_names` (index.ts:2763-2780).
-
 use std::collections::HashSet;
-use std::sync::PoisonError;
 
 use super::{IndexedProject, SegmentMatch};
 use ::shared::{Node, NodeKind};
 
 impl IndexedProject {
-    /// The verified segment matches for `words`, at most `limit`, in the order the catalog proposes them.
     pub fn segment_matches(&self, words: &[String], limit: usize) -> Result<Vec<SegmentMatch>, String> {
-        // The catalog lock is released before any store lookup.
         let proposed = {
-            let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-            catalog.refresh(self.graph.store())?;
+            let catalog = self.catalog()?;
             catalog.segment_seed_names(words)
         };
         verify_segment_names(proposed, limit, |name| {
@@ -23,9 +15,6 @@ impl IndexedProject {
     }
 }
 
-/// Walks `proposed` in order until `limit` matches are kept: a repeated name is skipped without a lookup, a name
-/// with no nodes or only file and import nodes is skipped (vocabulary rows are proposals; a deletion leaves them
-/// behind), and a lookup error is returned at once. The representative is the first definition in lookup order.
 pub(super) fn verify_segment_names(
     proposed: Vec<String>,
     limit: usize,

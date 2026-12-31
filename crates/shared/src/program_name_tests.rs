@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `PROGRAM_NAME` is a bare command name: nothing a shell would split.
 
 use super::PROGRAM_NAME;

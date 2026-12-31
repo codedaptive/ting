@@ -1,5 +1,3 @@
-//! `CountReads for Store`: the row counts on a single layer.
-
 use ::shared::{EdgeKind, Language, NodeKind};
 
 use super::count_reads::CountReads;
@@ -7,10 +5,13 @@ use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::counts::GraphCounts;
 
-/// Each method calls the inherent method of the same name.
 impl CountReads for Store {
     fn counts(&self) -> Result<GraphCounts, StoreError> {
         Store::counts(self)
+    }
+
+    fn pending_references_count(&self) -> Result<usize, StoreError> {
+        Store::pending_references_count(self)
     }
 
     fn node_kind_counts(&self) -> Result<Vec<(NodeKind, usize)>, StoreError> {

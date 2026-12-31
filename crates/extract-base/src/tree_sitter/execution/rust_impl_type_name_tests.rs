@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `rust_impl_type_name` (f2b04c92 languages/rust.ts:38-72, rustImplTypeName, #1588) on native Rust
 //! `impl` items.
 

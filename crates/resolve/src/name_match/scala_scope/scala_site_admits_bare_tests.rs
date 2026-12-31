@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7701-7727`: which members a Scala name written without a receiver can mean at its site.
 
 use crate::name_match::ExactNameMemo;

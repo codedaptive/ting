@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Methods a Vue Options API component declares for itself.
 
 use super::is_vue_component_method::is_vue_component_method;

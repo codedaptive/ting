@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling tests of `is_objc_exposed` (fork `isObjcExposed`, swift-objc-bridge.ts): `@objc` on its own or with a custom
 //! name exposes; `@nonobjc` vetoes; `@objcMembers` and longer words are not the attribute (swift-objc-bridge.ts 273–276;
 //! swift-objc-bridge.test.ts 174–188).

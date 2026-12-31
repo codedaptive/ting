@@ -58,6 +58,8 @@ We avoid Large Code Files (Problematic):
 
 ### Tests
 - Each source file has a sibling test file (`open_database_tests.rs`), declared test-only in `mod.rs`.
+  - A file with no logic (a type with derived traits, a constant) needs none (Bob, 2026-12-20, through Director-Ting
+    #30306: "YES, exempt logic-free files from sibling tests").
 - Tests of how pieces work together go in the crate's `tests/` folder, against the public surface.
 
 ### Signs it's working

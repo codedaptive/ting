@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_erlang_app_file;
 
 #[test]

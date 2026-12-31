@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `react_hook_bound_name` (f2b04c92 tree-sitter.ts:7366-7394, reactHookBoundName 7372, the hook
 //! pattern 766) on native TypeScript parses.
 

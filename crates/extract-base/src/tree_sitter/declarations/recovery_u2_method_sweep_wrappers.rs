@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U2, method sweep: the arms of the pinned walkComponentWrapper (f2b04c92 tree-sitter.ts:2588-2654) that
 //! recovery_u2_react.rs does not assert. The wrapper's own chain (`styled`, `.div`, `.attrs`, `memo`, `forwardRef`)
 //! records no call, the component it wraps is no function value, and the template, the chain's arguments and a

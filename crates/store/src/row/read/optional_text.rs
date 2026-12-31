@@ -7,7 +7,7 @@ use crate::row::SqlValue;
 
 /// The text in `column`, or `None` when the column is absent or NULL (the fork's `row.x ?? undefined`). An empty
 /// string stays an empty string.
-pub(in crate::row) fn optional_text<R: ColumnSource + ?Sized>(
+pub(crate) fn optional_text<R: ColumnSource + ?Sized>(
     row: &R,
     column: &'static str,
 ) -> Result<Option<String>, RowError> {

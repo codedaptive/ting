@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::measurement_pending::MeasurementPending;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_settlement::measurement_settlement;
@@ -19,5 +20,5 @@ fn a_late_old_settlement_does_not_remove_a_new_pending_entry_for_the_same_root()
     let state = registry.state.lock().unwrap();
     assert_eq!(state.pending.len(), 1);
     assert!(Arc::ptr_eq(&state.pending[0].1, &new));
-    assert_eq!(old.answer().unwrap(), None);
+    assert_eq!(old.settled_answer().map(Result::unwrap), Some(None));
 }

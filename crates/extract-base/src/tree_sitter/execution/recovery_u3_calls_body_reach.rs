@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Test-only reach guards for the recovery U3 call tests whose red record shows no call at all (Kotlin, Swift, Ruby,
 //! PHP). With no call types configured, the walker hands every body node to the `bare_call` hook (f2b04c92
 //! src/extraction/tree-sitter.ts visitFunctionBody 7518-7531); a hook that names each call node by its text proves the

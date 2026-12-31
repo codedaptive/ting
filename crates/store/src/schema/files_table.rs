@@ -16,6 +16,7 @@ pub(super) fn files_table() -> TableDeclaration {
             Col::int("node_count").with_default(TypedValue::Int(0)),
             Col::text("errors").nullable(),
             Col::int("generated").with_default(TypedValue::Int(0)),
+            Col::text("test_level").nullable(),
         ],
         vec!["path".into()],
     )

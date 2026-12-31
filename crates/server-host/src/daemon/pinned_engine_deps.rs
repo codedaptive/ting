@@ -1,7 +1,5 @@
-//! `PinnedOpenerDeps` for `PinnedEngine`.
-
 use super::pinned_engine::PinnedEngine;
-use crate::pinned_open::{pinned_roots_from_registry, PinnedOpenerDeps};
+use crate::pinned_open::{pinned_roots_from_registry, PinnedOpenFailure, PinnedOpenerDeps};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -10,12 +8,14 @@ impl PinnedOpenerDeps for PinnedEngine {
         self.engine.is_pinned_open(root)
     }
 
-    fn open(&self, root: &Path) -> Result<(), String> {
+    fn is_held(&self, root: &Path) -> bool {
+        ::builder::build_finished(&self.state_dir, root, None)
+    }
+
+    fn open(&self, root: &Path) -> Result<(), PinnedOpenFailure> {
         self.engine.open_pinned(root)
     }
 
-    /// One line on stderr, which is the detached server's `server.log`. A line that cannot be written is dropped:
-    /// the opener goes on either way.
     fn log(&self, line: &str) {
         let _ = writeln!(std::io::stderr(), "{line}");
     }

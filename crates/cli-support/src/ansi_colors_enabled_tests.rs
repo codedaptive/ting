@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ansi_colors_enabled;
 
 fn enabled(args: &[&str], vars: &[(&str, &str)], tty: bool) -> bool {

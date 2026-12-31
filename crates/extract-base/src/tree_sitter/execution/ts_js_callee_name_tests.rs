@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `ts_js_callee_name` (f2b04c92 tree-sitter.ts:681-705, tsJsCalleeName 694) on native TypeScript
 //! calls.
 

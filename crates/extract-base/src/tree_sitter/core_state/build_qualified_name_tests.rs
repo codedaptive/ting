@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `build_qualified_name`: the qualified name from the semantic scope only, never the file path
 //! (f2b04c92 tree-sitter.ts:2205-2225). Each scope is a real node created on the context, then pushed.
 

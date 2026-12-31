@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `file_record_from_row`: the fork's `rowToFileRecord`, and round trips through `file_record_to_columns`.
 
 use super::file_record_to_columns_tests::bare_file;
@@ -19,6 +20,7 @@ fn a_record_round_trips() {
     let record = FileRecord {
         errors: Some(vec![error]),
         generated: Some(true),
+        test_level: Some("zut-2".into()),
         ..bare_file()
     };
     assert_eq!(

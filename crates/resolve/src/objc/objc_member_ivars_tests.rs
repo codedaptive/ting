@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The instance variables one ivar block line declares (fork name-matcher.ts:8487-8488,8561-8566).
 
 use super::objc_member_ivars::objc_member_ivars;

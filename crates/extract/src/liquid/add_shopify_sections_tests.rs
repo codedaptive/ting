@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's Shopify JSON template cases (`__tests__/extraction.test.ts` at f2b04c92, `describe('Liquid Shopify
 //! JSON template section resolution')`): the references each file gives, where the fork's tests check the edges
 //! they resolve to.

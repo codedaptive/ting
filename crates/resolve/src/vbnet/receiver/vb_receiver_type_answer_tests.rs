@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::VbReceiverType;
 use crate::vbnet::types::VbType;
 

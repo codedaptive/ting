@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::driver::go::GoMemo;
 use crate::rust::scope::rust_scoped_key;
 use crate::rust::RustMemo;
@@ -8,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn typed_marks_reach_visibility_and_clearing_removes_them() {
     let caller = "fn f() { here(); }";
     let ctx = rust_project(&[

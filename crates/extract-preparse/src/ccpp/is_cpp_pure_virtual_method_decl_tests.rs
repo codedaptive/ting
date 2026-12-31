@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:526-552 at 4fdda779, isCppPureVirtualMethodDecl.
 
 use super::is_cpp_pure_virtual_method_decl::is_cpp_pure_virtual_method_decl;

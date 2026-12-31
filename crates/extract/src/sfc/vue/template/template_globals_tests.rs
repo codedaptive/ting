@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::TEMPLATE_GLOBALS;
 
 #[test]

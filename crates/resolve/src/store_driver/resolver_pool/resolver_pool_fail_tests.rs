@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::chunk_queue::ChunkQueue;
 use super::pool_test_support::{chunks, inbox, received};
 use super::{PoolFailed, ResolverPool};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Shared Rust candidates are filtered by call shape before ranking, not after choosing a namesake.
 
 use super::{is_rust_call_target, RustCallShapeKind};

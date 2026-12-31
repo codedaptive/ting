@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::vb_test_support::vb;
 use super::vb_types_named_at;
 use crate::vbnet::source::VB_TYPE_KINDS;

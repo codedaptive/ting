@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::shares_receiver_word::shares_receiver_word;
 use ::resolve_base::test_support::node;
 use ::shared::Language;

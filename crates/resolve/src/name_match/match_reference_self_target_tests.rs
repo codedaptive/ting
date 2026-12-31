@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Self-target calls: fork `name-matcher.ts:4325-4357,4423-4427,32270-32275`.
 
 use crate::name_match::ExactNameMemo;

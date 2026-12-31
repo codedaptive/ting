@@ -442,5 +442,5 @@ if (Get-Command ccting -ErrorAction SilentlyContinue) {
 Warn-IfShadowed "ccting.exe" $BINARY
 
 Write-Host ""
-Write-Host "Next, optionally: wire the ccting skill into your AI coding harnesses (Claude Code, Codex, Cursor):"
+Write-Host "Next, optionally: wire the ccting skill into your AI coding harnesses (Claude Code, Codex, Grok Build):"
 Write-Host "  ccting install"

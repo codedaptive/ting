@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::vb_test_support::{reference, vb};
 use super::vb_types_in_namespace;
 use ::resolve_base::context::MemoryContext;

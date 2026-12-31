@@ -1,36 +1,23 @@
-//! `sync_paths_counted`: `sync_paths`, with the not-indexed counts when it walked the whole tree.
-
-use std::cell::Cell;
-use std::collections::BTreeSet;
+use std::cell::{LazyCell, OnceCell};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
-use std::time::Instant;
 
-use super::job_mark::JobMark;
-use super::never_parsed::never_parsed;
-use super::run_sync::run_sync;
-use super::scope_verdict::ScopeVerdict;
-use ::repo_state::engine::sync_candidate::SyncCandidate;
-use super::sync_repo_counted::sync_repo_counted;
-use super::sync_run::SyncRun;
-use super::sync_scope::SyncScope;
+use super::path_judgment::PathJudgment;
+use super::sync_paths_judged_counted::sync_paths_judged_counted;
+use super::ScopeVerdict;
+use ::repo_state::{has_no_chain, held_in_folder, HeldVerdict};
 use ::source_files::build_scope_ignore;
+use ::source_files::DiskFileSource;
 use ::source_files::ScopeIgnore;
-use ::source_files::SourceStat;
-use ::store::IndexCompletion;
 use ::store::Store;
 use ::store::StoreError;
-use crate::now_ms;
 use ::watcher::ChangeSet;
 use crate::IndexOptions;
 use crate::IndexProgress;
 use ::search::SearchSink;
 use crate::SyncResult;
 
-/// `sync_paths`, which has the full contract, also handing back the not-indexed counts of a whole-tree walk: the
-/// pairs `sync_repo_counted` tallied when the sync was routed there, `None` for a named-path sync, which leaves the
-/// stored counts (server spec rule 46).
-#[allow(clippy::too_many_arguments)] // sync_repo's six plus the change set and the matcher: no natural grouping.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn sync_paths_counted(
     root: &Path,
     store: &Store,
@@ -41,64 +28,25 @@ pub(crate) fn sync_paths_counted(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<(SyncResult, Option<[(&'static str, String); 3]>), StoreError> {
-    if changes.full_rescan || (!options.job_step && store.own_completion()? != IndexCompletion::Complete) {
-        return sync_repo_counted(root, store, options, search, progress, cancel)
-            .map(|(result, not_indexed)| (result, Some(not_indexed)));
-    }
-    let started = Instant::now();
     let scan = options.scan.clone().unwrap_or_default();
-    let named: BTreeSet<&String> = changes
-        .added
-        .iter()
-        .chain(&changes.changed)
-        .chain(&changes.removed)
-        .collect();
-    let built;
-    let scope = match scope {
-        Some(scope) => scope,
-        None => {
-            built = build_scope_ignore(root, &scan, None);
-            &built
+    let built = OnceCell::new();
+    let vcs = ::shared::git::default_vcs();
+    let vcs = options.git.unwrap_or(&vcs);
+    let held = LazyCell::new(|| held_in_folder(vcs, root));
+    let no_chain = LazyCell::new(|| has_no_chain(vcs, root).unwrap_or(false));
+    let judge = |path: &str, has_record: bool| match (*held)(path) {
+        HeldVerdict::Unknown => None,
+        HeldVerdict::NotHeld if options.files.is_none() => Some(if *no_chain && has_record {
+            PathJudgment::InScope(false)
+        } else {
+            PathJudgment::LeftAlone
+        }),
+        HeldVerdict::Held | HeldVerdict::NotHeld => {
+            let files = options.files.unwrap_or(&DiskFileSource);
+            let scope = scope.unwrap_or_else(|| built.get_or_init(|| build_scope_ignore(root, &scan, None)));
+            let verdict = ScopeVerdict::of(files, path, root, Some(&scan.overrides), scope);
+            Some(PathJudgment::InScope(verdict == ScopeVerdict::InScope))
         }
     };
-    let overrides = Some(&scan.overrides);
-    let mut candidates = Vec::with_capacity(named.len());
-    for path in &named {
-        let (tracked_hash, tracked_stat, never_parsed) = match store.file_by_path(path)? {
-            Some(record) => {
-                let never_parsed = never_parsed(&record);
-                (Some(record.content_hash), Some(SourceStat { size: record.size, modified_at: record.modified_at }), never_parsed)
-            }
-            None => (None, None, false),
-        };
-        let in_scope = ScopeVerdict::of(path, root, overrides, scope) == ScopeVerdict::InScope;
-        candidates.push(SyncCandidate {
-            path: path.to_string(),
-            tracked_hash,
-            tracked_stat,
-            never_parsed,
-            in_scope,
-        });
-    }
-    let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
-    let mut mark = JobMark::open(store, indexed_at, options.job_step, options.step_begin)?;
-    let mark_failed = Cell::new(false);
-    let healed = store.heal_segment_vocab_if_empty_before(|| mark.mark(true).inspect_err(|_| mark_failed.set(true)));
-    healed.err().filter(|_| mark_failed.get()).map_or(Ok(()), Err)?;
-    let run = SyncRun {
-        root,
-        store,
-        options,
-        indexed_at,
-        cancel,
-        started,
-    };
-    let scope = SyncScope {
-        candidates,
-        files_checked: named.len(),
-        scanned: None,
-        full: false,
-        not_indexed: None,
-    };
-    run_sync(&run, scope, mark, search, progress).map(|result| (result, None))
+    sync_paths_judged_counted(root, store, changes, options, &judge, search, progress, cancel)
 }

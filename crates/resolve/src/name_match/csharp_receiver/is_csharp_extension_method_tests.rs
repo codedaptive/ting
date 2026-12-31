@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Whether a C# method is an extension method. Expected values from fork name-matcher.ts:25822-25843.
 
 use super::csharp_fixture::{cs, project};

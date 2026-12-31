@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_fixture::project;
 use super::pascal_headers_tests::HEADED_UNIT;
 use super::{routine_header_at, PascalMemo};

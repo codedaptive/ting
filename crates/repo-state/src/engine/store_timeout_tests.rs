@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::sync::atomic::AtomicU64;
 use std::time::Duration;
 

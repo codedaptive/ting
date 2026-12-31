@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go call on a plain variable, decided by its declaration (fork name-matcher.ts:24508, :24577-24900).
 
 use super::go_typed_receiver_call::go_typed_receiver_call;

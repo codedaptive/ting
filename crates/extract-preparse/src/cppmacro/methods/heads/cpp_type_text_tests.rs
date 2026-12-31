@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::cpp_type_text;
 
 fn type_text(s: &str) -> String {

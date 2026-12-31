@@ -1,9 +1,9 @@
 # Deferred extraction fork answers
 
 Reproduce the wasm-walker answers from packaged codegraph **1.6.2-sm.12**,
-fork commit **4fdda779**, and compare Tessera against the 104 deferred files
+fork commit **4fdda779**, and compare Ting against the 104 deferred files
 in mootx01-ce at **4e076e80**. Use Node.js 22.12 or newer and npm.
-Run commands from the Tessera repository root; use absolute paths for the
+Run commands from the Ting repository root; use absolute paths for the
 package, corpus and answer directories. Scratch examples below use `/tmp`.
 
 ## 1. Install the pinned fork package
@@ -103,4 +103,4 @@ PASS means the corpus extracted, not that all 104 answers were exact matches.
 The sources belong to another repository and the 104 fork answers are large
 JSON files. Neither is committed here. The pinned commit, tracked path list,
 harness and recipe let another developer reproduce them without copying that
-repository's code or the generated answer bulk into Tessera.
+repository's code or the generated answer bulk into Ting.

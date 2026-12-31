@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `run_project` hands its arguments to cli-host's `project_command`, run here against the real cli-host crate.
 
 mod integration {

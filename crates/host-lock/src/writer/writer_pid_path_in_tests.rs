@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests of `writer_pid_path_in`: a real temp root, since a named folder's path is of the canonical root.
 
 use super::test_project::project;

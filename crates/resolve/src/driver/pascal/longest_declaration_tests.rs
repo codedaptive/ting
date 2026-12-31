@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::longest_declaration;
 use super::pascal_fixture::pnode;
 use ::shared::{Node, NodeKind};

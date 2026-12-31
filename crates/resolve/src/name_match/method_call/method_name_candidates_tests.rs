@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The methods a by-name guess chooses among.
 
 use crate::name_match::ExactNameMemo;

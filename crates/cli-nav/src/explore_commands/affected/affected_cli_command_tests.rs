@@ -1,5 +1,4 @@
-//! The affected command's answer in the server, over a real index opened through a server table.
-
+// codechi:test rit
 mod integration {
     use super::super::affected_cli_command::AffectedCliCommand;
     use ::cli_support::{GlyphChoice, ASCII_GLYPHS};
@@ -13,8 +12,6 @@ mod integration {
     use ::store::{location::database_path, Store};
     use std::path::Path;
 
-    /// The server's answer to `affected <args>` for the index at `root`, with `input` as the request's stdin: exit
-    /// code, stdout, stderr.
     fn run(args: &[&str], root: &Path, input: &str) -> (i32, String, String) {
         let request = CliCommandRequest {
             command: "affected".into(),
@@ -28,7 +25,7 @@ mod integration {
             stdin: Some(input.to_string()),
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = AffectedCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
+        let answer = AffectedCliCommand.answer(&CliCommandCall { status_registry: None, deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 
@@ -42,7 +39,7 @@ mod integration {
         let db = database_path(&dir.path);
         let store = Store::open_writer(&db).unwrap();
         let mut sidecar = SearchWriter::open(&db).unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         assert!(index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap().success);
         store.close().unwrap();
         dir

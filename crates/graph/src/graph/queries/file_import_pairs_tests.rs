@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Distinct cross-file import pairs.
 
 use super::file_import_pairs::file_import_pairs;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! An answer is computed once per run and never remembered outside one.
 
 use std::cell::{Cell, RefCell};

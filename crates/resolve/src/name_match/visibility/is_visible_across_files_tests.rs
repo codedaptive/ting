@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Which declarations another file can name (fork `isVisibleAcrossFiles`, its all-language, Objective-C and
 //! `PRIVATE_IS_FILE_LOCAL` clauses).
 
@@ -84,7 +85,7 @@ mod integration {
         assert_eq!(resolver.resolve_one(&upper).map(|r| r.target_node_id).as_deref(), Some("TestHandler"));
     }
 
-    /// Tessera's per-`GoMemo` rule (the fork's memo is per context, name-matcher.ts:26365-26372): two calls with one
+    /// Ting's per-`GoMemo` rule (the fork's memo is per context, name-matcher.ts:26365-26372): two calls with one
     /// `GoMemo` read the target file's clause once.
     #[test]
     fn zit_go_route_package_gate_visible_across_files_shares_the_callers_memo() {

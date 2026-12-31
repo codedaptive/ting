@@ -1,28 +1,32 @@
-//! `filter_only_candidates`: the fork's `searchAllByFilters` (queries.ts:1954-1976), over the node catalog.
-
+use super::answer_key_page::answer_key_page;
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
+use ::shared::Node;
 
-/// The candidates of a query that is only filters (`kind:function lang:rust`): every node `filters` admits, ordered
-/// by name in byte order (SQLite's BINARY `ORDER BY name`, read off `idx_nodes_name`, so equal names in row order),
-/// after skipping `offset`, at most `limit` (the caller passes the fork's `limit * 5`), each scored 1.
 pub fn filter_only_candidates(
     catalog: &NodeCatalog,
     filters: &CandidateFilters,
     limit: usize,
     offset: usize,
-) -> Vec<Candidate> {
-    catalog
-        .names
-        .iter()
-        .flat_map(|name| catalog.by_name[name].iter().map(|&at| &catalog.rows[at]))
-        .filter(|row| filters.admits(row.kind, row.language, &row.name, &row.file_path))
-        .skip(offset)
-        .take(limit)
-        .map(|row| Candidate {
-            id: row.id.clone(),
+    nodes_of: &dyn Fn(&[&str]) -> Result<Vec<Node>, String>,
+) -> Result<Vec<Candidate>, String> {
+    let groups = catalog.names.iter().map(|name| {
+        catalog.by_name[name]
+            .iter()
+            .copied()
+            .filter(|&at| {
+                let row = &catalog.rows[at];
+                filters.admits(row.kind, row.language, &row.name, &row.file_path)
+            })
+            .collect()
+    });
+    let page = answer_key_page(catalog, groups, offset, limit, nodes_of)?;
+    Ok(page
+        .into_iter()
+        .map(|at| Candidate {
+            id: catalog.rows[at].id.clone(),
             score: 1.0,
         })
-        .collect()
+        .collect())
 }

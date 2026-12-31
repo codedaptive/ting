@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::Arc;
 
 use super::builder_test_support::{has_node, idle_shared, indexed_repo, node_id, search_ids, write, OtherProcess};
@@ -6,19 +7,18 @@ use super::hold_phase::HoldPhase;
 use super::sync_job::sync_job;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::store::location::database_path;
+use ::store::location::search_index_file_path;
 use ::store::Store;
 use crate::JobKind;
 use crate::QueuedJob;
 use ::watch_sync::WatchSyncError;
-use ::search::search::corpus::search_sidecar_path;
 use super::builder_test_support::default_key;
 
 fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
     let paths = paths.iter().map(|p| p.to_string()).collect();
-    QueuedJob { id: "x".into(), kind, root: root.into(), folder: None, paths, also_roots: vec![], attempt: 0, not_before_ms: 0 }
+    QueuedJob { id: "x".into(), kind, root: root.into(), folder: None, paths, attempt: 0, not_before_ms: 0, graph: None }
 }
 
-/// `root` indexed and held writable by `shared`, as an open job leaves it (no watcher).
 fn held(name: &str) -> (::repo_state::git::test_dir::TestDir, Arc<super::service_shared::ServiceShared>, String) {
     let root = indexed_repo(&format!("{name}-repo"));
     let (shared, _) = idle_shared(name);
@@ -65,19 +65,19 @@ fn rit_a_hold_opens_its_sidecar_on_its_first_sync_keeps_it_and_tells_it_each_bat
 #[test]
 fn rit_a_sync_that_fails_discards_the_sidecar_so_the_next_open_rebuilds_it() {
     let (root, shared, key) = held("sync-job-search-failed");
-    // The hold's index opened for reading: the sidecar opens and is rebuilt from it, then the sync's first write fails.
+
     shared.lock().holds.get_mut(&default_key(&key)).unwrap().store = Some(Arc::new(Store::open_reader(&database_path(&root)).unwrap()));
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
     assert!(sync_job(&shared, &job(JobKind::Sync, &key, &[])).is_err());
     assert!(shared.lock().holds[&default_key(&key)].search.is_none());
-    assert!(!search_sidecar_path(&database_path(&root)).exists(), "discarded, not kept behind the store");
+    assert!(!search_index_file_path(&database_path(&root)).exists(), "discarded, not kept behind the store");
 }
 
 #[test]
 fn rit_a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
     let (root, shared, key) = held("sync-job-search-blocked");
-    // A folder where the sidecar file should be: SQLite cannot open it.
-    std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
+
+    std::fs::create_dir_all(search_index_file_path(&database_path(&root))).unwrap();
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
     let result = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
     assert_eq!(result.added, ["src/b.rs"]);
@@ -99,7 +99,7 @@ fn rit_scan_config_catch_up_sync_skips_what_the_root_config_excludes() {
 #[test]
 fn rit_a_sync_whose_delta_passes_its_bound_compacts_the_sidecar() {
     let (root, shared, key) = held("sync-job-compact");
-    // More functions than the writer's floor for a compaction (1000 rows outside the base), in one new file.
+
     let body: String = (0..1_001).map(|i| format!("pub fn many{i}() {{}}\n")).collect();
     write(&root, "src/many.rs", &body);
     let result = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
@@ -124,7 +124,7 @@ mod integration {
         shared.lock().holds.get_mut(&default_key(&key)).unwrap().closed = true;
         assert_eq!(
             sync_job(&shared, &job(JobKind::Sync, &key, &[])),
-            Err(WatchSyncError::Failed(format!("{key} was released by the index builder")))
+            Err(WatchSyncError::NotHeld(format!("{key} is not held by the index builder")))
         );
     }
 

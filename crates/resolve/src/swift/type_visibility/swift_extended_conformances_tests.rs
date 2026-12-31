@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::swift_extended_conformances::swift_extended_conformances;
 use super::swift_memo::SwiftMemo;
 use ::resolve_base::test_support::node;
@@ -9,6 +10,7 @@ use ::shared::NodeKind;
 const A: &str = "A.swift";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn only_conformances_to_a_type_the_project_only_extends() {
     let ctx = swift_project(&[(
         A,

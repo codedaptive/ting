@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::cell::OnceCell;
 
 use ::resolve_base::context::MemoryContext;

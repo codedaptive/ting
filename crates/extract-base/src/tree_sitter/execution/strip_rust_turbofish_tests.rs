@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling tests for `strip_rust_turbofish` (f2b04c92 tree-sitter.ts:530-555, stripRustTurbofish 537).
 
 use super::strip_rust_turbofish;

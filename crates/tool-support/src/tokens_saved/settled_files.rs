@@ -1,5 +1,5 @@
 //! `settled_files`: the files a one-state read credits to the tokens-saved baseline, taken only from a settled answer.
-//! No sibling test: its outcome comes from a read of a real store. crates/tessera/tests/tools/tool_tokens_saved_noting.rs
+//! No sibling test: its outcome comes from a read of a real store. crates/ccting/tests/tools/tool_tokens_saved_noting.rs
 //! proves its settled, unsettled and failed arms through `answer_noting_in_one_state`; the node cases of
 //! tool_tokens_saved_record.rs prove node's settled credit, which node's answer takes from it directly.
 

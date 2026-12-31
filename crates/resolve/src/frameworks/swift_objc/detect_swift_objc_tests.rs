@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `detect_swift_objc` (fork `detect`, swift-objc.ts 258–268; swift-objc-bridge-resolver.test.ts
 //! 63–82): an indexed `.swift` file and an indexed `.m` or `.mm` file together, and nothing less.
 

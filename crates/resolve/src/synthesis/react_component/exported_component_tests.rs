@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::exported_component;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::project_config::ProjectConfig;

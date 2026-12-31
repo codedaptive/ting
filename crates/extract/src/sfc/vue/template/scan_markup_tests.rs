@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{scan_markup, VueTemplateCall};
 use ::source_files::js::js_view;
 

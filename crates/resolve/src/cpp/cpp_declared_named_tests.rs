@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_declared_named`: the visible C/C++ type declared under one qualified name.
 
 use super::cpp_base_memo::CppBaseMemo;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::collections::HashSet;
 
 use super::rust_file_module::rust_file_module;
@@ -12,6 +13,7 @@ fn segs(path: &str) -> Vec<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_path_names_its_modules_item_or_its_enums_variant() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

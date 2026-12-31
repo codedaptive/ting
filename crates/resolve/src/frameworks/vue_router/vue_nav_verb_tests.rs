@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::vue_nav_verb::vue_nav_verb;
 
 // Fork vue-router.ts:303-310; __tests__/vue-router.test.ts:89-104.

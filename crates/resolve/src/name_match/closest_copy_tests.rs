@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Copies of one module under sibling roots: the caller's own copy, when uniquely closest.
 
 use super::closest_copy::closest_copy;

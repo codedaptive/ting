@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7678-7684`: a chain link, a bare name, or a line that says nothing.
 
 use super::scala_shape::ScalaShape;

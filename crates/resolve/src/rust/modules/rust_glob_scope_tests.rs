@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_glob_scope::rust_glob_scope;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::uses::rust_uses_of;
@@ -10,6 +11,7 @@ use ::shared::Language;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_glob_brings_in_the_item_its_module_passes_on() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

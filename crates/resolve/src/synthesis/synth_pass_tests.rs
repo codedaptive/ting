@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Synthesis registry row API (fork 4fdda779, callback-synthesizer.ts:5352).
 
 use std::collections::BTreeSet;
@@ -8,6 +9,7 @@ use ::resolve_base::test_support::TempStore;
 use ::shared::{Edge, EdgeKind, Language, Provenance};
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn a_pass_holds_its_name_language_gate_and_edge_producer() {
     let pass = SynthPass {
         name: "fieldEdges",

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::area_json::area_json;
 use crate::blast::AreaTests;
 use crate::test_support::area;

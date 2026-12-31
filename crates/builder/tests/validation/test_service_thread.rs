@@ -1,5 +1,4 @@
 //! A test's service thread, joined before the surrounding scratch tree is removed. Mirrors `TestServiceThread` in
-//! crates/tessera/tests/sync/test_service_thread.rs.
 
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::objc_call_shape::objc_call_shape;
 use super::objc_shape::ObjcShape;
 use ::resolve_base::context::MemoryContext;

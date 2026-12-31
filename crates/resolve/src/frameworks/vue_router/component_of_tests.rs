@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::component_of::component_of;
 
 // Fork vue-router.ts:198-207.

@@ -1,33 +1,28 @@
-//! `answer_changed`: Xiu's A4 answer, the accepted paths re-read into the index now.
-
-use super::{changed_json, refusal_words};
+use super::{changed_json, refusal_words, relative_in_root};
+use ::builder::{admit_paths, folder_key, PathAdmission};
 use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::{FreshSync, FreshSyncError, ToolResult};
-use ::tool_support::completeness::used_records;
-use ::tool_support::handlers::{answer_json_in_one_state, error_result, OneStateAnswer};
+use ::server_core::protocol::{FreshSyncError, PathsSyncRace, ToolResult};
+use ::tool_support::checkpoint::BudgetedSync;
+use ::tool_support::completeness::{used_records, Completeness};
+use ::tool_support::handlers::xiu::NOT_READ;
+use ::tool_support::handlers::{
+    answer_json_in_one_state, error_result, one_state_json_with_folder, tool_failure, OneStateAnswer,
+};
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
+use std::collections::HashMap;
 
-/// Said when no builder can re-read the paths: a bare call lends no handle, or the handle has no builder.
 const NO_BUILDER: &str = "No builder runs for this session, so Ting cannot re-read these paths; nothing was accepted. Ask again through the server.";
 
-/// Each named path's reason when another process holds the index's writer lock. The paths are refused, never
-/// accepted: accepting promises a re-read (server spec rule 38) that this call did not do.
 const CONTENDED: &str = "Another process is writing this index; ask again.";
 
-/// Asks the lent builder to re-read the `paths` argument (repo-relative strings, passed once, as given and in order)
-/// under the project's root, and answers `{"accepted", "refused", "changed"}` (rule 38 gives the first two), each refusal's
-/// reason in plain words. When another process holds the writer lock, every named path is refused, in request order,
-/// with that reason and `changed` 0. Both JSON answers are read in one state of the index after the builder returns
-/// (`answer_json_in_one_state`, rules 53 and 54), so they end with the `indexState` that state shows and, when an
-/// accepted path still differs on disk from its record, `staleFiles`. With no handle, or a handle with no builder, it
-/// answers in plain words that nothing was accepted; a builder failure answers its message the same way; neither
-/// reads the index. Only a `paths` that is not a non-empty array of non-empty strings is an error. A root with no
-/// index never reaches here: project admission answers it.
+type Asked = (String, Result<String, &'static str>);
+
 pub fn answer_changed(
     project: &IndexedProject,
     args: &Map<String, Value>,
-    fresh_sync: Option<&dyn FreshSync>,
+    fresh_sync: Option<BudgetedSync<'_>>,
+    folder: Option<&str>,
 ) -> ToolResult {
     let Some(paths) = paths_arg(args) else {
         return error_result("paths must be a non-empty array of path strings");
@@ -35,32 +30,100 @@ pub fn answer_changed(
     let Some(fresh_sync) = fresh_sync else {
         return ToolResult::text(NO_BUILDER);
     };
-    match fresh_sync.sync_paths(project.root(), &paths) {
-        Ok(sync) => {
-            let refused: Vec<(&str, &str)> = sync
-                .refused
+    reread(project, fresh_sync, &admitted(project, &paths, folder))
+}
+
+fn admitted(project: &IndexedProject, paths: &[String], folder: Option<&str>) -> Vec<Asked> {
+    let root = project.root();
+    let asked: Vec<String> = paths
+        .iter()
+        .map(|path| relative_in_root(root, path))
+        .collect();
+    let admissions = admit_paths(root, &asked, folder_key(root, folder).as_deref());
+    asked
+        .into_iter()
+        .zip(admissions)
+        .map(|(path, admission)| {
+            let sent = match admission {
+                PathAdmission::Admitted(normal) => Ok(normal),
+                PathAdmission::Refused(reason) => Err(refusal_words(reason)),
+                PathAdmission::Undecided(_) => Err(NOT_READ),
+            };
+            (path, sent)
+        })
+        .collect()
+}
+
+fn reread(project: &IndexedProject, fresh: BudgetedSync<'_>, asked: &[Asked]) -> ToolResult {
+    let sent: Vec<String> = asked
+        .iter()
+        .filter_map(|(_, sent)| sent.as_ref().ok().cloned())
+        .collect();
+    match fresh.sync.sync_paths_racing(project.root(), &sent, fresh.budget.left()) {
+        PathsSyncRace::Done(Ok(sync)) => {
+            let by_path: HashMap<_, _> = sync.refused
                 .iter()
+                .rev()
                 .map(|refused| (refused.path.as_str(), refusal_words(refused.reason)))
                 .collect();
-            answer_in_state(project, changed_json(&sync.accepted, &refused, sync.changed), &sync.accepted)
+            let refused = refusals(asked, |path| by_path.get(path).copied());
+            let body = changed_json(&sync.accepted, &refused, sync.changed);
+            answer_in_state(project, body, &sync.accepted)
         }
-        Err(FreshSyncError::LockContended(_)) => {
-            let refused: Vec<(&str, &str)> =
-                paths.iter().map(|path| (path.as_str(), CONTENDED)).collect();
+        PathsSyncRace::Done(Err(_)) | PathsSyncRace::StillRunning(_) if sent.is_empty() => {
+            let refused = refusals(asked, |_| None);
             answer_in_state(project, changed_json(&[], &refused, 0), &[])
         }
-        Err(FreshSyncError::NoBuilder) => ToolResult::text(NO_BUILDER),
-        Err(FreshSyncError::Failed(message)) => ToolResult::text(format!(
+        PathsSyncRace::Done(Err(FreshSyncError::LockContended(_))) => {
+            let refused = refusals(asked, |_| Some(CONTENDED));
+            answer_in_state(project, changed_json(&[], &refused, 0), &[])
+        }
+        PathsSyncRace::Done(Err(FreshSyncError::NoBuilder)) => ToolResult::text(NO_BUILDER),
+        PathsSyncRace::Done(Err(FreshSyncError::Failed(message))) => ToolResult::text(format!(
             "The builder could not re-read these paths ({message}); nothing was accepted. Ask again."
         )),
+        PathsSyncRace::StillRunning(_) => still_running(project, sent, &refusals(asked, |_| None)),
     }
 }
 
-/// `body` pretty-printed and read in one state of `project`'s index, with the `accepted` paths' records as the files
-/// it used.
+fn refusals(asked: &[Asked], builder: impl Fn(&str) -> Option<&'static str>) -> Vec<(&str, &str)> {
+    asked
+        .iter()
+        .filter_map(|(path, sent)| {
+            let reason = match sent {
+                Ok(sent) => builder(sent)?,
+                Err(reason) => *reason,
+            };
+            Some((path.as_str(), reason))
+        })
+        .collect()
+}
+
+fn still_running(
+    project: &IndexedProject,
+    mut accepted: Vec<String>,
+    refused: &[(&str, &str)],
+) -> ToolResult {
+    accepted.sort();
+    accepted.dedup();
+    let answer = changed_json(&accepted, refused, 0);
+    let body = serde_json::to_string_pretty(&answer).unwrap_or_default();
+    let read = project.read_state_counted(|_| {
+        Ok(OneStateAnswer::Answer {
+            body: body.clone(),
+            tail: String::new(),
+            completeness: Some(Completeness::default()),
+            used: Vec::new(),
+        })
+    });
+    match read {
+        Ok((outcome, waiting)) => one_state_json_with_folder(outcome, &accepted, None, waiting),
+        Err(error) => tool_failure(&error.to_string()),
+    }
+}
+
 fn answer_in_state(project: &IndexedProject, body: Value, accepted: &[String]) -> ToolResult {
     answer_json_in_one_state(project, |project| OneStateAnswer::Answer {
-        // Serializing a `Value` cannot fail: every key is a string.
         body: serde_json::to_string_pretty(&body).unwrap_or_default(),
         tail: String::new(),
         completeness: None,
@@ -68,7 +131,6 @@ fn answer_in_state(project: &IndexedProject, body: Value, accepted: &[String]) -
     })
 }
 
-/// The `paths` argument when it is a non-empty array whose every item is a non-empty string.
 fn paths_arg(args: &Map<String, Value>) -> Option<Vec<String>> {
     let items = args
         .get("paths")?

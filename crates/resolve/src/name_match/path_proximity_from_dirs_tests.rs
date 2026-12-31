@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Directory proximity: 15 points per shared directory, capped at 80.
 
 use super::path_proximity_from_dirs::path_proximity_from_dirs;

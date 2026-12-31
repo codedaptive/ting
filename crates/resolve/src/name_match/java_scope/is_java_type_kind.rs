@@ -2,7 +2,7 @@
 
 use ::shared::NodeKind;
 
-/// Whether `kind` declares a Java type for the bare-call scope. The fork's set also names `record`, which Tessera's
+/// Whether `kind` declares a Java type for the bare-call scope. The fork's set also names `record`, which Ting's
 /// `NodeKind` does not have, so the set here is the fork's without it.
 pub(crate) fn is_java_type_kind(kind: NodeKind) -> bool {
     matches!(

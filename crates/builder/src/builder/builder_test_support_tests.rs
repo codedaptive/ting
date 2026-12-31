@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};

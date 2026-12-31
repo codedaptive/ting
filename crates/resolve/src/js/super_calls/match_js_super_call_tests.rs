@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::match_js_super_call::match_js_super_call;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::{context::MemoryContext, test_support::{node, uref}};

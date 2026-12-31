@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::write_tool_form_result::write_tool_form_result;
 use server_core::protocol::{ToolContent, ToolResult};
 use tool_support::folder::PARTIAL_INDEX_SIGN;
@@ -16,6 +17,7 @@ fn write_parts(parts: &[&str], json: bool, is_error: bool) -> (i32, String, Stri
             })
             .collect(),
         is_error,
+        ..Default::default()
     };
     let mut out = Vec::new();
     let mut err = Vec::new();
@@ -68,11 +70,16 @@ fn zut_content_texts_are_joined() {
 #[test]
 fn zut_signed_result_carries_the_sign_only_on_success() {
     let sign = PARTIAL_INDEX_SIGN;
-    let rows: [(&str, bool, (i32, String, String)); 4] = [
+    let rows: [(&str, bool, (i32, String, String)); 5] = [
         (
             "report\n",
             false,
             (0, format!("report\n\n{sign}\n"), "".into()),
+        ),
+        (
+            "report\nIndex: a write 1\n",
+            false,
+            (0, format!("report\n\n{sign}\n\nIndex: a write 1\n"), "".into()),
         ),
         (
             "{\"a\": 1}\n",

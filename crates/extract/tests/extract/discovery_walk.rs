@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Discovery without git, and git's ignore sources: the fork's `Directory Exclusion`, `Nested .gitignore
 //! node_modules exclusion (#1567)` and `.gitignore` robustness cases in `__tests__/extraction.test.ts`.
 

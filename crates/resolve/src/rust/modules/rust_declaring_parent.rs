@@ -64,35 +64,34 @@ fn inline_owner(d: &str, name: &str, cx: RustCx) -> Option<RustModule> {
     None
 }
 
-/// The module that declares the file module of directory `dir` named `name`: the first existing owner of its parent
-/// directory whose plain `mod` declarations name it, else an inline module above that does, else the first existing
-/// owner; when none exists, `<parent dir>.rs`, where its 2018 `mod` declaration goes, on disk or not.
 fn file_parent(dir: &str, name: &str, cx: RustCx) -> Option<RustModule> {
     let d = rust_parent_dir(dir);
-    let existing: Vec<String> = owners_of(d).into_iter().filter(|f| cx.ctx.file_exists(f)).collect();
-    if let Some(f) = existing.iter().find(|f| rust_uses_of(f, cx).plain_mods.contains(name)) {
-        return Some(rust_file_module(f, cx));
+    let mut first = None;
+    for owner in owners_of(d).into_iter().filter(|f| cx.ctx.file_exists(f)) {
+        if rust_uses_of(&owner, cx).plain_mods.contains(name) {
+            return Some(rust_file_module(&owner, cx));
+        }
+        first.get_or_insert(owner);
     }
     if let Some(owner) = inline_owner(d, name, cx) {
         return Some(owner);
     }
-    match existing.first() {
-        Some(f) => Some(rust_file_module(f, cx)),
+    match first {
+        Some(f) => Some(rust_file_module(&f, cx)),
         None => (!d.is_empty()).then(|| rust_file_module(&format!("{d}.rs"), cx)),
     }
 }
 
-/// `m`'s name and the module that declares it: an inline module's block name and its enclosing module; a file one
-/// `#[path]` loads, the declaration's name and the module it is written in; another file's module, the last segment
-/// of its directory and the owner `file_parent` picks. `None` for a crate root, and when nothing can declare it.
 pub(crate) fn rust_declaring_parent(m: &RustModule, cx: RustCx) -> Option<(String, RustModule)> {
     if let Some(block) = m.block {
         let name = rust_uses_of(&m.file, cx).blocks.get(block)?.name.clone();
         return Some((name, rust_super_module(m, cx)?));
     }
     if let Some(claim) = rust_path_claim(&m.file, cx) {
-        let parent = rust_module_at(&claim.file, claim.at, cx);
-        return Some((claim.name, parent));
+        if !cx.ctx.file_exists(&claim.file) {
+            return None;
+        }
+        return Some((claim.name, rust_module_at(&claim.file, claim.at, cx)));
     }
     if m.root {
         return None;

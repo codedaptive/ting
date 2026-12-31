@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_head_supertypes::ts_head_supertypes;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

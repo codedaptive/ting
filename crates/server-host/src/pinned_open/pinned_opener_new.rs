@@ -4,7 +4,6 @@ use super::{PinnedOpener, PinnedOpenerDeps};
 use std::sync::Arc;
 
 impl PinnedOpener {
-    /// An opener with no pass run yet, not stopped, and nothing logged.
     pub fn new(deps: Arc<dyn PinnedOpenerDeps>) -> Self {
         Self {
             deps,
@@ -12,6 +11,7 @@ impl PinnedOpener {
             flight: Default::default(),
             done: Default::default(),
             last_logged: Default::default(),
+            failed: Default::default(),
         }
     }
 }

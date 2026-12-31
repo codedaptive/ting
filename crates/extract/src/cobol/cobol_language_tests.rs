@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The COBOL language and the vendored COBOL grammar reported by its extractor configuration.
 
 use super::CobolExtractor;

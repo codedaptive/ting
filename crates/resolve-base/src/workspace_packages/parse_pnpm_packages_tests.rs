@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The `packages:` block of a pnpm-workspace.yaml.
 
 use super::parse_pnpm_packages::parse_pnpm_packages;

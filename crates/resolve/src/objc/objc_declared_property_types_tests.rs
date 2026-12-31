@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The classes `@property … Type *name` declarations give. Expected values from fork name-matcher.ts:8452-8462.
 
 use super::objc_declared_property_types::objc_declared_property_types;

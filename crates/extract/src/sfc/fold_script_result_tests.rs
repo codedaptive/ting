@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{fold_script_result, ScriptFold};
 use ::extract_base::markup::markup_node;
 use ::shared::Edge;
@@ -32,6 +33,7 @@ fn reference(from: &str, name: &str, kind: ReferenceKind, line: u32) -> Unresolv
         language: Some(Language::Typescript),
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 

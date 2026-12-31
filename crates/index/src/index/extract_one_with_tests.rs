@@ -1,7 +1,9 @@
+// codechi:test rit
 use std::collections::HashMap;
 use std::path::Path;
 
 use super::{extract_one_with, FileOutcome};
+use ::source_files::DiskFileSource;
 use ::extract_base::ExtractCancel;
 use ::repo_state::git::temp_dir;
 
@@ -17,7 +19,7 @@ fn rit_a_set_token_records_the_file_failed_with_kernel_cancelled() {
     write(&root, "src/lib.rs", b"pub fn greet() {}\n");
     let cancel = ExtractCancel::new();
     cancel.set();
-    let bundle = extract_one_with(&root, "src/lib.rs", &HashMap::new(), 1_700_000_000_000, &[], &cancel);
+    let bundle = extract_one_with(&DiskFileSource, &root, "src/lib.rs", &HashMap::new(), 1_700_000_000_000, &[], &cancel);
     assert_eq!(bundle.outcome, FileOutcome::Failed);
     assert_ne!(bundle.outcome, FileOutcome::Deferred);
     assert_eq!(bundle.errors.len(), 1);
@@ -30,7 +32,7 @@ fn rit_a_set_token_records_the_file_failed_with_kernel_cancelled() {
 fn rit_an_unset_token_indexes_the_file() {
     let root = temp_dir("extract-one-with-unset");
     write(&root, "src/lib.rs", b"pub fn greet() {}\n");
-    let bundle = extract_one_with(&root, "src/lib.rs", &HashMap::new(), 1_700_000_000_000, &[], &ExtractCancel::new());
+    let bundle = extract_one_with(&DiskFileSource, &root, "src/lib.rs", &HashMap::new(), 1_700_000_000_000, &[], &ExtractCancel::new());
     assert_eq!(bundle.outcome, FileOutcome::Indexed);
     assert!(!bundle.nodes.is_empty());
 }

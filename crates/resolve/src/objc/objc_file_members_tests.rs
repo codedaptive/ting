@@ -1,3 +1,4 @@
+// codechi:test rit
 //! What each Objective-C class one file declares has (fork `objcFileMembers`, name-matcher.ts:8493-8587).
 
 use std::collections::HashMap;

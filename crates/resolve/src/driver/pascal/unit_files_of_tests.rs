@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_fixture::project;
 use super::{unit_files_of, PascalMemo};
 

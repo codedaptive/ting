@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::open_synthesis::open_synthesis;
 use ::store::StoreError;
 use std::cell::Cell;

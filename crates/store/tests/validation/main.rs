@@ -6,6 +6,7 @@
 mod measure_support;
 mod measurement;
 mod search_terms_measurement;
+mod stacked_status_measurement;
 
 // Shared with tests/store; the measurements use only `node` and `file`.
 #[allow(dead_code)]

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_fixture::{pnode, project};
 use super::declared_under_condition;
 use ::shared::{Node, NodeKind};

@@ -1,6 +1,6 @@
 //! `ReachUse`: one `by` entry of a reach answer.
 //!
-//! A plain data type, so it has no test; the integration test crates/tessera/tests/tools/xiu_reachable.rs reads it
+//! A plain data type, so it has no test; the integration test crates/ccting/tests/tools/xiu_reachable.rs reads it
 //! through `answer_reachable`.
 
 /// One use that reaches the symbol, or the member or container a reached implementation names (server spec rule 60).

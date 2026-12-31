@@ -1,6 +1,6 @@
 //! `CallersTool`: the server's `callers` tool.
 //! No sibling test: it is a data holder whose `Tool` methods need a real indexed project. The callers rows of
-//! crates/tessera/tests/tools/tool_tokens_saved_*.rs prove it.
+//! crates/ccting/tests/tools/tool_tokens_saved_*.rs prove it.
 
 use ::tool_support::registry::ProjectTool;
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests of `string_enum!` on an enum of its own: the generated behaviour is the same for every enum that uses it.
 
 use std::str::FromStr;

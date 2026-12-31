@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The entry point routes bare-script and tag-based files (zone integration tests: both run the walker).
 
 mod integration {

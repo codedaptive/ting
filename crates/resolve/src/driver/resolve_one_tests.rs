@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_one`: the pre-filter, the import escape, and the confidence contest between import and name match.
 
 use ::resolve_base::driver::ImportStrategy;

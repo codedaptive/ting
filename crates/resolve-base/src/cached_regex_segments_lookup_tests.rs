@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Segments::lookup`: a probation hit moves the pattern to protected, and the protected pattern
 //! that move pushes out returns to probation.
 

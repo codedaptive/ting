@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::open_tier_index::open_tier_index;
 use super::tier_matches_tests::kit_tier;
 use ::shared::test_support::TempDir;

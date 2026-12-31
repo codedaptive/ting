@@ -1,15 +1,9 @@
-//! `StoreContext::memoized`: a counted method answered from its memo, or read and remembered.
-
 use super::context_memo::ContextMemo;
 use crate::lru_memo::LruMemo;
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 use ::store::StoreError;
 
-impl StoreContext<'_> {
-    /// The `ResolutionContext` method `method`'s answer for `key`: the remembered one when `memo` (picked out of the
-    /// context's memos) holds it, counted as a memo hit; otherwise `load`'s (which counts its own reads),
-    /// remembered. A failed `load` answers empty, its error kept for `take_error`, and is not remembered, so the
-    /// next call reads again.
+impl<S: ContextReads> StoreContext<'_, S> {
     pub(super) fn memoized<V: Clone + Default>(
         &self,
         method: &'static str,

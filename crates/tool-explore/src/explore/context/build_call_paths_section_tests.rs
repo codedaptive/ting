@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::expand_context_tests::{edge, n};
 use super::*;
 use ::shared::EdgeKind;

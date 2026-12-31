@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_self_field_call`: `self.field.method()` is typed from the struct's declared field, never
 //! from a guess by method name. The generic-self contracts put a generic field's bound through the impl header, however the
 //! header is written: a renamed impl parameter with a where clause, and a trailing space inside the self type's brackets.
@@ -41,6 +42,7 @@ fn answer(src: &str, ctx: &MemoryContext, method: &str, from: &str) -> Option<Re
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_self_field_of_a_declared_struct_is_typed_from_its_declaration() {
     let ctx = rust_project(&[("src/lib.rs", SINK)]);
     let get = declared(&ctx, "src/lib.rs", "get");
@@ -50,6 +52,7 @@ fn a_self_field_of_a_declared_struct_is_typed_from_its_declaration() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_self_field_the_struct_does_not_declare_gives_no_answer() {
     let ctx = rust_project(&[("src/lib.rs", SINK)]);
     let run = declared(&ctx, "src/lib.rs", "run");
@@ -70,6 +73,7 @@ fn a_self_field_the_struct_does_not_declare_gives_no_answer() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_field_that_is_not_a_plain_name_gives_no_answer() {
     let ctx = rust_project(&[("src/lib.rs", SINK)]);
     let run = declared(&ctx, "src/lib.rs", "run");
@@ -91,6 +95,7 @@ fn a_field_that_is_not_a_plain_name_gives_no_answer() {
 
 /// Enhanced contract (renamed impl parameter with a where bound): the struct's `T` is the impl's `U`, which is bounded `Get`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_generic_self_field_with_a_renamed_parameter_and_a_where_bound_reaches_the_bound() {
     let src = "pub trait Get {\n    fn get(&self) -> u8;\n}\npub struct Holder<T> {\n    pub inner: T,\n}\nimpl<U> Holder<U> where U: Get {\n    pub fn read(&self) -> u8 {\n        self.inner.get()\n    }\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -101,6 +106,7 @@ fn a_generic_self_field_with_a_renamed_parameter_and_a_where_bound_reaches_the_b
 
 /// Enhanced contract (trailing whitespace): `Holder< U >` with spaces inside its brackets is the same self type.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_generic_self_field_under_trailing_whitespace_in_the_self_type_reaches_the_bound() {
     let src = "pub trait Get {\n    fn get(&self) -> u8;\n}\npub struct Holder<T> {\n    pub inner: T,\n}\nimpl<U: Get> Holder< U > {\n    pub fn read(&self) -> u8 {\n        self.inner.get()\n    }\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -113,9 +119,10 @@ fn a_generic_self_field_under_trailing_whitespace_in_the_self_type_reaches_the_b
 /// `rustSelfParamBounds` (name-matcher.ts 11120–11154) maps a bound only for an impl argument that is one of the impl's own
 /// parameters (`own.has(arg)`, 11140-11146); `Box<U>` is not, so no bound is mapped. The field then falls back to
 /// `rustFieldTypeName` (26429–26445), which rejects a bare single-letter parameter (26444 `/^[A-Z]$/`): the field `T` is
-/// unread, so `self.inner.get()` gets no answer. Tessera's `rust_field_value` delegates to `rust_self_param_bounds`,
+/// unread, so `self.inner.get()` gets no answer. Ting's `rust_field_value` delegates to `rust_self_param_bounds`,
 /// which reads only an impl parameter's own bounds, so `T` stays unread. No nested substitution is performed.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_generic_self_field_under_a_nested_box_self_argument_is_unread_so_no_answer() {
     let src = "pub trait Get {\n    fn get(&self) -> u8;\n}\npub struct Holder<T> {\n    pub inner: T,\n}\nimpl<U: Get> Holder<Box<U>> {\n    pub fn read(&self) -> u8 {\n        self.inner.get()\n    }\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);

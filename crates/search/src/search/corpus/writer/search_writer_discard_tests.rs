@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
 use ::store::location::DATABASE_FILENAME;
@@ -11,6 +12,28 @@ fn names(dir: &TempDir) -> Vec<String> {
         .collect();
     names.sort();
     names
+}
+
+#[test]
+fn rit_discarding_a_graph_search_keeps_the_store_and_removes_all_search_files() {
+    let dir = TempDir::new("writer-discard-graph");
+    let graphs = dir.join("graphs");
+    std::fs::create_dir_all(&graphs).unwrap();
+    let db = graphs.join("aaaa.db");
+    std::fs::write(&db, b"the store's").unwrap();
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
+    writer.begin().unwrap();
+    writer.replace_file("b.ts", &[node("n2", "beta", "b.ts")]).unwrap();
+    writer.commit().unwrap();
+    for name in ["aaaa.search.db", "aaaa.search-delta.db", "aaaa.search-base-1.db"] {
+        assert!(graphs.join(name).is_file(), "missing {name}");
+    }
+    writer.discard(&db).unwrap();
+    assert_eq!(std::fs::read(&db).unwrap(), b"the store's");
+    for name in ["aaaa.search.db", "aaaa.search-delta.db", "aaaa.search-base-1.db"] {
+        assert!(!graphs.join(name).exists(), "still present: {name}");
+    }
 }
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `edge_from_row`: the fork's `rowToEdge`, and round trips through `edge_to_columns`.
 
 use super::edge_to_columns_tests::bare_edge;

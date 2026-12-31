@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The getParser-null result (src/extraction/tree-sitter.ts:982-997 at f2b04c92): one parser_error, nothing extracted.
 
 use super::parser_error_result;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork c-cpp.ts:594-612 and 3047-3064 at 4fdda779, resolveTypeAliasKind.
 
 use super::c_type_alias_kind::c_type_alias_kind;

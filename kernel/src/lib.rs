@@ -51,6 +51,8 @@ mod rustlang;
 mod scala;
 mod stack;
 mod swift;
+#[cfg(test)] mod emit_rows;
+#[cfg(test)] mod swift_raw_string_tests;
 mod textutil;
 mod python;
 mod tsjs;

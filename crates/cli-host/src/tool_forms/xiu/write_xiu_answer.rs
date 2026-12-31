@@ -1,4 +1,3 @@
-//! `write_xiu_answer`: a Xiu tool's answer to the streams, as JSON under `--json` and as lines without it.
 
 use super::super::write_tool_form_result::write_tool_form_result;
 use ::server_core::protocol::{ToolContent, ToolResult};
@@ -6,12 +5,6 @@ use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use serde_json::Value;
 use std::io::Write;
 
-/// A tool error, or text starting with `✗`, goes through `write_tool_form_result` as it is (to `err`, exit 1).
-/// Otherwise the text (the content items before a last item that is exactly `PARTIAL_INDEX_SIGN`, joined) is
-/// shown: under `json` as it is; without it, rendered by `render` when it parses as JSON, else as it is (a tool's
-/// plain-words answer). A newline ends the shown text when it has none. The shown text and the sign, if any, then
-/// go through `write_tool_form_result`, which places the sign as the other tool forms do. Every answer exits 0,
-/// a not-found miss included: it is an answer, not an error.
 pub(crate) fn write_xiu_answer(
     result: &ToolResult,
     json: bool,
@@ -35,5 +28,5 @@ pub(crate) fn write_xiu_answer(
         shown.push('\n');
     }
     let content = std::iter::once(ToolContent { kind: "text".into(), text: shown }).chain(sign.cloned()).collect();
-    write_tool_form_result(&ToolResult { content, is_error: false }, json, out, err)
+    write_tool_form_result(&ToolResult { content, ..Default::default() }, json, out, err)
 }

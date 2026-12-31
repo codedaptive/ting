@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_rust_module_item_kind::is_rust_module_item_kind;
 use ::shared::NodeKind;
 

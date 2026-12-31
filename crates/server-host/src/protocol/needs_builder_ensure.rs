@@ -4,7 +4,7 @@ use ::shared::git::git_root_by_stat;
 use crate::builder::ProjectBuilder;
 use crate::engine::Engine;
 use ::host_lock::writer::writer_pid_path_in;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::REBUILD_LOCK_FILE;
 use std::path::Path;
 
 /// Whether `project_path` must be ensured, in the folder `folder` keys (None: the server's own). The selected root

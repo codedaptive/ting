@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::MODULE_CONFIG_METADATA_KEY;
 
 #[test]

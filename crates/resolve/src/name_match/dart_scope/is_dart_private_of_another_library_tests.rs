@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:5224-5227`: `isDartPrivateOfAnotherLibrary`.
 
 use super::is_dart_private_of_another_library::is_dart_private_of_another_library;

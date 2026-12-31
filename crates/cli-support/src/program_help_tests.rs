@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::program_help;
 use shared::PROGRAM_NAME;
 
@@ -18,12 +19,14 @@ Options:
 Commands:
   init [options] [path]                    Initialize Ting in a project
                                            directory and build the initial index
-  uninit [options] [path]                  Remove Ting from a project (deletes
-                                           .ccting/ directory)
+  uninit [options] [path]                  Remove Ting's files from this
+                                           folder's index and keep anything else
   index [options] [path]                   Rebuild the full index from scratch
                                            (same result as a fresh init)
   sync [options] [path]                    Sync changes since last index
   status [options] [path]                  Show index status and statistics
+  stats [options]                          Sum the recorded tokens-saved
+                                           estimates
   query [options] <search>                 Search for symbols in the codebase
   explore [options] <query...>             Explore an area: relevant symbols'
                                            source + call paths in one shot (same
@@ -37,6 +40,7 @@ Commands:
                                            the node MCP tool)
   files [options]                          Show project file structure from the
                                            index
+  tests [options]                          List indexed test files and levels
   daemon|daemons [options]                 Show the running Ting MCP server (one
                                            per machine) and optionally stop it
   unlock [path]                            Remove a stale lock file that is

@@ -1,9 +1,4 @@
-//! `OVERLAY_TABLES`: every table an overlay holds rows of.
-
-/// Every table an overlay holds rows of, in the order a full clear deletes them: `synthesis_inputs` goes before
-/// `files`, whose delete would cascade to it. `LayeredStore::clear_overlay_removing` empties them
-/// for a rebuild, and `reference_copy_ordinal_migration` empties them on an overlay that holds a reference override.
-pub(crate) const OVERLAY_TABLES: [&str; 11] = [
+pub(crate) const OVERLAY_TABLES: [&str; 17] = [
     "synthesis_inputs",
     "path_tombstones",
     "edge_overrides",
@@ -14,5 +9,11 @@ pub(crate) const OVERLAY_TABLES: [&str; 11] = [
     "search_terms",
     "search_lengths",
     "nodes",
+    "layer_held_paths",
+    "layer_node_pairs",
+    "layers_below",
+    "edge_override_causes",
+    "reference_override_causes",
+    "layer_search_totals",
     "files",
 ];

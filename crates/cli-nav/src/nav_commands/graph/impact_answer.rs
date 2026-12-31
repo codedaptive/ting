@@ -3,24 +3,15 @@
 use super::super::support::NavArgs;
 use super::{
     impact_depth, impact_graph_answer, not_found_line, print_graph_json, print_graph_text,
-    state_member_lines, suggested_names, write_answer_end,
+    suggested_names, write_answer_end,
 };
 use ::cli_support::Glyphs;
 use ::tool_nav::handlers::impact::handle_impact;
+use ::tool_support::completeness::state_end_lines;
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::io::Write;
 
-/// Asks `handle_impact` for its JSON answer about the symbol, with `--depth` as `impact_depth`
-/// reads it (left to the tool's default when that is NaN) and `--file`; the tool reads it in one
-/// state of the index (SPEC-ting-server rules 45, 49, 53 and 54). `--json` prints the tool's
-/// object as it is, in JavaScript's number spellings, or the tool's text when it does not parse.
-/// The text answer: for a read that never settled (no `definitions`), only the end lines
-/// (`state_member_lines`); for a symbol not found, `not_found_line` over the search's names
-/// (`suggested_names`, read after the tool's answer), then the end; otherwise the
-/// fork's impact text over `impact_graph_answer`, entries reached only through uncertain edges
-/// marked, then the end (`write_answer_end`). An error answer from the tool is the command's
-/// failure, with its text.
 pub(super) fn impact_answer(
     project: &IndexedProject,
     options: &NavArgs,
@@ -54,7 +45,7 @@ pub(super) fn impact_answer(
         print_graph_json(&value, out).map_err(|error| error.to_string())?;
         return Ok(0);
     }
-    let end = state_member_lines(&value);
+    let end = state_end_lines(&value);
     let written = match value.get("definitions").and_then(Value::as_array) {
         None => out.write_all(end.as_bytes()),
         Some(definitions) if definitions.is_empty() => {

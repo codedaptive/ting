@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_swift_call_target::is_swift_call_target;
 use super::swift_call::SwiftCall;
 use super::swift_call_kind::SwiftCallKind;
@@ -131,6 +132,7 @@ fn a_chained_std_named_call_needs_the_owner_named_or_labelled() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_chained_call_on_a_typed_property_is_that_types_or_what_it_inherits() {
     use crate::test_support::node_at;
     use crate::test_support::swift_project;

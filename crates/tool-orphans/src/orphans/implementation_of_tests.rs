@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for implementation_of: which rule held, each row its own test.
 use super::fake_orphans_io_tests::FakeIo;
 use super::fake_orphans_store_tests::{edge, node, FakeStore};

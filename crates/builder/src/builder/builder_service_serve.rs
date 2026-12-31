@@ -18,7 +18,7 @@ impl BuilderService {
                 Ok(request) => {
                     let shared = self.shared.clone();
                     match std::thread::Builder::new()
-                        .name("tessera-builder-request".into())
+                        .name("ting-builder-request".into())
                         .spawn(move || handle_request(&shared, request))
                     {
                         Ok(handle) => running.push(handle),

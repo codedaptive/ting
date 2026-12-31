@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::plan_chunks::plan_chunks;
 use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 use std::ops::Range;
@@ -13,6 +14,7 @@ fn batch(paths: &[Option<&str>]) -> Vec<UnresolvedReference> {
         language: None,
         candidates: None,
         row_id: None,
+        ..Default::default()
     }).collect()
 }
 

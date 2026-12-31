@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rank_paths::rank_paths;
 
 #[test]

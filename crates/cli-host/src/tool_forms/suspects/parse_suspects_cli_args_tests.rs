@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{parse_suspects_cli_args::parse_suspects_cli_args, suspects_cli_args::SuspectsCliArgs};
 
 fn parse(args: &[&str]) -> Result<SuspectsCliArgs, String> {

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The answer, exactly one blank line, then the end lines, whatever newlines the answer ends with.
 
 use super::write_answer_end;

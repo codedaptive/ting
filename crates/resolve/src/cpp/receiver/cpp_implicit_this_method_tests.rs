@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_implicit_this_method`: the innermost class's method, an enclosing class's or a base's; `this` stays in the
 //! innermost class; a shadowing local or a free function gives none.
 

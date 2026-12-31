@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only decision rows of the pinned flushFnRefCandidates (f2b04c92 src/extraction/tree-sitter.ts:1182-1287) that
 //! the earlier function-reference tests reached only through method-wide spans: the class-name gate outside Python,
 //! the import-name gate with its simple and qualified forms, the C++ file-scope exemption from address-of-only, the

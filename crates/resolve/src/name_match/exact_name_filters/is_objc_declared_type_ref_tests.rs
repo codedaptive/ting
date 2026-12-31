@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_objc_declared_type_ref;
 use ::resolve_base::test_support::uref;
 use ::shared::{EdgeKind, Language, ReferenceKind};

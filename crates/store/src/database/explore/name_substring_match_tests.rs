@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A substring hit owns the complete stored node and its constant score.
 use super::NameSubstringMatch;
 use crate::database::test_store::node;

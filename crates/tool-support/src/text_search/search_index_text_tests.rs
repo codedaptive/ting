@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     grep_error::GrepError, grep_options::GrepOptions, search_index_text::search_index_text,
 };

@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::server_host::http::pick_free_port;
 use ::shared::test_repo::TempDir;
 use std::net::{Ipv4Addr, TcpListener};

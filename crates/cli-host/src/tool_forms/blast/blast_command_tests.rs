@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::blast_command::blast_command;
 use cli_support::ASCII_GLYPHS;
 use std::path::Path;

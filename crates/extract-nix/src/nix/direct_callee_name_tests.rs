@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::direct_callee_name;
 use super::test_support::{with_first, with_node};
 use ::extract_base::tree_sitter::WalkSource;

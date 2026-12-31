@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork c-cpp.ts:228-258 at 4fdda779, findDeclaratorQualifiedId.
 
 use super::find_declarator_qualified_id::find_declarator_qualified_id;

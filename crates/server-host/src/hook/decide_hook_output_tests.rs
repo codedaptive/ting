@@ -1,3 +1,4 @@
+// codechi:test rit
 #![cfg(unix)]
 
 use super::decide_hook_output;

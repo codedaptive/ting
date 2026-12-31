@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The nearest manifest's path dependency beats a member of the same name; the longest name wins.
 
 use super::match_package::match_package;

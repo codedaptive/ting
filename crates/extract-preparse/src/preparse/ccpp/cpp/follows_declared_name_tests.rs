@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::follows_declared_name;
 
 fn check(code: &str) -> bool {

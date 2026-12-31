@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{FreshSync, FreshSyncError, SessionCall};
 use crate::allowlist::ToolAllowlist;
 use std::path::Path;

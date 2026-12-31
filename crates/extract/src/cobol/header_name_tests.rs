@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::header_name;
 use super::test_support::{with_first, PROGRAM};
 use ::extract_base::tree_sitter::WalkSource;

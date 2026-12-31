@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_probe_tests_support::with_pascal;
 
 // `source.split(/\r?\n/)`: a `\r` before a `\n` goes, a lone `\r` stays, a final `\n` leaves an empty line.

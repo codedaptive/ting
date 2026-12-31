@@ -1,14 +1,9 @@
-//! Script-visible sync summaries, with unsuccessful sync answers kept off the success path.
-
 use ::builder::SyncAnswer;
 use ::cli_support::format_duration;
-use crate::index_support::format_number;
+use ::tool_support::text::comma_count;
 use ::cli_support::Glyphs;
 use std::io::{self, Write};
 
-/// Prints a sync's warnings and the pinned success summary, or returns a failure for the command's diagnostic.
-/// The answer is the server builder's, as `request_project_sync` returns it.
-/// Pending-reference output waits for the owner's pending-only recovery contract.
 pub(super) fn print_sync_result(answer: &SyncAnswer, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> io::Result<()> {
     for warning in &answer.warnings { writeln!(err, "{} {warning}", g.warn)?; }
     if !answer.success {
@@ -18,18 +13,25 @@ pub(super) fn print_sync_result(answer: &SyncAnswer, g: &Glyphs, out: &mut dyn W
             None => "Sync failed",
         }.to_owned()));
     }
-    let added = answer.added.len(); let modified = answer.modified.len(); let removed = answer.removed.len();
-    let changes = added + modified + removed;
-    if changes == 0 {
+    let changes = answer.added.len() + answer.modified.len() + answer.removed.len();
+    if changes > 0 {
+        write_changes(answer, changes, g, out)?;
+    } else if answer.not_read.is_empty() {
         writeln!(out, "{} Already up to date", g.info)?;
-    } else {
-        writeln!(out, "{} Synced {} changed files", g.ok, format_number(changes))?;
-        let mut details = Vec::new();
-        if added > 0 { details.push(format!("Added: {added}")); }
-        if modified > 0 { details.push(format!("Modified: {modified}")); }
-        if removed > 0 { details.push(format!("Removed: {removed}")); }
-        writeln!(out, "{} {} {} {} nodes in {}", g.info, details.join(", "), g.dash,
-            format_number(answer.extraction.nodes_created), format_duration(answer.extraction.total_ms.max(0.0) as u64))?;
+    }
+    if !answer.not_read.is_empty() {
+        writeln!(out, "{} Not read: {}", g.warn, answer.not_read.join(", "))?;
     }
     writeln!(out, "Done")
+}
+
+fn write_changes(answer: &SyncAnswer, changes: usize, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+    writeln!(out, "{} Synced {} changed files", g.ok, comma_count(changes))?;
+    let added = answer.added.len(); let modified = answer.modified.len(); let removed = answer.removed.len();
+    let mut details = Vec::new();
+    if added > 0 { details.push(format!("Added: {added}")); }
+    if modified > 0 { details.push(format!("Modified: {modified}")); }
+    if removed > 0 { details.push(format!("Removed: {removed}")); }
+    writeln!(out, "{} {} {} {} nodes in {}", g.info, details.join(", "), g.dash,
+        comma_count(answer.extraction.nodes_created), format_duration(answer.extraction.total_ms.max(0.0) as u64))
 }

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Cross-file paths follow node order and stable kind order.
 
 use ::shared::Edge;

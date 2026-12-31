@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::collections::HashMap;
 
 use super::watch_sync_test_support::{fast_options, scripted};

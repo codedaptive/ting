@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::store::{location::database_path, Store};
 use ::tool_parse_check::handlers::xiu_imports::answer_imports;
 use ::tool_parse_check::handlers::xiu_module_path::answer_module_path;
@@ -29,7 +30,7 @@ fn incomplete_index_json_answers() {
                 let completeness = value.get("completeness");
                 let index = value.get("indexState").is_some();
                 if incomplete {
-                    completeness == Some(&json!({"complete":false,"reasons":[{"kind":"incomplete-index","detail":"the index's last build or sync did not finish"}]}))
+                    completeness == Some(&json!({"complete":false,"reasons":[{"kind":"incomplete-index","detail":format!("the index's last build or sync did not finish in {}, and a sync is finishing it", value["indexState"][0]["folder"].as_str().unwrap())}]}))
                         && text.find("\"completeness\"").zip(text.find("\"indexState\"")).is_some_and(|(a, b)| a < b) && index
                 } else {
                     completeness.is_none() && index

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::has_newline_literal::has_newline_literal;
 
 #[test]

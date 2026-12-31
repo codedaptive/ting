@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Member ownership and language guard from fork 4fdda779: __tests__/c-cpp-member-type-refs.test.ts and tree-sitter.ts extractCMemberTypeRefs.
 
 use super::native_fixture::Native;

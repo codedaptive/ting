@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::encode::encode;
 
 #[test]

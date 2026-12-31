@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:282-342 at 4fdda779, visitNode's property branch, through the walker. They run the whole walker,
 //! so they are integration tests.
 

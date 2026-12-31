@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The supertypes a class declaration names.
 
 use super::declared_supertypes::declared_supertypes;
@@ -9,6 +10,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn zut_a_swift_type_through_all_its_declarations() {
     let ctx = swift_project(&[(
         "Sources/A/T.swift",

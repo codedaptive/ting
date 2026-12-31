@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `query_might_contain_paths`: the fork's `__tests__/query-paths.test.ts` (the cheap pre-gate).
 
 use crate::search::paths::query_might_contain_paths;

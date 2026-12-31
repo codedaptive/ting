@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_bound_in_scope::rust_bound_in_scope;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
@@ -8,6 +9,7 @@ use ::shared::ReferenceKind;
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn another_files_item_is_in_scope_through_a_use_that_binds_it() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -22,6 +24,7 @@ fn another_files_item_is_in_scope_through_a_use_that_binds_it() {
 /// Fork-wrong, the fork's answer: `use crate::util::other as renamed;` binds `other` as well as `renamed` (the
 /// fork's `leaves` reads the name before `as` too), so a bare `other()` is in scope.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn fork_a_renamed_uses_original_name_stays_in_scope() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

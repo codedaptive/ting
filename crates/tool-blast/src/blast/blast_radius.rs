@@ -16,17 +16,6 @@ struct Merged {
     from: Vec<String>,
 }
 
-/// The fork's `blastRadius` (blast.ts:344-418): the blast radius of `changed` against the index behind `store`.
-/// `basis` labels the range the diff was read from; `depth` `None` walks the full closure.
-///
-/// A deleted file is listed in `deleted` and a file the index does not hold in `unindexed`; neither is walked.
-/// Every other file's seeds (`seeds_for_file`: its owning symbols, then its file node when that is a seed) are
-/// walked once per file, so a module's `from` names the changed files that actually reach it rather than every
-/// file in the diff. Without `strict` each walk runs twice in lockstep: the normal walk, which follows every
-/// `BLAST_WALK_KINDS` edge, and a certain walk, which skips questionable call edges. A dependent the normal walk
-/// reaches but no file's certain walk reaches within the depth is marked `questionable`. With `strict` only the
-/// certain walk runs, so those dependents are left out and every relation and depth comes from it. A dependent
-/// several files reach keeps the shallowest depth; a dangling edge endpoint has no location and is dropped.
 pub fn blast_radius(
     store: &dyn BlastStore,
     changed: Vec<ChangedFile>,

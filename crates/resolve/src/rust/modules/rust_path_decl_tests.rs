@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_path_decl::RustPathDecl;
 
 // fork 4fdda779 name-matcher.ts:10087-10098

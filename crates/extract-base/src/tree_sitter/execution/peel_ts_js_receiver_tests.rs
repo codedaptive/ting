@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `peel_ts_js_receiver` (f2b04c92 tree-sitter.ts:631-679, peelTsJsReceiver 666) on native
 //! TypeScript parses.
 

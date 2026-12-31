@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Each expected value is what `/=\s*\(\s*$/` and `/=\s*<\s*$/` give in JavaScript.
 
 use super::multi_line_close;

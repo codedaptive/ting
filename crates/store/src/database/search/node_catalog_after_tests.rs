@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::node_catalog_after`: row order across batches, pages, and what moves a node in that order.
 
 mod integration {

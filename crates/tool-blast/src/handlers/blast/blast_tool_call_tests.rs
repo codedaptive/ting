@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{blast_definition, handle_blast, BlastTool};
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;

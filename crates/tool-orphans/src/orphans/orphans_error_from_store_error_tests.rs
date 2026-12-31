@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for orphans_error_from_store_error.
 use super::OrphansError;
 use store::StoreError;

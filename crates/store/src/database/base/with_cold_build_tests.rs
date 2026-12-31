@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Cold builds bracket writer commits with bulk WAL settings and a final checkpoint, after setting the incomplete
 //! mark that only a build finishing with `finish_index_job` clears.
 

@@ -1,23 +1,48 @@
-//! `finish_job`: what the service records when a job ends.
-
 use std::path::Path;
 
+use super::catch_up_owed_after::catch_up_owed_after;
 use super::hold_key::HoldKey;
 use super::job_outcome::JobOutcome;
 use super::service_state::ServiceState;
-use crate::JobKind;
-use crate::QueuedJob;
+use crate::folder::release_writer_lock_in;
+use crate::{JobKind, QueuedJob};
+use host_lock::writer::REBUILD_LOCK_FILE;
+use watch_sync::WatchSyncError;
 
-/// Finishes `job` in the queue (`complete`, or `fail`, which queues the catch-up's retry after contention). A catch-up
-/// that ran ok marks its hold (the job's root and folder) caught up; one that failed and will not be retried leaves it not caught up and owes it
-/// again to the next `ensure` (`catch_up_owed`; the server spec, rule 56: the next build or sync on that index
-/// starts the work again). The waiters of a job the queue retried move to the retry: each is counted on it, the
-/// failed job is mapped to it (`retries`), and no outcome is kept for the failed job, so each waiter follows the retry
-/// and answers with its outcome (`await_job_until`). Otherwise keeps the job and maintenance outcomes and build results
-/// only for jobs with waiters. Returns diagnostic lines to log once the lock is released: a queue file that could not
-/// be written, a catch-up that failed for good.
-pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: JobOutcome) -> Vec<String> {
+pub(super) fn finish_job(
+    state: &mut ServiceState,
+    job: &QueuedJob,
+    outcome: JobOutcome,
+    stopped: Option<&str>,
+) -> Vec<String> {
     let mut notes = Vec::new();
+    let key = HoldKey { root: job.root.clone(), folder: job.folder.clone() };
+    state.cancellations.remove(&job.id);
+    if stopped.is_some() {
+        settle(state, job);
+    }
+    let files_written = outcome
+        .as_ref()
+        .ok()
+        .and_then(|result| result.as_ref())
+        .map_or(0, |result| result.extraction.files_indexed);
+    let outcome = stopped.map_or(outcome, |reason| Err(WatchSyncError::Failed(reason.to_owned())));
+    if let (Err(_), Some(target)) = (&outcome, &job.graph) {
+        state.graph_failed.insert(target.key());
+    }
+    settle_outcome(state, job, &key, outcome, stopped.is_some(), files_written, &mut notes);
+    notes
+}
+
+fn settle_outcome(
+    state: &mut ServiceState,
+    job: &QueuedJob,
+    key: &HoldKey,
+    outcome: JobOutcome,
+    stopped: bool,
+    files_written: usize,
+    notes: &mut Vec<String>,
+) {
     let retry = match &outcome {
         Ok(_) => {
             if let Err(e) = state.queue.complete(&job.id) {
@@ -31,13 +56,16 @@ pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: Job
         }),
     };
     if job.kind == JobKind::CatchUp && retry.is_none() {
-        if let Some(hold) = state.holds.get_mut(&HoldKey::of(Path::new(&job.root), job.folder.as_deref())) {
+        if let Some(hold) = state.holds.get_mut(key) {
             hold.caught_up = outcome.is_ok();
-            hold.catch_up_owed = outcome.is_err();
+            hold.catch_up_owed = catch_up_owed_after(outcome.is_err(), stopped, files_written);
         }
         if let Err(error) = &outcome {
             notes.push(format!("Catch-up sync failed for {}: {}", job.root, error.message()));
         }
+    }
+    if let (true, Some(next)) = (state.rebuild_jobs.remove(&job.id), &retry) {
+        state.rebuild_jobs.insert(next.clone());
     }
     let waiting = state.waiters.get(&job.id).copied();
     if let (Some(retry), Some(count)) = (retry, waiting) {
@@ -49,5 +77,25 @@ pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: Job
         state.maintenance.remove(&job.id);
         state.builds.remove(&job.id);
     }
-    notes
+}
+
+fn settle(state: &mut ServiceState, job: &QueuedJob) {
+    let id = &job.id;
+    if job.kind == JobKind::ColdBuild {
+        let key = HoldKey { root: job.root.clone(), folder: job.folder.clone() };
+        release_writer_lock_in(Path::new(&key.root), key.folder.as_deref(), REBUILD_LOCK_FILE);
+        state.plain_cold_builds.remove(&key);
+        state.explicit_builds.remove(&key);
+        let handed = matches!(state.job_starts.get(id), Some(super::job_start::JobStart::Handed(_)));
+        if !handed && !state.progress_requests.contains_key(id) {
+            state.building.remove(&key);
+        }
+        state.failed_builds.remove(&key);
+        state.rebuild_jobs.remove(id);
+        if !handed {
+            state.job_starts.remove(id);
+        }
+        state.builds.remove(id);
+    }
+    state.maintenance.remove(id);
 }

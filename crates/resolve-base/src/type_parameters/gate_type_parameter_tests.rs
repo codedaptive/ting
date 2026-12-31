@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A type parameter is not a project symbol that shares its name: the fork's `type-parameter-refs.test.ts` for the
 //! languages ported so far (Java, TypeScript, Dart), and the same reading for Swift, Rust, Go and C++ heads.
 //!

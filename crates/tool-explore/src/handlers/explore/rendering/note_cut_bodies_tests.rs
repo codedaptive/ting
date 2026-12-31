@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::explore_render_fixture_tests::{plan, range};
 use super::*;
 use crate::explore::session::ExploreLineRange;

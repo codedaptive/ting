@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::named_child_of_kind;
 use super::test_support::*;
 

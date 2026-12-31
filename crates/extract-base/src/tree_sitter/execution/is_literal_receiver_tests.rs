@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `is_literal_receiver`: the pinned LITERAL_RECEIVER_TYPES (e338c283 tree-sitter.ts:455-470).
 
 use super::is_literal_receiver;

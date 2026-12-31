@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, controls: the kind-list and scalar mappings of LanguageExtractor. A configured mapping mints its kind
 //! through the walker; the trait default (an empty slice, or the conventional field name) mints nothing or reads the
 //! conventional field. Each case binds its own native grammar, so no kernel-existence credit is taken.

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::strip_prefix::strip_prefix;
 
 #[test]

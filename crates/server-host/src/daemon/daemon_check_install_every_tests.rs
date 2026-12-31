@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::daemon_reap_dead_clients_tests::start;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};

@@ -1,26 +1,11 @@
-//! What `receiver.member` reaches through a Python module-level instance.
-
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::python::module_scope::python_binds_locally;
 use ::resolve_base::types::{same_language_family, UnresolvedRef};
 use ::shared::{Node, NodeKind};
 
-use super::{
-    is_python_module_global, python_external_writes, python_global_classes, python_global_members,
-    python_own_global_writes, GlobalTarget,
-};
+use super::{is_python_module_global, python_global_classes, python_global_members, GlobalTarget};
 use crate::python::class_members::{is_python_property, python_members};
 
-/// What `receiver.member` at `r` reaches through a module-level instance of `r`'s file, `_svc = SceneService()` then
-/// `_svc.delete(obj)` (fork `pythonGlobalReceiverTarget`, name-matcher.ts:1387-1414, without its memo).
-/// `NotGlobal` when the file has no module global of that name (`is_python_module_global`), or where `r` is a
-/// parameter, a local or an import binds it (`python_binds_locally`), or a `def`/`class` of that name written
-/// directly in a function around `r` does. Otherwise `NoTarget` unless every class the global can hold
-/// (`python_global_classes`) has or inherits the member and `python_global_members` gives one node of `r`'s language
-/// family: a function or method, not a property, and not the referring node itself unless `call` (a call through
-/// the global may be recursion). Its own module leaving the type unknown, or `r`'s file being a test writer of it,
-/// is `NoTarget` too; the writer check is kept for parity and cannot hold here, as `r`'s file is the global's own and
-/// writers are other files.
 pub(crate) fn python_global_receiver_target(
     receiver: &str,
     member: &str,
@@ -38,19 +23,13 @@ pub(crate) fn python_global_receiver_target(
     if python_binds_locally(receiver, r, ctx, true) || nested_definition_shadows(receiver, r, ctx) {
         return GlobalTarget::NotGlobal;
     }
-    if python_own_global_writes(&global, ctx).is_none()
-        || python_external_writes(&global, ctx).writers.contains(&r.file_path)
-    {
-        return GlobalTarget::NoTarget;
-    }
-    let Some(classes) = python_global_classes(&global, r, ctx) else {
+    let Some((classes, writer_paths)) = python_global_classes(&global, r, ctx) else {
         return GlobalTarget::NoTarget;
     };
-    // A class without the member (a base from outside the project may supply it) leaves it unknown.
     if classes.iter().any(|cls| python_members(cls, member, ctx).is_empty()) {
         return GlobalTarget::NoTarget;
     }
-    let mut pool = python_global_members(&global, member, r, ctx)
+    let mut pool = python_global_members(&classes, member, r, ctx)
         .into_iter()
         .filter(|n| same_language_family(n.language, r.language));
     match (pool.next(), pool.next()) {
@@ -59,7 +38,7 @@ pub(crate) fn python_global_receiver_target(
                 && (call || target.id != r.from_node_id)
                 && !is_python_property(&target, ctx) =>
         {
-            GlobalTarget::Node(target)
+            GlobalTarget::Node(target, writer_paths)
         }
         _ => GlobalTarget::NoTarget,
     }

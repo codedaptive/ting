@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Which node kinds an inheritance edge may target.
 
 use super::is_supertype_target;

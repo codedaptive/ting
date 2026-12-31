@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `text_in_chunks`: repeats dropped, chunks bounded, no values no predicate.
 
 use persistence_kit::StoragePredicate;

@@ -15,7 +15,7 @@ impl TestDir {
     pub(crate) fn new(label: &str) -> TestDir {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let name = format!("tessera-store-{label}-{}-{n}", std::process::id());
+        let name = format!("ting-store-{label}-{}-{n}", std::process::id());
         let path = std::env::temp_dir().join(name);
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).expect("create the test folder");

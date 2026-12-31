@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::find_vue_store_collection_objects::find_vue_store_collection_objects;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;

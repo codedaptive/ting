@@ -1,2 +1,0 @@
-effective_home_tests::integration::zit_native_home_child
-effective_home_tests::integration::zit_unset_home_uses_the_native_account_for_admission_and_state_without_contacting_a_server

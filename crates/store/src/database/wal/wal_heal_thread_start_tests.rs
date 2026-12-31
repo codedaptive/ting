@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `WalHealThread::start`: only a WAL the writer measured over the threshold gets a background worker.
 
 mod integration {

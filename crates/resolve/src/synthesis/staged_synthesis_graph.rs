@@ -5,7 +5,7 @@
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
-use super::SynthesisGraph;
+use super::{is_synthesized_edge, SynthesisGraph};
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
 /// A private edge overlay over `inner` (4fdda779, db/synthesis-stage.ts:8-41): edge reads hide every stored edge a
@@ -36,8 +36,18 @@ impl SynthesisGraph for StagedSynthesisGraph<'_> {
         edges
     }
 
+    fn edges_into(&self, ids: &[&str], kinds: &[EdgeKind]) -> Vec<Edge> {
+        let targets: std::collections::HashSet<_> = ids.iter().copied().collect();
+        let staged = self.staged.iter().filter(|edge| targets.contains(edge.target.as_str()));
+        overlay(self.inner.edges_into(ids, kinds), staged, kinds)
+    }
+
     fn node_by_id(&self, id: &str) -> Option<Node> {
         self.inner.node_by_id(id)
+    }
+
+    fn nodes_by_ids(&self, ids: &[&str]) -> Vec<Node> {
+        self.inner.nodes_by_ids(ids)
     }
 
     fn nodes_by_name(&self, name: &str) -> Vec<Node> {
@@ -54,27 +64,14 @@ impl SynthesisGraph for StagedSynthesisGraph<'_> {
     }
 }
 
-/// The view's `edges` (synthesis-stage.ts:30-32): `inner` minus synthesized edges, then each staged edge of the wanted
-/// kinds unless one already kept has its identity. The fork's unique index and insert trigger (:26-27, :33-41) ignore
-/// a staged edge equal on (source, target, kind, line, column) to a non-synthesized stored edge or an earlier staged
-/// one.
 fn overlay<'e>(inner: Vec<Edge>, staged: impl Iterator<Item = &'e Edge>, kinds: &[EdgeKind]) -> Vec<Edge> {
-    let mut edges: Vec<Edge> = inner.into_iter().filter(|edge| !is_synthesized(edge)).collect();
+    let mut edges: Vec<Edge> = inner.into_iter().filter(|edge| !is_synthesized_edge(edge)).collect();
     for edge in staged.filter(|edge| kinds.is_empty() || kinds.contains(&edge.kind)) {
         if !edges.iter().any(|kept| same_identity(kept, edge)) {
             edges.push(edge.clone());
         }
     }
     edges
-}
-
-/// The fork's `SYNTHESIZED_EDGE` (synthesis-stage.ts:6): a top-level `synthesizedBy` that is present and not null;
-/// `false` and `0` count. The store's `is_synthesized` applies the same rule to stored metadata text.
-fn is_synthesized(edge: &Edge) -> bool {
-    edge.metadata
-        .as_ref()
-        .and_then(|metadata| metadata.get("synthesizedBy"))
-        .is_some_and(|by| !by.is_null())
 }
 
 fn same_identity(a: &Edge, b: &Edge) -> bool {

@@ -1,20 +1,13 @@
-//! `cwd_route`: which command runs from the working directory for a command word, and with which arguments.
-
 use std::io::Write;
 use std::path::Path;
 
 use ::cli_support::Glyphs;
 
-/// A command that takes its arguments, the working directory, the terminal's glyphs, stdout and stderr.
 pub(crate) type CwdCommand = fn(&[String], &Path, &Glyphs, &mut dyn Write, &mut dyn Write) -> i32;
 
-/// The command `command` names and the arguments it gets, or `None` for a word that is not one of them: `status`,
-/// `checkpoint`, `unlock`, `version`, `grep`, `blast`, `suspects`, `orphans`, `symbol`, `symbols-in`, `changed`,
-/// `references`, `reachable`, `orphaned-by`, `module-path`, `imports`, `inline-check`, `implementations`, `cycles`,
-/// `explore` and `context` get `args`; the fork's version spellings `-v`, `-version`, `--version` and `-V` run
-/// `version` with no arguments, whatever follows them (codegraph.ts:170-173, commander's `.version`).
 pub(crate) fn cwd_route(command: &str, args: &[String]) -> Option<(CwdCommand, Vec<String>)> {
     let named: CwdCommand = match command {
+        "stats" => ::cli_index::stats_command,
         "status" => ::cli_index::status_command,
         "checkpoint" => ::cli_nav::checkpoint_command::checkpoint_command,
         "unlock" => ::cli_index::unlock_command,

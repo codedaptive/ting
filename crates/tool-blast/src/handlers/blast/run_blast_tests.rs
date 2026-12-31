@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{run_blast, BlastArgs, BlastFocus, CheckedBlast};
 use crate::blast::IncomingEdge;
 use crate::test_support::{changed, node, FakeStore};

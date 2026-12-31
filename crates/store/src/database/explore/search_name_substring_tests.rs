@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Wildcards are Unicode scalars, names cannot bridge separators, and repeated occurrences give one hit.
 
 mod integration {

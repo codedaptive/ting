@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::{Path, PathBuf};
 
 use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::string_lit_value;
 use super::test_support::*;
 use ::extract_base::tree_sitter::WalkSource;

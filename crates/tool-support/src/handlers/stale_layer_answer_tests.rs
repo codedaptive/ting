@@ -1,4 +1,5 @@
-use ::server_core::protocol::ToolResult;
+// codechi:test rit
+use ::server_core::protocol::{AnswerKind, ToolResult};
 use ::store::{IndexCompletion, LayerId, LayerState, StateRead};
 
 use super::*;
@@ -10,6 +11,7 @@ fn state(path: &str, revision: Option<&str>, writes: u64) -> LayerState {
         recorded_revision: revision.map(str::to_string),
         writes,
         completion: IndexCompletion::Complete,
+        origin: None,
     }
 }
 
@@ -133,7 +135,8 @@ fn stale_layer_answer_is_the_catch_up_guidance_with_the_stacks_state() {
         ),
     ];
     for (name, behind, states, judged, render, expected) in rows {
-        let answer = stale_layer_answer(&LayerId::new(behind), states, judged);
-        assert_eq!(render(answer, &[]).content[0].text, expected, "{name}");
+        let answer = render(stale_layer_answer(&LayerId::new(behind), states, judged), &[]);
+        assert_eq!(answer.content[0].text, expected, "{name}");
+        assert_eq!(answer.kind, AnswerKind::StaleLayerGuidance, "{name}");
     }
 }

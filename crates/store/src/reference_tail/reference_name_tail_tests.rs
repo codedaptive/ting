@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `reference_name_tail`, pinned by the fork's sync-path-reference-retry, sync-route-module-retry, sync-import-retry
 //! and sync-import-member-retry tests.
 

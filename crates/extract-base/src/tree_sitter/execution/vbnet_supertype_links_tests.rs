@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::super::vbnet_test_support::{first_of_kind, with_vbnet_tree};
 use super::vbnet_supertype_links;
 use ::shared::EdgeKind;

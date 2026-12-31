@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `StoreGraph::open`: a reader over an existing index; no index is the store's error, and no file is created.
 
 use ::shared::NodeKind;

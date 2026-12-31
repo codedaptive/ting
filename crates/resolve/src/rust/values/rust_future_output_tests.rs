@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling unit tests of `rust_future_output`: an awaited future is the `Output` its type writes, through `Pin` and `Box`,
 //! for `impl Future`, `dyn Future` and the boxed future aliases. A type that writes no output is no future value.
 

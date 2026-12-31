@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:497-562 at 4fdda779, Kotlin metadata hooks.
 
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};

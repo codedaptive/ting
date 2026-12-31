@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_path_return`: a path call's value is the return type its function signature writes: a free
 //! function in the file, or an associated function of a type (a constructor returns its type). A `?` on a constructor
 //! that returns no `Option` or `Result` has no value, and a path the project does not declare has none. An outside type's
@@ -36,16 +37,19 @@ fn value_of(callee: &str, unwraps: usize) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_free_function_returns_its_signature_type() {
     assert_eq!(value_of("make", 0).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_associated_function_returns_its_signature_type() {
     assert_eq!(value_of("Thing::fresh", 0).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_constructor_returns_its_type() {
     assert_eq!(value_of("Thing::new", 0).as_deref(), Some("Thing"));
 }
@@ -53,16 +57,19 @@ fn a_constructor_returns_its_type() {
 /// Enhanced control (constructor unwrap): `Thing::new` returns `Thing`, not an `Option` or `Result`, so a `?` on it has no
 /// value.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_try_on_a_constructor_that_returns_no_option_has_no_value() {
     assert_eq!(value_of("Thing::new", 1), None);
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_try_on_a_free_function_returning_an_option_gives_its_payload() {
     assert_eq!(value_of("lone", 1).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_path_the_project_does_not_declare_has_no_value() {
     assert_eq!(value_of("nothing", 0), None);
 }

@@ -1,5 +1,6 @@
-// `hook_plan` probes for real through `StoreProbes`, over an index the index lane builds (rit_).
+// codechi:test rit
 mod integration {
+    use std::sync::Arc;
     use super::super::frontload::StoreProbes;
     use super::super::hook_plan::hook_plan;
     use index::{build_project_index, IndexOptions};
@@ -12,14 +13,17 @@ mod integration {
     fn rit_hook_plan_explores_the_indexed_payload_cwd_and_nothing_from_an_unindexed_one() {
         let indexed = TempDir::new("hook-plan-indexed");
         std::fs::write(indexed.join("orders.ts"), "export class OrderStateMachine {}\n").unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         let built =
             build_project_index(&indexed.path, &database_path(&indexed.path), &options, Duration::ZERO, &mut |_| {}, None)
                 .unwrap();
         assert!(built.success, "{built:?}");
         let unindexed = TempDir::new("hook-plan-unindexed");
-        let probes = StoreProbes { home: None, folder: None };
-        // (case, payload cwd, the explore root expected)
+        let probes = StoreProbes {
+            home: None,
+            folder: None,
+            built: Arc::new(|d, f| ::store::location::is_initialized_in(d, f)),
+        };
         let rows = [("indexed payload cwd", &indexed.path, Some(&indexed.path)), ("unindexed payload cwd", &unindexed.path, None)];
         for (case, cwd, expected) in rows {
             let raw = json!({"prompt": "how does OrderStateMachine work?", "cwd": cwd}).to_string();

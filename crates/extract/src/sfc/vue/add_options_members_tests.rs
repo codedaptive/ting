@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::extract_script_block;
 use super::add_options_members;
 use ::kernel::ids::node_id;

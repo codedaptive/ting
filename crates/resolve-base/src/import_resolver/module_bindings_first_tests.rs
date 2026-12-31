@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Stable ordering of module bindings ahead of members in JS-family files.
 
 use super::module_bindings_first::module_bindings_first;

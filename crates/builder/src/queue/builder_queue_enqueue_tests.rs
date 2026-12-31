@@ -1,4 +1,6 @@
-use queuekit::QueueBackend;
+// codechi:test zit
+use persistence_kit::TypedValue;
+use queuekit::{ObservationStatus, QueueBackend, QUEUE_KIT_TABLE_NAME};
 
 use super::queue_test_support::open_queue;
 use super::{JobKind, QueuedJob};
@@ -15,9 +17,9 @@ fn queues_a_job_with_its_folder_and_paths_in_the_file() {
             root: "/r".into(),
             folder: folder.map(str::to_string),
             paths,
-            also_roots: vec![],
             attempt: 0,
             not_before_ms: 0,
+            graph: None,
         };
         assert_eq!(queue.state().waiting, [expected], "{folder:?}");
         assert_eq!(queue.kit.backend().in_flight().unwrap()[0].id.0, id, "{folder:?}");
@@ -28,7 +30,7 @@ fn queues_a_job_with_its_folder_and_paths_in_the_file() {
 fn a_sync_of_a_root_with_one_waiting_shares_it_but_not_a_running_one() {
     let (_dir, _clock, mut queue) = open_queue("enqueue-coalesce");
     queue.enqueue(JobKind::ColdBuild, "/cold", None, &[]).unwrap();
-    queue.lease().unwrap();
+    queue.lease_next().unwrap();
     let first = queue.enqueue(JobKind::Sync, "/z", None, &[]).unwrap();
     assert_eq!(queue.enqueue(JobKind::Sync, "/z", None, &[]).unwrap(), first, "shared while it waits");
     assert_eq!(queue.kit.backend().in_flight().unwrap().len(), 2, "no second row written");
@@ -37,9 +39,9 @@ fn a_sync_of_a_root_with_one_waiting_shares_it_but_not_a_running_one() {
     assert_ne!(alt, first, "the same root under another folder");
     assert_eq!(queue.enqueue(JobKind::Sync, "/z", Some("cg-alt"), &[]).unwrap(), alt, "same root and folder");
 
-    let cold = queue.state().running.unwrap().id;
+    let cold = queue.state().running[0].id.clone();
     queue.complete(&cold).unwrap();
-    assert_eq!(queue.lease().unwrap().id, first);
+    assert_eq!(queue.lease_next().unwrap().id, first);
     let after = queue.enqueue(JobKind::Sync, "/z", None, &[]).unwrap();
     assert_ne!(after, first, "a sync asked for while one runs is its own job");
 }
@@ -56,10 +58,35 @@ fn closed_queue_refuses_enqueue_without_writing_a_row() {
 }
 
 #[test]
-fn two_watch_syncs_of_one_root_stay_two_jobs() {
-    let (_dir, _clock, mut queue) = open_queue("enqueue-watch");
-    let a = queue.enqueue(JobKind::WatchSync, "/r", None, &["a.rs".to_string()]).unwrap();
-    let b = queue.enqueue(JobKind::WatchSync, "/r", None, &["b.rs".to_string()]).unwrap();
-    assert_ne!(a, b);
-    assert_eq!(queue.state().waiting.len(), 2);
+fn watch_syncs_join_claimed_rows_and_retire_them_with_the_job() {
+    for (action, reopen) in [("complete", false), ("fail", false), ("complete", true)] {
+        let (dir, clock, mut queue) = open_queue(&format!("watch-{action}-{reopen}"));
+        let a = queue.enqueue(JobKind::WatchSync, "/r", None, &["a.rs".into()]).unwrap();
+        assert_eq!(queue.enqueue(JobKind::WatchSync, "/r", None, &["a.rs".into()]).unwrap(), a);
+        assert_eq!(queue.kit.backend().in_flight().unwrap().len(), 1, "duplicate writes nothing");
+        assert_eq!(queue.enqueue(JobKind::WatchSync, "/r", None, &["b.rs".into()]).unwrap(), a);
+        assert_eq!(queue.kit.backend().in_flight().unwrap().len(), 2, "joined row remains claimed");
+        assert!(queue.kit.backend().completed(None).unwrap().is_empty());
+        if reopen {
+            drop(queue);
+            queue = super::BuilderQueue::open(&dir, clock.clone()).unwrap();
+        }
+        let waiting = queue.state().waiting;
+        assert_eq!(waiting.len(), 1, "{action} reopen={reopen}");
+        assert_eq!(waiting[0].id, a);
+        assert_eq!(waiting[0].paths, ["a.rs", "b.rs"]);
+        assert_eq!(queue.lease_next().unwrap().id, a);
+        if action == "complete" {
+            queue.complete(&a).unwrap();
+        } else {
+            assert_eq!(queue.fail(&a, &::watch_sync::WatchSyncError::Failed("failed".into())), Ok(None));
+            let rows = queue.starts.query(QUEUE_KIT_TABLE_NAME, None, &[], None, None).unwrap();
+            assert_eq!(rows.len(), 2);
+            for row in rows {
+                assert_eq!(row.values["signal_status"], TypedValue::Text(ObservationStatus::Blocked.raw().into()));
+            }
+        }
+        assert!(queue.kit.backend().in_flight().unwrap().is_empty(), "{action} reopen={reopen}");
+        assert_eq!(queue.kit.backend().completed(None).unwrap().len(), 2, "{action} reopen={reopen}");
+    }
 }

@@ -1,5 +1,3 @@
-//! Shared parsing, numbers and diagnostics for navigation commands.
-
 mod answer_stale_layer;
 mod js_number_text;
 mod js_parse_int;
@@ -37,6 +35,8 @@ pub use strip_color_flags::strip_color_flags;
 pub(crate) use warn_rebuild_in_progress::warn_rebuild_in_progress;
 #[cfg(test)]
 pub(crate) use write_empty_files::write_empty_files;
+#[cfg(test)]
+mod answer_stale_layer_tests;
 #[cfg(test)]
 mod js_number_text_tests;
 #[cfg(test)]

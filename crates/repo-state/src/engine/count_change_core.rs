@@ -1,12 +1,10 @@
-//! The single read-only, tracked-first full-content count used by inline and bounded status probes.
-
+use std::collections::HashMap;
 use std::path::Path;
 
 use super::classify_discovered_path::classify_discovered_path;
-use super::path_change::PathChange;
 use super::whole_tree_candidates::whole_tree_candidates;
 use super::PendingChangeCounts;
-use ::source_files::ScanConfig;
+use ::source_files::{ScanConfig, SourceStat};
 use ::store::IndexRead;
 use ::store::StoreError;
 use ::store::SyncReads;
@@ -20,34 +18,38 @@ pub(super) enum CountPhase<'a> {
     Classified(&'a str, PendingChangeCounts),
 }
 
-/// Check before loading tracked hashes, after that load, after whole-tree discovery and before each candidate.
-/// Discovery and candidate reads have no internal checkpoints. The caller chooses whether a checkpoint can cancel
-/// the count; cancellation returns an error, never partial counts. Tests also observe each applied classification.
 pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<StoreError>>(
     root: &Path,
     reader: &R,
     scan: &ScanConfig,
+    held: &dyn Fn(&str) -> bool,
     mut checkpoint: impl FnMut(CountPhase<'_>) -> Result<(), E>,
 ) -> Result<PendingChangeCounts, E> {
     checkpoint(CountPhase::Hashes)?;
-    let tracked = reader.file_hashes()?;
+    let files = reader.all_files()?;
+    let mut tracked = Vec::with_capacity(files.len());
+    let mut stamps = HashMap::with_capacity(files.len());
+    for file in files {
+        let stat = SourceStat { size: file.size, modified_at: file.modified_at };
+        stamps.insert(file.path.clone(), (stat, file.indexed_at));
+        tracked.push((file.path, file.content_hash));
+    }
     checkpoint(CountPhase::Discovery)?;
     let (candidates, _) = whole_tree_candidates(root, tracked, scan);
     checkpoint(CountPhase::Discovered)?;
     let mut counts = PendingChangeCounts::default();
     for candidate in &candidates {
+        if !held(&candidate.path) {
+            continue;
+        }
         checkpoint(CountPhase::Candidate(&candidate.path))?;
-        match classify_discovered_path(
+        counts.include(classify_discovered_path(
             root,
             &candidate.path,
             candidate.tracked_hash.as_deref(),
+            stamps.get(&candidate.path).copied(),
             candidate.in_scope,
-        ) {
-            PathChange::Added => counts.added += 1,
-            PathChange::Modified => counts.modified += 1,
-            PathChange::Removed => counts.removed += 1,
-            PathChange::Unchanged | PathChange::Restat(_) | PathChange::Absent | PathChange::Unreadable(_) => {}
-        }
+        ));
         #[cfg(test)]
         checkpoint(CountPhase::Classified(&candidate.path, counts))?;
     }

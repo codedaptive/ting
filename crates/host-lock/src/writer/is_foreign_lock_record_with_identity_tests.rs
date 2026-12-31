@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
 use super::{is_foreign_lock_record_with_identity, IndexIdentity, WriterLockInfo};
@@ -15,6 +16,7 @@ fn record(root: &str, dir: &str, db: &str) -> WriterLockInfo {
         pid: std::process::id(),
         mode: "builder".into(),
         started_at: 1,
+        state_dir: None,
         ready: None,
         root: Some(root.into()),
         dir_id: Some(dir.into()),
@@ -211,6 +213,7 @@ fn selected_db_a_live_pid_that_started_at_another_time_is_foreign_without_an_ide
         pid: std::process::id(),
         mode: "builder".into(),
         started_at: 1,
+        state_dir: None,
         ready: None,
         root: None,
         dir_id: None,

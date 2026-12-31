@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `drive_phases`: prerequisites drain before other references, each phase restarts its cursor at 0, the batch size
 //! is the limit (at least 1), each non-empty batch is delivered once, a batch with no last row id ends its phase, and
 //! the first error stops the walk.
@@ -6,6 +7,7 @@ use super::drive_phases::drive_phases;
 use ::shared::{EdgeKind, Language, UnresolvedReference};
 use ::store::StoreError;
 use std::collections::VecDeque;
+use std::ops::ControlFlow;
 
 fn reference(row_id: Option<i64>) -> UnresolvedReference {
     UnresolvedReference {
@@ -18,6 +20,7 @@ fn reference(row_id: Option<i64>) -> UnresolvedReference {
         language: Some(Language::Typescript),
         candidates: None,
         row_id,
+        ..Default::default()
     }
 }
 
@@ -45,9 +48,9 @@ fn drive_phases_drains_prerequisites_before_other_references() {
             calls.push((after, limit, prereq));
             Ok(batches.pop_front().expect("unexpected next call"))
         },
-        &mut |_| Ok(()),
+        &mut |_| Ok(ControlFlow::Continue(())),
     );
-    assert!(result.is_ok());
+    assert!(matches!(result, Ok(ControlFlow::Continue(()))));
     assert_eq!(calls, [(0, 4, true), (3, 4, true), (7, 4, true), (0, 4, false), (20, 4, false)]);
 }
 
@@ -67,9 +70,9 @@ fn drive_phases_cursors_use_last_row_and_restart_for_each_phase() {
             calls.push((after, prereq));
             Ok(batches.pop_front().expect("unexpected next call"))
         },
-        &mut |_| Ok(()),
+        &mut |_| Ok(ControlFlow::Continue(())),
     );
-    assert!(result.is_ok());
+    assert!(matches!(result, Ok(ControlFlow::Continue(()))));
     assert_eq!(calls, [(0, true), (7, true), (20, true), (0, false), (20, false)]);
 }
 
@@ -83,9 +86,9 @@ fn drive_phases_uses_batch_size_as_limit_with_a_minimum_of_one() {
                 calls.push((after, limit, prereq));
                 Ok(vec![])
             },
-            &mut |_| Ok(()),
+            &mut |_| Ok(ControlFlow::Continue(())),
         );
-        assert!(result.is_ok());
+        assert!(matches!(result, Ok(ControlFlow::Continue(()))));
         assert_eq!(calls, [(0, expected, true), (0, expected, false)]);
     }
 }
@@ -105,10 +108,10 @@ fn drive_phases_delivers_each_nonempty_batch_once_in_order() {
         &mut |_, _, _| Ok(batches.pop_front().expect("unexpected next call")),
         &mut |rows| {
             delivered.push(row_ids(rows));
-            Ok(())
+            Ok(ControlFlow::Continue(()))
         },
     );
-    assert!(result.is_ok());
+    assert!(matches!(result, Ok(ControlFlow::Continue(()))));
     assert_eq!(delivered, [vec![Some(3), Some(7)], vec![Some(20)], vec![Some(4), Some(8)]]);
 }
 
@@ -129,10 +132,10 @@ fn drive_phases_skips_batch_with_missing_last_id_and_continues_next_phase() {
         },
         &mut |rows| {
             delivered.push(row_ids(rows));
-            Ok(())
+            Ok(ControlFlow::Continue(()))
         },
     );
-    assert!(result.is_ok());
+    assert!(matches!(result, Ok(ControlFlow::Continue(()))));
     assert_eq!(calls, [(0, 2, true), (0, 2, false), (20, 2, false)]);
     assert_eq!(delivered, [vec![Some(20)]]);
 }
@@ -154,7 +157,7 @@ fn drive_phases_returns_next_error_after_delivering_earlier_batches() {
         },
         &mut |rows| {
             delivered.push(row_ids(rows));
-            Ok(())
+            Ok(ControlFlow::Continue(()))
         },
     );
     assert!(matches!(result, Err(StoreError::ReadOnly)));
@@ -178,6 +181,26 @@ fn drive_phases_returns_each_error_without_fetching_again() {
         },
     );
     assert!(matches!(result, Err(StoreError::ReadOnly)));
+    assert_eq!(calls, [(0, 2, true)]);
+    assert_eq!(delivered, [vec![Some(3), Some(7)]]);
+}
+
+#[test]
+fn drive_phases_break_stops_before_the_next_read() {
+    let mut calls = Vec::new();
+    let mut delivered = Vec::new();
+    let result = drive_phases(
+        2,
+        &mut |after, limit, prereq| {
+            calls.push((after, limit, prereq));
+            Ok(batch(&[Some(3), Some(7)]))
+        },
+        &mut |rows| {
+            delivered.push(row_ids(rows));
+            Ok(ControlFlow::Break(()))
+        },
+    );
+    assert!(matches!(result, Ok(ControlFlow::Break(()))));
     assert_eq!(calls, [(0, 2, true)]);
     assert_eq!(delivered, [vec![Some(3), Some(7)]]);
 }

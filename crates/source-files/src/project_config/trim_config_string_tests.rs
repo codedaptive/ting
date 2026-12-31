@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::trim_config_string::trim_config_string;
 
 #[test]

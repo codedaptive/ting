@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Public pass signature (4fdda779, callback-synthesizer.ts:1740).
 
 use crate::synthesis::SynthPass;

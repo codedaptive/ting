@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `inline_params`: parameter forms beyond the interface rows.
 
 use super::inline_params::inline_params;

@@ -1,3 +1,4 @@
+// codechi:test zit
 // No test here stores into DEFAULT_MEASUREMENT_TIMEOUT: every src unit test shares one binary, and others read the
 // 8 s default through `ChangesSinceIndexOptions::default()`.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::serve_builder::serve_builder;
 use ::cli_support::ServeEnv;
 use std::path::PathBuf;
@@ -55,7 +56,7 @@ mod integration {
             (Some(".ccting-x"), format!("release_in {} Some(\".ccting-x\")", root.display())),
         ] {
             let recorder = std::sync::Arc::new(ReleaseRecorder::default());
-            let engine = super::super::serve_engine::serve_engine(
+            let engine = super::super::serve_engine::serve_engine(::std::sync::Arc::new(::source_files::DiskFileSource), 
                 ::server_core::protocol::ToolRegistry::new(),
                 None,
                 Some(recorder.clone()),

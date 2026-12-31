@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::extract_code_tokens::extract_code_tokens;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Where the function around a reference starts.
 
 use super::enclosing_scope_start_line::enclosing_scope_start_line;
@@ -9,6 +10,7 @@ use ::shared::Language;
 const FILE: &str = "struct Holder {\n    func outer() {\n        func inner() {\n            run()\n        }\n    }\n}\nlet top = 1\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_innermost_function_holding_the_line_or_line_one() {
     let ctx = swift_project(&[("Sources/A/H.swift", FILE)]);
     let at = |line| {
@@ -27,6 +29,7 @@ fn the_innermost_function_holding_the_line_or_line_one() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn another_languages_function_is_not_the_scope() {
     let ctx = swift_project(&[("Sources/A/H.swift", FILE)]);
     let r = uref(

@@ -13,11 +13,7 @@ static RENAME_LINE: LazyLock<Option<Regex>> = LazyLock::new(|| {
     .ok()
 });
 
-/// Each macro name `source` defines as another single name, with that name, in source order, found by a search for
-/// `define` followed by a space or a tab (not `defined(X)`), since most of a file is no directive (fork `index`,
-/// c-macro-renames.ts:44-56, and `RENAME_LINE`'s two names as `cMacroRename` reads them, :96-99). A line holding
-/// `define` twice is listed twice.
-pub(super) fn index_c_macro_renames(source: &str) -> Vec<(String, String)> {
+pub(crate) fn index_c_macro_renames(source: &str) -> Vec<(String, String)> {
     let Some(rename) = RENAME_LINE.as_ref() else {
         return Vec::new();
     };

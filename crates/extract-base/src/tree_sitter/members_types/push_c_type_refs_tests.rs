@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Written type-name positions from fork 4fdda779: __tests__/c-cpp-member-type-refs.test.ts:280-284.
 
 use super::c_member_type_names::c_member_type_names;

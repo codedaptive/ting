@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_call_value_type;
 use crate::rust::scope::rust_scopes_of;
 use crate::rust::RustCx;
@@ -7,6 +8,7 @@ use ::resolve_base::test_support::source_ref;
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_pointer_constructor_keeps_its_held_type_and_does_not_accept_a_try() {
     let src = "pub struct Item;\nfn f() { here(); }";
     let ctx = rust_project(&[("src/lib.rs", src)]);

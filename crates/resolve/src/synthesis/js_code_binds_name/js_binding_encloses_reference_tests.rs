@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::js_binding_encloses_reference::js_binding_encloses_reference;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

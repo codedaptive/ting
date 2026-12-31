@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Words that name a test double.
 
 use super::says_test_double::says_test_double;

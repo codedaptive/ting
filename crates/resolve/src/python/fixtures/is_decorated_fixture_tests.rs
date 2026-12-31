@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_decorated_fixture;
 use ::resolve_base::context::{file_lines, MemoryContext};
 use ::resolve_base::test_support::node;

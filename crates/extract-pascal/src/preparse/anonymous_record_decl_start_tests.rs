@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::anonymous_record_decl_start::anonymous_record_decl_start;
 
 /// The declaration start for the `record` keyword that ends `s`.

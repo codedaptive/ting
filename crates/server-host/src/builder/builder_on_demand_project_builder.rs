@@ -1,14 +1,12 @@
-//! `BuilderOnDemand` as the server's `ProjectBuilder`.
-
 use super::builder_slot::BuilderSlot;
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
-use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
-use std::path::Path;
+use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, IndexRemoval, InitAnswer, PathsSync, SyncAnswer};
+use ::server_core::protocol::{LayerState, QueuePlace};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, MutexGuard};
-use std::time::Duration;
+use std::time::Instant;
 
 impl ProjectBuilder for BuilderOnDemand {
     /// `ensure_in` in the server's own folder.
@@ -16,16 +14,18 @@ impl ProjectBuilder for BuilderOnDemand {
         self.ensure_in(project_path, anchor_root, None)
     }
 
-    /// Starts the client on the first call (`BuilderClient::start` never fails and returns once the child is
-    /// spawned, so it runs under the slot's lock and two first calls start one client), then asks it
-    /// (`BuilderClient::ensure_in`, in `folder`) and translates its answer. After `stop`, answers the default
-    /// outcome (nothing to serve).
     fn ensure_in(&self, project_path: &Path, anchor_root: &Path, folder: Option<&str>) -> ProjectEnsureOutcome {
         let Some(client) = client(self) else {
             return ProjectEnsureOutcome::default();
         };
         let anchor_root = anchor_root.to_string_lossy();
-        project_ensure_outcome_from_sync(client.ensure_in(&project_path.to_string_lossy(), Some(&anchor_root), folder))
+        match client.ensure_checked_in(&project_path.to_string_lossy(), Some(&anchor_root), folder) {
+            Ok(outcome) => project_ensure_outcome_from_sync(outcome),
+            Err(over) => ProjectEnsureOutcome::OverCeiling {
+                root: PathBuf::from(over.root),
+                levels: over.levels,
+            },
+        }
     }
 
     /// Starts the client if needed, then asks for the builder's lowest-priority window.
@@ -33,19 +33,15 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.run_maintenance())
     }
 
-    /// `sync_in` in the server's own folder.
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<SyncAnswer, ::watch_sync::WatchSyncError>> {
         self.sync_in(root, None)
     }
 
-    /// Starts the client if needed, then asks the builder to sync `root` in `folder` now and waits for its whole
-    /// result (`BuilderClient::sync_result_in`). A root another writer process owns answers `Ok(None)`: that process
-    /// syncs it. After `stop`, answers `None`.
     fn sync_in(
         &self,
         root: &Path,
         folder: Option<&str>,
-    ) -> Option<Result<Option<SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    ) -> Option<Result<SyncAnswer, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.sync_result_in(&root.to_string_lossy(), folder))
     }
 
@@ -64,30 +60,6 @@ impl ProjectBuilder for BuilderOnDemand {
         folder: Option<&str>,
     ) -> Option<Result<PathsSync, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.sync_paths_in(&root.to_string_lossy(), paths, folder))
-    }
-
-    /// `seed_in` in the server's own folder.
-    fn seed(&self, project_path: &Path) -> Option<SeedOutcome> {
-        self.seed_in(project_path, None)
-    }
-
-    /// Starts the client if needed, then asks the builder to seed the worktree `project_path` names in `folder` and
-    /// waits for its outcome, with no timeout (`BuilderClient::seed_worktree_in` never fails). After `stop`, answers
-    /// `None`.
-    fn seed_in(&self, project_path: &Path, folder: Option<&str>) -> Option<SeedOutcome> {
-        Some(client(self)?.seed_worktree_in(&project_path.to_string_lossy(), folder))
-    }
-
-    /// Starts the client if needed, then asks the builder to register `root` over `base` as a `kind` layer and waits
-    /// for the record or its refusal, with no timeout (`BuilderClient::register`, which checks the base). After
-    /// `stop`, answers `None`.
-    fn register(
-        &self,
-        root: &Path,
-        base: &str,
-        kind: ProjectKind,
-    ) -> Option<Result<RegisteredProject, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.register(&root.to_string_lossy(), base, kind))
     }
 
     /// Starts the client if needed, then asks the builder to build `root`'s new index in `folder` and waits for its
@@ -132,20 +104,47 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.index_in_with_progress(&root, folder, quiet, &mut |p| progress(&BuildProgress::from(p))))
     }
 
-    /// Starts the client if needed, then asks the builder to let go of `root` in `folder` and delete that index, and
-    /// waits for its answer, with no timeout (`BuilderClient::remove_index_in`). After `stop`, answers `None`.
-    fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.remove_index_in(&root.to_string_lossy(), folder))
-    }
-
-    /// Starts the client if needed, then asks the builder to catch the held layer `root` up and waits for its
-    /// outcome up to `timeout` (`BuilderClient::catch_up_layer`). After `stop`, answers `None`.
-    fn catch_up_layer(
+    fn remove_index(
         &self,
         root: &Path,
-        timeout: Duration,
-    ) -> Option<Result<CatchUpOutcome, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.catch_up_layer(&root.to_string_lossy(), timeout))
+        folder: Option<&str>,
+    ) -> Option<Result<IndexRemoval, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.remove_index_entries_in(&root.to_string_lossy(), folder))
+    }
+
+    fn catch_up_start(&self, root: &Path, folder: Option<&str>) -> Option<Result<(), ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.catch_up_start_in(&root.to_string_lossy(), folder))
+    }
+
+    fn session_start_in(&self, project_path: &Path, folder: Option<&str>) {
+        if let Some(client) = client(self) {
+            let _ = client.session_start_in(&project_path.to_string_lossy(), folder);
+        }
+    }
+
+    fn layer_state_in(&self, root: &Path, folder: Option<&str>, ask: bool) -> Option<LayerState> {
+        running(self)?.layer_state_in(&root.to_string_lossy(), folder, ask).ok()?.map(layer_state)
+    }
+
+    fn layer_state_by(&self, root: &Path, folder: Option<&str>, by: Instant) -> Option<LayerState> {
+        running(self)?.layer_state_by(&root.to_string_lossy(), folder, by).ok()?.map(layer_state)
+    }
+
+    fn job_place_in(&self, root: &Path, folder: Option<&str>) -> Option<QueuePlace> {
+        let client = match &*slot(self) {
+            BuilderSlot::Idle => return Some(QueuePlace::NotQueued),
+            BuilderSlot::Stopped => return None,
+            BuilderSlot::Running(client) => client.clone(),
+        };
+        client.queue_place_in(&root.to_string_lossy(), folder, false).ok().map(queue_place)
+    }
+
+    fn queue_place_in(&self, root: &Path, folder: Option<&str>, ask: bool) -> Option<QueuePlace> {
+        running(self)?.queue_place_in(&root.to_string_lossy(), folder, ask).ok().map(queue_place)
+    }
+
+    fn queue_place_by(&self, root: &Path, folder: Option<&str>, by: Instant) -> Option<QueuePlace> {
+        running(self)?.queue_place_by(&root.to_string_lossy(), folder, by).ok().map(queue_place)
     }
 
     /// `freshness_in` in the server's own folder.
@@ -153,10 +152,16 @@ impl ProjectBuilder for BuilderOnDemand {
         self.freshness_in(root, None)
     }
 
-    /// Reads a running client's pushed state for `root` in `folder` only (`BuilderClient::freshness_in`): no client
-    /// start and no builder round trip.
     fn freshness_in(&self, root: &Path, folder: Option<&str>) -> Option<BuilderFreshness> {
         running(self)?.freshness_in(&root.to_string_lossy(), folder)
+    }
+
+    fn check_freshness_in(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+    ) -> Option<Result<::builder::FreshnessCheck, ::watch_sync::WatchSyncError>> {
+        running(self).map(|client| client.check_freshness_in(&root.to_string_lossy(), folder))
     }
 
     /// `release_in` in the server's own folder.
@@ -206,4 +211,25 @@ fn running(builder: &BuilderOnDemand) -> Option<Arc<BuilderClient>> {
 /// The builder's slot, through a poisoned lock too: the slot is replaced whole, so it is never left half-written.
 fn slot(builder: &BuilderOnDemand) -> MutexGuard<'_, BuilderSlot> {
     builder.slot.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn layer_state(value: ::builder::LayerState) -> LayerState {
+    match value {
+        ::builder::LayerState::Queued => LayerState::Queued,
+        ::builder::LayerState::Running => LayerState::Running,
+        ::builder::LayerState::Failed { message } => LayerState::Failed { message },
+        ::builder::LayerState::Built => LayerState::Built,
+        ::builder::LayerState::OlderFormat => LayerState::OlderFormat,
+    }
+}
+
+fn queue_place(value: ::builder::QueuePlace) -> QueuePlace {
+    match value {
+        ::builder::QueuePlace::Queued { jobs_ahead, cold_builds_ahead } => {
+            QueuePlace::Queued { jobs_ahead, cold_builds_ahead }
+        }
+        ::builder::QueuePlace::Running => QueuePlace::Running,
+        ::builder::QueuePlace::NotQueued => QueuePlace::NotQueued,
+        ::builder::QueuePlace::OlderFormat => QueuePlace::OlderFormat,
+    }
 }

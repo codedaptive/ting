@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::unlinked_names_note::unlinked_names_note;
 use crate::handlers::test_graph::{graph_project, symbol};
 use ::shared::{EdgeKind, NodeKind, ReferenceKind, UnresolvedReference};
@@ -24,6 +25,7 @@ macro_rules! note_cases {
                     language: None,
                     candidates: None,
                     row_id: None,
+                    ..Default::default()
                 }];
                 let writer = ::store::Store::open_writer(&db).unwrap();
                 writer.write_batch(&::store::StoreBatch { references: &references, ..Default::default() }).unwrap();

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_written_receiver_call`: a call on a receiver written in the source (a struct literal, not
 //! a bare lowercase name) is typed from that written receiver. An untyped lowercase root has no written receiver to read, so
 //! the rule is not applicable.
@@ -15,6 +16,7 @@ use ::shared::ReferenceKind;
 const SRC: &str = "pub struct Thing {\n    pub x: u8,\n}\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        self.x\n    }\n}\nfn f() {\n    let _ = Thing { x: 1 }.get();\n    let _ = y.get();\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_struct_literal_receiver_is_typed_from_its_written_type() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -40,6 +42,7 @@ fn a_struct_literal_receiver_is_typed_from_its_written_type() {
 
 /// Enhanced control (untyped root): `y` is a lowercase name no written type gives, so there is no receiver to read.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_untyped_lowercase_receiver_is_not_applicable() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();

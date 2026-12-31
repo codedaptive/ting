@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::test_repo::TempDir;
 use builder::registry::{pin_project, record_path, register_project, unpin_project, RegisterOptions};
 

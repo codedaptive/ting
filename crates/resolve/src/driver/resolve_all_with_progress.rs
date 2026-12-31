@@ -1,38 +1,26 @@
-//! `ReferenceResolver::resolve_all_with_progress`: `resolve_all`, reporting how many references it has tried.
+use std::ops::ControlFlow;
 
-use super::is_prerequisite::is_prerequisite;
+use super::is_prerequisite;
 use super::ReferenceResolver;
 use ::resolve_base::types::ResolutionResult;
 use ::resolve_base::types::ResolutionStats;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::UnresolvedReference;
 
-/// How many references are tried between two progress reports. The CLI's watchdog (its `pulse()` in cli-index
-/// `index_commands/build_index.rs:37`) needs a pulse from inside a batch once sync raises the batch to 5,000
-/// references; 100 references is the batch size that kept a debug build well under the 60 s watchdog.
 const PROGRESS_EVERY: usize = 100;
 
 impl ReferenceResolver<'_> {
-    /// Resolves every reference. Prerequisites (`imports`, `extends`, `implements`) go first, then the rest, and the
-    /// results keep that order (fork `resolveAndPersist`'s prerequisite split and `mergeResults`). The stats count
-    /// the total, the resolved and the unresolved, and the resolved per `ResolvedBy` text.
-    ///
-    /// `progress` is called with the number of references tried so far in this call, after every 100th, and never
-    /// when that count is all of `refs`: the end is the caller's to report, after it has written the result. The
-    /// fork yields after each reference instead (`resolveBatchYielding`'s `maybeYield()`,
-    /// `src/resolution/index.ts:2561-2564` at 4fdda779, time-based at 250 ms in `cooperative-yield.ts:40-53`);
-    /// counting references gives the same reports on any machine.
     pub fn resolve_all_with_progress(
         &self,
         refs: &[UnresolvedReference],
-        progress: &mut dyn FnMut(usize),
-    ) -> ResolutionResult {
+        progress: &mut dyn FnMut(usize) -> ControlFlow<()>,
+    ) -> ControlFlow<(), ResolutionResult> {
         let all: Vec<UnresolvedRef> = refs
             .iter()
             .map(|r| UnresolvedRef::from_reference(r, self.ctx))
             .collect();
         let (first, rest): (Vec<UnresolvedRef>, Vec<UnresolvedRef>) =
-            all.into_iter().partition(is_prerequisite);
+            all.into_iter().partition(|r| is_prerequisite(&r.reference_kind));
         let mut result = ResolutionResult::default();
         for (i, r) in first.into_iter().chain(rest).enumerate() {
             match self.resolve_one(&r) {
@@ -48,7 +36,7 @@ impl ReferenceResolver<'_> {
             }
             let tried = i + 1;
             if tried % PROGRESS_EVERY == 0 && tried < refs.len() {
-                progress(tried);
+                progress(tried)?;
             }
         }
         let (resolved, unresolved) = (result.resolved.len(), result.unresolved.len());
@@ -58,6 +46,6 @@ impl ReferenceResolver<'_> {
             unresolved,
             ..result.stats
         };
-        result
+        ControlFlow::Continue(result)
     }
 }

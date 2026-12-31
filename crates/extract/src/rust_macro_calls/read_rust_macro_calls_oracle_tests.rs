@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Kernel-oracle drift tests for Rust call names and positions.
 
 mod integration {

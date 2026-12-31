@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{StoreFacts, SuspectFacts};
 use super::test_reads::{node, FakeReads};
 use resolve_base::context::MemoryContext;

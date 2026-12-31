@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::razor_code_blocks;
 
 fn blocks(src: &[u8]) -> Vec<(&[u8], u32)> {

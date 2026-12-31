@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::vb_bcl_instance_methods;
 use crate::vbnet::types::VbType;
 

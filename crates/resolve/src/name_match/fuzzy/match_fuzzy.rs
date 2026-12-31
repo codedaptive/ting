@@ -103,7 +103,7 @@ pub(crate) fn match_fuzzy(
     let (Some(only), None) = (pool.next(), pool.next()) else {
         return None;
     };
-    if !is_fuzzy_survivor(only, r, ctx, exact, go) {
+    if !is_fuzzy_survivor(only, r, ctx, rust, exact, go) {
         return None;
     }
     let confidence = if same_language_family(only.language, r.language) {

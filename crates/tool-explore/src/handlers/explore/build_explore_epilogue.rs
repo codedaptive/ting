@@ -1,4 +1,3 @@
-//! Fit pointers, honest completeness and advisory guidance in priority order, then document order.
 use super::{
     explore_fallback_notes::EXPLORE_FALLBACK_NOTES,
     explore_pointer_line::explore_pointer_line,
@@ -68,7 +67,7 @@ pub(crate) fn build_explore_epilogue(
     lines.extend(fitted.note);
     let mut left = fitted.room;
     if ctx.budget.include_budget_note {
-        let note = vec![String::new(), format!("> **Exploration guidance — advisory only, NOT a quota: this project (~{} files indexed) is usually covered in ≈{} focused explore calls, and extra calls are never rejected or rate-limited.** If the response above does not fully cover your question, run another explore on the uncovered symbols — it is cheaper and more complete than Read. Only stop exploring when the response actually covers the flow you asked about.", comma_count(indexed_files), get_explore_budget(indexed_files))];
+        let note = vec![String::new(), format!("> **Exploration guidance — advisory only, NOT a quota: this project (~{} files indexed) is usually covered in ≈{} focused explore calls, and extra calls are never rejected or rate-limited.** If the response above does not fully cover your question, run another explore on the uncovered symbols — it is cheaper and more complete than Read. Only stop exploring when the response actually covers the flow you asked about.", ::tool_support::text::comma_count(indexed_files), get_explore_budget(indexed_files))];
         if room_for_lines(&note) <= left {
             left -= room_for_lines(&note);
             lines.extend(note);
@@ -84,15 +83,4 @@ pub(crate) fn build_explore_epilogue(
         return Ok(String::new());
     }
     Ok(format!("\n{}", lines.join("\n")))
-}
-fn comma_count(count: usize) -> String {
-    let digits = count.to_string();
-    let mut text = String::new();
-    for (i, ch) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i) % 3 == 0 {
-            text.push(',');
-        }
-        text.push(ch);
-    }
-    text
 }

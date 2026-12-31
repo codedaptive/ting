@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `sqlite_like`: SQLite's LIKE without ESCAPE.
 
 use super::sqlite_like::sqlite_like;

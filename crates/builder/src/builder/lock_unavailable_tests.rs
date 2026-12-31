@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_test_support::{repo, OtherProcess};
 use super::lock_unavailable::lock_unavailable;
 use ::host_lock::writer::writer_pid_path;

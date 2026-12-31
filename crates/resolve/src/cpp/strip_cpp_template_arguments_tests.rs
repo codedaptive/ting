@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `strip_cpp_template_arguments`: the fork's examples (cpp-type-aliases.ts:74).
 
 use super::strip_cpp_template_arguments::strip_cpp_template_arguments;

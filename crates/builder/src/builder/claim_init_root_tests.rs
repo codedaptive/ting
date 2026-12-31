@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_test_support::{idle_shared, repo, OtherProcess};
 use super::claim_init_root::claim_init_root;
 use super::init_claim::InitClaim;
@@ -49,8 +50,8 @@ mod integration {
             assert_eq!(state.building, expected, "{name}: building ownership");
             let queue = state.queue.state();
             assert!(queue.running.iter().chain(&queue.waiting).all(|job|
-                job.root != key || !matches!(job.kind, JobKind::ColdBuild | JobKind::Seed)
-            ), "{name}: no build or seed queued");
+                job.root != key || job.kind != JobKind::ColdBuild
+            ), "{name}: no build queued");
         }
     }
 }

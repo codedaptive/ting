@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The context command's answer in the server, over a real index opened through a server table.
 
 mod integration {
@@ -21,7 +22,6 @@ mod integration {
 
     const TASK: &[&str] = &["parseToken", "expiry", "handling"];
 
-    /// The server's answer to `context <args>` for the index at `root`: exit code, stdout, stderr.
     fn run(args: &[&str], root: &Path) -> (i32, String, String) {
         let request = CliCommandRequest {
             command: "context".into(),
@@ -35,7 +35,7 @@ mod integration {
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = ContextCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
+        let answer = ContextCliCommand.answer(&CliCommandCall { status_registry: None, deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 
@@ -53,7 +53,7 @@ mod integration {
         let db = database_path(&dir.path);
         let store = Store::open_writer(&db).unwrap();
         let mut sidecar = SearchWriter::open(&db).unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         assert!(index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap().success);
         store.close().unwrap();
         dir
@@ -69,6 +69,20 @@ mod integration {
     /// The member names of `value`, in order.
     fn keys(value: &Value) -> Vec<&str> {
         value.as_object().unwrap().keys().map(String::as_str).collect()
+    }
+
+    #[test]
+    fn zit_context_cli_command_reports_waiting_references() {
+        let fixture = ::tool_support::project::test_project::TestProject::new(
+            "context-waiting", &[("src/auth.ts", ::shared::Language::Typescript, 2)], true,
+        );
+        fixture.leave_unfinished(2);
+        let value = json(&["--format", "json", TASK[0]], fixture.root());
+        assert_eq!(value["query"], "parseToken");
+        assert_eq!(
+            value["completeness"]["reasons"][0]["detail"],
+            format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display())
+        );
     }
 
     #[test]

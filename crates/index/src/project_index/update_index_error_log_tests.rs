@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::update_index_error_log;
 use ::shared::test_support::TempDir;
 use ::shared::ExtractionError;

@@ -1,8 +1,4 @@
-//! `NavCliCommand` as the server runs it: a `ccting/cliCommand` request answered from an open-project table that
-//! opens indexes as the server's does (`open_indexed_project`, and `open_indexed_project_in` for a request naming
-//! another data folder). `serve` is the harness the commands' own tests use for answers over a real index;
-//! `request_with_projects` lets consecutive requests share a table.
-
+// codechi:test rit
 pub(in crate::nav_commands) mod integration {
     use super::super::NavCliCommand;
     use ::cli_support::{GlyphChoice, UNICODE_GLYPHS};
@@ -22,8 +18,6 @@ pub(in crate::nav_commands) mod integration {
         )))
     }
 
-    /// `command args` answered from the index at `root` in the data folder `folder` (the request's raw
-    /// `CCTING_DIR`), in `glyphs`: status, stdout, stderr.
     fn request(command: &str, args: &[&str], root: &Path, folder: Option<&str>, glyphs: Value) -> (i32, String, String) {
         request_with_projects(command, args, root, folder, glyphs, projects())
     }
@@ -42,7 +36,7 @@ pub(in crate::nav_commands) mod integration {
             env: Default::default(),
             stdin: None,
         };
-        let answer = NavCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
+        let answer = NavCliCommand.answer(&CliCommandCall { status_registry: None, deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 

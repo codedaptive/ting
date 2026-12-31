@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Every fork definition/callable/seed kind is present, and nothing outside those kinds is indexed.
 
 use super::name_substring_kinds::NAME_SUBSTRING_KINDS;

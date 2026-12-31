@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::*;
 #[test]
 fn labels_keep_boolean_precedence_and_flip_only_plain_comparisons() {

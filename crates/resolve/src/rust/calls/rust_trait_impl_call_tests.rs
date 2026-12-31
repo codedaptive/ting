@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{rust_methods_named, rust_trait_impl_call};
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
@@ -8,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_single_trait_impl_is_selected_at_the_typed_confidence() {
     let src = "pub trait Read { fn get(&self); }\npub struct Value;\nimpl Read for Value {\n fn get(&self) {}\n}\nfn f() { here(); }\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::all_files`: by path.
 
 mod integration {

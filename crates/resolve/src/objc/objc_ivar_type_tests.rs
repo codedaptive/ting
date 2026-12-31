@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A bare receiver's class as an instance variable up a hierarchy (fork name-matcher.ts:8656-8666).
 
 use super::objc_class_members::ObjcClassMembers;

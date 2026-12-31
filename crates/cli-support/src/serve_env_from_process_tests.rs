@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{ServeEnv, ServeMode};
 
 fn env(vars: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
@@ -35,12 +36,34 @@ fn zut_the_proxy_unless_this_is_the_server() {
 }
 
 #[test]
+fn zut_login_service_is_independent_of_daemon_internal() {
+    for (vars, expected) in [
+        (&[][..], false),
+        (&[("CCTING_LOGIN_SERVICE", "1")], true),
+        (&[("CCTING_LOGIN_SERVICE", "0")], false),
+        (&[("CCTING_LOGIN_SERVICE", "false")], false),
+        (&[("CCTING_LOGIN_SERVICE", "FALSE")], false),
+        (&[("CCTING_LOGIN_SERVICE", "")], false),
+        (&[("CCTING_DAEMON_INTERNAL", "1")], false),
+    ] {
+        assert_eq!(
+            ServeEnv::from_process(&env(vars), 42).login_service,
+            expected,
+            "{vars:?}"
+        );
+    }
+}
+
+#[test]
 fn zut_reads_each_variable_and_keeps_the_parent_pid() {
     let e = env(&[
         ("CCTING_NO_DAEMON", "1"),
+        ("CODETEAM_SESSION", "team"),
+        ("CCTING_TOKENS_SAVED", "0"),
         ("CCTING_MCP_TOOLS", "node"),
         ("CCTING_PROJECT_IDLE_TIMEOUT_MS", "100"),
         ("CCTING_STATE_DIR", "/s"),
+        ("CCTING_FAULT_LOG", "/faults"),
         ("XDG_STATE_HOME", "/xdg"),
         ("HOME", "/h"),
         ("CCTING_HOST_PPID", "9"),
@@ -55,8 +78,11 @@ fn zut_reads_each_variable_and_keeps_the_parent_pid() {
     ]);
     let got = ServeEnv::from_process(&e, 77);
     assert_eq!(got.no_daemon.as_deref(), Some("1"));
+    assert_eq!(got.session.as_deref(), Some("team"));
+    assert_eq!(got.tokens_saved.as_deref(), Some("0"));
     assert_eq!(got.tools.as_deref(), Some("node"));
     assert_eq!(got.project_idle.as_deref(), Some("100"));
+    assert_eq!(got.fault_log.as_deref(), Some("/faults"));
     assert_eq!(got.state_dir.as_deref(), Some("/s"));
     assert_eq!(got.xdg_state_home.as_deref(), Some("/xdg"));
     assert_eq!(got.home, Some("/h".into()));

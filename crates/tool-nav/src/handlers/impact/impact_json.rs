@@ -79,6 +79,9 @@ fn append_results<'a>(result: &mut Map<String, Value>, radii: &'a [Subgraph], wi
             entry.insert("id".into(), json!(node.id));
         }
         entry.extend(cli_node(node));
+        if ::shared::mark_test_entry(&node.file_path) {
+            entry.insert("isTest".into(), json!(true));
+        }
         entry.insert("uncertainPath".into(), json!(uncertain.contains(&node.id)));
         Value::Object(entry)
     });

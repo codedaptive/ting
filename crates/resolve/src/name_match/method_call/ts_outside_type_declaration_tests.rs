@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_outside_type_declaration::ts_outside_type_declaration;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::context::MemoryContext;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `indexed_spelling`: a path as the index keys its files.
 
 use super::indexed_spelling::indexed_spelling;

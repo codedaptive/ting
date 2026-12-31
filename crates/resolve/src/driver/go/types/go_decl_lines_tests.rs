@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::go_decl_lines;
 use super::go_types_fixture::go_node;
 use ::shared::NodeKind;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `rubyClassMethodOf` (name-matcher.ts:9050-9078).
 
 use super::ruby_class_method_of::ruby_class_method_of;

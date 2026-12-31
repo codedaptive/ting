@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `template_end` (4fdda779 tier-synthesizer.ts:96-119).
 
 use super::template_end;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::finish_index_job`: rows, metadata, the count and the cleared mark land together, or none of them.
 
 mod integration {

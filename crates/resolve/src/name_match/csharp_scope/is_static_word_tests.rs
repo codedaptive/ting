@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The fork's `(?!static\b)` (`name-matcher.ts:8065`, `8130`) on captured names.
 
 use super::is_static_word::is_static_word;

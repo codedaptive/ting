@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::forward_prompt_hook::forward_prompt_hook;
 use cli_support::ASCII_GLYPHS;
 use std::io::{self, Read};

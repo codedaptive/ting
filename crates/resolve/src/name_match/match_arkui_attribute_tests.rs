@@ -1,3 +1,4 @@
+// codechi:test rit
 //! ArkUI attribute matching owns dotted ArkTS references and accepts only decorated functions.
 
 use super::match_arkui_attribute::match_arkui_attribute;

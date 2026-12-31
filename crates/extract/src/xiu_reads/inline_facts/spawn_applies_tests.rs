@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `spawn_applies`: closures count, nested functions and other names do not.
 
 use super::spawn_applies::spawn_applies;

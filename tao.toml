@@ -1,11 +1,10 @@
-# Tessera's rule file for tm check. standard@1 at warning, and one public symbol per product file: Tessera's own
-# charter (docs/CHARTER-small-code-files-2026-10-30.md:28-31), with the YAML mortar and tensile use. The charter rule
-# is at warning, not error: tool-check gives tm no --base yet, so an error would refuse any touched file that already
-# breaks it (198 findings in 68 files under src/ on 2026-11-22), and no rule is applied to landed code (Bob,
-# 2026-11-20). Raise it to error once tool-check passes --base (S-639).
 version = 1
 owner = "orc"
-baseline = ["standard@1"]
+baseline = ["standard@3"]
+
+[[override]]
+rule = "tm-change-adds-comment-rust"
+exclude = ["**/*_tests.rs", "crates/*/tests/**"]
 
 [[rule]]
 id = "one-public-symbol-per-file"

@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{
         harness::Harness, install_manifest::InstallManifest, mcp_wiring::McpWiring, toml_mcp_entry::ENTRY_PATH,

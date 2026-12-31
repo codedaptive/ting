@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use shared::{EdgeKind, UnresolvedReference};
 
@@ -19,5 +20,13 @@ mod integration {
         let store_get = UnresolvedReference { row_id: Some(1), ..reference("a1", "store.get", "a.ts") };
         assert_eq!(store.reference_by_row_id(1).unwrap(), Some(store_get));
         assert_eq!(store.reference_by_row_id(2).unwrap(), None);
+    }
+
+    #[test]
+    fn zit_node_targets_by_names_returns_each_matching_row_once() {
+        let (_dir, store) = seeded("store-node-targets");
+        let mut targets = store.node_targets_by_names(&["alpha", "missing", "alpha"]).unwrap();
+        targets.sort();
+        assert_eq!(targets, [(1, "a1".into(), "alpha".into()), (3, "b1".into(), "alpha".into())]);
     }
 }

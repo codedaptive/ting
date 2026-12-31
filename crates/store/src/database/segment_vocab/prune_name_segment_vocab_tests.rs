@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use ::shared::NodeKind;
     use crate::database::segment_vocab::test_vocab::rows;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_receiver_text`: the receiver text of a call is the source text before the referenced method,
 //! read at the reference's own position. A chain whose root is an untyped lowercase name has no receiver text, and so does a
 //! chain whose method is not the referenced one. A parenthesized receiver is read only when it holds a field chain or a struct literal: a range,
@@ -15,6 +16,7 @@ use ::shared::ReferenceKind;
 const SRC: &str = "pub struct Sink;\npub struct Holder {\n    pub inner: Sink,\n}\nimpl Holder {\n    pub fn run(&self) {\n        self.inner.get();\n        self.inner.other();\n    }\n}\nfn f(x: Sink) {\n    x.get();\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_chain_receiver_is_the_text_before_the_referenced_method() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -36,6 +38,7 @@ fn a_chain_receiver_is_the_text_before_the_referenced_method() {
 
 /// Enhanced control (untyped root): `x` is a lowercase name whose type the chain does not write, so there is no receiver.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_untyped_lowercase_root_has_no_receiver_text() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -57,6 +60,7 @@ fn an_untyped_lowercase_root_has_no_receiver_text() {
 
 /// Enhanced control (other method): the chain's method is `other`, not the referenced `get`, so no receiver text is read.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_chain_whose_method_is_not_the_referenced_one_has_no_receiver_text() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_declared_method::ts_declared_method;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

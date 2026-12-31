@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_one_inner`: the JS super-call step's place in its order (before the JS built-in drop), and the C/C++ and
 //! Objective-C declared-type routes through the resolver (the C/C++ lookup's own tests are beside it in `cpp/`); the JS
 //! fixtures are written for this test, in the shape of the fork's `__tests__/js-super-calls.test.ts`.

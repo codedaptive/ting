@@ -4,6 +4,7 @@
 //! reads it). A named folder's locks sit in that folder; the default folder's are host_lock's root forms.
 
 mod folder_key;
+mod foreign_index_refusal;
 mod index_folder;
 mod is_rebuild_in_progress_in;
 mod lock_path_in;
@@ -13,6 +14,7 @@ mod read_writer_lock_in;
 mod release_writer_lock_in;
 mod try_acquire_writer_lock_in;
 pub use folder_key::folder_key;
+pub(crate) use foreign_index_refusal::foreign_index_refusal;
 pub(crate) use index_folder::index_folder;
 pub(crate) use is_rebuild_in_progress_in::is_rebuild_in_progress_in;
 pub(crate) use lock_path_in::lock_path_in;
@@ -24,6 +26,8 @@ pub(crate) use try_acquire_writer_lock_in::try_acquire_writer_lock_in;
 
 #[cfg(test)]
 mod folder_key_tests;
+#[cfg(test)]
+mod foreign_index_refusal_tests;
 #[cfg(test)]
 mod index_folder_tests;
 #[cfg(test)]

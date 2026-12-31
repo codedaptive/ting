@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_memo::RustMemo;
 
 #[test]

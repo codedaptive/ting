@@ -1,0 +1,19 @@
+// codechi:test zut
+use super::chain_of_steps::chain_of_steps as chain;
+use super::same_steps::same_steps;
+use ::repo_state::RequiredChain;
+
+#[test]
+fn same_steps_holds_while_the_branch_and_every_step_hold() {
+    let recorded = chain("h1", "request", &[("main", "m1"), ("zone", "z1")]);
+    for (name, now, want) in [
+        ("a new head", chain("h2", "request", &[("main", "m1"), ("zone", "z1")]), true),
+        ("a moved step", chain("h2", "request", &[("main", "m1"), ("zone", "z2")]), false),
+        ("another branch at the same steps", chain("h1", "other", &[("main", "m1"), ("zone", "z1")]), false),
+        ("another parent branch", chain("h1", "request", &[("main", "m1"), ("zone2", "z1")]), false),
+        ("a step taken away", chain("h1", "request", &[("main", "m1")]), false),
+        ("no layers", RequiredChain::OwnLayer, false),
+    ] {
+        assert_eq!(same_steps(&recorded, &now), want, "{name}");
+    }
+}

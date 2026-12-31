@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::parse_index_args;
 
 fn parse(command: &str, args: &[&str]) -> super::IndexOptions {

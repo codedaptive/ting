@@ -1,6 +1,7 @@
 //! Reaching the one Ting server on this machine for a botLink operation.
 
 use super::{bot_client_hello, other_version_refusal, reach_bot_server, socket_exchange, BotTransport};
+use super::{connect_http_transport, BotHttp, BotServer};
 use ::cli_support::ServeEnv;
 use ::server_host::local_ipc::local_endpoint;
 use ::server_host::proxy::connect_with_hello;
@@ -39,7 +40,10 @@ pub fn connect_bot_transport(
                 ))
             }
         },
-        None => reach_bot_server(env, &hello)?,
+        None => match reach_bot_server(env, &hello)? {
+            BotServer::Socket(stream) => stream,
+            BotServer::Http(url) => return connect_http_transport(&BotHttp::Url(url), env, launch_dir),
+        },
     };
     Ok(BotTransport {
         kind: "socket".to_string(),

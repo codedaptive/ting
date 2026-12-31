@@ -51,6 +51,7 @@ pub(super) fn collect_affected_tests(
     let uncertain = tests.iter().filter(|test| !certain.contains(*test)).cloned().collect();
     AffectedWalk {
         tests: tests.into_iter().collect(),
+        levels: Default::default(),
         traversed: traversed.len(),
         uncertain,
         cut_short,

@@ -1,8 +1,9 @@
+// codechi:test zit
 mod integration {
     use ::shared::EdgeKind;
     use crate::database::test_store::{edge, reference, seeded};
     use crate::database::{Store, StoreError};
-    use crate::EdgeKey;
+    use crate::{EdgeKey, HideCauses};
 
     #[test]
     fn zit_replaces_the_same_edge_as_row_id_and_stores_reference_pending_without_its_row_id() {
@@ -14,8 +15,8 @@ mod integration {
         back.row_id = Some(999_999);
         let a = by_id.content_revision().unwrap();
         let b = by_key.content_revision().unwrap();
-        assert_eq!(by_id.replace_edges_with_references(&[found[0].edge_id], &[back.clone()]).unwrap(), 1);
-        assert_eq!(by_key.replace_edges_by_key_with_references(&[EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, None))], &[back]).unwrap(), 1);
+        assert_eq!(by_id.replace_edges_with_references(&[found[0].edge_id], &[back.clone()], &HideCauses::new()).unwrap(), 1);
+        assert_eq!(by_key.replace_edges_by_key_with_references(&[EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, None))], &[back], &HideCauses::new()).unwrap(), 1);
         for source in ["a1", "a2", "b1"] {
             assert_eq!(by_key.edges_out(source, &[]).unwrap(), by_id.edges_out(source, &[]).unwrap());
         }
@@ -42,10 +43,10 @@ mod integration {
         let (_b, by_key) = seeded("replace-key-none");
         let a = by_id.content_revision().unwrap();
         let b = by_key.content_revision().unwrap();
-        assert_eq!(by_id.replace_edges_with_references(&[999_999], &[]).unwrap(), 0);
-        assert_eq!(by_key.replace_edges_by_key_with_references(&[EdgeKey::from(&edge("missing", "a2", EdgeKind::Calls, None))], &[]).unwrap(), 0);
-        assert_eq!(by_id.replace_edges_with_references(&[], &[]).unwrap(), 0);
-        assert_eq!(by_key.replace_edges_by_key_with_references(&[], &[]).unwrap(), 0);
+        assert_eq!(by_id.replace_edges_with_references(&[999_999], &[], &HideCauses::new()).unwrap(), 0);
+        assert_eq!(by_key.replace_edges_by_key_with_references(&[EdgeKey::from(&edge("missing", "a2", EdgeKind::Calls, None))], &[], &HideCauses::new()).unwrap(), 0);
+        assert_eq!(by_id.replace_edges_with_references(&[], &[], &HideCauses::new()).unwrap(), 0);
+        assert_eq!(by_key.replace_edges_by_key_with_references(&[], &[], &HideCauses::new()).unwrap(), 0);
         assert_eq!(by_id.content_revision().unwrap(), a);
         assert_eq!(by_key.content_revision().unwrap(), b);
         assert_eq!(by_key.counts().unwrap().edges, 4);
@@ -56,6 +57,6 @@ mod integration {
         let (dir, writer) = seeded("replace-key-reader");
         writer.close().unwrap();
         let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
-        assert!(matches!(reader.replace_edges_by_key_with_references(&[EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, None))], &[reference("b1", "Beta", "b.ts")]), Err(StoreError::ReadOnly)));
+        assert!(matches!(reader.replace_edges_by_key_with_references(&[EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, None))], &[reference("b1", "Beta", "b.ts")], &HideCauses::new()), Err(StoreError::ReadOnly)));
     }
 }

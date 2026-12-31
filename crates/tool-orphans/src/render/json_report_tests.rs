@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::render::{json_report, JSON_EVIDENCE_CAP};
 use crate::report::{Excluded, GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, OrphansOutput, OrphansReport, UnresolvedEvidence};
 use store::{IndexCompletion, LayerId, LayerState};
@@ -19,7 +20,7 @@ fn base_json_golden() {
 
 #[test]
 fn stale_files_follow_index_state_and_are_left_out_when_empty() {
-    let state = LayerState { layer: LayerId::new("/repo/.ccting/ccting.db"), recorded_revision: Some("rev".into()), writes: 2, completion: IndexCompletion::Complete };
+    let state = LayerState { layer: LayerId::new("/repo/.ccting/ccting.db"), recorded_revision: Some("rev".into()), writes: 2, completion: IndexCompletion::Complete, origin: None };
     let head = "{\n  \"basis\": \"main...HEAD\",\n  \"mergeBase\": \"123456789\",\n  \"added\": 1,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 0,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0,\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  }";
     let index = ",\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"rev\",\n      \"writes\": 2\n    }\n  ]";
     let rows: [(&str, Vec<String>, Vec<LayerState>, String); 4] = [
@@ -40,10 +41,10 @@ fn json_uses_fork_key_order_optional_conformances_js_numbers_and_completeness_la
     out.report.orphans.push(entry());
     let mut with_conformance = entry();
     with_conformance.external_conformances = Some(vec!["Display".into()]);
-    let edge = GuessEdge { source: "s".into(), source_name: "caller".into(), source_path: "a.rs".into(), line: 2, kind: "calls".into(), resolved_by: None, confidence: None };
+    let edge = GuessEdge { source: "s".into(), source_name: "caller".into(), source_path: "a.rs".into(), line: 2, kind: "calls".into(), type_qualified: false, resolved_by: None, confidence: None };
     let mut one = edge.clone(); one.resolved_by = Some("exact-match".into()); one.confidence = Some(1.0);
     let mut fractional = edge.clone(); fractional.confidence = Some(0.4);
-    out.completeness = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "1 file not in the index".into() }] };
+    out.completeness = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "1 file not in the index".into() }], data_files: 0 };
     out.report.guessed.push(GuessedEntry { entry: with_conformance, edges: vec![edge, one, fractional], unresolved: vec![], mentions: vec![], edge_count: 3, unresolved_count: 0, mention_count: 0 });
     assert_eq!(json_report(&out), r#"{
   "basis": "main...HEAD",
@@ -130,7 +131,7 @@ fn each_evidence_list_caps_at_twenty_but_counts_remain_full() {
     let mut out = output();
     out.report.guessed.push(GuessedEntry {
         entry: entry(),
-        edges: (1..=25).map(|line| GuessEdge { source: "s".into(), source_name: "caller".into(), source_path: "a.rs".into(), line, kind: "calls".into(), resolved_by: None, confidence: None }).collect(),
+        edges: (1..=25).map(|line| GuessEdge { source: "s".into(), source_name: "caller".into(), source_path: "a.rs".into(), line, kind: "calls".into(), type_qualified: false, resolved_by: None, confidence: None }).collect(),
         unresolved: (1..=25).map(|line| UnresolvedEvidence { name: "x".into(), kind: "call".into(), path: "u.rs".into(), line }).collect(),
         mentions: (1..=25).map(|line| MentionEvidence { path: "m.rs".into(), line }).collect(),
         edge_count: 25, unresolved_count: 25, mention_count: 25,

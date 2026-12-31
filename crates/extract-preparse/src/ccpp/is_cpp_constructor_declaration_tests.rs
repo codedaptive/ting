@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:2962-2970 at 4fdda779, isCppConstructorDeclaration.
 
 use super::is_cpp_constructor_declaration::is_cpp_constructor_declaration;

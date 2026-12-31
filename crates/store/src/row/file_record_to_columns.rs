@@ -2,7 +2,7 @@
 
 use super::row_error::RowError;
 use super::sql_value::SqlValue;
-use super::write::{flag, integer, json, text};
+use super::write::{flag, integer, json, optional_text, text};
 use ::shared::FileRecord;
 
 /// The `files` columns for `file`, as the fork writes them in its `INSERT INTO files (...)` upsert. `generated` is
@@ -25,5 +25,6 @@ pub fn file_record_to_columns(
         ("node_count", integer(file.node_count)),
         ("errors", json("errors", file.errors.as_ref())?),
         ("generated", flag(file.generated)),
+        ("test_level", optional_text(file.test_level.as_deref())),
     ])
 }

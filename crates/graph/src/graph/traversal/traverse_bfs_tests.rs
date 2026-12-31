@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `traverse_bfs`: graph.test.ts `traverse()` and the #1087 / #1090 regressions.
 
 use ::shared::EdgeKind as E;

@@ -1,15 +1,18 @@
-//! The state behind `OpenProjects`' lock.
+use super::status_open::StatusOpen;
+use super::project_id::ProjectId;
+use super::{OpenProject, ProjectHandle};
+use std::collections::{HashMap, HashSet};
+use std::sync::Weak;
 
-use super::OpenProject;
-use std::path::PathBuf;
-
-/// The open projects in last-use order (the least recently used first, so idle ones lead), the fenced rows, and
-/// whether the table is closed for good.
 #[derive(Default)]
 pub(super) struct ProjectTable {
     pub(super) rows: Vec<OpenProject>,
-    /// One entry per running `release_fenced_in`, by canonical root and folder key: `open_in` opens none of these
-    /// while any entry for it remains, so two overlapping fences on one row both hold.
-    pub(super) fences: Vec<(PathBuf, Option<String>)>,
+    pub(super) opening: HashSet<ProjectId>,
+    pub(super) fences: Vec<ProjectId>,
+    pub(super) status_opening: HashMap<ProjectId, bool>,
+    pub(super) status: Vec<StatusOpen>,
+    pub(super) releasing: Vec<ProjectId>,
+    pub(super) index_reads: HashMap<ProjectId, usize>,
+    pub(super) status_retired: Vec<(ProjectId, Weak<dyn ProjectHandle>)>,
     pub(super) closed: bool,
 }

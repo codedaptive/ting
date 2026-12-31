@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `pattern_binders` reads the names a destructuring pattern binds.
 
 use super::pattern_binders::pattern_binders;

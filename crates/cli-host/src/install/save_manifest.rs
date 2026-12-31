@@ -1,13 +1,6 @@
-//! `save_manifest`: write the install manifest.
-
 use super::{install_manifest::InstallManifest, manifest_item::ManifestItem};
 use serde_json::{json, Map, Value};
 
-/// Writes `{"items": [...]}` to the manifest's path, creating the state directory when missing. The state directory
-/// is not recorded as placed: the server keeps its own files there, and uninstall never removes it. Install can be
-/// the first to create that folder, and the server leaves an existing folder's ACL alone, so on Windows the missing
-/// folders are created as the server creates them (`ensure_state_dir`: owner-only, inherited by what is written
-/// under them); elsewhere with `create_dir_all`.
 pub(super) fn save_manifest(manifest: &InstallManifest) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("cannot write {}: {e}", manifest.path.display());
     if let Some(dir) = manifest.path.parent() {
@@ -30,6 +23,9 @@ fn item_json(item: &ManifestItem) -> Value {
     }
     if let Some(harness) = item.harness {
         object.insert("harness".into(), harness.id().into());
+    }
+    if let Some(scope) = &item.scope {
+        object.insert("scope".into(), scope.clone().into());
     }
     if let Some(command) = &item.command {
         object.insert("command".into(), command.clone().into());

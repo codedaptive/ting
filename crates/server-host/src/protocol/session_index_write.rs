@@ -1,88 +1,84 @@
-//! `Session::index_write`: the `ccting/indexWrite` request.
-
 use super::builder_write_answer::builder_write_answer;
+use super::building_write_reply::building_write_reply;
 use super::index_write_event_line::index_write_event_line;
+use super::noop_sync_proven::noop_sync_proven;
+use super::read_noop_sync_facts::read_noop_sync_facts;
 use super::sync_answer::sync_answer;
+use super::up_to_date_sync_answer::up_to_date_sync_answer;
+use ::server_core::deadline::{resolve_status_deadline, STATUS_DEADLINE_ENV};
+use super::cli_root::CliRoot;
 use super::Session;
-use crate::builder::ProjectBuilder;
-use ::builder::{BuildProgress, SeedOutcome, SyncAnswer};
-use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
-use ::server_core::projects::{folder_key, OpenProjects};
-use ::server_core::protocol::ErrorCode;
+use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
+use crate::engine::Engine;
+use ::builder::BuildProgress;
+use ::server_core::projects::folder_key;
+use ::server_core::protocol::{lineage_guidance, ErrorCode, QueuePlace, QueuedPlace};
+use ::shared::git::canonical_path;
+use ::store::location::database_path_in;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
 
-/// The fork's index-write ops and `uninit`; this server routes `sync`, `seed`, `init`, `index` and `uninit` and
-/// answers the others as not routed.
-const FORK_OPS: [&str; 7] = ["init", "index", "reindex", "sync", "seed", "release", "uninit"];
+const FORK_OPS: [&str; 6] = ["init", "index", "reindex", "sync", "release", "uninit"];
 
 type WriteReply = Result<Value, (ErrorCode, String, Option<&'static str>)>;
 
 impl Session {
-    /// The `result` of `ccting/indexWrite {op, root, folder?, quiet?}`, or the error to reply with (code,
-    /// message, and the `errorName` for `data` when the error has one). As the fork's `handleIndexWrite`, a session
-    /// that is not the ccting CLI's control connection is refused first, invalid request ("ccting/indexWrite
-    /// is only for the ccting CLI"), before any param is read. Params are then checked in the fork's order, each
-    /// failure invalid params with no name: an `op` missing, not a string or not one of `FORK_OPS` ("Unknown op:
-    /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a `root`
-    /// that is not absolute ("The root must be an absolute path: <root>"); then a `folder` (the CLI's raw
-    /// `CCTING_DIR`; absent or null: the default folder) that is not a string ("Invalid folder"), both read by
-    /// `folder_and_quiet`. `quiet` (a bool, false when absent) is passed on only by `index`. `reindex` and
-    /// `release` are not routed, and an engine with no builder routes nothing. A `sync` and a `seed` work in the
-    /// request's folder, keyed by `folder_key` at the root (None: the server's own folder). A `sync` goes to the
-    /// engine's builder as `held_sync` says, which queues it and answers when done (the request waits with it, with
-    /// no timer), and `sync_answer` gives the reply. A root another writer process owns is the error naming that
-    /// writer, worded by `writer_lock_held_message` from the root's writer lock in that folder (the builder's answer
-    /// carries no message for it). The other routed ops go to the builder as `builder_write` says and the request
-    /// waits for the builder's answer; for `index` and `uninit` the server opens none of that root and folder until
-    /// the builder answers. An `init` or `index` hands `events` each of the build's progress reports as an
-    /// `index_write_event_line`, in order, before the reply. It is answered only on the ccting CLI's control
-    /// connection, and its `root` is still not checked against an anchor.
     pub(super) fn index_write(&self, params: Option<&Value>, events: &mut dyn FnMut(&str)) -> WriteReply {
         if !self.control_client {
             let message = "ccting/indexWrite is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
         }
-        let invalid = |message: String| Err((ErrorCode::InvalidParams, message, None));
-        let op = match params.and_then(|p| p.get("op")) {
-            Some(Value::String(op)) if FORK_OPS.contains(&op.as_str()) => op.as_str(),
-            Some(Value::String(op)) => return invalid(format!("Unknown op: {op}")),
-            Some(other) => return invalid(format!("Unknown op: {other}")),
-            None => return invalid("Unknown op: undefined".to_string()),
-        };
-        let root = match params.and_then(|p| p.get("root")).and_then(Value::as_str) {
-            Some(root) if !root.trim().is_empty() => root,
-            _ => return invalid("Missing root".to_string()),
-        };
-        if !Path::new(root).is_absolute() {
-            return invalid(format!("The root must be an absolute path: {root}"));
-        }
-        let Some((folder, quiet)) = folder_and_quiet(params) else {
-            return invalid("Invalid folder".to_string());
-        };
+        let (op, root, folder, quiet) =
+            write_request(params).map_err(|message| (ErrorCode::InvalidParams, message, None))?;
         if matches!(op, "reindex" | "release") {
-            let reason = "this server routes only sync, seed, init, index and uninit";
+            let reason = "this server routes only sync, init, index and uninit";
             return Ok(json!({"routed": false, "reason": reason}));
+        }
+        if let Some(levels) = (op != "uninit").then(|| self.engine.lineage_over(root)).flatten() {
+            return Ok(guidance_reply(root, levels));
         }
         let Some(builder) = &self.engine.builder else {
             return Ok(json!({"routed": false, "reason": "the server has no index builder"}));
         };
-        let root = Path::new(root);
         if op != "sync" {
-            return builder_write(&self.engine.projects, builder.as_ref(), op, root, folder, quiet, events);
+            return builder_write(&self.engine, builder.as_ref(), op, root, folder, quiet, events);
         }
         let key = folder_key(root, folder);
-        let held_by = || {
-            let existing = ::builder::read_writer_lock_in(root, key.as_deref(), WRITER_LOCK_FILE);
-            writer_lock_held_message(existing.as_ref(), &writer_pid_path_in(root, key.as_deref(), WRITER_LOCK_FILE))
-        };
-        sync_answer(held_sync(builder.as_ref(), root, key.as_deref()), &held_by)
+        let queue_place = || builder.queue_place_in(root, key.as_deref(), true);
+        let bound = resolve_status_deadline(std::env::var(STATUS_DEADLINE_ENV).ok().as_deref());
+        if noop_sync_proven(&read_noop_sync_facts(&self.engine, builder, root, folder, key.as_deref(), bound)) {
+            return sync_answer(Some(Ok(up_to_date_sync_answer())), &queue_place);
+        }
+        let building = matches!(CliRoot::pick_for_sync(&self.engine, root, folder), CliRoot::Building(_));
+        held_sync(builder.as_ref(), root, key.as_deref(), building, &queue_place, || {
+            ::store::Store::needs_rebuild(&database_path_in(root, folder))
+        })
     }
 }
 
-/// The request's `folder` (the CLI's raw `CCTING_DIR`; None when absent or null) and `quiet` (false when absent
-/// or not a bool); None when `folder` is neither a string nor null.
+fn write_request(params: Option<&Value>) -> Result<(&str, &Path, Option<&str>, bool), String> {
+    let op = match params.and_then(|p| p.get("op")) {
+        Some(Value::String(op)) if FORK_OPS.contains(&op.as_str()) => op.as_str(),
+        Some(Value::String(op)) => return Err(format!("Unknown op: {op}")),
+        Some(other) => return Err(format!("Unknown op: {other}")),
+        None => return Err("Unknown op: undefined".to_string()),
+    };
+    let root = match params.and_then(|p| p.get("root")).and_then(Value::as_str) {
+        Some(root) if !root.trim().is_empty() => root,
+        _ => return Err("Missing root".to_string()),
+    };
+    if !Path::new(root).is_absolute() {
+        return Err(format!("The root must be an absolute path: {root}"));
+    }
+    let (folder, quiet) = folder_and_quiet(params).ok_or_else(|| "Invalid folder".to_string())?;
+    Ok((op, Path::new(root), folder, quiet))
+}
+
+fn guidance_reply(root: &Path, levels: usize) -> Value {
+    json!({"lineageGuidance": lineage_guidance(root, levels)})
+}
+
 fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
     let folder = match params.and_then(|p| p.get("folder")) {
         None | Some(Value::Null) => None,
@@ -93,17 +89,8 @@ fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
     Some((folder, quiet))
 }
 
-/// A routed `seed`, `init`, `index` or `uninit` of `root` in the index folder `folder`, asked of the builder and
-/// answered when it is done. `seed` is asked in `folder`'s key at the root (`folder_key`) and answers as
-/// `seed_answer` says, the others as `builder_write_answer` says. An
-/// `index` or `uninit` runs inside `projects.release_fenced_in` on the root and folder (spec rule 40's `uninit`
-/// bullet; for `index` the fence is the server's own choice): the server lets go of its handle there once the calls
-/// using it have finished, and opens none of that root and folder until the builder has answered, since the builder
-/// rebuilds or deletes that index; a tool call meanwhile waits. An `uninit`'s result is `{"removed": bool}`, true
-/// when an index folder was deleted. An `init` or `index` asks the builder's `init_with_progress` or
-/// `index_with_progress` and hands `events` each progress report as an `index_write_event_line` as it comes.
 fn builder_write(
-    projects: &OpenProjects,
+    engine: &Engine,
     builder: &dyn ProjectBuilder,
     op: &str,
     root: &Path,
@@ -111,43 +98,50 @@ fn builder_write(
     quiet: bool,
     events: &mut dyn FnMut(&str),
 ) -> WriteReply {
+    let key = folder_key(root, folder);
+    let builder_folder = key.as_deref();
+    let projects = &engine.projects;
+    let queue_place = || builder.queue_place_in(root, builder_folder, true);
     let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
     match op {
-        "seed" => Ok(seed_answer(builder.seed_in(root, folder_key(root, folder).as_deref()))),
-        "init" => builder_write_answer(builder.init_with_progress(root, folder, &mut progress)),
+        "init" => builder_write_answer(builder.init_with_progress(root, builder_folder, &mut progress), &queue_place),
         "index" => builder_write_answer(projects.release_fenced_in(root, folder, || {
-            builder.index_with_progress(root, folder, quiet, &mut progress)
-        })),
-        _ => {
-            let removed = projects.release_fenced_in(root, folder, || builder.remove_index(root, folder));
-            builder_write_answer(removed.map(|r| r.map(|removed| json!({"removed": removed}))))
-        }
+            builder.index_with_progress(root, builder_folder, quiet, &mut progress)
+        }), &queue_place),
+        _ => builder_write_answer(projects.release_fenced_in(root, folder, || {
+            let _fence = ::repo_state::fence_freshness_measurements(&database_path_in(&canonical_path(root), folder));
+            builder.remove_index(root, builder_folder)
+        }), &queue_place),
     }
 }
 
-/// `ProjectBuilder::sync_in` on `root` in the folder `folder` keys; when the builder does not hold the root there,
-/// it is asked to hold it (`ensure_in` anchored at the root itself, in that folder) and the sync is asked once more,
-/// and that second answer stands, a `NotHeld` included. Any other first answer stands as it is.
-fn held_sync(
+pub(super) fn held_sync(
     builder: &dyn ProjectBuilder,
     root: &Path,
     folder: Option<&str>,
-) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
-    match builder.sync_in(root, folder) {
-        Some(Err(WatchSyncError::NotHeld(_))) => {
-            builder.ensure_in(root, root, folder);
-            builder.sync_in(root, folder)
-        }
-        first => first,
+    building: bool,
+    queue_place: &dyn Fn() -> Option<QueuePlace>,
+    needs_rebuild: impl FnOnce() -> bool,
+) -> WriteReply {
+    let pending = || Ok(building_write_reply(match queue_place() {
+        Some(QueuePlace::Queued { jobs_ahead, cold_builds_ahead }) => Some(QueuedPlace { jobs_ahead, cold_builds_ahead }),
+        _ => None,
+    }));
+    if building {
+        return pending();
     }
-}
-
-/// The `result` of a routed seed for `ProjectBuilder::seed_in`'s answer: the builder's outcome, `Failed` included,
-/// since the builder answers a failed seed as a result; `None` (the builder cannot help, e.g. stopped) is not
-/// routed.
-fn seed_answer(outcome: Option<SeedOutcome>) -> Value {
-    match outcome {
-        Some(outcome) => json!({"routed": true, "result": outcome}),
-        None => json!({"routed": false, "reason": "the index builder is not running"}),
+    let first = builder.sync_in(root, folder);
+    if !matches!(first, Some(Err(WatchSyncError::NotHeld(_)))) {
+        return sync_answer(first, queue_place);
     }
+    match builder.ensure_in(root, root, folder) {
+        ProjectEnsureOutcome::Building { .. } => return pending(),
+        ProjectEnsureOutcome::OverCeiling { root, levels } => return Ok(guidance_reply(&root, levels)),
+        _ => {}
+    }
+    let retry = builder.sync_in(root, folder);
+    if matches!(retry, Some(Err(WatchSyncError::NotHeld(_)))) && needs_rebuild() {
+        return pending();
+    }
+    sync_answer(retry, queue_place)
 }

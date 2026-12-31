@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Default options are the fork's unconstrained, 30-row, prefix-inclusive scan.
 use super::NameSubstringOptions;
 #[test]

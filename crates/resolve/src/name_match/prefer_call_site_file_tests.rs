@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Port of resolution.test.ts `preferCallSiteFile` cases: the call site's own file first, order kept.
 
 use super::prefer_call_site_file;

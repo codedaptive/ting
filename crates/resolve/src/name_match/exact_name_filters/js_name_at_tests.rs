@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::js_name_at::js_name_at;
 
 /// Fork name-matcher.ts:14046: the name at the offset with no `[\w$]` after it.

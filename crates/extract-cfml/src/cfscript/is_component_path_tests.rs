@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Component paths as COMPONENT_PATH accepts them.
 
 use super::is_component_path;

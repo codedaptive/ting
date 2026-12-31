@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `match_go_qualified`: a project import binds the package's own exported member, and no other reference.
 
 use super::match_go_qualified::match_go_qualified;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! One body line of an `@interface` (fork name-matcher.ts:8577-8584).
 
 use std::collections::HashMap;

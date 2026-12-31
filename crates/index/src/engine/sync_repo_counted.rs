@@ -1,5 +1,3 @@
-//! `sync_repo_counted`: `sync_repo`, with the not-indexed counts of its whole-tree walk.
-
 use std::cell::Cell;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -8,9 +6,10 @@ use std::time::Instant;
 use super::heal_zero_node_rows::heal_zero_node_rows;
 use super::job_mark::JobMark;
 use super::never_parsed::never_parsed;
-use super::scope_digest::scope_digest;
+use super::scope_digest;
 use ::repo_state::engine::merge_candidates::merge_candidates;
 use super::run_sync::run_sync;
+use super::sync_framework_names::sync_framework_names;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
 use ::source_files::{scan_directory_with_options, ScanSkipStats, SourceStat};
@@ -55,7 +54,8 @@ pub(crate) fn sync_repo_counted(
     let files_checked = paths.len();
     let candidates = merge_candidates(paths.clone(), records.into_iter().map(|record| {
         let never_parsed = never_parsed(&record);
-        (record.path, record.content_hash, Some(SourceStat { size: record.size, modified_at: record.modified_at }), never_parsed)
+        let stat = SourceStat { size: record.size, modified_at: record.modified_at };
+        (record.path, record.content_hash, Some((stat, record.indexed_at)), never_parsed)
     }).collect());
     let run = SyncRun {
         root,
@@ -72,6 +72,6 @@ pub(crate) fn sync_repo_counted(
         full: true,
         not_indexed: Some(not_indexed.clone()),
     };
-    let result = run_sync(&run, scope, mark, search, progress)?;
+    let result = run_sync(&run, scope, mark, search, progress, sync_framework_names)?;
     Ok((result, not_indexed))
 }

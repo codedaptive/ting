@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_probe_tests_support::{find, with_pascal_at};
 use super::pascal_test_extractor_tests_support::{contains, extract, node};
 use ::shared::{Language, NodeKind};

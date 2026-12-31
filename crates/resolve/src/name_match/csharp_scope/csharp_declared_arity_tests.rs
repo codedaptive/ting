@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `csharpDeclaredArity` (`name-matcher.ts:8200-8216`).
 
 use super::csharp_declared_arity::csharp_declared_arity;

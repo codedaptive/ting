@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Original-text location, UTF-16 coordinates, continuation bounds, and the Rust-only call-shape gate.
 
 use super::{rust_call_shape, RustCallShapeKind};

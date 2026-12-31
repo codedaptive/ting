@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_go_type_keyword;
 
 #[test]

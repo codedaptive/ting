@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::format_grep_result::format_grep_result;
 use crate::grep::result::GrepGroup;
 use crate::grep::result::GrepHit;
@@ -148,7 +149,7 @@ fn codex_memory_store_fork_golden_prefix() {
     ));
     r.groups.push(group(tests, "CodexMemoryTests.secureState", "L41-L57", 0, &[(45, "try CodexMemoryStore.save(CodexMemoryConfiguration(), homeDirectory: home)"), (48, "try CodexMemoryStore.saveState(state, sessionID: \"thread/unsafe\", homeDirectory: home)"), (49, "#expect(CodexMemoryStore.load(homeDirectory: home)?.mode == .augment)"), (50, "#expect(CodexMemoryStore.loadState(sessionID: \"thread/unsafe\", homeDirectory: home).observedMOOTWrite)"), (55, "CodexMemoryStore.removeState(sessionID: \"thread/unsafe\", homeDirectory: home)")]));
     r.total_hits = 20;
-    let golden = include_str!("../../../../tessera/tests/parity/golden/fork/grep/codex-memory-store.txt");
+    let golden = include_str!("../../../../ccting/tests/parity/golden/fork/grep/codex-memory-store.txt");
     assert_eq!(
         format!("{}--- exit 0 ---\n", format_grep_result(&r)),
         golden
@@ -199,7 +200,7 @@ fn strict_insert_entry_fork_golden_prefix() {
         federation,
         group(fed, "FedOutboxStore.insertEntry", "L338-L354", 0, &[(338, "private static func insertEntry(")]),
     ], true);
-    let golden = include_str!("../../../../tessera/tests/parity/golden/fork/grep/insert-entry-strict.txt");
+    let golden = include_str!("../../../../ccting/tests/parity/golden/fork/grep/insert-entry-strict.txt");
     assert_eq!(
         format!("{}--- exit 0 ---\n", format_grep_result(&r)),
         golden

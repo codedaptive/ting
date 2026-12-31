@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_js_word;
 
 // `/^\w+$/` without the `u` flag: ASCII letters, digits and `_` only, at least one.

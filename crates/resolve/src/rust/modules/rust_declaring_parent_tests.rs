@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_declaring_parent::rust_declaring_parent;
 use super::rust_file_module::rust_file_module;
 use super::rust_module::RustModule;

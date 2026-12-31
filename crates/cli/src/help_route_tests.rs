@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The help words and what each asks for.
 
 use super::help_route::help_route;

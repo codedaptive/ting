@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::completion`: Unrecorded, Incomplete and Complete from the store's own mark and count.
 
 mod integration {

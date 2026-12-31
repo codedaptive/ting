@@ -123,6 +123,10 @@ mod prepare_file_section_tests;
 #[cfg(test)]
 mod read_explore_file_tests;
 #[cfg(test)]
+mod read_explore_file_integration_tests;
+#[cfg(test)]
+mod prepare_file_section_integration_tests;
+#[cfg(test)]
 mod render_cluster_tests;
 #[cfg(test)]
 mod render_explore_files_tests;

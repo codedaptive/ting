@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::collections::HashMap;
 
 use super::index_test_support::{store_in, write};

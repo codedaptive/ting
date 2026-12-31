@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Lifecycle of the discovery fixtures from `temp_tree`: canonical, unique roots are cleaned up on drop and unwind,
 //! overlapping fixtures remain usable, git reads an empty global config, and the process-named config path stays absent.
 
@@ -12,7 +13,7 @@ use crate::discovery_support::{make_repo, scan, temp_tree, write};
 
 /// Process-specific config path checked for leaks; null-device configuration needs no file here.
 fn gitconfig_file() -> PathBuf {
-    std::env::temp_dir().join(format!("tessera-discovery-gitconfig-{}", std::process::id()))
+    std::env::temp_dir().join(format!("ting-discovery-gitconfig-{}", std::process::id()))
 }
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::open_writer_with_busy_timeout`: a second writer fails fast, with `is_busy`, while the first holds the lock.
 
 mod integration {

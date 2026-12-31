@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `DartMemo::clear` forgets the Dart library model, each file's local scopes and the chain-link typing's memos, so
 //! all are worked out again from the files as they are now.
 

@@ -1,6 +1,6 @@
 //! `sweep_worktrees`: one sweep of the registry, tearing down every gone root (fork 4fdda779 teardown.ts
 //! `sweepWorktrees`).
-//! Proved by the zit_ tests in crates/tessera/tests/sync/builder_teardown.rs.
+//! Proved by the zit_ tests in crates/ccting/tests/sync/builder_teardown.rs.
 
 use std::path::Path;
 

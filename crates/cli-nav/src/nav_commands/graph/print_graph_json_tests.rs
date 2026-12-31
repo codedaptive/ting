@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The fork prints `JSON.stringify(value, null, 2)` and a newline: two-space indent, `": "`, empty containers as
 //! `[]`/`{}`, and numbers as JavaScript spells them (`1`, not `1.0`; `1e+21`; `-0` as `0`; NaN and infinities as
 //! `null`).

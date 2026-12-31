@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Code families: web, native, python and the like cross; config and markup never do.
 
 use super::crosses_code_boundary;

@@ -1,22 +1,40 @@
-//! `write_base_tables`: replace the sidecar's tables with a rebuild's.
+use persistence_kit::{
+    BackendConfiguration, SqliteShard, Storage, StorageResult,
+    TypedValue::{Int, Null, Text},
+};
 
-use persistence_kit::{Storage, StoragePredicate};
-
-use super::run_in_transaction::run_in_transaction;
-use super::transaction_failure::TransactionFailure;
-use crate::search::corpus::build_base::PROGRESS_PULSE_EVERY;
-use crate::search::corpus::doc_row::doc_row;
+use super::base_doc_rows::base_doc_rows;
 use crate::search::corpus::doc_tier::DocTier;
+use crate::search::corpus::insert_rows_chunked::insert_rows_chunked;
 use crate::search::corpus::search_meta::SearchMeta;
-use crate::search::corpus::write_search_meta::write_search_meta;
+use crate::search::corpus::unsynced_shard::unsynced_shard;
 
-/// In one transaction on `storage` (`run_in_transaction`): every `search_docs` row becomes one `DocTier::Base` row
-/// per `(node id, file path, tokens)` of `docs`, and `search_meta` points at base `generation` with the new live
-/// corpus totals, a bumped delta generation and no stamp or stamp basis (the caller empties the delta tier next).
-/// Returns the meta written.
-/// `progress` is called after every `PROGRESS_PULSE_EVERY` rows inserted.
-/// An error in the writes rolls the transaction back; a failed commit may leave the connection's transaction state
-/// unknown, so on any error the caller closes `storage`'s connection.
+const TABLES_DDL: &str = "CREATE TABLE search_docs (
+    node_id TEXT NOT NULL PRIMARY KEY,
+    file_path TEXT NOT NULL,
+    length INTEGER NOT NULL,
+    tier INTEGER NOT NULL
+);
+CREATE TABLE search_meta (
+    id INTEGER NOT NULL PRIMARY KEY,
+    documents INTEGER NOT NULL,
+    total_tokens INTEGER NOT NULL,
+    base_generation INTEGER NOT NULL,
+    delta_generation INTEGER NOT NULL,
+    store_revision INTEGER,
+    stamp_basis INTEGER
+);";
+const DOC_COLUMNS: &[&str] = &["node_id", "file_path", "length", "tier"];
+const META_COLUMNS: &[&str] = &[
+    "id",
+    "documents",
+    "total_tokens",
+    "base_generation",
+    "delta_generation",
+    "store_revision",
+    "stamp_basis",
+];
+
 pub(super) fn write_base_tables(
     storage: &dyn Storage,
     docs: &[(&str, &str, Vec<String>)],
@@ -24,34 +42,61 @@ pub(super) fn write_base_tables(
     old: SearchMeta,
     progress: &mut dyn FnMut(),
 ) -> Result<SearchMeta, String> {
-    let failed = |err: &dyn std::fmt::Display| format!("search sidecar: rebuild: {err}");
-    let mut written = SearchMeta::default();
-    let outcome = run_in_transaction(storage, &mut |rows| {
-        rows.delete("search_docs", &StoragePredicate::IsTrue)
-            .map_err(|err| failed(&err))?;
-        let mut total_tokens = 0;
-        for (index, (id, file, tokens)) in docs.iter().enumerate() {
-            let length = tokens.len() as i64;
-            rows.insert("search_docs", doc_row(id, file, length, DocTier::Base))
-                .map_err(|err| failed(&err))?;
-            total_tokens += length;
-            if (index + 1) % PROGRESS_PULSE_EVERY == 0 {
-                progress();
-            }
-        }
-        written = SearchMeta {
-            documents: docs.len() as i64,
-            total_tokens,
-            base_generation: generation,
-            delta_generation: old.delta_generation + 1,
-            store_revision: None,
-            content_basis: false,
-        };
-        write_search_meta(rows, &written)
-    });
-    match outcome {
-        Ok(()) => Ok(written),
-        Err(TransactionFailure::Block(err)) => Err(err),
-        Err(TransactionFailure::Begin(err) | TransactionFailure::Commit(err)) => Err(failed(&err)),
-    }
+    let BackendConfiguration::Sqlite { path, .. } = &storage.configuration().backend else {
+        return Err("search sidecar: rebuild: the sidecar is not a SQLite file".into());
+    };
+    let path = format!("{path}.tables.shard");
+    let prepared = base_doc_rows(docs, progress);
+    SqliteShard::remove_file(&path);
+    let (rows, total_tokens) = prepared?;
+    let meta = SearchMeta {
+        documents: docs.len() as i64,
+        total_tokens,
+        base_generation: generation,
+        delta_generation: old.delta_generation + 1,
+        store_revision: None,
+        content_basis: false,
+    };
+    let result = (|| -> StorageResult<()> {
+        let shard = unsynced_shard(&path, storage.configuration(), TABLES_DDL)?;
+        insert_rows_chunked(
+            &shard,
+            "search_docs",
+            DOC_COLUMNS,
+            &rows,
+            |&(id, file, length)| {
+                vec![
+                    Text(id.into()),
+                    Text(file.into()),
+                    Int(length),
+                    Int(DocTier::Base as i64),
+                ]
+            },
+            progress,
+        )?;
+        shard.insert(
+            "search_meta",
+            META_COLUMNS,
+            &[vec![
+                Int(1),
+                Int(meta.documents),
+                Int(meta.total_tokens),
+                Int(meta.base_generation),
+                Int(meta.delta_generation),
+                Null,
+                Null,
+            ]],
+        )?;
+        shard.close()?;
+        let docs = DOC_COLUMNS.join(", ");
+        let fields = META_COLUMNS.join(", ");
+        storage.merge_shard(&path, &[
+            "DELETE FROM search_docs".into(),
+            format!("INSERT INTO search_docs ({docs}) SELECT {docs} FROM shard.search_docs ORDER BY node_id"),
+            format!("INSERT OR REPLACE INTO search_meta ({fields}) SELECT {fields} FROM shard.search_meta"),
+        ])
+    })();
+    SqliteShard::remove_file(&path);
+    result.map_err(|err| format!("search sidecar: rebuild: {err}"))?;
+    Ok(meta)
 }

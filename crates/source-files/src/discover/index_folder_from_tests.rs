@@ -1,3 +1,4 @@
+// codechi:test zut
 use std::ffi::OsStr;
 
 use crate::discover::index_folder_from;

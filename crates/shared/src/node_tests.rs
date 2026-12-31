@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `Node` keeps CodeGraph's JSON shape: camelCase keys, absent optionals omitted.
 
 use super::{Language, Node, NodeKind, Visibility};

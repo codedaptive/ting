@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `OffsetMap::utf8_point` in both encodings.
 
 use crate::tree_sitter::{OffsetMap, ParseEncoding};

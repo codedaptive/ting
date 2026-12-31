@@ -1,13 +1,13 @@
+// codechi:test rit
 use super::test_builder::RecordingBuilder;
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{BuildAnswer, PathsSync, RefusalReason, RefusedPath, SyncAnswer};
-use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
+use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace, PathsSyncRace, QueuePlace};
 use ::watch_sync::WatchSyncError;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
-/// A sync that added `added` files, modified one and removed one; its other counts are set so a wrong sum shows.
 fn synced(added: usize) -> SyncAnswer {
     SyncAnswer {
         success: true,
@@ -38,20 +38,29 @@ fn synced(added: usize) -> SyncAnswer {
             warnings: vec![],
         },
         warnings: vec![],
+        not_read: vec![],
     }
 }
 
 struct FakeBuilder {
-    answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
+    queue_place: Option<QueuePlace>,
+    ask: std::sync::OnceLock<bool>,
+    answer: Option<Result<SyncAnswer, WatchSyncError>>,
     roots: Mutex<Vec<PathBuf>>,
 }
 
 impl ProjectBuilder for FakeBuilder {
+    fn queue_place_in(&self, _: &Path, _: Option<&str>, ask: bool) -> Option<QueuePlace> {
+        assert!(matches!(self.answer, Some(Err(WatchSyncError::NotHeld(_)))));
+        self.ask.set(ask).unwrap();
+        self.queue_place.clone()
+    }
+
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<SyncAnswer, WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_path_buf());
         self.answer.clone()
     }
@@ -60,8 +69,8 @@ impl ProjectBuilder for FakeBuilder {
     fn stop(&self) {}
 }
 
-fn builder(answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>) -> Arc<FakeBuilder> {
-    Arc::new(FakeBuilder { answer, roots: Mutex::new(Vec::new()) })
+fn builder(answer: Option<Result<SyncAnswer, WatchSyncError>>) -> Arc<FakeBuilder> {
+    Arc::new(FakeBuilder { answer, queue_place: None, ask: Default::default(), roots: Mutex::new(Vec::new()) })
 }
 
 #[test]
@@ -73,13 +82,38 @@ fn zut_hold_asks_the_builder_to_ensure_the_root_anchored_at_itself() {
 
 #[test]
 fn zut_sync_now_counts_the_files_the_sync_added_modified_or_removed() {
-    let rows: [(&str, Option<SyncAnswer>, usize); 2] = [
-        ("2 added, 1 modified, 1 removed", Some(synced(2)), 4),
-        ("a root another process owns", None, 0),
-    ];
-    for (case, answer, expected) in rows {
+    let failed = Err(FreshSyncError::Failed("the sync did not finish".into()));
+    for (case, answer, expected) in [
+        ("2 added, 1 modified, 1 removed", synced(2), Ok(4)),
+        ("no changes", super::synced(&[], &[], &[]), Ok(0)),
+        ("unfinished", SyncAnswer { success: false, ..synced(2) }, failed.clone()),
+        ("cancelled", SyncAnswer { cancelled: true, ..synced(2) }, failed),
+    ] {
         let handle = BuilderFreshSync::new(builder(Some(Ok(answer))));
-        assert_eq!(handle.sync_now(Path::new("/fresh/root")), Ok(expected), "{case}");
+        assert_eq!(handle.sync_now(Path::new("/fresh/root")), expected, "{case}");
+    }
+}
+
+#[test]
+fn zut_sync_now_records_a_queue_place_only_for_not_held() {
+    let queued = Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 });
+    for (case, error, queue_place, expected) in [
+        ("queued", WatchSyncError::NotHeld("x".into()), queued.clone(), Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 })),
+        ("running", WatchSyncError::NotHeld("x".into()), Some(QueuePlace::Running), Some(QueuePlace::Running)),
+        ("absent", WatchSyncError::NotHeld("x".into()), Some(QueuePlace::NotQueued), None),
+        ("not queued", WatchSyncError::NotHeld("x".into()), None, None),
+        ("failed", WatchSyncError::Failed("x".into()), queued, None),
+    ] {
+        let builder = Arc::new(FakeBuilder {
+            ask: Default::default(),
+            answer: Some(Err(error)),
+            queue_place,
+            roots: Mutex::default(),
+        });
+        let handle = BuilderFreshSync::new(builder.clone());
+        assert_eq!(handle.sync_now(Path::new("/fresh/root")), Err(FreshSyncError::Failed("x".into())), "{case}");
+        assert_eq!(handle.queued_place(), expected, "{case}");
+        assert_eq!(builder.ask.get(), if case == "failed" { None } else { Some(&true) }, "{case}");
     }
 }
 
@@ -103,7 +137,7 @@ fn failure_maps_to_failed_with_the_message() {
 
 #[test]
 fn sync_passes_the_root_unchanged_to_the_builder() {
-    let builder = builder(Some(Ok(None)));
+    let builder = builder(Some(Ok(synced(0))));
     let _ = BuilderFreshSync::new(builder.clone()).sync_now(Path::new("/fresh/root/../other"));
     assert_eq!(*builder.roots.lock().unwrap(), [PathBuf::from("/fresh/root/../other")]);
 }
@@ -115,9 +149,29 @@ impl ProjectBuilder for BlockingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, _: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, _: &Path) -> Option<Result<SyncAnswer, WatchSyncError>> {
         let _ = self.0.lock().unwrap().recv();
-        Some(Ok(Some(synced(0))))
+        Some(Ok(synced(0)))
+    }
+
+    fn release(&self, _: &Path) {}
+    fn stop(&self) {}
+}
+
+struct BlockingPathsBuilder {
+    blocked: Mutex<mpsc::Receiver<()>>,
+    asked: Mutex<Vec<(PathBuf, Vec<String>)>>,
+}
+
+impl ProjectBuilder for BlockingPathsBuilder {
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
+        ProjectEnsureOutcome::default()
+    }
+
+    fn sync_paths(&self, root: &Path, paths: &[String]) -> Option<Result<PathsSync, WatchSyncError>> {
+        self.asked.lock().unwrap().push((root.to_path_buf(), paths.to_vec()));
+        let _ = self.blocked.lock().unwrap().recv();
+        Some(Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 }))
     }
 
     fn release(&self, _: &Path) {}
@@ -131,7 +185,7 @@ impl ProjectBuilder for PanickingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, _: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, _: &Path) -> Option<Result<SyncAnswer, WatchSyncError>> {
         panic!("builder panic");
     }
 
@@ -153,7 +207,7 @@ fn zut_sync_within_reports_timeout_when_builder_does_not_answer() {
 
 #[test]
 fn zut_sync_within_returns_changed_file_count() {
-    let handle = BuilderFreshSync::new(builder(Some(Ok(Some(synced(2))))));
+    let handle = BuilderFreshSync::new(builder(Some(Ok(synced(2)))));
 
     assert_eq!(handle.sync_within(Path::new("/fresh/root"), Duration::from_secs(30)), Ok(4));
 }
@@ -197,8 +251,8 @@ fn zut_sync_within_maps_builder_panic_to_failed() {
 
 #[test]
 fn zut_sync_racing_answers_done_with_the_translated_answer() {
-    let rows: [(&str, Option<Result<Option<SyncAnswer>, WatchSyncError>>, Result<usize, FreshSyncError>); 3] = [
-        ("an answer", Some(Ok(Some(synced(2)))), Ok(4)),
+    let rows: [(&str, Option<Result<SyncAnswer, WatchSyncError>>, Result<usize, FreshSyncError>); 3] = [
+        ("an answer", Some(Ok(synced(2))), Ok(4)),
         ("no builder", None, Err(FreshSyncError::NoBuilder)),
         ("a held lock", Some(Err(WatchSyncError::LockUnavailable("m".into()))), Err(FreshSyncError::LockContended("m".into()))),
     ];
@@ -231,6 +285,47 @@ mod integration {
         };
         release.send(()).unwrap();
         assert_eq!(settled.recv(), Ok(Ok(2)));
+    }
+
+    #[test]
+    fn zit_sync_paths_racing_hands_back_the_still_running_sync() {
+        let (release, blocked) = mpsc::channel();
+        let builder = Arc::new(BlockingPathsBuilder { blocked: Mutex::new(blocked), asked: Mutex::new(Vec::new()) });
+        let handle = BuilderFreshSync::new(builder.clone());
+        let (returned, outcome) = mpsc::channel();
+        std::thread::spawn(move || {
+            let race = handle.sync_paths_racing(Path::new("/fresh/root"), &["src/a.rs".into()], Duration::from_millis(20));
+            let _ = returned.send(race);
+        });
+
+        let PathsSyncRace::StillRunning(settled) = outcome.recv_timeout(Duration::from_secs(5)).unwrap() else {
+            panic!("the builder has not answered by the bound");
+        };
+        release.send(()).unwrap();
+        assert_eq!(
+            settled.recv_timeout(Duration::from_secs(5)),
+            Ok(Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 }))
+        );
+        assert_eq!(*builder.asked.lock().unwrap(), [(PathBuf::from("/fresh/root"), vec!["src/a.rs".to_string()])]);
+    }
+
+    #[test]
+    fn zit_sync_paths_racing_answers_done_when_builder_finishes_in_time() {
+        let builder = Arc::new(PathsBuilder {
+            answer: Some(Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 })),
+            asked: Mutex::new(Vec::new()),
+        });
+        let handle = BuilderFreshSync::new(builder.clone());
+        let (returned, outcome) = mpsc::channel();
+        std::thread::spawn(move || {
+            let race = handle.sync_paths_racing(Path::new("/fresh/root"), &["src/a.rs".into()], Duration::from_secs(30));
+            let _ = returned.send(race);
+        });
+        let PathsSyncRace::Done(answer) = outcome.recv_timeout(Duration::from_secs(35)).unwrap() else {
+            panic!("the builder answered within the bound");
+        };
+        assert_eq!(answer, Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 }));
+        assert_eq!(*builder.asked.lock().unwrap(), [(PathBuf::from("/fresh/root"), vec!["src/a.rs".to_string()])]);
     }
 }
 

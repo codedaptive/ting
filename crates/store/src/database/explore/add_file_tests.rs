@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The graph fixture stores the requested edge count and indexed generated flag.
 
 mod integration {

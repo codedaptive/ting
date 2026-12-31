@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::engine_test_support::{hand_store, node};
 use super::heal_zero_node_rows::heal_zero_node_rows;
 use ::shared::{ExtractionError, FileRecord, Language, Severity};
@@ -13,7 +14,9 @@ fn record(path: &str, language: Language, node_count: u32, errors: Option<Vec<Ex
         indexed_at: 1,
         node_count,
         errors,
+        test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

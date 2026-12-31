@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's `c-statement-macro-names` test (4fdda779) through `extract_file`: a C macro used as a statement, with a
 //! block or the next statement where its `;` would be, is still referenced by the function that writes it; and the
 //! sources the fork parses without an error extract without a deferral (a parse error comes back as `Err`).

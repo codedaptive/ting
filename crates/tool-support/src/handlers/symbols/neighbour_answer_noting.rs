@@ -1,7 +1,7 @@
 //! `neighbour_answer_noting`: the answer of `callers` and `callees`, noting the files it shows.
 //! No sibling test: `neighbour_answer_tests.rs` proves the answer through `neighbour_answer`, and
 //! `tokens_saved_baseline_callers_follow_shown_callers_and_repeat_credits_zero`
-//! (crates/tessera/tests/tools/tool_tokens_saved_baseline.rs) proves the files it notes.
+//! (crates/ccting/tests/tools/tool_tokens_saved_baseline.rs) proves the files it notes.
 
 use std::cell::RefCell;
 

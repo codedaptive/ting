@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::path::Path;
 use super::{changed_files, ChangeStatus, LineRange};
 use super::fake_vcs_tests::FakeVcs;

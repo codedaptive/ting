@@ -1,22 +1,31 @@
-//! Longer than its code: each case runs the write on the overlay handle and on a plain index built beside it, compares
-//! the two and checks the base file unchanged.
+// codechi:test rit
 
 mod integration {
+    use std::collections::BTreeSet;
+
     use shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 
     use super::super::layered_row_id_writes_fixture_tests::{assert_base_unchanged, hidden_reference_id, named, pair, state};
     use crate::database::test_store::reference;
-    use crate::Store;
+    use crate::layer_file::OverrideCause;
+    use crate::{HideCauses, Store};
 
     type Picks = fn(&Store) -> Vec<UnresolvedReference>;
 
-    /// The references from `from` as `store` hands them out, row ids set.
     fn from(store: &Store, from: &str) -> Vec<UnresolvedReference> {
         store.references_from(from, &[ReferenceKind::Edge(EdgeKind::Calls)]).unwrap()
     }
 
     fn numbered(name: &str, row_id: Option<i64>) -> UnresolvedReference {
         UnresolvedReference { row_id, ..reference("g", name, "g.ts") }
+    }
+
+    fn cause(name: &str) -> BTreeSet<OverrideCause> {
+        BTreeSet::from([OverrideCause::Name(name.into())])
+    }
+
+    fn every(references: &[UnresolvedReference]) -> HideCauses<i64> {
+        references.iter().filter_map(|reference| reference.row_id).map(|id| (id, cause("park"))).collect()
     }
 
     #[test]
@@ -45,8 +54,9 @@ mod integration {
         ];
         for (case, picks, parked, failed, pending) in cases {
             let pair = pair("layered-park-references");
-            assert_eq!(pair.handle.park_references(&picks(&pair.handle)).unwrap(), parked, "{case}: handle");
-            assert_eq!(pair.plain.park_references(&picks(&pair.plain)).unwrap(), parked, "{case}: plain");
+            let picked = picks(&pair.handle);
+            assert_eq!(pair.handle.park_references(&picked, &every(&picked)).unwrap(), parked, "{case}: handle");
+            assert_eq!(pair.plain.park_references(&picks(&pair.plain), &HideCauses::new()).unwrap(), parked, "{case}: plain");
             let (_, now_pending, now_failed) = state(&pair.handle);
             assert_eq!((now_failed, now_pending), (named(failed), named(pending)), "{case}: references");
             assert_eq!(state(&pair.handle), state(&pair.plain), "{case}: handle equals plain");
@@ -58,8 +68,9 @@ mod integration {
     fn zit_handle_parks_a_copied_sibling_by_the_same_id_in_a_later_call() {
         let pair = pair("layered-park-sibling-later");
         for store in [&pair.handle, &pair.plain] {
-            assert_eq!(store.park_references(&[from(store, "a")[0].clone()]).unwrap(), 1);
-            assert_eq!(store.park_references(&[from(store, "a")[1].clone()]).unwrap(), 1);
+            let first = [from(store, "a")[0].clone()];
+            assert_eq!(store.park_references(&first, &every(&first)).unwrap(), 1);
+            assert_eq!(store.park_references(&[from(store, "a")[1].clone()], &HideCauses::new()).unwrap(), 1);
         }
         assert_eq!(from(&pair.handle, "a").iter().map(|r| r.row_id.unwrap()).collect::<Vec<_>>(), [1, 2, 3]);
         let (_, pending, failed) = state(&pair.handle);

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::parse_uninstall_args::parse_uninstall_args;
 
 fn args(values: &[&str]) -> Vec<String> { values.iter().map(|v| (*v).to_owned()).collect() }

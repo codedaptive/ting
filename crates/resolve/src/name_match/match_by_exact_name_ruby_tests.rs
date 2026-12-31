@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Exact-name matching of a bare Ruby call: the class-scope gate (fork name-matcher.ts:14557, 14589) and the caller's
 //! kind among a class's instance and class method of one name (`rubyMethodsOfCallerKind`, fork `:14692`).
 

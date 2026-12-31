@@ -1,12 +1,10 @@
-//! Path pinning, context retrieval and focus-safe named seeding for one explore call.
 use super::{explore_file_exists, normalize_query_spelling, seed_explore_names, ExploreGather};
 use ::shared::NodeKind;
 use crate::explore::context::find_relevant_context;
 use crate::explore::context::FindRelevantContextOptions;
 use ::graph::graph::cobol_copybooks::find_named_copybooks;
 use ::graph::graph::reader::GraphReader;
-use ::server_core::projects::ProjectHandle;
-use ::tool_support::folder::is_outside_folder;
+use ::tool_support::folder::{is_outside_index_in, SparseTop};
 use ::tool_support::handlers::focus::in_focus;
 use ::tool_support::handlers::symbols::find_all_symbols;
 use ::tool_support::project::IndexedProject;
@@ -15,6 +13,7 @@ use ::search::search::paths::QueryPathOptions;
 use std::collections::{HashMap, HashSet};
 pub(crate) fn gather_explore(
     project: &IndexedProject,
+    top: &SparseTop,
     raw_query: &str,
     max_files: usize,
     prefixes: Option<&[String]>,
@@ -26,7 +25,7 @@ pub(crate) fn gather_explore(
         .map(|f| f.path)
         .collect::<Vec<_>>();
     let path_error = std::cell::RefCell::new(None);
-    let exists = |rel: &str| match explore_file_exists(project, rel) {
+    let exists = |rel: &str| match explore_file_exists(project, top, rel) {
         Ok(found) => found,
         Err(error) => {
             path_error.borrow_mut().get_or_insert(error);
@@ -70,7 +69,7 @@ pub(crate) fn gather_explore(
     let (outside_paths, unresolved_paths) = pins
         .unresolved_path_spans
         .into_iter()
-        .partition(|p| is_outside_folder(ProjectHandle::root(project), p));
+        .partition(|p| is_outside_index_in(project, top, p));
     let mut g = ExploreGather {
         query,
         match_query,

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Impact section spans and file grouping (`codegraph.ts:2828-2847` at `4fdda779`), with entries reached only through
 //! uncertain edges marked after their location (SPEC-ting-server rule 49), and the empty-radius line (rule 47).
 

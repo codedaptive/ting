@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_server::start;
 use super::request_project_release;
 use ::host_lock::control::ReleaseOutcome;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for prepare_run.
 use super::fake_orphans_io_tests::FakeIo;
 use super::fake_orphans_store_tests::{blast, edge, node, FakeStore};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_value_type`: only written evidence types a value: a literal macro, a struct literal, a
 //! constructor call, a binding in scope, a reference, a `Box::new` (which records its wrapper), and an unwrap of a
 //! `Result` or `Option` value. A path value is a binding (one segment), `None`, a unit variant's enum or the path itself; a
@@ -39,47 +40,56 @@ fn type_of(value: &str, depth: usize) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_vec_macro_is_a_vec_of_unknown_items() {
     assert_eq!(type_of("vec![1, 2]", 0).as_deref(), Some("Vec<_>"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_format_macro_is_a_string() {
     assert_eq!(type_of("format!(\"a\")", 0).as_deref(), Some("String"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_struct_literal_is_its_own_type() {
     assert_eq!(type_of("Thing { x: 0 }", 0).as_deref(), Some("Thing"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_associated_constructor_returns_the_type_its_signature_writes() {
     assert_eq!(type_of("Thing::new()", 0).as_deref(), Some("Thing"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_parameter_in_scope_is_its_declared_type() {
     assert_eq!(type_of("x", 0).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_reference_to_a_parameter_is_that_parameters_type() {
     assert_eq!(type_of("&x", 0).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_try_on_a_result_parameter_is_its_success_type() {
     assert_eq!(type_of("r?", 0).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_try_on_a_function_returning_an_option_is_its_payload() {
     assert_eq!(type_of("lone()?", 0).as_deref(), Some("Inner"));
 }
 
 /// Enhanced control (wrapper recorded): `Box::new(x)` is `x`'s type, held in a `Box` the lookup can see through.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_box_new_is_its_argument_type_held_in_a_box() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -103,11 +113,13 @@ fn a_box_new_is_its_argument_type_held_in_a_box() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_name_nothing_declares_has_no_type() {
     assert_eq!(type_of("nothing", 0), None);
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_value_past_the_depth_bound_has_no_type() {
     assert_eq!(type_of("x", 4), None);
 }

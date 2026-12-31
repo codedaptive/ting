@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Barrier, Mutex};
 use std::time::Duration;
@@ -294,6 +295,7 @@ mod integration {
     use std::time::Duration;
 
     use ::repo_state::git::temp_dir;
+    use ::shared::git::default_vcs;
     use ::store::Store;
 
     use crate::index::index_repo_with::index_repo_with;
@@ -327,6 +329,7 @@ mod integration {
             }),
             budget: Arc::new(|_, _| None),
             clock: Arc::new(SystemClock::new()),
+            ..IndexSeams::default()
         };
         let mut takes = Vec::new();
         let mut gated = false;
@@ -342,13 +345,13 @@ mod integration {
                 }
             }
         };
-        index_repo_with(&root, &store, &options, &mut NoSearchSink, &mut progress, None, seams).unwrap();
+        index_repo_with(&root, &store, &options, &mut NoSearchSink, &mut progress, None, seams, &default_vcs()).unwrap();
         assert!(gated);
         assert_eq!(takes, paths.iter().enumerate().map(|(i, path)| (i + 1, path.clone())).collect::<Vec<_>>());
 
         let serial = IndexOptions { threads: 1, window: 1, ..options };
         let seams = IndexSeams { budget: Arc::new(|_, _| None), ..IndexSeams::default() };
-        index_repo_with(&root, &reference, &serial, &mut NoSearchSink, &mut |_| {}, None, seams).unwrap();
+        index_repo_with(&root, &reference, &serial, &mut NoSearchSink, &mut |_| {}, None, seams, &default_vcs()).unwrap();
         let files = store.all_files().unwrap();
         assert_eq!(files, reference.all_files().unwrap());
         assert_eq!(files.iter().map(|file| &file.path).collect::<Vec<_>>(), paths.iter().collect::<Vec<_>>());

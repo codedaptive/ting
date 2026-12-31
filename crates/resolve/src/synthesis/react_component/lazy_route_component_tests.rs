@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::lazy_route_component::lazy_route_component;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::project_config::ProjectConfig;

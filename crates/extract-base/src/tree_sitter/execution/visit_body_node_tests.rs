@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests for `visit_body_node` (f2b04c92 tree-sitter.ts:7464-7745, visitForCallsAndStructure 7466), observed
 //! through native extractions of function bodies.
 

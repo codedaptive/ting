@@ -8,6 +8,8 @@
 pub(super) struct AffectedWalk {
     /// The test files reached, sorted: the changed files that are tests and the dependents that are.
     pub tests: Vec<String>,
+    /// Declared levels of the listed tests. A path-only test has no entry.
+    pub levels: std::collections::BTreeMap<String, String>,
     /// How many distinct dependents the walk met.
     pub traversed: usize,
     /// The entries of `tests` that no path of certain steps reaches within the depth, sorted: rule 49's

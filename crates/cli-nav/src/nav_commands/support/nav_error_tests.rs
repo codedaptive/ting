@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's `error()`: the error glyph, a space and the message, on stderr; the command then exits 1.
 
 use super::nav_error;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `GraphReader` for `StoreGraph`: every read over a real index equals `InMemoryGraph`'s over the same rows, order
 //! included; the reads the store does not have yet give their neutral result.
 

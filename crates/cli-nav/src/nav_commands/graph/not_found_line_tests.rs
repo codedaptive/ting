@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The not-found answer (`codegraph.ts:366-367,2770` at `4fdda779`): the info glyph painted blue,
 //! then the name, with the search's names as suggestions when it has any.
 

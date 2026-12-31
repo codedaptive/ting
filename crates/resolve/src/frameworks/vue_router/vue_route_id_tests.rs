@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::vue_route_id::vue_route_id;
 
 // Fork vue-router.ts:215-218.

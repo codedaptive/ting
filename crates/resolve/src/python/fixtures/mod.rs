@@ -1,11 +1,13 @@
 //! pytest fixtures: which functions are fixtures, which of them a test can take by name, and the class one returns.
 
+mod fixture_returned_class;
 mod is_decorated_fixture;
 mod is_fixture_in_reach;
 mod is_fixture_in_reach_with;
 mod is_pytest_fixture;
 mod plugged_fixture_modules;
 mod python_fixture_return_type;
+pub(crate) use fixture_returned_class::fixture_returned_class;
 pub(crate) use is_decorated_fixture::is_decorated_fixture;
 pub(crate) use is_fixture_in_reach::is_fixture_in_reach;
 pub(crate) use is_fixture_in_reach_with::is_fixture_in_reach_with;

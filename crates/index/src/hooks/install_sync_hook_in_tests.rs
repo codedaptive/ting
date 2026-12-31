@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `install_sync_hook_in`: all are integration tests in `mod integration`. Every case but the two that stop
 //! before any write (no hooks directory, line break in the path) writes real hook files under a temp folder. The
 //! case that replaces a rootless block of its own tree builds its expected block from the `hooks`-private
@@ -9,6 +10,7 @@ mod integration {
     use ::shared::PROGRAM_NAME;
 
     use super::super::hooks_test_support::{read, repo_vcs};
+    use super::super::root_key::root_key;
     use super::super::{install_sync_hook_in, GitHookName, DEFAULT_SYNC_HOOKS};
 
     #[test]
@@ -64,7 +66,7 @@ mod integration {
             let text = read(&file);
             assert!(text.starts_with("#!/bin/sh\n# >>> ccting sync hook >>>\n"), "{text}");
             assert!(
-                text.contains(&format!("( {PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root.display()))
+                text.contains(&format!("( {PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root_key(&root)))
             );
             assert!(text.contains(&format!("command -v {PROGRAM_NAME}")));
             #[cfg(unix)]
@@ -107,7 +109,7 @@ mod integration {
         install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostMerge]);
         assert_eq!(
             read(&hooks.join("post-merge")),
-            format!("#!/bin/sh\n# >>> ccting sync hook >>>\n# Keeps the Ting index fresh while the live file watcher is off\n# (e.g. WSL2 /mnt drives). Runs in the background so it never blocks git.\n# Managed by ccting; remove with `ccting uninit` or delete this block.\n# ccting-root: {0}\nif command -v ccting >/dev/null 2>&1; then\n  ( ccting sync '{0}' >/dev/null 2>&1 & ) >/dev/null 2>&1\nfi\n# <<< ccting sync hook <<<\n\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\n", root.display()),
+            format!("#!/bin/sh\n# >>> ccting sync hook >>>\n# Keeps the Ting index fresh while the live file watcher is off\n# (e.g. WSL2 /mnt drives). Runs in the background so it never blocks git.\n# Managed by ccting; remove with `ccting uninit` or delete this block.\n# ccting-root: {0}\nif command -v ccting >/dev/null 2>&1; then\n  ( ccting sync '{0}' >/dev/null 2>&1 & ) >/dev/null 2>&1\nfi\n# <<< ccting sync hook <<<\n\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\n", root_key(&root)),
         );
     }
 

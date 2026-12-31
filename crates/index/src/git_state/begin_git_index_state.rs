@@ -1,24 +1,10 @@
-//! `begin_git_index_state`: take, before any file is read, the git state a write starts from.
-
 use std::collections::HashSet;
 use std::path::Path;
 
 use super::{git_changed_paths, indexed_dirty_paths, GitIndexSnapshot, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
-use ::store::Store;
-use ::store::StoreError;
-use ::repo_state::Vcs;
+use ::repo_state::{root_prefix, Revision, Vcs};
+use ::store::{Store, StoreError};
 
-/// The fork's `beginGitIndexState`, run before a build (`full`, every file) or a sync (`full` for a whole-tree
-/// reconcile, not for named paths) reads a file. Takes HEAD (`vcs.revision`, empty when it cannot answer), the
-/// stored stamp and the trusted dirty set, and the paths `vcs` reports changed now. The stored set is not trusted when
-/// the write `resumes` a job cut short: that job's rows may be past the stamp it left (server spec rule 56). A partial
-/// write with a trusted stored set and an answer from `vcs` keeps the stamp and, first, stores the prior dirty set
-/// plus the reported paths, so a crash cannot forget an uncommitted edit it was about to index; when that value is
-/// already stored it writes nothing. Any other start writes nothing: the index is to claim no commit beyond what the
-/// pairs `finish_git_index_state` returns say, so the snapshot's `clear` says the stored commit or dirty set must be
-/// emptied in the write's finish, under those pairs, and is false when both are already empty. Until that finish
-/// the stored commit stays, under the caller's incomplete mark once it writes a row (server spec rules 55 and 56).
-/// `updated_at` stamps the metadata row (milliseconds since the epoch).
 pub fn begin_git_index_state(
     store: &Store,
     vcs: &dyn Vcs,
@@ -30,14 +16,20 @@ pub fn begin_git_index_state(
     let head = vcs.revision(root).map(|revision| revision.0).unwrap_or_default();
     let stamp = store.metadata(INDEXED_AT_COMMIT_KEY)?.unwrap_or_default();
     let prior = if resumes { None } else { indexed_dirty_paths(store, &stamp)? };
-    let dirty = git_changed_paths(vcs, root).map(|status| {
-        let kept = if full { Vec::new() } else { prior.clone().unwrap_or_default() };
+    let partial = !full && prior.is_some();
+    let dirty = git_changed_paths(vcs, root).and_then(|mut status| {
+        let mut paths = if partial { prior.unwrap_or_default() } else { Vec::new() };
+        paths.append(&mut status);
+        if partial {
+            paths.extend(committed_since_stamp(vcs, root, &stamp, &head)?);
+        }
         let mut seen = HashSet::new();
-        kept.into_iter().chain(status).filter(|p| seen.insert(p.clone())).collect::<Vec<_>>()
+        paths.retain(|path| seen.insert(path.clone()));
+        Some(paths)
     });
     let held = store.metadata(INDEXED_DIRTY_PATHS_KEY)?.unwrap_or_default();
-    let clear = match (&prior, &dirty) {
-        (Some(_), Some(paths)) if !full => {
+    let clear = match &dirty {
+        Some(paths) if partial => {
             let state = serde_json::json!({ "commit": stamp, "paths": paths }).to_string();
             if state != held {
                 store.set_metadata(INDEXED_DIRTY_PATHS_KEY, &state, updated_at)?;
@@ -47,4 +39,13 @@ pub fn begin_git_index_state(
         _ => !stamp.is_empty() || !held.is_empty(),
     };
     Ok(GitIndexSnapshot { head, stamp, dirty, clear })
+}
+
+fn committed_since_stamp(vcs: &dyn Vcs, root: &Path, stamp: &str, head: &str) -> Option<Vec<String>> {
+    if stamp.is_empty() || head.is_empty() || stamp == head {
+        return Some(Vec::new());
+    }
+    let (_, prefix) = root_prefix(vcs, root)?;
+    let diff = vcs.changed_between(root, &Revision(stamp.into()), &Revision(head.into())).ok()?;
+    Some(diff.into_iter().filter_map(|change| change.path.strip_prefix(prefix.as_str()).map(str::to_owned)).collect())
 }

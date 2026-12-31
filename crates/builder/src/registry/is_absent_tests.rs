@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `is_absent`: real files, folders and links in a temp folder.
 
 use std::fs;

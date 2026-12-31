@@ -43,6 +43,7 @@ mod prompt_text;
 mod run_prompt_hook;
 mod segment_context;
 mod served_hook_engine;
+mod stale_index_mark;
 mod structural_context;
 pub use prompt_hook_cli_command::PromptHookCliCommand;
 pub use prompt_hook_command::prompt_hook_command;

@@ -1,9 +1,7 @@
 //! Marking the writer caught up.
 
-use super::{
-    mark_writer_ready_at_path, process_index_folder, read_index_identity, writer_pid_path,
-    WRITER_LOCK_FILE,
-};
+use super::{mark_writer_ready_at_path, process_index_folder, read_index_identity, writer_pid_path};
+use ::store::location::WRITER_LOCK_FILE;
 use std::path::Path;
 
 /// Marks this process's `writer.pid` in `project_root`'s index folder named by the process's own

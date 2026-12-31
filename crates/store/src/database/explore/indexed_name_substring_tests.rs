@@ -1,9 +1,11 @@
+// codechi:test zit
 //! Memo ownership: reader reuse/visibility, writers always native, and empty new/reconnected stores.
 
 mod integration {
     use super::super::record_reads::record_reads;
     use ::shared::Language;
     use ::shared::NodeKind;
+    use crate::database::test_store::commit_after_read;
     use crate::database::test_store::node;
     use crate::database::test_store::writer;
     use crate::NameSubstringOptions;
@@ -14,80 +16,6 @@ mod integration {
 
     #[test]
     fn zit_substring_index_retries_commits_during_build_order_probe_and_rehydration() {
-        use persistence_kit::{
-            OrderClause, RowHandle, RowStore, StorageResult, StorageRow, TypedValue,
-        };
-        use std::collections::BTreeMap;
-        use std::sync::{Arc, Mutex};
-
-        struct CommitAfterRead {
-            inner: Arc<dyn RowStore>,
-            column: &'static str,
-            action: Mutex<Option<Box<dyn FnOnce() + Send>>>,
-        }
-        impl CommitAfterRead {
-            fn fire(&self, table: &str, columns: &[&str]) {
-                if table == "nodes"
-                    && ((self.column == "*" && columns.is_empty()) || columns.contains(&self.column))
-                {
-                    if let Some(action) = self.action.lock().unwrap().take() {
-                        action();
-                    }
-                }
-            }
-        }
-        impl RowStore for CommitAfterRead {
-            fn insert(&self, t: &str, v: BTreeMap<String, TypedValue>) -> StorageResult<RowHandle> {
-                self.inner.insert(t, v)
-            }
-            fn upsert(
-                &self,
-                t: &str,
-                v: BTreeMap<String, TypedValue>,
-                c: &[String],
-            ) -> StorageResult<RowHandle> {
-                self.inner.upsert(t, v, c)
-            }
-            fn update(
-                &self,
-                t: &str,
-                v: BTreeMap<String, TypedValue>,
-                p: &StoragePredicate,
-            ) -> StorageResult<usize> {
-                self.inner.update(t, v, p)
-            }
-            fn delete(&self, t: &str, p: &StoragePredicate) -> StorageResult<usize> {
-                self.inner.delete(t, p)
-            }
-            fn count(&self, t: &str, p: Option<&StoragePredicate>) -> StorageResult<usize> {
-                self.inner.count(t, p)
-            }
-            fn query(
-                &self,
-                t: &str,
-                p: Option<&StoragePredicate>,
-                o: &[OrderClause],
-                l: Option<usize>,
-                f: Option<usize>,
-            ) -> StorageResult<Vec<StorageRow>> {
-                let rows = self.inner.query(t, p, o, l, f)?;
-                self.fire(t, &[]);
-                Ok(rows)
-            }
-            fn query_projected(
-                &self,
-                t: &str,
-                c: &[&str],
-                p: Option<&StoragePredicate>,
-                o: &[OrderClause],
-                l: Option<usize>,
-                f: Option<usize>,
-            ) -> StorageResult<Vec<StorageRow>> {
-                let rows = self.inner.query_projected(t, c, p, o, l, f)?;
-                self.fire(t, c);
-                Ok(rows)
-            }
-        }
         for column in ["name", "updated_at", "*"] {
             let (_dir, writer) = writer("substring-commit-during-read");
             writer
@@ -97,24 +25,25 @@ mod integration {
                 })
                 .unwrap();
             let reader = Store::open_reader(writer.path()).unwrap();
-            {
-                let mut connection = reader.lock_connection();
-                connection.rows = Arc::new(CommitAfterRead {
-                    inner: connection.rows.clone(),
-                    column,
-                    action: Mutex::new(Some(Box::new(move || {
-                        writer
-                            .replace_file_rows(
-                                &["a.ts"],
-                                &StoreBatch {
-                                    nodes: &[node("b", "Item", "a.ts", 1)],
-                                    ..Default::default()
-                                },
-                            )
-                            .unwrap();
-                    }))),
-                });
-            }
+            commit_after_read(
+                &reader,
+                move |table, columns| {
+                    table == "nodes"
+                        && matches!(columns, Some(columns) if (column == "*" && columns.is_empty()) || columns.contains(&column))
+                },
+                1,
+                move || {
+                    writer
+                        .replace_file_rows(
+                            &["a.ts"],
+                            &StoreBatch {
+                                nodes: &[node("b", "Item", "a.ts", 1)],
+                                ..Default::default()
+                            },
+                        )
+                        .unwrap();
+                },
+            );
             let hits = reader.nodes_by_name_substring("Item", &options()).unwrap();
             assert_eq!(
                 hits.iter().map(|h| h.node.id.as_str()).collect::<Vec<_>>(),

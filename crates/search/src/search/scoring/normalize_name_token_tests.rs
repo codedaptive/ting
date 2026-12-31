@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `normalize_name_token`.
 
 use crate::search::scoring::normalize_name_token;

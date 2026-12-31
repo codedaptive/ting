@@ -1,5 +1,4 @@
-//! `store_schema`: every column is Int or Text, and every index names columns its table has.
-//! Longer than its code: the tests walk every declared table, column, index and migration step.
+// codechi:test zut
 
 use persistence_kit::ColumnType;
 
@@ -18,7 +17,7 @@ fn overlay_metadata_key_literals() {
 }
 
 #[test]
-fn zut_segment_vocab_schema_declares_eleven_tables() {
+fn zut_schema_declares_twenty_tables() {
     let schema = store_schema();
     assert_eq!(schema.kit_id, STORE_KIT_ID);
     assert_eq!(schema.version, STORE_SCHEMA_VERSION);
@@ -36,27 +35,32 @@ fn zut_segment_vocab_schema_declares_eleven_tables() {
             "path_tombstones",
             "edge_overrides",
             "reference_overrides",
-            "name_segment_vocab"
+            "name_segment_vocab",
+            "hidden_totals",
+            "layer_held_paths",
+            "layer_node_pairs",
+            "layers_below",
+            "edge_override_causes",
+            "reference_override_causes",
+            "layer_search_totals",
+            "graph_identity",
+            "own_generation",
         ]
     );
 }
 
 #[test]
-fn zut_migrations_form_a_contiguous_ladder_to_the_current_version() {
-    let mut migrations = store_schema().migrations;
-    migrations.sort_by_key(|step| step.from_version);
-    assert_eq!(migrations.first().unwrap().from_version, 1);
-    for pair in migrations.windows(2) {
-        assert_eq!(pair[0].to_version, pair[1].from_version);
-    }
-    assert_eq!(migrations.last().unwrap().to_version, STORE_SCHEMA_VERSION);
-    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7, 8, 9]);
+fn zut_only_fresh_stores_have_a_schema_step() {
+    let steps = store_schema().migrations;
+    assert_eq!(steps.len(), 1);
+    assert_eq!(steps[0].from_version, 0);
+    assert_eq!(steps[0].to_version, STORE_SCHEMA_VERSION);
 }
 
 #[test]
-fn zut_schema_version_is_nine() {
-    assert_eq!(STORE_SCHEMA_VERSION, 9);
-    assert_eq!(store_schema().version, 9);
+fn zut_schema_version_is_sixteen() {
+    assert_eq!(STORE_SCHEMA_VERSION, 16);
+    assert_eq!(store_schema().version, 16);
 }
 
 #[test]
@@ -102,24 +106,6 @@ fn every_index_and_key_names_columns_of_its_table() {
                 "{} {column}",
                 table.name
             );
-        }
-    }
-}
-
-mod integration {
-    #[test]
-    fn zit_overlay_fresh_store_has_empty_tables() {
-        let dir = crate::test_dir::TestDir::new("overlay-fresh-schema");
-        let path = dir.join("index.db");
-        let _store = crate::database::Store::open_writer(&path).unwrap();
-        let raw = rusqlite::Connection::open(&path).unwrap();
-        for name in ["path_tombstones", "edge_overrides", "reference_overrides"] {
-            let count: i64 = raw.query_row(
-                "SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?1", [name], |r| r.get(0),
-            ).unwrap();
-            assert_eq!(count, 1, "missing {name}");
-            let rows: i64 = raw.query_row(&format!("SELECT count(*) FROM {name}"), [], |r| r.get(0)).unwrap();
-            assert_eq!(rows, 0, "nonempty {name}");
         }
     }
 }

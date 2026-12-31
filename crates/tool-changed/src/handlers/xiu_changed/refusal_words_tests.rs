@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::refusal_words;
 use ::builder::RefusalReason;
 
@@ -16,6 +17,7 @@ fn zut_refusal_words() {
             RefusalReason::Ignored,
             "The project's ignore rules leave this path out of the index.",
         ),
+        (RefusalReason::NotRead, "not read"),
     ] {
         assert_eq!(refusal_words(reason), expected, "{reason:?}");
     }

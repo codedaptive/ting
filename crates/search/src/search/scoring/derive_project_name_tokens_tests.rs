@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `derive_project_name_tokens`: the fork's `__tests__/context-ranking.test.ts` (project-name tokens).
 
 use std::collections::HashSet;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go call through a package-level variable or constant (fork name-matcher.ts:26270-26306).
 
 use super::match_go_package_value_call::match_go_package_value_call;

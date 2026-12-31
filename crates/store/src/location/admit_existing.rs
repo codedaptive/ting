@@ -24,6 +24,7 @@ pub fn admit_existing(
     path: &Path,
     busy_timeout_secs: f64,
 ) -> Result<Option<SqliteStorage>, AdmitError> {
+    crate::sqlite_memstatus_off();
     let text = path.to_str().ok_or(AdmitError::NotUtf8)?;
     let backend = BackendConfiguration::Sqlite {
         path: text.to_string(),

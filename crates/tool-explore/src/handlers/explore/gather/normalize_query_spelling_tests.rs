@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::*;
 #[test]
 fn module_members_and_arity_normalize_without_rewriting_query_filters() {

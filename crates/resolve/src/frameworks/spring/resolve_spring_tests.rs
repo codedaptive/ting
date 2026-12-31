@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_spring::resolve_spring;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `escapes_root` tells a way out of the root from a folder named with two dots.
 
 use super::escapes_root::escapes_root;

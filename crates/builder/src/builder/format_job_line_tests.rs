@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{format_job_line, JobEvent};
 use crate::JobKind;
 
@@ -7,6 +8,8 @@ fn end(error: Option<&str>) -> JobEvent {
 
 #[test]
 fn start_and_end_lines_are_the_forks() {
+    let fault = JobEvent::Fault { kind: JobKind::Sync, root: "/p".into(), message: "pid 12\n stuck".into() };
+    assert_eq!(format_job_line(&fault, 0), "1970-01-01T00:00:00.000Z tool fault sync /p: pid 12 stuck");
     let start = JobEvent::Start { kind: JobKind::ColdBuild, root: "/repo".into() };
     assert_eq!(format_job_line(&start, 1_793_491_200_123), "2026-11-01T00:00:00.123Z job start cold-build /repo");
     assert_eq!(format_job_line(&end(None), 0), "1970-01-01T00:00:00.000Z job end watch-sync /p ok");
@@ -25,6 +28,17 @@ fn a_failure_is_one_bounded_line() {
     let line = format_job_line(&end(Some(&long)), 0);
     assert!(line.ends_with(&format!("failed: {}...", "x".repeat(300))), "{line}");
     assert!(format_job_line(&end(Some(" \n")), 0).ends_with(" /p failed: "), "an empty message stays empty");
+}
+
+#[test]
+fn a_call_wait_is_one_unstamped_line() {
+    for (queued, job, line) in [
+        (true, Some("j-7"), "call-wait call=- folder=/repo cause=graph-queued job=j-7 waited_ms=42"),
+        (false, None, "call-wait call=- folder=/repo cause=graph-blocked job=- waited_ms=42"),
+    ] {
+        let event = JobEvent::CallWait { root: "/repo".into(), queued, job: job.map(str::to_string), waited_ms: 42 };
+        assert_eq!(format_job_line(&event, 1_793_491_200_123), line);
+    }
 }
 
 fn start_at(ms: u64) -> String {

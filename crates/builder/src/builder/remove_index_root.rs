@@ -1,90 +1,76 @@
-//! `remove_index_root`: the `removeIndex` request, the user's explicit removal of a root's index (`uninit`).
-//! It needs the zone's real builder and index, so it has no sibling test: proved in
-//! crates/tessera/tests/sync/builder_index_requests.rs by
-//! zit_remove_index_under_a_held_root_releases_it_and_removes_the_index, zit_remove_releases_named_folder_locks,
-//! zit_remove_refuses_foreign_writer and zit_remove_refuses_foreign_rebuild.
-
-use std::io;
 use std::path::Path;
 
 use super::hold_key::HoldKey;
-use super::release_hold::release_hold;
+use super::queue_place_of::queue_place_of;
+use super::remove_linked_index::remove_linked_index;
+use super::remove_missing_index::remove_missing_index;
+use super::remove_under_locks::remove_under_locks;
 use super::service_shared::ServiceShared;
-use super::take_writer_in::take_writer_in;
-use super::REBUILD_IN_PROGRESS_MESSAGE;
-use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock_in};
-use crate::registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement, SettleOutcome};
-use ::host_lock::writer::WRITER_LOCK_FILE;
+use super::{IndexRemoval, KeptIndexEntry, QueuePlace, REBUILD_IN_PROGRESS_MESSAGE, UNINIT_STOPPING_MESSAGE};
+use crate::folder::{index_folder, is_rebuild_in_progress_in};
 use ::shared::git::canonical_path;
-use ::store::location::{index_dir_in, remove_directory_in};
+use ::store::location::{index_dir_in, RemovalReport};
 use ::watch_sync::WatchSyncError;
 
-/// Lets go of `root`'s (canonical) index in `folder` (None: the default folder) and deletes that data folder,
-/// answering whether there was one (an entry in its place counts, measured before anything is taken); the root's
-/// indexes in other folders, and their holds, are left as they are, and so is its registry record for a named folder:
-/// that record serves every folder of the root, so the default folder's registration (and its layer) outlives a named
-/// folder's removal. The user asked, so there is no liveness judgement (unlike `registry::tear_down_root`, which keeps
-/// a live root). Under one service lock: a root whose build is under way here (`building`) is `LockUnavailable`
-/// ("a build of <root> is under way"), one another process's rebuild holds (`rebuild.pid`) is `LockUnavailable` with
-/// `REBUILD_IN_PROGRESS_MESSAGE`, and otherwise its key is put in `building` for the removal, so no `ensure` holds
-/// it meanwhile, and taken out (and announced) at the end whatever happens. When the data folder exists, its
-/// `writer.pid` is taken in mode `uninit` (`take_writer_in`; this process's own hold's record counts as taken) before
-/// anything is let go: another live process's is `LockUnavailable` with host_lock's held-writer message and an error
-/// is `Failed`, both with nothing deleted. The hold is then released keeping that `writer.pid` (`release_hold`), the
-/// folder deleted, and `writer.pid` freed after (when the deletion left it). With no data folder nothing is taken and
-/// the release frees the hold's `writer.pid`. An index still open elsewhere is logged and the removal goes on. In the
-/// default folder, a registered root's folder is deleted under its record lock and its record removed with it
-/// (`settle_project_if_unchanged`), as the teardown does; a record changed meanwhile is kept and the folder deleted
-/// anyway. A deletion error is `Failed` ("could not remove the index of <root>: <error>").
-pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Option<&str>) -> Result<bool, WatchSyncError> {
+pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Option<&str>) -> Result<IndexRemoval, WatchSyncError> {
     let root = canonical_path(Path::new(root));
     let key = HoldKey::of(&root, folder);
     let name = &key.root;
     let folder = key.folder.as_deref();
-    let data_folder = index_folder(folder);
-    let existed = std::fs::symlink_metadata(index_dir_in(&root, data_folder.as_deref())).is_ok();
+    if matches!(queue_place_of(shared, name, folder), QueuePlace::Queued { .. }) {
+        return Err(WatchSyncError::NotHeld(format!("{name} is queued; the index builder does not hold it yet")));
+    }
+    let index_dir = index_dir_in(&root, index_folder(folder).as_deref());
+    let found = std::fs::symlink_metadata(&index_dir).ok();
     {
         let mut state = shared.lock();
+        if state.stopping {
+            return Err(WatchSyncError::Failed(UNINIT_STOPPING_MESSAGE.into()));
+        }
         if state.building.contains(&key) {
             return Err(WatchSyncError::LockUnavailable(format!("a build of {name} is under way")));
         }
-        if is_rebuild_in_progress_in(&root, folder) {
+        let linked = found.as_ref().is_some_and(|found| found.is_symlink());
+        if !linked && is_rebuild_in_progress_in(&root, folder) {
             return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into()));
         }
         state.building.insert(key.clone());
+        state.removing.insert(key.clone());
     }
     shared.notify();
-    let taken = if existed { take_writer_in(&root, folder, "uninit") } else { Ok(()) };
-    let removed = taken.and_then(|()| {
-        if !release_hold(shared, &key, !existed) {
-            shared.log(&format!("the index of {name} is still open elsewhere; removing it anyway"));
-        }
-        let removed = match folder {
-            None => remove(&shared.options.state_dir, &root, data_folder.as_deref()),
-            Some(named) => remove_directory_in(&root, Some(named)),
-        };
-        if existed {
-            release_writer_lock_in(&root, folder, WRITER_LOCK_FILE);
-        }
-        removed.map_err(|e| WatchSyncError::Failed(format!("could not remove the index of {name}: {e}")))
-    });
-    shared.lock().building.remove(&key);
+    let report = match found {
+        None => remove_missing_index(shared, &root, &key).map(|report| (false, report)),
+        Some(found) if found.is_symlink() => remove_linked_index(shared, &root, &key).map(|report| (true, report)),
+        Some(_) => remove_under_locks(shared, &root, &key, &index_dir),
+    };
+    let removal = report.and_then(|(removed, report)| index_removal(removed, report, name));
+    {
+        let mut state = shared.lock();
+        state.building.remove(&key);
+        state.removing.remove(&key);
+    }
     shared.notify();
-    removed.map(|()| existed)
+    removal
 }
 
-/// Deletes the default data folder `data_folder` of `root`, and its record under the record lock when it is
-/// registered.
-fn remove(state_dir: &Path, root: &Path, data_folder: Option<&str>) -> io::Result<()> {
-    let settled = match registered_project_of(state_dir, root) {
-        Some(rec) => settle_project_if_unchanged(state_dir, &rec, || {
-            remove_directory_in(root, data_folder)?;
-            Ok(RecordSettlement::Remove)
-        })?,
-        None => SettleOutcome::Gone,
-    };
-    if settled != SettleOutcome::Removed {
-        remove_directory_in(root, data_folder)?;
+fn index_removal(removed: bool, mut report: RemovalReport, name: &str) -> Result<IndexRemoval, WatchSyncError> {
+    let unlinked = std::mem::take(&mut report.unlinked).iter().map(|path| path.to_string_lossy().into_owned()).collect();
+    Ok(IndexRemoval { removed, kept: kept_entries(report, name)?, unlinked })
+}
+
+fn kept_entries(report: RemovalReport, name: &str) -> Result<Vec<KeptIndexEntry>, WatchSyncError> {
+    if let Some(failure) = report.failure {
+        let left: Vec<_> = report.not_removed.iter().map(|path| path.display().to_string()).collect();
+        return Err(WatchSyncError::Failed(format!(
+            "could not remove the index of {name}: {}: {}; left: {}",
+            failure.path.display(),
+            failure.message,
+            left.join(", ")
+        )));
     }
-    Ok(())
+    Ok(report
+        .kept
+        .into_iter()
+        .map(|entry| KeptIndexEntry { path: entry.path.to_string_lossy().into_owned(), reason: entry.reason.into() })
+        .collect())
 }

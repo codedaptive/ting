@@ -1,11 +1,16 @@
-//! `HttpSessionEntry`.
-
 use crate::protocol::Session;
-use std::sync::Arc;
+use ccsrv_ipc::lock_ignoring_poison;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-/// One live session and when it was last used.
 pub(super) struct HttpSessionEntry {
-    pub(super) session: Arc<Session>,
-    pub(super) last_use: Instant,
+    pub(super) session: Session,
+    pub(super) last_use: Arc<Mutex<Instant>>,
+}
+
+impl ccsrv_mcp::LineHandler for HttpSessionEntry {
+    fn handle_line(&self, line: &str) -> Option<String> {
+        *lock_ignoring_poison(&self.last_use) = Instant::now();
+        self.session.handle_line(line)
+    }
 }

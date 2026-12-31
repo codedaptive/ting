@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::systemd_unit::systemd_unit;
 use std::path::Path;
 
@@ -7,6 +8,7 @@ Description=Ting MCP server (ccting)
 [Service]
 ExecStart="/home/u/.local/bin/ccting" serve --mcp
 Environment="CCTING_DAEMON_INTERNAL=1"
+Environment="CCTING_LOGIN_SERVICE=1"
 Environment="CCTING_STATE_DIR=/home/u/.local/state/ccting"
 WorkingDirectory=/home/u/.local/state/ccting
 StandardOutput=append:/home/u/.local/state/ccting/server.log
@@ -23,6 +25,7 @@ Description=Ting MCP server (ccting)
 [Service]
 ExecStart="/opt/a b/c%%\"d\\e$$/ccting" serve --mcp
 Environment="CCTING_DAEMON_INTERNAL=1"
+Environment="CCTING_LOGIN_SERVICE=1"
 Environment="CCTING_STATE_DIR=/s/a b%%\"c$$"
 WorkingDirectory=/s/a b%%"c$
 StandardOutput=append:/s/a b%%"c$/server.log

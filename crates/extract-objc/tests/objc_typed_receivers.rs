@@ -1,3 +1,4 @@
+// codechi:test rit
 use extract_base::tree_sitter::extract_tree_sitter;
 use extract_objc::objc::ObjcExtractor;
 use shared::{EdgeKind, NodeKind, ReferenceKind};

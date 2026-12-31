@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Lifecycle of the scan fixtures from `tree`, `git_tree` and `plain_tree`: canonical, unique roots are removed on drop
 //! and on unwind, overlapping git fixtures stay usable, git reads an empty global config, and no process-named config
 //! file outlives the fixtures. The exact path git reads through its global config is not asserted.
@@ -13,7 +14,7 @@ use crate::scan_stats_support::{git_init, git_tree, plain_tree, scan, sorted, tr
 
 /// The config file named for this process: it must not exist once the fixtures have dropped.
 fn gitconfig_file() -> PathBuf {
-    std::env::temp_dir().join(format!("tessera-scan-stats-gitconfig-{}", std::process::id()))
+    std::env::temp_dir().join(format!("ting-scan-stats-gitconfig-{}", std::process::id()))
 }
 
 #[test]

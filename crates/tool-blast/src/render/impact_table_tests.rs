@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::impact_table::impact_table;
 use crate::blast::AreaTests;
 use crate::test_support::{area, hit, module, report};

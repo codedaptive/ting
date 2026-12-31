@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `qualified_symbol_matches`: symbol-lookup-go-packages.test.ts "finds a definition the full-text search ranks
 //! below its cut".
 

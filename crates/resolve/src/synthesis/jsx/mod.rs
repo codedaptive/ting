@@ -27,6 +27,7 @@ mod is_jsx_child_candidate;
 mod is_jsx_child_kind;
 mod is_jsx_child_language;
 mod is_jsx_family;
+mod jsx_candidate_files;
 mod jsx_child;
 mod jsx_child_edges;
 mod jsx_file;
@@ -114,6 +115,8 @@ mod is_jsx_child_language_tests;
 #[cfg(test)]
 mod is_jsx_family_tests;
 #[cfg(test)]
+mod jsx_candidate_files_tests;
+#[cfg(test)]
 mod jsx_child_edges_tests;
 #[cfg(test)]
 mod jsx_child_tests;
@@ -179,3 +182,12 @@ mod wrapper_edges_tests;
 mod wraps_component_tests;
 #[cfg(test)]
 mod written_bare_tests;
+
+mod js_importers;
+mod jsx_reach;
+pub(crate) use js_importers::js_importers;
+pub(crate) use jsx_reach::jsx_reach;
+#[cfg(test)]
+mod jsx_reach_tests;
+#[cfg(test)]
+mod js_importers_tests;

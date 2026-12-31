@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_message_call` needs a walker context, so these run it through the walker (zit_).
 
 mod integration {

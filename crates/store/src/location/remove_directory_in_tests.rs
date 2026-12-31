@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Removal affects only the requested folder.
 
 mod integration {

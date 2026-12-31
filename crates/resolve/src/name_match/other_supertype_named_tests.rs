@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The self-inheritance fallback and reading a written supertype qualifier at its UTF-16 column (fork
 //! `f2b04c92:src/resolution/name-matcher.ts` 29368–29387). The fallback excludes the caller, narrows namesakes by code
 //! family and declaring file, and prefers traits for implements references; exactly one answers at 0.8, `qualified-name`.

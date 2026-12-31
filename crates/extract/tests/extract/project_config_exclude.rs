@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ccting.json` `exclude` (the fork's `exclude-config.test.ts`): paths kept out of the index even when git tracks
 //! them. Two layers: the loader, and the scan on the git and filesystem-walk paths, where a tracked folder is the case
 //! `.gitignore` cannot reach.
@@ -10,9 +11,10 @@ use ::source_files::load_exclude_patterns;
 use ::source_files::load_extension_overrides;
 use ::source_files::load_include_ignored_patterns;
 use ::source_files::load_scan_config;
+use ::source_files::test_support::{config_path, set_mtime, strings, write_config};
 
 use crate::discovery_support::{make_repo, scan, temp_tree, write};
-use crate::project_config_support::{config_path, has, set_mtime, strings, under, write_config, write_json};
+use crate::project_config_support::{has, under, write_json};
 
 #[test]
 fn the_exclude_loader_is_empty_without_a_config() {

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, method sweep: a declaration the pinned walker cannot name. extractName falls back to `<anonymous>`
 //! (f2b04c92 tree-sitter.ts:197-214), and createNode refuses only an empty name (2061-2063), so extractClass
 //! (2694-2761), extractAggregate (2921-2982), extractEnum (2984-3041) and extractMethod (2763-2874) each mint a node

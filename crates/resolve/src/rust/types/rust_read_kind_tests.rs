@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{rust_read_kind, RustTypeKind, RustWrittenType};
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
@@ -6,6 +7,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn primitives_and_trait_objects_have_distinct_lookup_kinds() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

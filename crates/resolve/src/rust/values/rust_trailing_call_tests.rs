@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling unit tests of `rust_trailing_call`: the callee and argument text of a value that ends in a call. Brackets in
 //! the arguments are matched, and a value that does not end in a call has none.
 

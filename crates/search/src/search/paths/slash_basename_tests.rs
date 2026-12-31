@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `slash_basename`.
 
 use super::slash_basename::slash_basename;

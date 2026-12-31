@@ -1,7 +1,9 @@
+// codechi:test rit
 use super::orphans_text::{listed_paths, orphans_text_over};
 use super::OrphansArgs;
 use crate::orphans::{OrphansAnswer, SearchHits};
 use crate::report::{GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, OrphansReport, UnresolvedEvidence};
+use shared::test_support::{FileSourceFixture, MemoryFileSource};
 use shared::{Edge, EdgeKind, FileRecord, Node, NodeKind, ReferenceKind, UnresolvedReference};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -51,13 +53,13 @@ impl Vcs for FakeVcs {
     fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
     fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> { Err(VcsError::Unavailable) }
     fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> { Err(VcsError::Unavailable) }
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { Err(VcsError::Unavailable) }
     fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { Err(VcsError::Unavailable) }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { Err(VcsError::Unavailable) }
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { Err(VcsError::Unavailable) }
     fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> { Err(VcsError::Unavailable) }
     fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> { Err(VcsError::Unavailable) }
-    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { Err(VcsError::Unavailable) }
+    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { Err(VcsError::NotAWorkingCopy) }
     fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> { Err(VcsError::Unavailable) }
 }
 
@@ -114,7 +116,12 @@ impl SyncReads for Reads {
     fn was_synthesis_input(&self, _: &str) -> Result<bool, StoreError> { Ok(false) }
 }
 
+fn fixture_files() -> MemoryFileSource {
+    MemoryFileSource::from_fixture(Path::new("/fake/root"), &FileSourceFixture::contract(), None, false)
+}
+
 fn args() -> OrphansArgs { OrphansArgs { base: Some("base".into()), format: None } }
+fn no_read(_: &str) -> Option<Vec<u8>> { None }
 fn no_search(_: &str, _: usize) -> Result<SearchHits, String> { panic!("unexpected search") }
 fn alpha() -> Node {
     serde_json::from_value(serde_json::json!({"id":"a","name":"alpha","kind":"function","qualifiedName":"alpha","filePath":"a.ts","language":"typescript","startLine":1,"endLine":1,"startColumn":0,"endColumn":20,"updatedAt":0})).unwrap()
@@ -126,21 +133,21 @@ fn changed(kind: ChangeKind) -> Changes {
 #[test]
 fn zut_unknown_ref_uses_given_vcs_and_root() {
     let vcs = FakeVcs { exists: false, ..Default::default() };
-    orphans_text_over(&vcs, &Reads::default(), &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    orphans_text_over(&vcs, &Reads::default(), &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(*vcs.resolution_calls.borrow(), [(PathBuf::from("/fake/root"), "base".into())]);
 }
 
 #[test]
 fn zut_missing_merge_base_mentions_given_root() {
     let vcs = FakeVcs { ancestor: None, ..Default::default() };
-    let text = orphans_text_over(&vcs, &Reads::default(), &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    let text = orphans_text_over(&vcs, &Reads::default(), &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(text, OrphansAnswer::Guidance("✗ \"base\" and HEAD have no merge base in /fake/root".into()));
 }
 
 #[test]
 fn zut_diff_uses_given_vcs_root_and_merge_base() {
     let vcs = FakeVcs::default();
-    orphans_text_over(&vcs, &Reads::default(), &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    orphans_text_over(&vcs, &Reads::default(), &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(*vcs.changes_calls.borrow(), [(PathBuf::from("/fake/root"), ChangesSince::Revision(Revision("0123456789abcdef".into())))]);
 }
 
@@ -148,7 +155,7 @@ fn zut_diff_uses_given_vcs_root_and_merge_base() {
 fn zut_file_read_error_is_returned_unchanged() {
     let vcs = FakeVcs { changes: changed(ChangeKind::Added), ..Default::default() };
     let reads = Reads { fail_file: true, ..Default::default() };
-    let error = orphans_text_over(&vcs, &reads, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap_err();
+    let error = orphans_text_over(&vcs, &reads, &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap_err();
     match error {
         StoreError::Unreadable { path, reason } => {
             assert_eq!(path, PathBuf::from("/fake/index"));
@@ -160,6 +167,34 @@ fn zut_file_read_error_is_returned_unchanged() {
 }
 
 #[test]
+fn orphans_text_over_reports_changed_memory_source_before_search() {
+    use shared::Language;
+    use std::sync::Arc;
+    use tool_support::project::test_project::TestProject;
+
+    let index = TestProject::new("orphans-memory", &[("a.ts", Language::Typescript, 0)], false);
+    let mut fixture = FileSourceFixture::contract();
+    fixture.files = vec![("a.ts".into(), b"function alpha() {}".to_vec())];
+    let files = MemoryFileSource::from_fixture(index.root(), &fixture, None, false);
+    let project = index.open().with_file_source(Arc::new(files));
+    for kind in [ChangeKind::Added, ChangeKind::Changed] {
+        let vcs = FakeVcs { changes: changed(kind), ..Default::default() };
+        let answer = orphans_text_over(
+            &vcs,
+            project.graph().store(),
+            project.file_source(),
+            &no_read,
+            &no_search,
+            index.root(),
+            &args(),
+            NotIndexedCounts::default(),
+        ).unwrap();
+        let OrphansAnswer::ReadGuidance { used, .. } = answer else { panic!("expected stale a.ts") };
+        assert_eq!(used, ["a.ts"]);
+    }
+}
+
+#[test]
 fn zut_search_uses_given_reads_and_closure() {
     let vcs = FakeVcs { changes: changed(ChangeKind::Added), ..Default::default() };
     let reads = Reads { nodes: vec![alpha()], ..Default::default() };
@@ -168,7 +203,7 @@ fn zut_search_uses_given_reads_and_closure() {
         calls.borrow_mut().push((pattern.to_string(), max_hits));
         Err("search seam failed".into())
     };
-    let text = orphans_text_over(&vcs, &reads, &search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    let text = orphans_text_over(&vcs, &reads, &fixture_files(), &no_read, &search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(text, OrphansAnswer::ReadGuidance { text: "✗ search seam failed".into(), why: "search cannot run: search seam failed".into(), used: vec![] });
     assert_eq!(calls.borrow().len(), 1);
     assert!(calls.borrow()[0].0.contains("alpha"));
@@ -178,14 +213,14 @@ fn zut_search_uses_given_reads_and_closure() {
 fn zut_pre_image_uses_given_vcs_root_and_merge_base() {
     let vcs = FakeVcs { changes: changed(ChangeKind::Changed), ..Default::default() };
     let reads = Reads { nodes: vec![alpha()], ..Default::default() };
-    orphans_text_over(&vcs, &reads, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
+    orphans_text_over(&vcs, &reads, &fixture_files(), &no_read, &no_search, Path::new("/fake/root"), &args(), NotIndexedCounts::default()).unwrap();
     assert_eq!(*vcs.pre_image_calls.borrow(), [(PathBuf::from("/fake/root"), "0123456789abcdef".into(), "a.ts".into())]);
 }
 
 #[test]
 fn zut_listed_paths_are_every_file_the_report_names() {
     let entry = |path: &str| OrphanEntry { id: "x".into(), name: "x".into(), kind: "function".into(), path: path.into(), span: "L1-L1".into(), external_conformances: None };
-    let edge = GuessEdge { source: "s".into(), source_name: "s".into(), source_path: "src/edge.rs".into(), line: 1, kind: "calls".into(), resolved_by: None, confidence: None };
+    let edge = GuessEdge { source: "s".into(), source_name: "s".into(), source_path: "src/edge.rs".into(), line: 1, kind: "calls".into(), type_qualified: false, resolved_by: None, confidence: None };
     let unresolved = UnresolvedEvidence { name: "x".into(), kind: "call".into(), path: "src/unresolved.rs".into(), line: 2 };
     let mention = MentionEvidence { path: "src/mention.rs".into(), line: 3 };
     let guessed = GuessedEntry { entry: entry("src/guessed.rs"), edges: vec![edge], unresolved: vec![unresolved], mentions: vec![mention], edge_count: 1, unresolved_count: 1, mention_count: 1 };

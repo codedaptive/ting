@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `own_nodes`: nested functions are never entered; closures and lambdas only when asked.
 
 use super::own_nodes::own_nodes;

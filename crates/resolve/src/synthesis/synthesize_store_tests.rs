@@ -1,5 +1,6 @@
+// codechi:test rit
 //! The read-error write gate of store synthesis (fork 4fdda779:5471-5719). Synthesis and duplicate counts over a
-//! real store are repo integration tests in crates/tessera/tests/resolve/synthesize_store.rs.
+//! real store are repo integration tests in crates/ccting/tests/resolve/synthesize_store.rs.
 
 use super::synthesize_store::synthesize_with;
 use super::{synth_passes, synthesize_callback_edges, StoreSynthesisGraph};
@@ -76,7 +77,9 @@ fn project() -> TempStore {
                 indexed_at: 0,
                 node_count: 4,
                 errors: None,
+                test_level: None,
                 generated: None,
+                reads_env: None,
             }],
             ..StoreBatch::default()
         })
@@ -85,6 +88,7 @@ fn project() -> TempStore {
 }
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn rit_a_graph_read_error_prevents_an_otherwise_nonempty_write() {
     let temp = project();
     let graph = StoreSynthesisGraph::new(&temp.store);
@@ -108,6 +112,7 @@ fn rit_a_graph_read_error_prevents_an_otherwise_nonempty_write() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn rit_a_graph_error_wins_over_a_context_error_and_neither_writes_edges() {
     let temp = project();
     let graph = StoreSynthesisGraph::new(&temp.store);

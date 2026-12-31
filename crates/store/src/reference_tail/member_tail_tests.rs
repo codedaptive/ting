@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `member_tail`: the fork's `MEMBER_TAIL_SQL` values, computed in Rust.
 
 use super::member_tail;

@@ -71,6 +71,8 @@ pub fn daemon_command(
         let _ = writeln!(out, "state dir: {}", server.state_dir);
         return 0;
     }
+    let log = ::cli_support::process_fault_log(env.fault_log.as_deref(), &dir);
+    ::server_host::daemon::clear_dead_pid_files(&paths, log.as_ref());
     let report = stop_server(&paths, None, SERVER_STOP_WAIT);
     let pid = report.pid.unwrap_or(0);
     match report.outcome {
@@ -105,7 +107,7 @@ pub fn daemon_command(
 }
 
 /// What serves MCP over HTTP for the server with `pid`: its URL when the recorded port answers with that pid;
-/// otherwise why sessions use the socket: no port recorded or readable, nothing listening on it, or
+/// otherwise what the probe found: no port recorded or readable, nothing listening on it, or
 /// another program holding it (something accepts a connection there but does not answer with this server's
 /// `Ccting-Server-Pid`).
 fn http_status(paths: &ServerPaths, pid: u32) -> String {
@@ -117,7 +119,7 @@ fn http_status(paths: &ServerPaths, pid: u32) -> String {
     match probe_http_server(port) {
         HttpProbe::Serves { pid: answered } if answered == pid => format!("http://127.0.0.1:{port}/mcp"),
         HttpProbe::Serves { .. } | HttpProbe::Other => {
-            format!("port {port} is held by another program; sessions use the socket")
+            format!("port {port} does not answer as this server")
         }
         HttpProbe::Nothing => format!("not listening on port {port}"),
     }

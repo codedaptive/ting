@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, dispatch sweep: the class-like gate of the pinned property and field rungs (f2b04c92
 //! tree-sitter.ts:1778, 1799). A mapped property or field outside a class-like owner is not a member, so it mints
 //! nothing; recovery_u2_controls_lists.rs asserts the same mappings inside an owner.

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7691-7695`: a nested type's outer segment, else its file's last package segment.
 
 use super::scala_type_holder::scala_type_holder;

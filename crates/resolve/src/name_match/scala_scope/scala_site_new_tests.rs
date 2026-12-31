@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ScalaSite::new` holds the reference and reads none of its facts.
 
 use crate::name_match::ExactNameMemo;

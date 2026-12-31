@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling unit tests of `rust_is_std_type`: a name in the std whitelist, matched exactly and case-sensitively. A project type
 //! or a lowercase spelling of a std type is not one.
 

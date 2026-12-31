@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Interface classification, the import hook's outcomes, and component supertypes read by the walker.
 
 use super::test_support::with_first;

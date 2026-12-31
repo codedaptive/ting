@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::covered_lines;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `keep_stored_endpoints`: an edge with an end the store does not hold is dropped and counted; the rest keep order.
 
 use super::keep_stored_endpoints::keep_stored_endpoints;

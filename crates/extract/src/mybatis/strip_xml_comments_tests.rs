@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::strip_xml_comments;
 
 fn strip(text: &str) -> String {

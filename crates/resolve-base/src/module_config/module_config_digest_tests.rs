@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::module_config_digest;
 
 #[test]

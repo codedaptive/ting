@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Full ordered extraction results for the Erlang fixtures in `fixtures/erlang`, each compared with its golden in
 //! `golden/erlang/<fixture>.json`. The goldens are derived by hand from the pinned fork (f2b04c92) and the pinned
 //! grammar, not from this crate's output: node ids from `generateNodeId` (`src/extraction/tree-sitter-helpers.ts`,

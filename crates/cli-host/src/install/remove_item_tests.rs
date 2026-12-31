@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{item_kind::ItemKind, manifest_item::ManifestItem, remove_item::remove_item};
     use shared::test_support::TempDir;

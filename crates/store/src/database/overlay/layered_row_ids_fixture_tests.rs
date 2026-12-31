@@ -1,11 +1,12 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use persistence_kit::TypedValue;
 use shared::{Edge, EdgeKind};
 
 use crate::database::test_store::{edge, file, node, reference, writer};
 use crate::test_dir::TestDir;
-use crate::{LayeredStore, ReferenceKey, ReferenceWrites, StoreBatch, StoreError};
+use crate::layer_file::OverrideCause;
+use crate::{HideCauses, LayeredStore, ReferenceKey, ReferenceWrites, StoreBatch, StoreError};
 
 /// The layered id of a depth-1 layer's own row 0: `1 << 40`.
 pub(super) const DEPTH_ONE: i64 = 1_099_511_627_776;
@@ -55,6 +56,6 @@ pub(super) fn fixture(label: &str) -> (TestDir, LayeredStore) {
         })
         .unwrap();
     let parked = ReferenceKey::from(&reference("a", "util.get", "a.ts"));
-    assert_eq!(ReferenceWrites::park_references_by_key(&layer, &[parked]).unwrap(), 1);
+    assert_eq!(ReferenceWrites::park_references_by_key(&layer, &[parked.clone()], &HideCauses::from([(parked, BTreeSet::from([OverrideCause::Name("util.get".into())]))])).unwrap(), 1);
     (dir, layer)
 }

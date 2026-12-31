@@ -1,8 +1,3 @@
-//! Xiu's A1 `symbol` (one symbol's place, byte span, file hash and source) and A2 `symbols_in`
-//! (every symbol of one file): their definitions, their answers, and the tools that serve them (server spec rules
-//! 33-36). The symbol lookup, staleness and not-indexed helpers the answers use come from tool-support's
-//! `handlers::xiu`. The group reads only tool-support, server-core, graph, repo-state and serde_json.
-
 mod answer_symbol;
 mod answer_symbols_in;
 mod handle_symbol;
@@ -22,7 +17,11 @@ pub use symbol_tool::SymbolTool;
 pub use symbols_in_definition::symbols_in_definition;
 pub use symbols_in_tool::SymbolsInTool;
 #[cfg(test)]
+mod answer_symbol_tests;
+#[cfg(test)]
 mod answer_symbols_in_tests;
+#[cfg(test)]
+mod integration;
 #[cfg(test)]
 mod symbol_definition_tests;
 #[cfg(test)]

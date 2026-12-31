@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Test-only C++ local function-pointer call controls (recovery U3). A bare callee bound in the same enclosing symbol
 //! from `&fn` emits one call per recorded target instead of the local. Pins are f2b04c92
 //! src/extraction/tree-sitter.ts: the fan-out in extractCall (6496-6514), the binding pass in visitFunctionBody

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! .NET's standard method names as VB.NET writes them.
 
 use super::vbnet_std_method_name::vbnet_std_method_name;

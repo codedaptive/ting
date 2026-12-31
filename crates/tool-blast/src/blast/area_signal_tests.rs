@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::area_signal::area_signal;
 use super::{Area, AreaTests};
 use crate::test_support::node;

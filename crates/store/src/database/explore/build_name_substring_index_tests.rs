@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The builder deduplicates ASCII case only, retains entry lengths, and rejects separator-bearing names.
 
 mod integration {

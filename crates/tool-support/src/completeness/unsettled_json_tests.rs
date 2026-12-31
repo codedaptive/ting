@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::store::{IndexCompletion, LayerId, LayerState};
 
 use super::*;
@@ -8,6 +9,7 @@ fn state(path: &str, revision: &str, writes: u64) -> LayerState {
         recorded_revision: Some(revision.to_string()),
         writes,
         completion: IndexCompletion::Complete,
+        origin: None,
     }
 }
 
@@ -36,7 +38,7 @@ const INCOMPLETE_COMPLETENESS: &str = r#"{
       },
       {
         "kind": "incomplete-index",
-        "detail": "the index's last build or sync did not finish"
+        "detail": "the index's last build or sync did not finish in /repo, and a sync is finishing it"
       }
     ]
   },"#;

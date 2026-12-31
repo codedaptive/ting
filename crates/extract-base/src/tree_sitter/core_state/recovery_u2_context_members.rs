@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U2, context: each public ExtractorContext member a hook can read is wired to the walk. A begin_file probe
 //! reads the members before any walk and records what it saw as Constant nodes, so each assertion reads the output.
 //! The probe's pre_parse rewrite makes source and source-as-written differ. The dependency state has no observable

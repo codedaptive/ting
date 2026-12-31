@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::DAEMON_INTERNAL_ENV;
 
 #[test]

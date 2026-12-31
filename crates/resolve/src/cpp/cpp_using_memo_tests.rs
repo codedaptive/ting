@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CppUsingMemo`: a resolver's memo starts with no file read.
 
 use super::cpp_using_memo::CppUsingMemo;

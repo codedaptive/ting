@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::ts_call_ends_statement::ts_call_ends_statement;
 
 /// Whether the call opening at the first `(` of `text`'s first line ends its statement.

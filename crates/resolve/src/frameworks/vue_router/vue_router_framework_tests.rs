@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::VueRouterFramework;
 use crate::frameworks::FrameworkResolver;
 use crate::rust::RustMemo;

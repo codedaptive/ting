@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::deep_script_directories::deep_script_directories;
 
 fn files(paths: &[&str]) -> Vec<String> {

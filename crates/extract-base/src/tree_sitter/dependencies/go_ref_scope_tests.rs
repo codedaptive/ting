@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{super::extract_tree_sitter, test_support::Config};
 use ::shared::Language;
 use ::shared::ReferenceKind;

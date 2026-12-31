@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go call through a parameter or local named like a standard-library package, read through the Go receiver step
 //! (fork name-matcher.ts:24510-24515, :26235-26253).
 

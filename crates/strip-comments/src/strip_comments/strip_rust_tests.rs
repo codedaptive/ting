@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Rust: nested block comments, line comments, strings and character literals.
 
 use super::strip_rust::strip_rust;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only CommonJS export names (recovery U3): a module-level function assigned to `exports.NAME`,
 //! `module.exports.NAME` or `exports["NAME"]` is an exported function named by that property. Pin: f2b04c92
 //! src/extraction/tree-sitter.ts extractFunction 2307-2338 and 2368, commonJsExportName 7343-7364 and

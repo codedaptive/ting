@@ -1,0 +1,24 @@
+use ::shared::UnresolvedReference;
+
+use super::encode::encode;
+use super::layered_store::LayeredStore;
+use crate::database::base::store_error::StoreError;
+
+impl LayeredStore {
+    pub(super) fn layered_failed_references_unpaired(&self) -> Result<Vec<UnresolvedReference>, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        let mut references: Vec<_> = self
+            .base
+            .failed_references_unpaired()?
+            .into_iter()
+            .filter(|reference| !shadow.hides_reference(reference))
+            .collect();
+        references.extend(self.overlay.failed_references()?.into_iter().map(|mut reference| {
+            reference.row_id = reference
+                .row_id
+                .map(|id| shadow.in_place.get(&id).copied().unwrap_or_else(|| encode(self.depth, id)));
+            reference
+        }));
+        Ok(references)
+    }
+}

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::js_whole_number::js_whole_number;
 
 #[test]

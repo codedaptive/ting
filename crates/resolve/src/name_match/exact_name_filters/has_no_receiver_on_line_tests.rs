@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `hasNoReceiverOnLine` / `readNoReceiverOnLine` (`name-matcher.ts:8828-8851`).
 
 use super::has_no_receiver_on_line::has_no_receiver_on_line;

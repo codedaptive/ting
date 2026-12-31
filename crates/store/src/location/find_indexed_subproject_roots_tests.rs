@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{database_path, find_indexed_subproject_roots, SubprojectScanOptions};
 use crate::test_dir::TestDir;
 use crate::Store;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_ref_offset::rust_ref_offset;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
@@ -8,6 +9,7 @@ use ::shared::Language;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_references_line_start_plus_its_column() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{repeat_glob, GlobNode, GlobState};
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::revision_move::RevisionMove;
 use super::revision_moved::revision_moved;
 use ::ccvcslib::{
@@ -7,8 +8,6 @@ use ::store::{IndexCompletion, LayerId, LayerState};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-/// A `Vcs` answering `revision` with `head` (`None`: unavailable) and `changes` with `changed` (`None`: nothing could
-/// be read), recording each `changes` starting point it is asked for. `moved_files_tests.rs` uses it too.
 pub(super) struct FakeVcs {
     pub head: Option<&'static str>,
     pub changed: Option<Vec<ChangedPath>>,
@@ -30,13 +29,13 @@ impl Vcs for FakeVcs {
     fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
     fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> { unimplemented!() }
     fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> { unimplemented!() }
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { unimplemented!() }
     fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { unimplemented!() }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { unimplemented!() }
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { unimplemented!() }
     fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> { unimplemented!() }
     fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> { unimplemented!() }
-    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { unimplemented!() }
+    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { Err(VcsError::NotAWorkingCopy) }
     fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> { unimplemented!() }
 }
 
@@ -46,6 +45,7 @@ fn state(revision: Option<&str>) -> LayerState {
         recorded_revision: revision.map(str::to_string),
         writes: 1,
         completion: IndexCompletion::Complete,
+        origin: None,
     }
 }
 

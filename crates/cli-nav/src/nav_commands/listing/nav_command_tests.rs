@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::nav_command;
 use ::cli_support::UNICODE_GLYPHS;
 use ::shared::test_support::TempDir;

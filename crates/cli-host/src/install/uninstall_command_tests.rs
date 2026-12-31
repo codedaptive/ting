@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::test_support::{read, Fixture};
     use serde_json::{json, Value};
@@ -15,6 +16,35 @@ mod integration {
         let mut manifest: Value = serde_json::from_str(&read(f.home(".local/state/ccting/install.json"))).unwrap();
         manifest["items"].as_array_mut().unwrap().push(json!({"kind": "link", "path": link, "target": binary}));
         f.write(".local/state/ccting/install.json", &manifest.to_string());
+    }
+
+    #[test]
+    fn removes_retired_cursor_items_from_an_old_manifest() {
+        let f = Fixture::new();
+        let skill = ".cursor/skills/ccting/SKILL.md";
+        let config = ".cursor/mcp.json";
+        f.write(skill, "x");
+        f.write(config, r#"{"mcpServers":{"ccting":{"command":"/ours","args":["serve","--mcp"]}}}"#);
+        f.write(".local/state/ccting/install.json", &json!({"items":[
+            {"kind":"skill","harness":"cursor","path":f.home(skill),"digest":"fnv1a64:af63f54c86021707"},
+            {"kind":"mcp","harness":"cursor","path":f.home(config),"command":"/ours","created_file":true}
+        ]}).to_string());
+        assert_eq!(f.uninstall(&[]).0, 0);
+        assert!(!f.home(skill).exists());
+        assert!(!f.home(config).exists());
+    }
+
+    #[test]
+    fn keeps_grok_record_until_the_runner_can_remove_it() {
+        let mut f = Fixture::new();
+        f.write(".local/state/ccting/install.json", &json!({"items":[
+            {"kind":"mcp","harness":"grok","path":f.home(".grok/config.toml"),"scope":"user","command":"/ours"}
+        ]}).to_string());
+        assert_eq!(f.uninstall(&[]).0, 1);
+        let grok = f.grok(r#"[{"name":"ccting","command":"/ours"}]"#);
+        assert_eq!(f.uninstall(&[]).0, 0);
+        assert_eq!(f.system.lines(), [format!("{grok} mcp list --json"), format!("{grok} mcp remove --scope user ccting")]);
+        assert!(!f.state("install.json").exists());
     }
 
     #[test]
@@ -51,7 +81,7 @@ mod integration {
     #[cfg(unix)]
     #[test]
     fn zit_uninstall_removes_only_placed_items_and_preserves_config() {
-        let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".cursor");
+        let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".grok");
         f.write(".claude/skills/other/keep", "keep");
         f.write(".local/state/ccting/other", "state");
         let claude = "{\"keep\":1,\"mcpServers\":{\"other\":{\"command\":\"other\"}}}";
@@ -60,7 +90,7 @@ mod integration {
         assert_eq!(f.install(&["-y"], "").0, 0);
         record_link(&f, "recorded-link");
         assert_eq!(f.uninstall(&["-y"]).0, 0);
-        for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/ccting/SKILL.md", ".agents/skills/ccting/SKILL.md", ".cursor/skills/ccting/SKILL.md", ".cursor/mcp.json", ".local/state/ccting/install.json"] {
+        for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/ccting/SKILL.md", ".agents/skills/ccting/SKILL.md", ".grok/skills/ccting/SKILL.md", ".local/state/ccting/install.json"] {
             assert!(std::fs::symlink_metadata(f.home(path)).is_err(), "still present: {path}");
         }
         assert_eq!(serde_json::from_str::<Value>(&read(f.home(".claude.json"))).unwrap(), serde_json::from_str::<Value>(claude).unwrap());
@@ -182,6 +212,15 @@ mod integration {
         assert_eq!(results[0], results[2]);
     }
 
+    // Reproduce a previous install's service using the fake manager only.
+    fn legacy_service(f: &Fixture) {
+        use super::super::{load_manifest::load_manifest, service::{register_service, service_path, ServiceManager}};
+        let mut manifest = load_manifest(&f.state("install.json")).unwrap().unwrap();
+        let manager = ServiceManager::for_os(f.env.os).unwrap();
+        let path = service_path(manager, &f.env.home, None);
+        register_service(manager, &path, &f.home(&bin(PROGRAM_NAME)), &f.state(""), &f.system, &mut manifest, &mut Vec::new()).unwrap();
+    }
+
     #[test]
     fn install_zit_uninstall_removes_service_before_entries() {
         for (os, service) in [
@@ -190,6 +229,7 @@ mod integration {
         ] {
             let mut f = Fixture::new(); f.env.os = os; f.dir(".claude");
             assert_eq!(f.install(&["-y", "--mode", "mcp"], "").0, 0, "{os}");
+            legacy_service(&f);
             assert!(f.home(service).exists(), "{os}: service not installed");
             f.system.calls.borrow_mut().clear();
             let (code, out, err) = f.uninstall(&["-y"]);
@@ -213,6 +253,7 @@ mod integration {
     fn install_zit_uninstall_preserves_changed_service_without_calls() {
         let f = Fixture::new(); f.dir(".claude");
         assert_eq!(f.install(&["-y", "--mode", "mcp"], "").0, 0);
+        legacy_service(&f);
         let service = ".config/systemd/user/ccting.service";
         assert!(f.home(service).exists(), "service not installed");
         f.write(service, "user changed service");

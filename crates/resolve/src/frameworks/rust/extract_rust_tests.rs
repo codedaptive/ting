@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::extract_rust::extract_rust;
 
 #[test]

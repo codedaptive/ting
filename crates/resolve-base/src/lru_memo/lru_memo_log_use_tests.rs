@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LruMemo::log_use`: one line per use, and past `2 * capacity + 16` lines a log rebuilt from the
 //! live entries in stamp order.
 

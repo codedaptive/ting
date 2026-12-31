@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Multi-repo workspaces and the `.gitignore`-respect default: the fork's `__tests__/multi-repo-workspace.test.ts`.
 
 use std::path::Path;

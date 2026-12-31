@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::kebab_to_pascal;
 
 #[test]

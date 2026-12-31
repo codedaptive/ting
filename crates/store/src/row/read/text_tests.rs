@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `text`.
 
 use super::text;

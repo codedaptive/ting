@@ -7,10 +7,9 @@ use super::neighbour_side::NeighbourSide;
 use super::single_definition_listing::single_definition_listing;
 use super::unlinked_suffix;
 use ::shared::{Edge, Node};
-use ::server_core::projects::ProjectHandle;
 use ::graph::graph::symbol_lookup::group_definitions;
 use crate::completeness::{callers_completeness, not_found_completeness, used_records};
-use crate::folder::is_outside_folder;
+use crate::folder::is_outside_index;
 use crate::handlers::focus::focus_prefixes_of_call;
 use crate::handlers::clamped_number;
 use crate::handlers::tool_failure;
@@ -18,23 +17,6 @@ use crate::handlers::OneStateAnswer;
 use crate::project::IndexedProject;
 use serde_json::{Map, Value};
 
-/// The fork's callers/callees answer for `symbol` (src/mcp/tools.ts, 4fdda779), as `neighbour_answer_noting` runs it inside
-/// one state of the index. Optional definition `file`, limit default 20 clamped to 1..=100. Slices use its integer
-/// part; notices retain the numeric value. Callers show call sites then partition by focus; callees show declarations
-/// and ignore focus. Both mark recursion. One definition gets `single_definition_listing`, several a section each
-/// (`neighbour_sections`); the unlinked-callers note is `unlinked_suffix`. A lookup or
-/// traversal failure is `Failed` (`tool_failure`), with no further text. The answer's `body` is the listing, which
-/// may be cut; its `tail` is kept whole: the single empty answer (`No callers found in the index for "X"`) or
-/// `No symbol "X" found in the index` with their notes, and, on a callers answer that prints no callers for a
-/// definition (that single answer or a section's `- (no callers found in the index)`), the unlinked-callers note when
-/// failed references carry the definitions' name. Completeness (SPEC-codegraph-server rules 45-47): a callers answer
-/// for a found symbol carries `callers_completeness` over the callers it prints, a callers answer for a symbol not
-/// found carries `not_found_completeness`, and callees carry none of their own. Used files (rule 53): a found symbol's answer
-/// carries the records (`used_records`) of the definitions' files then the shown neighbours' files; a symbol not
-/// found uses no files. Shown files go into `files` (`neighbour_answer_noting` keeps the printed ones for the tokens-saved baseline, rule 25), in the order the answer
-/// shows them: with one definition the files of the neighbours it prints (the definition is not shown); with several,
-/// per section the definition's file then its printed neighbours' files (`neighbour_sections`); none for a symbol not
-/// found.
 pub(crate) fn neighbour_parts(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -66,7 +48,7 @@ pub(crate) fn neighbour_parts(
     }
     let grouped = group_definitions(&matches.nodes, file);
     let outside = grouped.filtered_out
-        && file.is_some_and(|f| is_outside_folder(ProjectHandle::root(project), f));
+        && file.is_some_and(|f| is_outside_index(project, f));
     let filter_note = file_filter_note(symbol, file, grouped.filtered_out, outside);
     let mut shown: (Vec<Node>, Vec<Edge>) = (Vec::new(), Vec::new());
     let (body, tail, cut_short) = if let [group] = grouped.groups.as_slice() {

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The end of a `/* */` comment.
 
 use super::skip_block::skip_block;

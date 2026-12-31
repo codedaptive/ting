@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_vb_non_type_receiver;
 
 #[test]

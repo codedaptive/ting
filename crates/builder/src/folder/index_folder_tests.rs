@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests of `index_folder` for a named folder (the default rows read the shared process env; see its header).
 
 use super::index_folder;

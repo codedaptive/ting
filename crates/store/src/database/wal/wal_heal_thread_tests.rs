@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `WalHealThread`: a guard with no worker thread drops at once and joins to no report.
 
 use super::wal_heal_thread::WalHealThread;

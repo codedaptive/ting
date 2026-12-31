@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{find_go_module_for_import, GoModule};
 
 fn module(path: &str, dir: &str) -> GoModule {

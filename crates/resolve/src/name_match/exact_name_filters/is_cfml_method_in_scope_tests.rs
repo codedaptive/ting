@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Whether a bare CFML call can mean a method (fork `name-matcher.ts:8772-8776`).
 
 use super::is_cfml_method_in_scope::is_cfml_method_in_scope;

@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/luau.ts: isExported examines the node's leading bytes.
 use super::luau_is_exported::luau_is_exported;
 use super::parse_luau_tests::{first_of_kind, parse};

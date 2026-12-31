@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U1, assigned owners' scopes: which stack an assigned object's owner and members are created on, where
 //! its data members and shorthand references run, when the owner is a value-read target, and how its written path
 //! qualifies what it holds (extractOwnedObjectMembers, extractAssignedObjectOwner, objectOwnerPath), asserted through

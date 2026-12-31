@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The shared stem takes the first dot after the first character, never a path normalization.
 
 use super::file_name_stem::file_name_stem;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests of `folder_key`: pure path arithmetic. The default folder's own name is a row only while this process has no
 //! `CCTING_DIR` (the test never sets it: the env is shared by every test thread).
 

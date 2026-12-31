@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use crate::database::test_store::{file, node, writer};
     use crate::{BatchReport, IndexCompletion, LayeredStore, Store, StoreBatch, StoreError, SyncReads};

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{fn_ref_rule, CaptureMode};
 use ::shared::Language;
 #[test]

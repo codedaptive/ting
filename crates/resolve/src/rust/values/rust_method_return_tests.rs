@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_method_return`: a method call's value is the return type of the method the receiver's type
 //! selects, unwrapped as the call writes. Awaiting the sync `get` returning `Inner` gives no type; a bare async call
 //! also gives no type here. Awaiting the async method gives its output.
@@ -39,33 +40,39 @@ fn value_of(receiver: &str, method: &str, unwraps: usize, awaits: usize) -> Opti
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_method_gives_the_return_type_it_writes() {
     assert_eq!(value_of("x", "get", 0, 0).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_try_on_a_method_option_gives_its_payload() {
     assert_eq!(value_of("x", "maybe", 1, 0).as_deref(), Some("Inner"));
 }
 
 /// Enhanced control (await on a sync method): `get` returns `Inner`, not a future, so `.await` has no value type.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn awaiting_a_non_async_method_has_no_value() {
     assert_eq!(value_of("x", "get", 0, 1), None);
 }
 
 /// Enhanced control (async without await): an async method's call is a future, not its output.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_async_method_without_await_has_no_value() {
     assert_eq!(value_of("x", "later", 0, 0), None);
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn awaiting_an_async_method_gives_its_output() {
     assert_eq!(value_of("x", "later", 0, 1).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_method_no_type_declares_has_no_value() {
     assert_eq!(value_of("x", "nothing", 0, 0), None);
 }

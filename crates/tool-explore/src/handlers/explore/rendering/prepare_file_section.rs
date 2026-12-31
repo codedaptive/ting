@@ -1,4 +1,3 @@
-//! Every render path uses one snapshot and one proof-gated source-accounting step.
 use super::super::rank::ExploreFileGroup;
 use super::{
     build_adaptive_section, build_cluster_section, build_whole_source, finish_file_section,
@@ -7,18 +6,25 @@ use super::{
 use crate::explore::dedup::served_ranges_for_file;
 use crate::explore::source::file_section_header;
 use crate::explore::source::SourceView;
-/// The section of `group`'s file: for a file stale on disk (`FileSnapshot::stale`), its header alone, its source left
-/// out, and the answer lists it as stale at its end. That is SPEC-codegraph-server rule 55's fallback (no disk lines
-/// beside the index's older relationships), used when the answer-level catch-up (`explore_parts`) did not bring the
-/// file level within its bound. Otherwise its adaptive, whole-file or cluster source, the first that applies.
+use ::tool_support::handlers::xiu::NOT_READ;
+
 pub(crate) fn prepare_file_section(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,
     budget: &FileBudget,
+    unknown: &dyn Fn(&str) -> bool,
 ) -> Result<Option<FileSection>, String> {
-    let snapshot = read_explore_file(ctx.project, &group.path)?;
+    if !ctx.project.has_base() && unknown(&group.path) {
+        return Ok(Some(omitted_section(&group.path, Omission::Unknown)));
+    }
+    let Some(snapshot) = read_explore_file(ctx.project, &ctx.top, &group.path)? else {
+        return Ok(None);
+    };
     if snapshot.stale {
-        return Ok(Some(stale_omitted_section(group, snapshot.fingerprint)));
+        return Ok(Some(omitted_section(
+            &group.path,
+            Omission::Stale(snapshot.fingerprint),
+        )));
     }
     let view = SourceView::new(&snapshot.text, ctx.numbered);
     let raw = SourceView::new(&snapshot.text, false);
@@ -47,12 +53,24 @@ pub(crate) fn prepare_file_section(
     )
 }
 
-/// A stale file's section: a header saying its source is omitted, no body and no source ranges.
-fn stale_omitted_section(group: &ExploreFileGroup, fingerprint: String) -> FileSection {
-    let header = file_section_header(&group.path, "⚠ changed on disk after the last index sync — source omitted (indexed line ranges no longer match, so a slice could show the wrong code). Read this file directly for current content; the change is picked up on that project's next index sync.");
+enum Omission {
+    Unknown,
+    Stale(String),
+}
+
+fn omitted_section(path: &str, omission: Omission) -> FileSection {
+    let (reason, mode, fingerprint, clipped) = match omission {
+        Omission::Unknown => (NOT_READ, "not-read", String::new(), false),
+        Omission::Stale(fingerprint) => (
+            "⚠ changed on disk after the last index sync — source omitted (indexed line ranges no longer match, so a slice could show the wrong code). Read this file directly for current content; the change is picked up on that project's next index sync.",
+            "stale-omitted",
+            fingerprint,
+            true,
+        ),
+    };
     FileSection {
-        path: group.path.clone(),
-        header,
+        path: path.into(),
+        header: file_section_header(path, reason),
         language: String::new(),
         body: String::new(),
         pointer: String::new(),
@@ -60,8 +78,8 @@ fn stale_omitted_section(group: &ExploreFileGroup, fingerprint: String) -> FileS
         covered: Vec::new(),
         fingerprint,
         wanted: Vec::new(),
-        clipped: true,
-        mode: "stale-omitted".into(),
+        clipped,
+        mode: mode.into(),
         full_body: String::new(),
         full_ranges: Vec::new(),
         full_proof_ranges: Vec::new(),

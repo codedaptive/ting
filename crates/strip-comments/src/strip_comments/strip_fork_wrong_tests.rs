@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Cases where the fork's stripper is wrong for Swift or Rust. Each is two tests: one pins the fork's answer (this
 //! port matches the fork), one is `#[ignore]`d and holds the correct answer for parity to hold the fork against.
 

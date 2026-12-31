@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork 4fdda779 callback-synthesizer.ts:895-902 (`goStdlibMethodKey`).
 
 use super::go_stdlib_method_key;

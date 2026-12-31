@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::Session;
 use ::server_core::protocol::ToolRegistry;
 use ::server_core::anchor::RepoAnchor;

@@ -1,27 +1,19 @@
-//! `find_nested_git_repos`: the git repos below a folder, found by a bounded breadth-first search.
-
 use std::collections::VecDeque;
-use std::fs;
 use std::path::{Path, PathBuf};
 
+use ::shared::{EntryKind, FileSource};
 use crate::discover::classify_git_dir;
 use crate::discover::GitDirKind;
 use crate::discover::defaults_only_ignore;
 use crate::discover::is_index_folder;
 use ccvcslib::Vcs;
 
-/// Folders searched below the start for nested `.git` roots.
 const EMBEDDED_REPO_SEARCH_DEPTH: usize = 4;
-/// Folders examined per search: a huge ignored data folder must never stall a scan.
 const EMBEDDED_REPO_SEARCH_ENTRIES: usize = 2000;
 
-/// The fork's `findNestedGitRepos`: the repos at or below `abs_dir`, as `rel_prefix` plus their path and a trailing
-/// slash, each folder classified by `vcs`. The search stops at each repo root found (its own enumeration covers what
-/// is below), skips worktrees, default-ignored folders (`node_modules` can hold `.git` from npm git dependencies) and
-/// the index folders (`.ccting`, every `.ccting-*`, `.codegraph`, every `.codegraph-*`, and `folder`), and is capped
-/// in depth and in folders examined.
 pub(in crate::discover) fn find_nested_git_repos(
     vcs: &dyn Vcs,
+    files: &dyn FileSource,
     abs_dir: &Path,
     rel_prefix: &str,
     folder: &str,
@@ -46,17 +38,17 @@ pub(in crate::discover) fn find_nested_git_repos(
         if depth >= EMBEDDED_REPO_SEARCH_DEPTH {
             continue;
         }
-        let Ok(entries) = fs::read_dir(&abs) else {
+        let Ok(listing) = files.list_directory(&abs) else {
             continue;
         };
-        for entry in entries.flatten() {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if !entry.file_type().is_ok_and(|kind| kind.is_dir()) || name == ".git" || is_index_folder(&name, folder) {
+        for entry in listing.entries {
+            let name = entry.name;
+            if entry.kind != EntryKind::Directory || name == ".git" || is_index_folder(&name, folder) {
                 continue;
             }
             let child_rel = format!("{rel}{name}/");
             if !defaults.ignores(&child_rel) {
-                queue.push_back((entry.path(), child_rel, depth + 1));
+                queue.push_back((abs.join(&name), child_rel, depth + 1));
             }
         }
     }

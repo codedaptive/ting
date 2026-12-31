@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_delphi_type_name;
 
 // `/^[TI][A-Z]/` (tree-sitter.ts:9501, 9632).

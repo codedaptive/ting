@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A Lua or Luau member call's receiver and method. Expected values from fork name-matcher.ts:24400-24415.
 
 use super::split_lua_method_ref::split_lua_method_ref;

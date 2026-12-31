@@ -1,4 +1,4 @@
-//! Known-name lookups against a real store.
+// codechi:test rit
 
 mod integration {
     use crate::context::ResolutionContext;
@@ -28,7 +28,9 @@ mod integration {
                     indexed_at: 0,
                     node_count: 3,
                     errors: None,
+                    test_level: None,
                     generated: None,
+                    reads_env: None,
                 }],
             })
             .expect("write fixture");
@@ -36,13 +38,13 @@ mod integration {
     }
 
     #[test]
-    fn zit_absent_name_skips_the_store_read() {
+    fn zit_absent_name_reads_once_below_the_threshold() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         assert!(ctx.get_nodes_by_name("Missing").is_empty());
         let profile = ctx.profile();
         assert_eq!(profile.methods.get("get_nodes_by_name").map_or(0, |c| c.calls), 1);
-        assert_eq!(profile.reads.get("nodes_by_name").map_or(0, |c| c.calls), 0);
+        assert_eq!(profile.reads.get("nodes_by_name").map_or(0, |c| c.calls), 1);
     }
 
     #[test]
@@ -55,7 +57,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_distinct_names_are_read_once_for_repeated_lookups() {
+    fn zit_distinct_names_are_not_read_below_the_threshold() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         assert!(ctx.get_nodes_by_name("Missing").is_empty());
@@ -63,7 +65,37 @@ mod integration {
         assert!(ctx.shared_nodes_by_name("Missing").is_empty());
         assert_eq!(ctx.get_nodes_by_name("Other").len(), 1);
         assert_eq!(ctx.get_nodes_by_name("Found").len(), 2);
+        assert_eq!(ctx.profile().reads.get("distinct_node_names").map_or(0, |c| c.calls), 0);
+    }
+
+    #[test]
+    fn zit_distinct_names_are_read_once_after_2048_misses() {
+        let t = project();
+        let ctx = StoreContext::new(&t.store, t.root());
+        for _ in 0..2047 {
+            ctx.note_name_miss();
+        }
+        assert_eq!(ctx.known_name("Missing"), None);
+        assert_eq!(ctx.profile().reads.get("distinct_node_names").map_or(0, |c| c.calls), 0);
+
+        ctx.note_name_miss();
+        assert_eq!(ctx.known_name("Missing"), Some(false));
+        assert_eq!(ctx.known_name("Found"), Some(true));
         assert_eq!(ctx.profile().reads.get("distinct_node_names").map_or(0, |c| c.calls), 1);
+    }
+
+    #[test]
+    fn zit_absent_lookups_load_the_names_after_the_2048th_miss() {
+        let t = project();
+        let ctx = StoreContext::new(&t.store, t.root());
+        for i in 0..2048 {
+            assert!(ctx.get_nodes_by_name(&format!("Missing{i}")).is_empty());
+        }
+        assert!(ctx.get_nodes_by_name("Absent").is_empty());
+        assert_eq!(ctx.get_nodes_by_name("Found").len(), 2);
+        let profile = ctx.profile();
+        assert_eq!(profile.reads.get("nodes_by_name").map_or(0, |c| c.calls), 2049);
+        assert_eq!(profile.reads.get("distinct_node_names").map_or(0, |c| c.calls), 1);
     }
 
     #[test]

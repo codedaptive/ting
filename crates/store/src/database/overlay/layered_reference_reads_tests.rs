@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use shared::{EdgeKind, ReferenceKind, UnresolvedReference};
     use super::super::overlay_fixture_tests::fixture;

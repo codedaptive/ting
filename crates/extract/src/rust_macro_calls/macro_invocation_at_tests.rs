@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for `macro_invocation_at`.
 
 use super::{group_rust_tokens, lex_rust_tokens, macro_invocation_at, RustToken};

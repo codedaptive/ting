@@ -1,5 +1,3 @@
-//! `extract_one_with`: read, hash and extract one file into a `FileBundle`, stopped by a cancel token.
-
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -14,28 +12,15 @@ use super::{kernel_error_entry, FileBundle, FileOutcome};
 use ::extract_base::ExtractCancel;
 use ::source_files::detect_language;
 use ::source_files::indexed_text;
-use ::source_files::read_bounded_source;
+use ::shared::{FileSource, FileSourceError};
+use ::source_files::read_bounded_source_with;
 use ::source_files::size_exceeded_error;
 use ::resolve::frameworks::FrameworkResolver;
 use ::shared::ExtractionResult;
 use ::shared::Language;
 
-/// The fork's per-file step of `indexAll`, for the file at `root`/`file_path` (`file_path` root-relative and
-/// `/`-separated, as discovery gives it). The file is read without holding more than the size limit, its indexed
-/// text hashed, its language detected from the path and the text (`overrides` is the project's extension map), and
-/// `extract_from_source` runs the language step with its walker fallback (the languages `::extract`'s
-/// `walker_fallback` serves), stopped by `cancel`, then appends the given frameworks' nodes, references and failure
-/// warnings (fork `4fdda779`, `src/extraction/index.ts`:2618-2622;
-/// `src/extraction/tree-sitter.ts`:10238-10284). An unserved language is
-/// recorded with no nodes and a `no_extractor` warning. Every outcome but `Skipped` and `ReadError` carries its
-/// indexed text and a `FileRecord` stamped `indexed_at`, and every node gets `indexed_at` as its `updated_at` (the
-/// decoder's own clock reading is replaced, so a build with a fixed clock is reproducible); every reference without
-/// a file path or a language gets the file's (a cold build and a sync both write the bundle as made here). A file
-/// whose extraction gave no result is recorded with no nodes and its error; a cancelled one is `Failed` with
-/// `kernel_cancelled`. Sync retries an in-scope, readable `parser_error` or `kernel_cancelled` file even when its
-/// bytes match, but other errors do not trigger a retry by themselves. A file's failure is in the bundle, never an
-/// error of this function.
 pub(crate) fn extract_one_with(
+    files: &dyn FileSource,
     root: &Path,
     file_path: &str,
     overrides: &HashMap<String, Language>,
@@ -43,9 +28,19 @@ pub(crate) fn extract_one_with(
     frameworks: &[Arc<dyn FrameworkResolver>],
     cancel: &ExtractCancel,
 ) -> FileBundle {
-    let source = match read_bounded_source(&root.join(file_path)) {
+    let source = match read_bounded_source_with(files, &root.join(file_path)) {
         Ok(source) => source,
-        Err(err) => return unrecorded_bundle(file_path, FileOutcome::ReadError, vec![read_error_entry(file_path, &err)]),
+        Err(err) => {
+            let text = match err {
+                FileSourceError::Io(text) => text,
+                other => other.to_string(),
+            };
+            return unrecorded_bundle(
+                file_path,
+                FileOutcome::ReadError,
+                vec![read_error_entry(file_path, &std::io::Error::other(text))],
+            );
+        }
     };
     let Some(text) = indexed_text(file_path, &source) else {
         return unrecorded_bundle(file_path, FileOutcome::Skipped, Vec::new());

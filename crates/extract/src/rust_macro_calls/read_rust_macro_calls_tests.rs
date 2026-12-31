@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Contract tests for calls read from Rust macro bodies.
 
 use super::read_rust_macro_calls;

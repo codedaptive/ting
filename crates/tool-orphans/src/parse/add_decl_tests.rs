@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::collections::HashMap;
 
 use super::add_decl::add_decl;

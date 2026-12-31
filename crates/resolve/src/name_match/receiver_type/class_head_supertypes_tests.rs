@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The supertypes a class head names.
 
 use super::class_head_supertypes::class_head_supertypes;

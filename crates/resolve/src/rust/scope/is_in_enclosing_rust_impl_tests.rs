@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_in_enclosing_rust_impl::is_in_enclosing_rust_impl;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::RustCx;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::EdgeKind;
 use ::shared::Node;
 use ::shared::NodeKind;
@@ -7,7 +8,6 @@ use crate::handlers::test_graph::symbol;
 
 use super::failed_reference_sites::failed_reference_sites;
 
-/// A failed call reference at `line`, in `file_path`, from a node stored in `from_path`.
 fn row(file_path: Option<&str>, line: u32, from_path: &str) -> (UnresolvedReference, Node) {
     let reference = UnresolvedReference {
         from_node_id: "from".into(),
@@ -19,6 +19,7 @@ fn row(file_path: Option<&str>, line: u32, from_path: &str) -> (UnresolvedRefere
         language: None,
         candidates: None,
         row_id: None,
+        ..Default::default()
     };
     (reference, symbol("from", NodeKind::Function, "matches", from_path, 1))
 }

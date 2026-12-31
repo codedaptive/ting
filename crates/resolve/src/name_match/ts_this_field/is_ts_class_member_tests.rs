@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_ts_class_member::is_ts_class_member;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, Node, NodeKind};

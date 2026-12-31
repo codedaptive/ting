@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `GraphTraverser::new` reads through the reader it is given.
 
 use crate::graph::test_support::graph_fixture;

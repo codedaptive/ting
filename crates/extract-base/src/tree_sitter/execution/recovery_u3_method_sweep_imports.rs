@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only decision rows of the pinned import path (f2b04c92 src/extraction/tree-sitter.ts): extractImport's
 //! successful-hook branch (4776-4835: the module reference and the per-language binding dispatch with its node-type
 //! gates), emitImportBindingRefs (4977-5007), emitRustUseBindingRefs (5050-5104), emitPhpUseRefs (5114-5120),

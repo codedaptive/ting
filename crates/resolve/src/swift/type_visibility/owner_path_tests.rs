@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
 use crate::test_support::node_at;
@@ -13,6 +14,7 @@ func top() {}
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_owner_with_the_outer_extension_read_as_written() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();

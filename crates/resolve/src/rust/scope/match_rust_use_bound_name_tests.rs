@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::match_rust_use_bound_name::match_rust_use_bound_name;
 use super::rust_scoped_key::rust_scoped_key;
 use crate::rust::RustCx;
@@ -10,6 +11,7 @@ use ::shared::ReferenceKind;
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_renamed_use_is_the_item_its_path_names_and_the_gate_admits_it() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -22,6 +24,7 @@ fn a_renamed_use_is_the_item_its_path_names_and_the_gate_admits_it() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_call_to_a_parameter_is_no_edge() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -30,6 +33,7 @@ fn a_call_to_a_parameter_is_no_edge() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_plain_use_and_other_languages_leave_it_to_the_other_strategies() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

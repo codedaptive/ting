@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::extract_base::markup::now_ms;
 use ::extract_base::rust::RustExtractor;
 use ::extract_base::tree_sitter::extract_tree_sitter_timed;
@@ -31,7 +32,7 @@ fn zit_duration_is_set_by_the_wrapper() {
 
 #[test]
 fn zit_value_refs_environment_controls_file_constant_reads() {
-    if let Ok(case) = std::env::var("TESSERA_TEST_VALUE_REFS_CASE") {
+    if let Ok(case) = std::env::var("CCTING_TEST_VALUE_REFS_CASE") {
         let result = extract_tree_sitter_timed(
             "src/test.rs",
             "const OTHER_LIMIT: u32 = 1;\nfn reader() { consume(OTHER_LIMIT); }\n",
@@ -57,7 +58,7 @@ fn zit_value_refs_environment_controls_file_constant_reads() {
     for case in ["disabled", "unset"] {
         let mut command = Command::new(std::env::current_exe().expect("test executable"));
         command.args(["--exact", "tree_sitter_timed::zit_value_refs_environment_controls_file_constant_reads", "--nocapture"])
-            .env("TESSERA_TEST_VALUE_REFS_CASE", case);
+            .env("CCTING_TEST_VALUE_REFS_CASE", case);
         if case == "disabled" {
             command.env("CCTING_VALUE_REFS", "0");
         } else {

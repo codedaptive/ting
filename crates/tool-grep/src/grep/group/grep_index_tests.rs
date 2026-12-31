@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::grep_index::grep_index;
 use ::source_files::hash_content;
 use ::shared::Edge;

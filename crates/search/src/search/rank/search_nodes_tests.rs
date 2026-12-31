@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `search_nodes`: the sources in turn, the supplement, the rescoring and the cut, over a real index.
 
 use std::sync::Arc;
@@ -104,7 +105,7 @@ fn rit_a_filter_only_query_is_rescored_with_the_raw_query_and_cut() {
 fn rit_a_deprioritized_path_loses_to_the_same_name_elsewhere() {
     let nodes = [
         node("v", "render", "vendor/lib.rs"),
-        node("s", "render", "src/app.rs"),
+        node("s", "render", "web/app.rs"),
     ];
     let mut index = RankIndex::new("search-depr", &nodes, true);
     assert_eq!(search(&mut index, "render", &limit(10))[0].node.id, "v");

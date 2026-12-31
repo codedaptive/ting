@@ -1,3 +1,4 @@
+// codechi:test zut
 use std::collections::HashMap;
 
 use super::detect_language;
@@ -111,16 +112,6 @@ fn lets_an_override_win_and_never_second_guesses_an_inc_mapping() {
     assert_eq!(detect_language("page.inc", Some("<?php echo 1;"), Some(&pascal), None), Language::Pascal);
     let custom: HashMap<String, Language> = [(".jsm".to_string(), Language::Javascript)].into();
     assert_eq!(detect_language("lib/a.JSM", None, Some(&custom), None), Language::Javascript);
-}
-
-#[test]
-fn reads_a_theme_json_template_as_liquid_only_inside_a_theme() {
-    let root = std::env::temp_dir().join(format!("tessera-detect-shopify-{}", std::process::id()));
-    std::fs::create_dir_all(root.join("layout")).unwrap();
-    std::fs::write(root.join("layout/theme.liquid"), "").unwrap();
-    assert_eq!(detect_language("templates/product.json", None, None, Some(&root)), Language::Liquid);
-    assert_eq!(detect_language("templates/product.json", None, None, None), Language::Unknown);
-    std::fs::remove_dir_all(&root).unwrap();
 }
 
 /// Fork __tests__/extraction.test.ts:12063-12067: COBOL sources and copybooks, in either case.

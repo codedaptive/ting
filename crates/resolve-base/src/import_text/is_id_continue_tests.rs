@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Identifier characters, ASCII and Unicode.
 
 use super::is_id_continue::is_id_continue;

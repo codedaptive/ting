@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::parse_vue_routes::parse_vue_routes;
 
 // Fork __tests__/vue-router.test.ts:27-85; vue-router.ts:135-195.

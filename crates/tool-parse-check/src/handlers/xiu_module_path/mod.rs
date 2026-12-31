@@ -1,7 +1,3 @@
-//! The tool of Xiu's C1 `module_path` (server spec rule 62): its definition, its answer read in one state
-//! of the index, and the tool that serves it; also the pieces C2 shares with it (`in_one_state`, `inside_root`,
-//! `unsupported`, `unsupported_json`).
-
 mod answer_module_path;
 mod handle_module_path;
 mod in_one_state;
@@ -21,6 +17,8 @@ pub use module_path_json::module_path_json;
 pub use module_path_tool::ModulePathTool;
 pub(crate) use unsupported::unsupported;
 pub(crate) use unsupported_json::unsupported_json;
+#[cfg(test)]
+mod answer_module_path_tests;
 #[cfg(test)]
 mod module_path_definition_tests;
 #[cfg(test)]

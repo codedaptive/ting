@@ -1,53 +1,60 @@
-//! `StatusCliCommand`: the `status` command answered in the machine server (server spec rule 39).
-
-use super::parse_status_args::parse_status_args;
-use super::read_status_facts::read_status_facts;
-use super::render_status_json::render_status_json;
-use super::render_status_text::render_status_text;
+use super::report_unread::report_unread;
+use super::open_failure::OpenFailure;
+use super::finish_report::finish_report;
+use super::report_stale_layer::report_stale_layer;
+use super::spawn_status_open::spawn_status_open;
+use super::status_fault::status_fault;
+use ::host_lock::fault_log::FaultLog;
+use super::status_asks_for_json::status_asks_for_json;
 use super::status_facts::StatusFacts;
-use super::with_index_facts::with_index_facts;
+use super::parse_status_args::parse_status_args;
+use super::render_pending_index::render_pending_index;
+use ::server_core::protocol::{is_older_format, LayerState};
+use super::status_part::StatusPart;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
-use ::extract_base::EXTRACTION_VERSION;
-use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at_database, REBUILD_LOCK_FILE};
-use ::index::read_index_status_facts;
-use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, WorktreeIndexMismatch};
-use ::server_core::projects::ProjectHandle;
+use ::server_core::deadline::spawn_read;
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
+use ::server_core::anchor::{status_lineage_read_of, status_store_path_of};
 use ::shared::git::default_vcs;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
-use ::store::location::{database_path_in, index_dir_in};
-use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
-use ::tool_support::completeness::{unsettled_json, unsettled_text};
-use ::tool_support::project::{stat_index, with_indexed_project, IndexedProject};
-use ::watcher::project_scan_config_in;
-use std::io::{self, Write};
-use std::path::Path;
+use ::store::location::index_dir_in;
+use ::store::{StateRead, Store};
+use std::io::Write;
+use std::sync::{atomic::Ordering, Arc};
+use super::status_metadata_read::StatusMetadataRead;
 
-/// The `status` command's `CliCommand`, registered under `status`.
+#[derive(Default)]
 pub struct StatusCliCommand;
 
 impl CliCommand for StatusCliCommand {
-    /// What `status_command` prints for the request's words, computed on the index at the call's `index_root` (the
-    /// nearest initialized ancestor of the request's start, which the server picked) in the data folder the request
-    /// names (`folder`, server spec rule 39), opened through the server's table: the statistics as text, or with `-j`
-    /// one JSON line, naming the index state they were read from, exit 0; when the index changed during every try, the
-    /// unsettled answer (`unsettled_text`, `unsettled_json`). The worktree mismatch is judged from the request's
-    /// start; `indexPath` is the request's data folder under the root (`index_dir_in`), the folder it read.
-    /// A parse error is its message on stderr, exit 1; a failure to read the glyphs, open or read the index, or write
-    /// the report is `<err glyph> Failed to get status: <message>` on stderr, exit 1. Glyphs are the request's.
+    fn asks_for_json(&self, request: &CliCommandRequest) -> bool {
+        status_asks_for_json(&request.args)
+    }
+
+    fn exits_zero_with_guidance(&self) -> bool {
+        true
+    }
+
+    fn answers_without_builder(&self) -> bool {
+        true
+    }
+
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
+        self.answer_with_fault_log(call, None)
+    }
+
+    fn answer_with_fault_log(&self, call: &CliCommandCall<'_>, log: Option<&dyn FaultLog>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
-        let exit_code = answer_status(call, &mut out, &mut err);
+        let exit_code = answer_status(call, log, &mut out, &mut err);
         CliCommandAnswer {
             stdout: String::from_utf8_lossy(&out).into_owned(),
             stderr: String::from_utf8_lossy(&err).into_owned(),
             exit_code,
+            ..Default::default()
         }
     }
 }
 
-/// Reads the request's glyphs and words, opens the index root in the request's data folder and prints the report;
-/// the exit code.
-fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+fn answer_status(call: &CliCommandCall<'_>, log: Option<&dyn FaultLog>, out: &mut Vec<u8>, err: &mut dyn Write) -> i32 {
     let request = call.request;
     let g = match serde_json::from_value::<GlyphChoice>(request.glyphs.clone()) {
         Ok(choice) => choice.glyphs(),
@@ -60,81 +67,73 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn W
             return 1;
         }
     };
-    let project_path = &call.index_root;
-    let mismatch = detect_worktree_index_mismatch(&default_vcs(), &request.start, project_path);
-    let folder = request.folder.as_deref();
-    let facts = call.projects.open_in(project_path, folder).and_then(|handle| {
-        with_indexed_project(handle.as_ref(), |project| read_facts(project, project_path, folder, mismatch))
-            .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", project_path.display())))
-    });
-    let written = facts.and_then(|read| write_answer(read, args.json, &g, out).map_err(|e| e.to_string()));
-    match written {
-        Ok(()) => 0,
+    match report(call, call.projects.clone(), args.json, &g, out) {
+        Ok(parts) => {
+            if let Some(log) = log {
+                status_fault(&parts, &call.not_read_in_time, &call.index_root, call.deadline.elapsed(), log);
+            }
+            0
+        }
         Err(message) => failed(&g, err, &message),
     }
 }
 
-/// The status of the index open at `project_path` from the data folder `folder` (None resolved per root, as
-/// `index_dir_in` gives it), read within one state of the index (`read_state`, server spec rule 54): the
-/// folder's path, its sizes, the changes since the index (the fork's unbounded `getChangedFiles`, walking the root
-/// past that folder), the sidecar, whether a rebuild of the root is in progress in that same folder (its
-/// `REBUILD_LOCK_FILE`, judged against its own database's identity: `is_rebuild_in_progress_at_path`) and the
-/// extraction version, then the graph statistics (`read_status_facts`) and the index's status facts
-/// (`read_index_status_facts`: build stamps, state, re-index advice, framework changes, health). A store error is its
-/// Display text.
-fn read_facts(
-    project: &IndexedProject,
-    project_path: &Path,
-    folder: Option<&str>,
-    mismatch: Option<WorktreeIndexMismatch>,
-) -> Result<StateRead<StatusFacts>, String> {
-    let index_path = index_dir_in(project_path, folder);
-    let scan = project_scan_config_in(project.root(), &index_path.file_name().unwrap_or_default().to_string_lossy());
-    let read = |project: &IndexedProject| -> Result<StatusFacts, StoreError> {
-        let store = project.graph().store();
-        let facts = StatusFacts {
-            index_path: index_path.clone(),
-            db_bytes: stat_index(project.db_path()).db_bytes,
-            wal_bytes: store.wal_size_bytes(),
-            wal_heal_threshold: *WAL_HEAL_THRESHOLD_BYTES,
-            changes: count_changes_since_index(project.root(), store, &scan)?,
-            search_sidecar: matches!(project.search().as_deref(), Ok(Some(_))),
-            rebuild_in_progress: is_rebuild_in_progress_at_path(
-                project_path,
-                &index_path.join(REBUILD_LOCK_FILE),
-                folder,
-                || read_index_identity_at_database(&database_path_in(project_path, folder)),
-            ),
-            mismatch: mismatch.clone(),
-            current_extraction_version: EXTRACTION_VERSION,
-            version: env!("CARGO_PKG_VERSION").to_string(),
-            project_path: project_path.to_path_buf(),
-            ..Default::default()
-        };
-        let facts = read_status_facts(store, facts)?;
-        Ok(with_index_facts(facts, read_index_status_facts(store, project.root())?))
+pub(super) fn report(
+    call: &CliCommandCall<'_>,
+    metadata: Arc<dyn StatusMetadataRead>,
+    json: bool,
+    g: &Glyphs,
+    out: &mut Vec<u8>,
+) -> Result<Vec<StatusPart>, String> {
+    let root = &call.index_root;
+    let folder = call.request.folder.as_deref();
+    let place = call.queue_place.as_ref();
+    let mut pending = |layer| {
+        render_pending_index(root, &index_dir_in(root, folder), layer, json, g, out).map(|_| Vec::new()).map_err(|e| e.to_string())
     };
-    project.read_state(read).map_err(|e| e.to_string())
-}
-
-/// The report of a settled read, its states in the facts (rule 53); or, when every try saw the index change, the
-/// unsettled answer naming the last states seen (rule 54). Either ends with a newline.
-fn write_answer(read: StateRead<StatusFacts>, json: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
-    match read {
-        StateRead::Read { value, states } => {
-            let facts = StatusFacts { layer_states: states, ..value };
-            if json {
-                writeln!(out, "{}", render_status_json(&facts))
-            } else {
-                render_status_text(&facts, g, out)
-            }
+    if call.projects.is_fenced_in(root, folder) {
+        return pending(None);
+    }
+    if is_older_format(call.layer_state.as_ref(), place) {
+        return pending(Some((&LayerState::OlderFormat, place)));
+    }
+    let layer = call.layer_state.as_ref().filter(|state| {
+        matches!(state, LayerState::Queued | LayerState::Running | LayerState::Failed { .. })
+    });
+    let meta_path = root.clone();
+    let meta_folder = call.request.folder.clone();
+    let index_facts = spawn_read(move || metadata.read_build_facts(&meta_path, meta_folder.as_deref()));
+    let lineage = call.status_registry.clone().map(|registry| {
+        let root = root.clone();
+        let name = call.request.folder.clone();
+        spawn_read(move || status_lineage_read_of(&default_vcs(), Some(&registry), &root, name.as_deref()))
+    });
+    let (project, seen_busy) = spawn_status_open(call, layer.is_some());
+    let opened = call.deadline.wait_for(&project);
+    let open_busy = match &opened {
+        Some(result) => matches!(result, Err(OpenFailure::Busy)),
+        None => seen_busy.load(Ordering::Relaxed),
+    };
+    let store_format = Store::recorded_format(&status_store_path_of(call.status_registry.as_deref(), root, folder));
+    let guidance = match opened {
+        Some(Ok((handle, StateRead::Read { value, states }))) => {
+            let read = StateRead::Read { value: StatusFacts { store_format, ..value }, states };
+            return finish_report(call, handle, read, lineage, json, g, out);
         }
-        StateRead::Unsettled { states } if json => writeln!(out, "{}", unsettled_json(&states)),
-        StateRead::Unsettled { states } => writeln!(out, "{}", unsettled_text(&states)),
+        Some(Ok((_, StateRead::Unsettled { states }))) => Some(StateRead::Unsettled { states }),
+        Some(Err(OpenFailure::Fenced)) => return pending(None),
+        Some(Err(OpenFailure::Error(error))) => return Err(error),
+        Some(Err(OpenFailure::Building)) => return pending(layer.map(|state| (state, place))),
+        Some(Err(OpenFailure::StaleLayer(guidance))) => Some(guidance),
+        Some(Err(OpenFailure::Busy)) | None => None,
+    };
+    let facts = call.deadline.wait_for(&index_facts);
+    match guidance {
+        Some(guidance) => report_stale_layer(call, facts, store_format, lineage, guidance, json, g, out),
+        None => report_unread(call, facts, store_format, open_busy, lineage, json, g, out),
     }
 }
 
-/// `<red err glyph> Failed to get status: <message>` on `err`; exit 1.
 fn failed(g: &Glyphs, err: &mut dyn Write, message: &str) -> i32 {
     let _ = writeln!(err, "{} Failed to get status: {message}", g.colors.paint(g.colors.red, g.err));
     1

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Attribute text: absent, empty for a hash value, and as written.
 
 use super::test_support::with_first;

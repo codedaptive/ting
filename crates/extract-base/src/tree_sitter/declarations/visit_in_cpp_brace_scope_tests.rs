@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `visit_in_cpp_brace_scope`: an error-recovered C++ file takes its enclosing classes from its braces
 //! (f2b04c92 tree-sitter.ts:1517-1535).
 

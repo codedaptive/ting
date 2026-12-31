@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_glob_covers::rust_glob_covers;
 use crate::rust::uses::RustUses;
 use ::resolve_base::test_support::node;

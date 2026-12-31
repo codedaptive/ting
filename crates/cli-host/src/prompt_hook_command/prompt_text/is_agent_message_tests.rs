@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_agent_message::is_agent_message;
 
 const HAND_BACK: &str = "<agent-message from=\"a1b2c3\">\n[Subagent hand-back] Traced how AuthService.login calls TokenStore.save and which callers are affected.\n</agent-message>";

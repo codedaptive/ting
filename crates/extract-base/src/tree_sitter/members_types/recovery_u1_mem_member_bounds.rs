@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U1, member bounds: the edges of the pinned property and field extractors (type-search exclusions,
 //! target-typed `new` on a property, declarators with no name, and a PHP element recovered with a missing name),
 //! asserted through the entry point with each language's own grammar.

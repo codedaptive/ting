@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::python_method_on_class;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

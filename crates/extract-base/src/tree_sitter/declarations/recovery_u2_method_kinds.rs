@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, method classification: the pinned `classifyMethodNode` result decides the minted kind. A skip mints
 //! nothing and leaves the children walked under the enclosing class; a method or a property mints its own kind.
 //! All three are guards on covered behaviour.

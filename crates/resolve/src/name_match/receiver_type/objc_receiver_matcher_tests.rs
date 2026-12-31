@@ -1,3 +1,4 @@
+// codechi:test zut
 //! An Objective-C receiver's type read off its declaring line (fork name-matcher.ts:22819-22826).
 
 use super::objc_receiver_matcher::objc_receiver_matcher;

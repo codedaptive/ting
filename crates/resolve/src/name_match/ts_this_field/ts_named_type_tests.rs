@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_named::TsNamed;
 use super::ts_named_type::ts_named_type;
 use ::resolve_base::context::MemoryContext;

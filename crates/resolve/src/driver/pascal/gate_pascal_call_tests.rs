@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_fixture::{pnode, project};
 use super::{gate_pascal_call, PascalMemo};
 use ::resolve_base::test_support::uref;

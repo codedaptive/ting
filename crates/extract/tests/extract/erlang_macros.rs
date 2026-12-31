@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extraction.test.ts` "Macro linkage" (four cases, fork f2b04c92 lines 12303-12915): a macro body's calls belong to the
 //! macro's constant node, a use site joins the call chain, bare reads are references, predefined macros are skipped
 //! and a macro's arguments keep their calls, and macros chain.

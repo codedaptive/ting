@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779: src/extraction/languages/rust.ts:133-150.
 use super::RustExtractor;
 use crate::tree_sitter::MetadataHooks;

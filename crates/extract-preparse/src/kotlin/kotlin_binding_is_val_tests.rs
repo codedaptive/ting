@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:123-124 at 4fdda779, the `val` binding test.
 
 use super::kotlin_binding_is_val::kotlin_binding_is_val;

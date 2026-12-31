@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `classify_db_file` names each kind of file at a database path, leaves a missing path missing, an empty file empty
 //! with no data in its WAL, and a rollback-journal file's main file byte-identical.
 

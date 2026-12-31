@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::js_written_receiver_type::js_written_receiver_type;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Proves `layered_failed_references_by_full_name_unpaired` keeps a reference no layer's node pairs, hides the
 //! overlay's shadowed base rows, and answers in-place rows by base id and overlay rows by layered id.
 

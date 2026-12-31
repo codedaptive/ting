@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::opens_closure::opens_closure;
 
 fn at_bar(code: &str) -> bool {

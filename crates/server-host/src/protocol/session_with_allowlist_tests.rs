@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::server_core::protocol::fake_tool::echo;
 use super::Session;
 use ::server_core::protocol::ToolRegistry;

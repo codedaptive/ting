@@ -10,7 +10,7 @@ use crate::database::layered::StatsReads;
 use crate::database::query::projected::projected;
 use crate::database::query::text_column::text_column;
 use crate::database::search_counts::count_net_of_shadowed::count_net_of_shadowed;
-use crate::database::search_counts::prefix_upper_bound::prefix_upper_bound;
+use crate::database::search_counts::prefix_range::prefix_range;
 
 impl Store {
     /// One entry per distinct prefix of `prefixes`: how many live nodes whose file is not in `shadowed` have at
@@ -50,27 +50,17 @@ impl Store {
     }
 }
 
-/// How many distinct nodes have a `search_terms` row in `prefix_range(prefix)` with a file not in `hidden`.
 fn visible_nodes_with_prefix(
     rows: &dyn RowStore,
     prefix: &str,
     hidden: &HashSet<&str>,
 ) -> Result<u64, StoreError> {
     let mut nodes = BTreeSet::new();
-    for row in projected(rows, "search_terms", &["node_id", "file_path"], &prefix_range(prefix))? {
+    let range = prefix_range("search_terms", "term", prefix);
+    for row in projected(rows, "search_terms", &["node_id", "file_path"], &range)? {
         if !hidden.contains(text_column(&row, "file_path")?) {
             nodes.insert(text_column(&row, "node_id")?.to_string());
         }
     }
     Ok(u64::try_from(nodes.len()).unwrap_or(u64::MAX))
-}
-
-/// `search_terms.term >= prefix AND term < prefix_upper_bound(prefix)`, without the upper end when it has none.
-fn prefix_range(prefix: &str) -> StoragePredicate {
-    let term = || Column::new("search_terms", "term");
-    let lower = StoragePredicate::Gte(term(), TypedValue::Text(prefix.to_string()));
-    match prefix_upper_bound(prefix) {
-        Some(upper) => StoragePredicate::And(vec![lower, StoragePredicate::Lt(term(), TypedValue::Text(upper))]),
-        None => lower,
-    }
 }

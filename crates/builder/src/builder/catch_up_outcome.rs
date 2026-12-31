@@ -1,4 +1,4 @@
-//! `CatchUpOutcome`: what a `catchUpLayer` request answered (Tessera's own: the fork at pin 4fdda779 has no such
+//! `CatchUpOutcome`: what a `catchUpLayer` request answered (Ting's own: the fork at pin 4fdda779 has no such
 //! request).
 
 use serde::{Deserialize, Serialize};

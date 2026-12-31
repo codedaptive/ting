@@ -2,7 +2,6 @@
 //!
 //! Proven by the tests `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
-//! (crates/tessera/tests/sync/overlay_engine.rs).
 
 /// The base store's metadata key holding the fold under way, `{"from": "<old commit>", "paths": [..]}`: the commit
 /// the base claimed before the fold and every path the fold syncs. Written before the fold's first row (by no fold that writes none) and cleared

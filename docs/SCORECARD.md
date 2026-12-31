@@ -11,7 +11,7 @@ They are published side by side and never added together or averaged.
   scorecard published with that release is `docs/SCORECARD.md` at `d42683bd`. What has changed since is listed below.
 - The fork is CodeGraph 1.6.2-sm.12, commit `4fdda779`: Codedaptive's own fork of CodeGraph, not the upstream
   release. Upstream CodeGraph 1.6.7 is measured under Processes at scale.
-- The labels are in `crates/tessera/tests/parity/scorecard/labels/`. They came in commit `33bb22f867` (2026-12-03),
+- The labels are in `crates/ccting/tests/parity/scorecard/labels/`. They came in commit `33bb22f867` (2026-12-03),
   committed on their own, before either tool was run on the set. They were written blind, by someone who had seen no
   answer from either tool for these repos. Label corrections: none.
 
@@ -81,7 +81,7 @@ nodes), 10 runs each, alternating, on the same Mac, medians:
 | Files / nodes / edges | 30 / 715 / 2,401 | 30 / 715 / 2,316 |
 
 Both finish in well under a second, so process start-up is a large share of each time. The 80-session figures come
-from the parity harness's driver and memory sampler (`crates/tessera/tests/parity/tool/many_sessions.mjs`,
+from the parity harness's driver and memory sampler (`crates/ccting/tests/parity/tool/many_sessions.mjs`,
 `rss_sampler.mjs`), measured 2026-12-10.
 
 ## Correct answers

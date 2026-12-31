@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fully qualified Java and Kotlin imports.
 
 use super::resolve_jvm_import::resolve_jvm_import;

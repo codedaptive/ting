@@ -1,7 +1,6 @@
-//! Read and validate all five fields once. Any read or JSON failure gives the zero-config default.
-
-use std::fs;
 use std::path::Path;
+
+use ::shared::{FileRead, FileSource};
 
 use crate::liquid::json::parse_json;
 use crate::liquid::json::JsonKind;
@@ -9,18 +8,17 @@ use crate::liquid::json::JsonKind;
 use super::config_warning::config_warning;
 use super::extract_extensions::extract_extensions;
 use super::extract_pattern_list::extract_pattern_list;
+use super::extract_watch::extract_watch;
 use super::parsed_config::ParsedConfig;
 use super::PROJECT_CONFIG_FILENAME;
 
-pub(super) fn parse_config(file: &Path) -> ParsedConfig {
-    let Ok(bytes) = fs::read(file) else {
+pub(super) fn parse_config(files: &dyn FileSource, file: &Path) -> ParsedConfig {
+    let Ok(FileRead { bytes: Some(bytes), .. }) = files.read_file(file, u64::MAX) else {
         return ParsedConfig::default();
     };
-    // Node decodes invalid UTF-8 with replacement before JSON.parse, rather than treating it as a read failure.
     let parsed = match parse_json(&String::from_utf8_lossy(&bytes).encode_utf16().collect::<Vec<_>>(), false) {
         Some(parsed) => parsed,
         None => {
-            // The arena parser reports only failure, so the detail is generic rather than V8-version-specific.
             eprintln!("{}", config_warning(
                 file,
                 &format!("Ignoring {PROJECT_CONFIG_FILENAME}: not valid JSON"),
@@ -39,6 +37,7 @@ pub(super) fn parse_config(file: &Path) -> ParsedConfig {
         exclude: extract_pattern_list(&parsed, "exclude", &mut warnings),
         include: extract_pattern_list(&parsed, "include", &mut warnings),
         deprioritize: extract_pattern_list(&parsed, "deprioritize", &mut warnings),
+        watch: extract_watch(&parsed),
     };
     for warning in warnings {
         eprintln!("{}", config_warning(file, &warning, None));

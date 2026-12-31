@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, dispatch: the pinned dispatcher descends into an unmapped wrapper to reach mapped declarations, and
 //! reaches a declaration nested in a function body. A C declaration inside a function body is not a file-scope
 //! variable (hasFunctionAncestor), so only the file-scope declaration is minted.

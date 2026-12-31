@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `SearchBudgets::fts`: the FTS page `max(L * 5, 100)` (queries.ts:2169), read by SQLite's `LIMIT ?` (:2206)
 //! without field filters, where a rejected value is the fork's caught FTS error (:2214; None, FTS is skipped), and
 //! by `readFilteredPage` (:2204) with them. usize::MAX means no limit.

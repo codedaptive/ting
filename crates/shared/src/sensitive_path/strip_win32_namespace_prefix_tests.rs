@@ -1,11 +1,26 @@
-//! The Windows path wrapper keeps every unit outside the prefix, a lone surrogate included.
+// codechi:test zut
 
+#[cfg(windows)]
 use std::ffi::OsString;
+#[cfg(windows)]
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use super::strip_win32_namespace_prefix::strip_win32_namespace_prefix;
+use super::strip_win32_namespace_prefix;
 
+#[test]
+fn strip_win32_namespace_prefix_uses_standard_spelling() {
+    for (input, expected) in [
+        (r"\\?\C:\x", r"C:\x"),
+        (r"\\?\UNC\host\share\x", r"\\host\share\x"),
+        (r"\\?\Volume{abc}\x", r"\\?\Volume{abc}\x"),
+        (r"C:\x", r"C:\x"),
+    ] {
+        assert_eq!(strip_win32_namespace_prefix(Path::new(input)), PathBuf::from(expected), "{input}");
+    }
+}
+
+#[cfg(windows)]
 #[test]
 fn a_lone_surrogate_survives_the_strip() {
     let wide = |s: &str| s.encode_utf16().collect::<Vec<u16>>();

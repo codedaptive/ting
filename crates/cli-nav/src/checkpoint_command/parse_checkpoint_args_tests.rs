@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::parse_checkpoint_args::parse_checkpoint_args;
 
 fn parse(args: &[&str]) -> Result<super::checkpoint_args::CheckpointArgs, String> {

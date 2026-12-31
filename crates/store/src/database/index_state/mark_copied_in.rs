@@ -1,27 +1,33 @@
-//! `Store::mark_copied_in`: set the copied-in mark a copy-in leaves until its catch-up finishes.
-
+use crate::database::base::in_transaction::in_transaction;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
+use crate::database::search::new_content_epoch::new_content_epoch;
+use crate::database::search::read_counter::read_counter;
 use crate::database::writes::upsert_metadata::upsert_metadata;
-use crate::schema::COPIED_IN_KEY;
+use crate::schema::{CONTENT_EPOCH_KEY, COPIED_IN_KEY};
 
 impl Store {
-    /// Set the copied-in mark (`COPIED_IN_KEY`) to `updated_at` (milliseconds since the epoch, the caller's clock): a
-    /// copy-in keeps the sibling's state until its catch-up finishes (server spec rule 55). `Store::finish_index_job`,
-    /// `Store::finish_index_job_removing` and `Store::record_caught_up` clear it. Its own commit, like
-    /// `Store::set_metadata`: it moves neither `Store::revision` nor the content revision. A reader is
-    /// `StoreError::ReadOnly`. On an overlay write handle (`LayeredStore::into_store`) it marks the overlay's own file
-    /// only; the base is not touched.
     pub fn mark_copied_in(&self, updated_at: i64) -> Result<(), StoreError> {
         if let Some(layer) = self.layer.as_deref() {
             return layer.overlay.mark_copied_in(updated_at);
         }
         self.require_writer()?;
-        upsert_metadata(
-            self.rows().as_ref(),
-            COPIED_IN_KEY,
-            &updated_at.to_string(),
-            updated_at,
-        )
+        let mut commit_failed = false;
+        let result = in_transaction(
+            self.storage().as_ref(),
+            || {
+                let rows = self.rows();
+                let rows = rows.as_ref();
+                let revision = read_counter(rows, CONTENT_REVISION_KEY)?.unwrap_or(0);
+                upsert_metadata(rows, CONTENT_EPOCH_KEY, &new_content_epoch(revision), updated_at)?;
+                upsert_metadata(rows, COPIED_IN_KEY, &updated_at.to_string(), updated_at)
+            },
+            || commit_failed = true,
+        );
+        if commit_failed {
+            let _ = self.reconnect();
+        }
+        result
     }
 }

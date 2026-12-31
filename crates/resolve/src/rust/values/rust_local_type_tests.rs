@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_local_type`: a bare name's type is the type of the binding visible at the site, and only
 //! that binding. A later `let` shadows a parameter from its own statement on; a name nothing binds has no type.
 
@@ -29,6 +30,7 @@ fn reference() -> UnresolvedRef {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_parameter_types_the_name_the_body_uses() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -44,6 +46,7 @@ fn a_parameter_types_the_name_the_body_uses() {
 
 /// Enhanced control (shadowing): after `let x: u8`, the name is the later binding, not the parameter.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_later_let_shadows_the_parameter_from_its_statement_on() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -58,6 +61,7 @@ fn a_later_let_shadows_the_parameter_from_its_statement_on() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_name_nothing_binds_has_no_type() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -70,6 +74,7 @@ fn a_name_nothing_binds_has_no_type() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_chain_deeper_than_three_has_no_local_type() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();

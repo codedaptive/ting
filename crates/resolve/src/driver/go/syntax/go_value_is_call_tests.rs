@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::go_value_is_call;
 use crate::driver::go::scope::{blank_go_code, read_go_scopes};
 

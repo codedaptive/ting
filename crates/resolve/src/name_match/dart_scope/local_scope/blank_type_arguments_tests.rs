@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `blank_type_arguments` blanks type-argument lists.
 
 use super::blank_type_arguments::blank_type_arguments;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, method sweep: decisions of the pinned extractFunction (f2b04c92 tree-sitter.ts:2293-2412),
 //! extractMethod (2763-2874) and createNode (2050-2122) that no earlier test asserts: a misparsed method inside a
 //! class, a method mapping outside any class, a top-level method's export flag, a receiver naming no type, an

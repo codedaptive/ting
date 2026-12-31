@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `has_parameter_binding`: a bare arrow parameter or a balanced parameter list that opens a body (fork
 //! name-matcher.ts:31721-31735).
 

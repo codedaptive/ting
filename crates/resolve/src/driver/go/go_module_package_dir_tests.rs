@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{go_module_package_dir, GoModule};
 
 #[test]

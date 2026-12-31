@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `node_symbols_json`: one compact object and a newline; file, import and export nodes are not symbols; a file not
 //! indexed has no symbols.
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `lua_require_file`: dotted and leaf requires to module files, by suffix at a `/` boundary, nearest package first,
 //! passing over a best match with no file node.
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::orphans::contains_word;
 
 #[test]

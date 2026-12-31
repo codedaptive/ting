@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `indexed_target`, `built_source_of` and `declared_workspace_entry`: only the index counts.
 
 use super::built_source_of::built_source_of;

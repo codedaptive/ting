@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `is_test_file`: the fork's `__tests__/is-test-file.test.ts` (isTestFile, and isTestPath on the paths both read the
 //! same way; `crate::is_test_path` has its own cases).
 

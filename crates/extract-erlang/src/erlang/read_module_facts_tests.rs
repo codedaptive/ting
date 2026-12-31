@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{read_module_facts, test_support::with_root};
 use ::extract_base::tree_sitter::WalkSource;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The class-method flag is this file's own; constness and return types run the helpers it hands them to (zone
 //! integration tests).
 

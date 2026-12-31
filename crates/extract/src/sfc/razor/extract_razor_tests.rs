@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The extraction half of the fork's `extraction.test.ts` "Razor / Blazor markup extraction" (the rest of those
 //! tests is resolution).
 

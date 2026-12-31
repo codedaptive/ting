@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{capped_hits::CappedHits, raw_hit::RawHit};
 use std::collections::HashMap;
 

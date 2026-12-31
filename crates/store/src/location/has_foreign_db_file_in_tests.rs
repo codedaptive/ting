@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A foreign database is classified in the requested folder.
 
 mod integration {

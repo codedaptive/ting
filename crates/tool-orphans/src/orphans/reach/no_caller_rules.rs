@@ -1,7 +1,7 @@
 //! `no_caller_rules`: rule 60's "reached with no caller in the index", read from orphans' exclusions.
 //!
 //! It reads the run's index and files, so it has no unit test. The integration test
-//! crates/tessera/tests/tools/xiu_reachable.rs proves its entry-point branch (`zit_xiu_reachable_python_dunder`), its
+//! crates/ccting/tests/tools/xiu_reachable.rs proves its entry-point branch (`zit_xiu_reachable_python_dunder`), its
 //! external-member branch (`zit_xiu_reachable_rust_external_member`) and the symbol none of them takes
 //! (`zit_xiu_reachable_rust_public_unused`); its requirement, indexed-conformance and constructor branches are not
 //! tested yet.

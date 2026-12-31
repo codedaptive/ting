@@ -10,13 +10,10 @@ use crate::database::search_counts::write_node_search_counts::write_node_search_
 use crate::row::node_from_row;
 
 impl Store {
-    /// Refuse a reader (`StoreError::ReadOnly`, nothing changed), then in one `Store::write_transaction`: delete
-    /// every `search_lengths` and `search_terms` row, write the counts of every stored node
-    /// (`write_node_search_counts`), and clear the pending flag (`clear_search_counts_pending`). An error rolls all
-    /// of it back and leaves the flag as it was. A new index is flagged by its writer open and its batches write no
-    /// counts, so the caller runs this once the index is built; the count reads refuse until it commits. Every node
-    /// is read in one query.
     pub fn fill_search_counts(&self) -> Result<(), StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.fill_search_counts();
+        }
         self.require_writer()?;
         self.write_transaction(fill)
     }

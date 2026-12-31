@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `heal_oversized_wal`: an oversized WAL can be folded and truncated; a small one is left alone;
 //! busy passes do not fail the open; concurrent callers share a heal; no heal vacuums.
 

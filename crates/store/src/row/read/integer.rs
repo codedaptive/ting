@@ -7,7 +7,7 @@ use crate::row::SqlValue;
 
 /// The integer in `column`, converted to the field's type. A value the type cannot hold (a negative line, say) is
 /// `RowError::OutOfRange`. Any other storage class, NULL included, is `RowError::WrongType`.
-pub(in crate::row) fn integer<T: TryFrom<i64>, R: ColumnSource + ?Sized>(
+pub(crate) fn integer<T: TryFrom<i64>, R: ColumnSource + ?Sized>(
     row: &R,
     column: &'static str,
 ) -> Result<T, RowError> {

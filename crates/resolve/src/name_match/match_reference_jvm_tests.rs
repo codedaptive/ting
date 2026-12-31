@@ -1,3 +1,4 @@
+// codechi:test rit
 //! JVM receiver and chained-call dispatch through `match_reference`.
 
 mod integration {

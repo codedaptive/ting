@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::mask_comments_and_literals;
 
 #[test]

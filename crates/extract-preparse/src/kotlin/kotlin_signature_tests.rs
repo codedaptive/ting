@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:497-524 at 4fdda779, getSignature.
 
 use super::kotlin_signature::kotlin_signature;

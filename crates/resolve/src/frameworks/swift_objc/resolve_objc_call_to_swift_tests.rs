@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `resolve_objc_call_to_swift` (fork `resolveObjcCallToSwift`, swift-objc.ts 213–246;
 //! swift-objc-bridge-resolver.test.ts 149–203): an Objective-C selector, after any receiver prefix, must hold a ':';
 //! each Swift base name it derives, in order, is looked up among Swift methods and functions, and the first whose

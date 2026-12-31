@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{StopOutcome, StopReport};
 
 #[test]

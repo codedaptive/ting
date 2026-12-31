@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 use ::strip_comments::strip_comments::CommentLang;
 #[test]

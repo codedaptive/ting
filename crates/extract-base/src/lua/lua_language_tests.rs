@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/lua.ts: grammar, declaration mappings and field names.
 use super::LuaExtractor;
 use crate::tree_sitter::LanguageExtractor;

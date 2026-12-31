@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:415-429 at 4fdda779, cppSpecializedFunctionName.
 
 use super::cpp_specialized_function_name::cpp_specialized_function_name;

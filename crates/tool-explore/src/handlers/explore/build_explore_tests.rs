@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{build_explore::build_explore, explore_test_fixture::project};
 use crate::explore::session::ExploreSessionState;
 use serde_json::{json, Map, Value};

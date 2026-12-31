@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A lone same-file definition is decisive; a sibling class's method or the caller itself is not.
 
 use super::is_decisive_same_file_match::is_decisive_same_file_match;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::super::GlobNode;
 use super::collect_glob_captures;
 

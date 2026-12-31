@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
 use crate::test_support::node_at;
@@ -6,6 +7,7 @@ use crate::test_support::swift_project;
 const A: &str = "A.swift";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn past_the_methods_around_it_and_none_at_the_top_level() {
     let ctx = swift_project(&[(
         A,

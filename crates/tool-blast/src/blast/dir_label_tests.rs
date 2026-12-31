@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::dir_label;
 #[test]
 fn file_directory_has_trailing_slash() {

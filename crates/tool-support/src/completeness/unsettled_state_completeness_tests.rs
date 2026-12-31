@@ -1,3 +1,4 @@
+// codechi:test zut
 use ::store::{IndexCompletion, LayerId, LayerState};
 
 use super::*;
@@ -8,6 +9,7 @@ fn state(completion: IndexCompletion) -> LayerState {
         recorded_revision: Some("rev".to_string()),
         writes: 5,
         completion,
+        origin: None,
     }
 }
 
@@ -19,7 +21,7 @@ fn unsettled_state_completeness_adds_incomplete_index_only_for_an_unfinished_lay
     };
     let incomplete = || CompletenessReason {
         kind: ReasonKind::IncompleteIndex,
-        detail: "the index's last build or sync did not finish".to_string(),
+        detail: "the index's last build or sync did not finish in /repo, and a sync is finishing it".to_string(),
     };
     let rows = [
         ("no layers", vec![], vec![cut_short()]),
@@ -32,6 +34,6 @@ fn unsettled_state_completeness_adds_incomplete_index_only_for_an_unfinished_lay
         ),
     ];
     for (name, states, expected) in rows {
-        assert_eq!(unsettled_state_completeness(&states).reasons, expected, "{name}");
+        assert_eq!(unsettled_state_completeness(&states, 0).reasons, expected, "{name}");
     }
 }

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_imported_node::ts_imported_node;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;

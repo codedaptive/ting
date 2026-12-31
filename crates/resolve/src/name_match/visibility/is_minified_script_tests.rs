@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Which scripts are minified (fork `isMinifiedScript`, minified-call-targets.test.ts's two files).
 
 use super::is_minified_script::is_minified_script;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U1, alias paths: the struct, union, enum and interface branches of the pinned `extractTypeAlias`
 //! (tree-sitter.ts:4431-4575) and its member-reference ownership, asserted through the entry point with each
 //! language's own grammar. Hooks here are test-only configurations of interfaces the walker already has.

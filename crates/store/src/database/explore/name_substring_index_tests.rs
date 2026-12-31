@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Discriminating accelerator tests: absent words must not repeat the native full-row LIKE scan.
 
 mod integration {

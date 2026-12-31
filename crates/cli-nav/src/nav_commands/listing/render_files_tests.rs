@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The format `--format` picks, `--max-depth` on the tree and `--no-metadata`; every listing ends blank.
 
 use super::render_files;

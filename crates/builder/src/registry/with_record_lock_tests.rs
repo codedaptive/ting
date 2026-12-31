@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `with_record_lock`. Every case writes real lock files and judges real pids, so all are in `integration`.
 
 mod integration {

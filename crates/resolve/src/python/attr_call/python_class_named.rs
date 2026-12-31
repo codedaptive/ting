@@ -16,7 +16,7 @@ use crate::python::module_scope::python_import_keys;
 /// of a module outside the project is `None`, never a same-named project class. With no import, a dotted name is
 /// `None` and a bare one is the file's own unique declaration of that name and kind.
 ///
-/// Tessera has no import mappings: the imports are the keys `module_scope::python_import_keys` reads for the first
+/// Ting has no import mappings: the imports are the keys `module_scope::python_import_keys` reads for the first
 /// segment (`source:exported` for a from-import, `module:*` for a namespace import), in place of the fork's
 /// `context.getImportMappings`. So an import binds the local name Python gives it: `import pkg.models` binds `pkg`
 /// (the fork's mapping names it `models`; `pythonImportsInScope`, import-resolver.ts:3649-3680). An import inside a

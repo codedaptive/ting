@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `destructures_member`: a member bound under its own name by a pattern destructured off the whole path.
 
 use super::destructures_member::destructures_member;

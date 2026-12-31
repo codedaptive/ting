@@ -1,3 +1,4 @@
+// codechi:test rit
 //! An Objective-C message on a typed receiver, through the receiver readers and the method lookup it calls (fork
 //! `matchMethodCall`, name-matcher.ts:24588-24591,24631-24635,24834-24842,24896).
 

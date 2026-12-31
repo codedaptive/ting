@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::effective_home;
 use crate::ServeEnv;
 use ::shared::test_support::TempDir;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Candidate proximity and tie breaking.
 
 use super::pick_closest_jvm_candidate::pick_closest_jvm_candidate;

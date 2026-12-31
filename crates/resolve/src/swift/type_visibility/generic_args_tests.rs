@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::generic_args::strip_generic_args;
 
 #[test]

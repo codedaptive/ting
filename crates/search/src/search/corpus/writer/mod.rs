@@ -2,10 +2,11 @@
 //! connections and looking at its sidecar read-only, running one transaction, holding and replaying a batch's calls,
 //! checking the meta a batch began from, retiring a file's document rows, writing a rebuild's document rows and live
 //! corpus totals). Postings
-//! go through the Kit's public store and shard APIs; Tessera's rows go through PersistenceKit's `RowStore`, and its
+//! go through the Kit's public store and shard APIs; Ting's rows go through PersistenceKit's `RowStore`, and its
 //! transactions through `Storage::transaction`.
 
 mod admit_writer_sidecar;
+mod base_doc_rows;
 mod batch_op;
 mod check_begin_meta;
 mod check_sidecar_version;
@@ -43,13 +44,15 @@ mod writer_handles;
 mod writer_handles_open_delta;
 pub use search_writer::SearchWriter;
 #[cfg(test)]
+mod base_doc_rows_tests;
+#[cfg(test)]
 mod check_begin_meta_tests;
 #[cfg(test)]
-mod run_in_transaction_tests;
+mod integration;
 #[cfg(test)]
 mod open_writer_handles_tests;
 #[cfg(test)]
-mod integration;
+mod run_in_transaction_tests;
 #[cfg(test)]
 mod search_writer_abort_tests;
 #[cfg(test)]
@@ -75,10 +78,6 @@ mod search_writer_replace_file_tests;
 #[cfg(test)]
 mod search_writer_sink_tests;
 #[cfg(test)]
-mod search_writer_stamp_tests;
-#[cfg(test)]
 mod search_writer_stamped_tests;
 #[cfg(test)]
 mod unique_nodes_tests;
-#[cfg(test)]
-mod write_base_tables_tests;

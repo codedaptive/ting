@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `inheritance_links` (f2b04c92 tree-sitter.ts extractInheritance 7750-8170, the per-child clauses
 //! 7797-8158) on each language's native declaration.
 

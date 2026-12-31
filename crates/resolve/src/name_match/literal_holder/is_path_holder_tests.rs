@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_path_holder`: a holder whose last qualified segment is a dotted path.
 
 use super::is_path_holder::is_path_holder;

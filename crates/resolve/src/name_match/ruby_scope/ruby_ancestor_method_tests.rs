@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `rubyAncestorMethod` (name-matcher.ts:9086-9098).
 
 use super::ruby_ancestor_method::ruby_ancestor_method;

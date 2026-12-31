@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Store-backed tests for recording frameworks detected by sync.
 
 mod integration {

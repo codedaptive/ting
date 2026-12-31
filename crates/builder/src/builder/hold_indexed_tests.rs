@@ -1,36 +1,44 @@
+// codechi:test zit
 mod integration {
-    use super::super::builder_test_support::default_key;
     use std::time::Duration;
 
     use super::super::builder_test_support::idle_shared_with;
     use super::super::hold_indexed::hold_indexed;
-    use super::super::root_key::root_key;
+    use super::super::hold_key::HoldKey;
     use super::super::EnsureOutcome;
+    use crate::registry::child_branch;
     use crate::JobKind;
     use ::repo_state::git::temp_dir;
 
-    // 4fdda779 builder/service.ts:173-177: a rebuild answers building with nothing opened; every other outcome of the
-    // hold answers ready. The open wait is zero, so a hold whose open is still queued answers at once.
     #[test]
-    fn hold_indexed_answers_building_while_the_root_is_built_here_else_ready() {
-        // (row, the root's key in `building`, the answer for the key, `open` jobs queued)
-        let rows: [(&str, bool, fn(String) -> EnsureOutcome, usize); 2] = [
-            ("free", false, |root| EnsureOutcome::Ready { root }, 1),
-            ("building", true, |root| EnsureOutcome::Building { root }, 0),
+    fn hold_indexed_reports_building_until_a_layer_is_built() {
+        let ready = |root| EnsureOutcome::Ready { root };
+        let building = |root| EnsureOutcome::Building { root };
+        let rows: [(&str, bool, bool, bool, fn(String) -> EnsureOutcome, usize); 4] = [
+            ("free", false, false, false, ready, 1),
+            ("building", true, false, false, building, 0),
+            ("layer-new", false, true, false, building, 1),
+            ("layer-failed", false, true, true, building, 0),
         ];
         let mut failed = Vec::new();
-        for (name, building, answer, opens) in rows {
+        for (name, busy, layered, closed, answer, opens) in rows {
             let root = temp_dir(&format!("hold-indexed-{name}"));
             let shared = idle_shared_with(&format!("hold-indexed-{name}"), |options| {
                 options.timing.open_wait = Duration::ZERO
             })
             .0;
-            let key = root_key(&root);
-            if building {
-                shared.lock().building.insert(default_key(&key));
+            let key = HoldKey::of(&root, layered.then_some(".layer"));
+            if layered {
+                child_branch(&root);
             }
-            let want = answer(key.clone());
-            let got = hold_indexed(&shared, &root, default_key(&key));
+            if busy {
+                shared.lock().building.insert(key.clone());
+            }
+            if closed {
+                shared.lock().queue.close();
+            }
+            let want = answer(key.root.clone());
+            let got = hold_indexed(&shared, &root, key);
             let queued = shared.lock().queue.state().waiting.iter().filter(|job| job.kind == JobKind::Open).count();
             if (&got, queued) != (&want, opens) {
                 failed.push(format!("{name}: expected {want:?} with {opens} open, got {got:?} with {queued}"));

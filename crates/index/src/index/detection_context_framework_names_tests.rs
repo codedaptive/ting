@@ -1,5 +1,7 @@
+// codechi:test rit
 mod integration {
     use ::repo_state::git::temp_dir;
+    use ::source_files::DiskFileSource;
 
     use super::super::index_test_support::write;
     use super::super::DetectionContext;
@@ -11,15 +13,24 @@ mod integration {
         write(&root, "Package.swift", "// vapor\n");
         write(&root, "Sources/App.swift", "import SwiftUI\n");
         let files = vec!["Cargo.toml".into(), "Package.swift".into(), "Sources/App.swift".into()];
-        // Cargo.toml triggers rust, Package.swift vapor and the SwiftUI import swiftui; the result follows the
-        // registry's order (rust before the Swift resolvers), not the order of the files (fork 4fdda779,
-        // src/resolution/frameworks/index.ts and rust.ts:28-31).
-        assert_eq!(DetectionContext::new(&root, &files).framework_names(), ["rust", "swiftui", "vapor"]);
+        let context = DetectionContext::new(&root, &files, &DiskFileSource);
+        assert_eq!(context.framework_names(), (vec!["rust".to_string(), "swiftui".to_string(), "vapor".to_string()], false));
     }
 
     #[test]
     fn zit_empty_project_detects_no_frameworks() {
         let root = temp_dir("detect-frameworks-empty");
-        assert!(DetectionContext::new(&root, &[]).framework_names().is_empty());
+        assert_eq!(DetectionContext::new(&root, &[], &DiskFileSource).framework_names(), (Vec::new(), false));
+    }
+}
+
+mod unit {
+    use super::super::detection_context_framework_names::reported_names;
+
+    #[test]
+    fn zut_reported_names_preserves_unread_for_empty_results() {
+        for unread in [true, false] {
+            assert_eq!(reported_names((vec![], unread)), (Vec::<String>::new(), unread), "unread={unread}");
+        }
     }
 }

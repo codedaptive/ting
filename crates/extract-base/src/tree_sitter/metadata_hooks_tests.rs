@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::MetadataHooks;
 use crate::tree_sitter::WalkSource;
 

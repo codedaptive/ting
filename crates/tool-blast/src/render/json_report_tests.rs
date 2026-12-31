@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::json_report;
 use crate::blast::{Area, AreaTests, OutsideFocus, Seed};
 use crate::test_support::{changed, hit, module, node, report};

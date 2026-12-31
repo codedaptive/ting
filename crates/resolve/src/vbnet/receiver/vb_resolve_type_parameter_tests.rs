@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::vb_resolve_type_parameter;
 use crate::vbnet::types::VbType;
 use crate::vbnet::vb_test_support::vb;

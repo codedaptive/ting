@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for file_parse.
 // The crate's own real parser (file_parse -> crate::parse): integration.
 mod integration {

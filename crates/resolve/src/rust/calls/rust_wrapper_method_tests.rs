@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_wrapper_method;
 use crate::rust::types::rust_read_type;
 use crate::rust::types::RustWrittenType;
@@ -8,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_plain_value_has_no_wrapper_impl() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

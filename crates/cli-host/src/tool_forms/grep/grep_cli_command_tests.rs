@@ -1,4 +1,58 @@
-//! The grep command's answer in the server, over a real index opened through a server table.
+// codechi:test rit
+use super::grep_cli_command::answer_stale_grep;
+
+#[test]
+fn answer_stale_grep_keeps_guidance_separate_from_errors() {
+    use ::cli_support::Answered;
+    use ::server_core::protocol::AnswerKind;
+    use ::store::{IndexCompletion, LayerId, LayerState, StoreError};
+    use ::tool_support::handlers::stale_layer_answer;
+
+    let states = || {
+        [("/wt/.ccting/ccting.db", "top", 3), ("/main/.ccting/ccting.db", "base", 7)]
+            .into_iter()
+            .map(|(path, revision, writes)| LayerState {
+                layer: LayerId::new(path),
+                recorded_revision: Some(revision.into()),
+                writes,
+                completion: IndexCompletion::Complete,
+                origin: None,
+            })
+            .collect()
+    };
+    let stale = || Some(stale_layer_answer(&LayerId::new("/wt/.ccting/ccting.db"), states(), false));
+    let guidance = Answered { exit_code: 0, kind: AnswerKind::StaleLayerGuidance };
+    let message = "The index layer for /wt is being brought up to date over its base's new revision base, \
+                   so it has no answer yet: call again shortly.";
+    let text = format!("{message}\n\nIndex: top write 3\nIndex: base write 7\n");
+    let json = format!(r#"{{
+  "message": "{message}",
+  "indexState": [
+    {{
+      "folder": "/wt",
+      "revision": "top",
+      "writes": 3
+    }},
+    {{
+      "folder": "/main",
+      "revision": "base",
+      "writes": 7
+    }}
+  ]
+}}
+"#);
+    for (name, read, json, expected, stdout, stderr) in [
+        ("text", stale(), false, guidance, text.as_str(), ""),
+        ("json", stale(), true, guidance, json.as_str(), ""),
+        ("missing", None, false, Answered::from(1), "", "✗ no index at missing\n"),
+    ] {
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let error = StoreError::NoIndex { path: "missing".into() };
+        assert_eq!(answer_stale_grep(read, json, &error, &mut out, &mut err), expected, "{name}");
+        assert_eq!(out, stdout.as_bytes(), "{name}");
+        assert_eq!(err, stderr.as_bytes(), "{name}");
+    }
+}
 
 mod integration {
     use super::super::grep_cli_command::GrepCliCommand;
@@ -13,7 +67,6 @@ mod integration {
     use tool_grep::grep::{format::{format_grep_result, grep_result_json, zero_hit_note}, grep_index};
     use tool_support::{project::test_project::TestProject, text_search::GrepOptions};
 
-    /// The server's answer to `grep <args>` for the index at `root`: exit code, stdout, stderr.
     fn run(args: &[&str], root: &Path) -> (i32, String, String) {
         let request = CliCommandRequest {
             command: "grep".into(),
@@ -27,7 +80,7 @@ mod integration {
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = GrepCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
+        let answer = GrepCliCommand.answer(&CliCommandCall { status_registry: None, deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 
@@ -45,6 +98,24 @@ mod integration {
         opened.close().unwrap();
         assert_eq!(states[0].recorded_revision, None);
         states[0].writes
+    }
+
+    #[test]
+    fn zit_grep_cli_command_reports_waiting_references() {
+        let fixture = fixture();
+        fixture.leave_unfinished(2);
+        let detail = format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display());
+        let (status, text, _) = run(&["TOKEN"], fixture.root());
+        assert_eq!(status, 0);
+        let expected = format!("May be missing edges: {detail}");
+        assert!(text.lines().any(|line| line == expected), "{text}");
+        let (status, out, _) = run(&["TOKEN", "--json"], fixture.root());
+        assert_eq!(status, 0);
+        let value: serde_json::Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(
+            value["completeness"]["reasons"][0]["detail"],
+            detail
+        );
     }
 
     #[test]

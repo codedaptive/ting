@@ -1,7 +1,15 @@
+// codechi:test zit
 mod integration {
-    use shared::NodeKind;
+    use shared::Language::{Objc, Swift};
+    use shared::NodeKind::{Class, Method};
+    use shared::{Node, NodeKind};
     use super::super::overlay_fixture_tests::fixture;
-    use crate::{NameSubstringOptions, NodeReads};
+    use crate::database::test_store::{node, writer};
+    use crate::{LayeredStore, NameSubstringOptions, NodeReads, Store, StoreBatch};
+
+    fn objc_class(id: &str, file: &str, line: u32) -> Node {
+        Node { language: Objc, kind: Class, ..node(id, id, file, line) }
+    }
 
     #[test]
     fn zit_node_lookups_match_the_hand_built_index() {
@@ -21,6 +29,26 @@ mod integration {
         }
         assert_eq!(f.layer.nodes_by_ids(&["old-a", "old-d", "b1", "new-a"]).unwrap(), f.oracle.nodes_by_ids(&["old-a", "old-d", "b1", "new-a"]).unwrap());
         assert_eq!(f.layer.nodes_by_kind(NodeKind::Function).unwrap(), f.oracle.nodes_by_kind(NodeKind::Function).unwrap());
+    }
+
+    #[test]
+    fn zit_nodes_by_language_and_kind_across_base_and_overlay() {
+        let (dir, base) = writer("layered-nodes-by-language-and-kind");
+        let base_nodes = [
+            objc_class("base", "a.m", 1),
+            Node { language: Swift, ..objc_class("swift", "c.swift", 1) },
+        ];
+        base.write_batch(&StoreBatch { nodes: &base_nodes, ..StoreBatch::default() }).unwrap();
+        let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base))
+            .unwrap().into_store();
+        let overlay_nodes = [
+            objc_class("overlay", "B.m", 3),
+            Node { kind: Method, ..objc_class("method", "B.m", 4) },
+        ];
+        handle.write_batch(&StoreBatch { nodes: &overlay_nodes, ..StoreBatch::default() }).unwrap();
+        let ids: Vec<_> = <Store as NodeReads>::nodes_by_language_and_kind(&handle, Objc, Class)
+            .unwrap().into_iter().map(|node| node.id).collect();
+        assert_eq!(ids, ["overlay", "base"]);
     }
 
     #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Global self head, fork name-matcher.ts:4409-4411.
 
 use super::is_js_global_self::is_js_global_self;

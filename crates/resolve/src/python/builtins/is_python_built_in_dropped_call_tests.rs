@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_python_built_in_dropped_call;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The broad shared list stays distinct from typed-owner std methods.
 
 use super::rust_std_method_name::rust_std_method_name;

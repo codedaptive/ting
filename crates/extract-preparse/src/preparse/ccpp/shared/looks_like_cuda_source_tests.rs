@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::looks_like_cuda_source;
 
 fn units(s: &str) -> Vec<u16> {

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_field_call::ts_field_call;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::resolve_base::import_resolver::JsImportResolver;

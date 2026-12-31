@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_support::with_first;
 use super::SolidityExtractor;
 use ::extract_base::tree_sitter::MetadataHooks;

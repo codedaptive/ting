@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::vb_test_support::{reference, vb};
 use super::vb_local_binding;
 use crate::vbnet::types::{VbBinding, VbType};

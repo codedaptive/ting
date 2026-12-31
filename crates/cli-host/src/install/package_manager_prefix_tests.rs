@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::package_manager_prefix::package_manager_prefix;
 use std::path::Path;
 

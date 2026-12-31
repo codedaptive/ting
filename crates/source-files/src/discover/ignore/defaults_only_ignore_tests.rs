@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::discover::defaults_only_ignore;
 
 #[test]

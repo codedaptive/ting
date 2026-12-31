@@ -1,3 +1,4 @@
+// codechi:test rit
 // A real Unix listener and its connections: an integration test (rule 11).
 #[cfg(unix)]
 mod integration {

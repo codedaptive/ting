@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_use_items_at::rust_use_items_at;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
@@ -8,6 +9,7 @@ use ::shared::Language;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn what_the_use_in_scope_names_or_the_files_or_nothing_for_std() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

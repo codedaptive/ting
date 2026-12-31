@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Creation and the initialized-index guard use the requested folder.
 
 mod integration {

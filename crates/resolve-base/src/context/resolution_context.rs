@@ -1,15 +1,10 @@
-//! `ResolutionContext`: the read interface the resolvers call (fork `ResolutionContext` in `types.ts`).
-
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use super::split_lines::split_lines;
 use super::stem_index::stem_index;
-use ::shared::{Language, Node, NodeKind};
+use ::shared::{FileSource, FileSourceError, Language, Node, NodeKind};
 
-/// What the resolvers read from the graph and from disk. The store crate implements it over the database; tests use
-/// `MemoryContext`. Every path but `project_root`'s is project-relative and `/`-separated, with no leading `./`; the project root is `""`.
-/// Nodes come back in the order the index holds them.
 pub trait ResolutionContext {
     /// Every node in a file.
     fn get_nodes_in_file(&self, file_path: &str) -> Vec<Node>;
@@ -41,8 +36,21 @@ pub trait ResolutionContext {
     fn get_nodes_by_qualified_name(&self, qualified_name: &str) -> Vec<Node>;
     /// The node with this id.
     fn get_node_by_id(&self, id: &str) -> Option<Node>;
-    /// The indexed files, sorted.
+    fn files_importing(&self, _file: &str) -> Vec<String> {
+        Vec::new()
+    }
+    fn files_with_failed_imports(&self, _tails: &[&str]) -> Vec<String> {
+        Vec::new()
+    }
+
     fn get_all_files(&self) -> Vec<String>;
+    fn get_nodes_by_language_and_kind(&self, language: Language, kind: NodeKind) -> Vec<Node> {
+        self.get_all_files()
+            .into_iter()
+            .flat_map(|file| self.get_nodes_in_file(&file))
+            .filter(|node| node.language == language && node.kind == kind)
+            .collect()
+    }
     /// Whether any indexed file holds a COBOL module node (fork cics.ts:61-65). The default reads `get_all_files`,
     /// then each file's nodes in turn until one holds a COBOL module; `MemoryContext` keeps it.
     /// `StoreContext` answers false from the file records when no indexed file is COBOL, and otherwise reads the
@@ -64,7 +72,12 @@ pub trait ResolutionContext {
     }
     /// Whether the path is one of the files the index holds.
     fn is_indexed_file(&self, path: &str) -> bool;
-    /// A file's text, indexed or not (a tsconfig, a package.json).
+    fn file_reads(&self) -> Option<&dyn super::FileReads> {
+        None
+    }
+    fn file_source(&self) -> Option<&dyn FileSource> {
+        None
+    }
     fn read_file(&self, path: &str) -> Option<String>;
     /// A file's lines, indexed or not: `read_file`'s text split at `\n`, one trailing `\r` dropped from each line;
     /// `None` when the file cannot be read. The default splits on every call. `StoreContext` remembers the lines
@@ -73,12 +86,18 @@ pub trait ResolutionContext {
     fn read_lines(&self, path: &str) -> Option<Arc<[String]>> {
         self.read_file(path).as_deref().map(split_lines)
     }
-    /// Whether a file exists. `StoreContext` also counts a directory, as the fork's `existsSync` does
-    /// (index.ts:1037-1041); `MemoryContext` counts files only. On disk, `StoreContext` answers false for a path that
-    /// leaves the project root lexically and does not resolve symlinks, so an in-root link to an outside file counts.
     fn file_exists(&self, path: &str) -> bool;
-    /// Whether a directory exists on disk (`""` is the root).
+    fn try_file_exists(&self, path: &str) -> Result<bool, FileSourceError> {
+        Ok(self.file_exists(path))
+    }
     fn is_directory(&self, path: &str) -> bool;
+    fn dir_state(&self, path: &str) -> ::shared::DirState {
+        if self.is_directory(path) {
+            ::shared::DirState::Dir
+        } else {
+            ::shared::DirState::NotDir
+        }
+    }
     /// The names of the immediate subdirectories of a directory, sorted; empty when there are none.
     fn list_directories(&self, path: &str) -> Vec<String>;
     /// The nodes the node's resolved `extends` and `implements` edges point at, in edge order (the fork's

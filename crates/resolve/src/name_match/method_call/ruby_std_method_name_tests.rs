@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Ruby's core predicate and bang method names.
 
 use super::ruby_std_method_name::ruby_std_method_name;

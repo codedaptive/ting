@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7684-7699`: a chain link keeps what its receiver is named after.
 
 use super::scala_chain_admits::scala_chain_admits;

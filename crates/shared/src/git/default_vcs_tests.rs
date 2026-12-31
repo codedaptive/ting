@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use crate::git::{canonical_path, default_vcs, Vcs};
     use crate::test_repo::{add_worktree, init_repo, TempDir};

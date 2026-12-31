@@ -1,12 +1,16 @@
-//! Branch annotations require a real, unchanged indexed caller and never hide a failed source/store read.
 use super::super::rendering::read_explore_file;
 use super::{branch_guard_label, branch_guards_in_source, branch_rules_for};
 use ::server_core::projects::ProjectHandle;
 use ::shared::Edge;
+use ::shared::FileRecord;
+use ::shared::FileSourceError;
 use ::shared::Node;
+use ::tool_support::handlers::xiu::{path_read, PathRead};
+use ::tool_support::folder::SparseTop;
 use ::tool_support::project::IndexedProject;
 pub(crate) fn flow_branch_label(
     project: &IndexedProject,
+    top: &SparseTop,
     caller: &Node,
     edge: &Edge,
 ) -> Result<String, String> {
@@ -28,22 +32,41 @@ pub(crate) fn flow_branch_label(
     let Some(record) = record else {
         return Ok(String::new());
     };
-    let snapshot = read_explore_file(project, &caller.file_path)?;
-    if snapshot.stale {
-        return Ok(String::new());
-    }
-    let path = ::graph::disk::path_within_root(project.root(), &caller.file_path)
-        .ok_or_else(|| format!("unreadable branch source `{}`", caller.file_path))?;
-    let meta = std::fs::metadata(path).map_err(|e| e.to_string())?;
-    let stat = ::source_files::stat_of(&meta, meta.len());
-    if stat.size != record.size || stat.modified_at != record.modified_at {
-        return Ok(String::new());
-    }
+    let text = match path_read(project, top, &caller.file_path) {
+        PathRead::Unread(_) | PathRead::View(None) => return Ok(String::new()),
+        PathRead::View(Some(bytes)) => String::from_utf8(bytes)
+            .map_err(|e| format!("reading source `{}` as UTF-8: {e}", caller.file_path))?,
+        PathRead::Folder => match unchanged_folder_text(project, top, &record)? {
+            Some(text) => text,
+            None => return Ok(String::new()),
+        },
+    };
     Ok(
-        branch_guards_in_source(&snapshot.text, &language, line, edge.column)?
+        branch_guards_in_source(&text, &language, line, edge.column)?
             .iter()
             .map(branch_guard_label)
             .collect::<Result<Vec<_>, _>>()?
             .join(" && "),
     )
+}
+
+fn unchanged_folder_text(
+    project: &IndexedProject,
+    top: &SparseTop,
+    record: &FileRecord,
+) -> Result<Option<String>, String> {
+    let Some(snapshot) = read_explore_file(project, top, &record.path)? else {
+        return Ok(None);
+    };
+    if snapshot.stale {
+        return Ok(None);
+    }
+    let path = ::graph::disk::path_within_root_in(project.file_source(), project.root(), &record.path)
+        .ok_or_else(|| format!("unreadable branch source `{}`", record.path))?;
+    let meta = project.file_source().metadata(&path).map_err(|e| match e {
+        FileSourceError::Io(e) => e,
+        e => format!("{e:?}"),
+    })?;
+    let unchanged = meta.size == record.size && meta.modified_at.unwrap_or(0) == record.modified_at;
+    Ok(unchanged.then_some(snapshot.text))
 }

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_kotlin_qualified_receivers;
 
 fn run(source: &str) -> Vec<u16> {

@@ -1,54 +1,128 @@
-//! `module_config_step`: reopen the languages whose module-config files changed since the index was stamped.
+use std::collections::{BTreeSet, HashSet};
+use ::store::layer_file::OverrideCause;
 
-use std::collections::HashSet;
-
+use super::config_before_context::ConfigBeforeContext;
 use super::open_synthesis::open_synthesis;
 use super::plan_rebind::plan_rebind;
 use super::sync_run::SyncRun;
+use crate::INDEXED_AT_COMMIT_KEY;
+use ::repo_state::Revision;
+use ::resolve::rust::rust_files_reached_by_manifests;
 use ::resolve::synthesis::SYNTHESIS_PENDING_KEY;
 use ::resolve_base::module_config::{
-    changed_module_configs, module_config_languages, module_config_snapshot, MODULE_CONFIG_METADATA_KEY,
+    changed_module_configs, module_config_languages, module_config_snapshot,
+    parse_module_config_snapshot, MODULE_CONFIG_METADATA_KEY,
 };
 use ::resolve_base::store_context::StoreContext;
+use ::shared::Language;
 use ::store::StoreError;
 
-/// The fork's module-config check on every sync (fork `4fdda779`, `src/index.ts`:1324-1345): the snapshot of the
-/// config files resolution reads (`module_config_snapshot`, keeping the stored snapshot's keys) is compared with the
-/// one stored under `MODULE_CONFIG_METADATA_KEY` (`changed_module_configs`; none stored compares as nothing changed).
-/// On a change, synthesis is marked pending (`open_synthesis`, unconditionally as the fork does), `before_write` is
-/// called before the first reopen write (the sync's incomplete mark, `JobMark::mark`), and for each
-/// language the changed files govern (`module_config_languages`) every resolution edge from that language's nodes
-/// is turned back into its pending reference (`plan_rebind` with no file skipped, then
-/// `replace_edges_with_references`) and its parked references are requeued: the fork's
-/// `resurrectResolutionEdgesForLanguage` (`src/extraction/index.ts`:3688-3703). An unstamped edge stays, as there.
-/// The sync's sweep resolves what this reopened. The snapshot is not written here: a successful sync stamps it in its
-/// finish, after the sweep (`finish_sync`, `module_config_stamp_step`), so a sync stopped before then leaves the stored
-/// snapshot as it was and the next sync sees the same change and reopens again (server spec rule 56).
-/// With resolution off (`IndexOptions::resolve`) it does nothing, a Tessera choice: the fork's sync always resolves,
-/// and reopening here would spend the change before any sync resolves it.
-/// Returns whether a config changed; a store error while reading or reopening, or from `before_write`, is returned.
 pub(super) fn module_config_step(
     run: &SyncRun,
     pending: &mut bool,
     before_write: &mut dyn FnMut() -> Result<(), StoreError>,
-) -> Result<bool, StoreError> {
+) -> Result<(bool, Option<String>), StoreError> {
     if !run.options.resolve {
-        return Ok(false);
+        return Ok((false, None));
     }
     let stored = run.store.metadata(MODULE_CONFIG_METADATA_KEY)?;
-    let now = module_config_snapshot(&StoreContext::new(run.store, run.root), stored.as_deref());
+    let after = StoreContext::new(run.store, run.root);
+    let now = module_config_snapshot(&after, stored.as_deref());
     let changed = changed_module_configs(stored.as_deref(), &now);
     if !changed.is_empty() {
-        open_synthesis(pending, || Ok(true), || run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at))?;
+        if run.cancelled() {
+            return Ok((true, None));
+        }
+        open_synthesis(
+            pending,
+            || Ok(true),
+            || {
+                run.store
+                    .set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at)
+            },
+        )?;
         before_write()?;
         for language in module_config_languages(&changed) {
-            let (ids, references) =
-                plan_rebind(run.store.resolution_edges_by_source_language(language)?, &HashSet::new());
-            if !references.is_empty() {
-                run.store.replace_edges_with_references(&ids, &references)?;
+            if run.cancelled() {
+                return Ok((true, None));
             }
-            run.store.requeue_parked_references_by_language(language, None)?;
+            let files = if language == Language::Rust {
+                Some(reached_rust_files(run, &changed, stored.as_deref(), &after)?)
+            } else {
+                None
+            };
+            let reach = changed.iter()
+                .filter(|path| module_config_languages(std::slice::from_ref(*path)).contains(&language))
+                .cloned()
+                .map(OverrideCause::ModuleConfigurationFile)
+                .collect();
+            if requeue(run, language, files.as_deref(), &reach)? {
+                return Ok((true, None));
+            }
         }
     }
-    Ok(!changed.is_empty())
+    Ok((!changed.is_empty(), Some(now)))
+}
+
+fn reached_rust_files(
+    run: &SyncRun,
+    changed: &[String],
+    stored: Option<&str>,
+    after: &StoreContext,
+) -> Result<Vec<String>, StoreError> {
+    let stamp = run.store.metadata(INDEXED_AT_COMMIT_KEY)?;
+    let before = ConfigBeforeContext::new(
+        after,
+        run.options.git,
+        run.root,
+        Revision(stamp.unwrap_or_default()),
+        changed,
+    );
+    let mut files = run.store.file_paths()?;
+    files.retain(|path| path.ends_with(".rs"));
+    let recorded = parse_module_config_snapshot(stored);
+    let reached = rust_files_reached_by_manifests(changed, &recorded, &before, after, &files);
+    if before.listing_failed() {
+        return Ok(files);
+    }
+    Ok(reached.into_iter().collect())
+}
+
+fn requeue(
+    run: &SyncRun,
+    language: Language,
+    files: Option<&[String]>,
+    reach: &BTreeSet<OverrideCause>,
+) -> Result<bool, StoreError> {
+    let edges = match files {
+        Some([]) => return Ok(run.cancelled()),
+        Some(files) => run.store.resolution_edges_by_source_files(files)?,
+        None => run.store.resolution_edges_by_source_language(language)?,
+    };
+    let (ids, references) = plan_rebind(edges, &HashSet::new());
+    let causes = if run.store.is_layered() {
+        ids.iter().map(|&id| (id, reach.clone())).collect()
+    } else {
+        ::store::HideCauses::new()
+    };
+    if !references.is_empty()
+        && run
+            .store
+            .replace_edges_with_references_with_stop(&ids, &references, &causes, run.cancel)?
+            .stopped
+    {
+        return Ok(true);
+    }
+    if run.cancelled() {
+        return Ok(true);
+    }
+    let requeued = match files {
+        Some(files) => run
+            .store
+            .requeue_parked_references_in_files(files, reach, run.cancel)?,
+        None => run
+            .store
+            .requeue_parked_references_by_language_with_stop(language, None, reach, run.cancel)?,
+    };
+    Ok(requeued.stopped)
 }

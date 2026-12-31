@@ -1,6 +1,6 @@
 //! `UNICODE61_CATEGORY_MAP`: SQLite's `aFts5UnicodeMap` (fts5_unicode2.c), extracted by a script rather than typed:
 //! the first code point (low 16 bits) of each run of one category. `UNICODE61_CATEGORY_BLOCK` gives the slice of it
-//! each Unicode plane uses. The table is the same in SQLite 3.39.4 (inside SQLCipher 4.5.3, the SQLite Tessera
+//! each Unicode plane uses. The table is the same in SQLite 3.39.4 (inside SQLCipher 4.5.3, the SQLite Ting
 //! links) and 3.45.0.
 
 /// SQLite's `aFts5UnicodeMap`, value for value.

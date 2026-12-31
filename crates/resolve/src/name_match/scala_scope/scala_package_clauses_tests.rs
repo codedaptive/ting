@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork `name-matcher.ts:7694, 7887`: `package a.b` lines, a package object aside.
 
 use super::scala_package_clauses::scala_package_clauses;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `WalHealReport`: copies, and compares by its three fields.
 
 use super::wal_heal_report::WalHealReport;

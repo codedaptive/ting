@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The component a `createObject(…)` call makes, by each argument form.
 
 use super::created_component;

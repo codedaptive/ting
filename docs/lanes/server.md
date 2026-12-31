@@ -12,7 +12,7 @@ The product contract is `docs/SPEC-ting-server.md`; the mission is
 
 ## Boundary
 
-- **Owns:** `crates/{host-lock,server-core,server-host}/src/`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/`, `crates/tessera/tests/server/`, `crates/tessera/tests/cli/`; since TS-WALLS (Bob, 2026-11-20) also `crates/cli/`, `crates/tessera/src/`, `crates/tessera/Cargo.toml`, `crates/tessera/tests/validation/main.rs`, `crates/tessera/tests/validation/install_check.rs` and `crates/tessera/tests/validation/server/`.
+- **Owns:** `crates/{host-lock,server-core,server-host}/src/`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/`, `crates/ccting/tests/server/`, `crates/ccting/tests/cli/`; since TS-WALLS (Bob, 2026-11-20) also `crates/cli/`, `crates/ccting/src/`, `crates/ccting/Cargo.toml`, `crates/ccting/tests/validation/main.rs`, `crates/ccting/tests/validation/install_check.rs` and `crates/ccting/tests/validation/server/`.
 - **Tools seam:** `server::protocol::Tool` supplies a descriptor and handler; the tools lane supplies
   the registry and concrete indexed-project handles. Session admission and listing belong here.
 - **Builder seam:** `server::builder::ProjectBuilder` is the server-facing interface; the concrete
@@ -44,7 +44,8 @@ The useful seams are deliberately smaller than the list of implementation files:
   added, changed or removed; the default answers `NoBuilder`), and why it did not sync.
 - `server_core::protocol::{CliCommand, CliCommandCall}` and `ToolRegistry::{register_cli_command,
   cli_command_names}`: a CLI-only command the server answers for `ccting/cliCommand`, registered by name;
-  `cli_command_names` lists the registered names in registration order. `CliCommand::picks_its_own_index` (default
+  `cli_command_names` lists the registered names in registration order. The layered-or-flat route comes from the lineage
+  alone (SPEC :113). `CliCommand::picks_its_own_index` (default
   false; only prompt-hook) and `own_index_root` let a command pick its index root itself (see
   `ccting/cliCommand` below).
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
@@ -92,7 +93,8 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `daemon::{Daemon, ServerPaths, ClientHello}` and `control::{request_project_release, request_project_seed,
   request_project_sync, request_project_init, request_project_index, request_project_uninit,
   request_project_register}`: local shared server lifecycle, session handshake, and the external project-release,
-  register (`ccting/projectRegister`: has the server's builder register a root over a base), and seed, sync,
+  register (`ccting/projectRegister`: its result is the fixed message
+  `Registration is no longer needed, because a folder's chain comes from version control.`), and seed, sync,
   init, index and uninit requests. The last five are the CLI's `ccting/indexWrite` ops, with the CLI's
   `CCTING_DIR` as `folder` for each (the key left out when unset), through the server's builder, reaching or
   starting the server. The server asks a seed or sync in the folder's key at the root (`folder_key`) and passes
@@ -134,11 +136,11 @@ The useful seams are deliberately smaller than the list of implementation files:
   answer (the fork's `noop-vocab-empty`). The builder's sync fills the vocab.
 - `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project
   list|seed|register|pin|unpin|remove` on the project registry of the state dir (fork `extension.ts` :35-72 and
-  `worktree-lifecycle/cli.ts` at 4fdda779; `seed` as the fork's later `cli.ts` :97-155). `seed <path>` seeds the
-  worktree, in the data folder `CCTING_DIR` names (rule 39), from its nearest indexed sibling through the running
-  server's builder (`control::request_project_seed`), else through a builder it starts as `env.builder_program` (same
-  folder); exit 0 indexed, 3 no sibling, 1 failed. `register` goes only through
-  the machine server's builder (`control::request_project_register`), reaching or starting the server.
+  `worktree-lifecycle/cli.ts` at 4fdda779; `seed` as the fork's later `cli.ts` :97-155). `register [args...]`
+  records nothing: it accepts any arguments, prints
+  `Registration is no longer needed, because a folder's chain comes from version control.` and
+  exits 0, also when no server can be reached or started (SPEC rule 10). `seed`, `pin` and `unpin` give the same
+  answer and exit 0, with or without a server.
   `cli::run` dispatches `ccting project` to it (`run_project.rs`, with an empty directory when the working directory
   cannot be read). Help goes to `out` with 0, a parse failure to `err` with 1, both before the state dir is read.
 - `cli::run`, `cli_host::{parse_serve_args, serve_command, ServeOptions}` and `cli_support::{ServeEnv, ServeMode}`:
@@ -148,7 +150,7 @@ The useful seams are deliberately smaller than the list of implementation files:
   `symbol`, `symbols-in`, `changed`, `references`, `reachable`, `orphaned-by`, `module-path`, `imports`,
   `inline-check`, `implementations`, `cycles`, `explore`, `context`) run on a given directory and streams; `None` for any other word.
   `cli::run` calls it with the process's directory, stdout and stderr. `version` prints `<version> (<commit>)`, the
-  commit from `crates/cli-index/build.rs`: `TESSERA_BUILD_COMMIT`, else the first 12 characters of the checked-out
+  commit from `crates/cli-index/build.rs`: `CCTING_BUILD_COMMIT`, else the first 12 characters of the checked-out
   commit, read through ccvcslib, else `unknown`.
 - `cli_host::{install_command, uninstall_command, InstallEnv, InstallSystem}`: `install` places the binary at
   `~/.local/bin/<PROGRAM_NAME>` and no link, and wires the skills (`skills/ccting/SKILL.md`) and the `ccting` MCP entry
@@ -221,7 +223,7 @@ The useful seams are deliberately smaller than the list of implementation files:
   `✗` or `error:` line on stderr and exit 1, except that a grep argument error also prints grep's two usage lines
   after it.
 - Partial folders in the CLI: the commands listed below carry tools' sign, since the CLI has no detector of its own;
-  they ask tool-support's `is_partial_index`, `is_outside_folder` and `outside_folder_text` and write
+  they ask tool-support's `is_partial_index`, `is_outside_index` and `outside_folder_text` and write
   `PARTIAL_INDEX_SIGN`. The sign follows the index state: `is_partial_index` keeps its answer per state of the
   index, so it changes at the next index write after a sparse-checkout change. From a partial (sparse) folder, a successful text answer ends with the sign after a blank
   line on its own stream; a JSON answer gets the sign on stderr, so stdout stays parseable; an error or exit 1 never
@@ -236,10 +238,13 @@ The useful seams are deliberately smaller than the list of implementation files:
   opens no project. `explore` and `files` write
   `PARTIAL_INDEX_SIGN` themselves, and the prompt hook's explore text carries it in front, since the hook's cap cuts
   the end. `checkpoint` carries no sign. `node --json` gives no outside-folder text, only
-  `indexed: false`. A `files --filter` outside the folder answers `outside_folder_text` (exit 0); a grep `--in`
-  outside it prints `✗ ` and `outside_folder_text`, exit 1; a graph command's `--file` that matches no definition
-  gives `file_miss_note_text`, which for a file outside the folder gives `outside_folder_text` and says every
-  definition of the symbol is shown instead.
+  `indexed: false`. On a folder with no layer chain, a
+  `files --filter` outside the folder answers `outside_folder_text` (exit 0); a grep `--in` outside it prints `✗ ` and
+  `outside_folder_text`, exit 1; a graph command's `--file` that matches no definition gives `file_miss_note_text`, which
+  for a file outside the folder gives `outside_folder_text` and says every definition of the symbol is shown instead. On
+  a folder with layers, a left-out path that no layer holds is not outside: it gets the chain's ordinary answer ("No
+  files found matching the criteria.", grep's `nothing indexed under` scope error, the ordinary miss note)
+  (SPEC :29-:30).
 
 ## Current serve wiring
 
@@ -304,11 +309,11 @@ machine server answers picks its index from the nearest index at or above the pa
 | `ccting serve --mcp` | Agent-facing stdio session, normally a proxy to the local machine server. |
 | `ccting serve` | Writes explanatory configuration/tool text to stderr and returns 0. |
 | `ccting daemon` / `ccting daemons` | Reports the server, with an `http:` line: `http://127.0.0.1:<port>/mcp` when the recorded port answers with this server's pid, else why sessions use the socket (no port recorded, the record unreadable, nothing listening, or the port held by another program); `--stop` requests a verified stop. |
-| `ccting builder` | Runs the sync lane's builder process over stdio until stdin closes. |
+| `ccting builder` | Runs the sync lane's builder process over stdio until stdin closes. `builder -h` or `--help` prints the builder usage and exits 0; any other argument is refused with `error: unknown option <token>`, exit 1; neither starts a builder or takes the lock; `help builder` prints the same usage; a colour switch before or after `builder` is stripped as for every command, so it runs a bare builder. |
 | `ccting botlink ping\|list\|call\|rpc` | One local MCP operation per process, over the socket or with `--http [<url>]` over the server's MCP HTTP port. With no `--socket` and no `--http` URL it finds or starts the machine server, as every command does (spec rule 39); a given socket or URL is never started. `--http` with no URL waits up to 6 seconds for the server's port record. A server whose version (socket hello, or the HTTP `initialize` reply's `serverInfo.version`) is not this release is refused: `the Ting server on <endpoint> runs version <theirs>, not <ours>`, exit 1, and over HTTP the session it opened ends with one DELETE. JSON on stdout only, no banner; nothing on stderr, ever: every failure is `{"ok":false,"error":...}`, exit 1 (64 for bad arguments or a non-local address), except that an `rpc` reply carrying a JSON-RPC `error` is printed whole, exit 1; `call` exits 2 when the tool answered `isError: true`. |
 | `ccting worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
 | `ccting prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<ccting_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), or, for a prose prompt whose words match indexed symbol-name segments, a `<ccting_context>` list of those symbols (MEDIUM), else nothing; from a partial folder the explore answer starts with `PARTIAL_INDEX_SIGN` and a blank line, so the cap never cuts it; exit 0 on every failure. Writes only that context on stdout: no launcher notice, warning or other stderr line, whatever fails. `-h`/`--help` print commander's help; an unknown option or an argument is refused with commander's error line on stderr, exit 1. |
-| `ccting project list\|seed\|register\|pin\|unpin\|remove` | `list [-j]` prints the registered projects: `-j` one object `{"projects": [...]}` (`{"projects": []}` when there are none; it reads no index, so it has no `completeness` or `indexState`), text one line each (`<root>  <flags>  registered <time>`, then `  repo <common dir>` when it has one) or the info line `No registered projects.`; `register <folder> --base <base> [--kind overlay\|index]` asks the machine server on its control connection (`ccting/projectRegister`), reaching or starting it (rule 39); the server's builder checks the base (spec rule 11), records the folder's git common dir and registers the folder over the base, as an overlay unless `--kind index`, and never pins it; a folder or base that does not exist, a refusal (the builder's message) or a server it cannot reach is exit 1; `seed <path>` seeds the worktree, in the data folder `CCTING_DIR` names (rule 39), from its nearest indexed sibling through the server's builder when a server runs, else its own builder (same folder; exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
+| `ccting project list\|seed\|register\|pin\|unpin\|remove` | `list [-j]` prints the registered projects: `-j` one object `{"projects": [...]}` (`{"projects": []}` when there are none; it reads no index, so it has no `completeness` or `indexState`), text one line each (`<root>  <flags>  registered <time>`, then `  repo <common dir>` when it has one) or the info line `No registered projects.`; `register [args...]` records nothing: it accepts any arguments, prints `Registration is no longer needed, because a folder's chain comes from version control.` and exits 0, also when no server can be reached or started (SPEC rule 10); `-h`/`--help` prints its help. `seed`, `pin` and `unpin` give the same answer and exit 0, with or without a server; `remove <path>` unregisters and deletes nothing. An unregistered path to `remove` is an info line, exit 0. |
 | `ccting init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `ccting index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `ccting sync [path]` | Asks the machine server's builder to sync the project, reaching or starting the server; the CLI never writes the index itself. Prints the builder's summary. A failed request is `Failed to sync: <message>`, and a project with no index `Ting not initialized in <path>`, each exit 1. `--quiet` suppresses output and errors; the `CCTING_NO_DAEMON` line is still written (spec rule 42). |
@@ -316,7 +321,7 @@ machine server answers picks its index from the nearest index at or above the pa
 | `ccting node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav), with commander's flags, answered by the machine server from the nearest index at or above `--path`: `node` text sends `node` (`ccting/cliToolCall`), the rest `ccting/cliCommand` (`NavCliCommand`). `callees` text ends with one blank line, the completeness line when there is one, the `Stale:` lines and the `Index:` lines (spec rule 53), and its `--json` adds `completeness` when there is one, `indexState` and, when any, `staleFiles`; that completeness is rule 56's `incomplete-index` alone, only from an unfinished or unrecorded index, since `callees` is not a rule 45 answer; a symbol not found is the not-found line with the same end lines, or under `--json` one object of `message` and those members; `callers` is below. `impact` answers through `impact`'s JSON: `--json` prints the tool's object; text is the fork's form with `[reached only through uncertain edges]` marks, then the completeness, `Stale:` and `Index:` lines; an empty radius says where it looked (spec rule 47): after the heading, `No impact found in the index for "<symbol>"`, or among several definitions a dim `  (no impact found in the index)`; `callers` and `callees` say the same of an empty list (`No callers found in the index for "<symbol>"`, `  (no callees found in the index)`); a non-numeric `--depth` leaves the tool's default. `files` text ends with a blank line, the completeness line when there is one (rule 56's `incomplete-index` alone, from an unfinished or unrecorded index), the `Stale:` lines and the `Index:` lines; `files -j` prints one object, `{"files": [...]}` (entries in the fork's field order: `path`, `isTest`, `language`, `nodeCount`, `size`, `errors`) then `completeness` when there is one, `indexState`, and `staleFiles` when a listed file is stale. Nothing indexed, and a `--filter` that matches nothing outside the partial folder, are guidance: the info line then the same end lines, or under `-j` one object of `message` and those members; a filter that matches nothing else is the info line and the end lines in text, and under `-j` the object with an empty `files`. `node -f <file> --symbols-only -j`/`--json` prints one JSON object `{path, indexed, symbols: [{name, kind, qualifiedName, startLine, endLine}]}`: every symbol of the file except file, import and export nodes, in start-line order, no row cap (`--limit`/`--offset` ignored); the file is looked up as the text form does; no match gives `indexed: false` and `[]`, exit 0; several matches exit 1; `--json` without a file or `--symbols-only` exits 1; node's help and its text form are the fork's, unchanged, except that from a partial folder `node` (text, and `--json` on stderr) and `files` (text, and `--json` on stderr) end with `PARTIAL_INDEX_SIGN`, and a `files --filter` that matches nothing outside the folder prints `outside_folder_text`; numeric flags give the fork's result for every input; `-h`/`--help` print commander's help on stdout, exit 0. |
 | `ccting implementations <symbol>` | The fork's `implementations` (server-cli-implementations, fork `codegraph.ts` 4fdda779:2898-3006) through `cli_nav::nav_commands::implementations_command`, answered by the machine server (`ccting/cliCommand`) over graph's `build_type_hierarchy(.., false)` and `is_test_code`: each definition's subtypes with relation, location and `[test]`/`[synthesized]` tags; `-p`, `-f`/`--file`, `-d`/`--depth` (1-6, default 1), `-j`/`--json`; an unknown symbol or a non-type is an info line followed by the end lines (the completeness line when there is one, `Stale:`, `Index:`), or under `--json` one object of `message` and the state members (`completeness` when there is one, `indexState`, `staleFiles` when any; rule 53), exit 0; a found answer ends with the same end lines, and its JSON carries the same members after the fork's object. The completeness is rule 56's alone: `incomplete-index`, only from an unfinished or unrecorded index (`implementations` is not a rule 45 answer); uninitialized or failure exit 1. With `--file`, a miss outside a partial folder gets the outside-folder note (`file_miss_note_text`): `outside_folder_text`, then `Showing all definitions of "<symbol>" instead.`; a miss inside it gets the no-match note. From a partial folder an exit-0 answer carries the sign through `signed_answer`. |
 | `ccting cycles [path] [-j, --json]` | The fork's `cycles` (server-cli-cycles, fork 4fdda779 `src/bin/codegraph.ts:3148-3199`) over graph's `find_circular_dependencies`: groups of files that import each other, at most 12 files shown per group (`--json` prints `{count, cycles}` with all of them, then `completeness` (rule 56's `incomplete-index` alone, only from an unfinished or unrecorded index), `indexState`, and `staleFiles` when a file in a cycle is stale; the text ends with a blank line, that completeness line when there is one, the `Stale:` lines and the `Index:` lines); "No circular imports found" exits 0, any cycle exits 1 after the whole report, a project without an index exits 1 with "Ting not initialized in <path>", and a failed open, read or close exits 1 with "cycles failed: <msg>", both on stderr. Entry `cli_nav::nav_commands::cycles_command`; the machine server answers (`ccting/cliCommand`). |
-| `ccting status [path]` | The fork's status (4fdda779), answered in the machine server (`ccting/cliCommand`, `StatusCliCommand`) on the nearest initialized index at or above the path, opened through the server's open-project table; the CLI never opens or probes the index, and prints the not-initialized answer (exit 0) when the server finds none. It reads the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Ting wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows every key of the fork's, including `parsedFilesByLanguage` and `unparsedLanguages`. Not shown in text: the build stamps, the fork's index-state, re-index and framework warnings, health and parsed counts; "Index is up to date" does not check health. When a layer is not complete, the text has the completeness line and the JSON a `completeness` member after `index`. The text ends with one `Index: <revision> write <count>` line per layer; `-j` ends with `indexState`. No `Stale:` lines: status reports counts, not files. |
+| `ccting status [path]` | The fork's status (4fdda779), answered in the machine server (`ccting/cliCommand`, `StatusCliCommand`) on the nearest initialized index at or above the path, opened through the server's open-project table; the CLI never opens or probes the index, and prints the not-initialized answer (exit 0) when the server finds none. It reads the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Ting wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows every key of the fork's, including `parsedFilesByLanguage` and `unparsedLanguages`. Not shown in text: the build stamps, the fork's index-state, re-index and framework warnings, health and parsed counts; "Index is up to date" does not check health. When a layer is not complete, the text has the completeness line and the JSON a `completeness` member after `index`. The text ends with one `Index: <revision> write <count>` line per layer; `-j` ends with `indexState`. No `Stale:` lines: status reports counts, not files. Status reads its root pick inside its own bound. A late status pick answers rule 81 first (over the ceiling), then the building note, then the nearest flat index root found by a stat-only walk; it names `layerBuild` and `indexSync` as not read in time. `notReadInTime` never names `index` or `indexState`: the index object is always given, with null fields where the metadata holds no value. A `sparse_unread` changes count is named `pendingChanges` under `notReadInTime`. |
 | `ccting checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint, answered by the machine server (`ccting/cliCommand`, `CheckpointCliCommand`); exit 0 fresh, 3 not fresh, 1 on error. `--fresh` syncs only through the server's builder: it has the builder hold the root, then syncs until nothing is pending or `CCTING_FRESH_TIMEOUT_MS` passes, retrying a held writer lock to that bound; a sync still running then is waited for after the checkpoint is printed, up to `CCTING_FRESH_SETTLE_TIMEOUT_MS`. No builder or a failed sync exits 1; nothing syncs in process. The text ends with the `Index:` lines (no `Stale:` lines); `-j` ends with `indexState`. |
 | `ccting explore <query...> [-p] [--max-files <n>]` | The fork's `explore` (server-cli-explore, fork 4fdda779 `codegraph.ts:1586`): `cli_nav::explore_commands::explore_command` sends `explore` (`ccting/cliToolCall`) and prints the server's answer (no session, so `node` is not offered as a follow-up, as the fork's default surface); exit 1 on an error answer; from a partial folder a non-error answer ends with `PARTIAL_INDEX_SIGN` after a blank line. A NaN `--max-files` is left out (the handler's default). `--fresh`/`--checkpoint` are not served (unknown option), as for `query`. |
 | `ccting symbol <symbol>` / `symbols-in <file>` / `changed <paths...>` [-p] [--json] | Xiu Part A (spec rules 32, 38, 57). The machine server answers `symbol`, `symbols_in` and `changed` (`ccting/cliToolCall`). `--json` is the tool's object plus a newline. Text: the symbol's place, hash and source as the file's lines; a file's symbols one per line; `Accepted:`, `Refused:` and `Changed:` lines. Then a `Stale:` line per stale file, then, for a symbol answer that carries `folderRevision` (rule 55: read before the folder's catch-up finished, misses included), one `Folder: <revision>` line (`Folder: no revision` when null), then the `Index:` lines, read from the answer's `indexState` and `staleFiles`, which the tools add to every JSON answer (spec rule 53); `changed`'s plain-words answers (no builder, or a builder failure) name no state. A miss or a refused path exits 0; bad arguments exit 1 before the server is asked. |
@@ -446,8 +451,8 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
   nothing is held, `index_root` is `start`, the key is judged at `start`, and the command still gets the handle. No initialized index (for
   `cliToolCall`, also a blast/orphans start in an uncovered nested repository) is an error with `data.errorName`
   `notInitialized`, and the CLI prints its own not-initialized text.
-  `ccting/projectRegister {root, base, kind}`: the result is the builder's `RegisteredProject` record; an error
-  carries the builder's message.
+  `ccting/projectRegister {root, base, kind}`: the result is the fixed message
+  `Registration is no longer needed, because a folder's chain comes from version control.`
   `ccting/indexWrite` is a control request, CLI hello only: it is answered only on the ccting CLI's control
   connection (a hello with `control: 1` and no `launchDir`); any other session gets InvalidRequest
   "ccting/indexWrite is only for the ccting CLI". `ccting/indexWrite {op, root, folder?, quiet?}` routes
@@ -535,7 +540,17 @@ asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). `fresh_sync`
 server's own folder for an MCP call (`new`), or over the call's `folder_key` for a CLI call (`new_in`). `FreshSync::sync_now(root)` returns the changed-file count or a
 `FreshSyncError` (`LockContended`, `Failed`, `NoBuilder`). A count of 0 is not proof the root is fresh: it also
 comes back, with nothing synced here, when another writer process holds the root (that process syncs it).
-`sync_paths(root, paths)` returns the builder's `PathsSync` or the same errors.
+`sync_paths(root, paths)` returns the builder's `PathsSync` or the same errors. `sync_paths_racing(root, paths, within)`
+races that sync against the call's remaining budget and returns a `PathsSyncRace`: `Done` with the answer when it comes in
+time, or `StillRunning` with a receiver of the answer. When the budget expires, the builder continues the operation.
+No caller uses `sync_paths_racing` yet: the `changed` tool calls `sync_paths`, which waits without a bound, so rule 38's
+bound (accept at expiry, list in `staleFiles`) is not yet wired to `changed`. The default waits for `sync_paths`. A
+named-path `NotHeld` records no queue place.
+
+The server writes `call-wait call=<id> folder=<path> cause=head-sync job=- waited_ms=<n>` to `server.log` once per queued
+HEAD-sync race or unanswered HEAD check, whatever the outcome. The id is the call's JSON-RPC id as compact JSON, the folder
+is the synced root, and `-` means the server has no job id. A current root, an absent check or a check that answered
+with an error writes no wait record.
 `cli_index_root` is `None` from `SessionCall::new` and is set with `with_cli_index_root`. It is the index root the
 server picks for a `ccting` command's tool call (server spec rule 39: the nearest initialized index at or above its
 start; `blast` and `orphans` also apply their nested-repo check). It is `Some` only on the CLI's control connection,
@@ -622,9 +637,9 @@ Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each 
 `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/` holds the command parsers, launch modes, environment and terminal presentation;
 `crates/cli-botlink/src/botlink/` holds the single-operation transports (socket and HTTP) and argument handling.
 Sibling unit-test files are declared in the bridges. Tests that need unix sockets, symlinks, modes or signals are
-gated `#[cfg(unix)]`. `crates/tessera/tests/server/` exercises session policy,
-real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises the commands through a real server;
-`crates/tessera/tests/validation/server/` holds the tests that run the built binary or a real server process (cli-install#17).
+gated `#[cfg(unix)]`. `crates/ccting/tests/server/` exercises session policy,
+real sockets and indexed-tool serving; `crates/ccting/tests/cli/` exercises the commands through a real server;
+`crates/ccting/tests/validation/server/` holds the tests that run the built binary or a real server process (cli-install#17).
 
 ## Fork to Rust mapping (Rust only; there is one port)
 
@@ -713,7 +728,7 @@ These are responsibility mappings, not claims that every fork feature is registe
   client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
   confirm that the slot was released. The external `control::request_project_release` takes its own
   timeout and applies read timeouts to server waits.
-- **Load-bound tests:** `crates/tessera/tests/validation/server/server_process.rs` (each reply and each wait has a 60 s hang guard, `HANG_GUARD`) waits on a real process, so it runs in the validation group, not at landing (rule 11, R-23).
+- **Load-bound tests:** `crates/ccting/tests/validation/server/server_process.rs` (each reply and each wait has a 60 s hang guard, `HANG_GUARD`) waits on a real process, so it runs in the validation group, not at landing (rule 11, R-23).
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry only the tools `crates/cli/src/registry/tool_registry.rs` registers. Focus infrastructure and the spec do
   not imply unregistered tools.
@@ -741,19 +756,19 @@ itself a test receipt. Each completed index-command landing requires the lane's 
 
 ```sh
 make zone-test-one DIR=crates/<crate>        # each of host-lock, server-core, server-host, cli-support, cli-index, cli-nav, cli-host, cli-botlink
-make zone-test-one DIR=crates/tessera/tests/server
-make zone-test-one DIR=crates/tessera/tests/cli
-make zone-test-one DIR=crates/tessera/tests/validation   # the binary-run tests; Stage 6 runs them after landing
+make zone-test-one DIR=crates/ccting/tests/server
+make zone-test-one DIR=crates/ccting/tests/cli
+make zone-test-one DIR=crates/ccting/tests/validation   # the binary-run tests; Stage 6 runs them after landing
 make zone-test-status
 make check
 ```
 
-`crates/tessera/tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
-builder startup/shutdown. `crates/tessera/tests/server/machine_server.rs` covers shared clients, idle/release and
-shutdown over a socket. `crates/tessera/tests/validation/server/index_commands.rs` ports the fork's explicit-index-path,
+`crates/ccting/tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
+builder startup/shutdown. `crates/ccting/tests/server/machine_server.rs` covers shared clients, idle/release and
+shutdown over a socket. `crates/ccting/tests/validation/server/index_commands.rs` ports the fork's explicit-index-path,
 noninteractive init and schema-less CLI/init cases, plus sync/uninit and release/hook lifecycle checks.
 CLI ZITs that compare answers first make a tool-form `suspects` call and wait for the builder's
-`job end catch-up <root> ok` line in `<state>/builder.log` (`crates/tessera/tests/cli/wait_for_catch_up.rs`).
+`job end catch-up <root> ok` line in `<state>/builder.log` (`crates/ccting/tests/cli/wait_for_catch_up.rs`).
 Sibling unit tests cover root safety, result branches, command parsing, locks and scoped watchdogs.
 Their existence is not a receipt. No whole-product suite is run by the server lane.
 

@@ -1,6 +1,9 @@
+// codechi:test rit
+use std::path::Path;
 use std::sync::Arc;
+use std::time::Instant;
 
-use super::builder_test_support::{idle_shared, indexed_repo, service, LIMIT};
+use super::builder_test_support::{idle_shared, indexed_repo, service, LIMIT, LONG};
 use super::caught_up::caught_up;
 use super::finish_job::finish_job;
 use super::hold::Hold;
@@ -9,6 +12,7 @@ use super::hold_phase::HoldPhase;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::release_root::release_root;
+use super::root_key::root_key;
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::try_acquire_writer_lock;
 use ::host_lock::writer::WriterAcquire;
@@ -16,55 +20,21 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path;
 use ::store::Store;
 use crate::JobKind;
-use ::repo_state::git::temp_dir;
 use super::builder_test_support::default_key;
 
 #[test]
 fn releasing_one_folder_leaves_the_roots_hold_in_another_folder() {
     let (shared, _) = idle_shared("release-root-folder");
-    let alt = HoldKey { root: "/r".into(), folder: Some("cg-alt".into()) };
-    shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
+    let key = root_key(Path::new("/r"));
+    let alt = HoldKey { root: key.clone(), folder: Some("cg-alt".into()) };
+    shared.lock().holds.insert(default_key(&key), Hold::opening(1));
     shared.lock().holds.insert(alt, Hold::opening(2));
     release_root(&shared, "/r", Some("cg-alt"));
-    assert_eq!(shared.lock().holds.keys().cloned().collect::<Vec<_>>(), [default_key("/r")]);
+    assert_eq!(shared.lock().holds.keys().cloned().collect::<Vec<_>>(), [default_key(&key)]);
 }
 
 mod integration {
     use super::*;
-
-    #[test]
-    fn rit_a_release_of_a_seed_source_waits_out_the_seed_job_running_on_another_root() {
-        let source = temp_dir("release-root-seed-source");
-        let source = std::fs::canonicalize(&*source).unwrap().to_string_lossy().into_owned();
-        let (shared, _) = idle_shared("release-root-seed-source");
-        let mut hold = Hold::opening(1);
-        hold.phase = HoldPhase::Held;
-        // No writer.pid exists under the temp dir, so the release's free of it is a no-op; `owner` staying true
-        // shows the release has not yet taken the hold's resources.
-        hold.owner = true;
-        let job = {
-            let mut state = shared.lock();
-            state.holds.insert(default_key(&source), hold);
-            state.queue.enqueue_with_also_roots(JobKind::Seed, "/seed-target", None, &[], &[source.clone()]).unwrap();
-            state.queue.lease().unwrap()
-        };
-        let releasing = {
-            let (shared, source) = (shared.clone(), source.clone());
-            std::thread::spawn(move || release_root(&shared, &source, None))
-        };
-        let mut state = shared.lock();
-        while !state.holds[&default_key(&source)].closed {
-            state = shared.wait(state, LIMIT);
-        }
-        // Closed, and waiting for the seed that reads the source: it cannot return while that job runs.
-        assert!(!releasing.is_finished());
-        assert!(state.holds[&default_key(&source)].owner, "the hold keeps what it holds until the seed ends");
-        let _ = finish_job(&mut state, &job, Ok(None));
-        drop(state);
-        shared.notify();
-        releasing.join().unwrap();
-        assert!(shared.lock().holds.is_empty());
-    }
 
     #[test]
     fn rit_release_frees_the_writer_slot_and_the_hold_and_a_hold_after_it_works_again() {
@@ -96,21 +66,23 @@ mod integration {
             let mut state = shared.lock();
             state.holds.insert(default_key(&key), hold);
             state.queue.enqueue(JobKind::Sync, &key, None, &[]).unwrap();
-            state.queue.lease().unwrap()
+            state.queue.lease_next().unwrap()
         };
         let releasing = {
             let (shared, key) = (shared.clone(), key.clone());
             std::thread::spawn(move || release_root(&shared, &key, None))
         };
         let mut state = shared.lock();
-        while !state.holds[&default_key(&key)].closed {
+        let deadline = Instant::now() + LONG;
+        while !state.holds.get(&default_key(&key)).is_some_and(|hold| hold.closed) {
+            assert!(Instant::now() < deadline, "hang guard: release did not mark the hold closed");
             state = shared.wait(state, LIMIT);
         }
-        // Closed, and waiting for the job: it cannot return while the job runs.
+
         assert!(!releasing.is_finished());
         assert!(state.holds[&default_key(&key)].store.is_some(), "the index stays open for the job");
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
-        let _ = finish_job(&mut state, &job, Ok(None));
+        let _ = finish_job(&mut state, &job, Ok(None), None);
         drop(state);
         shared.notify();
         releasing.join().unwrap();
@@ -121,8 +93,7 @@ mod integration {
     #[test]
     fn rit_a_release_frees_writer_pid_while_the_hold_is_still_in_the_map() {
         use std::sync::{mpsc, Mutex};
-        use std::time::Instant;
-        use super::super::builder_test_support::{idle_shared_with, LONG};
+        use super::super::builder_test_support::idle_shared_with;
 
         let root = indexed_repo("release-root-order-repo");
         let key = root.to_string_lossy().into_owned();
@@ -155,8 +126,7 @@ mod integration {
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
         ack.send(()).unwrap();
         let deadline = Instant::now() + LONG;
-        // Swapping the writer release and hold removal blocks on this state lock before freeing writer.pid,
-        // so the hang guard fails. The real file has no event to wait on, so yield between checks.
+
         while read_writer_lock(&root, WRITER_LOCK_FILE).is_some() {
             assert!(Instant::now() < deadline, "hang guard: writer.pid was not freed while the hold stayed in the map");
             std::thread::yield_now();

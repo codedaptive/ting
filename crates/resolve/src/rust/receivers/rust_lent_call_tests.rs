@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_lent_call;
 use crate::rust::types::RustCallResult;
 use crate::rust::types::RustWrittenType;
@@ -8,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn option_lending_without_question_mark_is_authoritatively_stds() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -28,6 +30,7 @@ fn option_lending_without_question_mark_is_authoritatively_stds() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_project_types_own_lending_is_not_guessed() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

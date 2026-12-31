@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_c_auto_inference;
 
 fn run(s: &str) -> String {

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_crate_root_module::rust_crate_root_module;
 use super::rust_submodule::rust_submodule;
 use crate::rust::RustCx;
@@ -39,6 +40,7 @@ fn zut_r18_path_submodule_uses_declarations_in_its_own_block() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_module_in_a_file_and_one_declared_inline() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

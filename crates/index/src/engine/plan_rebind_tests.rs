@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::collections::HashSet;
 
 use super::plan_rebind::plan_rebind;
@@ -60,6 +61,7 @@ fn a_stamped_edge_from_an_unchanged_file_becomes_its_reference() {
             language: Some(Language::Rust),
             candidates: None,
             row_id: None,
+            ..Default::default()
         }]
     );
 }

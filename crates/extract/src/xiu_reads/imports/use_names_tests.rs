@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `use_names`.
 
 use super::use_names::use_names;

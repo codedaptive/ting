@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_method_on_pinned_type::resolve_method_on_pinned_type;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::MemoryContext;

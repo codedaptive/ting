@@ -12,15 +12,9 @@ use super::frontload::FrontloadPlan;
 use super::gate::Gate;
 use super::hook_engine::HookEngine;
 use super::segment_context::segment_context;
+use super::stale_index_mark::STALE_INDEX_MARK;
 use super::structural_context::structural_context;
 
-/// The context block for `root`, or `None`. HIGH tier: a structural keyword, or a code-shaped token that names
-/// something in this index, gets the explore answer for the prompt. MEDIUM tier, for any other prompt: once the
-/// segment vocab is usable, the prose words' verified segment matches get a list of those symbols. Nothing is
-/// answered for a rebuild in another process (it holds only part of the graph), an index that does not open, an
-/// explore error or blank answer, an unusable vocab (the fork's `noop-vocab-empty`) or no match (`noop-unverified`).
-/// A rebuild that starts after the open is only warned about on `err`, which the CLI drops. The hook lets go of the
-/// index before the block is built.
 pub(super) fn front_load(
     cwd: &Path,
     gate: &Gate,
@@ -43,16 +37,16 @@ pub(super) fn front_load(
             c.paint(c.yellow, glyphs.warn)
         );
     }
+    let moved = index.head_moved();
     let verified = gate.keyworded || gate.code_tokens.iter().any(|t| index.has_symbol(t));
     let answer = verified.then(|| index.explore(&gate.prompt, cwd));
-    // The vocab is read only for the MEDIUM tier, and matching runs only on a vocab it reports usable.
     let matches =
         if verified || !index.segment_vocab_usable() { Vec::new() } else { index.segment_matches(&gate.prose_words) };
     index.close();
-    match answer {
-        // Blank as JavaScript's `trim` sees it.
+    let block = match answer {
         Some(a) => (!a.is_error && !trim_js_whitespace(&a.text).is_empty())
             .then(|| structural_context(&a.text, plan, root)),
         None => (!matches.is_empty()).then(|| segment_context(&matches, plan, root)),
-    }
+    }?;
+    Some(if moved { format!("{STALE_INDEX_MARK}\n\n{block}") } else { block })
 }

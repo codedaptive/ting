@@ -1,16 +1,30 @@
-//! `open_kit`: a QueueKit queue on the queue file.
-
 use std::path::Path;
+use std::sync::Arc;
 
+use persistence_kit::{ColumnDeclaration, ColumnType, RowStore, SchemaDeclaration, TableDeclaration};
 use queuekit::{PersistenceKitBackend, QueueKit};
 
 use super::connect_queue_file::connect_queue_file;
-use super::BuilderQueueError;
+use super::{BuilderQueueError, JOB_STARTS};
 
-/// A QueueKit queue connected to the file at `path`, with the Kit's table created or migrated.
-pub(super) fn open_kit(path: &Path) -> Result<QueueKit<PersistenceKitBackend>, BuilderQueueError> {
+pub(super) fn open_kit(
+    path: &Path,
+) -> Result<(QueueKit<PersistenceKitBackend>, Arc<dyn RowStore>), BuilderQueueError> {
     let storage = connect_queue_file(path)?;
     PersistenceKitBackend::open_schema(storage.as_ref())
         .map_err(|err| BuilderQueueError::Kit(err.to_string()))?;
-    Ok(QueueKit::new(PersistenceKitBackend::new(storage)))
+    let starts = TableDeclaration::new(
+        JOB_STARTS,
+        vec![
+            ColumnDeclaration::new("id", ColumnType::Text),
+            ColumnDeclaration::new("root", ColumnType::Text),
+            ColumnDeclaration::new("started_ms", ColumnType::Int),
+        ],
+        vec!["id".into()],
+    );
+    storage
+        .open(&SchemaDeclaration::new("TesseraBuilderJobStarts", 1, vec![starts]))
+        .map_err(|err| BuilderQueueError::Kit(err.to_string()))?;
+    let kit = QueueKit::new(PersistenceKitBackend::new(storage.clone()));
+    Ok((kit, storage.row_store()))
 }

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `own_config_candidates`: where the importing app's config reads a bare specifier from.
 
 use serde_json::json;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The WAL heal at open: a writer open shrinks a killed session's oversized WAL; a reader open leaves the WAL
 //! and the main database file as they were. Each case runs its opens in a child of this test binary, so
 //! `CCTING_WAL_HEAL_MB` (read once per process) is set for that child alone.

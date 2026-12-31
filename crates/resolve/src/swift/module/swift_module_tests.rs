@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A file's SwiftPM module.
 
 use super::{swift_module, ModuleOf};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `parse_source` in both encodings.
 
 use crate::tree_sitter::{parse_source, ParseEncoding};

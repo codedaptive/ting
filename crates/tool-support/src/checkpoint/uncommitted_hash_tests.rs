@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::uncommitted_hash::uncommitted_hash;
 use ::ccvcslib::{PathContent, UncommittedPath};
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_implicit_receiver`: a bare call, a call on `this`, or neither (fork name-matcher.ts:18776-18812, 18973-18989).
 
 use super::cpp_implicit_receiver::cpp_implicit_receiver;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only anonymous-class controls on native grammars (recovery U3): which constructions open an anonymous class
 //! and how its supertype is named. Pin: f2b04c92 src/extraction/tree-sitter.ts findAnonymousClassBody 6977-6986 and
 //! extractAnonymousClass 6999-7042.

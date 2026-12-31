@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::file_by_path`: the record, or `None`.
 
 mod integration {

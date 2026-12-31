@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extends` targets: relative with and without `.json`, a directory's tsconfig, and node_modules by walking up.
 
 use super::resolve_extends_target::resolve_extends_target;

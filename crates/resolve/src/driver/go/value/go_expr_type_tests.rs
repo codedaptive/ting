@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::go_expr_type;
 use super::go_value_fixture::go_value_project;
 use crate::driver::go::GoMemo;

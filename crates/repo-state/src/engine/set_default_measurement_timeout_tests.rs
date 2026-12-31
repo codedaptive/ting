@@ -1,5 +1,6 @@
+// codechi:test zut
 // Never called here: setting it would change the default for other unit tests in this test binary.
-// crates/tessera/tests/sync/changes_since_index.rs proves its effect.
+// crates/ccting/tests/sync/changes_since_index.rs proves its effect.
 
 use std::time::Duration;
 

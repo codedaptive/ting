@@ -1,7 +1,7 @@
-//! Host lock files, project writer locks and release outcomes.
-
 pub mod control;
-pub mod lockfile;
+pub mod fault_log;
+pub use ccsrv_lock::lockfile;
+pub mod log_file;
 #[cfg(windows)]
-pub mod owner_only;
+pub use ccsrv_lock::owner_only;
 pub mod writer;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::synced_fresh_wait::synced_fresh_wait;
 use super::FreshWait;
 use ::server_core::protocol::{FreshSync, FreshSyncError};

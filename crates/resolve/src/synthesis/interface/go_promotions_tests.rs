@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Go's selector rule for promoted methods (fork 4fdda779, callback-synthesizer.ts:1632-1738).
 
 use super::go_promotions::go_promotions;

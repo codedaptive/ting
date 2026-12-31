@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     build_explore_epilogue::build_explore_epilogue,
     explore_test_fixture::{context, gather, project, ranked, section},

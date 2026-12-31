@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:185-212: grammar per language and the declaration type lists.
 use super::TypeScriptExtractor;
 use crate::tree_sitter::LanguageExtractor;

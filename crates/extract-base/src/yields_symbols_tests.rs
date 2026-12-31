@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `NO_SYMBOLS` transcribes the fork's `yieldsSymbols` and `isFileLevelOnlyLanguage` (`src/extraction/grammars.ts`)
 //! over its `LANGUAGES` (`src/types.ts`), which `Language::ALL` mirrors. The test reads neither fork file, so a
 //! change to either needs this list updated by hand.

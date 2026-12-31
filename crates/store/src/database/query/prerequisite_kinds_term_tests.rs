@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `prerequisite_kinds_term`: the optional prerequisite-kind predicate.
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};

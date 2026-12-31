@@ -1,5 +1,6 @@
+// codechi:test zit
 //! `fts_candidates`: the fork's FTS query over the sidecar and the store. Its bm25 values are checked against FTS5
-//! itself in `crates/tessera/tests/validation/tools/search_rank_oracle.rs`; these pin the candidate rules.
+//! itself in `crates/ccting/tests/validation/tools/search_rank_oracle.rs`; these pin the candidate rules.
 
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
@@ -67,12 +68,12 @@ fn rit_a_multi_token_phrase_needs_its_tokens_adjacent_in_one_column() {
 }
 
 #[test]
-fn rit_equal_scores_keep_row_order_and_filters_come_before_offset_and_limit() {
-    // Same name, same token counts: equal bm25. Ids sort against row order on purpose.
+fn rit_equal_scores_use_answer_key_and_filters_come_before_offset_and_limit() {
     let nodes: Vec<Node> = ["z", "y", "x", "w"]
         .iter()
-        .map(|id| node(id, "handler", "same.rs"))
-        .chain([of_kind(NodeKind::Class, node("c", "handler", "same.rs"))])
+        .enumerate()
+        .map(|(i, id)| Node { start_line: i as u32 + 1, ..node(id, "handler", "same.rs") })
+        .chain([Node { start_line: 5, ..of_kind(NodeKind::Class, node("c", "handler", "same.rs")) }])
         .collect();
     let mut index = RankIndex::new("fts-ties", &nodes, true);
     assert_eq!(

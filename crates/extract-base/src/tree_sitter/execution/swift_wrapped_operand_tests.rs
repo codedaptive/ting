@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `swift_wrapped_operand` (e338c283 tree-sitter.ts:537-554, isSwiftCallWrapper 546,
 //! swiftWrappedOperand 552) on native Swift parses.
 

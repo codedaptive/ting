@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7829-7857`: a Scala type's `extends` / `with` names, read from its declarations.
 
 use super::scala_supertypes_of::scala_supertypes_of;

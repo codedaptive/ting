@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::discover::include_ignored_pattern_for;
 
 #[test]

@@ -25,7 +25,7 @@ impl SearchWriter {
     /// open (no write since `open`, or after `discard` or a failed commit) it reads the sidecar read-only
     /// (`admit_writer_sidecar`), which creates no sidecar; its only write to it is SQLite's crash recovery of a hot
     /// `-journal`, and an empty `-wal` and `-shm` may appear beside it. An error is a sidecar read that
-    /// failed, or a sidecar a newer Tessera wrote.
+    /// failed, or a sidecar a newer Ting wrote.
     pub fn needs_compact(&self) -> Result<bool, String> {
         match self.handles.as_ref() {
             Some(handles) => delta_outgrown(handles.rows.as_ref()),

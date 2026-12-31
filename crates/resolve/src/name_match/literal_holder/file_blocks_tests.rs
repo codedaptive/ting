@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::file_blocks::file_blocks;
 
 // fork name-matcher.ts:15923-15968: a file's `{…}` blocks read with comments and string contents blanked, so only code

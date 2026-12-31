@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Java field's type read from its signature.
 
 use super::java_field_signature_type::java_field_signature_type;

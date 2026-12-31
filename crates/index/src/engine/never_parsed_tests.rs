@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::never_parsed::never_parsed;
 use ::shared::{ExtractionError, FileRecord, Language, Severity};
 
@@ -19,7 +20,9 @@ fn cancelled_kernel_is_never_parsed() {
             severity: Severity::Error,
             code: Some("kernel_cancelled".into()),
         }]),
+        test_level: None,
         generated: None,
+        reads_env: None,
     };
     assert!(never_parsed(&record));
 }
@@ -35,7 +38,9 @@ fn parser_error_marks_a_record_never_parsed() {
         indexed_at: 1,
         node_count: 0,
         errors: None,
+        test_level: None,
         generated: None,
+        reads_env: None,
     };
     assert!(!never_parsed(&record));
     record.errors = Some(Vec::new());

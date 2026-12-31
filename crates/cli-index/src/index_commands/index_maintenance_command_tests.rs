@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::index_maintenance_command;
 use crate::initialized;
 use ::cli_support::ASCII_GLYPHS;
@@ -110,8 +111,9 @@ fn rit_an_init_state_dir_refusal_prints_the_clack_error_line_on_the_rail() {
 mod integration {
     #[test]
     fn the_binary_entry_routes_maintenance_arguments_to_the_same_parsers() {
-        assert_eq!(::cli::run(vec!["uninit".into(), "--help".into()]), 0);
-        assert_eq!(::cli::run(vec!["init".into(), "-q".into()]), 1);
-        assert_eq!(::cli::run(vec!["bogus".into()]), 1);
+        let run = |args| ::cli::run(std::sync::Arc::new(::source_files::DiskFileSource), args);
+        assert_eq!(run(vec!["uninit".into(), "--help".into()]), 0);
+        assert_eq!(run(vec!["init".into(), "-q".into()]), 1);
+        assert_eq!(run(vec!["bogus".into()]), 1);
     }
 }

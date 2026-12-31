@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `<cfscript>` bodies through the real cfscript extraction (zone integration tests: they run the walker).
 
 mod integration {

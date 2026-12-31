@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Opening another reader must preserve a live reader's database-file lock.
 
 #[cfg(unix)]

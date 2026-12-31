@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_support::extract;
 use ::shared::{ExtractionResult, NodeKind};
 

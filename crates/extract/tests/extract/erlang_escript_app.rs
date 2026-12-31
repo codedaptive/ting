@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extraction.test.ts` "escript and app resource files" (two cases): an escript behind a shebang is walked as a module,
 //! and an OTP application resource term links its callback module and its dependency applications.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{extract_tree_sitter_with, test_support::Config, ExtractorContext, LanguageExtractor, LanguageHooks};
 use crate::{ExtractCancel, KernelError};
 use ::shared::{EdgeKind, ExtractionError, ExtractionResult, Language, NodeKind, ReferenceKind, Severity};

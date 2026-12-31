@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `read_jsonc_file` reads through the context and demands an object.
 
 use super::read_jsonc_file::read_jsonc_file;

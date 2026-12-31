@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Source-language selection keeps null provenance and dangling targets, not dangling sources.
 
 mod integration {

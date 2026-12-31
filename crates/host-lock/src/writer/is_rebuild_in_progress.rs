@@ -2,8 +2,8 @@
 
 use super::{
     is_rebuild_in_progress_at_path, process_index_folder, read_index_identity, writer_pid_path,
-    REBUILD_LOCK_FILE,
 };
+use ::store::location::REBUILD_LOCK_FILE;
 use std::path::Path;
 
 /// Whether another live process holds `rebuild.pid` in `project_root`'s index folder named by the process's

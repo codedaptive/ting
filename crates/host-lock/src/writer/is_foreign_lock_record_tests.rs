@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_project::project;
 use super::{is_foreign_lock_record, WriterLockInfo};
 
@@ -6,6 +7,7 @@ fn record(root: &str, dir: &str, db: &str) -> WriterLockInfo {
         pid: std::process::id(),
         mode: "builder".into(),
         started_at: 1,
+        state_dir: None,
         ready: None,
         root: Some(root.into()),
         dir_id: Some(dir.into()),

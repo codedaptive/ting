@@ -41,6 +41,10 @@ impl LayeredRowIds for Store {
         Ok(found.into_iter().next())
     }
 
+    fn references_by_row_ids(&self, ids: &[i64]) -> Result<Vec<UnresolvedReference>, StoreError> {
+        self.own_references_by_row_ids(ids)
+    }
+
     fn node_row_ids(&self, ids: &[&str]) -> Result<Vec<(i64, String)>, StoreError> {
         let rows = self.rows();
         let mut found = Vec::new();
@@ -48,6 +52,21 @@ impl LayeredRowIds for Store {
             for row in projected(rows.as_ref(), "nodes", &["row_id", "id"], &predicate)? {
                 if let (Some(SqlValue::Integer(row_id)), Some(SqlValue::Text(id))) = (row.get("row_id"), row.get("id")) {
                     found.push((*row_id, id.clone()));
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    fn node_targets_by_names(&self, names: &[&str]) -> Result<Vec<(i64, String, String)>, StoreError> {
+        let rows = self.rows();
+        let mut found = Vec::new();
+        for predicate in text_in_chunks("nodes", "name", names) {
+            for mut row in projected(rows.as_ref(), "nodes", &["row_id", "id", "name"], &predicate)? {
+                if let (Some(SqlValue::Integer(row_id)), Some(SqlValue::Text(id)), Some(SqlValue::Text(name))) =
+                    (row.remove("row_id"), row.remove("id"), row.remove("name"))
+                {
+                    found.push((row_id, id, name));
                 }
             }
         }

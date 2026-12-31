@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A declaration's own type parameters, and the memo.
 
 use std::sync::Arc;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The receiver-name guesses after a member call's typed step, with the fork's JS and Python gates.
 
 use crate::name_match::ExactNameMemo;

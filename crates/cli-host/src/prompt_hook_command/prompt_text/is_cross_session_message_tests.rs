@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_cross_session_message::is_cross_session_message;
 
 const MESSAGE: &str = "<cross-session-message from=\"local_5f0c2a1e\" name=\"trace-auth\">\nTraced how AuthService.login calls TokenStore.save.\n</cross-session-message>";

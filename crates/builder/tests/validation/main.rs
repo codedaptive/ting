@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The builder crate's validation tests, run in release by `GROUP=validation` only: real OS file events through the
 //! builder's watcher to the store. Over JSON lines on a temp repository, `ensure` builds a fresh repository
 //! (`building`, then `ready`), with or without the root's configured excludes, and an edit reaches the store through

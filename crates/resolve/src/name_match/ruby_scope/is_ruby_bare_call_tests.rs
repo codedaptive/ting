@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `rubyBare` (name-matcher.ts:14557).
 
 use super::is_ruby_bare_call::is_ruby_bare_call;

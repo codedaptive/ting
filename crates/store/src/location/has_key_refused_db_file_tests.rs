@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::{database_path, has_foreign_db_file, has_key_refused_db_file};
     use crate::test_dir::TestDir;

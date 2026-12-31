@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_injector::TsInjector;
 use super::ts_injects_instance::ts_injects_instance;
 use ::resolve_base::context::MemoryContext;

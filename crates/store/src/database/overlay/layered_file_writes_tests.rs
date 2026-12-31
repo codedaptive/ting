@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use persistence_kit::TypedValue;
     use ::shared::{Edge, EdgeKind, FileRecord, Node};

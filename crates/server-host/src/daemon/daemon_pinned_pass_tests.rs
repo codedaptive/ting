@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{Daemon, ServerPaths};
     use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
@@ -26,14 +27,14 @@ mod integration {
             if let Some(entered) = &self.entered { let _ = entered.send(()); }
             if let Some(answer) = &self.answer { answer.lock().unwrap().recv().unwrap(); }
             if self.first_none && call == 0 {
-                return ProjectEnsureOutcome::None { worktree: None, unbuilt: None };
+                return ProjectEnsureOutcome::None { unbuilt: None };
             }
             self.held.lock().unwrap().insert(root.to_path_buf());
             ProjectEnsureOutcome::Ready { root: root.to_path_buf() }
         }
         fn freshness(&self, root: &Path) -> Option<::builder::BuilderFreshness> {
             self.held.lock().unwrap().contains(root).then(|| ::builder::BuilderFreshness {
-                root: root.to_string_lossy().into_owned(), watching: true, degraded_reason: None,
+                root: root.to_string_lossy().into_owned(), watching: true, caught_up: true, degraded_reason: None,
                 recovering: false, pending_files: vec![],
             })
         }

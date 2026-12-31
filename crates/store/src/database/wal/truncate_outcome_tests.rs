@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `TruncateOutcome`: two plain values that compare by variant and copy.
 
 use super::truncate_outcome::TruncateOutcome;

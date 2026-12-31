@@ -14,3 +14,13 @@ mod sveltekit_link_edges_tests;
 pub use sveltekit_link_edges::sveltekit_link_edges;
 pub use sveltekit_load_edges::sveltekit_load_edges;
 pub use sveltekit_page_component_edges::sveltekit_page_component_edges;
+
+mod sveltekit_load_reach;
+pub(crate) use sveltekit_load_reach::sveltekit_load_reach;
+
+mod sveltekit_link_reach;
+pub(crate) use sveltekit_link_reach::sveltekit_link_reach;
+#[cfg(test)]
+mod sveltekit_link_reach_tests;
+#[cfg(test)]
+mod sveltekit_load_reach_tests;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_method_owners;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::RustCx;
@@ -7,6 +8,7 @@ use ::resolve_base::test_support::source_ref;
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn two_owners_with_the_method_are_unread_not_ranked_by_proximity() {
     let src = "pub struct Thing;\nimpl Thing {\n pub fn open(&self) {}\n}\n";
     let caller = "fn f() { here(); }";

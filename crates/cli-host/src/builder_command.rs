@@ -1,25 +1,35 @@
-//! `<program> builder`: the index builder process as a command of the one binary (SPEC item 9).
-
+use crate::tool_forms::command_help;
 use ::cli_support::ServeEnv;
 use ::server_host::daemon::state_dir;
 use ::builder_process::run_builder;
 use ::builder_process::BuilderProcessOptions;
 use std::io::{Read, Write};
 
-/// Runs the index builder of the state dir in `env` (`CCTING_STATE_DIR`, else `default_state_dir`, as `daemon`
-/// finds it) on `stdin` and `stdout` (`run_builder`, with `BuilderProcessOptions::new`) and returns its exit code:
-/// 0 once the server closes `stdin` (the builder stopped, or its exit grace ran out; see `run_builder`), 2 when
-/// the builder cannot start. A state dir that cannot be named is `error: <why>` on `err` and 1, as the other
-/// commands. The streams are owned and `'static` because `run_builder` reads `stdin` on a thread of its own.
-/// Arguments after the command name are not taken: the server's `BuilderClient` starts the binary with `builder`
-/// alone.
-pub fn builder_command<R, W>(env: &ServeEnv, stdin: R, stdout: W, err: &mut dyn Write) -> i32
+const BUILDER_OPTIONS: [(&str, &str); 1] = [("-h, --help", "display help for command")];
+
+pub fn builder_command<R, W>(args: &[String], env: &ServeEnv, stdin: R, mut stdout: W, err: &mut dyn Write) -> i32
 where
     R: Read + Send + 'static,
     W: Write + Send + 'static,
 {
+    if args.iter().any(|arg| arg == "-h" || arg == "--help") {
+        return command_help("builder", &BUILDER_OPTIONS, &mut stdout, err);
+    }
+    if let Some(unknown) = args.first() {
+        let _ = writeln!(err, "error: unknown option '{unknown}'");
+        return 1;
+    }
     match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
-        Ok(dir) => run_builder(stdin, stdout, BuilderProcessOptions::new(dir)),
+        Ok(dir) => {
+            ::host_lock::writer::set_writer_state_dir(&dir);
+            let mut options = BuilderProcessOptions::new(dir);
+            options.service.worker = env.builder_program.as_ref().map(|program| ::builder::WorkerCommand {
+                program: program.clone(),
+                args: vec!["worker".into()],
+                envs: vec![],
+            });
+            run_builder(stdin, stdout, options)
+        }
         Err(why) => {
             let _ = writeln!(err, "error: {why}");
             1

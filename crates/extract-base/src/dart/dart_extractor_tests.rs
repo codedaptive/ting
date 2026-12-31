@@ -1,3 +1,4 @@
+// codechi:test rit
 // Dart walker cases from the fork at 4fdda779. They run the whole walker, so they are integration tests.
 use super::DartExtractor;
 use crate::tree_sitter::extract_tree_sitter;

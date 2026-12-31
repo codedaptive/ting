@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A property's class up a hierarchy's member tables (fork `propertyType`, name-matcher.ts:8646-8654).
 
 use super::objc_class_members::ObjcClassMembers;

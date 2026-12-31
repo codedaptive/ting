@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{parse_json, JsonKind, JsonValue};
 
 fn u(s: &str) -> Vec<u16> {

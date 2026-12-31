@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Kotlin file's package and imports, read from its header. Expected values from the fork's `kotlinFileScope`
 //! patterns (name-matcher.ts:9120-9136).
 

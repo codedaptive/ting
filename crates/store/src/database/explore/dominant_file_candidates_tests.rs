@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The fork plan/window tests at the store boundary: one edges-first scan, tie by path, no top-N window.
 
 mod integration {

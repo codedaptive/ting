@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::store::{IndexCompletion, LayerId, LayerState};
 
 use super::*;
@@ -8,6 +9,7 @@ fn state(revision: Option<&str>, writes: u64) -> LayerState {
         recorded_revision: revision.map(str::to_string),
         writes,
         completion: IndexCompletion::Complete,
+        origin: None,
     }
 }
 

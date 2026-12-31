@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_fixture::{ids, pnode, project};
 use super::{pascal_name_index, PascalMemo};
 use ::resolve_base::test_support::node;

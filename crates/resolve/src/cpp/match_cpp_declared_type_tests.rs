@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `match_cpp_declared_type`: C++ name lookup from a C or C++ holder and its no-edge cases. The expected answers
 //! follow the fork's `matchCppDeclaredType`/`lookUpCppClass` (cpp-supertypes.ts:168-205, :263-334) and
 //! `lookupUnqualified`/`memberOf` (cpp-type-aliases.ts:578-614). No file includes another here; what an includer

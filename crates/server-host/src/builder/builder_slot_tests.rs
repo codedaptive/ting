@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::builder_slot::BuilderSlot;
 
 fn shared_across_threads<T: Send + Sync>() {}

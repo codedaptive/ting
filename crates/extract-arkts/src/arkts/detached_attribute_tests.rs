@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::test_support::{call, calls};
 
 const DETACHED: &str = "struct S {

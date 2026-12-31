@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_import_shadowed_by_js_binding::is_import_shadowed_by_js_binding;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::MemoryContext;

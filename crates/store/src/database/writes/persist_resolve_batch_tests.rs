@@ -1,4 +1,4 @@
-//! `Store::persist_resolve_batch`: edges, deletions and parkings land in one transaction, as the three calls do in sequence.
+// codechi:test rit
 
 mod integration {
     use ::shared::{Edge, EdgeKind, ReferenceKind, UnresolvedReference};
@@ -7,6 +7,7 @@ mod integration {
     use crate::database::test_store::{edge, reference, seeded};
     use crate::database::{Store, StoreBatch, StoreError};
     use crate::test_dir::TestDir;
+    use crate::HideCauses;
 
     fn fixture(label: &str) -> (TestDir, Store, Vec<UnresolvedReference>) {
         let (dir, store) = seeded(label);
@@ -54,9 +55,9 @@ mod integration {
         failed_b.push(reference("a1", "untouched", "a.ts"));
         let batch_edges = edges();
         let written = sequential.write_batch(&StoreBatch { edges: &batch_edges, ..StoreBatch::default() }).unwrap();
-        let deleted = sequential.delete_references_by_row_id(&[id_a, id_a, 999_999]).unwrap();
-        let parked = sequential.park_references(&failed_a).unwrap();
-        let report = combined.persist_resolve_batch(&batch_edges, &[id_b, id_b, 999_999], &failed_b).unwrap();
+        let deleted = sequential.delete_references_by_row_id(&[id_a, id_a, 999_999], &HideCauses::new()).unwrap();
+        let parked = sequential.park_references(&failed_a, &HideCauses::new()).unwrap();
+        let report = combined.persist_resolve_batch(&batch_edges, &[id_b, id_b, 999_999], &failed_b, &HideCauses::new()).unwrap();
         assert_eq!((written.edges, written.duplicate_edges, deleted, parked), (1, 2, 1, 2));
         assert_eq!((report.written.edges, report.written.duplicate_edges, report.deleted, report.parked), (1, 2, 1, 2));
         assert_eq!(report.written, written);
@@ -77,9 +78,9 @@ mod integration {
         let before_a = sequential.revision().unwrap();
         let before_b = combined.revision().unwrap();
         sequential.write_batch(&StoreBatch { edges: &edges(), ..StoreBatch::default() }).unwrap();
-        sequential.delete_references_by_row_id(&[a[0].row_id.unwrap()]).unwrap();
-        sequential.park_references(&a[1..3]).unwrap();
-        combined.persist_resolve_batch(&edges(), &[b[0].row_id.unwrap()], &b[1..3]).unwrap();
+        sequential.delete_references_by_row_id(&[a[0].row_id.unwrap()], &HideCauses::new()).unwrap();
+        sequential.park_references(&a[1..3], &HideCauses::new()).unwrap();
+        combined.persist_resolve_batch(&edges(), &[b[0].row_id.unwrap()], &b[1..3], &HideCauses::new()).unwrap();
         assert_eq!(sequential.revision().unwrap(), before_a + 3);
         assert_eq!(combined.revision().unwrap(), before_b + 1);
     }
@@ -92,7 +93,7 @@ mod integration {
         let before_revision = store.revision().unwrap();
         let before_edges = snapshot(&store, "edges");
         let before_refs = snapshot(&store, "unresolved_refs");
-        assert!(store.persist_resolve_batch(&edges(), &[pending[0].row_id.unwrap()], &pending[1..2]).is_err());
+        assert!(store.persist_resolve_batch(&edges(), &[pending[0].row_id.unwrap()], &pending[1..2], &HideCauses::new()).is_err());
         assert_eq!(snapshot(&store, "edges"), before_edges);
         assert_eq!(snapshot(&store, "unresolved_refs"), before_refs);
         assert_eq!(store.pending_references_after(0, 10, None).unwrap().len(), 4);
@@ -104,6 +105,6 @@ mod integration {
         let (dir, store, pending) = fixture("resolve-reader");
         store.close().unwrap();
         let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
-        assert!(matches!(reader.persist_resolve_batch(&edges(), &[pending[0].row_id.unwrap()], &pending[1..2]), Err(StoreError::ReadOnly)));
+        assert!(matches!(reader.persist_resolve_batch(&edges(), &[pending[0].row_id.unwrap()], &pending[1..2], &HideCauses::new()), Err(StoreError::ReadOnly)));
     }
 }

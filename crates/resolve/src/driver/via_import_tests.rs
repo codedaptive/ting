@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `via_import`: the import strategy's answer through the language gate, a Rust path's item first.
 
 use std::cell::Cell;

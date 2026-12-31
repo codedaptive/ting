@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::run_sync;
 use crate::index_support::IndexOptions;
 use ::cli_support::ASCII_GLYPHS;

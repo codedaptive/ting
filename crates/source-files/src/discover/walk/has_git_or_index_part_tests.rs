@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::discover::has_git_or_index_part;
 
 #[test]

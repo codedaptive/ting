@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_call_arguments`: a call's arguments as written, comments blanked.
 
 use super::cpp_call_arguments::cpp_call_arguments;

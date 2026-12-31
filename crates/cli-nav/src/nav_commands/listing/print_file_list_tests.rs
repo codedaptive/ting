@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's `files --format flat|grouped` (`codegraph.ts:2035-2063` at `4fdda779`): paths in `localeCompare` order; groups by
 //! language, larger first, ties in first-seen order (a stable sort).
 

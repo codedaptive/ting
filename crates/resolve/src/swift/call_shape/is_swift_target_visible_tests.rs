@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_swift_target_visible::is_swift_target_visible;
 
 #[test]

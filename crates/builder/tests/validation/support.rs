@@ -1,5 +1,5 @@
 //! Throwaway folders for the builder's validation tests. `TempTree`, `temp_tree` and `write` mirror the same helpers
-//! in crates/tessera/tests/sync/support.rs.
+//! in crates/ccting/tests/sync/support.rs.
 
 use std::fs;
 use std::path::{Path, PathBuf};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_rust_target_root::is_rust_target_root;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::RustCx;

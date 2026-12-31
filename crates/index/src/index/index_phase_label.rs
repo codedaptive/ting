@@ -4,7 +4,7 @@ use super::index_phase::IndexPhase;
 
 impl IndexPhase {
     /// The fork's plain progress line for this phase: its `PHASE_NAMES` text (fork 4fdda779
-    /// `src/ui/shimmer-progress.ts:6-12`) with `...` appended. `None` for Storing: Tessera reports Storing on each
+    /// `src/ui/shimmer-progress.ts:6-12`) with `...` appended. `None` for Storing: Ting reports Storing on each
     /// batch flush, and the fork's cold build prints no storing line.
     pub fn label(self) -> Option<&'static str> {
         match self {

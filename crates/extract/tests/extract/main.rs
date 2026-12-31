@@ -15,7 +15,7 @@
 //! COBOL tests cover program structure, copybooks, references, and source formats.
 //! Discovery and scan fixture lifecycle tests cover cleanup, overlapping roots and Git configuration isolation.
 //! Deferred kernel files exercise the Swift, Rust, C/C++ and C# walker fallback against fork goldens
-//! and the `fallback_only` mark; the Swift `try await` case also has a live test against Tessera's own answer.
+//! and the `fallback_only` mark; the Swift `try await` case also has a live test against Ting's own answer.
 //! `c_statement_macro_names` checks references for selected C statement macros and extraction of their contexts.
 //! VB.NET tests exercise grammar-driven extraction and scanner-backed syntax.
 //! A kernel parse past its budget returns the fork's timeout answer.
@@ -50,6 +50,7 @@ mod erlang_macros;
 mod erlang_records_imports;
 mod erlang_resolution_preconditions;
 mod erlang_support;
+mod file_source_parity;
 mod golden_case;
 mod jsonc_crate_comparison;
 mod kernel_fixtures;
@@ -67,6 +68,7 @@ mod project_config_extension_mapping;
 mod project_config_include;
 mod project_config_include_ignored;
 mod project_config_support;
+mod python_shebang;
 mod rust_macro_calls;
 mod scan_progress_events;
 mod scan_progress_include;

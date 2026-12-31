@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::rendering::explore_render_fixture_tests::gather;
 use super::add_explore_glue::add_explore_glue;
 use ::shared::Edge;

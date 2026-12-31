@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::vue_route_table_of::vue_route_table_of;
 use ::resolve_base::{context::MemoryContext, test_support::node};
 use ::shared::{Language, NodeKind};

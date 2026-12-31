@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A bare Lua call decided before any name match. Expected values from fork name-matcher.ts:32682-32691.
 
 use super::match_lua_bare_call::match_lua_bare_call;

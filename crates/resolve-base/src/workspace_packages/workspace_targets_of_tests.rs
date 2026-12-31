@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Import targets: declared entries, the directory form and the package directory.
 
 use super::workspace_packages::WorkspacePackages;

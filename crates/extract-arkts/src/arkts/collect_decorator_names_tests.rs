@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::collect_decorator_names::collect_decorator_names;
 use super::test_support::with_first;
 use ::extract_base::tree_sitter::WalkSource;

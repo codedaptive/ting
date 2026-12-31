@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::has_mark::{MAIN_ATTRIBUTE, RUST_TEST_ATTRIBUTE, SWIFT_TEST_ATTRIBUTE};
 
 #[test]

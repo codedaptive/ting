@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A member call's receiver and method.
 
 use super::split_method_ref::split_method_ref;

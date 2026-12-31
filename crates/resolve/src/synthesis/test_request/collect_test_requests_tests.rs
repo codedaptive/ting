@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `collect_test_requests` (4fdda779 tier-synthesizer.ts:1119-1177).
 
 use std::collections::HashMap;

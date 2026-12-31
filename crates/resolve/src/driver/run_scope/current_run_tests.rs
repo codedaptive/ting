@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A thread outside every run scope is in no run.
 
 use super::current_run::current_run;

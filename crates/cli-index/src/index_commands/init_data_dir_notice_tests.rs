@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::init_data_dir_notice;
 use ::store::location::DEFAULT_INDEX_DIR;
 use std::path::Path;

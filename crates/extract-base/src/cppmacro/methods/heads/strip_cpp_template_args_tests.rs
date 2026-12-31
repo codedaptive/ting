@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::strip_cpp_template_args;
 
 #[test]

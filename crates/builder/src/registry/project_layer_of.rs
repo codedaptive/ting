@@ -1,5 +1,5 @@
 //! Reading a root's layer record.
-//! Proved by zit_base_and_kind_round_trip in crates/tessera/tests/sync/builder_register_project.rs.
+//! Proved by zit_base_and_kind_round_trip in crates/ccting/tests/sync/builder_register_project.rs.
 
 use super::{layer_path, ProjectLayer};
 use shared::git::canonical_path;

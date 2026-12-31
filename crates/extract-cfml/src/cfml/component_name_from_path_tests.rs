@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Component names from file paths.
 
 use super::CfmlExtractor;

@@ -1,21 +1,13 @@
-//! `BuilderQueue::intake`: claim the file's waiting rows into the waiting list.
-
 use queuekit::{ObservationStatus, QueueBackend};
 
 use super::builder_stream::builder_stream;
 use super::coalesce_target::coalesce_target;
+use super::graph_runner::graph_runner;
+use super::merged_paths::merged_paths;
 use super::queued_job_from_kit::queued_job_from_kit;
-use super::{BuilderQueue, BuilderQueueError};
+use super::{BuilderQueue, BuilderQueueError, JobKind, QueuedJob};
 
 impl BuilderQueue {
-    /// Claim every waiting row of the builder stream and append each to the waiting list. QueueKit's
-    /// `PersistenceKitBackend::drain_available_for_stream` takes a limit; the queue passes `usize::MAX`, so one
-    /// claim takes every waiting row, ordered by stamp only. The Kit's claim has no priority order. The
-    /// queue keeps the waiting list and its order itself (`pick_next`). A `Sync` that a waiting one of the same root
-    /// and folder already covers is finished at once (`coalesce_target`), and a
-    /// row whose payload is not a builder job is finished as blocked, so neither runs. The last stamp moves up to
-    /// the newest one read, so a job written after a restart is stamped after the jobs read back. A claim that
-    /// succeeds clears the `unclaimed` flag; one that fails leaves it set for the next lease to try again.
     pub(super) fn intake(&mut self) -> Result<(), BuilderQueueError> {
         #[cfg(test)]
         if self.unclaimed && self.fail_submit_at == Some(self.submits) {
@@ -28,13 +20,43 @@ impl BuilderQueue {
             self.last_stamp = self.last_stamp.max(stamp);
             match queued_job_from_kit(&row) {
                 None => self.retire(&row.id.0, ObservationStatus::Blocked)?,
-                Some(job) if coalesce_target(&self.waiting, job.kind, &job.root, job.folder.as_deref()).is_some() => {
-                    self.retire(&job.id, ObservationStatus::Done)?
-                }
-                Some(job) => self.waiting.push(job),
+                Some(job) => self.claim_job(job, stamp)?,
             }
         }
         self.unclaimed = false;
+        self.order_asked();
         Ok(())
+    }
+
+    fn claim_job(&mut self, job: QueuedJob, stamp: (i64, i32)) -> Result<(), BuilderQueueError> {
+        let target = coalesce_target(&self.waiting, &job)
+            .or_else(|| job.graph.as_ref().and_then(|_| coalesce_target(&self.running, &job)));
+        let Some(target) = target else {
+            self.queued_at.insert(job.id.clone(), stamp);
+            if let Some(graph) = &job.graph {
+                self.runners.insert(job.id.clone(), graph_runner(graph));
+            }
+            self.waiting.push(job);
+            return Ok(());
+        };
+        let id = target.id.clone();
+        self.absorbed_by.insert(job.id.clone(), id.clone());
+        if let Some(graph) = &job.graph {
+            self.joined_branches.entry(id.clone()).or_default().push(graph.branch.clone());
+            self.joined.entry(id).or_default().push(job.id);
+            return Ok(());
+        }
+        if let Some(waiting) = self.waiting.iter_mut().find(|item| item.id == id) {
+            waiting.not_before_ms = waiting.not_before_ms.max(job.not_before_ms);
+            waiting.attempt = waiting.attempt.max(job.attempt);
+            if job.kind == JobKind::WatchSync {
+                if let Some(paths) = merged_paths(&waiting.paths, &job.paths) {
+                    waiting.paths = paths;
+                    self.joined.entry(id).or_default().push(job.id);
+                    return Ok(());
+                }
+            }
+        }
+        self.retire(&job.id, ObservationStatus::Done)
     }
 }

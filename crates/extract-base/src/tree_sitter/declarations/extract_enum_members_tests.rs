@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_enum_members`: enum member names from one member node, the first created returned
 //! (f2b04c92 tree-sitter.ts:3043-3076). End-to-end fixtures parse cleanly as their own grammar; the direct cases call
 //! the method on Rust syntax shaped like each branch.

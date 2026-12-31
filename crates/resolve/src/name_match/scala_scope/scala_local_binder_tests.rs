@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7792-7824`: the function or open block that binds a name around a Scala site.
 
 use super::scala_local_binder::scala_local_binder;

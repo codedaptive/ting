@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `settle_project_if_unchanged`: real record and layer files in a temp dir.
 
 use super::root_string::root_string;
@@ -23,7 +24,6 @@ mod integration {
             common_dir: Some("/repo.git".into()),
             flags: 0,
             registered_at: "2001-02-03T04:05:06Z".into(),
-            seed_nonce: Some("seed-a".into()),
         }
     }
 

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{go_block_at, read_go_scopes};
 
 #[test]

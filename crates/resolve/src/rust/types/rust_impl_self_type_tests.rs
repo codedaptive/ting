@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_impl_self_type;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::install_changed_line;
 
 #[test]

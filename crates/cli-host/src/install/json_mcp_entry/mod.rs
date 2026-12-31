@@ -1,6 +1,3 @@
-//! The `ccting` MCP entry in a JSON config's `mcpServers` (Claude's and Cursor's): detect, add (stdio or HTTP) and
-//! remove it. Key order is kept because the workspace builds serde_json with `preserve_order`.
-
 mod add_json_http_entry;
 mod add_json_mcp_entry;
 mod has_json_ccting_entry;

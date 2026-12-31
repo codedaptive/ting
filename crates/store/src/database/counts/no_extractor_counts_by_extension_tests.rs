@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use std::collections::BTreeMap;
     use ::shared::{ExtractionError, FileRecord, Node, Severity};

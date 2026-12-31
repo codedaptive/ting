@@ -156,11 +156,11 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
         home: Some(home.to_path_buf()),
         send: Arc::new(move |message: &BuilderToServer| to_sent.push(message.clone())),
         job_log: Arc::new(move |line: &str| to_jobs.push(line.to_string())),
-        // Every service worker retains its options, so the state and home folders outlive them even during unwinding.
         log: Arc::new(move |line: &str| {
             let _keep = (&state, &home);
             to_logs.push(line.to_string());
         }),
+        fault_log: Arc::new(::host_lock::fault_log::RecordingFaultLog::default()),
         watch_options,
         env: Arc::new(|name: &str| std::env::var(name).ok()),
         timing: BuilderTimings {
@@ -168,10 +168,12 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
             recover_wait: LONG,
             own_retry: Duration::from_millis(50),
             poll: Duration::from_millis(20),
-            store_busy_timeout: BuilderTimings::default().store_busy_timeout,
+            ..BuilderTimings::default()
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,
+        worker: None,
+        reservations: Arc::new(super::UnboundedReservations::default()),
     };
     Recorded { options, sent, jobs, logs }
 }
@@ -210,18 +212,24 @@ pub(super) fn idle_shared(name: &str) -> (Arc<ServiceShared>, Recorded) {
     idle_shared_with(name, |_| {})
 }
 
-/// `idle_shared` with its options changed by `edit` first.
 pub(super) fn idle_shared_with(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (Arc<ServiceShared>, Recorded) {
     let mut recorded = recorded(name, LONG);
     edit(&mut recorded.options);
     let queue = BuilderQueue::open(&recorded.options.state_dir, Arc::new(SystemClock)).unwrap();
-    (Arc::new(ServiceShared::new(recorded.options.clone(), ServiceState::new(queue))), recorded)
+    let registry = ::store::registry::Registry::open_rebuilding(&recorded.options.state_dir, 0).unwrap();
+    (Arc::new(ServiceShared::new(recorded.options.clone(), ServiceState::new(queue), registry)), recorded)
 }
 
 /// A repository with one Rust file, not indexed.
 pub(super) fn repo(name: &str) -> TestDir {
     let root = temp_dir(name);
     write(&root, "src/a.rs", "pub fn a() {}\n");
+    root
+}
+
+pub(super) fn layered_repo(name: &str) -> TestDir {
+    let root = repo(name);
+    crate::registry::child_branch(&root);
     root
 }
 

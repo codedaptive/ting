@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U1, object owners: assigned, late-exported, returned, RTK, Pinia and React-HOC object paths from the pinned
 //! extractor, asserted through the entry point with each language's own grammar.
 

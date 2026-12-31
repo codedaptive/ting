@@ -6,6 +6,7 @@ use std::path::Path;
 use persistence_kit::Storage;
 use persistence_kit::StorageError;
 
+use crate::database::kit_key_refusal;
 use crate::database::StoreError;
 use crate::database::READER_BUSY_TIMEOUT_SECS;
 use crate::schema::STORE_KIT_ID;
@@ -42,15 +43,10 @@ pub fn classify_db_file(path: &Path) -> Result<DbFileKind, StoreError> {
     }
 }
 
-/// `NotSqlite` when the admission refused a nonempty regular file at `path` for want of a readable install key or
-/// with SQLCipher's "file is not a database"; otherwise the Kit's error. The file is only `lstat`ed.
 fn refused(error: StorageError, path: &Path) -> Result<DbFileKind, StoreError> {
     let nonempty_file = std::fs::symlink_metadata(path)
         .is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0);
-    let key_unreadable = matches!(
-        &error,
-        StorageError::BackendUnavailable { reason } if reason.contains("install key")
-    );
+    let key_unreadable = kit_key_refusal(&error);
     let error = StoreError::Kit(error);
     if nonempty_file && (key_unreadable || error.is_not_a_database()) {
         return Ok(DbFileKind::NotSqlite);

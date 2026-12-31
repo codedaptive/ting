@@ -1,8 +1,8 @@
-//! The validated snapshot shared by every project configuration loader.
-
 use std::collections::HashMap;
 
 use ::shared::Language;
+
+use super::ProjectWatch;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct ParsedConfig {
@@ -11,4 +11,5 @@ pub(super) struct ParsedConfig {
     pub exclude: Vec<String>,
     pub include: Vec<String>,
     pub deprioritize: Vec<String>,
+    pub watch: ProjectWatch,
 }

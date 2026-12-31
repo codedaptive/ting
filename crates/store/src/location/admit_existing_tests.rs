@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Admission by path rejects non-UTF-8 paths and opens only existing stores.
 
 #[cfg(unix)]

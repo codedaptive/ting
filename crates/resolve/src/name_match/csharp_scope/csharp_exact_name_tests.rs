@@ -1,3 +1,4 @@
+// codechi:test rit
 //! C# exact-name scope and arity rules at the public matching boundary.
 
 use crate::name_match::{match_by_exact_name, ExactNameMemo};

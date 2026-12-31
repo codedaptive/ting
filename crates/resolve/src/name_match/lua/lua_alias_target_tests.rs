@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Where a bare Lua call through a `local` alias goes. Expected values from fork name-matcher.ts:2514-2533.
 
 use super::lua_alias_target::lua_alias_target;

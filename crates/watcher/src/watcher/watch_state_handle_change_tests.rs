@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -5,27 +6,32 @@ use super::watcher_test_support::state_for;
 use ::repo_state::git::temp_dir;
 
 #[test]
-fn a_source_edit_joins_the_burst_and_arms_the_quick_window() {
+fn source_edits_and_recorded_scripts_losing_their_shebang_join_the_quick_burst() {
     let root = temp_dir("change-source");
-    let (mut state, _) = state_for(&root, Duration::from_millis(2000));
-    let now = Instant::now();
-    state.handle_change("src/a.rs", false, now);
-    assert_eq!(state.pending.paths.get("src/a.rs"), Some(&false));
-    assert_eq!(state.flush_at, Some(now + Duration::from_millis(300)));
-    assert!(!state.pending.full_rescan);
+    std::fs::write(root.join("tool"), "print(1)\n").unwrap();
+    for rel in ["src/a.rs", "tool"] {
+        let (mut state, _) = state_for(&root, Duration::from_millis(2000));
+        state.is_recorded = Some(Arc::new(|rel| rel == "tool"));
+        let now = Instant::now();
+        state.handle_change(rel, false, now);
+        assert_eq!(state.pending.paths.get(rel), Some(&false), "{rel}");
+        assert_eq!(state.flush_at, Some(now + Duration::from_millis(300)), "{rel}");
+        assert!(!state.pending.full_rescan, "{rel}");
+    }
 }
 
 #[test]
-fn ignored_and_existing_non_source_paths_schedule_nothing() {
+fn ignored_paths_and_existing_unrecorded_non_sources_schedule_nothing() {
     let root = temp_dir("change-ignored");
     std::fs::write(root.join("notes.txt"), "").unwrap();
-    let (mut state, _) = state_for(&root, Duration::from_millis(2000));
-    let now = Instant::now();
-    for rel in ["notes.txt", "node_modules/x/index.js", ".codegraph/codegraph.db-journal", ".git/index"] {
-        state.handle_change(rel, false, now);
+    std::fs::write(root.join("Makefile"), "all:\n").unwrap();
+    for rel in ["Makefile", "notes.txt", "node_modules/x/index.js", ".codegraph/codegraph.db-journal", ".git/index"] {
+        let (mut state, _) = state_for(&root, Duration::from_millis(2000));
+        state.handle_change(rel, false, Instant::now());
+        assert!(state.pending.paths.is_empty(), "{rel}");
+        assert_eq!(state.flush_at, None, "{rel}");
+        assert!(!state.pending.full_rescan, "{rel}");
     }
-    assert!(state.pending.paths.is_empty());
-    assert_eq!(state.flush_at, None);
 }
 
 #[test]

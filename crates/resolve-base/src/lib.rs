@@ -23,6 +23,7 @@ mod cached_regex_segments;
 mod cached_regex_segments_lookup;
 pub mod cargo_manifest;
 pub mod context;
+pub(crate) mod disk_paths;
 pub mod driver;
 pub mod import_path;
 pub mod import_resolver;

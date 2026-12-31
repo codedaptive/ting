@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::search_hits;
 use crate::orphans::{SearchHits, TextHit};
 use tool_support::text_search::{GrepTruncated, RawHit, RawSearchResult};

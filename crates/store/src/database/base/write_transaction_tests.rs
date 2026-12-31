@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::write_transaction`: after a failed `COMMIT` the store is out of the transaction and the next write
 //! commits (the Kit lowers its transaction depth before `COMMIT` runs).
 
@@ -8,6 +9,7 @@ mod integration {
     use crate::database::Store;
     use crate::database::StoreBatch;
     use crate::database::StoreError;
+    use crate::HideCauses;
 
     /// A second, raw connection adds a table whose foreign key to `nodes(id)` is checked only at `COMMIT`, and a row
     /// in it pinning node `id`. Deleting that node then fails at `COMMIT`, not at the `DELETE`: the only failed commit
@@ -68,7 +70,7 @@ mod integration {
             "fails again, cleanly"
         );
         assert_eq!(store.delete_file_rows("c.ts").expect("delete"), 1);
-        assert_eq!(store.park_references(&[]).expect("park"), 0);
+        assert_eq!(store.park_references(&[], &HideCauses::new()).expect("park"), 0);
         assert_eq!(store.counts().expect("counts").nodes, 1);
     }
 

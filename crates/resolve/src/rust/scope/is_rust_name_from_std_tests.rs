@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_rust_name_from_std::is_rust_name_from_std;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
@@ -6,6 +7,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_supertype_a_use_takes_from_std_is_stds_and_a_project_use_is_not() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

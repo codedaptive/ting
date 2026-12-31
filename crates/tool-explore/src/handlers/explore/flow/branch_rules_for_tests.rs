@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 #[test]
 fn supported_rules_use_language_boundaries_and_unknown_languages_do_not_guess() {

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::declared_type_text;
 use super::pascal_fixture::{pnode, project};
 use ::shared::NodeKind;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_cpp_word_char`: ASCII letters, digits and `_` continue an identifier; nothing else does.
 
 use super::is_cpp_word_char::is_cpp_word_char;

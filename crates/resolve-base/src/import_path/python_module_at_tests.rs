@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `python_module_at`: a package beats a module; a bare directory is no module.
 
 use super::python_module_at::python_module_at;

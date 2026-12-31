@@ -1,10 +1,9 @@
-//! The version-control seam: the part of ccvcslib v0.6.8's public surface this workspace uses, re-exported. That is
-//! the trait `Vcs`, its implementation `GitVcs`, the environment policy `GitEnvPolicy`, the ignore-rule answer types
-//! `IgnoreRuleFile` and `IgnoreRole`, the call control `CallControl` (a deadline and a cancel handle), and the types
-//! the questions answer with, `VcsError` and its `VcsFailure` among them.
+mod folders_at_revision;
+pub use folders_at_revision::folders_at_revision;
 
 pub use ccvcslib::{
-    CallControl, ChangeKind, ChangedPath, Changes, ChangesSince, GitEnvPolicy, GitVcs, IgnoreRole, IgnoreRuleFile,
-    OwnRepository, PathContent, Revision, SiblingWorkingCopy, UncommittedPath, Vcs, VcsError, VcsFailure,
+    CallControl, ChangeKind, ChangedPath, Changes, ChangesSince, ConfigScope, ConfigSetting, GitEnvPolicy, GitVcs,
+    IgnoreRole, IgnoreRuleFile, Layer, Lineage, OwnRepository, PathContent, Revision, RevisionEntry, RevisionEntryKind,
+    SiblingWorkingCopy, TrackedEntry, TreeEntry, UncommittedPath, Vcs, VcsError, VcsFailure, WorkTreeState,
     WorkingCopyFiles, WorktreeLink,
 };

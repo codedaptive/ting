@@ -1,9 +1,11 @@
+// codechi:test rit
 use super::chain::Chain;
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
 use crate::test_support::swift_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_supertype_an_owner_names_as_written_or_module_qualified() {
     let ctx = swift_project(&[("A.swift", "class Base {}\nprotocol P {}\n")]);
     let memo = SwiftMemo::default();

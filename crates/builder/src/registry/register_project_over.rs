@@ -2,7 +2,7 @@
 //! do not lead back to the root.
 //! Proved by zit_register_project_over_refuses_base, zit_register_project_over_accepts_linked_worktree,
 //! zit_seed_then_register_over_base, zit_pin_then_register_over_base and
-//! zit_index_over_base_refuses_change_and_accepts_same_layer in crates/tessera/tests/sync/builder_register_project.rs.
+//! zit_index_over_base_refuses_change_and_accepts_same_layer in crates/ccting/tests/sync/builder_register_project.rs.
 
 use super::{register_project_over_with, RegisterOptions, RegisteredProject};
 use crate::seed::discard_replaced_index;

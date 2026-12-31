@@ -1,11 +1,10 @@
-# Tessera workspace: command crates share one dependency version and one parsing kernel.
 [workspace]
 members = ["crates/*"]
 exclude = ["kernel", "kernel-grammars"]
 resolver = "2"
 
 [workspace.package]
-version = "1.0.0"
+version = "1.2.0"
 edition = "2021"
 publish = false
 
@@ -30,18 +29,23 @@ notify = "6"
 # sparse ones included, carries kernel-grammars/ as a root file.
 # Used by kernel.
 kernel-grammars = { path = "kernel-grammars" }
-# Moot's Kits, used as they are, from Moot's public SDK release v1.1.8 (MISSION, "What it's built from"; ADR 0072):
-# PersistenceKit and QueueKit from moot-system, CorpusKit from moot-memory. v1.1.8 carries PersistenceKit's
+# Moot's Kits, used as they are, from Moot's public SDK release v1.1.9 (MISSION, "What it's built from"; ADR 0072):
+# PersistenceKit and QueueKit from moot-system, CorpusKit from moot-memory. v1.1.9 carries PersistenceKit's
 # checkpoint_wal, page cache, temp_store and journal size limit, Storage::with_bulk_writes and with_indices_dropped
 # (both closing on a panic), and row keys derived from integer and composite primary keys. A tag, never a branch; the
 # set moves together, and the Kits pin moot-core at the same tag.
 # Used by builder, cli, search, store, tool-support, watch-sync.
-persistence-kit = { git = "https://github.com/codedaptive/moot-system", tag = "v1.1.8" }
+persistence-kit = { git = "https://github.com/codedaptive/moot-system", tag = "v1.1.9" }
 # Used by builder.
-queuekit = { git = "https://github.com/codedaptive/moot-system", tag = "v1.1.8", features = ["persistencekit"] }
+queuekit = { git = "https://github.com/codedaptive/moot-system", tag = "v1.1.9", features = ["persistencekit"] }
 # Used by search.
-corpus-kit = { git = "https://github.com/codedaptive/moot-memory", tag = "v1.1.8" }
-ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v1.0.0" }
+corpus-kit = { git = "https://github.com/codedaptive/moot-memory", tag = "v1.1.9" }
+ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", rev = "2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4" }
+ccsrv-lock = "=1.2.0"
+ccsrv-ipc = "=1.2.0"
+ccsrv-daemon = "=1.2.0"
+ccsrv-mcp = "=1.2.0"
+ccsrv-relay = "=1.2.0"
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
 # builds, so it adds no crate to the lock file. Store uses it only in tests, so it is declared in store's
 # [dev-dependencies]; production database access goes through PersistenceKit.
@@ -85,9 +89,6 @@ tree-sitter-luau = "=1.2.0"
 # Used by kernel.
 tree-sitter-language = "0.1"
 
-# Grammars for the languages the kernel lacks: each pinned exactly to the
-# revision the fork's wasm was built from, so Tessera parses as the fork does; a bump follows the fork's. These are
-# Tessera's own lines, not upstream's: the kernel block above stays as upstream has it.
 # Used by extract-base, extract-erlang.
 tree-sitter-erlang = "=0.19.0"
 # Used by extract-nix.

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Attribute values: absent, not plain text, part plain text, and plain.
 
 use super::test_support::with_first;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{cfnptr_scan_files, CfnptrFacts, CfnptrField, CfnptrFileIn, CfnptrStructIn, CfnptrStructOut};
 use ::kernel::cfnptr::scan_file;
 use ::kernel::cfnptr::StructExtent;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The template a `cfinclude(…)` call names.
 
 use super::cf_include_call_template;

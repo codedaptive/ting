@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_unresolved_js_member_call` and `is_chain_call`: the shapes the import strategy must not see.
 
 use super::is_chain_call::is_chain_call;

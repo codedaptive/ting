@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `RUBY_FILE_SCOPES` (name-matcher.ts:9033-9036).
 
 use super::ruby_file_scopes::ruby_file_scopes;

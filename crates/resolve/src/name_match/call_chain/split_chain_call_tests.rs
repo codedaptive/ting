@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The inner call and the method of a chained call's name.
 
 use super::split_chain_call::split_chain_call;

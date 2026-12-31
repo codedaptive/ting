@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `missing_symbols`: every branch of the fork's `getIndexHealth` per-file rule, one row each.
 
 use super::{missing_symbols, ExtractionError, FileRecord, Language, MissingSymbols, Severity};
@@ -23,7 +24,9 @@ fn file(language: Language, node_count: u32, errors: Option<Vec<ExtractionError>
         indexed_at: 0,
         node_count,
         errors,
+        test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

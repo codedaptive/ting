@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::as_strs::as_strs;
 use super::fake_reads_tests::ids;
 

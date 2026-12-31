@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 #[test]
 fn numbers_preserve_tabs_spaces_crlf_unicode_and_the_final_blank_line() {

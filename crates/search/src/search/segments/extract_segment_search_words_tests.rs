@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `extract_segment_search_words`: the fork's `__tests__/identifier-segments.test.ts` (extractSegmentSearchWords).
 
 use crate::search::segments::extract_segment_search_words;

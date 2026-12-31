@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `can_have_hierarchy`: type-hierarchy.test.ts `canHaveHierarchy`.
 
 use ::shared::NodeKind as K;

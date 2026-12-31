@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::curried_params_and_body;
 use super::test_support::with_first;
 use ::extract_base::tree_sitter::WalkSource;

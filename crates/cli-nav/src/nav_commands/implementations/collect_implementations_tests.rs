@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Hierarchy collection and test tags (fork 4fdda779 src/bin/codegraph.ts:2940-2966).
 
 use super::collect_implementations;

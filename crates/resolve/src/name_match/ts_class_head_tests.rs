@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A TS/JS class's head (fork 4fdda779 name-matcher.ts:23174-23189).
 
 use super::ts_class_head::ts_class_head;

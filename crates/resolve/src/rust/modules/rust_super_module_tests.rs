@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_crate_root_module::rust_crate_root_module;
 use super::rust_file_module::rust_file_module;
 use super::rust_submodule::rust_submodule;
@@ -34,6 +35,7 @@ fn zut_r18_claimed_file_super_is_the_declaring_inline_block() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn super_of_a_file_module_an_inline_module_and_a_root() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

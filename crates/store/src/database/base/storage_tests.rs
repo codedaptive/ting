@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::storage`: the storage handle follows the store's connection.
 
 mod integration {

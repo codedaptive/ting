@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `holder_path`: a declared holder's name, or the dotted path it was hung on with a global-object root dropped.
 
 use super::holder_path::holder_path;

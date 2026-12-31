@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling unit tests of `rust_is_std_wrapper_path`: empty paths and std/alloc/core roots pass; other first segments fail.
 //! This checks parsed path spelling, not which declaration a wrapper names or either reader's complete wrapper policy.
 

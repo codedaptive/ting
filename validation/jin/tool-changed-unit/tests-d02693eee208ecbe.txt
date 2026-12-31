@@ -1,3 +1,0 @@
-handlers::xiu_changed::changed_definition_tests::zut_changed_definition
-handlers::xiu_changed::changed_json_tests::zut_changed_json
-handlers::xiu_changed::refusal_words_tests::zut_refusal_words

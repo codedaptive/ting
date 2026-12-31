@@ -15,7 +15,7 @@ use crate::search::corpus::sidecar_opening_text::sidecar_opening_text;
 
 /// The sidecar at `sidecar`, opened through store's `admit_existing` for reads only: `Ok(None)` when no file is there
 /// or it holds no search schema yet (a version below `OLDEST_READABLE_SEARCH_SCHEMA_VERSION`). A sidecar a newer
-/// Tessera wrote is refused (`check_sidecar_version`). The writer reads through it while its own connections are
+/// Ting wrote is refused (`check_sidecar_version`). The writer reads through it while its own connections are
 /// closed, so a read never creates the sidecar, switches it to WAL or migrates it; the first write does that. Store's
 /// `admit_existing` may leave an empty `-wal` and a `-shm` beside a WAL-mode file.
 pub(super) fn admit_writer_sidecar(sidecar: &Path) -> Result<Option<Arc<dyn Storage>>, String> {

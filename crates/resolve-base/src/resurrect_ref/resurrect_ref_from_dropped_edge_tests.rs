@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A dropped edge comes back as the reference that made it, or not at all.
 
 use super::resurrect_ref_from_dropped_edge;

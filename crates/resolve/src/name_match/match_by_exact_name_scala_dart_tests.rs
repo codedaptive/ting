@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Exact-name matching: the Scala bare-call member scope filter and the Dart member filters.
 
 use crate::name_match::ExactNameMemo;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The class candidates a C# call's namespaces can see, first. Expected values from fork name-matcher.ts:25115-25119.
 
 use crate::name_match::ExactNameMemo;

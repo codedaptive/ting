@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::write_suspects_result::write_suspects_result;
 use server_core::protocol::{ToolContent, ToolResult};
 use tool_support::folder::PARTIAL_INDEX_SIGN;
@@ -16,6 +17,7 @@ fn write_parts(parts: &[&str], json: bool, is_error: bool) -> (i32, String, Stri
             })
             .collect(),
         is_error,
+        ..Default::default()
     };
     let mut out = Vec::new();
     let mut err = Vec::new();

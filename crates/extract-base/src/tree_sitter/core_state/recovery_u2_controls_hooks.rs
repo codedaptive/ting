@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, controls: the LanguageHooks methods are wired when a configuration supplies them and fall back to the
 //! trait default otherwise. Each case binds its own native grammar and asserts the walker's output, not the hook's
 //! return value. The classify-method and body-docstring controls are drafted in the staged method-kind and docstring

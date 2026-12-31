@@ -1,3 +1,4 @@
+// codechi:test zut
 use std::path::{Path, PathBuf};
 
 use super::classify_git_dir::git_dir_kind_of;
@@ -26,16 +27,16 @@ impl Vcs for EmbeddedEverywhere {
     fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> {
         Err(VcsError::Unavailable)
     }
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
     fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
     fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> {
@@ -54,7 +55,7 @@ impl Vcs for EmbeddedEverywhere {
 
 #[test]
 fn classify_git_dir_asks_the_vcs_it_is_given() {
-    let absent = std::env::temp_dir().join(format!("tessera-classify-absent-{}", std::process::id()));
+    let absent = std::env::temp_dir().join(format!("ting-classify-absent-{}", std::process::id()));
     assert_eq!(classify_git_dir(&EmbeddedEverywhere, &absent), GitDirKind::Embedded);
 }
 
@@ -86,30 +87,4 @@ fn classify_git_dir_maps_unavailable_error_to_none() {
 #[test]
 fn classify_git_dir_maps_failed_error_to_none() {
     assert_eq!(git_dir_kind_of(Err(VcsError::Failed("failure".into()))), GitDirKind::None);
-}
-
-mod integration {
-    use std::fs;
-
-    use super::*;
-    use ccvcslib::GitVcs;
-
-    #[test]
-    fn classify_git_dir_follows_the_vcs_answer_on_disk() {
-        let root = std::env::temp_dir().join(format!("tessera-classify-vcs-{}", std::process::id()));
-        for dir in ["clone/.git", "plain", "wt"] {
-            fs::create_dir_all(root.join(dir)).unwrap();
-        }
-        fs::write(root.join("wt/.git"), "gitdir:\n/r/.git/worktrees/wt\n").unwrap();
-
-        let vcs = GitVcs::default();
-        let clone = classify_git_dir(&vcs, &root.join("clone"));
-        let plain = classify_git_dir(&vcs, &root.join("plain"));
-        let worktree = classify_git_dir(&vcs, &root.join("wt"));
-        fs::remove_dir_all(&root).unwrap();
-
-        assert_eq!(clone, GitDirKind::Embedded);
-        assert_eq!(plain, GitDirKind::None);
-        assert_eq!(worktree, GitDirKind::Worktree);
-    }
 }

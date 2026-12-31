@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Dropping the worker guard, alone or as a writer `Store`'s field, waits for a heal blocked by a pinned reader.
 
 mod integration {

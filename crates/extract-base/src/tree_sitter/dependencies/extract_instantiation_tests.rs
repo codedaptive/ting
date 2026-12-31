@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::{callable_test_support::CallableFixture, extract_tree_sitter};
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_crate_graph_of_tests::workspace;
 use super::rust_project_crates::rust_project_crates;
 use ::resolve_base::context::MemoryContext;

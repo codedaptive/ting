@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{BuildProgress, BuilderFreshness, BuilderPush, BuilderReply, BuilderToServer, EnsureOutcome};
 use ::index::IndexPhase;
 
@@ -41,6 +42,7 @@ fn pushes_have_the_forks_ops_and_fields() {
     let state = BuilderFreshness {
         root: "/p".into(),
         watching: true,
+        caught_up: true,
         degraded_reason: None,
         recovering: false,
         pending_files: vec!["src/a.rs".into()],
@@ -53,6 +55,7 @@ fn pushes_have_the_forks_ops_and_fields() {
         BuilderPush::Released { root: "/p".into(), folder: Some("cg-alt".into()) },
         progress(Some("src/a.rs")),
         progress(None),
+        BuilderPush::Queued { request: 9, jobs_ahead: 2 },
     ]
     .into_iter()
     .map(|push| BuilderToServer::Push(push).to_line())
@@ -61,15 +64,16 @@ fn pushes_have_the_forks_ops_and_fields() {
         lines,
         [
             "{\"op\":\"ready\",\"pid\":42}\n",
-            "{\"op\":\"freshness\",\"state\":{\"root\":\"/p\",\"watching\":true,\"degradedReason\":null,\
+            "{\"op\":\"freshness\",\"state\":{\"root\":\"/p\",\"watching\":true,\"caughtUp\":true,\"degradedReason\":null,\
              \"recovering\":false,\"pendingFiles\":[\"src/a.rs\"]}}\n",
             "{\"op\":\"released\",\"root\":\"/p\"}\n",
-            "{\"op\":\"freshness\",\"state\":{\"root\":\"/p\",\"watching\":true,\"degradedReason\":null,\
+            "{\"op\":\"freshness\",\"state\":{\"root\":\"/p\",\"watching\":true,\"caughtUp\":true,\"degradedReason\":null,\
              \"recovering\":false,\"pendingFiles\":[\"src/a.rs\"]},\"folder\":\"cg-alt\"}\n",
             "{\"op\":\"released\",\"root\":\"/p\",\"folder\":\"cg-alt\"}\n",
             "{\"op\":\"progress\",\"request\":7,\"progress\":{\"phase\":\"parsing\",\"current\":12,\"total\":40,\
              \"currentFile\":\"src/a.rs\"}}\n",
             "{\"op\":\"progress\",\"request\":7,\"progress\":{\"phase\":\"parsing\",\"current\":12,\"total\":40}}\n",
+            "{\"op\":\"queued\",\"request\":9,\"jobsAhead\":2}\n",
         ]
     );
 }

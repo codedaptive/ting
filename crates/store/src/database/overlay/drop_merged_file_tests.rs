@@ -1,10 +1,11 @@
+// codechi:test zit
 mod integration {
     use shared::EdgeKind;
 
     use super::super::drop_merged_file::drop_merged_file;
     use crate::database::test_store::{edge, file, node, reference, writer};
     use crate::test_dir::TestDir;
-    use crate::{LayeredStore, StoreBatch};
+    use crate::{FileReads, LayeredStore, Store, StoreBatch, StoreError};
 
     /// A base with `a1` and `a2` at `a.ts` and `b` at `b.ts`; the overlay holds `o` at `o.ts`, an edge `b -> a1`, an
     /// edge `o -> b` and references from `a1` and from `b`.
@@ -54,10 +55,40 @@ mod integration {
         let deleted = layer.overlay.write_transaction(|rows| drop_merged_file(rows, &*layer.base, &shadow, "o.ts", false));
         assert_eq!(deleted.unwrap(), 1);
         assert!(layer.overlay.edges_out("o", &[]).unwrap().is_empty());
-        // o.ts was shadowed by its overlay files row, which is gone now, so it is tombstoned.
-        assert_eq!(tombstones(&layer), 1);
+        assert_eq!(tombstones(&layer), 0);
         let shadow = layer.write_shadow().unwrap();
         let deleted = layer.overlay.write_transaction(|rows| drop_merged_file(rows, &*layer.base, &shadow, "none.ts", false));
+        assert_eq!(deleted.unwrap(), 0);
+        assert_eq!(tombstones(&layer), 0);
+    }
+
+    #[test]
+    fn zit_hidden_base_files_and_nodes_each_require_a_tombstone() {
+        for (path, batch) in [
+            ("a.ts", StoreBatch { files: &[file("a.ts", "a")], ..Default::default() }),
+            ("n.ts", StoreBatch { nodes: &[node("n", "name", "n.ts", 1)], ..Default::default() }),
+        ] {
+            let (dir, base) = writer(path);
+            base.write_batch(&batch).unwrap();
+            let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+            layer.overlay.write_batch(&StoreBatch { files: &[file(path, "new")], ..Default::default() }).unwrap();
+            let shadow = layer.write_shadow().unwrap();
+            assert!(shadow.hides_content(path), "{path}");
+            let deleted = layer.overlay.write_transaction(|rows| drop_merged_file(rows, &*layer.base, &shadow, path, false));
+            assert_eq!(deleted.unwrap(), 0, "{path}");
+            assert_eq!(tombstones(&layer), 1, "{path}");
+        }
+    }
+
+    #[test]
+    fn zit_a_stale_pin_allows_tombstoning_a_new_base_file() {
+        let (dir, base) = writer("drop-merged-stale");
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        let writer = Store::open_writer(layer.base.layer_id().path()).unwrap();
+        writer.write_batch(&StoreBatch { files: &[file("base.ts", "base")], ..Default::default() }).unwrap();
+        assert!(matches!(layer.all_files(), Err(StoreError::StaleLayer { .. })));
+        let shadow = layer.write_shadow().unwrap();
+        let deleted = layer.overlay.write_transaction(|rows| drop_merged_file(rows, &*layer.base, &shadow, "base.ts", false));
         assert_eq!(deleted.unwrap(), 0);
         assert_eq!(tombstones(&layer), 1);
     }

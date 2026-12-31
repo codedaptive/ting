@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_cpp_type`: C/C++ classes, structs, unions, enums and aliases only.
 
 use super::is_cpp_type::is_cpp_type;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_unexported_module_binding`: a top-level ES-module binding its module does not export.
 
 use super::is_unexported_module_binding::is_unexported_module_binding;

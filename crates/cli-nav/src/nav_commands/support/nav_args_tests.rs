@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `NavArgs` as the commands read it: empty by default; options keyed by their long spelling whichever spelling was
 //! typed; a boolean present as `"true"`; an option given an empty value present as `""` (the commands then use the
 //! fork's `value || default`), and one not given absent; operands in the order typed.

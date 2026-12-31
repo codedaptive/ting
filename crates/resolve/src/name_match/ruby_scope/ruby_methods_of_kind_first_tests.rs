@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `rubyMethodsOfKindFirst` (name-matcher.ts:31121-31134).
 
 use super::ruby_fixture::ruby_node;

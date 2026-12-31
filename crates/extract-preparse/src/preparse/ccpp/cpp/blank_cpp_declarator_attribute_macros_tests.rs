@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_cpp_declarator_attribute_macros;
 
 fn run(s: &str) -> String {

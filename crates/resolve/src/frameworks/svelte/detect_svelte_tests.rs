@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::detect_svelte::detect_svelte;
 use ::resolve_base::context::MemoryContext;
 

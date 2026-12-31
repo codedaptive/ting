@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `IndexedProject::deprioritized_paths`: a call-local snapshot of the `ccting.json` `deprioritize` predicate.
 //! Absolute paths are lexically normalized and made root-relative; relative paths are passed as supplied.
 //! Empty paths, the root itself, absolute paths outside it and relative paths starting with `..` plus a separator

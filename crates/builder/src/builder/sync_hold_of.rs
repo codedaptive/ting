@@ -13,7 +13,7 @@ impl SyncHold {
             return SyncHold::NotHeld;
         };
         match hold.phase {
-            HoldPhase::Held => SyncHold::Sync { generation: hold.generation },
+            HoldPhase::Held => SyncHold::Sync,
             HoldPhase::Foreign { .. } => SyncHold::Foreign,
             HoldPhase::Failed(_) => SyncHold::NotHeld,
             HoldPhase::Opening if stopping => SyncHold::NotHeld,

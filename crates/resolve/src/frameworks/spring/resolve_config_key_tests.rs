@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_config_key::resolve_config_key;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

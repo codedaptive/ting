@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_test_scope;
 
 #[test]

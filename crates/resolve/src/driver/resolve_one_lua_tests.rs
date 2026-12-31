@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Lua and Luau resolution through the driver.
 
 use super::ReferenceResolver;

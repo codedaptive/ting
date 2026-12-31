@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extraction.test.ts` "Function extraction" (nine cases, fork f2b04c92 lines 12303-12915): clause merging, arity
 //! identity, export flags, `-spec` and clause-header signatures, and doc comments.
 

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `<cfcomponent>`: class node, name, supertypes, span to the close tag, and the resume point.
 
 mod integration {

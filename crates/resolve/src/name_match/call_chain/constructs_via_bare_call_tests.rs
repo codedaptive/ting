@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Languages where a bare capitalized call constructs.
 
 use super::constructs_via_bare_call::constructs_via_bare_call;

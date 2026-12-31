@@ -54,6 +54,7 @@ pub(crate) fn append_rust_macro_calls(result: &mut ExtractionResult, source: &st
                 language: None,
                 candidates: None,
                 row_id: None,
+                ..Default::default()
             }
         })
         .collect();

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Parse-check tool calls over clean and broken source, including a project-mapped extension.
 
 use std::fs;

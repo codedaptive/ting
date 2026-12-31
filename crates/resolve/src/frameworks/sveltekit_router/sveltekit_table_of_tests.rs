@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::sveltekit_table_of::sveltekit_table_of;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, Node, NodeKind};

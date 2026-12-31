@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ProjectTool;
 use crate::project::IndexedProject;
 use ::repo_state::WorktreeIndexMismatch;

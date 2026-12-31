@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::session_builder_support_tests::{assert_no_data_dir_env, ensures, fresh, marker, marker_in};
 use super::Session;
 use crate::builder::test_builder::RecordingBuilder;
@@ -42,8 +43,35 @@ fn held(root: &Path, folder: Option<&str>) -> Hold {
     (root.to_path_buf(), root.to_path_buf(), folder.map(str::to_string))
 }
 
-/// Answers with the request it was given and whether it has a fresh-sync handle, and counts its calls; picks its
-/// own index when `own_index`, and then picks `own_root`.
+#[test]
+fn cli_command_readiness_follows_answer_kind() {
+    use super::CallReadiness;
+    use ::server_core::protocol::AnswerKind;
+
+    struct Probe(AnswerKind);
+    impl CliCommand for Probe {
+        fn answer(&self, _: &CliCommandCall<'_>) -> CliCommandAnswer {
+            CliCommandAnswer { stdout: "x".into(), kind: self.0, ..Default::default() }
+        }
+    }
+
+    assert_no_data_dir_env();
+    let index = TempDir::new("cli-command-kind");
+    marker(&index.path);
+    let params = json!({"command": "callers", "args": [], "launchDir": index.path, "start": index.path});
+    for (kind, expected) in [
+        (AnswerKind::Answer, CallReadiness::Ready),
+        (AnswerKind::StaleLayerGuidance, CallReadiness::CatchingUp(index.path.clone())),
+    ] {
+        let mut registry = ToolRegistry::new();
+        registry.register_cli_command("callers", Box::new(Probe(kind)));
+        let session = Session::new(None, &[], registry).with_control_client(true);
+        let mut readiness = CallReadiness::Ready;
+        session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness, &json!("cliCommand")).unwrap();
+        assert_eq!(readiness, expected, "{kind:?}");
+    }
+}
+
 struct RequestProbe {
     calls: Arc<AtomicUsize>,
     own_index: bool,
@@ -55,9 +83,14 @@ impl CliCommand for RequestProbe {
         self.calls.fetch_add(1, Ordering::SeqCst);
         let request = call.request;
         CliCommandAnswer {
-            stdout: format!("{} {:?} {}\n", request.command, request.args, call.index_root.display()),
+            stdout: if request.args == ["probeSavings"] {
+                json!(call.savings.as_ref().map(|s| (&s.session, s.line))).to_string()
+            } else {
+                format!("{} {:?} {}\n", request.command, request.args, call.index_root.display())
+            },
             stderr: format!("fresh sync: {}\n", call.fresh_sync.is_some()),
             exit_code: 3,
+            ..Default::default()
         }
     }
 
@@ -65,7 +98,7 @@ impl CliCommand for RequestProbe {
         self.own_index
     }
 
-    fn own_index_root(&self, _request: &CliCommandRequest) -> Option<PathBuf> {
+    fn own_index_root(&self, _request: &CliCommandRequest, _projects: &Arc<OpenProjects>) -> Option<PathBuf> {
         self.own_root.clone()
     }
 }
@@ -83,8 +116,322 @@ fn reply(session: &Session, params: Value) -> Value {
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
 }
 
+fn register_stale_overlay(root: &Path, state: &Path) {
+    ::builder::registry::register_project(
+        state,
+        root,
+        &::builder::registry::RegisterOptions {
+            base: Some(root.join("missing-base").to_string_lossy().into_owned()),
+            kind: Some(::builder::registry::ProjectKind::Overlay),
+            ..Default::default()
+        },
+    ).unwrap();
+}
+
+pub(super) fn flat_index_with_stale_overlay(root: &Path, state: &Path) {
+    register_stale_overlay(root, state);
+    marker(root);
+}
+
+pub(super) fn layered_index_with_stale_overlay(root: &Path, state: &Path) {
+    use ::builder::{BuilderRequest, BuilderService, BuilderToServer};
+    use ::shared::test_repo::git;
+
+    std::fs::write(root.join("base.rs"), "pub fn base() {}\n").unwrap();
+    git(root, &["init", "-q", "-b", "main"]);
+    git(root, &["config", "ccvcslib.trunk", "main"]);
+    git(root, &["add", "."]);
+    git(root, &["commit", "-q", "-m", "main"]);
+    git(root, &["checkout", "-q", "-b", "b1"]);
+    git(root, &["config", "branch.b1.ccvcslibparent", "main"]);
+    std::fs::write(root.join("child.rs"), "pub fn child() {}\n").unwrap();
+    git(root, &["add", "child.rs"]);
+    git(root, &["commit", "-q", "-m", "child"]);
+    let mut options = ::builder_process::BuilderProcessOptions::new(state).service;
+    options.home = Some(state.to_path_buf());
+    let watch_options = options.watch_options;
+    options.watch_options = Arc::new(move || {
+        let mut options = watch_options();
+        options.watch.probe.env = Some([("CCTING_NO_WATCH".into(), "1".into())].into());
+        options
+    });
+    options.send = Arc::new(|message| {
+        if let BuilderToServer::Reply(reply) = message {
+            assert!(reply.ok, "{reply:?}");
+        }
+    });
+    let builder = BuilderService::start(options).unwrap();
+    builder.handle(BuilderRequest::Init { id: 1, root: root.to_str().unwrap().into(), folder: None });
+    builder.stop(std::time::Duration::from_secs(60));
+    register_stale_overlay(root, state);
+    assert_eq!(::server_core::anchor::own_layer_built_in(state, root, None), Some(true));
+}
+
+fn owned_files(root: &Path) -> Arc<dyn ::shared::FileSource> {
+    use ::source_files::DiskFileSource;
+
+    let vcs = Arc::new(::repo_state::GitVcs::default());
+    assert!(matches!(::repo_state::has_no_chain(&*vcs, root), Ok(false)), "{}", root.display());
+    let git = vcs.clone();
+    let commit_root = root.to_path_buf();
+    let commit = Arc::new(
+        move |head: Option<&::repo_state::Revision>, read: &mut dyn FnMut(&dyn ::shared::FileSource)| {
+            read(&::shared::RevisionFileSource::new(
+                &*git,
+                &commit_root,
+                head,
+                Some(::shared::HeldPaths { source: &DiskFileSource, is_held: &|_: &str| false }),
+            ));
+        },
+    );
+    Arc::new(::repo_state::OwnedLayerFileSource::new(vcs, root.to_path_buf(), Arc::new(DiskFileSource), commit))
+}
+
+pub(super) fn layered_engine(registry: ToolRegistry, state: &Path) -> Engine {
+    let opened = state.to_path_buf();
+    let projects = OpenProjects::new(Arc::new(move |root| {
+        let own = ::builder::open_own_view_with_root_graph(&opened, root, None)
+            .ok_or_else(|| "missing own layer".to_string())?
+            .map_err(|error| error.to_string())?;
+        ::tool_support::project::open_indexed_project_over_own_layer(
+            root,
+            own.view,
+            own.root_graph,
+            &own.root_graph_file,
+            owned_files(root),
+        )
+    }), None);
+    let mut engine = Engine::new(registry, projects)
+        .with_builder(Arc::new(RecordingBuilder::default()))
+        .with_vcs_root(Arc::new(|path| ::shared::git::working_copy_root(&::shared::git::default_vcs(), path)));
+    engine.state_dir = Some(state.to_path_buf());
+    engine
+}
+
+mod without_builder {
+    use super::*;
+    use ::builder::{BuildAnswer, BuilderFreshness, InitAnswer, PathsSync, SyncAnswer};
+    use ::server_core::protocol::{LayerState, QueuePlace};
+    use ::watch_sync::WatchSyncError;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    type Reply<T> = Option<Result<T, WatchSyncError>>;
+
+    struct Blocked {
+        late: bool,
+        state: Option<LayerState>,
+        place: Option<QueuePlace>,
+        calls: AtomicUsize,
+        gate: Mutex<mpsc::Receiver<()>>,
+    }
+
+    impl Blocked {
+        fn wait<T>(&self) -> T {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            let _ = self.gate.lock().unwrap().recv();
+            panic!("unexpected builder call")
+        }
+    }
+
+    impl ProjectBuilder for Blocked {
+        fn queue_place_in(&self, _: &Path, _: Option<&str>, _ask: bool) -> Option<QueuePlace> {
+            if self.late {
+                let _ = self.gate.lock().unwrap().recv();
+            }
+            self.place.clone()
+        }
+        fn layer_state_in(&self, _: &Path, _: Option<&str>, _ask: bool) -> Option<LayerState> {
+            if self.late {
+                let _ = self.gate.lock().unwrap().recv();
+            }
+            self.state.clone()
+        }
+        fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { self.wait() }
+        fn ensure_in(&self, _: &Path, _: &Path, _: Option<&str>) -> ProjectEnsureOutcome { self.wait() }
+        fn freshness(&self, _: &Path) -> Option<BuilderFreshness> { self.wait() }
+        fn freshness_in(&self, _: &Path, _: Option<&str>) -> Option<BuilderFreshness> { self.wait() }
+        fn sync(&self, _: &Path) -> Reply<SyncAnswer> { self.wait() }
+        fn sync_in(&self, _: &Path, _: Option<&str>) -> Reply<SyncAnswer> { self.wait() }
+        fn sync_paths(&self, _: &Path, _: &[String]) -> Reply<PathsSync> { self.wait() }
+        fn sync_paths_in(&self, _: &Path, _: &[String], _: Option<&str>) -> Reply<PathsSync> { self.wait() }
+        fn init(&self, _: &Path, _: Option<&str>) -> Reply<InitAnswer> { self.wait() }
+        fn index(&self, _: &Path, _: Option<&str>, _: bool) -> Reply<BuildAnswer> { self.wait() }
+        fn remove_index(&self, _: &Path, _: Option<&str>) -> Reply<::builder::IndexRemoval> { self.wait() }
+        fn catch_up_start(&self, _: &Path, _: Option<&str>) -> Reply<()> { self.wait() }
+        fn release(&self, _: &Path) { self.wait() }
+        fn release_in(&self, _: &Path, _: Option<&str>) { self.wait() }
+        fn stop(&self) { self.wait() }
+    }
+
+    struct Probe;
+
+    impl CliCommand for Probe {
+        fn answers_without_builder(&self) -> bool { true }
+
+        fn asks_for_json(&self, request: &CliCommandRequest) -> bool { request.args == ["-fjson"] }
+
+        fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
+            CliCommandAnswer {
+                stdout: format!(
+                    "{} {:?} {:?} {:?}",
+                    call.index_root.display(), call.layer_state, call.queue_place, call.not_read_in_time
+                ),
+                stderr: String::new(),
+                exit_code: 0,
+                ..Default::default()
+            }
+        }
+    }
+
+    #[test]
+    fn zut_status_skips_builder_jobs_and_reports_failed_first_builds() {
+        let index = TempDir::new("status-index");
+        marker(&index.path);
+        let state_dir = TempDir::new("status-state");
+        let failed = Some(LayerState::Failed { message: "boom".into() });
+        for (state, late, place, expected) in [
+            (None, false, QueuePlace::Running, "None Some(Running) []"),
+            (failed, false, QueuePlace::NotQueued, "Some(Failed { message: \"boom\" }) Some(NotQueued) []"),
+            (None, true, QueuePlace::Running, r#"None None ["layerBuild", "indexSync", "lineage"]"#),
+        ] {
+            let (_keep, gate) = mpsc::channel();
+            let builder = Arc::new(Blocked { late, state, place: Some(place), calls: AtomicUsize::new(0), gate: Mutex::new(gate) });
+            let hook = builder.clone();
+            let projects = OpenProjects::new(open_fake_project(), None).with_open_hook(Arc::new(move |_, _| hook.wait()));
+            let mut registry = ToolRegistry::new();
+            registry.register_cli_command("status", Box::new(Probe));
+            let (_keep_lineage, lineage_gate) = mpsc::channel::<()>();
+            let lineage_gate = Mutex::new(lineage_gate);
+            let mut engine = Engine::new(registry, projects).with_builder(builder.clone()).with_lineage_check(Arc::new(move |_| {
+                if late {
+                    let _ = lineage_gate.lock().unwrap().recv();
+                }
+                None
+            }));
+            engine.state_dir = Some(state_dir.path.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let mut params = json!({"command":"status", "args":[], "start":index.path, "launchDir":index.path, "startIsRoot":true});
+            if late {
+                params["env"] = json!({"CCTING_STATUS_DEADLINE_MS": "0"});
+            }
+            let (tx, rx) = mpsc::channel();
+            std::thread::spawn(move || {
+                tx.send(session.cli_command(
+                    Some(&params),
+                    std::time::Instant::now(),
+                    &mut crate::protocol::CallReadiness::Ready,
+                    &json!("cliCommand"),
+                )).unwrap();
+            });
+            let result = rx.recv_timeout(Duration::from_secs(1)).expect("status waited on the builder").unwrap();
+            assert_eq!(builder.calls.load(Ordering::SeqCst), 0);
+            assert_eq!(result["stdout"], format!("{} {expected}", index.path.display()));
+            assert_eq!(result["exitCode"], 0, "{expected}");
+        }
+    }
+}
+
 mod integration {
     use super::*;
+
+    #[test]
+    fn zit_cli_command_layered_index_ignores_stale_overlay_record() {
+        assert_no_data_dir_env();
+        let index = TempDir::new("cli-command-layered-overlay");
+        let state = TempDir::new("cli-command-layered-state");
+        layered_index_with_stale_overlay(&index.path, &state.path);
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut registry = ToolRegistry::new();
+        registry.register_cli_command("callers", Box::new(RequestProbe { calls: calls.clone(), own_index: false, own_root: None }));
+        let engine = layered_engine(registry, &state.path);
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let params = json!({"command": "callers", "args": [], "launchDir": index.path, "start": index.path});
+        let mut readiness = super::super::CallReadiness::Ready;
+        let answer = session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness, &json!("cliCommand")).unwrap();
+        assert_eq!(answer["stdout"], format!("callers [] {}\n", index.path.display()));
+        assert_eq!(readiness, super::super::CallReadiness::Ready);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn zit_cli_command_no_wait_layered_index_ignores_stale_overlay_record() {
+        struct StatusProbe;
+        impl CliCommand for StatusProbe {
+            fn answers_without_builder(&self) -> bool { true }
+            fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
+                CliCommandAnswer { stdout: format!("{:?}", call.layer_state), ..Default::default() }
+            }
+        }
+
+        assert_no_data_dir_env();
+        let index = TempDir::new("cli-status-layered-overlay");
+        let state = TempDir::new("cli-status-layered-state");
+        layered_index_with_stale_overlay(&index.path, &state.path);
+        let mut registry = ToolRegistry::new();
+        registry.register_cli_command("status", Box::new(StatusProbe));
+        let engine = layered_engine(registry, &state.path);
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let params = json!({"command": "status", "args": [], "launchDir": index.path, "start": index.path});
+        let mut readiness = super::super::CallReadiness::Ready;
+        let answer = session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness, &json!("cliCommand")).unwrap();
+        assert_eq!(answer["stdout"], "Some(Built)");
+        assert_eq!(readiness, super::super::CallReadiness::Ready);
+    }
+
+    #[test]
+    fn zit_cli_command_flat_index_ignores_stale_overlay_record() {
+        assert_no_data_dir_env();
+        let index = TempDir::new("cli-command-flat-overlay");
+        let state = TempDir::new("cli-command-flat-state");
+        flat_index_with_stale_overlay(&index.path, &state.path);
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut registry = ToolRegistry::new();
+        registry.register_cli_command("callers", Box::new(RequestProbe { calls: calls.clone(), own_index: false, own_root: None }));
+        let projects = OpenProjects::new(Arc::new(::tool_support::project::open_indexed_project), None);
+        let mut engine = Engine::new(registry, projects).with_builder(Arc::new(RecordingBuilder::default()));
+        engine.state_dir = Some(state.path.clone());
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let params = json!({"command": "callers", "args": [], "launchDir": index.path, "start": index.path});
+        let mut readiness = super::super::CallReadiness::Ready;
+        let answer = session.cli_command(Some(&params), std::time::Instant::now(), &mut readiness, &json!("cliCommand")).unwrap();
+        assert_eq!(answer["stdout"], format!("callers [] {}\n", index.path.display()));
+        assert_eq!(readiness, super::super::CallReadiness::Ready);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn zit_cli_command_over_the_ceiling_answers_the_lineage_guidance_without_the_builder() {
+        struct Guided(bool);
+        impl CliCommand for Guided {
+            fn answer(&self, _: &CliCommandCall<'_>) -> CliCommandAnswer {
+                panic!("answered a folder over the ceiling")
+            }
+            fn answers_without_builder(&self) -> bool { self.0 }
+            fn exits_zero_with_guidance(&self) -> bool { self.0 }
+        }
+
+        let start = Path::new("/work/topic");
+        let guidance = ::server_core::protocol::lineage_guidance(start, 9);
+        let text = format!("{guidance}\n");
+        for (case, status, args, stdout, exit_code) in [
+            ("command", false, json!([]), text.clone(), 1),
+            ("command --json", false, json!(["--json"]), format!("{}\n", json!({"message": guidance})), 1),
+            ("status", true, json!([]), text, 0),
+        ] {
+            let builder = Arc::new(RecordingBuilder::default());
+            let mut registry = ToolRegistry::new();
+            registry.register_cli_command("callers", Box::new(Guided(status)));
+            let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None))
+                .with_builder(builder.clone())
+                .with_lineage_check(Arc::new(|_| Some(9)));
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let params = json!({"command": "callers", "args": args, "launchDir": start, "start": start});
+            assert_eq!(reply(&session, params)["result"], json!({"stdout": stdout, "stderr": "", "exitCode": exit_code}), "{case}");
+            assert_eq!(builder.asked(), Vec::<String>::new(), "{case}");
+            assert!(builder.queue_reads.lock().unwrap().is_empty(), "{case}");
+        }
+    }
 
     #[test]
     fn zit_cli_command() {
@@ -129,6 +476,10 @@ mod integration {
             json!({"stdout": format!("callers [\"main\"] {root}\n"), "stderr": "fresh sync: false\n", "exitCode": 3})
         );
         assert_eq!(control_calls.load(Ordering::SeqCst), 1);
+        for (env, want) in [(json!({"CODETEAM_SESSION":"team"}), json!(["team", true])), (json!({}), json!(["", false]))] {
+            let params = json!({"command":"callers", "args":["probeSavings"], "launchDir":"/launch", "start":root, "env":env});
+            assert_eq!(reply(&control, params)["result"]["stdout"], want.to_string());
+        }
     }
 
     /// The server picks the root from `start`: the nearest initialized index at or above it, past a folder whose

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_effectively_empty::is_effectively_empty;
 
 #[test]

@@ -12,7 +12,7 @@ mod build_commit;
 mod head_watch_lines;
 
 /// The variable a release build outside git sets to name its commit.
-const COMMIT_ENV: &str = "TESSERA_BUILD_COMMIT";
+const COMMIT_ENV: &str = "CCTING_BUILD_COMMIT";
 
 fn main() {
     let dir = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap_or_default());

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_method_up_chain::ts_method_up_chain;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::resolve_base::import_resolver::JsImportResolver;

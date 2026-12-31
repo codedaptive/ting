@@ -1,11 +1,19 @@
+// codechi:test rit
 //! The overlay write handle runs resolution's store calls as one index synced with the same changes does (server
 //! spec rule 11, "Merged answers"), compared by content and order, never by row id.
 
 mod integration {
+    use std::collections::BTreeSet;
+
     use shared::EdgeKind;
 
     use crate::database::test_store::{edge, file, node, reference, writer};
-    use crate::{LayeredStore, Store, StoreBatch};
+    use crate::layer_file::OverrideCause;
+    use crate::{HideCauses, LayeredStore, Store, StoreBatch};
+
+    fn named_causes(rows: &[shared::UnresolvedReference]) -> HideCauses<i64> {
+        rows.iter().map(|row| (row.row_id.unwrap(), BTreeSet::from([OverrideCause::Name(row.reference_name.clone())]))).collect()
+    }
 
     fn stamped_edge(source: &str, target: &str, name: &str, line: u32) -> shared::Edge {
         let mut row = edge(source, target, EdgeKind::Calls, Some(line));
@@ -35,13 +43,14 @@ mod integration {
         let files = [file("a.ts", "old"), file("b.ts", "b"), file("c.ts", "c"), file("d.ts", "d")];
         store.write_batch(&StoreBatch { nodes: &nodes, edges: &edges, references: &refs, files: &files }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(store.park_references(&[pending[0].clone(), pending[4].clone()]).unwrap(), 2);
+        assert_eq!(store.park_references(&[pending[0].clone(), pending[4].clone()], &HideCauses::new()).unwrap(), 2);
     }
 
     fn replace_resolution_edges(store: &Store, rows: Vec<crate::ResolutionEdge>) {
         let ids: Vec<_> = rows.iter().map(|row| row.edge_id).collect();
         let refs: Vec<_> = rows.iter().map(|row| resurrect(store, &row.edge)).collect();
-        assert_eq!(store.replace_edges_with_references(&ids, &refs).unwrap(), ids.len());
+        let causes: HideCauses<i64> = ids.iter().zip(&refs).map(|(id, row)| (*id, BTreeSet::from([OverrideCause::Name(row.reference_name.clone())]))).collect();
+        assert_eq!(store.replace_edges_with_references(&ids, &refs, &causes).unwrap(), ids.len());
     }
 
     fn resolve_pages(store: &Store, page: usize) -> (usize, usize) {
@@ -52,8 +61,10 @@ mod integration {
             if rows.is_empty() { break; }
             after = rows.last().unwrap().row_id.unwrap();
             let (mut edges, mut resolved, mut failed) = (Vec::new(), Vec::new(), Vec::new());
+            let mut causes = HideCauses::new();
             for row in rows {
                 if row.reference_name == "missing" { continue; }
+                causes.insert(row.row_id.unwrap(), BTreeSet::from([OverrideCause::Name(row.reference_name.clone())]));
                 let matches = store.nodes_by_name(&row.reference_name).unwrap();
                 match matches.as_slice() {
                     [target] => {
@@ -64,7 +75,7 @@ mod integration {
                     _ => panic!("fixture has ambiguous name"),
                 }
             }
-            let report = store.persist_resolve_batch(&edges, &resolved, &failed).unwrap();
+            let report = store.persist_resolve_batch(&edges, &resolved, &failed, &causes).unwrap();
             totals.0 += report.deleted;
             totals.1 += report.parked;
         }
@@ -74,6 +85,7 @@ mod integration {
     fn resolve_changes(store: &Store) {
         let incoming = store.edges_in("a", &[]).unwrap();
         assert_eq!(incoming.len(), 1);
+        assert_eq!(store.delete_edges_by_key(&[crate::EdgeKey::from(&incoming[0])], &HideCauses::from([(crate::EdgeKey::from(&incoming[0]), BTreeSet::from([OverrideCause::Name("alpha".into())]))])).unwrap(), 1);
         let refs: Vec<_> = incoming.iter().map(|row| resurrect(store, row)).collect();
         store.write_batch(&StoreBatch { references: &refs, ..Default::default() }).unwrap();
         let nodes = [node("z", "renamed", "a.ts", 1), node("e", "alpha", "e.ts", 1)];
@@ -88,7 +100,7 @@ mod integration {
         let language_rows = store.resolution_edges_by_source_language(shared::Language::Typescript).unwrap();
         assert_eq!(language_rows.len(), 1);
         replace_resolution_edges(store, language_rows);
-        assert_eq!(store.requeue_parked_references_by_language(shared::Language::Typescript, Some(&["retry"])).unwrap().0, 1);
+        assert_eq!(store.requeue_parked_references_by_language(shared::Language::Typescript, Some(&["retry"]), &BTreeSet::from([OverrideCause::ModuleConfigurationFile("Cargo.toml".into())])).unwrap().0, 1);
 
         assert_eq!(resolve_pages(store, 2), (5, 2));
         let kinds = [shared::ReferenceKind::Edge(EdgeKind::Calls)];
@@ -97,7 +109,7 @@ mod integration {
         let pending = store.pending_references_after(0, 10, None).unwrap();
         assert_eq!(pending.len(), 1);
         assert_eq!(pending[0].reference_name, "missing");
-        assert_eq!(store.park_references(&pending).unwrap(), 1);
+        assert_eq!(store.park_references(&pending, &named_causes(&pending)).unwrap(), 1);
         assert_eq!(store.failed_references_named(&["missing"]).unwrap().len(), 2);
     }
 

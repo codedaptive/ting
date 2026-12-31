@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Innermost function-kind attribution (fork 4fdda779, synth-utils.ts:enclosingFn).
 
 use super::enclosing_fn;

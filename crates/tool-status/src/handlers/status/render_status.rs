@@ -1,5 +1,3 @@
-//! `render_status`: the text of `status`.
-
 use ::shared::iso_utc;
 use ::shared::PROGRAM_NAME;
 use ::repo_state::worktree_mismatch_warning;
@@ -8,23 +6,10 @@ use ::tool_support::text::megabytes_fixed_two;
 
 use super::index_build_label::index_build_label;
 use super::language_line::language_line;
+use super::lineage_section::lineage_section;
 use super::running_version_label::running_version_label;
 use super::status_facts::StatusFacts;
 
-/// The fork's `handleStatus` text for `facts`, line for line: the heading, the worktree warning when the index
-/// belongs to another working tree, the counts, size, latest indexing and changes, the backend, the version and
-/// extraction version the index was built with, the running version and extraction version, whether a re-index is
-/// recommended, the journal mode, the pending-resolution warning when references are pending,
-/// then nodes by kind and languages, each language with its files with symbols when that count differs.
-///
-/// Where Tessera differs, on purpose: the backend line names PersistenceKit's SQLite and whether a search sidecar
-/// answers (the fork names node:sqlite and FTS5); the journal line is fixed text for WAL, since PersistenceKit
-/// asks SQLite for WAL when the store opens and `Store` exposes no read of the mode; there is no update notice (Tessera has no
-/// update check); the command a hint names (the re-index and sync hints) is `PROGRAM_NAME`'s; the fork's
-/// "No symbols from" section is not printed.
-/// When the changes measurement is unavailable or fails (`facts.changes` is `None`), the changes line is the fork's
-/// own text for an unknown measurement, kept word for word.
-/// This renderer does not emit the fork's watcher-based auto-sync and pending-sync sections.
 pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatch>) -> String {
     let mut lines: Vec<String> = vec!["**Ting Status**".into(), String::new()];
     if let Some(mismatch) = mismatch {
@@ -87,6 +72,11 @@ pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatc
     for (language, n) in facts.files_by_language.iter().filter(|(_, n)| *n > 0) {
         let parsed = facts.parsed_by_language.iter().find(|(name, _)| name == language).map(|(_, p)| *p);
         lines.push(language_line(language, *n, parsed));
+    }
+    let section = lineage_section(&facts.lineage);
+    if !section.is_empty() {
+        lines.push(String::new());
+        lines.push(section);
     }
     lines.join("\n")
 }

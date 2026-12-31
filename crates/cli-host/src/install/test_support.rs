@@ -26,6 +26,14 @@ impl Fixture {
         };
         Self { temp, env, system }
     }
+    pub fn grok(&mut self, list: &str) -> String {
+        self.write("bin/grok", "");
+        self.env.path = Some(self.home("bin").display().to_string());
+        let grok = self.home("bin/grok").display().to_string();
+        self.system.outputs.push((format!("{grok} mcp list --json"), list.to_owned()));
+        self.env.system = Box::new(self.system.clone());
+        grok
+    }
     pub fn home(&self, path: &str) -> PathBuf { self.env.home.join(path) }
     /// `rel` under the state dir the server of this fixture's environment uses by default.
     pub fn state(&self, rel: &str) -> PathBuf {

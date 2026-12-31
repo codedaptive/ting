@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::*;
 #[test] fn followups_name_methods_without_turning_paths_or_local_functions_into_owners() {
     assert_eq!(follow_up_name("as_sql","method",Some("SQLCompiler::as_sql")),"SQLCompiler.as_sql");

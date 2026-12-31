@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Each kind shape calibrates once; a cached unsupported order retains the SQL fallback.
 
 mod integration {

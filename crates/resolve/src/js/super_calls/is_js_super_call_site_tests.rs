@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_js_super_call_site::is_js_super_call_site;
 use ::resolve_base::{context::MemoryContext, test_support::uref};
 use ::shared::{EdgeKind, Language};

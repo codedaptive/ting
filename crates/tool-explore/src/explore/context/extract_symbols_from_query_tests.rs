@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 #[test]
 fn identifier_patterns_precede_plain_words_and_common_words_drop() {

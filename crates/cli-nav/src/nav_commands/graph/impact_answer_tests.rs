@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The impact command through the impact tool's JSON answer: the fork's text with entries reached only through
 //! uncertain edges marked (SPEC-ting-server rule 49), or the not-found line, then one blank line and the end
 //! lines of rules 45 and 53; `--json` is the tool's object as it is.
@@ -50,11 +51,10 @@ fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String 
 #[test]
 fn zut_impact_answer() {
     let p = project();
-    // The fixture's index records no revision; whether its last job finished and its write count come from it.
     let state = layer_state(&p);
     assert_eq!(state.recorded_revision, None);
     let unfinished: Option<&str> =
-        (state.completion != IndexCompletion::Complete).then_some("the index's last build or sync did not finish");
+        (state.completion != IndexCompletion::Complete).then_some("the index's last build or sync did not finish, and a sync is finishing it");
     let index = format!("Index: no revision write {}\n", state.writes);
     let found_end = match unfinished {
         Some(detail) => format!("May be missing edges: 1 edge bound by name only; {detail}"),
@@ -94,4 +94,44 @@ fn zut_impact_answer() {
     let expected_kinds: &[&str] = if unfinished.is_some() { &["name-only", "incomplete-index"] } else { &["name-only"] };
     assert_eq!(kinds, expected_kinds);
     assert_eq!((&value["indexState"][0]["revision"], &value["indexState"][0]["writes"]), (&Value::Null, &json!(state.writes)));
+}
+
+mod integration {
+    use super::*;
+    use ::tool_nav::handlers::impact::handle_impact;
+    use ::tool_support::completeness::state_end_lines;
+    use serde_json::Map;
+
+    fn project() -> TestProject {
+        let node = |id: &str, name: &str, path: &str| -> Node {
+            serde_json::from_value(json!({
+                "id": id, "kind": "function", "name": name, "qualifiedName": name, "filePath": path,
+                "language": "typescript", "startLine": 1, "endLine": 2, "startColumn": 0, "endColumn": 0, "updatedAt": 0,
+            }))
+            .unwrap()
+        };
+        let edge: Edge = serde_json::from_value(json!({"source": "c", "target": "p", "kind": "calls"})).unwrap();
+        TestProject::with_rows("nav-impact-state", &[node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")], &[edge], &[], true)
+    }
+
+    #[test]
+    fn zit_state_end_lines_end_the_tools_text_answer() {
+        let p = project();
+        let project = p.open();
+        for symbol in ["parseToken", "zzzq"] {
+            let args = |format: Option<&str>| -> Map<String, Value> {
+                let mut args = Map::new();
+                args.insert("symbol".into(), json!(symbol));
+                if let Some(format) = format {
+                    args.insert("format".into(), json!(format));
+                }
+                args
+            };
+            let value: Value = serde_json::from_str(&handle_impact(&project, &args(Some("json")), None).content[0].text).unwrap();
+            let text = handle_impact(&project, &args(None), None).content[0].text.clone();
+            let lines = state_end_lines(&value);
+            assert!(format!("{text}\n").ends_with(&format!("\n\n{lines}")), "{symbol}: {text:?} does not end with {lines:?}");
+        }
+        project.close().unwrap();
+    }
 }

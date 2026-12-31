@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779: src/extraction/languages/c-cpp.ts:169-190; __tests__/c-cpp-member-type-refs.test.ts:121-163.
 use super::collect_c_type_names::collect_c_type_names;
 use super::sibling_test_support::{find, with_syntax};

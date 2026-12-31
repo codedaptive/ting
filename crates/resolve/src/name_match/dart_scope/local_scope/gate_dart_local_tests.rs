@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Contract cases for the Dart local-scope gate.
 
 use super::gate_dart_local::gate_dart_local;

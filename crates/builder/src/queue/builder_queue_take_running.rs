@@ -1,17 +1,17 @@
-//! `BuilderQueue::take_running`: end the running job's turn.
+use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use super::{BuilderQueue, BuilderQueueError, QueuedJob};
+use super::{BuilderQueue, BuilderQueueError, QueuedJob, JOB_STARTS};
 
 impl BuilderQueue {
-    /// The running job when its id is `id`; nothing runs after. `NotRunning` (and the running job is kept) when `id`
-    /// is not the running job.
+
     pub(super) fn take_running(&mut self, id: &str) -> Result<QueuedJob, BuilderQueueError> {
-        match self.running.take() {
-            Some(job) if job.id == id => Ok(job),
-            other => {
-                self.running = other;
-                Err(BuilderQueueError::NotRunning { id: id.to_string() })
-            }
-        }
+        let index = self.running.iter().position(|job| job.id == id)
+            .ok_or_else(|| BuilderQueueError::NotRunning { id: id.to_string() })?;
+        let _ = self.starts.delete(
+            JOB_STARTS,
+            &StoragePredicate::Eq(Column::new(JOB_STARTS, "id"), TypedValue::Text(id.into())),
+        );
+        self.runners.remove(id);
+        Ok(self.running.remove(index))
     }
 }

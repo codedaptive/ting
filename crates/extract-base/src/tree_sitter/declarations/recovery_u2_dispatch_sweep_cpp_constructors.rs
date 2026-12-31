@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, dispatch sweep: the pinned C++ constructor prototype rung (f2b04c92 tree-sitter.ts:1585-1588) runs
 //! before the declaration ladder. A `declaration` with no `type` field, directly in a class, struct or union body,
 //! whose function declarator names the owner (languages/c-cpp.ts:2744-2750), is extracted as a method and its

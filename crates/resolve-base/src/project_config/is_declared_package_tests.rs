@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Which specifiers are packages from outside the repository: manifests, built-ins, runtime prefixes, frameworks.
 
 use serde_json::json;

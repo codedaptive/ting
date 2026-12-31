@@ -16,7 +16,7 @@ enum Startup<T> {
 
 /// Starts through `start_service` (waiting out a busy queue for at most `busy_wait`, trying every `retry`), but
 /// a `Signalled` on `heard` before a try ends the wait: `Ok(None)`, and no later try. The queue-busy wait is a
-/// Tessera-only step; the fork handles a signal during startup because its handlers are registered before it
+/// Ting-only step; the fork handles a signal during startup because its handlers are registered before it
 /// starts (4fdda779 main.ts:165-175), and this gives that signal the same effect here.
 pub(super) fn start_until_stopped<T>(
     mut start: impl FnMut() -> Result<T, BuilderQueueError>,

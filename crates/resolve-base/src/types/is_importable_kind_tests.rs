@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Members that live inside a type are never importable.
 
 use super::is_importable_kind;

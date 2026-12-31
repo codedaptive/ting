@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::gate_dart_self_reference::gate_dart_self_reference;
 use ::resolve_base::test_support::uref;
 use ::resolve_base::types::{ResolvedBy, ResolvedRef};

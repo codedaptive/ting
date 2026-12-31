@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `python_package_binds`: whether a package's `__init__.py` binds what `from P import N` names.
 
 use super::test_fixture::{project, python_decl};

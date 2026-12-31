@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Text output (fork 4fdda779 src/bin/codegraph.ts:2984-2998).
 
 use super::{print_implementations_text, CollectedImplementations, ImplementationRow, ImplementationsAnswer};

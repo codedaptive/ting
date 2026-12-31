@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, docstrings: the pinned `docstringFor` returns the body docstring when there is no preceding comment,
 //! keeps the preceding comment when the body is empty, and documents nothing when neither source exists. These are
 //! guards on covered combinations, not RED cases.

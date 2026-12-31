@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LruMemo::get`: a hit gives a copy and refreshes the entry, a miss gives nothing.
 
 use super::lru_memo::LruMemo;

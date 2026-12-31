@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::leading_declaration_follows;
 
 fn check(code: &str) -> bool {

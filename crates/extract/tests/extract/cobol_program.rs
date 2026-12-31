@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Program structure, call sites and COPY statements.
 use super::cobol_support::{contains, extract, node, reference, PROGRAM};
 use ::shared::{EdgeKind, NodeKind, ReferenceKind};

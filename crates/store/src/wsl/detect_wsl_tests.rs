@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `detect_wsl`: the Linux decision, and the real answer on this host.
 
 use super::detect_wsl::{detect_wsl, wsl_from};

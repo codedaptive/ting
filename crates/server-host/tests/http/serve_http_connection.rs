@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Real loopback TCP, one connection per row: `serve_http_connection` takes a `TcpStream`.
 
 use crate::support::test_shared;

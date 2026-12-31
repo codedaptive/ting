@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::js_parameter_binds::js_parameter_binds;
 
 /// Fork name-matcher.ts:14024-14067: from the `(` at 0, whether the list declares `x` and opens a body or an arrow.

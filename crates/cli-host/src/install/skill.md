@@ -21,3 +21,7 @@ Pass the project's root as `projectPath` on every call.
 ## Command line
 
 `{program} explore "<names or question>"`, `{program} node <symbol>`, `{program} callers <symbol>`, `{program} impact <symbol>`, `{program} status`, `{program} sync`. `{program} --help` lists the public commands.
+
+## Tokens saved
+
+When the tokens-saved line is on, a text answer that replaces reading may open with `[ccting] saved ≈ N tokens (estimate)`. N estimates the reading the answer replaced: the files holding the symbols it shows, at characters / 4, less the answer. It is information only and asks nothing of you. `{program} stats` sums the recorded estimates.

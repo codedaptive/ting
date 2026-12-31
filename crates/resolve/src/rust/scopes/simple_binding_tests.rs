@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::simple_binding::simple_binding;
 
 #[test]

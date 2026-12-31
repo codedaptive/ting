@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `record_caught_up` atomically records metadata and clears only the target's copied-in mark.
 
 mod integration {

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::resolve_workers_from_env::resolve_workers_from_env;
 
 #[test]

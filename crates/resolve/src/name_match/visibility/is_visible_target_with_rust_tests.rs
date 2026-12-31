@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_visible_target_with_rust::is_visible_target_with_rust;
 use crate::driver::go::GoMemo;
 use crate::rust::RustMemo;
@@ -11,6 +12,7 @@ use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_typed_mark_does_not_bypass_the_test_suite_gate() {
     let src = "fn f() { here(); }";
     let ctx = rust_project(&[

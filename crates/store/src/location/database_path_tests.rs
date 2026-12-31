@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `database_path`: the index file under the project's data directory.
 
 use std::path::Path;

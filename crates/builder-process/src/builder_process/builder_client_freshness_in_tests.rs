@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::apply_message::apply_message;
 use super::builder_client_test_support::script;
 use super::BuilderClient;
@@ -7,14 +8,14 @@ mod integration {
     use super::*;
 
     fn fresh(watching: bool) -> BuilderFreshness {
-        BuilderFreshness { root: "/x/r".into(), watching, degraded_reason: None, recovering: false, pending_files: vec![] }
+        BuilderFreshness { root: "/x/r".into(), watching, caught_up: true, degraded_reason: None, recovering: false, pending_files: vec![] }
     }
 
     // Each folder's hold has its own last push (SPEC rule 39); the folder is keyed as the builder keys it, trimmed.
     #[test]
     fn freshness_in_answers_the_last_push_for_that_folder() {
         let (mut options, _) = script("");
-        options.program = "/nonexistent/tessera".into();
+        options.program = "/nonexistent/ting".into();
         let client = BuilderClient::start(options);
         assert_eq!(client.freshness_in("/x/r", Some("cg-alt")), None);
         for (folder, watching) in [(None, true), (Some("cg-alt"), false)] {

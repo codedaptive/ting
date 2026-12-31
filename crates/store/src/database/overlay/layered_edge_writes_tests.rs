@@ -1,11 +1,15 @@
+// codechi:test rit
 //! Longer than its code: the override case reads the overlay's `edge_overrides` row back column by column, and the
 //! watermark case writes a base and then the overlay.
 
 mod integration {
+    use std::collections::BTreeSet;
+
     use persistence_kit::TypedValue;
     use shared::EdgeKind;
     use crate::database::test_store::{edge, writer};
-    use crate::{EdgeKey, EdgeWrites, FileWrites, IndexLayer, LayeredStore, StoreBatch};
+    use crate::layer_file::OverrideCause;
+    use crate::{EdgeKey, EdgeWrites, FileWrites, HideCauses, IndexLayer, LayeredStore, StoreBatch};
 
     #[test]
     fn zit_deleting_base_edge_records_one_override_and_counts_only_visible_rows() {
@@ -14,14 +18,15 @@ mod integration {
         base.write_batch(&StoreBatch { edges: &[value.clone()], ..Default::default() }).unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         let key = EdgeKey::from(&value);
+        let causes = HideCauses::from([(key.clone(), BTreeSet::from([OverrideCause::Name("b".into())]))]);
         let before = layer.content_revision().unwrap();
-        assert_eq!(EdgeWrites::delete_edges_by_key(&layer, &[key.clone()]).unwrap(), 1);
+        assert_eq!(EdgeWrites::delete_edges_by_key(&layer, &[key.clone()], &causes).unwrap(), 1);
         let changed = layer.content_revision().unwrap();
         assert!(changed > before);
-        assert_eq!(EdgeWrites::delete_edges_by_key(&layer, &[key]).unwrap(), 0);
+        assert_eq!(EdgeWrites::delete_edges_by_key(&layer, &[key], &causes).unwrap(), 0);
         assert_eq!(layer.content_revision().unwrap(), changed);
         let missing = EdgeKey::from(&edge("none", "b", EdgeKind::Calls, Some(7)));
-        assert_eq!(EdgeWrites::delete_edges_by_key(&layer, &[missing]).unwrap(), 0);
+        assert_eq!(EdgeWrites::delete_edges_by_key(&layer, &[missing], &HideCauses::new()).unwrap(), 0);
         let rows = layer.overlay.rows().query_projected("edge_overrides", &["source", "target", "kind", "line", "col"], None, &[], None, None).unwrap();
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].get("source"), Some(&TypedValue::Text("a".into())));

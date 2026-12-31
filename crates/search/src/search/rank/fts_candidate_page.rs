@@ -1,10 +1,11 @@
-//! `fts_candidate_page`: the fork's `searchNodesFTS` (queries.ts:2140-2218), on the search sidecar and the store.
-
 use std::collections::BTreeSet;
 
+use super::answer_key::answer_key;
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
+use super::Fts5CorpusStats;
+use super::ViewTotals;
 use ::shared::Node;
 use ::store::Store;
 use crate::search::corpus::SearchReader;
@@ -16,32 +17,20 @@ use crate::search::rank::FORK_BM25_WEIGHTS;
 use ::fts_tokens::fts_tokens;
 use ::fts_tokens::FtsToken;
 
-/// The rows FTS5 returns for the fork's `"term"* OR "term"* ...` query over `text`, with `|bm25(nodes_fts, 0, 20,
-/// 5, 1, 2)|` as each one's score.
-///
-/// The phrases are `fts_phrases(text)`, each tokenized as FTS5 does (`fts_tokens`), its last token a prefix; none
-/// means no FTS query (empty). A phrase whose text has no tokens (`->`) matches nothing and adds nothing, as FTS5
-/// does (the oracle's R4 probe). The sidecar offers the nodes holding every token of a phrase
-/// (`SearchReader::phrase_matches`), and `layer_ids` (an overlay's own nodes, which the sidecar never indexed) are
-/// offered beside them, so both are matched, filtered, scored and cut together; each offered node is read from the store (`nodes_by_ids`; one the store no
-/// longer has is dropped) and its five columns tokenized again, which settles adjacency per column and gives the
-/// instance counts. Every node holding at least one phrase is a match; a phrase's match count, the sidecar's corpus
-/// totals and the node's token count give FTS5's bm25 exactly (`fts5_bm25`).
-///
-/// Ordered by bm25 (most negative first), then row order (the catalog's); then `filters`, then `offset`, then at
-/// most `take()`, the caller's page size (queries.ts:2204-2208), asked only after every read so a page size
-/// that would overflow is never computed for a text with no phrases; `None` gives an empty page. A node the
-/// catalog does not hold (written after the catalog's revision) is left out.
 pub(crate) fn fts_candidate_page(
     store: &Store,
     catalog: &NodeCatalog,
     reader: &mut SearchReader,
     text: &str,
     layer_ids: &[String],
+    view_totals: ViewTotals,
     filters: &CandidateFilters,
     take: impl FnOnce() -> Option<usize>,
     offset: usize,
 ) -> Result<Vec<Candidate>, String> {
+    let Some(corpus) = corpus(store, view_totals)? else {
+        return Ok(Vec::new());
+    };
     let phrases: Vec<Vec<FtsToken>> = fts_phrases(text)
         .iter()
         .map(|term| fts_tokens(term))
@@ -78,12 +67,11 @@ pub(crate) fn fts_candidate_page(
             matched.iter().filter(in_row).count() as i64
         })
         .collect();
-    let corpus = reader.corpus_stats()?;
-    let mut scored: Vec<(f64, i64, String)> = Vec::new();
+    let mut scored: Vec<(f64, Node)> = Vec::new();
     for (node, instances, tokens) in matched {
-        let Some(&at) = catalog.by_id.get(&node.id) else {
+        if !catalog.by_id.contains_key(&node.id) {
             continue;
-        };
+        }
         if !filters.admits(node.kind, node.language, &node.name, &node.file_path) {
             continue;
         }
@@ -96,9 +84,12 @@ pub(crate) fn fts_candidate_page(
             })
             .collect();
         let bm25 = fts5_bm25(&corpus, &in_row, tokens, &FORK_BM25_WEIGHTS);
-        scored.push((bm25, catalog.rows[at].row_id, node.id));
+        scored.push((bm25, node));
     }
-    scored.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    scored.sort_by(|a, b| {
+        a.0.total_cmp(&b.0)
+            .then_with(|| answer_key(&a.1).cmp(&answer_key(&b.1)))
+    });
     let Some(take) = take() else {
         return Ok(Vec::new());
     };
@@ -106,9 +97,17 @@ pub(crate) fn fts_candidate_page(
         .into_iter()
         .skip(offset)
         .take(take)
-        .map(|(bm25, _, id)| Candidate {
-            id,
+        .map(|(bm25, node)| Candidate {
+            id: node.id,
             score: bm25.abs(),
         })
         .collect())
+}
+
+fn corpus(store: &Store, view_totals: ViewTotals) -> Result<Option<Fts5CorpusStats>, String> {
+    match view_totals {
+        ViewTotals::Store => super::view_corpus_stats(store),
+        ViewTotals::Read(totals) => Ok(Some(totals)),
+        ViewTotals::Unread => Ok(None),
+    }
 }

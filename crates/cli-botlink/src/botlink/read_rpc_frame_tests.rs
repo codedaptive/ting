@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{bot_failure, read_rpc_frame, BotExit};
 use serde_json::json;
 use std::io::{Cursor, Read};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Lua fallback contracts from fork 4fdda779 and luvit/luvit a63febcb.
 
 mod integration {

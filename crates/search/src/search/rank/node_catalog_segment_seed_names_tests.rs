@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::rank_fixture::{catalog, catalog_with_vocab, node};
 
 fn words(list: &[&str]) -> Vec<String> {

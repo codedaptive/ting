@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::read_one_state`: a quiet store answers with its state; writes and changes to `indexed_at_commit`, `write_count`, `index_incomplete` or `copied_in` send the read round again.
 
 mod integration {
@@ -24,6 +25,7 @@ mod integration {
                 recorded_revision: Some("abc123".into()),
                 writes: 1,
                 completion: IndexCompletion::Complete,
+                origin: None,
             }],
         };
         let reader = Store::open_reader(store.path()).unwrap();

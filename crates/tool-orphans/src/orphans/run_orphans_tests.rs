@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::Path;
 use crate::handlers::orphans::OrphansArgs;
 use crate::orphans::{run_orphans, OrphansAnswer, OrphansIo, SearchHits};
@@ -10,7 +11,7 @@ use super::fake_file_reads_tests::FakeFileReads;
 use super::fake_orphans_io_tests::FakeIo;
 use super::fake_orphans_store_tests::{node, FakeStore};
 use super::fake_vcs_tests::FakeVcs;
-use vcs::{ChangedPath, ChangeKind, Changes};
+use vcs::{ChangedPath, ChangeKind, Changes, VcsError};
 
 struct BorrowedIo<'a>(&'a FakeIo);
 
@@ -25,7 +26,7 @@ fn run(vcs: &FakeVcs, store: &FakeStore, io: &FakeIo, base: Option<&str>, format
 }
 
 fn run_unheld(vcs: &FakeVcs, store: &FakeStore, io: &FakeIo, base: Option<&str>, format: Option<&str>, unheld: NotIndexedCounts) -> OrphansAnswer {
-    run_orphans(vcs, store, &FakeFileReads, &FakeFileReads, &|_| Box::new(BorrowedIo(io)), Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }, unheld).unwrap()
+    run_orphans(vcs, store, &FakeFileReads, &FakeFileReads, &::source_files::DiskFileSource, &|_| Box::new(BorrowedIo(io)), Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }, unheld).unwrap()
 }
 
 #[test]
@@ -33,7 +34,7 @@ fn run_orphans_calls_factory_once_with_trimmed_merge_base() {
     let revisions = RefCell::new(Vec::new());
     let vcs = FakeVcs { ancestor: Some(" 0123456789abcdef\n".into()), ..Default::default() };
     let io = FakeIo::default();
-    let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads, &|revision: &Revision| {
+    let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads, &::source_files::DiskFileSource, &|revision: &Revision| {
         revisions.borrow_mut().push(revision.0.clone());
         Box::new(BorrowedIo(&io))
     }, Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: None }, NotIndexedCounts::default()).unwrap();
@@ -54,7 +55,7 @@ fn run_orphans_does_not_call_factory_on_guidance_failures() {
     for (vcs, base) in cases {
         let calls = RefCell::new(Vec::new());
         let io = FakeIo::default();
-        let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads, &|revision: &Revision| {
+        let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads, &::source_files::DiskFileSource, &|revision: &Revision| {
             calls.borrow_mut().push(revision.0.clone());
             Box::new(BorrowedIo(&io))
         }, Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: None }, NotIndexedCounts::default()).unwrap();
@@ -102,11 +103,49 @@ fn unread_ranges_in_modified_and_renamed_files_are_refused() {
 }
 
 #[test]
+fn run_orphans_names_changed_paths_not_read_when_sparse_membership_is_unknown() {
+    use shared::test_support::{FileSourceFixture, MemoryFileSource};
+
+    let root = Path::new("/fixture");
+    let files = MemoryFileSource::from_fixture(root, &FileSourceFixture::contract(), None, false);
+    let vcs = FakeVcs {
+        root_error: VcsError::Unavailable,
+        changes: Some(Changes {
+            paths: vec![
+                ChangedPath { path: "src/a.ts".into(), kind: ChangeKind::Added },
+                ChangedPath { path: "src/b.ts".into(), kind: ChangeKind::Added },
+            ],
+            patch: Some(String::new()),
+        }),
+        ..Default::default()
+    };
+    let io = FakeIo::default();
+    let answer = run_orphans(
+        &vcs,
+        &FakeStore::default(),
+        &FakeFileReads,
+        &FakeFileReads,
+        &files,
+        &|_| Box::new(BorrowedIo(&io)),
+        root,
+        &OrphansArgs { base: Some("base".into()), format: None },
+        NotIndexedCounts::default(),
+    ).unwrap();
+    assert!(matches!(
+        &answer,
+        OrphansAnswer::ReadGuidance { text, why, used }
+            if text.contains("not read") && text.contains("src/a.ts") && text.contains("src/b.ts")
+                && why.contains("not read") && used.is_empty()
+    ), "{answer:?}");
+    assert_eq!(vcs.root_calls.get(), 1);
+}
+
+#[test]
 fn output_format_is_selected() {
     let vcs = FakeVcs::default(); let store = FakeStore::default(); let io = FakeIo::default();
     let output = |completeness: Completeness| OrphansOutput { basis: "base...HEAD".into(), merge_base: "0123456789abcdef".into(), report: OrphansReport::default(), completeness, index_state: vec![], stale_files: vec![] };
-    let unheld_two = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "2 files not in the index".into() }] };
-    let unheld_data = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::DataFiles, detail: "3".into() }] };
+    let unheld_two = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "2 files not in the index".into() }], data_files: 0 };
+    let unheld_data = Completeness { reasons: vec![], data_files: 3 };
     let counts = |code, data| NotIndexedCounts { code, data };
     let rows = [(None, counts(0, 0), false, Completeness::default()), (Some("text"), counts(0, 0), false, Completeness::default()), (Some("json"), counts(0, 0), true, Completeness::default()), (None, counts(2, 0), false, unheld_two), (None, counts(0, 3), false, unheld_data)];
     for (format, unheld, json, completeness) in rows {

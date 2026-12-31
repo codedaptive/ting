@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Keyword-prefixed identifiers from vbnet-keyword-prefixed-names.test.ts.
 use ::shared::{NodeKind, Visibility};
 use super::vbnet_support::{extract, node};

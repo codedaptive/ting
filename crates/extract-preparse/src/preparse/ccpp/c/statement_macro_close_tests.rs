@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::statement_macro_close;
 use ::source_files::js::line_ranges;
 

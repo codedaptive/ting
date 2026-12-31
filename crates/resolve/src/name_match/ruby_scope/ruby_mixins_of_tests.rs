@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `rubyMixinsOf` (name-matcher.ts:8914-8943).
 
 use super::ruby_fixture::{ruby_node, ruby_project};

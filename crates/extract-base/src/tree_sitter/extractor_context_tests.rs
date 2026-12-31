@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ExtractorContext`: the per-extraction state a hook reads. A `begin_file` probe records what it sees as Constant
 //! nodes, so each assertion reads the extraction's output (f2b04c92 tree-sitter.ts:837-924, walkDeclaredTypes
 //! 1019-1022).

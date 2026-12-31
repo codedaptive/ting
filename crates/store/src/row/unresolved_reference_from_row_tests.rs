@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `unresolved_reference_from_row`: the fork's `SELECT * FROM unresolved_refs` readers, and round trips.
 
 use super::unresolved_reference_to_columns_tests::bare_reference;

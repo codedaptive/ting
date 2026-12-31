@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LayeredStore::base_pin`: the stored pin, `None` without one, an error for text that is not a revision.
 
 mod integration {

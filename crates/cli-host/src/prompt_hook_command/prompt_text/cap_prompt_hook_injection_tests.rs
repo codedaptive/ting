@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::cap_prompt_hook_injection::cap_prompt_hook_injection;
 use super::claude_code_inline_hook_output_limit::CLAUDE_CODE_INLINE_HOOK_OUTPUT_LIMIT;
 use super::prompt_hook_injection_max::PROMPT_HOOK_INJECTION_MAX;

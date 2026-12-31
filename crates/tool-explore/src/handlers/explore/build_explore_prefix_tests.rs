@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     build_explore_prefix::build_explore_prefix,
     explore_test_fixture::{context, gather, project},
@@ -9,7 +10,7 @@ fn rit_the_source_guarantee_is_the_pinned_mcp_text() {
     let project = fixture.open();
     let g = gather();
     let flow = ExploreFlow::default();
-    let text = build_explore_prefix(&context(&project, &g, &flow), None, "")
+    let text = build_explore_prefix(&context(&project, &g, &flow), None, "", &|_| true)
         .unwrap()
         .lines
         .join("\n");
@@ -31,6 +32,7 @@ fn rit_a_nonempty_flow_precedes_the_heading_and_moves_the_summary_slot() {
         &context(&project, &g, &flow),
         None,
         "**Flow**\n\n1. alphaFlow\n",
+        &|_| true,
     )
     .unwrap();
     assert_eq!(prefix.summary_index, 3);

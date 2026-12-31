@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{is_go_outside_import, GoImport, GoMemo};
 use ::resolve_base::context::MemoryContext;
 

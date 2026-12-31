@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_index::TestIndex;
 use ::store::StoreError;
 

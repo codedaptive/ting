@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::dotnet_type_position_filter::dotnet_type_position_filter;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::MemoryContext;

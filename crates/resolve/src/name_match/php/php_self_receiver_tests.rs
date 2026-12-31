@@ -1,3 +1,4 @@
+// codechi:test rit
 //! How a bare PHP method name was written at its call site (fork `name-matcher.ts:9177-9190`).
 
 use super::php_self_receiver::php_self_receiver;

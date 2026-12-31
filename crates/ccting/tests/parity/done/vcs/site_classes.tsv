@@ -1,0 +1,25 @@
+# Done 9's classified source sites (read by done/vcs/run_done_9.rs through read_site_classes; judged by judge_sites).
+# Columns, tab-separated: path, needle (text the site's line holds), class, why.
+#
+# The rules (for this check, under server spec rule 19), each report line carrying its rule's text:
+# - a question to version control: a git spawn (Command::new("git"), git2 or gix in production code): a failure;
+# - a question to version control: reads version control's files or state (a production `.git` site, or a git
+#   folder's state file joined to a path or a `.git` pointer's `gitdir:` content, not listed here as a name-filter:
+#   a read of a git folder's contents, or a stat of `<dir>/.git` to find or judge a repository): a failure;
+# - a name test on a path: reads no version-control file or state (class name-filter: a walk or watcher skipping a
+#   path segment called .git, a skip list holding ".git", or a match of a relative path against ".git/info/exclude"):
+#   listed, not judged;
+# - test code: listed apart, not judged (server spec rule 19 exempts the test helpers that build real repos)
+#   (tests/ folders, *_tests.rs, test-support files);
+# - build script: not production code, not judged (build.rs and the crate-root build/ modules it includes).
+# A row is added only after reading its site in the code.
+crates/resolve-base/src/cargo_manifest/expand_rust_members.rs	"node_modules", ".git", "dist"	name-filter	SKIP_DIRS, the Cargo member glob walk's skip list, holds ".git"
+crates/resolve-base/src/workspace_packages/collect_path_deps.rs	".git",	name-filter	SKIP_DIRS, the path-dependency walk's skip list, holds ".git"
+crates/source-files/src/discover/git/find_nested_git_repos.rs	name == ".git"	name-filter	the nested-repository walk does not descend into a folder called .git
+crates/source-files/src/discover/walk/count_unheld_ignored.rs	name == ".git"	name-filter	the ignored-file count skips an entry called .git
+crates/source-files/src/discover/walk/has_git_or_index_part.rs	part == ".git"	name-filter	a listed path with a part called .git lies in .git, which discovery never enters
+crates/source-files/src/discover/walk/include_walk_walk.rs	name == ".git"	name-filter	the file walk skips an entry called .git
+crates/source-files/src/discover/walk/scan_directory_walk.rs	name == ".git"	name-filter	the directory scan skips an entry called .git
+crates/store/src/location/find_indexed_subproject_roots_in.rs	"node_modules", ".git", ".svn"	name-filter	SUBPROJECT_SCAN_SKIP, the subproject walk's skip list, holds ".git"
+crates/watcher/src/watcher/is_always_ignored.rs	part == ".git"	name-filter	an event path with a segment called .git is ignored
+crates/watcher/src/watcher/is_scope_file.rs	".git/info/exclude"	name-filter	GIT_INFO_EXCLUDE, the name a relative path is matched against: a relative path matched against .git/info/exclude is a scope file

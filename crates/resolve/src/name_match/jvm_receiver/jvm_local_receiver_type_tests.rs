@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A JVM receiver's type read from its local or parameter declaration in the function around the call.
 
 use super::jvm_local_receiver_type::jvm_local_receiver_type;

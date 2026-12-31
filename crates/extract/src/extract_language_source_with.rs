@@ -11,7 +11,7 @@ use ::shared::{ExtractionResult, Language};
 /// and other languages use `extract_markup_file_with`. A kernel `Defer` tries the language's error-recovering
 /// walker when available, as in `src/extraction/tree-sitter.ts:10238-10251` at 4fdda779; other errors,
 /// and deferrals without a walker, are returned unchanged.
-/// For Rust, a Tessera pass of its own then appends to either path's result the macro-body calls that path left
+/// For Rust, a Ting pass of its own then appends to either path's result the macro-body calls that path left
 /// unread (`append_rust_macro_calls`): the kernel reads the arguments of the standard expression macros (`assert!`,
 /// `format!`, `vec!` and the like), so after it the pass adds the calls in other macro bodies, `macro_rules!` ones
 /// among them; the walker reads no macro token tree for calls, so after it the pass adds them all.

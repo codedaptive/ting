@@ -1,5 +1,4 @@
-//! `BULK_WINDOW_INDEXES`: each name is one declared, non-unique store index, and none repeats.
-
+// codechi:test zut
 use super::bulk_window_indexes::BULK_WINDOW_INDEXES;
 use super::store_indices::store_indices;
 

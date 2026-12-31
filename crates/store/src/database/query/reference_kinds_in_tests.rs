@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `reference_kinds_in`: no kinds give no filter; kinds give their text forms.
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};

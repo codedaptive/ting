@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's parse-error rule (`src/extraction/tree-sitter.ts`, lines 1068-1094): a warning `parse_error` when the tree
 //! has errors and no symbol survived; the file is still indexed. The input is chosen so that no symbol can survive.
 

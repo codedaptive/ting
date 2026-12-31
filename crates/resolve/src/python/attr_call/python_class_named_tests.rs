@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{python_attr_class, python_class_named, PythonAttrAnswer, PythonDefKind, PythonTypeAnswer};
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

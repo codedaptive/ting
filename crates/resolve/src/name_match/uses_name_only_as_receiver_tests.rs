@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Receiver-only uses, fork name-matcher.ts:4387-4406.
 
 use super::uses_name_only_as_receiver::uses_name_only_as_receiver;

@@ -1,8 +1,4 @@
-//! CLI file JSON: one object whose `files` entries keep the fork's field order (path, isTest, language, nodeCount,
-//! size, errors) and optional error fields, followed by the answer's state members (SPEC-ting-server rules 53 and 56).
-
 use ::shared::FileRecord;
-use ::shared::is_test_path;
 use ::shared::Severity;
 use serde::Serialize;
 use serde_json::{Map, Value};
@@ -13,6 +9,7 @@ use std::io::{self, Write};
 struct FileView<'a> {
     path: &'a str,
     is_test: bool,
+    reads_env: Option<bool>,
     language: &'a str,
     node_count: u32,
     size: u64,
@@ -40,7 +37,8 @@ pub(crate) fn print_files_json(
         .iter()
         .map(|file| FileView {
             path: &file.path,
-            is_test: is_test_path(&file.path),
+            is_test: file.is_test(),
+            reads_env: file.reads_env,
             language: file.language.as_str(),
             node_count: file.node_count,
             size: file.size,

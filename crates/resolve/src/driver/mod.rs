@@ -38,6 +38,7 @@ mod promote_edge_kind;
 mod razor;
 mod reference_resolver;
 mod reference_resolver_new;
+mod reference_resolver_rust_memo;
 mod reference_resolver_with_imports;
 mod resolve_all;
 mod resolve_all_with_progress;
@@ -47,6 +48,7 @@ mod resolve_function_value;
 mod resolve_member_chain;
 mod resolve_one;
 mod resolve_one_inner;
+mod resolve_python_runtime_global;
 mod run_scope;
 mod swift_implicit_self_methods;
 mod type_qualified_call_edges;
@@ -55,6 +57,7 @@ mod via_import;
 mod via_rust_path;
 mod visible_name_match;
 mod with_frameworks;
+pub(crate) use is_prerequisite::is_prerequisite;
 pub(crate) use owner_type_call_edges::owner_type_call_edges;
 pub use reference_resolver::ReferenceResolver;
 #[cfg(test)]
@@ -103,6 +106,8 @@ mod is_go_stdlib_dropped_call_tests;
 #[cfg(test)]
 mod is_js_built_in_or_external_tests;
 #[cfg(test)]
+mod is_prerequisite_tests;
+#[cfg(test)]
 mod is_unresolved_js_member_call_tests;
 #[cfg(test)]
 mod match_cfml_component_tests;
@@ -119,9 +124,13 @@ mod match_rust_scoped_fallback_tests;
 #[cfg(test)]
 mod owner_type_call_edges_tests;
 #[cfg(test)]
+mod reference_resolver_rust_memo_tests;
+#[cfg(test)]
 mod resolve_all_tests;
 #[cfg(test)]
 mod resolve_all_with_progress_tests;
+#[cfg(test)]
+mod resolve_all_with_progress_stop_tests;
 #[cfg(test)]
 mod resolve_framework_or_ordinary_tests;
 #[cfg(test)]
@@ -166,6 +175,8 @@ mod resolve_one_scoped_fallback_tests;
 mod resolve_one_tests;
 #[cfg(test)]
 mod resolve_one_type_parameter_tests;
+#[cfg(test)]
+mod resolve_python_runtime_global_tests;
 #[cfg(test)]
 mod swift_implicit_self_methods_tests;
 #[cfg(test)]

@@ -1,9 +1,9 @@
 //! A builder service driven over a pair of in-memory line channels, for the builder's validation tests. `JobLines`
 //! (here with `wait_for_within`), `Wire` (here with `freshness` and `drain`), which the original does not have,
 //! `options`, `in_process`, `EVENT_HANG_GUARD` and `OPEN_WAIT` mirror the same items in
-//! crates/tessera/tests/sync/builder_service_support.rs (`in_process` there is `in_process_with` and no options edit),
+//! crates/ccting/tests/sync/builder_service_support.rs (`in_process` there is `in_process_with` and no options edit),
 //! except that here the service's `log` lines are recorded too, in a second `JobLines`, so a failed wait can show
-//! them; `END_WAIT` mirrors `LIMIT` in crates/tessera/tests/sync/builder_process_support.rs.
+//! them; `END_WAIT` mirrors `LIMIT` in crates/ccting/tests/sync/builder_process_support.rs.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -145,6 +145,7 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>, log:
         }),
         job_log: Arc::new(move |line: &str| jobs.push(line)),
         log: Arc::new(move |line: &str| log.push(line)),
+        fault_log: Arc::new(::host_lock::fault_log::RecordingFaultLog::default()),
         watch_options: Arc::new(move || {
             let _keep_home = &home;
             let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
@@ -159,6 +160,8 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>, log:
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,
+        worker: None,
+        reservations: Arc::new(::builder::UnboundedReservations::default()),
         env: Arc::new(|name: &str| std::env::var(name).ok()),
     }
 }

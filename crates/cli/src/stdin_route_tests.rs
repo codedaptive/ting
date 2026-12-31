@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Which command a word reaches with stdin, read from what that command prints and what it reads.
 
 use super::stdin_route::stdin_route;

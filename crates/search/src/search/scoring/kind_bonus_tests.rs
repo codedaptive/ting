@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `kind_bonus`: the fork's `kindBonus` table (query-utils.ts:483-510).
 
 use ::shared::NodeKind;

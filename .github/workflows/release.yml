@@ -37,7 +37,6 @@ env:
   RELEASE_TAG: ${{ github.ref_name }}
 
 jobs:
-  # ---- macOS (arm64 and x86_64) ----
   build-macos:
     name: Build macOS ${{ matrix.arch }}
     if: ${{ startsWith(github.ref, 'refs/tags/') || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'macos' }}
@@ -50,17 +49,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # xcode-27 is the organization's macOS arm64 runner label (as mootx01-ce's release uses); the org
-          # has no hosted macos-14.
           - arch: arm64
-            runner: xcode-27
+            runner: blacksmith-12vcpu-macos-27
             target: aarch64-apple-darwin
             smoke: true
-          # Built on the arm64 runner for the x86_64 target; an Intel binary is not run there.
-          - arch: x86_64
-            runner: xcode-27
-            target: x86_64-apple-darwin
-            smoke: false
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
@@ -78,7 +70,7 @@ jobs:
       - name: Fetch dependencies
         run: cargo fetch --locked
 
-      # xcode-27 is a macOS 27 host; the target is pinned so the binary declares a minimum of macOS 11.0, not
+      # The target is pinned so the binary declares a minimum of macOS 11.0, not
       # only the host's version.
       - name: Build release binary
         env:
@@ -98,9 +90,7 @@ jobs:
         if: ${{ matrix.smoke }}
         run: target/${{ matrix.target }}/release/ccting --version
 
-      # Signing needs six secrets. A missing one skips the signing and notarizing steps with a warning that
-      # names it; the release still publishes (unsigned). GitHub does not allow `secrets` in a step `if:`, so
-      # the check is here and later steps read SIGNING_READY.
+      # Only signed, notarized Mac archives may be published.
       - name: Signing preflight
         if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
         env:
@@ -119,8 +109,8 @@ jobs:
             fi
           done
           if [ -n "$missing" ]; then
-            echo "::warning::macOS signing and notarizing skipped; secret(s) not set:$missing. The macOS ${{ matrix.arch }} archive ships unsigned."
-            exit 0
+            echo "::error::macOS signing configuration is incomplete"
+            exit 1
           fi
           echo "SIGNING_READY=1" >> "$GITHUB_ENV"
 
@@ -155,11 +145,7 @@ jobs:
           BIN="target/${{ matrix.target }}/release/ccting"
           test -f "$BIN"
           test -x "$BIN"
-          case "${{ matrix.arch }}" in
-            arm64)  file "$BIN" | grep -E 'Mach-O.*arm64' ;;
-            x86_64) file "$BIN" | grep -E 'Mach-O.*x86_64' ;;
-          esac
-          # sign-retry.sh: --timestamp contacts Apple's TSA; retry transient outages.
+          file "$BIN" | grep -E 'Mach-O.*arm64'
           bash distribution/macos/sign-retry.sh codesign --options runtime --timestamp --sign "$IDENTITY" "$BIN"
           codesign --verify --deep --strict --verbose=2 "$BIN"
 
@@ -228,9 +214,9 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            runner: ubuntu-22.04
+            runner: blacksmith-16vcpu-ubuntu-2204
           - arch: arm64
-            runner: ubuntu-22.04-arm
+            runner: blacksmith-16vcpu-ubuntu-2204-arm
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
@@ -288,7 +274,7 @@ jobs:
       matrix:
         include:
           - arch: x64
-            runner: windows-latest
+            runner: blacksmith-16vcpu-windows-2025
             target: x86_64-pc-windows-msvc
           - arch: arm64
             runner: windows-11-arm
@@ -305,6 +291,18 @@ jobs:
           targets: ${{ matrix.target }}
 
       # See the macOS job: everything is fetched here, with no secret, and built --offline.
+      - name: Select native Windows Perl for OpenSSL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $perl = 'C:\Strawberry\perl\bin\perl.exe'
+          if (!(Test-Path $perl)) {
+            choco install strawberryperl --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $perl -MLocale::Maketext::Simple -e 1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "OPENSSL_SRC_PERL=$perl" >> $env:GITHUB_ENV
       - name: Fetch dependencies
         shell: pwsh
         run: |
@@ -381,8 +379,6 @@ jobs:
             exit 1
           }
 
-      # A missing Azure secret skips the signing steps with a warning that names it; the release still
-      # publishes (unsigned).
       - name: Azure signing preflight
         shell: pwsh
         env:
@@ -398,8 +394,8 @@ jobs:
                      "AZURE_CODESIGN_ENDPOINT", "AZURE_CODESIGN_ACCOUNT", "AZURE_CODESIGN_PROFILE")
           $missing = @($names | Where-Object { [string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($_)) })
           if ($missing.Count -gt 0) {
-            Write-Output "::warning::Windows signing skipped; secret(s) not set: $($missing -join ', '). The Windows ${{ matrix.arch }} archive ships unsigned."
-            exit 0
+            Write-Output "::error::Windows signing configuration is incomplete"
+            exit 1
           }
           "SIGNING_READY=1" | Out-File -FilePath $env:GITHUB_ENV -Append
 
@@ -429,6 +425,11 @@ jobs:
         run: |
           $asset = "ccting-$($env:RELEASE_TAG)-windows-${{ matrix.arch }}.zip"
           Compress-Archive -Path "ccting.exe", "LICENSE", "NOTICE", "README.md" -DestinationPath $asset
+          $check = Join-Path $env:RUNNER_TEMP "signed-archive"
+          Expand-Archive -Path $asset -DestinationPath $check -Force
+          $binary = Join-Path $check "ccting.exe"
+          $signature = Get-AuthenticodeSignature -FilePath $binary
+          if ($signature.Status -ne 'Valid') { throw "Invalid Windows signature on ccting.exe" }
           "ASSET=$asset" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Upload asset
@@ -439,6 +440,56 @@ jobs:
           retention-days: 1
 
   # ---- Create the GitHub release and notify the tap ----
+  verify-archives:
+    name: Run packaged command on ${{ matrix.platform }}
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+    needs: [build-macos, build-linux, sign-windows]
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: blacksmith-12vcpu-macos-27, platform: macos-arm64, arch: ARM64}
+          - {runner: blacksmith-16vcpu-ubuntu-2204, platform: linux-x86_64, arch: X64}
+          - {runner: blacksmith-16vcpu-ubuntu-2204-arm, platform: linux-arm64, arch: ARM64}
+          - {runner: blacksmith-16vcpu-windows-2025, platform: windows-x64, arch: X64}
+          - {runner: windows-11-arm, platform: windows-arm64, arch: ARM64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: ${{ matrix.platform }}
+          path: package
+      - name: Verify installed version
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = "$ARCH"
+          base="package/ccting-$GITHUB_REF_NAME-$PLATFORM"
+          mkdir unpacked
+          binary=ccting
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            7z x "$base.zip" -ounpacked
+            binary=ccting.exe
+          else
+            tar -xzf "$base.tar.gz" -C unpacked
+          fi
+          cd unpacked
+          if [[ "$RUNNER_OS" == macOS ]]; then codesign --verify --strict "$binary"; fi
+          actual=$("./$binary" --version 2>&1)
+          echo "$actual"
+          python_cmd=python3
+          if [[ "$RUNNER_OS" == Windows ]]; then python_cmd=python; fi
+          "$python_cmd" - "$actual" "${GITHUB_REF_NAME#v}" <<'PYTHON'
+          import re, sys
+          if not re.search(r'(?<![0-9.])' + re.escape(sys.argv[2]) + r'(?![0-9A-Za-z.-])', sys.argv[1]):
+              raise SystemExit("Packaged version differs from the release tag")
+          PYTHON
+
   release:
     name: Create Release
     # Real tag push only. A manual run on a tag ref must not publish.
@@ -447,6 +498,7 @@ jobs:
       - build-macos
       - build-linux
       - sign-windows
+      - verify-archives
     # ubuntu-24.04: the minisign package is in the universe repository from Ubuntu 23.10 on.
     runs-on: ubuntu-24.04
     # The minisign key and the tap token live in the `release` environment, limited to v* tags.
@@ -488,8 +540,7 @@ jobs:
           find . -not -path './windows-*-unsigned/*' -not -path './flat/*' \
             \( -name '*.tar.gz' -o -name '*.zip' \) \
             -exec cp {} flat/ \;
-          # All six archives must be present before anything is sealed or published.
-          for platform in macos-arm64.tar.gz macos-x86_64.tar.gz linux-x86_64.tar.gz linux-arm64.tar.gz \
+          for platform in macos-arm64.tar.gz linux-x86_64.tar.gz linux-arm64.tar.gz \
                           windows-x64.zip windows-arm64.zip; do
             if [ ! -f "flat/ccting-${RELEASE_TAG}-${platform}" ]; then
               echo "::error::missing release asset: ccting-${RELEASE_TAG}-${platform}" >&2
@@ -506,8 +557,7 @@ jobs:
 
       # Signs checksums.txt with the project's Ed25519 key. install.sh, install.ps1 and the Homebrew
       # formula check the archives against checksums.txt, and the installers verify this signature
-      # against the public key committed at distribution/minisign.pub. A missing key skips the signature
-      # with a warning that names it; the release still publishes.
+      # against the public key committed at distribution/minisign.pub.
       - name: Sign checksums with minisign
         # `secrets` is not allowed in a step `if:`, so the check is inside the script.
         working-directory: assets
@@ -517,8 +567,8 @@ jobs:
           MINISIGN_SECRET_KEY_PASSWORD: ${{ secrets.MINISIGN_SECRET_KEY_PASSWORD }}
         run: |
           if [ -z "${MINISIGN_SECRET_KEY}" ]; then
-            echo "::warning::MINISIGN_SECRET_KEY not set; checksums.txt.minisig skipped. The release publishes without a signature, and install.sh and install.ps1 will refuse it."
-            exit 0
+            echo "::error::Minisign signing configuration is incomplete"
+            exit 1
           fi
           sudo apt-get update
           sudo apt-get install -y minisign
@@ -531,39 +581,11 @@ jobs:
           rm -f "${MINISIGN_KEY_FILE}"
           echo "checksums.txt.minisig produced."
 
-      # A release for the tag may already exist, for example with hand-written notes. In that case only the
-      # assets are uploaded (--clobber replaces same-named ones) and its notes are left alone. Otherwise the
-      # release is created with the annotated tag's message as notes, or generated notes for a lightweight tag.
-      # A qualifier in the tag makes a pre-release, which keeps /releases/latest on the current stable release.
-      - name: Create release and upload assets
+      - name: Publish verified five-platform draft
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          files=(assets/flat/* assets/checksums.txt)
-          if [ -f assets/checksums.txt.minisig ]; then
-            files+=(assets/checksums.txt.minisig)
-          fi
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Release $RELEASE_TAG exists; uploading assets and keeping its notes."
-            gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
-            exit 0
-          fi
-          args=(--verify-tag --title "$RELEASE_TAG")
-          case "$RELEASE_TAG" in
-            *-*) args+=(--prerelease) ;;
-          esac
-          if [ "$(git cat-file -t "refs/tags/$RELEASE_TAG" 2>/dev/null)" = "tag" ]; then
-            args+=(--notes-from-tag)
-          else
-            args+=(--generate-notes)
-          fi
-          gh release create "$RELEASE_TAG" "${args[@]}" "${files[@]}"
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/publish.py ccting
 
-      # Fires a repository_dispatch to the Homebrew tap so it re-runs its formula update for this tag. The
-      # tap also runs on a daily schedule as a safety net, so a failed dispatch heals itself. A pre-release
-      # (a qualifier in the tag) never reaches the tap. A missing token skips the dispatch with a warning that
-      # names it; the release itself is already published.
       - name: Notify Homebrew tap
         env:
           HOMEBREW_TAP_PAT: ${{ secrets.HOMEBREW_TAP_PAT }}

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::astro_template_calls;
 
 fn calls(src: &[u8], covered: &[(u32, u32)]) -> Vec<(String, u32, u32)> {

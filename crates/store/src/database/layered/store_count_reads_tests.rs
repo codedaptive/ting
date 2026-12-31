@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use ::shared::{EdgeKind, Language, NodeKind};
     use crate::database::test_store::{seeded, writer};
@@ -9,6 +10,17 @@ mod integration {
         assert_eq!(<Store as CountReads>::counts(&store).unwrap(), GraphCounts { nodes: 3, edges: 4, files: 2, pending_references: 1 });
         let (_empty_dir, empty) = writer("layer-counts-empty");
         assert_eq!(<Store as CountReads>::counts(&empty).unwrap(), GraphCounts { nodes: 0, edges: 0, files: 0, pending_references: 0 });
+    }
+
+    #[test]
+    fn zit_pending_references_count_through_count_reads() {
+        let (_dir, store) = seeded("layer-pending");
+        let (_empty_dir, empty) = writer("layer-pending-empty");
+        for (reader, expected) in [(&store, 1), (&empty, 0)] {
+            let pending = CountReads::pending_references_count(reader).unwrap();
+            assert_eq!(pending, expected);
+            assert_eq!(pending, reader.counts().unwrap().pending_references);
+        }
     }
 
     #[test]

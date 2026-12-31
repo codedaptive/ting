@@ -1,3 +1,4 @@
+// codechi:test rit
 //! What a type parameter is bounded by.
 
 use super::type_parameter_bound_in::type_parameter_bound_in;

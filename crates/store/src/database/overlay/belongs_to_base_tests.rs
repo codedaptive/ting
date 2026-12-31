@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::belongs_to_base::belongs_to_base;
 
 #[test]

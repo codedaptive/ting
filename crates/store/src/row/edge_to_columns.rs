@@ -1,15 +1,12 @@
-//! `edge_to_columns`: an `Edge` as the values of an `edges` row.
-
 use super::row_error::RowError;
 use super::sql_value::SqlValue;
 use super::write::{coordinate, json, optional_text, text};
+use crate::reference_tail::{member_tail, reference_name_tail};
 use ::shared::Edge;
 
-/// The `edges` columns for `edge`. The row id is left to the database. The column is stored as `col`; an absent
-/// line or column is stored as `ABSENT_COORDINATE` (-1), never NULL, so the table's unique constraint dedups
-/// coordinate-less edges. `metadata` is JSON text with its keys in their order.
-/// An error only when a JSON column cannot be encoded (`RowError::Unencodable`).
 pub fn edge_to_columns(edge: &Edge) -> Result<Vec<(&'static str, SqlValue)>, RowError> {
+    let metadata_string = |key: &str| edge.metadata.as_ref()?.get(key)?.as_str();
+    let name = metadata_string("refName");
     Ok(vec![
         ("source", text(&edge.source)),
         ("target", text(&edge.target)),
@@ -21,5 +18,14 @@ pub fn edge_to_columns(edge: &Edge) -> Result<Vec<(&'static str, SqlValue)>, Row
             "provenance",
             optional_text(edge.provenance.map(|p| p.as_str())),
         ),
+        ("ref_name", optional_text(name)),
+        (
+            "ref_name_tail",
+            name.map_or(SqlValue::Null, |name| {
+                let kind = metadata_string("refKind").unwrap_or_else(|| edge.kind.as_str());
+                SqlValue::Text(reference_name_tail(name, Some(kind)))
+            }),
+        ),
+        ("ref_member_tail", optional_text(name.map(member_tail))),
     ])
 }

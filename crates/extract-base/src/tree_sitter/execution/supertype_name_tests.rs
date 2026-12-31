@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `supertype_name` (f2b04c92 tree-sitter.ts:216-233, supertypeName 227) on native Java and
 //! TypeScript supertype clauses.
 

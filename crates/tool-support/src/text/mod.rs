@@ -20,3 +20,7 @@ pub mod trim_js_whitespace;
 pub use trim_js_whitespace::trim_js_whitespace;
 #[cfg(test)]
 mod trim_js_whitespace_tests;
+mod comma_count;
+pub use comma_count::comma_count;
+#[cfg(test)]
+mod comma_count_tests;

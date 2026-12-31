@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::checkpoint_cli_command::CheckpointCliCommand;
     use cli_support::{GlyphChoice, ASCII_GLYPHS};
@@ -49,7 +50,7 @@ mod integration {
         let db = database_path(&dir.path);
         let store = Store::open_writer(&db).unwrap();
         let mut sidecar = SearchWriter::open(&db).unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         assert!(index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap().success);
         store.close().unwrap();
         dir
@@ -73,7 +74,20 @@ mod integration {
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        CheckpointCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync })
+        CheckpointCliCommand.answer(&CliCommandCall { status_registry: None, deadline: server_core::deadline::Deadline::unbounded(), not_read_in_time: Vec::new(), request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, index_built: None, rebuild_in_progress: false, fresh_sync, savings: None })
+    }
+
+    #[test]
+    fn zit_checkpoint_cli_command_reports_waiting_references() {
+        let fixture = tool_support::project::test_project::TestProject::new("checkpoint-waiting", &[], false);
+        fixture.leave_unfinished(2);
+        let read = answer(fixture.root(), &["-j"], &[], None);
+        let value: serde_json::Value = serde_json::from_str(&read.stdout).unwrap();
+        assert!(value.get("pending").is_some());
+        assert_eq!(
+            value["completeness"]["reasons"][0]["detail"],
+            format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display())
+        );
     }
 
     #[test]
@@ -102,7 +116,57 @@ mod integration {
             stdout: String::new(),
             stderr: format!("{} Checkpoint failed: this session holds the index read-only\n", ASCII_GLYPHS.err),
             exit_code: 1,
+            ..Default::default()
         });
+    }
+
+    #[test]
+    fn zit_refused_fresh_sync_reports_queued_and_running_builds() {
+        use ::server_core::protocol::{building_note::building_note, queued_building_note, QueuePlace, QueuedPlace};
+
+        struct Refused(Option<QueuePlace>);
+
+        impl FreshSync for Refused {
+            fn sync_now(&self, _: &Path) -> Result<usize, FreshSyncError> {
+                Err(FreshSyncError::Failed("not held".into()))
+            }
+
+            fn queued_place(&self) -> Option<QueuePlace> {
+                self.0.clone()
+            }
+        }
+
+        let dir = indexed();
+        let root = &dir.path;
+        std::fs::write(root.join("src/added.ts"), "export const y = 2;\n").unwrap();
+        let env = [("CCTING_FRESH_TIMEOUT_MS", "5000")];
+        let queued = queued_building_note(root, &QueuedPlace { jobs_ahead: 2, cold_builds_ahead: 0 });
+        let running = building_note(root);
+        for (place, note, expected) in [
+            (
+                QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 },
+                &queued,
+                serde_json::json!({"indexBuild":"queued","root":root,"queuePlace":2,"message":queued}),
+            ),
+            (
+                QueuePlace::Running,
+                &running,
+                serde_json::json!({"indexBuild":"building","root":root,"message":running}),
+            ),
+        ] {
+            let sync = Arc::new(Refused(Some(place.clone())));
+            let text = answer(root, &["--fresh"], &env, Some(sync.clone()));
+            assert_eq!((text.exit_code, text.stderr.as_str()), (0, ""), "{place:?}: {text:?}");
+            assert_eq!(text.stdout, format!("{note}\n"), "{place:?}");
+            let json = answer(root, &["--fresh", "-j"], &env, Some(sync));
+            assert_eq!((json.exit_code, json.stderr.as_str()), (75, ""), "{place:?}: {json:?}");
+            assert_eq!(serde_json::from_str::<serde_json::Value>(&json.stdout).unwrap(), expected, "{place:?}");
+        }
+        for place in [None, Some(QueuePlace::NotQueued)] {
+            let reply = answer(root, &["--fresh"], &env, Some(Arc::new(Refused(place))));
+            assert_eq!(reply.exit_code, 1, "{reply:?}");
+            assert!(reply.stderr.contains("not held"), "{reply:?}");
+        }
     }
 
     #[test]

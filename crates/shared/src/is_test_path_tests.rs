@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_test_path`: the fork's `__tests__/is-test-file.test.ts` cases for `isTestPath`. (`is_test_file`, the wider
 //! predicate, stays in tools with its own tests.)
 

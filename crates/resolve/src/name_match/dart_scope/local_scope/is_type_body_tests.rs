@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_type_body` tells a class, mixin, enum or extension body from a block.
 
 use super::is_type_body::is_type_body;

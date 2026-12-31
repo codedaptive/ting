@@ -1,3 +1,4 @@
+// codechi:test rit
 //! JSON formatting of empty and populated cycle reports, ending with their completeness and index state
 //! (SPEC-ting-server rules 53 and 56).
 
@@ -11,16 +12,16 @@ fn states() -> Vec<LayerState> {
         recorded_revision: Some("abc".to_string()),
         writes: 4,
         completion: IndexCompletion::Complete,
+        origin: None,
     }]
 }
 
 const STATE: &str = "\"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"abc\",\n      \"writes\": 4\n    }\n  ]";
 const GROUP: &str = "\"cycles\": [\n    [\n      \"src/a.ts\",\n      \"src/b.ts\"\n    ]\n  ]";
-const UNFINISHED: &str = "\"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish\"\n      }\n    ]\n  }";
+const UNFINISHED: &str = "\"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish, and a sync is finishing it\"\n      }\n    ]\n  }";
 
-/// The completeness of an answer from an unfinished index: `incomplete-index` alone (rule 56).
 fn unfinished() -> Completeness {
-    let detail = "the index's last build or sync did not finish".to_string();
+    let detail = "the index's last build or sync did not finish, and a sync is finishing it".to_string();
     Completeness {
         reasons: vec![CompletenessReason { kind: ReasonKind::IncompleteIndex, detail }],
         ..Default::default()

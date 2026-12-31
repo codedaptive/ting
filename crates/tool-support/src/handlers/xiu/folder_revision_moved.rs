@@ -1,5 +1,5 @@
 //! `folder_revision_moved`: `revision_moved` asked of the folder's working copy.
-//! No sibling test: it runs the real `Vcs`. The integration test `crates/tessera/tests/tools/tool_explore_revision_moved.rs`
+//! No sibling test: it runs the real `Vcs`. The integration test `crates/ccting/tests/tools/tool_explore_revision_moved.rs`
 //! proves it through explore; `revision_moved_tests.rs` proves the rule it applies.
 
 use super::revision_move::RevisionMove;

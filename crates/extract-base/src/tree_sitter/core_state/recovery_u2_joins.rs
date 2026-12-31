@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, joins: the ExtractorContext entry points whose current signatures a hook can call from begin_file. A join
 //! whose signature changes in the recovery is not referenced here; it is recorded as a phase2 compile obligation.
 

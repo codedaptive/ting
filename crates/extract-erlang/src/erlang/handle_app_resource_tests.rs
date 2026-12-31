@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ErlangExtractor;
 use ::extract_base::tree_sitter::extract_tree_sitter;
 use ::shared::EdgeKind;

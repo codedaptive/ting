@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::js_leading_identifier::js_leading_identifier;
 
 // Fork name-matcher.ts:21301,30953: the identifier stops at type syntax.

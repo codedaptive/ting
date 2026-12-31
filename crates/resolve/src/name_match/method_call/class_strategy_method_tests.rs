@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The method a call through a class reaches on it.
 
 use crate::name_match::ruby_scope::RubyMemo;
@@ -17,6 +18,7 @@ class Store: Base {
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn its_own_method_then_an_inherited_one() {
     let ctx = swift_project(&[("Sources/A/S.swift", FILE)]);
     let store = node_at(&ctx, "Sources/A/S.swift", 4);
@@ -28,6 +30,7 @@ fn its_own_method_then_an_inherited_one() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_nested_class_reaches_its_own_method() {
     let ctx = swift_project(&[("Sources/A/S.swift", FILE)]);
     let inner = node_at(&ctx, "Sources/A/S.swift", 6);

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A name flattened for comparison.
 
 use super::flat_word::flat_word;

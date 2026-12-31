@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:260-307 at 4fdda779, recoverSingleArgMacroDefinedName.
 
 use super::recover_single_arg_macro_defined_name::recover_single_arg_macro_defined_name;

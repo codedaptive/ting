@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `index_c_macro_renames`: the fork's `RENAME_LINE` and `index` (c-macro-renames.ts:41-56) on hand-written files.
 
 use std::collections::BTreeSet;

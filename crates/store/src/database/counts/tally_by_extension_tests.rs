@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::collections::BTreeMap;
 use super::tally_by_extension::tally_by_extension;
 use crate::database::test_store::file;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Python class member lookup and shadowing.
 
 use super::python_members;

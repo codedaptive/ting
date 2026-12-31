@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `search_score`: the rescoring arithmetic of the fork's `searchNodes` (queries.ts:1886-1904).
 
 use ::shared::Language;

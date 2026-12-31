@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_declaration_head::ts_declaration_head;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

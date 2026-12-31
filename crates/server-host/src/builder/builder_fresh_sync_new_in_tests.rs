@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{PathsSync, SyncAnswer};
 use ::server_core::protocol::FreshSync;
@@ -25,9 +26,9 @@ impl ProjectBuilder for FolderBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<SyncAnswer, WatchSyncError>> {
         self.record("sync_in", root, folder);
-        Some(Ok(None))
+        Some(Ok(crate::builder::synced(&[], &[], &[])))
     }
 
     fn sync_paths_in(&self, root: &Path, _: &[String], folder: Option<&str>) -> Option<Result<PathsSync, WatchSyncError>> {

@@ -1,7 +1,7 @@
 //! `handle_callers_noting`: answer `callers`, noting the files it shows.
-//! No sibling test: it reads a real store. The callers tests of crates/tessera/tests/tools (`tool_callers_json.rs`,
+//! No sibling test: it reads a real store. The callers tests of crates/ccting/tests/tools (`tool_callers_json.rs`,
 //! `tool_nav_handle_callers.rs`) prove the answer through `handle_callers`, and
-//! crates/tessera/tests/tools/tool_tokens_saved_baseline.rs and tool_tokens_saved_json.rs prove the files it notes.
+//! crates/ccting/tests/tools/tool_tokens_saved_baseline.rs and tool_tokens_saved_json.rs prove the files it notes.
 
 use std::cell::RefCell;
 

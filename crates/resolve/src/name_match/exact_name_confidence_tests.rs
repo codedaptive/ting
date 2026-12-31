@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::exact_name_confidence::exact_name_confidence;
 use ::resolve_base::{context::MemoryContext, test_support::{node, uref}};
 use ::shared::{EdgeKind, Language, Node, NodeKind};

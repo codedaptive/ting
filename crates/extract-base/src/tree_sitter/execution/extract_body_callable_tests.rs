@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_body_callable` through a native TypeScript extraction of one function body (f2b04c92
 //! tree-sitter.ts:7637-7706).
 

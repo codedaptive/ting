@@ -1,5 +1,3 @@
-//! tool-support's text search: the indexed files in scope, an in-process regex search of their text, the hit cap, and the JS pattern check.
-
 mod capped_hits;
 mod capped_hits_add;
 mod capped_hits_compare;
@@ -23,6 +21,7 @@ mod pattern;
 mod rank_paths;
 pub(crate) mod raw_hit;
 mod raw_search_result;
+mod search_files_with;
 mod search_index_text;
 mod search_stage;
 mod searchable_paths;
@@ -43,6 +42,7 @@ pub use normalize_grep_prefix::normalize_grep_prefix;
 pub(crate) use rank_paths::rank_paths;
 pub use raw_hit::RawHit;
 pub use raw_search_result::RawSearchResult;
+use search_files_with::search_files_with;
 pub use search_index_text::search_index_text;
 pub use search_stage::search_stage;
 pub(crate) use searchable_paths::searchable_paths;
@@ -78,9 +78,13 @@ mod normalize_grep_prefix_tests;
 #[cfg(test)]
 mod rank_paths_tests;
 #[cfg(test)]
+mod search_files_with_tests;
+#[cfg(test)]
 mod search_index_text_tests;
 #[cfg(test)]
 mod search_stage_tests;
+#[cfg(test)]
+mod searchable_paths_memory_tests;
 #[cfg(test)]
 mod searchable_paths_tests;
 #[cfg(test)]

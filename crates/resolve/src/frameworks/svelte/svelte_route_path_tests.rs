@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::svelte_route_path::svelte_route_path;
 
 // Fork src/resolution/frameworks/svelte.ts:266-296.

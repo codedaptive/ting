@@ -1,5 +1,5 @@
 //! `BuilderClient::index_in`: rebuild an initialized root's index in a folder through the builder. Its folder and
-//! quiet flag need the zone's real builder: proved in crates/tessera/tests/sync/builder_process.rs by
+//! quiet flag need the zone's real builder: proved in crates/ccting/tests/sync/builder_process.rs by
 //! zit_index_in_uses_the_requested_folder_and_quiet_flag.
 
 use super::BuilderClient;

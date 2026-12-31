@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::cpp_definition_heads;
 
 /// Each head as `receiver|name|return text|head`.

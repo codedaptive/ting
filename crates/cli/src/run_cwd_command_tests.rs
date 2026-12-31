@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests routing and running working-directory commands.
 
 use super::run_cwd_command::run_cwd_command;

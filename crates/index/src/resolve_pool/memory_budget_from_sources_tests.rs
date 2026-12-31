@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Unit tests for the OS-specific memory budget using supplied source text.
 
 use std::cell::Cell;

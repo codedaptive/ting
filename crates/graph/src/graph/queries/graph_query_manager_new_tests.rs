@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `GraphQueryManager::new` reads through the reader it is given.
 
 use crate::graph::queries::GraphQueryManager;

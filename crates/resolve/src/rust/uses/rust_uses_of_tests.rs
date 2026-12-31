@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_uses_of::rust_uses_of;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::RustCx;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Zone integration tests: a tag-based file end to end (its blocks and expressions run the walker), and a parse past
 //! its budget (it runs on the parser's progress clock).
 

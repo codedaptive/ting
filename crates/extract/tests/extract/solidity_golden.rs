@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Ordered answers from fork 4fdda779 `extractFromSource` (`src/extraction/tree-sitter.ts`), with its Solidity
 //! cases checked against `__tests__/extraction.test.ts:10748-10950` before capture. Each JSON keeps every result
 //! key except `durationMs` and node `updatedAt`; its arrays retain the fork's emission order. ContractConstant

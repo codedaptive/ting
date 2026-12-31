@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests of path_identity: real directories in a temp root, so in the integration group.
 
 use super::path_identity::path_identity;

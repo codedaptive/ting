@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_support::{first_of_kind, with_tree};
 use super::vbnet_call_name;
 use ::extract_base::tree_sitter::WalkSource;

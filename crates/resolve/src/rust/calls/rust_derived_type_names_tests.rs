@@ -1,9 +1,11 @@
+// codechi:test rit
 use super::rust_derived_type_names;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
 use ::resolve_base::test_support::declared;
 use crate::test_support::rust_project;
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_selected_owner_does_not_borrow_another_declarations_attributes() {
     let src = "#[derive(Shape)]\npub struct A;\npub struct B;\nfn f() { here(); }";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -23,6 +25,7 @@ fn a_selected_owner_does_not_borrow_another_declarations_attributes() {
 
 /// Two selected owners, or none, give no derive evidence even when one of them derives: the fork needs exactly one.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn several_or_no_selected_owners_give_no_derives() {
     let src = "#[derive(Shape)]\npub struct A;\npub struct B;\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);

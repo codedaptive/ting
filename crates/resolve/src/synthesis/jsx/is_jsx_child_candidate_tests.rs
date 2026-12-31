@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_jsx_child_candidate::is_jsx_child_candidate;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};

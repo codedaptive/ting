@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `class_expression_head`: a class expression's text up to its body, trailing blanks removed
 //! (f2b04c92 tree-sitter.ts:470-472).
 

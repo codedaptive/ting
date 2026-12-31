@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Python import path resolution.
 
 use super::test_fixture::project;

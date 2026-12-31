@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `Edge` JSON shape and round trip.
 
 use super::{Edge, EdgeKind, Provenance};

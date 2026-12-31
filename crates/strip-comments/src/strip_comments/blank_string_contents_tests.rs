@@ -1,3 +1,4 @@
+// codechi:test zut
 //! String contents blanked, regex literals left alone.
 
 use super::blank_string_contents;

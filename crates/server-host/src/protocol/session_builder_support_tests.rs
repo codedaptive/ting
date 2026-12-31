@@ -1,51 +1,61 @@
-//! Fixtures for the session's builder gate, using schema-bearing empty indexes and stand-in handles, never a real build.
+// codechi:test zit
 
+#[cfg(test)]
 use super::Session;
-use ::server_core::protocol::Tool;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolRegistry;
-use ::server_core::protocol::ToolResult;
+#[cfg(test)]
+use ::server_core::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
+#[cfg(test)]
 use ::server_core::anchor::resolve_repo_anchor;
+#[cfg(test)]
 use crate::builder::test_builder::RecordingBuilder;
-use crate::builder::ProjectBuilder;
-use crate::builder::ProjectEnsureOutcome;
+#[cfg(test)]
+use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
+#[cfg(test)]
 use crate::engine::Engine;
-use ::server_core::projects::open_fake_project;
-use ::server_core::projects::OpenProjects;
+#[cfg(test)]
+use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::shared::PROGRAM_NAME;
+#[cfg(test)]
 use ::store::location::database_path;
+#[cfg(test)]
 use ::builder::BuilderFreshness;
+#[cfg(test)]
 use serde_json::{json, Value};
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(test)]
+use std::path::PathBuf;
+#[cfg(test)]
 use std::sync::atomic::{AtomicUsize, Ordering};
+#[cfg(test)]
 use std::sync::{Arc, Mutex};
 
+#[cfg(test)]
 pub(super) const HANDLER_TEXT: &str = "the handler ran";
 
+#[cfg(test)]
 pub(super) fn none() -> ProjectEnsureOutcome {
-    ProjectEnsureOutcome::None {
-        worktree: None,
-        unbuilt: None,
-    }
+    ProjectEnsureOutcome::None { unbuilt: None }
 }
 
+#[cfg(test)]
 pub(super) fn marker(root: &Path) {
-    let path = database_path(root);
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    // Index selection requires the real schema even though tool calls use FakeProject handles.
-    ::store::Store::open_writer(&path).unwrap().close().unwrap();
+    finished_index(&database_path(root));
 }
 
-/// An empty index in the data folder `folder` names at `root`.
+#[cfg(test)]
 pub(super) fn marker_in(root: &Path, folder: &str) {
-    let path = ::store::location::database_path_in(root, Some(folder));
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    ::store::Store::open_writer(&path).unwrap().close().unwrap();
+    finished_index(&::store::location::database_path_in(root, Some(folder)));
 }
 
-/// The server's own data folder (`server_core::anchor::server_data_folder`, compared by `same_data_folder`) is read
-/// only from this process's `CCTING_DIR`, so it must be unset here: a test whose rows depend on the data folder fails
-/// here when it is set rather than passing on the wrong folder.
+#[cfg(test)]
+fn finished_index(path: &Path) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let store = ::store::Store::open_writer(path).unwrap();
+    store.finish_index_job(&::store::StoreBatch::default(), &[], 0).unwrap();
+    store.close().unwrap();
+}
+
+#[cfg(test)]
 pub(super) fn assert_no_data_dir_env() {
     assert!(
         std::env::var_os("CCTING_DIR").is_none(),
@@ -53,16 +63,19 @@ pub(super) fn assert_no_data_dir_env() {
     );
 }
 
+#[cfg(test)]
 pub(super) fn fresh(root: &Path) -> BuilderFreshness {
     BuilderFreshness {
         root: root.to_string_lossy().into_owned(),
         watching: true,
+        caught_up: true,
         degraded_reason: None,
         recovering: false,
         pending_files: Vec::new(),
     }
 }
 
+#[cfg(test)]
 pub(super) struct ProbeTool {
     pub(super) calls: Arc<AtomicUsize>,
     pub(super) open_root: Option<PathBuf>,
@@ -70,6 +83,7 @@ pub(super) struct ProbeTool {
     pub(super) seen_ensures: Arc<Mutex<Vec<usize>>>,
 }
 
+#[cfg(test)]
 impl Tool for ProbeTool {
     fn name(&self) -> &str {
         "explore"
@@ -94,6 +108,7 @@ impl Tool for ProbeTool {
     }
 }
 
+#[cfg(test)]
 pub(super) struct Harness {
     pub(super) builder: Arc<RecordingBuilder>,
     pub(super) engine: Arc<Engine>,
@@ -102,6 +117,7 @@ pub(super) struct Harness {
     pub(super) session: Session,
 }
 
+#[cfg(test)]
 impl Harness {
     pub(super) fn new(anchor: &Path, open_root: Option<&Path>) -> Self {
         let builder = Arc::new(RecordingBuilder::default());
@@ -141,6 +157,7 @@ impl Harness {
     }
 }
 
+#[cfg(test)]
 pub(super) fn ensures(builder: &RecordingBuilder) -> Vec<String> {
     builder
         .asked()
@@ -149,6 +166,7 @@ pub(super) fn ensures(builder: &RecordingBuilder) -> Vec<String> {
         .collect()
 }
 
+#[cfg(test)]
 pub(super) fn call(session: &Session, path: &Path) -> Value {
     let request = json!({
         "jsonrpc": "2.0", "id": 71, "method": "tools/call",
@@ -157,6 +175,7 @@ pub(super) fn call(session: &Session, path: &Path) -> Value {
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
 }
 
+#[cfg(test)]
 pub(super) fn assert_text(reply: Value, expected: &str) {
     assert!(reply.get("error").is_none(), "{reply}");
     assert!(reply["result"].get("isError").is_none(), "{reply}");
@@ -172,19 +191,6 @@ pub fn building_text(root: &Path) -> String {
          (Read/Grep/Glob) for this codebase meanwhile, and retry Ting here later; a large \
          repository takes minutes to build.",
         root.display()
-    )
-}
-
-pub fn worktree_text(path: &Path, worktree: &Path) -> String {
-    format!(
-        "The project at {} isn't indexed with Ting yet: it is in the git worktree ({}), \
-         which has no index of its own, and Ting could not give it one (the copy from another worktree of its \
-         repository failed, the build failed, or automatic indexing is off), so Ting cannot query it \
-         now. Use your built-in tools (Read/Grep/Glob) for that codebase \
-         meanwhile. The next Ting call here tries again where it can: a failed copy is retried on the \
-         next call. If it keeps failing, the user can run '{PROGRAM_NAME} init' in a \
-         worktree of this repository to index it by hand.",
-        path.display(), worktree.display()
     )
 }
 

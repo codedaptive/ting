@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `coordinate`: a set coordinate is its number, an absent one is -1.
 
 use super::coordinate::coordinate;

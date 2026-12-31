@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cfinclude(…)` in any case is an include; other calls are not.
 
 use super::is_cf_include_call;

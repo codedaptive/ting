@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `file_record_to_columns`: the fork's upsert conventions for `files`.
 
 use super::{file_record_to_columns, ColumnSource, SqlValue};
@@ -16,7 +17,9 @@ pub(super) fn bare_file() -> FileRecord {
         indexed_at: 20,
         node_count: 4,
         errors: None,
+        test_level: None,
         generated: None,
+        reads_env: None,
     }
 }
 
@@ -38,7 +41,8 @@ fn writes_every_column_of_the_table() {
             "indexed_at",
             "node_count",
             "errors",
-            "generated"
+            "generated",
+            "test_level"
         ]
     );
 }

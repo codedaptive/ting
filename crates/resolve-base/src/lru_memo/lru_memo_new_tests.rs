@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LruMemo::new`: empty, with the capacity given.
 
 use super::lru_memo::LruMemo;

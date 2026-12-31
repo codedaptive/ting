@@ -62,6 +62,9 @@ pub(super) fn print_impact_text(
             } else {
                 format!(":{}", node.start_line)
             };
+            if entry.tests.contains(&node.id) {
+                loc.push_str(" [test]");
+            }
             if entry.uncertain.contains(&node.id) {
                 loc.push_str(" [reached only through uncertain edges]");
             }

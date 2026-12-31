@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Discovery through git across repo boundaries: the fork's `Git Submodules`, `Nested gitlink repos (#1031, #1033)`
 //! and `Nested non-submodule git repos` cases in `__tests__/extraction.test.ts`.
 

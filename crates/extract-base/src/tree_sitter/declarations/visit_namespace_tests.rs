@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `visit_namespace`: named C++ namespace blocks prefix their body, C# block namespaces scope only their own body
 //! (f2b04c92 tree-sitter.ts:1617-1656). Each fixture is checked to parse cleanly as its own grammar.
 

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `query_mapped`: rows are converted; a row that does not convert fails the call.
 
 mod integration {

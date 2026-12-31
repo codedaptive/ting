@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:5089-5103`: `Owner.name` at the method's column, after `const` / `factory` / `external`.
 
 use crate::name_match::ExactNameMemo;

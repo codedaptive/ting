@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::own_lines_bind::own_lines_bind;
 
 #[test]

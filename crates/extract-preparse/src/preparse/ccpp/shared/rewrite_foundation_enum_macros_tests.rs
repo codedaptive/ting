@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rewrite_foundation_enum_macros;
 
 fn run(s: &str) -> String {

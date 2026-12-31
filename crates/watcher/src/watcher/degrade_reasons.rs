@@ -1,4 +1,4 @@
-//! The watcher's degrade and warning texts, word for word from the fork (Tessera's output text matches it) except
+//! The watcher's degrade and warning texts, word for word from the fork (Ting's output text matches it) except
 //! that the command they name is `PROGRAM_NAME`'s. Functions, not constants: a `const &str` cannot be put together
 //! from another constant without a macro crate.
 

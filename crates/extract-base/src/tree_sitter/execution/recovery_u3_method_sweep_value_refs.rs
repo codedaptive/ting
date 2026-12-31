@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only decision rows of the pinned flushValueRefs (f2b04c92 src/extraction/tree-sitter.ts:1338-1493) that the
 //! earlier value-reference tests reached only through method-wide spans: the language and generated-file gates, the
 //! per-grammar declarator census that prunes a shadowed target, the reader node types, the Dart body-sibling pull-in

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `has_match`.
 
 use super::has_match::has_match;

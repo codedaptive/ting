@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_renamed_kinds::rust_renamed_kinds;
 use ::shared::EdgeKind;
 use ::shared::NodeKind;

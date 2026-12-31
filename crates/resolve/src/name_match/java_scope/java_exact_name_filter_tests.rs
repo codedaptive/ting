@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The Java bare-call method scope filter on its own (fork `name-matcher.ts:14550,14591,5000-5019`).
 
 use crate::name_match::ExactNameMemo;

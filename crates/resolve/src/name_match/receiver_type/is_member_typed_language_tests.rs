@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Languages whose receivers may be typed members.
 
 use super::is_member_typed_language::is_member_typed_language;

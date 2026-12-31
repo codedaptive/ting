@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `csharpDeclarationSource` (`name-matcher.ts:8191-8195`).
 
 use super::csharp_declaration_source::csharp_declaration_source;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Initialization is checked in the requested folder.
 
 mod integration {

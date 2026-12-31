@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{go_import_package_dir, GoPackages};
 use ::resolve_base::context::MemoryContext;
 

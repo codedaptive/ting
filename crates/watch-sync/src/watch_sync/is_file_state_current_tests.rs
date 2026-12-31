@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Pins the fork's Windows metadata guard on any host: it is a pure function of the stat and the record.
 
 use super::is_file_state_current;
@@ -15,7 +16,9 @@ fn record(size: u64, modified_at: i64) -> FileRecord {
         indexed_at: 1,
         node_count: 0,
         errors: None,
+        test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

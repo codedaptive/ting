@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U1, variables: the per-language declaration branches of the pinned variable extractor (assignments, Go
 //! groups, Lua functions and tables, Swift properties, C declarators, Rust associated constants), asserted through the
 //! entry point with each language's own grammar.

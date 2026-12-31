@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `rubyMethodsOfCallerKind` (name-matcher.ts:8888-8902).
 
 use super::ruby_fixture::{ruby_node, ruby_project};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `kebab_pass`: extension-less kebab basenames.
 
 use super::kebab_pass::kebab_pass;

@@ -1,3 +1,0 @@
-handlers::blast::blast_tool_call_tests::integration::rit_blast_bare_call_and_builder_session_use_their_own_index_selection
-handlers::blast::blast_tool_call_tests::integration::rit_tool_fresh_route_bare_call_reports_read_only
-handlers::blast::blast_tool_call_tests::integration::rit_tool_fresh_route_session_syncs_index_root

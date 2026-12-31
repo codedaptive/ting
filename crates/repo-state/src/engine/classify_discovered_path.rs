@@ -1,29 +1,32 @@
-//! `classify_discovered_path`: compare a status full-scan candidate with its indexed hash.
-
 use std::io::ErrorKind;
 use std::path::Path;
 
 use super::path_change::PathChange;
-use ::source_files::hash_content;
+use super::stat_says_unchanged::stat_says_unchanged;
+use ::source_files::{hash_content, stat_of, SourceStat};
 use ::source_files::indexed_text;
 use ::source_files::read_bounded_source;
 
-/// The fork's `getChangedFiles` full-scan fallback: discovery absence removes a tracked path. A discovered path
-/// that is gone when read (`NotFound`) is removed when tracked and absent otherwise, as the fork's git fast path
-/// treats a missing file; any other read failure is skipped as unreadable. A successfully read non-text candidate
-/// removes a tracked path; other content is compared with the indexed hash using extraction's bounded-read and
-/// decoding rules.
 pub(super) fn classify_discovered_path(
     root: &Path,
     path: &str,
     tracked_hash: Option<&str>,
+    tracked_stat: Option<(SourceStat, i64)>,
     discovered: bool,
 ) -> PathChange {
     let gone = || if tracked_hash.is_some() { PathChange::Removed } else { PathChange::Absent };
     if !discovered {
         return gone();
     }
-    let source = match read_bounded_source(&root.join(path)) {
+    let absolute = root.join(path);
+    if let (Some(_), Some((stat, indexed_at))) = (tracked_hash, tracked_stat) {
+        if std::fs::metadata(&absolute).is_ok_and(|m| {
+            m.is_file() && stat_says_unchanged(Some(stat), indexed_at, stat_of(&m, m.len()))
+        }) {
+            return PathChange::Unchanged;
+        }
+    }
+    let source = match read_bounded_source(&absolute) {
         Ok(source) => source,
         Err(err) if err.kind() == ErrorKind::NotFound => return gone(),
         Err(err) => return PathChange::Unreadable(err.to_string()),

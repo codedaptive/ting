@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_shadowing_local::rust_shadowing_local;
 use crate::rust::modules::rust_ref_offset;
 use crate::rust::scopes::RustBindingKind;
@@ -43,6 +44,7 @@ mod integration {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_parameter_shadows_but_a_name_no_local_binds_does_not() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

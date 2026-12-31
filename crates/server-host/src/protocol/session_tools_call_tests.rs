@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::server_core::protocol::fake_tool::echo;
 use ::server_core::protocol::fake_tool::FailingTool;
 use super::Session;
@@ -16,6 +17,46 @@ use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
+
+#[test]
+fn tools_call_readiness_follows_answer_kind() {
+    use super::CallReadiness;
+    use ::server_core::protocol::{AnswerKind, Tool, ToolCall, ToolResult};
+
+    struct Probe(AnswerKind);
+    impl Tool for Probe {
+        fn name(&self) -> &str {
+            "explore"
+        }
+
+        fn definition(&self) -> Value {
+            json!({"name": self.name()})
+        }
+
+        fn call(&self, _: &ToolCall) -> Result<ToolResult, String> {
+            Ok(ToolResult { kind: self.0, ..ToolResult::text("x") })
+        }
+    }
+
+    let tmp = TempDir::new("tools-call-kind");
+    let repo = init_repo(&tmp.join("repo"));
+    let anchor = resolve_repo_anchor(&repo);
+    let params = json!({"name": "explore", "arguments": {"projectPath": repo}});
+    for (kind, expected) in [
+        (AnswerKind::Answer, CallReadiness::Ready),
+        (AnswerKind::StaleLayerGuidance, CallReadiness::CatchingUp(repo)),
+    ] {
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(Probe(kind)));
+        let session = Session::new(Some(anchor.clone()), &[], registry);
+        let savings = session.savings(&|_| None);
+        let mut readiness = CallReadiness::Ready;
+        session
+            .tools_call(Some(&params), Some(&anchor), None, None, None, &mut readiness, &savings, &json!(5), std::time::Instant::now())
+            .unwrap();
+        assert_eq!(readiness, expected, "{kind:?}");
+    }
+}
 
 struct Fixture {
     tmp: TempDir,
@@ -262,9 +303,9 @@ impl crate::builder::ProjectBuilder for FreshSyncBuilder {
         ProjectEnsureOutcome::Ready { root: path.to_path_buf() }
     }
 
-    fn sync(&self, root: &std::path::Path) -> Option<Result<Option<::builder::SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    fn sync(&self, root: &std::path::Path) -> Option<Result<::builder::SyncAnswer, ::watch_sync::WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_path_buf());
-        Some(Ok(None))
+        Some(Ok(crate::builder::synced(&[], &[], &[])))
     }
 
     fn release(&self, _: &std::path::Path) {}
@@ -320,6 +361,23 @@ fn dispatched_tool_has_no_fresh_sync_without_a_builder() {
     let session = fresh_sync_session(&root, None);
     let reply = call(&session, json!({"name": "explore", "arguments": {"projectPath": root}}));
     assert_eq!(text_of(&reply), "no fresh sync");
+}
+
+#[test]
+fn mcp_lends_the_hello_key_to_the_tool() {
+    use crate::daemon::{parse_client_hello_line, session_for_peers};
+    let tmp = TempDir::new("mcp-savings");
+    let root = std::fs::canonicalize(&tmp.path).unwrap();
+    let mut registry = ToolRegistry::new();
+    registry.register(Box::new(super::session_cli_tool_call_tests::FolderProbe));
+    let engine = Arc::new(Engine::new(registry, OpenProjects::new(open_fake_project(), None)));
+    for (key, want) in [("team", "true"), ("", "false")] {
+        let hello = json!({"ccting_client":1, "pid":3, "launchDir":root, "session":key});
+        let peers = parse_client_hello_line(&hello.to_string()).unwrap();
+        let session = session_for_peers(Some(&peers), engine.clone(), None);
+        let reply = call(&session, json!({"name":"explore", "arguments":{"projectPath":root, "probeSavings":true}}));
+        assert_eq!(text_of(&reply), want);
+    }
 }
 
 #[test]

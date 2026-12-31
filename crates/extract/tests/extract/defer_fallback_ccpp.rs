@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork walker goldens: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
 //! Recipe and fork-extract.js: crates/extract/tests/extract/defer_recipe/README.md.
 use serde_json::Value;

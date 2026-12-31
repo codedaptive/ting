@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::mask_cpp_code;
 
 fn code(s: &str) -> Vec<u8> {

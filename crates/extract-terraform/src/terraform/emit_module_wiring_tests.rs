@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_support::*;
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;

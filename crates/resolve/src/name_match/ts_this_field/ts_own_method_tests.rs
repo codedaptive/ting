@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_own_method::ts_own_method;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

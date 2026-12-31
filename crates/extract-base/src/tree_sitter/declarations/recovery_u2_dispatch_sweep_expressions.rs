@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, dispatch sweep: the pinned expression rungs reached by the declaration walk itself, outside any
 //! function body (f2b04c92 tree-sitter.ts:1960-2015): a re-export's binding references, a Kotlin infix call (gated on
 //! the language), a `new` and an anonymous class an instantiation opens in a field initializer.

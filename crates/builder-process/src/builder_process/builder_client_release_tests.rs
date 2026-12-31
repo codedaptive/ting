@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
 
@@ -168,7 +169,7 @@ mod integration {
     #[test]
     fn a_builder_that_is_down_is_not_waited_for() {
         let (mut options, _) = script("");
-        options.program = "/nonexistent/tessera".into();
+        options.program = "/nonexistent/ting".into();
         options.timings.up_wait = Duration::from_secs(60);
         let client = BuilderClient::start(options);
         {

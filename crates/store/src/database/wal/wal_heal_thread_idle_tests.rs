@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `WalHealThread::idle`: no worker and no report.
 
 use super::wal_heal_thread::WalHealThread;

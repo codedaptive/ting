@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::test_fixture::{answer, report};
     use ::resolve_base::test_support::{context_of, node};

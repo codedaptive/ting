@@ -1,7 +1,3 @@
-//! Exact FTS-prefix evidence, excluding id-only hits and validating every offered row against the live store.
-
-use std::sync::PoisonError;
-
 use super::IndexedProject;
 use ::shared::Node;
 use ::shared::NodeKind;
@@ -26,14 +22,14 @@ impl IndexedProject {
             let Some(reader) = slot.as_mut() else {
                 return Ok(None);
             };
-            reader.phrase_matches(&tokens, true)?.ids.into_iter().collect::<Vec<_>>()
+            let Ok(matches) = reader.phrase_matches(&tokens, true) else {
+                return Ok(None);
+            };
+            matches.ids
         };
-        // On an overlay the sidecar is the base's, which never indexed the overlay's own nodes; each offered row is
-        // checked against its columns below.
-        offered.extend(self.layer_ids()?.iter().cloned());
+        offered.extend(self.layer_view_in(self.graph.store())?.ids.iter().cloned());
         let ordered = {
-            let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-            catalog.refresh(self.graph.store())?;
+            let catalog = self.catalog()?;
             catalog.ordered_live_ids(offered)
         };
         let mut found = Vec::new();

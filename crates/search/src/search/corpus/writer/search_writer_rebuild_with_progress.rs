@@ -1,31 +1,14 @@
-//! `SearchWriter::rebuild_with_progress`.
-
 use super::search_writer::SearchWriter;
 use super::unique_nodes::unique_nodes;
 use super::write_base_tables::write_base_tables;
 use ::shared::Node;
-use ::store::location::remove_database_files;
+use ::store::location::{remove_database_files, search_base_path, search_delta_path};
 use ::store::node_search_tokens;
-use crate::search::corpus::base_path::base_path;
 use crate::search::corpus::build_base::{build_base, PROGRESS_PULSE_EVERY};
-use crate::search::corpus::delta_path::delta_path;
 use crate::search::corpus::read_search_meta::read_search_meta;
 use crate::search::corpus::remove_base_files::remove_base_files;
 
 impl SearchWriter {
-    /// Replace the whole corpus with `nodes`, every node the store holds (after a full index). In order: a new base
-    /// tier file for the next generation (`build_base`, shards merged into a Kit store); the sidecar's document rows
-    /// and live corpus totals pointed at it in one transaction
-    /// (`write_base_tables`), which is the moment readers switch; the delta tier emptied when there is one (a writer
-    /// that never committed and finds no delta file beside the sidecar has nothing to empty and creates none); older
-    /// base files deleted.
-    /// A crash between two steps leaves a sidecar readers still read correctly: until the tables switch they use the
-    /// old base, and after it they drop delta postings no live row names. A batch left open is dropped first.
-    ///
-    /// `progress` is called from the work itself, so a caller can show liveness: as each
-    /// `PROGRESS_PULSE_EVERY`-th node is reached while tokenizing, inside `build_base` and `write_base_tables`, and
-    /// after the base is built, after the tables are written, and after the delta step (whether or not there was a delta
-    /// to empty).
     pub fn rebuild_with_progress(
         &mut self,
         nodes: &[Node],
@@ -50,14 +33,12 @@ impl SearchWriter {
                 )
             })
             .collect();
-        let base = base_path(&sidecar, generation);
+        let base = search_base_path(&sidecar, generation);
         build_base(&base, &docs, progress)?;
         progress();
         if let Err(err) =
             write_base_tables(handles.storage.as_ref(), &docs, generation, old, progress)
         {
-            // A failed commit may leave the connection's transaction state unknown; closing the connections ends
-            // whatever it left, and the next call opens them again.
             self.handles = None;
             let _ = remove_database_files(&base);
             return Err(err);
@@ -66,7 +47,7 @@ impl SearchWriter {
         if let Some(handles) = self
             .handles
             .as_mut()
-            .filter(|handles| handles.delta.is_some() || delta_path(&sidecar).exists())
+            .filter(|handles| handles.delta.is_some() || search_delta_path(&sidecar).exists())
         {
             handles
                 .open_delta(&sidecar)?

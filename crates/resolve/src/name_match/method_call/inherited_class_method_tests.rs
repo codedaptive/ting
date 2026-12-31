@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A method a supertype declares.
 
 use super::inherited_class_method::inherited_class_method;
@@ -16,6 +17,7 @@ class Leaf: Base {
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_nearest_supertypes_method() {
     let ctx = swift_project(&[("Sources/A/T.swift", FILE)]);
     let leaf = node_at(&ctx, "Sources/A/T.swift", 7);
@@ -26,6 +28,7 @@ fn the_nearest_supertypes_method() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_classes_own_method_or_an_unknown_one_is_not_inherited() {
     let ctx = swift_project(&[("Sources/A/T.swift", FILE)]);
     let leaf = node_at(&ctx, "Sources/A/T.swift", 7);

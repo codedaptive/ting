@@ -7,8 +7,7 @@ use ::shared::{Language, Node, NodeKind};
 
 use super::python_class_bases;
 
-/// The classes one search visits at most: a deeper or cyclic hierarchy is cut there.
-const MAX_CLASSES: usize = 5;
+pub(crate) const MAX_CLASSES: usize = 5;
 
 /// `method` on `cls`, or on a base its own `class` line names (`python_class_bases`, depth first in order), with
 /// whether it was inherited (fork `pythonFindMethod`, name-matcher.ts:28477-28499). A class's own method is a

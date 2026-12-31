@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Generated defaults upgrade; current defaults and user files remain byte-for-byte intact.
 
 use super::ensure_gitignore::ensure_gitignore;

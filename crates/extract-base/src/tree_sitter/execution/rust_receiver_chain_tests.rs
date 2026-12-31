@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `rust_receiver_chain` (f2b04c92 tree-sitter.ts:558-594, rustReceiverChain 570) on native Rust
 //! receivers.
 

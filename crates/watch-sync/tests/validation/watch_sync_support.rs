@@ -3,7 +3,7 @@
 //! a held writer lock, and waits on the syncs it commits or the degrade it reports (never sleeps). The OS can fail
 //! to deliver one file's event, so `until_rewriting` and `degrade_rewriting` re-apply a step a few times while it is
 //! not seen before the hang-guarded wait. `has_node` and `live` mirror the ones in
-//! crates/tessera/tests/validation/sync/watch_sync_support.rs; this `live` keeps the lock switch, the degrade channel and the
+//! crates/ccting/tests/validation/sync/watch_sync_support.rs; this `live` keeps the lock switch, the degrade channel and the
 //! call log that these tests use, which the measurement's copy there does not need.
 
 use std::collections::HashMap;

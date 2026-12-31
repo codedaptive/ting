@@ -11,6 +11,7 @@ mod changed_command;
 mod imports_command;
 mod inline_check_command;
 mod lookup_miss_text;
+mod merge_stale_files;
 mod module_path_command;
 mod orphaned_by_command;
 mod parse_check_command;
@@ -35,7 +36,6 @@ mod xiu_command;
 mod xiu_files_text;
 mod xiu_form;
 mod xiu_help;
-mod xiu_state_lines;
 pub use changed_command::changed_command;
 pub use imports_command::imports_command;
 pub use inline_check_command::inline_check_command;
@@ -58,6 +58,8 @@ mod imports_command_tests;
 mod inline_check_command_tests;
 #[cfg(test)]
 mod lookup_miss_text_tests;
+#[cfg(test)]
+mod merge_stale_files_tests;
 #[cfg(test)]
 mod module_path_command_tests;
 #[cfg(test)]
@@ -100,5 +102,3 @@ mod write_xiu_answer_tests;
 mod xiu_files_text_tests;
 #[cfg(test)]
 mod xiu_help_tests;
-#[cfg(test)]
-mod xiu_state_lines_tests;

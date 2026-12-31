@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::fake_tool::echo;
 use super::ToolRegistry;
 use crate::allowlist::ToolAllowlist;

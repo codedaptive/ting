@@ -1,9 +1,11 @@
+// codechi:test rit
 //! The synthesis view borrows the supplied Store (fork 4fdda779, callback-synthesizer.ts).
 
 use super::StoreSynthesisGraph;
 use ::resolve_base::test_support::TempStore;
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn the_graph_holds_a_borrow_of_its_store() {
     let temp = TempStore::new("synthesis-store-borrow");
     let graph = StoreSynthesisGraph::new(&temp.store);
@@ -28,6 +30,7 @@ mod integration {
             language: Some(Language::Go),
             candidates: None,
             row_id: None,
+            ..Default::default()
         };
         let temp = TempStore::new("synthesis-failed-from-nodes");
         let references = [
@@ -42,7 +45,7 @@ mod integration {
             .write_batch(&StoreBatch { references: &references, ..StoreBatch::default() })
             .unwrap();
         let pending = temp.store.pending_references_after(0, 10, None).unwrap();
-        assert_eq!(temp.store.park_references(&pending[..5]).unwrap(), 5);
+        assert_eq!(temp.store.park_references(&pending[..5], &::store::HideCauses::new()).unwrap(), 5);
         let graph = StoreSynthesisGraph::new(&temp.store);
 
         let kinds = [ReferenceKind::Edge(EdgeKind::Implements), ReferenceKind::Edge(EdgeKind::Extends)];

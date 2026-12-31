@@ -1,3 +1,4 @@
+// codechi:test rit
 //! What a Pascal pointer or class-reference type stands for. Expected values from fork name-matcher.ts:23407-23425.
 
 use super::pascal_pointee::pascal_pointee;

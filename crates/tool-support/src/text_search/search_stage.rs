@@ -1,19 +1,18 @@
 use super::pattern::js_pattern_error;
-use super::GrepTruncated;
 use super::{
-    line_hits, line_regex, normalize_grep_prefix, rank_paths, searchable_paths, text_bytes,
-    CappedHits, GrepError, GrepOptions, RawSearchResult,
+    normalize_grep_prefix, rank_paths, search_files_with, CappedHits, GrepError, GrepOptions,
+    GrepTruncated, RawSearchResult,
 };
+use crate::folder::{sparse_read_of, SparseRead, SparseTop, Unread};
 use crate::handlers::focus::in_focus;
 use crate::project::IndexedProject;
 use ::server_core::projects::ProjectHandle;
+use ::shared::git::default_vcs;
 use std::collections::HashMap;
 
-/// Port of grep-core.ts `searchStage` with `withIndexDb`'s pattern check on an already-open project.
-/// The searchable files are read from disk and searched in process, one after another; the cap
-/// retains hits by their ranked order.
 pub fn search_stage(
     project: &IndexedProject,
+    top: &SparseTop,
     pattern: &str,
     opts: &GrepOptions,
 ) -> Result<(RawSearchResult, HashMap<String, usize>), GrepError> {
@@ -37,24 +36,28 @@ pub fn search_stage(
             "nothing indexed under \"{prefix}/\" (or any path prefix)"
         )));
     }
-    let files: Vec<_> = scoped
+    let vcs = default_vcs();
+    let layered = project.has_base();
+    let mut files: Vec<_> = scoped
         .into_iter()
         .filter(|path| in_focus(path, opts.focus.as_deref()))
         .collect();
+    if !layered {
+        files.retain(|path| sparse_read_of(&vcs, top, path, false) != SparseRead::Unread(Unread::LeftOut));
+    }
     let ranks = rank_paths(&files);
     let mut capped = CappedHits::new(ranks.clone(), opts.max_hits);
-    let searchable = searchable_paths(project.root(), &files);
-    let mut unreadable = searchable.skipped;
-    // With no file to search the pattern is never compiled, so none is refused.
-    if !searchable.paths.is_empty() {
-        let regex = line_regex(pattern, opts.fixed, opts.ignore_case)?;
-        for path in &searchable.paths {
-            match std::fs::read(project.root().join(path)) {
-                Ok(raw) => line_hits(path, &text_bytes(&raw), &regex, |hit| capped.add(hit)),
-                Err(_) => unreadable += 1,
-            }
-        }
-    }
+    let unreadable = search_files_with(
+        &vcs,
+        project.file_source(),
+        project.root(),
+        layered,
+        top,
+        &files,
+        pattern,
+        opts,
+        &mut capped,
+    )?;
     let hits = capped.kept();
     let dropped = capped.total - hits.len();
     Ok((

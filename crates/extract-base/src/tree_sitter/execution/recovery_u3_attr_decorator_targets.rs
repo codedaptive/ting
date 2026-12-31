@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only decorator targets on native grammars (recovery U3): which annotation node kinds count, how the target
 //! is found inside one, and how its name is normalized. Pin: f2b04c92 src/extraction/tree-sitter.ts
 //! extractDecoratorsFor 7103-7148 (consider) and 7153-7164 (direct children and `modifiers`).

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::go_type_text_end;
 
 #[test]

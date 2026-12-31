@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::lazy_value_modules;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::project_config::ProjectConfig;

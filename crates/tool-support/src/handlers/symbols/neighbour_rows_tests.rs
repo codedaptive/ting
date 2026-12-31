@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{neighbour_nodes, NeighbourRows, NeighbourSide};
 use ::shared::EdgeKind;
 use ::shared::NodeKind;

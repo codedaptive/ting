@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U1, returned-object shapes: which curried-wrapper members of an exported store object become functions,
 //! which initializer bodies yield no returned object (so the initializer is walked under the declared symbol), and
 //! what a tagged-template initializer offers in place of an argument list (extractObjectLiteralFunctions,

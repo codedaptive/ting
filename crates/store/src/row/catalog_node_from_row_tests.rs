@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `catalog_node_from_row`: the projected catalog columns, and unknown enum text.
 
 use super::{catalog_node_from_row, RowError, SqlValue};

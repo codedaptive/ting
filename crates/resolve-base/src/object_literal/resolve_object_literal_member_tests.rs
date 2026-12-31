@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_object_literal_member`: a member found by containment (fork name-matcher.ts:15431-15479).
 
 use super::resolve_object_literal_member::resolve_object_literal_member;

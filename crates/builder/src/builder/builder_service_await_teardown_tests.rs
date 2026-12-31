@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
@@ -30,7 +31,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_zero_grace_with_busy_runner_joins_only_the_poller() {
+    fn rit_zero_grace_with_busy_runner_joins_the_poller() {
         let root = indexed_repo("await-busy-root");
         let mut recorded = recorded("await-busy", LONG);
         let original = recorded.options.watch_options.clone();
@@ -59,6 +60,6 @@ mod integration {
             state = service.shared.wait(state, left);
         }
         drop(state);
-        assert_eq!(joined, Some(1), "only the poller was joined while the runner was busy");
+        assert_eq!(joined, Some(1));
     }
 }

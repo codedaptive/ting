@@ -1,26 +1,17 @@
-//! `render_definitions`: the answer for a name with several definitions.
-
 use ::shared::Node;
+use ::tool_support::folder::SparseTop;
 use ::tool_support::project::IndexedProject;
 use ::search::search::js_length;
 
 use super::render_node_section::render_node_section;
 
-/// The UTF-16 units of bodies packed in full, leaving room under the answer limit for the head and the list.
 const BODY_BUDGET: usize = 12_000;
-/// The most bodies packed in full, high so that many short overloads all come whole.
 const HARD_CAP: usize = 16;
-/// The most of the rest listed by place.
 const LIST_CAP: usize = 20;
 
-/// The fork's answer to several definitions of `symbol`: without `include_code`, the count and every one by
-/// place, with the hint to ask for the bodies; with it, as many full sections (`render_node_section`) as fit the
-/// budget (always the first, at most 16), the rest listed by place with the hint to pin one with `file` or `line`.
-/// Returned uncut: the answer is cut once, by `one_state_text`, with this text as its body. Returned with the
-/// definitions the text shows, in match order: every one without `include_code`; with it, the full sections and the
-/// first 20 of the rest, not those folded into `… +N more`.
 pub fn render_definitions<'a>(
     project: &IndexedProject,
+    top: &SparseTop,
     symbol: &str,
     matches: &'a [Node],
     include_code: bool,
@@ -50,7 +41,7 @@ pub fn render_definitions<'a>(
             listed.push(node);
             continue;
         }
-        let section = render_node_section(project, node, true);
+        let section = render_node_section(project, top, node, true);
         let length = js_length(&section);
         if rendered.is_empty() || used + length <= BODY_BUDGET {
             rendered.push(section);

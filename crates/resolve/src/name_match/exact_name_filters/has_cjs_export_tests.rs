@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `has_cjs_export`.
 
 use super::has_cjs_export::has_cjs_export;

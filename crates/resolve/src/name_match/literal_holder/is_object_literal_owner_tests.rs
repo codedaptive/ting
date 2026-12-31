@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_object_literal_owner`: a JS-family constant or variable initialized with an object literal.
 
 use super::is_object_literal_owner::is_object_literal_owner;

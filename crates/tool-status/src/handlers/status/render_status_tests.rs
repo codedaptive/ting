@@ -1,7 +1,9 @@
+// codechi:test rit
 use std::path::PathBuf;
 
 use ::repo_state::WorktreeIndexMismatch;
 use ::shared::PROGRAM_NAME;
+use crate::handlers::status::{StatusLineage, StatusLineageGraph, StatusLineageStep};
 
 use super::change_counts::ChangeCounts;
 use super::render_status::render_status;
@@ -25,12 +27,12 @@ fn facts() -> StatusFacts {
         built_with_extraction_version: Some(28),
         reindex_recommended: false,
         parsed_by_language: vec![("python".into(), 1), ("rust".into(), 1)],
+        lineage: StatusLineage::NotRead,
     }
 }
 
-#[test]
-fn zut_prints_the_forks_lines_in_its_order() {
-    let expected = "**Ting Status**\n\
+fn expected_status_without_lineage() -> &'static str {
+    "**Ting Status**\n\
         \n\
         **Files indexed:** 3\n\
         **Total nodes:** 12\n\
@@ -50,8 +52,70 @@ fn zut_prints_the_forks_lines_in_its_order() {
         \n\
         **Languages:**\n\
         - python: 1\n\
-        - rust: 2 (1 with symbols)";
-    assert_eq!(render_status(&facts(), None), expected);
+        - rust: 2 (1 with symbols)"
+}
+
+fn expected_status() -> String {
+    format!("{}\n\n**Lineage:** not read (no registry, another format, or busy)", expected_status_without_lineage())
+}
+
+#[test]
+fn zut_prints_the_forks_lines_in_its_order() {
+    assert_eq!(render_status(&facts(), None), expected_status());
+}
+
+const G41: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const G42: &str = "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae";
+
+#[test]
+fn zut_lineage_section_ends_the_status_text() {
+    let cases = [
+        (
+            "not read",
+            StatusLineage::NotRead,
+            expected_status(),
+        ),
+        (
+            "one step",
+            StatusLineage::Read(vec![StatusLineageStep {
+                branch: "main".into(),
+                parent: Some("root".into()),
+                scope_digest: "scope-digest".into(),
+                newest: Some(StatusLineageGraph {
+                    id: G42.into(),
+                    commit: "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678".into(),
+                    state: "published".into(),
+                }),
+                in_progress: None,
+                pinned: Some(StatusLineageGraph {
+                    id: G41.into(),
+                    commit: "b1c2d3e4f5061728394a5b6c7d8e9f0123456789".into(),
+                    state: "retiring".into(),
+                }),
+            }]),
+            format!(
+                "{}\n\nGraph main: newest {G42} at a1b2c3d published; pinned {G41} at b1c2d3e",
+                expected_status_without_lineage()
+            ),
+        ),
+        (
+            "no steps",
+            StatusLineage::Read(vec![]),
+            expected_status_without_lineage().to_string(),
+        ),
+    ];
+    let mut failures = Vec::new();
+    for (name, lineage, expected) in cases {
+        let facts = StatusFacts {
+            lineage,
+            ..facts()
+        };
+        let actual = render_status(&facts, None);
+        if actual != expected {
+            failures.push(format!("{name}: expected {expected:?}, got {actual:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]

@@ -1,72 +1,65 @@
-//! The `callers` command, read in one state of the index (SPEC-ting-server rule 54).
-
 use super::super::support::{answer_stale_layer, NavArgs};
 use super::{
     callers_cut, graph_json, guidance_answer, not_found_line, print_graph_json, print_graph_text,
-    read_graph_answer, state_member_lines, state_members, suggested_names, unlinked_callers_text,
+    read_graph_answer, state_members, suggested_names, unlinked_callers_text,
     unsettled_answer, write_answer_end, GraphAnswer,
 };
-use ::cli_support::Glyphs;
+use ::cli_support::{Answered, Glyphs};
 use ::server_core::projects::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::store::StateRead;
 use ::tool_support::completeness::{
-    callers_completeness, not_found_completeness, stale_files, used_records, Completeness,
+    callers_completeness, not_found_completeness, stale_files, state_end_lines, used_records,
+    Completeness,
 };
+use ::tool_support::handlers::stale_layer_read;
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 use std::io::Write;
 use std::path::Path;
 
-/// Reads the callers answer (`read_graph_answer`), its completeness and the records of the files it
-/// uses in one state of the index, then adds the state's reasons and the used files that differ on
-/// disk (rules 45, 53 and 54). For a symbol not found, the same read also takes the search's names
-/// (`suggested_names`). Text: the fork's callers text, but for its empty lines, which name the index (rule 47), and the
-/// unlinked-callers note, or
-/// `not_found_line` over those names for a symbol not found, then one blank line and the end lines
-/// (`state_member_lines`). `--json`: `graph_json`'s object with `completeness`, `indexState` and,
-/// when any, `staleFiles` appended (`state_members`); for a symbol not found, one object of
-/// `message` (the not-found line without its newline, in plain colours) and those members
-/// (`guidance_answer`). A read that never settled answers only the `cut-short` completeness and the
-/// last states (`unsettled_answer`). A read that failed over an overlay layer not caught up over its base's new
-/// revision answers the guidance naming that layer, with the `not-run` completeness callers carry as a rule 45 answer
-/// (`answer_stale_layer`; rule 11). Any other store error, or a failed search, is the command's failure.
 pub(super) fn callers_answer(
     project: &IndexedProject,
     root: &Path,
     options: &NavArgs,
     glyphs: &Glyphs,
+    files: &mut Vec<String>,
     out: &mut dyn Write,
-) -> Result<i32, String> {
+) -> Result<Answered, String> {
     let symbol = options.positionals[0].as_str();
     let json = options.options.contains_key("--json");
-    let read = project.read_state(|p| {
+    let read = project.read_state_counted(|p| {
         let Some((answer, targets)) = read_graph_answer(p, root, "callers", options)? else {
             let completeness = not_found_completeness(p, symbol)?;
             return Ok((Err(suggested_names(p, symbol)), completeness, Vec::new()));
         };
-        let (completeness, used) = judge(p, &answer, json);
-        Ok((Ok((answer, targets)), completeness, used))
+        let (completeness, used, paths) = judge(p, &answer, json);
+        Ok((Ok((answer, targets, paths)), completeness, used))
     });
-    let read = match read {
+    let (read, waiting) = match read {
         Ok(read) => read,
-        Err(error) => return answer_stale_layer(project, true, json, &error, out).map(|()| 0),
+        Err(error) => {
+            let guidance = stale_layer_read(project, true);
+            return answer_stale_layer(guidance, json, &error, out);
+        }
     };
     let (found, mut completeness, used, states) = match read {
         StateRead::Read { value: (found, completeness, used), states } => {
             (found, completeness, used, states)
         }
-        StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
+        StateRead::Unsettled { states } => {
+            return unsettled_answer(&states, waiting, json, out).map(Answered::from);
+        }
     };
     let stale = stale_files(ProjectHandle::root(project), &used);
-    completeness.add_state(&states, &stale);
+    completeness.add_state_waiting(&states, &stale, waiting);
     let members = state_members(Some(&completeness), &states, &stale);
-    let (answer, targets) = match found {
+    let (answer, targets, paths) = match found {
         Ok(found) => found,
         Err(names) => {
             let names = names?;
             let line = |glyphs: &Glyphs| Ok(not_found_line(symbol, &names, glyphs));
-            return guidance_answer(line, glyphs, members, json, out);
+            return guidance_answer(line, glyphs, members, json, out).map(Answered::from);
         }
     };
     if json {
@@ -75,10 +68,10 @@ pub(super) fn callers_answer(
             object.extend(members);
         }
         print_graph_json(&value, out).map_err(|error| error.to_string())?;
-        return Ok(0);
+        files.extend(paths);
+        return Ok(Answered::from(0));
     }
-    let end = state_member_lines(&Value::Object(members));
-    // Read before printing, so a failed read fails the command with nothing half printed.
+    let end = state_end_lines(&Value::Object(members));
     let unlinked = unlinked_callers_text(project, "callers", &targets, &answer.collected)?;
     let mut body = Vec::new();
     print_graph_text(&answer, glyphs, &mut body).map_err(|error| error.to_string())?;
@@ -86,18 +79,16 @@ pub(super) fn callers_answer(
         body.extend(format!("\n{unlinked}\n").into_bytes());
     }
     write_answer_end(&String::from_utf8_lossy(&body), &end, out).map_err(|error| error.to_string())?;
-    Ok(0)
+    files.extend(paths);
+    Ok(Answered::from(0))
 }
 
-/// The answer's completeness (`callers_completeness`) over every definition of every group, the callers the answer
-/// shows within the limit, and all their edges, cut at the limit (`callers_cut`): the JSON answer when the union of
-/// every definition's callers passes the limit, the text when some definition's list does; and the records of the
-/// definitions' files, then the shown callers' files.
-fn judge(project: &IndexedProject, answer: &GraphAnswer<'_>, json: bool) -> (Completeness, Vec<FileRecord>) {
+fn judge(project: &IndexedProject, answer: &GraphAnswer<'_>, json: bool) -> (Completeness, Vec<FileRecord>, Vec<String>) {
     let definitions: Vec<&Node> = answer.collected.iter().flat_map(|entry| &entry.group).collect();
     let (shown, cut) = callers_cut(answer, json);
     let edges = answer.collected.iter().flat_map(|entry| &entry.edges);
     let completeness = callers_completeness(project, definitions.iter().copied(), shown.iter().copied(), edges, cut);
-    let used = used_records(project, definitions.iter().chain(&shown).map(|node| node.file_path.as_str()));
-    (completeness, used)
+    let paths: Vec<_> = definitions.iter().chain(&shown).map(|node| node.file_path.clone()).collect();
+    let used = used_records(project, paths.iter().map(String::as_str));
+    (completeness, used, paths)
 }

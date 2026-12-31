@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::discover::optional_rules;
 
 #[test]

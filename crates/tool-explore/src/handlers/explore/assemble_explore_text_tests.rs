@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::assemble_explore_text::assemble_explore_text;
 use super::explore_test_fixture::section;
 use super::rendering::FileSection;

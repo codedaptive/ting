@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::tool_failure::tool_failure;
 
 #[test]

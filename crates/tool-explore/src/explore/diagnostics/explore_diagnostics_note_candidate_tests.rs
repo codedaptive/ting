@@ -1,3 +1,4 @@
+// codechi:test zit
 #[allow(unused_imports)]
 use super::explore_diagnostics_tests::diag;
 use super::*;

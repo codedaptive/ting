@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::branch_fixture_tests::label;
 #[test]
 fn a_real_ast_walk_combines_early_exits_and_enclosing_conditions_in_execution_order() {

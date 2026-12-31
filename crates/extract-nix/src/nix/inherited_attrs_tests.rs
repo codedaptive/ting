@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::inherited_attrs;
 use super::test_support::with_first;
 

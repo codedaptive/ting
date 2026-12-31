@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::stamp_index_build::stamp_index_build;
 use crate::{IndexResult, ResolutionOutcome};
 

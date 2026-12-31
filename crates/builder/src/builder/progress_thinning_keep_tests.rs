@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::{Duration, Instant};
 
 use super::progress_thinning::ProgressThinning;

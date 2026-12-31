@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling unit tests of `rust_group_is_whole`: the first group opened must close on the text's last character.
 
 use super::rust_group_is_whole::rust_group_is_whole;

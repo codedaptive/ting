@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go call through a field of a typed base (fork `matchGoFieldChainCall`, name-matcher.ts:29209-29289).
 
 use super::go_field_chain_call::go_field_chain_call;

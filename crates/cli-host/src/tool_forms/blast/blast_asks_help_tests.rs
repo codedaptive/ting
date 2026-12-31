@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blast_asks_help::blast_asks_help;
 
 fn refuse(args: &[&str]) -> Option<String> {

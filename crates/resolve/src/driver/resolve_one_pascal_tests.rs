@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Pascal scope and form synthesis through extracted project references.
 
 mod integration {

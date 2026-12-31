@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::test_support::{kinds_and_names, ref_names, run};
 use ::shared::{EdgeKind, NodeKind};
 

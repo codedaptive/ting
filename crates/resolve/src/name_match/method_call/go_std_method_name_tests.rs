@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Go's standard method names.
 
 use super::go_std_method_name::go_std_method_name;

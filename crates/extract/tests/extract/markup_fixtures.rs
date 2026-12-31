@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The languages `extract_markup_file` handles, on files taken from the fork's tests (f2b04c92): the XML mappers and
 //! plain XML of `__tests__/frameworks-integration.test.ts` and `android-res-exclusion.test.ts`, and the yaml, twig
 //! and properties files of `extraction.test.ts`, written there inline and here under `fixtures/markup/`. The XML

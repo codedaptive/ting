@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `csharpTypeArityFits` (`name-matcher.ts:8249-8254`).
 
 use super::csharp_type_arity_fits::csharp_type_arity_fits;

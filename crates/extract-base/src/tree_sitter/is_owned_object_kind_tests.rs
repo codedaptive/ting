@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_owned_object_kind;
 
 #[test]

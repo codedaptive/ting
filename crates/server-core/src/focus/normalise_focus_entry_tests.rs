@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{normalise_focus_entry, FocusArgError};
 
 #[test]

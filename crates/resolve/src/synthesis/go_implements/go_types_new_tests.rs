@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork 4fdda779 callback-synthesizer.ts:1137-1202 (the Go types, their kinds and embeddings).
 
 use std::collections::HashMap;

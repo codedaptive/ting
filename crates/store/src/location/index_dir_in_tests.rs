@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `index_dir_in`: the folder argument names the index directory under the root, and that directory is the
 //! database path's parent.
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling tests for `is_word_name`: the pinned `/^[A-Za-z_]\w*$/` (f2b04c92 tree-sitter.ts:576, 589, 6502).
 
 use super::is_word_name;

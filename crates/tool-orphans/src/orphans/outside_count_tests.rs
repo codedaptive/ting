@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for outside_count.
 use super::fake_orphans_store_tests::node;
 use super::hit_lines::HitLines;

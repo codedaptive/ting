@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `cics_transid_index` (fork cics.ts:34-54): which data items map a transaction id to which program.
 
 use super::cics_transid_index::cics_transid_index;

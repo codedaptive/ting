@@ -1,17 +1,8 @@
-//! `delta_opens_synthesis`: whether the definitions a sync added open synthesis for files it did not touch.
-
 use ::resolve::synthesis::{alias_may_name, is_jsx_child_candidate};
 use ::shared::Node;
 use ::store::{NodeReads, StoreError, TopLevelSignatureReads};
 
-/// Whether a definition the sync changed may be named from a file it did not touch (fork `4fdda779`,
-/// `src/index.ts`:1259-1266): the nodes of the `changed` (added and modified) files whose names are in `delta`, true
-/// when one is a JSX child candidate (`<Team />` in an unchanged file renders the `Team` this sync adds) or a const
-/// alias may name one (`const late = fns.join` names the `join` it adds). The per-file check reads each changed file
-/// on its own, and such a definition can match none of its patterns. A removed definition needs no check: a tag or
-/// alias that named it had synthesized edges into its file. An empty `delta` is false without a read; a store error
-/// is returned.
-pub(super) fn delta_opens_synthesis<S: NodeReads + TopLevelSignatureReads>(
+pub(crate) fn delta_opens_synthesis<S: NodeReads + TopLevelSignatureReads>(
     store: &S,
     changed: &[String],
     delta: &[String],

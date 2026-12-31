@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `search_nodes` with `limit: usize::MAX`: the usize path multiplies the limit only where the source reaches its
 //! page size (filter-only's `limit * 5`, FTS's `(limit * 5).max(100)` at its final take, fuzzy's `(limit * 2).max(50)`
 //! cap without field filters). A search answered before that point, or by LIKE, reads LIKE's limit as it is and is

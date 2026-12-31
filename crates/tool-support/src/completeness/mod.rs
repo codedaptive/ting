@@ -1,23 +1,3 @@
-//! Whether an answer is complete (SPEC-ting-server rules 45-47): the reasons an answer may be missing edges
-//! (`ReasonKind`, `CompletenessReason`), their plain words (`reason_details`), the judgement an answer collects
-//! (`Completeness`), its text line (`completeness_line`) and JSON object (`completeness_json`), and the reads the
-//! reasons share (`dispatch_reachable`, and `unheld_paths`, `stored_not_indexed_counts` and `size_exceeded_not_indexed_count`, the files and paths not
-//! in the index split into source files (`is_counted_source`), which the `not-indexed` reason counts, and data files and ignored paths,
-//! the informational `dataFiles` count: `NotIndexedCounts`), the
-//! judgement of an answer over a set of nodes that the callers and impact answers share (`nodes_completeness`), the
-//! callers answer's judgement, called today by the MCP callers answer only (`callers_completeness`), and the judgement the callers
-//! and impact answers share for a symbol not found (`not_found_completeness`). The state an answer was read from
-//! (SPEC-codegraph-server rules 53, 54 and 56): its `Index:` lines (`index_state_line`; the `Folder:` line beside
-//! them is `one_state_text_with_folder`, in `crate::handlers`) and `indexState` array (`index_state_json`), the folder
-//! a layer's index belongs to (`layer_folder`), the
-//! `incomplete-index` and `stale` reasons it gives (`Completeness::add_state`), the completeness an answer with none
-//! of its own gives from an incomplete index (`state_completeness`), the
-//! judgement of an answer whose every read saw the index change (`unsettled_completeness`, and
-//! `unsettled_state_completeness`, which adds the `incomplete-index` reason) and that answer as text
-//! (`unsettled_text`) and JSON (`unsettled_json`), and the used files' records (`used_records`), which of them differ
-//! on disk (`stale_files`), the `Stale:` lines that list those in full (`stale_file_lines`), and those lines as a
-//! block with a closing newline (`stale_block`).
-
 pub mod callers_completeness;
 pub mod completeness;
 mod completeness_add;
@@ -29,8 +9,10 @@ pub mod completeness_reason;
 pub mod dispatch_reachable;
 pub mod index_state_json;
 pub mod index_state_line;
-mod is_counted_source;
+mod inside_root;
+pub(crate) use inside_root::inside_root;
 mod layer_folder;
+mod name_list;
 pub mod nodes_completeness;
 pub mod not_found_completeness;
 pub mod not_indexed_counts;
@@ -41,8 +23,11 @@ pub mod size_exceeded_not_indexed_count;
 pub mod stale_block;
 pub mod stale_file_lines;
 pub mod stale_files;
+pub mod stale_files_with;
+pub mod stale_records_with;
 pub mod state_completeness;
 pub mod stored_not_indexed_counts;
+pub mod unresolved_names;
 pub mod unsettled_completeness;
 pub mod unsettled_json;
 pub mod unsettled_state_completeness;
@@ -57,8 +42,7 @@ pub use completeness_reason::CompletenessReason;
 pub use dispatch_reachable::dispatch_reachable;
 pub use index_state_json::index_state_json;
 pub use index_state_line::index_state_line;
-pub(crate) use is_counted_source::is_counted_source;
-pub(crate) use layer_folder::layer_folder;
+pub use layer_folder::layer_folder;
 pub use nodes_completeness::nodes_completeness;
 pub use not_found_completeness::not_found_completeness;
 pub use not_indexed_counts::NotIndexedCounts;
@@ -68,8 +52,11 @@ pub use size_exceeded_not_indexed_count::size_exceeded_not_indexed_count;
 pub use stale_block::stale_block;
 pub use stale_file_lines::stale_file_lines;
 pub use stale_files::stale_files;
+pub use stale_files_with::stale_files_with;
+pub use stale_records_with::stale_records_with;
 pub use state_completeness::state_completeness;
 pub use stored_not_indexed_counts::stored_not_indexed_counts;
+pub use unresolved_names::unresolved_names;
 pub use unsettled_completeness::unsettled_completeness;
 pub use unsettled_json::unsettled_json;
 pub use unsettled_state_completeness::unsettled_state_completeness;
@@ -78,8 +65,6 @@ pub use unheld_paths::unheld_paths;
 pub use used_records::used_records;
 #[cfg(test)]
 mod completeness_add_tests;
-#[cfg(test)]
-mod completeness_add_state_tests;
 #[cfg(test)]
 mod completeness_is_complete_tests;
 #[cfg(test)]
@@ -93,9 +78,9 @@ mod index_state_json_tests;
 #[cfg(test)]
 mod index_state_line_tests;
 #[cfg(test)]
-mod is_counted_source_tests;
-#[cfg(test)]
 mod layer_folder_tests;
+#[cfg(test)]
+mod name_list_tests;
 #[cfg(test)]
 mod not_indexed_counts_add_tests;
 #[cfg(test)]
@@ -109,9 +94,13 @@ mod stale_block_tests;
 #[cfg(test)]
 mod stale_file_lines_tests;
 #[cfg(test)]
-mod state_completeness_tests;
+mod stale_files_with_tests;
+#[cfg(test)]
+mod stale_records_with_tests;
 #[cfg(test)]
 mod stored_not_indexed_counts_tests;
+#[cfg(test)]
+mod unresolved_names_tests;
 #[cfg(test)]
 mod unsettled_completeness_tests;
 #[cfg(test)]
@@ -120,3 +109,41 @@ mod unsettled_json_tests;
 mod unsettled_state_completeness_tests;
 #[cfg(test)]
 mod unsettled_text_tests;
+mod completeness_add_state_waiting;
+#[cfg(test)]
+mod completeness_add_state_waiting_tests;
+mod incomplete_index_detail;
+pub use incomplete_index_detail::incomplete_index_detail;
+#[cfg(test)]
+mod incomplete_index_detail_tests;
+mod index_block_start;
+pub use index_block_start::index_block_start;
+#[cfg(test)]
+mod index_block_start_tests;
+mod state_completeness_waiting;
+pub use state_completeness_waiting::state_completeness_waiting;
+#[cfg(test)]
+mod state_completeness_waiting_tests;
+mod unsettled_text_waiting;
+pub use unsettled_text_waiting::unsettled_text_waiting;
+#[cfg(test)]
+mod unsettled_text_waiting_tests;
+mod unsettled_json_waiting;
+pub use unsettled_json_waiting::unsettled_json_waiting;
+#[cfg(test)]
+mod unsettled_json_waiting_tests;
+mod counted_value;
+mod read_one_state_counted;
+mod split_counted;
+mod waiting_count;
+#[cfg(test)]
+mod waiting_count_tests;
+
+pub(crate) use counted_value::counted_value;
+pub use read_one_state_counted::read_one_state_counted;
+pub(crate) use split_counted::split_counted;
+pub(crate) use waiting_count::waiting_count;
+mod state_end_lines;
+pub use state_end_lines::state_end_lines;
+#[cfg(test)]
+mod state_end_lines_tests;

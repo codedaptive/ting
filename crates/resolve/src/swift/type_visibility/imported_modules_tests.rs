@@ -1,8 +1,10 @@
+// codechi:test rit
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
 use crate::test_support::swift_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn each_import_by_its_name_before_the_first_dot() {
     let ctx = swift_project(&[(
         "A.swift",

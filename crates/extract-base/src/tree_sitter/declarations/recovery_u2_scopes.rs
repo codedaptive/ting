@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, scopes and aggregates: the pinned context helpers (createNode extras, push and pop scope balance), the
 //! function and aggregate declaration paths, the bodiless struct opt-in, and the inner enum lookup for a C typedef enum.
 //! The error-tree C++ brace-scope branches (visitInCppBraceScope, cppBodyEnd, openCppClassScope) are in

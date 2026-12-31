@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The stdlib method names a call needs receiver evidence for.
 
 use super::is_swift_std_method_name;

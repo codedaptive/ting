@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Extraction preconditions, not resolved edges, from the fork at 4fdda779.
 
 use super::nix_support::{extract_nix, named, names};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `defer_applies`: what counts as deferred work beyond the interface rows.
 
 use super::defer_applies::defer_applies;

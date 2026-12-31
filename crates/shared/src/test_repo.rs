@@ -3,6 +3,7 @@
 //! git answers. Several small helpers in one test-only file on purpose (the one-symbol-per-file rule applies to source
 //! files; test fixtures stay together).
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -26,8 +27,23 @@ pub fn git(cwd: &Path, args: &[&str]) {
     }
 }
 
-/// A git command in `cwd` with the fixed identity, no global or system config, no XDG config home and no
-/// redirecting variables.
+pub fn git_stdin(cwd: &Path, args: &[&str], input: &[u8]) -> Vec<u8> {
+    let mut child = shielded_git(cwd)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("git runs");
+    child.stdin.take().unwrap().write_all(input).unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(
+        output.status.success(),
+        "git {args:?} failed in {}",
+        cwd.display()
+    );
+    output.stdout
+}
+
 fn shielded_git(cwd: &Path) -> Command {
     let mut command = Command::new("git");
     command
@@ -42,11 +58,10 @@ fn shielded_git(cwd: &Path) -> Command {
         .current_dir(cwd)
         .env(
             "GIT_CONFIG_GLOBAL",
-            "/nonexistent/tessera-test-repo-gitconfig",
+            "/nonexistent/ting-test-repo-gitconfig",
         )
         .env("GIT_CONFIG_NOSYSTEM", "1")
-        // git reads `$XDG_CONFIG_HOME/git/ignore` as the excludes file when core.excludesFile is unset.
-        .env("XDG_CONFIG_HOME", "/nonexistent/tessera-test-repo-xdg")
+        .env("XDG_CONFIG_HOME", "/nonexistent/ting-test-repo-xdg")
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE")
         .env_remove("GIT_INDEX_FILE")

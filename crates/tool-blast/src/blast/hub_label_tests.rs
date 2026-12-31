@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::hub_label;
 #[test]
 fn first_nonempty_name_is_shortened() {

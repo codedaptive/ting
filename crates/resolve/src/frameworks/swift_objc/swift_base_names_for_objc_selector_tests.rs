@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling tests of `swift_base_names_for_objc_selector` (fork `swiftBaseNamesForObjcSelector`, swift-objc-bridge.ts): the
 //! raw first keyword is always the first candidate, then `init` for `initWith…`, then the preposition base, then the
 //! property name for a one-keyword `setX:` (swift-objc-bridge.ts 196–243; swift-objc-bridge.test.ts 100–156).

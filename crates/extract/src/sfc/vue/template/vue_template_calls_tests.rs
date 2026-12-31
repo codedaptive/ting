@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The fork's `vue-template-calls.test.ts` "vueTemplateCalls".
 
 use super::vue_template_calls;

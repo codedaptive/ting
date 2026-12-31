@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_probe_tests_support::with_pascal;
 use super::PascalRead;
 use crate::markup::bare_ref;

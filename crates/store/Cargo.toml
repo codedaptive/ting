@@ -12,10 +12,12 @@ persistence-kit.workspace = true
 regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 shared = { path = "../shared" }
 
 [dev-dependencies]
 rusqlite.workspace = true
+store = { path = ".", features = ["test-support"] }
 
 [features]
 test-support = []

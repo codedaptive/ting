@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::verbose_progress;
 use ::cli_support::ASCII_GLYPHS;
 use ::index::IndexPhase;

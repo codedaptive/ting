@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `swift_unwrapped_text` (e338c283 tree-sitter.ts:633-652, swiftUnwrappedText 638) on native
 //! Swift parses; every line cited below is at e338c283.
 

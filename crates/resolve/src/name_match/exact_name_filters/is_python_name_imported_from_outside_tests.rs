@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_python_name_imported_from_outside;
 use std::collections::HashMap;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::Arc;
 
 use super::event_filter::EventFilter;
@@ -19,6 +20,21 @@ fn every_folder_in_scope_and_never_an_ignored_one() {
     assert_eq!(tree.dirs.len(), 4);
     // With a recursive root stream nothing unlinked needs a watch of its own.
     assert!(walk_watch_tree(&root, &filter, true).desired.is_empty());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_linked_root_keeps_logical_keys_and_real_folder_values() {
+    let base = temp_dir("walk-linked-root");
+    let real = base.join("real");
+    let link = base.join("link");
+    std::fs::create_dir_all(real.join("src")).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let filter = EventFilter::build(&link, Arc::new(ScanConfig::default));
+    let tree = walk_watch_tree(&link, &filter, false);
+    assert_eq!(tree.dirs[&link], real);
+    assert_eq!(tree.dirs[&link.join("src")], real.join("src"));
+    assert_eq!(tree.desired, [(link.clone(), real.clone()), (link.join("src"), real.join("src"))]);
 }
 
 #[cfg(unix)]

@@ -1,3 +1,4 @@
+// codechi:test rit
 #![cfg(unix)]
 
 use super::daemon_reap_dead_clients_tests::{client, closed_within, start};

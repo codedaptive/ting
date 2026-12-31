@@ -91,3 +91,12 @@ mod go_types_own_methods_tests;
 mod go_types_types_fit_tests;
 #[cfg(test)]
 mod go_types_wanted_arities_tests;
+
+mod go_implements_reach;
+pub(crate) use go_implements_reach::go_implements_reach;
+
+#[cfg(test)]
+mod go_implements_reach_tests;
+
+mod go_embedders;
+pub(crate) use go_embedders::go_embedders;

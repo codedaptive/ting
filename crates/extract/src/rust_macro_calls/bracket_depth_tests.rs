@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `bracket_depth`.
 
 use super::{bracket_depth, lex_rust_tokens};

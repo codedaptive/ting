@@ -26,7 +26,7 @@ where
     };
     let (thread_pool, thread_work) = (Arc::clone(pool), Arc::clone(work));
     let spawned = std::thread::Builder::new()
-        .name(format!("tessera-extract-{slot}"))
+        .name(format!("ting-extract-{slot}"))
         .stack_size(POOL_STACK_BYTES)
         .spawn(move || work_items(&thread_pool, &*thread_work, slot));
     match spawned {

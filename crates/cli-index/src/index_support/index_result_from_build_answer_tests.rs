@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::index_result_from_build_answer::index_result_from_build_answer;
 use ::builder::BuildAnswer;
 use ::index::{IndexResult, IndexTimings, ResolutionOutcome};

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_before_where;
 #[test]
 fn only_a_keyword_is_cut_at_a_utf8_boundary() {

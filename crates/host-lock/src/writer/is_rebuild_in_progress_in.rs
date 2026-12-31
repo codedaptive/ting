@@ -1,6 +1,7 @@
 //! Whether an index rebuild owns a project's index in a request's data folder.
 
-use super::{is_rebuild_in_progress_at_path, read_index_identity_at_database, REBUILD_LOCK_FILE};
+use super::{is_rebuild_in_progress_at_path, read_index_identity_at_database};
+use ::store::location::REBUILD_LOCK_FILE;
 use ::store::location::{database_path_in, index_dir_in};
 use std::path::Path;
 

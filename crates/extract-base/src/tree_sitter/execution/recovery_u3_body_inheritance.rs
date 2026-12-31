@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only native controls for supertype clauses (recovery U3). Each expectation is the pinned result from f2b04c92
 //! src/extraction/tree-sitter.ts extractInheritance (7750-8199) on the language's own grammar: the reference kind,
 //! the normalized name and, where the pin chooses a node other than the clause, the position.

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::not_initialized_text;
 use ::shared::PROGRAM_NAME;
 use ::store::location::DEFAULT_INDEX_DIR;

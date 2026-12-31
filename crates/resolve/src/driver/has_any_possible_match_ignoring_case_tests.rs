@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The case-insensitive name pre-filter (fork index.ts:1362-1373): the name, or a `::`, `->` or `.` part of it, must
 //! exist as a node name, ASCII case aside.
 

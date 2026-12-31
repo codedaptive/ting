@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{CliIndexGate, ToolRegistry};
 use crate::projects::{open_fake_project, OpenProjects};
 use std::path::Path;

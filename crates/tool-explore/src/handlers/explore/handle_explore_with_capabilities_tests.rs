@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     explore_test_fixture::project,
     handle_explore_with_capabilities::handle_explore_with_capabilities,

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A standard-library method name on an untyped Swift receiver, kept for the project's extension of an outside type.
 //! Expected values from fork name-matcher.ts:7598-7623.
 

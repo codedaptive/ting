@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `is_unfinished_index`. They open a real SQLite database in a temporary folder, so
 //! they are integration tests.
 

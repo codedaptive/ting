@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:286-296: `const` declarations only; `let` and `var` are not.
 use super::is_const_declaration::is_const_declaration;
 use super::parse_tsjs::parse;

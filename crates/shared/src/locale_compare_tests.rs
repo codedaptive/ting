@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `locale_compare`: the orders below were read from Node's `localeCompare` (ICU root).
 
 use std::cmp::Ordering::{Greater, Less};

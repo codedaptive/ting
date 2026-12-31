@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::hit_text::hit_text;
 
 #[test]

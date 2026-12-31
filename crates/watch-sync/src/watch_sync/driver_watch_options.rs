@@ -1,5 +1,3 @@
-//! `driver_watch_options`: the watcher's options with the driver's hooks in place.
-
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
@@ -9,13 +7,6 @@ use super::WatchSyncOptions;
 use ::index::now_ms;
 use ::watcher::WatchOptions;
 
-/// `options.watch` with:
-/// - `on_seen` marking each source event pending in `state` (wall clock);
-/// - `is_unchanged` the metadata guard when `options.metadata_guard` is on and a record lookup is given (else none);
-/// - `on_degraded` clearing the pending files before it passes the reason on, as every degrade in the fork stops
-///   the watcher and so clears them: the watcher's own degrade (resources exhausted, the folder gone) drops the
-///   burst those files were in, so no sync would ever clear them, and the degrade reason is the banner from then on.
-///   The driver's own degrades call it too (their state is already cleared).
 pub(super) fn driver_watch_options(
     root: &Path,
     options: &WatchSyncOptions,
@@ -27,6 +18,10 @@ pub(super) fn driver_watch_options(
         (Some(lookup), true) => Some(metadata_guard(root.to_path_buf(), lookup.clone())),
         _ => None,
     };
+    let is_recorded: Option<Arc<dyn Fn(&str) -> bool + Send + Sync>> = match options.indexed_record.clone() {
+        Some(lookup) => Some(Arc::new(move |rel| lookup(rel).is_some())),
+        None => None,
+    };
     let (cleared, then) = (state.clone(), options.watch.on_degraded.clone());
     let on_degraded = Arc::new(move |reason: &str| {
         cleared.lock().unwrap_or_else(|e| e.into_inner()).pending.clear();
@@ -34,5 +29,5 @@ pub(super) fn driver_watch_options(
             then(reason);
         }
     });
-    WatchOptions { on_seen: Some(on_seen), is_unchanged, on_degraded: Some(on_degraded), ..options.watch.clone() }
+    WatchOptions { on_seen: Some(on_seen), is_unchanged, is_recorded, on_degraded: Some(on_degraded), ..options.watch.clone() }
 }

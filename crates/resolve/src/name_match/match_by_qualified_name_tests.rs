@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Qualified-name matching: exact hit, same-file preference, partial match at a scope boundary.
 
 use super::match_by_qualified_name;

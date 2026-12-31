@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::connection_location::connection_location;
 use ::shared::Edge;
 use ::shared::Node;

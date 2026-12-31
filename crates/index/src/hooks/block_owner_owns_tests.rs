@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::block_owner::BlockOwner;
 use super::hooks_test_support::repo_vcs;
 use ::repo_state::git::temp_dir;

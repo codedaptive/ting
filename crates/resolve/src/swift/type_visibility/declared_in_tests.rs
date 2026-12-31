@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::declared_in::declared_in;
 use ::resolve_base::test_support::node;
 use ::shared::Language;

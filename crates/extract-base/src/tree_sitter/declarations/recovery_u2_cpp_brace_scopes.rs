@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U2, C++ brace scopes: for a C++ file whose tree has errors, the pinned walker takes each declaration's
 //! namespaces and enclosing classes from the source's braces (visitInCppBraceScope, tree-sitter.ts:1517-1535), ends a
 //! class-like node at the `}` that closes its body (cppBodyEnd, 1542-1547) and opens that body as a class scope

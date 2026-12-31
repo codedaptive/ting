@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::step_outcome_of::step_outcome_of;
 use super::StepOutcome;
 use ::store::TruncateOutcome;

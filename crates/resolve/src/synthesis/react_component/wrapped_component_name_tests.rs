@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::wrapped_component_name;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

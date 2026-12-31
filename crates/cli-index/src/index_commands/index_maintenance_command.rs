@@ -1,7 +1,7 @@
 //! Injectable entry point for the four finite index-maintenance commands.
 
 use super::index_command_help;
-use ::cli_support::index_commands::resolve_project_path;
+use ::cli_support::index_commands::{resolve_own_project_path, resolve_project_path};
 use super::run_index;
 use super::run_init;
 use super::run_sync;
@@ -54,7 +54,7 @@ fn dispatch_index_command(
         },
         "index" => run_index(cwd, options, terminal, env, g, input, out, err),
         "sync" => run_sync(&resolve_project_path(options.path.as_deref(), cwd), options, env, g, out, err),
-        "uninit" => run_uninit(&resolve_project_path(options.path.as_deref(), cwd), options, env, g, input, out, err),
+        "uninit" => run_uninit(&resolve_own_project_path(options.path.as_deref(), cwd), options, env, g, input, out, err),
         _ => { let _ = writeln!(err, "error: unknown command '{command}'"); Ok(1) },
     }
 }

@@ -8,15 +8,6 @@ use ::shared::PROGRAM_NAME;
 use std::io::Write;
 use std::path::Path;
 
-/// Answers `node`, `files`, `query`, `callers`, `callees` and `impact`; any other command is `None`, both streams
-/// untouched. The arguments are parsed here (usage errors, help, a missing search or symbol, `node`'s argument
-/// checks), with no index involved. Every answer comes from the machine server, from the nearest index at or above
-/// `--path` (or `cwd`), picked by the server: `node` without `--json` sends `node` (`node_text_answer`), and
-/// every other command, `impact`'s text included, is computed by the server (`ask_nav_server`, answered there by
-/// `NavCliCommand`). No initialized index at or above the start is the not-initialized line (during a first build, the building note
-/// instead, exit 0). An exit-0 answer of
-/// `node`, `query`, `callers`, `callees` or `impact` from a partial folder, a not-found answer included, is followed by
-/// `PARTIAL_INDEX_SIGN`: on stderr for `--json`, after a blank line on stdout for text. `files` signs its own answers.
 pub fn nav_command(
     command: &str,
     args: &[String],

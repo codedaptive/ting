@@ -4,17 +4,14 @@
 use super::answer_span::answer_span;
 use super::answer_word::answer_word;
 use super::lookup_miss_text::lookup_miss_text;
+use super::merge_stale_files::merge_stale_files;
 use super::xiu_files_text::xiu_files_text;
-use super::xiu_state_lines::xiu_state_lines;
+use ::tool_support::completeness::state_end_lines;
 use serde_json::Value;
 
-/// The answer's lines, then `xiu_state_lines`. A `candidates` list is `lookup_miss_text`'s lines. Otherwise `Set:`
-/// and `  <id>` per `ids` entry, then `Orphaned:` and `  <file>:<start_line>-<end_line>  <kind> <name>  <id>` per
-/// orphaned symbol, or `No orphaned symbols found in the index` in their place when there are none; then
-/// `xiu_files_text`'s block, whose stale files are `Stale:` lines.
 pub(crate) fn render_orphaned_by_text(answer: &Value) -> String {
     if let Some((text, stale)) = lookup_miss_text(answer) {
-        return text + &xiu_state_lines(&stale, answer);
+        return text + &state_end_lines(&merge_stale_files(&stale, answer));
     }
     let mut text = String::from("Set:\n");
     for id in answer["ids"].as_array().into_iter().flatten() {
@@ -33,5 +30,5 @@ pub(crate) fn render_orphaned_by_text(answer: &Value) -> String {
         );
     }
     let (files, stale) = xiu_files_text(answer);
-    text + &files + &xiu_state_lines(&stale, answer)
+    text + &files + &state_end_lines(&merge_stale_files(&stale, answer))
 }

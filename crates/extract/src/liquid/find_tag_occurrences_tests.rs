@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{find_tag_occurrences, silent_regions, TagOccurrence};
 
 fn find(text: &str, tags: &str, args: &str) -> Vec<TagOccurrence> {

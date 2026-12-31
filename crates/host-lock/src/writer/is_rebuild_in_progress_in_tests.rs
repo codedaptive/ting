@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::is_rebuild_in_progress_in;
 use ::store::location::DEFAULT_INDEX_DIR;
 use super::test_lock_records::{put, record};

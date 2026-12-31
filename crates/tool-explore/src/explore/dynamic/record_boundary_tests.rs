@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::*;
 #[test]
 fn form_and_key_both_decide_duplicates() {

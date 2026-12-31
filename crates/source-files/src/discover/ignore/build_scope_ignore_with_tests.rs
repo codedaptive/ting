@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::path::{Path, PathBuf};
 
 use crate::discover::build_scope_ignore_with;
@@ -8,7 +9,7 @@ use ccvcslib::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, Working
 struct IgnoresGen;
 
 impl Vcs for IgnoresGen {
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Ok(vec!["gen/".into()])
     }
     fn revision(&self, _: &Path) -> Result<Revision, VcsError> {
@@ -29,10 +30,10 @@ impl Vcs for IgnoresGen {
     fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
         Err(VcsError::Unavailable)
     }
     fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> {
@@ -51,8 +52,8 @@ impl Vcs for IgnoresGen {
 
 #[test]
 fn build_scope_ignore_with_asks_the_vcs_it_is_given() {
-    let absent = std::env::temp_dir().join(format!("tessera-scope-with-absent-{}", std::process::id()));
-    let scope = build_scope_ignore_with(&IgnoresGen, &absent, &ScanConfig::default(), None);
+    let absent = std::env::temp_dir().join(format!("ting-scope-with-absent-{}", std::process::id()));
+    let scope = build_scope_ignore_with(&IgnoresGen, &crate::DiskFileSource, &absent, &ScanConfig::default(), None);
     assert!(scope.git_ignored_dirs.contains("gen/"));
     for (path, ignored) in [("gen/x.ts", true), ("src/a.ts", false)] {
         assert_eq!(scope.ignores(path), ignored, "{path}");

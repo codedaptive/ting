@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `python_star_allows`: the names `from <file> import *` binds.
 
 use super::python_star_allows::python_star_allows;

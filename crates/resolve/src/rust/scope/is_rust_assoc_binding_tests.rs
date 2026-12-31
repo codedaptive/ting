@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_rust_assoc_binding::is_rust_assoc_binding;
 
 fn at(line: &str, name: &str) -> bool {

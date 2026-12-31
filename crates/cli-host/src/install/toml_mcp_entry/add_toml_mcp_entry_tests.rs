@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::add_toml_mcp_entry::add_toml_mcp_entry;
 
 #[test]

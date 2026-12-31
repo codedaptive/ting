@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_probe_tests_support::{find, with_pascal};
 
 fn calls(source: &str, receiver_link: bool) -> Vec<(String, u32, u32)> {

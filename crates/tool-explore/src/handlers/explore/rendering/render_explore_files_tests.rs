@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::*;
 use super::*;
@@ -16,7 +17,8 @@ fn no_allocated_files_does_not_hide_a_pending_graph_error() {
         &ExploreAllocation::default(),
         0,
         100,
-        &mut None
+        &mut None,
+        &|_| false,
     )
     .is_err());
 }
@@ -38,6 +40,7 @@ fn rit_a_retained_section_carries_only_the_source_that_was_rendered() {
         0,
         10_000,
         &mut None,
+        &|_| false,
     )
     .unwrap();
     assert_eq!(out.sections.len(), 1);

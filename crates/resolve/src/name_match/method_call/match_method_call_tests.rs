@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Swift member call resolved through its receiver, strategy by strategy.
 
 use crate::name_match::ExactNameMemo;

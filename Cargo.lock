@@ -91,12 +91,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
-name = "base64ct"
-version = "1.8.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
-
-[[package]]
 name = "bitflags"
 version = "1.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -138,7 +132,7 @@ dependencies = [
 
 [[package]]
 name = "builder"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "builder-process",
  "host-lock",
@@ -159,7 +153,7 @@ dependencies = [
 
 [[package]]
 name = "builder-process"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "builder",
  "host-lock",
@@ -201,8 +195,291 @@ dependencies = [
 ]
 
 [[package]]
+name = "ccsrv-daemon"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "205a798a9f00702d90ab8f5ecf31ea96e8dfbcc7b2fa0d44f484d3eaec234487"
+dependencies = [
+ "ccsrv-drain",
+ "ccsrv-hello",
+ "ccsrv-host",
+ "ccsrv-identity",
+ "ccsrv-install",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+ "ccsrv-stop",
+ "ccsrv-supervise",
+]
+
+[[package]]
+name = "ccsrv-drain"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "db32e3c36e5288f15b3eaff8d2cd65257a2fdb765426526ebe592f1912e47c45"
+dependencies = [
+ "ccsrv-ready",
+]
+
+[[package]]
+name = "ccsrv-hello"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f9cfbf0239d7137dc08cef080c0ae805e8b691d31af8a7e8e60d2450e8b13f03"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-local",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-host"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "59f3625a1a280b3bba118e5d17f1417d82a49f6d8bac9343a608292cf09006a0"
+dependencies = [
+ "ccsrv-drain",
+ "ccsrv-hello",
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-process",
+ "ccsrv-ready",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+]
+
+[[package]]
+name = "ccsrv-http"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "995197ebf9e3bc85d9db6c2f91bd6b7a2dd8f2868503a8b7c51cae2931426a71"
+
+[[package]]
+name = "ccsrv-http-server"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7453c2e2effbcd258e3baf52d7ec28abf0f86d7bd3cdc4cfd6b05297ca39b029"
+dependencies = [
+ "ccsrv-drain",
+ "ccsrv-http",
+ "ccsrv-identity",
+ "ccsrv-ready",
+ "ccsrv-sessions",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-identity"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e37175a9ea7ebeaeaae75c86023e4326566e6b979830d1184e4c47b1853c2643"
+
+[[package]]
+name = "ccsrv-install"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b52ffe74efe440965d4be225cbfd911a0d88da5dd5f1377056a46d985fadb13c"
+dependencies = [
+ "ccsrv-identity",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-ipc"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6f3119a1c64dfd75f52fa848078d1547a75122dcb976ad75712fd70c3b623c7f"
+dependencies = [
+ "ccsrv-local",
+ "ccsrv-pipes",
+ "ccsrv-ready",
+]
+
+[[package]]
+name = "ccsrv-link"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0a548bb6226bcc6dcae515e36301dd141631ed11da663bd2043af87732740c67"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-sessions",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-local"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b7fa43a383ecba9dedf871af2463590994b8ecc7c0fef03d26c93b6683fa6b60"
+dependencies = [
+ "ccsrv-pipes",
+]
+
+[[package]]
+name = "ccsrv-lock"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c078549146c54252839c8b2bb55ad95e0a442259347a08b076f606f32468c93e"
+dependencies = [
+ "ccsrv-lockfile",
+ "ccsrv-owner-only",
+]
+
+[[package]]
+name = "ccsrv-lockfile"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "23afbdfedac5b8c0e327259874ff7daf4d6ff178122149832cb3625b38a01628"
+dependencies = [
+ "ccsrv-owner-only",
+ "ccsrv-process",
+]
+
+[[package]]
+name = "ccsrv-mcp"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c4aebea79c442106322b74a5a5eb8741c9f3ee3cf3da51118de6eca8c43313db"
+dependencies = [
+ "ccsrv-http",
+ "ccsrv-http-server",
+ "ccsrv-sessions",
+]
+
+[[package]]
+name = "ccsrv-owner-only"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "401d4fa5b3d8c7a3af6705cb2e60b315ec224aaf74394a549cca5610d70ec308"
+dependencies = [
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-parent"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c60162fbf0967a61392690526b434d5607d1fec7cfe938e56230267a56bc89f7"
+dependencies = [
+ "ccsrv-process",
+]
+
+[[package]]
+name = "ccsrv-pipes"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "79a0d6b5ee20ba1f1e930ac7974d275e9b4644ad31d62172dbae8d11dc4bcf95"
+dependencies = [
+ "ccsrv-owner-only",
+ "ccsrv-ready",
+ "sha2 0.10.9",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-process"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f933196006b23955ee755f1200c5e69d965632e33fb4e4dd614193e7474a825c"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-reach"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7d57075c13f446fea4c63228309b47e13ed678db2de609d677e7c17f1f4fb55e"
+dependencies = [
+ "ccsrv-hello",
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-process",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-ready"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e07839694e499004e248ac817c09e3cbc7f5259cc79e1e9ea03fa89c2d415a62"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-relay"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "81bdd5740b05d36e9a00ecc8c073e3c3859eb4a629cb990496f6e1fd9b2f7691"
+dependencies = [
+ "ccsrv-link",
+ "ccsrv-parent",
+ "ccsrv-reach",
+]
+
+[[package]]
+name = "ccsrv-server-lock"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65e40f6e50f52b107922e757fcbd7f70b95f18465d42f52d54e55ebb32761ef7"
+dependencies = [
+ "ccsrv-lockfile",
+ "ccsrv-process",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-sessions"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ae102c374acd8d08cfb3b7cf95ac2867039094d57e96193e021b86df38b02744"
+dependencies = [
+ "ccsrv-ready",
+ "getrandom 0.4.3",
+]
+
+[[package]]
+name = "ccsrv-state"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8a5012ec7bb11eaaaf0729bbe3db774a4e6cc74ee8319d3319a1253633512dd0"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-owner-only",
+ "ccsrv-pipes",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "ccsrv-stop"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c779599bca3e2092333379c87f657b43a730d064b00d1538ee00ba664259400c"
+dependencies = [
+ "ccsrv-hello",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-supervise"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "995699e9b8f46062f5e41f8f6595cbe7ff5708071ba32266471b4791f0cea9db"
+dependencies = [
+ "ccsrv-identity",
+ "libc",
+]
+
+[[package]]
 name = "ccting"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "builder",
  "builder-process",
@@ -246,10 +523,66 @@ dependencies = [
 
 [[package]]
 name = "ccvcslib"
-version = "1.0.0"
-source = "git+https://github.com/codedaptive/ccvcslib?tag=v1.0.0#eef0c6c252f325b71913399423577c1ad45ba94f"
+version = "1.5.0"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4#2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4"
 dependencies = [
+ "ccvcslib-api",
+ "ccvcslib-data",
+ "ccvcslib-git-run",
+ "ccvcslib-questions",
+ "ccvcslib-run-api",
+ "ccvcslib-text",
  "libc",
+]
+
+[[package]]
+name = "ccvcslib-api"
+version = "1.5.0"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4#2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4"
+dependencies = [
+ "ccvcslib-data",
+]
+
+[[package]]
+name = "ccvcslib-data"
+version = "1.5.0"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4#2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4"
+
+[[package]]
+name = "ccvcslib-git-run"
+version = "1.5.0"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4#2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4"
+dependencies = [
+ "ccvcslib-data",
+ "ccvcslib-run-api",
+ "ccvcslib-text",
+ "libc",
+]
+
+[[package]]
+name = "ccvcslib-questions"
+version = "1.5.0"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4#2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4"
+dependencies = [
+ "ccvcslib-data",
+ "ccvcslib-run-api",
+ "ccvcslib-text",
+]
+
+[[package]]
+name = "ccvcslib-run-api"
+version = "1.5.0"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4#2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4"
+dependencies = [
+ "ccvcslib-data",
+]
+
+[[package]]
+name = "ccvcslib-text"
+version = "1.5.0"
+source = "git+https://github.com/codedaptive/ccvcslib?rev=2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4#2cb82830a07e9e3ecafaaf5560b8d23f5accd8b4"
+dependencies = [
+ "ccvcslib-data",
 ]
 
 [[package]]
@@ -294,7 +627,7 @@ dependencies = [
 
 [[package]]
 name = "cli"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "cli-botlink",
  "cli-host",
@@ -323,7 +656,7 @@ dependencies = [
 
 [[package]]
 name = "cli-botlink"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "cli-support",
  "repo-state",
@@ -335,7 +668,7 @@ dependencies = [
 
 [[package]]
 name = "cli-host"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "builder",
  "builder-process",
@@ -350,6 +683,7 @@ dependencies = [
  "server-core",
  "server-host",
  "shared",
+ "source-files",
  "store",
  "tool-blast",
  "tool-explore",
@@ -361,7 +695,7 @@ dependencies = [
 
 [[package]]
 name = "cli-index"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "builder",
  "ccvcslib",
@@ -377,13 +711,14 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "tool-status",
  "tool-support",
  "watcher",
 ]
 
 [[package]]
 name = "cli-nav"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "cli-support",
  "globset",
@@ -408,7 +743,7 @@ dependencies = [
 
 [[package]]
 name = "cli-support"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -426,12 +761,6 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
 name = "const-oid"
-version = "0.9.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8"
-
-[[package]]
-name = "const-oid"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c"
@@ -439,7 +768,7 @@ checksum = "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c"
 [[package]]
 name = "context-distill-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.8#25d41bf0e9f3caeb2528d1af02d60be4ea1a6009"
+source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.9#2fbefc04fe270c41b33640dea40355afe4a20ed1"
 dependencies = [
  "moot-product-identity",
  "serde",
@@ -450,11 +779,12 @@ dependencies = [
 [[package]]
 name = "convergence-kit"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.8#1f7f545ae65f3f83ac8f16cf86dd507c9c4d4903"
+source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.9#b130a2b44d4d492eeb189b7f1415c9bedfbeba55"
 dependencies = [
  "ed25519-dalek",
+ "getrandom 0.4.3",
  "persistence-kit",
- "rand_core 0.6.4",
+ "rand_core 0.10.1",
  "serde",
  "serde_json",
  "substrate-types",
@@ -480,7 +810,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 [[package]]
 name = "corpus-kit"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-memory?tag=v1.1.8#eb9d2372c8952e0d59b8247bd7412a447cbcfd23"
+source = "git+https://github.com/codedaptive/moot-memory?tag=v1.1.9#0b4bd0b304f39a6ebeaffab33f47ff62ca85f0c4"
 dependencies = [
  "convergence-kit",
  "eidetic-lib",
@@ -567,6 +897,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
 dependencies = [
  "hybrid-array",
+ "rand_core 0.10.1",
 ]
 
 [[package]]
@@ -589,15 +920,16 @@ dependencies = [
 
 [[package]]
 name = "curve25519-dalek"
-version = "4.1.3"
+version = "5.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be"
+checksum = "94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f"
 dependencies = [
  "cfg-if",
- "cpufeatures 0.2.17",
+ "cpufeatures 0.3.1",
  "curve25519-dalek-derive",
- "digest 0.10.7",
+ "digest 0.11.3",
  "fiat-crypto",
+ "rand_core 0.10.1",
  "rustc_version",
  "subtle",
  "zeroize",
@@ -612,16 +944,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "der"
-version = "0.7.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7c1832837b905bbfb5101e07cc24c8deddf52f93225eee6ead5f4d63d53ddcb"
-dependencies = [
- "const-oid 0.9.6",
- "zeroize",
 ]
 
 [[package]]
@@ -641,32 +963,31 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2"
 dependencies = [
  "block-buffer 0.12.1",
- "const-oid 0.10.2",
+ "const-oid",
  "crypto-common 0.2.2",
  "ctutils",
 ]
 
 [[package]]
 name = "ed25519"
-version = "2.2.3"
+version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53"
+checksum = "29fcf32e6c73d1079f83ab4d782de2d81620346a5f38c6237a86a22f8368980a"
 dependencies = [
- "pkcs8",
  "signature",
 ]
 
 [[package]]
 name = "ed25519-dalek"
-version = "2.2.0"
+version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9"
+checksum = "6ebaa1a2bf1290ab3bfe5a7b771d050ebffab2711c19a81691c683a5144a25de"
 dependencies = [
  "curve25519-dalek",
  "ed25519",
- "rand_core 0.6.4",
- "serde",
- "sha2 0.10.9",
+ "rand_core 0.10.1",
+ "sha2 0.11.1",
+ "signature",
  "subtle",
  "zeroize",
 ]
@@ -674,7 +995,7 @@ dependencies = [
 [[package]]
 name = "eidetic-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-semantics?tag=v1.1.8#0f9e708614edfe54220e1674648748ec873bf06c"
+source = "git+https://github.com/codedaptive/moot-semantics?tag=v1.1.9#b3631974c80154f36620dc5daaae86eb22f4a46f"
 dependencies = [
  "lattice-lib",
  "serde",
@@ -684,7 +1005,7 @@ dependencies = [
 [[package]]
 name = "engram-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.8#25d41bf0e9f3caeb2528d1af02d60be4ea1a6009"
+source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.9#2fbefc04fe270c41b33640dea40355afe4a20ed1"
 dependencies = [
  "serde",
  "substrate-kernel",
@@ -710,7 +1031,7 @@ dependencies = [
 [[package]]
 name = "estate-encryption"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.8#1f7f545ae65f3f83ac8f16cf86dd507c9c4d4903"
+source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.9#b130a2b44d4d492eeb189b7f1415c9bedfbeba55"
 dependencies = [
  "rusqlite",
  "sqlcipher",
@@ -718,7 +1039,7 @@ dependencies = [
 
 [[package]]
 name = "extract"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-arkts",
  "extract-base",
@@ -744,7 +1065,7 @@ dependencies = [
 
 [[package]]
 name = "extract-arkts"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-base",
  "kernel-grammars",
@@ -755,7 +1076,7 @@ dependencies = [
 
 [[package]]
 name = "extract-base"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "kernel",
  "kernel-grammars",
@@ -763,6 +1084,8 @@ dependencies = [
  "serde_json",
  "shared",
  "source-files",
+ "strip-comments",
+ "test-declarations",
  "tree-sitter",
  "tree-sitter-erlang",
  "tree-sitter-language",
@@ -772,7 +1095,7 @@ dependencies = [
 
 [[package]]
 name = "extract-cfml"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-base",
  "kernel",
@@ -785,7 +1108,7 @@ dependencies = [
 
 [[package]]
 name = "extract-erlang"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-base",
  "kernel",
@@ -797,7 +1120,7 @@ dependencies = [
 
 [[package]]
 name = "extract-nix"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-base",
  "shared",
@@ -808,7 +1131,7 @@ dependencies = [
 
 [[package]]
 name = "extract-objc"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-base",
  "extract-preparse",
@@ -820,7 +1143,7 @@ dependencies = [
 
 [[package]]
 name = "extract-pascal"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-base",
  "kernel",
@@ -832,7 +1155,7 @@ dependencies = [
 
 [[package]]
 name = "extract-preparse"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract",
  "extract-base",
@@ -846,7 +1169,7 @@ dependencies = [
 
 [[package]]
 name = "extract-solidity"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-base",
  "kernel-grammars",
@@ -858,7 +1181,7 @@ dependencies = [
 
 [[package]]
 name = "extract-terraform"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-base",
  "kernel-grammars",
@@ -893,9 +1216,9 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "fiat-crypto"
-version = "0.2.9"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d"
+checksum = "64cd1e32ddd350061ae6edb1b082d7c54915b5c672c389143b9a63403a109f24"
 
 [[package]]
 name = "filetime"
@@ -945,7 +1268,7 @@ dependencies = [
 
 [[package]]
 name = "fts-tokens"
-version = "1.0.0"
+version = "1.2.0"
 
 [[package]]
 name = "futures-channel"
@@ -1046,7 +1369,7 @@ dependencies = [
 
 [[package]]
 name = "graph"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "regex",
  "search",
@@ -1091,14 +1414,13 @@ dependencies = [
 
 [[package]]
 name = "host-lock"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
- "libc",
+ "ccsrv-lock",
  "serde",
  "serde_json",
  "shared",
  "store",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1152,7 +1474,7 @@ dependencies = [
 
 [[package]]
 name = "index"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract",
  "extract-base",
@@ -1209,7 +1531,7 @@ dependencies = [
 [[package]]
 name = "intellectus-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.8#25d41bf0e9f3caeb2528d1af02d60be4ea1a6009"
+source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.9#2fbefc04fe270c41b33640dea40355afe4a20ed1"
 
 [[package]]
 name = "itoa"
@@ -1236,7 +1558,7 @@ checksum = "0ecded084f9b9a718d39668a42657c32253663d1f6afb3fbb9134f0305f73f48"
 
 [[package]]
 name = "kernel"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "kernel-grammars",
  "libc",
@@ -1288,7 +1610,7 @@ dependencies = [
 [[package]]
 name = "lattice-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-semantics?tag=v1.1.8#0f9e708614edfe54220e1674648748ec873bf06c"
+source = "git+https://github.com/codedaptive/moot-semantics?tag=v1.1.9#b3631974c80154f36620dc5daaae86eb22f4a46f"
 dependencies = [
  "moot-product-identity",
  "serde",
@@ -1385,14 +1707,14 @@ dependencies = [
 [[package]]
 name = "moot-product-identity"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.8#25d41bf0e9f3caeb2528d1af02d60be4ea1a6009"
+source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.9#2fbefc04fe270c41b33640dea40355afe4a20ed1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "name-segments"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "regex",
 ]
@@ -1557,7 +1879,7 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 [[package]]
 name = "persistence-kit"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.8#1f7f545ae65f3f83ac8f16cf86dd507c9c4d4903"
+source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.9#b130a2b44d4d492eeb189b7f1415c9bedfbeba55"
 dependencies = [
  "aes-gcm",
  "chrono",
@@ -1597,16 +1919,6 @@ name = "pin-project-lite"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
-
-[[package]]
-name = "pkcs8"
-version = "0.10.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f950b2377845cebe5cf8b5165cb3cc1a5e0fa5cfa3e1f7f55707d8fd82e0a7b7"
-dependencies = [
- "der",
- "spki",
-]
 
 [[package]]
 name = "pkg-config"
@@ -1695,7 +2007,7 @@ dependencies = [
 [[package]]
 name = "queuekit"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.8#1f7f545ae65f3f83ac8f16cf86dd507c9c4d4903"
+source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.9#b130a2b44d4d492eeb189b7f1415c9bedfbeba55"
 dependencies = [
  "intellectus-lib",
  "notify",
@@ -1788,9 +2100,10 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "repo-state"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "index",
+ "serde_json",
  "shared",
  "source-files",
  "store",
@@ -1799,7 +2112,7 @@ dependencies = [
 
 [[package]]
 name = "resolve"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract",
  "regex",
@@ -1813,13 +2126,14 @@ dependencies = [
 
 [[package]]
 name = "resolve-base"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "regex",
  "serde",
  "serde_json",
  "sha2 0.10.9",
  "shared",
+ "source-files",
  "store",
  "strip-comments",
 ]
@@ -1892,7 +2206,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "search"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "corpus-kit",
  "fts-tokens",
@@ -1981,9 +2295,10 @@ dependencies = [
 
 [[package]]
 name = "server-core"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "builder",
+ "host-lock",
  "repo-state",
  "serde",
  "serde_json",
@@ -1994,23 +2309,29 @@ dependencies = [
 
 [[package]]
 name = "server-host"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "builder",
  "builder-process",
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "ccsrv-mcp",
+ "ccsrv-relay",
  "ccvcslib",
  "host-lock",
  "index",
  "libc",
  "repo-state",
+ "resolve-base",
  "serde",
  "serde_json",
  "server-core",
- "sha2 0.10.9",
  "shared",
+ "source-files",
  "store",
+ "tool-support",
  "watch-sync",
- "windows-sys 0.61.2",
+ "watcher",
 ]
 
 [[package]]
@@ -2043,14 +2364,16 @@ dependencies = [
 
 [[package]]
 name = "shared"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "ccvcslib",
  "ignore",
  "kernel",
+ "libc",
  "regex",
  "serde",
  "serde_json",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2061,11 +2384,11 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "signature"
-version = "2.2.0"
+version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de"
+checksum = "28d567dcbaf0049cb8ac2608a76cd95ff9e4412e1899d389ee400918ca7537f5"
 dependencies = [
- "rand_core 0.6.4",
+ "rand_core 0.10.1",
 ]
 
 [[package]]
@@ -2098,7 +2421,7 @@ dependencies = [
 
 [[package]]
 name = "source-files"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "ccvcslib",
  "ignore",
@@ -2112,19 +2435,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "spki"
-version = "0.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d"
-dependencies = [
- "base64ct",
- "der",
-]
-
-[[package]]
 name = "sqlcipher"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.8#1f7f545ae65f3f83ac8f16cf86dd507c9c4d4903"
+source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.9#b130a2b44d4d492eeb189b7f1415c9bedfbeba55"
 dependencies = [
  "cc",
  "openssl-sys",
@@ -2132,7 +2445,7 @@ dependencies = [
 
 [[package]]
 name = "store"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "fts-tokens",
  "libc",
@@ -2142,7 +2455,9 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "shared",
+ "store",
 ]
 
 [[package]]
@@ -2164,7 +2479,7 @@ dependencies = [
 
 [[package]]
 name = "strip-comments"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "regex",
 ]
@@ -2172,7 +2487,7 @@ dependencies = [
 [[package]]
 name = "substrate-kernel"
 version = "1.0.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.8#25d41bf0e9f3caeb2528d1af02d60be4ea1a6009"
+source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.9#2fbefc04fe270c41b33640dea40355afe4a20ed1"
 dependencies = [
  "intellectus-lib",
  "substrate-types",
@@ -2181,7 +2496,7 @@ dependencies = [
 [[package]]
 name = "substrate-lib"
 version = "1.0.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.8#25d41bf0e9f3caeb2528d1af02d60be4ea1a6009"
+source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.9#2fbefc04fe270c41b33640dea40355afe4a20ed1"
 dependencies = [
  "intellectus-lib",
  "substrate-kernel",
@@ -2192,7 +2507,7 @@ dependencies = [
 [[package]]
 name = "substrate-ml"
 version = "1.0.0-skeleton"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.8#25d41bf0e9f3caeb2528d1af02d60be4ea1a6009"
+source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.9#2fbefc04fe270c41b33640dea40355afe4a20ed1"
 dependencies = [
  "context-distill-lib",
  "intellectus-lib",
@@ -2203,7 +2518,7 @@ dependencies = [
 [[package]]
 name = "substrate-types"
 version = "1.0.0-skeleton"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.8#25d41bf0e9f3caeb2528d1af02d60be4ea1a6009"
+source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.9#2fbefc04fe270c41b33640dea40355afe4a20ed1"
 
 [[package]]
 name = "subtle"
@@ -2236,7 +2551,7 @@ dependencies = [
 [[package]]
 name = "synapsekit"
 version = "0.2.0"
-source = "git+https://github.com/codedaptive/moot-memory?tag=v1.1.8#eb9d2372c8952e0d59b8247bd7412a447cbcfd23"
+source = "git+https://github.com/codedaptive/moot-memory?tag=v1.1.9#0b4bd0b304f39a6ebeaffab33f47ff62ca85f0c4"
 dependencies = [
  "engram-lib",
  "intellectus-lib",
@@ -2258,6 +2573,10 @@ dependencies = [
  "rustix",
  "windows-sys 0.61.2",
 ]
+
+[[package]]
+name = "test-declarations"
+version = "1.2.0"
 
 [[package]]
 name = "tinyvec"
@@ -2331,7 +2650,7 @@ dependencies = [
 
 [[package]]
 name = "tool-blast"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "regex",
  "repo-state",
@@ -2346,7 +2665,7 @@ dependencies = [
 
 [[package]]
 name = "tool-changed"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "builder",
  "repo-state",
@@ -2359,7 +2678,7 @@ dependencies = [
 
 [[package]]
 name = "tool-explore"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "graph",
  "kernel",
@@ -2380,9 +2699,8 @@ dependencies = [
 
 [[package]]
 name = "tool-grep"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
- "libc",
  "regex",
  "repo-state",
  "serde_json",
@@ -2395,7 +2713,7 @@ dependencies = [
 
 [[package]]
 name = "tool-nav"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "graph",
  "repo-state",
@@ -2410,7 +2728,7 @@ dependencies = [
 
 [[package]]
 name = "tool-node"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "graph",
  "repo-state",
@@ -2423,7 +2741,7 @@ dependencies = [
 
 [[package]]
 name = "tool-orphans"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract",
  "extract-base",
@@ -2445,7 +2763,7 @@ dependencies = [
 
 [[package]]
 name = "tool-parse-check"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract",
  "graph",
@@ -2464,7 +2782,7 @@ dependencies = [
 
 [[package]]
 name = "tool-status"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "extract-base",
  "index",
@@ -2480,7 +2798,7 @@ dependencies = [
 
 [[package]]
 name = "tool-support"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "ccvcslib",
  "fts-tokens",
@@ -2500,7 +2818,7 @@ dependencies = [
 
 [[package]]
 name = "tool-suspects"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "repo-state",
  "resolve",
@@ -2514,7 +2832,7 @@ dependencies = [
 
 [[package]]
 name = "tool-symbol"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "graph",
  "index",
@@ -2768,7 +3086,7 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
 name = "vcs"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "ccvcslib",
  "shared",
@@ -2869,7 +3187,7 @@ dependencies = [
 
 [[package]]
 name = "watch-sync"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "index",
  "persistence-kit",
@@ -2883,7 +3201,7 @@ dependencies = [
 
 [[package]]
 name = "watcher"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "notify",
  "repo-state",

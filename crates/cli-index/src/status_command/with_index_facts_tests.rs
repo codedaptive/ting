@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::render_status_text_tests::facts;
 use super::with_index_facts::with_index_facts;
 use ::index::{FrameworkChanges, IndexState, IndexStatusFacts};

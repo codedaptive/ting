@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `import_source` asked from inside a native TypeScript extraction whose pre-parse rewrites the source (f2b04c92
 //! tree-sitter.ts:948-957, #2474). The hook runs at the file root and returns true, so the walker adds nothing.
 

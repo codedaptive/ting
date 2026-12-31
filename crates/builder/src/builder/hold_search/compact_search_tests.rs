@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::repo_state::git::test_dir::TestDir;
 
 use super::super::builder_test_support::{indexed_repo, node_id, search_ids};

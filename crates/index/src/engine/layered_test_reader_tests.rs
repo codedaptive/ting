@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Contract tests for the in-memory layered reader's failed references and parsed file counts.
 
 use super::engine_test_support::node;
@@ -16,6 +17,7 @@ fn reference(id: i64, from: &str, name: &str, kind: EdgeKind) -> UnresolvedRefer
         language: None,
         candidates: None,
         row_id: Some(id),
+        ..Default::default()
     }
 }
 
@@ -29,7 +31,9 @@ fn file(path: &str, language: Language, node_count: u32) -> FileRecord {
         indexed_at: 0,
         node_count,
         errors: None,
+        test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

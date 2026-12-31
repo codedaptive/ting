@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{install_manifest::InstallManifest, item_kind::ItemKind, load_manifest::load_manifest, manifest_item::ManifestItem, record_item::record_item};
     use shared::test_support::TempDir;

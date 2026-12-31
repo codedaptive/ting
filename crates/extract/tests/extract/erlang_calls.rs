@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extraction.test.ts` "Call extraction" (twelve cases, fork f2b04c92 lines 12303-12915): local calls bare with their
 //! arity, remote calls module-qualified, `fun` references, gen_server dispatch, the spawn and apply family, `?MODULE`
 //! calls, records in bodies, and calls from every clause.

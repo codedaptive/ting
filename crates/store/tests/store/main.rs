@@ -1,35 +1,67 @@
-//! Integration tests of the store over a real file: writing, reopening and reading through a second connection
-//! (`round_trip`); what the store relies on in PersistenceKit, so a Kit update cannot change it silently
-//! (`kit_contract`); recovery from a failed `COMMIT` (`failed_commit`); the reads the tools and resolve lanes use
-//! (`tools_reads`); the node catalog and revision a search sidecar uses (`search_reads`); the writes a sync makes
-//! (`sync_writes`); flags written as `None` (`unknown_flags`); the WAL heal a writer open runs and a reader
-//! open does not (`wal_heal`); a new index's pending BM25 counts (`cold_build_counts`); the declared node row id
-//! across migration and later writes (`row_id_migration`); failed-reference index migration (`failed_reference_layout`);
-//! the indexes selected for store reads (`index_plans`); an index's write count, incomplete mark and one-state reads
-//! (`index_state`); the sub-project scan in a named data folder (`find_indexed_subproject_roots_in`); and committed
-//! rows and the incomplete mark after a cold build exits without closing (`cold_build_crash`).
-
 mod cold_build_counts;
 mod cold_build_crash;
 mod explore_reads;
 mod failed_commit;
 mod failed_reference_layout;
+mod file_paths_memo;
+mod file_reads_test_scope;
+mod format_15_no_migration;
+mod foreign_file_refusal;
+mod graph_identity;
+mod hide_claims;
 mod find_indexed_subproject_roots_in;
 mod index_folder_git_status;
 mod index_plans;
 mod index_state;
+mod judge_store_file;
 mod kit_contract;
+mod kit_handle;
+mod large_copy_in_place;
+mod layer_handle_catch_up;
+mod layer_write_pairs_hides;
+mod layer_view;
+mod layers_below_identity;
+mod layered_hidden_totals;
+mod layered_pending_count;
+mod layered_requeue_by_language_stop;
+mod layered_replace_edges_stop;
 mod name_substring_index;
+mod older_format_rebuild_stale_reader;
+mod open_stack;
+mod override_reach_causes;
 mod reader_lock;
+mod reader_view;
+mod publish;
+mod recorded_format;
+mod recovery;
+mod registry;
+mod registry_leases;
+mod registry_rebuild;
+mod remove_empty_index_dir_in;
+mod remove_ting_entries_in;
+mod replaced_file_under_open_handle;
+mod restored_key_cleanup;
+mod seal;
+mod snapshot;
+mod search_index_switch;
+mod replace_edges_stop;
+mod requeue_by_language_stop;
+mod requeue_in_files;
+mod resolution_edges_in_files;
 mod round_trip;
 mod row_id_migration;
 mod rows;
+mod search_index_files;
 mod search_reads;
 mod search_terms_rows;
 mod search_terms_schema;
+mod shared_readers;
+mod status_reader;
+mod stacked_hidden_totals;
 mod sync_writes;
 mod temp_dir;
 mod tools_reads;
 mod unknown_flags;
-mod v7_file;
+mod vocab_content_revision;
 mod wal_heal;
+mod write_hide_causes;

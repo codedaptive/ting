@@ -1,25 +1,23 @@
-//! Inline read-only status counts on the caller's thread and existing reader.
-
 use std::path::Path;
 
+#[cfg(test)]
 use super::count_change_core::count_change_core;
-use super::PendingChangeCounts;
+#[cfg(test)]
+use super::held_in_folder;
+use super::{count_pending_changes_report, PendingChangeCounts};
 use ::source_files::ScanConfig;
+#[cfg(test)]
 use ::store::IndexRead;
 use ::store::StoreError;
+#[cfg(test)]
 use ::store::SyncReads;
 
-/// Count added, modified and removed files using discovery settings and full content hashes. A discovered file lost
-/// before its read is removed when indexed; one whose read fails otherwise is skipped; indexed files absent from
-/// discovery are removed. Reads through the caller's reader directly: no database reopen, worker, deadline, registry or
-/// concurrency slot, and reader errors come back unchanged.
-/// No index records are written or healed; SQLite may still create WAL/shared-memory files.
-pub fn count_changes_since_index<R: IndexRead + SyncReads + ?Sized>(
+pub fn count_changes_since_index(
     root: &Path,
-    reader: &R,
+    reader: &::store::Store,
     scan: &ScanConfig,
 ) -> Result<PendingChangeCounts, StoreError> {
-    count_change_core(root, reader, scan, |_| Ok(()))
+    Ok(count_pending_changes_report(root, reader, scan, None)?.counts)
 }
 
 #[cfg(test)]
@@ -28,10 +26,14 @@ pub(super) fn count_changes_since_index_with_phases<R: IndexRead + SyncReads + ?
     reader: &R,
     scan: &ScanConfig,
     hook: super::measurement_phase::PhaseHook,
-) -> Result<PendingChangeCounts, StoreError> {
+) -> Result<super::PendingChangeReport, StoreError> {
     let stop = super::measurement_stop::MeasurementStop::default();
-    count_change_core(root, reader, scan, |phase| {
+    let vcs = ::shared::git::default_vcs();
+    let sparse_unread = std::cell::Cell::new(false);
+    let held = super::count_held::count_held(held_in_folder(&vcs, root), &sparse_unread);
+    let counts = count_change_core(root, reader, scan, &held, |phase| {
         super::measurement_phase::observe(phase, &stop, &Some(hook.clone()));
         Ok(())
-    })
+    })?;
+    Ok(super::PendingChangeReport { counts, sparse_unread: sparse_unread.get() })
 }

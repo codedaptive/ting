@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The bulk index window's bounded BUSY retries and error precedence over real store files.
 
 mod integration {

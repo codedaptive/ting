@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The declarations around a line.
 
 use super::enclosing_declarations::enclosing_declarations;

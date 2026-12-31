@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Specifier list from fork 4fdda779: src/extraction/languages/c-cpp.ts:47.
 
 use super::C_CLASS_LIKE_SPECIFIERS;

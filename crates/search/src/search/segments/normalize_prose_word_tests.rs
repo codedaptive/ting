@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `normalize_prose_word`.
 
 use crate::search::segments::normalize_prose_word;

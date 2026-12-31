@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's `extraction.test.ts` "Vue Extraction", the Vue cases of `sfc-component-owns-script.test.ts`, and
 //! the extraction half of `vue-options-api.test.ts`, `vue-tsx-script.test.ts` and `vue-template-calls.test.ts`.
 

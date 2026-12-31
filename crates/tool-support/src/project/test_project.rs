@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use ::shared::test_support::TempDir;
-use ::shared::Edge;
+use ::shared::{Edge, EdgeKind, ReferenceKind, UnresolvedReference};
 use ::shared::FileRecord;
 use ::shared::Language;
 use ::shared::Node;
@@ -47,9 +47,6 @@ impl TestProject {
         TestProject::with_rows(label, &nodes, &[], &records, sidecar)
     }
 
-    /// Write `nodes`, `edges` and `files` as they are, in one finished index job at time 1,000
-    /// (`Store::finish_index_job`: the index reads complete, write count 1); with `sidecar`, rebuild a search sidecar
-    /// from `nodes`. For handlers that read edges or files on disk (write those under `root()`).
     pub fn with_rows(
         label: &str,
         nodes: &[Node],
@@ -69,12 +66,36 @@ impl TestProject {
         writer
             .finish_index_job(&batch, &[], 1_000)
             .expect("write the rows as a finished job");
+        writer.fill_search_counts().expect("fill search counts");
         writer.close().expect("close the writer");
         if sidecar {
             let mut search = SearchWriter::open(&db).expect("open the sidecar");
             search.rebuild(nodes).expect("rebuild the sidecar");
+            let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
+            search.stamp_content_revision(revision).unwrap();
         }
         TestProject { dir }
+    }
+
+    pub fn leave_unfinished(&self, pending: usize) {
+        let writer = Store::open_writer(&database_path(self.root())).unwrap();
+        let reference = UnresolvedReference {
+            from_node_id: "pending-source".into(),
+            reference_name: "missing".into(),
+            reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
+            line: 1,
+            column: 1,
+            file_path: Some("src/lib.rs".into()),
+            language: None,
+            candidates: None,
+            row_id: None,
+        };
+        writer.write_batch(&StoreBatch {
+            references: &vec![reference; pending],
+            ..StoreBatch::default()
+        }).unwrap();
+        writer.begin_index_job(1_000).unwrap();
+        writer.close().unwrap();
     }
 
     /// The project root.
@@ -85,6 +106,31 @@ impl TestProject {
     /// The project, opened.
     pub fn open(&self) -> IndexedProject {
         IndexedProject::open(self.root()).expect("open the project")
+    }
+
+    pub fn sparse_checkout(&self, files: &[(&str, &str)], cone: &str) {
+        for (path, content) in files {
+            let file = self.root().join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, content).unwrap();
+        }
+        self.git(&["init", "-q"]);
+        let mut add = vec!["add"];
+        add.extend(files.iter().map(|(path, _)| *path));
+        self.git(&add);
+        self.git(&["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"]);
+        self.git(&["sparse-checkout", "set", cone]);
+    }
+
+    pub fn git(&self, args: &[&str]) {
+        let output = std::process::Command::new("git")
+            .current_dir(self.root())
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
     }
 }
 
@@ -99,7 +145,9 @@ pub fn file_record(path: &str, language: Language, node_count: u32) -> FileRecor
         indexed_at: 1_000,
         node_count,
         errors: None,
+        test_level: None,
         generated: Some(false),
+        reads_env: None,
     }
 }
 

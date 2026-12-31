@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::group_hits::group_hits;
 use ::shared::Edge;
 use ::shared::EdgeKind;

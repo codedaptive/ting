@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LruMemo::remove`: the key's answer and its recency stamp both go.
 
 use super::lru_memo::LruMemo;

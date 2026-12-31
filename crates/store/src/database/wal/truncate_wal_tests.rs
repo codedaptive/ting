@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `truncate_wal`: the Kit's maintenance pass stopped at the VACUUM boundary. Reaching it is `Checkpointed` (the
 //! TRUNCATE ran, busy or not); a refusal before the checkpoint, such as an open transaction, is `Refused`.
 

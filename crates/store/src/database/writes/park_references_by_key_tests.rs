@@ -1,9 +1,10 @@
+// codechi:test rit
 mod integration {
     use ::shared::{EdgeKind, ReferenceKind};
     use persistence_kit::TypedValue::{Int, Text};
     use crate::database::test_store::{reference, writer};
     use crate::database::{Store, StoreBatch, StoreError};
-    use crate::ReferenceKey;
+    use crate::{HideCauses, ReferenceKey};
 
     #[test]
     fn zit_parks_duplicates_and_tails_like_row_ids_without_parking_sibling() {
@@ -23,8 +24,8 @@ mod integration {
         let selected = [pending[0].clone(), pending[1].clone(), pending[3].clone()];
         let a = by_id.content_revision().unwrap();
         let b = by_key.content_revision().unwrap();
-        assert_eq!(by_id.park_references(&selected).unwrap(), 3);
-        assert_eq!(by_key.park_references_by_key(&[ReferenceKey::from(&module), ReferenceKey::from(&normal)]).unwrap(), 3);
+        assert_eq!(by_id.park_references(&selected, &HideCauses::new()).unwrap(), 3);
+        assert_eq!(by_key.park_references_by_key(&[ReferenceKey::from(&module), ReferenceKey::from(&normal)], &HideCauses::new()).unwrap(), 3);
         let left = by_key.pending_references_after(0, 10, None).unwrap();
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].line, 2);
@@ -60,10 +61,10 @@ mod integration {
         let b = by_key.content_revision().unwrap();
         let mut missing = reference("a", "missing", "a.ts");
         missing.row_id = Some(999_999);
-        assert_eq!(by_id.park_references(&[missing.clone()]).unwrap(), 0);
-        assert_eq!(by_key.park_references_by_key(&[ReferenceKey::from(&missing)]).unwrap(), 0);
-        assert_eq!(by_id.park_references(&[]).unwrap(), 0);
-        assert_eq!(by_key.park_references_by_key(&[]).unwrap(), 0);
+        assert_eq!(by_id.park_references(&[missing.clone()], &HideCauses::new()).unwrap(), 0);
+        assert_eq!(by_key.park_references_by_key(&[ReferenceKey::from(&missing)], &HideCauses::new()).unwrap(), 0);
+        assert_eq!(by_id.park_references(&[], &HideCauses::new()).unwrap(), 0);
+        assert_eq!(by_key.park_references_by_key(&[], &HideCauses::new()).unwrap(), 0);
         assert_eq!(by_id.content_revision().unwrap(), a);
         assert_eq!(by_key.content_revision().unwrap(), b);
         assert_eq!(by_key.pending_references_after(0, 10, None).unwrap().len(), 1);
@@ -74,6 +75,6 @@ mod integration {
         let (dir, writer) = writer("park-key-reader");
         writer.close().unwrap();
         let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
-        assert!(matches!(reader.park_references_by_key(&[ReferenceKey::from(&reference("a", "x", "a.ts"))]), Err(StoreError::ReadOnly)));
+        assert!(matches!(reader.park_references_by_key(&[ReferenceKey::from(&reference("a", "x", "a.ts"))], &HideCauses::new()), Err(StoreError::ReadOnly)));
     }
 }

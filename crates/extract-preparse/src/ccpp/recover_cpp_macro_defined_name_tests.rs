@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:309-352 at 4fdda779, recoverCppMacroDefinedName.
 
 use super::recover_cpp_macro_defined_name::recover_cpp_macro_defined_name;

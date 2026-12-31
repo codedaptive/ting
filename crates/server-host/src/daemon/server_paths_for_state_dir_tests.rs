@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ServerPaths;
 use ::shared::test_repo::TempDir;
 

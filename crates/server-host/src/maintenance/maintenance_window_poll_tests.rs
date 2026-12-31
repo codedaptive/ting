@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{append_window_record, last_window_record, LastCall, MaintenanceClock, MaintenanceWindow, WindowRecord, MAINTENANCE_RECORD_FILE};
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::shared::test_support::TempDir;

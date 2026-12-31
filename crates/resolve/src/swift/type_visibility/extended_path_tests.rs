@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
 use crate::test_support::node_at;
@@ -6,6 +7,7 @@ use crate::test_support::swift_project;
 const A: &str = "A.swift";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn only_an_extension_of_a_nested_type_has_a_path() {
     let ctx = swift_project(&[(
         A,
@@ -26,6 +28,7 @@ const CLOSE: &str = "extension T {\n}\nextension Other.T {\n}\n";
 /// Fork wrong (fork `extendedPath` scans its node's line and the three after with an unanchored regex): a bare
 /// `extension T {` with `extension Other.T {` within three lines reads the later one's path. The port keeps it.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn fork_a_bare_extension_reads_a_nearby_extensions_path() {
     let ctx = swift_project(&[(A, CLOSE)]);
     let memo = SwiftMemo::default();

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::session_builder_support_tests::{assert_no_data_dir_env, ensures, marker, marker_in};
 use crate::builder::test_builder::RecordingBuilder;
 use super::Session;
@@ -66,7 +67,6 @@ impl Tool for BuilderProbe {
     }
 }
 
-/// Answers with the CLI data folder its session carries.
 pub(super) struct FolderProbe;
 
 impl Tool for FolderProbe {
@@ -82,7 +82,10 @@ impl Tool for FolderProbe {
         Err("the session context was not dispatched".into())
     }
 
-    fn call_in_session(&self, _: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+    fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+        if call.args.contains_key("probeSavings") {
+            return Ok(ToolResult::text(json!(session.savings.map(|s| s.counts())).to_string()));
+        }
         Ok(ToolResult::text(json!({"cliFolder": session.cli_folder}).to_string()))
     }
 }
@@ -130,6 +133,83 @@ fn named(at: &Path) -> Value {
 
 mod integration {
     use super::*;
+    use super::super::session_cli_command_tests::{flat_index_with_stale_overlay, layered_index_with_stale_overlay, layered_engine};
+
+    #[test]
+    fn zit_cli_tool_call_layered_index_ignores_stale_overlay_record() {
+        assert_no_data_dir_env();
+        let index = TempDir::new("cli-tool-layered-overlay");
+        let state = TempDir::new("cli-tool-layered-state");
+        layered_index_with_stale_overlay(&index.path, &state.path);
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(RootProbe { calls: calls.clone() }));
+        let engine = layered_engine(registry, &state.path);
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let params = json!({"name": "explore", "arguments": {}, "start": index.path});
+        let mut readiness = super::super::CallReadiness::Ready;
+        let answer = session.cli_tool_call(Some(&params), &|_| {}, &mut readiness, &json!("cliToolCall")).unwrap();
+        assert_eq!(answer["indexRoot"], json!(index.path));
+        let seen: Value = serde_json::from_str(answer["content"][0]["text"].as_str().unwrap()).unwrap();
+        assert_eq!(seen, json!({"anchorRoot": index.path, "projectPath": index.path, "cliIndexRoot": index.path}));
+        assert_eq!(readiness, super::super::CallReadiness::Ready);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn zit_cli_tool_call_flat_index_ignores_stale_overlay_record() {
+        assert_no_data_dir_env();
+        let index = TempDir::new("cli-tool-flat-overlay");
+        let state = TempDir::new("cli-tool-flat-state");
+        flat_index_with_stale_overlay(&index.path, &state.path);
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(RootProbe { calls: calls.clone() }));
+        let projects = OpenProjects::new(Arc::new(::tool_support::project::open_indexed_project), None);
+        let mut engine = Engine::new(registry, projects).with_builder(Arc::new(RecordingBuilder::default()));
+        engine.state_dir = Some(state.path.clone());
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let params = json!({"name": "explore", "arguments": {}, "start": index.path});
+        let mut readiness = super::super::CallReadiness::Ready;
+        let answer = session.cli_tool_call(Some(&params), &|_| {}, &mut readiness, &json!("cliToolCall")).unwrap();
+        assert_eq!(answer["indexRoot"], json!(index.path));
+        let seen: Value = serde_json::from_str(answer["content"][0]["text"].as_str().unwrap()).unwrap();
+        assert_eq!(seen, json!({"anchorRoot": index.path, "projectPath": index.path, "cliIndexRoot": index.path}));
+        assert_eq!(readiness, super::super::CallReadiness::Ready);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn zit_cli_tool_call_over_the_ceiling_answers_the_lineage_guidance_without_the_tool() {
+        let start = Path::new("/work/topic");
+        let calls = Arc::new(AtomicUsize::new(0));
+        let builder = Arc::new(RecordingBuilder::default());
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(RootProbe { calls: calls.clone() }));
+        let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None))
+            .with_builder(builder.clone())
+            .with_lineage_check(Arc::new(|_| Some(9)));
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let answer = reply(&session, json!({"name": "explore", "arguments": {}, "start": start}));
+        assert_eq!(answer["result"], json!({"message": ::server_core::protocol::lineage_guidance(start, 9)}));
+        assert_eq!((calls.load(Ordering::SeqCst), builder.asked()), (0, Vec::<String>::new()));
+    }
+
+    #[test]
+    fn savings_come_from_each_tool_request() {
+        let index = TempDir::new("cli-tool-savings");
+        marker(&index.path);
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(FolderProbe));
+        let session = Session::new(None, &[], registry).with_control_client(true);
+        for (env, want) in [(json!({"CODETEAM_SESSION": "team"}), "true"), (Value::Null, "false")] {
+            let mut params = json!({"name":"explore", "start":index.path, "arguments":{"probeSavings":true}});
+            if !env.is_null() {
+                params["env"] = env;
+            }
+            assert_eq!(text_of(&reply(&session, params)), want);
+        }
+    }
 
     #[test]
     fn zit_cli_tool_call() {

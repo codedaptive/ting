@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::truncate_wal` checkpoints writers and refuses readers and open transactions.
 
 mod integration {

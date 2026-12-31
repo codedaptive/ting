@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::declares_extension::declares_extension;
 use ::resolve_base::test_support::node;
 use ::shared::Language;

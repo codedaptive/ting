@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `parse_query`: the fork's `__tests__/search-query-parser.test.ts` (parseQuery), plus the edges the design note
 //! pins (unterminated quote, `language:` case, a `name:` value kept verbatim).
 

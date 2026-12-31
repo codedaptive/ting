@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The type a Java chain of fields ends on.
 
 use super::java_field_chain_type::java_field_chain_type;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::open_fake_project;
 use std::path::Path;
 

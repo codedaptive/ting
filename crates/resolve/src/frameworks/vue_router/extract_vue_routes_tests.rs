@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::extract_vue_routes::extract_vue_routes;
 use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 

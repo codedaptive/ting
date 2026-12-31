@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The single-file components `extract_markup_file` handles (Vue, Svelte, Astro, Razor), on the files under
 //! `fixtures/markup/sfc/`: the sources the fork's tests (f2b04c92) write inline, in `extraction.test.ts`,
 //! `sfc-component-owns-script.test.ts`, `vue-tsx-script.test.ts`, `vue-options-api.test.ts`,

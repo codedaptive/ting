@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Swift walker goldens: the fork's wasm walker, without the native kernel, at e338c283 (tree-sitter-swift 0.7.4).
 //! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
 use crate::tree_sitter::extract_tree_sitter;
@@ -19,8 +20,11 @@ fn check(name: &str) {
 }
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn defer_fallback_swift_walker_torture_matches_fork() { check("torture.swift"); }
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn defer_fallback_swift_walker_try_matches_fork() { check("TortureTry.swift"); }
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn defer_fallback_swift_walker_wrapped_calls_match_fork() { check("TortureWrappedCalls.swift"); }

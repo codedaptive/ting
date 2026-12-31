@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_fn_kind::is_fn_kind;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};

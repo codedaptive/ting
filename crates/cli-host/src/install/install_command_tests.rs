@@ -1,6 +1,6 @@
+// codechi:test rit
 mod integration {
-    use super::super::{fake_install_system::FakeInstallSystem, harness::Harness, install_location::InstallLocation, json_mcp_entry::NAME, test_support::{read, Fixture}, toml_mcp_entry::ENTRY_PATH};
-    use ::server_host::daemon::default_state_dir;
+    use super::super::{harness::Harness, install_location::InstallLocation, json_mcp_entry::NAME, test_support::{read, Fixture}, toml_mcp_entry::ENTRY_PATH};
     use serde_json::{json, Value};
     use shared::PROGRAM_NAME;
     #[cfg(unix)]
@@ -92,33 +92,57 @@ mod integration {
     }
 
     #[test]
+    fn zit_no_terminal_without_yes_places_binary_and_wires_nothing() {
+        let f = Fixture::new();
+        f.dir(".claude");
+        f.dir(".codex");
+        let (code, out, err) = f.install(&[], "");
+        assert_eq!(code, 0, "{err}");
+        assert!(f.home(".local/bin/ccting").is_file());
+        for path in [".claude/skills/ccting/SKILL.md", ".agents/skills/ccting/SKILL.md", ".claude.json", ".codex/config.toml"] {
+            assert!(!f.home(path).exists(), "unexpected {path}");
+        }
+        assert!(f.system.lines().is_empty());
+        assert!(out.lines().any(|line| line == "detected: claude, codex"));
+        assert!(out.lines().any(|line| line == "run with -y to wire them"));
+    }
+
+    #[test]
     fn install_zit_detected_harnesses_default_to_both_and_preserve_json() {
         let f = Fixture::new();
-        f.dir(".claude"); f.dir(".codex");
+        f.dir(".claude"); f.dir(".codex"); f.dir(".grok"); f.dir(".cursor");
         f.write(".claude.json", "{\"first\":1,\"last\":2}");
         assert_eq!(f.install(&["-y"], "").0, 0);
         let skill = read(f.home(".claude/skills/ccting/SKILL.md"));
         assert!(skill.contains("name: ccting") && skill.contains("explore"));
         assert!(f.home(".agents/skills/ccting/SKILL.md").exists());
-        assert!(!f.home(".cursor").exists());
+        assert!(f.home(".grok/skills/ccting/SKILL.md").exists());
+        assert!(!f.home(".cursor/skills").exists());
+        assert!(!f.home(".cursor/mcp.json").exists());
         let raw = read(f.home(".claude.json"));
         assert!(raw.find("first").unwrap() < raw.find("last").unwrap());
         let config: Value = serde_json::from_str(&raw).unwrap();
         assert_eq!(config["first"], 1); assert_eq!(config["last"], 2);
-        assert_eq!(config["mcpServers"][NAME], json!({"type":"http", "url":"http://127.0.0.1:47123/mcp", "headers":{"Ccting-Launch-Dir":"${PWD}", "Ccting-Tools":"${CCTING_MCP_TOOLS:-}", "Ccting-Session":"${CODETEAM_SESSION:-}"}}));
+        assert_eq!(config["mcpServers"][NAME], json!({"command": f.home(".local/bin/ccting"), "args":["serve", "--mcp"]}));
         let codex = read(f.home(".codex/config.toml"));
         assert!(codex.contains(&format!("[{}.{}]", ENTRY_PATH[0], ENTRY_PATH[1])));
-        assert!(codex.lines().any(|line| line == "url = \"http://127.0.0.1:47123/mcp\""));
-        assert!(codex.lines().any(|line| line == "env_http_headers = { \"Ccting-Launch-Dir\" = \"PWD\", \"Ccting-Tools\" = \"CCTING_MCP_TOOLS\", \"Ccting-Session\" = \"CODETEAM_SESSION\" }"));
+        assert!(codex.lines().any(|line| line == format!("command = \"{}\"", f.home(".local/bin/ccting").display())));
+        assert!(codex.lines().any(|line| line == "args = [\"serve\", \"--mcp\"]"));
     }
 
     #[test]
-    fn zit_cursor_and_target_modes() {
+    fn zit_grok_and_target_modes() {
         for mode in ["skill", "mcp"] {
-            let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".cursor");
-            assert_eq!(f.install(&["-y", "--target", "cursor", "--mode", mode], "").0, 0);
-            assert_eq!(f.home(".cursor/skills/ccting/SKILL.md").exists(), mode == "skill");
-            assert_eq!(f.home(".cursor/mcp.json").exists(), mode == "mcp");
+            let mut f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".grok");
+            let grok = f.grok("[]");
+            assert_eq!(f.install(&["-y", "--target", "grok", "--mode", mode], "").0, 0);
+            assert_eq!(f.home(".grok/skills/ccting/SKILL.md").exists(), mode == "skill");
+            let calls = if mode == "mcp" {
+                vec![format!("{grok} mcp list --json"), format!("{grok} mcp add --scope user ccting -- {} serve --mcp", f.home(".local/bin/ccting").display())]
+            } else { Vec::new() };
+            assert_eq!(f.system.lines(), calls);
+            assert!(!f.home(".grok/config.toml").exists());
+            assert!(!f.home(".cursor").exists());
             assert!(!f.home(".claude.json").exists());
             assert!(!f.home(".agents/skills/ccting/SKILL.md").exists());
         }
@@ -127,10 +151,13 @@ mod integration {
         assert!(f.home(".agents/skills/ccting/SKILL.md").exists());
         assert!(!f.home(".claude/skills/ccting/SKILL.md").exists());
         let f = Fixture::new();
-        let (code, out, _) = f.install(&["-y", "--target", "cursor"], "");
+        let (code, out, _) = f.install(&["-y", "--target", "grok"], "");
         assert_eq!(code, 0); assert!(out.to_lowercase().contains("skip"));
+        let (code, _, err) = f.install(&["-y", "--target", "cursor"], "");
+        assert_eq!(code, 1);
+        assert!(err.contains("cursor is no longer offered; Grok Build is 'grok'"));
         let (code, _, err) = f.install(&["-y", "--target", "bogus"], "");
-        assert_eq!(code, 1); assert!(err.contains("error: unknown harness 'bogus' (known: claude, codex, cursor)"));
+        assert_eq!(code, 1); assert!(err.contains("error: unknown harness 'bogus' (known: claude, codex, grok)"));
     }
 
     #[test]
@@ -139,7 +166,7 @@ mod integration {
         assert_eq!(f.install(&["-y", "--target", "claude", "--location", "local"], "").0, 0);
         assert!(f.env.cwd.join(".claude/skills/ccting/SKILL.md").exists());
         let config: Value = serde_json::from_str(&read(f.env.cwd.join(".mcp.json"))).unwrap();
-        assert_eq!(config["mcpServers"][NAME], json!({"type":"http", "url":"http://127.0.0.1:47123/mcp", "headers":{"Ccting-Launch-Dir":"${PWD}", "Ccting-Tools":"${CCTING_MCP_TOOLS:-}", "Ccting-Session":"${CODETEAM_SESSION:-}"}}));
+        assert_eq!(config["mcpServers"][NAME], json!({"command": f.home(".local/bin/ccting"), "args":["serve", "--mcp"]}));
         assert!(!f.home(".claude.json").exists());
     }
 
@@ -191,7 +218,7 @@ mod integration {
     #[test]
     fn zit_interactive_picker_confirms_detected_both() {
         let mut f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.env.interactive = true;
-        assert_eq!(f.install(&[], "\n\n").0, 0);
+        assert_eq!(f.install(&[], "y\ny\n\n").0, 0);
         assert!(f.home(".claude/skills/ccting/SKILL.md").exists());
         assert!(f.home(".agents/skills/ccting/SKILL.md").exists());
         assert!(f.home(".claude.json").exists());
@@ -199,87 +226,26 @@ mod integration {
     }
 
     #[test]
-    fn install_zit_install_http_entries_and_login_service() {
-        for (os, mode, service, name) in [
-            ("linux", "mcp", ".config/systemd/user/ccting.service", "ccting.service"),
-            ("macos", "both", "Library/LaunchAgents/com.codedaptive.ccting.plist", "com.codedaptive.ccting"),
-        ] {
-            let mut f = Fixture::new();
-            f.env.os = os;
-            f.env.state_dir_var = Some(f.home("server-state").display().to_string());
-            for dir in [".claude", ".cursor", ".codex"] { f.dir(dir); }
-            let (code, out, err) = f.install(&["-y", "--mode", mode], "");
-            assert_eq!(code, 0, "{os}: {err}");
-            for (path, entry) in [
-                (".claude.json", json!({"type":"http", "url":"http://127.0.0.1:47123/mcp", "headers":{"Ccting-Launch-Dir":"${PWD}", "Ccting-Tools":"${CCTING_MCP_TOOLS:-}", "Ccting-Session":"${CODETEAM_SESSION:-}"}})),
-                (".cursor/mcp.json", json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]})),
-            ] {
-                let config: Value = serde_json::from_str(&read(f.home(path))).unwrap();
-                assert_eq!(config["mcpServers"][NAME], entry, "{os} {path}");
-            }
+    fn install_zit_stdio_without_service() {
+        for os in ["macos", "linux", "windows"] {
+            let mut f = Fixture::new(); f.env.os = os;
+            for dir in [".claude", ".grok", ".codex"] { f.dir(dir); }
+            let grok = f.grok("[]");
+            let (code, _, err) = f.install(&["-y", "--mode", "mcp"], "");
+            assert_eq!(code, 0, "{err}");
+            let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
+            assert_eq!(config["mcpServers"][NAME], json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]}), "{os}");
             let codex = read(f.home(".codex/config.toml"));
             assert!(codex.contains(&format!("[{}.{}]", ENTRY_PATH[0], ENTRY_PATH[1])));
-            assert!(codex.lines().any(|line| line == "url = \"http://127.0.0.1:47123/mcp\""));
-            assert!(codex.lines().any(|line| line == "env_http_headers = { \"Ccting-Launch-Dir\" = \"PWD\", \"Ccting-Tools\" = \"CCTING_MCP_TOOLS\", \"Ccting-Session\" = \"CODETEAM_SESSION\" }"));
-            let service_path = f.home(service);
-            assert!(service_path.exists(), "{os}");
+            assert!(codex.lines().any(|line| line == format!("command = \"{}\"", f.home(".local/bin/ccting").display())));
+            assert!(codex.lines().any(|line| line == "args = [\"serve\", \"--mcp\"]"));
             let manifest: Value = serde_json::from_str(&read(f.state("install.json"))).unwrap();
-            assert!(manifest["items"].as_array().unwrap().iter().any(|item| item["kind"] == "service" && item["path"] == service_path.to_str().unwrap() && item["command"] == f.home(".local/bin/ccting").to_str().unwrap()), "{os}: {manifest}");
-            let mut calls = vec![format!("pick {}", f.home("server-state/http-port").display()), format!("stop {}", f.home("server-state").display())];
-            if os == "linux" {
-                calls.extend(["systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
-            } else {
-                calls.extend(["id -u".into(), "launchctl bootout gui/501/com.codedaptive.ccting".into(), "launchctl enable gui/501/com.codedaptive.ccting".into(), format!("launchctl bootstrap gui/501 {}", service_path.display())]);
-            }
-            assert_eq!(f.system.lines(), calls, "{os}");
-            assert!(out.contains(name) && out.contains("ccting daemon"), "{os}: {out}");
+            assert!(!manifest["items"].as_array().unwrap().iter().any(|item| item["kind"] == "service"));
+            assert_eq!(f.system.lines(), [format!("{grok} mcp list --json"),
+                format!("{grok} mcp add --scope user ccting -- {} serve --mcp", f.home(".local/bin/ccting").display())], "{os}");
+            assert!(!f.home(".config/systemd/user/ccting.service").exists());
+            assert!(!f.home("Library/LaunchAgents/com.codedaptive.ccting.plist").exists());
         }
-    }
-
-    #[test]
-    fn install_zit_install_stops_answering_server_before_start() {
-        let mut f = Fixture::new(); f.dir(".claude");
-        let mut fake = FakeInstallSystem::new(); fake.running = Some(4242);
-        f.env.system = Box::new(fake.clone()); f.system = fake;
-        let (code, out, err) = f.install(&["-y", "--mode", "mcp"], "");
-        assert_eq!(code, 0, "{err}");
-        assert!(out.contains("4242"), "{out}");
-        assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
-    }
-
-    #[test]
-    fn install_zit_install_stop_failure_leaves_http_entry_without_starting_service() {
-        let mut f = Fixture::new(); f.dir(".claude");
-        let mut fake = FakeInstallSystem::new(); fake.fails.push(format!("stop {}", default_state_dir(None, &f.env.home).display()));
-        f.env.system = Box::new(fake.clone()); f.system = fake;
-        let (code, _, err) = f.install(&["-y", "--mode", "mcp"], "");
-        assert_eq!(code, 1, "{err}");
-        assert!(err.lines().any(|line| line.starts_with("error: ")), "{err}");
-        let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
-        assert_eq!(config["mcpServers"][NAME]["url"], "http://127.0.0.1:47123/mcp");
-        assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(None, &f.env.home).display())]);
-    }
-
-    #[test]
-    fn install_zit_install_windows_uses_stdio_without_service() {
-        let mut f = Fixture::new(); f.env.os = "windows";
-        for dir in [".claude", ".cursor", ".codex"] { f.dir(dir); }
-        let (code, out, err) = f.install(&["-y", "--mode", "mcp"], "");
-        assert_eq!(code, 0, "{err}");
-        for path in [".claude.json", ".cursor/mcp.json"] {
-            let config: Value = serde_json::from_str(&read(f.home(path))).unwrap();
-            assert_eq!(config["mcpServers"][NAME], json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]}), "{path}");
-        }
-        let codex = read(f.home(".codex/config.toml"));
-        assert!(codex.contains(&format!("[{}.{}]", ENTRY_PATH[0], ENTRY_PATH[1])));
-        assert!(codex.lines().any(|line| line == format!("command = \"{}\"", f.home(".local/bin/ccting").display())));
-        assert!(codex.lines().any(|line| line == "args = [\"serve\", \"--mcp\"]"));
-        let manifest: Value = serde_json::from_str(&read(f.state("install.json"))).unwrap();
-        assert!(!manifest["items"].as_array().unwrap().iter().any(|item| item["kind"] == "service"));
-        assert!(f.system.lines().is_empty());
-        assert!(!f.home(".config/systemd/user/ccting.service").exists());
-        assert!(!f.home("Library/LaunchAgents/com.codedaptive.ccting.plist").exists());
-        assert!(out.lines().any(|line| line.contains("service") && line.contains("serve --mcp")), "{out}");
     }
 
     #[test]
@@ -293,14 +259,15 @@ mod integration {
     }
 
     #[test]
-    fn install_zit_install_uses_recorded_http_port() {
+    fn install_zit_install_leaves_recorded_port_alone() {
         let f = Fixture::new(); f.dir(".claude");
         f.write(f.state("http-port").to_str().unwrap(), "5123\n");
         let (code, _, err) = f.install(&["-y", "--mode", "mcp"], "");
         assert_eq!(code, 0, "{err}");
         let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
-        assert_eq!(config["mcpServers"][NAME]["url"], "http://127.0.0.1:5123/mcp");
-        assert_eq!(f.system.lines(), vec![format!("stop {}", default_state_dir(None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
+        assert_eq!(config["mcpServers"][NAME]["args"], json!(["serve", "--mcp"]));
+        assert_eq!(read(f.state("http-port")), "5123\n");
+        assert!(f.system.lines().is_empty());
     }
 
     #[test]

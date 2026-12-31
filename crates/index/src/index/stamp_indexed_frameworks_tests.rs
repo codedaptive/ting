@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::stamp_indexed_frameworks;
 
 fn writes_for(extracted: &[String], resolver: &[String]) -> Vec<(String, String)> {

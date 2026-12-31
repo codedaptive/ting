@@ -1,9 +1,8 @@
-//! The affected command's no-files notice and `--filter` compile, both reached before the project is opened, and its
-//! answer read in one state of an index.
+// codechi:test rit
 
 use super::affected_report::affected_report;
 use crate::nav_commands::support::NavArgs;
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::{Answered, ASCII_GLYPHS};
 use ::server_core::projects::ProjectHandle;
 use ::shared::{Edge, EdgeKind, Language, NodeKind};
 use ::store::{IndexCompletion, StateRead};
@@ -19,30 +18,28 @@ fn options(pairs: &[(&str, &str)]) -> NavArgs {
     }
 }
 
-/// Runs with an opener that fails the test, since these paths never open the project: the result, stdout and
-/// stderr.
-fn run(changed: &[&str], pairs: &[(&str, &str)]) -> (Result<(), String>, String, String) {
+fn run(changed: &[&str], pairs: &[(&str, &str)]) -> (Result<Answered, String>, String, String) {
     let changed: Vec<String> = changed.iter().map(|file| (*file).to_string()).collect();
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let result = affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &|| panic!("the project was opened"));
+    let result = affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, false, &|| panic!("the project was opened"));
     (result, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
 #[test]
 fn zut_no_files_prints_the_info_line() {
     assert_eq!(run(&[], &[]),
-        (Ok(()), format!("{} No files provided. Use file arguments or --stdin.\n", ASCII_GLYPHS.info), String::new()));
+        (Ok(Answered::from(0)), format!("{} No files provided. Use file arguments or --stdin.\n", ASCII_GLYPHS.info), String::new()));
 }
 
 #[test]
 fn zut_no_files_under_quiet_prints_nothing() {
-    assert_eq!(run(&[], &[("--quiet", "")]), (Ok(()), String::new(), String::new()));
+    assert_eq!(run(&[], &[("--quiet", "")]), (Ok(Answered::from(0)), String::new(), String::new()));
 }
 
 #[test]
 fn zut_no_files_stops_before_the_filter_is_compiled() {
-    assert_eq!(run(&[], &[("--quiet", ""), ("--filter", "[")]), (Ok(()), String::new(), String::new()));
+    assert_eq!(run(&[], &[("--quiet", ""), ("--filter", "[")]), (Ok(Answered::from(0)), String::new(), String::new()));
 }
 
 #[test]
@@ -53,9 +50,6 @@ fn zut_malformed_filter_fails_before_the_project_is_opened() {
     assert_eq!((out.as_str(), err.as_str()), ("", ""));
 }
 
-/// An index of `src/core.ts` and its dependents: `tests/fuzzy.test.ts` calls into it only by a fuzzy-bound edge,
-/// `tests/both.test.ts` by one too and also through `src/mid.ts`, whose edges are certain. Each file is on disk,
-/// empty, as its record says, so none is stale.
 fn indexed() -> TestProject {
     let ts = Language::Typescript;
     let nodes = [
@@ -90,24 +84,50 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_unfinished_index_reports_waiting_references() {
+        let fixture = indexed();
+        fixture.leave_unfinished(2);
+        let detail = format!("the index's last build or sync did not finish in {}, and a sync is finishing it: 2 references wait for resolution", fixture.root().display());
+        let run = |pairs: &[(&str, &str)]| {
+            let mut out = Vec::new();
+            affected_report(
+                &["src/core.ts".into()],
+                &options(pairs),
+                &ASCII_GLYPHS,
+                &mut out,
+                &mut Vec::new(),
+                false,
+                &|| Ok(Arc::new(fixture.open())),
+            ).unwrap();
+            String::from_utf8(out).unwrap()
+        };
+        let answer: Value = serde_json::from_str(&run(&[("--json", "")])).unwrap();
+        assert_eq!(
+            answer["completeness"]["reasons"][1]["detail"],
+            detail
+        );
+        let text = run(&[]);
+        let expected = format!("May be missing edges: 2 edges bound by name only; {detail}");
+        assert!(text.lines().any(|line| line == expected), "{text}");
+    }
+
+    #[test]
     fn zit_affected_report_reads_one_state() {
         let project = indexed();
         let open = || Ok(Arc::new(project.open()) as Arc<dyn ProjectHandle>);
         let opening = "Tests reached through the code graph, not tests shown to cover the change.\n";
         let uncertain = " [reached only through uncertain edges]";
-        // The index records no revision; whether its last job finished and its write count come from it.
         let opened = project.open();
         let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
         opened.close().unwrap();
         let state = &states[0];
         assert_eq!(state.recorded_revision, None);
         let unfinished = match state.completion {
-            IndexCompletion::Complete => "",
-            _ => "; the index's last build or sync did not finish",
+            IndexCompletion::Complete => String::new(),
+            _ => format!("; the index's last build or sync did not finish in {}, and a sync is finishing it", project.root().display()),
         };
         let end = format!("May be missing edges: 2 edges bound by name only{unfinished}\nIndex: no revision write {}\n", state.writes);
         let heading = format!("{opening}\nAffected test files (2):\n\n");
-        // (row, options, expected stdout, expected stderr)
         let rows: Vec<(&str, &[(&str, &str)], String, String)> = vec![
             ("text", &[],
                 format!("{heading}  tests/both.test.ts\n  tests/fuzzy.test.ts{uncertain}\n\n{end}"),
@@ -124,14 +144,14 @@ mod integration {
         for (row, pairs, expected_out, expected_err) in rows {
             let (mut out, mut err) = (Vec::new(), Vec::new());
             let result =
-                affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &open);
+                affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, false, &open);
             let printed = (String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
-            assert_eq!((result, printed), (Ok(()), (expected_out, expected_err)), "{row}");
+            assert_eq!((result, printed), (Ok(Answered::from(0)), (expected_out, expected_err)), "{row}");
         }
         let mut out = Vec::new();
-        let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), None, &open);
+        let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), false, &open);
         let answer: Value = serde_json::from_slice(&out).unwrap();
-        assert_eq!(result, Ok(()));
+        assert_eq!(result, Ok(Answered::from(0)));
         assert_eq!(
             (&answer["affectedTests"], &answer["totalDependentsTraversed"], &answer["basis"], &answer["completeness"]["complete"]),
             (&json!(["tests/both.test.ts", "tests/fuzzy.test.ts"]), &json!(3), &json!("graph-reachability"), &json!(false))

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::grep_error::GrepError;
 use super::line_regex::line_regex;
 

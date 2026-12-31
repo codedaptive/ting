@@ -49,7 +49,7 @@ pub fn grep_command(
     };
     match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
         Ok(code) => code,
-        Err(ControlFailure::NotInitialized) => no_index(err),
+        Err(ControlFailure::NotInitialized | ControlFailure::NotInitializedWithUnreadLineage) => no_index(err),
         Err(ControlFailure::Failed(why)) => {
             let _ = writeln!(err, "✗ {why}");
             1

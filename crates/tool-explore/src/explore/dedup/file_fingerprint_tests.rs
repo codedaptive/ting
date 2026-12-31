@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::*;
 #[test]
 fn every_byte_changes_identity() {

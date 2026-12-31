@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::pre_parse_cpp;
 
 fn run(s: &str, path: &str) -> String {

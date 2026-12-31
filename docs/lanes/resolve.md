@@ -1,6 +1,6 @@
 # Lane guide: resolve
 
-Owner: the `resolve` lane (`Coord-resolve`). Walls: the crates `strip-comments`, `resolve-base` and `resolve`, and `crates/tessera/tests/resolve` (`rules/product.md`, R-22). Ports CodeGraph's `src/resolution`
+Owner: the `resolve` lane (`Coord-resolve`). Walls: the crates `strip-comments`, `resolve-base` and `resolve`, and `crates/ccting/tests/resolve` (`rules/product.md`, R-22). Ports CodeGraph's `src/resolution`
 (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92` lines stay true for that
 commit; about 81k lines) to Rust, a feature at a time.
 
@@ -119,17 +119,18 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
   file system; `store_context::StoreContext` implements the trait over the store's tables and the project root on disk,
   and tests use `MemoryContext`.
 - Writes: the resolvers write nothing (`ReferenceResolver::create_edges` returns `Vec<Edge>`).
-  `store_driver::resolve_store_references` (and its `_with_progress` and `_in_files_with_progress` variants) and
-  `resolve_store_references_parallel` are the one writer: per batch, in one store transaction
+  `store_driver::resolve_store_references` (and its `_with_progress` and `_in_files_with_progress` variants),
+  `resolve_store_references_parallel`, `resolve_store_references_parallel_over` and
+  `resolve_store_references_in_files_parallel_over` are the one writer: per batch, in one store transaction
   (`Store::persist_resolve_batch`), they write the resolved edges (and the Swift type-member edges), delete the
   resolved reference rows and park the failures, all or none, on the caller's thread and in batch order, through
   `persist_resolved`. The fork commits those steps separately and keeps what it wrote before a failure
   (index.ts:3052-3058); a known difference on the failure path only (S-192).
-- Parallel: once its pool has started, `resolve_store_references_parallel` resolves each batch of 1,000 or more
+- Parallel: once its pool has started, a parallel run resolves each batch of 1,000 or more
   references (resolver-pool.ts:47) on read-only workers, `store_driver::resolver_pool::ResolverPool` (crate-internal;
   fork `resolver-pool.ts`/`resolver-worker.ts`): `ParallelResolve.workers` threads, 4 by default, or as many as asked
   up to 16 (the cap on an explicit `CCTING_RESOLVE_WORKERS`, the fork's `CODEGRAPH_RESOLVE_WORKERS`, resolver-pool.ts:176), each with its own
-  `Store::open_reader`, `StoreContext`, `JsImportResolver` and `ReferenceResolver`. The workers' chunk results are
+  store from the caller's opener, `StoreContext`, `JsImportResolver` and `ReferenceResolver`. The workers' chunk results are
   merged in chunk order, and every write stays on the caller. `Store::open_reader` holds no read transaction between
   calls, so a reader never pins the WAL and the pool has no reader recycling (fork resolver-pool.ts:387-422). How
   many workers to ask for, with the fork's memory budget, is sync's (`crates/index/src/resolve_pool/`), passed in
@@ -138,19 +139,35 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
   is worth (`store_driver/parallel_run_persist_sequential.rs:40`; the fork honours an explicit count there,
   resolver-pool.ts:176, and caps only its automatic size, :188), and `workers` 1 runs sequentially (the fork starts a
   1-worker pool for an explicit 1, :176).
+- The pool's store comes from the caller. `resolve_store_references_parallel_over(store, open, root, options,
+  batch_size, progress)` starts each worker with `open()`, which returns any store meeting `ContextReads`
+  (`NodeReads`, `FileReads`, `EdgeReads`, `ReferenceReads`, `SyncReads`, `CountReads` and `Sync`). A plain index passes
+  `Store::open_reader`. A layer job passes an opener over its layer stack, so the workers read the same merged view as
+  the writer. The result is `ParallelResolution { run, pool }`. `pool` is a `PoolStart`: `NotTried` (no start was
+  tried), `Started { workers }` (the threads started, at most 16) or `Failed { reason }` (why the start failed, such as
+  the opener's error; the run then resolves on the calling thread and gives the same graph).
+  `resolve_store_references_parallel` is the plain-index form and returns `run` only.
+- Every thread that resolves, the driver's and each pool worker's, takes the declared test files from its own store
+  reads (`test_scope`). A pool worker that cannot read them fails the pool start, the same as a worker that cannot open
+  its store.
+- A file-scoped job, and so a layer sync, can resolve in parallel through
+  `resolve_store_references_in_files_parallel_over`. It takes the pool's opener from its caller and returns
+  `ParallelResolution`, like `resolve_store_references_parallel_over`. A scoped run gates and reports progress on its
+  own files' pending count. A scoped run over no files does no work and starts no pool. The run is stopped only when
+  its own files still hold pending references.
 - Not here: parsing (kernel, extract lane), the store and sync (store, sync lanes), `module-importers.ts` (it reads and
   rewrites the database during sync: a later feature with a store-side query trait), and the fork's cooperative yield
   (progress is counted in references instead, `driver/resolve_all_with_progress.rs`).
 
-## Public surface (`tessera::resolve`)
+## Public surface (`ting::resolve`)
 
 | Module | What it exports |
 |---|---|
-| `context` | `trait ResolutionContext` (20 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
+| `context` | `trait ResolutionContext` (25 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`), `trait FileReads` (`read_file`; `Sync`, so a caller can read files from several threads at once; `StoreContext` implements it), `ColdContext` (`new(root, raw_nodes, raw_files, extracted_edges, initial_refs)`, `has_node`, `declared_test_paths`, `record_supertype_batch`: a `ResolutionContext` built once in memory from a cold build's extraction, `Send + Sync`, shared read-only by every resolve worker; it dedupes nodes and files as the store does, keeps every node lookup in the store's order, answers `file_exists`, `is_directory` and `list_directories` as `StoreContext` does, and records the supertype edges and resolved supertype references between prerequisite batches) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `same_ranking_language` (C, C++ and Objective-C rank as one language; fork name-matcher.ts:181-194), `is_case_insensitive_language` (PHP, Pascal, CFML, CFScript, CFQuery, COBOL and VB.NET name things case aside; fork name-matcher.ts:4302), `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `type_qualified_call_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name` (with `GoMemo`), `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift, Python, Dart, C#, VB.NET, Kotlin, Scala or Ruby; every other language answers false; public so tool-suspects can call it, #8528) |
-| `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's crate-name to member-directory pairs, each member keyed by its crate name alone (its `[lib]` name when set, else its package name with `-` as `_`), in discovery order, a later member with the same crate name taking the pair's place, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it, and it does) |
+| `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's crate-name to member-directory pairs, each member keyed by its crate name alone (its `[lib]` name when set, else its package name with `-` as `_`), in discovery order, a later member with the same crate name taking the pair's place, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it, and it does); `rust_files_reached_by_manifests(changed, recorded, before, after, rust_files)` (the Rust files a set of changed Cargo manifests reaches; "Rust resolution") |
 | `module_path` / `workspace_unit` | `module_path(&dyn ResolutionContext, file, language) -> Option<ModulePath>` (spec rule 62: Rust `crate::a::b` from the crate root as the module walk reads it, `#[path]` included; `crate_name` is the crate's name (its `[lib]` name when set, else the package name with `-` as `_`) when the file's crate root is the library root, else `None`; `parent` is the file whose `mod` declaration makes it a module, or, for a path not on disk, the module that would declare it: the first existing `mod.rs`, `<dir>.rs`, `lib.rs` or `main.rs` of the file's folder, one whose `mod` lines name it first, else `<dir>.rs`; Python: the path made dotted below the longest project or local root of `PythonModuleIndex`, `__init__.py` giving the package; `None` for another language or a file no `mod` declaration reaches); `ModulePath { module_path, crate_name, parent }`; `workspace_unit(&dyn ResolutionContext, file) -> Option<String>` (rule 60's workspace unit: the deepest folder holding the file, whatever its language, among the crates of the crate graph the Rust resolver reads (`""` for the root package, which holds every file) and the packages of the JavaScript workspace; `None` when none holds it; from_outside is the caller's). Manifests are read again on every call. For tools' Xiu commands. |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref`, `is_cobol_copybook_ref`, `is_stated_default_export` |
 | `import_path` | `resolve_import_path`, `python_dotted_name`, `is_external_import`, `is_esm_language` |
@@ -159,7 +176,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
 | `cargo_manifest` | `read_cargo_crate_map` (the workspace's crate-name to member-directory pairs), `parse_lib_name` (the `[lib]` `name`, ending at any header), `parse_crate_name` (the `[lib]` name, else the package name with `-` as `_`), `parse_package_name`, `parse_target_paths`, `rust_manifest_dependencies`, `RustTargetPaths`, `ManifestDependency` (`renamed` is true when `package = "..."` renames it), `DependencyKind`: the Cargo manifest readers and Cargo glob matching, moved down from `resolve::rust::cargo` so `module_config` can key the members (fork frameworks/cargo-workspace.ts, name-matcher.ts) |
-| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries`, `walk_to_go_module`, `GoModWalkEnd` |
+| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `config_file_entry(ctx, rel)` (a module-configuration file's snapshot entry: its digest, or `absent` when it cannot be read), `ModuleConfigEntries`, `walk_to_go_module`, `GoModWalkEnd` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `TypeParameterMemo`, `type_parameters_in_scope` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
@@ -173,15 +190,33 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk, which `project_root` returns) |
-| `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `resolve_store_references_parallel` (`store`, `root`, `options`, `batch_size`, `progress`: the same `StoreResolution` and store as `resolve_store_references_with_progress`; a gate miss or a pool failure runs sequentially inside it), `ParallelResolve` (`workers`, `chunk`, `min_refs`; `Default` 4 / 500 / 150,000; `workers` is capped at 16, and below 2 the run is sequential), `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
+| `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `resolve_store_references_parallel` (`store`, `root`, `options`, `batch_size`, `progress`: the same `StoreResolution` and store as `resolve_store_references_with_progress`; a gate miss or a pool failure runs sequentially inside it), `resolve_store_references_parallel_over` (`store`, `open`, `root`, `options`, `batch_size`, `progress`: the pool's workers read through the stores `open` returns; returns `ParallelResolution`), `resolve_store_references_in_files_parallel_over` (the same with `files` after `root`: only those files' pending references), `ParallelResolution` (`run`: the `StoreResolution`; `pool`: the `PoolStart`, `NotTried`, `Started { workers }` or `Failed { reason }`), `ParallelResolve` (`workers`, `chunk`, `min_refs`; `Default` 4 / 500 / 150,000; `workers` is capped at 16, and below 2 the run is sequential), `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`); `resolve_cold_in_memory(ctx: &ColdContext, initial_refs, workers, batch_size, progress) -> Result<ColdResolveOutput, ColdResolveFailed>` (a cold build's references resolved in memory over one `ColdContext`: prerequisites in `batch_size` batches with the supertypes recorded between them, then every other reference in one pass, on `workers` threads, at most 16 (1 runs on the caller's thread, where a panic unwinds to the caller), each worker entering the context's declared test paths; a worker that panics ends the run with `ColdResolveFailed`, never a hang), `ColdResolveOutput` (`resolution`, `resolved_edges`, `failed_refs`: what `Store::write_cold_resolved` takes, with the failed references in row-id order), `ColdResolveFailed` (`reason`), `estimate_cold_resolve_peak_bytes(files, nodes, extracted_edges, references) -> u64` (the estimated peak memory of resolving in memory, from counts known before resolving; calibrated on Ting's own repo, about 5.3 GB; resolve makes no fits decision: sync compares it, SPEC rule 10) |
 | `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; `alias_may_name` (`reads`, `defined`: whether a TypeScript/JavaScript/TSX/JSX value's `= ...` signature hands on one of the changed functions, methods, components, constants or variables; `Ok(false)` with none, `Ok(true)` past 64 distinct names without a lookup, a store error returned; fork const-alias-synthesizer.ts:242-254) and `is_jsx_child_candidate` (`node`: a JS-family component, function or class that is a component or whose name opens with an ASCII capital; fork callback-synthesizer.ts:2047-2057), the two predicates for sync's gate to decide whether a sync sets `SYNTHESIS_PENDING_KEY` (fork index.ts:1262; sync's `delta_opens_synthesis` calls them, from `run_sync`); the nine ported passes of `synth_passes` (`test_request`, `jsx`, `sveltekit` load, `pascal_form`, `interface`, `mybatis`, `const_alias`, `sveltekit` page and link; `synthesize_callback_edges`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`), with the Go pre-passes go-method-contains and go-implements that run before them (`synthesize_callback_edges`'s `PREREQUISITES`), and their helpers |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root`, `lexical_normalize` |
+
+### Definition delta and reach
+
+The crate root exports `definition_delta` and `definition_reach`, with `DefinitionChange` and `DefinitionReach`, for
+sync's graph jobs. A `DefinitionChange` is one file's `path`, its nodes `before` and `after`, and its `before_text`.
+
+- `definition_delta(changes: &[DefinitionChange]) -> BTreeSet<String>`: the names of the nodes that `pair_nodes` leaves
+  unpaired, on either side.
+- `definition_reach(ctx: &dyn ResolutionContext, changes: &[DefinitionChange]) -> DefinitionReach`: `target_names` (the
+  names that a changed wildcard re-export adds or drops), `parked_keys` (the keys of parked references the changes
+  may now settle: the module keys of added and removed files, those names, and the local names importers bind the
+  changed definitions to) and `unknown` (the languages whose reach it cannot tell).
+
+The reach decides a changed or importing file's language from its path. When the path gives no language, it reads the
+file's text through the context, so an extensionless script whose first line is a Python shebang counts as Python
+(SPEC rule 71). It follows the JavaScript family (TypeScript, JavaScript, TSX, JSX, ArkTS, Svelte, Vue, Astro), Python
+and Rust, and skips the rest. A Rust change only adds Rust to `unknown`, when code outside bodies changed. A changed file that had
+nodes and has no `before_text` adds its language to `unknown`.
 
 ### The `ResolutionContext` trait (what the store lane implements)
 
 Every path but `project_root`'s is project-relative, `/`-separated, with no leading `./`; the root is `""`. Nodes come back in index order.
 
-`get_nodes_in_file`, `get_nodes_by_name`, `shared_nodes_in_file` and `shared_nodes_by_name` (the same nodes, in the same order, as an `Arc<[Node]>`; `StoreContext` remembers the slice, the default copies), `shared_nodes_by_lower_name` (the nodes whose name equals the argument ASCII case aside, in index order, as an `Arc<[Node]>`; fork `getNodesByLowerName`; `StoreContext` remembers it under the lowered name, `MemoryContext` scans its nodes, the default answers no nodes), `get_nodes_by_qualified_name`, `get_node_by_id`, `get_all_files` (sorted), `has_cobol_module` (whether an indexed file holds a COBOL module node; the default, which `MemoryContext` keeps, reads each file's nodes; `StoreContext` reads the file records and, only when one is COBOL, the module nodes by kind; not memoized), `indexed_files_by_stem(member)` (the indexed files whose lowered stem equals the lowered member, in `get_all_files` order; the default groups the files on every call; `StoreContext` keeps the grouping per context when it remembers the file list),
+`get_nodes_in_file`, `get_nodes_by_name`, `shared_nodes_in_file` and `shared_nodes_by_name` (the same nodes, in the same order, as an `Arc<[Node]>`; `StoreContext` remembers the slice, the default copies), `shared_nodes_by_lower_name` (the nodes whose name equals the argument ASCII case aside, in index order, as an `Arc<[Node]>`; fork `getNodesByLowerName`; `StoreContext` remembers it under the lowered name, `MemoryContext` scans its nodes, the default answers no nodes), `get_nodes_by_qualified_name`, `get_node_by_id`, `get_all_files` (sorted), `get_nodes_by_language_and_kind` (every node of one language and kind, in index order: file path, start line, id; the default reads every file's nodes; `StoreContext` reads them in one store query; `ColdContext` answers from its map), `file_reads` (the context as a `FileReads`, for reading files from several threads; default `None`; `StoreContext` answers with itself, reading through its memoized `read_file`; the synthesis `ScopedResolutionContext` passes its inner context's answer through), `has_cobol_module` (whether an indexed file holds a COBOL module node; the default, which `MemoryContext` keeps, reads each file's nodes; `StoreContext` reads the file records and, only when one is COBOL, the module nodes by kind; not memoized), `indexed_files_by_stem(member)` (the indexed files whose lowered stem equals the lowered member, in `get_all_files` order; the default groups the files on every call; `StoreContext` keeps the grouping per context when it remembers the file list),
 `is_indexed_file`, `read_file` (indexed or not), `read_lines` (its text split into lines as an `Arc<[String]>`; `None` when unreadable), `file_exists` (whether a file exists, indexed or not, `node_modules` too; `StoreContext` answers true first for an
 indexed file when it remembers the file list, and on disk also counts a directory, as the fork's `existsSync` does,
 index.ts:1017-1019, 1041; `MemoryContext` counts files only; on disk `StoreContext` answers false for a path that
@@ -200,6 +235,21 @@ made project-relative; `MemoryContext` has none). The two supertype reads are re
 records the `extends`/`implements` references first (`resolve_all` puts them first; persisting their edges before the
 rest is the caller's).
 
+`files_importing(file)` answers the other files that import from `file` (`StoreContext`: the sources of the `imports`
+edges into its nodes, sorted), and `files_with_failed_imports(tails)` the files holding a failed `imports` reference
+named by one of `tails`. Both default to none. Every context that wraps another (`OldFileView`, `RecordingContext`, the
+synthesis `ScopedResolutionContext`) passes both through to the context it wraps, so the alias walk of
+`definition_reach` gets the same importers through a wrapper as directly.
+
+Resolution reads files through one file source (`shared::FileSource`). `ResolutionContext::file_source()` returns the
+source a context reads through. `StoreContext::with_source` and `ColdContext::with_source` build a context over any
+source; `StoreContext::new`, `with_memo_bounds` and `over_reads`, and `ColdContext::new`, use source-files'
+`DiskFileSource`. There is no `std::fs` fallback. File text, folder checks, folder listings and existence checks all
+go through the source. Text is read whole; non-UTF-8 text reads as absent. An existence check still refuses a path
+that leaves the project root by `..`. A symbolic link counts as a folder only when its target is one. The VB.NET and
+C# project-file listings use the same source. The module-config snapshot records files read through the source as
+well as through `read_file`.
+
 Import mappings, re-exports, alias maps and workspace packages are NOT on the trait: the resolver reads the files and
 keeps those caches itself (`JsImportResolver`, `ProjectConfig`). The fork keeps them on its context.
 
@@ -214,9 +264,13 @@ let type_refs = resolver.type_qualified_call_edges(&result.resolved);
 let more = resolver.unresolved_type_member_edges(&result.unresolved); // Swift `Type.member()` with an external member
 ```
 
-A resolved static call with a single bare type receiver (Swift `Type.member()`, Rust `Type::f()`, Python
-`Class.method()`) also gives the caller a `references` edge to the type, so `references Type` and `callers Type`
-list the caller. This edge is a deliberate departure from the fork (Orc-Ting #25895).
+Every resolved type-qualified call gives the caller a `references` edge to the type named immediately before the
+member, whether the receiver has one segment (`Type.member()`) or several (`A.B.member()`, `crate::m::T::f()`,
+`pkg.Cls.m()`). The edge points to the type name's position, or to the call's start if the written path spans
+lines or comments. It carries the `calls` edge's `resolvedBy` and `confidence` plus `typeQualified: true`.
+Calls through `Self::`, `self.`, `cls.` or value receivers and unresolved calls add no such edge.
+For `Type.member()`, both `references Type` and `callers Type` list the caller. This edge is a deliberate
+departure from the fork (Orc-Ting #25895).
 
 ## Rust resolution
 
@@ -238,7 +292,7 @@ either. `cfg_attr` paths and `#[path]` modules with several cfg alternatives are
 Rust receiver/type-method path resolution (`resolve-rust-receivers`) is implemented and independently reviewed. It adds
 Rust-specific typed, self, wrapped, pinned, lending, projected-field, written and chained receiver resolution;
 generic/Self and associated/type-path ownership checks; external-type and foreign-impl gates; and memo-aware typed
-visibility. A resolved `Type::new()` calls `new` and also references `Type`.
+visibility. A resolved `Type::new()` or `crate::m::Type::new()` calls `new` and also references `Type`.
 
 Typed and loop-element readers share one syntax-only wrapper-root predicate while retaining their distinct wrapper
 sets, pass limits and leading-`::` behavior. Qualified project/dependency wrappers are not peeled as standard wrappers.
@@ -293,6 +347,14 @@ exact source match. A changed file never hits.
 
 Rust node/reference columns remain UTF-16 in the graph; readers convert to UTF-8 byte boundaries on original unblanked
 lines. Imported target IDs retain deduplicated discovery order, including cache hits.
+
+`rust::rust_files_reached_by_manifests` answers which of `rust_files` a set of changed Cargo manifests reaches (SPEC
+rule 11, What a module-configuration file reaches). That is a changed crate's files and the files of every crate whose
+normal-dependency closure takes it in, in the graph before or after. For a workspace root's manifest it is also the
+members that entered or left and the crates inheriting a changed workspace dependency, plus their dependents. Rust
+files in no crate are always included. With no `Cargo.toml` among `changed` the answer is empty. If a changed
+manifest's before text cannot be read, or does not give the digest `recorded` holds (`config_file_entry`), it answers
+every Rust file.
 
 ## Framework resolution
 
@@ -714,8 +776,9 @@ to both products, it brings its guards.
   call (`Type.member()`) or a type-path call (`A.B.member()`) on the project type's own member, its extensions', or one
   its project supertypes supply (`swift_supertype_chain`, read from the context's supertype edges), never by name
   alone; only declarations in a module the caller sees (own module, imports, `@_exported` re-exports).
-  A resolved `Type.member()` gives the caller a `references` edge to the type (`type-qualified-call`). If the call
-  fails to resolve because the member is external, `unresolved_type_member_edges` gives it a `swift-external-member` reference instead.
+  A resolved `Type.member()` or `A.B.member()` gives the caller a `references` edge to `Type` or `B`, respectively,
+  at the type name's position. The edge carries the `calls` edge's `resolvedBy` and `confidence` plus `typeQualified: true`.
+  If the call fails to resolve because the member is external, `unresolved_type_member_edges` gives it a `swift-external-member` reference instead.
 - `swift/labels/` argument labels: a call's labels against a parameter list, the overload the labels of any Swift
   `calls` reference pick, whatever shape the call has; `call_site_text`, a call site's text from its column (UTF-16 units,
   as references store it) over up to a dozen lines. A Swift call moves to the one same-owner method or function whose
@@ -758,7 +821,7 @@ to both products, it brings its guards.
   `objc_file_members` and `objc_class_files`), and whether a receiver's class, or the type its last link's
   `@property` declarations give (`objc_declared_property_types`), reaches a method's owner up its superclasses
   (`objc_receiver_reaches`).
-- `store_context/` `StoreContext`: the 20 trait methods over the store (`nodes_by_file`, `nodes_by_name`,
+- `store_context/` `StoreContext`: the trait methods over the store (`nodes_by_file`, `nodes_by_name`,
   `nodes_by_qualified_name`, `node_by_id`, `all_files`, `nodes_by_kind` (for `has_cobol_module`), `file_by_path`, `edges_out` for supertypes, `references_from` for
   unresolved supertype names, sorted and deduplicated) and the project root on disk for file reads, which `project_root` answers as `new` was given it; a failed store read
   answers empty and the first error is kept for `take_error`. `nodes_by_name` answers empty for a name outside the known-names set (`known_name`, read once from `Store::distinct_node_names`) without a per-name read. `file_exists` answers true first for an indexed file
@@ -771,7 +834,7 @@ to both products, it brings its guards.
   phases and strictly rising: from inside a batch at every 100th reference tried below the batch's end
   (`ReferenceResolver::resolve_all_with_progress`), and after each persisted batch;
   `resolve_store_references_in_files_with_progress` does the same for the pending references of a set of files only.
-  Both run their phases through `drive_phases`. `resolve_store_references_parallel` reports the same way; inside a
+  Both run their phases through `drive_phases`. The parallel entries report the same way; inside a
   batch the pool resolves, it reports the run's count plus the batch's references the workers have resolved so far,
   which each worker reports after every slice of at most 64 (`resolver_pool/resolve_chunk.rs`).
   The resolver pool's workers pull chunks from one shared queue, and the driver keeps up to two batches begun on it.
@@ -834,7 +897,7 @@ to both products, it brings its guards.
   `expand_workspace_glob`, `read_package_entries`, `read_workspace_globs`, `workspace_glob_matches`,
   `promote_edge_kind`, `load_effective_options`, `read_manifest_scope`, `extract_js_imports`, `find_named_reexports`,
   `find_wildcard_reexports`, `match_es_import`, `parse_import_modifier`) have no sibling of their own; indirect coverage
-  stands in. Plain data types have none either, nor has `resolve_store_references_in_files_with_progress` (it needs a real Store; the integration tests in `crates/tessera/tests/resolve` cover it). A few test files cover a group of small source files together
+  stands in. Plain data types have none either, nor has `resolve_store_references_in_files_with_progress` (it needs a real Store; the integration tests in `crates/ccting/tests/resolve` cover it). A few test files cover a group of small source files together
   (`import_resolver/default_export_tests.rs`, `module_refs_tests.rs`, `file_imports_tests.rs`, `import_path/indexed_target_tests.rs`).
 - `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
@@ -900,7 +963,7 @@ to both products, it brings its guards.
 
 **Self-inheritance namesakes (`name_match::other_supertype_named`, fork `otherSupertypeNamed`/`ownerPathOf`, name-matcher.ts at f2b04c92).** Sometimes the language-gated answer of `match_reference` is the caller itself and the reference is an inheritance reference (extends or implements). Then the matcher does not simply drop it; it looks for another declaration with the reference's terminal name, splitting left to right on `::` and then on `.` within the last piece. A candidate must not be the caller, must be a supertype-eligible kind in the caller's language family, and must agree with the written qualifier. The qualifier is read at the reference's UTF-16 column and compared through `owner_path_of`'s package/owner path. Same-file candidates are preferred. For `implements`, protocol, interface and trait kinds are preferred. Only a unique remaining candidate answers, at confidence 0.8 with resolvedBy `qualified-name`; none or several is no answer. This resolves an Objective-C header such as `@interface SDDiskCache : NSObject <SDDiskCache>` to its same-named protocol.
 
-**Swift-Objective-C bridge candidate cache (S-54).** The bridge holds one ordered snapshot of the indexed Objective-C methods and the reverse map built from it. `ResolutionContext` has no stable identity, so the methods are enumerated on every lookup and the map is rebuilt whenever the snapshot differs, as when the context changes. `clear_caches` empties it. The fork instead keeps one `WeakMap` entry per context and builds it once (swift-objc.ts:42-53, 116-141). Answers are the same. A stable context identity opens only if a measurement shows the re-scan costs real time.
+**Swift-Objective-C bridge candidate cache (S-54).** The bridge holds one ordered snapshot of the indexed Objective-C methods and the reverse map built from it. `ResolutionContext` has no stable identity, so the methods are read on every lookup through `ResolutionContext::get_nodes_by_language_and_kind` (`StoreContext`: one `Store::nodes_by_language_and_kind` query, ordered file_path, start_line, id; `ColdContext`: its in-memory map, in the same order; other contexts: the per-file scan) and the map is rebuilt whenever the snapshot differs, as when the context changes. `clear_caches` empties it. The fork instead keeps one `WeakMap` entry per context and builds it once (swift-objc.ts:42-53, 116-141). Answers are the same. A stable context identity opens only if a measurement shows the re-scan costs real time.
 
 **Bridge candidate order.** Bridge candidates are sorted by file path, then line, keeping index order on ties. The fork gives the same order (`getNodesByKind`, queries.ts:1545 `ORDER BY file_path, start_line, id`), so this is not a difference.
 
@@ -918,8 +981,8 @@ gate admits those languages; Pascal's parenless names have their own case-insens
 dotted `function_ref` member resolves as that package's member when the file imports its head (`go_package_function_ref`); any other is a method value through its receiver (`go_member_function_ref`), ending at the unique-name fallback; and a `this.`
 member only through `this_member_fn_ref` (one only a supertype declares gives nothing); a Python dotted `function_ref` member resolves only for a
 `self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.85).
-When `Class.method()` resolves to a method of `Class`, the caller also gets a `references` edge to `Class`
-(`resolvedBy: type-qualified-call`, 0.8). A dotted module member resolves through the import resolver (`resolve_python_module_member`, above; a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration and
+When `Class.method()` or `pkg.Class.method()` resolves to a method of `Class`, the caller also gets a `references`
+edge to `Class` (the `calls` edge's `resolvedBy` and `confidence`, `typeQualified: true`). A dotted module member resolves through the import resolver (`resolve_python_module_member`, above; a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration and
 an imported instance member are not resolved (each is in a later feature); a JS object-literal member of a holder in the calling file is reached through name matching (`match_object_path_member`); a member call two names deep on an imported
 constant (`api.call()`) links the literal's member when the constant holds an object literal that declares it, 0.9; otherwise it links the constant, where the fork also tries the literal's alias and the value's type; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
 call on a call result (`useStore.getState().reset`) is left to name matching, as in the fork (`isUnresolvedJsMemberCall`
@@ -965,9 +1028,9 @@ fix-forward is owed.
 | Purpose | Command |
 |---|---|
 | Tests of the lane | `make zone-test-one DIR=crates/<crate>` for each of `strip-comments`, `resolve-base`, `resolve` (a module: `DIR=crates/resolve-base/src/import_path`) |
-| Integration tests | `make zone-test-one DIR=crates/tessera/tests/resolve` |
+| Integration tests | `make zone-test-one DIR=crates/ccting/tests/resolve` |
 | Type check | `make check` |
-| Format only this lane | `make fmt-one DIR=crates/<crate>/src/<folder>` or `DIR=crates/tessera/tests/resolve` (never `make fmt`: it formats the whole workspace) |
+| Format only this lane | `make fmt-one DIR=crates/<crate>/src/<folder>` or `DIR=crates/ccting/tests/resolve` (never `make fmt`: it formats the whole workspace) |
 | File length | `make lines DIR=crates/<crate>`: source files over roughly 150 lines of code, counted as R-10 counts them |
 
 ## Next features, in order
@@ -999,7 +1062,7 @@ fix-forward is owed.
 
 No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-ting-server.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
-document must follow the trait above (20 methods, project-relative paths except `project_root`).
+document must follow the trait above (25 methods, project-relative paths except `project_root`).
 
 ## Confidence values
 
@@ -1151,4 +1214,4 @@ Paths: `rb/` = crates/resolve-base/src/import_resolver, `r/` = crates/resolve/sr
 | 136 | 0.85 ×3, 0.7, 0.8 | Framework | ASP.NET conventions: Controller; Service or I-prefixed; Repository; model; ViewModel or Dto | r/frameworks/aspnet/resolve_aspnet.rs:32-36 | fw/csharp.ts:80, 93, 106, 119, 132 |
 | 137 | 0.9 | Import | Razor `@using` name | r/driver/razor/resolve_razor_using.rs:34 | IX:3950 |
 | 138 | 0.9 | IM | C# `using` alias receiver | r/name_match/csharp_receiver/csharp_receiver_guesses.rs:48 | NM:25208 |
-| 139 | 0.8 | metadata `type-qualified-call` | A resolved call with a single bare type receiver adds a `references` edge from caller to type (`Heuristic`). Swift skips type aliases and private types in other files. Rust skips `Self`, `self`, `crate` and `super`. | r/type_reference_edge.rs:12-21 | No fork equivalent (Orc-Ting #25895) |
+| 139 | the `calls` edge's | `typeQualified: true`, the `calls` edge's `resolvedBy` | A resolved type-qualified call with a single- or multi-segment receiver adds a `references` edge from the caller to the type named right before the member. Its position is the type name's, falling back to the call's start when the written path spans lines or comments. | r/type_reference_edge.rs:8-23; r/type_name_position.rs:5-33 | No fork equivalent (Orc-Ting #25895) |

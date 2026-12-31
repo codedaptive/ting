@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `get_type_hierarchy`: graph.test.ts `getTypeHierarchy()`, including #2833 (subtypes, not only ancestors).
 
 use ::shared::EdgeKind;

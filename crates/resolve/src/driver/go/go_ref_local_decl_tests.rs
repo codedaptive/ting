@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{go_ref_local_decl, GoMemo};
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;

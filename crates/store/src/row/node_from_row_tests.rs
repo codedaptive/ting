@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `node_from_row`: the fork's `rowToNode`, and round trips through `node_to_columns`.
 
 use super::node_to_columns_tests::bare_node;

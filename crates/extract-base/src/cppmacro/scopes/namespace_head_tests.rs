@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::namespace_head;
 use ::source_files::js::js_view;
 

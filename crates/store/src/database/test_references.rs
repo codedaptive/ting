@@ -7,6 +7,7 @@ use crate::database::test_store::reference;
 use crate::database::test_store::writer;
 use crate::database::Store;
 use crate::database::StoreBatch;
+use crate::HideCauses;
 use crate::test_dir::TestDir;
 
 /// A writer holding eight references, each on the line given here (rows written in this order):
@@ -46,6 +47,6 @@ pub(super) fn with_references(label: &str) -> (TestDir, Store) {
         .expect("read")
         .pop()
         .expect("third reference");
-    assert_eq!(store.park_references(&[third]).expect("park"), 1);
+    assert_eq!(store.park_references(&[third], &HideCauses::new()).expect("park"), 1);
     (dir, store)
 }

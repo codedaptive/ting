@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::focus_dirs_text;
 
 fn strings(items: &[&str]) -> Vec<String> {

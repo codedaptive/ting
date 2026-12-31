@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `object_literal_owner_of`: a literal's direct member has its holder; a function in a block below the literal, or
 //! under no object-literal holder, has none.
 

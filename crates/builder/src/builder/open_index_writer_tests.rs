@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::Duration;
 
 use super::builder_test_support::indexed_repo;

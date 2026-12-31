@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Go receiver declarations, before type normalization. Expected values from fork name-matcher.ts:22849-22866.
 
 use super::go_receiver_matcher::go_receiver_matcher;

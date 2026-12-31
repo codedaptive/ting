@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The memo build hook is per thread, stays set across runs, and None clears it.
 
 use super::memo_build_hook::{run_memo_build_hook, set_memo_build_hook};

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{FakeProject, ProjectHandle, ProjectOpenerIn};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

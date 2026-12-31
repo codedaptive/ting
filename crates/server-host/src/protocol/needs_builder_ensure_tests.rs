@@ -1,11 +1,11 @@
+// codechi:test rit
 use super::needs_builder_ensure::needs_builder_ensure;
-use ::server_core::anchor::select_index_root_for_call;
 use super::session_builder_support_tests::{fresh, marker, Harness};
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::BuilderFreshness;
 use ::host_lock::writer::{writer_pid_path, writer_pid_path_in};
 use std::path::Path;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::REBUILD_LOCK_FILE;
 use ::shared::test_repo::add_worktree;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
@@ -19,7 +19,7 @@ mod integration {
         let root = init_repo(&tmp.join("repo"));
         let h = Harness::new(&root, None);
         let needs = || {
-            let selected = select_index_root_for_call(&root, true);
+            let selected = h.engine.projects.select_built_root(&root, true, None);
             needs_builder_ensure(&h.engine, h.builder.as_ref(), &root, selected.as_deref(), None)
         };
         assert!(needs());
@@ -52,7 +52,7 @@ mod integration {
         drop(h.engine.projects.open(&root).unwrap());
         *h.builder.fresh.lock().unwrap() = Some(fresh(&root));
         let path = linked.join("src");
-        let selected = select_index_root_for_call(&path, true);
+        let selected = h.engine.projects.select_built_root(&path, true, None);
         assert_eq!(selected.as_deref(), Some(root.as_path()));
         assert!(needs_builder_ensure(&h.engine, h.builder.as_ref(), &path, selected.as_deref(), None));
     }

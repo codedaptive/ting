@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::building_note::building_note;
 use ::server_host::protocol::session_builder_support_tests::building_text;
 use std::path::Path;

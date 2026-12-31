@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `GoPackageReader::package_of` over temp files, and the lookup it feeds (symbol-lookup-go-packages.test.ts
 //! "codegraph_node and the CLI lookup agree", the `lookupSymbolNodes` half).
 
@@ -13,7 +14,7 @@ use crate::graph::test_support::FakeLookupHost;
 
 /// A fresh folder under the temp dir; the test that makes it removes it.
 fn temp_project(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("tessera-go-package-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ting-go-package-{tag}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(dir.join("binding")).unwrap();
     fs::write(

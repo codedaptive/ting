@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Foreign means nonempty and specifically rejected by SQLite as NOTADB.
 
 mod integration {

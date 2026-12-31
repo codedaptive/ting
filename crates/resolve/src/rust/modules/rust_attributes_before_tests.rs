@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_attributes_before::rust_attributes_before;
 
 // fork 4fdda779 name-matcher.ts:10272-10295

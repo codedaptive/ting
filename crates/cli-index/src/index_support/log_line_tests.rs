@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{log_line, LogStyle};
 use ::cli_support::{ClackLevel, ASCII_GLYPHS, UNICODE_GLYPHS};
 

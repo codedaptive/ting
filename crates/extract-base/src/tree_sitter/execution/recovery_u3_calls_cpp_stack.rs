@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Test-only C++ stack and object-array construction controls (recovery U3). Each expectation is the pinned name from
 //! f2b04c92 src/extraction/tree-sitter.ts: cppStackConstructions (6672-6729), cppObjectArray (6730-6734), and the
 //! declaration caller in visitFunctionBody (7543-7560). A declaration names its constructor as `Type::Type/arity`,

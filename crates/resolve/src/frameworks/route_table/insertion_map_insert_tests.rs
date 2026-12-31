@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::InsertionMap;
 
 // JavaScript `Map.set`: a key set again keeps its first position and takes the new value.

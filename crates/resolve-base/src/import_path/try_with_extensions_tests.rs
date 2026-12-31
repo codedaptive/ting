@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `try_with_extensions`: the file a base path names.
 
 use super::test_fixture::project;

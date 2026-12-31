@@ -1,4 +1,4 @@
-//! `Store::park_references`: failed by row id, under the tail; no longer pending.
+// codechi:test rit
 
 mod integration {
     use ::shared::EdgeKind;
@@ -6,6 +6,7 @@ mod integration {
     use crate::database::test_store::reference;
     use crate::database::test_store::writer;
     use crate::database::StoreBatch;
+    use crate::HideCauses;
 
     #[test]
     fn zit_parks_by_row_id_and_leaves_siblings_pending() {
@@ -22,7 +23,7 @@ mod integration {
             .expect("write");
         let pending = store.pending_references_after(0, 10, None).expect("read");
         assert_eq!(pending.len(), 2);
-        assert_eq!(store.park_references(&pending[..1]).expect("park"), 1);
+        assert_eq!(store.park_references(&pending[..1], &HideCauses::new()).expect("park"), 1);
         let left = store.pending_references_after(0, 10, None).expect("read");
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].row_id, pending[1].row_id);
@@ -40,7 +41,7 @@ mod integration {
             })
             .expect("write");
         let pending = store.pending_references_after(0, 10, None).expect("read");
-        store.park_references(&pending).expect("park");
+        store.park_references(&pending, &HideCauses::new()).expect("park");
         let row = store
             .rows()
             .query_projected(
@@ -64,7 +65,7 @@ mod integration {
         let (_dir, store) = writer("park-none");
         assert_eq!(
             store
-                .park_references(&[reference("a", "x", "a.ts")])
+                .park_references(&[reference("a", "x", "a.ts")], &HideCauses::new())
                 .expect("park"),
             0
         );

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_index_stale;
 
 macro_rules! stale_test {

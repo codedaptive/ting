@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Typed calls share project configuration for the life of a resolver run.
 
 mod integration {

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `write_record`: real files in a temp dir.
 
 use super::write_record::write_record;
@@ -10,7 +11,6 @@ fn short() -> RegisteredProject {
         common_dir: None,
         flags: 1,
         registered_at: "2001-02-03T04:05:06Z".into(),
-        seed_nonce: None,
     }
 }
 
@@ -47,7 +47,6 @@ mod integration {
             common_dir: Some("/repo.git".into()),
             flags: 3,
             registered_at: "2001-02-03T04:05:06Z".into(),
-            seed_nonce: Some("a-long-seed-nonce-value".into()),
         };
         write_record(&file, &long).unwrap();
         write_record(&file, &short()).unwrap();

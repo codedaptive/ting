@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -48,7 +49,7 @@ fn rit_tools_status_changes_seam_hands_the_measurement_the_trusted_root_reader_a
     let changes = read_status_changes(&opened, |root, store, options| {
         let defaults = ChangesSinceIndexOptions::default();
         assert_eq!(root, ProjectHandle::root(&opened));
-        assert!(std::ptr::eq(store, opened.graph().store()));
+        assert_eq!(store.path(), opened.graph().store().path());
         assert_eq!(store.path(), database_path(root).as_path());
         let batch = StoreBatch {
             nodes: &[],

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only names for anonymous functions in a TypeScript body (recovery U3): a function bound directly by a simple
 //! declarator, by a React handler hook, or by the second application of a curried wrapper becomes a function node
 //! that owns its calls; every other anonymous function stays part of its enclosing function. Pin: f2b04c92

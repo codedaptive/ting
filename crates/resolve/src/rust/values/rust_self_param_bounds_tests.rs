@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::rust_self_param_bounds;
 use crate::rust::scopes::read_rust_scopes;
 

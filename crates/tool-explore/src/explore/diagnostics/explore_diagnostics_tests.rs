@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 use ::shared::test_support::TempDir;
 use crate::explore::session::*;

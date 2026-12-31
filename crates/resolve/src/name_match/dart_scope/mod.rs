@@ -35,7 +35,7 @@ mod is_dart_type_ref;
 mod is_dart_type_value;
 mod is_plain_dart_call;
 mod is_receiver_less_dart_call;
-mod library;
+pub(crate) mod library;
 mod local_scope;
 mod members;
 mod nearest_dart_members;

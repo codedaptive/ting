@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_all`: the prerequisite order, the counts, and denormalized fields filled from the from-node.
 
 use super::ReferenceResolver;
@@ -19,6 +20,7 @@ fn reference(name: &str, kind: EdgeKind, line: u32) -> UnresolvedReference {
         language: None,
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_chained_call_by_name`: a call at the end of a written chain is looked up by its bare name, and
 //! the chain's links are kept for the receiver rules. Only a call reference qualifies, and a single field link on `self` is
 //! left to the self-field rule.
@@ -26,6 +27,7 @@ fn call(name: &str) -> ::resolve_base::types::UnresolvedRef {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_chain_call_is_looked_up_by_its_bare_name_with_its_links_kept() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -45,6 +47,7 @@ fn a_chain_call_is_looked_up_by_its_bare_name_with_its_links_kept() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_reference_that_is_no_call_is_not_a_chain() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -58,6 +61,7 @@ fn a_reference_that_is_no_call_is_not_a_chain() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_non_rust_reference_is_not_a_chain() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -73,6 +77,7 @@ fn a_non_rust_reference_is_not_a_chain() {
 /// Enhanced control (single self field): `self.inner.get` has one field link on `self`, which the self-field rule types, so
 /// it is not a chain here.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_single_field_link_on_self_is_left_to_the_self_field_rule() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -85,6 +90,7 @@ fn a_single_field_link_on_self_is_left_to_the_self_field_rule() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_plain_call_with_no_chain_is_not_a_chain() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();

@@ -1,9 +1,7 @@
-//! `StoreContext::method`: one counted `ResolutionContext` call, its time counted once.
-
 use std::cell::RefCell;
 use std::time::Instant;
 
-use super::StoreContext;
+use super::{ContextReads, StoreContext};
 
 thread_local! {
     /// The addresses of the contexts this thread is now inside a method of. A context is borrowed for the whole of
@@ -11,11 +9,7 @@ thread_local! {
     static INSIDE: RefCell<Vec<usize>> = const { RefCell::new(Vec::new()) };
 }
 
-impl StoreContext<'_> {
-    /// Runs the `ResolutionContext` method `name`'s body, counting the call in the profile. Its time is counted only
-    /// when called from outside the context's methods; a method called inside another of the same context on the
-    /// same thread adds its call but no time, so the methods' nanos sum to the time in the context, each nanosecond
-    /// once.
+impl<S: ContextReads> StoreContext<'_, S> {
     pub(super) fn method<T>(&self, name: &'static str, body: impl FnOnce() -> T) -> T {
         let Some(_outermost) = Outermost::enter(std::ptr::from_ref(self).addr()) else {
             let value = body();

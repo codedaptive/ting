@@ -8,7 +8,7 @@ use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 /// The fork's entry in its `tools` list: name, description (the fork's, plus that confidence ranks how an edge was
 /// bound, not a probability: SPEC-codegraph-server rule 51), the input schema (`symbol`, `file`, `depth`, `format`,
 /// `projectPath`, `symbol` required) and the read-only annotations. `format` (`text` or `json`, as orphans takes it)
-/// is Tessera's own, for the JSON answer carrying the completeness object, the edge marks and `indexState`
+/// is Ting's own, for the JSON answer carrying the completeness object, the edge marks and `indexState`
 /// (SPEC-codegraph-server rules 45, 49 and 53).
 pub fn impact_definition() -> Value {
     json!({

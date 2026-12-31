@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `mark_shadowed_matches`.
 
 use super::{lex_rust_tokens, mark_shadowed_matches, TokenKind};

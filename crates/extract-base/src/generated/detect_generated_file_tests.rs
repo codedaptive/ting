@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::detect_generated_file;
 
 #[test]

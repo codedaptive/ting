@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_cobol_copybook_ref`: a COBOL `imports` reference only (import-resolver.ts:1923-1925).
 
 use super::is_cobol_copybook_ref;

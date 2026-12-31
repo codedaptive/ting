@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_use_bindings`: each name a file's `use`s bind, with its paths in written order and the
 //! block each `use` sits in, read once per memo.
 
@@ -17,6 +18,7 @@ fn path(parts: &[&str]) -> Vec<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn each_bound_name_maps_to_its_paths_in_written_order_and_is_read_once() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();

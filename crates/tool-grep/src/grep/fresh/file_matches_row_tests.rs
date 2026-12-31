@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::file_matches_row::file_matches_row;
 use ::source_files::hash_content;
 use ::source_files::oversize_stamp;
@@ -25,7 +26,7 @@ fn equal_size_and_mtime_are_unchanged_without_hashing() {
     )
     .unwrap();
     row.content_hash = "wrong".into();
-    assert!(file_matches_row(&path, &row).unwrap());
+    assert!(file_matches_row(&::source_files::DiskFileSource, &path, &row).unwrap());
 }
 
 #[test]
@@ -37,9 +38,9 @@ fn differing_stamp_uses_hash_even_when_size_is_unchanged() {
     row.size = 5;
     row.modified_at = 1;
     row.content_hash = hash_content("hello");
-    assert!(file_matches_row(&path, &row).unwrap());
+    assert!(file_matches_row(&::source_files::DiskFileSource, &path, &row).unwrap());
     std::fs::write(&path, "jello").unwrap();
-    assert!(!file_matches_row(&path, &row).unwrap());
+    assert!(!file_matches_row(&::source_files::DiskFileSource, &path, &row).unwrap());
 }
 
 #[test]
@@ -51,15 +52,15 @@ fn oversize_is_checked_using_its_stamp() {
     let mut row = file_record("large", Language::Typescript, 0);
     row.modified_at = 1;
     row.content_hash = hash_content(&oversize_stamp(size));
-    assert!(file_matches_row(&path, &row).unwrap());
+    assert!(file_matches_row(&::source_files::DiskFileSource, &path, &row).unwrap());
     row.content_hash = hash_content(&oversize_stamp(size + 1));
-    assert!(!file_matches_row(&path, &row).unwrap());
+    assert!(!file_matches_row(&::source_files::DiskFileSource, &path, &row).unwrap());
 }
 
 #[test]
 fn directory_is_not_regular_and_missing_file_is_an_error() {
     let dir = TempDir::new("grep-not-file");
     let row = file_record("missing", Language::Typescript, 0);
-    assert!(!file_matches_row(&dir.path, &row).unwrap());
-    assert!(file_matches_row(&dir.join("missing"), &row).is_err());
+    assert!(!file_matches_row(&::source_files::DiskFileSource, &dir.path, &row).unwrap());
+    assert!(file_matches_row(&::source_files::DiskFileSource, &dir.join("missing"), &row).is_err());
 }

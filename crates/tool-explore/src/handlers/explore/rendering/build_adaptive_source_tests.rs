@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::build_adaptive_source::build_adaptive_source;
 use super::{AdaptiveSource, FileBudget, RenderContext};
 use ::shared::Edge;
@@ -170,6 +171,7 @@ fn adaptive_source(
     let budget = file_budget();
     let ctx = RenderContext {
         project: &project,
+        top: ::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), store.root()),
         gather: &gather,
         flow: &flow,
         budget: output_budget(),

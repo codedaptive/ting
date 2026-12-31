@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::Instant;
 
 use super::watch_sync_test_support::{changed, rescan, state};

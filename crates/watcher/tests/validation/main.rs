@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The watcher crate's validation tests: a live `FileWatcher` on the OS's real file events, run in release by
 //! `GROUP=validation` only. Debounces are short (100 to 300 ms); positive waits are on the change set
 //! itself under the file-event hang guard, not a delivery bound. The "nothing yet" windows stay a few debounces.
@@ -93,7 +94,7 @@ fn ignored_paths_produce_nothing() {
     let step = || {
         write(&tree.root, "node_modules/pkg/index.js", "x");
         write(&tree.root, "gen/out.rs", "x");
-        write(&tree.root, ".codegraph/tessera.db", "x");
+        write(&tree.root, ".codegraph/ting.db", "x");
         write(&tree.root, "notes.txt", "x");
         write(&tree.root, "src/s.rs", "fn s() {}");
     };

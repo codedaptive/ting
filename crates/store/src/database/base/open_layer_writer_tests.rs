@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::open_layer_writer`: an overlay open needs an overlay, a refused file is left unwritten, and a new index's
 //! BM25 counts are flagged pending while an existing file's flag is left as it is.
 
@@ -12,6 +13,61 @@ mod integration {
     use crate::SearchTotals;
 
     const WAIT: Duration = Duration::from_millis(10);
+
+    #[test]
+    fn zit_reader_and_writer_refuse_an_older_index_and_leave_it_unchanged() {
+        use persistence_kit::Storage;
+
+        let mut failures = Vec::new();
+        for version in [1, 9, 10, 14, 15] {
+            let result = std::panic::catch_unwind(|| {
+                let dir = TestDir::new(&format!("schema-old-{version}"));
+                let path = dir.join("index.db");
+                let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+                let mut schema = crate::schema::store_schema();
+                schema.version = version;
+                schema.tables.iter_mut().find(|table| table.name == "files").unwrap()
+                    .columns.retain(|column| column.name != "test_level");
+                schema.indices.retain(|index| index.name != "idx_files_declared_tests");
+                kit.open(&schema).unwrap();
+                drop(kit);
+                rusqlite::Connection::open(&path).unwrap().execute(
+                    "INSERT INTO files (path,content_hash,language,size,modified_at,indexed_at) VALUES ('tests/a.rs','h','rust',1,1,1)",
+                    [],
+                ).unwrap();
+                let before = std::fs::read(&path).unwrap();
+                assert!(matches!(Store::open_reader(&path), Err(StoreError::SchemaVersion { found, expected: 16 }) if found == version), "version {version}");
+                assert!(matches!(Store::open_writer(&path), Err(StoreError::SchemaVersion { found, expected: 16 }) if found == version), "version {version}");
+                assert_eq!(std::fs::read(&path).unwrap(), before, "version {version}");
+                let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+                assert_eq!(kit.current_schema_version_for(crate::schema::STORE_KIT_ID).unwrap(), version, "version {version}");
+            });
+            if result.is_err() {
+                failures.push(version);
+            }
+        }
+        assert!(failures.is_empty(), "failed versions: {failures:?}");
+    }
+
+    #[test]
+    fn zit_an_older_overlay_writer_open_is_refused_and_left_unwritten() {
+        use persistence_kit::Storage;
+
+        let dir = TestDir::new("old-overlay-writer");
+        let path = dir.join("overlay.db");
+        let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+        let mut schema = crate::schema::store_schema();
+        schema.version = 9;
+        kit.open(&schema).unwrap();
+        rusqlite::Connection::open(&path).unwrap().execute(
+            "INSERT INTO project_metadata (key,value,updated_at) VALUES (?1,?2,1)",
+            [LAYER_KIND_KEY, LAYER_KIND_OVERLAY],
+        ).unwrap();
+        drop(kit);
+        assert!(matches!(Store::open_layer_writer(&path, WAIT, true), Err(StoreError::SchemaVersion { found: 9, expected: 16 })));
+        let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+        assert_eq!(kit.current_schema_version_for(crate::schema::STORE_KIT_ID).unwrap(), 9);
+    }
 
     #[test]
     fn zit_an_overlay_open_accepts_a_file_marked_overlay() {

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The cycles command's complete help text.
 
 use super::cycles_help;

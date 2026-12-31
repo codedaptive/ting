@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_starts_binary::rust_starts_binary;
 
 // fork 4fdda779 name-matcher.ts:9856

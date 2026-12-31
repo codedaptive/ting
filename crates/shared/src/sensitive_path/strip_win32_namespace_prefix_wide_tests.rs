@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Namespace prefixes come off drive and UNC paths only; every other unit is kept as spelled.
 
 use super::strip_win32_namespace_prefix_wide::strip_win32_namespace_prefix_wide;

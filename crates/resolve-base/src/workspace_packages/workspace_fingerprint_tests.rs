@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The fingerprint is stable, and moves with every part of the map.
 
 use super::workspace_fingerprint::workspace_fingerprint;

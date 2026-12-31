@@ -24,7 +24,6 @@ mod print_graph_text;
 mod print_impact_text;
 mod read_graph_answer;
 mod relationships;
-mod state_member_lines;
 mod state_members;
 mod suggested_names;
 mod unlinked_callers_text;
@@ -54,7 +53,6 @@ use print_graph_text::print_graph_text;
 use print_impact_text::print_impact_text;
 use read_graph_answer::read_graph_answer;
 use relationships::relationships;
-pub(super) use state_member_lines::state_member_lines;
 pub(super) use state_members::state_members;
 pub(super) use suggested_names::suggested_names;
 use unlinked_callers_text::unlinked_callers_text;
@@ -108,8 +106,6 @@ mod print_impact_text_tests;
 mod read_graph_answer_tests;
 #[cfg(test)]
 mod relationships_tests;
-#[cfg(test)]
-mod state_member_lines_tests;
 #[cfg(test)]
 mod state_members_tests;
 #[cfg(test)]

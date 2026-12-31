@@ -1,6 +1,7 @@
 //! Shared call-local fixtures for the source-planning and delivery siblings.
 use super::super::{flow::ExploreFlow, gather::ExploreGather, rank::ExploreFileGroup};
 use super::*;
+use ::server_core::projects::ProjectHandle;
 use ::shared::Edge;
 use ::shared::EdgeKind;
 use ::shared::Language;
@@ -80,6 +81,7 @@ pub(crate) fn context<'a>(
 ) -> RenderContext<'a> {
     RenderContext {
         project,
+        top: ::tool_support::folder::sparse_top_of(&::shared::git::default_vcs(), project.root()),
         gather,
         flow,
         budget: get_explore_output_budget(1),

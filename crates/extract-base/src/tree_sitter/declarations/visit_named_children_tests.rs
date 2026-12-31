@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `visit_named_children`: the main visitor over a node's named children in source order, as the pinned walker's
 //! `for (i < node.namedChildCount) visitNode(node.namedChild(i))` loops do (f2b04c92 tree-sitter.ts:1621-1624).
 

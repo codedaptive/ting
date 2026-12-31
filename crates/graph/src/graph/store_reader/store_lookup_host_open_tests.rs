@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `StoreLookupHost::open`: a host over an existing index; no index is the store's error.
 
 use ::store::StoreError;

@@ -6,7 +6,7 @@
 ///
 /// The `:`-scoped spellings are for the fork's Terraform framework resolver, which bridges them across the module
 /// boundary to the `output` node in the module's source directory, or to the remote-state component's own `output`
-/// when that target is provably unique. Tessera does not have that resolver yet, so here they stay unresolved; a
+/// when that target is provably unique. Ting does not have that resolver yet, so here they stay unresolved; a
 /// plain qualified name instead would bind to a same-named symbol in an unrelated module.
 pub(crate) fn qualify_reference(head: &str, attrs: &[String]) -> Vec<String> {
     let (first, second) = (attrs.first(), attrs.get(1));

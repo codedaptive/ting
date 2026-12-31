@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only preceding-sibling decorator scan (recovery U3): the scan starts at the declaration or its wrapper,
 //! walks backward, steps over configured kinds and stops at the first non-decorator. Pin: f2b04c92
 //! src/extraction/tree-sitter.ts extractDecoratorsFor 7184-7208, with consider 7103-7148.

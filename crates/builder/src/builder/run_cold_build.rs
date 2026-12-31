@@ -1,66 +1,51 @@
-//! `run_cold_build`: a cold build under `rebuild.pid`, from the knob's wait to the engine's classified result.
-
+use std::ops::ControlFlow;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
 use super::build_outcome::build_outcome;
+use super::clear_layer_failure::clear_layer_failure;
+use super::hold_key::HoldKey;
+use super::job_cold_reservation::JobColdReservation;
+use super::job_start::JobStart;
 use super::panic_message::panic_message;
 use super::progress_thinning::ProgressThinning;
 use super::push_build_progress::push_build_progress;
 use super::service_shared::ServiceShared;
-use crate::folder::{index_folder, release_writer_lock_in, try_acquire_writer_lock_in};
+use crate::folder::{foreign_index_refusal, index_folder, release_writer_lock_in, try_acquire_writer_lock_in};
 use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::shared::git::{canonical_path, default_vcs};
 use ::store::location::database_path_in;
-use ::index::COLD_BUILD_FILES_PER_BATCH;
+use ::index::ColdReservations;
 use ::index::IndexOptions;
 use ::index::IndexProgress;
 use ::index::IndexResult;
-use ::index::ProjectIndexError;
+use super::build_failure::BuildFailure;
 use ::watch_sync::WatchSyncError;
-use ::watcher::project_index::project_scan_config_in;
 
-/// Matches `Store::open_writer`'s 30 s (`WRITER_BUSY_TIMEOUT_SECS` is store-private).
-/// Failed cold builds are expensive and `failed_builds` permits retry only after restart.
-/// Holds and sync batches keep the short `BuilderTimings::store_busy_timeout`; watch-sync retries
-/// with backoff.
 const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// Caller-owned rebuild lock around the shared store/search build composition, all in the index folder `folder`
-/// (None: the default folder; a named one also scans with `project_scan_config_in`, so the walk skips that folder).
-/// `rebuild.pid` is taken with no service lock held: no other work of this builder takes it while the root is in
-/// `building`. Once it is taken, `wait` runs (it reads the knob and waits its delay, as the fork reads and waits right
-/// after taking it, 4fdda779 cold-build.ts:117);
-/// a stop ends that wait and the build then goes on as any running job does (it gets the stop's grace to end, then
-/// is left held). A `rebuild.pid` not taken never reads the knob nor waits. When taking it fails (an error, not
-/// another process's live record), a `rebuild.pid` of this process's at a root that still resolves to itself (one a
-/// caller handed over, as `index_root` does) is freed before the job fails; another process's record is never freed.
-/// The job logs result warnings and failed-discard diagnostics, then classifies the engine's result. For an explicit
-/// build (`explicit`, its job id) a result the engine returned, a success or not, is kept in `builds` under that id
-/// while the job has a waiter, for the `init` or `index` that answers with it (`await_explicit_build`). Other builds
-/// keep none, so a waiter that never takes a result leaves nothing behind. While an explicit build runs, each progress
-/// report `ProgressThinning` keeps (one per build) is pushed to the requests attached to job `explicit`
-/// (`push_build_progress`), from this job's thread, so each reaches the wire before the reply its waiter sends after
-/// the job ends; other builds report to nothing. A `compose` that panics frees `rebuild.pid`, keeps no result and
-/// fails the build with the panic's message.
 pub(super) fn run_cold_build<W, F>(
     shared: &ServiceShared,
-    explicit: Option<&str>,
+    id: &str,
+    explicit: bool,
     root: &Path,
     folder: Option<&str>,
     wait: W,
     compose: F,
-) -> Result<(), WatchSyncError>
+) -> Result<Option<JobStart>, WatchSyncError>
 where
     W: FnOnce(),
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
-        -> Result<IndexResult, ProjectIndexError>,
+        -> Result<IndexResult, BuildFailure>,
 {
     match try_acquire_writer_lock_in(root, folder, "cold-build", REBUILD_LOCK_FILE) {
-        Ok(WriterAcquire::Acquired { .. }) => {}
+        Ok(WriterAcquire::Acquired { .. }) => clear_layer_failure(
+            shared,
+            &HoldKey { root: root.to_string_lossy().into_owned(), folder: folder.map(str::to_owned) },
+        ),
         Ok(WriterAcquire::Taken { .. }) => {
             return Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into()));
         }
@@ -72,19 +57,23 @@ where
         }
     }
     wait();
-    // Pin store/search placement for the shared build in the same folder as its lock files (`lock_path_in`).
+    let cancel = shared.lock().cancellations.get(id).cloned();
+    if cancel.as_ref().is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
+        release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+        return Err(WatchSyncError::Failed(format!("the cold build of {} was stopped before it began", root.display())));
+    }
+    if let Some(message) = foreign_index_refusal(root, index_folder(folder).as_deref(), "the cold build") {
+        release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+        return Err(WatchSyncError::Failed(message));
+    }
     let db_path = database_path_in(root, index_folder(folder).as_deref());
     let vcs = default_vcs();
+    let reservation = JobColdReservation { book: &shared.cold_reservations, id };
     let options = IndexOptions {
-        files_per_batch: COLD_BUILD_FILES_PER_BATCH,
-        scan: folder.map(|name| project_scan_config_in(root, name)),
-        // Records HEAD as `indexed_at_commit`. None records no revision, so base_claim answers BaseMoving: a layer
-        // over this base reads stale and no overlay is built.
-        git: Some(&vcs),
-        ..IndexOptions::default()
+        cold_reservations: Some(&reservation),
+        ..super::cold_build_options(root, folder, &vcs)
     };
-    // Unwinding past `compose` is safe to assert: after a panic only `root` and `folder` are read, which it borrows
-    // shared and cannot change.
+    let explicit = explicit.then_some(id);
     let mut thinning = ProgressThinning::default();
     let mut report = |progress: &IndexProgress| {
         if let Some(id) = explicit {
@@ -93,11 +82,37 @@ where
             }
         }
     };
-    let composed = AssertUnwindSafe(|| compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, None));
-    let built = match catch_unwind(composed) {
-        Ok(built) => built,
+    let mut acquired = false;
+    let composed = AssertUnwindSafe(|| {
+        let rebuild = ::store::Store::needs_rebuild(&db_path);
+        if rebuild && explicit.is_none() {
+            super::take_writer_in::take_writer_in(root, folder, "index")?;
+            acquired = true;
+        }
+        let built = match super::rebuild_own_layer::rebuild_own_layer(shared, id, root, folder)? {
+            ControlFlow::Break(next) => return Ok(ControlFlow::Break(next)),
+            ControlFlow::Continue(Some(result)) => Ok(result),
+            ControlFlow::Continue(None) if rebuild => super::rebuild_beside::rebuild_beside(&db_path, |at| {
+                compose(root, at, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, cancel.as_deref())
+            }),
+            ControlFlow::Continue(None) => compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, cancel.as_deref()),
+        };
+        if built.is_ok() {
+            check_built_lineage(shared, root, &db_path)?;
+        }
+        Ok::<_, WatchSyncError>(ControlFlow::Continue(built))
+    });
+    let outcome = catch_unwind(composed);
+    reservation.release();
+    if acquired {
+        release_writer_lock_in(root, folder, ::host_lock::writer::WRITER_LOCK_FILE);
+    }
+    release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+    let built = match outcome {
+        Ok(Ok(ControlFlow::Break(next))) => return Ok(Some(JobStart::Handed(next))),
+        Ok(Ok(ControlFlow::Continue(built))) => built,
+        Ok(Err(error)) => return Err(error),
         Err(payload) => {
-            release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
             return Err(WatchSyncError::Failed(format!(
                 "the cold build of {} panicked: {}",
                 root.display(),
@@ -111,18 +126,27 @@ where
             .iter()
             .for_each(|warning| shared.log(&format!("{}: {warning}", root.display())));
     }
-    release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
     if let Ok(result) = &built {
         result
             .warnings
             .iter()
             .for_each(|warning| shared.log(&format!("{}: {warning}", root.display())));
-        if let Some(id) = explicit {
-            let mut state = shared.lock();
-            if state.waiters.contains_key(id) {
-                state.builds.insert(id.to_string(), result.clone());
-            }
+        let mut state = shared.lock();
+        if state.waiters.contains_key(id) {
+            state.builds.insert(id.to_string(), result.clone());
         }
     }
-    build_outcome(built.map_err(|error| error.error))
+    build_outcome(built).map(|()| None)
+}
+
+fn check_built_lineage(shared: &ServiceShared, root: &Path, db_path: &Path) -> Result<(), WatchSyncError> {
+    let Some(over) = super::lineage_refusal::lineage_refusal(root) else {
+        return Ok(());
+    };
+    match ::index::discard_project_index(db_path) {
+        Ok(None) => {}
+        Ok(Some(warning)) => shared.log(&format!("{}: {warning}", root.display())),
+        Err(error) => shared.log(&format!("could not discard {}: {error}", db_path.display())),
+    }
+    Err(WatchSyncError::Failed(over.message()))
 }

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CppMacroMemo::defined_at`.
 
 use super::cpp_macro_memo::CppMacroMemo;

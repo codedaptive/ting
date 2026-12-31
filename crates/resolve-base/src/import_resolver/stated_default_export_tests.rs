@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `stated_default_export`: what the file's own `export default` statement exports.
 
 use super::stated_default::StatedDefault;

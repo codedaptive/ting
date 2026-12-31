@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Test-only: WAL files with frames in them, grown by a connection kept open or by a writer child that exits holding
 //! its connection (as a SIGKILL'd session does), so the WAL survives it; and the Store-boundary check that a writer's
 //! close or drop waits for its background heal, run in a child with a 1 MiB heal threshold.

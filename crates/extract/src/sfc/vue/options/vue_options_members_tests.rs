@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The fork's `vue-options-api.test.ts` "vueOptionsMembers".
 
 use super::vue_options_members;

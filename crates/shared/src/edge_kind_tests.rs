@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `EdgeKind` against the kernel's wire contract and its own text form.
 
 use super::EdgeKind;

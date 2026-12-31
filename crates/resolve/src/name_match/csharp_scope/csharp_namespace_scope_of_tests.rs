@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `csharpNamespaceScope` (`name-matcher.ts:8052-8072`), outside any project (no project root).
 
 use std::collections::{HashMap, HashSet};

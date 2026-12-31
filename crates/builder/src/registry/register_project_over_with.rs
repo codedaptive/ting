@@ -3,7 +3,6 @@
 //! Proved, through `register_project_over`, by zit_register_project_over_refuses_base,
 //! zit_register_project_over_accepts_linked_worktree, zit_seed_then_register_over_base,
 //! zit_pin_then_register_over_base and zit_index_over_base_refuses_change_and_accepts_same_layer in
-//! crates/tessera/tests/sync/builder_register_project.rs.
 
 use super::{
     invalid_input::invalid_input, layer_path, project_layer_of, register_project_with, RegisterOptions,

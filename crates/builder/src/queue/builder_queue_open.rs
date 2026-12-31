@@ -1,39 +1,68 @@
-//! `BuilderQueue::open`: take the machine's builder queue.
-
 use std::path::Path;
 use std::sync::Arc;
 
+use persistence_kit::{StoragePredicate, TypedValue};
+
+use super::orphan_faults::orphan_faults;
+use super::queued_job_from_kit::queued_job_from_kit;
+use super::JOB_STARTS;
 use super::builder_lease::BuilderLease;
 use super::builder_stream::builder_stream;
 use super::open_kit::open_kit;
 use super::{BuilderQueue, BuilderQueueError, QueueClock, BUILDER_QUEUE_FILENAME};
 
 impl BuilderQueue {
-    /// Open (or create) the queue file in `state_dir` and take its Kit drain lease, heartbeating until drop.
-    /// With the lease freshly taken, put every job a builder left claimed back into the queue, in stamp order.
-    /// Done rows stay in the file: nothing deletes them, because QueueKit's `purge_completed` is not wired in yet.
-    /// `BuilderQueueError::Busy` when another live builder holds the lease or this process holds the queue.
-    ///
-    /// A caller outside `run_builder` must hold the state folder's `builder.pid` while its jobs run: that lock keeps
-    /// a second process off even if the 3 s lease lapses. `run_builder` removes it after bounded stop; a surviving
-    /// in-process job then has only the drain lease against another process, and the Kit's same-process open guard.
+
     pub fn open(state_dir: &Path, clock: Arc<dyn QueueClock>) -> Result<BuilderQueue, BuilderQueueError> {
         let path = state_dir.join(BUILDER_QUEUE_FILENAME);
-        let kit = open_kit(&path)?;
+        let (kit, starts) = open_kit(&path)?;
         let lease = BuilderLease::take(&path)?.ok_or_else(|| BuilderQueueError::Busy { path: path.clone() })?;
+        let stream = builder_stream();
+        let in_flight: Vec<_> = kit
+            .in_flight()
+            .map_err(|err| BuilderQueueError::Kit(err.to_string()))?
+            .iter()
+            .filter(|job| job.stream_id == stream)
+            .filter_map(queued_job_from_kit)
+            .collect();
+        let started_ms = starts
+            .query(JOB_STARTS, None, &[], None, None)
+            .map_err(|err| BuilderQueueError::Kit(err.to_string()))?
+            .into_iter()
+            .filter_map(|mut row| {
+                match (row.values.remove("id")?, row.values.remove("started_ms")?) {
+                    (TypedValue::Text(id), TypedValue::Int(ms)) => Some((id, u64::try_from(ms).ok()?)),
+                    _ => None,
+                }
+            })
+            .collect();
+        let orphans = orphan_faults(&in_flight, &started_ms, clock.now_ms());
         kit.backend()
-            .reclaim_in_flight_for_stream(&builder_stream())
+            .reclaim_in_flight_for_stream(&stream)
             .map_err(|err| BuilderQueueError::Kit(err.to_string()))?;
         let mut queue = BuilderQueue {
             kit,
+            starts,
+            orphans,
             path,
             clock,
+            repos: Default::default(),
+            runners: Default::default(),
+            layer_jobs: super::layer_jobs_from_env::DEFAULT_LAYER_JOBS,
+            joined: Default::default(),
+            joined_branches: Default::default(),
+            graph_needs: Default::default(),
+            absorbed_by: Default::default(),
             waiting: Vec::new(),
-            running: None,
+            running: Vec::new(),
+            queued_at: Default::default(),
+            asked: Default::default(),
+            asking: Default::default(),
             closed: false,
             unclaimed: false,
             last_stamp: (0, 0),
             _lease: lease,
+            depth: Arc::new(|path| ::repo_state::lineage_over_ceiling(&::shared::git::default_vcs(), path)),
             #[cfg(test)]
             clean_ups: 0,
             #[cfg(test)]
@@ -44,6 +73,7 @@ impl BuilderQueue {
             clean_up_error: None,
         };
         queue.intake()?;
+        let _ = queue.starts.delete(JOB_STARTS, &StoragePredicate::IsTrue);
         Ok(queue)
     }
 }

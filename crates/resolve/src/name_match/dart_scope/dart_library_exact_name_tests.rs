@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Dart library visibility and ranking through the existing exact-name matcher.
 
 use crate::name_match::{match_by_exact_name, ExactNameMemo};

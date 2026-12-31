@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::foreign_db_remedy;
     use ::shared::test_support::TempDir;

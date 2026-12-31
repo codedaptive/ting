@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/dart.ts:46-60: the last type name before `=`, type parameters or parameters.
 use super::dart_type_alias_name::dart_type_alias_name;
 use super::sibling_test_support::{find, with_syntax};

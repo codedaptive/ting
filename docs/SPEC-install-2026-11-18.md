@@ -12,6 +12,11 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 2. **Config goes in `~/.config/ccting`, state and caches in `~/.local/state/ccting`** (XDG: `$XDG_CONFIG_HOME`
    and `$XDG_STATE_HOME` when they are set). The server's state directory (lock, sockets, maintenance record)
    defaults there instead of the fork's `~/.codegraph`; `CCTING_STATE_DIR` still overrides it (server spec rule 0).
+   - **`~` is the user's home, found as the fork finds it (`os.homedir()`).** On macOS and Linux it is `HOME` when
+     that is set and not empty, otherwise the account's home. On Windows it is `USERPROFILE` when that is set and
+     not empty, otherwise the account's profile folder; `HOME` is not read there. So a scheduled task or a service
+     with no `HOME` still finds it. With no home at all, the command fails, naming the folder it could not place.
+     Every part of Ting (install, the server, the CLI, the store) reads the home this one way.
 3. **A package manager's binary is used where it is.** When the running binary is under a package manager prefix
    (`/opt/homebrew`, `/usr/local`, and Homebrew's default Linux prefix `/home/linuxbrew/.linuxbrew`), install skips
    placement, as `mootx01 install --no-place` does. The check compares resolved paths (the binary and each prefix with
@@ -40,23 +45,9 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
    binary, so it matches the installed version.
 9. **`--mode mcp`** wires Ting's MCP server, as the model wires its own; **`--mode both`** does both. The entry
    is named `ccting`, so the tools are `mcp__ccting__*` (`explore`, `callers`, ...) and the worktree hook matches
-   `mcp__ccting__.*` (`SPEC-ting-server.md` rule 0 and item 7). **HTTP first:** a harness
-   whose MCP config takes a URL gets the HTTP entry (`SPEC-ting-server.md` items 20-21), and one
-   that does not (Claude Desktop) gets `serve --mcp`. Install's output and the README describe HTTP first.
-   - The port and the headers are as `SPEC-ting-server.md` items 20 and 21 say.
-   - An HTTP entry cannot start the server. So an install that writes one also registers a per-user login service
-     that runs the server and restarts it (a launchd LaunchAgent on macOS, a systemd user unit on Linux), and
-     starts it at once.
-     - macOS: label `com.codedaptive.ccting`, at `~/Library/LaunchAgents/com.codedaptive.ccting.plist`, with
-       `RunAtLoad` and `KeepAlive`. Linux: user unit `ccting.service`, enabled, `Restart=always`.
-     - Before it starts the service, install stops a detached server already running (one that answers its hello),
-       so the service's server is the one server and is not relaunched in a loop beside it.
-     - Windows has no service yet: install writes the `serve --mcp` entry there and says so.
-     - A harness whose config cannot fill the headers from the session's environment (`${PWD}`) gets `serve --mcp`.
-     - Every HTTP entry carries the `Ccting-Session` header (server spec rule 21).
-     - Claude Code: `type` `http`, `url`, `headers` with `${PWD}`, `${CCTING_MCP_TOOLS:-}`, `${CODETEAM_SESSION:-}`.
-       Codex: `url` with `env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS",
-       "Ccting-Session" = "CODETEAM_SESSION" }`.
+   `mcp__ccting__.*` (`SPEC-ting-server.md` rule 0 and item 7).
+   Install writes `<binary> serve --mcp` for every harness so the first session can start Ting on demand.
+   It registers no login service and leaves the server and its port alone (ADR 0114).
      - Grok Build gets `serve --mcp`: its MCP config takes only fixed header values, so it cannot fill the launch
        folder. Install adds it with `grok mcp add ccting -- <binary> serve --mcp` (user scope), not by editing
        `~/.grok/config.toml` by hand, and uninstall removes it with `grok mcp remove ccting`. Where `grok` is not on
@@ -74,7 +65,7 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 ## Uninstall
 
 12. **`ccting uninstall` removes exactly what install placed,** and nothing else: the binary, skill
-    files, MCP entries and the login service. Install records each thing it placed in its state directory, and uninstall removes what
+    files, MCP entries and any login service recorded by an earlier install. Install records each thing it placed in its state directory, and uninstall removes what
     that record names. It never touches a project's index, the state the server keeps, or anything of the fork's.
     - A record written before Cursor was dropped still reads: `cursor` is a retired harness, and uninstall removes
       the Cursor items it names. Install writes no new ones (item 7).

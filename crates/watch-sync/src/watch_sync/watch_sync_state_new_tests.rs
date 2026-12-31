@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::watch_sync_test_support::{state, DEBOUNCE};
 
 #[test]

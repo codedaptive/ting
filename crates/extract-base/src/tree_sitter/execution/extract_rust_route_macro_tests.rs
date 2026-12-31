@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_rust_route_macro` run on native Rust macro invocations from inside a real extraction (f2b04c92
 //! tree-sitter.ts:7219-7276). The hook runs at the file root and returns true, so the walker adds nothing.
 

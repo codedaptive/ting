@@ -1,3 +1,4 @@
+// codechi:test zit
 //! CTypeName smoke test from fork 4fdda779: src/extraction/languages/c-cpp.ts CTypeName.
 
 use super::c_type_name::CTypeName;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Whether a PHP receiver is named after a class that reaches a method (fork `name-matcher.ts:9226-9246`).
 
 use super::php_fixture::{php, project};

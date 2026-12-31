@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork `blankRazorInScript` cases.
 
 use super::blank_razor_in_script::blank_razor_in_script;

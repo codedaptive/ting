@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `configured_index_dir_name`: the `CCTING_DIR` override and what it refuses.
 
 use super::configured_index_dir_name::configured_index_dir_name;

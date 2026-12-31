@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `remove_diacritic`.
 
 use super::remove_diacritic::remove_diacritic;

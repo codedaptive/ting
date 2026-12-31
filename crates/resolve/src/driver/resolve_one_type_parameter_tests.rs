@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_one` applies the type-parameter gate to what the strategies found.
 
 use super::ReferenceResolver;

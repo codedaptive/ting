@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_astro_component::resolve_astro_component;
 use ::resolve_base::test_support::{context_of, node};
 use ::shared::{Language, NodeKind};

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `split_wildcard` cuts at the first `*`.
 
 use super::split_wildcard::split_wildcard;

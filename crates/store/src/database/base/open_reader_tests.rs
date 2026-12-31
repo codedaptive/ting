@@ -1,13 +1,15 @@
+// codechi:test zit
 //! `Store::open_reader`: no file is no index; NOTADB or a missing store version yields version 0;
-//! other Kit constructor failures are unreadable, except retryable contention; a rollback-mode store opens; an
-//! overlay at another schema version still needs its base.
+//! other Kit constructor failures are unreadable, except retryable contention; a rollback-mode store opens.
 
 mod integration {
+    use crate::database::test_store::older_overlay;
     use crate::database::test_store::reference;
     use crate::database::test_store::seeded;
     use crate::database::Store;
     use crate::database::StoreBatch;
     use crate::database::StoreError;
+    use crate::HideCauses;
     use crate::schema::STORE_SCHEMA_VERSION;
     use crate::test_dir::TestDir;
 
@@ -50,28 +52,20 @@ mod integration {
     }
 
     #[test]
-    fn zit_an_overlay_at_another_schema_version_needs_its_base() {
-        use crate::schema::{store_schema, LAYER_KIND_KEY, LAYER_KIND_OVERLAY, STORE_KIT_ID};
-        use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
+    fn zit_an_older_overlay_needs_its_base() {
+        use crate::schema::STORE_KIT_ID;
+        use persistence_kit::Storage;
 
         let dir = TestDir::new("reader-old-overlay");
         let path = dir.join("overlay.db");
-        let kit = SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), BackendConfiguration::Sqlite {
-            path: path.to_str().unwrap().to_string(), busy_timeout_secs: 1.0,
-        })).unwrap();
-        let mut schema = store_schema();
-        schema.version = 4;
-        schema.tables.iter_mut().find(|table| table.name == "nodes").unwrap().columns.retain(|column| column.name != "row_id");
-        schema.tables.retain(|table| table.name != "name_segment_vocab");
-        schema.migrations.retain(|step| step.to_version <= 4);
-        kit.open(&schema).unwrap();
-        let raw = rusqlite::Connection::open(&path).unwrap();
-        raw.execute("INSERT INTO project_metadata (key,value,updated_at) VALUES (?1,?2,1)", [LAYER_KIND_KEY, LAYER_KIND_OVERLAY]).unwrap();
-        drop(raw);
+        let kit = older_overlay(&path);
 
-        let error = Store::open_reader(&path).err().expect("overlay needs its base");
+        let error = Store::open_reader(&path).err().expect("older overlay is refused");
         assert_eq!(kit.current_schema_version_for(STORE_KIT_ID).unwrap(), 4);
-        assert!(matches!(&error, StoreError::OverlayNeedsBase { path: error_path } if error_path == &path), "{error:?}");
+        assert!(
+            matches!(&error, StoreError::OverlayNeedsBase { path: error_path } if error_path == &path),
+            "{error:?}"
+        );
     }
 
     #[test]
@@ -124,7 +118,6 @@ mod integration {
         );
     }
 
-    // The Kit's connection switches this rollback-mode store to WAL so the reader can open it.
     #[test]
     fn zit_a_rollback_mode_store_at_the_current_version_opens() {
         let dir = TestDir::new("reader-rollback-store");
@@ -220,7 +213,7 @@ mod integration {
             Err(StoreError::ReadOnly)
         ));
         assert!(matches!(
-            reader.park_references(&references),
+            reader.park_references(&references, &HideCauses::new()),
             Err(StoreError::ReadOnly)
         ));
         assert!(matches!(

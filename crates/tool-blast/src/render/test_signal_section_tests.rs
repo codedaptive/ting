@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::test_signal_section::test_signal_section;
 use crate::blast::AreaTests;
 use crate::test_support::area;

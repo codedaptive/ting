@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Receivers that are an imported module or an outside package's binding.
 
 use super::is_imported_module_receiver::is_imported_module_receiver;

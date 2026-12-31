@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `emit_py_from_import_refs` run on a native Python `from` import from inside a real extraction (f2b04c92
 //! tree-sitter.ts:5175-5233). The hook runs at the file root and returns true, so the walker adds nothing.
 

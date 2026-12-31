@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling unit tests of `rust_bounds_of`: a declared generic parameter yields its non-marker bounds from the item's
 //! generics and its where clause. A name no item declares has no bounds at all (`None`), which is not the same as a
 //! declared parameter with none (`Some` of nothing).

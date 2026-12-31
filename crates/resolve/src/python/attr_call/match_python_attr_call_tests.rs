@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::match_python_attr_call;
 use crate::driver::go::GoMemo;
 use crate::name_match::match_reference::match_reference;

@@ -1,7 +1,7 @@
 //! `handle_orphaned_by`: B3's answer for a caller with no fresh-sync handle.
 //!
 //! No sibling test: it only calls `answer_orphaned_by`, which the integration tests in
-//! crates/tessera/tests/tools/xiu_orphaned_by.rs prove.
+//! crates/ccting/tests/tools/xiu_orphaned_by.rs prove.
 
 use super::answer_orphaned_by;
 use ::repo_state::WorktreeIndexMismatch;

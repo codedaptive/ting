@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A Lua source without its comments. Expected values from fork name-matcher.ts:2644-2646.
 
 use super::strip_lua_comments::strip_lua_comments;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `node_to_columns`: the fork's insert conventions for `nodes`.
 
 use super::{node_to_columns, ColumnSource, SqlValue};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The qualified name a PHP class name refers to (fork `name-matcher.ts:9302-9314`).
 
 use super::php_fixture::project;

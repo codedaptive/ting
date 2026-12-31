@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::*;
 #[test]
 fn merges_adjacent_and_rejects_invalid_spans() {

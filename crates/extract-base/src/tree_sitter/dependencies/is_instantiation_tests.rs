@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{super::callable_test_support::CallableFixture, is_instantiation};
 #[test]
 fn default_kinds_and_configured_additions_are_additive() {

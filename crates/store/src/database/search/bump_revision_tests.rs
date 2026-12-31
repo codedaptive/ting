@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `bump_revision`: the first value comes from the clock, each later one is one more, and an unreadable counter
 //! fails rather than starts over.
 

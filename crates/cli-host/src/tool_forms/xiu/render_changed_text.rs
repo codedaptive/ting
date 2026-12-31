@@ -1,10 +1,8 @@
 //! `render_changed_text`: `changed`'s JSON answer as the lines `<program> changed` prints.
 
-use super::xiu_state_lines::xiu_state_lines;
+use ::tool_support::completeness::state_end_lines;
 use serde_json::Value;
 
-/// `Accepted: <path>` per accepted path, `Refused: <path>: <reason>` per refusal, in the answer's order, then
-/// `Changed: <changed>`, then `xiu_state_lines`.
 pub(crate) fn render_changed_text(answer: &Value) -> String {
     let accepted = answer["accepted"].as_array().into_iter().flatten().filter_map(Value::as_str);
     let mut text: String = accepted.map(|path| format!("Accepted: {path}\n")).collect();
@@ -13,5 +11,5 @@ pub(crate) fn render_changed_text(answer: &Value) -> String {
         text += &format!("Refused: {}: {}\n", path.unwrap_or_default(), reason.unwrap_or_default());
     }
     text += &format!("Changed: {}\n", answer["changed"]);
-    text + &xiu_state_lines(&[], answer)
+    text + &state_end_lines(answer)
 }

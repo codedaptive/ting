@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Java receiver typed as a field of the class around the call or of a class around that.
 
 use super::java_field_type::java_field_type;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Platform selection among expect/actual declarations.
 
 use super::pick_jvm_declaration::pick_jvm_declaration;

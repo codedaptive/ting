@@ -1,10 +1,52 @@
+// codechi:test rit
 use super::test_opener::{counting_opener, counting_opener_in, Counts};
 use ::store::location::DEFAULT_INDEX_DIR;
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;
-use std::sync::{Arc, Mutex};
+use std::sync::{mpsc, Arc, Mutex};
+use std::time::Duration;
 
-/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_INDEX_DIR`.
+#[test]
+fn only_an_open_of_the_same_root_waits_for_the_first_handle() {
+    const LIMIT: Duration = Duration::from_secs(30);
+    let tmp = TempDir::new("proj-concurrent");
+    let (a, b) = (tmp.join("a"), tmp.join("b"));
+    let counts = Arc::new(Counts::default());
+    let open = counting_opener(counts.clone());
+    let (entered, held) = mpsc::channel();
+    let (release, wait) = mpsc::channel();
+    let wait = Mutex::new(wait);
+    let (hook, attempts) = mpsc::channel();
+    let projects = OpenProjects::new(
+        Arc::new(move |root| {
+            if root.ends_with("a") {
+                entered.send(()).unwrap();
+                wait.lock().unwrap().recv_timeout(LIMIT).unwrap();
+            }
+            open(root)
+        }),
+        None,
+    )
+    .with_open_hook(Arc::new(move |root, _| hook.send(root.to_owned()).unwrap()));
+
+    std::thread::scope(|scope| {
+        let first = scope.spawn(|| projects.open_in(&a, None).unwrap());
+        held.recv_timeout(LIMIT).unwrap();
+        assert_eq!(attempts.recv_timeout(LIMIT).unwrap(), a);
+        let second = scope.spawn(|| projects.open_in(&a, None).unwrap());
+        assert_eq!(attempts.recv_timeout(LIMIT).unwrap(), a);
+        assert_eq!(projects.open_in(&b, None).unwrap().root(), b);
+        let (ping, roots) = mpsc::channel();
+        let table = &projects;
+        scope.spawn(move || ping.send(table.roots()).unwrap());
+        assert_eq!(roots.recv_timeout(LIMIT).unwrap(), [b]);
+        assert!(!second.is_finished());
+        release.send(()).unwrap();
+        assert!(Arc::ptr_eq(&first.join().unwrap(), &second.join().unwrap()));
+        assert_eq!(counts.get(), (2, 0));
+    });
+}
+
 #[test]
 fn one_root_holds_a_row_per_data_folder_each_from_its_own_opener() {
     let tmp = TempDir::new("proj-open-in");
@@ -40,4 +82,19 @@ fn another_folder_without_an_opener_for_it_is_refused_and_holds_nothing() {
         Some("This server cannot open an index in the folder .ccting-x.")
     );
     assert!(table.roots().is_empty());
+}
+
+#[test]
+fn open_in_reopens_a_row_whose_stamp_changed() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let counts = Arc::new(Counts::default());
+    let hooks = Arc::new(AtomicUsize::new(0));
+    let stamp = Arc::new(Mutex::new(String::new()));
+    let projects = super::test_opener::stamped_projects(counts.clone(), hooks.clone(), stamp.clone());
+    for (value, expected) in [("a", ((1, 0), 1)), ("a", ((1, 0), 1)), ("b", ((2, 1), 2))] {
+        *stamp.lock().unwrap() = value.into();
+        projects.open_in(std::path::Path::new("/overlay"), None).unwrap();
+        assert_eq!((counts.get(), hooks.load(Ordering::SeqCst)), expected, "{value}");
+    }
 }

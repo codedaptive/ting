@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::write_count`: 0 without a count, else the stored count.
 
 mod integration {

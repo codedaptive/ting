@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
 use crate::projects::{open_fake_project, OpenProjects};
 use std::path::PathBuf;
@@ -12,7 +13,6 @@ impl CliCommand for Labelled {
     }
 }
 
-/// The stdout of the command `registry` holds under `name`, or None.
 pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
     let request = CliCommandRequest {
         command: name.into(),
@@ -26,10 +26,18 @@ pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
         stdin: None,
     };
     let call = CliCommandCall {
+        status_registry: None,
+        deadline: crate::deadline::Deadline::unbounded(),
+        not_read_in_time: Vec::new(),
         request: &request,
         index_root: PathBuf::from("/r"),
         projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
+        layer_state: None,
+        queue_place: None,
+        index_built: None,
+        rebuild_in_progress: false,
         fresh_sync: None,
+        savings: None,
     };
     registry.cli_command(name).map(|command| command.answer(&call).stdout)
 }

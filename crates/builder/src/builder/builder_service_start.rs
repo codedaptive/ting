@@ -1,26 +1,27 @@
-//! `BuilderService::start`: open the queue and start the service's threads.
-
 use std::sync::{Arc, Mutex};
 
 use super::poll_holds::poll_holds;
-use super::run_jobs::run_jobs;
+use super::dispatch_runners::dispatch_runners;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{BuilderService, BuilderServiceOptions};
-use crate::BuilderQueue;
-use crate::BuilderQueueError;
+use crate::{BuilderQueue, BuilderQueueError};
+use ::store::registry::Registry;
+
+pub(super) const DISPATCHER: &str = "ting-builder-jobs";
 
 impl BuilderService {
-    /// Opens the builder queue in `options.state_dir` (`BuilderQueue::open`: `Busy` while another live builder uses
-    /// it or this process already holds it) and starts the job runner and the poll thread. A caller outside
-    /// `run_builder` must hold the state folder's `builder.pid` while jobs run. `run_builder` takes it before start
-    /// and removes it after bounded stop: a job surviving that return has only the short (3 s) queue lease against
-    /// another process, and the Kit's same-process open guard. The jobs a previous builder left run first; the roots
-    /// of its cold builds answer `building` until they ran. Holds nothing yet: the server's `ensure` calls ask for
-    /// each root.
+
     pub fn start(options: BuilderServiceOptions) -> Result<BuilderService, BuilderQueueError> {
-        let queue = BuilderQueue::open(&options.state_dir, options.clock.clone())?;
-        let shared = Arc::new(ServiceShared::new(options, ServiceState::new(queue)));
+        let mut queue = BuilderQueue::open(&options.state_dir, options.clock.clone())?;
+        let now = i64::try_from(options.clock.now_ms()).unwrap_or(i64::MAX);
+        let registry = Registry::open_rebuilding(&options.state_dir, now)
+            .map_err(|error| BuilderQueueError::Kit(format!("could not open the graph registry: {error}")))?;
+        queue.set_layer_jobs(crate::queue::layer_jobs_from_env(options.env.as_ref()));
+        for fault in queue.take_orphans() {
+            options.fault_log.record(&fault);
+        }
+        let shared = Arc::new(ServiceShared::new(options, ServiceState::new(queue), registry));
         let spawn = |name: &str, body: fn(Arc<ServiceShared>)| {
             let shared = shared.clone();
             std::thread::Builder::new()
@@ -28,19 +29,28 @@ impl BuilderService {
                 .spawn(move || body(shared))
                 .map_err(|e| BuilderQueueError::Kit(format!("could not start the builder's {name} thread: {e}")))
         };
-        let runner = spawn("tessera-builder-jobs", run_jobs)?;
-        let poller = match spawn("tessera-builder-poll", poll_holds) {
-            Ok(poller) => poller,
-            Err(e) => {
-                shared.lock().stopping = true;
-                shared.notify();
-                let _ = runner.join();
-                return Err(e);
+        let mut threads = Vec::new();
+        type Worker = fn(Arc<ServiceShared>);
+        let workers: [(&str, Worker); 2] = [
+            (DISPATCHER, dispatch_runners),
+            ("ting-builder-poll", poll_holds),
+        ];
+        for (name, body) in workers {
+            match spawn(name, body) {
+                Ok(thread) => threads.push(thread),
+                Err(error) => {
+                    shared.lock().stopping = true;
+                    shared.notify();
+                    for thread in threads {
+                        let _ = thread.join();
+                    }
+                    return Err(error);
+                }
             }
-        };
+        }
         Ok(BuilderService {
             shared,
-            threads: Mutex::new(vec![runner, poller]),
+            threads: Mutex::new(threads),
             teardown: Mutex::new(None),
             #[cfg(any(test, feature = "test-support"))]
             teardown_joined: std::sync::OnceLock::new(),

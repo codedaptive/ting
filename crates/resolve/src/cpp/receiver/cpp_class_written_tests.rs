@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_class_written`: argparse's classes by C++ name lookup from a member's scope and from a file including the
 //! header; an enum and an unknown name name no class.
 

@@ -5,7 +5,7 @@ use ::store::Store;
 use crate::status_facts::{FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY};
 
 /// The metadata half of the fork's `followDetectedFrameworks` (`4fdda779`, `src/index.ts`:1065-1078); its resolver
-/// re-initialization (:1067-1068) has no counterpart, as each Tessera resolution step starts from a fresh
+/// re-initialization (:1067-1068) has no counterpart, as each Ting resolution step starts from a fresh
 /// `StoreContext` over the store. For the names a sync detected: reads
 /// `FRAMEWORKS_AT_INDEX_KEY` and `FRAMEWORKS_SINCE_INDEX_KEY` and writes the value `follow_detected_frameworks`
 /// returns, stamped `indexed_at`. A sync that did not detect (`detected` is `None`) writes nothing, as the fork calls

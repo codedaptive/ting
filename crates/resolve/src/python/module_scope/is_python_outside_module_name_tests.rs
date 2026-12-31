@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_python_outside_module_name;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Per-resolver exact-name reads.
 
 use std::cell::{Cell, RefCell};

@@ -1,9 +1,11 @@
+// codechi:test rit
 use super::rust_path_type_candidates;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
 use crate::test_support::rust_project;
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_module_walk_selects_its_item_and_keeps_discovery_order() {
     let ctx = rust_project(&[
         ("src/lib.rs", "pub mod a;\npub mod b;\n"),

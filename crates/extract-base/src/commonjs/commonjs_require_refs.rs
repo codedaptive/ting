@@ -57,6 +57,7 @@ pub fn commonjs_require_refs(file_path: &str, source: &str, language: Language) 
             language: Some(language),
             candidates: None,
             row_id: None,
+            ..Default::default()
         });
     }
     out

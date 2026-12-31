@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_as_mut_chain_call`: a lending pointer's `.as_mut()` or `.as_ref()` lends its pointee's
 //! method. A `Box` lends (the working control). A `NonNull` declared `NonNull<T>` lends `T` as well (the fork's
 //! `self.entry.as_ref().deadline()`), while a bare `p.deadline()` on a `NonNull` is no lending at all, since `NonNull` is
@@ -23,6 +24,7 @@ fn target_of(result: RustCallResult) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_box_lends_its_pointees_method_through_as_mut() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -48,6 +50,7 @@ fn a_box_lends_its_pointees_method_through_as_mut() {
 
 /// Enhanced contract (NonNull lending): `p.as_mut()` on a `NonNull<Sleep>` lends `Sleep`, so `.deadline()` is `Sleep`'s.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_nonnull_lends_its_pointees_method_through_as_mut() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -74,6 +77,7 @@ fn a_nonnull_lends_its_pointees_method_through_as_mut() {
 /// Enhanced control (bare NonNull): with no `as_mut` or `as_ref` in the chain there is no lending, and `NonNull` is no
 /// `Deref`, so the call is not this rule's at all.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_bare_nonnull_receiver_is_no_lending() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -102,6 +106,7 @@ const OPTION_SRC: &str = "pub struct Sleep;\nimpl Sleep {\n    pub fn deadline(&
 /// the `Option`'s `Sleep`, no `?` leaves the `Option` itself (no project method), and the name with no `as_mut` or
 /// `as_ref` before it is not this rule's.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn zit_match_rust_as_mut_chain_call_reads_the_chain_head() {
     let ctx = rust_project(&[("src/lib.rs", OPTION_SRC)]);
     let memo = RustMemo::default();

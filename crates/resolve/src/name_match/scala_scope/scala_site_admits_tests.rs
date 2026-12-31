@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7677-7728`: a chain link, a bare name and an unread line each decide a candidate their way.
 
 use crate::name_match::ExactNameMemo;

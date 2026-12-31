@@ -1,12 +1,14 @@
+// codechi:test rit
 //! `ccting.json` `deprioritize`, the parsing half (the fork's `deprioritize-config.test.ts`): gitignore-style patterns
 //! kept verbatim and trimmed, invalid entries dropped, other keys left alone. The ranking half (search and explore
 //! scores) is not in this lane and is not here.
 
 use serde_json::json;
 use ::source_files::load_deprioritize_patterns;
+use ::source_files::test_support::strings;
 
 use crate::discovery_support::temp_tree;
-use crate::project_config_support::{strings, write_json};
+use crate::project_config_support::write_json;
 
 #[test]
 fn deprioritize_defaults_to_empty_with_no_config_file() {

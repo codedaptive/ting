@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Cross-language gate: a target in another code family is dropped, a config or same-family target stays.
 
 use super::gate_language_match;

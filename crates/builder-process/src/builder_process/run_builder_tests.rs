@@ -1,9 +1,10 @@
-//! Uses `unsafe` 9 times: pre_exec, libc::signal and libc::raise; std has no signal-disposition or signal-raising API.
+// codechi:test rit
 use std::io::{Cursor, Write};
 #[cfg(unix)]
 use std::os::unix::net::UnixStream;
 use std::sync::mpsc;
 use std::time::Instant;
+#[cfg(unix)]
 use std::process::{Child, Command};
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
@@ -13,7 +14,6 @@ use serde_json::{json, Value};
 
 use super::state_lock::BUILDER_LOCK_FILE;
 use super::{run_builder, BuilderProcessOptions};
-use ::host_lock::lockfile::process_start_time;
 use ::repo_state::git::temp_dir;
 
 #[derive(Clone, Default)]
@@ -108,8 +108,10 @@ fn signal_handler_child(name: &str) {
     assert!(text.contains("test result: ok. 1 passed; 0 failed"), "signal handler child {name} did not run exactly one test\n{text}");
 }
 
+#[cfg(unix)]
 struct Other(Child);
 
+#[cfg(unix)]
 impl Drop for Other {
     fn drop(&mut self) {
         let _ = self.0.kill();
@@ -119,6 +121,37 @@ impl Drop for Other {
 
 mod integration {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn rit_queue_empty_requests_do_not_postpone_idle_exit() {
+        let dir = temp_dir("run-builder-idle-queries");
+        let mut settings = options(&dir);
+        settings.idle_exit = Duration::from_millis(200);
+        let (reader, mut writer) = UnixStream::pair().unwrap();
+        let out = Captured::default();
+        let stdout = out.clone();
+        let (done, exit) = mpsc::channel();
+        let process = std::thread::spawn(move || {
+            done.send(run_builder(reader, stdout, settings)).unwrap();
+        });
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut id = 0_u64;
+        let code = loop {
+            id += 1;
+            if writeln!(writer, "{}", json!({"op": "queueEmpty", "id": id})).is_err() {
+                break exit.recv_timeout(Duration::from_secs(5)).unwrap();
+            }
+            match exit.recv_timeout(Duration::from_millis(20)) {
+                Ok(code) => break code,
+                Err(mpsc::RecvTimeoutError::Timeout) => assert!(Instant::now() < deadline),
+                Err(error) => panic!("{error}"),
+            }
+        };
+        process.join().unwrap();
+        assert_eq!(code, crate::builder_process::exit_idle::EXIT_IDLE);
+        assert!(out.messages().iter().filter(|message| message.get("id").is_some()).count() >= 2);
+    }
 
     #[test]
     fn a_state_folder_that_cannot_be_made_is_exit_two() {
@@ -598,23 +631,5 @@ mod integration {
         assert_eq!(code, 0);
         assert_eq!(graces.iter().map(|entry| entry.grace).collect::<Vec<_>>(), [grace], "pipe close passes its configured grace to stop");
         assert!(graces.iter().all(|entry| entry.teardown_wait <= Duration::from_secs(2)), "the teardown wait is bounded");
-    }
-
-    #[test]
-    fn rit_a_folder_another_live_builder_holds_is_exit_two_with_nothing_written() {
-        let dir = temp_dir("run-builder-busy");
-        let other = Other(Command::new("sleep").arg("30").spawn().unwrap());
-        let pid = other.0.id();
-        let body = json!({ "pid": pid, "serverPid": 1, "startTime": process_start_time(pid) }).to_string();
-        std::fs::write(dir.join(BUILDER_LOCK_FILE), &body).unwrap();
-        let logged = Arc::new(Mutex::new(Vec::new()));
-        let mut options = options(&dir);
-        let sink = logged.clone();
-        options.service.log = Arc::new(move |line: &str| sink.lock().unwrap().push(line.to_string()));
-        let out = Captured::default();
-        assert_eq!(run_builder(Cursor::new(Vec::new()), out.clone(), options), 2);
-        assert!(out.messages().is_empty(), "no ready");
-        assert!(logged.lock().unwrap().iter().any(|l| l.contains(&format!("pid {pid}"))));
-        assert_eq!(std::fs::read_to_string(dir.join(BUILDER_LOCK_FILE)).unwrap(), body);
     }
 }

@@ -1,3 +1,4 @@
+// codechi:test rit
 // `IndexedHookIndex` is the tools lane's symbol lookup, segment matching and explore over the store, so its tests run them for real
 // on an index in a temp folder (the rit_ and zit_ tests).
 mod integration {
@@ -18,7 +19,7 @@ mod integration {
 
     fn built(root: &Path) {
         std::fs::write(root.join("orders.ts"), ORDERS).unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let options = IndexOptions { threads: 1, files: Some(&::source_files::DiskFileSource), ..IndexOptions::default() };
         let built = build_project_index(root, &database_path(root), &options, Duration::ZERO, &mut |_| {}, None)
             .unwrap();
         assert!(built.success, "{built:?}");

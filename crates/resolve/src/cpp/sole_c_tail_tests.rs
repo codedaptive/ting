@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `sole_c_tail`: the only visible C type of a name by its qualified tail, the holder's own file first.
 
 use super::sole_c_tail::sole_c_tail;

@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:244-296 and extraction.test.ts:470: signature, visibility, flags.
 use super::parse_tsjs::{first_of_kind, parse};
 use super::TypeScriptExtractor;

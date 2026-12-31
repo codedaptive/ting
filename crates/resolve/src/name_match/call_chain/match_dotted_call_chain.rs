@@ -65,7 +65,7 @@ pub(crate) fn match_dotted_call_chain(
         return None;
     }
     if let Some(ret) =
-        lookup_callee_return_type(&format!("{factory_class}::{factory_method}"), r, ctx)
+        lookup_callee_return_type(&format!("{factory_class}::{factory_method}"), r.language, ctx)
     {
         return on(&ret);
     }

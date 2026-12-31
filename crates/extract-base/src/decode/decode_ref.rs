@@ -47,5 +47,6 @@ pub(crate) fn decode_ref(row: &[u8], arena: &[u8], ids: &[String], file_path: &s
         language: None,
         candidates: arena_list(arena, row, CANDIDATES)?,
         row_id: None,
+        ..Default::default()
     })
 }

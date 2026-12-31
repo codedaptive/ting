@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `PlanMemo`: a kept plan is taken once, and only by a request with the same key.
 
 use std::path::PathBuf;

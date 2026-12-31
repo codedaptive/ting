@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling tests for `normalize_call_name` (f2b04c92 tree-sitter.ts:6470-6495).
 
 use super::normalize_call_name;

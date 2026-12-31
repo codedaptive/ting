@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::InsertionMap;
 
 // Insertion order, not key order (fork JavaScript `Map` iteration).

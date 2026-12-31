@@ -1,3 +1,4 @@
+// codechi:test rit
 //! VB.NET extraction cases from fork extraction.test.ts.
 use ::shared::NodeKind;
 use super::vbnet_support::{extract, node, reference, SAMPLE};

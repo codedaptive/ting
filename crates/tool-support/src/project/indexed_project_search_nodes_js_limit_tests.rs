@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `IndexedProject::search_nodes_js_limit`: the fork CLI's `cg.searchNodes(query, { limit: parseInt(..) + 1, kinds
 //! })` (codegraph.ts:1393-1399) given the JS number, over a project with a sidecar.
 //!
@@ -9,7 +10,7 @@ use std::time::{Duration, SystemTime};
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::search::search::corpus::search_sidecar_path;
+use ::store::location::search_index_file_path;
 use ::search::search::rank::SearchResult;
 
 use super::indexed_project_deprioritized_paths_tests::deprioritized_loss;
@@ -140,7 +141,7 @@ fn wide(label: &str, sidecar: bool) -> TestProject {
     let project = TestProject::with_rows(label, &rows, &[], &files, sidecar);
     if !sidecar {
         let db = project.root().join(::store::location::DEFAULT_INDEX_DIR).join(::store::location::DATABASE_FILENAME);
-        std::fs::write(search_sidecar_path(&db), b"not sqlite").unwrap();
+        std::fs::write(search_index_file_path(&db), b"not sqlite").unwrap();
     }
     project
 }
